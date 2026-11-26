@@ -88,3 +88,20 @@ func TestReloadAppliesEnabledPluginsAndReportsBrokenOnes(t *testing.T) {
 		t.Fatalf("disabling kept the contributions: %+v", sinks)
 	}
 }
+
+func TestTheExamplePluginIsValid(t *testing.T) {
+	manifest, err := readManifest(filepath.Join("..", "..", "..", "examples", "plugins", "nordic-night"))
+	if err != nil {
+		t.Fatalf("the example plugin is invalid: %v", err)
+	}
+	contributions := manifest.Contributes
+	if len(contributions.Themes) != 1 || contributions.Themes[0].Validate() != nil {
+		t.Fatalf("example themes = %+v", contributions.Themes)
+	}
+	if len(contributions.AgentProviders) != 1 || contributions.AgentProviders[0].Validate() != nil {
+		t.Fatalf("example agents = %+v", contributions.AgentProviders)
+	}
+	if len(contributions.ContextProfiles) != 1 {
+		t.Fatalf("example profiles = %+v", contributions.ContextProfiles)
+	}
+}
