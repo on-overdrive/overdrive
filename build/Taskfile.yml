@@ -213,7 +213,7 @@ tasks:
   frontend:dev:npm:
     dir: frontend
     cmds:
-      - npm run dev -- --port {{.VITE_PORT}} --strictPort
+      - npm run dev -- --port {{.VITE_PORT}} --host 127.0.0.1
 
   frontend:dev:yarn:
     dir: frontend
