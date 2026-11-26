@@ -19,6 +19,13 @@ import * as domain$0 from "../../domain/models.js";
 import * as $models from "./models.js";
 
 /**
+ * AgentStatuses returns the status of each agent of a task, by terminal.
+ */
+export function AgentStatuses(taskID: string): $CancellablePromise<{ [_ in string]?: domain$0.TaskStatus } | null> {
+    return $Call.ByID(2459711673, taskID);
+}
+
+/**
  * Create starts preparing a new task and returns it right away.
  */
 export function Create(request: $models.CreateRequest): $CancellablePromise<domain$0.Task> {
@@ -69,11 +76,11 @@ export function Start(taskID: string): $CancellablePromise<void> {
 }
 
 /**
- * StartWith runs an agent of the given provider in a workspace, such as a
- * first agent in the main workspace of a project.
+ * StartAgent runs an agent in a terminal of a workspace: its first agent, or
+ * another one in a new tab, with the chosen provider.
  */
-export function StartWith(taskID: string, providerIdentifier: string): $CancellablePromise<void> {
-    return $Call.ByID(3657955890, taskID, providerIdentifier);
+export function StartAgent(request: $models.AgentStartRequest): $CancellablePromise<void> {
+    return $Call.ByID(1924074019, request);
 }
 
 /**

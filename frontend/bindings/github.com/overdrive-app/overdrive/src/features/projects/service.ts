@@ -54,8 +54,29 @@ export function Remove(projectID: string): $CancellablePromise<void> {
 }
 
 /**
+ * Reorder places the projects in the given order.
+ */
+export function Reorder(projectIDs: string[] | null): $CancellablePromise<void> {
+    return $Call.ByID(775927599, projectIDs);
+}
+
+/**
  * SetBaseBranch changes the branch new tasks of the project start from.
  */
 export function SetBaseBranch(projectID: string, branch: string): $CancellablePromise<domain$0.Project> {
     return $Call.ByID(4143489257, projectID, branch);
+}
+
+/**
+ * SetHidden folds a project away in the sidebar, or shows it again.
+ */
+export function SetHidden(projectID: string, hidden: boolean): $CancellablePromise<domain$0.Project> {
+    return $Call.ByID(2913781816, projectID, hidden);
+}
+
+/**
+ * SetPinned keeps a project at the top of the sidebar, or releases it.
+ */
+export function SetPinned(projectID: string, pinned: boolean): $CancellablePromise<domain$0.Project> {
+    return $Call.ByID(3850283350, projectID, pinned);
 }

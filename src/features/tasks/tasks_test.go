@@ -122,7 +122,7 @@ func (fake *fakeSessions) Start(session domain.AgentSession) error {
 }
 func (fake *fakeSessions) SetProviderSessionIdentifier(string, string) error { return nil }
 func (fake *fakeSessions) End(string, time.Time, int) error                  { return nil }
-func (fake *fakeSessions) Latest(string) (domain.AgentSession, error) {
+func (fake *fakeSessions) LatestForAgent(string, string) (domain.AgentSession, error) {
 	fake.mutex.Lock()
 	defer fake.mutex.Unlock()
 	return fake.sessions[len(fake.sessions)-1], nil
@@ -137,8 +137,8 @@ func (fake *fakeLayouts) Save(layout domain.TerminalLayout) error {
 
 type fakeHooks struct{}
 
-func (fakeHooks) Environment(taskID string) map[string]string {
-	return map[string]string{"OVERDRIVE_TASK_ID": taskID}
+func (fakeHooks) Environment(taskID string, agentID string) map[string]string {
+	return map[string]string{"OVERDRIVE_TASK_ID": taskID, "OVERDRIVE_AGENT_ID": agentID}
 }
 
 type recordingPublisher struct {
@@ -321,13 +321,47 @@ func TestMainWorkspaceIsCreatedOnceAndCannotBeDeleted(t *testing.T) {
 		t.Fatal("starting an agent without a provider must fail")
 	}
 
-	if err := environment.orchestrator.StartWith(main.ID, "claude-code"); err != nil {
+	if err := environment.orchestrator.StartAgent(AgentStartRequest{TaskID: main.ID, ProviderIdentifier: "claude-code"}); err != nil {
 		t.Fatal(err)
 	}
 	if !environment.terminals.IsRunning(domain.AgentTerminalID(main.ID)) {
 		t.Fatal("the agent did not start in the main workspace")
 	}
-	if err := environment.orchestrator.StartWith(main.ID, "codex"); err == nil {
-		t.Fatal("replacing a running agent must fail")
+	saved, _ := environment.repository.Find(main.ID)
+	if saved.ProviderIdentifier != "claude-code" {
+		t.Fatalf("the main workspace took provider %q", saved.ProviderIdentifier)
+	}
+}
+
+func TestSeveralAgentsShareATaskAndItsStatus(t *testing.T) {
+	environment := newTestEnvironment(t, domain.ProjectConfiguration{})
+	task, _ := environment.orchestrator.Create(CreateRequest{ProjectID: "project", Title: "Two agents", ProviderIdentifier: "claude-code"})
+	first := domain.AgentTerminalID(task.ID)
+	waitFor(t, func() bool { return environment.terminals.IsRunning(first) })
+
+	second := domain.NewAgentTerminalID(task.ID)
+	if err := environment.orchestrator.StartAgent(AgentStartRequest{TaskID: task.ID, TerminalID: second, ProviderIdentifier: "codex"}); err != nil {
+		t.Fatal(err)
+	}
+	if !environment.terminals.IsRunning(second) {
+		t.Fatal("the second agent did not start")
+	}
+	if err := environment.orchestrator.StartAgent(AgentStartRequest{TaskID: task.ID, TerminalID: "elsewhere"}); err == nil {
+		t.Fatal("an agent outside the agent terminals of its task must be refused")
+	}
+
+	environment.orchestrator.SetAgentStatus(task.ID, first, domain.TaskStatusRunning)
+	environment.orchestrator.SetAgentStatus(task.ID, second, domain.TaskStatusWaitingForInput)
+	if saved, _ := environment.repository.Find(task.ID); saved.Status != domain.TaskStatusWaitingForInput {
+		t.Fatalf("task status = %s, want the most urgent agent status", saved.Status)
+	}
+	environment.orchestrator.SetAgentStatus(task.ID, second, domain.TaskStatusRunning)
+	if saved, _ := environment.repository.Find(task.ID); saved.Status != domain.TaskStatusRunning {
+		t.Fatalf("task status = %s, want running", saved.Status)
+	}
+
+	environment.orchestrator.ObserveExit(second, task.ID, 0)
+	if !environment.terminals.IsRunning(first) {
+		t.Fatal("the exit of one agent stopped the other")
 	}
 }

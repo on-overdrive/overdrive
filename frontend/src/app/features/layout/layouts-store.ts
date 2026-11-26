@@ -10,26 +10,33 @@ import {
 import { Service as LayoutsService } from '@backend/features/layouts';
 import { inDesktopHost } from '@core/runtime/desktop-host';
 import { onRuntimeEvent } from '@core/runtime/runtime-events';
+import { paneNode, panesOf, replaceAtPath, resizeSplit, splitPane } from './layout-operations';
 import {
-  paneNode,
-  panesOf,
-  removePane,
-  replaceAtPath,
-  resizeSplit,
-  splitPane,
-} from './layout-operations';
+  activePanes,
+  activeTab,
+  addTab,
+  allPanes,
+  closeTab,
+  removePaneFromLayout,
+  replaceActiveRoot,
+} from './tab-operations';
 
 const SAVE_DELAY_MILLISECONDS = 400;
 
-/** The terminal layout of each task, and the pane holding the focus. */
+/** The terminal identifier of the first agent of a task, as the backend names it. */
+export function firstAgentId(taskId: string): string {
+  return `${taskId}:agent`;
+}
+
+/** The tabs and panes of each task, and the pane holding the focus. */
 @Injectable({ providedIn: 'root' })
 export class LayoutsStore {
-  readonly layouts = signal<Record<string, LayoutNode>>({});
+  readonly layouts = signal<Record<string, TerminalLayout>>({});
   readonly focusedPane = signal<Record<string, string>>({});
   private readonly saveTimers = new Map<string, ReturnType<typeof setTimeout>>();
 
   constructor() {
-    // The backend saves a layout showing the setup script under the agent.
+    // The backend saves the layout showing the setup script in its own tab.
     onRuntimeEvent<WorktreeCreationProgressEvent>('worktree:creation-progress', (event) => {
       if (event.step === WorktreeCreationStep.WorktreeCreationStepRunningSetup) {
         void this.reload(event.taskId);
@@ -38,29 +45,99 @@ export class LayoutsStore {
   }
 
   async load(taskId: string): Promise<void> {
-    if (!inDesktopHost() || this.layouts()[taskId]) {
-      return;
+    if (inDesktopHost() && !this.layouts()[taskId]) {
+      await this.reload(taskId);
     }
-    const layout: TerminalLayout = await LayoutsService.Get(taskId);
-    this.setLayout(taskId, layout.root, false);
   }
 
-  /** Reloads a layout the backend changed, such as the setup layout. */
   async reload(taskId: string): Promise<void> {
     if (!inDesktopHost()) {
       return;
     }
-    const layout = await LayoutsService.Get(taskId);
-    this.setLayout(taskId, layout.root, false);
+    this.setLayout(taskId, await LayoutsService.Get(taskId), false);
+  }
+
+  /** The panes of the tab on screen. */
+  activeRoot(taskId: string): LayoutNode | undefined {
+    const layout = this.layouts()[taskId];
+    return layout ? activeTab(layout)?.root : undefined;
+  }
+
+  selectTab(taskId: string, tabId: string): void {
+    const layout = this.layouts()[taskId];
+    if (layout) {
+      const next = { ...layout, activeTabId: tabId };
+      this.setLayout(taskId, next);
+      this.focus(taskId, activePanes(next)[0]?.paneId ?? '');
+    }
+  }
+
+  /** Moves to the next or previous tab. */
+  selectSiblingTab(taskId: string, offset: number): void {
+    const layout = this.layouts()[taskId];
+    const tabs = layout?.tabs ?? [];
+    if (!layout || tabs.length === 0) {
+      return;
+    }
+    const index = tabs.findIndex((tab) => tab.id === activeTab(layout)?.id);
+    this.selectTab(taskId, tabs[(index + offset + tabs.length) % tabs.length].id);
+  }
+
+  /** Opens a tab holding one pane, and shows it. */
+  async openTab(taskId: string, title: string, pane: LayoutNode): Promise<void> {
+    await this.load(taskId);
+    const layout = this.layouts()[taskId] ?? { taskId, tabs: [], activeTabId: '' };
+    this.setLayout(taskId, addTab(layout, { id: crypto.randomUUID(), title, root: pane }));
+    this.focus(taskId, pane.paneId ?? '');
+  }
+
+  /** Opens a tab with a new shell. */
+  openTerminalTab(taskId: string): Promise<void> {
+    return this.openTab(
+      taskId,
+      'Terminal',
+      paneNode(crypto.randomUUID(), TerminalRole.TerminalRoleShell),
+    );
+  }
+
+  /**
+   * Opens a tab for a new agent and returns its terminal identifier: the
+   * first agent of the task when none has a pane, otherwise a new one.
+   */
+  async openAgentTab(taskId: string, title: string, providerIdentifier: string): Promise<string> {
+    await this.load(taskId);
+    const layout = this.layouts()[taskId];
+    const firstAgentTaken = layout
+      ? allPanes(layout).some((pane) => pane.paneId === firstAgentId(taskId))
+      : false;
+    const terminalId = firstAgentTaken
+      ? `${firstAgentId(taskId)}:${crypto.randomUUID()}`
+      : firstAgentId(taskId);
+    await this.openTab(taskId, title, {
+      ...paneNode(terminalId, TerminalRole.TerminalRoleAgent),
+      providerIdentifier,
+    });
+    return terminalId;
+  }
+
+  /** Removes a tab; its terminals are closed by the caller. */
+  closeTab(taskId: string, tabId: string): LayoutNode[] {
+    const layout = this.layouts()[taskId];
+    const tab = layout?.tabs?.find((candidate) => candidate.id === tabId);
+    if (!layout || !tab) {
+      return [];
+    }
+    this.setLayout(taskId, closeTab(layout, tabId));
+    return panesOf(tab.root);
   }
 
   split(taskId: string, paneId: string, direction: SplitDirection): string {
-    const root = this.layouts()[taskId];
+    const root = this.activeRoot(taskId);
     if (!root) {
       return '';
     }
     const newPaneId = crypto.randomUUID();
-    this.setLayout(
+    this.updateActiveRoot(
       taskId,
       splitPane(root, paneId, direction, paneNode(newPaneId, TerminalRole.TerminalRoleShell)),
     );
@@ -68,70 +145,34 @@ export class LayoutsStore {
     return newPaneId;
   }
 
-  /** Opens a new shell next to the focused pane of a workspace. */
-  async addShell(taskId: string): Promise<void> {
-    await this.load(taskId);
-    const root = this.layouts()[taskId];
-    if (root) {
-      this.split(taskId, this.anchorPane(taskId, root), SplitDirection.SplitDirectionHorizontal);
-    }
-  }
-
-  /** Shows the agent pane of a workspace, adding it beside the others. */
-  async ensureAgentPane(taskId: string): Promise<void> {
-    await this.load(taskId);
-    const root = this.layouts()[taskId];
-    const agentPaneId = `${taskId}:agent`;
-    if (!root) {
-      return;
-    }
-    if (!panesOf(root).some((pane) => pane.paneId === agentPaneId)) {
-      const withAgent = splitPane(
-        root,
-        this.anchorPane(taskId, root),
-        SplitDirection.SplitDirectionHorizontal,
-        paneNode(agentPaneId, TerminalRole.TerminalRoleAgent),
-      );
-      this.setLayout(taskId, withAgent);
-    }
-    this.focus(taskId, agentPaneId);
-  }
-
-  private anchorPane(taskId: string, root: LayoutNode): string {
-    const focused = this.focusedPane()[taskId];
-    const panes = panesOf(root);
-    return panes.some((pane) => pane.paneId === focused)
-      ? focused
-      : (panes[panes.length - 1]?.paneId ?? '');
-  }
-
+  /** Removes a pane, and its tab when it was the last pane. */
   close(taskId: string, paneId: string): void {
-    const root = this.layouts()[taskId];
-    const remaining = root ? removePane(root, paneId) : undefined;
-    if (!remaining) {
+    const layout = this.layouts()[taskId];
+    if (!layout) {
       return;
     }
-    this.setLayout(taskId, remaining);
-    this.focus(taskId, panesOf(remaining)[0]?.paneId ?? '');
+    const next = removePaneFromLayout(layout, paneId);
+    this.setLayout(taskId, next);
+    this.focus(taskId, activePanes(next)[0]?.paneId ?? '');
   }
 
   resize(taskId: string, path: number[], boundaryIndex: number, delta: number): void {
-    const root = this.layouts()[taskId];
+    const root = this.activeRoot(taskId);
     if (!root) {
       return;
     }
     const split = path.reduce<LayoutNode>((node, index) => (node.children ?? [])[index], root);
     const ratios = resizeSplit(split.ratios ?? [], boundaryIndex, delta);
-    this.setLayout(taskId, replaceAtPath(root, path, { ...split, ratios }));
+    this.updateActiveRoot(taskId, replaceAtPath(root, path, { ...split, ratios }));
   }
 
   focus(taskId: string, paneId: string): void {
     this.focusedPane.update((focused) => ({ ...focused, [taskId]: paneId }));
   }
 
-  /** Moves the focus to the next or previous pane. */
+  /** Moves the focus to the next or previous pane of the tab. */
   focusSibling(taskId: string, offset: number): void {
-    const root = this.layouts()[taskId];
+    const root = this.activeRoot(taskId);
     if (!root) {
       return;
     }
@@ -140,21 +181,37 @@ export class LayoutsStore {
     this.focus(taskId, panes[(index + offset + panes.length) % panes.length].paneId ?? '');
   }
 
-  private setLayout(taskId: string, root: LayoutNode, save = true): void {
-    this.layouts.update((layouts) => ({ ...layouts, [taskId]: root }));
-    if (!this.focusedPane()[taskId]) {
-      this.focus(taskId, panesOf(root)[0]?.paneId ?? '');
-    }
-    if (save) {
-      this.scheduleSave(taskId, root);
+  private updateActiveRoot(taskId: string, root: LayoutNode): void {
+    const layout = this.layouts()[taskId];
+    if (layout) {
+      this.setLayout(taskId, replaceActiveRoot(layout, root));
     }
   }
 
-  private scheduleSave(taskId: string, root: LayoutNode): void {
+  private setLayout(taskId: string, layout: TerminalLayout, save = true): void {
+    this.layouts.update((layouts) => ({ ...layouts, [taskId]: layout }));
+    const panes = activePanes(layout);
+    if (!panes.some((pane) => pane.paneId === this.focusedPane()[taskId])) {
+      this.focus(taskId, panes[0]?.paneId ?? '');
+    }
+    if (save) {
+      this.scheduleSave(taskId, layout);
+    }
+  }
+
+  private scheduleSave(taskId: string, layout: TerminalLayout): void {
     clearTimeout(this.saveTimers.get(taskId));
     this.saveTimers.set(
       taskId,
-      setTimeout(() => void LayoutsService.Save({ taskId, root }), SAVE_DELAY_MILLISECONDS),
+      setTimeout(
+        () =>
+          void LayoutsService.Save({
+            taskId,
+            tabs: layout.tabs ?? [],
+            activeTabId: layout.activeTabId,
+          }),
+        SAVE_DELAY_MILLISECONDS,
+      ),
     );
   }
 }

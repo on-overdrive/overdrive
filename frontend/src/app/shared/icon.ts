@@ -41,6 +41,12 @@ const ICON_GLYPHS = {
   gauge: '\u{e628}', // gauge
   folderPlus: '\u{e258}', // folder-plus
   sparkle: '\u{e6a2}', // sparkle
+  pin: '\u{e3e2}', // push-pin
+  unpin: '\u{e3e4}', // push-pin-slash
+  show: '\u{e220}', // eye
+  hide: '\u{e224}', // eye-slash
+  grip: '\u{eae2}', // dots-six-vertical
+  tab: '\u{e0f6}', // browsers
 } as const;
 
 /** Name of an available icon. */

@@ -16,7 +16,7 @@ type Tracker struct {
 	now       func() time.Time
 
 	mutex   sync.RWMutex
-	byTask  map[string]domain.AgentUsage
+	byAgent map[string]domain.AgentUsage
 	account Account
 }
 
@@ -29,17 +29,19 @@ type Account struct {
 
 // NewTracker returns an empty tracker publishing changes on the bus.
 func NewTracker(publisher eventbus.Publisher) *Tracker {
-	return &Tracker{publisher: publisher, now: time.Now, byTask: map[string]domain.AgentUsage{}}
+	return &Tracker{publisher: publisher, now: time.Now, byAgent: map[string]domain.AgentUsage{}}
 }
 
-// RecordStatusLine stores the usage a Claude Code status line reported.
-func (tracker *Tracker) RecordStatusLine(taskID string, payload json.RawMessage) {
+// RecordStatusLine stores the usage a Claude Code status line reported for
+// one agent of a task.
+func (tracker *Tracker) RecordStatusLine(taskID string, agentID string, payload json.RawMessage) {
 	usage, err := ParseStatusLine(taskID, payload, tracker.now())
 	if err != nil {
 		return
 	}
+	usage.AgentID = agentID
 	tracker.mutex.Lock()
-	tracker.byTask[taskID] = usage
+	tracker.byAgent[agentID] = usage
 	if usage.FiveHour != nil || usage.SevenDay != nil {
 		tracker.account = Account{FiveHour: usage.FiveHour, SevenDay: usage.SevenDay, UpdatedAt: usage.UpdatedAt}
 	}
@@ -64,7 +66,7 @@ func (tracker *Tracker) Snapshot() Snapshot {
 		SevenDay:  current(tracker.account.SevenDay, now),
 		UpdatedAt: tracker.account.UpdatedAt,
 	}}
-	for _, usage := range tracker.byTask {
+	for _, usage := range tracker.byAgent {
 		snapshot.Tasks = append(snapshot.Tasks, usage)
 	}
 	return snapshot

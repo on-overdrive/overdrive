@@ -17,6 +17,7 @@ export {
 export type {
     AgentSession,
     AgentSessionChangedEvent,
+    AgentStatusChangedEvent,
     AgentUsage,
     ContextProfile,
     CustomAgentDefinition,
@@ -25,6 +26,7 @@ export type {
     FileChange,
     Hunk,
     LayoutNode,
+    LayoutTab,
     NotificationOpenedEvent,
     PluginsChangedEvent,
     Project,

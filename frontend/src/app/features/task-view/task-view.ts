@@ -1,23 +1,44 @@
 import { Component, computed, effect, inject, input } from '@angular/core';
 import type { Task } from '@backend/domain';
+import { AgentStatusesStore } from '@core/workspace/agent-statuses-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { LayoutTree } from '@features/layout/layout-tree';
 import { LayoutsStore } from '@features/layout/layouts-store';
+import { WorkspaceActions } from '@features/projects/workspace-actions';
+import { EmptyState } from '@shared/empty-state';
+import { KeyboardHint } from '@shared/keyboard-hint';
 import { CreationProgress } from './creation-progress';
 import { TaskHeader } from './task-header';
+import { WorkspaceTabs } from './workspace-tabs';
 
-/** The selected task: its header and its terminal layout. */
+/** The selected workspace: its header, its tabs and the panes of the tab on screen. */
 @Component({
   selector: 'app-task-view',
-  imports: [TaskHeader, CreationProgress, LayoutTree],
+  imports: [TaskHeader, CreationProgress, WorkspaceTabs, LayoutTree, EmptyState, KeyboardHint],
   template: `
     <app-task-header [task]="task()" />
     @if (progress(); as progress) {
       <app-creation-progress [progress]="progress" />
     }
+    <app-workspace-tabs [task]="task()" />
     <div class="layout">
-      @if (layout(); as root) {
+      @if (root(); as root) {
         <app-layout-tree [task]="task()" [node]="root" />
+      } @else {
+        <app-empty-state
+          icon="terminal"
+          title="No tab open"
+          description="Open a terminal or start an agent in this workspace."
+        >
+          <div class="actions">
+            <button type="button" class="button" (click)="actions.newTerminal(task())">
+              New terminal <app-keyboard-hint shortcut="Mod+T" />
+            </button>
+            <button type="button" class="button primary" (click)="actions.newAgent(task())">
+              New agent <app-keyboard-hint shortcut="Mod+N" />
+            </button>
+          </div>
+        </app-empty-state>
       }
     </div>
   `,
@@ -34,20 +55,32 @@ import { TaskHeader } from './task-header';
       flex: 1;
       min-height: 0;
     }
+    .actions {
+      display: flex;
+      gap: var(--space-4);
+    }
   `,
 })
 export class TaskView {
   readonly task = input.required<Task>();
   private readonly layouts = inject(LayoutsStore);
   private readonly tasks = inject(TasksStore);
+  private readonly agentStatuses = inject(AgentStatusesStore);
+  protected readonly actions = inject(WorkspaceActions);
 
-  protected readonly layout = computed(() => this.layouts.layouts()[this.task().id]);
+  protected readonly root = computed(() => {
+    this.layouts.layouts();
+    return this.layouts.activeRoot(this.task().id);
+  });
   protected readonly progress = computed(() => {
     const progress = this.tasks.progress()[this.task().id];
     return progress && progress.step !== 'ready' ? progress : undefined;
   });
 
   constructor() {
-    effect(() => void this.layouts.load(this.task().id));
+    effect(() => {
+      void this.layouts.load(this.task().id);
+      void this.agentStatuses.load(this.task().id);
+    });
   }
 }

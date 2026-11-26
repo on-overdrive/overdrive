@@ -75,9 +75,14 @@ export class TasksStore {
     return TasksService.Start(taskId);
   }
 
-  /** Runs an agent of the provider in a workspace, such as a main workspace. */
-  startWith(taskId: string, providerIdentifier: string): Promise<void> {
-    return TasksService.StartWith(taskId, providerIdentifier);
+  /** Runs an agent in a terminal of a workspace, new or resumed. */
+  startAgent(
+    taskId: string,
+    terminalId: string,
+    providerIdentifier: string,
+    resume: boolean,
+  ): Promise<void> {
+    return TasksService.StartAgent({ taskId, terminalId, providerIdentifier, resume });
   }
 
   /** The workspace of the project folder itself. */

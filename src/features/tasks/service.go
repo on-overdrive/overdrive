@@ -28,10 +28,10 @@ func (service *Service) Start(taskID string) error {
 	return service.orchestrator.Start(taskID)
 }
 
-// StartWith runs an agent of the given provider in a workspace, such as a
-// first agent in the main workspace of a project.
-func (service *Service) StartWith(taskID string, providerIdentifier string) error {
-	return service.orchestrator.StartWith(taskID, providerIdentifier)
+// StartAgent runs an agent in a terminal of a workspace: its first agent, or
+// another one in a new tab, with the chosen provider.
+func (service *Service) StartAgent(request AgentStartRequest) error {
+	return service.orchestrator.StartAgent(request)
 }
 
 // Resume continues the last agent session of a task.
@@ -49,6 +49,11 @@ func (service *Service) Rename(taskID string, title string) (domain.Task, error)
 	return service.orchestrator.Rename(taskID, title)
 }
 
+// AgentStatuses returns the status of each agent of a task, by terminal.
+func (service *Service) AgentStatuses(taskID string) map[string]domain.TaskStatus {
+	return service.orchestrator.AgentStatuses(taskID)
+}
+
 // Delete removes a task and its worktree.
 func (service *Service) Delete(request DeleteRequest) error {
 	return service.orchestrator.Delete(request)
@@ -62,7 +67,7 @@ func (service *Service) MarkSeen(taskID string) error {
 		return err
 	}
 	if task.Status == domain.TaskStatusCompleted {
-		service.orchestrator.SetStatus(taskID, domain.TaskStatusIdle)
+		service.orchestrator.ClearCompleted(taskID)
 	}
 	return nil
 }

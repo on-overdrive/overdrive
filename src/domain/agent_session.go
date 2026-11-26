@@ -7,6 +7,7 @@ import "time"
 type AgentSession struct {
 	ID                        string     `json:"id"`
 	TaskID                    string     `json:"taskId"`
+	TerminalID                string     `json:"terminalId"`
 	ProviderIdentifier        string     `json:"providerIdentifier"`
 	ProviderSessionIdentifier string     `json:"providerSessionIdentifier"`
 	StartedAt                 time.Time  `json:"startedAt"`

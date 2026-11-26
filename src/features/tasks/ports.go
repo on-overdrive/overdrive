@@ -138,7 +138,7 @@ type SessionStore interface {
 	Start(session domain.AgentSession) error
 	SetProviderSessionIdentifier(sessionID string, identifier string) error
 	End(sessionID string, endedAt time.Time, exitCode int) error
-	Latest(taskID string) (domain.AgentSession, error)
+	LatestForAgent(taskID string, terminalID string) (domain.AgentSession, error)
 }
 
 // LayoutStore saves terminal layouts; the layouts repository implements it.
@@ -147,7 +147,7 @@ type LayoutStore interface {
 }
 
 // HookEnvironment gives the variables that let an agent's hooks report to
-// overdrive.
+// Overdrive, naming its task and its agent terminal.
 type HookEnvironment interface {
-	Environment(taskID string) map[string]string
+	Environment(taskID string, agentID string) map[string]string
 }

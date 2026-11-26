@@ -67,6 +67,9 @@ func (service *Service) Add(path string) (domain.Project, error) {
 	if err := project.Validate(); err != nil {
 		return domain.Project{}, err
 	}
+	if project.Position, err = service.repository.NextPosition(); err != nil {
+		return domain.Project{}, err
+	}
 	if err := service.repository.Save(project); err != nil {
 		return domain.Project{}, err
 	}
@@ -108,6 +111,30 @@ func (service *Service) SetBaseBranch(projectID string, branch string) (domain.P
 	if err := project.Validate(); err != nil {
 		return domain.Project{}, err
 	}
+	return project, service.repository.Save(project)
+}
+
+// SetPinned keeps a project at the top of the sidebar, or releases it.
+func (service *Service) SetPinned(projectID string, pinned bool) (domain.Project, error) {
+	return service.update(projectID, func(project *domain.Project) { project.Pinned = pinned })
+}
+
+// SetHidden folds a project away in the sidebar, or shows it again.
+func (service *Service) SetHidden(projectID string, hidden bool) (domain.Project, error) {
+	return service.update(projectID, func(project *domain.Project) { project.Hidden = hidden })
+}
+
+// Reorder places the projects in the given order.
+func (service *Service) Reorder(projectIDs []string) error {
+	return service.repository.Reorder(projectIDs)
+}
+
+func (service *Service) update(projectID string, change func(project *domain.Project)) (domain.Project, error) {
+	project, err := service.repository.Find(projectID)
+	if err != nil {
+		return domain.Project{}, err
+	}
+	change(&project)
 	return project, service.repository.Save(project)
 }
 

@@ -97,7 +97,7 @@ func TestTaskLifecycle(t *testing.T) {
 		t.Fatalf("context file = %q", context)
 	}
 
-	for name, value := range featureServices.hookListener.Environment(task.ID) {
+	for name, value := range featureServices.hookListener.Environment(task.ID, domain.AgentTerminalID(task.ID)) {
 		t.Setenv(name, value)
 	}
 	if err := notifications.SendHookReport("needsInput", nil); err != nil {

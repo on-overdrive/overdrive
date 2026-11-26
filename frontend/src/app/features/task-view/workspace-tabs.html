@@ -1,0 +1,24 @@
+<div class="tabs" role="tablist">
+  @for (tab of tabs(); track tab.id) {
+    <div
+      class="tab"
+      role="tab"
+      tabindex="0"
+      [attr.aria-selected]="tab.id === activeTabId()"
+      (click)="select(tab)"
+      (keydown.enter)="select(tab)"
+    >
+      @if (agentOf(tab); as agent) {
+        <app-status-dot [status]="statusOf(agent.paneId ?? '')" />
+        <app-icon name="agent" [size]="14" />
+      } @else {
+        <app-icon name="terminal" [size]="14" />
+      }
+      <span class="title">{{ tab.title }}</span>
+      <button type="button" class="close" aria-label="Close the tab" (click)="close(tab, $event)">
+        <app-icon name="close" [size]="12" />
+      </button>
+    </div>
+  }
+</div>
+<app-icon-button icon="plus" label="New terminal or agent" (pressed)="openNewMenu($event)" />

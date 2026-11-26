@@ -1,5 +1,6 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { UsageStore } from '@core/workspace/usage-store';
+import { LayoutsStore } from '@features/layout/layouts-store';
 import { UsageMeter } from '@shared/usage-meter';
 
 const TOKENS_PER_THOUSAND = 1000;
@@ -23,7 +24,11 @@ const TOKENS_PER_THOUSAND = 1000;
 export class ContextUsage {
   readonly taskId = input.required<string>();
   private readonly usageStore = inject(UsageStore);
-  protected readonly usage = computed(() => this.usageStore.forTask(this.taskId()));
+  private readonly layouts = inject(LayoutsStore);
+  /** The focused agent, or the agent of the task that reported last. */
+  protected readonly usage = computed(() =>
+    this.usageStore.forAgent(this.taskId(), this.layouts.focusedPane()[this.taskId()] ?? ''),
+  );
   protected readonly detail = computed(() => {
     const usage = this.usage();
     if (!usage) {

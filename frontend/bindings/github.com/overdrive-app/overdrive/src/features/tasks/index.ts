@@ -7,6 +7,7 @@ export {
 };
 
 export type {
+    AgentStartRequest,
     CreateRequest,
     DeleteRequest,
     StartPoint

@@ -26,6 +26,8 @@ const (
 
 // activity is what the detector knows about one agent terminal.
 type activity struct {
+	taskID     string
+	terminalID string
 	burstSize  int
 	lastOutput time.Time
 	working    bool
@@ -81,11 +83,11 @@ func (detector *ActivityDetector) ObserveOutput(terminalID string, taskID string
 		return
 	}
 	if asksForAttention(chunk) {
-		detector.sink.SetStatus(taskID, domain.TaskStatusWaitingForInput)
+		detector.sink.SetAgentStatus(taskID, terminalID, domain.TaskStatusWaitingForInput)
 	}
 
 	detector.mutex.Lock()
-	state := detector.activityOf(taskID)
+	state := detector.activityOf(terminalID, taskID)
 	now := detector.now()
 	if now.Sub(state.lastOutput) > quietDelay {
 		state.burstSize = 0
@@ -99,7 +101,7 @@ func (detector *ActivityDetector) ObserveOutput(terminalID string, taskID string
 	detector.mutex.Unlock()
 
 	if becameWorking {
-		detector.sink.SetStatus(taskID, domain.TaskStatusRunning)
+		detector.sink.SetAgentStatus(taskID, terminalID, domain.TaskStatusRunning)
 	}
 }
 
@@ -107,39 +109,37 @@ func (detector *ActivityDetector) ObserveOutput(terminalID string, taskID string
 func (detector *ActivityDetector) ObserveExit(terminalID string, taskID string, _ int) {
 	detector.mutex.Lock()
 	defer detector.mutex.Unlock()
-	if terminalID == domain.AgentTerminalID(taskID) {
-		delete(detector.activities, taskID)
-	}
+	delete(detector.activities, terminalID)
 }
 
 func (detector *ActivityDetector) watches(terminalID string, taskID string) bool {
-	return taskID != "" && terminalID == domain.AgentTerminalID(taskID) && detector.sink != nil && !detector.sink.TaskUsesHooks(taskID)
+	return domain.IsAgentTerminal(taskID, terminalID) && detector.sink != nil && !detector.sink.AgentUsesHooks(taskID, terminalID)
 }
 
 func (detector *ActivityDetector) checkQuietAgents() {
 	now := detector.now()
-	var finished []string
+	var finished []*activity
 
 	detector.mutex.Lock()
-	for taskID, state := range detector.activities {
+	for _, state := range detector.activities {
 		if state.working && now.Sub(state.lastOutput) >= quietDelay {
 			state.working = false
 			state.burstSize = 0
-			finished = append(finished, taskID)
+			finished = append(finished, state)
 		}
 	}
 	detector.mutex.Unlock()
 
-	for _, taskID := range finished {
-		detector.sink.SetStatus(taskID, domain.TaskStatusCompleted)
+	for _, state := range finished {
+		detector.sink.SetAgentStatus(state.taskID, state.terminalID, domain.TaskStatusCompleted)
 	}
 }
 
-func (detector *ActivityDetector) activityOf(taskID string) *activity {
-	state, exists := detector.activities[taskID]
+func (detector *ActivityDetector) activityOf(terminalID string, taskID string) *activity {
+	state, exists := detector.activities[terminalID]
 	if !exists {
-		state = &activity{}
-		detector.activities[taskID] = state
+		state = &activity{taskID: taskID, terminalID: terminalID}
+		detector.activities[terminalID] = state
 	}
 	return state
 }

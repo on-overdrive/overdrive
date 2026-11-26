@@ -34,3 +34,24 @@ func (status TaskStatus) Valid() bool {
 		return false
 	}
 }
+
+// attentionRank orders statuses by how much they need the user.
+var attentionRank = map[TaskStatus]int{
+	TaskStatusWaitingForInput: 5,
+	TaskStatusFailed:          4,
+	TaskStatusCompleted:       3,
+	TaskStatusRunning:         2,
+	TaskStatusIdle:            1,
+}
+
+// MostUrgent returns the status that most needs the user, which a task with
+// several agents shows; idle when there is none.
+func MostUrgent(statuses []TaskStatus) TaskStatus {
+	result := TaskStatusIdle
+	for _, status := range statuses {
+		if attentionRank[status] > attentionRank[result] {
+			result = status
+		}
+	}
+	return result
+}

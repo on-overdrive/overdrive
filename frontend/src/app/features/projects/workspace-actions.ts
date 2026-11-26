@@ -90,7 +90,7 @@ export class WorkspaceActions {
 
   async newTerminal(task: Task): Promise<void> {
     this.selection.select(task.id);
-    await this.layouts.addShell(task.id);
+    await this.layouts.openTerminalTab(task.id);
   }
 
   newAgent(task: Task): void {

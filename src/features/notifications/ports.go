@@ -12,14 +12,14 @@ import (
 // StatusSink receives the statuses the hooks and the detector infer; the
 // tasks orchestrator implements it.
 type StatusSink interface {
-	SetStatus(taskID string, status domain.TaskStatus)
-	RecordProviderSession(taskID string, identifier string)
-	TaskUsesHooks(taskID string) bool
+	SetAgentStatus(taskID string, agentID string, status domain.TaskStatus)
+	RecordProviderSession(taskID string, agentID string, identifier string)
+	AgentUsesHooks(taskID string, agentID string) bool
 }
 
 // UsageSink receives the status line reports of Claude Code.
 type UsageSink interface {
-	RecordStatusLine(taskID string, payload json.RawMessage)
+	RecordStatusLine(taskID string, agentID string, payload json.RawMessage)
 }
 
 // SettingsStore keeps the notification preferences.

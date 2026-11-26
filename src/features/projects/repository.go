@@ -22,7 +22,7 @@ func NewRepository(database *sql.DB) *Repository {
 
 // List returns every project, ordered by name.
 func (repository *Repository) List() ([]domain.Project, error) {
-	rows, err := repository.database.Query(`SELECT id, name, path, base_branch, git_repository, created_at FROM projects ORDER BY name COLLATE NOCASE`)
+	rows, err := repository.database.Query(`SELECT id, name, path, base_branch, git_repository, position, pinned, hidden, created_at FROM projects ORDER BY pinned DESC, position, name COLLATE NOCASE`)
 	if err != nil {
 		return nil, fmt.Errorf("listing projects: %w", err)
 	}
@@ -41,7 +41,7 @@ func (repository *Repository) List() ([]domain.Project, error) {
 
 // Find returns the project with the identifier.
 func (repository *Repository) Find(projectID string) (domain.Project, error) {
-	row := repository.database.QueryRow(`SELECT id, name, path, base_branch, git_repository, created_at FROM projects WHERE id = ?`, projectID)
+	row := repository.database.QueryRow(`SELECT id, name, path, base_branch, git_repository, position, pinned, hidden, created_at FROM projects WHERE id = ?`, projectID)
 	project, err := scanProject(row)
 	if errors.Is(err, sql.ErrNoRows) {
 		return domain.Project{}, failures.New(failures.KindNotFound, "project not found")
@@ -51,7 +51,7 @@ func (repository *Repository) Find(projectID string) (domain.Project, error) {
 
 // FindByPath returns the project registered at the path, if any.
 func (repository *Repository) FindByPath(path string) (domain.Project, bool, error) {
-	row := repository.database.QueryRow(`SELECT id, name, path, base_branch, git_repository, created_at FROM projects WHERE path = ?`, path)
+	row := repository.database.QueryRow(`SELECT id, name, path, base_branch, git_repository, position, pinned, hidden, created_at FROM projects WHERE path = ?`, path)
 	project, err := scanProject(row)
 	if errors.Is(err, sql.ErrNoRows) {
 		return domain.Project{}, false, nil
@@ -62,13 +62,37 @@ func (repository *Repository) FindByPath(path string) (domain.Project, bool, err
 // Save inserts or updates a project.
 func (repository *Repository) Save(project domain.Project) error {
 	_, err := repository.database.Exec(`
-		INSERT INTO projects (id, name, path, base_branch, git_repository, created_at) VALUES (?, ?, ?, ?, ?, ?)
-		ON CONFLICT (id) DO UPDATE SET name = excluded.name, base_branch = excluded.base_branch, git_repository = excluded.git_repository`,
-		project.ID, project.Name, project.Path, project.BaseBranch, project.GitRepository, project.CreatedAt.UTC().Format(time.RFC3339Nano))
+		INSERT INTO projects (id, name, path, base_branch, git_repository, position, pinned, hidden, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+		ON CONFLICT (id) DO UPDATE SET name = excluded.name, base_branch = excluded.base_branch, git_repository = excluded.git_repository,
+			position = excluded.position, pinned = excluded.pinned, hidden = excluded.hidden`,
+		project.ID, project.Name, project.Path, project.BaseBranch, project.GitRepository,
+		project.Position, project.Pinned, project.Hidden, project.CreatedAt.UTC().Format(time.RFC3339Nano))
 	if err != nil {
 		return fmt.Errorf("saving project %s: %w", project.Name, err)
 	}
 	return nil
+}
+
+// NextPosition returns the position after the last project.
+func (repository *Repository) NextPosition() (int, error) {
+	var position int
+	err := repository.database.QueryRow(`SELECT COALESCE(MAX(position), -1) + 1 FROM projects`).Scan(&position)
+	return position, err
+}
+
+// Reorder gives the projects the positions of their order in the list.
+func (repository *Repository) Reorder(projectIDs []string) error {
+	transaction, err := repository.database.Begin()
+	if err != nil {
+		return err
+	}
+	defer transaction.Rollback()
+	for position, projectID := range projectIDs {
+		if _, err := transaction.Exec(`UPDATE projects SET position = ? WHERE id = ?`, position, projectID); err != nil {
+			return fmt.Errorf("reordering the projects: %w", err)
+		}
+	}
+	return transaction.Commit()
 }
 
 // Delete removes a project and, through the foreign keys, its tasks.
@@ -86,7 +110,8 @@ type scanner interface {
 func scanProject(row scanner) (domain.Project, error) {
 	var project domain.Project
 	var createdAt string
-	if err := row.Scan(&project.ID, &project.Name, &project.Path, &project.BaseBranch, &project.GitRepository, &createdAt); err != nil {
+	if err := row.Scan(&project.ID, &project.Name, &project.Path, &project.BaseBranch, &project.GitRepository,
+		&project.Position, &project.Pinned, &project.Hidden, &createdAt); err != nil {
 		return domain.Project{}, err
 	}
 	project.CreatedAt, _ = time.Parse(time.RFC3339Nano, createdAt)

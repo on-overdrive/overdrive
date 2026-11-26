@@ -45,7 +45,7 @@ func TestStatusLineWithoutRateLimits(t *testing.T) {
 func TestSnapshotDropsWindowsPastTheirReset(t *testing.T) {
 	tracker := NewTracker(discardingPublisher{})
 	tracker.now = func() time.Time { return time.Unix(1000, 0) }
-	tracker.RecordStatusLine("task", []byte(samplePayload))
+	tracker.RecordStatusLine("task", "task:agent", []byte(samplePayload))
 
 	if snapshot := tracker.Snapshot(); snapshot.Account.FiveHour == nil || len(snapshot.Tasks) != 1 {
 		t.Fatalf("snapshot = %+v", snapshot)

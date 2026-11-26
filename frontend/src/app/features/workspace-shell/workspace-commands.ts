@@ -21,6 +21,14 @@ export class WorkspaceCommands {
   private readonly themeStore = inject(ThemeStore);
   private readonly actions = inject(WorkspaceActions);
 
+  /** The workspace on screen, or the main workspace of the first project. */
+  private targetWorkspace() {
+    const firstProject = this.projects.projects()[0];
+    return (
+      this.tasks.selectedTask() ?? (firstProject ? this.tasks.mainOf(firstProject.id) : undefined)
+    );
+  }
+
   register(): void {
     const hasTask = () => this.tasks.selectedTask() !== undefined;
     const taskId = () => this.selection.taskId();
@@ -52,10 +60,10 @@ export class WorkspaceCommands {
       },
       {
         identifier: 'task.new',
-        title: 'New task',
+        title: 'New worktree',
         group: 'Tasks',
-        icon: 'plus',
-        shortcut: 'Mod+N',
+        icon: 'branch',
+        shortcut: 'Mod+Shift+N',
         available: () => this.projects.projects().length > 0,
         run: () => {
           const project =
@@ -66,20 +74,21 @@ export class WorkspaceCommands {
       },
       {
         identifier: 'workspace.newTerminal',
-        title: 'New terminal in this workspace',
+        title: 'New terminal',
         group: 'Terminals',
         icon: 'terminal',
         shortcut: 'Mod+T',
-        available: hasTask,
-        run: () => void this.actions.newTerminal(this.tasks.selectedTask()!),
+        available: () => this.targetWorkspace() !== undefined,
+        run: () => void this.actions.newTerminal(this.targetWorkspace()!),
       },
       {
         identifier: 'workspace.newAgent',
-        title: 'New agent in this workspace',
+        title: 'New agent',
         group: 'Agent',
         icon: 'agent',
-        available: hasTask,
-        run: () => this.actions.newAgent(this.tasks.selectedTask()!),
+        shortcut: 'Mod+N',
+        available: () => this.targetWorkspace() !== undefined,
+        run: () => this.actions.newAgent(this.targetWorkspace()!),
       },
       {
         identifier: 'project.open',

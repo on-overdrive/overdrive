@@ -8,6 +8,7 @@
 export interface AgentSession {
     "id": string;
     "taskId": string;
+    "terminalId": string;
     "providerIdentifier": string;
     "providerSessionIdentifier": string;
     "startedAt": string;
@@ -24,11 +25,22 @@ export interface AgentSessionChangedEvent {
 }
 
 /**
+ * AgentStatusChangedEvent tells that one agent of a task changed state; the
+ * task status sums up its agents.
+ */
+export interface AgentStatusChangedEvent {
+    "taskId": string;
+    "terminalId": string;
+    "status": TaskStatus;
+}
+
+/**
  * AgentUsage is what an agent reports about its consumption: the share of
  * its context window in use, and the plan limits of the account.
  */
 export interface AgentUsage {
     "taskId": string;
+    "agentId": string;
     "model": string;
     "contextUsedPercentage": number | null;
     "contextTokens": number;
@@ -201,6 +213,12 @@ export interface LayoutNode {
     "children"?: LayoutNode[] | null;
     "paneId"?: string;
     "role"?: TerminalRole;
+
+    /**
+     * ProviderIdentifier is the agent of an agent pane; empty means the
+     * agent of the task.
+     */
+    "providerIdentifier"?: string;
 }
 
 /**
@@ -219,6 +237,15 @@ export enum LayoutNodeKind {
     LayoutNodeKindSplit = "split",
     LayoutNodeKindPane = "pane",
 };
+
+/**
+ * LayoutTab is a tab of a workspace, holding its own panes.
+ */
+export interface LayoutTab {
+    "id": string;
+    "title": string;
+    "root": LayoutNode;
+}
 
 /**
  * NotificationOpenedEvent tells that the user clicked the notification of a
@@ -244,6 +271,13 @@ export interface Project {
     "path": string;
     "baseBranch": string;
     "gitRepository": boolean;
+
+    /**
+     * Position orders the projects in the sidebar; pinned ones come first.
+     */
+    "position": number;
+    "pinned": boolean;
+    "hidden": boolean;
     "createdAt": string;
 }
 
@@ -378,11 +412,13 @@ export interface TerminalExitedEvent {
 }
 
 /**
- * TerminalLayout is the arrangement of the terminal panes of a task.
+ * TerminalLayout is the arrangement of the terminals of a task: tabs, each
+ * splitting its space into panes.
  */
 export interface TerminalLayout {
     "taskId": string;
-    "root": LayoutNode;
+    "tabs": LayoutTab[] | null;
+    "activeTabId": string;
 }
 
 /**

@@ -12,6 +12,7 @@ import type * as domain$0 from "../../../../overdrive-app/overdrive/src/domain/m
 declare module "@wailsio/runtime" {
     namespace Events {
         interface CustomEvents {
+            "agent:status-changed": domain$0.AgentStatusChangedEvent;
             "diff:changed": domain$0.DiffChangedEvent;
             "notification:opened": domain$0.NotificationOpenedEvent;
             "plugins:changed": domain$0.PluginsChangedEvent;

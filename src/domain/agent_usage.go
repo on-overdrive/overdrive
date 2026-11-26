@@ -12,6 +12,7 @@ type UsageWindow struct {
 // its context window in use, and the plan limits of the account.
 type AgentUsage struct {
 	TaskID                string       `json:"taskId"`
+	AgentID               string       `json:"agentId"`
 	Model                 string       `json:"model"`
 	ContextUsedPercentage *float64     `json:"contextUsedPercentage"`
 	ContextTokens         int          `json:"contextTokens"`

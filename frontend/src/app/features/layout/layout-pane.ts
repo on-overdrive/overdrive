@@ -73,7 +73,12 @@ export class LayoutPane {
 
   protected async runAgent(resume: boolean): Promise<void> {
     try {
-      await (resume ? this.tasks.resume(this.task().id) : this.tasks.start(this.task().id));
+      await this.tasks.startAgent(
+        this.task().id,
+        this.paneId(),
+        this.node().providerIdentifier ?? '',
+        resume,
+      );
       await this.terminalStates.refresh(this.paneId());
     } catch (error) {
       this.toasts.showFailure(error);

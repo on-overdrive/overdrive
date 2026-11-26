@@ -22,12 +22,12 @@ func NewRepository(connection *sql.DB) *Repository {
 	return &Repository{database: connection}
 }
 
-const sessionColumns = `id, task_id, provider_identifier, provider_session_identifier, started_at, ended_at, exit_code`
+const sessionColumns = `id, task_id, terminal_id, provider_identifier, provider_session_identifier, started_at, ended_at, exit_code`
 
 // Start records a new session.
 func (repository *Repository) Start(session domain.AgentSession) error {
-	_, err := repository.database.Exec(`INSERT INTO agent_sessions (id, task_id, provider_identifier, provider_session_identifier, started_at) VALUES (?, ?, ?, ?, ?)`,
-		session.ID, session.TaskID, session.ProviderIdentifier, session.ProviderSessionIdentifier, database.FormatTime(session.StartedAt))
+	_, err := repository.database.Exec(`INSERT INTO agent_sessions (id, task_id, terminal_id, provider_identifier, provider_session_identifier, started_at) VALUES (?, ?, ?, ?, ?, ?)`,
+		session.ID, session.TaskID, session.TerminalID, session.ProviderIdentifier, session.ProviderSessionIdentifier, database.FormatTime(session.StartedAt))
 	if err != nil {
 		return fmt.Errorf("recording the agent session: %w", err)
 	}
@@ -67,9 +67,12 @@ func (repository *Repository) List(taskID string) ([]domain.AgentSession, error)
 	return sessions, rows.Err()
 }
 
-// Latest returns the most recent session of a task.
-func (repository *Repository) Latest(taskID string) (domain.AgentSession, error) {
-	row := repository.database.QueryRow(`SELECT `+sessionColumns+` FROM agent_sessions WHERE task_id = ? ORDER BY started_at DESC LIMIT 1`, taskID)
+// LatestForAgent returns the most recent session run in an agent terminal of
+// a task. Sessions recorded before tabs belong to the first agent.
+func (repository *Repository) LatestForAgent(taskID string, terminalID string) (domain.AgentSession, error) {
+	row := repository.database.QueryRow(`SELECT `+sessionColumns+` FROM agent_sessions
+		WHERE task_id = ? AND (terminal_id = ? OR (terminal_id = '' AND ? = ?))
+		ORDER BY started_at DESC LIMIT 1`, taskID, terminalID, terminalID, domain.AgentTerminalID(taskID))
 	session, err := scanSession(row)
 	if errors.Is(err, sql.ErrNoRows) {
 		return domain.AgentSession{}, failures.New(failures.KindNotFound, "the task has no agent session")
@@ -95,7 +98,7 @@ func scanSession(row scanner) (domain.AgentSession, error) {
 	var session domain.AgentSession
 	var startedAt, endedAt string
 	var exitCode sql.NullInt64
-	if err := row.Scan(&session.ID, &session.TaskID, &session.ProviderIdentifier, &session.ProviderSessionIdentifier, &startedAt, &endedAt, &exitCode); err != nil {
+	if err := row.Scan(&session.ID, &session.TaskID, &session.TerminalID, &session.ProviderIdentifier, &session.ProviderSessionIdentifier, &startedAt, &endedAt, &exitCode); err != nil {
 		return domain.AgentSession{}, err
 	}
 	session.StartedAt = database.ParseTime(startedAt)

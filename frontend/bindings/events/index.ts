@@ -9,6 +9,11 @@ import type {} from "../github.com/wailsapp/wails/v3/internal/eventdata.js";
 import "../github.com/wailsapp/wails/v3/internal/eventcreate.js";
 
 /**
+ * Name of the custom event "agent:status-changed".
+ */
+export const AgentStatusChanged = "agent:status-changed";
+
+/**
  * Name of the custom event "diff:changed".
  */
 export const DiffChanged = "diff:changed";

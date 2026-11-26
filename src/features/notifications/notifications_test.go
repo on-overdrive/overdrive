@@ -19,17 +19,17 @@ type recordingSink struct {
 	hooks    bool
 }
 
-func (sink *recordingSink) SetStatus(_ string, status domain.TaskStatus) {
+func (sink *recordingSink) SetAgentStatus(_ string, _ string, status domain.TaskStatus) {
 	sink.mutex.Lock()
 	defer sink.mutex.Unlock()
 	sink.statuses = append(sink.statuses, status)
 }
-func (sink *recordingSink) RecordProviderSession(_ string, identifier string) {
+func (sink *recordingSink) RecordProviderSession(_ string, _ string, identifier string) {
 	sink.mutex.Lock()
 	defer sink.mutex.Unlock()
 	sink.sessions = append(sink.sessions, identifier)
 }
-func (sink *recordingSink) TaskUsesHooks(string) bool { return sink.hooks }
+func (sink *recordingSink) AgentUsesHooks(string, string) bool { return sink.hooks }
 func (sink *recordingSink) last() domain.TaskStatus {
 	sink.mutex.Lock()
 	defer sink.mutex.Unlock()
@@ -136,7 +136,7 @@ func TestSendHookReportReachesTheListener(t *testing.T) {
 	}
 	defer listener.Stop()
 
-	for name, value := range listener.Environment("task") {
+	for name, value := range listener.Environment("task", "task:agent") {
 		t.Setenv(name, value)
 	}
 	if err := SendHookReport("turnCompleted", ReadHookPayload(nil, strings.NewReader(`{"session_id":"from-stdin"}`))); err != nil {

@@ -1,0 +1,70 @@
+package tasks
+
+import "github.com/overdrive-app/overdrive/src/domain"
+
+// SetAgentStatus records the status of one agent of a task, announces it,
+// and gives the task the most urgent status of its agents.
+func (orchestrator *Orchestrator) SetAgentStatus(taskID string, agentID string, status domain.TaskStatus) {
+	if !status.Valid() {
+		return
+	}
+	if agentID == "" {
+		agentID = domain.AgentTerminalID(taskID)
+	}
+	orchestrator.mutex.Lock()
+	statuses, exists := orchestrator.agentStatuses[taskID]
+	if !exists {
+		statuses = map[string]domain.TaskStatus{}
+		orchestrator.agentStatuses[taskID] = statuses
+	}
+	changed := statuses[agentID] != status
+	statuses[agentID] = status
+	summary := domain.MostUrgent(valuesOf(statuses))
+	orchestrator.mutex.Unlock()
+
+	if changed {
+		orchestrator.dependencies.Publisher.Publish(domain.EventAgentStatusChanged, domain.AgentStatusChangedEvent{
+			TaskID: taskID, TerminalID: agentID, Status: status,
+		})
+	}
+	orchestrator.SetStatus(taskID, summary)
+}
+
+// ClearCompleted turns the finished turns of a task the user looked at back
+// to idle.
+func (orchestrator *Orchestrator) ClearCompleted(taskID string) {
+	orchestrator.mutex.Lock()
+	var finished []string
+	for agentID, status := range orchestrator.agentStatuses[taskID] {
+		if status == domain.TaskStatusCompleted {
+			finished = append(finished, agentID)
+		}
+	}
+	orchestrator.mutex.Unlock()
+	if len(finished) == 0 {
+		orchestrator.SetStatus(taskID, domain.TaskStatusIdle)
+		return
+	}
+	for _, agentID := range finished {
+		orchestrator.SetAgentStatus(taskID, agentID, domain.TaskStatusIdle)
+	}
+}
+
+// AgentStatuses returns the status of each agent of a task.
+func (orchestrator *Orchestrator) AgentStatuses(taskID string) map[string]domain.TaskStatus {
+	orchestrator.mutex.Lock()
+	defer orchestrator.mutex.Unlock()
+	statuses := map[string]domain.TaskStatus{}
+	for agentID, status := range orchestrator.agentStatuses[taskID] {
+		statuses[agentID] = status
+	}
+	return statuses
+}
+
+func valuesOf(statuses map[string]domain.TaskStatus) []domain.TaskStatus {
+	values := make([]domain.TaskStatus, 0, len(statuses))
+	for _, status := range statuses {
+		values = append(values, status)
+	}
+	return values
+}

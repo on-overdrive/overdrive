@@ -8,12 +8,16 @@ import (
 // Project is a folder registered in Overdrive, usually a git repository.
 // A folder outside git still runs agents and terminals, without worktrees.
 type Project struct {
-	ID            string    `json:"id"`
-	Name          string    `json:"name"`
-	Path          string    `json:"path"`
-	BaseBranch    string    `json:"baseBranch"`
-	GitRepository bool      `json:"gitRepository"`
-	CreatedAt     time.Time `json:"createdAt"`
+	ID            string `json:"id"`
+	Name          string `json:"name"`
+	Path          string `json:"path"`
+	BaseBranch    string `json:"baseBranch"`
+	GitRepository bool   `json:"gitRepository"`
+	// Position orders the projects in the sidebar; pinned ones come first.
+	Position  int       `json:"position"`
+	Pinned    bool      `json:"pinned"`
+	Hidden    bool      `json:"hidden"`
+	CreatedAt time.Time `json:"createdAt"`
 }
 
 // ProjectConfiguration is read from the optional overdrive.yaml file at the

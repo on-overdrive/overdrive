@@ -8,11 +8,11 @@ const EXPIRY_CHECK_MILLISECONDS = 60_000;
 
 /**
  * What Claude Code reports through its status line: the context window of
- * each task and the five hour and seven day limits of the account.
+ * each agent and the five hour and seven day limits of the account.
  */
 @Injectable({ providedIn: 'root' })
 export class UsageStore {
-  readonly byTask = signal<Record<string, AgentUsage>>({});
+  readonly byAgent = signal<Record<string, AgentUsage>>({});
   readonly fiveHour = signal<UsageWindow | undefined>(undefined);
   readonly sevenDay = signal<UsageWindow | undefined>(undefined);
   private readonly now = signal(Date.now());
@@ -26,8 +26,18 @@ export class UsageStore {
     setInterval(() => this.now.set(Date.now()), EXPIRY_CHECK_MILLISECONDS);
   }
 
-  forTask(taskId: string): AgentUsage | undefined {
-    return this.byTask()[taskId];
+  /** The usage of an agent, or of the agent of the task that reported last. */
+  forAgent(taskId: string, agentId: string): AgentUsage | undefined {
+    const byAgent = this.byAgent();
+    if (byAgent[agentId]) {
+      return byAgent[agentId];
+    }
+    return Object.values(byAgent)
+      .filter((usage) => usage.taskId === taskId)
+      .sort(
+        (first, second) =>
+          new Date(second.updatedAt).getTime() - new Date(first.updatedAt).getTime(),
+      )[0];
   }
 
   private async load(): Promise<void> {
@@ -41,7 +51,7 @@ export class UsageStore {
   }
 
   private record(usage: AgentUsage): void {
-    this.byTask.update((byTask) => ({ ...byTask, [usage.taskId]: usage }));
+    this.byAgent.update((byAgent) => ({ ...byAgent, [usage.agentId || usage.taskId]: usage }));
     if (usage.fiveHour) {
       this.fiveHour.set(usage.fiveHour);
     }

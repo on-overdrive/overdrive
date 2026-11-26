@@ -12,6 +12,7 @@ func init() {
 	application.RegisterEvent[domain.TerminalExitedEvent](domain.EventTerminalExited)
 	application.RegisterEvent[domain.Task](domain.EventTaskChanged)
 	application.RegisterEvent[domain.TaskStatusChangedEvent](domain.EventTaskStatusChanged)
+	application.RegisterEvent[domain.AgentStatusChangedEvent](domain.EventAgentStatusChanged)
 	application.RegisterEvent[domain.TaskRemovedEvent](domain.EventTaskRemoved)
 	application.RegisterEvent[domain.WorktreeCreationProgressEvent](domain.EventWorktreeCreationProgress)
 	application.RegisterEvent[domain.DiffChangedEvent](domain.EventDiffChanged)

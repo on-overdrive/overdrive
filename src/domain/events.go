@@ -7,6 +7,7 @@ const (
 	EventTerminalExited           = "terminal:exited"
 	EventTaskChanged              = "task:changed"
 	EventTaskStatusChanged        = "task:status-changed"
+	EventAgentStatusChanged       = "agent:status-changed"
 	EventTaskRemoved              = "task:removed"
 	EventWorktreeCreationProgress = "worktree:creation-progress"
 	EventDiffChanged              = "diff:changed"
@@ -94,4 +95,12 @@ type PluginsChangedEvent struct{}
 // ProjectEvent names the project a project event is about.
 type ProjectEvent struct {
 	ProjectID string `json:"projectId"`
+}
+
+// AgentStatusChangedEvent tells that one agent of a task changed state; the
+// task status sums up its agents.
+type AgentStatusChangedEvent struct {
+	TaskID     string     `json:"taskId"`
+	TerminalID string     `json:"terminalId"`
+	Status     TaskStatus `json:"status"`
 }

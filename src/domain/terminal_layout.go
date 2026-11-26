@@ -1,6 +1,9 @@
 package domain
 
-import "fmt"
+import (
+	"fmt"
+	"strings"
+)
 
 // LayoutNodeKind tells whether a layout node splits the space or shows a
 // terminal.
@@ -41,18 +44,63 @@ type LayoutNode struct {
 	Children []LayoutNode `json:"children,omitempty"`
 	PaneID   string       `json:"paneId,omitempty"`
 	Role     TerminalRole `json:"role,omitempty"`
+	// ProviderIdentifier is the agent of an agent pane; empty means the
+	// agent of the task.
+	ProviderIdentifier string `json:"providerIdentifier,omitempty"`
 }
 
-// TerminalLayout is the arrangement of the terminal panes of a task.
+// LayoutTab is a tab of a workspace, holding its own panes.
+type LayoutTab struct {
+	ID    string     `json:"id"`
+	Title string     `json:"title"`
+	Root  LayoutNode `json:"root"`
+}
+
+// TerminalLayout is the arrangement of the terminals of a task: tabs, each
+// splitting its space into panes.
 type TerminalLayout struct {
-	TaskID string     `json:"taskId"`
-	Root   LayoutNode `json:"root"`
+	TaskID      string      `json:"taskId"`
+	Tabs        []LayoutTab `json:"tabs"`
+	ActiveTabID string      `json:"activeTabId"`
 }
 
-// AgentTerminalID is the terminal, and pane, identifier of the agent of a
-// task. It stays the same across agent runs so the layout keeps its place.
+// SingleTabLayout is a layout of one tab holding one pane.
+func SingleTabLayout(taskID string, title string, pane LayoutNode) TerminalLayout {
+	tab := LayoutTab{ID: NewIdentifier(), Title: title, Root: pane}
+	return TerminalLayout{TaskID: taskID, Tabs: []LayoutTab{tab}, ActiveTabID: tab.ID}
+}
+
+// Validate reports whether every tab holds a valid tree of panes.
+func (layout TerminalLayout) Validate() error {
+	for _, tab := range layout.Tabs {
+		if tab.ID == "" {
+			return fmt.Errorf("layout tab without identifier")
+		}
+		if err := tab.Root.Validate(); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// agentTerminalInfix marks the terminals running agents.
+const agentTerminalInfix = ":agent"
+
+// AgentTerminalID is the terminal, and pane, identifier of the first agent of
+// a task. It stays the same across agent runs so the layout keeps its place.
 func AgentTerminalID(taskID string) string {
-	return taskID + ":agent"
+	return taskID + agentTerminalInfix
+}
+
+// NewAgentTerminalID returns the identifier of another agent of a task, such
+// as an agent opened in a new tab.
+func NewAgentTerminalID(taskID string) string {
+	return taskID + agentTerminalInfix + ":" + NewIdentifier()
+}
+
+// IsAgentTerminal reports whether the terminal runs an agent of the task.
+func IsAgentTerminal(taskID string, terminalID string) bool {
+	return taskID != "" && strings.HasPrefix(terminalID, taskID+agentTerminalInfix)
 }
 
 // SetupTerminalID is the terminal, and pane, identifier of the setup script

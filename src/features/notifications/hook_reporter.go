@@ -28,7 +28,7 @@ func SendHookReport(event string, payload json.RawMessage) error {
 		return ErrHookUnavailable
 	}
 
-	report := HookReport{TaskID: taskID, Event: event, Payload: payload}
+	report := HookReport{TaskID: taskID, AgentID: os.Getenv(hookAgentIDVariable), Event: event, Payload: payload}
 	body, err := json.Marshal(report)
 	if err != nil {
 		return err

@@ -23,42 +23,84 @@ const (
 	discoveryClockMargin = 5 * time.Second
 )
 
-// Start runs the agent of the task in a new session.
+// AgentStartRequest names the agent to run: its task, its terminal (and
+// pane), and its provider, empty for the agent of the task.
+type AgentStartRequest struct {
+	TaskID             string `json:"taskId"`
+	TerminalID         string `json:"terminalId"`
+	ProviderIdentifier string `json:"providerIdentifier"`
+	// Resume continues the last session of this agent when it can.
+	Resume bool `json:"resume"`
+}
+
+// runningAgent is an agent whose process runs.
+type runningAgent struct {
+	sessionID          string
+	providerIdentifier string
+}
+
+// Start runs the first agent of the task in a new session.
 func (orchestrator *Orchestrator) Start(taskID string) error {
-	return orchestrator.runAgent(taskID, false)
+	return orchestrator.StartAgent(AgentStartRequest{TaskID: taskID, TerminalID: domain.AgentTerminalID(taskID)})
 }
 
-// Resume continues the last session of the agent when it can, otherwise it
-// starts a new session.
+// Resume continues the last session of the first agent of the task when it
+// can, otherwise it starts a new session.
 func (orchestrator *Orchestrator) Resume(taskID string) error {
-	return orchestrator.runAgent(taskID, true)
+	return orchestrator.StartAgent(AgentStartRequest{TaskID: taskID, TerminalID: domain.AgentTerminalID(taskID), Resume: true})
 }
 
-// Stop ends the agent of the task.
+// Stop ends every agent of the task.
 func (orchestrator *Orchestrator) Stop(taskID string) error {
-	return orchestrator.dependencies.Terminals.Close(domain.AgentTerminalID(taskID))
+	for _, terminalID := range orchestrator.runningAgentsOf(taskID) {
+		if err := orchestrator.dependencies.Terminals.Close(terminalID); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
-func (orchestrator *Orchestrator) runAgent(taskID string, resume bool) error {
-	unlock := orchestrator.lockTask(taskID)
+// StartAgent runs an agent in a terminal of a task: the first agent, or
+// another one opened in its own tab. A task without a provider takes the
+// provider of its first agent.
+func (orchestrator *Orchestrator) StartAgent(request AgentStartRequest) error {
+	unlock := orchestrator.lockTask(request.TaskID)
 	defer unlock()
 
-	terminalID := domain.AgentTerminalID(taskID)
+	terminalID := request.TerminalID
+	if terminalID == "" {
+		terminalID = domain.AgentTerminalID(request.TaskID)
+	}
+	if !domain.IsAgentTerminal(request.TaskID, terminalID) {
+		return failures.New(failures.KindInvalidInput, "an agent runs in an agent terminal of its task")
+	}
 	if orchestrator.dependencies.Terminals.IsRunning(terminalID) {
 		return nil
 	}
 	// A finished agent leaves its terminal behind, with its last output.
 	_ = orchestrator.dependencies.Terminals.Close(terminalID)
 
-	task, err := orchestrator.dependencies.Repository.Find(taskID)
+	task, err := orchestrator.dependencies.Repository.Find(request.TaskID)
 	if err != nil {
 		return err
 	}
 	if task.WorktreePath == "" {
 		return failures.New(failures.KindConflict, "the worktree of the task is not ready")
 	}
-	if task.ProviderIdentifier == "" {
+	providerIdentifier := request.ProviderIdentifier
+	if providerIdentifier == "" {
+		providerIdentifier = task.ProviderIdentifier
+	}
+	if providerIdentifier == "" {
 		return failures.New(failures.KindInvalidInput, "choose an agent for this workspace")
+	}
+	if task.ProviderIdentifier == "" {
+		task.ProviderIdentifier = providerIdentifier
+		task.UpdatedAt = time.Now()
+		if err := orchestrator.dependencies.Repository.Save(task); err != nil {
+			return err
+		}
+		orchestrator.publishTask(task)
 	}
 	project, err := orchestrator.dependencies.Projects.Find(task.ProjectID)
 	if err != nil {
@@ -76,7 +118,7 @@ func (orchestrator *Orchestrator) runAgent(taskID string, resume bool) error {
 		HookExecutable:   orchestrator.dependencies.HookExecutable,
 	}
 
-	command, err := orchestrator.agentCommand(task, specification, resume)
+	command, err := orchestrator.agentCommand(task.ID, terminalID, providerIdentifier, specification, request.Resume)
 	if err != nil {
 		return err
 	}
@@ -87,7 +129,8 @@ func (orchestrator *Orchestrator) runAgent(taskID string, resume bool) error {
 	session := domain.AgentSession{
 		ID:                        domain.NewIdentifier(),
 		TaskID:                    task.ID,
-		ProviderIdentifier:        task.ProviderIdentifier,
+		TerminalID:                terminalID,
+		ProviderIdentifier:        providerIdentifier,
 		ProviderSessionIdentifier: command.SessionIdentifier,
 		StartedAt:                 time.Now(),
 	}
@@ -102,7 +145,7 @@ func (orchestrator *Orchestrator) runAgent(taskID string, resume bool) error {
 		Title:            task.Title,
 		Command:          command.Arguments,
 		WorkingDirectory: task.WorktreePath,
-		Environment:      orchestrator.dependencies.Hooks.Environment(task.ID),
+		Environment:      orchestrator.dependencies.Hooks.Environment(task.ID, terminalID),
 	})
 	if err != nil {
 		_ = orchestrator.dependencies.Sessions.End(session.ID, time.Now(), -1)
@@ -110,8 +153,9 @@ func (orchestrator *Orchestrator) runAgent(taskID string, resume bool) error {
 	}
 
 	orchestrator.mutex.Lock()
-	orchestrator.runningSessions[task.ID] = session.ID
+	orchestrator.runningAgents[terminalID] = runningAgent{sessionID: session.ID, providerIdentifier: providerIdentifier}
 	orchestrator.mutex.Unlock()
+	orchestrator.SetAgentStatus(task.ID, terminalID, domain.TaskStatusIdle)
 	orchestrator.publishSession(task.ID)
 
 	if session.ProviderSessionIdentifier == "" {
@@ -120,15 +164,15 @@ func (orchestrator *Orchestrator) runAgent(taskID string, resume bool) error {
 	return nil
 }
 
-func (orchestrator *Orchestrator) agentCommand(task domain.Task, specification AgentSpecification, resume bool) (AgentCommand, error) {
+func (orchestrator *Orchestrator) agentCommand(taskID string, terminalID string, providerIdentifier string, specification AgentSpecification, resume bool) (AgentCommand, error) {
 	launcher := orchestrator.dependencies.Agents
-	if resume && launcher.SupportsResume(task.ProviderIdentifier) {
-		latest, err := orchestrator.dependencies.Sessions.Latest(task.ID)
-		if err == nil && latest.ProviderIdentifier == task.ProviderIdentifier {
-			return launcher.Resume(task.ProviderIdentifier, specification, latest.ProviderSessionIdentifier)
+	if resume && launcher.SupportsResume(providerIdentifier) {
+		latest, err := orchestrator.dependencies.Sessions.LatestForAgent(taskID, terminalID)
+		if err == nil && latest.ProviderIdentifier == providerIdentifier {
+			return launcher.Resume(providerIdentifier, specification, latest.ProviderSessionIdentifier)
 		}
 	}
-	return launcher.Launch(task.ProviderIdentifier, specification)
+	return launcher.Launch(providerIdentifier, specification)
 }
 
 func (orchestrator *Orchestrator) writeContext(task domain.Task, project domain.Project) (string, error) {
@@ -183,11 +227,11 @@ func (orchestrator *Orchestrator) discoverSession(task domain.Task, session doma
 		}
 		time.Sleep(interval)
 
-		if !orchestrator.isRunningSession(task.ID, session.ID) {
+		if !orchestrator.isRunningSession(session.TerminalID, session.ID) {
 			return
 		}
 		ctx, cancel := context.WithTimeout(context.Background(), discoverySlowInterval)
-		identifier, err := orchestrator.dependencies.Agents.DiscoverSession(ctx, task.ProviderIdentifier, task.WorktreePath, startedAfter)
+		identifier, err := orchestrator.dependencies.Agents.DiscoverSession(ctx, session.ProviderIdentifier, task.WorktreePath, startedAfter)
 		cancel()
 		if err == nil && identifier != "" {
 			_ = orchestrator.dependencies.Sessions.SetProviderSessionIdentifier(session.ID, identifier)
@@ -200,12 +244,15 @@ func (orchestrator *Orchestrator) discoverSession(task domain.Task, session doma
 // RecordProviderSession stores the session identifier an agent reported
 // through its hooks, for instance after Claude Code starts a new
 // conversation with /clear.
-func (orchestrator *Orchestrator) RecordProviderSession(taskID string, identifier string) {
+func (orchestrator *Orchestrator) RecordProviderSession(taskID string, agentID string, identifier string) {
 	if identifier == "" {
 		return
 	}
+	if agentID == "" {
+		agentID = domain.AgentTerminalID(taskID)
+	}
 	orchestrator.mutex.Lock()
-	sessionID := orchestrator.runningSessions[taskID]
+	sessionID := orchestrator.runningAgents[agentID].sessionID
 	orchestrator.mutex.Unlock()
 	if sessionID == "" {
 		return
@@ -218,14 +265,14 @@ func (orchestrator *Orchestrator) RecordProviderSession(taskID string, identifie
 // only cares about exits.
 func (orchestrator *Orchestrator) ObserveOutput(string, string, []byte) {}
 
-// ObserveExit ends the session when the agent terminal of a task exits.
+// ObserveExit ends the session when an agent terminal of a task exits.
 func (orchestrator *Orchestrator) ObserveExit(terminalID string, taskID string, exitCode int) {
-	if taskID == "" || terminalID != domain.AgentTerminalID(taskID) {
+	if !domain.IsAgentTerminal(taskID, terminalID) {
 		return
 	}
 	orchestrator.mutex.Lock()
-	sessionID := orchestrator.runningSessions[taskID]
-	delete(orchestrator.runningSessions, taskID)
+	sessionID := orchestrator.runningAgents[terminalID].sessionID
+	delete(orchestrator.runningAgents, terminalID)
 	orchestrator.mutex.Unlock()
 
 	if sessionID != "" {
@@ -233,16 +280,28 @@ func (orchestrator *Orchestrator) ObserveExit(terminalID string, taskID string, 
 		orchestrator.publishSession(taskID)
 	}
 	if exitCode == 0 {
-		orchestrator.SetStatus(taskID, domain.TaskStatusIdle)
+		orchestrator.SetAgentStatus(taskID, terminalID, domain.TaskStatusIdle)
 	} else {
-		orchestrator.SetStatus(taskID, domain.TaskStatusFailed)
+		orchestrator.SetAgentStatus(taskID, terminalID, domain.TaskStatusFailed)
 	}
 }
 
-func (orchestrator *Orchestrator) isRunningSession(taskID string, sessionID string) bool {
+func (orchestrator *Orchestrator) isRunningSession(terminalID string, sessionID string) bool {
 	orchestrator.mutex.Lock()
 	defer orchestrator.mutex.Unlock()
-	return orchestrator.runningSessions[taskID] == sessionID
+	return orchestrator.runningAgents[terminalID].sessionID == sessionID
+}
+
+func (orchestrator *Orchestrator) runningAgentsOf(taskID string) []string {
+	orchestrator.mutex.Lock()
+	defer orchestrator.mutex.Unlock()
+	terminals := []string{}
+	for terminalID := range orchestrator.runningAgents {
+		if domain.IsAgentTerminal(taskID, terminalID) {
+			terminals = append(terminals, terminalID)
+		}
+	}
+	return terminals
 }
 
 func (orchestrator *Orchestrator) publishSession(taskID string) {

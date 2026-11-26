@@ -103,3 +103,32 @@ func TestLoadConfiguration(t *testing.T) {
 		t.Fatalf("LoadConfiguration() = %+v", configuration)
 	}
 }
+
+func TestPinnedProjectsComeFirstThenTheChosenOrder(t *testing.T) {
+	service := newTestService(t)
+	first, _ := service.Add(t.TempDir())
+	second, _ := service.Add(t.TempDir())
+	third, _ := service.Add(t.TempDir())
+
+	if err := service.Reorder([]string{third.ID, first.ID, second.ID}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := service.SetPinned(second.ID, true); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := service.SetHidden(first.ID, true); err != nil {
+		t.Fatal(err)
+	}
+
+	projects, _ := service.List()
+	order := []string{projects[0].ID, projects[1].ID, projects[2].ID}
+	expected := []string{second.ID, third.ID, first.ID}
+	for index := range expected {
+		if order[index] != expected[index] {
+			t.Fatalf("order = %v, want %v", order, expected)
+		}
+	}
+	if !projects[2].Hidden || !projects[0].Pinned {
+		t.Fatalf("projects = %+v", projects)
+	}
+}

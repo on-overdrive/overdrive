@@ -32,17 +32,21 @@ type Orchestrator struct {
 	dependencies Dependencies
 
 	mutex sync.Mutex
-	// runningSessions maps a task to the identifier of its running session.
-	runningSessions map[string]string
-	taskLocks       map[string]*sync.Mutex
+	// runningAgents maps an agent terminal to its running session.
+	runningAgents map[string]runningAgent
+	// agentStatuses holds the status of each agent of each task; the task
+	// shows the most urgent one.
+	agentStatuses map[string]map[string]domain.TaskStatus
+	taskLocks     map[string]*sync.Mutex
 }
 
 // NewOrchestrator returns an orchestrator using the dependencies.
 func NewOrchestrator(dependencies Dependencies) *Orchestrator {
 	return &Orchestrator{
-		dependencies:    dependencies,
-		runningSessions: map[string]string{},
-		taskLocks:       map[string]*sync.Mutex{},
+		dependencies:  dependencies,
+		runningAgents: map[string]runningAgent{},
+		agentStatuses: map[string]map[string]domain.TaskStatus{},
+		taskLocks:     map[string]*sync.Mutex{},
 	}
 }
 
@@ -295,14 +299,17 @@ func (orchestrator *Orchestrator) RecoverAfterRestart() error {
 	return nil
 }
 
-// TaskUsesHooks reports whether the agent of the task reports its state
-// through hooks, so the activity detector can stay quiet.
-func (orchestrator *Orchestrator) TaskUsesHooks(taskID string) bool {
-	task, err := orchestrator.dependencies.Repository.Find(taskID)
-	if err != nil {
-		return false
+// AgentUsesHooks reports whether an agent reports its state through hooks,
+// so the activity detector can stay quiet.
+func (orchestrator *Orchestrator) AgentUsesHooks(taskID string, agentID string) bool {
+	orchestrator.mutex.Lock()
+	agent, running := orchestrator.runningAgents[agentID]
+	orchestrator.mutex.Unlock()
+	if running {
+		return orchestrator.dependencies.Agents.SupportsHooks(agent.providerIdentifier)
 	}
-	return orchestrator.dependencies.Agents.SupportsHooks(task.ProviderIdentifier)
+	task, err := orchestrator.dependencies.Repository.Find(taskID)
+	return err == nil && orchestrator.dependencies.Agents.SupportsHooks(task.ProviderIdentifier)
 }
 
 func (orchestrator *Orchestrator) lockTask(taskID string) func() {
@@ -403,28 +410,4 @@ func (orchestrator *Orchestrator) CloseProjectTerminals(projectID string) {
 			orchestrator.dependencies.Terminals.CloseTask(task.ID)
 		}
 	}
-}
-
-// StartWith runs an agent of the given provider in a task, replacing its
-// provider when the agent is not running. An empty provider keeps the
-// current one.
-func (orchestrator *Orchestrator) StartWith(taskID string, providerIdentifier string) error {
-	if providerIdentifier != "" {
-		if orchestrator.dependencies.Terminals.IsRunning(domain.AgentTerminalID(taskID)) {
-			return failures.New(failures.KindConflict, "an agent already runs in this workspace")
-		}
-		task, err := orchestrator.dependencies.Repository.Find(taskID)
-		if err != nil {
-			return err
-		}
-		if task.ProviderIdentifier != providerIdentifier {
-			task.ProviderIdentifier = providerIdentifier
-			task.UpdatedAt = time.Now()
-			if err := orchestrator.dependencies.Repository.Save(task); err != nil {
-				return err
-			}
-			orchestrator.publishTask(task)
-		}
-	}
-	return orchestrator.Start(taskID)
 }

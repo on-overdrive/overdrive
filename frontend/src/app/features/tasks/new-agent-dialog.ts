@@ -4,6 +4,7 @@ import { AgentsStore } from '@core/workspace/agents-store';
 import { SelectionStore } from '@core/workspace/selection-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { LayoutsStore } from '@features/layout/layouts-store';
+import { TerminalStatesStore } from '@features/layout/terminal-states-store';
 import { DialogFrame } from '@shared/dialog-frame';
 import { AgentPicker } from './agent-picker';
 
@@ -42,6 +43,7 @@ export class NewAgentDialog {
   private readonly selection = inject(SelectionStore);
   private readonly tasks = inject(TasksStore);
   private readonly layouts = inject(LayoutsStore);
+  private readonly terminalStates = inject(TerminalStatesStore);
   private readonly toasts = inject(ToastStore);
   protected readonly agents = inject(AgentsStore);
 
@@ -60,10 +62,16 @@ export class NewAgentDialog {
     }
     this.starting.set(true);
     try {
-      await this.tasks.startWith(task.id, this.providerIdentifier());
-      this.agents.rememberDefault(this.providerIdentifier());
+      const provider = this.providerIdentifier();
       this.selection.select(task.id);
-      await this.layouts.ensureAgentPane(task.id);
+      const terminalId = await this.layouts.openAgentTab(
+        task.id,
+        this.agents.displayName(provider),
+        provider,
+      );
+      await this.tasks.startAgent(task.id, terminalId, provider, false);
+      await this.terminalStates.refresh(terminalId);
+      this.agents.rememberDefault(provider);
       this.close();
     } catch (error) {
       this.toasts.showFailure(error);

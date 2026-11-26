@@ -1,0 +1,90 @@
+import { Component, computed, inject, input } from '@angular/core';
+import {
+  LayoutNodeKind,
+  TerminalRole,
+  type LayoutNode,
+  type LayoutTab,
+  type Task,
+} from '@backend/domain';
+import { ContextMenuStore } from '@core/dialogs/context-menu-store';
+import { AgentStatusesStore } from '@core/workspace/agent-statuses-store';
+import { LayoutsStore } from '@features/layout/layouts-store';
+import { activeTab } from '@features/layout/tab-operations';
+import { TerminalStatesStore } from '@features/layout/terminal-states-store';
+import { WorkspaceActions } from '@features/projects/workspace-actions';
+import { Icon } from '@shared/icon';
+import { IconButton } from '@shared/icon-button';
+import { StatusDot } from '@shared/status-dot';
+
+/** The tabs of a workspace, with a button for a new terminal or agent. */
+@Component({
+  selector: 'app-workspace-tabs',
+  imports: [Icon, IconButton, StatusDot],
+  templateUrl: './workspace-tabs.html',
+  styleUrl: './workspace-tabs.css',
+})
+export class WorkspaceTabs {
+  readonly task = input.required<Task>();
+  private readonly layouts = inject(LayoutsStore);
+  private readonly terminalStates = inject(TerminalStatesStore);
+  private readonly agentStatuses = inject(AgentStatusesStore);
+  private readonly contextMenu = inject(ContextMenuStore);
+  private readonly actions = inject(WorkspaceActions);
+
+  protected readonly tabs = computed(() => this.layouts.layouts()[this.task().id]?.tabs ?? []);
+  protected readonly activeTabId = computed(() => {
+    const layout = this.layouts.layouts()[this.task().id];
+    return layout ? activeTab(layout)?.id : undefined;
+  });
+
+  protected agentOf(tab: LayoutTab): LayoutNode | undefined {
+    return firstPane(tab.root, (pane) => pane.role === TerminalRole.TerminalRoleAgent);
+  }
+
+  protected statusOf(terminalId: string) {
+    return this.agentStatuses.statusOf(terminalId);
+  }
+
+  protected select(tab: LayoutTab): void {
+    this.layouts.selectTab(this.task().id, tab.id);
+  }
+
+  protected async close(tab: LayoutTab, event: MouseEvent): Promise<void> {
+    event.stopPropagation();
+    const panes = this.layouts.closeTab(this.task().id, tab.id);
+    await Promise.all(panes.map((pane) => this.terminalStates.close(pane.paneId ?? '')));
+  }
+
+  protected openNewMenu(event: MouseEvent): void {
+    this.contextMenu.openBelow(event, [
+      {
+        label: 'New terminal',
+        icon: 'terminal',
+        hint: '⌘T',
+        run: () => void this.actions.newTerminal(this.task()),
+      },
+      {
+        label: 'New agent',
+        icon: 'agent',
+        hint: '⌘N',
+        run: () => this.actions.newAgent(this.task()),
+      },
+    ]);
+  }
+}
+
+function firstPane(
+  node: LayoutNode,
+  matches: (pane: LayoutNode) => boolean,
+): LayoutNode | undefined {
+  if (node.kind === LayoutNodeKind.LayoutNodeKindPane) {
+    return matches(node) ? node : undefined;
+  }
+  for (const child of node.children ?? []) {
+    const found = firstPane(child, matches);
+    if (found) {
+      return found;
+    }
+  }
+  return undefined;
+}

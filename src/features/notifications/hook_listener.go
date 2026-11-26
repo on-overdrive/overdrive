@@ -18,9 +18,10 @@ import (
 
 // Hook environment variables, the same as those the agents feature declares.
 const (
-	hookURLVariable    = "OVERDRIVE_HOOK_URL"
-	hookTokenVariable  = "OVERDRIVE_HOOK_TOKEN"
-	hookTaskIDVariable = "OVERDRIVE_TASK_ID"
+	hookURLVariable     = "OVERDRIVE_HOOK_URL"
+	hookTokenVariable   = "OVERDRIVE_HOOK_TOKEN"
+	hookTaskIDVariable  = "OVERDRIVE_TASK_ID"
+	hookAgentIDVariable = "OVERDRIVE_AGENT_ID"
 	// HookTokenHeader carries the token that proves a request comes from an
 	// agent started by this application.
 	HookTokenHeader = "X-Overdrive-Token"
@@ -45,6 +46,7 @@ const (
 // HookReport is what the hook subcommand sends.
 type HookReport struct {
 	TaskID  string          `json:"taskId"`
+	AgentID string          `json:"agentId"`
 	Event   string          `json:"event"`
 	Payload json.RawMessage `json:"payload"`
 }
@@ -103,8 +105,8 @@ func (listener *HookListener) Stop() {
 
 // Environment returns the variables an agent needs to report to this
 // listener.
-func (listener *HookListener) Environment(taskID string) map[string]string {
-	environment := map[string]string{hookTaskIDVariable: taskID}
+func (listener *HookListener) Environment(taskID string, agentID string) map[string]string {
+	environment := map[string]string{hookTaskIDVariable: taskID, hookAgentIDVariable: agentID}
 	if listener.listener != nil {
 		environment[hookURLVariable] = "http://" + listener.listener.Addr().String() + hookPath
 		environment[hookTokenVariable] = listener.token
@@ -137,15 +139,15 @@ func (listener *HookListener) dispatch(report HookReport) {
 	}
 	if report.Event == HookEventStatusLine {
 		if listener.usage != nil && len(report.Payload) > 0 {
-			listener.usage.RecordStatusLine(report.TaskID, report.Payload)
+			listener.usage.RecordStatusLine(report.TaskID, report.AgentID, report.Payload)
 		}
 		return
 	}
 	if identifier := sessionIdentifierOf(report.Payload); identifier != "" {
-		listener.sink.RecordProviderSession(report.TaskID, identifier)
+		listener.sink.RecordProviderSession(report.TaskID, report.AgentID, identifier)
 	}
 	if status, known := statusOfHookEvent(report.Event); known {
-		listener.sink.SetStatus(report.TaskID, status)
+		listener.sink.SetAgentStatus(report.TaskID, report.AgentID, status)
 	}
 }
 

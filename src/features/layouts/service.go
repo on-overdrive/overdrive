@@ -5,7 +5,7 @@ import (
 	"github.com/overdrive-app/overdrive/src/shared/failures"
 )
 
-// Service lets the frontend read and save the terminal layout of a task.
+// Service lets the frontend read and save the tabs and panes of a task.
 type Service struct {
 	repository *Repository
 }
@@ -22,7 +22,7 @@ func (service *Service) Get(taskID string) (domain.TerminalLayout, error) {
 	if err != nil {
 		return domain.TerminalLayout{}, err
 	}
-	if !found || layout.Root.Validate() != nil {
+	if !found || layout.Validate() != nil {
 		return DefaultLayout(taskID), nil
 	}
 	return layout, nil
@@ -30,16 +30,14 @@ func (service *Service) Get(taskID string) (domain.TerminalLayout, error) {
 
 // Save stores the layout of a task after checking its structure.
 func (service *Service) Save(layout domain.TerminalLayout) error {
-	if err := layout.Root.Validate(); err != nil {
+	if err := layout.Validate(); err != nil {
 		return failures.Wrap(failures.KindInvalidInput, "invalid terminal layout", err)
 	}
 	return service.repository.Save(layout)
 }
 
-// DefaultLayout shows only the agent terminal of the task.
+// DefaultLayout shows the agent terminal of the task in one tab.
 func DefaultLayout(taskID string) domain.TerminalLayout {
-	return domain.TerminalLayout{
-		TaskID: taskID,
-		Root:   domain.LayoutNode{Kind: domain.LayoutNodeKindPane, PaneID: domain.AgentTerminalID(taskID), Role: domain.TerminalRoleAgent},
-	}
+	return domain.SingleTabLayout(taskID, defaultTabTitle,
+		domain.LayoutNode{Kind: domain.LayoutNodeKindPane, PaneID: domain.AgentTerminalID(taskID), Role: domain.TerminalRoleAgent})
 }
