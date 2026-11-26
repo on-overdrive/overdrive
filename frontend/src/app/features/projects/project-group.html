@@ -4,6 +4,7 @@
   (toggled)="expanded.set(!expanded())"
   (menuRequested)="openMenuBelow($event)"
   (unpinned)="projects.setPinned(project().id, false)"
+  (avatarRequested)="selection.projectIdForAvatar.set(project().id)"
   (dragStarted)="startDrag($event)"
   (dragEnded)="projects.dragging.set(undefined)"
 />

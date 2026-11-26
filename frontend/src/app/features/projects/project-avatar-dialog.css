@@ -1,0 +1,54 @@
+.preview {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+}
+
+.name {
+  color: var(--color-text-strong);
+  font-weight: 600;
+}
+
+.letters {
+  width: 80px;
+  font-size: var(--text-lg);
+  text-align: center;
+}
+
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.swatch,
+.custom {
+  width: 28px;
+  height: 28px;
+  border: 2px solid transparent;
+  border-radius: 28%;
+  cursor: pointer;
+}
+
+.swatch[aria-checked='true'] {
+  border-color: var(--color-text-strong);
+  box-shadow: 0 0 0 2px var(--color-surface-raised) inset;
+}
+
+.custom {
+  position: relative;
+  overflow: hidden;
+  border: 1px dashed var(--color-border-strong);
+  background: conic-gradient(#e5484d, #d6a100, #30a46c, #0090ff, #8e4ec6, #e5484d);
+}
+
+.custom input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.spacer {
+  flex: 1;
+}

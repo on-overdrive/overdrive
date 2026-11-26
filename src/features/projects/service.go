@@ -124,6 +124,19 @@ func (service *Service) SetHidden(projectID string, hidden bool) (domain.Project
 	return service.update(projectID, func(project *domain.Project) { project.Hidden = hidden })
 }
 
+// SetAvatar customises the square shown before the project name; empty
+// values restore the color and letter derived from the name.
+func (service *Service) SetAvatar(projectID string, color string, letter string) (domain.Project, error) {
+	letter = strings.TrimSpace(letter)
+	if err := domain.ValidateAvatar(color, letter); err != nil {
+		return domain.Project{}, err
+	}
+	return service.update(projectID, func(project *domain.Project) {
+		project.AvatarColor = strings.ToLower(color)
+		project.AvatarLetter = letter
+	})
+}
+
 // Reorder places the projects in the given order.
 func (service *Service) Reorder(projectIDs []string) error {
 	return service.repository.Reorder(projectIDs)

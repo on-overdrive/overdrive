@@ -31,6 +31,9 @@
 @if (selection.taskIdForDeletion()) {
   <app-delete-task-dialog />
 }
+@if (selection.projectIdForAvatar()) {
+  <app-project-avatar-dialog />
+}
 @if (selection.cloneOpen()) {
   <app-clone-repository-dialog />
 }

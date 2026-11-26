@@ -77,6 +77,11 @@ export class WorkspaceActions {
               run: () => void this.projects.setPinned(project.id, true),
             },
         { label: 'Hide', icon: 'hide', run: () => void this.projects.setHidden(project.id, true) },
+        {
+          label: 'Customize the icon…',
+          icon: 'edit',
+          run: () => this.selection.projectIdForAvatar.set(project.id),
+        },
         {},
         {
           label: 'Remove the project',

@@ -9,6 +9,8 @@ export class SelectionStore {
   /** The workspace a new agent starts in. */
   readonly taskIdForNewAgent = signal<string | undefined>(undefined);
   readonly cloneOpen = signal(false);
+  /** The project whose icon the user customises. */
+  readonly projectIdForAvatar = signal<string | undefined>(undefined);
   /** The worktree whose deletion the user is confirming. */
   readonly taskIdForDeletion = signal<string | undefined>(undefined);
 

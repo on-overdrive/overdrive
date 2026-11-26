@@ -1,8 +1,10 @@
 package domain
 
 import (
+	"regexp"
 	"strings"
 	"time"
+	"unicode/utf8"
 )
 
 // Project is a folder registered in Overdrive, usually a git repository.
@@ -14,10 +16,14 @@ type Project struct {
 	BaseBranch    string `json:"baseBranch"`
 	GitRepository bool   `json:"gitRepository"`
 	// Position orders the projects in the sidebar; pinned ones come first.
-	Position  int       `json:"position"`
-	Pinned    bool      `json:"pinned"`
-	Hidden    bool      `json:"hidden"`
-	CreatedAt time.Time `json:"createdAt"`
+	Position int  `json:"position"`
+	Pinned   bool `json:"pinned"`
+	Hidden   bool `json:"hidden"`
+	// AvatarColor and AvatarLetter customise the square shown before the
+	// project name; empty values give a color and letter from the name.
+	AvatarColor  string    `json:"avatarColor"`
+	AvatarLetter string    `json:"avatarLetter"`
+	CreatedAt    time.Time `json:"createdAt"`
 }
 
 // ProjectConfiguration is read from the optional overdrive.yaml file at the
@@ -52,3 +58,20 @@ func (project Project) Validate() error {
 	}
 	return nil
 }
+
+// maximumAvatarLetters keeps the avatar of a project readable.
+const maximumAvatarLetters = 2
+
+// ValidateAvatar reports whether a project avatar can be shown: a color
+// written "#rrggbb" and at most two letters, both optional.
+func ValidateAvatar(color string, letter string) error {
+	if color != "" && !hexadecimalColor.MatchString(color) {
+		return errInvalidField("the avatar color must look like #3b82f6")
+	}
+	if utf8.RuneCountInString(letter) > maximumAvatarLetters {
+		return errInvalidField("the avatar holds at most two letters")
+	}
+	return nil
+}
+
+var hexadecimalColor = regexp.MustCompile(`^#[0-9a-fA-F]{6}$`)

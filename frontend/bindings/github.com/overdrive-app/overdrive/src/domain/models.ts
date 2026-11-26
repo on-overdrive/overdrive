@@ -278,6 +278,13 @@ export interface Project {
     "position": number;
     "pinned": boolean;
     "hidden": boolean;
+
+    /**
+     * AvatarColor and AvatarLetter customise the square shown before the
+     * project name; empty values give a color and letter from the name.
+     */
+    "avatarColor": string;
+    "avatarLetter": string;
     "createdAt": string;
 }
 

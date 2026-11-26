@@ -12,6 +12,7 @@ import { NewTaskDialog } from '@features/tasks/new-task-dialog';
 import { NewAgentDialog } from '@features/tasks/new-agent-dialog';
 import { CloneRepositoryDialog } from '@features/projects/clone-repository-dialog';
 import { DeleteTaskDialog } from '@features/task-view/delete-task-dialog';
+import { ProjectAvatarDialog } from '@features/projects/project-avatar-dialog';
 import { ContextMenu } from './context-menu';
 import { ResizeHandle } from '@shared/resize-handle';
 import { ConfirmationDialog } from './confirmation-dialog';
@@ -41,6 +42,7 @@ import { WorkspaceCommands } from './workspace-commands';
     CloneRepositoryDialog,
     ContextMenu,
     DeleteTaskDialog,
+    ProjectAvatarDialog,
   ],
   templateUrl: './workspace-shell.html',
   styleUrl: './workspace-shell.css',

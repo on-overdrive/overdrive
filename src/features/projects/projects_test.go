@@ -132,3 +132,23 @@ func TestPinnedProjectsComeFirstThenTheChosenOrder(t *testing.T) {
 		t.Fatalf("projects = %+v", projects)
 	}
 }
+
+func TestSetAvatarValidatesColorAndLetters(t *testing.T) {
+	service := newTestService(t)
+	project, _ := service.Add(t.TempDir())
+
+	updated, err := service.SetAvatar(project.ID, "#3B82F6", " ov ")
+	if err != nil || updated.AvatarColor != "#3b82f6" || updated.AvatarLetter != "ov" {
+		t.Fatalf("SetAvatar() = %+v, %v", updated, err)
+	}
+	if _, err := service.SetAvatar(project.ID, "blue", ""); !failures.Is(err, failures.KindInvalidInput) {
+		t.Fatalf("SetAvatar() with a color name = %v, want invalid input", err)
+	}
+	if _, err := service.SetAvatar(project.ID, "", "abc"); !failures.Is(err, failures.KindInvalidInput) {
+		t.Fatalf("SetAvatar() with three letters = %v, want invalid input", err)
+	}
+	reset, _ := service.SetAvatar(project.ID, "", "")
+	if reset.AvatarColor != "" || reset.AvatarLetter != "" {
+		t.Fatalf("reset avatar = %+v", reset)
+	}
+}

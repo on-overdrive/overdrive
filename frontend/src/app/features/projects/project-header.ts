@@ -2,11 +2,12 @@ import { Component, input, output } from '@angular/core';
 import type { Project } from '@backend/domain';
 import { Icon } from '@shared/icon';
 import { IconButton } from '@shared/icon-button';
+import { ProjectAvatar } from '@shared/project-avatar';
 
 /** The title row of a project card: collapse, and its menu. */
 @Component({
   selector: 'app-project-header',
-  imports: [Icon, IconButton],
+  imports: [Icon, IconButton, ProjectAvatar],
   template: `
     <span
       class="grip"
@@ -19,7 +20,15 @@ import { IconButton } from '@shared/icon-button';
     </span>
     <button type="button" class="title" [attr.aria-expanded]="expanded()" (click)="toggled.emit()">
       <app-icon [name]="expanded() ? 'chevronDown' : 'chevronRight'" [size]="12" />
-      <app-icon name="folder" [size]="15" class="folder" />
+      <app-project-avatar
+        class="avatar"
+        [name]="project().name"
+        [color]="project().avatarColor"
+        [letter]="project().avatarLetter"
+        [size]="20"
+        title="Customize the icon"
+        (click)="$event.stopPropagation(); avatarRequested.emit()"
+      />
       <span class="name">{{ project().name }}</span>
       @if (!project().gitRepository) {
         <span class="badge" title="Not a git repository: no worktrees">no git</span>
@@ -62,8 +71,11 @@ import { IconButton } from '@shared/icon-button';
       font-weight: 600;
       cursor: pointer;
     }
-    .folder {
-      color: var(--color-accent);
+    .avatar {
+      cursor: pointer;
+    }
+    .avatar:hover {
+      filter: brightness(1.1);
     }
     .name {
       overflow: hidden;
@@ -107,6 +119,7 @@ export class ProjectHeader {
   readonly toggled = output<void>();
   readonly menuRequested = output<MouseEvent>();
   readonly unpinned = output<void>();
+  readonly avatarRequested = output<void>();
   readonly dragStarted = output<DragEvent>();
   readonly dragEnded = output<void>();
 }

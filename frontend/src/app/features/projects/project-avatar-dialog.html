@@ -1,0 +1,54 @@
+@if (project(); as project) {
+  <app-dialog-frame [title]="'Icon of ' + project.name" [width]="440" (closed)="close()">
+    <div class="preview">
+      <app-project-avatar [name]="project.name" [color]="color()" [letter]="letter()" [size]="56" />
+      <app-project-avatar [name]="project.name" [color]="color()" [letter]="letter()" [size]="20" />
+      <span class="name">{{ project.name }}</span>
+    </div>
+
+    <label class="field">
+      <span class="field-label">Letters</span>
+      <input
+        class="text-input letters"
+        [attr.maxlength]="maximumLetters"
+        [value]="letter()"
+        (input)="setLetter($any($event.target).value)"
+      />
+      <span class="field-hint">One or two characters, emoji included.</span>
+    </label>
+
+    <div class="field">
+      <span class="field-label">Color</span>
+      <div class="swatches" role="radiogroup" aria-label="Color">
+        @for (swatch of palette; track swatch) {
+          <button
+            type="button"
+            role="radio"
+            class="swatch"
+            [style.background]="swatch"
+            [attr.aria-checked]="swatch === color()"
+            [attr.aria-label]="swatch"
+            (click)="color.set(swatch)"
+          ></button>
+        }
+        <label class="custom" title="Another color">
+          <input type="color" [value]="color()" (input)="color.set($any($event.target).value)" />
+        </label>
+      </div>
+    </div>
+
+    <ng-container dialog-footer>
+      <button type="button" class="button ghost" (click)="reset()">Reset</button>
+      <span class="spacer"></span>
+      <button type="button" class="button" (click)="close()">Cancel</button>
+      <button
+        type="button"
+        class="button primary"
+        [disabled]="saving() || !letter()"
+        (click)="save()"
+      >
+        Save
+      </button>
+    </ng-container>
+  </app-dialog-frame>
+}

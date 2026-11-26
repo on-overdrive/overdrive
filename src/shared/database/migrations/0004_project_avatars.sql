@@ -1,0 +1,2 @@
+ALTER TABLE projects ADD COLUMN avatar_color TEXT NOT NULL DEFAULT '';
+ALTER TABLE projects ADD COLUMN avatar_letter TEXT NOT NULL DEFAULT '';

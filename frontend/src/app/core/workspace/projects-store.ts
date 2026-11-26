@@ -44,6 +44,11 @@ export class ProjectsStore {
     await this.refresh();
   }
 
+  async setAvatar(projectId: string, color: string, letter: string): Promise<void> {
+    await ProjectsService.SetAvatar(projectId, color, letter);
+    await this.refresh();
+  }
+
   async setHidden(projectId: string, hidden: boolean): Promise<void> {
     await ProjectsService.SetHidden(projectId, hidden);
     await this.refresh();

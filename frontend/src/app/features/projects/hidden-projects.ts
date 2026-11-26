@@ -2,11 +2,12 @@ import { Component, inject, signal } from '@angular/core';
 import { ProjectsStore } from '@core/workspace/projects-store';
 import { Icon } from '@shared/icon';
 import { IconButton } from '@shared/icon-button';
+import { ProjectAvatar } from '@shared/project-avatar';
 
 /** The hidden projects, folded at the bottom of the sidebar. */
 @Component({
   selector: 'app-hidden-projects',
-  imports: [Icon, IconButton],
+  imports: [Icon, IconButton, ProjectAvatar],
   template: `
     @if (projects.hidden().length > 0) {
       <button
@@ -24,7 +25,15 @@ import { IconButton } from '@shared/icon-button';
         <ul>
           @for (project of projects.hidden(); track project.id) {
             <li>
-              <span class="name">{{ project.name }}</span>
+              <span class="name">
+                <app-project-avatar
+                  [name]="project.name"
+                  [color]="project.avatarColor"
+                  [letter]="project.avatarLetter"
+                  [size]="16"
+                />
+                {{ project.name }}
+              </span>
               <app-icon-button
                 icon="show"
                 label="Show the project"
@@ -75,6 +84,9 @@ import { IconButton } from '@shared/icon-button';
       color: var(--color-text-muted);
     }
     .name {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-3);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;

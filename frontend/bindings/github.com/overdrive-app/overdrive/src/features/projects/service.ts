@@ -61,6 +61,14 @@ export function Reorder(projectIDs: string[] | null): $CancellablePromise<void> 
 }
 
 /**
+ * SetAvatar customises the square shown before the project name; empty
+ * values restore the color and letter derived from the name.
+ */
+export function SetAvatar(projectID: string, color: string, letter: string): $CancellablePromise<domain$0.Project> {
+    return $Call.ByID(286166589, projectID, color, letter);
+}
+
+/**
  * SetBaseBranch changes the branch new tasks of the project start from.
  */
 export function SetBaseBranch(projectID: string, branch: string): $CancellablePromise<domain$0.Project> {
