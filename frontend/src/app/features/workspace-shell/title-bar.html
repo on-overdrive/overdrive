@@ -1,0 +1,19 @@
+<span class="brand">gouvern<span class="brand-accent">·</span>ai</span>
+<button type="button" class="palette-entry" (click)="panels.paletteOpen.set(true)">
+  <span>Search tasks and commands</span>
+  <app-keyboard-hint shortcut="Mod+K" />
+</button>
+<div class="actions">
+  <app-icon-button
+    [icon]="appearanceIcon()"
+    label="Switch light, dark or system appearance"
+    (pressed)="themeStore.cyclePreference()"
+  />
+  <app-icon-button
+    icon="diff"
+    label="Toggle the side panel"
+    [active]="panels.sidePanelOpen()"
+    (pressed)="panels.toggleSidePanel()"
+  />
+  <app-icon-button icon="settings" label="Settings" (pressed)="panels.settingsOpen.set(true)" />
+</div>

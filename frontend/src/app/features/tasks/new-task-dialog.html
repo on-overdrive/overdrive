@@ -1,0 +1,62 @@
+@if (project(); as project) {
+  <app-dialog-frame [title]="'New task in ' + project.name" [width]="580" (closed)="close()">
+    <form id="new-task" (submit)="$event.preventDefault(); submit()">
+      <label class="field">
+        <span class="field-label">What should the agent do?</span>
+        <input
+          class="text-input"
+          autofocus
+          placeholder="Fix the login redirect on Safari"
+          [value]="title()"
+          (input)="title.set($any($event.target).value)"
+        />
+      </label>
+
+      <app-agent-picker [providers]="agents.providers()" [(value)]="providerIdentifier" />
+
+      <app-start-point-picker
+        [repositoryPath]="project.path"
+        [baseBranch]="project.baseBranch"
+        [(value)]="startPoint"
+      />
+
+      <app-context-profile-picker [profiles]="profiles.profiles()" [(value)]="profileIdentifier" />
+
+      @if (showContext()) {
+        <label class="field">
+          <span class="field-label">Issue</span>
+          <textarea
+            class="text-area"
+            placeholder="Paste the issue or the bug report"
+            [value]="issueDescription()"
+            (input)="issueDescription.set($any($event.target).value)"
+          ></textarea>
+        </label>
+        <label class="field">
+          <span class="field-label">Notes for the agent</span>
+          <textarea
+            class="text-area"
+            placeholder="Constraints, hints, files to look at"
+            [value]="notes()"
+            (input)="notes.set($any($event.target).value)"
+          ></textarea>
+        </label>
+      } @else {
+        <button
+          type="button"
+          class="button ghost small add-context"
+          (click)="showContext.set(true)"
+        >
+          Add an issue or notes
+        </button>
+      }
+    </form>
+
+    <ng-container dialog-footer>
+      <button type="button" class="button" (click)="close()">Cancel</button>
+      <button type="submit" form="new-task" class="button primary" [disabled]="!canSubmit()">
+        {{ submitting() ? 'Creating…' : 'Create task' }}
+      </button>
+    </ng-container>
+  </app-dialog-frame>
+}

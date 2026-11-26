@@ -1,0 +1,28 @@
+<button type="button" class="header" [attr.aria-expanded]="!collapsed()" (click)="toggle()">
+  <app-icon [name]="collapsed() ? 'chevronRight' : 'chevronDown'" [size]="12" />
+  <span class="status" [attr.data-status]="change().status">{{ statusLetter() }}</span>
+  <span class="path monospace">
+    @if (change().previousPath) {
+      <span class="previous">{{ change().previousPath }} →</span>
+    }
+    {{ change().path }}
+  </span>
+  <span class="counts">
+    <span class="additions">+{{ change().additions }}</span>
+    <span class="deletions">−{{ change().deletions }}</span>
+  </span>
+</button>
+<div class="file-actions"><ng-content /></div>
+@if (!collapsed()) {
+  <div class="body">
+    @if (change().binary) {
+      <p class="note">Binary file</p>
+    } @else {
+      @for (hunk of change().hunks; track $index; let index = $index) {
+        <app-diff-hunk [hunk]="hunk" [actions]="actionsForHunks()" (acted)="act($event, index)" />
+      } @empty {
+        <p class="note">No content change</p>
+      }
+    }
+  </div>
+}

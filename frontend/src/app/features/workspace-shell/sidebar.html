@@ -1,0 +1,19 @@
+<header>
+  <span class="heading">Projects</span>
+  <app-icon-button icon="plus" label="Add a project" (pressed)="addProject()" />
+</header>
+<div class="projects">
+  @for (project of projects.projects(); track project.id) {
+    <app-project-group [project]="project" />
+  } @empty {
+    <app-empty-state
+      icon="folder"
+      title="No project yet"
+      description="Add a git repository to run agents in its worktrees."
+    >
+      <button type="button" class="button primary small" (click)="addProject()">
+        Add a project
+      </button>
+    </app-empty-state>
+  }
+</div>

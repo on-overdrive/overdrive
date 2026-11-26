@@ -1,0 +1,26 @@
+<div class="profile">
+  <span class="field-label">Profile</span>
+  <span>{{ profileName() }}</span>
+</div>
+<label class="field">
+  <span class="field-label">Issue</span>
+  <textarea
+    class="text-area"
+    placeholder="What problem does this task solve?"
+    [value]="issueDescription()"
+    (input)="edit(() => issueDescription.set($any($event.target).value))"
+  ></textarea>
+</label>
+<label class="field">
+  <span class="field-label">Notes for the agent</span>
+  <textarea
+    class="text-area"
+    placeholder="Constraints, decisions, conventions"
+    [value]="notes()"
+    (input)="edit(() => notes.set($any($event.target).value))"
+  ></textarea>
+</label>
+<app-pinned-file-list [files]="pinnedFiles()" (filesChange)="edit(() => pinnedFiles.set($event))" />
+<button type="button" class="button primary" [disabled]="!dirty()" (click)="save()">
+  Save context
+</button>

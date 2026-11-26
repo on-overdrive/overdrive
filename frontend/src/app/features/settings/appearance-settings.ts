@@ -1,0 +1,31 @@
+import { Component, inject } from '@angular/core';
+import type { AppearancePreference } from '@core/theme/theme-definition';
+import { ThemeStore } from '@core/theme/theme-store';
+import { SegmentedControl, type SegmentOption } from '@shared/segmented-control';
+import { ThemePicker } from './theme-picker';
+
+const APPEARANCE_OPTIONS: SegmentOption<AppearancePreference>[] = [
+  { value: 'system', label: 'System', icon: 'monitor' },
+  { value: 'light', label: 'Light', icon: 'sun' },
+  { value: 'dark', label: 'Dark', icon: 'moon' },
+];
+
+/** Light, dark or system appearance, and custom themes. */
+@Component({
+  selector: 'app-appearance-settings',
+  imports: [SegmentedControl, ThemePicker],
+  template: `
+    <h3>Appearance</h3>
+    <app-segmented-control
+      [options]="options"
+      [value]="themeStore.customThemeIdentifier() ? 'system' : themeStore.preference()"
+      (valueChange)="themeStore.setPreference($event)"
+    />
+    <app-theme-picker />
+  `,
+  styleUrl: './settings-section.css',
+})
+export class AppearanceSettings {
+  protected readonly themeStore = inject(ThemeStore);
+  protected readonly options = APPEARANCE_OPTIONS;
+}

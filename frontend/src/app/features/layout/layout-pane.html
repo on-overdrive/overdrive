@@ -1,0 +1,30 @@
+<app-pane-header
+  [role]="role()"
+  [detail]="isAgent() ? task().title : ''"
+  [closable]="!isAgent()"
+  (splitRight)="split('right')"
+  (splitDown)="split('down')"
+  (closed)="close()"
+/>
+<div class="body">
+  @if (state().exists) {
+    @for (generation of [state().generation]; track generation) {
+      <app-terminal-view [terminalId]="paneId()" [focused]="focused()" />
+    }
+  }
+  @if (isAgent() && !state().running && task().worktreePath) {
+    <app-agent-launcher-overlay
+      [exited]="state().exists"
+      [exitCode]="state().exitCode"
+      (started)="runAgent(false)"
+      (resumed)="runAgent(true)"
+    />
+  } @else if (!isAgent() && state().exists && !state().running) {
+    <div class="exited">
+      <span>Process exited with code {{ state().exitCode }}</span>
+      @if (role() === 'shell') {
+        <button type="button" class="button small" (click)="restartShell()">Restart</button>
+      }
+    </div>
+  }
+</div>

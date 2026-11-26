@@ -1,0 +1,27 @@
+<div class="backdrop" (click)="close()"></div>
+<section class="palette" role="dialog" aria-label="Command palette">
+  <input
+    class="query"
+    autofocus
+    placeholder="Jump to a task or run a command"
+    role="combobox"
+    aria-expanded="true"
+    [value]="query()"
+    (input)="search($any($event.target).value)"
+    (keydown.arrowdown)="move(1, $event)"
+    (keydown.arrowup)="move(-1, $event)"
+    (keydown.enter)="choose()"
+  />
+  <div class="results" role="listbox">
+    @for (entry of results(); track entry.identifier; let index = $index) {
+      <app-palette-result
+        [entry]="entry"
+        [active]="index === activeIndex()"
+        (chosen)="choose(index)"
+        (hovered)="activeIndex.set(index)"
+      />
+    } @empty {
+      <p class="empty">Nothing matches</p>
+    }
+  </div>
+</section>

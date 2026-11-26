@@ -1,0 +1,38 @@
+:host {
+  display: grid;
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+  grid-template-rows: var(--title-bar-height) minmax(0, 1fr) var(--status-bar-height);
+  grid-template-areas:
+    'title title'
+    'sidebar main'
+    'status status';
+  height: 100vh;
+}
+
+:host(.with-side-panel) {
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr) minmax(320px, 34%);
+  grid-template-areas:
+    'title title title'
+    'sidebar main side'
+    'status status status';
+}
+
+.title-bar {
+  grid-area: title;
+}
+
+.sidebar {
+  grid-area: sidebar;
+}
+
+.main {
+  grid-area: main;
+}
+
+.side {
+  grid-area: side;
+}
+
+.status {
+  grid-area: status;
+}

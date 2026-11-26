@@ -1,0 +1,101 @@
+import { Component, input, output, signal } from '@angular/core';
+import type { CustomAgentDefinition } from '@backend/domain';
+
+/** Splits a command line on spaces, keeping quoted parts together. */
+export function splitCommandLine(commandLine: string): string[] {
+  const parts = commandLine.match(/"[^"]*"|'[^']*'|\S+/g) ?? [];
+  return parts.map((part) => part.replace(/^["']|["']$/g, ''));
+}
+
+/** Edits one custom agent: name and launch and resume commands. */
+@Component({
+  selector: 'app-custom-agent-editor',
+  template: `
+    <form (submit)="$event.preventDefault(); submit()">
+      <label class="field">
+        <span class="field-label">Name</span>
+        <input
+          class="text-input"
+          placeholder="Aider"
+          [value]="name()"
+          (input)="name.set($any($event.target).value)"
+        />
+      </label>
+      <label class="field">
+        <span class="field-label">Command</span>
+        <input
+          class="text-input monospace"
+          placeholder="aider --read {contextFile}"
+          [value]="command()"
+          (input)="command.set($any($event.target).value)"
+        />
+        <span class="field-hint"
+          >{{ '{contextFile}' }} is replaced by the context of the task.</span
+        >
+      </label>
+      <label class="field">
+        <span class="field-label">Resume the last session (optional)</span>
+        <input
+          class="text-input monospace"
+          placeholder="aider --restore-chat-history"
+          [value]="resumeLast()"
+          (input)="resumeLast.set($any($event.target).value)"
+        />
+      </label>
+      <div class="actions">
+        <button type="button" class="button" (click)="cancelled.emit()">Cancel</button>
+        <button
+          type="submit"
+          class="button primary"
+          [disabled]="!name().trim() || !command().trim()"
+        >
+          Save
+        </button>
+      </div>
+    </form>
+  `,
+  styles: `
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-5);
+      padding: var(--space-5);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+    }
+    .actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: var(--space-4);
+    }
+  `,
+})
+export class CustomAgentEditor {
+  readonly definition = input<CustomAgentDefinition | undefined>(undefined);
+  readonly saved = output<CustomAgentDefinition>();
+  readonly cancelled = output<void>();
+
+  protected readonly name = signal('');
+  protected readonly command = signal('');
+  protected readonly resumeLast = signal('');
+
+  ngOnInit(): void {
+    const definition = this.definition();
+    this.name.set(definition?.displayName ?? '');
+    this.command.set(definition?.command?.join(' ') ?? '');
+    this.resumeLast.set(definition?.resumeLastCommand?.join(' ') ?? '');
+  }
+
+  protected submit(): void {
+    const name = this.name().trim();
+    this.saved.emit({
+      identifier:
+        this.definition()?.identifier || `custom-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
+      displayName: name,
+      command: splitCommandLine(this.command()),
+      resumeCommand: [],
+      resumeLastCommand: splitCommandLine(this.resumeLast()),
+      source: 'settings',
+    });
+  }
+}

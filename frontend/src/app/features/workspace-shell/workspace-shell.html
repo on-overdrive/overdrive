@@ -1,0 +1,19 @@
+<app-title-bar class="title-bar" />
+<app-sidebar class="sidebar" />
+<app-main-area class="main" />
+@if (showSidePanel()) {
+  <app-side-panel class="side" />
+}
+<app-status-bar class="status" />
+
+@if (selection.projectIdForNewTask()) {
+  <app-new-task-dialog />
+}
+@if (panels.paletteOpen()) {
+  <app-command-palette />
+}
+@if (panels.settingsOpen()) {
+  <app-settings-dialog />
+}
+<app-confirmation-dialog />
+<app-toast-stack />

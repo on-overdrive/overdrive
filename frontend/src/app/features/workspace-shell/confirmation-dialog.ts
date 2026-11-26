@@ -1,0 +1,42 @@
+import { Component, inject } from '@angular/core';
+import { ConfirmationStore } from '@core/dialogs/confirmation-store';
+import { DialogFrame } from '@shared/dialog-frame';
+
+/** Asks the pending confirmation of the confirmation store. */
+@Component({
+  selector: 'app-confirmation-dialog',
+  imports: [DialogFrame],
+  template: `
+    @if (confirmations.pending(); as pending) {
+      <app-dialog-frame
+        [title]="pending.title"
+        [width]="440"
+        (closed)="confirmations.answer(false)"
+      >
+        <p>{{ pending.message }}</p>
+        <ng-container dialog-footer>
+          <button type="button" class="button" (click)="confirmations.answer(false)">Cancel</button>
+          <button
+            type="button"
+            class="button"
+            autofocus
+            [class.danger]="pending.tone === 'danger'"
+            [class.primary]="pending.tone === 'primary'"
+            (click)="confirmations.answer(true)"
+          >
+            {{ pending.confirmLabel }}
+          </button>
+        </ng-container>
+      </app-dialog-frame>
+    }
+  `,
+  styles: `
+    p {
+      margin: 0;
+      color: var(--color-text-muted);
+    }
+  `,
+})
+export class ConfirmationDialog {
+  protected readonly confirmations = inject(ConfirmationStore);
+}

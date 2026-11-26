@@ -1,0 +1,64 @@
+import { Component, input, output } from '@angular/core';
+import { Icon } from '@shared/icon';
+import { KeyboardHint } from '@shared/keyboard-hint';
+import type { PaletteEntry } from './palette-entries';
+
+/** One line of the palette. */
+@Component({
+  selector: 'app-palette-result',
+  imports: [Icon, KeyboardHint],
+  template: `
+    <button
+      type="button"
+      role="option"
+      [attr.aria-selected]="active()"
+      (click)="chosen.emit()"
+      (mousemove)="hovered.emit()"
+    >
+      @if (entry().icon; as icon) {
+        <app-icon [name]="icon" [size]="14" />
+      }
+      <span class="title">{{ entry().title }}</span>
+      <span class="detail">{{ entry().detail }}</span>
+      @if (entry().shortcut; as shortcut) {
+        <app-keyboard-hint [shortcut]="shortcut" />
+      }
+    </button>
+  `,
+  styles: `
+    button {
+      display: flex;
+      align-items: center;
+      gap: var(--space-4);
+      width: 100%;
+      padding: var(--space-4) var(--space-5);
+      border: none;
+      border-radius: var(--radius-md);
+      background: none;
+      color: var(--color-text);
+      text-align: left;
+      cursor: pointer;
+    }
+    button[aria-selected='true'] {
+      background: var(--color-selection);
+      color: var(--color-text-strong);
+    }
+    .title {
+      white-space: nowrap;
+    }
+    .detail {
+      flex: 1;
+      overflow: hidden;
+      color: var(--color-text-subtle);
+      font-size: var(--text-sm);
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  `,
+})
+export class PaletteResult {
+  readonly entry = input.required<PaletteEntry>();
+  readonly active = input(false);
+  readonly chosen = output<void>();
+  readonly hovered = output<void>();
+}

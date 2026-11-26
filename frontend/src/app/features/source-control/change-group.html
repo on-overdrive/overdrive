@@ -1,0 +1,49 @@
+<header>
+  <span class="title"
+    >{{ title() }} <span class="count">{{ changes().length }}</span></span
+  >
+  @if (changes().length > 0) {
+    @if (staged()) {
+      <button type="button" class="button ghost small" (click)="actions.unstageFiles(paths())">
+        Unstage all
+      </button>
+    } @else {
+      <button type="button" class="button ghost small" (click)="actions.stageFiles(paths())">
+        Stage all
+      </button>
+    }
+  }
+</header>
+@for (change of changes(); track change.path) {
+  <app-diff-file
+    [change]="change"
+    [hunkActions]="hunkActions()"
+    [startCollapsed]="true"
+    (hunkActed)="actions.applyHunk($event)"
+  >
+    @if (staged()) {
+      <app-icon-button
+        icon="minus"
+        label="Unstage the file"
+        [size]="13"
+        (pressed)="actions.unstageFiles([change.path])"
+      />
+    } @else {
+      <app-icon-button
+        icon="discard"
+        label="Discard the file"
+        tone="danger"
+        [size]="13"
+        (pressed)="actions.discardFiles([change.path])"
+      />
+      <app-icon-button
+        icon="plus"
+        label="Stage the file"
+        [size]="13"
+        (pressed)="actions.stageFiles([change.path])"
+      />
+    }
+  </app-diff-file>
+} @empty {
+  <p class="empty">Nothing {{ staged() ? 'staged' : 'to stage' }}</p>
+}

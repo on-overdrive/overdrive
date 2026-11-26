@@ -1,0 +1,15 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+h3 {
+  margin: 0;
+  color: var(--color-text-strong);
+  font-size: var(--text-md);
+}
+
+p {
+  margin: 0;
+}

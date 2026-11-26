@@ -1,0 +1,85 @@
+:host {
+  position: relative;
+  display: block;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--color-surface);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-3) 72px var(--space-3) var(--space-4);
+  border: none;
+  background: var(--color-background);
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.status {
+  width: 16px;
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+
+.status[data-status='added'],
+.status[data-status='untracked'] {
+  color: var(--color-diff-addition-strong);
+}
+
+.status[data-status='deleted'] {
+  color: var(--color-diff-deletion-strong);
+}
+
+.path {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  direction: rtl;
+  text-align: left;
+}
+
+.previous {
+  color: var(--color-text-subtle);
+}
+
+.counts {
+  display: flex;
+  gap: var(--space-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.additions {
+  color: var(--color-diff-addition-strong);
+}
+
+.deletions {
+  color: var(--color-diff-deletion-strong);
+}
+
+.file-actions {
+  position: absolute;
+  top: 3px;
+  right: var(--space-3);
+  display: flex;
+}
+
+.body {
+  border-top: 1px solid var(--color-border);
+  overflow-x: auto;
+}
+
+.note {
+  margin: 0;
+  padding: var(--space-4);
+  color: var(--color-text-subtle);
+  font-size: var(--text-sm);
+}

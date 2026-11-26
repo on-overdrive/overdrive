@@ -1,0 +1,78 @@
+import { Component, computed, effect, inject, input } from '@angular/core';
+import { SplitDirection, TerminalRole, type LayoutNode, type Task } from '@backend/domain';
+import { ToastStore } from '@core/notifications/toast-store';
+import { TasksStore } from '@core/workspace/tasks-store';
+import { TerminalView } from '@features/terminal/terminal-view';
+import { AgentLauncherOverlay } from './agent-launcher-overlay';
+import { LayoutsStore } from './layouts-store';
+import { PaneHeader } from './pane-header';
+import { TerminalStatesStore } from './terminal-states-store';
+
+/** One pane of the layout: its header and its terminal. */
+@Component({
+  selector: 'app-layout-pane',
+  imports: [PaneHeader, TerminalView, AgentLauncherOverlay],
+  templateUrl: './layout-pane.html',
+  styleUrl: './layout-pane.css',
+  host: { '[class.focused]': 'focused()', '(focusin)': 'focus()', '(pointerdown)': 'focus()' },
+})
+export class LayoutPane {
+  readonly task = input.required<Task>();
+  readonly node = input.required<LayoutNode>();
+
+  private readonly layouts = inject(LayoutsStore);
+  private readonly terminalStates = inject(TerminalStatesStore);
+  private readonly tasks = inject(TasksStore);
+  private readonly toasts = inject(ToastStore);
+
+  protected readonly paneId = computed(() => this.node().paneId ?? '');
+  protected readonly role = computed(() => this.node().role ?? TerminalRole.TerminalRoleShell);
+  protected readonly isAgent = computed(() => this.role() === TerminalRole.TerminalRoleAgent);
+  protected readonly state = computed(() => this.terminalStates.stateOf(this.paneId()));
+  protected readonly focused = computed(
+    () => this.layouts.focusedPane()[this.task().id] === this.paneId(),
+  );
+
+  constructor() {
+    effect(() => {
+      const paneId = this.paneId();
+      const task = this.task();
+      if (this.role() === TerminalRole.TerminalRoleShell && task.worktreePath) {
+        void this.terminalStates.ensureShell(paneId, task.id, task.worktreePath);
+      } else {
+        void this.terminalStates.refresh(paneId);
+      }
+    });
+  }
+
+  protected focus(): void {
+    this.layouts.focus(this.task().id, this.paneId());
+  }
+
+  protected split(direction: 'right' | 'down'): void {
+    const splitDirection =
+      direction === 'right'
+        ? SplitDirection.SplitDirectionHorizontal
+        : SplitDirection.SplitDirectionVertical;
+    this.layouts.split(this.task().id, this.paneId(), splitDirection);
+  }
+
+  protected async close(): Promise<void> {
+    await this.terminalStates.close(this.paneId());
+    this.layouts.close(this.task().id, this.paneId());
+  }
+
+  protected async runAgent(resume: boolean): Promise<void> {
+    try {
+      await (resume ? this.tasks.resume(this.task().id) : this.tasks.start(this.task().id));
+      await this.terminalStates.refresh(this.paneId());
+    } catch (error) {
+      this.toasts.showFailure(error);
+    }
+  }
+
+  protected async restartShell(): Promise<void> {
+    await this.terminalStates.close(this.paneId());
+    await this.terminalStates.ensureShell(this.paneId(), this.task().id, this.task().worktreePath);
+  }
+}
