@@ -18,9 +18,9 @@ const (
 )
 
 // SendHookReport is run by the `overdrive hook <event>` subcommand inside an
-// agent's hook. It forwards the event and its payload, read from the standard
-// input or the last argument, to the running application.
-func SendHookReport(event string, arguments []string, standardInput io.Reader) error {
+// agent's hook. It forwards the event and its payload to the running
+// application.
+func SendHookReport(event string, payload json.RawMessage) error {
 	url := os.Getenv(hookURLVariable)
 	token := os.Getenv(hookTokenVariable)
 	taskID := os.Getenv(hookTaskIDVariable)
@@ -28,7 +28,7 @@ func SendHookReport(event string, arguments []string, standardInput io.Reader) e
 		return ErrHookUnavailable
 	}
 
-	report := HookReport{TaskID: taskID, Event: event, Payload: readPayload(arguments, standardInput)}
+	report := HookReport{TaskID: taskID, Event: event, Payload: payload}
 	body, err := json.Marshal(report)
 	if err != nil {
 		return err
@@ -49,10 +49,10 @@ func SendHookReport(event string, arguments []string, standardInput io.Reader) e
 	return response.Body.Close()
 }
 
-// readPayload returns the JSON payload of a hook: Codex passes it as the last
+// ReadHookPayload returns the JSON payload of a hook: Codex passes it as the last
 // argument, Claude Code on the standard input. Anything that is not JSON is
 // dropped.
-func readPayload(arguments []string, standardInput io.Reader) json.RawMessage {
+func ReadHookPayload(arguments []string, standardInput io.Reader) json.RawMessage {
 	if len(arguments) > 0 {
 		last := strings.TrimSpace(arguments[len(arguments)-1])
 		if json.Valid([]byte(last)) {

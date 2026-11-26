@@ -27,6 +27,9 @@ const (
 	HookEventNeedsInput      = "needsInput"
 	HookEventTurnCompleted   = "turnCompleted"
 	HookEventSessionStarted  = "sessionStarted"
+	// HookEventStatusLine carries the status line JSON of Claude Code: the
+	// context window and the plan limits.
+	HookEventStatusLine = "statusLine"
 )
 
 // Descriptor describes a provider to the frontend.

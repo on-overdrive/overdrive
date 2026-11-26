@@ -79,20 +79,33 @@ type hookMatcher struct {
 	Hooks []hookCommand `json:"hooks"`
 }
 
+type statusLineSetting struct {
+	Type    string `json:"type"`
+	Command string `json:"command"`
+}
+
+type settingsDocument struct {
+	Hooks      map[string][]hookMatcher `json:"hooks"`
+	StatusLine statusLineSetting        `json:"statusLine"`
+}
+
 // hookSettings declares the Claude Code hooks that report the state of the
-// agent: a prompt was sent, a tool runs, input is needed, the turn ended.
+// agent (a prompt was sent, a tool runs, input is needed, the turn ended)
+// and the status line command reporting context and plan usage. The status
+// line command still shows the user's own status line.
 func hookSettings(hookExecutable string) string {
 	matcherFor := func(event string) []hookMatcher {
 		return []hookMatcher{{Hooks: []hookCommand{{Type: "command", Command: agents.HookShellCommand(hookExecutable, event)}}}}
 	}
-	settings := map[string]map[string][]hookMatcher{
-		"hooks": {
+	settings := settingsDocument{
+		Hooks: map[string][]hookMatcher{
 			"SessionStart":     matcherFor(agents.HookEventSessionStarted),
 			"UserPromptSubmit": matcherFor(agents.HookEventPromptSubmitted),
 			"PreToolUse":       matcherFor(agents.HookEventToolStarted),
 			"Notification":     matcherFor(agents.HookEventNeedsInput),
 			"Stop":             matcherFor(agents.HookEventTurnCompleted),
 		},
+		StatusLine: statusLineSetting{Type: "command", Command: agents.HookShellCommand(hookExecutable, agents.HookEventStatusLine)},
 	}
 	encoded, _ := json.Marshal(settings)
 	return string(encoded)

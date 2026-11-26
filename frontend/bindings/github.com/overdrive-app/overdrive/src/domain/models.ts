@@ -24,6 +24,22 @@ export interface AgentSessionChangedEvent {
 }
 
 /**
+ * AgentUsage is what an agent reports about its consumption: the share of
+ * its context window in use, and the plan limits of the account.
+ */
+export interface AgentUsage {
+    "taskId": string;
+    "model": string;
+    "contextUsedPercentage": number | null;
+    "contextTokens": number;
+    "contextWindowSize": number;
+    "costUsd": number;
+    "fiveHour": UsageWindow | null;
+    "sevenDay": UsageWindow | null;
+    "updatedAt": string;
+}
+
+/**
  * Appearance tells whether a theme is light or dark.
  */
 export enum Appearance {
@@ -381,6 +397,14 @@ export interface Theme {
  * ThemesChangedEvent tells that the list of themes changed.
  */
 export interface ThemesChangedEvent {
+}
+
+/**
+ * UsageWindow is the share of a plan limit used in a rolling window.
+ */
+export interface UsageWindow {
+    "usedPercentage": number;
+    "resetsAt": string;
 }
 
 /**

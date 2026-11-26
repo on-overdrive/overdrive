@@ -17,6 +17,7 @@
     }}</span>
   </div>
 </div>
+<app-context-usage [taskId]="task().id" />
 <div class="actions">
   @if (agentActive()) {
     <app-icon-button icon="stop" label="Stop the agent" (pressed)="stop()" />

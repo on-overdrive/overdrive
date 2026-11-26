@@ -29,6 +29,12 @@ overdrive ask before deleting.
 | OpenCode | generated plugin in `.opencode/plugin` | found with `opencode session list`, resumed with `--session` | first prompt pointing at the context file |
 | Custom | terminal output: bursts, silence, bell and notification sequences | `resumeCommand` or `resumeLastCommand` | `{contextFile}` placeholder |
 
+Claude Code also runs `overdrive hook statusLine` as its status line. It
+reports the context window of the task and the five hour and seven day limits
+of the plan, shown in the status bar and the task header. When
+`~/.claude/settings.json` declares a status line of your own, Overdrive runs
+it and shows its output, so your status line stays as it was.
+
 Hooks call `overdrive hook <event>`, which reports to the running application
 over the loopback interface with a token only the agents it started know.
 

@@ -3,7 +3,11 @@
 // a question, a finished turn or a failure.
 package notifications
 
-import "github.com/overdrive-app/overdrive/src/domain"
+import (
+	"encoding/json"
+
+	"github.com/overdrive-app/overdrive/src/domain"
+)
 
 // StatusSink receives the statuses the hooks and the detector infer; the
 // tasks orchestrator implements it.
@@ -11,6 +15,11 @@ type StatusSink interface {
 	SetStatus(taskID string, status domain.TaskStatus)
 	RecordProviderSession(taskID string, identifier string)
 	TaskUsesHooks(taskID string) bool
+}
+
+// UsageSink receives the status line reports of Claude Code.
+type UsageSink interface {
+	RecordStatusLine(taskID string, payload json.RawMessage)
 }
 
 // SettingsStore keeps the notification preferences.

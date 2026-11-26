@@ -1,0 +1,58 @@
+package usage
+
+import (
+	"testing"
+	"time"
+)
+
+const samplePayload = `{
+  "model": {"id": "claude-opus-5-5", "display_name": "Opus"},
+  "cost": {"total_cost_usd": 0.42},
+  "context_window": {"total_input_tokens": 15500, "context_window_size": 200000, "used_percentage": 8},
+  "rate_limits": {
+    "five_hour": {"used_percentage": 23.5, "resets_at": 2000},
+    "seven_day": {"used_percentage": 41.2, "resets_at": 9000}
+  }
+}`
+
+type discardingPublisher struct{}
+
+func (discardingPublisher) Publish(string, any) {}
+
+func TestParseAndFormatStatusLine(t *testing.T) {
+	usage, err := ParseStatusLine("task", []byte(samplePayload), time.Unix(1000, 0))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if *usage.ContextUsedPercentage != 8 || usage.ContextWindowSize != 200000 || usage.FiveHour.ResetsAt.Unix() != 2000 {
+		t.Fatalf("usage = %+v", usage)
+	}
+	if line := FormatStatusLine(usage); line != "Opus · context 8% · 5h 24% · 7d 41%" {
+		t.Fatalf("FormatStatusLine() = %q", line)
+	}
+}
+
+func TestStatusLineWithoutRateLimits(t *testing.T) {
+	usage, err := ParseStatusLine("task", []byte(`{"model":{"display_name":"Sonnet"},"context_window":{"used_percentage":null}}`), time.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if usage.FiveHour != nil || usage.ContextUsedPercentage != nil || FormatStatusLine(usage) != "Sonnet" {
+		t.Fatalf("usage = %+v", usage)
+	}
+}
+
+func TestSnapshotDropsWindowsPastTheirReset(t *testing.T) {
+	tracker := NewTracker(discardingPublisher{})
+	tracker.now = func() time.Time { return time.Unix(1000, 0) }
+	tracker.RecordStatusLine("task", []byte(samplePayload))
+
+	if snapshot := tracker.Snapshot(); snapshot.Account.FiveHour == nil || len(snapshot.Tasks) != 1 {
+		t.Fatalf("snapshot = %+v", snapshot)
+	}
+	tracker.now = func() time.Time { return time.Unix(5000, 0) }
+	snapshot := tracker.Snapshot()
+	if snapshot.Account.FiveHour != nil || snapshot.Account.SevenDay == nil {
+		t.Fatalf("snapshot after the five hour reset = %+v", snapshot.Account)
+	}
+}

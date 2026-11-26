@@ -16,6 +16,7 @@ export {
 export type {
     AgentSession,
     AgentSessionChangedEvent,
+    AgentUsage,
     ContextProfile,
     CustomAgentDefinition,
     DiffChangedEvent,
@@ -36,6 +37,7 @@ export type {
     TerminalOutputEvent,
     Theme,
     ThemesChangedEvent,
+    UsageWindow,
     WorktreeConfiguration,
     WorktreeCreationProgressEvent
 } from "./models.js";

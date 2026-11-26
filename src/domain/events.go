@@ -13,6 +13,7 @@ const (
 	EventAgentSessionChanged      = "session:changed"
 	EventThemesChanged            = "themes:changed"
 	EventNotificationOpened       = "notification:opened"
+	EventUsageChanged             = "usage:changed"
 	EventPluginsChanged           = "plugins:changed"
 )
 

@@ -59,6 +59,11 @@ export const TerminalOutput = "terminal:output";
 export const ThemesChanged = "themes:changed";
 
 /**
+ * Name of the custom event "usage:changed".
+ */
+export const UsageChanged = "usage:changed";
+
+/**
  * Name of the custom event "worktree:creation-progress".
  */
 export const WorktreeCreationProgress = "worktree:creation-progress";

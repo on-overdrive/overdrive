@@ -66,11 +66,11 @@ func TestHookListenerRejectsAWrongTokenAndDispatchesReports(t *testing.T) {
 }
 
 func TestReadPayloadPrefersAJSONArgument(t *testing.T) {
-	payload := readPayload([]string{"turnCompleted", `{"type":"agent-turn-complete"}`}, bytes.NewBufferString(`{"ignored":true}`))
+	payload := ReadHookPayload([]string{"turnCompleted", `{"type":"agent-turn-complete"}`}, bytes.NewBufferString(`{"ignored":true}`))
 	if string(payload) != `{"type":"agent-turn-complete"}` {
 		t.Fatalf("payload = %s", payload)
 	}
-	if payload := readPayload(nil, bytes.NewBufferString("not json")); payload != nil {
+	if payload := ReadHookPayload(nil, bytes.NewBufferString("not json")); payload != nil {
 		t.Fatalf("payload = %s, want nil", payload)
 	}
 }
@@ -139,7 +139,7 @@ func TestSendHookReportReachesTheListener(t *testing.T) {
 	for name, value := range listener.Environment("task") {
 		t.Setenv(name, value)
 	}
-	if err := SendHookReport("turnCompleted", nil, strings.NewReader(`{"session_id":"from-stdin"}`)); err != nil {
+	if err := SendHookReport("turnCompleted", ReadHookPayload(nil, strings.NewReader(`{"session_id":"from-stdin"}`))); err != nil {
 		t.Fatalf("SendHookReport() error = %v", err)
 	}
 	if sink.last() != domain.TaskStatusCompleted || len(sink.sessions) != 1 || sink.sessions[0] != "from-stdin" {

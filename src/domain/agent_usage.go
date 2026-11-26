@@ -1,0 +1,23 @@
+package domain
+
+import "time"
+
+// UsageWindow is the share of a plan limit used in a rolling window.
+type UsageWindow struct {
+	UsedPercentage float64   `json:"usedPercentage"`
+	ResetsAt       time.Time `json:"resetsAt"`
+}
+
+// AgentUsage is what an agent reports about its consumption: the share of
+// its context window in use, and the plan limits of the account.
+type AgentUsage struct {
+	TaskID                string       `json:"taskId"`
+	Model                 string       `json:"model"`
+	ContextUsedPercentage *float64     `json:"contextUsedPercentage"`
+	ContextTokens         int          `json:"contextTokens"`
+	ContextWindowSize     int          `json:"contextWindowSize"`
+	CostUSD               float64      `json:"costUsd"`
+	FiveHour              *UsageWindow `json:"fiveHour"`
+	SevenDay              *UsageWindow `json:"sevenDay"`
+	UpdatedAt             time.Time    `json:"updatedAt"`
+}

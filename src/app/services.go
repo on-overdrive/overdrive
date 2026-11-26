@@ -25,6 +25,7 @@ import (
 	"github.com/overdrive-app/overdrive/src/features/tasks"
 	"github.com/overdrive-app/overdrive/src/features/terminals"
 	"github.com/overdrive-app/overdrive/src/features/themes"
+	"github.com/overdrive-app/overdrive/src/features/usage"
 	"github.com/overdrive-app/overdrive/src/features/windowchrome"
 	"github.com/overdrive-app/overdrive/src/features/worktrees"
 	"github.com/overdrive-app/overdrive/src/shared/applicationpaths"
@@ -65,6 +66,7 @@ type services struct {
 	Themes        *themes.Service
 	Plugins       *plugins.Service
 	WindowChrome  *windowchrome.Service
+	Usage         *usage.Service
 
 	// mainWindow is set once the main window exists.
 	mainWindow *application.WebviewWindow
@@ -122,6 +124,8 @@ func newServicesAt(paths applicationpaths.Paths) (*services, error) {
 		HookExecutable: hookExecutable(),
 	})
 	hookListener.SetSink(orchestrator)
+	usageTracker := usage.NewTracker(bus)
+	hookListener.SetUsageSink(usageTracker)
 	activityDetector.SetSink(orchestrator)
 	terminalManager.AddObserver(orchestrator)
 	terminalManager.AddObserver(activityDetector)
@@ -161,6 +165,7 @@ func newServicesAt(paths applicationpaths.Paths) (*services, error) {
 		SourceControl: sourcecontrol.NewService(),
 		Themes:        themes.NewService(themeRegistry),
 		Plugins:       pluginService,
+		Usage:         usage.NewService(usageTracker),
 	}
 	featureServices.WindowChrome = windowchrome.NewService(featureServices.nativeWindow)
 	return featureServices, nil

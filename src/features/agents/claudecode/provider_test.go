@@ -42,6 +42,13 @@ func TestLaunchChoosesTheSessionAndDeclaresHooks(t *testing.T) {
 	if stopCommand != "'/Applications/over drive' hook turnCompleted" {
 		t.Fatalf("Stop hook = %q", stopCommand)
 	}
+	var statusLine struct {
+		StatusLine struct{ Type, Command string } `json:"statusLine"`
+	}
+	_ = json.Unmarshal([]byte(arguments[settingsIndex+1]), &statusLine)
+	if statusLine.StatusLine.Command != "'/Applications/over drive' hook statusLine" {
+		t.Fatalf("status line = %+v", statusLine)
+	}
 	promptIndex := slices.Index(arguments, "--append-system-prompt")
 	if promptIndex < 0 || arguments[promptIndex+1] != "Use tabs." {
 		t.Fatalf("arguments = %q, want the context appended to the system prompt", arguments)

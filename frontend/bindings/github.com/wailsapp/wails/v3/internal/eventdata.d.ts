@@ -22,6 +22,7 @@ declare module "@wailsio/runtime" {
             "terminal:exited": domain$0.TerminalExitedEvent;
             "terminal:output": domain$0.TerminalOutputEvent;
             "themes:changed": domain$0.ThemesChangedEvent;
+            "usage:changed": domain$0.AgentUsage;
             "worktree:creation-progress": domain$0.WorktreeCreationProgressEvent;
         }
     }

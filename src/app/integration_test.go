@@ -100,12 +100,21 @@ func TestTaskLifecycle(t *testing.T) {
 	for name, value := range featureServices.hookListener.Environment(task.ID) {
 		t.Setenv(name, value)
 	}
-	if err := notifications.SendHookReport("needsInput", nil, nil); err != nil {
+	if err := notifications.SendHookReport("needsInput", nil); err != nil {
 		t.Fatal(err)
 	}
 	waitUntil(t, "the hook status", func() bool {
 		listed, _ := featureServices.Tasks.List()
 		return listed[0].Status == domain.TaskStatusWaitingForInput
+	})
+
+	statusLine := []byte(`{"model":{"display_name":"Opus"},"context_window":{"used_percentage":12,"context_window_size":200000},"rate_limits":{"five_hour":{"used_percentage":58,"resets_at":4102444800}}}`)
+	if err := notifications.SendHookReport(notifications.HookEventStatusLine, statusLine); err != nil {
+		t.Fatal(err)
+	}
+	waitUntil(t, "the status line usage", func() bool {
+		snapshot := featureServices.Usage.Current()
+		return len(snapshot.Tasks) == 1 && snapshot.Account.FiveHour != nil && snapshot.Account.FiveHour.UsedPercentage == 58
 	})
 
 	if err := featureServices.Tasks.Stop(task.ID); err != nil {

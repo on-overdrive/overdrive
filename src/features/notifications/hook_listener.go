@@ -38,6 +38,8 @@ const (
 	hookEventNeedsInput      = "needsInput"
 	hookEventTurnCompleted   = "turnCompleted"
 	hookEventSessionStarted  = "sessionStarted"
+	// HookEventStatusLine reports context and plan usage, not a status.
+	HookEventStatusLine = "statusLine"
 )
 
 // HookReport is what the hook subcommand sends.
@@ -51,6 +53,7 @@ type HookReport struct {
 // loopback interface, authenticated by a random token.
 type HookListener struct {
 	sink     StatusSink
+	usage    UsageSink
 	token    string
 	listener net.Listener
 	server   *http.Server
@@ -69,6 +72,11 @@ func NewHookListener(sink StatusSink) (*HookListener, error) {
 // SetSink sets the receiver of the statuses, wired after both exist.
 func (listener *HookListener) SetSink(sink StatusSink) {
 	listener.sink = sink
+}
+
+// SetUsageSink sets the receiver of the status line reports.
+func (listener *HookListener) SetUsageSink(usage UsageSink) {
+	listener.usage = usage
 }
 
 // Start listens on a free loopback port.
@@ -125,6 +133,12 @@ func (listener *HookListener) handle(response http.ResponseWriter, request *http
 // dispatch turns a hook report into a status and a session identifier.
 func (listener *HookListener) dispatch(report HookReport) {
 	if report.TaskID == "" || listener.sink == nil {
+		return
+	}
+	if report.Event == HookEventStatusLine {
+		if listener.usage != nil && len(report.Payload) > 0 {
+			listener.usage.RecordStatusLine(report.TaskID, report.Payload)
+		}
 		return
 	}
 	if identifier := sessionIdentifierOf(report.Payload); identifier != "" {

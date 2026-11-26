@@ -8,12 +8,13 @@ import { Icon } from '@shared/icon';
 import { IconButton } from '@shared/icon-button';
 import { StatusDot } from '@shared/status-dot';
 import { DeleteTaskDialog } from './delete-task-dialog';
+import { ContextUsage } from './context-usage';
 import { TaskTitleEditor } from './task-title-editor';
 
 /** The title row of the task on screen, with its agent controls. */
 @Component({
   selector: 'app-task-header',
-  imports: [StatusDot, Icon, IconButton, TaskTitleEditor, DeleteTaskDialog],
+  imports: [StatusDot, Icon, IconButton, TaskTitleEditor, DeleteTaskDialog, ContextUsage],
   templateUrl: './task-header.html',
   styleUrl: './task-header.css',
 })
