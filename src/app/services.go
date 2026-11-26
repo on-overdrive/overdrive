@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"fmt"
 	"os"
+	"unsafe"
 
 	"github.com/overdrive-app/overdrive/src/domain"
 	"github.com/overdrive-app/overdrive/src/features/agents"
@@ -24,11 +25,13 @@ import (
 	"github.com/overdrive-app/overdrive/src/features/tasks"
 	"github.com/overdrive-app/overdrive/src/features/terminals"
 	"github.com/overdrive-app/overdrive/src/features/themes"
+	"github.com/overdrive-app/overdrive/src/features/windowchrome"
 	"github.com/overdrive-app/overdrive/src/features/worktrees"
 	"github.com/overdrive-app/overdrive/src/shared/applicationpaths"
 	"github.com/overdrive-app/overdrive/src/shared/database"
 	"github.com/overdrive-app/overdrive/src/shared/eventbus"
 	"github.com/overdrive-app/overdrive/src/shared/executablelookup"
+	"github.com/wailsapp/wails/v3/pkg/application"
 )
 
 // services holds the feature services exposed to the frontend and the
@@ -61,6 +64,10 @@ type services struct {
 	SourceControl *sourcecontrol.Service
 	Themes        *themes.Service
 	Plugins       *plugins.Service
+	WindowChrome  *windowchrome.Service
+
+	// mainWindow is set once the main window exists.
+	mainWindow *application.WebviewWindow
 }
 
 func newServices() (*services, error) {
@@ -128,7 +135,7 @@ func newServicesAt(paths applicationpaths.Paths) (*services, error) {
 		Profiles: profileRepository,
 	}, settingsRepository, bus)
 
-	return &services{
+	featureServices := &services{
 		paths:            paths,
 		database:         connection,
 		bus:              bus,
@@ -154,7 +161,9 @@ func newServicesAt(paths applicationpaths.Paths) (*services, error) {
 		SourceControl: sourcecontrol.NewService(),
 		Themes:        themes.NewService(themeRegistry),
 		Plugins:       pluginService,
-	}, nil
+	}
+	featureServices.WindowChrome = windowchrome.NewService(featureServices.nativeWindow)
+	return featureServices, nil
 }
 
 // start launches the background components once the application runs.
@@ -177,6 +186,14 @@ func (featureServices *services) shutdown() {
 	featureServices.hookListener.Stop()
 	featureServices.notifier.Stop()
 	_ = featureServices.database.Close()
+}
+
+// nativeWindow returns the platform window once the application runs.
+func (featureServices *services) nativeWindow() unsafe.Pointer {
+	if featureServices.mainWindow == nil {
+		return nil
+	}
+	return featureServices.mainWindow.NativeWindow()
 }
 
 // hookExecutable is the binary agents call from their hooks: this one.

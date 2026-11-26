@@ -3,6 +3,7 @@ import { AttentionReporter } from '@core/workspace/attention-reporter';
 import { PanelsStore } from '@core/workspace/panels-store';
 import { SelectionStore } from '@core/workspace/selection-store';
 import { TasksStore } from '@core/workspace/tasks-store';
+import { WindowChrome } from '@core/runtime/window-chrome';
 import { ThemeLoader } from '@core/theme/theme-loader';
 import { CommandPalette } from '@features/command-palette/command-palette';
 import { SettingsDialog } from '@features/settings/settings-dialog';
@@ -42,6 +43,7 @@ export class WorkspaceShell {
 
   constructor() {
     inject(ThemeLoader);
+    inject(WindowChrome);
     inject(AttentionReporter);
     inject(WorkspaceCommands).register();
   }

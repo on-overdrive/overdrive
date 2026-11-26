@@ -48,6 +48,7 @@ func Run(frontendAssets embed.FS) error {
 			application.NewService(featureServices.SourceControl),
 			application.NewService(featureServices.Themes),
 			application.NewService(featureServices.Plugins),
+			application.NewService(featureServices.WindowChrome),
 		},
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(frontendAssets),
@@ -80,6 +81,7 @@ func Run(frontendAssets embed.FS) error {
 
 	forwardEventsToFrontend(featureServices.bus, instance)
 	window := instance.Window.NewWithOptions(windowOptions)
+	featureServices.mainWindow = window
 	showWindowWhenNotificationOpens(featureServices.bus, window)
 
 	return instance.Run()

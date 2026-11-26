@@ -1,16 +1,13 @@
 :host {
   display: grid;
-  grid-template-columns: 1fr minmax(240px, 420px) 1fr;
+  grid-template-columns: 1fr minmax(260px, 460px) 1fr;
   align-items: center;
+  gap: var(--space-6);
   height: var(--title-bar-height);
-  padding: 0 var(--space-4) 0 var(--space-6);
+  padding: 0 var(--space-5) 0 var(--window-controls-inset);
   border-bottom: 1px solid var(--color-border);
   background: var(--color-window);
   --wails-draggable: drag;
-}
-
-:host(.mac) {
-  padding-left: 84px;
 }
 
 .brand {
@@ -27,8 +24,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 26px;
-  padding: 0 var(--space-3) 0 var(--space-5);
+  height: 32px;
+  padding: 0 var(--space-4) 0 var(--space-5);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-background);
