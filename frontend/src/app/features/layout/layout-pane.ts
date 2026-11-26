@@ -1,5 +1,11 @@
 import { Component, computed, effect, inject, input } from '@angular/core';
-import { SplitDirection, TerminalRole, type LayoutNode, type Task } from '@backend/domain';
+import {
+  SplitDirection,
+  TaskStatus,
+  TerminalRole,
+  type LayoutNode,
+  type Task,
+} from '@backend/domain';
 import { ToastStore } from '@core/notifications/toast-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { TerminalView } from '@features/terminal/terminal-view';
@@ -31,6 +37,9 @@ export class LayoutPane {
   protected readonly state = computed(() => this.terminalStates.stateOf(this.paneId()));
   protected readonly focused = computed(
     () => this.layouts.focusedPane()[this.task().id] === this.paneId(),
+  );
+  protected readonly preparing = computed(
+    () => this.task().status === TaskStatus.TaskStatusCreating,
   );
 
   constructor() {
