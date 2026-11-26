@@ -1,0 +1,168 @@
+package notifications
+
+import (
+	"context"
+	"crypto/rand"
+	"crypto/subtle"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"net"
+	"net/http"
+	"time"
+
+	"github.com/gouvern-ai/gouvern-ai/src/domain"
+)
+
+// Hook environment variables, the same as those the agents feature declares.
+const (
+	hookURLVariable    = "GOUVERN_AI_HOOK_URL"
+	hookTokenVariable  = "GOUVERN_AI_HOOK_TOKEN"
+	hookTaskIDVariable = "GOUVERN_AI_TASK_ID"
+	// HookTokenHeader carries the token that proves a request comes from an
+	// agent started by this application.
+	HookTokenHeader = "X-Gouvern-Ai-Token"
+	hookPath        = "/hook"
+
+	tokenByteCount       = 32
+	maximumHookBodySize  = 1024 * 1024
+	hookServerReadTimout = 5 * time.Second
+)
+
+// Hook event names, the same as those the agents feature declares.
+const (
+	hookEventPromptSubmitted = "promptSubmitted"
+	hookEventToolStarted     = "toolStarted"
+	hookEventNeedsInput      = "needsInput"
+	hookEventTurnCompleted   = "turnCompleted"
+	hookEventSessionStarted  = "sessionStarted"
+)
+
+// HookReport is what the hook subcommand sends.
+type HookReport struct {
+	TaskID  string          `json:"taskId"`
+	Event   string          `json:"event"`
+	Payload json.RawMessage `json:"payload"`
+}
+
+// HookListener receives the events agent hooks report over HTTP on the
+// loopback interface, authenticated by a random token.
+type HookListener struct {
+	sink     StatusSink
+	token    string
+	listener net.Listener
+	server   *http.Server
+}
+
+// NewHookListener returns a listener that reports to the sink. Call Start
+// before starting agents.
+func NewHookListener(sink StatusSink) (*HookListener, error) {
+	tokenBytes := make([]byte, tokenByteCount)
+	if _, err := rand.Read(tokenBytes); err != nil {
+		return nil, fmt.Errorf("generating the hook token: %w", err)
+	}
+	return &HookListener{sink: sink, token: hex.EncodeToString(tokenBytes)}, nil
+}
+
+// SetSink sets the receiver of the statuses, wired after both exist.
+func (listener *HookListener) SetSink(sink StatusSink) {
+	listener.sink = sink
+}
+
+// Start listens on a free loopback port.
+func (listener *HookListener) Start() error {
+	socket, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		return fmt.Errorf("listening for agent hooks: %w", err)
+	}
+	listener.listener = socket
+
+	routes := http.NewServeMux()
+	routes.HandleFunc(hookPath, listener.handle)
+	listener.server = &http.Server{Handler: routes, ReadHeaderTimeout: hookServerReadTimout}
+	go func() { _ = listener.server.Serve(socket) }()
+	return nil
+}
+
+// Stop closes the listener.
+func (listener *HookListener) Stop() {
+	if listener.server != nil {
+		_ = listener.server.Shutdown(context.Background())
+	}
+}
+
+// Environment returns the variables an agent needs to report to this
+// listener.
+func (listener *HookListener) Environment(taskID string) map[string]string {
+	environment := map[string]string{hookTaskIDVariable: taskID}
+	if listener.listener != nil {
+		environment[hookURLVariable] = "http://" + listener.listener.Addr().String() + hookPath
+		environment[hookTokenVariable] = listener.token
+	}
+	return environment
+}
+
+func (listener *HookListener) handle(response http.ResponseWriter, request *http.Request) {
+	if request.Method != http.MethodPost {
+		http.Error(response, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	if subtle.ConstantTimeCompare([]byte(request.Header.Get(HookTokenHeader)), []byte(listener.token)) != 1 {
+		http.Error(response, "forbidden", http.StatusForbidden)
+		return
+	}
+	var report HookReport
+	if err := json.NewDecoder(io.LimitReader(request.Body, maximumHookBodySize)).Decode(&report); err != nil {
+		http.Error(response, "invalid report", http.StatusBadRequest)
+		return
+	}
+	listener.dispatch(report)
+	response.WriteHeader(http.StatusNoContent)
+}
+
+// dispatch turns a hook report into a status and a session identifier.
+func (listener *HookListener) dispatch(report HookReport) {
+	if report.TaskID == "" || listener.sink == nil {
+		return
+	}
+	if identifier := sessionIdentifierOf(report.Payload); identifier != "" {
+		listener.sink.RecordProviderSession(report.TaskID, identifier)
+	}
+	if status, known := statusOfHookEvent(report.Event); known {
+		listener.sink.SetStatus(report.TaskID, status)
+	}
+}
+
+func statusOfHookEvent(event string) (domain.TaskStatus, bool) {
+	switch event {
+	case hookEventPromptSubmitted, hookEventToolStarted:
+		return domain.TaskStatusRunning, true
+	case hookEventNeedsInput:
+		return domain.TaskStatusWaitingForInput, true
+	case hookEventTurnCompleted:
+		return domain.TaskStatusCompleted, true
+	default:
+		return "", false
+	}
+}
+
+// sessionIdentifierOf reads the session identifier Claude Code gives every
+// hook on its standard input.
+func sessionIdentifierOf(payload json.RawMessage) string {
+	if len(payload) == 0 {
+		return ""
+	}
+	var fields struct {
+		SessionID string `json:"session_id"`
+	}
+	if err := json.Unmarshal(payload, &fields); err != nil {
+		return ""
+	}
+	return fields.SessionID
+}
+
+// ErrHookUnavailable is returned by SendHookReport outside an agent started
+// by gouvern-ai.
+var ErrHookUnavailable = errors.New("not started by gouvern-ai")

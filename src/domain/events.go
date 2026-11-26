@@ -12,6 +12,7 @@ const (
 	EventDiffChanged              = "diff:changed"
 	EventAgentSessionChanged      = "session:changed"
 	EventThemesChanged            = "themes:changed"
+	EventNotificationOpened       = "notification:opened"
 	EventPluginsChanged           = "plugins:changed"
 )
 
@@ -72,5 +73,11 @@ type DiffChangedEvent struct {
 // AgentSessionChangedEvent tells that a session of a task started, ended or
 // was identified.
 type AgentSessionChangedEvent struct {
+	TaskID string `json:"taskId"`
+}
+
+// NotificationOpenedEvent tells that the user clicked the notification of a
+// task.
+type NotificationOpenedEvent struct {
 	TaskID string `json:"taskId"`
 }
