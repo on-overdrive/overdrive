@@ -49,12 +49,10 @@ type TerminalLayout struct {
 	Root   LayoutNode `json:"root"`
 }
 
-// DefaultTerminalLayout shows only the agent terminal.
-func DefaultTerminalLayout(taskID string) TerminalLayout {
-	return TerminalLayout{
-		TaskID: taskID,
-		Root:   LayoutNode{Kind: LayoutNodeKindPane, PaneID: NewIdentifier(), Role: TerminalRoleAgent},
-	}
+// AgentTerminalID is the terminal, and pane, identifier of the agent of a
+// task. It stays the same across agent runs so the layout keeps its place.
+func AgentTerminalID(taskID string) string {
+	return taskID + ":agent"
 }
 
 // Validate reports whether every split has as many ratios as children and

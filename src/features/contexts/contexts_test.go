@@ -1,0 +1,71 @@
+package contexts
+
+import (
+	"strings"
+	"testing"
+
+	"github.com/gouvern-ai/gouvern-ai/src/domain"
+)
+
+func TestParseProfileFile(t *testing.T) {
+	frontmatter, instructions, err := parseProfileFile("---\nname: Review\nfiles: [docs/a.md]\n---\nRead carefully.\n")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if frontmatter.Name != "Review" || len(frontmatter.Files) != 1 || instructions != "Read carefully." {
+		t.Fatalf("parseProfileFile() = %+v, %q", frontmatter, instructions)
+	}
+}
+
+func TestProfileRepositoryListsBuiltInAndSavedProfiles(t *testing.T) {
+	repository := NewProfileRepository(t.TempDir())
+
+	saved, err := repository.Save(domain.ContextProfile{Name: "Frontend", Instructions: "Use signals."})
+	if err != nil {
+		t.Fatal(err)
+	}
+	profiles, _ := repository.List()
+
+	var builtIn, user int
+	for _, profile := range profiles {
+		switch profile.Source {
+		case domain.ContextProfileSourceBuiltIn:
+			builtIn++
+		case domain.ContextProfileSourceUser:
+			user++
+			if profile.Identifier != saved.Identifier || profile.Instructions != "Use signals." {
+				t.Fatalf("user profile = %+v", profile)
+			}
+		}
+	}
+	if builtIn < 3 || user != 1 {
+		t.Fatalf("found %d built-in and %d user profiles", builtIn, user)
+	}
+
+	if err := repository.Delete("focused-change"); err == nil {
+		t.Fatal("deleting a built-in profile must fail")
+	}
+}
+
+func TestRenderCombinesProfileAndTaskContext(t *testing.T) {
+	profile := domain.ContextProfile{Instructions: "Be brief.", Files: []string{"docs/architecture.md"}}
+	rendered := Render(RenderRequest{
+		TaskTitle: "Fix login", Branch: "fix-login", BaseBranch: "main", Profile: &profile,
+		TaskContext: domain.TaskContext{IssueDescription: "Login fails on Safari.", PinnedFiles: []string{"src/login.ts", "docs/architecture.md"}},
+	})
+
+	for _, expected := range []string{"# Task: Fix login", "## Instructions\n\nBe brief.", "## Issue\n\nLogin fails on Safari.", "- `src/login.ts`"} {
+		if !strings.Contains(rendered, expected) {
+			t.Fatalf("rendered context misses %q:\n%s", expected, rendered)
+		}
+	}
+	if strings.Count(rendered, "docs/architecture.md") != 1 {
+		t.Fatalf("pinned files are not deduplicated:\n%s", rendered)
+	}
+}
+
+func TestRenderIsEmptyWithoutContext(t *testing.T) {
+	if rendered := Render(RenderRequest{TaskTitle: "Nothing"}); rendered != "" {
+		t.Fatalf("Render() = %q, want empty", rendered)
+	}
+}
