@@ -1,12 +1,14 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { AgentsStore } from '@core/workspace/agents-store';
 import { TasksStore } from '@core/workspace/tasks-store';
+import { WorkspaceActions } from '@features/projects/workspace-actions';
+import { AttentionPanel } from './attention-panel';
 import { PlanUsage } from './plan-usage';
 
 /** The bottom line: the task on screen and how many tasks wait for the user. */
 @Component({
   selector: 'app-status-bar',
-  imports: [PlanUsage],
+  imports: [PlanUsage, AttentionPanel],
   template: `
     @if (tasks.selectedTask(); as task) {
       <span class="monospace">{{ task.branch || 'preparing…' }}</span>
@@ -18,9 +20,15 @@ import { PlanUsage } from './plan-usage';
     <span class="spacer"></span>
     <app-plan-usage />
     @if (attentionCount() > 0) {
-      <span class="attention"
-        >{{ attentionCount() }} task{{ attentionCount() > 1 ? 's' : '' }} need you</span
-      >
+      <button type="button" class="attention" (click)="openAttention()">
+        {{ attentionCount() }} task{{ attentionCount() > 1 ? 's' : '' }} need{{
+          attentionCount() > 1 ? '' : 's'
+        }}
+        you
+      </button>
+    }
+    @if (attentionOpen()) {
+      <app-attention-panel (closed)="attentionOpen.set(false)" />
     }
   `,
   styles: `
@@ -42,8 +50,17 @@ import { PlanUsage } from './plan-usage';
       flex: 1;
     }
     .attention {
+      padding: var(--space-1) var(--space-4);
+      border: none;
+      border-radius: var(--radius-sm);
+      background: color-mix(in srgb, var(--color-status-waiting) 14%, transparent);
       color: var(--color-status-waiting);
+      font-size: var(--text-sm);
       font-weight: 600;
+      cursor: pointer;
+    }
+    .attention:hover {
+      background: color-mix(in srgb, var(--color-status-waiting) 24%, transparent);
     }
   `,
 })
@@ -51,4 +68,16 @@ export class StatusBar {
   protected readonly tasks = inject(TasksStore);
   protected readonly agents = inject(AgentsStore);
   protected readonly attentionCount = computed(() => this.tasks.needingAttention().length);
+  protected readonly attentionOpen = signal(false);
+  private readonly actions = inject(WorkspaceActions);
+
+  /** One task: go to its agent. Several: list them. */
+  protected openAttention(): void {
+    const waiting = this.tasks.needingAttention();
+    if (waiting.length === 1) {
+      void this.actions.jumpTo(waiting[0]);
+    } else {
+      this.attentionOpen.set(true);
+    }
+  }
 }

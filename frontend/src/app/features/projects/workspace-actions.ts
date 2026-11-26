@@ -7,7 +7,17 @@ import { ToastStore } from '@core/notifications/toast-store';
 import { ProjectsStore } from '@core/workspace/projects-store';
 import { SelectionStore } from '@core/workspace/selection-store';
 import { TasksStore } from '@core/workspace/tasks-store';
+import { TaskStatus } from '@backend/domain';
+import { AgentStatusesStore } from '@core/workspace/agent-statuses-store';
+import { panesOf } from '@features/layout/layout-operations';
 import { LayoutsStore } from '@features/layout/layouts-store';
+
+/** How much each agent status needs the user, to pick the agent to show. */
+const ATTENTION_RANK: Partial<Record<TaskStatus, number>> = {
+  [TaskStatus.TaskStatusWaitingForInput]: 3,
+  [TaskStatus.TaskStatusFailed]: 2,
+  [TaskStatus.TaskStatusCompleted]: 1,
+};
 
 /** What can be done with projects and workspaces, from menus and buttons. */
 @Injectable({ providedIn: 'root' })
@@ -18,6 +28,7 @@ export class WorkspaceActions {
   private readonly layouts = inject(LayoutsStore);
   private readonly confirmations = inject(ConfirmationStore);
   private readonly toasts = inject(ToastStore);
+  private readonly agentStatuses = inject(AgentStatusesStore);
 
   /** The entries of the "+" button of the project list. */
   addProjectItems(): MenuItem[] {
@@ -101,6 +112,30 @@ export class WorkspaceActions {
       this.newWorktree(project);
     } else if (main) {
       this.newAgent(main);
+    }
+  }
+
+  /**
+   * Shows a task and, inside it, the tab of the agent that needs the user
+   * most: one waiting for an answer, then a failed one, then a finished turn.
+   */
+  async jumpTo(task: Task): Promise<void> {
+    this.selection.select(task.id);
+    await this.layouts.load(task.id);
+    await this.agentStatuses.load(task.id);
+    const layout = this.layouts.layouts()[task.id];
+    let best: { tabId: string; paneId: string; rank: number } | undefined;
+    for (const tab of layout?.tabs ?? []) {
+      for (const pane of panesOf(tab.root)) {
+        const rank = ATTENTION_RANK[this.agentStatuses.statusOf(pane.paneId ?? '')] ?? 0;
+        if (rank > 0 && (!best || rank > best.rank)) {
+          best = { tabId: tab.id, paneId: pane.paneId ?? '', rank };
+        }
+      }
+    }
+    if (best) {
+      this.layouts.selectTab(task.id, best.tabId);
+      this.layouts.focus(task.id, best.paneId);
     }
   }
 
