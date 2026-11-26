@@ -14,12 +14,14 @@ declare module "@wailsio/runtime" {
         interface CustomEvents {
             "diff:changed": domain$0.DiffChangedEvent;
             "notification:opened": domain$0.NotificationOpenedEvent;
+            "plugins:changed": domain$0.PluginsChangedEvent;
             "session:changed": domain$0.AgentSessionChangedEvent;
             "task:changed": domain$0.Task;
             "task:removed": domain$0.TaskRemovedEvent;
             "task:status-changed": domain$0.TaskStatusChangedEvent;
             "terminal:exited": domain$0.TerminalExitedEvent;
             "terminal:output": domain$0.TerminalOutputEvent;
+            "themes:changed": domain$0.ThemesChangedEvent;
             "worktree:creation-progress": domain$0.WorktreeCreationProgressEvent;
         }
     }

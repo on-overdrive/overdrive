@@ -46,6 +46,8 @@ func Run(frontendAssets embed.FS) error {
 			application.NewService(featureServices.Notifications),
 			application.NewService(featureServices.Diffs),
 			application.NewService(featureServices.SourceControl),
+			application.NewService(featureServices.Themes),
+			application.NewService(featureServices.Plugins),
 		},
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(frontendAssets),

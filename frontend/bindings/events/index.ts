@@ -19,6 +19,11 @@ export const DiffChanged = "diff:changed";
 export const NotificationOpened = "notification:opened";
 
 /**
+ * Name of the custom event "plugins:changed".
+ */
+export const PluginsChanged = "plugins:changed";
+
+/**
  * Name of the custom event "session:changed".
  */
 export const SessionChanged = "session:changed";
@@ -47,6 +52,11 @@ export const TerminalExited = "terminal:exited";
  * Name of the custom event "terminal:output".
  */
 export const TerminalOutput = "terminal:output";
+
+/**
+ * Name of the custom event "themes:changed".
+ */
+export const ThemesChanged = "themes:changed";
 
 /**
  * Name of the custom event "worktree:creation-progress".

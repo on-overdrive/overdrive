@@ -17,4 +17,6 @@ func init() {
 	application.RegisterEvent[domain.DiffChangedEvent](domain.EventDiffChanged)
 	application.RegisterEvent[domain.AgentSessionChangedEvent](domain.EventAgentSessionChanged)
 	application.RegisterEvent[domain.NotificationOpenedEvent](domain.EventNotificationOpened)
+	application.RegisterEvent[domain.ThemesChangedEvent](domain.EventThemesChanged)
+	application.RegisterEvent[domain.PluginsChangedEvent](domain.EventPluginsChanged)
 }

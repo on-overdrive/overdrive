@@ -24,6 +24,22 @@ export interface AgentSessionChangedEvent {
 }
 
 /**
+ * Appearance tells whether a theme is light or dark.
+ */
+export enum Appearance {
+    /**
+     * The Go zero value for the underlying type of the enum.
+     */
+    $zero = "",
+
+    /**
+     * Appearances.
+     */
+    AppearanceLight = "light",
+    AppearanceDark = "dark",
+};
+
+/**
  * ContextProfile is a reusable set of instructions and files given to an
  * agent when a task starts, such as "Code review" or "Frontend".
  */
@@ -54,10 +70,105 @@ export enum ContextProfileSource {
 };
 
 /**
+ * CustomAgentDefinition declares a command line agent without built-in
+ * support, such as aider or gemini, by the user or a plugin.
+ */
+export interface CustomAgentDefinition {
+    "identifier": string;
+    "displayName": string;
+    "command": string[] | null;
+
+    /**
+     * ResumeCommand continues a session and may contain {session}.
+     */
+    "resumeCommand": string[] | null;
+
+    /**
+     * ResumeLastCommand continues the most recent session of the directory.
+     */
+    "resumeLastCommand": string[] | null;
+    "source": string;
+}
+
+/**
  * DiffChangedEvent tells that files changed in the worktree of a task.
  */
 export interface DiffChangedEvent {
     "taskId": string;
+}
+
+/**
+ * DiffLine is one line of a hunk. Line numbers are zero when the line does not
+ * exist on that side.
+ */
+export interface DiffLine {
+    "kind": DiffLineKind;
+    "content": string;
+    "oldNumber": number;
+    "newNumber": number;
+    "noNewlineAtEndOld": boolean;
+    "noNewlineAtEndNew": boolean;
+}
+
+/**
+ * DiffLineKind tells whether a diff line is unchanged, added or removed.
+ */
+export enum DiffLineKind {
+    /**
+     * The Go zero value for the underlying type of the enum.
+     */
+    $zero = "",
+
+    /**
+     * Diff line kinds.
+     */
+    DiffLineKindContext = "context",
+    DiffLineKindAddition = "addition",
+    DiffLineKindDeletion = "deletion",
+};
+
+/**
+ * FileChange is the difference of one file.
+ */
+export interface FileChange {
+    "path": string;
+    "previousPath": string;
+    "status": FileChangeStatus;
+    "binary": boolean;
+    "additions": number;
+    "deletions": number;
+    "hunks": Hunk[] | null;
+}
+
+/**
+ * FileChangeStatus tells how a file differs from the base.
+ */
+export enum FileChangeStatus {
+    /**
+     * The Go zero value for the underlying type of the enum.
+     */
+    $zero = "",
+
+    /**
+     * File change statuses.
+     */
+    FileChangeStatusAdded = "added",
+    FileChangeStatusModified = "modified",
+    FileChangeStatusDeleted = "deleted",
+    FileChangeStatusRenamed = "renamed",
+    FileChangeStatusUntracked = "untracked",
+};
+
+/**
+ * Hunk is a contiguous block of changes in a file.
+ */
+export interface Hunk {
+    "header": string;
+    "oldStart": number;
+    "oldLines": number;
+    "newStart": number;
+    "newLines": number;
+    "lines": DiffLine[] | null;
 }
 
 /**
@@ -99,6 +210,12 @@ export enum LayoutNodeKind {
  */
 export interface NotificationOpenedEvent {
     "taskId": string;
+}
+
+/**
+ * PluginsChangedEvent tells that plugins were loaded, enabled or disabled.
+ */
+export interface PluginsChangedEvent {
 }
 
 /**
@@ -245,6 +362,26 @@ export enum TerminalRole {
     TerminalRoleShell = "shell",
     TerminalRoleSetup = "setup",
 };
+
+/**
+ * Theme overrides the design tokens of the interface and the palette of the
+ * terminals. Tokens are CSS custom properties such as "--color-accent";
+ * terminal colors use the xterm.js theme keys such as "background".
+ */
+export interface Theme {
+    "identifier": string;
+    "name": string;
+    "appearance": Appearance;
+    "tokens": { [_ in string]?: string } | null;
+    "terminal": { [_ in string]?: string } | null;
+    "source": string;
+}
+
+/**
+ * ThemesChangedEvent tells that the list of themes changed.
+ */
+export interface ThemesChangedEvent {
+}
 
 /**
  * WorktreeConfiguration controls how worktrees of a project are prepared.

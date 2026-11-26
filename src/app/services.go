@@ -6,20 +6,24 @@ import (
 	"fmt"
 	"os"
 
+	"github.com/gouvern-ai/gouvern-ai/src/domain"
 	"github.com/gouvern-ai/gouvern-ai/src/features/agents"
 	"github.com/gouvern-ai/gouvern-ai/src/features/agents/claudecode"
 	"github.com/gouvern-ai/gouvern-ai/src/features/agents/codex"
+	"github.com/gouvern-ai/gouvern-ai/src/features/agents/customcommand"
 	"github.com/gouvern-ai/gouvern-ai/src/features/agents/opencode"
 	"github.com/gouvern-ai/gouvern-ai/src/features/contexts"
 	"github.com/gouvern-ai/gouvern-ai/src/features/diffs"
 	"github.com/gouvern-ai/gouvern-ai/src/features/layouts"
 	"github.com/gouvern-ai/gouvern-ai/src/features/notifications"
+	"github.com/gouvern-ai/gouvern-ai/src/features/plugins"
 	"github.com/gouvern-ai/gouvern-ai/src/features/projects"
 	"github.com/gouvern-ai/gouvern-ai/src/features/sessions"
 	"github.com/gouvern-ai/gouvern-ai/src/features/settings"
 	"github.com/gouvern-ai/gouvern-ai/src/features/sourcecontrol"
 	"github.com/gouvern-ai/gouvern-ai/src/features/tasks"
 	"github.com/gouvern-ai/gouvern-ai/src/features/terminals"
+	"github.com/gouvern-ai/gouvern-ai/src/features/themes"
 	"github.com/gouvern-ai/gouvern-ai/src/features/worktrees"
 	"github.com/gouvern-ai/gouvern-ai/src/shared/applicationpaths"
 	"github.com/gouvern-ai/gouvern-ai/src/shared/database"
@@ -55,6 +59,8 @@ type services struct {
 	Notifications *notifications.Service
 	Diffs         *diffs.Service
 	SourceControl *sourcecontrol.Service
+	Themes        *themes.Service
+	Plugins       *plugins.Service
 }
 
 func newServices() (*services, error) {
@@ -111,6 +117,13 @@ func newServices() (*services, error) {
 	notifier.Subscribe(bus)
 	changeWatcher := diffs.NewChangeWatcher(bus)
 
+	themeService := themes.NewService(paths.ThemesDirectory(), bus)
+	pluginService := plugins.NewService(paths.PluginsDirectory(), plugins.Sinks{
+		Themes:   themeService,
+		Agents:   pluginAgents{registry: agentRegistry},
+		Profiles: profileRepository,
+	}, settingsRepository, bus)
+
 	return &services{
 		paths:            paths,
 		database:         connection,
@@ -127,7 +140,7 @@ func newServices() (*services, error) {
 		Terminals:     terminals.NewService(terminalManager),
 		Projects:      projects.NewService(projectRepository),
 		Worktrees:     worktrees.NewService(gitWorktrees),
-		Agents:        agents.NewService(agentRegistry),
+		Agents:        agents.NewService(agentRegistry, settingsRepository, newCustomProvider),
 		Tasks:         tasks.NewService(orchestrator, taskRepository),
 		Sessions:      sessions.NewService(sessionRepository),
 		Contexts:      contexts.NewService(profileRepository, taskContextRepository),
@@ -135,6 +148,8 @@ func newServices() (*services, error) {
 		Notifications: notifications.NewService(notifier),
 		Diffs:         diffs.NewService(changeWatcher),
 		SourceControl: sourcecontrol.NewService(),
+		Themes:        themeService,
+		Plugins:       pluginService,
 	}, nil
 }
 
@@ -146,6 +161,7 @@ func (featureServices *services) start(ctx context.Context) error {
 	featureServices.activityDetector.Start()
 	// Notifications are optional: a failure leaves the rest working.
 	_ = featureServices.notifier.Start(ctx)
+	featureServices.Plugins.Reload()
 	return featureServices.orchestrator.RecoverAfterRestart()
 }
 
@@ -166,4 +182,17 @@ func hookExecutable() string {
 		return ""
 	}
 	return executable
+}
+
+func newCustomProvider(definition domain.CustomAgentDefinition) agents.Provider {
+	return customcommand.New(definition)
+}
+
+// pluginAgents registers the custom agents plugins contribute.
+type pluginAgents struct {
+	registry *agents.Registry
+}
+
+func (sink pluginAgents) SetPluginAgents(source string, definitions []domain.CustomAgentDefinition) {
+	sink.registry.SetSourceAgents(source, definitions, newCustomProvider)
 }

@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/gouvern-ai/gouvern-ai/src/domain"
 	"github.com/gouvern-ai/gouvern-ai/src/features/agents"
-	"github.com/gouvern-ai/gouvern-ai/src/shared/failures"
 )
 
 // SessionPlaceholder is replaced by the session identifier in a resume
@@ -19,29 +19,7 @@ const SessionPlaceholder = "{session}"
 const ContextFilePlaceholder = "{contextFile}"
 
 // Definition declares a custom agent.
-type Definition struct {
-	Identifier  string   `json:"identifier"`
-	DisplayName string   `json:"displayName"`
-	Command     []string `json:"command"`
-	// ResumeCommand continues a session; it may contain {session}. Without
-	// it, resuming starts the command again.
-	ResumeCommand []string `json:"resumeCommand"`
-	// ResumeLastCommand continues the most recent session of the directory,
-	// such as `aider --restore-chat-history`.
-	ResumeLastCommand []string `json:"resumeLastCommand"`
-	Source            string   `json:"source"`
-}
-
-// Validate reports whether the definition can launch an agent.
-func (definition Definition) Validate() error {
-	if strings.TrimSpace(definition.Identifier) == "" || strings.TrimSpace(definition.DisplayName) == "" {
-		return failures.New(failures.KindInvalidInput, "a custom agent needs an identifier and a name")
-	}
-	if len(definition.Command) == 0 || strings.TrimSpace(definition.Command[0]) == "" {
-		return failures.New(failures.KindInvalidInput, "a custom agent needs a command")
-	}
-	return nil
-}
+type Definition = domain.CustomAgentDefinition
 
 // Provider launches a custom agent. Its state comes only from the activity
 // detector, since it declares no hooks.

@@ -81,3 +81,9 @@ type AgentSessionChangedEvent struct {
 type NotificationOpenedEvent struct {
 	TaskID string `json:"taskId"`
 }
+
+// ThemesChangedEvent tells that the list of themes changed.
+type ThemesChangedEvent struct{}
+
+// PluginsChangedEvent tells that plugins were loaded, enabled or disabled.
+type PluginsChangedEvent struct{}
