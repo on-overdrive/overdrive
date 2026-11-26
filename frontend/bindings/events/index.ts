@@ -9,6 +9,36 @@ import type {} from "../github.com/wailsapp/wails/v3/internal/eventdata.js";
 import "../github.com/wailsapp/wails/v3/internal/eventcreate.js";
 
 /**
+ * Name of the custom event "diff:changed".
+ */
+export const DiffChanged = "diff:changed";
+
+/**
+ * Name of the custom event "notification:opened".
+ */
+export const NotificationOpened = "notification:opened";
+
+/**
+ * Name of the custom event "session:changed".
+ */
+export const SessionChanged = "session:changed";
+
+/**
+ * Name of the custom event "task:changed".
+ */
+export const TaskChanged = "task:changed";
+
+/**
+ * Name of the custom event "task:removed".
+ */
+export const TaskRemoved = "task:removed";
+
+/**
+ * Name of the custom event "task:status-changed".
+ */
+export const TaskStatusChanged = "task:status-changed";
+
+/**
  * Name of the custom event "terminal:exited".
  */
 export const TerminalExited = "terminal:exited";
@@ -17,4 +47,9 @@ export const TerminalExited = "terminal:exited";
  * Name of the custom event "terminal:output".
  */
 export const TerminalOutput = "terminal:output";
+
+/**
+ * Name of the custom event "worktree:creation-progress".
+ */
+export const WorktreeCreationProgress = "worktree:creation-progress";
 

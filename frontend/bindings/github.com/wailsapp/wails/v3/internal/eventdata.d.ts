@@ -12,8 +12,15 @@ import type * as domain$0 from "../../../../gouvern-ai/gouvern-ai/src/domain/mod
 declare module "@wailsio/runtime" {
     namespace Events {
         interface CustomEvents {
+            "diff:changed": domain$0.DiffChangedEvent;
+            "notification:opened": domain$0.NotificationOpenedEvent;
+            "session:changed": domain$0.AgentSessionChangedEvent;
+            "task:changed": domain$0.Task;
+            "task:removed": domain$0.TaskRemovedEvent;
+            "task:status-changed": domain$0.TaskStatusChangedEvent;
             "terminal:exited": domain$0.TerminalExitedEvent;
             "terminal:output": domain$0.TerminalOutputEvent;
+            "worktree:creation-progress": domain$0.WorktreeCreationProgressEvent;
         }
     }
 }

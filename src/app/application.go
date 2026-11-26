@@ -34,7 +34,16 @@ func Run(frontendAssets embed.FS) error {
 		Name:        applicationName,
 		Description: applicationDescription,
 		Services: []application.Service{
+			application.NewService(&lifecycle{services: featureServices}),
 			application.NewService(featureServices.Terminals),
+			application.NewService(featureServices.Projects),
+			application.NewService(featureServices.Worktrees),
+			application.NewService(featureServices.Agents),
+			application.NewService(featureServices.Tasks),
+			application.NewService(featureServices.Sessions),
+			application.NewService(featureServices.Contexts),
+			application.NewService(featureServices.Layouts),
+			application.NewService(featureServices.Notifications),
 		},
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(frontendAssets),
@@ -66,7 +75,8 @@ func Run(frontendAssets embed.FS) error {
 	}
 
 	forwardEventsToFrontend(featureServices.bus, instance)
-	instance.Window.NewWithOptions(windowOptions)
+	window := instance.Window.NewWithOptions(windowOptions)
+	showWindowWhenNotificationOpens(featureServices.bus, window)
 
 	return instance.Run()
 }

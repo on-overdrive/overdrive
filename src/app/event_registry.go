@@ -10,4 +10,11 @@ import (
 func init() {
 	application.RegisterEvent[domain.TerminalOutputEvent](domain.EventTerminalOutput)
 	application.RegisterEvent[domain.TerminalExitedEvent](domain.EventTerminalExited)
+	application.RegisterEvent[domain.Task](domain.EventTaskChanged)
+	application.RegisterEvent[domain.TaskStatusChangedEvent](domain.EventTaskStatusChanged)
+	application.RegisterEvent[domain.TaskRemovedEvent](domain.EventTaskRemoved)
+	application.RegisterEvent[domain.WorktreeCreationProgressEvent](domain.EventWorktreeCreationProgress)
+	application.RegisterEvent[domain.DiffChangedEvent](domain.EventDiffChanged)
+	application.RegisterEvent[domain.AgentSessionChangedEvent](domain.EventAgentSessionChanged)
+	application.RegisterEvent[domain.NotificationOpenedEvent](domain.EventNotificationOpened)
 }

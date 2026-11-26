@@ -4,8 +4,21 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"os"
 
+	"github.com/gouvern-ai/gouvern-ai/src/features/agents"
+	"github.com/gouvern-ai/gouvern-ai/src/features/agents/claudecode"
+	"github.com/gouvern-ai/gouvern-ai/src/features/agents/codex"
+	"github.com/gouvern-ai/gouvern-ai/src/features/agents/opencode"
+	"github.com/gouvern-ai/gouvern-ai/src/features/contexts"
+	"github.com/gouvern-ai/gouvern-ai/src/features/layouts"
+	"github.com/gouvern-ai/gouvern-ai/src/features/notifications"
+	"github.com/gouvern-ai/gouvern-ai/src/features/projects"
+	"github.com/gouvern-ai/gouvern-ai/src/features/sessions"
+	"github.com/gouvern-ai/gouvern-ai/src/features/settings"
+	"github.com/gouvern-ai/gouvern-ai/src/features/tasks"
 	"github.com/gouvern-ai/gouvern-ai/src/features/terminals"
+	"github.com/gouvern-ai/gouvern-ai/src/features/worktrees"
 	"github.com/gouvern-ai/gouvern-ai/src/shared/applicationpaths"
 	"github.com/gouvern-ai/gouvern-ai/src/shared/database"
 	"github.com/gouvern-ai/gouvern-ai/src/shared/eventbus"
@@ -20,8 +33,23 @@ type services struct {
 	database *sql.DB
 	bus      *eventbus.Bus
 
-	terminalManager *terminals.Manager
-	Terminals       *terminals.Service
+	terminalManager  *terminals.Manager
+	hookListener     *notifications.HookListener
+	activityDetector *notifications.ActivityDetector
+	notifier         *notifications.Notifier
+	orchestrator     *tasks.Orchestrator
+	agentRegistry    *agents.Registry
+	profiles         *contexts.ProfileRepository
+
+	Terminals     *terminals.Service
+	Projects      *projects.Service
+	Worktrees     *worktrees.Service
+	Agents        *agents.Service
+	Tasks         *tasks.Service
+	Sessions      *sessions.Service
+	Contexts      *contexts.Service
+	Layouts       *layouts.Service
+	Notifications *notifications.Service
 }
 
 func newServices() (*services, error) {
@@ -41,17 +69,91 @@ func newServices() (*services, error) {
 	bus := eventbus.New()
 	terminalManager := terminals.NewManager(bus)
 
+	projectRepository := projects.NewRepository(connection)
+	gitWorktrees := worktrees.NewManager()
+	sessionRepository := sessions.NewRepository(connection)
+	layoutRepository := layouts.NewRepository(connection)
+	profileRepository := contexts.NewProfileRepository(paths.ProfilesDirectory())
+	taskContextRepository := contexts.NewTaskContextRepository(connection)
+	settingsRepository := settings.NewRepository(connection)
+	agentRegistry := agents.NewRegistry(claudecode.New(), codex.New(), opencode.New())
+
+	hookListener, err := notifications.NewHookListener(nil)
+	if err != nil {
+		return nil, err
+	}
+	activityDetector := notifications.NewActivityDetector(nil)
+	notifier := notifications.NewNotifier(settingsRepository, bus)
+
+	taskRepository := tasks.NewRepository(connection)
+	orchestrator := tasks.NewOrchestrator(tasks.Dependencies{
+		Repository:     taskRepository,
+		Projects:       projectSource{repository: projectRepository},
+		Worktrees:      worktreeManager{manager: gitWorktrees},
+		Contexts:       contextSource{profiles: profileRepository, taskContexts: taskContextRepository},
+		Agents:         agentLauncher{registry: agentRegistry},
+		Terminals:      terminalRunner{manager: terminalManager},
+		Sessions:       sessionRepository,
+		Layouts:        layoutRepository,
+		Hooks:          hookListener,
+		Publisher:      bus,
+		HookExecutable: hookExecutable(),
+	})
+	hookListener.SetSink(orchestrator)
+	activityDetector.SetSink(orchestrator)
+	terminalManager.AddObserver(orchestrator)
+	terminalManager.AddObserver(activityDetector)
+	notifier.Subscribe(bus)
+
 	return &services{
-		paths:           paths,
-		database:        connection,
-		bus:             bus,
-		terminalManager: terminalManager,
-		Terminals:       terminals.NewService(terminalManager),
+		paths:            paths,
+		database:         connection,
+		bus:              bus,
+		terminalManager:  terminalManager,
+		hookListener:     hookListener,
+		activityDetector: activityDetector,
+		notifier:         notifier,
+		orchestrator:     orchestrator,
+		agentRegistry:    agentRegistry,
+		profiles:         profileRepository,
+
+		Terminals:     terminals.NewService(terminalManager),
+		Projects:      projects.NewService(projectRepository),
+		Worktrees:     worktrees.NewService(gitWorktrees),
+		Agents:        agents.NewService(agentRegistry),
+		Tasks:         tasks.NewService(orchestrator, taskRepository),
+		Sessions:      sessions.NewService(sessionRepository),
+		Contexts:      contexts.NewService(profileRepository, taskContextRepository),
+		Layouts:       layouts.NewService(layoutRepository),
+		Notifications: notifications.NewService(notifier),
 	}, nil
+}
+
+// start launches the background components once the application runs.
+func (featureServices *services) start(ctx context.Context) error {
+	if err := featureServices.hookListener.Start(); err != nil {
+		return err
+	}
+	featureServices.activityDetector.Start()
+	// Notifications are optional: a failure leaves the rest working.
+	_ = featureServices.notifier.Start(ctx)
+	return featureServices.orchestrator.RecoverAfterRestart()
 }
 
 // shutdown stops the running processes and closes the database.
 func (featureServices *services) shutdown() {
 	featureServices.terminalManager.Shutdown()
+	featureServices.activityDetector.Stop()
+	featureServices.hookListener.Stop()
+	featureServices.notifier.Stop()
 	_ = featureServices.database.Close()
+}
+
+// hookExecutable is the binary agents call from their hooks: this one.
+func hookExecutable() string {
+	executable, err := os.Executable()
+	if err != nil {
+		return ""
+	}
+	return executable
 }

@@ -1,0 +1,165 @@
+package app
+
+import (
+	"context"
+	"time"
+
+	"github.com/gouvern-ai/gouvern-ai/src/domain"
+	"github.com/gouvern-ai/gouvern-ai/src/features/agents"
+	"github.com/gouvern-ai/gouvern-ai/src/features/contexts"
+	"github.com/gouvern-ai/gouvern-ai/src/features/projects"
+	"github.com/gouvern-ai/gouvern-ai/src/features/tasks"
+	"github.com/gouvern-ai/gouvern-ai/src/features/terminals"
+	"github.com/gouvern-ai/gouvern-ai/src/features/worktrees"
+)
+
+// The adapters below translate between the ports the tasks feature declares
+// and the features implementing them.
+
+type projectSource struct {
+	repository *projects.Repository
+}
+
+func (source projectSource) Find(projectID string) (domain.Project, error) {
+	return source.repository.Find(projectID)
+}
+
+func (source projectSource) LoadConfiguration(repositoryPath string) (domain.ProjectConfiguration, error) {
+	return projects.LoadConfiguration(repositoryPath)
+}
+
+type worktreeManager struct {
+	manager *worktrees.Manager
+}
+
+func (adapter worktreeManager) Create(ctx context.Context, specification tasks.WorktreeSpecification) (tasks.PreparedWorktree, error) {
+	worktree, err := adapter.manager.Create(ctx, worktrees.CreateRequest{
+		RepositoryPath: specification.RepositoryPath,
+		BaseBranch:     specification.BaseBranch,
+		Directory:      specification.Directory,
+		Title:          specification.Title,
+		BranchName:     specification.BranchName,
+		StartPoint:     worktrees.StartPoint{Kind: worktrees.StartPointKind(specification.StartPoint.Kind), Value: specification.StartPoint.Value},
+		SharedFiles:    specification.SharedFiles,
+	})
+	return tasks.PreparedWorktree{Path: worktree.Path, Branch: worktree.Branch, StartPoint: worktree.StartPoint}, err
+}
+
+func (adapter worktreeManager) Remove(ctx context.Context, removal tasks.WorktreeRemoval) error {
+	return adapter.manager.Remove(ctx, worktrees.RemoveRequest(removal))
+}
+
+func (adapter worktreeManager) ExcludeFromGit(ctx context.Context, repositoryPath string, pattern string) error {
+	return adapter.manager.ExcludeFromGit(ctx, repositoryPath, pattern)
+}
+
+type contextSource struct {
+	profiles     *contexts.ProfileRepository
+	taskContexts *contexts.TaskContextRepository
+}
+
+func (source contextSource) Profile(identifier string) (*domain.ContextProfile, error) {
+	profile, err := source.profiles.Find(identifier)
+	if err != nil {
+		return nil, err
+	}
+	return &profile, nil
+}
+
+func (source contextSource) TaskContext(taskID string) (domain.TaskContext, error) {
+	return source.taskContexts.Find(taskID)
+}
+
+func (source contextSource) SaveTaskContext(taskContext domain.TaskContext) error {
+	return source.taskContexts.Save(taskContext)
+}
+
+func (source contextSource) WriteContext(worktreePath string, rendering tasks.ContextRendering) (string, error) {
+	return contexts.Write(worktreePath, contexts.RenderRequest(rendering))
+}
+
+func (source contextSource) ContextDirectory() string {
+	return contexts.ContextDirectory
+}
+
+type agentLauncher struct {
+	registry *agents.Registry
+}
+
+func (launcher agentLauncher) Launch(providerIdentifier string, specification tasks.AgentSpecification) (tasks.AgentCommand, error) {
+	provider, err := launcher.registry.Find(providerIdentifier)
+	if err != nil {
+		return tasks.AgentCommand{}, err
+	}
+	launch, err := provider.Launch(agents.LaunchRequest(specification))
+	return agentCommandOf(launch), err
+}
+
+func (launcher agentLauncher) Resume(providerIdentifier string, specification tasks.AgentSpecification, sessionIdentifier string) (tasks.AgentCommand, error) {
+	provider, err := launcher.registry.Find(providerIdentifier)
+	if err != nil {
+		return tasks.AgentCommand{}, err
+	}
+	launch, err := provider.Resume(agents.LaunchRequest(specification), sessionIdentifier)
+	return agentCommandOf(launch), err
+}
+
+func (launcher agentLauncher) DiscoverSession(ctx context.Context, providerIdentifier string, workingDirectory string, startedAfter time.Time) (string, error) {
+	provider, err := launcher.registry.Find(providerIdentifier)
+	if err != nil {
+		return "", err
+	}
+	return provider.DiscoverSession(ctx, workingDirectory, startedAfter)
+}
+
+func (launcher agentLauncher) SupportsHooks(providerIdentifier string) bool {
+	provider, err := launcher.registry.Find(providerIdentifier)
+	return err == nil && provider.Descriptor().SupportsHooks
+}
+
+func (launcher agentLauncher) SupportsResume(providerIdentifier string) bool {
+	provider, err := launcher.registry.Find(providerIdentifier)
+	return err == nil && provider.Descriptor().SupportsResume
+}
+
+func agentCommandOf(launch agents.Launch) tasks.AgentCommand {
+	files := make([]tasks.GeneratedFile, len(launch.Files))
+	for index, file := range launch.Files {
+		files[index] = tasks.GeneratedFile(file)
+	}
+	return tasks.AgentCommand{Arguments: launch.Arguments, SessionIdentifier: launch.SessionIdentifier, Files: files}
+}
+
+type terminalRunner struct {
+	manager *terminals.Manager
+}
+
+func (runner terminalRunner) Start(start tasks.TerminalStart) error {
+	_, err := runner.manager.Start(terminals.StartOptions{
+		TerminalID:       start.TerminalID,
+		TaskID:           start.TaskID,
+		Role:             start.Role,
+		Title:            start.Title,
+		Command:          start.Command,
+		WorkingDirectory: start.WorkingDirectory,
+		Environment:      start.Environment,
+	})
+	return err
+}
+
+func (runner terminalRunner) Close(terminalID string) error {
+	return runner.manager.Close(terminalID)
+}
+
+func (runner terminalRunner) CloseTask(taskID string) {
+	runner.manager.CloseTask(taskID)
+}
+
+func (runner terminalRunner) IsRunning(terminalID string) bool {
+	description, err := runner.manager.Describe(terminalID)
+	return err == nil && description.Running
+}
+
+func (runner terminalRunner) Exited(terminalID string) (<-chan struct{}, error) {
+	return runner.manager.Exited(terminalID)
+}

@@ -124,3 +124,25 @@ func TestActivityDetectorIgnoresAgentsWithHooks(t *testing.T) {
 		t.Fatalf("status = %s, want no change", sink.last())
 	}
 }
+
+func TestSendHookReportReachesTheListener(t *testing.T) {
+	sink := &recordingSink{}
+	listener, err := NewHookListener(sink)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := listener.Start(); err != nil {
+		t.Fatal(err)
+	}
+	defer listener.Stop()
+
+	for name, value := range listener.Environment("task") {
+		t.Setenv(name, value)
+	}
+	if err := SendHookReport("turnCompleted", nil, strings.NewReader(`{"session_id":"from-stdin"}`)); err != nil {
+		t.Fatalf("SendHookReport() error = %v", err)
+	}
+	if sink.last() != domain.TaskStatusCompleted || len(sink.sessions) != 1 || sink.sessions[0] != "from-stdin" {
+		t.Fatalf("sink = %+v", sink)
+	}
+}
