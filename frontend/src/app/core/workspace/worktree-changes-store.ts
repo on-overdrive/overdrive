@@ -26,7 +26,8 @@ export class WorktreeChangesStore {
   constructor() {
     effect(() => {
       const task = this.tasks.selectedTask();
-      this.watch(task?.worktreePath ? task : undefined);
+      const gitRepository = task ? this.projects.find(task.projectId)?.gitRepository : false;
+      this.watch(task?.worktreePath && gitRepository ? task : undefined);
     });
     onRuntimeEvent<DiffChangedEvent>('diff:changed', (event) => {
       if (event.taskId === this.watchedTaskId) {

@@ -1,0 +1,78 @@
+import { Component, computed, inject, input, output } from '@angular/core';
+import type { Project, Task } from '@backend/domain';
+import { AgentsStore } from '@core/workspace/agents-store';
+import { Icon } from '@shared/icon';
+import { StatusDot } from '@shared/status-dot';
+import { taskStatusLabel } from './task-status-label';
+
+/** The main branch of a project in the sidebar: its own folder. */
+@Component({
+  selector: 'app-main-workspace-item',
+  imports: [Icon, StatusDot],
+  template: `
+    <button type="button" [class.selected]="selected()" (click)="chosen.emit()">
+      <app-icon [name]="project().gitRepository ? 'branch' : 'folder'" [size]="14" class="icon" />
+      <span class="text">
+        <span class="title monospace">{{
+          project().gitRepository ? project().baseBranch : 'Folder'
+        }}</span>
+        <span class="details">{{ detail() }}</span>
+      </span>
+      @if (task().providerIdentifier) {
+        <app-status-dot [status]="task().status" [label]="statusLabel()" />
+      }
+    </button>
+  `,
+  styles: `
+    button {
+      display: flex;
+      align-items: center;
+      gap: var(--space-4);
+      width: 100%;
+      padding: var(--space-3) var(--space-4);
+      border: none;
+      border-radius: var(--radius-md);
+      background: none;
+      color: var(--color-text);
+      text-align: left;
+      cursor: pointer;
+    }
+    button:hover {
+      background: var(--color-hover);
+    }
+    button.selected {
+      background: var(--color-selection);
+    }
+    .icon {
+      color: var(--color-text-muted);
+    }
+    .text {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .title {
+      color: var(--color-text-strong);
+    }
+    .details {
+      overflow: hidden;
+      color: var(--color-text-subtle);
+      font-size: var(--text-xs);
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  `,
+})
+export class MainWorkspaceItem {
+  readonly task = input.required<Task>();
+  readonly project = input.required<Project>();
+  readonly selected = input(false);
+  readonly chosen = output<void>();
+  private readonly agents = inject(AgentsStore);
+  protected readonly statusLabel = computed(() => taskStatusLabel(this.task().status));
+  protected readonly detail = computed(() => {
+    const provider = this.task().providerIdentifier;
+    return provider ? `main · ${this.agents.displayName(provider)}` : 'main checkout';
+  });
+}

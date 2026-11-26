@@ -6,6 +6,8 @@ export interface Confirmation {
   message: string;
   confirmLabel: string;
   tone: 'primary' | 'danger';
+  /** Only an acknowledgement button, for a warning. */
+  acknowledgeOnly?: boolean;
   resolve: (confirmed: boolean) => void;
 }
 

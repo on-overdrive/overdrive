@@ -1,0 +1,41 @@
+/* A card a step lighter than the sidebar delimits each project. */
+:host {
+  display: block;
+  margin: 0 var(--space-4) var(--space-4);
+  padding-bottom: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+ul {
+  margin: 0;
+  padding: 0 var(--space-3);
+  list-style: none;
+}
+
+/* Worktrees hang under the main branch. */
+.worktree {
+  margin-left: var(--space-5);
+  padding-left: var(--space-3);
+  border-left: 1px solid var(--color-border);
+}
+
+.new-task {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: var(--space-2) var(--space-3) 0;
+  padding: var(--space-3) var(--space-4);
+  border: none;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.new-task:hover {
+  background: var(--color-hover);
+  color: var(--color-text-strong);
+}

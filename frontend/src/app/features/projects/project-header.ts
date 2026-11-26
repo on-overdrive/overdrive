@@ -1,31 +1,33 @@
-import { Component, inject, input, output } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import type { Project } from '@backend/domain';
-import { ConfirmationStore } from '@core/dialogs/confirmation-store';
-import { ToastStore } from '@core/notifications/toast-store';
-import { ProjectsStore } from '@core/workspace/projects-store';
 import { Icon } from '@shared/icon';
 import { IconButton } from '@shared/icon-button';
 
-/** The title row of a project: collapse, add a task, remove the project. */
+/** The title row of a project card: collapse, and its menu. */
 @Component({
   selector: 'app-project-header',
   imports: [Icon, IconButton],
   template: `
     <button type="button" class="title" [attr.aria-expanded]="expanded()" (click)="toggled.emit()">
-      <app-icon [name]="expanded() ? 'chevronDown' : 'chevronRight'" [size]="13" />
+      <app-icon [name]="expanded() ? 'chevronDown' : 'chevronRight'" [size]="12" />
+      <app-icon name="folder" [size]="15" class="folder" />
       <span class="name">{{ project().name }}</span>
-      <span class="branch monospace">{{ project().baseBranch }}</span>
+      @if (!project().gitRepository) {
+        <span class="badge" title="Not a git repository: no worktrees">no git</span>
+      }
     </button>
-    <div class="actions">
-      <app-icon-button icon="trash" label="Remove the project" tone="danger" (pressed)="remove()" />
-      <app-icon-button icon="plus" label="New task" (pressed)="newTask.emit()" />
-    </div>
+    <app-icon-button
+      icon="settings"
+      label="Project actions"
+      [size]="14"
+      (pressed)="menuRequested.emit($event)"
+    />
   `,
   styles: `
     :host {
       display: flex;
       align-items: center;
-      padding: 0 var(--space-4) 0 var(--space-4);
+      padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
     }
     .title {
       display: flex;
@@ -41,23 +43,28 @@ import { IconButton } from '@shared/icon-button';
       font-weight: 600;
       cursor: pointer;
     }
+    .folder {
+      color: var(--color-accent);
+    }
     .name {
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-    .branch {
-      color: var(--color-text-subtle);
+    .badge {
+      padding: 0 var(--space-3);
+      border-radius: 8px;
+      background: var(--color-active);
+      color: var(--color-text-muted);
       font-size: var(--text-xs);
-      font-weight: 400;
+      font-weight: 500;
     }
-    .actions {
-      display: flex;
+    app-icon-button {
       opacity: 0;
       transition: opacity var(--duration-fast);
     }
-    :host:hover .actions,
-    :host:focus-within .actions {
+    :host:hover app-icon-button,
+    :host:focus-within app-icon-button {
       opacity: 1;
     }
   `,
@@ -65,29 +72,6 @@ import { IconButton } from '@shared/icon-button';
 export class ProjectHeader {
   readonly project = input.required<Project>();
   readonly expanded = input.required<boolean>();
-  readonly taskCount = input(0);
   readonly toggled = output<void>();
-  readonly newTask = output<void>();
-
-  private readonly projects = inject(ProjectsStore);
-  private readonly confirmations = inject(ConfirmationStore);
-  private readonly toasts = inject(ToastStore);
-
-  protected async remove(): Promise<void> {
-    const confirmed = await this.confirmations.ask({
-      title: `Remove ${this.project().name}?`,
-      message:
-        'overdrive forgets the project and its tasks. The repository and the worktrees stay on disk.',
-      confirmLabel: 'Remove',
-      tone: 'danger',
-    });
-    if (!confirmed) {
-      return;
-    }
-    try {
-      await this.projects.remove(this.project().id);
-    } catch (error) {
-      this.toasts.showFailure(error);
-    }
-  }
+  readonly menuRequested = output<MouseEvent>();
 }

@@ -1,0 +1,78 @@
+import { Component, computed, inject, signal } from '@angular/core';
+import { ToastStore } from '@core/notifications/toast-store';
+import { AgentsStore } from '@core/workspace/agents-store';
+import { SelectionStore } from '@core/workspace/selection-store';
+import { TasksStore } from '@core/workspace/tasks-store';
+import { LayoutsStore } from '@features/layout/layouts-store';
+import { DialogFrame } from '@shared/dialog-frame';
+import { AgentPicker } from './agent-picker';
+
+/** Starts an agent in an existing workspace, such as the main one. */
+@Component({
+  selector: 'app-new-agent-dialog',
+  imports: [DialogFrame, AgentPicker],
+  template: `
+    @if (task(); as task) {
+      <app-dialog-frame [title]="'New agent in ' + task.title" [width]="520" (closed)="close()">
+        <app-agent-picker [providers]="agents.providers()" [(value)]="providerIdentifier" />
+        <p class="field-hint">
+          The agent works in <span class="monospace">{{ task.worktreePath }}</span>.
+        </p>
+        <ng-container dialog-footer>
+          <button type="button" class="button" (click)="close()">Cancel</button>
+          <button
+            type="button"
+            class="button primary"
+            [disabled]="!providerIdentifier() || starting()"
+            (click)="start()"
+          >
+            {{ starting() ? 'Starting…' : 'Start the agent' }}
+          </button>
+        </ng-container>
+      </app-dialog-frame>
+    }
+  `,
+  styles: `
+    p {
+      margin: 0;
+    }
+  `,
+})
+export class NewAgentDialog {
+  private readonly selection = inject(SelectionStore);
+  private readonly tasks = inject(TasksStore);
+  private readonly layouts = inject(LayoutsStore);
+  private readonly toasts = inject(ToastStore);
+  protected readonly agents = inject(AgentsStore);
+
+  protected readonly task = computed(() =>
+    this.tasks.tasks().find((task) => task.id === this.selection.taskIdForNewAgent()),
+  );
+  protected readonly providerIdentifier = signal(
+    this.task()?.providerIdentifier || this.agents.defaultProvider(),
+  );
+  protected readonly starting = signal(false);
+
+  protected async start(): Promise<void> {
+    const task = this.task();
+    if (!task) {
+      return;
+    }
+    this.starting.set(true);
+    try {
+      await this.tasks.startWith(task.id, this.providerIdentifier());
+      this.agents.rememberDefault(this.providerIdentifier());
+      this.selection.select(task.id);
+      await this.layouts.ensureAgentPane(task.id);
+      this.close();
+    } catch (error) {
+      this.toasts.showFailure(error);
+    } finally {
+      this.starting.set(false);
+    }
+  }
+
+  protected close(): void {
+    this.selection.closeNewAgent();
+  }
+}

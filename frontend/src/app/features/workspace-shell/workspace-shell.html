@@ -25,6 +25,13 @@
 @if (selection.projectIdForNewTask()) {
   <app-new-task-dialog />
 }
+@if (selection.taskIdForNewAgent()) {
+  <app-new-agent-dialog />
+}
+@if (selection.cloneOpen()) {
+  <app-clone-repository-dialog />
+}
+<app-context-menu />
 @if (panels.paletteOpen()) {
   <app-command-palette />
 }

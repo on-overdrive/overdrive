@@ -1,12 +1,12 @@
 import { Component, inject } from '@angular/core';
-import { Dialogs } from '@wailsio/runtime';
-import { ToastStore } from '@core/notifications/toast-store';
+import { ContextMenuStore } from '@core/dialogs/context-menu-store';
 import { ProjectsStore } from '@core/workspace/projects-store';
 import { ProjectGroup } from '@features/projects/project-group';
+import { WorkspaceActions } from '@features/projects/workspace-actions';
 import { EmptyState } from '@shared/empty-state';
 import { IconButton } from '@shared/icon-button';
 
-/** The left column: every project with its tasks. */
+/** The left column: every project with its workspaces. */
 @Component({
   selector: 'app-sidebar',
   imports: [ProjectGroup, EmptyState, IconButton],
@@ -15,23 +15,10 @@ import { IconButton } from '@shared/icon-button';
 })
 export class Sidebar {
   protected readonly projects = inject(ProjectsStore);
-  private readonly toasts = inject(ToastStore);
+  protected readonly actions = inject(WorkspaceActions);
+  private readonly contextMenu = inject(ContextMenuStore);
 
-  protected async addProject(): Promise<void> {
-    const path = await Dialogs.OpenFile({
-      Title: 'Choose a git repository',
-      CanChooseDirectories: true,
-      CanChooseFiles: false,
-      ButtonText: 'Add project',
-    });
-    if (!path || Array.isArray(path)) {
-      return;
-    }
-    try {
-      const project = await this.projects.add(path);
-      this.toasts.show(`${project.name} added`, 'success');
-    } catch (error) {
-      this.toasts.showFailure(error);
-    }
+  protected openAddMenu(event: MouseEvent): void {
+    this.contextMenu.openBelow(event, this.actions.addProjectItems());
   }
 }

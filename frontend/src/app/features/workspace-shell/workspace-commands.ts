@@ -7,6 +7,7 @@ import { ProjectsStore } from '@core/workspace/projects-store';
 import { SelectionStore } from '@core/workspace/selection-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { LayoutsStore } from '@features/layout/layouts-store';
+import { WorkspaceActions } from '@features/projects/workspace-actions';
 
 /** Registers the commands of the whole window and their shortcuts. */
 @Injectable({ providedIn: 'root' })
@@ -18,6 +19,7 @@ export class WorkspaceCommands {
   private readonly selection = inject(SelectionStore);
   private readonly layouts = inject(LayoutsStore);
   private readonly themeStore = inject(ThemeStore);
+  private readonly actions = inject(WorkspaceActions);
 
   register(): void {
     const hasTask = () => this.tasks.selectedTask() !== undefined;
@@ -55,10 +57,43 @@ export class WorkspaceCommands {
         icon: 'plus',
         shortcut: 'Mod+N',
         available: () => this.projects.projects().length > 0,
-        run: () =>
-          this.selection.openNewTask(
-            this.tasks.selectedTask()?.projectId ?? this.projects.projects()[0].id,
-          ),
+        run: () => {
+          const project =
+            this.projects.find(this.tasks.selectedTask()?.projectId ?? '') ??
+            this.projects.projects()[0];
+          this.actions.newTask(project);
+        },
+      },
+      {
+        identifier: 'workspace.newTerminal',
+        title: 'New terminal in this workspace',
+        group: 'Terminals',
+        icon: 'terminal',
+        shortcut: 'Mod+T',
+        available: hasTask,
+        run: () => void this.actions.newTerminal(this.tasks.selectedTask()!),
+      },
+      {
+        identifier: 'workspace.newAgent',
+        title: 'New agent in this workspace',
+        group: 'Agent',
+        icon: 'agent',
+        available: hasTask,
+        run: () => this.actions.newAgent(this.tasks.selectedTask()!),
+      },
+      {
+        identifier: 'project.open',
+        title: 'Open a folder as a project',
+        group: 'Projects',
+        icon: 'folder',
+        run: () => void this.actions.openFolder(),
+      },
+      {
+        identifier: 'project.clone',
+        title: 'Clone a repository',
+        group: 'Projects',
+        icon: 'branch',
+        run: () => this.selection.cloneOpen.set(true),
       },
       {
         identifier: 'task.next',

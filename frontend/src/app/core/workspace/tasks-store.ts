@@ -1,5 +1,6 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import {
+  TaskKind,
   TaskStatus,
   type Task,
   type TaskRemovedEvent,
@@ -72,6 +73,18 @@ export class TasksStore {
 
   start(taskId: string): Promise<void> {
     return TasksService.Start(taskId);
+  }
+
+  /** Runs an agent of the provider in a workspace, such as a main workspace. */
+  startWith(taskId: string, providerIdentifier: string): Promise<void> {
+    return TasksService.StartWith(taskId, providerIdentifier);
+  }
+
+  /** The workspace of the project folder itself. */
+  mainOf(projectId: string): Task | undefined {
+    return this.tasks().find(
+      (task) => task.projectId === projectId && task.kind === TaskKind.TaskKindMain,
+    );
   }
 
   resume(taskId: string): Promise<void> {

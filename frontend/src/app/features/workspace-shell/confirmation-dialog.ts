@@ -15,7 +15,11 @@ import { DialogFrame } from '@shared/dialog-frame';
       >
         <p>{{ pending.message }}</p>
         <ng-container dialog-footer>
-          <button type="button" class="button" (click)="confirmations.answer(false)">Cancel</button>
+          @if (!pending.acknowledgeOnly) {
+            <button type="button" class="button" (click)="confirmations.answer(false)">
+              Cancel
+            </button>
+          }
           <button
             type="button"
             class="button"

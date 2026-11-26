@@ -28,6 +28,12 @@ export class ProjectsStore {
     return project;
   }
 
+  async clone(url: string, parentFolder: string): Promise<Project> {
+    const project = await ProjectsService.Clone(url, parentFolder);
+    await this.refresh();
+    return project;
+  }
+
   async remove(projectId: string): Promise<void> {
     await ProjectsService.Remove(projectId);
     await this.refresh();

@@ -1,6 +1,6 @@
 <header>
   <span class="heading">Projects</span>
-  <app-icon-button icon="plus" label="Add a project" (pressed)="addProject()" />
+  <app-icon-button icon="plus" label="Add a project" (pressed)="openAddMenu($event)" />
 </header>
 <div class="projects">
   @for (project of projects.projects(); track project.id) {
@@ -9,11 +9,14 @@
     <app-empty-state
       icon="folder"
       title="No project yet"
-      description="Add a git repository to run agents in its worktrees."
+      description="Open a folder or clone a repository to run agents in it."
     >
-      <button type="button" class="button primary small" (click)="addProject()">
-        Add a project
-      </button>
+      <div class="actions">
+        <button type="button" class="button primary small" (click)="actions.openFolder()">
+          Open a folder
+        </button>
+        <button type="button" class="button small" (click)="openAddMenu($event)">Clone…</button>
+      </div>
     </app-empty-state>
   }
 </div>

@@ -1,0 +1,156 @@
+import { inject, Injectable } from '@angular/core';
+import { Dialogs } from '@wailsio/runtime';
+import type { Project, Task } from '@backend/domain';
+import { ConfirmationStore } from '@core/dialogs/confirmation-store';
+import type { MenuItem } from '@core/dialogs/context-menu-store';
+import { ToastStore } from '@core/notifications/toast-store';
+import { ProjectsStore } from '@core/workspace/projects-store';
+import { SelectionStore } from '@core/workspace/selection-store';
+import { TasksStore } from '@core/workspace/tasks-store';
+import { LayoutsStore } from '@features/layout/layouts-store';
+
+/** What can be done with projects and workspaces, from menus and buttons. */
+@Injectable({ providedIn: 'root' })
+export class WorkspaceActions {
+  private readonly projects = inject(ProjectsStore);
+  private readonly tasks = inject(TasksStore);
+  private readonly selection = inject(SelectionStore);
+  private readonly layouts = inject(LayoutsStore);
+  private readonly confirmations = inject(ConfirmationStore);
+  private readonly toasts = inject(ToastStore);
+
+  /** The entries of the "+" button of the project list. */
+  addProjectItems(): MenuItem[] {
+    return [
+      { label: 'Open a folder…', icon: 'folder', run: () => void this.openFolder() },
+      {
+        label: 'Clone a repository…',
+        icon: 'branch',
+        run: () => this.selection.cloneOpen.set(true),
+      },
+    ];
+  }
+
+  /** The context menu of a project, or of one of its workspaces. */
+  menuFor(project: Project, task?: Task): MenuItem[] {
+    const workspace = task ?? this.tasks.mainOf(project.id);
+    const items: MenuItem[] = [
+      {
+        label: 'New worktree',
+        icon: 'branch',
+        disabled: !project.gitRepository,
+        hint: project.gitRepository ? undefined : 'needs git',
+        run: () => this.newWorktree(project),
+      },
+      {
+        label: 'New terminal',
+        icon: 'terminal',
+        disabled: !workspace,
+        run: () => workspace && void this.newTerminal(workspace),
+      },
+      {
+        label: 'New agent',
+        icon: 'agent',
+        disabled: !workspace,
+        run: () => workspace && this.newAgent(workspace),
+      },
+      {},
+    ];
+    if (task && task.kind !== 'main') {
+      items.push({
+        label: 'Delete the worktree…',
+        icon: 'trash',
+        tone: 'danger',
+        run: () => this.selection.select(task.id),
+      });
+    } else {
+      items.push({
+        label: 'Remove the project',
+        icon: 'trash',
+        tone: 'danger',
+        run: () => void this.removeProject(project),
+      });
+    }
+    return items;
+  }
+
+  /** New task of a project: a worktree in git, an agent in a plain folder. */
+  newTask(project: Project): void {
+    const main = this.tasks.mainOf(project.id);
+    if (project.gitRepository) {
+      this.newWorktree(project);
+    } else if (main) {
+      this.newAgent(main);
+    }
+  }
+
+  newWorktree(project: Project): void {
+    this.selection.openNewTask(project.id);
+  }
+
+  async newTerminal(task: Task): Promise<void> {
+    this.selection.select(task.id);
+    await this.layouts.addShell(task.id);
+  }
+
+  newAgent(task: Task): void {
+    this.selection.openNewAgent(task.id);
+  }
+
+  async openFolder(): Promise<void> {
+    const path = await Dialogs.OpenFile({
+      Title: 'Open a folder',
+      CanChooseDirectories: true,
+      CanChooseFiles: false,
+      ButtonText: 'Open',
+    });
+    if (!path || Array.isArray(path)) {
+      return;
+    }
+    try {
+      await this.welcome(await this.projects.add(path));
+    } catch (error) {
+      this.toasts.showFailure(error);
+    }
+  }
+
+  /** Selects the main workspace of a new project and warns about plain folders. */
+  async welcome(project: Project): Promise<void> {
+    await this.tasks.refresh();
+    const main = this.tasks.mainOf(project.id);
+    if (main) {
+      this.selection.select(main.id);
+    }
+    if (!project.gitRepository) {
+      await this.confirmations.ask({
+        title: `${project.name} is not a git repository`,
+        message:
+          'Worktrees will not be available: agents and terminals work directly in the folder, and changes cannot be reviewed or committed here.',
+        confirmLabel: 'Understood',
+        tone: 'primary',
+        acknowledgeOnly: true,
+      });
+    } else {
+      this.toasts.show(`${project.name} added`, 'success');
+    }
+  }
+
+  private async removeProject(project: Project): Promise<void> {
+    const confirmed = await this.confirmations.ask({
+      title: `Remove ${project.name}?`,
+      message:
+        'Overdrive forgets the project and its workspaces. The folder and the worktrees stay on disk.',
+      confirmLabel: 'Remove',
+      tone: 'danger',
+    });
+    if (!confirmed) {
+      return;
+    }
+    try {
+      await this.projects.remove(project.id);
+      await this.tasks.refresh();
+    } catch (error) {
+      this.toasts.showFailure(error);
+    }
+  }
+}

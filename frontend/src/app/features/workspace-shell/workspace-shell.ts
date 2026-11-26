@@ -9,6 +9,9 @@ import { CommandPalette } from '@features/command-palette/command-palette';
 import { SettingsDialog } from '@features/settings/settings-dialog';
 import { SidePanel } from '@features/side-panel/side-panel';
 import { NewTaskDialog } from '@features/tasks/new-task-dialog';
+import { NewAgentDialog } from '@features/tasks/new-agent-dialog';
+import { CloneRepositoryDialog } from '@features/projects/clone-repository-dialog';
+import { ContextMenu } from './context-menu';
 import { ResizeHandle } from '@shared/resize-handle';
 import { ConfirmationDialog } from './confirmation-dialog';
 import { MainArea } from './main-area';
@@ -33,6 +36,9 @@ import { WorkspaceCommands } from './workspace-commands';
     ConfirmationDialog,
     ToastStack,
     ResizeHandle,
+    NewAgentDialog,
+    CloneRepositoryDialog,
+    ContextMenu,
   ],
   templateUrl: './workspace-shell.html',
   styleUrl: './workspace-shell.css',

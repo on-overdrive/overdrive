@@ -1,0 +1,35 @@
+<app-project-header
+  [project]="project()"
+  [expanded]="expanded()"
+  (toggled)="expanded.set(!expanded())"
+  (menuRequested)="openMenuBelow($event)"
+/>
+@if (expanded()) {
+  <ul>
+    @if (main(); as main) {
+      <li>
+        <app-main-workspace-item
+          [task]="main"
+          [project]="project()"
+          [selected]="main.id === selection.taskId()"
+          (chosen)="selection.select(main.id)"
+          (contextmenu)="openMenu($event, main)"
+        />
+      </li>
+    }
+    @for (task of worktrees(); track task.id) {
+      <li class="worktree">
+        <app-task-list-item
+          [task]="task"
+          [selected]="task.id === selection.taskId()"
+          (chosen)="selection.select(task.id)"
+          (contextmenu)="openMenu($event, task)"
+        />
+      </li>
+    }
+  </ul>
+  <button type="button" class="new-task" (click)="actions.newTask(project())">
+    <app-icon name="plus" [size]="14" />
+    New task
+  </button>
+}

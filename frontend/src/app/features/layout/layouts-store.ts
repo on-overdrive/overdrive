@@ -68,6 +68,43 @@ export class LayoutsStore {
     return newPaneId;
   }
 
+  /** Opens a new shell next to the focused pane of a workspace. */
+  async addShell(taskId: string): Promise<void> {
+    await this.load(taskId);
+    const root = this.layouts()[taskId];
+    if (root) {
+      this.split(taskId, this.anchorPane(taskId, root), SplitDirection.SplitDirectionHorizontal);
+    }
+  }
+
+  /** Shows the agent pane of a workspace, adding it beside the others. */
+  async ensureAgentPane(taskId: string): Promise<void> {
+    await this.load(taskId);
+    const root = this.layouts()[taskId];
+    const agentPaneId = `${taskId}:agent`;
+    if (!root) {
+      return;
+    }
+    if (!panesOf(root).some((pane) => pane.paneId === agentPaneId)) {
+      const withAgent = splitPane(
+        root,
+        this.anchorPane(taskId, root),
+        SplitDirection.SplitDirectionHorizontal,
+        paneNode(agentPaneId, TerminalRole.TerminalRoleAgent),
+      );
+      this.setLayout(taskId, withAgent);
+    }
+    this.focus(taskId, agentPaneId);
+  }
+
+  private anchorPane(taskId: string, root: LayoutNode): string {
+    const focused = this.focusedPane()[taskId];
+    const panes = panesOf(root);
+    return panes.some((pane) => pane.paneId === focused)
+      ? focused
+      : (panes[panes.length - 1]?.paneId ?? '');
+  }
+
   close(taskId: string, paneId: string): void {
     const root = this.layouts()[taskId];
     const remaining = root ? removePane(root, paneId) : undefined;

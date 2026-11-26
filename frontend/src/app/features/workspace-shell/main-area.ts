@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { ProjectsStore } from '@core/workspace/projects-store';
 import { SelectionStore } from '@core/workspace/selection-store';
 import { TasksStore } from '@core/workspace/tasks-store';
+import { WorkspaceActions } from '@features/projects/workspace-actions';
 import { TaskView } from '@features/task-view/task-view';
 import { EmptyState } from '@shared/empty-state';
 import { KeyboardHint } from '@shared/keyboard-hint';
@@ -22,7 +23,7 @@ import { KeyboardHint } from '@shared/keyboard-hint';
         <button
           type="button"
           class="button primary"
-          (click)="selection.openNewTask(projects.projects()[0].id)"
+          (click)="actions.newTask(projects.projects()[0])"
         >
           New task <app-keyboard-hint shortcut="Mod+N" />
         </button>
@@ -48,4 +49,5 @@ export class MainArea {
   protected readonly tasks = inject(TasksStore);
   protected readonly projects = inject(ProjectsStore);
   protected readonly selection = inject(SelectionStore);
+  protected readonly actions = inject(WorkspaceActions);
 }

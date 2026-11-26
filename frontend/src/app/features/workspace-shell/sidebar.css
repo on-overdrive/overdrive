@@ -26,3 +26,8 @@ header {
   overflow-y: auto;
   padding-bottom: var(--space-6);
 }
+
+.actions {
+  display: flex;
+  gap: var(--space-3);
+}
