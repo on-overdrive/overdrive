@@ -39,6 +39,7 @@ export type {
     TerminalExitedEvent,
     TerminalLayout,
     TerminalOutputEvent,
+    TerminalProgramChangedEvent,
     Theme,
     ThemesChangedEvent,
     UsageWindow,

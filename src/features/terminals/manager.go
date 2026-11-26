@@ -27,6 +27,7 @@ type Manager struct {
 	mutex     sync.RWMutex
 	terminals map[string]*pseudoTerminal
 	observers []OutputObserver
+	stopWatch chan struct{}
 }
 
 // NewManager returns a manager that publishes terminal output on the bus.
@@ -178,6 +179,7 @@ func (manager *Manager) CloseTask(taskID string) {
 
 // Shutdown stops every terminal, when the application quits.
 func (manager *Manager) Shutdown() {
+	manager.stopProgramWatch()
 	for _, description := range manager.List("") {
 		_ = manager.Close(description.ID)
 	}

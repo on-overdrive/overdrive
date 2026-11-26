@@ -20,6 +20,12 @@ export interface Description {
     "workingDirectory": string;
     "running": boolean;
     "exitCode": number;
+
+    /**
+     * DetectedProvider is the agent the user started in this shell, such as
+     * claude typed at the prompt; empty while the shell runs anything else.
+     */
+    "detectedProvider": string;
 }
 
 /**

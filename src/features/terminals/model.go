@@ -31,6 +31,15 @@ type Description struct {
 	WorkingDirectory string              `json:"workingDirectory"`
 	Running          bool                `json:"running"`
 	ExitCode         int                 `json:"exitCode"`
+	// DetectedProvider is the agent the user started in this shell, such as
+	// claude typed at the prompt; empty while the shell runs anything else.
+	DetectedProvider string `json:"detectedProvider"`
+}
+
+// ProgramIdentifier recognises an agent from a command line and returns its
+// provider identifier, or an empty string.
+type ProgramIdentifier interface {
+	IdentifyAgent(arguments []string) string
 }
 
 // OutputObserver watches the output of every terminal, such as the activity

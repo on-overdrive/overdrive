@@ -440,6 +440,16 @@ export interface TerminalOutputEvent {
 }
 
 /**
+ * TerminalProgramChangedEvent tells that an agent started or ended in the
+ * foreground of a shell; an empty provider means the shell is back.
+ */
+export interface TerminalProgramChangedEvent {
+    "terminalId": string;
+    "taskId": string;
+    "providerIdentifier": string;
+}
+
+/**
  * TerminalRole tells what runs in a pane.
  */
 export enum TerminalRole {

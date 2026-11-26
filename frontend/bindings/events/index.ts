@@ -69,6 +69,11 @@ export const TerminalExited = "terminal:exited";
 export const TerminalOutput = "terminal:output";
 
 /**
+ * Name of the custom event "terminal:program-changed".
+ */
+export const TerminalProgramChanged = "terminal:program-changed";
+
+/**
  * Name of the custom event "themes:changed".
  */
 export const ThemesChanged = "themes:changed";

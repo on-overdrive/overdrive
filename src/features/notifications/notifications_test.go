@@ -30,6 +30,7 @@ func (sink *recordingSink) RecordProviderSession(_ string, _ string, identifier 
 	sink.sessions = append(sink.sessions, identifier)
 }
 func (sink *recordingSink) AgentUsesHooks(string, string) bool { return sink.hooks }
+func (sink *recordingSink) IsDetectedAgent(string) bool        { return false }
 func (sink *recordingSink) last() domain.TaskStatus {
 	sink.mutex.Lock()
 	defer sink.mutex.Unlock()

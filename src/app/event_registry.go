@@ -10,6 +10,7 @@ import (
 func init() {
 	application.RegisterEvent[domain.TerminalOutputEvent](domain.EventTerminalOutput)
 	application.RegisterEvent[domain.TerminalExitedEvent](domain.EventTerminalExited)
+	application.RegisterEvent[domain.TerminalProgramChangedEvent](domain.EventTerminalProgramChanged)
 	application.RegisterEvent[domain.Task](domain.EventTaskChanged)
 	application.RegisterEvent[domain.TaskStatusChangedEvent](domain.EventTaskStatusChanged)
 	application.RegisterEvent[domain.AgentStatusChangedEvent](domain.EventAgentStatusChanged)

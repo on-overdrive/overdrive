@@ -8,6 +8,7 @@ import {
 } from '@backend/domain';
 import { ContextMenuStore } from '@core/dialogs/context-menu-store';
 import { AgentStatusesStore } from '@core/workspace/agent-statuses-store';
+import { AgentsStore } from '@core/workspace/agents-store';
 import { LayoutsStore } from '@features/layout/layouts-store';
 import { activeTab } from '@features/layout/tab-operations';
 import { TerminalStatesStore } from '@features/layout/terminal-states-store';
@@ -30,6 +31,7 @@ export class WorkspaceTabs {
   private readonly agentStatuses = inject(AgentStatusesStore);
   private readonly contextMenu = inject(ContextMenuStore);
   private readonly actions = inject(WorkspaceActions);
+  private readonly agents = inject(AgentsStore);
 
   protected readonly tabs = computed(() => this.layouts.layouts()[this.task().id]?.tabs ?? []);
   protected readonly activeTabId = computed(() => {
@@ -37,8 +39,24 @@ export class WorkspaceTabs {
     return layout ? activeTab(layout)?.id : undefined;
   });
 
+  /** The agent pane of a tab, or a shell where the user started an agent. */
   protected agentOf(tab: LayoutTab): LayoutNode | undefined {
-    return firstPane(tab.root, (pane) => pane.role === TerminalRole.TerminalRoleAgent);
+    return (
+      firstPane(tab.root, (pane) => pane.role === TerminalRole.TerminalRoleAgent) ??
+      firstPane(
+        tab.root,
+        (pane) => this.terminalStates.stateOf(pane.paneId ?? '').detectedProvider !== '',
+      )
+    );
+  }
+
+  /** A shell running an agent takes the name of the agent. */
+  protected titleOf(tab: LayoutTab): string {
+    const hasAgentPane =
+      firstPane(tab.root, (pane) => pane.role === TerminalRole.TerminalRoleAgent) !== undefined;
+    const agent = this.agentOf(tab);
+    const detected = agent ? this.terminalStates.stateOf(agent.paneId ?? '').detectedProvider : '';
+    return !hasAgentPane && detected ? this.agents.displayName(detected) : tab.title;
   }
 
   protected statusOf(terminalId: string) {

@@ -8,7 +8,9 @@ import {
 } from '@backend/domain';
 import { ToastStore } from '@core/notifications/toast-store';
 import { TasksStore } from '@core/workspace/tasks-store';
+import type { ShellToStart } from '@features/terminal/terminal-session';
 import { TerminalView } from '@features/terminal/terminal-view';
+import { AgentsStore } from '@core/workspace/agents-store';
 import { AgentLauncherOverlay } from './agent-launcher-overlay';
 import { LayoutsStore } from './layouts-store';
 import { PaneHeader } from './pane-header';
@@ -30,6 +32,7 @@ export class LayoutPane {
   private readonly terminalStates = inject(TerminalStatesStore);
   private readonly tasks = inject(TasksStore);
   private readonly toasts = inject(ToastStore);
+  private readonly agents = inject(AgentsStore);
 
   protected readonly paneId = computed(() => this.node().paneId ?? '');
   protected readonly role = computed(() => this.node().role ?? TerminalRole.TerminalRoleShell);
@@ -42,16 +45,30 @@ export class LayoutPane {
     () => this.task().status === TaskStatus.TaskStatusCreating,
   );
 
+  /** A shell pane starts its shell from its view, at the right size. */
+  protected readonly isShell = computed(() => this.role() === TerminalRole.TerminalRoleShell);
+  protected readonly shellToStart = computed<ShellToStart | undefined>(() => {
+    const task = this.task();
+    const paneId = this.paneId();
+    return this.isShell() && task.worktreePath
+      ? {
+          taskId: task.id,
+          workingDirectory: task.worktreePath,
+          started: () => this.terminalStates.markStarted(paneId),
+        }
+      : undefined;
+  });
+  /** A shell running an agent the user started reads as an agent. */
+  protected readonly headerRole = computed(() =>
+    this.state().detectedProvider ? TerminalRole.TerminalRoleAgent : this.role(),
+  );
+  protected readonly detectedAgent = computed(() => {
+    const provider = this.state().detectedProvider;
+    return provider ? this.agents.displayName(provider) : '';
+  });
+
   constructor() {
-    effect(() => {
-      const paneId = this.paneId();
-      const task = this.task();
-      if (this.role() === TerminalRole.TerminalRoleShell && task.worktreePath) {
-        void this.terminalStates.ensureShell(paneId, task.id, task.worktreePath);
-      } else {
-        void this.terminalStates.refresh(paneId);
-      }
-    });
+    effect(() => void this.terminalStates.refresh(this.paneId()));
   }
 
   protected focus(): void {
@@ -85,8 +102,8 @@ export class LayoutPane {
     }
   }
 
+  /** Closing gives the pane a new view, which starts a new shell. */
   protected async restartShell(): Promise<void> {
     await this.terminalStates.close(this.paneId());
-    await this.terminalStates.ensureShell(this.paneId(), this.task().id, this.task().worktreePath);
   }
 }

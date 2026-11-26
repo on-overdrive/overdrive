@@ -428,3 +428,26 @@ func TestRememberedAgentsResumeOnlyWhenTheOptionIsOn(t *testing.T) {
 		t.Fatal("the agent resumed twice")
 	}
 }
+
+func TestAnAgentTypedInAShellCountsUntilItEnds(t *testing.T) {
+	environment := newTestEnvironment(t, domain.ProjectConfiguration{})
+	task, _ := environment.orchestrator.Create(CreateRequest{ProjectID: "project", Title: "Shell", ProviderIdentifier: "claude-code"})
+	waitFor(t, func() bool { return environment.terminals.IsRunning(domain.AgentTerminalID(task.ID)) })
+
+	environment.orchestrator.SetDetectedAgent(task.ID, "shell", "claude-code")
+	if !environment.orchestrator.IsDetectedAgent("shell") || environment.orchestrator.AgentUsesHooks(task.ID, "shell") {
+		t.Fatal("a typed agent must be detected and followed without hooks")
+	}
+	environment.orchestrator.SetAgentStatus(task.ID, "shell", domain.TaskStatusWaitingForInput)
+	if saved, _ := environment.repository.Find(task.ID); saved.Status != domain.TaskStatusWaitingForInput {
+		t.Fatalf("status = %s, want waiting for input", saved.Status)
+	}
+
+	environment.orchestrator.SetDetectedAgent(task.ID, "shell", "")
+	if environment.orchestrator.IsDetectedAgent("shell") {
+		t.Fatal("the agent is still detected after it ended")
+	}
+	if saved, _ := environment.repository.Find(task.ID); saved.Status == domain.TaskStatusWaitingForInput {
+		t.Fatal("the ended agent still sets the task status")
+	}
+}

@@ -113,7 +113,11 @@ func (detector *ActivityDetector) ObserveExit(terminalID string, taskID string, 
 }
 
 func (detector *ActivityDetector) watches(terminalID string, taskID string) bool {
-	return domain.IsAgentTerminal(taskID, terminalID) && detector.sink != nil && !detector.sink.AgentUsesHooks(taskID, terminalID)
+	if taskID == "" || detector.sink == nil {
+		return false
+	}
+	isAgent := domain.IsAgentTerminal(taskID, terminalID) || detector.sink.IsDetectedAgent(terminalID)
+	return isAgent && !detector.sink.AgentUsesHooks(taskID, terminalID)
 }
 
 func (detector *ActivityDetector) checkQuietAgents() {

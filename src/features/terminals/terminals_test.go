@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/overdrive-app/overdrive/src/domain"
 	"github.com/overdrive-app/overdrive/src/shared/eventbus"
 )
 
@@ -118,5 +119,66 @@ func TestEnvironmentDropsTheIdentityOfTheParentTerminal(t *testing.T) {
 		if !strings.Contains(environment, expected) {
 			t.Errorf("environment misses %s", expected)
 		}
+	}
+}
+
+type sleepIdentifier struct{}
+
+func (sleepIdentifier) IdentifyAgent(arguments []string) string {
+	for _, argument := range arguments {
+		if strings.HasSuffix(argument, "sleep") {
+			return "sleeper"
+		}
+	}
+	return ""
+}
+
+type recordingPublisher struct {
+	mutex  sync.Mutex
+	events []any
+}
+
+func (publisher *recordingPublisher) Publish(_ string, payload any) {
+	publisher.mutex.Lock()
+	defer publisher.mutex.Unlock()
+	publisher.events = append(publisher.events, payload)
+}
+
+func (publisher *recordingPublisher) programChanges() []string {
+	publisher.mutex.Lock()
+	defer publisher.mutex.Unlock()
+	providers := []string{}
+	for _, event := range publisher.events {
+		if change, ok := event.(domain.TerminalProgramChangedEvent); ok {
+			providers = append(providers, change.ProviderIdentifier)
+		}
+	}
+	return providers
+}
+
+func TestProgramWatchDetectsTheForegroundCommand(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("foreground process groups are a Unix notion")
+	}
+	publisher := &recordingPublisher{}
+	manager := NewManager(publisher)
+	defer manager.Shutdown()
+
+	description, err := manager.Start(StartOptions{Command: []string{"/bin/sleep", "30"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	time.Sleep(200 * time.Millisecond)
+	manager.checkPrograms(sleepIdentifier{})
+
+	if changes := publisher.programChanges(); len(changes) != 1 || changes[0] != "sleeper" {
+		t.Fatalf("program changes = %v, want sleeper", changes)
+	}
+	if current, _ := manager.Describe(description.ID); current.DetectedProvider != "sleeper" {
+		t.Fatalf("Describe() = %+v", current)
+	}
+	manager.checkPrograms(sleepIdentifier{})
+	if changes := publisher.programChanges(); len(changes) != 1 {
+		t.Fatalf("an unchanged program was announced again: %v", changes)
 	}
 }

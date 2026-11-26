@@ -9,10 +9,13 @@ import (
 // interval. An agent printing thousands of small writes would otherwise send
 // thousands of events to the frontend.
 type outputBatcher struct {
-	mutex    sync.Mutex
-	interval time.Duration
-	maximum  int
-	pending  []byte
+	// publishing keeps chunks published one at a time, in the order of the
+	// output: the timer and a full queue may flush at the same moment.
+	publishing sync.Mutex
+	mutex      sync.Mutex
+	interval   time.Duration
+	maximum    int
+	pending    []byte
 	// pendingOffset is the offset of the first pending byte in the whole
 	// output.
 	pendingOffset int64
@@ -34,9 +37,8 @@ func (batcher *outputBatcher) Add(chunk []byte, offset int64) {
 	}
 	batcher.pending = append(batcher.pending, chunk...)
 	if len(batcher.pending) >= batcher.maximum {
-		ready, readyOffset := batcher.takePendingLocked()
 		batcher.mutex.Unlock()
-		batcher.flush(ready, readyOffset)
+		batcher.Flush()
 		return
 	}
 	if batcher.timer == nil {
@@ -47,6 +49,8 @@ func (batcher *outputBatcher) Add(chunk []byte, offset int64) {
 
 // Flush sends the queued output now.
 func (batcher *outputBatcher) Flush() {
+	batcher.publishing.Lock()
+	defer batcher.publishing.Unlock()
 	batcher.mutex.Lock()
 	ready, offset := batcher.takePendingLocked()
 	batcher.mutex.Unlock()

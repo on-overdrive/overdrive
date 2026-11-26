@@ -24,6 +24,7 @@ declare module "@wailsio/runtime" {
             "task:status-changed": domain$0.TaskStatusChangedEvent;
             "terminal:exited": domain$0.TerminalExitedEvent;
             "terminal:output": domain$0.TerminalOutputEvent;
+            "terminal:program-changed": domain$0.TerminalProgramChangedEvent;
             "themes:changed": domain$0.ThemesChangedEvent;
             "usage:changed": domain$0.AgentUsage;
             "worktree:creation-progress": domain$0.WorktreeCreationProgressEvent;

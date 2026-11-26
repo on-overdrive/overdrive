@@ -23,10 +23,11 @@ type pseudoTerminal struct {
 	scrollback  *scrollbackBuffer
 	batcher     *outputBatcher
 
-	mutex    sync.Mutex
-	running  bool
-	exitCode int
-	exited   chan struct{}
+	mutex            sync.Mutex
+	running          bool
+	exitCode         int
+	detectedProvider string
+	exited           chan struct{}
 }
 
 func startPseudoTerminal(options StartOptions, description Description, scrollback *scrollbackBuffer, batcher *outputBatcher) (*pseudoTerminal, error) {
@@ -90,6 +91,18 @@ func (pseudo *pseudoTerminal) pump(onExit func(exitCode int)) {
 	onExit(exitCode)
 }
 
+// updateDetectedProvider records the agent running in the foreground and
+// reports whether it changed.
+func (pseudo *pseudoTerminal) updateDetectedProvider(provider string) bool {
+	pseudo.mutex.Lock()
+	defer pseudo.mutex.Unlock()
+	if !pseudo.running || pseudo.detectedProvider == provider {
+		return false
+	}
+	pseudo.detectedProvider = provider
+	return true
+}
+
 func (pseudo *pseudoTerminal) write(data []byte) error {
 	_, err := pseudo.terminal.Write(data)
 	return err
@@ -117,6 +130,7 @@ func (pseudo *pseudoTerminal) snapshotDescription() Description {
 	description.Exists = true
 	description.Running = pseudo.running
 	description.ExitCode = pseudo.exitCode
+	description.DetectedProvider = pseudo.detectedProvider
 	return description
 }
 

@@ -130,6 +130,11 @@ func newServicesAt(paths applicationpaths.Paths) (*services, error) {
 			_ = orchestrator.EnsureMainWorkspace(project.ProjectID)
 		}
 	})
+	bus.Subscribe(domain.EventTerminalProgramChanged, func(event eventbus.Event) {
+		if change, ok := event.Payload.(domain.TerminalProgramChangedEvent); ok && change.TaskID != "" {
+			orchestrator.SetDetectedAgent(change.TaskID, change.TerminalID, change.ProviderIdentifier)
+		}
+	})
 	bus.Subscribe(domain.EventProjectRemoving, func(event eventbus.Event) {
 		if project, ok := event.Payload.(domain.ProjectEvent); ok {
 			orchestrator.CloseProjectTerminals(project.ProjectID)
@@ -188,6 +193,7 @@ func (featureServices *services) start(ctx context.Context) error {
 		return err
 	}
 	featureServices.activityDetector.Start()
+	featureServices.terminalManager.StartProgramWatch(featureServices.agentRegistry)
 	// Notifications are optional: a failure leaves the rest working.
 	_ = featureServices.notifier.Start(ctx)
 	featureServices.Plugins.Reload()

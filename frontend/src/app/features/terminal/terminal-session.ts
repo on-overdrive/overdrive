@@ -10,6 +10,13 @@ import { OutputSequencer } from './output-sequencer';
 import type { TerminalOutputRouter } from './terminal-output-router';
 
 const SCROLLBACK_LINES = 10_000;
+
+/** A shell the view starts itself, once it knows its size. */
+export interface ShellToStart {
+  taskId: string;
+  workingDirectory: string;
+  started: () => void;
+}
 const FONT_SIZE = 13;
 const RESIZE_DEBOUNCE_MILLISECONDS = 50;
 
@@ -51,13 +58,20 @@ export class TerminalSession {
     this.disposers.push(() => input.dispose());
   }
 
-  /** Opens the terminal in an element and draws the recent output. */
-  async attach(element: HTMLElement): Promise<void> {
+  /**
+   * Opens the terminal in an element and draws the recent output. A shell to
+   * start is started only now, at the size of the element, so it never
+   * redraws its prompt for another width.
+   */
+  async attach(element: HTMLElement, shell?: ShellToStart): Promise<void> {
     this.terminal.loadAddon(this.fitAddon);
     this.terminal.loadAddon(new WebLinksAddon((_event, url) => void Browser.OpenURL(url)));
     this.terminal.open(element);
     this.loadRenderer();
     this.fit();
+    if (shell && inDesktopHost()) {
+      await this.startShell(shell);
+    }
 
     const observer = new ResizeObserver(() => this.scheduleFit());
     observer.observe(element);
@@ -75,12 +89,29 @@ export class TerminalSession {
     this.terminal.focus();
   }
 
+  private async startShell(shell: ShellToStart): Promise<void> {
+    const dimensions = this.fitAddon.proposeDimensions();
+    try {
+      await TerminalService.OpenShell({
+        terminalId: this.terminalId,
+        taskId: shell.taskId,
+        workingDirectory: shell.workingDirectory,
+        columns: dimensions?.cols ?? 0,
+        rows: dimensions?.rows ?? 0,
+      });
+      shell.started();
+    } catch {
+      // The shell already runs, opened by an earlier view: show it.
+    }
+  }
+
   setTheme(theme: ITheme): void {
     this.terminal.options.theme = theme;
   }
 
   dispose(): void {
     clearTimeout(this.resizeTimer);
+    this.sequencer.dispose();
     this.disposers.forEach((dispose) => dispose());
     this.terminal.dispose();
   }

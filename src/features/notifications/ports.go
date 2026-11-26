@@ -15,6 +15,7 @@ type StatusSink interface {
 	SetAgentStatus(taskID string, agentID string, status domain.TaskStatus)
 	RecordProviderSession(taskID string, agentID string, identifier string)
 	AgentUsesHooks(taskID string, agentID string) bool
+	IsDetectedAgent(terminalID string) bool
 }
 
 // UsageSink receives the status line reports of Claude Code.

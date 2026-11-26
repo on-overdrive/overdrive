@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 import { ThemeStore } from '@core/theme/theme-store';
 import { TerminalOutputRouter } from './terminal-output-router';
-import { TerminalSession } from './terminal-session';
+import { TerminalSession, type ShellToStart } from './terminal-session';
 
 /** Draws one backend terminal with xterm.js. */
 @Component({
@@ -22,6 +22,8 @@ import { TerminalSession } from './terminal-session';
 export class TerminalView {
   readonly terminalId = input.required<string>();
   readonly focused = input(false);
+  /** Set for a shell pane: the view starts the shell at its own size. */
+  readonly shell = input<ShellToStart | undefined>(undefined);
   readonly exited = output<number>();
 
   private readonly host = viewChild.required<ElementRef<HTMLElement>>('host');
@@ -37,7 +39,7 @@ export class TerminalView {
         this.themeStore.terminalTheme(),
         (exitCode) => this.exited.emit(exitCode),
       );
-      void this.session.attach(this.host().nativeElement).then(() => {
+      void this.session.attach(this.host().nativeElement, this.shell()).then(() => {
         if (this.focused()) {
           this.session?.focus();
         }

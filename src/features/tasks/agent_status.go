@@ -68,3 +68,34 @@ func valuesOf(statuses map[string]domain.TaskStatus) []domain.TaskStatus {
 	}
 	return values
 }
+
+// SetDetectedAgent records the agent the user started by hand in a shell of
+// a task, or its end when provider is empty. The shell then counts as an
+// agent of the task, followed through its output.
+func (orchestrator *Orchestrator) SetDetectedAgent(taskID string, terminalID string, providerIdentifier string) {
+	orchestrator.mutex.Lock()
+	if providerIdentifier == "" {
+		delete(orchestrator.detectedAgents, terminalID)
+		if statuses, exists := orchestrator.agentStatuses[taskID]; exists {
+			delete(statuses, terminalID)
+		}
+		summary := domain.MostUrgent(valuesOf(orchestrator.agentStatuses[taskID]))
+		orchestrator.mutex.Unlock()
+		orchestrator.dependencies.Publisher.Publish(domain.EventAgentStatusChanged, domain.AgentStatusChangedEvent{
+			TaskID: taskID, TerminalID: terminalID, Status: domain.TaskStatusIdle,
+		})
+		orchestrator.SetStatus(taskID, summary)
+		return
+	}
+	orchestrator.detectedAgents[terminalID] = providerIdentifier
+	orchestrator.mutex.Unlock()
+	orchestrator.SetAgentStatus(taskID, terminalID, domain.TaskStatusIdle)
+}
+
+// IsDetectedAgent reports whether a shell runs an agent the user started.
+func (orchestrator *Orchestrator) IsDetectedAgent(terminalID string) bool {
+	orchestrator.mutex.Lock()
+	defer orchestrator.mutex.Unlock()
+	_, detected := orchestrator.detectedAgents[terminalID]
+	return detected
+}

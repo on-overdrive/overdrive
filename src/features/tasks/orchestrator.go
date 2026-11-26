@@ -38,16 +38,19 @@ type Orchestrator struct {
 	// agentStatuses holds the status of each agent of each task; the task
 	// shows the most urgent one.
 	agentStatuses map[string]map[string]domain.TaskStatus
-	taskLocks     map[string]*sync.Mutex
+	// detectedAgents maps a shell to the agent the user started in it.
+	detectedAgents map[string]string
+	taskLocks      map[string]*sync.Mutex
 }
 
 // NewOrchestrator returns an orchestrator using the dependencies.
 func NewOrchestrator(dependencies Dependencies) *Orchestrator {
 	return &Orchestrator{
-		dependencies:  dependencies,
-		runningAgents: map[string]runningAgent{},
-		agentStatuses: map[string]map[string]domain.TaskStatus{},
-		taskLocks:     map[string]*sync.Mutex{},
+		dependencies:   dependencies,
+		runningAgents:  map[string]runningAgent{},
+		agentStatuses:  map[string]map[string]domain.TaskStatus{},
+		detectedAgents: map[string]string{},
+		taskLocks:      map[string]*sync.Mutex{},
 	}
 }
 
@@ -305,7 +308,12 @@ func (orchestrator *Orchestrator) RecoverAfterRestart() error {
 func (orchestrator *Orchestrator) AgentUsesHooks(taskID string, agentID string) bool {
 	orchestrator.mutex.Lock()
 	agent, running := orchestrator.runningAgents[agentID]
+	_, detected := orchestrator.detectedAgents[agentID]
 	orchestrator.mutex.Unlock()
+	// An agent typed in a shell was started without the hooks.
+	if detected {
+		return false
+	}
 	if running {
 		return orchestrator.dependencies.Agents.SupportsHooks(agent.providerIdentifier)
 	}

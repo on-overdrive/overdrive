@@ -3,6 +3,7 @@ import {
   WorktreeCreationStep,
   type AgentSessionChangedEvent,
   type TerminalExitedEvent,
+  type TerminalProgramChangedEvent,
   type WorktreeCreationProgressEvent,
 } from '@backend/domain';
 import { Service as TerminalService } from '@backend/features/terminals';
@@ -19,9 +20,17 @@ export interface TerminalState {
   running: boolean;
   exitCode: number;
   generation: number;
+  /** The agent the user started in this shell, such as claude typed at the prompt. */
+  detectedProvider: string;
 }
 
-const MISSING: TerminalState = { exists: false, running: false, exitCode: 0, generation: 0 };
+const MISSING: TerminalState = {
+  exists: false,
+  running: false,
+  exitCode: 0,
+  generation: 0,
+  detectedProvider: '',
+};
 
 /** The terminal identifier of the agent of a task, as the backend names it. */
 export function agentTerminalId(taskId: string): string {
@@ -33,21 +42,23 @@ export function setupTerminalId(taskId: string): string {
   return `${taskId}:setup`;
 }
 
-/** Tracks whether the terminal of each pane exists and runs. */
+/** Tracks whether the terminal of each pane exists, runs, and runs an agent. */
 @Injectable({ providedIn: 'root' })
 export class TerminalStatesStore {
   readonly states = signal<Record<string, TerminalState>>({});
 
   constructor() {
-    onRuntimeEvent<TerminalExitedEvent>('terminal:exited', (event) => {
-      const previous = this.stateOf(event.terminalId);
-      this.set(event.terminalId, {
-        ...previous,
+    onRuntimeEvent<TerminalExitedEvent>('terminal:exited', (event) =>
+      this.patch(event.terminalId, {
         exists: true,
         running: false,
         exitCode: event.exitCode,
-      });
-    });
+        detectedProvider: '',
+      }),
+    );
+    onRuntimeEvent<TerminalProgramChangedEvent>('terminal:program-changed', (event) =>
+      this.patch(event.terminalId, { detectedProvider: event.providerIdentifier }),
+    );
     onRuntimeEvent<AgentSessionChangedEvent>(
       'session:changed',
       (event) => void this.refresh(agentTerminalId(event.taskId)),
@@ -68,42 +79,39 @@ export class TerminalStatesStore {
       return MISSING;
     }
     const previous = this.stateOf(terminalId);
-    try {
-      const description = await TerminalService.Describe(terminalId);
-      if (!description.exists) {
-        this.set(terminalId, { ...MISSING, generation: previous.generation });
-        return MISSING;
-      }
-      const startedAgain = description.running && !previous.running;
-      const state: TerminalState = {
-        exists: true,
-        running: description.running,
-        exitCode: description.exitCode,
-        generation: startedAgain ? previous.generation + 1 : Math.max(previous.generation, 1),
-      };
-      this.set(terminalId, state);
-      return state;
-    } catch {
-      this.set(terminalId, { ...MISSING, generation: previous.generation });
-      return MISSING;
+    const description = await TerminalService.Describe(terminalId);
+    if (!description.exists) {
+      const missing = { ...MISSING, generation: previous.generation };
+      this.set(terminalId, missing);
+      return missing;
     }
+    const startedAgain = description.running && previous.exists && !previous.running;
+    const state: TerminalState = {
+      exists: true,
+      running: description.running,
+      exitCode: description.exitCode,
+      detectedProvider: description.detectedProvider,
+      generation: startedAgain ? previous.generation + 1 : previous.generation,
+    };
+    this.set(terminalId, state);
+    return state;
   }
 
-  /** Starts a shell for a pane, unless its terminal already exists. */
-  async ensureShell(terminalId: string, taskId: string, workingDirectory: string): Promise<void> {
-    const state = await this.refresh(terminalId);
-    if (state.exists || !inDesktopHost()) {
-      return;
-    }
-    await TerminalService.OpenShell({ terminalId, taskId, workingDirectory, columns: 0, rows: 0 });
-    await this.refresh(terminalId);
+  /** Records a shell its view just started, keeping the same view. */
+  markStarted(terminalId: string): void {
+    this.patch(terminalId, { exists: true, running: true, exitCode: 0 });
   }
 
+  /** Stops a terminal; a later one under the same identifier gets a new view. */
   async close(terminalId: string): Promise<void> {
     if (inDesktopHost()) {
       await TerminalService.Close(terminalId);
     }
-    this.set(terminalId, { ...MISSING, generation: this.stateOf(terminalId).generation });
+    this.set(terminalId, { ...MISSING, generation: this.stateOf(terminalId).generation + 1 });
+  }
+
+  private patch(terminalId: string, changes: Partial<TerminalState>): void {
+    this.set(terminalId, { ...this.stateOf(terminalId), ...changes });
   }
 
   private set(terminalId: string, state: TerminalState): void {

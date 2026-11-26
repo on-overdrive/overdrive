@@ -1,16 +1,16 @@
 <app-pane-header
-  [role]="role()"
-  [detail]="isAgent() ? task().title : ''"
+  [role]="headerRole()"
+  [detail]="isAgent() ? task().title : detectedAgent()"
   [closable]="!isAgent()"
   (splitRight)="split('right')"
   (splitDown)="split('down')"
   (closed)="close()"
 />
 <div class="body">
-  @if (state().exists) {
+  @if (state().exists || shellToStart()) {
     <!-- A new terminal, or a new process in it, gets a new view. -->
     @for (viewKey of [paneId() + '#' + state().generation]; track viewKey) {
-      <app-terminal-view [terminalId]="paneId()" [focused]="focused()" />
+      <app-terminal-view [terminalId]="paneId()" [focused]="focused()" [shell]="shellToStart()" />
     }
   }
   @if (isAgent() && !state().running && task().worktreePath && !preparing()) {
@@ -23,7 +23,7 @@
   } @else if (!isAgent() && state().exists && !state().running) {
     <div class="exited">
       <span>Process exited with code {{ state().exitCode }}</span>
-      @if (role() === 'shell') {
+      @if (isShell()) {
         <button type="button" class="button small" (click)="restartShell()">Restart</button>
       }
     </div>

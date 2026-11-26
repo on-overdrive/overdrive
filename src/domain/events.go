@@ -5,6 +5,7 @@ package domain
 const (
 	EventTerminalOutput           = "terminal:output"
 	EventTerminalExited           = "terminal:exited"
+	EventTerminalProgramChanged   = "terminal:program-changed"
 	EventTaskChanged              = "task:changed"
 	EventTaskStatusChanged        = "task:status-changed"
 	EventAgentStatusChanged       = "agent:status-changed"
@@ -103,4 +104,12 @@ type AgentStatusChangedEvent struct {
 	TaskID     string     `json:"taskId"`
 	TerminalID string     `json:"terminalId"`
 	Status     TaskStatus `json:"status"`
+}
+
+// TerminalProgramChangedEvent tells that an agent started or ended in the
+// foreground of a shell; an empty provider means the shell is back.
+type TerminalProgramChangedEvent struct {
+	TerminalID         string `json:"terminalId"`
+	TaskID             string `json:"taskId"`
+	ProviderIdentifier string `json:"providerIdentifier"`
 }

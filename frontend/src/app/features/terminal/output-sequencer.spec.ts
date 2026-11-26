@@ -31,3 +31,16 @@ describe('OutputSequencer', () => {
     expect(written).toEqual(['abc', 'def']);
   });
 });
+
+describe('OutputSequencer ordering', () => {
+  it('writes a chunk that arrived early once the missing one arrives', () => {
+    const { written, sequencer } = collect();
+
+    sequencer.applySnapshot(encoder.encode(''), 0);
+    sequencer.receive(3, encoder.encode('[?1h'));
+    expect(written).toEqual(['']);
+
+    sequencer.receive(0, encoder.encode('ab\u001b'));
+    expect(written).toEqual(['', 'ab\u001b', '[?1h']);
+  });
+});
