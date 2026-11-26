@@ -54,6 +54,16 @@ func (service *Service) AgentStatuses(taskID string) map[string]domain.TaskStatu
 	return service.orchestrator.AgentStatuses(taskID)
 }
 
+// AutoResume reports whether agents resume on launch.
+func (service *Service) AutoResume() bool {
+	return service.orchestrator.AutoResume()
+}
+
+// SetAutoResume turns the resume of agents on launch on or off.
+func (service *Service) SetAutoResume(enabled bool) error {
+	return service.orchestrator.SetAutoResume(enabled)
+}
+
 // Delete removes a task and its worktree.
 func (service *Service) Delete(request DeleteRequest) error {
 	return service.orchestrator.Delete(request)

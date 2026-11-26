@@ -135,6 +135,25 @@ func (fake *fakeLayouts) Save(layout domain.TerminalLayout) error {
 	return nil
 }
 
+type memorySettings struct {
+	mutex  sync.Mutex
+	values map[string]string
+}
+
+func (settings *memorySettings) Get(key string) (string, bool, error) {
+	settings.mutex.Lock()
+	defer settings.mutex.Unlock()
+	value, found := settings.values[key]
+	return value, found, nil
+}
+
+func (settings *memorySettings) Set(key string, value string) error {
+	settings.mutex.Lock()
+	defer settings.mutex.Unlock()
+	settings.values[key] = value
+	return nil
+}
+
 type fakeHooks struct{}
 
 func (fakeHooks) Environment(taskID string, agentID string) map[string]string {
@@ -204,6 +223,7 @@ func newTestEnvironment(t *testing.T, configuration domain.ProjectConfiguration)
 		Sessions:       &fakeSessions{},
 		Layouts:        environment.layouts,
 		Hooks:          fakeHooks{},
+		Settings:       &memorySettings{values: map[string]string{}},
 		Publisher:      environment.publisher,
 		HookExecutable: "/bin/overdrive",
 	})
@@ -363,5 +383,48 @@ func TestSeveralAgentsShareATaskAndItsStatus(t *testing.T) {
 	environment.orchestrator.ObserveExit(second, task.ID, 0)
 	if !environment.terminals.IsRunning(first) {
 		t.Fatal("the exit of one agent stopped the other")
+	}
+}
+
+func TestRememberedAgentsResumeOnlyWhenTheOptionIsOn(t *testing.T) {
+	environment := newTestEnvironment(t, domain.ProjectConfiguration{})
+	task, _ := environment.orchestrator.Create(CreateRequest{ProjectID: "project", Title: "Resume me", ProviderIdentifier: "claude-code"})
+	agent := domain.AgentTerminalID(task.ID)
+	waitFor(t, func() bool { return environment.terminals.IsRunning(agent) })
+
+	quit := func() {
+		if err := environment.orchestrator.RememberRunningAgents(); err != nil {
+			t.Fatal(err)
+		}
+		_ = environment.terminals.Close(agent)
+		environment.orchestrator.ObserveExit(agent, task.ID, 0)
+	}
+
+	quit()
+	environment.orchestrator.ResumeRememberedAgents()
+	if environment.terminals.IsRunning(agent) {
+		t.Fatal("the agent resumed with the option off")
+	}
+
+	if err := environment.orchestrator.SetAutoResume(true); err != nil {
+		t.Fatal(err)
+	}
+	if err := environment.orchestrator.Start(task.ID); err != nil {
+		t.Fatal(err)
+	}
+	quit()
+	environment.orchestrator.ResumeRememberedAgents()
+	if !environment.terminals.IsRunning(agent) {
+		t.Fatal("the agent did not resume with the option on")
+	}
+	started := environment.terminals.startedTerminals()
+	if last := started[len(started)-1]; len(last.Command) < 2 || last.Command[1] != "--resume" {
+		t.Fatalf("resume command = %q", last.Command)
+	}
+
+	_ = environment.terminals.Close(agent)
+	environment.orchestrator.ResumeRememberedAgents()
+	if environment.terminals.IsRunning(agent) {
+		t.Fatal("the agent resumed twice")
 	}
 }

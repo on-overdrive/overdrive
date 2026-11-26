@@ -26,6 +26,13 @@ export function AgentStatuses(taskID: string): $CancellablePromise<{ [_ in strin
 }
 
 /**
+ * AutoResume reports whether agents resume on launch.
+ */
+export function AutoResume(): $CancellablePromise<boolean> {
+    return $Call.ByID(360277486);
+}
+
+/**
  * Create starts preparing a new task and returns it right away.
  */
 export function Create(request: $models.CreateRequest): $CancellablePromise<domain$0.Task> {
@@ -66,6 +73,13 @@ export function Rename(taskID: string, title: string): $CancellablePromise<domai
  */
 export function Resume(taskID: string): $CancellablePromise<void> {
     return $Call.ByID(3105459617, taskID);
+}
+
+/**
+ * SetAutoResume turns the resume of agents on launch on or off.
+ */
+export function SetAutoResume(enabled: boolean): $CancellablePromise<void> {
+    return $Call.ByID(278627206, enabled);
 }
 
 /**

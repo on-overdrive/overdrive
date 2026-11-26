@@ -146,6 +146,13 @@ type LayoutStore interface {
 	Save(layout domain.TerminalLayout) error
 }
 
+// SettingsStore keeps the preferences of the tasks, such as resuming agents
+// on launch.
+type SettingsStore interface {
+	Get(key string) (string, bool, error)
+	Set(key string, value string) error
+}
+
 // HookEnvironment gives the variables that let an agent's hooks report to
 // Overdrive, naming its task and its agent terminal.
 type HookEnvironment interface {

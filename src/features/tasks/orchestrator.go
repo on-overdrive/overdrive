@@ -22,6 +22,7 @@ type Dependencies struct {
 	Sessions       SessionStore
 	Layouts        LayoutStore
 	Hooks          HookEnvironment
+	Settings       SettingsStore
 	Publisher      eventbus.Publisher
 	HookExecutable string
 }

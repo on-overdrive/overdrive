@@ -1,15 +1,18 @@
 import { Component, inject, signal } from '@angular/core';
 import { PanelsStore } from '@core/workspace/panels-store';
 import { DialogFrame } from '@shared/dialog-frame';
+import { GeneralSettings } from './general-settings';
 import { AppearanceSettings } from './appearance-settings';
 import { CustomAgentSettings } from './custom-agent-settings';
 import { NotificationSettings } from './notification-settings';
 import { PluginList } from './plugin-list';
 import { ProfileSettings } from './profile-settings';
 
-type SettingsSection = 'appearance' | 'notifications' | 'agents' | 'profiles' | 'plugins';
+type SettingsSection =
+  'general' | 'appearance' | 'notifications' | 'agents' | 'profiles' | 'plugins';
 
 const SECTIONS: { identifier: SettingsSection; label: string }[] = [
+  { identifier: 'general', label: 'General' },
   { identifier: 'appearance', label: 'Appearance' },
   { identifier: 'notifications', label: 'Notifications' },
   { identifier: 'agents', label: 'Custom agents' },
@@ -22,6 +25,7 @@ const SECTIONS: { identifier: SettingsSection; label: string }[] = [
   selector: 'app-settings-dialog',
   imports: [
     DialogFrame,
+    GeneralSettings,
     AppearanceSettings,
     NotificationSettings,
     CustomAgentSettings,
@@ -44,6 +48,9 @@ const SECTIONS: { identifier: SettingsSection; label: string }[] = [
         </nav>
         <div class="section">
           @switch (current()) {
+            @case ('general') {
+              <app-general-settings />
+            }
             @case ('appearance') {
               <app-appearance-settings />
             }
@@ -100,5 +107,5 @@ const SECTIONS: { identifier: SettingsSection; label: string }[] = [
 export class SettingsDialog {
   protected readonly panels = inject(PanelsStore);
   protected readonly sections = SECTIONS;
-  protected readonly current = signal<SettingsSection>('appearance');
+  protected readonly current = signal<SettingsSection>('general');
 }

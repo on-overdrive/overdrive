@@ -120,6 +120,7 @@ func newServicesAt(paths applicationpaths.Paths) (*services, error) {
 		Sessions:       sessionRepository,
 		Layouts:        layoutRepository,
 		Hooks:          hookListener,
+		Settings:       settingsRepository,
 		Publisher:      bus,
 		HookExecutable: hookExecutable(),
 	})
@@ -190,11 +191,17 @@ func (featureServices *services) start(ctx context.Context) error {
 	// Notifications are optional: a failure leaves the rest working.
 	_ = featureServices.notifier.Start(ctx)
 	featureServices.Plugins.Reload()
-	return featureServices.orchestrator.RecoverAfterRestart()
+	if err := featureServices.orchestrator.RecoverAfterRestart(); err != nil {
+		return err
+	}
+	featureServices.orchestrator.ResumeRememberedAgents()
+	return nil
 }
 
-// shutdown stops the running processes and closes the database.
+// shutdown stops the running processes and closes the database. Running
+// agents are noted first, for the automatic resume.
 func (featureServices *services) shutdown() {
+	_ = featureServices.orchestrator.RememberRunningAgents()
 	featureServices.terminalManager.Shutdown()
 	featureServices.changeWatcher.Stop()
 	featureServices.activityDetector.Stop()

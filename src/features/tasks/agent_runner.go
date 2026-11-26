@@ -35,6 +35,7 @@ type AgentStartRequest struct {
 
 // runningAgent is an agent whose process runs.
 type runningAgent struct {
+	taskID             string
 	sessionID          string
 	providerIdentifier string
 }
@@ -153,7 +154,7 @@ func (orchestrator *Orchestrator) StartAgent(request AgentStartRequest) error {
 	}
 
 	orchestrator.mutex.Lock()
-	orchestrator.runningAgents[terminalID] = runningAgent{sessionID: session.ID, providerIdentifier: providerIdentifier}
+	orchestrator.runningAgents[terminalID] = runningAgent{taskID: task.ID, sessionID: session.ID, providerIdentifier: providerIdentifier}
 	orchestrator.mutex.Unlock()
 	orchestrator.SetAgentStatus(task.ID, terminalID, domain.TaskStatusIdle)
 	orchestrator.publishSession(task.ID)
