@@ -64,12 +64,27 @@ export class WorkspaceActions {
         run: () => this.selection.openDeletion(task.id),
       });
     } else {
-      items.push({
-        label: 'Remove the project',
-        icon: 'trash',
-        tone: 'danger',
-        run: () => void this.removeProject(project),
-      });
+      items.push(
+        project.pinned
+          ? {
+              label: 'Unpin',
+              icon: 'unpin',
+              run: () => void this.projects.setPinned(project.id, false),
+            }
+          : {
+              label: 'Pin to the top',
+              icon: 'pin',
+              run: () => void this.projects.setPinned(project.id, true),
+            },
+        { label: 'Hide', icon: 'hide', run: () => void this.projects.setHidden(project.id, true) },
+        {},
+        {
+          label: 'Remove the project',
+          icon: 'trash',
+          tone: 'danger',
+          run: () => void this.removeProject(project),
+        },
+      );
     }
     return items;
   }

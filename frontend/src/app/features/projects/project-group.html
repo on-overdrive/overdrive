@@ -3,6 +3,9 @@
   [expanded]="expanded()"
   (toggled)="expanded.set(!expanded())"
   (menuRequested)="openMenuBelow($event)"
+  (unpinned)="projects.setPinned(project().id, false)"
+  (dragStarted)="startDrag($event)"
+  (dragEnded)="projects.dragging.set(undefined)"
 />
 @if (expanded()) {
   <ul>

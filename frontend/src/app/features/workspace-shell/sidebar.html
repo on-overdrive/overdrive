@@ -3,9 +3,10 @@
   <app-icon-button icon="plus" label="Add a project" (pressed)="openAddMenu($event)" />
 </header>
 <div class="projects">
-  @for (project of projects.projects(); track project.id) {
+  @for (project of projects.visible(); track project.id) {
     <app-project-group [project]="project" />
-  } @empty {
+  }
+  @if (projects.projects().length === 0) {
     <app-empty-state
       icon="folder"
       title="No project yet"
@@ -19,4 +20,5 @@
       </div>
     </app-empty-state>
   }
+  <app-hidden-projects />
 </div>

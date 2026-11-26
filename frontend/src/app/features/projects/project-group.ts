@@ -1,6 +1,7 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { TaskKind, type Project, type Task } from '@backend/domain';
 import { ContextMenuStore } from '@core/dialogs/context-menu-store';
+import { ProjectsStore } from '@core/workspace/projects-store';
 import { SelectionStore } from '@core/workspace/selection-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { MainWorkspaceItem } from '@features/tasks/main-workspace-item';
@@ -18,7 +19,15 @@ import { WorkspaceActions } from './workspace-actions';
   imports: [ProjectHeader, MainWorkspaceItem, TaskListItem, Icon],
   templateUrl: './project-group.html',
   styleUrl: './project-group.css',
-  host: { '(contextmenu)': 'openMenu($event)' },
+  host: {
+    '(contextmenu)': 'openMenu($event)',
+    '(dragover)': 'dragOver($event)',
+    '(dragleave)': 'dropPlacement.set(undefined)',
+    '(drop)': 'drop($event)',
+    '[class.drop-before]': "dropPlacement() === 'before'",
+    '[class.drop-after]': "dropPlacement() === 'after'",
+    '[class.dragged]': 'projects.dragging() === project().id',
+  },
 })
 export class ProjectGroup {
   readonly project = input.required<Project>();
@@ -27,6 +36,8 @@ export class ProjectGroup {
   private readonly tasksStore = inject(TasksStore);
   private readonly contextMenu = inject(ContextMenuStore);
   protected readonly expanded = signal(true);
+  protected readonly projects = inject(ProjectsStore);
+  protected readonly dropPlacement = signal<'before' | 'after' | undefined>(undefined);
 
   protected readonly main = computed(() => this.tasksStore.mainOf(this.project().id));
   protected readonly worktrees = computed(() =>
@@ -39,6 +50,36 @@ export class ProjectGroup {
 
   protected openMenu(event: MouseEvent, task?: Task): void {
     this.contextMenu.openAt(event, this.actions.menuFor(this.project(), task));
+  }
+
+  protected startDrag(event: DragEvent): void {
+    event.dataTransfer?.setData('text/plain', this.project().id);
+    if (event.dataTransfer) {
+      event.dataTransfer.effectAllowed = 'move';
+    }
+    this.projects.dragging.set(this.project().id);
+  }
+
+  protected dragOver(event: DragEvent): void {
+    const dragged = this.projects.dragging();
+    if (!dragged || dragged === this.project().id) {
+      return;
+    }
+    event.preventDefault();
+    const bounds = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    this.dropPlacement.set(event.clientY > bounds.top + bounds.height / 2 ? 'after' : 'before');
+  }
+
+  protected drop(event: DragEvent): void {
+    const dragged = this.projects.dragging();
+    const placement = this.dropPlacement();
+    this.dropPlacement.set(undefined);
+    this.projects.dragging.set(undefined);
+    if (!dragged || !placement || dragged === this.project().id) {
+      return;
+    }
+    event.preventDefault();
+    void this.projects.move(dragged, this.project().id, placement === 'after');
   }
 
   protected openMenuBelow(event: MouseEvent): void {
