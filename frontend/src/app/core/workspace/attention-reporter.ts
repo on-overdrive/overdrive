@@ -1,15 +1,12 @@
 import { effect, inject, Injectable, signal } from '@angular/core';
 import { Service as NotificationsService } from '@backend/features/notifications';
-import type { NotificationOpenedEvent } from '@backend/domain';
 import { inDesktopHost } from '@core/runtime/desktop-host';
-import { onRuntimeEvent } from '@core/runtime/runtime-events';
 import { SelectionStore } from './selection-store';
 import { TasksStore } from './tasks-store';
 
 /**
  * Tells the backend which task is on screen and whether the window has the
- * focus, so it does not notify about what the user already sees. Opening a
- * notification selects its task.
+ * focus, so it does not notify about what the user already sees.
  */
 @Injectable({ providedIn: 'root' })
 export class AttentionReporter {
@@ -31,9 +28,5 @@ export class AttentionReporter {
         this.tasks.markSeen(taskId);
       }
     });
-
-    onRuntimeEvent<NotificationOpenedEvent>('notification:opened', (event) =>
-      this.selection.select(event.taskId),
-    );
   }
 }

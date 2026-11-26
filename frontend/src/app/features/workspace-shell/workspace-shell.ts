@@ -13,6 +13,9 @@ import { NewAgentDialog } from '@features/tasks/new-agent-dialog';
 import { CloneRepositoryDialog } from '@features/projects/clone-repository-dialog';
 import { DeleteTaskDialog } from '@features/task-view/delete-task-dialog';
 import { ProjectAvatarDialog } from '@features/projects/project-avatar-dialog';
+import type { NotificationOpenedEvent } from '@backend/domain';
+import { onRuntimeEvent } from '@core/runtime/runtime-events';
+import { WorkspaceActions } from '@features/projects/workspace-actions';
 import { ContextMenu } from './context-menu';
 import { ResizeHandle } from '@shared/resize-handle';
 import { ConfirmationDialog } from './confirmation-dialog';
@@ -62,6 +65,15 @@ export class WorkspaceShell {
     inject(WindowChrome);
     inject(AttentionReporter);
     inject(WorkspaceCommands).register();
+
+    // A click on a notification goes to the agent that raised it.
+    const actions = inject(WorkspaceActions);
+    onRuntimeEvent<NotificationOpenedEvent>('notification:opened', (event) => {
+      const task = this.tasks.tasks().find((candidate) => candidate.id === event.taskId);
+      if (task) {
+        void actions.jumpTo(task);
+      }
+    });
   }
 
   protected showSidePanel(): boolean {
