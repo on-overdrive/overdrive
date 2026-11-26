@@ -11,7 +11,7 @@ import { IconButton } from '@shared/icon-button';
       @for (file of files(); track file) {
         <li>
           <span class="monospace">{{ file }}</span>
-          <app-icon-button icon="close" label="Unpin" [size]="12" (pressed)="remove(file)" />
+          <app-icon-button icon="close" label="Unpin" [size]="13" (pressed)="remove(file)" />
         </li>
       }
     </ul>

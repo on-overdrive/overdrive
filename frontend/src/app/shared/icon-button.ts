@@ -52,7 +52,7 @@ import { Icon, type IconName } from './icon';
 export class IconButton {
   readonly icon = input.required<IconName>();
   readonly label = input.required<string>();
-  readonly size = input(15);
+  readonly size = input(16);
   readonly active = input(false);
   readonly disabled = input(false);
   readonly tone = input<'neutral' | 'danger'>('neutral');

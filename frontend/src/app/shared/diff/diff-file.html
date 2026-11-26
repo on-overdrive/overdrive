@@ -1,5 +1,5 @@
 <button type="button" class="header" [attr.aria-expanded]="!collapsed()" (click)="toggle()">
-  <app-icon [name]="collapsed() ? 'chevronRight' : 'chevronDown'" [size]="12" />
+  <app-icon [name]="collapsed() ? 'chevronRight' : 'chevronDown'" [size]="13" />
   <span class="status" [attr.data-status]="change().status">{{ statusLetter() }}</span>
   <span class="path monospace">
     @if (change().previousPath) {

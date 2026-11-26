@@ -11,7 +11,7 @@ import { SourceControlActions } from './source-control-actions';
   imports: [Icon],
   template: `
     <span class="branch"
-      ><app-icon name="branch" [size]="13" /><span class="monospace">{{
+      ><app-icon name="branch" [size]="14" /><span class="monospace">{{
         status().branch
       }}</span></span
     >
@@ -23,7 +23,7 @@ import { SourceControlActions } from './source-control-actions';
       }
     </span>
     <button type="button" class="button small" [disabled]="pushing()" (click)="push()">
-      <app-icon name="push" [size]="13" /> Push
+      <app-icon name="push" [size]="14" /> Push
     </button>
   `,
   styles: `

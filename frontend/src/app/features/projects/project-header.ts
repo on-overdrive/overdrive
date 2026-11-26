@@ -12,7 +12,7 @@ import { IconButton } from '@shared/icon-button';
   imports: [Icon, IconButton],
   template: `
     <button type="button" class="title" [attr.aria-expanded]="expanded()" (click)="toggled.emit()">
-      <app-icon [name]="expanded() ? 'chevronDown' : 'chevronRight'" [size]="12" />
+      <app-icon [name]="expanded() ? 'chevronDown' : 'chevronRight'" [size]="13" />
       <span class="name">{{ project().name }}</span>
       <span class="branch monospace">{{ project().baseBranch }}</span>
     </button>

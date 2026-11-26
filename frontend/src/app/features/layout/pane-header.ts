@@ -14,7 +14,7 @@ const ROLE_LABELS: Record<string, string> = {
   selector: 'app-pane-header',
   imports: [Icon, IconButton],
   template: `
-    <app-icon [name]="role() === 'agent' ? 'agent' : 'terminal'" [size]="13" />
+    <app-icon [name]="role() === 'agent' ? 'agent' : 'terminal'" [size]="14" />
     <span class="label">{{ roleLabel() }}</span>
     @if (detail()) {
       <span class="detail">{{ detail() }}</span>
@@ -23,12 +23,12 @@ const ROLE_LABELS: Record<string, string> = {
     <app-icon-button
       icon="splitRight"
       label="Split right"
-      [size]="13"
+      [size]="14"
       (pressed)="splitRight.emit()"
     />
-    <app-icon-button icon="splitDown" label="Split down" [size]="13" (pressed)="splitDown.emit()" />
+    <app-icon-button icon="splitDown" label="Split down" [size]="14" (pressed)="splitDown.emit()" />
     @if (closable()) {
-      <app-icon-button icon="close" label="Close the pane" [size]="13" (pressed)="closed.emit()" />
+      <app-icon-button icon="close" label="Close the pane" [size]="14" (pressed)="closed.emit()" />
     }
   `,
   styles: `

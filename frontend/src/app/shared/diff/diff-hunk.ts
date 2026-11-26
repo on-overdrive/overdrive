@@ -15,7 +15,7 @@ import { HUNK_ACTION_PRESENTATION, type HunkActionKind } from './hunk-action';
         <app-icon-button
           [icon]="presentation[action].icon"
           [label]="presentation[action].label"
-          [size]="13"
+          [size]="14"
           [tone]="action === 'discard' ? 'danger' : 'neutral'"
           (pressed)="acted.emit(action)"
         />

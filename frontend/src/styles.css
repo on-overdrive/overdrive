@@ -160,6 +160,15 @@
   --shadow-overlay: 0 12px 48px rgba(0, 0, 0, 0.55);
 }
 
+/* Phosphor icons, bundled with the application so they work offline. */
+@font-face {
+  font-family: 'Phosphor';
+  src: url('/fonts/Phosphor.woff2') format('woff2');
+  font-weight: normal;
+  font-style: normal;
+  font-display: block;
+}
+
 *,
 *::before,
 *::after {
