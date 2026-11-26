@@ -9,6 +9,10 @@ import * as domain$0 from "../../domain/models.js";
  * Description is what the frontend knows about a terminal.
  */
 export interface Description {
+    /**
+     * Exists is false for a terminal that never started or was closed.
+     */
+    "exists": boolean;
     "id": string;
     "taskId": string;
     "role": domain$0.TerminalRole;

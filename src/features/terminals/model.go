@@ -22,6 +22,8 @@ type StartOptions struct {
 
 // Description is what the frontend knows about a terminal.
 type Description struct {
+	// Exists is false for a terminal that never started or was closed.
+	Exists           bool                `json:"exists"`
 	ID               string              `json:"id"`
 	TaskID           string              `json:"taskId"`
 	Role             domain.TerminalRole `json:"role"`

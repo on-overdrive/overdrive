@@ -50,9 +50,14 @@ func (service *Service) Snapshot(terminalID string) (Snapshot, error) {
 	return service.manager.Snapshot(terminalID)
 }
 
-// Describe returns the state of a terminal.
-func (service *Service) Describe(terminalID string) (Description, error) {
-	return service.manager.Describe(terminalID)
+// Describe returns the state of a terminal; a missing terminal is not an
+// error, since the interface asks before starting one.
+func (service *Service) Describe(terminalID string) Description {
+	description, err := service.manager.Describe(terminalID)
+	if err != nil {
+		return Description{ID: terminalID}
+	}
+	return description
 }
 
 // List returns the terminals of a task.

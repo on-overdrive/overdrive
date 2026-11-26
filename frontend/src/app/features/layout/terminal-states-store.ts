@@ -70,6 +70,10 @@ export class TerminalStatesStore {
     const previous = this.stateOf(terminalId);
     try {
       const description = await TerminalService.Describe(terminalId);
+      if (!description.exists) {
+        this.set(terminalId, { ...MISSING, generation: previous.generation });
+        return MISSING;
+      }
       const startedAgain = description.running && !previous.running;
       const state: TerminalState = {
         exists: true,

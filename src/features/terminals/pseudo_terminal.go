@@ -113,6 +113,7 @@ func (pseudo *pseudoTerminal) snapshotDescription() Description {
 	pseudo.mutex.Lock()
 	defer pseudo.mutex.Unlock()
 	description := pseudo.description
+	description.Exists = true
 	description.Running = pseudo.running
 	description.ExitCode = pseudo.exitCode
 	return description

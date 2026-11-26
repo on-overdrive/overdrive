@@ -23,7 +23,8 @@ export function Close(terminalID: string): $CancellablePromise<void> {
 }
 
 /**
- * Describe returns the state of a terminal.
+ * Describe returns the state of a terminal; a missing terminal is not an
+ * error, since the interface asks before starting one.
  */
 export function Describe(terminalID: string): $CancellablePromise<$models.Description> {
     return $Call.ByID(2889310878, terminalID);
