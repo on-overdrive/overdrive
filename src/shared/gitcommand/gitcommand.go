@@ -1,0 +1,83 @@
+// Package gitcommand runs the system git command line interface. gouvern-ai
+// uses the installed git binary instead of a library so that credential
+// helpers, SSH configuration and hooks behave exactly like the user expects.
+package gitcommand
+
+import (
+	"bytes"
+	"context"
+	"fmt"
+	"io"
+	"os"
+	"os/exec"
+	"strings"
+
+	"github.com/gouvern-ai/gouvern-ai/src/shared/process"
+)
+
+// Runner runs git commands inside a single working directory.
+type Runner struct {
+	workingDirectory string
+}
+
+// NewRunner returns a runner for the given working directory.
+func NewRunner(workingDirectory string) *Runner {
+	return &Runner{workingDirectory: workingDirectory}
+}
+
+// WorkingDirectory returns the directory the commands run in.
+func (runner *Runner) WorkingDirectory() string {
+	return runner.workingDirectory
+}
+
+// Run executes git with the arguments and returns its standard output.
+func (runner *Runner) Run(ctx context.Context, arguments ...string) (string, error) {
+	return runner.RunWithInput(ctx, nil, arguments...)
+}
+
+// RunWithInput executes git with the arguments, feeding input to its standard
+// input, and returns its standard output.
+func (runner *Runner) RunWithInput(ctx context.Context, input io.Reader, arguments ...string) (string, error) {
+	command := exec.CommandContext(ctx, "git", arguments...)
+	command.Dir = runner.workingDirectory
+	command.Env = append(os.Environ(),
+		"LC_ALL=C",
+		"GIT_TERMINAL_PROMPT=0",
+	)
+	command.Stdin = input
+	process.HideConsoleWindow(command)
+
+	var standardOutput bytes.Buffer
+	var standardError bytes.Buffer
+	command.Stdout = &standardOutput
+	command.Stderr = &standardError
+
+	if err := command.Run(); err != nil {
+		return standardOutput.String(), &CommandError{
+			Arguments: arguments,
+			Output:    strings.TrimSpace(standardError.String() + "\n" + standardOutput.String()),
+			Err:       err,
+		}
+	}
+
+	return standardOutput.String(), nil
+}
+
+// CommandError describes a failed git invocation.
+type CommandError struct {
+	Arguments []string
+	Output    string
+	Err       error
+}
+
+func (commandError *CommandError) Error() string {
+	return fmt.Sprintf("git %s: %v: %s",
+		strings.Join(commandError.Arguments, " "),
+		commandError.Err,
+		commandError.Output,
+	)
+}
+
+func (commandError *CommandError) Unwrap() error {
+	return commandError.Err
+}

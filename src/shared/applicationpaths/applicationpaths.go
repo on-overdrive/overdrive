@@ -1,0 +1,72 @@
+// Package applicationpaths locates the files gouvern-ai keeps on this
+// computer: the database, user themes, plugins, context profiles and the
+// files generated for running agents.
+package applicationpaths
+
+import (
+	"fmt"
+	"os"
+	"path/filepath"
+)
+
+const (
+	applicationDirectoryName = "gouvern-ai"
+	privateDirectoryMode     = 0o700
+)
+
+// Paths holds the absolute locations of the application files.
+type Paths struct {
+	Root string
+}
+
+// Resolve returns the paths under the user configuration directory and
+// creates the directories that must exist.
+func Resolve() (Paths, error) {
+	configurationDirectory, err := os.UserConfigDir()
+	if err != nil {
+		return Paths{}, fmt.Errorf("locating the configuration directory: %w", err)
+	}
+	return ResolveAt(filepath.Join(configurationDirectory, applicationDirectoryName))
+}
+
+// ResolveAt returns the paths under an explicit root, used by tests.
+func ResolveAt(root string) (Paths, error) {
+	paths := Paths{Root: root}
+	for _, directory := range []string{root, paths.ThemesDirectory(), paths.PluginsDirectory(), paths.ProfilesDirectory(), paths.RuntimeDirectory()} {
+		if err := os.MkdirAll(directory, privateDirectoryMode); err != nil {
+			return Paths{}, fmt.Errorf("creating %s: %w", directory, err)
+		}
+	}
+	return paths, nil
+}
+
+// DatabaseFile is the sqlite database holding projects, tasks and sessions.
+func (paths Paths) DatabaseFile() string {
+	return filepath.Join(paths.Root, "gouvern-ai.db")
+}
+
+// ThemesDirectory holds user themes, one JSON file per theme.
+func (paths Paths) ThemesDirectory() string {
+	return filepath.Join(paths.Root, "themes")
+}
+
+// PluginsDirectory holds plugins, one directory per plugin.
+func (paths Paths) PluginsDirectory() string {
+	return filepath.Join(paths.Root, "plugins")
+}
+
+// ProfilesDirectory holds context profiles, one Markdown file per profile.
+func (paths Paths) ProfilesDirectory() string {
+	return filepath.Join(paths.Root, "profiles")
+}
+
+// RuntimeDirectory holds files generated for running agents, such as hook
+// settings.
+func (paths Paths) RuntimeDirectory() string {
+	return filepath.Join(paths.Root, "runtime")
+}
+
+// KeybindingsFile holds the user's keyboard shortcut overrides.
+func (paths Paths) KeybindingsFile() string {
+	return filepath.Join(paths.Root, "keybindings.json")
+}

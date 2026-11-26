@@ -1,0 +1,61 @@
+package domain
+
+// Names of the events features publish on the event bus. The application
+// forwards each of them to the frontend under the same name.
+const (
+	EventTerminalOutput           = "terminal:output"
+	EventTerminalExited           = "terminal:exited"
+	EventTaskChanged              = "task:changed"
+	EventTaskStatusChanged        = "task:status-changed"
+	EventTaskRemoved              = "task:removed"
+	EventWorktreeCreationProgress = "worktree:creation-progress"
+	EventDiffChanged              = "diff:changed"
+	EventAgentSessionChanged      = "session:changed"
+	EventThemesChanged            = "themes:changed"
+	EventPluginsChanged           = "plugins:changed"
+)
+
+// TerminalOutputEvent carries a chunk of terminal output encoded in base64,
+// since terminal output is not always valid UTF-8.
+type TerminalOutputEvent struct {
+	TerminalID string `json:"terminalId"`
+	Data       string `json:"data"`
+}
+
+// TerminalExitedEvent tells that the process of a terminal ended.
+type TerminalExitedEvent struct {
+	TerminalID string `json:"terminalId"`
+	ExitCode   int    `json:"exitCode"`
+}
+
+// TaskStatusChangedEvent tells that the agent of a task changed state.
+type TaskStatusChangedEvent struct {
+	TaskID   string     `json:"taskId"`
+	Status   TaskStatus `json:"status"`
+	Previous TaskStatus `json:"previous"`
+}
+
+// WorktreeCreationStep is a step of preparing the worktree of a new task.
+type WorktreeCreationStep string
+
+// Worktree creation steps, in order.
+const (
+	WorktreeCreationStepCreatingWorktree   WorktreeCreationStep = "creatingWorktree"
+	WorktreeCreationStepCopyingSharedFiles WorktreeCreationStep = "copyingSharedFiles"
+	WorktreeCreationStepWritingContext     WorktreeCreationStep = "writingContext"
+	WorktreeCreationStepStartingAgent      WorktreeCreationStep = "startingAgent"
+	WorktreeCreationStepReady              WorktreeCreationStep = "ready"
+	WorktreeCreationStepFailed             WorktreeCreationStep = "failed"
+)
+
+// WorktreeCreationProgressEvent reports the progress of preparing a task.
+type WorktreeCreationProgressEvent struct {
+	TaskID  string               `json:"taskId"`
+	Step    WorktreeCreationStep `json:"step"`
+	Message string               `json:"message"`
+}
+
+// DiffChangedEvent tells that files changed in the worktree of a task.
+type DiffChangedEvent struct {
+	TaskID string `json:"taskId"`
+}

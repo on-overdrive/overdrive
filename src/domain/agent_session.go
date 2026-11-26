@@ -1,0 +1,20 @@
+package domain
+
+import "time"
+
+// AgentSession is one run of an agent inside a task. The provider session
+// identifier lets the agent resume the same conversation later.
+type AgentSession struct {
+	ID                        string     `json:"id"`
+	TaskID                    string     `json:"taskId"`
+	ProviderIdentifier        string     `json:"providerIdentifier"`
+	ProviderSessionIdentifier string     `json:"providerSessionIdentifier"`
+	StartedAt                 time.Time  `json:"startedAt"`
+	EndedAt                   *time.Time `json:"endedAt"`
+	ExitCode                  *int       `json:"exitCode"`
+}
+
+// Resumable reports whether the agent can resume this session.
+func (session AgentSession) Resumable() bool {
+	return session.ProviderSessionIdentifier != ""
+}

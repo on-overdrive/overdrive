@@ -1,0 +1,48 @@
+package domain
+
+import (
+	"strings"
+	"time"
+)
+
+// Project is a git repository registered in gouvern-ai.
+type Project struct {
+	ID         string    `json:"id"`
+	Name       string    `json:"name"`
+	Path       string    `json:"path"`
+	BaseBranch string    `json:"baseBranch"`
+	CreatedAt  time.Time `json:"createdAt"`
+}
+
+// ProjectConfiguration is read from the optional gouvern-ai.yaml file at the
+// root of a repository, so a team can version it.
+type ProjectConfiguration struct {
+	Worktree WorktreeConfiguration `json:"worktree" yaml:"worktree"`
+}
+
+// WorktreeConfiguration controls how worktrees of a project are prepared.
+type WorktreeConfiguration struct {
+	// Directory holds the worktrees. A relative path is resolved against the
+	// repository. Empty means "<parent>/<repository>.worktrees".
+	Directory string `json:"directory" yaml:"directory"`
+	// SharedFiles are untracked files copied from the repository into every
+	// new worktree, such as ".env".
+	SharedFiles []string `json:"sharedFiles" yaml:"sharedFiles"`
+	// SetupScript runs in a terminal of the task once the worktree exists.
+	SetupScript string `json:"setupScript" yaml:"setupScript"`
+}
+
+// ProjectConfigurationFileName is the name of the configuration file at the
+// root of a repository.
+const ProjectConfigurationFileName = "gouvern-ai.yaml"
+
+// Validate reports whether the project has the fields every feature relies on.
+func (project Project) Validate() error {
+	if strings.TrimSpace(project.Path) == "" {
+		return errEmptyField("project path")
+	}
+	if strings.TrimSpace(project.BaseBranch) == "" {
+		return errEmptyField("project base branch")
+	}
+	return nil
+}
