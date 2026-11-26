@@ -1,0 +1,63 @@
+// Package app owns the application lifecycle: it creates the Wails
+// application, wires the feature services and opens the main window. It holds
+// no business logic.
+package app
+
+import (
+	"embed"
+	"runtime"
+
+	"github.com/wailsapp/wails/v3/pkg/application"
+)
+
+const (
+	applicationName        = "gouvern-ai"
+	applicationDescription = "Local-first cockpit for coding agents"
+
+	mainWindowTitle     = "gouvern-ai"
+	mainWindowWidth     = 1440
+	mainWindowHeight    = 900
+	mainWindowMinWidth  = 960
+	mainWindowMinHeight = 600
+)
+
+// Run creates the Wails application and blocks until the last window is
+// closed.
+func Run(frontendAssets embed.FS) error {
+	instance := application.New(application.Options{
+		Name:        applicationName,
+		Description: applicationDescription,
+		Services:    []application.Service{},
+		Assets: application.AssetOptions{
+			Handler: application.AssetFileServerFS(frontendAssets),
+		},
+		Mac: application.MacOptions{
+			ApplicationShouldTerminateAfterLastWindowClosed: true,
+		},
+	})
+
+	windowOptions := application.WebviewWindowOptions{
+		Title:            mainWindowTitle,
+		Width:            mainWindowWidth,
+		Height:           mainWindowHeight,
+		MinWidth:         mainWindowMinWidth,
+		MinHeight:        mainWindowMinHeight,
+		BackgroundColour: application.NewRGB(24, 24, 27),
+		Mac: application.MacWindow{
+			// The web title bar declares its own drag region through the
+			// --wails-draggable CSS property, so its buttons stay clickable.
+			Backdrop: application.MacBackdropTranslucent,
+			TitleBar: application.MacTitleBarHiddenInsetUnified,
+		},
+		URL: "/",
+	}
+
+	// Windows draws the web title bar itself, with its own caption buttons.
+	if runtime.GOOS == "windows" {
+		windowOptions.Frameless = true
+	}
+
+	instance.Window.NewWithOptions(windowOptions)
+
+	return instance.Run()
+}

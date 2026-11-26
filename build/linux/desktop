@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Name=gouvern-ai
+Comment=Local-first cockpit for coding agents
+# The Exec line includes %u to pass the URL to the application
+Exec=/usr/local/bin/gouvern-ai %u
+Terminal=false
+Type=Application
+Icon=gouvern-ai
+Categories=Utility;
+StartupWMClass=gouvern-ai
+
+ 
