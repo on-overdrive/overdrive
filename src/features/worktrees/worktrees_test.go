@@ -132,3 +132,33 @@ func TestExcludeFromGitIsIdempotent(t *testing.T) {
 		t.Fatalf("exclude file:\n%s", content)
 	}
 }
+
+func TestRemoveIgnoresCopiedSharedFilesButKeepsRealChanges(t *testing.T) {
+	repository := gittest.NewRepository(t)
+	gittest.WriteFile(t, repository, ".env", "SECRET=1\n")
+	manager := NewManager()
+	ctx := context.Background()
+	create := func(title string) Worktree {
+		worktree, err := manager.Create(ctx, CreateRequest{
+			RepositoryPath: repository, BaseBranch: "main", Directory: t.TempDir(),
+			Title: title, StartPoint: StartPoint{Kind: StartPointKindBase}, SharedFiles: []string{".env"},
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return worktree
+	}
+
+	clean := create("Only shared files")
+	err := manager.Remove(ctx, RemoveRequest{RepositoryPath: repository, WorktreePath: clean.Path, SharedFiles: []string{".env"}})
+	if err != nil {
+		t.Fatalf("Remove() of a worktree holding only shared files = %v", err)
+	}
+
+	edited := create("Real change")
+	gittest.WriteFile(t, edited.Path, "README.md", "edited\n")
+	err = manager.Remove(ctx, RemoveRequest{RepositoryPath: repository, WorktreePath: edited.Path, SharedFiles: []string{".env"}})
+	if !failures.Is(err, failures.KindConflict) {
+		t.Fatalf("Remove() of an edited worktree = %v, want a conflict", err)
+	}
+}

@@ -198,7 +198,9 @@ func (orchestrator *Orchestrator) Delete(request DeleteRequest) error {
 	}
 
 	if task.WorktreePath != "" {
+		configuration, _ := orchestrator.dependencies.Projects.LoadConfiguration(project.Path)
 		err := orchestrator.dependencies.Worktrees.Remove(context.Background(), WorktreeRemoval{
+			SharedFiles:    configuration.Worktree.SharedFiles,
 			RepositoryPath: project.Path,
 			WorktreePath:   task.WorktreePath,
 			Branch:         task.Branch,

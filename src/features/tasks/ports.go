@@ -50,6 +50,7 @@ type WorktreeRemoval struct {
 	BaseBranch     string
 	DeleteBranch   bool
 	Force          bool
+	SharedFiles    []string
 }
 
 // WorktreeManager creates and removes worktrees.

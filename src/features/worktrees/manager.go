@@ -90,6 +90,9 @@ type RemoveRequest struct {
 	// Force removes a worktree with uncommitted changes and deletes a branch
 	// with commits missing from the base branch.
 	Force bool
+	// SharedFiles were copied into the worktree at its creation; they do not
+	// count as uncommitted changes.
+	SharedFiles []string
 }
 
 // Remove deletes the worktree and, when asked, its branch. Without force it
@@ -107,7 +110,7 @@ func (manager *Manager) Remove(ctx context.Context, request RemoveRequest) error
 
 	if _, err := os.Stat(request.WorktreePath); err == nil {
 		arguments := []string{"worktree", "remove", request.WorktreePath}
-		if request.Force {
+		if request.Force || onlySharedFilesChanged(ctx, request.WorktreePath, request.SharedFiles) {
 			arguments = []string{"worktree", "remove", "--force", request.WorktreePath}
 		}
 		if _, err := runner.Run(ctx, arguments...); err != nil {
@@ -187,6 +190,34 @@ func (manager *Manager) Branches(ctx context.Context, repositoryPath string) ([]
 		}
 	}
 	return branches, nil
+}
+
+// onlySharedFilesChanged reports whether the only differences of the
+// worktree are the shared files gouvern-ai copied into it.
+func onlySharedFilesChanged(ctx context.Context, worktreePath string, sharedFiles []string) bool {
+	output, err := gitcommand.NewRunner(worktreePath).Run(ctx, "-c", "core.quotePath=false", "status", "--porcelain=v1", "-z", "--untracked-files=all")
+	if err != nil {
+		return false
+	}
+	for _, entry := range strings.Split(output, "\x00") {
+		if len(entry) < 4 {
+			continue
+		}
+		if entry[:2] != "??" || !isSharedFile(entry[3:], sharedFiles) {
+			return false
+		}
+	}
+	return true
+}
+
+func isSharedFile(path string, sharedFiles []string) bool {
+	for _, shared := range sharedFiles {
+		cleaned := filepath.ToSlash(filepath.Clean(shared))
+		if path == cleaned || strings.HasPrefix(path, cleaned+"/") {
+			return true
+		}
+	}
+	return false
 }
 
 func worktreesDirectory(repositoryPath string, configured string) string {

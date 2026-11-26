@@ -68,14 +68,18 @@ func newServices() (*services, error) {
 	if err != nil {
 		return nil, err
 	}
+	// Agents installed through version managers are only on the PATH of the
+	// user's login shell.
+	executablelookup.LoadLoginShellPath(context.Background())
+	return newServicesAt(paths)
+}
+
+// newServicesAt wires the services over the files under paths.
+func newServicesAt(paths applicationpaths.Paths) (*services, error) {
 	connection, err := database.Open(paths.DatabaseFile())
 	if err != nil {
 		return nil, fmt.Errorf("opening the database: %w", err)
 	}
-
-	// Agents installed through version managers are only on the PATH of the
-	// user's login shell.
-	executablelookup.LoadLoginShellPath(context.Background())
 
 	bus := eventbus.New()
 	terminalManager := terminals.NewManager(bus)

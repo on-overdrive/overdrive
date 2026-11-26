@@ -1,0 +1,120 @@
+package app
+
+import (
+	"encoding/base64"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/gouvern-ai/gouvern-ai/src/domain"
+	"github.com/gouvern-ai/gouvern-ai/src/features/notifications"
+	"github.com/gouvern-ai/gouvern-ai/src/features/tasks"
+	"github.com/gouvern-ai/gouvern-ai/src/shared/applicationpaths"
+	"github.com/gouvern-ai/gouvern-ai/src/shared/gittest"
+)
+
+func waitUntil(t *testing.T, description string, condition func() bool) {
+	t.Helper()
+	deadline := time.Now().Add(10 * time.Second)
+	for !condition() {
+		if time.Now().After(deadline) {
+			t.Fatalf("timed out waiting for %s", description)
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+}
+
+// TestTaskLifecycle drives the wired services like the frontend does: add a
+// project, create a task running a custom agent in a real terminal, report a
+// hook, then delete the task and its worktree.
+func TestTaskLifecycle(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("the agent is a Unix shell command")
+	}
+	paths, err := applicationpaths.ResolveAt(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	featureServices, err := newServicesAt(paths)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer featureServices.shutdown()
+	if err := featureServices.hookListener.Start(); err != nil {
+		t.Fatal(err)
+	}
+
+	repository := gittest.NewRepository(t)
+	gittest.WriteFile(t, repository, ".env", "TOKEN=1\n")
+	gittest.WriteFile(t, repository, domain.ProjectConfigurationFileName, "worktree:\n  sharedFiles: [.env]\n")
+	project, err := featureServices.Projects.Add(repository)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	err = featureServices.Agents.SaveCustomAgents([]domain.CustomAgentDefinition{{
+		Identifier:  "echo",
+		DisplayName: "Echo",
+		Command:     []string{"/bin/sh", "-c", `echo "agent started in $PWD"; sleep 30`},
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	task, err := featureServices.Tasks.Create(tasks.CreateRequest{
+		ProjectID:          project.ID,
+		Title:              "Integration check",
+		ProviderIdentifier: "echo",
+		StartPoint:         tasks.StartPoint{Kind: "base"},
+		Notes:              "Keep it short.",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	agentTerminal := domain.AgentTerminalID(task.ID)
+	waitUntil(t, "the agent output", func() bool {
+		snapshot, err := featureServices.Terminals.Snapshot(agentTerminal)
+		if err != nil {
+			return false
+		}
+		output, _ := base64.StdEncoding.DecodeString(snapshot.Data)
+		return strings.Contains(string(output), "agent started in")
+	})
+
+	listed, _ := featureServices.Tasks.List()
+	created := listed[0]
+	if created.Branch != "integration-check" || created.Status != domain.TaskStatusIdle {
+		t.Fatalf("task = %+v", created)
+	}
+	if content, _ := os.ReadFile(filepath.Join(created.WorktreePath, ".env")); string(content) != "TOKEN=1\n" {
+		t.Fatalf("the shared .env was not copied: %q", content)
+	}
+	if context, _ := os.ReadFile(filepath.Join(created.WorktreePath, ".gouvern-ai", "context.md")); !strings.Contains(string(context), "Keep it short.") {
+		t.Fatalf("context file = %q", context)
+	}
+
+	for name, value := range featureServices.hookListener.Environment(task.ID) {
+		t.Setenv(name, value)
+	}
+	if err := notifications.SendHookReport("needsInput", nil, nil); err != nil {
+		t.Fatal(err)
+	}
+	waitUntil(t, "the hook status", func() bool {
+		listed, _ := featureServices.Tasks.List()
+		return listed[0].Status == domain.TaskStatusWaitingForInput
+	})
+
+	if err := featureServices.Tasks.Stop(task.ID); err != nil {
+		t.Fatal(err)
+	}
+	if err := featureServices.Tasks.Delete(tasks.DeleteRequest{TaskID: task.ID, DeleteBranch: true}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(created.WorktreePath); !os.IsNotExist(err) {
+		t.Fatalf("the worktree still exists: %v", err)
+	}
+}
