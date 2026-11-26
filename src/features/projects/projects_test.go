@@ -1,6 +1,7 @@
 package projects
 
 import (
+	"path/filepath"
 	"testing"
 
 	"github.com/overdrive-app/overdrive/src/shared/database"
@@ -15,7 +16,7 @@ func newTestService(t *testing.T) *Service {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { connection.Close() })
-	return NewService(NewRepository(connection))
+	return NewService(NewRepository(connection), discardingPublisher{})
 }
 
 func TestAddRegistersTheRepositoryRootOnce(t *testing.T) {
@@ -42,10 +43,51 @@ func TestAddRegistersTheRepositoryRootOnce(t *testing.T) {
 	}
 }
 
-func TestAddRefusesAFolderOutsideGit(t *testing.T) {
+type discardingPublisher struct{}
+
+func (discardingPublisher) Publish(string, any) {}
+
+func TestAddRegistersAFolderOutsideGitWithoutWorktrees(t *testing.T) {
 	service := newTestService(t)
-	if _, err := service.Add(t.TempDir()); !failures.Is(err, failures.KindInvalidInput) {
-		t.Fatalf("Add() error = %v, want invalid input", err)
+	project, err := service.Add(t.TempDir())
+	if err != nil {
+		t.Fatalf("Add() error = %v", err)
+	}
+	if project.GitRepository || project.BaseBranch != "" {
+		t.Fatalf("Add() = %+v, want a plain folder", project)
+	}
+	if _, err := service.Add(project.Path + "/missing"); !failures.Is(err, failures.KindNotFound) {
+		t.Fatalf("Add() of a missing folder = %v, want not found", err)
+	}
+}
+
+func TestCloneRegistersTheClonedRepository(t *testing.T) {
+	service := newTestService(t)
+	origin := gittest.NewRepository(t)
+	parent := t.TempDir()
+
+	project, err := service.Clone(origin, parent)
+	if err != nil {
+		t.Fatalf("Clone() error = %v", err)
+	}
+	if !project.GitRepository || project.Name != filepath.Base(origin) {
+		t.Fatalf("Clone() = %+v", project)
+	}
+	if _, err := service.Clone(origin, parent); !failures.Is(err, failures.KindConflict) {
+		t.Fatalf("second Clone() = %v, want a conflict", err)
+	}
+}
+
+func TestRepositoryNameOf(t *testing.T) {
+	cases := map[string]string{
+		"git@github.com:owner/tool.git":  "tool",
+		"https://github.com/owner/tool/": "tool",
+		"https://host/group/sub/tool":    "tool",
+	}
+	for url, expected := range cases {
+		if name := RepositoryNameOf(url); name != expected {
+			t.Errorf("RepositoryNameOf(%q) = %q, want %q", url, name, expected)
+		}
 	}
 }
 

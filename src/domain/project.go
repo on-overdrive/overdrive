@@ -5,13 +5,15 @@ import (
 	"time"
 )
 
-// Project is a git repository registered in overdrive.
+// Project is a folder registered in Overdrive, usually a git repository.
+// A folder outside git still runs agents and terminals, without worktrees.
 type Project struct {
-	ID         string    `json:"id"`
-	Name       string    `json:"name"`
-	Path       string    `json:"path"`
-	BaseBranch string    `json:"baseBranch"`
-	CreatedAt  time.Time `json:"createdAt"`
+	ID            string    `json:"id"`
+	Name          string    `json:"name"`
+	Path          string    `json:"path"`
+	BaseBranch    string    `json:"baseBranch"`
+	GitRepository bool      `json:"gitRepository"`
+	CreatedAt     time.Time `json:"createdAt"`
 }
 
 // ProjectConfiguration is read from the optional overdrive.yaml file at the
@@ -41,7 +43,7 @@ func (project Project) Validate() error {
 	if strings.TrimSpace(project.Path) == "" {
 		return errEmptyField("project path")
 	}
-	if strings.TrimSpace(project.BaseBranch) == "" {
+	if project.GitRepository && strings.TrimSpace(project.BaseBranch) == "" {
 		return errEmptyField("project base branch")
 	}
 	return nil

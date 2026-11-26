@@ -19,6 +19,14 @@ func setupCommand(script string) []string {
 	return []string{executablelookup.DefaultShell(), "-l", "-c", script}
 }
 
+// shellLayout shows one shell, for a main workspace without an agent yet.
+func shellLayout(taskID string) domain.TerminalLayout {
+	return domain.TerminalLayout{
+		TaskID: taskID,
+		Root:   domain.LayoutNode{Kind: domain.LayoutNodeKindPane, PaneID: domain.NewIdentifier(), Role: domain.TerminalRoleShell},
+	}
+}
+
 // setupLayout shows the setup script under the agent.
 func setupLayout(taskID string) domain.TerminalLayout {
 	return domain.TerminalLayout{

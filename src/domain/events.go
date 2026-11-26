@@ -14,6 +14,8 @@ const (
 	EventThemesChanged            = "themes:changed"
 	EventNotificationOpened       = "notification:opened"
 	EventUsageChanged             = "usage:changed"
+	EventProjectAdded             = "project:added"
+	EventProjectRemoving          = "project:removing"
 	EventPluginsChanged           = "plugins:changed"
 )
 
@@ -88,3 +90,8 @@ type ThemesChangedEvent struct{}
 
 // PluginsChangedEvent tells that plugins were loaded, enabled or disabled.
 type PluginsChangedEvent struct{}
+
+// ProjectEvent names the project a project event is about.
+type ProjectEvent struct {
+	ProjectID string `json:"projectId"`
+}

@@ -13,6 +13,7 @@ import (
 
 // ProjectSource finds projects and their configuration.
 type ProjectSource interface {
+	List() ([]domain.Project, error)
 	Find(projectID string) (domain.Project, error)
 	LoadConfiguration(repositoryPath string) (domain.ProjectConfiguration, error)
 }

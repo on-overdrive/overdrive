@@ -20,6 +20,10 @@ type projectSource struct {
 	repository *projects.Repository
 }
 
+func (source projectSource) List() ([]domain.Project, error) {
+	return source.repository.List()
+}
+
 func (source projectSource) Find(projectID string) (domain.Project, error) {
 	return source.repository.Find(projectID)
 }

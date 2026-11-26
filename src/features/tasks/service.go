@@ -28,6 +28,12 @@ func (service *Service) Start(taskID string) error {
 	return service.orchestrator.Start(taskID)
 }
 
+// StartWith runs an agent of the given provider in a workspace, such as a
+// first agent in the main workspace of a project.
+func (service *Service) StartWith(taskID string, providerIdentifier string) error {
+	return service.orchestrator.StartWith(taskID, providerIdentifier)
+}
+
 // Resume continues the last agent session of a task.
 func (service *Service) Resume(taskID string) error {
 	return service.orchestrator.Resume(taskID)

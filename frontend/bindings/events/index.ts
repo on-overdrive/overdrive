@@ -24,6 +24,16 @@ export const NotificationOpened = "notification:opened";
 export const PluginsChanged = "plugins:changed";
 
 /**
+ * Name of the custom event "project:added".
+ */
+export const ProjectAdded = "project:added";
+
+/**
+ * Name of the custom event "project:removing".
+ */
+export const ProjectRemoving = "project:removing";
+
+/**
  * Name of the custom event "session:changed".
  */
 export const SessionChanged = "session:changed";

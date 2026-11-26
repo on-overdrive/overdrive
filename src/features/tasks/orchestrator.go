@@ -67,11 +67,15 @@ func (orchestrator *Orchestrator) Create(request CreateRequest) (domain.Task, er
 	if err != nil {
 		return domain.Task{}, err
 	}
+	if !project.GitRepository {
+		return domain.Task{}, failures.New(failures.KindConflict, project.Name+" is not a git repository: worktrees are not available")
+	}
 
 	now := time.Now()
 	task := domain.Task{
 		ID:                       domain.NewIdentifier(),
 		ProjectID:                project.ID,
+		Kind:                     domain.TaskKindWorktree,
 		Title:                    strings.TrimSpace(request.Title),
 		ProviderIdentifier:       request.ProviderIdentifier,
 		ContextProfileIdentifier: request.ContextProfileIdentifier,
@@ -194,6 +198,9 @@ func (orchestrator *Orchestrator) Delete(request DeleteRequest) error {
 	if err != nil {
 		return err
 	}
+	if task.IsMain() {
+		return failures.New(failures.KindConflict, "the main workspace goes with its project: remove the project instead")
+	}
 	project, err := orchestrator.dependencies.Projects.Find(task.ProjectID)
 	if err != nil {
 		return err
@@ -266,9 +273,13 @@ func (orchestrator *Orchestrator) SetStatus(taskID string, status domain.TaskSta
 	orchestrator.publishTask(task)
 }
 
-// RecoverAfterRestart marks the tasks whose agent ran when the application
-// stopped: their agent is gone and can be resumed.
+// RecoverAfterRestart gives every project its main workspace and marks the
+// tasks whose agent ran when the application stopped: their agent is gone
+// and can be resumed.
 func (orchestrator *Orchestrator) RecoverAfterRestart() error {
+	if err := orchestrator.EnsureMainWorkspaces(); err != nil {
+		return err
+	}
 	tasks, err := orchestrator.dependencies.Repository.List()
 	if err != nil {
 		return err
@@ -324,4 +335,96 @@ func readableError(err error) string {
 		return failure.Message
 	}
 	return err.Error()
+}
+
+// mainWorkspaceTitle names the main workspace when the folder has no branch.
+const mainWorkspaceTitle = "main"
+
+// EnsureMainWorkspaces gives every project its main workspace.
+func (orchestrator *Orchestrator) EnsureMainWorkspaces() error {
+	projects, err := orchestrator.dependencies.Projects.List()
+	if err != nil {
+		return err
+	}
+	for _, project := range projects {
+		if err := orchestrator.EnsureMainWorkspace(project.ID); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// EnsureMainWorkspace creates the workspace of the project folder itself,
+// showing a shell, unless it exists.
+func (orchestrator *Orchestrator) EnsureMainWorkspace(projectID string) error {
+	if _, found, err := orchestrator.dependencies.Repository.MainOf(projectID); err != nil || found {
+		return err
+	}
+	project, err := orchestrator.dependencies.Projects.Find(projectID)
+	if err != nil {
+		return err
+	}
+	title := project.BaseBranch
+	if title == "" {
+		title = mainWorkspaceTitle
+	}
+	now := time.Now()
+	task := domain.Task{
+		ID:           domain.NewIdentifier(),
+		ProjectID:    project.ID,
+		Kind:         domain.TaskKindMain,
+		Title:        title,
+		Branch:       project.BaseBranch,
+		WorktreePath: project.Path,
+		StartPoint:   project.BaseBranch,
+		Status:       domain.TaskStatusIdle,
+		CreatedAt:    now,
+		UpdatedAt:    now,
+	}
+	if err := orchestrator.dependencies.Repository.Save(task); err != nil {
+		return err
+	}
+	if err := orchestrator.dependencies.Layouts.Save(shellLayout(task.ID)); err != nil {
+		return err
+	}
+	orchestrator.publishTask(task)
+	return nil
+}
+
+// CloseProjectTerminals stops the processes of the tasks of a project about
+// to be removed.
+func (orchestrator *Orchestrator) CloseProjectTerminals(projectID string) {
+	tasks, err := orchestrator.dependencies.Repository.List()
+	if err != nil {
+		return
+	}
+	for _, task := range tasks {
+		if task.ProjectID == projectID {
+			orchestrator.dependencies.Terminals.CloseTask(task.ID)
+		}
+	}
+}
+
+// StartWith runs an agent of the given provider in a task, replacing its
+// provider when the agent is not running. An empty provider keeps the
+// current one.
+func (orchestrator *Orchestrator) StartWith(taskID string, providerIdentifier string) error {
+	if providerIdentifier != "" {
+		if orchestrator.dependencies.Terminals.IsRunning(domain.AgentTerminalID(taskID)) {
+			return failures.New(failures.KindConflict, "an agent already runs in this workspace")
+		}
+		task, err := orchestrator.dependencies.Repository.Find(taskID)
+		if err != nil {
+			return err
+		}
+		if task.ProviderIdentifier != providerIdentifier {
+			task.ProviderIdentifier = providerIdentifier
+			task.UpdatedAt = time.Now()
+			if err := orchestrator.dependencies.Repository.Save(task); err != nil {
+				return err
+			}
+			orchestrator.publishTask(task)
+		}
+	}
+	return orchestrator.Start(taskID)
 }

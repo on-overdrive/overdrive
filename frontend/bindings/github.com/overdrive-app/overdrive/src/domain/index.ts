@@ -8,6 +8,7 @@ export {
     FileChangeStatus,
     LayoutNodeKind,
     SplitDirection,
+    TaskKind,
     TaskStatus,
     TerminalRole,
     WorktreeCreationStep
@@ -28,6 +29,7 @@ export type {
     PluginsChangedEvent,
     Project,
     ProjectConfiguration,
+    ProjectEvent,
     Task,
     TaskContext,
     TaskRemovedEvent,

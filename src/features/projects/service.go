@@ -1,24 +1,33 @@
-// Package projects registers the git repositories overdrive works on.
+// Package projects registers the folders Overdrive works on, git
+// repositories or plain folders, and clones repositories.
 package projects
 
 import (
 	"context"
+	"os"
 	"path/filepath"
 	"strings"
 	"time"
 
 	"github.com/overdrive-app/overdrive/src/domain"
+	"github.com/overdrive-app/overdrive/src/shared/eventbus"
 	"github.com/overdrive-app/overdrive/src/shared/failures"
+	"github.com/overdrive-app/overdrive/src/shared/gitcommand"
 )
 
-// Service lets the frontend add, list and remove projects.
+// cloneTimeout bounds a clone, which downloads the whole history.
+const cloneTimeout = 15 * time.Minute
+
+// Service lets the frontend add, clone, list and remove projects.
 type Service struct {
 	repository *Repository
+	publisher  eventbus.Publisher
 }
 
-// NewService returns the projects service.
-func NewService(repository *Repository) *Service {
-	return &Service{repository: repository}
+// NewService returns the projects service. It announces added and removed
+// projects so the tasks feature keeps their main workspace.
+func NewService(repository *Repository, publisher eventbus.Publisher) *Service {
+	return &Service{repository: repository, publisher: publisher}
 }
 
 // List returns every project.
@@ -26,33 +35,67 @@ func (service *Service) List() ([]domain.Project, error) {
 	return service.repository.List()
 }
 
-// Add registers the repository holding the path. Adding the same repository
-// twice returns the existing project.
+// Add registers a folder. Inside a git repository, the repository root is
+// registered; any other folder is registered as is, without worktrees.
+// Adding the same folder twice returns the existing project.
 func (service *Service) Add(path string) (domain.Project, error) {
 	if strings.TrimSpace(path) == "" {
 		return domain.Project{}, failures.New(failures.KindInvalidInput, "choose a folder")
 	}
-	ctx := context.Background()
-
-	root, err := repositoryRoot(ctx, path)
+	folder, err := filepath.Abs(path)
 	if err != nil {
-		return domain.Project{}, err
+		return domain.Project{}, failures.Wrap(failures.KindInvalidInput, "invalid folder "+path, err)
 	}
-	if existing, found, err := service.repository.FindByPath(root); err != nil || found {
-		return existing, err
+	if information, err := os.Stat(folder); err != nil || !information.IsDir() {
+		return domain.Project{}, failures.New(failures.KindNotFound, folder+" is not a folder")
 	}
 
-	project := domain.Project{
-		ID:         domain.NewIdentifier(),
-		Name:       filepath.Base(root),
-		Path:       root,
-		BaseBranch: detectBaseBranch(ctx, root),
-		CreatedAt:  time.Now(),
+	ctx := context.Background()
+	project := domain.Project{ID: domain.NewIdentifier(), CreatedAt: time.Now()}
+	if root, err := repositoryRoot(ctx, folder); err == nil {
+		project.Path = root
+		project.GitRepository = true
+		project.BaseBranch = detectBaseBranch(ctx, root)
+	} else {
+		project.Path = resolveLinks(folder)
+	}
+	project.Name = filepath.Base(project.Path)
+
+	if existing, found, err := service.repository.FindByPath(project.Path); err != nil || found {
+		return existing, err
 	}
 	if err := project.Validate(); err != nil {
 		return domain.Project{}, err
 	}
-	return project, service.repository.Save(project)
+	if err := service.repository.Save(project); err != nil {
+		return domain.Project{}, err
+	}
+	service.publisher.Publish(domain.EventProjectAdded, domain.ProjectEvent{ProjectID: project.ID})
+	return project, nil
+}
+
+// Clone clones a repository into a new folder of the parent folder, named
+// after the repository, and registers it.
+func (service *Service) Clone(url string, parentFolder string) (domain.Project, error) {
+	url = strings.TrimSpace(url)
+	if url == "" {
+		return domain.Project{}, failures.New(failures.KindInvalidInput, "enter the address of the repository")
+	}
+	name := RepositoryNameOf(url)
+	if name == "" {
+		return domain.Project{}, failures.New(failures.KindInvalidInput, "cannot name a folder after "+url)
+	}
+	destination := filepath.Join(parentFolder, name)
+	if _, err := os.Stat(destination); err == nil {
+		return domain.Project{}, failures.New(failures.KindConflict, destination+" already exists")
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), cloneTimeout)
+	defer cancel()
+	if _, err := gitcommand.NewRunner(parentFolder).Run(ctx, "clone", "--", url, destination); err != nil {
+		return domain.Project{}, failures.Wrap(failures.KindGitFailed, "the clone failed", err)
+	}
+	return service.Add(destination)
 }
 
 // SetBaseBranch changes the branch new tasks of the project start from.
@@ -68,8 +111,10 @@ func (service *Service) SetBaseBranch(projectID string, branch string) (domain.P
 	return project, service.repository.Save(project)
 }
 
-// Remove forgets a project. Its worktrees stay on disk.
+// Remove forgets a project and its tasks. Its folder and worktrees stay on
+// disk.
 func (service *Service) Remove(projectID string) error {
+	service.publisher.Publish(domain.EventProjectRemoving, domain.ProjectEvent{ProjectID: projectID})
 	return service.repository.Delete(projectID)
 }
 
@@ -80,4 +125,22 @@ func (service *Service) Configuration(projectID string) (domain.ProjectConfigura
 		return domain.ProjectConfiguration{}, err
 	}
 	return LoadConfiguration(project.Path)
+}
+
+// RepositoryNameOf derives the folder name of a clone from its address:
+// "git@github.com:owner/tool.git" and "https://host/owner/tool" give "tool".
+func RepositoryNameOf(url string) string {
+	trimmed := strings.TrimRight(strings.TrimSpace(url), "/")
+	trimmed = strings.TrimSuffix(trimmed, ".git")
+	if index := strings.LastIndexAny(trimmed, "/:"); index >= 0 {
+		trimmed = trimmed[index+1:]
+	}
+	return trimmed
+}
+
+func resolveLinks(folder string) string {
+	if resolved, err := filepath.EvalSymlinks(folder); err == nil {
+		return resolved
+	}
+	return folder
 }

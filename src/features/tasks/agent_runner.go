@@ -57,6 +57,9 @@ func (orchestrator *Orchestrator) runAgent(taskID string, resume bool) error {
 	if task.WorktreePath == "" {
 		return failures.New(failures.KindConflict, "the worktree of the task is not ready")
 	}
+	if task.ProviderIdentifier == "" {
+		return failures.New(failures.KindInvalidInput, "choose an agent for this workspace")
+	}
 	project, err := orchestrator.dependencies.Projects.Find(task.ProjectID)
 	if err != nil {
 		return err
@@ -150,6 +153,9 @@ func (orchestrator *Orchestrator) writeContext(task domain.Task, project domain.
 // writeGeneratedFiles writes the files a provider needs, such as an OpenCode
 // plugin, and keeps them out of git.
 func (orchestrator *Orchestrator) writeGeneratedFiles(task domain.Task, project domain.Project, files []GeneratedFile) error {
+	if project.GitRepository {
+		_ = orchestrator.dependencies.Worktrees.ExcludeFromGit(context.Background(), project.Path, orchestrator.dependencies.Contexts.ContextDirectory()+"/")
+	}
 	for _, file := range files {
 		if err := os.MkdirAll(filepath.Dir(file.Path), 0o755); err != nil {
 			return err
@@ -157,7 +163,7 @@ func (orchestrator *Orchestrator) writeGeneratedFiles(task domain.Task, project 
 		if err := os.WriteFile(file.Path, []byte(file.Content), 0o644); err != nil {
 			return err
 		}
-		if relative, err := filepath.Rel(task.WorktreePath, file.Path); err == nil {
+		if relative, err := filepath.Rel(task.WorktreePath, file.Path); err == nil && project.GitRepository {
 			_ = orchestrator.dependencies.Worktrees.ExcludeFromGit(context.Background(), project.Path, filepath.ToSlash(relative))
 		}
 	}

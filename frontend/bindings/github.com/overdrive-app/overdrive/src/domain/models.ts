@@ -235,13 +235,15 @@ export interface PluginsChangedEvent {
 }
 
 /**
- * Project is a git repository registered in overdrive.
+ * Project is a folder registered in Overdrive, usually a git repository.
+ * A folder outside git still runs agents and terminals, without worktrees.
  */
 export interface Project {
     "id": string;
     "name": string;
     "path": string;
     "baseBranch": string;
+    "gitRepository": boolean;
     "createdAt": string;
 }
 
@@ -251,6 +253,13 @@ export interface Project {
  */
 export interface ProjectConfiguration {
     "worktree": WorktreeConfiguration;
+}
+
+/**
+ * ProjectEvent names the project a project event is about.
+ */
+export interface ProjectEvent {
+    "projectId": string;
 }
 
 /**
@@ -271,12 +280,14 @@ export enum SplitDirection {
 };
 
 /**
- * Task is a unit of work: an agent working in its own worktree and branch,
- * with its own context.
+ * Task is a workspace: a folder with its terminals and at most one agent.
+ * The main workspace of a project is its folder; the others each have their
+ * own worktree and branch.
  */
 export interface Task {
     "id": string;
     "projectId": string;
+    "kind": TaskKind;
     "title": string;
     "branch": string;
     "worktreePath": string;
@@ -297,6 +308,29 @@ export interface TaskContext {
     "issueDescription": string;
     "pinnedFiles": string[] | null;
 }
+
+/**
+ * TaskKind tells where a task works.
+ */
+export enum TaskKind {
+    /**
+     * The Go zero value for the underlying type of the enum.
+     */
+    $zero = "",
+
+    /**
+     * Task kinds.
+     *
+     * TaskKindMain works in the project folder itself, on its current
+     * branch. Every project has exactly one.
+     */
+    TaskKindMain = "main",
+
+    /**
+     * TaskKindWorktree works in its own worktree and branch.
+     */
+    TaskKindWorktree = "worktree",
+};
 
 /**
  * TaskRemovedEvent tells that a task was deleted.

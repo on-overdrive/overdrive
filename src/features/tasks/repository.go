@@ -20,7 +20,7 @@ func NewRepository(connection *sql.DB) *Repository {
 	return &Repository{database: connection}
 }
 
-const taskColumns = `id, project_id, title, branch, worktree_path, start_point, provider_identifier, context_profile_identifier, status, created_at, updated_at`
+const taskColumns = `id, project_id, kind, title, branch, worktree_path, start_point, provider_identifier, context_profile_identifier, status, created_at, updated_at`
 
 // List returns every task, newest first.
 func (repository *Repository) List() ([]domain.Task, error) {
@@ -53,19 +53,28 @@ func (repository *Repository) Find(taskID string) (domain.Task, error) {
 // Save inserts or updates a task.
 func (repository *Repository) Save(task domain.Task) error {
 	_, err := repository.database.Exec(`
-		INSERT INTO tasks (`+taskColumns+`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+		INSERT INTO tasks (`+taskColumns+`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 		ON CONFLICT (id) DO UPDATE SET title = excluded.title, branch = excluded.branch,
 			worktree_path = excluded.worktree_path, start_point = excluded.start_point,
 			provider_identifier = excluded.provider_identifier,
 			context_profile_identifier = excluded.context_profile_identifier,
 			status = excluded.status, updated_at = excluded.updated_at`,
-		task.ID, task.ProjectID, task.Title, task.Branch, task.WorktreePath, task.StartPoint,
+		task.ID, task.ProjectID, string(task.Kind), task.Title, task.Branch, task.WorktreePath, task.StartPoint,
 		task.ProviderIdentifier, task.ContextProfileIdentifier, string(task.Status),
 		database.FormatTime(task.CreatedAt), database.FormatTime(task.UpdatedAt))
 	if err != nil {
 		return fmt.Errorf("saving task %s: %w", task.Title, err)
 	}
 	return nil
+}
+
+// MainOf returns the main workspace of a project, and whether it exists.
+func (repository *Repository) MainOf(projectID string) (domain.Task, bool, error) {
+	task, err := scanTask(repository.database.QueryRow(`SELECT `+taskColumns+` FROM tasks WHERE project_id = ? AND kind = ?`, projectID, string(domain.TaskKindMain)))
+	if errors.Is(err, sql.ErrNoRows) {
+		return domain.Task{}, false, nil
+	}
+	return task, err == nil, err
 }
 
 // Delete removes a task and its context, sessions and layout.
@@ -80,12 +89,13 @@ type scanner interface {
 
 func scanTask(row scanner) (domain.Task, error) {
 	var task domain.Task
-	var status, createdAt, updatedAt string
-	err := row.Scan(&task.ID, &task.ProjectID, &task.Title, &task.Branch, &task.WorktreePath, &task.StartPoint,
+	var kind, status, createdAt, updatedAt string
+	err := row.Scan(&task.ID, &task.ProjectID, &kind, &task.Title, &task.Branch, &task.WorktreePath, &task.StartPoint,
 		&task.ProviderIdentifier, &task.ContextProfileIdentifier, &status, &createdAt, &updatedAt)
 	if err != nil {
 		return domain.Task{}, err
 	}
+	task.Kind = domain.TaskKind(kind)
 	task.Status = domain.TaskStatus(status)
 	task.CreatedAt = database.ParseTime(createdAt)
 	task.UpdatedAt = database.ParseTime(updatedAt)

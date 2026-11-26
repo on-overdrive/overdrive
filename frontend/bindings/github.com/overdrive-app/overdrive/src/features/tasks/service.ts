@@ -69,6 +69,14 @@ export function Start(taskID: string): $CancellablePromise<void> {
 }
 
 /**
+ * StartWith runs an agent of the given provider in a workspace, such as a
+ * first agent in the main workspace of a project.
+ */
+export function StartWith(taskID: string, providerIdentifier: string): $CancellablePromise<void> {
+    return $Call.ByID(3657955890, taskID, providerIdentifier);
+}
+
+/**
  * Stop ends the agent of a task.
  */
 export function Stop(taskID: string): $CancellablePromise<void> {

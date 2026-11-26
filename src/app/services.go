@@ -124,6 +124,16 @@ func newServicesAt(paths applicationpaths.Paths) (*services, error) {
 		HookExecutable: hookExecutable(),
 	})
 	hookListener.SetSink(orchestrator)
+	bus.Subscribe(domain.EventProjectAdded, func(event eventbus.Event) {
+		if project, ok := event.Payload.(domain.ProjectEvent); ok {
+			_ = orchestrator.EnsureMainWorkspace(project.ProjectID)
+		}
+	})
+	bus.Subscribe(domain.EventProjectRemoving, func(event eventbus.Event) {
+		if project, ok := event.Payload.(domain.ProjectEvent); ok {
+			orchestrator.CloseProjectTerminals(project.ProjectID)
+		}
+	})
 	usageTracker := usage.NewTracker(bus)
 	hookListener.SetUsageSink(usageTracker)
 	activityDetector.SetSink(orchestrator)
@@ -153,7 +163,7 @@ func newServicesAt(paths applicationpaths.Paths) (*services, error) {
 		changeWatcher:    changeWatcher,
 
 		Terminals:     terminals.NewService(terminalManager),
-		Projects:      projects.NewService(projectRepository),
+		Projects:      projects.NewService(projectRepository, bus),
 		Worktrees:     worktrees.NewService(gitWorktrees),
 		Agents:        agents.NewService(agentRegistry, settingsRepository, newCustomProvider),
 		Tasks:         tasks.NewService(orchestrator, taskRepository),

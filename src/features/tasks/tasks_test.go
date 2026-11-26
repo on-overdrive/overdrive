@@ -17,6 +17,9 @@ type fakeProjects struct {
 }
 
 func (fake fakeProjects) Find(string) (domain.Project, error) { return fake.project, nil }
+func (fake fakeProjects) List() ([]domain.Project, error) {
+	return []domain.Project{fake.project}, nil
+}
 func (fake fakeProjects) LoadConfiguration(string) (domain.ProjectConfiguration, error) {
 	return fake.configuration, nil
 }
@@ -179,7 +182,7 @@ func newTestEnvironment(t *testing.T, configuration domain.ProjectConfiguration)
 	}
 	t.Cleanup(func() { connection.Close() })
 
-	project := domain.Project{ID: "project", Name: "demo", Path: t.TempDir(), BaseBranch: "main", CreatedAt: time.Now()}
+	project := domain.Project{ID: "project", Name: "demo", Path: t.TempDir(), BaseBranch: "main", GitRepository: true, CreatedAt: time.Now()}
 	if _, err := connection.Exec(`INSERT INTO projects (id, name, path, base_branch, created_at) VALUES (?, ?, ?, ?, ?)`,
 		project.ID, project.Name, project.Path, project.BaseBranch, database.FormatTime(project.CreatedAt)); err != nil {
 		t.Fatal(err)
@@ -293,5 +296,38 @@ func TestRecoverAfterRestart(t *testing.T) {
 	saved, _ := environment.repository.Find(task.ID)
 	if saved.Status != domain.TaskStatusIdle {
 		t.Fatalf("status = %s, want idle", saved.Status)
+	}
+}
+
+func TestMainWorkspaceIsCreatedOnceAndCannotBeDeleted(t *testing.T) {
+	environment := newTestEnvironment(t, domain.ProjectConfiguration{})
+	for range 2 {
+		if err := environment.orchestrator.EnsureMainWorkspaces(); err != nil {
+			t.Fatal(err)
+		}
+	}
+	main, found, err := environment.repository.MainOf("project")
+	if err != nil || !found || main.Branch != "main" || main.ProviderIdentifier != "" {
+		t.Fatalf("main workspace = %+v, %v, %v", main, found, err)
+	}
+	tasks, _ := environment.repository.List()
+	if len(tasks) != 1 {
+		t.Fatalf("found %d tasks, want one main workspace", len(tasks))
+	}
+	if err := environment.orchestrator.Delete(DeleteRequest{TaskID: main.ID}); err == nil {
+		t.Fatal("deleting the main workspace must fail")
+	}
+	if err := environment.orchestrator.Start(main.ID); err == nil {
+		t.Fatal("starting an agent without a provider must fail")
+	}
+
+	if err := environment.orchestrator.StartWith(main.ID, "claude-code"); err != nil {
+		t.Fatal(err)
+	}
+	if !environment.terminals.IsRunning(domain.AgentTerminalID(main.ID)) {
+		t.Fatal("the agent did not start in the main workspace")
+	}
+	if err := environment.orchestrator.StartWith(main.ID, "codex"); err == nil {
+		t.Fatal("replacing a running agent must fail")
 	}
 }
