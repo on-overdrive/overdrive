@@ -30,7 +30,7 @@ import { KeyboardHint } from '@shared/keyboard-hint';
     } @else {
       <app-empty-state
         icon="folder"
-        title="Welcome to gouvern-ai"
+        title="Welcome to overdrive"
         description="Add a git repository from the sidebar, then start tasks: each one runs an agent in its own worktree."
       />
     }

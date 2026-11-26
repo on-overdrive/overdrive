@@ -1,6 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 
-const SIDE_PANEL_STORAGE_KEY = 'gouvern-ai.side-panel';
+const SIDE_PANEL_STORAGE_KEY = 'overdrive.side-panel';
 
 /** Side panel tabs. */
 export type SidePanelTab = 'changes' | 'commit' | 'context' | 'sessions';

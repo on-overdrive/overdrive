@@ -1,6 +1,6 @@
 package domain
 
-import "github.com/gouvern-ai/gouvern-ai/src/shared/failures"
+import "github.com/overdrive-app/overdrive/src/shared/failures"
 
 func errEmptyField(field string) error {
 	return failures.New(failures.KindInvalidInput, field+" must not be empty")

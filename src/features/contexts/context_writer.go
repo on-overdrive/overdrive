@@ -6,12 +6,12 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/gouvern-ai/gouvern-ai/src/domain"
+	"github.com/overdrive-app/overdrive/src/domain"
 )
 
 // ContextDirectory is the directory of the worktree holding the files
-// gouvern-ai writes for the agent. It is excluded from git.
-const ContextDirectory = ".gouvern-ai"
+// overdrive writes for the agent. It is excluded from git.
+const ContextDirectory = ".overdrive"
 
 const contextFileName = "context.md"
 

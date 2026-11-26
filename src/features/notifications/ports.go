@@ -3,7 +3,7 @@
 // a question, a finished turn or a failure.
 package notifications
 
-import "github.com/gouvern-ai/gouvern-ai/src/domain"
+import "github.com/overdrive-app/overdrive/src/domain"
 
 // StatusSink receives the statuses the hooks and the detector infer; the
 // tasks orchestrator implements it.

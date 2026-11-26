@@ -8,13 +8,13 @@
   IgnorableNamespaces="uap3">
   
   <Identity 
-    Name="com.clementherve.gouvernai"
+    Name="com.clementherve.overdrive"
     Publisher="CN=Clement Herve"
     Version="0.1.0.0"
     ProcessorArchitecture="arm64" />
   
   <Properties>
-    <DisplayName>gouvern-ai</DisplayName>
+    <DisplayName>overdrive</DisplayName>
     <PublisherDisplayName>Clement Herve</PublisherDisplayName>
     <Description>Local-first cockpit for coding agents</Description>
     <Logo>Assets\StoreLogo.png</Logo>
@@ -29,9 +29,9 @@
   </Resources>
   
   <Applications>
-    <Application Id="com.clementherve.gouvernai" Executable="gouvern-ai" EntryPoint="Windows.FullTrustApplication">
+    <Application Id="com.clementherve.overdrive" Executable="overdrive" EntryPoint="Windows.FullTrustApplication">
       <uap:VisualElements
-        DisplayName="gouvern-ai"
+        DisplayName="overdrive"
         Description="Local-first cockpit for coding agents"
         BackgroundColor="transparent"
         Square150x150Logo="Assets\Square150x150Logo.png"
@@ -41,7 +41,7 @@
       </uap:VisualElements>
       
       <Extensions>
-        <desktop:Extension Category="windows.fullTrustProcess" Executable="gouvern-ai" />
+        <desktop:Extension Category="windows.fullTrustProcess" Executable="overdrive" />
         
         
       </Extensions>

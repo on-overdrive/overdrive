@@ -7,13 +7,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/gouvern-ai/gouvern-ai/src/features/agents"
+	"github.com/overdrive-app/overdrive/src/features/agents"
 )
 
 func TestLaunchSetsTheNotifyProgram(t *testing.T) {
-	launch, _ := New().Launch(agents.LaunchRequest{HookExecutable: `/opt/gouvern-ai`, ContextFile: "/work/.gouvern-ai/context.md"})
+	launch, _ := New().Launch(agents.LaunchRequest{HookExecutable: `/opt/overdrive`, ContextFile: "/work/.overdrive/context.md"})
 
-	expected := []string{"codex", "-c", `notify=["/opt/gouvern-ai","hook","turnCompleted"]`, agents.ContextPrompt("/work/.gouvern-ai/context.md")}
+	expected := []string{"codex", "-c", `notify=["/opt/overdrive","hook","turnCompleted"]`, agents.ContextPrompt("/work/.overdrive/context.md")}
 	if strings.Join(launch.Arguments, "\n") != strings.Join(expected, "\n") {
 		t.Fatalf("arguments = %q, want %q", launch.Arguments, expected)
 	}

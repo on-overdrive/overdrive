@@ -9,7 +9,7 @@ import (
 	"sync"
 
 	"github.com/aymanbagabas/go-pty"
-	"github.com/gouvern-ai/gouvern-ai/src/shared/executablelookup"
+	"github.com/overdrive-app/overdrive/src/shared/executablelookup"
 )
 
 const readBufferSize = 32 * 1024

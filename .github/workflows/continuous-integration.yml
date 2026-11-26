@@ -56,6 +56,6 @@ jobs:
         working-directory: frontend
         run: npm ci && npm run build
       - name: Build Linux binary
-        run: GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -tags "production,purego" -o /tmp/gouvern-ai-linux .
+        run: GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -tags "production,purego" -o /tmp/overdrive-linux .
       - name: Build Windows binary
-        run: GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -tags production -o /tmp/gouvern-ai-windows.exe .
+        run: GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -tags production -o /tmp/overdrive-windows.exe .

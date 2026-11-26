@@ -6,7 +6,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/gouvern-ai/gouvern-ai/src/domain"
+	"github.com/overdrive-app/overdrive/src/domain"
 )
 
 // TaskContextRepository stores the context of each task.

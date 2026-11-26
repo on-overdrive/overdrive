@@ -9,9 +9,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/gouvern-ai/gouvern-ai/src/domain"
-	"github.com/gouvern-ai/gouvern-ai/src/shared/failures"
-	"github.com/gouvern-ai/gouvern-ai/src/shared/gitcommand"
+	"github.com/overdrive-app/overdrive/src/domain"
+	"github.com/overdrive-app/overdrive/src/shared/failures"
+	"github.com/overdrive-app/overdrive/src/shared/gitcommand"
 )
 
 const defaultRemote = "origin"

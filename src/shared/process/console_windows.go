@@ -9,7 +9,7 @@ import (
 )
 
 // createNoWindow asks Windows to give the child process a console without a
-// window. gouvern-ai runs as a graphical application, so a console program started
+// window. overdrive runs as a graphical application, so a console program started
 // without the flag opens a console window of its own, which flashes over the
 // interface while the command runs.
 const createNoWindow = 0x08000000

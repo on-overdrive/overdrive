@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/gouvern-ai/gouvern-ai/src/domain"
+	"github.com/overdrive-app/overdrive/src/domain"
 )
 
 func TestParseProfileFile(t *testing.T) {

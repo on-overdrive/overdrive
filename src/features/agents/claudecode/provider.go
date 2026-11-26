@@ -6,8 +6,8 @@ import (
 	"encoding/json"
 	"time"
 
-	"github.com/gouvern-ai/gouvern-ai/src/domain"
-	"github.com/gouvern-ai/gouvern-ai/src/features/agents"
+	"github.com/overdrive-app/overdrive/src/domain"
+	"github.com/overdrive-app/overdrive/src/features/agents"
 )
 
 const (

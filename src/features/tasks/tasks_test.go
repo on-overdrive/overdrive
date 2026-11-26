@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/gouvern-ai/gouvern-ai/src/domain"
-	"github.com/gouvern-ai/gouvern-ai/src/shared/database"
+	"github.com/overdrive-app/overdrive/src/domain"
+	"github.com/overdrive-app/overdrive/src/shared/database"
 )
 
 type fakeProjects struct {
@@ -54,7 +54,7 @@ func (fake *fakeContexts) SaveTaskContext(taskContext domain.TaskContext) error 
 func (fake *fakeContexts) WriteContext(string, ContextRendering) (string, error) {
 	return "/context.md", nil
 }
-func (fake *fakeContexts) ContextDirectory() string { return ".gouvern-ai" }
+func (fake *fakeContexts) ContextDirectory() string { return ".overdrive" }
 
 type fakeAgents struct{}
 
@@ -135,7 +135,7 @@ func (fake *fakeLayouts) Save(layout domain.TerminalLayout) error {
 type fakeHooks struct{}
 
 func (fakeHooks) Environment(taskID string) map[string]string {
-	return map[string]string{"GOUVERN_AI_TASK_ID": taskID}
+	return map[string]string{"OVERDRIVE_TASK_ID": taskID}
 }
 
 type recordingPublisher struct {
@@ -202,7 +202,7 @@ func newTestEnvironment(t *testing.T, configuration domain.ProjectConfiguration)
 		Layouts:        environment.layouts,
 		Hooks:          fakeHooks{},
 		Publisher:      environment.publisher,
-		HookExecutable: "/bin/gouvern-ai",
+		HookExecutable: "/bin/overdrive",
 	})
 	return environment
 }
@@ -235,7 +235,7 @@ func TestCreatePreparesTheWorktreeAndStartsTheAgent(t *testing.T) {
 	if len(started) != 2 || started[0].Role != domain.TerminalRoleSetup || started[1].TerminalID != domain.AgentTerminalID(task.ID) {
 		t.Fatalf("started terminals = %+v, want the setup script then the agent", started)
 	}
-	if started[1].Environment["GOUVERN_AI_TASK_ID"] != task.ID {
+	if started[1].Environment["OVERDRIVE_TASK_ID"] != task.ID {
 		t.Fatalf("agent environment = %v, want the hook variables", started[1].Environment)
 	}
 	if len(environment.layouts.saved) != 1 {

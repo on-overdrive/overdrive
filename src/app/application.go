@@ -11,10 +11,10 @@ import (
 )
 
 const (
-	applicationName        = "gouvern-ai"
+	applicationName        = "overdrive"
 	applicationDescription = "Local-first cockpit for coding agents"
 
-	mainWindowTitle     = "gouvern-ai"
+	mainWindowTitle     = "overdrive"
 	mainWindowWidth     = 1440
 	mainWindowHeight    = 900
 	mainWindowMinWidth  = 960

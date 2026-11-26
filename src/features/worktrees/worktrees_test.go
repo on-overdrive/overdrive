@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/gouvern-ai/gouvern-ai/src/shared/failures"
-	"github.com/gouvern-ai/gouvern-ai/src/shared/gittest"
+	"github.com/overdrive-app/overdrive/src/shared/failures"
+	"github.com/overdrive-app/overdrive/src/shared/gittest"
 )
 
 func TestSlugify(t *testing.T) {
@@ -122,13 +122,13 @@ func TestExcludeFromGitIsIdempotent(t *testing.T) {
 	manager := NewManager()
 
 	for range 2 {
-		if err := manager.ExcludeFromGit(context.Background(), repository, ".gouvern-ai/"); err != nil {
+		if err := manager.ExcludeFromGit(context.Background(), repository, ".overdrive/"); err != nil {
 			t.Fatal(err)
 		}
 	}
 
 	content, _ := os.ReadFile(filepath.Join(repository, ".git", "info", "exclude"))
-	if strings.Count(string(content), ".gouvern-ai/") != 1 {
+	if strings.Count(string(content), ".overdrive/") != 1 {
 		t.Fatalf("exclude file:\n%s", content)
 	}
 }

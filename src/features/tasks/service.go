@@ -1,6 +1,6 @@
 package tasks
 
-import "github.com/gouvern-ai/gouvern-ai/src/domain"
+import "github.com/overdrive-app/overdrive/src/domain"
 
 // Service is the part of the orchestrator the frontend calls.
 type Service struct {

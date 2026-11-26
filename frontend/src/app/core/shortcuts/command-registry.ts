@@ -2,7 +2,7 @@ import { Injectable, signal } from '@angular/core';
 import type { IconName } from '@shared/icon';
 import { matchesShortcut } from './shortcut-format';
 
-const OVERRIDES_STORAGE_KEY = 'gouvern-ai.keybindings';
+const OVERRIDES_STORAGE_KEY = 'overdrive.keybindings';
 
 /** An action the user can run from the palette or a shortcut. */
 export interface Command {

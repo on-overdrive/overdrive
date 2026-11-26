@@ -11,9 +11,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/gouvern-ai/gouvern-ai/src/domain"
-	"github.com/gouvern-ai/gouvern-ai/src/shared/eventbus"
-	"github.com/gouvern-ai/gouvern-ai/src/shared/gitcommand"
+	"github.com/overdrive-app/overdrive/src/domain"
+	"github.com/overdrive-app/overdrive/src/shared/eventbus"
+	"github.com/overdrive-app/overdrive/src/shared/gitcommand"
 )
 
 // pollInterval is how often a watched worktree is checked. Polling git is

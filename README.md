@@ -1,4 +1,4 @@
-# gouvern-ai
+# overdrive
 
 A lightweight, local-first desktop cockpit for coding agents.
 

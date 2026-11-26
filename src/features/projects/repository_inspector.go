@@ -4,8 +4,8 @@ import (
 	"context"
 	"strings"
 
-	"github.com/gouvern-ai/gouvern-ai/src/shared/failures"
-	"github.com/gouvern-ai/gouvern-ai/src/shared/gitcommand"
+	"github.com/overdrive-app/overdrive/src/shared/failures"
+	"github.com/overdrive-app/overdrive/src/shared/gitcommand"
 )
 
 const fallbackBaseBranch = "main"

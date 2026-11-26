@@ -1,4 +1,4 @@
-module github.com/gouvern-ai/gouvern-ai
+module github.com/overdrive-app/overdrive
 
 go 1.26.0
 

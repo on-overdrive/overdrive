@@ -3,7 +3,7 @@ package agents
 import (
 	"encoding/json"
 
-	"github.com/gouvern-ai/gouvern-ai/src/domain"
+	"github.com/overdrive-app/overdrive/src/domain"
 )
 
 // Service lets the frontend list the agents a task can use and declare

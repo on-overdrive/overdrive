@@ -13,17 +13,17 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/gouvern-ai/gouvern-ai/src/domain"
+	"github.com/overdrive-app/overdrive/src/domain"
 )
 
 // Hook environment variables, the same as those the agents feature declares.
 const (
-	hookURLVariable    = "GOUVERN_AI_HOOK_URL"
-	hookTokenVariable  = "GOUVERN_AI_HOOK_TOKEN"
-	hookTaskIDVariable = "GOUVERN_AI_TASK_ID"
+	hookURLVariable    = "OVERDRIVE_HOOK_URL"
+	hookTokenVariable  = "OVERDRIVE_HOOK_TOKEN"
+	hookTaskIDVariable = "OVERDRIVE_TASK_ID"
 	// HookTokenHeader carries the token that proves a request comes from an
 	// agent started by this application.
-	HookTokenHeader = "X-Gouvern-Ai-Token"
+	HookTokenHeader = "X-Overdrive-Token"
 	hookPath        = "/hook"
 
 	tokenByteCount       = 32
@@ -164,5 +164,5 @@ func sessionIdentifierOf(payload json.RawMessage) string {
 }
 
 // ErrHookUnavailable is returned by SendHookReport outside an agent started
-// by gouvern-ai.
-var ErrHookUnavailable = errors.New("not started by gouvern-ai")
+// by overdrive.
+var ErrHookUnavailable = errors.New("not started by overdrive")

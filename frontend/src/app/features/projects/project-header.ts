@@ -77,7 +77,7 @@ export class ProjectHeader {
     const confirmed = await this.confirmations.ask({
       title: `Remove ${this.project().name}?`,
       message:
-        'gouvern-ai forgets the project and its tasks. The repository and the worktrees stay on disk.',
+        'overdrive forgets the project and its tasks. The repository and the worktrees stay on disk.',
       confirmLabel: 'Remove',
       tone: 'danger',
     });

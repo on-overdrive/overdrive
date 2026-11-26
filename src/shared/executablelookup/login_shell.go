@@ -16,7 +16,7 @@ import (
 const loginShellTimeout = 5 * time.Second
 
 // pathMarker surrounds the printed PATH so profile output around it is ignored.
-const pathMarker = "__GOUVERN_AI_PATH__"
+const pathMarker = "__OVERDRIVE_PATH__"
 
 var (
 	loginShellMutex       sync.RWMutex

@@ -1,7 +1,7 @@
 package app
 
 import (
-	"github.com/gouvern-ai/gouvern-ai/src/shared/eventbus"
+	"github.com/overdrive-app/overdrive/src/shared/eventbus"
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
 

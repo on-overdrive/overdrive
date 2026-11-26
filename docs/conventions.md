@@ -1,6 +1,6 @@
 # Conventions
 
-This document is the reference for anyone contributing to gouvern-ai. It covers
+This document is the reference for anyone contributing to overdrive. It covers
 repository layout, naming, error handling, testing and commit rules.
 
 ## Repository layout

@@ -1,4 +1,4 @@
-// Package projects registers the git repositories gouvern-ai works on.
+// Package projects registers the git repositories overdrive works on.
 package projects
 
 import (
@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/gouvern-ai/gouvern-ai/src/domain"
-	"github.com/gouvern-ai/gouvern-ai/src/shared/failures"
+	"github.com/overdrive-app/overdrive/src/domain"
+	"github.com/overdrive-app/overdrive/src/shared/failures"
 )
 
 // Service lets the frontend add, list and remove projects.
@@ -73,7 +73,7 @@ func (service *Service) Remove(projectID string) error {
 	return service.repository.Delete(projectID)
 }
 
-// Configuration returns the gouvern-ai.yaml settings of a project.
+// Configuration returns the overdrive.yaml settings of a project.
 func (service *Service) Configuration(projectID string) (domain.ProjectConfiguration, error) {
 	project, err := service.repository.Find(projectID)
 	if err != nil {

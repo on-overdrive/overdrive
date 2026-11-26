@@ -3,10 +3,10 @@ package app
 import (
 	"os"
 
-	"github.com/gouvern-ai/gouvern-ai/src/features/notifications"
+	"github.com/overdrive-app/overdrive/src/features/notifications"
 )
 
-// RunHook implements `gouvern-ai hook <event> [payload]`, called by agent
+// RunHook implements `overdrive hook <event> [payload]`, called by agent
 // hooks. It never fails loudly: a hook error must not disturb the agent.
 func RunHook(arguments []string) {
 	if len(arguments) == 0 {

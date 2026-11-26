@@ -5,13 +5,13 @@
 !include "FileFunc.nsh"
 
 !ifndef INFO_PROJECTNAME
-    !define INFO_PROJECTNAME "gouvern-ai"
+    !define INFO_PROJECTNAME "overdrive"
 !endif
 !ifndef INFO_COMPANYNAME
     !define INFO_COMPANYNAME "Clement Herve"
 !endif
 !ifndef INFO_PRODUCTNAME
-    !define INFO_PRODUCTNAME "gouvern-ai"
+    !define INFO_PRODUCTNAME "overdrive"
 !endif
 !ifndef INFO_PRODUCTVERSION
     !define INFO_PRODUCTVERSION "0.1.0"

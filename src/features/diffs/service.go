@@ -3,7 +3,7 @@ package diffs
 import (
 	"context"
 
-	"github.com/gouvern-ai/gouvern-ai/src/domain"
+	"github.com/overdrive-app/overdrive/src/domain"
 )
 
 // Service lets the frontend read the changes of a worktree and follow them.

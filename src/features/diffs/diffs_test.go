@@ -4,8 +4,8 @@ import (
 	"context"
 	"testing"
 
-	"github.com/gouvern-ai/gouvern-ai/src/domain"
-	"github.com/gouvern-ai/gouvern-ai/src/shared/gittest"
+	"github.com/overdrive-app/overdrive/src/domain"
+	"github.com/overdrive-app/overdrive/src/shared/gittest"
 )
 
 const sampleDiff = `diff --git a/src/app.ts b/src/app.ts

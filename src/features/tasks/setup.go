@@ -3,8 +3,8 @@ package tasks
 import (
 	"runtime"
 
-	"github.com/gouvern-ai/gouvern-ai/src/domain"
-	"github.com/gouvern-ai/gouvern-ai/src/shared/executablelookup"
+	"github.com/overdrive-app/overdrive/src/domain"
+	"github.com/overdrive-app/overdrive/src/shared/executablelookup"
 )
 
 // agentPaneRatio is the share of the agent pane above the setup pane.

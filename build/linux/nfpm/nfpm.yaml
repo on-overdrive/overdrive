@@ -3,7 +3,7 @@
 #
 # The lines below are called `modelines`. See `:help modeline`
 
-name: "gouvern-ai"
+name: "overdrive"
 arch: ${GOARCH}
 platform: "linux"
 version: "0.1.0"
@@ -17,12 +17,12 @@ license: "MIT"
 release: "1"
 
 contents:
-  - src: "./bin/gouvern-ai"
-    dst: "/usr/local/bin/gouvern-ai"
+  - src: "./bin/overdrive"
+    dst: "/usr/local/bin/overdrive"
   - src: "./build/appicon.png"
-    dst: "/usr/share/icons/hicolor/128x128/apps/gouvern-ai.png"
-  - src: "./build/linux/gouvern-ai.desktop"
-    dst: "/usr/share/applications/gouvern-ai.desktop"
+    dst: "/usr/share/icons/hicolor/128x128/apps/overdrive.png"
+  - src: "./build/linux/overdrive.desktop"
+    dst: "/usr/share/applications/overdrive.desktop"
 
 # Default dependencies for the GTK4 + WebKitGTK 6.0 stack (Ubuntu 24.04+ / Debian 13+)
 depends:

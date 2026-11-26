@@ -3,8 +3,8 @@
 ## Themes
 
 A theme is a JSON file in the themes folder of the application
-(`~/Library/Application Support/gouvern-ai/themes` on macOS,
-`%AppData%\gouvern-ai\themes` on Windows, `~/.config/gouvern-ai/themes` on
+(`~/Library/Application Support/overdrive/themes` on macOS,
+`%AppData%\overdrive\themes` on Windows, `~/.config/overdrive/themes` on
 Linux). Reload the themes in Settings → Appearance after adding one.
 
 ```json

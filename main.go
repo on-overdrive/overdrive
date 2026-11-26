@@ -5,7 +5,7 @@ import (
 	"log"
 	"os"
 
-	"github.com/gouvern-ai/gouvern-ai/src/app"
+	"github.com/overdrive-app/overdrive/src/app"
 )
 
 // The frontend build output is embedded into the binary so the application
@@ -15,7 +15,7 @@ import (
 var frontendAssets embed.FS
 
 func main() {
-	// `gouvern-ai hook <event>` is called by agent hooks to report their
+	// `overdrive hook <event>` is called by agent hooks to report their
 	// state to the running application, without opening a window.
 	if len(os.Args) > 1 && os.Args[1] == "hook" {
 		app.RunHook(os.Args[2:])

@@ -2,7 +2,7 @@
 // output to the frontend, where xterm.js draws them.
 package terminals
 
-import "github.com/gouvern-ai/gouvern-ai/src/domain"
+import "github.com/overdrive-app/overdrive/src/domain"
 
 // StartOptions describes a process to start in a new terminal.
 type StartOptions struct {

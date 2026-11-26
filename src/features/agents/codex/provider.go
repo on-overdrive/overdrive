@@ -5,7 +5,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/gouvern-ai/gouvern-ai/src/features/agents"
+	"github.com/overdrive-app/overdrive/src/features/agents"
 )
 
 const (

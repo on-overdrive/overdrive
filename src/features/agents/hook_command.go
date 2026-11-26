@@ -7,7 +7,7 @@ import (
 )
 
 // HookShellCommand returns the shell command line that reports a hook event
-// to gouvern-ai, for agents whose hooks run through a shell.
+// to overdrive, for agents whose hooks run through a shell.
 func HookShellCommand(executable string, event string) string {
 	return QuoteForShell(executable) + " hook " + event
 }

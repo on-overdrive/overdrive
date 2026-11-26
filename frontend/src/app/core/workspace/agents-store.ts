@@ -2,7 +2,7 @@ import { computed, Injectable, signal } from '@angular/core';
 import { Service as AgentsService, type Available } from '@backend/features/agents';
 import { inDesktopHost } from '@core/runtime/desktop-host';
 
-const DEFAULT_PROVIDER_STORAGE_KEY = 'gouvern-ai.default-provider';
+const DEFAULT_PROVIDER_STORAGE_KEY = 'overdrive.default-provider';
 
 /** The agents a task can use, with whether they are installed. */
 @Injectable({ providedIn: 'root' })

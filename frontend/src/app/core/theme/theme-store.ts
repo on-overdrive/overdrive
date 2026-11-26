@@ -3,8 +3,8 @@ import type { ITheme } from '@xterm/xterm';
 import { terminalPaletteFor } from './terminal-palettes';
 import type { Appearance, AppearancePreference, ThemeDefinition } from './theme-definition';
 
-const PREFERENCE_STORAGE_KEY = 'gouvern-ai.appearance';
-const CUSTOM_THEME_STORAGE_KEY = 'gouvern-ai.custom-theme';
+const PREFERENCE_STORAGE_KEY = 'overdrive.appearance';
+const CUSTOM_THEME_STORAGE_KEY = 'overdrive.custom-theme';
 const DARK_MEDIA_QUERY = '(prefers-color-scheme: dark)';
 
 /**

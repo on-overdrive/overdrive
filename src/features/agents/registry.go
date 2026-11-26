@@ -4,8 +4,8 @@ import (
 	"sort"
 	"sync"
 
-	"github.com/gouvern-ai/gouvern-ai/src/shared/executablelookup"
-	"github.com/gouvern-ai/gouvern-ai/src/shared/failures"
+	"github.com/overdrive-app/overdrive/src/shared/executablelookup"
+	"github.com/overdrive-app/overdrive/src/shared/failures"
 )
 
 // Registry holds the known providers: the built-in ones and those declared

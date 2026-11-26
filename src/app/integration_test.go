@@ -9,11 +9,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/gouvern-ai/gouvern-ai/src/domain"
-	"github.com/gouvern-ai/gouvern-ai/src/features/notifications"
-	"github.com/gouvern-ai/gouvern-ai/src/features/tasks"
-	"github.com/gouvern-ai/gouvern-ai/src/shared/applicationpaths"
-	"github.com/gouvern-ai/gouvern-ai/src/shared/gittest"
+	"github.com/overdrive-app/overdrive/src/domain"
+	"github.com/overdrive-app/overdrive/src/features/notifications"
+	"github.com/overdrive-app/overdrive/src/features/tasks"
+	"github.com/overdrive-app/overdrive/src/shared/applicationpaths"
+	"github.com/overdrive-app/overdrive/src/shared/gittest"
 )
 
 func waitUntil(t *testing.T, description string, condition func() bool) {
@@ -93,7 +93,7 @@ func TestTaskLifecycle(t *testing.T) {
 	if content, _ := os.ReadFile(filepath.Join(created.WorktreePath, ".env")); string(content) != "TOKEN=1\n" {
 		t.Fatalf("the shared .env was not copied: %q", content)
 	}
-	if context, _ := os.ReadFile(filepath.Join(created.WorktreePath, ".gouvern-ai", "context.md")); !strings.Contains(string(context), "Keep it short.") {
+	if context, _ := os.ReadFile(filepath.Join(created.WorktreePath, ".overdrive", "context.md")); !strings.Contains(string(context), "Keep it short.") {
 		t.Fatalf("context file = %q", context)
 	}
 

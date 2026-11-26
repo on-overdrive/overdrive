@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/gouvern-ai/gouvern-ai/src/domain"
+	"github.com/overdrive-app/overdrive/src/domain"
 )
 
 type recordingSink struct {

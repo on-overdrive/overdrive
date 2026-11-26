@@ -4,13 +4,13 @@ import (
 	"context"
 	"time"
 
-	"github.com/gouvern-ai/gouvern-ai/src/domain"
-	"github.com/gouvern-ai/gouvern-ai/src/features/agents"
-	"github.com/gouvern-ai/gouvern-ai/src/features/contexts"
-	"github.com/gouvern-ai/gouvern-ai/src/features/projects"
-	"github.com/gouvern-ai/gouvern-ai/src/features/tasks"
-	"github.com/gouvern-ai/gouvern-ai/src/features/terminals"
-	"github.com/gouvern-ai/gouvern-ai/src/features/worktrees"
+	"github.com/overdrive-app/overdrive/src/domain"
+	"github.com/overdrive-app/overdrive/src/features/agents"
+	"github.com/overdrive-app/overdrive/src/features/contexts"
+	"github.com/overdrive-app/overdrive/src/features/projects"
+	"github.com/overdrive-app/overdrive/src/features/tasks"
+	"github.com/overdrive-app/overdrive/src/features/terminals"
+	"github.com/overdrive-app/overdrive/src/features/worktrees"
 )
 
 // The adapters below translate between the ports the tasks feature declares

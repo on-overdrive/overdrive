@@ -9,8 +9,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/gouvern-ai/gouvern-ai/src/shared/failures"
-	"github.com/gouvern-ai/gouvern-ai/src/shared/gitcommand"
+	"github.com/overdrive-app/overdrive/src/shared/failures"
+	"github.com/overdrive-app/overdrive/src/shared/gitcommand"
 )
 
 const worktreesDirectorySuffix = ".worktrees"
@@ -128,7 +128,7 @@ func (manager *Manager) Remove(ctx context.Context, request RemoveRequest) error
 }
 
 // ExcludeFromGit adds a pattern to the exclude file shared by every worktree
-// of the repository, so files gouvern-ai writes are never committed.
+// of the repository, so files overdrive writes are never committed.
 func (manager *Manager) ExcludeFromGit(ctx context.Context, repositoryPath string, pattern string) error {
 	output, err := gitcommand.NewRunner(repositoryPath).Run(ctx, "rev-parse", "--path-format=absolute", "--git-common-dir")
 	if err != nil {
@@ -193,7 +193,7 @@ func (manager *Manager) Branches(ctx context.Context, repositoryPath string) ([]
 }
 
 // onlySharedFilesChanged reports whether the only differences of the
-// worktree are the shared files gouvern-ai copied into it.
+// worktree are the shared files overdrive copied into it.
 func onlySharedFilesChanged(ctx context.Context, worktreePath string, sharedFiles []string) bool {
 	output, err := gitcommand.NewRunner(worktreePath).Run(ctx, "-c", "core.quotePath=false", "status", "--porcelain=v1", "-z", "--untracked-files=all")
 	if err != nil {

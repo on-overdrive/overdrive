@@ -1,6 +1,6 @@
 package terminals
 
-import "github.com/gouvern-ai/gouvern-ai/src/domain"
+import "github.com/overdrive-app/overdrive/src/domain"
 
 // Service is the part of the terminals the frontend calls. Agents are started
 // by the tasks feature through the Manager, never from the frontend.

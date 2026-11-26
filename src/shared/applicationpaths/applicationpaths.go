@@ -1,4 +1,4 @@
-// Package applicationpaths locates the files gouvern-ai keeps on this
+// Package applicationpaths locates the files overdrive keeps on this
 // computer: the database, user themes, plugins, context profiles and the
 // files generated for running agents.
 package applicationpaths
@@ -10,7 +10,7 @@ import (
 )
 
 const (
-	applicationDirectoryName = "gouvern-ai"
+	applicationDirectoryName = "overdrive"
 	privateDirectoryMode     = 0o700
 )
 
@@ -42,7 +42,7 @@ func ResolveAt(root string) (Paths, error) {
 
 // DatabaseFile is the sqlite database holding projects, tasks and sessions.
 func (paths Paths) DatabaseFile() string {
-	return filepath.Join(paths.Root, "gouvern-ai.db")
+	return filepath.Join(paths.Root, "overdrive.db")
 }
 
 // ThemesDirectory holds user themes, one JSON file per theme.

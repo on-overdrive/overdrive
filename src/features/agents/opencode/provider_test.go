@@ -5,16 +5,16 @@ import (
 	"testing"
 	"time"
 
-	"github.com/gouvern-ai/gouvern-ai/src/features/agents"
+	"github.com/overdrive-app/overdrive/src/features/agents"
 )
 
 func TestLaunchWritesThePluginAndResumeUsesTheSession(t *testing.T) {
 	provider := New()
-	launch, _ := provider.Launch(agents.LaunchRequest{WorkingDirectory: "/work", HookExecutable: "/opt/gouvern-ai"})
+	launch, _ := provider.Launch(agents.LaunchRequest{WorkingDirectory: "/work", HookExecutable: "/opt/overdrive"})
 	if len(launch.Files) != 1 || launch.Files[0].Path != "/work/"+PluginRelativePath {
 		t.Fatalf("files = %+v, want the plugin in the worktree", launch.Files)
 	}
-	if !strings.Contains(launch.Files[0].Content, `"/opt/gouvern-ai"`) {
+	if !strings.Contains(launch.Files[0].Content, `"/opt/overdrive"`) {
 		t.Fatalf("plugin does not call the hook executable:\n%s", launch.Files[0].Content)
 	}
 

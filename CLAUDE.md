@@ -1,4 +1,4 @@
-# gouvern-ai
+# overdrive
 
 Local-first desktop cockpit for coding agents (Claude Code, Codex, OpenCode and
 custom CLIs). Each task runs an agent in a real terminal inside its own git

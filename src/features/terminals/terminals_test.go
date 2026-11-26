@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/gouvern-ai/gouvern-ai/src/shared/eventbus"
+	"github.com/overdrive-app/overdrive/src/shared/eventbus"
 )
 
 func TestScrollbackBufferDropsOldestBytes(t *testing.T) {

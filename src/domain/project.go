@@ -5,7 +5,7 @@ import (
 	"time"
 )
 
-// Project is a git repository registered in gouvern-ai.
+// Project is a git repository registered in overdrive.
 type Project struct {
 	ID         string    `json:"id"`
 	Name       string    `json:"name"`
@@ -14,7 +14,7 @@ type Project struct {
 	CreatedAt  time.Time `json:"createdAt"`
 }
 
-// ProjectConfiguration is read from the optional gouvern-ai.yaml file at the
+// ProjectConfiguration is read from the optional overdrive.yaml file at the
 // root of a repository, so a team can version it.
 type ProjectConfiguration struct {
 	Worktree WorktreeConfiguration `json:"worktree" yaml:"worktree"`
@@ -34,7 +34,7 @@ type WorktreeConfiguration struct {
 
 // ProjectConfigurationFileName is the name of the configuration file at the
 // root of a repository.
-const ProjectConfigurationFileName = "gouvern-ai.yaml"
+const ProjectConfigurationFileName = "overdrive.yaml"
 
 // Validate reports whether the project has the fields every feature relies on.
 func (project Project) Validate() error {

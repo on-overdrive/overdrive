@@ -2,7 +2,7 @@
 // context profiles and the context of each task, rendered into the worktree.
 package contexts
 
-import "github.com/gouvern-ai/gouvern-ai/src/domain"
+import "github.com/overdrive-app/overdrive/src/domain"
 
 // Service lets the frontend edit profiles and task contexts.
 type Service struct {

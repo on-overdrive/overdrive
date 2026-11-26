@@ -3,9 +3,9 @@ package projects
 import (
 	"testing"
 
-	"github.com/gouvern-ai/gouvern-ai/src/shared/database"
-	"github.com/gouvern-ai/gouvern-ai/src/shared/failures"
-	"github.com/gouvern-ai/gouvern-ai/src/shared/gittest"
+	"github.com/overdrive-app/overdrive/src/shared/database"
+	"github.com/overdrive-app/overdrive/src/shared/failures"
+	"github.com/overdrive-app/overdrive/src/shared/gittest"
 )
 
 func newTestService(t *testing.T) *Service {
@@ -51,7 +51,7 @@ func TestAddRefusesAFolderOutsideGit(t *testing.T) {
 
 func TestLoadConfiguration(t *testing.T) {
 	repository := gittest.NewRepository(t)
-	gittest.WriteFile(t, repository, "gouvern-ai.yaml", "worktree:\n  sharedFiles: [.env, config/local.json]\n  setupScript: npm install\n")
+	gittest.WriteFile(t, repository, "overdrive.yaml", "worktree:\n  sharedFiles: [.env, config/local.json]\n  setupScript: npm install\n")
 
 	configuration, err := LoadConfiguration(repository)
 	if err != nil {

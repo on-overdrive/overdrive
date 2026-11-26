@@ -7,7 +7,7 @@ import type { Events } from "@wailsio/runtime";
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
-import type * as domain$0 from "../../../../gouvern-ai/gouvern-ai/src/domain/models.js";
+import type * as domain$0 from "../../../../overdrive-app/overdrive/src/domain/models.js";
 
 declare module "@wailsio/runtime" {
     namespace Events {

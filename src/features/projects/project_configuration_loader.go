@@ -6,11 +6,11 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/gouvern-ai/gouvern-ai/src/domain"
+	"github.com/overdrive-app/overdrive/src/domain"
 	"go.yaml.in/yaml/v3"
 )
 
-// LoadConfiguration reads gouvern-ai.yaml at the root of a repository. A
+// LoadConfiguration reads overdrive.yaml at the root of a repository. A
 // missing file gives the default configuration.
 func LoadConfiguration(repositoryPath string) (domain.ProjectConfiguration, error) {
 	path := filepath.Join(repositoryPath, domain.ProjectConfigurationFileName)

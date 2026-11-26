@@ -1,7 +1,7 @@
 version: '3'
 
 vars:
-  APP_NAME: gouvern-ai
+  APP_NAME: overdrive
   BIN_DIR: bin
   PACKAGE_MANAGER: npm
   VITE_PORT: '{{.WAILS_VITE_PORT | default 9245}}'

@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/gouvern-ai/gouvern-ai/src/domain"
-	"github.com/gouvern-ai/gouvern-ai/src/shared/gitcommand"
-	"github.com/gouvern-ai/gouvern-ai/src/shared/gittest"
+	"github.com/overdrive-app/overdrive/src/domain"
+	"github.com/overdrive-app/overdrive/src/shared/gitcommand"
+	"github.com/overdrive-app/overdrive/src/shared/gittest"
 )
 
 func stagedDiff(t *testing.T, repository string) string {

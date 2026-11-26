@@ -1,6 +1,6 @@
 package sessions
 
-import "github.com/gouvern-ai/gouvern-ai/src/domain"
+import "github.com/overdrive-app/overdrive/src/domain"
 
 // Service lets the frontend show the session history of a task.
 type Service struct {

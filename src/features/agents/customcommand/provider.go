@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/gouvern-ai/gouvern-ai/src/domain"
-	"github.com/gouvern-ai/gouvern-ai/src/features/agents"
+	"github.com/overdrive-app/overdrive/src/domain"
+	"github.com/overdrive-app/overdrive/src/features/agents"
 )
 
 // SessionPlaceholder is replaced by the session identifier in a resume

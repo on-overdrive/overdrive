@@ -1,8 +1,8 @@
 package layouts
 
 import (
-	"github.com/gouvern-ai/gouvern-ai/src/domain"
-	"github.com/gouvern-ai/gouvern-ai/src/shared/failures"
+	"github.com/overdrive-app/overdrive/src/domain"
+	"github.com/overdrive-app/overdrive/src/shared/failures"
 )
 
 // Service lets the frontend read and save the terminal layout of a task.

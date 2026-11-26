@@ -1,4 +1,4 @@
-// Package gitcommand runs the system git command line interface. gouvern-ai
+// Package gitcommand runs the system git command line interface. overdrive
 // uses the installed git binary instead of a library so that credential
 // helpers, SSH configuration and hooks behave exactly like the user expects.
 package gitcommand
@@ -12,7 +12,7 @@ import (
 	"os/exec"
 	"strings"
 
-	"github.com/gouvern-ai/gouvern-ai/src/shared/process"
+	"github.com/overdrive-app/overdrive/src/shared/process"
 )
 
 // Runner runs git commands inside a single working directory.

@@ -19,7 +19,7 @@
       "@shared/*": ["./src/app/shared/*"],
       "@features/*": ["./src/app/features/*"],
       "@bindings/*": ["./bindings/*"],
-      "@backend/*": ["./bindings/github.com/gouvern-ai/gouvern-ai/src/*"]
+      "@backend/*": ["./bindings/github.com/overdrive-app/overdrive/src/*"]
     }
   },
   "angularCompilerOptions": {

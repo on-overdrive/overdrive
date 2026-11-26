@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/gouvern-ai/gouvern-ai/src/features/agents"
+	"github.com/overdrive-app/overdrive/src/features/agents"
 )
 
 func TestLaunchChoosesTheSessionAndDeclaresHooks(t *testing.T) {
@@ -17,7 +17,7 @@ func TestLaunchChoosesTheSessionAndDeclaresHooks(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	launch, err := New().Launch(agents.LaunchRequest{ContextFile: contextFile, HookExecutable: "/Applications/gouvern ai"})
+	launch, err := New().Launch(agents.LaunchRequest{ContextFile: contextFile, HookExecutable: "/Applications/over drive"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -39,7 +39,7 @@ func TestLaunchChoosesTheSessionAndDeclaresHooks(t *testing.T) {
 		t.Fatalf("settings are not JSON: %v", err)
 	}
 	stopCommand := settings.Hooks["Stop"][0].Hooks[0].Command
-	if stopCommand != "'/Applications/gouvern ai' hook turnCompleted" {
+	if stopCommand != "'/Applications/over drive' hook turnCompleted" {
 		t.Fatalf("Stop hook = %q", stopCommand)
 	}
 	promptIndex := slices.Index(arguments, "--append-system-prompt")

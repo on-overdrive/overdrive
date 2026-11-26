@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/gouvern-ai/gouvern-ai/src/features/agents"
+	"github.com/overdrive-app/overdrive/src/features/agents"
 )
 
 func TestCustomCommandSubstitutesPlaceholders(t *testing.T) {

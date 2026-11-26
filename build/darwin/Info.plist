@@ -4,11 +4,11 @@
         <key>CFBundlePackageType</key>
             <string>APPL</string>
         <key>CFBundleName</key>
-            <string>gouvern-ai</string>
+            <string>overdrive</string>
         <key>CFBundleExecutable</key>
-            <string>gouvern-ai</string>
+            <string>overdrive</string>
         <key>CFBundleIdentifier</key>
-            <string>com.clementherve.gouvernai</string>
+            <string>com.clementherve.overdrive</string>
         <key>CFBundleVersion</key>
             <string>0.1.0</string>
         <key>CFBundleGetInfoString</key>

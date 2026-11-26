@@ -1,7 +1,7 @@
 package app
 
 import (
-	"github.com/gouvern-ai/gouvern-ai/src/domain"
+	"github.com/overdrive-app/overdrive/src/domain"
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
 

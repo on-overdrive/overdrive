@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/gouvern-ai/gouvern-ai/src/features/agents"
+	"github.com/overdrive-app/overdrive/src/features/agents"
 )
 
 const maximumMetadataLineSize = 1024 * 1024

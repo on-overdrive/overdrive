@@ -8,7 +8,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/gouvern-ai/gouvern-ai/src/domain"
+	"github.com/overdrive-app/overdrive/src/domain"
 )
 
 // ProjectSource finds projects and their configuration.
@@ -146,7 +146,7 @@ type LayoutStore interface {
 }
 
 // HookEnvironment gives the variables that let an agent's hooks report to
-// gouvern-ai.
+// overdrive.
 type HookEnvironment interface {
 	Environment(taskID string) map[string]string
 }

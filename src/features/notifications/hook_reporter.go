@@ -17,7 +17,7 @@ const (
 	standardInputTimeout = time.Second
 )
 
-// SendHookReport is run by the `gouvern-ai hook <event>` subcommand inside an
+// SendHookReport is run by the `overdrive hook <event>` subcommand inside an
 // agent's hook. It forwards the event and its payload, read from the standard
 // input or the last argument, to the running application.
 func SendHookReport(event string, arguments []string, standardInput io.Reader) error {

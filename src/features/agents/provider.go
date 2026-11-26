@@ -13,11 +13,11 @@ import (
 var ErrSessionUnknown = errors.New("agent session not identified yet")
 
 // Hook environment variables given to every agent process. The `hook`
-// subcommand of gouvern-ai reads them to report agent events.
+// subcommand of overdrive reads them to report agent events.
 const (
-	HookURLVariable    = "GOUVERN_AI_HOOK_URL"
-	HookTokenVariable  = "GOUVERN_AI_HOOK_TOKEN"
-	HookTaskIDVariable = "GOUVERN_AI_TASK_ID"
+	HookURLVariable    = "OVERDRIVE_HOOK_URL"
+	HookTokenVariable  = "OVERDRIVE_HOOK_TOKEN"
+	HookTaskIDVariable = "OVERDRIVE_TASK_ID"
 )
 
 // Hook event names reported by agents.
@@ -46,7 +46,7 @@ type LaunchRequest struct {
 	// ContextFile is the absolute path of the rendered task context, empty
 	// when the task has no context.
 	ContextFile string
-	// HookExecutable is the gouvern-ai binary agents call from their hooks.
+	// HookExecutable is the overdrive binary agents call from their hooks.
 	HookExecutable string
 }
 
