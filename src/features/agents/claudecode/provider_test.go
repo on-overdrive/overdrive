@@ -1,0 +1,56 @@
+package claudecode
+
+import (
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+
+	"github.com/gouvern-ai/gouvern-ai/src/features/agents"
+)
+
+func TestLaunchChoosesTheSessionAndDeclaresHooks(t *testing.T) {
+	contextFile := filepath.Join(t.TempDir(), "context.md")
+	if err := os.WriteFile(contextFile, []byte("Use tabs."), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	launch, err := New().Launch(agents.LaunchRequest{ContextFile: contextFile, HookExecutable: "/Applications/gouvern ai"})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	arguments := launch.Arguments
+	if arguments[0] != "claude" || arguments[1] != "--session-id" || arguments[2] != launch.SessionIdentifier {
+		t.Fatalf("arguments = %q, want claude --session-id <identifier>", arguments)
+	}
+	settingsIndex := slices.Index(arguments, "--settings")
+	if settingsIndex < 0 {
+		t.Fatalf("arguments = %q, want --settings", arguments)
+	}
+	var settings struct {
+		Hooks map[string][]struct {
+			Hooks []struct{ Command string } `json:"hooks"`
+		} `json:"hooks"`
+	}
+	if err := json.Unmarshal([]byte(arguments[settingsIndex+1]), &settings); err != nil {
+		t.Fatalf("settings are not JSON: %v", err)
+	}
+	stopCommand := settings.Hooks["Stop"][0].Hooks[0].Command
+	if stopCommand != "'/Applications/gouvern ai' hook turnCompleted" {
+		t.Fatalf("Stop hook = %q", stopCommand)
+	}
+	promptIndex := slices.Index(arguments, "--append-system-prompt")
+	if promptIndex < 0 || arguments[promptIndex+1] != "Use tabs." {
+		t.Fatalf("arguments = %q, want the context appended to the system prompt", arguments)
+	}
+}
+
+func TestResumeUsesTheSessionIdentifier(t *testing.T) {
+	launch, _ := New().Resume(agents.LaunchRequest{}, "1234")
+	if strings.Join(launch.Arguments, " ") != "claude --resume 1234" {
+		t.Fatalf("arguments = %q", launch.Arguments)
+	}
+}

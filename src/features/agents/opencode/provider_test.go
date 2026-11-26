@@ -1,0 +1,39 @@
+package opencode
+
+import (
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/gouvern-ai/gouvern-ai/src/features/agents"
+)
+
+func TestLaunchWritesThePluginAndResumeUsesTheSession(t *testing.T) {
+	provider := New()
+	launch, _ := provider.Launch(agents.LaunchRequest{WorkingDirectory: "/work", HookExecutable: "/opt/gouvern-ai"})
+	if len(launch.Files) != 1 || launch.Files[0].Path != "/work/"+PluginRelativePath {
+		t.Fatalf("files = %+v, want the plugin in the worktree", launch.Files)
+	}
+	if !strings.Contains(launch.Files[0].Content, `"/opt/gouvern-ai"`) {
+		t.Fatalf("plugin does not call the hook executable:\n%s", launch.Files[0].Content)
+	}
+
+	resumed, _ := provider.Resume(agents.LaunchRequest{}, "ses_123")
+	if strings.Join(resumed.Arguments, " ") != "opencode --session ses_123" {
+		t.Fatalf("resume arguments = %q", resumed.Arguments)
+	}
+}
+
+func TestNewestSessionFiltersByDirectoryAndTime(t *testing.T) {
+	startedAt := time.UnixMilli(2_000)
+	output := []byte(`[
+		{"id":"ses_old","directory":"/work","created":1000},
+		{"id":"ses_new","directory":"/work","created":3000},
+		{"id":"ses_elsewhere","directory":"/other","created":4000}
+	]`)
+
+	identifier, err := newestSession(output, "/work", startedAt)
+	if err != nil || identifier != "ses_new" {
+		t.Fatalf("newestSession() = %q, %v, want ses_new", identifier, err)
+	}
+}

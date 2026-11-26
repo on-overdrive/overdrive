@@ -1,0 +1,78 @@
+// Package codex adapts the OpenAI Codex command line interface.
+package codex
+
+import (
+	"context"
+	"time"
+
+	"github.com/gouvern-ai/gouvern-ai/src/features/agents"
+)
+
+const (
+	identifier = "codex"
+	executable = "codex"
+)
+
+// Provider launches Codex. Codex chooses its session identifier, found
+// afterwards in its session files; its notify program reports finished turns.
+type Provider struct {
+	sessionsDirectory string
+}
+
+// New returns the Codex provider reading sessions from ~/.codex/sessions.
+func New() *Provider {
+	return &Provider{sessionsDirectory: defaultSessionsDirectory()}
+}
+
+// Descriptor describes Codex.
+func (provider *Provider) Descriptor() agents.Descriptor {
+	return agents.Descriptor{
+		Identifier:     identifier,
+		DisplayName:    "Codex",
+		Executable:     executable,
+		SupportsResume: true,
+		SupportsHooks:  true,
+		Source:         agents.SourceBuiltIn,
+	}
+}
+
+// Launch starts a new Codex session.
+func (provider *Provider) Launch(request agents.LaunchRequest) (agents.Launch, error) {
+	arguments := append([]string{executable}, notifyArguments(request)...)
+	if request.ContextFile != "" {
+		arguments = append(arguments, agents.ContextPrompt(request.ContextFile))
+	}
+	return agents.Launch{Arguments: arguments}, nil
+}
+
+// Resume continues an earlier Codex session.
+func (provider *Provider) Resume(request agents.LaunchRequest, sessionIdentifier string) (agents.Launch, error) {
+	arguments := append([]string{executable, "resume", sessionIdentifier}, notifyArguments(request)...)
+	return agents.Launch{Arguments: arguments, SessionIdentifier: sessionIdentifier}, nil
+}
+
+// DiscoverSession reads the Codex session files started after the launch in
+// the working directory.
+func (provider *Provider) DiscoverSession(ctx context.Context, workingDirectory string, startedAfter time.Time) (string, error) {
+	return findSession(provider.sessionsDirectory, workingDirectory, startedAfter)
+}
+
+// notifyArguments sets the Codex notify program, which Codex runs with a JSON
+// description of the event appended once an agent turn completes.
+func notifyArguments(request agents.LaunchRequest) []string {
+	if request.HookExecutable == "" {
+		return nil
+	}
+	return []string{"-c", `notify=["` + escapeTomlString(request.HookExecutable) + `","hook","` + agents.HookEventTurnCompleted + `"]`}
+}
+
+func escapeTomlString(value string) string {
+	escaped := make([]rune, 0, len(value))
+	for _, character := range value {
+		if character == '"' || character == '\\' {
+			escaped = append(escaped, '\\')
+		}
+		escaped = append(escaped, character)
+	}
+	return string(escaped)
+}
