@@ -227,7 +227,9 @@ func TestCreatePreparesTheWorktreeAndStartsTheAgent(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	waitFor(t, func() bool { return environment.publisher.has(domain.EventWorktreeCreationProgress + ":" + string(domain.WorktreeCreationStepReady)) })
+	waitFor(t, func() bool {
+		return environment.publisher.has(domain.EventWorktreeCreationProgress + ":" + string(domain.WorktreeCreationStepReady))
+	})
 
 	started := environment.terminals.startedTerminals()
 	if len(started) != 2 || started[0].Role != domain.TerminalRoleSetup || started[1].TerminalID != domain.AgentTerminalID(task.ID) {
