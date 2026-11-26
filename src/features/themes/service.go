@@ -24,9 +24,9 @@ const (
 	SourceUser    = "user"
 )
 
-// Service lists the themes. User themes are read from their directory each
+// Registry lists the themes. User themes are read from their directory each
 // time, so a dropped file appears after a refresh.
-type Service struct {
+type Registry struct {
 	directory string
 	publisher eventbus.Publisher
 
@@ -34,35 +34,50 @@ type Service struct {
 	pluginThemes map[string][]domain.Theme
 }
 
-// NewService returns the themes of the bundled set, the directory and the
+// NewRegistry returns the themes of the bundled set, the directory and the
 // plugins.
-func NewService(directory string, publisher eventbus.Publisher) *Service {
-	return &Service{directory: directory, publisher: publisher, pluginThemes: map[string][]domain.Theme{}}
+func NewRegistry(directory string, publisher eventbus.Publisher) *Registry {
+	return &Registry{directory: directory, publisher: publisher, pluginThemes: map[string][]domain.Theme{}}
+}
+
+// Service lets the frontend list the themes.
+type Service struct {
+	registry *Registry
+}
+
+// NewService returns the frontend facade of the registry.
+func NewService(registry *Registry) *Service {
+	return &Service{registry: registry}
 }
 
 // List returns every valid theme, ordered by name.
 func (service *Service) List() []domain.Theme {
-	themes := readThemes(bundledThemeFiles, "bundled", SourceBundled)
-	themes = append(themes, readThemes(os.DirFS(service.directory), ".", SourceUser)...)
+	return service.registry.List()
+}
 
-	service.mutex.RLock()
-	for _, contributed := range service.pluginThemes {
+// Directory returns the directory of the user themes.
+func (service *Service) Directory() string {
+	return service.registry.directory
+}
+
+// List returns every valid theme, ordered by name.
+func (registry *Registry) List() []domain.Theme {
+	themes := readThemes(bundledThemeFiles, "bundled", SourceBundled)
+	themes = append(themes, readThemes(os.DirFS(registry.directory), ".", SourceUser)...)
+
+	registry.mutex.RLock()
+	for _, contributed := range registry.pluginThemes {
 		themes = append(themes, contributed...)
 	}
-	service.mutex.RUnlock()
+	registry.mutex.RUnlock()
 
 	sort.SliceStable(themes, func(first int, second int) bool { return themes[first].Name < themes[second].Name })
 	return themes
 }
 
-// Directory returns the directory of the user themes.
-func (service *Service) Directory() string {
-	return service.directory
-}
-
 // SetPluginThemes replaces the themes a plugin contributes.
-func (service *Service) SetPluginThemes(source string, themes []domain.Theme) {
-	service.mutex.Lock()
+func (registry *Registry) SetPluginThemes(source string, themes []domain.Theme) {
+	registry.mutex.Lock()
 	valid := []domain.Theme{}
 	for _, theme := range themes {
 		theme.Source = source
@@ -71,12 +86,12 @@ func (service *Service) SetPluginThemes(source string, themes []domain.Theme) {
 		}
 	}
 	if len(valid) == 0 {
-		delete(service.pluginThemes, source)
+		delete(registry.pluginThemes, source)
 	} else {
-		service.pluginThemes[source] = valid
+		registry.pluginThemes[source] = valid
 	}
-	service.mutex.Unlock()
-	service.publisher.Publish(domain.EventThemesChanged, domain.ThemesChangedEvent{})
+	registry.mutex.Unlock()
+	registry.publisher.Publish(domain.EventThemesChanged, domain.ThemesChangedEvent{})
 }
 
 func readThemes(files fs.FS, directory string, source string) []domain.Theme {

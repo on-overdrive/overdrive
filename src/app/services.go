@@ -117,9 +117,9 @@ func newServices() (*services, error) {
 	notifier.Subscribe(bus)
 	changeWatcher := diffs.NewChangeWatcher(bus)
 
-	themeService := themes.NewService(paths.ThemesDirectory(), bus)
+	themeRegistry := themes.NewRegistry(paths.ThemesDirectory(), bus)
 	pluginService := plugins.NewService(paths.PluginsDirectory(), plugins.Sinks{
-		Themes:   themeService,
+		Themes:   themeRegistry,
 		Agents:   pluginAgents{registry: agentRegistry},
 		Profiles: profileRepository,
 	}, settingsRepository, bus)
@@ -148,7 +148,7 @@ func newServices() (*services, error) {
 		Notifications: notifications.NewService(notifier),
 		Diffs:         diffs.NewService(changeWatcher),
 		SourceControl: sourcecontrol.NewService(),
-		Themes:        themeService,
+		Themes:        themes.NewService(themeRegistry),
 		Plugins:       pluginService,
 	}, nil
 }
