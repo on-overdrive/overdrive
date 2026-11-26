@@ -100,3 +100,23 @@ func TestManagerRunsCommandAndKeepsScrollback(t *testing.T) {
 	}
 	_ = manager.Close(description.ID)
 }
+
+func TestEnvironmentDropsTheIdentityOfTheParentTerminal(t *testing.T) {
+	t.Setenv("TERM_PROGRAM", "Apple_Terminal")
+	t.Setenv("TERM_SESSION_ID", "701942B1-D37F-47F0-B3A7-545A06E2D518")
+	t.Setenv("VSCODE_INJECTION", "1")
+	t.Setenv("HOME_KEPT", "yes")
+
+	environment := strings.Join(buildEnvironment(map[string]string{"OVERDRIVE_TASK_ID": "task"}), "\n")
+
+	for _, unexpected := range []string{"TERM_SESSION_ID=", "VSCODE_INJECTION=", "TERM_PROGRAM=Apple_Terminal"} {
+		if strings.Contains(environment, unexpected) {
+			t.Errorf("environment keeps %s", unexpected)
+		}
+	}
+	for _, expected := range []string{"TERM_PROGRAM=Overdrive", "HOME_KEPT=yes", "OVERDRIVE_TASK_ID=task", "TERM=xterm-256color"} {
+		if !strings.Contains(environment, expected) {
+			t.Errorf("environment misses %s", expected)
+		}
+	}
+}

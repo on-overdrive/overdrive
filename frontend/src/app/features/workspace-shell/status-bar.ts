@@ -10,8 +10,10 @@ import { PlanUsage } from './plan-usage';
   template: `
     @if (tasks.selectedTask(); as task) {
       <span class="monospace">{{ task.branch || 'preparing…' }}</span>
-      <span class="separator">·</span>
-      <span>{{ agents.displayName(task.providerIdentifier) }}</span>
+      @if (task.providerIdentifier) {
+        <span class="separator">·</span>
+        <span>{{ agents.displayName(task.providerIdentifier) }}</span>
+      }
     }
     <span class="spacer"></span>
     <app-plan-usage />

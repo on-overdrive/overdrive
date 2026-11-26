@@ -6,6 +6,7 @@ import (
 	"io"
 	"os"
 	"os/exec"
+	"strings"
 	"sync"
 
 	"github.com/aymanbagabas/go-pty"
@@ -140,8 +141,14 @@ func buildEnvironment(extra map[string]string) []string {
 			}
 		}
 	}
+	for name := range variables {
+		if inheritedFromAnotherTerminal(name) {
+			delete(variables, name)
+		}
+	}
 	variables["PATH"] = executablelookup.SearchPath()
 	variables["TERM"] = "xterm-256color"
+	variables["TERM_PROGRAM"] = terminalProgramName
 	variables["COLORTERM"] = "truecolor"
 	// A graphical application often starts without a locale, which makes
 	// terminal programs fall back to ASCII.
@@ -157,6 +164,39 @@ func buildEnvironment(extra map[string]string) []string {
 		environment = append(environment, name+"="+value)
 	}
 	return environment
+}
+
+// terminalProgramName is how the terminals of Overdrive introduce themselves
+// to the programs they run.
+const terminalProgramName = "Overdrive"
+
+// terminalIdentityVariables describe the terminal Overdrive itself was
+// started from. Kept, they mislead shells: the zsh configuration macOS ships
+// for Terminal.app restores and deletes the session of that window.
+var terminalIdentityVariables = []string{
+	"TERM_PROGRAM", "TERM_PROGRAM_VERSION", "TERM_SESSION_ID",
+	"SHELL_SESSION_ID", "ITERM_SESSION_ID", "ITERM_PROFILE",
+	"KITTY_WINDOW_ID", "KITTY_PID", "ALACRITTY_WINDOW_ID", "ALACRITTY_SOCKET",
+	"WEZTERM_PANE", "WEZTERM_UNIX_SOCKET", "GHOSTTY_RESOURCES_DIR",
+	"TMUX", "TMUX_PANE", "STY", "WINDOWID",
+}
+
+// terminalIdentityPrefixes cover terminals and editors setting families of
+// variables, such as the integrated terminal of Visual Studio Code.
+var terminalIdentityPrefixes = []string{"VSCODE_", "LC_TERMINAL", "GHOSTTY_"}
+
+func inheritedFromAnotherTerminal(name string) bool {
+	for _, identity := range terminalIdentityVariables {
+		if name == identity {
+			return true
+		}
+	}
+	for _, prefix := range terminalIdentityPrefixes {
+		if strings.HasPrefix(name, prefix) {
+			return true
+		}
+	}
+	return false
 }
 
 func exitCodeOf(err error) int {

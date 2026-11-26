@@ -7,11 +7,13 @@
         task().branch || '—'
       }}</span></span
     >
-    <span class="detail"
-      ><app-icon name="agent" [size]="13" />{{
-        agents.displayName(task().providerIdentifier)
-      }}</span
-    >
+    @if (task().providerIdentifier) {
+      <span class="detail"
+        ><app-icon name="agent" [size]="13" />{{
+          agents.displayName(task().providerIdentifier)
+        }}</span
+      >
+    }
     <span class="detail path monospace" [title]="task().worktreePath">{{
       task().worktreePath
     }}</span>
