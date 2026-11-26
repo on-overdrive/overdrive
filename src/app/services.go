@@ -11,11 +11,13 @@ import (
 	"github.com/gouvern-ai/gouvern-ai/src/features/agents/codex"
 	"github.com/gouvern-ai/gouvern-ai/src/features/agents/opencode"
 	"github.com/gouvern-ai/gouvern-ai/src/features/contexts"
+	"github.com/gouvern-ai/gouvern-ai/src/features/diffs"
 	"github.com/gouvern-ai/gouvern-ai/src/features/layouts"
 	"github.com/gouvern-ai/gouvern-ai/src/features/notifications"
 	"github.com/gouvern-ai/gouvern-ai/src/features/projects"
 	"github.com/gouvern-ai/gouvern-ai/src/features/sessions"
 	"github.com/gouvern-ai/gouvern-ai/src/features/settings"
+	"github.com/gouvern-ai/gouvern-ai/src/features/sourcecontrol"
 	"github.com/gouvern-ai/gouvern-ai/src/features/tasks"
 	"github.com/gouvern-ai/gouvern-ai/src/features/terminals"
 	"github.com/gouvern-ai/gouvern-ai/src/features/worktrees"
@@ -40,6 +42,7 @@ type services struct {
 	orchestrator     *tasks.Orchestrator
 	agentRegistry    *agents.Registry
 	profiles         *contexts.ProfileRepository
+	changeWatcher    *diffs.ChangeWatcher
 
 	Terminals     *terminals.Service
 	Projects      *projects.Service
@@ -50,6 +53,8 @@ type services struct {
 	Contexts      *contexts.Service
 	Layouts       *layouts.Service
 	Notifications *notifications.Service
+	Diffs         *diffs.Service
+	SourceControl *sourcecontrol.Service
 }
 
 func newServices() (*services, error) {
@@ -104,6 +109,7 @@ func newServices() (*services, error) {
 	terminalManager.AddObserver(orchestrator)
 	terminalManager.AddObserver(activityDetector)
 	notifier.Subscribe(bus)
+	changeWatcher := diffs.NewChangeWatcher(bus)
 
 	return &services{
 		paths:            paths,
@@ -116,6 +122,7 @@ func newServices() (*services, error) {
 		orchestrator:     orchestrator,
 		agentRegistry:    agentRegistry,
 		profiles:         profileRepository,
+		changeWatcher:    changeWatcher,
 
 		Terminals:     terminals.NewService(terminalManager),
 		Projects:      projects.NewService(projectRepository),
@@ -126,6 +133,8 @@ func newServices() (*services, error) {
 		Contexts:      contexts.NewService(profileRepository, taskContextRepository),
 		Layouts:       layouts.NewService(layoutRepository),
 		Notifications: notifications.NewService(notifier),
+		Diffs:         diffs.NewService(changeWatcher),
+		SourceControl: sourcecontrol.NewService(),
 	}, nil
 }
 
@@ -143,6 +152,7 @@ func (featureServices *services) start(ctx context.Context) error {
 // shutdown stops the running processes and closes the database.
 func (featureServices *services) shutdown() {
 	featureServices.terminalManager.Shutdown()
+	featureServices.changeWatcher.Stop()
 	featureServices.activityDetector.Stop()
 	featureServices.hookListener.Stop()
 	featureServices.notifier.Stop()
