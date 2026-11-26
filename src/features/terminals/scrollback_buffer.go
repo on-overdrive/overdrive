@@ -9,20 +9,27 @@ type scrollbackBuffer struct {
 	mutex    sync.Mutex
 	capacity int
 	data     []byte
+	// total counts every byte ever written, so a chunk can be placed in the
+	// whole output by its offset.
+	total int64
 }
 
 func newScrollbackBuffer(capacity int) *scrollbackBuffer {
 	return &scrollbackBuffer{capacity: capacity, data: make([]byte, 0, capacity)}
 }
 
-// Write appends a chunk, dropping the oldest bytes beyond the capacity.
-func (buffer *scrollbackBuffer) Write(chunk []byte) {
+// Write appends a chunk, dropping the oldest bytes beyond the capacity, and
+// returns the offset of the chunk in the whole output.
+func (buffer *scrollbackBuffer) Write(chunk []byte) int64 {
 	buffer.mutex.Lock()
 	defer buffer.mutex.Unlock()
 
+	offset := buffer.total
+	buffer.total += int64(len(chunk))
+
 	if len(chunk) >= buffer.capacity {
 		buffer.data = append(buffer.data[:0], chunk[len(chunk)-buffer.capacity:]...)
-		return
+		return offset
 	}
 
 	overflow := len(buffer.data) + len(chunk) - buffer.capacity
@@ -30,11 +37,13 @@ func (buffer *scrollbackBuffer) Write(chunk []byte) {
 		buffer.data = append(buffer.data[:0], buffer.data[overflow:]...)
 	}
 	buffer.data = append(buffer.data, chunk...)
+	return offset
 }
 
-// Snapshot returns a copy of the kept output.
-func (buffer *scrollbackBuffer) Snapshot() []byte {
+// Snapshot returns a copy of the kept output and the offset of its end in the
+// whole output.
+func (buffer *scrollbackBuffer) Snapshot() ([]byte, int64) {
 	buffer.mutex.Lock()
 	defer buffer.mutex.Unlock()
-	return append([]byte{}, buffer.data...)
+	return append([]byte{}, buffer.data...), buffer.total
 }

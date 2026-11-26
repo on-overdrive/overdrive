@@ -16,10 +16,12 @@ const (
 )
 
 // TerminalOutputEvent carries a chunk of terminal output encoded in base64,
-// since terminal output is not always valid UTF-8.
+// since terminal output is not always valid UTF-8. Offset is the position of
+// the first byte of the chunk in the whole output of the terminal.
 type TerminalOutputEvent struct {
 	TerminalID string `json:"terminalId"`
 	Data       string `json:"data"`
+	Offset     int64  `json:"offset"`
 }
 
 // TerminalExitedEvent tells that the process of a terminal ended.

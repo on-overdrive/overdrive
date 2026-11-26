@@ -45,8 +45,8 @@ func (service *Service) Resize(terminalID string, columns int, rows int) error {
 	return service.manager.Resize(terminalID, columns, rows)
 }
 
-// Snapshot returns the recent output of a terminal, encoded in base64.
-func (service *Service) Snapshot(terminalID string) (string, error) {
+// Snapshot returns the recent output of a terminal.
+func (service *Service) Snapshot(terminalID string) (Snapshot, error) {
 	return service.manager.Snapshot(terminalID)
 }
 

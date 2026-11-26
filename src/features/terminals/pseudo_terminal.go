@@ -71,8 +71,8 @@ func (pseudo *pseudoTerminal) pump(onExit func(exitCode int)) {
 		count, err := pseudo.terminal.Read(buffer)
 		if count > 0 {
 			chunk := append([]byte{}, buffer[:count]...)
-			pseudo.scrollback.Write(chunk)
-			pseudo.batcher.Add(chunk)
+			offset := pseudo.scrollback.Write(chunk)
+			pseudo.batcher.Add(chunk, offset)
 		}
 		if err != nil {
 			break

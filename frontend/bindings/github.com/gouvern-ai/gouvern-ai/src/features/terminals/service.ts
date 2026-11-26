@@ -51,9 +51,9 @@ export function Resize(terminalID: string, columns: number, rows: number): $Canc
 }
 
 /**
- * Snapshot returns the recent output of a terminal, encoded in base64.
+ * Snapshot returns the recent output of a terminal.
  */
-export function Snapshot(terminalID: string): $CancellablePromise<string> {
+export function Snapshot(terminalID: string): $CancellablePromise<$models.Snapshot> {
     return $Call.ByID(930530565, terminalID);
 }
 

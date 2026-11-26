@@ -15,43 +15,47 @@ func TestScrollbackBufferDropsOldestBytes(t *testing.T) {
 	buffer := newScrollbackBuffer(5)
 
 	buffer.Write([]byte("abc"))
-	buffer.Write([]byte("def"))
+	if offset := buffer.Write([]byte("def")); offset != 3 {
+		t.Fatalf("Write() offset = %d, want 3", offset)
+	}
 
-	if snapshot := string(buffer.Snapshot()); snapshot != "bcdef" {
-		t.Fatalf("Snapshot() = %q, want %q", snapshot, "bcdef")
+	if snapshot, end := buffer.Snapshot(); string(snapshot) != "bcdef" || end != 6 {
+		t.Fatalf("Snapshot() = %q, %d, want %q, 6", snapshot, end, "bcdef")
 	}
 
 	buffer.Write([]byte("0123456789"))
-	if snapshot := string(buffer.Snapshot()); snapshot != "56789" {
-		t.Fatalf("Snapshot() = %q, want %q", snapshot, "56789")
+	if snapshot, end := buffer.Snapshot(); string(snapshot) != "56789" || end != 16 {
+		t.Fatalf("Snapshot() = %q, %d, want %q, 16", snapshot, end, "56789")
 	}
 }
 
 func TestOutputBatcherGroupsChunks(t *testing.T) {
 	var mutex sync.Mutex
 	var flushed []string
-	batcher := newOutputBatcher(time.Hour, 1024, func(chunk []byte) {
+	var flushedOffset int64
+	batcher := newOutputBatcher(time.Hour, 1024, func(chunk []byte, offset int64) {
 		mutex.Lock()
 		defer mutex.Unlock()
 		flushed = append(flushed, string(chunk))
+		flushedOffset = offset
 	})
 
-	batcher.Add([]byte("hello "))
-	batcher.Add([]byte("world"))
+	batcher.Add([]byte("hello "), 10)
+	batcher.Add([]byte("world"), 16)
 	batcher.Flush()
 
-	if len(flushed) != 1 || flushed[0] != "hello world" {
-		t.Fatalf("flushed %q, want one chunk %q", flushed, "hello world")
+	if len(flushed) != 1 || flushed[0] != "hello world" || flushedOffset != 10 {
+		t.Fatalf("flushed %q at %d, want one chunk %q at 10", flushed, flushedOffset, "hello world")
 	}
 }
 
 func TestOutputBatcherFlushesWhenFull(t *testing.T) {
 	var flushed [][]byte
-	batcher := newOutputBatcher(time.Hour, 4, func(chunk []byte) {
+	batcher := newOutputBatcher(time.Hour, 4, func(chunk []byte, offset int64) {
 		flushed = append(flushed, chunk)
 	})
 
-	batcher.Add([]byte("12345"))
+	batcher.Add([]byte("12345"), 0)
 
 	if len(flushed) != 1 {
 		t.Fatalf("flushed %d chunks, want 1", len(flushed))
@@ -81,11 +85,11 @@ func TestManagerRunsCommandAndKeepsScrollback(t *testing.T) {
 		t.Fatal("the command did not exit")
 	}
 
-	encoded, err := manager.Snapshot(description.ID)
+	snapshot, err := manager.Snapshot(description.ID)
 	if err != nil {
 		t.Fatalf("Snapshot() error = %v", err)
 	}
-	decoded, _ := base64.StdEncoding.DecodeString(encoded)
+	decoded, _ := base64.StdEncoding.DecodeString(snapshot.Data)
 	if !strings.Contains(string(decoded), "hello from the terminal") {
 		t.Fatalf("scrollback %q does not contain the output", decoded)
 	}

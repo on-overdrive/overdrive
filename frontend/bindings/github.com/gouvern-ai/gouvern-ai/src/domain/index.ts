@@ -4,3 +4,8 @@
 export {
     TerminalRole
 } from "./models.js";
+
+export type {
+    TerminalExitedEvent,
+    TerminalOutputEvent
+} from "./models.js";

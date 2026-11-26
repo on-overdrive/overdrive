@@ -72,8 +72,8 @@ func (manager *Manager) Start(options StartOptions) (Description, error) {
 	}
 	terminalID := options.TerminalID
 	taskID := options.TaskID
-	batcher := newOutputBatcher(outputFlushInterval, maximumBatchSize, func(chunk []byte) {
-		manager.publishOutput(terminalID, taskID, chunk)
+	batcher := newOutputBatcher(outputFlushInterval, maximumBatchSize, func(chunk []byte, offset int64) {
+		manager.publishOutput(terminalID, taskID, chunk, offset)
 	})
 
 	pseudo, err := startPseudoTerminal(options, description, newScrollbackBuffer(scrollbackCapacity), batcher)
@@ -113,13 +113,14 @@ func (manager *Manager) Resize(terminalID string, columns int, rows int) error {
 	return pseudo.resize(columns, rows)
 }
 
-// Snapshot returns the recent output of a terminal, encoded in base64.
-func (manager *Manager) Snapshot(terminalID string) (string, error) {
+// Snapshot returns the recent output of a terminal.
+func (manager *Manager) Snapshot(terminalID string) (Snapshot, error) {
 	pseudo, err := manager.find(terminalID)
 	if err != nil {
-		return "", err
+		return Snapshot{}, err
 	}
-	return base64.StdEncoding.EncodeToString(pseudo.scrollback.Snapshot()), nil
+	data, endOffset := pseudo.scrollback.Snapshot()
+	return Snapshot{Data: base64.StdEncoding.EncodeToString(data), EndOffset: endOffset}, nil
 }
 
 // Describe returns the state of a terminal.
@@ -192,10 +193,11 @@ func (manager *Manager) find(terminalID string) (*pseudoTerminal, error) {
 	return pseudo, nil
 }
 
-func (manager *Manager) publishOutput(terminalID string, taskID string, chunk []byte) {
+func (manager *Manager) publishOutput(terminalID string, taskID string, chunk []byte, offset int64) {
 	manager.publisher.Publish(domain.EventTerminalOutput, domain.TerminalOutputEvent{
 		TerminalID: terminalID,
 		Data:       base64.StdEncoding.EncodeToString(chunk),
+		Offset:     offset,
 	})
 	for _, observer := range manager.currentObservers() {
 		observer.ObserveOutput(terminalID, taskID, chunk)

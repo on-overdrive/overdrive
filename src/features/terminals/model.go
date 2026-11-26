@@ -37,3 +37,11 @@ type OutputObserver interface {
 	ObserveOutput(terminalID string, taskID string, chunk []byte)
 	ObserveExit(terminalID string, taskID string, exitCode int)
 }
+
+// Snapshot is the recent output of a terminal, encoded in base64. EndOffset is
+// the position of its last byte in the whole output: the frontend skips the
+// part of later output events it already received in the snapshot.
+type Snapshot struct {
+	Data      string `json:"data"`
+	EndOffset int64  `json:"endOffset"`
+}

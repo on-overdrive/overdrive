@@ -13,23 +13,30 @@ type outputBatcher struct {
 	interval time.Duration
 	maximum  int
 	pending  []byte
-	timer    *time.Timer
-	flush    func(chunk []byte)
+	// pendingOffset is the offset of the first pending byte in the whole
+	// output.
+	pendingOffset int64
+	timer         *time.Timer
+	flush         func(chunk []byte, offset int64)
 }
 
-func newOutputBatcher(interval time.Duration, maximum int, flush func(chunk []byte)) *outputBatcher {
+func newOutputBatcher(interval time.Duration, maximum int, flush func(chunk []byte, offset int64)) *outputBatcher {
 	return &outputBatcher{interval: interval, maximum: maximum, flush: flush}
 }
 
-// Add queues a chunk. It flushes immediately once the queue exceeds the
-// maximum size, otherwise after the interval.
-func (batcher *outputBatcher) Add(chunk []byte) {
+// Add queues a chunk found at the given offset of the whole output. It
+// flushes immediately once the queue exceeds the maximum size, otherwise after
+// the interval.
+func (batcher *outputBatcher) Add(chunk []byte, offset int64) {
 	batcher.mutex.Lock()
+	if len(batcher.pending) == 0 {
+		batcher.pendingOffset = offset
+	}
 	batcher.pending = append(batcher.pending, chunk...)
 	if len(batcher.pending) >= batcher.maximum {
-		ready := batcher.takePendingLocked()
+		ready, readyOffset := batcher.takePendingLocked()
 		batcher.mutex.Unlock()
-		batcher.flush(ready)
+		batcher.flush(ready, readyOffset)
 		return
 	}
 	if batcher.timer == nil {
@@ -41,19 +48,19 @@ func (batcher *outputBatcher) Add(chunk []byte) {
 // Flush sends the queued output now.
 func (batcher *outputBatcher) Flush() {
 	batcher.mutex.Lock()
-	ready := batcher.takePendingLocked()
+	ready, offset := batcher.takePendingLocked()
 	batcher.mutex.Unlock()
 	if len(ready) > 0 {
-		batcher.flush(ready)
+		batcher.flush(ready, offset)
 	}
 }
 
-func (batcher *outputBatcher) takePendingLocked() []byte {
+func (batcher *outputBatcher) takePendingLocked() ([]byte, int64) {
 	if batcher.timer != nil {
 		batcher.timer.Stop()
 		batcher.timer = nil
 	}
 	ready := batcher.pending
 	batcher.pending = nil
-	return ready
+	return ready, batcher.pendingOffset
 }

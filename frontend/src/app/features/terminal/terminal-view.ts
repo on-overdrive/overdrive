@@ -1,0 +1,64 @@
+import {
+  afterNextRender,
+  Component,
+  DestroyRef,
+  effect,
+  ElementRef,
+  inject,
+  input,
+  output,
+  viewChild,
+} from '@angular/core';
+import { ThemeStore } from '@core/theme/theme-store';
+import { TerminalOutputRouter } from './terminal-output-router';
+import { TerminalSession } from './terminal-session';
+
+/** Draws one backend terminal with xterm.js. */
+@Component({
+  selector: 'app-terminal-view',
+  template: '<div class="terminal-host" #host></div>',
+  styleUrl: './terminal-view.css',
+})
+export class TerminalView {
+  readonly terminalId = input.required<string>();
+  readonly focused = input(false);
+  readonly exited = output<number>();
+
+  private readonly host = viewChild.required<ElementRef<HTMLElement>>('host');
+  private readonly router = inject(TerminalOutputRouter);
+  private readonly themeStore = inject(ThemeStore);
+  private session: TerminalSession | undefined;
+
+  constructor() {
+    afterNextRender(() => {
+      this.session = new TerminalSession(
+        this.terminalId(),
+        this.router,
+        this.themeStore.terminalTheme(),
+        (exitCode) => this.exited.emit(exitCode),
+      );
+      void this.session.attach(this.host().nativeElement).then(() => {
+        if (this.focused()) {
+          this.session?.focus();
+        }
+      });
+    });
+
+    effect(() => {
+      const theme = this.themeStore.terminalTheme();
+      this.session?.setTheme(theme);
+    });
+
+    effect(() => {
+      if (this.focused()) {
+        this.session?.focus();
+      }
+    });
+
+    inject(DestroyRef).onDestroy(() => this.session?.dispose());
+  }
+
+  focus(): void {
+    this.session?.focus();
+  }
+}

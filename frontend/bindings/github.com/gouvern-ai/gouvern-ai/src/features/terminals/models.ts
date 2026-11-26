@@ -28,3 +28,13 @@ export interface OpenShellRequest {
     "columns": number;
     "rows": number;
 }
+
+/**
+ * Snapshot is the recent output of a terminal, encoded in base64. EndOffset is
+ * the position of its last byte in the whole output: the frontend skips the
+ * part of later output events it already received in the snapshot.
+ */
+export interface Snapshot {
+    "data": string;
+    "endOffset": number;
+}
