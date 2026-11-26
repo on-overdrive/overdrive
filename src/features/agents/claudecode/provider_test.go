@@ -55,9 +55,27 @@ func TestLaunchChoosesTheSessionAndDeclaresHooks(t *testing.T) {
 	}
 }
 
-func TestResumeUsesTheSessionIdentifier(t *testing.T) {
-	launch, _ := New().Resume(agents.LaunchRequest{}, "1234")
+func TestResumeUsesASavedSession(t *testing.T) {
+	projects := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(projects, "-work-task"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(projects, "-work-task", "1234.jsonl"), []byte("{}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	provider := &Provider{projectsDirectory: projects}
+
+	launch, _ := provider.Resume(agents.LaunchRequest{}, "1234")
 	if strings.Join(launch.Arguments, " ") != "claude --resume 1234" {
 		t.Fatalf("arguments = %q", launch.Arguments)
+	}
+}
+
+func TestResumeStartsAgainASessionNeverSaved(t *testing.T) {
+	provider := &Provider{projectsDirectory: t.TempDir()}
+
+	launch, _ := provider.Resume(agents.LaunchRequest{}, "never-saved")
+	if launch.Arguments[1] != "--session-id" || launch.SessionIdentifier == "never-saved" {
+		t.Fatalf("arguments = %q, want a new session", launch.Arguments)
 	}
 }

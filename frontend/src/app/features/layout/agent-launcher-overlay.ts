@@ -31,8 +31,9 @@ import { Icon } from '@shared/icon';
   styles: `
     :host {
       position: absolute;
-      inset: auto 0 0 0;
+      inset: 0;
       display: flex;
+      align-items: center;
       justify-content: center;
       padding: var(--space-6);
       pointer-events: none;

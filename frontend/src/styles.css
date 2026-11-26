@@ -79,7 +79,7 @@
   --title-bar-height: 52px;
   --window-controls-inset: var(--space-6);
   --sidebar-width: 264px;
-  --status-bar-height: 24px;
+  --status-bar-height: 32px;
   --duration-fast: 120ms;
 }
 

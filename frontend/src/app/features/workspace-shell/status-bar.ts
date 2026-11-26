@@ -27,11 +27,11 @@ import { PlanUsage } from './plan-usage';
       align-items: center;
       gap: var(--space-5);
       height: var(--status-bar-height);
-      padding: 0 var(--space-5);
+      padding: 0 var(--space-7);
       border-top: 1px solid var(--color-border);
       background: var(--color-window);
       color: var(--color-text-muted);
-      font-size: var(--text-xs);
+      font-size: var(--text-sm);
     }
     .separator {
       color: var(--color-text-subtle);

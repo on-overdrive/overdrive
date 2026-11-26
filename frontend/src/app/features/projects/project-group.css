@@ -24,7 +24,9 @@ ul {
 .new-task {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: var(--space-3);
+  width: calc(100% - 2 * var(--space-3));
   margin: var(--space-2) var(--space-3) 0;
   padding: var(--space-3) var(--space-4);
   border: none;

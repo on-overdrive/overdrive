@@ -4,6 +4,8 @@ package claudecode
 import (
 	"context"
 	"encoding/json"
+	"os"
+	"path/filepath"
 	"time"
 
 	"github.com/overdrive-app/overdrive/src/domain"
@@ -18,11 +20,32 @@ const (
 // Provider launches Claude Code. The session identifier is chosen up front
 // with --session-id, hooks are declared through --settings and the task
 // context is appended to the system prompt.
-type Provider struct{}
+type Provider struct {
+	// projectsDirectory holds the transcripts of Claude Code, one folder per
+	// working directory and one file per session.
+	projectsDirectory string
+}
 
-// New returns the Claude Code provider.
+// New returns the Claude Code provider reading transcripts from the Claude
+// Code configuration folder.
 func New() *Provider {
-	return &Provider{}
+	return &Provider{projectsDirectory: defaultProjectsDirectory()}
+}
+
+func defaultProjectsDirectory() string {
+	if configurationDirectory := os.Getenv("CLAUDE_CONFIG_DIR"); configurationDirectory != "" {
+		return filepath.Join(configurationDirectory, "projects")
+	}
+	homeDirectory, _ := os.UserHomeDir()
+	return filepath.Join(homeDirectory, ".claude", "projects")
+}
+
+// hasTranscript reports whether Claude Code saved the session. It saves a
+// session only once it receives a first message, so an agent closed before
+// that has nothing to resume.
+func (provider *Provider) hasTranscript(sessionIdentifier string) bool {
+	matches, err := filepath.Glob(filepath.Join(provider.projectsDirectory, "*", sessionIdentifier+".jsonl"))
+	return err == nil && len(matches) > 0
 }
 
 // Descriptor describes Claude Code.
@@ -45,8 +68,12 @@ func (provider *Provider) Launch(request agents.LaunchRequest) (agents.Launch, e
 }
 
 // Resume continues an earlier Claude Code session, or the most recent one of
-// the directory when the identifier is unknown.
+// the directory when the identifier is unknown. A session Claude Code never
+// saved starts again as a new session.
 func (provider *Provider) Resume(request agents.LaunchRequest, sessionIdentifier string) (agents.Launch, error) {
+	if sessionIdentifier != "" && !provider.hasTranscript(sessionIdentifier) {
+		return provider.Launch(request)
+	}
 	if sessionIdentifier == "" {
 		return agents.Launch{Arguments: append([]string{executable, "--continue"}, commonArguments(request)...)}, nil
 	}
