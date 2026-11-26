@@ -45,8 +45,12 @@ func (provider *Provider) Launch(request agents.LaunchRequest) (agents.Launch, e
 	return agents.Launch{Arguments: arguments}, nil
 }
 
-// Resume continues an earlier Codex session.
+// Resume continues an earlier Codex session, or the most recent one when the
+// identifier is unknown.
 func (provider *Provider) Resume(request agents.LaunchRequest, sessionIdentifier string) (agents.Launch, error) {
+	if sessionIdentifier == "" {
+		return agents.Launch{Arguments: append([]string{executable, "resume", "--last"}, notifyArguments(request)...)}, nil
+	}
 	arguments := append([]string{executable, "resume", sessionIdentifier}, notifyArguments(request)...)
 	return agents.Launch{Arguments: arguments, SessionIdentifier: sessionIdentifier}, nil
 }

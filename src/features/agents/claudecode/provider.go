@@ -44,8 +44,12 @@ func (provider *Provider) Launch(request agents.LaunchRequest) (agents.Launch, e
 	return agents.Launch{Arguments: arguments, SessionIdentifier: sessionIdentifier}, nil
 }
 
-// Resume continues an earlier Claude Code session.
+// Resume continues an earlier Claude Code session, or the most recent one of
+// the directory when the identifier is unknown.
 func (provider *Provider) Resume(request agents.LaunchRequest, sessionIdentifier string) (agents.Launch, error) {
+	if sessionIdentifier == "" {
+		return agents.Launch{Arguments: append([]string{executable, "--continue"}, commonArguments(request)...)}, nil
+	}
 	arguments := append([]string{executable, "--resume", sessionIdentifier}, commonArguments(request)...)
 	return agents.Launch{Arguments: arguments, SessionIdentifier: sessionIdentifier}, nil
 }

@@ -55,6 +55,12 @@ func AgentTerminalID(taskID string) string {
 	return taskID + ":agent"
 }
 
+// SetupTerminalID is the terminal, and pane, identifier of the setup script
+// of a task.
+func SetupTerminalID(taskID string) string {
+	return taskID + ":setup"
+}
+
 // Validate reports whether every split has as many ratios as children and
 // every pane has an identifier.
 func (node LayoutNode) Validate() error {

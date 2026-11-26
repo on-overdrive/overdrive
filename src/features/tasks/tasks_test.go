@@ -1,0 +1,295 @@
+package tasks
+
+import (
+	"context"
+	"path/filepath"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/gouvern-ai/gouvern-ai/src/domain"
+	"github.com/gouvern-ai/gouvern-ai/src/shared/database"
+)
+
+type fakeProjects struct {
+	project       domain.Project
+	configuration domain.ProjectConfiguration
+}
+
+func (fake fakeProjects) Find(string) (domain.Project, error) { return fake.project, nil }
+func (fake fakeProjects) LoadConfiguration(string) (domain.ProjectConfiguration, error) {
+	return fake.configuration, nil
+}
+
+type fakeWorktrees struct {
+	directory string
+	excluded  []string
+	removed   []WorktreeRemoval
+}
+
+func (fake *fakeWorktrees) Create(_ context.Context, specification WorktreeSpecification) (PreparedWorktree, error) {
+	return PreparedWorktree{Path: filepath.Join(fake.directory, "task"), Branch: "task-branch", StartPoint: specification.BaseBranch}, nil
+}
+func (fake *fakeWorktrees) Remove(_ context.Context, removal WorktreeRemoval) error {
+	fake.removed = append(fake.removed, removal)
+	return nil
+}
+func (fake *fakeWorktrees) ExcludeFromGit(_ context.Context, _ string, pattern string) error {
+	fake.excluded = append(fake.excluded, pattern)
+	return nil
+}
+
+type fakeContexts struct {
+	saved []domain.TaskContext
+}
+
+func (fake *fakeContexts) Profile(string) (*domain.ContextProfile, error) { return nil, nil }
+func (fake *fakeContexts) TaskContext(taskID string) (domain.TaskContext, error) {
+	return domain.TaskContext{TaskID: taskID}, nil
+}
+func (fake *fakeContexts) SaveTaskContext(taskContext domain.TaskContext) error {
+	fake.saved = append(fake.saved, taskContext)
+	return nil
+}
+func (fake *fakeContexts) WriteContext(string, ContextRendering) (string, error) {
+	return "/context.md", nil
+}
+func (fake *fakeContexts) ContextDirectory() string { return ".gouvern-ai" }
+
+type fakeAgents struct{}
+
+func (fakeAgents) Launch(string, AgentSpecification) (AgentCommand, error) {
+	return AgentCommand{Arguments: []string{"agent"}, SessionIdentifier: "session-1"}, nil
+}
+func (fakeAgents) Resume(_ string, _ AgentSpecification, identifier string) (AgentCommand, error) {
+	return AgentCommand{Arguments: []string{"agent", "--resume", identifier}, SessionIdentifier: identifier}, nil
+}
+func (fakeAgents) DiscoverSession(context.Context, string, string, time.Time) (string, error) {
+	return "", nil
+}
+func (fakeAgents) SupportsHooks(string) bool  { return true }
+func (fakeAgents) SupportsResume(string) bool { return true }
+
+type fakeTerminals struct {
+	mutex   sync.Mutex
+	started []TerminalStart
+	running map[string]bool
+}
+
+func (fake *fakeTerminals) Start(start TerminalStart) error {
+	fake.mutex.Lock()
+	defer fake.mutex.Unlock()
+	fake.started = append(fake.started, start)
+	fake.running[start.TerminalID] = true
+	return nil
+}
+func (fake *fakeTerminals) Close(terminalID string) error {
+	fake.mutex.Lock()
+	defer fake.mutex.Unlock()
+	delete(fake.running, terminalID)
+	return nil
+}
+func (fake *fakeTerminals) CloseTask(string) {}
+func (fake *fakeTerminals) IsRunning(terminalID string) bool {
+	fake.mutex.Lock()
+	defer fake.mutex.Unlock()
+	return fake.running[terminalID]
+}
+func (fake *fakeTerminals) Exited(string) (<-chan struct{}, error) {
+	exited := make(chan struct{})
+	close(exited)
+	return exited, nil
+}
+func (fake *fakeTerminals) startedTerminals() []TerminalStart {
+	fake.mutex.Lock()
+	defer fake.mutex.Unlock()
+	return append([]TerminalStart{}, fake.started...)
+}
+
+type fakeSessions struct {
+	mutex    sync.Mutex
+	sessions []domain.AgentSession
+}
+
+func (fake *fakeSessions) Start(session domain.AgentSession) error {
+	fake.mutex.Lock()
+	defer fake.mutex.Unlock()
+	fake.sessions = append(fake.sessions, session)
+	return nil
+}
+func (fake *fakeSessions) SetProviderSessionIdentifier(string, string) error { return nil }
+func (fake *fakeSessions) End(string, time.Time, int) error                  { return nil }
+func (fake *fakeSessions) Latest(string) (domain.AgentSession, error) {
+	fake.mutex.Lock()
+	defer fake.mutex.Unlock()
+	return fake.sessions[len(fake.sessions)-1], nil
+}
+
+type fakeLayouts struct{ saved []domain.TerminalLayout }
+
+func (fake *fakeLayouts) Save(layout domain.TerminalLayout) error {
+	fake.saved = append(fake.saved, layout)
+	return nil
+}
+
+type fakeHooks struct{}
+
+func (fakeHooks) Environment(taskID string) map[string]string {
+	return map[string]string{"GOUVERN_AI_TASK_ID": taskID}
+}
+
+type recordingPublisher struct {
+	mutex  sync.Mutex
+	events []string
+}
+
+func (publisher *recordingPublisher) Publish(name string, payload any) {
+	publisher.mutex.Lock()
+	defer publisher.mutex.Unlock()
+	if progress, ok := payload.(domain.WorktreeCreationProgressEvent); ok {
+		name += ":" + string(progress.Step)
+	}
+	publisher.events = append(publisher.events, name)
+}
+
+func (publisher *recordingPublisher) has(name string) bool {
+	publisher.mutex.Lock()
+	defer publisher.mutex.Unlock()
+	for _, event := range publisher.events {
+		if event == name {
+			return true
+		}
+	}
+	return false
+}
+
+type testEnvironment struct {
+	orchestrator *Orchestrator
+	repository   *Repository
+	terminals    *fakeTerminals
+	layouts      *fakeLayouts
+	publisher    *recordingPublisher
+}
+
+func newTestEnvironment(t *testing.T, configuration domain.ProjectConfiguration) testEnvironment {
+	t.Helper()
+	connection, err := database.Open(filepath.Join(t.TempDir(), "test.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { connection.Close() })
+
+	project := domain.Project{ID: "project", Name: "demo", Path: t.TempDir(), BaseBranch: "main", CreatedAt: time.Now()}
+	if _, err := connection.Exec(`INSERT INTO projects (id, name, path, base_branch, created_at) VALUES (?, ?, ?, ?, ?)`,
+		project.ID, project.Name, project.Path, project.BaseBranch, database.FormatTime(project.CreatedAt)); err != nil {
+		t.Fatal(err)
+	}
+
+	environment := testEnvironment{
+		repository: NewRepository(connection),
+		terminals:  &fakeTerminals{running: map[string]bool{}},
+		layouts:    &fakeLayouts{},
+		publisher:  &recordingPublisher{},
+	}
+	environment.orchestrator = NewOrchestrator(Dependencies{
+		Repository:     environment.repository,
+		Projects:       fakeProjects{project: project, configuration: configuration},
+		Worktrees:      &fakeWorktrees{directory: t.TempDir()},
+		Contexts:       &fakeContexts{},
+		Agents:         fakeAgents{},
+		Terminals:      environment.terminals,
+		Sessions:       &fakeSessions{},
+		Layouts:        environment.layouts,
+		Hooks:          fakeHooks{},
+		Publisher:      environment.publisher,
+		HookExecutable: "/bin/gouvern-ai",
+	})
+	return environment
+}
+
+func waitFor(t *testing.T, condition func() bool) {
+	t.Helper()
+	deadline := time.Now().Add(5 * time.Second)
+	for !condition() {
+		if time.Now().After(deadline) {
+			t.Fatal("condition not met in time")
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+}
+
+func TestCreatePreparesTheWorktreeAndStartsTheAgent(t *testing.T) {
+	environment := newTestEnvironment(t, domain.ProjectConfiguration{
+		Worktree: domain.WorktreeConfiguration{SetupScript: "npm install"},
+	})
+
+	task, err := environment.orchestrator.Create(CreateRequest{ProjectID: "project", Title: "Fix login", ProviderIdentifier: "claude-code"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	waitFor(t, func() bool { return environment.publisher.has(domain.EventWorktreeCreationProgress + ":" + string(domain.WorktreeCreationStepReady)) })
+
+	started := environment.terminals.startedTerminals()
+	if len(started) != 2 || started[0].Role != domain.TerminalRoleSetup || started[1].TerminalID != domain.AgentTerminalID(task.ID) {
+		t.Fatalf("started terminals = %+v, want the setup script then the agent", started)
+	}
+	if started[1].Environment["GOUVERN_AI_TASK_ID"] != task.ID {
+		t.Fatalf("agent environment = %v, want the hook variables", started[1].Environment)
+	}
+	if len(environment.layouts.saved) != 1 {
+		t.Fatalf("saved layouts = %d, want the setup layout", len(environment.layouts.saved))
+	}
+
+	saved, _ := environment.repository.Find(task.ID)
+	if saved.Branch != "task-branch" || saved.Status != domain.TaskStatusIdle {
+		t.Fatalf("task = %+v, want its branch and an idle status", saved)
+	}
+}
+
+func TestAgentExitUpdatesTheStatus(t *testing.T) {
+	environment := newTestEnvironment(t, domain.ProjectConfiguration{})
+	task, _ := environment.orchestrator.Create(CreateRequest{ProjectID: "project", Title: "Exit", ProviderIdentifier: "claude-code"})
+	waitFor(t, func() bool { return environment.terminals.IsRunning(domain.AgentTerminalID(task.ID)) })
+
+	environment.orchestrator.SetStatus(task.ID, domain.TaskStatusRunning)
+	environment.orchestrator.ObserveExit(domain.AgentTerminalID(task.ID), task.ID, 1)
+
+	saved, _ := environment.repository.Find(task.ID)
+	if saved.Status != domain.TaskStatusFailed {
+		t.Fatalf("status = %s, want failed", saved.Status)
+	}
+}
+
+func TestResumeUsesTheLastSession(t *testing.T) {
+	environment := newTestEnvironment(t, domain.ProjectConfiguration{})
+	task, _ := environment.orchestrator.Create(CreateRequest{ProjectID: "project", Title: "Resume", ProviderIdentifier: "claude-code"})
+	agentTerminal := domain.AgentTerminalID(task.ID)
+	waitFor(t, func() bool { return environment.terminals.IsRunning(agentTerminal) })
+
+	_ = environment.terminals.Close(agentTerminal)
+	environment.orchestrator.ObserveExit(agentTerminal, task.ID, 0)
+	if err := environment.orchestrator.Resume(task.ID); err != nil {
+		t.Fatal(err)
+	}
+
+	started := environment.terminals.startedTerminals()
+	last := started[len(started)-1]
+	if len(last.Command) != 3 || last.Command[1] != "--resume" || last.Command[2] != "session-1" {
+		t.Fatalf("resume command = %q", last.Command)
+	}
+}
+
+func TestRecoverAfterRestart(t *testing.T) {
+	environment := newTestEnvironment(t, domain.ProjectConfiguration{})
+	task, _ := environment.orchestrator.Create(CreateRequest{ProjectID: "project", Title: "Restart", ProviderIdentifier: "claude-code"})
+	waitFor(t, func() bool { return environment.terminals.IsRunning(domain.AgentTerminalID(task.ID)) })
+	environment.orchestrator.SetStatus(task.ID, domain.TaskStatusWaitingForInput)
+
+	if err := environment.orchestrator.RecoverAfterRestart(); err != nil {
+		t.Fatal(err)
+	}
+	saved, _ := environment.repository.Find(task.ID)
+	if saved.Status != domain.TaskStatusIdle {
+		t.Fatalf("status = %s, want idle", saved.Status)
+	}
+}

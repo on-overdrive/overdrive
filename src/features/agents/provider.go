@@ -71,7 +71,8 @@ type Provider interface {
 	Descriptor() Descriptor
 	// Launch builds the command that starts a new session.
 	Launch(request LaunchRequest) (Launch, error)
-	// Resume builds the command that continues an earlier session.
+	// Resume builds the command that continues an earlier session; an empty
+	// identifier continues the most recent session of the directory.
 	Resume(request LaunchRequest, sessionIdentifier string) (Launch, error)
 	// DiscoverSession finds the session started in the working directory
 	// after the given time. It returns ErrSessionUnknown when none is found.

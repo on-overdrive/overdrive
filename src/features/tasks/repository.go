@@ -1,0 +1,93 @@
+package tasks
+
+import (
+	"database/sql"
+	"errors"
+	"fmt"
+
+	"github.com/gouvern-ai/gouvern-ai/src/domain"
+	"github.com/gouvern-ai/gouvern-ai/src/shared/database"
+	"github.com/gouvern-ai/gouvern-ai/src/shared/failures"
+)
+
+// Repository stores tasks.
+type Repository struct {
+	database *sql.DB
+}
+
+// NewRepository returns a repository backed by the database.
+func NewRepository(connection *sql.DB) *Repository {
+	return &Repository{database: connection}
+}
+
+const taskColumns = `id, project_id, title, branch, worktree_path, start_point, provider_identifier, context_profile_identifier, status, created_at, updated_at`
+
+// List returns every task, newest first.
+func (repository *Repository) List() ([]domain.Task, error) {
+	rows, err := repository.database.Query(`SELECT ` + taskColumns + ` FROM tasks ORDER BY created_at DESC`)
+	if err != nil {
+		return nil, fmt.Errorf("listing tasks: %w", err)
+	}
+	defer rows.Close()
+
+	tasks := []domain.Task{}
+	for rows.Next() {
+		task, err := scanTask(rows)
+		if err != nil {
+			return nil, err
+		}
+		tasks = append(tasks, task)
+	}
+	return tasks, rows.Err()
+}
+
+// Find returns the task with the identifier.
+func (repository *Repository) Find(taskID string) (domain.Task, error) {
+	task, err := scanTask(repository.database.QueryRow(`SELECT `+taskColumns+` FROM tasks WHERE id = ?`, taskID))
+	if errors.Is(err, sql.ErrNoRows) {
+		return domain.Task{}, failures.New(failures.KindNotFound, "task not found")
+	}
+	return task, err
+}
+
+// Save inserts or updates a task.
+func (repository *Repository) Save(task domain.Task) error {
+	_, err := repository.database.Exec(`
+		INSERT INTO tasks (`+taskColumns+`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+		ON CONFLICT (id) DO UPDATE SET title = excluded.title, branch = excluded.branch,
+			worktree_path = excluded.worktree_path, start_point = excluded.start_point,
+			provider_identifier = excluded.provider_identifier,
+			context_profile_identifier = excluded.context_profile_identifier,
+			status = excluded.status, updated_at = excluded.updated_at`,
+		task.ID, task.ProjectID, task.Title, task.Branch, task.WorktreePath, task.StartPoint,
+		task.ProviderIdentifier, task.ContextProfileIdentifier, string(task.Status),
+		database.FormatTime(task.CreatedAt), database.FormatTime(task.UpdatedAt))
+	if err != nil {
+		return fmt.Errorf("saving task %s: %w", task.Title, err)
+	}
+	return nil
+}
+
+// Delete removes a task and its context, sessions and layout.
+func (repository *Repository) Delete(taskID string) error {
+	_, err := repository.database.Exec(`DELETE FROM tasks WHERE id = ?`, taskID)
+	return err
+}
+
+type scanner interface {
+	Scan(destinations ...any) error
+}
+
+func scanTask(row scanner) (domain.Task, error) {
+	var task domain.Task
+	var status, createdAt, updatedAt string
+	err := row.Scan(&task.ID, &task.ProjectID, &task.Title, &task.Branch, &task.WorktreePath, &task.StartPoint,
+		&task.ProviderIdentifier, &task.ContextProfileIdentifier, &status, &createdAt, &updatedAt)
+	if err != nil {
+		return domain.Task{}, err
+	}
+	task.Status = domain.TaskStatus(status)
+	task.CreatedAt = database.ParseTime(createdAt)
+	task.UpdatedAt = database.ParseTime(updatedAt)
+	return task, nil
+}

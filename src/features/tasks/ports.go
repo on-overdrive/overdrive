@@ -1,0 +1,151 @@
+// Package tasks orchestrates the life of a task: it prepares the worktree and
+// the context, runs the setup script, starts, resumes and stops the agent, and
+// tracks its status. It reaches other features only through the interfaces
+// declared here, implemented in src/app.
+package tasks
+
+import (
+	"context"
+	"time"
+
+	"github.com/gouvern-ai/gouvern-ai/src/domain"
+)
+
+// ProjectSource finds projects and their configuration.
+type ProjectSource interface {
+	Find(projectID string) (domain.Project, error)
+	LoadConfiguration(repositoryPath string) (domain.ProjectConfiguration, error)
+}
+
+// StartPoint is what a new worktree starts from; Kind is "base", "revision"
+// or "existingBranch".
+type StartPoint struct {
+	Kind  string `json:"kind"`
+	Value string `json:"value"`
+}
+
+// WorktreeSpecification describes the worktree of a new task.
+type WorktreeSpecification struct {
+	RepositoryPath string
+	BaseBranch     string
+	Directory      string
+	Title          string
+	BranchName     string
+	StartPoint     StartPoint
+	SharedFiles    []string
+}
+
+// PreparedWorktree is a created worktree.
+type PreparedWorktree struct {
+	Path       string
+	Branch     string
+	StartPoint string
+}
+
+// WorktreeRemoval describes the worktree of a task to remove.
+type WorktreeRemoval struct {
+	RepositoryPath string
+	WorktreePath   string
+	Branch         string
+	BaseBranch     string
+	DeleteBranch   bool
+	Force          bool
+}
+
+// WorktreeManager creates and removes worktrees.
+type WorktreeManager interface {
+	Create(ctx context.Context, specification WorktreeSpecification) (PreparedWorktree, error)
+	Remove(ctx context.Context, removal WorktreeRemoval) error
+	ExcludeFromGit(ctx context.Context, repositoryPath string, pattern string) error
+}
+
+// ContextRendering is what the context file of a task is made of.
+type ContextRendering struct {
+	TaskTitle   string
+	Branch      string
+	BaseBranch  string
+	Profile     *domain.ContextProfile
+	TaskContext domain.TaskContext
+}
+
+// ContextSource reads profiles and task contexts and writes the context file.
+type ContextSource interface {
+	Profile(identifier string) (*domain.ContextProfile, error)
+	TaskContext(taskID string) (domain.TaskContext, error)
+	SaveTaskContext(taskContext domain.TaskContext) error
+	// WriteContext writes the context into the worktree and returns its path,
+	// or an empty path when there is no context.
+	WriteContext(worktreePath string, rendering ContextRendering) (string, error)
+	// ContextDirectory is the directory of the worktree holding generated
+	// files, excluded from git.
+	ContextDirectory() string
+}
+
+// AgentSpecification gives an agent provider what it needs.
+type AgentSpecification struct {
+	TaskID           string
+	WorkingDirectory string
+	ContextFile      string
+	HookExecutable   string
+}
+
+// GeneratedFile is a file a provider needs before the agent starts.
+type GeneratedFile struct {
+	Path    string
+	Content string
+}
+
+// AgentCommand is the command that starts or resumes an agent.
+type AgentCommand struct {
+	Arguments         []string
+	SessionIdentifier string
+	Files             []GeneratedFile
+}
+
+// AgentLauncher builds agent commands through the provider registry.
+type AgentLauncher interface {
+	Launch(providerIdentifier string, specification AgentSpecification) (AgentCommand, error)
+	Resume(providerIdentifier string, specification AgentSpecification, sessionIdentifier string) (AgentCommand, error)
+	DiscoverSession(ctx context.Context, providerIdentifier string, workingDirectory string, startedAfter time.Time) (string, error)
+	SupportsHooks(providerIdentifier string) bool
+	SupportsResume(providerIdentifier string) bool
+}
+
+// TerminalStart describes a process to run in a terminal of the task.
+type TerminalStart struct {
+	TerminalID       string
+	TaskID           string
+	Role             domain.TerminalRole
+	Title            string
+	Command          []string
+	WorkingDirectory string
+	Environment      map[string]string
+}
+
+// TerminalRunner runs the agent and setup processes.
+type TerminalRunner interface {
+	Start(start TerminalStart) error
+	Close(terminalID string) error
+	CloseTask(taskID string)
+	IsRunning(terminalID string) bool
+	Exited(terminalID string) (<-chan struct{}, error)
+}
+
+// SessionStore records agent sessions; the sessions repository implements it.
+type SessionStore interface {
+	Start(session domain.AgentSession) error
+	SetProviderSessionIdentifier(sessionID string, identifier string) error
+	End(sessionID string, endedAt time.Time, exitCode int) error
+	Latest(taskID string) (domain.AgentSession, error)
+}
+
+// LayoutStore saves terminal layouts; the layouts repository implements it.
+type LayoutStore interface {
+	Save(layout domain.TerminalLayout) error
+}
+
+// HookEnvironment gives the variables that let an agent's hooks report to
+// gouvern-ai.
+type HookEnvironment interface {
+	Environment(taskID string) map[string]string
+}

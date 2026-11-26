@@ -33,8 +33,14 @@ type TerminalExitedEvent struct {
 // TaskStatusChangedEvent tells that the agent of a task changed state.
 type TaskStatusChangedEvent struct {
 	TaskID   string     `json:"taskId"`
+	Title    string     `json:"title"`
 	Status   TaskStatus `json:"status"`
 	Previous TaskStatus `json:"previous"`
+}
+
+// TaskRemovedEvent tells that a task was deleted.
+type TaskRemovedEvent struct {
+	TaskID string `json:"taskId"`
 }
 
 // WorktreeCreationStep is a step of preparing the worktree of a new task.
@@ -45,6 +51,7 @@ const (
 	WorktreeCreationStepCreatingWorktree   WorktreeCreationStep = "creatingWorktree"
 	WorktreeCreationStepCopyingSharedFiles WorktreeCreationStep = "copyingSharedFiles"
 	WorktreeCreationStepWritingContext     WorktreeCreationStep = "writingContext"
+	WorktreeCreationStepRunningSetup       WorktreeCreationStep = "runningSetup"
 	WorktreeCreationStepStartingAgent      WorktreeCreationStep = "startingAgent"
 	WorktreeCreationStepReady              WorktreeCreationStep = "ready"
 	WorktreeCreationStepFailed             WorktreeCreationStep = "failed"
@@ -59,5 +66,11 @@ type WorktreeCreationProgressEvent struct {
 
 // DiffChangedEvent tells that files changed in the worktree of a task.
 type DiffChangedEvent struct {
+	TaskID string `json:"taskId"`
+}
+
+// AgentSessionChangedEvent tells that a session of a task started, ended or
+// was identified.
+type AgentSessionChangedEvent struct {
 	TaskID string `json:"taskId"`
 }

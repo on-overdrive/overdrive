@@ -52,8 +52,12 @@ func (provider *Provider) Launch(request agents.LaunchRequest) (agents.Launch, e
 	return agents.Launch{Arguments: arguments, Files: pluginFiles(request)}, nil
 }
 
-// Resume continues an earlier OpenCode session.
+// Resume continues an earlier OpenCode session, or the last one when the
+// identifier is unknown.
 func (provider *Provider) Resume(request agents.LaunchRequest, sessionIdentifier string) (agents.Launch, error) {
+	if sessionIdentifier == "" {
+		return agents.Launch{Arguments: []string{executable, "--continue"}, Files: pluginFiles(request)}, nil
+	}
 	return agents.Launch{
 		Arguments:         []string{executable, "--session", sessionIdentifier},
 		SessionIdentifier: sessionIdentifier,
