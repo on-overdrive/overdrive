@@ -1,0 +1,35 @@
+{
+  "identifier": "nordic-night",
+  "name": "Nordic night",
+  "appearance": "dark",
+  "tokens": {
+    "--color-window": "#1f232b",
+    "--color-background": "#242933",
+    "--color-surface": "#2b303b",
+    "--color-surface-raised": "#323846",
+    "--color-field": "#21252e",
+    "--color-border": "#363c4a",
+    "--color-border-strong": "#454c5c",
+    "--color-text": "#d8dee9",
+    "--color-text-strong": "#eceff4",
+    "--color-text-muted": "#9aa3b5",
+    "--color-accent": "#88c0d0",
+    "--color-accent-strong": "#a3d3e0",
+    "--color-accent-soft": "rgba(136, 192, 208, 0.13)",
+    "--color-on-accent": "#1f232b",
+    "--color-selection": "rgba(136, 192, 208, 0.18)",
+    "--color-terminal-background": "#20242c"
+  },
+  "terminal": {
+    "background": "#20242c",
+    "foreground": "#d8dee9",
+    "cursor": "#88c0d0",
+    "selectionBackground": "rgba(136, 192, 208, 0.28)",
+    "blue": "#81a1c1",
+    "cyan": "#88c0d0",
+    "green": "#a3be8c",
+    "red": "#bf616a",
+    "yellow": "#ebcb8b",
+    "magenta": "#b48ead"
+  }
+}

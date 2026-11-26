@@ -1,0 +1,27 @@
+{
+  "apiVersion": 1,
+  "identifier": "nordic-night",
+  "name": "Nordic night",
+  "version": "1.0.0",
+  "description": "A cold dark theme, an Aider agent and a security review profile.",
+  "contributes": {
+    "themeFiles": ["themes/nordic-night.json"],
+    "agentProviders": [
+      {
+        "identifier": "aider",
+        "displayName": "Aider",
+        "command": ["aider", "--read", "{contextFile}"],
+        "resumeLastCommand": ["aider", "--restore-chat-history"]
+      }
+    ],
+    "contextProfiles": [
+      {
+        "identifier": "security-review",
+        "name": "Security review",
+        "description": "Look for injection, secrets and unsafe defaults.",
+        "instructions": "Review the branch for security problems only: injection, secrets in code, unsafe defaults, missing authorization. Do not edit files; report each finding with its file, line and a fix.",
+        "files": []
+      }
+    ]
+  }
+}
