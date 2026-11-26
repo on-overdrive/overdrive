@@ -61,7 +61,7 @@ export class WorkspaceActions {
         label: 'Delete the worktree…',
         icon: 'trash',
         tone: 'danger',
-        run: () => this.selection.select(task.id),
+        run: () => this.selection.openDeletion(task.id),
       });
     } else {
       items.push({

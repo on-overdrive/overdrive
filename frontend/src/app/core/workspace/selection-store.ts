@@ -9,6 +9,8 @@ export class SelectionStore {
   /** The workspace a new agent starts in. */
   readonly taskIdForNewAgent = signal<string | undefined>(undefined);
   readonly cloneOpen = signal(false);
+  /** The worktree whose deletion the user is confirming. */
+  readonly taskIdForDeletion = signal<string | undefined>(undefined);
 
   select(taskId: string): void {
     this.taskId.set(taskId);
@@ -20,6 +22,14 @@ export class SelectionStore {
 
   closeNewTask(): void {
     this.projectIdForNewTask.set(undefined);
+  }
+
+  openDeletion(taskId: string): void {
+    this.taskIdForDeletion.set(taskId);
+  }
+
+  closeDeletion(): void {
+    this.taskIdForDeletion.set(undefined);
   }
 
   openNewAgent(taskId: string): void {

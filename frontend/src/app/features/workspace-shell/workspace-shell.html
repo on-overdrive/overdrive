@@ -28,6 +28,9 @@
 @if (selection.taskIdForNewAgent()) {
   <app-new-agent-dialog />
 }
+@if (selection.taskIdForDeletion()) {
+  <app-delete-task-dialog />
+}
 @if (selection.cloneOpen()) {
   <app-clone-repository-dialog />
 }

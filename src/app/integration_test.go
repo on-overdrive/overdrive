@@ -127,3 +127,68 @@ func TestTaskLifecycle(t *testing.T) {
 		t.Fatalf("the worktree still exists: %v", err)
 	}
 }
+
+// TestDeleteAWorktreeWhoseAgentFailed deletes a task after its agent exited
+// with an error, like a Claude Code session that could not resume.
+func TestDeleteAWorktreeWhoseAgentFailed(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("the agent is a Unix shell command")
+	}
+	paths, err := applicationpaths.ResolveAt(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	featureServices, err := newServicesAt(paths)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer featureServices.shutdown()
+
+	project, err := featureServices.Projects.Add(gittest.NewRepository(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = featureServices.Agents.SaveCustomAgents([]domain.CustomAgentDefinition{{
+		Identifier: "failing", DisplayName: "Failing", Command: []string{"/bin/sh", "-c", "echo cannot resume; exit 1"},
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	task, err := featureServices.Tasks.Create(tasks.CreateRequest{
+		ProjectID: project.ID, Title: "Failing agent", ProviderIdentifier: "failing", StartPoint: tasks.StartPoint{Kind: "base"},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var worktreePath string
+	waitUntil(t, "the failed status", func() bool {
+		listed, _ := featureServices.Tasks.List()
+		for _, listedTask := range listed {
+			if listedTask.ID == task.ID {
+				worktreePath = listedTask.WorktreePath
+				return listedTask.Status == domain.TaskStatusFailed
+			}
+		}
+		return false
+	})
+
+	done := make(chan error, 1)
+	go func() { done <- featureServices.Tasks.Delete(tasks.DeleteRequest{TaskID: task.ID, DeleteBranch: true}) }()
+	select {
+	case err := <-done:
+		if err != nil {
+			t.Fatalf("Delete() error = %v", err)
+		}
+	case <-time.After(10 * time.Second):
+		t.Fatal("Delete() did not return")
+	}
+	if _, err := os.Stat(worktreePath); !os.IsNotExist(err) {
+		t.Fatalf("the worktree still exists: %v", err)
+	}
+	listed, _ := featureServices.Tasks.List()
+	for _, listedTask := range listed {
+		if listedTask.ID == task.ID {
+			t.Fatal("the task is still listed")
+		}
+	}
+}

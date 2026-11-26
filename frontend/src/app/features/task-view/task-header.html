@@ -27,10 +27,7 @@
       icon="trash"
       label="Delete the worktree"
       tone="danger"
-      (pressed)="deleting.set(true)"
+      (pressed)="selection.openDeletion(task().id)"
     />
   }
 </div>
-@if (deleting()) {
-  <app-delete-task-dialog [task]="task()" (closed)="deleting.set(false)" />
-}
