@@ -12,7 +12,7 @@
       <app-terminal-view [terminalId]="paneId()" [focused]="focused()" />
     }
   }
-  @if (isAgent() && !state().running && task().worktreePath) {
+  @if (isAgent() && !state().running && task().worktreePath && !preparing()) {
     <app-agent-launcher-overlay
       [exited]="state().exists"
       [exitCode]="state().exitCode"

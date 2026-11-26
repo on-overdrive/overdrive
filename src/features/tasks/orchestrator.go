@@ -142,7 +142,6 @@ func (orchestrator *Orchestrator) prepare(task domain.Task, project domain.Proje
 	}
 
 	if script := strings.TrimSpace(configuration.Worktree.SetupScript); script != "" {
-		orchestrator.reportProgress(task.ID, domain.WorktreeCreationStepRunningSetup, "Running the setup script")
 		orchestrator.runSetupScript(task, script)
 	}
 
@@ -170,8 +169,11 @@ func (orchestrator *Orchestrator) runSetupScript(task domain.Task, script string
 		WorkingDirectory: task.WorktreePath,
 	})
 	if err != nil {
+		orchestrator.reportProgress(task.ID, domain.WorktreeCreationStepRunningSetup, "Could not start the setup script: "+readableError(err))
 		return
 	}
+	// Announced once the terminal exists, so the interface finds it.
+	orchestrator.reportProgress(task.ID, domain.WorktreeCreationStepRunningSetup, "Running the setup script")
 	if exited, err := orchestrator.dependencies.Terminals.Exited(setupTerminalID); err == nil {
 		<-exited
 	}
