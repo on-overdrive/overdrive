@@ -1,0 +1,39 @@
+// Package terminals runs processes in pseudo-terminals and streams their
+// output to the frontend, where xterm.js draws them.
+package terminals
+
+import "github.com/gouvern-ai/gouvern-ai/src/domain"
+
+// StartOptions describes a process to start in a new terminal.
+type StartOptions struct {
+	// TerminalID is the identifier to use; empty generates one.
+	TerminalID string
+	TaskID     string
+	Role       domain.TerminalRole
+	Title      string
+	// Command is the program and its arguments; empty starts the user's shell.
+	Command          []string
+	WorkingDirectory string
+	// Environment holds variables added to the inherited environment.
+	Environment map[string]string
+	Columns     int
+	Rows        int
+}
+
+// Description is what the frontend knows about a terminal.
+type Description struct {
+	ID               string              `json:"id"`
+	TaskID           string              `json:"taskId"`
+	Role             domain.TerminalRole `json:"role"`
+	Title            string              `json:"title"`
+	WorkingDirectory string              `json:"workingDirectory"`
+	Running          bool                `json:"running"`
+	ExitCode         int                 `json:"exitCode"`
+}
+
+// OutputObserver watches the output of every terminal, such as the activity
+// detector of the notifications feature.
+type OutputObserver interface {
+	ObserveOutput(terminalID string, taskID string, chunk []byte)
+	ObserveExit(terminalID string, taskID string, exitCode int)
+}

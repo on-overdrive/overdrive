@@ -24,10 +24,18 @@ const (
 // Run creates the Wails application and blocks until the last window is
 // closed.
 func Run(frontendAssets embed.FS) error {
+	featureServices, err := newServices()
+	if err != nil {
+		return err
+	}
+	defer featureServices.shutdown()
+
 	instance := application.New(application.Options{
 		Name:        applicationName,
 		Description: applicationDescription,
-		Services:    []application.Service{},
+		Services: []application.Service{
+			application.NewService(featureServices.Terminals),
+		},
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(frontendAssets),
 		},
@@ -57,6 +65,7 @@ func Run(frontendAssets embed.FS) error {
 		windowOptions.Frameless = true
 	}
 
+	forwardEventsToFrontend(featureServices.bus, instance)
 	instance.Window.NewWithOptions(windowOptions)
 
 	return instance.Run()

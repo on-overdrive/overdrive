@@ -32,10 +32,11 @@ var knownDirectories = []string{
 	"/usr/local/bin",
 }
 
-// Directories returns the known installation directories as absolute paths.
+// Directories returns the directories of the login shell PATH, once loaded,
+// followed by the known installation directories, as absolute paths.
 func Directories() []string {
 	homeDirectory, _ := os.UserHomeDir()
-	directories := make([]string, 0, len(knownDirectories)+1)
+	directories := loadedLoginShellDirectories()
 	for _, directory := range knownDirectories {
 		if filepath.IsAbs(directory) {
 			directories = append(directories, directory)
@@ -74,6 +75,12 @@ func SearchPath() string {
 
 // Find returns the absolute path of the named executable.
 func Find(name string) (string, error) {
+	if filepath.IsAbs(name) {
+		if information, err := os.Stat(name); err == nil && !information.IsDir() {
+			return name, nil
+		}
+		return "", ErrNotFound
+	}
 	if path, err := exec.LookPath(name); err == nil {
 		return path, nil
 	}
