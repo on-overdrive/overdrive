@@ -5,7 +5,6 @@ package app
 
 import (
 	"embed"
-	"runtime"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
@@ -72,11 +71,6 @@ func Run(frontendAssets embed.FS) error {
 			TitleBar: application.MacTitleBarHiddenInsetUnified,
 		},
 		URL: "/",
-	}
-
-	// Windows draws the web title bar itself, with its own caption buttons.
-	if runtime.GOOS == "windows" {
-		windowOptions.Frameless = true
 	}
 
 	forwardEventsToFrontend(featureServices.bus, instance)

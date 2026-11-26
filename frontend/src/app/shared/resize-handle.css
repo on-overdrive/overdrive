@@ -1,0 +1,72 @@
+:host {
+  position: absolute;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+}
+
+:host(.horizontal) {
+  top: 0;
+  bottom: 0;
+  width: 9px;
+  cursor: col-resize;
+}
+
+:host(:not(.horizontal)) {
+  left: 0;
+  right: 0;
+  height: 9px;
+  cursor: row-resize;
+}
+
+/* The line along the edge and the grip appear on hover only. */
+:host::before {
+  content: '';
+  position: absolute;
+  background: var(--color-accent);
+  opacity: 0;
+  transition: opacity var(--duration-fast);
+}
+
+:host(.horizontal)::before {
+  top: 0;
+  bottom: 0;
+  left: 4px;
+  width: 1px;
+}
+
+:host(:not(.horizontal))::before {
+  left: 0;
+  right: 0;
+  top: 4px;
+  height: 1px;
+}
+
+.grip {
+  position: relative;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 3px;
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-raised);
+  opacity: 0;
+  transition: opacity var(--duration-fast);
+}
+
+:host(.horizontal) .grip {
+  width: 6px;
+  height: 28px;
+}
+
+:host(:not(.horizontal)) .grip {
+  width: 28px;
+  height: 6px;
+}
+
+:host(:hover)::before,
+:host(.dragging)::before,
+:host(:hover) .grip,
+:host(.dragging) .grip {
+  opacity: 1;
+}

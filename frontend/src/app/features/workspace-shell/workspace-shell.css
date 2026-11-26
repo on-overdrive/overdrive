@@ -10,7 +10,7 @@
 }
 
 :host(.with-side-panel) {
-  grid-template-columns: var(--sidebar-width) minmax(0, 1fr) minmax(320px, 34%);
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr) var(--side-panel-width);
   grid-template-areas:
     'title title title'
     'sidebar main side'
@@ -21,8 +21,30 @@
   grid-area: title;
 }
 
+.sidebar,
+.side {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+}
+
 .sidebar {
   grid-area: sidebar;
+}
+
+.sidebar > app-sidebar,
+.side > app-side-panel {
+  flex: 1;
+  min-width: 0;
+}
+
+.sidebar-handle {
+  right: -5px;
+}
+
+.side-handle {
+  left: -5px;
 }
 
 .main {

@@ -1,6 +1,16 @@
 import { Injectable, signal } from '@angular/core';
 
 const SIDE_PANEL_STORAGE_KEY = 'overdrive.side-panel';
+const WIDTHS_STORAGE_KEY = 'overdrive.panel-widths';
+
+/** Width limits of the resizable panels, in pixels. */
+export const SIDEBAR_WIDTH = { minimum: 200, default: 264, maximum: 480 };
+export const SIDE_PANEL_WIDTH = { minimum: 300, default: 440, maximum: 900 };
+
+interface PanelWidths {
+  sidebar: number;
+  sidePanel: number;
+}
 
 /** Side panel tabs. */
 export type SidePanelTab = 'changes' | 'commit' | 'context' | 'sessions';
@@ -12,6 +22,41 @@ export class PanelsStore {
   readonly sidePanelTab = signal<SidePanelTab>('changes');
   readonly paletteOpen = signal(false);
   readonly settingsOpen = signal(false);
+  readonly sidebarWidth = signal(readWidths().sidebar);
+  readonly sidePanelWidth = signal(readWidths().sidePanel);
+
+  resizeSidebar(delta: number): void {
+    this.sidebarWidth.set(clamp(this.sidebarWidth() + delta, SIDEBAR_WIDTH));
+    this.storeWidths();
+  }
+
+  /** The side panel grows when its left edge moves left. */
+  resizeSidePanel(delta: number): void {
+    this.sidePanelWidth.set(clamp(this.sidePanelWidth() - delta, SIDE_PANEL_WIDTH));
+    this.storeWidths();
+  }
+
+  resetSidebar(): void {
+    this.sidebarWidth.set(SIDEBAR_WIDTH.default);
+    this.storeWidths();
+  }
+
+  resetSidePanel(): void {
+    this.sidePanelWidth.set(SIDE_PANEL_WIDTH.default);
+    this.storeWidths();
+  }
+
+  private storeWidths(): void {
+    try {
+      const widths: PanelWidths = {
+        sidebar: this.sidebarWidth(),
+        sidePanel: this.sidePanelWidth(),
+      };
+      localStorage.setItem(WIDTHS_STORAGE_KEY, JSON.stringify(widths));
+    } catch {
+      // The widths apply to this session only.
+    }
+  }
 
   toggleSidePanel(): void {
     this.sidePanelOpen.update((open) => !open);
@@ -35,5 +80,23 @@ function readSidePanelPreference(): boolean {
     return localStorage.getItem(SIDE_PANEL_STORAGE_KEY) !== 'false';
   } catch {
     return true;
+  }
+}
+
+function clamp(width: number, limits: { minimum: number; maximum: number }): number {
+  return Math.min(Math.max(Math.round(width), limits.minimum), limits.maximum);
+}
+
+function readWidths(): PanelWidths {
+  try {
+    const stored = JSON.parse(
+      localStorage.getItem(WIDTHS_STORAGE_KEY) ?? '{}',
+    ) as Partial<PanelWidths>;
+    return {
+      sidebar: clamp(stored.sidebar ?? SIDEBAR_WIDTH.default, SIDEBAR_WIDTH),
+      sidePanel: clamp(stored.sidePanel ?? SIDE_PANEL_WIDTH.default, SIDE_PANEL_WIDTH),
+    };
+  } catch {
+    return { sidebar: SIDEBAR_WIDTH.default, sidePanel: SIDE_PANEL_WIDTH.default };
   }
 }

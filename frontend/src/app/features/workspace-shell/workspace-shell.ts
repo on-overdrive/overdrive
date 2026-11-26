@@ -9,6 +9,7 @@ import { CommandPalette } from '@features/command-palette/command-palette';
 import { SettingsDialog } from '@features/settings/settings-dialog';
 import { SidePanel } from '@features/side-panel/side-panel';
 import { NewTaskDialog } from '@features/tasks/new-task-dialog';
+import { ResizeHandle } from '@shared/resize-handle';
 import { ConfirmationDialog } from './confirmation-dialog';
 import { MainArea } from './main-area';
 import { Sidebar } from './sidebar';
@@ -31,10 +32,15 @@ import { WorkspaceCommands } from './workspace-commands';
     SettingsDialog,
     ConfirmationDialog,
     ToastStack,
+    ResizeHandle,
   ],
   templateUrl: './workspace-shell.html',
   styleUrl: './workspace-shell.css',
-  host: { '[class.with-side-panel]': 'showSidePanel()' },
+  host: {
+    '[class.with-side-panel]': 'showSidePanel()',
+    '[style.--sidebar-width.px]': 'panels.sidebarWidth()',
+    '[style.--side-panel-width.px]': 'panels.sidePanelWidth()',
+  },
 })
 export class WorkspaceShell {
   protected readonly panels = inject(PanelsStore);

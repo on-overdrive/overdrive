@@ -1,8 +1,24 @@
 <app-title-bar class="title-bar" />
-<app-sidebar class="sidebar" />
+<div class="sidebar">
+  <app-sidebar />
+  <app-resize-handle
+    class="sidebar-handle"
+    label="Resize the sidebar"
+    (moved)="panels.resizeSidebar($event)"
+    (reset)="panels.resetSidebar()"
+  />
+</div>
 <app-main-area class="main" />
 @if (showSidePanel()) {
-  <app-side-panel class="side" />
+  <div class="side">
+    <app-resize-handle
+      class="side-handle"
+      label="Resize the side panel"
+      (moved)="panels.resizeSidePanel($event)"
+      (reset)="panels.resetSidePanel()"
+    />
+    <app-side-panel />
+  </div>
 }
 <app-status-bar class="status" />
 
