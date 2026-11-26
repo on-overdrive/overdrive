@@ -1,0 +1,134 @@
+package worktrees
+
+import (
+	"context"
+	"os"
+	"path/filepath"
+	"reflect"
+	"strings"
+	"testing"
+
+	"github.com/gouvern-ai/gouvern-ai/src/shared/failures"
+	"github.com/gouvern-ai/gouvern-ai/src/shared/gittest"
+)
+
+func TestSlugify(t *testing.T) {
+	cases := map[string]string{
+		"Fix the login bug":           "fix-the-login-bug",
+		"  Ajouter l'écran Résumé !!": "ajouter-l-ecran-resume",
+		"🚀":                           "task",
+		strings.Repeat("long ", 20):   "long-long-long-long-long-long-long-long-long-lon",
+	}
+	for title, expected := range cases {
+		if slug := Slugify(title); slug != expected {
+			t.Errorf("Slugify(%q) = %q, want %q", title, slug, expected)
+		}
+	}
+}
+
+func TestUniqueName(t *testing.T) {
+	taken := map[string]bool{"task": true, "task-2": true}
+	if name := uniqueName("task", func(candidate string) bool { return taken[candidate] }); name != "task-3" {
+		t.Fatalf("uniqueName() = %q, want task-3", name)
+	}
+}
+
+func TestParseWorktreeList(t *testing.T) {
+	output := "worktree /repository\nHEAD 1111\nbranch refs/heads/main\n\n" +
+		"worktree /repository.worktrees/fix\nHEAD 2222\nbranch refs/heads/fix\nlocked\n\n" +
+		"worktree /repository.worktrees/detached\nHEAD 3333\ndetached\nprunable gitdir file points to non-existent location\n"
+
+	expected := []ListedWorktree{
+		{Path: "/repository", Head: "1111", Branch: "main"},
+		{Path: "/repository.worktrees/fix", Head: "2222", Branch: "fix", Locked: true},
+		{Path: "/repository.worktrees/detached", Head: "3333", Detached: true, Prunable: true},
+	}
+	if worktrees := parseWorktreeList(output); !reflect.DeepEqual(worktrees, expected) {
+		t.Fatalf("parseWorktreeList() = %+v, want %+v", worktrees, expected)
+	}
+}
+
+func TestCreateCopiesSharedFilesAndRemoveProtectsUnmergedBranch(t *testing.T) {
+	repository := gittest.NewRepository(t)
+	gittest.WriteFile(t, repository, ".env", "SECRET=1\n")
+	manager := NewManager()
+	ctx := context.Background()
+
+	worktree, err := manager.Create(ctx, CreateRequest{
+		RepositoryPath: repository,
+		BaseBranch:     "main",
+		Directory:      filepath.Join(t.TempDir(), "worktrees"),
+		Title:          "Add the login screen",
+		StartPoint:     StartPoint{Kind: StartPointKindBase},
+		SharedFiles:    []string{".env", "missing.txt"},
+	})
+	if err != nil {
+		t.Fatalf("Create() error = %v", err)
+	}
+	if worktree.Branch != "add-the-login-screen" {
+		t.Fatalf("branch = %q, want add-the-login-screen", worktree.Branch)
+	}
+	if content, err := os.ReadFile(filepath.Join(worktree.Path, ".env")); err != nil || string(content) != "SECRET=1\n" {
+		t.Fatalf("shared .env = %q, %v", content, err)
+	}
+
+	gittest.WriteFile(t, worktree.Path, "login.txt", "login\n")
+	gittest.Run(t, worktree.Path, "add", "login.txt")
+	gittest.Run(t, worktree.Path, "commit", "--message", "add login")
+
+	err = manager.Remove(ctx, RemoveRequest{
+		RepositoryPath: repository, WorktreePath: worktree.Path, Branch: worktree.Branch,
+		BaseBranch: "main", DeleteBranch: true,
+	})
+	if !failures.Is(err, failures.KindUnmergedBranch) {
+		t.Fatalf("Remove() error = %v, want an unmerged branch failure", err)
+	}
+
+	err = manager.Remove(ctx, RemoveRequest{
+		RepositoryPath: repository, WorktreePath: worktree.Path, Branch: worktree.Branch,
+		BaseBranch: "main", DeleteBranch: true, Force: true,
+	})
+	if err != nil {
+		t.Fatalf("forced Remove() error = %v", err)
+	}
+	if _, err := os.Stat(worktree.Path); !os.IsNotExist(err) {
+		t.Fatalf("worktree still exists: %v", err)
+	}
+}
+
+func TestCreateGivesASecondTaskWithTheSameTitleItsOwnBranch(t *testing.T) {
+	repository := gittest.NewRepository(t)
+	manager := NewManager()
+	request := CreateRequest{
+		RepositoryPath: repository, BaseBranch: "main", Directory: t.TempDir(),
+		Title: "Refactor", StartPoint: StartPoint{Kind: StartPointKindBase},
+	}
+
+	first, err := manager.Create(context.Background(), request)
+	if err != nil {
+		t.Fatal(err)
+	}
+	second, err := manager.Create(context.Background(), request)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if first.Branch == second.Branch || first.Path == second.Path {
+		t.Fatalf("both tasks share %s at %s", first.Branch, first.Path)
+	}
+}
+
+func TestExcludeFromGitIsIdempotent(t *testing.T) {
+	repository := gittest.NewRepository(t)
+	manager := NewManager()
+
+	for range 2 {
+		if err := manager.ExcludeFromGit(context.Background(), repository, ".gouvern-ai/"); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	content, _ := os.ReadFile(filepath.Join(repository, ".git", "info", "exclude"))
+	if strings.Count(string(content), ".gouvern-ai/") != 1 {
+		t.Fatalf("exclude file:\n%s", content)
+	}
+}

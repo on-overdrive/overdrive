@@ -1,0 +1,231 @@
+package worktrees
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"strconv"
+	"strings"
+
+	"github.com/gouvern-ai/gouvern-ai/src/shared/failures"
+	"github.com/gouvern-ai/gouvern-ai/src/shared/gitcommand"
+)
+
+const worktreesDirectorySuffix = ".worktrees"
+
+// Manager creates and removes worktrees. The tasks feature drives it.
+type Manager struct{}
+
+// NewManager returns a worktree manager.
+func NewManager() *Manager {
+	return &Manager{}
+}
+
+// Create adds a worktree for a new task and copies the shared files into it.
+func (manager *Manager) Create(ctx context.Context, request CreateRequest) (Worktree, error) {
+	runner := gitcommand.NewRunner(request.RepositoryPath)
+
+	parentDirectory := worktreesDirectory(request.RepositoryPath, request.Directory)
+	if err := os.MkdirAll(parentDirectory, 0o755); err != nil {
+		return Worktree{}, fmt.Errorf("creating the worktrees directory: %w", err)
+	}
+
+	slug := Slugify(request.Title)
+	worktreePath := filepath.Join(parentDirectory, uniqueName(slug, func(candidate string) bool {
+		_, err := os.Stat(filepath.Join(parentDirectory, candidate))
+		return err == nil
+	}))
+
+	worktree, err := manager.addWorktree(ctx, runner, request, slug, worktreePath)
+	if err != nil {
+		return Worktree{}, err
+	}
+
+	if err := copySharedFiles(request.RepositoryPath, worktree.Path, request.SharedFiles); err != nil {
+		return worktree, err
+	}
+	return worktree, nil
+}
+
+func (manager *Manager) addWorktree(ctx context.Context, runner *gitcommand.Runner, request CreateRequest, slug string, worktreePath string) (Worktree, error) {
+	if request.StartPoint.Kind == StartPointKindExistingBranch {
+		branch := strings.TrimSpace(request.StartPoint.Value)
+		if !localBranchExists(ctx, runner, branch) {
+			return Worktree{}, failures.New(failures.KindInvalidInput, "branch "+branch+" does not exist")
+		}
+		if _, err := runner.Run(ctx, "worktree", "add", worktreePath, branch); err != nil {
+			return Worktree{}, failures.Wrap(failures.KindGitFailed, "could not check out "+branch+" in a new worktree", err)
+		}
+		return Worktree{Path: worktreePath, Branch: branch, StartPoint: branch}, nil
+	}
+
+	revision, err := resolveStartPoint(ctx, runner, request)
+	if err != nil {
+		return Worktree{}, err
+	}
+
+	branchName := strings.TrimSpace(request.BranchName)
+	if branchName == "" {
+		branchName = slug
+	}
+	branchName = uniqueName(branchName, func(candidate string) bool {
+		return localBranchExists(ctx, runner, candidate)
+	})
+
+	if _, err := runner.Run(ctx, "worktree", "add", "--no-track", "-b", branchName, worktreePath, revision); err != nil {
+		return Worktree{}, failures.Wrap(failures.KindGitFailed, "could not create the worktree", err)
+	}
+	return Worktree{Path: worktreePath, Branch: branchName, StartPoint: revision}, nil
+}
+
+// RemoveRequest describes the worktree of a task to remove.
+type RemoveRequest struct {
+	RepositoryPath string
+	WorktreePath   string
+	Branch         string
+	BaseBranch     string
+	DeleteBranch   bool
+	// Force removes a worktree with uncommitted changes and deletes a branch
+	// with commits missing from the base branch.
+	Force bool
+}
+
+// Remove deletes the worktree and, when asked, its branch. Without force it
+// refuses to lose uncommitted changes or unmerged commits.
+func (manager *Manager) Remove(ctx context.Context, request RemoveRequest) error {
+	runner := gitcommand.NewRunner(request.RepositoryPath)
+
+	if request.DeleteBranch && !request.Force && request.Branch != "" {
+		unmerged, err := unmergedCommitCount(ctx, runner, request.Branch, request.BaseBranch)
+		if err == nil && unmerged > 0 {
+			return failures.New(failures.KindUnmergedBranch,
+				fmt.Sprintf("branch %s has %d commit(s) missing from %s", request.Branch, unmerged, request.BaseBranch))
+		}
+	}
+
+	if _, err := os.Stat(request.WorktreePath); err == nil {
+		arguments := []string{"worktree", "remove", request.WorktreePath}
+		if request.Force {
+			arguments = []string{"worktree", "remove", "--force", request.WorktreePath}
+		}
+		if _, err := runner.Run(ctx, arguments...); err != nil {
+			return failures.Wrap(failures.KindConflict, "the worktree has uncommitted changes", err)
+		}
+	}
+	_, _ = runner.Run(ctx, "worktree", "prune")
+
+	if request.DeleteBranch && request.Branch != "" && localBranchExists(ctx, runner, request.Branch) {
+		if _, err := runner.Run(ctx, "branch", "-D", request.Branch); err != nil {
+			return failures.Wrap(failures.KindGitFailed, "could not delete branch "+request.Branch, err)
+		}
+	}
+	return nil
+}
+
+// ExcludeFromGit adds a pattern to the exclude file shared by every worktree
+// of the repository, so files gouvern-ai writes are never committed.
+func (manager *Manager) ExcludeFromGit(ctx context.Context, repositoryPath string, pattern string) error {
+	output, err := gitcommand.NewRunner(repositoryPath).Run(ctx, "rev-parse", "--path-format=absolute", "--git-common-dir")
+	if err != nil {
+		return fmt.Errorf("locating the git directory: %w", err)
+	}
+	excludePath := filepath.Join(strings.TrimSpace(output), "info", "exclude")
+
+	content, err := os.ReadFile(excludePath)
+	if err != nil && !errors.Is(err, os.ErrNotExist) {
+		return fmt.Errorf("reading %s: %w", excludePath, err)
+	}
+	for _, line := range strings.Split(string(content), "\n") {
+		if strings.TrimSpace(line) == pattern {
+			return nil
+		}
+	}
+
+	if err := os.MkdirAll(filepath.Dir(excludePath), 0o755); err != nil {
+		return err
+	}
+	file, err := os.OpenFile(excludePath, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
+	if err != nil {
+		return fmt.Errorf("opening %s: %w", excludePath, err)
+	}
+	defer file.Close()
+
+	prefix := ""
+	if len(content) > 0 && !strings.HasSuffix(string(content), "\n") {
+		prefix = "\n"
+	}
+	_, err = file.WriteString(prefix + pattern + "\n")
+	return err
+}
+
+// List returns the worktrees of a repository.
+func (manager *Manager) List(ctx context.Context, repositoryPath string) ([]ListedWorktree, error) {
+	output, err := gitcommand.NewRunner(repositoryPath).Run(ctx, "worktree", "list", "--porcelain")
+	if err != nil {
+		return nil, failures.Wrap(failures.KindGitFailed, "could not list the worktrees", err)
+	}
+	return parseWorktreeList(output), nil
+}
+
+// Branches returns the local and remote branches of a repository.
+func (manager *Manager) Branches(ctx context.Context, repositoryPath string) ([]Branch, error) {
+	output, err := gitcommand.NewRunner(repositoryPath).Run(ctx,
+		"for-each-ref", "--sort=-committerdate", "--format=%(refname)", "refs/heads", "refs/remotes")
+	if err != nil {
+		return nil, failures.Wrap(failures.KindGitFailed, "could not list the branches", err)
+	}
+
+	branches := []Branch{}
+	for _, reference := range strings.Fields(output) {
+		switch {
+		case strings.HasPrefix(reference, "refs/heads/"):
+			branches = append(branches, Branch{Name: strings.TrimPrefix(reference, "refs/heads/")})
+		case strings.HasPrefix(reference, "refs/remotes/") && !strings.HasSuffix(reference, "/HEAD"):
+			branches = append(branches, Branch{Name: strings.TrimPrefix(reference, "refs/remotes/"), Remote: true})
+		}
+	}
+	return branches, nil
+}
+
+func worktreesDirectory(repositoryPath string, configured string) string {
+	if configured == "" {
+		return filepath.Join(filepath.Dir(repositoryPath), filepath.Base(repositoryPath)+worktreesDirectorySuffix)
+	}
+	if filepath.IsAbs(configured) {
+		return configured
+	}
+	return filepath.Join(repositoryPath, configured)
+}
+
+func resolveStartPoint(ctx context.Context, runner *gitcommand.Runner, request CreateRequest) (string, error) {
+	candidates := []string{strings.TrimSpace(request.StartPoint.Value)}
+	if request.StartPoint.Kind == StartPointKindBase || candidates[0] == "" {
+		candidates = []string{request.BaseBranch, "origin/" + request.BaseBranch}
+	}
+	for _, candidate := range candidates {
+		if candidate != "" && revisionExists(ctx, runner, candidate) {
+			return candidate, nil
+		}
+	}
+	return "", failures.New(failures.KindInvalidInput, "start point "+candidates[0]+" does not exist")
+}
+
+func revisionExists(ctx context.Context, runner *gitcommand.Runner, revision string) bool {
+	_, err := runner.Run(ctx, "rev-parse", "--verify", "--quiet", revision+"^{commit}")
+	return err == nil
+}
+
+func localBranchExists(ctx context.Context, runner *gitcommand.Runner, branch string) bool {
+	_, err := runner.Run(ctx, "show-ref", "--verify", "--quiet", "refs/heads/"+branch)
+	return err == nil
+}
+
+func unmergedCommitCount(ctx context.Context, runner *gitcommand.Runner, branch string, baseBranch string) (int, error) {
+	output, err := runner.Run(ctx, "rev-list", "--count", baseBranch+".."+branch)
+	if err != nil {
+		return 0, err
+	}
+	return strconv.Atoi(strings.TrimSpace(output))
+}
