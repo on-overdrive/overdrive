@@ -13,7 +13,10 @@ import { KeyboardHint } from '@shared/keyboard-hint';
   imports: [TaskView, EmptyState, KeyboardHint],
   template: `
     @if (tasks.selectedTask(); as task) {
-      <app-task-view [task]="task" />
+      <!-- One view per task: its terminals belong to it alone. -->
+      @for (taskId of [task.id]; track taskId) {
+        <app-task-view [task]="task" />
+      }
     } @else if (projects.projects().length > 0) {
       <app-empty-state
         icon="terminal"

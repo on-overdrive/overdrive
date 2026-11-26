@@ -8,7 +8,8 @@
 />
 <div class="body">
   @if (state().exists) {
-    @for (generation of [state().generation]; track generation) {
+    <!-- A new terminal, or a new process in it, gets a new view. -->
+    @for (viewKey of [paneId() + '#' + state().generation]; track viewKey) {
       <app-terminal-view [terminalId]="paneId()" [focused]="focused()" />
     }
   }
