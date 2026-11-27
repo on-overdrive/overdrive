@@ -1,6 +1,8 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { TaskStatus, type Task } from '@backend/domain';
 import { AgentsStore } from '@core/workspace/agents-store';
+import { BranchGroupsStore } from '@core/workspace/branch-groups-store';
+import { BranchGroupBadge } from '@shared/branch-group-badge';
 import { StatusDot } from '@shared/status-dot';
 import { taskStatusLabel } from './task-status-label';
 import { Autofocus } from '@shared/autofocus';
@@ -8,7 +10,7 @@ import { Autofocus } from '@shared/autofocus';
 /** A task in the sidebar: status, title, branch and agent. A double click renames it. */
 @Component({
   selector: 'app-task-list-item',
-  imports: [StatusDot, Autofocus],
+  imports: [StatusDot, Autofocus, BranchGroupBadge],
   template: `
     @if (editing()) {
       <div class="row">
@@ -35,7 +37,16 @@ import { Autofocus } from '@shared/autofocus';
       >
         <app-status-dot [status]="task().status" [label]="statusLabel()" />
         <span class="text">
-          <span class="title">{{ task().title }}</span>
+          <span class="title-line">
+            <span class="title">{{ task().title }}</span>
+            @if (group(); as group) {
+              <app-branch-group-badge
+                [color]="groups.colorOf(group.branch)"
+                [projectCount]="group.projectCount"
+                [otherProjects]="otherProjects()"
+              />
+            }
+          </span>
           <span class="details">
             <span class="monospace">{{ task().branch || statusLabel() }}</span>
             · {{ agents.displayName(task().providerIdentifier) }}
@@ -76,6 +87,12 @@ import { Autofocus } from '@shared/autofocus';
       flex-direction: column;
       min-width: 0;
     }
+    .title-line {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      min-width: 0;
+    }
     .title,
     .details {
       overflow: hidden;
@@ -101,6 +118,13 @@ export class TaskListItem {
   readonly renamed = output<string>();
   protected readonly editing = signal(false);
   protected readonly agents = inject(AgentsStore);
+  protected readonly groups = inject(BranchGroupsStore);
+  protected readonly group = computed(() => this.groups.linkedGroupOf(this.task()));
+  protected readonly otherProjects = computed(() =>
+    (this.group()?.members ?? [])
+      .filter((member) => member.task.id !== this.task().id)
+      .map((member) => member.project.name),
+  );
   protected readonly statusLabel = computed(() => taskStatusLabel(this.task().status));
   protected readonly needsAttention = computed(() =>
     [TaskStatus.TaskStatusWaitingForInput, TaskStatus.TaskStatusCompleted].includes(

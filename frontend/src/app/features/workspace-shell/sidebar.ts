@@ -1,16 +1,36 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { ContextMenuStore } from '@core/dialogs/context-menu-store';
 import { ProjectsStore } from '@core/workspace/projects-store';
+import { BranchGroupsView } from '@features/branch-groups/branch-groups-view';
 import { HiddenProjects } from '@features/projects/hidden-projects';
 import { ProjectGroup } from '@features/projects/project-group';
 import { WorkspaceActions } from '@features/projects/workspace-actions';
 import { EmptyState } from '@shared/empty-state';
 import { IconButton } from '@shared/icon-button';
+import { SegmentedControl, type SegmentOption } from '@shared/segmented-control';
 
-/** The left column: every project with its workspaces. */
+type SidebarView = 'projects' | 'branches';
+
+const VIEW_OPTIONS: SegmentOption<SidebarView>[] = [
+  { value: 'projects', label: 'Projects' },
+  { value: 'branches', label: 'Branches' },
+];
+const VIEW_STORAGE_KEY = 'overdrive.sidebar-view';
+
+/**
+ * The left column: every project with its workspaces, or every branch with
+ * its workspace in each project.
+ */
 @Component({
   selector: 'app-sidebar',
-  imports: [ProjectGroup, HiddenProjects, EmptyState, IconButton],
+  imports: [
+    ProjectGroup,
+    HiddenProjects,
+    EmptyState,
+    IconButton,
+    SegmentedControl,
+    BranchGroupsView,
+  ],
   templateUrl: './sidebar.html',
   styleUrl: './sidebar.css',
 })
@@ -18,8 +38,27 @@ export class Sidebar {
   protected readonly projects = inject(ProjectsStore);
   protected readonly actions = inject(WorkspaceActions);
   private readonly contextMenu = inject(ContextMenuStore);
+  protected readonly viewOptions = VIEW_OPTIONS;
+  protected readonly view = signal<SidebarView>(readView());
 
   protected openAddMenu(event: MouseEvent): void {
     this.contextMenu.openBelow(event, this.actions.addProjectItems());
+  }
+
+  protected changeView(view: SidebarView): void {
+    this.view.set(view);
+    try {
+      localStorage.setItem(VIEW_STORAGE_KEY, view);
+    } catch {
+      // The choice applies to this session only.
+    }
+  }
+}
+
+function readView(): SidebarView {
+  try {
+    return localStorage.getItem(VIEW_STORAGE_KEY) === 'branches' ? 'branches' : 'projects';
+  } catch {
+    return 'projects';
   }
 }

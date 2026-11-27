@@ -2,20 +2,31 @@ import { Component, computed, inject, input, output } from '@angular/core';
 import type { Project, Task } from '@backend/domain';
 import { AgentsStore } from '@core/workspace/agents-store';
 import { Icon } from '@shared/icon';
+import { BranchGroupsStore } from '@core/workspace/branch-groups-store';
+import { BranchGroupBadge } from '@shared/branch-group-badge';
 import { StatusDot } from '@shared/status-dot';
 import { taskStatusLabel } from './task-status-label';
 
 /** The project folder itself in the sidebar, named after the branch it has checked out. */
 @Component({
   selector: 'app-main-workspace-item',
-  imports: [Icon, StatusDot],
+  imports: [Icon, StatusDot, BranchGroupBadge],
   template: `
     <button type="button" [class.selected]="selected()" (click)="chosen.emit()">
       <app-icon [name]="project().gitRepository ? 'branch' : 'folder'" [size]="14" class="icon" />
       <span class="text">
-        <span class="title monospace">{{
-          project().gitRepository ? task().branch || project().baseBranch : 'Folder'
-        }}</span>
+        <span class="title-line">
+          <span class="title monospace">{{
+            project().gitRepository ? task().branch || project().baseBranch : 'Folder'
+          }}</span>
+          @if (group(); as group) {
+            <app-branch-group-badge
+              [color]="groups.colorOf(group.branch)"
+              [projectCount]="group.projectCount"
+              [otherProjects]="otherProjects()"
+            />
+          }
+        </span>
         <span class="details">{{ detail() }}</span>
       </span>
       @if (task().providerIdentifier) {
@@ -52,6 +63,12 @@ import { taskStatusLabel } from './task-status-label';
       flex-direction: column;
       min-width: 0;
     }
+    .title-line {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      min-width: 0;
+    }
     .title {
       overflow: hidden;
       color: var(--color-text-strong);
@@ -73,6 +90,13 @@ export class MainWorkspaceItem {
   readonly selected = input(false);
   readonly chosen = output<void>();
   private readonly agents = inject(AgentsStore);
+  protected readonly groups = inject(BranchGroupsStore);
+  protected readonly group = computed(() => this.groups.linkedGroupOf(this.task()));
+  protected readonly otherProjects = computed(() =>
+    (this.group()?.members ?? [])
+      .filter((member) => member.task.id !== this.task().id)
+      .map((member) => member.project.name),
+  );
   protected readonly statusLabel = computed(() => taskStatusLabel(this.task().status));
   /** The branch is the title; the detail says it is the project folder itself. */
   protected readonly detail = computed(() => {

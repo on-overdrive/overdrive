@@ -13,6 +13,7 @@ import { AgentStatusesStore } from '@core/workspace/agent-statuses-store';
 import { panesOf } from '@features/layout/layout-operations';
 import { LayoutsStore } from '@features/layout/layouts-store';
 import { issueKeyOf } from '@features/tasks/branch-naming';
+import { BranchGroupsStore } from '@core/workspace/branch-groups-store';
 
 /** How much each agent status needs the user, to pick the agent to show. */
 const ATTENTION_RANK: Partial<Record<TaskStatus, number>> = {
@@ -32,6 +33,7 @@ export class WorkspaceActions {
   private readonly toasts = inject(ToastStore);
   private readonly agentStatuses = inject(AgentStatusesStore);
   private readonly jira = inject(JiraStore);
+  private readonly branchGroups = inject(BranchGroupsStore);
 
   /** The entries of the "+" button of the project list. */
   addProjectItems(): MenuItem[] {
@@ -77,6 +79,19 @@ export class WorkspaceActions {
       },
       {},
     ];
+    const group = workspace ? this.branchGroups.linkedGroupOf(workspace) : undefined;
+    const siblings = (group?.members ?? []).filter((member) => member.task.id !== workspace?.id);
+    if (siblings.length > 0) {
+      items.push(
+        ...siblings.map((member) => ({
+          label: `Go to ${member.project.name}`,
+          icon: 'branch' as const,
+          hint: 'same branch',
+          run: () => this.selection.select(member.task.id),
+        })),
+        {},
+      );
+    }
     const issueKey =
       task && this.jira.connected() ? issueKeyOf(task.title, task.branch) : undefined;
     if (issueKey) {
