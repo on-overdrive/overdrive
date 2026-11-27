@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"fmt"
 	"os"
+	"sync"
 	"unsafe"
 
 	"github.com/overdrive-app/overdrive/src/domain"
@@ -39,9 +40,12 @@ import (
 // internal components they share. Dependencies are wired here so features
 // never construct each other.
 type services struct {
-	paths    applicationpaths.Paths
-	database *sql.DB
-	bus      *eventbus.Bus
+	// shutdownOnce runs the shutdown once: Wails calls it on quit, and Run
+	// defers it for the paths that return.
+	shutdownOnce sync.Once
+	paths        applicationpaths.Paths
+	database     *sql.DB
+	bus          *eventbus.Bus
 
 	terminalManager  *terminals.Manager
 	hookListener     *notifications.HookListener
@@ -205,8 +209,12 @@ func (featureServices *services) start(ctx context.Context) error {
 }
 
 // shutdown stops the running processes and closes the database. Running
-// agents are noted first, for the automatic resume.
+// agents are noted first, for the automatic resume. It runs once.
 func (featureServices *services) shutdown() {
+	featureServices.shutdownOnce.Do(featureServices.stop)
+}
+
+func (featureServices *services) stop() {
 	_ = featureServices.orchestrator.RememberRunningAgents()
 	featureServices.terminalManager.Shutdown()
 	featureServices.changeWatcher.Stop()
