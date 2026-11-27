@@ -2,9 +2,9 @@
   [project]="project()"
   [expanded]="expanded()"
   (toggled)="expanded.set(!expanded())"
-  (menuRequested)="openMenuBelow($event)"
   (unpinned)="projects.setPinned(project().id, false)"
   (avatarRequested)="selection.projectIdForAvatar.set(project().id)"
+  (newTaskRequested)="actions.newTask(project())"
   (dragStarted)="startDrag($event)"
   (dragEnded)="projects.dragging.set(undefined)"
 />
@@ -32,8 +32,4 @@
       </li>
     }
   </ul>
-  <button type="button" class="new-task" (click)="actions.newTask(project())">
-    <app-icon name="plus" [size]="14" />
-    New task
-  </button>
 }

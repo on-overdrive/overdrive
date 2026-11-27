@@ -6,17 +6,16 @@ import { SelectionStore } from '@core/workspace/selection-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { MainWorkspaceItem } from '@features/tasks/main-workspace-item';
 import { TaskListItem } from '@features/tasks/task-list-item';
-import { Icon } from '@shared/icon';
 import { ProjectHeader } from './project-header';
 import { WorkspaceActions } from './workspace-actions';
 
 /**
- * A project card in the sidebar: its main branch first, its worktrees below,
- * and a button for a new task. A right click opens the project menu.
+ * A project card in the sidebar: its header, its main branch first, its
+ * worktrees below. A right click opens the project menu.
  */
 @Component({
   selector: 'app-project-group',
-  imports: [ProjectHeader, MainWorkspaceItem, TaskListItem, Icon],
+  imports: [ProjectHeader, MainWorkspaceItem, TaskListItem],
   templateUrl: './project-group.html',
   styleUrl: './project-group.css',
   host: {
@@ -80,9 +79,5 @@ export class ProjectGroup {
     }
     event.preventDefault();
     void this.projects.move(dragged, this.project().id, placement === 'after');
-  }
-
-  protected openMenuBelow(event: MouseEvent): void {
-    this.contextMenu.openBelow(event, this.actions.menuFor(this.project()));
   }
 }

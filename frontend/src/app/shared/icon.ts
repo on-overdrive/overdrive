@@ -45,7 +45,6 @@ const ICON_GLYPHS = {
   unpin: '\u{e3e4}', // push-pin-slash
   show: '\u{e220}', // eye
   hide: '\u{e224}', // eye-slash
-  grip: '\u{eae2}', // dots-six-vertical
   tab: '\u{e0f6}', // browsers
 } as const;
 
