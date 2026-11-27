@@ -8,6 +8,7 @@ const ROLE_LABELS: Record<string, string> = {
   [TerminalRole.TerminalRoleAgent]: 'Agent',
   [TerminalRole.TerminalRoleShell]: 'Shell',
   [TerminalRole.TerminalRoleSetup]: 'Setup',
+  [TerminalRole.TerminalRoleScript]: 'Script',
 };
 
 /** The thin bar above a terminal pane: its role and split actions. */

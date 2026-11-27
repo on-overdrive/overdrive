@@ -41,7 +41,22 @@ export class WorkspaceCommands {
         group: 'General',
         icon: 'command',
         shortcut: 'Mod+K',
-        run: () => this.panels.paletteOpen.set(true),
+        run: () => this.panels.openPalette(),
+      },
+      {
+        identifier: 'scripts.run',
+        title: 'Run a script',
+        group: 'Scripts',
+        icon: 'play',
+        shortcut: 'Mod+Shift+K',
+        run: () => this.panels.openPalette('> '),
+      },
+      {
+        identifier: 'scripts.manage',
+        title: 'Manage the scripts',
+        group: 'Scripts',
+        icon: 'edit',
+        run: () => this.panels.openSettings('scripts'),
       },
       {
         identifier: 'settings.open',
@@ -49,7 +64,7 @@ export class WorkspaceCommands {
         group: 'General',
         icon: 'settings',
         shortcut: 'Mod+,',
-        run: () => this.panels.settingsOpen.set(true),
+        run: () => this.panels.openSettings(),
       },
       {
         identifier: 'appearance.cycle',

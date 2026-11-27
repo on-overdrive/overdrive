@@ -2,12 +2,21 @@ import { Injectable, signal } from '@angular/core';
 import { readFailure } from '@core/runtime/failure';
 
 const TOAST_DURATION_MILLISECONDS = 5000;
+/** A toast with an action stays longer, to leave time to use it. */
+const ACTION_TOAST_DURATION_MILLISECONDS = 10000;
+
+/** A button of a toast, such as "Show". */
+export interface ToastAction {
+  label: string;
+  run: () => void;
+}
 
 /** A short message shown at the bottom of the window. */
 export interface Toast {
   identifier: number;
   message: string;
   tone: 'information' | 'success' | 'error';
+  action?: ToastAction;
 }
 
 /** Shows short messages that disappear on their own. */
@@ -16,10 +25,11 @@ export class ToastStore {
   readonly toasts = signal<Toast[]>([]);
   private nextIdentifier = 1;
 
-  show(message: string, tone: Toast['tone'] = 'information'): void {
-    const toast: Toast = { identifier: this.nextIdentifier++, message, tone };
+  show(message: string, tone: Toast['tone'] = 'information', action?: ToastAction): void {
+    const toast: Toast = { identifier: this.nextIdentifier++, message, tone, action };
     this.toasts.update((toasts) => [...toasts, toast]);
-    setTimeout(() => this.dismiss(toast.identifier), TOAST_DURATION_MILLISECONDS);
+    const duration = action ? ACTION_TOAST_DURATION_MILLISECONDS : TOAST_DURATION_MILLISECONDS;
+    setTimeout(() => this.dismiss(toast.identifier), duration);
   }
 
   /** Shows the readable message of a failed backend call. */

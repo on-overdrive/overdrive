@@ -20,6 +20,9 @@
     <app-side-panel />
   </div>
 }
+@if (globalRuns.open()) {
+  <app-global-runs-panel class="scripts" />
+}
 <app-status-bar class="status" />
 
 @if (selection.projectIdForNewTask()) {

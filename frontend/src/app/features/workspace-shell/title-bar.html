@@ -1,9 +1,10 @@
 <span class="brand">overdrive</span>
-<button type="button" class="palette-entry" (click)="panels.paletteOpen.set(true)">
+<button type="button" class="palette-entry" (click)="panels.openPalette()">
   <span>Search tasks and commands</span>
   <app-keyboard-hint shortcut="Mod+K" />
 </button>
 <div class="actions">
+  <app-icon-button icon="play" label="Scripts" (pressed)="scriptsMenu.open($event)" />
   <app-icon-button
     [icon]="appearanceIcon()"
     label="Switch light, dark or system appearance"
@@ -15,5 +16,5 @@
     [active]="panels.sidePanelOpen()"
     (pressed)="panels.toggleSidePanel()"
   />
-  <app-icon-button icon="settings" label="Settings" (pressed)="panels.settingsOpen.set(true)" />
+  <app-icon-button icon="settings" label="Settings" (pressed)="panels.openSettings()" />
 </div>

@@ -21,7 +21,11 @@ export class PanelsStore {
   readonly sidePanelOpen = signal(readSidePanelPreference());
   readonly sidePanelTab = signal<SidePanelTab>('changes');
   readonly paletteOpen = signal(false);
+  /** What the palette starts with: ">" lists the scripts. */
+  readonly paletteQuery = signal('');
   readonly settingsOpen = signal(false);
+  /** The settings section shown when the settings open. */
+  readonly settingsSection = signal('general');
   readonly sidebarWidth = signal(readWidths().sidebar);
   readonly sidePanelWidth = signal(readWidths().sidePanel);
 
@@ -65,6 +69,16 @@ export class PanelsStore {
     } catch {
       // The choice applies to this session only.
     }
+  }
+
+  openPalette(query = ''): void {
+    this.paletteQuery.set(query);
+    this.paletteOpen.set(true);
+  }
+
+  openSettings(section = 'general'): void {
+    this.settingsSection.set(section);
+    this.settingsOpen.set(true);
   }
 
   showSidePanel(tab: SidePanelTab): void {

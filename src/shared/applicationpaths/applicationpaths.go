@@ -66,6 +66,11 @@ func (paths Paths) RuntimeDirectory() string {
 	return filepath.Join(paths.Root, "runtime")
 }
 
+// ScriptsFile holds the user's global scripts.
+func (paths Paths) ScriptsFile() string {
+	return filepath.Join(paths.Root, "scripts.json")
+}
+
 // KeybindingsFile holds the user's keyboard shortcut overrides.
 func (paths Paths) KeybindingsFile() string {
 	return filepath.Join(paths.Root, "keybindings.json")

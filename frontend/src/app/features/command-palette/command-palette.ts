@@ -1,14 +1,22 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { ScriptsStore } from '@core/scripts/scripts-store';
 import { CommandRegistry } from '@core/shortcuts/command-registry';
 import { PanelsStore } from '@core/workspace/panels-store';
 import { ProjectsStore } from '@core/workspace/projects-store';
 import { SelectionStore } from '@core/workspace/selection-store';
 import { TasksStore } from '@core/workspace/tasks-store';
+import { ScriptRunner } from '@features/scripts/script-runner';
 import { taskStatusLabel } from '@features/tasks/task-status-label';
 import { filterEntries, type PaletteEntry } from './palette-entries';
 import { PaletteResult } from './palette-result';
 
-/** Jump to any task or run any command by typing a few letters. */
+/** Prefix that limits the palette to the scripts. */
+const SCRIPTS_PREFIX = '>';
+
+/**
+ * Jump to any task or run any command by typing a few letters; ">" first
+ * lists the scripts.
+ */
 @Component({
   selector: 'app-command-palette',
   imports: [PaletteResult],
@@ -22,9 +30,27 @@ export class CommandPalette {
   private readonly tasks = inject(TasksStore);
   private readonly projects = inject(ProjectsStore);
   private readonly selection = inject(SelectionStore);
+  private readonly scripts = inject(ScriptsStore);
+  private readonly scriptRunner = inject(ScriptRunner);
 
-  protected readonly query = signal('');
+  protected readonly query = signal(this.panels.paletteQuery());
   protected readonly activeIndex = signal(0);
+
+  private readonly scriptEntries = computed<PaletteEntry[]>(() =>
+    this.scripts.scripts().map((script) => ({
+      identifier: `script:${script.id}`,
+      title: script.name,
+      detail: [
+        this.scripts.interpreter(script.interpreter)?.displayName ?? script.interpreter,
+        script.workingDirectory,
+      ]
+        .filter(Boolean)
+        .join(' · '),
+      group: 'Scripts',
+      icon: 'play' as const,
+      run: () => void this.scriptRunner.run(script),
+    })),
+  );
 
   private readonly entries = computed<PaletteEntry[]>(() => [
     ...this.tasks.tasks().map((task) => ({
@@ -44,9 +70,17 @@ export class CommandPalette {
       shortcut: command.shortcut,
       run: command.run,
     })),
+    ...this.scriptEntries(),
   ]);
 
-  protected readonly results = computed(() => filterEntries(this.entries(), this.query()));
+  protected readonly scriptsOnly = computed(() =>
+    this.query().trimStart().startsWith(SCRIPTS_PREFIX),
+  );
+  protected readonly results = computed(() =>
+    this.scriptsOnly()
+      ? filterEntries(this.scriptEntries(), this.query().trimStart().slice(SCRIPTS_PREFIX.length))
+      : filterEntries(this.entries(), this.query()),
+  );
 
   protected search(query: string): void {
     this.query.set(query);

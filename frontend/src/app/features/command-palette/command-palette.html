@@ -3,7 +3,7 @@
   <input
     class="query"
     autofocus
-    placeholder="Jump to a task or run a command"
+    placeholder="Jump to a task or run a command — > for scripts"
     role="combobox"
     aria-expanded="true"
     [value]="query()"
@@ -21,7 +21,7 @@
         (hovered)="activeIndex.set(index)"
       />
     } @empty {
-      <p class="empty">Nothing matches</p>
+      <p class="empty">{{ scriptsOnly() ? 'No script matches' : 'Nothing matches' }}</p>
     }
   </div>
 </section>

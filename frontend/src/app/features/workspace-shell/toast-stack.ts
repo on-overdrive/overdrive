@@ -21,7 +21,16 @@ const TONE_ICONS: Record<Toast['tone'], IconName> = {
         (click)="toasts.dismiss(toast.identifier)"
       >
         <app-icon class="tone" [name]="toneIcons[toast.tone]" [size]="14" />
-        <span>{{ toast.message }}</span>
+        <span class="message">{{ toast.message }}</span>
+        @if (toast.action; as action) {
+          <button
+            type="button"
+            class="action"
+            (click)="$event.stopPropagation(); action.run(); toasts.dismiss(toast.identifier)"
+          >
+            {{ action.label }}
+          </button>
+        }
       </div>
     }
   `,
@@ -47,6 +56,23 @@ const TONE_ICONS: Record<Toast['tone'], IconName> = {
       box-shadow: var(--shadow-overlay);
       cursor: pointer;
       user-select: text;
+    }
+    .message {
+      flex: 1;
+    }
+    .action {
+      flex: none;
+      padding: 0 var(--space-3);
+      border: none;
+      border-radius: var(--radius-sm);
+      background: var(--color-active);
+      color: var(--color-text-strong);
+      font-size: var(--text-sm);
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .action:hover {
+      background: var(--color-hover);
     }
     /* The tone shows in a small icon, not in a coloured edge. */
     .tone {

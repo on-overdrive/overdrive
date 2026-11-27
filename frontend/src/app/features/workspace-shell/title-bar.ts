@@ -1,4 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
+import { ScriptsMenu } from '@features/scripts/scripts-menu';
 import { ThemeStore } from '@core/theme/theme-store';
 import { PanelsStore } from '@core/workspace/panels-store';
 import { IconButton } from '@shared/icon-button';
@@ -13,6 +14,7 @@ import { KeyboardHint } from '@shared/keyboard-hint';
 })
 export class TitleBar {
   protected readonly panels = inject(PanelsStore);
+  protected readonly scriptsMenu = inject(ScriptsMenu);
   protected readonly themeStore = inject(ThemeStore);
   protected readonly appearanceIcon = computed(() => {
     const preference = this.themeStore.preference();

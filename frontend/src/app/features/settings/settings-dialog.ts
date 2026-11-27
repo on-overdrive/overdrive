@@ -7,6 +7,7 @@ import { CustomAgentSettings } from './custom-agent-settings';
 import { NotificationSettings } from './notification-settings';
 import { PluginList } from './plugin-list';
 import { ProfileSettings } from './profile-settings';
+import { ScriptSettings } from './script-settings';
 import { JiraSettings } from './jira-settings';
 
 type SettingsSection =
@@ -15,6 +16,7 @@ type SettingsSection =
   | 'notifications'
   | 'agents'
   | 'profiles'
+  | 'scripts'
   | 'integrations'
   | 'plugins';
 
@@ -24,6 +26,7 @@ const SECTIONS: { identifier: SettingsSection; label: string }[] = [
   { identifier: 'notifications', label: 'Notifications' },
   { identifier: 'agents', label: 'Custom agents' },
   { identifier: 'profiles', label: 'Context profiles' },
+  { identifier: 'scripts', label: 'Scripts' },
   { identifier: 'integrations', label: 'Integrations' },
   { identifier: 'plugins', label: 'Plugins' },
 ];
@@ -38,6 +41,7 @@ const SECTIONS: { identifier: SettingsSection; label: string }[] = [
     NotificationSettings,
     CustomAgentSettings,
     ProfileSettings,
+    ScriptSettings,
     JiraSettings,
     PluginList,
   ],
@@ -71,6 +75,9 @@ const SECTIONS: { identifier: SettingsSection; label: string }[] = [
             }
             @case ('profiles') {
               <app-profile-settings />
+            }
+            @case ('scripts') {
+              <app-script-settings />
             }
             @case ('integrations') {
               <app-jira-settings />
@@ -119,5 +126,9 @@ const SECTIONS: { identifier: SettingsSection; label: string }[] = [
 export class SettingsDialog {
   protected readonly panels = inject(PanelsStore);
   protected readonly sections = SECTIONS;
-  protected readonly current = signal<SettingsSection>('general');
+  protected readonly current = signal<SettingsSection>(
+    SECTIONS.some((section) => section.identifier === this.panels.settingsSection())
+      ? (this.panels.settingsSection() as SettingsSection)
+      : 'general',
+  );
 }
