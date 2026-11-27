@@ -245,6 +245,7 @@ export class NewTaskDialog {
         notes: this.notes(),
         issueDescription: this.issueDescriptionWithReference(),
         pinnedFiles: [],
+        withoutAgent: false,
       });
       this.agents.rememberDefault(this.providerIdentifier());
       if (!existing) {

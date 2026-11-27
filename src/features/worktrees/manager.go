@@ -51,14 +51,7 @@ func (manager *Manager) Create(ctx context.Context, request CreateRequest) (Work
 
 func (manager *Manager) addWorktree(ctx context.Context, runner *gitcommand.Runner, request CreateRequest, slug string, worktreePath string) (Worktree, error) {
 	if request.StartPoint.Kind == StartPointKindExistingBranch {
-		branch := strings.TrimSpace(request.StartPoint.Value)
-		if !localBranchExists(ctx, runner, branch) {
-			return Worktree{}, failures.New(failures.KindInvalidInput, "branch "+branch+" does not exist")
-		}
-		if _, err := runner.Run(ctx, "worktree", "add", worktreePath, branch); err != nil {
-			return Worktree{}, failures.Wrap(failures.KindGitFailed, "could not check out "+branch+" in a new worktree", err)
-		}
-		return Worktree{Path: worktreePath, Branch: branch, StartPoint: branch}, nil
+		return addExistingBranch(ctx, runner, strings.TrimSpace(request.StartPoint.Value), worktreePath)
 	}
 
 	revision, err := resolveStartPoint(ctx, runner, request)
@@ -78,6 +71,48 @@ func (manager *Manager) addWorktree(ctx context.Context, runner *gitcommand.Runn
 		return Worktree{}, failures.Wrap(failures.KindGitFailed, "could not create the worktree", err)
 	}
 	return Worktree{Path: worktreePath, Branch: branchName, StartPoint: revision}, nil
+}
+
+// addExistingBranch checks out a branch in a new worktree. A remote branch,
+// such as origin/feature, gets a local branch tracking it, unless one of its
+// name exists already.
+func addExistingBranch(ctx context.Context, runner *gitcommand.Runner, branch string, worktreePath string) (Worktree, error) {
+	if localBranchExists(ctx, runner, branch) {
+		if _, err := runner.Run(ctx, "worktree", "add", worktreePath, branch); err != nil {
+			return Worktree{}, explainCheckout(branch, err)
+		}
+		return Worktree{Path: worktreePath, Branch: branch, StartPoint: branch}, nil
+	}
+	if !remoteBranchExists(ctx, runner, branch) {
+		return Worktree{}, failures.New(failures.KindInvalidInput, "branch "+branch+" does not exist")
+	}
+	// origin/feature/login becomes feature/login.
+	local := branch[strings.Index(branch, "/")+1:]
+	arguments := []string{"worktree", "add", "--track", "-b", local, worktreePath, branch}
+	if localBranchExists(ctx, runner, local) {
+		arguments = []string{"worktree", "add", worktreePath, local}
+	}
+	if _, err := runner.Run(ctx, arguments...); err != nil {
+		return Worktree{}, explainCheckout(local, err)
+	}
+	return Worktree{Path: worktreePath, Branch: local, StartPoint: branch}, nil
+}
+
+// explainCheckout tells a branch checked out elsewhere from other failures.
+func explainCheckout(branch string, err error) error {
+	if strings.Contains(err.Error(), "already") && strings.Contains(err.Error(), "checked out") ||
+		strings.Contains(err.Error(), "is already used by worktree") {
+		return failures.Wrap(failures.KindConflict, branch+" is already checked out in another worktree", err)
+	}
+	return failures.Wrap(failures.KindGitFailed, "could not check out "+branch+" in a new worktree", err)
+}
+
+func remoteBranchExists(ctx context.Context, runner *gitcommand.Runner, branch string) bool {
+	if !strings.Contains(branch, "/") {
+		return false
+	}
+	_, err := runner.Run(ctx, "show-ref", "--verify", "--quiet", "refs/remotes/"+branch)
+	return err == nil
 }
 
 // RemoveRequest describes the worktree of a task to remove.

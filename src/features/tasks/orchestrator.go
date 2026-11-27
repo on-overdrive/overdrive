@@ -66,6 +66,9 @@ type CreateRequest struct {
 	Notes                    string     `json:"notes"`
 	IssueDescription         string     `json:"issueDescription"`
 	PinnedFiles              []string   `json:"pinnedFiles"`
+	// WithoutAgent opens the worktree with a shell instead of starting the
+	// agent, for a branch the user opens to look at or to work on by hand.
+	WithoutAgent bool `json:"withoutAgent"`
 }
 
 // Create records the task and prepares it in the background: worktree,
@@ -154,8 +157,20 @@ func (orchestrator *Orchestrator) prepare(task domain.Task, project domain.Proje
 		return
 	}
 
-	if script := strings.TrimSpace(configuration.Worktree.SetupScript); script != "" {
-		orchestrator.runSetupScript(task, script)
+	setupScript := strings.TrimSpace(configuration.Worktree.SetupScript)
+	if request.WithoutAgent && setupScript == "" {
+		if err := orchestrator.dependencies.Layouts.Save(shellLayout(task.ID)); err != nil {
+			fail("Could not save the layout", err)
+			return
+		}
+	}
+	if setupScript != "" {
+		orchestrator.runSetupScript(task, setupScript)
+	}
+	if request.WithoutAgent {
+		orchestrator.SetStatus(task.ID, domain.TaskStatusIdle)
+		orchestrator.reportProgress(task.ID, domain.WorktreeCreationStepReady, "Ready")
+		return
 	}
 
 	orchestrator.reportProgress(task.ID, domain.WorktreeCreationStepStartingAgent, "Starting the agent")

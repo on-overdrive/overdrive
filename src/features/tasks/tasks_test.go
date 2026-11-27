@@ -612,3 +612,25 @@ func TestWorkspacesFollowTheBranchTheirFolderChecksOut(t *testing.T) {
 		t.Fatalf("main workspace after a switch = %+v", main)
 	}
 }
+
+func TestABranchOpenedWithoutAnAgentGetsAShell(t *testing.T) {
+	environment := newTestEnvironment(t, domain.ProjectConfiguration{})
+	task, err := environment.orchestrator.Create(CreateRequest{
+		ProjectID: "project", Title: "feat/plugins", ProviderIdentifier: "claude-code", WithoutAgent: true,
+		StartPoint: StartPoint{Kind: "existingBranch", Value: "feat/plugins"},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	waitFor(t, func() bool {
+		saved, _ := environment.repository.Find(task.ID)
+		return saved.Status == domain.TaskStatusIdle
+	})
+	if environment.terminals.IsRunning(domain.AgentTerminalID(task.ID)) {
+		t.Fatal("the agent started")
+	}
+	saved := environment.layouts.saved
+	if len(saved) == 0 || saved[len(saved)-1].TaskID != task.ID || saved[len(saved)-1].Tabs[0].Root.Role != domain.TerminalRoleShell {
+		t.Fatalf("layouts = %+v", saved)
+	}
+}

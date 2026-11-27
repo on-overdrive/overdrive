@@ -31,6 +31,9 @@
 @if (selection.taskIdForNewAgent()) {
   <app-new-agent-dialog />
 }
+@if (selection.projectIdForBranch()) {
+  <app-open-branch-dialog />
+}
 @if (selection.taskIdForDeletion()) {
   <app-delete-task-dialog />
 }

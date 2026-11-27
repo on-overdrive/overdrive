@@ -35,6 +35,12 @@ export interface CreateRequest {
     "notes": string;
     "issueDescription": string;
     "pinnedFiles": string[] | null;
+
+    /**
+     * WithoutAgent opens the worktree with a shell instead of starting the
+     * agent, for a branch the user opens to look at or to work on by hand.
+     */
+    "withoutAgent": boolean;
 }
 
 /**

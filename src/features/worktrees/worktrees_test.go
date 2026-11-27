@@ -186,3 +186,36 @@ func TestCurrentBranchFollowsTheCheckout(t *testing.T) {
 		t.Fatal("a plain folder has a branch")
 	}
 }
+
+func TestOpensARemoteBranchInAWorktreeTrackingIt(t *testing.T) {
+	origin := gittest.NewRepository(t)
+	gittest.Run(t, origin, "branch", "feat/plugins")
+	clone := filepath.Join(t.TempDir(), "clone")
+	gittest.Run(t, filepath.Dir(clone), "clone", "--quiet", origin, clone)
+	manager := NewManager()
+	request := CreateRequest{
+		RepositoryPath: clone, BaseBranch: "main", Directory: t.TempDir(), Title: "feat/plugins",
+		StartPoint: StartPoint{Kind: StartPointKindExistingBranch, Value: "origin/feat/plugins"},
+	}
+
+	worktree, err := manager.Create(context.Background(), request)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if worktree.Branch != "feat/plugins" {
+		t.Fatalf("branch = %q", worktree.Branch)
+	}
+	upstream := strings.TrimSpace(gittest.Run(t, worktree.Path, "rev-parse", "--abbrev-ref", "@{upstream}"))
+	if upstream != "origin/feat/plugins" {
+		t.Fatalf("upstream = %q", upstream)
+	}
+
+	_, err = manager.Create(context.Background(), request)
+	if !failures.Is(err, failures.KindConflict) {
+		t.Fatalf("opening it twice: %v", err)
+	}
+	request.StartPoint.Value = "origin/missing"
+	if _, err := manager.Create(context.Background(), request); !failures.Is(err, failures.KindInvalidInput) {
+		t.Fatalf("missing branch: %v", err)
+	}
+}

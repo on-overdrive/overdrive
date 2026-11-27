@@ -57,6 +57,13 @@ export class WorkspaceActions {
         run: () => this.newWorktree(project),
       },
       {
+        label: 'Open a branch in a worktree…',
+        icon: 'branch',
+        disabled: !project.gitRepository,
+        hint: project.gitRepository ? undefined : 'needs git',
+        run: () => this.selection.projectIdForBranch.set(project.id),
+      },
+      {
         label: 'New terminal',
         icon: 'terminal',
         disabled: !workspace,

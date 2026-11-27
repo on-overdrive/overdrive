@@ -9,6 +9,7 @@ import { CommandPalette } from '@features/command-palette/command-palette';
 import { SettingsDialog } from '@features/settings/settings-dialog';
 import { SidePanel } from '@features/side-panel/side-panel';
 import { NewTaskDialog } from '@features/tasks/new-task-dialog';
+import { OpenBranchDialog } from '@features/tasks/open-branch-dialog';
 import { NewAgentDialog } from '@features/tasks/new-agent-dialog';
 import { CloneRepositoryDialog } from '@features/projects/clone-repository-dialog';
 import { DeleteTaskDialog } from '@features/task-view/delete-task-dialog';
@@ -40,6 +41,7 @@ import { WorkspaceCommands } from './workspace-commands';
     SidePanel,
     StatusBar,
     NewTaskDialog,
+    OpenBranchDialog,
     CommandPalette,
     SettingsDialog,
     ConfirmationDialog,
