@@ -1,5 +1,6 @@
 import { Component, input, output } from '@angular/core';
 import { TerminalRole } from '@backend/domain';
+import { AgentIcon } from '@shared/agent-icon';
 import { Icon } from '@shared/icon';
 import { IconButton } from '@shared/icon-button';
 
@@ -12,9 +13,13 @@ const ROLE_LABELS: Record<string, string> = {
 /** The thin bar above a terminal pane: its role and split actions. */
 @Component({
   selector: 'app-pane-header',
-  imports: [Icon, IconButton],
+  imports: [AgentIcon, Icon, IconButton],
   template: `
-    <app-icon [name]="role() === 'agent' ? 'agent' : 'terminal'" [size]="14" />
+    @if (role() === 'agent') {
+      <app-agent-icon [provider]="provider()" [size]="14" />
+    } @else {
+      <app-icon name="terminal" [size]="14" />
+    }
     <span class="label">{{ roleLabel() }}</span>
     @if (detail()) {
       <span class="detail">{{ detail() }}</span>
@@ -62,6 +67,8 @@ const ROLE_LABELS: Record<string, string> = {
 export class PaneHeader {
   readonly role = input.required<TerminalRole>();
   readonly detail = input('');
+  /** The provider of the agent, for its icon. */
+  readonly provider = input('');
   readonly closable = input(true);
   readonly splitRight = output<void>();
   readonly splitDown = output<void>();

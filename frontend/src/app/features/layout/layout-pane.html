@@ -1,6 +1,7 @@
 <app-pane-header
   [role]="headerRole()"
   [detail]="isAgent() ? task().title : detectedAgent()"
+  [provider]="provider()"
   [closable]="!isAgent()"
   (splitRight)="split('right')"
   (splitDown)="split('down')"

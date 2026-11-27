@@ -62,6 +62,12 @@ export class LayoutPane {
   protected readonly headerRole = computed(() =>
     this.state().detectedProvider ? TerminalRole.TerminalRoleAgent : this.role(),
   );
+  /** The provider of the agent pane, or of the agent detected in a shell. */
+  protected readonly provider = computed(() =>
+    this.isAgent()
+      ? this.node().providerIdentifier || this.task().providerIdentifier
+      : this.state().detectedProvider,
+  );
   protected readonly detectedAgent = computed(() => {
     const provider = this.state().detectedProvider;
     return provider ? this.agents.displayName(provider) : '';

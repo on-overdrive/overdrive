@@ -10,7 +10,7 @@
     >
       @if (agentOf(tab); as agent) {
         <app-status-dot [status]="statusOf(agent.paneId ?? '')" />
-        <app-icon name="agent" [size]="14" />
+        <app-agent-icon [provider]="providerOf(agent)" [size]="14" />
       } @else {
         <app-icon name="terminal" [size]="14" />
       }
