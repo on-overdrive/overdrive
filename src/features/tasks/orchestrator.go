@@ -288,6 +288,11 @@ func (orchestrator *Orchestrator) RecoverAfterRestart() error {
 	if err := orchestrator.EnsureMainWorkspaces(); err != nil {
 		return err
 	}
+	// No agent runs before the application starts one: a session still open
+	// was cut short when the application last quit.
+	if err := orchestrator.dependencies.Sessions.InterruptOpen(); err != nil {
+		return err
+	}
 	tasks, err := orchestrator.dependencies.Repository.List()
 	if err != nil {
 		return err

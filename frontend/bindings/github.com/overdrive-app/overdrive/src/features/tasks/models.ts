@@ -14,6 +14,12 @@ export interface AgentStartRequest {
      * Resume continues the last session of this agent when it can.
      */
     "resume": boolean;
+
+    /**
+     * SessionID, with Resume, continues that session of the task instead of
+     * the last one.
+     */
+    "sessionId": string;
 }
 
 /**

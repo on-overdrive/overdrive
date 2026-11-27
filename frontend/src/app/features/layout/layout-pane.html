@@ -11,7 +11,12 @@
   @if (state().exists || shellToStart()) {
     <!-- A new terminal, or a new process in it, gets a new view. -->
     @for (viewKey of [paneId() + '#' + state().generation]; track viewKey) {
-      <app-terminal-view [terminalId]="paneId()" [focused]="focused()" [shell]="shellToStart()" />
+      <app-terminal-view
+        [terminalId]="paneId()"
+        [focused]="focused()"
+        [focusRequest]="revealCount()"
+        [shell]="shellToStart()"
+      />
     }
   }
   @if (isAgent() && !state().running && task().worktreePath && !preparing()) {

@@ -33,6 +33,8 @@ export function firstAgentId(taskId: string): string {
 export class LayoutsStore {
   readonly layouts = signal<Record<string, TerminalLayout>>({});
   readonly focusedPane = signal<Record<string, string>>({});
+  /** The pane the user last asked to see; the count makes asking twice react again. */
+  readonly revealed = signal<{ paneId: string; count: number } | undefined>(undefined);
   private readonly saveTimers = new Map<string, ReturnType<typeof setTimeout>>();
 
   constructor() {
@@ -61,6 +63,28 @@ export class LayoutsStore {
   activeRoot(taskId: string): LayoutNode | undefined {
     const layout = this.layouts()[taskId];
     return layout ? activeTab(layout)?.root : undefined;
+  }
+
+  /** The tab holding a pane, if a tab holds it. */
+  tabOf(taskId: string, paneId: string): string | undefined {
+    return this.layouts()[taskId]?.tabs?.find((tab) =>
+      panesOf(tab.root).some((pane) => pane.paneId === paneId),
+    )?.id;
+  }
+
+  /**
+   * Shows a pane: selects its tab, gives it the focus and highlights it, so
+   * the user sees where it is even when it was on screen already.
+   */
+  reveal(taskId: string, paneId: string): boolean {
+    const tabId = this.tabOf(taskId, paneId);
+    if (!tabId) {
+      return false;
+    }
+    this.selectTab(taskId, tabId);
+    this.focus(taskId, paneId);
+    this.revealed.update((revealed) => ({ paneId, count: (revealed?.count ?? 0) + 1 }));
+    return true;
   }
 
   selectTab(taskId: string, tabId: string): void {

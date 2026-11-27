@@ -136,9 +136,14 @@ type TerminalRunner interface {
 // SessionStore records agent sessions; the sessions repository implements it.
 type SessionStore interface {
 	Start(session domain.AgentSession) error
+	// Reopen runs a resumed session again, from startedAt, in a terminal.
+	Reopen(sessionID string, terminalID string, startedAt time.Time) error
 	SetProviderSessionIdentifier(sessionID string, identifier string) error
 	End(sessionID string, endedAt time.Time, exitCode int) error
+	Interrupt(sessionID string, endedAt time.Time) error
+	InterruptOpen() error
 	LatestForAgent(taskID string, terminalID string) (domain.AgentSession, error)
+	Find(sessionID string) (domain.AgentSession, error)
 }
 
 // LayoutStore saves terminal layouts; the layouts repository implements it.

@@ -34,6 +34,17 @@ func (repository *Repository) Start(session domain.AgentSession) error {
 	return nil
 }
 
+// Reopen records that a resumed session runs again: its latest run starts
+// now, in the terminal it runs in, and has not ended.
+func (repository *Repository) Reopen(sessionID string, terminalID string, startedAt time.Time) error {
+	_, err := repository.database.Exec(`UPDATE agent_sessions SET terminal_id = ?, started_at = ?, ended_at = '', exit_code = NULL WHERE id = ?`,
+		terminalID, database.FormatTime(startedAt), sessionID)
+	if err != nil {
+		return fmt.Errorf("reopening the agent session: %w", err)
+	}
+	return nil
+}
+
 // SetProviderSessionIdentifier stores the identifier the agent gave its
 // session.
 func (repository *Repository) SetProviderSessionIdentifier(sessionID string, identifier string) error {
@@ -46,6 +57,25 @@ func (repository *Repository) End(sessionID string, endedAt time.Time, exitCode 
 	_, err := repository.database.Exec(`UPDATE agent_sessions SET ended_at = ?, exit_code = ? WHERE id = ?`,
 		database.FormatTime(endedAt), exitCode, sessionID)
 	return err
+}
+
+// Interrupt records the end of a session that has no exit code of its own:
+// the user stopped the agent, or the application quit.
+func (repository *Repository) Interrupt(sessionID string, endedAt time.Time) error {
+	_, err := repository.database.Exec(`UPDATE agent_sessions SET ended_at = ?, exit_code = NULL WHERE id = ?`,
+		database.FormatTime(endedAt), sessionID)
+	return err
+}
+
+// InterruptOpen ends the sessions an application left open when it quit
+// without recording their end. Their end time is unknown: it becomes their
+// start time.
+func (repository *Repository) InterruptOpen() error {
+	_, err := repository.database.Exec(`UPDATE agent_sessions SET ended_at = started_at, exit_code = NULL WHERE ended_at = ''`)
+	if err != nil {
+		return fmt.Errorf("ending the sessions left open: %w", err)
+	}
+	return nil
 }
 
 // List returns the sessions of a task, newest first.

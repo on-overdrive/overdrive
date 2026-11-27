@@ -220,6 +220,7 @@ func (featureServices *services) shutdown() {
 
 func (featureServices *services) stop() {
 	_ = featureServices.orchestrator.RememberRunningAgents()
+	featureServices.orchestrator.InterruptRunningSessions()
 	featureServices.terminalManager.Shutdown()
 	featureServices.changeWatcher.Stop()
 	featureServices.activityDetector.Stop()
