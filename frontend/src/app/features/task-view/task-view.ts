@@ -8,19 +8,20 @@ import { WorkspaceActions } from '@features/projects/workspace-actions';
 import { EmptyState } from '@shared/empty-state';
 import { KeyboardHint } from '@shared/keyboard-hint';
 import { CreationProgress } from './creation-progress';
-import { TaskHeader } from './task-header';
+import { TaskActions } from './task-actions';
 import { WorkspaceTabs } from './workspace-tabs';
 
-/** The selected workspace: its header, its tabs and the panes of the tab on screen. */
+/** The selected workspace: its tabs, its controls and the panes of the tab on screen. */
 @Component({
   selector: 'app-task-view',
-  imports: [TaskHeader, CreationProgress, WorkspaceTabs, LayoutTree, EmptyState, KeyboardHint],
+  imports: [TaskActions, CreationProgress, WorkspaceTabs, LayoutTree, EmptyState, KeyboardHint],
   template: `
-    <app-task-header [task]="task()" />
     @if (progress(); as progress) {
       <app-creation-progress [progress]="progress" />
     }
-    <app-workspace-tabs [task]="task()" />
+    <app-workspace-tabs [task]="task()">
+      <app-task-actions [task]="task()" />
+    </app-workspace-tabs>
     <div class="layout">
       @if (root(); as root) {
         <app-layout-tree [task]="task()" [node]="root" />

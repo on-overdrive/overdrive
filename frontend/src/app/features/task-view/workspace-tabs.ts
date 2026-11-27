@@ -17,7 +17,10 @@ import { Icon } from '@shared/icon';
 import { IconButton } from '@shared/icon-button';
 import { StatusDot } from '@shared/status-dot';
 
-/** The tabs of a workspace, with a button for a new terminal or agent. */
+/**
+ * The tabs of a workspace, with a button for a new terminal or agent. Its
+ * content goes at the far end of the bar.
+ */
 @Component({
   selector: 'app-workspace-tabs',
   imports: [Icon, IconButton, StatusDot],

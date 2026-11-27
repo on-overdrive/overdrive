@@ -27,6 +27,7 @@
           [task]="task"
           [selected]="task.id === selection.taskId()"
           (chosen)="selection.select(task.id)"
+          (renamed)="rename(task.id, $event)"
           (contextmenu)="openMenu($event, task)"
         />
       </li>
