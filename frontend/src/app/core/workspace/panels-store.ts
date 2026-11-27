@@ -13,7 +13,7 @@ interface PanelWidths {
 }
 
 /** Side panel tabs. */
-export type SidePanelTab = 'changes' | 'commit' | 'context' | 'sessions';
+export type SidePanelTab = 'changes' | 'commit' | 'graph' | 'sessions';
 
 /** Which panels and overlays are open. */
 @Injectable({ providedIn: 'root' })

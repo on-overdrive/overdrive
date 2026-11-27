@@ -27,6 +27,15 @@ export class DiffFile {
 
   protected readonly collapsedByUser = signal<boolean | undefined>(undefined);
   protected readonly collapsed = computed(() => this.collapsedByUser() ?? this.startCollapsed());
+  protected readonly name = computed(() => this.change().path.split('/').pop() ?? '');
+  protected readonly directory = computed(() => {
+    const path = this.change().path;
+    return path.includes('/') ? path.slice(0, path.lastIndexOf('/')) : '';
+  });
+  protected readonly fullPath = computed(() => {
+    const change = this.change();
+    return change.previousPath ? `${change.previousPath} → ${change.path}` : change.path;
+  });
   protected readonly statusLetter = computed(() => STATUS_LETTERS[this.change().status] ?? '?');
   /** Untracked files are staged whole: git cannot apply part of them. */
   protected readonly actionsForHunks = computed(() =>

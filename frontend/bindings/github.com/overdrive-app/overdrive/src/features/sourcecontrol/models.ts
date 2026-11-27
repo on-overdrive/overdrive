@@ -6,6 +6,70 @@
 import * as domain$0 from "../../domain/models.js";
 
 /**
+ * Commit is one commit of the history, with what a graph needs.
+ */
+export interface Commit {
+    "hash": string;
+    "parents": string[] | null;
+    "author": string;
+    "timestamp": number;
+    "references": Reference[] | null;
+    "subject": string;
+}
+
+/**
+ * CommitActionRequest names a commit of a worktree and, for a new branch or
+ * tag, its name.
+ */
+export interface CommitActionRequest {
+    "worktreePath": string;
+    "hash": string;
+    "name": string;
+}
+
+/**
+ * CommitDetails is a commit as its expanded card shows it.
+ */
+export interface CommitDetails {
+    "hash": string;
+    "parents": string[] | null;
+    "author": string;
+    "timestamp": number;
+    "references": Reference[] | null;
+    "subject": string;
+    "authorEmail": string;
+    "message": string;
+    "files": CommitFile[] | null;
+}
+
+/**
+ * CommitFile is a file a commit changed, against its first parent.
+ */
+export interface CommitFile {
+    "path": string;
+    "previousPath": string;
+
+    /**
+     * Status is the letter git gives: A, M, D, R, C or T.
+     */
+    "status": string;
+    "additions": number;
+    "deletions": number;
+    "binary": boolean;
+}
+
+/**
+ * HistoryRequest asks for the commits of a worktree: its branch and its base
+ * branch, or every branch.
+ */
+export interface HistoryRequest {
+    "worktreePath": string;
+    "baseBranch": string;
+    "allBranches": boolean;
+    "limit": number;
+}
+
+/**
  * HunkRequest names a hunk of a file of a worktree.
  */
 export interface HunkRequest {
@@ -15,6 +79,33 @@ export interface HunkRequest {
 }
 
 /**
+ * Reference is a branch or a tag pointing at a commit.
+ */
+export interface Reference {
+    "name": string;
+    "kind": ReferenceKind;
+}
+
+/**
+ * ReferenceKind tells a branch checked out in the worktree, a local or a
+ * remote branch, and a tag apart.
+ */
+export enum ReferenceKind {
+    /**
+     * The Go zero value for the underlying type of the enum.
+     */
+    $zero = "",
+
+    /**
+     * Kinds of references.
+     */
+    ReferenceKindHead = "head",
+    ReferenceKindBranch = "branch",
+    ReferenceKindRemote = "remote",
+    ReferenceKindTag = "tag",
+};
+
+/**
  * Status describes the branch of a worktree.
  */
 export interface Status {
@@ -22,4 +113,10 @@ export interface Status {
     "upstream": string;
     "ahead": number;
     "behind": number;
+
+    /**
+     * CanPush tells whether the branch has somewhere to go: an upstream, or
+     * an origin remote to set as its upstream.
+     */
+    "canPush": boolean;
 }

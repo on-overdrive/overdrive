@@ -3,16 +3,16 @@ import { PanelsStore, type SidePanelTab } from '@core/workspace/panels-store';
 import { ProjectsStore } from '@core/workspace/projects-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { WorktreeChangesStore } from '@core/workspace/worktree-changes-store';
-import { ContextPanel } from '@features/context/context-panel';
 import { DiffPanel } from '@features/diff-viewer/diff-panel';
 import { SessionHistory } from '@features/sessions/session-history';
+import { HistoryPanel } from '@features/source-control/history-panel';
 import { SourceControlPanel } from '@features/source-control/source-control-panel';
 import { TabStrip, type TabDefinition } from '@shared/tab-strip';
 
-/** The right column: review, commit, context and sessions of the task. */
+/** The right column: review, commit, history and sessions of the task. */
 @Component({
   selector: 'app-side-panel',
-  imports: [TabStrip, DiffPanel, SourceControlPanel, ContextPanel, SessionHistory],
+  imports: [TabStrip, DiffPanel, SourceControlPanel, HistoryPanel, SessionHistory],
   template: `
     <app-tab-strip
       [tabs]="tabs()"
@@ -27,8 +27,8 @@ import { TabStrip, type TabDefinition } from '@shared/tab-strip';
         @case ('commit') {
           <app-source-control-panel />
         }
-        @case ('context') {
-          <app-context-panel />
+        @case ('graph') {
+          <app-history-panel />
         }
         @case ('sessions') {
           <app-session-history />
@@ -41,6 +41,7 @@ import { TabStrip, type TabDefinition } from '@shared/tab-strip';
       display: flex;
       flex-direction: column;
       min-width: 0;
+      overflow: hidden;
       min-height: 0;
       border-left: 1px solid var(--color-border);
       background: var(--color-background);
@@ -58,7 +59,7 @@ export class SidePanel {
   private readonly tasks = inject(TasksStore);
   private readonly projects = inject(ProjectsStore);
 
-  /** Review and commit need git; a plain folder keeps context and sessions. */
+  /** Review, commit and history need git; a plain folder keeps the sessions. */
   private readonly gitRepository = computed(() => {
     const task = this.tasks.selectedTask();
     return task ? (this.projects.find(task.projectId)?.gitRepository ?? false) : false;
@@ -79,17 +80,17 @@ export class SidePanel {
             icon: 'check' as const,
             count: this.changes.staged().length,
           },
+          { identifier: 'graph', label: 'Graph', icon: 'branch' as const },
         ]
       : []),
-    { identifier: 'context', label: 'Context', icon: 'context' },
     { identifier: 'sessions', label: 'Sessions', icon: 'history' },
   ]);
 
   constructor() {
     effect(() => {
       const tab = this.panels.sidePanelTab();
-      if (!this.gitRepository() && (tab === 'changes' || tab === 'commit')) {
-        this.panels.sidePanelTab.set('context');
+      if (!this.gitRepository() && tab !== 'sessions') {
+        this.panels.sidePanelTab.set('sessions');
       }
     });
   }

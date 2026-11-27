@@ -196,12 +196,12 @@ export class WorkspaceCommands {
         run: () => this.panels.showSidePanel('commit'),
       },
       {
-        identifier: 'panel.context',
-        title: 'Edit the task context',
+        identifier: 'panel.graph',
+        title: 'Show the git graph',
         group: 'Panels',
-        icon: 'context',
+        icon: 'branch',
         available: hasTask,
-        run: () => this.panels.showSidePanel('context'),
+        run: () => this.panels.showSidePanel('graph'),
       },
       {
         identifier: 'panel.sessions',

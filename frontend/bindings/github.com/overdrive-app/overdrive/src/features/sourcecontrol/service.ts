@@ -15,10 +15,60 @@ import { Call as $Call, CancellablePromise as $CancellablePromise } from "@wails
 import * as $models from "./models.js";
 
 /**
+ * CheckoutBranch switches the worktree to a local branch.
+ */
+export function CheckoutBranch(worktreePath: string, branch: string): $CancellablePromise<void> {
+    return $Call.ByID(1408576122, worktreePath, branch);
+}
+
+/**
+ * CheckoutCommit detaches the worktree at the commit.
+ */
+export function CheckoutCommit(request: $models.CommitActionRequest): $CancellablePromise<void> {
+    return $Call.ByID(2462933295, request);
+}
+
+/**
+ * CherryPick applies the commit on top of the branch of the worktree.
+ */
+export function CherryPick(request: $models.CommitActionRequest): $CancellablePromise<void> {
+    return $Call.ByID(3543911818, request);
+}
+
+/**
  * Commit records the staged changes and returns the new commit hash.
  */
 export function Commit(worktreePath: string, message: string): $CancellablePromise<string> {
     return $Call.ByID(3171395531, worktreePath, message);
+}
+
+/**
+ * CommitDetails returns the message, the references and the changed files
+ * of a commit.
+ */
+export function CommitDetails(worktreePath: string, hash: string): $CancellablePromise<$models.CommitDetails> {
+    return $Call.ByID(2634276395, worktreePath, hash);
+}
+
+/**
+ * CreateBranch starts a branch at the commit, without switching to it.
+ */
+export function CreateBranch(request: $models.CommitActionRequest): $CancellablePromise<void> {
+    return $Call.ByID(483864802, request);
+}
+
+/**
+ * CreateTag tags the commit with a lightweight tag.
+ */
+export function CreateTag(request: $models.CommitActionRequest): $CancellablePromise<void> {
+    return $Call.ByID(1836433698, request);
+}
+
+/**
+ * DeleteTag removes a local tag.
+ */
+export function DeleteTag(worktreePath: string, name: string): $CancellablePromise<void> {
+    return $Call.ByID(216458159, worktreePath, name);
 }
 
 /**
@@ -37,11 +87,25 @@ export function DiscardHunk(request: $models.HunkRequest): $CancellablePromise<v
 }
 
 /**
+ * History returns commits newest first, children always before parents.
+ */
+export function History(request: $models.HistoryRequest): $CancellablePromise<$models.Commit[] | null> {
+    return $Call.ByID(1185822326, request);
+}
+
+/**
  * Push sends the branch to its upstream, setting origin as upstream on the
  * first push. It never forces.
  */
 export function Push(worktreePath: string): $CancellablePromise<void> {
     return $Call.ByID(1746320214, worktreePath);
+}
+
+/**
+ * Revert adds a commit undoing the commit.
+ */
+export function Revert(request: $models.CommitActionRequest): $CancellablePromise<void> {
+    return $Call.ByID(3805355488, request);
 }
 
 /**

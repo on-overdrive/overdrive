@@ -1,0 +1,189 @@
+import { Injectable, inject } from '@angular/core';
+import { Clipboard } from '@wailsio/runtime';
+import {
+  ReferenceKind,
+  Service as SourceControlService,
+  type Commit,
+} from '@backend/features/sourcecontrol';
+import { ConfirmationStore } from '@core/dialogs/confirmation-store';
+import { ContextMenuStore, type MenuItem } from '@core/dialogs/context-menu-store';
+import { PromptStore } from '@core/dialogs/prompt-store';
+import { ToastStore } from '@core/notifications/toast-store';
+import { WorktreeChangesStore } from '@core/workspace/worktree-changes-store';
+
+const SHORT_HASH_LENGTH = 7;
+
+/** The right click menu of a commit of the graph: copy, check out, branch, tag, pick, revert. */
+@Injectable({ providedIn: 'root' })
+export class CommitMenu {
+  private readonly contextMenu = inject(ContextMenuStore);
+  private readonly confirmations = inject(ConfirmationStore);
+  private readonly prompts = inject(PromptStore);
+  private readonly toasts = inject(ToastStore);
+  private readonly changes = inject(WorktreeChangesStore);
+
+  /** Opens the menu; changed runs after an action that moved the history. */
+  open(event: MouseEvent, commit: Commit, worktreePath: string, changed: () => void): void {
+    const short = commit.hash.slice(0, SHORT_HASH_LENGTH);
+    const references = commit.references ?? [];
+    const isHead = references.some(
+      (reference) => reference.kind === ReferenceKind.ReferenceKindHead,
+    );
+    const request = { worktreePath, hash: commit.hash, name: '' };
+    const act = (action: () => Promise<unknown>, success: string) => () =>
+      void this.run(action, success, changed);
+
+    const branches: MenuItem[] = references
+      .filter((reference) => reference.kind === ReferenceKind.ReferenceKindBranch)
+      .map((reference) => ({
+        label: `Check out ${reference.name}`,
+        icon: 'branch',
+        run: act(
+          () => SourceControlService.CheckoutBranch(worktreePath, reference.name),
+          `Switched to ${reference.name}`,
+        ),
+      }));
+    const tags: MenuItem[] = references
+      .filter((reference) => reference.kind === ReferenceKind.ReferenceKindTag)
+      .map((reference) => ({
+        label: `Delete tag ${reference.name}`,
+        icon: 'trash',
+        tone: 'danger',
+        run: () => void this.deleteTag(worktreePath, reference.name, changed),
+      }));
+
+    this.contextMenu.openAt(event, [
+      { label: 'Copy hash', hint: short, run: () => void this.copy(commit.hash) },
+      { label: 'Copy subject', run: () => void this.copy(commit.subject) },
+      {},
+      ...branches,
+      {
+        label: 'Check out this commit',
+        icon: 'branch',
+        disabled: isHead,
+        run: () => void this.checkoutDetached(request, short, changed),
+      },
+      {
+        label: 'Create a branch here…',
+        icon: 'branch',
+        run: () => void this.create('branch', request, changed),
+      },
+      { label: 'Create a tag here…', run: () => void this.create('tag', request, changed) },
+      ...tags,
+      {},
+      {
+        label: 'Cherry-pick onto this branch',
+        icon: 'check',
+        disabled: isHead,
+        run: act(() => SourceControlService.CherryPick(request), `Picked ${short}`),
+      },
+      {
+        label: 'Revert this commit…',
+        icon: 'discard',
+        run: () => void this.revert(request, short, changed),
+      },
+    ]);
+  }
+
+  private async checkoutDetached(
+    request: { worktreePath: string; hash: string; name: string },
+    short: string,
+    changed: () => void,
+  ): Promise<void> {
+    const confirmed = await this.confirmations.ask({
+      title: `Check out ${short}?`,
+      message:
+        'The worktree leaves its branch for a detached HEAD: new commits belong to no branch until you create one.',
+      confirmLabel: 'Check out',
+      tone: 'primary',
+    });
+    if (confirmed) {
+      await this.run(
+        () => SourceControlService.CheckoutCommit(request),
+        `Checked out ${short}`,
+        changed,
+      );
+    }
+  }
+
+  private async create(
+    kind: 'branch' | 'tag',
+    request: { worktreePath: string; hash: string; name: string },
+    changed: () => void,
+  ): Promise<void> {
+    const name = await this.prompts.ask({
+      title: kind === 'branch' ? 'Create a branch' : 'Create a tag',
+      label: kind === 'branch' ? 'Branch name' : 'Tag name',
+      placeholder: kind === 'branch' ? 'feature/login' : 'v1.2.0',
+      confirmLabel: 'Create',
+    });
+    if (!name) {
+      return;
+    }
+    const named = { ...request, name };
+    await this.run(
+      () =>
+        kind === 'branch'
+          ? SourceControlService.CreateBranch(named)
+          : SourceControlService.CreateTag(named),
+      `Created ${kind} ${name}`,
+      changed,
+    );
+  }
+
+  private async deleteTag(worktreePath: string, name: string, changed: () => void): Promise<void> {
+    const confirmed = await this.confirmations.ask({
+      title: `Delete tag ${name}?`,
+      message: 'The tag is removed from this repository; a pushed tag stays on the remote.',
+      confirmLabel: 'Delete',
+      tone: 'danger',
+    });
+    if (confirmed) {
+      await this.run(
+        () => SourceControlService.DeleteTag(worktreePath, name),
+        `Deleted ${name}`,
+        changed,
+      );
+    }
+  }
+
+  private async revert(
+    request: { worktreePath: string; hash: string; name: string },
+    short: string,
+    changed: () => void,
+  ): Promise<void> {
+    const confirmed = await this.confirmations.ask({
+      title: `Revert ${short}?`,
+      message: 'A new commit undoes its changes on the branch of the worktree.',
+      confirmLabel: 'Revert',
+      tone: 'primary',
+    });
+    if (confirmed) {
+      await this.run(() => SourceControlService.Revert(request), `Reverted ${short}`, changed);
+    }
+  }
+
+  private async copy(text: string): Promise<void> {
+    try {
+      await Clipboard.SetText(text);
+      this.toasts.show('Copied', 'success');
+    } catch (error) {
+      this.toasts.showFailure(error);
+    }
+  }
+
+  private async run(
+    action: () => Promise<unknown>,
+    success: string,
+    changed: () => void,
+  ): Promise<void> {
+    try {
+      await action();
+      this.toasts.show(success, 'success');
+    } catch (error) {
+      this.toasts.showFailure(error);
+    }
+    changed();
+    void this.changes.refresh();
+  }
+}

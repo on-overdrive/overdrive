@@ -1,5 +1,7 @@
 :host {
   position: relative;
+  /* In a scrolling column, a file keeps its height instead of shrinking. */
+  flex: none;
   display: block;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
@@ -12,7 +14,8 @@
   align-items: center;
   gap: var(--space-3);
   width: 100%;
-  padding: var(--space-3) 72px var(--space-3) var(--space-4);
+  min-width: 0;
+  padding: var(--space-3) var(--space-4);
   border: none;
   background: var(--color-background);
   color: var(--color-text);
@@ -37,20 +40,37 @@
   color: var(--color-diff-deletion-strong);
 }
 
-.path {
-  flex: 1;
+/* Room for the file actions, when there are some. */
+:host:has(.file-actions:not(:empty)) .header {
+  padding-right: 72px;
+}
+
+.name {
+  flex: 0 1 auto;
+  min-width: 0;
   overflow: hidden;
+  color: var(--color-text-strong);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The end of a long directory matters most: it is cut from the start. */
+.directory {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-text-subtle);
+  font-size: var(--text-xs);
   text-overflow: ellipsis;
   white-space: nowrap;
   direction: rtl;
   text-align: left;
 }
 
-.previous {
-  color: var(--color-text-subtle);
-}
-
 .counts {
+  flex: none;
   display: flex;
   gap: var(--space-3);
   font-family: var(--font-mono);

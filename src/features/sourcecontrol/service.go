@@ -109,6 +109,9 @@ func (service *Service) Push(worktreePath string) error {
 	if status.Branch == "" {
 		return failures.New(failures.KindConflict, "a detached HEAD cannot be pushed")
 	}
+	if !status.CanPush {
+		return failures.New(failures.KindConflict, "the repository has no "+defaultRemote+" remote to push to")
+	}
 	if status.Upstream != "" {
 		_, err = run(worktreePath, "push")
 		return err
@@ -123,6 +126,9 @@ type Status struct {
 	Upstream string `json:"upstream"`
 	Ahead    int    `json:"ahead"`
 	Behind   int    `json:"behind"`
+	// CanPush tells whether the branch has somewhere to go: an upstream, or
+	// an origin remote to set as its upstream.
+	CanPush bool `json:"canPush"`
 }
 
 // Status returns the branch, upstream and divergence of a worktree.
@@ -131,7 +137,22 @@ func (service *Service) Status(worktreePath string) (Status, error) {
 	if err != nil {
 		return Status{}, err
 	}
-	return parseBranchStatus(output), nil
+	status := parseBranchStatus(output)
+	status.CanPush = status.Branch != "" && (status.Upstream != "" || hasRemote(worktreePath, defaultRemote))
+	return status, nil
+}
+
+func hasRemote(worktreePath string, remote string) bool {
+	output, err := run(worktreePath, "remote")
+	if err != nil {
+		return false
+	}
+	for _, name := range strings.Fields(output) {
+		if name == remote {
+			return true
+		}
+	}
+	return false
 }
 
 func parseBranchStatus(output string) Status {

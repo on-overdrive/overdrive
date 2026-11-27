@@ -26,6 +26,9 @@ import { CommitForm } from './commit-form';
       padding: var(--space-5);
       overflow-y: auto;
     }
+    :host > * {
+      flex: none;
+    }
   `,
 })
 export class SourceControlPanel {

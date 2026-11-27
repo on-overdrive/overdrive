@@ -20,12 +20,14 @@ export interface TabDefinition {
           type="button"
           role="tab"
           [attr.aria-selected]="tab.identifier === selected()"
+          [attr.aria-label]="tab.label"
+          [title]="tab.label"
           (click)="selected.set(tab.identifier)"
         >
           @if (tab.icon) {
             <app-icon [name]="tab.icon" [size]="14" />
           }
-          {{ tab.label }}
+          <span class="label" [class.optional]="tab.icon">{{ tab.label }}</span>
           @if (tab.count) {
             <span class="count">{{ tab.count }}</span>
           }
@@ -34,14 +36,21 @@ export interface TabDefinition {
     </div>
   `,
   styles: `
+    :host {
+      display: block;
+      container-type: inline-size;
+    }
     [role='tablist'] {
       display: flex;
       gap: var(--space-2);
       padding: 0 var(--space-4);
+      overflow-x: auto;
       border-bottom: 1px solid var(--color-border);
+      scrollbar-width: none;
     }
     button {
       display: inline-flex;
+      flex: none;
       align-items: center;
       gap: var(--space-3);
       height: 34px;
@@ -60,6 +69,15 @@ export interface TabDefinition {
     button[aria-selected='true'] {
       border-bottom-color: var(--color-accent);
       color: var(--color-text-strong);
+    }
+    /* A narrow strip keeps the icons; the labels show as tooltips. */
+    @container (max-width: 400px) {
+      .label.optional {
+        display: none;
+      }
+      button {
+        padding: 0 var(--space-3);
+      }
     }
     .count {
       padding: 0 5px;

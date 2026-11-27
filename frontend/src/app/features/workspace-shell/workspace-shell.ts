@@ -19,6 +19,7 @@ import { WorkspaceActions } from '@features/projects/workspace-actions';
 import { ContextMenu } from './context-menu';
 import { ResizeHandle } from '@shared/resize-handle';
 import { ConfirmationDialog } from './confirmation-dialog';
+import { PromptDialog } from './prompt-dialog';
 import { MainArea } from './main-area';
 import { Sidebar } from './sidebar';
 import { StatusBar } from './status-bar';
@@ -39,6 +40,7 @@ import { WorkspaceCommands } from './workspace-commands';
     CommandPalette,
     SettingsDialog,
     ConfirmationDialog,
+    PromptDialog,
     ToastStack,
     ResizeHandle,
     NewAgentDialog,

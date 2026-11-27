@@ -1,4 +1,4 @@
-import { Component, effect, inject, input, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { Service as SourceControlService, type Status } from '@backend/features/sourcecontrol';
 import { inDesktopHost } from '@core/runtime/desktop-host';
 import { WorktreeChangesStore } from '@core/workspace/worktree-changes-store';
@@ -18,11 +18,19 @@ import { SourceControlActions } from './source-control-actions';
     <span class="upstream">
       @if (status().upstream) {
         {{ status().upstream }} · ↑{{ status().ahead }} ↓{{ status().behind }}
-      } @else {
+      } @else if (status().canPush) {
         not pushed yet
+      } @else {
+        no remote
       }
     </span>
-    <button type="button" class="button small" [disabled]="pushing()" (click)="push()">
+    <button
+      type="button"
+      class="button small"
+      [disabled]="pushing() || !status().canPush"
+      [title]="pushHint()"
+      (click)="push()"
+    >
       <app-icon name="push" [size]="14" /> Push
     </button>
   `,
@@ -49,8 +57,21 @@ export class BranchStatus {
   readonly worktreePath = input.required<string>();
   private readonly actions = inject(SourceControlActions);
   private readonly changes = inject(WorktreeChangesStore);
-  protected readonly status = signal<Status>({ branch: '', upstream: '', ahead: 0, behind: 0 });
+  protected readonly status = signal<Status>({
+    branch: '',
+    upstream: '',
+    ahead: 0,
+    behind: 0,
+    canPush: false,
+  });
   protected readonly pushing = signal(false);
+  protected readonly pushHint = computed(() => {
+    const status = this.status();
+    if (status.canPush) {
+      return status.upstream ? `Push to ${status.upstream}` : 'Push to origin';
+    }
+    return status.branch ? 'No origin remote to push to' : 'A detached HEAD cannot be pushed';
+  });
 
   constructor() {
     effect(() => {

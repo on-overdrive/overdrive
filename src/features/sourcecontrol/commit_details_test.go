@@ -1,0 +1,90 @@
+package sourcecontrol
+
+import (
+	"strings"
+	"testing"
+
+	"github.com/overdrive-app/overdrive/src/shared/failures"
+	"github.com/overdrive-app/overdrive/src/shared/gittest"
+)
+
+func TestCommitDetailsListTheChangedFiles(t *testing.T) {
+	repository := gittest.NewRepository(t)
+	gittest.WriteFile(t, repository, "old.txt", "one\ntwo\nthree\nfour\n")
+	gittest.WriteFile(t, repository, "edited.txt", "a\n")
+	gittest.Run(t, repository, "add", ".")
+	gittest.Run(t, repository, "commit", "--message", "add files")
+	gittest.Run(t, repository, "mv", "old.txt", "new name.txt")
+	gittest.WriteFile(t, repository, "edited.txt", "a\nb\n")
+	gittest.Run(t, repository, "add", ".")
+	gittest.Run(t, repository, "commit", "--message", "rename and edit\n\nWith a body.")
+	hash := strings.TrimSpace(gittest.Run(t, repository, "rev-parse", "HEAD"))
+
+	details, err := NewService().CommitDetails(repository, hash)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if details.Subject != "rename and edit" || details.Message != "rename and edit\n\nWith a body." || details.AuthorEmail == "" {
+		t.Fatalf("details = %+v", details)
+	}
+	want := map[string]CommitFile{
+		"edited.txt":   {Path: "edited.txt", Status: "M", Additions: 1},
+		"new name.txt": {Path: "new name.txt", PreviousPath: "old.txt", Status: "R"},
+	}
+	if len(details.Files) != len(want) {
+		t.Fatalf("files = %+v", details.Files)
+	}
+	for _, file := range details.Files {
+		if file != want[file.Path] {
+			t.Fatalf("file = %+v, want %+v", file, want[file.Path])
+		}
+	}
+}
+
+func TestCommitActionsTagAndBranch(t *testing.T) {
+	repository := gittest.NewRepository(t)
+	hash := strings.TrimSpace(gittest.Run(t, repository, "rev-parse", "HEAD"))
+	service := NewService()
+
+	if err := service.CreateTag(CommitActionRequest{WorktreePath: repository, Hash: hash, Name: "v1.0"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := service.CreateBranch(CommitActionRequest{WorktreePath: repository, Hash: hash, Name: "feature/x"}); err != nil {
+		t.Fatal(err)
+	}
+	commits, err := service.History(HistoryRequest{WorktreePath: repository, AllBranches: true})
+	if err != nil || len(commits) != 1 || len(commits[0].References) != 3 {
+		t.Fatalf("commits = %+v, %v", commits, err)
+	}
+	if err := service.CreateTag(CommitActionRequest{WorktreePath: repository, Hash: hash, Name: "bad name"}); !failures.Is(err, failures.KindInvalidInput) {
+		t.Fatalf("invalid tag name: %v", err)
+	}
+	if err := service.CreateBranch(CommitActionRequest{WorktreePath: repository, Hash: hash, Name: "feature/x"}); err == nil || !strings.Contains(err.Error(), "already exists") {
+		t.Fatalf("existing branch: %v", err)
+	}
+	if err := service.DeleteTag(repository, "v1.0"); err != nil {
+		t.Fatal(err)
+	}
+	if err := service.CheckoutCommit(CommitActionRequest{WorktreePath: repository, Hash: hash}); err != nil {
+		t.Fatal(err)
+	}
+	if status, _ := service.Status(repository); status.Branch != "" || status.CanPush {
+		t.Fatalf("status after a detached checkout = %+v", status)
+	}
+}
+
+func TestPushNeedsAnOrigin(t *testing.T) {
+	repository := gittest.NewRepository(t)
+	service := NewService()
+	status, err := service.Status(repository)
+	if err != nil || status.Branch == "" || status.CanPush {
+		t.Fatalf("status without a remote = %+v, %v", status, err)
+	}
+	if err := service.Push(repository); !failures.Is(err, failures.KindConflict) {
+		t.Fatalf("push without a remote: %v", err)
+	}
+	gittest.Run(t, repository, "remote", "add", "origin", t.TempDir())
+	if status, _ := service.Status(repository); !status.CanPush {
+		t.Fatalf("status with an origin = %+v", status)
+	}
+}
