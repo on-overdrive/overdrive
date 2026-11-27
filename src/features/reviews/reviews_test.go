@@ -1,0 +1,208 @@
+package reviews
+
+import (
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+
+	"github.com/overdrive-app/overdrive/src/shared/failures"
+	"github.com/overdrive-app/overdrive/src/shared/gittest"
+)
+
+type memoryStore struct{ values map[string]string }
+
+func newMemoryStore() *memoryStore { return &memoryStore{values: map[string]string{}} }
+
+func (store *memoryStore) Get(key string) (string, bool, error) {
+	value, found := store.values[key]
+	return value, found, nil
+}
+func (store *memoryStore) Set(key string, value string) error { store.values[key] = value; return nil }
+func (store *memoryStore) Delete(key string) error            { delete(store.values, key); return nil }
+
+type projects []string
+
+func (list projects) ProjectIDs() []string { return list }
+
+// newWorkspace is a repository on branch feature whose origin points at the
+// fake server, with the branch pushed.
+func newWorkspace(t *testing.T, serverURL string) string {
+	t.Helper()
+	repository := gittest.NewRepository(t)
+	gittest.Run(t, repository, "switch", "--create", "feature")
+	gittest.Run(t, repository, "remote", "add", "origin", serverURL+"/acme/api.git")
+	gittest.Run(t, repository, "update-ref", "refs/remotes/origin/feature", "HEAD")
+	return repository
+}
+
+func writeJSON(writer http.ResponseWriter, value any) {
+	_ = json.NewEncoder(writer).Encode(value)
+}
+
+func TestParseRemote(t *testing.T) {
+	cases := map[string]Repository{
+		"git@github.com:acme/api.git":               {Host: "github.com", Owner: "acme", Name: "api", URL: "https://github.com/acme/api"},
+		"https://github.com/acme/api":               {Host: "github.com", Owner: "acme", Name: "api", URL: "https://github.com/acme/api"},
+		"ssh://git@gitea.acme.io:2222/team/lib.git": {Host: "gitea.acme.io", Owner: "team", Name: "lib", URL: "https://gitea.acme.io/team/lib"},
+		"https://gitlab.com/group/sub/project.git":  {Host: "gitlab.com", Owner: "group/sub", Name: "project", URL: "https://gitlab.com/group/sub/project"},
+	}
+	for remote, want := range cases {
+		if got, err := parseRemote(remote); err != nil || got != want {
+			t.Errorf("parseRemote(%q) = %+v, %v; want %+v", remote, got, err, want)
+		}
+	}
+	if _, err := parseRemote("not a remote"); err == nil {
+		t.Error("a nonsense remote was read")
+	}
+}
+
+func TestSumsUpChecksFromTheWorst(t *testing.T) {
+	status, summary := sumUp([]string{BuildPassing, checkRunState("in_progress", ""), checkRunState("completed", "failure")}, "check")
+	if status != BuildFailing || summary != "1 of 3 checks passed" {
+		t.Fatalf("status = %s, summary = %s", status, summary)
+	}
+	if status, _ := sumUp([]string{checkRunState("completed", "skipped"), commitStatusState("success")}, "check"); status != BuildPassing {
+		t.Fatalf("status = %s", status)
+	}
+}
+
+func TestReviewsABranchOnGitHubEnterprise(t *testing.T) {
+	var created map[string]any
+	server := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
+		if request.Header.Get("Authorization") != "Bearer secret" {
+			writer.WriteHeader(http.StatusUnauthorized)
+			return
+		}
+		switch {
+		case request.Method == http.MethodGet && request.URL.Path == "/api/v3/repos/acme/api/pulls":
+			if request.URL.Query().Get("head") != "acme:feature" {
+				writeJSON(writer, []any{})
+				return
+			}
+			writeJSON(writer, []map[string]any{
+				{"number": 3, "title": "Old", "state": "closed", "merged_at": "2026-11-01T00:00:00Z", "html_url": "u3", "base": map[string]any{"ref": "main"}},
+				{"number": 7, "title": "Pagination", "state": "open", "draft": true, "html_url": "u7", "base": map[string]any{"ref": "develop"}, "user": map[string]any{"login": "ada"}},
+			})
+		case request.URL.Path == "/api/v3/repos/acme/api/commits/feature/check-runs":
+			writeJSON(writer, map[string]any{"check_runs": []map[string]any{
+				{"name": "build", "status": "completed", "conclusion": "success"},
+				{"name": "test", "status": "in_progress"},
+			}})
+		case request.URL.Path == "/api/v3/repos/acme/api/commits/feature/status":
+			writeJSON(writer, map[string]any{"statuses": []any{}})
+		case request.Method == http.MethodPost && request.URL.Path == "/api/v3/repos/acme/api/pulls":
+			_ = json.NewDecoder(request.Body).Decode(&created)
+			writer.WriteHeader(http.StatusCreated)
+			writeJSON(writer, map[string]any{"number": 8, "title": created["title"], "state": "open", "html_url": "u8", "base": map[string]any{"ref": created["base"]}})
+		default:
+			writer.WriteHeader(http.StatusNotFound)
+		}
+	}))
+	t.Cleanup(server.Close)
+	service := NewService(newMemoryStore(), newMemoryStore(), projects{})
+	if err := service.Save(ConnectionRequest{Service: ProviderGitHub, SiteURL: server.URL, Token: "secret"}); err != nil {
+		t.Fatal(err)
+	}
+	workspace := newWorkspace(t, server.URL)
+
+	review, err := service.Review(ReviewRequest{WorktreePath: workspace, Branch: "feature"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if review.Repository.Provider != ProviderGitHub || !review.CanOpenPullRequest || len(review.Problems) != 0 {
+		t.Fatalf("review = %+v", review)
+	}
+	if pull := review.PullRequest; pull == nil || pull.Number != 7 || pull.State != PullRequestDraft || pull.BaseBranch != "develop" {
+		t.Fatalf("pull request = %+v", review.PullRequest)
+	}
+	if len(review.Builds) != 1 || review.Builds[0].Status != BuildRunning || review.Builds[0].Summary != "1 of 2 checks passed" {
+		t.Fatalf("builds = %+v", review.Builds)
+	}
+
+	pull, err := service.OpenPullRequest(PullRequestRequest{WorktreePath: workspace, Branch: "feature", BaseBranch: "main", Title: "Add pagination", Draft: true})
+	if err != nil || pull.Number != 8 || created["head"] != "feature" || created["draft"] != true {
+		t.Fatalf("created = %+v, %v (sent %v)", pull, err, created)
+	}
+	if _, err := service.OpenPullRequest(PullRequestRequest{WorktreePath: workspace, Branch: "unpushed", BaseBranch: "main", Title: "x"}); !failures.Is(err, failures.KindConflict) {
+		t.Fatalf("unpushed branch: %v", err)
+	}
+}
+
+func TestReviewsABranchOnGitea(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
+		if request.Header.Get("Authorization") != "token secret" || request.URL.Path != "/api/v1/repos/acme/api/pulls" {
+			writer.WriteHeader(http.StatusNotFound)
+			return
+		}
+		writeJSON(writer, []map[string]any{
+			{"number": 1, "title": "Other", "state": "open", "head": map[string]any{"ref": "other"}},
+			{"number": 2, "title": "WIP: Pagination", "state": "open", "html_url": "u2", "head": map[string]any{"ref": "feature"}, "base": map[string]any{"ref": "main"}},
+		})
+	}))
+	t.Cleanup(server.Close)
+	service := NewService(newMemoryStore(), newMemoryStore(), projects{})
+	if err := service.Save(ConnectionRequest{Service: ProviderGitea, SiteURL: server.URL, Token: "secret"}); err != nil {
+		t.Fatal(err)
+	}
+
+	review, err := service.Review(ReviewRequest{WorktreePath: newWorkspace(t, server.URL), Branch: "feature"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if review.Repository.Provider != ProviderGitea || review.PullRequest == nil || review.PullRequest.Number != 2 || review.PullRequest.State != PullRequestDraft {
+		t.Fatalf("review = %+v, pull request = %+v", review, review.PullRequest)
+	}
+}
+
+func TestReadsAndStartsTheJenkinsBuildOfABranch(t *testing.T) {
+	var triggered string
+	server := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
+		user, token, _ := request.BasicAuth()
+		if user != "ada" || token != "secret" {
+			writer.WriteHeader(http.StatusUnauthorized)
+			return
+		}
+		switch {
+		case request.URL.EscapedPath() == "/job/team/job/api/job/feature%252Fpagination/lastBuild/api/json":
+			writeJSON(writer, map[string]any{"number": 12, "result": "FAILURE", "building": false, "url": "build-12"})
+		case request.Method == http.MethodPost && strings.HasSuffix(request.URL.EscapedPath(), "/build"):
+			if request.Header.Get("Jenkins-Crumb") != "crumb" {
+				writer.WriteHeader(http.StatusForbidden)
+				return
+			}
+			triggered = request.URL.EscapedPath()
+			writer.WriteHeader(http.StatusCreated)
+		case request.URL.Path == "/crumbIssuer/api/json":
+			writeJSON(writer, map[string]any{"crumb": "crumb", "crumbRequestField": "Jenkins-Crumb"})
+		default:
+			writer.WriteHeader(http.StatusNotFound)
+		}
+	}))
+	t.Cleanup(server.Close)
+	service := NewService(newMemoryStore(), newMemoryStore(), projects{"api"})
+	if err := service.Save(ConnectionRequest{Service: ProviderJenkins, SiteURL: server.URL, User: "ada", Token: "secret"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := service.SetJenkinsJob("api", "/team/api/"); err != nil {
+		t.Fatal(err)
+	}
+	if jobs := service.Configuration().Jenkins.Jobs; jobs["api"] != "team/api" {
+		t.Fatalf("jobs = %v", jobs)
+	}
+
+	review, err := service.Review(ReviewRequest{ProjectID: "api", WorktreePath: t.TempDir(), Branch: "feature/pagination"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(review.Builds) != 1 || review.Builds[0].Status != BuildFailing || review.Builds[0].Summary != "#12 failing" || !review.Builds[0].CanRestart {
+		t.Fatalf("builds = %+v, problems = %v", review.Builds, review.Problems)
+	}
+	if err := service.StartBuild(BuildRequest{ProjectID: "api", Branch: "feature/pagination"}); err != nil {
+		t.Fatal(err)
+	}
+	if triggered != "/job/team/job/api/job/feature%252Fpagination/build" {
+		t.Fatalf("triggered %q", triggered)
+	}
+}

@@ -51,6 +51,7 @@ func Run(frontendAssets embed.FS) error {
 			application.NewService(featureServices.Usage),
 			application.NewService(featureServices.Jira),
 			application.NewService(featureServices.Scripts),
+			application.NewService(featureServices.Reviews),
 		},
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(frontendAssets),

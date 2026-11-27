@@ -21,6 +21,7 @@ import (
 	"github.com/overdrive-app/overdrive/src/features/notifications"
 	"github.com/overdrive-app/overdrive/src/features/plugins"
 	"github.com/overdrive-app/overdrive/src/features/projects"
+	"github.com/overdrive-app/overdrive/src/features/reviews"
 	"github.com/overdrive-app/overdrive/src/features/scripts"
 	"github.com/overdrive-app/overdrive/src/features/sessions"
 	"github.com/overdrive-app/overdrive/src/features/settings"
@@ -76,6 +77,7 @@ type services struct {
 	Usage         *usage.Service
 	Jira          *jira.Service
 	Scripts       *scripts.Service
+	Reviews       *reviews.Service
 
 	// mainWindow is set once the main window exists.
 	mainWindow *application.WebviewWindow
@@ -201,6 +203,7 @@ func newServicesAt(paths applicationpaths.Paths) (*services, error) {
 		Usage:         usage.NewService(usageTracker),
 		Jira:          jira.NewService(settingsRepository, secrets.NewStore(paths.Root)),
 		Scripts:       scriptService,
+		Reviews:       reviews.NewService(settingsRepository, secrets.NewStore(paths.Root), projectIdentifiers{repository: projectRepository}),
 	}
 	featureServices.WindowChrome = windowchrome.NewService(featureServices.nativeWindow)
 	return featureServices, nil
