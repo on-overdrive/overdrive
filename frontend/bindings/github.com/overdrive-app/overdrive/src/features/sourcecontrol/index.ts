@@ -18,5 +18,7 @@ export type {
     HistoryRequest,
     HunkRequest,
     Reference,
+    RenameBranchRequest,
+    RenamedBranch,
     Status
 } from "./models.js";

@@ -106,6 +106,41 @@ export enum ReferenceKind {
 };
 
 /**
+ * RenameBranchRequest renames the branch of a worktree, and on its remote
+ * when RenameRemote is set.
+ */
+export interface RenameBranchRequest {
+    "worktreePath": string;
+    "name": string;
+
+    /**
+     * RenameRemote publishes the new name and deletes the old one from the
+     * remote the branch follows.
+     */
+    "renameRemote": boolean;
+}
+
+/**
+ * RenamedBranch tells what a rename did.
+ */
+export interface RenamedBranch {
+    "previousName": string;
+    "name": string;
+
+    /**
+     * DroppedUpstream tells that the branch followed a remote branch of its
+     * old name and no longer does: the next push publishes the new name, and
+     * the old one stays on the remote.
+     */
+    "droppedUpstream": boolean;
+
+    /**
+     * RenamedRemote tells that the remote has the new name instead of the old.
+     */
+    "renamedRemote": boolean;
+}
+
+/**
  * Status describes the branch of a worktree.
  */
 export interface Status {

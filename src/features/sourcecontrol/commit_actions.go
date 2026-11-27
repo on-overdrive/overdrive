@@ -97,3 +97,77 @@ func explain(_ string, err error) error {
 	}
 	return err
 }
+
+// RenameBranchRequest renames the branch of a worktree, and on its remote
+// when RenameRemote is set.
+type RenameBranchRequest struct {
+	WorktreePath string `json:"worktreePath"`
+	Name         string `json:"name"`
+	// RenameRemote publishes the new name and deletes the old one from the
+	// remote the branch follows.
+	RenameRemote bool `json:"renameRemote"`
+}
+
+// RenamedBranch tells what a rename did.
+type RenamedBranch struct {
+	PreviousName string `json:"previousName"`
+	Name         string `json:"name"`
+	// DroppedUpstream tells that the branch followed a remote branch of its
+	// old name and no longer does: the next push publishes the new name, and
+	// the old one stays on the remote.
+	DroppedUpstream bool `json:"droppedUpstream"`
+	// RenamedRemote tells that the remote has the new name instead of the old.
+	RenamedRemote bool `json:"renamedRemote"`
+}
+
+// RenameBranch renames the branch checked out in a worktree.
+func (service *Service) RenameBranch(request RenameBranchRequest) (RenamedBranch, error) {
+	worktreePath := request.WorktreePath
+	name := strings.TrimSpace(request.Name)
+	status, err := service.Status(worktreePath)
+	if err != nil {
+		return RenamedBranch{}, err
+	}
+	if status.Branch == "" {
+		return RenamedBranch{}, failures.New(failures.KindConflict, "a detached HEAD has no branch to rename")
+	}
+	renamed := RenamedBranch{PreviousName: status.Branch, Name: name}
+	if name == status.Branch {
+		return renamed, nil
+	}
+	if err := checkReferenceName(worktreePath, "refs/heads/", name); err != nil {
+		return RenamedBranch{}, err
+	}
+	if err := explain(run(worktreePath, "branch", "--move", status.Branch, name)); err != nil {
+		return RenamedBranch{}, err
+	}
+	remote, followsOldName := strings.CutSuffix(status.Upstream, "/"+status.Branch)
+	if !followsOldName {
+		return renamed, nil
+	}
+	if request.RenameRemote {
+		if err := explain(run(worktreePath, "push", "--set-upstream", remote, name)); err != nil {
+			return renamed, failures.Wrap(failures.KindGitFailed, "renamed here, but could not publish "+name+": "+readableMessage(err), err)
+		}
+		if err := explain(run(worktreePath, "push", remote, "--delete", status.Branch)); err != nil {
+			return renamed, failures.Wrap(failures.KindGitFailed, "published "+name+", but could not delete "+status.Branch+" from "+remote+": "+readableMessage(err), err)
+		}
+		renamed.RenamedRemote = true
+		return renamed, nil
+	}
+	// Pushing would otherwise update the remote branch of the old name.
+	if err := explain(run(worktreePath, "branch", "--unset-upstream", name)); err != nil {
+		return renamed, err
+	}
+	renamed.DroppedUpstream = true
+	return renamed, nil
+}
+
+// readableMessage is the message of a failure, without its JSON envelope.
+func readableMessage(err error) string {
+	var failure *failures.Failure
+	if errors.As(err, &failure) {
+		return failure.Message
+	}
+	return err.Error()
+}

@@ -102,6 +102,13 @@ export function Push(worktreePath: string): $CancellablePromise<void> {
 }
 
 /**
+ * RenameBranch renames the branch checked out in a worktree.
+ */
+export function RenameBranch(request: $models.RenameBranchRequest): $CancellablePromise<$models.RenamedBranch> {
+    return $Call.ByID(2716361128, request);
+}
+
+/**
  * Revert adds a commit undoing the commit.
  */
 export function Revert(request: $models.CommitActionRequest): $CancellablePromise<void> {

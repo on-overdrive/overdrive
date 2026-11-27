@@ -1,6 +1,7 @@
 package sourcecontrol
 
 import (
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -86,5 +87,56 @@ func TestPushNeedsAnOrigin(t *testing.T) {
 	gittest.Run(t, repository, "remote", "add", "origin", t.TempDir())
 	if status, _ := service.Status(repository); !status.CanPush {
 		t.Fatalf("status with an origin = %+v", status)
+	}
+}
+
+func TestRenameBranchDropsTheUpstreamOfTheOldName(t *testing.T) {
+	origin := gittest.NewRepository(t)
+	clone := filepath.Join(t.TempDir(), "clone")
+	gittest.Run(t, filepath.Dir(clone), "clone", "--quiet", origin, clone)
+	gittest.Run(t, clone, "switch", "--create", "feat/plugin")
+	gittest.Run(t, clone, "push", "--quiet", "--set-upstream", "origin", "feat/plugin")
+	service := NewService()
+
+	renamed, err := service.RenameBranch(RenameBranchRequest{WorktreePath: clone, Name: "feat/plugins"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if renamed != (RenamedBranch{PreviousName: "feat/plugin", Name: "feat/plugins", DroppedUpstream: true}) {
+		t.Fatalf("renamed = %+v", renamed)
+	}
+	status, _ := service.Status(clone)
+	if status.Branch != "feat/plugins" || status.Upstream != "" || !status.CanPush {
+		t.Fatalf("status after the rename = %+v", status)
+	}
+	if _, err := service.RenameBranch(RenameBranchRequest{WorktreePath: clone, Name: "bad name"}); !failures.Is(err, failures.KindInvalidInput) {
+		t.Fatalf("invalid name: %v", err)
+	}
+	gittest.Run(t, clone, "switch", "--detach", "HEAD")
+	if _, err := service.RenameBranch(RenameBranchRequest{WorktreePath: clone, Name: "other"}); !failures.Is(err, failures.KindConflict) {
+		t.Fatalf("detached HEAD: %v", err)
+	}
+}
+
+func TestRenameBranchCanRenameTheRemoteToo(t *testing.T) {
+	origin := gittest.NewRepository(t)
+	clone := filepath.Join(t.TempDir(), "clone")
+	gittest.Run(t, filepath.Dir(clone), "clone", "--quiet", origin, clone)
+	gittest.Run(t, clone, "switch", "--create", "feat/plugin")
+	gittest.Run(t, clone, "push", "--quiet", "--set-upstream", "origin", "feat/plugin")
+
+	renamed, err := NewService().RenameBranch(RenameBranchRequest{WorktreePath: clone, Name: "feat/plugins", RenameRemote: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !renamed.RenamedRemote || renamed.DroppedUpstream {
+		t.Fatalf("renamed = %+v", renamed)
+	}
+	remoteBranches := gittest.Run(t, origin, "branch", "--list")
+	if !strings.Contains(remoteBranches, "feat/plugins") || strings.Contains(remoteBranches, "feat/plugin\n") {
+		t.Fatalf("remote branches:\n%s", remoteBranches)
+	}
+	if status, _ := NewService().Status(clone); status.Upstream != "origin/feat/plugins" {
+		t.Fatalf("upstream = %q", status.Upstream)
 	}
 }
