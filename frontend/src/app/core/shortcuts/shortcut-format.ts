@@ -4,12 +4,19 @@ import { onMacOS } from '@core/runtime/desktop-host';
  * Shortcuts are written like "Mod+Shift+K": Mod is Command on macOS and
  * Control elsewhere.
  */
-const MAC_SYMBOLS: Record<string, string> = { Mod: '⌘', Shift: '⇧', Alt: '⌥', Control: '⌃' };
+const MAC_SYMBOLS: Record<string, string> = {
+  Mod: '⌘',
+  Shift: '⇧',
+  Alt: '⌥',
+  Control: '⌃',
+  Enter: '↵',
+};
 const OTHER_SYMBOLS: Record<string, string> = {
   Mod: 'Ctrl',
   Shift: 'Shift',
   Alt: 'Alt',
   Control: 'Ctrl',
+  Enter: 'Enter',
 };
 
 /** Splits a shortcut into the labels of its keys. */

@@ -1,26 +1,70 @@
 @if (project(); as project) {
-  <app-dialog-frame [title]="'New task in ' + project.name" [width]="580" (closed)="close()">
+  <app-dialog-frame [title]="'New task in ' + project.name" [width]="600" (closed)="close()">
     <form id="new-task" (submit)="$event.preventDefault(); submit()">
-      <label class="field">
-        <span class="field-label">What should the agent do?</span>
+      <div class="field">
         <input
-          class="text-input"
+          class="text-input title"
           autofocus
-          placeholder="Fix the login redirect on Safari"
+          aria-label="What should the agent do?"
+          placeholder="What should the agent do?"
           [value]="title()"
-          (input)="title.set($any($event.target).value)"
+          (input)="changeTitle($any($event.target))"
         />
-      </label>
+        @if (issue(); as issue) {
+          <span class="field-hint issue">
+            <span class="issue-key">{{ issue.key }}</span>
+            Jira issue: the branch and the agent get its key{{ issueLink() ? ' and its link' : '' }}.
+          </span>
+        } @else {
+          <span class="field-hint">Start with a Jira key, or paste a Jira link, to link the issue.</span>
+        }
+      </div>
 
-      <app-agent-picker [providers]="agents.providers()" [(value)]="providerIdentifier" />
-
-      <app-start-point-picker
-        [repositoryPath]="project.path"
-        [baseBranch]="project.baseBranch"
-        [(value)]="startPoint"
-      />
-
-      <app-context-profile-picker [profiles]="profiles.profiles()" [(value)]="profileIdentifier" />
+      <div class="field">
+        <span class="field-label">Branch</span>
+        @if (useExistingBranch()) {
+          <app-combobox
+            label="Existing branch"
+            placeholder="feature/login"
+            [monospace]="true"
+            [options]="localBranches()"
+            [(value)]="existingBranch"
+          />
+          <span class="field-hint">
+            The worktree checks out this branch.
+            <button type="button" class="link" (click)="useExistingBranch.set(false)">
+              Create a new branch instead
+            </button>
+          </span>
+        } @else {
+          <div class="branch-row">
+            <input
+              class="text-input monospace branch-name"
+              aria-label="New branch"
+              spellcheck="false"
+              [placeholder]="branchPrefix() + 'branch-name'"
+              [value]="branchName()"
+              (input)="editBranchName($any($event.target).value)"
+            />
+            <span class="from">from</span>
+            <app-combobox
+              class="start-point"
+              label="Start from"
+              placeholder="develop"
+              [monospace]="true"
+              [options]="startPoints()"
+              [value]="startPoint()"
+              (valueChange)="chosenStartPoint.set($event)"
+            />
+          </div>
+          <span class="field-hint">
+            Named after the task until you edit it.
+            <button type="button" class="link" (click)="useExistingBranch.set(true)">
+              Use an existing branch
+            </button>
+          </span>
+        }
+      </div>
 
       @if (showContext()) {
         <label class="field">
@@ -47,15 +91,36 @@
           class="button ghost small add-context"
           (click)="showContext.set(true)"
         >
-          Add an issue or notes
+          <app-icon name="plus" [size]="12" />
+          Issue details or notes
         </button>
       }
     </form>
 
     <ng-container dialog-footer>
+      <div class="choices">
+        <button type="button" class="chip" title="Agent of the task" (click)="chooseAgent($event)">
+          <app-agent-icon [provider]="providerIdentifier()" [size]="14" />
+          {{ agents.displayName(providerIdentifier()) || 'Choose an agent' }}
+          <app-icon name="chevronDown" [size]="10" />
+        </button>
+        @if (profiles.profiles().length > 0) {
+          <button
+            type="button"
+            class="chip"
+            title="Context profile"
+            (click)="chooseProfile($event)"
+          >
+            <app-icon name="context" [size]="14" />
+            {{ profileName() }}
+            <app-icon name="chevronDown" [size]="10" />
+          </button>
+        }
+      </div>
       <button type="button" class="button" (click)="close()">Cancel</button>
       <button type="submit" form="new-task" class="button primary" [disabled]="!canSubmit()">
         {{ submitting() ? 'Creating…' : 'Create task' }}
+        <app-keyboard-hint shortcut="Mod+Enter" />
       </button>
     </ng-container>
   </app-dialog-frame>

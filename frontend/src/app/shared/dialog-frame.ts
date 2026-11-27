@@ -8,7 +8,7 @@ import { IconButton } from './icon-button';
 @Component({
   selector: 'app-dialog-frame',
   imports: [IconButton],
-  host: { '(document:keydown.escape)': 'closed.emit()' },
+  host: { '(document:keydown.escape)': 'closeOnEscape($event)' },
   template: `
     <div class="backdrop" (click)="closed.emit()"></div>
     <section
@@ -32,4 +32,11 @@ export class DialogFrame {
   readonly title = input.required<string>();
   readonly width = input(520);
   readonly closed = output<void>();
+
+  /** Escape already handled, by a menu over the dialog, leaves it open. */
+  protected closeOnEscape(event: Event): void {
+    if (!event.defaultPrevented) {
+      this.closed.emit();
+    }
+  }
 }
