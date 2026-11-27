@@ -5,13 +5,14 @@ import { ProjectsStore } from '@core/workspace/projects-store';
 import { SelectionStore } from '@core/workspace/selection-store';
 import { DialogFrame } from '@shared/dialog-frame';
 import { WorkspaceActions } from './workspace-actions';
+import { Autofocus } from '@shared/autofocus';
 
 const PARENT_FOLDER_STORAGE_KEY = 'overdrive.clone-folder';
 
 /** Clones a repository into a folder and adds it as a project. */
 @Component({
   selector: 'app-clone-repository-dialog',
-  imports: [DialogFrame],
+  imports: [DialogFrame, Autofocus],
   template: `
     <app-dialog-frame title="Clone a repository" [width]="520" (closed)="close()">
       <form id="clone-repository" (submit)="$event.preventDefault(); clone()">

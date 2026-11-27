@@ -3,11 +3,12 @@ import { TaskStatus, type Task } from '@backend/domain';
 import { AgentsStore } from '@core/workspace/agents-store';
 import { StatusDot } from '@shared/status-dot';
 import { taskStatusLabel } from './task-status-label';
+import { Autofocus } from '@shared/autofocus';
 
 /** A task in the sidebar: status, title, branch and agent. A double click renames it. */
 @Component({
   selector: 'app-task-list-item',
-  imports: [StatusDot],
+  imports: [StatusDot, Autofocus],
   template: `
     @if (editing()) {
       <div class="row">

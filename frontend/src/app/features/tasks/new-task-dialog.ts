@@ -25,6 +25,7 @@ import {
   rememberedBranchPrefix,
   rememberedStartPoint,
 } from './new-task-preferences';
+import { Autofocus } from '@shared/autofocus';
 
 /** Branches a new task usually starts from, in order of preference. */
 const USUAL_START_POINTS = ['develop', 'origin/develop'];
@@ -38,7 +39,7 @@ const ISSUE_LOOKUP_DELAY_MILLISECONDS = 400;
  */
 @Component({
   selector: 'app-new-task-dialog',
-  imports: [DialogFrame, Combobox, AgentIcon, Icon, KeyboardHint, JiraIssuePicker],
+  imports: [DialogFrame, Combobox, AgentIcon, Icon, KeyboardHint, Autofocus, JiraIssuePicker],
   templateUrl: './new-task-dialog.html',
   styleUrl: './new-task-dialog.css',
   host: { '(keydown)': 'submitOnShortcut($event)' },

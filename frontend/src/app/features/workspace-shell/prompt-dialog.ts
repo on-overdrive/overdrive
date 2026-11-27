@@ -1,11 +1,12 @@
 import { Component, inject } from '@angular/core';
 import { PromptStore } from '@core/dialogs/prompt-store';
+import { Autofocus } from '@shared/autofocus';
 import { DialogFrame } from '@shared/dialog-frame';
 
 /** Asks the pending question of the prompt store. */
 @Component({
   selector: 'app-prompt-dialog',
-  imports: [DialogFrame],
+  imports: [DialogFrame, Autofocus],
   template: `
     @if (prompts.pending(); as pending) {
       <app-dialog-frame [title]="pending.title" [width]="440" (closed)="prompts.answer(undefined)">

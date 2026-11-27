@@ -2,6 +2,7 @@ import { Component, DestroyRef, inject, output, signal } from '@angular/core';
 import type { IssueSummary } from '@backend/features/jira';
 import { JiraStore } from '@core/integrations/jira-store';
 import { readFailure } from '@core/runtime/failure';
+import { Autofocus } from '@shared/autofocus';
 import { Icon } from '@shared/icon';
 
 const SEARCH_DELAY_MILLISECONDS = 250;
@@ -15,7 +16,7 @@ const WINDOW_MARGIN_PIXELS = 8;
  */
 @Component({
   selector: 'app-jira-issue-picker',
-  imports: [Icon],
+  imports: [Autofocus, Icon],
   template: `
     <button
       type="button"
