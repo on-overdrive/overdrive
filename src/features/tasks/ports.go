@@ -146,6 +146,11 @@ type SessionStore interface {
 	Find(sessionID string) (domain.AgentSession, error)
 }
 
+// BranchReader tells which branch a worktree has checked out.
+type BranchReader interface {
+	CurrentBranch(worktreePath string) (string, error)
+}
+
 // LayoutStore saves terminal layouts; the layouts repository implements it.
 type LayoutStore interface {
 	Save(layout domain.TerminalLayout) error

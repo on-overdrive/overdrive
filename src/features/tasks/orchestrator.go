@@ -23,6 +23,7 @@ type Dependencies struct {
 	Layouts        LayoutStore
 	Hooks          HookEnvironment
 	Settings       SettingsStore
+	Branches       BranchReader
 	Publisher      eventbus.Publisher
 	HookExecutable string
 }

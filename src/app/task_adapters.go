@@ -167,3 +167,10 @@ func (runner terminalRunner) IsRunning(terminalID string) bool {
 func (runner terminalRunner) Exited(terminalID string) (<-chan struct{}, error) {
 	return runner.manager.Exited(terminalID)
 }
+
+// branchReader reads the branch a worktree has checked out.
+type branchReader struct{}
+
+func (branchReader) CurrentBranch(worktreePath string) (string, error) {
+	return worktrees.CurrentBranch(worktreePath)
+}

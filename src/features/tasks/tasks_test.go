@@ -180,6 +180,28 @@ func (fake *fakeSessions) Find(sessionID string) (domain.AgentSession, error) {
 	return domain.AgentSession{}, failures.New(failures.KindNotFound, "no such session")
 }
 
+// fakeBranches answers for the folders it knows, and fails for the others.
+type fakeBranches struct {
+	mutex    sync.Mutex
+	branches map[string]string
+}
+
+func (fake *fakeBranches) CurrentBranch(worktreePath string) (string, error) {
+	fake.mutex.Lock()
+	defer fake.mutex.Unlock()
+	branch, known := fake.branches[worktreePath]
+	if !known {
+		return "", failures.New(failures.KindNotFound, "not a checkout")
+	}
+	return branch, nil
+}
+
+func (fake *fakeBranches) set(worktreePath string, branch string) {
+	fake.mutex.Lock()
+	defer fake.mutex.Unlock()
+	fake.branches[worktreePath] = branch
+}
+
 type fakeLayouts struct{ saved []domain.TerminalLayout }
 
 func (fake *fakeLayouts) Save(layout domain.TerminalLayout) error {
@@ -243,6 +265,7 @@ type testEnvironment struct {
 	terminals    *fakeTerminals
 	layouts      *fakeLayouts
 	sessions     *fakeSessions
+	branches     *fakeBranches
 	publisher    *recordingPublisher
 }
 
@@ -265,6 +288,7 @@ func newTestEnvironment(t *testing.T, configuration domain.ProjectConfiguration)
 		terminals:  &fakeTerminals{running: map[string]bool{}},
 		layouts:    &fakeLayouts{},
 		sessions:   &fakeSessions{},
+		branches:   &fakeBranches{branches: map[string]string{}},
 		publisher:  &recordingPublisher{},
 	}
 	environment.orchestrator = NewOrchestrator(Dependencies{
@@ -278,6 +302,7 @@ func newTestEnvironment(t *testing.T, configuration domain.ProjectConfiguration)
 		Layouts:        environment.layouts,
 		Hooks:          fakeHooks{},
 		Settings:       &memorySettings{values: map[string]string{}},
+		Branches:       environment.branches,
 		Publisher:      environment.publisher,
 		HookExecutable: "/bin/overdrive",
 	})
@@ -566,5 +591,24 @@ func TestResumingASessionKeepsItsEntry(t *testing.T) {
 	environment.orchestrator.ObserveExit(agent, task.ID, 0)
 	if sessions := environment.sessions.all(); len(sessions) != 1 || sessions[0].EndedAt == nil {
 		t.Fatalf("sessions after the resumed run = %+v", sessions)
+	}
+}
+
+func TestWorkspacesFollowTheBranchTheirFolderChecksOut(t *testing.T) {
+	environment := newTestEnvironment(t, domain.ProjectConfiguration{})
+	if err := environment.orchestrator.EnsureMainWorkspace("project"); err != nil {
+		t.Fatal(err)
+	}
+	main, found, err := environment.repository.MainOf("project")
+	if err != nil || !found {
+		t.Fatalf("main workspace = %v, %v", found, err)
+	}
+
+	environment.branches.set(main.WorktreePath, "feat/plugins")
+	environment.orchestrator.RefreshBranches()
+
+	main, _ = environment.repository.Find(main.ID)
+	if main.Branch != "feat/plugins" || main.Title != "feat/plugins" {
+		t.Fatalf("main workspace after a switch = %+v", main)
 	}
 }

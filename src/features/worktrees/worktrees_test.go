@@ -162,3 +162,27 @@ func TestRemoveIgnoresCopiedSharedFilesButKeepsRealChanges(t *testing.T) {
 		t.Fatalf("Remove() of an edited worktree = %v, want a conflict", err)
 	}
 }
+
+func TestCurrentBranchFollowsTheCheckout(t *testing.T) {
+	repository := gittest.NewRepository(t)
+	gittest.Run(t, repository, "switch", "--create", "feat/plugins")
+	if branch, err := CurrentBranch(repository); err != nil || branch != "feat/plugins" {
+		t.Fatalf("repository branch = %q, %v", branch, err)
+	}
+
+	worktree := filepath.Join(t.TempDir(), "worktree")
+	gittest.Run(t, repository, "worktree", "add", "-b", "other", worktree)
+	if branch, err := CurrentBranch(worktree); err != nil || branch != "other" {
+		t.Fatalf("worktree branch = %q, %v", branch, err)
+	}
+
+	gittest.Run(t, repository, "switch", "--detach", "HEAD")
+	hash := strings.TrimSpace(gittest.Run(t, repository, "rev-parse", "--short=7", "HEAD"))
+	if branch, err := CurrentBranch(repository); err != nil || branch != hash {
+		t.Fatalf("detached branch = %q, want %q, %v", branch, hash, err)
+	}
+
+	if _, err := CurrentBranch(t.TempDir()); err == nil {
+		t.Fatal("a plain folder has a branch")
+	}
+}

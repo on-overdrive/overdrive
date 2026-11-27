@@ -5,7 +5,7 @@ import { Icon } from '@shared/icon';
 import { StatusDot } from '@shared/status-dot';
 import { taskStatusLabel } from './task-status-label';
 
-/** The main branch of a project in the sidebar: its own folder. */
+/** The project folder itself in the sidebar, named after the branch it has checked out. */
 @Component({
   selector: 'app-main-workspace-item',
   imports: [Icon, StatusDot],
@@ -14,7 +14,7 @@ import { taskStatusLabel } from './task-status-label';
       <app-icon [name]="project().gitRepository ? 'branch' : 'folder'" [size]="14" class="icon" />
       <span class="text">
         <span class="title monospace">{{
-          project().gitRepository ? project().baseBranch : 'Folder'
+          project().gitRepository ? task().branch || project().baseBranch : 'Folder'
         }}</span>
         <span class="details">{{ detail() }}</span>
       </span>
@@ -53,7 +53,10 @@ import { taskStatusLabel } from './task-status-label';
       min-width: 0;
     }
     .title {
+      overflow: hidden;
       color: var(--color-text-strong);
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
     .details {
       overflow: hidden;
@@ -71,8 +74,9 @@ export class MainWorkspaceItem {
   readonly chosen = output<void>();
   private readonly agents = inject(AgentsStore);
   protected readonly statusLabel = computed(() => taskStatusLabel(this.task().status));
+  /** The branch is the title; the detail says it is the project folder itself. */
   protected readonly detail = computed(() => {
     const provider = this.task().providerIdentifier;
-    return provider ? `main · ${this.agents.displayName(provider)}` : 'main checkout';
+    return provider ? `Project folder · ${this.agents.displayName(provider)}` : 'Project folder';
   });
 }

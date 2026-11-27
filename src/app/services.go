@@ -130,6 +130,7 @@ func newServicesAt(paths applicationpaths.Paths) (*services, error) {
 		Layouts:        layoutRepository,
 		Hooks:          hookListener,
 		Settings:       settingsRepository,
+		Branches:       branchReader{},
 		Publisher:      bus,
 		HookExecutable: hookExecutable(),
 	})
@@ -219,6 +220,8 @@ func (featureServices *services) start(ctx context.Context) error {
 		return err
 	}
 	featureServices.orchestrator.ResumeRememberedAgents()
+	// The context ends when the application quits.
+	go featureServices.orchestrator.WatchBranches(ctx)
 	return nil
 }
 
