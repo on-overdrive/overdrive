@@ -1,14 +1,18 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
+import { ConfirmationStore } from '@core/dialogs/confirmation-store';
+import { PromptStore } from '@core/dialogs/prompt-store';
 import { PanelsStore } from '@core/workspace/panels-store';
-import { DialogFrame } from '@shared/dialog-frame';
-import { GeneralSettings } from './general-settings';
+import { Icon, type IconName } from '@shared/icon';
+import { IconButton } from '@shared/icon-button';
+import { KeyboardHint } from '@shared/keyboard-hint';
 import { AppearanceSettings } from './appearance-settings';
 import { CustomAgentSettings } from './custom-agent-settings';
+import { GeneralSettings } from './general-settings';
+import { JiraSettings } from './jira-settings';
 import { NotificationSettings } from './notification-settings';
 import { PluginList } from './plugin-list';
 import { ProfileSettings } from './profile-settings';
 import { ScriptSettings } from './script-settings';
-import { JiraSettings } from './jira-settings';
 
 type SettingsSection =
   | 'general'
@@ -20,22 +24,92 @@ type SettingsSection =
   | 'integrations'
   | 'plugins';
 
-const SECTIONS: { identifier: SettingsSection; label: string }[] = [
-  { identifier: 'general', label: 'General' },
-  { identifier: 'appearance', label: 'Appearance' },
-  { identifier: 'notifications', label: 'Notifications' },
-  { identifier: 'agents', label: 'Custom agents' },
-  { identifier: 'profiles', label: 'Context profiles' },
-  { identifier: 'scripts', label: 'Scripts' },
-  { identifier: 'integrations', label: 'Integrations' },
-  { identifier: 'plugins', label: 'Plugins' },
-];
+interface SectionDefinition {
+  identifier: SettingsSection;
+  label: string;
+  icon: IconName;
+  description: string;
+  /** Sections with an editor use the whole width. */
+  wide?: boolean;
+}
 
-/** The settings, one section at a time. */
+const GROUPS: { label: string; sections: SectionDefinition[] }[] = [
+  {
+    label: 'Overdrive',
+    sections: [
+      {
+        identifier: 'general',
+        label: 'General',
+        icon: 'settings',
+        description: 'How Overdrive behaves when it starts and quits.',
+      },
+      {
+        identifier: 'appearance',
+        label: 'Appearance',
+        icon: 'sun',
+        description: 'Light or dark, and the colours of the interface and the terminals.',
+      },
+      {
+        identifier: 'notifications',
+        label: 'Notifications',
+        icon: 'bell',
+        description: 'When an agent needs you while you look elsewhere.',
+      },
+    ],
+  },
+  {
+    label: 'Agents',
+    sections: [
+      {
+        identifier: 'agents',
+        label: 'Custom agents',
+        icon: 'agent',
+        description:
+          'Any command line agent runs in a terminal. Without hooks, its status comes from its output.',
+      },
+      {
+        identifier: 'profiles',
+        label: 'Context profiles',
+        icon: 'context',
+        description: 'Instructions and files an agent reads when its task starts.',
+      },
+    ],
+  },
+  {
+    label: 'Automation',
+    sections: [
+      {
+        identifier: 'scripts',
+        label: 'Scripts',
+        icon: 'play',
+        description:
+          'Commands you run often, such as starting a project, one keystroke away from any workspace.',
+        wide: true,
+      },
+      {
+        identifier: 'integrations',
+        label: 'Integrations',
+        icon: 'external',
+        description: 'The services your tasks come from.',
+      },
+      {
+        identifier: 'plugins',
+        label: 'Plugins',
+        icon: 'sparkle',
+        description: 'Folders contributing themes, custom agents and context profiles.',
+      },
+    ],
+  },
+];
+const SECTIONS = GROUPS.flatMap((group) => group.sections);
+
+/** The settings, as a page over the whole window under the title bar. */
 @Component({
   selector: 'app-settings-dialog',
   imports: [
-    DialogFrame,
+    Icon,
+    IconButton,
+    KeyboardHint,
     GeneralSettings,
     AppearanceSettings,
     NotificationSettings,
@@ -45,90 +119,38 @@ const SECTIONS: { identifier: SettingsSection; label: string }[] = [
     JiraSettings,
     PluginList,
   ],
-  template: `
-    <app-dialog-frame title="Settings" [width]="780" (closed)="panels.settingsOpen.set(false)">
-      <div class="layout">
-        <nav>
-          @for (section of sections; track section.identifier) {
-            <button
-              type="button"
-              [attr.aria-current]="section.identifier === current() ? 'page' : null"
-              (click)="current.set(section.identifier)"
-            >
-              {{ section.label }}
-            </button>
-          }
-        </nav>
-        <div class="section">
-          @switch (current()) {
-            @case ('general') {
-              <app-general-settings />
-            }
-            @case ('appearance') {
-              <app-appearance-settings />
-            }
-            @case ('notifications') {
-              <app-notification-settings />
-            }
-            @case ('agents') {
-              <app-custom-agent-settings />
-            }
-            @case ('profiles') {
-              <app-profile-settings />
-            }
-            @case ('scripts') {
-              <app-script-settings />
-            }
-            @case ('integrations') {
-              <app-jira-settings />
-            }
-            @case ('plugins') {
-              <app-plugin-list />
-            }
-          }
-        </div>
-      </div>
-    </app-dialog-frame>
-  `,
-  styles: `
-    .layout {
-      display: grid;
-      grid-template-columns: 160px 1fr;
-      gap: var(--space-6);
-      min-height: 380px;
-    }
-    nav {
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-1);
-    }
-    nav button {
-      padding: var(--space-3) var(--space-4);
-      border: none;
-      border-radius: var(--radius-md);
-      background: none;
-      color: var(--color-text-muted);
-      text-align: left;
-      cursor: pointer;
-    }
-    nav button:hover {
-      background: var(--color-hover);
-    }
-    nav button[aria-current='page'] {
-      background: var(--color-selection);
-      color: var(--color-text-strong);
-    }
-    .section {
-      min-width: 0;
-    }
-  `,
+  host: { '(document:keydown.escape)': 'closeOnEscape($event)' },
+  templateUrl: './settings-dialog.html',
+  styleUrl: './settings-dialog.css',
 })
 export class SettingsDialog {
   protected readonly panels = inject(PanelsStore);
-  protected readonly sections = SECTIONS;
+  private readonly confirmations = inject(ConfirmationStore);
+  private readonly prompts = inject(PromptStore);
+  protected readonly groups = GROUPS;
   protected readonly current = signal<SettingsSection>(
-    SECTIONS.some((section) => section.identifier === this.panels.settingsSection())
-      ? (this.panels.settingsSection() as SettingsSection)
-      : 'general',
+    SECTIONS.find((section) => section.identifier === this.panels.settingsSection())?.identifier ??
+      'general',
   );
+  protected readonly section = computed(
+    () => SECTIONS.find((section) => section.identifier === this.current()) ?? SECTIONS[0],
+  );
+
+  protected close(): void {
+    this.panels.settingsOpen.set(false);
+  }
+
+  /** Escape closes the page, unless a menu, a dialog or the code editor uses it. */
+  protected closeOnEscape(event: Event): void {
+    const target = event.target as HTMLElement | null;
+    if (
+      event.defaultPrevented ||
+      this.confirmations.pending() ||
+      this.prompts.pending() ||
+      target?.closest('.cm-editor')
+    ) {
+      return;
+    }
+    this.close();
+  }
 }

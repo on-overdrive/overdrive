@@ -6,7 +6,6 @@ import { inDesktopHost } from '@core/runtime/desktop-host';
 @Component({
   selector: 'app-general-settings',
   template: `
-    <h3>General</h3>
     <label class="toggle">
       <input
         type="checkbox"

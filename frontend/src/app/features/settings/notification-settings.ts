@@ -6,7 +6,6 @@ import { inDesktopHost } from '@core/runtime/desktop-host';
 @Component({
   selector: 'app-notification-settings',
   template: `
-    <h3>Notifications</h3>
     <label class="toggle">
       <input type="checkbox" [checked]="enabled()" (change)="change($any($event.target).checked)" />
       Notify me when an agent asks a question, finishes its turn or fails
