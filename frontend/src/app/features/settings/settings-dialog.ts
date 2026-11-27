@@ -7,9 +7,16 @@ import { CustomAgentSettings } from './custom-agent-settings';
 import { NotificationSettings } from './notification-settings';
 import { PluginList } from './plugin-list';
 import { ProfileSettings } from './profile-settings';
+import { JiraSettings } from './jira-settings';
 
 type SettingsSection =
-  'general' | 'appearance' | 'notifications' | 'agents' | 'profiles' | 'plugins';
+  | 'general'
+  | 'appearance'
+  | 'notifications'
+  | 'agents'
+  | 'profiles'
+  | 'integrations'
+  | 'plugins';
 
 const SECTIONS: { identifier: SettingsSection; label: string }[] = [
   { identifier: 'general', label: 'General' },
@@ -17,6 +24,7 @@ const SECTIONS: { identifier: SettingsSection; label: string }[] = [
   { identifier: 'notifications', label: 'Notifications' },
   { identifier: 'agents', label: 'Custom agents' },
   { identifier: 'profiles', label: 'Context profiles' },
+  { identifier: 'integrations', label: 'Integrations' },
   { identifier: 'plugins', label: 'Plugins' },
 ];
 
@@ -30,6 +38,7 @@ const SECTIONS: { identifier: SettingsSection; label: string }[] = [
     NotificationSettings,
     CustomAgentSettings,
     ProfileSettings,
+    JiraSettings,
     PluginList,
   ],
   template: `
@@ -62,6 +71,9 @@ const SECTIONS: { identifier: SettingsSection; label: string }[] = [
             }
             @case ('profiles') {
               <app-profile-settings />
+            }
+            @case ('integrations') {
+              <app-jira-settings />
             }
             @case ('plugins') {
               <app-plugin-list />

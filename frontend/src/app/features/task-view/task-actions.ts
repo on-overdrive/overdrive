@@ -1,8 +1,11 @@
 import { Component, computed, inject, input } from '@angular/core';
+import { Browser } from '@wailsio/runtime';
 import { TaskStatus, type Task } from '@backend/domain';
+import { JiraStore } from '@core/integrations/jira-store';
 import { ToastStore } from '@core/notifications/toast-store';
 import { SelectionStore } from '@core/workspace/selection-store';
 import { TasksStore } from '@core/workspace/tasks-store';
+import { issueKeyOf } from '@features/tasks/branch-naming';
 import { IconButton } from '@shared/icon-button';
 import { ContextUsage } from './context-usage';
 
@@ -12,6 +15,16 @@ import { ContextUsage } from './context-usage';
   imports: [IconButton, ContextUsage],
   template: `
     <app-context-usage [taskId]="task().id" />
+    @if (issueKey(); as key) {
+      <button
+        type="button"
+        class="issue"
+        [title]="'Open ' + key + ' in Jira'"
+        (click)="openIssue(key)"
+      >
+        {{ key }}
+      </button>
+    }
     @if (agentActive()) {
       <app-icon-button icon="stop" label="Stop the agent" (pressed)="stop()" />
     }
@@ -33,10 +46,31 @@ import { ContextUsage } from './context-usage';
     app-context-usage {
       margin-right: var(--space-3);
     }
+    .issue {
+      margin-right: var(--space-2);
+      padding: 0 var(--space-3);
+      border: none;
+      border-radius: var(--radius-sm);
+      background: var(--color-accent-soft);
+      color: var(--color-accent);
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      font-weight: 600;
+      line-height: 20px;
+      cursor: pointer;
+    }
+    .issue:hover {
+      text-decoration: underline;
+    }
   `,
 })
 export class TaskActions {
   readonly task = input.required<Task>();
+  private readonly jira = inject(JiraStore);
+  /** The Jira issue of the task, when Jira is connected. */
+  protected readonly issueKey = computed(() =>
+    this.jira.connected() ? issueKeyOf(this.task().title, this.task().branch) : undefined,
+  );
   private readonly tasks = inject(TasksStore);
   private readonly toasts = inject(ToastStore);
   protected readonly selection = inject(SelectionStore);
@@ -55,5 +89,9 @@ export class TaskActions {
     } catch (error) {
       this.toasts.showFailure(error);
     }
+  }
+
+  protected openIssue(key: string): void {
+    void Browser.OpenURL(this.jira.issueUrl(key));
   }
 }

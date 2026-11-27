@@ -49,6 +49,7 @@ func Run(frontendAssets embed.FS) error {
 			application.NewService(featureServices.Plugins),
 			application.NewService(featureServices.WindowChrome),
 			application.NewService(featureServices.Usage),
+			application.NewService(featureServices.Jira),
 		},
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(frontendAssets),

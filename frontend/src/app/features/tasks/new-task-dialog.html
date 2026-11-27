@@ -13,10 +13,34 @@
         @if (issue(); as issue) {
           <span class="field-hint issue">
             <span class="issue-key">{{ issue.key }}</span>
-            Jira issue: the branch and the agent get its key{{ issueLink() ? ' and its link' : '' }}.
+            @if (jiraIssue(); as jiraIssue) {
+              @if (jiraIssue.type) {
+                <span class="issue-tag">{{ jiraIssue.type }}</span>
+              }
+              @if (jiraIssue.status) {
+                <span class="issue-tag" [attr.data-category]="jiraIssue.statusCategory">{{
+                  jiraIssue.status
+                }}</span>
+              }
+              <span class="issue-summary">{{ jiraIssue.summary }}</span>
+            } @else if (jiraFailure()) {
+              <span class="failed">{{ jiraFailure() }}</span>
+            } @else if (jira.connected()) {
+              <span>Looking it up in Jira…</span>
+            } @else {
+              <span>Jira issue: the branch and the agent get its key.</span>
+            }
           </span>
+        } @else if (jira.connected()) {
+          <div class="jira-row">
+            <span class="field-hint">Start with a Jira key, paste a Jira link, or</span>
+            <app-jira-issue-picker (picked)="pickIssue($event)" />
+          </div>
         } @else {
-          <span class="field-hint">Start with a Jira key, or paste a Jira link, to link the issue.</span>
+          <span class="field-hint">
+            Start with a Jira key, or paste a Jira link. Connect Jira in the settings to search your
+            issues.
+          </span>
         }
       </div>
 

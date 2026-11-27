@@ -1,7 +1,8 @@
 import { inject, Injectable } from '@angular/core';
-import { Dialogs } from '@wailsio/runtime';
+import { Browser, Dialogs } from '@wailsio/runtime';
 import type { Project, Task } from '@backend/domain';
 import { ConfirmationStore } from '@core/dialogs/confirmation-store';
+import { JiraStore } from '@core/integrations/jira-store';
 import type { MenuItem } from '@core/dialogs/context-menu-store';
 import { ToastStore } from '@core/notifications/toast-store';
 import { ProjectsStore } from '@core/workspace/projects-store';
@@ -11,6 +12,7 @@ import { TaskStatus } from '@backend/domain';
 import { AgentStatusesStore } from '@core/workspace/agent-statuses-store';
 import { panesOf } from '@features/layout/layout-operations';
 import { LayoutsStore } from '@features/layout/layouts-store';
+import { issueKeyOf } from '@features/tasks/branch-naming';
 
 /** How much each agent status needs the user, to pick the agent to show. */
 const ATTENTION_RANK: Partial<Record<TaskStatus, number>> = {
@@ -29,6 +31,7 @@ export class WorkspaceActions {
   private readonly confirmations = inject(ConfirmationStore);
   private readonly toasts = inject(ToastStore);
   private readonly agentStatuses = inject(AgentStatusesStore);
+  private readonly jira = inject(JiraStore);
 
   /** The entries of the "+" button of the project list. */
   addProjectItems(): MenuItem[] {
@@ -67,6 +70,18 @@ export class WorkspaceActions {
       },
       {},
     ];
+    const issueKey =
+      task && this.jira.connected() ? issueKeyOf(task.title, task.branch) : undefined;
+    if (issueKey) {
+      items.push(
+        {
+          label: `Open ${issueKey} in Jira`,
+          icon: 'external',
+          run: () => void Browser.OpenURL(this.jira.issueUrl(issueKey)),
+        },
+        {},
+      );
+    }
     if (task && task.kind !== 'main') {
       items.push({
         label: 'Delete the worktree…',

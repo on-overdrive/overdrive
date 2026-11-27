@@ -53,6 +53,14 @@ export function issueReferenceOf(title: string): IssueReference | undefined {
   return match ? { key: match[1], summary: title.slice(match[0].length) } : undefined;
 }
 
+/** An issue key inside a branch name, such as feature/WEB-42-fix-login. */
+const ISSUE_KEY_IN_BRANCH = new RegExp(`(?:^|[/_-])(${ISSUE_KEY})(?=$|[/_-])`);
+
+/** The Jira issue a task is about: the key its title starts with, or one in its branch. */
+export function issueKeyOf(title: string, branch: string): string | undefined {
+  return issueReferenceOf(title)?.key ?? ISSUE_KEY_IN_BRANCH.exec(branch)?.[1];
+}
+
 /**
  * The branch of a new task: the prefix, then the issue key when the title
  * starts with one, then the slug of the title.

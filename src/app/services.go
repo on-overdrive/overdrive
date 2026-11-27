@@ -16,6 +16,7 @@ import (
 	"github.com/overdrive-app/overdrive/src/features/agents/opencode"
 	"github.com/overdrive-app/overdrive/src/features/contexts"
 	"github.com/overdrive-app/overdrive/src/features/diffs"
+	"github.com/overdrive-app/overdrive/src/features/jira"
 	"github.com/overdrive-app/overdrive/src/features/layouts"
 	"github.com/overdrive-app/overdrive/src/features/notifications"
 	"github.com/overdrive-app/overdrive/src/features/plugins"
@@ -33,6 +34,7 @@ import (
 	"github.com/overdrive-app/overdrive/src/shared/database"
 	"github.com/overdrive-app/overdrive/src/shared/eventbus"
 	"github.com/overdrive-app/overdrive/src/shared/executablelookup"
+	"github.com/overdrive-app/overdrive/src/shared/secrets"
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
 
@@ -71,6 +73,7 @@ type services struct {
 	Plugins       *plugins.Service
 	WindowChrome  *windowchrome.Service
 	Usage         *usage.Service
+	Jira          *jira.Service
 
 	// mainWindow is set once the main window exists.
 	mainWindow *application.WebviewWindow
@@ -186,6 +189,7 @@ func newServicesAt(paths applicationpaths.Paths) (*services, error) {
 		Themes:        themes.NewService(themeRegistry),
 		Plugins:       pluginService,
 		Usage:         usage.NewService(usageTracker),
+		Jira:          jira.NewService(settingsRepository, secrets.NewStore(paths.Root)),
 	}
 	featureServices.WindowChrome = windowchrome.NewService(featureServices.nativeWindow)
 	return featureServices, nil

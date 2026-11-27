@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   branchNameFor,
   branchPrefixOf,
+  issueKeyOf,
   issueReferenceOf,
   replaceIssueLink,
   slugify,
@@ -43,5 +44,12 @@ describe('branch naming', () => {
   it('keeps the prefix of a branch name', () => {
     expect(branchPrefixOf('feature/team/login')).toBe('feature/team/');
     expect(branchPrefixOf('login')).toBe('');
+  });
+
+  it('finds the issue of a task in its title or its branch', () => {
+    expect(issueKeyOf('WEB-42 Fix the login', 'anything')).toBe('WEB-42');
+    expect(issueKeyOf('Fix the login', 'feature/WEB-42-fix-the-login')).toBe('WEB-42');
+    expect(issueKeyOf('Fix the login', 'WEB-42')).toBe('WEB-42');
+    expect(issueKeyOf('Support UTF-8', 'support-utf-8')).toBeUndefined();
   });
 });

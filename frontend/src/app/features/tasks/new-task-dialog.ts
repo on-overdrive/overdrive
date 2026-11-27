@@ -1,9 +1,12 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
+import type { Issue, IssueSummary } from '@backend/features/jira';
 import { Service as WorktreesService, type Branch } from '@backend/features/worktrees';
 import type { StartPoint } from '@backend/features/tasks';
 import { ContextMenuStore } from '@core/dialogs/context-menu-store';
+import { JiraStore } from '@core/integrations/jira-store';
 import { ToastStore } from '@core/notifications/toast-store';
 import { inDesktopHost } from '@core/runtime/desktop-host';
+import { readFailure } from '@core/runtime/failure';
 import { matchesShortcut } from '@core/shortcuts/shortcut-format';
 import { AgentsStore } from '@core/workspace/agents-store';
 import { ContextProfilesStore } from '@core/workspace/context-profiles-store';
@@ -15,6 +18,7 @@ import { Combobox, type ComboboxOption } from '@shared/combobox';
 import { DialogFrame } from '@shared/dialog-frame';
 import { Icon } from '@shared/icon';
 import { KeyboardHint } from '@shared/keyboard-hint';
+import { JiraIssuePicker } from './jira-issue-picker';
 import { branchNameFor, branchPrefixOf, issueReferenceOf, replaceIssueLink } from './branch-naming';
 import {
   rememberNewTask,
@@ -25,13 +29,16 @@ import {
 /** Branches a new task usually starts from, in order of preference. */
 const USUAL_START_POINTS = ['develop', 'origin/develop'];
 
+/** Pause after the last key stroke before the issue is looked up in Jira. */
+const ISSUE_LOOKUP_DELAY_MILLISECONDS = 400;
+
 /**
  * Creates a task: what the agent should do and the branch of its worktree.
  * The agent and the context profile, which rarely change, sit in the footer.
  */
 @Component({
   selector: 'app-new-task-dialog',
-  imports: [DialogFrame, Combobox, AgentIcon, Icon, KeyboardHint],
+  imports: [DialogFrame, Combobox, AgentIcon, Icon, KeyboardHint, JiraIssuePicker],
   templateUrl: './new-task-dialog.html',
   styleUrl: './new-task-dialog.css',
   host: { '(keydown)': 'submitOnShortcut($event)' },
@@ -44,6 +51,7 @@ export class NewTaskDialog {
   protected readonly agents = inject(AgentsStore);
   protected readonly profiles = inject(ContextProfilesStore);
   private readonly projects = inject(ProjectsStore);
+  protected readonly jira = inject(JiraStore);
 
   protected readonly project = computed(() =>
     this.projects.find(this.selection.projectIdForNewTask() ?? ''),
@@ -51,6 +59,10 @@ export class NewTaskDialog {
   protected readonly title = signal('');
   protected readonly issueLink = signal('');
   protected readonly issue = computed(() => issueReferenceOf(this.title()));
+  private readonly issueKey = computed(() => this.issue()?.key ?? '');
+  /** The issue read from Jira, when it is connected. */
+  protected readonly jiraIssue = signal<Issue | undefined>(undefined);
+  protected readonly jiraFailure = signal('');
   protected readonly providerIdentifier = signal(this.agents.defaultProvider());
   protected readonly profileIdentifier = signal('');
   protected readonly issueDescription = signal('');
@@ -118,6 +130,15 @@ export class NewTaskDialog {
   );
 
   constructor() {
+    effect((onCleanup) => {
+      const key = this.issueKey();
+      this.jiraIssue.set(undefined);
+      this.jiraFailure.set('');
+      if (key && this.jira.connected()) {
+        const timer = setTimeout(() => void this.lookUp(key), ISSUE_LOOKUP_DELAY_MILLISECONDS);
+        onCleanup(() => clearTimeout(timer));
+      }
+    });
     effect(() => {
       const path = this.project()?.path;
       if (inDesktopHost() && path) {
@@ -134,6 +155,29 @@ export class NewTaskDialog {
       field.value = title;
     }
     this.title.set(title);
+  }
+
+  /** A picked issue names the task; its details load as for a typed key. */
+  protected pickIssue(issue: IssueSummary): void {
+    this.title.set(`${issue.key} ${issue.summary}`);
+  }
+
+  /** Reads the issue; a title made of its key alone gets its summary. */
+  private async lookUp(key: string): Promise<void> {
+    try {
+      const issue = await this.jira.issue(key);
+      if (this.issueKey() !== key) {
+        return;
+      }
+      this.jiraIssue.set(issue);
+      if (this.issue()?.summary.trim() === '') {
+        this.title.set(`${key} ${issue.summary}`);
+      }
+    } catch (error) {
+      if (this.issueKey() === key) {
+        this.jiraFailure.set(readFailure(error).message);
+      }
+    }
   }
 
   protected editBranchName(name: string): void {
@@ -223,14 +267,16 @@ export class NewTaskDialog {
       : { kind: 'revision', value: startPoint };
   }
 
-  /** The agent learns which Jira issue the task is about. */
+  /** The agent learns which Jira issue the task is about, and what it says. */
   private issueDescriptionWithReference(): string {
     const issue = this.issue();
     if (!issue) {
       return this.issueDescription();
     }
+    const fromJira = this.jiraIssue();
     const link = this.issueLink();
-    const reference = `Jira issue ${issue.key}${link ? ': ' + link : ''}`;
+    // The brief from Jira says it all; a key alone gets at least its link.
+    const reference = fromJira?.brief ?? `Jira issue ${issue.key}${link ? ': ' + link : ''}`;
     return [reference, this.issueDescription()].filter((part) => part.trim() !== '').join('\n\n');
   }
 }
