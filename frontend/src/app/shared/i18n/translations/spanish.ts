@@ -24,6 +24,7 @@ export const SPANISH: Record<string, string> = {
     'Un perfil añade instrucciones, y archivos que leer primero, al encargo que recibe un agente al empezar su tarea. Elige uno en el diálogo de nueva tarea o marca uno como predeterminado.',
   'A question, a finished turn or a failure, unless you are looking at it.':
     'Una pregunta, un turno terminado o un fallo, salvo si ya lo estás mirando.',
+  'ABC-123 or a Jira link': 'ABC-123 o un enlace de Jira',
   Aborted: 'Cancelado',
   'Accept edits': 'Aceptar ediciones',
   'Across projects': 'Entre proyectos',
@@ -118,6 +119,8 @@ export const SPANISH: Record<string, string> = {
   'Committed {hash}': 'Commit {hash} hecho',
   'Connect GitHub, Gitea or Jenkins to follow the pull request and the builds of this branch.':
     'Conecta GitHub, Gitea o Jenkins para seguir la pull request y los builds de esta rama.',
+  'Connect Jira in the settings to bring its details to the agent.':
+    'Conecta Jira en los ajustes para pasar sus detalles al agente.',
   'Connected as {account}': 'Conectado como {account}',
   'Connection failed': 'Error de conexión',
   'Connects to the open IDE.': 'Se conecta al IDE abierto.',
@@ -145,6 +148,7 @@ export const SPANISH: Record<string, string> = {
   Dark: 'Oscuro',
   Date: 'Fecha',
   Default: 'Predeterminado',
+  'Default agent': 'Agente predeterminado',
   'Defines subagents as JSON.': 'Define subagentes en JSON.',
   Delete: 'Eliminar',
   'Delete anyway': 'Eliminar de todos modos',
@@ -223,16 +227,14 @@ export const SPANISH: Record<string, string> = {
     'Instrucciones y archivos añadidos al encargo de una tarea nueva.',
   Integrations: 'Integraciones',
   Into: 'Hacia',
-  Issue: 'Incidencia',
-  'Issue details or notes': 'Detalles de la incidencia o notas',
   'Issues your tasks start from.': 'Las incidencias de las que parten tus tareas.',
   'It opens in a new worktree with a terminal. A remote branch gets a local branch tracking it.':
     'Se abre en un worktree nuevo con un terminal. Una rama remota obtiene una rama local que la sigue.',
   'Jenkins job of {project}': 'Job de Jenkins de {project}',
-  'Jira issue: the branch and the agent get its key.':
-    'Incidencia de Jira: la rama y el agente reciben su clave.',
+  'Jira issue': 'Incidencia de Jira',
   Jobs: 'Jobs',
   Language: 'Idioma',
+  'Last used': 'El último usado',
   Later: 'Más tarde',
   'Lets the agent read and edit another directory.':
     'Permite al agente leer y editar otro directorio.',
@@ -266,6 +268,8 @@ export const SPANISH: Record<string, string> = {
   'New script': 'Nuevo script',
   'New task': 'Nueva tarea',
   'New task in {project}': 'Nueva tarea en {project}',
+  'New tasks start with it; the new task dialog can still pick another.':
+    'Las tareas nuevas empiezan con él; el diálogo de nueva tarea puede elegir otro.',
   'New terminal': 'Nuevo terminal',
   'New terminal or agent': 'Nuevo terminal o agente',
   'New worktree': 'Nuevo worktree',
@@ -332,7 +336,6 @@ export const SPANISH: Record<string, string> = {
   Parent: 'Padre',
   Parents: 'Padres',
   Passing: 'Correcto',
-  'Paste the issue or the bug report': 'Pega la incidencia o el informe de error',
   Pending: 'Pendiente',
   'Pick a Jira issue': 'Elegir una incidencia de Jira',
   'Pick a task or start one': 'Elige una tarea o empieza una',
@@ -453,10 +456,6 @@ export const SPANISH: Record<string, string> = {
   'Start from': 'Partir de',
   'Start the API': 'Iniciar la API',
   'Start the agent': 'Iniciar el agente',
-  'Start with a Jira key, or paste a Jira link. Connect Jira in the settings to search your issues.':
-    'Empieza con una clave de Jira o pega un enlace de Jira. Conecta Jira en los ajustes para buscar tus incidencias.',
-  'Start with a Jira key, paste a Jira link, or':
-    'Empieza con una clave de Jira, pega un enlace de Jira, o',
   'Starting…': 'Iniciando…',
   'Starts with another agent.': 'Empieza con otro agente.',
   'Startup and background work.': 'Arranque y trabajo en segundo plano.',
@@ -473,6 +472,8 @@ export const SPANISH: Record<string, string> = {
   'The agent stopped': 'El agente se detuvo',
   'The agent works in': 'El agente trabaja en',
   'The branch has no upstream to pull from': 'La rama no tiene upstream del que traer',
+  'The branch is named after its key, and the agent reads it.':
+    'La rama toma el nombre de su clave, y el agente la lee.',
   'The change in {path} is lost. This cannot be undone.':
     'El cambio en {path} se pierde. No se puede deshacer.',
   'The command the agent starts with': 'El comando con el que arranca el agente',
@@ -501,6 +502,8 @@ export const SPANISH: Record<string, string> = {
   'Tools the agent may not use.': 'Herramientas que el agente no puede usar.',
   'Try again': 'Reintentar',
   'Type - for suggestions': 'Escribe - para ver sugerencias',
+  'Type a key such as ABC-123, or paste a link.':
+    'Escribe una clave como ABC-123 o pega un enlace.',
   Understood: 'Entendido',
   Unpin: 'Soltar',
   Unstable: 'Inestable',
@@ -546,10 +549,12 @@ export const SPANISH: Record<string, string> = {
     'sin subir ni fusionar se perderán con la rama',
   'no git': 'sin git',
   'no remote': 'sin remoto',
+  'not installed': 'no instalado',
   'not pushed yet': 'aún sin subir',
   now: 'ahora',
   'of the limit used': 'del límite usado',
   'on {forge}': 'en {forge}',
+  optional: 'opcional',
   'overdrive is up to date': 'overdrive está actualizado',
   'overdrive {version} is available': 'overdrive {version} está disponible',
   'overdrive {version} is ready': 'overdrive {version} está listo',

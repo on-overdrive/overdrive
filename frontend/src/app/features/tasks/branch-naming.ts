@@ -47,6 +47,21 @@ export function replaceIssueLink(title: string): { title: string; link?: string 
   return { title: replaced, link: match[0] };
 }
 
+const ISSUE_KEY_ALONE = new RegExp(`^\\s*\\[?(${ISSUE_KEY})\\]?\\s*$`, 'i');
+
+/**
+ * The issue a Jira field holds: a key, in any case, or a link to the issue.
+ * It returns nothing for any other text, such as a key still being typed.
+ */
+export function issueKeyIn(text: string): { key: string; link?: string } | undefined {
+  const link = ISSUE_LINK.exec(text);
+  if (link) {
+    return { key: link[1], link: link[0] };
+  }
+  const alone = ISSUE_KEY_ALONE.exec(text.toUpperCase());
+  return alone ? { key: alone[1] } : undefined;
+}
+
 /** The Jira issue a title starts with, such as "ABC-123 Fix the login". */
 export function issueReferenceOf(title: string): IssueReference | undefined {
   const match = ISSUE_KEY_AT_START.exec(title);

@@ -14,41 +14,14 @@
           [value]="title()"
           (input)="changeTitle($any($event.target))"
         />
-        @if (issue(); as issue) {
-          <span class="field-hint issue">
-            <span class="issue-key">{{ issue.key }}</span>
-            @if (jiraIssue(); as jiraIssue) {
-              @if (jiraIssue.type) {
-                <span class="issue-tag">{{ jiraIssue.type }}</span>
-              }
-              @if (jiraIssue.status) {
-                <span class="issue-tag" [attr.data-category]="jiraIssue.statusCategory">{{
-                  jiraIssue.status
-                }}</span>
-              }
-              <span class="issue-summary">{{ jiraIssue.summary }}</span>
-            } @else if (jiraFailure()) {
-              <span class="failed">{{ jiraFailure() }}</span>
-            } @else if (jira.connected()) {
-              <span>{{ 'Looking it up in Jira…' | t }}</span>
-            } @else {
-              <span>{{ 'Jira issue: the branch and the agent get its key.' | t }}</span>
-            }
-          </span>
-        } @else if (jira.connected()) {
-          <div class="jira-row">
-            <span class="field-hint">{{ 'Start with a Jira key, paste a Jira link, or' | t }}</span>
-            <app-jira-issue-picker (picked)="pickIssue($event)" />
-          </div>
-        } @else {
-          <span class="field-hint">
-            {{
-              'Start with a Jira key, or paste a Jira link. Connect Jira in the settings to search your issues.'
-                | t
-            }}
-          </span>
-        }
       </div>
+
+      <app-jira-issue-field
+        [(key)]="issueKey"
+        [(link)]="issueLink"
+        [(issue)]="jiraIssue"
+        (summaryFound)="offerTitle($event)"
+      />
 
       <div class="field">
         <span class="field-label">{{ 'Branch' | t }}</span>
@@ -96,16 +69,7 @@
         }
       </div>
 
-      @if (showContext()) {
-        <label class="field">
-          <span class="field-label">{{ 'Issue' | t }}</span>
-          <textarea
-            class="text-area"
-            [placeholder]="'Paste the issue or the bug report' | t"
-            [value]="issueDescription()"
-            (input)="issueDescription.set($any($event.target).value)"
-          ></textarea>
-        </label>
+      @if (showNotes()) {
         <label class="field">
           <span class="field-label">{{ 'Notes for the agent' | t }}</span>
           <textarea
@@ -116,13 +80,9 @@
           ></textarea>
         </label>
       } @else {
-        <button
-          type="button"
-          class="button ghost small add-context"
-          (click)="showContext.set(true)"
-        >
+        <button type="button" class="button ghost small add-notes" (click)="showNotes.set(true)">
           <app-icon name="plus" [size]="12" />
-          {{ 'Issue details or notes' | t }}
+          {{ 'Notes for the agent' | t }}
         </button>
       }
     </form>

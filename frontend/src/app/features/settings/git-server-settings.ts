@@ -1,5 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
 import { ReviewsStore, type ReviewService } from '@core/integrations/reviews-store';
+import { PullRequestBoardCard } from './pull-request-board-card';
 import {
   ConnectionCard,
   type ConnectionFields,
@@ -31,10 +32,13 @@ const GITEA_FIELDS: ConnectionFields = {
 /** Connects the servers hosting the repositories: GitHub and Gitea. */
 @Component({
   selector: 'app-git-server-settings',
-  imports: [ConnectionCard],
+  imports: [ConnectionCard, PullRequestBoardCard],
   template: `
     <app-connection-card [fields]="githubFields" [state]="github()" [connector]="githubConnector" />
     <app-connection-card [fields]="giteaFields" [state]="gitea()" [connector]="giteaConnector" />
+    @if (gitea().hasToken) {
+      <app-pull-request-board-card />
+    }
   `,
   styleUrl: './settings-section.css',
   styles: `

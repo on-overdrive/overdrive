@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/overdrive-app/overdrive/src/shared/eventbus"
 	"github.com/overdrive-app/overdrive/src/shared/failures"
 	"github.com/overdrive-app/overdrive/src/shared/gittest"
 )
@@ -25,6 +26,8 @@ func (store *memoryStore) Delete(key string) error            { delete(store.val
 type projects []string
 
 func (list projects) ProjectIDs() []string { return list }
+
+func (list projects) ProjectFolders() map[string]string { return nil }
 
 // newWorkspace is a repository on branch feature whose origin points at the
 // fake server, with the branch pushed.
@@ -101,7 +104,7 @@ func TestReviewsABranchOnGitHubEnterprise(t *testing.T) {
 		}
 	}))
 	t.Cleanup(server.Close)
-	service := NewService(newMemoryStore(), newMemoryStore(), projects{})
+	service := NewService(newMemoryStore(), newMemoryStore(), projects{}, eventbus.New())
 	if err := service.Save(ConnectionRequest{Service: ProviderGitHub, SiteURL: server.URL, Token: "secret"}); err != nil {
 		t.Fatal(err)
 	}
@@ -142,7 +145,7 @@ func TestReviewsABranchOnGitea(t *testing.T) {
 		})
 	}))
 	t.Cleanup(server.Close)
-	service := NewService(newMemoryStore(), newMemoryStore(), projects{})
+	service := NewService(newMemoryStore(), newMemoryStore(), projects{}, eventbus.New())
 	if err := service.Save(ConnectionRequest{Service: ProviderGitea, SiteURL: server.URL, Token: "secret"}); err != nil {
 		t.Fatal(err)
 	}
@@ -181,7 +184,7 @@ func TestReadsAndStartsTheJenkinsBuildOfABranch(t *testing.T) {
 		}
 	}))
 	t.Cleanup(server.Close)
-	service := NewService(newMemoryStore(), newMemoryStore(), projects{"api"})
+	service := NewService(newMemoryStore(), newMemoryStore(), projects{"api"}, eventbus.New())
 	if err := service.Save(ConnectionRequest{Service: ProviderJenkins, SiteURL: server.URL, User: "ada", Token: "secret"}); err != nil {
 		t.Fatal(err)
 	}

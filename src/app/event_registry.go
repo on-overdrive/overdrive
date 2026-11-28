@@ -25,4 +25,6 @@ func init() {
 	application.RegisterEvent[domain.ProjectEvent](domain.EventProjectAdded)
 	application.RegisterEvent[domain.ProjectEvent](domain.EventProjectRemoving)
 	application.RegisterEvent[domain.ScriptFailedEvent](domain.EventScriptFailed)
+	application.RegisterEvent[domain.PullRequestBoardReadEvent](domain.EventPullRequestBoardRead)
+	application.RegisterEvent[domain.PullRequestChangedEvent](domain.EventPullRequestChanged)
 }

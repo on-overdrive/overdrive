@@ -1,0 +1,201 @@
+import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
+import { Browser } from '@wailsio/runtime';
+import type { PullRequestBoardReadEvent } from '@backend/domain';
+import {
+  Service as ReviewsService,
+  type BoardPullRequest,
+  type BoardSettings,
+  type PullRequestBoard,
+} from '@backend/features/reviews';
+import { Service as WorktreesService } from '@backend/features/worktrees';
+import { ReviewsStore } from '@core/integrations/reviews-store';
+import { readFailure } from '@core/runtime/failure';
+import { inDesktopHost } from '@core/runtime/desktop-host';
+import { onRuntimeEvent } from '@core/runtime/runtime-events';
+import { AgentsStore } from '@core/workspace/agents-store';
+import { PanelsStore } from '@core/workspace/panels-store';
+import { ProjectsStore } from '@core/workspace/projects-store';
+import { SelectionStore } from '@core/workspace/selection-store';
+import { TasksStore } from '@core/workspace/tasks-store';
+import { WorkspaceActions } from '@features/projects/workspace-actions';
+import { attentionCount } from './board-columns';
+
+/** The agent a review starts with when it is installed. */
+const PREFERRED_REVIEW_AGENT = 'claude';
+
+const REMOTE_PREFIX = 'origin/';
+
+/**
+ * The open pull requests of the Gitea account, the ones it wrote and the ones
+ * it reviews, with the actions of their cards. The backend reads them at the
+ * interval of the settings and announces each reading.
+ */
+@Injectable({ providedIn: 'root' })
+export class PullRequestBoardStore {
+  private readonly reviews = inject(ReviewsStore);
+  private readonly panels = inject(PanelsStore);
+  private readonly projects = inject(ProjectsStore);
+  private readonly tasks = inject(TasksStore);
+  private readonly agents = inject(AgentsStore);
+  private readonly actions = inject(WorkspaceActions);
+
+  readonly board = signal<PullRequestBoard | undefined>(undefined);
+  readonly loading = signal(false);
+  /** Why the board could not be read, such as Gitea not being connected. */
+  readonly failure = signal('');
+  readonly readAt = signal<Date | undefined>(undefined);
+  /** Whether the board is on and how the backend checks it. */
+  readonly settings = signal<BoardSettings>({ enabled: true, intervalMinutes: 3, notify: true });
+
+  readonly connected = computed(() => {
+    const { gitea } = this.reviews.configuration();
+    return gitea.siteUrl !== '' && gitea.hasToken;
+  });
+
+  /** Whether the board can show: Gitea connected and the board turned on. */
+  readonly available = computed(() => this.connected() && this.settings().enabled);
+
+  /** Pull requests that wait for the user, on both sides. */
+  readonly attention = computed(() => {
+    const board = this.board();
+    return board
+      ? attentionCount('authored', board.authored ?? []) +
+          attentionCount('toReview', board.toReview ?? [])
+      : 0;
+  });
+
+  constructor() {
+    if (!inDesktopHost()) {
+      return;
+    }
+    void ReviewsService.BoardSettings().then((settings) => this.settings.set(settings));
+    // The latest reading once Gitea connects, a new one each time the board opens.
+    effect(() => {
+      if (this.available()) {
+        const fresh = this.panels.boardOpen();
+        untracked(() => void this.load(fresh));
+      }
+    });
+    onRuntimeEvent<PullRequestBoardReadEvent>(
+      'pullrequests:board-read',
+      () => void this.load(false),
+    );
+    // Choosing a task in the sidebar shows it instead of the board.
+    const selectedTaskId = inject(SelectionStore).taskId;
+    effect(() => {
+      selectedTaskId();
+      untracked(() => this.panels.closeBoard());
+    });
+  }
+
+  /** Reads the board again, or takes the latest reading of the backend. */
+  async load(fresh = true): Promise<void> {
+    if (this.loading()) {
+      return;
+    }
+    this.loading.set(true);
+    try {
+      this.board.set(await (fresh ? ReviewsService.Board() : ReviewsService.LatestBoard()));
+      this.failure.set('');
+      this.readAt.set(new Date());
+    } catch (error) {
+      this.failure.set(readFailure(error).message);
+    } finally {
+      this.loading.set(false);
+    }
+  }
+
+  async saveSettings(settings: BoardSettings): Promise<void> {
+    const previous = this.settings();
+    this.settings.set(settings);
+    try {
+      await ReviewsService.SetBoardSettings(settings);
+    } catch (error) {
+      this.settings.set(previous);
+      throw error;
+    }
+    if (!settings.enabled) {
+      this.panels.closeBoard();
+      this.board.set(undefined);
+      this.failure.set('');
+    }
+  }
+
+  openInBrowser(pullRequest: BoardPullRequest): void {
+    void Browser.OpenURL(pullRequest.url);
+  }
+
+  /** Shows the workspace of the branch, opening it in a new worktree when none has it. */
+  async openBranch(pullRequest: BoardPullRequest): Promise<void> {
+    const existing = this.workspaceOf(pullRequest);
+    if (existing) {
+      this.panels.closeBoard();
+      await this.actions.jumpTo(existing);
+      return;
+    }
+    const projectId = pullRequest.projectId;
+    await this.tasks.create({
+      projectId,
+      title: pullRequest.branch,
+      providerIdentifier: this.agents.defaultProvider(),
+      contextProfileIdentifier: '',
+      startPoint: { kind: 'existingBranch', value: await this.startBranch(pullRequest) },
+      branchName: '',
+      notes: '',
+      issueDescription: '',
+      pinnedFiles: [],
+      withoutAgent: true,
+    });
+    this.panels.closeBoard();
+  }
+
+  /** Starts an agent on the branch of the pull request, asked to review it. */
+  async reviewWithAgent(pullRequest: BoardPullRequest): Promise<void> {
+    await this.tasks.create({
+      projectId: pullRequest.projectId,
+      title: `Review #${pullRequest.number} ${pullRequest.title}`,
+      providerIdentifier: this.reviewAgent(),
+      contextProfileIdentifier: '',
+      startPoint: { kind: 'existingBranch', value: await this.startBranch(pullRequest) },
+      branchName: '',
+      notes: reviewInstructions(pullRequest),
+      issueDescription: '',
+      pinnedFiles: [],
+      withoutAgent: false,
+    });
+    this.panels.closeBoard();
+  }
+
+  /** The workspace already open on the branch of the pull request, if any. */
+  workspaceOf(pullRequest: BoardPullRequest) {
+    return this.tasks
+      .tasks()
+      .find(
+        (task) => task.projectId === pullRequest.projectId && task.branch === pullRequest.branch,
+      );
+  }
+
+  /** The local branch when it exists, else the remote one, tracked by a new local branch. */
+  private async startBranch(pullRequest: BoardPullRequest): Promise<string> {
+    const path = this.projects.find(pullRequest.projectId)?.path ?? '';
+    const branches = path ? ((await WorktreesService.Branches(path)) ?? []) : [];
+    const local = branches.some((branch) => !branch.remote && branch.name === pullRequest.branch);
+    return local ? pullRequest.branch : REMOTE_PREFIX + pullRequest.branch;
+  }
+
+  private reviewAgent(): string {
+    const preferred = this.agents
+      .installed()
+      .find((provider) => provider.identifier.includes(PREFERRED_REVIEW_AGENT));
+    return preferred?.identifier ?? this.agents.defaultProvider();
+  }
+}
+
+/** The brief of an agent reviewing a pull request. */
+function reviewInstructions(pullRequest: BoardPullRequest): string {
+  return [
+    `Review the pull request #${pullRequest.number} "${pullRequest.title}" by ${pullRequest.author}: ${pullRequest.url}`,
+    `Its branch ${pullRequest.branch} goes into ${pullRequest.baseBranch}. Read the changes with \`git diff ${REMOTE_PREFIX}${pullRequest.baseBranch}...HEAD\`.`,
+    'List the bugs, risks and unclear parts you find, the most serious first, each with its file and line. Do not change the code.',
+  ].join('\n\n');
+}

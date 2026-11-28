@@ -9,6 +9,7 @@ export {
 export type {
     Account,
     Projection,
+    PromptCache,
     Snapshot,
     Tokens,
     WindowPoint,

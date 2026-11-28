@@ -9,6 +9,7 @@ import { SelectionStore } from '@core/workspace/selection-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { LayoutsStore } from '@features/layout/layouts-store';
 import { WorkspaceActions } from '@features/projects/workspace-actions';
+import { PullRequestBoardStore } from '@features/pull-request-board/pull-request-board-store';
 
 /** Registers the commands of the whole window and their shortcuts. */
 @Injectable({ providedIn: 'root' })
@@ -22,6 +23,7 @@ export class WorkspaceCommands {
   private readonly themeStore = inject(ThemeStore);
   private readonly actions = inject(WorkspaceActions);
   private readonly updates = inject(UpdateStore);
+  private readonly pullRequests = inject(PullRequestBoardStore);
 
   /** The workspace on screen, or the main workspace of the first project. */
   private targetWorkspace() {
@@ -59,6 +61,15 @@ export class WorkspaceCommands {
         group: 'Scripts',
         icon: 'edit',
         run: () => this.panels.openSettings('scripts'),
+      },
+      {
+        identifier: 'pullRequests.board',
+        title: 'Show the pull requests',
+        group: 'General',
+        icon: 'pullRequest',
+        shortcut: 'Mod+Shift+P',
+        available: () => this.pullRequests.available(),
+        run: () => this.panels.toggleBoard(),
       },
       {
         identifier: 'settings.open',

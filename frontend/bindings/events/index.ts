@@ -39,6 +39,16 @@ export const ProjectAdded = "project:added";
 export const ProjectRemoving = "project:removing";
 
 /**
+ * Name of the custom event "pullrequests:board-read".
+ */
+export const PullrequestsBoardRead = "pullrequests:board-read";
+
+/**
+ * Name of the custom event "pullrequests:changed".
+ */
+export const PullrequestsChanged = "pullrequests:changed";
+
+/**
  * Name of the custom event "script:failed".
  */
 export const ScriptFailed = "script:failed";

@@ -34,6 +34,14 @@ export function CustomAgents(): $CancellablePromise<domain$0.CustomAgentDefiniti
 }
 
 /**
+ * DefaultAgent returns the agent the user chose for new tasks, or an empty
+ * identifier when new tasks keep the agent used last.
+ */
+export function DefaultAgent(): $CancellablePromise<string> {
+    return $Call.ByID(823710090);
+}
+
+/**
  * LaunchArguments returns the arguments the options of an agent add to its
  * command; none for an agent without options.
  */
@@ -68,4 +76,12 @@ export function SaveCustomAgents(definitions: domain$0.CustomAgentDefinition[] |
  */
 export function SaveOptions(identifier: string, options: $models.Options): $CancellablePromise<void> {
     return $Call.ByID(3696440001, identifier, options);
+}
+
+/**
+ * SetDefaultAgent makes an agent the one new tasks start with; an empty
+ * identifier goes back to the agent used last.
+ */
+export function SetDefaultAgent(identifier: string): $CancellablePromise<void> {
+    return $Call.ByID(1289400130, identifier);
 }

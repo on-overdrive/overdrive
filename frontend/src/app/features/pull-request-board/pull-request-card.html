@@ -1,0 +1,74 @@
+@let pull = pullRequest();
+<header>
+  @if (project(); as project) {
+    <app-project-avatar
+      [name]="project.name"
+      [color]="project.avatarColor"
+      [letter]="project.avatarLetter"
+      [size]="16"
+    />
+    <span class="repository">{{ project.name }}</span>
+  } @else {
+    <app-icon name="folder" [size]="13" />
+    <span class="repository" [title]="'No project has this repository' | t">
+      {{ pull.repository.owner }}/{{ pull.repository.name }}
+    </span>
+  }
+  <span class="number">#{{ pull.number }}</span>
+  <span class="updated" [title]="pull.updatedAt">{{ updated() }}</span>
+</header>
+
+<button
+  type="button"
+  class="title"
+  [title]="'Open in Gitea' | t"
+  (click)="store.openInBrowser(pull)"
+>
+  {{ pull.title }}
+</button>
+
+<div class="meta">
+  @if (showAuthor()) {
+    <span class="author"><app-icon name="user" [size]="11" /> {{ pull.author }}</span>
+  }
+  @if (pull.branch) {
+    <span class="branch" [title]="pull.branch + ' → ' + pull.baseBranch">
+      <app-icon name="branch" [size]="11" /> {{ pull.branch }}
+    </span>
+  }
+</div>
+
+<app-pull-request-status [pullRequest]="pull" />
+
+@if (pull.reviewers?.length) {
+  <app-reviewer-chips [reviewers]="pull.reviewers ?? []" />
+}
+
+@if (feedback(); as feedback) {
+  <p class="feedback">
+    {{ feedback.sentence | t: { author: feedback.author } }} · {{ feedback.when }}
+  </p>
+}
+
+<footer>
+  <app-icon-button
+    icon="external"
+    label="Open in Gitea"
+    [size]="14"
+    (pressed)="store.openInBrowser(pull)"
+  />
+  @if (pull.projectId && pull.branch) {
+    <app-icon-button
+      icon="branch"
+      [label]="
+        hasWorkspace() ? 'Show the workspace of the branch' : 'Open the branch in a worktree'
+      "
+      [size]="14"
+      [disabled]="busy()"
+      (pressed)="run(openBranch)"
+    />
+    <button type="button" class="button small" [disabled]="busy()" (click)="run(reviewWithAgent)">
+      <app-icon name="sparkle" [size]="12" /> {{ 'Review with Claude' | t }}
+    </button>
+  }
+</footer>

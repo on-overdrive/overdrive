@@ -1,0 +1,68 @@
+<header>
+  <h2>{{ 'Pull requests' | t }}</h2>
+  @if (store.board(); as board) {
+    <span class="account">{{ 'Connected as {account}' | t: { account: board.account } }}</span>
+  }
+  <span class="spacer"></span>
+  @if (store.board()) {
+    <app-segmented-control
+      [options]="sideOptions()"
+      [value]="side()"
+      (valueChange)="side.set($event)"
+    />
+    @if (projectOptions().length > 1) {
+      <select
+        class="project-filter"
+        [attr.aria-label]="'Project' | t"
+        [value]="projectFilter()"
+        (change)="projectFilter.set($any($event.target).value)"
+      >
+        <option value="">{{ 'Every project' | t }}</option>
+        @for (project of projectOptions(); track project.id) {
+          <option [value]="project.id">{{ project.name }}</option>
+        }
+      </select>
+    }
+  }
+  @if (readAt()) {
+    <span class="read-at">{{ readAt() }}</span>
+  }
+  <app-icon-button
+    icon="refresh"
+    label="Read the pull requests again"
+    [disabled]="store.loading() || !store.connected()"
+    (pressed)="store.load()"
+  />
+  <app-icon-button icon="close" label="Close the board" (pressed)="panels.closeBoard()" />
+</header>
+
+@if (!store.connected()) {
+  <app-empty-state
+    icon="pullRequest"
+    title="Connect Gitea to see your pull requests"
+    description="The board lists the pull requests you wrote and the ones you review, with where their review stands."
+  >
+    <button type="button" class="button primary" (click)="panels.openSettings('gitServer')">
+      {{ 'Connect Gitea' | t }}
+    </button>
+  </app-empty-state>
+} @else if (store.failure() && !store.board()) {
+  <app-empty-state
+    icon="warning"
+    title="The pull requests could not be read"
+    [description]="store.failure()"
+  >
+    <button type="button" class="button" (click)="store.load()">{{ 'Try again' | t }}</button>
+  </app-empty-state>
+} @else if (!store.board()) {
+  <app-empty-state icon="pending" title="Reading the pull requests…" />
+} @else {
+  @for (problem of store.board()?.problems ?? []; track problem) {
+    <p class="problem">{{ problem }}</p>
+  }
+  <div class="columns">
+    @for (column of columns(); track column.identifier) {
+      <app-board-column [column]="column" [showAuthor]="side() === 'toReview'" />
+    }
+  </div>
+}

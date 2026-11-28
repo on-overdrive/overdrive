@@ -5,6 +5,19 @@
 </button>
 <div class="actions">
   <app-icon-button icon="play" label="Scripts" (pressed)="scriptsMenu.open($event)" />
+  @if (pullRequests.available()) {
+    <span class="with-badge">
+      <app-icon-button
+        icon="pullRequest"
+        label="Pull requests"
+        [active]="panels.boardOpen()"
+        (pressed)="panels.toggleBoard()"
+      />
+      @if (pullRequests.attention() > 0) {
+        <span class="badge" aria-hidden="true">{{ pullRequests.attention() }}</span>
+      }
+    </span>
+  }
   <app-icon-button
     [icon]="appearanceIcon()"
     label="Switch light, dark or system appearance"

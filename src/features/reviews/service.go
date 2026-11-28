@@ -6,29 +6,38 @@ import (
 	"net/url"
 	"strings"
 
+	"github.com/overdrive-app/overdrive/src/shared/eventbus"
 	"github.com/overdrive-app/overdrive/src/shared/failures"
 	"github.com/overdrive-app/overdrive/src/shared/gitcommand"
 )
 
-// ProjectLister gives the projects, whose Jenkins jobs the settings list.
+// ProjectLister gives the projects, whose Jenkins jobs the settings list and
+// whose repositories the pull request board links to.
 type ProjectLister interface {
 	ProjectIDs() []string
+	// ProjectFolders maps the ID of each git project to its folder.
+	ProjectFolders() map[string]string
 }
 
 // Service lets the frontend connect the services, read where branches stand,
-// open pull requests and start builds.
+// open pull requests and start builds. It also watches the pull request
+// board and publishes its changes.
 type Service struct {
-	store    *credentialStore
-	projects ProjectLister
-	client   *http.Client
+	store     *credentialStore
+	projects  ProjectLister
+	client    *http.Client
+	publisher eventbus.Publisher
+	watcher   *boardWatcher
 }
 
 // NewService returns the reviews service.
-func NewService(settings SettingsStore, secrets SecretStore, projects ProjectLister) *Service {
+func NewService(settings SettingsStore, secrets SecretStore, projects ProjectLister, publisher eventbus.Publisher) *Service {
 	return &Service{
-		store:    &credentialStore{settings: settings, secrets: secrets},
-		projects: projects,
-		client:   &http.Client{},
+		store:     &credentialStore{settings: settings, secrets: secrets},
+		projects:  projects,
+		client:    &http.Client{},
+		publisher: publisher,
+		watcher:   newBoardWatcher(),
 	}
 }
 
@@ -39,11 +48,21 @@ func (service *Service) Configuration() Configuration {
 
 // Save stores the connection of a service.
 func (service *Service) Save(request ConnectionRequest) error {
-	return service.store.save(request)
+	if err := service.store.save(request); err != nil {
+		return err
+	}
+	if request.Service == ProviderGitea {
+		service.watcher.forget()
+		service.watcher.wake()
+	}
+	return nil
 }
 
 // Disconnect forgets the connection of a service.
 func (service *Service) Disconnect(serviceName string) error {
+	if serviceName == ProviderGitea {
+		service.watcher.forget()
+	}
 	return service.store.disconnect(serviceName)
 }
 
