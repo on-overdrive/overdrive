@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   branchNameFor,
   branchPrefixOf,
+  issueKeyIn,
   issueKeyOf,
   issueReferenceOf,
   replaceIssueLink,
@@ -23,6 +24,16 @@ describe('branch naming', () => {
         .title,
     ).toBe('Fix WEB-7 ');
     expect(replaceIssueLink('Fix the login').link).toBeUndefined();
+  });
+
+  it('reads the key or the link a Jira field holds', () => {
+    expect(issueKeyIn(' web-42 ')).toEqual({ key: 'WEB-42' });
+    expect(issueKeyIn('https://acme.atlassian.net/browse/WEB-42?focused=1')).toEqual({
+      key: 'WEB-42',
+      link: 'https://acme.atlassian.net/browse/WEB-42?focused=1',
+    });
+    expect(issueKeyIn('WEB-')).toBeUndefined();
+    expect(issueKeyIn('Fix WEB-42')).toBeUndefined();
   });
 
   it('finds the issue a title starts with', () => {

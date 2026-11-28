@@ -24,6 +24,7 @@ export const FRENCH: Record<string, string> = {
     'Un profil ajoute des instructions, et des fichiers à lire d’abord, au brief que reçoit un agent au début de sa tâche. Choisissez-en un dans la fenêtre de nouvelle tâche, ou faites-en un par défaut.',
   'A question, a finished turn or a failure, unless you are looking at it.':
     'Une question, un tour terminé ou un échec, sauf si vous le regardez déjà.',
+  'ABC-123 or a Jira link': 'ABC-123 ou un lien Jira',
   Aborted: 'Annulé',
   'Accept edits': 'Accepter les modifications',
   'Across projects': 'Entre projets',
@@ -118,6 +119,8 @@ export const FRENCH: Record<string, string> = {
   'Committed {hash}': '{hash} commité',
   'Connect GitHub, Gitea or Jenkins to follow the pull request and the builds of this branch.':
     'Connectez GitHub, Gitea ou Jenkins pour suivre la pull request et les builds de cette branche.',
+  'Connect Jira in the settings to bring its details to the agent.':
+    'Connectez Jira dans les réglages pour transmettre ses détails à l’agent.',
   'Connected as {account}': 'Connecté en tant que {account}',
   'Connection failed': 'Échec de la connexion',
   'Connects to the open IDE.': 'Se connecte à l’IDE ouvert.',
@@ -224,14 +227,11 @@ export const FRENCH: Record<string, string> = {
     'Instructions et fichiers ajoutés au brief d’une nouvelle tâche.',
   Integrations: 'Intégrations',
   Into: 'Vers',
-  Issue: 'Ticket',
-  'Issue details or notes': 'Détails du ticket ou notes',
   'Issues your tasks start from.': 'Les tickets d’où partent vos tâches.',
   'It opens in a new worktree with a terminal. A remote branch gets a local branch tracking it.':
     'Elle s’ouvre dans un nouveau worktree avec un terminal. Une branche distante obtient une branche locale qui la suit.',
   'Jenkins job of {project}': 'Job Jenkins de {project}',
-  'Jira issue: the branch and the agent get its key.':
-    'Ticket Jira : la branche et l’agent reçoivent sa clé.',
+  'Jira issue': 'Ticket Jira',
   Jobs: 'Jobs',
   Language: 'Langue',
   Later: 'Plus tard',
@@ -333,7 +333,6 @@ export const FRENCH: Record<string, string> = {
   Parent: 'Parent',
   Parents: 'Parents',
   Passing: 'Réussi',
-  'Paste the issue or the bug report': 'Collez le ticket ou le rapport de bug',
   Pending: 'En attente',
   'Pick a Jira issue': 'Choisir un ticket Jira',
   'Pick a task or start one': 'Choisissez une tâche ou lancez-en une',
@@ -454,10 +453,6 @@ export const FRENCH: Record<string, string> = {
   'Start from': 'Partir de',
   'Start the API': 'Démarrer l’API',
   'Start the agent': 'Démarrer l’agent',
-  'Start with a Jira key, or paste a Jira link. Connect Jira in the settings to search your issues.':
-    'Commencez par une clé Jira, ou collez un lien Jira. Connectez Jira dans les réglages pour chercher vos tickets.',
-  'Start with a Jira key, paste a Jira link, or':
-    'Commencez par une clé Jira, collez un lien Jira, ou',
   'Starting…': 'Démarrage…',
   'Starts with another agent.': 'Démarre avec un autre agent.',
   'Startup and background work.': 'Démarrage et tâches de fond.',
@@ -474,6 +469,8 @@ export const FRENCH: Record<string, string> = {
   'The agent stopped': 'L’agent s’est arrêté',
   'The agent works in': 'L’agent travaille dans',
   'The branch has no upstream to pull from': 'La branche n’a pas d’upstream d’où tirer',
+  'The branch is named after its key, and the agent reads it.':
+    'La branche prend le nom de sa clé, et l’agent le lit.',
   'The change in {path} is lost. This cannot be undone.':
     'Le changement dans {path} est perdu. C’est irréversible.',
   'The command the agent starts with': 'La commande qui lance l’agent',
@@ -502,6 +499,8 @@ export const FRENCH: Record<string, string> = {
   'Tools the agent may not use.': 'Outils que l’agent ne peut pas utiliser.',
   'Try again': 'Réessayer',
   'Type - for suggestions': 'Tapez - pour des suggestions',
+  'Type a key such as ABC-123, or paste a link.':
+    'Saisissez une clé comme ABC-123, ou collez un lien.',
   Understood: 'Compris',
   Unpin: 'Désépingler',
   Unstable: 'Instable',
@@ -551,6 +550,7 @@ export const FRENCH: Record<string, string> = {
   now: 'maintenant',
   'of the limit used': 'de la limite utilisés',
   'on {forge}': 'sur {forge}',
+  optional: 'facultatif',
   'overdrive is up to date': 'overdrive est à jour',
   'overdrive {version} is available': 'overdrive {version} est disponible',
   'overdrive {version} is ready': 'overdrive {version} est prêt',

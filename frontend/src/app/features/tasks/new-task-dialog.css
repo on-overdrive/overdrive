@@ -9,55 +9,6 @@ form {
   font-size: var(--text-md);
 }
 
-.issue {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.jira-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.issue-tag {
-  flex: none;
-  padding: 0 var(--space-3);
-  border-radius: var(--radius-sm);
-  background: var(--color-active);
-  color: var(--color-text-muted);
-}
-
-.issue-tag[data-category='indeterminate'] {
-  color: var(--color-info);
-}
-
-.issue-tag[data-category='done'] {
-  color: var(--color-success);
-}
-
-.issue-summary {
-  overflow: hidden;
-  color: var(--color-text-muted);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.failed {
-  color: var(--color-danger);
-}
-
-.issue-key {
-  padding: 0 var(--space-3);
-  border-radius: var(--radius-sm);
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
-  font-family: var(--font-mono);
-  font-weight: 600;
-}
-
 /* The new branch and its start point read as one sentence. */
 .branch-row {
   display: flex;
@@ -95,7 +46,7 @@ form {
   color: var(--color-text-strong);
 }
 
-.add-context {
+.add-notes {
   align-self: flex-start;
   color: var(--color-text-muted);
 }

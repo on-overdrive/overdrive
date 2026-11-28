@@ -1,0 +1,41 @@
+<span class="field-label">
+  {{ 'Jira issue' | t }} <span class="optional">{{ 'optional' | t }}</span>
+</span>
+<div class="row">
+  <input
+    class="text-input monospace"
+    spellcheck="false"
+    [attr.aria-label]="'Jira issue' | t"
+    [placeholder]="'ABC-123 or a Jira link' | t"
+    [value]="text()"
+    (input)="change($any($event.target).value)"
+  />
+  @if (jira.connected()) {
+    <app-jira-issue-picker (picked)="pick($event)" />
+  }
+</div>
+@if (key()) {
+  <span class="field-hint issue">
+    @if (issue(); as issue) {
+      @if (issue.type) {
+        <span class="tag">{{ issue.type }}</span>
+      }
+      @if (issue.status) {
+        <span class="tag" [attr.data-category]="issue.statusCategory">{{ issue.status }}</span>
+      }
+      <span class="summary">{{ issue.summary }}</span>
+    } @else if (failure()) {
+      <span class="failed">{{ failure() }}</span>
+    } @else if (jira.connected()) {
+      <span>{{ 'Looking it up in Jira…' | t }}</span>
+    } @else {
+      <span>{{ 'Connect Jira in the settings to bring its details to the agent.' | t }}</span>
+    }
+  </span>
+} @else if (text().trim()) {
+  <span class="field-hint failed">{{ 'Type a key such as ABC-123, or paste a link.' | t }}</span>
+} @else {
+  <span class="field-hint">{{
+    'The branch is named after its key, and the agent reads it.' | t
+  }}</span>
+}
