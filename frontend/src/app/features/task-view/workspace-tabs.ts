@@ -9,6 +9,8 @@ import {
 import { ContextMenuStore } from '@core/dialogs/context-menu-store';
 import { AgentStatusesStore } from '@core/workspace/agent-statuses-store';
 import { AgentsStore } from '@core/workspace/agents-store';
+import { LayoutDragStore } from '@features/layout/layout-drag-store';
+import { TabBarDrag } from './tab-bar-drag';
 import { LayoutsStore } from '@features/layout/layouts-store';
 import { activeTab } from '@features/layout/tab-operations';
 import { TerminalStatesStore } from '@features/layout/terminal-states-store';
@@ -25,7 +27,14 @@ import { StatusDot } from '@shared/status-dot';
 @Component({
   selector: 'app-workspace-tabs',
   // Without tabs the bar has nothing to show: the empty state takes its place.
-  host: { '[class.empty]': 'tabs().length === 0' },
+  host: {
+    '[class.empty]': 'tabs().length === 0',
+    // Dropping a pane on the free space of the bar gives it a tab of its own.
+    '[class.new-tab-target]': "drag.indicator()?.kind === 'newTab'",
+    '(dragover)': 'drag.hoverBar($event)',
+    '(dragleave)': 'drag.indicator.set(undefined)',
+    '(drop)': 'drag.dropOnBar($event)',
+  },
   imports: [AgentIcon, Icon, IconButton, StatusDot],
   templateUrl: './workspace-tabs.html',
   styleUrl: './workspace-tabs.css',
@@ -76,6 +85,12 @@ export class WorkspaceTabs {
   protected statusOf(terminalId: string) {
     return this.agentStatuses.statusOf(terminalId);
   }
+
+  protected readonly drag = new TabBarDrag(
+    () => this.task().id,
+    this.layouts,
+    inject(LayoutDragStore),
+  );
 
   protected select(tab: LayoutTab): void {
     this.layouts.selectTab(this.task().id, tab.id);

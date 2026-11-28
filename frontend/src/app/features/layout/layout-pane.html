@@ -2,6 +2,10 @@
   <span class="focus-mark"></span>
 }
 <app-pane-header
+  draggable="true"
+  title="Drag to move the pane"
+  (dragstart)="startDrag($event)"
+  (dragend)="drags.end()"
   [role]="headerRole()"
   [detail]="isAgent() ? task().title : detectedAgent()"
   [provider]="provider()"
@@ -11,6 +15,9 @@
   (closed)="close()"
 />
 <div class="body">
+  @if (dropTarget(); as target) {
+    <app-pane-drop-zone [centerAllowed]="target === 'pane'" (dropped)="drop($event)" />
+  }
   @if (state().exists || shellToStart()) {
     <!-- A new terminal, or a new process in it, gets a new view. -->
     @for (viewKey of [paneId() + '#' + state().generation]; track viewKey) {

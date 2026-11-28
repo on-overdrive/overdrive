@@ -48,6 +48,10 @@ const ROLE_LABELS: Record<string, string> = {
       color: var(--color-text-muted);
       font-size: var(--text-xs);
     }
+    /* The header is the handle that moves the pane. */
+    :host[draggable='true'] {
+      cursor: grab;
+    }
     :host-context(.focused) {
       color: var(--color-text-strong);
     }
