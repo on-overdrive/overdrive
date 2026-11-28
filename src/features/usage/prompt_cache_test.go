@@ -7,32 +7,26 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/overdrive-app/overdrive/src/domain"
 )
 
-func assistantLine(at string, cwd string, oneHour int, fiveMinutes int) string {
-	return fmt.Sprintf(`{"type":"assistant","timestamp":%q,"cwd":%q,"message":{"usage":{"cache_creation":{"ephemeral_1h_input_tokens":%d,"ephemeral_5m_input_tokens":%d}}}}`, at, cwd, oneHour, fiveMinutes)
+func assistantLine(at string, oneHour int, fiveMinutes int) string {
+	return fmt.Sprintf(`{"type":"assistant","timestamp":%q,"message":{"model":"claude-opus-5-5","usage":{"cache_creation":{"ephemeral_1h_input_tokens":%d,"ephemeral_5m_input_tokens":%d}}}}`, at, oneHour, fiveMinutes)
 }
 
-func writeTranscript(t *testing.T, projectsDirectory string, worktreePath string, name string, lines ...string) {
+func writeTranscript(t *testing.T, projectsDirectory string, folder string, session string, lines ...string) {
 	t.Helper()
-	folder := transcriptFolder(projectsDirectory, worktreePath)
-	if err := os.MkdirAll(folder, 0o755); err != nil {
+	directory := filepath.Join(projectsDirectory, folder)
+	if err := os.MkdirAll(directory, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(folder, name), []byte(strings.Join(lines, "\n")+"\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(directory, session+".jsonl"), []byte(strings.Join(lines, "\n")+"\n"), 0o644); err != nil {
 		t.Fatal(err)
-	}
-}
-
-func TestTranscriptFolderNamesTheWorkingDirectoryLikeClaudeCode(t *testing.T) {
-	got := transcriptFolder("/home/ada/.claude/projects", "/Users/ada/dev/my_app.v2")
-	if want := "/home/ada/.claude/projects/-Users-ada-dev-my-app-v2"; got != want {
-		t.Errorf("transcriptFolder = %q; want %q", got, want)
 	}
 }
 
 func TestPromptCaches(t *testing.T) {
-	const worktree = "/work/api"
 	now, _ := time.Parse(time.RFC3339, "2026-11-28T10:10:00Z")
 	cases := []struct {
 		name     string
@@ -42,57 +36,95 @@ func TestPromptCaches(t *testing.T) {
 	}{
 		{
 			name:     "a one hour cache written at the last request",
-			lines:    []string{assistantLine("2026-11-28T10:00:00Z", worktree, 1200, 0)},
+			lines:    []string{assistantLine("2026-11-28T10:00:00Z", 1200, 0)},
 			lifetime: 60, warm: true,
 		},
 		{
-			name:     "a five minute cache gone cold",
-			lines:    []string{assistantLine("2026-11-28T10:00:00Z", worktree, 0, 1200)},
-			lifetime: 5, warm: false,
+			name:  "a five minute cache gone cold",
+			lines: []string{assistantLine("2026-11-28T10:00:00Z", 0, 1200)},
+			warm:  false,
 		},
 		{
 			name: "a read-only request keeps the lifetime of the earlier write",
 			lines: []string{
-				assistantLine("2026-11-28T09:30:00Z", worktree, 800, 0),
+				assistantLine("2026-11-28T09:30:00Z", 800, 0),
 				`{"type":"user","timestamp":"2026-11-28T10:00:00Z"}`,
-				assistantLine("2026-11-28T10:05:00Z", worktree, 0, 0),
+				assistantLine("2026-11-28T10:05:00Z", 0, 0),
 			},
 			lifetime: 60, warm: true,
 		},
 		{
-			name:  "an answer from another folder is ignored",
-			lines: []string{assistantLine("2026-11-28T10:09:00Z", "/work/other", 1200, 0)},
-			warm:  false,
+			name: "an error Claude Code wrote itself is no request",
+			lines: []string{
+				assistantLine("2026-11-28T10:01:00Z", 0, 900),
+				`{"type":"assistant","timestamp":"2026-11-28T10:09:00Z","message":{"model":"<synthetic>","usage":{"cache_creation":{"ephemeral_1h_input_tokens":0,"ephemeral_5m_input_tokens":0}}}}`,
+			},
+			warm: false,
+		},
+		{
+			name: "a subagent request does not warm the conversation",
+			lines: []string{
+				assistantLine("2026-11-28T10:00:00Z", 0, 900),
+				`{"type":"assistant","timestamp":"2026-11-28T10:09:00Z","isSidechain":true,"message":{"model":"claude-opus-5-5","usage":{"cache_creation":{"ephemeral_1h_input_tokens":0,"ephemeral_5m_input_tokens":500}}}}`,
+			},
+			warm: false,
 		},
 	}
 	for _, testCase := range cases {
 		t.Run(testCase.name, func(t *testing.T) {
 			projectsDirectory := t.TempDir()
-			writeTranscript(t, projectsDirectory, worktree, "session.jsonl", testCase.lines...)
-			caches := promptCaches(projectsDirectory, []string{worktree, "/work/without-transcript"}, now)
+			writeTranscript(t, projectsDirectory, "-work-api", "session-a", testCase.lines...)
+			sessions := []domain.AgentSession{
+				{TaskID: "task", TerminalID: "agent-1", ProviderSessionIdentifier: "session-a"},
+				{TaskID: "task", TerminalID: "agent-2", ProviderSessionIdentifier: "without-transcript"},
+			}
+			caches := promptCaches(projectsDirectory, sessions, now)
 			if !testCase.warm {
 				if len(caches) != 0 {
 					t.Errorf("caches = %+v; want none", caches)
 				}
 				return
 			}
-			if len(caches) != 1 || caches[0].LifetimeMinutes != testCase.lifetime || caches[0].WorktreePath != worktree {
-				t.Fatalf("caches = %+v; want one of %d minutes", caches, testCase.lifetime)
+			if len(caches) != 1 || caches[0].LifetimeMinutes != testCase.lifetime || caches[0].TerminalID != "agent-1" || !caches[0].Running {
+				t.Fatalf("caches = %+v; want one of %d minutes for agent-1", caches, testCase.lifetime)
 			}
 		})
 	}
 }
 
-func TestPromptCacheTakesTheLatestSession(t *testing.T) {
-	const worktree = "/work/api"
+func TestEachAgentFollowsItsOwnSession(t *testing.T) {
+	now, _ := time.Parse(time.RFC3339, "2026-11-28T10:10:00Z")
 	projectsDirectory := t.TempDir()
-	writeTranscript(t, projectsDirectory, worktree, "old.jsonl", assistantLine("2026-11-28T09:00:00Z", worktree, 1200, 0))
-	writeTranscript(t, projectsDirectory, worktree, "new.jsonl", assistantLine("2026-11-28T10:00:00Z", worktree, 0, 1200))
-	older := time.Now().Add(-time.Hour)
-	_ = os.Chtimes(filepath.Join(transcriptFolder(projectsDirectory, worktree), "old.jsonl"), older, older)
+	// Two agents in one worktree, and a session Overdrive did not start.
+	writeTranscript(t, projectsDirectory, "-work-api", "first", assistantLine("2026-11-28T10:08:00Z", 0, 900))
+	writeTranscript(t, projectsDirectory, "-work-api", "second", assistantLine("2026-11-28T09:30:00Z", 900, 0))
+	writeTranscript(t, projectsDirectory, "-work-api", "outside", assistantLine("2026-11-28T10:09:00Z", 900, 0))
+	ended := now.Add(-time.Minute)
+	sessions := []domain.AgentSession{
+		{TaskID: "task", TerminalID: "agent-1", ProviderSessionIdentifier: "first"},
+		{TaskID: "task", TerminalID: "agent-2", ProviderSessionIdentifier: "second", EndedAt: &ended},
+		// An earlier session of the first terminal, which a later one replaced.
+		{TaskID: "task", TerminalID: "agent-1", ProviderSessionIdentifier: "outside", EndedAt: &ended},
+	}
 
-	cache, found := latestPromptCache(projectsDirectory, worktree)
-	if !found || cache.LastRequestAt.Format(time.RFC3339) != "2026-11-28T10:00:00Z" || cache.LifetimeMinutes != 5 {
-		t.Errorf("cache = %+v, %v", cache, found)
+	caches := promptCaches(projectsDirectory, sessions, now)
+	got := map[string]string{}
+	for _, cache := range caches {
+		got[cache.TerminalID] = fmt.Sprintf("%s %d %v", cache.ExpiresAt.Format("15:04"), cache.LifetimeMinutes, cache.Running)
+	}
+	want := map[string]string{"agent-1": "10:13 5 true", "agent-2": "10:30 60 false"}
+	if fmt.Sprint(got) != fmt.Sprint(want) {
+		t.Errorf("caches = %v; want %v", got, want)
+	}
+}
+
+func TestATranscriptIsFoundOnlyByASessionIdentifier(t *testing.T) {
+	projectsDirectory := t.TempDir()
+	writeTranscript(t, projectsDirectory, "-work-api", "session", assistantLine("2026-11-28T10:00:00Z", 0, 1))
+	if transcriptOf(projectsDirectory, "../-work-api/session") != "" || transcriptOf(projectsDirectory, "") != "" {
+		t.Error("a path was accepted as a session identifier")
+	}
+	if transcriptOf(projectsDirectory, "session") == "" {
+		t.Error("the transcript of the session was not found")
 	}
 }

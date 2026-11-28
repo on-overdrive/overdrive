@@ -1,42 +1,62 @@
 import type { Task } from '@backend/domain';
 import type { PromptCache } from '@backend/features/usage';
 
-/** The warm prompt cache of a project: the one that lasts longest among its workspaces. */
-export interface ProjectCache {
+/** The warm prompt cache of one agent session. */
+export interface AgentCache {
+  taskId: string;
+  terminalId: string;
+  /** The title of the task, to name the agent in a list. */
+  taskTitle: string;
+  running: boolean;
   expiresAt: number;
   lifetimeMinutes: number;
-  /** Warm workspaces of the project. */
-  workspaces: number;
 }
 
-const MINUTE = 60_000;
+/** The warm prompt caches of a project, the longest lasting first. */
+export interface ProjectCache {
+  agents: AgentCache[];
+  /** The cache that lasts longest, shown on the project. */
+  longest: AgentCache;
+}
 
-/** Groups the warm caches of the workspaces by project. */
-export function cachesByProject(
+/** The caches still warm at a moment, with the title of their task. */
+export function warmAgentCaches(
   tasks: readonly Task[],
   caches: readonly PromptCache[],
   now: number,
+): AgentCache[] {
+  const taskOf = new Map(tasks.map((task) => [task.id, task]));
+  return caches
+    .map((cache) => ({
+      taskId: cache.taskId,
+      terminalId: cache.terminalId,
+      taskTitle: taskOf.get(cache.taskId)?.title ?? '',
+      running: cache.running,
+      expiresAt: new Date(cache.expiresAt).getTime(),
+      lifetimeMinutes: cache.lifetimeMinutes,
+    }))
+    .filter((cache) => cache.expiresAt > now && taskOf.has(cache.taskId))
+    .sort((first, second) => second.expiresAt - first.expiresAt);
+}
+
+/** Groups the warm caches of the agents by the project of their task. */
+export function cachesByProject(
+  tasks: readonly Task[],
+  agents: readonly AgentCache[],
 ): Map<string, ProjectCache> {
-  const projectOf = new Map(tasks.map((task) => [task.worktreePath, task.projectId]));
+  const projectOf = new Map(tasks.map((task) => [task.id, task.projectId]));
   const byProject = new Map<string, ProjectCache>();
-  for (const cache of caches) {
-    const projectId = projectOf.get(cache.worktreePath);
-    const expiresAt = new Date(cache.expiresAt).getTime();
-    if (!projectId || expiresAt <= now) {
+  for (const agent of agents) {
+    const projectId = projectOf.get(agent.taskId);
+    if (!projectId) {
       continue;
     }
     const known = byProject.get(projectId);
-    byProject.set(projectId, {
-      expiresAt: Math.max(expiresAt, known?.expiresAt ?? 0),
-      lifetimeMinutes:
-        known && known.expiresAt > expiresAt ? known.lifetimeMinutes : cache.lifetimeMinutes,
-      workspaces: (known?.workspaces ?? 0) + 1,
-    });
+    // The agents come longest lasting first: the first one is the longest.
+    byProject.set(
+      projectId,
+      known ? { ...known, agents: [...known.agents, agent] } : { agents: [agent], longest: agent },
+    );
   }
   return byProject;
-}
-
-/** "58 min", "4 min", "< 1 min": what is left before the cache goes cold. */
-export function remainingLabel(milliseconds: number): string {
-  return milliseconds < MINUTE ? '< 1 min' : `${Math.floor(milliseconds / MINUTE)} min`;
 }

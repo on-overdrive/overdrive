@@ -1,37 +1,36 @@
 import { describe, expect, it } from 'vitest';
 import type { Task } from '@backend/domain';
 import type { PromptCache } from '@backend/features/usage';
-import { cachesByProject, remainingLabel } from './prompt-caches';
+import { cachesByProject, warmAgentCaches } from './prompt-caches';
 
 const NOW = Date.parse('2026-11-28T10:00:00Z');
-const task = (worktreePath: string, projectId: string) =>
-  ({ worktreePath, projectId }) as unknown as Task;
-const cache = (worktreePath: string, expiresAt: string, lifetimeMinutes: number) =>
-  ({ worktreePath, expiresAt, lifetimeMinutes }) as PromptCache;
+const task = (id: string, projectId: string) =>
+  ({ id, projectId, title: `Task ${id}` }) as unknown as Task;
+const cache = (taskId: string, terminalId: string, expiresAt: string, lifetimeMinutes: number) =>
+  ({ taskId, terminalId, expiresAt, lifetimeMinutes, running: true }) as PromptCache;
 
-describe('cachesByProject', () => {
-  it('keeps the cache that lasts longest in each project', () => {
-    const caches = cachesByProject(
-      [task('/api/main', 'api'), task('/api/login', 'api'), task('/web', 'web')],
-      [
-        cache('/api/main', '2026-11-28T10:03:00Z', 5),
-        cache('/api/login', '2026-11-28T10:40:00Z', 60),
-        cache('/web', '2026-11-28T09:59:00Z', 5),
-      ],
-      NOW,
-    );
-    expect(caches.get('api')).toEqual({
-      expiresAt: Date.parse('2026-11-28T10:40:00Z'),
-      lifetimeMinutes: 60,
-      workspaces: 2,
-    });
-    expect(caches.has('web')).toBe(false);
+describe('prompt caches', () => {
+  const tasks = [task('login', 'api'), task('search', 'api'), task('home', 'web')];
+  const agents = warmAgentCaches(
+    tasks,
+    [
+      cache('login', 'agent-1', '2026-11-28T10:03:00Z', 5),
+      cache('login', 'agent-2', '2026-11-28T10:40:00Z', 60),
+      cache('home', 'agent-3', '2026-11-28T09:59:00Z', 5),
+      cache('removed', 'agent-4', '2026-11-28T10:30:00Z', 60),
+    ],
+    NOW,
+  );
+
+  it('keeps each warm agent of a known task, the longest lasting first', () => {
+    expect(agents.map((agent) => agent.terminalId)).toEqual(['agent-2', 'agent-1']);
+    expect(agents[0].taskTitle).toBe('Task login');
   });
-});
 
-describe('remainingLabel', () => {
-  it('counts whole minutes', () => {
-    expect(remainingLabel(4 * 60_000 + 59_000)).toBe('4 min');
-    expect(remainingLabel(30_000)).toBe('< 1 min');
+  it('lists the agents of each project and shows the longest lasting one', () => {
+    const byProject = cachesByProject(tasks, agents);
+    expect(byProject.get('api')?.longest.terminalId).toBe('agent-2');
+    expect(byProject.get('api')?.agents.length).toBe(2);
+    expect(byProject.has('web')).toBe(false);
   });
 });

@@ -6,9 +6,9 @@ import (
 	"io"
 	"os"
 	"path/filepath"
-	"regexp"
-	"slices"
 	"time"
+
+	"github.com/overdrive-app/overdrive/src/domain"
 )
 
 const (
@@ -19,29 +19,38 @@ const (
 	// transcriptTailSize is how much of the end of a transcript is read to
 	// find its latest request.
 	transcriptTailSize = 512 * 1024
-	// transcriptsToRead bounds the sessions read in a worktree, newest first.
-	transcriptsToRead = 3
+	// syntheticModel marks the messages Claude Code writes itself, such as an
+	// API error, which are no request to the model.
+	syntheticModel = "<synthetic>"
 )
 
-// transcriptFolderCharacters are the characters Claude Code replaces with a
-// dash when it names the transcript folder of a working directory.
-var transcriptFolderCharacters = regexp.MustCompile(`[^a-zA-Z0-9]`)
+// SessionLister gives the Claude Code sessions of the agents Overdrive ran
+// that may still have a warm cache: running, or ended since a moment. They
+// come newest first.
+type SessionLister interface {
+	ClaudeSessionsSince(since time.Time) []domain.AgentSession
+}
 
-// PromptCache tells until when the prompt cache of the latest Claude Code
-// request in a worktree stays warm: resuming before ExpiresAt reads the
-// conversation from the cache instead of paying for it again.
+// PromptCache tells until when the prompt cache of one agent session stays
+// warm: resuming it before ExpiresAt reads the conversation from the cache
+// instead of paying for it again.
 type PromptCache struct {
-	WorktreePath    string    `json:"worktreePath"`
+	TaskID     string `json:"taskId"`
+	TerminalID string `json:"terminalId"`
+	// Running tells that the agent still runs in its terminal; an ended one
+	// can be resumed.
+	Running         bool      `json:"running"`
 	LastRequestAt   time.Time `json:"lastRequestAt"`
 	ExpiresAt       time.Time `json:"expiresAt"`
 	LifetimeMinutes int       `json:"lifetimeMinutes"`
 }
 
 type cacheEntry struct {
-	Type      string    `json:"type"`
-	Timestamp time.Time `json:"timestamp"`
-	Cwd       string    `json:"cwd"`
-	Message   struct {
+	Type        string    `json:"type"`
+	Timestamp   time.Time `json:"timestamp"`
+	IsSidechain bool      `json:"isSidechain"`
+	Message     struct {
+		Model string `json:"model"`
 		Usage *struct {
 			CacheCreation struct {
 				OneHour    int64 `json:"ephemeral_1h_input_tokens"`
@@ -51,75 +60,69 @@ type cacheEntry struct {
 	} `json:"message"`
 }
 
-// PromptCaches returns the warm prompt caches among the worktrees; a
-// worktree without one is left out.
-func (service *Service) PromptCaches(worktreePaths []string) []PromptCache {
-	return promptCaches(service.tracker.projectsDirectory, worktreePaths, service.tracker.now())
+// PromptCaches returns the warm prompt caches of the Claude Code agents
+// Overdrive ran, one per session.
+func (service *Service) PromptCaches() []PromptCache {
+	if service.sessions == nil {
+		return []PromptCache{}
+	}
+	now := service.tracker.now()
+	return promptCaches(service.tracker.projectsDirectory, service.sessions.ClaudeSessionsSince(now.Add(-longCacheLifetime)), now)
 }
 
-func promptCaches(projectsDirectory string, worktreePaths []string, now time.Time) []PromptCache {
+func promptCaches(projectsDirectory string, sessions []domain.AgentSession, now time.Time) []PromptCache {
 	caches := []PromptCache{}
 	if projectsDirectory == "" {
 		return caches
 	}
-	for _, worktreePath := range worktreePaths {
-		cache, found := latestPromptCache(projectsDirectory, worktreePath)
-		if found && cache.ExpiresAt.After(now) {
-			caches = append(caches, cache)
+	// A terminal shows its latest session, even when an earlier one there lasts longer.
+	seenTerminals := map[string]bool{}
+	for _, session := range sessions {
+		if seenTerminals[session.TerminalID] {
+			continue
 		}
+		seenTerminals[session.TerminalID] = true
+		transcript := transcriptOf(projectsDirectory, session.ProviderSessionIdentifier)
+		if transcript == "" {
+			continue
+		}
+		cache, found := lastRequestOf(transcript)
+		if !found || !cache.ExpiresAt.After(now) {
+			continue
+		}
+		cache.TaskID, cache.TerminalID, cache.Running = session.TaskID, session.TerminalID, session.EndedAt == nil
+		caches = append(caches, cache)
 	}
 	return caches
 }
 
-// transcriptFolder is the folder of the Claude Code transcripts of a
-// working directory.
-func transcriptFolder(projectsDirectory string, worktreePath string) string {
-	return filepath.Join(projectsDirectory, transcriptFolderCharacters.ReplaceAllString(worktreePath, "-"))
+// transcriptOf finds the transcript of a session, which Claude Code names
+// after it in the folder of its working directory.
+func transcriptOf(projectsDirectory string, sessionIdentifier string) string {
+	if sessionIdentifier == "" || filepath.Base(sessionIdentifier) != sessionIdentifier {
+		return ""
+	}
+	matches, err := filepath.Glob(filepath.Join(projectsDirectory, "*", sessionIdentifier+".jsonl"))
+	if err != nil || len(matches) == 0 {
+		return ""
+	}
+	return matches[0]
 }
 
-// latestPromptCache reads the latest request among the newest transcripts of
-// a worktree.
-func latestPromptCache(projectsDirectory string, worktreePath string) (PromptCache, bool) {
-	files, _ := filepath.Glob(filepath.Join(transcriptFolder(projectsDirectory, worktreePath), "*.jsonl"))
-	type transcript struct {
-		path     string
-		modified time.Time
-	}
-	transcripts := []transcript{}
-	for _, file := range files {
-		if information, err := os.Stat(file); err == nil {
-			transcripts = append(transcripts, transcript{path: file, modified: information.ModTime()})
-		}
-	}
-	slices.SortFunc(transcripts, func(left transcript, right transcript) int {
-		return right.modified.Compare(left.modified)
-	})
-
-	best, found := PromptCache{}, false
-	for position, file := range transcripts {
-		// A transcript written before the best request found cannot hold a later one.
-		if position >= transcriptsToRead || (found && file.modified.Before(best.LastRequestAt)) {
-			break
-		}
-		if cache, ok := lastRequestOf(file.path, worktreePath); ok && (!found || cache.LastRequestAt.After(best.LastRequestAt)) {
-			best, found = cache, true
-		}
-	}
-	return best, found
-}
-
-// lastRequestOf finds the latest answer of a transcript and the lifetime of
-// the cache it used: one hour when the latest cache write was a one hour one.
-func lastRequestOf(path string, worktreePath string) (PromptCache, bool) {
+// lastRequestOf finds the latest request of a conversation to the model and
+// the lifetime of the cache it used: one hour when the latest cache write was
+// a one hour one. Messages of subagents and messages Claude Code writes
+// itself are left out.
+func lastRequestOf(path string) (PromptCache, bool) {
 	lines := tailLines(path)
-	cache, found := PromptCache{WorktreePath: worktreePath}, false
+	cache, found := PromptCache{}, false
 	lifetime := time.Duration(0)
 	for position := len(lines) - 1; position >= 0 && lifetime == 0; position-- {
 		var entry cacheEntry
 		if json.Unmarshal(lines[position], &entry) != nil || entry.Type != "assistant" || entry.Message.Usage == nil {
 			continue
 		}
-		if entry.Cwd != "" && filepath.Clean(entry.Cwd) != filepath.Clean(worktreePath) {
+		if entry.IsSidechain || entry.Message.Model == syntheticModel {
 			continue
 		}
 		if !found {

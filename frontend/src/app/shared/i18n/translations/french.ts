@@ -667,9 +667,11 @@ export const FRENCH: Record<string, string> = {
   'turn the pull request board on in the settings':
     'activez le tableau des pull requests dans les réglages',
   'connect GitHub or Gitea in the settings': 'connectez GitHub ou Gitea dans les réglages',
-  'Warm prompt cache ({lifetime} min) in {count} workspaces: resuming an agent before it goes cold costs less.':
-    'Cache de prompt chaud ({lifetime} min) dans {count} espaces de travail : reprendre un agent avant qu’il refroidisse coûte moins cher.',
   '< 1 min': '< 1 min',
-  'Warm prompt cache ({lifetime} min) in 1 workspace: resuming its agent before it goes cold costs less.':
-    'Cache de prompt chaud ({lifetime} min) dans 1 espace de travail : reprendre son agent avant qu’il refroidisse coûte moins cher.',
+  'Warm Claude Code prompt caches': 'Caches de prompt Claude Code chauds',
+  '{task}: {minutes} min left': '{task} : encore {minutes} min',
+  '{task}: {minutes} min left, ended — resume it to reuse the cache':
+    '{task} : encore {minutes} min, terminé — reprenez-le pour réutiliser le cache',
+  'Warm prompt cache of this agent ({lifetime} min): its next request reads the conversation from the cache.':
+    'Cache de prompt chaud de cet agent ({lifetime} min) : sa prochaine requête lit la conversation depuis le cache.',
 };

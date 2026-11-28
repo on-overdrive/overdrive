@@ -1,8 +1,13 @@
-import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { Service as UsageService, type PromptCache } from '@backend/features/usage';
 import { inDesktopHost } from '@core/runtime/desktop-host';
 import { onRuntimeEvent } from '@core/runtime/runtime-events';
-import { cachesByProject, type ProjectCache } from './prompt-caches';
+import {
+  cachesByProject,
+  warmAgentCaches,
+  type AgentCache,
+  type ProjectCache,
+} from './prompt-caches';
 import { TasksStore } from './tasks-store';
 
 /** Pause between two readings of the transcripts, which agents write as they go. */
@@ -13,8 +18,9 @@ const TICK_MILLISECONDS = 10_000;
 const EVENT_DELAY_MILLISECONDS = 2_000;
 
 /**
- * Which workspaces still have a warm Claude Code prompt cache, read from the
- * transcripts: resuming an agent there before it expires costs less.
+ * Which Claude Code agents still have a warm prompt cache, one per session
+ * Overdrive ran, read from their transcripts: resuming one before it goes
+ * cold costs less.
  */
 @Injectable({ providedIn: 'root' })
 export class PromptCacheStore {
@@ -23,35 +29,37 @@ export class PromptCacheStore {
   readonly now = signal(Date.now());
   private pendingRead: ReturnType<typeof setTimeout> | undefined;
 
-  /** The worktrees to read, as one string so that a status change does not count. */
-  private readonly worktreePaths = computed(() =>
-    [...new Set(this.tasks.tasks().map((task) => task.worktreePath))]
-      .filter((path) => path !== '')
-      .join('\n'),
-  );
-
-  readonly byProject = computed(() =>
-    cachesByProject(this.tasks.tasks(), this.caches(), this.now()),
+  readonly agents = computed(() => warmAgentCaches(this.tasks.tasks(), this.caches(), this.now()));
+  readonly byProject = computed(() => cachesByProject(this.tasks.tasks(), this.agents()));
+  private readonly byTerminal = computed(
+    () => new Map(this.agents().map((agent) => [agent.terminalId, agent])),
   );
 
   constructor() {
     if (!inDesktopHost()) {
       return;
     }
-    // At launch once the tasks load, then for each new workspace.
-    effect(() => {
-      this.worktreePaths();
-      untracked(() => void this.read());
-    });
+    void this.read();
     setInterval(() => void this.read(), READ_INTERVAL_MILLISECONDS);
     setInterval(() => this.now.set(Date.now()), TICK_MILLISECONDS);
-    // An answer of an agent starts its cache again.
-    onRuntimeEvent('usage:changed', () => this.readSoon());
-    onRuntimeEvent('agent:status-changed', () => this.readSoon());
+    // An answer starts a cache again; a session gets its identifier or ends.
+    for (const event of [
+      'usage:changed',
+      'agent:status-changed',
+      'session:changed',
+      'task:removed',
+    ]) {
+      onRuntimeEvent(event, () => this.readSoon());
+    }
   }
 
-  of(projectId: string): ProjectCache | undefined {
+  ofProject(projectId: string): ProjectCache | undefined {
     return this.byProject().get(projectId);
+  }
+
+  /** The cache of the agent session running, or last run, in a terminal. */
+  ofTerminal(terminalId: string): AgentCache | undefined {
+    return this.byTerminal().get(terminalId);
   }
 
   private readSoon(): void {
@@ -60,14 +68,11 @@ export class PromptCacheStore {
   }
 
   private async read(): Promise<void> {
-    const paths = this.worktreePaths()
-      .split('\n')
-      .filter((path) => path !== '');
     try {
-      this.caches.set(paths.length > 0 ? ((await UsageService.PromptCaches(paths)) ?? []) : []);
+      this.caches.set((await UsageService.PromptCaches()) ?? []);
       this.now.set(Date.now());
     } catch {
-      // Unreadable transcripts only hide the indicator until the next reading.
+      // Unreadable transcripts only hide the indicators until the next reading.
     }
   }
 }
