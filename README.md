@@ -34,6 +34,30 @@ when an agent asks a question or finishes.
 - **Themes and plugins**: light, dark, bundled and user themes, and
   declarative plugins ([themes and plugins](docs/plugins.md)).
 
+## Install
+
+macOS and Linux:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/on-overdrive/overdrive-app/main/install.sh | sh
+```
+
+Windows (PowerShell):
+
+```powershell
+irm https://raw.githubusercontent.com/on-overdrive/overdrive-app/main/install.ps1 | iex
+```
+
+Each [release](https://github.com/on-overdrive/overdrive-app/releases) also
+ships a Windows installer, a macOS disk image and the archives the scripts
+install. `install.sh --help` lists the options, such as `--version` and
+`--uninstall`; `install.ps1` takes `-Version` and `-Uninstall`.
+
+overdrive checks for updates every few hours and shows what a new version
+brings. The update downloads in the background and applies on restart, which
+waits for the running agent sessions and scripts to end. Linux needs GTK 4 and
+WebKitGTK 6.0, and every platform needs git.
+
 ## Development
 
 Requirements: Go 1.26, Node 24, the Wails v3 CLI (`go install github.com/wailsapp/wails/v3/cmd/wails3@latest`).
@@ -43,6 +67,10 @@ wails3 task dev    # run with hot reload
 wails3 task test   # Go and frontend tests
 wails3 task build  # production build in bin/
 ```
+
+To publish a version, describe it under `Unreleased` in `CHANGELOG.md`, then
+run `wails3 task release VERSION=x.y.z`: the tag builds the installers and the
+archives and publishes the release, with that section as its notes.
 
 See [docs/conventions.md](docs/conventions.md) before contributing.
 

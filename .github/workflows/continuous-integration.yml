@@ -38,6 +38,21 @@ jobs:
       - run: npm run build
       - run: npm test -- --watch=false
 
+  installers:
+    name: Install scripts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check the shell installer
+        run: sh -n install.sh && shellcheck install.sh
+      - name: Check the PowerShell installer
+        shell: pwsh
+        run: |
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile(
+            (Resolve-Path install.ps1), [ref]$null, [ref]$errors) | Out-Null
+          if ($errors) { $errors | ForEach-Object { Write-Error $_ }; exit 1 }
+
   cross-compile:
     name: Windows and Linux builds
     runs-on: ubuntu-latest
