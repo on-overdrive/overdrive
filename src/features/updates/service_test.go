@@ -107,7 +107,7 @@ const sampleChangelog = `# Changelog
 
 - Copy as curl.
 
-[0.9.0]: https://github.com/on-overdrive/overdrive-app/compare/v0.8.1...v0.9.0
+[0.9.0]: https://github.com/on-overdrive/overdrive/compare/v0.8.1...v0.9.0
 `
 
 func installableService(controller Controller, changelog ChangelogSource) *Service {
@@ -126,7 +126,7 @@ func availableRelease() *updater.Release {
 		Artifact:    updater.Artifact{Size: 1234},
 		Metadata: map[string]any{
 			releaseTagKey:  "v0.9.0",
-			releasePageKey: "https://github.com/on-overdrive/overdrive-app/releases/tag/v0.9.0",
+			releasePageKey: "https://github.com/on-overdrive/overdrive/releases/tag/v0.9.0",
 		},
 	}
 }

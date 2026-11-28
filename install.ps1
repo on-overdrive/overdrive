@@ -1,6 +1,6 @@
 # overdrive installer for Windows.
 #
-#   irm https://raw.githubusercontent.com/on-overdrive/overdrive-app/main/install.ps1 | iex
+#   irm https://raw.githubusercontent.com/on-overdrive/overdrive/main/install.ps1 | iex
 #
 # It downloads the installer of a release, checks it against the published
 # SHA256SUMS and runs it silently: overdrive lands in
@@ -25,7 +25,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 
-$Repository = 'on-overdrive/overdrive-app'
+$Repository = 'on-overdrive/overdrive'
 $ProductName = 'overdrive'
 $ProcessName = 'overdrive'
 $InstallerAsset = 'overdrive-windows-amd64-installer.exe'

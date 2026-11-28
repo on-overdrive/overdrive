@@ -63,7 +63,7 @@ git merge-base --is-ancestor "$REMOTE/$BRANCH" HEAD ||
 
 PREVIOUS=$(git describe --tags --abbrev=0 --match 'v[0-9]*' 2>/dev/null || true)
 REPOSITORY=$(sed -n 's|^\[Unreleased\]: \(https://github.com/[^/]*/[^/]*\)/.*|\1|p' "$CHANGELOG")
-[ -n "$REPOSITORY" ] || REPOSITORY="https://github.com/on-overdrive/overdrive-app"
+[ -n "$REPOSITORY" ] || REPOSITORY="https://github.com/on-overdrive/overdrive"
 
 # Opens an empty Unreleased section above the new version, and moves the
 # comparison links: Unreleased now starts at the new tag.

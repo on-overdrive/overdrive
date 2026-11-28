@@ -2,7 +2,7 @@
 
 <p align="center">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue"></a>
-  <a href="https://github.com/on-overdrive/overdrive-app/actions/workflows/continuous-integration.yml"><img alt="Continuous integration" src="https://github.com/on-overdrive/overdrive-app/actions/workflows/continuous-integration.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/on-overdrive/overdrive/actions/workflows/continuous-integration.yml"><img alt="Continuous integration" src="https://github.com/on-overdrive/overdrive/actions/workflows/continuous-integration.yml/badge.svg?branch=main"></a>
   <img alt="macOS" src="https://img.shields.io/badge/macOS-supported-000000?logo=apple&logoColor=white">
   <img alt="Linux" src="https://img.shields.io/badge/Linux-supported-FCC624?logo=linux&logoColor=black">
   <img alt="Windows" src="https://img.shields.io/badge/Windows-supported-0078D4">
@@ -57,16 +57,16 @@ when an agent asks a question or finishes.
 macOS and Linux:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/on-overdrive/overdrive-app/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/on-overdrive/overdrive/main/install.sh | sh
 ```
 
 Windows (PowerShell):
 
 ```powershell
-irm https://raw.githubusercontent.com/on-overdrive/overdrive-app/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/on-overdrive/overdrive/main/install.ps1 | iex
 ```
 
-Each [release](https://github.com/on-overdrive/overdrive-app/releases) also
+Each [release](https://github.com/on-overdrive/overdrive/releases) also
 ships a Windows installer, a macOS disk image and the archives the scripts
 install. `install.sh --help` lists the options, such as `--version` and
 `--uninstall`; `install.ps1` takes `-Version` and `-Uninstall`.

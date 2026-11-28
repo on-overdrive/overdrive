@@ -10,7 +10,7 @@ info:
   productIdentifier: "com.clementherve.overdrive" # The unique product identifier
   description: "Local-first cockpit for coding agents" # The application description
   copyright: "(c) 2026, Clement Herve" # Copyright text
-  comments: "https://github.com/on-overdrive/overdrive-app" # Comments
+  comments: "https://github.com/on-overdrive/overdrive" # Comments
   version: "0.1.0" # The application version
   # cfBundleIconName: "appicon" # The macOS icon name in Assets.car icon bundles (optional)
   #                               # Should match the name of your .icon file without the extension

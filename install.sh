@@ -1,7 +1,7 @@
 #!/bin/sh
 # overdrive installer for macOS and Linux.
 #
-#   curl -fsSL https://raw.githubusercontent.com/on-overdrive/overdrive-app/main/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/on-overdrive/overdrive/main/install.sh | sh
 #
 # Environment variables:
 #   OVERDRIVE_VERSION      Version to install, e.g. v1.2.3 (default: latest release).
@@ -12,7 +12,7 @@
 
 set -eu
 
-REPOSITORY="on-overdrive/overdrive-app"
+REPOSITORY="on-overdrive/overdrive"
 APP_NAME="overdrive"
 BINARY_NAME="overdrive"
 VERSION="${OVERDRIVE_VERSION:-}"
@@ -26,7 +26,7 @@ usage() {
 Install overdrive, a local-first cockpit for coding agents, on macOS or Linux.
 
 Usage:
-  curl -fsSL https://raw.githubusercontent.com/on-overdrive/overdrive-app/main/install.sh | sh
+  curl -fsSL https://raw.githubusercontent.com/on-overdrive/overdrive/main/install.sh | sh
   sh install.sh [options]
 
 Options:
@@ -47,7 +47,7 @@ Environment:
   OVERDRIVE_VERSION, OVERDRIVE_INSTALL_DIR, GITHUB_TOKEN
 
 Examples:
-  curl -fsSL https://raw.githubusercontent.com/on-overdrive/overdrive-app/main/install.sh | sh
+  curl -fsSL https://raw.githubusercontent.com/on-overdrive/overdrive/main/install.sh | sh
   curl -fsSL .../install.sh | sh -s -- --version v1.2.3
   sh install.sh --uninstall
 EOF

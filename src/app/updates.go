@@ -10,7 +10,7 @@ import (
 )
 
 // updateRepository publishes the releases the application updates from.
-const updateRepository = "on-overdrive/overdrive-app"
+const updateRepository = "on-overdrive/overdrive"
 
 // configureUpdates connects the update service to the Wails updater and the
 // GitHub releases of the project. The updater runs without its own window:
