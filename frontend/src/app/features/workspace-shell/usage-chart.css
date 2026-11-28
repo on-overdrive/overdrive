@@ -1,0 +1,63 @@
+:host {
+  position: relative;
+  display: block;
+}
+
+svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* Recessive hairlines, solid: dashes are kept for the projection. */
+.grid {
+  stroke: var(--color-border);
+  stroke-width: 1;
+}
+
+.now,
+.crosshair {
+  stroke: var(--color-border-strong);
+  stroke-width: 1;
+}
+
+.usage,
+.projection {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.projection {
+  stroke-dasharray: 4 4;
+  opacity: 0.7;
+}
+
+.axis {
+  fill: var(--color-text-subtle);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.marker {
+  fill: var(--color-accent);
+  stroke: var(--color-surface-raised);
+  stroke-width: 2;
+}
+
+.tooltip {
+  position: absolute;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text-strong);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(-50%, calc(-100% - 8px));
+}

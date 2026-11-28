@@ -8,5 +8,9 @@ export {
 
 export type {
     Account,
-    Snapshot
+    Projection,
+    Snapshot,
+    Tokens,
+    WindowPoint,
+    WindowReport
 } from "./models.js";

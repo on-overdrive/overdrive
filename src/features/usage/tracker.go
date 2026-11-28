@@ -14,10 +14,14 @@ import (
 type Tracker struct {
 	publisher eventbus.Publisher
 	now       func() time.Time
+	settings  SettingsStore
+	// projectsDirectory holds the Claude Code transcripts, read to count tokens.
+	projectsDirectory string
 
 	mutex   sync.RWMutex
 	byAgent map[string]domain.AgentUsage
 	account Account
+	history []Sample
 }
 
 // Account holds the plan limits shared by every Claude Code task.
@@ -27,9 +31,18 @@ type Account struct {
 	UpdatedAt time.Time           `json:"updatedAt"`
 }
 
-// NewTracker returns an empty tracker publishing changes on the bus.
-func NewTracker(publisher eventbus.Publisher) *Tracker {
-	return &Tracker{publisher: publisher, now: time.Now, byAgent: map[string]domain.AgentUsage{}}
+// NewTracker returns a tracker publishing changes on the bus, keeping the
+// history of the plan limits in the settings and counting tokens in the
+// Claude Code transcripts. Both may be absent.
+func NewTracker(publisher eventbus.Publisher, settings SettingsStore, projectsDirectory string) *Tracker {
+	return &Tracker{
+		publisher:         publisher,
+		now:               time.Now,
+		settings:          settings,
+		projectsDirectory: projectsDirectory,
+		byAgent:           map[string]domain.AgentUsage{},
+		history:           loadHistory(settings),
+	}
 }
 
 // RecordStatusLine stores the usage a Claude Code status line reported for
@@ -42,10 +55,27 @@ func (tracker *Tracker) RecordStatusLine(taskID string, agentID string, payload 
 	usage.AgentID = agentID
 	tracker.mutex.Lock()
 	tracker.byAgent[agentID] = usage
+	var history []Sample
 	if usage.FiveHour != nil || usage.SevenDay != nil {
 		tracker.account = Account{FiveHour: usage.FiveHour, SevenDay: usage.SevenDay, UpdatedAt: usage.UpdatedAt}
+		sample := Sample{At: usage.UpdatedAt}
+		if usage.FiveHour != nil {
+			sample.FiveHour = usage.FiveHour.UsedPercentage
+		}
+		if usage.SevenDay != nil {
+			sample.SevenDay = usage.SevenDay.UsedPercentage
+		}
+		if next, added := appendSample(tracker.history, sample); added {
+			tracker.history = next
+			history = append([]Sample(nil), next...)
+		}
 	}
 	tracker.mutex.Unlock()
+	if history != nil && tracker.settings != nil {
+		if encoded, err := json.Marshal(history); err == nil {
+			_ = tracker.settings.Set(historySettingKey, string(encoded))
+		}
+	}
 	tracker.publisher.Publish(domain.EventUsageChanged, usage)
 }
 
@@ -92,4 +122,10 @@ func NewService(tracker *Tracker) *Service {
 // Current returns the usage of every task and the plan limits.
 func (service *Service) Current() Snapshot {
 	return service.tracker.Snapshot()
+}
+
+// Report tells where a plan window, fiveHour or sevenDay, stands and where
+// it is heading at its recent pace.
+func (service *Service) Report(window string) (WindowReport, error) {
+	return service.tracker.Report(window)
 }

@@ -1,0 +1,82 @@
+package usage
+
+import (
+	"time"
+
+	"github.com/overdrive-app/overdrive/src/shared/failures"
+)
+
+// Windows of the Claude plan.
+const (
+	WindowFiveHour = "fiveHour"
+	WindowSevenDay = "sevenDay"
+)
+
+var windowDurations = map[string]time.Duration{
+	WindowFiveHour: 5 * time.Hour,
+	WindowSevenDay: 7 * 24 * time.Hour,
+}
+
+// WindowPoint is the share of a window used at a moment.
+type WindowPoint struct {
+	At         time.Time `json:"at"`
+	Percentage float64   `json:"percentage"`
+}
+
+// WindowReport tells where a plan window stands and where it is heading.
+type WindowReport struct {
+	Window         string        `json:"window"`
+	UsedPercentage float64       `json:"usedPercentage"`
+	StartsAt       time.Time     `json:"startsAt"`
+	ResetsAt       time.Time     `json:"resetsAt"`
+	Points         []WindowPoint `json:"points"`
+	// Projection is nil when the history cannot tell a pace.
+	Projection *Projection `json:"projection"`
+	Tokens     Tokens      `json:"tokens"`
+}
+
+// Report returns where a window stands: its samples since it started, the
+// projection of its pace, and the tokens Claude Code used in it.
+func (tracker *Tracker) Report(window string) (WindowReport, error) {
+	duration, known := windowDurations[window]
+	if !known {
+		return WindowReport{}, failures.New(failures.KindInvalidInput, "unknown usage window "+window)
+	}
+	tracker.mutex.RLock()
+	current := tracker.account.FiveHour
+	if window == WindowSevenDay {
+		current = tracker.account.SevenDay
+	}
+	samples := append([]Sample(nil), tracker.history...)
+	tracker.mutex.RUnlock()
+
+	now := tracker.now()
+	if current == nil || !current.ResetsAt.After(now) {
+		return WindowReport{}, failures.New(failures.KindNotFound, "Claude Code has not reported this limit yet")
+	}
+	startsAt := current.ResetsAt.Add(-duration)
+	report := WindowReport{
+		Window:         window,
+		UsedPercentage: current.UsedPercentage,
+		StartsAt:       startsAt,
+		ResetsAt:       current.ResetsAt,
+		Points:         []WindowPoint{},
+	}
+	var points []point
+	for _, sample := range samples {
+		if sample.At.Before(startsAt) || sample.At.After(now) {
+			continue
+		}
+		percentage := sample.FiveHour
+		if window == WindowSevenDay {
+			percentage = sample.SevenDay
+		}
+		report.Points = append(report.Points, WindowPoint{At: sample.At, Percentage: percentage})
+		points = append(points, point{hours: sample.At.Sub(startsAt).Hours(), percentage: percentage})
+	}
+	report.Projection = project(points, startsAt, current.ResetsAt, now)
+	if tracker.projectsDirectory != "" {
+		report.Tokens = countTokens(tracker.projectsDirectory, startsAt)
+	}
+	return report, nil
+}

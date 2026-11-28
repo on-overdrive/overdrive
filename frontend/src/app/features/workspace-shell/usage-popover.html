@@ -1,0 +1,46 @@
+<header>
+  <span class="title">Claude plan</span>
+  <app-segmented-control [options]="windows" [(value)]="window" />
+</header>
+
+@if (report(); as report) {
+  <div class="hero">
+    <span class="percentage">{{ report.usedPercentage | number: '1.0-0' }}%</span>
+    <span class="used">of the limit used</span>
+  </div>
+
+  <div class="facts">
+    <div class="fact" [class.warning]="forecast().warning">
+      <app-icon [name]="forecast().warning ? 'warning' : 'gauge'" [size]="14" />
+      <span>
+        {{ forecast().text }}
+        @if (pace()) {
+          <span class="subtle">{{ pace() }}</span>
+        }
+      </span>
+    </div>
+    <div class="fact">
+      <app-icon name="history" [size]="14" />
+      <span>Resets at {{ resetText() }}</span>
+    </div>
+    @if (tokens(); as tokens) {
+      <div class="fact">
+        <app-icon name="sparkle" [size]="14" />
+        <span>
+          {{ tokens.total }} tokens in this window
+          <span class="subtle">{{ tokens.details }}</span>
+        </span>
+      </div>
+    }
+  </div>
+
+  <app-usage-chart
+    [points]="report.points ?? []"
+    [projection]="report.projection"
+    [startsAt]="report.startsAt"
+    [resetsAt]="report.resetsAt"
+    [usedPercentage]="report.usedPercentage"
+  />
+} @else {
+  <p class="empty">{{ failure() || 'Reading the usage…' }}</p>
+}
