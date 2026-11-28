@@ -4,11 +4,12 @@ import { inDesktopHost } from '@core/runtime/desktop-host';
 import { AgentsStore } from '@core/workspace/agents-store';
 import { AgentOptionsCard } from './agent-options-card';
 import { CustomAgentSettings } from './custom-agent-settings';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 /** How each built-in agent starts, then the agents the user declares. */
 @Component({
   selector: 'app-agent-settings',
-  imports: [AgentOptionsCard, CustomAgentSettings],
+  imports: [TranslatePipe, AgentOptionsCard, CustomAgentSettings],
   template: `
     @for (agent of builtIn(); track agent.identifier) {
       <app-agent-options-card
@@ -18,8 +19,8 @@ import { CustomAgentSettings } from './custom-agent-settings';
       />
     }
     <section>
-      <h3>Custom agents</h3>
-      <p class="muted">Any other command line agent, run in a terminal.</p>
+      <h3>{{ 'Custom agents' | t }}</h3>
+      <p class="muted">{{ 'Any other command line agent, run in a terminal.' | t }}</p>
       <app-custom-agent-settings />
     </section>
   `,

@@ -6,6 +6,7 @@ import { WorktreeChangesStore } from '@core/workspace/worktree-changes-store';
 import { Icon } from '@shared/icon';
 import { IconButton } from '@shared/icon-button';
 import { SourceControlActions } from './source-control-actions';
+import { I18nStore } from '@shared/i18n/i18n-store';
 
 /** The branch, its upstream, and the fetch, pull and push buttons. */
 @Component({
@@ -18,6 +19,7 @@ export class BranchStatus {
   readonly worktreePath = input.required<string>();
   private readonly actions = inject(SourceControlActions);
   private readonly changes = inject(WorktreeChangesStore);
+  private readonly i18n = inject(I18nStore);
   protected readonly fetches = inject(FetchStore);
   protected readonly status = signal<Status>({
     branch: '',
@@ -44,37 +46,47 @@ export class BranchStatus {
   protected readonly upstreamText = computed(() => {
     const status = this.status();
     if (status.upstreamGone) {
-      return `${status.upstream} is gone`;
+      return this.i18n.t('{upstream} is gone', { upstream: status.upstream });
     }
     if (status.upstream) {
       return status.ahead === 0 && status.behind === 0
-        ? `${status.upstream} · up to date`
+        ? this.i18n.t('{upstream} · up to date', { upstream: status.upstream })
         : status.upstream;
     }
-    return status.canPush ? 'not pushed yet' : 'no remote';
+    return this.i18n.t(status.canPush ? 'not pushed yet' : 'no remote');
   });
 
   protected readonly pushHint = computed(() => {
     const status = this.status();
     if (!status.canPush) {
-      return status.branch ? 'No origin remote to push to' : 'A detached HEAD cannot be pushed';
+      return this.i18n.t(
+        status.branch ? 'No origin remote to push to' : 'A detached HEAD cannot be pushed',
+      );
     }
     if (!this.tracking()) {
-      return 'Push to origin';
+      return this.i18n.t('Push to origin');
     }
     return status.ahead > 0
-      ? `Push ${commits(status.ahead)} to ${status.upstream}`
-      : `Nothing to push: ${status.upstream} has every commit`;
+      ? this.i18n.t('Push {count} commits to {upstream}', {
+          count: status.ahead,
+          upstream: status.upstream,
+        })
+      : this.i18n.t('Nothing to push: {upstream} has every commit', { upstream: status.upstream });
   });
 
   protected readonly pullHint = computed(() => {
     const status = this.status();
     if (!this.tracking()) {
-      return 'The branch has no upstream to pull from';
+      return this.i18n.t('The branch has no upstream to pull from');
     }
     return status.behind > 0
-      ? `Pull ${commits(status.behind)} from ${status.upstream}`
-      : `Nothing to pull from ${status.upstream} since the last fetch`;
+      ? this.i18n.t('Pull {count} commits from {upstream}', {
+          count: status.behind,
+          upstream: status.upstream,
+        })
+      : this.i18n.t('Nothing to pull from {upstream} since the last fetch', {
+          upstream: status.upstream,
+        });
   });
 
   constructor() {
@@ -113,8 +125,4 @@ export class BranchStatus {
       this.status.set(await SourceControlService.Status(worktreePath));
     }
   }
-}
-
-function commits(count: number): string {
-  return count === 1 ? '1 commit' : `${count} commits`;
 }

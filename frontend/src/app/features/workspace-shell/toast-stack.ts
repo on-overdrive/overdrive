@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { ToastStore, type Toast } from '@core/notifications/toast-store';
 import { Icon, type IconName } from '@shared/icon';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 const TONE_ICONS: Record<Toast['tone'], IconName> = {
   information: 'bell',
@@ -11,7 +12,7 @@ const TONE_ICONS: Record<Toast['tone'], IconName> = {
 /** The short messages at the bottom of the window. */
 @Component({
   selector: 'app-toast-stack',
-  imports: [Icon],
+  imports: [TranslatePipe, Icon],
   template: `
     @for (toast of toasts.toasts(); track toast.identifier) {
       <div
@@ -21,14 +22,14 @@ const TONE_ICONS: Record<Toast['tone'], IconName> = {
         (click)="toasts.dismiss(toast.identifier)"
       >
         <app-icon class="tone" [name]="toneIcons[toast.tone]" [size]="14" />
-        <span class="message">{{ toast.message }}</span>
+        <span class="message">{{ toast.message | t }}</span>
         @if (toast.action; as action) {
           <button
             type="button"
             class="action"
             (click)="$event.stopPropagation(); action.run(); toasts.dismiss(toast.identifier)"
           >
-            {{ action.label }}
+            {{ action.label | t }}
           </button>
         }
       </div>

@@ -7,6 +7,7 @@ import { TasksStore } from '@core/workspace/tasks-store';
 import { DialogFrame } from '@shared/dialog-frame';
 import { Icon } from '@shared/icon';
 import { KeyboardHint } from '@shared/keyboard-hint';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 /**
  * Deletes the worktree the user picked, from the task header or the context
@@ -15,7 +16,7 @@ import { KeyboardHint } from '@shared/keyboard-hint';
  */
 @Component({
   selector: 'app-delete-task-dialog',
-  imports: [DialogFrame, Icon, KeyboardHint],
+  imports: [TranslatePipe, DialogFrame, Icon, KeyboardHint],
   templateUrl: './delete-task-dialog.html',
   styleUrl: './delete-task-dialog.css',
   host: {

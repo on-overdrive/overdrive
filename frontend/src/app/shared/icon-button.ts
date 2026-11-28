@@ -1,18 +1,19 @@
 import { Component, input, output } from '@angular/core';
 import { Icon, type IconName } from './icon';
+import { TranslatePipe } from './i18n/translate-pipe';
 
 /** A square button showing only an icon, labelled for assistive technology. */
 @Component({
   selector: 'app-icon-button',
-  imports: [Icon],
+  imports: [TranslatePipe, Icon],
   template: `
     <button
       type="button"
       [class.active]="active()"
       [class.danger]="tone() === 'danger'"
       [disabled]="disabled()"
-      [attr.title]="label()"
-      [attr.aria-label]="label()"
+      [attr.title]="label() | t"
+      [attr.aria-label]="label() | t"
       (click)="pressed.emit($event)"
     >
       <app-icon [name]="icon()" [size]="size()" />

@@ -5,14 +5,15 @@ import { WorkspaceActions } from '@features/projects/workspace-actions';
 import { GlobalRunsStore } from '@features/scripts/global-runs-store';
 import { AttentionPanel } from './attention-panel';
 import { PlanUsage } from './plan-usage';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 /** The bottom line: the task on screen and how many tasks wait for the user. */
 @Component({
   selector: 'app-status-bar',
-  imports: [PlanUsage, AttentionPanel],
+  imports: [TranslatePipe, PlanUsage, AttentionPanel],
   template: `
     @if (tasks.selectedTask(); as task) {
-      <span class="monospace">{{ task.branch || 'preparing…' }}</span>
+      <span class="monospace">{{ task.branch || ('preparing…' | t) }}</span>
       @if (task.providerIdentifier) {
         <span class="separator">·</span>
         <span>{{ agents.displayName(task.providerIdentifier) }}</span>
@@ -22,22 +23,22 @@ import { PlanUsage } from './plan-usage';
     @if (globalRuns.visibleRuns().length > 0 && !globalRuns.open()) {
       <button type="button" class="scripts" (click)="globalRuns.open.set(true)">
         {{
-          globalRuns.runningCount() > 0
-            ? globalRuns.runningCount() +
-              ' script' +
-              (globalRuns.runningCount() > 1 ? 's' : '') +
-              ' running'
-            : 'Scripts'
+          (globalRuns.runningCount() === 0
+            ? 'Scripts'
+            : globalRuns.runningCount() === 1
+              ? '1 script running'
+              : '{count} scripts running'
+          ) | t: { count: globalRuns.runningCount() }
         }}
       </button>
     }
     <app-plan-usage />
     @if (attentionCount() > 0) {
       <button type="button" class="attention" (click)="openAttention()">
-        {{ attentionCount() }} task{{ attentionCount() > 1 ? 's' : '' }} need{{
-          attentionCount() > 1 ? '' : 's'
+        {{
+          (attentionCount() > 1 ? '{count} tasks need you' : '1 task needs you')
+            | t: { count: attentionCount() }
         }}
-        you
       </button>
     }
     @if (attentionOpen()) {

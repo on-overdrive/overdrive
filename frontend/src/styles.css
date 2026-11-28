@@ -391,3 +391,10 @@ textarea {
   cursor: default;
   opacity: 0.5;
 }
+
+/* Terminals, code and diffs read left to right whatever the language. */
+app-terminal-view,
+app-code-editor,
+app-diff-hunk {
+  direction: ltr;
+}

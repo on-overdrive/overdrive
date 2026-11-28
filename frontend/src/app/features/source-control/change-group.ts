@@ -4,11 +4,12 @@ import { DiffFile } from '@shared/diff/diff-file';
 import type { HunkActionKind } from '@shared/diff/hunk-action';
 import { IconButton } from '@shared/icon-button';
 import { SourceControlActions } from './source-control-actions';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 /** The staged or the unstaged changes, with file and hunk actions. */
 @Component({
   selector: 'app-change-group',
-  imports: [DiffFile, IconButton],
+  imports: [TranslatePipe, DiffFile, IconButton],
   templateUrl: './change-group.html',
   styleUrl: './change-group.css',
 })

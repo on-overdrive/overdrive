@@ -1,5 +1,6 @@
 import { Component, input, model } from '@angular/core';
 import { Icon, type IconName } from './icon';
+import { TranslatePipe } from './i18n/translate-pipe';
 
 /** An option of a segmented control. */
 export interface SegmentOption<Value extends string> {
@@ -11,7 +12,7 @@ export interface SegmentOption<Value extends string> {
 /** A compact group of mutually exclusive buttons. */
 @Component({
   selector: 'app-segmented-control',
-  imports: [Icon],
+  imports: [TranslatePipe, Icon],
   template: `
     <div role="radiogroup">
       @for (option of options(); track option.value) {
@@ -24,7 +25,7 @@ export interface SegmentOption<Value extends string> {
           @if (option.icon) {
             <app-icon [name]="option.icon" [size]="14" />
           }
-          {{ option.label }}
+          {{ option.label | t }}
         </button>
       }
     </div>

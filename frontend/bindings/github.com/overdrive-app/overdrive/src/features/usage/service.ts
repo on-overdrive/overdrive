@@ -20,3 +20,11 @@ import * as $models from "./models.js";
 export function Current(): $CancellablePromise<$models.Snapshot> {
     return $Call.ByID(2129027030);
 }
+
+/**
+ * Report tells where a plan window, fiveHour or sevenDay, stands and where
+ * it is heading at its recent pace.
+ */
+export function Report(window: string): $CancellablePromise<$models.WindowReport> {
+    return $Call.ByID(115586455, window);
+}

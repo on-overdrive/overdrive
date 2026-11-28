@@ -4,14 +4,15 @@ import { TerminalView } from '@features/terminal/terminal-view';
 import { Icon } from '@shared/icon';
 import { IconButton } from '@shared/icon-button';
 import { GlobalRunsStore, type GlobalRun } from './global-runs-store';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 /** The panel under the workspace where global scripts run, whatever the workspace on screen. */
 @Component({
   selector: 'app-global-runs-panel',
-  imports: [Icon, IconButton, TerminalView],
+  imports: [TranslatePipe, Icon, IconButton, TerminalView],
   template: `
     <header>
-      <span class="title"><app-icon name="play" [size]="12" /> Scripts</span>
+      <span class="title"><app-icon name="play" [size]="12" /> {{ 'Scripts' | t }}</span>
       <div class="runs" role="tablist">
         @for (run of store.visibleRuns(); track run.terminalId) {
           <button

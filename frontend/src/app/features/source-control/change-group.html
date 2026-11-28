@@ -5,11 +5,11 @@
   @if (changes().length > 0) {
     @if (staged()) {
       <button type="button" class="button ghost small" (click)="actions.unstageFiles(paths())">
-        Unstage all
+        {{ 'Unstage all' | t }}
       </button>
     } @else {
       <button type="button" class="button ghost small" (click)="actions.stageFiles(paths())">
-        Stage all
+        {{ 'Stage all' | t }}
       </button>
     }
   }
@@ -45,5 +45,5 @@
     }
   </app-diff-file>
 } @empty {
-  <p class="empty">Nothing {{ staged() ? 'staged' : 'to stage' }}</p>
+  <p class="empty">{{ (staged() ? 'Nothing staged' : 'Nothing to stage') | t }}</p>
 }

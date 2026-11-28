@@ -155,7 +155,7 @@ func newServicesAt(paths applicationpaths.Paths) (*services, error) {
 			orchestrator.CloseProjectTerminals(project.ProjectID)
 		}
 	})
-	usageTracker := usage.NewTracker(bus)
+	usageTracker := usage.NewTracker(bus, settingsRepository, claudecode.ProjectsDirectory())
 	hookListener.SetUsageSink(usageTracker)
 	activityDetector.SetSink(orchestrator)
 	terminalManager.AddObserver(orchestrator)

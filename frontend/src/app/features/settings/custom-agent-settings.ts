@@ -6,11 +6,12 @@ import { inDesktopHost } from '@core/runtime/desktop-host';
 import { AgentsStore } from '@core/workspace/agents-store';
 import { IconButton } from '@shared/icon-button';
 import { CustomAgentEditor } from './custom-agent-editor';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 /** Declares command line agents without built-in support. */
 @Component({
   selector: 'app-custom-agent-settings',
-  imports: [IconButton, CustomAgentEditor],
+  imports: [TranslatePipe, IconButton, CustomAgentEditor],
   template: `
     <ul>
       @for (definition of definitions(); track definition.identifier; let index = $index) {
@@ -33,7 +34,9 @@ import { CustomAgentEditor } from './custom-agent-editor';
     @if (adding()) {
       <app-custom-agent-editor (saved)="save($event, -1)" (cancelled)="adding.set(false)" />
     } @else {
-      <button type="button" class="button" (click)="adding.set(true)">Add a custom agent</button>
+      <button type="button" class="button" (click)="adding.set(true)">
+        {{ 'Add a custom agent' | t }}
+      </button>
     }
   `,
   styleUrl: './settings-section.css',

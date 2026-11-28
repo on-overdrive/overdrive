@@ -6,6 +6,7 @@ import { DiffFile } from '@shared/diff/diff-file';
 import { EmptyState } from '@shared/empty-state';
 import { IconButton } from '@shared/icon-button';
 import { DiffSummary } from './diff-summary';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 /** Files this collapses by default, to keep long reviews readable. */
 const COLLAPSE_ABOVE_FILE_COUNT = 12;
@@ -15,12 +16,12 @@ const FILTER_ABOVE_FILE_COUNT = 8;
 /** Every change of the task since it left its base branch, for review. */
 @Component({
   selector: 'app-diff-panel',
-  imports: [DiffFile, DiffSummary, EmptyState, IconButton],
+  imports: [TranslatePipe, DiffFile, DiffSummary, EmptyState, IconButton],
   template: `
     <header>
       <div class="heading">
         <span class="title">
-          Against <span class="monospace">{{ baseBranch() }}</span>
+          {{ 'Against' | t }} <span class="monospace">{{ baseBranch() }}</span>
         </span>
         <app-diff-summary [changes]="changes.againstBase()" />
       </div>
@@ -39,8 +40,8 @@ const FILTER_ABOVE_FILE_COUNT = 8;
       <input
         class="text-input filter"
         type="search"
-        placeholder="Filter files"
-        aria-label="Filter files"
+        [placeholder]="'Filter files' | t"
+        [attr.aria-label]="'Filter files' | t"
         [value]="filter()"
         (input)="filter.set($any($event.target).value)"
       />

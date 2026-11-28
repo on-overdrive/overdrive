@@ -1,13 +1,15 @@
 import { Component, inject, input, signal } from '@angular/core';
 import { SourceControlActions } from './source-control-actions';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 /** The commit message and the commit button; Mod+Enter commits. */
 @Component({
   selector: 'app-commit-form',
+  imports: [TranslatePipe],
   template: `
     <textarea
       class="text-area"
-      placeholder="Commit message"
+      [placeholder]="'Commit message' | t"
       rows="3"
       [value]="message()"
       (input)="message.set($any($event.target).value)"
@@ -20,7 +22,10 @@ import { SourceControlActions } from './source-control-actions';
       [disabled]="!canCommit() || committing()"
       (click)="commit()"
     >
-      Commit {{ stagedCount() }} file{{ stagedCount() === 1 ? '' : 's' }}
+      {{
+        (stagedCount() === 1 ? 'Commit 1 file' : 'Commit {count} files')
+          | t: { count: stagedCount() }
+      }}
     </button>
   `,
   styles: `

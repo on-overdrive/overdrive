@@ -1,9 +1,9 @@
-<div class="page" role="dialog" aria-modal="true" aria-label="Settings">
-  <nav aria-label="Settings sections">
-    <h1>Settings</h1>
+<div class="page" role="dialog" aria-modal="true" [attr.aria-label]="'Settings' | t">
+  <nav [attr.aria-label]="'Settings sections' | t">
+    <h1>{{ 'Settings' | t }}</h1>
     @for (group of groups; track group.label) {
       <div class="group">
-        <span class="group-label">{{ group.label }}</span>
+        <span class="group-label">{{ group.label | t }}</span>
         @for (item of group.sections; track item.identifier) {
           <button
             type="button"
@@ -11,13 +11,13 @@
             (click)="current.set(item.identifier)"
           >
             <app-icon [name]="item.icon" [size]="16" />
-            {{ item.label }}
+            {{ item.label | t }}
           </button>
         }
       </div>
     }
     <button type="button" class="leave" (click)="close()">
-      Close <app-keyboard-hint shortcut="Esc" />
+      {{ 'Close' | t }} <app-keyboard-hint shortcut="Esc" />
     </button>
   </nav>
 
@@ -25,8 +25,8 @@
     <div class="column" [class.wide]="section().wide">
       <header>
         <div>
-          <h2>{{ section().label }}</h2>
-          <p>{{ section().description }}</p>
+          <h2>{{ section().label | t }}</h2>
+          <p>{{ section().description | t }}</p>
         </div>
         <app-icon-button icon="close" label="Close the settings" (pressed)="close()" />
       </header>

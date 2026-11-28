@@ -5,11 +5,12 @@ import { BranchStatus } from './branch-status';
 import { ChangeGroup } from './change-group';
 import { CommitForm } from './commit-form';
 import { ReviewCard } from './review-card';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 /** Stage, commit and push the changes of the task on screen. */
 @Component({
   selector: 'app-source-control-panel',
-  imports: [BranchStatus, CommitForm, ChangeGroup, ReviewCard],
+  imports: [TranslatePipe, BranchStatus, CommitForm, ChangeGroup, ReviewCard],
   template: `
     @if (tasks.selectedTask(); as task) {
       <app-branch-status [worktreePath]="task.worktreePath" />
@@ -17,8 +18,8 @@ import { ReviewCard } from './review-card';
         <app-review-card [task]="task" />
       }
       <app-commit-form [stagedCount]="changes.staged().length" />
-      <app-change-group title="Staged" [changes]="changes.staged()" [staged]="true" />
-      <app-change-group title="Changes" [changes]="changes.unstaged()" [staged]="false" />
+      <app-change-group [title]="'Staged' | t" [changes]="changes.staged()" [staged]="true" />
+      <app-change-group [title]="'Changes' | t" [changes]="changes.unstaged()" [staged]="false" />
     }
   `,
   styles: `

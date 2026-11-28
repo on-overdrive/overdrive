@@ -10,6 +10,7 @@ import { ContextMenuStore, type MenuItem } from '@core/dialogs/context-menu-stor
 import { PromptStore } from '@core/dialogs/prompt-store';
 import { ToastStore } from '@core/notifications/toast-store';
 import { WorktreeChangesStore } from '@core/workspace/worktree-changes-store';
+import { I18nStore } from '@shared/i18n/i18n-store';
 
 const SHORT_HASH_LENGTH = 7;
 
@@ -21,6 +22,7 @@ export class CommitMenu {
   private readonly prompts = inject(PromptStore);
   private readonly toasts = inject(ToastStore);
   private readonly changes = inject(WorktreeChangesStore);
+  private readonly i18n = inject(I18nStore);
 
   /** Opens the menu; changed runs after an action that moved the history. */
   open(event: MouseEvent, commit: Commit, worktreePath: string, changed: () => void): void {
@@ -36,17 +38,17 @@ export class CommitMenu {
     const branches: MenuItem[] = references
       .filter((reference) => reference.kind === ReferenceKind.ReferenceKindBranch)
       .map((reference) => ({
-        label: `Check out ${reference.name}`,
+        label: this.i18n.t('Check out {name}', { name: reference.name }),
         icon: 'branch',
         run: act(
           () => SourceControlService.CheckoutBranch(worktreePath, reference.name),
-          `Switched to ${reference.name}`,
+          this.i18n.t('Switched to {name}', { name: reference.name }),
         ),
       }));
     const tags: MenuItem[] = references
       .filter((reference) => reference.kind === ReferenceKind.ReferenceKindTag)
       .map((reference) => ({
-        label: `Delete tag ${reference.name}`,
+        label: this.i18n.t('Delete tag {name}', { name: reference.name }),
         icon: 'trash',
         tone: 'danger',
         run: () => void this.deleteTag(worktreePath, reference.name, changed),
@@ -75,7 +77,10 @@ export class CommitMenu {
         label: 'Cherry-pick onto this branch',
         icon: 'check',
         disabled: isHead,
-        run: act(() => SourceControlService.CherryPick(request), `Picked ${short}`),
+        run: act(
+          () => SourceControlService.CherryPick(request),
+          this.i18n.t('Picked {commit}', { commit: short }),
+        ),
       },
       {
         label: 'Revert this commit…',
@@ -91,7 +96,7 @@ export class CommitMenu {
     changed: () => void,
   ): Promise<void> {
     const confirmed = await this.confirmations.ask({
-      title: `Check out ${short}?`,
+      title: this.i18n.t('Check out {commit}?', { commit: short }),
       message:
         'The worktree leaves its branch for a detached HEAD: new commits belong to no branch until you create one.',
       confirmLabel: 'Check out',
@@ -100,7 +105,7 @@ export class CommitMenu {
     if (confirmed) {
       await this.run(
         () => SourceControlService.CheckoutCommit(request),
-        `Checked out ${short}`,
+        this.i18n.t('Checked out {commit}', { commit: short }),
         changed,
       );
     }
@@ -126,14 +131,14 @@ export class CommitMenu {
         kind === 'branch'
           ? SourceControlService.CreateBranch(named)
           : SourceControlService.CreateTag(named),
-      `Created ${kind} ${name}`,
+      this.i18n.t(kind === 'branch' ? 'Created branch {name}' : 'Created tag {name}', { name }),
       changed,
     );
   }
 
   private async deleteTag(worktreePath: string, name: string, changed: () => void): Promise<void> {
     const confirmed = await this.confirmations.ask({
-      title: `Delete tag ${name}?`,
+      title: this.i18n.t('Delete tag {name}?', { name }),
       message: 'The tag is removed from this repository; a pushed tag stays on the remote.',
       confirmLabel: 'Delete',
       tone: 'danger',
@@ -141,7 +146,7 @@ export class CommitMenu {
     if (confirmed) {
       await this.run(
         () => SourceControlService.DeleteTag(worktreePath, name),
-        `Deleted ${name}`,
+        this.i18n.t('Deleted {name}', { name }),
         changed,
       );
     }
@@ -153,13 +158,17 @@ export class CommitMenu {
     changed: () => void,
   ): Promise<void> {
     const confirmed = await this.confirmations.ask({
-      title: `Revert ${short}?`,
+      title: this.i18n.t('Revert {commit}?', { commit: short }),
       message: 'A new commit undoes its changes on the branch of the worktree.',
       confirmLabel: 'Revert',
       tone: 'primary',
     });
     if (confirmed) {
-      await this.run(() => SourceControlService.Revert(request), `Reverted ${short}`, changed);
+      await this.run(
+        () => SourceControlService.Revert(request),
+        this.i18n.t('Reverted {commit}', { commit: short }),
+        changed,
+      );
     }
   }
 

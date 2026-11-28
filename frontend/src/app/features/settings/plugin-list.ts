@@ -5,15 +5,17 @@ import { inDesktopHost } from '@core/runtime/desktop-host';
 import { AgentsStore } from '@core/workspace/agents-store';
 import { IconButton } from '@shared/icon-button';
 import { PluginListItem } from './plugin-list-item';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 /** The installed plugins, enabled or not. */
 @Component({
   selector: 'app-plugin-list',
-  imports: [PluginListItem, IconButton],
+  imports: [TranslatePipe, PluginListItem, IconButton],
   template: `
     <div class="heading">
       <p class="muted">
-        Folders with a <span class="monospace">plugin.json</span> manifest. Plugins run no code.
+        {{ 'Folders with a' | t }} <span class="monospace">plugin.json</span>
+        {{ 'manifest. Plugins run no code.' | t }}
       </p>
       <app-icon-button icon="refresh" label="Reload the plugins" (pressed)="reload()" />
     </div>
@@ -21,11 +23,11 @@ import { PluginListItem } from './plugin-list-item';
       @for (plugin of plugins(); track plugin.identifier) {
         <app-plugin-list-item [plugin]="plugin" (toggled)="setEnabled(plugin, $event)" />
       } @empty {
-        <p class="muted">No plugin installed.</p>
+        <p class="muted">{{ 'No plugin installed.' | t }}</p>
       }
     </div>
     <p class="field-hint">
-      Plugins folder: <span class="monospace">{{ directory() }}</span>
+      {{ 'Plugins folder:' | t }} <span class="monospace">{{ directory() }}</span>
     </p>
   `,
   styleUrl: './settings-section.css',

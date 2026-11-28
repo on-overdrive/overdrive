@@ -5,6 +5,14 @@
       role="tab"
       tabindex="0"
       [attr.aria-selected]="tab.id === activeTabId()"
+      draggable="true"
+      [class.drop-before]="drag.isIndicated(tab, 'before')"
+      [class.drop-after]="drag.isIndicated(tab, 'after')"
+      [class.drop-into]="drag.isIndicated(tab, 'into')"
+      (dragstart)="drag.startDrag($event, tab)"
+      (dragend)="drag.endDrag()"
+      (dragover)="drag.hoverTab($event, tab)"
+      (drop)="drag.dropOnTab($event, tab)"
       (click)="select(tab)"
       (keydown.enter)="select(tab)"
     >
@@ -15,7 +23,12 @@
         <app-icon name="terminal" [size]="14" />
       }
       <span class="title">{{ titleOf(tab) }}</span>
-      <button type="button" class="close" aria-label="Close the tab" (click)="close(tab, $event)">
+      <button
+        type="button"
+        class="close"
+        [attr.aria-label]="'Close the tab' | t"
+        (click)="close(tab, $event)"
+      >
         <app-icon name="close" [size]="12" />
       </button>
     </div>

@@ -14,7 +14,11 @@ import { AgentsStore } from '@core/workspace/agents-store';
 import { AgentLauncherOverlay } from './agent-launcher-overlay';
 import { LayoutsStore } from './layouts-store';
 import { PaneHeader } from './pane-header';
+import { PaneDropZone } from './pane-drop-zone';
+import { LayoutDragStore } from './layout-drag-store';
+import type { DropEdge } from './drag-operations';
 import { TerminalStatesStore } from './terminal-states-store';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 /** A ring that fades out, drawn over the terminal, around a pane the user asked to see. */
 const REVEAL_FLASH: Keyframe[] = [
@@ -26,7 +30,7 @@ const REVEAL_FLASH_MILLISECONDS = 900;
 /** One pane of the layout: its header and its terminal. */
 @Component({
   selector: 'app-layout-pane',
-  imports: [PaneHeader, TerminalView, AgentLauncherOverlay],
+  imports: [TranslatePipe, PaneHeader, TerminalView, AgentLauncherOverlay, PaneDropZone],
   templateUrl: './layout-pane.html',
   styleUrl: './layout-pane.css',
   host: { '[class.focused]': 'focused()', '(focusin)': 'focus()', '(pointerdown)': 'focus()' },
@@ -40,6 +44,7 @@ export class LayoutPane {
   private readonly tasks = inject(TasksStore);
   private readonly toasts = inject(ToastStore);
   private readonly agents = inject(AgentsStore);
+  protected readonly drags = inject(LayoutDragStore);
 
   protected readonly paneId = computed(() => this.node().paneId ?? '');
   protected readonly role = computed(() => this.node().role ?? TerminalRole.TerminalRoleShell);
@@ -96,6 +101,35 @@ export class LayoutPane {
         });
       }
     });
+  }
+
+  /** What a drag over this pane would do: move a pane here, or merge a tab. */
+  protected readonly dropTarget = computed<'pane' | 'tab' | undefined>(() => {
+    const drag = this.drags.dragging();
+    if (!drag || drag.taskId !== this.task().id) {
+      return undefined;
+    }
+    if (drag.kind === 'pane') {
+      return drag.id === this.paneId() ? undefined : 'pane';
+    }
+    return drag.id === this.layouts.tabOf(this.task().id, this.paneId()) ? undefined : 'tab';
+  });
+
+  protected startDrag(event: DragEvent): void {
+    this.drags.start(event, { kind: 'pane', taskId: this.task().id, id: this.paneId() });
+  }
+
+  protected drop(edge: DropEdge): void {
+    const drag = this.drags.dragging();
+    this.drags.end();
+    if (!drag) {
+      return;
+    }
+    if (drag.kind === 'pane') {
+      this.layouts.movePane(this.task().id, drag.id, this.paneId(), edge);
+    } else if (edge !== 'center') {
+      this.layouts.mergeTab(this.task().id, drag.id, this.paneId(), edge);
+    }
   }
 
   protected focus(): void {

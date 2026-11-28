@@ -6,6 +6,7 @@ import {
 } from '@backend/features/sourcecontrol';
 import { inDesktopHost } from '@core/runtime/desktop-host';
 import { readFailure } from '@core/runtime/failure';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 const SHORT_HASH_LENGTH = 7;
 const LANE_WIDTH = 12;
@@ -14,7 +15,7 @@ const LANE_COLORS = ['var(--color-accent)', '#6b9ff0', '#e5a23a', '#c678dd', '#e
 /** The expanded card of a commit: message, author, date, references and files. */
 @Component({
   selector: 'app-commit-details',
-  imports: [DatePipe],
+  imports: [TranslatePipe, DatePipe],
   template: `
     <div class="lanes" [style.width.px]="lanes() * laneWidth" aria-hidden="true">
       @for (lane of continuingLanes(); track lane) {
@@ -30,16 +31,16 @@ const LANE_COLORS = ['var(--color-accent)', '#6b9ff0', '#e5a23a', '#c678dd', '#e
           <p class="body">{{ body() }}</p>
         }
         <dl>
-          <dt>Author</dt>
+          <dt>{{ 'Author' | t }}</dt>
           <dd>
             {{ details.author }} <span class="muted">&lt;{{ details.authorEmail }}&gt;</span>
           </dd>
-          <dt>Date</dt>
+          <dt>{{ 'Date' | t }}</dt>
           <dd>{{ details.timestamp * 1000 | date: 'EEE d MMM y, HH:mm' }}</dd>
-          <dt>Commit</dt>
+          <dt>{{ 'Commit' | t }}</dt>
           <dd class="monospace">{{ details.hash }}</dd>
           @if ((details.parents ?? []).length > 0) {
-            <dt>{{ (details.parents ?? []).length > 1 ? 'Parents' : 'Parent' }}</dt>
+            <dt>{{ ((details.parents ?? []).length > 1 ? 'Parents' : 'Parent') | t }}</dt>
             <dd class="monospace">
               @for (parent of details.parents; track parent) {
                 <span>{{ parent.slice(0, shortHashLength) }} </span>
@@ -47,7 +48,7 @@ const LANE_COLORS = ['var(--color-accent)', '#6b9ff0', '#e5a23a', '#c678dd', '#e
             </dd>
           }
           @if ((details.references ?? []).length > 0) {
-            <dt>Refs</dt>
+            <dt>{{ 'Refs' | t }}</dt>
             <dd class="references">
               @for (reference of details.references; track reference.name) {
                 <span class="reference" [attr.data-kind]="reference.kind">{{
@@ -69,7 +70,7 @@ const LANE_COLORS = ['var(--color-accent)', '#6b9ff0', '#e5a23a', '#c678dd', '#e
               <span class="name">{{ nameOf(file.path) }}</span>
               <span class="directory">{{ directoryOf(file.path) }}</span>
               @if (file.binary) {
-                <span class="counts muted">binary</span>
+                <span class="counts muted">{{ 'binary' | t }}</span>
               } @else {
                 <span class="counts">
                   <span class="additions">+{{ file.additions }}</span>
@@ -82,7 +83,7 @@ const LANE_COLORS = ['var(--color-accent)', '#6b9ff0', '#e5a23a', '#c678dd', '#e
       } @else if (failure()) {
         <p class="failure">{{ failure() }}</p>
       } @else {
-        <p class="muted">Loading…</p>
+        <p class="muted">{{ 'Loading…' | t }}</p>
       }
     </div>
   `,

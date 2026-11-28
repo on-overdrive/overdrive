@@ -18,12 +18,12 @@
 @if (!collapsed()) {
   <div class="body">
     @if (change().binary) {
-      <p class="note">Binary file</p>
+      <p class="note">{{ 'Binary file' | t }}</p>
     } @else {
       @for (hunk of change().hunks; track $index; let index = $index) {
         <app-diff-hunk [hunk]="hunk" [actions]="actionsForHunks()" (acted)="act($event, index)" />
       } @empty {
-        <p class="note">No content change</p>
+        <p class="note">{{ 'No content change' | t }}</p>
       }
     }
   </div>

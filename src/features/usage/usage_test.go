@@ -43,7 +43,7 @@ func TestStatusLineWithoutRateLimits(t *testing.T) {
 }
 
 func TestSnapshotDropsWindowsPastTheirReset(t *testing.T) {
-	tracker := NewTracker(discardingPublisher{})
+	tracker := NewTracker(discardingPublisher{}, nil, "")
 	tracker.now = func() time.Time { return time.Unix(1000, 0) }
 	tracker.RecordStatusLine("task", "task:agent", []byte(samplePayload))
 

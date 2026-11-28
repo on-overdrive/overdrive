@@ -15,9 +15,66 @@ export interface Account {
 }
 
 /**
+ * Projection extends the usage of a window at its recent pace.
+ */
+export interface Projection {
+    /**
+     * RatePerHour is the share of the limit used per hour, from a linear
+     * regression over the samples of the window.
+     */
+    "ratePerHour": number;
+
+    /**
+     * LimitAt is when the limit would be reached, nil when not before the reset.
+     */
+    "limitAt": string | null;
+
+    /**
+     * PercentageAtReset is the share expected when the window resets, capped at 100.
+     */
+    "percentageAtReset": number;
+}
+
+/**
  * Snapshot is the usage known now.
  */
 export interface Snapshot {
     "tasks": domain$0.AgentUsage[] | null;
     "account": Account;
+}
+
+/**
+ * Tokens counts the tokens Claude Code used in a window, by kind.
+ */
+export interface Tokens {
+    "input": number;
+    "output": number;
+    "cacheCreation": number;
+    "cacheRead": number;
+    "total": number;
+}
+
+/**
+ * WindowPoint is the share of a window used at a moment.
+ */
+export interface WindowPoint {
+    "at": string;
+    "percentage": number;
+}
+
+/**
+ * WindowReport tells where a plan window stands and where it is heading.
+ */
+export interface WindowReport {
+    "window": string;
+    "usedPercentage": number;
+    "startsAt": string;
+    "resetsAt": string;
+    "points": WindowPoint[] | null;
+
+    /**
+     * Projection is nil when the history cannot tell a pace.
+     */
+    "projection": Projection | null;
+    "tokens": Tokens;
 }

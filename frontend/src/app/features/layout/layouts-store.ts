@@ -10,6 +10,7 @@ import {
 import { Service as LayoutsService } from '@backend/features/layouts';
 import { inDesktopHost } from '@core/runtime/desktop-host';
 import { onRuntimeEvent } from '@core/runtime/runtime-events';
+import { mergeTab, movePane, movePaneToTab, moveTab, type DropEdge } from './drag-operations';
 import { paneNode, panesOf, replaceAtPath, resizeSplit, splitPane } from './layout-operations';
 import {
   activePanes,
@@ -188,6 +189,44 @@ export class LayoutsStore {
     const split = path.reduce<LayoutNode>((node, index) => (node.children ?? [])[index], root);
     const ratios = resizeSplit(split.ratios ?? [], boundaryIndex, delta);
     this.updateActiveRoot(taskId, replaceAtPath(root, path, { ...split, ratios }));
+  }
+
+  /** Moves a pane beside another of its tab, or swaps them on its centre. */
+  movePane(taskId: string, paneId: string, targetPaneId: string, edge: DropEdge): void {
+    const root = this.activeRoot(taskId);
+    if (root) {
+      this.updateActiveRoot(taskId, movePane(root, paneId, targetPaneId, edge));
+      this.focus(taskId, paneId);
+    }
+  }
+
+  /** Moves the panes of a tab beside a pane of the tab on screen. */
+  mergeTab(
+    taskId: string,
+    tabId: string,
+    targetPaneId: string,
+    edge: Exclude<DropEdge, 'center'>,
+  ): void {
+    const layout = this.layouts()[taskId];
+    if (layout) {
+      this.setLayout(taskId, mergeTab(layout, tabId, targetPaneId, edge));
+    }
+  }
+
+  moveTab(taskId: string, tabId: string, targetTabId: string, after: boolean): void {
+    const layout = this.layouts()[taskId];
+    if (layout) {
+      this.setLayout(taskId, moveTab(layout, tabId, targetTabId, after));
+    }
+  }
+
+  /** Moves a pane to another tab, or to a new tab without one. */
+  movePaneToTab(taskId: string, paneId: string, targetTabId?: string): void {
+    const layout = this.layouts()[taskId];
+    if (layout) {
+      this.setLayout(taskId, movePaneToTab(layout, paneId, targetTabId, crypto.randomUUID()));
+      this.focus(taskId, paneId);
+    }
   }
 
   focus(taskId: string, paneId: string): void {

@@ -3,6 +3,7 @@ import { FileChangeStatus, type FileChange } from '@backend/domain';
 import { Icon } from '@shared/icon';
 import { DiffHunk } from './diff-hunk';
 import type { HunkAction, HunkActionKind } from './hunk-action';
+import { TranslatePipe } from '../i18n/translate-pipe';
 
 const STATUS_LETTERS: Record<string, string> = {
   [FileChangeStatus.FileChangeStatusAdded]: 'A',
@@ -15,7 +16,7 @@ const STATUS_LETTERS: Record<string, string> = {
 /** The diff of one file, collapsible, with its hunks. */
 @Component({
   selector: 'app-diff-file',
-  imports: [Icon, DiffHunk],
+  imports: [TranslatePipe, Icon, DiffHunk],
   templateUrl: './diff-file.html',
   styleUrl: './diff-file.css',
 })

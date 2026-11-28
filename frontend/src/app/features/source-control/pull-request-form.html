@@ -1,19 +1,19 @@
 <input
   class="text-input"
-  aria-label="Pull request title"
+  [attr.aria-label]="'Pull request title' | t"
   autofocus
   [value]="title()"
   (input)="title.set($any($event.target).value)"
 />
 <textarea
   class="text-area"
-  placeholder="What changes, and why"
+  [placeholder]="'What changes, and why' | t"
   rows="4"
   [value]="body()"
   (input)="body.set($any($event.target).value)"
 ></textarea>
 <div class="row">
-  <span class="field-label">Into</span>
+  <span class="field-label">{{ 'Into' | t }}</span>
   <app-combobox
     label="Base branch"
     [monospace]="true"
@@ -29,12 +29,14 @@
       [checked]="draft()"
       (change)="draft.set($any($event.target).checked)"
     />
-    Draft
+    {{ 'Draft' | t }}
   </label>
   <span class="spacer"></span>
-  <button type="button" class="button small ghost" (click)="cancelled.emit()">Cancel</button>
+  <button type="button" class="button small ghost" (click)="cancelled.emit()">
+    {{ 'Cancel' | t }}
+  </button>
   <button type="button" class="button small primary" [disabled]="!canSubmit()" (click)="submit()">
-    {{ submitting() ? 'Opening…' : 'Open pull request' }}
+    {{ (submitting() ? 'Opening…' : 'Open pull request') | t }}
   </button>
 </div>
 @if (failure()) {

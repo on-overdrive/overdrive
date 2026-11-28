@@ -2,17 +2,21 @@ import { Component, computed, input } from '@angular/core';
 import type { Review } from '@backend/features/reviews';
 import { buildLook, pullRequestLook, worstBuildStatus } from './review-states';
 import { Icon } from './icon';
+import { TranslatePipe } from './i18n/translate-pipe';
 
 /** The pull request and the builds of a branch, as two small marks. */
 @Component({
   selector: 'app-review-indicator',
-  imports: [Icon],
+  imports: [TranslatePipe, Icon],
   template: `
     @if (pullRequest(); as pullRequest) {
       <span
         class="mark"
         [style.color]="pullRequest.look.color"
-        [title]="pullRequest.look.label + ' pull request #' + pullRequest.number"
+        [title]="
+          '{state} pull request #{number}'
+            | t: { state: (pullRequest.look.label | t), number: pullRequest.number }
+        "
       >
         <app-icon [name]="pullRequest.look.icon" [size]="12" />
         <span class="number">#{{ pullRequest.number }}</span>

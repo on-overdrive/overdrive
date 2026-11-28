@@ -3,7 +3,7 @@
   <app-sidebar />
   <app-resize-handle
     class="sidebar-handle"
-    label="Resize the sidebar"
+    [label]="'Resize the sidebar' | t"
     (moved)="panels.resizeSidebar($event)"
     (reset)="panels.resetSidebar()"
   />
@@ -13,7 +13,7 @@
   <div class="side">
     <app-resize-handle
       class="side-handle"
-      label="Resize the side panel"
+      [label]="'Resize the side panel' | t"
       (moved)="panels.resizeSidePanel($event)"
       (reset)="panels.resetSidePanel()"
     />

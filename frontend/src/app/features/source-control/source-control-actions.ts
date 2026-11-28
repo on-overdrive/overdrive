@@ -8,6 +8,7 @@ import { ToastStore } from '@core/notifications/toast-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { WorktreeChangesStore } from '@core/workspace/worktree-changes-store';
 import type { HunkAction } from '@shared/diff/hunk-action';
+import { I18nStore } from '@shared/i18n/i18n-store';
 
 /** Stages, discards, commits, pushes and pulls the changes of the task on screen. */
 @Injectable({ providedIn: 'root' })
@@ -18,6 +19,7 @@ export class SourceControlActions {
   private readonly toasts = inject(ToastStore);
   private readonly reviews = inject(ReviewsStore);
   private readonly fetches = inject(FetchStore);
+  private readonly i18n = inject(I18nStore);
 
   async stageFiles(paths: string[]): Promise<void> {
     await this.run((worktree) => SourceControlService.StageFiles(worktree, paths));
@@ -31,8 +33,8 @@ export class SourceControlActions {
     const confirmed = await this.confirmations.ask({
       title:
         paths.length === 1
-          ? `Discard the changes of ${paths[0]}?`
-          : `Discard the changes of ${paths.length} files?`,
+          ? this.i18n.t('Discard the changes of {path}?', { path: paths[0] })
+          : this.i18n.t('Discard the changes of {count} files?', { count: paths.length }),
       message: 'Unstaged changes are lost and new files are deleted. This cannot be undone.',
       confirmLabel: 'Discard',
       tone: 'danger',
@@ -46,7 +48,9 @@ export class SourceControlActions {
     if (action.kind === 'discard') {
       const confirmed = await this.confirmations.ask({
         title: 'Discard this hunk?',
-        message: `The change in ${action.path} is lost. This cannot be undone.`,
+        message: this.i18n.t('The change in {path} is lost. This cannot be undone.', {
+          path: action.path,
+        }),
         confirmLabel: 'Discard',
         tone: 'danger',
       });
@@ -70,7 +74,7 @@ export class SourceControlActions {
   async commit(message: string): Promise<boolean> {
     return this.run(async (worktree) => {
       const hash = await SourceControlService.Commit(worktree, message);
-      this.toasts.show(`Committed ${hash.slice(0, 7)}`, 'success');
+      this.toasts.show(this.i18n.t('Committed {hash}', { hash: hash.slice(0, 7) }), 'success');
     });
   }
 

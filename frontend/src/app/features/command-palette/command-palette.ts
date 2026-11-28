@@ -10,6 +10,7 @@ import { taskStatusLabel } from '@features/tasks/task-status-label';
 import { filterEntries, type PaletteEntry } from './palette-entries';
 import { PaletteResult } from './palette-result';
 import { Autofocus } from '@shared/autofocus';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 /** Prefix that limits the palette to the scripts. */
 const SCRIPTS_PREFIX = '>';
@@ -20,7 +21,7 @@ const SCRIPTS_PREFIX = '>';
  */
 @Component({
   selector: 'app-command-palette',
-  imports: [PaletteResult, Autofocus],
+  imports: [TranslatePipe, PaletteResult, Autofocus],
   templateUrl: './command-palette.html',
   styleUrl: './command-palette.css',
   host: { '(document:keydown.escape)': 'close()' },

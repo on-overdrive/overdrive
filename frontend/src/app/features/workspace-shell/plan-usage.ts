@@ -1,37 +1,82 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { UsageStore } from '@core/workspace/usage-store';
 import { timeUntil } from '@shared/time-until';
 import { UsageMeter } from '@shared/usage-meter';
+import { UsagePopover, type UsageWindowName } from './usage-popover';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 /** The five hour and seven day limits of the Claude plan, when known. */
 @Component({
   selector: 'app-plan-usage',
-  imports: [UsageMeter],
+  imports: [TranslatePipe, UsageMeter, UsagePopover],
   template: `
     @if (usage.currentFiveHour(); as window) {
-      <app-usage-meter
-        label="5h"
-        [percentage]="window.usedPercentage"
-        [detail]="'Claude five hour limit, resets in ' + resetIn(window.resetsAt)"
-      />
+      <button
+        type="button"
+        class="meter"
+        [attr.aria-expanded]="openWindow() === 'fiveHour'"
+        (click)="toggle('fiveHour')"
+      >
+        <app-usage-meter
+          label="5h"
+          [percentage]="window.usedPercentage"
+          [detail]="
+            'Claude five hour limit, resets in {duration}'
+              | t: { duration: resetIn(window.resetsAt) }
+          "
+        />
+      </button>
     }
     @if (usage.currentSevenDay(); as window) {
-      <app-usage-meter
-        label="7d"
-        [percentage]="window.usedPercentage"
-        [detail]="'Claude weekly limit, resets in ' + resetIn(window.resetsAt)"
+      <button
+        type="button"
+        class="meter"
+        [attr.aria-expanded]="openWindow() === 'sevenDay'"
+        (click)="toggle('sevenDay')"
+      >
+        <app-usage-meter
+          label="7d"
+          [percentage]="window.usedPercentage"
+          [detail]="
+            'Claude weekly limit, resets in {duration}' | t: { duration: resetIn(window.resetsAt) }
+          "
+        />
+      </button>
+    }
+    @if (openWindow(); as window) {
+      <app-usage-popover
+        [window]="window"
+        (windowChange)="openWindow.set($event)"
+        (closed)="openWindow.set(undefined)"
       />
     }
   `,
   styles: `
     :host {
+      position: relative;
       display: inline-flex;
-      gap: var(--space-6);
+      gap: var(--space-3);
+    }
+    .meter {
+      padding: var(--space-1) var(--space-3);
+      border: none;
+      border-radius: var(--radius-sm);
+      background: none;
+      cursor: pointer;
+    }
+    .meter:hover,
+    .meter[aria-expanded='true'] {
+      background: var(--color-hover);
     }
   `,
 })
 export class PlanUsage {
   protected readonly usage = inject(UsageStore);
+  protected readonly openWindow = signal<UsageWindowName | undefined>(undefined);
+
+  protected toggle(window: UsageWindowName): void {
+    this.openWindow.update((open) => (open === window ? undefined : window));
+  }
 
   protected resetIn(resetsAt: string): string {
     return timeUntil(resetsAt);

@@ -5,13 +5,14 @@ import { SelectionStore } from '@core/workspace/selection-store';
 import { AVATAR_PALETTE, defaultAvatarColor, defaultAvatarLetter } from '@shared/avatar-colors';
 import { DialogFrame } from '@shared/dialog-frame';
 import { ProjectAvatar } from '@shared/project-avatar';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 const MAXIMUM_LETTERS = 2;
 
 /** Chooses the color and the letters of a project avatar. */
 @Component({
   selector: 'app-project-avatar-dialog',
-  imports: [DialogFrame, ProjectAvatar],
+  imports: [TranslatePipe, DialogFrame, ProjectAvatar],
   templateUrl: './project-avatar-dialog.html',
   styleUrl: './project-avatar-dialog.css',
 })

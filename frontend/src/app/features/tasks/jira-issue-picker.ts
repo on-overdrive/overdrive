@@ -4,6 +4,7 @@ import { JiraStore } from '@core/integrations/jira-store';
 import { readFailure } from '@core/runtime/failure';
 import { Autofocus } from '@shared/autofocus';
 import { Icon } from '@shared/icon';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 const SEARCH_DELAY_MILLISECONDS = 250;
 const POPOVER_WIDTH_PIXELS = 460;
@@ -16,7 +17,7 @@ const WINDOW_MARGIN_PIXELS = 8;
  */
 @Component({
   selector: 'app-jira-issue-picker',
-  imports: [Autofocus, Icon],
+  imports: [TranslatePipe, Autofocus, Icon],
   template: `
     <button
       type="button"
@@ -24,14 +25,14 @@ const WINDOW_MARGIN_PIXELS = 8;
       [attr.aria-expanded]="open()"
       (click)="toggle($event)"
     >
-      <app-icon name="search" [size]="12" /> Pick a Jira issue
+      <app-icon name="search" [size]="12" /> {{ 'Pick a Jira issue' | t }}
     </button>
     @if (open()) {
       <div class="backdrop" (click)="close()"></div>
       <div
         class="popover"
         role="dialog"
-        aria-label="Pick a Jira issue"
+        [attr.aria-label]="'Pick a Jira issue' | t"
         [style.left.px]="position().left"
         [style.top.px]="position().top"
         [style.width.px]="popoverWidth"
@@ -41,7 +42,7 @@ const WINDOW_MARGIN_PIXELS = 8;
           autofocus
           role="combobox"
           aria-expanded="true"
-          placeholder="Search by key or words — empty lists your open issues"
+          [placeholder]="'Search by key or words — empty lists your open issues' | t"
           [value]="query()"
           (input)="search($any($event.target).value)"
           (keydown)="navigate($event)"

@@ -1,12 +1,14 @@
 import { Component, input, model } from '@angular/core';
 import type { Available } from '@backend/features/agents';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 /** Chooses the agent of a new task among the known providers. */
 @Component({
   selector: 'app-agent-picker',
+  imports: [TranslatePipe],
   template: `
     <fieldset>
-      <legend class="field-label">Agent</legend>
+      <legend class="field-label">{{ 'Agent' | t }}</legend>
       <div class="options">
         @for (provider of providers(); track provider.identifier) {
           <label

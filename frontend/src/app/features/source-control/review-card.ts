@@ -9,13 +9,15 @@ import { IconButton } from '@shared/icon-button';
 import { pullRequestLook } from '@shared/review-states';
 import { BuildRow } from './build-row';
 import { PullRequestForm } from './pull-request-form';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
+import { I18nStore } from '@shared/i18n/i18n-store';
 
 const FORGE_NAMES: Record<string, string> = { github: 'GitHub', gitea: 'Gitea' };
 
 /** Where the branch stands: its pull request, opened from here, and its builds. */
 @Component({
   selector: 'app-review-card',
-  imports: [Icon, IconButton, BuildRow, PullRequestForm],
+  imports: [TranslatePipe, Icon, IconButton, BuildRow, PullRequestForm],
   host: { '[hidden]': 'withoutRemote()' },
   templateUrl: './review-card.html',
   styleUrl: './review-card.css',
@@ -23,6 +25,7 @@ const FORGE_NAMES: Record<string, string> = { github: 'GitHub', gitea: 'Gitea' }
 export class ReviewCard {
   readonly task = input.required<Task>();
   protected readonly reviews = inject(ReviewsStore);
+  private readonly i18n = inject(I18nStore);
   private readonly panels = inject(PanelsStore);
   private readonly toasts = inject(ToastStore);
   protected readonly composing = signal(false);
@@ -59,8 +62,10 @@ export class ReviewCard {
   protected readonly hint = computed(() => {
     const host = this.review()?.repository.host;
     return !this.reviews.anyConnected() || !host
-      ? 'Connect GitHub, Gitea or Jenkins to follow the pull request and the builds of this branch.'
-      : `${host} is not connected, and the project has no Jenkins job.`;
+      ? this.i18n.t(
+          'Connect GitHub, Gitea or Jenkins to follow the pull request and the builds of this branch.',
+        )
+      : this.i18n.t('{host} is not connected, and the project has no Jenkins job.', { host });
   });
 
   protected refresh(): void {

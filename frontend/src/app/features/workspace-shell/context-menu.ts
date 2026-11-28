@@ -1,6 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { ContextMenuStore, type MenuItem } from '@core/dialogs/context-menu-store';
 import { Icon } from '@shared/icon';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 const MENU_WIDTH_PIXELS = 240;
 const WINDOW_MARGIN_PIXELS = 8;
@@ -8,7 +9,7 @@ const WINDOW_MARGIN_PIXELS = 8;
 /** The open context menu; a click outside or Escape closes it. */
 @Component({
   selector: 'app-context-menu',
-  imports: [Icon],
+  imports: [TranslatePipe, Icon],
   template: `
     @if (store.menu(); as menu) {
       <div
@@ -31,9 +32,9 @@ const WINDOW_MARGIN_PIXELS = 8;
                   <app-icon [name]="item.icon" [size]="15" />
                 }
               </span>
-              <span class="label">{{ item.label }}</span>
+              <span class="label">{{ item.label | t }}</span>
               @if (item.hint) {
-                <span class="hint">{{ item.hint }}</span>
+                <span class="hint">{{ item.hint | t }}</span>
               }
             </button>
           } @else {

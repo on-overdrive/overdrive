@@ -1,42 +1,53 @@
-import { computed, Injectable, signal } from '@angular/core';
+import { computed, effect, Injectable, signal } from '@angular/core';
 import type { ITheme } from '@xterm/xterm';
 import { terminalPaletteFor } from './terminal-palettes';
 import type { Appearance, AppearancePreference, ThemeDefinition } from './theme-definition';
 
 const PREFERENCE_STORAGE_KEY = 'overdrive.appearance';
-const CUSTOM_THEME_STORAGE_KEY = 'overdrive.custom-theme';
+const THEME_STORAGE_KEYS: Record<Appearance, string> = {
+  light: 'overdrive.theme.light',
+  dark: 'overdrive.theme.dark',
+};
+/** The single custom theme remembered by earlier versions. */
+const LEGACY_THEME_STORAGE_KEY = 'overdrive.custom-theme';
 const DARK_MEDIA_QUERY = '(prefers-color-scheme: dark)';
 
 /**
  * Applies the chosen appearance through a `data-theme` attribute on the
  * document, which the design tokens read, and overlays the tokens of a custom
- * theme. The choice is remembered on this computer.
+ * theme. One theme is remembered for each appearance, so going back to dark
+ * brings back the dark theme the user chose. The choices stay on this computer.
  */
 @Injectable({ providedIn: 'root' })
 export class ThemeStore {
   readonly preference = signal<AppearancePreference>(readPreference());
   readonly customThemes = signal<ThemeDefinition[]>([]);
-  readonly customThemeIdentifier = signal<string>(readStoredValue(CUSTOM_THEME_STORAGE_KEY));
+  /** The theme chosen for each appearance; empty for the default one. */
+  readonly chosenThemes = signal<Record<Appearance, string>>({
+    light: readStoredValue(THEME_STORAGE_KEYS.light),
+    dark: readStoredValue(THEME_STORAGE_KEYS.dark),
+  });
 
   private readonly systemPrefersDark = signal(
     window.matchMedia?.(DARK_MEDIA_QUERY).matches ?? false,
   );
   private appliedTokenNames: string[] = [];
 
-  readonly customTheme = computed(() =>
-    this.customThemes().find((theme) => theme.identifier === this.customThemeIdentifier()),
-  );
-
+  /** The appearance on screen: the preference, or the system's. */
   readonly appearance = computed<Appearance>(() => {
-    const custom = this.customTheme();
-    if (custom) {
-      return custom.appearance;
-    }
     const preference = this.preference();
     if (preference === 'system') {
       return this.systemPrefersDark() ? 'dark' : 'light';
     }
     return preference;
+  });
+
+  readonly customTheme = computed(() => {
+    const appearance = this.appearance();
+    const identifier = this.chosenThemes()[appearance];
+    return this.customThemes().find(
+      (theme) => theme.identifier === identifier && theme.appearance === appearance,
+    );
   });
 
   readonly terminalTheme = computed<ITheme>(() => ({
@@ -48,26 +59,30 @@ export class ThemeStore {
     window.matchMedia?.(DARK_MEDIA_QUERY).addEventListener('change', (event) => {
       this.systemPrefersDark.set(event.matches);
     });
-    this.apply();
+    // Follows the preference, the chosen themes and the system alike.
+    effect(() => this.apply(this.appearance(), this.customTheme()));
   }
 
   setPreference(preference: AppearancePreference): void {
     this.preference.set(preference);
-    this.customThemeIdentifier.set('');
     storeValue(PREFERENCE_STORAGE_KEY, preference);
-    storeValue(CUSTOM_THEME_STORAGE_KEY, '');
-    this.apply();
   }
 
-  setCustomTheme(identifier: string): void {
-    this.customThemeIdentifier.set(identifier);
-    storeValue(CUSTOM_THEME_STORAGE_KEY, identifier);
-    this.apply();
+  /**
+   * Chooses the theme of an appearance, empty for its default, and shows it:
+   * the appearance switches to it unless the system already gives it.
+   */
+  chooseTheme(appearance: Appearance, identifier: string): void {
+    this.chosenThemes.update((chosen) => ({ ...chosen, [appearance]: identifier }));
+    storeValue(THEME_STORAGE_KEYS[appearance], identifier);
+    if (this.appearance() !== appearance) {
+      this.setPreference(appearance);
+    }
   }
 
   setCustomThemes(themes: ThemeDefinition[]): void {
     this.customThemes.set(themes);
-    this.apply();
+    this.adoptLegacyTheme(themes);
   }
 
   /** Cycles light, dark and system, for the keyboard shortcut. */
@@ -77,17 +92,26 @@ export class ThemeStore {
     this.setPreference(next);
   }
 
-  private apply(): void {
-    const root = document.documentElement;
-    const custom = this.customTheme();
-    const preference = this.preference();
+  /** Files the theme of earlier versions under its appearance, once. */
+  private adoptLegacyTheme(themes: ThemeDefinition[]): void {
+    const legacy = readStoredValue(LEGACY_THEME_STORAGE_KEY);
+    const theme = themes.find((candidate) => candidate.identifier === legacy);
+    if (!theme) {
+      return;
+    }
+    if (!this.chosenThemes()[theme.appearance]) {
+      this.chosenThemes.update((chosen) => ({ ...chosen, [theme.appearance]: theme.identifier }));
+      storeValue(THEME_STORAGE_KEYS[theme.appearance], theme.identifier);
+    }
+    storeValue(LEGACY_THEME_STORAGE_KEY, '');
+  }
 
-    if (custom) {
-      root.dataset['theme'] = custom.appearance;
-    } else if (preference === 'system') {
+  private apply(appearance: Appearance, custom: ThemeDefinition | undefined): void {
+    const root = document.documentElement;
+    if (this.preference() === 'system' && !custom) {
       delete root.dataset['theme'];
     } else {
-      root.dataset['theme'] = preference;
+      root.dataset['theme'] = appearance;
     }
 
     for (const name of this.appliedTokenNames) {

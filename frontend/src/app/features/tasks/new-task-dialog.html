@@ -1,12 +1,16 @@
 @if (project(); as project) {
-  <app-dialog-frame [title]="'New task in ' + project.name" [width]="600" (closed)="close()">
+  <app-dialog-frame
+    [title]="'New task in {project}' | t: { project: project.name }"
+    [width]="600"
+    (closed)="close()"
+  >
     <form id="new-task" (submit)="$event.preventDefault(); submit()">
       <div class="field">
         <input
           class="text-input title"
           autofocus
-          aria-label="What should the agent do?"
-          placeholder="What should the agent do?"
+          [attr.aria-label]="'What should the agent do?' | t"
+          [placeholder]="'What should the agent do?' | t"
           [value]="title()"
           (input)="changeTitle($any($event.target))"
         />
@@ -26,26 +30,28 @@
             } @else if (jiraFailure()) {
               <span class="failed">{{ jiraFailure() }}</span>
             } @else if (jira.connected()) {
-              <span>Looking it up in Jira…</span>
+              <span>{{ 'Looking it up in Jira…' | t }}</span>
             } @else {
-              <span>Jira issue: the branch and the agent get its key.</span>
+              <span>{{ 'Jira issue: the branch and the agent get its key.' | t }}</span>
             }
           </span>
         } @else if (jira.connected()) {
           <div class="jira-row">
-            <span class="field-hint">Start with a Jira key, paste a Jira link, or</span>
+            <span class="field-hint">{{ 'Start with a Jira key, paste a Jira link, or' | t }}</span>
             <app-jira-issue-picker (picked)="pickIssue($event)" />
           </div>
         } @else {
           <span class="field-hint">
-            Start with a Jira key, or paste a Jira link. Connect Jira in the settings to search your
-            issues.
+            {{
+              'Start with a Jira key, or paste a Jira link. Connect Jira in the settings to search your issues.'
+                | t
+            }}
           </span>
         }
       </div>
 
       <div class="field">
-        <span class="field-label">Branch</span>
+        <span class="field-label">{{ 'Branch' | t }}</span>
         @if (useExistingBranch()) {
           <app-combobox
             label="Existing branch"
@@ -55,22 +61,22 @@
             [(value)]="existingBranch"
           />
           <span class="field-hint">
-            The worktree checks out this branch.
+            {{ 'The worktree checks out this branch.' | t }}
             <button type="button" class="link" (click)="useExistingBranch.set(false)">
-              Create a new branch instead
+              {{ 'Create a new branch instead' | t }}
             </button>
           </span>
         } @else {
           <div class="branch-row">
             <input
               class="text-input monospace branch-name"
-              aria-label="New branch"
+              [attr.aria-label]="'New branch' | t"
               spellcheck="false"
               [placeholder]="branchPrefix() + 'branch-name'"
               [value]="branchName()"
               (input)="editBranchName($any($event.target).value)"
             />
-            <span class="from">from</span>
+            <span class="from">{{ 'from' | t }}</span>
             <app-combobox
               class="start-point"
               label="Start from"
@@ -82,9 +88,9 @@
             />
           </div>
           <span class="field-hint">
-            Named after the task until you edit it.
+            {{ 'Named after the task until you edit it.' | t }}
             <button type="button" class="link" (click)="useExistingBranch.set(true)">
-              Use an existing branch
+              {{ 'Use an existing branch' | t }}
             </button>
           </span>
         }
@@ -92,19 +98,19 @@
 
       @if (showContext()) {
         <label class="field">
-          <span class="field-label">Issue</span>
+          <span class="field-label">{{ 'Issue' | t }}</span>
           <textarea
             class="text-area"
-            placeholder="Paste the issue or the bug report"
+            [placeholder]="'Paste the issue or the bug report' | t"
             [value]="issueDescription()"
             (input)="issueDescription.set($any($event.target).value)"
           ></textarea>
         </label>
         <label class="field">
-          <span class="field-label">Notes for the agent</span>
+          <span class="field-label">{{ 'Notes for the agent' | t }}</span>
           <textarea
             class="text-area"
-            placeholder="Constraints, hints, files to look at"
+            [placeholder]="'Constraints, hints, files to look at' | t"
             [value]="notes()"
             (input)="notes.set($any($event.target).value)"
           ></textarea>
@@ -116,14 +122,19 @@
           (click)="showContext.set(true)"
         >
           <app-icon name="plus" [size]="12" />
-          Issue details or notes
+          {{ 'Issue details or notes' | t }}
         </button>
       }
     </form>
 
     <ng-container dialog-footer>
       <div class="choices">
-        <button type="button" class="chip" title="Agent of the task" (click)="chooseAgent($event)">
+        <button
+          type="button"
+          class="chip"
+          [title]="'Agent of the task' | t"
+          (click)="chooseAgent($event)"
+        >
           <app-agent-icon [provider]="providerIdentifier()" [size]="14" />
           {{ agents.displayName(providerIdentifier()) || 'Choose an agent' }}
           <app-icon name="chevronDown" [size]="10" />
@@ -132,7 +143,7 @@
           <button
             type="button"
             class="chip"
-            title="Context profile"
+            [title]="'Context profile' | t"
             (click)="chooseProfile($event)"
           >
             <app-icon name="context" [size]="14" />
@@ -141,9 +152,9 @@
           </button>
         }
       </div>
-      <button type="button" class="button" (click)="close()">Cancel</button>
+      <button type="button" class="button" (click)="close()">{{ 'Cancel' | t }}</button>
       <button type="submit" form="new-task" class="button primary" [disabled]="!canSubmit()">
-        {{ submitting() ? 'Creating…' : 'Create task' }}
+        {{ (submitting() ? 'Creating…' : 'Create task') | t }}
         <app-keyboard-hint shortcut="Mod+Enter" />
       </button>
     </ng-container>

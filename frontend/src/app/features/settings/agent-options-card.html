@@ -2,16 +2,20 @@
   <app-agent-icon [provider]="agent().identifier" [size]="22" />
   <span class="title">{{ agent().displayName }}</span>
   @if (saved()) {
-    <span class="saved">Saved</span>
+    <span class="saved">{{ 'Saved' | t }}</span>
   }
   <span class="status" [class.missing]="!agent().installed">
-    {{ agent().installed ? 'Installed' : 'Not installed' }}
+    {{ (agent().installed ? 'Installed' : 'Not installed') | t }}
   </span>
 </header>
 
 <div class="section">
-  <span class="field-label">Mode</span>
-  <div class="modes" role="radiogroup" [attr.aria-label]="'Mode of ' + agent().displayName">
+  <span class="field-label">{{ 'Mode' | t }}</span>
+  <div
+    class="modes"
+    role="radiogroup"
+    [attr.aria-label]="'Mode of {agent}' | t: { agent: agent().displayName }"
+  >
     @for (mode of modes(); track mode.identifier) {
       <button
         type="button"
@@ -21,8 +25,8 @@
         [attr.aria-checked]="mode.identifier === this.mode()"
         (click)="chooseMode(mode.identifier)"
       >
-        <span class="mode-label">{{ mode.label }}</span>
-        <span class="mode-description">{{ mode.description }}</span>
+        <span class="mode-label">{{ mode.label | t }}</span>
+        <span class="mode-description">{{ mode.description | t }}</span>
       </button>
     }
   </div>
@@ -30,7 +34,7 @@
 
 <div class="row">
   <label class="section">
-    <span class="field-label">Model</span>
+    <span class="field-label">{{ 'Model' | t }}</span>
     <app-combobox
       label="Model"
       placeholder="The default of the agent"
@@ -41,10 +45,10 @@
     />
   </label>
   <div class="section grow">
-    <span class="field-label">More flags</span>
+    <span class="field-label">{{ 'More flags' | t }}</span>
     <app-flag-input
-      placeholder="Type - for suggestions"
-      [label]="'More flags for ' + agent().displayName"
+      [placeholder]="'Type - for suggestions' | t"
+      [label]="'More flags for {agent}' | t: { agent: agent().displayName }"
       [flags]="catalog().flags ?? []"
       [value]="extraArguments()"
       (valueChange)="changeExtraArguments($event)"
@@ -52,4 +56,4 @@
   </div>
 </div>
 
-<code class="preview" title="The command the agent starts with">{{ preview() }}</code>
+<code class="preview" [title]="'The command the agent starts with' | t">{{ preview() }}</code>

@@ -9,6 +9,7 @@ import {
   type ConnectionState,
   type Connector,
 } from './connection-card';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 const JENKINS_FIELDS: ConnectionFields = {
   icon: 'build',
@@ -24,12 +25,12 @@ const JENKINS_FIELDS: ConnectionFields = {
 /** Connects Jenkins and names the job that builds each project. */
 @Component({
   selector: 'app-jenkins-settings',
-  imports: [ConnectionCard, ProjectAvatar],
+  imports: [TranslatePipe, ConnectionCard, ProjectAvatar],
   template: `
     <app-connection-card [fields]="fields" [state]="state()" [connector]="connector" />
     @if (projects.visible().length > 0) {
       <section>
-        <h3 class="card-title">Jobs</h3>
+        <h3 class="card-title">{{ 'Jobs' | t }}</h3>
         <div class="card">
           @for (project of projects.visible(); track project.id) {
             <label class="row">
@@ -46,7 +47,7 @@ const JENKINS_FIELDS: ConnectionFields = {
                 class="text-input monospace"
                 spellcheck="false"
                 placeholder="team/api"
-                [attr.aria-label]="'Jenkins job of ' + project.name"
+                [attr.aria-label]="'Jenkins job of {project}' | t: { project: project.name }"
                 [value]="jobs()[project.id] ?? ''"
                 (keydown.enter)="$any($event.target).blur()"
                 (change)="saveJob(project.id, $any($event.target).value)"

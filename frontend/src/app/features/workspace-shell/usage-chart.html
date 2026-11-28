@@ -1,0 +1,56 @@
+<svg
+  #svg
+  role="img"
+  [attr.viewBox]="'0 0 ' + width + ' ' + height"
+  [attr.aria-label]="summary()"
+  (pointermove)="hover($event, svg)"
+  (pointerleave)="hovered.set(undefined)"
+>
+  @for (line of grid(); track line.percentage) {
+    <line
+      class="grid"
+      [attr.x1]="padding.left"
+      [attr.x2]="width - padding.right"
+      [attr.y1]="line.y"
+      [attr.y2]="line.y"
+    />
+    <text class="axis" [attr.x]="padding.left - 6" [attr.y]="line.y + 3" text-anchor="end">
+      {{ line.percentage }}%
+    </text>
+  }
+  <line
+    class="now"
+    [attr.x1]="nowX()"
+    [attr.x2]="nowX()"
+    [attr.y1]="padding.top"
+    [attr.y2]="height - padding.bottom"
+  />
+  @if (projectionLine()) {
+    <path class="projection" [attr.d]="projectionLine()" />
+  }
+  <path class="usage" [attr.d]="line()" />
+  @for (label of axisLabels(); track label.text) {
+    <text class="axis" [attr.x]="label.x" [attr.y]="height - 6" [attr.text-anchor]="label.anchor">
+      {{ label.text }}
+    </text>
+  }
+  @if (hovered(); as point) {
+    <line
+      class="crosshair"
+      [attr.x1]="point.x"
+      [attr.x2]="point.x"
+      [attr.y1]="padding.top"
+      [attr.y2]="height - padding.bottom"
+    />
+    <circle class="marker" [attr.cx]="point.x" [attr.cy]="point.y" r="4" />
+  }
+</svg>
+@if (hovered(); as point) {
+  <span
+    class="tooltip"
+    [style.left.%]="(point.x / width) * 100"
+    [style.top.%]="(point.y / height) * 100"
+  >
+    {{ tooltipOf(point) }}
+  </span>
+}

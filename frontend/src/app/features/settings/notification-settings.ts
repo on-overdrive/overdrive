@@ -1,17 +1,19 @@
 import { Component, signal } from '@angular/core';
 import { Service as NotificationsService } from '@backend/features/notifications';
 import { inDesktopHost } from '@core/runtime/desktop-host';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 /** Turns the native notifications on or off. */
 @Component({
   selector: 'app-notification-settings',
+  imports: [TranslatePipe],
   template: `
     <div class="card">
       <label class="row">
         <span class="row-text">
-          <span class="row-label">Agent notifications</span>
+          <span class="row-label">{{ 'Agent notifications' | t }}</span>
           <span class="row-hint">
-            A question, a finished turn or a failure, unless you are looking at it.
+            {{ 'A question, a finished turn or a failure, unless you are looking at it.' | t }}
           </span>
         </span>
         <input

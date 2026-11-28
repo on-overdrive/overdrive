@@ -16,6 +16,7 @@ import { PluginList } from './plugin-list';
 import { ProfileSettings } from './profile-settings';
 import { ScriptSettings } from './script-settings';
 import { WorktreeHookSettings } from './worktree-hook-settings';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 type SettingsSection =
   | 'general'
@@ -135,6 +136,7 @@ const SECTIONS = GROUPS.flatMap((group) => group.sections);
 @Component({
   selector: 'app-settings-dialog',
   imports: [
+    TranslatePipe,
     Icon,
     IconButton,
     KeyboardHint,

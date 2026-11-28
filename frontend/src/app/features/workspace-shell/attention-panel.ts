@@ -7,16 +7,17 @@ import { WorkspaceActions } from '@features/projects/workspace-actions';
 import { taskStatusLabel } from '@features/tasks/task-status-label';
 import { ProjectAvatar } from '@shared/project-avatar';
 import { StatusDot } from '@shared/status-dot';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 /** The tasks waiting for the user, above the status bar. */
 @Component({
   selector: 'app-attention-panel',
-  imports: [ProjectAvatar, StatusDot],
+  imports: [TranslatePipe, ProjectAvatar, StatusDot],
   host: { '(document:keydown.escape)': 'closed.emit()' },
   template: `
     <div class="backdrop" (click)="closed.emit()"></div>
-    <section class="panel" role="dialog" aria-label="Tasks that need you">
-      <header>Tasks that need you</header>
+    <section class="panel" role="dialog" [attr.aria-label]="'Tasks that need you' | t">
+      <header>{{ 'Tasks that need you' | t }}</header>
       <ul>
         @for (task of tasks.needingAttention(); track task.id) {
           @if (projects.find(task.projectId); as project) {

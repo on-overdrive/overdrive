@@ -13,11 +13,12 @@ import { Icon } from '@shared/icon';
 import { ProjectAvatar } from '@shared/project-avatar';
 import { ReviewIndicator } from '@shared/review-indicator';
 import { StatusDot } from '@shared/status-dot';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 /** One change: a branch and its workspace in each project. */
 @Component({
   selector: 'app-branch-group-card',
-  imports: [Icon, ProjectAvatar, StatusDot, ReviewIndicator],
+  imports: [TranslatePipe, Icon, ProjectAvatar, StatusDot, ReviewIndicator],
   host: { '[style.--group-color]': 'color()' },
   template: `
     <button
@@ -33,7 +34,10 @@ import { StatusDot } from '@shared/status-dot';
       }
       <span class="branch monospace" [title]="group().branch">{{ group().branch }}</span>
       <span class="count">
-        {{ group().projectCount }} project{{ group().projectCount > 1 ? 's' : '' }}
+        {{
+          (group().projectCount > 1 ? '{count} projects' : '1 project')
+            | t: { count: group().projectCount }
+        }}
       </span>
     </button>
     @if (expanded()) {

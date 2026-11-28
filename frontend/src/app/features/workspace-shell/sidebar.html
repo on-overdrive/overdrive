@@ -21,9 +21,11 @@
       >
         <div class="actions">
           <button type="button" class="button primary small" (click)="actions.openFolder()">
-            Open a folder
+            {{ 'Open a folder' | t }}
           </button>
-          <button type="button" class="button small" (click)="openAddMenu($event)">Clone…</button>
+          <button type="button" class="button small" (click)="openAddMenu($event)">
+            {{ 'Clone…' | t }}
+          </button>
         </div>
       </app-empty-state>
     }

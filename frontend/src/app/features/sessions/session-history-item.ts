@@ -1,8 +1,8 @@
-import { DatePipe } from '@angular/common';
-import { Component, computed, input, output } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 import type { AgentSession } from '@backend/domain';
 import { AgentIcon } from '@shared/agent-icon';
 import { IconButton } from '@shared/icon-button';
+import { I18nStore } from '@shared/i18n/i18n-store';
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -12,12 +12,12 @@ const STOPPED_EXIT_CODE = -1;
 /** One run of an agent: when, how long, how it ended, and what to do with it. */
 @Component({
   selector: 'app-session-history-item',
-  imports: [DatePipe, AgentIcon, IconButton],
+  imports: [AgentIcon, IconButton],
   template: `
     <app-agent-icon class="agent" [provider]="session().providerIdentifier" [size]="16" />
     <div class="text">
       <div class="when">
-        <span>{{ session().startedAt | date: 'MMM d, HH:mm' }}</span>
+        <span>{{ startedAt() }}</span>
         @if (duration()) {
           <span class="duration">{{ duration() }}</span>
         }
@@ -120,19 +120,28 @@ export class SessionHistoryItem {
     }
     return session.exitCode === 0 ? 'ended' : 'failed';
   });
+  private readonly i18n = inject(I18nStore);
+  protected readonly startedAt = computed(() =>
+    new Date(this.session().startedAt).toLocaleString(this.i18n.language(), {
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    }),
+  );
   protected readonly outcomeLabel = computed(() => {
-    const resumable = this.session().providerSessionIdentifier ? ', can resume' : '';
+    const resumable = this.session().providerSessionIdentifier ? this.i18n.t(', can resume') : '';
     switch (this.outcome()) {
       case 'running':
-        return 'Running';
+        return this.i18n.t('Running');
       case 'failed':
-        return `Failed, exit ${this.session().exitCode}`;
+        return this.i18n.t('Failed, exit {code}', { code: this.session().exitCode ?? '' });
       case 'stopped':
-        return `Stopped${resumable}`;
+        return this.i18n.t('Stopped') + resumable;
       case 'interrupted':
-        return `Cut short when Overdrive quit${resumable}`;
+        return this.i18n.t('Cut short when Overdrive quit') + resumable;
       default:
-        return `Ended${resumable}`;
+        return this.i18n.t('Ended') + resumable;
     }
   });
   /** "12m" or "1h 05m" for a finished session. */

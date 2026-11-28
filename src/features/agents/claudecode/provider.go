@@ -29,10 +29,12 @@ type Provider struct {
 // New returns the Claude Code provider reading transcripts from the Claude
 // Code configuration folder.
 func New() *Provider {
-	return &Provider{projectsDirectory: defaultProjectsDirectory()}
+	return &Provider{projectsDirectory: ProjectsDirectory()}
 }
 
-func defaultProjectsDirectory() string {
+// ProjectsDirectory is where Claude Code keeps its transcripts: one folder
+// per working directory, one file per session.
+func ProjectsDirectory() string {
 	if configurationDirectory := os.Getenv("CLAUDE_CONFIG_DIR"); configurationDirectory != "" {
 		return filepath.Join(configurationDirectory, "projects")
 	}

@@ -17,7 +17,7 @@ const APPEARANCE_OPTIONS: SegmentOption<AppearancePreference>[] = [
   template: `
     <app-segmented-control
       [options]="options"
-      [value]="themeStore.customThemeIdentifier() ? 'system' : themeStore.preference()"
+      [value]="themeStore.preference()"
       (valueChange)="themeStore.setPreference($event)"
     />
     <app-theme-picker />

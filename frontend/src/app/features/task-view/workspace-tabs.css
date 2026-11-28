@@ -82,3 +82,36 @@
   flex: none;
   margin-left: auto;
 }
+
+/* Drag and drop: a bar where a tab lands, a ring where a pane joins a tab. */
+.tab {
+  position: relative;
+}
+
+.tab.drop-before::before,
+.tab.drop-after::after {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--color-accent);
+  content: '';
+}
+
+.tab.drop-before::before {
+  left: -3px;
+}
+
+.tab.drop-after::after {
+  right: -3px;
+}
+
+.tab.drop-into {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+
+:host(.new-tab-target) {
+  box-shadow: inset 0 -2px 0 var(--color-accent);
+}

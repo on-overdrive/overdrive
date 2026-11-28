@@ -1,5 +1,6 @@
 import { Component, input, output } from '@angular/core';
 import { IconButton } from './icon-button';
+import { TranslatePipe } from './i18n/translate-pipe';
 
 /**
  * A modal panel over a dimmed backdrop. Escape and a click on the backdrop
@@ -7,7 +8,7 @@ import { IconButton } from './icon-button';
  */
 @Component({
   selector: 'app-dialog-frame',
-  imports: [IconButton],
+  imports: [TranslatePipe, IconButton],
   host: { '(document:keydown.escape)': 'closeOnEscape($event)' },
   template: `
     <div class="backdrop" (click)="closed.emit()"></div>
@@ -15,11 +16,11 @@ import { IconButton } from './icon-button';
       class="panel"
       role="dialog"
       aria-modal="true"
-      [attr.aria-label]="title()"
+      [attr.aria-label]="title() | t"
       [style.width.px]="width()"
     >
       <header>
-        <h2>{{ title() }}</h2>
+        <h2>{{ title() | t }}</h2>
         <app-icon-button icon="close" label="Close" (pressed)="closed.emit()" />
       </header>
       <div class="content"><ng-content /></div>
