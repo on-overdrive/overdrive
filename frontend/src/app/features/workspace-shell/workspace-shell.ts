@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { AttentionReporter } from '@core/workspace/attention-reporter';
 import { PanelsStore } from '@core/workspace/panels-store';
 import { SelectionStore } from '@core/workspace/selection-store';
+import { FetchStore } from '@core/workspace/fetch-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { WindowChrome } from '@core/runtime/window-chrome';
 import { ThemeLoader } from '@core/theme/theme-loader';
@@ -74,6 +75,8 @@ export class WorkspaceShell {
     inject(ThemeLoader);
     inject(WindowChrome);
     inject(AttentionReporter);
+    // Fetches the remotes every few minutes from launch.
+    inject(FetchStore);
     inject(WorkspaceCommands).register();
 
     // A click on a notification goes to the agent that raised it.

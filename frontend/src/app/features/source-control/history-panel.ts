@@ -2,6 +2,7 @@ import { Component, computed, effect, inject, signal, untracked } from '@angular
 import { Service as SourceControlService, type Commit } from '@backend/features/sourcecontrol';
 import { readFailure } from '@core/runtime/failure';
 import { inDesktopHost } from '@core/runtime/desktop-host';
+import { FetchStore } from '@core/workspace/fetch-store';
 import { ProjectsStore } from '@core/workspace/projects-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { WorktreeChangesStore } from '@core/workspace/worktree-changes-store';
@@ -91,6 +92,7 @@ export class HistoryPanel {
   private readonly tasks = inject(TasksStore);
   private readonly projects = inject(ProjectsStore);
   private readonly changes = inject(WorktreeChangesStore);
+  private readonly fetches = inject(FetchStore);
   private readonly commitMenu = inject(CommitMenu);
 
   protected readonly scopeOptions = SCOPE_OPTIONS;
@@ -120,6 +122,8 @@ export class HistoryPanel {
       this.scope();
       // A commit empties the staged changes: the history moved.
       this.changes.staged();
+      // A fetch or a pull moves the remote branches.
+      this.fetches.generation();
       untracked(() => void this.reload());
     });
   }
