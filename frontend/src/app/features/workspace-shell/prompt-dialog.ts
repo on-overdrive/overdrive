@@ -45,7 +45,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
           <button type="button" class="button" (click)="prompts.answer(undefined)">
             {{ 'Cancel' | t }}
           </button>
-          <button type="submit" form="prompt" class="button primary">
+          <button type="submit" form="prompt" class="button primary" data-save>
             {{ pending.confirmLabel | t }}
           </button>
         </ng-container>

@@ -1,6 +1,7 @@
 import { Component, input, output, signal } from '@angular/core';
 import type { CustomAgentDefinition } from '@backend/domain';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
+import { isSaveShortcut } from '@shared/save-shortcut';
 
 /** Splits a command line on spaces, keeping quoted parts together. */
 export function splitCommandLine(commandLine: string): string[] {
@@ -13,7 +14,7 @@ export function splitCommandLine(commandLine: string): string[] {
   selector: 'app-custom-agent-editor',
   imports: [TranslatePipe],
   template: `
-    <form (submit)="$event.preventDefault(); submit()">
+    <form (submit)="$event.preventDefault(); submit()" (keydown)="saveOnShortcut($event)">
       <label class="field">
         <span class="field-label">{{ 'Name' | t }}</span>
         <input
@@ -81,6 +82,16 @@ export class CustomAgentEditor {
   protected readonly name = signal('');
   protected readonly command = signal('');
   protected readonly resumeLast = signal('');
+
+  protected saveOnShortcut(event: KeyboardEvent): void {
+    if (isSaveShortcut(event)) {
+      event.preventDefault();
+      // Submitting through the button keeps its disabled state.
+      (event.currentTarget as HTMLFormElement)
+        .querySelector<HTMLButtonElement>('button[type="submit"]')
+        ?.click();
+    }
+  }
 
   ngOnInit(): void {
     const definition = this.definition();

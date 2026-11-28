@@ -6,6 +6,7 @@ import { Icon, type IconName } from '@shared/icon';
 import { IconButton } from '@shared/icon-button';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { I18nStore } from '@shared/i18n/i18n-store';
+import { isSaveShortcut } from '@shared/save-shortcut';
 
 /** What a service is, and what its connection asks for besides a token. */
 export interface ConnectionFields {
@@ -166,6 +167,13 @@ export class ConnectionCard {
       this.token.set('');
       await this.test();
     });
+  }
+
+  protected saveOnShortcut(event: KeyboardEvent): void {
+    if (isSaveShortcut(event)) {
+      event.preventDefault();
+      void this.save();
+    }
   }
 
   protected disconnect(): Promise<void> {

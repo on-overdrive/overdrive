@@ -49,6 +49,7 @@ import { SchedulesStore } from './schedules-store';
             type="submit"
             form="schedule"
             class="button primary"
+            data-save
             [disabled]="!form()?.canSubmit()"
           >
             {{ 'Save' | t }}
@@ -141,7 +142,7 @@ export class SchedulesDialog {
     this.panels.schedulesOpen.set(false);
   }
 
-  /** Escape or the backdrop over a confirmation answers it, not this dialog. */
+  /** Escape over a confirmation answers it, not this dialog. */
   protected close(): void {
     if (!this.confirmations.pending()) {
       this.panels.schedulesOpen.set(false);

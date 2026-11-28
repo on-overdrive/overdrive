@@ -21,7 +21,7 @@
   }
 </header>
 
-<form (submit)="$event.preventDefault(); save()">
+<form (submit)="$event.preventDefault(); save()" (keydown)="saveOnShortcut($event)">
   <label class="field-row">
     <span class="field-label">{{ fields().siteLabel | t }}</span>
     <input
