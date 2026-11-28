@@ -14,7 +14,7 @@ func TestBundledThemesAreValidAndUserThemesAreRead(t *testing.T) {
 	for _, theme := range themes {
 		identifiers[theme.Identifier] = true
 	}
-	for _, identifier := range []string{"midnight", "paper", "darcula", "coffee", "nord", "discord", "black"} {
+	for _, identifier := range []string{"midnight", "paper", "darcula", "coffee", "nord", "discord", "black", "ember", "sage", "iris", "clay"} {
 		if !identifiers[identifier] {
 			t.Fatalf("bundled theme %s is missing from %v", identifier, identifiers)
 		}
