@@ -30,6 +30,7 @@ import (
 	"github.com/overdrive-app/overdrive/src/features/tasks"
 	"github.com/overdrive-app/overdrive/src/features/terminals"
 	"github.com/overdrive-app/overdrive/src/features/themes"
+	"github.com/overdrive-app/overdrive/src/features/updates"
 	"github.com/overdrive-app/overdrive/src/features/usage"
 	"github.com/overdrive-app/overdrive/src/features/windowchrome"
 	"github.com/overdrive-app/overdrive/src/features/worktrees"
@@ -80,6 +81,7 @@ type services struct {
 	Scripts       *scripts.Service
 	Reviews       *reviews.Service
 	Editors       *editors.Service
+	Updates       *updates.Service
 
 	// mainWindow is set once the main window exists.
 	mainWindow *application.WebviewWindow
@@ -207,6 +209,7 @@ func newServicesAt(paths applicationpaths.Paths) (*services, error) {
 		Jira:          jira.NewService(settingsRepository, secrets.NewStore(paths.Root)),
 		Scripts:       scriptService,
 		Editors:       editors.NewService(),
+		Updates:       updates.NewService(settingsRepository),
 		Reviews:       reviews.NewService(settingsRepository, secrets.NewStore(paths.Root), projectIdentifiers{repository: projectRepository}),
 	}
 	featureServices.WindowChrome = windowchrome.NewService(featureServices.nativeWindow)
