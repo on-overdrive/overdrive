@@ -197,7 +197,7 @@ func newServicesAt(paths applicationpaths.Paths) (*services, error) {
 		Layouts:       layouts.NewService(layoutRepository),
 		Notifications: notifications.NewService(notifier),
 		Diffs:         diffs.NewService(changeWatcher),
-		SourceControl: sourcecontrol.NewService(),
+		SourceControl: sourcecontrol.NewService(settingsRepository),
 		Themes:        themes.NewService(themeRegistry),
 		Plugins:       pluginService,
 		Usage:         usage.NewService(usageTracker),

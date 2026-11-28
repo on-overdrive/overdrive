@@ -23,7 +23,7 @@ func TestHistoryShowsTheBranchAndItsBase(t *testing.T) {
 	gittest.Run(t, repository, "commit", "--message", "on base")
 	gittest.Run(t, repository, "switch", "feature")
 
-	commits, err := NewService().History(HistoryRequest{WorktreePath: repository, BaseBranch: base})
+	commits, err := NewService(nil).History(HistoryRequest{WorktreePath: repository, BaseBranch: base})
 	if err != nil {
 		t.Fatal(err)
 	}

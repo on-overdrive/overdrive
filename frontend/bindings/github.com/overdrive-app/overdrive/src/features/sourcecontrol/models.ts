@@ -150,6 +150,11 @@ export interface Status {
     "behind": number;
 
     /**
+     * UpstreamGone tells that the upstream branch was deleted on the remote.
+     */
+    "upstreamGone": boolean;
+
+    /**
      * CanPush tells whether the branch has somewhere to go: an upstream, or
      * an origin remote to set as its upstream.
      */

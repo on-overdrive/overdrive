@@ -62,6 +62,7 @@ export class BranchStatus {
     upstream: '',
     ahead: 0,
     behind: 0,
+    upstreamGone: false,
     canPush: false,
   });
   protected readonly pushing = signal(false);
