@@ -1,0 +1,68 @@
+import { Component, inject, signal } from '@angular/core';
+import { Service as TasksService, type WorktreeHooks } from '@backend/features/tasks';
+import { ToastStore } from '@core/notifications/toast-store';
+import { inDesktopHost } from '@core/runtime/desktop-host';
+import { ProjectsStore } from '@core/workspace/projects-store';
+import { Icon } from '@shared/icon';
+import { ProjectAvatar } from '@shared/project-avatar';
+import { WorktreeHookCard } from './worktree-hook-card';
+
+/** The scripts run after a worktree is created: for every project, then per project. */
+@Component({
+  selector: 'app-worktree-hook-settings',
+  imports: [WorktreeHookCard, Icon, ProjectAvatar],
+  template: `
+    <p class="muted">
+      They run in a Setup tab of the new worktree, before the agent starts, and stop at the first
+      error. <span class="monospace">$OVERDRIVE_REPOSITORY_PATH</span>,
+      <span class="monospace">$OVERDRIVE_WORKTREE_PATH</span> and
+      <span class="monospace">$OVERDRIVE_BRANCH</span> tell them where they run.
+    </p>
+    @if (hooks(); as hooks) {
+      <app-worktree-hook-card title="All projects" [script]="hooks.global">
+        <app-icon hook-icon name="sparkle" [size]="18" />
+      </app-worktree-hook-card>
+      @for (project of projects.visible(); track project.id) {
+        <app-worktree-hook-card
+          [projectId]="project.id"
+          [title]="project.name"
+          [script]="hooks.projects?.[project.id] ?? ''"
+          [repositoryScript]="hooks.repositoryScripts?.[project.id] ?? ''"
+        >
+          <app-project-avatar
+            hook-icon
+            [name]="project.name"
+            [color]="project.avatarColor"
+            [letter]="project.avatarLetter"
+            [size]="20"
+          />
+        </app-worktree-hook-card>
+      }
+    }
+  `,
+  styleUrl: './settings-section.css',
+  styles: `
+    :host {
+      gap: var(--space-5);
+    }
+  `,
+})
+export class WorktreeHookSettings {
+  protected readonly projects = inject(ProjectsStore);
+  private readonly toasts = inject(ToastStore);
+  protected readonly hooks = signal<WorktreeHooks | undefined>(undefined);
+
+  constructor() {
+    const empty: WorktreeHooks = { global: '', projects: {}, repositoryScripts: {} };
+    if (!inDesktopHost()) {
+      this.hooks.set(empty);
+      return;
+    }
+    void TasksService.WorktreeHooks()
+      .then((hooks) => this.hooks.set(hooks))
+      .catch((error) => {
+        this.toasts.showFailure(error);
+        this.hooks.set(empty);
+      });
+  }
+}

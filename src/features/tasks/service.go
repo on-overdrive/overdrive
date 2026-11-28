@@ -54,6 +54,18 @@ func (service *Service) AgentStatuses(taskID string) map[string]domain.TaskStatu
 	return service.orchestrator.AgentStatuses(taskID)
 }
 
+// WorktreeHooks returns the scripts run after a worktree is created, for
+// every project and per project.
+func (service *Service) WorktreeHooks() (WorktreeHooks, error) {
+	return service.orchestrator.WorktreeHooks()
+}
+
+// SetWorktreeHook sets the script run after a worktree of a project is
+// created, or of every project when the project identifier is empty.
+func (service *Service) SetWorktreeHook(projectID string, script string) error {
+	return service.orchestrator.SetWorktreeHook(projectID, script)
+}
+
 // AutoResume reports whether agents resume on launch.
 func (service *Service) AutoResume() bool {
 	return service.orchestrator.AutoResume()

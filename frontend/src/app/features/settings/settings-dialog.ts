@@ -15,6 +15,7 @@ import { NotificationSettings } from './notification-settings';
 import { PluginList } from './plugin-list';
 import { ProfileSettings } from './profile-settings';
 import { ScriptSettings } from './script-settings';
+import { WorktreeHookSettings } from './worktree-hook-settings';
 
 type SettingsSection =
   | 'general'
@@ -23,6 +24,7 @@ type SettingsSection =
   | 'agents'
   | 'profiles'
   | 'scripts'
+  | 'worktreeHooks'
   | 'jira'
   | 'gitServer'
   | 'jenkins'
@@ -89,6 +91,12 @@ const GROUPS: { label: string; sections: SectionDefinition[] }[] = [
         wide: true,
       },
       {
+        identifier: 'worktreeHooks',
+        label: 'Worktree hooks',
+        icon: 'branch',
+        description: 'Scripts run after a worktree is created.',
+      },
+      {
         identifier: 'plugins',
         label: 'Plugins',
         icon: 'sparkle',
@@ -135,6 +143,7 @@ const SECTIONS = GROUPS.flatMap((group) => group.sections);
     CustomAgentSettings,
     ProfileSettings,
     ScriptSettings,
+    WorktreeHookSettings,
     JiraSettings,
     GitServerSettings,
     JenkinsSettings,

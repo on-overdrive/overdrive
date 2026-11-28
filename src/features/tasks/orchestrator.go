@@ -157,7 +157,7 @@ func (orchestrator *Orchestrator) prepare(task domain.Task, project domain.Proje
 		return
 	}
 
-	setupScript := strings.TrimSpace(configuration.Worktree.SetupScript)
+	setupScript := orchestrator.worktreeScript(project, configuration.Worktree.SetupScript)
 	if request.WithoutAgent && setupScript == "" {
 		if err := orchestrator.dependencies.Layouts.Save(shellLayout(task.ID)); err != nil {
 			fail("Could not save the layout", err)
@@ -165,7 +165,7 @@ func (orchestrator *Orchestrator) prepare(task domain.Task, project domain.Proje
 		}
 	}
 	if setupScript != "" {
-		orchestrator.runSetupScript(task, setupScript)
+		orchestrator.runSetupScript(task, project, setupScript)
 	}
 	if request.WithoutAgent {
 		orchestrator.SetStatus(task.ID, domain.TaskStatusIdle)
@@ -184,7 +184,7 @@ func (orchestrator *Orchestrator) prepare(task domain.Task, project domain.Proje
 
 // runSetupScript runs the setup script in a terminal shown under the agent,
 // and waits for it to end.
-func (orchestrator *Orchestrator) runSetupScript(task domain.Task, script string) {
+func (orchestrator *Orchestrator) runSetupScript(task domain.Task, project domain.Project, script string) {
 	setupTerminalID := domain.SetupTerminalID(task.ID)
 	_ = orchestrator.dependencies.Layouts.Save(setupLayout(task.ID))
 
@@ -195,6 +195,7 @@ func (orchestrator *Orchestrator) runSetupScript(task domain.Task, script string
 		Title:            "Setup",
 		Command:          setupCommand(script),
 		WorkingDirectory: task.WorktreePath,
+		Environment:      worktreeHookEnvironment(task, project),
 	})
 	if err != nil {
 		orchestrator.reportProgress(task.ID, domain.WorktreeCreationStepRunningSetup, "Could not start the setup script: "+readableError(err))

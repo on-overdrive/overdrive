@@ -20,3 +20,8 @@ export function inDesktopHost(): boolean {
 export function onMacOS(): boolean {
   return /Macintosh|Mac OS X/.test(navigator.userAgent);
 }
+
+/** Reports whether the operating system is Windows. */
+export function onWindows(): boolean {
+  return /Windows/.test(navigator.userAgent);
+}
