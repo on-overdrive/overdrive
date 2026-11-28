@@ -6,6 +6,7 @@ import { EmptyState } from '@shared/empty-state';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { IconButton } from '@shared/icon-button';
+import { forgeLook } from '@shared/review-states';
 import { SegmentedControl, type SegmentOption } from '@shared/segmented-control';
 import { timeSince } from '@shared/time-since';
 import { BoardColumnView } from './board-column';
@@ -15,7 +16,10 @@ import { PullRequestBoardStore } from './pull-request-board-store';
 /** Every project, in the project filter. */
 const ALL_PROJECTS = '';
 
-/** The open pull requests of the user on Gitea, sorted in columns by what they need. */
+/** Every forge, in the forge filter. */
+const ALL_FORGES = '';
+
+/** The open pull requests of the user on Gitea and GitHub, sorted in columns by what they need. */
 @Component({
   selector: 'app-pull-request-board',
   imports: [TranslatePipe, EmptyState, IconButton, SegmentedControl, BoardColumnView],
@@ -30,6 +34,26 @@ export class PullRequestBoard {
 
   protected readonly side = signal<BoardSide>('toReview');
   protected readonly projectFilter = signal(ALL_PROJECTS);
+  protected readonly forgeFilter = signal(ALL_FORGES);
+
+  /** The forges the board was read from, offered as a filter when there are several. */
+  protected readonly forgeOptions = computed(() =>
+    (this.store.board()?.accounts ?? []).map((account) => ({
+      provider: account.provider,
+      name: forgeLook(account.provider)?.name ?? account.host,
+    })),
+  );
+
+  /** "me", or "me (GitHub), me-at-work (Gitea)" when several forges are read. */
+  protected readonly accounts = computed(() => {
+    const accounts = this.store.board()?.accounts ?? [];
+    if (accounts.length === 1) {
+      return accounts[0].login;
+    }
+    return accounts
+      .map((account) => `${account.login} (${forgeLook(account.provider)?.name ?? account.host})`)
+      .join(', ');
+  });
 
   /** Projects that have pull requests on the board. */
   protected readonly projectOptions = computed(() => {
@@ -43,8 +67,13 @@ export class PullRequestBoard {
   private readonly filtered = computed(() => {
     const board = this.store.board();
     const projectId = this.projectFilter();
+    const forge = this.forgeFilter();
     const keep = (pulls: BoardPullRequest[]) =>
-      projectId === ALL_PROJECTS ? pulls : pulls.filter((pull) => pull.projectId === projectId);
+      pulls.filter(
+        (pull) =>
+          (projectId === ALL_PROJECTS || pull.projectId === projectId) &&
+          (forge === ALL_FORGES || pull.repository.provider === forge),
+      );
     return { authored: keep(board?.authored ?? []), toReview: keep(board?.toReview ?? []) };
   });
 

@@ -1,11 +1,12 @@
 import { Component, input, model } from '@angular/core';
 import type { Available } from '@backend/features/agents';
+import { AgentIcon } from '@shared/agent-icon';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 /** Chooses the agent of a new task among the known providers. */
 @Component({
   selector: 'app-agent-picker',
-  imports: [TranslatePipe],
+  imports: [TranslatePipe, AgentIcon],
   template: `
     <fieldset>
       <legend class="field-label">{{ 'Agent' | t }}</legend>
@@ -23,7 +24,10 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
               [disabled]="!provider.installed"
               (change)="value.set(provider.identifier)"
             />
-            <span class="name">{{ provider.displayName }}</span>
+            <span class="name">
+              <app-agent-icon [provider]="provider.identifier" [size]="14" />
+              {{ provider.displayName }}
+            </span>
             <span class="detail">{{
               provider.installed ? provider.executable : 'not installed'
             }}</span>
@@ -71,6 +75,9 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
       outline: 2px solid var(--color-accent);
     }
     .name {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
       color: var(--color-text-strong);
       font-weight: 600;
     }

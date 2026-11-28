@@ -36,12 +36,19 @@ export interface Projection {
 }
 
 /**
- * PromptCache tells until when the prompt cache of the latest Claude Code
- * request in a worktree stays warm: resuming before ExpiresAt reads the
- * conversation from the cache instead of paying for it again.
+ * PromptCache tells until when the prompt cache of one agent session stays
+ * warm: resuming it before ExpiresAt reads the conversation from the cache
+ * instead of paying for it again.
  */
 export interface PromptCache {
-    "worktreePath": string;
+    "taskId": string;
+    "terminalId": string;
+
+    /**
+     * Running tells that the agent still runs in its terminal; an ended one
+     * can be resumed.
+     */
+    "running": boolean;
     "lastRequestAt": string;
     "expiresAt": string;
     "lifetimeMinutes": number;

@@ -26,9 +26,10 @@ const PREFERRED_REVIEW_AGENT = 'claude';
 const REMOTE_PREFIX = 'origin/';
 
 /**
- * The open pull requests of the Gitea account, the ones it wrote and the ones
- * it reviews, with the actions of their cards. The backend reads them at the
- * interval of the settings and announces each reading.
+ * The open pull requests of the accounts on Gitea and GitHub, the ones they
+ * wrote and the ones they review, with the actions of their cards. The
+ * backend reads them at the interval of the settings and announces each
+ * reading.
  */
 @Injectable({ providedIn: 'root' })
 export class PullRequestBoardStore {
@@ -41,18 +42,22 @@ export class PullRequestBoardStore {
 
   readonly board = signal<PullRequestBoard | undefined>(undefined);
   readonly loading = signal(false);
-  /** Why the board could not be read, such as Gitea not being connected. */
+  /** Why the board could not be read, such as no forge being connected. */
   readonly failure = signal('');
   readonly readAt = signal<Date | undefined>(undefined);
   /** Whether the board is on and how the backend checks it. */
   readonly settings = signal<BoardSettings>({ enabled: true, intervalMinutes: 3, notify: true });
 
+  /**
+   * Whether a forge can be read: Gitea connected, or GitHub with a token,
+   * saved or lent by the GitHub CLI once it is logged in.
+   */
   readonly connected = computed(() => {
-    const { gitea } = this.reviews.configuration();
-    return gitea.siteUrl !== '' && gitea.hasToken;
+    const { gitea, github } = this.reviews.configuration();
+    return (gitea.siteUrl !== '' && gitea.hasToken) || github.hasToken || github.cliInstalled;
   });
 
-  /** Whether the board can show: Gitea connected and the board turned on. */
+  /** Whether the board can show: a forge connected and the board turned on. */
   readonly available = computed(() => this.connected() && this.settings().enabled);
 
   /** Pull requests that wait for the user, on both sides. */
@@ -69,7 +74,7 @@ export class PullRequestBoardStore {
       return;
     }
     void ReviewsService.BoardSettings().then((settings) => this.settings.set(settings));
-    // The latest reading once Gitea connects, a new one each time the board opens.
+    // The latest reading once a forge connects, a new one each time the board opens.
     effect(() => {
       if (this.available()) {
         const fresh = this.panels.boardOpen();
@@ -123,6 +128,11 @@ export class PullRequestBoardStore {
 
   openInBrowser(pullRequest: BoardPullRequest): void {
     void Browser.OpenURL(pullRequest.url);
+  }
+
+  /** Opens the page of the checks, on the failing one when there is one. */
+  openChecks(pullRequest: BoardPullRequest): void {
+    void Browser.OpenURL(pullRequest.checksUrl || pullRequest.url);
   }
 
   /** Shows the workspace of the branch, opening it in a new worktree when none has it. */

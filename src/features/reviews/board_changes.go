@@ -17,7 +17,7 @@ var feedbackSentences = map[string]string{
 
 // boardChanges tells what changed between two readings of the board that
 // deserves a notification: a new review request, new feedback, commits after
-// the account's review, failing checks or new conflicts.
+// the account's review, checks that fail or pass again, or new conflicts.
 func boardChanges(previous PullRequestBoard, next PullRequestBoard) []domain.PullRequestChangedEvent {
 	changes := []domain.PullRequestChangedEvent{}
 	previousToReview, previousAuthored := byKey(previous.ToReview), byKey(previous.Authored)
@@ -48,8 +48,8 @@ func boardChanges(previous PullRequestBoard, next PullRequestBoard) []domain.Pul
 		if sentence, changed := newFeedback(old, pull); changed {
 			reasons = append(reasons, sentence)
 		}
-		if pull.Checks == BuildFailing && old.Checks != BuildFailing {
-			reasons = append(reasons, "Checks are failing")
+		if sentence, changed := checksChange(old, pull); changed {
+			reasons = append(reasons, sentence)
 		}
 		if pull.HasConflicts && !old.HasConflicts {
 			reasons = append(reasons, "Conflicts with "+pull.BaseBranch)
@@ -57,6 +57,18 @@ func boardChanges(previous PullRequestBoard, next PullRequestBoard) []domain.Pul
 		changes = appendChange(changes, pull, reasons)
 	}
 	return changes
+}
+
+// checksChange tells that the checks of a pull request of the account
+// started failing, or passed once they had run.
+func checksChange(old BoardPullRequest, pull BoardPullRequest) (string, bool) {
+	switch {
+	case pull.Checks == BuildFailing && old.Checks != BuildFailing:
+		return failingChecksSentence(pull.FailingChecks), true
+	case pull.Checks == BuildPassing && (old.Checks == BuildRunning || old.Checks == BuildPending || old.Checks == BuildFailing):
+		return "Checks passed", true
+	}
+	return "", false
 }
 
 // newFeedback is the sentence of the latest feedback when it is new.
@@ -92,7 +104,8 @@ func byKey(pulls []BoardPullRequest) map[string]BoardPullRequest {
 	return indexed
 }
 
-// pullRequestKey names a pull request, such as acme/api#12.
+// pullRequestKey names a pull request on its forge, such as
+// github.com/acme/api#12: two forges may hold the same repository name.
 func pullRequestKey(pull BoardPullRequest) string {
-	return fmt.Sprintf("%s#%d", repositoryKey(pull.Repository.Owner, pull.Repository.Name), pull.Number)
+	return fmt.Sprintf("%s#%d", hostedRepositoryKey(pull.Repository), pull.Number)
 }

@@ -3,6 +3,9 @@ import { TerminalRole } from '@backend/domain';
 import { AgentIcon } from '@shared/agent-icon';
 import { Icon } from '@shared/icon';
 import { IconButton } from '@shared/icon-button';
+import { PromptCacheBadge } from '@shared/prompt-cache-badge';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
+import type { AgentCache } from '@core/workspace/prompt-caches';
 
 const ROLE_LABELS: Record<string, string> = {
   [TerminalRole.TerminalRoleAgent]: 'Agent',
@@ -14,7 +17,7 @@ const ROLE_LABELS: Record<string, string> = {
 /** The thin bar above a terminal pane: its role and split actions. */
 @Component({
   selector: 'app-pane-header',
-  imports: [AgentIcon, Icon, IconButton],
+  imports: [AgentIcon, Icon, IconButton, PromptCacheBadge, TranslatePipe],
   template: `
     @if (role() === 'agent') {
       <app-agent-icon [provider]="provider()" [size]="14" />
@@ -26,6 +29,17 @@ const ROLE_LABELS: Record<string, string> = {
       <span class="detail">{{ detail() }}</span>
     }
     <span class="spacer"></span>
+    @if (promptCache(); as cache) {
+      <app-prompt-cache-badge
+        [expiresAt]="cache.expiresAt"
+        [lifetimeMinutes]="cache.lifetimeMinutes"
+        [now]="now()"
+        [title]="
+          'Warm prompt cache of this agent ({lifetime} min): its next request reads the conversation from the cache.'
+            | t: { lifetime: cache.lifetimeMinutes }
+        "
+      />
+    }
     <app-icon-button
       icon="splitRight"
       label="Split right"
@@ -74,6 +88,9 @@ export class PaneHeader {
   /** The provider of the agent, for its icon. */
   readonly provider = input('');
   readonly closable = input(true);
+  /** The warm prompt cache of the agent of the pane, if any. */
+  readonly promptCache = input<AgentCache | undefined>(undefined);
+  readonly now = input(0);
   readonly splitRight = output<void>();
   readonly splitDown = output<void>();
   readonly closed = output<void>();

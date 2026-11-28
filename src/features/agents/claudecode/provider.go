@@ -12,6 +12,9 @@ import (
 	"github.com/overdrive-app/overdrive/src/features/agents"
 )
 
+// Identifier names Claude Code among the agents.
+const Identifier = identifier
+
 const (
 	identifier = "claude-code"
 	executable = "claude"

@@ -17,9 +17,9 @@ import { Call as $Call, CancellablePromise as $CancellablePromise } from "@wails
 import * as $models from "./models.js";
 
 /**
- * Board reads the open pull requests of the Gitea account again: the ones
- * it wrote and the ones it reviews, each linked to the project of its
- * repository. The reading is kept and its changes announced.
+ * Board reads the open pull requests of the accounts on Gitea and GitHub
+ * again: the ones they wrote and the ones they review, each linked to the
+ * project of its repository. The reading is kept and its changes announced.
  */
 export function Board(): $CancellablePromise<$models.PullRequestBoard> {
     return $Call.ByID(3166056833);

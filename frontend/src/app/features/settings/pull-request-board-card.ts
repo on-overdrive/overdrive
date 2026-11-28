@@ -9,7 +9,7 @@ import { SelectMenu, type SelectMenuOption } from '@shared/select-menu';
 /** Intervals offered for checking the pull requests, in minutes; 0 never checks. */
 const INTERVAL_CHOICES = [0, 1, 3, 5, 10, 15, 30, 60];
 
-/** Turns the Gitea pull request board on or off, and sets how it is checked. */
+/** Turns the pull request board on or off, and sets how it is checked. */
 @Component({
   selector: 'app-pull-request-board-card',
   imports: [TranslatePipe, SelectMenu],
@@ -34,7 +34,7 @@ const INTERVAL_CHOICES = [0, 1, 3, 5, 10, 15, 30, 60];
         <span class="row-text">
           <span class="row-label">{{ 'Check the pull requests' | t }}</span>
           <span class="row-hint">{{
-            'Overdrive reads your Gitea pull requests in the background, even when the window is not in front.'
+            'Overdrive reads your GitHub and Gitea pull requests in the background, even when the window is not in front.'
               | t
           }}</span>
         </span>
@@ -50,7 +50,7 @@ const INTERVAL_CHOICES = [0, 1, 3, 5, 10, 15, 30, 60];
         <span class="row-text">
           <span class="row-label">{{ 'Pull request notifications' | t }}</span>
           <span class="row-hint">{{
-            'A review requested, new feedback, commits after your review, failing checks or conflicts.'
+            'A review requested, new feedback, commits after your review, checks failing or passing, or conflicts.'
               | t
           }}</span>
         </span>

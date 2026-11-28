@@ -46,14 +46,41 @@ func (server jenkins) account() (string, error) {
 	return user.ID, nil
 }
 
-// jobURL is the address of a job such as "team/api", and of its branch in a
-// multibranch pipeline, where a "/" of the branch is encoded twice.
+// jenkinsJobMarker precedes each folder and job name in a Jenkins address.
+const jenkinsJobMarker = "job"
+
+// jobSegments reads the folder and job names of a job given as "team/api",
+// as copied from an address, "team/job/api" or "/job/team/job/api", or as
+// the whole address of the job.
+func jobSegments(job string) []string {
+	if address, err := url.Parse(job); err == nil && address.Host != "" {
+		// What comes before the first marker is the server, or a view.
+		path := address.EscapedPath()
+		if position := strings.Index(path, "/"+jenkinsJobMarker+"/"); position >= 0 {
+			path = path[position:]
+		}
+		if unescaped, err := url.PathUnescape(path); err == nil {
+			job = unescaped
+		}
+	}
+	parts := strings.FieldsFunc(job, func(character rune) bool { return character == '/' })
+	segments := []string{}
+	for position := 0; position < len(parts); position++ {
+		// The name after a marker is kept, even when it is "job" itself.
+		if parts[position] == jenkinsJobMarker && position+1 < len(parts) {
+			position++
+		}
+		segments = append(segments, parts[position])
+	}
+	return segments
+}
+
+// jobURL is the address of a job, and of its branch in a multibranch
+// pipeline, where a "/" of the branch is encoded twice.
 func (server jenkins) jobURL(job string, branch string) string {
 	address := server.siteURL
-	for _, segment := range strings.Split(strings.Trim(job, "/"), "/") {
-		if segment != "" {
-			address += "/job/" + url.PathEscape(segment)
-		}
+	for _, segment := range jobSegments(job) {
+		address += "/job/" + url.PathEscape(segment)
 	}
 	if branch != "" {
 		address += "/job/" + url.PathEscape(strings.ReplaceAll(branch, "/", "%2F"))
@@ -61,27 +88,68 @@ func (server jenkins) jobURL(job string, branch string) string {
 	return address
 }
 
+// jenkinsBuild is a build as the Jenkins API describes it.
+type jenkinsBuild struct {
+	Number   int    `json:"number"`
+	Result   string `json:"result"`
+	Building bool   `json:"building"`
+	URL      string `json:"url"`
+}
+
+// lastBuildOf reads the last build of the job at an address, or of its
+// branch job.
+func (server jenkins) lastBuildOf(address string) (*jenkinsBuild, error) {
+	var last jenkinsBuild
+	if err := server.call(http.MethodGet, address+"/lastBuild/api/json?tree="+lastBuildFields, nil, &last); err != nil {
+		return nil, err
+	}
+	return &last, nil
+}
+
+// listedBranchBuild reads the last build of a branch from the list of its
+// multibranch pipeline. A branch such as feature/x has "%252F" in its own
+// address, which some servers and proxies redirect forever.
+func (server jenkins) listedBranchBuild(job string, branch string) (*jenkinsBuild, error) {
+	var pipeline struct {
+		Jobs []struct {
+			Name      string        `json:"name"`
+			LastBuild *jenkinsBuild `json:"lastBuild"`
+		} `json:"jobs"`
+	}
+	address := server.jobURL(job, "") + "/api/json?tree=jobs[name,lastBuild[" + lastBuildFields + "]]"
+	if err := server.call(http.MethodGet, address, nil, &pipeline); err != nil {
+		return nil, err
+	}
+	for _, branchJob := range pipeline.Jobs {
+		// Jenkins names the branch job "feature%2Fx".
+		if name, err := url.PathUnescape(branchJob.Name); err == nil && name == branch {
+			return branchJob.LastBuild, nil
+		}
+	}
+	return nil, errNotFoundResponse
+}
+
 // build is the last build of the branch job of a multibranch pipeline, or of
 // the job itself when it has no branches.
 func (server jenkins) build(job string, branch string) (*Build, error) {
-	var last struct {
-		Number   int    `json:"number"`
-		Result   string `json:"result"`
-		Building bool   `json:"building"`
-		URL      string `json:"url"`
-	}
 	branchJob := server.jobURL(job, branch)
-	err := server.call(http.MethodGet, branchJob+"/lastBuild/api/json?tree="+lastBuildFields, nil, &last)
+	var last *jenkinsBuild
+	var err error
+	if strings.Contains(branch, "/") {
+		last, err = server.listedBranchBuild(job, branch)
+	} else {
+		last, err = server.lastBuildOf(branchJob)
+	}
 	restartable := true
 	if err == errNotFoundResponse {
 		restartable = false
-		err = server.call(http.MethodGet, server.jobURL(job, "")+"/lastBuild/api/json?tree="+lastBuildFields, nil, &last)
+		last, err = server.lastBuildOf(server.jobURL(job, ""))
 	}
-	if err == errNotFoundResponse {
-		return &Build{Provider: ProviderJenkins, Name: "Jenkins " + job, Status: BuildNone, Summary: "never built", URL: branchJob, CanRestart: true}, nil
-	}
-	if err != nil {
+	if err != nil && err != errNotFoundResponse {
 		return nil, err
+	}
+	if last == nil {
+		return &Build{Provider: ProviderJenkins, Name: "Jenkins " + job, Status: BuildNone, Summary: "never built", URL: branchJob, CanRestart: true}, nil
 	}
 	status := jenkinsStatus(last.Building, last.Result)
 	return &Build{

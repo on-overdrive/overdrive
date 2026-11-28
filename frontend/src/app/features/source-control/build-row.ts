@@ -22,7 +22,7 @@ const PROVIDER_NAMES: Record<string, string> = {
     </span>
     @if (build().canRestart) {
       <app-icon-button
-        icon="refresh"
+        icon="play"
         label="Build again"
         [size]="14"
         [disabled]="starting()"

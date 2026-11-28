@@ -70,6 +70,8 @@ type credentialStore struct {
 	settings SettingsStore
 	secrets  SecretStore
 
+	// cliToken asks the GitHub CLI for its token on a host, or gives empty.
+	cliToken  func(host string) string
 	mutex     sync.Mutex
 	cliTokens map[string]cliToken
 }
@@ -167,6 +169,15 @@ func (store *credentialStore) disconnect(service string) error {
 	return failures.New(failures.KindInvalidInput, "unknown service "+service)
 }
 
+// hostNameOf is the lower case host name of an address, or empty.
+func hostNameOf(address string) string {
+	parsed, err := url.Parse(address)
+	if err != nil {
+		return ""
+	}
+	return strings.ToLower(parsed.Hostname())
+}
+
 // gitHubHost tells whether a host is github.com or the Enterprise server.
 func (store *credentialStore) isGitHubHost(host string) bool {
 	if host == gitHubPublicHost {
@@ -192,17 +203,10 @@ func (store *credentialStore) gitHubToken(host string) string {
 	if cached, found := store.cliTokens[host]; found && time.Now().Before(cached.expiresAt) {
 		return cached.token
 	}
-	executable, err := executablelookup.Find("gh")
-	if err != nil {
+	token := store.cliToken(host)
+	if token == "" {
 		return ""
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), requestTimeout)
-	defer cancel()
-	output, err := exec.CommandContext(ctx, executable, "auth", "token", "--hostname", host).Output()
-	if err != nil {
-		return ""
-	}
-	token := strings.TrimSpace(string(output))
 	if store.cliTokens == nil {
 		store.cliTokens = map[string]cliToken{}
 	}
@@ -222,4 +226,20 @@ func normalizeSiteURL(raw string) (string, error) {
 		return "", failures.New(failures.KindInvalidInput, "enter an address such as https://example.com")
 	}
 	return parsed.Scheme + "://" + parsed.Host + strings.TrimRight(parsed.Path, "/"), nil
+}
+
+// gitHubCLIToken is the token the GitHub CLI holds for a host, or empty when
+// it is not installed or not logged in there.
+func gitHubCLIToken(host string) string {
+	executable, err := executablelookup.Find("gh")
+	if err != nil {
+		return ""
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), requestTimeout)
+	defer cancel()
+	output, err := exec.CommandContext(ctx, executable, "auth", "token", "--hostname", host).Output()
+	if err != nil {
+		return ""
+	}
+	return strings.TrimSpace(string(output))
 }

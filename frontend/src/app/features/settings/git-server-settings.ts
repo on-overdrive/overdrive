@@ -1,5 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
 import { ReviewsStore, type ReviewService } from '@core/integrations/reviews-store';
+import { PullRequestBoardStore } from '@features/pull-request-board/pull-request-board-store';
 import { PullRequestBoardCard } from './pull-request-board-card';
 import {
   ConnectionCard,
@@ -36,7 +37,7 @@ const GITEA_FIELDS: ConnectionFields = {
   template: `
     <app-connection-card [fields]="githubFields" [state]="github()" [connector]="githubConnector" />
     <app-connection-card [fields]="giteaFields" [state]="gitea()" [connector]="giteaConnector" />
-    @if (gitea().hasToken) {
+    @if (board.connected()) {
       <app-pull-request-board-card />
     }
   `,
@@ -49,6 +50,7 @@ const GITEA_FIELDS: ConnectionFields = {
 })
 export class GitServerSettings {
   private readonly reviews = inject(ReviewsStore);
+  protected readonly board = inject(PullRequestBoardStore);
   protected readonly githubFields = GITHUB_FIELDS;
   protected readonly giteaFields = GITEA_FIELDS;
   protected readonly githubConnector = this.connectorOf('github');

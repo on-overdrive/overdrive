@@ -6,13 +6,11 @@ import { ToastStore } from '@core/notifications/toast-store';
 import { PanelsStore } from '@core/workspace/panels-store';
 import { Icon } from '@shared/icon';
 import { IconButton } from '@shared/icon-button';
-import { pullRequestLook } from '@shared/review-states';
+import { forgeLook, pullRequestLook } from '@shared/review-states';
 import { BuildRow } from './build-row';
 import { PullRequestForm } from './pull-request-form';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { I18nStore } from '@shared/i18n/i18n-store';
-
-const FORGE_NAMES: Record<string, string> = { github: 'GitHub', gitea: 'Gitea' };
 
 /** Where the branch stands: its pull request, opened from here, and its builds. */
 @Component({
@@ -39,7 +37,7 @@ export class ReviewCard {
   });
   protected readonly forgeName = computed(() => {
     const repository = this.review()?.repository;
-    return repository ? (FORGE_NAMES[repository.provider] ?? repository.host) : '';
+    return repository ? (forgeLook(repository.provider)?.name ?? repository.host) : '';
   });
   /** Whether the card has nothing to show but an invitation to connect. */
   protected readonly unconnected = computed(() => {

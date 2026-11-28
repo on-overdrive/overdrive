@@ -80,6 +80,16 @@ type boardEntry struct {
 	role  string
 }
 
+// host is the host name of the site, which the remotes of its repositories
+// point to.
+func (forge gitea) host() string {
+	site, err := url.Parse(forge.siteURL)
+	if err != nil {
+		return ""
+	}
+	return strings.ToLower(site.Hostname())
+}
+
 // searchPullRequests lists the open pull requests matching a filter of the
 // account, such as created or review_requested.
 func (forge gitea) searchPullRequests(filter string) ([]giteaIssue, error) {
@@ -176,14 +186,15 @@ func (forge gitea) boardPullRequest(issue giteaIssue, account string, cached *ca
 	if len(problems) == 0 {
 		entry = &cachedPullRequest{updatedAt: issue.UpdatedAt, comments: issue.Comments, pull: pull, headSha: headSha}
 	}
-	pull.Checks = BuildNone
+	checks := noChecks
 	if headSha != "" {
-		checks, err := forge.checks(issueRepositoryPath(issue), headSha)
+		read, err := forge.checks(issueRepositoryPath(issue), headSha)
 		if err != nil {
 			problems = append(problems, err)
 		}
-		pull.Checks = checks
+		checks = read
 	}
+	checks.applyTo(&pull)
 	return pull, entry, problems
 }
 
@@ -229,23 +240,37 @@ func (forge gitea) reviewState(issue giteaIssue, account string) (BoardPullReque
 	return pull, detail.Head.Sha, problems
 }
 
-// checks reads the combined status of a commit, as a build state.
-func (forge gitea) checks(repositoryPath string, sha string) (string, error) {
+// checks reads the combined status of a commit: its state, and each status
+// for the summary and the failing ones.
+func (forge gitea) checks(repositoryPath string, sha string) (boardChecks, error) {
 	var status struct {
 		State      string `json:"state"`
 		TotalCount int    `json:"total_count"`
+		Statuses   []struct {
+			Status    string `json:"status"`
+			Context   string `json:"context"`
+			TargetURL string `json:"target_url"`
+		} `json:"statuses"`
 	}
 	err := forge.call(http.MethodGet, repositoryPath+"/commits/"+sha+"/status", nil, &status)
 	if err == errNotFoundResponse {
-		return BuildNone, nil
+		return noChecks, nil
 	}
 	if err != nil {
-		return BuildNone, err
+		return noChecks, err
 	}
-	if state, known := giteaCommitStates[status.State]; known && status.TotalCount > 0 {
-		return state, nil
+	state, known := giteaCommitStates[status.State]
+	if !known || status.TotalCount == 0 {
+		return noChecks, nil
 	}
-	return BuildNone, nil
+	checks := make([]namedCheck, 0, len(status.Statuses))
+	for _, commitStatus := range status.Statuses {
+		checks = append(checks, namedCheck{name: commitStatus.Context, state: giteaCommitStates[commitStatus.Status], url: commitStatus.TargetURL})
+	}
+	result := sumUpChecks(checks, "")
+	// The combined state is the reference: the list may be cut short.
+	result.state = state
+	return result, nil
 }
 
 // board reads every pull request of the account, a few at a time, reusing
@@ -289,6 +314,7 @@ func (forge gitea) board(account string, cache boardCache) ([]BoardPullRequest, 
 		owner, name := entry.issue.Repository.Owner, entry.issue.Repository.Name
 		pulls[position].Repository = Repository{
 			Provider: ProviderGitea,
+			Host:     forge.host(),
 			Owner:    owner,
 			Name:     name,
 			URL:      strings.TrimSuffix(forge.siteURL, "/") + "/" + owner + "/" + name,

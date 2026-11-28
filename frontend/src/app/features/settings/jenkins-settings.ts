@@ -10,6 +10,7 @@ import {
   type Connector,
 } from './connection-card';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
+import { jenkinsTokenPage } from './jenkins-token-page';
 
 const JENKINS_FIELDS: ConnectionFields = {
   icon: 'build',
@@ -19,7 +20,7 @@ const JENKINS_FIELDS: ConnectionFields = {
   sitePlaceholder: 'https://jenkins.acme.com',
   siteOptional: false,
   userLabel: 'User',
-  tokenPage: (siteUrl) => (siteUrl ? `${siteUrl}/me/configure` : ''),
+  tokenPage: jenkinsTokenPage,
 };
 
 /** Connects Jenkins and names the job that builds each project. */

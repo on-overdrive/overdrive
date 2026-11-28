@@ -22,7 +22,7 @@ export interface ConnectionFields {
   userPlaceholder?: string;
   userOptional?: boolean;
   /** The page of the service where a token is created, empty without a site. */
-  tokenPage: (siteUrl: string) => string;
+  tokenPage: (siteUrl: string, user: string) => string;
 }
 
 /** The saved connection of a service, without its token. */
@@ -173,7 +173,10 @@ export class ConnectionCard {
   }
 
   protected openTokenPage(): void {
-    const page = this.fields().tokenPage(this.siteUrl().trim().replace(/\/+$/, ''));
+    const page = this.fields().tokenPage(
+      this.siteUrl().trim().replace(/\/+$/, ''),
+      this.user().trim(),
+    );
     if (page) {
       void Browser.OpenURL(page);
     } else {

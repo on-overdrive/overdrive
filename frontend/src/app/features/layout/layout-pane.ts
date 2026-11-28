@@ -7,6 +7,7 @@ import {
   type Task,
 } from '@backend/domain';
 import { ToastStore } from '@core/notifications/toast-store';
+import { PromptCacheStore } from '@core/workspace/prompt-cache-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import type { ShellToStart } from '@features/terminal/terminal-session';
 import { TerminalView } from '@features/terminal/terminal-view';
@@ -37,6 +38,7 @@ const REVEAL_FLASH_MILLISECONDS = 900;
 })
 export class LayoutPane {
   readonly task = input.required<Task>();
+  protected readonly promptCaches = inject(PromptCacheStore);
   readonly node = input.required<LayoutNode>();
 
   private readonly layouts = inject(LayoutsStore);

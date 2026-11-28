@@ -7,6 +7,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The pull request board reads GitHub too, from a saved token or the login
+  of the GitHub CLI, next to Gitea: each card shows its forge, and a filter
+  keeps one forge when both are connected. The checks of each pull request
+  name the failing ones and open their page, and a notification tells when
+  the checks of your pull requests fail or pass again.
+
+### Changed
+
+- The agents of the "New agent" dialog show their icon.
+- "Build again" has a play icon, no longer the one of "Read again".
+
+### Fixed
+
+- The warm prompt cache follows each agent Overdrive runs, by its Claude
+  Code session, instead of the latest conversation in the folder, which
+  could be a session started outside Overdrive. Each agent pane shows its
+  own flame, and the project lists its warm agents in a tooltip. Errors
+  Claude Code writes itself and subagent requests no longer count as
+  requests.
+- Jenkins: a job can be given as copied from its address, with its "job/"
+  parts, or as the whole address. The status of a branch with a "/" is read
+  from the list of its pipeline, which avoids a redirect loop on some
+  servers. The link to create a token opens the security page of the user,
+  and an unreachable server says why.
+- Long branch names no longer wrap the entries of context menus.
+
 ## [0.0.1] - 2026-11-28
 
 ### Added

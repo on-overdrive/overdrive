@@ -109,14 +109,17 @@ func current(window *domain.UsageWindow, now time.Time) *domain.UsageWindow {
 	return window
 }
 
-// Service lets the frontend read the usage.
+// Service lets the frontend read the usage and the warm prompt caches.
 type Service struct {
-	tracker *Tracker
+	tracker  *Tracker
+	sessions SessionLister
 }
 
-// NewService returns the frontend facade of the tracker.
-func NewService(tracker *Tracker) *Service {
-	return &Service{tracker: tracker}
+// NewService returns the frontend facade of the tracker. The sessions tell
+// which transcripts hold the prompt caches of the agents; without them,
+// none is reported.
+func NewService(tracker *Tracker, sessions SessionLister) *Service {
+	return &Service{tracker: tracker, sessions: sessions}
 }
 
 // Current returns the usage of every task and the plan limits.

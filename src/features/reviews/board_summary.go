@@ -21,7 +21,7 @@ const (
 // "Generated with Claude Code" or a claude-bot account.
 var claudeMarker = regexp.MustCompile(`(?i)\bclaude\b`)
 
-type giteaReview struct {
+type forgeReview struct {
 	User struct {
 		Login string `json:"login"`
 	} `json:"user"`
@@ -32,7 +32,7 @@ type giteaReview struct {
 	SubmittedAt string `json:"submitted_at"`
 }
 
-type giteaComment struct {
+type forgeComment struct {
 	User struct {
 		Login string `json:"login"`
 	} `json:"user"`
@@ -45,8 +45,8 @@ type reviewActivity struct {
 	author             string
 	account            string
 	requestedReviewers []string
-	reviews            []giteaReview
-	comments           []giteaComment
+	reviews            []forgeReview
+	comments           []forgeComment
 }
 
 // summarizeReviews fills the reviewers, the decision, the account's own

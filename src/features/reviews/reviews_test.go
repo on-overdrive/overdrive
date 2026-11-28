@@ -23,6 +23,14 @@ func (store *memoryStore) Get(key string) (string, bool, error) {
 func (store *memoryStore) Set(key string, value string) error { store.values[key] = value; return nil }
 func (store *memoryStore) Delete(key string) error            { delete(store.values, key); return nil }
 
+// newTestService is the service without the GitHub CLI of the machine
+// running the tests, which would lend its real login.
+func newTestService(settings SettingsStore, secrets SecretStore, projects ProjectLister, publisher eventbus.Publisher) *Service {
+	service := NewService(settings, secrets, projects, publisher)
+	service.store.cliToken = func(string) string { return "" }
+	return service
+}
+
 type projects []string
 
 func (list projects) ProjectIDs() []string { return list }
@@ -104,7 +112,7 @@ func TestReviewsABranchOnGitHubEnterprise(t *testing.T) {
 		}
 	}))
 	t.Cleanup(server.Close)
-	service := NewService(newMemoryStore(), newMemoryStore(), projects{}, eventbus.New())
+	service := newTestService(newMemoryStore(), newMemoryStore(), projects{}, eventbus.New())
 	if err := service.Save(ConnectionRequest{Service: ProviderGitHub, SiteURL: server.URL, Token: "secret"}); err != nil {
 		t.Fatal(err)
 	}
@@ -145,7 +153,7 @@ func TestReviewsABranchOnGitea(t *testing.T) {
 		})
 	}))
 	t.Cleanup(server.Close)
-	service := NewService(newMemoryStore(), newMemoryStore(), projects{}, eventbus.New())
+	service := newTestService(newMemoryStore(), newMemoryStore(), projects{}, eventbus.New())
 	if err := service.Save(ConnectionRequest{Service: ProviderGitea, SiteURL: server.URL, Token: "secret"}); err != nil {
 		t.Fatal(err)
 	}
@@ -168,8 +176,14 @@ func TestReadsAndStartsTheJenkinsBuildOfABranch(t *testing.T) {
 			return
 		}
 		switch {
-		case request.URL.EscapedPath() == "/job/team/job/api/job/feature%252Fpagination/lastBuild/api/json":
-			writeJSON(writer, map[string]any{"number": 12, "result": "FAILURE", "building": false, "url": "build-12"})
+		case request.URL.EscapedPath() == "/job/team/job/api/api/json":
+			writeJSON(writer, map[string]any{"jobs": []any{
+				map[string]any{"name": "develop", "lastBuild": map[string]any{"number": 3, "result": "SUCCESS"}},
+				map[string]any{"name": "feature%2Fpagination", "lastBuild": map[string]any{"number": 12, "result": "FAILURE", "url": "build-12"}},
+			}})
+		case strings.Contains(request.URL.EscapedPath(), "%252F") && request.Method == http.MethodGet:
+			// A server that redirects the address of the branch forever.
+			http.Redirect(writer, request, request.URL.EscapedPath(), http.StatusFound)
 		case request.Method == http.MethodPost && strings.HasSuffix(request.URL.EscapedPath(), "/build"):
 			if request.Header.Get("Jenkins-Crumb") != "crumb" {
 				writer.WriteHeader(http.StatusForbidden)
@@ -184,7 +198,7 @@ func TestReadsAndStartsTheJenkinsBuildOfABranch(t *testing.T) {
 		}
 	}))
 	t.Cleanup(server.Close)
-	service := NewService(newMemoryStore(), newMemoryStore(), projects{"api"}, eventbus.New())
+	service := newTestService(newMemoryStore(), newMemoryStore(), projects{"api"}, eventbus.New())
 	if err := service.Save(ConnectionRequest{Service: ProviderJenkins, SiteURL: server.URL, User: "ada", Token: "secret"}); err != nil {
 		t.Fatal(err)
 	}

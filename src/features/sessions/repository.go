@@ -97,6 +97,28 @@ func (repository *Repository) List(taskID string) ([]domain.AgentSession, error)
 	return sessions, rows.Err()
 }
 
+// WithProviderSessionSince returns the sessions of a provider that have
+// their own identifier and still ran at a moment: open, or ended since.
+func (repository *Repository) WithProviderSessionSince(providerIdentifier string, since time.Time) ([]domain.AgentSession, error) {
+	rows, err := repository.database.Query(`SELECT `+sessionColumns+` FROM agent_sessions
+		WHERE provider_identifier = ? AND provider_session_identifier != '' AND (ended_at = '' OR ended_at >= ?)
+		ORDER BY started_at DESC`, providerIdentifier, database.FormatTime(since))
+	if err != nil {
+		return nil, fmt.Errorf("listing recent agent sessions: %w", err)
+	}
+	defer rows.Close()
+
+	sessions := []domain.AgentSession{}
+	for rows.Next() {
+		session, err := scanSession(rows)
+		if err != nil {
+			return nil, err
+		}
+		sessions = append(sessions, session)
+	}
+	return sessions, rows.Err()
+}
+
 // LatestForAgent returns the most recent session run in an agent terminal of
 // a task. Sessions recorded before tabs belong to the first agent.
 func (repository *Repository) LatestForAgent(taskID string, terminalID string) (domain.AgentSession, error) {

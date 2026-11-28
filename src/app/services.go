@@ -205,7 +205,7 @@ func newServicesAt(paths applicationpaths.Paths) (*services, error) {
 		SourceControl: sourcecontrol.NewService(settingsRepository),
 		Themes:        themes.NewService(themeRegistry),
 		Plugins:       pluginService,
-		Usage:         usage.NewService(usageTracker),
+		Usage:         usage.NewService(usageTracker, claudeSessions{repository: sessionRepository}),
 		Jira:          jira.NewService(settingsRepository, secrets.NewStore(paths.Root)),
 		Scripts:       scriptService,
 		Editors:       editors.NewService(),

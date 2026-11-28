@@ -10,6 +10,8 @@
   [detail]="isAgent() ? task().title : detectedAgent()"
   [provider]="provider()"
   [closable]="!isAgent()"
+  [promptCache]="promptCaches.ofTerminal(paneId())"
+  [now]="promptCaches.now()"
   (splitRight)="split('right')"
   (splitDown)="split('down')"
   (closed)="close()"

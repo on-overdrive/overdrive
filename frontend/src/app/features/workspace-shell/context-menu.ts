@@ -3,7 +3,6 @@ import { ContextMenuStore, type MenuItem } from '@core/dialogs/context-menu-stor
 import { Icon } from '@shared/icon';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
-const MENU_WIDTH_PIXELS = 240;
 const WINDOW_MARGIN_PIXELS = 8;
 
 /** The open context menu; a click outside or Escape closes it. */
@@ -17,7 +16,13 @@ const WINDOW_MARGIN_PIXELS = 8;
         (click)="store.close()"
         (contextmenu)="$event.preventDefault(); store.close()"
       ></div>
-      <div class="menu" role="menu" [style.left.px]="position().x" [style.top.px]="position().y">
+      <div
+        class="menu"
+        role="menu"
+        [style.left.px]="position().x"
+        [style.--menu-x]="position().x + 'px'"
+        [style.top.px]="position().y"
+      >
         @for (item of menu.items; track $index) {
           @if (item.label) {
             <button
@@ -34,7 +39,7 @@ const WINDOW_MARGIN_PIXELS = 8;
               </span>
               <span class="label">{{ item.label | t }}</span>
               @if (item.hint) {
-                <span class="hint">{{ item.hint | t }}</span>
+                <span class="hint" [title]="item.hint | t">{{ item.hint | t }}</span>
               }
             </button>
           } @else {
@@ -58,7 +63,7 @@ export class ContextMenu {
     }
     const estimatedHeight = menu.items.length * 30;
     return {
-      x: Math.min(menu.x, window.innerWidth - MENU_WIDTH_PIXELS - WINDOW_MARGIN_PIXELS),
+      x: menu.x,
       y: Math.min(menu.y, window.innerHeight - estimatedHeight - WINDOW_MARGIN_PIXELS),
     };
   });
