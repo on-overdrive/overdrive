@@ -1,0 +1,346 @@
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    name: Tests
+    # src/app links the Wails webview, whose GTK/WebKit headers are not on the
+    # Ubuntu runners; the Go suite runs on macOS, like continuous integration.
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Prepare the embedded frontend folder
+        run: mkdir -p frontend/dist && touch frontend/dist/index.html
+      - run: go vet ./...
+      - run: go test ./src/...
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - working-directory: frontend
+        run: npm ci && npm test -- --watch=false
+
+  build:
+    name: ${{ matrix.name }}
+    needs: test
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macOS arm64
+            os: macos-latest
+            goos: darwin
+            goarch: arm64
+            tags: production,purego
+            binary: overdrive
+            archive: overdrive-darwin-arm64.zip
+            disk_image: overdrive-darwin-arm64.dmg
+          - name: macOS amd64
+            os: macos-latest
+            goos: darwin
+            goarch: amd64
+            tags: production,purego
+            binary: overdrive
+            archive: overdrive-darwin-amd64.zip
+            disk_image: overdrive-darwin-amd64.dmg
+          - name: Linux amd64
+            os: ubuntu-latest
+            goos: linux
+            goarch: amd64
+            tags: production,purego
+            binary: overdrive
+            archive: overdrive-linux-amd64.tar.gz
+          - name: Linux arm64
+            os: ubuntu-latest
+            goos: linux
+            goarch: arm64
+            tags: production,purego
+            binary: overdrive
+            archive: overdrive-linux-arm64.tar.gz
+          - name: Windows amd64
+            os: windows-latest
+            goos: windows
+            goarch: amd64
+            tags: production
+            binary: overdrive.exe
+            archive: overdrive-windows-amd64.zip
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install Linux GUI dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-4-dev libwebkitgtk-6.0-dev
+
+      - name: Build frontend
+        working-directory: frontend
+        run: npm ci && npm run build
+
+      - name: Set Windows version metadata
+        if: matrix.goos == 'windows'
+        shell: pwsh
+        env:
+          VERSION: ${{ github.ref_name }}
+        run: |
+          $version = $env:VERSION -replace '^v', ''
+          $numeric = if ($version -match '^(\d+\.\d+\.\d+)') { $Matches[1] } else { '0.1.0' }
+          $path = 'build/windows/info.json'
+          $info = Get-Content $path -Raw | ConvertFrom-Json
+          $info.fixed.file_version = $numeric
+          $info.fixed.product_version = $numeric
+          $info.info.'0409'.FileVersion = $numeric
+          $info.info.'0409'.ProductVersion = $numeric
+          [System.IO.File]::WriteAllText(
+            (Resolve-Path $path),
+            ($info | ConvertTo-Json -Depth 10)
+          )
+
+      - name: Generate Windows resources
+        if: matrix.goos == 'windows'
+        shell: bash
+        run: |
+          go run github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0 generate syso \
+            -arch "${{ matrix.goarch }}" \
+            -icon build/windows/icon.ico \
+            -manifest build/windows/wails.exe.manifest \
+            -info build/windows/info.json \
+            -out "wails_windows_${{ matrix.goarch }}.syso"
+
+      - name: Build binary
+        shell: bash
+        env:
+          GOOS: ${{ matrix.goos }}
+          GOARCH: ${{ matrix.goarch }}
+          CGO_ENABLED: '0'
+          VERSION: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          version="${VERSION#v}"
+          ldflags="-s -w -X github.com/overdrive-app/overdrive/src/features/updates.Version=${version}"
+          if [ "${{ matrix.goos }}" = "windows" ]; then
+            ldflags="${ldflags} -H windowsgui"
+          fi
+          mkdir -p dist
+          go build \
+            -tags "${{ matrix.tags }}" \
+            -trimpath -buildvcs=false \
+            -ldflags "${ldflags}" \
+            -o "dist/${{ matrix.binary }}" .
+
+      - name: Package macOS app bundle
+        if: matrix.goos == 'darwin'
+        shell: bash
+        env:
+          VERSION: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          version="${VERSION#v}"
+          app="dist/overdrive.app"
+          mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
+          cp "dist/${{ matrix.binary }}" "$app/Contents/MacOS/overdrive"
+          cp build/darwin/icons.icns "$app/Contents/Resources/icons.icns"
+          if [ -f build/darwin/Assets.car ]; then
+            cp build/darwin/Assets.car "$app/Contents/Resources/Assets.car"
+          fi
+          cp build/darwin/Info.plist "$app/Contents/Info.plist"
+          /usr/libexec/PlistBuddy \
+            -c "Set :CFBundleShortVersionString ${version}" \
+            -c "Set :CFBundleVersion ${version}" \
+            "$app/Contents/Info.plist"
+          /usr/bin/codesign --force --deep --sign - "$app"
+          # The zip is what the in-app updater and install.sh download.
+          ditto -c -k --keepParent "$app" "dist/${{ matrix.archive }}"
+
+      - name: Package macOS disk image
+        if: matrix.goos == 'darwin'
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Drag and drop install: overdrive.app next to a link to /Applications.
+          go run github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0 tool package \
+            --format dmg --name overdrive --out dist \
+            --background build/darwin/dmg-background.png \
+            --volume-icon build/darwin/icons.icns \
+            --file-icon build/darwin/dmg-file-icon.icns
+          mv dist/overdrive.dmg "dist/${{ matrix.disk_image }}"
+
+      - name: Package Linux archive
+        if: matrix.goos == 'linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Ship the desktop entry and icon so install.sh can set up the
+          # application menu without downloading anything else.
+          cp build/appicon.png dist/overdrive.png
+          sed 's|^Exec=.*|Exec=overdrive %u|' build/linux/desktop > dist/overdrive.desktop
+          tar -czf "dist/${{ matrix.archive }}" -C dist \
+            "${{ matrix.binary }}" overdrive.png overdrive.desktop
+          rm -f dist/overdrive.png dist/overdrive.desktop
+
+      - name: Package Windows archive
+        if: matrix.goos == 'windows'
+        shell: pwsh
+        run: Compress-Archive -Path "dist/${{ matrix.binary }}" -DestinationPath "dist/${{ matrix.archive }}"
+
+      - name: Install NSIS
+        if: matrix.goos == 'windows'
+        shell: pwsh
+        run: choco install nsis --no-progress -y
+
+      - name: Download WebView2 bootstrapper
+        if: matrix.goos == 'windows'
+        shell: pwsh
+        run: |
+          $bootstrapper = "build/windows/nsis/MicrosoftEdgeWebview2Setup.exe"
+          Invoke-WebRequest -UseBasicParsing `
+            -Uri "https://go.microsoft.com/fwlink/p/?LinkId=2124703" `
+            -OutFile $bootstrapper
+          $size = (Get-Item $bootstrapper).Length
+          if ($size -lt 1MB) {
+            throw "WebView2 bootstrapper download looks invalid ($size bytes)"
+          }
+
+      - name: Build Windows installer
+        if: matrix.goos == 'windows'
+        shell: pwsh
+        env:
+          VERSION: ${{ github.ref_name }}
+        run: |
+          $version = $env:VERSION -replace '^v', ''
+          $numeric = if ($version -match '^(\d+\.\d+\.\d+)') { $Matches[1] } else { '0.1.0' }
+
+          $makensis = (Get-Command makensis -ErrorAction SilentlyContinue).Source
+          if (-not $makensis) {
+            $makensis = @(
+              'C:\Program Files (x86)\NSIS\makensis.exe',
+              'C:\Program Files\NSIS\makensis.exe'
+            ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+          }
+          if (-not $makensis) { throw 'makensis not found after installing NSIS' }
+
+          New-Item -ItemType Directory -Force -Path bin | Out-Null
+          Push-Location build/windows/nsis
+          try {
+            # project.nsi installs per user: the in-app updater can then
+            # replace the executable without administrator rights.
+            & $makensis `
+              "-DARG_WAILS_AMD64_BINARY=$env:GITHUB_WORKSPACE\dist\${{ matrix.binary }}" `
+              "-DINFO_PRODUCTVERSION=$numeric" `
+              project.nsi
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } finally {
+            Pop-Location
+          }
+
+          Copy-Item -Path "bin/overdrive-amd64-installer.exe" `
+            -Destination "dist/overdrive-windows-amd64-installer.exe" -Force
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.name }}
+          path: dist/${{ matrix.archive }}
+          if-no-files-found: error
+
+      - name: Upload macOS disk image
+        if: matrix.goos == 'darwin'
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.name }} disk image
+          path: dist/${{ matrix.disk_image }}
+          if-no-files-found: error
+
+      - name: Upload Windows installer
+        if: matrix.goos == 'windows'
+        uses: actions/upload-artifact@v7
+        with:
+          name: Windows amd64 installer
+          path: dist/overdrive-windows-amd64-installer.exe
+          if-no-files-found: error
+
+  publish:
+    name: Publish release
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Read the release notes from the changelog
+        shell: bash
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          version="${TAG#v}"
+          # The section of the version, without its heading, up to the next one.
+          awk -v version="$version" '
+            index($0, "## [" version "]") == 1 { inside = 1; next }
+            /^## \[/ && inside { exit }
+            /^\[[^]]+\]: / { next }
+            inside { print }
+          ' CHANGELOG.md | sed -e '/./,$!d' > "$RUNNER_TEMP/notes.md"
+          if [ ! -s "$RUNNER_TEMP/notes.md" ]; then
+            echo "::error::CHANGELOG.md has no section for $version: prepare releases with 'wails3 task release VERSION=$version'"
+            exit 1
+          fi
+
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Write checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd dist
+          sha256sum * > SHA256SUMS
+
+      - name: Create or update the GitHub release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          version="${TAG#v}"
+          notes="$RUNNER_TEMP/notes.md"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --clobber
+            gh release edit "$TAG" --notes-file "$notes"
+          else
+            gh release create "$TAG" dist/* \
+              --title "overdrive ${version}" \
+              --notes-file "$notes"
+          fi
