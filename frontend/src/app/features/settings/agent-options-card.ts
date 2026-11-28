@@ -1,0 +1,99 @@
+import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import {
+  Service as AgentsService,
+  type Available,
+  type Catalog,
+  type Options,
+} from '@backend/features/agents';
+import { ToastStore } from '@core/notifications/toast-store';
+import { AgentIcon } from '@shared/agent-icon';
+import { Combobox, type ComboboxOption } from '@shared/combobox';
+import { FlagInput } from './flag-input';
+
+/** Pause after the last change before the options are saved. */
+const SAVE_DELAY_MILLISECONDS = 500;
+
+/** How one built-in agent starts: its mode, its model and more flags. */
+@Component({
+  selector: 'app-agent-options-card',
+  imports: [AgentIcon, Combobox, FlagInput],
+  templateUrl: './agent-options-card.html',
+  styleUrl: './agent-options-card.css',
+})
+export class AgentOptionsCard {
+  readonly agent = input.required<Available>();
+  readonly catalog = input.required<Catalog>();
+  readonly options = input<Options | undefined>();
+
+  private readonly toasts = inject(ToastStore);
+  protected readonly mode = signal('');
+  protected readonly model = signal('');
+  protected readonly extraArguments = signal('');
+  protected readonly saved = signal(false);
+  private timer: ReturnType<typeof setTimeout> | undefined;
+
+  protected readonly modes = computed(() => this.catalog().modes ?? []);
+  protected readonly models = computed<ComboboxOption[]>(() =>
+    (this.catalog().models ?? []).map((value) => ({ value })),
+  );
+  /** The command the agent starts with, as the user would type it. */
+  protected readonly preview = computed(() => {
+    const catalog = this.catalog();
+    const mode = this.modes().find((candidate) => candidate.identifier === this.mode());
+    const model = this.model().trim();
+    return [
+      this.agent().executable,
+      ...(mode?.arguments ?? []),
+      ...(model && catalog.modelFlag ? [catalog.modelFlag, model] : []),
+      this.extraArguments().trim(),
+    ]
+      .filter((part) => part !== '')
+      .join(' ');
+  });
+
+  constructor() {
+    // The saved options fill the card once they arrive.
+    effect(() => {
+      const options = this.options();
+      untracked(() => {
+        this.mode.set(options?.mode || this.modes()[0]?.identifier || '');
+        this.model.set(options?.model ?? '');
+        this.extraArguments.set(options?.extraArguments ?? '');
+      });
+    });
+  }
+
+  protected chooseMode(identifier: string): void {
+    this.mode.set(identifier);
+    this.scheduleSave();
+  }
+
+  protected changeModel(model: string): void {
+    this.model.set(model);
+    this.scheduleSave();
+  }
+
+  protected changeExtraArguments(line: string): void {
+    this.extraArguments.set(line);
+    this.scheduleSave();
+  }
+
+  private scheduleSave(): void {
+    this.saved.set(false);
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => void this.save(), SAVE_DELAY_MILLISECONDS);
+  }
+
+  private async save(): Promise<void> {
+    try {
+      await AgentsService.SaveOptions(this.agent().identifier, {
+        mode: this.mode(),
+        model: this.model(),
+        extraArguments: this.extraArguments(),
+      });
+      this.saved.set(true);
+    } catch (error) {
+      this.toasts.showFailure(error);
+    }
+  }
+}

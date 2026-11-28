@@ -46,7 +46,7 @@ func (provider *Provider) Descriptor() agents.Descriptor {
 
 // Launch starts a new OpenCode session.
 func (provider *Provider) Launch(request agents.LaunchRequest) (agents.Launch, error) {
-	arguments := []string{executable}
+	arguments := append([]string{executable}, request.ExtraArguments...)
 	if request.ContextFile != "" {
 		arguments = append(arguments, "--prompt", agents.ContextPrompt(request.ContextFile))
 	}
@@ -57,10 +57,10 @@ func (provider *Provider) Launch(request agents.LaunchRequest) (agents.Launch, e
 // identifier is unknown.
 func (provider *Provider) Resume(request agents.LaunchRequest, sessionIdentifier string) (agents.Launch, error) {
 	if sessionIdentifier == "" {
-		return agents.Launch{Arguments: []string{executable, "--continue"}, Files: pluginFiles(request)}, nil
+		return agents.Launch{Arguments: append([]string{executable, "--continue"}, request.ExtraArguments...), Files: pluginFiles(request)}, nil
 	}
 	return agents.Launch{
-		Arguments:         []string{executable, "--session", sessionIdentifier},
+		Arguments:         append([]string{executable, "--session", sessionIdentifier}, request.ExtraArguments...),
 		SessionIdentifier: sessionIdentifier,
 		Files:             pluginFiles(request),
 	}, nil

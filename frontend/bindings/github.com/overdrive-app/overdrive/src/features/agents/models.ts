@@ -14,3 +14,55 @@ export interface Available {
     "installed": boolean;
     "executablePath": string;
 }
+
+/**
+ * Catalog is what can be chosen for an agent: its modes, models and flags.
+ * The first mode is the default one.
+ */
+export interface Catalog {
+    "modes": Mode[] | null;
+    "modelFlag": string;
+    "models": string[] | null;
+    "flags": Flag[] | null;
+}
+
+/**
+ * Flag is a command line option of an agent, suggested as the user types.
+ */
+export interface Flag {
+    "name": string;
+    "description": string;
+
+    /**
+     * Value names what the flag expects, empty for a switch.
+     */
+    "value": string;
+}
+
+/**
+ * Mode is a way to run an agent, such as asking before each edit or never.
+ */
+export interface Mode {
+    "identifier": string;
+    "label": string;
+    "description": string;
+    "arguments": string[] | null;
+
+    /**
+     * Dangerous marks a mode that lets the agent act without asking.
+     */
+    "dangerous": boolean;
+}
+
+/**
+ * Options are the choices of the user for an agent.
+ */
+export interface Options {
+    "mode": string;
+    "model": string;
+
+    /**
+     * ExtraArguments are more flags, written as on a command line.
+     */
+    "extraArguments": string;
+}

@@ -7,5 +7,9 @@ export {
 };
 
 export type {
-    Available
+    Available,
+    Catalog,
+    Flag,
+    Mode,
+    Options
 } from "./models.js";

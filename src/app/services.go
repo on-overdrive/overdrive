@@ -114,6 +114,7 @@ func newServicesAt(paths applicationpaths.Paths) (*services, error) {
 	taskContextRepository := contexts.NewTaskContextRepository(connection)
 	settingsRepository := settings.NewRepository(connection)
 	agentRegistry := agents.NewRegistry(claudecode.New(), codex.New(), opencode.New())
+	agentsService := agents.NewService(agentRegistry, settingsRepository, newCustomProvider)
 
 	hookListener, err := notifications.NewHookListener(nil)
 	if err != nil {
@@ -128,7 +129,7 @@ func newServicesAt(paths applicationpaths.Paths) (*services, error) {
 		Projects:       projectSource{repository: projectRepository},
 		Worktrees:      worktreeManager{manager: gitWorktrees},
 		Contexts:       contextSource{profiles: profileRepository, taskContexts: taskContextRepository},
-		Agents:         agentLauncher{registry: agentRegistry},
+		Agents:         agentLauncher{registry: agentRegistry, options: agentsService},
 		Terminals:      terminalRunner{manager: terminalManager},
 		Sessions:       sessionRepository,
 		Layouts:        layoutRepository,
@@ -192,7 +193,7 @@ func newServicesAt(paths applicationpaths.Paths) (*services, error) {
 		Terminals:     terminals.NewService(terminalManager),
 		Projects:      projects.NewService(projectRepository, bus),
 		Worktrees:     worktrees.NewService(gitWorktrees),
-		Agents:        agents.NewService(agentRegistry, settingsRepository, newCustomProvider),
+		Agents:        agentsService,
 		Tasks:         tasks.NewService(orchestrator, taskRepository),
 		Sessions:      sessions.NewService(sessionRepository),
 		Contexts:      contexts.NewService(profileRepository, taskContextRepository),

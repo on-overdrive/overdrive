@@ -6,7 +6,7 @@ import { Icon, type IconName } from '@shared/icon';
 import { IconButton } from '@shared/icon-button';
 import { KeyboardHint } from '@shared/keyboard-hint';
 import { AppearanceSettings } from './appearance-settings';
-import { CustomAgentSettings } from './custom-agent-settings';
+import { AgentSettings } from './agent-settings';
 import { GeneralSettings } from './general-settings';
 import { GitServerSettings } from './git-server-settings';
 import { JenkinsSettings } from './jenkins-settings';
@@ -68,9 +68,9 @@ const GROUPS: { label: string; sections: SectionDefinition[] }[] = [
     sections: [
       {
         identifier: 'agents',
-        label: 'Custom agents',
+        label: 'Agents',
         icon: 'agent',
-        description: 'Any command line agent, run in a terminal.',
+        description: 'How each agent starts, and your own agents.',
       },
       {
         identifier: 'profiles',
@@ -140,7 +140,7 @@ const SECTIONS = GROUPS.flatMap((group) => group.sections);
     GeneralSettings,
     AppearanceSettings,
     NotificationSettings,
-    CustomAgentSettings,
+    AgentSettings,
     ProfileSettings,
     ScriptSettings,
     WorktreeHookSettings,

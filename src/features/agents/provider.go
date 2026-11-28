@@ -54,6 +54,8 @@ type LaunchRequest struct {
 	// HookEnvironment identifies the agent to the hook command; agents that
 	// run their hooks outside the terminal process need it spelled out.
 	HookEnvironment map[string]string
+	// ExtraArguments come from the options the user chose for the agent.
+	ExtraArguments []string
 }
 
 // GeneratedFile is a file a provider needs written before the agent starts,

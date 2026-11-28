@@ -39,6 +39,7 @@ func (provider *Provider) Descriptor() agents.Descriptor {
 // Launch starts a new Codex session.
 func (provider *Provider) Launch(request agents.LaunchRequest) (agents.Launch, error) {
 	arguments := append([]string{executable}, notifyArguments(request)...)
+	arguments = append(arguments, request.ExtraArguments...)
 	if request.ContextFile != "" {
 		arguments = append(arguments, agents.ContextPrompt(request.ContextFile))
 	}
@@ -49,9 +50,11 @@ func (provider *Provider) Launch(request agents.LaunchRequest) (agents.Launch, e
 // identifier is unknown.
 func (provider *Provider) Resume(request agents.LaunchRequest, sessionIdentifier string) (agents.Launch, error) {
 	if sessionIdentifier == "" {
-		return agents.Launch{Arguments: append([]string{executable, "resume", "--last"}, notifyArguments(request)...)}, nil
+		arguments := append([]string{executable, "resume", "--last"}, notifyArguments(request)...)
+		return agents.Launch{Arguments: append(arguments, request.ExtraArguments...)}, nil
 	}
 	arguments := append([]string{executable, "resume", sessionIdentifier}, notifyArguments(request)...)
+	arguments = append(arguments, request.ExtraArguments...)
 	return agents.Launch{Arguments: arguments, SessionIdentifier: sessionIdentifier}, nil
 }
 
