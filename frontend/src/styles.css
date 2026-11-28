@@ -266,9 +266,26 @@ textarea {
 }
 
 .button.danger {
-  border-color: var(--color-danger);
-  background: var(--color-danger);
+  --danger-fill: var(--color-danger);
+  border-color: var(--danger-fill);
+  background: var(--danger-fill);
   color: #ffffff;
+}
+
+.button.danger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--danger-fill) 88%, #000000);
+}
+
+/* Dark themes lighten their red to read as text; under white text, a button
+ * needs it darker. */
+:root[data-theme='dark'] .button.danger {
+  --danger-fill: color-mix(in srgb, var(--color-danger) 68%, #000000);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .button.danger {
+    --danger-fill: color-mix(in srgb, var(--color-danger) 68%, #000000);
+  }
 }
 
 .button.ghost {
