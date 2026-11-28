@@ -6,7 +6,19 @@ export {
     Service
 };
 
+export {
+    ReferenceKind
+} from "./models.js";
+
 export type {
+    Commit,
+    CommitActionRequest,
+    CommitDetails,
+    CommitFile,
+    HistoryRequest,
     HunkRequest,
+    Reference,
+    RenameBranchRequest,
+    RenamedBranch,
     Status
 } from "./models.js";

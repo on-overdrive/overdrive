@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { AttentionReporter } from '@core/workspace/attention-reporter';
 import { PanelsStore } from '@core/workspace/panels-store';
 import { SelectionStore } from '@core/workspace/selection-store';
+import { FetchStore } from '@core/workspace/fetch-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { WindowChrome } from '@core/runtime/window-chrome';
 import { ThemeLoader } from '@core/theme/theme-loader';
@@ -9,6 +10,7 @@ import { CommandPalette } from '@features/command-palette/command-palette';
 import { SettingsDialog } from '@features/settings/settings-dialog';
 import { SidePanel } from '@features/side-panel/side-panel';
 import { NewTaskDialog } from '@features/tasks/new-task-dialog';
+import { OpenBranchDialog } from '@features/tasks/open-branch-dialog';
 import { NewAgentDialog } from '@features/tasks/new-agent-dialog';
 import { CloneRepositoryDialog } from '@features/projects/clone-repository-dialog';
 import { DeleteTaskDialog } from '@features/task-view/delete-task-dialog';
@@ -18,7 +20,11 @@ import { onRuntimeEvent } from '@core/runtime/runtime-events';
 import { WorkspaceActions } from '@features/projects/workspace-actions';
 import { ContextMenu } from './context-menu';
 import { ResizeHandle } from '@shared/resize-handle';
+import { GlobalRunsPanel } from '@features/scripts/global-runs-panel';
+import { GlobalRunsStore } from '@features/scripts/global-runs-store';
+import { ScriptRunner } from '@features/scripts/script-runner';
 import { ConfirmationDialog } from './confirmation-dialog';
+import { PromptDialog } from './prompt-dialog';
 import { MainArea } from './main-area';
 import { Sidebar } from './sidebar';
 import { StatusBar } from './status-bar';
@@ -36,9 +42,12 @@ import { WorkspaceCommands } from './workspace-commands';
     SidePanel,
     StatusBar,
     NewTaskDialog,
+    OpenBranchDialog,
     CommandPalette,
     SettingsDialog,
     ConfirmationDialog,
+    PromptDialog,
+    GlobalRunsPanel,
     ToastStack,
     ResizeHandle,
     NewAgentDialog,
@@ -51,6 +60,7 @@ import { WorkspaceCommands } from './workspace-commands';
   styleUrl: './workspace-shell.css',
   host: {
     '[class.with-side-panel]': 'showSidePanel()',
+    '[class.with-scripts-panel]': 'globalRuns.open()',
     '[style.--sidebar-width.px]': 'panels.sidebarWidth()',
     '[style.--side-panel-width.px]': 'panels.sidePanelWidth()',
   },
@@ -58,17 +68,25 @@ import { WorkspaceCommands } from './workspace-commands';
 export class WorkspaceShell {
   protected readonly panels = inject(PanelsStore);
   protected readonly selection = inject(SelectionStore);
+  protected readonly globalRuns = inject(GlobalRunsStore);
   private readonly tasks = inject(TasksStore);
 
   constructor() {
     inject(ThemeLoader);
     inject(WindowChrome);
     inject(AttentionReporter);
+    // Fetches the remotes every few minutes from launch.
+    inject(FetchStore);
     inject(WorkspaceCommands).register();
 
     // A click on a notification goes to the agent that raised it.
     const actions = inject(WorkspaceActions);
+    const scriptRunner = inject(ScriptRunner);
     onRuntimeEvent<NotificationOpenedEvent>('notification:opened', (event) => {
+      if (event.terminalId) {
+        scriptRunner.showRun(event.taskId, event.terminalId, 'Script');
+        return;
+      }
       const task = this.tasks.tasks().find((candidate) => candidate.id === event.taskId);
       if (task) {
         void actions.jumpTo(task);

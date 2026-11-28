@@ -8,8 +8,8 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
 
-// lifecycle starts the background components once Wails runs. It exposes no
-// method to the frontend.
+// lifecycle starts the background components once Wails runs and stops them
+// when it quits. It exposes no method to the frontend.
 type lifecycle struct {
 	services *services
 }
@@ -17,6 +17,13 @@ type lifecycle struct {
 // ServiceStartup is called by Wails when the application starts.
 func (component *lifecycle) ServiceStartup(ctx context.Context, _ application.ServiceOptions) error {
 	return component.services.start(ctx)
+}
+
+// ServiceShutdown is called by Wails when the application quits. On macOS
+// the process exits right after, so the deferred shutdown of Run never runs.
+func (component *lifecycle) ServiceShutdown() error {
+	component.services.shutdown()
+	return nil
 }
 
 // showWindowWhenNotificationOpens brings the window forward when the user

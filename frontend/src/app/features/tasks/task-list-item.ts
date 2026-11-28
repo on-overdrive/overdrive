@@ -1,32 +1,67 @@
-import { Component, computed, inject, input, output } from '@angular/core';
+import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { TaskStatus, type Task } from '@backend/domain';
 import { AgentsStore } from '@core/workspace/agents-store';
+import { BranchGroupsStore } from '@core/workspace/branch-groups-store';
+import { ReviewsStore } from '@core/integrations/reviews-store';
+import { BranchGroupBadge } from '@shared/branch-group-badge';
+import { ReviewIndicator } from '@shared/review-indicator';
 import { StatusDot } from '@shared/status-dot';
 import { taskStatusLabel } from './task-status-label';
+import { Autofocus } from '@shared/autofocus';
 
-/** A task in the sidebar: status, title, branch and agent. */
+/** A task in the sidebar: status, title, branch and agent. A double click renames it. */
 @Component({
   selector: 'app-task-list-item',
-  imports: [StatusDot],
+  imports: [StatusDot, Autofocus, BranchGroupBadge, ReviewIndicator],
   template: `
-    <button
-      type="button"
-      [class.selected]="selected()"
-      [class.attention]="needsAttention()"
-      (click)="chosen.emit()"
-    >
-      <app-status-dot [status]="task().status" [label]="statusLabel()" />
-      <span class="text">
-        <span class="title">{{ task().title }}</span>
-        <span class="details">
-          <span class="monospace">{{ task().branch || statusLabel() }}</span>
-          · {{ agents.displayName(task().providerIdentifier) }}
+    @if (editing()) {
+      <div class="row">
+        <app-status-dot [status]="task().status" [label]="statusLabel()" />
+        <input
+          class="text-input"
+          aria-label="Task title"
+          autofocus
+          [value]="task().title"
+          (keydown.enter)="commit($any($event.target).value)"
+          (keydown.escape)="editing.set(false)"
+          (blur)="commit($any($event.target).value)"
+        />
+      </div>
+    } @else {
+      <button
+        type="button"
+        class="row"
+        title="Double click to rename"
+        [class.selected]="selected()"
+        [class.attention]="needsAttention()"
+        (click)="chosen.emit()"
+        (dblclick)="editing.set(true)"
+      >
+        <app-status-dot [status]="task().status" [label]="statusLabel()" />
+        <span class="text">
+          <span class="title-line">
+            <span class="title">{{ task().title }}</span>
+            @if (group(); as group) {
+              <app-branch-group-badge
+                [color]="groups.colorOf(group.branch)"
+                [projectCount]="group.projectCount"
+                [otherProjects]="otherProjects()"
+              />
+            }
+          </span>
+          <span class="details-line">
+            <span class="details">
+              <span class="monospace">{{ task().branch || statusLabel() }}</span>
+              · {{ agents.displayName(task().providerIdentifier) }}
+            </span>
+            <app-review-indicator [review]="reviews.reviewOf(task().id)" />
+          </span>
         </span>
-      </span>
-    </button>
+      </button>
+    }
   `,
   styles: `
-    button {
+    .row {
       display: flex;
       align-items: flex-start;
       gap: var(--space-4);
@@ -48,9 +83,25 @@ import { taskStatusLabel } from './task-status-label';
     app-status-dot {
       margin-top: 5px;
     }
+    input {
+      flex: 1;
+      min-width: 0;
+    }
     .text {
       display: flex;
       flex-direction: column;
+      min-width: 0;
+    }
+    .title-line {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      min-width: 0;
+    }
+    .details-line {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
       min-width: 0;
     }
     .title,
@@ -75,11 +126,32 @@ export class TaskListItem {
   readonly task = input.required<Task>();
   readonly selected = input(false);
   readonly chosen = output<void>();
+  readonly renamed = output<string>();
+  protected readonly editing = signal(false);
   protected readonly agents = inject(AgentsStore);
+  protected readonly groups = inject(BranchGroupsStore);
+  protected readonly reviews = inject(ReviewsStore);
+  protected readonly group = computed(() => this.groups.linkedGroupOf(this.task()));
+  protected readonly otherProjects = computed(() =>
+    (this.group()?.members ?? [])
+      .filter((member) => member.task.id !== this.task().id)
+      .map((member) => member.project.name),
+  );
   protected readonly statusLabel = computed(() => taskStatusLabel(this.task().status));
   protected readonly needsAttention = computed(() =>
     [TaskStatus.TaskStatusWaitingForInput, TaskStatus.TaskStatusCompleted].includes(
       this.task().status,
     ),
   );
+
+  protected commit(value: string): void {
+    if (!this.editing()) {
+      return;
+    }
+    this.editing.set(false);
+    const trimmed = value.trim();
+    if (trimmed && trimmed !== this.task().title) {
+      this.renamed.emit(trimmed);
+    }
+  }
 }

@@ -1,0 +1,78 @@
+<header>
+  <span class="logo"><app-icon [name]="fields().icon" [size]="18" /></span>
+  <span class="heading">
+    <span class="title">{{ fields().title }}</span>
+    <span class="summary">{{ fields().summary }}</span>
+  </span>
+  <span class="status" [attr.data-kind]="statusKind()" [title]="statusDetail()">
+    <span class="dot"></span>{{ statusText() }}
+    @if (statusDetail()) {
+      <app-icon name="terminal" [size]="12" />
+    }
+  </span>
+  @if (testable()) {
+    <app-icon-button
+      icon="refresh"
+      label="Test the connection"
+      [size]="14"
+      [disabled]="busy() || statusKind() === 'checking'"
+      (pressed)="test()"
+    />
+  }
+</header>
+
+<form (submit)="$event.preventDefault(); save()">
+  <label class="field-row">
+    <span class="field-label">{{ fields().siteLabel }}</span>
+    <input
+      class="text-input"
+      spellcheck="false"
+      [placeholder]="fields().sitePlaceholder"
+      [value]="siteUrl()"
+      (input)="siteUrl.set($any($event.target).value)"
+    />
+  </label>
+  @if (fields().userLabel; as userLabel) {
+    <label class="field-row">
+      <span class="field-label">{{ userLabel }}</span>
+      <input
+        class="text-input"
+        spellcheck="false"
+        autocomplete="off"
+        [placeholder]="fields().userPlaceholder ?? ''"
+        [value]="user()"
+        (input)="user.set($any($event.target).value)"
+      />
+    </label>
+  }
+  <label class="field-row">
+    <span class="field-label">Token</span>
+    <span class="token">
+      <input
+        class="text-input"
+        type="password"
+        autocomplete="off"
+        [title]="tokenStorage"
+        [placeholder]="tokenPlaceholder()"
+        [value]="token()"
+        (input)="token.set($any($event.target).value)"
+      />
+      <button type="button" class="button small ghost" (click)="openTokenPage()">
+        Create <app-icon name="external" [size]="12" />
+      </button>
+    </span>
+  </label>
+  <div class="actions">
+    @if (failure()) {
+      <span class="failure">{{ failure() }}</span>
+    }
+    @if (state().saved) {
+      <button type="button" class="button small ghost" [disabled]="busy()" (click)="disconnect()">
+        Disconnect
+      </button>
+    }
+    <button type="submit" class="button small primary" [disabled]="!canSave()">
+      {{ busy() ? 'Saving…' : 'Save' }}
+    </button>
+  </div>
+</form>

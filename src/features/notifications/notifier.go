@@ -2,6 +2,7 @@ package notifications
 
 import (
 	"context"
+	"fmt"
 	"sync"
 
 	"github.com/overdrive-app/overdrive/src/domain"
@@ -11,8 +12,9 @@ import (
 )
 
 const (
-	enabledSettingKey    = "notifications.enabled"
-	notificationTaskData = "taskId"
+	enabledSettingKey        = "notifications.enabled"
+	notificationTaskData     = "taskId"
+	notificationTerminalData = "terminalId"
 )
 
 // Notifier shows a native notification when a task needs attention, unless
@@ -44,8 +46,10 @@ func (notifier *Notifier) Start(ctx context.Context) error {
 		if result.Error != nil {
 			return
 		}
-		if taskID, ok := result.Response.UserInfo[notificationTaskData].(string); ok && taskID != "" {
-			notifier.publisher.Publish(domain.EventNotificationOpened, domain.NotificationOpenedEvent{TaskID: taskID})
+		taskID, _ := result.Response.UserInfo[notificationTaskData].(string)
+		terminalID, _ := result.Response.UserInfo[notificationTerminalData].(string)
+		if taskID != "" || terminalID != "" {
+			notifier.publisher.Publish(domain.EventNotificationOpened, domain.NotificationOpenedEvent{TaskID: taskID, TerminalID: terminalID})
 		}
 	})
 
@@ -71,11 +75,16 @@ func (notifier *Notifier) Stop() {
 	}
 }
 
-// Subscribe listens to task status changes on the bus.
+// Subscribe listens to task status changes and failed scripts on the bus.
 func (notifier *Notifier) Subscribe(bus *eventbus.Bus) {
 	bus.Subscribe(domain.EventTaskStatusChanged, func(event eventbus.Event) {
 		if change, ok := event.Payload.(domain.TaskStatusChangedEvent); ok {
 			notifier.announce(change)
+		}
+	})
+	bus.Subscribe(domain.EventScriptFailed, func(event eventbus.Event) {
+		if failure, ok := event.Payload.(domain.ScriptFailedEvent); ok {
+			notifier.announceScriptFailure(failure)
 		}
 	})
 }
@@ -133,6 +142,30 @@ func (notifier *Notifier) announce(change domain.TaskStatusChangedEvent) {
 		Title: change.Title,
 		Body:  messageFor(change.Status),
 		Data:  map[string]interface{}{notificationTaskData: change.TaskID},
+	})
+}
+
+// announceScriptFailure notifies a failed script while the window is in the
+// background; in front, the window shows the failure itself.
+func (notifier *Notifier) announceScriptFailure(failure domain.ScriptFailedEvent) {
+	if !notifier.Enabled() {
+		return
+	}
+	notifier.mutex.Lock()
+	native := notifier.native
+	inFront := notifier.windowFocused
+	notifier.mutex.Unlock()
+	if native == nil || inFront {
+		return
+	}
+	if allowed, err := native.CheckNotificationAuthorization(); err != nil || !allowed {
+		return
+	}
+	_ = native.SendNotification(notifications.NotificationOptions{
+		ID:    "script-" + failure.TerminalID,
+		Title: failure.Name + " failed",
+		Body:  fmt.Sprintf("The script exited with code %d.", failure.ExitCode),
+		Data:  map[string]interface{}{notificationTaskData: failure.TaskID, notificationTerminalData: failure.TerminalID},
 	})
 }
 

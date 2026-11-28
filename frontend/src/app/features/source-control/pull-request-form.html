@@ -1,0 +1,37 @@
+<input
+  class="text-input"
+  aria-label="Pull request title"
+  autofocus
+  [value]="title()"
+  (input)="title.set($any($event.target).value)"
+/>
+<textarea
+  class="text-area"
+  placeholder="What changes, and why"
+  rows="4"
+  [value]="body()"
+  (input)="body.set($any($event.target).value)"
+></textarea>
+<div class="row">
+  <span class="field-label">Into</span>
+  <app-combobox
+    label="Base branch"
+    [monospace]="true"
+    [options]="baseBranches()"
+    [(value)]="baseBranch"
+  />
+</div>
+<div class="row">
+  <label class="draft">
+    <input type="checkbox" [checked]="draft()" (change)="draft.set($any($event.target).checked)" />
+    Draft
+  </label>
+  <span class="spacer"></span>
+  <button type="button" class="button small ghost" (click)="cancelled.emit()">Cancel</button>
+  <button type="button" class="button small primary" [disabled]="!canSubmit()" (click)="submit()">
+    {{ submitting() ? 'Opening…' : 'Open pull request' }}
+  </button>
+</div>
+@if (failure()) {
+  <span class="failure">{{ failure() }}</span>
+}

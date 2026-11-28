@@ -12,13 +12,11 @@ import { PluginListItem } from './plugin-list-item';
   imports: [PluginListItem, IconButton],
   template: `
     <div class="heading">
-      <h3>Plugins</h3>
+      <p class="muted">
+        Folders with a <span class="monospace">plugin.json</span> manifest. Plugins run no code.
+      </p>
       <app-icon-button icon="refresh" label="Reload the plugins" (pressed)="reload()" />
     </div>
-    <p class="muted">
-      A plugin is a folder with a <span class="monospace">plugin.json</span> manifest contributing
-      themes, custom agents and context profiles. Plugins run no code.
-    </p>
     <div>
       @for (plugin of plugins(); track plugin.identifier) {
         <app-plugin-list-item [plugin]="plugin" (toggled)="setEnabled(plugin, $event)" />
@@ -34,8 +32,9 @@ import { PluginListItem } from './plugin-list-item';
   styles: `
     .heading {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
+      gap: var(--space-5);
     }
   `,
 })

@@ -12,10 +12,6 @@ import { CustomAgentEditor } from './custom-agent-editor';
   selector: 'app-custom-agent-settings',
   imports: [IconButton, CustomAgentEditor],
   template: `
-    <h3>Custom agents</h3>
-    <p class="muted">
-      Any command line agent runs in a terminal. Without hooks, its status comes from its output.
-    </p>
     <ul>
       @for (definition of definitions(); track definition.identifier; let index = $index) {
         <li>

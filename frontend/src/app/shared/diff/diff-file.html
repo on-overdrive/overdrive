@@ -1,12 +1,14 @@
-<button type="button" class="header" [attr.aria-expanded]="!collapsed()" (click)="toggle()">
+<button
+  type="button"
+  class="header"
+  [attr.aria-expanded]="!collapsed()"
+  [title]="fullPath()"
+  (click)="toggle()"
+>
   <app-icon [name]="collapsed() ? 'chevronRight' : 'chevronDown'" [size]="13" />
   <span class="status" [attr.data-status]="change().status">{{ statusLetter() }}</span>
-  <span class="path monospace">
-    @if (change().previousPath) {
-      <span class="previous">{{ change().previousPath }} →</span>
-    }
-    {{ change().path }}
-  </span>
+  <span class="name">{{ name() }}</span>
+  <span class="directory">{{ directory() }}</span>
   <span class="counts">
     <span class="additions">+{{ change().additions }}</span>
     <span class="deletions">−{{ change().deletions }}</span>

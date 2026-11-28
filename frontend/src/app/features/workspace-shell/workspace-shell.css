@@ -1,10 +1,14 @@
 :host {
+  --scripts-panel-height: 0px;
   display: grid;
   grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
-  grid-template-rows: var(--title-bar-height) minmax(0, 1fr) var(--status-bar-height);
+  grid-template-rows:
+    var(--title-bar-height) minmax(0, 1fr) var(--scripts-panel-height)
+    var(--status-bar-height);
   grid-template-areas:
     'title title'
     'sidebar main'
+    'sidebar scripts'
     'status status';
   height: 100vh;
 }
@@ -14,7 +18,17 @@
   grid-template-areas:
     'title title title'
     'sidebar main side'
+    'sidebar scripts side'
     'status status status';
+}
+
+/* Global scripts run under the workspace, whichever one is on screen. */
+:host(.with-scripts-panel) {
+  --scripts-panel-height: min(320px, 40vh);
+}
+
+.scripts {
+  grid-area: scripts;
 }
 
 .title-bar {

@@ -15,10 +15,60 @@ import { Call as $Call, CancellablePromise as $CancellablePromise } from "@wails
 import * as $models from "./models.js";
 
 /**
+ * CheckoutBranch switches the worktree to a local branch.
+ */
+export function CheckoutBranch(worktreePath: string, branch: string): $CancellablePromise<void> {
+    return $Call.ByID(1408576122, worktreePath, branch);
+}
+
+/**
+ * CheckoutCommit detaches the worktree at the commit.
+ */
+export function CheckoutCommit(request: $models.CommitActionRequest): $CancellablePromise<void> {
+    return $Call.ByID(2462933295, request);
+}
+
+/**
+ * CherryPick applies the commit on top of the branch of the worktree.
+ */
+export function CherryPick(request: $models.CommitActionRequest): $CancellablePromise<void> {
+    return $Call.ByID(3543911818, request);
+}
+
+/**
  * Commit records the staged changes and returns the new commit hash.
  */
 export function Commit(worktreePath: string, message: string): $CancellablePromise<string> {
     return $Call.ByID(3171395531, worktreePath, message);
+}
+
+/**
+ * CommitDetails returns the message, the references and the changed files
+ * of a commit.
+ */
+export function CommitDetails(worktreePath: string, hash: string): $CancellablePromise<$models.CommitDetails> {
+    return $Call.ByID(2634276395, worktreePath, hash);
+}
+
+/**
+ * CreateBranch starts a branch at the commit, without switching to it.
+ */
+export function CreateBranch(request: $models.CommitActionRequest): $CancellablePromise<void> {
+    return $Call.ByID(483864802, request);
+}
+
+/**
+ * CreateTag tags the commit with a lightweight tag.
+ */
+export function CreateTag(request: $models.CommitActionRequest): $CancellablePromise<void> {
+    return $Call.ByID(1836433698, request);
+}
+
+/**
+ * DeleteTag removes a local tag.
+ */
+export function DeleteTag(worktreePath: string, name: string): $CancellablePromise<void> {
+    return $Call.ByID(216458159, worktreePath, name);
 }
 
 /**
@@ -37,11 +87,74 @@ export function DiscardHunk(request: $models.HunkRequest): $CancellablePromise<v
 }
 
 /**
+ * Fetch updates the remote branches of the repository of a worktree, and
+ * forgets the deleted ones. A repository without remote has nothing to fetch.
+ */
+export function Fetch(worktreePath: string): $CancellablePromise<void> {
+    return $Call.ByID(1488379730, worktreePath);
+}
+
+/**
+ * FetchInterval returns how many minutes pass between two fetches of the
+ * remotes; zero means never.
+ */
+export function FetchInterval(): $CancellablePromise<number> {
+    return $Call.ByID(1630418647);
+}
+
+/**
+ * History returns commits newest first, children always before parents.
+ */
+export function History(request: $models.HistoryRequest): $CancellablePromise<$models.Commit[] | null> {
+    return $Call.ByID(1185822326, request);
+}
+
+/**
+ * Pull brings the commits of the upstream into the branch by fast-forward;
+ * a branch that diverged from its upstream is refused, to be rebased with
+ * PullRebase.
+ */
+export function Pull(worktreePath: string): $CancellablePromise<void> {
+    return $Call.ByID(1842307501, worktreePath);
+}
+
+/**
+ * PullRebase replays the commits of the branch on top of its upstream,
+ * setting uncommitted changes aside meanwhile. A rebase stopped by conflicts
+ * is undone, leaving the branch as it was.
+ */
+export function PullRebase(worktreePath: string): $CancellablePromise<void> {
+    return $Call.ByID(2238911613, worktreePath);
+}
+
+/**
  * Push sends the branch to its upstream, setting origin as upstream on the
  * first push. It never forces.
  */
 export function Push(worktreePath: string): $CancellablePromise<void> {
     return $Call.ByID(1746320214, worktreePath);
+}
+
+/**
+ * RenameBranch renames the branch checked out in a worktree.
+ */
+export function RenameBranch(request: $models.RenameBranchRequest): $CancellablePromise<$models.RenamedBranch> {
+    return $Call.ByID(2716361128, request);
+}
+
+/**
+ * Revert adds a commit undoing the commit.
+ */
+export function Revert(request: $models.CommitActionRequest): $CancellablePromise<void> {
+    return $Call.ByID(3805355488, request);
+}
+
+/**
+ * SetFetchInterval sets how many minutes pass between two fetches; zero
+ * turns the periodic fetch off.
+ */
+export function SetFetchInterval(minutes: number): $CancellablePromise<void> {
+    return $Call.ByID(1826379791, minutes);
 }
 
 /**

@@ -9,6 +9,7 @@ import (
 
 	"github.com/overdrive-app/overdrive/src/domain"
 	"github.com/overdrive-app/overdrive/src/shared/database"
+	"github.com/overdrive-app/overdrive/src/shared/failures"
 )
 
 type fakeProjects struct {
@@ -121,11 +122,84 @@ func (fake *fakeSessions) Start(session domain.AgentSession) error {
 	return nil
 }
 func (fake *fakeSessions) SetProviderSessionIdentifier(string, string) error { return nil }
-func (fake *fakeSessions) End(string, time.Time, int) error                  { return nil }
+func (fake *fakeSessions) End(sessionID string, endedAt time.Time, exitCode int) error {
+	return fake.update(sessionID, func(session *domain.AgentSession) {
+		session.EndedAt, session.ExitCode = &endedAt, &exitCode
+	})
+}
+func (fake *fakeSessions) Reopen(sessionID string, terminalID string, startedAt time.Time) error {
+	return fake.update(sessionID, func(session *domain.AgentSession) {
+		session.TerminalID, session.StartedAt, session.EndedAt, session.ExitCode = terminalID, startedAt, nil, nil
+	})
+}
+func (fake *fakeSessions) Interrupt(sessionID string, endedAt time.Time) error {
+	return fake.update(sessionID, func(session *domain.AgentSession) {
+		session.EndedAt, session.ExitCode = &endedAt, nil
+	})
+}
+func (fake *fakeSessions) InterruptOpen() error {
+	fake.mutex.Lock()
+	defer fake.mutex.Unlock()
+	for index := range fake.sessions {
+		if fake.sessions[index].EndedAt == nil {
+			startedAt := fake.sessions[index].StartedAt
+			fake.sessions[index].EndedAt = &startedAt
+		}
+	}
+	return nil
+}
+func (fake *fakeSessions) update(sessionID string, change func(*domain.AgentSession)) error {
+	fake.mutex.Lock()
+	defer fake.mutex.Unlock()
+	for index := range fake.sessions {
+		if fake.sessions[index].ID == sessionID {
+			change(&fake.sessions[index])
+		}
+	}
+	return nil
+}
+func (fake *fakeSessions) all() []domain.AgentSession {
+	fake.mutex.Lock()
+	defer fake.mutex.Unlock()
+	return append([]domain.AgentSession{}, fake.sessions...)
+}
 func (fake *fakeSessions) LatestForAgent(string, string) (domain.AgentSession, error) {
 	fake.mutex.Lock()
 	defer fake.mutex.Unlock()
 	return fake.sessions[len(fake.sessions)-1], nil
+}
+
+func (fake *fakeSessions) Find(sessionID string) (domain.AgentSession, error) {
+	fake.mutex.Lock()
+	defer fake.mutex.Unlock()
+	for _, session := range fake.sessions {
+		if session.ID == sessionID {
+			return session, nil
+		}
+	}
+	return domain.AgentSession{}, failures.New(failures.KindNotFound, "no such session")
+}
+
+// fakeBranches answers for the folders it knows, and fails for the others.
+type fakeBranches struct {
+	mutex    sync.Mutex
+	branches map[string]string
+}
+
+func (fake *fakeBranches) CurrentBranch(worktreePath string) (string, error) {
+	fake.mutex.Lock()
+	defer fake.mutex.Unlock()
+	branch, known := fake.branches[worktreePath]
+	if !known {
+		return "", failures.New(failures.KindNotFound, "not a checkout")
+	}
+	return branch, nil
+}
+
+func (fake *fakeBranches) set(worktreePath string, branch string) {
+	fake.mutex.Lock()
+	defer fake.mutex.Unlock()
+	fake.branches[worktreePath] = branch
 }
 
 type fakeLayouts struct{ saved []domain.TerminalLayout }
@@ -190,6 +264,8 @@ type testEnvironment struct {
 	repository   *Repository
 	terminals    *fakeTerminals
 	layouts      *fakeLayouts
+	sessions     *fakeSessions
+	branches     *fakeBranches
 	publisher    *recordingPublisher
 }
 
@@ -211,6 +287,8 @@ func newTestEnvironment(t *testing.T, configuration domain.ProjectConfiguration)
 		repository: NewRepository(connection),
 		terminals:  &fakeTerminals{running: map[string]bool{}},
 		layouts:    &fakeLayouts{},
+		sessions:   &fakeSessions{},
+		branches:   &fakeBranches{branches: map[string]string{}},
 		publisher:  &recordingPublisher{},
 	}
 	environment.orchestrator = NewOrchestrator(Dependencies{
@@ -220,10 +298,11 @@ func newTestEnvironment(t *testing.T, configuration domain.ProjectConfiguration)
 		Contexts:       &fakeContexts{},
 		Agents:         fakeAgents{},
 		Terminals:      environment.terminals,
-		Sessions:       &fakeSessions{},
+		Sessions:       environment.sessions,
 		Layouts:        environment.layouts,
 		Hooks:          fakeHooks{},
 		Settings:       &memorySettings{values: map[string]string{}},
+		Branches:       environment.branches,
 		Publisher:      environment.publisher,
 		HookExecutable: "/bin/overdrive",
 	})
@@ -449,5 +528,109 @@ func TestAnAgentTypedInAShellCountsUntilItEnds(t *testing.T) {
 	}
 	if saved, _ := environment.repository.Find(task.ID); saved.Status == domain.TaskStatusWaitingForInput {
 		t.Fatal("the ended agent still sets the task status")
+	}
+}
+
+func TestStoppedAndCutShortSessionsEndWithoutFailing(t *testing.T) {
+	environment := newTestEnvironment(t, domain.ProjectConfiguration{})
+	task, _ := environment.orchestrator.Create(CreateRequest{ProjectID: "project", Title: "Stop me", ProviderIdentifier: "claude-code"})
+	agent := domain.AgentTerminalID(task.ID)
+	waitFor(t, func() bool { return environment.terminals.IsRunning(agent) })
+
+	// The user stops the agent: its process is killed by a signal.
+	_ = environment.terminals.Close(agent)
+	environment.orchestrator.ObserveExit(agent, task.ID, stoppedExitCode)
+	sessions := environment.sessions.all()
+	if len(sessions) != 1 || sessions[0].EndedAt == nil || sessions[0].ExitCode != nil {
+		t.Fatalf("stopped session = %+v", sessions)
+	}
+	if status := environment.orchestrator.AgentStatuses(task.ID)[agent]; status == domain.TaskStatusFailed {
+		t.Fatal("a stopped agent counts as failed")
+	}
+
+	// The application quits while the agent runs.
+	if err := environment.orchestrator.Start(task.ID); err != nil {
+		t.Fatal(err)
+	}
+	environment.orchestrator.InterruptRunningSessions()
+	if sessions := environment.sessions.all(); sessions[1].EndedAt == nil || sessions[1].ExitCode != nil {
+		t.Fatalf("session at quit = %+v", sessions[1])
+	}
+
+	// A session an older version left open ends on the next launch.
+	_ = environment.sessions.Start(domain.AgentSession{ID: "left-open", TaskID: task.ID, StartedAt: time.Now()})
+	if err := environment.orchestrator.RecoverAfterRestart(); err != nil {
+		t.Fatal(err)
+	}
+	for _, session := range environment.sessions.all() {
+		if session.EndedAt == nil {
+			t.Fatalf("session %s still runs after a restart", session.ID)
+		}
+	}
+}
+
+func TestResumingASessionKeepsItsEntry(t *testing.T) {
+	environment := newTestEnvironment(t, domain.ProjectConfiguration{})
+	task, _ := environment.orchestrator.Create(CreateRequest{ProjectID: "project", Title: "Resume me", ProviderIdentifier: "claude-code"})
+	agent := domain.AgentTerminalID(task.ID)
+	waitFor(t, func() bool { return environment.terminals.IsRunning(agent) })
+	_ = environment.terminals.Close(agent)
+	environment.orchestrator.ObserveExit(agent, task.ID, 0)
+	first := environment.sessions.all()[0]
+
+	if err := environment.orchestrator.StartAgent(AgentStartRequest{TaskID: task.ID, TerminalID: agent, Resume: true, SessionID: first.ID}); err != nil {
+		t.Fatal(err)
+	}
+	sessions := environment.sessions.all()
+	if len(sessions) != 1 || sessions[0].ID != first.ID || sessions[0].EndedAt != nil {
+		t.Fatalf("sessions after resuming = %+v", sessions)
+	}
+
+	// The resumed run ends like any other, on the same entry.
+	_ = environment.terminals.Close(agent)
+	environment.orchestrator.ObserveExit(agent, task.ID, 0)
+	if sessions := environment.sessions.all(); len(sessions) != 1 || sessions[0].EndedAt == nil {
+		t.Fatalf("sessions after the resumed run = %+v", sessions)
+	}
+}
+
+func TestWorkspacesFollowTheBranchTheirFolderChecksOut(t *testing.T) {
+	environment := newTestEnvironment(t, domain.ProjectConfiguration{})
+	if err := environment.orchestrator.EnsureMainWorkspace("project"); err != nil {
+		t.Fatal(err)
+	}
+	main, found, err := environment.repository.MainOf("project")
+	if err != nil || !found {
+		t.Fatalf("main workspace = %v, %v", found, err)
+	}
+
+	environment.branches.set(main.WorktreePath, "feat/plugins")
+	environment.orchestrator.RefreshBranches()
+
+	main, _ = environment.repository.Find(main.ID)
+	if main.Branch != "feat/plugins" || main.Title != "feat/plugins" {
+		t.Fatalf("main workspace after a switch = %+v", main)
+	}
+}
+
+func TestABranchOpenedWithoutAnAgentGetsAShell(t *testing.T) {
+	environment := newTestEnvironment(t, domain.ProjectConfiguration{})
+	task, err := environment.orchestrator.Create(CreateRequest{
+		ProjectID: "project", Title: "feat/plugins", ProviderIdentifier: "claude-code", WithoutAgent: true,
+		StartPoint: StartPoint{Kind: "existingBranch", Value: "feat/plugins"},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	waitFor(t, func() bool {
+		saved, _ := environment.repository.Find(task.ID)
+		return saved.Status == domain.TaskStatusIdle
+	})
+	if environment.terminals.IsRunning(domain.AgentTerminalID(task.ID)) {
+		t.Fatal("the agent started")
+	}
+	saved := environment.layouts.saved
+	if len(saved) == 0 || saved[len(saved)-1].TaskID != task.ID || saved[len(saved)-1].Tabs[0].Root.Role != domain.TerminalRoleShell {
+		t.Fatalf("layouts = %+v", saved)
 	}
 }

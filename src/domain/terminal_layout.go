@@ -30,9 +30,10 @@ type TerminalRole string
 
 // Terminal roles.
 const (
-	TerminalRoleAgent TerminalRole = "agent"
-	TerminalRoleShell TerminalRole = "shell"
-	TerminalRoleSetup TerminalRole = "setup"
+	TerminalRoleAgent  TerminalRole = "agent"
+	TerminalRoleShell  TerminalRole = "shell"
+	TerminalRoleSetup  TerminalRole = "setup"
+	TerminalRoleScript TerminalRole = "script"
 )
 
 // LayoutNode is a node of the tree of terminal panes of a task.

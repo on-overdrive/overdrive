@@ -24,6 +24,7 @@ const ICON_GLYPHS = {
   search: '\u{e30c}', // magnifying-glass
   check: '\u{e182}', // check
   push: '\u{e08e}', // arrow-up
+  pull: '\u{e03e}', // arrow-down
   discard: '\u{e08a}', // arrow-u-up-left
   sun: '\u{e472}', // sun
   moon: '\u{e330}', // moon
@@ -45,8 +46,18 @@ const ICON_GLYPHS = {
   unpin: '\u{e3e4}', // push-pin-slash
   show: '\u{e220}', // eye
   hide: '\u{e224}', // eye-slash
-  grip: '\u{eae2}', // dots-six-vertical
   tab: '\u{e0f6}', // browsers
+  pullRequest: '\u{e282}', // git-pull-request
+  merged: '\u{e280}', // git-merge
+  fork: '\u{e27e}', // git-fork
+  github: '\u{e576}', // github-logo
+  kanban: '\u{eb54}', // kanban
+  build: '\u{e80e}', // hammer
+  passed: '\u{e184}', // check-circle
+  failed: '\u{e4f8}', // x-circle
+  pending: '\u{e602}', // circle-dashed
+  warning: '\u{e4e2}', // warning-circle
+  aborted: '\u{e3de}', // prohibit
 } as const;
 
 /** Name of an available icon. */

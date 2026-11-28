@@ -22,6 +22,8 @@ import { TerminalSession, type ShellToStart } from './terminal-session';
 export class TerminalView {
   readonly terminalId = input.required<string>();
   readonly focused = input(false);
+  /** Each new value takes the focus again, even when the view already has it. */
+  readonly focusRequest = input(0);
   /** Set for a shell pane: the view starts the shell at its own size. */
   readonly shell = input<ShellToStart | undefined>(undefined);
   readonly exited = output<number>();
@@ -52,6 +54,7 @@ export class TerminalView {
     });
 
     effect(() => {
+      this.focusRequest();
       if (this.focused()) {
         this.session?.focus();
       }

@@ -162,3 +162,60 @@ func TestRemoveIgnoresCopiedSharedFilesButKeepsRealChanges(t *testing.T) {
 		t.Fatalf("Remove() of an edited worktree = %v, want a conflict", err)
 	}
 }
+
+func TestCurrentBranchFollowsTheCheckout(t *testing.T) {
+	repository := gittest.NewRepository(t)
+	gittest.Run(t, repository, "switch", "--create", "feat/plugins")
+	if branch, err := CurrentBranch(repository); err != nil || branch != "feat/plugins" {
+		t.Fatalf("repository branch = %q, %v", branch, err)
+	}
+
+	worktree := filepath.Join(t.TempDir(), "worktree")
+	gittest.Run(t, repository, "worktree", "add", "-b", "other", worktree)
+	if branch, err := CurrentBranch(worktree); err != nil || branch != "other" {
+		t.Fatalf("worktree branch = %q, %v", branch, err)
+	}
+
+	gittest.Run(t, repository, "switch", "--detach", "HEAD")
+	hash := strings.TrimSpace(gittest.Run(t, repository, "rev-parse", "--short=7", "HEAD"))
+	if branch, err := CurrentBranch(repository); err != nil || branch != hash {
+		t.Fatalf("detached branch = %q, want %q, %v", branch, hash, err)
+	}
+
+	if _, err := CurrentBranch(t.TempDir()); err == nil {
+		t.Fatal("a plain folder has a branch")
+	}
+}
+
+func TestOpensARemoteBranchInAWorktreeTrackingIt(t *testing.T) {
+	origin := gittest.NewRepository(t)
+	gittest.Run(t, origin, "branch", "feat/plugins")
+	clone := filepath.Join(t.TempDir(), "clone")
+	gittest.Run(t, filepath.Dir(clone), "clone", "--quiet", origin, clone)
+	manager := NewManager()
+	request := CreateRequest{
+		RepositoryPath: clone, BaseBranch: "main", Directory: t.TempDir(), Title: "feat/plugins",
+		StartPoint: StartPoint{Kind: StartPointKindExistingBranch, Value: "origin/feat/plugins"},
+	}
+
+	worktree, err := manager.Create(context.Background(), request)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if worktree.Branch != "feat/plugins" {
+		t.Fatalf("branch = %q", worktree.Branch)
+	}
+	upstream := strings.TrimSpace(gittest.Run(t, worktree.Path, "rev-parse", "--abbrev-ref", "@{upstream}"))
+	if upstream != "origin/feat/plugins" {
+		t.Fatalf("upstream = %q", upstream)
+	}
+
+	_, err = manager.Create(context.Background(), request)
+	if !failures.Is(err, failures.KindConflict) {
+		t.Fatalf("opening it twice: %v", err)
+	}
+	request.StartPoint.Value = "origin/missing"
+	if _, err := manager.Create(context.Background(), request); !failures.Is(err, failures.KindInvalidInput) {
+		t.Fatalf("missing branch: %v", err)
+	}
+}

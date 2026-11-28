@@ -4,20 +4,20 @@ import { Icon } from '@shared/icon';
 import { IconButton } from '@shared/icon-button';
 import { ProjectAvatar } from '@shared/project-avatar';
 
-/** The title row of a project card: collapse, and its menu. */
+/**
+ * The title row of a project card: collapse and a new task; a right click
+ * on the card opens its menu.
+ * Dragging the row reorders the project.
+ */
 @Component({
   selector: 'app-project-header',
   imports: [Icon, IconButton, ProjectAvatar],
+  host: {
+    draggable: 'true',
+    '(dragstart)': 'dragStarted.emit($event)',
+    '(dragend)': 'dragEnded.emit()',
+  },
   template: `
-    <span
-      class="grip"
-      draggable="true"
-      title="Drag to reorder"
-      (dragstart)="dragStarted.emit($event)"
-      (dragend)="dragEnded.emit()"
-    >
-      <app-icon name="grip" [size]="14" />
-    </span>
     <button type="button" class="title" [attr.aria-expanded]="expanded()" (click)="toggled.emit()">
       <app-icon [name]="expanded() ? 'chevronDown' : 'chevronRight'" [size]="12" />
       <app-project-avatar
@@ -44,18 +44,18 @@ import { ProjectAvatar } from '@shared/project-avatar';
       />
     }
     <app-icon-button
-      class="menu"
-      icon="settings"
-      label="Project actions"
+      class="new-task"
+      icon="plus"
+      label="New task"
       [size]="14"
-      (pressed)="menuRequested.emit($event)"
+      (pressed)="newTaskRequested.emit()"
     />
   `,
   styles: `
     :host {
       display: flex;
       align-items: center;
-      padding: var(--space-2) var(--space-2) var(--space-2) var(--space-1);
+      padding: var(--space-2);
     }
     .title {
       display: flex;
@@ -90,26 +90,8 @@ import { ProjectAvatar } from '@shared/project-avatar';
       font-size: var(--text-xs);
       font-weight: 500;
     }
-    .grip {
-      display: inline-flex;
-      align-items: center;
-      width: 14px;
-      color: var(--color-text-subtle);
-      cursor: grab;
-      opacity: 0;
-      transition: opacity var(--duration-fast);
-    }
-    .menu {
-      opacity: 0;
-      transition: opacity var(--duration-fast);
-    }
     .pinned {
       color: var(--color-accent);
-    }
-    :host:hover .grip,
-    :host:hover .menu,
-    :host:focus-within .menu {
-      opacity: 1;
     }
   `,
 })
@@ -117,9 +99,9 @@ export class ProjectHeader {
   readonly project = input.required<Project>();
   readonly expanded = input.required<boolean>();
   readonly toggled = output<void>();
-  readonly menuRequested = output<MouseEvent>();
   readonly unpinned = output<void>();
   readonly avatarRequested = output<void>();
+  readonly newTaskRequested = output<void>();
   readonly dragStarted = output<DragEvent>();
   readonly dragEnded = output<void>();
 }

@@ -24,4 +24,5 @@ func init() {
 	application.RegisterEvent[domain.AgentUsage](domain.EventUsageChanged)
 	application.RegisterEvent[domain.ProjectEvent](domain.EventProjectAdded)
 	application.RegisterEvent[domain.ProjectEvent](domain.EventProjectRemoving)
+	application.RegisterEvent[domain.ScriptFailedEvent](domain.EventScriptFailed)
 }

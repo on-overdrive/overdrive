@@ -248,11 +248,12 @@ export interface LayoutTab {
 }
 
 /**
- * NotificationOpenedEvent tells that the user clicked the notification of a
- * task.
+ * NotificationOpenedEvent tells that the user clicked a notification: of a
+ * task, or of a script run in TerminalID.
  */
 export interface NotificationOpenedEvent {
     "taskId": string;
+    "terminalId"?: string;
 }
 
 /**
@@ -301,6 +302,18 @@ export interface ProjectConfiguration {
  */
 export interface ProjectEvent {
     "projectId": string;
+}
+
+/**
+ * ScriptFailedEvent tells that a script ended with an error. TaskID is empty
+ * for a script run on its own.
+ */
+export interface ScriptFailedEvent {
+    "terminalId": string;
+    "taskId": string;
+    "scriptId": string;
+    "name": string;
+    "exitCode": number;
 }
 
 /**
@@ -464,6 +477,7 @@ export enum TerminalRole {
     TerminalRoleAgent = "agent",
     TerminalRoleShell = "shell",
     TerminalRoleSetup = "setup",
+    TerminalRoleScript = "script",
 };
 
 /**

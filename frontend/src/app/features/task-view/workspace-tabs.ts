@@ -13,14 +13,18 @@ import { LayoutsStore } from '@features/layout/layouts-store';
 import { activeTab } from '@features/layout/tab-operations';
 import { TerminalStatesStore } from '@features/layout/terminal-states-store';
 import { WorkspaceActions } from '@features/projects/workspace-actions';
+import { AgentIcon } from '@shared/agent-icon';
 import { Icon } from '@shared/icon';
 import { IconButton } from '@shared/icon-button';
 import { StatusDot } from '@shared/status-dot';
 
-/** The tabs of a workspace, with a button for a new terminal or agent. */
+/**
+ * The tabs of a workspace, with a button for a new terminal or agent. Its
+ * content goes at the far end of the bar.
+ */
 @Component({
   selector: 'app-workspace-tabs',
-  imports: [Icon, IconButton, StatusDot],
+  imports: [AgentIcon, Icon, IconButton, StatusDot],
   templateUrl: './workspace-tabs.html',
   styleUrl: './workspace-tabs.css',
 })
@@ -48,6 +52,14 @@ export class WorkspaceTabs {
         (pane) => this.terminalStates.stateOf(pane.paneId ?? '').detectedProvider !== '',
       )
     );
+  }
+
+  /** The provider of an agent pane, or of the agent detected in a shell. */
+  protected providerOf(pane: LayoutNode): string {
+    if (pane.role === TerminalRole.TerminalRoleAgent) {
+      return pane.providerIdentifier || this.task().providerIdentifier;
+    }
+    return this.terminalStates.stateOf(pane.paneId ?? '').detectedProvider;
   }
 
   /** A shell running an agent takes the name of the agent. */

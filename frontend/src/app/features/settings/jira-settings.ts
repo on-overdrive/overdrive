@@ -1,0 +1,53 @@
+import { Component, computed, inject } from '@angular/core';
+import { JiraStore } from '@core/integrations/jira-store';
+import {
+  ConnectionCard,
+  type ConnectionFields,
+  type ConnectionState,
+  type Connector,
+} from './connection-card';
+
+const API_TOKENS_PAGE = 'https://id.atlassian.com/manage-profile/security/api-tokens';
+
+const JIRA_FIELDS: ConnectionFields = {
+  icon: 'kanban',
+  title: 'Jira',
+  summary: 'Start a task from an issue key or link',
+  siteLabel: 'Site',
+  sitePlaceholder: 'https://acme.atlassian.net',
+  siteOptional: false,
+  userLabel: 'Email',
+  userPlaceholder: 'Empty for a Jira Server token',
+  userOptional: true,
+  tokenPage: (siteUrl) =>
+    siteUrl && !siteUrl.includes('atlassian.net')
+      ? `${siteUrl}/secure/ViewProfile.jspa`
+      : API_TOKENS_PAGE,
+};
+
+/** Connects a Jira site, so a task can start from an issue. */
+@Component({
+  selector: 'app-jira-settings',
+  imports: [ConnectionCard],
+  template: `<app-connection-card [fields]="fields" [state]="state()" [connector]="connector" />`,
+})
+export class JiraSettings {
+  private readonly jira = inject(JiraStore);
+  protected readonly fields = JIRA_FIELDS;
+  protected readonly connector: Connector = {
+    save: (request) =>
+      this.jira.save({ siteUrl: request.siteUrl, email: request.user, token: request.token }),
+    test: async () => (await this.jira.testConnection()).displayName,
+    disconnect: () => this.jira.disconnect(),
+  };
+
+  protected readonly state = computed<ConnectionState>(() => {
+    const configuration = this.jira.configuration();
+    return {
+      siteUrl: configuration.siteUrl,
+      user: configuration.email,
+      hasToken: configuration.hasToken,
+      saved: configuration.siteUrl !== '' || configuration.hasToken,
+    };
+  });
+}

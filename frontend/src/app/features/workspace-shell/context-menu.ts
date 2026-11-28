@@ -43,7 +43,7 @@ const WINDOW_MARGIN_PIXELS = 8;
       </div>
     }
   `,
-  host: { '(document:keydown.escape)': 'store.close()' },
+  host: { '(document:keydown.escape)': 'closeOnEscape($event)' },
   styleUrl: './context-menu.css',
 })
 export class ContextMenu {
@@ -61,6 +61,14 @@ export class ContextMenu {
       y: Math.min(menu.y, window.innerHeight - estimatedHeight - WINDOW_MARGIN_PIXELS),
     };
   });
+
+  /** Escape closes the menu alone, not the dialog it opened from. */
+  protected closeOnEscape(event: Event): void {
+    if (this.store.menu()) {
+      event.preventDefault();
+      this.store.close();
+    }
+  }
 
   protected choose(item: MenuItem): void {
     this.store.close();

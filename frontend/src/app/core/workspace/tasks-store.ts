@@ -81,8 +81,9 @@ export class TasksStore {
     terminalId: string,
     providerIdentifier: string,
     resume: boolean,
+    sessionId = '',
   ): Promise<void> {
-    return TasksService.StartAgent({ taskId, terminalId, providerIdentifier, resume });
+    return TasksService.StartAgent({ taskId, terminalId, providerIdentifier, resume, sessionId });
   }
 
   /** The workspace of the project folder itself. */

@@ -11,6 +11,8 @@ export class SelectionStore {
   readonly cloneOpen = signal(false);
   /** The project whose icon the user customises. */
   readonly projectIdForAvatar = signal<string | undefined>(undefined);
+  /** The project the user opens an existing branch of. */
+  readonly projectIdForBranch = signal<string | undefined>(undefined);
   /** The worktree whose deletion the user is confirming. */
   readonly taskIdForDeletion = signal<string | undefined>(undefined);
 

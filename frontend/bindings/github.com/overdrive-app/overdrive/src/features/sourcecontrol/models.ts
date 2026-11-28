@@ -6,12 +6,138 @@
 import * as domain$0 from "../../domain/models.js";
 
 /**
+ * Commit is one commit of the history, with what a graph needs.
+ */
+export interface Commit {
+    "hash": string;
+    "parents": string[] | null;
+    "author": string;
+    "timestamp": number;
+    "references": Reference[] | null;
+    "subject": string;
+}
+
+/**
+ * CommitActionRequest names a commit of a worktree and, for a new branch or
+ * tag, its name.
+ */
+export interface CommitActionRequest {
+    "worktreePath": string;
+    "hash": string;
+    "name": string;
+}
+
+/**
+ * CommitDetails is a commit as its expanded card shows it.
+ */
+export interface CommitDetails {
+    "hash": string;
+    "parents": string[] | null;
+    "author": string;
+    "timestamp": number;
+    "references": Reference[] | null;
+    "subject": string;
+    "authorEmail": string;
+    "message": string;
+    "files": CommitFile[] | null;
+}
+
+/**
+ * CommitFile is a file a commit changed, against its first parent.
+ */
+export interface CommitFile {
+    "path": string;
+    "previousPath": string;
+
+    /**
+     * Status is the letter git gives: A, M, D, R, C or T.
+     */
+    "status": string;
+    "additions": number;
+    "deletions": number;
+    "binary": boolean;
+}
+
+/**
+ * HistoryRequest asks for the commits of a worktree: its branch and its base
+ * branch, or every branch.
+ */
+export interface HistoryRequest {
+    "worktreePath": string;
+    "baseBranch": string;
+    "allBranches": boolean;
+    "limit": number;
+}
+
+/**
  * HunkRequest names a hunk of a file of a worktree.
  */
 export interface HunkRequest {
     "worktreePath": string;
     "path": string;
     "hunk": domain$0.Hunk;
+}
+
+/**
+ * Reference is a branch or a tag pointing at a commit.
+ */
+export interface Reference {
+    "name": string;
+    "kind": ReferenceKind;
+}
+
+/**
+ * ReferenceKind tells a branch checked out in the worktree, a local or a
+ * remote branch, and a tag apart.
+ */
+export enum ReferenceKind {
+    /**
+     * The Go zero value for the underlying type of the enum.
+     */
+    $zero = "",
+
+    /**
+     * Kinds of references.
+     */
+    ReferenceKindHead = "head",
+    ReferenceKindBranch = "branch",
+    ReferenceKindRemote = "remote",
+    ReferenceKindTag = "tag",
+};
+
+/**
+ * RenameBranchRequest renames the branch of a worktree, and on its remote
+ * when RenameRemote is set.
+ */
+export interface RenameBranchRequest {
+    "worktreePath": string;
+    "name": string;
+
+    /**
+     * RenameRemote publishes the new name and deletes the old one from the
+     * remote the branch follows.
+     */
+    "renameRemote": boolean;
+}
+
+/**
+ * RenamedBranch tells what a rename did.
+ */
+export interface RenamedBranch {
+    "previousName": string;
+    "name": string;
+
+    /**
+     * DroppedUpstream tells that the branch followed a remote branch of its
+     * old name and no longer does: the next push publishes the new name, and
+     * the old one stays on the remote.
+     */
+    "droppedUpstream": boolean;
+
+    /**
+     * RenamedRemote tells that the remote has the new name instead of the old.
+     */
+    "renamedRemote": boolean;
 }
 
 /**
@@ -22,4 +148,15 @@ export interface Status {
     "upstream": string;
     "ahead": number;
     "behind": number;
+
+    /**
+     * UpstreamGone tells that the upstream branch was deleted on the remote.
+     */
+    "upstreamGone": boolean;
+
+    /**
+     * CanPush tells whether the branch has somewhere to go: an upstream, or
+     * an origin remote to set as its upstream.
+     */
+    "canPush": boolean;
 }

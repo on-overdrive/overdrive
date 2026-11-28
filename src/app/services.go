@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"fmt"
 	"os"
+	"sync"
 	"unsafe"
 
 	"github.com/overdrive-app/overdrive/src/domain"
@@ -15,10 +16,13 @@ import (
 	"github.com/overdrive-app/overdrive/src/features/agents/opencode"
 	"github.com/overdrive-app/overdrive/src/features/contexts"
 	"github.com/overdrive-app/overdrive/src/features/diffs"
+	"github.com/overdrive-app/overdrive/src/features/jira"
 	"github.com/overdrive-app/overdrive/src/features/layouts"
 	"github.com/overdrive-app/overdrive/src/features/notifications"
 	"github.com/overdrive-app/overdrive/src/features/plugins"
 	"github.com/overdrive-app/overdrive/src/features/projects"
+	"github.com/overdrive-app/overdrive/src/features/reviews"
+	"github.com/overdrive-app/overdrive/src/features/scripts"
 	"github.com/overdrive-app/overdrive/src/features/sessions"
 	"github.com/overdrive-app/overdrive/src/features/settings"
 	"github.com/overdrive-app/overdrive/src/features/sourcecontrol"
@@ -32,6 +36,7 @@ import (
 	"github.com/overdrive-app/overdrive/src/shared/database"
 	"github.com/overdrive-app/overdrive/src/shared/eventbus"
 	"github.com/overdrive-app/overdrive/src/shared/executablelookup"
+	"github.com/overdrive-app/overdrive/src/shared/secrets"
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
 
@@ -39,9 +44,12 @@ import (
 // internal components they share. Dependencies are wired here so features
 // never construct each other.
 type services struct {
-	paths    applicationpaths.Paths
-	database *sql.DB
-	bus      *eventbus.Bus
+	// shutdownOnce runs the shutdown once: Wails calls it on quit, and Run
+	// defers it for the paths that return.
+	shutdownOnce sync.Once
+	paths        applicationpaths.Paths
+	database     *sql.DB
+	bus          *eventbus.Bus
 
 	terminalManager  *terminals.Manager
 	hookListener     *notifications.HookListener
@@ -67,6 +75,9 @@ type services struct {
 	Plugins       *plugins.Service
 	WindowChrome  *windowchrome.Service
 	Usage         *usage.Service
+	Jira          *jira.Service
+	Scripts       *scripts.Service
+	Reviews       *reviews.Service
 
 	// mainWindow is set once the main window exists.
 	mainWindow *application.WebviewWindow
@@ -121,6 +132,7 @@ func newServicesAt(paths applicationpaths.Paths) (*services, error) {
 		Layouts:        layoutRepository,
 		Hooks:          hookListener,
 		Settings:       settingsRepository,
+		Branches:       branchReader{},
 		Publisher:      bus,
 		HookExecutable: hookExecutable(),
 	})
@@ -145,6 +157,13 @@ func newServicesAt(paths applicationpaths.Paths) (*services, error) {
 	activityDetector.SetSink(orchestrator)
 	terminalManager.AddObserver(orchestrator)
 	terminalManager.AddObserver(activityDetector)
+	scriptService := scripts.NewService(
+		scripts.NewRepository(paths.ScriptsFile()),
+		scriptTerminals{manager: terminalManager},
+		scriptFailures{publisher: bus},
+		paths.RuntimeDirectory(),
+	)
+	terminalManager.AddObserver(scriptService)
 	notifier.Subscribe(bus)
 	changeWatcher := diffs.NewChangeWatcher(bus)
 
@@ -178,10 +197,13 @@ func newServicesAt(paths applicationpaths.Paths) (*services, error) {
 		Layouts:       layouts.NewService(layoutRepository),
 		Notifications: notifications.NewService(notifier),
 		Diffs:         diffs.NewService(changeWatcher),
-		SourceControl: sourcecontrol.NewService(),
+		SourceControl: sourcecontrol.NewService(settingsRepository),
 		Themes:        themes.NewService(themeRegistry),
 		Plugins:       pluginService,
 		Usage:         usage.NewService(usageTracker),
+		Jira:          jira.NewService(settingsRepository, secrets.NewStore(paths.Root)),
+		Scripts:       scriptService,
+		Reviews:       reviews.NewService(settingsRepository, secrets.NewStore(paths.Root), projectIdentifiers{repository: projectRepository}),
 	}
 	featureServices.WindowChrome = windowchrome.NewService(featureServices.nativeWindow)
 	return featureServices, nil
@@ -201,13 +223,20 @@ func (featureServices *services) start(ctx context.Context) error {
 		return err
 	}
 	featureServices.orchestrator.ResumeRememberedAgents()
+	// The context ends when the application quits.
+	go featureServices.orchestrator.WatchBranches(ctx)
 	return nil
 }
 
 // shutdown stops the running processes and closes the database. Running
-// agents are noted first, for the automatic resume.
+// agents are noted first, for the automatic resume. It runs once.
 func (featureServices *services) shutdown() {
+	featureServices.shutdownOnce.Do(featureServices.stop)
+}
+
+func (featureServices *services) stop() {
 	_ = featureServices.orchestrator.RememberRunningAgents()
+	featureServices.orchestrator.InterruptRunningSessions()
 	featureServices.terminalManager.Shutdown()
 	featureServices.changeWatcher.Stop()
 	featureServices.activityDetector.Stop()

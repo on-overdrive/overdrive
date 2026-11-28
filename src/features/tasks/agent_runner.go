@@ -31,7 +31,14 @@ type AgentStartRequest struct {
 	ProviderIdentifier string `json:"providerIdentifier"`
 	// Resume continues the last session of this agent when it can.
 	Resume bool `json:"resume"`
+	// SessionID, with Resume, continues that session of the task instead of
+	// the last one.
+	SessionID string `json:"sessionId"`
 }
+
+// stoppedExitCode is the exit code of a process killed by a signal, as when
+// the user stops an agent: a stop, not a failure.
+const stoppedExitCode = -1
 
 // runningAgent is an agent whose process runs.
 type runningAgent struct {
@@ -119,7 +126,7 @@ func (orchestrator *Orchestrator) StartAgent(request AgentStartRequest) error {
 		HookExecutable:   orchestrator.dependencies.HookExecutable,
 	}
 
-	command, err := orchestrator.agentCommand(task.ID, terminalID, providerIdentifier, specification, request.Resume)
+	command, resumed, err := orchestrator.agentCommand(task.ID, terminalID, providerIdentifier, specification, request)
 	if err != nil {
 		return err
 	}
@@ -127,15 +134,8 @@ func (orchestrator *Orchestrator) StartAgent(request AgentStartRequest) error {
 		return err
 	}
 
-	session := domain.AgentSession{
-		ID:                        domain.NewIdentifier(),
-		TaskID:                    task.ID,
-		TerminalID:                terminalID,
-		ProviderIdentifier:        providerIdentifier,
-		ProviderSessionIdentifier: command.SessionIdentifier,
-		StartedAt:                 time.Now(),
-	}
-	if err := orchestrator.dependencies.Sessions.Start(session); err != nil {
+	session, err := orchestrator.recordSession(task.ID, terminalID, providerIdentifier, command, resumed)
+	if err != nil {
 		return err
 	}
 
@@ -165,15 +165,59 @@ func (orchestrator *Orchestrator) StartAgent(request AgentStartRequest) error {
 	return nil
 }
 
-func (orchestrator *Orchestrator) agentCommand(taskID string, terminalID string, providerIdentifier string, specification AgentSpecification, resume bool) (AgentCommand, error) {
+// agentCommand returns the command of the agent and, when it continues a
+// session, that session.
+func (orchestrator *Orchestrator) agentCommand(taskID string, terminalID string, providerIdentifier string, specification AgentSpecification, request AgentStartRequest) (AgentCommand, *domain.AgentSession, error) {
 	launcher := orchestrator.dependencies.Agents
-	if resume && launcher.SupportsResume(providerIdentifier) {
-		latest, err := orchestrator.dependencies.Sessions.LatestForAgent(taskID, terminalID)
-		if err == nil && latest.ProviderIdentifier == providerIdentifier {
-			return launcher.Resume(providerIdentifier, specification, latest.ProviderSessionIdentifier)
+	if request.Resume && launcher.SupportsResume(providerIdentifier) {
+		session, err := orchestrator.sessionToResume(taskID, terminalID, request.SessionID)
+		if err == nil && session.ProviderIdentifier == providerIdentifier && session.ProviderSessionIdentifier != "" {
+			command, err := launcher.Resume(providerIdentifier, specification, session.ProviderSessionIdentifier)
+			return command, &session, err
+		}
+		if request.SessionID != "" {
+			return AgentCommand{}, nil, failures.New(failures.KindConflict, "this session cannot be resumed")
 		}
 	}
-	return launcher.Launch(providerIdentifier, specification)
+	command, err := launcher.Launch(providerIdentifier, specification)
+	return command, nil, err
+}
+
+// recordSession records the run: a new session, or the resumed one running
+// again, in the terminal it now runs in, so a conversation keeps one entry.
+func (orchestrator *Orchestrator) recordSession(taskID string, terminalID string, providerIdentifier string, command AgentCommand, resumed *domain.AgentSession) (domain.AgentSession, error) {
+	now := time.Now()
+	if resumed != nil && resumed.ProviderSessionIdentifier == command.SessionIdentifier {
+		session := *resumed
+		session.TerminalID, session.StartedAt, session.EndedAt, session.ExitCode = terminalID, now, nil, nil
+		return session, orchestrator.dependencies.Sessions.Reopen(session.ID, terminalID, now)
+	}
+	session := domain.AgentSession{
+		ID:                        domain.NewIdentifier(),
+		TaskID:                    taskID,
+		TerminalID:                terminalID,
+		ProviderIdentifier:        providerIdentifier,
+		ProviderSessionIdentifier: command.SessionIdentifier,
+		StartedAt:                 now,
+	}
+	return session, orchestrator.dependencies.Sessions.Start(session)
+}
+
+// sessionToResume is the session asked for, which must belong to the task,
+// or else the last session of the agent.
+func (orchestrator *Orchestrator) sessionToResume(taskID string, terminalID string, sessionID string) (domain.AgentSession, error) {
+	sessions := orchestrator.dependencies.Sessions
+	if sessionID == "" {
+		return sessions.LatestForAgent(taskID, terminalID)
+	}
+	session, err := sessions.Find(sessionID)
+	if err != nil {
+		return domain.AgentSession{}, err
+	}
+	if session.TaskID != taskID {
+		return domain.AgentSession{}, failures.New(failures.KindInvalidInput, "the session belongs to another task")
+	}
+	return session, nil
 }
 
 func (orchestrator *Orchestrator) writeContext(task domain.Task, project domain.Project) (string, error) {
@@ -276,14 +320,35 @@ func (orchestrator *Orchestrator) ObserveExit(terminalID string, taskID string, 
 	delete(orchestrator.runningAgents, terminalID)
 	orchestrator.mutex.Unlock()
 
+	stopped := exitCode == stoppedExitCode
 	if sessionID != "" {
-		_ = orchestrator.dependencies.Sessions.End(sessionID, time.Now(), exitCode)
+		if stopped {
+			_ = orchestrator.dependencies.Sessions.Interrupt(sessionID, time.Now())
+		} else {
+			_ = orchestrator.dependencies.Sessions.End(sessionID, time.Now(), exitCode)
+		}
 		orchestrator.publishSession(taskID)
 	}
-	if exitCode == 0 {
+	if exitCode == 0 || stopped {
 		orchestrator.SetAgentStatus(taskID, terminalID, domain.TaskStatusIdle)
 	} else {
 		orchestrator.SetAgentStatus(taskID, terminalID, domain.TaskStatusFailed)
+	}
+}
+
+// InterruptRunningSessions records the end of the sessions still running,
+// before the application stops their terminals and quits without waiting for
+// them to exit.
+func (orchestrator *Orchestrator) InterruptRunningSessions() {
+	orchestrator.mutex.Lock()
+	sessionIDs := make([]string, 0, len(orchestrator.runningAgents))
+	for _, agent := range orchestrator.runningAgents {
+		sessionIDs = append(sessionIDs, agent.sessionID)
+	}
+	orchestrator.mutex.Unlock()
+	now := time.Now()
+	for _, sessionID := range sessionIDs {
+		_ = orchestrator.dependencies.Sessions.Interrupt(sessionID, now)
 	}
 }
 

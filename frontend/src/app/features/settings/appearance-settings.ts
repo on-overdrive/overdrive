@@ -15,7 +15,6 @@ const APPEARANCE_OPTIONS: SegmentOption<AppearancePreference>[] = [
   selector: 'app-appearance-settings',
   imports: [SegmentedControl, ThemePicker],
   template: `
-    <h3>Appearance</h3>
     <app-segmented-control
       [options]="options"
       [value]="themeStore.customThemeIdentifier() ? 'system' : themeStore.preference()"

@@ -1,11 +1,12 @@
 import { Component, inject } from '@angular/core';
 import { ConfirmationStore } from '@core/dialogs/confirmation-store';
 import { DialogFrame } from '@shared/dialog-frame';
+import { Autofocus } from '@shared/autofocus';
 
 /** Asks the pending confirmation of the confirmation store. */
 @Component({
   selector: 'app-confirmation-dialog',
-  imports: [DialogFrame],
+  imports: [DialogFrame, Autofocus],
   template: `
     @if (confirmations.pending(); as pending) {
       <app-dialog-frame

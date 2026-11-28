@@ -19,6 +19,7 @@ const (
 	EventProjectAdded             = "project:added"
 	EventProjectRemoving          = "project:removing"
 	EventPluginsChanged           = "plugins:changed"
+	EventScriptFailed             = "script:failed"
 )
 
 // TerminalOutputEvent carries a chunk of terminal output encoded in base64,
@@ -81,10 +82,21 @@ type AgentSessionChangedEvent struct {
 	TaskID string `json:"taskId"`
 }
 
-// NotificationOpenedEvent tells that the user clicked the notification of a
-// task.
+// NotificationOpenedEvent tells that the user clicked a notification: of a
+// task, or of a script run in TerminalID.
 type NotificationOpenedEvent struct {
-	TaskID string `json:"taskId"`
+	TaskID     string `json:"taskId"`
+	TerminalID string `json:"terminalId,omitempty"`
+}
+
+// ScriptFailedEvent tells that a script ended with an error. TaskID is empty
+// for a script run on its own.
+type ScriptFailedEvent struct {
+	TerminalID string `json:"terminalId"`
+	TaskID     string `json:"taskId"`
+	ScriptID   string `json:"scriptId"`
+	Name       string `json:"name"`
+	ExitCode   int    `json:"exitCode"`
 }
 
 // ThemesChangedEvent tells that the list of themes changed.

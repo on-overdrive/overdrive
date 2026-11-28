@@ -1,0 +1,81 @@
+import { Component, computed, inject } from '@angular/core';
+import { ReviewsStore, type ReviewService } from '@core/integrations/reviews-store';
+import {
+  ConnectionCard,
+  type ConnectionFields,
+  type ConnectionState,
+  type Connector,
+} from './connection-card';
+
+const GITHUB_FIELDS: ConnectionFields = {
+  icon: 'github',
+  title: 'GitHub',
+  summary: 'Pull requests and checks',
+  siteLabel: 'Enterprise server',
+  sitePlaceholder: 'Optional, such as https://github.acme.com',
+  siteOptional: true,
+  tokenPage: (siteUrl) =>
+    `${siteUrl || 'https://github.com'}/settings/tokens/new?scopes=repo&description=Overdrive`,
+};
+
+const GITEA_FIELDS: ConnectionFields = {
+  icon: 'fork',
+  title: 'Gitea',
+  summary: 'Pull requests, on Gitea or Forgejo',
+  siteLabel: 'Site',
+  sitePlaceholder: 'https://gitea.acme.com',
+  siteOptional: false,
+  tokenPage: (siteUrl) => (siteUrl ? `${siteUrl}/user/settings/applications` : ''),
+};
+
+/** Connects the servers hosting the repositories: GitHub and Gitea. */
+@Component({
+  selector: 'app-git-server-settings',
+  imports: [ConnectionCard],
+  template: `
+    <app-connection-card [fields]="githubFields" [state]="github()" [connector]="githubConnector" />
+    <app-connection-card [fields]="giteaFields" [state]="gitea()" [connector]="giteaConnector" />
+  `,
+  styleUrl: './settings-section.css',
+  styles: `
+    :host {
+      gap: var(--space-6);
+    }
+  `,
+})
+export class GitServerSettings {
+  private readonly reviews = inject(ReviewsStore);
+  protected readonly githubFields = GITHUB_FIELDS;
+  protected readonly giteaFields = GITEA_FIELDS;
+  protected readonly githubConnector = this.connectorOf('github');
+  protected readonly giteaConnector = this.connectorOf('gitea');
+
+  protected readonly github = computed<ConnectionState>(() => {
+    const github = this.reviews.configuration().github;
+    return {
+      siteUrl: github.enterpriseUrl,
+      user: '',
+      hasToken: github.hasToken,
+      saved: github.hasToken || github.enterpriseUrl !== '',
+      borrowedFrom: github.cliInstalled ? 'GitHub CLI' : undefined,
+    };
+  });
+
+  protected readonly gitea = computed<ConnectionState>(() => {
+    const gitea = this.reviews.configuration().gitea;
+    return {
+      siteUrl: gitea.siteUrl,
+      user: '',
+      hasToken: gitea.hasToken,
+      saved: gitea.siteUrl !== '' || gitea.hasToken,
+    };
+  });
+
+  private connectorOf(service: ReviewService): Connector {
+    return {
+      save: (request) => this.reviews.save({ service, ...request }),
+      test: () => this.reviews.testConnection(service),
+      disconnect: () => this.reviews.disconnect(service),
+    };
+  }
+}

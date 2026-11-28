@@ -32,6 +32,7 @@ export type {
     Project,
     ProjectConfiguration,
     ProjectEvent,
+    ScriptFailedEvent,
     Task,
     TaskContext,
     TaskRemovedEvent,

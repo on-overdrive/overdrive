@@ -16,10 +16,6 @@ const SOURCE_LABELS: Record<string, string> = {
   selector: 'app-profile-settings',
   imports: [IconButton, ProfileEditor],
   template: `
-    <h3>Context profiles</h3>
-    <p class="muted">
-      A profile gives an agent instructions and files to read when its task starts.
-    </p>
     @if (editing(); as profile) {
       <app-profile-editor
         [profile]="profile.identifier ? profile : undefined"

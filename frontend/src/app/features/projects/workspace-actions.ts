@@ -1,7 +1,10 @@
 import { inject, Injectable } from '@angular/core';
-import { Dialogs } from '@wailsio/runtime';
+import { Browser, Dialogs } from '@wailsio/runtime';
 import type { Project, Task } from '@backend/domain';
+import { Service as SourceControlService } from '@backend/features/sourcecontrol';
 import { ConfirmationStore } from '@core/dialogs/confirmation-store';
+import { PromptStore } from '@core/dialogs/prompt-store';
+import { JiraStore } from '@core/integrations/jira-store';
 import type { MenuItem } from '@core/dialogs/context-menu-store';
 import { ToastStore } from '@core/notifications/toast-store';
 import { ProjectsStore } from '@core/workspace/projects-store';
@@ -11,6 +14,8 @@ import { TaskStatus } from '@backend/domain';
 import { AgentStatusesStore } from '@core/workspace/agent-statuses-store';
 import { panesOf } from '@features/layout/layout-operations';
 import { LayoutsStore } from '@features/layout/layouts-store';
+import { issueKeyOf } from '@features/tasks/branch-naming';
+import { BranchGroupsStore } from '@core/workspace/branch-groups-store';
 
 /** How much each agent status needs the user, to pick the agent to show. */
 const ATTENTION_RANK: Partial<Record<TaskStatus, number>> = {
@@ -29,6 +34,9 @@ export class WorkspaceActions {
   private readonly confirmations = inject(ConfirmationStore);
   private readonly toasts = inject(ToastStore);
   private readonly agentStatuses = inject(AgentStatusesStore);
+  private readonly jira = inject(JiraStore);
+  private readonly branchGroups = inject(BranchGroupsStore);
+  private readonly prompts = inject(PromptStore);
 
   /** The entries of the "+" button of the project list. */
   addProjectItems(): MenuItem[] {
@@ -54,6 +62,13 @@ export class WorkspaceActions {
         run: () => this.newWorktree(project),
       },
       {
+        label: 'Open a branch in a worktree…',
+        icon: 'branch',
+        disabled: !project.gitRepository,
+        hint: project.gitRepository ? undefined : 'needs git',
+        run: () => this.selection.projectIdForBranch.set(project.id),
+      },
+      {
         label: 'New terminal',
         icon: 'terminal',
         disabled: !workspace,
@@ -66,7 +81,40 @@ export class WorkspaceActions {
         run: () => workspace && this.newAgent(workspace),
       },
       {},
+      {
+        label: 'Rename the branch…',
+        icon: 'edit',
+        disabled: !project.gitRepository || !workspace?.branch,
+        hint: project.gitRepository ? workspace?.branch : 'needs git',
+        run: () => workspace && void this.renameBranch(workspace),
+      },
+      {},
     ];
+    const group = workspace ? this.branchGroups.linkedGroupOf(workspace) : undefined;
+    const siblings = (group?.members ?? []).filter((member) => member.task.id !== workspace?.id);
+    if (siblings.length > 0) {
+      items.push(
+        ...siblings.map((member) => ({
+          label: `Go to ${member.project.name}`,
+          icon: 'branch' as const,
+          hint: 'same branch',
+          run: () => this.selection.select(member.task.id),
+        })),
+        {},
+      );
+    }
+    const issueKey =
+      task && this.jira.connected() ? issueKeyOf(task.title, task.branch) : undefined;
+    if (issueKey) {
+      items.push(
+        {
+          label: `Open ${issueKey} in Jira`,
+          icon: 'external',
+          run: () => void Browser.OpenURL(this.jira.issueUrl(issueKey)),
+        },
+        {},
+      );
+    }
     if (task && task.kind !== 'main') {
       items.push({
         label: 'Delete the worktree…',
@@ -136,6 +184,49 @@ export class WorkspaceActions {
     if (best) {
       this.layouts.selectTab(task.id, best.tabId);
       this.layouts.focus(task.id, best.paneId);
+    }
+  }
+
+  /**
+   * Renames the branch checked out in a workspace. A branch that followed a
+   * remote branch of its old name stops following it, so the next push
+   * publishes the new name.
+   */
+  async renameBranch(workspace: Task): Promise<void> {
+    // The remote can be renamed too when the branch follows one of its name.
+    const status = await SourceControlService.Status(workspace.worktreePath).catch(() => undefined);
+    const followed = status?.upstream.endsWith(`/${workspace.branch}`) ? status.upstream : '';
+    const answer = await this.prompts.askWithOption({
+      title: 'Rename the branch',
+      label: 'New name',
+      initialValue: workspace.branch,
+      confirmLabel: 'Rename',
+      option: followed
+        ? {
+            label: `Also rename ${followed} on the remote`,
+            hint: 'Publishes the new name and deletes the old one. A pull request open on the old branch gets closed.',
+          }
+        : undefined,
+    });
+    if (!answer || answer.value === workspace.branch) {
+      return;
+    }
+    try {
+      const renamed = await SourceControlService.RenameBranch({
+        worktreePath: workspace.worktreePath,
+        name: answer.value,
+        renameRemote: answer.checked,
+      });
+      this.toasts.show(
+        renamed.renamedRemote
+          ? `Renamed to ${renamed.name}, here and on the remote`
+          : renamed.droppedUpstream
+            ? `Renamed to ${renamed.name}. The remote still has ${renamed.previousName}; the next push publishes ${renamed.name}.`
+            : `Renamed to ${renamed.name}`,
+        'success',
+      );
+    } catch (error) {
+      this.toasts.showFailure(error);
     }
   }
 

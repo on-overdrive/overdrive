@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { AgentsStore } from '@core/workspace/agents-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { WorkspaceActions } from '@features/projects/workspace-actions';
+import { GlobalRunsStore } from '@features/scripts/global-runs-store';
 import { AttentionPanel } from './attention-panel';
 import { PlanUsage } from './plan-usage';
 
@@ -18,6 +19,18 @@ import { PlanUsage } from './plan-usage';
       }
     }
     <span class="spacer"></span>
+    @if (globalRuns.visibleRuns().length > 0 && !globalRuns.open()) {
+      <button type="button" class="scripts" (click)="globalRuns.open.set(true)">
+        {{
+          globalRuns.runningCount() > 0
+            ? globalRuns.runningCount() +
+              ' script' +
+              (globalRuns.runningCount() > 1 ? 's' : '') +
+              ' running'
+            : 'Scripts'
+        }}
+      </button>
+    }
     <app-plan-usage />
     @if (attentionCount() > 0) {
       <button type="button" class="attention" (click)="openAttention()">
@@ -59,6 +72,19 @@ import { PlanUsage } from './plan-usage';
       font-weight: 600;
       cursor: pointer;
     }
+    .scripts {
+      padding: var(--space-1) var(--space-4);
+      border: none;
+      border-radius: var(--radius-sm);
+      background: none;
+      color: var(--color-text-muted);
+      font-size: var(--text-sm);
+      cursor: pointer;
+    }
+    .scripts:hover {
+      background: var(--color-hover);
+      color: var(--color-text-strong);
+    }
     .attention:hover {
       background: color-mix(in srgb, var(--color-status-waiting) 24%, transparent);
     }
@@ -67,6 +93,7 @@ import { PlanUsage } from './plan-usage';
 export class StatusBar {
   protected readonly tasks = inject(TasksStore);
   protected readonly agents = inject(AgentsStore);
+  protected readonly globalRuns = inject(GlobalRunsStore);
   protected readonly attentionCount = computed(() => this.tasks.needingAttention().length);
   protected readonly attentionOpen = signal(false);
   private readonly actions = inject(WorkspaceActions);

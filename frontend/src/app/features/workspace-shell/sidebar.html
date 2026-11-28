@@ -1,24 +1,32 @@
 <header>
-  <span class="heading">Projects</span>
+  <app-segmented-control
+    [options]="viewOptions"
+    [value]="view()"
+    (valueChange)="changeView($event)"
+  />
   <app-icon-button icon="plus" label="Add a project" (pressed)="openAddMenu($event)" />
 </header>
-<div class="projects">
-  @for (project of projects.visible(); track project.id) {
-    <app-project-group [project]="project" />
-  }
-  @if (projects.projects().length === 0) {
-    <app-empty-state
-      icon="folder"
-      title="No project yet"
-      description="Open a folder or clone a repository to run agents in it."
-    >
-      <div class="actions">
-        <button type="button" class="button primary small" (click)="actions.openFolder()">
-          Open a folder
-        </button>
-        <button type="button" class="button small" (click)="openAddMenu($event)">Clone…</button>
-      </div>
-    </app-empty-state>
-  }
-  <app-hidden-projects />
-</div>
+@if (view() === 'branches') {
+  <app-branch-groups-view class="projects" />
+} @else {
+  <div class="projects">
+    @for (project of projects.visible(); track project.id) {
+      <app-project-group [project]="project" />
+    }
+    @if (projects.projects().length === 0) {
+      <app-empty-state
+        icon="folder"
+        title="No project yet"
+        description="Open a folder or clone a repository to run agents in it."
+      >
+        <div class="actions">
+          <button type="button" class="button primary small" (click)="actions.openFolder()">
+            Open a folder
+          </button>
+          <button type="button" class="button small" (click)="openAddMenu($event)">Clone…</button>
+        </div>
+      </app-empty-state>
+    }
+    <app-hidden-projects />
+  </div>
+}

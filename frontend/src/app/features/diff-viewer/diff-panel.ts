@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { ProjectsStore } from '@core/workspace/projects-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { WorktreeChangesStore } from '@core/workspace/worktree-changes-store';
@@ -9,6 +9,8 @@ import { DiffSummary } from './diff-summary';
 
 /** Files this collapses by default, to keep long reviews readable. */
 const COLLAPSE_ABOVE_FILE_COUNT = 12;
+/** Files above which a filter helps find one. */
+const FILTER_ABOVE_FILE_COUNT = 8;
 
 /** Every change of the task since it left its base branch, for review. */
 @Component({
@@ -16,26 +18,49 @@ const COLLAPSE_ABOVE_FILE_COUNT = 12;
   imports: [DiffFile, DiffSummary, EmptyState, IconButton],
   template: `
     <header>
-      <div>
-        <span class="title"
-          >Against <span class="monospace">{{ baseBranch() }}</span></span
-        >
+      <div class="heading">
+        <span class="title">
+          Against <span class="monospace">{{ baseBranch() }}</span>
+        </span>
         <app-diff-summary [changes]="changes.againstBase()" />
       </div>
-      <app-icon-button icon="refresh" label="Refresh" (pressed)="changes.refresh()" />
+      <div class="actions">
+        @if (changes.againstBase().length > 0) {
+          <app-icon-button
+            [icon]="allExpanded() ? 'chevronRight' : 'chevronDown'"
+            [label]="allExpanded() ? 'Collapse all' : 'Expand all'"
+            (pressed)="toggleAll()"
+          />
+        }
+        <app-icon-button icon="refresh" label="Refresh" (pressed)="changes.refresh()" />
+      </div>
     </header>
+    @if (changes.againstBase().length > filterThreshold) {
+      <input
+        class="text-input filter"
+        type="search"
+        placeholder="Filter files"
+        aria-label="Filter files"
+        [value]="filter()"
+        (input)="filter.set($any($event.target).value)"
+      />
+    }
     @if (changes.error()) {
       <p class="error">{{ changes.error() }}</p>
     }
     <div class="files">
-      @for (change of changes.againstBase(); track change.path) {
-        <app-diff-file [change]="change" [startCollapsed]="collapseAll()" />
+      @for (change of visibleChanges(); track change.path + ':' + generation()) {
+        <app-diff-file [change]="change" [startCollapsed]="!allExpanded()" />
       } @empty {
-        <app-empty-state
-          icon="diff"
-          title="No change yet"
-          description="Changes of the agent appear here as it works."
-        />
+        @if (filter()) {
+          <p class="note">No file matches “{{ filter() }}”.</p>
+        } @else {
+          <app-empty-state
+            icon="diff"
+            title="No change yet"
+            description="Changes of the agent appear here as it works."
+          />
+        }
       }
     </div>
   `,
@@ -45,11 +70,30 @@ export class DiffPanel {
   protected readonly changes = inject(WorktreeChangesStore);
   private readonly tasks = inject(TasksStore);
   private readonly projects = inject(ProjectsStore);
+  protected readonly filterThreshold = FILTER_ABOVE_FILE_COUNT;
+  protected readonly filter = signal('');
+  /** The user's choice; until then, small reviews open and long ones stay closed. */
+  private readonly expandedByUser = signal<boolean | undefined>(undefined);
+  /** Changes when the user expands or collapses all, resetting each file. */
+  protected readonly generation = signal(0);
+
   protected readonly baseBranch = computed(() => {
     const task = this.tasks.selectedTask();
     return task ? (this.projects.find(task.projectId)?.baseBranch ?? '') : '';
   });
-  protected readonly collapseAll = computed(
-    () => this.changes.againstBase().length > COLLAPSE_ABOVE_FILE_COUNT,
+  protected readonly allExpanded = computed(
+    () => this.expandedByUser() ?? this.changes.againstBase().length <= COLLAPSE_ABOVE_FILE_COUNT,
   );
+  protected readonly visibleChanges = computed(() => {
+    const filter = this.filter().trim().toLowerCase();
+    const changes = this.changes.againstBase();
+    return filter
+      ? changes.filter((change) => change.path.toLowerCase().includes(filter))
+      : changes;
+  });
+
+  protected toggleAll(): void {
+    this.expandedByUser.set(!this.allExpanded());
+    this.generation.update((generation) => generation + 1);
+  }
 }

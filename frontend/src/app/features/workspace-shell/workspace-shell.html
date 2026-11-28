@@ -20,6 +20,9 @@
     <app-side-panel />
   </div>
 }
+@if (globalRuns.open()) {
+  <app-global-runs-panel class="scripts" />
+}
 <app-status-bar class="status" />
 
 @if (selection.projectIdForNewTask()) {
@@ -27,6 +30,9 @@
 }
 @if (selection.taskIdForNewAgent()) {
   <app-new-agent-dialog />
+}
+@if (selection.projectIdForBranch()) {
+  <app-open-branch-dialog />
 }
 @if (selection.taskIdForDeletion()) {
   <app-delete-task-dialog />
@@ -45,4 +51,5 @@
   <app-settings-dialog />
 }
 <app-confirmation-dialog />
+<app-prompt-dialog />
 <app-toast-stack />

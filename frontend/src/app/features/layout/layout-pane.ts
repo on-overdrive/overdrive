@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input } from '@angular/core';
+import { Component, ElementRef, computed, effect, inject, input } from '@angular/core';
 import {
   SplitDirection,
   TaskStatus,
@@ -15,6 +15,13 @@ import { AgentLauncherOverlay } from './agent-launcher-overlay';
 import { LayoutsStore } from './layouts-store';
 import { PaneHeader } from './pane-header';
 import { TerminalStatesStore } from './terminal-states-store';
+
+/** A ring that fades out, drawn over the terminal, around a pane the user asked to see. */
+const REVEAL_FLASH: Keyframe[] = [
+  { outline: '2px solid var(--color-accent)', outlineOffset: '-2px' },
+  { outline: '2px solid transparent', outlineOffset: '-2px' },
+];
+const REVEAL_FLASH_MILLISECONDS = 900;
 
 /** One pane of the layout: its header and its terminal. */
 @Component({
@@ -38,6 +45,11 @@ export class LayoutPane {
   protected readonly role = computed(() => this.node().role ?? TerminalRole.TerminalRoleShell);
   protected readonly isAgent = computed(() => this.role() === TerminalRole.TerminalRoleAgent);
   protected readonly state = computed(() => this.terminalStates.stateOf(this.paneId()));
+  /** Counts the requests to show this pane, so each one flashes it and takes the focus. */
+  protected readonly revealCount = computed(() => {
+    const revealed = this.layouts.revealed();
+    return revealed?.paneId === this.paneId() ? revealed.count : 0;
+  });
   protected readonly focused = computed(
     () => this.layouts.focusedPane()[this.task().id] === this.paneId(),
   );
@@ -62,6 +74,12 @@ export class LayoutPane {
   protected readonly headerRole = computed(() =>
     this.state().detectedProvider ? TerminalRole.TerminalRoleAgent : this.role(),
   );
+  /** The provider of the agent pane, or of the agent detected in a shell. */
+  protected readonly provider = computed(() =>
+    this.isAgent()
+      ? this.node().providerIdentifier || this.task().providerIdentifier
+      : this.state().detectedProvider,
+  );
   protected readonly detectedAgent = computed(() => {
     const provider = this.state().detectedProvider;
     return provider ? this.agents.displayName(provider) : '';
@@ -69,6 +87,15 @@ export class LayoutPane {
 
   constructor() {
     effect(() => void this.terminalStates.refresh(this.paneId()));
+    const host = inject(ElementRef<HTMLElement>);
+    effect(() => {
+      if (this.revealCount() > 0) {
+        host.nativeElement.animate(REVEAL_FLASH, {
+          duration: REVEAL_FLASH_MILLISECONDS,
+          easing: 'ease-out',
+        });
+      }
+    });
   }
 
   protected focus(): void {

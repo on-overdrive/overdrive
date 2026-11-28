@@ -39,6 +39,11 @@ export const ProjectAdded = "project:added";
 export const ProjectRemoving = "project:removing";
 
 /**
+ * Name of the custom event "script:failed".
+ */
+export const ScriptFailed = "script:failed";
+
+/**
  * Name of the custom event "session:changed".
  */
 export const SessionChanged = "session:changed";

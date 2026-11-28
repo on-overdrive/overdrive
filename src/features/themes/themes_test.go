@@ -10,8 +10,14 @@ func TestBundledThemesAreValidAndUserThemesAreRead(t *testing.T) {
 	registry := NewRegistry(t.TempDir(), discardingPublisher{})
 
 	themes := registry.List()
-	if len(themes) != 2 {
-		t.Fatalf("found %d bundled themes, want 2", len(themes))
+	identifiers := map[string]bool{}
+	for _, theme := range themes {
+		identifiers[theme.Identifier] = true
+	}
+	for _, identifier := range []string{"midnight", "paper", "darcula", "coffee", "nord", "discord", "black"} {
+		if !identifiers[identifier] {
+			t.Fatalf("bundled theme %s is missing from %v", identifier, identifiers)
+		}
 	}
 	for _, theme := range themes {
 		if err := theme.Validate(); err != nil || theme.Source != SourceBundled {

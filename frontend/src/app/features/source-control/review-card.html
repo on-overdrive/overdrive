@@ -1,0 +1,67 @@
+<header>
+  <app-icon name="pullRequest" [size]="14" />
+  <span class="heading">Review</span>
+  @if (forgeName(); as forge) {
+    <span class="forge">on {{ forge }}</span>
+  }
+  <span class="spacer"></span>
+  <app-icon-button
+    icon="refresh"
+    label="Read again"
+    [size]="14"
+    [class.spinning]="loading()"
+    [disabled]="loading()"
+    (pressed)="refresh()"
+  />
+</header>
+
+@if (unconnected()) {
+  <p class="hint">
+    {{ hint() }}
+    <button type="button" class="link" (click)="openSettings()">Open the settings</button>
+  </p>
+} @else if (review(); as review) {
+  @if (pullRequest(); as pullRequest) {
+    <button
+      type="button"
+      class="pull-request"
+      [title]="'Open ' + pullRequest.url"
+      (click)="openPullRequest()"
+    >
+      <app-icon [name]="pullRequest.look.icon" [size]="16" [style.color]="pullRequest.look.color" />
+      <span class="text">
+        <span class="title">{{ pullRequest.title }}</span>
+        <span class="meta">
+          #{{ pullRequest.number }} · {{ pullRequest.look.label }}
+          @if (pullRequest.baseBranch) {
+            · into <span class="monospace">{{ pullRequest.baseBranch }}</span>
+          }
+          @if (pullRequest.author) {
+            · {{ pullRequest.author }}
+          }
+        </span>
+      </span>
+      <app-icon name="external" [size]="14" />
+    </button>
+  } @else if (review.canOpenPullRequest) {
+    @if (composing()) {
+      <app-pull-request-form
+        [task]="task()"
+        (opened)="composing.set(false)"
+        (cancelled)="composing.set(false)"
+      />
+    } @else {
+      <button type="button" class="button small" (click)="composing.set(true)">
+        <app-icon name="pullRequest" [size]="14" /> Open a pull request
+      </button>
+    }
+  }
+  @for (build of review.builds ?? []; track build.provider + build.name) {
+    <app-build-row [build]="build" [starting]="startingBuild()" (restarted)="startBuild()" />
+  }
+  @for (problem of review.problems ?? []; track problem) {
+    <p class="problem"><app-icon name="warning" [size]="14" /> {{ problem }}</p>
+  }
+} @else {
+  <p class="hint">Reading where the branch stands…</p>
+}

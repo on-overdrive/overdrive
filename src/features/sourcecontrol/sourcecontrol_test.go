@@ -42,7 +42,7 @@ func TestStageHunkStagesOnlyThatHunk(t *testing.T) {
 		{Kind: domain.DiffLineKindContext, Content: "line"},
 		{Kind: domain.DiffLineKindContext, Content: "line"},
 	}}
-	service := NewService()
+	service := NewService(nil)
 	if err := service.StageHunk(HunkRequest{WorktreePath: repository, Path: "file.txt", Hunk: firstHunk}); err != nil {
 		t.Fatalf("StageHunk() error = %v", err)
 	}
@@ -64,7 +64,7 @@ func TestCommitRequiresAMessageAndStagedChanges(t *testing.T) {
 	repository := gittest.NewRepository(t)
 	gittest.Run(t, repository, "config", "user.name", "Test")
 	gittest.Run(t, repository, "config", "user.email", "test@example.com")
-	service := NewService()
+	service := NewService(nil)
 
 	if _, err := service.Commit(repository, "   "); err == nil {
 		t.Fatal("an empty message must be refused")
@@ -88,7 +88,7 @@ func TestDiscardFilesDeletesUntrackedAndRestoresTracked(t *testing.T) {
 	gittest.WriteFile(t, repository, "README.md", "changed\n")
 	gittest.WriteFile(t, repository, "scratch.txt", "temporary\n")
 
-	if err := NewService().DiscardFiles(repository, []string{"README.md", "scratch.txt"}); err != nil {
+	if err := NewService(nil).DiscardFiles(repository, []string{"README.md", "scratch.txt"}); err != nil {
 		t.Fatal(err)
 	}
 	if content, _ := os.ReadFile(filepath.Join(repository, "README.md")); string(content) != "# test\n" {

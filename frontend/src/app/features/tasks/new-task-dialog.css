@@ -4,6 +4,124 @@ form {
   gap: var(--space-6);
 }
 
+.title {
+  padding: var(--space-4) var(--space-5);
+  font-size: var(--text-md);
+}
+
+.issue {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.jira-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.issue-tag {
+  flex: none;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--color-active);
+  color: var(--color-text-muted);
+}
+
+.issue-tag[data-category='indeterminate'] {
+  color: var(--color-info);
+}
+
+.issue-tag[data-category='done'] {
+  color: var(--color-success);
+}
+
+.issue-summary {
+  overflow: hidden;
+  color: var(--color-text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.failed {
+  color: var(--color-danger);
+}
+
+.issue-key {
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font-family: var(--font-mono);
+  font-weight: 600;
+}
+
+/* The new branch and its start point read as one sentence. */
+.branch-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.branch-name {
+  flex: 3;
+  min-width: 0;
+}
+
+.from {
+  color: var(--color-text-subtle);
+  font-size: var(--text-sm);
+}
+
+.start-point {
+  flex: 2;
+  min-width: 0;
+}
+
+.link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-text-muted);
+  font-size: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.link:hover {
+  color: var(--color-text-strong);
+}
+
 .add-context {
   align-self: flex-start;
+  color: var(--color-text-muted);
+}
+
+/* The agent and the profile rarely change: quiet choices in the footer. */
+.choices {
+  display: flex;
+  gap: var(--space-2);
+  margin-right: auto;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: 28px;
+  padding: 0 var(--space-4);
+  border: none;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.chip:hover {
+  background: var(--color-hover);
+  color: var(--color-text-strong);
 }

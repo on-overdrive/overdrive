@@ -1,0 +1,69 @@
+<div class="page" role="dialog" aria-modal="true" aria-label="Settings">
+  <nav aria-label="Settings sections">
+    <h1>Settings</h1>
+    @for (group of groups; track group.label) {
+      <div class="group">
+        <span class="group-label">{{ group.label }}</span>
+        @for (item of group.sections; track item.identifier) {
+          <button
+            type="button"
+            [attr.aria-current]="item.identifier === current() ? 'page' : null"
+            (click)="current.set(item.identifier)"
+          >
+            <app-icon [name]="item.icon" [size]="16" />
+            {{ item.label }}
+          </button>
+        }
+      </div>
+    }
+    <button type="button" class="leave" (click)="close()">
+      Close <app-keyboard-hint shortcut="Esc" />
+    </button>
+  </nav>
+
+  <main>
+    <div class="column" [class.wide]="section().wide">
+      <header>
+        <div>
+          <h2>{{ section().label }}</h2>
+          <p>{{ section().description }}</p>
+        </div>
+        <app-icon-button icon="close" label="Close the settings" (pressed)="close()" />
+      </header>
+      <div class="body">
+        @switch (current()) {
+          @case ('general') {
+            <app-general-settings />
+          }
+          @case ('appearance') {
+            <app-appearance-settings />
+          }
+          @case ('notifications') {
+            <app-notification-settings />
+          }
+          @case ('agents') {
+            <app-custom-agent-settings />
+          }
+          @case ('profiles') {
+            <app-profile-settings />
+          }
+          @case ('scripts') {
+            <app-script-settings />
+          }
+          @case ('jira') {
+            <app-jira-settings />
+          }
+          @case ('gitServer') {
+            <app-git-server-settings />
+          }
+          @case ('jenkins') {
+            <app-jenkins-settings />
+          }
+          @case ('plugins') {
+            <app-plugin-list />
+          }
+        }
+      </div>
+    </div>
+  </main>
+</div>
