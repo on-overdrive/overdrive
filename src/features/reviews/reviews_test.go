@@ -176,8 +176,14 @@ func TestReadsAndStartsTheJenkinsBuildOfABranch(t *testing.T) {
 			return
 		}
 		switch {
-		case request.URL.EscapedPath() == "/job/team/job/api/job/feature%252Fpagination/lastBuild/api/json":
-			writeJSON(writer, map[string]any{"number": 12, "result": "FAILURE", "building": false, "url": "build-12"})
+		case request.URL.EscapedPath() == "/job/team/job/api/api/json":
+			writeJSON(writer, map[string]any{"jobs": []any{
+				map[string]any{"name": "develop", "lastBuild": map[string]any{"number": 3, "result": "SUCCESS"}},
+				map[string]any{"name": "feature%2Fpagination", "lastBuild": map[string]any{"number": 12, "result": "FAILURE", "url": "build-12"}},
+			}})
+		case strings.Contains(request.URL.EscapedPath(), "%252F") && request.Method == http.MethodGet:
+			// A server that redirects the address of the branch forever.
+			http.Redirect(writer, request, request.URL.EscapedPath(), http.StatusFound)
 		case request.Method == http.MethodPost && strings.HasSuffix(request.URL.EscapedPath(), "/build"):
 			if request.Header.Get("Jenkins-Crumb") != "crumb" {
 				writer.WriteHeader(http.StatusForbidden)

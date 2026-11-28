@@ -4,9 +4,12 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
+	"strings"
 	"time"
 
 	"github.com/overdrive-app/overdrive/src/shared/failures"
@@ -58,7 +61,7 @@ func call(client *http.Client, request apiRequest, target any) error {
 
 	response, err := client.Do(httpRequest)
 	if err != nil {
-		return failures.Wrap(failures.KindNotFound, "could not reach "+request.service, err)
+		return failures.Wrap(failures.KindNotFound, "could not reach "+request.service+": "+unreachableReason(err), err)
 	}
 	defer response.Body.Close()
 
@@ -79,6 +82,26 @@ func call(client *http.Client, request apiRequest, target any) error {
 		return failures.Wrap(failures.KindConflict, request.service+" sent an unexpected answer", err)
 	}
 	return nil
+}
+
+// unreachableReason says why a request got no answer, such as an unknown
+// host or a refused certificate, without repeating the method and address.
+// A redirect loop names where it was heading, which tells what sends it.
+func unreachableReason(err error) string {
+	if errors.Is(err, context.DeadlineExceeded) {
+		return fmt.Sprintf("no answer within %s", requestTimeout)
+	}
+	var addressError *url.Error
+	if errors.As(err, &addressError) {
+		reason := addressError.Err.Error()
+		if strings.HasSuffix(reason, " redirects") {
+			// The query is left out: a login page may put a session in it.
+			target, _, _ := strings.Cut(addressError.URL, "?")
+			reason += ", the last one to " + target
+		}
+		return reason
+	}
+	return err.Error()
 }
 
 // apiMessage reads the message of an error answer, as GitHub and Gitea send it.
