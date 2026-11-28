@@ -3,7 +3,7 @@
   "name": "Coffee",
   "appearance": "dark",
   "tokens": {
-    "--color-window": "#17110d",
+    "--color-window": "#0f0a07",
     "--color-background": "#1e1611",
     "--color-surface": "#261c16",
     "--color-surface-raised": "#30241c",

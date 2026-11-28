@@ -43,11 +43,11 @@ import { Icon } from '@shared/icon';
       flex-direction: column;
       align-items: center;
       gap: var(--space-4);
+      max-width: 100%;
       padding: var(--space-6) var(--space-7);
-      border: 1px solid var(--color-border);
+      text-align: center;
       border-radius: var(--radius-lg);
-      background: var(--color-surface-raised);
-      box-shadow: var(--shadow-overlay);
+      background: color-mix(in srgb, var(--color-text) 6%, var(--color-terminal-background));
       pointer-events: auto;
     }
     .title {
@@ -60,6 +60,8 @@ import { Icon } from '@shared/icon';
     }
     .actions {
       display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
       gap: var(--space-4);
     }
   `,

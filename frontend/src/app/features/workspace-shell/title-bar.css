@@ -5,7 +5,6 @@
   gap: var(--space-6);
   height: var(--title-bar-height);
   padding: 0 var(--space-5) 0 var(--window-controls-inset);
-  border-bottom: 1px solid var(--color-border);
   background: var(--color-window);
   --wails-draggable: drag;
 }

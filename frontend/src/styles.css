@@ -85,7 +85,7 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --color-window: #111317;
+    --color-window: #0b0c0f;
     --color-background: #16181d;
     --color-surface: #1c1f25;
     --color-surface-raised: #23272e;
@@ -124,7 +124,7 @@
 }
 
 :root[data-theme='dark'] {
-  --color-window: #111317;
+  --color-window: #0b0c0f;
   --color-background: #16181d;
   --color-surface: #1c1f25;
   --color-surface-raised: #23272e;

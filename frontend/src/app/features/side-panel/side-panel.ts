@@ -43,7 +43,7 @@ import { TabStrip, type TabDefinition } from '@shared/tab-strip';
       min-width: 0;
       overflow: hidden;
       min-height: 0;
-      border-left: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
       background: var(--color-background);
     }
     .content {

@@ -3,7 +3,7 @@
   "name": "Nordic night",
   "appearance": "dark",
   "tokens": {
-    "--color-window": "#1f232b",
+    "--color-window": "#181b21",
     "--color-background": "#242933",
     "--color-surface": "#2b303b",
     "--color-surface-raised": "#323846",
