@@ -58,6 +58,9 @@ const ICON_GLYPHS = {
   pending: '\u{e602}', // circle-dashed
   warning: '\u{e4e2}', // warning-circle
   aborted: '\u{e3de}', // prohibit
+  comment: '\u{e168}', // chat-circle
+  user: '\u{e4c2}', // user
+  fire: '\u{e242}', // fire
 } as const;
 
 /** Name of an available icon. */

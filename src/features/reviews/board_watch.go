@@ -1,0 +1,188 @@
+package reviews
+
+import (
+	"context"
+	"strconv"
+	"sync"
+	"time"
+
+	"github.com/overdrive-app/overdrive/src/domain"
+)
+
+// Keys of the board settings.
+const (
+	boardEnabledKey       = "reviews.gitea.boardEnabled"
+	boardIntervalKey      = "reviews.gitea.boardIntervalMinutes"
+	boardNotificationsKey = "reviews.gitea.boardNotifications"
+)
+
+const (
+	defaultBoardIntervalMinutes = 3
+	maximumBoardIntervalMinutes = 120
+)
+
+// BoardSettings tell whether the pull request board is on and how it is
+// checked in the background: every IntervalMinutes, or never when it is 0,
+// with a notification for each change when Notify is on. A disabled board
+// is neither read nor checked.
+type BoardSettings struct {
+	Enabled         bool `json:"enabled"`
+	IntervalMinutes int  `json:"intervalMinutes"`
+	Notify          bool `json:"notify"`
+}
+
+// boardWatcher keeps the latest board and the reading changes are told from.
+type boardWatcher struct {
+	// reading lets one reading of the board run at a time.
+	reading sync.Mutex
+	mutex   sync.Mutex
+	latest  *PullRequestBoard
+	// baseline is the latest reading without problems: a reading missing
+	// pull requests because a search failed must not announce them again.
+	baseline *PullRequestBoard
+	// account and pulls spare requests from one reading to the next: the
+	// login of the token and the review state of each pull request.
+	account string
+	pulls   boardCache
+	// generation changes when the connection changes, so that a reading
+	// under way does not bring back the cache of the previous connection.
+	generation int
+	// woken tells the watch loop that its settings or the connection changed.
+	woken chan struct{}
+}
+
+func newBoardWatcher() *boardWatcher {
+	return &boardWatcher{woken: make(chan struct{}, 1)}
+}
+
+func (watcher *boardWatcher) wake() {
+	select {
+	case watcher.woken <- struct{}{}:
+	default:
+	}
+}
+
+// forget drops the readings and the cache, when the connection changes.
+func (watcher *boardWatcher) forget() {
+	watcher.mutex.Lock()
+	defer watcher.mutex.Unlock()
+	watcher.latest, watcher.baseline = nil, nil
+	watcher.account, watcher.pulls = "", nil
+	watcher.generation++
+}
+
+func (watcher *boardWatcher) cached() (string, boardCache, int) {
+	watcher.mutex.Lock()
+	defer watcher.mutex.Unlock()
+	return watcher.account, watcher.pulls, watcher.generation
+}
+
+// keep stores the cache of a reading, unless the connection changed since
+// the reading started.
+func (watcher *boardWatcher) keep(generation int, account string, pulls boardCache) {
+	watcher.mutex.Lock()
+	defer watcher.mutex.Unlock()
+	if watcher.generation == generation {
+		watcher.account, watcher.pulls = account, pulls
+	}
+}
+
+// BoardSettings returns whether the board is on and how it is checked.
+func (service *Service) BoardSettings() BoardSettings {
+	watch := BoardSettings{IntervalMinutes: defaultBoardIntervalMinutes}
+	watch.Enabled = service.store.setting(boardEnabledKey) != "false"
+	if value := service.store.setting(boardIntervalKey); value != "" {
+		if minutes, err := strconv.Atoi(value); err == nil {
+			watch.IntervalMinutes = min(max(minutes, 0), maximumBoardIntervalMinutes)
+		}
+	}
+	watch.Notify = service.store.setting(boardNotificationsKey) != "false"
+	return watch
+}
+
+// SetBoardSettings turns the board on or off and changes how it is checked.
+func (service *Service) SetBoardSettings(watch BoardSettings) error {
+	if err := service.store.settings.Set(boardEnabledKey, strconv.FormatBool(watch.Enabled)); err != nil {
+		return err
+	}
+	if !watch.Enabled {
+		service.watcher.forget()
+	}
+	minutes := min(max(watch.IntervalMinutes, 0), maximumBoardIntervalMinutes)
+	if err := service.store.settings.Set(boardIntervalKey, strconv.Itoa(minutes)); err != nil {
+		return err
+	}
+	if err := service.store.settings.Set(boardNotificationsKey, strconv.FormatBool(watch.Notify)); err != nil {
+		return err
+	}
+	service.watcher.wake()
+	return nil
+}
+
+// LatestBoard returns the board of the latest reading, or reads it when
+// there is none yet.
+func (service *Service) LatestBoard() (PullRequestBoard, error) {
+	service.watcher.mutex.Lock()
+	latest := service.watcher.latest
+	service.watcher.mutex.Unlock()
+	if latest != nil {
+		return *latest, nil
+	}
+	return service.Board()
+}
+
+// WatchBoard reads the board of the service at once, then at the chosen
+// interval, until the context ends. A failed reading waits for the next one;
+// the board shows the failure when the user opens it. It is a function rather
+// than a method so that the frontend cannot start it.
+func WatchBoard(ctx context.Context, service *Service) {
+	for {
+		if settings := service.BoardSettings(); service.giteaConnected() && settings.Enabled && settings.IntervalMinutes > 0 {
+			_, _ = service.Board()
+		}
+		// Without an interval, only a change of the settings wakes the loop.
+		var tick <-chan time.Time
+		var timer *time.Timer
+		if settings := service.BoardSettings(); settings.Enabled && settings.IntervalMinutes > 0 {
+			minutes := settings.IntervalMinutes
+			timer = time.NewTimer(time.Duration(minutes) * time.Minute)
+			tick = timer.C
+		}
+		select {
+		case <-ctx.Done():
+		case <-service.watcher.woken:
+		case <-tick:
+		}
+		if timer != nil {
+			timer.Stop()
+		}
+		if ctx.Err() != nil {
+			return
+		}
+	}
+}
+
+// recordBoard keeps a new reading, announces it and, when asked, publishes
+// what changed since the previous reading without problems.
+func (service *Service) recordBoard(board PullRequestBoard) {
+	watcher := service.watcher
+	watcher.mutex.Lock()
+	watcher.latest = &board
+	baseline := watcher.baseline
+	clean := len(board.Problems) == 0
+	if clean {
+		watcher.baseline = &board
+	}
+	watcher.mutex.Unlock()
+
+	if clean && baseline != nil && baseline.Account == board.Account && service.BoardSettings().Notify {
+		for _, change := range boardChanges(*baseline, board) {
+			service.publisher.Publish(domain.EventPullRequestChanged, change)
+		}
+	}
+	service.publisher.Publish(domain.EventPullRequestBoardRead, domain.PullRequestBoardReadEvent{ReadAt: time.Now().Format(time.RFC3339)})
+}
+
+func (service *Service) giteaConnected() bool {
+	return service.store.setting(giteaSiteKey) != "" && service.store.secret(giteaTokenName) != ""
+}

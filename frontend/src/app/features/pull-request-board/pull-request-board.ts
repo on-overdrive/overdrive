@@ -1,0 +1,76 @@
+import { Component, computed, inject, signal } from '@angular/core';
+import type { BoardPullRequest } from '@backend/features/reviews';
+import { PanelsStore } from '@core/workspace/panels-store';
+import { ProjectsStore } from '@core/workspace/projects-store';
+import { EmptyState } from '@shared/empty-state';
+import { I18nStore } from '@shared/i18n/i18n-store';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
+import { IconButton } from '@shared/icon-button';
+import { SegmentedControl, type SegmentOption } from '@shared/segmented-control';
+import { timeSince } from '@shared/time-since';
+import { BoardColumnView } from './board-column';
+import { attentionCount, boardColumns, type BoardSide } from './board-columns';
+import { PullRequestBoardStore } from './pull-request-board-store';
+
+/** Every project, in the project filter. */
+const ALL_PROJECTS = '';
+
+/** The open pull requests of the user on Gitea, sorted in columns by what they need. */
+@Component({
+  selector: 'app-pull-request-board',
+  imports: [TranslatePipe, EmptyState, IconButton, SegmentedControl, BoardColumnView],
+  templateUrl: './pull-request-board.html',
+  styleUrl: './pull-request-board.css',
+})
+export class PullRequestBoard {
+  protected readonly store = inject(PullRequestBoardStore);
+  protected readonly panels = inject(PanelsStore);
+  private readonly projects = inject(ProjectsStore);
+  private readonly i18n = inject(I18nStore);
+
+  protected readonly side = signal<BoardSide>('toReview');
+  protected readonly projectFilter = signal(ALL_PROJECTS);
+
+  /** Projects that have pull requests on the board. */
+  protected readonly projectOptions = computed(() => {
+    const board = this.store.board();
+    const identifiers = new Set(
+      [...(board?.authored ?? []), ...(board?.toReview ?? [])].map((pull) => pull.projectId),
+    );
+    return this.projects.projects().filter((project) => identifiers.has(project.id));
+  });
+
+  private readonly filtered = computed(() => {
+    const board = this.store.board();
+    const projectId = this.projectFilter();
+    const keep = (pulls: BoardPullRequest[]) =>
+      projectId === ALL_PROJECTS ? pulls : pulls.filter((pull) => pull.projectId === projectId);
+    return { authored: keep(board?.authored ?? []), toReview: keep(board?.toReview ?? []) };
+  });
+
+  protected readonly sideOptions = computed<SegmentOption<BoardSide>[]>(() => {
+    const { authored, toReview } = this.filtered();
+    return [
+      { value: 'toReview', label: this.sideLabel('To review', 'toReview', toReview), icon: 'show' },
+      { value: 'authored', label: this.sideLabel('Mine', 'authored', authored), icon: 'user' },
+    ];
+  });
+
+  protected readonly columns = computed(() =>
+    boardColumns(this.side(), this.filtered()[this.side()]),
+  );
+
+  protected readonly readAt = computed(() => {
+    const readAt = this.store.readAt();
+    return readAt ? timeSince(readAt, this.i18n.language()) : '';
+  });
+
+  /** "To review · 2/5": what waits for the user, out of all. */
+  private sideLabel(label: string, side: BoardSide, pulls: BoardPullRequest[]): string {
+    const waiting = attentionCount(side, pulls);
+    const translated = this.i18n.t(label);
+    return waiting > 0
+      ? `${translated} · ${waiting}/${pulls.length}`
+      : `${translated} · ${pulls.length}`;
+  }
+}

@@ -32,6 +32,8 @@ export type {
     Project,
     ProjectConfiguration,
     ProjectEvent,
+    PullRequestBoardReadEvent,
+    PullRequestChangedEvent,
     ScriptFailedEvent,
     Task,
     TaskContext,

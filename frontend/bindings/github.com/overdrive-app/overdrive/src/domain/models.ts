@@ -254,6 +254,11 @@ export interface LayoutTab {
 export interface NotificationOpenedEvent {
     "taskId": string;
     "terminalId"?: string;
+
+    /**
+     * PullRequestURL is set when the notification is about a pull request.
+     */
+    "pullRequestUrl"?: string;
 }
 
 /**
@@ -302,6 +307,28 @@ export interface ProjectConfiguration {
  */
 export interface ProjectEvent {
     "projectId": string;
+}
+
+/**
+ * PullRequestBoardReadEvent tells that the pull request board was read
+ * again; the frontend then asks for the latest board.
+ */
+export interface PullRequestBoardReadEvent {
+    "readAt": string;
+}
+
+/**
+ * PullRequestChangedEvent tells what changed on a pull request of the
+ * board since the previous reading, as a notification would say it.
+ */
+export interface PullRequestChangedEvent {
+    /**
+     * Key names the pull request, such as acme/api#12.
+     */
+    "key": string;
+    "title": string;
+    "body": string;
+    "url": string;
 }
 
 /**

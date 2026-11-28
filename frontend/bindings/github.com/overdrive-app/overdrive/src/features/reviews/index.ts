@@ -7,16 +7,21 @@ export {
 };
 
 export type {
+    BoardPullRequest,
+    BoardSettings,
     Build,
     BuildRequest,
     Configuration,
     ConnectionRequest,
+    Feedback,
     GitHubConfiguration,
     GiteaConfiguration,
     JenkinsConfiguration,
     PullRequest,
+    PullRequestBoard,
     PullRequestRequest,
     Repository,
     Review,
-    ReviewRequest
+    ReviewRequest,
+    Reviewer
 } from "./models.js";

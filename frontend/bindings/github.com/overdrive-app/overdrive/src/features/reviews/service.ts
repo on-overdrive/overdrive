@@ -3,7 +3,8 @@
 
 /**
  * Service lets the frontend connect the services, read where branches stand,
- * open pull requests and start builds.
+ * open pull requests and start builds. It also watches the pull request
+ * board and publishes its changes.
  * @module
  */
 
@@ -14,6 +15,22 @@ import { Call as $Call, CancellablePromise as $CancellablePromise } from "@wails
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
 import * as $models from "./models.js";
+
+/**
+ * Board reads the open pull requests of the Gitea account again: the ones
+ * it wrote and the ones it reviews, each linked to the project of its
+ * repository. The reading is kept and its changes announced.
+ */
+export function Board(): $CancellablePromise<$models.PullRequestBoard> {
+    return $Call.ByID(3166056833);
+}
+
+/**
+ * BoardSettings returns whether the board is on and how it is checked.
+ */
+export function BoardSettings(): $CancellablePromise<$models.BoardSettings> {
+    return $Call.ByID(4067109612);
+}
 
 /**
  * Configuration returns the connections, without the tokens.
@@ -27,6 +44,14 @@ export function Configuration(): $CancellablePromise<$models.Configuration> {
  */
 export function Disconnect(serviceName: string): $CancellablePromise<void> {
     return $Call.ByID(2381057393, serviceName);
+}
+
+/**
+ * LatestBoard returns the board of the latest reading, or reads it when
+ * there is none yet.
+ */
+export function LatestBoard(): $CancellablePromise<$models.PullRequestBoard> {
+    return $Call.ByID(1642430824);
 }
 
 /**
@@ -50,6 +75,13 @@ export function Review(request: $models.ReviewRequest): $CancellablePromise<$mod
  */
 export function Save(request: $models.ConnectionRequest): $CancellablePromise<void> {
     return $Call.ByID(2321294086, request);
+}
+
+/**
+ * SetBoardSettings turns the board on or off and changes how it is checked.
+ */
+export function SetBoardSettings(watch: $models.BoardSettings): $CancellablePromise<void> {
+    return $Call.ByID(3009788858, watch);
 }
 
 /**

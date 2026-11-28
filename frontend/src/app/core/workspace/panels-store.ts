@@ -24,6 +24,8 @@ export class PanelsStore {
   /** What the palette starts with: ">" lists the scripts. */
   readonly paletteQuery = signal('');
   readonly settingsOpen = signal(false);
+  /** The pull request board covers the task area while it is open. */
+  readonly boardOpen = signal(false);
   /** The settings section shown when the settings open. */
   readonly settingsSection = signal('general');
   readonly sidebarWidth = signal(readWidths().sidebar);
@@ -74,6 +76,18 @@ export class PanelsStore {
   openPalette(query = ''): void {
     this.paletteQuery.set(query);
     this.paletteOpen.set(true);
+  }
+
+  toggleBoard(): void {
+    this.boardOpen.update((open) => !open);
+  }
+
+  openBoard(): void {
+    this.boardOpen.set(true);
+  }
+
+  closeBoard(): void {
+    this.boardOpen.set(false);
   }
 
   openSettings(section = 'general'): void {

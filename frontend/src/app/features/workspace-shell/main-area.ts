@@ -3,6 +3,9 @@ import { ProjectsStore } from '@core/workspace/projects-store';
 import { SelectionStore } from '@core/workspace/selection-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { WorkspaceActions } from '@features/projects/workspace-actions';
+import { PanelsStore } from '@core/workspace/panels-store';
+import { PullRequestBoard } from '@features/pull-request-board/pull-request-board';
+import { PullRequestBoardStore } from '@features/pull-request-board/pull-request-board-store';
 import { TaskView } from '@features/task-view/task-view';
 import { EmptyState } from '@shared/empty-state';
 import { KeyboardHint } from '@shared/keyboard-hint';
@@ -11,9 +14,11 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
 /** The center of the window: the selected task, or what to do next. */
 @Component({
   selector: 'app-main-area',
-  imports: [TranslatePipe, TaskView, EmptyState, KeyboardHint],
+  imports: [TranslatePipe, TaskView, EmptyState, KeyboardHint, PullRequestBoard],
   template: `
-    @if (tasks.selectedTask(); as task) {
+    @if (panels.boardOpen() && pullRequests.available()) {
+      <app-pull-request-board />
+    } @else if (tasks.selectedTask(); as task) {
       <!-- One view per task: its terminals belong to it alone. -->
       @for (taskId of [task.id]; track taskId) {
         <app-task-view [task]="task" />
@@ -69,5 +74,7 @@ export class MainArea {
   protected readonly tasks = inject(TasksStore);
   protected readonly projects = inject(ProjectsStore);
   protected readonly selection = inject(SelectionStore);
+  protected readonly panels = inject(PanelsStore);
+  protected readonly pullRequests = inject(PullRequestBoardStore);
   protected readonly actions = inject(WorkspaceActions);
 }

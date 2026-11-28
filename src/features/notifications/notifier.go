@@ -15,6 +15,7 @@ const (
 	enabledSettingKey        = "notifications.enabled"
 	notificationTaskData     = "taskId"
 	notificationTerminalData = "terminalId"
+	notificationPullRequest  = "pullRequestUrl"
 )
 
 // Notifier shows a native notification when a task needs attention, unless
@@ -48,8 +49,9 @@ func (notifier *Notifier) Start(ctx context.Context) error {
 		}
 		taskID, _ := result.Response.UserInfo[notificationTaskData].(string)
 		terminalID, _ := result.Response.UserInfo[notificationTerminalData].(string)
-		if taskID != "" || terminalID != "" {
-			notifier.publisher.Publish(domain.EventNotificationOpened, domain.NotificationOpenedEvent{TaskID: taskID, TerminalID: terminalID})
+		pullRequestURL, _ := result.Response.UserInfo[notificationPullRequest].(string)
+		if taskID != "" || terminalID != "" || pullRequestURL != "" {
+			notifier.publisher.Publish(domain.EventNotificationOpened, domain.NotificationOpenedEvent{TaskID: taskID, TerminalID: terminalID, PullRequestURL: pullRequestURL})
 		}
 	})
 
@@ -85,6 +87,11 @@ func (notifier *Notifier) Subscribe(bus *eventbus.Bus) {
 	bus.Subscribe(domain.EventScriptFailed, func(event eventbus.Event) {
 		if failure, ok := event.Payload.(domain.ScriptFailedEvent); ok {
 			notifier.announceScriptFailure(failure)
+		}
+	})
+	bus.Subscribe(domain.EventPullRequestChanged, func(event eventbus.Event) {
+		if change, ok := event.Payload.(domain.PullRequestChangedEvent); ok {
+			notifier.announcePullRequestChange(change)
 		}
 	})
 }
@@ -166,6 +173,29 @@ func (notifier *Notifier) announceScriptFailure(failure domain.ScriptFailedEvent
 		Title: failure.Name + " failed",
 		Body:  fmt.Sprintf("The script exited with code %d.", failure.ExitCode),
 		Data:  map[string]interface{}{notificationTaskData: failure.TaskID, notificationTerminalData: failure.TerminalID},
+	})
+}
+
+// announcePullRequestChange notifies a change on a pull request of the
+// board, even in front: the board may not be on screen.
+func (notifier *Notifier) announcePullRequestChange(change domain.PullRequestChangedEvent) {
+	if !notifier.Enabled() {
+		return
+	}
+	notifier.mutex.Lock()
+	native := notifier.native
+	notifier.mutex.Unlock()
+	if native == nil {
+		return
+	}
+	if allowed, err := native.CheckNotificationAuthorization(); err != nil || !allowed {
+		return
+	}
+	_ = native.SendNotification(notifications.NotificationOptions{
+		ID:    "pull-request-" + change.Key,
+		Title: change.Title,
+		Body:  change.Body,
+		Data:  map[string]interface{}{notificationPullRequest: change.URL},
 	})
 }
 

@@ -210,7 +210,7 @@ func newServicesAt(paths applicationpaths.Paths) (*services, error) {
 		Scripts:       scriptService,
 		Editors:       editors.NewService(),
 		Updates:       updates.NewService(settingsRepository),
-		Reviews:       reviews.NewService(settingsRepository, secrets.NewStore(paths.Root), projectIdentifiers{repository: projectRepository}),
+		Reviews:       reviews.NewService(settingsRepository, secrets.NewStore(paths.Root), projectIdentifiers{repository: projectRepository}, bus),
 	}
 	featureServices.WindowChrome = windowchrome.NewService(featureServices.nativeWindow)
 	return featureServices, nil
@@ -232,6 +232,7 @@ func (featureServices *services) start(ctx context.Context) error {
 	featureServices.orchestrator.ResumeRememberedAgents()
 	// The context ends when the application quits.
 	go featureServices.orchestrator.WatchBranches(ctx)
+	go reviews.WatchBoard(ctx, featureServices.Reviews)
 	return nil
 }
 

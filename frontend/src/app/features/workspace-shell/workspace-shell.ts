@@ -90,6 +90,10 @@ export class WorkspaceShell {
     const actions = inject(WorkspaceActions);
     const scriptRunner = inject(ScriptRunner);
     onRuntimeEvent<NotificationOpenedEvent>('notification:opened', (event) => {
+      if (event.pullRequestUrl) {
+        this.panels.openBoard();
+        return;
+      }
       if (event.terminalId) {
         scriptRunner.showRun(event.taskId, event.terminalId, 'Script');
         return;
@@ -102,6 +106,10 @@ export class WorkspaceShell {
   }
 
   protected showSidePanel(): boolean {
-    return this.panels.sidePanelOpen() && this.tasks.selectedTask() !== undefined;
+    return (
+      this.panels.sidePanelOpen() &&
+      !this.panels.boardOpen() &&
+      this.tasks.selectedTask() !== undefined
+    );
   }
 }

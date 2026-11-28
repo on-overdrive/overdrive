@@ -15,7 +15,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Review and commit from the side panel: the diff against the base branch,
   staging by file or hunk, the commit graph, pull, push and periodic fetches.
 - Pull requests and builds of each branch, from GitHub, Gitea and Jenkins, and
-  tasks started from a Jira issue.
+  tasks started from a Jira issue, given in its own optional field.
+- A Gitea pull request board: the pull requests you wrote and the ones you
+  review, sorted by what they need, with their reviewers, checks, conflicts,
+  latest feedback and a mark when Claude reviewed them. Open a branch or
+  start a Claude review from a card.
+- Background checks of the pull requests at a chosen interval, with desktop
+  notifications for new review requests, new feedback, commits after your
+  review, failing checks and conflicts. The board can be turned off.
+- A flame on each project while a Claude Code prompt cache is still warm,
+  with the minutes left before it goes cold.
+- The default agent of new tasks, chosen in the settings.
 - Context profiles, worktree hooks, scripts, "Open in" for the installed
   editors and a forecast of the Claude plan limits.
 - Light and dark themes, plugins, and an interface in English, French,

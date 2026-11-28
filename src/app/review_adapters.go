@@ -18,3 +18,17 @@ func (adapter projectIdentifiers) ProjectIDs() []string {
 	}
 	return identifiers
 }
+
+func (adapter projectIdentifiers) ProjectFolders() map[string]string {
+	list, err := adapter.repository.List()
+	if err != nil {
+		return nil
+	}
+	folders := map[string]string{}
+	for _, project := range list {
+		if project.GitRepository {
+			folders[project.ID] = project.Path
+		}
+	}
+	return folders
+}

@@ -20,6 +20,8 @@ const (
 	EventProjectRemoving          = "project:removing"
 	EventPluginsChanged           = "plugins:changed"
 	EventScriptFailed             = "script:failed"
+	EventPullRequestBoardRead     = "pullrequests:board-read"
+	EventPullRequestChanged       = "pullrequests:changed"
 )
 
 // TerminalOutputEvent carries a chunk of terminal output encoded in base64,
@@ -87,6 +89,24 @@ type AgentSessionChangedEvent struct {
 type NotificationOpenedEvent struct {
 	TaskID     string `json:"taskId"`
 	TerminalID string `json:"terminalId,omitempty"`
+	// PullRequestURL is set when the notification is about a pull request.
+	PullRequestURL string `json:"pullRequestUrl,omitempty"`
+}
+
+// PullRequestBoardReadEvent tells that the pull request board was read
+// again; the frontend then asks for the latest board.
+type PullRequestBoardReadEvent struct {
+	ReadAt string `json:"readAt"`
+}
+
+// PullRequestChangedEvent tells what changed on a pull request of the
+// board since the previous reading, as a notification would say it.
+type PullRequestChangedEvent struct {
+	// Key names the pull request, such as acme/api#12.
+	Key   string `json:"key"`
+	Title string `json:"title"`
+	Body  string `json:"body"`
+	URL   string `json:"url"`
 }
 
 // ScriptFailedEvent tells that a script ended with an error. TaskID is empty
