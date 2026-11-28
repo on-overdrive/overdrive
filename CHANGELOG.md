@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Scheduled tasks, from the clock in the title bar or the command palette:
+  once, every day or on chosen weekdays, overdrive creates a worktree from
+  the base branch and gives the agent your prompt. It runs only while the
+  application is open; a missed run happens once when it is back. Custom
+  agents can be scheduled when their command has `{prompt}`.
+
 ## [0.1.0] - 2026-11-28
 
 ### Added

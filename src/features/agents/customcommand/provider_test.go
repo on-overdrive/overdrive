@@ -33,3 +33,16 @@ func TestDefinitionValidate(t *testing.T) {
 		t.Fatal("a definition without a command must be invalid")
 	}
 }
+
+func TestLaunchFillsOrDropsThePrompt(t *testing.T) {
+	provider := New(Definition{Identifier: "aider", DisplayName: "Aider", Command: []string{"aider", "{prompt}"}})
+
+	launch, _ := provider.Launch(agents.LaunchRequest{Prompt: "explain {session}"})
+	if strings.Join(launch.Arguments, "|") != "aider|explain {session}" {
+		t.Fatalf("arguments = %q", launch.Arguments)
+	}
+	launch, _ = provider.Launch(agents.LaunchRequest{})
+	if len(launch.Arguments) != 1 || !provider.Descriptor().SupportsPrompt {
+		t.Fatalf("arguments = %q, want the empty prompt dropped", launch.Arguments)
+	}
+}

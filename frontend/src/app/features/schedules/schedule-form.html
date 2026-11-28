@@ -1,0 +1,80 @@
+<form id="schedule" (submit)="$event.preventDefault(); submit()">
+  <label class="field">
+    <span class="field-label">{{ 'Title' | t }}</span>
+    <input class="text-input" [value]="title()" (input)="title.set($any($event.target).value)" />
+  </label>
+  <label class="field">
+    <span class="field-label">{{ 'What should the agent do?' | t }}</span>
+    <textarea
+      class="text-area"
+      [value]="prompt()"
+      (input)="prompt.set($any($event.target).value)"
+    ></textarea>
+  </label>
+  <div class="row">
+    <div class="field">
+      <span class="field-label">{{ 'Project' | t }}</span>
+      <app-select-menu [label]="'Project' | t" [options]="projectOptions()" [(value)]="projectId" />
+    </div>
+    <div class="field">
+      <span class="field-label">{{ 'Agent' | t }}</span>
+      <app-select-menu
+        [label]="'Agent' | t"
+        [options]="agentOptions()"
+        [(value)]="providerIdentifier"
+      />
+    </div>
+    <div class="field">
+      <span class="field-label">{{ 'Context profile' | t }}</span>
+      <app-select-menu
+        [label]="'Context profile' | t"
+        [options]="profileOptions()"
+        [(value)]="profileIdentifier"
+      />
+    </div>
+  </div>
+  <div class="field">
+    <span class="field-label">{{ 'When' | t }}</span>
+    <div class="row">
+      <app-segmented-control [options]="kindOptions" [(value)]="kind" />
+      @if (kind() === once) {
+        <input
+          type="datetime-local"
+          class="text-input moment"
+          [attr.aria-label]="'Date and time' | t"
+          [value]="date()"
+          (input)="date.set($any($event.target).value)"
+        />
+      } @else {
+        <input
+          type="time"
+          class="text-input moment"
+          [attr.aria-label]="'Time' | t"
+          [value]="timeOfDay()"
+          (input)="timeOfDay.set($any($event.target).value)"
+        />
+      }
+    </div>
+    @if (kind() === weekly) {
+      <div class="row">
+        @for (entry of days(); track entry.day) {
+          <button
+            type="button"
+            class="button small"
+            [class.primary]="weekdays().includes(entry.day)"
+            [attr.aria-pressed]="weekdays().includes(entry.day)"
+            (click)="toggleDay(entry.day)"
+          >
+            {{ entry.name }}
+          </button>
+        }
+      </div>
+    }
+  </div>
+  <span class="field-hint">
+    {{
+      'Runs only while overdrive is open: a missed run happens once when it is back. The agent keeps its permission settings and may wait for your approval.'
+        | t
+    }}
+  </span>
+</form>

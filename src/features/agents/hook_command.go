@@ -38,3 +38,17 @@ func ReadContext(path string) string {
 func ContextPrompt(contextFile string) string {
 	return "Before anything else, read " + contextFile + ": it holds the instructions and context of this task. Then wait for my request."
 }
+
+// FirstPrompt is the first message of agents without a system prompt option:
+// the prompt of the request after a pointer to the context file, or that
+// pointer alone, or nothing.
+func FirstPrompt(request LaunchRequest) string {
+	switch {
+	case request.ContextFile == "":
+		return request.Prompt
+	case request.Prompt == "":
+		return ContextPrompt(request.ContextFile)
+	default:
+		return "Before anything else, read " + request.ContextFile + ": it holds the instructions and context of this task. Then do this:\n\n" + request.Prompt
+	}
+}

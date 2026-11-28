@@ -32,6 +32,7 @@ func (provider *Provider) Descriptor() agents.Descriptor {
 		Executable:     executable,
 		SupportsResume: true,
 		SupportsHooks:  true,
+		SupportsPrompt: true,
 		Source:         agents.SourceBuiltIn,
 	}
 }
@@ -40,8 +41,13 @@ func (provider *Provider) Descriptor() agents.Descriptor {
 func (provider *Provider) Launch(request agents.LaunchRequest) (agents.Launch, error) {
 	arguments := append([]string{executable}, notifyArguments(request)...)
 	arguments = append(arguments, request.ExtraArguments...)
-	if request.ContextFile != "" {
-		arguments = append(arguments, agents.ContextPrompt(request.ContextFile))
+	if prompt := agents.FirstPrompt(request); prompt != "" {
+		// A prompt the user wrote may start with a dash: "--" keeps it from
+		// being read as an option.
+		if request.Prompt != "" {
+			arguments = append(arguments, "--")
+		}
+		arguments = append(arguments, prompt)
 	}
 	return agents.Launch{Arguments: arguments}, nil
 }

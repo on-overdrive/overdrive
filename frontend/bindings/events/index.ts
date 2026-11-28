@@ -49,6 +49,11 @@ export const PullrequestsBoardRead = "pullrequests:board-read";
 export const PullrequestsChanged = "pullrequests:changed";
 
 /**
+ * Name of the custom event "schedules:changed".
+ */
+export const SchedulesChanged = "schedules:changed";
+
+/**
  * Name of the custom event "script:failed".
  */
 export const ScriptFailed = "script:failed";

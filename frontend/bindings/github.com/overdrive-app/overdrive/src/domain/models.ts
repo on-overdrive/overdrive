@@ -332,6 +332,13 @@ export interface PullRequestChangedEvent {
 }
 
 /**
+ * SchedulesChangedEvent tells that a scheduled task was saved, deleted or
+ * run.
+ */
+export interface SchedulesChangedEvent {
+}
+
+/**
  * ScriptFailedEvent tells that a script ended with an error. TaskID is empty
  * for a script run on its own.
  */

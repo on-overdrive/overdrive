@@ -39,6 +39,8 @@ type Descriptor struct {
 	Executable     string `json:"executable"`
 	SupportsResume bool   `json:"supportsResume"`
 	SupportsHooks  bool   `json:"supportsHooks"`
+	// SupportsPrompt tells whether a first instruction can be given at launch.
+	SupportsPrompt bool   `json:"supportsPrompt"`
 	Source         string `json:"source"`
 }
 
@@ -56,6 +58,8 @@ type LaunchRequest struct {
 	HookEnvironment map[string]string
 	// ExtraArguments come from the options the user chose for the agent.
 	ExtraArguments []string
+	// Prompt is the first instruction of a new session, empty for none.
+	Prompt string
 }
 
 // GeneratedFile is a file a provider needs written before the agent starts,

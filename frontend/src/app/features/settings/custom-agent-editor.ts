@@ -27,12 +27,13 @@ export function splitCommandLine(commandLine: string): string[] {
         <span class="field-label">{{ 'Command' | t }}</span>
         <input
           class="text-input monospace"
-          placeholder="aider --read {contextFile}"
+          placeholder="aider --read {contextFile} --message {prompt}"
           [value]="command()"
           (input)="command.set($any($event.target).value)"
         />
         <span class="field-hint"
-          >{{ '{contextFile}' }} is replaced by the context of the task.</span
+          >{{ '{contextFile}' }} is replaced by the context of the task, and {{ '{prompt}' }} by the
+          prompt of a scheduled task.</span
         >
       </label>
       <label class="field">

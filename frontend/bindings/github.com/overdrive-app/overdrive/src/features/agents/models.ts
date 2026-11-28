@@ -10,6 +10,11 @@ export interface Available {
     "executable": string;
     "supportsResume": boolean;
     "supportsHooks": boolean;
+
+    /**
+     * SupportsPrompt tells whether a first instruction can be given at launch.
+     */
+    "supportsPrompt": boolean;
     "source": string;
     "installed": boolean;
     "executablePath": string;

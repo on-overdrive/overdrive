@@ -24,6 +24,7 @@ export class PanelsStore {
   /** What the palette starts with: ">" lists the scripts. */
   readonly paletteQuery = signal('');
   readonly settingsOpen = signal(false);
+  readonly schedulesOpen = signal(false);
   /** The pull request board covers the task area while it is open. */
   readonly boardOpen = signal(false);
   /** The settings section shown when the settings open. */

@@ -34,6 +34,9 @@ type AgentStartRequest struct {
 	// SessionID, with Resume, continues that session of the task instead of
 	// the last one.
 	SessionID string `json:"sessionId"`
+	// Prompt is the first instruction of a new session; only the backend sets
+	// it.
+	Prompt string `json:"-"`
 }
 
 // stoppedExitCode is the exit code of a process killed by a signal, as when
@@ -126,6 +129,7 @@ func (orchestrator *Orchestrator) StartAgent(request AgentStartRequest) error {
 		ContextFile:      contextFile,
 		HookExecutable:   orchestrator.dependencies.HookExecutable,
 		HookEnvironment:  hookEnvironment,
+		Prompt:           request.Prompt,
 	}
 
 	command, resumed, err := orchestrator.agentCommand(task.ID, terminalID, providerIdentifier, specification, request)

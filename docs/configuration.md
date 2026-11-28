@@ -27,7 +27,7 @@ overdrive ask before deleting.
 | Claude Code | hooks given with `--settings` | identifier chosen with `--session-id`, resumed with `--resume` | appended with `--append-system-prompt` |
 | Codex | `notify` program for finished turns, output for the rest | found in `~/.codex/sessions`, resumed with `codex resume` | first prompt pointing at the context file |
 | OpenCode | generated plugin in `.opencode/plugin` | found with `opencode session list`, resumed with `--session` | first prompt pointing at the context file |
-| Custom | terminal output: bursts, silence, bell and notification sequences | `resumeCommand` or `resumeLastCommand` | `{contextFile}` placeholder |
+| Custom | terminal output: bursts, silence, bell and notification sequences | `resumeCommand` or `resumeLastCommand` | `{contextFile}` and `{prompt}` placeholders |
 
 Claude Code also runs `overdrive hook statusLine` as its status line. It
 reports the context window of the task and the five hour and seven day limits
