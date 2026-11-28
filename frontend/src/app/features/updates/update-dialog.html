@@ -1,0 +1,145 @@
+@if (updates.dialogOpen()) {
+  @let phase = updates.phase();
+  <app-dialog-frame [title]="title()" [width]="540" (closed)="updates.closeDialog()">
+    @switch (phase) {
+      @case ('checking') {
+        <p class="muted">{{ 'You are running {version}.' | t: { version: currentLabel() } }}</p>
+      }
+      @case ('up-to-date') {
+        <p class="muted">
+          {{ '{version} is the latest version.' | t: { version: currentLabel() } }}
+        </p>
+      }
+      @case ('available') {
+        <p class="muted">{{ details() }}</p>
+      }
+      @case ('downloading') {
+        <p class="muted">{{ 'Your agents keep working during the download.' | t }}</p>
+      }
+      @case ('ready') {
+        <p class="muted">
+          {{ 'The update applies at the next launch, or when you restart.' | t }}
+        </p>
+      }
+      @case ('check-failed') {
+        <p class="error">{{ updates.error() }}</p>
+      }
+      @case ('install-failed') {
+        <p class="error">{{ updates.error() }}</p>
+      }
+    }
+
+    @if (phase === 'downloading' || phase === 'installing') {
+      <div
+        class="track"
+        role="progressbar"
+        [attr.aria-label]="'Update progress' | t"
+        [attr.aria-valuenow]="phase === 'downloading' ? percent() : null"
+        aria-valuemin="0"
+        aria-valuemax="100"
+      >
+        <div
+          class="bar"
+          [class.indeterminate]="phase === 'installing' || percent() === null"
+          [style.width.%]="phase === 'downloading' ? percent() : null"
+        ></div>
+      </div>
+    }
+
+    @if (phase === 'available' && updates.installBlocker(); as blocker) {
+      <p class="notice">
+        <app-icon name="warning" [size]="14" />
+        <span>{{ blocker }}. {{ 'Download it from the release page to install it.' | t }}</span>
+      </p>
+    }
+
+    @if (phase === 'ready' && runningSessions() > 0) {
+      <p class="notice">
+        <app-icon name="warning" [size]="14" />
+        <span>{{
+          (runningSessions() === 1
+            ? '1 session is running: overdrive restarts once it ends.'
+            : '{count} sessions are running: overdrive restarts once they end.'
+          ) | t: { count: runningSessions() }
+        }}</span>
+      </p>
+    }
+
+    @if (
+      changes().length > 0 &&
+      (phase === 'available' ||
+        phase === 'downloading' ||
+        phase === 'installing' ||
+        phase === 'ready')
+    ) {
+      <app-release-changes [versions]="changes()" />
+    }
+
+    <ng-container dialog-footer>
+      @if (updates.release()?.url && (phase === 'available' || phase === 'install-failed')) {
+        <button type="button" class="button ghost" (click)="updates.openReleasePage()">
+          {{ 'Release page' | t }}
+        </button>
+      }
+      <span class="spacer"></span>
+      @switch (phase) {
+        @case ('available') {
+          <button type="button" class="button" (click)="updates.closeDialog()">
+            {{ 'Later' | t }}
+          </button>
+          @if (!updates.installBlocker()) {
+            <button type="button" class="button primary" (click)="updates.install()">
+              {{ 'Install {version}' | t: { version: releaseLabel() } }}
+            </button>
+          }
+        }
+        @case ('ready') {
+          @if (runningSessions() > 0 && !shiftHeld()) {
+            <span class="force-hint"
+              >{{ 'Hold' | t }} <app-keyboard-hint shortcut="Shift" />
+              {{ 'to restart now' | t }}</span
+            >
+          }
+          @if (updates.restartWhenIdle()) {
+            <button type="button" class="button" (click)="updates.restartWhenIdle.set(false)">
+              {{ 'Cancel the restart' | t }}
+            </button>
+          } @else {
+            <button type="button" class="button" (click)="updates.closeDialog()">
+              {{ 'Later' | t }}
+            </button>
+          }
+          <button type="button" class="button primary" (click)="restart()">
+            {{
+              (runningSessions() === 0 || shiftHeld() ? 'Restart now' : 'Restart when they end') | t
+            }}
+          </button>
+        }
+        @case ('restarting') {
+          <button type="button" class="button primary" disabled>{{ 'Restarting…' | t }}</button>
+        }
+        @case ('check-failed') {
+          <button type="button" class="button" (click)="updates.closeDialog()">
+            {{ 'Close' | t }}
+          </button>
+          <button type="button" class="button primary" (click)="updates.check()">
+            {{ 'Try again' | t }}
+          </button>
+        }
+        @case ('install-failed') {
+          <button type="button" class="button" (click)="updates.closeDialog()">
+            {{ 'Close' | t }}
+          </button>
+          <button type="button" class="button primary" (click)="updates.install()">
+            {{ 'Try again' | t }}
+          </button>
+        }
+        @default {
+          <button type="button" class="button" (click)="updates.closeDialog()">
+            {{ (phase === 'downloading' || phase === 'installing' ? 'Hide' : 'Close') | t }}
+          </button>
+        }
+      }
+    </ng-container>
+  </app-dialog-frame>
+}

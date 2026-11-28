@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { AgentsStore } from '@core/workspace/agents-store';
 import { TasksStore } from '@core/workspace/tasks-store';
+import { UpdateStore } from '@core/updates/update-store';
 import { WorkspaceActions } from '@features/projects/workspace-actions';
 import { GlobalRunsStore } from '@features/scripts/global-runs-store';
 import { AttentionPanel } from './attention-panel';
@@ -30,6 +31,11 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
               : '{count} scripts running'
           ) | t: { count: globalRuns.runningCount() }
         }}
+      </button>
+    }
+    @if (updates.hint(); as hint) {
+      <button type="button" class="update" (click)="updates.openDialog()">
+        {{ hint | t }}
       </button>
     }
     <app-plan-usage />
@@ -85,6 +91,19 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
       background: var(--color-hover);
       color: var(--color-text-strong);
     }
+    .update {
+      padding: var(--space-1) var(--space-4);
+      border: none;
+      border-radius: var(--radius-sm);
+      background: var(--color-accent-soft);
+      color: var(--color-accent-strong);
+      font-size: var(--text-sm);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .update:hover {
+      background: color-mix(in srgb, var(--color-accent) 22%, transparent);
+    }
     .attention:hover {
       background: color-mix(in srgb, var(--color-status-waiting) 24%, transparent);
     }
@@ -94,6 +113,7 @@ export class StatusBar {
   protected readonly tasks = inject(TasksStore);
   protected readonly agents = inject(AgentsStore);
   protected readonly globalRuns = inject(GlobalRunsStore);
+  protected readonly updates = inject(UpdateStore);
   protected readonly attentionCount = computed(() => this.tasks.needingAttention().length);
   protected readonly attentionOpen = signal(false);
   private readonly actions = inject(WorkspaceActions);

@@ -66,6 +66,10 @@
     <app-settings-dialog />
   }
 }
+<!-- Loaded once an update shows; it then stays to restart after the sessions. -->
+@defer (when updates.dialogOpen()) {
+  <app-update-dialog [runningScripts]="globalRuns.runningCount()" />
+}
 <app-confirmation-dialog />
 <app-prompt-dialog />
 <app-toast-stack />
