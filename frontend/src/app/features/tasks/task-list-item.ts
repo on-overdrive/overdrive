@@ -2,7 +2,9 @@ import { Component, computed, inject, input, output, signal } from '@angular/cor
 import { TaskStatus, type Task } from '@backend/domain';
 import { AgentsStore } from '@core/workspace/agents-store';
 import { BranchGroupsStore } from '@core/workspace/branch-groups-store';
+import { ReviewsStore } from '@core/integrations/reviews-store';
 import { BranchGroupBadge } from '@shared/branch-group-badge';
+import { ReviewIndicator } from '@shared/review-indicator';
 import { StatusDot } from '@shared/status-dot';
 import { taskStatusLabel } from './task-status-label';
 import { Autofocus } from '@shared/autofocus';
@@ -10,7 +12,7 @@ import { Autofocus } from '@shared/autofocus';
 /** A task in the sidebar: status, title, branch and agent. A double click renames it. */
 @Component({
   selector: 'app-task-list-item',
-  imports: [StatusDot, Autofocus, BranchGroupBadge],
+  imports: [StatusDot, Autofocus, BranchGroupBadge, ReviewIndicator],
   template: `
     @if (editing()) {
       <div class="row">
@@ -47,9 +49,12 @@ import { Autofocus } from '@shared/autofocus';
               />
             }
           </span>
-          <span class="details">
-            <span class="monospace">{{ task().branch || statusLabel() }}</span>
-            · {{ agents.displayName(task().providerIdentifier) }}
+          <span class="details-line">
+            <span class="details">
+              <span class="monospace">{{ task().branch || statusLabel() }}</span>
+              · {{ agents.displayName(task().providerIdentifier) }}
+            </span>
+            <app-review-indicator [review]="reviews.reviewOf(task().id)" />
           </span>
         </span>
       </button>
@@ -93,6 +98,12 @@ import { Autofocus } from '@shared/autofocus';
       gap: var(--space-3);
       min-width: 0;
     }
+    .details-line {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      min-width: 0;
+    }
     .title,
     .details {
       overflow: hidden;
@@ -119,6 +130,7 @@ export class TaskListItem {
   protected readonly editing = signal(false);
   protected readonly agents = inject(AgentsStore);
   protected readonly groups = inject(BranchGroupsStore);
+  protected readonly reviews = inject(ReviewsStore);
   protected readonly group = computed(() => this.groups.linkedGroupOf(this.task()));
   protected readonly otherProjects = computed(() =>
     (this.group()?.members ?? [])

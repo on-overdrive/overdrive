@@ -1,6 +1,7 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import type { Task } from '@backend/domain';
 import { ContextMenuStore } from '@core/dialogs/context-menu-store';
+import { ReviewsStore } from '@core/integrations/reviews-store';
 import { AgentStatusesStore } from '@core/workspace/agent-statuses-store';
 import { BranchGroupsStore } from '@core/workspace/branch-groups-store';
 import type { BranchGroup, BranchMember } from '@core/workspace/branch-groups';
@@ -10,12 +11,13 @@ import { issueKeyOf } from '@features/tasks/branch-naming';
 import { taskStatusLabel } from '@features/tasks/task-status-label';
 import { Icon } from '@shared/icon';
 import { ProjectAvatar } from '@shared/project-avatar';
+import { ReviewIndicator } from '@shared/review-indicator';
 import { StatusDot } from '@shared/status-dot';
 
 /** One change: a branch and its workspace in each project. */
 @Component({
   selector: 'app-branch-group-card',
-  imports: [Icon, ProjectAvatar, StatusDot],
+  imports: [Icon, ProjectAvatar, StatusDot, ReviewIndicator],
   host: { '[style.--group-color]': 'color()' },
   template: `
     <button
@@ -55,6 +57,7 @@ import { StatusDot } from '@shared/status-dot';
                 <span class="project">{{ member.project.name }}</span>
                 <span class="details">{{ detailOf(member.task) }}</span>
               </span>
+              <app-review-indicator [review]="reviews.reviewOf(member.task.id)" />
               <app-status-dot [status]="member.task.status" [label]="statusOf(member.task)" />
             </button>
           </li>
@@ -166,6 +169,7 @@ export class BranchGroupCard {
   private readonly agentStatuses = inject(AgentStatusesStore);
   private readonly contextMenu = inject(ContextMenuStore);
   private readonly actions = inject(WorkspaceActions);
+  protected readonly reviews = inject(ReviewsStore);
   protected readonly expanded = signal(true);
   protected readonly color = computed(() => this.groups.colorOf(this.group().branch));
   protected readonly issueKey = computed(() => {
