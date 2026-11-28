@@ -1,0 +1,197 @@
+import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
+import type { Task } from '@backend/domain';
+import {
+  Service as ReviewsService,
+  type Configuration,
+  type ConnectionRequest,
+  type PullRequest,
+  type PullRequestRequest,
+  type Review,
+} from '@backend/features/reviews';
+import { inDesktopHost } from '@core/runtime/desktop-host';
+import { ProjectsStore } from '@core/workspace/projects-store';
+import { TasksStore } from '@core/workspace/tasks-store';
+
+/** A service Overdrive reads pull requests or builds from. */
+export type ReviewService = 'github' | 'gitea' | 'jenkins';
+
+/** Pause between two readings of every branch, to stay far from rate limits. */
+const REFRESH_INTERVAL_MILLISECONDS = 120_000;
+
+/** Branches read at the same time, so a long list does not flood a server. */
+const PARALLEL_READINGS = 3;
+
+const EMPTY_CONFIGURATION: Configuration = {
+  github: { enterpriseUrl: '', hasToken: false, cliInstalled: false },
+  gitea: { siteUrl: '', hasToken: false },
+  jenkins: { siteUrl: '', user: '', hasToken: false, jobs: {} },
+};
+
+/**
+ * Where the branch of each task stands on GitHub, Gitea and Jenkins: its pull
+ * request and its builds, read again every few minutes and after each action.
+ */
+@Injectable({ providedIn: 'root' })
+export class ReviewsStore {
+  private readonly tasks = inject(TasksStore);
+  private readonly projects = inject(ProjectsStore);
+
+  readonly configuration = signal<Configuration>(EMPTY_CONFIGURATION);
+  /** The latest review of each task, by task ID. */
+  readonly reviews = signal<Record<string, Review>>({});
+  /** The branch each review was read for, to read a renamed branch again. */
+  private readonly readBranches = new Map<string, string>();
+  /** Tasks whose review is being read. */
+  readonly loading = signal<ReadonlySet<string>>(new Set());
+
+  /** Tasks with a branch, in the projects of the sidebar. */
+  private readonly readableTasks = computed(
+    () => {
+      const visible = new Set(this.projects.visible().map((project) => project.id));
+      return this.tasks.tasks().filter((task) => task.branch !== '' && visible.has(task.projectId));
+    },
+    { equal: (left, right) => keyOf(left) === keyOf(right) },
+  );
+
+  /** Whether any service can tell something, so the branches are worth reading. */
+  readonly anyConnected = computed(() => {
+    const { github, gitea, jenkins } = this.configuration();
+    return (
+      github.hasToken ||
+      github.cliInstalled ||
+      (gitea.siteUrl !== '' && gitea.hasToken) ||
+      (jenkins.siteUrl !== '' && jenkins.hasToken)
+    );
+  });
+
+  constructor() {
+    void this.refreshConfiguration();
+    if (!inDesktopHost()) {
+      return;
+    }
+    // The task on screen is read as soon as it is chosen.
+    const selected = computed(() => {
+      const task = this.tasks.selectedTask();
+      return task ? `${task.id}\n${task.branch}` : '';
+    });
+    effect(() => {
+      // Even unconnected, it tells whether the branch has a remote to follow.
+      if (selected() !== '') {
+        untracked(() => {
+          const task = this.tasks.selectedTask();
+          if (task) {
+            void this.load(task);
+          }
+        });
+      }
+    });
+    // New branches are read at once, and every branch once a service connects.
+    effect(() => {
+      const tasks = this.readableTasks();
+      if (this.anyConnected()) {
+        untracked(() => {
+          void this.loadEach(
+            tasks.filter((task) => this.readBranches.get(task.id) !== task.branch),
+          );
+        });
+      }
+    });
+    setInterval(() => {
+      if (!document.hidden && this.anyConnected()) {
+        void this.loadEach(this.readableTasks());
+      }
+    }, REFRESH_INTERVAL_MILLISECONDS);
+  }
+
+  reviewOf(taskId: string): Review | undefined {
+    return this.reviews()[taskId];
+  }
+
+  async refreshConfiguration(): Promise<void> {
+    if (inDesktopHost()) {
+      this.configuration.set(await ReviewsService.Configuration());
+    }
+  }
+
+  async save(request: ConnectionRequest): Promise<void> {
+    await ReviewsService.Save(request);
+    await this.refreshConfiguration();
+    void this.loadEach(this.readableTasks());
+  }
+
+  async disconnect(service: ReviewService): Promise<void> {
+    await ReviewsService.Disconnect(service);
+    await this.refreshConfiguration();
+    void this.loadEach(this.readableTasks());
+  }
+
+  /** Returns the account the connection uses. */
+  testConnection(service: ReviewService): Promise<string> {
+    return ReviewsService.TestConnection(service);
+  }
+
+  async setJenkinsJob(projectId: string, job: string): Promise<void> {
+    await ReviewsService.SetJenkinsJob(projectId, job);
+    await this.refreshConfiguration();
+    void this.loadEach(this.readableTasks());
+  }
+
+  /** Reads where the branch of a task stands. */
+  async load(task: Task): Promise<void> {
+    if (!inDesktopHost() || task.branch === '' || this.loading().has(task.id)) {
+      return;
+    }
+    this.loading.update((loading) => new Set(loading).add(task.id));
+    try {
+      const review = await ReviewsService.Review({
+        projectId: task.projectId,
+        worktreePath: task.worktreePath,
+        branch: task.branch,
+      });
+      this.readBranches.set(task.id, task.branch);
+      this.reviews.update((reviews) => ({ ...reviews, [task.id]: review }));
+    } catch {
+      // Without a remote or a readable worktree there is nothing to show.
+    } finally {
+      this.loading.update((loading) => {
+        const next = new Set(loading);
+        next.delete(task.id);
+        return next;
+      });
+    }
+  }
+
+  /** Opens the pull request of a task, then reads its branch again. */
+  async openPullRequest(task: Task, request: PullRequestRequest): Promise<PullRequest> {
+    const pullRequest = await ReviewsService.OpenPullRequest(request);
+    // Shown at once, even when a reading already under way misses it.
+    this.reviews.update((reviews) => {
+      const review = reviews[task.id];
+      return review ? { ...reviews, [task.id]: { ...review, pullRequest } } : reviews;
+    });
+    void this.load(task);
+    return pullRequest;
+  }
+
+  /** Starts the Jenkins job of a task's project for its branch. */
+  async startBuild(task: Task): Promise<void> {
+    await ReviewsService.StartBuild({ projectId: task.projectId, branch: task.branch });
+    await this.load(task);
+  }
+
+  /** Reads the branches of tasks, a few at a time. */
+  private async loadEach(tasks: Task[]): Promise<void> {
+    const queue = [...tasks];
+    const worker = async () => {
+      for (let task = queue.shift(); task; task = queue.shift()) {
+        await this.load(task);
+      }
+    };
+    await Promise.all(Array.from({ length: PARALLEL_READINGS }, worker));
+  }
+}
+
+/** Tells two lists of tasks apart by their branches, not by their statuses. */
+function keyOf(tasks: Task[]): string {
+  return tasks.map((task) => `${task.id}:${task.branch}`).join('\n');
+}

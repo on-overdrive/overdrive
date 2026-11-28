@@ -8,6 +8,8 @@ import { KeyboardHint } from '@shared/keyboard-hint';
 import { AppearanceSettings } from './appearance-settings';
 import { CustomAgentSettings } from './custom-agent-settings';
 import { GeneralSettings } from './general-settings';
+import { ForgeSettings } from './forge-settings';
+import { JenkinsSettings } from './jenkins-settings';
 import { JiraSettings } from './jira-settings';
 import { NotificationSettings } from './notification-settings';
 import { PluginList } from './plugin-list';
@@ -21,7 +23,9 @@ type SettingsSection =
   | 'agents'
   | 'profiles'
   | 'scripts'
-  | 'integrations'
+  | 'jira'
+  | 'github'
+  | 'jenkins'
   | 'plugins';
 
 interface SectionDefinition {
@@ -87,16 +91,33 @@ const GROUPS: { label: string; sections: SectionDefinition[] }[] = [
         wide: true,
       },
       {
-        identifier: 'integrations',
-        label: 'Integrations',
-        icon: 'external',
-        description: 'The services your tasks come from.',
-      },
-      {
         identifier: 'plugins',
         label: 'Plugins',
         icon: 'sparkle',
         description: 'Folders contributing themes, custom agents and context profiles.',
+      },
+    ],
+  },
+  {
+    label: 'Integrations',
+    sections: [
+      {
+        identifier: 'jira',
+        label: 'Jira',
+        icon: 'kanban',
+        description: 'The issues your tasks start from.',
+      },
+      {
+        identifier: 'github',
+        label: 'GitHub and Gitea',
+        icon: 'pullRequest',
+        description: 'The pull requests your branches end in, and their checks.',
+      },
+      {
+        identifier: 'jenkins',
+        label: 'Jenkins',
+        icon: 'build',
+        description: 'The builds of your branches.',
       },
     ],
   },
@@ -117,6 +138,8 @@ const SECTIONS = GROUPS.flatMap((group) => group.sections);
     ProfileSettings,
     ScriptSettings,
     JiraSettings,
+    ForgeSettings,
+    JenkinsSettings,
     PluginList,
   ],
   host: { '(document:keydown.escape)': 'closeOnEscape($event)' },

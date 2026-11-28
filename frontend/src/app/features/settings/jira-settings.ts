@@ -10,7 +10,6 @@ const API_TOKENS_PAGE = 'https://id.atlassian.com/manage-profile/security/api-to
 @Component({
   selector: 'app-jira-settings',
   template: `
-    <h3>Jira</h3>
     <p class="muted">
       Type or paste an issue key or link when you create a task: Overdrive fills in its summary,
       names the branch after it and gives the description to the agent.

@@ -46,6 +46,17 @@ const ICON_GLYPHS = {
   show: '\u{e220}', // eye
   hide: '\u{e224}', // eye-slash
   tab: '\u{e0f6}', // browsers
+  pullRequest: '\u{e282}', // git-pull-request
+  merged: '\u{e280}', // git-merge
+  fork: '\u{e27e}', // git-fork
+  github: '\u{e576}', // github-logo
+  kanban: '\u{eb54}', // kanban
+  build: '\u{e80e}', // hammer
+  passed: '\u{e184}', // check-circle
+  failed: '\u{e4f8}', // x-circle
+  pending: '\u{e602}', // circle-dashed
+  warning: '\u{e4e2}', // warning-circle
+  aborted: '\u{e3de}', // prohibit
 } as const;
 
 /** Name of an available icon. */

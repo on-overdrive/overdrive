@@ -1,0 +1,55 @@
+<form (submit)="$event.preventDefault(); saveAndTest()">
+  <label class="field">
+    <span class="field-label">{{ fields().siteLabel }}</span>
+    <input
+      class="text-input"
+      spellcheck="false"
+      [placeholder]="fields().sitePlaceholder"
+      [value]="siteUrl()"
+      (input)="siteUrl.set($any($event.target).value)"
+    />
+    @if (fields().siteHint; as hint) {
+      <span class="field-hint">{{ hint }}</span>
+    }
+  </label>
+  @if (fields().withUser) {
+    <label class="field">
+      <span class="field-label">User</span>
+      <input
+        class="text-input"
+        spellcheck="false"
+        autocomplete="off"
+        [value]="user()"
+        (input)="user.set($any($event.target).value)"
+      />
+    </label>
+  }
+  <label class="field">
+    <span class="field-label">Token</span>
+    <input
+      class="text-input"
+      type="password"
+      autocomplete="off"
+      [placeholder]="hasToken() ? 'Saved — type to replace it' : ''"
+      [value]="token()"
+      (input)="token.set($any($event.target).value)"
+    />
+    <span class="field-hint">
+      {{ fields().tokenHint }} {{ tokenStorage }}
+      <button type="button" class="link" (click)="openTokenPage()">Create a token</button>
+    </span>
+  </label>
+  <div class="actions">
+    <button type="submit" class="button primary" [disabled]="busy() || !canSave()">
+      {{ busy() ? 'Connecting…' : 'Save and test' }}
+    </button>
+    @if (connected()) {
+      <button type="button" class="button" [disabled]="busy()" (click)="disconnect()">
+        Disconnect
+      </button>
+    }
+    @if (status(); as status) {
+      <span class="status" [class.failed]="status.failed">{{ status.message }}</span>
+    }
+  </div>
+</form>

@@ -50,8 +50,14 @@
           @case ('scripts') {
             <app-script-settings />
           }
-          @case ('integrations') {
+          @case ('jira') {
             <app-jira-settings />
+          }
+          @case ('github') {
+            <app-forge-settings />
+          }
+          @case ('jenkins') {
+            <app-jenkins-settings />
           }
           @case ('plugins') {
             <app-plugin-list />
