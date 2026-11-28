@@ -1,3 +1,6 @@
+@if (focused()) {
+  <span class="focus-mark"></span>
+}
 <app-pane-header
   [role]="headerRole()"
   [detail]="isAgent() ? task().title : detectedAgent()"

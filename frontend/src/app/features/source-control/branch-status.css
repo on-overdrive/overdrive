@@ -23,9 +23,18 @@
 
 .upstream {
   flex: 1;
-  min-width: 80px;
+  min-width: 0;
   color: var(--color-text-subtle);
   font-size: var(--text-xs);
+}
+
+/* Fetch, pull and push stay together, at the end of the line or under it. */
+.actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-3);
+  margin-left: auto;
 }
 
 .upstream.gone {

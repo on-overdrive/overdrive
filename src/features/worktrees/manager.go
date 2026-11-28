@@ -136,10 +136,11 @@ func (manager *Manager) Remove(ctx context.Context, request RemoveRequest) error
 	runner := gitcommand.NewRunner(request.RepositoryPath)
 
 	if request.DeleteBranch && !request.Force && request.Branch != "" {
-		unmerged, err := unmergedCommitCount(ctx, runner, request.Branch, request.BaseBranch)
+		// Commits on a remote survive the branch: only the others are lost.
+		unmerged, err := countCommits(ctx, runner, request.BaseBranch+".."+request.Branch, "--not", "--remotes")
 		if err == nil && unmerged > 0 {
 			return failures.New(failures.KindUnmergedBranch,
-				fmt.Sprintf("branch %s has %d commit(s) missing from %s", request.Branch, unmerged, request.BaseBranch))
+				fmt.Sprintf("branch %s has %d commit(s) neither in %s nor on a remote", request.Branch, unmerged, request.BaseBranch))
 		}
 	}
 
@@ -288,8 +289,9 @@ func localBranchExists(ctx context.Context, runner *gitcommand.Runner, branch st
 	return err == nil
 }
 
-func unmergedCommitCount(ctx context.Context, runner *gitcommand.Runner, branch string, baseBranch string) (int, error) {
-	output, err := runner.Run(ctx, "rev-list", "--count", baseBranch+".."+branch)
+// countCommits counts the commits git rev-list selects with the arguments.
+func countCommits(ctx context.Context, runner *gitcommand.Runner, arguments ...string) (int, error) {
+	output, err := runner.Run(ctx, append([]string{"rev-list", "--count"}, arguments...)...)
 	if err != nil {
 		return 0, err
 	}

@@ -44,8 +44,7 @@ const ROLE_LABELS: Record<string, string> = {
       gap: var(--space-3);
       height: 28px;
       padding: 0 var(--space-2) 0 var(--space-4);
-      border-bottom: 1px solid var(--color-border);
-      background: var(--color-background);
+      background: var(--color-terminal-background);
       color: var(--color-text-muted);
       font-size: var(--text-xs);
     }

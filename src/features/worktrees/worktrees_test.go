@@ -219,3 +219,42 @@ func TestOpensARemoteBranchInAWorktreeTrackingIt(t *testing.T) {
 		t.Fatalf("missing branch: %v", err)
 	}
 }
+
+func TestRemovalRisksCountWhatWouldBeLost(t *testing.T) {
+	source := gittest.NewRepository(t)
+	origin := filepath.Join(t.TempDir(), "origin.git")
+	gittest.Run(t, filepath.Dir(origin), "clone", "--quiet", "--bare", source, origin)
+	repository := filepath.Join(t.TempDir(), "repository")
+	gittest.Run(t, filepath.Dir(repository), "clone", "--quiet", origin, repository)
+	gittest.WriteFile(t, repository, ".env", "SECRET=1\n")
+	manager := NewManager()
+	ctx := context.Background()
+	worktree, err := manager.Create(ctx, CreateRequest{
+		RepositoryPath: repository, BaseBranch: "main", Directory: t.TempDir(),
+		Title: "Risky", StartPoint: StartPoint{Kind: StartPointKindBase}, SharedFiles: []string{".env"},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	request := RemoveRequest{RepositoryPath: repository, WorktreePath: worktree.Path, Branch: worktree.Branch, BaseBranch: "main", SharedFiles: []string{".env"}}
+
+	if risks := manager.RemovalRisks(ctx, request); risks.UncommittedFiles != 0 || risks.UnpushedCommits != 0 || risks.LostCommits != 0 {
+		t.Fatalf("risks of a fresh worktree = %+v", risks)
+	}
+
+	gittest.WriteFile(t, worktree.Path, "feature.txt", "feature\n")
+	gittest.Run(t, worktree.Path, "add", "feature.txt")
+	gittest.Run(t, worktree.Path, "commit", "--quiet", "--message", "add feature")
+	gittest.WriteFile(t, worktree.Path, "README.md", "edited\n")
+	gittest.WriteFile(t, worktree.Path, "notes.txt", "notes\n")
+
+	risks := manager.RemovalRisks(ctx, request)
+	if risks.UncommittedFiles != 2 || risks.UnpushedCommits != 1 || risks.LostCommits != 1 {
+		t.Fatalf("risks of a changed worktree = %+v", risks)
+	}
+
+	gittest.Run(t, worktree.Path, "push", "--quiet", "--set-upstream", "origin", worktree.Branch)
+	if risks := manager.RemovalRisks(ctx, request); risks.UnpushedCommits != 0 || risks.LostCommits != 0 {
+		t.Fatalf("risks once pushed = %+v", risks)
+	}
+}

@@ -4,7 +4,7 @@
   "appearance": "dark",
   "tokens": {
     "--color-window": "#000000",
-    "--color-background": "#000000",
+    "--color-background": "#0e0e0e",
     "--color-surface": "#0a0a0a",
     "--color-surface-raised": "#141414",
     "--color-field": "#050505",
@@ -21,7 +21,7 @@
     "--color-hover": "rgba(255, 255, 255, 0.06)",
     "--color-active": "rgba(255, 255, 255, 0.11)",
     "--color-selection": "rgba(230, 230, 230, 0.2)",
-    "--color-terminal-background": "#000000",
+    "--color-terminal-background": "#0e0e0e",
     "--color-danger": "#ff5f5f",
     "--color-warning": "#ffd75f",
     "--color-success": "#5fd787",
@@ -34,10 +34,10 @@
     "--color-diff-hunk": "rgba(95, 175, 255, 0.1)"
   },
   "terminal": {
-    "background": "#000000",
+    "background": "#0e0e0e",
     "foreground": "#d4d4d4",
     "cursor": "#e6e6e6",
-    "cursorAccent": "#000000",
+    "cursorAccent": "#0e0e0e",
     "selectionBackground": "rgba(230, 230, 230, 0.3)",
     "black": "#000000",
     "red": "#ff5f5f",

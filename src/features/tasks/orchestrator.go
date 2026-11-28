@@ -231,17 +231,9 @@ func (orchestrator *Orchestrator) Delete(request DeleteRequest) error {
 	}
 
 	if task.WorktreePath != "" {
-		configuration, _ := orchestrator.dependencies.Projects.LoadConfiguration(project.Path)
-		err := orchestrator.dependencies.Worktrees.Remove(context.Background(), WorktreeRemoval{
-			SharedFiles:    configuration.Worktree.SharedFiles,
-			RepositoryPath: project.Path,
-			WorktreePath:   task.WorktreePath,
-			Branch:         task.Branch,
-			BaseBranch:     project.BaseBranch,
-			DeleteBranch:   request.DeleteBranch,
-			Force:          request.Force,
-		})
-		if err != nil {
+		removal := orchestrator.removalOf(task, project)
+		removal.DeleteBranch, removal.Force = request.DeleteBranch, request.Force
+		if err := orchestrator.dependencies.Worktrees.Remove(context.Background(), removal); err != nil {
 			return err
 		}
 	}
@@ -252,6 +244,35 @@ func (orchestrator *Orchestrator) Delete(request DeleteRequest) error {
 	}
 	orchestrator.dependencies.Publisher.Publish(domain.EventTaskRemoved, domain.TaskRemovedEvent{TaskID: task.ID})
 	return nil
+}
+
+// DeletionRisks tells what deleting a task would lose, so the user is warned
+// before anything is removed.
+func (orchestrator *Orchestrator) DeletionRisks(taskID string) (RemovalRisks, error) {
+	task, err := orchestrator.dependencies.Repository.Find(taskID)
+	if err != nil {
+		return RemovalRisks{}, err
+	}
+	project, err := orchestrator.dependencies.Projects.Find(task.ProjectID)
+	if err != nil {
+		return RemovalRisks{}, err
+	}
+	if task.IsMain() || task.WorktreePath == "" {
+		return RemovalRisks{FirstUncommittedFiles: []string{}}, nil
+	}
+	return orchestrator.dependencies.Worktrees.RemovalRisks(context.Background(), orchestrator.removalOf(task, project)), nil
+}
+
+// removalOf describes the worktree of a task, to remove it or weigh the risks.
+func (orchestrator *Orchestrator) removalOf(task domain.Task, project domain.Project) WorktreeRemoval {
+	configuration, _ := orchestrator.dependencies.Projects.LoadConfiguration(project.Path)
+	return WorktreeRemoval{
+		SharedFiles:    configuration.Worktree.SharedFiles,
+		RepositoryPath: project.Path,
+		WorktreePath:   task.WorktreePath,
+		Branch:         task.Branch,
+		BaseBranch:     project.BaseBranch,
+	}
 }
 
 // Rename changes the title of a task. The branch keeps its name.

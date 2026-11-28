@@ -51,7 +51,6 @@ import { PlanUsage } from './plan-usage';
       gap: var(--space-5);
       height: var(--status-bar-height);
       padding: 0 var(--space-7);
-      border-top: 1px solid var(--color-border);
       background: var(--color-window);
       color: var(--color-text-muted);
       font-size: var(--text-sm);

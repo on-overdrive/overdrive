@@ -3,7 +3,7 @@
   "name": "Midnight",
   "appearance": "dark",
   "tokens": {
-    "--color-window": "#0a0d14",
+    "--color-window": "#05070b",
     "--color-background": "#0e121b",
     "--color-surface": "#131825",
     "--color-surface-raised": "#1a2031",
@@ -18,10 +18,10 @@
     "--color-accent-soft": "rgba(139, 156, 255, 0.13)",
     "--color-on-accent": "#0a0d14",
     "--color-selection": "rgba(139, 156, 255, 0.18)",
-    "--color-terminal-background": "#0b0f17"
+    "--color-terminal-background": "#0f131c"
   },
   "terminal": {
-    "background": "#0b0f17",
+    "background": "#0f131c",
     "foreground": "#c9d1e4",
     "cursor": "#8b9cff",
     "selectionBackground": "rgba(139, 156, 255, 0.28)"

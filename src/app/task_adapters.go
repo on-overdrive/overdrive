@@ -53,6 +53,10 @@ func (adapter worktreeManager) Remove(ctx context.Context, removal tasks.Worktre
 	return adapter.manager.Remove(ctx, worktrees.RemoveRequest(removal))
 }
 
+func (adapter worktreeManager) RemovalRisks(ctx context.Context, removal tasks.WorktreeRemoval) tasks.RemovalRisks {
+	return tasks.RemovalRisks(adapter.manager.RemovalRisks(ctx, worktrees.RemoveRequest(removal)))
+}
+
 func (adapter worktreeManager) ExcludeFromGit(ctx context.Context, repositoryPath string, pattern string) error {
 	return adapter.manager.ExcludeFromGit(ctx, repositoryPath, pattern)
 }

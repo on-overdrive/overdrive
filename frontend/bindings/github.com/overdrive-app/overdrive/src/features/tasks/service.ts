@@ -47,6 +47,14 @@ export function Delete(request: $models.DeleteRequest): $CancellablePromise<void
 }
 
 /**
+ * DeletionRisks tells what deleting a task would lose: uncommitted files and
+ * commits neither pushed nor in the base branch.
+ */
+export function DeletionRisks(taskID: string): $CancellablePromise<$models.RemovalRisks> {
+    return $Call.ByID(2764998400, taskID);
+}
+
+/**
  * List returns every task, newest first.
  */
 export function List(): $CancellablePromise<domain$0.Task[] | null> {

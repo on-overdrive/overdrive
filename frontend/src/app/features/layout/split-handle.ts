@@ -21,19 +21,19 @@ import { ResizeHandle } from '@shared/resize-handle';
     :host {
       position: relative;
       flex: none;
-      background: var(--color-border);
     }
+    /* Panes are set apart by a gap, not a line. */
     :host(.horizontal) {
-      width: 1px;
+      width: var(--space-3);
     }
     :host(:not(.horizontal)) {
-      height: 1px;
+      height: var(--space-3);
     }
     :host(.horizontal) app-resize-handle {
-      left: -4px;
+      left: -2px;
     }
     :host(:not(.horizontal)) app-resize-handle {
-      top: -4px;
+      top: -2px;
     }
   `,
 })

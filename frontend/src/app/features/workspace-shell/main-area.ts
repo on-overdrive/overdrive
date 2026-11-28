@@ -44,7 +44,7 @@ import { KeyboardHint } from '@shared/keyboard-hint';
       display: block;
       min-width: 0;
       min-height: 0;
-      background: var(--color-background);
+      background: var(--color-window);
     }
   `,
 })

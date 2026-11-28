@@ -54,10 +54,21 @@ type WorktreeRemoval struct {
 	SharedFiles    []string
 }
 
+// RemovalRisks is what deleting a task would lose: uncommitted files, and
+// commits neither pushed nor in the base branch.
+type RemovalRisks struct {
+	UncommittedFiles      int      `json:"uncommittedFiles"`
+	FirstUncommittedFiles []string `json:"firstUncommittedFiles"`
+	UnpushedCommits       int      `json:"unpushedCommits"`
+	LostCommits           int      `json:"lostCommits"`
+}
+
 // WorktreeManager creates and removes worktrees.
 type WorktreeManager interface {
 	Create(ctx context.Context, specification WorktreeSpecification) (PreparedWorktree, error)
 	Remove(ctx context.Context, removal WorktreeRemoval) error
+	// RemovalRisks tells what Remove would lose, without removing anything.
+	RemovalRisks(ctx context.Context, removal WorktreeRemoval) RemovalRisks
 	ExcludeFromGit(ctx context.Context, repositoryPath string, pattern string) error
 }
 

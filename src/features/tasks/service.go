@@ -69,6 +69,12 @@ func (service *Service) Delete(request DeleteRequest) error {
 	return service.orchestrator.Delete(request)
 }
 
+// DeletionRisks tells what deleting a task would lose: uncommitted files and
+// commits neither pushed nor in the base branch.
+func (service *Service) DeletionRisks(taskID string) (RemovalRisks, error) {
+	return service.orchestrator.DeletionRisks(taskID)
+}
+
 // MarkSeen clears the attention status of a task once the user looked at
 // it: a completed turn becomes idle.
 func (service *Service) MarkSeen(taskID string) error {
