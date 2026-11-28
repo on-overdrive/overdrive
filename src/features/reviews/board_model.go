@@ -23,14 +23,24 @@ const (
 	RoleReviewer = "reviewer"
 )
 
-// PullRequestBoard is every open pull request of the Gitea account: the ones
-// it wrote and the ones it is asked to review, assigned or has reviewed.
+// PullRequestBoard is every open pull request of the accounts on the
+// connected forges, Gitea and GitHub: the ones they wrote and the ones they
+// are asked to review, assigned or have reviewed.
 type PullRequestBoard struct {
-	Account  string             `json:"account"`
+	// Accounts are the logins the board was read with, one per forge.
+	Accounts []BoardAccount     `json:"accounts"`
 	Authored []BoardPullRequest `json:"authored"`
 	ToReview []BoardPullRequest `json:"toReview"`
 	// Problems are what could not be read, without hiding the rest.
 	Problems []string `json:"problems"`
+}
+
+// BoardAccount is the login the board reads a forge with.
+type BoardAccount struct {
+	// Provider is github or gitea.
+	Provider string `json:"provider"`
+	Host     string `json:"host"`
+	Login    string `json:"login"`
 }
 
 // BoardPullRequest is an open pull request with where its review stands.
@@ -45,7 +55,7 @@ type BoardPullRequest struct {
 	Branch     string `json:"branch"`
 	BaseBranch string `json:"baseBranch"`
 	Draft      bool   `json:"draft"`
-	// HasConflicts tells that Gitea cannot merge it as it is.
+	// HasConflicts tells that the forge cannot merge it as it is.
 	HasConflicts bool   `json:"hasConflicts"`
 	CreatedAt    string `json:"createdAt"`
 	UpdatedAt    string `json:"updatedAt"`
@@ -53,8 +63,15 @@ type BoardPullRequest struct {
 	Additions    int    `json:"additions"`
 	Deletions    int    `json:"deletions"`
 	ChangedFiles int    `json:"changedFiles"`
-	// Checks is the combined commit status, as a build state.
-	Checks    string     `json:"checks"`
+	// Checks is the combined state of the checks of the latest commit, as a
+	// build state.
+	Checks string `json:"checks"`
+	// ChecksSummary says it in a few words, such as "3 of 4 checks passed".
+	ChecksSummary string `json:"checksSummary"`
+	// FailingChecks names the checks that failed.
+	FailingChecks []string `json:"failingChecks"`
+	// ChecksURL is the page that lists the checks, if any.
+	ChecksURL string     `json:"checksUrl"`
 	Reviewers []Reviewer `json:"reviewers"`
 	// Decision sums up the reviewers: approved, changesRequested, commented
 	// or waiting.

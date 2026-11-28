@@ -33,7 +33,7 @@ type Service struct {
 // NewService returns the reviews service.
 func NewService(settings SettingsStore, secrets SecretStore, projects ProjectLister, publisher eventbus.Publisher) *Service {
 	return &Service{
-		store:     &credentialStore{settings: settings, secrets: secrets},
+		store:     &credentialStore{settings: settings, secrets: secrets, cliToken: gitHubCLIToken},
 		projects:  projects,
 		client:    &http.Client{},
 		publisher: publisher,
@@ -51,7 +51,7 @@ func (service *Service) Save(request ConnectionRequest) error {
 	if err := service.store.save(request); err != nil {
 		return err
 	}
-	if request.Service == ProviderGitea {
+	if request.Service == ProviderGitea || request.Service == ProviderGitHub {
 		service.watcher.forget()
 		service.watcher.wake()
 	}
@@ -60,7 +60,7 @@ func (service *Service) Save(request ConnectionRequest) error {
 
 // Disconnect forgets the connection of a service.
 func (service *Service) Disconnect(serviceName string) error {
-	if serviceName == ProviderGitea {
+	if serviceName == ProviderGitea || serviceName == ProviderGitHub {
 		service.watcher.forget()
 	}
 	return service.store.disconnect(serviceName)

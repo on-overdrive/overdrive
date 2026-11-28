@@ -14,16 +14,14 @@
       {{ pull.repository.owner }}/{{ pull.repository.name }}
     </span>
   }
+  @if (forge(); as forge) {
+    <app-icon class="forge" [name]="forge.icon" [size]="12" [title]="forge.name" />
+  }
   <span class="number">#{{ pull.number }}</span>
   <span class="updated" [title]="pull.updatedAt">{{ updated() }}</span>
 </header>
 
-<button
-  type="button"
-  class="title"
-  [title]="'Open in Gitea' | t"
-  (click)="store.openInBrowser(pull)"
->
+<button type="button" class="title" [title]="openLabel()" (click)="store.openInBrowser(pull)">
   {{ pull.title }}
 </button>
 
@@ -38,7 +36,7 @@
   }
 </div>
 
-<app-pull-request-status [pullRequest]="pull" />
+<app-pull-request-status [pullRequest]="pull" (checksPressed)="store.openChecks(pull)" />
 
 @if (pull.reviewers?.length) {
   <app-reviewer-chips [reviewers]="pull.reviewers ?? []" />
@@ -53,7 +51,7 @@
 <footer>
   <app-icon-button
     icon="external"
-    label="Open in Gitea"
+    [label]="openLabel()"
     [size]="14"
     (pressed)="store.openInBrowser(pull)"
   />

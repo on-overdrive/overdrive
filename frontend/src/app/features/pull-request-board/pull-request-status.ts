@@ -1,11 +1,15 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 import type { BoardPullRequest } from '@backend/features/reviews';
 import { Icon } from '@shared/icon';
+import { I18nStore } from '@shared/i18n/i18n-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { buildLook } from '@shared/review-states';
 import { DECISION_LOOKS } from './review-looks';
 
-/** The marks of a pull request: decision, checks, conflicts, comments and Claude. */
+/**
+ * The marks of a pull request: decision, checks, conflicts, comments and
+ * Claude. The checks mark names the first failing check and opens the checks.
+ */
 @Component({
   selector: 'app-pull-request-status',
   imports: [TranslatePipe, Icon],
@@ -19,13 +23,21 @@ import { DECISION_LOOKS } from './review-looks';
       }
     </span>
     @if (checks(); as checks) {
-      <span
-        class="mark"
+      <button
+        type="button"
+        class="mark checks"
         [style.color]="checks.color"
-        [title]="'Checks: {state}' | t: { state: (checks.label | t) }"
+        [title]="checksTitle()"
+        (click)="checksPressed.emit()"
       >
         <app-icon [name]="checks.icon" [size]="12" />
-      </span>
+        @if (pull.failingChecks?.length) {
+          <span class="failing">{{ pull.failingChecks?.[0] }}</span>
+          @if ((pull.failingChecks?.length ?? 0) > 1) {
+            <span class="count">+{{ (pull.failingChecks?.length ?? 0) - 1 }}</span>
+          }
+        }
+      </button>
     }
     @if (pull.hasConflicts) {
       <span class="badge" style="--badge-color: var(--color-warning)">
@@ -81,6 +93,22 @@ import { DECISION_LOOKS } from './review-looks';
       gap: 2px;
       color: var(--color-text-muted);
     }
+    .checks {
+      max-width: 160px;
+      padding: 0;
+      border: 0;
+      background: none;
+      font: inherit;
+      cursor: pointer;
+    }
+    .checks:hover {
+      text-decoration: underline;
+    }
+    .failing {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
     .spacer {
       flex: 1;
     }
@@ -99,10 +127,26 @@ import { DECISION_LOOKS } from './review-looks';
 })
 export class PullRequestStatus {
   readonly pullRequest = input.required<BoardPullRequest>();
+  readonly checksPressed = output();
+
+  private readonly i18n = inject(I18nStore);
 
   protected readonly decision = computed(
     () => DECISION_LOOKS[this.pullRequest().decision] ?? DECISION_LOOKS['waiting'],
   );
+
+  /** "Checks: Failing · 1 of 3 checks passed · lint, test". */
+  protected readonly checksTitle = computed(() => {
+    const pull = this.pullRequest();
+    const look = buildLook(pull.checks);
+    return [
+      this.i18n.t('Checks: {state}', { state: this.i18n.t(look.label) }),
+      pull.checksSummary,
+      (pull.failingChecks ?? []).join(', '),
+    ]
+      .filter((part) => part !== '')
+      .join(' · ');
+  });
 
   protected readonly checks = computed(() => {
     const status = this.pullRequest().checks;

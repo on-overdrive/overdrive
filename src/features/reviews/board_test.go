@@ -10,8 +10,8 @@ import (
 	"github.com/overdrive-app/overdrive/src/shared/eventbus"
 )
 
-func review(login string, state string, submittedAt string) giteaReview {
-	var result giteaReview
+func review(login string, state string, submittedAt string) forgeReview {
+	var result forgeReview
 	result.User.Login, result.State, result.SubmittedAt = login, state, submittedAt
 	return result
 }
@@ -41,7 +41,7 @@ func TestSummarizeReviews(t *testing.T) {
 		},
 		{
 			name: "a change request wins over an approval",
-			activity: reviewActivity{author: "alice", account: "me", reviews: []giteaReview{
+			activity: reviewActivity{author: "alice", account: "me", reviews: []forgeReview{
 				review("bob", giteaReviewApproved, "2026-11-01T10:00:00Z"),
 				review("carol", giteaReviewChangesRequested, "2026-11-02T10:00:00Z"),
 			}},
@@ -49,7 +49,7 @@ func TestSummarizeReviews(t *testing.T) {
 		},
 		{
 			name: "a later approval replaces a change request",
-			activity: reviewActivity{author: "alice", account: "me", reviews: []giteaReview{
+			activity: reviewActivity{author: "alice", account: "me", reviews: []forgeReview{
 				review("bob", giteaReviewChangesRequested, "2026-11-01T10:00:00Z"),
 				review("bob", giteaReviewApproved, "2026-11-02T10:00:00Z"),
 			}},
@@ -57,7 +57,7 @@ func TestSummarizeReviews(t *testing.T) {
 		},
 		{
 			name: "a comment keeps the approval",
-			activity: reviewActivity{author: "alice", account: "me", reviews: []giteaReview{
+			activity: reviewActivity{author: "alice", account: "me", reviews: []forgeReview{
 				review("me", giteaReviewApproved, "2026-11-01T10:00:00Z"),
 				review("me", giteaReviewComment, "2026-11-02T10:00:00Z"),
 			}},
@@ -65,17 +65,17 @@ func TestSummarizeReviews(t *testing.T) {
 		},
 		{
 			name:     "an outdated review of the account",
-			activity: reviewActivity{author: "alice", account: "bob", reviews: []giteaReview{stale}},
+			activity: reviewActivity{author: "alice", account: "bob", reviews: []forgeReview{stale}},
 			decision: DecisionApproved, approvals: 1, myReview: ReviewerApproved, myReviewOutdated: true,
 		},
 		{
 			name:     "a dismissed review is ignored",
-			activity: reviewActivity{author: "alice", account: "me", reviews: []giteaReview{dismissed}},
+			activity: reviewActivity{author: "alice", account: "me", reviews: []forgeReview{dismissed}},
 			decision: DecisionWaiting, myReview: ReviewerNone,
 		},
 		{
 			name:     "a review signed by Claude",
-			activity: reviewActivity{author: "alice", account: "me", reviews: []giteaReview{claude}},
+			activity: reviewActivity{author: "alice", account: "me", reviews: []forgeReview{claude}},
 			decision: DecisionCommented, myReview: ReviewerCommented, claude: true,
 		},
 	}
@@ -128,7 +128,7 @@ func TestBoardSortsThePullRequestsOfTheAccount(t *testing.T) {
 			}
 		case strings.HasSuffix(request.URL.Path, "/reviews"):
 			if strings.Contains(request.URL.Path, "/pulls/1/") {
-				writeJSON(writer, []giteaReview{review("alice", giteaReviewChangesRequested, "2026-11-03T10:00:00Z")})
+				writeJSON(writer, []forgeReview{review("alice", giteaReviewChangesRequested, "2026-11-03T10:00:00Z")})
 				return
 			}
 			writeJSON(writer, []any{})
@@ -146,11 +146,11 @@ func TestBoardSortsThePullRequestsOfTheAccount(t *testing.T) {
 	secrets := newMemoryStore()
 	settings.values[giteaSiteKey] = server.URL
 	secrets.values[giteaTokenName] = "secret"
-	board, err := NewService(settings, secrets, projects{}, eventbus.New()).Board()
+	board, err := newTestService(settings, secrets, projects{}, eventbus.New()).Board()
 	if err != nil {
 		t.Fatal(err)
 	}
-	if board.Account != "me" || len(board.Authored) != 1 || len(board.ToReview) != 1 {
+	if len(board.Accounts) != 1 || board.Accounts[0].Login != "me" || board.Accounts[0].Provider != ProviderGitea || len(board.Authored) != 1 || len(board.ToReview) != 1 {
 		t.Fatalf("board = %+v", board)
 	}
 	mine := board.Authored[0]
@@ -170,7 +170,7 @@ func TestBoardSortsThePullRequestsOfTheAccount(t *testing.T) {
 
 func boardPull(number int, fields func(pull *BoardPullRequest)) BoardPullRequest {
 	pull := BoardPullRequest{
-		Repository: Repository{Owner: "acme", Name: "api"},
+		Repository: Repository{Host: "gitea.acme.io", Owner: "acme", Name: "api"},
 		Number:     number, Title: "Change", Author: "alice", BaseBranch: "main",
 		MyReview: ReviewerNone, Checks: BuildNone, Decision: DecisionWaiting,
 	}
@@ -215,6 +215,26 @@ func TestBoardChanges(t *testing.T) {
 			want: []string{"bob requested changes\nChecks are failing\nConflicts with main"},
 		},
 		{
+			name:     "the failing checks are named",
+			previous: PullRequestBoard{Authored: []BoardPullRequest{boardPull(2, func(pull *BoardPullRequest) { pull.Checks = BuildRunning })}},
+			next: PullRequestBoard{Authored: []BoardPullRequest{boardPull(2, func(pull *BoardPullRequest) {
+				pull.Checks, pull.FailingChecks = BuildFailing, []string{"lint", "test", "build", "e2e"}
+			})}},
+			want: []string{"Checks are failing: lint, test, build and 1 more"},
+		},
+		{
+			name:     "checks passing once they ran",
+			previous: PullRequestBoard{Authored: []BoardPullRequest{boardPull(2, func(pull *BoardPullRequest) { pull.Checks = BuildRunning })}},
+			next:     PullRequestBoard{Authored: []BoardPullRequest{boardPull(2, func(pull *BoardPullRequest) { pull.Checks = BuildPassing })}},
+			want:     []string{"Checks passed"},
+		},
+		{
+			name:     "checks appearing already passed are not announced",
+			previous: PullRequestBoard{Authored: []BoardPullRequest{boardPull(2, nil)}},
+			next:     PullRequestBoard{Authored: []BoardPullRequest{boardPull(2, func(pull *BoardPullRequest) { pull.Checks = BuildPassing })}},
+			want:     []string{},
+		},
+		{
 			name:     "the same feedback is not announced twice",
 			previous: PullRequestBoard{Authored: []BoardPullRequest{boardPull(2, func(pull *BoardPullRequest) { pull.LatestFeedback = feedback })}},
 			next: PullRequestBoard{Authored: []BoardPullRequest{boardPull(2, func(pull *BoardPullRequest) {
@@ -242,28 +262,30 @@ func TestBoardChanges(t *testing.T) {
 	}
 }
 
+var myAccounts = []BoardAccount{{Provider: ProviderGitea, Host: "gitea.acme.io", Login: "me"}}
+
 func TestRecordBoardAnnouncesOnlyAgainstAReadingWithoutProblems(t *testing.T) {
 	bus := eventbus.New()
 	announced := []string{}
 	bus.Subscribe(domain.EventPullRequestChanged, func(event eventbus.Event) {
 		announced = append(announced, event.Payload.(domain.PullRequestChangedEvent).Key)
 	})
-	service := NewService(newMemoryStore(), newMemoryStore(), projects{}, bus)
+	service := newTestService(newMemoryStore(), newMemoryStore(), projects{}, bus)
 
-	service.recordBoard(PullRequestBoard{Account: "me"})
+	service.recordBoard(PullRequestBoard{Accounts: myAccounts})
 	// A failed search hides the pull request: nothing is announced, and the
 	// clean reading stays the reference.
-	service.recordBoard(PullRequestBoard{Account: "me", ToReview: []BoardPullRequest{boardPull(1, nil)}, Problems: []string{"Gitea answered 500"}})
-	service.recordBoard(PullRequestBoard{Account: "me", ToReview: []BoardPullRequest{boardPull(1, nil)}})
-	service.recordBoard(PullRequestBoard{Account: "me", ToReview: []BoardPullRequest{boardPull(1, nil)}})
-	if strings.Join(announced, ",") != "acme/api#1" {
+	service.recordBoard(PullRequestBoard{Accounts: myAccounts, ToReview: []BoardPullRequest{boardPull(1, nil)}, Problems: []string{"Gitea answered 500"}})
+	service.recordBoard(PullRequestBoard{Accounts: myAccounts, ToReview: []BoardPullRequest{boardPull(1, nil)}})
+	service.recordBoard(PullRequestBoard{Accounts: myAccounts, ToReview: []BoardPullRequest{boardPull(1, nil)}})
+	if strings.Join(announced, ",") != "gitea.acme.io/acme/api#1" {
 		t.Errorf("announced = %v", announced)
 	}
 
 	if err := service.SetBoardSettings(BoardSettings{Enabled: true, IntervalMinutes: 5, Notify: false}); err != nil {
 		t.Fatal(err)
 	}
-	service.recordBoard(PullRequestBoard{Account: "me", ToReview: []BoardPullRequest{boardPull(1, nil), boardPull(2, nil)}})
+	service.recordBoard(PullRequestBoard{Accounts: myAccounts, ToReview: []BoardPullRequest{boardPull(1, nil), boardPull(2, nil)}})
 	if len(announced) != 1 {
 		t.Errorf("announced with notifications off: %v", announced)
 	}
@@ -310,7 +332,7 @@ func TestBoardRereadsOnlyThePullRequestsThatChanged(t *testing.T) {
 	settings, secrets := newMemoryStore(), newMemoryStore()
 	settings.values[giteaSiteKey] = server.URL
 	secrets.values[giteaTokenName] = "secret"
-	service := NewService(settings, secrets, projects{}, eventbus.New())
+	service := newTestService(settings, secrets, projects{}, eventbus.New())
 	read := func() PullRequestBoard {
 		t.Helper()
 		board, err := service.Board()
@@ -340,7 +362,7 @@ func TestADisabledBoardIsNotRead(t *testing.T) {
 	settings, secrets := newMemoryStore(), newMemoryStore()
 	settings.values[giteaSiteKey] = "http://127.0.0.1:1"
 	secrets.values[giteaTokenName] = "secret"
-	service := NewService(settings, secrets, projects{}, eventbus.New())
+	service := newTestService(settings, secrets, projects{}, eventbus.New())
 	if err := service.SetBoardSettings(BoardSettings{Enabled: false, IntervalMinutes: 3}); err != nil {
 		t.Fatal(err)
 	}

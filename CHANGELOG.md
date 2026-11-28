@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The pull request board reads GitHub too, from a saved token or the login
+  of the GitHub CLI, next to Gitea: each card shows its forge, and a filter
+  keeps one forge when both are connected. The checks of each pull request
+  name the failing ones and open their page, and a notification tells when
+  the checks of your pull requests fail or pass again.
+
 ## [0.0.1] - 2026-11-28
 
 ### Added

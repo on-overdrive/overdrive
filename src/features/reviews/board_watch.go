@@ -2,6 +2,8 @@ package reviews
 
 import (
 	"context"
+	"maps"
+	"slices"
 	"strconv"
 	"sync"
 	"time"
@@ -9,11 +11,15 @@ import (
 	"github.com/overdrive-app/overdrive/src/domain"
 )
 
-// Keys of the board settings.
+// Keys of the board settings. The board first read only Gitea, whose keys
+// are still read when the new ones were never written.
 const (
-	boardEnabledKey       = "reviews.gitea.boardEnabled"
-	boardIntervalKey      = "reviews.gitea.boardIntervalMinutes"
-	boardNotificationsKey = "reviews.gitea.boardNotifications"
+	boardEnabledKey             = "reviews.board.enabled"
+	boardIntervalKey            = "reviews.board.intervalMinutes"
+	boardNotificationsKey       = "reviews.board.notifications"
+	legacyBoardEnabledKey       = "reviews.gitea.boardEnabled"
+	legacyBoardIntervalKey      = "reviews.gitea.boardIntervalMinutes"
+	legacyBoardNotificationsKey = "reviews.gitea.boardNotifications"
 )
 
 const (
@@ -40,10 +46,11 @@ type boardWatcher struct {
 	// baseline is the latest reading without problems: a reading missing
 	// pull requests because a search failed must not announce them again.
 	baseline *PullRequestBoard
-	// account and pulls spare requests from one reading to the next: the
-	// login of the token and the review state of each pull request.
-	account string
-	pulls   boardCache
+	// accounts and pulls spare requests from one reading to the next: the
+	// login of each forge, keyed by provider and host, and the review state
+	// of each Gitea pull request.
+	accounts map[string]string
+	pulls    boardCache
 	// generation changes when the connection changes, so that a reading
 	// under way does not bring back the cache of the previous connection.
 	generation int
@@ -67,37 +74,45 @@ func (watcher *boardWatcher) forget() {
 	watcher.mutex.Lock()
 	defer watcher.mutex.Unlock()
 	watcher.latest, watcher.baseline = nil, nil
-	watcher.account, watcher.pulls = "", nil
+	watcher.accounts, watcher.pulls = nil, nil
 	watcher.generation++
 }
 
-func (watcher *boardWatcher) cached() (string, boardCache, int) {
+func (watcher *boardWatcher) cached() (map[string]string, boardCache, int) {
 	watcher.mutex.Lock()
 	defer watcher.mutex.Unlock()
-	return watcher.account, watcher.pulls, watcher.generation
+	return maps.Clone(watcher.accounts), watcher.pulls, watcher.generation
 }
 
 // keep stores the cache of a reading, unless the connection changed since
 // the reading started.
-func (watcher *boardWatcher) keep(generation int, account string, pulls boardCache) {
+func (watcher *boardWatcher) keep(generation int, accounts map[string]string, pulls boardCache) {
 	watcher.mutex.Lock()
 	defer watcher.mutex.Unlock()
 	if watcher.generation == generation {
-		watcher.account, watcher.pulls = account, pulls
+		watcher.accounts, watcher.pulls = accounts, pulls
 	}
 }
 
 // BoardSettings returns whether the board is on and how it is checked.
 func (service *Service) BoardSettings() BoardSettings {
 	watch := BoardSettings{IntervalMinutes: defaultBoardIntervalMinutes}
-	watch.Enabled = service.store.setting(boardEnabledKey) != "false"
-	if value := service.store.setting(boardIntervalKey); value != "" {
+	watch.Enabled = service.boardSetting(boardEnabledKey, legacyBoardEnabledKey) != "false"
+	if value := service.boardSetting(boardIntervalKey, legacyBoardIntervalKey); value != "" {
 		if minutes, err := strconv.Atoi(value); err == nil {
 			watch.IntervalMinutes = min(max(minutes, 0), maximumBoardIntervalMinutes)
 		}
 	}
-	watch.Notify = service.store.setting(boardNotificationsKey) != "false"
+	watch.Notify = service.boardSetting(boardNotificationsKey, legacyBoardNotificationsKey) != "false"
 	return watch
+}
+
+// boardSetting reads a board setting, else the one the Gitea board wrote.
+func (service *Service) boardSetting(key string, legacyKey string) string {
+	if value, found, _ := service.store.settings.Get(key); found {
+		return value
+	}
+	return service.store.setting(legacyKey)
 }
 
 // SetBoardSettings turns the board on or off and changes how it is checked.
@@ -137,7 +152,7 @@ func (service *Service) LatestBoard() (PullRequestBoard, error) {
 // than a method so that the frontend cannot start it.
 func WatchBoard(ctx context.Context, service *Service) {
 	for {
-		if settings := service.BoardSettings(); service.giteaConnected() && settings.Enabled && settings.IntervalMinutes > 0 {
+		if settings := service.BoardSettings(); service.boardConnected() && settings.Enabled && settings.IntervalMinutes > 0 {
 			_, _ = service.Board()
 		}
 		// Without an interval, only a change of the settings wakes the loop.
@@ -175,12 +190,25 @@ func (service *Service) recordBoard(board PullRequestBoard) {
 	}
 	watcher.mutex.Unlock()
 
-	if clean && baseline != nil && baseline.Account == board.Account && service.BoardSettings().Notify {
+	if clean && baseline != nil && sameAccounts(baseline.Accounts, board.Accounts) && service.BoardSettings().Notify {
 		for _, change := range boardChanges(*baseline, board) {
 			service.publisher.Publish(domain.EventPullRequestChanged, change)
 		}
 	}
 	service.publisher.Publish(domain.EventPullRequestBoardRead, domain.PullRequestBoardReadEvent{ReadAt: time.Now().Format(time.RFC3339)})
+}
+
+// sameAccounts tells that two readings come from the same logins: a
+// reading of another account, or of a newly connected forge, announces
+// nothing.
+func sameAccounts(left []BoardAccount, right []BoardAccount) bool {
+	return slices.Equal(left, right)
+}
+
+// boardConnected tells that a forge can be read: Gitea, or GitHub with a
+// token.
+func (service *Service) boardConnected() bool {
+	return service.giteaConnected() || len(service.gitHubBoardHosts()) > 0
 }
 
 func (service *Service) giteaConnected() bool {

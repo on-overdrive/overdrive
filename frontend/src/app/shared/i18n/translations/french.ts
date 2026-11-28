@@ -633,7 +633,7 @@ export const FRENCH: Record<string, string> = {
   Claude: 'Claude',
   '{count} comments': '{count} commentaires',
   'No project has this repository': 'Aucun projet n’a ce dépôt',
-  'Open in Gitea': 'Ouvrir dans Gitea',
+  'Open in {forge}': 'Ouvrir dans {forge}',
   'Show the workspace of the branch': 'Afficher l’espace de travail de la branche',
   'Open the branch in a worktree': 'Ouvrir la branche dans un worktree',
   'Review with Claude': 'Relire avec Claude',
@@ -643,26 +643,30 @@ export const FRENCH: Record<string, string> = {
   'Every project': 'Tous les projets',
   'Read the pull requests again': 'Relire les pull requests',
   'Close the board': 'Fermer le tableau',
-  'Connect Gitea to see your pull requests': 'Connectez Gitea pour voir vos pull requests',
+  'Connect GitHub or Gitea to see your pull requests':
+    'Connectez GitHub ou Gitea pour voir vos pull requests',
   'The board lists the pull requests you wrote and the ones you review, with where their review stands.':
     'Le tableau liste les pull requests que vous avez écrites et celles que vous relisez, avec l’état de leur relecture.',
-  'Connect Gitea': 'Connecter Gitea',
+  'Connect a forge': 'Connecter une forge',
+  Forge: 'Forge',
+  'Every forge': 'Toutes les forges',
   'The pull requests could not be read': 'Les pull requests n’ont pas pu être lues',
   'Reading the pull requests\u2026': 'Lecture des pull requests…',
   Mine: 'Les miennes',
   'Show the pull requests': 'Afficher les pull requests',
   'Check the pull requests': 'Vérifier les pull requests',
-  'Overdrive reads your Gitea pull requests in the background, even when the window is not in front.':
-    'Overdrive lit vos pull requests Gitea en arrière-plan, même quand la fenêtre n’est pas au premier plan.',
+  'Overdrive reads your GitHub and Gitea pull requests in the background, even when the window is not in front.':
+    'Overdrive lit vos pull requests GitHub et Gitea en arrière-plan, même quand la fenêtre n’est pas au premier plan.',
   'Every {count} min': 'Toutes les {count} min',
   'Pull request notifications': 'Notifications des pull requests',
-  'A review requested, new feedback, commits after your review, failing checks or conflicts.':
-    'Une relecture demandée, un nouveau retour, des commits après votre relecture, des vérifications en échec ou des conflits.',
+  'A review requested, new feedback, commits after your review, checks failing or passing, or conflicts.':
+    'Une relecture demandée, un nouveau retour, des commits après votre relecture, des vérifications en échec ou réussies, ou des conflits.',
   'Pull request board': 'Tableau des pull requests',
   'The pull requests you wrote and the ones you review, from the title bar.':
     'Les pull requests que vous avez écrites et celles que vous relisez, depuis la barre de titre.',
   'turn the pull request board on in the settings':
     'activez le tableau des pull requests dans les réglages',
+  'connect GitHub or Gitea in the settings': 'connectez GitHub ou Gitea dans les réglages',
   'Warm prompt cache ({lifetime} min) in {count} workspaces: resuming an agent before it goes cold costs less.':
     'Cache de prompt chaud ({lifetime} min) dans {count} espaces de travail : reprendre un agent avant qu’il refroidisse coûte moins cher.',
   '< 1 min': '< 1 min',

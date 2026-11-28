@@ -32,6 +32,10 @@ header {
 .number {
   font-family: var(--font-mono);
 }
+.forge {
+  flex-shrink: 0;
+  color: var(--color-text-subtle);
+}
 .updated {
   margin-inline-start: auto;
   white-space: nowrap;

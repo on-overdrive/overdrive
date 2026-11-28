@@ -7,6 +7,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { Icon } from '@shared/icon';
 import { IconButton } from '@shared/icon-button';
 import { ProjectAvatar } from '@shared/project-avatar';
+import { forgeLook } from '@shared/review-states';
 import { timeSince } from '@shared/time-since';
 import { PullRequestBoardStore } from './pull-request-board-store';
 import { PullRequestStatus } from './pull-request-status';
@@ -32,6 +33,11 @@ export class PullRequestCard {
   protected readonly busy = signal(false);
 
   protected readonly project = computed(() => this.projects.find(this.pullRequest().projectId));
+  protected readonly forge = computed(() => forgeLook(this.pullRequest().repository.provider));
+  /** "Open in GitHub", following the forge of the pull request. */
+  protected readonly openLabel = computed(() =>
+    this.i18n.t('Open in {forge}', { forge: this.forge()?.name ?? '' }),
+  );
   protected readonly updated = computed(() =>
     timeSince(this.pullRequest().updatedAt, this.i18n.language()),
   );

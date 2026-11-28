@@ -1,7 +1,7 @@
 <header>
   <h2>{{ 'Pull requests' | t }}</h2>
-  @if (store.board(); as board) {
-    <span class="account">{{ 'Connected as {account}' | t: { account: board.account } }}</span>
+  @if (accounts()) {
+    <span class="account">{{ 'Connected as {account}' | t: { account: accounts() } }}</span>
   }
   <span class="spacer"></span>
   @if (store.board()) {
@@ -10,6 +10,19 @@
       [value]="side()"
       (valueChange)="side.set($event)"
     />
+    @if (forgeOptions().length > 1) {
+      <select
+        class="project-filter"
+        [attr.aria-label]="'Forge' | t"
+        [value]="forgeFilter()"
+        (change)="forgeFilter.set($any($event.target).value)"
+      >
+        <option value="">{{ 'Every forge' | t }}</option>
+        @for (forge of forgeOptions(); track forge.provider) {
+          <option [value]="forge.provider">{{ forge.name }}</option>
+        }
+      </select>
+    }
     @if (projectOptions().length > 1) {
       <select
         class="project-filter"
@@ -39,11 +52,11 @@
 @if (!store.connected()) {
   <app-empty-state
     icon="pullRequest"
-    title="Connect Gitea to see your pull requests"
+    title="Connect GitHub or Gitea to see your pull requests"
     description="The board lists the pull requests you wrote and the ones you review, with where their review stands."
   >
     <button type="button" class="button primary" (click)="panels.openSettings('gitServer')">
-      {{ 'Connect Gitea' | t }}
+      {{ 'Connect a forge' | t }}
     </button>
   </app-empty-state>
 } @else if (store.failure() && !store.board()) {

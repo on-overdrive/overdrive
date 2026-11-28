@@ -26,6 +26,22 @@ const BUILD_LOOKS: Record<string, StateLook> = {
   none: { icon: 'build', color: 'var(--color-text-subtle)', label: 'Not built' },
 };
 
+/** How a forge hosting repositories looks: its name and its icon. */
+export interface ForgeLook {
+  name: string;
+  icon: IconName;
+}
+
+const FORGE_LOOKS: Record<string, ForgeLook> = {
+  github: { name: 'GitHub', icon: 'github' },
+  gitea: { name: 'Gitea', icon: 'fork' },
+};
+
+/** The look of a forge, or undefined for one Overdrive does not know. */
+export function forgeLook(provider: string): ForgeLook | undefined {
+  return FORGE_LOOKS[provider];
+}
+
 /** Build states from the worst, as the backend orders them. */
 const BUILD_SEVERITY = ['failing', 'running', 'pending', 'unstable', 'aborted', 'passing', 'none'];
 
