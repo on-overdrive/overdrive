@@ -7,10 +7,10 @@ import { SegmentedControl, type SegmentOption } from '@shared/segmented-control'
 /** Minutes between two fetches of the remotes; zero never fetches. */
 const FETCH_INTERVALS: SegmentOption<string>[] = [
   { value: '0', label: 'Never' },
-  { value: '1', label: 'Every minute' },
-  { value: '5', label: '5 minutes' },
-  { value: '15', label: '15 minutes' },
-  { value: '60', label: 'Hourly' },
+  { value: '1', label: '1 min' },
+  { value: '5', label: '5 min' },
+  { value: '15', label: '15 min' },
+  { value: '60', label: '1 hour' },
 ];
 
 /** Preferences of the whole application, such as resuming agents on launch. */
@@ -18,62 +18,33 @@ const FETCH_INTERVALS: SegmentOption<string>[] = [
   selector: 'app-general-settings',
   imports: [SegmentedControl],
   template: `
-    <label class="toggle">
-      <input
-        type="checkbox"
-        [checked]="autoResume()"
-        (change)="changeAutoResume($any($event.target).checked)"
-      />
-      <span>
-        <span class="label">Resume agents on launch</span>
-        <span class="muted">
-          Agents still running when Overdrive quits resume their last session the next time it
-          opens, each in its own tab.
+    <div class="card">
+      <label class="row">
+        <span class="row-text">
+          <span class="row-label">Resume agents on launch</span>
+          <span class="row-hint">Agents running at quit pick up their last session.</span>
         </span>
-      </span>
-    </label>
-    <div class="setting">
-      <span>
-        <span class="label">Fetch the remotes</span>
-        <span class="muted">
-          How often Overdrive fetches the projects of the sidebar, so each branch shows what it can
-          pull.
+        <input
+          type="checkbox"
+          class="switch"
+          [checked]="autoResume()"
+          (change)="changeAutoResume($any($event.target).checked)"
+        />
+      </label>
+      <div class="row">
+        <span class="row-text">
+          <span class="row-label">Fetch the remotes</span>
+          <span class="row-hint">Shows what each branch can pull.</span>
         </span>
-      </span>
-      <app-segmented-control
-        [options]="fetchIntervals"
-        [value]="fetchInterval()"
-        (valueChange)="changeFetchInterval($event)"
-      />
+        <app-segmented-control
+          [options]="fetchIntervals"
+          [value]="fetchInterval()"
+          (valueChange)="changeFetchInterval($event)"
+        />
+      </div>
     </div>
   `,
-  styleUrl: './settings-section.css',
-  styles: `
-    .toggle {
-      display: flex;
-      align-items: flex-start;
-      gap: var(--space-4);
-    }
-    .toggle input {
-      margin-top: 3px;
-    }
-    .setting {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: var(--space-4);
-    }
-    .toggle > span,
-    .setting > span {
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-1);
-    }
-    .label {
-      color: var(--color-text-strong);
-      font-weight: 500;
-    }
-  `,
+  styleUrls: ['./settings-section.css', './settings-card.css'],
 })
 export class GeneralSettings {
   private readonly fetches = inject(FetchStore);

@@ -6,20 +6,24 @@ import { inDesktopHost } from '@core/runtime/desktop-host';
 @Component({
   selector: 'app-notification-settings',
   template: `
-    <label class="toggle">
-      <input type="checkbox" [checked]="enabled()" (change)="change($any($event.target).checked)" />
-      Notify me when an agent asks a question, finishes its turn or fails
-    </label>
-    <p class="muted">Tasks you are looking at, in a focused window, never notify.</p>
+    <div class="card">
+      <label class="row">
+        <span class="row-text">
+          <span class="row-label">Agent notifications</span>
+          <span class="row-hint">
+            A question, a finished turn or a failure, unless you are looking at it.
+          </span>
+        </span>
+        <input
+          type="checkbox"
+          class="switch"
+          [checked]="enabled()"
+          (change)="change($any($event.target).checked)"
+        />
+      </label>
+    </div>
   `,
-  styleUrl: './settings-section.css',
-  styles: `
-    .toggle {
-      display: flex;
-      align-items: center;
-      gap: var(--space-4);
-    }
-  `,
+  styleUrls: ['./settings-section.css', './settings-card.css'],
 })
 export class NotificationSettings {
   protected readonly enabled = signal(true);

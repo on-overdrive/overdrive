@@ -13,8 +13,7 @@ import { PluginListItem } from './plugin-list-item';
   template: `
     <div class="heading">
       <p class="muted">
-        A plugin is a folder with a <span class="monospace">plugin.json</span> manifest contributing
-        themes, custom agents and context profiles. Plugins run no code.
+        Folders with a <span class="monospace">plugin.json</span> manifest. Plugins run no code.
       </p>
       <app-icon-button icon="refresh" label="Reload the plugins" (pressed)="reload()" />
     </div>

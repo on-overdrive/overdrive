@@ -57,11 +57,11 @@ const SCOPE_OPTIONS: SegmentOption<Scope>[] = [
     <label class="toggle">
       <input
         type="checkbox"
+        class="switch"
         [checked]="!hideTerminal()"
         (change)="change({ hideTerminal: !$any($event.target).checked })"
       />
       Show its terminal while it runs
-      <span class="muted">— otherwise it runs out of sight and tells you when it ends</span>
     </label>
     <div class="row">
       <button type="button" class="chip" (click)="chooseInterpreter($event)">
@@ -92,8 +92,7 @@ const SCOPE_OPTIONS: SegmentOption<Scope>[] = [
       (valueChange)="change({ content: $event })"
     />
     <p class="hint">
-      Run it from the scripts menu in the title bar, or type <kbd>&gt;</kbd> and its name in the
-      command palette.
+      Run it from the scripts menu, or with <kbd>&gt;</kbd> in the command palette.
     </p>
   `,
   styles: `

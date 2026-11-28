@@ -19,14 +19,12 @@ const DEFAULT_INTERPRETERS = ['zsh', 'bash', 'pwsh', 'windows-powershell'];
     <label class="toggle">
       <input
         type="checkbox"
+        class="switch"
         [checked]="globalRuns.openOnStart()"
         (change)="globalRuns.setOpenOnStart($any($event.target).checked)"
       />
       <span>
         <span class="label">Open the scripts panel when a script starts</span>
-        <span class="muted">
-          Otherwise scripts run out of sight; a failed script always tells you.
-        </span>
       </span>
     </label>
     <div class="layout">
@@ -59,11 +57,8 @@ const DEFAULT_INTERPRETERS = ['zsh', 'bash', 'pwsh', 'windows-powershell'];
   styles: `
     .toggle {
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       gap: var(--space-4);
-    }
-    .toggle input {
-      margin-top: 3px;
     }
     .toggle > span {
       display: flex;
