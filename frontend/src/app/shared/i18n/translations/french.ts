@@ -148,6 +148,7 @@ export const FRENCH: Record<string, string> = {
   Dark: 'Sombre',
   Date: 'Date',
   Default: 'Par défaut',
+  'Default agent': 'Agent par défaut',
   'Defines subagents as JSON.': 'Définit des sous-agents en JSON.',
   Delete: 'Supprimer',
   'Delete anyway': 'Supprimer quand même',
@@ -234,6 +235,7 @@ export const FRENCH: Record<string, string> = {
   'Jira issue': 'Ticket Jira',
   Jobs: 'Jobs',
   Language: 'Langue',
+  'Last used': 'Dernier utilisé',
   Later: 'Plus tard',
   'Lets the agent read and edit another directory.':
     'Permet à l’agent de lire et modifier un autre dossier.',
@@ -268,6 +270,8 @@ export const FRENCH: Record<string, string> = {
   'New script': 'Nouveau script',
   'New task': 'Nouvelle tâche',
   'New task in {project}': 'Nouvelle tâche dans {project}',
+  'New tasks start with it; the new task dialog can still pick another.':
+    'Les nouvelles tâches démarrent avec lui ; la fenêtre de nouvelle tâche peut toujours en choisir un autre.',
   'New terminal': 'Nouveau terminal',
   'New terminal or agent': 'Nouveau terminal ou agent',
   'New worktree': 'Nouveau worktree',
@@ -546,6 +550,7 @@ export const FRENCH: Record<string, string> = {
     'ni poussés ni mergés seront perdus avec la branche',
   'no git': 'pas de git',
   'no remote': 'pas de remote',
+  'not installed': 'non installé',
   'not pushed yet': 'pas encore poussée',
   now: 'maintenant',
   'of the limit used': 'de la limite utilisés',

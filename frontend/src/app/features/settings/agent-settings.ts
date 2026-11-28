@@ -3,14 +3,16 @@ import { Service as AgentsService, type Catalog, type Options } from '@backend/f
 import { inDesktopHost } from '@core/runtime/desktop-host';
 import { AgentsStore } from '@core/workspace/agents-store';
 import { AgentOptionsCard } from './agent-options-card';
+import { DefaultAgentCard } from './default-agent-card';
 import { CustomAgentSettings } from './custom-agent-settings';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 /** How each built-in agent starts, then the agents the user declares. */
 @Component({
   selector: 'app-agent-settings',
-  imports: [TranslatePipe, AgentOptionsCard, CustomAgentSettings],
+  imports: [TranslatePipe, DefaultAgentCard, AgentOptionsCard, CustomAgentSettings],
   template: `
+    <app-default-agent-card />
     @for (agent of builtIn(); track agent.identifier) {
       <app-agent-options-card
         [agent]="agent"

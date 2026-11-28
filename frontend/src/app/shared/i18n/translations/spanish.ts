@@ -148,6 +148,7 @@ export const SPANISH: Record<string, string> = {
   Dark: 'Oscuro',
   Date: 'Fecha',
   Default: 'Predeterminado',
+  'Default agent': 'Agente predeterminado',
   'Defines subagents as JSON.': 'Define subagentes en JSON.',
   Delete: 'Eliminar',
   'Delete anyway': 'Eliminar de todos modos',
@@ -233,6 +234,7 @@ export const SPANISH: Record<string, string> = {
   'Jira issue': 'Incidencia de Jira',
   Jobs: 'Jobs',
   Language: 'Idioma',
+  'Last used': 'El último usado',
   Later: 'Más tarde',
   'Lets the agent read and edit another directory.':
     'Permite al agente leer y editar otro directorio.',
@@ -266,6 +268,8 @@ export const SPANISH: Record<string, string> = {
   'New script': 'Nuevo script',
   'New task': 'Nueva tarea',
   'New task in {project}': 'Nueva tarea en {project}',
+  'New tasks start with it; the new task dialog can still pick another.':
+    'Las tareas nuevas empiezan con él; el diálogo de nueva tarea puede elegir otro.',
   'New terminal': 'Nuevo terminal',
   'New terminal or agent': 'Nuevo terminal o agente',
   'New worktree': 'Nuevo worktree',
@@ -545,6 +549,7 @@ export const SPANISH: Record<string, string> = {
     'sin subir ni fusionar se perderán con la rama',
   'no git': 'sin git',
   'no remote': 'sin remoto',
+  'not installed': 'no instalado',
   'not pushed yet': 'aún sin subir',
   now: 'ahora',
   'of the limit used': 'del límite usado',

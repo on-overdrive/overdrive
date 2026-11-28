@@ -9,6 +9,8 @@ const DEFAULT_PROVIDER_STORAGE_KEY = 'overdrive.default-provider';
 export class AgentsStore {
   readonly providers = signal<Available[]>([]);
   readonly installed = computed(() => this.providers().filter((provider) => provider.installed));
+  /** The agent chosen in the settings for new tasks; empty keeps the last used. */
+  readonly chosenDefault = signal('');
 
   constructor() {
     void this.refresh();
@@ -16,7 +18,24 @@ export class AgentsStore {
 
   async refresh(): Promise<void> {
     if (inDesktopHost()) {
-      this.providers.set((await AgentsService.Providers()) ?? []);
+      const [providers, chosen] = await Promise.all([
+        AgentsService.Providers(),
+        AgentsService.DefaultAgent(),
+      ]);
+      this.providers.set(providers ?? []);
+      this.chosenDefault.set(chosen);
+    }
+  }
+
+  /** Makes an agent the one new tasks start with; empty goes back to the last used. */
+  async chooseDefault(identifier: string): Promise<void> {
+    const previous = this.chosenDefault();
+    this.chosenDefault.set(identifier);
+    try {
+      await AgentsService.SetDefaultAgent(identifier);
+    } catch (error) {
+      this.chosenDefault.set(previous);
+      throw error;
     }
   }
 
@@ -27,8 +46,12 @@ export class AgentsStore {
     );
   }
 
-  /** The agent picked last time, or the first installed one. */
+  /** The agent chosen in the settings, else the one picked last time, else the first installed. */
   defaultProvider(): string {
+    const chosen = this.chosenDefault();
+    if (this.installed().some((provider) => provider.identifier === chosen)) {
+      return chosen;
+    }
     let remembered = '';
     try {
       remembered = localStorage.getItem(DEFAULT_PROVIDER_STORAGE_KEY) ?? '';
