@@ -21,5 +21,8 @@
     </div>
   }
 </div>
-<app-icon-button icon="plus" label="New terminal or agent" (pressed)="openNewMenu($event)" />
-<div class="end"><ng-content /></div>
+<!-- Without tabs, the empty state in the middle offers the same actions. -->
+@if (tabs().length > 0) {
+  <app-icon-button icon="plus" label="New terminal or agent" (pressed)="openNewMenu($event)" />
+  <div class="end"><ng-content /></div>
+}
