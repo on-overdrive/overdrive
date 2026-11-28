@@ -1,60 +1,28 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
+import type { RemovalRisks } from '@backend/features/tasks';
+import { inDesktopHost } from '@core/runtime/desktop-host';
 import { readFailure } from '@core/runtime/failure';
 import { SelectionStore } from '@core/workspace/selection-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { DialogFrame } from '@shared/dialog-frame';
+import { Icon } from '@shared/icon';
+import { KeyboardHint } from '@shared/keyboard-hint';
 
 /**
  * Deletes the worktree the user picked, from the task header or the context
- * menu. When git refuses because of uncommitted changes or unmerged commits,
- * it explains why and offers to force.
+ * menu. Uncommitted files, and commits the deleted branch would take along,
+ * are listed first: deleting them anyway takes holding Shift.
  */
 @Component({
   selector: 'app-delete-task-dialog',
-  imports: [DialogFrame],
-  template: `
-    @if (task(); as task) {
-      <app-dialog-frame [title]="'Delete ' + task.title + '?'" [width]="460" (closed)="close()">
-        <p class="muted">
-          The worktree at <span class="monospace">{{ task.worktreePath }}</span> is removed.
-        </p>
-        <label class="checkbox">
-          <input
-            type="checkbox"
-            class="switch"
-            [checked]="deleteBranch()"
-            (change)="deleteBranch.set($any($event.target).checked)"
-          />
-          Also delete the branch <span class="monospace">{{ task.branch }}</span>
-        </label>
-        @if (refusal()) {
-          <p class="refusal">{{ refusal() }}</p>
-        }
-        <ng-container dialog-footer>
-          <button type="button" class="button" (click)="close()">Cancel</button>
-          <button type="button" class="button danger" [disabled]="busy()" (click)="remove()">
-            {{ busy() ? 'Deleting…' : refusal() ? 'Delete anyway' : 'Delete' }}
-          </button>
-        </ng-container>
-      </app-dialog-frame>
-    }
-  `,
-  styles: `
-    p {
-      margin: 0;
-    }
-    .checkbox {
-      display: flex;
-      align-items: center;
-      gap: var(--space-4);
-    }
-    .refusal {
-      padding: var(--space-4) var(--space-5);
-      border-radius: var(--radius-md);
-      background: color-mix(in srgb, var(--color-danger) 12%, transparent);
-      color: var(--color-danger);
-    }
-  `,
+  imports: [DialogFrame, Icon, KeyboardHint],
+  templateUrl: './delete-task-dialog.html',
+  styleUrl: './delete-task-dialog.css',
+  host: {
+    '(document:keydown)': 'trackShift($event)',
+    '(document:keyup)': 'trackShift($event)',
+    '(window:blur)': 'shiftHeld.set(false)',
+  },
 })
 export class DeleteTaskDialog {
   private readonly selection = inject(SelectionStore);
@@ -65,6 +33,43 @@ export class DeleteTaskDialog {
   protected readonly deleteBranch = signal(true);
   protected readonly refusal = signal('');
   protected readonly busy = signal(false);
+  protected readonly shiftHeld = signal(false);
+  /** What would be lost; undefined while it is being read. */
+  protected readonly risks = signal<RemovalRisks | undefined>(undefined);
+
+  protected readonly moreFiles = computed(() => {
+    const risks = this.risks();
+    return risks ? risks.uncommittedFiles - (risks.firstUncommittedFiles ?? []).length : 0;
+  });
+  protected readonly lostCommits = computed(() => this.risks()?.lostCommits ?? 0);
+  protected readonly unpushedCommits = computed(() => this.risks()?.unpushedCommits ?? 0);
+  protected readonly losesCommits = computed(() => this.deleteBranch() && this.lostCommits() > 0);
+  protected readonly atRisk = computed(
+    () => (this.risks()?.uncommittedFiles ?? 0) > 0 || this.losesCommits() || this.refusal() !== '',
+  );
+  protected readonly canDelete = computed(
+    () => !this.busy() && this.risks() !== undefined && (!this.atRisk() || this.shiftHeld()),
+  );
+
+  constructor() {
+    const taskId = computed(() => this.task()?.id);
+    effect(() => {
+      const id = taskId();
+      this.risks.set(undefined);
+      if (id && inDesktopHost()) {
+        void this.tasks
+          .deletionRisks(id)
+          .then((risks) => this.risks.set(risks))
+          .catch(() => this.risks.set(emptyRisks()));
+      } else if (id) {
+        this.risks.set(emptyRisks());
+      }
+    });
+  }
+
+  protected trackShift(event: KeyboardEvent): void {
+    this.shiftHeld.set(event.shiftKey);
+  }
 
   protected close(): void {
     this.selection.closeDeletion();
@@ -72,7 +77,7 @@ export class DeleteTaskDialog {
 
   protected async remove(): Promise<void> {
     const task = this.task();
-    if (!task) {
+    if (!task || !this.canDelete()) {
       return;
     }
     this.busy.set(true);
@@ -80,7 +85,7 @@ export class DeleteTaskDialog {
       await this.tasks.remove({
         taskId: task.id,
         deleteBranch: this.deleteBranch(),
-        force: this.refusal() !== '',
+        force: this.atRisk(),
       });
       this.close();
     } catch (error) {
@@ -89,4 +94,13 @@ export class DeleteTaskDialog {
       this.busy.set(false);
     }
   }
+}
+
+function emptyRisks(): RemovalRisks {
+  return {
+    uncommittedFiles: 0,
+    firstUncommittedFiles: [],
+    unpushedCommits: 0,
+    lostCommits: 0,
+  };
 }

@@ -10,5 +10,6 @@ export type {
     AgentStartRequest,
     CreateRequest,
     DeleteRequest,
+    RemovalRisks,
     StartPoint
 } from "./models.js";

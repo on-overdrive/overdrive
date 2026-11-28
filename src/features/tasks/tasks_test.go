@@ -38,6 +38,9 @@ func (fake *fakeWorktrees) Remove(_ context.Context, removal WorktreeRemoval) er
 	fake.removed = append(fake.removed, removal)
 	return nil
 }
+func (fake *fakeWorktrees) RemovalRisks(_ context.Context, _ WorktreeRemoval) RemovalRisks {
+	return RemovalRisks{FirstUncommittedFiles: []string{}}
+}
 func (fake *fakeWorktrees) ExcludeFromGit(_ context.Context, _ string, pattern string) error {
 	fake.excluded = append(fake.excluded, pattern)
 	return nil

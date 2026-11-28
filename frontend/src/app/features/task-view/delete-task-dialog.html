@@ -1,0 +1,71 @@
+@if (task(); as task) {
+  <app-dialog-frame [title]="'Delete ' + task.title + '?'" [width]="480" (closed)="close()">
+    <p class="muted">
+      The worktree at <span class="monospace">{{ task.worktreePath }}</span> is removed.
+    </p>
+    <label class="option">
+      <input
+        type="checkbox"
+        class="switch"
+        [checked]="deleteBranch()"
+        (change)="deleteBranch.set($any($event.target).checked)"
+      />
+      Also delete the branch <span class="monospace">{{ task.branch }}</span>
+    </label>
+
+    @if (risks(); as risks) {
+      @if (risks.uncommittedFiles > 0 || losesCommits()) {
+        <div class="warning" role="alert">
+          <app-icon name="warning" [size]="16" />
+          <div class="lines">
+            @if (risks.uncommittedFiles > 0) {
+              <span>
+                <strong
+                  >{{ risks.uncommittedFiles }} uncommitted file{{
+                    risks.uncommittedFiles === 1 ? '' : 's'
+                  }}</strong
+                >
+                will be lost
+              </span>
+              <ul>
+                @for (path of risks.firstUncommittedFiles ?? []; track path) {
+                  <li class="monospace">{{ path }}</li>
+                }
+                @if (moreFiles() > 0) {
+                  <li>and {{ moreFiles() }} more</li>
+                }
+              </ul>
+            }
+            @if (losesCommits()) {
+              <span>
+                <strong>{{ lostCommits() }} commit{{ lostCommits() === 1 ? '' : 's' }}</strong>
+                neither pushed nor merged will be lost with the branch
+              </span>
+            }
+          </div>
+        </div>
+      } @else if (unpushedCommits() > 0) {
+        <p class="note">
+          {{ unpushedCommits() }} commit{{ unpushedCommits() === 1 ? '' : 's' }} not pushed
+          {{ deleteBranch() ? 'are in the base branch already.' : 'stay on the branch.' }}
+        </p>
+      }
+    } @else {
+      <p class="note">Checking for unsaved work…</p>
+    }
+
+    @if (refusal()) {
+      <p class="refusal">{{ refusal() }}</p>
+    }
+
+    <ng-container dialog-footer>
+      @if (atRisk() && !shiftHeld()) {
+        <span class="force-hint">Hold <app-keyboard-hint shortcut="Shift" /> to delete anyway</span>
+      }
+      <button type="button" class="button" (click)="close()">Cancel</button>
+      <button type="button" class="button danger" [disabled]="!canDelete()" (click)="remove()">
+        {{ busy() ? 'Deleting…' : atRisk() ? 'Delete anyway' : 'Delete' }}
+      </button>
+    </ng-container>
+  </app-dialog-frame>
+}

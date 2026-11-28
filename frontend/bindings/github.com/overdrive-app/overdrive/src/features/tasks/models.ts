@@ -53,6 +53,17 @@ export interface DeleteRequest {
 }
 
 /**
+ * RemovalRisks is what deleting a task would lose: uncommitted files, and
+ * commits neither pushed nor in the base branch.
+ */
+export interface RemovalRisks {
+    "uncommittedFiles": number;
+    "firstUncommittedFiles": string[] | null;
+    "unpushedCommits": number;
+    "lostCommits": number;
+}
+
+/**
  * StartPoint is what a new worktree starts from; Kind is "base", "revision"
  * or "existingBranch".
  */

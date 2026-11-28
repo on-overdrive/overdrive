@@ -11,6 +11,7 @@ import {
   Service as TasksService,
   type CreateRequest,
   type DeleteRequest,
+  type RemovalRisks,
 } from '@backend/features/tasks';
 import { inDesktopHost } from '@core/runtime/desktop-host';
 import { onRuntimeEvent } from '@core/runtime/runtime-events';
@@ -108,6 +109,11 @@ export class TasksStore {
   async remove(request: DeleteRequest): Promise<void> {
     await TasksService.Delete(request);
     this.forget(request.taskId);
+  }
+
+  /** What deleting a task would lose, read before asking for confirmation. */
+  deletionRisks(taskId: string): Promise<RemovalRisks> {
+    return TasksService.DeletionRisks(taskId);
   }
 
   markSeen(taskId: string): void {
