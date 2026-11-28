@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.1] - 2026-11-28
+
 ### Added
 
 - Tasks that run Claude Code, Codex, OpenCode or any command line agent in
@@ -33,4 +35,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Installers for macOS, Linux and Windows, and updates from within the
   application that never interrupt a running session.
 
-[Unreleased]: https://github.com/on-overdrive/overdrive-app/commits/main
+[Unreleased]: https://github.com/on-overdrive/overdrive-app/compare/v0.0.1...HEAD
+[0.0.1]: https://github.com/on-overdrive/overdrive-app/releases/tag/v0.0.1
