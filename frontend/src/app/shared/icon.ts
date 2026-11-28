@@ -24,6 +24,7 @@ const ICON_GLYPHS = {
   search: '\u{e30c}', // magnifying-glass
   check: '\u{e182}', // check
   push: '\u{e08e}', // arrow-up
+  pull: '\u{e03e}', // arrow-down
   discard: '\u{e08a}', // arrow-u-up-left
   sun: '\u{e472}', // sun
   moon: '\u{e330}', // moon

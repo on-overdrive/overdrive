@@ -2,12 +2,14 @@ import { inject, Injectable } from '@angular/core';
 import { Service as SourceControlService } from '@backend/features/sourcecontrol';
 import { ConfirmationStore } from '@core/dialogs/confirmation-store';
 import { ReviewsStore } from '@core/integrations/reviews-store';
+import { readFailure } from '@core/runtime/failure';
+import { FetchStore } from '@core/workspace/fetch-store';
 import { ToastStore } from '@core/notifications/toast-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { WorktreeChangesStore } from '@core/workspace/worktree-changes-store';
 import type { HunkAction } from '@shared/diff/hunk-action';
 
-/** Stages, discards, commits and pushes the changes of the task on screen. */
+/** Stages, discards, commits, pushes and pulls the changes of the task on screen. */
 @Injectable({ providedIn: 'root' })
 export class SourceControlActions {
   private readonly tasks = inject(TasksStore);
@@ -15,6 +17,7 @@ export class SourceControlActions {
   private readonly confirmations = inject(ConfirmationStore);
   private readonly toasts = inject(ToastStore);
   private readonly reviews = inject(ReviewsStore);
+  private readonly fetches = inject(FetchStore);
 
   async stageFiles(paths: string[]): Promise<void> {
     await this.run((worktree) => SourceControlService.StageFiles(worktree, paths));
@@ -82,6 +85,61 @@ export class SourceControlActions {
       void this.reviews.load(task);
     }
     return pushed;
+  }
+
+  /**
+   * Brings the commits of the upstream in by fast-forward. A branch that
+   * diverged is offered a rebase instead of a merge commit.
+   */
+  async pull(): Promise<boolean> {
+    const pulled = await this.run(async (worktree) => {
+      try {
+        await SourceControlService.Pull(worktree);
+        this.toasts.show('Pulled', 'success');
+      } catch (error) {
+        const failure = readFailure(error);
+        if (failure.kind !== 'conflict') {
+          throw error;
+        }
+        this.toasts.show(`${failure.message}.`, 'error', {
+          label: 'Rebase on it',
+          run: () => void this.pullRebase(),
+        });
+      }
+    });
+    this.afterSynchronization();
+    return pulled;
+  }
+
+  /** Replays the commits of the branch on top of its upstream. */
+  async pullRebase(): Promise<void> {
+    await this.run(async (worktree) => {
+      await SourceControlService.PullRebase(worktree);
+      this.toasts.show('Rebased on the upstream', 'success');
+    });
+    this.afterSynchronization();
+  }
+
+  /** Fetches the remotes of the repository of the task on screen. */
+  async fetch(): Promise<void> {
+    const worktreePath = this.tasks.selectedTask()?.worktreePath;
+    if (!worktreePath) {
+      return;
+    }
+    try {
+      await this.fetches.fetch(worktreePath);
+    } catch (error) {
+      this.toasts.showFailure(error);
+    }
+  }
+
+  /** Pulled commits move the history and may change the pull request. */
+  private afterSynchronization(): void {
+    this.fetches.generation.update((generation) => generation + 1);
+    const task = this.tasks.selectedTask();
+    if (task) {
+      void this.reviews.load(task);
+    }
   }
 
   private async run(operation: (worktreePath: string) => Promise<unknown>): Promise<boolean> {

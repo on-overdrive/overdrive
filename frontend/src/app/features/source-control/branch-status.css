@@ -1,0 +1,56 @@
+:host {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+}
+
+.branch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  max-width: 100%;
+  color: var(--color-text-strong);
+}
+
+.branch .monospace,
+.upstream {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.upstream {
+  flex: 1;
+  min-width: 80px;
+  color: var(--color-text-subtle);
+  font-size: var(--text-xs);
+}
+
+.upstream.gone {
+  color: var(--color-warning);
+}
+
+.count {
+  min-width: 16px;
+  padding: 0 var(--space-2);
+  border-radius: 999px;
+  background: var(--color-active);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.button.primary .count {
+  background: color-mix(in srgb, var(--color-on-accent) 25%, transparent);
+}
+
+.spinning {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
