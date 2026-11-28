@@ -11,16 +11,15 @@
   background: var(--color-terminal-background);
 }
 
-/* Among several panes, a line along the top marks the focused one. */
+/* Among several panes, a ring around the focused one marks it. */
 .focus-mark {
   position: absolute;
-  top: 0;
-  right: 0;
-  left: 0;
-  z-index: 1;
+  inset: 0;
+  z-index: 5;
   display: none;
-  height: 2px;
-  background: var(--color-accent);
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--color-accent);
+  pointer-events: none;
 }
 
 :host-context(.split) .focus-mark {
