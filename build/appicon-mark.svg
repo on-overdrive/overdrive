@@ -1,16 +1,71 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="2 2 96 96">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="102 102 820 820" width="1024" height="1024">
   <defs>
-    <linearGradient id="fill" x1="0.15" y1="0.1" x2="0.85" y2="0.95">
-      <stop offset="0" stop-color="#2f5bff"/>
-      <stop offset="1" stop-color="#b23cf5"/>
+    
+    <linearGradient id="reactorGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFB74D" />
+      <stop offset="45%" stop-color="#FF6D00" />
+      <stop offset="100%" stop-color="#E65100" />
     </linearGradient>
-    <mask id="cut" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
-      <circle cx="50" cy="50" r="36" fill="#fff"/>
-      <g transform="rotate(40 50 50)"><path d="M45 58 L45 33 Q45 25 50 21 Q55 25 55 33 L55 58 Z M45 45 L36 55 Q34 59 38 59 L45 59 Z M55 45 L64 55 Q66 59 62 59 L55 59 Z M47.6 61 L52.4 61 L56 100 L44 100 Z" fill="#000"/></g>
-      <path d="M28 30.4 Q28 34 31.6 34 Q28 34 28 37.6 Q28 34 24.4 34 Q28 34 28 30.4 Z M70 69 Q70 72 73 72 Q70 72 70 75 Q70 72 67 72 Q70 72 70 69 Z M57 76.8 Q57 79 59.2 79 Q57 79 57 81.2 Q57 79 54.8 79 Q57 79 57 76.8 Z" fill="#000"/>
-    </mask>
+
+    <linearGradient id="streakGrad" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FF8F00" />
+      <stop offset="100%" stop-color="#DD2C00" stop-opacity="0.85" />
+    </linearGradient>
   </defs>
-  <g>
-    <circle cx="50" cy="50" r="36" fill="url(#fill)" mask="url(#cut)"/>
+
+  
+  <circle cx="512" cy="512" r="310" fill="#2A7CE6" />
+
+  
+  <g transform="translate(512, 512) rotate(45) translate(-512, -512)">
+
+    
+    <rect x="444" y="618" width="8" height="170" rx="4" fill="url(#streakGrad)" />
+    <rect x="468" y="622" width="11" height="225" rx="5.5" fill="url(#streakGrad)" />
+
+    <rect x="545" y="622" width="11" height="210" rx="5.5" fill="url(#streakGrad)" />
+    <rect x="572" y="618" width="8" height="160" rx="4" fill="url(#streakGrad)" />
+
+    
+    <path d="M 488 612
+             L 536 612
+             L 529 760
+             L 512 910
+             L 495 760 Z" fill="url(#reactorGrad)" />
+
+    
+    <path d="M 500 612
+             L 524 612
+             L 519 710
+             L 512 785
+             L 505 710 Z" fill="#FFD180" opacity="0.88" />
+
+    
+    <path d="M 465 480
+             C 420 505, 405 555, 412 605
+             C 432 585, 452 575, 470 572 Z" fill="#101830" />
+
+    
+    <path d="M 559 480
+             C 604 505, 619 555, 612 605
+             C 592 585, 572 575, 554 572 Z" fill="#101830" />
+
+    
+    <path d="M 482 582
+             L 542 582
+             L 536 608
+             C 535 613, 530 616, 525 616
+             L 499 616
+             C 494 616, 489 613, 488 608 Z" fill="#101830" />
+
+    
+    <path d="M 512 275
+             C 562 340, 575 435, 556 584
+             L 468 584
+             C 449 435, 462 340, 512 275 Z" fill="#101830" />
+
+    
+    <circle cx="512" cy="415" r="24" fill="url(#reactorGrad)" />
+
   </g>
 </svg>
