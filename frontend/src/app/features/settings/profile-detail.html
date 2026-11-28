@@ -1,0 +1,93 @@
+<header>
+  <div class="heading">
+    @if (editable()) {
+      <input
+        class="title-input"
+        aria-label="Profile name"
+        [value]="name()"
+        (input)="edit('name', $any($event.target).value)"
+      />
+      <input
+        class="description-input"
+        aria-label="Profile description"
+        placeholder="What the profile is for"
+        [value]="description()"
+        (input)="edit('description', $any($event.target).value)"
+      />
+    } @else {
+      <h3>{{ profile().name }}</h3>
+      <p class="muted">{{ profile().description }}</p>
+    }
+  </div>
+  <span class="badge" [attr.data-source]="profile().source">{{ sourceLabel() }}</span>
+  @if (saved()) {
+    <span class="saved">Saved</span>
+  }
+  @if (editable()) {
+    <app-icon-button icon="trash" label="Delete the profile" tone="danger" (pressed)="remove()" />
+  }
+</header>
+
+<label class="default">
+  <input
+    type="checkbox"
+    class="switch"
+    [checked]="isDefault()"
+    (change)="toggleDefault($any($event.target).checked)"
+  />
+  <span>
+    <span class="default-label">Use for new tasks</span>
+    <span class="default-hint"
+      >Chosen at once in the new task dialog; it can still be changed there.</span
+    >
+  </span>
+</label>
+
+<section>
+  <span class="field-label">Instructions</span>
+  @if (editable()) {
+    <textarea
+      class="text-area instructions"
+      placeholder="How the agent should work, such as: write tests first, keep changes small…"
+      [value]="instructions()"
+      (input)="edit('instructions', $any($event.target).value)"
+    ></textarea>
+  } @else {
+    <pre class="instructions read-only">{{ profile().instructions }}</pre>
+  }
+</section>
+
+<section>
+  <span class="field-label">Files to read first</span>
+  <div class="files">
+    @for (file of files(); track file) {
+      <span class="file monospace">
+        <app-icon name="file" [size]="12" />
+        {{ file }}
+        @if (editable()) {
+          <button type="button" [attr.aria-label]="'Remove ' + file" (click)="removeFile(file)">
+            <app-icon name="close" [size]="10" />
+          </button>
+        }
+      </span>
+    } @empty {
+      @if (!editable()) {
+        <span class="muted">None</span>
+      }
+    }
+    @if (editable()) {
+      <input
+        class="text-input monospace add-file"
+        placeholder="docs/conventions.md, then Enter"
+        aria-label="Add a file to read first"
+        (keydown.enter)="$event.preventDefault(); addFile($any($event.target))"
+      />
+    }
+  </div>
+</section>
+
+@if (!editable()) {
+  <button type="button" class="button duplicate" (click)="duplicate()">
+    <app-icon name="edit" [size]="14" /> Duplicate to edit
+  </button>
+}

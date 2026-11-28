@@ -65,7 +65,14 @@ export class NewTaskDialog {
   protected readonly jiraIssue = signal<Issue | undefined>(undefined);
   protected readonly jiraFailure = signal('');
   protected readonly providerIdentifier = signal(this.agents.defaultProvider());
-  protected readonly profileIdentifier = signal('');
+  /** The default profile, unless it disappeared since it was chosen. */
+  protected readonly profileIdentifier = signal(
+    this.profiles
+      .profiles()
+      .some((profile) => profile.identifier === this.profiles.defaultIdentifier())
+      ? this.profiles.defaultIdentifier()
+      : '',
+  );
   protected readonly issueDescription = signal('');
   protected readonly notes = signal('');
   protected readonly showContext = signal(false);

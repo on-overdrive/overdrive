@@ -1,99 +1,46 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { ContextProfileSource, type ContextProfile } from '@backend/domain';
 import { ToastStore } from '@core/notifications/toast-store';
 import { ContextProfilesStore } from '@core/workspace/context-profiles-store';
-import { IconButton } from '@shared/icon-button';
-import { ProfileEditor } from './profile-editor';
+import { Icon } from '@shared/icon';
+import { ProfileDetail } from './profile-detail';
 
-const SOURCE_LABELS: Record<string, string> = {
-  [ContextProfileSource.ContextProfileSourceBuiltIn]: 'built-in',
-  [ContextProfileSource.ContextProfileSourceUser]: 'yours',
-  [ContextProfileSource.ContextProfileSourcePlugin]: 'plugin',
-};
+const GROUPS: { source: ContextProfileSource; label: string }[] = [
+  { source: ContextProfileSource.ContextProfileSourceUser, label: 'Yours' },
+  { source: ContextProfileSource.ContextProfileSourceBuiltIn, label: 'Built-in' },
+  { source: ContextProfileSource.ContextProfileSourcePlugin, label: 'From plugins' },
+];
 
-/** Lists the context profiles and edits the user's own. */
+/** The context profiles, in a list, and the one chosen in detail. */
 @Component({
   selector: 'app-profile-settings',
-  imports: [IconButton, ProfileEditor],
-  template: `
-    @if (editing(); as profile) {
-      <app-profile-editor
-        [profile]="profile.identifier ? profile : undefined"
-        (saved)="save($event)"
-        (cancelled)="editing.set(undefined)"
-      />
-    } @else {
-      <ul>
-        @for (profile of store.profiles(); track profile.identifier) {
-          <li>
-            <span class="text">
-              <span class="name"
-                >{{ profile.name }} <span class="source">{{ sourceLabel(profile) }}</span></span
-              >
-              <span class="muted">{{ profile.description }}</span>
-            </span>
-            @if (profile.source === 'user') {
-              <app-icon-button icon="edit" label="Edit" (pressed)="editing.set(profile)" />
-              <app-icon-button
-                icon="trash"
-                label="Delete"
-                tone="danger"
-                (pressed)="remove(profile)"
-              />
-            }
-          </li>
-        }
-      </ul>
-      <button type="button" class="button" (click)="startNew()">New profile</button>
-    }
-  `,
-  styleUrl: './settings-section.css',
-  styles: `
-    ul {
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-4);
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-    li {
-      display: flex;
-      align-items: center;
-      gap: var(--space-3);
-    }
-    .text {
-      display: flex;
-      flex: 1;
-      flex-direction: column;
-    }
-    .name {
-      color: var(--color-text-strong);
-      font-weight: 600;
-    }
-    .source {
-      color: var(--color-text-subtle);
-      font-size: var(--text-xs);
-      font-weight: 400;
-    }
-    button.button {
-      align-self: flex-start;
-    }
-  `,
+  imports: [Icon, ProfileDetail],
+  templateUrl: './profile-settings.html',
+  styleUrl: './profile-settings.css',
 })
 export class ProfileSettings {
   protected readonly store = inject(ContextProfilesStore);
   private readonly toasts = inject(ToastStore);
-  protected readonly editing = signal<ContextProfile | undefined>(undefined);
+  protected readonly selectedId = signal('');
 
-  protected sourceLabel(profile: ContextProfile): string {
-    return SOURCE_LABELS[profile.source] ?? profile.source;
-  }
+  protected readonly groups = computed(() =>
+    GROUPS.map((group) => ({
+      ...group,
+      profiles: this.store.profiles().filter((profile) => profile.source === group.source),
+    })).filter((group) => group.profiles.length > 0),
+  );
+  protected readonly selected = computed(() => {
+    const profiles = this.store.profiles();
+    return (
+      profiles.find((profile) => profile.identifier === this.selectedId()) ??
+      this.groups()[0]?.profiles[0]
+    );
+  });
 
-  protected startNew(): void {
-    this.editing.set({
+  protected create(): Promise<void> {
+    return this.add({
       identifier: '',
-      name: '',
+      name: 'New profile',
       description: '',
       instructions: '',
       files: [],
@@ -101,18 +48,10 @@ export class ProfileSettings {
     });
   }
 
-  protected async save(profile: ContextProfile): Promise<void> {
+  protected async add(profile: ContextProfile): Promise<void> {
     try {
-      await this.store.save(profile);
-      this.editing.set(undefined);
-    } catch (error) {
-      this.toasts.showFailure(error);
-    }
-  }
-
-  protected async remove(profile: ContextProfile): Promise<void> {
-    try {
-      await this.store.remove(profile.identifier);
+      const saved = await this.store.save(profile);
+      this.selectedId.set(saved.identifier);
     } catch (error) {
       this.toasts.showFailure(error);
     }

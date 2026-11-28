@@ -1,0 +1,33 @@
+<p class="intro">
+  A profile adds instructions, and files to read first, to the brief an agent gets when its task
+  starts. Pick one in the new task dialog, or make one the default.
+</p>
+<div class="layout">
+  <nav aria-label="Context profiles">
+    @for (group of groups(); track group.source) {
+      <span class="group-label">{{ group.label }}</span>
+      @for (profile of group.profiles; track profile.identifier) {
+        <button
+          type="button"
+          [attr.aria-current]="profile.identifier === selected()?.identifier ? 'true' : null"
+          (click)="selectedId.set(profile.identifier)"
+        >
+          <span class="name">{{ profile.name }}</span>
+          @if (profile.identifier === store.defaultIdentifier()) {
+            <span class="default" title="Used for new tasks">Default</span>
+          }
+        </button>
+      }
+    }
+    <button type="button" class="new" (click)="create()">
+      <app-icon name="plus" [size]="12" /> New profile
+    </button>
+  </nav>
+  @if (selected(); as profile) {
+    <app-profile-detail
+      [profile]="profile"
+      (duplicated)="add($event)"
+      (deleted)="selectedId.set('')"
+    />
+  }
+</div>
