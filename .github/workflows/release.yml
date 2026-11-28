@@ -3,6 +3,9 @@ name: release
 on:
   push:
     tags: ['v*']
+  # A manual run builds every artifact without publishing anything, to try
+  # the pipeline before tagging.
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -291,6 +294,7 @@ jobs:
   publish:
     name: Publish release
     needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
