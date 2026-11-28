@@ -8,7 +8,7 @@ import { KeyboardHint } from '@shared/keyboard-hint';
 import { AppearanceSettings } from './appearance-settings';
 import { CustomAgentSettings } from './custom-agent-settings';
 import { GeneralSettings } from './general-settings';
-import { ForgeSettings } from './forge-settings';
+import { GitServerSettings } from './git-server-settings';
 import { JenkinsSettings } from './jenkins-settings';
 import { JiraSettings } from './jira-settings';
 import { NotificationSettings } from './notification-settings';
@@ -24,7 +24,7 @@ type SettingsSection =
   | 'profiles'
   | 'scripts'
   | 'jira'
-  | 'github'
+  | 'gitServer'
   | 'jenkins'
   | 'plugins';
 
@@ -105,19 +105,19 @@ const GROUPS: { label: string; sections: SectionDefinition[] }[] = [
         identifier: 'jira',
         label: 'Jira',
         icon: 'kanban',
-        description: 'The issues your tasks start from.',
+        description: 'Issues your tasks start from.',
       },
       {
-        identifier: 'github',
-        label: 'GitHub and Gitea',
+        identifier: 'gitServer',
+        label: 'Git server',
         icon: 'pullRequest',
-        description: 'The pull requests your branches end in, and their checks.',
+        description: 'Pull requests and checks of your branches.',
       },
       {
         identifier: 'jenkins',
         label: 'Jenkins',
         icon: 'build',
-        description: 'The builds of your branches.',
+        description: 'Builds of your branches.',
       },
     ],
   },
@@ -138,7 +138,7 @@ const SECTIONS = GROUPS.flatMap((group) => group.sections);
     ProfileSettings,
     ScriptSettings,
     JiraSettings,
-    ForgeSettings,
+    GitServerSettings,
     JenkinsSettings,
     PluginList,
   ],

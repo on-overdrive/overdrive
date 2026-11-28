@@ -75,7 +75,7 @@ export class ReviewCard {
   }
 
   protected openSettings(): void {
-    this.panels.openSettings('github');
+    this.panels.openSettings('gitServer');
   }
 
   protected async startBuild(): Promise<void> {
