@@ -5,6 +5,8 @@ import { Icon, type IconName } from './icon';
 @Component({
   selector: 'app-empty-state',
   imports: [Icon],
+  // The title input would otherwise stay on the element as a tooltip.
+  host: { '[attr.title]': 'null' },
   template: `
     @if (icon(); as name) {
       <app-icon [name]="name" [size]="28" />
@@ -21,7 +23,9 @@ import { Icon, type IconName } from './icon';
       flex-direction: column;
       align-items: center;
       justify-content: center;
+      flex: 1;
       gap: var(--space-4);
+      width: 100%;
       height: 100%;
       padding: var(--space-7);
       color: var(--color-text-subtle);
