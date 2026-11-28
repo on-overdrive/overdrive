@@ -5,38 +5,40 @@
 <span class="upstream" [class.gone]="status().upstreamGone" [title]="upstreamText()">
   {{ upstreamText() }}
 </span>
-@if (status().upstream || status().canPush) {
-  <app-icon-button
-    icon="refresh"
-    label="Fetch the remote"
-    [size]="14"
-    [class.spinning]="fetches.fetching()"
-    [disabled]="busy() || fetches.fetching()"
-    (pressed)="fetch()"
-  />
-}
-<button
-  type="button"
-  class="button small"
-  [disabled]="busy() || !hasSomethingToPull()"
-  [title]="pullHint()"
-  (click)="pull()"
->
-  <app-icon name="pull" [size]="14" /> Pull
-  @if (hasSomethingToPull()) {
-    <span class="count">{{ status().behind }}</span>
+<span class="actions">
+  @if (status().upstream || status().canPush) {
+    <app-icon-button
+      icon="refresh"
+      label="Fetch the remote"
+      [size]="14"
+      [class.spinning]="fetches.fetching()"
+      [disabled]="busy() || fetches.fetching()"
+      (pressed)="fetch()"
+    />
   }
-</button>
-<button
-  type="button"
-  class="button small"
-  [class.primary]="hasSomethingToPush() && !hasSomethingToPull()"
-  [disabled]="busy() || !hasSomethingToPush()"
-  [title]="pushHint()"
-  (click)="push()"
->
-  <app-icon name="push" [size]="14" /> Push
-  @if (tracking() && status().ahead > 0) {
-    <span class="count">{{ status().ahead }}</span>
-  }
-</button>
+  <button
+    type="button"
+    class="button small"
+    [disabled]="busy() || !hasSomethingToPull()"
+    [title]="pullHint()"
+    (click)="pull()"
+  >
+    <app-icon name="pull" [size]="14" /> Pull
+    @if (hasSomethingToPull()) {
+      <span class="count">{{ status().behind }}</span>
+    }
+  </button>
+  <button
+    type="button"
+    class="button small"
+    [class.primary]="hasSomethingToPush() && !hasSomethingToPull()"
+    [disabled]="busy() || !hasSomethingToPush()"
+    [title]="pushHint()"
+    (click)="push()"
+  >
+    <app-icon name="push" [size]="14" /> Push
+    @if (tracking() && status().ahead > 0) {
+      <span class="count">{{ status().ahead }}</span>
+    }
+  </button>
+</span>
