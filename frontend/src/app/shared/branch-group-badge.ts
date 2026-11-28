@@ -1,5 +1,6 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { Icon } from './icon';
+import { I18nStore } from './i18n/i18n-store';
 
 /**
  * Marks a workspace whose branch is also checked out in other projects: the
@@ -37,5 +38,8 @@ export class BranchGroupBadge {
   readonly projectCount = input.required<number>();
   /** The other projects of the change. */
   readonly otherProjects = input<string[]>([]);
-  protected readonly title = computed(() => `Same branch in ${this.otherProjects().join(', ')}`);
+  private readonly i18n = inject(I18nStore);
+  protected readonly title = computed(() =>
+    this.i18n.t('Same branch in {projects}', { projects: this.otherProjects().join(', ') }),
+  );
 }

@@ -1,9 +1,11 @@
 <p class="intro">
-  A profile adds instructions, and files to read first, to the brief an agent gets when its task
-  starts. Pick one in the new task dialog, or make one the default.
+  {{
+    'A profile adds instructions, and files to read first, to the brief an agent gets when its task starts. Pick one in the new task dialog, or make one the default.'
+      | t
+  }}
 </p>
 <div class="layout">
-  <nav aria-label="Context profiles">
+  <nav [attr.aria-label]="'Context profiles' | t">
     @for (group of groups(); track group.source) {
       <span class="group-label">{{ group.label }}</span>
       @for (profile of group.profiles; track profile.identifier) {
@@ -14,13 +16,13 @@
         >
           <span class="name">{{ profile.name }}</span>
           @if (profile.identifier === store.defaultIdentifier()) {
-            <span class="default" title="Used for new tasks">Default</span>
+            <span class="default" [title]="'Used for new tasks' | t">{{ 'Default' | t }}</span>
           }
         </button>
       }
     }
     <button type="button" class="new" (click)="create()">
-      <app-icon name="plus" [size]="12" /> New profile
+      <app-icon name="plus" [size]="12" /> {{ 'New profile' | t }}
     </button>
   </nav>
   @if (selected(); as profile) {

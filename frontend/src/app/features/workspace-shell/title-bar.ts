@@ -4,11 +4,12 @@ import { ThemeStore } from '@core/theme/theme-store';
 import { PanelsStore } from '@core/workspace/panels-store';
 import { IconButton } from '@shared/icon-button';
 import { KeyboardHint } from '@shared/keyboard-hint';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 /** The draggable top bar with the palette entry and the global toggles. */
 @Component({
   selector: 'app-title-bar',
-  imports: [IconButton, KeyboardHint],
+  imports: [TranslatePipe, IconButton, KeyboardHint],
   templateUrl: './title-bar.html',
   styleUrl: './title-bar.css',
 })

@@ -6,20 +6,24 @@ import { ProjectsStore } from '@core/workspace/projects-store';
 import { Icon } from '@shared/icon';
 import { ProjectAvatar } from '@shared/project-avatar';
 import { WorktreeHookCard } from './worktree-hook-card';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 /** The scripts run after a worktree is created: for every project, then per project. */
 @Component({
   selector: 'app-worktree-hook-settings',
-  imports: [WorktreeHookCard, Icon, ProjectAvatar],
+  imports: [TranslatePipe, WorktreeHookCard, Icon, ProjectAvatar],
   template: `
     <p class="muted">
-      They run in a Setup tab of the new worktree, before the agent starts, and stop at the first
-      error. <span class="monospace">$OVERDRIVE_REPOSITORY_PATH</span>,
-      <span class="monospace">$OVERDRIVE_WORKTREE_PATH</span> and
-      <span class="monospace">$OVERDRIVE_BRANCH</span> tell them where they run.
+      {{
+        'They run in a Setup tab of the new worktree, before the agent starts, and stop at the first error.'
+          | t
+      }}
+      <span class="monospace">$OVERDRIVE_REPOSITORY_PATH</span>,
+      <span class="monospace">$OVERDRIVE_WORKTREE_PATH</span> {{ 'and' | t }}
+      <span class="monospace">$OVERDRIVE_BRANCH</span> {{ 'tell them where they run.' | t }}
     </p>
     @if (hooks(); as hooks) {
-      <app-worktree-hook-card title="All projects" [script]="hooks.global">
+      <app-worktree-hook-card [title]="'All projects' | t" [script]="hooks.global">
         <app-icon hook-icon name="sparkle" [size]="18" />
       </app-worktree-hook-card>
       @for (project of projects.visible(); track project.id) {

@@ -1,4 +1,5 @@
 import { Component, ElementRef, computed, input, model, signal, viewChild } from '@angular/core';
+import { TranslatePipe } from './i18n/translate-pipe';
 
 /** A suggestion of a combobox. */
 export interface ComboboxOption {
@@ -17,6 +18,7 @@ const LIST_GAP_PIXELS = 4;
  */
 @Component({
   selector: 'app-combobox',
+  imports: [TranslatePipe],
   template: `
     <input
       #field
@@ -26,9 +28,9 @@ const LIST_GAP_PIXELS = 4;
       spellcheck="false"
       aria-autocomplete="list"
       [class.monospace]="monospace()"
-      [attr.aria-label]="label()"
+      [attr.aria-label]="label() | t"
       [attr.aria-expanded]="open()"
-      [placeholder]="placeholder()"
+      [placeholder]="placeholder() | t"
       [value]="value()"
       (focus)="show()"
       (click)="show()"
@@ -54,7 +56,7 @@ const LIST_GAP_PIXELS = 4;
           >
             <span class="value" [class.monospace]="monospace()">{{ option.value }}</span>
             @if (option.detail) {
-              <span class="detail">{{ option.detail }}</span>
+              <span class="detail">{{ option.detail | t }}</span>
             }
           </li>
         }

@@ -19,6 +19,7 @@ import { AgentIcon } from '@shared/agent-icon';
 import { Icon } from '@shared/icon';
 import { IconButton } from '@shared/icon-button';
 import { StatusDot } from '@shared/status-dot';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 /**
  * The tabs of a workspace, with a button for a new terminal or agent. Its
@@ -35,7 +36,7 @@ import { StatusDot } from '@shared/status-dot';
     '(dragleave)': 'drag.indicator.set(undefined)',
     '(drop)': 'drag.dropOnBar($event)',
   },
-  imports: [AgentIcon, Icon, IconButton, StatusDot],
+  imports: [TranslatePipe, AgentIcon, Icon, IconButton, StatusDot],
   templateUrl: './workspace-tabs.html',
   styleUrl: './workspace-tabs.css',
 })

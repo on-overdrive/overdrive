@@ -8,18 +8,19 @@ import { ReviewIndicator } from '@shared/review-indicator';
 import { StatusDot } from '@shared/status-dot';
 import { taskStatusLabel } from './task-status-label';
 import { Autofocus } from '@shared/autofocus';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 /** A task in the sidebar: status, title, branch and agent. A double click renames it. */
 @Component({
   selector: 'app-task-list-item',
-  imports: [StatusDot, Autofocus, BranchGroupBadge, ReviewIndicator],
+  imports: [TranslatePipe, StatusDot, Autofocus, BranchGroupBadge, ReviewIndicator],
   template: `
     @if (editing()) {
       <div class="row">
         <app-status-dot [status]="task().status" [label]="statusLabel()" />
         <input
           class="text-input"
-          aria-label="Task title"
+          [attr.aria-label]="'Task title' | t"
           autofocus
           [value]="task().title"
           (keydown.enter)="commit($any($event.target).value)"
@@ -31,7 +32,7 @@ import { Autofocus } from '@shared/autofocus';
       <button
         type="button"
         class="row"
-        title="Double click to rename"
+        [title]="'Double click to rename' | t"
         [class.selected]="selected()"
         [class.attention]="needsAttention()"
         (click)="chosen.emit()"

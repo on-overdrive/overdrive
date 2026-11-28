@@ -8,6 +8,7 @@ import { SelectionStore } from '@core/workspace/selection-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { Combobox, type ComboboxOption } from '@shared/combobox';
 import { DialogFrame } from '@shared/dialog-frame';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 /**
  * Opens an existing branch, local or remote, in a worktree of its own with a
@@ -15,17 +16,17 @@ import { DialogFrame } from '@shared/dialog-frame';
  */
 @Component({
   selector: 'app-open-branch-dialog',
-  imports: [DialogFrame, Combobox],
+  imports: [TranslatePipe, DialogFrame, Combobox],
   template: `
     @if (project(); as project) {
       <app-dialog-frame
-        [title]="'Open a branch of ' + project.name"
+        [title]="'Open a branch of {project}' | t: { project: project.name }"
         [width]="480"
         (closed)="close()"
       >
         <form id="open-branch" (submit)="$event.preventDefault(); submit()">
           <div class="field">
-            <span class="field-label">Branch</span>
+            <span class="field-label">{{ 'Branch' | t }}</span>
             <app-combobox
               label="Branch"
               placeholder="feature/login or origin/feature/login"
@@ -34,15 +35,17 @@ import { DialogFrame } from '@shared/dialog-frame';
               [(value)]="branch"
             />
             <span class="field-hint">
-              It opens in a new worktree with a terminal. A remote branch gets a local branch
-              tracking it.
+              {{
+                'It opens in a new worktree with a terminal. A remote branch gets a local branch tracking it.'
+                  | t
+              }}
             </span>
           </div>
         </form>
         <ng-container dialog-footer>
-          <button type="button" class="button" (click)="close()">Cancel</button>
+          <button type="button" class="button" (click)="close()">{{ 'Cancel' | t }}</button>
           <button type="submit" form="open-branch" class="button primary" [disabled]="!canSubmit()">
-            {{ submitting() ? 'Opening…' : 'Open' }}
+            {{ (submitting() ? 'Opening…' : 'Open') | t }}
           </button>
         </ng-container>
       </app-dialog-frame>

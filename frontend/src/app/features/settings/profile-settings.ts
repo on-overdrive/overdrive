@@ -4,6 +4,7 @@ import { ToastStore } from '@core/notifications/toast-store';
 import { ContextProfilesStore } from '@core/workspace/context-profiles-store';
 import { Icon } from '@shared/icon';
 import { ProfileDetail } from './profile-detail';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 const GROUPS: { source: ContextProfileSource; label: string }[] = [
   { source: ContextProfileSource.ContextProfileSourceUser, label: 'Yours' },
@@ -14,7 +15,7 @@ const GROUPS: { source: ContextProfileSource; label: string }[] = [
 /** The context profiles, in a list, and the one chosen in detail. */
 @Component({
   selector: 'app-profile-settings',
-  imports: [Icon, ProfileDetail],
+  imports: [TranslatePipe, Icon, ProfileDetail],
   templateUrl: './profile-settings.html',
   styleUrl: './profile-settings.css',
 })

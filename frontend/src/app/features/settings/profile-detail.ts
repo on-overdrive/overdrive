@@ -13,6 +13,7 @@ import { ToastStore } from '@core/notifications/toast-store';
 import { ContextProfilesStore } from '@core/workspace/context-profiles-store';
 import { Icon } from '@shared/icon';
 import { IconButton } from '@shared/icon-button';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 /** Pause after the last key stroke before a profile is saved. */
 const SAVE_DELAY_MILLISECONDS = 600;
@@ -29,7 +30,7 @@ const SOURCE_LABELS: Record<string, string> = {
  */
 @Component({
   selector: 'app-profile-detail',
-  imports: [Icon, IconButton],
+  imports: [TranslatePipe, Icon, IconButton],
   templateUrl: './profile-detail.html',
   styleUrl: './profile-detail.css',
 })

@@ -1,5 +1,7 @@
-import { Component, computed, input, signal } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import type { Projection, WindowPoint } from '@backend/features/usage';
+import { I18nStore } from '@shared/i18n/i18n-store';
+import { timeOfDay } from '@shared/time-of-day';
 
 const WIDTH = 360;
 const HEIGHT = 140;
@@ -36,6 +38,7 @@ export class UsageChart {
   protected readonly width = WIDTH;
   protected readonly height = HEIGHT;
   protected readonly padding = PADDING;
+  private readonly i18n = inject(I18nStore);
   protected readonly hovered = signal<PlottedPoint | undefined>(undefined);
 
   private readonly start = computed(() => new Date(this.startsAt()).getTime());
@@ -81,19 +84,26 @@ export class UsageChart {
   protected readonly nowX = computed(() => this.xOf(Date.now()));
 
   protected readonly axisLabels = computed(() => [
-    { x: PADDING.left, anchor: 'start', text: formatTime(this.start()) },
-    { x: this.nowX(), anchor: 'middle', text: 'now' },
-    { x: WIDTH - PADDING.right, anchor: 'end', text: formatTime(this.end()) },
+    { x: PADDING.left, anchor: 'start', text: this.formatTime(this.start()) },
+    { x: this.nowX(), anchor: 'middle', text: this.i18n.t('now') },
+    { x: WIDTH - PADDING.right, anchor: 'end', text: this.formatTime(this.end()) },
   ]);
 
   protected readonly summary = computed(() => {
     const projection = this.projection();
-    const pace = projection
-      ? projection.limitAt
-        ? `, on pace to reach the limit at ${formatTime(new Date(projection.limitAt).getTime())}`
-        : `, on pace for ${Math.round(projection.percentageAtReset)}% at the reset`
-      : '';
-    return `${Math.round(this.usedPercentage())}% of the limit used${pace}.`;
+    const used = Math.round(this.usedPercentage());
+    if (!projection) {
+      return this.i18n.t('{used}% of the limit used.', { used });
+    }
+    return projection.limitAt
+      ? this.i18n.t('{used}% of the limit used, on pace to reach it at {time}.', {
+          used,
+          time: this.formatTime(projection.limitAt),
+        })
+      : this.i18n.t('{used}% of the limit used, on pace for {percentage}% at the reset.', {
+          used,
+          percentage: Math.round(projection.percentageAtReset),
+        });
   });
 
   /** Snaps the crosshair to the sample nearest the pointer. */
@@ -109,7 +119,11 @@ export class UsageChart {
   }
 
   protected tooltipOf(point: PlottedPoint): string {
-    return `${formatTime(point.at.getTime())} · ${Math.round(point.percentage)}%`;
+    return `${this.formatTime(point.at)} · ${Math.round(point.percentage)}%`;
+  }
+
+  private formatTime(time: string | number | Date): string {
+    return timeOfDay(time, this.i18n.language());
   }
 
   private xOf(time: number): number {
@@ -122,15 +136,4 @@ export class UsageChart {
     const ratio = Math.min(100, Math.max(0, percentage)) / 100;
     return PADDING.top + (1 - ratio) * PLOT_HEIGHT;
   }
-}
-
-/** A time of day, with the weekday when it is not today. */
-function formatTime(time: number): string {
-  const date = new Date(time);
-  const sameDay = date.toDateString() === new Date().toDateString();
-  return date.toLocaleString(undefined, {
-    weekday: sameDay ? undefined : 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
 }

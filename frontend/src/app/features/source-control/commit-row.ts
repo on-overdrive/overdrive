@@ -1,5 +1,6 @@
-import { Component, computed, input, output } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 import { ReferenceKind, type Commit } from '@backend/features/sourcecontrol';
+import { I18nStore } from '@shared/i18n/i18n-store';
 import { timeSince } from '@shared/time-since';
 import type { GraphEdge, GraphRow } from './commit-graph';
 
@@ -147,7 +148,10 @@ export class CommitRow {
   protected readonly rowHeight = ROW_HEIGHT;
   protected readonly dotRadius = DOT_RADIUS;
   protected readonly shortHash = computed(() => this.commit().hash.slice(0, SHORT_HASH_LENGTH));
-  protected readonly when = computed(() => timeSince(this.commit().timestamp * 1000));
+  private readonly i18n = inject(I18nStore);
+  protected readonly when = computed(() =>
+    timeSince(this.commit().timestamp * 1000, this.i18n.language()),
+  );
   /** The branch of the worktree first. */
   protected readonly references = computed(() =>
     [...(this.commit().references ?? [])].sort(

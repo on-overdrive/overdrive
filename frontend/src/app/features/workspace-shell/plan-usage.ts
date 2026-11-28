@@ -3,11 +3,12 @@ import { UsageStore } from '@core/workspace/usage-store';
 import { timeUntil } from '@shared/time-until';
 import { UsageMeter } from '@shared/usage-meter';
 import { UsagePopover, type UsageWindowName } from './usage-popover';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 /** The five hour and seven day limits of the Claude plan, when known. */
 @Component({
   selector: 'app-plan-usage',
-  imports: [UsageMeter, UsagePopover],
+  imports: [TranslatePipe, UsageMeter, UsagePopover],
   template: `
     @if (usage.currentFiveHour(); as window) {
       <button
@@ -19,7 +20,10 @@ import { UsagePopover, type UsageWindowName } from './usage-popover';
         <app-usage-meter
           label="5h"
           [percentage]="window.usedPercentage"
-          [detail]="'Claude five hour limit, resets in ' + resetIn(window.resetsAt)"
+          [detail]="
+            'Claude five hour limit, resets in {duration}'
+              | t: { duration: resetIn(window.resetsAt) }
+          "
         />
       </button>
     }
@@ -33,7 +37,9 @@ import { UsagePopover, type UsageWindowName } from './usage-popover';
         <app-usage-meter
           label="7d"
           [percentage]="window.usedPercentage"
-          [detail]="'Claude weekly limit, resets in ' + resetIn(window.resetsAt)"
+          [detail]="
+            'Claude weekly limit, resets in {duration}' | t: { duration: resetIn(window.resetsAt) }
+          "
         />
       </button>
     }

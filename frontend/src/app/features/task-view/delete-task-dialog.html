@@ -1,7 +1,12 @@
 @if (task(); as task) {
-  <app-dialog-frame [title]="'Delete ' + task.title + '?'" [width]="480" (closed)="close()">
+  <app-dialog-frame
+    [title]="'Delete {title}?' | t: { title: task.title }"
+    [width]="480"
+    (closed)="close()"
+  >
     <p class="muted">
-      The worktree at <span class="monospace">{{ task.worktreePath }}</span> is removed.
+      {{ 'The worktree at' | t }} <span class="monospace">{{ task.worktreePath }}</span>
+      {{ 'is removed.' | t }}
     </p>
     <label class="option">
       <input
@@ -10,7 +15,7 @@
         [checked]="deleteBranch()"
         (change)="deleteBranch.set($any($event.target).checked)"
       />
-      Also delete the branch <span class="monospace">{{ task.branch }}</span>
+      {{ 'Also delete the branch' | t }} <span class="monospace">{{ task.branch }}</span>
     </label>
 
     @if (risks(); as risks) {
@@ -20,38 +25,46 @@
           <div class="lines">
             @if (risks.uncommittedFiles > 0) {
               <span>
-                <strong
-                  >{{ risks.uncommittedFiles }} uncommitted file{{
-                    risks.uncommittedFiles === 1 ? '' : 's'
-                  }}</strong
-                >
-                will be lost
+                <strong>{{
+                  (risks.uncommittedFiles === 1
+                    ? '1 uncommitted file'
+                    : '{count} uncommitted files'
+                  ) | t: { count: risks.uncommittedFiles }
+                }}</strong>
+                {{ 'will be lost' | t }}
               </span>
               <ul>
                 @for (path of risks.firstUncommittedFiles ?? []; track path) {
                   <li class="monospace">{{ path }}</li>
                 }
                 @if (moreFiles() > 0) {
-                  <li>and {{ moreFiles() }} more</li>
+                  <li>{{ 'and {count} more' | t: { count: moreFiles() } }}</li>
                 }
               </ul>
             }
             @if (losesCommits()) {
               <span>
-                <strong>{{ lostCommits() }} commit{{ lostCommits() === 1 ? '' : 's' }}</strong>
-                neither pushed nor merged will be lost with the branch
+                <strong>{{
+                  (lostCommits() === 1 ? '1 commit' : '{count} commits')
+                    | t: { count: lostCommits() }
+                }}</strong>
+                {{ 'neither pushed nor merged will be lost with the branch' | t }}
               </span>
             }
           </div>
         </div>
       } @else if (unpushedCommits() > 0) {
         <p class="note">
-          {{ unpushedCommits() }} commit{{ unpushedCommits() === 1 ? '' : 's' }} not pushed
-          {{ deleteBranch() ? 'are in the base branch already.' : 'stay on the branch.' }}
+          {{
+            (deleteBranch()
+              ? '{count} unpushed commits are in the base branch already.'
+              : '{count} unpushed commits stay on the branch.'
+            ) | t: { count: unpushedCommits() }
+          }}
         </p>
       }
     } @else {
-      <p class="note">Checking for unsaved work…</p>
+      <p class="note">{{ 'Checking for unsaved work…' | t }}</p>
     }
 
     @if (refusal()) {
@@ -60,11 +73,14 @@
 
     <ng-container dialog-footer>
       @if (atRisk() && !shiftHeld()) {
-        <span class="force-hint">Hold <app-keyboard-hint shortcut="Shift" /> to delete anyway</span>
+        <span class="force-hint"
+          >{{ 'Hold' | t }} <app-keyboard-hint shortcut="Shift" />
+          {{ 'to delete anyway' | t }}</span
+        >
       }
-      <button type="button" class="button" (click)="close()">Cancel</button>
+      <button type="button" class="button" (click)="close()">{{ 'Cancel' | t }}</button>
       <button type="button" class="button danger" [disabled]="!canDelete()" (click)="remove()">
-        {{ busy() ? 'Deleting…' : atRisk() ? 'Delete anyway' : 'Delete' }}
+        {{ (busy() ? 'Deleting…' : atRisk() ? 'Delete anyway' : 'Delete') | t }}
       </button>
     </ng-container>
   </app-dialog-frame>

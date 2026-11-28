@@ -21,11 +21,13 @@ import { ProjectsStore } from '@core/workspace/projects-store';
 import { Autofocus } from '@shared/autofocus';
 import { Combobox, type ComboboxOption } from '@shared/combobox';
 import { baseBranchOf } from './base-branch';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
+import { I18nStore } from '@shared/i18n/i18n-store';
 
 /** Opens a pull request for the branch of a task, pushing it first if needed. */
 @Component({
   selector: 'app-pull-request-form',
-  imports: [Autofocus, Combobox],
+  imports: [TranslatePipe, Autofocus, Combobox],
   host: { '(keydown)': 'submitOnShortcut($event)' },
   templateUrl: './pull-request-form.html',
   styleUrl: './pull-request-form.css',
@@ -38,6 +40,7 @@ export class PullRequestForm {
   private readonly reviews = inject(ReviewsStore);
   private readonly projects = inject(ProjectsStore);
   private readonly toasts = inject(ToastStore);
+  private readonly i18n = inject(I18nStore);
   protected readonly title = signal('');
   protected readonly body = signal('');
   protected readonly baseBranch = signal('');
@@ -107,10 +110,14 @@ export class PullRequestForm {
         body: this.body(),
         draft: this.draft(),
       });
-      this.toasts.show(`Opened pull request #${pullRequest.number}`, 'success', {
-        label: 'View',
-        run: () => void Browser.OpenURL(pullRequest.url),
-      });
+      this.toasts.show(
+        this.i18n.t('Opened pull request #{number}', { number: pullRequest.number }),
+        'success',
+        {
+          label: 'View',
+          run: () => void Browser.OpenURL(pullRequest.url),
+        },
+      );
       this.opened.emit();
     } catch (error) {
       this.failure.set(readFailure(error).message);

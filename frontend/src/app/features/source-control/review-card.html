@@ -1,8 +1,8 @@
 <header>
   <app-icon name="pullRequest" [size]="14" />
-  <span class="heading">Review</span>
+  <span class="heading">{{ 'Review' | t }}</span>
   @if (forgeName(); as forge) {
-    <span class="forge">on {{ forge }}</span>
+    <span class="forge">{{ 'on {forge}' | t: { forge } }}</span>
   }
   <span class="spacer"></span>
   <app-icon-button
@@ -18,14 +18,16 @@
 @if (unconnected()) {
   <p class="hint">
     {{ hint() }}
-    <button type="button" class="link" (click)="openSettings()">Open the settings</button>
+    <button type="button" class="link" (click)="openSettings()">
+      {{ 'Open the settings' | t }}
+    </button>
   </p>
 } @else if (review(); as review) {
   @if (pullRequest(); as pullRequest) {
     <button
       type="button"
       class="pull-request"
-      [title]="'Open ' + pullRequest.url"
+      [title]="'Open {url}' | t: { url: pullRequest.url }"
       (click)="openPullRequest()"
     >
       <app-icon [name]="pullRequest.look.icon" [size]="16" [style.color]="pullRequest.look.color" />
@@ -52,7 +54,7 @@
       />
     } @else {
       <button type="button" class="button small" (click)="composing.set(true)">
-        <app-icon name="pullRequest" [size]="14" /> Open a pull request
+        <app-icon name="pullRequest" [size]="14" /> {{ 'Open a pull request' | t }}
       </button>
     }
   }
@@ -63,5 +65,5 @@
     <p class="problem"><app-icon name="warning" [size]="14" /> {{ problem }}</p>
   }
 } @else {
-  <p class="hint">Reading where the branch stands…</p>
+  <p class="hint">{{ 'Reading where the branch stands…' | t }}</p>
 }

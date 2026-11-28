@@ -9,6 +9,7 @@ import { paneNode } from '@features/layout/layout-operations';
 import { LayoutsStore } from '@features/layout/layouts-store';
 import { TerminalStatesStore } from '@features/layout/terminal-states-store';
 import { GlobalRunsStore } from './global-runs-store';
+import { I18nStore } from '@shared/i18n/i18n-store';
 
 /** A run started without its terminal on screen. */
 interface QuietRun {
@@ -27,6 +28,7 @@ export class ScriptRunner {
   private readonly layouts = inject(LayoutsStore);
   private readonly terminalStates = inject(TerminalStatesStore);
   private readonly toasts = inject(ToastStore);
+  private readonly i18n = inject(I18nStore);
   private readonly globalRuns = inject(GlobalRunsStore);
   private readonly selection = inject(SelectionStore);
   /** Runs whose terminal is not on screen, by terminal. */
@@ -34,17 +36,24 @@ export class ScriptRunner {
 
   constructor() {
     onRuntimeEvent<ScriptFailedEvent>('script:failed', (failure) =>
-      this.toasts.show(`${failure.name} failed with exit code ${failure.exitCode}`, 'error', {
-        label: 'Show',
-        run: () => this.showRun(failure.taskId, failure.terminalId, failure.name),
-      }),
+      this.toasts.show(
+        this.i18n.t('{name} failed with exit code {code}', {
+          name: failure.name,
+          code: failure.exitCode,
+        }),
+        'error',
+        {
+          label: 'Show',
+          run: () => this.showRun(failure.taskId, failure.terminalId, failure.name),
+        },
+      ),
     );
     // A run out of sight tells when it ends well; a failure tells on its own.
     onRuntimeEvent<TerminalExitedEvent>('terminal:exited', (event) => {
       const run = this.quietRuns.get(event.terminalId);
       this.quietRuns.delete(event.terminalId);
       if (run && event.exitCode === 0) {
-        this.toasts.show(`${run.name} finished`, 'success', {
+        this.toasts.show(this.i18n.t('{name} finished', { name: run.name }), 'success', {
           label: 'Show',
           run: () => this.showRun(run.taskId, event.terminalId, run.name),
         });
@@ -103,7 +112,7 @@ export class ScriptRunner {
 
   private announceQuietRun(script: Script, taskId: string, terminalId: string): void {
     this.quietRuns.set(terminalId, { name: script.name, taskId });
-    this.toasts.show(`${script.name} is running`, 'information', {
+    this.toasts.show(this.i18n.t('{name} is running', { name: script.name }), 'information', {
       label: 'Show',
       run: () => this.showRun(taskId, terminalId, script.name),
     });

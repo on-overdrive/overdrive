@@ -31,11 +31,13 @@ import { StatusBar } from './status-bar';
 import { TitleBar } from './title-bar';
 import { ToastStack } from './toast-stack';
 import { WorkspaceCommands } from './workspace-commands';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 /** The window: bars, sidebar, task area, side panel and overlays. */
 @Component({
   selector: 'app-workspace-shell',
   imports: [
+    TranslatePipe,
     TitleBar,
     Sidebar,
     MainArea,

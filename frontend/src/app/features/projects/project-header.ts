@@ -3,6 +3,7 @@ import type { Project } from '@backend/domain';
 import { Icon } from '@shared/icon';
 import { IconButton } from '@shared/icon-button';
 import { ProjectAvatar } from '@shared/project-avatar';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 /**
  * The title row of a project card: collapse and a new task; a right click
@@ -11,7 +12,7 @@ import { ProjectAvatar } from '@shared/project-avatar';
  */
 @Component({
   selector: 'app-project-header',
-  imports: [Icon, IconButton, ProjectAvatar],
+  imports: [TranslatePipe, Icon, IconButton, ProjectAvatar],
   host: {
     draggable: 'true',
     '(dragstart)': 'dragStarted.emit($event)',
@@ -26,12 +27,14 @@ import { ProjectAvatar } from '@shared/project-avatar';
         [color]="project().avatarColor"
         [letter]="project().avatarLetter"
         [size]="20"
-        title="Customize the icon"
+        [title]="'Customize the icon' | t"
         (click)="$event.stopPropagation(); avatarRequested.emit()"
       />
       <span class="name">{{ project().name }}</span>
       @if (!project().gitRepository) {
-        <span class="badge" title="Not a git repository: no worktrees">no git</span>
+        <span class="badge" [title]="'Not a git repository: no worktrees' | t">{{
+          'no git' | t
+        }}</span>
       }
     </button>
     @if (project().pinned) {

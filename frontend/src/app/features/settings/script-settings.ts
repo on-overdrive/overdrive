@@ -7,6 +7,7 @@ import { EmptyState } from '@shared/empty-state';
 import { Icon } from '@shared/icon';
 import { GlobalRunsStore } from '@features/scripts/global-runs-store';
 import { ScriptEditor } from './script-editor';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 /** The interpreter a new script starts with, by system. */
 const DEFAULT_INTERPRETERS = ['zsh', 'bash', 'pwsh', 'windows-powershell'];
@@ -14,7 +15,7 @@ const DEFAULT_INTERPRETERS = ['zsh', 'bash', 'pwsh', 'windows-powershell'];
 /** The global scripts: shortcuts to run anywhere, such as starting a project. */
 @Component({
   selector: 'app-script-settings',
-  imports: [EmptyState, Icon, ScriptEditor],
+  imports: [TranslatePipe, EmptyState, Icon, ScriptEditor],
   template: `
     <label class="toggle">
       <input
@@ -24,11 +25,11 @@ const DEFAULT_INTERPRETERS = ['zsh', 'bash', 'pwsh', 'windows-powershell'];
         (change)="globalRuns.setOpenOnStart($any($event.target).checked)"
       />
       <span>
-        <span class="label">Open the scripts panel when a script starts</span>
+        <span class="label">{{ 'Open the scripts panel when a script starts' | t }}</span>
       </span>
     </label>
     <div class="layout">
-      <nav aria-label="Scripts">
+      <nav [attr.aria-label]="'Scripts' | t">
         @for (script of store.scripts(); track script.id) {
           <button
             type="button"
@@ -39,7 +40,7 @@ const DEFAULT_INTERPRETERS = ['zsh', 'bash', 'pwsh', 'windows-powershell'];
           </button>
         }
         <button type="button" class="new" (click)="create()">
-          <app-icon name="plus" [size]="12" /> New script
+          <app-icon name="plus" [size]="12" /> {{ 'New script' | t }}
         </button>
       </nav>
       @if (selected(); as script) {

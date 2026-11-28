@@ -2,11 +2,12 @@ import { Component, input, output } from '@angular/core';
 import { Icon } from '@shared/icon';
 import { KeyboardHint } from '@shared/keyboard-hint';
 import type { PaletteEntry } from './palette-entries';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 /** One line of the palette. */
 @Component({
   selector: 'app-palette-result',
-  imports: [Icon, KeyboardHint],
+  imports: [TranslatePipe, Icon, KeyboardHint],
   template: `
     <button
       type="button"
@@ -18,8 +19,8 @@ import type { PaletteEntry } from './palette-entries';
       @if (entry().icon; as icon) {
         <app-icon [name]="icon" [size]="14" />
       }
-      <span class="title">{{ entry().title }}</span>
-      <span class="detail">{{ entry().detail }}</span>
+      <span class="title">{{ entry().title | t }}</span>
+      <span class="detail">{{ entry().detail | t }}</span>
       @if (entry().shortcut; as shortcut) {
         <app-keyboard-hint [shortcut]="shortcut" />
       }

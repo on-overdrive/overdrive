@@ -3,11 +3,12 @@ import { ProjectsStore } from '@core/workspace/projects-store';
 import { Icon } from '@shared/icon';
 import { IconButton } from '@shared/icon-button';
 import { ProjectAvatar } from '@shared/project-avatar';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 /** The hidden projects, folded at the bottom of the sidebar. */
 @Component({
   selector: 'app-hidden-projects',
-  imports: [Icon, IconButton, ProjectAvatar],
+  imports: [TranslatePipe, Icon, IconButton, ProjectAvatar],
   template: `
     @if (projects.hidden().length > 0) {
       <button
@@ -18,7 +19,7 @@ import { ProjectAvatar } from '@shared/project-avatar';
       >
         <app-icon [name]="open() ? 'chevronDown' : 'chevronRight'" [size]="12" />
         <app-icon name="hide" [size]="14" />
-        Hidden projects
+        {{ 'Hidden projects' | t }}
         <span class="count">{{ projects.hidden().length }}</span>
       </button>
       @if (open()) {

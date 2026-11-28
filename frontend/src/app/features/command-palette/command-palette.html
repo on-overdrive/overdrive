@@ -1,5 +1,5 @@
 <div class="backdrop" (click)="close()"></div>
-<section class="palette" role="dialog" aria-label="Command palette">
+<section class="palette" role="dialog" [attr.aria-label]="'Command palette' | t">
   <input
     class="query"
     autofocus
@@ -21,7 +21,7 @@
         (hovered)="activeIndex.set(index)"
       />
     } @empty {
-      <p class="empty">{{ scriptsOnly() ? 'No script matches' : 'Nothing matches' }}</p>
+      <p class="empty">{{ (scriptsOnly() ? 'No script matches' : 'Nothing matches') | t }}</p>
     }
   </div>
 </section>

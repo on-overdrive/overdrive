@@ -1,9 +1,11 @@
 import { Component, computed, input, output } from '@angular/core';
 import type { Description } from '@backend/features/plugins';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 /** A plugin with what it contributes and its enable switch. */
 @Component({
   selector: 'app-plugin-list-item',
+  imports: [TranslatePipe],
   template: `
     <div class="text">
       <span class="name"
@@ -19,7 +21,7 @@ import type { Description } from '@backend/features/plugins';
     <input
       type="checkbox"
       class="switch"
-      [attr.aria-label]="'Enable ' + plugin().name"
+      [attr.aria-label]="'Enable {name}' | t: { name: plugin().name }"
       [checked]="plugin().enabled"
       [disabled]="!!plugin().error"
       (change)="toggled.emit($any($event.target).checked)"

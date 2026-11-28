@@ -2,7 +2,19 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { Service as TasksService } from '@backend/features/tasks';
 import { inDesktopHost } from '@core/runtime/desktop-host';
 import { FetchStore } from '@core/workspace/fetch-store';
+import { I18nStore, type LanguageChoice } from '@shared/i18n/i18n-store';
 import { SegmentedControl, type SegmentOption } from '@shared/segmented-control';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
+
+/** The languages of the interface, each named in itself. */
+const LANGUAGES: SegmentOption<LanguageChoice>[] = [
+  { value: 'system', label: 'Auto' },
+  { value: 'en', label: 'English' },
+  { value: 'fr', label: 'Français' },
+  { value: 'es', label: 'Español' },
+  { value: 'zh', label: '中文' },
+  { value: 'ar', label: 'العربية' },
+];
 
 /** Minutes between two fetches of the remotes; zero never fetches. */
 const FETCH_INTERVALS: SegmentOption<string>[] = [
@@ -16,13 +28,15 @@ const FETCH_INTERVALS: SegmentOption<string>[] = [
 /** Preferences of the whole application, such as resuming agents on launch. */
 @Component({
   selector: 'app-general-settings',
-  imports: [SegmentedControl],
+  imports: [TranslatePipe, SegmentedControl],
   template: `
     <div class="card">
       <label class="row">
         <span class="row-text">
-          <span class="row-label">Resume agents on launch</span>
-          <span class="row-hint">Agents running at quit pick up their last session.</span>
+          <span class="row-label">{{ 'Resume agents on launch' | t }}</span>
+          <span class="row-hint">{{
+            'Agents running at quit pick up their last session.' | t
+          }}</span>
         </span>
         <input
           type="checkbox"
@@ -33,13 +47,24 @@ const FETCH_INTERVALS: SegmentOption<string>[] = [
       </label>
       <div class="row">
         <span class="row-text">
-          <span class="row-label">Fetch the remotes</span>
-          <span class="row-hint">Shows what each branch can pull.</span>
+          <span class="row-label">{{ 'Fetch the remotes' | t }}</span>
+          <span class="row-hint">{{ 'Shows what each branch can pull.' | t }}</span>
         </span>
         <app-segmented-control
           [options]="fetchIntervals"
           [value]="fetchInterval()"
           (valueChange)="changeFetchInterval($event)"
+        />
+      </div>
+      <div class="row">
+        <span class="row-text">
+          <span class="row-label">{{ 'Language' | t }}</span>
+          <span class="row-hint">{{ 'Auto follows the language of the computer.' | t }}</span>
+        </span>
+        <app-segmented-control
+          [options]="languages"
+          [value]="i18n.choice()"
+          (valueChange)="i18n.choose($event)"
         />
       </div>
     </div>
@@ -48,6 +73,8 @@ const FETCH_INTERVALS: SegmentOption<string>[] = [
 })
 export class GeneralSettings {
   private readonly fetches = inject(FetchStore);
+  protected readonly i18n = inject(I18nStore);
+  protected readonly languages = LANGUAGES;
   protected readonly autoResume = signal(false);
   protected readonly fetchIntervals = FETCH_INTERVALS;
   protected readonly fetchInterval = computed(() => String(this.fetches.intervalMinutes()));

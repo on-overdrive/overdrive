@@ -8,6 +8,7 @@ import { WorkspaceActions } from '@features/projects/workspace-actions';
 import { EmptyState } from '@shared/empty-state';
 import { IconButton } from '@shared/icon-button';
 import { SegmentedControl, type SegmentOption } from '@shared/segmented-control';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 type SidebarView = 'projects' | 'branches';
 
@@ -24,6 +25,7 @@ const VIEW_STORAGE_KEY = 'overdrive.sidebar-view';
 @Component({
   selector: 'app-sidebar',
   imports: [
+    TranslatePipe,
     ProjectGroup,
     HiddenProjects,
     EmptyState,

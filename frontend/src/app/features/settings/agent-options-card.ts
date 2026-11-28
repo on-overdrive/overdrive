@@ -9,6 +9,7 @@ import { ToastStore } from '@core/notifications/toast-store';
 import { AgentIcon } from '@shared/agent-icon';
 import { Combobox, type ComboboxOption } from '@shared/combobox';
 import { FlagInput } from './flag-input';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 /** Pause after the last change before the options are saved. */
 const SAVE_DELAY_MILLISECONDS = 500;
@@ -16,7 +17,7 @@ const SAVE_DELAY_MILLISECONDS = 500;
 /** How one built-in agent starts: its mode, its model and more flags. */
 @Component({
   selector: 'app-agent-options-card',
-  imports: [AgentIcon, Combobox, FlagInput],
+  imports: [TranslatePipe, AgentIcon, Combobox, FlagInput],
   templateUrl: './agent-options-card.html',
   styleUrl: './agent-options-card.css',
 })

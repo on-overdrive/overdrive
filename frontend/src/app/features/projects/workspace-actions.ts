@@ -18,6 +18,7 @@ import { issueKeyOf } from '@features/tasks/branch-naming';
 import { BranchGroupsStore } from '@core/workspace/branch-groups-store';
 import { EditorsStore } from '@core/workspace/editors-store';
 import { onMacOS } from '@core/runtime/desktop-host';
+import { I18nStore } from '@shared/i18n/i18n-store';
 
 /** How much each agent status needs the user, to pick the agent to show. */
 const ATTENTION_RANK: Partial<Record<TaskStatus, number>> = {
@@ -40,6 +41,7 @@ export class WorkspaceActions {
   private readonly branchGroups = inject(BranchGroupsStore);
   private readonly prompts = inject(PromptStore);
   private readonly editors = inject(EditorsStore);
+  private readonly i18n = inject(I18nStore);
 
   /** Opens a folder in each installed editor, or in the file manager. */
   private openInItems(folder: string): MenuItem[] {
@@ -47,7 +49,7 @@ export class WorkspaceActions {
       void operation().catch((error) => this.toasts.showFailure(error));
     return [
       ...this.editors.editors().map((editor) => ({
-        label: `Open in ${editor.name}`,
+        label: this.i18n.t('Open in {name}', { name: editor.name }),
         icon: 'external' as const,
         run: run(() => this.editors.open(editor.identifier, folder)),
       })),
@@ -118,7 +120,7 @@ export class WorkspaceActions {
     if (siblings.length > 0) {
       items.push(
         ...siblings.map((member) => ({
-          label: `Go to ${member.project.name}`,
+          label: this.i18n.t('Go to {name}', { name: member.project.name }),
           icon: 'branch' as const,
           hint: 'same branch',
           run: () => this.selection.select(member.task.id),
@@ -131,7 +133,7 @@ export class WorkspaceActions {
     if (issueKey) {
       items.push(
         {
-          label: `Open ${issueKey} in Jira`,
+          label: this.i18n.t('Open {key} in Jira', { key: issueKey }),
           icon: 'external',
           run: () => void Browser.OpenURL(this.jira.issueUrl(issueKey)),
         },
@@ -226,7 +228,7 @@ export class WorkspaceActions {
       confirmLabel: 'Rename',
       option: followed
         ? {
-            label: `Also rename ${followed} on the remote`,
+            label: this.i18n.t('Also rename {branch} on the remote', { branch: followed }),
             hint: 'Publishes the new name and deletes the old one. A pull request open on the old branch gets closed.',
           }
         : undefined,
@@ -242,10 +244,13 @@ export class WorkspaceActions {
       });
       this.toasts.show(
         renamed.renamedRemote
-          ? `Renamed to ${renamed.name}, here and on the remote`
+          ? this.i18n.t('Renamed to {name}, here and on the remote', { name: renamed.name })
           : renamed.droppedUpstream
-            ? `Renamed to ${renamed.name}. The remote still has ${renamed.previousName}; the next push publishes ${renamed.name}.`
-            : `Renamed to ${renamed.name}`,
+            ? this.i18n.t(
+                'Renamed to {name}. The remote still has {previous}; the next push publishes {name}.',
+                { name: renamed.name, previous: renamed.previousName },
+              )
+            : this.i18n.t('Renamed to {name}', { name: renamed.name }),
         'success',
       );
     } catch (error) {
@@ -268,10 +273,10 @@ export class WorkspaceActions {
 
   async openFolder(): Promise<void> {
     const path = await Dialogs.OpenFile({
-      Title: 'Open a folder',
+      Title: this.i18n.t('Open a folder'),
       CanChooseDirectories: true,
       CanChooseFiles: false,
-      ButtonText: 'Open',
+      ButtonText: this.i18n.t('Open'),
     });
     if (!path || Array.isArray(path)) {
       return;
@@ -292,7 +297,7 @@ export class WorkspaceActions {
     }
     if (!project.gitRepository) {
       await this.confirmations.ask({
-        title: `${project.name} is not a git repository`,
+        title: this.i18n.t('{project} is not a git repository', { project: project.name }),
         message:
           'Worktrees will not be available: agents and terminals work directly in the folder, and changes cannot be reviewed or committed here.',
         confirmLabel: 'Understood',
@@ -300,7 +305,7 @@ export class WorkspaceActions {
         acknowledgeOnly: true,
       });
     } else {
-      this.toasts.show(`${project.name} added`, 'success');
+      this.toasts.show(this.i18n.t('{name} added', { name: project.name }), 'success');
     }
   }
 

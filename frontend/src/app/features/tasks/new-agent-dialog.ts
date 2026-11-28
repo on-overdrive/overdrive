@@ -7,27 +7,32 @@ import { LayoutsStore } from '@features/layout/layouts-store';
 import { TerminalStatesStore } from '@features/layout/terminal-states-store';
 import { DialogFrame } from '@shared/dialog-frame';
 import { AgentPicker } from './agent-picker';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 /** Starts an agent in an existing workspace, such as the main one. */
 @Component({
   selector: 'app-new-agent-dialog',
-  imports: [DialogFrame, AgentPicker],
+  imports: [TranslatePipe, DialogFrame, AgentPicker],
   template: `
     @if (task(); as task) {
-      <app-dialog-frame [title]="'New agent in ' + task.title" [width]="520" (closed)="close()">
+      <app-dialog-frame
+        [title]="'New agent in {task}' | t: { task: task.title }"
+        [width]="520"
+        (closed)="close()"
+      >
         <app-agent-picker [providers]="agents.providers()" [(value)]="providerIdentifier" />
         <p class="field-hint">
-          The agent works in <span class="monospace">{{ task.worktreePath }}</span>.
+          {{ 'The agent works in' | t }} <span class="monospace">{{ task.worktreePath }}</span>.
         </p>
         <ng-container dialog-footer>
-          <button type="button" class="button" (click)="close()">Cancel</button>
+          <button type="button" class="button" (click)="close()">{{ 'Cancel' | t }}</button>
           <button
             type="button"
             class="button primary"
             [disabled]="!providerIdentifier() || starting()"
             (click)="start()"
           >
-            {{ starting() ? 'Starting…' : 'Start the agent' }}
+            {{ (starting() ? 'Starting…' : 'Start the agent') | t }}
           </button>
         </ng-container>
       </app-dialog-frame>

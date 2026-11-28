@@ -14,8 +14,11 @@ import { inDesktopHost } from '@core/runtime/desktop-host';
 import { readFailure } from '@core/runtime/failure';
 import { Icon } from '@shared/icon';
 import { SegmentedControl, type SegmentOption } from '@shared/segmented-control';
+import { timeOfDay } from '@shared/time-of-day';
 import { timeUntil } from '@shared/time-until';
 import { UsageChart } from './usage-chart';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
+import { I18nStore } from '@shared/i18n/i18n-store';
 
 /** A plan window of Claude: five hours or seven days. */
 export type UsageWindowName = 'fiveHour' | 'sevenDay';
@@ -35,7 +38,7 @@ const TOKENS_PER_MILLION = 1_000_000;
  */
 @Component({
   selector: 'app-usage-popover',
-  imports: [DecimalPipe, Icon, SegmentedControl, UsageChart],
+  imports: [TranslatePipe, DecimalPipe, Icon, SegmentedControl, UsageChart],
   templateUrl: './usage-popover.html',
   styleUrl: './usage-popover.css',
   host: {
@@ -50,30 +53,41 @@ export class UsagePopover {
   readonly closed = output<void>();
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly i18n = inject(I18nStore);
   protected readonly windows = WINDOWS;
   protected readonly report = signal<WindowReport | undefined>(undefined);
   protected readonly failure = signal('');
 
   protected readonly resetText = computed(() => {
     const report = this.report();
-    return report ? `${formatTime(report.resetsAt)} · in ${timeUntil(report.resetsAt)}` : '';
+    return report
+      ? this.i18n.t('Resets at {time} · in {duration}', {
+          time: timeOfDay(report.resetsAt, this.i18n.language()),
+          duration: timeUntil(report.resetsAt),
+        })
+      : '';
   });
 
   /** When the limit falls at the recent pace, or what is left at the reset. */
   protected readonly forecast = computed(() => {
     const projection = this.report()?.projection;
     if (!projection) {
-      return { warning: false, text: 'Not enough history yet to tell a pace.' };
+      return { warning: false, text: this.i18n.t('Not enough history yet to tell a pace.') };
     }
     if (projection.limitAt) {
       return {
         warning: true,
-        text: `Limit reached around ${formatTime(projection.limitAt)}, in ${timeUntil(projection.limitAt)}`,
+        text: this.i18n.t('Limit reached around {time}, in {duration}', {
+          time: timeOfDay(projection.limitAt, this.i18n.language()),
+          duration: timeUntil(projection.limitAt),
+        }),
       };
     }
     return {
       warning: false,
-      text: `Enough until the reset: about ${Math.round(projection.percentageAtReset)}% by then`,
+      text: this.i18n.t('Enough until the reset: about {percentage}% by then', {
+        percentage: Math.round(projection.percentageAtReset),
+      }),
     };
   });
 
@@ -84,7 +98,8 @@ export class UsagePopover {
     }
     const perDay = this.window() === 'sevenDay';
     const value = perDay ? rate * 24 : rate;
-    return `${value >= 0 ? '+' : ''}${value.toFixed(1)}% per ${perDay ? 'day' : 'hour'}`;
+    const amount = `${value >= 0 ? '+' : ''}${value.toFixed(1)}`;
+    return this.i18n.t(perDay ? '{amount}% per day' : '{amount}% per hour', { amount });
   });
 
   protected readonly tokens = computed(() => {
@@ -137,14 +152,4 @@ export class UsagePopover {
 function millions(tokens: number): string {
   const value = tokens / TOKENS_PER_MILLION;
   return `${value < 10 ? value.toFixed(2) : value.toFixed(1)} M`;
-}
-
-function formatTime(value: string): string {
-  const date = new Date(value);
-  const sameDay = date.toDateString() === new Date().toDateString();
-  return date.toLocaleString(undefined, {
-    weekday: sameDay ? undefined : 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
 }

@@ -2,11 +2,12 @@ import { Component, ElementRef, inject, viewChild } from '@angular/core';
 import { PromptStore } from '@core/dialogs/prompt-store';
 import { DialogFrame } from '@shared/dialog-frame';
 import { Autofocus } from '@shared/autofocus';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 /** Asks the pending question of the prompt store. */
 @Component({
   selector: 'app-prompt-dialog',
-  imports: [DialogFrame, Autofocus],
+  imports: [TranslatePipe, DialogFrame, Autofocus],
   template: `
     @if (prompts.pending(); as pending) {
       <app-dialog-frame [title]="pending.title" [width]="440" (closed)="prompts.answer(undefined)">
@@ -18,7 +19,7 @@ import { Autofocus } from '@shared/autofocus';
           "
         >
           <label class="field">
-            <span class="field-label">{{ pending.label }}</span>
+            <span class="field-label">{{ pending.label | t }}</span>
             <input
               #field
               class="text-input monospace"
@@ -32,18 +33,20 @@ import { Autofocus } from '@shared/autofocus';
             <label class="option">
               <input #option type="checkbox" class="switch" />
               <span>
-                <span class="option-label">{{ promptOption.label }}</span>
+                <span class="option-label">{{ promptOption.label | t }}</span>
                 @if (promptOption.hint) {
-                  <span class="field-hint">{{ promptOption.hint }}</span>
+                  <span class="field-hint">{{ promptOption.hint | t }}</span>
                 }
               </span>
             </label>
           }
         </form>
         <ng-container dialog-footer>
-          <button type="button" class="button" (click)="prompts.answer(undefined)">Cancel</button>
+          <button type="button" class="button" (click)="prompts.answer(undefined)">
+            {{ 'Cancel' | t }}
+          </button>
           <button type="submit" form="prompt" class="button primary">
-            {{ pending.confirmLabel }}
+            {{ pending.confirmLabel | t }}
           </button>
         </ng-container>
       </app-dialog-frame>

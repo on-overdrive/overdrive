@@ -20,6 +20,7 @@ import { CodeEditor } from '@shared/code-editor';
 import { Icon } from '@shared/icon';
 import { IconButton } from '@shared/icon-button';
 import { SegmentedControl, type SegmentOption } from '@shared/segmented-control';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 const SAVE_DELAY_MILLISECONDS = 600;
 
@@ -31,18 +32,23 @@ const SCOPE_OPTIONS: SegmentOption<Scope>[] = [
 /** Edits one script: its name, where and in what it runs, and its code. Changes save on their own. */
 @Component({
   selector: 'app-script-editor',
-  imports: [CodeEditor, Icon, IconButton, SegmentedControl],
+  imports: [TranslatePipe, CodeEditor, Icon, IconButton, SegmentedControl],
   template: `
     <div class="row">
       <input
         class="text-input name"
-        aria-label="Script name"
-        placeholder="Start the API"
+        [attr.aria-label]="'Script name' | t"
+        [placeholder]="'Start the API' | t"
         [value]="name()"
         (input)="change({ name: $any($event.target).value })"
       />
-      <button type="button" class="button" title="Run in the workspace on screen" (click)="run()">
-        <app-icon name="play" [size]="12" /> Run
+      <button
+        type="button"
+        class="button"
+        [title]="'Run in the workspace on screen' | t"
+        (click)="run()"
+      >
+        <app-icon name="play" [size]="12" /> {{ 'Run' | t }}
       </button>
       <app-icon-button icon="trash" label="Delete the script" tone="danger" (pressed)="remove()" />
     </div>
@@ -61,7 +67,7 @@ const SCOPE_OPTIONS: SegmentOption<Scope>[] = [
         [checked]="!hideTerminal()"
         (change)="change({ hideTerminal: !$any($event.target).checked })"
       />
-      Show its terminal while it runs
+      {{ 'Show its terminal while it runs' | t }}
     </label>
     <div class="row">
       <button type="button" class="chip" (click)="chooseInterpreter($event)">
@@ -71,7 +77,7 @@ const SCOPE_OPTIONS: SegmentOption<Scope>[] = [
       </button>
       <input
         class="text-input monospace directory"
-        aria-label="Folder the script runs in"
+        [attr.aria-label]="'Folder the script runs in' | t"
         spellcheck="false"
         [placeholder]="
           scope() === 'global' ? 'Runs in your home folder' : 'Runs in the workspace on screen'
@@ -86,13 +92,14 @@ const SCOPE_OPTIONS: SegmentOption<Scope>[] = [
     }
     <app-code-editor
       class="code"
-      label="Script code"
+      [label]="'Script code' | t"
       [value]="content()"
       [language]="language()"
       (valueChange)="change({ content: $event })"
     />
     <p class="hint">
-      Run it from the scripts menu, or with <kbd>&gt;</kbd> in the command palette.
+      {{ 'Run it from the scripts menu, or with' | t }} <kbd>&gt;</kbd>
+      {{ 'in the command palette.' | t }}
     </p>
   `,
   styles: `

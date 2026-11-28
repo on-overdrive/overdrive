@@ -8,18 +8,19 @@ import { TasksStore } from '@core/workspace/tasks-store';
 import { issueKeyOf } from '@features/tasks/branch-naming';
 import { IconButton } from '@shared/icon-button';
 import { ContextUsage } from './context-usage';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 /** The controls of the task on screen, at the end of its tab bar. */
 @Component({
   selector: 'app-task-actions',
-  imports: [IconButton, ContextUsage],
+  imports: [TranslatePipe, IconButton, ContextUsage],
   template: `
     <app-context-usage [taskId]="task().id" />
     @if (issueKey(); as key) {
       <button
         type="button"
         class="issue"
-        [title]="'Open ' + key + ' in Jira'"
+        [title]="'Open {key} in Jira' | t: { key }"
         (click)="openIssue(key)"
       >
         {{ key }}

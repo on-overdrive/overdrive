@@ -3,6 +3,7 @@ import { Service as TasksService } from '@backend/features/tasks';
 import { ToastStore } from '@core/notifications/toast-store';
 import { onWindows } from '@core/runtime/desktop-host';
 import { CodeEditor } from '@shared/code-editor';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 /** Pause after the last key stroke before the hook is saved. */
 const SAVE_DELAY_MILLISECONDS = 600;
@@ -10,24 +11,24 @@ const SAVE_DELAY_MILLISECONDS = 600;
 /** The script run after a worktree is created, for one project or all of them. */
 @Component({
   selector: 'app-worktree-hook-card',
-  imports: [CodeEditor],
+  imports: [TranslatePipe, CodeEditor],
   template: `
     <header>
       <ng-content select="[hook-icon]" />
       <span class="title">{{ title() }}</span>
       @if (saved()) {
-        <span class="saved">Saved</span>
+        <span class="saved">{{ 'Saved' | t }}</span>
       }
     </header>
     <app-code-editor
-      [label]="'Worktree hook of ' + title()"
+      [label]="'Worktree hook of {scope}' | t: { scope: (title() | t) }"
       [language]="language"
       [value]="script()"
       (valueChange)="change($event)"
     />
     @if (repositoryScript(); as repositoryScript) {
       <p class="then">
-        Then <span class="monospace">overdrive.yaml</span> runs
+        {{ 'Then' | t }} <span class="monospace">overdrive.yaml</span> {{ 'runs' | t }}
         <code>{{ repositoryScript }}</code>
       </p>
     }

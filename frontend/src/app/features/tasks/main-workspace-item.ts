@@ -6,6 +6,7 @@ import { BranchGroupsStore } from '@core/workspace/branch-groups-store';
 import { BranchGroupBadge } from '@shared/branch-group-badge';
 import { StatusDot } from '@shared/status-dot';
 import { taskStatusLabel } from './task-status-label';
+import { I18nStore } from '@shared/i18n/i18n-store';
 
 /** The project folder itself in the sidebar, named after the branch it has checked out. */
 @Component({
@@ -90,6 +91,7 @@ export class MainWorkspaceItem {
   readonly selected = input(false);
   readonly chosen = output<void>();
   private readonly agents = inject(AgentsStore);
+  private readonly i18n = inject(I18nStore);
   protected readonly groups = inject(BranchGroupsStore);
   protected readonly group = computed(() => this.groups.linkedGroupOf(this.task()));
   protected readonly otherProjects = computed(() =>
@@ -101,6 +103,7 @@ export class MainWorkspaceItem {
   /** The branch is the title; the detail says it is the project folder itself. */
   protected readonly detail = computed(() => {
     const provider = this.task().providerIdentifier;
-    return provider ? `Project folder · ${this.agents.displayName(provider)}` : 'Project folder';
+    const folder = this.i18n.t('Project folder');
+    return provider ? `${folder} · ${this.agents.displayName(provider)}` : folder;
   });
 }

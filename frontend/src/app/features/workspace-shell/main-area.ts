@@ -6,11 +6,12 @@ import { WorkspaceActions } from '@features/projects/workspace-actions';
 import { TaskView } from '@features/task-view/task-view';
 import { EmptyState } from '@shared/empty-state';
 import { KeyboardHint } from '@shared/keyboard-hint';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 /** The center of the window: the selected task, or what to do next. */
 @Component({
   selector: 'app-main-area',
-  imports: [TaskView, EmptyState, KeyboardHint],
+  imports: [TranslatePipe, TaskView, EmptyState, KeyboardHint],
   template: `
     @if (tasks.selectedTask(); as task) {
       <!-- One view per task: its terminals belong to it alone. -->
@@ -30,7 +31,7 @@ import { KeyboardHint } from '@shared/keyboard-hint';
               class="button primary"
               (click)="actions.newTask(projects.projects()[0])"
             >
-              New task <app-keyboard-hint shortcut="Mod+N" />
+              {{ 'New task' | t }} <app-keyboard-hint shortcut="Mod+N" />
             </button>
           </app-empty-state>
         } @else {

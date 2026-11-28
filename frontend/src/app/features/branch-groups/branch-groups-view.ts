@@ -2,20 +2,21 @@ import { Component, computed, inject } from '@angular/core';
 import { BranchGroupsStore } from '@core/workspace/branch-groups-store';
 import { EmptyState } from '@shared/empty-state';
 import { BranchGroupCard } from './branch-group-card';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 /** The sidebar by change: each branch with its workspace in every project. */
 @Component({
   selector: 'app-branch-groups-view',
-  imports: [BranchGroupCard, EmptyState],
+  imports: [TranslatePipe, BranchGroupCard, EmptyState],
   template: `
     @if (acrossProjects().length > 0) {
-      <span class="section">Across projects</span>
+      <span class="section">{{ 'Across projects' | t }}</span>
       @for (group of acrossProjects(); track group.branch) {
         <app-branch-group-card [group]="group" />
       }
     }
     @if (singleProject().length > 0) {
-      <span class="section">One project</span>
+      <span class="section">{{ 'One project' | t }}</span>
       @for (group of singleProject(); track group.branch) {
         <app-branch-group-card [group]="group" />
       }

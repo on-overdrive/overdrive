@@ -2,18 +2,19 @@ import { Component, computed, inject, input } from '@angular/core';
 import { UsageStore } from '@core/workspace/usage-store';
 import { LayoutsStore } from '@features/layout/layouts-store';
 import { UsageMeter } from '@shared/usage-meter';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 const TOKENS_PER_THOUSAND = 1000;
 
 /** How much of its context window the agent of a task uses. */
 @Component({
   selector: 'app-context-usage',
-  imports: [UsageMeter],
+  imports: [TranslatePipe, UsageMeter],
   template: `
     @if (usage(); as usage) {
       @if (usage.contextUsedPercentage !== null && usage.contextUsedPercentage !== undefined) {
         <app-usage-meter
-          label="Context"
+          [label]="'Context' | t"
           [percentage]="usage.contextUsedPercentage"
           [detail]="detail()"
         />

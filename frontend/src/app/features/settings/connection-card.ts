@@ -1,9 +1,11 @@
-import { Component, computed, effect, input, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { Browser } from '@wailsio/runtime';
 import { onMacOS } from '@core/runtime/desktop-host';
 import { readFailure } from '@core/runtime/failure';
 import { Icon, type IconName } from '@shared/icon';
 import { IconButton } from '@shared/icon-button';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
+import { I18nStore } from '@shared/i18n/i18n-store';
 
 /** What a service is, and what its connection asks for besides a token. */
 export interface ConnectionFields {
@@ -47,7 +49,7 @@ type StatusKind = 'idle' | 'checking' | 'connected' | 'failed';
 /** A service in the settings: its connection state, and the form to change it. */
 @Component({
   selector: 'app-connection-card',
-  imports: [Icon, IconButton],
+  imports: [TranslatePipe, Icon, IconButton],
   templateUrl: './connection-card.html',
   styleUrl: './connection-card.css',
 })
@@ -55,6 +57,7 @@ export class ConnectionCard {
   readonly fields = input.required<ConnectionFields>();
   readonly state = input.required<ConnectionState>();
   readonly connector = input.required<Connector>();
+  private readonly i18n = inject(I18nStore);
 
   protected readonly siteUrl = signal('');
   protected readonly user = signal('');
@@ -88,28 +91,30 @@ export class ConnectionCard {
   protected readonly statusText = computed(() => {
     switch (this.statusKind()) {
       case 'checking':
-        return 'Checking…';
+        return this.i18n.t('Checking…');
       case 'connected':
-        return `Connected as ${this.account()}`;
+        return this.i18n.t('Connected as {account}', { account: this.account() });
       case 'failed':
-        return 'Connection failed';
+        return this.i18n.t('Connection failed');
       default:
-        return 'Not connected';
+        return this.i18n.t('Not connected');
     }
   });
   /** Where the connection comes from, when it is not a saved token. */
   protected readonly statusDetail = computed(() => {
     const state = this.state();
     return this.statusKind() === 'connected' && !state.hasToken && state.borrowedFrom
-      ? `Through the ${state.borrowedFrom} login`
+      ? this.i18n.t('Through the {source} login', { source: state.borrowedFrom })
       : '';
   });
   protected readonly tokenPlaceholder = computed(() => {
     const state = this.state();
     if (state.hasToken) {
-      return '•••••••• saved — type to replace';
+      return this.i18n.t('•••••••• saved — type to replace');
     }
-    return state.borrowedFrom ? `Optional, the ${state.borrowedFrom} login is used` : '';
+    return state.borrowedFrom
+      ? this.i18n.t('Optional, the {source} login is used', { source: state.borrowedFrom })
+      : '';
   });
 
   constructor() {
@@ -172,7 +177,11 @@ export class ConnectionCard {
     if (page) {
       void Browser.OpenURL(page);
     } else {
-      this.failure.set(`Enter the ${this.fields().siteLabel.toLowerCase()} first`);
+      this.failure.set(
+        this.i18n.t('Enter the {field} first', {
+          field: this.i18n.t(this.fields().siteLabel).toLowerCase(),
+        }),
+      );
     }
   }
 

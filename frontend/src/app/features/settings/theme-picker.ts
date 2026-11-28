@@ -6,6 +6,7 @@ import type { Appearance } from '@core/theme/theme-definition';
 import { ThemeStore } from '@core/theme/theme-store';
 import { Icon } from '@shared/icon';
 import { IconButton } from '@shared/icon-button';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 /** A theme as the picker shows it. */
 interface ThemeChoice {
@@ -24,17 +25,17 @@ const DEFAULT_THEMES: Record<Appearance, ThemeChoice> = {
 /** The bundled, user and plugin themes, with a preview of their colors. */
 @Component({
   selector: 'app-theme-picker',
-  imports: [Icon, IconButton],
+  imports: [TranslatePipe, Icon, IconButton],
   template: `
     <div class="heading">
-      <span class="field-label">Themes</span>
+      <span class="field-label">{{ 'Themes' | t }}</span>
       <app-icon-button icon="refresh" label="Reload the themes" (pressed)="loader.refresh()" />
     </div>
     @for (group of groups(); track group.appearance) {
       <div class="group">
         <span class="group-label">
           <app-icon [name]="group.appearance === 'dark' ? 'moon' : 'sun'" [size]="12" />
-          {{ group.label }}
+          {{ group.label | t }}
         </span>
         <div class="themes">
           @for (theme of group.themes; track theme.identifier) {
@@ -46,15 +47,18 @@ const DEFAULT_THEMES: Record<Appearance, ThemeChoice> = {
               <span class="swatch" [style.background]="theme.background">
                 <span [style.background]="theme.accent"></span>
               </span>
-              {{ theme.name }}
+              {{ theme.name | t }}
             </button>
           }
         </div>
       </div>
     }
     <p class="field-hint">
-      One theme for each appearance: switching between light and dark brings back the one chosen.
-      Drop a theme JSON file in <span class="monospace">{{ directory() }}</span>, then reload.
+      {{
+        'One theme for each appearance: switching between light and dark brings back the one chosen. Drop a theme JSON file in'
+          | t
+      }}
+      <span class="monospace">{{ directory() }}</span>{{ ', then reload.' | t }}
     </p>
   `,
   styles: `

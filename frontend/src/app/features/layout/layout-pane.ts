@@ -18,6 +18,7 @@ import { PaneDropZone } from './pane-drop-zone';
 import { LayoutDragStore } from './layout-drag-store';
 import type { DropEdge } from './drag-operations';
 import { TerminalStatesStore } from './terminal-states-store';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 /** A ring that fades out, drawn over the terminal, around a pane the user asked to see. */
 const REVEAL_FLASH: Keyframe[] = [
@@ -29,7 +30,7 @@ const REVEAL_FLASH_MILLISECONDS = 900;
 /** One pane of the layout: its header and its terminal. */
 @Component({
   selector: 'app-layout-pane',
-  imports: [PaneHeader, TerminalView, AgentLauncherOverlay, PaneDropZone],
+  imports: [TranslatePipe, PaneHeader, TerminalView, AgentLauncherOverlay, PaneDropZone],
   templateUrl: './layout-pane.html',
   styleUrl: './layout-pane.css',
   host: { '[class.focused]': 'focused()', '(focusin)': 'focus()', '(pointerdown)': 'focus()' },

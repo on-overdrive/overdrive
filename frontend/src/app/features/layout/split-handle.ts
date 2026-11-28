@@ -1,6 +1,7 @@
 import { Component, ElementRef, inject, input, output } from '@angular/core';
 import { SplitDirection } from '@backend/domain';
 import { ResizeHandle } from '@shared/resize-handle';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 /**
  * The boundary between two panes: a one pixel line holding the shared
@@ -9,10 +10,10 @@ import { ResizeHandle } from '@shared/resize-handle';
  */
 @Component({
   selector: 'app-split-handle',
-  imports: [ResizeHandle],
+  imports: [TranslatePipe, ResizeHandle],
   template: `<app-resize-handle
     [axis]="horizontal() ? 'horizontal' : 'vertical'"
-    label="Resize the panes"
+    [label]="'Resize the panes' | t"
     (moved)="move($event)"
     (reset)="reset.emit()"
   />`,

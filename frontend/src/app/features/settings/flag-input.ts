@@ -8,6 +8,7 @@ import {
   type ElementRef,
 } from '@angular/core';
 import type { Flag } from '@backend/features/agents';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 const MAXIMUM_SUGGESTIONS = 8;
 
@@ -24,6 +25,7 @@ interface Token {
  */
 @Component({
   selector: 'app-flag-input',
+  imports: [TranslatePipe],
   template: `
     <input
       #field
@@ -56,7 +58,7 @@ interface Token {
             @if (flag.value) {
               <span class="value monospace">{{ flag.value }}</span>
             }
-            <span class="description">{{ flag.description }}</span>
+            <span class="description">{{ flag.description | t }}</span>
           </li>
         }
       </ul>

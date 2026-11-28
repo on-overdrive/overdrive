@@ -2,11 +2,12 @@ import { Component, inject } from '@angular/core';
 import { ConfirmationStore } from '@core/dialogs/confirmation-store';
 import { DialogFrame } from '@shared/dialog-frame';
 import { Autofocus } from '@shared/autofocus';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 /** Asks the pending confirmation of the confirmation store. */
 @Component({
   selector: 'app-confirmation-dialog',
-  imports: [DialogFrame, Autofocus],
+  imports: [TranslatePipe, DialogFrame, Autofocus],
   template: `
     @if (confirmations.pending(); as pending) {
       <app-dialog-frame
@@ -14,11 +15,11 @@ import { Autofocus } from '@shared/autofocus';
         [width]="440"
         (closed)="confirmations.answer(false)"
       >
-        <p>{{ pending.message }}</p>
+        <p>{{ pending.message | t }}</p>
         <ng-container dialog-footer>
           @if (!pending.acknowledgeOnly) {
             <button type="button" class="button" (click)="confirmations.answer(false)">
-              Cancel
+              {{ 'Cancel' | t }}
             </button>
           }
           <button
@@ -29,7 +30,7 @@ import { Autofocus } from '@shared/autofocus';
             [class.primary]="pending.tone === 'primary'"
             (click)="confirmations.answer(true)"
           >
-            {{ pending.confirmLabel }}
+            {{ pending.confirmLabel | t }}
           </button>
         </ng-container>
       </app-dialog-frame>

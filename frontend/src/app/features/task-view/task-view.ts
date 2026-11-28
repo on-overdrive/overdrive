@@ -10,11 +10,20 @@ import { KeyboardHint } from '@shared/keyboard-hint';
 import { CreationProgress } from './creation-progress';
 import { TaskActions } from './task-actions';
 import { WorkspaceTabs } from './workspace-tabs';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 /** The selected workspace: its tabs, its controls and the panes of the tab on screen. */
 @Component({
   selector: 'app-task-view',
-  imports: [TaskActions, CreationProgress, WorkspaceTabs, LayoutTree, EmptyState, KeyboardHint],
+  imports: [
+    TranslatePipe,
+    TaskActions,
+    CreationProgress,
+    WorkspaceTabs,
+    LayoutTree,
+    EmptyState,
+    KeyboardHint,
+  ],
   template: `
     @if (progress(); as progress) {
       <app-creation-progress [progress]="progress" />
@@ -34,10 +43,10 @@ import { WorkspaceTabs } from './workspace-tabs';
         >
           <div class="actions">
             <button type="button" class="button" (click)="actions.newTerminal(task())">
-              New terminal <app-keyboard-hint shortcut="Mod+T" />
+              {{ 'New terminal' | t }} <app-keyboard-hint shortcut="Mod+T" />
             </button>
             <button type="button" class="button primary" (click)="actions.newAgent(task())">
-              New agent <app-keyboard-hint shortcut="Mod+N" />
+              {{ 'New agent' | t }} <app-keyboard-hint shortcut="Mod+N" />
             </button>
           </div>
         </app-empty-state>

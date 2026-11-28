@@ -1,5 +1,6 @@
 import { Component, input, output, signal } from '@angular/core';
 import type { CustomAgentDefinition } from '@backend/domain';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 /** Splits a command line on spaces, keeping quoted parts together. */
 export function splitCommandLine(commandLine: string): string[] {
@@ -10,19 +11,20 @@ export function splitCommandLine(commandLine: string): string[] {
 /** Edits one custom agent: name and launch and resume commands. */
 @Component({
   selector: 'app-custom-agent-editor',
+  imports: [TranslatePipe],
   template: `
     <form (submit)="$event.preventDefault(); submit()">
       <label class="field">
-        <span class="field-label">Name</span>
+        <span class="field-label">{{ 'Name' | t }}</span>
         <input
           class="text-input"
-          placeholder="Aider"
+          [placeholder]="'Aider' | t"
           [value]="name()"
           (input)="name.set($any($event.target).value)"
         />
       </label>
       <label class="field">
-        <span class="field-label">Command</span>
+        <span class="field-label">{{ 'Command' | t }}</span>
         <input
           class="text-input monospace"
           placeholder="aider --read {contextFile}"
@@ -34,22 +36,22 @@ export function splitCommandLine(commandLine: string): string[] {
         >
       </label>
       <label class="field">
-        <span class="field-label">Resume the last session (optional)</span>
+        <span class="field-label">{{ 'Resume the last session (optional)' | t }}</span>
         <input
           class="text-input monospace"
-          placeholder="aider --restore-chat-history"
+          [placeholder]="'aider --restore-chat-history' | t"
           [value]="resumeLast()"
           (input)="resumeLast.set($any($event.target).value)"
         />
       </label>
       <div class="actions">
-        <button type="button" class="button" (click)="cancelled.emit()">Cancel</button>
+        <button type="button" class="button" (click)="cancelled.emit()">{{ 'Cancel' | t }}</button>
         <button
           type="submit"
           class="button primary"
           [disabled]="!name().trim() || !command().trim()"
         >
-          Save
+          {{ 'Save' | t }}
         </button>
       </div>
     </form>

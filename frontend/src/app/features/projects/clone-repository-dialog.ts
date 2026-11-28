@@ -6,18 +6,19 @@ import { SelectionStore } from '@core/workspace/selection-store';
 import { DialogFrame } from '@shared/dialog-frame';
 import { WorkspaceActions } from './workspace-actions';
 import { Autofocus } from '@shared/autofocus';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 const PARENT_FOLDER_STORAGE_KEY = 'overdrive.clone-folder';
 
 /** Clones a repository into a folder and adds it as a project. */
 @Component({
   selector: 'app-clone-repository-dialog',
-  imports: [DialogFrame, Autofocus],
+  imports: [TranslatePipe, DialogFrame, Autofocus],
   template: `
     <app-dialog-frame title="Clone a repository" [width]="520" (closed)="close()">
       <form id="clone-repository" (submit)="$event.preventDefault(); clone()">
         <label class="field">
-          <span class="field-label">Repository address</span>
+          <span class="field-label">{{ 'Repository address' | t }}</span>
           <input
             class="text-input monospace"
             autofocus
@@ -27,27 +28,29 @@ const PARENT_FOLDER_STORAGE_KEY = 'overdrive.clone-folder';
           />
         </label>
         <div class="field">
-          <span class="field-label">Clone into</span>
+          <span class="field-label">{{ 'Clone into' | t }}</span>
           <div class="folder">
             <span class="monospace path">{{ parentFolder() || 'Choose a folder' }}</span>
-            <button type="button" class="button small" (click)="chooseFolder()">Choose…</button>
+            <button type="button" class="button small" (click)="chooseFolder()">
+              {{ 'Choose…' | t }}
+            </button>
           </div>
           @if (destination()) {
             <span class="field-hint"
-              >Creates <span class="monospace">{{ destination() }}</span></span
+              >{{ 'Creates' | t }} <span class="monospace">{{ destination() }}</span></span
             >
           }
         </div>
       </form>
       <ng-container dialog-footer>
-        <button type="button" class="button" (click)="close()">Cancel</button>
+        <button type="button" class="button" (click)="close()">{{ 'Cancel' | t }}</button>
         <button
           type="submit"
           form="clone-repository"
           class="button primary"
           [disabled]="!canClone()"
         >
-          {{ cloning() ? 'Cloning…' : 'Clone' }}
+          {{ (cloning() ? 'Cloning…' : 'Clone') | t }}
         </button>
       </ng-container>
     </app-dialog-frame>

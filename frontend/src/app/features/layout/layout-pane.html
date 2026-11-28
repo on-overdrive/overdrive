@@ -3,7 +3,7 @@
 }
 <app-pane-header
   draggable="true"
-  title="Drag to move the pane"
+  [title]="'Drag to move the pane' | t"
   (dragstart)="startDrag($event)"
   (dragend)="drags.end()"
   [role]="headerRole()"
@@ -40,7 +40,9 @@
     <div class="exited">
       <span>Process exited with code {{ state().exitCode }}</span>
       @if (isShell()) {
-        <button type="button" class="button small" (click)="restartShell()">Restart</button>
+        <button type="button" class="button small" (click)="restartShell()">
+          {{ 'Restart' | t }}
+        </button>
       }
     </div>
   }

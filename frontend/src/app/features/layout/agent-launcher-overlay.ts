@@ -1,20 +1,21 @@
 import { Component, input, output } from '@angular/core';
 import { Icon } from '@shared/icon';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 /** Shown over the agent pane when no agent runs: start fresh or resume. */
 @Component({
   selector: 'app-agent-launcher-overlay',
-  imports: [Icon],
+  imports: [TranslatePipe, Icon],
   template: `
     <div class="card">
-      <p class="title">{{ exited() ? 'The agent stopped' : 'The agent is not running' }}</p>
+      <p class="title">{{ (exited() ? 'The agent stopped' : 'The agent is not running') | t }}</p>
       @if (exited()) {
         <p class="muted">Exit code {{ exitCode() }}. Its output stays above.</p>
       }
       <div class="actions">
         @if (canResume()) {
           <button type="button" class="button primary" (click)="resumed.emit()">
-            <app-icon name="resume" [size]="14" /> Resume the last session
+            <app-icon name="resume" [size]="14" /> {{ 'Resume the last session' | t }}
           </button>
         }
         <button
@@ -23,7 +24,7 @@ import { Icon } from '@shared/icon';
           [class.primary]="!canResume()"
           (click)="started.emit()"
         >
-          <app-icon name="play" [size]="14" /> Start a new session
+          <app-icon name="play" [size]="14" /> {{ 'Start a new session' | t }}
         </button>
       </div>
     </div>
