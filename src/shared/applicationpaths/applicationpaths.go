@@ -66,6 +66,12 @@ func (paths Paths) RuntimeDirectory() string {
 	return filepath.Join(paths.Root, "runtime")
 }
 
+// CommandLineConnectionFile tells the command line how to reach the running
+// application.
+func (paths Paths) CommandLineConnectionFile() string {
+	return filepath.Join(paths.RuntimeDirectory(), "cli.json")
+}
+
 // ScriptsFile holds the user's global scripts.
 func (paths Paths) ScriptsFile() string {
 	return filepath.Join(paths.Root, "scripts.json")

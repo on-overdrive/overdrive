@@ -1,0 +1,148 @@
+// Package cli is the command line agents and scripts use to drive the running
+// application: projects, tasks and their worktrees, scheduled tasks and
+// worktree hooks. The `overdrive` process sends its arguments over the
+// loopback interface to the application, which runs the command and answers
+// with JSON. It reaches other features only through the interfaces declared
+// here, implemented in src/app.
+package cli
+
+import (
+	"time"
+
+	"github.com/overdrive-app/overdrive/src/domain"
+)
+
+// Projects lists and registers the projects.
+type Projects interface {
+	List() ([]domain.Project, error)
+	Add(path string) (domain.Project, error)
+}
+
+// Agent is an agent a task can run.
+type Agent struct {
+	Identifier     string `json:"identifier"`
+	DisplayName    string `json:"displayName"`
+	Installed      bool   `json:"installed"`
+	SupportsPrompt bool   `json:"supportsPrompt"`
+}
+
+// Agents tells which agents exist.
+type Agents interface {
+	List() []Agent
+	// Default is the agent new tasks start with, empty when the user chose
+	// none.
+	Default() string
+}
+
+// NewTask describes a task to create. StartPointKind is "base", "revision"
+// or "existingBranch".
+type NewTask struct {
+	ProjectID                string
+	Title                    string
+	ProviderIdentifier       string
+	ContextProfileIdentifier string
+	StartPointKind           string
+	StartPointValue          string
+	BranchName               string
+	Notes                    string
+	Prompt                   string
+	WithoutAgent             bool
+}
+
+// AgentStart describes the agent to run in an existing task.
+type AgentStart struct {
+	TaskID             string
+	ProviderIdentifier string
+	Prompt             string
+	Resume             bool
+}
+
+// Tasks drives the tasks and their worktrees.
+type Tasks interface {
+	List() ([]domain.Task, error)
+	Create(request NewTask) (domain.Task, error)
+	StartAgent(request AgentStart) error
+	// AgentRunning reports whether the first agent of the task runs.
+	AgentRunning(taskID string) bool
+	Stop(taskID string) error
+	Rename(taskID string, title string) (domain.Task, error)
+	// Delete removes a task and its worktree; without force, work that would
+	// be lost makes it fail.
+	Delete(taskID string, deleteBranch bool, force bool) error
+}
+
+// ListedWorktree is a worktree git knows in a repository.
+type ListedWorktree struct {
+	Path   string `json:"path"`
+	Head   string `json:"head"`
+	Branch string `json:"branch"`
+}
+
+// Branch is a branch a task can start from.
+type Branch struct {
+	Name   string `json:"name"`
+	Remote bool   `json:"remote"`
+}
+
+// Worktrees inspects the worktrees and branches of a repository.
+type Worktrees interface {
+	List(repositoryPath string) ([]ListedWorktree, error)
+	Branches(repositoryPath string) ([]Branch, error)
+}
+
+// Schedule is a task created later, once, daily or weekly.
+type Schedule struct {
+	ID                       string `json:"id"`
+	ProjectID                string `json:"projectId"`
+	Title                    string `json:"title"`
+	Prompt                   string `json:"prompt"`
+	ProviderIdentifier       string `json:"providerIdentifier"`
+	ContextProfileIdentifier string `json:"contextProfileIdentifier"`
+	// Recurrence is "once", "daily" or "weekly".
+	Recurrence string     `json:"recurrence"`
+	At         *time.Time `json:"at,omitempty"`
+	TimeOfDay  string     `json:"timeOfDay,omitempty"`
+	// Weekdays are the days of a weekly schedule, Sunday being 0.
+	Weekdays   []int      `json:"weekdays,omitempty"`
+	Enabled    bool       `json:"enabled"`
+	NextRunAt  *time.Time `json:"nextRunAt"`
+	LastRunAt  *time.Time `json:"lastRunAt"`
+	LastTaskID string     `json:"lastTaskId"`
+	LastError  string     `json:"lastError"`
+}
+
+// Schedules manages the scheduled tasks.
+type Schedules interface {
+	List() ([]Schedule, error)
+	// Save creates the schedule, when it has no identifier, or replaces it.
+	Save(schedule Schedule) (Schedule, error)
+	SetEnabled(id string, enabled bool) error
+	RunNow(id string) error
+	Delete(id string) error
+}
+
+// WorktreeHooks are the scripts run once a new worktree exists.
+type WorktreeHooks struct {
+	Global   string            `json:"global"`
+	Projects map[string]string `json:"projects"`
+	// RepositoryScripts come from the overdrive.yaml of each project.
+	RepositoryScripts map[string]string `json:"repositoryScripts"`
+}
+
+// Hooks reads and changes the worktree hooks.
+type Hooks interface {
+	WorktreeHooks() (WorktreeHooks, error)
+	// SetWorktreeHook sets the hook of a project, or of every project when the
+	// project identifier is empty; an empty script removes it.
+	SetWorktreeHook(projectID string, script string) error
+}
+
+// Ports are the parts of the application the commands drive.
+type Ports struct {
+	Projects  Projects
+	Agents    Agents
+	Tasks     Tasks
+	Worktrees Worktrees
+	Schedules Schedules
+	Hooks     Hooks
+}

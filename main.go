@@ -22,6 +22,11 @@ func main() {
 		return
 	}
 
+	// `overdrive <command> <action>` drives the running application.
+	if len(os.Args) > 1 && app.IsCommandLine(os.Args[1]) {
+		os.Exit(app.RunCommandLine(os.Args[1:]))
+	}
+
 	if err := app.Run(frontendAssets); err != nil {
 		log.Fatal(err)
 	}

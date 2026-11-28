@@ -1,7 +1,8 @@
 import { computed, Injectable, signal } from '@angular/core';
-import type { Project } from '@backend/domain';
+import type { Project, ProjectEvent } from '@backend/domain';
 import { Service as ProjectsService } from '@backend/features/projects';
 import { inDesktopHost } from '@core/runtime/desktop-host';
+import { onRuntimeEvent } from '@core/runtime/runtime-events';
 
 /** The registered repositories. */
 @Injectable({ providedIn: 'root' })
@@ -15,6 +16,8 @@ export class ProjectsStore {
 
   constructor() {
     void this.refresh();
+    // Projects are also added from the command line.
+    onRuntimeEvent<ProjectEvent>('project:added', () => void this.refresh());
   }
 
   async refresh(): Promise<void> {

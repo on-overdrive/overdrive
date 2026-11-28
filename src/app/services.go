@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"log/slog"
 	"os"
 	"sync"
 	"unsafe"
@@ -14,6 +15,7 @@ import (
 	"github.com/overdrive-app/overdrive/src/features/agents/codex"
 	"github.com/overdrive-app/overdrive/src/features/agents/customcommand"
 	"github.com/overdrive-app/overdrive/src/features/agents/opencode"
+	"github.com/overdrive-app/overdrive/src/features/cli"
 	"github.com/overdrive-app/overdrive/src/features/contexts"
 	"github.com/overdrive-app/overdrive/src/features/diffs"
 	"github.com/overdrive-app/overdrive/src/features/editors"
@@ -62,6 +64,7 @@ type services struct {
 	agentRegistry    *agents.Registry
 	profiles         *contexts.ProfileRepository
 	changeWatcher    *diffs.ChangeWatcher
+	commandServer    *cli.Server
 
 	Terminals     *terminals.Service
 	Projects      *projects.Service
@@ -97,6 +100,7 @@ func newServices() (*services, error) {
 	// Agents installed through version managers are only on the PATH of the
 	// user's login shell.
 	executablelookup.LoadLoginShellPath(context.Background())
+	exposeCommandLine(hookExecutable())
 	return newServicesAt(paths)
 }
 
@@ -221,6 +225,7 @@ func newServicesAt(paths applicationpaths.Paths) (*services, error) {
 		Reviews: reviews.NewService(settingsRepository, secrets.NewStore(paths.Root), projectIdentifiers{repository: projectRepository}, bus),
 	}
 	featureServices.WindowChrome = windowchrome.NewService(featureServices.nativeWindow)
+	featureServices.commandServer = cli.NewServer(commandLinePorts(featureServices), paths.CommandLineConnectionFile())
 	return featureServices, nil
 }
 
@@ -238,6 +243,10 @@ func (featureServices *services) start(ctx context.Context) error {
 		return err
 	}
 	featureServices.orchestrator.ResumeRememberedAgents()
+	// The command line is optional: a failure leaves the rest working.
+	if err := featureServices.commandServer.Start(); err != nil {
+		slog.Error("starting the command line server", "error", err)
+	}
 	// The context ends when the application quits.
 	go featureServices.orchestrator.WatchBranches(ctx)
 	go reviews.WatchBoard(ctx, featureServices.Reviews)
@@ -253,6 +262,7 @@ func (featureServices *services) shutdown() {
 }
 
 func (featureServices *services) stop() {
+	featureServices.commandServer.Stop()
 	_ = featureServices.orchestrator.RememberRunningAgents()
 	featureServices.orchestrator.InterruptRunningSessions()
 	featureServices.terminalManager.Shutdown()
