@@ -27,6 +27,7 @@ import { WorkspaceTabs } from './workspace-tabs';
         <app-layout-tree [task]="task()" [node]="root" />
       } @else {
         <app-empty-state
+          class="panel"
           icon="terminal"
           title="No tab open"
           description="Open a terminal or start an agent in this workspace."
@@ -56,6 +57,12 @@ import { WorkspaceTabs } from './workspace-tabs';
       flex: 1;
       min-height: 0;
       padding: 0 var(--space-3) var(--space-3);
+    }
+    /* Without tabs, the message sits on a surface like the terminals. */
+    .panel {
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      background: var(--color-surface);
     }
     .actions {
       display: flex;

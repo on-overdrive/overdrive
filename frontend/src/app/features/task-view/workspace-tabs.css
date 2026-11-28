@@ -7,6 +7,10 @@
   background: var(--color-window);
 }
 
+:host(.empty) {
+  display: none;
+}
+
 .tabs {
   display: flex;
   flex: 0 1 auto;
