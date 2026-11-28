@@ -16,15 +16,14 @@ import type { Description } from '@backend/features/plugins';
         <span class="contributions">{{ contributions() }}</span>
       }
     </div>
-    <label class="switch">
-      <input
-        type="checkbox"
-        [checked]="plugin().enabled"
-        [disabled]="!!plugin().error"
-        (change)="toggled.emit($any($event.target).checked)"
-      />
-      Enabled
-    </label>
+    <input
+      type="checkbox"
+      class="switch"
+      [attr.aria-label]="'Enable ' + plugin().name"
+      [checked]="plugin().enabled"
+      [disabled]="!!plugin().error"
+      (change)="toggled.emit($any($event.target).checked)"
+    />
   `,
   styles: `
     :host {
@@ -52,13 +51,6 @@ import type { Description } from '@backend/features/plugins';
     }
     .error {
       color: var(--color-danger);
-      font-size: var(--text-sm);
-    }
-    .switch {
-      display: flex;
-      align-items: center;
-      gap: var(--space-3);
-      color: var(--color-text-muted);
       font-size: var(--text-sm);
     }
   `,

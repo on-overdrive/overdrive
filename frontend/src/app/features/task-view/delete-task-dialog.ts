@@ -21,6 +21,7 @@ import { DialogFrame } from '@shared/dialog-frame';
         <label class="checkbox">
           <input
             type="checkbox"
+            class="switch"
             [checked]="deleteBranch()"
             (change)="deleteBranch.set($any($event.target).checked)"
           />

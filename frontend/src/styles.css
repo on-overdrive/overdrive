@@ -369,3 +369,8 @@ textarea {
 .switch:checked::after {
   transform: translateX(12px);
 }
+
+.switch:disabled {
+  cursor: default;
+  opacity: 0.5;
+}

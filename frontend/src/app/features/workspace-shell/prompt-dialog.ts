@@ -30,7 +30,7 @@ import { Autofocus } from '@shared/autofocus';
           </label>
           @if (pending.option; as promptOption) {
             <label class="option">
-              <input #option type="checkbox" />
+              <input #option type="checkbox" class="switch" />
               <span>
                 <span class="option-label">{{ promptOption.label }}</span>
                 @if (promptOption.hint) {
@@ -61,7 +61,7 @@ import { Autofocus } from '@shared/autofocus';
       gap: var(--space-4);
     }
     .option input {
-      margin-top: 3px;
+      margin-top: 1px;
     }
     .option > span {
       display: flex;

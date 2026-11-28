@@ -23,7 +23,12 @@
 </div>
 <div class="row">
   <label class="draft">
-    <input type="checkbox" [checked]="draft()" (change)="draft.set($any($event.target).checked)" />
+    <input
+      type="checkbox"
+      class="switch"
+      [checked]="draft()"
+      (change)="draft.set($any($event.target).checked)"
+    />
     Draft
   </label>
   <span class="spacer"></span>
