@@ -42,6 +42,11 @@ type Orchestrator struct {
 	// detectedAgents maps a shell to the agent the user started in it.
 	detectedAgents map[string]string
 	taskLocks      map[string]*sync.Mutex
+
+	// rememberMutex orders the writes of the list of running agents.
+	rememberMutex sync.Mutex
+	// quitting freezes that list while the application stops.
+	quitting bool
 }
 
 // NewOrchestrator returns an orchestrator using the dependencies.

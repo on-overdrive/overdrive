@@ -503,6 +503,36 @@ func TestSeveralAgentsShareATaskAndItsStatus(t *testing.T) {
 	}
 }
 
+// A killed or crashed application notes nothing on its way out.
+func TestAgentsResumeAfterTheApplicationIsKilled(t *testing.T) {
+	environment := newTestEnvironment(t, domain.ProjectConfiguration{})
+	if err := environment.orchestrator.SetAutoResume(true); err != nil {
+		t.Fatal(err)
+	}
+	task, _ := environment.orchestrator.Create(CreateRequest{ProjectID: "project", Title: "Survive", ProviderIdentifier: "claude-code"})
+	agent := domain.AgentTerminalID(task.ID)
+	waitFor(t, func() bool {
+		value, _, _ := environment.orchestrator.dependencies.Settings.Get(agentsAtShutdownSettings)
+		return strings.Contains(value, agent)
+	})
+
+	// The process disappears: its terminals die and nothing else runs.
+	_ = environment.terminals.Close(agent)
+	restarted := NewOrchestrator(environment.orchestrator.dependencies)
+	restarted.ResumeRememberedAgents()
+	if !environment.terminals.IsRunning(agent) {
+		t.Fatal("the agent did not resume")
+	}
+
+	// An agent that ended is not resumed.
+	_ = environment.terminals.Close(agent)
+	restarted.ObserveExit(agent, task.ID, 0)
+	NewOrchestrator(environment.orchestrator.dependencies).ResumeRememberedAgents()
+	if environment.terminals.IsRunning(agent) {
+		t.Fatal("an agent that had ended resumed")
+	}
+}
+
 func TestRememberedAgentsResumeOnlyWhenTheOptionIsOn(t *testing.T) {
 	environment := newTestEnvironment(t, domain.ProjectConfiguration{})
 	task, _ := environment.orchestrator.Create(CreateRequest{ProjectID: "project", Title: "Resume me", ProviderIdentifier: "claude-code"})

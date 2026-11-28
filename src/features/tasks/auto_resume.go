@@ -2,6 +2,7 @@ package tasks
 
 import (
 	"encoding/json"
+	"log/slog"
 	"sort"
 )
 
@@ -11,7 +12,7 @@ const (
 	agentsAtShutdownSettings = "agents.runningAtShutdown"
 )
 
-// rememberedAgent is an agent that ran when the application quit.
+// rememberedAgent is an agent that ran when the application stopped.
 type rememberedAgent struct {
 	TaskID             string `json:"taskId"`
 	TerminalID         string `json:"terminalId"`
@@ -35,8 +36,31 @@ func (orchestrator *Orchestrator) SetAutoResume(enabled bool) error {
 }
 
 // RememberRunningAgents notes the agents still running, before the
-// application stops their terminals.
+// application stops their terminals. The list is then kept as it is, so the
+// exits that stopping causes do not empty it.
 func (orchestrator *Orchestrator) RememberRunningAgents() error {
+	orchestrator.rememberMutex.Lock()
+	defer orchestrator.rememberMutex.Unlock()
+	orchestrator.quitting = true
+	return orchestrator.saveRunningAgents()
+}
+
+// noteRunningAgents keeps the list up to date as agents start and end: an
+// application that is killed or crashes notes nothing on its way out.
+func (orchestrator *Orchestrator) noteRunningAgents() {
+	orchestrator.rememberMutex.Lock()
+	defer orchestrator.rememberMutex.Unlock()
+	if orchestrator.quitting {
+		return
+	}
+	if err := orchestrator.saveRunningAgents(); err != nil {
+		slog.Error("noting the running agents", "error", err)
+	}
+}
+
+// saveRunningAgents stores the running agents; rememberMutex is held, so an
+// older list never replaces a newer one.
+func (orchestrator *Orchestrator) saveRunningAgents() error {
 	orchestrator.mutex.Lock()
 	agents := make([]rememberedAgent, 0, len(orchestrator.runningAgents))
 	for terminalID, agent := range orchestrator.runningAgents {
@@ -53,8 +77,8 @@ func (orchestrator *Orchestrator) RememberRunningAgents() error {
 }
 
 // ResumeRememberedAgents resumes, when the option is on, the agents that ran
-// when the application quit, each in its own terminal. The list is cleared
-// either way, so agents never resume twice.
+// when the application stopped, each in its own terminal. It runs once, at
+// launch, and clears the list either way; the resumed agents are noted again.
 func (orchestrator *Orchestrator) ResumeRememberedAgents() {
 	value, found, err := orchestrator.dependencies.Settings.Get(agentsAtShutdownSettings)
 	if err != nil || !found || value == "" {

@@ -162,6 +162,7 @@ func (orchestrator *Orchestrator) StartAgent(request AgentStartRequest) error {
 	orchestrator.mutex.Lock()
 	orchestrator.runningAgents[terminalID] = runningAgent{taskID: task.ID, sessionID: session.ID, providerIdentifier: providerIdentifier}
 	orchestrator.mutex.Unlock()
+	orchestrator.noteRunningAgents()
 	orchestrator.SetAgentStatus(task.ID, terminalID, domain.TaskStatusIdle)
 	orchestrator.publishSession(task.ID)
 
@@ -325,6 +326,7 @@ func (orchestrator *Orchestrator) ObserveExit(terminalID string, taskID string, 
 	sessionID := orchestrator.runningAgents[terminalID].sessionID
 	delete(orchestrator.runningAgents, terminalID)
 	orchestrator.mutex.Unlock()
+	orchestrator.noteRunningAgents()
 
 	stopped := exitCode == stoppedExitCode
 	if sessionID != "" {
