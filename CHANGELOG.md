@@ -14,6 +14,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the base branch and gives the agent your prompt. It runs only while the
   application is open; a missed run happens once when it is back. Custom
   agents can be scheduled when their command has `{prompt}`.
+- A command line for agents and scripts, `overdrive help`: add projects,
+  create worktrees and tasks, start and stop agents, manage scheduled tasks
+  and worktree hooks while the application runs.
+
+### Changed
+
+- A new application icon.
+- A working agent shows a spinner instead of a flashing dot.
+- The time left on a prompt cache shows only from 55 minutes down.
+- A click beside a dialog no longer closes it; Escape and the close button
+  do. Ctrl+S, or Command+S, saves dialogs and settings forms.
+
+### Fixed
+
+- Agents resume on launch, when the option is on, even after the application
+  was killed or crashed, as when a development build restarts it.
 
 ## [0.1.0] - 2026-11-28
 

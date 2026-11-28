@@ -1,4 +1,16 @@
-# overdrive
+<h1 align="center">Overdrive 🚀</h1>
+
+<p align="center">
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue"></a>
+  <a href="https://github.com/on-overdrive/overdrive-app/actions/workflows/continuous-integration.yml"><img alt="Continuous integration" src="https://github.com/on-overdrive/overdrive-app/actions/workflows/continuous-integration.yml/badge.svg?branch=main"></a>
+  <img alt="macOS" src="https://img.shields.io/badge/macOS-supported-000000?logo=apple&logoColor=white">
+  <img alt="Linux" src="https://img.shields.io/badge/Linux-supported-FCC624?logo=linux&logoColor=black">
+  <img alt="Windows" src="https://img.shields.io/badge/Windows-supported-0078D4">
+</p>
+
+<p align="center">
+  <img alt="Overdrive: the projects and their tasks in the sidebar, next to a Claude Code agent showing its changes" src="docs/assets/overdrive.png">
+</p>
 
 A lightweight, local-first desktop cockpit for coding agents.
 
@@ -27,12 +39,18 @@ when an agent asks a question or finishes.
   discarding by file or hunk, commits and pushes.
 - **Session resume**: each task resumes its last agent conversation, even
   after a restart.
+- **Command line**: agents create worktrees, start tasks, schedule them and
+  change worktree hooks ([command line](docs/command-line.md)).
 - **Notifications**: native notifications when an agent asks a question,
   finishes its turn or fails.
 - **Keyboard**: a command palette (`Cmd+K`) and shortcuts for tasks, panes and
   panels.
 - **Themes and plugins**: light, dark, bundled and user themes, and
   declarative plugins ([themes and plugins](docs/plugins.md)).
+
+<p align="center">
+  <img alt="An agent, a shell under it, and the source control panel with the checks of the branch" src="docs/assets/overdrive-2.png">
+</p>
 
 ## Install
 
