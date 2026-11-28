@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { Service as SourceControlService } from '@backend/features/sourcecontrol';
 import { ConfirmationStore } from '@core/dialogs/confirmation-store';
+import { ReviewsStore } from '@core/integrations/reviews-store';
 import { ToastStore } from '@core/notifications/toast-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { WorktreeChangesStore } from '@core/workspace/worktree-changes-store';
@@ -13,6 +14,7 @@ export class SourceControlActions {
   private readonly changes = inject(WorktreeChangesStore);
   private readonly confirmations = inject(ConfirmationStore);
   private readonly toasts = inject(ToastStore);
+  private readonly reviews = inject(ReviewsStore);
 
   async stageFiles(paths: string[]): Promise<void> {
     await this.run((worktree) => SourceControlService.StageFiles(worktree, paths));
@@ -69,11 +71,17 @@ export class SourceControlActions {
     });
   }
 
-  async push(): Promise<void> {
-    await this.run(async (worktree) => {
+  /** Pushes the branch, then reads its pull request and builds again. */
+  async push(): Promise<boolean> {
+    const task = this.tasks.selectedTask();
+    const pushed = await this.run(async (worktree) => {
       await SourceControlService.Push(worktree);
       this.toasts.show('Pushed', 'success');
     });
+    if (pushed && task) {
+      void this.reviews.load(task);
+    }
+    return pushed;
   }
 
   private async run(operation: (worktreePath: string) => Promise<unknown>): Promise<boolean> {
