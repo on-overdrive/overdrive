@@ -14,6 +14,8 @@ import { OpenBranchDialog } from '@features/tasks/open-branch-dialog';
 import { NewAgentDialog } from '@features/tasks/new-agent-dialog';
 import { CloneRepositoryDialog } from '@features/projects/clone-repository-dialog';
 import { DeleteTaskDialog } from '@features/task-view/delete-task-dialog';
+import { UpdateDialog } from '@features/updates/update-dialog';
+import { UpdateStore } from '@core/updates/update-store';
 import { ProjectAvatarDialog } from '@features/projects/project-avatar-dialog';
 import type { NotificationOpenedEvent } from '@backend/domain';
 import { onRuntimeEvent } from '@core/runtime/runtime-events';
@@ -57,6 +59,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
     ContextMenu,
     DeleteTaskDialog,
     ProjectAvatarDialog,
+    UpdateDialog,
   ],
   templateUrl: './workspace-shell.html',
   styleUrl: './workspace-shell.css',
@@ -71,6 +74,7 @@ export class WorkspaceShell {
   protected readonly panels = inject(PanelsStore);
   protected readonly selection = inject(SelectionStore);
   protected readonly globalRuns = inject(GlobalRunsStore);
+  protected readonly updates = inject(UpdateStore);
   private readonly tasks = inject(TasksStore);
 
   constructor() {
@@ -79,6 +83,7 @@ export class WorkspaceShell {
     inject(AttentionReporter);
     // Fetches the remotes every few minutes from launch.
     inject(FetchStore);
+    this.updates.start();
     inject(WorkspaceCommands).register();
 
     // A click on a notification goes to the agent that raised it.

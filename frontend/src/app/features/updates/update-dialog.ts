@@ -1,0 +1,123 @@
+import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { TaskStatus } from '@backend/domain';
+import { UpdateStore } from '@core/updates/update-store';
+import { TasksStore } from '@core/workspace/tasks-store';
+import { I18nStore } from '@shared/i18n/i18n-store';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
+import { DialogFrame } from '@shared/dialog-frame';
+import { Icon } from '@shared/icon';
+import { formatBytes } from '@shared/inline-markdown';
+import { KeyboardHint } from '@shared/keyboard-hint';
+import { formatVersion } from '@shared/version-label';
+import { ReleaseChanges } from './release-changes';
+
+const PERCENT = 100;
+/** Statuses of an agent in the middle of its work, which a restart would cut. */
+const WORKING_STATUSES: ReadonlySet<TaskStatus> = new Set([
+  TaskStatus.TaskStatusCreating,
+  TaskStatus.TaskStatusRunning,
+  TaskStatus.TaskStatusWaitingForInput,
+]);
+
+/**
+ * Asks before installing an update, shows what changed since the running
+ * version, follows the download and offers the restart. A restart never cuts
+ * a running session: it waits for the agents and scripts to finish, unless
+ * the user holds Shift to restart anyway.
+ */
+@Component({
+  selector: 'app-update-dialog',
+  imports: [TranslatePipe, DialogFrame, Icon, KeyboardHint, ReleaseChanges],
+  host: {
+    '(document:keydown)': 'shiftHeld.set($event.shiftKey)',
+    '(document:keyup)': 'shiftHeld.set($event.shiftKey)',
+    '(window:blur)': 'shiftHeld.set(false)',
+  },
+  templateUrl: './update-dialog.html',
+  styleUrl: './update-dialog.css',
+})
+export class UpdateDialog {
+  /** Scripts running outside of the workspaces, which a restart would stop. */
+  readonly runningScripts = input(0);
+
+  protected readonly updates = inject(UpdateStore);
+  private readonly tasks = inject(TasksStore);
+  private readonly i18n = inject(I18nStore);
+  protected readonly shiftHeld = signal(false);
+
+  protected readonly workingAgents = computed(
+    () => this.tasks.tasks().filter((task) => WORKING_STATUSES.has(task.status)).length,
+  );
+  /** The sessions a restart would interrupt. */
+  protected readonly runningSessions = computed(() => this.workingAgents() + this.runningScripts());
+  protected readonly currentLabel = computed(() => formatVersion(this.updates.currentVersion()));
+  protected readonly releaseLabel = computed(() => formatVersion(this.updates.release()?.version));
+  protected readonly title = computed(() => {
+    const values = { version: this.releaseLabel(), current: this.currentLabel() };
+    switch (this.updates.phase()) {
+      case 'checking':
+        return this.i18n.t('Checking for updates…');
+      case 'up-to-date':
+        return this.i18n.t('overdrive is up to date');
+      case 'check-failed':
+        return this.i18n.t('Could not check for updates');
+      case 'downloading':
+        return this.i18n.t('Downloading overdrive {version}…', values);
+      case 'installing':
+        return this.i18n.t('Installing overdrive {version}…', values);
+      case 'ready':
+        return this.i18n.t('overdrive {version} is ready', values);
+      case 'restarting':
+        return this.i18n.t('Restarting…');
+      case 'install-failed':
+        return this.i18n.t('The update could not be installed');
+      default:
+        return this.i18n.t('overdrive {version} is available', values);
+    }
+  });
+  protected readonly details = computed(() => {
+    const release = this.updates.release();
+    const parts = [this.i18n.t('You are running {version}.', { version: this.currentLabel() })];
+    if (release?.publishedAt) {
+      const date = new Date(release.publishedAt).toLocaleDateString(this.i18n.language(), {
+        dateStyle: 'medium',
+      });
+      parts.push(this.i18n.t('Released {date}.', { date }));
+    }
+    if (release && release.size > 0 && !this.updates.installBlocker()) {
+      parts.push(this.i18n.t('{size} to download.', { size: formatBytes(release.size) }));
+    }
+    return parts.join(' ');
+  });
+  protected readonly percent = computed(() => {
+    const progress = this.updates.progress();
+    if (!progress || progress.total <= 0) {
+      return null;
+    }
+    return Math.min(PERCENT, Math.round((progress.written / progress.total) * PERCENT));
+  });
+  protected readonly changes = computed(() => this.updates.release()?.changes ?? []);
+
+  constructor() {
+    // The restart the user deferred happens once the last session ends.
+    effect(() => {
+      if (
+        this.updates.restartWhenIdle() &&
+        this.updates.phase() === 'ready' &&
+        this.runningSessions() === 0
+      ) {
+        untracked(() => void this.updates.restart());
+      }
+    });
+  }
+
+  /** Restarts now when nothing runs, or with Shift; otherwise once the sessions end. */
+  protected restart(): void {
+    if (this.runningSessions() === 0 || this.shiftHeld()) {
+      void this.updates.restart();
+      return;
+    }
+    this.updates.restartWhenIdle.set(true);
+    this.updates.closeDialog();
+  }
+}

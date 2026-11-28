@@ -2,6 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { SplitDirection } from '@backend/domain';
 import { CommandRegistry } from '@core/shortcuts/command-registry';
 import { ThemeStore } from '@core/theme/theme-store';
+import { UpdateStore } from '@core/updates/update-store';
 import { PanelsStore } from '@core/workspace/panels-store';
 import { ProjectsStore } from '@core/workspace/projects-store';
 import { SelectionStore } from '@core/workspace/selection-store';
@@ -20,6 +21,7 @@ export class WorkspaceCommands {
   private readonly layouts = inject(LayoutsStore);
   private readonly themeStore = inject(ThemeStore);
   private readonly actions = inject(WorkspaceActions);
+  private readonly updates = inject(UpdateStore);
 
   /** The workspace on screen, or the main workspace of the first project. */
   private targetWorkspace() {
@@ -65,6 +67,13 @@ export class WorkspaceCommands {
         icon: 'settings',
         shortcut: 'Mod+,',
         run: () => this.panels.openSettings(),
+      },
+      {
+        identifier: 'updates.check',
+        title: 'Check for updates',
+        group: 'General',
+        icon: 'refresh',
+        run: () => void this.updates.check(),
       },
       {
         identifier: 'appearance.cycle',

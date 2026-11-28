@@ -53,6 +53,7 @@ func Run(frontendAssets embed.FS) error {
 			application.NewService(featureServices.Scripts),
 			application.NewService(featureServices.Reviews),
 			application.NewService(featureServices.Editors),
+			application.NewService(featureServices.Updates),
 		},
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(frontendAssets),
@@ -78,6 +79,9 @@ func Run(frontendAssets embed.FS) error {
 		URL: "/",
 	}
 
+	if err := configureUpdates(instance, featureServices.Updates); err != nil {
+		return err
+	}
 	forwardEventsToFrontend(featureServices.bus, instance)
 	window := instance.Window.NewWithOptions(windowOptions)
 	featureServices.mainWindow = window
