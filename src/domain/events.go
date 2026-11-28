@@ -22,6 +22,7 @@ const (
 	EventScriptFailed             = "script:failed"
 	EventPullRequestBoardRead     = "pullrequests:board-read"
 	EventPullRequestChanged       = "pullrequests:changed"
+	EventSchedulesChanged         = "schedules:changed"
 )
 
 // TerminalOutputEvent carries a chunk of terminal output encoded in base64,
@@ -118,6 +119,10 @@ type ScriptFailedEvent struct {
 	Name       string `json:"name"`
 	ExitCode   int    `json:"exitCode"`
 }
+
+// SchedulesChangedEvent tells that a scheduled task was saved, deleted or
+// run.
+type SchedulesChangedEvent struct{}
 
 // ThemesChangedEvent tells that the list of themes changed.
 type ThemesChangedEvent struct{}

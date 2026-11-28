@@ -20,6 +20,7 @@ declare module "@wailsio/runtime" {
             "project:removing": domain$0.ProjectEvent;
             "pullrequests:board-read": domain$0.PullRequestBoardReadEvent;
             "pullrequests:changed": domain$0.PullRequestChangedEvent;
+            "schedules:changed": domain$0.SchedulesChangedEvent;
             "script:failed": domain$0.ScriptFailedEvent;
             "session:changed": domain$0.AgentSessionChangedEvent;
             "task:changed": domain$0.Task;

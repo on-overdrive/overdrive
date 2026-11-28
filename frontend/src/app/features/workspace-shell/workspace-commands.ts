@@ -72,6 +72,13 @@ export class WorkspaceCommands {
         run: () => this.panels.toggleBoard(),
       },
       {
+        identifier: 'schedules.open',
+        title: 'Scheduled tasks',
+        group: 'Tasks',
+        icon: 'clock',
+        run: () => this.panels.schedulesOpen.set(true),
+      },
+      {
         identifier: 'settings.open',
         title: 'Open the settings',
         group: 'General',

@@ -69,6 +69,9 @@ type CreateRequest struct {
 	// WithoutAgent opens the worktree with a shell instead of starting the
 	// agent, for a branch the user opens to look at or to work on by hand.
 	WithoutAgent bool `json:"withoutAgent"`
+	// Prompt is the first instruction given to the agent, which then works
+	// without waiting for the user.
+	Prompt string `json:"prompt"`
 }
 
 // Create records the task and prepares it in the background: worktree,
@@ -175,7 +178,8 @@ func (orchestrator *Orchestrator) prepare(task domain.Task, project domain.Proje
 
 	orchestrator.reportProgress(task.ID, domain.WorktreeCreationStepStartingAgent, "Starting the agent")
 	orchestrator.SetStatus(task.ID, domain.TaskStatusIdle)
-	if err := orchestrator.Start(task.ID); err != nil {
+	start := AgentStartRequest{TaskID: task.ID, TerminalID: domain.AgentTerminalID(task.ID), Prompt: request.Prompt}
+	if err := orchestrator.StartAgent(start); err != nil {
 		fail("Could not start the agent", err)
 		return
 	}

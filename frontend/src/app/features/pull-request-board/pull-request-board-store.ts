@@ -155,6 +155,7 @@ export class PullRequestBoardStore {
       issueDescription: '',
       pinnedFiles: [],
       withoutAgent: true,
+      prompt: '',
     });
     this.panels.closeBoard();
   }
@@ -172,6 +173,7 @@ export class PullRequestBoardStore {
       issueDescription: '',
       pinnedFiles: [],
       withoutAgent: false,
+      prompt: '',
     });
     this.panels.closeBoard();
   }

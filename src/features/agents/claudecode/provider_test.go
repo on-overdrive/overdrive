@@ -79,3 +79,14 @@ func TestResumeStartsAgainASessionNeverSaved(t *testing.T) {
 		t.Fatalf("arguments = %q, want a new session", launch.Arguments)
 	}
 }
+
+func TestLaunchEndsWithThePrompt(t *testing.T) {
+	launch, err := New().Launch(agents.LaunchRequest{Prompt: "-fix the build", ExtraArguments: []string{"--add-dir", "/tmp"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	tail := launch.Arguments[len(launch.Arguments)-2:]
+	if tail[0] != "--" || tail[1] != "-fix the build" {
+		t.Fatalf("arguments = %q, want the prompt after --", launch.Arguments)
+	}
+}

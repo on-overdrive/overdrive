@@ -41,6 +41,12 @@ export interface CreateRequest {
      * agent, for a branch the user opens to look at or to work on by hand.
      */
     "withoutAgent": boolean;
+
+    /**
+     * Prompt is the first instruction given to the agent, which then works
+     * without waiting for the user.
+     */
+    "prompt": string;
 }
 
 /**

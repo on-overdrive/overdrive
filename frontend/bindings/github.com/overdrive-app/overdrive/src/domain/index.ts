@@ -34,6 +34,7 @@ export type {
     ProjectEvent,
     PullRequestBoardReadEvent,
     PullRequestChangedEvent,
+    SchedulesChangedEvent,
     ScriptFailedEvent,
     Task,
     TaskContext,

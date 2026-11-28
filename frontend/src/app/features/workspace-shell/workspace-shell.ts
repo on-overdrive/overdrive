@@ -7,6 +7,7 @@ import { TasksStore } from '@core/workspace/tasks-store';
 import { WindowChrome } from '@core/runtime/window-chrome';
 import { ThemeLoader } from '@core/theme/theme-loader';
 import { CommandPalette } from '@features/command-palette/command-palette';
+import { SchedulesDialog } from '@features/schedules/schedules-dialog';
 import { SettingsDialog } from '@features/settings/settings-dialog';
 import { SidePanel } from '@features/side-panel/side-panel';
 import { NewTaskDialog } from '@features/tasks/new-task-dialog';
@@ -49,6 +50,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
     OpenBranchDialog,
     CommandPalette,
     SettingsDialog,
+    SchedulesDialog,
     ConfirmationDialog,
     PromptDialog,
     GlobalRunsPanel,

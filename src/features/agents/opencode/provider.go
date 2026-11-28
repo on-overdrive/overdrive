@@ -40,6 +40,7 @@ func (provider *Provider) Descriptor() agents.Descriptor {
 		Executable:     executable,
 		SupportsResume: true,
 		SupportsHooks:  true,
+		SupportsPrompt: true,
 		Source:         agents.SourceBuiltIn,
 	}
 }
@@ -47,8 +48,8 @@ func (provider *Provider) Descriptor() agents.Descriptor {
 // Launch starts a new OpenCode session.
 func (provider *Provider) Launch(request agents.LaunchRequest) (agents.Launch, error) {
 	arguments := append([]string{executable}, request.ExtraArguments...)
-	if request.ContextFile != "" {
-		arguments = append(arguments, "--prompt", agents.ContextPrompt(request.ContextFile))
+	if prompt := agents.FirstPrompt(request); prompt != "" {
+		arguments = append(arguments, "--prompt", prompt)
 	}
 	return agents.Launch{Arguments: arguments, Files: pluginFiles(request)}, nil
 }

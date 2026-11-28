@@ -103,6 +103,7 @@ func (launcher agentLauncher) launchRequest(providerIdentifier string, specifica
 		ContextFile:      specification.ContextFile,
 		HookExecutable:   specification.HookExecutable,
 		HookEnvironment:  specification.HookEnvironment,
+		Prompt:           specification.Prompt,
 		ExtraArguments:   launcher.options.LaunchArguments(providerIdentifier),
 	}
 }

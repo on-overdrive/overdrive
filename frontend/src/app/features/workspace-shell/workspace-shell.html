@@ -54,6 +54,11 @@
     <app-clone-repository-dialog />
   }
 }
+@if (panels.schedulesOpen()) {
+  @defer {
+    <app-schedules-dialog />
+  }
+}
 <app-context-menu />
 @if (panels.paletteOpen()) {
   @defer {

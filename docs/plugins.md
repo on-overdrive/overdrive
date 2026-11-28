@@ -50,7 +50,7 @@ manifest. Plugins are declarative: they run no code. `apiVersion` is `1`.
 | --- | --- |
 | `themes` | Themes written inline, in the format above. |
 | `themeFiles` | Theme files relative to the plugin folder. |
-| `agentProviders` | Custom agents: `identifier`, `displayName`, `command`, optional `resumeCommand` (with `{session}`) and `resumeLastCommand`. `{contextFile}` is replaced by the path of the task context. |
+| `agentProviders` | Custom agents: `identifier`, `displayName`, `command`, optional `resumeCommand` (with `{session}`) and `resumeLastCommand`. `{contextFile}` is replaced by the path of the task context, and `{prompt}` by the prompt of a scheduled task; only agents whose `command` has `{prompt}` can be scheduled. |
 | `contextProfiles` | Profiles: `identifier`, `name`, `description`, `instructions`, `files`. Their identifier is prefixed with the plugin identifier. |
 
 Plugins are listed in Settings → Plugins, where they can be disabled. A plugin

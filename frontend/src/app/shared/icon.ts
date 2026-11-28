@@ -33,6 +33,7 @@ const ICON_GLYPHS = {
   refresh: '\u{e036}', // arrow-clockwise
   command: '\u{e1c4}', // command
   history: '\u{e1a0}', // clock-counter-clockwise
+  clock: '\u{e19a}', // clock
   context: '\u{e34e}', // notebook
   diff: '\u{e27c}', // git-diff
   edit: '\u{e3b4}', // pencil-simple
