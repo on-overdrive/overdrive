@@ -16,6 +16,7 @@ import (
 	"github.com/overdrive-app/overdrive/src/features/agents/opencode"
 	"github.com/overdrive-app/overdrive/src/features/contexts"
 	"github.com/overdrive-app/overdrive/src/features/diffs"
+	"github.com/overdrive-app/overdrive/src/features/editors"
 	"github.com/overdrive-app/overdrive/src/features/jira"
 	"github.com/overdrive-app/overdrive/src/features/layouts"
 	"github.com/overdrive-app/overdrive/src/features/notifications"
@@ -78,6 +79,7 @@ type services struct {
 	Jira          *jira.Service
 	Scripts       *scripts.Service
 	Reviews       *reviews.Service
+	Editors       *editors.Service
 
 	// mainWindow is set once the main window exists.
 	mainWindow *application.WebviewWindow
@@ -112,6 +114,7 @@ func newServicesAt(paths applicationpaths.Paths) (*services, error) {
 	taskContextRepository := contexts.NewTaskContextRepository(connection)
 	settingsRepository := settings.NewRepository(connection)
 	agentRegistry := agents.NewRegistry(claudecode.New(), codex.New(), opencode.New())
+	agentsService := agents.NewService(agentRegistry, settingsRepository, newCustomProvider)
 
 	hookListener, err := notifications.NewHookListener(nil)
 	if err != nil {
@@ -126,7 +129,7 @@ func newServicesAt(paths applicationpaths.Paths) (*services, error) {
 		Projects:       projectSource{repository: projectRepository},
 		Worktrees:      worktreeManager{manager: gitWorktrees},
 		Contexts:       contextSource{profiles: profileRepository, taskContexts: taskContextRepository},
-		Agents:         agentLauncher{registry: agentRegistry},
+		Agents:         agentLauncher{registry: agentRegistry, options: agentsService},
 		Terminals:      terminalRunner{manager: terminalManager},
 		Sessions:       sessionRepository,
 		Layouts:        layoutRepository,
@@ -190,7 +193,7 @@ func newServicesAt(paths applicationpaths.Paths) (*services, error) {
 		Terminals:     terminals.NewService(terminalManager),
 		Projects:      projects.NewService(projectRepository, bus),
 		Worktrees:     worktrees.NewService(gitWorktrees),
-		Agents:        agents.NewService(agentRegistry, settingsRepository, newCustomProvider),
+		Agents:        agentsService,
 		Tasks:         tasks.NewService(orchestrator, taskRepository),
 		Sessions:      sessions.NewService(sessionRepository),
 		Contexts:      contexts.NewService(profileRepository, taskContextRepository),
@@ -203,6 +206,7 @@ func newServicesAt(paths applicationpaths.Paths) (*services, error) {
 		Usage:         usage.NewService(usageTracker),
 		Jira:          jira.NewService(settingsRepository, secrets.NewStore(paths.Root)),
 		Scripts:       scriptService,
+		Editors:       editors.NewService(),
 		Reviews:       reviews.NewService(settingsRepository, secrets.NewStore(paths.Root), projectIdentifiers{repository: projectRepository}),
 	}
 	featureServices.WindowChrome = windowchrome.NewService(featureServices.nativeWindow)

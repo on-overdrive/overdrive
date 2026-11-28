@@ -24,6 +24,8 @@ import { StatusDot } from '@shared/status-dot';
  */
 @Component({
   selector: 'app-workspace-tabs',
+  // Without tabs the bar has nothing to show: the empty state takes its place.
+  host: { '[class.empty]': 'tabs().length === 0' },
   imports: [AgentIcon, Icon, IconButton, StatusDot],
   templateUrl: './workspace-tabs.html',
   styleUrl: './workspace-tabs.css',

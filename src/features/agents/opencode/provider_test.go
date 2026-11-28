@@ -10,12 +10,23 @@ import (
 
 func TestLaunchWritesThePluginAndResumeUsesTheSession(t *testing.T) {
 	provider := New()
-	launch, _ := provider.Launch(agents.LaunchRequest{WorkingDirectory: "/work", HookExecutable: "/opt/overdrive"})
+	launch, _ := provider.Launch(agents.LaunchRequest{
+		WorkingDirectory: "/work",
+		HookExecutable:   "/opt/overdrive",
+		HookEnvironment:  map[string]string{"OVERDRIVE_TASK_ID": "task-1"},
+	})
 	if len(launch.Files) != 1 || launch.Files[0].Path != "/work/"+PluginRelativePath {
 		t.Fatalf("files = %+v, want the plugin in the worktree", launch.Files)
 	}
 	if !strings.Contains(launch.Files[0].Content, `"/opt/overdrive"`) {
 		t.Fatalf("plugin does not call the hook executable:\n%s", launch.Files[0].Content)
+	}
+	// OpenCode 2 loads a default export with an id and a setup function, and
+	// runs it outside the terminal: the agent is named in the plugin itself.
+	for _, expected := range []string{"export default {", `id: "overdrive"`, "setup(context)", `"OVERDRIVE_TASK_ID":"task-1"`} {
+		if !strings.Contains(launch.Files[0].Content, expected) {
+			t.Fatalf("plugin lacks %s:\n%s", expected, launch.Files[0].Content)
+		}
 	}
 
 	resumed, _ := provider.Resume(agents.LaunchRequest{}, "ses_123")

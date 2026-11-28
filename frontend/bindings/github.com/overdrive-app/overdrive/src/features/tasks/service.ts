@@ -91,6 +91,14 @@ export function SetAutoResume(enabled: boolean): $CancellablePromise<void> {
 }
 
 /**
+ * SetWorktreeHook sets the script run after a worktree of a project is
+ * created, or of every project when the project identifier is empty.
+ */
+export function SetWorktreeHook(projectID: string, script: string): $CancellablePromise<void> {
+    return $Call.ByID(1764971000, projectID, script);
+}
+
+/**
  * Start runs the agent of a task in a new session.
  */
 export function Start(taskID: string): $CancellablePromise<void> {
@@ -110,4 +118,12 @@ export function StartAgent(request: $models.AgentStartRequest): $CancellableProm
  */
 export function Stop(taskID: string): $CancellablePromise<void> {
     return $Call.ByID(3905714398, taskID);
+}
+
+/**
+ * WorktreeHooks returns the scripts run after a worktree is created, for
+ * every project and per project.
+ */
+export function WorktreeHooks(): $CancellablePromise<$models.WorktreeHooks> {
+    return $Call.ByID(1960581225);
 }

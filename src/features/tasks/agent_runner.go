@@ -119,11 +119,13 @@ func (orchestrator *Orchestrator) StartAgent(request AgentStartRequest) error {
 	if err != nil {
 		return err
 	}
+	hookEnvironment := orchestrator.dependencies.Hooks.Environment(task.ID, terminalID)
 	specification := AgentSpecification{
 		TaskID:           task.ID,
 		WorkingDirectory: task.WorktreePath,
 		ContextFile:      contextFile,
 		HookExecutable:   orchestrator.dependencies.HookExecutable,
+		HookEnvironment:  hookEnvironment,
 	}
 
 	command, resumed, err := orchestrator.agentCommand(task.ID, terminalID, providerIdentifier, specification, request)
@@ -146,7 +148,7 @@ func (orchestrator *Orchestrator) StartAgent(request AgentStartRequest) error {
 		Title:            task.Title,
 		Command:          command.Arguments,
 		WorkingDirectory: task.WorktreePath,
-		Environment:      orchestrator.dependencies.Hooks.Environment(task.ID, terminalID),
+		Environment:      hookEnvironment,
 	})
 	if err != nil {
 		_ = orchestrator.dependencies.Sessions.End(session.ID, time.Now(), -1)

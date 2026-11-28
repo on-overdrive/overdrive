@@ -71,3 +71,18 @@ export interface StartPoint {
     "kind": string;
     "value": string;
 }
+
+/**
+ * WorktreeHooks are the scripts run once a new worktree exists: one for
+ * every project, one per project, and the setup script of overdrive.yaml.
+ */
+export interface WorktreeHooks {
+    "global": string;
+    "projects": { [_ in string]?: string } | null;
+
+    /**
+     * RepositoryScripts are the setup scripts read from the overdrive.yaml
+     * of each project, shown but edited in the repository.
+     */
+    "repositoryScripts": { [_ in string]?: string } | null;
+}

@@ -92,6 +92,19 @@ func (source contextSource) ContextDirectory() string {
 
 type agentLauncher struct {
 	registry *agents.Registry
+	options  *agents.Service
+}
+
+// launchRequest adds the options the user chose for the agent.
+func (launcher agentLauncher) launchRequest(providerIdentifier string, specification tasks.AgentSpecification) agents.LaunchRequest {
+	return agents.LaunchRequest{
+		TaskID:           specification.TaskID,
+		WorkingDirectory: specification.WorkingDirectory,
+		ContextFile:      specification.ContextFile,
+		HookExecutable:   specification.HookExecutable,
+		HookEnvironment:  specification.HookEnvironment,
+		ExtraArguments:   launcher.options.LaunchArguments(providerIdentifier),
+	}
 }
 
 func (launcher agentLauncher) Launch(providerIdentifier string, specification tasks.AgentSpecification) (tasks.AgentCommand, error) {
@@ -99,7 +112,7 @@ func (launcher agentLauncher) Launch(providerIdentifier string, specification ta
 	if err != nil {
 		return tasks.AgentCommand{}, err
 	}
-	launch, err := provider.Launch(agents.LaunchRequest(specification))
+	launch, err := provider.Launch(launcher.launchRequest(providerIdentifier, specification))
 	return agentCommandOf(launch), err
 }
 
@@ -108,7 +121,7 @@ func (launcher agentLauncher) Resume(providerIdentifier string, specification ta
 	if err != nil {
 		return tasks.AgentCommand{}, err
 	}
-	launch, err := provider.Resume(agents.LaunchRequest(specification), sessionIdentifier)
+	launch, err := provider.Resume(launcher.launchRequest(providerIdentifier, specification), sessionIdentifier)
 	return agentCommandOf(launch), err
 }
 

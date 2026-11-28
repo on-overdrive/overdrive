@@ -48,7 +48,10 @@
   <app-command-palette />
 }
 @if (panels.settingsOpen()) {
-  <app-settings-dialog />
+  <!-- Loaded on first use: the settings are not needed to start. -->
+  @defer {
+    <app-settings-dialog />
+  }
 }
 <app-confirmation-dialog />
 <app-prompt-dialog />

@@ -2,8 +2,10 @@ package agents
 
 import (
 	"encoding/json"
+	"strings"
 
 	"github.com/overdrive-app/overdrive/src/domain"
+	"github.com/overdrive-app/overdrive/src/shared/failures"
 )
 
 // Service lets the frontend list the agents a task can use and declare
@@ -47,4 +49,61 @@ func (service *Service) SaveCustomAgents(definitions []domain.CustomAgentDefinit
 	}
 	service.registry.SetSourceAgents(SourceSettings, definitions, service.factory)
 	return nil
+}
+
+// Catalogs returns what can be chosen for each agent that has options.
+func (service *Service) Catalogs() map[string]Catalog {
+	catalogs := map[string]Catalog{}
+	for _, available := range service.registry.List() {
+		provider, err := service.registry.Find(available.Identifier)
+		if err != nil {
+			continue
+		}
+		if withCatalog, ok := provider.(CatalogProvider); ok {
+			catalogs[available.Identifier] = withCatalog.Catalog()
+		}
+	}
+	return catalogs
+}
+
+// Options returns the choices of the user for each agent.
+func (service *Service) Options() map[string]Options {
+	options := map[string]Options{}
+	for identifier := range service.Catalogs() {
+		options[identifier] = loadOptions(service.settings, identifier)
+	}
+	return options
+}
+
+// SaveOptions stores the choices of the user for an agent, used from its
+// next start.
+func (service *Service) SaveOptions(identifier string, options Options) error {
+	catalog, found := service.Catalogs()[identifier]
+	if !found {
+		return failures.New(failures.KindInvalidInput, identifier+" has no options")
+	}
+	options.Model = strings.TrimSpace(options.Model)
+	options.ExtraArguments = strings.TrimSpace(options.ExtraArguments)
+	if _, err := catalog.Arguments(options); err != nil {
+		return err
+	}
+	encoded, err := json.Marshal(options)
+	if err != nil {
+		return err
+	}
+	return service.settings.Set(optionsSettingKeyPrefix+identifier, string(encoded))
+}
+
+// LaunchArguments returns the arguments the options of an agent add to its
+// command; none for an agent without options.
+func (service *Service) LaunchArguments(identifier string) []string {
+	catalog, found := service.Catalogs()[identifier]
+	if !found {
+		return nil
+	}
+	arguments, err := catalog.Arguments(loadOptions(service.settings, identifier))
+	if err != nil {
+		return nil
+	}
+	return arguments
 }

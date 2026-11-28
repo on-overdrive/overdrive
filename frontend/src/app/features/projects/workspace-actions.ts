@@ -16,6 +16,8 @@ import { panesOf } from '@features/layout/layout-operations';
 import { LayoutsStore } from '@features/layout/layouts-store';
 import { issueKeyOf } from '@features/tasks/branch-naming';
 import { BranchGroupsStore } from '@core/workspace/branch-groups-store';
+import { EditorsStore } from '@core/workspace/editors-store';
+import { onMacOS } from '@core/runtime/desktop-host';
 
 /** How much each agent status needs the user, to pick the agent to show. */
 const ATTENTION_RANK: Partial<Record<TaskStatus, number>> = {
@@ -37,6 +39,25 @@ export class WorkspaceActions {
   private readonly jira = inject(JiraStore);
   private readonly branchGroups = inject(BranchGroupsStore);
   private readonly prompts = inject(PromptStore);
+  private readonly editors = inject(EditorsStore);
+
+  /** Opens a folder in each installed editor, or in the file manager. */
+  private openInItems(folder: string): MenuItem[] {
+    const run = (operation: () => Promise<void>) => () =>
+      void operation().catch((error) => this.toasts.showFailure(error));
+    return [
+      ...this.editors.editors().map((editor) => ({
+        label: `Open in ${editor.name}`,
+        icon: 'external' as const,
+        run: run(() => this.editors.open(editor.identifier, folder)),
+      })),
+      {
+        label: onMacOS() ? 'Reveal in Finder' : 'Show in the file manager',
+        icon: 'folder' as const,
+        run: run(() => this.editors.reveal(folder)),
+      },
+    ];
+  }
 
   /** The entries of the "+" button of the project list. */
   addProjectItems(): MenuItem[] {
@@ -80,6 +101,8 @@ export class WorkspaceActions {
         disabled: !workspace,
         run: () => workspace && this.newAgent(workspace),
       },
+      {},
+      ...this.openInItems(workspace?.worktreePath || project.path),
       {},
       {
         label: 'Rename the branch…',

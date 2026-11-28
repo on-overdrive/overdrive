@@ -6,7 +6,7 @@ import { Icon, type IconName } from '@shared/icon';
 import { IconButton } from '@shared/icon-button';
 import { KeyboardHint } from '@shared/keyboard-hint';
 import { AppearanceSettings } from './appearance-settings';
-import { CustomAgentSettings } from './custom-agent-settings';
+import { AgentSettings } from './agent-settings';
 import { GeneralSettings } from './general-settings';
 import { GitServerSettings } from './git-server-settings';
 import { JenkinsSettings } from './jenkins-settings';
@@ -15,6 +15,7 @@ import { NotificationSettings } from './notification-settings';
 import { PluginList } from './plugin-list';
 import { ProfileSettings } from './profile-settings';
 import { ScriptSettings } from './script-settings';
+import { WorktreeHookSettings } from './worktree-hook-settings';
 
 type SettingsSection =
   | 'general'
@@ -23,6 +24,7 @@ type SettingsSection =
   | 'agents'
   | 'profiles'
   | 'scripts'
+  | 'worktreeHooks'
   | 'jira'
   | 'gitServer'
   | 'jenkins'
@@ -66,15 +68,16 @@ const GROUPS: { label: string; sections: SectionDefinition[] }[] = [
     sections: [
       {
         identifier: 'agents',
-        label: 'Custom agents',
+        label: 'Agents',
         icon: 'agent',
-        description: 'Any command line agent, run in a terminal.',
+        description: 'How each agent starts, and your own agents.',
       },
       {
         identifier: 'profiles',
         label: 'Context profiles',
         icon: 'context',
-        description: 'Instructions and files given to agents.',
+        description: 'Instructions and files added to the brief of a new task.',
+        wide: true,
       },
     ],
   },
@@ -87,6 +90,12 @@ const GROUPS: { label: string; sections: SectionDefinition[] }[] = [
         icon: 'play',
         description: 'Commands one keystroke away, from any workspace.',
         wide: true,
+      },
+      {
+        identifier: 'worktreeHooks',
+        label: 'Worktree hooks',
+        icon: 'branch',
+        description: 'Scripts run after a worktree is created.',
       },
       {
         identifier: 'plugins',
@@ -132,9 +141,10 @@ const SECTIONS = GROUPS.flatMap((group) => group.sections);
     GeneralSettings,
     AppearanceSettings,
     NotificationSettings,
-    CustomAgentSettings,
+    AgentSettings,
     ProfileSettings,
     ScriptSettings,
+    WorktreeHookSettings,
     JiraSettings,
     GitServerSettings,
     JenkinsSettings,

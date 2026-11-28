@@ -20,10 +20,32 @@ import * as domain$0 from "../../domain/models.js";
 import * as $models from "./models.js";
 
 /**
+ * Catalogs returns what can be chosen for each agent that has options.
+ */
+export function Catalogs(): $CancellablePromise<{ [_ in string]?: $models.Catalog } | null> {
+    return $Call.ByID(1218536496);
+}
+
+/**
  * CustomAgents returns the custom agents the user declared.
  */
 export function CustomAgents(): $CancellablePromise<domain$0.CustomAgentDefinition[] | null> {
     return $Call.ByID(1022979325);
+}
+
+/**
+ * LaunchArguments returns the arguments the options of an agent add to its
+ * command; none for an agent without options.
+ */
+export function LaunchArguments(identifier: string): $CancellablePromise<string[] | null> {
+    return $Call.ByID(1671846917, identifier);
+}
+
+/**
+ * Options returns the choices of the user for each agent.
+ */
+export function Options(): $CancellablePromise<{ [_ in string]?: $models.Options } | null> {
+    return $Call.ByID(825361378);
 }
 
 /**
@@ -38,4 +60,12 @@ export function Providers(): $CancellablePromise<$models.Available[] | null> {
  */
 export function SaveCustomAgents(definitions: domain$0.CustomAgentDefinition[] | null): $CancellablePromise<void> {
     return $Call.ByID(4236172764, definitions);
+}
+
+/**
+ * SaveOptions stores the choices of the user for an agent, used from its
+ * next start.
+ */
+export function SaveOptions(identifier: string, options: $models.Options): $CancellablePromise<void> {
+    return $Call.ByID(3696440001, identifier, options);
 }

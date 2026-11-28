@@ -17,34 +17,50 @@ import { KeyboardHint } from '@shared/keyboard-hint';
       @for (taskId of [task.id]; track taskId) {
         <app-task-view [task]="task" />
       }
-    } @else if (projects.projects().length > 0) {
-      <app-empty-state
-        icon="terminal"
-        title="Pick a task or start one"
-        description="Each task runs an agent in its own worktree and branch."
-      >
-        <button
-          type="button"
-          class="button primary"
-          (click)="actions.newTask(projects.projects()[0])"
-        >
-          New task <app-keyboard-hint shortcut="Mod+N" />
-        </button>
-      </app-empty-state>
     } @else {
-      <app-empty-state
-        icon="folder"
-        title="Welcome to overdrive"
-        description="Add a git repository from the sidebar, then start tasks: each one runs an agent in its own worktree."
-      />
+      <div class="panel">
+        @if (projects.projects().length > 0) {
+          <app-empty-state
+            icon="terminal"
+            title="Pick a task or start one"
+            description="Each task runs an agent in its own worktree and branch."
+          >
+            <button
+              type="button"
+              class="button primary"
+              (click)="actions.newTask(projects.projects()[0])"
+            >
+              New task <app-keyboard-hint shortcut="Mod+N" />
+            </button>
+          </app-empty-state>
+        } @else {
+          <app-empty-state
+            icon="folder"
+            title="Welcome to overdrive"
+            description="Add a git repository from the sidebar, then start tasks: each one runs an agent in its own worktree."
+          />
+        }
+      </div>
     }
   `,
   styles: `
     :host {
-      display: block;
+      display: flex;
       min-width: 0;
       min-height: 0;
       background: var(--color-window);
+    }
+    :host > * {
+      flex: 1;
+      min-width: 0;
+    }
+    /* Without a task, the message sits on a surface like the terminals. */
+    .panel {
+      display: flex;
+      margin: 0 var(--space-3) var(--space-3);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      background: var(--color-surface);
     }
   `,
 })

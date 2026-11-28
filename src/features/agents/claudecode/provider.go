@@ -94,7 +94,7 @@ func commonArguments(request agents.LaunchRequest) []string {
 	if instructions := agents.ReadContext(request.ContextFile); instructions != "" {
 		arguments = append(arguments, "--append-system-prompt", instructions)
 	}
-	return arguments
+	return append(arguments, request.ExtraArguments...)
 }
 
 type hookCommand struct {

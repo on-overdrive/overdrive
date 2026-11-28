@@ -3,6 +3,7 @@ package tasks
 import (
 	"context"
 	"path/filepath"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -350,6 +351,40 @@ func TestCreatePreparesTheWorktreeAndStartsTheAgent(t *testing.T) {
 	saved, _ := environment.repository.Find(task.ID)
 	if saved.Branch != "task-branch" || saved.Status != domain.TaskStatusIdle {
 		t.Fatalf("task = %+v, want its branch and an idle status", saved)
+	}
+}
+
+func TestWorktreeHooksRunGlobalThenProjectThenRepositoryScript(t *testing.T) {
+	environment := newTestEnvironment(t, domain.ProjectConfiguration{
+		Worktree: domain.WorktreeConfiguration{SetupScript: "make setup"},
+	})
+	if err := environment.orchestrator.SetWorktreeHook("", "cp ../.env .env"); err != nil {
+		t.Fatal(err)
+	}
+	if err := environment.orchestrator.SetWorktreeHook("project", "npm install"); err != nil {
+		t.Fatal(err)
+	}
+	_, err := environment.orchestrator.Create(CreateRequest{ProjectID: "project", Title: "Hooks", ProviderIdentifier: "claude-code"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	waitFor(t, func() bool {
+		return environment.publisher.has(domain.EventWorktreeCreationProgress + ":" + string(domain.WorktreeCreationStepReady))
+	})
+
+	setup := environment.terminals.startedTerminals()[0]
+	script := setup.Command[len(setup.Command)-1]
+	global, project, repository := strings.Index(script, "cp ../.env"), strings.Index(script, "npm install"), strings.Index(script, "make setup")
+	if global < 0 || !(global < project && project < repository) {
+		t.Fatalf("setup script = %q, want the global hook, the project hook, then overdrive.yaml", script)
+	}
+	if setup.Environment["OVERDRIVE_BRANCH"] != "task-branch" || setup.Environment["OVERDRIVE_WORKTREE_PATH"] == "" {
+		t.Fatalf("setup environment = %v", setup.Environment)
+	}
+
+	hooks, _ := environment.orchestrator.WorktreeHooks()
+	if hooks.Global != "cp ../.env .env" || hooks.Projects["project"] != "npm install" || hooks.RepositoryScripts["project"] != "make setup" {
+		t.Fatalf("hooks = %+v", hooks)
 	}
 }
 

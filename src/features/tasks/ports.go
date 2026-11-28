@@ -100,6 +100,9 @@ type AgentSpecification struct {
 	WorkingDirectory string
 	ContextFile      string
 	HookExecutable   string
+	// HookEnvironment identifies the agent to the hook command; agents that
+	// run their hooks outside the terminal process need it spelled out.
+	HookEnvironment map[string]string
 }
 
 // GeneratedFile is a file a provider needs before the agent starts.

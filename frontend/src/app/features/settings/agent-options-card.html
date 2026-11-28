@@ -1,0 +1,55 @@
+<header>
+  <app-agent-icon [provider]="agent().identifier" [size]="22" />
+  <span class="title">{{ agent().displayName }}</span>
+  @if (saved()) {
+    <span class="saved">Saved</span>
+  }
+  <span class="status" [class.missing]="!agent().installed">
+    {{ agent().installed ? 'Installed' : 'Not installed' }}
+  </span>
+</header>
+
+<div class="section">
+  <span class="field-label">Mode</span>
+  <div class="modes" role="radiogroup" [attr.aria-label]="'Mode of ' + agent().displayName">
+    @for (mode of modes(); track mode.identifier) {
+      <button
+        type="button"
+        role="radio"
+        class="mode"
+        [class.dangerous]="mode.dangerous"
+        [attr.aria-checked]="mode.identifier === this.mode()"
+        (click)="chooseMode(mode.identifier)"
+      >
+        <span class="mode-label">{{ mode.label }}</span>
+        <span class="mode-description">{{ mode.description }}</span>
+      </button>
+    }
+  </div>
+</div>
+
+<div class="row">
+  <label class="section">
+    <span class="field-label">Model</span>
+    <app-combobox
+      label="Model"
+      placeholder="The default of the agent"
+      [monospace]="true"
+      [options]="models()"
+      [value]="model()"
+      (valueChange)="changeModel($event)"
+    />
+  </label>
+  <div class="section grow">
+    <span class="field-label">More flags</span>
+    <app-flag-input
+      placeholder="Type - for suggestions"
+      [label]="'More flags for ' + agent().displayName"
+      [flags]="catalog().flags ?? []"
+      [value]="extraArguments()"
+      (valueChange)="changeExtraArguments($event)"
+    />
+  </div>
+</div>
+
+<code class="preview" title="The command the agent starts with">{{ preview() }}</code>
