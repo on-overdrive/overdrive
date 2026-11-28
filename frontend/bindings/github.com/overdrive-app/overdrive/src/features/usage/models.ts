@@ -36,6 +36,18 @@ export interface Projection {
 }
 
 /**
+ * PromptCache tells until when the prompt cache of the latest Claude Code
+ * request in a worktree stays warm: resuming before ExpiresAt reads the
+ * conversation from the cache instead of paying for it again.
+ */
+export interface PromptCache {
+    "worktreePath": string;
+    "lastRequestAt": string;
+    "expiresAt": string;
+    "lifetimeMinutes": number;
+}
+
+/**
  * Snapshot is the usage known now.
  */
 export interface Snapshot {

@@ -22,6 +22,14 @@ export function Current(): $CancellablePromise<$models.Snapshot> {
 }
 
 /**
+ * PromptCaches returns the warm prompt caches among the worktrees; a
+ * worktree without one is left out.
+ */
+export function PromptCaches(worktreePaths: string[] | null): $CancellablePromise<$models.PromptCache[] | null> {
+    return $Call.ByID(2550960472, worktreePaths);
+}
+
+/**
  * Report tells where a plan window, fiveHour or sevenDay, stands and where
  * it is heading at its recent pace.
  */
