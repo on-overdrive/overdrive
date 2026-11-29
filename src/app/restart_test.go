@@ -106,6 +106,9 @@ func TestAgentsSurviveARestartIntoAnUpdate(t *testing.T) {
 	identity := before.hookListener.Identity()
 	hookEnvironment := before.hookListener.Environment(task, agentTerminal)
 
+	if !before.Updates.SessionsSurviveRestart() {
+		t.Fatal("the update dialog would wait for sessions that survive")
+	}
 	before.restartingForUpdate.Store(true)
 	before.shutdown()
 

@@ -51,7 +51,7 @@ const INSTALLING_PHASES: ReadonlySet<UpdatePhase> = new Set([
 /**
  * Drives application updates: a periodic check that finds a release and its
  * changes, an installation the user confirms, and the restart into the new
- * version, which waits for the running sessions when the user asks it to.
+ * version, which can wait for what it would cut when the user asks it to.
  */
 @Injectable({ providedIn: 'root' })
 export class UpdateStore {
@@ -68,8 +68,10 @@ export class UpdateStore {
   readonly dialogOpen = signal(false);
   /** Whether the application looks for updates on its own. */
   readonly automaticChecks = signal(true);
-  /** The restart waits for the running sessions to finish. */
+  /** The restart waits until nothing would be cut. */
   readonly restartWhenIdle = signal(false);
+  /** The running sessions keep running through the restart. */
+  readonly sessionsSurvive = signal(false);
 
   /** A short label for the status bar while an update waits for the user. */
   readonly hint = computed(() => {
@@ -147,6 +149,15 @@ export class UpdateStore {
       await UpdatesService.Install();
     } catch (error) {
       this.fail(error);
+    }
+  }
+
+  async checkSessionSurvival(): Promise<void> {
+    try {
+      this.sessionsSurvive.set(await UpdatesService.SessionsSurviveRestart());
+    } catch {
+      // Unknown: the restart waits for the sessions, which is always safe.
+      this.sessionsSurvive.set(false);
     }
   }
 

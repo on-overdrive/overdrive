@@ -1,5 +1,4 @@
 import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
-import { TaskStatus } from '@backend/domain';
 import { UpdateStore } from '@core/updates/update-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { I18nStore } from '@shared/i18n/i18n-store';
@@ -10,20 +9,15 @@ import { formatBytes } from '@shared/inline-markdown';
 import { KeyboardHint } from '@shared/keyboard-hint';
 import { formatVersion } from '@shared/version-label';
 import { ReleaseChanges } from './release-changes';
+import { restartBlockers } from './restart-blockers';
 
 const PERCENT = 100;
-/** Statuses of an agent in the middle of its work, which a restart would cut. */
-const WORKING_STATUSES: ReadonlySet<TaskStatus> = new Set([
-  TaskStatus.TaskStatusCreating,
-  TaskStatus.TaskStatusRunning,
-  TaskStatus.TaskStatusWaitingForInput,
-]);
 
 /**
  * Asks before installing an update, shows what changed since the running
- * version, follows the download and offers the restart. A restart never cuts
- * a running session: it waits for the agents and scripts to finish, unless
- * the user holds Shift to restart anyway.
+ * version, follows the download and offers the restart. Sessions that survive
+ * the restart keep running through it. A restart never cuts the others, nor a
+ * task being created: it waits for them, unless the user holds Shift.
  */
 @Component({
   selector: 'app-update-dialog',
@@ -45,11 +39,15 @@ export class UpdateDialog {
   private readonly i18n = inject(I18nStore);
   protected readonly shiftHeld = signal(false);
 
-  protected readonly workingAgents = computed(
-    () => this.tasks.tasks().filter((task) => WORKING_STATUSES.has(task.status)).length,
+  protected readonly blockers = computed(() =>
+    restartBlockers(
+      this.tasks.tasks().map((task) => task.status),
+      this.runningScripts(),
+      this.updates.sessionsSurvive(),
+    ),
   );
-  /** The sessions a restart would interrupt. */
-  protected readonly runningSessions = computed(() => this.workingAgents() + this.runningScripts());
+  /** How many things a restart would cut. */
+  protected readonly blocking = computed(() => this.blockers().creating + this.blockers().sessions);
   protected readonly currentLabel = computed(() => formatVersion(this.updates.currentVersion()));
   protected readonly releaseLabel = computed(() => formatVersion(this.updates.release()?.version));
   protected readonly title = computed(() => {
@@ -99,21 +97,27 @@ export class UpdateDialog {
   protected readonly changes = computed(() => this.updates.release()?.changes ?? []);
 
   constructor() {
-    // The restart the user deferred happens once the last session ends.
+    // Asked each time the restart is offered, as terminals come and go.
+    effect(() => {
+      if (this.updates.dialogOpen() && this.updates.phase() === 'ready') {
+        untracked(() => void this.updates.checkSessionSurvival());
+      }
+    });
+    // The restart the user deferred happens once nothing would be cut.
     effect(() => {
       if (
         this.updates.restartWhenIdle() &&
         this.updates.phase() === 'ready' &&
-        this.runningSessions() === 0
+        this.blocking() === 0
       ) {
         untracked(() => void this.updates.restart());
       }
     });
   }
 
-  /** Restarts now when nothing runs, or with Shift; otherwise once the sessions end. */
+  /** Restarts now when nothing would be cut, or with Shift; otherwise later. */
   protected restart(): void {
-    if (this.runningSessions() === 0 || this.shiftHeld()) {
+    if (this.blocking() === 0 || this.shiftHeld()) {
       void this.updates.restart();
       return;
     }

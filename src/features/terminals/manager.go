@@ -102,6 +102,19 @@ func (manager *Manager) follow(pseudo *pseudoTerminal) {
 	})
 }
 
+// SurvivesRestart reports whether every running terminal can be left running
+// while the application restarts.
+func (manager *Manager) SurvivesRestart() bool {
+	manager.mutex.RLock()
+	defer manager.mutex.RUnlock()
+	for _, pseudo := range manager.terminals {
+		if pseudo.snapshotDescription().Running && !terminalhost.Outlives(pseudo.process) {
+			return false
+		}
+	}
+	return true
+}
+
 // Detach leaves the terminals that can outlive the application running and
 // forgets them, so Shutdown spares them. It returns, for each one kept, the
 // agent detected in it, often none. It is called when restarting into an

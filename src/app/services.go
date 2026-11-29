@@ -238,6 +238,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		Reviews: reviews.NewService(settingsRepository, secrets.NewStore(paths.Root), projectIdentifiers{repository: projectRepository}, bus),
 	}
 	updates.OnRestart(featureServices.Updates, featureServices.restartingForUpdate.Store)
+	updates.UseSessionSurvival(featureServices.Updates, terminalManager.SurvivesRestart)
 	featureServices.WindowChrome = windowchrome.NewService(featureServices.nativeWindow)
 	featureServices.commandServer = cli.NewServer(commandLinePorts(featureServices), paths.CommandLineConnectionFile())
 	return featureServices, nil

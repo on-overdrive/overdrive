@@ -53,16 +53,28 @@
       </p>
     }
 
-    @if (phase === 'ready' && runningSessions() > 0) {
+    @if (phase === 'ready' && blockers().sessions > 0) {
       <p class="notice">
         <app-icon name="warning" [size]="14" />
         <span>{{
-          (runningSessions() === 1
+          (blockers().sessions === 1
             ? '1 session is running: overdrive restarts once it ends.'
             : '{count} sessions are running: overdrive restarts once they end.'
-          ) | t: { count: runningSessions() }
+          ) | t: { count: blockers().sessions }
         }}</span>
       </p>
+    } @else if (phase === 'ready' && blockers().creating > 0) {
+      <p class="notice">
+        <app-icon name="warning" [size]="14" />
+        <span>{{
+          (blockers().creating === 1
+            ? '1 task is being created: overdrive restarts once it is ready.'
+            : '{count} tasks are being created: overdrive restarts once they are ready.'
+          ) | t: { count: blockers().creating }
+        }}</span>
+      </p>
+    } @else if (phase === 'ready' && updates.sessionsSurvive()) {
+      <p class="muted">{{ 'Your terminals and agents keep running through the restart.' | t }}</p>
     }
 
     @if (
@@ -94,7 +106,7 @@
           }
         }
         @case ('ready') {
-          @if (runningSessions() > 0 && !shiftHeld()) {
+          @if (blocking() > 0 && !shiftHeld()) {
             <span class="force-hint"
               >{{ 'Hold' | t }} <app-keyboard-hint shortcut="Shift" />
               {{ 'to restart now' | t }}</span
@@ -110,9 +122,7 @@
             </button>
           }
           <button type="button" class="button primary" (click)="restart()">
-            {{
-              (runningSessions() === 0 || shiftHeld() ? 'Restart now' : 'Restart when they end') | t
-            }}
+            {{ (blocking() === 0 || shiftHeld() ? 'Restart now' : 'Restart when they end') | t }}
           </button>
         }
         @case ('restarting') {

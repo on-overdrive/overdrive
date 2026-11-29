@@ -88,6 +88,8 @@ type Service struct {
 	settings          SettingsStore
 	// restarting is told when a restart into the update begins or fails.
 	restarting func(bool)
+	// sessionsSurvive tells whether a restart would leave them running.
+	sessionsSurvive func() bool
 }
 
 // NewService returns an update service that stays idle until Use is called.
@@ -111,6 +113,23 @@ func OnRestart(service *Service, restarting func(bool)) {
 	service.mutex.Lock()
 	service.restarting = restarting
 	service.mutex.Unlock()
+}
+
+// UseSessionSurvival sets what tells whether the running sessions outlive a
+// restart. It is a package function so it does not cross the Wails bridge.
+func UseSessionSurvival(service *Service, sessionsSurvive func() bool) {
+	service.mutex.Lock()
+	service.sessionsSurvive = sessionsSurvive
+	service.mutex.Unlock()
+}
+
+// SessionsSurviveRestart reports whether restarting into the update leaves
+// the running sessions running.
+func (service *Service) SessionsSurviveRestart() bool {
+	service.mutex.RLock()
+	sessionsSurvive := service.sessionsSurvive
+	service.mutex.RUnlock()
+	return sessionsSurvive != nil && sessionsSurvive()
 }
 
 // CurrentVersion returns the running version.

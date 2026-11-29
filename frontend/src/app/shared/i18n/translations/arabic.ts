@@ -7,6 +7,8 @@ export const ARABIC: Record<string, string> = {
   '1 min': 'دقيقة واحدة',
   '1 project': 'مشروع واحد',
   '1 script running': 'سكربت واحد قيد التشغيل',
+  '1 task is being created: overdrive restarts once it is ready.':
+    'يجري إنشاء مهمة واحدة: سيُعاد تشغيل overdrive عندما تصبح جاهزة.',
   '1 session is running: overdrive restarts once it ends.':
     'جلسة واحدة قيد التشغيل: سيُعاد تشغيل overdrive عند انتهائها.',
   'effort {level}': 'مستوى الجهد {level}',
@@ -543,6 +545,8 @@ export const ARABIC: Record<string, string> = {
   'Worktree hook of {scope}': 'خطاف شجرة العمل: {scope}',
   'Worktree hooks': 'خطافات شجرة العمل',
   'You are running {version}.': 'أنت تستخدم الإصدار {version}.',
+  'Your terminals and agents keep running through the restart.':
+    'تستمر الطرفيات والوكلاء في العمل أثناء إعادة التشغيل.',
   'Your agents keep working during the download.': 'يواصل وكلاؤك العمل أثناء التنزيل.',
   Yours: 'الخاصة بك',
   and: 'و',
@@ -579,6 +583,8 @@ export const ARABIC: Record<string, string> = {
   '{count} commits': '{count} إيداعات',
   '{count} projects': '{count} مشاريع',
   '{count} scripts running': '{count} سكربتات قيد التشغيل',
+  '{count} tasks are being created: overdrive restarts once they are ready.':
+    'يجري إنشاء {count} من المهام: سيُعاد تشغيل overdrive عندما تصبح جاهزة.',
   '{count} sessions are running: overdrive restarts once they end.':
     '{count} جلسات قيد التشغيل: سيُعاد تشغيل overdrive عند انتهائها.',
   '{count} tasks need you': '{count} مهام تحتاجك',

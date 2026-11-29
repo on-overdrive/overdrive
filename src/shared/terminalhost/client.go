@@ -235,6 +235,13 @@ func (host *client) Spawn(specification Specification) (Process, error) {
 	return process, nil
 }
 
+// Outlives reports whether a process runs in a host, which can keep it while
+// the application restarts.
+func Outlives(process Process) bool {
+	_, remote := process.(*remoteProcess)
+	return remote
+}
+
 // remoteProcess is a process running in the host.
 type remoteProcess struct {
 	host       *client
