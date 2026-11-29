@@ -12,8 +12,6 @@ import (
 	"net"
 	"net/http"
 	"time"
-
-	"github.com/overdrive-app/overdrive/src/domain"
 )
 
 // Hook environment variables, the same as those the agents feature declares.
@@ -36,6 +34,7 @@ const (
 const (
 	hookEventPromptSubmitted = "promptSubmitted"
 	hookEventToolStarted     = "toolStarted"
+	hookEventToolFinished    = "toolFinished"
 	hookEventNeedsInput      = "needsInput"
 	hookEventTurnCompleted   = "turnCompleted"
 	hookEventSessionStarted  = "sessionStarted"
@@ -146,21 +145,8 @@ func (listener *HookListener) dispatch(report HookReport) {
 	if identifier := sessionIdentifierOf(report.Payload); identifier != "" {
 		listener.sink.RecordProviderSession(report.TaskID, report.AgentID, identifier)
 	}
-	if status, known := statusOfHookEvent(report.Event); known {
+	if status, known := statusOfHook(report.Event, report.Payload); known {
 		listener.sink.SetAgentStatus(report.TaskID, report.AgentID, status)
-	}
-}
-
-func statusOfHookEvent(event string) (domain.TaskStatus, bool) {
-	switch event {
-	case hookEventPromptSubmitted, hookEventToolStarted:
-		return domain.TaskStatusRunning, true
-	case hookEventNeedsInput:
-		return domain.TaskStatusWaitingForInput, true
-	case hookEventTurnCompleted:
-		return domain.TaskStatusCompleted, true
-	default:
-		return "", false
 	}
 }
 

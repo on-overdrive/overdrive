@@ -16,6 +16,12 @@ export const FRENCH: Record<string, string> = {
   Ask: 'Demander',
   'Use this script': 'Utiliser ce script',
   'Hook to write': 'Hook à écrire',
+  'System permission': 'Autorisation du système',
+  'The system lets notifications through.': 'Le système laisse passer les notifications.',
+  'The system blocks notifications. Allow overdrive in its notification settings.':
+    'Le système bloque les notifications. Autorisez overdrive dans ses réglages de notifications.',
+  'Send a test': 'Envoyer un test',
+  'Open system settings': 'Ouvrir les réglages système',
   '1 task needs you': '1 tâche vous attend',
   '1 uncommitted file': '1 fichier non commité',
   '15 min': '15 min',

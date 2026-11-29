@@ -24,9 +24,17 @@ export class AttentionReporter {
       if (inDesktopHost()) {
         void NotificationsService.SetAttention(taskId, focused);
       }
-      if (taskId && focused) {
-        this.tasks.markSeen(taskId);
+    });
+
+    // A finished turn keeps its check while the task is on screen, and is
+    // cleared once the user moves on.
+    let shownTaskId = '';
+    effect(() => {
+      const taskId = this.selection.taskId();
+      if (shownTaskId && shownTaskId !== taskId) {
+        this.tasks.markSeen(shownTaskId);
       }
+      shownTaskId = taskId;
     });
   }
 }

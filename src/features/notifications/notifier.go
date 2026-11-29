@@ -62,7 +62,7 @@ func (notifier *Notifier) Start(ctx context.Context) error {
 	if notifier.Enabled() {
 		// On macOS the first request shows the permission prompt; later calls
 		// return the stored answer.
-		_, _ = native.RequestNotificationAuthorization()
+		requestAuthorization(native)
 	}
 	return nil
 }
@@ -115,7 +115,7 @@ func (notifier *Notifier) SetEnabled(enabled bool) error {
 	native := notifier.native
 	notifier.mutex.Unlock()
 	if enabled && native != nil {
-		_, _ = native.RequestNotificationAuthorization()
+		requestAuthorization(native)
 	}
 	return nil
 }
@@ -144,7 +144,7 @@ func (notifier *Notifier) announce(change domain.TaskStatusChangedEvent) {
 		return
 	}
 
-	_ = native.SendNotification(notifications.NotificationOptions{
+	send(native, notifications.NotificationOptions{
 		ID:    "task-" + change.TaskID,
 		Title: change.Title,
 		Body:  messageFor(change.Status),
@@ -168,7 +168,7 @@ func (notifier *Notifier) announceScriptFailure(failure domain.ScriptFailedEvent
 	if allowed, err := native.CheckNotificationAuthorization(); err != nil || !allowed {
 		return
 	}
-	_ = native.SendNotification(notifications.NotificationOptions{
+	send(native, notifications.NotificationOptions{
 		ID:    "script-" + failure.TerminalID,
 		Title: failure.Name + " failed",
 		Body:  fmt.Sprintf("The script exited with code %d.", failure.ExitCode),
@@ -191,7 +191,7 @@ func (notifier *Notifier) announcePullRequestChange(change domain.PullRequestCha
 	if allowed, err := native.CheckNotificationAuthorization(); err != nil || !allowed {
 		return
 	}
-	_ = native.SendNotification(notifications.NotificationOptions{
+	send(native, notifications.NotificationOptions{
 		ID:    "pull-request-" + change.Key,
 		Title: change.Title,
 		Body:  change.Body,

@@ -16,6 +16,12 @@ export const ARABIC: Record<string, string> = {
   Ask: 'اسأل',
   'Use this script': 'استخدم هذا السكربت',
   'Hook to write': 'الخطاف المراد كتابته',
+  'System permission': 'إذن النظام',
+  'The system lets notifications through.': 'يسمح النظام بالإشعارات.',
+  'The system blocks notifications. Allow overdrive in its notification settings.':
+    'يحظر النظام الإشعارات. اسمح لـ overdrive في إعدادات إشعاراته.',
+  'Send a test': 'إرسال تجربة',
+  'Open system settings': 'فتح إعدادات النظام',
   '1 task needs you': 'مهمة واحدة تحتاجك',
   '1 uncommitted file': 'ملف واحد غير مودَع',
   '15 min': '15 دقيقة',

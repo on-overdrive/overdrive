@@ -11,11 +11,29 @@
 // @ts-ignore: Unused imports
 import { Call as $Call, CancellablePromise as $CancellablePromise } from "@wailsio/runtime";
 
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
+import * as $models from "./models.js";
+
 /**
  * Enabled reports whether notifications are on.
  */
 export function Enabled(): $CancellablePromise<boolean> {
     return $Call.ByID(899463885);
+}
+
+/**
+ * OpenSystemSettings opens the notification settings of the system.
+ */
+export function OpenSystemSettings(): $CancellablePromise<void> {
+    return $Call.ByID(4046051448);
+}
+
+/**
+ * SendTest shows a test notification.
+ */
+export function SendTest(): $CancellablePromise<void> {
+    return $Call.ByID(2562981122);
 }
 
 /**
@@ -31,4 +49,11 @@ export function SetAttention(viewedTaskID: string, windowFocused: boolean): $Can
  */
 export function SetEnabled(enabled: boolean): $CancellablePromise<void> {
     return $Call.ByID(42402165, enabled);
+}
+
+/**
+ * SystemState reports whether the system lets the notifications through.
+ */
+export function SystemState(): $CancellablePromise<$models.SystemState> {
+    return $Call.ByID(3114349990);
 }

@@ -24,9 +24,11 @@ const (
 const (
 	HookEventPromptSubmitted = "promptSubmitted"
 	HookEventToolStarted     = "toolStarted"
-	HookEventNeedsInput      = "needsInput"
-	HookEventTurnCompleted   = "turnCompleted"
-	HookEventSessionStarted  = "sessionStarted"
+	// HookEventToolFinished reports that the user answered a question.
+	HookEventToolFinished   = "toolFinished"
+	HookEventNeedsInput     = "needsInput"
+	HookEventTurnCompleted  = "turnCompleted"
+	HookEventSessionStarted = "sessionStarted"
 	// HookEventStatusLine carries the status line JSON of Claude Code: the
 	// context window and the plan limits.
 	HookEventStatusLine = "statusLine"

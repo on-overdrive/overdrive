@@ -16,6 +16,12 @@ export const CHINESE: Record<string, string> = {
   Ask: '提问',
   'Use this script': '使用此脚本',
   'Hook to write': '要编写的钩子',
+  'System permission': '系统权限',
+  'The system lets notifications through.': '系统允许通知。',
+  'The system blocks notifications. Allow overdrive in its notification settings.':
+    '系统阻止了通知。请在系统通知设置中允许 overdrive。',
+  'Send a test': '发送测试',
+  'Open system settings': '打开系统设置',
   '1 task needs you': '1 个任务需要你',
   '1 uncommitted file': '1 个未提交的文件',
   '15 min': '15 分钟',

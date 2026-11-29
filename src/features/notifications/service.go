@@ -26,3 +26,18 @@ func (service *Service) Enabled() bool {
 func (service *Service) SetEnabled(enabled bool) error {
 	return service.notifier.SetEnabled(enabled)
 }
+
+// SystemState reports whether the system lets the notifications through.
+func (service *Service) SystemState() SystemState {
+	return service.notifier.SystemState()
+}
+
+// SendTest shows a test notification.
+func (service *Service) SendTest() error {
+	return service.notifier.SendTest()
+}
+
+// OpenSystemSettings opens the notification settings of the system.
+func (service *Service) OpenSystemSettings() error {
+	return service.notifier.OpenSystemSettings()
+}

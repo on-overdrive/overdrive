@@ -31,13 +31,13 @@ export class TasksStore {
   readonly selectedTask = computed(() =>
     this.tasks().find((task) => task.id === this.selection.taskId()),
   );
+  /** The finished turn of the task on screen is already seen. */
   readonly needingAttention = computed(() =>
-    this.tasks().filter((task) =>
-      [
-        TaskStatus.TaskStatusWaitingForInput,
-        TaskStatus.TaskStatusCompleted,
-        TaskStatus.TaskStatusFailed,
-      ].includes(task.status),
+    this.tasks().filter(
+      (task) =>
+        task.status === TaskStatus.TaskStatusWaitingForInput ||
+        task.status === TaskStatus.TaskStatusFailed ||
+        (task.status === TaskStatus.TaskStatusCompleted && task.id !== this.selection.taskId()),
     ),
   );
 

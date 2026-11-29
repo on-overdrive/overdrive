@@ -9,12 +9,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- A finished turn shows a green check, and an agent that asks something a
+  question mark: a question or a plan to approve in Claude Code, or a reply
+  of Claude Code or Codex ending with a question.
+- The notification settings tell when the system blocks notifications, open
+  its settings and send a test.
+
 - The status bar shows the model of the focused Claude Code agent and its
   reasoning effort.
 - An assistant in the Scripts and Worktree hooks settings: describe what you
   need and the default agent (Claude Code, Codex or OpenCode) proposes the
   script, which you choose to use or not. For the hook of a project, it reads
   the repository.
+
+### Changed
+
+- The check of a finished task stays while you look at it, and is cleared
+  once you move to another task.
+
+### Fixed
+
+- The reminder Claude Code sends after a while no longer marks a finished
+  task as waiting for you.
 
 ## [0.3.1] - 2026-11-29
 

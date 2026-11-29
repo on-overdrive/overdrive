@@ -119,13 +119,18 @@ func commonArguments(request agents.LaunchRequest) []string {
 	return append(arguments, request.ExtraArguments...)
 }
 
+// questionTools match the tools that wait for the user.
+const questionTools = "AskUserQuestion|ExitPlanMode"
+
 type hookCommand struct {
 	Type    string `json:"type"`
 	Command string `json:"command"`
 }
 
 type hookMatcher struct {
-	Hooks []hookCommand `json:"hooks"`
+	// Matcher limits the hooks to some tools; empty means every one.
+	Matcher string        `json:"matcher,omitempty"`
+	Hooks   []hookCommand `json:"hooks"`
 }
 
 type statusLineSetting struct {
@@ -153,6 +158,8 @@ func hookSettings(hookExecutable string) string {
 			"PreToolUse":       matcherFor(agents.HookEventToolStarted),
 			"Notification":     matcherFor(agents.HookEventNeedsInput),
 			"Stop":             matcherFor(agents.HookEventTurnCompleted),
+			// Once a question is answered, the agent works again.
+			"PostToolUse": {{Matcher: questionTools, Hooks: matcherFor(agents.HookEventToolFinished)[0].Hooks}},
 		},
 		StatusLine: statusLineSetting{Type: "command", Command: agents.HookShellCommand(hookExecutable, agents.HookEventStatusLine)},
 	}

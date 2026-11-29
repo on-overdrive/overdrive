@@ -23,6 +23,7 @@ const ICON_GLYPHS = {
   settings: '\u{e272}', // gear-six
   search: '\u{e30c}', // magnifying-glass
   check: '\u{e182}', // check
+  question: '\u{e3e8}', // question
   push: '\u{e08e}', // arrow-up
   pull: '\u{e03e}', // arrow-down
   discard: '\u{e08a}', // arrow-u-up-left
