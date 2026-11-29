@@ -38,7 +38,8 @@ export function List(taskID: string): $CancellablePromise<$models.Description[] 
 }
 
 /**
- * OpenShell starts the user's shell in a new terminal.
+ * OpenShell starts the user's shell in a new terminal. Every view of a shell
+ * asks for it, so a terminal that exists is returned as it is.
  */
 export function OpenShell(request: $models.OpenShellRequest): $CancellablePromise<$models.Description> {
     return $Call.ByID(1536992803, request);

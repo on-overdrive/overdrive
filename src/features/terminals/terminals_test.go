@@ -146,6 +146,27 @@ func TestOnlyTheFirstViewAnswersTheOutput(t *testing.T) {
 	}
 }
 
+func TestOpeningAShellThatExistsReturnsIt(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("uses a Unix shell")
+	}
+	t.Setenv("SHELL", "/bin/sh")
+	manager := NewManager(discardingPublisher{})
+	defer manager.Shutdown()
+	service := NewService(manager)
+	request := OpenShellRequest{TerminalID: "pane", WorkingDirectory: t.TempDir()}
+
+	for view := range 2 {
+		description, err := service.OpenShell(request)
+		if err != nil || !description.Running || description.ID != request.TerminalID {
+			t.Fatalf("view %d: OpenShell() = %+v, %v, want the running shell", view, description, err)
+		}
+	}
+	if opened := manager.List(""); len(opened) != 1 {
+		t.Fatalf("%d terminals, want one", len(opened))
+	}
+}
+
 type sleepIdentifier struct{}
 
 func (sleepIdentifier) IdentifyAgent(arguments []string) string {

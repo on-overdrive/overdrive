@@ -22,8 +22,12 @@ type OpenShellRequest struct {
 	Rows             int    `json:"rows"`
 }
 
-// OpenShell starts the user's shell in a new terminal.
+// OpenShell starts the user's shell in a new terminal. Every view of a shell
+// asks for it, so a terminal that exists is returned as it is.
 func (service *Service) OpenShell(request OpenShellRequest) (Description, error) {
+	if existing, err := service.manager.Describe(request.TerminalID); err == nil {
+		return existing, nil
+	}
 	return service.manager.Start(StartOptions{
 		TerminalID:       request.TerminalID,
 		TaskID:           request.TaskID,

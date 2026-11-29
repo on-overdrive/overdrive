@@ -33,6 +33,8 @@ export class TerminalSession {
   private readonly input: InputGate;
   private readonly disposers: (() => void)[] = [];
   private resizeTimer: ReturnType<typeof setTimeout> | undefined;
+  /** Whether the process exists, so its size can be sent to it. */
+  private processReady = false;
 
   constructor(
     private readonly terminalId: string,
@@ -81,6 +83,8 @@ export class TerminalSession {
     if (shell && inDesktopHost()) {
       await this.startShell(shell);
     }
+    this.processReady = true;
+    this.fit();
 
     const observer = new ResizeObserver(() => this.scheduleFit());
     observer.observe(element);
@@ -105,16 +109,19 @@ export class TerminalSession {
   private async startShell(shell: ShellToStart): Promise<void> {
     const dimensions = this.fitAddon.proposeDimensions();
     try {
-      await TerminalService.OpenShell({
+      const description = await TerminalService.OpenShell({
         terminalId: this.terminalId,
         taskId: shell.taskId,
         workingDirectory: shell.workingDirectory,
         columns: dimensions?.cols ?? 0,
         rows: dimensions?.rows ?? 0,
       });
-      shell.started();
+      // An earlier view may have opened it, and it may have exited since.
+      if (description.running) {
+        shell.started();
+      }
     } catch {
-      // The shell already runs, opened by an earlier view: show it.
+      // The pane stays empty; reopening it tries again.
     }
   }
 
@@ -150,7 +157,7 @@ export class TerminalSession {
       return;
     }
     this.fitAddon.fit();
-    if (inDesktopHost()) {
+    if (inDesktopHost() && this.processReady) {
       void TerminalService.Resize(this.terminalId, dimensions.cols, dimensions.rows);
     }
   }
