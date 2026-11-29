@@ -43,6 +43,7 @@ import (
 	"github.com/overdrive-app/overdrive/src/shared/eventbus"
 	"github.com/overdrive-app/overdrive/src/shared/executablelookup"
 	"github.com/overdrive-app/overdrive/src/shared/secrets"
+	"github.com/overdrive-app/overdrive/src/shared/terminalhost"
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
 
@@ -103,18 +104,20 @@ func newServices() (*services, error) {
 	// user's login shell.
 	executablelookup.LoadLoginShellPath(context.Background())
 	exposeCommandLine(hookExecutable())
-	return newServicesAt(paths)
+	// Only the application itself can be started as a host, not a test binary.
+	return newServicesAt(paths, terminalhost.NewSpawner(hookExecutable(), paths.TerminalHostDirectory(), terminalHostCommand))
 }
 
-// newServicesAt wires the services over the files under paths.
-func newServicesAt(paths applicationpaths.Paths) (*services, error) {
+// newServicesAt wires the services over the files under paths, running the
+// terminals with the spawner.
+func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (*services, error) {
 	connection, err := database.Open(paths.DatabaseFile())
 	if err != nil {
 		return nil, fmt.Errorf("opening the database: %w", err)
 	}
 
 	bus := eventbus.New()
-	terminalManager := terminals.NewManager(bus)
+	terminalManager := terminals.NewManager(bus, spawner)
 
 	projectRepository := projects.NewRepository(connection)
 	gitWorktrees := worktrees.NewManager()

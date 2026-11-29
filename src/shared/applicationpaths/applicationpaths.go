@@ -66,6 +66,12 @@ func (paths Paths) RuntimeDirectory() string {
 	return filepath.Join(paths.Root, "runtime")
 }
 
+// TerminalHostDirectory holds the link to the application that runs the
+// terminals.
+func (paths Paths) TerminalHostDirectory() string {
+	return filepath.Join(paths.RuntimeDirectory(), "terminal-host")
+}
+
 // CommandLineConnectionFile tells the command line how to reach the running
 // application.
 func (paths Paths) CommandLineConnectionFile() string {

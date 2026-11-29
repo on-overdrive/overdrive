@@ -14,6 +14,7 @@ import (
 	"github.com/overdrive-app/overdrive/src/features/tasks"
 	"github.com/overdrive-app/overdrive/src/shared/applicationpaths"
 	"github.com/overdrive-app/overdrive/src/shared/gittest"
+	"github.com/overdrive-app/overdrive/src/shared/terminalhost"
 )
 
 func waitUntil(t *testing.T, description string, condition func() bool) {
@@ -38,7 +39,7 @@ func TestTaskLifecycle(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	featureServices, err := newServicesAt(paths)
+	featureServices, err := newServicesAt(paths, terminalhost.Local{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -138,7 +139,7 @@ func TestDeleteAWorktreeWhoseAgentFailed(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	featureServices, err := newServicesAt(paths)
+	featureServices, err := newServicesAt(paths, terminalhost.Local{})
 	if err != nil {
 		t.Fatal(err)
 	}

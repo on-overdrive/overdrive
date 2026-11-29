@@ -12,6 +12,7 @@ import (
 	"github.com/overdrive-app/overdrive/src/features/cli"
 	"github.com/overdrive-app/overdrive/src/shared/applicationpaths"
 	"github.com/overdrive-app/overdrive/src/shared/gittest"
+	"github.com/overdrive-app/overdrive/src/shared/terminalhost"
 )
 
 // TestCommandLine drives the wired services like an agent does.
@@ -25,7 +26,7 @@ func TestCommandLine(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	featureServices, err := newServicesAt(paths)
+	featureServices, err := newServicesAt(paths, terminalhost.Local{})
 	if err != nil {
 		t.Fatal(err)
 	}

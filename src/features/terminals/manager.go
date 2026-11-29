@@ -9,6 +9,7 @@ import (
 	"github.com/overdrive-app/overdrive/src/domain"
 	"github.com/overdrive-app/overdrive/src/shared/eventbus"
 	"github.com/overdrive-app/overdrive/src/shared/failures"
+	"github.com/overdrive-app/overdrive/src/shared/terminalhost"
 )
 
 const (
@@ -23,6 +24,7 @@ const (
 // it; the frontend reaches it through Service.
 type Manager struct {
 	publisher eventbus.Publisher
+	spawner   terminalhost.Spawner
 
 	mutex     sync.RWMutex
 	terminals map[string]*pseudoTerminal
@@ -30,9 +32,10 @@ type Manager struct {
 	stopWatch chan struct{}
 }
 
-// NewManager returns a manager that publishes terminal output on the bus.
-func NewManager(publisher eventbus.Publisher) *Manager {
-	return &Manager{publisher: publisher, terminals: map[string]*pseudoTerminal{}}
+// NewManager returns a manager that runs processes with the spawner and
+// publishes terminal output on the bus.
+func NewManager(publisher eventbus.Publisher, spawner terminalhost.Spawner) *Manager {
+	return &Manager{publisher: publisher, spawner: spawner, terminals: map[string]*pseudoTerminal{}}
 }
 
 // AddObserver registers an observer of every terminal's output.
@@ -77,7 +80,7 @@ func (manager *Manager) Start(options StartOptions) (Description, error) {
 		manager.publishOutput(terminalID, taskID, chunk, offset)
 	})
 
-	pseudo, err := startPseudoTerminal(options, description, newScrollbackBuffer(scrollbackCapacity), batcher)
+	pseudo, err := startPseudoTerminal(manager.spawner, options, description, newScrollbackBuffer(scrollbackCapacity), batcher)
 	if err != nil {
 		return Description{}, err
 	}

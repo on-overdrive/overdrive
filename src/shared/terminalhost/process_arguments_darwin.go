@@ -1,6 +1,6 @@
 //go:build darwin
 
-package terminals
+package terminalhost
 
 import (
 	"bytes"

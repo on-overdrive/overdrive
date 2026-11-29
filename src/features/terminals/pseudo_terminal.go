@@ -1,16 +1,13 @@
 package terminals
 
 import (
-	"errors"
 	"fmt"
-	"io"
 	"os"
-	"os/exec"
 	"strings"
 	"sync"
 
-	"github.com/aymanbagabas/go-pty"
 	"github.com/overdrive-app/overdrive/src/shared/executablelookup"
+	"github.com/overdrive-app/overdrive/src/shared/terminalhost"
 )
 
 const readBufferSize = 32 * 1024
@@ -18,8 +15,7 @@ const readBufferSize = 32 * 1024
 // pseudoTerminal is a process attached to a pseudo-terminal.
 type pseudoTerminal struct {
 	description Description
-	terminal    pty.Pty
-	command     *pty.Cmd
+	process     terminalhost.Process
 	scrollback  *scrollbackBuffer
 	batcher     *outputBatcher
 
@@ -31,39 +27,46 @@ type pseudoTerminal struct {
 	exited           chan struct{}
 }
 
-func startPseudoTerminal(options StartOptions, description Description, scrollback *scrollbackBuffer, batcher *outputBatcher) (*pseudoTerminal, error) {
-	program, arguments, err := resolveCommand(options.Command)
+func startPseudoTerminal(spawner terminalhost.Spawner, options StartOptions, description Description, scrollback *scrollbackBuffer, batcher *outputBatcher) (*pseudoTerminal, error) {
+	specification, err := specificationOf(options)
 	if err != nil {
 		return nil, err
 	}
-
-	terminal, err := pty.New()
+	process, err := spawner.Spawn(specification)
 	if err != nil {
-		return nil, fmt.Errorf("creating a pseudo-terminal: %w", err)
+		return nil, err
 	}
-	if err := terminal.Resize(options.Columns, options.Rows); err != nil {
-		terminal.Close()
-		return nil, fmt.Errorf("sizing the pseudo-terminal: %w", err)
-	}
-
-	command := terminal.Command(program, arguments...)
-	command.Dir = options.WorkingDirectory
-	command.Env = buildEnvironment(options.Environment)
-	if err := command.Start(); err != nil {
-		terminal.Close()
-		return nil, fmt.Errorf("starting %s: %w", program, err)
-	}
-
-	pseudo := &pseudoTerminal{
+	return &pseudoTerminal{
 		description: description,
-		terminal:    terminal,
-		command:     command,
+		process:     process,
 		scrollback:  scrollback,
 		batcher:     batcher,
 		running:     true,
 		exited:      make(chan struct{}),
+	}, nil
+}
+
+// specificationOf resolves everything about the process here, so the host
+// depends on nothing of its own.
+func specificationOf(options StartOptions) (terminalhost.Specification, error) {
+	program, arguments, err := resolveCommand(options.Command)
+	if err != nil {
+		return terminalhost.Specification{}, err
 	}
-	return pseudo, nil
+	directory := options.WorkingDirectory
+	if directory == "" {
+		if directory, err = os.Getwd(); err != nil {
+			return terminalhost.Specification{}, fmt.Errorf("locating the working directory: %w", err)
+		}
+	}
+	return terminalhost.Specification{
+		Program:     program,
+		Arguments:   arguments,
+		Directory:   directory,
+		Environment: buildEnvironment(options.Environment),
+		Columns:     options.Columns,
+		Rows:        options.Rows,
+	}, nil
 }
 
 // pump copies the output to the scrollback and the batcher until the process
@@ -71,7 +74,7 @@ func startPseudoTerminal(options StartOptions, description Description, scrollba
 func (pseudo *pseudoTerminal) pump(onExit func(exitCode int)) {
 	buffer := make([]byte, readBufferSize)
 	for {
-		count, err := pseudo.terminal.Read(buffer)
+		count, err := pseudo.process.Read(buffer)
 		if count > 0 {
 			chunk := append([]byte{}, buffer[:count]...)
 			offset := pseudo.scrollback.Write(chunk)
@@ -83,7 +86,7 @@ func (pseudo *pseudoTerminal) pump(onExit func(exitCode int)) {
 	}
 	pseudo.batcher.Flush()
 
-	exitCode := exitCodeOf(pseudo.command.Wait())
+	exitCode := pseudo.process.Wait()
 	pseudo.mutex.Lock()
 	pseudo.running = false
 	pseudo.exitCode = exitCode
@@ -115,23 +118,16 @@ func (pseudo *pseudoTerminal) updateDetectedProvider(provider string) bool {
 }
 
 func (pseudo *pseudoTerminal) write(data []byte) error {
-	_, err := pseudo.terminal.Write(data)
-	return err
+	return pseudo.process.Write(data)
 }
 
 func (pseudo *pseudoTerminal) resize(columns int, rows int) error {
-	return pseudo.terminal.Resize(columns, rows)
+	return pseudo.process.Resize(columns, rows)
 }
 
 // close stops the process and releases the pseudo-terminal.
 func (pseudo *pseudoTerminal) close() {
-	pseudo.mutex.Lock()
-	running := pseudo.running
-	pseudo.mutex.Unlock()
-	if running && pseudo.command.Process != nil {
-		_ = pseudo.command.Process.Kill()
-	}
-	_ = pseudo.terminal.Close()
+	pseudo.process.Close()
 }
 
 func (pseudo *pseudoTerminal) snapshotDescription() Description {
@@ -222,18 +218,4 @@ func inheritedFromAnotherTerminal(name string) bool {
 		}
 	}
 	return false
-}
-
-func exitCodeOf(err error) int {
-	if err == nil {
-		return 0
-	}
-	var exitError *exec.ExitError
-	if errors.As(err, &exitError) {
-		return exitError.ExitCode()
-	}
-	if errors.Is(err, io.EOF) {
-		return 0
-	}
-	return -1
 }

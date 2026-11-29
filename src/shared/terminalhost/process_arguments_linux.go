@@ -1,6 +1,6 @@
 //go:build linux
 
-package terminals
+package terminalhost
 
 import (
 	"os"

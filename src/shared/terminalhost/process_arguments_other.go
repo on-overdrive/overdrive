@@ -1,6 +1,6 @@
 //go:build !darwin && !linux && !windows
 
-package terminals
+package terminalhost
 
 func processArguments(int) []string {
 	return nil
