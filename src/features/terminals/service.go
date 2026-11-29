@@ -47,7 +47,7 @@ func (service *Service) Resize(terminalID string, columns int, rows int) error {
 
 // Snapshot returns the recent output of a terminal.
 func (service *Service) Snapshot(terminalID string) (Snapshot, error) {
-	return service.manager.Snapshot(terminalID)
+	return service.manager.show(terminalID)
 }
 
 // Describe returns the state of a terminal; a missing terminal is not an

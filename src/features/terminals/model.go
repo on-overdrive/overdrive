@@ -55,4 +55,7 @@ type OutputObserver interface {
 type Snapshot struct {
 	Data      string `json:"data"`
 	EndOffset int64  `json:"endOffset"`
+	// AlreadyShown tells that a view received this output before: the
+	// questions it asks the terminal have been answered.
+	AlreadyShown bool `json:"alreadyShown"`
 }

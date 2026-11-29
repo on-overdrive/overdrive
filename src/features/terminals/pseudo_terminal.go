@@ -27,6 +27,7 @@ type pseudoTerminal struct {
 	running          bool
 	exitCode         int
 	detectedProvider string
+	shown            bool
 	exited           chan struct{}
 }
 
@@ -89,6 +90,16 @@ func (pseudo *pseudoTerminal) pump(onExit func(exitCode int)) {
 	pseudo.mutex.Unlock()
 	close(pseudo.exited)
 	onExit(exitCode)
+}
+
+// markShown notes that a view draws the terminal and reports whether one did
+// before.
+func (pseudo *pseudoTerminal) markShown() bool {
+	pseudo.mutex.Lock()
+	defer pseudo.mutex.Unlock()
+	shown := pseudo.shown
+	pseudo.shown = true
+	return shown
 }
 
 // updateDetectedProvider records the agent running in the foreground and

@@ -47,4 +47,10 @@ export interface OpenShellRequest {
 export interface Snapshot {
     "data": string;
     "endOffset": number;
+
+    /**
+     * AlreadyShown tells that a view received this output before: the
+     * questions it asks the terminal have been answered.
+     */
+    "alreadyShown": boolean;
 }

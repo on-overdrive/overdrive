@@ -124,6 +124,20 @@ func (manager *Manager) Snapshot(terminalID string) (Snapshot, error) {
 	return Snapshot{Data: base64.StdEncoding.EncodeToString(data), EndOffset: endOffset}, nil
 }
 
+// show is the snapshot a view draws, which notes that the terminal was shown.
+func (manager *Manager) show(terminalID string) (Snapshot, error) {
+	snapshot, err := manager.Snapshot(terminalID)
+	if err != nil {
+		return Snapshot{}, err
+	}
+	pseudo, err := manager.find(terminalID)
+	if err != nil {
+		return Snapshot{}, err
+	}
+	snapshot.AlreadyShown = pseudo.markShown()
+	return snapshot, nil
+}
+
 // Describe returns the state of a terminal.
 func (manager *Manager) Describe(terminalID string) (Description, error) {
 	pseudo, err := manager.find(terminalID)
