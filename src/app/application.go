@@ -6,7 +6,9 @@ package app
 import (
 	"embed"
 
+	"github.com/overdrive-app/overdrive/src/features/windowchrome"
 	"github.com/wailsapp/wails/v3/pkg/application"
+	"github.com/wailsapp/wails/v3/pkg/events"
 )
 
 const (
@@ -86,6 +88,9 @@ func Run(frontendAssets embed.FS) error {
 	forwardEventsToFrontend(featureServices.bus, instance)
 	window := instance.Window.NewWithOptions(windowOptions)
 	featureServices.mainWindow = window
+	window.OnWindowEvent(events.Common.WindowRuntimeReady, func(*application.WindowEvent) {
+		windowchrome.LockToolbar(window.NativeWindow())
+	})
 	showWindowWhenNotificationOpens(featureServices.bus, window)
 
 	return instance.Run()

@@ -41,3 +41,10 @@ func (service *Service) Metrics() Metrics {
 	}
 	return application.InvokeSyncWithResult(func() Metrics { return measure(window) })
 }
+
+// LockToolbar disables the native menu of the window toolbar.
+func LockToolbar(window unsafe.Pointer) {
+	if window != nil {
+		application.InvokeSync(func() { lockToolbar(window) })
+	}
+}
