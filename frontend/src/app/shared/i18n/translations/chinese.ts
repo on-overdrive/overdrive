@@ -9,6 +9,7 @@ export const CHINESE: Record<string, string> = {
   '1 script running': '1 个脚本正在运行',
   '1 session is running: overdrive restarts once it ends.':
     '有 1 个会话正在运行：结束后 overdrive 将重新启动。',
+  'effort {level}': '推理强度 {level}',
   '1 task needs you': '1 个任务需要你',
   '1 uncommitted file': '1 个未提交的文件',
   '15 min': '15 分钟',

@@ -56,3 +56,13 @@ func TestSnapshotDropsWindowsPastTheirReset(t *testing.T) {
 		t.Fatalf("snapshot after the five hour reset = %+v", snapshot.Account)
 	}
 }
+
+func TestParseStatusLineReadsTheEffort(t *testing.T) {
+	usage, err := ParseStatusLine("task", []byte(`{"model":{"display_name":"Opus"},"effort":{"level":"medium"}}`), time.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if usage.Model != "Opus" || usage.Effort != "medium" {
+		t.Fatalf("unexpected model and effort: %q %q", usage.Model, usage.Effort)
+	}
+}

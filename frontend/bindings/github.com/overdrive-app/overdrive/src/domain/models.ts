@@ -42,6 +42,11 @@ export interface AgentUsage {
     "taskId": string;
     "agentId": string;
     "model": string;
+
+    /**
+     * Effort is the reasoning effort level; empty when the model has none.
+     */
+    "effort": string;
     "contextUsedPercentage": number | null;
     "contextTokens": number;
     "contextWindowSize": number;

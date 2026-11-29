@@ -9,6 +9,7 @@ export const FRENCH: Record<string, string> = {
   '1 script running': '1 script en cours',
   '1 session is running: overdrive restarts once it ends.':
     '1 session est en cours : overdrive redémarre dès qu’elle se termine.',
+  'effort {level}': 'effort {level}',
   '1 task needs you': '1 tâche vous attend',
   '1 uncommitted file': '1 fichier non commité',
   '15 min': '15 min',

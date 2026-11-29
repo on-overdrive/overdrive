@@ -2,6 +2,8 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { AgentsStore } from '@core/workspace/agents-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { UpdateStore } from '@core/updates/update-store';
+import { UsageStore } from '@core/workspace/usage-store';
+import { LayoutsStore } from '@features/layout/layouts-store';
 import { WorkspaceActions } from '@features/projects/workspace-actions';
 import { GlobalRunsStore } from '@features/scripts/global-runs-store';
 import { AttentionPanel } from './attention-panel';
@@ -18,6 +20,14 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
       @if (task.providerIdentifier) {
         <span class="separator">·</span>
         <span>{{ agents.displayName(task.providerIdentifier) }}</span>
+      }
+      @if (usage()?.model; as model) {
+        <span class="separator">·</span>
+        <span>{{ model }}</span>
+      }
+      @if (usage()?.effort; as effort) {
+        <span class="separator">·</span>
+        <span>{{ 'effort {level}' | t: { level: effort } }}</span>
       }
     }
     <span class="spacer"></span>
@@ -116,6 +126,15 @@ export class StatusBar {
   protected readonly updates = inject(UpdateStore);
   protected readonly attentionCount = computed(() => this.tasks.needingAttention().length);
   protected readonly attentionOpen = signal(false);
+  /** What the focused agent reports, or the agent of the task that reported last. */
+  protected readonly usage = computed(() => {
+    const taskId = this.tasks.selectedTask()?.id;
+    return taskId
+      ? this.usageStore.forAgent(taskId, this.layouts.focusedPane()[taskId] ?? '')
+      : undefined;
+  });
+  private readonly usageStore = inject(UsageStore);
+  private readonly layouts = inject(LayoutsStore);
   private readonly actions = inject(WorkspaceActions);
 
   /** One task: go to its agent. Several: list them. */

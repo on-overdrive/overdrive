@@ -11,9 +11,11 @@ type UsageWindow struct {
 // AgentUsage is what an agent reports about its consumption: the share of
 // its context window in use, and the plan limits of the account.
 type AgentUsage struct {
-	TaskID                string       `json:"taskId"`
-	AgentID               string       `json:"agentId"`
-	Model                 string       `json:"model"`
+	TaskID  string `json:"taskId"`
+	AgentID string `json:"agentId"`
+	Model   string `json:"model"`
+	// Effort is the reasoning effort level; empty when the model has none.
+	Effort                string       `json:"effort"`
 	ContextUsedPercentage *float64     `json:"contextUsedPercentage"`
 	ContextTokens         int          `json:"contextTokens"`
 	ContextWindowSize     int          `json:"contextWindowSize"`

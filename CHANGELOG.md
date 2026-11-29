@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The status bar shows the model of the focused Claude Code agent and its
+  reasoning effort.
+
 ## [0.3.1] - 2026-11-29
 
 ### Fixed

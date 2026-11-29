@@ -19,6 +19,9 @@ type statusLinePayload struct {
 	Model struct {
 		DisplayName string `json:"display_name"`
 	} `json:"model"`
+	Effort struct {
+		Level string `json:"level"`
+	} `json:"effort"`
 	Cost struct {
 		TotalCostUSD float64 `json:"total_cost_usd"`
 	} `json:"cost"`
@@ -47,6 +50,7 @@ func ParseStatusLine(taskID string, payload []byte, now time.Time) (domain.Agent
 	usage := domain.AgentUsage{
 		TaskID:                taskID,
 		Model:                 parsed.Model.DisplayName,
+		Effort:                parsed.Effort.Level,
 		ContextUsedPercentage: parsed.ContextWindow.UsedPercentage,
 		ContextTokens:         parsed.ContextWindow.TotalInputTokens,
 		ContextWindowSize:     parsed.ContextWindow.ContextWindowSize,
