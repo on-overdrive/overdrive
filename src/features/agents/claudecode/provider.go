@@ -49,8 +49,19 @@ func ProjectsDirectory() string {
 // session only once it receives a first message, so an agent closed before
 // that has nothing to resume.
 func (provider *Provider) hasTranscript(sessionIdentifier string) bool {
+	return provider.Transcript(sessionIdentifier) != ""
+}
+
+// Transcript returns the file Claude Code records a session in.
+func (provider *Provider) Transcript(sessionIdentifier string) string {
+	if sessionIdentifier == "" {
+		return ""
+	}
 	matches, err := filepath.Glob(filepath.Join(provider.projectsDirectory, "*", sessionIdentifier+".jsonl"))
-	return err == nil && len(matches) > 0
+	if err != nil || len(matches) == 0 {
+		return ""
+	}
+	return matches[0]
 }
 
 // Descriptor describes Claude Code.

@@ -625,4 +625,10 @@ export const SPANISH: Record<string, string> = {
   Time: 'Hora',
   'Runs only while overdrive is open: a missed run happens once when it is back. The agent keeps its permission settings and may wait for your approval.':
     'Solo se ejecuta con overdrive abierto: una ejecución perdida se hace una vez al volver. El agente mantiene sus permisos y puede esperar tu aprobación.',
+  'Transfer to another agent': 'Transferir a otro agente',
+  'What is left to do (optional)': 'Lo que queda por hacer (opcional)',
+  'The current agent stops if it is running. The new one starts in a new tab and reads the changes and, when available, the previous conversation.':
+    'El agente actual se detiene si está en marcha. El nuevo empieza en una pestaña nueva y lee los cambios y, si es posible, la conversación anterior.',
+  Transfer: 'Transferir',
+  'This agent has no session to transfer yet': 'Este agente aún no tiene una sesión que transferir',
 };

@@ -608,4 +608,10 @@ export const ARABIC: Record<string, string> = {
   Time: 'الوقت',
   'Runs only while overdrive is open: a missed run happens once when it is back. The agent keeps its permission settings and may wait for your approval.':
     'لا تعمل إلا أثناء فتح overdrive: يُنفَّذ التشغيل الفائت مرة واحدة عند عودته. يحتفظ الوكيل بإعدادات أذوناته وقد ينتظر موافقتك.',
+  'Transfer to another agent': 'نقل إلى وكيل آخر',
+  'What is left to do (optional)': 'ما تبقّى إنجازه (اختياري)',
+  'The current agent stops if it is running. The new one starts in a new tab and reads the changes and, when available, the previous conversation.':
+    'يتوقف الوكيل الحالي إن كان يعمل. يبدأ الوكيل الجديد في علامة تبويب جديدة ويقرأ التغييرات، والمحادثة السابقة إن وُجدت.',
+  Transfer: 'نقل',
+  'This agent has no session to transfer yet': 'لا توجد بعد جلسة لهذا الوكيل لنقلها',
 };

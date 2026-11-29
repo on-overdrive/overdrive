@@ -86,6 +86,10 @@ func (source contextSource) WriteContext(worktreePath string, rendering tasks.Co
 	return contexts.Write(worktreePath, contexts.RenderRequest(rendering))
 }
 
+func (source contextSource) WriteHandoff(worktreePath string, rendering tasks.HandoffRendering) (string, error) {
+	return contexts.WriteHandoff(worktreePath, contexts.HandoffRequest(rendering))
+}
+
 func (source contextSource) ContextDirectory() string {
 	return contexts.ContextDirectory
 }
@@ -142,6 +146,22 @@ func (launcher agentLauncher) SupportsHooks(providerIdentifier string) bool {
 func (launcher agentLauncher) SupportsResume(providerIdentifier string) bool {
 	provider, err := launcher.registry.Find(providerIdentifier)
 	return err == nil && provider.Descriptor().SupportsResume
+}
+
+func (launcher agentLauncher) SupportsPrompt(providerIdentifier string) bool {
+	provider, err := launcher.registry.Find(providerIdentifier)
+	return err == nil && provider.Descriptor().SupportsPrompt
+}
+
+func (launcher agentLauncher) Transcript(providerIdentifier string, sessionIdentifier string) string {
+	provider, err := launcher.registry.Find(providerIdentifier)
+	if err != nil {
+		return ""
+	}
+	if withTranscript, ok := provider.(agents.TranscriptProvider); ok {
+		return withTranscript.Transcript(sessionIdentifier)
+	}
+	return ""
 }
 
 func agentCommandOf(launch agents.Launch) tasks.AgentCommand {

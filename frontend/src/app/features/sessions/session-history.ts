@@ -3,6 +3,7 @@ import type { AgentSession, AgentSessionChangedEvent } from '@backend/domain';
 import { Service as SessionsService } from '@backend/features/sessions';
 import { inDesktopHost } from '@core/runtime/desktop-host';
 import { onRuntimeEvent } from '@core/runtime/runtime-events';
+import { SelectionStore } from '@core/workspace/selection-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { EmptyState } from '@shared/empty-state';
 import { SessionActions } from './session-actions';
@@ -20,6 +21,7 @@ import { SessionHistoryItem } from './session-history-item';
         (shown)="actions.show(session)"
         (stopped)="actions.stop(session)"
         (resumed)="actions.resume(session)"
+        (transferred)="selection.sessionForTransfer.set(session)"
       />
     } @empty {
       <app-empty-state icon="history" title="No session yet" />
@@ -37,6 +39,7 @@ export class SessionHistory {
   private readonly tasks = inject(TasksStore);
   protected readonly sessions = signal<AgentSession[]>([]);
   protected readonly actions = inject(SessionActions);
+  protected readonly selection = inject(SelectionStore);
 
   constructor() {
     effect(() => void this.load(this.tasks.selectedTask()?.id));

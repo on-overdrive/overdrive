@@ -36,6 +36,11 @@
     <app-new-agent-dialog />
   }
 }
+@if (selection.sessionForTransfer()) {
+  @defer {
+    <app-transfer-dialog />
+  }
+}
 @if (selection.projectIdForBranch()) {
   @defer {
     <app-open-branch-dialog />

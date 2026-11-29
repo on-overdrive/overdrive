@@ -33,6 +33,12 @@ const STOPPED_EXIT_CODE = -1;
           (pressed)="shown.emit()"
         />
       }
+      <app-icon-button
+        icon="agent"
+        label="Transfer to another agent"
+        [size]="14"
+        (pressed)="transferred.emit()"
+      />
       @if (outcome() === 'running') {
         <app-icon-button
           icon="stop"
@@ -101,6 +107,7 @@ export class SessionHistoryItem {
   readonly shown = output<void>();
   readonly stopped = output<void>();
   readonly resumed = output<void>();
+  readonly transferred = output<void>();
 
   /** How long the session lasted; zero when its end is unknown. */
   private readonly elapsed = computed(() => {

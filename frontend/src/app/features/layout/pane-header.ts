@@ -40,6 +40,14 @@ const ROLE_LABELS: Record<string, string> = {
         "
       />
     }
+    @if (transferable()) {
+      <app-icon-button
+        icon="agent"
+        label="Transfer to another agent"
+        [size]="14"
+        (pressed)="transferred.emit()"
+      />
+    }
     <app-icon-button
       icon="splitRight"
       label="Split right"
@@ -88,12 +96,15 @@ export class PaneHeader {
   /** The provider of the agent, for its icon. */
   readonly provider = input('');
   readonly closable = input(true);
+  /** Whether the work of this pane's agent can go to another one. */
+  readonly transferable = input(false);
   /** The warm prompt cache of the agent of the pane, if any. */
   readonly promptCache = input<AgentCache | undefined>(undefined);
   readonly now = input(0);
   readonly splitRight = output<void>();
   readonly splitDown = output<void>();
   readonly closed = output<void>();
+  readonly transferred = output<void>();
 
   protected roleLabel(): string {
     return ROLE_LABELS[this.role()] ?? this.role();

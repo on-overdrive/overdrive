@@ -79,6 +79,25 @@ export interface StartPoint {
 }
 
 /**
+ * TransferRequest hands the work of a session over to another agent.
+ */
+export interface TransferRequest {
+    "taskId": string;
+    "sessionId": string;
+
+    /**
+     * TerminalID is the agent terminal the new agent runs in.
+     */
+    "terminalId": string;
+    "providerIdentifier": string;
+
+    /**
+     * Notes tell the new agent what is left to do.
+     */
+    "notes": string;
+}
+
+/**
  * WorktreeHooks are the scripts run once a new worktree exists: one for
  * every project, one per project, and the setup script of overdrive.yaml.
  */

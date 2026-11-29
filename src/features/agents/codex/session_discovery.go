@@ -65,6 +65,22 @@ func findSession(sessionsDirectory string, workingDirectory string, startedAfter
 	return newestIdentifier, nil
 }
 
+// Transcript returns the rollout file of a session.
+func (provider *Provider) Transcript(sessionIdentifier string) string {
+	if sessionIdentifier == "" {
+		return ""
+	}
+	var transcript string
+	_ = filepath.WalkDir(provider.sessionsDirectory, func(path string, entry fs.DirEntry, walkError error) error {
+		if walkError == nil && !entry.IsDir() && strings.HasSuffix(entry.Name(), "-"+sessionIdentifier+".jsonl") {
+			transcript = path
+			return fs.SkipAll
+		}
+		return nil
+	})
+	return transcript
+}
+
 func readMetadata(path string) (string, string) {
 	file, err := os.Open(path)
 	if err != nil {

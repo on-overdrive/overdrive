@@ -6,8 +6,10 @@ import {
   type LayoutNode,
   type Task,
 } from '@backend/domain';
+import { Service as SessionsService } from '@backend/features/sessions';
 import { ToastStore } from '@core/notifications/toast-store';
 import { PromptCacheStore } from '@core/workspace/prompt-cache-store';
+import { SelectionStore } from '@core/workspace/selection-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import type { ShellToStart } from '@features/terminal/terminal-session';
 import { TerminalView } from '@features/terminal/terminal-view';
@@ -20,6 +22,7 @@ import { LayoutDragStore } from './layout-drag-store';
 import type { DropEdge } from './drag-operations';
 import { TerminalStatesStore } from './terminal-states-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
+import { I18nStore } from '@shared/i18n/i18n-store';
 
 /** A ring that fades out, drawn over the terminal, around a pane the user asked to see. */
 const REVEAL_FLASH: Keyframe[] = [
@@ -45,6 +48,8 @@ export class LayoutPane {
   private readonly terminalStates = inject(TerminalStatesStore);
   private readonly tasks = inject(TasksStore);
   private readonly toasts = inject(ToastStore);
+  private readonly selection = inject(SelectionStore);
+  private readonly i18n = inject(I18nStore);
   private readonly agents = inject(AgentsStore);
   protected readonly drags = inject(LayoutDragStore);
 
@@ -144,6 +149,22 @@ export class LayoutPane {
         ? SplitDirection.SplitDirectionHorizontal
         : SplitDirection.SplitDirectionVertical;
     this.layouts.split(this.task().id, this.paneId(), splitDirection);
+  }
+
+  /** Offers to hand the latest session of this pane to another agent. */
+  protected async transfer(): Promise<void> {
+    try {
+      // Newest first.
+      const sessions = (await SessionsService.List(this.task().id)) ?? [];
+      const session = sessions.find((candidate) => candidate.terminalId === this.paneId());
+      if (session) {
+        this.selection.sessionForTransfer.set(session);
+      } else {
+        this.toasts.show(this.i18n.t('This agent has no session to transfer yet'));
+      }
+    } catch (error) {
+      this.toasts.showFailure(error);
+    }
   }
 
   protected async close(): Promise<void> {

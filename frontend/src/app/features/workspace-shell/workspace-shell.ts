@@ -13,6 +13,7 @@ import { SidePanel } from '@features/side-panel/side-panel';
 import { NewTaskDialog } from '@features/tasks/new-task-dialog';
 import { OpenBranchDialog } from '@features/tasks/open-branch-dialog';
 import { NewAgentDialog } from '@features/tasks/new-agent-dialog';
+import { TransferDialog } from '@features/tasks/transfer-dialog';
 import { CloneRepositoryDialog } from '@features/projects/clone-repository-dialog';
 import { DeleteTaskDialog } from '@features/task-view/delete-task-dialog';
 import { UpdateDialog } from '@features/updates/update-dialog';
@@ -57,6 +58,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
     ToastStack,
     ResizeHandle,
     NewAgentDialog,
+    TransferDialog,
     CloneRepositoryDialog,
     ContextMenu,
     DeleteTaskDialog,

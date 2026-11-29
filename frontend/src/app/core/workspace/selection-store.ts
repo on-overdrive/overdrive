@@ -1,4 +1,5 @@
 import { Injectable, signal } from '@angular/core';
+import type { AgentSession } from '@backend/domain';
 
 /** The task on screen; empty when none is selected. */
 @Injectable({ providedIn: 'root' })
@@ -8,6 +9,8 @@ export class SelectionStore {
   readonly projectIdForNewTask = signal<string | undefined>(undefined);
   /** The workspace a new agent starts in. */
   readonly taskIdForNewAgent = signal<string | undefined>(undefined);
+  /** The session whose work goes to another agent. */
+  readonly sessionForTransfer = signal<AgentSession | undefined>(undefined);
   readonly cloneOpen = signal(false);
   /** The project whose icon the user customises. */
   readonly projectIdForAvatar = signal<string | undefined>(undefined);

@@ -601,4 +601,10 @@ export const CHINESE: Record<string, string> = {
   Time: '时间',
   'Runs only while overdrive is open: a missed run happens once when it is back. The agent keeps its permission settings and may wait for your approval.':
     '仅在 overdrive 打开时运行：错过的运行会在重新打开后执行一次。代理保留其权限设置，可能会等待您批准。',
+  'Transfer to another agent': '移交给另一个智能体',
+  'What is left to do (optional)': '剩余工作（可选）',
+  'The current agent stops if it is running. The new one starts in a new tab and reads the changes and, when available, the previous conversation.':
+    '当前智能体如在运行将被停止。新智能体在新标签页中启动，读取改动以及（如有）之前的对话。',
+  Transfer: '移交',
+  'This agent has no session to transfer yet': '该智能体尚无可移交的会话',
 };

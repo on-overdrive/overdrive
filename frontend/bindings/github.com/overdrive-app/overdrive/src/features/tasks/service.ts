@@ -121,6 +121,13 @@ export function Stop(taskID: string): $CancellablePromise<void> {
 }
 
 /**
+ * Transfer hands the work of a session over to another agent.
+ */
+export function Transfer(request: $models.TransferRequest): $CancellablePromise<void> {
+    return $Call.ByID(4101105693, request);
+}
+
+/**
  * WorktreeHooks returns the scripts run after a worktree is created, for
  * every project and per project.
  */

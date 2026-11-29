@@ -701,4 +701,10 @@ export const FRENCH: Record<string, string> = {
   Time: 'Heure',
   'Runs only while overdrive is open: a missed run happens once when it is back. The agent keeps its permission settings and may wait for your approval.':
     'Ne s’exécute que lorsque overdrive est ouvert : une échéance manquée est rattrapée une fois à son retour. L’agent garde ses réglages de permissions et peut attendre votre accord.',
+  'Transfer to another agent': 'Transférer à un autre agent',
+  'What is left to do (optional)': 'Ce qu’il reste à faire (facultatif)',
+  'The current agent stops if it is running. The new one starts in a new tab and reads the changes and, when available, the previous conversation.':
+    'L’agent actuel s’arrête s’il est en cours. Le nouveau démarre dans un nouvel onglet et lit les changements et, si possible, la conversation précédente.',
+  Transfer: 'Transférer',
+  'This agent has no session to transfer yet': 'Cet agent n’a pas encore de session à transférer',
 };

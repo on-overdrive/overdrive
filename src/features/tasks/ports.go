@@ -81,6 +81,16 @@ type ContextRendering struct {
 	TaskContext domain.TaskContext
 }
 
+// HandoffRendering is what the handoff file of a task is made of.
+type HandoffRendering struct {
+	TaskTitle     string
+	PreviousAgent string
+	// Transcript is the record of the previous conversation, empty when the
+	// agent keeps none that can be found.
+	Transcript string
+	Notes      string
+}
+
 // ContextSource reads profiles and task contexts and writes the context file.
 type ContextSource interface {
 	Profile(identifier string) (*domain.ContextProfile, error)
@@ -89,6 +99,9 @@ type ContextSource interface {
 	// WriteContext writes the context into the worktree and returns its path,
 	// or an empty path when there is no context.
 	WriteContext(worktreePath string, rendering ContextRendering) (string, error)
+	// WriteHandoff writes what an agent needs to take over from another into
+	// the worktree and returns the path of the file.
+	WriteHandoff(worktreePath string, rendering HandoffRendering) (string, error)
 	// ContextDirectory is the directory of the worktree holding generated
 	// files, excluded from git.
 	ContextDirectory() string
@@ -128,6 +141,10 @@ type AgentLauncher interface {
 	DiscoverSession(ctx context.Context, providerIdentifier string, workingDirectory string, startedAfter time.Time) (string, error)
 	SupportsHooks(providerIdentifier string) bool
 	SupportsResume(providerIdentifier string) bool
+	// SupportsPrompt tells whether a first instruction can be given at launch.
+	SupportsPrompt(providerIdentifier string) bool
+	// Transcript is the file recording a session, empty when there is none.
+	Transcript(providerIdentifier string, sessionIdentifier string) string
 }
 
 // TerminalStart describes a process to run in a terminal of the task.

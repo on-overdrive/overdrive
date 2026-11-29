@@ -12,5 +12,6 @@ export type {
     DeleteRequest,
     RemovalRisks,
     StartPoint,
+    TransferRequest,
     WorktreeHooks
 } from "./models.js";

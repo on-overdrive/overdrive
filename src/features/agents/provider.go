@@ -78,6 +78,12 @@ type Launch struct {
 	Files             []GeneratedFile
 }
 
+// TranscriptProvider is a provider keeping each conversation in a file.
+type TranscriptProvider interface {
+	// Transcript returns the file of a session, empty when there is none.
+	Transcript(sessionIdentifier string) string
+}
+
 // Provider adapts one agent command line interface.
 type Provider interface {
 	Descriptor() Descriptor

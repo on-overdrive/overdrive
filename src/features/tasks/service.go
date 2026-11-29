@@ -34,6 +34,11 @@ func (service *Service) StartAgent(request AgentStartRequest) error {
 	return service.orchestrator.StartAgent(request)
 }
 
+// Transfer hands the work of a session over to another agent.
+func (service *Service) Transfer(request TransferRequest) error {
+	return service.orchestrator.Transfer(request)
+}
+
 // Resume continues the last agent session of a task.
 func (service *Service) Resume(taskID string) error {
 	return service.orchestrator.Resume(taskID)

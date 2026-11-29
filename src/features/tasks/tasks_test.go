@@ -62,6 +62,9 @@ func (fake *fakeContexts) SaveTaskContext(taskContext domain.TaskContext) error 
 func (fake *fakeContexts) WriteContext(string, ContextRendering) (string, error) {
 	return "/context.md", nil
 }
+func (fake *fakeContexts) WriteHandoff(string, HandoffRendering) (string, error) {
+	return "/handoff.md", nil
+}
 func (fake *fakeContexts) ContextDirectory() string { return ".overdrive" }
 
 type fakeAgents struct{}
@@ -77,6 +80,10 @@ func (fakeAgents) DiscoverSession(context.Context, string, string, time.Time) (s
 }
 func (fakeAgents) SupportsHooks(string) bool  { return true }
 func (fakeAgents) SupportsResume(string) bool { return true }
+func (fakeAgents) SupportsPrompt(identifier string) bool {
+	return identifier != "silent"
+}
+func (fakeAgents) Transcript(string, string) string { return "" }
 
 type fakeTerminals struct {
 	mutex   sync.Mutex
