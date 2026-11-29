@@ -30,15 +30,8 @@ h2 {
 .spacer {
   flex: 1;
 }
-.project-filter {
-  height: 26px;
-  padding: 0 var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-field);
-  color: var(--color-text);
-  font: inherit;
-  font-size: var(--text-sm);
+app-select-menu {
+  width: 160px;
 }
 .problem {
   margin: var(--space-3) var(--space-5) 0;

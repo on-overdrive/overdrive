@@ -93,7 +93,6 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
       gap: var(--space-1);
       min-width: 0;
       overflow-x: auto;
-      scrollbar-width: none;
     }
     .runs button {
       display: inline-flex;

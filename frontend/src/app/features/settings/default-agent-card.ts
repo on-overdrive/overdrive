@@ -1,16 +1,18 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { ToastStore } from '@core/notifications/toast-store';
 import { AgentsStore } from '@core/workspace/agents-store';
 import { AgentIcon } from '@shared/agent-icon';
+import { I18nStore } from '@shared/i18n/i18n-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
+import { SelectMenu, type SelectMenuOption } from '@shared/select-menu';
 
 /** Which agent new tasks start with: one chosen here, or the one used last. */
 @Component({
   selector: 'app-default-agent-card',
-  imports: [TranslatePipe, AgentIcon],
+  imports: [TranslatePipe, AgentIcon, SelectMenu],
   template: `
     <div class="card">
-      <label class="row">
+      <div class="row">
         <span class="row-text">
           <span class="row-label">{{ 'Default agent' | t }}</span>
           <span class="row-hint">{{
@@ -21,26 +23,14 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
           @if (agents.chosenDefault(); as chosen) {
             <app-agent-icon [provider]="chosen" [size]="16" />
           }
-          <select
-            class="select-input"
+          <app-select-menu
+            [label]="'Default agent' | t"
+            [options]="options()"
             [value]="agents.chosenDefault()"
-            (change)="choose($any($event.target).value)"
-          >
-            <option value="" [selected]="agents.chosenDefault() === ''">
-              {{ 'Last used' | t }}
-            </option>
-            @for (agent of agents.providers(); track agent.identifier) {
-              <option
-                [value]="agent.identifier"
-                [disabled]="!agent.installed"
-                [selected]="agent.identifier === agents.chosenDefault()"
-              >
-                {{ agent.displayName }}{{ agent.installed ? '' : ' — ' + ('not installed' | t) }}
-              </option>
-            }
-          </select>
+            (valueChange)="choose($event)"
+          />
         </span>
-      </label>
+      </div>
     </div>
   `,
   styleUrl: './settings-card.css',
@@ -53,15 +43,23 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
       align-items: center;
       gap: var(--space-4);
     }
-    select {
-      width: 200px;
-      flex: none;
-    }
   `,
 })
 export class DefaultAgentCard {
   protected readonly agents = inject(AgentsStore);
   private readonly toasts = inject(ToastStore);
+  private readonly i18n = inject(I18nStore);
+
+  protected readonly options = computed<SelectMenuOption<string>[]>(() => [
+    { value: '', label: this.i18n.t('Last used') },
+    ...this.agents.providers().map((agent) => ({
+      value: agent.identifier,
+      label: agent.installed
+        ? agent.displayName
+        : `${agent.displayName} — ${this.i18n.t('not installed')}`,
+      disabled: !agent.installed,
+    })),
+  ]);
 
   protected async choose(identifier: string): Promise<void> {
     try {

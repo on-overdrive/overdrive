@@ -5,6 +5,26 @@ import { Icon } from './icon';
 export interface SelectMenuOption<Value> {
   value: Value;
   label: string;
+  /** Shown, but cannot be chosen. */
+  disabled?: boolean;
+}
+
+/**
+ * The next option that can be chosen, going down (1) or up (-1) and around
+ * the list; the position itself when there is none.
+ */
+export function nextEnabled<Value>(
+  options: readonly SelectMenuOption<Value>[],
+  position: number,
+  step: 1 | -1,
+): number {
+  for (let offset = 1; offset <= options.length; offset++) {
+    const candidate = (position + step * offset + options.length * offset) % options.length;
+    if (!options[candidate].disabled) {
+      return candidate;
+    }
+  }
+  return position;
 }
 
 /**
@@ -37,9 +57,10 @@ export interface SelectMenuOption<Value> {
           <li
             role="option"
             [attr.aria-selected]="option.value === value()"
+            [attr.aria-disabled]="option.disabled ? true : null"
             [class.highlighted]="position === highlighted()"
-            (mouseenter)="highlighted.set(position)"
-            (click)="choose(option.value)"
+            (mouseenter)="highlight(position)"
+            (click)="choose(option)"
           >
             <span class="check">
               @if (option.value === value()) {
@@ -117,6 +138,10 @@ export interface SelectMenuOption<Value> {
     li.highlighted {
       background: var(--color-hover);
     }
+    li[aria-disabled='true'] {
+      opacity: 0.5;
+      cursor: default;
+    }
     li[aria-selected='true'] {
       color: var(--color-text-strong);
       font-weight: 600;
@@ -151,9 +176,18 @@ export class SelectMenu<Value> {
     this.open.set(true);
   }
 
-  protected choose(value: Value): void {
-    this.value.set(value);
+  protected choose(option: SelectMenuOption<Value>): void {
+    if (option.disabled) {
+      return;
+    }
+    this.value.set(option.value);
     this.open.set(false);
+  }
+
+  protected highlight(position: number): void {
+    if (!this.options()[position].disabled) {
+      this.highlighted.set(position);
+    }
   }
 
   protected closeOnOutsideClick(event: MouseEvent): void {
@@ -163,7 +197,6 @@ export class SelectMenu<Value> {
   }
 
   protected onKeydown(event: KeyboardEvent): void {
-    const count = this.options().length;
     if (!this.open()) {
       if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(event.key)) {
         event.preventDefault();
@@ -173,14 +206,14 @@ export class SelectMenu<Value> {
     }
     switch (event.key) {
       case 'ArrowDown':
-        this.highlighted.update((position) => (position + 1) % count);
+        this.highlighted.update((position) => nextEnabled(this.options(), position, 1));
         break;
       case 'ArrowUp':
-        this.highlighted.update((position) => (position - 1 + count) % count);
+        this.highlighted.update((position) => nextEnabled(this.options(), position, -1));
         break;
       case 'Enter':
       case ' ':
-        this.choose(this.options()[this.highlighted()].value);
+        this.choose(this.options()[this.highlighted()]);
         break;
       case 'Escape':
         // Closes the list, not the settings dialog around it.

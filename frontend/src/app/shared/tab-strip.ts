@@ -46,7 +46,6 @@ export interface TabDefinition {
       padding: 0 var(--space-4);
       overflow-x: auto;
       border-bottom: 1px solid var(--color-border);
-      scrollbar-width: none;
     }
     button {
       display: inline-flex;

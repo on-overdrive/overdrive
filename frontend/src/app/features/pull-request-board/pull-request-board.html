@@ -11,30 +11,14 @@
       (valueChange)="side.set($event)"
     />
     @if (forgeOptions().length > 1) {
-      <select
-        class="project-filter"
-        [attr.aria-label]="'Forge' | t"
-        [value]="forgeFilter()"
-        (change)="forgeFilter.set($any($event.target).value)"
-      >
-        <option value="">{{ 'Every forge' | t }}</option>
-        @for (forge of forgeOptions(); track forge.provider) {
-          <option [value]="forge.provider">{{ forge.name }}</option>
-        }
-      </select>
+      <app-select-menu [label]="'Forge' | t" [options]="forgeChoices()" [(value)]="forgeFilter" />
     }
     @if (projectOptions().length > 1) {
-      <select
-        class="project-filter"
-        [attr.aria-label]="'Project' | t"
-        [value]="projectFilter()"
-        (change)="projectFilter.set($any($event.target).value)"
-      >
-        <option value="">{{ 'Every project' | t }}</option>
-        @for (project of projectOptions(); track project.id) {
-          <option [value]="project.id">{{ project.name }}</option>
-        }
-      </select>
+      <app-select-menu
+        [label]="'Project' | t"
+        [options]="projectChoices()"
+        [(value)]="projectFilter"
+      />
     }
   }
   @if (readAt()) {

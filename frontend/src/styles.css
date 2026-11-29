@@ -206,6 +206,20 @@ textarea {
   user-select: text;
 }
 
+/* Scrollbars stay out of sight everywhere; scrolling works as before. The
+   terminal draws its own, hidden too. */
+* {
+  scrollbar-width: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+}
+
+.xterm .xterm-scrollable-element > .scrollbar {
+  display: none;
+}
+
 :focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 1px;
@@ -317,8 +331,7 @@ textarea {
 }
 
 .text-input,
-.text-area,
-.select-input {
+.text-area {
   width: 100%;
   padding: var(--space-3) var(--space-4);
   border: 1px solid var(--color-border-strong);
@@ -336,8 +349,7 @@ textarea {
 }
 
 .text-input:focus,
-.text-area:focus,
-.select-input:focus {
+.text-area:focus {
   outline: none;
   border-color: var(--color-accent);
   box-shadow: 0 0 0 3px var(--color-accent-soft);

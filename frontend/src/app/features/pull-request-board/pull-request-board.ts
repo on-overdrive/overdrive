@@ -8,6 +8,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { IconButton } from '@shared/icon-button';
 import { forgeLook } from '@shared/review-states';
 import { SegmentedControl, type SegmentOption } from '@shared/segmented-control';
+import { SelectMenu, type SelectMenuOption } from '@shared/select-menu';
 import { timeSince } from '@shared/time-since';
 import { BoardColumnView } from './board-column';
 import { attentionCount, boardColumns, type BoardSide } from './board-columns';
@@ -22,7 +23,7 @@ const ALL_FORGES = '';
 /** The open pull requests of the user on Gitea and GitHub, sorted in columns by what they need. */
 @Component({
   selector: 'app-pull-request-board',
-  imports: [TranslatePipe, EmptyState, IconButton, SegmentedControl, BoardColumnView],
+  imports: [TranslatePipe, EmptyState, IconButton, SegmentedControl, SelectMenu, BoardColumnView],
   templateUrl: './pull-request-board.html',
   styleUrl: './pull-request-board.css',
 })
@@ -44,6 +45,11 @@ export class PullRequestBoard {
     })),
   );
 
+  protected readonly forgeChoices = computed<SelectMenuOption<string>[]>(() => [
+    { value: ALL_FORGES, label: this.i18n.t('Every forge') },
+    ...this.forgeOptions().map((forge) => ({ value: forge.provider as string, label: forge.name })),
+  ]);
+
   /** "me", or "me (GitHub), me-at-work (Gitea)" when several forges are read. */
   protected readonly accounts = computed(() => {
     const accounts = this.store.board()?.accounts ?? [];
@@ -63,6 +69,11 @@ export class PullRequestBoard {
     );
     return this.projects.projects().filter((project) => identifiers.has(project.id));
   });
+
+  protected readonly projectChoices = computed<SelectMenuOption<string>[]>(() => [
+    { value: ALL_PROJECTS, label: this.i18n.t('Every project') },
+    ...this.projectOptions().map((project) => ({ value: project.id, label: project.name })),
+  ]);
 
   private readonly filtered = computed(() => {
     const board = this.store.board();
