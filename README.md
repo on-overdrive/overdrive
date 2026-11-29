@@ -1,6 +1,14 @@
 <h1 align="center">Overdrive 🚀</h1>
 
 <p align="center">
+  <strong>English</strong> ·
+  <a href="README.fr.md">Français</a> ·
+  <a href="README.es.md">Español</a> ·
+  <a href="README.zh.md">中文</a> ·
+  <a href="README.ar.md">العربية</a>
+</p>
+
+<p align="center">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue"></a>
   <a href="https://github.com/on-overdrive/overdrive/actions/workflows/continuous-integration.yml"><img alt="Continuous integration" src="https://github.com/on-overdrive/overdrive/actions/workflows/continuous-integration.yml/badge.svg?branch=main"></a>
   <img alt="macOS" src="https://img.shields.io/badge/macOS-supported-000000?logo=apple&logoColor=white">
@@ -9,7 +17,7 @@
 </p>
 
 <p align="center">
-  <img alt="Overdrive: the projects and their tasks in the sidebar, next to a Claude Code agent showing its changes" src="docs/assets/overdrive.png">
+  <img alt="An agent, a shell under it, and the source control panel with the checks of the branch" src="docs/assets/overdrive-2.png">
 </p>
 
 A lightweight, local-first desktop cockpit for coding agents.
@@ -37,6 +45,8 @@ when an agent asks a question or finishes.
   agent declared in the settings or a plugin.
 - **Review and commit**: the diff against the base branch, staging and
   discarding by file or hunk, commits and pushes.
+- **Agent transfer**: hand the work of a session over to another agent, with
+  your notes and the previous conversation.
 - **Session resume**: each task resumes its last agent conversation, even
   after a restart.
 - **Command line**: agents create worktrees, start tasks, schedule them and
@@ -49,7 +59,7 @@ when an agent asks a question or finishes.
   declarative plugins ([themes and plugins](docs/plugins.md)).
 
 <p align="center">
-  <img alt="An agent, a shell under it, and the source control panel with the checks of the branch" src="docs/assets/overdrive-2.png">
+  <img alt="The pull request board: what to rework, what waits for review, what is approved and the drafts" src="docs/assets/overdrive-3.png">
 </p>
 
 ## Install
