@@ -65,6 +65,10 @@ func Run(frontendAssets embed.FS) error {
 		Mac: application.MacOptions{
 			ApplicationShouldTerminateAfterLastWindowClosed: true,
 		},
+		// Notification sounds play without a click in the page.
+		Windows: application.WindowsOptions{
+			AdditionalBrowserArgs: []string{"--autoplay-policy=no-user-gesture-required"},
+		},
 	})
 
 	windowOptions := application.WebviewWindowOptions{
@@ -77,8 +81,9 @@ func Run(frontendAssets embed.FS) error {
 		Mac: application.MacWindow{
 			// The web title bar declares its own drag region through the
 			// --wails-draggable CSS property, so its buttons stay clickable.
-			Backdrop: application.MacBackdropTranslucent,
-			TitleBar: application.MacTitleBarHiddenInsetUnified,
+			Backdrop:           application.MacBackdropTranslucent,
+			WebviewPreferences: soundPreferences(),
+			TitleBar:           application.MacTitleBarHiddenInsetUnified,
 		},
 		URL: "/",
 		// Files dropped on a terminal are typed there as paths.
@@ -98,4 +103,12 @@ func Run(frontendAssets embed.FS) error {
 	forwardDroppedFiles(featureServices.bus, window)
 
 	return instance.Run()
+}
+
+// soundPreferences lets the web view play the notification sounds without a
+// click in the page.
+func soundPreferences() application.MacWebviewPreferences {
+	preferences := application.MacWebviewPreferences{}
+	preferences.EnableAutoplayWithoutUserAction.Set(true)
+	return preferences
 }

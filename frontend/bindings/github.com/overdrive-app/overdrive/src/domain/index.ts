@@ -28,6 +28,7 @@ export type {
     LayoutNode,
     LayoutTab,
     NotificationOpenedEvent,
+    NotificationSoundEvent,
     PluginsChangedEvent,
     Project,
     ProjectConfiguration,

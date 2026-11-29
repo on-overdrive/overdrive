@@ -7,5 +7,6 @@ export {
 };
 
 export type {
+    Sounds,
     SystemState
 } from "./models.js";

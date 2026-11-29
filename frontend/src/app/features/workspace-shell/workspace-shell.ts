@@ -1,4 +1,5 @@
 import { Component, inject } from '@angular/core';
+import { NotificationSounds } from '@core/notifications/notification-sounds';
 import { AttentionReporter } from '@core/workspace/attention-reporter';
 import { PanelsStore } from '@core/workspace/panels-store';
 import { SelectionStore } from '@core/workspace/selection-store';
@@ -85,6 +86,7 @@ export class WorkspaceShell {
     inject(ThemeLoader);
     inject(WindowChrome);
     inject(AttentionReporter);
+    inject(NotificationSounds);
     // Fetches the remotes every few minutes from launch.
     inject(FetchStore);
     this.updates.start();

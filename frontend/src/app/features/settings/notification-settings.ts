@@ -2,12 +2,13 @@ import { Component, signal } from '@angular/core';
 import { Service as NotificationsService } from '@backend/features/notifications';
 import { inDesktopHost } from '@core/runtime/desktop-host';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
+import { NotificationSoundSettings } from './notification-sound-settings';
 import { SystemNotifications } from './system-notifications';
 
 /** Turns the native notifications on or off. */
 @Component({
   selector: 'app-notification-settings',
-  imports: [TranslatePipe, SystemNotifications],
+  imports: [TranslatePipe, NotificationSoundSettings, SystemNotifications],
   template: `
     <div class="card">
       <label class="row">
@@ -25,6 +26,7 @@ import { SystemNotifications } from './system-notifications';
         />
       </label>
     </div>
+    <app-notification-sound-settings />
     <app-system-notifications />
   `,
   styleUrls: ['./settings-section.css', './settings-card.css'],

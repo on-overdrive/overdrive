@@ -15,6 +15,7 @@ declare module "@wailsio/runtime" {
             "agent:status-changed": domain$0.AgentStatusChangedEvent;
             "diff:changed": domain$0.DiffChangedEvent;
             "notification:opened": domain$0.NotificationOpenedEvent;
+            "notification:sound": domain$0.NotificationSoundEvent;
             "plugins:changed": domain$0.PluginsChangedEvent;
             "project:added": domain$0.ProjectEvent;
             "project:removing": domain$0.ProjectEvent;

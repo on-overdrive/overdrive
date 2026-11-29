@@ -144,7 +144,7 @@ func (notifier *Notifier) announce(change domain.TaskStatusChangedEvent) {
 		return
 	}
 
-	send(native, notifications.NotificationOptions{
+	notifier.sendWithSound(native, momentOf(change.Status), notifications.NotificationOptions{
 		ID:    "task-" + change.TaskID,
 		Title: change.Title,
 		Body:  messageFor(change.Status),
@@ -168,7 +168,7 @@ func (notifier *Notifier) announceScriptFailure(failure domain.ScriptFailedEvent
 	if allowed, err := native.CheckNotificationAuthorization(); err != nil || !allowed {
 		return
 	}
-	send(native, notifications.NotificationOptions{
+	notifier.sendWithSound(native, momentFailure, notifications.NotificationOptions{
 		ID:    "script-" + failure.TerminalID,
 		Title: failure.Name + " failed",
 		Body:  fmt.Sprintf("The script exited with code %d.", failure.ExitCode),

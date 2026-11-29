@@ -24,6 +24,11 @@ export const DiffChanged = "diff:changed";
 export const NotificationOpened = "notification:opened";
 
 /**
+ * Name of the custom event "notification:sound".
+ */
+export const NotificationSound = "notification:sound";
+
+/**
  * Name of the custom event "plugins:changed".
  */
 export const PluginsChanged = "plugins:changed";

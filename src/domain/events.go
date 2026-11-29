@@ -16,6 +16,7 @@ const (
 	EventThemesChanged            = "themes:changed"
 	EventNotificationOpened       = "notification:opened"
 	EventTerminalFilesDropped     = "terminal:files-dropped"
+	EventNotificationSound        = "notification:sound"
 	EventUsageChanged             = "usage:changed"
 	EventProjectAdded             = "project:added"
 	EventProjectRemoving          = "project:removing"
@@ -156,4 +157,10 @@ type TerminalProgramChangedEvent struct {
 type TerminalFilesDroppedEvent struct {
 	TerminalID string   `json:"terminalId"`
 	Paths      []string `json:"paths"`
+}
+
+// NotificationSoundEvent asks the interface to play a sound of its own along
+// with a notification.
+type NotificationSoundEvent struct {
+	Sound string `json:"sound"`
 }

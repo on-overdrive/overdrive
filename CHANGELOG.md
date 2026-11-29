@@ -9,21 +9,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Files and images dropped on a terminal are typed there as paths, which
-  Claude Code attaches.
-
-- A finished turn shows a green check, and an agent that asks something a
-  question mark: a question or a plan to approve in Claude Code, or a reply
-  of Claude Code or Codex ending with a question.
-- The notification settings tell when the system blocks notifications, open
-  its settings and send a test.
-
-- The status bar shows the model of the focused Claude Code agent and its
-  reasoning effort.
 - An assistant in the Scripts and Worktree hooks settings: describe what you
   need and the default agent (Claude Code, Codex or OpenCode) proposes the
   script, which you choose to use or not. For the hook of a project, it reads
   the repository.
+- A finished turn shows a green check, and an agent that asks something a
+  question mark: a question or a plan to approve in Claude Code, or a reply
+  of Claude Code or Codex ending with a question.
+- A sound of your choice for a question, a finished turn and a failure, in
+  the notification settings: four bundled sounds, the system one or none.
+- The notification settings tell when the system blocks notifications, open
+  its settings and send a test.
+- Files and images dropped on a terminal are typed there as paths, which
+  Claude Code attaches.
+- The status bar shows the model of the focused Claude Code agent and its
+  reasoning effort.
 
 ### Changed
 

@@ -52,6 +52,20 @@ export function SetEnabled(enabled: boolean): $CancellablePromise<void> {
 }
 
 /**
+ * SetSound chooses the sound of a question, a finished turn or a failure.
+ */
+export function SetSound(moment: string, sound: string): $CancellablePromise<void> {
+    return $Call.ByID(3079950379, moment, sound);
+}
+
+/**
+ * Sounds returns the sound chosen for each moment.
+ */
+export function Sounds(): $CancellablePromise<$models.Sounds> {
+    return $Call.ByID(634920816);
+}
+
+/**
  * SystemState reports whether the system lets the notifications through.
  */
 export function SystemState(): $CancellablePromise<$models.SystemState> {

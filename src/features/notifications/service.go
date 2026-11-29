@@ -41,3 +41,13 @@ func (service *Service) SendTest() error {
 func (service *Service) OpenSystemSettings() error {
 	return service.notifier.OpenSystemSettings()
 }
+
+// Sounds returns the sound chosen for each moment.
+func (service *Service) Sounds() Sounds {
+	return service.notifier.Sounds()
+}
+
+// SetSound chooses the sound of a question, a finished turn or a failure.
+func (service *Service) SetSound(moment string, sound string) error {
+	return service.notifier.SetSound(moment, sound)
+}

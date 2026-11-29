@@ -267,6 +267,14 @@ export interface NotificationOpenedEvent {
 }
 
 /**
+ * NotificationSoundEvent asks the interface to play a sound of its own along
+ * with a notification.
+ */
+export interface NotificationSoundEvent {
+    "sound": string;
+}
+
+/**
  * PluginsChangedEvent tells that plugins were loaded, enabled or disabled.
  */
 export interface PluginsChangedEvent {
