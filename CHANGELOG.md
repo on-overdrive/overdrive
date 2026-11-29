@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Transfer the work of a session to another agent, from the header of an agent
+  pane or the session history: the previous agent stops, and the new one gets
+  your notes and, for Claude Code and Codex, the previous conversation.
+- The README in French, Spanish, Chinese and Arabic.
+
+### Changed
+
+- New application icon, and a dot in the accent colour in the name of the
+  title bar.
+- Right-clicking the title bar no longer opens the macOS toolbar menu (macOS
+  15 and later).
+- The web view menu, with "Reload", only shows on text fields and selected
+  text, in development builds too.
+- Scrollbars are hidden throughout the application.
+- The filters of the pull request board and the default agent use the
+  drop-down lists of the application instead of those of the system.
+
 ## [0.2.0] - 2026-11-28
 
 ### Added
