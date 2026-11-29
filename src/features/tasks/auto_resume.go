@@ -80,6 +80,8 @@ func (orchestrator *Orchestrator) saveRunningAgents() error {
 // when the application stopped, each in its own terminal. It runs once, at
 // launch, and clears the list either way; the resumed agents are noted again.
 func (orchestrator *Orchestrator) ResumeRememberedAgents() {
+	// Agents taken over from the previous application are running already.
+	defer orchestrator.noteRunningAgents()
 	value, found, err := orchestrator.dependencies.Settings.Get(agentsAtShutdownSettings)
 	if err != nil || !found || value == "" {
 		return

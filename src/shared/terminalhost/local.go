@@ -22,6 +22,9 @@ type Specification struct {
 	Environment []string `json:"environment"`
 	Columns     int      `json:"columns"`
 	Rows        int      `json:"rows"`
+	// Label is what the application needs to recognise the process when it
+	// reattaches to it; the host only keeps it.
+	Label []byte `json:"label,omitempty"`
 }
 
 // Process is a process attached to a pseudo-terminal.
@@ -42,6 +45,25 @@ type Process interface {
 // Spawner starts processes in pseudo-terminals.
 type Spawner interface {
 	Spawn(specification Specification) (Process, error)
+}
+
+// Attached is a process an application left running, found again.
+type Attached struct {
+	Process Process
+	Label   []byte
+	// History is the latest output, up to the moment of reattaching; Read
+	// returns what follows.
+	History []byte
+}
+
+// Keeper is a Spawner whose processes can outlive the application.
+type Keeper interface {
+	Spawner
+	// Detach leaves the processes running for the next application and
+	// returns those it keeps. It is the last call before quitting.
+	Detach() ([]Process, error)
+	// Reattach returns the processes the previous application left.
+	Reattach() ([]Attached, error)
 }
 
 // Local spawns the processes as children of this process.

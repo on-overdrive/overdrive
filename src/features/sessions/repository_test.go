@@ -53,3 +53,40 @@ func TestWithProviderSessionSinceKeepsTheSessionsThatMayStillBeWarm(t *testing.T
 		t.Errorf("sessions = %v; want open and recent", found)
 	}
 }
+
+func TestInterruptOpenSparesTheSessionsStillRunning(t *testing.T) {
+	connection, err := database.Open(filepath.Join(t.TempDir(), "overdrive.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer connection.Close()
+	_, err = connection.Exec(`INSERT INTO projects (id, name, path, base_branch, created_at) VALUES ('project', 'api', '/work/api', 'main', '')`)
+	if err == nil {
+		_, err = connection.Exec(`INSERT INTO tasks (id, project_id, title, branch, worktree_path, start_point, provider_identifier, status, created_at, updated_at)
+			VALUES ('task', 'project', 'Task', 'feature', '/work/api', 'main', 'claude-code', 'idle', '', '')`)
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	repository := NewRepository(connection)
+	for _, id := range []string{"running", "cut short"} {
+		session := domain.AgentSession{ID: id, TaskID: "task", TerminalID: id, ProviderIdentifier: "claude-code", StartedAt: time.Now()}
+		if err := repository.Start(session); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	if err := repository.InterruptOpen([]string{"running"}); err != nil {
+		t.Fatal(err)
+	}
+
+	sessions, err := repository.List("task")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, session := range sessions {
+		if open := session.EndedAt == nil; open != (session.ID == "running") {
+			t.Errorf("session %q open = %v", session.ID, open)
+		}
+	}
+}

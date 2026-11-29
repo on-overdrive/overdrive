@@ -34,6 +34,10 @@ type client struct {
 	processes map[uint64]*remoteProcess
 	replies   map[uint64]chan message
 	gone      chan struct{}
+	// detaching keeps the processes alive when the connection closes.
+	detaching bool
+	// attached are the processes the host already had.
+	attached []Attached
 }
 
 // connect greets the host behind a connection and returns its client.
@@ -61,6 +65,9 @@ func connect(connection net.Conn) (*client, error) {
 	}
 	if err := connection.SetDeadline(time.Time{}); err != nil {
 		return nil, err
+	}
+	for _, kept := range welcome.Processes {
+		host.adopt(kept)
 	}
 	go host.receive()
 	return host, nil
@@ -110,11 +117,63 @@ func (host *client) receive() {
 	}
 }
 
+func (host *client) newProcess(identifier uint64) *remoteProcess {
+	return &remoteProcess{
+		host:       host,
+		identifier: identifier,
+		output:     make(chan []byte, outputQueueLength),
+		exited:     make(chan struct{}),
+	}
+}
+
+// adopt registers a process found in the host, before its output is read.
+func (host *client) adopt(kept keptProcess) {
+	process := host.newProcess(kept.Process)
+	host.next = max(host.next, kept.Process)
+	if kept.Exited {
+		process.end(kept.ExitCode)
+	} else {
+		host.processes[kept.Process] = process
+	}
+	host.attached = append(host.attached, Attached{Process: process, Label: kept.Label, History: kept.History})
+}
+
+// running reports whether the host has a process that still runs.
+func (host *client) running() bool {
+	host.mutex.Lock()
+	defer host.mutex.Unlock()
+	return len(host.processes) > 0
+}
+
+// detach asks the host to keep the processes, then leaves it.
+func (host *client) detach() ([]Process, error) {
+	host.mutex.Lock()
+	host.detaching = true
+	host.mutex.Unlock()
+	if _, err := host.request(message{Kind: kindDetach}); err != nil {
+		host.mutex.Lock()
+		host.detaching = false
+		host.mutex.Unlock()
+		return nil, err
+	}
+	host.mutex.Lock()
+	kept := make([]Process, 0, len(host.processes))
+	for _, process := range host.processes {
+		kept = append(kept, process)
+	}
+	host.mutex.Unlock()
+	_ = host.connection.Close()
+	return kept, nil
+}
+
 // lose ends every process when the connection breaks.
 func (host *client) lose() {
 	host.mutex.Lock()
-	processes := host.processes
-	host.processes = map[uint64]*remoteProcess{}
+	var processes map[uint64]*remoteProcess
+	if !host.detaching {
+		processes = host.processes
+		host.processes = map[uint64]*remoteProcess{}
+	}
 	close(host.gone)
 	host.mutex.Unlock()
 	_ = host.connection.Close()
@@ -152,18 +211,13 @@ func (host *client) request(sent message) (message, error) {
 
 // Spawn implements Spawner.
 func (host *client) Spawn(specification Specification) (Process, error) {
-	process := &remoteProcess{
-		host:   host,
-		output: make(chan []byte, outputQueueLength),
-		exited: make(chan struct{}),
-	}
 	host.mutex.Lock()
 	if !host.alive() {
 		host.mutex.Unlock()
 		return nil, errHostGone
 	}
 	host.next++
-	process.identifier = host.next
+	process := host.newProcess(host.next)
 	host.processes[process.identifier] = process
 	host.mutex.Unlock()
 

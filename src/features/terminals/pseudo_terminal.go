@@ -1,6 +1,7 @@
 package terminals
 
 import (
+	"encoding/json"
 	"fmt"
 	"os"
 	"strings"
@@ -32,10 +33,17 @@ func startPseudoTerminal(spawner terminalhost.Spawner, options StartOptions, des
 	if err != nil {
 		return nil, err
 	}
+	if specification.Label, err = json.Marshal(description); err != nil {
+		return nil, err
+	}
 	process, err := spawner.Spawn(specification)
 	if err != nil {
 		return nil, err
 	}
+	return newPseudoTerminal(description, process, scrollback, batcher), nil
+}
+
+func newPseudoTerminal(description Description, process terminalhost.Process, scrollback *scrollbackBuffer, batcher *outputBatcher) *pseudoTerminal {
 	return &pseudoTerminal{
 		description: description,
 		process:     process,
@@ -43,7 +51,7 @@ func startPseudoTerminal(spawner terminalhost.Spawner, options StartOptions, des
 		batcher:     batcher,
 		running:     true,
 		exited:      make(chan struct{}),
-	}, nil
+	}
 }
 
 // specificationOf resolves everything about the process here, so the host

@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/overdrive-app/overdrive/src/domain"
@@ -69,9 +70,17 @@ func (repository *Repository) Interrupt(sessionID string, endedAt time.Time) err
 
 // InterruptOpen ends the sessions an application left open when it quit
 // without recording their end. Their end time is unknown: it becomes their
-// start time.
-func (repository *Repository) InterruptOpen() error {
-	_, err := repository.database.Exec(`UPDATE agent_sessions SET ended_at = started_at, exit_code = NULL WHERE ended_at = ''`)
+// start time. The sessions still running are left open.
+func (repository *Repository) InterruptOpen(running []string) error {
+	query := `UPDATE agent_sessions SET ended_at = started_at, exit_code = NULL WHERE ended_at = ''`
+	arguments := make([]any, 0, len(running))
+	if len(running) > 0 {
+		query += ` AND id NOT IN (?` + strings.Repeat(`, ?`, len(running)-1) + `)`
+		for _, sessionID := range running {
+			arguments = append(arguments, sessionID)
+		}
+	}
+	_, err := repository.database.Exec(query, arguments...)
 	if err != nil {
 		return fmt.Errorf("ending the sessions left open: %w", err)
 	}

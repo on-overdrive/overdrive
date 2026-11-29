@@ -86,6 +86,8 @@ type Service struct {
 	checkInstallation func() error
 	release           *Release
 	settings          SettingsStore
+	// restarting is told when a restart into the update begins or fails.
+	restarting func(bool)
 }
 
 // NewService returns an update service that stays idle until Use is called.
@@ -99,6 +101,15 @@ func Use(service *Service, controller Controller, changelog ChangelogSource) {
 	service.mutex.Lock()
 	service.controller = controller
 	service.changelog = changelog
+	service.mutex.Unlock()
+}
+
+// OnRestart sets what is told that the application is about to restart into
+// an update, true, or that the restart failed, false. It is a package
+// function so it does not cross the Wails bridge.
+func OnRestart(service *Service, restarting func(bool)) {
+	service.mutex.Lock()
+	service.restarting = restarting
 	service.mutex.Unlock()
 }
 
@@ -217,14 +228,21 @@ func (service *Service) Install() error {
 func (service *Service) Restart() error {
 	service.mutex.RLock()
 	controller := service.controller
+	restarting := service.restarting
 	service.mutex.RUnlock()
 
 	if controller == nil {
 		return ErrNotConfigured
 	}
+	if restarting == nil {
+		restarting = func(bool) {}
+	}
+	// Told first: the application may quit before Restart returns.
+	restarting(true)
 	restartContext, cancel := context.WithTimeout(context.Background(), restartTimeout)
 	defer cancel()
 	if err := controller.Restart(restartContext); err != nil {
+		restarting(false)
 		return fmt.Errorf("restart into the update: %w", err)
 	}
 	return nil

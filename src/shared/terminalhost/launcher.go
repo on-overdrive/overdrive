@@ -3,6 +3,7 @@ package terminalhost
 import (
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -25,7 +26,10 @@ const (
 	hostNameDigestLength   = 12
 	socketName             = "host.sock"
 	socketDirectoryPattern = "overdrive-host-*"
-	privateDirectoryMode   = 0o700
+	// detachedFileName records where the host left running listens.
+	detachedFileName     = "detached.json"
+	privateDirectoryMode = 0o700
+	privateFileMode      = 0o600
 )
 
 // Launcher spawns processes in a host it starts when first needed, from a
@@ -37,8 +41,9 @@ type Launcher struct {
 	// arguments precede the socket path on the command line of the host.
 	arguments []string
 
-	mutex sync.Mutex
-	host  *client
+	mutex  sync.Mutex
+	host   *client
+	socket string
 }
 
 // NewSpawner returns how the application runs its terminals: in a host
@@ -68,33 +73,89 @@ func (launcher *Launcher) connected() (*client, error) {
 	if launcher.host != nil && launcher.host.alive() {
 		return launcher.host, nil
 	}
-	host, err := launcher.start()
+	host, socket, err := launcher.start()
 	if err != nil {
 		return nil, err
 	}
-	launcher.host = host
+	launcher.host, launcher.socket = host, socket
 	return host, nil
 }
 
-func (launcher *Launcher) start() (*client, error) {
+// detachment is the content of the detached file.
+type detachment struct {
+	Socket string `json:"socket"`
+}
+
+// Detach implements Keeper. Processes spawned in the application are not
+// kept: they stop with it.
+func (launcher *Launcher) Detach() ([]Process, error) {
+	launcher.mutex.Lock()
+	defer launcher.mutex.Unlock()
+	// A host with nothing to keep stops with the application.
+	if launcher.host == nil || !launcher.host.alive() || !launcher.host.running() {
+		return nil, nil
+	}
+	content, err := json.Marshal(detachment{Socket: launcher.socket})
+	if err != nil {
+		return nil, err
+	}
+	// Written first: a host must not be left where nobody finds it.
+	if err := os.WriteFile(filepath.Join(launcher.directory, detachedFileName), content, privateFileMode); err != nil {
+		return nil, err
+	}
+	return launcher.host.detach()
+}
+
+// Reattach implements Keeper; without a host left running it returns none.
+func (launcher *Launcher) Reattach() ([]Attached, error) {
+	launcher.mutex.Lock()
+	defer launcher.mutex.Unlock()
+	path := filepath.Join(launcher.directory, detachedFileName)
+	content, err := os.ReadFile(path)
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	if err := os.Remove(path); err != nil {
+		return nil, err
+	}
+	var left detachment
+	if err := json.Unmarshal(content, &left); err != nil {
+		return nil, err
+	}
+	connection, err := net.Dial("unix", left.Socket)
+	if err != nil {
+		return nil, fmt.Errorf("reaching the host left running: %w", err)
+	}
+	host, err := connect(connection)
+	if err != nil {
+		_ = connection.Close()
+		return nil, err
+	}
+	launcher.host, launcher.socket = host, left.Socket
+	return host.attached, nil
+}
+
+func (launcher *Launcher) start() (*client, string, error) {
 	executable, err := linkExecutable(launcher.executable, launcher.directory)
 	if err != nil {
-		return nil, fmt.Errorf("linking the application: %w", err)
+		return nil, "", fmt.Errorf("linking the application: %w", err)
 	}
 	// A Unix socket path is limited to about a hundred bytes, which the data
 	// directory may exceed; the temporary directory is short and private.
 	socketDirectory, err := os.MkdirTemp("", socketDirectoryPattern)
 	if err != nil {
-		return nil, err
+		return nil, "", err
 	}
-	// The connection outlives the socket file.
-	defer os.RemoveAll(socketDirectory)
 	socketPath := filepath.Join(socketDirectory, socketName)
 
 	command := exec.Command(executable, append(append([]string{}, launcher.arguments...), socketPath)...)
 	detach(command)
 	if err := command.Start(); err != nil {
-		return nil, err
+		_ = os.RemoveAll(socketDirectory)
+		return nil, "", err
 	}
 	stopped := make(chan error, 1)
 	go func() { stopped <- command.Wait() }()
@@ -106,15 +167,18 @@ func (launcher *Launcher) start() (*client, error) {
 			if err != nil {
 				_ = connection.Close()
 				_ = command.Process.Kill()
+				_ = os.RemoveAll(socketDirectory)
 			}
-			return host, err
+			return host, socketPath, err
 		}
 		select {
 		case err := <-stopped:
-			return nil, fmt.Errorf("the terminal host stopped at once: %v", err)
+			_ = os.RemoveAll(socketDirectory)
+			return nil, "", fmt.Errorf("the terminal host stopped at once: %v", err)
 		case <-deadline:
 			_ = command.Process.Kill()
-			return nil, fmt.Errorf("the terminal host did not start within %s", startTimeout)
+			_ = os.RemoveAll(socketDirectory)
+			return nil, "", fmt.Errorf("the terminal host did not start within %s", startTimeout)
 		case <-time.After(dialInterval):
 		}
 	}

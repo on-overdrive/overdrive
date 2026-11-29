@@ -2,6 +2,7 @@ package terminals
 
 import (
 	"encoding/base64"
+	"encoding/json"
 	"fmt"
 	"sync"
 	"time"
@@ -74,26 +75,101 @@ func (manager *Manager) Start(options StartOptions) (Description, error) {
 		Title:            options.Title,
 		WorkingDirectory: options.WorkingDirectory,
 	}
-	terminalID := options.TerminalID
-	taskID := options.TaskID
-	batcher := newOutputBatcher(outputFlushInterval, maximumBatchSize, func(chunk []byte, offset int64) {
-		manager.publishOutput(terminalID, taskID, chunk, offset)
-	})
-
-	pseudo, err := startPseudoTerminal(manager.spawner, options, description, newScrollbackBuffer(scrollbackCapacity), batcher)
+	pseudo, err := startPseudoTerminal(manager.spawner, options, description, newScrollbackBuffer(scrollbackCapacity), manager.newBatcher(description))
 	if err != nil {
 		return Description{}, err
 	}
 
 	manager.mutex.Lock()
-	manager.terminals[terminalID] = pseudo
+	manager.terminals[description.ID] = pseudo
 	manager.mutex.Unlock()
 
-	go pseudo.pump(func(exitCode int) {
-		manager.publishExit(terminalID, taskID, exitCode)
-	})
+	manager.follow(pseudo)
 
 	return pseudo.snapshotDescription(), nil
+}
+
+func (manager *Manager) newBatcher(description Description) *outputBatcher {
+	return newOutputBatcher(outputFlushInterval, maximumBatchSize, func(chunk []byte, offset int64) {
+		manager.publishOutput(description.ID, description.TaskID, chunk, offset)
+	})
+}
+
+// follow publishes the output of a terminal and its end.
+func (manager *Manager) follow(pseudo *pseudoTerminal) {
+	go pseudo.pump(func(exitCode int) {
+		manager.publishExit(pseudo.description.ID, pseudo.description.TaskID, exitCode)
+	})
+}
+
+// Detach leaves the terminals that can outlive the application running and
+// forgets them, so Shutdown spares them. It returns, for each one kept, the
+// agent detected in it, often none. It is called when restarting into an
+// update.
+func (manager *Manager) Detach() (map[string]string, error) {
+	keeper, ok := manager.spawner.(terminalhost.Keeper)
+	if !ok {
+		return nil, nil
+	}
+	manager.stopProgramWatch()
+	processes, err := keeper.Detach()
+	if err != nil {
+		return nil, fmt.Errorf("leaving the terminals running: %w", err)
+	}
+	left := map[terminalhost.Process]bool{}
+	for _, process := range processes {
+		left[process] = true
+	}
+
+	manager.mutex.Lock()
+	defer manager.mutex.Unlock()
+	kept := map[string]string{}
+	for identifier, pseudo := range manager.terminals {
+		if left[pseudo.process] {
+			kept[identifier] = pseudo.snapshotDescription().DetectedProvider
+			delete(manager.terminals, identifier)
+		}
+	}
+	return kept, nil
+}
+
+// Reattach finds the terminals the previous application left, with their
+// recent output, and returns their identifiers. Nothing is published until
+// follow is called, so the caller can first restore what it knows of them.
+// detected is what Detach returned.
+func (manager *Manager) Reattach(detected map[string]string) (identifiers map[string]bool, follow func(), err error) {
+	identifiers, follow = map[string]bool{}, func() {}
+	keeper, ok := manager.spawner.(terminalhost.Keeper)
+	if !ok {
+		return identifiers, follow, nil
+	}
+	attached, err := keeper.Reattach()
+	if err != nil {
+		return identifiers, follow, fmt.Errorf("finding the terminals left running: %w", err)
+	}
+
+	adopted := make([]*pseudoTerminal, 0, len(attached))
+	manager.mutex.Lock()
+	defer manager.mutex.Unlock()
+	for _, found := range attached {
+		var description Description
+		if json.Unmarshal(found.Label, &description) != nil || description.ID == "" {
+			found.Process.Close()
+			continue
+		}
+		scrollback := newScrollbackBuffer(scrollbackCapacity)
+		scrollback.Write(found.History)
+		pseudo := newPseudoTerminal(description, found.Process, scrollback, manager.newBatcher(description))
+		pseudo.detectedProvider = detected[description.ID]
+		manager.terminals[description.ID] = pseudo
+		identifiers[description.ID] = true
+		adopted = append(adopted, pseudo)
+	}
+	return identifiers, func() {
+		for _, pseudo := range adopted {
+			manager.follow(pseudo)
+		}
+	}, nil
 }
 
 // Write sends keyboard input to a terminal.

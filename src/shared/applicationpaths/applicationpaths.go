@@ -72,6 +72,17 @@ func (paths Paths) TerminalHostDirectory() string {
 	return filepath.Join(paths.RuntimeDirectory(), "terminal-host")
 }
 
+// HandoverFile holds what the application knows of the agents it leaves
+// running while it restarts.
+func (paths Paths) HandoverFile() string {
+	return filepath.Join(paths.RuntimeDirectory(), "handover.json")
+}
+
+// HookSpoolDirectory holds the hook reports made while nobody listened.
+func (paths Paths) HookSpoolDirectory() string {
+	return filepath.Join(paths.RuntimeDirectory(), "hook-spool")
+}
+
 // CommandLineConnectionFile tells the command line how to reach the running
 // application.
 func (paths Paths) CommandLineConnectionFile() string {

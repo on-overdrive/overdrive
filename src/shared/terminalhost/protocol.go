@@ -13,6 +13,7 @@ const (
 	kindResize     = "resize"
 	kindClose      = "close"
 	kindForeground = "foreground"
+	kindDetach     = "detach"
 	// From the host.
 	kindWelcome = "welcome"
 	kindReply   = "reply"
@@ -37,4 +38,15 @@ type message struct {
 	Arguments     []string       `json:"arguments,omitempty"`
 	ExitCode      int            `json:"exitCode,omitempty"`
 	Error         string         `json:"error,omitempty"`
+	// Processes, in the welcome, are those a previous application left.
+	Processes []keptProcess `json:"processes,omitempty"`
+}
+
+// keptProcess is a process found by the application that reattaches.
+type keptProcess struct {
+	Process  uint64 `json:"process"`
+	Label    []byte `json:"label,omitempty"`
+	History  []byte `json:"history,omitempty"`
+	Exited   bool   `json:"exited,omitempty"`
+	ExitCode int    `json:"exitCode,omitempty"`
 }

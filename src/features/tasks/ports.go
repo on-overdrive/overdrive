@@ -175,7 +175,8 @@ type SessionStore interface {
 	SetProviderSessionIdentifier(sessionID string, identifier string) error
 	End(sessionID string, endedAt time.Time, exitCode int) error
 	Interrupt(sessionID string, endedAt time.Time) error
-	InterruptOpen() error
+	// InterruptOpen ends the sessions left open, except those still running.
+	InterruptOpen(running []string) error
 	LatestForAgent(taskID string, terminalID string) (domain.AgentSession, error)
 	Find(sessionID string) (domain.AgentSession, error)
 }
