@@ -90,8 +90,9 @@ scripts. `install.sh --help` liste les options, comme `--version` et
 
 overdrive cherche des mises à jour toutes les quelques heures et montre ce
 qu’apporte une nouvelle version. La mise à jour se télécharge en arrière-plan et
-s’applique au redémarrage, qui attend la fin des sessions d’agents et des scripts
-en cours. Linux nécessite GTK 4 et WebKitGTK 6.0, et toutes les plateformes git.
+s’applique au redémarrage. Sous macOS, les terminaux, les agents et les scripts
+continuent de tourner pendant celui-ci ; sur les autres plateformes, le
+redémarrage peut attendre la fin des sessions d’agents et des scripts en cours. Linux nécessite GTK 4 et WebKitGTK 6.0, et toutes les plateformes git.
 
 ## Développement
 

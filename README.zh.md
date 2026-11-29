@@ -76,8 +76,9 @@ irm https://raw.githubusercontent.com/on-overdrive/overdrive/main/install.ps1 | 
 如 `--version` 和 `--uninstall`；`install.ps1` 接受 `-Version` 和 `-Uninstall`。
 
 overdrive 每隔几小时检查一次更新，并展示新版本带来的内容。更新在后台下载，重启时
-应用；重启会等待正在运行的智能体会话和脚本结束。Linux 需要 GTK 4 和
-WebKitGTK 6.0，所有平台都需要 git。
+应用。在 macOS 上，终端、智能体和脚本在重启期间继续运行；在其他平台上，重启可能会等待
+正在运行的智能体会话和脚本结束。Linux 需要
+GTK 4 和 WebKitGTK 6.0，所有平台都需要 git。
 
 ## 开发
 

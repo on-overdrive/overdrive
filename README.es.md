@@ -89,9 +89,11 @@ los scripts. `install.sh --help` muestra las opciones, como `--version` y
 `--uninstall`; `install.ps1` admite `-Version` y `-Uninstall`.
 
 overdrive busca actualizaciones cada pocas horas y muestra lo que aporta una nueva
-versión. La actualización se descarga en segundo plano y se aplica al reiniciar,
-lo que espera a que terminen las sesiones de agentes y los scripts en marcha.
-Linux necesita GTK 4 y WebKitGTK 6.0, y todas las plataformas necesitan git.
+versión. La actualización se descarga en segundo plano y se aplica al reiniciar.
+En macOS, los terminales, los agentes y los scripts siguen funcionando durante
+el reinicio; en las demás plataformas, el reinicio puede esperar a que terminen
+las sesiones de agentes y los scripts en marcha. Linux necesita GTK 4 y
+WebKitGTK 6.0, y todas las plataformas necesitan git.
 
 ## Desarrollo
 

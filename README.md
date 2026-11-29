@@ -82,9 +82,9 @@ install. `install.sh --help` lists the options, such as `--version` and
 `--uninstall`; `install.ps1` takes `-Version` and `-Uninstall`.
 
 overdrive checks for updates every few hours and shows what a new version
-brings. The update downloads in the background and applies on restart, which
-waits for the running agent sessions and scripts to end. Linux needs GTK 4 and
-WebKitGTK 6.0, and every platform needs git.
+brings. The update downloads in the background and applies on restart. On macOS,
+terminals, agents and scripts keep running through it; on the other platforms,
+the restart can wait for the running agent sessions and scripts to end. Linux needs GTK 4 and WebKitGTK 6.0, and every platform needs git.
 
 ## Development
 

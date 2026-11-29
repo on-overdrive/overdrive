@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- On macOS, terminals, agents and scripts keep running when overdrive
+  restarts into an update, and the new version shows them again
+  with their recent output. This applies to the updates that follow this
+  version: updating to it still waits for the running sessions.
+
+### Changed
+
+- When the sessions can survive it, the restart into an update no longer
+  waits for them, only for a task being created. On Windows it waits for them
+  as before.
+- The prompt cache badge turns from green to orange to red as the cache
+  expires.
+
+### Fixed
+
+- Switching tabs no longer types text such as `]11;rgb:1818/1818/1b1b` into a
+  terminal.
+
 ## [0.4.0] - 2026-11-29
 
 ### Added
