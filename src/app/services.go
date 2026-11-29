@@ -15,6 +15,7 @@ import (
 	"github.com/overdrive-app/overdrive/src/features/agents/codex"
 	"github.com/overdrive-app/overdrive/src/features/agents/customcommand"
 	"github.com/overdrive-app/overdrive/src/features/agents/opencode"
+	"github.com/overdrive-app/overdrive/src/features/assistant"
 	"github.com/overdrive-app/overdrive/src/features/cli"
 	"github.com/overdrive-app/overdrive/src/features/contexts"
 	"github.com/overdrive-app/overdrive/src/features/diffs"
@@ -87,6 +88,7 @@ type services struct {
 	Editors       *editors.Service
 	Updates       *updates.Service
 	Schedules     *schedules.Service
+	Assistant     *assistant.Service
 
 	// mainWindow is set once the main window exists.
 	mainWindow *application.WebviewWindow
@@ -216,6 +218,10 @@ func newServicesAt(paths applicationpaths.Paths) (*services, error) {
 		Scripts:       scriptService,
 		Editors:       editors.NewService(),
 		Updates:       updates.NewService(settingsRepository),
+		Assistant: assistant.NewService(
+			assistantAgents{registry: agentRegistry, options: agentsService},
+			assistantProjects{repository: projectRepository},
+		),
 		Schedules: schedules.NewService(
 			schedules.NewRepository(connection),
 			scheduledTaskStarter{orchestrator: orchestrator},

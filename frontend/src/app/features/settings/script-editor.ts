@@ -221,6 +221,16 @@ export class ScriptEditor {
     inject(DestroyRef).onDestroy(() => this.flush());
   }
 
+  /** Replaces the code, saved as if typed. */
+  replaceContent(content: string): void {
+    this.change({ content });
+  }
+
+  /** The code as edited, which may not be saved yet. */
+  currentContent(): string {
+    return this.content();
+  }
+
   protected change(changes: Partial<Script>): void {
     this.draft.update((draft) => (draft ? { ...draft, ...changes } : draft));
     clearTimeout(this.saveTimer);

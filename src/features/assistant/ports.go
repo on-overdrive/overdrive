@@ -1,0 +1,21 @@
+// Package assistant asks a coding agent to write the global scripts and the
+// worktree hooks the user describes. The agent only proposes: nothing is
+// saved or run here.
+package assistant
+
+// Command is how an agent answers one question given on its standard input.
+type Command struct {
+	AgentName string
+	Arguments []string
+}
+
+// Agents gives the command of an agent; it fails for an agent that cannot
+// answer a single question.
+type Agents interface {
+	Command(providerIdentifier string) (Command, error)
+}
+
+// Projects tells where the repository of a project is.
+type Projects interface {
+	Directory(projectID string) (string, error)
+}

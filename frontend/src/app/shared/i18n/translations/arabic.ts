@@ -10,6 +10,12 @@ export const ARABIC: Record<string, string> = {
   '1 session is running: overdrive restarts once it ends.':
     'جلسة واحدة قيد التشغيل: سيُعاد تشغيل overdrive عند انتهائها.',
   'effort {level}': 'مستوى الجهد {level}',
+  'Ask {agent}': 'اسأل {agent}',
+  'What should it do?': 'ماذا يجب أن يفعل؟',
+  'Writing…': 'جارٍ الكتابة…',
+  Ask: 'اسأل',
+  'Use this script': 'استخدم هذا السكربت',
+  'Hook to write': 'الخطاف المراد كتابته',
   '1 task needs you': 'مهمة واحدة تحتاجك',
   '1 uncommitted file': 'ملف واحد غير مودَع',
   '15 min': '15 دقيقة',

@@ -5,13 +5,14 @@ import { inDesktopHost } from '@core/runtime/desktop-host';
 import { ProjectsStore } from '@core/workspace/projects-store';
 import { Icon } from '@shared/icon';
 import { ProjectAvatar } from '@shared/project-avatar';
+import { WorktreeHookAssistant, type ProposedHook } from './worktree-hook-assistant';
 import { WorktreeHookCard } from './worktree-hook-card';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 /** The scripts run after a worktree is created: for every project, then per project. */
 @Component({
   selector: 'app-worktree-hook-settings',
-  imports: [TranslatePipe, WorktreeHookCard, Icon, ProjectAvatar],
+  imports: [TranslatePipe, WorktreeHookAssistant, WorktreeHookCard, Icon, ProjectAvatar],
   template: `
     <p class="muted">
       {{
@@ -23,7 +24,12 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
       <span class="monospace">$OVERDRIVE_BRANCH</span> {{ 'tell them where they run.' | t }}
     </p>
     @if (hooks(); as hooks) {
-      <app-worktree-hook-card [title]="'All projects' | t" [script]="hooks.global">
+      <app-worktree-hook-assistant [hooks]="hooks" (accepted)="apply($event)" />
+      <app-worktree-hook-card
+        [title]="'All projects' | t"
+        [script]="hooks.global"
+        (edited)="record('', $event)"
+      >
         <app-icon hook-icon name="sparkle" [size]="18" />
       </app-worktree-hook-card>
       @for (project of projects.visible(); track project.id) {
@@ -32,6 +38,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
           [title]="project.name"
           [script]="hooks.projects?.[project.id] ?? ''"
           [repositoryScript]="hooks.repositoryScripts?.[project.id] ?? ''"
+          (edited)="record(project.id, $event)"
         >
           <app-project-avatar
             hook-icon
@@ -68,5 +75,24 @@ export class WorktreeHookSettings {
         this.toasts.showFailure(error);
         this.hooks.set(empty);
       });
+  }
+
+  protected async apply({ projectId, script }: ProposedHook): Promise<void> {
+    try {
+      await TasksService.SetWorktreeHook(projectId, script);
+      this.record(projectId, script);
+    } catch (error) {
+      this.toasts.showFailure(error);
+    }
+  }
+
+  protected record(projectId: string, script: string): void {
+    this.hooks.update(
+      (hooks) =>
+        hooks &&
+        (projectId
+          ? { ...hooks, projects: { ...hooks.projects, [projectId]: script } }
+          : { ...hooks, global: script }),
+    );
   }
 }

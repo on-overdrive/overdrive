@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { Scope } from '@backend/features/scripts';
 import { ScriptsStore } from '@core/scripts/scripts-store';
 import { ToastStore } from '@core/notifications/toast-store';
@@ -6,6 +6,7 @@ import { onMacOS } from '@core/runtime/desktop-host';
 import { EmptyState } from '@shared/empty-state';
 import { Icon } from '@shared/icon';
 import { GlobalRunsStore } from '@features/scripts/global-runs-store';
+import { AssistantPanel } from './assistant-panel';
 import { ScriptEditor } from './script-editor';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
@@ -15,7 +16,7 @@ const DEFAULT_INTERPRETERS = ['zsh', 'bash', 'pwsh', 'windows-powershell'];
 /** The global scripts: shortcuts to run anywhere, such as starting a project. */
 @Component({
   selector: 'app-script-settings',
-  imports: [TranslatePipe, EmptyState, Icon, ScriptEditor],
+  imports: [TranslatePipe, AssistantPanel, EmptyState, Icon, ScriptEditor],
   template: `
     <label class="toggle">
       <input
@@ -44,7 +45,18 @@ const DEFAULT_INTERPRETERS = ['zsh', 'bash', 'pwsh', 'windows-powershell'];
         </button>
       </nav>
       @if (selected(); as script) {
-        <app-script-editor [script]="script" (deleted)="selectedId.set('')" />
+        <div class="editing">
+          <app-script-editor [script]="script" (deleted)="selectedId.set('')" />
+          <!-- One assistant per script: an answer never lands in another. -->
+          @for (id of [script.id]; track id) {
+            <app-assistant-panel
+              kind="script"
+              [current]="editor()?.currentContent() ?? ''"
+              [interpreter]="interpreterName()"
+              (accepted)="editor()?.replaceContent($event)"
+            />
+          }
+        </div>
       } @else {
         <app-empty-state
           icon="terminal"
@@ -75,6 +87,15 @@ const DEFAULT_INTERPRETERS = ['zsh', 'bash', 'pwsh', 'windows-powershell'];
       grid-template-columns: 150px minmax(0, 1fr);
       gap: var(--space-5);
       min-height: 400px;
+    }
+    .editing {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-5);
+      min-width: 0;
+    }
+    app-script-editor {
+      flex: 1;
     }
     nav {
       display: flex;
@@ -117,6 +138,11 @@ export class ScriptSettings {
     const scripts = this.store.scripts();
     return scripts.find((script) => script.id === this.selectedId()) ?? scripts[0];
   });
+
+  protected readonly editor = viewChild(ScriptEditor);
+  protected readonly interpreterName = computed(
+    () => this.store.interpreter(this.selected()?.interpreter ?? '')?.displayName ?? '',
+  );
 
   protected async create(): Promise<void> {
     const interpreters = this.store.interpreters();

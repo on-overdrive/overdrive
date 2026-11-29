@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The status bar shows the model of the focused Claude Code agent and its
   reasoning effort.
+- An assistant in the Scripts and Worktree hooks settings: describe what you
+  need and the default agent (Claude Code, Codex or OpenCode) proposes the
+  script, which you choose to use or not. For the hook of a project, it reads
+  the repository.
 
 ## [0.3.1] - 2026-11-29
 

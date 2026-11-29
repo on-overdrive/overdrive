@@ -1,4 +1,4 @@
-import { Component, inject, input, signal } from '@angular/core';
+import { Component, inject, input, output, signal } from '@angular/core';
 import { Service as TasksService } from '@backend/features/tasks';
 import { ToastStore } from '@core/notifications/toast-store';
 import { onWindows } from '@core/runtime/desktop-host';
@@ -78,6 +78,7 @@ export class WorktreeHookCard {
   readonly title = input.required<string>();
   readonly script = input('');
   readonly repositoryScript = input('');
+  readonly edited = output<string>();
 
   private readonly toasts = inject(ToastStore);
   protected readonly language = onWindows() ? 'powershell' : 'shell';
@@ -86,6 +87,7 @@ export class WorktreeHookCard {
 
   protected change(script: string): void {
     this.saved.set(false);
+    this.edited.emit(script);
     clearTimeout(this.timer);
     this.timer = setTimeout(() => void this.save(script), SAVE_DELAY_MILLISECONDS);
   }
