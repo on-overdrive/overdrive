@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- The macOS window buttons no longer cover the name in the title bar of
+  released versions.
+
 ## [0.3.0] - 2026-11-29
 
 ### Added
