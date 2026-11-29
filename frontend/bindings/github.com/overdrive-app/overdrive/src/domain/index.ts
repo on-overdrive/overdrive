@@ -41,6 +41,7 @@ export type {
     TaskRemovedEvent,
     TaskStatusChangedEvent,
     TerminalExitedEvent,
+    TerminalFilesDroppedEvent,
     TerminalLayout,
     TerminalOutputEvent,
     TerminalProgramChangedEvent,

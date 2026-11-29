@@ -27,6 +27,7 @@ declare module "@wailsio/runtime" {
             "task:removed": domain$0.TaskRemovedEvent;
             "task:status-changed": domain$0.TaskStatusChangedEvent;
             "terminal:exited": domain$0.TerminalExitedEvent;
+            "terminal:files-dropped": domain$0.TerminalFilesDroppedEvent;
             "terminal:output": domain$0.TerminalOutputEvent;
             "terminal:program-changed": domain$0.TerminalProgramChangedEvent;
             "themes:changed": domain$0.ThemesChangedEvent;

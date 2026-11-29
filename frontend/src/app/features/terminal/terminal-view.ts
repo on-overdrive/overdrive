@@ -17,6 +17,7 @@ import { TerminalSession, type ShellToStart } from './terminal-session';
 @Component({
   selector: 'app-terminal-view',
   template: '<div class="terminal-host" #host></div>',
+  host: { 'data-file-drop-target': '', '[attr.data-terminal-id]': 'terminalId()' },
   styleUrl: './terminal-view.css',
 })
 export class TerminalView {

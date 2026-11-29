@@ -22,6 +22,7 @@ func init() {
 	application.RegisterEvent[domain.ThemesChangedEvent](domain.EventThemesChanged)
 	application.RegisterEvent[domain.PluginsChangedEvent](domain.EventPluginsChanged)
 	application.RegisterEvent[domain.AgentUsage](domain.EventUsageChanged)
+	application.RegisterEvent[domain.TerminalFilesDroppedEvent](domain.EventTerminalFilesDropped)
 	application.RegisterEvent[domain.ProjectEvent](domain.EventProjectAdded)
 	application.RegisterEvent[domain.ProjectEvent](domain.EventProjectRemoving)
 	application.RegisterEvent[domain.ScriptFailedEvent](domain.EventScriptFailed)

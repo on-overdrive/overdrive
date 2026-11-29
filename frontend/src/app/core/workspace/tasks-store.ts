@@ -1,7 +1,7 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import {
   TaskKind,
-  TaskStatus,
+  type TaskStatus,
   type Task,
   type TaskRemovedEvent,
   type TaskStatusChangedEvent,
@@ -15,6 +15,7 @@ import {
 } from '@backend/features/tasks';
 import { inDesktopHost } from '@core/runtime/desktop-host';
 import { onRuntimeEvent } from '@core/runtime/runtime-events';
+import { forgetChanged, tasksNeedingAttention, type SeenStatuses } from './attention';
 import { SelectionStore } from './selection-store';
 
 /**
@@ -31,24 +32,18 @@ export class TasksStore {
   readonly selectedTask = computed(() =>
     this.tasks().find((task) => task.id === this.selection.taskId()),
   );
-  /** The finished turn of the task on screen is already seen. */
-  readonly needingAttention = computed(() =>
-    this.tasks().filter(
-      (task) =>
-        task.status === TaskStatus.TaskStatusWaitingForInput ||
-        task.status === TaskStatus.TaskStatusFailed ||
-        (task.status === TaskStatus.TaskStatusCompleted && task.id !== this.selection.taskId()),
-    ),
-  );
+  private readonly seen = signal<SeenStatuses>({});
+  readonly needingAttention = computed(() => tasksNeedingAttention(this.tasks(), this.seen()));
 
   constructor() {
     void this.refresh();
     onRuntimeEvent<Task>('task:changed', (task) => this.upsert(task));
-    onRuntimeEvent<TaskStatusChangedEvent>('task:status-changed', (event) =>
+    onRuntimeEvent<TaskStatusChangedEvent>('task:status-changed', (event) => {
+      this.seen.update((seen) => forgetChanged(seen, event.taskId, event.status));
       this.tasks.update((tasks) =>
         tasks.map((task) => (task.id === event.taskId ? { ...task, status: event.status } : task)),
-      ),
-    );
+      );
+    });
     onRuntimeEvent<TaskRemovedEvent>('task:removed', (event) => this.forget(event.taskId));
     onRuntimeEvent<WorktreeCreationProgressEvent>('worktree:creation-progress', (event) =>
       this.progress.update((progress) => ({ ...progress, [event.taskId]: event })),
@@ -114,6 +109,11 @@ export class TasksStore {
   /** What deleting a task would lose, read before asking for confirmation. */
   deletionRisks(taskId: string): Promise<RemovalRisks> {
     return TasksService.DeletionRisks(taskId);
+  }
+
+  /** The user looks at a task: it stops asking for them until it changes. */
+  acknowledge(taskId: string, status: TaskStatus): void {
+    this.seen.update((seen) => ({ ...seen, [taskId]: status }));
   }
 
   markSeen(taskId: string): void {

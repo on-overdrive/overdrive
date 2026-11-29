@@ -15,6 +15,7 @@ const (
 	EventAgentSessionChanged      = "session:changed"
 	EventThemesChanged            = "themes:changed"
 	EventNotificationOpened       = "notification:opened"
+	EventTerminalFilesDropped     = "terminal:files-dropped"
 	EventUsageChanged             = "usage:changed"
 	EventProjectAdded             = "project:added"
 	EventProjectRemoving          = "project:removing"
@@ -149,4 +150,10 @@ type TerminalProgramChangedEvent struct {
 	TerminalID         string `json:"terminalId"`
 	TaskID             string `json:"taskId"`
 	ProviderIdentifier string `json:"providerIdentifier"`
+}
+
+// TerminalFilesDroppedEvent tells that the user dropped files on a terminal.
+type TerminalFilesDroppedEvent struct {
+	TerminalID string   `json:"terminalId"`
+	Paths      []string `json:"paths"`
 }

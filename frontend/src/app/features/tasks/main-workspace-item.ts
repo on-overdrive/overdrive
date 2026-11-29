@@ -41,7 +41,7 @@ import { I18nStore } from '@shared/i18n/i18n-store';
       align-items: center;
       gap: var(--space-4);
       width: 100%;
-      padding: var(--space-3) var(--space-4);
+      padding: var(--space-3) var(--space-6) var(--space-3) var(--space-4);
       border: none;
       border-radius: var(--radius-md);
       background: none;

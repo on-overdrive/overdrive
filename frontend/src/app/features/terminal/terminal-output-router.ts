@@ -1,11 +1,16 @@
 import { Injectable } from '@angular/core';
 import { onRuntimeEvent } from '@core/runtime/runtime-events';
-import type { TerminalExitedEvent, TerminalOutputEvent } from '@backend/domain';
+import type {
+  TerminalExitedEvent,
+  TerminalFilesDroppedEvent,
+  TerminalOutputEvent,
+} from '@backend/domain';
 
 /** Receives the events of one terminal. */
 export interface TerminalSink {
   output(event: TerminalOutputEvent): void;
   exited(event: TerminalExitedEvent): void;
+  filesDropped(event: TerminalFilesDroppedEvent): void;
 }
 
 /**
@@ -23,6 +28,9 @@ export class TerminalOutputRouter {
     });
     onRuntimeEvent<TerminalExitedEvent>('terminal:exited', (event) => {
       this.sinks.get(event.terminalId)?.forEach((sink) => sink.exited(event));
+    });
+    onRuntimeEvent<TerminalFilesDroppedEvent>('terminal:files-dropped', (event) => {
+      this.sinks.get(event.terminalId)?.forEach((sink) => sink.filesDropped(event));
     });
   }
 

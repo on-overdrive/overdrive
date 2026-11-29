@@ -81,6 +81,8 @@ func Run(frontendAssets embed.FS) error {
 			TitleBar: application.MacTitleBarHiddenInsetUnified,
 		},
 		URL: "/",
+		// Files dropped on a terminal are typed there as paths.
+		EnableFileDrop: true,
 	}
 
 	if err := configureUpdates(instance, featureServices.Updates); err != nil {
@@ -93,6 +95,7 @@ func Run(frontendAssets embed.FS) error {
 		windowchrome.LockToolbar(window.NativeWindow())
 	})
 	showWindowWhenNotificationOpens(featureServices.bus, window)
+	forwardDroppedFiles(featureServices.bus, window)
 
 	return instance.Run()
 }

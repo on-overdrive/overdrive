@@ -5,7 +5,8 @@ import { Terminal, type ITheme } from '@xterm/xterm';
 import { Browser } from '@wailsio/runtime';
 import { Service as TerminalService } from '@backend/features/terminals';
 import { decodeBase64 } from '@core/runtime/base64';
-import { inDesktopHost } from '@core/runtime/desktop-host';
+import { inDesktopHost, onWindows } from '@core/runtime/desktop-host';
+import { droppedPathsText } from './dropped-paths';
 import { OutputSequencer } from './output-sequencer';
 import type { TerminalOutputRouter } from './terminal-output-router';
 
@@ -52,6 +53,11 @@ export class TerminalSession {
       router.register(terminalId, {
         output: (event) => this.sequencer.receive(event.offset, decodeBase64(event.data)),
         exited: (event) => this.onExit(event.exitCode),
+        filesDropped: (event) => {
+          // A paste, so agents take the paths as dropped files.
+          this.terminal.paste(droppedPathsText(event.paths ?? [], onWindows()));
+          this.terminal.focus();
+        },
       }),
     );
     const input = this.terminal.onData((data) => void TerminalService.Write(terminalId, data));

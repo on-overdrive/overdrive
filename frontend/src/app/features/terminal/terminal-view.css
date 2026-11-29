@@ -11,3 +11,9 @@
   position: absolute;
   inset: var(--space-3) var(--space-2) var(--space-2) var(--space-4);
 }
+
+/* Set by the runtime while files are dragged over the terminal. */
+:host(.file-drop-target-active) {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}

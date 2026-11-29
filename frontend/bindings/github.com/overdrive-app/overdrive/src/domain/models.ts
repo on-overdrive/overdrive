@@ -471,6 +471,14 @@ export interface TerminalExitedEvent {
 }
 
 /**
+ * TerminalFilesDroppedEvent tells that the user dropped files on a terminal.
+ */
+export interface TerminalFilesDroppedEvent {
+    "terminalId": string;
+    "paths": string[] | null;
+}
+
+/**
  * TerminalLayout is the arrangement of the terminals of a task: tabs, each
  * splitting its space into panes.
  */

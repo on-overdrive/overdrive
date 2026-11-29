@@ -1,4 +1,4 @@
-import { effect, inject, Injectable, signal } from '@angular/core';
+import { effect, inject, Injectable, signal, untracked } from '@angular/core';
 import { Service as NotificationsService } from '@backend/features/notifications';
 import { inDesktopHost } from '@core/runtime/desktop-host';
 import { SelectionStore } from './selection-store';
@@ -23,6 +23,13 @@ export class AttentionReporter {
       const focused = this.windowFocused();
       if (inDesktopHost()) {
         void NotificationsService.SetAttention(taskId, focused);
+      }
+    });
+
+    effect(() => {
+      const task = this.tasks.selectedTask();
+      if (task && this.windowFocused()) {
+        untracked(() => this.tasks.acknowledge(task.id, task.status));
       }
     });
 

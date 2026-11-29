@@ -84,6 +84,11 @@ export const TaskStatusChanged = "task:status-changed";
 export const TerminalExited = "terminal:exited";
 
 /**
+ * Name of the custom event "terminal:files-dropped".
+ */
+export const TerminalFilesDropped = "terminal:files-dropped";
+
+/**
  * Name of the custom event "terminal:output".
  */
 export const TerminalOutput = "terminal:output";

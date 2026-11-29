@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Files and images dropped on a terminal are typed there as paths, which
+  Claude Code attaches.
+
 - A finished turn shows a green check, and an agent that asks something a
   question mark: a question or a plan to approve in Claude Code, or a reply
   of Claude Code or Codex ending with a question.
@@ -26,11 +29,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The check of a finished task stays while you look at it, and is cleared
   once you move to another task.
+- The status of a task and of an agent tab is on the right.
 
 ### Fixed
 
 - The reminder Claude Code sends after a while no longer marks a finished
   task as waiting for you.
+- Looking at a task that asks something or failed removes it from the count
+  of tasks that need you.
 
 ## [0.3.1] - 2026-11-29
 

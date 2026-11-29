@@ -10,14 +10,13 @@ import { taskStatusLabel } from './task-status-label';
 import { Autofocus } from '@shared/autofocus';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
-/** A task in the sidebar: status, title, branch and agent. A double click renames it. */
+/** A task in the sidebar: title, branch, agent and, on the right, status. A double click renames it. */
 @Component({
   selector: 'app-task-list-item',
   imports: [TranslatePipe, StatusDot, Autofocus, BranchGroupBadge, ReviewIndicator],
   template: `
     @if (editing()) {
       <div class="row">
-        <app-status-dot [status]="task().status" [label]="statusLabel()" />
         <input
           class="text-input"
           [attr.aria-label]="'Task title' | t"
@@ -27,6 +26,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
           (keydown.escape)="editing.set(false)"
           (blur)="commit($any($event.target).value)"
         />
+        <app-status-dot [status]="task().status" [label]="statusLabel()" />
       </div>
     } @else {
       <button
@@ -38,7 +38,6 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
         (click)="chosen.emit()"
         (dblclick)="editing.set(true)"
       >
-        <app-status-dot [status]="task().status" [label]="statusLabel()" />
         <span class="text">
           <span class="title-line">
             <span class="title">{{ task().title }}</span>
@@ -58,6 +57,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
             <app-review-indicator [review]="reviews.reviewOf(task().id)" />
           </span>
         </span>
+        <app-status-dot [status]="task().status" [label]="statusLabel()" />
       </button>
     }
   `,
@@ -67,7 +67,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
       align-items: flex-start;
       gap: var(--space-4);
       width: 100%;
-      padding: var(--space-3) var(--space-4);
+      padding: var(--space-3) var(--space-6) var(--space-3) var(--space-4);
       border: none;
       border-radius: var(--radius-md);
       background: none;
@@ -82,7 +82,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
       background: var(--color-selection);
     }
     app-status-dot {
-      margin-top: 5px;
+      align-self: center;
     }
     input {
       flex: 1;
@@ -90,6 +90,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
     }
     .text {
       display: flex;
+      flex: 1;
       flex-direction: column;
       min-width: 0;
     }

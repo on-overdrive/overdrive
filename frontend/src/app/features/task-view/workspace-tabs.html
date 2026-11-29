@@ -17,12 +17,14 @@
       (keydown.enter)="select(tab)"
     >
       @if (agentOf(tab); as agent) {
-        <app-status-dot [status]="statusOf(agent.paneId ?? '')" />
         <app-agent-icon [provider]="providerOf(agent)" [size]="14" />
       } @else {
         <app-icon name="terminal" [size]="14" />
       }
       <span class="title">{{ titleOf(tab) }}</span>
+      @if (agentOf(tab); as agent) {
+        <app-status-dot [status]="statusOf(agent.paneId ?? '')" />
+      }
       <button
         type="button"
         class="close"
