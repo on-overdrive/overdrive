@@ -7,6 +7,7 @@ import { Service as TerminalService } from '@backend/features/terminals';
 import { decodeBase64 } from '@core/runtime/base64';
 import { inDesktopHost, onWindows } from '@core/runtime/desktop-host';
 import { droppedPathsText } from './dropped-paths';
+import { InputGate } from './input-gate';
 import { OutputSequencer } from './output-sequencer';
 import type { TerminalOutputRouter } from './terminal-output-router';
 
@@ -29,6 +30,7 @@ export class TerminalSession {
   private readonly terminal: Terminal;
   private readonly fitAddon = new FitAddon();
   private readonly sequencer: OutputSequencer;
+  private readonly input: InputGate;
   private readonly disposers: (() => void)[] = [];
   private resizeTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -47,7 +49,8 @@ export class TerminalSession {
       scrollback: SCROLLBACK_LINES,
       theme,
     });
-    this.sequencer = new OutputSequencer((bytes) => this.terminal.write(bytes));
+    this.sequencer = new OutputSequencer((bytes, written) => this.terminal.write(bytes, written));
+    this.input = new InputGate((data) => void TerminalService.Write(terminalId, data));
 
     this.disposers.push(
       router.register(terminalId, {
@@ -60,7 +63,7 @@ export class TerminalSession {
         },
       }),
     );
-    const input = this.terminal.onData((data) => void TerminalService.Write(terminalId, data));
+    const input = this.terminal.onData(this.input.receive);
     this.disposers.push(() => input.dispose());
   }
 
@@ -88,7 +91,11 @@ export class TerminalSession {
       return;
     }
     const snapshot = await TerminalService.Snapshot(this.terminalId);
-    this.sequencer.applySnapshot(decodeBase64(snapshot.data), snapshot.endOffset);
+    this.sequencer.applySnapshot(
+      decodeBase64(snapshot.data),
+      snapshot.endOffset,
+      snapshot.alreadyShown ? this.input.mute() : undefined,
+    );
   }
 
   focus(): void {

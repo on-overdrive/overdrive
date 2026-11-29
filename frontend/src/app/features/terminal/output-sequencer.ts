@@ -13,11 +13,14 @@ export class OutputSequencer {
   private held: { offset: number; bytes: Uint8Array }[] = [];
   private gapTimer: ReturnType<typeof setTimeout> | undefined;
 
-  constructor(private readonly write: (bytes: Uint8Array) => void) {}
+  constructor(private readonly write: (bytes: Uint8Array, written?: () => void) => void) {}
 
-  /** Writes the snapshot, then the held output that follows it. */
-  applySnapshot(bytes: Uint8Array, endOffset: number): void {
-    this.write(bytes);
+  /**
+   * Writes the snapshot, then the held output that follows it. `drawn` is
+   * called once the snapshot itself is processed.
+   */
+  applySnapshot(bytes: Uint8Array, endOffset: number, drawn?: () => void): void {
+    this.write(bytes, drawn);
     this.writtenUntil = endOffset;
     this.drain();
   }

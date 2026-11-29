@@ -122,6 +122,30 @@ func TestEnvironmentDropsTheIdentityOfTheParentTerminal(t *testing.T) {
 	}
 }
 
+func TestOnlyTheFirstViewAnswersTheOutput(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("uses a Unix command")
+	}
+	manager := NewManager(discardingPublisher{})
+	defer manager.Shutdown()
+	service := NewService(manager)
+	description, err := manager.Start(StartOptions{Command: []string{"/bin/sleep", "30"}})
+	if err != nil {
+		t.Fatalf("Start() error = %v", err)
+	}
+
+	// Reading the output is not showing it.
+	if _, err := manager.Snapshot(description.ID); err != nil {
+		t.Fatalf("Snapshot() error = %v", err)
+	}
+	for view, want := range []bool{false, true, true} {
+		snapshot, err := service.Snapshot(description.ID)
+		if err != nil || snapshot.AlreadyShown != want {
+			t.Fatalf("view %d: AlreadyShown = %v, %v, want %v", view, snapshot.AlreadyShown, err, want)
+		}
+	}
+}
+
 type sleepIdentifier struct{}
 
 func (sleepIdentifier) IdentifyAgent(arguments []string) string {
