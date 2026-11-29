@@ -15,7 +15,7 @@
   letter-spacing: -0.01em;
 }
 
-.brand-accent {
+.brand .accent {
   color: var(--color-accent);
 }
 
