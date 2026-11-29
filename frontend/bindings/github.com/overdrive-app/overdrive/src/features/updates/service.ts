@@ -62,6 +62,14 @@ export function Restart(): $CancellablePromise<void> {
 }
 
 /**
+ * SessionsSurviveRestart reports whether restarting into the update leaves
+ * the running sessions running.
+ */
+export function SessionsSurviveRestart(): $CancellablePromise<boolean> {
+    return $Call.ByID(2229752774);
+}
+
+/**
  * SetAutomaticChecks turns the periodic check for updates on or off.
  */
 export function SetAutomaticChecks(enabled: boolean): $CancellablePromise<void> {

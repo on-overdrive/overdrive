@@ -15,7 +15,7 @@ const updateRepository = "on-overdrive/overdrive"
 // configureUpdates connects the update service to the Wails updater and the
 // GitHub releases of the project. The updater runs without its own window:
 // the application asks before installing, shows the progress itself and
-// restarts only when the user says so, never in the middle of a session.
+// restarts only when the user says so, without cutting a session.
 func configureUpdates(instance *application.App, service *updates.Service) error {
 	provider, err := updates.NewGitHubProvider(updateRepository)
 	if err != nil {

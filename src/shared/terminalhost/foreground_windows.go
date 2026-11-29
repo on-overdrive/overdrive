@@ -1,6 +1,6 @@
 //go:build windows
 
-package terminals
+package terminalhost
 
 import "github.com/aymanbagabas/go-pty"
 

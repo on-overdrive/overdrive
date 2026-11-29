@@ -330,14 +330,15 @@ func (orchestrator *Orchestrator) SetStatus(taskID string, status domain.TaskSta
 
 // RecoverAfterRestart gives every project its main workspace and marks the
 // tasks whose agent ran when the application stopped: their agent is gone
-// and can be resumed.
+// and can be resumed. Agents taken over keep their session and status.
 func (orchestrator *Orchestrator) RecoverAfterRestart() error {
 	if err := orchestrator.EnsureMainWorkspaces(); err != nil {
 		return err
 	}
-	// No agent runs before the application starts one: a session still open
-	// was cut short when the application last quit.
-	if err := orchestrator.dependencies.Sessions.InterruptOpen(); err != nil {
+	// Apart from those taken over, no agent runs before the application
+	// starts one: a session still open was cut short when it last quit.
+	running, followed := orchestrator.takenOver()
+	if err := orchestrator.dependencies.Sessions.InterruptOpen(running); err != nil {
 		return err
 	}
 	tasks, err := orchestrator.dependencies.Repository.List()
@@ -345,6 +346,10 @@ func (orchestrator *Orchestrator) RecoverAfterRestart() error {
 		return err
 	}
 	for _, task := range tasks {
+		if summary, found := followed[task.ID]; found {
+			orchestrator.SetStatus(task.ID, summary)
+			continue
+		}
 		switch task.Status {
 		case domain.TaskStatusCreating:
 			orchestrator.SetStatus(task.ID, domain.TaskStatusFailed)
@@ -353,6 +358,22 @@ func (orchestrator *Orchestrator) RecoverAfterRestart() error {
 		}
 	}
 	return nil
+}
+
+// takenOver returns the sessions still running and the status of the tasks
+// whose agents are followed.
+func (orchestrator *Orchestrator) takenOver() ([]string, map[string]domain.TaskStatus) {
+	orchestrator.mutex.Lock()
+	defer orchestrator.mutex.Unlock()
+	sessionIDs := []string{}
+	for _, agent := range orchestrator.runningAgents {
+		sessionIDs = append(sessionIDs, agent.sessionID)
+	}
+	statuses := map[string]domain.TaskStatus{}
+	for taskID, agents := range orchestrator.agentStatuses {
+		statuses[taskID] = domain.MostUrgent(valuesOf(agents))
+	}
+	return sessionIDs, statuses
 }
 
 // AgentUsesHooks reports whether an agent reports its state through hooks,

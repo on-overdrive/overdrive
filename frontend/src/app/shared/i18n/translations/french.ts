@@ -7,6 +7,8 @@ export const FRENCH: Record<string, string> = {
   '1 min': '1 min',
   '1 project': '1 projet',
   '1 script running': '1 script en cours',
+  '1 task is being created: overdrive restarts once it is ready.':
+    '1 tâche est en cours de création : overdrive redémarre dès qu’elle est prête.',
   '1 session is running: overdrive restarts once it ends.':
     '1 session est en cours : overdrive redémarre dès qu’elle se termine.',
   'effort {level}': 'effort {level}',
@@ -559,6 +561,8 @@ export const FRENCH: Record<string, string> = {
   'Worktree hook of {scope}': 'Hook de worktree : {scope}',
   'Worktree hooks': 'Hooks de worktree',
   'You are running {version}.': 'Vous utilisez la version {version}.',
+  'Your terminals and agents keep running through the restart.':
+    'Vos terminaux et agents continuent de tourner pendant le redémarrage.',
   'Your agents keep working during the download.':
     'Vos agents continuent de travailler pendant le téléchargement.',
   Yours: 'Les vôtres',
@@ -597,6 +601,8 @@ export const FRENCH: Record<string, string> = {
   '{count} commits': '{count} commits',
   '{count} projects': '{count} projets',
   '{count} scripts running': '{count} scripts en cours',
+  '{count} tasks are being created: overdrive restarts once they are ready.':
+    '{count} tâches sont en cours de création : overdrive redémarre dès qu’elles sont prêtes.',
   '{count} sessions are running: overdrive restarts once they end.':
     '{count} sessions sont en cours : overdrive redémarre dès qu’elles se terminent.',
   '{count} tasks need you': '{count} tâches vous attendent',

@@ -7,6 +7,8 @@ export const CHINESE: Record<string, string> = {
   '1 min': '1 分钟',
   '1 project': '1 个项目',
   '1 script running': '1 个脚本正在运行',
+  '1 task is being created: overdrive restarts once it is ready.':
+    '正在创建 1 个任务：任务就绪后 overdrive 将重新启动。',
   '1 session is running: overdrive restarts once it ends.':
     '有 1 个会话正在运行：结束后 overdrive 将重新启动。',
   'effort {level}': '推理强度 {level}',
@@ -537,6 +539,8 @@ export const CHINESE: Record<string, string> = {
   'Worktree hook of {scope}': '工作树钩子：{scope}',
   'Worktree hooks': '工作树钩子',
   'You are running {version}.': '你正在使用 {version}。',
+  'Your terminals and agents keep running through the restart.':
+    '重新启动期间，您的终端和代理会继续运行。',
   'Your agents keep working during the download.': '下载期间你的智能体会继续工作。',
   Yours: '你的',
   and: '和',
@@ -573,6 +577,8 @@ export const CHINESE: Record<string, string> = {
   '{count} commits': '{count} 个提交',
   '{count} projects': '{count} 个项目',
   '{count} scripts running': '{count} 个脚本正在运行',
+  '{count} tasks are being created: overdrive restarts once they are ready.':
+    '正在创建 {count} 个任务：任务就绪后 overdrive 将重新启动。',
   '{count} sessions are running: overdrive restarts once they end.':
     '有 {count} 个会话正在运行：全部结束后 overdrive 将重新启动。',
   '{count} tasks need you': '{count} 个任务需要你',

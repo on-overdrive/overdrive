@@ -56,7 +56,7 @@ func (manager *Manager) checkPrograms(identifier ProgramIdentifier) {
 	manager.mutex.RUnlock()
 
 	for _, pseudo := range shells {
-		provider := identifier.IdentifyAgent(foregroundArguments(pseudo.terminal))
+		provider := identifier.IdentifyAgent(pseudo.process.ForegroundArguments())
 		if pseudo.updateDetectedProvider(provider) {
 			manager.publisher.Publish(domain.EventTerminalProgramChanged, domain.TerminalProgramChangedEvent{
 				TerminalID:         pseudo.description.ID,

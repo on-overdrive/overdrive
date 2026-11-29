@@ -3,6 +3,7 @@ package tasks
 import (
 	"context"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -148,11 +149,11 @@ func (fake *fakeSessions) Interrupt(sessionID string, endedAt time.Time) error {
 		session.EndedAt, session.ExitCode = &endedAt, nil
 	})
 }
-func (fake *fakeSessions) InterruptOpen() error {
+func (fake *fakeSessions) InterruptOpen(running []string) error {
 	fake.mutex.Lock()
 	defer fake.mutex.Unlock()
 	for index := range fake.sessions {
-		if fake.sessions[index].EndedAt == nil {
+		if fake.sessions[index].EndedAt == nil && !slices.Contains(running, fake.sessions[index].ID) {
 			startedAt := fake.sessions[index].StartedAt
 			fake.sessions[index].EndedAt = &startedAt
 		}

@@ -10,6 +10,7 @@ import (
 
 	"github.com/overdrive-app/overdrive/src/domain"
 	"github.com/overdrive-app/overdrive/src/shared/eventbus"
+	"github.com/overdrive-app/overdrive/src/shared/terminalhost"
 )
 
 func TestScrollbackBufferDropsOldestBytes(t *testing.T) {
@@ -73,7 +74,7 @@ func TestManagerRunsCommandAndKeepsScrollback(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("uses a Unix command")
 	}
-	manager := NewManager(discardingPublisher{})
+	manager := NewManager(discardingPublisher{}, terminalhost.Local{})
 
 	description, err := manager.Start(StartOptions{Command: []string{"/bin/echo", "hello from the terminal"}})
 	if err != nil {
@@ -126,7 +127,7 @@ func TestOnlyTheFirstViewAnswersTheOutput(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("uses a Unix command")
 	}
-	manager := NewManager(discardingPublisher{})
+	manager := NewManager(discardingPublisher{}, terminalhost.Local{})
 	defer manager.Shutdown()
 	service := NewService(manager)
 	description, err := manager.Start(StartOptions{Command: []string{"/bin/sleep", "30"}})
@@ -151,7 +152,7 @@ func TestOpeningAShellThatExistsReturnsIt(t *testing.T) {
 		t.Skip("uses a Unix shell")
 	}
 	t.Setenv("SHELL", "/bin/sh")
-	manager := NewManager(discardingPublisher{})
+	manager := NewManager(discardingPublisher{}, terminalhost.Local{})
 	defer manager.Shutdown()
 	service := NewService(manager)
 	request := OpenShellRequest{TerminalID: "pane", WorkingDirectory: t.TempDir()}
@@ -164,6 +165,25 @@ func TestOpeningAShellThatExistsReturnsIt(t *testing.T) {
 	}
 	if opened := manager.List(""); len(opened) != 1 {
 		t.Fatalf("%d terminals, want one", len(opened))
+	}
+}
+
+func TestTerminalsOfTheApplicationDoNotSurviveARestart(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("uses a Unix command")
+	}
+	manager := NewManager(discardingPublisher{}, terminalhost.Local{})
+	defer manager.Shutdown()
+	if !manager.SurvivesRestart() {
+		t.Fatal("nothing running prevents a restart")
+	}
+
+	if _, err := manager.Start(StartOptions{Command: []string{"/bin/sleep", "30"}}); err != nil {
+		t.Fatalf("Start() error = %v", err)
+	}
+
+	if manager.SurvivesRestart() {
+		t.Fatal("SurvivesRestart() = true for a process that stops with the application")
 	}
 }
 
@@ -206,7 +226,7 @@ func TestProgramWatchDetectsTheForegroundCommand(t *testing.T) {
 		t.Skip("foreground process groups are a Unix notion")
 	}
 	publisher := &recordingPublisher{}
-	manager := NewManager(publisher)
+	manager := NewManager(publisher, terminalhost.Local{})
 	defer manager.Shutdown()
 
 	description, err := manager.Start(StartOptions{Command: []string{"/bin/sleep", "30"}})

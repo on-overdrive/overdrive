@@ -44,6 +44,10 @@ func SendHookReport(event string, payload json.RawMessage) error {
 	client := http.Client{Timeout: hookReportTimeout}
 	response, err := client.Do(request)
 	if err != nil {
+		// Nobody listens while the application restarts into an update.
+		if directory := os.Getenv(hookSpoolVariable); directory != "" && event != HookEventStatusLine {
+			spool(directory, body)
+		}
 		return err
 	}
 	return response.Body.Close()

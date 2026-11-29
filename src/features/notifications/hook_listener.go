@@ -20,6 +20,7 @@ const (
 	hookTokenVariable   = "OVERDRIVE_HOOK_TOKEN"
 	hookTaskIDVariable  = "OVERDRIVE_TASK_ID"
 	hookAgentIDVariable = "OVERDRIVE_AGENT_ID"
+	hookSpoolVariable   = "OVERDRIVE_HOOK_SPOOL"
 	// HookTokenHeader carries the token that proves a request comes from an
 	// agent started by this application.
 	HookTokenHeader = "X-Overdrive-Token"
@@ -58,6 +59,9 @@ type HookListener struct {
 	token    string
 	listener net.Listener
 	server   *http.Server
+	// address is the one to listen on again, empty for any free port.
+	address        string
+	spoolDirectory string
 }
 
 // NewHookListener returns a listener that reports to the sink. Call Start
@@ -80,9 +84,9 @@ func (listener *HookListener) SetUsageSink(usage UsageSink) {
 	listener.usage = usage
 }
 
-// Start listens on a free loopback port.
+// Start listens on a free loopback port, or on the one taken over.
 func (listener *HookListener) Start() error {
-	socket, err := net.Listen("tcp", "127.0.0.1:0")
+	socket, err := listenAgain(listener.address)
 	if err != nil {
 		return fmt.Errorf("listening for agent hooks: %w", err)
 	}
@@ -93,6 +97,16 @@ func (listener *HookListener) Start() error {
 	listener.server = &http.Server{Handler: routes, ReadHeaderTimeout: hookServerReadTimout}
 	go func() { _ = listener.server.Serve(socket) }()
 	return nil
+}
+
+// listenAgain listens on the address, or on any free port when it is taken.
+func listenAgain(address string) (net.Listener, error) {
+	if address != "" {
+		if socket, err := net.Listen("tcp", address); err == nil {
+			return socket, nil
+		}
+	}
+	return net.Listen("tcp", "127.0.0.1:0")
 }
 
 // Stop closes the listener.
@@ -109,6 +123,9 @@ func (listener *HookListener) Environment(taskID string, agentID string) map[str
 	if listener.listener != nil {
 		environment[hookURLVariable] = "http://" + listener.listener.Addr().String() + hookPath
 		environment[hookTokenVariable] = listener.token
+		if listener.spoolDirectory != "" {
+			environment[hookSpoolVariable] = listener.spoolDirectory
+		}
 	}
 	return environment
 }

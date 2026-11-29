@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"os"
 	"sync"
+	"sync/atomic"
 	"unsafe"
 
 	"github.com/overdrive-app/overdrive/src/domain"
@@ -43,6 +44,7 @@ import (
 	"github.com/overdrive-app/overdrive/src/shared/eventbus"
 	"github.com/overdrive-app/overdrive/src/shared/executablelookup"
 	"github.com/overdrive-app/overdrive/src/shared/secrets"
+	"github.com/overdrive-app/overdrive/src/shared/terminalhost"
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
 
@@ -52,10 +54,12 @@ import (
 type services struct {
 	// shutdownOnce runs the shutdown once: Wails calls it on quit, and Run
 	// defers it for the paths that return.
-	shutdownOnce sync.Once
-	paths        applicationpaths.Paths
-	database     *sql.DB
-	bus          *eventbus.Bus
+	// restartingForUpdate keeps the terminals running through the shutdown.
+	restartingForUpdate atomic.Bool
+	shutdownOnce        sync.Once
+	paths               applicationpaths.Paths
+	database            *sql.DB
+	bus                 *eventbus.Bus
 
 	terminalManager  *terminals.Manager
 	hookListener     *notifications.HookListener
@@ -103,18 +107,20 @@ func newServices() (*services, error) {
 	// user's login shell.
 	executablelookup.LoadLoginShellPath(context.Background())
 	exposeCommandLine(hookExecutable())
-	return newServicesAt(paths)
+	// Only the application itself can be started as a host, not a test binary.
+	return newServicesAt(paths, terminalhost.NewSpawner(hookExecutable(), paths.TerminalHostDirectory(), terminalHostCommand))
 }
 
-// newServicesAt wires the services over the files under paths.
-func newServicesAt(paths applicationpaths.Paths) (*services, error) {
+// newServicesAt wires the services over the files under paths, running the
+// terminals with the spawner.
+func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (*services, error) {
 	connection, err := database.Open(paths.DatabaseFile())
 	if err != nil {
 		return nil, fmt.Errorf("opening the database: %w", err)
 	}
 
 	bus := eventbus.New()
-	terminalManager := terminals.NewManager(bus)
+	terminalManager := terminals.NewManager(bus, spawner)
 
 	projectRepository := projects.NewRepository(connection)
 	gitWorktrees := worktrees.NewManager()
@@ -130,6 +136,7 @@ func newServicesAt(paths applicationpaths.Paths) (*services, error) {
 	if err != nil {
 		return nil, err
 	}
+	hookListener.SetSpoolDirectory(paths.HookSpoolDirectory())
 	activityDetector := notifications.NewActivityDetector(nil)
 	notifier := notifications.NewNotifier(settingsRepository, bus)
 
@@ -230,6 +237,8 @@ func newServicesAt(paths applicationpaths.Paths) (*services, error) {
 		),
 		Reviews: reviews.NewService(settingsRepository, secrets.NewStore(paths.Root), projectIdentifiers{repository: projectRepository}, bus),
 	}
+	updates.OnRestart(featureServices.Updates, featureServices.restartingForUpdate.Store)
+	updates.UseSessionSurvival(featureServices.Updates, terminalManager.SurvivesRestart)
 	featureServices.WindowChrome = windowchrome.NewService(featureServices.nativeWindow)
 	featureServices.commandServer = cli.NewServer(commandLinePorts(featureServices), paths.CommandLineConnectionFile())
 	return featureServices, nil
@@ -237,18 +246,14 @@ func newServicesAt(paths applicationpaths.Paths) (*services, error) {
 
 // start launches the background components once the application runs.
 func (featureServices *services) start(ctx context.Context) error {
-	if err := featureServices.hookListener.Start(); err != nil {
+	featureServices.Plugins.Reload()
+	if err := featureServices.recoverAgents(); err != nil {
 		return err
 	}
 	featureServices.activityDetector.Start()
 	featureServices.terminalManager.StartProgramWatch(featureServices.agentRegistry)
 	// Notifications are optional: a failure leaves the rest working.
 	_ = featureServices.notifier.Start(ctx)
-	featureServices.Plugins.Reload()
-	if err := featureServices.orchestrator.RecoverAfterRestart(); err != nil {
-		return err
-	}
-	featureServices.orchestrator.ResumeRememberedAgents()
 	// The command line is optional: a failure leaves the rest working.
 	if err := featureServices.commandServer.Start(); err != nil {
 		slog.Error("starting the command line server", "error", err)
@@ -261,8 +266,35 @@ func (featureServices *services) start(ctx context.Context) error {
 	return nil
 }
 
-// shutdown stops the running processes and closes the database. Running
-// agents are noted first, for the automatic resume. It runs once.
+// recoverAgents restores the agents: those left running by a restart into an
+// update are followed again, the others are marked ended or resumed. It comes
+// after the plugins, whose agents may be among them.
+func (featureServices *services) recoverAgents() error {
+	left, restarted := featureServices.readHandover()
+	featureServices.hookListener.TakeOver(left.Hooks)
+	if err := featureServices.hookListener.Start(); err != nil {
+		return err
+	}
+	follow := func() {}
+	if restarted {
+		follow = featureServices.takeOver(left)
+	}
+	if err := featureServices.orchestrator.RecoverAfterRestart(); err != nil {
+		return err
+	}
+	follow()
+	if restarted {
+		featureServices.hookListener.ReplaySpool()
+	} else {
+		featureServices.hookListener.DiscardSpool()
+	}
+	featureServices.orchestrator.ResumeRememberedAgents()
+	return nil
+}
+
+// shutdown stops the running processes and closes the database; restarting
+// into an update leaves those of the terminal host running. Running agents
+// are noted first, for the automatic resume. It runs once.
 func (featureServices *services) shutdown() {
 	featureServices.shutdownOnce.Do(featureServices.stop)
 }
@@ -270,7 +302,12 @@ func (featureServices *services) shutdown() {
 func (featureServices *services) stop() {
 	featureServices.commandServer.Stop()
 	_ = featureServices.orchestrator.RememberRunningAgents()
-	featureServices.orchestrator.InterruptRunningSessions()
+	if featureServices.restartingForUpdate.Load() {
+		featureServices.leaveRunning()
+	} else {
+		featureServices.orchestrator.InterruptRunningSessions()
+	}
+	// Stops the terminals not left running.
 	featureServices.terminalManager.Shutdown()
 	featureServices.changeWatcher.Stop()
 	featureServices.activityDetector.Stop()
