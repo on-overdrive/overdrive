@@ -128,6 +128,10 @@ func TestAgentsSurviveARestartIntoAnUpdate(t *testing.T) {
 	if found := after.Terminals.Describe(shell.ID); !found.Running {
 		t.Fatalf("Describe(shell) = %+v, want it still running", found)
 	}
+	// The shell, never drawn here, must not be answered a second time.
+	if snapshot, err := after.Terminals.Snapshot(shell.ID); err != nil || !snapshot.AlreadyShown {
+		t.Fatalf("Snapshot(shell) = %+v, %v, want output already answered", snapshot, err)
+	}
 	if !shows(after, agentTerminal, "agent ready")() {
 		t.Fatal("the output of before the restart is lost")
 	}

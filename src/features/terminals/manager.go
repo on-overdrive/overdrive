@@ -174,6 +174,8 @@ func (manager *Manager) Reattach(detected map[string]string) (identifiers map[st
 		scrollback.Write(found.History)
 		pseudo := newPseudoTerminal(description, found.Process, scrollback, manager.newBatcher(description))
 		pseudo.detectedProvider = detected[description.ID]
+		// The previous application answered what this output asks.
+		pseudo.shown = true
 		manager.terminals[description.ID] = pseudo
 		identifiers[description.ID] = true
 		adopted = append(adopted, pseudo)
