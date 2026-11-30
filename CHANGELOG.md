@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- A click on the branch name of the Commit tab lists the local and remote
+  branches to switch to; a remote branch gets a local copy that follows it.
+  A branch open in another worktree is greyed out.
+
+### Changed
+
+- The review card shows only when a connected forge hosts the repository or a
+  Jenkins job follows it: a repository on GitHub, with GitHub not connected,
+  no longer asks to connect it.
+
 ## [0.5.2] - 2026-11-30
 
 ### Added
