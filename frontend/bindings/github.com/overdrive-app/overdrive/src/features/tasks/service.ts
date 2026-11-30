@@ -63,7 +63,9 @@ export function List(): $CancellablePromise<domain$0.Task[] | null> {
 
 /**
  * MarkSeen clears the attention status of a task once the user looked at
- * it: a completed turn becomes idle.
+ * it: a completed turn or a failed agent becomes idle. A task that failed
+ * before any agent ran, as when its worktree could not be created, stays
+ * failed.
  */
 export function MarkSeen(taskID: string): $CancellablePromise<void> {
     return $Call.ByID(3619396476, taskID);

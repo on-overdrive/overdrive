@@ -745,3 +745,43 @@ func TestABranchOpenedWithoutAnAgentGetsAShell(t *testing.T) {
 		t.Fatalf("layouts = %+v", saved)
 	}
 }
+
+// An agent that failed outranks one at work, until the user looks at the task.
+func TestAFailedAgentIsClearedOnceSeen(t *testing.T) {
+	environment := newTestEnvironment(t, domain.ProjectConfiguration{})
+	service := NewService(environment.orchestrator, environment.repository)
+	task, _ := environment.orchestrator.Create(CreateRequest{ProjectID: "project", Title: "Two agents", ProviderIdentifier: "claude-code"})
+	first := domain.AgentTerminalID(task.ID)
+	waitFor(t, func() bool { return environment.terminals.IsRunning(first) })
+	second := domain.NewAgentTerminalID(task.ID)
+	if err := environment.orchestrator.StartAgent(AgentStartRequest{TaskID: task.ID, TerminalID: second, ProviderIdentifier: "codex"}); err != nil {
+		t.Fatal(err)
+	}
+
+	environment.orchestrator.ObserveExit(second, task.ID, 1)
+	environment.orchestrator.SetAgentStatus(task.ID, first, domain.TaskStatusRunning)
+	if saved, _ := environment.repository.Find(task.ID); saved.Status != domain.TaskStatusFailed {
+		t.Fatalf("task status = %s, want failed", saved.Status)
+	}
+	if err := service.MarkSeen(task.ID); err != nil {
+		t.Fatal(err)
+	}
+	if saved, _ := environment.repository.Find(task.ID); saved.Status != domain.TaskStatusRunning {
+		t.Fatalf("task status once seen = %s, want the running agent", saved.Status)
+	}
+}
+
+// A task whose worktree could not be created has no agent to clear.
+func TestATaskThatFailedBeforeItsAgentsStaysFailed(t *testing.T) {
+	environment := newTestEnvironment(t, domain.ProjectConfiguration{})
+	service := NewService(environment.orchestrator, environment.repository)
+	task, _ := environment.orchestrator.Create(CreateRequest{ProjectID: "project", Title: "Broken", ProviderIdentifier: "claude-code"})
+	waitFor(t, func() bool { return environment.terminals.IsRunning(domain.AgentTerminalID(task.ID)) })
+	environment.orchestrator.SetStatus(task.ID, domain.TaskStatusFailed)
+	if err := service.MarkSeen(task.ID); err != nil {
+		t.Fatal(err)
+	}
+	if saved, _ := environment.repository.Find(task.ID); saved.Status != domain.TaskStatusFailed {
+		t.Fatalf("task status once seen = %s, want failed", saved.Status)
+	}
+}

@@ -100,14 +100,19 @@ func (service *Service) DeletionRisks(taskID string) (RemovalRisks, error) {
 }
 
 // MarkSeen clears the attention status of a task once the user looked at
-// it: a completed turn becomes idle.
+// it: a completed turn or a failed agent becomes idle. A task that failed
+// before any agent ran, as when its worktree could not be created, stays
+// failed.
 func (service *Service) MarkSeen(taskID string) error {
 	task, err := service.repository.Find(taskID)
 	if err != nil {
 		return err
 	}
-	if task.Status == domain.TaskStatusCompleted {
-		service.orchestrator.ClearCompleted(taskID)
+	if task.Status != domain.TaskStatusCompleted && task.Status != domain.TaskStatusFailed {
+		return nil
+	}
+	if !service.orchestrator.ClearFinished(taskID) && task.Status == domain.TaskStatusCompleted {
+		service.orchestrator.SetStatus(taskID, domain.TaskStatusIdle)
 	}
 	return nil
 }

@@ -30,24 +30,21 @@ func (orchestrator *Orchestrator) SetAgentStatus(taskID string, agentID string, 
 	orchestrator.SetStatus(taskID, summary)
 }
 
-// ClearCompleted turns the finished turns of a task the user looked at back
-// to idle.
-func (orchestrator *Orchestrator) ClearCompleted(taskID string) {
+// ClearFinished turns the finished turns and the failed agents of a task the
+// user looked at back to idle. It reports whether an agent was cleared.
+func (orchestrator *Orchestrator) ClearFinished(taskID string) bool {
 	orchestrator.mutex.Lock()
 	var finished []string
 	for agentID, status := range orchestrator.agentStatuses[taskID] {
-		if status == domain.TaskStatusCompleted {
+		if status == domain.TaskStatusCompleted || status == domain.TaskStatusFailed {
 			finished = append(finished, agentID)
 		}
 	}
 	orchestrator.mutex.Unlock()
-	if len(finished) == 0 {
-		orchestrator.SetStatus(taskID, domain.TaskStatusIdle)
-		return
-	}
 	for _, agentID := range finished {
 		orchestrator.SetAgentStatus(taskID, agentID, domain.TaskStatusIdle)
 	}
+	return len(finished) > 0
 }
 
 // AgentStatuses returns the status of each agent of a task.
