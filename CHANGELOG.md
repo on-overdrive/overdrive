@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.7] - 2026-11-30
+
 ### Added
 
 - Jenkins finds the job of each project on its own: the one named like the
@@ -289,7 +291,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Installers for macOS, Linux and Windows, and updates from within the
   application that never interrupt a running session.
 
-[Unreleased]: https://github.com/on-overdrive/overdrive/compare/v0.5.6...HEAD
+[Unreleased]: https://github.com/on-overdrive/overdrive/compare/v0.5.7...HEAD
+[0.5.7]: https://github.com/on-overdrive/overdrive/compare/v0.5.6...v0.5.7
 [0.5.6]: https://github.com/on-overdrive/overdrive/compare/v0.5.5...v0.5.6
 [0.5.5]: https://github.com/on-overdrive/overdrive/compare/v0.5.4...v0.5.5
 [0.5.4]: https://github.com/on-overdrive/overdrive/compare/v0.5.3...v0.5.4
