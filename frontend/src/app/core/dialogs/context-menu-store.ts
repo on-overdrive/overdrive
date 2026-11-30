@@ -33,7 +33,15 @@ export class ContextMenuStore {
   /** Opens the menu under the element that was clicked. */
   openBelow(event: MouseEvent, items: MenuItem[]): void {
     event.stopPropagation();
-    const bounds = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    this.openUnder(event.currentTarget as HTMLElement, items);
+  }
+
+  /**
+   * Opens the menu under an element, for a menu whose items are read after
+   * the click: the event no longer has its target by then.
+   */
+  openUnder(element: HTMLElement, items: MenuItem[]): void {
+    const bounds = element.getBoundingClientRect();
     this.menu.set({ items, x: bounds.left, y: bounds.bottom + 4 });
   }
 
