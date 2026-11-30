@@ -16,6 +16,8 @@ export interface GlobalRun {
   script: Script;
   /** A run out of sight stays off the panel until the user asks to see it. */
   hidden: boolean;
+  /** A pinned run comes first and has no close button on its tab. */
+  pinned: boolean;
 }
 
 /**
@@ -60,7 +62,7 @@ export class GlobalRunsStore {
         workspaceDirectory: '',
       });
       await this.terminalStates.refresh(terminalId);
-      this.runs.update((runs) => [...runs, { terminalId, script, hidden }]);
+      this.runs.update((runs) => [...runs, { terminalId, script, hidden, pinned: false }]);
       if (reveal) {
         this.show(terminalId);
       } else if (!this.open() && !hidden) {
@@ -95,10 +97,49 @@ export class GlobalRunsStore {
     return this.runs().some((run) => run.terminalId === terminalId);
   }
 
-  /** Runs the script of a finished run again, in place of it. */
+  /** Runs the script of a finished run again, in place of it: same position, same pin. */
   async again(run: GlobalRun): Promise<void> {
-    await this.remove(run);
-    await this.run(run.script, true);
+    await this.terminalStates.close(run.terminalId);
+    const terminalId = await this.run(run.script, true);
+    this.runs.update((runs) => {
+      const started = runs.find((candidate) => candidate.terminalId === terminalId);
+      const others = runs.filter((candidate) => candidate.terminalId !== terminalId);
+      if (!started) {
+        return others.filter((candidate) => candidate.terminalId !== run.terminalId);
+      }
+      return others.map((candidate) =>
+        candidate.terminalId === run.terminalId ? { ...started, pinned: run.pinned } : candidate,
+      );
+    });
+  }
+
+  togglePin(run: GlobalRun): void {
+    this.runs.update((runs) =>
+      pinnedFirst(
+        runs.map((candidate) =>
+          candidate.terminalId === run.terminalId
+            ? { ...candidate, pinned: !candidate.pinned }
+            : candidate,
+        ),
+      ),
+    );
+  }
+
+  /** Moves a run before or after another; a run stays among the pinned or the unpinned. */
+  move(terminalId: string, targetId: string, after: boolean): void {
+    this.runs.update((runs) => {
+      const moved = runs.find((run) => run.terminalId === terminalId);
+      if (!moved || terminalId === targetId) {
+        return runs;
+      }
+      const others = runs.filter((run) => run.terminalId !== terminalId);
+      const target = others.findIndex((run) => run.terminalId === targetId);
+      if (target < 0) {
+        return runs;
+      }
+      others.splice(after ? target + 1 : target, 0, moved);
+      return pinnedFirst(others);
+    });
   }
 
   /** Interrupts the run as Ctrl+C would, keeping its output on screen. */
@@ -118,6 +159,10 @@ export class GlobalRunsStore {
       this.open.set(false);
     }
   }
+}
+
+function pinnedFirst(runs: GlobalRun[]): GlobalRun[] {
+  return [...runs.filter((run) => run.pinned), ...runs.filter((run) => !run.pinned)];
 }
 
 function readOpenOnStart(): boolean {
