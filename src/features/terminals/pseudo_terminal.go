@@ -151,7 +151,7 @@ func (pseudo *pseudoTerminal) snapshotDescription() Description {
 
 func resolveCommand(command []string) (string, []string, error) {
 	if len(command) == 0 {
-		return executablelookup.DefaultShell(), loginShellArguments(), nil
+		command = append([]string{executablelookup.DefaultShell()}, loginShellArguments()...)
 	}
 	program, err := executablelookup.Find(command[0])
 	if err != nil {
