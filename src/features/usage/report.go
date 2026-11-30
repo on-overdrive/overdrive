@@ -62,19 +62,19 @@ func (tracker *Tracker) Report(window string) (WindowReport, error) {
 		ResetsAt:       current.ResetsAt,
 		Points:         []WindowPoint{},
 	}
-	var points []point
+	// The whole history teaches the usual pace; the window shows its own.
+	readings := make([]reading, 0, len(samples))
 	for _, sample := range samples {
-		if sample.At.Before(startsAt) || sample.At.After(now) {
-			continue
-		}
 		percentage := sample.FiveHour
 		if window == WindowSevenDay {
 			percentage = sample.SevenDay
 		}
-		report.Points = append(report.Points, WindowPoint{At: sample.At, Percentage: percentage})
-		points = append(points, point{hours: sample.At.Sub(startsAt).Hours(), percentage: percentage})
+		readings = append(readings, reading{at: sample.At, percentage: percentage})
+		if !sample.At.Before(startsAt) && !sample.At.After(now) {
+			report.Points = append(report.Points, WindowPoint{At: sample.At, Percentage: percentage})
+		}
 	}
-	report.Projection = project(points, startsAt, current.ResetsAt, now)
+	report.Projection = project(readings, startsAt, current.ResetsAt, now, forecastSettingsOf[window])
 	if tracker.projectsDirectory != "" {
 		report.Tokens = countTokens(tracker.projectsDirectory, startsAt)
 	}

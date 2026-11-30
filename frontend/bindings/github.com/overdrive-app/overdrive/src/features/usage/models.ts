@@ -15,12 +15,17 @@ export interface Account {
 }
 
 /**
- * Projection extends the usage of a window at its recent pace.
+ * Projection tells where the usage of a window is heading.
+ * 
+ * Usage comes in bursts and follows the day: heavy while working, nothing at
+ * night. So rather than extend a line, the projection starts at the recent
+ * pace, which fades into the usual pace of each hour of the day, learnt from
+ * the history of the window.
  */
 export interface Projection {
     /**
-     * RatePerHour is the share of the limit used per hour, from a linear
-     * regression over the samples of the window.
+     * RatePerHour is the share of the limit used per hour lately, recent
+     * usage weighing most.
      */
     "ratePerHour": number;
 
@@ -33,6 +38,11 @@ export interface Projection {
      * PercentageAtReset is the share expected when the window resets, capped at 100.
      */
     "percentageAtReset": number;
+
+    /**
+     * Path is the expected usage from now to the limit or the reset.
+     */
+    "path": WindowPoint[] | null;
 }
 
 /**

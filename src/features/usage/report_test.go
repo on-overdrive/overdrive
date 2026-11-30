@@ -8,31 +8,91 @@ import (
 	"time"
 )
 
-func TestProjectFindsWhenTheLimitIsReached(t *testing.T) {
+// steadyReadings samples a usage of rate points an hour, every five
+// minutes from one moment to another, starting at a share.
+func steadyReadings(from time.Time, to time.Time, start float64, rate float64) []reading {
+	readings := []reading{}
+	for moment := from; !moment.After(to); moment = moment.Add(5 * time.Minute) {
+		readings = append(readings, reading{at: moment, percentage: start + rate*moment.Sub(from).Hours()})
+	}
+	return readings
+}
+
+func near(got float64, want float64, tolerance float64) bool {
+	return got >= want-tolerance && got <= want+tolerance
+}
+
+func TestProjectFindsWhenASteadyPaceReachesTheLimit(t *testing.T) {
 	start := time.Date(2026, 11, 28, 10, 0, 0, 0, time.UTC)
 	reset := start.Add(5 * time.Hour)
 	now := start.Add(2 * time.Hour)
-	// Twenty points an hour: the limit falls three hours after the last sample.
-	points := []point{{hours: 1, percentage: 20}, {hours: 1.5, percentage: 30}, {hours: 2, percentage: 40}}
-	projection := project(points, start, reset, now)
+	// Twenty points an hour since the start: the limit falls at the reset.
+	readings := steadyReadings(start.Add(5*time.Minute), now, 5.0/3, 20)
+	projection := project(readings, start, reset, now, forecastSettingsOf[WindowFiveHour])
 	if projection == nil || projection.LimitAt == nil {
 		t.Fatalf("projection = %+v, want a limit", projection)
 	}
-	if got := projection.LimitAt.Sub(start); got != 5*time.Hour && got.Round(time.Minute) != 5*time.Hour {
-		t.Fatalf("limit at %v after the start, want 5h", got)
+	if got := projection.LimitAt.Sub(start); got < 4*time.Hour+50*time.Minute || got > 5*time.Hour {
+		t.Fatalf("limit %v after the start, want about 5h", got)
 	}
-	if projection.RatePerHour != 20 {
+	if !near(projection.RatePerHour, 20, 0.01) {
 		t.Fatalf("rate = %v, want 20", projection.RatePerHour)
 	}
-
-	slow := project([]point{{hours: 1, percentage: 5}, {hours: 2, percentage: 10}}, start, reset, now)
-	if slow.LimitAt != nil || slow.PercentageAtReset != 25 {
-		t.Fatalf("slow projection = %+v, want 25%% at the reset", slow)
+	if path := projection.Path; path[0].Percentage != readings[len(readings)-1].percentage || path[len(path)-1].Percentage != 100 {
+		t.Fatalf("path from %+v to %+v", path[0], path[len(path)-1])
 	}
 
-	anchored := project([]point{{hours: 2.5, percentage: 50}}, start, reset, now)
-	if anchored == nil || anchored.RatePerHour != 20 {
-		t.Fatalf("one sample = %+v, want the start of the window as anchor", anchored)
+	slow := project(steadyReadings(start.Add(5*time.Minute), now, 5.0/12, 5), start, reset, now, forecastSettingsOf[WindowFiveHour])
+	if slow.LimitAt != nil || !near(slow.PercentageAtReset, 25, 0.5) {
+		t.Fatalf("slow projection = %+v, want 25%% at the reset", slow.PercentageAtReset)
+	}
+
+	if project(nil, start, reset, now, forecastSettingsOf[WindowFiveHour]) != nil {
+		t.Fatal("a window without readings has a projection")
+	}
+}
+
+func TestProjectSlowsDownAfterABurst(t *testing.T) {
+	start := time.Date(2026, 11, 28, 10, 0, 0, 0, time.UTC)
+	reset := start.Add(5 * time.Hour)
+	// Forty points in the first hour, then nothing for an hour.
+	readings := steadyReadings(start.Add(5*time.Minute), start.Add(time.Hour), 40.0/12, 40)
+	now := start.Add(2 * time.Hour)
+	projection := project(readings, start, reset, now, forecastSettingsOf[WindowFiveHour])
+	// A line through the window would reach the limit; the pause tells it slowed.
+	if projection.LimitAt != nil || projection.RatePerHour > 10 {
+		t.Fatalf("projection after a pause = %+v", projection)
+	}
+}
+
+func TestProjectFollowsTheHoursOfTheDay(t *testing.T) {
+	// Three days working from 9:00 to 18:00 at two points an hour, nothing
+	// at night; the seven day window started on the first morning.
+	start := time.Date(2026, 11, 23, 9, 0, 0, 0, time.UTC)
+	reset := start.Add(7 * 24 * time.Hour)
+	var readings []reading
+	level := 0.0
+	for day := 0; day < 4; day++ {
+		morning := start.Add(time.Duration(day) * 24 * time.Hour)
+		readings = append(readings, steadyReadings(morning, morning.Add(9*time.Hour), level, 2)...)
+		level += 18
+	}
+	now := readings[len(readings)-1].at // 18:00 on the fourth day, 72 points used
+	projection := project(readings, start, reset, now, forecastSettingsOf[WindowSevenDay])
+
+	// A line at two points an hour would reach the limit the next morning;
+	// three more working days add 54 points, before the reset at 9:00.
+	if projection.LimitAt == nil || projection.LimitAt.Sub(now) < 12*time.Hour {
+		t.Fatalf("limit at %v, want not before the next working day", projection.LimitAt)
+	}
+	overnight := 0.0
+	for _, each := range projection.Path {
+		if each.At.Before(now.Add(14 * time.Hour)) {
+			overnight = each.Percentage
+		}
+	}
+	if overnight-72 > 6 {
+		t.Fatalf("%.1f points used overnight, want few", overnight-72)
 	}
 }
 

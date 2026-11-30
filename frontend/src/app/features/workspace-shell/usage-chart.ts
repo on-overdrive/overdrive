@@ -20,8 +20,8 @@ interface PlottedPoint {
 
 /**
  * The share of a plan window used since it started, as one line, extended
- * as a dashed line to the reset at the recent pace. Hovering shows the
- * nearest sample.
+ * as a dashed curve to the reset: the recent pace, then the usual pace of
+ * each hour of the day. Hovering shows the nearest sample.
  */
 @Component({
   selector: 'app-usage-chart',
@@ -76,9 +76,19 @@ export class UsageChart {
     if (!projection || !last) {
       return '';
     }
-    const endAt = projection.limitAt ? new Date(projection.limitAt).getTime() : this.end();
-    const endPercentage = projection.limitAt ? 100 : projection.percentageAtReset;
-    return `M${last.x},${last.y} L${this.xOf(endAt)},${this.yOf(endPercentage)}`;
+    // The expected usage bends with the hours of the day; without it, a line.
+    const path = (projection.path ?? []).slice(1);
+    if (path.length === 0) {
+      const endAt = projection.limitAt ? new Date(projection.limitAt).getTime() : this.end();
+      const endPercentage = projection.limitAt ? 100 : projection.percentageAtReset;
+      path.push({ at: new Date(endAt).toISOString(), percentage: endPercentage });
+    }
+    return [
+      `M${last.x},${last.y}`,
+      ...path.map(
+        (point) => `L${this.xOf(new Date(point.at).getTime())},${this.yOf(point.percentage)}`,
+      ),
+    ].join(' ');
   });
 
   protected readonly nowX = computed(() => this.xOf(Date.now()));

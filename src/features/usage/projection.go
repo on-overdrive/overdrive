@@ -1,64 +1,209 @@
 package usage
 
-import "time"
+import (
+	"math"
+	"sort"
+	"time"
+)
 
-// Projection extends the usage of a window at its recent pace.
+// Projection tells where the usage of a window is heading.
+//
+// Usage comes in bursts and follows the day: heavy while working, nothing at
+// night. So rather than extend a line, the projection starts at the recent
+// pace, which fades into the usual pace of each hour of the day, learnt from
+// the history of the window.
 type Projection struct {
-	// RatePerHour is the share of the limit used per hour, from a linear
-	// regression over the samples of the window.
+	// RatePerHour is the share of the limit used per hour lately, recent
+	// usage weighing most.
 	RatePerHour float64 `json:"ratePerHour"`
 	// LimitAt is when the limit would be reached, nil when not before the reset.
 	LimitAt *time.Time `json:"limitAt"`
 	// PercentageAtReset is the share expected when the window resets, capped at 100.
 	PercentageAtReset float64 `json:"percentageAtReset"`
+	// Path is the expected usage from now to the limit or the reset.
+	Path []WindowPoint `json:"path"`
 }
 
-// point is a sample of one window: hours since its start and percentage used.
-type point struct {
-	hours      float64
+// forecastSettings tune the projection to the length of a window.
+type forecastSettings struct {
+	// recentHalfLife is the age at which usage counts half in the recent pace.
+	recentHalfLife time.Duration
+	// momentum is how long the recent pace lasts before the usual pace of the
+	// hour takes over; its weight is divided by e after this time.
+	momentum time.Duration
+}
+
+var forecastSettingsOf = map[string]forecastSettings{
+	WindowFiveHour: {recentHalfLife: 30 * time.Minute, momentum: time.Hour},
+	WindowSevenDay: {recentHalfLife: 3 * time.Hour, momentum: time.Hour},
+}
+
+const (
+	// activityGap is the longest pause between two samples of a steady usage.
+	// Samples come only while Claude Code runs, so a longer pause was idle,
+	// and what it used was used just before the next sample.
+	activityGap = 15 * time.Minute
+	// profileSpan is the history needed to learn the usual pace of each hour.
+	profileSpan = 24 * time.Hour
+	// profilePrior is the observed time an hour of the day needs before its
+	// own pace outweighs the average pace, so a rare hour is not trusted.
+	profilePrior = time.Hour
+	// forecastSteps divides the time to the reset.
+	forecastSteps = 120
+)
+
+// reading is the share of a window used at a moment.
+type reading struct {
+	at         time.Time
 	percentage float64
 }
 
-// project fits a line through the points, by least squares, and extends it
-// to the reset. With fewer than two points the start of the window, at zero,
-// anchors the line. Nil when nothing can be told.
-func project(points []point, startsAt time.Time, resetsAt time.Time, now time.Time) *Projection {
-	if len(points) < 2 {
-		points = append([]point{{hours: 0, percentage: 0}}, points...)
-	}
-	if len(points) < 2 {
+// segment is the share of the limit used during a span of time.
+type segment struct {
+	from time.Time
+	to   time.Time
+	used float64
+}
+
+func (each segment) hours() float64 { return each.to.Sub(each.from).Hours() }
+
+// project tells where a window is heading, from the readings of its usage
+// over the whole history; those of the window are after startsAt. Nil when
+// the window has no reading yet.
+func project(readings []reading, startsAt time.Time, resetsAt time.Time, now time.Time, settings forecastSettings) *Projection {
+	if !resetsAt.After(now) {
 		return nil
 	}
-	var sumX, sumY, sumXX, sumXY float64
-	for _, each := range points {
-		sumX += each.hours
-		sumY += each.percentage
-		sumXX += each.hours * each.hours
-		sumXY += each.hours * each.percentage
-	}
-	count := float64(len(points))
-	denominator := count*sumXX - sumX*sumX
-	if denominator == 0 {
+	readings = withWindowStart(readings, startsAt, now)
+	last := readings[len(readings)-1]
+	if !last.at.After(startsAt) {
 		return nil
 	}
-	slope := (count*sumXY - sumX*sumY) / denominator
-	intercept := (sumY - slope*sumX) / count
 
-	// The line goes through the latest sample: the pace comes from the
-	// history, the level from now.
-	last := points[len(points)-1]
-	offset := last.percentage - (intercept + slope*last.hours)
-	at := func(hours float64) float64 { return intercept + offset + slope*hours }
+	segments := segmentsOf(readings, now)
+	recent := recentPace(segments, now, settings.recentHalfLife)
+	usual := usualPaceOf(segments)
 
-	resetHours := resetsAt.Sub(startsAt).Hours()
-	projection := &Projection{RatePerHour: slope, PercentageAtReset: min(100, max(last.percentage, at(resetHours)))}
-	if slope > 0 && at(resetHours) >= 100 {
-		hours := (100 - intercept - offset) / slope
-		limitAt := startsAt.Add(time.Duration(hours * float64(time.Hour)))
-		if limitAt.Before(now) {
-			limitAt = now
+	projection := &Projection{RatePerHour: recent, Path: []WindowPoint{{At: now, Percentage: last.percentage}}}
+	level := last.percentage
+	step := resetsAt.Sub(now) / forecastSteps
+	for moment := now; moment.Before(resetsAt); moment = moment.Add(step) {
+		middle := moment.Add(step / 2)
+		weight := math.Exp(-float64(middle.Sub(now)) / float64(settings.momentum))
+		rate := weight*recent + (1-weight)*usual(middle)
+		next := level + rate*step.Hours()
+		if next >= 100 {
+			limitAt := moment.Add(time.Duration(float64(step) * (100 - level) / (next - level)))
+			projection.LimitAt = &limitAt
+			projection.PercentageAtReset = 100
+			projection.Path = append(projection.Path, WindowPoint{At: limitAt, Percentage: 100})
+			return projection
 		}
-		projection.LimitAt = &limitAt
+		level = next
+		projection.Path = append(projection.Path, WindowPoint{At: moment.Add(step), Percentage: level})
 	}
+	projection.PercentageAtReset = level
 	return projection
+}
+
+// withWindowStart sorts the readings until now and adds the start of the
+// window, where nothing was used yet.
+func withWindowStart(readings []reading, startsAt time.Time, now time.Time) []reading {
+	sorted := make([]reading, 0, len(readings)+1)
+	sorted = append(sorted, reading{at: startsAt.In(now.Location())})
+	for _, each := range readings {
+		if !each.at.After(now) && !each.at.Equal(startsAt) {
+			// The hours of the day are those of now.
+			sorted = append(sorted, reading{at: each.at.In(now.Location()), percentage: each.percentage})
+		}
+	}
+	sort.SliceStable(sorted, func(left, right int) bool { return sorted[left].at.Before(sorted[right].at) })
+	return sorted
+}
+
+// segmentsOf turns the readings into what was used between them, then the
+// idle time until now. A drop is a reset: what was used is the new share.
+func segmentsOf(readings []reading, now time.Time) []segment {
+	segments := []segment{}
+	for position := 1; position < len(readings); position++ {
+		previous, current := readings[position-1], readings[position]
+		used := current.percentage - previous.percentage
+		if used < 0 {
+			used = current.percentage
+		}
+		if current.at.Sub(previous.at) > activityGap {
+			resumedAt := current.at.Add(-activityGap)
+			segments = append(segments, segment{from: previous.at, to: resumedAt})
+			segments = append(segments, segment{from: resumedAt, to: current.at, used: used})
+		} else if current.at.After(previous.at) {
+			segments = append(segments, segment{from: previous.at, to: current.at, used: used})
+		}
+	}
+	if last := readings[len(readings)-1]; now.After(last.at) {
+		segments = append(segments, segment{from: last.at, to: now})
+	}
+	return segments
+}
+
+// recentPace is the share used per hour, each segment weighing less as it
+// ages, by half every halfLife.
+func recentPace(segments []segment, now time.Time, halfLife time.Duration) float64 {
+	var used, hours float64
+	for _, each := range segments {
+		age := now.Sub(each.from.Add(each.to.Sub(each.from) / 2))
+		weight := math.Exp2(-float64(age) / float64(halfLife))
+		used += weight * each.used
+		hours += weight * each.hours()
+	}
+	if hours == 0 {
+		return 0
+	}
+	return used / hours
+}
+
+// usualPaceOf learns the pace of each hour of the day from a day of history
+// or more; with less, it is the average pace. An hour seen little leans on
+// the average.
+func usualPaceOf(segments []segment) func(time.Time) float64 {
+	if len(segments) == 0 {
+		return func(time.Time) float64 { return 0 }
+	}
+	var totalUsed, totalHours float64
+	for _, each := range segments {
+		totalUsed += each.used
+		totalHours += each.hours()
+	}
+	average := 0.0
+	if totalHours > 0 {
+		average = totalUsed / totalHours
+	}
+	if segments[len(segments)-1].to.Sub(segments[0].from) < profileSpan {
+		return func(time.Time) float64 { return average }
+	}
+
+	var used, hours [24]float64
+	for _, each := range segments {
+		rate := 0.0
+		if each.hours() > 0 {
+			rate = each.used / each.hours()
+		}
+		// Spread the segment over the hours of the day it covers.
+		for cursor := each.from; cursor.Before(each.to); {
+			next := cursor.Truncate(time.Hour).Add(time.Hour)
+			if next.After(each.to) {
+				next = each.to
+			}
+			hour := cursor.Hour()
+			span := next.Sub(cursor).Hours()
+			used[hour] += rate * span
+			hours[hour] += span
+			cursor = next
+		}
+	}
+	prior := profilePrior.Hours()
+	var paces [24]float64
+	for hour := range paces {
+		paces[hour] = (used[hour] + prior*average) / (hours[hour] + prior)
+	}
+	return func(moment time.Time) float64 { return paces[moment.Hour()] }
 }
