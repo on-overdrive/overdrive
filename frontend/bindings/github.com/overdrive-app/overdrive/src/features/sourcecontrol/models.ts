@@ -6,6 +6,29 @@
 import * as domain$0 from "../../domain/models.js";
 
 /**
+ * Branch is a branch a worktree can switch to.
+ */
+export interface Branch {
+    /**
+     * Name is the local name: switching to a remote branch creates it.
+     */
+    "name": string;
+
+    /**
+     * Remote is the remote branch, such as origin/feature, of a branch with no
+     * local copy yet; empty for a local branch.
+     */
+    "remote": string;
+    "current": boolean;
+
+    /**
+     * CheckedOutElsewhere tells that another worktree has the branch, which
+     * git then refuses to switch to.
+     */
+    "checkedOutElsewhere": boolean;
+}
+
+/**
  * Commit is one commit of the history, with what a graph needs.
  */
 export interface Commit {

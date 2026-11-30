@@ -143,8 +143,6 @@ export const FRENCH: Record<string, string> = {
   'Commit the staged changes': 'Commiter les changements indexés',
   'Commit {count} files': 'Commiter {count} fichiers',
   'Committed {hash}': '{hash} commité',
-  'Connect GitHub, Gitea or Jenkins to follow the pull request and the builds of this branch.':
-    'Connectez GitHub, Gitea ou Jenkins pour suivre la pull request et les builds de cette branche.',
   'Connect Jira in the settings to bring its details to the agent.':
     'Connectez Jira dans les réglages pour transmettre ses détails à l’agent.',
   'Connected as {account}': 'Connecté en tant que {account}',
@@ -491,6 +489,7 @@ export const FRENCH: Record<string, string> = {
   'Stop the agent': 'Arrêter l’agent',
   Stopped: 'Arrêtée',
   'Switch light, dark or system appearance': 'Basculer entre apparence claire, sombre ou système',
+  'Switch branch': 'Changer de branche',
   'Switched to {name}': 'Basculé sur {name}',
   System: 'Système',
   'Task title': 'Titre de la tâche',
@@ -570,9 +569,11 @@ export const FRENCH: Record<string, string> = {
   and: 'et',
   'and {count} more': 'et {count} autres',
   binary: 'binaire',
+  'detached HEAD': 'HEAD détachée',
   'feature/login or origin/feature/login': 'feature/login ou origin/feature/login',
   from: 'depuis',
   'in the command palette.': 'dans la palette de commandes.',
+  'in another worktree': 'dans un autre worktree',
   'is removed.': 'sera supprimé.',
   'manifest. Plugins run no code.': '— les plugins n’exécutent aucun code.',
   'neither pushed nor merged will be lost with the branch':
@@ -612,8 +613,6 @@ export const FRENCH: Record<string, string> = {
     '{count} commits non poussés sont déjà dans la branche de base.',
   '{count} unpushed commits stay on the branch.':
     '{count} commits non poussés restent sur la branche.',
-  '{host} is not connected, and the project has no Jenkins job.':
-    '{host} n’est pas connecté, et le projet n’a pas de job Jenkins.',
   '{name} added': '{name} ajouté',
   '{name} failed with exit code {code}': '{name} a échoué avec le code {code}',
   '{name} finished': '{name} terminé',

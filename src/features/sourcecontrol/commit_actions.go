@@ -21,12 +21,66 @@ func (service *Service) CheckoutCommit(request CommitActionRequest) error {
 	return onCommit(request, "switch", "--detach", request.Hash)
 }
 
-// CheckoutBranch switches the worktree to a local branch.
+// CheckoutBranch switches the worktree to a branch; a branch only on the
+// remote gets a local copy following it.
 func (service *Service) CheckoutBranch(worktreePath string, branch string) error {
 	if err := checkReferenceName(worktreePath, "refs/heads/", branch); err != nil {
 		return err
 	}
 	return explain(run(worktreePath, "switch", branch))
+}
+
+// Branch is a branch a worktree can switch to.
+type Branch struct {
+	// Name is the local name: switching to a remote branch creates it.
+	Name string `json:"name"`
+	// Remote is the remote branch, such as origin/feature, of a branch with no
+	// local copy yet; empty for a local branch.
+	Remote  string `json:"remote"`
+	Current bool   `json:"current"`
+	// CheckedOutElsewhere tells that another worktree has the branch, which
+	// git then refuses to switch to.
+	CheckedOutElsewhere bool `json:"checkedOutElsewhere"`
+}
+
+// Branches lists the local branches, then the remote ones without a local
+// copy.
+func (service *Service) Branches(worktreePath string) ([]Branch, error) {
+	output, err := run(worktreePath, "for-each-ref", "--format=%(refname)%09%(refname:short)%09%(HEAD)%09%(worktreepath)%09%(symref)", "refs/heads", "refs/remotes")
+	if err != nil {
+		return nil, explain(output, err)
+	}
+	return parseBranches(output), nil
+}
+
+func parseBranches(output string) []Branch {
+	branches := []Branch{}
+	local := map[string]bool{}
+	var remotes []Branch
+	for _, line := range strings.Split(output, "\n") {
+		fields := strings.Split(strings.TrimRight(line, "\r"), "\t")
+		if len(fields) != 5 || fields[4] != "" {
+			continue
+		}
+		reference, short := fields[0], fields[1]
+		if strings.HasPrefix(reference, "refs/heads/") {
+			current := fields[2] == "*"
+			local[short] = true
+			branches = append(branches, Branch{Name: short, Current: current, CheckedOutElsewhere: !current && fields[3] != ""})
+			continue
+		}
+		_, name, found := strings.Cut(short, "/")
+		if found && name != "HEAD" {
+			remotes = append(remotes, Branch{Name: name, Remote: short})
+		}
+	}
+	for _, remote := range remotes {
+		if !local[remote.Name] {
+			local[remote.Name] = true
+			branches = append(branches, remote)
+		}
+	}
+	return branches
 }
 
 // CreateBranch starts a branch at the commit, without switching to it.

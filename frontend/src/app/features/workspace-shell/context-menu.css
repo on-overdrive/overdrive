@@ -12,6 +12,9 @@
   width: max-content;
   min-width: 240px;
   max-width: min(360px, 100vw - 16px);
+  /* A long list, such as the branches of a repository, scrolls. */
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
   /* Moves left when the menu would cross the right edge of the window. */
   translate: min(0px, 100vw - var(--menu-x) - 8px - 100%) 0;
   padding: var(--space-2);

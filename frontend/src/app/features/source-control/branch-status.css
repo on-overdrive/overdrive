@@ -11,7 +11,17 @@
   gap: var(--space-2);
   min-width: 0;
   max-width: 100%;
+  padding: var(--space-1) var(--space-2);
+  margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-2));
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
   color: var(--color-text-strong);
+  cursor: pointer;
+}
+
+.branch:hover:not(:disabled) {
+  background: var(--color-selection);
 }
 
 .branch .monospace,

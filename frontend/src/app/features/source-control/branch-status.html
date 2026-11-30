@@ -1,7 +1,14 @@
-<span class="branch">
+<button
+  type="button"
+  class="branch"
+  [title]="'Switch branch' | t"
+  [disabled]="busy()"
+  (click)="chooseBranch($event)"
+>
   <app-icon name="branch" [size]="14" />
-  <span class="monospace" [title]="status().branch">{{ status().branch }}</span>
-</span>
+  <span class="monospace">{{ status().branch || ('detached HEAD' | t) }}</span>
+  <app-icon name="chevronDown" [size]="12" />
+</button>
 <span class="upstream" [class.gone]="status().upstreamGone" [title]="upstreamText()">
   {{ upstreamText() }}
 </span>

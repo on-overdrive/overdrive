@@ -143,8 +143,6 @@ export const SPANISH: Record<string, string> = {
   'Commit the staged changes': 'Hacer commit de los cambios preparados',
   'Commit {count} files': 'Hacer commit de {count} archivos',
   'Committed {hash}': 'Commit {hash} hecho',
-  'Connect GitHub, Gitea or Jenkins to follow the pull request and the builds of this branch.':
-    'Conecta GitHub, Gitea o Jenkins para seguir la pull request y los builds de esta rama.',
   'Connect Jira in the settings to bring its details to the agent.':
     'Conecta Jira en los ajustes para pasar sus detalles al agente.',
   'Connected as {account}': 'Conectado como {account}',
@@ -490,6 +488,7 @@ export const SPANISH: Record<string, string> = {
   'Stop the agent': 'Detener el agente',
   Stopped: 'Detenida',
   'Switch light, dark or system appearance': 'Cambiar entre apariencia clara, oscura o del sistema',
+  'Switch branch': 'Cambiar de rama',
   'Switched to {name}': 'Cambiado a {name}',
   System: 'Sistema',
   'Task title': 'Título de la tarea',
@@ -569,9 +568,11 @@ export const SPANISH: Record<string, string> = {
   and: 'y',
   'and {count} more': 'y {count} más',
   binary: 'binario',
+  'detached HEAD': 'HEAD separado',
   'feature/login or origin/feature/login': 'feature/login u origin/feature/login',
   from: 'desde',
   'in the command palette.': 'en la paleta de comandos.',
+  'in another worktree': 'en otro worktree',
   'is removed.': 'se eliminará.',
   'manifest. Plugins run no code.': '— los plugins no ejecutan código.',
   'neither pushed nor merged will be lost with the branch':
@@ -610,8 +611,6 @@ export const SPANISH: Record<string, string> = {
   '{count} unpushed commits are in the base branch already.':
     '{count} commits sin subir ya están en la rama base.',
   '{count} unpushed commits stay on the branch.': '{count} commits sin subir se quedan en la rama.',
-  '{host} is not connected, and the project has no Jenkins job.':
-    '{host} no está conectado y el proyecto no tiene job de Jenkins.',
   '{name} added': '{name} añadido',
   '{name} failed with exit code {code}': '{name} falló con el código {code}',
   '{name} finished': '{name} terminado',
