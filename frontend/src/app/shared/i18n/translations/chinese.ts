@@ -400,6 +400,7 @@ export const CHINESE: Record<string, string> = {
   'Resets at {time} · in {duration}': '{time} 重置 · 还有 {duration}',
   'Resize the panes': '调整窗格大小',
   'Resize the side panel': '调整侧面板大小',
+  'Resize the scripts panel': '调整脚本面板大小',
   'Resize the sidebar': '调整侧边栏大小',
   Restart: '重新启动',
   'Restart now': '立即重新启动',

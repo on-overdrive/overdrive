@@ -21,7 +21,16 @@
   </div>
 }
 @if (globalRuns.open()) {
-  <app-global-runs-panel class="scripts" />
+  <div class="scripts">
+    <app-resize-handle
+      class="scripts-handle"
+      axis="vertical"
+      [label]="'Resize the scripts panel' | t"
+      (moved)="panels.resizeScriptsPanel($event)"
+      (reset)="panels.resetScriptsPanel()"
+    />
+    <app-global-runs-panel />
+  </div>
 }
 <app-status-bar class="status" />
 

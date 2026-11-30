@@ -418,6 +418,7 @@ export const FRENCH: Record<string, string> = {
   'Resets at {time} · in {duration}': 'Réinitialisation à {time} · dans {duration}',
   'Resize the panes': 'Redimensionner les panneaux',
   'Resize the side panel': 'Redimensionner le panneau latéral',
+  'Resize the scripts panel': 'Redimensionner le panneau des scripts',
   'Resize the sidebar': 'Redimensionner la barre latérale',
   Restart: 'Redémarrer',
   'Restart now': 'Redémarrer maintenant',

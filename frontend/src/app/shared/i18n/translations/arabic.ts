@@ -403,6 +403,7 @@ export const ARABIC: Record<string, string> = {
   'Resets at {time} · in {duration}': 'يُعاد الضبط عند {time} · خلال {duration}',
   'Resize the panes': 'تغيير حجم اللوحات',
   'Resize the side panel': 'تغيير حجم اللوحة الجانبية',
+  'Resize the scripts panel': 'تغيير حجم لوحة السكربتات',
   'Resize the sidebar': 'تغيير حجم الشريط الجانبي',
   Restart: 'إعادة التشغيل',
   'Restart now': 'إعادة التشغيل الآن',

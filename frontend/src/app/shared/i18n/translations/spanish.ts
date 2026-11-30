@@ -416,6 +416,7 @@ export const SPANISH: Record<string, string> = {
   'Resets at {time} · in {duration}': 'Se reinicia a las {time} · en {duration}',
   'Resize the panes': 'Cambiar el tamaño de los paneles',
   'Resize the side panel': 'Cambiar el tamaño del panel lateral',
+  'Resize the scripts panel': 'Cambiar el tamaño del panel de scripts',
   'Resize the sidebar': 'Cambiar el tamaño de la barra lateral',
   Restart: 'Reiniciar',
   'Restart now': 'Reiniciar ahora',
