@@ -53,6 +53,16 @@ export function Resize(terminalID: string, columns: number, rows: number): $Canc
 }
 
 /**
+ * SavePastedImage writes an image pasted in a terminal to a temporary file and
+ * returns its path, which the terminal types as for a dropped file: agents
+ * attach an image given by its path, and a terminal cannot carry the image
+ * itself.
+ */
+export function SavePastedImage(image: $models.PastedImage): $CancellablePromise<string> {
+    return $Call.ByID(138027020, image);
+}
+
+/**
  * Shells lists the shells installed on this computer.
  */
 export function Shells(): $CancellablePromise<$models.Shell[] | null> {

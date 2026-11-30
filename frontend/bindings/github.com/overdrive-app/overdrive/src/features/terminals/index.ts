@@ -9,6 +9,7 @@ export {
 export type {
     Description,
     OpenShellRequest,
+    PastedImage,
     Shell,
     Snapshot
 } from "./models.js";

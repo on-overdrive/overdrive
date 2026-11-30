@@ -46,6 +46,14 @@ export interface OpenShellRequest {
 }
 
 /**
+ * PastedImage is an image of the clipboard, encoded in base64.
+ */
+export interface PastedImage {
+    "data": string;
+    "mediaType": string;
+}
+
+/**
  * Shell is a shell installed on this computer that a terminal can open.
  */
 export interface Shell {
