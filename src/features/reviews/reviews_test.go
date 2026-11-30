@@ -236,3 +236,60 @@ func TestReadsAndStartsTheJenkinsBuildOfABranch(t *testing.T) {
 		t.Fatalf("triggered %q", triggered)
 	}
 }
+
+func TestDetectsTheJenkinsJobAndTurnsItOffPerProject(t *testing.T) {
+	listings := 0
+	server := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
+		switch request.URL.EscapedPath() {
+		case "/api/json":
+			listings++
+			writeJSON(writer, map[string]any{"jobs": []any{
+				map[string]any{"_class": "com.cloudbees.hudson.plugins.folder.Folder", "name": "acme", "jobs": []any{
+					map[string]any{"_class": "org.jenkinsci.plugins.workflow.multibranch.WorkflowMultiBranchProject", "name": "api", "jobs": []any{
+						map[string]any{"_class": "org.jenkinsci.plugins.workflow.job.WorkflowJob", "name": "feature"},
+					}},
+				}},
+				map[string]any{"_class": "hudson.model.FreeStyleProject", "name": "nightly"},
+			}})
+		case "/job/acme/job/api/job/feature/lastBuild/api/json":
+			writeJSON(writer, map[string]any{"number": 7, "result": "SUCCESS"})
+		default:
+			writer.WriteHeader(http.StatusNotFound)
+		}
+	}))
+	t.Cleanup(server.Close)
+	service := newTestService(newMemoryStore(), newMemoryStore(), projects{"api"}, eventbus.New())
+	if err := service.Save(ConnectionRequest{Service: ProviderJenkins, SiteURL: server.URL, User: "ada", Token: "secret"}); err != nil {
+		t.Fatal(err)
+	}
+	workspace := newWorkspace(t, "https://forge.example.com")
+	read := func() Review {
+		t.Helper()
+		review, err := service.Review(ReviewRequest{ProjectID: "api", WorktreePath: workspace, Branch: "feature"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return review
+	}
+
+	if review := read(); len(review.Builds) != 1 || review.Builds[0].Name != "Jenkins acme/api" || review.Builds[0].Status != BuildPassing {
+		t.Fatalf("builds = %+v, problems = %v", review.Builds, review.Problems)
+	}
+	read()
+	if listings != 1 {
+		t.Fatalf("the jobs were listed %d times; want once", listings)
+	}
+
+	if err := service.SetJenkinsEnabled("api", false); err != nil {
+		t.Fatal(err)
+	}
+	if !service.Configuration().Jenkins.Disabled["api"] {
+		t.Fatal("the project is not listed as disabled")
+	}
+	if review := read(); len(review.Builds) != 0 {
+		t.Fatalf("builds of a disabled project = %+v", review.Builds)
+	}
+	if err := service.StartBuild(BuildRequest{ProjectID: "api", Branch: "feature"}); err == nil {
+		t.Fatal("a build of a disabled project started")
+	}
+}

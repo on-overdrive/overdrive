@@ -24,7 +24,14 @@ const PARALLEL_READINGS = 3;
 const EMPTY_CONFIGURATION: Configuration = {
   github: { enterpriseUrl: '', hasToken: false, cliInstalled: false },
   gitea: { siteUrl: '', hasToken: false },
-  jenkins: { siteUrl: '', user: '', hasToken: false, jobs: {} },
+  jenkins: {
+    siteUrl: '',
+    user: '',
+    hasToken: false,
+    jobs: {},
+    disabled: {},
+    detected: { siteUrl: '', user: '', hasToken: false },
+  },
 };
 
 /**
@@ -134,6 +141,30 @@ export class ReviewsStore {
     await ReviewsService.SetJenkinsJob(projectId, job);
     await this.refreshConfiguration();
     void this.loadEach(this.readableTasks());
+  }
+
+  async setJenkinsEnabled(projectId: string, enabled: boolean): Promise<void> {
+    await ReviewsService.SetJenkinsEnabled(projectId, enabled);
+    await this.refreshConfiguration();
+    void this.loadEach(this.readableTasks());
+  }
+
+  /** Connects the Jenkins server named by the environment. */
+  async useDetectedJenkins(): Promise<void> {
+    await ReviewsService.UseDetectedJenkins();
+    await this.refreshConfiguration();
+    void this.loadEach(this.readableTasks());
+  }
+
+  /** The job found on the Jenkins server for each project without a chosen one. */
+  async detectJenkinsJobs(): Promise<Record<string, string>> {
+    if (!inDesktopHost()) {
+      return {};
+    }
+    const detected = (await ReviewsService.DetectJenkinsJobs()) ?? {};
+    return Object.fromEntries(
+      Object.entries(detected).filter((entry): entry is [string, string] => !!entry[1]),
+    );
   }
 
   /** Reads where the branch of a task stands. */

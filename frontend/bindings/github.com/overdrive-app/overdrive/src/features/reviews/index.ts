@@ -18,6 +18,7 @@ export type {
     GitHubConfiguration,
     GiteaConfiguration,
     JenkinsConfiguration,
+    JenkinsDetection,
     PullRequest,
     PullRequestBoard,
     PullRequestRequest,

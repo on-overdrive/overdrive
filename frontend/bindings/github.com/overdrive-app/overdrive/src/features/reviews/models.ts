@@ -190,14 +190,31 @@ export interface GiteaConfiguration {
 }
 
 /**
- * JenkinsConfiguration connects a Jenkins server; Jobs maps a project to its
- * job, such as "team/api".
+ * JenkinsConfiguration connects a Jenkins server; Jobs maps a project to the
+ * job chosen for it, such as "team/api", and Disabled lists the projects
+ * whose builds are not read.
  */
 export interface JenkinsConfiguration {
     "siteUrl": string;
     "user": string;
     "hasToken": boolean;
     "jobs": { [_ in string]?: string } | null;
+    "disabled": { [_ in string]?: boolean } | null;
+
+    /**
+     * Detected is the server the environment names, to connect in one click.
+     */
+    "detected": JenkinsDetection;
+}
+
+/**
+ * JenkinsDetection is a server found in the environment, through the
+ * variables of the Jenkins command line tools.
+ */
+export interface JenkinsDetection {
+    "siteUrl": string;
+    "user": string;
+    "hasToken": boolean;
 }
 
 /**

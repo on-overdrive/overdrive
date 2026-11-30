@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"net/url"
+	"os"
 	"strings"
 
 	"github.com/overdrive-app/overdrive/src/shared/eventbus"
@@ -28,6 +29,12 @@ type Service struct {
 	client    *http.Client
 	publisher eventbus.Publisher
 	watcher   *boardWatcher
+	// jenkinsJobs keeps the jobs of the Jenkins server, to detect the job of
+	// each project.
+	jenkinsJobs *jenkinsJobList
+	// environment reads a variable of the environment, where a Jenkins server
+	// may be named.
+	environment func(name string) string
 }
 
 // NewService returns the reviews service.
@@ -38,18 +45,24 @@ func NewService(settings SettingsStore, secrets SecretStore, projects ProjectLis
 		client:    &http.Client{},
 		publisher: publisher,
 		watcher:   newBoardWatcher(),
+
+		jenkinsJobs: &jenkinsJobList{},
+		environment: os.Getenv,
 	}
 }
 
 // Configuration returns the connections, without the tokens.
 func (service *Service) Configuration() Configuration {
-	return service.store.configuration(service.projects.ProjectIDs())
+	return service.store.configuration(service.projects.ProjectIDs(), detectJenkins(service.environment))
 }
 
 // Save stores the connection of a service.
 func (service *Service) Save(request ConnectionRequest) error {
 	if err := service.store.save(request); err != nil {
 		return err
+	}
+	if request.Service == ProviderJenkins {
+		service.jenkinsJobs.forget()
 	}
 	if request.Service == ProviderGitea || request.Service == ProviderGitHub {
 		service.watcher.forget()
@@ -69,6 +82,79 @@ func (service *Service) Disconnect(serviceName string) error {
 // SetJenkinsJob sets the Jenkins job of a project; empty removes it.
 func (service *Service) SetJenkinsJob(projectID string, job string) error {
 	return service.store.settings.Set(jenkinsJobKeyPrefix+projectID, strings.Trim(strings.TrimSpace(job), "/"))
+}
+
+// SetJenkinsEnabled reads the builds of a project, or stops reading them.
+func (service *Service) SetJenkinsEnabled(projectID string, enabled bool) error {
+	value := "true"
+	if enabled {
+		value = ""
+	}
+	return service.store.settings.Set(jenkinsDisabledKeyPrefix+projectID, value)
+}
+
+// UseDetectedJenkins connects the Jenkins server the environment names.
+func (service *Service) UseDetectedJenkins() error {
+	request := detectedJenkinsRequest(service.environment)
+	if request.SiteURL == "" {
+		return failures.New(failures.KindNotFound, "no Jenkins server is set in the environment")
+	}
+	return service.Save(request)
+}
+
+// DetectJenkinsJobs finds on the Jenkins server the job of each project
+// without a chosen one, by the name of its repository. A project whose job
+// is not found is left out.
+func (service *Service) DetectJenkinsJobs() map[string]string {
+	detected := map[string]string{}
+	server, err := service.jenkins()
+	if err != nil {
+		return detected
+	}
+	ctx := context.Background()
+	for projectID, folder := range service.projects.ProjectFolders() {
+		if service.store.jenkinsDisabled(projectID) || service.store.setting(jenkinsJobKeyPrefix+projectID) != "" {
+			continue
+		}
+		repository, err := remoteRepository(ctx, folder)
+		if err != nil {
+			continue
+		}
+		if job := matchJob(service.jenkinsJobs.read(server), repository); job != "" {
+			detected[projectID] = job
+		}
+	}
+	return detected
+}
+
+// jenkinsJobOf is the job of a project: the chosen one, else the one detected
+// for its repository. It is empty when Jenkins is off for the project, or when
+// no job is chosen and Jenkins is not connected.
+func (service *Service) jenkinsJobOf(projectID string, repository Repository) string {
+	if service.store.jenkinsDisabled(projectID) {
+		return ""
+	}
+	if job := service.store.setting(jenkinsJobKeyPrefix + projectID); job != "" {
+		return job
+	}
+	server, err := service.jenkins()
+	if err != nil || repository.Name == "" {
+		return ""
+	}
+	return matchJob(service.jenkinsJobs.read(server), repository)
+}
+
+// repositoryOfProject is the repository of the folder of a project, or none.
+func (service *Service) repositoryOfProject(projectID string) Repository {
+	folder, found := service.projects.ProjectFolders()[projectID]
+	if !found {
+		return Repository{}
+	}
+	repository, err := remoteRepository(context.Background(), folder)
+	if err != nil {
+		return Repository{}
+	}
+	return repository
 }
 
 // TestConnection returns the account the connection of a service uses.
@@ -143,7 +229,7 @@ func (service *Service) Review(request ReviewRequest) (Review, error) {
 		review.PullRequest = pull
 	}
 
-	if job := service.store.setting(jenkinsJobKeyPrefix + request.ProjectID); job != "" {
+	if job := service.jenkinsJobOf(request.ProjectID, repository); job != "" {
 		server, err := service.jenkins()
 		if err != nil {
 			problem(err)
@@ -191,7 +277,10 @@ func (service *Service) OpenPullRequest(request PullRequestRequest) (PullRequest
 
 // StartBuild starts the Jenkins job of a project for a branch.
 func (service *Service) StartBuild(request BuildRequest) error {
-	job := service.store.setting(jenkinsJobKeyPrefix + request.ProjectID)
+	if service.store.jenkinsDisabled(request.ProjectID) {
+		return failures.New(failures.KindInvalidInput, "Jenkins is turned off for this project in the settings")
+	}
+	job := service.jenkinsJobOf(request.ProjectID, service.repositoryOfProject(request.ProjectID))
 	if job == "" {
 		return failures.New(failures.KindInvalidInput, "choose the Jenkins job of the project in the settings")
 	}

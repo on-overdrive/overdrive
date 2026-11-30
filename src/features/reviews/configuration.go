@@ -20,6 +20,8 @@ const (
 	jenkinsSiteKey      = "reviews.jenkins.siteUrl"
 	jenkinsUserKey      = "reviews.jenkins.user"
 	jenkinsJobKeyPrefix = "reviews.jenkins.job."
+	// jenkinsDisabledKeyPrefix marks a project whose builds are not read.
+	jenkinsDisabledKeyPrefix = "reviews.jenkins.disabled."
 	gitHubTokenName     = "reviews.github.token"
 	giteaTokenName      = "reviews.gitea.token"
 	jenkinsTokenName    = "reviews.jenkins.token"
@@ -48,13 +50,17 @@ type GiteaConfiguration struct {
 	HasToken bool   `json:"hasToken"`
 }
 
-// JenkinsConfiguration connects a Jenkins server; Jobs maps a project to its
-// job, such as "team/api".
+// JenkinsConfiguration connects a Jenkins server; Jobs maps a project to the
+// job chosen for it, such as "team/api", and Disabled lists the projects
+// whose builds are not read.
 type JenkinsConfiguration struct {
 	SiteURL  string            `json:"siteUrl"`
 	User     string            `json:"user"`
 	HasToken bool              `json:"hasToken"`
 	Jobs     map[string]string `json:"jobs"`
+	Disabled map[string]bool   `json:"disabled"`
+	// Detected is the server the environment names, to connect in one click.
+	Detected JenkinsDetection `json:"detected"`
 }
 
 // ConnectionRequest saves the connection of one service: github, gitea or
@@ -92,12 +98,16 @@ func (store *credentialStore) secret(name string) string {
 	return value
 }
 
-func (store *credentialStore) configuration(projectIDs []string) Configuration {
+func (store *credentialStore) configuration(projectIDs []string, detected JenkinsDetection) Configuration {
 	_, cliError := executablelookup.Find("gh")
 	jobs := map[string]string{}
+	disabled := map[string]bool{}
 	for _, projectID := range projectIDs {
 		if job := store.setting(jenkinsJobKeyPrefix + projectID); job != "" {
 			jobs[projectID] = job
+		}
+		if store.jenkinsDisabled(projectID) {
+			disabled[projectID] = true
 		}
 	}
 	return Configuration{
@@ -112,8 +122,15 @@ func (store *credentialStore) configuration(projectIDs []string) Configuration {
 			User:     store.setting(jenkinsUserKey),
 			HasToken: store.secret(jenkinsTokenName) != "",
 			Jobs:     jobs,
+			Disabled: disabled,
+			Detected: detected,
 		},
 	}
+}
+
+// jenkinsDisabled tells whether the builds of a project are not read.
+func (store *credentialStore) jenkinsDisabled(projectID string) bool {
+	return store.setting(jenkinsDisabledKeyPrefix+projectID) == "true"
 }
 
 func (store *credentialStore) save(request ConnectionRequest) error {

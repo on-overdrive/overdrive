@@ -40,6 +40,15 @@ export function Configuration(): $CancellablePromise<$models.Configuration> {
 }
 
 /**
+ * DetectJenkinsJobs finds on the Jenkins server the job of each project
+ * without a chosen one, by the name of its repository. A project whose job
+ * is not found is left out.
+ */
+export function DetectJenkinsJobs(): $CancellablePromise<{ [_ in string]?: string } | null> {
+    return $Call.ByID(2758279406);
+}
+
+/**
  * Disconnect forgets the connection of a service.
  */
 export function Disconnect(serviceName: string): $CancellablePromise<void> {
@@ -85,6 +94,13 @@ export function SetBoardSettings(watch: $models.BoardSettings): $CancellableProm
 }
 
 /**
+ * SetJenkinsEnabled reads the builds of a project, or stops reading them.
+ */
+export function SetJenkinsEnabled(projectID: string, enabled: boolean): $CancellablePromise<void> {
+    return $Call.ByID(3755273150, projectID, enabled);
+}
+
+/**
  * SetJenkinsJob sets the Jenkins job of a project; empty removes it.
  */
 export function SetJenkinsJob(projectID: string, job: string): $CancellablePromise<void> {
@@ -103,4 +119,11 @@ export function StartBuild(request: $models.BuildRequest): $CancellablePromise<v
  */
 export function TestConnection(serviceName: string): $CancellablePromise<string> {
     return $Call.ByID(3369678487, serviceName);
+}
+
+/**
+ * UseDetectedJenkins connects the Jenkins server the environment names.
+ */
+export function UseDetectedJenkins(): $CancellablePromise<void> {
+    return $Call.ByID(3416016702);
 }
