@@ -2,10 +2,10 @@ import { FitAddon } from '@xterm/addon-fit';
 import { WebLinksAddon } from '@xterm/addon-web-links';
 import { WebglAddon } from '@xterm/addon-webgl';
 import { Terminal, type ITheme } from '@xterm/xterm';
-import { Browser } from '@wailsio/runtime';
+import { Browser, Clipboard } from '@wailsio/runtime';
 import { Service as TerminalService } from '@backend/features/terminals';
-import { decodeBase64 } from '@core/runtime/base64';
-import { inDesktopHost, onWindows } from '@core/runtime/desktop-host';
+import { decodeBase64, encodeBase64 } from '@core/runtime/base64';
+import { inDesktopHost, onMacOS, onWindows } from '@core/runtime/desktop-host';
 import { droppedPathsText } from './dropped-paths';
 import { InputGate } from './input-gate';
 import { OutputSequencer } from './output-sequencer';
@@ -52,7 +52,10 @@ export class TerminalSession {
       macOptionIsMeta: true,
       scrollback: SCROLLBACK_LINES,
       theme,
+      // Links an agent writes as OSC 8 hyperlinks open in the browser, not in the window.
+      linkHandler: { activate: (_event, url) => void Browser.OpenURL(url) },
     });
+    this.terminal.attachCustomKeyEventHandler((event) => this.handleClipboardKeys(event));
     this.sequencer = new OutputSequencer((bytes, written) => this.terminal.write(bytes, written));
     this.input = new InputGate((data) => void TerminalService.Write(terminalId, data));
 
@@ -87,6 +90,11 @@ export class TerminalSession {
     }
     this.processReady = true;
     this.fit();
+
+    // Captured before xterm.js, which would paste the text of the clipboard only.
+    const paste = (event: ClipboardEvent): void => this.pasteImage(event);
+    element.addEventListener('paste', paste, true);
+    this.disposers.push(() => element.removeEventListener('paste', paste, true));
 
     const observer = new ResizeObserver(() => this.scheduleFit());
     observer.observe(element);
@@ -137,6 +145,62 @@ export class TerminalSession {
     this.sequencer.dispose();
     this.disposers.forEach((dispose) => dispose());
     this.terminal.dispose();
+  }
+
+  /**
+   * Ctrl+C copies the selection, and sends an interrupt without one; Ctrl+V
+   * lets the web view paste instead of typing ^V. Ctrl+Shift+C and V copy and
+   * paste as in Linux terminals. macOS uses Command, which xterm.js leaves to
+   * the web view.
+   */
+  private handleClipboardKeys(event: KeyboardEvent): boolean {
+    if (onMacOS() || !event.ctrlKey || event.altKey || event.metaKey) {
+      return true;
+    }
+    const key = event.key.toLowerCase();
+    const plain = onWindows() && !event.shiftKey;
+    if (key === 'c' && (event.shiftKey || (plain && this.terminal.hasSelection()))) {
+      if (event.type === 'keydown') {
+        event.preventDefault();
+        const selection = this.terminal.getSelection();
+        if (selection) {
+          void Clipboard.SetText(selection);
+          this.terminal.clearSelection();
+        }
+      }
+      return false;
+    }
+    return !(key === 'v' && (event.shiftKey || plain));
+  }
+
+  /**
+   * A terminal carries text only: an image of the clipboard is saved to a
+   * file whose path is pasted, which agents attach as for a dropped image.
+   */
+  private pasteImage(event: ClipboardEvent): void {
+    const data = event.clipboardData;
+    const image = [...(data?.items ?? [])].find(
+      (item) => item.kind === 'file' && item.type.startsWith('image/'),
+    );
+    const file = image?.getAsFile();
+    if (!file || data?.getData('text/plain') || !inDesktopHost()) {
+      return;
+    }
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    void this.savePastedImage(file);
+  }
+
+  private async savePastedImage(file: File): Promise<void> {
+    try {
+      const path = await TerminalService.SavePastedImage({
+        data: await encodeBase64(file),
+        mediaType: file.type,
+      });
+      this.terminal.paste(droppedPathsText([path], onWindows()));
+    } catch (error) {
+      console.error('The pasted image could not be saved', error);
+    }
   }
 
   private loadRenderer(): void {
