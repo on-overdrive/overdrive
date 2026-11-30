@@ -700,4 +700,8 @@ export const ARABIC: Record<string, string> = {
     'العملية {id} تستمع على المنفذ {port}. تتوقف فورًا دون حفظ أي شيء.',
   '{name} stopped': 'تم إيقاف {name}',
   Ports: 'المنافذ',
+  Before: 'قبل',
+  After: 'بعد',
+  'No preview available': 'لا تتوفر معاينة',
+  'Could not read the image': 'تعذرت قراءة الصورة',
 };

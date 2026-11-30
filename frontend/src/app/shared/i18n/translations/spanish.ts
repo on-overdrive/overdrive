@@ -719,4 +719,8 @@ export const SPANISH: Record<string, string> = {
     'El proceso {id} escucha en el puerto {port}. Se detiene al instante, sin guardar nada.',
   '{name} stopped': '{name} detenido',
   Ports: 'Puertos',
+  Before: 'Antes',
+  After: 'Después',
+  'No preview available': 'Ninguna vista previa disponible',
+  'Could not read the image': 'No se pudo leer la imagen',
 };

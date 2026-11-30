@@ -40,3 +40,9 @@ func (service *Service) Watch(taskID string, worktreePath string) {
 func (service *Service) Unwatch(taskID string) {
 	service.watcher.Unwatch(taskID)
 }
+
+// ImageVersions returns a changed image before and after its staged or
+// unstaged change, to show them side by side.
+func (service *Service) ImageVersions(worktreePath string, path string, previousPath string, staged bool) (ImageVersions, error) {
+	return ReadImageVersions(context.Background(), worktreePath, path, previousPath, staged)
+}

@@ -17,8 +17,17 @@
 <div class="file-actions"><ng-content /></div>
 @if (!collapsed()) {
   <div class="body">
+    @if (previewsImage()) {
+      @if (imageVersions(); as versions) {
+        <app-image-diff [versions]="versions" />
+      } @else if (imageFailed()) {
+        <p class="note">{{ 'Could not read the image' | t }}</p>
+      }
+    }
     @if (change().binary) {
-      <p class="note">{{ 'Binary file' | t }}</p>
+      @if (!previewsImage()) {
+        <p class="note">{{ 'Binary file' | t }}</p>
+      }
     } @else {
       @for (hunk of change().hunks; track $index; let index = $index) {
         <app-diff-hunk [hunk]="hunk" [actions]="actionsForHunks()" (acted)="act($event, index)" />

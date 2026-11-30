@@ -1,6 +1,8 @@
 import { Component, computed, inject, input } from '@angular/core';
 import type { FileChange } from '@backend/domain';
+import { WorktreeChangesStore } from '@core/workspace/worktree-changes-store';
 import { DiffFile } from '@shared/diff/diff-file';
+import type { ImageLoader } from '@shared/diff/image-preview';
 import type { HunkActionKind } from '@shared/diff/hunk-action';
 import { IconButton } from '@shared/icon-button';
 import { SourceControlActions } from './source-control-actions';
@@ -18,6 +20,11 @@ export class ChangeGroup {
   readonly changes = input.required<FileChange[]>();
   readonly staged = input.required<boolean>();
   protected readonly actions = inject(SourceControlActions);
+  private readonly worktreeChanges = inject(WorktreeChangesStore);
+  protected readonly imageLoader = computed<ImageLoader>(() => {
+    const staged = this.staged();
+    return (change) => this.worktreeChanges.imageVersions(change, staged);
+  });
   protected readonly paths = computed(() => this.changes().map((change) => change.path));
   protected readonly hunkActions = computed<HunkActionKind[]>(() =>
     this.staged() ? ['unstage'] : ['stage', 'discard'],

@@ -795,4 +795,8 @@ export const FRENCH: Record<string, string> = {
     'Le processus {id} écoute sur le port {port}. Il s’arrête aussitôt, sans rien enregistrer.',
   '{name} stopped': '{name} arrêté',
   Ports: 'Ports',
+  Before: 'Avant',
+  After: 'Après',
+  'No preview available': 'Aucun aperçu disponible',
+  'Could not read the image': "Impossible de lire l'image",
 };

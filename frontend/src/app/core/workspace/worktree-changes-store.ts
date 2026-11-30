@@ -1,6 +1,6 @@
 import { effect, inject, Injectable, signal } from '@angular/core';
 import type { DiffChangedEvent, FileChange, Task } from '@backend/domain';
-import { Service as DiffsService } from '@backend/features/diffs';
+import { Service as DiffsService, type ImageVersions } from '@backend/features/diffs';
 import { inDesktopHost } from '@core/runtime/desktop-host';
 import { onRuntimeEvent } from '@core/runtime/runtime-events';
 import { ProjectsStore } from './projects-store';
@@ -58,6 +58,15 @@ export class WorktreeChangesStore {
     } finally {
       this.loading.set(false);
     }
+  }
+
+  /** Reads a changed image of the task on screen, before and after its staged or unstaged change. */
+  async imageVersions(change: FileChange, staged: boolean): Promise<ImageVersions> {
+    const worktreePath = this.tasks.selectedTask()?.worktreePath;
+    if (!inDesktopHost() || !worktreePath) {
+      return { before: '', after: '' };
+    }
+    return DiffsService.ImageVersions(worktreePath, change.path, change.previousPath, staged);
   }
 
   private watch(task: Task | undefined): void {

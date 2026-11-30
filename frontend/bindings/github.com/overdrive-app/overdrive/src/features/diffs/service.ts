@@ -14,11 +14,23 @@ import { Call as $Call, CancellablePromise as $CancellablePromise } from "@wails
 // @ts-ignore: Unused imports
 import * as domain$0 from "../../domain/models.js";
 
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
+import * as $models from "./models.js";
+
 /**
  * AgainstBase returns every change since the worktree left the base.
  */
 export function AgainstBase(worktreePath: string, baseRevision: string): $CancellablePromise<domain$0.FileChange[] | null> {
     return $Call.ByID(430003534, worktreePath, baseRevision);
+}
+
+/**
+ * ImageVersions returns a changed image before and after its staged or
+ * unstaged change, to show them side by side.
+ */
+export function ImageVersions(worktreePath: string, path: string, previousPath: string, staged: boolean): $CancellablePromise<$models.ImageVersions> {
+    return $Call.ByID(1453561100, worktreePath, path, previousPath, staged);
 }
 
 /**

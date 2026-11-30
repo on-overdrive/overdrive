@@ -691,4 +691,8 @@ export const CHINESE: Record<string, string> = {
     '进程 {id} 正在监听端口 {port}。它会立即停止，不保存任何内容。',
   '{name} stopped': '{name} 已停止',
   Ports: '端口',
+  Before: '之前',
+  After: '之后',
+  'No preview available': '无可用预览',
+  'Could not read the image': '无法读取图像',
 };

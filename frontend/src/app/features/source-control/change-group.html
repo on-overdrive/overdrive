@@ -19,6 +19,7 @@
     [change]="change"
     [hunkActions]="hunkActions()"
     [startCollapsed]="true"
+    [imageLoader]="imageLoader()"
     (hunkActed)="actions.applyHunk($event)"
   >
     @if (staged()) {

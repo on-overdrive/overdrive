@@ -1,7 +1,10 @@
-import { Component, computed, input, output, signal } from '@angular/core';
+import { Component, computed, effect, input, output, signal } from '@angular/core';
+import type { ImageVersions } from '@backend/features/diffs';
 import { FileChangeStatus, type FileChange } from '@backend/domain';
 import { Icon } from '@shared/icon';
 import { DiffHunk } from './diff-hunk';
+import { ImageDiff } from './image-diff';
+import { isImage, type ImageLoader } from './image-preview';
 import type { HunkAction, HunkActionKind } from './hunk-action';
 import { TranslatePipe } from '../i18n/translate-pipe';
 
@@ -16,7 +19,7 @@ const STATUS_LETTERS: Record<string, string> = {
 /** The diff of one file, collapsible, with its hunks. */
 @Component({
   selector: 'app-diff-file',
-  imports: [TranslatePipe, Icon, DiffHunk],
+  imports: [TranslatePipe, Icon, DiffHunk, ImageDiff],
   templateUrl: './diff-file.html',
   styleUrl: './diff-file.css',
 })
@@ -24,6 +27,8 @@ export class DiffFile {
   readonly change = input.required<FileChange>();
   readonly hunkActions = input<HunkActionKind[]>([]);
   readonly startCollapsed = input(false);
+  /** Reads the image before and after, to preview a changed image. */
+  readonly imageLoader = input<ImageLoader>();
   readonly hunkActed = output<HunkAction>();
 
   protected readonly collapsedByUser = signal<boolean | undefined>(undefined);
@@ -43,11 +48,40 @@ export class DiffFile {
     this.change().status === FileChangeStatus.FileChangeStatusUntracked ? [] : this.hunkActions(),
   );
 
+  protected readonly previewsImage = computed(
+    () => this.imageLoader() !== undefined && isImage(this.change().path),
+  );
+  protected readonly imageVersions = signal<ImageVersions | undefined>(undefined);
+  protected readonly imageFailed = signal(false);
+
+  constructor() {
+    // Reads the image again when it changes on disk while the file is open.
+    effect(() => {
+      const loader = this.imageLoader();
+      const change = this.change();
+      if (loader && !this.collapsed() && this.previewsImage()) {
+        void this.loadImage(loader, change);
+      }
+    });
+  }
+
   protected toggle(): void {
     this.collapsedByUser.set(!this.collapsed());
   }
 
   protected act(kind: HunkActionKind, index: number): void {
     this.hunkActed.emit({ kind, path: this.change().path, hunk: this.change().hunks![index] });
+  }
+
+  private async loadImage(loader: ImageLoader, change: FileChange): Promise<void> {
+    try {
+      const versions = await loader(change);
+      if (this.change() === change) {
+        this.imageVersions.set(versions);
+        this.imageFailed.set(false);
+      }
+    } catch {
+      this.imageFailed.set(true);
+    }
   }
 }
