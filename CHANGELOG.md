@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.2] - 2026-11-30
+
 ### Added
 
 - The new terminal menu lists the shells installed on the computer: Windows
@@ -196,7 +198,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Installers for macOS, Linux and Windows, and updates from within the
   application that never interrupt a running session.
 
-[Unreleased]: https://github.com/on-overdrive/overdrive/compare/v0.5.1...HEAD
+[Unreleased]: https://github.com/on-overdrive/overdrive/compare/v0.5.2...HEAD
+[0.5.2]: https://github.com/on-overdrive/overdrive/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/on-overdrive/overdrive/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/on-overdrive/overdrive/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/on-overdrive/overdrive/compare/v0.3.1...v0.4.0
