@@ -71,6 +71,13 @@ func (service *Service) SetWorktreeHook(projectID string, script string) error {
 	return service.orchestrator.SetWorktreeHook(projectID, script)
 }
 
+// SetWorktreeHookInterpreter chooses the interpreter of the hook of a
+// project, or of every project when the project identifier is empty; empty
+// runs it in the default shell.
+func (service *Service) SetWorktreeHookInterpreter(projectID string, interpreter string) error {
+	return service.orchestrator.SetWorktreeHookInterpreter(projectID, interpreter)
+}
+
 // AutoResume reports whether agents resume on launch.
 func (service *Service) AutoResume() bool {
 	return service.orchestrator.AutoResume()

@@ -16,7 +16,7 @@ const (
 
 const scriptContext = `You help write a script the user runs on demand from Overdrive, a desktop application. It runs in the folder of the workspace on screen, or in the folder the user chose for it.`
 
-const worktreeHookContext = `You help write the worktree hook of Overdrive, a desktop application: a shell script (PowerShell on Windows) run in a new git worktree before the coding agent starts, stopping at the first error. The variables OVERDRIVE_REPOSITORY_PATH (the main checkout), OVERDRIVE_WORKTREE_PATH and OVERDRIVE_BRANCH are set. Typical uses are copying untracked files such as .env from the main checkout and installing dependencies.`
+const worktreeHookContext = `You help write the worktree hook of Overdrive, a desktop application: a script run in a new git worktree, by PowerShell on Windows and the login shell elsewhere unless another interpreter is named below, before the coding agent starts, stopping at the first error. The variables OVERDRIVE_REPOSITORY_PATH (the main checkout), OVERDRIVE_WORKTREE_PATH and OVERDRIVE_BRANCH are set. Typical uses are copying untracked files such as .env from the main checkout and installing dependencies.`
 
 const answerRules = `Do not edit any file and do not run anything: only answer. Answer in the language of the request, with a short explanation followed by exactly one fenced code block holding the complete script, which replaces the current one. When you cannot write it without more information, ask your question and give no code block.`
 

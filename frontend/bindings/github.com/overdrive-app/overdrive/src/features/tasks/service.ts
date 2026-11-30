@@ -99,6 +99,15 @@ export function SetWorktreeHook(projectID: string, script: string): $Cancellable
 }
 
 /**
+ * SetWorktreeHookInterpreter chooses the interpreter of the hook of a
+ * project, or of every project when the project identifier is empty; empty
+ * runs it in the default shell.
+ */
+export function SetWorktreeHookInterpreter(projectID: string, interpreter: string): $CancellablePromise<void> {
+    return $Call.ByID(1010707374, projectID, interpreter);
+}
+
+/**
  * Start runs the agent of a task in a new session.
  */
 export function Start(taskID: string): $CancellablePromise<void> {

@@ -28,7 +28,9 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
       <app-worktree-hook-card
         [title]="'All projects' | t"
         [script]="hooks.global"
+        [interpreter]="hooks.globalInterpreter"
         (edited)="record('', $event)"
+        (interpreterChanged)="recordInterpreter('', $event)"
       >
         <app-icon hook-icon name="sparkle" [size]="18" />
       </app-worktree-hook-card>
@@ -38,7 +40,9 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
           [title]="project.name"
           [script]="hooks.projects?.[project.id] ?? ''"
           [repositoryScript]="hooks.repositoryScripts?.[project.id] ?? ''"
+          [interpreter]="hooks.projectInterpreters?.[project.id] ?? ''"
           (edited)="record(project.id, $event)"
+          (interpreterChanged)="recordInterpreter(project.id, $event)"
         >
           <app-project-avatar
             hook-icon
@@ -64,7 +68,13 @@ export class WorktreeHookSettings {
   protected readonly hooks = signal<WorktreeHooks | undefined>(undefined);
 
   constructor() {
-    const empty: WorktreeHooks = { global: '', projects: {}, repositoryScripts: {} };
+    const empty: WorktreeHooks = {
+      global: '',
+      projects: {},
+      globalInterpreter: '',
+      projectInterpreters: {},
+      repositoryScripts: {},
+    };
     if (!inDesktopHost()) {
       this.hooks.set(empty);
       return;
@@ -93,6 +103,19 @@ export class WorktreeHookSettings {
         (projectId
           ? { ...hooks, projects: { ...hooks.projects, [projectId]: script } }
           : { ...hooks, global: script }),
+    );
+  }
+
+  protected recordInterpreter(projectId: string, interpreter: string): void {
+    this.hooks.update(
+      (hooks) =>
+        hooks &&
+        (projectId
+          ? {
+              ...hooks,
+              projectInterpreters: { ...hooks.projectInterpreters, [projectId]: interpreter },
+            }
+          : { ...hooks, globalInterpreter: interpreter }),
     );
   }
 }

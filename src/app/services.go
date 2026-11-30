@@ -151,6 +151,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		Sessions:       sessionRepository,
 		Layouts:        layoutRepository,
 		Hooks:          hookListener,
+		Interpreters:   hookInterpreters{runtimeDirectory: paths.RuntimeDirectory()},
 		Settings:       settingsRepository,
 		Branches:       branchReader{},
 		Publisher:      bus,

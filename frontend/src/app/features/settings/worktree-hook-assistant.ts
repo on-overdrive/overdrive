@@ -1,5 +1,6 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import type { WorktreeHooks } from '@backend/features/tasks';
+import { ScriptsStore } from '@core/scripts/scripts-store';
 import { ProjectsStore } from '@core/workspace/projects-store';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
@@ -21,6 +22,7 @@ export interface ProposedHook {
       <app-assistant-panel
         kind="worktreeHook"
         [current]="current()"
+        [interpreter]="interpreter()"
         [projectId]="id"
         (accepted)="accepted.emit({ projectId: id, script: $event })"
       >
@@ -40,6 +42,7 @@ export class WorktreeHookAssistant {
 
   private readonly projects = inject(ProjectsStore);
   private readonly i18n = inject(I18nStore);
+  private readonly scripts = inject(ScriptsStore);
   protected readonly projectId = signal('');
   protected readonly options = computed<SelectMenuOption<string>[]>(() => [
     { value: '', label: this.i18n.t('All projects') },
@@ -48,4 +51,12 @@ export class WorktreeHookAssistant {
   protected readonly current = computed(() =>
     this.projectId() ? (this.hooks().projects?.[this.projectId()] ?? '') : this.hooks().global,
   );
+  /** The interpreter of the hook, so the agent writes for it; empty for the default shell. */
+  protected readonly interpreter = computed(() => {
+    const hooks = this.hooks();
+    const identifier = this.projectId()
+      ? (hooks.projectInterpreters?.[this.projectId()] ?? '')
+      : hooks.globalInterpreter;
+    return this.scripts.interpreter(identifier)?.displayName ?? '';
+  });
 }

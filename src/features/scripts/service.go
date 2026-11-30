@@ -184,17 +184,39 @@ func (service *Service) find(id string) (Script, error) {
 	return Script{}, failures.New(failures.KindNotFound, "the script no longer exists")
 }
 
-// writeFile saves the content where the interpreter reads it; Windows
-// command scripts need their lines ended the Windows way.
+// FileCommand writes code that is not a saved script, such as a worktree
+// hook, to a file of the runtime directory and returns the command running
+// it with the interpreter.
+func FileCommand(runtimeDirectory string, interpreter string, name string, content string) ([]string, error) {
+	definition, known := findDefinition(interpreter)
+	if !known || !definition.supported() {
+		return nil, failures.New(failures.KindInvalidInput, "“"+interpreter+"” is not an interpreter of this system")
+	}
+	executable, available := definition.executable()
+	if !available {
+		return nil, failures.New(failures.KindExecutableMissing, definition.displayName+" is not installed on this computer")
+	}
+	file, err := writeScriptFile(filepath.Join(runtimeDirectory, scriptFilesDirectoryName), name, content, definition)
+	if err != nil {
+		return nil, err
+	}
+	return definition.command(executable, file), nil
+}
+
 func (service *Service) writeFile(script Script, definition interpreterDefinition) (string, error) {
-	if err := os.MkdirAll(service.filesDirectory, scriptFileMode); err != nil {
+	return writeScriptFile(service.filesDirectory, script.ID, script.Content, definition)
+}
+
+// writeScriptFile saves the content where the interpreter reads it; Windows
+// command scripts need their lines ended the Windows way.
+func writeScriptFile(directory string, name string, content string, definition interpreterDefinition) (string, error) {
+	if err := os.MkdirAll(directory, scriptFileMode); err != nil {
 		return "", fmt.Errorf("creating the scripts directory: %w", err)
 	}
-	content := script.Content
 	if definition.identifier == "cmd" {
 		content = strings.ReplaceAll(strings.ReplaceAll(content, "\r\n", "\n"), "\n", "\r\n")
 	}
-	path := filepath.Join(service.filesDirectory, script.ID+definition.extension)
+	path := filepath.Join(directory, name+definition.extension)
 	if err := os.WriteFile(path, []byte(content), scriptFileMode); err != nil {
 		return "", fmt.Errorf("writing the script file: %w", err)
 	}

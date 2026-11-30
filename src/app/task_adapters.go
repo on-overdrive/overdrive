@@ -8,6 +8,7 @@ import (
 	"github.com/overdrive-app/overdrive/src/features/agents"
 	"github.com/overdrive-app/overdrive/src/features/contexts"
 	"github.com/overdrive-app/overdrive/src/features/projects"
+	"github.com/overdrive-app/overdrive/src/features/scripts"
 	"github.com/overdrive-app/overdrive/src/features/tasks"
 	"github.com/overdrive-app/overdrive/src/features/terminals"
 	"github.com/overdrive-app/overdrive/src/features/worktrees"
@@ -207,6 +208,14 @@ func (runner terminalRunner) Exited(terminalID string) (<-chan struct{}, error) 
 }
 
 // branchReader reads the branch a worktree has checked out.
+// hookInterpreters run the worktree hooks with the interpreters of the
+// scripts.
+type hookInterpreters struct{ runtimeDirectory string }
+
+func (interpreters hookInterpreters) Command(interpreter string, name string, content string) ([]string, error) {
+	return scripts.FileCommand(interpreters.runtimeDirectory, interpreter, name, content)
+}
+
 type branchReader struct{}
 
 func (branchReader) CurrentBranch(worktreePath string) (string, error) {

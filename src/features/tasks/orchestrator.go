@@ -22,6 +22,7 @@ type Dependencies struct {
 	Sessions       SessionStore
 	Layouts        LayoutStore
 	Hooks          HookEnvironment
+	Interpreters   HookInterpreters
 	Settings       SettingsStore
 	Branches       BranchReader
 	Publisher      eventbus.Publisher
@@ -165,7 +166,7 @@ func (orchestrator *Orchestrator) prepare(task domain.Task, project domain.Proje
 		return
 	}
 
-	setupScript := orchestrator.worktreeScript(project, configuration.Worktree.SetupScript)
+	setupScript := orchestrator.worktreeScript(task.ID, project, configuration.Worktree.SetupScript)
 	if request.WithoutAgent && setupScript == "" {
 		if err := orchestrator.dependencies.Layouts.Save(shellLayout(task.ID)); err != nil {
 			fail("Could not save the layout", err)

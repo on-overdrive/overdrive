@@ -30,7 +30,8 @@ type Request struct {
 	Question string `json:"question"`
 	// Current is the script as it is now, empty for none.
 	Current string `json:"current"`
-	// Interpreter names what runs a script, empty for a hook.
+	// Interpreter names what runs a script or a hook, empty for the default
+	// shell of a hook.
 	Interpreter string `json:"interpreter"`
 	// ProjectID lets the agent read the repository of a project.
 	ProjectID          string `json:"projectId"`

@@ -396,6 +396,41 @@ func TestWorktreeHooksRunGlobalThenProjectThenRepositoryScript(t *testing.T) {
 	}
 }
 
+type fakeInterpreters struct{}
+
+func (fakeInterpreters) Command(interpreter string, name string, content string) ([]string, error) {
+	if interpreter != "bash" {
+		return nil, failures.New(failures.KindExecutableMissing, interpreter+" is not installed on this computer")
+	}
+	return []string{"/usr/bin/bash", "/runtime/" + name + ".sh"}, nil
+}
+
+func TestAWorktreeHookRunsWithItsInterpreter(t *testing.T) {
+	environment := newTestEnvironment(t, domain.ProjectConfiguration{
+		Worktree: domain.WorktreeConfiguration{SetupScript: "make setup"},
+	})
+	environment.orchestrator.dependencies.Interpreters = fakeInterpreters{}
+	_ = environment.orchestrator.SetWorktreeHook("", "cp ../.env .env")
+	_ = environment.orchestrator.SetWorktreeHookInterpreter("", "bash")
+	_ = environment.orchestrator.SetWorktreeHook("project", "npm install")
+	_ = environment.orchestrator.SetWorktreeHookInterpreter("project", "fish")
+
+	script := environment.orchestrator.worktreeScript("task", domain.Project{ID: "project"}, "make setup")
+	if strings.Contains(script, "cp ../.env") || !strings.Contains(script, "/runtime/worktree-hook-global-task.sh") {
+		t.Fatalf("setup script = %q, want the global hook run by its interpreter", script)
+	}
+	if !strings.Contains(script, "fish is not installed") || !strings.Contains(script, "exit 1") {
+		t.Fatalf("setup script = %q, want it to stop when the interpreter is missing", script)
+	}
+	if !strings.Contains(script, "make setup") {
+		t.Fatalf("setup script = %q, want the overdrive.yaml script in the default shell", script)
+	}
+	hooks, _ := environment.orchestrator.WorktreeHooks()
+	if hooks.GlobalInterpreter != "bash" || hooks.ProjectInterpreters["project"] != "fish" {
+		t.Fatalf("hooks = %+v", hooks)
+	}
+}
+
 func TestAgentExitUpdatesTheStatus(t *testing.T) {
 	environment := newTestEnvironment(t, domain.ProjectConfiguration{})
 	task, _ := environment.orchestrator.Create(CreateRequest{ProjectID: "project", Title: "Exit", ProviderIdentifier: "claude-code"})

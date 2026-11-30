@@ -203,3 +203,11 @@ type SettingsStore interface {
 type HookEnvironment interface {
 	Environment(taskID string, agentID string) map[string]string
 }
+
+// HookInterpreters run a worktree hook with the interpreter chosen for it,
+// such as Bash or PowerShell, instead of the default shell.
+type HookInterpreters interface {
+	// Command writes the hook to a file named after name and returns the
+	// command running it, or why the interpreter cannot run it.
+	Command(interpreter string, name string, content string) ([]string, error)
+}

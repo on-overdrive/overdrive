@@ -125,6 +125,10 @@ type Schedules interface {
 type WorktreeHooks struct {
 	Global   string            `json:"global"`
 	Projects map[string]string `json:"projects"`
+	// GlobalInterpreter and ProjectInterpreters name the interpreter of each
+	// hook; empty runs it in the default shell.
+	GlobalInterpreter   string            `json:"globalInterpreter"`
+	ProjectInterpreters map[string]string `json:"projectInterpreters"`
 	// RepositoryScripts come from the overdrive.yaml of each project.
 	RepositoryScripts map[string]string `json:"repositoryScripts"`
 }

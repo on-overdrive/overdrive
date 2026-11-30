@@ -106,6 +106,13 @@ export interface WorktreeHooks {
     "projects": { [_ in string]?: string } | null;
 
     /**
+     * GlobalInterpreter and ProjectInterpreters name the interpreter of each
+     * hook, as the scripts do; empty runs it in the default shell.
+     */
+    "globalInterpreter": string;
+    "projectInterpreters": { [_ in string]?: string } | null;
+
+    /**
      * RepositoryScripts are the setup scripts read from the overdrive.yaml
      * of each project, shown but edited in the repository.
      */
