@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The new terminal menu lists the shells installed on the computer: Windows
+  PowerShell, PowerShell, Command Prompt, Git Bash and WSL on Windows, Bash,
+  Zsh and Fish elsewhere. A tab keeps its shell when overdrive restarts, and a
+  split pane opens the shell of the pane it splits.
+- Each tab of the scripts panel has a button to close it.
+- The scripts panel can be resized by dragging its top edge; a double click
+  restores its height.
+
 ## [0.5.1] - 2026-11-30
 
 ### Changed
