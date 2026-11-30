@@ -73,6 +73,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
     '[class.with-scripts-panel]': 'globalRuns.open()',
     '[style.--sidebar-width.px]': 'panels.sidebarWidth()',
     '[style.--side-panel-width.px]': 'panels.sidePanelWidth()',
+    '[style.--scripts-panel-preferred-height.px]': 'panels.scriptsPanelHeight()',
   },
 })
 export class WorkspaceShell {

@@ -2,10 +2,15 @@ import { Injectable, signal } from '@angular/core';
 
 const SIDE_PANEL_STORAGE_KEY = 'overdrive.side-panel';
 const WIDTHS_STORAGE_KEY = 'overdrive.panel-widths';
+const SCRIPTS_PANEL_HEIGHT_STORAGE_KEY = 'overdrive.scripts-panel-height';
 
 /** Width limits of the resizable panels, in pixels. */
 export const SIDEBAR_WIDTH = { minimum: 200, default: 264, maximum: 480 };
 export const SIDE_PANEL_WIDTH = { minimum: 300, default: 440, maximum: 900 };
+/** Height limits of the scripts panel, in pixels. */
+export const SCRIPTS_PANEL_HEIGHT = { minimum: 120, default: 320, maximum: 1200 };
+/** The scripts panel never takes more of the window than this, so the workspace stays usable. */
+const SCRIPTS_PANEL_MAXIMUM_WINDOW_SHARE = 0.7;
 
 interface PanelWidths {
   sidebar: number;
@@ -31,6 +36,7 @@ export class PanelsStore {
   readonly settingsSection = signal('general');
   readonly sidebarWidth = signal(readWidths().sidebar);
   readonly sidePanelWidth = signal(readWidths().sidePanel);
+  readonly scriptsPanelHeight = signal(readScriptsPanelHeight());
 
   resizeSidebar(delta: number): void {
     this.sidebarWidth.set(clamp(this.sidebarWidth() + delta, SIDEBAR_WIDTH));
@@ -51,6 +57,33 @@ export class PanelsStore {
   resetSidePanel(): void {
     this.sidePanelWidth.set(SIDE_PANEL_WIDTH.default);
     this.storeWidths();
+  }
+
+  /** The scripts panel grows when its top edge moves up. */
+  resizeScriptsPanel(delta: number): void {
+    const limits = {
+      ...SCRIPTS_PANEL_HEIGHT,
+      maximum: Math.min(
+        SCRIPTS_PANEL_HEIGHT.maximum,
+        window.innerHeight * SCRIPTS_PANEL_MAXIMUM_WINDOW_SHARE,
+      ),
+    };
+    const current = Math.min(this.scriptsPanelHeight(), limits.maximum);
+    this.scriptsPanelHeight.set(clamp(current - delta, limits));
+    this.storeScriptsPanelHeight();
+  }
+
+  resetScriptsPanel(): void {
+    this.scriptsPanelHeight.set(SCRIPTS_PANEL_HEIGHT.default);
+    this.storeScriptsPanelHeight();
+  }
+
+  private storeScriptsPanelHeight(): void {
+    try {
+      localStorage.setItem(SCRIPTS_PANEL_HEIGHT_STORAGE_KEY, String(this.scriptsPanelHeight()));
+    } catch {
+      // The height applies to this session only.
+    }
   }
 
   private storeWidths(): void {
@@ -114,6 +147,15 @@ function readSidePanelPreference(): boolean {
 
 function clamp(width: number, limits: { minimum: number; maximum: number }): number {
   return Math.min(Math.max(Math.round(width), limits.minimum), limits.maximum);
+}
+
+function readScriptsPanelHeight(): number {
+  try {
+    const stored = Number(localStorage.getItem(SCRIPTS_PANEL_HEIGHT_STORAGE_KEY));
+    return clamp(stored || SCRIPTS_PANEL_HEIGHT.default, SCRIPTS_PANEL_HEIGHT);
+  } catch {
+    return SCRIPTS_PANEL_HEIGHT.default;
+  }
 }
 
 function readWidths(): PanelWidths {

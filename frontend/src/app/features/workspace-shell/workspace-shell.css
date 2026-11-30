@@ -24,11 +24,23 @@
 
 /* Global scripts run under the workspace, whichever one is on screen. */
 :host(.with-scripts-panel) {
-  --scripts-panel-height: min(320px, 40vh);
+  --scripts-panel-height: min(var(--scripts-panel-preferred-height), 70vh);
 }
 
 .scripts {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
   grid-area: scripts;
+}
+
+.scripts > app-global-runs-panel {
+  flex: 1;
+}
+
+.scripts-handle {
+  top: -5px;
 }
 
 .title-bar {
