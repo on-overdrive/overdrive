@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/overdrive-app/overdrive/src/shared/executablelookup"
+	"github.com/overdrive-app/overdrive/src/shared/process"
 )
 
 // userStatusLineTimeout bounds the status line command of the user, which
@@ -32,10 +33,11 @@ func RunUserStatusLine(payload []byte) (string, bool) {
 	ctx, cancel := context.WithTimeout(context.Background(), userStatusLineTimeout)
 	defer cancel()
 
-	process := exec.CommandContext(ctx, executablelookup.DefaultShell(), "-c", command)
-	process.Stdin = bytes.NewReader(payload)
-	process.Stderr = nil
-	output, err := process.Output()
+	shell := exec.CommandContext(ctx, executablelookup.DefaultShell(), "-c", command)
+	shell.Stdin = bytes.NewReader(payload)
+	shell.Stderr = nil
+	process.HideConsoleWindow(shell)
+	output, err := shell.Output()
 	if err != nil {
 		return "", false
 	}
