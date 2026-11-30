@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Each worktree hook, for all projects or one, runs in the interpreter of
+  your choice: Bash, Git Bash, PowerShell, Command Prompt, Python, Node.js…
+  or the default shell as before. The assistant writes the hook for that
+  interpreter. The setup script of `overdrive.yaml` keeps the default shell.
+
 ## [0.5.5] - 2026-11-30
 
 ### Added
