@@ -15,15 +15,25 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
       <span class="title"><app-icon name="play" [size]="12" /> {{ 'Scripts' | t }}</span>
       <div class="runs" role="tablist">
         @for (run of store.visibleRuns(); track run.terminalId) {
-          <button
-            type="button"
+          <div
+            class="run"
             role="tab"
+            tabindex="0"
             [attr.aria-selected]="run.terminalId === store.active()?.terminalId"
             (click)="store.activeTerminalId.set(run.terminalId)"
+            (keydown.enter)="store.activeTerminalId.set(run.terminalId)"
           >
             <span class="dot" [class.running]="running(run)"></span>
-            {{ run.script.name }}
-          </button>
+            <span class="name">{{ run.script.name }}</span>
+            <button
+              type="button"
+              class="close"
+              [attr.aria-label]="'Close this run' | t"
+              (click)="close(run, $event)"
+            >
+              <app-icon name="close" [size]="12" />
+            </button>
+          </div>
         }
       </div>
       @if (store.active(); as run) {
@@ -94,29 +104,54 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
       min-width: 0;
       overflow-x: auto;
     }
-    .runs button {
+    .run {
       display: inline-flex;
       flex: none;
       align-items: center;
       gap: var(--space-3);
-      max-width: 200px;
+      max-width: 220px;
       height: 24px;
-      padding: 0 var(--space-4);
+      padding: 0 var(--space-2) 0 var(--space-4);
+      border-radius: var(--radius-sm);
+      color: var(--color-text-muted);
+      font-size: var(--text-sm);
+      cursor: pointer;
+    }
+    .run:hover {
+      background: var(--color-hover);
+    }
+    .run[aria-selected='true'] {
+      background: var(--color-selection);
+      color: var(--color-text-strong);
+    }
+    .name {
+      min-width: 0;
       overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .close {
+      display: inline-flex;
+      flex: none;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      padding: 0;
       border: none;
       border-radius: var(--radius-sm);
       background: none;
-      color: var(--color-text-muted);
-      font-size: var(--text-sm);
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      color: var(--color-text-subtle);
       cursor: pointer;
+      opacity: 0;
     }
-    .runs button:hover {
-      background: var(--color-hover);
+    .run:hover .close,
+    .run[aria-selected='true'] .close,
+    .close:focus-visible {
+      opacity: 1;
     }
-    .runs button[aria-selected='true'] {
-      background: var(--color-selection);
+    .close:hover {
+      background: var(--color-active);
       color: var(--color-text-strong);
     }
     .dot {
@@ -151,6 +186,11 @@ export class GlobalRunsPanel {
     const run = this.store.active();
     return run ? `${run.terminalId}#${this.terminalStates.stateOf(run.terminalId).generation}` : '';
   });
+
+  protected close(run: GlobalRun, event: MouseEvent): void {
+    event.stopPropagation();
+    void this.store.remove(run);
+  }
 
   protected running(run: GlobalRun): boolean {
     return this.terminalStates.stateOf(run.terminalId).running;
