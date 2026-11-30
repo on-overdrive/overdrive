@@ -10,6 +10,7 @@ import (
 
 	"github.com/overdrive-app/overdrive/src/shared/executablelookup"
 	"github.com/overdrive-app/overdrive/src/shared/failures"
+	"github.com/overdrive-app/overdrive/src/shared/process"
 )
 
 // Keys of the settings and of the secrets.
@@ -237,7 +238,9 @@ func gitHubCLIToken(host string) string {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), requestTimeout)
 	defer cancel()
-	output, err := exec.CommandContext(ctx, executable, "auth", "token", "--hostname", host).Output()
+	command := exec.CommandContext(ctx, executable, "auth", "token", "--hostname", host)
+	process.HideConsoleWindow(command)
+	output, err := command.Output()
 	if err != nil {
 		return ""
 	}
