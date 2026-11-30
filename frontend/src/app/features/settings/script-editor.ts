@@ -75,17 +75,22 @@ const SCOPE_OPTIONS: SegmentOption<Scope>[] = [
         {{ interpreterName() }}
         <app-icon name="chevronDown" [size]="10" />
       </button>
-      <input
-        class="text-input monospace directory"
-        [attr.aria-label]="'Folder the script runs in' | t"
-        spellcheck="false"
-        [placeholder]="
-          scope() === 'global' ? 'Runs in your home folder' : 'Runs in the workspace on screen'
-        "
-        [value]="workingDirectory()"
-        (input)="change({ workingDirectory: $any($event.target).value })"
-      />
-      <app-icon-button icon="folder" label="Choose a folder" (pressed)="chooseFolder()" />
+    </div>
+    <div class="field">
+      <span class="field-label">{{ 'Folder the script runs in' | t }}</span>
+      <div class="row">
+        <input
+          class="text-input monospace directory"
+          [attr.aria-label]="'Folder the script runs in' | t"
+          spellcheck="false"
+          [placeholder]="
+            scope() === 'global' ? 'Runs in your home folder' : 'Runs in the workspace on screen'
+          "
+          [value]="workingDirectory()"
+          (input)="change({ workingDirectory: $any($event.target).value })"
+        />
+        <app-icon-button icon="folder" label="Choose a folder" (pressed)="chooseFolder()" />
+      </div>
     </div>
     @if (missingInterpreter()) {
       <p class="warning">{{ interpreterName() }} is not installed on this computer.</p>
