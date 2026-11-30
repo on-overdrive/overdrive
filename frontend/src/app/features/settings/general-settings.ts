@@ -1,12 +1,11 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { Service as TasksService } from '@backend/features/tasks';
 import { inDesktopHost } from '@core/runtime/desktop-host';
-import { UpdateStore } from '@core/updates/update-store';
 import { FetchStore } from '@core/workspace/fetch-store';
 import { I18nStore, type LanguageChoice } from '@shared/i18n/i18n-store';
 import { SegmentedControl, type SegmentOption } from '@shared/segmented-control';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
-import { formatVersion } from '@shared/version-label';
+import { UpdateSettingsCard } from './update-settings-card';
 
 /** The languages of the interface, each named in itself. */
 const LANGUAGES: SegmentOption<LanguageChoice>[] = [
@@ -30,7 +29,7 @@ const FETCH_INTERVALS: SegmentOption<string>[] = [
 /** Preferences of the whole application, such as resuming agents on launch. */
 @Component({
   selector: 'app-general-settings',
-  imports: [TranslatePipe, SegmentedControl],
+  imports: [TranslatePipe, SegmentedControl, UpdateSettingsCard],
   template: `
     <div class="card">
       <label class="row">
@@ -69,34 +68,14 @@ const FETCH_INTERVALS: SegmentOption<string>[] = [
           (valueChange)="i18n.choose($event)"
         />
       </div>
-      <label class="row">
-        <span class="row-text">
-          <span class="row-label">{{ 'Check for updates' | t }}</span>
-          <span class="row-hint">{{
-            'overdrive {version} · an update never interrupts a session.'
-              | t: { version: version() }
-          }}</span>
-        </span>
-        <button type="button" class="button small" (click)="updates.check()">
-          {{ 'Check now' | t }}
-        </button>
-        <input
-          type="checkbox"
-          class="switch"
-          [attr.aria-label]="'Check for updates automatically' | t"
-          [checked]="updates.automaticChecks()"
-          (change)="updates.setAutomaticChecks($any($event.target).checked)"
-        />
-      </label>
     </div>
+    <app-update-settings-card />
   `,
   styleUrls: ['./settings-section.css', './settings-card.css'],
 })
 export class GeneralSettings {
   private readonly fetches = inject(FetchStore);
   protected readonly i18n = inject(I18nStore);
-  protected readonly updates = inject(UpdateStore);
-  protected readonly version = computed(() => formatVersion(this.updates.currentVersion()));
   protected readonly languages = LANGUAGES;
   protected readonly autoResume = signal(false);
   protected readonly fetchIntervals = FETCH_INTERVALS;

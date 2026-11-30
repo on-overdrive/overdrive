@@ -48,6 +48,14 @@ export function Install(): $CancellablePromise<void> {
 }
 
 /**
+ * MinimumReleaseAge returns the days a release must have been published
+ * before it is offered; none until the user chooses otherwise.
+ */
+export function MinimumReleaseAge(): $CancellablePromise<number> {
+    return $Call.ByID(3937929002);
+}
+
+/**
  * Ready reports whether an update is installed and waits for a restart.
  */
 export function Ready(): $CancellablePromise<boolean> {
@@ -74,6 +82,14 @@ export function SessionsSurviveRestart(): $CancellablePromise<boolean> {
  */
 export function SetAutomaticChecks(enabled: boolean): $CancellablePromise<void> {
     return $Call.ByID(1011162192, enabled);
+}
+
+/**
+ * SetMinimumReleaseAge sets the days a release must have been published
+ * before it is offered: 0, 1, 3 or 7.
+ */
+export function SetMinimumReleaseAge(days: number): $CancellablePromise<void> {
+    return $Call.ByID(4096352898, days);
 }
 
 /**

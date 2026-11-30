@@ -20,17 +20,29 @@ import (
 
 // NewGitHubProvider returns the GitHub releases provider of the updater. It
 // recognizes the asset names this project publishes and reports an outage
-// GitHub answers with an HTML page as a readable error.
-func NewGitHubProvider(repository string) (*GitHubProvider, error) {
+// GitHub answers with an HTML page as a readable error. It offers the newest
+// release published at least minimumAge ago.
+func NewGitHubProvider(repository string, minimumAge func() time.Duration) (*GitHubProvider, error) {
 	provider, err := github.New(github.Config{
 		Repository:   repository,
 		AssetMatcher: matchReleaseAsset,
+		HTTPClient: &http.Client{
+			Timeout: providerTimeout,
+			Transport: agedReleaseTransport{
+				base:       http.DefaultTransport,
+				minimumAge: minimumAge,
+				now:        time.Now,
+			},
+		},
 	})
 	if err != nil {
 		return nil, err
 	}
 	return &GitHubProvider{provider: provider}, nil
 }
+
+// providerTimeout bounds each request of the provider, as its own client does.
+const providerTimeout = 30 * time.Second
 
 // GitHubProvider adapts the Wails GitHub provider to this project.
 type GitHubProvider struct {

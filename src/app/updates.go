@@ -2,6 +2,7 @@ package app
 
 import (
 	"fmt"
+	"time"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/updater"
@@ -17,7 +18,9 @@ const updateRepository = "on-overdrive/overdrive"
 // the application asks before installing, shows the progress itself and
 // restarts only when the user says so, without cutting a session.
 func configureUpdates(instance *application.App, service *updates.Service) error {
-	provider, err := updates.NewGitHubProvider(updateRepository)
+	provider, err := updates.NewGitHubProvider(updateRepository, func() time.Duration {
+		return updates.MinimumAgeOf(service)
+	})
 	if err != nil {
 		return fmt.Errorf("configure update provider: %w", err)
 	}

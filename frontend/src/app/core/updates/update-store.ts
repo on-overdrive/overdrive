@@ -68,6 +68,8 @@ export class UpdateStore {
   readonly dialogOpen = signal(false);
   /** Whether the application looks for updates on its own. */
   readonly automaticChecks = signal(true);
+  /** Days a release must have been published before it is offered. */
+  readonly minimumReleaseAge = signal(0);
   /** The restart waits until nothing would be cut. */
   readonly restartWhenIdle = signal(false);
   /** The running sessions keep running through the restart. */
@@ -106,6 +108,9 @@ export class UpdateStore {
     void UpdatesService.AutomaticChecks()
       .then((enabled) => this.automaticChecks.set(enabled))
       .catch(() => undefined);
+    void UpdatesService.MinimumReleaseAge()
+      .then((days) => this.minimumReleaseAge.set(days))
+      .catch(() => undefined);
     setTimeout(() => void this.checkQuietly(), STARTUP_CHECK_DELAY_MILLISECONDS);
     setInterval(() => void this.checkQuietly(), CHECK_INTERVAL_MILLISECONDS);
   }
@@ -116,6 +121,17 @@ export class UpdateStore {
       await UpdatesService.SetAutomaticChecks(enabled);
     } catch (error) {
       this.automaticChecks.set(!enabled);
+      this.toasts.showFailure(error);
+    }
+  }
+
+  async setMinimumReleaseAge(days: number): Promise<void> {
+    const previous = this.minimumReleaseAge();
+    this.minimumReleaseAge.set(days);
+    try {
+      await UpdatesService.SetMinimumReleaseAge(days);
+    } catch (error) {
+      this.minimumReleaseAge.set(previous);
       this.toasts.showFailure(error);
     }
   }
