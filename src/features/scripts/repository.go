@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"sync"
+	"time"
 )
 
 const scriptsFileMode = 0o600
@@ -47,6 +48,23 @@ func (repository *Repository) Save(script Script) error {
 		scripts = append(scripts, script)
 	}
 	return repository.write(scripts)
+}
+
+// NoteRun records when a script last started, leaving the rest as saved.
+func (repository *Repository) NoteRun(id string, at time.Time) error {
+	repository.mutex.Lock()
+	defer repository.mutex.Unlock()
+	scripts, err := repository.read()
+	if err != nil {
+		return err
+	}
+	for index := range scripts {
+		if scripts[index].ID == id {
+			scripts[index].LastRunAt = &at
+			return repository.write(scripts)
+		}
+	}
+	return nil
 }
 
 // Delete removes a script; a missing script is not an error.

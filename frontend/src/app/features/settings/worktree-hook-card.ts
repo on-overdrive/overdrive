@@ -154,10 +154,9 @@ export class WorktreeHookCard {
         run: choose(''),
       },
       {},
-      ...this.scripts.interpreters().map((interpreter) => ({
+      ...this.scripts.availableInterpreters().map((interpreter) => ({
         label: interpreter.displayName,
         icon: interpreter.identifier === this.interpreter() ? ('check' as const) : undefined,
-        hint: interpreter.available ? undefined : 'not installed',
         run: choose(interpreter.identifier),
       })),
     ]);

@@ -96,6 +96,9 @@ func (service *Service) Save(script Script) (Script, error) {
 	}
 	if script.ID == "" {
 		script.ID = domain.NewIdentifier()
+	} else if saved, err := service.find(script.ID); err == nil {
+		// Only a run tells when the script last ran, not the editor.
+		script.LastRunAt = saved.LastRunAt
 	}
 	script.WorkingDirectory = strings.TrimSpace(script.WorkingDirectory)
 	script.UpdatedAt = time.Now()
@@ -145,8 +148,11 @@ func (service *Service) Run(request RunRequest) error {
 		service.mutex.Lock()
 		delete(service.running, request.TerminalID)
 		service.mutex.Unlock()
+		return err
 	}
-	return err
+	// The run started: failing to note when is not worth reporting.
+	_ = service.repository.NoteRun(script.ID, time.Now())
+	return nil
 }
 
 // ObserveOutput ignores the output of terminals.

@@ -39,7 +39,7 @@ export class CommandPalette {
   protected readonly activeIndex = signal(0);
 
   private readonly scriptEntries = computed<PaletteEntry[]>(() =>
-    this.scripts.scripts().map((script) => ({
+    this.scripts.byRecentRun().map((script) => ({
       identifier: `script:${script.id}`,
       title: script.name,
       detail: [

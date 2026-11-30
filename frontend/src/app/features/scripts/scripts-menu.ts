@@ -15,7 +15,7 @@ export class ScriptsMenu {
   private readonly globalRuns = inject(GlobalRunsStore);
 
   open(event: MouseEvent): void {
-    const scripts: MenuItem[] = this.scripts.scripts().map((script) => ({
+    const scripts: MenuItem[] = this.scripts.byRecentRun().map((script) => ({
       label: script.name,
       icon: 'play',
       hint:

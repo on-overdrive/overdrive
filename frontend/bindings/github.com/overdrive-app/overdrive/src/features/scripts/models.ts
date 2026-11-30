@@ -84,4 +84,10 @@ export interface Script {
     "workingDirectory": string;
     "content": string;
     "updatedAt": string;
+
+    /**
+     * LastRunAt is when the script last started, nil when it never ran. The
+     * menus list the scripts run most recently first.
+     */
+    "lastRunAt": string | null;
 }

@@ -33,6 +33,9 @@ type Script struct {
 	WorkingDirectory string    `json:"workingDirectory"`
 	Content          string    `json:"content"`
 	UpdatedAt        time.Time `json:"updatedAt"`
+	// LastRunAt is when the script last started, nil when it never ran. The
+	// menus list the scripts run most recently first.
+	LastRunAt *time.Time `json:"lastRunAt"`
 }
 
 // Interpreter is an environment scripts can run in.

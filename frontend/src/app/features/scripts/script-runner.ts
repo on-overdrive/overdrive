@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { TerminalRole, type ScriptFailedEvent, type TerminalExitedEvent } from '@backend/domain';
 import { Scope, Service as ScriptsService, type Script } from '@backend/features/scripts';
+import { ScriptsStore } from '@core/scripts/scripts-store';
 import { ToastStore } from '@core/notifications/toast-store';
 import { onRuntimeEvent } from '@core/runtime/runtime-events';
 import { SelectionStore } from '@core/workspace/selection-store';
@@ -31,6 +32,7 @@ export class ScriptRunner {
   private readonly i18n = inject(I18nStore);
   private readonly globalRuns = inject(GlobalRunsStore);
   private readonly selection = inject(SelectionStore);
+  private readonly scripts = inject(ScriptsStore);
   /** Runs whose terminal is not on screen, by terminal. */
   private readonly quietRuns = new Map<string, QuietRun>();
 
@@ -66,6 +68,9 @@ export class ScriptRunner {
     if (script.scope === Scope.ScopeGlobal || !task) {
       const reveal = !script.hideTerminal && this.globalRuns.openOnStart();
       const terminalId = await this.globalRuns.run(script, reveal, script.hideTerminal);
+      if (terminalId) {
+        this.scripts.noteRun(script.id);
+      }
       if (terminalId && !reveal) {
         this.announceQuietRun(script, '', terminalId);
       }
@@ -79,6 +84,7 @@ export class ScriptRunner {
         taskId: task.id,
         workspaceDirectory: task.worktreePath,
       });
+      this.scripts.noteRun(script.id);
       await this.terminalStates.refresh(terminalId);
       if (script.hideTerminal) {
         this.announceQuietRun(script, task.id, terminalId);

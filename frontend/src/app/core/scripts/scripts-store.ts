@@ -1,4 +1,4 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, computed, signal } from '@angular/core';
 import {
   Service as ScriptsService,
   type Interpreter,
@@ -11,6 +11,17 @@ import { inDesktopHost } from '@core/runtime/desktop-host';
 export class ScriptsStore {
   readonly scripts = signal<Script[]>([]);
   readonly interpreters = signal<Interpreter[]>([]);
+  /** The interpreters installed on this computer, the only ones offered. */
+  readonly availableInterpreters = computed(() =>
+    this.interpreters().filter((interpreter) => interpreter.available),
+  );
+
+  /** The scripts run most recently first, then those never run, in their saved order. */
+  readonly byRecentRun = computed(() =>
+    [...this.scripts()].sort(
+      (left, right) => runTimeOf(right.lastRunAt) - runTimeOf(left.lastRunAt),
+    ),
+  );
 
   constructor() {
     void this.refresh();
@@ -43,8 +54,21 @@ export class ScriptsStore {
     return saved;
   }
 
+  /** Notes that a script just started, as the backend did. */
+  noteRun(id: string): void {
+    const lastRunAt = new Date().toISOString();
+    this.scripts.update((scripts) =>
+      scripts.map((script) => (script.id === id ? { ...script, lastRunAt } : script)),
+    );
+  }
+
   async remove(id: string): Promise<void> {
     await ScriptsService.Delete(id);
     this.scripts.update((scripts) => scripts.filter((script) => script.id !== id));
   }
+}
+
+/** When a script last ran, in milliseconds; never runs first in time. */
+function runTimeOf(lastRunAt: string | null): number {
+  return lastRunAt ? new Date(lastRunAt).getTime() : 0;
 }

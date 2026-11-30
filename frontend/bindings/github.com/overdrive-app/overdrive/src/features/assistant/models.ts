@@ -42,7 +42,8 @@ export interface Request {
     "current": string;
 
     /**
-     * Interpreter names what runs a script, empty for a hook.
+     * Interpreter names what runs a script or a hook, empty for the default
+     * shell of a hook.
      */
     "interpreter": string;
 

@@ -18,17 +18,6 @@ const DEFAULT_INTERPRETERS = ['zsh', 'bash', 'pwsh', 'windows-powershell'];
   selector: 'app-script-settings',
   imports: [TranslatePipe, AssistantPanel, EmptyState, Icon, ScriptEditor],
   template: `
-    <label class="toggle">
-      <input
-        type="checkbox"
-        class="switch"
-        [checked]="globalRuns.openOnStart()"
-        (change)="globalRuns.setOpenOnStart($any($event.target).checked)"
-      />
-      <span>
-        <span class="label">{{ 'Open the scripts panel when a script starts' | t }}</span>
-      </span>
-    </label>
     <div class="layout">
       <nav [attr.aria-label]="'Scripts' | t">
         @for (script of store.scripts(); track script.id) {
@@ -45,8 +34,7 @@ const DEFAULT_INTERPRETERS = ['zsh', 'bash', 'pwsh', 'windows-powershell'];
         </button>
       </nav>
       @if (selected(); as script) {
-        <div class="editing">
-          <app-script-editor [script]="script" (deleted)="selectedId.set('')" />
+        <app-script-editor [script]="script" (deleted)="selectedId.set('')">
           <!-- One assistant per script: an answer never lands in another. -->
           @for (id of [script.id]; track id) {
             <app-assistant-panel
@@ -56,7 +44,7 @@ const DEFAULT_INTERPRETERS = ['zsh', 'bash', 'pwsh', 'windows-powershell'];
               (accepted)="editor()?.replaceContent($event)"
             />
           }
-        </div>
+        </app-script-editor>
       } @else {
         <app-empty-state
           icon="terminal"
@@ -65,37 +53,28 @@ const DEFAULT_INTERPRETERS = ['zsh', 'bash', 'pwsh', 'windows-powershell'];
         />
       }
     </div>
+    <div class="card">
+      <label class="row">
+        <span class="row-text">
+          <span class="row-label">{{ 'Open the scripts panel when a script starts' | t }}</span>
+          <span class="row-hint">{{ 'Applies to the scripts that run on their own.' | t }}</span>
+        </span>
+        <input
+          type="checkbox"
+          class="switch"
+          [checked]="globalRuns.openOnStart()"
+          (change)="globalRuns.setOpenOnStart($any($event.target).checked)"
+        />
+      </label>
+    </div>
   `,
-  styleUrl: './settings-section.css',
+  styleUrls: ['./settings-section.css', './settings-card.css'],
   styles: `
-    .toggle {
-      display: flex;
-      align-items: center;
-      gap: var(--space-4);
-    }
-    .toggle > span {
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-1);
-    }
-    .label {
-      color: var(--color-text-strong);
-      font-weight: 500;
-    }
     .layout {
       display: grid;
       grid-template-columns: 150px minmax(0, 1fr);
       gap: var(--space-5);
       min-height: 400px;
-    }
-    .editing {
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-5);
-      min-width: 0;
-    }
-    app-script-editor {
-      flex: 1;
     }
     nav {
       display: flex;
@@ -165,6 +144,7 @@ export class ScriptSettings {
         workingDirectory: '',
         content: '',
         updatedAt: new Date().toISOString(),
+        lastRunAt: null,
       });
       this.selectedId.set(script.id);
     } catch (error) {

@@ -162,3 +162,37 @@ func TestReportsAFailedScriptButNotAStoppedOne(t *testing.T) {
 		t.Fatalf("failures = %+v", recorder.failures)
 	}
 }
+
+func TestRemembersWhenAScriptLastRan(t *testing.T) {
+	service, _, directory := newTestService(t)
+	interpreter := ""
+	for _, candidate := range service.Interpreters() {
+		if candidate.Available {
+			interpreter = candidate.Identifier
+			break
+		}
+	}
+	if interpreter == "" {
+		t.Skip("no interpreter is installed")
+	}
+	script, _ := service.Save(Script{Name: "Hello", Interpreter: interpreter, Content: "echo hello"})
+	if script.LastRunAt != nil {
+		t.Fatalf("a new script ran at %v", script.LastRunAt)
+	}
+	if err := service.Run(RunRequest{ScriptID: script.ID, TerminalID: "terminal", TaskID: "task", WorkspaceDirectory: directory}); err != nil {
+		t.Fatal(err)
+	}
+	scripts, _ := service.List()
+	if scripts[0].LastRunAt == nil {
+		t.Fatal("the run was not noted")
+	}
+
+	// The editor saves what it shows, without the run.
+	script.Content = "echo bye"
+	if _, err := service.Save(script); err != nil {
+		t.Fatal(err)
+	}
+	if scripts, _ := service.List(); scripts[0].LastRunAt == nil || scripts[0].Content != "echo bye" {
+		t.Fatalf("after an edit = %+v", scripts[0])
+	}
+}

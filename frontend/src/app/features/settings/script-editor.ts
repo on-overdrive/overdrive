@@ -34,7 +34,7 @@ const SCOPE_OPTIONS: SegmentOption<Scope>[] = [
   selector: 'app-script-editor',
   imports: [TranslatePipe, CodeEditor, Icon, IconButton, SegmentedControl],
   template: `
-    <div class="row">
+    <div class="heading">
       <input
         class="text-input name"
         [attr.aria-label]="'Script name' | t"
@@ -44,7 +44,7 @@ const SCOPE_OPTIONS: SegmentOption<Scope>[] = [
       />
       <button
         type="button"
-        class="button"
+        class="button primary"
         [title]="'Run in the workspace on screen' | t"
         (click)="run()"
       >
@@ -52,70 +52,98 @@ const SCOPE_OPTIONS: SegmentOption<Scope>[] = [
       </button>
       <app-icon-button icon="trash" label="Delete the script" tone="danger" (pressed)="remove()" />
     </div>
-    <div class="row">
-      <app-segmented-control
-        [options]="scopeOptions"
-        [value]="scope()"
-        (valueChange)="change({ scope: $event })"
-      />
-      <span class="scope-hint">{{ scopeHint() }}</span>
-    </div>
-    <label class="toggle">
-      <input
-        type="checkbox"
-        class="switch"
-        [checked]="!hideTerminal()"
-        (change)="change({ hideTerminal: !$any($event.target).checked })"
-      />
-      {{ 'Show its terminal while it runs' | t }}
-    </label>
-    <div class="row">
-      <button type="button" class="chip" (click)="chooseInterpreter($event)">
-        <app-icon name="terminal" [size]="14" />
-        {{ interpreterName() }}
-        <app-icon name="chevronDown" [size]="10" />
-      </button>
-    </div>
-    <div class="field">
-      <span class="field-label">{{ 'Folder the script runs in' | t }}</span>
-      <div class="row">
-        <input
-          class="text-input monospace directory"
-          [attr.aria-label]="'Folder the script runs in' | t"
-          spellcheck="false"
-          [placeholder]="
-            scope() === 'global' ? 'Runs in your home folder' : 'Runs in the workspace on screen'
-          "
-          [value]="workingDirectory()"
-          (input)="change({ workingDirectory: $any($event.target).value })"
-        />
-        <app-icon-button icon="folder" label="Choose a folder" (pressed)="chooseFolder()" />
+
+    <section class="code-section">
+      <div class="code-toolbar">
+        <span class="section-label">{{ 'Script code' | t }}</span>
+        @if (missingInterpreter()) {
+          <span class="warning">
+            {{ '{name} is not installed on this computer.' | t: { name: interpreterName() } }}
+          </span>
+        }
+        <button
+          type="button"
+          class="chip"
+          [title]="'Interpreter of the script' | t"
+          (click)="chooseInterpreter($event)"
+        >
+          <app-icon name="terminal" [size]="14" />
+          {{ interpreterName() | t }}
+          <app-icon name="chevronDown" [size]="10" />
+        </button>
       </div>
-    </div>
-    @if (missingInterpreter()) {
-      <p class="warning">{{ interpreterName() }} is not installed on this computer.</p>
-    }
-    <app-code-editor
-      class="code"
-      [label]="'Script code' | t"
-      [value]="content()"
-      [language]="language()"
-      (valueChange)="change({ content: $event })"
-    />
-    <p class="hint">
-      {{ 'Run it from the scripts menu, or with' | t }} <kbd>&gt;</kbd>
-      {{ 'in the command palette.' | t }}
-    </p>
+      <app-code-editor
+        class="code"
+        [label]="'Script code' | t"
+        [value]="content()"
+        [language]="language()"
+        (valueChange)="change({ content: $event })"
+      />
+      <p class="hint">
+        {{ 'Run it from the scripts menu, or with' | t }} <kbd>&gt;</kbd>
+        {{ 'in the command palette.' | t }}
+      </p>
+    </section>
+
+    <!-- The assistant, which writes the code above. -->
+    <ng-content />
+
+    <section>
+      <h4 class="card-title">{{ 'How it runs' | t }}</h4>
+      <div class="card">
+        <div class="row">
+          <span class="row-text">
+            <span class="row-label">{{ 'Where it runs' | t }}</span>
+            <span class="row-hint">{{ scopeHint() | t }}</span>
+          </span>
+          <app-segmented-control
+            [options]="scopeOptions"
+            [value]="scope()"
+            (valueChange)="change({ scope: $event })"
+          />
+        </div>
+        <div class="row">
+          <span class="row-text">
+            <span class="row-label">{{ 'Folder the script runs in' | t }}</span>
+            <span class="row-hint">{{ 'Empty runs it in the default folder.' | t }}</span>
+          </span>
+          <div class="folder">
+            <input
+              class="text-input monospace"
+              [attr.aria-label]="'Folder the script runs in' | t"
+              spellcheck="false"
+              [placeholder]="directoryPlaceholder() | t"
+              [value]="workingDirectory()"
+              (input)="change({ workingDirectory: $any($event.target).value })"
+            />
+            <app-icon-button icon="folder" label="Choose a folder" (pressed)="chooseFolder()" />
+          </div>
+        </div>
+        <label class="row">
+          <span class="row-text">
+            <span class="row-label">{{ 'Show its terminal while it runs' | t }}</span>
+            <span class="row-hint">{{ 'Otherwise it runs out of sight.' | t }}</span>
+          </span>
+          <input
+            type="checkbox"
+            class="switch"
+            [checked]="!hideTerminal()"
+            (change)="change({ hideTerminal: !$any($event.target).checked })"
+          />
+        </label>
+      </div>
+    </section>
   `,
+  styleUrl: './settings-card.css',
   styles: `
     :host {
       display: flex;
       flex-direction: column;
-      gap: var(--space-4);
+      gap: var(--space-6);
       min-width: 0;
       min-height: 0;
     }
-    .row {
+    .heading {
       display: flex;
       align-items: center;
       gap: var(--space-3);
@@ -126,29 +154,31 @@ const SCOPE_OPTIONS: SegmentOption<Scope>[] = [
       min-width: 0;
       font-weight: 600;
     }
-    .directory {
+    .code-section {
+      display: flex;
       flex: 1;
+      flex-direction: column;
+      gap: var(--space-3);
+      min-height: 0;
+    }
+    .code-toolbar {
+      display: flex;
+      align-items: center;
+      gap: var(--space-4);
       min-width: 0;
     }
-    .toggle {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: var(--space-3);
+    .section-label {
+      flex: 1;
       color: var(--color-text-strong);
       font-size: var(--text-sm);
-    }
-    .scope-hint {
-      min-width: 0;
-      color: var(--color-text-subtle);
-      font-size: var(--text-xs);
+      font-weight: 600;
     }
     .chip {
       display: inline-flex;
       flex: none;
       align-items: center;
       gap: var(--space-3);
-      height: 32px;
+      height: 28px;
       padding: 0 var(--space-4);
       border: 1px solid var(--color-border-strong);
       border-radius: var(--radius-md);
@@ -165,7 +195,6 @@ const SCOPE_OPTIONS: SegmentOption<Scope>[] = [
       min-height: 220px;
     }
     .warning {
-      margin: 0;
       color: var(--color-warning);
       font-size: var(--text-xs);
     }
@@ -176,6 +205,18 @@ const SCOPE_OPTIONS: SegmentOption<Scope>[] = [
     }
     kbd {
       font-family: var(--font-mono);
+    }
+    .folder {
+      display: flex;
+      flex: 1 1 240px;
+      align-items: center;
+      gap: var(--space-3);
+      min-width: 0;
+      max-width: 420px;
+    }
+    .folder input {
+      flex: 1;
+      min-width: 0;
     }
   `,
 })
@@ -198,6 +239,11 @@ export class ScriptEditor {
   protected readonly hideTerminal = computed(() => this.draft()?.hideTerminal ?? false);
   protected readonly scope = computed(() =>
     this.draft()?.scope === Scope.ScopeGlobal ? Scope.ScopeGlobal : Scope.ScopeWorkspace,
+  );
+  protected readonly directoryPlaceholder = computed(() =>
+    this.scope() === Scope.ScopeGlobal
+      ? 'Runs in your home folder'
+      : 'Runs in the workspace on screen',
   );
   protected readonly scopeHint = computed(() =>
     this.scope() === Scope.ScopeGlobal
@@ -245,10 +291,9 @@ export class ScriptEditor {
   protected chooseInterpreter(event: MouseEvent): void {
     this.contextMenu.openBelow(
       event,
-      this.store.interpreters().map((interpreter) => ({
+      this.store.availableInterpreters().map((interpreter) => ({
         label: interpreter.displayName,
         icon: interpreter.identifier === this.draft()?.interpreter ? 'check' : undefined,
-        hint: interpreter.available ? undefined : 'not installed',
         run: () => this.change({ interpreter: interpreter.identifier }),
       })),
     );
