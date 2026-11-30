@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- An image pasted in a terminal, such as a screenshot, is saved to a
+  temporary file whose path is typed there, which Claude Code attaches.
+- Ctrl+Shift+C and Ctrl+Shift+V copy and paste in the terminals of Windows
+  and Linux.
+
+### Fixed
+
+- On Windows, Ctrl+V pastes in the terminals instead of typing ^V, and Ctrl+C
+  copies the selection when there is one, else interrupts as before.
+- The links an agent writes as hyperlinks open in the browser instead of the
+  window of overdrive.
+
 ## [0.5.4] - 2026-11-30
 
 ### Added
