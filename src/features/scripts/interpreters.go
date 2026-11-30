@@ -1,8 +1,6 @@
 package scripts
 
 import (
-	"os"
-	"path/filepath"
 	"runtime"
 
 	"github.com/overdrive-app/overdrive/src/shared/executablelookup"
@@ -63,7 +61,7 @@ func (definition interpreterDefinition) supported() bool {
 // installed.
 func (definition interpreterDefinition) executable() (string, bool) {
 	if definition.identifier == "git-bash" {
-		return gitBash()
+		return executablelookup.GitBash()
 	}
 	for _, name := range definition.executables {
 		if path, err := executablelookup.Find(name); err == nil {
@@ -77,27 +75,4 @@ func (definition interpreterDefinition) executable() (string, bool) {
 func (definition interpreterDefinition) command(executable string, scriptFile string) []string {
 	command := append([]string{executable}, definition.arguments...)
 	return append(command, scriptFile)
-}
-
-// gitBash finds the bash of Git for Windows, next to git or in its usual
-// installation folders.
-func gitBash() (string, bool) {
-	candidates := []string{}
-	if git, err := executablelookup.Find("git"); err == nil {
-		// git.exe lives in Git\cmd or Git\bin; bash.exe in Git\bin.
-		candidates = append(candidates, filepath.Join(filepath.Dir(filepath.Dir(git)), "bin", "bash.exe"))
-	}
-	for _, variable := range []string{"ProgramFiles", "ProgramFiles(x86)", "LocalAppData"} {
-		if root := os.Getenv(variable); root != "" {
-			candidates = append(candidates,
-				filepath.Join(root, "Git", "bin", "bash.exe"),
-				filepath.Join(root, "Programs", "Git", "bin", "bash.exe"))
-		}
-	}
-	for _, candidate := range candidates {
-		if information, err := os.Stat(candidate); err == nil && !information.IsDir() {
-			return candidate, true
-		}
-	}
-	return "", false
 }

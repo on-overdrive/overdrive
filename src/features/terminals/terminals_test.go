@@ -178,6 +178,26 @@ func TestTheDefaultShellStartsInAnyDirectory(t *testing.T) {
 	}
 }
 
+func TestEveryInstalledShellStartsInAnyDirectory(t *testing.T) {
+	manager := NewManager(discardingPublisher{}, terminalhost.Local{})
+	defer manager.Shutdown()
+	service := NewService(manager)
+
+	for _, shell := range service.Shells() {
+		request := OpenShellRequest{TerminalID: shell.Identifier, Shell: shell.Identifier, WorkingDirectory: t.TempDir()}
+		description, err := service.OpenShell(request)
+		if err != nil || !description.Running {
+			t.Errorf("OpenShell(%s) = %+v, %v, want a running shell", shell.Identifier, description, err)
+		}
+	}
+}
+
+func TestAShellNoLongerInstalledOpensTheDefaultOne(t *testing.T) {
+	if command, environment := shellCommand("missing"); command != nil || environment != nil {
+		t.Fatalf("shellCommand(missing) = %v, %v, want the default shell", command, environment)
+	}
+}
+
 func TestTerminalsOfTheApplicationDoNotSurviveARestart(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("uses a Unix command")

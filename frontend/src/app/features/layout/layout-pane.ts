@@ -78,6 +78,7 @@ export class LayoutPane {
       ? {
           taskId: task.id,
           workingDirectory: task.worktreePath,
+          shellIdentifier: this.node().shellIdentifier ?? '',
           started: () => this.terminalStates.markStarted(paneId),
         }
       : undefined;

@@ -9,5 +9,6 @@ export {
 export type {
     Description,
     OpenShellRequest,
+    Shell,
     Snapshot
 } from "./models.js";

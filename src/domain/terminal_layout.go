@@ -48,6 +48,9 @@ type LayoutNode struct {
 	// ProviderIdentifier is the agent of an agent pane; empty means the
 	// agent of the task.
 	ProviderIdentifier string `json:"providerIdentifier,omitempty"`
+	// ShellIdentifier is the shell of a shell pane; empty means the default
+	// shell.
+	ShellIdentifier string `json:"shellIdentifier,omitempty"`
 }
 
 // LayoutTab is a tab of a workspace, holding its own panes.

@@ -6,7 +6,7 @@ import {
   type LayoutTab,
   type Task,
 } from '@backend/domain';
-import { ContextMenuStore } from '@core/dialogs/context-menu-store';
+import { ContextMenuStore, type MenuItem } from '@core/dialogs/context-menu-store';
 import { AgentStatusesStore } from '@core/workspace/agent-statuses-store';
 import { AgentsStore } from '@core/workspace/agents-store';
 import { LayoutDragStore } from '@features/layout/layout-drag-store';
@@ -14,6 +14,7 @@ import { TabBarDrag } from './tab-bar-drag';
 import { LayoutsStore } from '@features/layout/layouts-store';
 import { activeTab } from '@features/layout/tab-operations';
 import { TerminalStatesStore } from '@features/layout/terminal-states-store';
+import { ShellsStore } from '@features/terminal/shells-store';
 import { WorkspaceActions } from '@features/projects/workspace-actions';
 import { AgentIcon } from '@shared/agent-icon';
 import { Icon } from '@shared/icon';
@@ -48,6 +49,11 @@ export class WorkspaceTabs {
   private readonly contextMenu = inject(ContextMenuStore);
   private readonly actions = inject(WorkspaceActions);
   private readonly agents = inject(AgentsStore);
+  private readonly shells = inject(ShellsStore);
+
+  constructor() {
+    void this.shells.load();
+  }
 
   protected readonly tabs = computed(() => this.layouts.layouts()[this.task().id]?.tabs ?? []);
   protected readonly activeTabId = computed(() => {
@@ -111,6 +117,7 @@ export class WorkspaceTabs {
         hint: '⌘T',
         run: () => void this.actions.newTerminal(this.task()),
       },
+      ...this.shellItems(),
       {
         label: 'New agent',
         icon: 'agent',
@@ -118,6 +125,23 @@ export class WorkspaceTabs {
         run: () => this.actions.newAgent(this.task()),
       },
     ]);
+  }
+
+  /** A choice of shell, worth showing when more than one is installed. */
+  private shellItems(): MenuItem[] {
+    const shells = this.shells.shells();
+    if (shells.length < 2) {
+      return [];
+    }
+    return [
+      {},
+      ...shells.map((shell) => ({
+        label: shell.displayName,
+        icon: 'terminal' as const,
+        run: () => void this.actions.newTerminal(this.task(), shell),
+      })),
+      {},
+    ];
   }
 }
 

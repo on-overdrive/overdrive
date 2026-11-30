@@ -53,6 +53,13 @@ export function Resize(terminalID: string, columns: number, rows: number): $Canc
 }
 
 /**
+ * Shells lists the shells installed on this computer.
+ */
+export function Shells(): $CancellablePromise<$models.Shell[] | null> {
+    return $Call.ByID(2360479820);
+}
+
+/**
  * Snapshot returns the recent output of a terminal.
  */
 export function Snapshot(terminalID: string): $CancellablePromise<$models.Snapshot> {

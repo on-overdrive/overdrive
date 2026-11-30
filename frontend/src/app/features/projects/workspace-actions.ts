@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { Browser, Dialogs } from '@wailsio/runtime';
 import type { Project, Task } from '@backend/domain';
+import type { Shell } from '@backend/features/terminals';
 import { Service as SourceControlService } from '@backend/features/sourcecontrol';
 import { ConfirmationStore } from '@core/dialogs/confirmation-store';
 import { PromptStore } from '@core/dialogs/prompt-store';
@@ -262,9 +263,9 @@ export class WorkspaceActions {
     this.selection.openNewTask(project.id);
   }
 
-  async newTerminal(task: Task): Promise<void> {
+  async newTerminal(task: Task, shell?: Shell): Promise<void> {
     this.selection.select(task.id);
-    await this.layouts.openTerminalTab(task.id);
+    await this.layouts.openTerminalTab(task.id, shell);
   }
 
   newAgent(task: Task): void {

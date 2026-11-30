@@ -8,6 +8,7 @@ import {
   type WorktreeCreationProgressEvent,
 } from '@backend/domain';
 import { Service as LayoutsService } from '@backend/features/layouts';
+import type { Shell } from '@backend/features/terminals';
 import { inDesktopHost } from '@core/runtime/desktop-host';
 import { onRuntimeEvent } from '@core/runtime/runtime-events';
 import { mergeTab, movePane, movePaneToTab, moveTab, type DropEdge } from './drag-operations';
@@ -116,13 +117,12 @@ export class LayoutsStore {
     this.focus(taskId, pane.paneId ?? '');
   }
 
-  /** Opens a tab with a new shell. */
-  openTerminalTab(taskId: string): Promise<void> {
-    return this.openTab(
-      taskId,
-      'Terminal',
-      paneNode(crypto.randomUUID(), TerminalRole.TerminalRoleShell),
-    );
+  /** Opens a tab with a new shell, the default one when none is given. */
+  openTerminalTab(taskId: string, shell?: Shell): Promise<void> {
+    return this.openTab(taskId, shell?.displayName ?? 'Terminal', {
+      ...paneNode(crypto.randomUUID(), TerminalRole.TerminalRoleShell),
+      shellIdentifier: shell?.identifier,
+    });
   }
 
   /**
@@ -162,10 +162,12 @@ export class LayoutsStore {
       return '';
     }
     const newPaneId = crypto.randomUUID();
-    this.updateActiveRoot(
-      taskId,
-      splitPane(root, paneId, direction, paneNode(newPaneId, TerminalRole.TerminalRoleShell)),
-    );
+    const split = panesOf(root).find((pane) => pane.paneId === paneId);
+    const newPane = {
+      ...paneNode(newPaneId, TerminalRole.TerminalRoleShell),
+      shellIdentifier: split?.shellIdentifier,
+    };
+    this.updateActiveRoot(taskId, splitPane(root, paneId, direction, newPane));
     this.focus(taskId, newPaneId);
     return newPaneId;
   }
