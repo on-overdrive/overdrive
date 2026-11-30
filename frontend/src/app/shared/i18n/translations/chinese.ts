@@ -137,8 +137,6 @@ export const CHINESE: Record<string, string> = {
   'Commit the staged changes': '提交已暂存的更改',
   'Commit {count} files': '提交 {count} 个文件',
   'Committed {hash}': '已提交 {hash}',
-  'Connect GitHub, Gitea or Jenkins to follow the pull request and the builds of this branch.':
-    '连接 GitHub、Gitea 或 Jenkins，以跟踪此分支的拉取请求和构建。',
   'Connect Jira in the settings to bring its details to the agent.':
     '在设置中连接 Jira，即可将其详情提供给智能体。',
   'Connected as {account}': '已以 {account} 身份连接',
@@ -473,6 +471,7 @@ export const CHINESE: Record<string, string> = {
   'Stop the agent': '停止智能体',
   Stopped: '已停止',
   'Switch light, dark or system appearance': '切换浅色、深色或跟随系统外观',
+  'Switch branch': '切换分支',
   'Switched to {name}': '已切换到 {name}',
   System: '跟随系统',
   'Task title': '任务标题',
@@ -547,9 +546,11 @@ export const CHINESE: Record<string, string> = {
   and: '和',
   'and {count} more': '以及另外 {count} 个',
   binary: '二进制',
+  'detached HEAD': '分离的 HEAD',
   'feature/login or origin/feature/login': 'feature/login 或 origin/feature/login',
   from: '基于',
   'in the command palette.': '运行。',
+  'in another worktree': '在另一个 worktree 中',
   'is removed.': '将被删除。',
   'manifest. Plugins run no code.': '清单的文件夹。插件不运行任何代码。',
   'neither pushed nor merged will be lost with the branch': '既未推送也未合并，将随分支一起丢失',
@@ -587,8 +588,6 @@ export const CHINESE: Record<string, string> = {
   '{count} unpushed commits are in the base branch already.':
     '{count} 个未推送的提交已在基础分支中。',
   '{count} unpushed commits stay on the branch.': '{count} 个未推送的提交保留在分支上。',
-  '{host} is not connected, and the project has no Jenkins job.':
-    '{host} 未连接，且该项目没有 Jenkins 任务。',
   '{name} added': '已添加 {name}',
   '{name} failed with exit code {code}': '{name} 失败，退出码 {code}',
   '{name} finished': '{name} 已完成',

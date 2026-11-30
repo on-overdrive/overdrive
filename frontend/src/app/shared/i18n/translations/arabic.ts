@@ -138,8 +138,6 @@ export const ARABIC: Record<string, string> = {
   'Commit the staged changes': 'إيداع التغييرات المجهّزة',
   'Commit {count} files': 'إيداع {count} ملفات',
   'Committed {hash}': 'تم إيداع {hash}',
-  'Connect GitHub, Gitea or Jenkins to follow the pull request and the builds of this branch.':
-    'اربط GitHub أو Gitea أو Jenkins لمتابعة طلب الدمج وعمليات البناء لهذا الفرع.',
   'Connect Jira in the settings to bring its details to the agent.':
     'اربط Jira في الإعدادات لإيصال تفاصيلها إلى الوكيل.',
   'Connected as {account}': 'متصل باسم {account}',
@@ -476,6 +474,7 @@ export const ARABIC: Record<string, string> = {
   'Stop the agent': 'إيقاف الوكيل',
   Stopped: 'متوقفة',
   'Switch light, dark or system appearance': 'التبديل بين المظهر الفاتح أو الداكن أو مظهر النظام',
+  'Switch branch': 'تبديل الفرع',
   'Switched to {name}': 'تم التبديل إلى {name}',
   System: 'النظام',
   'Task title': 'عنوان المهمة',
@@ -553,9 +552,11 @@ export const ARABIC: Record<string, string> = {
   and: 'و',
   'and {count} more': 'و{count} أخرى',
   binary: 'ثنائي',
+  'detached HEAD': 'HEAD منفصل',
   'feature/login or origin/feature/login': 'feature/login أو origin/feature/login',
   from: 'من',
   'in the command palette.': 'في لوحة الأوامر.',
+  'in another worktree': 'في worktree آخر',
   'is removed.': 'ستُحذف.',
   'manifest. Plugins run no code.': '— لا تشغّل الإضافات أي شيفرة.',
   'neither pushed nor merged will be lost with the branch': 'غير مدفوعة وغير مدموجة ستُفقد مع الفرع',
@@ -593,8 +594,6 @@ export const ARABIC: Record<string, string> = {
   '{count} unpushed commits are in the base branch already.':
     '{count} إيداعات غير مدفوعة موجودة بالفعل في الفرع الأساسي.',
   '{count} unpushed commits stay on the branch.': '{count} إيداعات غير مدفوعة تبقى على الفرع.',
-  '{host} is not connected, and the project has no Jenkins job.':
-    '{host} غير متصل، وليس للمشروع مهمة Jenkins.',
   '{name} added': 'تمت إضافة {name}',
   '{name} failed with exit code {code}': 'فشل {name} برمز الخروج {code}',
   '{name} finished': 'انتهى {name}',

@@ -64,7 +64,10 @@ export class ContextMenu {
     const estimatedHeight = menu.items.length * 30;
     return {
       x: menu.x,
-      y: Math.min(menu.y, window.innerHeight - estimatedHeight - WINDOW_MARGIN_PIXELS),
+      y: Math.max(
+        WINDOW_MARGIN_PIXELS,
+        Math.min(menu.y, window.innerHeight - estimatedHeight - WINDOW_MARGIN_PIXELS),
+      ),
     };
   });
 

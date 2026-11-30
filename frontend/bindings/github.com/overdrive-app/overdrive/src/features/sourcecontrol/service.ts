@@ -15,7 +15,16 @@ import { Call as $Call, CancellablePromise as $CancellablePromise } from "@wails
 import * as $models from "./models.js";
 
 /**
- * CheckoutBranch switches the worktree to a local branch.
+ * Branches lists the local branches, then the remote ones without a local
+ * copy.
+ */
+export function Branches(worktreePath: string): $CancellablePromise<$models.Branch[] | null> {
+    return $Call.ByID(3174928390, worktreePath);
+}
+
+/**
+ * CheckoutBranch switches the worktree to a branch; a branch only on the
+ * remote gets a local copy following it.
  */
 export function CheckoutBranch(worktreePath: string, branch: string): $CancellablePromise<void> {
     return $Call.ByID(1408576122, worktreePath, branch);

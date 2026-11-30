@@ -74,6 +74,44 @@ func TestCommitActionsTagAndBranch(t *testing.T) {
 	}
 }
 
+func TestSwitchToABranchOnlyOnTheRemote(t *testing.T) {
+	mine, theirs := twoClones(t)
+	gittest.Run(t, theirs, "switch", "--quiet", "--create", "feature")
+	gittest.Run(t, theirs, "push", "--quiet", "origin", "feature")
+	gittest.Run(t, mine, "branch", "elsewhere")
+	gittest.Run(t, mine, "worktree", "add", "--quiet", filepath.Join(t.TempDir(), "other"), "elsewhere")
+	service := NewService(nil)
+	if err := service.Fetch(mine); err != nil {
+		t.Fatal(err)
+	}
+	current := strings.TrimSpace(gittest.Run(t, mine, "branch", "--show-current"))
+
+	branches, err := service.Branches(mine)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []Branch{
+		{Name: "elsewhere", CheckedOutElsewhere: true},
+		{Name: current, Current: true},
+		{Name: "feature", Remote: "origin/feature"},
+	}
+	if len(branches) != len(want) {
+		t.Fatalf("branches = %+v", branches)
+	}
+	for index := range want {
+		if branches[index] != want[index] {
+			t.Fatalf("branches = %+v, want %+v", branches, want)
+		}
+	}
+
+	if err := service.CheckoutBranch(mine, "feature"); err != nil {
+		t.Fatal(err)
+	}
+	if status, _ := service.Status(mine); status.Branch != "feature" || status.Upstream != "origin/feature" {
+		t.Fatalf("status after the switch = %+v", status)
+	}
+}
+
 func TestPushNeedsAnOrigin(t *testing.T) {
 	repository := gittest.NewRepository(t)
 	service := NewService(nil)

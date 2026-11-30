@@ -124,6 +124,16 @@ export class SourceControlActions {
     this.afterSynchronization();
   }
 
+  /** Switches the worktree to a branch, local or only on the remote. */
+  async switchBranch(name: string): Promise<boolean> {
+    const switched = await this.run(async (worktree) => {
+      await SourceControlService.CheckoutBranch(worktree, name);
+      this.toasts.show(this.i18n.t('Switched to {name}', { name }), 'success');
+    });
+    this.afterSynchronization();
+    return switched;
+  }
+
   /** Fetches the remotes of the repository of the task on screen. */
   async fetch(): Promise<void> {
     const worktreePath = this.tasks.selectedTask()?.worktreePath;
