@@ -5,6 +5,7 @@ package app
 
 import (
 	"embed"
+	"runtime"
 
 	"github.com/overdrive-app/overdrive/src/features/windowchrome"
 	"github.com/wailsapp/wails/v3/pkg/application"
@@ -78,6 +79,9 @@ func Run(frontendAssets embed.FS) error {
 		MinWidth:         mainWindowMinWidth,
 		MinHeight:        mainWindowMinHeight,
 		BackgroundColour: application.NewRGB(24, 24, 27),
+		// On Windows the web title bar draws the minimise, maximise and
+		// close buttons in place of the white system title bar.
+		Frameless: runtime.GOOS == "windows",
 		Mac: application.MacWindow{
 			// The web title bar declares its own drag region through the
 			// --wails-draggable CSS property, so its buttons stay clickable.
