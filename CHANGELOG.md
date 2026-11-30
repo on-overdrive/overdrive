@@ -7,6 +7,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Jenkins finds the job of each project on its own: the one named like the
+  repository, in a folder named like its owner when several are. A job typed
+  by hand still wins.
+- Jenkins can be turned off for a project, which then shows no build.
+- A Jenkins server named by `JENKINS_URL`, `JENKINS_USER_ID` and
+  `JENKINS_API_TOKEN` connects in one click.
+- Updates can wait before they are offered: right away, a day, three days or
+  a week. The newest release old enough is offered meanwhile.
+- The branch menu of the Commit tab has a search field; the arrows and Enter
+  choose a branch.
+
+### Changed
+
+- The usage forecast follows how you work: the recent pace, which fades into
+  the usual pace of each hour of the day, learnt from the history. A pause
+  slows it down, and nights count little. The chart draws the expected curve.
+- The command palette and the scripts menu list the scripts run most recently
+  first.
+- The script editor is easier to read: the interpreter sits above the code,
+  the assistant under it, and how the script runs is grouped in one card.
+- The update settings have their own card, which tells where the check
+  stands.
+- New accent colors, the logo in the title bar, and a quieter splitter: a
+  small grip shows on hover only.
+- The script and worktree hook menus offer only the installed interpreters.
+
+### Fixed
+
+- A task no longer stays failed once seen when one of its agents failed while
+  another kept working.
+- The badges of the status bar are centered vertically.
+
 ## [0.5.6] - 2026-11-30
 
 ### Added
