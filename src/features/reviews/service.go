@@ -202,9 +202,11 @@ func (service *Service) StartBuild(request BuildRequest) error {
 	return server.trigger(job, request.Branch)
 }
 
+// providerOf is the connected forge hosting the repository; a GitHub host
+// without a token counts as none, so the review card stays hidden.
 func (service *Service) providerOf(host string) string {
 	switch {
-	case service.store.isGitHubHost(host):
+	case service.store.isGitHubHost(host) && service.store.gitHubToken(host) != "":
 		return ProviderGitHub
 	case service.store.isGiteaHost(host):
 		return ProviderGitea

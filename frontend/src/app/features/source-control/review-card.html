@@ -15,14 +15,7 @@
   />
 </header>
 
-@if (unconnected()) {
-  <p class="hint">
-    {{ hint() }}
-    <button type="button" class="link" (click)="openSettings()">
-      {{ 'Open the settings' | t }}
-    </button>
-  </p>
-} @else if (review(); as review) {
+@if (review(); as review) {
   @if (pullRequest(); as pullRequest) {
     <button
       type="button"

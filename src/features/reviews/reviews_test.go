@@ -141,6 +141,19 @@ func TestReviewsABranchOnGitHubEnterprise(t *testing.T) {
 	}
 }
 
+func TestAGitHubRepositoryWithoutTokenHasNoForge(t *testing.T) {
+	service := newTestService(newMemoryStore(), newMemoryStore(), projects{}, eventbus.New())
+	workspace := newWorkspace(t, "https://github.com")
+
+	review, err := service.Review(ReviewRequest{WorktreePath: workspace, Branch: "feature"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if review.Repository.Host != "github.com" || review.Repository.Provider != "" || review.CanOpenPullRequest || len(review.Problems) != 0 {
+		t.Fatalf("review = %+v", review)
+	}
+}
+
 func TestReviewsABranchOnGitea(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
 		if request.Header.Get("Authorization") != "token secret" || request.URL.Path != "/api/v1/repos/acme/api/pulls" {

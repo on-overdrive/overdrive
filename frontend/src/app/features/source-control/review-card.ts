@@ -3,28 +3,24 @@ import { Browser } from '@wailsio/runtime';
 import type { Task } from '@backend/domain';
 import { ReviewsStore } from '@core/integrations/reviews-store';
 import { ToastStore } from '@core/notifications/toast-store';
-import { PanelsStore } from '@core/workspace/panels-store';
 import { Icon } from '@shared/icon';
 import { IconButton } from '@shared/icon-button';
 import { forgeLook, pullRequestLook } from '@shared/review-states';
 import { BuildRow } from './build-row';
 import { PullRequestForm } from './pull-request-form';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
-import { I18nStore } from '@shared/i18n/i18n-store';
 
 /** Where the branch stands: its pull request, opened from here, and its builds. */
 @Component({
   selector: 'app-review-card',
   imports: [TranslatePipe, Icon, IconButton, BuildRow, PullRequestForm],
-  host: { '[hidden]': 'withoutRemote()' },
+  host: { '[hidden]': 'nothingToFollow()' },
   templateUrl: './review-card.html',
   styleUrl: './review-card.css',
 })
 export class ReviewCard {
   readonly task = input.required<Task>();
   protected readonly reviews = inject(ReviewsStore);
-  private readonly i18n = inject(I18nStore);
-  private readonly panels = inject(PanelsStore);
   private readonly toasts = inject(ToastStore);
   protected readonly composing = signal(false);
   protected readonly startingBuild = signal(false);
@@ -39,8 +35,11 @@ export class ReviewCard {
     const repository = this.review()?.repository;
     return repository ? (forgeLook(repository.provider)?.name ?? repository.host) : '';
   });
-  /** Whether the card has nothing to show but an invitation to connect. */
-  protected readonly unconnected = computed(() => {
+  /**
+   * Hidden when no connected forge hosts the repository and no Jenkins job
+   * follows it: a forge that is not set up is not mentioned.
+   */
+  protected readonly nothingToFollow = computed(() => {
     const review = this.review();
     return (
       !this.reviews.anyConnected() ||
@@ -52,20 +51,6 @@ export class ReviewCard {
     );
   });
 
-  /** A branch without an origin remote has nothing to follow. */
-  protected readonly withoutRemote = computed(() => {
-    const review = this.review();
-    return review !== undefined && review.repository.host === '' && this.unconnected();
-  });
-  protected readonly hint = computed(() => {
-    const host = this.review()?.repository.host;
-    return !this.reviews.anyConnected() || !host
-      ? this.i18n.t(
-          'Connect GitHub, Gitea or Jenkins to follow the pull request and the builds of this branch.',
-        )
-      : this.i18n.t('{host} is not connected, and the project has no Jenkins job.', { host });
-  });
-
   protected refresh(): void {
     void this.reviews.load(this.task());
   }
@@ -75,10 +60,6 @@ export class ReviewCard {
     if (url) {
       void Browser.OpenURL(url);
     }
-  }
-
-  protected openSettings(): void {
-    this.panels.openSettings('gitServer');
   }
 
   protected async startBuild(): Promise<void> {
