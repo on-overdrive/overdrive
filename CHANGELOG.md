@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.5] - 2026-11-30
+
 ### Added
 
 - An image pasted in a terminal, such as a screenshot, is saved to a
@@ -244,7 +246,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Installers for macOS, Linux and Windows, and updates from within the
   application that never interrupt a running session.
 
-[Unreleased]: https://github.com/on-overdrive/overdrive/compare/v0.5.4...HEAD
+[Unreleased]: https://github.com/on-overdrive/overdrive/compare/v0.5.5...HEAD
+[0.5.5]: https://github.com/on-overdrive/overdrive/compare/v0.5.4...v0.5.5
 [0.5.4]: https://github.com/on-overdrive/overdrive/compare/v0.5.3...v0.5.4
 [0.5.3]: https://github.com/on-overdrive/overdrive/compare/v0.5.2...v0.5.3
 [0.5.2]: https://github.com/on-overdrive/overdrive/compare/v0.5.1...v0.5.2
