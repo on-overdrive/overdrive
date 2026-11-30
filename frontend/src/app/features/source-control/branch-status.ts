@@ -121,6 +121,8 @@ export class BranchStatus {
 
   /** Lists the local branches, then the remote ones, under the branch name. */
   protected async chooseBranch(event: MouseEvent): Promise<void> {
+    event.stopPropagation();
+    const button = event.currentTarget as HTMLElement;
     const worktreePath = this.worktreePath();
     let branches: Branch[];
     try {
@@ -138,7 +140,7 @@ export class BranchStatus {
     });
     const local = branches.filter((branch) => !branch.remote).map(item);
     const remote = branches.filter((branch) => branch.remote).map(item);
-    this.contextMenu.openBelow(event, remote.length > 0 ? [...local, {}, ...remote] : local);
+    this.contextMenu.openUnder(button, remote.length > 0 ? [...local, {}, ...remote] : local);
   }
 
   private async during(operation: () => Promise<unknown>): Promise<void> {
