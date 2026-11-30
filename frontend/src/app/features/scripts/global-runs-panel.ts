@@ -1,4 +1,5 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
+import { ContextMenuStore } from '@core/dialogs/context-menu-store';
 import { TerminalStatesStore } from '@features/layout/terminal-states-store';
 import { TerminalView } from '@features/terminal/terminal-view';
 import { Icon } from '@shared/icon';
@@ -20,19 +21,31 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
             role="tab"
             tabindex="0"
             [attr.aria-selected]="run.terminalId === store.active()?.terminalId"
+            draggable="true"
+            [class.drop-before]="isIndicated(run, false)"
+            [class.drop-after]="isIndicated(run, true)"
+            (dragstart)="startDrag($event, run)"
+            (dragend)="endDrag()"
+            (dragover)="hover($event, run)"
+            (drop)="drop($event)"
             (click)="store.activeTerminalId.set(run.terminalId)"
             (keydown.enter)="store.activeTerminalId.set(run.terminalId)"
+            (contextmenu)="openMenu($event, run)"
           >
             <span class="dot" [class.running]="running(run)"></span>
             <span class="name">{{ run.script.name }}</span>
-            <button
-              type="button"
-              class="close"
-              [attr.aria-label]="'Close this run' | t"
-              (click)="close(run, $event)"
-            >
-              <app-icon name="close" [size]="12" />
-            </button>
+            @if (run.pinned) {
+              <app-icon class="pin" name="pin" [size]="12" [title]="'Pinned' | t" />
+            } @else {
+              <button
+                type="button"
+                class="close"
+                [attr.aria-label]="'Close this run' | t"
+                (click)="close(run, $event)"
+              >
+                <app-icon name="close" [size]="12" />
+              </button>
+            }
           </div>
         }
       </div>
@@ -105,6 +118,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
       overflow-x: auto;
     }
     .run {
+      position: relative;
       display: inline-flex;
       flex: none;
       align-items: center;
@@ -154,6 +168,26 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
       background: var(--color-active);
       color: var(--color-text-strong);
     }
+    .pin {
+      width: 18px;
+      color: var(--color-text-subtle);
+    }
+    .run.drop-before::before,
+    .run.drop-after::after {
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      width: 2px;
+      border-radius: 1px;
+      background: var(--color-accent);
+      content: '';
+    }
+    .run.drop-before::before {
+      left: -2px;
+    }
+    .run.drop-after::after {
+      right: -2px;
+    }
     .dot {
       flex: none;
       width: 6px;
@@ -181,6 +215,12 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
 export class GlobalRunsPanel {
   protected readonly store = inject(GlobalRunsStore);
   private readonly terminalStates = inject(TerminalStatesStore);
+  private readonly contextMenu = inject(ContextMenuStore);
+  private readonly dragged = signal<GlobalRun | undefined>(undefined);
+  /** Where the dragged run would land: before or after this run. */
+  private readonly indicator = signal<{ terminalId: string; after: boolean } | undefined>(
+    undefined,
+  );
   /** A new view for each run and each process, so its output starts clean. */
   protected readonly viewKey = computed(() => {
     const run = this.store.active();
@@ -190,6 +230,61 @@ export class GlobalRunsPanel {
   protected close(run: GlobalRun, event: MouseEvent): void {
     event.stopPropagation();
     void this.store.remove(run);
+  }
+
+  protected openMenu(event: MouseEvent, run: GlobalRun): void {
+    this.contextMenu.openAt(event, [
+      {
+        label: run.pinned ? 'Unpin' : 'Pin',
+        icon: run.pinned ? 'unpin' : 'pin',
+        run: () => this.store.togglePin(run),
+      },
+      { label: 'Close this run', icon: 'close', run: () => void this.store.remove(run) },
+    ]);
+  }
+
+  protected startDrag(event: DragEvent, run: GlobalRun): void {
+    this.dragged.set(run);
+    event.dataTransfer?.setData('text/plain', run.script.name);
+    if (event.dataTransfer) {
+      event.dataTransfer.effectAllowed = 'move';
+    }
+  }
+
+  protected endDrag(): void {
+    this.dragged.set(undefined);
+    this.indicator.set(undefined);
+  }
+
+  /** A run drops among the runs of its kind: pinned with pinned, others with others. */
+  protected hover(event: DragEvent, run: GlobalRun): void {
+    const dragged = this.dragged();
+    if (!dragged || dragged.pinned !== run.pinned) {
+      return;
+    }
+    event.preventDefault();
+    const bounds = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    const after = event.clientX > bounds.left + bounds.width / 2;
+    this.indicator.set({ terminalId: run.terminalId, after });
+  }
+
+  protected drop(event: DragEvent): void {
+    const dragged = this.dragged();
+    const indicator = this.indicator();
+    if (dragged && indicator) {
+      event.preventDefault();
+      this.store.move(dragged.terminalId, indicator.terminalId, indicator.after);
+    }
+    this.endDrag();
+  }
+
+  protected isIndicated(run: GlobalRun, after: boolean): boolean {
+    const indicator = this.indicator();
+    return (
+      indicator?.terminalId === run.terminalId &&
+      indicator.after === after &&
+      this.dragged()?.terminalId !== run.terminalId
+    );
   }
 
   protected running(run: GlobalRun): boolean {
