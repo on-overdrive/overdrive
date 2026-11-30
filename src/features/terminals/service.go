@@ -18,8 +18,11 @@ type OpenShellRequest struct {
 	TerminalID       string `json:"terminalId"`
 	TaskID           string `json:"taskId"`
 	WorkingDirectory string `json:"workingDirectory"`
-	Columns          int    `json:"columns"`
-	Rows             int    `json:"rows"`
+	// Shell is the identifier of an installed shell; empty opens the default
+	// one, as does a shell no longer installed.
+	Shell   string `json:"shell"`
+	Columns int    `json:"columns"`
+	Rows    int    `json:"rows"`
 }
 
 // OpenShell starts the user's shell in a new terminal. Every view of a shell
@@ -28,15 +31,23 @@ func (service *Service) OpenShell(request OpenShellRequest) (Description, error)
 	if existing, err := service.manager.Describe(request.TerminalID); err == nil {
 		return existing, nil
 	}
+	command, environment := shellCommand(request.Shell)
 	return service.manager.Start(StartOptions{
 		TerminalID:       request.TerminalID,
 		TaskID:           request.TaskID,
 		Role:             domain.TerminalRoleShell,
 		Title:            "Shell",
+		Command:          command,
 		WorkingDirectory: request.WorkingDirectory,
+		Environment:      environment,
 		Columns:          request.Columns,
 		Rows:             request.Rows,
 	})
+}
+
+// Shells lists the shells installed on this computer.
+func (service *Service) Shells() []Shell {
+	return installedShells()
 }
 
 // Write sends keyboard input to a terminal.

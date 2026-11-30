@@ -224,6 +224,12 @@ export interface LayoutNode {
      * agent of the task.
      */
     "providerIdentifier"?: string;
+
+    /**
+     * ShellIdentifier is the shell of a shell pane; empty means the default
+     * shell.
+     */
+    "shellIdentifier"?: string;
 }
 
 /**

@@ -35,8 +35,22 @@ export interface OpenShellRequest {
     "terminalId": string;
     "taskId": string;
     "workingDirectory": string;
+
+    /**
+     * Shell is the identifier of an installed shell; empty opens the default
+     * one, as does a shell no longer installed.
+     */
+    "shell": string;
     "columns": number;
     "rows": number;
+}
+
+/**
+ * Shell is a shell installed on this computer that a terminal can open.
+ */
+export interface Shell {
+    "identifier": string;
+    "displayName": string;
 }
 
 /**

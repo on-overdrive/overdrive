@@ -17,6 +17,8 @@ const SCROLLBACK_LINES = 10_000;
 export interface ShellToStart {
   taskId: string;
   workingDirectory: string;
+  /** The shell to open; empty opens the default one. */
+  shellIdentifier: string;
   started: () => void;
 }
 const FONT_SIZE = 13;
@@ -113,6 +115,7 @@ export class TerminalSession {
         terminalId: this.terminalId,
         taskId: shell.taskId,
         workingDirectory: shell.workingDirectory,
+        shell: shell.shellIdentifier,
         columns: dimensions?.cols ?? 0,
         rows: dimensions?.rows ?? 0,
       });
