@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The tabs of the scripts panel can be dragged to another place, and pinned
+  from their right-click menu: a pinned tab comes first and has no close
+  button.
+
+### Changed
+
+- On Windows, the title bar of overdrive replaces the white one of the
+  system, with its own minimise, maximise and close buttons.
+- Running a script again keeps its tab in place.
+
+### Fixed
+
+- A click on the branch name of the Commit tab opens the list of branches.
+
 ## [0.5.3] - 2026-11-30
 
 ### Added
