@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The script editor labels the folder a script runs in.
+
+### Fixed
+
+- On Windows, the Terminal tab opens a shell again.
+- On Windows, console windows no longer flash over the interface while
+  Claude Code refreshes its status line.
+
 ## [0.5.0] - 2026-11-29
 
 ### Added
