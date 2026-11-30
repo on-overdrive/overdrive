@@ -6,15 +6,20 @@ import { PanelsStore } from '@core/workspace/panels-store';
 import { IconButton } from '@shared/icon-button';
 import { KeyboardHint } from '@shared/keyboard-hint';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
+import { inDesktopHost, onWindows } from '@core/runtime/desktop-host';
+import { WindowControls } from './window-controls';
 
 /** The draggable top bar with the palette entry and the global toggles. */
 @Component({
   selector: 'app-title-bar',
-  imports: [TranslatePipe, IconButton, KeyboardHint],
+  imports: [TranslatePipe, IconButton, KeyboardHint, WindowControls],
   templateUrl: './title-bar.html',
   styleUrl: './title-bar.css',
+  host: { '[class.with-window-controls]': 'withWindowControls' },
 })
 export class TitleBar {
+  /** The window of Windows has no frame: the title bar draws its buttons. */
+  protected readonly withWindowControls = inDesktopHost() && onWindows();
   protected readonly panels = inject(PanelsStore);
   protected readonly scriptsMenu = inject(ScriptsMenu);
   protected readonly themeStore = inject(ThemeStore);

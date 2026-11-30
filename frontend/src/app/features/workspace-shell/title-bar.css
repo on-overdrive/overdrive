@@ -9,6 +9,12 @@
   --wails-draggable: drag;
 }
 
+/* The window buttons of Windows sit flush with the top right corner. */
+:host(.with-window-controls) {
+  grid-template-columns: 1fr minmax(260px, 460px) 1fr auto;
+  padding-right: 0;
+}
+
 .brand {
   color: var(--color-text-strong);
   font-weight: 700;

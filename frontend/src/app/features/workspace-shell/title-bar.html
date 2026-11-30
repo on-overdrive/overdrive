@@ -36,3 +36,6 @@
   />
   <app-icon-button icon="settings" label="Settings" (pressed)="panels.openSettings()" />
 </div>
+@if (withWindowControls) {
+  <app-window-controls />
+}
