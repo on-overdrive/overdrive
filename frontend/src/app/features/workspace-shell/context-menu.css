@@ -14,7 +14,6 @@
   max-width: min(360px, 100vw - 16px);
   /* A long list, such as the branches of a repository, scrolls. */
   max-height: calc(100vh - 16px);
-  overflow-y: auto;
   /* Moves left when the menu would cross the right edge of the window. */
   translate: min(0px, 100vw - var(--menu-x) - 8px - 100%) 0;
   padding: var(--space-2);
@@ -23,6 +22,47 @@
   background: var(--color-surface-raised);
   box-shadow: var(--shadow-overlay);
   animation: appear var(--duration-fast) ease-out;
+}
+
+/* The items scroll under the search field, which stays in place. */
+.items {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.search {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-3);
+  height: 32px;
+  margin-bottom: var(--space-2);
+  padding: 0 var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text-subtle);
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: none;
+  color: var(--color-text-strong);
+  font: inherit;
+}
+
+.search input::placeholder {
+  color: var(--color-text-subtle);
+}
+
+.empty {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  color: var(--color-text-subtle);
+  font-size: var(--text-sm);
 }
 
 button {
@@ -39,7 +79,8 @@ button {
   cursor: pointer;
 }
 
-button:hover:not(:disabled) {
+button:hover:not(:disabled),
+button.active {
   background: var(--color-selection);
 }
 

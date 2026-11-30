@@ -11,8 +11,14 @@ export interface MenuItem {
   run?: () => void;
 }
 
+/** How a menu behaves beyond its items. */
+export interface MenuOptions {
+  /** Shows a field that filters the items by label and hint, such as for a long list of branches. */
+  searchPlaceholder?: string;
+}
+
 /** The open menu and where it shows. */
-export interface OpenMenu {
+export interface OpenMenu extends MenuOptions {
   items: MenuItem[];
   x: number;
   y: number;
@@ -31,18 +37,18 @@ export class ContextMenuStore {
   }
 
   /** Opens the menu under the element that was clicked. */
-  openBelow(event: MouseEvent, items: MenuItem[]): void {
+  openBelow(event: MouseEvent, items: MenuItem[], options: MenuOptions = {}): void {
     event.stopPropagation();
-    this.openUnder(event.currentTarget as HTMLElement, items);
+    this.openUnder(event.currentTarget as HTMLElement, items, options);
   }
 
   /**
    * Opens the menu under an element, for a menu whose items are read after
    * the click: the event no longer has its target by then.
    */
-  openUnder(element: HTMLElement, items: MenuItem[]): void {
+  openUnder(element: HTMLElement, items: MenuItem[], options: MenuOptions = {}): void {
     const bounds = element.getBoundingClientRect();
-    this.menu.set({ items, x: bounds.left, y: bounds.bottom + 4 });
+    this.menu.set({ ...options, items, x: bounds.left, y: bounds.bottom + 4 });
   }
 
   close(): void {

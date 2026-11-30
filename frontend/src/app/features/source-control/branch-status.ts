@@ -140,7 +140,9 @@ export class BranchStatus {
     });
     const local = branches.filter((branch) => !branch.remote).map(item);
     const remote = branches.filter((branch) => branch.remote).map(item);
-    this.contextMenu.openUnder(button, remote.length > 0 ? [...local, {}, ...remote] : local);
+    this.contextMenu.openUnder(button, remote.length > 0 ? [...local, {}, ...remote] : local, {
+      searchPlaceholder: 'Search a branch',
+    });
   }
 
   private async during(operation: () => Promise<unknown>): Promise<void> {
