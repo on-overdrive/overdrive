@@ -17,20 +17,16 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
   template: `
     @if (tasks.selectedTask(); as task) {
       <span class="monospace">{{ task.branch || ('preparing…' | t) }}</span>
-      @if (task.providerIdentifier) {
-        <span class="separator">·</span>
-        <span>{{ agents.displayName(task.providerIdentifier) }}</span>
-      }
-      @if (usage()?.model; as model) {
-        <span class="separator">·</span>
-        <span>{{ model }}</span>
-      }
-      @if (usage()?.effort; as effort) {
-        <span class="separator">·</span>
-        <span>{{ 'effort {level}' | t: { level: effort } }}</span>
-      }
     }
     <span class="spacer"></span>
+    @if (usage()?.model; as model) {
+      <span>{{ model }}</span>
+    }
+    @if (usage()?.effort; as effort) {
+      <span class="separator">·</span>
+      <span>{{ 'effort {level}' | t: { level: effort } }}</span>
+      <span class="separator">·</span>
+    }
     @if (globalRuns.visibleRuns().length > 0 && !globalRuns.open()) {
       <button type="button" class="scripts" (click)="globalRuns.open.set(true)">
         {{
@@ -78,8 +74,16 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
     .spacer {
       flex: 1;
     }
+    .attention,
+    .scripts,
+    .update {
+      display: inline-flex;
+      align-items: center;
+      height: 22px;
+      padding: 0 var(--space-4);
+      line-height: 1;
+    }
     .attention {
-      padding: var(--space-1) var(--space-4);
       border: none;
       border-radius: var(--radius-sm);
       background: color-mix(in srgb, var(--color-status-waiting) 14%, transparent);
@@ -89,7 +93,6 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
       cursor: pointer;
     }
     .scripts {
-      padding: var(--space-1) var(--space-4);
       border: none;
       border-radius: var(--radius-sm);
       background: none;
@@ -102,7 +105,6 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
       color: var(--color-text-strong);
     }
     .update {
-      padding: var(--space-1) var(--space-4);
       border: none;
       border-radius: var(--radius-sm);
       background: var(--color-accent-soft);

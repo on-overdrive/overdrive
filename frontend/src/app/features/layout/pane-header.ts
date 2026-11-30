@@ -42,7 +42,7 @@ const ROLE_LABELS: Record<string, string> = {
     }
     @if (transferable()) {
       <app-icon-button
-        icon="agent"
+        icon="share"
         label="Transfer to another agent"
         [size]="14"
         (pressed)="transferred.emit()"
@@ -70,9 +70,10 @@ const ROLE_LABELS: Record<string, string> = {
       color: var(--color-text-muted);
       font-size: var(--text-xs);
     }
-    /* The header is the handle that moves the pane. */
+    /* The header is the handle that moves the pane. WebView2 draws its own
+     * "grab" hand, which looks translucent: "move" is the system's cursor. */
     :host[draggable='true'] {
-      cursor: grab;
+      cursor: move;
     }
     :host-context(.focused) {
       color: var(--color-text-strong);

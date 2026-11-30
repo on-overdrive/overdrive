@@ -18,8 +18,8 @@ interface ThemeChoice {
 
 /** The themes of styles.css, chosen with an empty identifier. */
 const DEFAULT_THEMES: Record<Appearance, ThemeChoice> = {
-  light: { identifier: '', name: 'Overdrive light', background: '#f6f7f8', accent: '#0e847f' },
-  dark: { identifier: '', name: 'Overdrive dark', background: '#16181d', accent: '#2cc7bf' },
+  light: { identifier: '', name: 'Overdrive light', background: '#f6f7f8', accent: '#5d866c' },
+  dark: { identifier: '', name: 'Overdrive dark', background: '#16181d', accent: '#d96868' },
 };
 
 /** The bundled, user and plugin themes, with a preview of their colors. */

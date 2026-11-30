@@ -16,9 +16,20 @@
 }
 
 .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
   color: var(--color-text-strong);
   font-weight: 700;
   letter-spacing: -0.01em;
+}
+
+/* The app mark keeps its dark tile in both themes, like the application icon. */
+.brand-mark {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius-sm);
 }
 
 .brand .accent {
@@ -44,9 +55,10 @@
   border-color: var(--color-border-strong);
 }
 
+/* Only as wide as its buttons: the free space next to them drags the window. */
 .actions {
   display: flex;
-  justify-content: flex-end;
+  justify-self: end;
   gap: var(--space-1);
   --wails-draggable: no-drag;
 }

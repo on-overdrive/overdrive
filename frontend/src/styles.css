@@ -1,7 +1,7 @@
 /*
  * overdrive design tokens — "graphite".
  *
- * A quiet graphite cockpit where the terminal is the main surface. One teal
+ * A quiet graphite cockpit where the terminal is the main surface. One accent
  * signal marks focus and primary actions; agent statuses keep their own
  * colors so they read at a glance in the sidebar.
  *
@@ -15,37 +15,37 @@
   --color-surface: #ffffff;
   --color-surface-raised: #ffffff;
   --color-field: #ffffff;
-  --color-border: #d8dbe0;
-  --color-border-strong: #b1b5be;
+  --color-border: #c9cdd4;
+  --color-border-strong: #8a909b;
   --color-text: #2b2f36;
   --color-text-strong: #111418;
-  --color-text-muted: #626872;
-  --color-text-subtle: #7a828f;
-  --color-accent: #0e847f;
-  --color-accent-strong: #0b7672;
-  --color-accent-soft: rgba(15, 143, 138, 0.1);
+  --color-text-muted: #484e58;
+  --color-text-subtle: #5c6470;
+  --color-accent: #5d866c;
+  --color-accent-strong: #486a55;
+  --color-accent-soft: rgba(93, 134, 108, 0.12);
   --color-on-accent: #ffffff;
   --color-hover: rgba(20, 24, 30, 0.05);
   --color-active: rgba(20, 24, 30, 0.09);
-  --color-selection: rgba(15, 143, 138, 0.14);
+  --color-selection: rgba(93, 134, 108, 0.18);
   --color-backdrop: rgba(12, 14, 18, 0.35);
   --color-terminal-background: #fbfbfc;
 
-  --color-danger: #c93843;
-  --color-warning: #9e5f00;
-  --color-success: #1c7e46;
-  --color-info: #2a6bd3;
+  --color-danger: #b52d38;
+  --color-warning: #8c5400;
+  --color-success: #176d3c;
+  --color-info: #245fbf;
 
-  --color-status-idle: #7a828f;
+  --color-status-idle: #5c6470;
   --color-status-running: var(--color-info);
   --color-status-waiting: var(--color-warning);
   --color-status-completed: var(--color-success);
   --color-status-failed: var(--color-danger);
 
   --color-diff-addition: rgba(31, 138, 76, 0.12);
-  --color-diff-addition-strong: #1c7e46;
+  --color-diff-addition-strong: #176d3c;
   --color-diff-deletion: rgba(201, 58, 69, 0.12);
-  --color-diff-deletion-strong: #c93843;
+  --color-diff-deletion-strong: #b52d38;
   --color-diff-hunk: rgba(47, 111, 214, 0.08);
 
   --font-sans:
@@ -83,6 +83,12 @@
   --duration-fast: 120ms;
 }
 
+/* A forced appearance also drives what the system draws: lists, check boxes
+ * and the text cursor. */
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     --color-window: #0b0c0f;
@@ -96,13 +102,13 @@
     --color-text-strong: #f2f3f5;
     --color-text-muted: #8b919c;
     --color-text-subtle: #6e7582;
-    --color-accent: #2cc7bf;
-    --color-accent-strong: #5fdcd5;
-    --color-accent-soft: rgba(44, 199, 191, 0.12);
-    --color-on-accent: #06201f;
+    --color-accent: #d96868;
+    --color-accent-strong: #e58c8c;
+    --color-accent-soft: rgba(217, 104, 104, 0.12);
+    --color-on-accent: #200909;
     --color-hover: rgba(255, 255, 255, 0.05);
     --color-active: rgba(255, 255, 255, 0.09);
-    --color-selection: rgba(44, 199, 191, 0.16);
+    --color-selection: rgba(217, 104, 104, 0.16);
     --color-backdrop: rgba(0, 0, 0, 0.5);
     --color-terminal-background: #121418;
 
@@ -124,6 +130,8 @@
 }
 
 :root[data-theme='dark'] {
+  color-scheme: dark;
+
   --color-window: #0b0c0f;
   --color-background: #16181d;
   --color-surface: #1c1f25;
@@ -135,13 +143,13 @@
   --color-text-strong: #f2f3f5;
   --color-text-muted: #8b919c;
   --color-text-subtle: #6e7582;
-  --color-accent: #2cc7bf;
-  --color-accent-strong: #5fdcd5;
-  --color-accent-soft: rgba(44, 199, 191, 0.12);
-  --color-on-accent: #06201f;
+  --color-accent: #d96868;
+  --color-accent-strong: #e58c8c;
+  --color-accent-soft: rgba(217, 104, 104, 0.12);
+  --color-on-accent: #200909;
   --color-hover: rgba(255, 255, 255, 0.05);
   --color-active: rgba(255, 255, 255, 0.09);
-  --color-selection: rgba(44, 199, 191, 0.16);
+  --color-selection: rgba(217, 104, 104, 0.16);
   --color-backdrop: rgba(0, 0, 0, 0.5);
   --color-terminal-background: #121418;
 

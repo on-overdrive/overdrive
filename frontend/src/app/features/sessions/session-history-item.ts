@@ -34,7 +34,7 @@ const STOPPED_EXIT_CODE = -1;
         />
       }
       <app-icon-button
-        icon="agent"
+        icon="share"
         label="Transfer to another agent"
         [size]="14"
         (pressed)="transferred.emit()"
