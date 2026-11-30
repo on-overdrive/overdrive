@@ -168,6 +168,16 @@ func TestOpeningAShellThatExistsReturnsIt(t *testing.T) {
 	}
 }
 
+func TestTheDefaultShellStartsInAnyDirectory(t *testing.T) {
+	manager := NewManager(discardingPublisher{}, terminalhost.Local{})
+	defer manager.Shutdown()
+
+	description, err := NewService(manager).OpenShell(OpenShellRequest{TerminalID: "pane", WorkingDirectory: t.TempDir()})
+	if err != nil || !description.Running {
+		t.Fatalf("OpenShell() = %+v, %v, want a running shell", description, err)
+	}
+}
+
 func TestTerminalsOfTheApplicationDoNotSurviveARestart(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("uses a Unix command")
