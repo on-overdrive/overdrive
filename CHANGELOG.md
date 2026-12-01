@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- On Windows, the terminals and agents keep running through an update
+  instead of stopping with the application, and an agent whose program ends
+  is seen as ended.
+- Deleting a task on Windows stops its terminals first, so the worktree
+  folder they work in can go, and a deletion that stopped halfway, leaving
+  the folder behind, can be finished: the message tells what git refused
+  instead of mentioning uncommitted changes.
+
 ## [0.5.12] - 2026-12-01
 
 ### Fixed
