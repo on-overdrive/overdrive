@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The scripts panel sits on its own rounded surface, like the other panels.
+
+### Fixed
+
+- Worktrees of repositories with deep paths, such as Java projects, are
+  created on Windows: git no longer stops at 260 characters.
+- A worktree that cannot be created tells why, with the message of git.
+
 ## [0.5.7] - 2026-11-30
 
 ### Added
