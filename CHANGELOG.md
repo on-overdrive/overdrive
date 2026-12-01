@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.10] - 2026-12-01
+
 ### Added
 
 - The commit tab previews a changed image, before and after, side by side.
@@ -326,7 +328,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Installers for macOS, Linux and Windows, and updates from within the
   application that never interrupt a running session.
 
-[Unreleased]: https://github.com/on-overdrive/overdrive/compare/v0.5.9...HEAD
+[Unreleased]: https://github.com/on-overdrive/overdrive/compare/v0.5.10...HEAD
+[0.5.10]: https://github.com/on-overdrive/overdrive/compare/v0.5.9...v0.5.10
 [0.5.9]: https://github.com/on-overdrive/overdrive/compare/v0.5.8...v0.5.9
 [0.5.8]: https://github.com/on-overdrive/overdrive/compare/v0.5.7...v0.5.8
 [0.5.7]: https://github.com/on-overdrive/overdrive/compare/v0.5.6...v0.5.7
