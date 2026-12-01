@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- The forecast of the Claude plan limits no longer warns of a limit reached
+  in minutes when several Claude Code sessions run: an idle one keeps
+  reporting the share it last read, which no longer counts as usage nor
+  takes the shown share back.
+- The reset time of the Claude plan no longer reads "Resets at" twice.
+
 ## [0.5.14] - 2026-12-01
 
 ### Added
