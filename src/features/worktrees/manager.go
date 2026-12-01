@@ -68,7 +68,7 @@ func (manager *Manager) addWorktree(ctx context.Context, runner *gitcommand.Runn
 	})
 
 	if _, err := runner.Run(ctx, "worktree", "add", "--no-track", "-b", branchName, worktreePath, revision); err != nil {
-		return Worktree{}, failures.Wrap(failures.KindGitFailed, "could not create the worktree", err)
+		return Worktree{}, gitFailure("could not create the worktree", err)
 	}
 	return Worktree{Path: worktreePath, Branch: branchName, StartPoint: revision}, nil
 }
@@ -104,7 +104,18 @@ func explainCheckout(branch string, err error) error {
 		strings.Contains(err.Error(), "is already used by worktree") {
 		return failures.Wrap(failures.KindConflict, branch+" is already checked out in another worktree", err)
 	}
-	return failures.Wrap(failures.KindGitFailed, "could not check out "+branch+" in a new worktree", err)
+	return gitFailure("could not check out "+branch+" in a new worktree", err)
+}
+
+// gitFailure adds to the message what git said, so the cause shows.
+func gitFailure(message string, err error) error {
+	var commandError *gitcommand.CommandError
+	if errors.As(err, &commandError) {
+		if reason := commandError.Reason(); reason != "" {
+			message += ": " + reason
+		}
+	}
+	return failures.Wrap(failures.KindGitFailed, message, err)
 }
 
 func remoteBranchExists(ctx context.Context, runner *gitcommand.Runner, branch string) bool {

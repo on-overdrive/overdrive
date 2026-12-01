@@ -38,7 +38,9 @@ func (runner *Runner) Run(ctx context.Context, arguments ...string) (string, err
 // RunWithInput executes git with the arguments, feeding input to its standard
 // input, and returns its standard output.
 func (runner *Runner) RunWithInput(ctx context.Context, input io.Reader, arguments ...string) (string, error) {
-	command := exec.CommandContext(ctx, "git", arguments...)
+	// Deep Java and node trees exceed the 260 characters Windows allows by
+	// default once nested in a worktree directory; elsewhere git ignores it.
+	command := exec.CommandContext(ctx, "git", append([]string{"-c", "core.longpaths=true"}, arguments...)...)
 	command.Dir = runner.workingDirectory
 	command.Env = append(os.Environ(),
 		"LC_ALL=C",
@@ -76,6 +78,30 @@ func (commandError *CommandError) Error() string {
 		commandError.Err,
 		commandError.Output,
 	)
+}
+
+// Reason returns what git said went wrong: its first error, else its fatal
+// message, else its first line. A failed checkout repeats one error per file.
+func (commandError *CommandError) Reason() string {
+	var firstError, fatal, firstLine string
+	for _, line := range strings.Split(commandError.Output, "\n") {
+		line = strings.TrimSpace(line)
+		switch {
+		case line == "":
+		case strings.HasPrefix(line, "fatal: "):
+			fatal = strings.TrimPrefix(line, "fatal: ")
+		case firstError == "" && strings.HasPrefix(line, "error: "):
+			firstError = strings.TrimPrefix(line, "error: ")
+		case firstLine == "":
+			firstLine = line
+		}
+	}
+	for _, candidate := range []string{firstError, fatal, firstLine} {
+		if candidate != "" {
+			return candidate
+		}
+	}
+	return ""
 }
 
 func (commandError *CommandError) Unwrap() error {
