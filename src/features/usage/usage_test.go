@@ -66,3 +66,25 @@ func TestParseStatusLineReadsTheEffort(t *testing.T) {
 		t.Fatalf("unexpected model and effort: %q %q", usage.Model, usage.Effort)
 	}
 }
+
+func TestALateSessionDoesNotTakeTheShareBack(t *testing.T) {
+	tracker := NewTracker(discardingPublisher{}, nil, "")
+	tracker.now = func() time.Time { return time.Unix(1000, 0) }
+	tracker.RecordStatusLine("task", "fresh", []byte(samplePayload))
+	tracker.now = func() time.Time { return time.Unix(1010, 0) }
+	tracker.RecordStatusLine("task", "late", []byte(`{"rate_limits": {
+	  "five_hour": {"used_percentage": 10, "resets_at": 2000},
+	  "seven_day": {"used_percentage": 50, "resets_at": 500}
+	}}`))
+	tracker.RecordStatusLine("task", "older", []byte(`{"rate_limits": {"seven_day": {"used_percentage": 40, "resets_at": 9000}}}`))
+
+	account := tracker.Snapshot().Account
+	if account.FiveHour == nil || account.FiveHour.UsedPercentage != 23.5 || account.SevenDay.UsedPercentage != 41.2 {
+		t.Fatalf("account = %+v %+v, want the fresh shares", account.FiveHour, account.SevenDay)
+	}
+	for _, sample := range tracker.history {
+		if sample.FiveHour != 23.5 || sample.SevenDay != 41.2 {
+			t.Fatalf("history holds %+v", sample)
+		}
+	}
+}

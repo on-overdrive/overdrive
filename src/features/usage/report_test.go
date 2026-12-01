@@ -139,12 +139,32 @@ func TestSegmentsTakeASmallDropForRounding(t *testing.T) {
 		{at: start.Add(3 * time.Minute), percentage: 2},
 	}
 	used := 0.0
-	for _, each := range segmentsOf(readings, nil, start.Add(3*time.Minute)) {
+	for _, each := range segmentsOf(readings, nil, start.Add(3*time.Minute), 5*time.Hour) {
 		used += each.used
 	}
-	// One point back after the rounding, then two in the new window.
-	if used != 3 {
-		t.Fatalf("used = %v, want 3", used)
+	// Nothing used back to the share before the rounding, then two in the
+	// new window.
+	if used != 2 {
+		t.Fatalf("used = %v, want 2", used)
+	}
+}
+
+func TestSegmentsTakeADropSoonAfterAResetForALateSession(t *testing.T) {
+	start := time.Date(2026, 11, 29, 19, 0, 0, 0, time.UTC)
+	readings := []reading{{at: start, percentage: 40}, {at: start.Add(time.Minute), resets: true}}
+	// Two sessions: one up to date, one repeating the end of the last window.
+	for minute := 2; minute <= 10; minute++ {
+		readings = append(readings,
+			reading{at: start.Add(time.Duration(minute) * time.Minute), percentage: float64(minute)},
+			reading{at: start.Add(time.Duration(minute)*time.Minute + time.Second), percentage: 40})
+	}
+	used := 0.0
+	for _, each := range segmentsOf(readings, nil, start.Add(11*time.Minute), 5*time.Hour) {
+		used += each.used
+	}
+	// The window restarts at zero; the late session counts once, at 40.
+	if used != 40 {
+		t.Fatalf("used = %v, want 40", used)
 	}
 }
 
@@ -163,20 +183,20 @@ func TestSegmentsPlaceTheUsageOfAPause(t *testing.T) {
 	}
 
 	// Nothing ran here: the three points came from elsewhere, at any time.
-	elsewhere := segmentsOf(readings, &localActivity{}, morning)
+	elsewhere := segmentsOf(readings, &localActivity{}, morning, 5*time.Hour)
 	if len(elsewhere) != 1 || elsewhere[0].used != 3 || !elsewhere[0].from.Equal(night) {
 		t.Fatalf("segments = %+v, want the usage spread over the night", elsewhere)
 	}
 
 	// Claude Code worked here at 2:00: the usage follows it.
 	working := night.Add(3*time.Hour + 5*time.Minute)
-	local := segmentsOf(readings, &localActivity{answers: []answer{{at: working, usage: Tokens{Output: 500}}}}, morning)
+	local := segmentsOf(readings, &localActivity{answers: []answer{{at: working, usage: Tokens{Output: 500}}}}, morning, 5*time.Hour)
 	if got := usedDuring(local, working.Add(-activityGap), working.Add(activityGap)); got != 3 {
 		t.Fatalf("%v points used around the local work, want 3", got)
 	}
 
 	// Without transcripts, the usage is taken just before the second sample.
-	unknown := segmentsOf(readings, nil, morning)
+	unknown := segmentsOf(readings, nil, morning, 5*time.Hour)
 	if got := usedDuring(unknown, morning.Add(-activityGap), morning); got != 3 {
 		t.Fatalf("%v points used before the morning sample, want 3", got)
 	}

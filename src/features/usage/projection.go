@@ -31,11 +31,13 @@ type forecastSettings struct {
 	// momentum is how long the recent pace lasts before the usual pace of the
 	// hour takes over; its weight is divided by e after this time.
 	momentum time.Duration
+	// window is the length of the window, the least time between two resets.
+	window time.Duration
 }
 
 var forecastSettingsOf = map[string]forecastSettings{
-	WindowFiveHour: {recentHalfLife: 30 * time.Minute, momentum: time.Hour},
-	WindowSevenDay: {recentHalfLife: 3 * time.Hour, momentum: time.Hour},
+	WindowFiveHour: {recentHalfLife: 30 * time.Minute, momentum: time.Hour, window: windowDurations[WindowFiveHour]},
+	WindowSevenDay: {recentHalfLife: 3 * time.Hour, momentum: time.Hour, window: windowDurations[WindowSevenDay]},
 }
 
 const (
@@ -61,6 +63,8 @@ const (
 type reading struct {
 	at         time.Time
 	percentage float64
+	// resets marks the known start of a window.
+	resets bool
 }
 
 // segment is the share of the limit used during a span of time.
@@ -86,7 +90,7 @@ func project(readings []reading, activity *localActivity, startsAt time.Time, re
 		return nil
 	}
 
-	segments := segmentsOf(readings, activity, now)
+	segments := segmentsOf(readings, activity, now, settings.window)
 	recent := recentPace(segments, now, settings.recentHalfLife)
 	usual := usualPaceOf(segments)
 
@@ -116,7 +120,7 @@ func project(readings []reading, activity *localActivity, startsAt time.Time, re
 // window, where nothing was used yet.
 func withWindowStart(readings []reading, startsAt time.Time, now time.Time) []reading {
 	sorted := make([]reading, 0, len(readings)+1)
-	sorted = append(sorted, reading{at: startsAt.In(now.Location())})
+	sorted = append(sorted, reading{at: startsAt.In(now.Location()), resets: true})
 	for _, each := range readings {
 		if !each.at.After(now) && !each.at.Equal(startsAt) {
 			// The hours of the day are those of now.
@@ -128,21 +132,28 @@ func withWindowStart(readings []reading, startsAt time.Time, now time.Time) []re
 }
 
 // segmentsOf turns the readings into what was used between them, then the
-// idle time until now. A large drop is a reset: what was used is the new
-// share; a small one is rounding, and nothing was used.
+// idle time until now. A large drop is a reset, what was used is the new
+// share, unless the last reset is less than a window old: the drop is then a
+// session reporting late, and nothing was used, as after a small drop, from
+// rounding, until the share passes its highest again.
 //
 // Samples come only while a Claude Code session of Overdrive reports its
 // status line, so a longer pause hides when its usage happened: see
 // spreadOverGap.
-func segmentsOf(readings []reading, activity *localActivity, now time.Time) []segment {
+func segmentsOf(readings []reading, activity *localActivity, now time.Time, window time.Duration) []segment {
 	segments := []segment{}
+	// level is the highest share since the last reset.
+	level := readings[0].percentage
+	var resetAt time.Time
 	for position := 1; position < len(readings); position++ {
 		previous, current := readings[position-1], readings[position]
-		used := current.percentage - previous.percentage
-		if used <= -resetDrop {
-			used = current.percentage
-		} else if used < 0 {
-			used = 0
+		used := 0.0
+		dropped := current.percentage-level <= -resetDrop
+		switch {
+		case current.resets || dropped && (resetAt.IsZero() || current.at.Sub(resetAt) >= window):
+			used, level, resetAt = current.percentage, current.percentage, current.at
+		case current.percentage > level:
+			used, level = current.percentage-level, current.percentage
 		}
 		switch {
 		case current.at.Sub(previous.at) > activityGap && used > 0:

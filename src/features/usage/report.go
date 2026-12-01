@@ -65,13 +65,25 @@ func (tracker *Tracker) Report(window string) (WindowReport, error) {
 	// The recent history teaches the usual pace; the window shows its own.
 	learnsFrom := now.Add(-learningSpan)
 	readings := make([]reading, 0, len(samples))
+	var latestResetsAt time.Time
+	var latestPercentage float64
 	for _, sample := range samples {
 		if sample.At.Before(learnsFrom) {
 			continue
 		}
-		percentage := sample.FiveHour
+		percentage, resetsAt := sample.FiveHour, sample.FiveHourResetsAt
 		if window == WindowSevenDay {
-			percentage = sample.SevenDay
+			percentage, resetsAt = sample.SevenDay, sample.SevenDayResetsAt
+		}
+		// Before freshest, a late session recorded what it last read.
+		if resetsAt.IsZero() && !latestResetsAt.IsZero() {
+			continue
+		}
+		if !resetsAt.IsZero() {
+			if olderReading(resetsAt, percentage, latestResetsAt, latestPercentage) {
+				continue
+			}
+			latestResetsAt, latestPercentage = resetsAt, percentage
 		}
 		readings = append(readings, reading{at: sample.At, percentage: percentage})
 		if !sample.At.Before(startsAt) && !sample.At.After(now) {

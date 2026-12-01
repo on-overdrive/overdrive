@@ -57,15 +57,20 @@ func (tracker *Tracker) RecordStatusLine(taskID string, agentID string, payload 
 	tracker.byAgent[agentID] = usage
 	var history []Sample
 	if usage.FiveHour != nil || usage.SevenDay != nil {
-		tracker.account = Account{FiveHour: usage.FiveHour, SevenDay: usage.SevenDay, UpdatedAt: usage.UpdatedAt}
-		sample := Sample{At: usage.UpdatedAt}
-		if usage.FiveHour != nil {
-			sample.FiveHour = usage.FiveHour.UsedPercentage
-			sample.FiveHourResetsAt = usage.FiveHour.ResetsAt
+		account := Account{
+			FiveHour:  freshest(tracker.account.FiveHour, usage.FiveHour),
+			SevenDay:  freshest(tracker.account.SevenDay, usage.SevenDay),
+			UpdatedAt: usage.UpdatedAt,
 		}
-		if usage.SevenDay != nil {
-			sample.SevenDay = usage.SevenDay.UsedPercentage
-			sample.SevenDayResetsAt = usage.SevenDay.ResetsAt
+		tracker.account = account
+		sample := Sample{At: usage.UpdatedAt}
+		if account.FiveHour != nil {
+			sample.FiveHour = account.FiveHour.UsedPercentage
+			sample.FiveHourResetsAt = account.FiveHour.ResetsAt
+		}
+		if account.SevenDay != nil {
+			sample.SevenDay = account.SevenDay.UsedPercentage
+			sample.SevenDayResetsAt = account.SevenDay.ResetsAt
 		}
 		if next, added := appendSample(tracker.history, sample); added {
 			tracker.history = next
@@ -102,6 +107,26 @@ func (tracker *Tracker) Snapshot() Snapshot {
 		snapshot.Tasks = append(snapshot.Tasks, usage)
 	}
 	return snapshot
+}
+
+// freshest keeps the known window over an older report: a Claude Code
+// session idle for a while keeps reporting what it last read, no window, a
+// window that reset since or a lower share, while the share of a window only
+// grows. Snapshot drops the known window once it resets.
+func freshest(known *domain.UsageWindow, reported *domain.UsageWindow) *domain.UsageWindow {
+	if reported == nil {
+		return known
+	}
+	if known != nil && olderReading(reported.ResetsAt, reported.UsedPercentage, known.ResetsAt, known.UsedPercentage) {
+		return known
+	}
+	return reported
+}
+
+// olderReading reports whether a share of a window was read before another:
+// it belongs to an earlier window, or to the same one with less used.
+func olderReading(resetsAt time.Time, percentage float64, laterResetsAt time.Time, laterPercentage float64) bool {
+	return resetsAt.Before(laterResetsAt) || resetsAt.Equal(laterResetsAt) && percentage < laterPercentage
 }
 
 func current(window *domain.UsageWindow, now time.Time) *domain.UsageWindow {
