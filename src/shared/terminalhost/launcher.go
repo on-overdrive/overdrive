@@ -203,7 +203,8 @@ func linkExecutable(executable string, directory string) (string, error) {
 	if _, err := io.Copy(digest, source); err != nil {
 		return "", err
 	}
-	name := hostNamePrefix + hex.EncodeToString(digest.Sum(nil))[:hostNameDigestLength]
+	// Windows runs only a name that keeps the extension.
+	name := hostNamePrefix + hex.EncodeToString(digest.Sum(nil))[:hostNameDigestLength] + filepath.Ext(resolved)
 	target := filepath.Join(directory, name)
 
 	if err := os.MkdirAll(directory, privateDirectoryMode); err != nil {

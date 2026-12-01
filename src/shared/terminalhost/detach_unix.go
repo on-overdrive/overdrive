@@ -14,3 +14,7 @@ const supported = true
 func detach(command *exec.Cmd) {
 	command.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
 }
+
+// closesOnExit is false: the output ends once every process of the terminal
+// let it go.
+const closesOnExit = false

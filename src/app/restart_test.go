@@ -3,6 +3,7 @@ package app
 import (
 	"encoding/base64"
 	"os"
+	"path/filepath"
 	"runtime"
 	"strings"
 	"testing"
@@ -36,7 +37,7 @@ func startEchoAgent(t *testing.T, application *services) (string, string) {
 	err = application.Agents.SaveCustomAgents([]domain.CustomAgentDefinition{{
 		Identifier:  "echo",
 		DisplayName: "Echo",
-		Command:     []string{"/bin/sh", "-c", `echo "agent ready"; read line; echo "got $line"; sleep 1`},
+		Command:     echoAgentCommand(),
 	}})
 	if err != nil {
 		t.Fatal(err)
@@ -51,21 +52,28 @@ func startEchoAgent(t *testing.T, application *services) (string, string) {
 	return task.ID, domain.AgentTerminalID(task.ID)
 }
 
+func echoAgentCommand() []string {
+	if runtime.GOOS == "windows" {
+		return []string{"powershell.exe", "-NoLogo", "-NoProfile", "-Command",
+			`Write-Output "agent ready"; $line = Read-Host; Write-Output "got $line"; Start-Sleep 1`}
+	}
+	return []string{"/bin/sh", "-c", `echo "agent ready"; read line; echo "got $line"; sleep 1`}
+}
+
 // TestAgentsSurviveARestartIntoAnUpdate runs two applications one after the
 // other over the same data, as an update does.
 func TestAgentsSurviveARestartIntoAnUpdate(t *testing.T) {
-	if runtime.GOOS == "windows" {
-		t.Skip("the terminals stay in the application on Windows")
-	}
 	// Next to the test binary, which the host is linked from.
 	executable, err := os.Executable()
 	if err != nil {
 		t.Fatal(err)
 	}
-	root, err := os.MkdirTemp(".", ".restart-test-*")
+	root, err := os.MkdirTemp(filepath.Dir(executable), ".restart-test-*")
 	if err != nil {
 		t.Fatal(err)
 	}
+	// Windows refuses to remove the link while the test binary runs: the
+	// directory of the binary goes with it.
 	t.Cleanup(func() { _ = os.RemoveAll(root) })
 	paths, err := applicationpaths.ResolveAt(root)
 	if err != nil {
@@ -145,7 +153,8 @@ func TestAgentsSurviveARestartIntoAnUpdate(t *testing.T) {
 	if status := after.orchestrator.AgentStatuses(task)[agentTerminal]; status != domain.TaskStatusCompleted {
 		t.Fatalf("status %q, want the turn completed during the restart", status)
 	}
-	if err := after.Terminals.Write(agentTerminal, "hello\n"); err != nil {
+	// A terminal sends Enter as a carriage return.
+	if err := after.Terminals.Write(agentTerminal, "hello\r"); err != nil {
 		t.Fatal(err)
 	}
 	waitUntil(t, "the answer of the agent", shows(after, agentTerminal, "got hello"))

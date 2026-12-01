@@ -86,15 +86,33 @@ func (Local) Spawn(specification Specification) (Process, error) {
 		terminal.Close()
 		return nil, fmt.Errorf("starting %s: %w", specification.Program, err)
 	}
-	return &localProcess{terminal: terminal, command: command}, nil
+	process := &localProcess{terminal: terminal, command: command, waited: make(chan struct{})}
+	go process.await()
+	return process, nil
 }
 
 type localProcess struct {
 	terminal pty.Pty
 	command  *pty.Cmd
+	// waited closes once the process exited, with its code set.
+	waited   chan struct{}
+	exitCode int
 
 	mutex  sync.Mutex
 	exited bool
+	// A pseudo console must be closed only once.
+	closing sync.Once
+}
+
+func (process *localProcess) await() {
+	process.exitCode = exitCodeOf(process.command.Wait())
+	process.mutex.Lock()
+	process.exited = true
+	process.mutex.Unlock()
+	close(process.waited)
+	if closesOnExit {
+		process.closeTerminal()
+	}
 }
 
 func (process *localProcess) Read(buffer []byte) (int, error) {
@@ -115,11 +133,8 @@ func (process *localProcess) ForegroundArguments() []string {
 }
 
 func (process *localProcess) Wait() int {
-	code := exitCodeOf(process.command.Wait())
-	process.mutex.Lock()
-	process.exited = true
-	process.mutex.Unlock()
-	return code
+	<-process.waited
+	return process.exitCode
 }
 
 func (process *localProcess) Close() {
@@ -129,7 +144,11 @@ func (process *localProcess) Close() {
 	if !exited && process.command.Process != nil {
 		_ = process.command.Process.Kill()
 	}
-	_ = process.terminal.Close()
+	process.closeTerminal()
+}
+
+func (process *localProcess) closeTerminal() {
+	process.closing.Do(func() { _ = process.terminal.Close() })
 }
 
 func exitCodeOf(err error) int {
