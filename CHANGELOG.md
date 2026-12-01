@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- A task whose worktree was removed by another tool says so, and a button
+  checks its branch out again at the same place, so its terminals and agents
+  find their folder.
+
+### Fixed
+
+- The changes panel shows a readable message instead of raw JSON when the
+  changes cannot be read.
+
 ## [0.5.10] - 2026-12-01
 
 ### Added
