@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The commit tab previews a changed image, before and after, side by side.
+
+### Fixed
+
+- The forecast of the Claude plan limits no longer takes a share that falls
+  back a point, from rounding, for a reset that used the whole share at once.
+- The forecast places the usage made while Overdrive saw no sample when it
+  really happened: along the Claude Code sessions of this computer, run by
+  Overdrive or not, or spread over the pause when it came from claude.ai or
+  another computer, instead of a sudden burst that announced the limit too
+  early.
+
 ## [0.5.9] - 2026-12-01
 
 ### Added
