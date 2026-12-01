@@ -88,7 +88,8 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
       display: flex;
       flex-direction: column;
       min-height: 0;
-      border-top: 1px solid var(--color-border);
+      overflow: hidden;
+      border-radius: var(--radius-lg);
       background: var(--color-background);
     }
     header {
