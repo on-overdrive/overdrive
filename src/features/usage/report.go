@@ -62,9 +62,13 @@ func (tracker *Tracker) Report(window string) (WindowReport, error) {
 		ResetsAt:       current.ResetsAt,
 		Points:         []WindowPoint{},
 	}
-	// The whole history teaches the usual pace; the window shows its own.
+	// The recent history teaches the usual pace; the window shows its own.
+	learnsFrom := now.Add(-learningSpan)
 	readings := make([]reading, 0, len(samples))
 	for _, sample := range samples {
+		if sample.At.Before(learnsFrom) {
+			continue
+		}
 		percentage := sample.FiveHour
 		if window == WindowSevenDay {
 			percentage = sample.SevenDay
@@ -74,9 +78,18 @@ func (tracker *Tracker) Report(window string) (WindowReport, error) {
 			report.Points = append(report.Points, WindowPoint{At: sample.At, Percentage: percentage})
 		}
 	}
-	report.Projection = project(readings, startsAt, current.ResetsAt, now, forecastSettingsOf[window])
+	// One reading of the transcripts gives the tokens of the window and the
+	// activity over the history learnt from.
+	var activity *localActivity
 	if tracker.projectsDirectory != "" {
-		report.Tokens = countTokens(tracker.projectsDirectory, startsAt)
+		since := startsAt
+		if len(readings) > 0 && readings[0].at.Before(since) {
+			since = readings[0].at
+		}
+		answers := readAnswers(tracker.projectsDirectory, since)
+		activity = &localActivity{answers: answers}
+		report.Tokens = tokensSince(answers, startsAt)
 	}
+	report.Projection = project(readings, activity, startsAt, current.ResetsAt, now, forecastSettingsOf[window])
 	return report, nil
 }

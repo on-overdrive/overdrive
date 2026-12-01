@@ -6,6 +6,8 @@ import (
 	"strconv"
 	"testing"
 	"time"
+
+	"github.com/overdrive-app/overdrive/src/domain"
 )
 
 // steadyReadings samples a usage of rate points an hour, every five
@@ -28,7 +30,7 @@ func TestProjectFindsWhenASteadyPaceReachesTheLimit(t *testing.T) {
 	now := start.Add(2 * time.Hour)
 	// Twenty points an hour since the start: the limit falls at the reset.
 	readings := steadyReadings(start.Add(5*time.Minute), now, 5.0/3, 20)
-	projection := project(readings, start, reset, now, forecastSettingsOf[WindowFiveHour])
+	projection := project(readings, nil, start, reset, now, forecastSettingsOf[WindowFiveHour])
 	if projection == nil || projection.LimitAt == nil {
 		t.Fatalf("projection = %+v, want a limit", projection)
 	}
@@ -42,12 +44,12 @@ func TestProjectFindsWhenASteadyPaceReachesTheLimit(t *testing.T) {
 		t.Fatalf("path from %+v to %+v", path[0], path[len(path)-1])
 	}
 
-	slow := project(steadyReadings(start.Add(5*time.Minute), now, 5.0/12, 5), start, reset, now, forecastSettingsOf[WindowFiveHour])
+	slow := project(steadyReadings(start.Add(5*time.Minute), now, 5.0/12, 5), nil, start, reset, now, forecastSettingsOf[WindowFiveHour])
 	if slow.LimitAt != nil || !near(slow.PercentageAtReset, 25, 0.5) {
 		t.Fatalf("slow projection = %+v, want 25%% at the reset", slow.PercentageAtReset)
 	}
 
-	if project(nil, start, reset, now, forecastSettingsOf[WindowFiveHour]) != nil {
+	if project(nil, nil, start, reset, now, forecastSettingsOf[WindowFiveHour]) != nil {
 		t.Fatal("a window without readings has a projection")
 	}
 }
@@ -58,7 +60,7 @@ func TestProjectSlowsDownAfterABurst(t *testing.T) {
 	// Forty points in the first hour, then nothing for an hour.
 	readings := steadyReadings(start.Add(5*time.Minute), start.Add(time.Hour), 40.0/12, 40)
 	now := start.Add(2 * time.Hour)
-	projection := project(readings, start, reset, now, forecastSettingsOf[WindowFiveHour])
+	projection := project(readings, nil, start, reset, now, forecastSettingsOf[WindowFiveHour])
 	// A line through the window would reach the limit; the pause tells it slowed.
 	if projection.LimitAt != nil || projection.RatePerHour > 10 {
 		t.Fatalf("projection after a pause = %+v", projection)
@@ -78,7 +80,7 @@ func TestProjectFollowsTheHoursOfTheDay(t *testing.T) {
 		level += 18
 	}
 	now := readings[len(readings)-1].at // 18:00 on the fourth day, 72 points used
-	projection := project(readings, start, reset, now, forecastSettingsOf[WindowSevenDay])
+	projection := project(readings, nil, start, reset, now, forecastSettingsOf[WindowSevenDay])
 
 	// A line at two points an hour would reach the limit the next morning;
 	// three more working days add 54 points, before the reset at 9:00.
@@ -98,7 +100,7 @@ func TestProjectFollowsTheHoursOfTheDay(t *testing.T) {
 
 func TestAppendSampleSkipsRepeatsAndForgetsOldSamples(t *testing.T) {
 	now := time.Now()
-	samples, _ := appendSample(nil, Sample{At: now.Add(-9 * 24 * time.Hour), FiveHour: 1})
+	samples, _ := appendSample(nil, Sample{At: now.Add(-historyRetention - time.Hour), FiveHour: 1})
 	samples, added := appendSample(samples, Sample{At: now, FiveHour: 2})
 	if !added || len(samples) != 1 {
 		t.Fatalf("samples = %+v, want the old one forgotten", samples)
@@ -122,8 +124,88 @@ func TestCountTokensAddsEachAnswerOnce(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(project, "session.jsonl"), []byte(content), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	tokens := countTokens(directory, since)
+	tokens := tokensSince(readAnswers(directory, since), since)
 	if tokens.Output != 120 || tokens.Input != 20 || tokens.Total != 20+120+200+2000 {
 		t.Fatalf("tokens = %+v", tokens)
+	}
+}
+
+func TestSegmentsTakeASmallDropForRounding(t *testing.T) {
+	start := time.Date(2026, 11, 29, 19, 0, 0, 0, time.UTC)
+	readings := []reading{
+		{at: start, percentage: 44},
+		{at: start.Add(time.Minute), percentage: 43},
+		{at: start.Add(2 * time.Minute), percentage: 44},
+		{at: start.Add(3 * time.Minute), percentage: 2},
+	}
+	used := 0.0
+	for _, each := range segmentsOf(readings, nil, start.Add(3*time.Minute)) {
+		used += each.used
+	}
+	// One point back after the rounding, then two in the new window.
+	if used != 3 {
+		t.Fatalf("used = %v, want 3", used)
+	}
+}
+
+func TestSegmentsPlaceTheUsageOfAPause(t *testing.T) {
+	night := time.Date(2026, 11, 30, 23, 0, 0, 0, time.UTC)
+	morning := night.Add(10 * time.Hour)
+	readings := []reading{{at: night, percentage: 53}, {at: morning, percentage: 56}}
+	usedDuring := func(segments []segment, from time.Time, to time.Time) float64 {
+		used := 0.0
+		for _, each := range segments {
+			if !each.from.Before(from) && !each.to.After(to) {
+				used += each.used
+			}
+		}
+		return used
+	}
+
+	// Nothing ran here: the three points came from elsewhere, at any time.
+	elsewhere := segmentsOf(readings, &localActivity{}, morning)
+	if len(elsewhere) != 1 || elsewhere[0].used != 3 || !elsewhere[0].from.Equal(night) {
+		t.Fatalf("segments = %+v, want the usage spread over the night", elsewhere)
+	}
+
+	// Claude Code worked here at 2:00: the usage follows it.
+	working := night.Add(3*time.Hour + 5*time.Minute)
+	local := segmentsOf(readings, &localActivity{answers: []answer{{at: working, usage: Tokens{Output: 500}}}}, morning)
+	if got := usedDuring(local, working.Add(-activityGap), working.Add(activityGap)); got != 3 {
+		t.Fatalf("%v points used around the local work, want 3", got)
+	}
+
+	// Without transcripts, the usage is taken just before the second sample.
+	unknown := segmentsOf(readings, nil, morning)
+	if got := usedDuring(unknown, morning.Add(-activityGap), morning); got != 3 {
+		t.Fatalf("%v points used before the morning sample, want 3", got)
+	}
+}
+
+func TestReportLearnsFromTheRecentHistoryOnly(t *testing.T) {
+	now := time.Date(2026, 12, 1, 12, 0, 0, 0, time.UTC)
+	tracker := NewTracker(discardingPublisher{}, nil, "")
+	tracker.now = func() time.Time { return now }
+	tracker.account = Account{FiveHour: &domain.UsageWindow{UsedPercentage: 20, ResetsAt: now.Add(3 * time.Hour)}}
+	// Weeks ago, forty points an hour from noon on; lately, ten points an
+	// hour since 10:00. Only the recent history is learnt from.
+	for day := 30; day > 9; day-- {
+		noon := now.Add(-time.Duration(day) * 24 * time.Hour)
+		tracker.history = append(tracker.history, Sample{At: noon})
+		for minute := 5; minute <= 150; minute += 5 {
+			tracker.history = append(tracker.history, Sample{At: noon.Add(time.Duration(minute) * time.Minute), FiveHour: float64(minute) * 40 / 60})
+		}
+	}
+	for minute := 5; minute <= 120; minute += 5 {
+		tracker.history = append(tracker.history, Sample{At: now.Add(time.Duration(minute-120) * time.Minute), FiveHour: float64(minute) * 10 / 60})
+	}
+	report, err := tracker.Report(WindowFiveHour)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Ten points an hour for the three hours left; the old habit would add
+	// more than twenty.
+	if report.Projection == nil || !near(report.Projection.PercentageAtReset, 50, 2) {
+		t.Fatalf("projection = %+v, want 50%% at the reset", report.Projection)
 	}
 }

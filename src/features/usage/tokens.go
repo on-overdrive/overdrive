@@ -37,27 +37,31 @@ type transcriptEntry struct {
 	} `json:"message"`
 }
 
-// countTokens reads the transcripts changed since the start of a window and
-// adds up the usage of the answers given in it. An answer written on several
-// lines counts once.
-func countTokens(projectsDirectory string, since time.Time) Tokens {
-	tokens := Tokens{}
+// answer is the usage of one answer of Claude Code.
+type answer struct {
+	at    time.Time
+	usage Tokens
+}
+
+// readAnswers reads the transcripts changed since a moment and returns the
+// answers given since then. An answer written on several lines counts once.
+func readAnswers(projectsDirectory string, since time.Time) []answer {
+	answers := []answer{}
 	files, _ := filepath.Glob(filepath.Join(projectsDirectory, "*", "*.jsonl"))
 	seen := map[string]bool{}
 	for _, file := range files {
 		if info, err := os.Stat(file); err != nil || info.ModTime().Before(since) {
 			continue
 		}
-		readTranscript(file, since, seen, &tokens)
+		answers = readTranscript(file, since, seen, answers)
 	}
-	tokens.Total = tokens.Input + tokens.Output + tokens.CacheCreation + tokens.CacheRead
-	return tokens
+	return answers
 }
 
-func readTranscript(file string, since time.Time, seen map[string]bool, tokens *Tokens) {
+func readTranscript(file string, since time.Time, seen map[string]bool, answers []answer) []answer {
 	handle, err := os.Open(file)
 	if err != nil {
-		return
+		return answers
 	}
 	defer handle.Close()
 	scanner := bufio.NewScanner(handle)
@@ -77,9 +81,46 @@ func readTranscript(file string, since time.Time, seen map[string]bool, tokens *
 		}
 		seen[key] = true
 		usage := entry.Message.Usage
-		tokens.Input += usage.InputTokens
-		tokens.Output += usage.OutputTokens
-		tokens.CacheCreation += usage.CacheCreationTokens
-		tokens.CacheRead += usage.CacheReadTokens
+		answers = append(answers, answer{at: entry.Timestamp, usage: Tokens{
+			Input:         usage.InputTokens,
+			Output:        usage.OutputTokens,
+			CacheCreation: usage.CacheCreationTokens,
+			CacheRead:     usage.CacheReadTokens,
+		}})
 	}
+	return answers
+}
+
+// tokensSince adds up the usage of the answers given since a moment.
+func tokensSince(answers []answer, since time.Time) Tokens {
+	tokens := Tokens{}
+	for _, each := range answers {
+		if each.at.Before(since) {
+			continue
+		}
+		tokens.Input += each.usage.Input
+		tokens.Output += each.usage.Output
+		tokens.CacheCreation += each.usage.CacheCreation
+		tokens.CacheRead += each.usage.CacheRead
+	}
+	tokens.Total = tokens.Input + tokens.Output + tokens.CacheCreation + tokens.CacheRead
+	return tokens
+}
+
+// localActivity is when Claude Code worked on this computer, from its
+// transcripts, whether Overdrive ran it or not.
+type localActivity struct {
+	answers []answer
+}
+
+// between weighs the work done in a span: each answer counts for what it
+// wrote, and at least one token so that a short answer still counts.
+func (activity *localActivity) between(from time.Time, to time.Time) float64 {
+	weight := 0.0
+	for _, each := range activity.answers {
+		if !each.at.Before(from) && each.at.Before(to) {
+			weight += float64(each.usage.Output + 1)
+		}
+	}
+	return weight
 }

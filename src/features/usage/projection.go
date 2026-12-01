@@ -39,10 +39,12 @@ var forecastSettingsOf = map[string]forecastSettings{
 }
 
 const (
-	// activityGap is the longest pause between two samples of a steady usage.
-	// Samples come only while Claude Code runs, so a longer pause was idle,
-	// and what it used was used just before the next sample.
+	// activityGap is the longest pause between two samples of a steady usage;
+	// it also slices a longer pause to place its usage.
 	activityGap = 15 * time.Minute
+	// learningSpan is the history the projection learns from: a little more
+	// than the seven day window, so that old habits stop weighing.
+	learningSpan = 8 * 24 * time.Hour
 	// profileSpan is the history needed to learn the usual pace of each hour.
 	profileSpan = 24 * time.Hour
 	// profilePrior is the observed time an hour of the day needs before its
@@ -50,6 +52,9 @@ const (
 	profilePrior = time.Hour
 	// forecastSteps divides the time to the reset.
 	forecastSteps = 120
+	// resetDrop is the smallest drop of the share taken for a reset: Claude
+	// Code rounds the share, which can fall back a point within a window.
+	resetDrop = 5
 )
 
 // reading is the share of a window used at a moment.
@@ -68,9 +73,10 @@ type segment struct {
 func (each segment) hours() float64 { return each.to.Sub(each.from).Hours() }
 
 // project tells where a window is heading, from the readings of its usage
-// over the whole history; those of the window are after startsAt. Nil when
-// the window has no reading yet.
-func project(readings []reading, startsAt time.Time, resetsAt time.Time, now time.Time, settings forecastSettings) *Projection {
+// over the whole history; those of the window are after startsAt. The local
+// activity, nil when unknown, tells when the usage between two distant
+// readings happened. Nil when the window has no reading yet.
+func project(readings []reading, activity *localActivity, startsAt time.Time, resetsAt time.Time, now time.Time, settings forecastSettings) *Projection {
 	if !resetsAt.After(now) {
 		return nil
 	}
@@ -80,7 +86,7 @@ func project(readings []reading, startsAt time.Time, resetsAt time.Time, now tim
 		return nil
 	}
 
-	segments := segmentsOf(readings, now)
+	segments := segmentsOf(readings, activity, now)
 	recent := recentPace(segments, now, settings.recentHalfLife)
 	usual := usualPaceOf(segments)
 
@@ -122,20 +128,26 @@ func withWindowStart(readings []reading, startsAt time.Time, now time.Time) []re
 }
 
 // segmentsOf turns the readings into what was used between them, then the
-// idle time until now. A drop is a reset: what was used is the new share.
-func segmentsOf(readings []reading, now time.Time) []segment {
+// idle time until now. A large drop is a reset: what was used is the new
+// share; a small one is rounding, and nothing was used.
+//
+// Samples come only while a Claude Code session of Overdrive reports its
+// status line, so a longer pause hides when its usage happened: see
+// spreadOverGap.
+func segmentsOf(readings []reading, activity *localActivity, now time.Time) []segment {
 	segments := []segment{}
 	for position := 1; position < len(readings); position++ {
 		previous, current := readings[position-1], readings[position]
 		used := current.percentage - previous.percentage
-		if used < 0 {
+		if used <= -resetDrop {
 			used = current.percentage
+		} else if used < 0 {
+			used = 0
 		}
-		if current.at.Sub(previous.at) > activityGap {
-			resumedAt := current.at.Add(-activityGap)
-			segments = append(segments, segment{from: previous.at, to: resumedAt})
-			segments = append(segments, segment{from: resumedAt, to: current.at, used: used})
-		} else if current.at.After(previous.at) {
+		switch {
+		case current.at.Sub(previous.at) > activityGap && used > 0:
+			segments = append(segments, spreadOverGap(previous.at, current.at, used, activity)...)
+		case current.at.After(previous.at):
 			segments = append(segments, segment{from: previous.at, to: current.at, used: used})
 		}
 	}
@@ -143,6 +155,41 @@ func segmentsOf(readings []reading, now time.Time) []segment {
 		segments = append(segments, segment{from: last.at, to: now})
 	}
 	return segments
+}
+
+// spreadOverGap places what was used during a pause between two samples.
+//
+// The Claude Code transcripts of this computer tell when it worked, inside
+// Overdrive or not: the usage follows their answers, slice by slice. When
+// they show nothing, the usage came from elsewhere, claude.ai or another
+// computer, at an unknown time: it is spread evenly, so that it counts in
+// the usual pace without faking a recent burst. Without transcripts, the
+// usage is taken to have happened just before the second sample.
+func spreadOverGap(from time.Time, to time.Time, used float64, activity *localActivity) []segment {
+	if activity == nil {
+		resumedAt := to.Add(-activityGap)
+		return []segment{{from: from, to: resumedAt}, {from: resumedAt, to: to, used: used}}
+	}
+	slices := []segment{}
+	weights := []float64{}
+	total := 0.0
+	for cursor := from; cursor.Before(to); cursor = cursor.Add(activityGap) {
+		next := cursor.Add(activityGap)
+		if next.After(to) {
+			next = to
+		}
+		weight := activity.between(cursor, next)
+		slices = append(slices, segment{from: cursor, to: next})
+		weights = append(weights, weight)
+		total += weight
+	}
+	if total == 0 {
+		return []segment{{from: from, to: to, used: used}}
+	}
+	for position := range slices {
+		slices[position].used = used * weights[position] / total
+	}
+	return slices
 }
 
 // recentPace is the share used per hour, each segment weighing less as it

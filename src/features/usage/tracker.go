@@ -61,9 +61,11 @@ func (tracker *Tracker) RecordStatusLine(taskID string, agentID string, payload 
 		sample := Sample{At: usage.UpdatedAt}
 		if usage.FiveHour != nil {
 			sample.FiveHour = usage.FiveHour.UsedPercentage
+			sample.FiveHourResetsAt = usage.FiveHour.ResetsAt
 		}
 		if usage.SevenDay != nil {
 			sample.SevenDay = usage.SevenDay.UsedPercentage
+			sample.SevenDayResetsAt = usage.SevenDay.ResetsAt
 		}
 		if next, added := appendSample(tracker.history, sample); added {
 			tracker.history = next
