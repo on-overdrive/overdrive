@@ -2,6 +2,7 @@ import { effect, inject, Injectable, signal } from '@angular/core';
 import type { DiffChangedEvent, FileChange, Task } from '@backend/domain';
 import { Service as DiffsService, type ImageVersions } from '@backend/features/diffs';
 import { inDesktopHost } from '@core/runtime/desktop-host';
+import { readFailure } from '@core/runtime/failure';
 import { onRuntimeEvent } from '@core/runtime/runtime-events';
 import { ProjectsStore } from './projects-store';
 import { TasksStore } from './tasks-store';
@@ -54,7 +55,7 @@ export class WorktreeChangesStore {
       this.unstaged.set(unstaged ?? []);
       this.error.set('');
     } catch (error) {
-      this.error.set(error instanceof Error ? error.message : String(error));
+      this.error.set(readFailure(error).message);
     } finally {
       this.loading.set(false);
     }
