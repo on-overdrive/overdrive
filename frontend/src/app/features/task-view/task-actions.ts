@@ -1,5 +1,4 @@
-import { Component, computed, inject, input } from '@angular/core';
-import { Browser } from '@wailsio/runtime';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { TaskStatus, type Task } from '@backend/domain';
 import { JiraStore } from '@core/integrations/jira-store';
 import { ToastStore } from '@core/notifications/toast-store';
@@ -8,23 +7,27 @@ import { TasksStore } from '@core/workspace/tasks-store';
 import { issueKeyOf } from '@features/tasks/branch-naming';
 import { IconButton } from '@shared/icon-button';
 import { ContextUsage } from './context-usage';
+import { JiraIssueDialog } from './jira-issue-dialog';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 /** The controls of the task on screen, at the end of its tab bar. */
 @Component({
   selector: 'app-task-actions',
-  imports: [TranslatePipe, IconButton, ContextUsage],
+  imports: [TranslatePipe, IconButton, ContextUsage, JiraIssueDialog],
   template: `
     <app-context-usage [taskId]="task().id" />
     @if (issueKey(); as key) {
       <button
         type="button"
         class="issue"
-        [title]="'Open {key} in Jira' | t: { key }"
-        (click)="openIssue(key)"
+        [title]="'Preview {key}' | t: { key }"
+        (click)="previewedIssue.set(key)"
       >
         {{ key }}
       </button>
+    }
+    @if (previewedIssue(); as key) {
+      <app-jira-issue-dialog [key]="key" (closed)="previewedIssue.set(undefined)" />
     }
     @if (agentActive()) {
       <app-icon-button icon="stop" label="Stop the agent" (pressed)="stop()" />
@@ -75,6 +78,7 @@ export class TaskActions {
   private readonly tasks = inject(TasksStore);
   private readonly toasts = inject(ToastStore);
   protected readonly selection = inject(SelectionStore);
+  protected readonly previewedIssue = signal<string | undefined>(undefined);
 
   protected readonly agentActive = computed(() =>
     [
@@ -90,9 +94,5 @@ export class TaskActions {
     } catch (error) {
       this.toasts.showFailure(error);
     }
-  }
-
-  protected openIssue(key: string): void {
-    void Browser.OpenURL(this.jira.issueUrl(key));
   }
 }

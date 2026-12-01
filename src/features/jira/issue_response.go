@@ -66,11 +66,7 @@ func (response issueResponse) issue(siteURL string) Issue {
 	}
 	issue.Comments = []Comment{}
 	if fields.Comment != nil {
-		comments := fields.Comment.Comments
-		if len(comments) > latestCommentCount {
-			comments = comments[len(comments)-latestCommentCount:]
-		}
-		for _, comment := range comments {
+		for _, comment := range fields.Comment.Comments {
 			author := ""
 			if comment.Author != nil {
 				author = comment.Author.DisplayName
@@ -106,7 +102,11 @@ func brief(issue Issue) string {
 	}
 	if len(issue.Comments) > 0 {
 		builder.WriteString("\n## Latest comments\n")
-		for _, comment := range issue.Comments {
+		comments := issue.Comments
+		if len(comments) > latestCommentCount {
+			comments = comments[len(comments)-latestCommentCount:]
+		}
+		for _, comment := range comments {
 			fmt.Fprintf(&builder, "\n**%s** (%s):\n%s\n", comment.Author, comment.Created, strings.TrimSpace(comment.Body))
 		}
 	}

@@ -728,4 +728,12 @@ export const SPANISH: Record<string, string> = {
   'Recreating…': 'Recreando…',
   'Recreate the worktree': 'Recrear el worktree',
   'Worktree recreated': 'Worktree recreado',
+  'Preview {key}': 'Vista previa de {key}',
+  Unassigned: 'Sin asignar',
+  Description: 'Descripción',
+  'No description': 'Sin descripción',
+  Comments: 'Comentarios',
+  'No comments': 'Sin comentarios',
+  'Loading {key}…': 'Cargando {key}…',
+  'Open in Jira': 'Abrir en Jira',
 };

@@ -700,4 +700,12 @@ export const CHINESE: Record<string, string> = {
   'Recreating…': '正在重新创建…',
   'Recreate the worktree': '重新创建 worktree',
   'Worktree recreated': 'worktree 已重新创建',
+  'Preview {key}': '预览 {key}',
+  Unassigned: '未分配',
+  Description: '描述',
+  'No description': '无描述',
+  Comments: '评论',
+  'No comments': '无评论',
+  'Loading {key}…': '正在加载 {key}…',
+  'Open in Jira': '在 Jira 中打开',
 };

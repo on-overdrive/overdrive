@@ -804,4 +804,12 @@ export const FRENCH: Record<string, string> = {
   'Recreating…': 'Recréation…',
   'Recreate the worktree': 'Recréer le worktree',
   'Worktree recreated': 'Worktree recréé',
+  'Preview {key}': 'Aperçu de {key}',
+  Unassigned: 'Non assigné',
+  Description: 'Description',
+  'No description': 'Aucune description',
+  Comments: 'Commentaires',
+  'No comments': 'Aucun commentaire',
+  'Loading {key}…': 'Chargement de {key}…',
+  'Open in Jira': 'Ouvrir dans Jira',
 };

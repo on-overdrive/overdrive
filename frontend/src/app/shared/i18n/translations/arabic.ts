@@ -709,4 +709,12 @@ export const ARABIC: Record<string, string> = {
   'Recreating…': 'جارٍ إعادة الإنشاء…',
   'Recreate the worktree': 'إعادة إنشاء شجرة العمل',
   'Worktree recreated': 'تمت إعادة إنشاء شجرة العمل',
+  'Preview {key}': 'معاينة {key}',
+  Unassigned: 'غير مُسنَد',
+  Description: 'الوصف',
+  'No description': 'لا يوجد وصف',
+  Comments: 'التعليقات',
+  'No comments': 'لا توجد تعليقات',
+  'Loading {key}…': 'جارٍ تحميل {key}…',
+  'Open in Jira': 'فتح في Jira',
 };
