@@ -163,6 +163,43 @@ func TestRemoveIgnoresCopiedSharedFilesButKeepsRealChanges(t *testing.T) {
 	}
 }
 
+func TestRemoveFinishesAWorktreeLeftHalfRemoved(t *testing.T) {
+	repository := gittest.NewRepository(t)
+	manager := NewManager()
+	ctx := context.Background()
+	worktree, err := manager.Create(ctx, CreateRequest{
+		RepositoryPath: repository, BaseBranch: "main", Directory: t.TempDir(),
+		Title: "Half removed", StartPoint: StartPoint{Kind: StartPointKindBase},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	// What git leaves when a process keeps it from removing the folder.
+	gittest.Run(t, repository, "worktree", "remove", "--force", worktree.Path)
+	if err := os.Mkdir(worktree.Path, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	gittest.WriteFile(t, worktree.Path, "build.log", "left\n")
+	request := RemoveRequest{
+		RepositoryPath: repository, WorktreePath: worktree.Path,
+		Branch: worktree.Branch, BaseBranch: "main", DeleteBranch: true,
+	}
+
+	if err := manager.Remove(ctx, request); !failures.Is(err, failures.KindConflict) {
+		t.Fatalf("Remove() of a folder holding files = %v, want a conflict", err)
+	}
+	request.Force = true
+	if err := manager.Remove(ctx, request); err != nil {
+		t.Fatalf("Remove() forced = %v", err)
+	}
+	if _, err := os.Stat(worktree.Path); !os.IsNotExist(err) {
+		t.Fatalf("the folder is left: %v", err)
+	}
+	if branches := gittest.Run(t, repository, "branch", "--list", worktree.Branch); strings.TrimSpace(branches) != "" {
+		t.Fatalf("branch %s is left", worktree.Branch)
+	}
+}
+
 func TestCurrentBranchFollowsTheCheckout(t *testing.T) {
 	repository := gittest.NewRepository(t)
 	gittest.Run(t, repository, "switch", "--create", "feat/plugins")

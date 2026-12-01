@@ -8,12 +8,17 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/overdrive-app/overdrive/src/shared/failures"
 	"github.com/overdrive-app/overdrive/src/shared/gitcommand"
 )
 
-const worktreesDirectorySuffix = ".worktrees"
+const (
+	worktreesDirectorySuffix = ".worktrees"
+	leftoverAttempts         = 20
+	leftoverInterval         = 100 * time.Millisecond
+)
 
 // Manager creates and removes worktrees. The tasks feature drives it.
 type Manager struct{}
@@ -109,13 +114,38 @@ func explainCheckout(branch string, err error) error {
 
 // gitFailure adds to the message what git said, so the cause shows.
 func gitFailure(message string, err error) error {
+	return gitFailureOfKind(failures.KindGitFailed, message, err)
+}
+
+func gitFailureOfKind(kind failures.Kind, message string, err error) error {
 	var commandError *gitcommand.CommandError
 	if errors.As(err, &commandError) {
 		if reason := commandError.Reason(); reason != "" {
 			message += ": " + reason
 		}
 	}
-	return failures.Wrap(failures.KindGitFailed, message, err)
+	return failures.Wrap(kind, message, err)
+}
+
+// removeLeftover removes the folder of a worktree git no longer knows, with
+// its content only when forced, waiting a little for the processes just
+// stopped to let it go.
+func removeLeftover(worktreePath string, force bool) error {
+	remove := os.Remove
+	if force {
+		remove = os.RemoveAll
+	}
+	var err error
+	for attempt := 0; attempt < leftoverAttempts; attempt++ {
+		if _, statError := os.Stat(worktreePath); errors.Is(statError, os.ErrNotExist) {
+			return nil
+		}
+		if err = remove(worktreePath); err == nil {
+			return nil
+		}
+		time.Sleep(leftoverInterval)
+	}
+	return err
 }
 
 func remoteBranchExists(ctx context.Context, runner *gitcommand.Runner, branch string) bool {
@@ -198,14 +228,19 @@ func (manager *Manager) Remove(ctx context.Context, request RemoveRequest) error
 		}
 	}
 
-	if _, err := os.Stat(request.WorktreePath); err == nil {
+	if _, err := os.Stat(request.WorktreePath); err == nil && !manager.Missing(request.WorktreePath) {
 		arguments := []string{"worktree", "remove", request.WorktreePath}
 		if request.Force || onlySharedFilesChanged(ctx, request.WorktreePath, request.SharedFiles) {
 			arguments = []string{"worktree", "remove", "--force", request.WorktreePath}
 		}
-		if _, err := runner.Run(ctx, arguments...); err != nil {
-			return failures.Wrap(failures.KindConflict, "the worktree has uncommitted changes", err)
+		if _, err := runner.Run(ctx, arguments...); err != nil && !manager.Missing(request.WorktreePath) {
+			return gitFailureOfKind(failures.KindConflict, "could not remove the worktree", err)
 		}
+	}
+	// Git leaves the folder when a process still works in it, as Windows
+	// forbids removing it then; another tool may also have left it.
+	if err := removeLeftover(request.WorktreePath, request.Force); err != nil {
+		return failures.Wrap(failures.KindConflict, "could not remove "+request.WorktreePath+": "+err.Error(), err)
 	}
 	_, _ = runner.Run(ctx, "worktree", "prune")
 
