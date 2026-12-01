@@ -678,4 +678,17 @@ export const CHINESE: Record<string, string> = {
   'Up to date': '已是最新',
   'An update never interrupts a session.': '更新从不中断会话。',
   'Search a branch': '搜索分支',
+  'Listening ports': '监听端口',
+  'Port or process': '端口或进程',
+  'No port matches': '没有匹配的端口',
+  'No listening port': '没有监听的端口',
+  'Processes listening on a TCP port show here.': '监听 TCP 端口的进程会显示在这里。',
+  'Unknown process': '未知进程',
+  'PID {id}': 'PID {id}',
+  'Stop this process': '停止此进程',
+  'Stop {name}?': '停止 {name}？',
+  'Process {id} listens on port {port}. It stops at once, without saving anything.':
+    '进程 {id} 正在监听端口 {port}。它会立即停止，不保存任何内容。',
+  '{name} stopped': '{name} 已停止',
+  Ports: '端口',
 };

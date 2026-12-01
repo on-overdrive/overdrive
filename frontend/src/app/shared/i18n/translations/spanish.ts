@@ -705,4 +705,18 @@ export const SPANISH: Record<string, string> = {
   'Up to date': 'Actualizado',
   'An update never interrupts a session.': 'Una actualización nunca interrumpe una sesión.',
   'Search a branch': 'Buscar una rama',
+  'Listening ports': 'Puertos a la escucha',
+  'Port or process': 'Puerto o proceso',
+  'No port matches': 'Ningún puerto coincide',
+  'No listening port': 'Ningún puerto a la escucha',
+  'Processes listening on a TCP port show here.':
+    'Los procesos que escuchan en un puerto TCP aparecen aquí.',
+  'Unknown process': 'Proceso desconocido',
+  'PID {id}': 'PID {id}',
+  'Stop this process': 'Detener este proceso',
+  'Stop {name}?': '¿Detener {name}?',
+  'Process {id} listens on port {port}. It stops at once, without saving anything.':
+    'El proceso {id} escucha en el puerto {port}. Se detiene al instante, sin guardar nada.',
+  '{name} stopped': '{name} detenido',
+  Ports: 'Puertos',
 };

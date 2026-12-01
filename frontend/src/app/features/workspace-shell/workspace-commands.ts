@@ -79,6 +79,13 @@ export class WorkspaceCommands {
         run: () => this.panels.schedulesOpen.set(true),
       },
       {
+        identifier: 'ports.open',
+        title: 'Listening ports',
+        group: 'General',
+        icon: 'terminal',
+        run: () => this.panels.portsOpen.set(true),
+      },
+      {
         identifier: 'settings.open',
         title: 'Open the settings',
         group: 'General',

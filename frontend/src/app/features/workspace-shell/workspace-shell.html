@@ -73,6 +73,11 @@
     <app-schedules-dialog />
   }
 }
+@if (panels.portsOpen()) {
+  @defer {
+    <app-ports-dialog />
+  }
+}
 <app-context-menu />
 @if (panels.paletteOpen()) {
   @defer {

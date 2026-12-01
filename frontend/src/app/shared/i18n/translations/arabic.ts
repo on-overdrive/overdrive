@@ -687,4 +687,17 @@ export const ARABIC: Record<string, string> = {
   'Up to date': 'محدّث',
   'An update never interrupts a session.': 'التحديث لا يقاطع أي جلسة أبدًا.',
   'Search a branch': 'البحث عن فرع',
+  'Listening ports': 'المنافذ المستمعة',
+  'Port or process': 'منفذ أو عملية',
+  'No port matches': 'لا يوجد منفذ مطابق',
+  'No listening port': 'لا يوجد منفذ مستمع',
+  'Processes listening on a TCP port show here.': 'تظهر هنا العمليات التي تستمع على منفذ TCP.',
+  'Unknown process': 'عملية غير معروفة',
+  'PID {id}': 'PID {id}',
+  'Stop this process': 'إيقاف هذه العملية',
+  'Stop {name}?': 'إيقاف {name}؟',
+  'Process {id} listens on port {port}. It stops at once, without saving anything.':
+    'العملية {id} تستمع على المنفذ {port}. تتوقف فورًا دون حفظ أي شيء.',
+  '{name} stopped': 'تم إيقاف {name}',
+  Ports: 'المنافذ',
 };

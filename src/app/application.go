@@ -56,6 +56,7 @@ func Run(frontendAssets embed.FS) error {
 			application.NewService(featureServices.Scripts),
 			application.NewService(featureServices.Reviews),
 			application.NewService(featureServices.Editors),
+			application.NewService(featureServices.Ports),
 			application.NewService(featureServices.Updates),
 			application.NewService(featureServices.Schedules),
 			application.NewService(featureServices.Assistant),

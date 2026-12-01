@@ -30,6 +30,7 @@ export class PanelsStore {
   readonly paletteQuery = signal('');
   readonly settingsOpen = signal(false);
   readonly schedulesOpen = signal(false);
+  readonly portsOpen = signal(false);
   /** The pull request board covers the task area while it is open. */
   readonly boardOpen = signal(false);
   /** The settings section shown when the settings open. */

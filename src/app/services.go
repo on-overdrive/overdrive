@@ -25,6 +25,7 @@ import (
 	"github.com/overdrive-app/overdrive/src/features/layouts"
 	"github.com/overdrive-app/overdrive/src/features/notifications"
 	"github.com/overdrive-app/overdrive/src/features/plugins"
+	"github.com/overdrive-app/overdrive/src/features/ports"
 	"github.com/overdrive-app/overdrive/src/features/projects"
 	"github.com/overdrive-app/overdrive/src/features/reviews"
 	"github.com/overdrive-app/overdrive/src/features/schedules"
@@ -90,6 +91,7 @@ type services struct {
 	Scripts       *scripts.Service
 	Reviews       *reviews.Service
 	Editors       *editors.Service
+	Ports         *ports.Service
 	Updates       *updates.Service
 	Schedules     *schedules.Service
 	Assistant     *assistant.Service
@@ -225,6 +227,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		Jira:          jira.NewService(settingsRepository, secrets.NewStore(paths.Root)),
 		Scripts:       scriptService,
 		Editors:       editors.NewService(),
+		Ports:         ports.NewService(),
 		Updates:       updates.NewService(settingsRepository),
 		Assistant: assistant.NewService(
 			assistantAgents{registry: agentRegistry, options: agentsService},

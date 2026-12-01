@@ -781,4 +781,18 @@ export const FRENCH: Record<string, string> = {
   'Up to date': 'À jour',
   'An update never interrupts a session.': 'Une mise à jour n’interrompt jamais une session.',
   'Search a branch': 'Chercher une branche',
+  'Listening ports': 'Ports en écoute',
+  'Port or process': 'Port ou processus',
+  'No port matches': 'Aucun port ne correspond',
+  'No listening port': 'Aucun port en écoute',
+  'Processes listening on a TCP port show here.':
+    'Les processus qui écoutent sur un port TCP s’affichent ici.',
+  'Unknown process': 'Processus inconnu',
+  'PID {id}': 'PID {id}',
+  'Stop this process': 'Arrêter ce processus',
+  'Stop {name}?': 'Arrêter {name} ?',
+  'Process {id} listens on port {port}. It stops at once, without saving anything.':
+    'Le processus {id} écoute sur le port {port}. Il s’arrête aussitôt, sans rien enregistrer.',
+  '{name} stopped': '{name} arrêté',
+  Ports: 'Ports',
 };

@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { AgentsStore } from '@core/workspace/agents-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { UpdateStore } from '@core/updates/update-store';
+import { PanelsStore } from '@core/workspace/panels-store';
 import { UsageStore } from '@core/workspace/usage-store';
 import { LayoutsStore } from '@features/layout/layouts-store';
 import { WorkspaceActions } from '@features/projects/workspace-actions';
@@ -39,6 +40,9 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
         }}
       </button>
     }
+    <button type="button" class="ports" (click)="panels.portsOpen.set(true)">
+      {{ 'Ports' | t }}
+    </button>
     @if (updates.hint(); as hint) {
       <button type="button" class="update" (click)="updates.openDialog()">
         {{ hint | t }}
@@ -75,6 +79,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
       flex: 1;
     }
     .attention,
+    .ports,
     .scripts,
     .update {
       display: inline-flex;
@@ -92,6 +97,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
       font-weight: 600;
       cursor: pointer;
     }
+    .ports,
     .scripts {
       border: none;
       border-radius: var(--radius-sm);
@@ -100,6 +106,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
       font-size: var(--text-sm);
       cursor: pointer;
     }
+    .ports:hover,
     .scripts:hover {
       background: var(--color-hover);
       color: var(--color-text-strong);
@@ -126,6 +133,7 @@ export class StatusBar {
   protected readonly agents = inject(AgentsStore);
   protected readonly globalRuns = inject(GlobalRunsStore);
   protected readonly updates = inject(UpdateStore);
+  protected readonly panels = inject(PanelsStore);
   protected readonly attentionCount = computed(() => this.tasks.needingAttention().length);
   protected readonly attentionOpen = signal(false);
   /** What the focused agent reports, or the agent of the task that reported last. */
