@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
 )
 
@@ -129,9 +130,25 @@ func (server jenkins) listedBranchBuild(job string, branch string) (*jenkinsBuil
 	return nil, errNotFoundResponse
 }
 
-// build is the last build of the branch job of a multibranch pipeline, or of
-// the job itself when it has no branches.
-func (server jenkins) build(job string, branch string) (*Build, error) {
+// pullRequestJob names the job a multibranch pipeline builds for an open pull
+// request: while it is open, the branch job no longer builds and may be gone.
+func pullRequestJob(number int) string {
+	return "PR-" + strconv.Itoa(number)
+}
+
+// build is the last build of the open pull request of the branch, else of
+// the branch job of a multibranch pipeline, or of the job itself when it has
+// no branches. pullRequest is 0 without an open pull request.
+func (server jenkins) build(job string, branch string, pullRequest int) (*Build, error) {
+	if pullRequest > 0 {
+		last, err := server.lastBuildOf(server.jobURL(job, pullRequestJob(pullRequest)))
+		if err == nil {
+			return describeBuild(job, last, true), nil
+		}
+		if err != errNotFoundResponse {
+			return nil, err
+		}
+	}
 	branchJob := server.jobURL(job, branch)
 	var last *jenkinsBuild
 	var err error
@@ -151,6 +168,10 @@ func (server jenkins) build(job string, branch string) (*Build, error) {
 	if last == nil {
 		return &Build{Provider: ProviderJenkins, Name: "Jenkins " + job, Status: BuildNone, Summary: "never built", URL: branchJob, CanRestart: true}, nil
 	}
+	return describeBuild(job, last, restartable), nil
+}
+
+func describeBuild(job string, last *jenkinsBuild, restartable bool) *Build {
 	status := jenkinsStatus(last.Building, last.Result)
 	return &Build{
 		Provider:   ProviderJenkins,
@@ -159,12 +180,23 @@ func (server jenkins) build(job string, branch string) (*Build, error) {
 		Summary:    fmt.Sprintf("#%d %s", last.Number, status),
 		URL:        last.URL,
 		CanRestart: restartable,
-	}, nil
+	}
 }
 
-// trigger starts the branch job, with a crumb when the server asks for one.
-func (server jenkins) trigger(job string, branch string) error {
-	address := server.jobURL(job, branch) + "/build"
+// trigger starts the job of the open pull request of the branch, else the
+// branch job. pullRequest is 0 without an open pull request.
+func (server jenkins) trigger(job string, branch string, pullRequest int) error {
+	if pullRequest > 0 {
+		err := server.triggerAt(server.jobURL(job, pullRequestJob(pullRequest)) + "/build")
+		if err != errNotFoundResponse {
+			return err
+		}
+	}
+	return server.triggerAt(server.jobURL(job, branch) + "/build")
+}
+
+// triggerAt starts a job, with a crumb when the server asks for one.
+func (server jenkins) triggerAt(address string) error {
 	err := server.call(http.MethodPost, address, nil, nil)
 	if err == nil || !strings.Contains(err.Error(), "denied") {
 		return err

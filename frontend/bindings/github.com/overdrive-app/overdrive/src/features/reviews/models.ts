@@ -132,6 +132,12 @@ export interface Build {
 export interface BuildRequest {
     "projectId": string;
     "branch": string;
+
+    /**
+     * PullRequestNumber is the open pull request of the branch, whose job
+     * builds instead of the branch job; 0 without one.
+     */
+    "pullRequestNumber": number;
 }
 
 /**

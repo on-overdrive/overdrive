@@ -95,4 +95,7 @@ type PullRequestRequest struct {
 type BuildRequest struct {
 	ProjectID string `json:"projectId"`
 	Branch    string `json:"branch"`
+	// PullRequestNumber is the open pull request of the branch, whose job
+	// builds instead of the branch job; 0 without one.
+	PullRequestNumber int `json:"pullRequestNumber"`
 }

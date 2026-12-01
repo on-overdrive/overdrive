@@ -204,9 +204,18 @@ export class ReviewsStore {
     return pullRequest;
   }
 
-  /** Starts the Jenkins job of a task's project for its branch. */
+  /**
+   * Starts the Jenkins job of a task's project for its branch: the job of its
+   * open pull request when it has one, which Jenkins builds instead.
+   */
   async startBuild(task: Task): Promise<void> {
-    await ReviewsService.StartBuild({ projectId: task.projectId, branch: task.branch });
+    const pullRequest = this.reviewOf(task.id)?.pullRequest;
+    const open = pullRequest?.state === 'open' || pullRequest?.state === 'draft';
+    await ReviewsService.StartBuild({
+      projectId: task.projectId,
+      branch: task.branch,
+      pullRequestNumber: open ? pullRequest.number : 0,
+    });
     await this.load(task);
   }
 

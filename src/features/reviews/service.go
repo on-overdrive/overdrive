@@ -234,7 +234,7 @@ func (service *Service) Review(request ReviewRequest) (Review, error) {
 		if err != nil {
 			problem(err)
 		} else {
-			build, err := server.build(job, request.Branch)
+			build, err := server.build(job, request.Branch, openPullRequestNumber(review.PullRequest))
 			problem(err)
 			if build != nil {
 				review.Builds = append(review.Builds, *build)
@@ -288,7 +288,15 @@ func (service *Service) StartBuild(request BuildRequest) error {
 	if err != nil {
 		return err
 	}
-	return server.trigger(job, request.Branch)
+	return server.trigger(job, request.Branch, request.PullRequestNumber)
+}
+
+// openPullRequestNumber is the number of a pull request still open, or 0.
+func openPullRequestNumber(pull *PullRequest) int {
+	if pull == nil || (pull.State != PullRequestOpen && pull.State != PullRequestDraft) {
+		return 0
+	}
+	return pull.Number
 }
 
 // providerOf is the connected forge hosting the repository; a GitHub host
