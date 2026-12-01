@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The listening ports: every process listening on a TCP port, searchable by
+  port or name, and a button to stop the one holding a port. It opens from
+  the command palette or the status bar. On Windows, the processes it
+  started stop with it.
+
 ## [0.5.8] - 2026-12-01
 
 ### Changed
