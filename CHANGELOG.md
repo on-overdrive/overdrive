@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.12] - 2026-12-01
+
 ### Fixed
 
 - A branch with an open pull request shows and restarts the Jenkins build of
@@ -347,7 +349,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Installers for macOS, Linux and Windows, and updates from within the
   application that never interrupt a running session.
 
-[Unreleased]: https://github.com/on-overdrive/overdrive/compare/v0.5.11...HEAD
+[Unreleased]: https://github.com/on-overdrive/overdrive/compare/v0.5.12...HEAD
+[0.5.12]: https://github.com/on-overdrive/overdrive/compare/v0.5.11...v0.5.12
 [0.5.11]: https://github.com/on-overdrive/overdrive/compare/v0.5.10...v0.5.11
 [0.5.10]: https://github.com/on-overdrive/overdrive/compare/v0.5.9...v0.5.10
 [0.5.9]: https://github.com/on-overdrive/overdrive/compare/v0.5.8...v0.5.9
