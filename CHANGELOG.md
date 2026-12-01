@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.11] - 2026-12-01
+
 ### Added
 
 - A task whose worktree was removed by another tool says so, and a button
@@ -339,7 +341,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Installers for macOS, Linux and Windows, and updates from within the
   application that never interrupt a running session.
 
-[Unreleased]: https://github.com/on-overdrive/overdrive/compare/v0.5.10...HEAD
+[Unreleased]: https://github.com/on-overdrive/overdrive/compare/v0.5.11...HEAD
+[0.5.11]: https://github.com/on-overdrive/overdrive/compare/v0.5.10...v0.5.11
 [0.5.10]: https://github.com/on-overdrive/overdrive/compare/v0.5.9...v0.5.10
 [0.5.9]: https://github.com/on-overdrive/overdrive/compare/v0.5.8...v0.5.9
 [0.5.8]: https://github.com/on-overdrive/overdrive/compare/v0.5.7...v0.5.8
