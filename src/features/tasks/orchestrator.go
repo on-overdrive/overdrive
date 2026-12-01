@@ -286,6 +286,47 @@ func (orchestrator *Orchestrator) removalOf(task domain.Task, project domain.Pro
 	}
 }
 
+// WorktreeMissing reports whether the worktree of a task lost its checkout,
+// as when another tool removed it.
+func (orchestrator *Orchestrator) WorktreeMissing(taskID string) (bool, error) {
+	task, err := orchestrator.dependencies.Repository.Find(taskID)
+	if err != nil {
+		return false, err
+	}
+	if task.IsMain() || task.WorktreePath == "" {
+		return false, nil
+	}
+	return orchestrator.dependencies.Worktrees.Missing(task.WorktreePath), nil
+}
+
+// RestoreWorktree checks the branch of a task out again where its worktree
+// was, so its terminals and agents find their folder.
+func (orchestrator *Orchestrator) RestoreWorktree(taskID string) error {
+	task, err := orchestrator.dependencies.Repository.Find(taskID)
+	if err != nil {
+		return err
+	}
+	if task.IsMain() || task.WorktreePath == "" || task.Branch == "" {
+		return failures.New(failures.KindInvalidInput, "this task has no worktree to recreate")
+	}
+	project, err := orchestrator.dependencies.Projects.Find(task.ProjectID)
+	if err != nil {
+		return err
+	}
+	configuration, _ := orchestrator.dependencies.Projects.LoadConfiguration(project.Path)
+	if err := orchestrator.dependencies.Worktrees.Restore(context.Background(), WorktreeRestoration{
+		RepositoryPath: project.Path,
+		WorktreePath:   task.WorktreePath,
+		Branch:         task.Branch,
+		StartPoint:     task.StartPoint,
+		SharedFiles:    configuration.Worktree.SharedFiles,
+	}); err != nil {
+		return err
+	}
+	orchestrator.publishTask(task)
+	return nil
+}
+
 // Rename changes the title of a task. The branch keeps its name.
 func (orchestrator *Orchestrator) Rename(taskID string, title string) (domain.Task, error) {
 	task, err := orchestrator.dependencies.Repository.Find(taskID)

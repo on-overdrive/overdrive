@@ -111,6 +111,15 @@ export class TasksStore {
     return TasksService.DeletionRisks(taskId);
   }
 
+  /** Whether the worktree of a task lost its checkout, as when another tool removed it. */
+  async worktreeMissing(taskId: string): Promise<boolean> {
+    return inDesktopHost() ? TasksService.WorktreeMissing(taskId) : false;
+  }
+
+  restoreWorktree(taskId: string): Promise<void> {
+    return TasksService.RestoreWorktree(taskId);
+  }
+
   /** The user looks at a task: it stops asking for them until it changes. */
   acknowledge(taskId: string, status: TaskStatus): void {
     this.seen.update((seen) => ({ ...seen, [taskId]: status }));

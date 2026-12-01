@@ -126,6 +126,49 @@ func remoteBranchExists(ctx context.Context, runner *gitcommand.Runner, branch s
 	return err == nil
 }
 
+// Missing reports whether a worktree lost its checkout, as when another tool
+// removed it: its folder is gone or holds no .git entry.
+func (manager *Manager) Missing(worktreePath string) bool {
+	if worktreePath == "" {
+		return false
+	}
+	_, err := os.Stat(filepath.Join(worktreePath, ".git"))
+	return errors.Is(err, os.ErrNotExist)
+}
+
+// RestoreRequest describes a missing worktree to check out again.
+type RestoreRequest struct {
+	RepositoryPath string
+	WorktreePath   string
+	Branch         string
+	// StartPoint is where the branch came from, such as origin/feature, to
+	// create it again when it is gone too.
+	StartPoint  string
+	SharedFiles []string
+}
+
+// Restore checks the branch out again at the path of a missing worktree. git
+// accepts the empty folder a removal leaves behind while a terminal sits in it.
+func (manager *Manager) Restore(ctx context.Context, request RestoreRequest) error {
+	if !manager.Missing(request.WorktreePath) {
+		return nil
+	}
+	runner := gitcommand.NewRunner(request.RepositoryPath)
+	_, _ = runner.Run(ctx, "worktree", "prune")
+
+	arguments := []string{"worktree", "add", request.WorktreePath, request.Branch}
+	if !localBranchExists(ctx, runner, request.Branch) {
+		if !remoteBranchExists(ctx, runner, request.StartPoint) {
+			return failures.New(failures.KindNotFound, "branch "+request.Branch+" no longer exists")
+		}
+		arguments = []string{"worktree", "add", "--track", "-b", request.Branch, request.WorktreePath, request.StartPoint}
+	}
+	if _, err := runner.Run(ctx, arguments...); err != nil {
+		return gitFailure("could not recreate the worktree", err)
+	}
+	return copySharedFiles(request.RepositoryPath, request.WorktreePath, request.SharedFiles)
+}
+
 // RemoveRequest describes the worktree of a task to remove.
 type RemoveRequest struct {
 	RepositoryPath string

@@ -704,4 +704,9 @@ export const ARABIC: Record<string, string> = {
   After: 'بعد',
   'No preview available': 'لا تتوفر معاينة',
   'Could not read the image': 'تعذرت قراءة الصورة',
+  'The worktree of this task is gone: another tool may have removed it.':
+    'اختفت شجرة العمل (worktree) لهذه المهمة: ربما حذفتها أداة أخرى.',
+  'Recreating…': 'جارٍ إعادة الإنشاء…',
+  'Recreate the worktree': 'إعادة إنشاء شجرة العمل',
+  'Worktree recreated': 'تمت إعادة إنشاء شجرة العمل',
 };

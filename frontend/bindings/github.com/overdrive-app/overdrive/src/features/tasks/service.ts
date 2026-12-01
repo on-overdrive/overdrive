@@ -79,6 +79,13 @@ export function Rename(taskID: string, title: string): $CancellablePromise<domai
 }
 
 /**
+ * RestoreWorktree checks the branch of a task out again where its worktree was.
+ */
+export function RestoreWorktree(taskID: string): $CancellablePromise<void> {
+    return $Call.ByID(2971842089, taskID);
+}
+
+/**
  * Resume continues the last agent session of a task.
  */
 export function Resume(taskID: string): $CancellablePromise<void> {
@@ -144,4 +151,11 @@ export function Transfer(request: $models.TransferRequest): $CancellablePromise<
  */
 export function WorktreeHooks(): $CancellablePromise<$models.WorktreeHooks> {
     return $Call.ByID(1960581225);
+}
+
+/**
+ * WorktreeMissing reports whether the worktree of a task lost its checkout.
+ */
+export function WorktreeMissing(taskID: string): $CancellablePromise<boolean> {
+    return $Call.ByID(3271971957, taskID);
 }

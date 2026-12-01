@@ -31,6 +31,8 @@ type fakeWorktrees struct {
 	directory string
 	excluded  []string
 	removed   []WorktreeRemoval
+	missing   bool
+	restored  []WorktreeRestoration
 }
 
 func (fake *fakeWorktrees) Create(_ context.Context, specification WorktreeSpecification) (PreparedWorktree, error) {
@@ -42,6 +44,14 @@ func (fake *fakeWorktrees) Remove(_ context.Context, removal WorktreeRemoval) er
 }
 func (fake *fakeWorktrees) RemovalRisks(_ context.Context, _ WorktreeRemoval) RemovalRisks {
 	return RemovalRisks{FirstUncommittedFiles: []string{}}
+}
+func (fake *fakeWorktrees) Missing(string) bool {
+	return fake.missing
+}
+func (fake *fakeWorktrees) Restore(_ context.Context, restoration WorktreeRestoration) error {
+	fake.restored = append(fake.restored, restoration)
+	fake.missing = false
+	return nil
 }
 func (fake *fakeWorktrees) ExcludeFromGit(_ context.Context, _ string, pattern string) error {
 	fake.excluded = append(fake.excluded, pattern)
@@ -279,6 +289,7 @@ type testEnvironment struct {
 	sessions     *fakeSessions
 	branches     *fakeBranches
 	publisher    *recordingPublisher
+	worktrees    *fakeWorktrees
 }
 
 func newTestEnvironment(t *testing.T, configuration domain.ProjectConfiguration) testEnvironment {
@@ -302,11 +313,12 @@ func newTestEnvironment(t *testing.T, configuration domain.ProjectConfiguration)
 		sessions:   &fakeSessions{},
 		branches:   &fakeBranches{branches: map[string]string{}},
 		publisher:  &recordingPublisher{},
+		worktrees:  &fakeWorktrees{directory: t.TempDir()},
 	}
 	environment.orchestrator = NewOrchestrator(Dependencies{
 		Repository:     environment.repository,
 		Projects:       fakeProjects{project: project, configuration: configuration},
-		Worktrees:      &fakeWorktrees{directory: t.TempDir()},
+		Worktrees:      environment.worktrees,
 		Contexts:       &fakeContexts{},
 		Agents:         fakeAgents{},
 		Terminals:      environment.terminals,
@@ -783,5 +795,39 @@ func TestATaskThatFailedBeforeItsAgentsStaysFailed(t *testing.T) {
 	}
 	if saved, _ := environment.repository.Find(task.ID); saved.Status != domain.TaskStatusFailed {
 		t.Fatalf("task status once seen = %s, want failed", saved.Status)
+	}
+}
+
+func TestRestoreWorktreeChecksTheBranchOfTheTaskOutAgain(t *testing.T) {
+	environment := newTestEnvironment(t, domain.ProjectConfiguration{
+		Worktree: domain.WorktreeConfiguration{SharedFiles: []string{".env"}},
+	})
+	task, err := environment.orchestrator.Create(CreateRequest{ProjectID: "project", Title: "Review", ProviderIdentifier: "claude-code", WithoutAgent: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	waitFor(t, func() bool {
+		saved, _ := environment.repository.Find(task.ID)
+		return saved.WorktreePath != ""
+	})
+	environment.worktrees.missing = true
+
+	missing, err := environment.orchestrator.WorktreeMissing(task.ID)
+	if err != nil || !missing {
+		t.Fatalf("WorktreeMissing() = %v, %v", missing, err)
+	}
+	if err := environment.orchestrator.RestoreWorktree(task.ID); err != nil {
+		t.Fatal(err)
+	}
+
+	saved, _ := environment.repository.Find(task.ID)
+	if len(environment.worktrees.restored) != 1 {
+		t.Fatalf("restored %d worktrees, want 1", len(environment.worktrees.restored))
+	}
+	restored := environment.worktrees.restored[0]
+	if restored.WorktreePath != saved.WorktreePath || restored.Branch != "task-branch" ||
+		restored.StartPoint != "main" || restored.RepositoryPath == "" ||
+		len(restored.SharedFiles) != 1 || restored.SharedFiles[0] != ".env" {
+		t.Fatalf("restored = %+v", restored)
 	}
 }

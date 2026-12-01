@@ -99,6 +99,16 @@ func (service *Service) DeletionRisks(taskID string) (RemovalRisks, error) {
 	return service.orchestrator.DeletionRisks(taskID)
 }
 
+// WorktreeMissing reports whether the worktree of a task lost its checkout.
+func (service *Service) WorktreeMissing(taskID string) (bool, error) {
+	return service.orchestrator.WorktreeMissing(taskID)
+}
+
+// RestoreWorktree checks the branch of a task out again where its worktree was.
+func (service *Service) RestoreWorktree(taskID string) error {
+	return service.orchestrator.RestoreWorktree(taskID)
+}
+
 // MarkSeen clears the attention status of a task once the user looked at
 // it: a completed turn or a failed agent becomes idle. A task that failed
 // before any agent ran, as when its worktree could not be created, stays

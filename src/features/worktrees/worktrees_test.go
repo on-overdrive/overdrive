@@ -258,3 +258,64 @@ func TestRemovalRisksCountWhatWouldBeLost(t *testing.T) {
 		t.Fatalf("risks once pushed = %+v", risks)
 	}
 }
+
+func TestRestoreChecksOutAWorktreeRemovedBehindOverdrivesBack(t *testing.T) {
+	repository := gittest.NewRepository(t)
+	gittest.WriteFile(t, repository, ".env", "SECRET=1\n")
+	manager := NewManager()
+	ctx := context.Background()
+	worktree, err := manager.Create(ctx, CreateRequest{
+		RepositoryPath: repository,
+		BaseBranch:     "main",
+		Directory:      filepath.Join(t.TempDir(), "worktrees"),
+		Title:          "Review",
+		StartPoint:     StartPoint{Kind: StartPointKindBase},
+		SharedFiles:    []string{".env"},
+	})
+	if err != nil {
+		t.Fatalf("Create() error = %v", err)
+	}
+	if manager.Missing(worktree.Path) {
+		t.Fatal("Missing() = true for a checked out worktree")
+	}
+
+	gittest.Run(t, repository, "worktree", "remove", "--force", worktree.Path)
+	if err := os.MkdirAll(worktree.Path, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if !manager.Missing(worktree.Path) {
+		t.Fatal("Missing() = false for the empty folder a removal leaves")
+	}
+
+	err = manager.Restore(ctx, RestoreRequest{
+		RepositoryPath: repository,
+		WorktreePath:   worktree.Path,
+		Branch:         worktree.Branch,
+		SharedFiles:    []string{".env"},
+	})
+	if err != nil {
+		t.Fatalf("Restore() error = %v", err)
+	}
+	if manager.Missing(worktree.Path) {
+		t.Fatal("Missing() = true after Restore()")
+	}
+	if content, err := os.ReadFile(filepath.Join(worktree.Path, ".env")); err != nil || string(content) != "SECRET=1\n" {
+		t.Fatalf("shared .env = %q, %v", content, err)
+	}
+}
+
+func TestRestoreTellsWhenTheBranchIsGone(t *testing.T) {
+	repository := gittest.NewRepository(t)
+	worktreePath := filepath.Join(t.TempDir(), "gone")
+
+	err := NewManager().Restore(context.Background(), RestoreRequest{
+		RepositoryPath: repository,
+		WorktreePath:   worktreePath,
+		Branch:         "deleted",
+		StartPoint:     "origin/deleted",
+	})
+
+	if !failures.Is(err, failures.KindNotFound) {
+		t.Fatalf("Restore() error = %v, want notFound", err)
+	}
+}

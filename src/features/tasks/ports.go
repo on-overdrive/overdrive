@@ -70,6 +70,18 @@ type WorktreeManager interface {
 	// RemovalRisks tells what Remove would lose, without removing anything.
 	RemovalRisks(ctx context.Context, removal WorktreeRemoval) RemovalRisks
 	ExcludeFromGit(ctx context.Context, repositoryPath string, pattern string) error
+	// Missing reports whether the worktree lost its checkout.
+	Missing(worktreePath string) bool
+	Restore(ctx context.Context, restoration WorktreeRestoration) error
+}
+
+// WorktreeRestoration describes a missing worktree to check out again.
+type WorktreeRestoration struct {
+	RepositoryPath string
+	WorktreePath   string
+	Branch         string
+	StartPoint     string
+	SharedFiles    []string
 }
 
 // ContextRendering is what the context file of a task is made of.

@@ -799,4 +799,9 @@ export const FRENCH: Record<string, string> = {
   After: 'Après',
   'No preview available': 'Aucun aperçu disponible',
   'Could not read the image': "Impossible de lire l'image",
+  'The worktree of this task is gone: another tool may have removed it.':
+    'Le worktree de cette tâche a disparu : un autre outil l’a peut-être supprimé.',
+  'Recreating…': 'Recréation…',
+  'Recreate the worktree': 'Recréer le worktree',
+  'Worktree recreated': 'Worktree recréé',
 };

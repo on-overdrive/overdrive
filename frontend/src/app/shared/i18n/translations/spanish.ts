@@ -723,4 +723,9 @@ export const SPANISH: Record<string, string> = {
   After: 'Después',
   'No preview available': 'Ninguna vista previa disponible',
   'Could not read the image': 'No se pudo leer la imagen',
+  'The worktree of this task is gone: another tool may have removed it.':
+    'El worktree de esta tarea ha desaparecido: quizá otra herramienta lo eliminó.',
+  'Recreating…': 'Recreando…',
+  'Recreate the worktree': 'Recrear el worktree',
+  'Worktree recreated': 'Worktree recreado',
 };

@@ -695,4 +695,9 @@ export const CHINESE: Record<string, string> = {
   After: '之后',
   'No preview available': '无可用预览',
   'Could not read the image': '无法读取图像',
+  'The worktree of this task is gone: another tool may have removed it.':
+    '此任务的 worktree 已不存在：可能被其他工具删除了。',
+  'Recreating…': '正在重新创建…',
+  'Recreate the worktree': '重新创建 worktree',
+  'Worktree recreated': 'worktree 已重新创建',
 };
