@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Clicking the Jira issue of a task, at the top right, previews it in place:
+  its status, type, priority, assignee and labels, its description and all
+  its comments, with a button to open it in Jira.
+
+### Fixed
+
+- A new task never gets the worktree folder of another task, even when that
+  folder is gone for a while, and deleting a task whose worktree another
+  task uses leaves the worktree to it.
+
 ## [0.5.13] - 2026-12-01
 
 ### Fixed
