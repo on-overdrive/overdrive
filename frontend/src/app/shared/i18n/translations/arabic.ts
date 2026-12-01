@@ -417,6 +417,9 @@ export const ARABIC: Record<string, string> = {
   'Restarting after the sessions': 'إعادة التشغيل بعد الجلسات',
   'Restarting…': 'جارٍ إعادة التشغيل…',
   'Resume agents on launch': 'استئناف الوكلاء عند التشغيل',
+  'Linked tasks across projects': 'مهام مرتبطة بين المشاريع',
+  'Agents can start a task in another project, on the same branch, when a change needs it.':
+    'يمكن للوكلاء بدء مهمة في مشروع آخر، على الفرع نفسه، عندما يتطلب التغيير ذلك.',
   'Resume the agent': 'استئناف الوكيل',
   'Resume the last session': 'استئناف الجلسة الأخيرة',
   'Resume the last session (optional)': 'استئناف الجلسة الأخيرة (اختياري)',

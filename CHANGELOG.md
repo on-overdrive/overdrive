@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Linked tasks across projects: when a change needs another project, such as
+  a library the API uses, the agent starts a task there through the command
+  line, on the branch of its own task, and the sidebar shows both as one
+  change. Agents are told how in the context of their task; a switch in the
+  general settings turns it off.
+
 ## [0.5.15] - 2026-12-01
 
 ### Fixed

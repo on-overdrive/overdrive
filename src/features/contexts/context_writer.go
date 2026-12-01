@@ -22,6 +22,9 @@ type RenderRequest struct {
 	BaseBranch  string
 	Profile     *domain.ContextProfile
 	TaskContext domain.TaskContext
+	// OtherProjects are the names of the projects a change of this task may
+	// also need, where the agent can start linked tasks; empty to say nothing.
+	OtherProjects []string
 }
 
 // Render returns the Markdown context given to the agent, or an empty string
@@ -44,6 +47,9 @@ func Render(request RenderRequest) string {
 			lines[index] = "- `" + file + "`"
 		}
 		sections = append(sections, "## Files to read first\n\n"+strings.Join(lines, "\n"))
+	}
+	if len(request.OtherProjects) > 0 {
+		sections = append(sections, linkedTasksSection(request.Branch, request.OtherProjects))
 	}
 	if len(sections) == 0 {
 		return ""
@@ -70,6 +76,23 @@ func Write(worktreePath string, request RenderRequest) (string, error) {
 		return "", fmt.Errorf("writing the task context: %w", err)
 	}
 	return path, nil
+}
+
+// linkedTasksSection tells the agent how to change another project along
+// with this one, through the command line of Overdrive.
+func linkedTasksSection(branch string, projects []string) string {
+	names := make([]string, len(projects))
+	for index, project := range projects {
+		names[index] = "`" + project + "`"
+	}
+	return "## Other projects\n\n" +
+		"Overdrive also holds these projects: " + strings.Join(names, ", ") + ". " +
+		"When this change needs one of them changed too, such as a library this project uses, " +
+		"start a linked task there rather than editing its folder:\n\n" +
+		"```sh\n\"$OVERDRIVE_CLI\" task create --project <name> --prompt \"<what to change and why>\" --wait\n```\n\n" +
+		"It works on this same branch, `" + branch + "`, in its own worktree, and Overdrive shows both tasks as one change. " +
+		"The JSON it prints holds the `worktreePath` of that worktree: point this project's dependency at it while both change. " +
+		"If the branch already exists in that project, add `--existing-branch " + branch + "`."
 }
 
 func pinnedFiles(request RenderRequest) []string {

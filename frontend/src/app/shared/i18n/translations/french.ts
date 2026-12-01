@@ -432,6 +432,9 @@ export const FRENCH: Record<string, string> = {
   'Restarting after the sessions': 'Redémarrage après les sessions',
   'Restarting…': 'Redémarrage…',
   'Resume agents on launch': 'Reprendre les agents au lancement',
+  'Linked tasks across projects': 'Tâches liées entre projets',
+  'Agents can start a task in another project, on the same branch, when a change needs it.':
+    'Les agents peuvent lancer une tâche dans un autre projet, sur la même branche, quand un changement l’exige.',
   'Resume the agent': 'Reprendre l’agent',
   'Resume the last session': 'Reprendre la dernière session',
   'Resume the last session (optional)': 'Reprendre la dernière session (facultatif)',

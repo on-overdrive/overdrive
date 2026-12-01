@@ -93,6 +93,9 @@ type ContextRendering struct {
 	BaseBranch  string
 	Profile     *domain.ContextProfile
 	TaskContext domain.TaskContext
+	// OtherProjects are the names of the projects where the agent can start
+	// linked tasks; empty to say nothing.
+	OtherProjects []string
 }
 
 // HandoffRendering is what the handoff file of a task is made of.

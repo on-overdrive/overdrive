@@ -55,6 +55,14 @@ export function DeletionRisks(taskID: string): $CancellablePromise<$models.Remov
 }
 
 /**
+ * LinkedTasks reports whether agents are told they can start linked tasks
+ * in the other projects.
+ */
+export function LinkedTasks(): $CancellablePromise<boolean> {
+    return $Call.ByID(1060954959);
+}
+
+/**
  * List returns every task, newest first.
  */
 export function List(): $CancellablePromise<domain$0.Task[] | null> {
@@ -97,6 +105,13 @@ export function Resume(taskID: string): $CancellablePromise<void> {
  */
 export function SetAutoResume(enabled: boolean): $CancellablePromise<void> {
     return $Call.ByID(278627206, enabled);
+}
+
+/**
+ * SetLinkedTasks turns the linked tasks on or off.
+ */
+export function SetLinkedTasks(enabled: boolean): $CancellablePromise<void> {
+    return $Call.ByID(3931025543, enabled);
 }
 
 /**

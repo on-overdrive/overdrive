@@ -36,6 +36,9 @@ Usage: overdrive <command> <action> [arguments]
 
 TASK, P and SCHEDULE are identifiers, the start of one, or names. Inside a task,
 TASK defaults to it (except for delete). P defaults to the project of the
-current task or folder. A TEXT or script given as "-" is read from the
-standard input. A worktree goes away with "task delete".
+current task or folder. A task or worktree created from a task in another
+project, without --branch or --existing-branch, works on the branch of that
+task, so Overdrive shows the change across both projects. A TEXT or script
+given as "-" is read from the standard input. A worktree goes away with
+"task delete".
 `

@@ -28,6 +28,22 @@ Agents do not know these commands by themselves. Add a line to the
 schedule them and change worktree hooks.
 ```
 
+## Changes across projects
+
+A change can span several projects, such as an API and a library it uses.
+When an agent runs `task create` or `worktree create` for another project,
+without `--branch` or `--existing-branch`, the new task works on the branch of
+the agent's own task. The sidebar, by change, then shows both workspaces as
+one change.
+
+```sh
+"$OVERDRIVE_CLI" task create --project my-library --prompt "Add a rate limiter" --wait
+```
+
+Agents learn this by themselves: the context of each task in a worktree lists
+the other projects and this command. Turn it off with **Linked tasks across
+projects** in the general settings.
+
 ## Access
 
 The application listens on the loopback interface only and writes the address

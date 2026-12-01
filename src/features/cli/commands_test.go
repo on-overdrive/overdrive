@@ -1,8 +1,11 @@
 package cli
 
 import (
+	"flag"
 	"slices"
 	"testing"
+
+	"github.com/overdrive-app/overdrive/src/domain"
 )
 
 func TestParseWeekdays(t *testing.T) {
@@ -52,6 +55,57 @@ func TestOnlyCommandsLeaveTheWindowClosed(t *testing.T) {
 	} {
 		if IsCommand(argument) != expected {
 			t.Errorf("IsCommand(%q) = %v", argument, !expected)
+		}
+	}
+}
+
+type fakeProjects struct{ projects []domain.Project }
+
+func (fake fakeProjects) List() ([]domain.Project, error) { return fake.projects, nil }
+func (fake fakeProjects) Add(string) (domain.Project, error) {
+	return domain.Project{}, nil
+}
+
+type fakeTasks struct {
+	Tasks
+	tasks []domain.Task
+}
+
+func (fake fakeTasks) List() ([]domain.Task, error) { return fake.tasks, nil }
+
+func TestNewTaskInAnotherProjectFollowsTheBranchOfTheAgentTask(t *testing.T) {
+	operation := newCommands(Ports{
+		Projects: fakeProjects{projects: []domain.Project{{ID: "api-id", Name: "api"}, {ID: "library-id", Name: "library"}}},
+		Tasks: fakeTasks{tasks: []domain.Task{
+			{ID: "api-task", ProjectID: "api-id", Kind: domain.TaskKindWorktree, Title: "Rate limit", Branch: "feature/rate-limit"},
+			{ID: "api-main", ProjectID: "api-id", Kind: domain.TaskKindMain, Title: "main", Branch: "main"},
+		}},
+	})
+	cases := []struct {
+		name      string
+		taskID    string
+		arguments []string
+		branch    string
+		title     string
+	}{
+		{"another project", "api-task", []string{"--project", "library", "--title", "Limiter"}, "feature/rate-limit", "Limiter"},
+		{"titled after the branch", "api-task", []string{"--project", "library"}, "feature/rate-limit", "feature/rate-limit"},
+		{"a branch of its own", "api-task", []string{"--project", "library", "--branch", "spike"}, "spike", "spike"},
+		{"an existing branch", "api-task", []string{"--project", "library", "--existing-branch", "old"}, "", "old"},
+		{"the same project", "api-task", []string{"--title", "Other"}, "", "Other"},
+		{"from the main workspace", "api-main", []string{"--project", "library", "--title", "Limiter"}, "", "Limiter"},
+		{"outside a task", "", []string{"--project", "library", "--title", "Limiter"}, "", "Limiter"},
+	}
+	for _, testCase := range cases {
+		flags := flag.NewFlagSet("task create", flag.ContinueOnError)
+		current := &call{invocation: Invocation{TaskID: testCase.taskID}, name: flags.Name(), flags: flags, remaining: testCase.arguments}
+		taskFlags := declareTaskFlags(current)
+		if err := current.parse(0); err != nil {
+			t.Fatal(err)
+		}
+		request, err := operation.newTask(current, taskFlags)
+		if err != nil || request.BranchName != testCase.branch || request.Title != testCase.title {
+			t.Errorf("%s: request = %+v, %v; want branch %q titled %q", testCase.name, request, err, testCase.branch, testCase.title)
 		}
 	}
 }

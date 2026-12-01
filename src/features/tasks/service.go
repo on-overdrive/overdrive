@@ -88,6 +88,17 @@ func (service *Service) SetAutoResume(enabled bool) error {
 	return service.orchestrator.SetAutoResume(enabled)
 }
 
+// LinkedTasks reports whether agents are told they can start linked tasks
+// in the other projects.
+func (service *Service) LinkedTasks() bool {
+	return service.orchestrator.LinkedTasks()
+}
+
+// SetLinkedTasks turns the linked tasks on or off.
+func (service *Service) SetLinkedTasks(enabled bool) error {
+	return service.orchestrator.SetLinkedTasks(enabled)
+}
+
 // Delete removes a task and its worktree.
 func (service *Service) Delete(request DeleteRequest) error {
 	return service.orchestrator.Delete(request)

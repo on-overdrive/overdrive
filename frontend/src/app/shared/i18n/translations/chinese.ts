@@ -414,6 +414,9 @@ export const CHINESE: Record<string, string> = {
   'Restarting after the sessions': '会话结束后重新启动',
   'Restarting…': '正在重新启动…',
   'Resume agents on launch': '启动时恢复智能体',
+  'Linked tasks across projects': '跨项目关联任务',
+  'Agents can start a task in another project, on the same branch, when a change needs it.':
+    '当某个变更需要时，智能体可以在另一个项目中、同一分支上启动任务。',
   'Resume the agent': '恢复智能体',
   'Resume the last session': '恢复上一次会话',
   'Resume the last session (optional)': '恢复上一次会话（可选）',

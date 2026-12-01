@@ -430,6 +430,9 @@ export const SPANISH: Record<string, string> = {
   'Restarting after the sessions': 'Reinicio tras las sesiones',
   'Restarting…': 'Reiniciando…',
   'Resume agents on launch': 'Reanudar los agentes al iniciar',
+  'Linked tasks across projects': 'Tareas vinculadas entre proyectos',
+  'Agents can start a task in another project, on the same branch, when a change needs it.':
+    'Los agentes pueden iniciar una tarea en otro proyecto, en la misma rama, cuando un cambio lo requiere.',
   'Resume the agent': 'Reanudar el agente',
   'Resume the last session': 'Reanudar la última sesión',
   'Resume the last session (optional)': 'Reanudar la última sesión (opcional)',

@@ -69,3 +69,12 @@ func TestRenderIsEmptyWithoutContext(t *testing.T) {
 		t.Fatalf("Render() = %q, want empty", rendered)
 	}
 }
+
+func TestRenderTellsHowToLinkATaskInAnotherProject(t *testing.T) {
+	rendered := Render(RenderRequest{TaskTitle: "Rate limit", Branch: "feature/rate-limit", BaseBranch: "main", OtherProjects: []string{"library"}})
+	for _, expected := range []string{"## Other projects", "`library`", `"$OVERDRIVE_CLI" task create --project`, "same branch, `feature/rate-limit`", "worktreePath"} {
+		if !strings.Contains(rendered, expected) {
+			t.Fatalf("rendered context misses %q:\n%s", expected, rendered)
+		}
+	}
+}

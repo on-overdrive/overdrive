@@ -46,6 +46,21 @@ const FETCH_INTERVALS: SegmentOption<string>[] = [
           (change)="changeAutoResume($any($event.target).checked)"
         />
       </label>
+      <label class="row">
+        <span class="row-text">
+          <span class="row-label">{{ 'Linked tasks across projects' | t }}</span>
+          <span class="row-hint">{{
+            'Agents can start a task in another project, on the same branch, when a change needs it.'
+              | t
+          }}</span>
+        </span>
+        <input
+          type="checkbox"
+          class="switch"
+          [checked]="linkedTasks()"
+          (change)="changeLinkedTasks($any($event.target).checked)"
+        />
+      </label>
       <div class="row">
         <span class="row-text">
           <span class="row-label">{{ 'Fetch the remotes' | t }}</span>
@@ -78,12 +93,14 @@ export class GeneralSettings {
   protected readonly i18n = inject(I18nStore);
   protected readonly languages = LANGUAGES;
   protected readonly autoResume = signal(false);
+  protected readonly linkedTasks = signal(true);
   protected readonly fetchIntervals = FETCH_INTERVALS;
   protected readonly fetchInterval = computed(() => String(this.fetches.intervalMinutes()));
 
   constructor() {
     if (inDesktopHost()) {
       void TasksService.AutoResume().then((enabled) => this.autoResume.set(enabled));
+      void TasksService.LinkedTasks().then((enabled) => this.linkedTasks.set(enabled));
     }
   }
 
@@ -91,6 +108,13 @@ export class GeneralSettings {
     this.autoResume.set(enabled);
     if (inDesktopHost()) {
       await TasksService.SetAutoResume(enabled);
+    }
+  }
+
+  protected async changeLinkedTasks(enabled: boolean): Promise<void> {
+    this.linkedTasks.set(enabled);
+    if (inDesktopHost()) {
+      await TasksService.SetLinkedTasks(enabled);
     }
   }
 

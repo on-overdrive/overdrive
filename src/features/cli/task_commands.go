@@ -66,6 +66,10 @@ func declareTaskFlags(current *call) taskFlags {
 }
 
 // newTask resolves the project and the start point of the flags.
+//
+// A task created by an agent in another project, without a branch of its
+// own, works on the branch of the agent's task: the change spans both
+// projects, and Overdrive shows their workspaces together.
 func (operation *commands) newTask(current *call, flags taskFlags) (NewTask, error) {
 	request := NewTask{Title: *flags.title, BranchName: *flags.branch, StartPointKind: startPointBase}
 	switch {
@@ -76,15 +80,34 @@ func (operation *commands) newTask(current *call, flags taskFlags) (NewTask, err
 	case *flags.existingBranch != "":
 		request.StartPointKind, request.StartPointValue = startPointExistingBranch, *flags.existingBranch
 	}
+	project, err := operation.findProject(current, *flags.project)
+	if err != nil {
+		return request, err
+	}
+	request.ProjectID = project.ID
+	if request.BranchName == "" && *flags.existingBranch == "" {
+		request.BranchName = operation.linkedBranch(current, project)
+	}
 	if strings.TrimSpace(request.Title) == "" {
-		request.Title = firstNonEmpty(*flags.branch, *flags.existingBranch)
+		request.Title = firstNonEmpty(request.BranchName, *flags.existingBranch)
 	}
 	if strings.TrimSpace(request.Title) == "" {
 		return request, usage(current.name + ": give --title")
 	}
-	project, err := operation.findProject(current, *flags.project)
-	request.ProjectID = project.ID
-	return request, err
+	return request, nil
+}
+
+// linkedBranch is the branch of the agent's task running the command when
+// it works in its own worktree of another project; empty otherwise.
+func (operation *commands) linkedBranch(current *call, project domain.Project) string {
+	if current.invocation.TaskID == "" {
+		return ""
+	}
+	caller, err := operation.findTask(current, current.invocation.TaskID)
+	if err != nil || caller.IsMain() || caller.ProjectID == project.ID {
+		return ""
+	}
+	return caller.Branch
 }
 
 func (operation *commands) createTask(current *call) (any, error) {

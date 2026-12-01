@@ -238,11 +238,12 @@ func (orchestrator *Orchestrator) writeContext(task domain.Task, project domain.
 		profile, _ = contexts.Profile(task.ContextProfileIdentifier)
 	}
 	return contexts.WriteContext(task.WorktreePath, ContextRendering{
-		TaskTitle:   task.Title,
-		Branch:      task.Branch,
-		BaseBranch:  project.BaseBranch,
-		Profile:     profile,
-		TaskContext: taskContext,
+		TaskTitle:     task.Title,
+		Branch:        task.Branch,
+		BaseBranch:    project.BaseBranch,
+		Profile:       profile,
+		TaskContext:   taskContext,
+		OtherProjects: orchestrator.linkableProjects(task),
 	})
 }
 
