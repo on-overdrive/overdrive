@@ -35,6 +35,8 @@ type CreateRequest struct {
 	BranchName  string
 	StartPoint  StartPoint
 	SharedFiles []string
+	// TakenPaths are not given to the new worktree, even when free on disk.
+	TakenPaths []string
 }
 
 // Worktree is a created worktree.

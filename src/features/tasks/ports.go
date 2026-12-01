@@ -34,6 +34,8 @@ type WorktreeSpecification struct {
 	BranchName     string
 	StartPoint     StartPoint
 	SharedFiles    []string
+	// TakenPaths belong to other tasks, even when their folder is gone.
+	TakenPaths []string
 }
 
 // PreparedWorktree is a created worktree.

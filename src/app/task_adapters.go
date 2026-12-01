@@ -46,6 +46,7 @@ func (adapter worktreeManager) Create(ctx context.Context, specification tasks.W
 		BranchName:     specification.BranchName,
 		StartPoint:     worktrees.StartPoint{Kind: worktrees.StartPointKind(specification.StartPoint.Kind), Value: specification.StartPoint.Value},
 		SharedFiles:    specification.SharedFiles,
+		TakenPaths:     specification.TakenPaths,
 	})
 	return tasks.PreparedWorktree{Path: worktree.Path, Branch: worktree.Branch, StartPoint: worktree.StartPoint}, err
 }

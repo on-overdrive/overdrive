@@ -163,6 +163,23 @@ func TestRemoveIgnoresCopiedSharedFilesButKeepsRealChanges(t *testing.T) {
 	}
 }
 
+func TestCreateSkipsThePathOfAnotherTaskWhoseFolderIsGone(t *testing.T) {
+	repository := gittest.NewRepository(t)
+	directory := t.TempDir()
+	request := CreateRequest{
+		RepositoryPath: repository, BaseBranch: "main", Directory: directory,
+		Title: "Gone", StartPoint: StartPoint{Kind: StartPointKindBase},
+		TakenPaths: []string{filepath.Join(directory, "gone")},
+	}
+	worktree, err := NewManager().Create(context.Background(), request)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if filepath.Base(worktree.Path) == "gone" {
+		t.Fatalf("path %s belongs to another task", worktree.Path)
+	}
+}
+
 func TestRemoveFinishesAWorktreeLeftHalfRemoved(t *testing.T) {
 	repository := gittest.NewRepository(t)
 	manager := NewManager()

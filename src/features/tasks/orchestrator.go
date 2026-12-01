@@ -2,6 +2,8 @@ package tasks
 
 import (
 	"context"
+	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -144,6 +146,7 @@ func (orchestrator *Orchestrator) prepare(task domain.Task, project domain.Proje
 		BranchName:     request.BranchName,
 		StartPoint:     request.StartPoint,
 		SharedFiles:    configuration.Worktree.SharedFiles,
+		TakenPaths:     orchestrator.worktreePathsBesides(task.ID),
 	})
 	if err != nil {
 		fail("Could not create the worktree", err)
@@ -244,7 +247,8 @@ func (orchestrator *Orchestrator) Delete(request DeleteRequest) error {
 	// Stopped first: on Windows a shell working in the worktree keeps its
 	// folder from being removed.
 	orchestrator.dependencies.Terminals.CloseTask(task.ID)
-	if task.WorktreePath != "" {
+	// A worktree another task uses stays: only this task goes.
+	if task.WorktreePath != "" && !orchestrator.sharesWorktree(task) {
 		removal := orchestrator.removalOf(task, project)
 		removal.DeleteBranch, removal.Force = request.DeleteBranch, request.Force
 		if err := orchestrator.dependencies.Worktrees.Remove(context.Background(), removal); err != nil {
@@ -259,6 +263,29 @@ func (orchestrator *Orchestrator) Delete(request DeleteRequest) error {
 	return nil
 }
 
+// worktreePathsBesides returns the worktree paths of the other tasks, whose
+// folder may be gone for a while, as when another tool removed it.
+func (orchestrator *Orchestrator) worktreePathsBesides(taskID string) []string {
+	tasks, err := orchestrator.dependencies.Repository.List()
+	if err != nil {
+		return nil
+	}
+	paths := []string{}
+	for _, task := range tasks {
+		if task.ID != taskID && task.WorktreePath != "" {
+			paths = append(paths, task.WorktreePath)
+		}
+	}
+	return paths
+}
+
+// sharesWorktree reports whether another task uses the worktree of task.
+func (orchestrator *Orchestrator) sharesWorktree(task domain.Task) bool {
+	return slices.ContainsFunc(orchestrator.worktreePathsBesides(task.ID), func(path string) bool {
+		return strings.EqualFold(filepath.Clean(path), filepath.Clean(task.WorktreePath))
+	})
+}
+
 // DeletionRisks tells what deleting a task would lose, so the user is warned
 // before anything is removed.
 func (orchestrator *Orchestrator) DeletionRisks(taskID string) (RemovalRisks, error) {
@@ -270,7 +297,7 @@ func (orchestrator *Orchestrator) DeletionRisks(taskID string) (RemovalRisks, er
 	if err != nil {
 		return RemovalRisks{}, err
 	}
-	if task.IsMain() || task.WorktreePath == "" {
+	if task.IsMain() || task.WorktreePath == "" || orchestrator.sharesWorktree(task) {
 		return RemovalRisks{FirstUncommittedFiles: []string{}}, nil
 	}
 	return orchestrator.dependencies.Worktrees.RemovalRisks(context.Background(), orchestrator.removalOf(task, project)), nil

@@ -39,8 +39,9 @@ func (manager *Manager) Create(ctx context.Context, request CreateRequest) (Work
 
 	slug := Slugify(request.Title)
 	worktreePath := filepath.Join(parentDirectory, uniqueName(slug, func(candidate string) bool {
-		_, err := os.Stat(filepath.Join(parentDirectory, candidate))
-		return err == nil
+		path := filepath.Join(parentDirectory, candidate)
+		_, err := os.Stat(path)
+		return err == nil || samePath(path, request.TakenPaths...)
 	}))
 
 	worktree, err := manager.addWorktree(ctx, runner, request, slug, worktreePath)
@@ -110,6 +111,17 @@ func explainCheckout(branch string, err error) error {
 		return failures.Wrap(failures.KindConflict, branch+" is already checked out in another worktree", err)
 	}
 	return gitFailure("could not check out "+branch+" in a new worktree", err)
+}
+
+// samePath reports whether path names one of others, whatever their
+// separators and, as on Windows, their case.
+func samePath(path string, others ...string) bool {
+	for _, other := range others {
+		if other != "" && strings.EqualFold(filepath.Clean(filepath.FromSlash(path)), filepath.Clean(filepath.FromSlash(other))) {
+			return true
+		}
+	}
+	return false
 }
 
 // gitFailure adds to the message what git said, so the cause shows.

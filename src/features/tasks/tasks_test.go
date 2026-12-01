@@ -30,12 +30,14 @@ func (fake fakeProjects) LoadConfiguration(string) (domain.ProjectConfiguration,
 type fakeWorktrees struct {
 	directory string
 	excluded  []string
+	created   []WorktreeSpecification
 	removed   []WorktreeRemoval
 	missing   bool
 	restored  []WorktreeRestoration
 }
 
 func (fake *fakeWorktrees) Create(_ context.Context, specification WorktreeSpecification) (PreparedWorktree, error) {
+	fake.created = append(fake.created, specification)
 	return PreparedWorktree{Path: filepath.Join(fake.directory, "task"), Branch: "task-branch", StartPoint: specification.BaseBranch}, nil
 }
 func (fake *fakeWorktrees) Remove(_ context.Context, removal WorktreeRemoval) error {
@@ -795,6 +797,43 @@ func TestATaskThatFailedBeforeItsAgentsStaysFailed(t *testing.T) {
 	}
 	if saved, _ := environment.repository.Find(task.ID); saved.Status != domain.TaskStatusFailed {
 		t.Fatalf("task status once seen = %s, want failed", saved.Status)
+	}
+}
+
+// The fake gives every task the same worktree, as when the folder of a task
+// went away and the next one got its path.
+func TestAWorktreeSharedByTwoTasksIsNeitherGivenAgainNorRemovedWithOne(t *testing.T) {
+	environment := newTestEnvironment(t, domain.ProjectConfiguration{})
+	create := func() domain.Task {
+		t.Helper()
+		task, err := environment.orchestrator.Create(CreateRequest{ProjectID: "project", Title: "Shared", ProviderIdentifier: "claude-code", WithoutAgent: true})
+		if err != nil {
+			t.Fatal(err)
+		}
+		waitFor(t, func() bool {
+			saved, _ := environment.repository.Find(task.ID)
+			return saved.WorktreePath != ""
+		})
+		saved, _ := environment.repository.Find(task.ID)
+		return saved
+	}
+	first := create()
+	second := create()
+
+	if taken := environment.worktrees.created[1].TakenPaths; len(taken) != 1 || taken[0] != first.WorktreePath {
+		t.Fatalf("paths taken = %v, want the worktree of the first task", taken)
+	}
+	if err := environment.orchestrator.Delete(DeleteRequest{TaskID: first.ID, DeleteBranch: true, Force: true}); err != nil {
+		t.Fatal(err)
+	}
+	if len(environment.worktrees.removed) != 0 {
+		t.Fatal("the worktree of the other task was removed")
+	}
+	if err := environment.orchestrator.Delete(DeleteRequest{TaskID: second.ID}); err != nil {
+		t.Fatal(err)
+	}
+	if len(environment.worktrees.removed) != 1 {
+		t.Fatal("the worktree of the last task was kept")
 	}
 }
 
