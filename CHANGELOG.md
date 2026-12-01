@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- A branch with an open pull request shows and restarts the Jenkins build of
+  the pull request, such as PR-199, which Jenkins builds instead of the
+  branch, rather than failing after too many redirects.
+
 ## [0.5.11] - 2026-12-01
 
 ### Added
