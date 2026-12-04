@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The sidebar shows a mark for each build server of a branch, GitHub checks
+  and Jenkins apart, each with its own icon and coloured by its state, a
+  running one pulsing; it used to merge them into one mark. The project
+  folder row shows them too.
+
 ### Fixed
 
 - An agent no longer stays shown as working once it went silent for a

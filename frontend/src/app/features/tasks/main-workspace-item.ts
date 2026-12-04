@@ -4,6 +4,8 @@ import { AgentsStore } from '@core/workspace/agents-store';
 import { Icon } from '@shared/icon';
 import { BranchGroupsStore } from '@core/workspace/branch-groups-store';
 import { BranchGroupBadge } from '@shared/branch-group-badge';
+import { ReviewsStore } from '@core/integrations/reviews-store';
+import { ReviewIndicator } from '@shared/review-indicator';
 import { StatusDot } from '@shared/status-dot';
 import { taskStatusLabel } from './task-status-label';
 import { I18nStore } from '@shared/i18n/i18n-store';
@@ -11,7 +13,7 @@ import { I18nStore } from '@shared/i18n/i18n-store';
 /** The project folder itself in the sidebar, named after the branch it has checked out. */
 @Component({
   selector: 'app-main-workspace-item',
-  imports: [Icon, StatusDot, BranchGroupBadge],
+  imports: [Icon, StatusDot, BranchGroupBadge, ReviewIndicator],
   template: `
     <button type="button" [class.selected]="selected()" (click)="chosen.emit()">
       <app-icon [name]="project().gitRepository ? 'branch' : 'folder'" [size]="14" class="icon" />
@@ -28,7 +30,10 @@ import { I18nStore } from '@shared/i18n/i18n-store';
             />
           }
         </span>
-        <span class="details">{{ detail() }}</span>
+        <span class="details-line">
+          <span class="details">{{ detail() }}</span>
+          <app-review-indicator [review]="reviews.reviewOf(task().id)" />
+        </span>
       </span>
       @if (task().providerIdentifier) {
         <app-status-dot [status]="task().status" [label]="statusLabel()" />
@@ -76,6 +81,12 @@ import { I18nStore } from '@shared/i18n/i18n-store';
       text-overflow: ellipsis;
       white-space: nowrap;
     }
+    .details-line {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      min-width: 0;
+    }
     .details {
       overflow: hidden;
       color: var(--color-text-subtle);
@@ -93,6 +104,7 @@ export class MainWorkspaceItem {
   private readonly agents = inject(AgentsStore);
   private readonly i18n = inject(I18nStore);
   protected readonly groups = inject(BranchGroupsStore);
+  protected readonly reviews = inject(ReviewsStore);
   protected readonly group = computed(() => this.groups.linkedGroupOf(this.task()));
   protected readonly otherProjects = computed(() =>
     (this.group()?.members ?? [])

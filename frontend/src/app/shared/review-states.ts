@@ -1,4 +1,4 @@
-import type { Build, PullRequest } from '@backend/features/reviews';
+import type { PullRequest } from '@backend/features/reviews';
 import type { IconName } from './icon';
 
 /** How a state looks: an icon, a colour and a word. */
@@ -42,19 +42,10 @@ export function forgeLook(provider: string): ForgeLook | undefined {
   return FORGE_LOOKS[provider];
 }
 
-/** Build states from the worst, as the backend orders them. */
-const BUILD_SEVERITY = ['failing', 'running', 'pending', 'unstable', 'aborted', 'passing', 'none'];
-
 export function pullRequestLook(pullRequest: PullRequest): StateLook {
   return PULL_REQUEST_LOOKS[pullRequest.state] ?? PULL_REQUEST_LOOKS['open'];
 }
 
 export function buildLook(status: string): StateLook {
   return BUILD_LOOKS[status] ?? BUILD_LOOKS['none'];
-}
-
-/** The worst state among builds, or undefined when there is none worth showing. */
-export function worstBuildStatus(builds: readonly Build[]): string | undefined {
-  const statuses = builds.map((build) => build.status).filter((status) => status !== 'none');
-  return BUILD_SEVERITY.find((status) => statuses.includes(status));
 }
