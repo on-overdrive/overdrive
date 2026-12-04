@@ -49,6 +49,34 @@ func TestReadImageVersionsLeavesMissingSidesEmpty(t *testing.T) {
 	}
 }
 
+func TestReadImageVersionsAgainstBaseComparesTheWorktreeWithTheMergeBase(t *testing.T) {
+	repository := gittest.NewRepository(t)
+	gittest.WriteFile(t, repository, "logo.png", "committed")
+	gittest.Run(t, repository, "add", "logo.png")
+	gittest.Run(t, repository, "commit", "--message", "add logo")
+	base := strings.TrimSpace(gittest.Run(t, repository, "rev-parse", "HEAD"))
+	gittest.WriteFile(t, repository, "logo.png", "branch")
+	gittest.Run(t, repository, "commit", "--all", "--message", "change logo")
+	gittest.WriteFile(t, repository, "logo.png", "worktree")
+	gittest.WriteFile(t, repository, "new.png", "fresh")
+
+	changed, err := ReadImageVersionsAgainstBase(context.Background(), repository, base, "logo.png", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if changed.Before != pngPrefix+"Y29tbWl0dGVk" || changed.After != pngPrefix+"d29ya3RyZWU=" {
+		t.Fatalf("changed versions = %+v", changed)
+	}
+
+	untracked, err := ReadImageVersionsAgainstBase(context.Background(), repository, base, "new.png", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if untracked.Before != "" || untracked.After != pngPrefix+"ZnJlc2g=" {
+		t.Fatalf("untracked versions = %+v", untracked)
+	}
+}
+
 func TestReadImageVersionsRefusesOtherFiles(t *testing.T) {
 	if _, err := ReadImageVersions(context.Background(), t.TempDir(), "notes.txt", "", false); err == nil {
 		t.Fatal("read a text file as an image")

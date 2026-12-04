@@ -34,6 +34,14 @@ export function ImageVersions(worktreePath: string, path: string, previousPath: 
 }
 
 /**
+ * ImageVersionsAgainstBase returns a changed image where the worktree left the
+ * base and in the worktree, to review them side by side.
+ */
+export function ImageVersionsAgainstBase(worktreePath: string, baseRevision: string, path: string, previousPath: string): $CancellablePromise<$models.ImageVersions> {
+    return $Call.ByID(2698112154, worktreePath, baseRevision, path, previousPath);
+}
+
+/**
  * Staged returns the staged changes.
  */
 export function Staged(worktreePath: string): $CancellablePromise<domain$0.FileChange[] | null> {

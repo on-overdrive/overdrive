@@ -46,3 +46,9 @@ func (service *Service) Unwatch(taskID string) {
 func (service *Service) ImageVersions(worktreePath string, path string, previousPath string, staged bool) (ImageVersions, error) {
 	return ReadImageVersions(context.Background(), worktreePath, path, previousPath, staged)
 }
+
+// ImageVersionsAgainstBase returns a changed image where the worktree left the
+// base and in the worktree, to review them side by side.
+func (service *Service) ImageVersionsAgainstBase(worktreePath string, baseRevision string, path string, previousPath string) (ImageVersions, error) {
+	return ReadImageVersionsAgainstBase(context.Background(), worktreePath, baseRevision, path, previousPath)
+}

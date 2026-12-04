@@ -41,9 +41,9 @@ type ImageVersions struct {
 // changes go from HEAD to the index; unstaged changes go from the index to the
 // worktree. The previous path is the one before a rename, or empty.
 func ReadImageVersions(ctx context.Context, worktreePath string, path string, previousPath string, staged bool) (ImageVersions, error) {
-	mediaType, image := imageMediaTypes[strings.ToLower(filepath.Ext(path))]
-	if !image {
-		return ImageVersions{}, failures.New(failures.KindInvalidInput, path+" is not an image")
+	mediaType, err := imageMediaType(path)
+	if err != nil {
+		return ImageVersions{}, err
 	}
 	if previousPath == "" {
 		previousPath = path
@@ -63,6 +63,39 @@ func ReadImageVersions(ctx context.Context, worktreePath string, path string, pr
 		Before: dataURL(mediaType, readRevision(ctx, runner, ":"+previousPath)),
 		After:  dataURL(mediaType, after),
 	}, nil
+}
+
+// ReadImageVersionsAgainstBase returns a changed image as it was where the
+// worktree left the base and as it is in the worktree, for review.
+func ReadImageVersionsAgainstBase(ctx context.Context, worktreePath string, baseRevision string, path string, previousPath string) (ImageVersions, error) {
+	mediaType, err := imageMediaType(path)
+	if err != nil {
+		return ImageVersions{}, err
+	}
+	if previousPath == "" {
+		previousPath = path
+	}
+	runner := gitcommand.NewRunner(worktreePath)
+	mergeBase, err := runner.Run(ctx, "merge-base", baseRevision, "HEAD")
+	if err != nil {
+		return ImageVersions{}, failures.Wrap(failures.KindGitFailed, "could not find where the branch left "+baseRevision, err)
+	}
+	after, err := readWorktreeFile(worktreePath, path)
+	if err != nil {
+		return ImageVersions{}, err
+	}
+	return ImageVersions{
+		Before: dataURL(mediaType, readRevision(ctx, runner, strings.TrimSpace(mergeBase)+":"+previousPath)),
+		After:  dataURL(mediaType, after),
+	}, nil
+}
+
+func imageMediaType(path string) (string, error) {
+	mediaType, image := imageMediaTypes[strings.ToLower(filepath.Ext(path))]
+	if !image {
+		return "", failures.New(failures.KindInvalidInput, path+" is not an image")
+	}
+	return mediaType, nil
 }
 
 // readRevision returns a file of a revision, or nothing when it is not there:
