@@ -1,4 +1,4 @@
-import { Component, ElementRef, computed, effect, inject, input } from '@angular/core';
+import { Component, ElementRef, computed, effect, inject, input, untracked } from '@angular/core';
 import {
   SplitDirection,
   TaskStatus,
@@ -99,7 +99,10 @@ export class LayoutPane {
   });
 
   constructor() {
-    effect(() => void this.terminalStates.refresh(this.paneId()));
+    effect(() => {
+      const paneId = this.paneId();
+      untracked(() => void this.terminalStates.refresh(paneId));
+    });
     const host = inject(ElementRef<HTMLElement>);
     effect(() => {
       if (this.revealCount() > 0) {
