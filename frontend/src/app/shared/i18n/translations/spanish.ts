@@ -790,4 +790,9 @@ export const SPANISH: Record<string, string> = {
   'Close the tunnel': 'Cerrar el túnel',
   '1 SSH tunnel': '1 túnel SSH',
   '{count} SSH tunnels': '{count} túneles SSH',
+  'Paste an ssh command, such as ssh -p 2222 deploy@api.example.com, to fill the fields.':
+    'Pega un comando ssh, como ssh -p 2222 deploy@api.example.com, para rellenar los campos.',
+  'Open a terminal connected to the host': 'Abrir un terminal conectado al host',
+  Connect: 'Conectar',
+  'Filled from the ssh command': 'Rellenado desde el comando ssh',
 };

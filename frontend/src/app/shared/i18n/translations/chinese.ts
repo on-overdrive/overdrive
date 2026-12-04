@@ -761,4 +761,9 @@ export const CHINESE: Record<string, string> = {
   'Close the tunnel': '关闭隧道',
   '1 SSH tunnel': '1 个 SSH 隧道',
   '{count} SSH tunnels': '{count} 个 SSH 隧道',
+  'Paste an ssh command, such as ssh -p 2222 deploy@api.example.com, to fill the fields.':
+    '粘贴一条 ssh 命令（如 ssh -p 2222 deploy@api.example.com）即可填写这些字段。',
+  'Open a terminal connected to the host': '打开连接到该主机的终端',
+  Connect: '连接',
+  'Filled from the ssh command': '已根据 ssh 命令填写',
 };

@@ -771,4 +771,9 @@ export const ARABIC: Record<string, string> = {
   'Close the tunnel': 'إغلاق النفق',
   '1 SSH tunnel': 'نفق SSH واحد',
   '{count} SSH tunnels': '{count} أنفاق SSH',
+  'Paste an ssh command, such as ssh -p 2222 deploy@api.example.com, to fill the fields.':
+    'الصق أمر ssh، مثل ssh -p 2222 deploy@api.example.com، لملء الحقول.',
+  'Open a terminal connected to the host': 'فتح طرفية متصلة بالمضيف',
+  Connect: 'اتصال',
+  'Filled from the ssh command': 'تم الملء من أمر ssh',
 };
