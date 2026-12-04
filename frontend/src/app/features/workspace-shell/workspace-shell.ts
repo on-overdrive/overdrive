@@ -34,6 +34,7 @@ import { PromptDialog } from './prompt-dialog';
 import { MainArea } from './main-area';
 import { Sidebar } from './sidebar';
 import { StatusBar } from './status-bar';
+import { SSHAccessPrompt } from './ssh-access-prompt';
 import { TitleBar } from './title-bar';
 import { ToastStack } from './toast-stack';
 import { WorkspaceCommands } from './workspace-commands';
@@ -49,6 +50,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
     MainArea,
     SidePanel,
     StatusBar,
+    SSHAccessPrompt,
     NewTaskDialog,
     OpenBranchDialog,
     CommandPalette,

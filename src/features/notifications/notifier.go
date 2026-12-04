@@ -89,6 +89,11 @@ func (notifier *Notifier) Subscribe(bus *eventbus.Bus) {
 			notifier.announceScriptFailure(failure)
 		}
 	})
+	bus.Subscribe(domain.EventSSHAccessRequested, func(event eventbus.Event) {
+		if request, ok := event.Payload.(domain.SSHAccessRequestedEvent); ok {
+			notifier.announceSSHAccessRequest(request)
+		}
+	})
 	bus.Subscribe(domain.EventPullRequestChanged, func(event eventbus.Event) {
 		if change, ok := event.Payload.(domain.PullRequestChangedEvent); ok {
 			notifier.announcePullRequestChange(change)
@@ -173,6 +178,31 @@ func (notifier *Notifier) announceScriptFailure(failure domain.ScriptFailedEvent
 		Title: failure.Name + " failed",
 		Body:  fmt.Sprintf("The script exited with code %d.", failure.ExitCode),
 		Data:  map[string]interface{}{notificationTaskData: failure.TaskID, notificationTerminalData: failure.TerminalID},
+	})
+}
+
+// announceSSHAccessRequest notifies an agent waiting for the user to allow
+// an SSH connection while the window is in the background; in front, the
+// window asks itself.
+func (notifier *Notifier) announceSSHAccessRequest(request domain.SSHAccessRequestedEvent) {
+	if !notifier.Enabled() {
+		return
+	}
+	notifier.mutex.Lock()
+	native := notifier.native
+	inFront := notifier.windowFocused
+	notifier.mutex.Unlock()
+	if native == nil || inFront {
+		return
+	}
+	if allowed, err := native.CheckNotificationAuthorization(); err != nil || !allowed {
+		return
+	}
+	notifier.sendWithSound(native, momentQuestion, notifications.NotificationOptions{
+		ID:    "ssh-" + request.RequestID,
+		Title: request.TaskTitle,
+		Body:  "Asks to use " + request.ConnectionName + ": " + request.Detail,
+		Data:  map[string]interface{}{notificationTaskData: request.TaskID},
 	})
 }
 
