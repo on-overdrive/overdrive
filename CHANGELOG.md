@@ -16,6 +16,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Overdrive no longer keeps the processor busy, more so the longer it runs:
+  each terminal pane asked for the state of its terminal over and over, about
+  a thousand times a second with a few panes open, where it now asks once.
+- The items of the status bar line up: the branch, the model, the effort and
+  the plan usage meter sit centred at the height of its buttons.
 - An agent no longer stays shown as working once it went silent for a
   minute, as after Claude Code compacts the conversation while idle, or
   after a restart in the middle of a turn: a working agent keeps redrawing
