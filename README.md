@@ -55,6 +55,9 @@ when an agent asks a question or finishes.
   after a restart.
 - **Command line**: agents create worktrees, start tasks, schedule them and
   change worktree hooks ([command line](docs/command-line.md)).
+- **SSH connections**: agents ask to run commands, copy files or forward ports
+  on the hosts you saved, and wait until you allow it once, for the task or
+  for the project ([SSH connections](docs/ssh-connections.md)).
 - **Notifications**: native notifications when an agent asks a question,
   finishes its turn or fails.
 - **Keyboard**: a command palette (`Cmd+K`) and shortcuts for tasks, panes and

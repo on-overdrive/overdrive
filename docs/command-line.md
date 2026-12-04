@@ -44,6 +44,12 @@ Agents learn this by themselves: the context of each task in a worktree lists
 the other projects and this command. Turn it off with **Linked tasks across
 projects** in the general settings.
 
+## SSH connections
+
+`overdrive ssh` lets the agent of a task use the SSH connections you saved,
+once you allow it. See [SSH connections](ssh-connections.md); `overdrive mcp`
+serves the same actions as MCP tools.
+
 ## Access
 
 The application listens on the loopback interface only and writes the address
