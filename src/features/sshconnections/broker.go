@@ -2,6 +2,8 @@ package sshconnections
 
 import (
 	"context"
+	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
@@ -88,6 +90,10 @@ func (broker *Broker) Download(ctx context.Context, taskID string, name string, 
 	connection, _, err := broker.authorize(ctx, taskID, name, ActionDownload, remotePath+" → "+localPath, reason)
 	if err != nil {
 		return CommandResult{}, err
+	}
+	// scp creates the file, not the folders above it.
+	if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
+		return CommandResult{}, failures.Wrap(failures.KindInvalidInput, "could not create the folder of "+localPath, err)
 	}
 	return execute(ctx, downloadArguments(connection, remotePath, target), defaultCopyTimeout)
 }
