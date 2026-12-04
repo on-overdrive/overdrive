@@ -1,4 +1,4 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, signal, untracked } from '@angular/core';
 import {
   WorktreeCreationStep,
   type AgentSessionChangedEvent,
@@ -78,8 +78,10 @@ export class TerminalStatesStore {
     if (!inDesktopHost()) {
       return MISSING;
     }
-    const previous = this.stateOf(terminalId);
     const description = await TerminalService.Describe(terminalId);
+    // Read after the call, never before: an effect calling refresh would
+    // otherwise track the states it sets below and refresh again forever.
+    const previous = untracked(() => this.stateOf(terminalId));
     if (!description.exists) {
       const missing = { ...MISSING, generation: previous.generation };
       this.set(terminalId, missing);
