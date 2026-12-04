@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-04
+
 ### Added
 
 - Linked tasks across projects: when a change needs another project, such as
@@ -425,7 +427,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Installers for macOS, Linux and Windows, and updates from within the
   application that never interrupt a running session.
 
-[Unreleased]: https://github.com/on-overdrive/overdrive/compare/v0.5.15...HEAD
+[Unreleased]: https://github.com/on-overdrive/overdrive/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/on-overdrive/overdrive/compare/v0.5.15...v0.6.0
 [0.5.15]: https://github.com/on-overdrive/overdrive/compare/v0.5.14...v0.5.15
 [0.5.14]: https://github.com/on-overdrive/overdrive/compare/v0.5.13...v0.5.14
 [0.5.13]: https://github.com/on-overdrive/overdrive/compare/v0.5.12...v0.5.13
