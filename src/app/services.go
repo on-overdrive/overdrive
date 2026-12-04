@@ -17,6 +17,7 @@ import (
 	"github.com/overdrive-app/overdrive/src/features/agents/customcommand"
 	"github.com/overdrive-app/overdrive/src/features/agents/opencode"
 	"github.com/overdrive-app/overdrive/src/features/assistant"
+	"github.com/overdrive-app/overdrive/src/features/babysitter"
 	"github.com/overdrive-app/overdrive/src/features/cli"
 	"github.com/overdrive-app/overdrive/src/features/contexts"
 	"github.com/overdrive-app/overdrive/src/features/diffs"
@@ -94,6 +95,7 @@ type services struct {
 	Ports         *ports.Service
 	Updates       *updates.Service
 	Schedules     *schedules.Service
+	Babysitter    *babysitter.Service
 	Assistant     *assistant.Service
 
 	// mainWindow is set once the main window exists.
@@ -243,6 +245,13 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		),
 		Reviews: reviews.NewService(settingsRepository, secrets.NewStore(paths.Root), projectIdentifiers{repository: projectRepository}, bus),
 	}
+	featureServices.Babysitter = babysitter.NewService(
+		babysatTasks{repository: taskRepository},
+		babysatForge{reviews: featureServices.Reviews},
+		babysatAgents{orchestrator: orchestrator},
+		settingsRepository,
+		bus,
+	)
 	updates.OnRestart(featureServices.Updates, featureServices.restartingForUpdate.Store)
 	updates.UseSessionSurvival(featureServices.Updates, terminalManager.SurvivesRestart)
 	featureServices.WindowChrome = windowchrome.NewService(featureServices.nativeWindow)
@@ -269,6 +278,7 @@ func (featureServices *services) start(ctx context.Context) error {
 	go reviews.WatchBoard(ctx, featureServices.Reviews)
 	// After the plugins, whose agents a schedule may use.
 	go schedules.Watch(ctx, featureServices.Schedules)
+	go babysitter.Run(ctx, featureServices.Babysitter)
 	return nil
 }
 

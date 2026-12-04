@@ -30,4 +30,5 @@ func init() {
 	application.RegisterEvent[domain.PullRequestBoardReadEvent](domain.EventPullRequestBoardRead)
 	application.RegisterEvent[domain.PullRequestChangedEvent](domain.EventPullRequestChanged)
 	application.RegisterEvent[domain.SchedulesChangedEvent](domain.EventSchedulesChanged)
+	application.RegisterEvent[domain.BabysitterChangedEvent](domain.EventBabysitterChanged)
 }

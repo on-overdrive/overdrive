@@ -14,6 +14,11 @@ import "../github.com/wailsapp/wails/v3/internal/eventcreate.js";
 export const AgentStatusChanged = "agent:status-changed";
 
 /**
+ * Name of the custom event "babysitter:changed".
+ */
+export const BabysitterChanged = "babysitter:changed";
+
+/**
  * Name of the custom event "diff:changed".
  */
 export const DiffChanged = "diff:changed";

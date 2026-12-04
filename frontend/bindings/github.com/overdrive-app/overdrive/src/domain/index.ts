@@ -19,6 +19,7 @@ export type {
     AgentSessionChangedEvent,
     AgentStatusChangedEvent,
     AgentUsage,
+    BabysitterChangedEvent,
     ContextProfile,
     CustomAgentDefinition,
     DiffChangedEvent,

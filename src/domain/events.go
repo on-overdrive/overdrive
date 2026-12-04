@@ -25,6 +25,7 @@ const (
 	EventPullRequestBoardRead     = "pullrequests:board-read"
 	EventPullRequestChanged       = "pullrequests:changed"
 	EventSchedulesChanged         = "schedules:changed"
+	EventBabysitterChanged        = "babysitter:changed"
 )
 
 // TerminalOutputEvent carries a chunk of terminal output encoded in base64,
@@ -125,6 +126,12 @@ type ScriptFailedEvent struct {
 // SchedulesChangedEvent tells that a scheduled task was saved, deleted or
 // run.
 type SchedulesChangedEvent struct{}
+
+// BabysitterChangedEvent tells that the babysitting of the pull request of a
+// task started, stopped or did something.
+type BabysitterChangedEvent struct {
+	TaskID string `json:"taskId"`
+}
 
 // ThemesChangedEvent tells that the list of themes changed.
 type ThemesChangedEvent struct{}

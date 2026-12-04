@@ -13,6 +13,7 @@ declare module "@wailsio/runtime" {
     namespace Events {
         interface CustomEvents {
             "agent:status-changed": domain$0.AgentStatusChangedEvent;
+            "babysitter:changed": domain$0.BabysitterChangedEvent;
             "diff:changed": domain$0.DiffChangedEvent;
             "notification:opened": domain$0.NotificationOpenedEvent;
             "notification:sound": domain$0.NotificationSoundEvent;

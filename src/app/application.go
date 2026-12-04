@@ -59,6 +59,7 @@ func Run(frontendAssets embed.FS) error {
 			application.NewService(featureServices.Ports),
 			application.NewService(featureServices.Updates),
 			application.NewService(featureServices.Schedules),
+			application.NewService(featureServices.Babysitter),
 			application.NewService(featureServices.Assistant),
 		},
 		Assets: application.AssetOptions{

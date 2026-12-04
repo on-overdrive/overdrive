@@ -73,6 +73,14 @@ export enum Appearance {
 };
 
 /**
+ * BabysitterChangedEvent tells that the babysitting of the pull request of a
+ * task started, stopped or did something.
+ */
+export interface BabysitterChangedEvent {
+    "taskId": string;
+}
+
+/**
  * ContextProfile is a reusable set of instructions and files given to an
  * agent when a task starts, such as "Code review" or "Frontend".
  */
