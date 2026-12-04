@@ -2,13 +2,16 @@ package app
 
 import (
 	"context"
+	"os"
 	"time"
 
+	"github.com/overdrive-app/overdrive/src/domain"
 	"github.com/overdrive-app/overdrive/src/features/agents"
 	"github.com/overdrive-app/overdrive/src/features/cli"
 	"github.com/overdrive-app/overdrive/src/features/projects"
 	"github.com/overdrive-app/overdrive/src/features/sshconnections"
 	"github.com/overdrive-app/overdrive/src/features/tasks"
+	"github.com/overdrive-app/overdrive/src/features/terminals"
 )
 
 // sshTasks gives the SSH connections the task of an agent.
@@ -142,4 +145,22 @@ func (adapter sshConnectionNames) Names() []string {
 		names[index] = connection.Name
 	}
 	return names
+}
+
+// sshTerminals runs the sessions the user opens like global scripts, in the
+// scripts panel.
+type sshTerminals struct {
+	manager *terminals.Manager
+}
+
+func (adapter sshTerminals) StartSession(terminalID string, title string, command []string) error {
+	home, _ := os.UserHomeDir()
+	_, err := adapter.manager.Start(terminals.StartOptions{
+		TerminalID:       terminalID,
+		Role:             domain.TerminalRoleScript,
+		Title:            title,
+		Command:          command,
+		WorkingDirectory: home,
+	})
+	return err
 }

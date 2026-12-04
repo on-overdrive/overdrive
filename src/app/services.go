@@ -264,7 +264,8 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 			bus,
 		),
 		SSH: sshconnections.NewService(sshRepository, sshGatekeeper, sshTunnels,
-			sshTasks{repository: taskRepository}, sshProjects{repository: projectRepository}),
+			sshTasks{repository: taskRepository}, sshProjects{repository: projectRepository},
+			sshTerminals{manager: terminalManager}),
 		Reviews: reviews.NewService(settingsRepository, secrets.NewStore(paths.Root), projectIdentifiers{repository: projectRepository}, bus),
 	}
 	featureServices.Babysitter = babysitter.NewService(

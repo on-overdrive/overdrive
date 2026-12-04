@@ -2,6 +2,8 @@ package sshconnections
 
 import (
 	"context"
+	"os"
+	"path/filepath"
 	"regexp"
 	"strings"
 	"time"
@@ -27,11 +29,22 @@ type Service struct {
 	tunnels     *Tunnels
 	tasks       Tasks
 	projects    Projects
+	terminals   Terminals
 }
 
 // NewService returns the service of the SSH connections.
-func NewService(connections *Repository, gatekeeper *Gatekeeper, tunnels *Tunnels, tasks Tasks, projects Projects) *Service {
-	return &Service{connections: connections, gatekeeper: gatekeeper, tunnels: tunnels, tasks: tasks, projects: projects}
+func NewService(connections *Repository, gatekeeper *Gatekeeper, tunnels *Tunnels, tasks Tasks, projects Projects, terminals Terminals) *Service {
+	return &Service{connections: connections, gatekeeper: gatekeeper, tunnels: tunnels, tasks: tasks, projects: projects, terminals: terminals}
+}
+
+// OpenSession connects the user to the host in a new terminal, where they
+// can type a password or a passphrase.
+func (service *Service) OpenSession(connectionID string, terminalID string) error {
+	connection, err := service.connections.Find(connectionID)
+	if err != nil {
+		return err
+	}
+	return service.terminals.StartSession(terminalID, connection.Name, sessionArguments(connection))
 }
 
 // Connections returns every connection.
@@ -93,6 +106,16 @@ func (service *Service) TestConnection(connectionID string) (CommandResult, erro
 		return result, failures.New(failures.KindInvalidInput, message)
 	}
 	return result, nil
+}
+
+// KeysDirectory is where ssh keeps the keys of the user, where choosing a key
+// file starts.
+func (service *Service) KeysDirectory() string {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return ""
+	}
+	return filepath.Join(home, ".ssh")
 }
 
 // PendingRequests returns the requests of agents waiting for an answer.

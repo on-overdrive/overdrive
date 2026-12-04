@@ -51,6 +51,22 @@ export function Grants(): $CancellablePromise<$models.Grant[] | null> {
 }
 
 /**
+ * KeysDirectory is where ssh keeps the keys of the user, where choosing a key
+ * file starts.
+ */
+export function KeysDirectory(): $CancellablePromise<string> {
+    return $Call.ByID(395642278);
+}
+
+/**
+ * OpenSession connects the user to the host in a new terminal, where they
+ * can type a password or a passphrase.
+ */
+export function OpenSession(connectionID: string, terminalID: string): $CancellablePromise<void> {
+    return $Call.ByID(771490701, connectionID, terminalID);
+}
+
+/**
  * PendingRequests returns the requests of agents waiting for an answer.
  */
 export function PendingRequests(): $CancellablePromise<$models.AccessRequest[] | null> {

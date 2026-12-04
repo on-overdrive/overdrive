@@ -25,6 +25,22 @@ func connectionOptions(connection Connection) []string {
 	return options
 }
 
+// sessionArguments open an interactive session for the user, who may type a
+// password or a passphrase: no batch mode.
+func sessionArguments(connection Connection) []string {
+	arguments := []string{"ssh", "-o", "ConnectTimeout=" + connectTimeoutSeconds}
+	if connection.User != "" {
+		arguments = append(arguments, "-o", "User="+connection.User)
+	}
+	if connection.Port > 0 {
+		arguments = append(arguments, "-o", "Port="+strconv.Itoa(connection.Port))
+	}
+	if connection.IdentityFile != "" {
+		arguments = append(arguments, "-i", connection.IdentityFile, "-o", "IdentitiesOnly=yes")
+	}
+	return append(arguments, "--", connection.Host)
+}
+
 // runArguments run a command on the host. The remote shell reads the
 // command, as ssh always does.
 func runArguments(connection Connection, command string) []string {

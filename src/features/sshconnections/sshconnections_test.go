@@ -33,6 +33,12 @@ func TestArgumentsCarryTheSettingsOfTheConnection(t *testing.T) {
 			[]string{"ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "-T", "--", "prod", "ls -la"},
 		},
 		{
+			"interactive session, without batch mode",
+			sessionArguments(full),
+			[]string{"ssh", "-o", "ConnectTimeout=10", "-o", "User=ops", "-o", "Port=2222",
+				"-i", "~/.ssh/deploy", "-o", "IdentitiesOnly=yes", "--", "deploy.example.com"},
+		},
+		{
 			"upload",
 			uploadArguments(alias, "/work/build", "/srv/app"),
 			[]string{"scp", "-B", "-r", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "--", "/work/build", "prod:/srv/app"},
