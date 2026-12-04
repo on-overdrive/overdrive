@@ -23,8 +23,20 @@ app-combobox {
   font-size: var(--text-sm);
 }
 
-.spacer {
-  flex: 1;
+/* In a narrow panel, the buttons go under the draft switch, to the right. */
+.footer {
+  flex-wrap: wrap;
+  row-gap: var(--space-3);
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-4);
+  margin-inline-start: auto;
+}
+
+.actions .button {
+  white-space: nowrap;
 }
 
 .failure {

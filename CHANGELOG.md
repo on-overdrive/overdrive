@@ -30,6 +30,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   agent the bare issue key instead of the issue itself.
 - The 5h and 7d shares of the status bar no longer flip back to an older
   value when an idle Claude Code session reports what it last read.
+- In a narrow panel, the buttons of the pull request form go under the draft
+  switch instead of running past its edge.
 
 ## [0.5.15] - 2026-12-01
 

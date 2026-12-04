@@ -21,7 +21,7 @@
     [(value)]="baseBranch"
   />
 </div>
-<div class="row">
+<div class="row footer">
   <label class="draft">
     <input
       type="checkbox"
@@ -31,13 +31,14 @@
     />
     {{ 'Draft' | t }}
   </label>
-  <span class="spacer"></span>
-  <button type="button" class="button small ghost" (click)="cancelled.emit()">
-    {{ 'Cancel' | t }}
-  </button>
-  <button type="button" class="button small primary" [disabled]="!canSubmit()" (click)="submit()">
-    {{ (submitting() ? 'Opening…' : 'Open pull request') | t }}
-  </button>
+  <span class="actions">
+    <button type="button" class="button small ghost" (click)="cancelled.emit()">
+      {{ 'Cancel' | t }}
+    </button>
+    <button type="button" class="button small primary" [disabled]="!canSubmit()" (click)="submit()">
+      {{ (submitting() ? 'Opening…' : 'Open pull request') | t }}
+    </button>
+  </span>
 </div>
 @if (failure()) {
   <span class="failure">{{ failure() }}</span>
