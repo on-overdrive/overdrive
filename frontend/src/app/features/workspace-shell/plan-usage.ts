@@ -58,6 +58,10 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
       align-items: center;
       gap: var(--space-3);
     }
+    /* Without a limit to show, the meter takes no place, nor a gap of the bar. */
+    :host:empty {
+      display: none;
+    }
     /* A box of the height of the other items of the status bar, the meter
        centred in it rather than set on a line of text. */
     .meter {

@@ -17,7 +17,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
   imports: [TranslatePipe, PlanUsage, AttentionPanel],
   template: `
     @if (tasks.selectedTask(); as task) {
-      <span class="item monospace">{{ task.branch || ('preparing…' | t) }}</span>
+      <span class="item branch monospace">{{ task.branch || ('preparing…' | t) }}</span>
     }
     <span class="spacer"></span>
     @if (usage()?.model; as model) {
@@ -67,7 +67,10 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
       align-items: center;
       gap: var(--space-5);
       height: var(--status-bar-height);
-      padding: 0 var(--space-7);
+      /* The panes above stand a space-3 inset from the window and keep that
+         much free below them: the bar sits on the same edges and centres its
+         items in the space between the panes and the bottom of the window. */
+      padding: 0 var(--space-3) var(--space-3);
       background: var(--color-window);
       color: var(--color-text-muted);
       font-size: var(--text-sm);
@@ -92,6 +95,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
       line-height: 1;
       white-space: nowrap;
     }
+    .branch,
     .attention,
     .ports,
     .scripts,
