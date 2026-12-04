@@ -81,9 +81,9 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
       gap: var(--space-5);
       height: var(--status-bar-height);
       /* The panes above stand a space-3 inset from the window and keep that
-         much free below them: the bar sits on the same edges and centres its
-         items in the space between the panes and the bottom of the window. */
-      padding: 0 var(--space-3) var(--space-3);
+         much free below them: the bar centres its items in the space between
+         the panes and the bottom of the window, away from its sides. */
+      padding: 0 var(--space-6) var(--space-3);
       background: var(--color-window);
       color: var(--color-text-muted);
       font-size: var(--text-sm);
