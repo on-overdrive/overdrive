@@ -17,16 +17,16 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
   imports: [TranslatePipe, PlanUsage, AttentionPanel],
   template: `
     @if (tasks.selectedTask(); as task) {
-      <span class="monospace">{{ task.branch || ('preparing…' | t) }}</span>
+      <span class="item monospace">{{ task.branch || ('preparing…' | t) }}</span>
     }
     <span class="spacer"></span>
     @if (usage()?.model; as model) {
-      <span>{{ model }}</span>
+      <span class="item">{{ model }}</span>
     }
     @if (usage()?.effort; as effort) {
-      <span class="separator">·</span>
-      <span>{{ 'effort {level}' | t: { level: effort } }}</span>
-      <span class="separator">·</span>
+      <span class="item separator">·</span>
+      <span class="item">{{ 'effort {level}' | t: { level: effort } }}</span>
+      <span class="item separator">·</span>
     }
     @if (globalRuns.visibleRuns().length > 0 && !globalRuns.open()) {
       <button type="button" class="scripts" (click)="globalRuns.open.set(true)">
@@ -71,6 +71,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
       background: var(--color-window);
       color: var(--color-text-muted);
       font-size: var(--text-sm);
+      --status-item-height: 22px;
     }
     .separator {
       color: var(--color-text-subtle);
@@ -78,15 +79,24 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
     .spacer {
       flex: 1;
     }
+    /* Every item is a box of the same height, its text centred in it, so
+       labels, buttons and meters line up whatever their font. */
+    .item,
     .attention,
     .ports,
     .scripts,
     .update {
       display: inline-flex;
       align-items: center;
-      height: 22px;
-      padding: 0 var(--space-4);
+      height: var(--status-item-height);
       line-height: 1;
+      white-space: nowrap;
+    }
+    .attention,
+    .ports,
+    .scripts,
+    .update {
+      padding: 0 var(--space-4);
     }
     .attention {
       border: none;

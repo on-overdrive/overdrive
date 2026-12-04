@@ -55,10 +55,17 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
     :host {
       position: relative;
       display: inline-flex;
+      align-items: center;
       gap: var(--space-3);
     }
+    /* A box of the height of the other items of the status bar, the meter
+       centred in it rather than set on a line of text. */
     .meter {
-      padding: var(--space-1) var(--space-3);
+      display: inline-flex;
+      align-items: center;
+      height: var(--status-item-height, 22px);
+      padding: 0 var(--space-3);
+      line-height: 1;
       border: none;
       border-radius: var(--radius-sm);
       background: none;
