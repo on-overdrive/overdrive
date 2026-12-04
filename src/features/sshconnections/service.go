@@ -1,0 +1,162 @@
+package sshconnections
+
+import (
+	"context"
+	"regexp"
+	"strings"
+	"time"
+
+	"github.com/overdrive-app/overdrive/src/domain"
+	"github.com/overdrive-app/overdrive/src/shared/failures"
+)
+
+// maximumPort is the highest TCP port.
+const maximumPort = 65535
+
+// testTimeout bounds the command that checks a connection.
+const testTimeout = 20 * time.Second
+
+// namePattern keeps names easy for an agent to type in a command.
+var namePattern = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]*$`)
+
+// Service lets the frontend manage the connections, answer the requests of
+// agents and see the tunnels.
+type Service struct {
+	connections *Repository
+	gatekeeper  *Gatekeeper
+	tunnels     *Tunnels
+	tasks       Tasks
+	projects    Projects
+}
+
+// NewService returns the service of the SSH connections.
+func NewService(connections *Repository, gatekeeper *Gatekeeper, tunnels *Tunnels, tasks Tasks, projects Projects) *Service {
+	return &Service{connections: connections, gatekeeper: gatekeeper, tunnels: tunnels, tasks: tasks, projects: projects}
+}
+
+// Connections returns every connection.
+func (service *Service) Connections() ([]Connection, error) {
+	return service.connections.List()
+}
+
+// SaveConnection creates the connection, or updates it when it has an
+// identifier.
+func (service *Service) SaveConnection(connection Connection) (Connection, error) {
+	connection.Name = strings.TrimSpace(connection.Name)
+	connection.Host = strings.TrimSpace(connection.Host)
+	connection.User = strings.TrimSpace(connection.User)
+	connection.IdentityFile = strings.TrimSpace(connection.IdentityFile)
+	connection.Description = strings.TrimSpace(connection.Description)
+	if err := validate(connection); err != nil {
+		return Connection{}, err
+	}
+	if connection.ID == "" {
+		connection.ID = domain.NewIdentifier()
+		connection.CreatedAt = time.Now()
+	} else {
+		existing, err := service.connections.Find(connection.ID)
+		if err != nil {
+			return Connection{}, err
+		}
+		connection.CreatedAt = existing.CreatedAt
+	}
+	if err := service.connections.Save(connection); err != nil {
+		return Connection{}, err
+	}
+	return connection, nil
+}
+
+// DeleteConnection removes the connection and its grants.
+func (service *Service) DeleteConnection(connectionID string) error {
+	return service.connections.Delete(connectionID)
+}
+
+// TestConnection connects to the host and runs nothing, to check the saved
+// settings and the keys.
+func (service *Service) TestConnection(connectionID string) (CommandResult, error) {
+	connection, err := service.connections.Find(connectionID)
+	if err != nil {
+		return CommandResult{}, err
+	}
+	result, err := execute(context.Background(), runArguments(connection, "true"), testTimeout)
+	if err != nil {
+		return CommandResult{}, err
+	}
+	if result.TimedOut {
+		return result, failures.New(failures.KindInvalidInput, "the host did not answer in time")
+	}
+	if result.ExitCode != 0 {
+		message := strings.TrimSpace(result.Errors)
+		if message == "" {
+			message = "ssh failed"
+		}
+		return result, failures.New(failures.KindInvalidInput, message)
+	}
+	return result, nil
+}
+
+// PendingRequests returns the requests of agents waiting for an answer.
+func (service *Service) PendingRequests() []AccessRequest {
+	return service.gatekeeper.Pending()
+}
+
+// Decide answers the request of an agent.
+func (service *Service) Decide(requestID string, decision Decision) error {
+	return service.gatekeeper.Decide(requestID, decision)
+}
+
+// Grants returns every grant, named after its task or project.
+func (service *Service) Grants() ([]Grant, error) {
+	grants, err := service.connections.Grants()
+	if err != nil {
+		return nil, err
+	}
+	for index, grant := range grants {
+		grants[index].Subject = service.subject(grant)
+	}
+	return grants, nil
+}
+
+// RevokeGrant makes agents ask again.
+func (service *Service) RevokeGrant(grantID string) error {
+	return service.connections.DeleteGrant(grantID)
+}
+
+// Tunnels returns the open tunnels.
+func (service *Service) Tunnels() []Tunnel {
+	return service.tunnels.List()
+}
+
+// CloseTunnel closes a tunnel.
+func (service *Service) CloseTunnel(tunnelID string) {
+	service.tunnels.Close(tunnelID)
+}
+
+func (service *Service) subject(grant Grant) string {
+	if grant.TaskID != "" {
+		if task, err := service.tasks.Find(grant.TaskID); err == nil {
+			return task.Title
+		}
+		return grant.TaskID
+	}
+	if name, err := service.projects.Name(grant.ProjectID); err == nil {
+		return name
+	}
+	return grant.ProjectID
+}
+
+func validate(connection Connection) error {
+	switch {
+	case !namePattern.MatchString(connection.Name):
+		return failures.New(failures.KindInvalidInput, "name the connection with letters, digits, dots, dashes and underscores")
+	case connection.Host == "":
+		return failures.New(failures.KindInvalidInput, "give the host, or a Host of your ssh configuration")
+	case strings.HasPrefix(connection.Host, "-") || strings.ContainsAny(connection.Host, " \t\n"):
+		return failures.New(failures.KindInvalidInput, connection.Host+" is not a host name")
+	case strings.HasPrefix(connection.User, "-") || strings.ContainsAny(connection.User, " \t\n@"):
+		return failures.New(failures.KindInvalidInput, connection.User+" is not a user name")
+	case connection.Port < 0 || connection.Port > maximumPort:
+		return failures.New(failures.KindInvalidInput, "the port goes from 1 to 65535")
+	}
+	return nil
+}

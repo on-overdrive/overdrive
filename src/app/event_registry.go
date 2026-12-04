@@ -30,5 +30,8 @@ func init() {
 	application.RegisterEvent[domain.PullRequestBoardReadEvent](domain.EventPullRequestBoardRead)
 	application.RegisterEvent[domain.PullRequestChangedEvent](domain.EventPullRequestChanged)
 	application.RegisterEvent[domain.SchedulesChangedEvent](domain.EventSchedulesChanged)
+	application.RegisterEvent[domain.SSHAccessRequestedEvent](domain.EventSSHAccessRequested)
+	application.RegisterEvent[domain.SSHAccessDecidedEvent](domain.EventSSHAccessDecided)
+	application.RegisterEvent[domain.SSHTunnelsChangedEvent](domain.EventSSHTunnelsChanged)
 	application.RegisterEvent[domain.BabysitterChangedEvent](domain.EventBabysitterChanged)
 }

@@ -19,6 +19,8 @@ const (
 	KindExecutableMissing Kind = "executableMissing"
 	KindGitFailed         Kind = "gitFailed"
 	KindUnmergedBranch    Kind = "unmergedBranch"
+	// KindDenied is an action the user refused.
+	KindDenied Kind = "denied"
 )
 
 // Failure is an error with a kind and a message meant for the user.

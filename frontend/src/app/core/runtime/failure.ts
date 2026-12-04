@@ -6,6 +6,7 @@ export type FailureKind =
   | 'executableMissing'
   | 'gitFailed'
   | 'unmergedBranch'
+  | 'denied'
   | 'unknown';
 
 /** A failure readable by the interface. */

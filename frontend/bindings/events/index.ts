@@ -74,6 +74,21 @@ export const ScriptFailed = "script:failed";
 export const SessionChanged = "session:changed";
 
 /**
+ * Name of the custom event "ssh:access-decided".
+ */
+export const SshAccessDecided = "ssh:access-decided";
+
+/**
+ * Name of the custom event "ssh:access-requested".
+ */
+export const SshAccessRequested = "ssh:access-requested";
+
+/**
+ * Name of the custom event "ssh:tunnels-changed".
+ */
+export const SshTunnelsChanged = "ssh:tunnels-changed";
+
+/**
  * Name of the custom event "task:changed".
  */
 export const TaskChanged = "task:changed";

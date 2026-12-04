@@ -26,6 +26,9 @@ const (
 	EventPullRequestChanged       = "pullrequests:changed"
 	EventSchedulesChanged         = "schedules:changed"
 	EventBabysitterChanged        = "babysitter:changed"
+	EventSSHAccessRequested       = "ssh:access-requested"
+	EventSSHAccessDecided         = "ssh:access-decided"
+	EventSSHTunnelsChanged        = "ssh:tunnels-changed"
 )
 
 // TerminalOutputEvent carries a chunk of terminal output encoded in base64,
@@ -171,3 +174,26 @@ type TerminalFilesDroppedEvent struct {
 type NotificationSoundEvent struct {
 	Sound string `json:"sound"`
 }
+
+// SSHAccessRequestedEvent tells that the agent of a task asks to use an SSH
+// connection and waits for the user to allow or deny it.
+type SSHAccessRequestedEvent struct {
+	RequestID      string `json:"requestId"`
+	TaskID         string `json:"taskId"`
+	TaskTitle      string `json:"taskTitle"`
+	ConnectionName string `json:"connectionName"`
+	// Action is run, upload, download or forward.
+	Action string `json:"action"`
+	// Detail is the command, the paths or the port the agent asks for.
+	Detail string `json:"detail"`
+}
+
+// SSHAccessDecidedEvent tells that a request to use an SSH connection was
+// answered, withdrawn or timed out.
+type SSHAccessDecidedEvent struct {
+	RequestID string `json:"requestId"`
+}
+
+// SSHTunnelsChangedEvent tells that a port forwarded through SSH opened or
+// closed.
+type SSHTunnelsChangedEvent struct{}

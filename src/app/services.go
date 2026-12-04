@@ -34,6 +34,7 @@ import (
 	"github.com/overdrive-app/overdrive/src/features/sessions"
 	"github.com/overdrive-app/overdrive/src/features/settings"
 	"github.com/overdrive-app/overdrive/src/features/sourcecontrol"
+	"github.com/overdrive-app/overdrive/src/features/sshconnections"
 	"github.com/overdrive-app/overdrive/src/features/tasks"
 	"github.com/overdrive-app/overdrive/src/features/terminals"
 	"github.com/overdrive-app/overdrive/src/features/themes"
@@ -72,6 +73,8 @@ type services struct {
 	profiles         *contexts.ProfileRepository
 	changeWatcher    *diffs.ChangeWatcher
 	commandServer    *cli.Server
+	sshBroker        *sshconnections.Broker
+	sshTunnels       *sshconnections.Tunnels
 
 	Terminals     *terminals.Service
 	Projects      *projects.Service
@@ -97,6 +100,7 @@ type services struct {
 	Schedules     *schedules.Service
 	Babysitter    *babysitter.Service
 	Assistant     *assistant.Service
+	SSH           *sshconnections.Service
 
 	// mainWindow is set once the main window exists.
 	mainWindow *application.WebviewWindow
@@ -201,6 +205,15 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		Profiles: profileRepository,
 	}, settingsRepository, bus)
 
+	sshRepository := sshconnections.NewRepository(connection)
+	sshGatekeeper := sshconnections.NewGatekeeper(sshRepository, bus)
+	sshTunnels := sshconnections.NewTunnels(bus)
+	bus.Subscribe(domain.EventTaskRemoved, func(event eventbus.Event) {
+		if removed, ok := event.Payload.(domain.TaskRemovedEvent); ok {
+			sshTunnels.CloseTask(removed.TaskID)
+		}
+	})
+
 	featureServices := &services{
 		paths:            paths,
 		database:         connection,
@@ -213,6 +226,8 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		agentRegistry:    agentRegistry,
 		profiles:         profileRepository,
 		changeWatcher:    changeWatcher,
+		sshBroker:        sshconnections.NewBroker(sshRepository, sshGatekeeper, sshTunnels, sshTasks{repository: taskRepository}),
+		sshTunnels:       sshTunnels,
 
 		Terminals:     terminals.NewService(terminalManager),
 		Projects:      projects.NewService(projectRepository, bus),
@@ -243,6 +258,8 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 			scheduledAgents{registry: agentRegistry},
 			bus,
 		),
+		SSH: sshconnections.NewService(sshRepository, sshGatekeeper, sshTunnels,
+			sshTasks{repository: taskRepository}, sshProjects{repository: projectRepository}),
 		Reviews: reviews.NewService(settingsRepository, secrets.NewStore(paths.Root), projectIdentifiers{repository: projectRepository}, bus),
 	}
 	featureServices.Babysitter = babysitter.NewService(
@@ -326,6 +343,8 @@ func (featureServices *services) stop() {
 	}
 	// Stops the terminals not left running.
 	featureServices.terminalManager.Shutdown()
+	featureServices.sshTunnels.CloseAll()
+	featureServices.sshTunnels.CloseAll()
 	featureServices.changeWatcher.Stop()
 	featureServices.activityDetector.Stop()
 	featureServices.hookListener.Stop()

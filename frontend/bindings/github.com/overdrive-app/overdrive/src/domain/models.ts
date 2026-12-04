@@ -359,6 +359,42 @@ export interface PullRequestChangedEvent {
 }
 
 /**
+ * SSHAccessDecidedEvent tells that a request to use an SSH connection was
+ * answered, withdrawn or timed out.
+ */
+export interface SSHAccessDecidedEvent {
+    "requestId": string;
+}
+
+/**
+ * SSHAccessRequestedEvent tells that the agent of a task asks to use an SSH
+ * connection and waits for the user to allow or deny it.
+ */
+export interface SSHAccessRequestedEvent {
+    "requestId": string;
+    "taskId": string;
+    "taskTitle": string;
+    "connectionName": string;
+
+    /**
+     * Action is run, upload, download or forward.
+     */
+    "action": string;
+
+    /**
+     * Detail is the command, the paths or the port the agent asks for.
+     */
+    "detail": string;
+}
+
+/**
+ * SSHTunnelsChangedEvent tells that a port forwarded through SSH opened or
+ * closed.
+ */
+export interface SSHTunnelsChangedEvent {
+}
+
+/**
  * SchedulesChangedEvent tells that a scheduled task was saved, deleted or
  * run.
  */
