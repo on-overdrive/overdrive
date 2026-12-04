@@ -15,18 +15,21 @@ import (
 
 // Dependencies are the collaborators of the orchestrator.
 type Dependencies struct {
-	Repository     *Repository
-	Projects       ProjectSource
-	Worktrees      WorktreeManager
-	Contexts       ContextSource
-	Agents         AgentLauncher
-	Terminals      TerminalRunner
-	Sessions       SessionStore
-	Layouts        LayoutStore
-	Hooks          HookEnvironment
-	Interpreters   HookInterpreters
-	Settings       SettingsStore
-	Branches       BranchReader
+	Repository   *Repository
+	Projects     ProjectSource
+	Worktrees    WorktreeManager
+	Contexts     ContextSource
+	Agents       AgentLauncher
+	Terminals    TerminalRunner
+	Sessions     SessionStore
+	Layouts      LayoutStore
+	Hooks        HookEnvironment
+	Interpreters HookInterpreters
+	Settings     SettingsStore
+	Branches     BranchReader
+	// Issues briefs the agent of a task about a tracker issue; nil without a
+	// tracker.
+	Issues         IssueBriefs
 	Publisher      eventbus.Publisher
 	HookExecutable string
 }
@@ -164,6 +167,9 @@ func (orchestrator *Orchestrator) prepare(task domain.Task, project domain.Proje
 
 	orchestrator.reportProgress(task.ID, domain.WorktreeCreationStepWritingContext, "Writing the task context")
 	_ = orchestrator.dependencies.Worktrees.ExcludeFromGit(ctx, project.Path, orchestrator.dependencies.Contexts.ContextDirectory()+"/")
+	if taskContext.IssueDescription == "" {
+		taskContext.IssueDescription = orchestrator.issueBrief(task)
+	}
 	if err := orchestrator.dependencies.Contexts.SaveTaskContext(taskContext); err != nil {
 		fail("Could not save the task context", err)
 		return
@@ -193,6 +199,24 @@ func (orchestrator *Orchestrator) prepare(task domain.Task, project domain.Proje
 		return
 	}
 	orchestrator.reportProgress(task.ID, domain.WorktreeCreationStepReady, "Ready")
+}
+
+// issueBrief reads the issue a task is about, found in its title or its
+// branch, so its agent starts knowing what the issue asks. It is empty when
+// there is no issue or the tracker cannot tell.
+func (orchestrator *Orchestrator) issueBrief(task domain.Task) string {
+	if orchestrator.dependencies.Issues == nil {
+		return ""
+	}
+	key := issueKeyOf(task.Title, task.Branch)
+	if key == "" {
+		return ""
+	}
+	brief, err := orchestrator.dependencies.Issues.IssueBrief(key)
+	if err != nil {
+		return ""
+	}
+	return brief
 }
 
 // runSetupScript runs the setup script in a terminal shown under the agent,

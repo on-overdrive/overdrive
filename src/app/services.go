@@ -142,6 +142,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 	activityDetector := notifications.NewActivityDetector(nil)
 	notifier := notifications.NewNotifier(settingsRepository, bus)
 
+	jiraService := jira.NewService(settingsRepository, secrets.NewStore(paths.Root))
 	taskRepository := tasks.NewRepository(connection)
 	orchestrator := tasks.NewOrchestrator(tasks.Dependencies{
 		Repository:     taskRepository,
@@ -156,6 +157,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		Interpreters:   hookInterpreters{runtimeDirectory: paths.RuntimeDirectory()},
 		Settings:       settingsRepository,
 		Branches:       branchReader{},
+		Issues:         jiraIssues{service: jiraService},
 		Publisher:      bus,
 		HookExecutable: hookExecutable(),
 	})
@@ -224,7 +226,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		Themes:        themes.NewService(themeRegistry),
 		Plugins:       pluginService,
 		Usage:         usage.NewService(usageTracker, claudeSessions{repository: sessionRepository}),
-		Jira:          jira.NewService(settingsRepository, secrets.NewStore(paths.Root)),
+		Jira:          jiraService,
 		Scripts:       scriptService,
 		Editors:       editors.NewService(),
 		Ports:         ports.NewService(),

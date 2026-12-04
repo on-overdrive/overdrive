@@ -2,11 +2,13 @@ package app
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	"github.com/overdrive-app/overdrive/src/domain"
 	"github.com/overdrive-app/overdrive/src/features/agents"
 	"github.com/overdrive-app/overdrive/src/features/contexts"
+	"github.com/overdrive-app/overdrive/src/features/jira"
 	"github.com/overdrive-app/overdrive/src/features/projects"
 	"github.com/overdrive-app/overdrive/src/features/scripts"
 	"github.com/overdrive-app/overdrive/src/features/tasks"
@@ -230,3 +232,38 @@ type branchReader struct{}
 func (branchReader) CurrentBranch(worktreePath string) (string, error) {
 	return worktrees.CurrentBranch(worktreePath)
 }
+
+// issueBriefTimeout bounds the reading of a Jira issue, which a new task
+// waits for before starting its agent.
+const issueBriefTimeout = 10 * time.Second
+
+type jiraIssues struct {
+	service *jira.Service
+}
+
+func (issues jiraIssues) IssueBrief(key string) (string, error) {
+	configuration, err := issues.service.Configuration()
+	if err != nil || !configuration.Connected() {
+		return "", errJiraNotConnected
+	}
+	type result struct {
+		brief string
+		err   error
+	}
+	done := make(chan result, 1)
+	go func() {
+		issue, err := issues.service.Issue(key)
+		done <- result{brief: issue.Brief, err: err}
+	}()
+	select {
+	case outcome := <-done:
+		return outcome.brief, outcome.err
+	case <-time.After(issueBriefTimeout):
+		return "", errJiraTimeout
+	}
+}
+
+var (
+	errJiraNotConnected = errors.New("jira is not connected")
+	errJiraTimeout      = errors.New("jira did not answer in time")
+)

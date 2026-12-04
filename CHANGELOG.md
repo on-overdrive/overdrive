@@ -15,6 +15,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   change. Agents are told how in the context of their task; a switch in the
   general settings turns it off.
 
+### Changed
+
+- A task whose title starts with a Jira key, or whose branch holds one, such
+  as `feature/WEB-42-fix-login`, briefs its agent with the issue, its
+  description and latest comments, whatever created it: the new task dialog,
+  an opened branch, a pull request or the command line.
+
 ### Fixed
 
 - The 5h and 7d shares of the status bar no longer flip back to an older

@@ -228,3 +228,9 @@ type HookInterpreters interface {
 	// command running it, or why the interpreter cannot run it.
 	Command(interpreter string, name string, content string) ([]string, error)
 }
+
+// IssueBriefs reads a tracker issue, such as a Jira one, written for the
+// agent. It fails when the tracker is not connected or the issue is unknown.
+type IssueBriefs interface {
+	IssueBrief(key string) (string, error)
+}
