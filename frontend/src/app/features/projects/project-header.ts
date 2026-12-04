@@ -82,18 +82,23 @@ import { PromptCacheIndicator } from './prompt-cache-indicator';
     .avatar:hover {
       filter: brightness(1.1);
     }
+    /* The name gives way first: the chips keep their one line. */
     .name {
+      min-width: 0;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
     .badge {
-      padding: 0 var(--space-3);
-      border-radius: 8px;
+      flex: none;
+      padding: 0 5px;
+      border-radius: 999px;
       background: var(--color-active);
       color: var(--color-text-muted);
       font-size: var(--text-xs);
       font-weight: 500;
+      line-height: 18px;
+      white-space: nowrap;
     }
     .pinned {
       color: var(--color-accent);

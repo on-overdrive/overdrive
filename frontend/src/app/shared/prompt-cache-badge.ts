@@ -58,6 +58,7 @@ export function cacheStage(millisecondsLeft: number, lifetimeMinutes: number): C
       font-family: var(--font-mono);
       font-size: var(--text-xs);
       font-weight: 500;
+      line-height: 18px;
       white-space: nowrap;
     }
     :host([data-stage='cooling']) .badge {

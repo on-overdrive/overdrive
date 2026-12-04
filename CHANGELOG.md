@@ -44,6 +44,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   value when an idle Claude Code session reports what it last read.
 - In a narrow panel, the buttons of the pull request form go under the draft
   switch instead of running past its edge.
+- In a narrow sidebar, the "no git" chip of a project stays on one line and
+  the project name is cut short instead; it now has the shape and height of
+  the prompt cache chip next to it.
 
 ## [0.5.15] - 2026-12-01
 
