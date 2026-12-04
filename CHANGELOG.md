@@ -15,17 +15,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   change. Agents are told how in the context of their task; a switch in the
   general settings turns it off.
 - Pull request babysitting, for GitHub and Gitea: a switch in the review card
-  of a task checks its pull request every few minutes (5 by default, set in
-  the Git servers settings). When the base branch moved, Overdrive rebases
-  the branch and pushes it with a lease, provided the worktree holds no
+  of a task checks its pull request every few minutes, 5 by default, set in
+  the Git servers settings. When the base branch moved, Overdrive rebases the
+  branch and pushes it with a lease, only when the worktree holds no
   uncommitted work and sits at the commit pushed, so neither unpushed commits
-  nor commits pushed from elsewhere are touched. It asks
-  the task's agent to resolve the conflicts of a rebase that stops, to fix the
-  checks failing on the latest commit, and to weigh each new review comment,
-  automated reviews included. Instructions are typed at the agent's prompt
-  once it has been idle for a minute, never while it works, and a stopped
-  agent is resumed first. Babysitting stops once the pull request is merged
-  or closed.
+  nor commits pushed from elsewhere are touched. It asks the task's agent to
+  resolve the conflicts of a rebase that stops, to fix the checks failing on
+  the latest commit and to weigh each new review comment, automated reviews
+  included. Instructions are typed at the agent's prompt once it has been
+  idle for a minute, never while it works, and a stopped agent is resumed
+  first. Babysitting stops once the pull request is merged or closed.
 
 ### Changed
 
