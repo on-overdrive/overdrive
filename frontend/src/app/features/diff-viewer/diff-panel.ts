@@ -3,6 +3,7 @@ import { ProjectsStore } from '@core/workspace/projects-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { WorktreeChangesStore } from '@core/workspace/worktree-changes-store';
 import { DiffFile } from '@shared/diff/diff-file';
+import type { ImageLoader } from '@shared/diff/image-preview';
 import { EmptyState } from '@shared/empty-state';
 import { IconButton } from '@shared/icon-button';
 import { DiffSummary } from './diff-summary';
@@ -51,7 +52,11 @@ const FILTER_ABOVE_FILE_COUNT = 8;
     }
     <div class="files">
       @for (change of visibleChanges(); track change.path + ':' + generation()) {
-        <app-diff-file [change]="change" [startCollapsed]="!allExpanded()" />
+        <app-diff-file
+          [change]="change"
+          [startCollapsed]="!allExpanded()"
+          [imageLoader]="imageLoader"
+        />
       } @empty {
         @if (filter()) {
           <p class="note">No file matches “{{ filter() }}”.</p>
@@ -73,6 +78,8 @@ export class DiffPanel {
   private readonly projects = inject(ProjectsStore);
   protected readonly filterThreshold = FILTER_ABOVE_FILE_COUNT;
   protected readonly filter = signal('');
+  protected readonly imageLoader: ImageLoader = (change) =>
+    this.changes.imageVersionsAgainstBase(change);
   /** The user's choice; until then, small reviews open and long ones stay closed. */
   private readonly expandedByUser = signal<boolean | undefined>(undefined);
   /** Changes when the user expands or collapses all, resetting each file. */

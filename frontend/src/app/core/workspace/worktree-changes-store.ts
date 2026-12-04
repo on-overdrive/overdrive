@@ -70,6 +70,21 @@ export class WorktreeChangesStore {
     return DiffsService.ImageVersions(worktreePath, change.path, change.previousPath, staged);
   }
 
+  /** Reads a changed image of the task on screen, where it left its base branch and now. */
+  async imageVersionsAgainstBase(change: FileChange): Promise<ImageVersions> {
+    const task = this.tasks.selectedTask();
+    const project = task ? this.projects.find(task.projectId) : undefined;
+    if (!inDesktopHost() || !task?.worktreePath || !project) {
+      return { before: '', after: '' };
+    }
+    return DiffsService.ImageVersionsAgainstBase(
+      task.worktreePath,
+      project.baseBranch,
+      change.path,
+      change.previousPath,
+    );
+  }
+
   private watch(task: Task | undefined): void {
     if (task?.id === this.watchedTaskId) {
       return;
