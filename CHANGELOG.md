@@ -24,6 +24,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A task created from a Jira issue right after picking it no longer gives its
+  agent the bare issue key instead of the issue itself.
 - The 5h and 7d shares of the status bar no longer flip back to an older
   value when an idle Claude Code session reports what it last read.
 

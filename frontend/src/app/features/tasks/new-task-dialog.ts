@@ -3,6 +3,7 @@ import type { Issue } from '@backend/features/jira';
 import { Service as WorktreesService, type Branch } from '@backend/features/worktrees';
 import type { StartPoint } from '@backend/features/tasks';
 import { ContextMenuStore } from '@core/dialogs/context-menu-store';
+import { JiraStore } from '@core/integrations/jira-store';
 import { ToastStore } from '@core/notifications/toast-store';
 import { inDesktopHost } from '@core/runtime/desktop-host';
 import { matchesShortcut } from '@core/shortcuts/shortcut-format';
@@ -58,6 +59,7 @@ export class NewTaskDialog {
   protected readonly agents = inject(AgentsStore);
   protected readonly profiles = inject(ContextProfilesStore);
   private readonly projects = inject(ProjectsStore);
+  private readonly jira = inject(JiraStore);
 
   protected readonly project = computed(() =>
     this.projects.find(this.selection.projectIdForNewTask() ?? ''),
@@ -265,14 +267,25 @@ export class NewTaskDialog {
       : { kind: 'revision', value: startPoint };
   }
 
-  /** The agent learns which Jira issue the task is about, and what it says. */
+  /**
+   * The agent learns which Jira issue the task is about, and what it says;
+   * without a connection to Jira, at least its key and link.
+   */
   private issueReference(): string {
     const key = this.issueKey();
     if (!key) {
       return '';
     }
+    const brief = this.jiraIssue()?.brief;
+    if (brief) {
+      return brief;
+    }
+    // A brief still on its way is read by the backend, from the key in the
+    // title, while it prepares the worktree.
+    if (this.jira.connected()) {
+      return '';
+    }
     const link = this.issueLink();
-    // The brief from Jira says it all; a key alone gets at least its link.
-    return this.jiraIssue()?.brief ?? `Jira issue ${key}${link ? ': ' + link : ''}`;
+    return `Jira issue ${key}${link ? ': ' + link : ''}`;
   }
 }
