@@ -182,6 +182,8 @@ type TerminalRunner interface {
 	CloseTask(taskID string)
 	IsRunning(terminalID string) bool
 	Exited(terminalID string) (<-chan struct{}, error)
+	// Write types into a terminal, as the user would.
+	Write(terminalID string, data string) error
 }
 
 // SessionStore records agent sessions; the sessions repository implements it.

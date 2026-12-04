@@ -45,6 +45,9 @@ type Orchestrator struct {
 	// agentStatuses holds the status of each agent of each task; the task
 	// shows the most urgent one.
 	agentStatuses map[string]map[string]domain.TaskStatus
+	// agentStatusSince tells when each agent took its status, by task then
+	// agent, so an agent is told something only once it has been quiet.
+	agentStatusSince map[string]map[string]time.Time
 	// detectedAgents maps a shell to the agent the user started in it.
 	detectedAgents map[string]string
 	taskLocks      map[string]*sync.Mutex
@@ -58,11 +61,12 @@ type Orchestrator struct {
 // NewOrchestrator returns an orchestrator using the dependencies.
 func NewOrchestrator(dependencies Dependencies) *Orchestrator {
 	return &Orchestrator{
-		dependencies:   dependencies,
-		runningAgents:  map[string]runningAgent{},
-		agentStatuses:  map[string]map[string]domain.TaskStatus{},
-		detectedAgents: map[string]string{},
-		taskLocks:      map[string]*sync.Mutex{},
+		dependencies:     dependencies,
+		runningAgents:    map[string]runningAgent{},
+		agentStatusSince: map[string]map[string]time.Time{},
+		agentStatuses:    map[string]map[string]domain.TaskStatus{},
+		detectedAgents:   map[string]string{},
+		taskLocks:        map[string]*sync.Mutex{},
 	}
 }
 

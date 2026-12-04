@@ -1,6 +1,10 @@
 package tasks
 
-import "github.com/overdrive-app/overdrive/src/domain"
+import (
+	"time"
+
+	"github.com/overdrive-app/overdrive/src/domain"
+)
 
 // SetAgentStatus records the status of one agent of a task, announces it,
 // and gives the task the most urgent status of its agents.
@@ -19,6 +23,12 @@ func (orchestrator *Orchestrator) SetAgentStatus(taskID string, agentID string, 
 	}
 	changed := statuses[agentID] != status
 	statuses[agentID] = status
+	if changed {
+		if orchestrator.agentStatusSince[taskID] == nil {
+			orchestrator.agentStatusSince[taskID] = map[string]time.Time{}
+		}
+		orchestrator.agentStatusSince[taskID][agentID] = time.Now()
+	}
 	summary := domain.MostUrgent(valuesOf(statuses))
 	orchestrator.mutex.Unlock()
 

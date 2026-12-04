@@ -102,6 +102,7 @@ type fakeTerminals struct {
 	mutex   sync.Mutex
 	started []TerminalStart
 	running map[string]bool
+	written map[string]string
 }
 
 func (fake *fakeTerminals) Start(start TerminalStart) error {
@@ -118,6 +119,15 @@ func (fake *fakeTerminals) Close(terminalID string) error {
 	return nil
 }
 func (fake *fakeTerminals) CloseTask(string) {}
+func (fake *fakeTerminals) Write(terminalID string, data string) error {
+	fake.mutex.Lock()
+	defer fake.mutex.Unlock()
+	if fake.written == nil {
+		fake.written = map[string]string{}
+	}
+	fake.written[terminalID] += data
+	return nil
+}
 func (fake *fakeTerminals) IsRunning(terminalID string) bool {
 	fake.mutex.Lock()
 	defer fake.mutex.Unlock()

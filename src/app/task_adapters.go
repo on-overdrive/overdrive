@@ -205,6 +205,10 @@ func (runner terminalRunner) Close(terminalID string) error {
 	return runner.manager.Close(terminalID)
 }
 
+func (runner terminalRunner) Write(terminalID string, data string) error {
+	return runner.manager.Write(terminalID, data)
+}
+
 func (runner terminalRunner) CloseTask(taskID string) {
 	runner.manager.CloseTask(taskID)
 }
