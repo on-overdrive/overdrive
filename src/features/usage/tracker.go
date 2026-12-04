@@ -54,7 +54,6 @@ func (tracker *Tracker) RecordStatusLine(taskID string, agentID string, payload 
 	}
 	usage.AgentID = agentID
 	tracker.mutex.Lock()
-	tracker.byAgent[agentID] = usage
 	var history []Sample
 	if usage.FiveHour != nil || usage.SevenDay != nil {
 		account := Account{
@@ -63,6 +62,10 @@ func (tracker *Tracker) RecordStatusLine(taskID string, agentID string, payload 
 			UpdatedAt: usage.UpdatedAt,
 		}
 		tracker.account = account
+		// The plan limits are the account's: the usage published carries the
+		// freshest, so the status bar never shows the stale share of a session.
+		usage.FiveHour = account.FiveHour
+		usage.SevenDay = account.SevenDay
 		sample := Sample{At: usage.UpdatedAt}
 		if account.FiveHour != nil {
 			sample.FiveHour = account.FiveHour.UsedPercentage
@@ -77,6 +80,7 @@ func (tracker *Tracker) RecordStatusLine(taskID string, agentID string, payload 
 			history = append([]Sample(nil), next...)
 		}
 	}
+	tracker.byAgent[agentID] = usage
 	tracker.mutex.Unlock()
 	if history != nil && tracker.settings != nil {
 		if encoded, err := json.Marshal(history); err == nil {

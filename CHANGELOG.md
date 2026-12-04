@@ -15,6 +15,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   change. Agents are told how in the context of their task; a switch in the
   general settings turns it off.
 
+### Fixed
+
+- The 5h and 7d shares of the status bar no longer flip back to an older
+  value when an idle Claude Code session reports what it last read.
+
 ## [0.5.15] - 2026-12-01
 
 ### Fixed

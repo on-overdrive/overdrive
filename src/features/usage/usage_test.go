@@ -3,6 +3,8 @@ package usage
 import (
 	"testing"
 	"time"
+
+	"github.com/overdrive-app/overdrive/src/domain"
 )
 
 const samplePayload = `{
@@ -18,6 +20,12 @@ const samplePayload = `{
 type discardingPublisher struct{}
 
 func (discardingPublisher) Publish(string, any) {}
+
+type recordingPublisher struct{ payloads []any }
+
+func (publisher *recordingPublisher) Publish(_ string, payload any) {
+	publisher.payloads = append(publisher.payloads, payload)
+}
 
 func TestParseAndFormatStatusLine(t *testing.T) {
 	usage, err := ParseStatusLine("task", []byte(samplePayload), time.Unix(1000, 0))
@@ -68,7 +76,8 @@ func TestParseStatusLineReadsTheEffort(t *testing.T) {
 }
 
 func TestALateSessionDoesNotTakeTheShareBack(t *testing.T) {
-	tracker := NewTracker(discardingPublisher{}, nil, "")
+	publisher := &recordingPublisher{}
+	tracker := NewTracker(publisher, nil, "")
 	tracker.now = func() time.Time { return time.Unix(1000, 0) }
 	tracker.RecordStatusLine("task", "fresh", []byte(samplePayload))
 	tracker.now = func() time.Time { return time.Unix(1010, 0) }
@@ -85,6 +94,12 @@ func TestALateSessionDoesNotTakeTheShareBack(t *testing.T) {
 	for _, sample := range tracker.history {
 		if sample.FiveHour != 23.5 || sample.SevenDay != 41.2 {
 			t.Fatalf("history holds %+v", sample)
+		}
+	}
+	for _, payload := range publisher.payloads {
+		usage := payload.(domain.AgentUsage)
+		if usage.FiveHour.UsedPercentage != 23.5 || usage.SevenDay.UsedPercentage != 41.2 {
+			t.Fatalf("%s published %+v %+v, want the fresh shares", usage.AgentID, usage.FiveHour, usage.SevenDay)
 		}
 	}
 }
