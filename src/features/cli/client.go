@@ -2,6 +2,7 @@ package cli
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -24,7 +25,7 @@ type Streams struct {
 // IsCommand reports whether the first argument of the process asks for the
 // command line rather than the window.
 func IsCommand(argument string) bool {
-	if isHelp(argument) {
+	if isHelp(argument) || argument == MCPCommand {
 		return true
 	}
 	return slices.ContainsFunc(definitions, func(definition definition) bool {
@@ -39,7 +40,7 @@ func Run(arguments []string, connectionFile string, streams Streams) int {
 		fmt.Fprint(streams.Output, usageText)
 		return exitSuccess
 	}
-	answer, err := send(arguments, connectionFile, streams.Input)
+	answer, err := send(context.Background(), arguments, connectionFile, streams.Input)
 	if err != nil {
 		fmt.Fprintln(streams.Errors, "overdrive: "+err.Error())
 		return exitFailure
@@ -61,7 +62,7 @@ func Run(arguments []string, connectionFile string, streams Streams) int {
 	return exitSuccess
 }
 
-func send(arguments []string, connectionFile string, standardInput io.Reader) (reply, error) {
+func send(ctx context.Context, arguments []string, connectionFile string, standardInput io.Reader) (reply, error) {
 	var answer reply
 	notRunning := errors.New("the Overdrive application is not running")
 	target, err := readConnection(connectionFile)
@@ -82,7 +83,7 @@ func send(arguments []string, connectionFile string, standardInput io.Reader) (r
 	if err != nil {
 		return answer, err
 	}
-	request, err := http.NewRequest(http.MethodPost, target.URL, bytes.NewReader(body))
+	request, err := http.NewRequestWithContext(ctx, http.MethodPost, target.URL, bytes.NewReader(body))
 	if err != nil {
 		return answer, err
 	}

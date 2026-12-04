@@ -42,6 +42,8 @@ Usage: overdrive <command> <action> [arguments]
   ssh tunnels
   ssh close-tunnel TUNNEL
 
+  mcp    serves the ssh actions as MCP tools on the standard streams
+
 TASK, P and SCHEDULE are identifiers, the start of one, or names. Inside a task,
 TASK defaults to it (except for delete). P defaults to the project of the
 current task or folder. A task or worktree created from a task in another

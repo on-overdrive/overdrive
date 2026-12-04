@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/overdrive-app/overdrive/src/features/cli"
+	"github.com/overdrive-app/overdrive/src/features/updates"
 	"github.com/overdrive-app/overdrive/src/shared/applicationpaths"
 )
 
@@ -28,8 +29,12 @@ func RunCommandLine(arguments []string) int {
 		fmt.Fprintln(os.Stderr, "overdrive: "+err.Error())
 		return 1
 	}
-	return cli.Run(arguments, paths.CommandLineConnectionFile(),
-		cli.Streams{Input: os.Stdin, Output: os.Stdout, Errors: os.Stderr})
+	streams := cli.Streams{Input: os.Stdin, Output: os.Stdout, Errors: os.Stderr}
+	// `overdrive mcp` serves the tools of Overdrive to an agent over MCP.
+	if len(arguments) > 0 && arguments[0] == cli.MCPCommand {
+		return cli.RunMCPServer(paths.CommandLineConnectionFile(), updates.Version, streams)
+	}
+	return cli.Run(arguments, paths.CommandLineConnectionFile(), streams)
 }
 
 // exposeCommandLine lets the processes started by the application, agents
