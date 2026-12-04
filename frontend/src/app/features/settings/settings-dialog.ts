@@ -15,6 +15,7 @@ import { NotificationSettings } from './notification-settings';
 import { PluginList } from './plugin-list';
 import { ProfileSettings } from './profile-settings';
 import { ScriptSettings } from './script-settings';
+import { SSHSettings } from './ssh-settings';
 import { WorktreeHookSettings } from './worktree-hook-settings';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
@@ -29,6 +30,7 @@ type SettingsSection =
   | 'jira'
   | 'gitServer'
   | 'jenkins'
+  | 'ssh'
   | 'plugins';
 
 interface SectionDefinition {
@@ -127,6 +129,13 @@ const GROUPS: { label: string; sections: SectionDefinition[] }[] = [
         icon: 'build',
         description: 'Builds of your branches.',
       },
+      {
+        identifier: 'ssh',
+        label: 'SSH connections',
+        icon: 'terminal',
+        description: 'Hosts agents may ask to use.',
+        wide: true,
+      },
     ],
   },
 ];
@@ -150,6 +159,7 @@ const SECTIONS = GROUPS.flatMap((group) => group.sections);
     JiraSettings,
     GitServerSettings,
     JenkinsSettings,
+    SSHSettings,
     PluginList,
   ],
   host: { '(document:keydown.escape)': 'closeOnEscape($event)' },
