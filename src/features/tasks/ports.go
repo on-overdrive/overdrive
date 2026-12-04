@@ -96,6 +96,14 @@ type ContextRendering struct {
 	// OtherProjects are the names of the projects where the agent can start
 	// linked tasks; empty to say nothing.
 	OtherProjects []string
+	// SSHConnections are the names of the SSH connections the agent can ask
+	// to use; empty to say nothing.
+	SSHConnections []string
+}
+
+// SSHConnectionNames names the SSH connections the user saved.
+type SSHConnectionNames interface {
+	Names() []string
 }
 
 // HandoffRendering is what the handoff file of a task is made of.
@@ -149,6 +157,8 @@ type AgentCommand struct {
 	Arguments         []string
 	SessionIdentifier string
 	Files             []GeneratedFile
+	// Environment is added to the environment of the agent.
+	Environment map[string]string
 }
 
 // AgentLauncher builds agent commands through the provider registry.

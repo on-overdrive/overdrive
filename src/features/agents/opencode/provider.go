@@ -51,19 +51,24 @@ func (provider *Provider) Launch(request agents.LaunchRequest) (agents.Launch, e
 	if prompt := agents.FirstPrompt(request); prompt != "" {
 		arguments = append(arguments, "--prompt", prompt)
 	}
-	return agents.Launch{Arguments: arguments, Files: pluginFiles(request)}, nil
+	return agents.Launch{Arguments: arguments, Files: pluginFiles(request), Environment: mcpEnvironment(request)}, nil
 }
 
 // Resume continues an earlier OpenCode session, or the last one when the
 // identifier is unknown.
 func (provider *Provider) Resume(request agents.LaunchRequest, sessionIdentifier string) (agents.Launch, error) {
 	if sessionIdentifier == "" {
-		return agents.Launch{Arguments: append([]string{executable, "--continue"}, request.ExtraArguments...), Files: pluginFiles(request)}, nil
+		return agents.Launch{
+			Arguments:   append([]string{executable, "--continue"}, request.ExtraArguments...),
+			Files:       pluginFiles(request),
+			Environment: mcpEnvironment(request),
+		}, nil
 	}
 	return agents.Launch{
 		Arguments:         append([]string{executable, "--session", sessionIdentifier}, request.ExtraArguments...),
 		SessionIdentifier: sessionIdentifier,
 		Files:             pluginFiles(request),
+		Environment:       mcpEnvironment(request),
 	}, nil
 }
 
@@ -109,6 +114,36 @@ func newestSession(output []byte, workingDirectory string, startedAfter time.Tim
 		return "", agents.ErrSessionUnknown
 	}
 	return newest.ID, nil
+}
+
+// configurationContentVariable holds configuration OpenCode merges into the
+// configuration of the user.
+const configurationContentVariable = "OPENCODE_CONFIG_CONTENT"
+
+type mcpServerSetting struct {
+	Type        string            `json:"type"`
+	Command     []string          `json:"command"`
+	Environment map[string]string `json:"environment,omitempty"`
+	Enabled     bool              `json:"enabled"`
+}
+
+// mcpEnvironment declares the MCP servers as local servers of an inline
+// configuration.
+func mcpEnvironment(request agents.LaunchRequest) map[string]string {
+	if len(request.MCPServers) == 0 {
+		return nil
+	}
+	servers := map[string]mcpServerSetting{}
+	for _, server := range request.MCPServers {
+		servers[server.Name] = mcpServerSetting{
+			Type:        "local",
+			Command:     append([]string{server.Command}, server.Arguments...),
+			Environment: server.Environment,
+			Enabled:     true,
+		}
+	}
+	encoded, _ := json.Marshal(map[string]any{"mcp": servers})
+	return map[string]string{configurationContentVariable: string(encoded)}
 }
 
 func pluginFiles(request agents.LaunchRequest) []agents.GeneratedFile {

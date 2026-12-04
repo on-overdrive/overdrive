@@ -62,6 +62,17 @@ type LaunchRequest struct {
 	ExtraArguments []string
 	// Prompt is the first instruction of a new session, empty for none.
 	Prompt string
+	// MCPServers are MCP servers to give the agent besides its own.
+	MCPServers []MCPServer
+}
+
+// MCPServer is an MCP server an agent starts and talks to over its standard
+// streams.
+type MCPServer struct {
+	Name        string
+	Command     string
+	Arguments   []string
+	Environment map[string]string
 }
 
 // GeneratedFile is a file a provider needs written before the agent starts,
@@ -78,6 +89,8 @@ type Launch struct {
 	// identifier up front; otherwise it is discovered after the start.
 	SessionIdentifier string
 	Files             []GeneratedFile
+	// Environment is added to the environment of the agent.
+	Environment map[string]string
 }
 
 // TranscriptProvider is a provider keeping each conversation in a file.

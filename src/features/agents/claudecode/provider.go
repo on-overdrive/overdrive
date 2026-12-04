@@ -110,8 +110,11 @@ func (provider *Provider) DiscoverSession(context.Context, string, time.Time) (s
 
 func commonArguments(request agents.LaunchRequest) []string {
 	arguments := []string{}
+	if len(request.MCPServers) > 0 {
+		arguments = append(arguments, "--mcp-config", mcpConfiguration(request.MCPServers))
+	}
 	if request.HookExecutable != "" {
-		arguments = append(arguments, "--settings", hookSettings(request.HookExecutable))
+		arguments = append(arguments, "--settings", hookSettings(request.HookExecutable, request.MCPServers))
 	}
 	if instructions := agents.ReadContext(request.ContextFile); instructions != "" {
 		arguments = append(arguments, "--append-system-prompt", instructions)
@@ -138,16 +141,23 @@ type statusLineSetting struct {
 	Command string `json:"command"`
 }
 
+type permissionsSetting struct {
+	Allow []string `json:"allow"`
+}
+
 type settingsDocument struct {
-	Hooks      map[string][]hookMatcher `json:"hooks"`
-	StatusLine statusLineSetting        `json:"statusLine"`
+	Hooks       map[string][]hookMatcher `json:"hooks"`
+	StatusLine  statusLineSetting        `json:"statusLine"`
+	Permissions *permissionsSetting      `json:"permissions,omitempty"`
 }
 
 // hookSettings declares the Claude Code hooks that report the state of the
 // agent (a prompt was sent, a tool runs, input is needed, the turn ended)
 // and the status line command reporting context and plan usage. The status
-// line command still shows the user's own status line.
-func hookSettings(hookExecutable string) string {
+// line command still shows the user's own status line. The tools of the MCP
+// servers of Overdrive need no permission from Claude Code: Overdrive asks
+// the user itself before they act.
+func hookSettings(hookExecutable string, mcpServers []agents.MCPServer) string {
 	matcherFor := func(event string) []hookMatcher {
 		return []hookMatcher{{Hooks: []hookCommand{{Type: "command", Command: agents.HookShellCommand(hookExecutable, event)}}}}
 	}
@@ -163,6 +173,30 @@ func hookSettings(hookExecutable string) string {
 		},
 		StatusLine: statusLineSetting{Type: "command", Command: agents.HookShellCommand(hookExecutable, agents.HookEventStatusLine)},
 	}
+	if len(mcpServers) > 0 {
+		settings.Permissions = &permissionsSetting{}
+		for _, server := range mcpServers {
+			settings.Permissions.Allow = append(settings.Permissions.Allow, "mcp__"+server.Name)
+		}
+	}
 	encoded, _ := json.Marshal(settings)
+	return string(encoded)
+}
+
+type mcpServerSetting struct {
+	Type    string            `json:"type"`
+	Command string            `json:"command"`
+	Args    []string          `json:"args"`
+	Env     map[string]string `json:"env,omitempty"`
+}
+
+// mcpConfiguration declares the MCP servers in the format of --mcp-config,
+// which adds them to the servers the user configured.
+func mcpConfiguration(servers []agents.MCPServer) string {
+	settings := map[string]mcpServerSetting{}
+	for _, server := range servers {
+		settings[server.Name] = mcpServerSetting{Type: "stdio", Command: server.Command, Args: server.Arguments, Env: server.Environment}
+	}
+	encoded, _ := json.Marshal(map[string]any{"mcpServers": settings})
 	return string(encoded)
 }

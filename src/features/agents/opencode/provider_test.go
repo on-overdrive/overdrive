@@ -48,3 +48,18 @@ func TestNewestSessionFiltersByDirectoryAndTime(t *testing.T) {
 		t.Fatalf("newestSession() = %q, %v, want ses_new", identifier, err)
 	}
 }
+
+func TestLaunchDeclaresTheMCPServersInlineConfiguration(t *testing.T) {
+	launch, _ := New().Launch(agents.LaunchRequest{MCPServers: []agents.MCPServer{{
+		Name: "overdrive", Command: "/opt/overdrive", Arguments: []string{"mcp"},
+		Environment: map[string]string{"OVERDRIVE_TASK_ID": "task"},
+	}}})
+
+	expected := `{"mcp":{"overdrive":{"type":"local","command":["/opt/overdrive","mcp"],"environment":{"OVERDRIVE_TASK_ID":"task"},"enabled":true}}}`
+	if launch.Environment["OPENCODE_CONFIG_CONTENT"] != expected {
+		t.Fatalf("environment = %v", launch.Environment)
+	}
+	if without, _ := New().Launch(agents.LaunchRequest{}); without.Environment != nil {
+		t.Fatalf("environment without servers = %v", without.Environment)
+	}
+}

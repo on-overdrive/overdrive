@@ -90,3 +90,20 @@ func TestLaunchEndsWithThePrompt(t *testing.T) {
 		t.Fatalf("arguments = %q, want the prompt after --", launch.Arguments)
 	}
 }
+
+func TestLaunchDeclaresTheMCPServersAndAllowsTheirTools(t *testing.T) {
+	launch, _ := New().Launch(agents.LaunchRequest{HookExecutable: "/opt/overdrive", MCPServers: []agents.MCPServer{{
+		Name: "overdrive", Command: "/opt/overdrive", Arguments: []string{"mcp"},
+		Environment: map[string]string{"OVERDRIVE_TASK_ID": "task"},
+	}}})
+
+	configuration := launch.Arguments[slices.Index(launch.Arguments, "--mcp-config")+1]
+	expected := `{"mcpServers":{"overdrive":{"type":"stdio","command":"/opt/overdrive","args":["mcp"],"env":{"OVERDRIVE_TASK_ID":"task"}}}}`
+	if configuration != expected {
+		t.Fatalf("--mcp-config = %s", configuration)
+	}
+	settings := launch.Arguments[slices.Index(launch.Arguments, "--settings")+1]
+	if !strings.Contains(settings, `"permissions":{"allow":["mcp__overdrive"]}`) {
+		t.Fatalf("--settings = %s", settings)
+	}
+}

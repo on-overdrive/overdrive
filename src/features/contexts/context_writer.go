@@ -25,6 +25,9 @@ type RenderRequest struct {
 	// OtherProjects are the names of the projects a change of this task may
 	// also need, where the agent can start linked tasks; empty to say nothing.
 	OtherProjects []string
+	// SSHConnections are the names of the SSH connections the agent can ask
+	// to use; empty to say nothing.
+	SSHConnections []string
 }
 
 // Render returns the Markdown context given to the agent, or an empty string
@@ -50,6 +53,9 @@ func Render(request RenderRequest) string {
 	}
 	if len(request.OtherProjects) > 0 {
 		sections = append(sections, linkedTasksSection(request.Branch, request.OtherProjects))
+	}
+	if len(request.SSHConnections) > 0 {
+		sections = append(sections, sshConnectionsSection(request.SSHConnections))
 	}
 	if len(sections) == 0 {
 		return ""
@@ -93,6 +99,20 @@ func linkedTasksSection(branch string, projects []string) string {
 		"It works on this same branch, `" + branch + "`, in its own worktree, and Overdrive shows both tasks as one change. " +
 		"The JSON it prints holds the `worktreePath` of that worktree: point this project's dependency at it while both change. " +
 		"If the branch already exists in that project, add `--existing-branch " + branch + "`."
+}
+
+// sshConnectionsSection tells the agent which hosts it can reach through
+// Overdrive, and how.
+func sshConnectionsSection(connections []string) string {
+	names := make([]string, len(connections))
+	for index, connection := range connections {
+		names[index] = "`" + connection + "`"
+	}
+	return "## SSH connections\n\n" +
+		"The user saved these SSH connections in Overdrive: " + strings.Join(names, ", ") + ". " +
+		"To run a command on one of these hosts, copy files to or from it, or reach one of its ports, " +
+		"use the `ssh_*` tools of the `overdrive` MCP server or, without them, `\"$OVERDRIVE_CLI\" ssh help`. " +
+		"Do not run `ssh` yourself. Each use asks the user first: give the reason, and wait for the answer."
 }
 
 func pinnedFiles(request RenderRequest) []string {

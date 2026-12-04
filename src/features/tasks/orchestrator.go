@@ -29,7 +29,10 @@ type Dependencies struct {
 	Branches     BranchReader
 	// Issues briefs the agent of a task about a tracker issue; nil without a
 	// tracker.
-	Issues         IssueBriefs
+	Issues IssueBriefs
+	// SSHConnections names the SSH connections in the context of the agents;
+	// nil names none.
+	SSHConnections SSHConnectionNames
 	Publisher      eventbus.Publisher
 	HookExecutable string
 }

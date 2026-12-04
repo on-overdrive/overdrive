@@ -109,6 +109,9 @@ func (source contextSource) ContextDirectory() string {
 type agentLauncher struct {
 	registry *agents.Registry
 	options  *agents.Service
+	// mcpServers are the MCP servers of Overdrive given to the agent of a
+	// task; nil gives none.
+	mcpServers func(taskID string) []agents.MCPServer
 }
 
 // launchRequest adds the options the user chose for the agent.
@@ -121,7 +124,15 @@ func (launcher agentLauncher) launchRequest(providerIdentifier string, specifica
 		HookEnvironment:  specification.HookEnvironment,
 		Prompt:           specification.Prompt,
 		ExtraArguments:   launcher.options.LaunchArguments(providerIdentifier),
+		MCPServers:       launcher.mcpServersOf(specification.TaskID),
 	}
+}
+
+func (launcher agentLauncher) mcpServersOf(taskID string) []agents.MCPServer {
+	if launcher.mcpServers == nil {
+		return nil
+	}
+	return launcher.mcpServers(taskID)
 }
 
 func (launcher agentLauncher) Launch(providerIdentifier string, specification tasks.AgentSpecification) (tasks.AgentCommand, error) {
@@ -181,7 +192,12 @@ func agentCommandOf(launch agents.Launch) tasks.AgentCommand {
 	for index, file := range launch.Files {
 		files[index] = tasks.GeneratedFile(file)
 	}
-	return tasks.AgentCommand{Arguments: launch.Arguments, SessionIdentifier: launch.SessionIdentifier, Files: files}
+	return tasks.AgentCommand{
+		Arguments:         launch.Arguments,
+		SessionIdentifier: launch.SessionIdentifier,
+		Files:             files,
+		Environment:       launch.Environment,
+	}
 }
 
 type terminalRunner struct {

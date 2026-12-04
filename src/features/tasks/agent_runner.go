@@ -3,6 +3,7 @@ package tasks
 import (
 	"context"
 	"errors"
+	"maps"
 	"os"
 	"path/filepath"
 	"time"
@@ -152,7 +153,7 @@ func (orchestrator *Orchestrator) StartAgent(request AgentStartRequest) error {
 		Title:            task.Title,
 		Command:          command.Arguments,
 		WorkingDirectory: task.WorktreePath,
-		Environment:      hookEnvironment,
+		Environment:      withEnvironment(hookEnvironment, command.Environment),
 	})
 	if err != nil {
 		_ = orchestrator.dependencies.Sessions.End(session.ID, time.Now(), -1)
@@ -238,12 +239,13 @@ func (orchestrator *Orchestrator) writeContext(task domain.Task, project domain.
 		profile, _ = contexts.Profile(task.ContextProfileIdentifier)
 	}
 	return contexts.WriteContext(task.WorktreePath, ContextRendering{
-		TaskTitle:     task.Title,
-		Branch:        task.Branch,
-		BaseBranch:    project.BaseBranch,
-		Profile:       profile,
-		TaskContext:   taskContext,
-		OtherProjects: orchestrator.linkableProjects(task),
+		TaskTitle:      task.Title,
+		Branch:         task.Branch,
+		BaseBranch:     project.BaseBranch,
+		Profile:        profile,
+		TaskContext:    taskContext,
+		OtherProjects:  orchestrator.linkableProjects(task),
+		SSHConnections: orchestrator.sshConnectionNames(),
 	})
 }
 
@@ -395,4 +397,22 @@ func (orchestrator *Orchestrator) publishSession(taskID string) {
 
 func asFailure(err error, target **failures.Failure) bool {
 	return errors.As(err, target)
+}
+
+// withEnvironment returns the variables of the first map, then of the second.
+func withEnvironment(base map[string]string, added map[string]string) map[string]string {
+	if len(added) == 0 {
+		return base
+	}
+	merged := make(map[string]string, len(base)+len(added))
+	maps.Copy(merged, base)
+	maps.Copy(merged, added)
+	return merged
+}
+
+func (orchestrator *Orchestrator) sshConnectionNames() []string {
+	if orchestrator.dependencies.SSHConnections == nil {
+		return nil
+	}
+	return orchestrator.dependencies.SSHConnections.Names()
 }

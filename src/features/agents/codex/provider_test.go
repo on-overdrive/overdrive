@@ -42,3 +42,20 @@ func TestFindSessionReadsBothMetadataFormats(t *testing.T) {
 		t.Fatalf("findSession() with a later start = %v, want ErrSessionUnknown", err)
 	}
 }
+
+func TestLaunchDeclaresTheMCPServers(t *testing.T) {
+	launch, _ := New().Launch(agents.LaunchRequest{MCPServers: []agents.MCPServer{{
+		Name: "overdrive", Command: `/opt/over"drive`, Arguments: []string{"mcp"},
+		Environment: map[string]string{"OVERDRIVE_TASK_ID": "task"},
+	}}})
+
+	expected := []string{"codex",
+		"-c", `mcp_servers.overdrive.command="/opt/over\"drive"`,
+		"-c", `mcp_servers.overdrive.args=["mcp"]`,
+		"-c", `mcp_servers.overdrive.env={"OVERDRIVE_TASK_ID"="task"}`,
+		"-c", `mcp_servers.overdrive.tool_timeout_sec=900`,
+	}
+	if strings.Join(launch.Arguments, "\n") != strings.Join(expected, "\n") {
+		t.Fatalf("arguments = %q, want %q", launch.Arguments, expected)
+	}
+}

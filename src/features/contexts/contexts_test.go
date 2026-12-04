@@ -78,3 +78,12 @@ func TestRenderTellsHowToLinkATaskInAnotherProject(t *testing.T) {
 		}
 	}
 }
+
+func TestRenderNamesTheSSHConnections(t *testing.T) {
+	rendered := Render(RenderRequest{TaskTitle: "Logs", Branch: "logs", BaseBranch: "main", SSHConnections: []string{"prod", "staging"}})
+	for _, expected := range []string{"## SSH connections", "`prod`, `staging`", "`overdrive` MCP server", `"$OVERDRIVE_CLI" ssh help`} {
+		if !strings.Contains(rendered, expected) {
+			t.Fatalf("rendered context misses %q:\n%s", expected, rendered)
+		}
+	}
+}

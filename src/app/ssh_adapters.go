@@ -4,6 +4,7 @@ import (
 	"context"
 	"time"
 
+	"github.com/overdrive-app/overdrive/src/features/agents"
 	"github.com/overdrive-app/overdrive/src/features/cli"
 	"github.com/overdrive-app/overdrive/src/features/projects"
 	"github.com/overdrive-app/overdrive/src/features/sshconnections"
@@ -102,4 +103,43 @@ func commandLineTunnel(tunnel sshconnections.Tunnel) cli.SSHTunnel {
 		RemoteHost: tunnel.RemoteHost,
 		RemotePort: tunnel.RemotePort,
 	}
+}
+
+// overdriveMCPServerName names the MCP server of Overdrive among those of an
+// agent.
+const overdriveMCPServerName = "overdrive"
+
+// sshMCPServers gives the agents the MCP server of Overdrive once the user
+// saved an SSH connection, the only thing its tools reach: other agents see
+// nothing new.
+func sshMCPServers(connections *sshconnections.Repository, executable string) func(taskID string) []agents.MCPServer {
+	return func(taskID string) []agents.MCPServer {
+		saved, err := connections.List()
+		if executable == "" || err != nil || len(saved) == 0 {
+			return nil
+		}
+		return []agents.MCPServer{{
+			Name:        overdriveMCPServerName,
+			Command:     executable,
+			Arguments:   []string{cli.MCPCommand},
+			Environment: map[string]string{agents.HookTaskIDVariable: taskID},
+		}}
+	}
+}
+
+// sshConnectionNames names the connections in the context of the agents.
+type sshConnectionNames struct {
+	repository *sshconnections.Repository
+}
+
+func (adapter sshConnectionNames) Names() []string {
+	connections, err := adapter.repository.List()
+	if err != nil {
+		return nil
+	}
+	names := make([]string, len(connections))
+	for index, connection := range connections {
+		names[index] = connection.Name
+	}
+	return names
 }

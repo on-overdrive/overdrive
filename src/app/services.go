@@ -149,13 +149,18 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 	notifier := notifications.NewNotifier(settingsRepository, bus)
 
 	jiraService := jira.NewService(settingsRepository, secrets.NewStore(paths.Root))
+	sshRepository := sshconnections.NewRepository(connection)
 	taskRepository := tasks.NewRepository(connection)
 	orchestrator := tasks.NewOrchestrator(tasks.Dependencies{
-		Repository:     taskRepository,
-		Projects:       projectSource{repository: projectRepository},
-		Worktrees:      worktreeManager{manager: gitWorktrees},
-		Contexts:       contextSource{profiles: profileRepository, taskContexts: taskContextRepository},
-		Agents:         agentLauncher{registry: agentRegistry, options: agentsService},
+		Repository: taskRepository,
+		Projects:   projectSource{repository: projectRepository},
+		Worktrees:  worktreeManager{manager: gitWorktrees},
+		Contexts:   contextSource{profiles: profileRepository, taskContexts: taskContextRepository},
+		Agents: agentLauncher{
+			registry:   agentRegistry,
+			options:    agentsService,
+			mcpServers: sshMCPServers(sshRepository, hookExecutable()),
+		},
 		Terminals:      terminalRunner{manager: terminalManager},
 		Sessions:       sessionRepository,
 		Layouts:        layoutRepository,
@@ -164,6 +169,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		Settings:       settingsRepository,
 		Branches:       branchReader{},
 		Issues:         jiraIssues{service: jiraService},
+		SSHConnections: sshConnectionNames{repository: sshRepository},
 		Publisher:      bus,
 		HookExecutable: hookExecutable(),
 	})
@@ -205,7 +211,6 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		Profiles: profileRepository,
 	}, settingsRepository, bus)
 
-	sshRepository := sshconnections.NewRepository(connection)
 	sshGatekeeper := sshconnections.NewGatekeeper(sshRepository, bus)
 	sshTunnels := sshconnections.NewTunnels(bus)
 	bus.Subscribe(domain.EventTaskRemoved, func(event eventbus.Event) {

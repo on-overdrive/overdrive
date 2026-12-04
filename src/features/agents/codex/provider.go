@@ -3,6 +3,8 @@ package codex
 
 import (
 	"context"
+	"slices"
+	"strings"
 	"time"
 
 	"github.com/overdrive-app/overdrive/src/features/agents"
@@ -40,6 +42,7 @@ func (provider *Provider) Descriptor() agents.Descriptor {
 // Launch starts a new Codex session.
 func (provider *Provider) Launch(request agents.LaunchRequest) (agents.Launch, error) {
 	arguments := append([]string{executable}, notifyArguments(request)...)
+	arguments = append(arguments, mcpArguments(request)...)
 	arguments = append(arguments, request.ExtraArguments...)
 	if prompt := agents.FirstPrompt(request); prompt != "" {
 		// A prompt the user wrote may start with a dash: "--" keeps it from
@@ -57,9 +60,11 @@ func (provider *Provider) Launch(request agents.LaunchRequest) (agents.Launch, e
 func (provider *Provider) Resume(request agents.LaunchRequest, sessionIdentifier string) (agents.Launch, error) {
 	if sessionIdentifier == "" {
 		arguments := append([]string{executable, "resume", "--last"}, notifyArguments(request)...)
+		arguments = append(arguments, mcpArguments(request)...)
 		return agents.Launch{Arguments: append(arguments, request.ExtraArguments...)}, nil
 	}
 	arguments := append([]string{executable, "resume", sessionIdentifier}, notifyArguments(request)...)
+	arguments = append(arguments, mcpArguments(request)...)
 	arguments = append(arguments, request.ExtraArguments...)
 	return agents.Launch{Arguments: arguments, SessionIdentifier: sessionIdentifier}, nil
 }
@@ -77,6 +82,39 @@ func notifyArguments(request agents.LaunchRequest) []string {
 		return nil
 	}
 	return []string{"-c", `notify=["` + escapeTomlString(request.HookExecutable) + `","hook","` + agents.HookEventTurnCompleted + `"]`}
+}
+
+// mcpToolTimeoutSeconds lets a tool call wait for the user: the default of
+// Codex, a minute, would end it first.
+const mcpToolTimeoutSeconds = "900"
+
+// mcpArguments declare the MCP servers through configuration overrides, in
+// TOML, besides those of the user.
+func mcpArguments(request agents.LaunchRequest) []string {
+	arguments := []string{}
+	for _, server := range request.MCPServers {
+		prefix := "mcp_servers." + server.Name + "."
+		quotedArguments := make([]string, len(server.Arguments))
+		for index, argument := range server.Arguments {
+			quotedArguments[index] = `"` + escapeTomlString(argument) + `"`
+		}
+		names := make([]string, 0, len(server.Environment))
+		for name := range server.Environment {
+			names = append(names, name)
+		}
+		slices.Sort(names)
+		variables := make([]string, len(names))
+		for index, name := range names {
+			variables[index] = `"` + escapeTomlString(name) + `"="` + escapeTomlString(server.Environment[name]) + `"`
+		}
+		arguments = append(arguments,
+			"-c", prefix+`command="`+escapeTomlString(server.Command)+`"`,
+			"-c", prefix+"args=["+strings.Join(quotedArguments, ",")+"]",
+			"-c", prefix+"env={"+strings.Join(variables, ",")+"}",
+			"-c", prefix+"tool_timeout_sec="+mcpToolTimeoutSeconds,
+		)
+	}
+	return arguments
 }
 
 func escapeTomlString(value string) string {
