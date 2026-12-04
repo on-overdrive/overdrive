@@ -49,6 +49,13 @@ var definitions = []definition{
 	{"worktree-hook", "show", (*commands).showWorktreeHooks},
 	{"worktree-hook", "set", (*commands).setWorktreeHook},
 	{"worktree-hook", "clear", (*commands).clearWorktreeHook},
+	{"ssh", "list", (*commands).listSSHConnections},
+	{"ssh", "run", (*commands).runOverSSH},
+	{"ssh", "upload", (*commands).uploadOverSSH},
+	{"ssh", "download", (*commands).downloadOverSSH},
+	{"ssh", "forward", (*commands).forwardOverSSH},
+	{"ssh", "tunnels", (*commands).listSSHTunnels},
+	{"ssh", "close-tunnel", (*commands).closeSSHTunnel},
 }
 
 // usageError is a command typed wrong.

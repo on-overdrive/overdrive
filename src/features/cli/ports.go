@@ -7,6 +7,7 @@
 package cli
 
 import (
+	"context"
 	"time"
 
 	"github.com/overdrive-app/overdrive/src/domain"
@@ -149,4 +150,50 @@ type Ports struct {
 	Worktrees Worktrees
 	Schedules Schedules
 	Hooks     Hooks
+	SSH       SSHConnections
+}
+
+// SSHConnection is a connection an agent can ask to use.
+type SSHConnection struct {
+	Name        string `json:"name"`
+	Description string `json:"description"`
+}
+
+// SSHCommandResult is the outcome of a command or a copy on a host.
+type SSHCommandResult struct {
+	Output    string `json:"output"`
+	Errors    string `json:"errors"`
+	ExitCode  int    `json:"exitCode"`
+	Truncated bool   `json:"truncated"`
+	TimedOut  bool   `json:"timedOut"`
+}
+
+// SSHTunnel is a remote port forwarded to a local one.
+type SSHTunnel struct {
+	ID         string `json:"id"`
+	Connection string `json:"connection"`
+	LocalPort  int    `json:"localPort"`
+	RemoteHost string `json:"remoteHost"`
+	RemotePort int    `json:"remotePort"`
+}
+
+// SSHRequest is what the agent of a task asks of a connection, with why.
+type SSHRequest struct {
+	TaskID     string
+	Connection string
+	Reason     string
+}
+
+// SSHConnections carries out, once the user allowed them, what the agent of
+// a task asks of the SSH connections. Each action waits while the user
+// decides.
+type SSHConnections interface {
+	List() ([]SSHConnection, error)
+	Run(ctx context.Context, request SSHRequest, command string, timeout time.Duration) (SSHCommandResult, error)
+	// Upload and Download take an absolute local path.
+	Upload(ctx context.Context, request SSHRequest, localPath string, remotePath string) (SSHCommandResult, error)
+	Download(ctx context.Context, request SSHRequest, remotePath string, localPath string) (SSHCommandResult, error)
+	Forward(ctx context.Context, request SSHRequest, remoteHost string, remotePort int) (SSHTunnel, error)
+	Tunnels(taskID string) []SSHTunnel
+	CloseTunnel(taskID string, tunnelID string) error
 }

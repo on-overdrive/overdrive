@@ -34,6 +34,14 @@ Usage: overdrive <command> <action> [arguments]
   worktree-hook set [--project P | --global] <script | ->
   worktree-hook clear [--project P | --global]
 
+  ssh list
+  ssh run CONNECTION [--reason TEXT] [--timeout 5m] -- COMMAND
+  ssh upload CONNECTION LOCAL REMOTE [--reason TEXT]
+  ssh download CONNECTION REMOTE LOCAL [--reason TEXT]
+  ssh forward CONNECTION --remote-port PORT [--remote-host HOST] [--reason TEXT]
+  ssh tunnels
+  ssh close-tunnel TUNNEL
+
 TASK, P and SCHEDULE are identifiers, the start of one, or names. Inside a task,
 TASK defaults to it (except for delete). P defaults to the project of the
 current task or folder. A task or worktree created from a task in another
@@ -41,4 +49,8 @@ project, without --branch or --existing-branch, works on the branch of that
 task, so Overdrive shows the change across both projects. A TEXT or script
 given as "-" is read from the standard input. A worktree goes away with
 "task delete".
+
+The ssh commands work from the agent of a task only. Each asks the user, who
+may allow the connection once, for the task or for the project; the command
+waits for the answer. Local paths stay inside the worktree of the task.
 `

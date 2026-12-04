@@ -22,6 +22,7 @@ func commandLinePorts(featureServices *services) cli.Ports {
 		Worktrees: commandLineWorktrees{service: featureServices.Worktrees},
 		Schedules: commandLineSchedules{service: featureServices.Schedules},
 		Hooks:     commandLineHooks{service: featureServices.Tasks},
+		SSH:       commandLineSSH{broker: featureServices.sshBroker},
 	}
 }
 
