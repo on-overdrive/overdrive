@@ -39,7 +39,7 @@ Allowed:
 Write full words. Abbreviations are banned except canonical initialisms.
 
 Allowed initialisms: `ID`, `URL`, `HTTP`, `JSON`, `YAML`, `SQL`, `API`, `PTY`,
-`CLI`, `MCP`, `UUID`, `OSC`.
+`CLI`, `MCP`, `SSH`, `UUID`, `OSC`.
 
 | Banned | Use instead |
 | --- | --- |
