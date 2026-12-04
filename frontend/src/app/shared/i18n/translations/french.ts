@@ -815,4 +815,15 @@ export const FRENCH: Record<string, string> = {
   'No comments': 'Aucun commentaire',
   'Loading {key}…': 'Chargement de {key}…',
   'Open in Jira': 'Ouvrir dans Jira',
+  Babysit: 'Surveiller',
+  'What the babysitter did': 'Ce que la surveillance a fait',
+  'Nothing yet': 'Rien pour l’instant',
+  'Rebase it and have the agent fix checks and feedback':
+    'Rebaser et faire corriger les vérifications et les retours par l’agent',
+  'Waiting for the agent to be free': 'En attente que l’agent soit libre',
+  'checked {when}': 'vérifiée {when}',
+  'Babysat pull requests': 'Pull requests surveillées',
+  'Turned on from the review card of a task: Overdrive rebases the branch and has its agent fix conflicts, failing checks and review feedback.':
+    'S’active depuis la carte de revue d’une tâche : Overdrive rebase la branche et fait corriger par son agent les conflits, les vérifications en échec et les retours de revue.',
+  'Check the babysat pull requests': 'Vérifier les pull requests surveillées',
 };

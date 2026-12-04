@@ -711,4 +711,15 @@ export const CHINESE: Record<string, string> = {
   'No comments': '无评论',
   'Loading {key}…': '正在加载 {key}…',
   'Open in Jira': '在 Jira 中打开',
+  Babysit: '托管',
+  'What the babysitter did': '托管执行的操作',
+  'Nothing yet': '暂无',
+  'Rebase it and have the agent fix checks and feedback': '自动变基，并让智能体修复检查和评审意见',
+  'Waiting for the agent to be free': '等待智能体空闲',
+  'checked {when}': '{when}检查',
+  'Babysat pull requests': '托管的拉取请求',
+  'Turned on from the review card of a task: Overdrive rebases the branch and has its agent fix conflicts, failing checks and review feedback.':
+    '在任务的评审卡片中开启：Overdrive 会对分支变基，并让其智能体修复冲突、失败的检查和评审意见。',
+  'Check the babysat pull requests': '检查托管的拉取请求',
+  'Every {count} min': '每 {count} 分钟',
 };

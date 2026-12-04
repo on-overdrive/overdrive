@@ -1,11 +1,13 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { Browser } from '@wailsio/runtime';
 import type { Task } from '@backend/domain';
+import { BabysitterStore } from '@core/integrations/babysitter-store';
 import { ReviewsStore } from '@core/integrations/reviews-store';
 import { ToastStore } from '@core/notifications/toast-store';
 import { Icon } from '@shared/icon';
 import { IconButton } from '@shared/icon-button';
 import { forgeLook, pullRequestLook } from '@shared/review-states';
+import { BabysitterRow } from './babysitter-row';
 import { BuildRow } from './build-row';
 import { PullRequestForm } from './pull-request-form';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
@@ -13,7 +15,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
 /** Where the branch stands: its pull request, opened from here, and its builds. */
 @Component({
   selector: 'app-review-card',
-  imports: [TranslatePipe, Icon, IconButton, BuildRow, PullRequestForm],
+  imports: [TranslatePipe, Icon, IconButton, BuildRow, PullRequestForm, BabysitterRow],
   host: { '[hidden]': 'nothingToFollow()' },
   templateUrl: './review-card.html',
   styleUrl: './review-card.css',
@@ -30,6 +32,20 @@ export class ReviewCard {
   protected readonly pullRequest = computed(() => {
     const pullRequest = this.review()?.pullRequest;
     return pullRequest ? { ...pullRequest, look: pullRequestLook(pullRequest) } : null;
+  });
+  private readonly babysitter = inject(BabysitterStore);
+  /**
+   * An open pull request on a connected GitHub or Gitea can be babysat; one
+   * already babysat stays shown, to see what was done and to stop it.
+   */
+  protected readonly canBabysit = computed(() => {
+    const review = this.review();
+    const state = review?.pullRequest?.state;
+    const open = state === 'open' || state === 'draft';
+    return (
+      (review?.canOpenPullRequest === true && open) ||
+      this.babysitter.statuses()[this.task().id] !== undefined
+    );
   });
   protected readonly forgeName = computed(() => {
     const repository = this.review()?.repository;

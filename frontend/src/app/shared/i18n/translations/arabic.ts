@@ -720,4 +720,16 @@ export const ARABIC: Record<string, string> = {
   'No comments': 'لا توجد تعليقات',
   'Loading {key}…': 'جارٍ تحميل {key}…',
   'Open in Jira': 'فتح في Jira',
+  Babysit: 'متابعة',
+  'What the babysitter did': 'ما قامت به المتابعة',
+  'Nothing yet': 'لا شيء بعد',
+  'Rebase it and have the agent fix checks and feedback':
+    'إعادة التأسيس وجعل الوكيل يصلح الفحوصات والملاحظات',
+  'Waiting for the agent to be free': 'بانتظار أن يتفرغ الوكيل',
+  'checked {when}': 'فُحص {when}',
+  'Babysat pull requests': 'طلبات الدمج المتابَعة',
+  'Turned on from the review card of a task: Overdrive rebases the branch and has its agent fix conflicts, failing checks and review feedback.':
+    'تُفعَّل من بطاقة المراجعة للمهمة: يعيد Overdrive تأسيس الفرع ويجعل وكيله يصلح التعارضات والفحوصات الفاشلة وملاحظات المراجعة.',
+  'Check the babysat pull requests': 'فحص طلبات الدمج المتابَعة',
+  'Every {count} min': 'كل {count} دقيقة',
 };

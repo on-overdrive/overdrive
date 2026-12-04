@@ -51,6 +51,9 @@
       </button>
     }
   }
+  @if (canBabysit()) {
+    <app-babysitter-row [task]="task()" />
+  }
   @for (build of review.builds ?? []; track build.provider + build.name) {
     <app-build-row [build]="build" [starting]="startingBuild()" (restarted)="startBuild()" />
   }
