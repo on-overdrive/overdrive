@@ -4,8 +4,8 @@ import { Icon } from './icon';
 
 /**
  * A small mark telling the status of a task at a glance: a spinner while the
- * agent works, a check once it finished, a question mark when it asks
- * something, else a colored dot.
+ * agent works, a check once it finished, a pulsing badge with a question mark
+ * when it asks something, else a colored dot.
  */
 @Component({
   selector: 'app-status-dot',
@@ -14,7 +14,7 @@ import { Icon } from './icon';
     @if (status() === 'completed') {
       <app-icon name="check" [size]="12" />
     } @else if (status() === 'waitingForInput') {
-      <app-icon name="question" [size]="12" />
+      <span class="question" aria-hidden="true">?</span>
     }
   `,
   host: {
@@ -47,7 +47,6 @@ import { Icon } from './icon';
       animation: spin 0.8s linear infinite;
     }
     /* The marks are wider than a dot but take its room, as the spinner does. */
-    :host([data-status='waitingForInput']),
     :host([data-status='completed']) {
       display: inline-flex;
       align-items: center;
@@ -59,14 +58,44 @@ import { Icon } from './icon';
       font-weight: 700;
       -webkit-text-stroke: 0.6px currentColor;
     }
+    /* A question calls for the user: a filled badge with a halo that breathes. */
     :host([data-status='waitingForInput']) {
-      color: var(--color-status-waiting);
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 12px;
+      height: 12px;
+      margin: -2px;
+      background: var(--color-status-waiting);
+      color: var(--color-background);
+    }
+    :host([data-status='waitingForInput'])::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-status-waiting) 55%, transparent);
+      animation: call 1.8s ease-out infinite;
+    }
+    .question {
+      font-family: var(--font-sans);
+      font-size: 9px;
+      font-weight: 800;
+      line-height: 1;
+      transform: translateY(0.25px);
     }
     :host([data-status='completed']) {
       color: var(--color-status-completed);
     }
     :host([data-status='failed']) {
       background: var(--color-status-failed);
+    }
+    @keyframes call {
+      70%,
+      100% {
+        box-shadow: 0 0 0 4px transparent;
+      }
     }
     @keyframes spin {
       to {
@@ -77,6 +106,9 @@ import { Icon } from './icon';
       :host([data-status='running']),
       :host([data-status='creating']) {
         animation-duration: 3s;
+      }
+      :host([data-status='waitingForInput'])::after {
+        animation: none;
       }
     }
   `,

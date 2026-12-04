@@ -21,6 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   as `feature/WEB-42-fix-login`, briefs its agent with the issue, its
   description and latest comments, whatever created it: the new task dialog,
   an opened branch, a pull request or the command line.
+- An agent asking a question shows a filled badge with a question mark and a
+  soft pulse, easier to spot than the thin outlined mark.
 
 ### Fixed
 
