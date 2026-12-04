@@ -6,7 +6,12 @@ import {
   SSHConnectionsStore,
   type ConnectionDraft,
 } from '@core/integrations/ssh-connections-store';
+import { Dialogs } from '@wailsio/runtime';
+import { PanelsStore } from '@core/workspace/panels-store';
+import { GlobalRunsStore } from '@features/scripts/global-runs-store';
+import { Icon } from '@shared/icon';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
+import { nameOfHost, parseSSHCommand } from './ssh-command';
 import { EMPTY_DRAFT, draftChanged, draftOf } from './ssh-connection-draft';
 
 /** What the editor last learned: a test result or a failure to save. */
@@ -18,9 +23,15 @@ interface EditorStatus {
 /** Edits one SSH connection: where it goes, and what agents read about it. */
 @Component({
   selector: 'app-ssh-connection-editor',
-  imports: [TranslatePipe],
+  imports: [TranslatePipe, Icon],
   template: `
-    <form class="card" (submit)="$event.preventDefault(); save()">
+    <form class="card" (submit)="$event.preventDefault(); save()" (paste)="fillFromCommand($event)">
+      <p class="hint">
+        {{
+          'Paste an ssh command, such as ssh -p 2222 deploy@api.example.com, to fill the fields.'
+            | t
+        }}
+      </p>
       <label class="field-row">
         <span class="field-label">{{ 'Name' | t }}</span>
         <input
@@ -63,13 +74,18 @@ interface EditorStatus {
       </label>
       <label class="field-row">
         <span class="field-label">{{ 'Key file' | t }}</span>
-        <input
-          class="text-input monospace"
-          spellcheck="false"
-          [placeholder]="'~/.ssh/id_ed25519, or your ssh agent' | t"
-          [value]="draft().identityFile"
-          (input)="change({ identityFile: $any($event.target).value })"
-        />
+        <span class="with-button">
+          <input
+            class="text-input monospace"
+            spellcheck="false"
+            [placeholder]="'~/.ssh/id_ed25519, or your ssh agent' | t"
+            [value]="draft().identityFile"
+            (input)="change({ identityFile: $any($event.target).value })"
+          />
+          <button type="button" class="button small ghost" (click)="chooseKeyFile()">
+            {{ 'Choose…' | t }}
+          </button>
+        </span>
       </label>
       <label class="field-row">
         <span class="field-label">{{ 'Description' | t }}</span>
@@ -92,6 +108,15 @@ interface EditorStatus {
             type="button"
             class="button small"
             [disabled]="busy() || dirty()"
+            [title]="'Open a terminal connected to the host' | t"
+            (click)="connect()"
+          >
+            <app-icon name="terminal" [size]="12" /> {{ 'Connect' | t }}
+          </button>
+          <button
+            type="button"
+            class="button small"
+            [disabled]="busy() || dirty()"
             (click)="test()"
           >
             {{ 'Test' | t }}
@@ -105,6 +130,22 @@ interface EditorStatus {
   `,
   styleUrls: ['./settings-card.css', './connection-card.css'],
   styles: `
+    .hint {
+      margin: 0;
+      color: var(--color-text-subtle);
+      font-size: var(--text-sm);
+    }
+    .with-button {
+      display: flex;
+      gap: var(--space-3);
+    }
+    .with-button .text-input {
+      flex: 1;
+      min-width: 0;
+    }
+    .button app-icon {
+      margin-right: var(--space-2);
+    }
     .field-label {
       color: var(--color-text-muted);
     }
@@ -134,6 +175,8 @@ export class SSHConnectionEditor {
   private readonly store = inject(SSHConnectionsStore);
   private readonly confirmations = inject(ConfirmationStore);
   private readonly toasts = inject(ToastStore);
+  private readonly globalRuns = inject(GlobalRunsStore);
+  private readonly panels = inject(PanelsStore);
   protected readonly draft = signal<ConnectionDraft>(EMPTY_DRAFT);
   protected readonly busy = signal(false);
   protected readonly status = signal<EditorStatus | undefined>(undefined);
@@ -151,6 +194,50 @@ export class SSHConnectionEditor {
   protected change(fields: Partial<ConnectionDraft>): void {
     this.draft.update((draft) => ({ ...draft, ...fields }));
     this.status.set(undefined);
+  }
+
+  /** A pasted ssh command fills the host, user, port and key, and the name when empty. */
+  protected fillFromCommand(event: ClipboardEvent): void {
+    const parsed = parseSSHCommand(event.clipboardData?.getData('text/plain') ?? '');
+    if (!parsed) {
+      return;
+    }
+    event.preventDefault();
+    this.change({ ...parsed, name: this.draft().name || nameOfHost(parsed.host) });
+    this.status.set({ text: 'Filled from the ssh command', tone: 'passed' });
+  }
+
+  protected async chooseKeyFile(): Promise<void> {
+    const path = await Dialogs.OpenFile({
+      Title: 'Key file',
+      CanChooseFiles: true,
+      CanChooseDirectories: false,
+      ShowHiddenFiles: true,
+      Directory: await this.store.keysDirectory(),
+      ButtonText: 'Choose',
+    });
+    if (path && !Array.isArray(path)) {
+      this.change({ identityFile: path });
+    }
+  }
+
+  /** Opens a terminal in the scripts panel, connected to the host, for the user. */
+  protected async connect(): Promise<void> {
+    const { id, name } = this.draft();
+    const open = async (): Promise<string | undefined> => {
+      const terminalId = crypto.randomUUID();
+      try {
+        await this.store.openSession(id, terminalId);
+        await this.globalRuns.adopt(terminalId, name, open);
+        // The settings cover the scripts panel the session opens in.
+        this.panels.settingsOpen.set(false);
+        return terminalId;
+      } catch (error) {
+        this.toasts.showFailure(error);
+        return undefined;
+      }
+    };
+    await open();
   }
 
   protected async save(): Promise<void> {

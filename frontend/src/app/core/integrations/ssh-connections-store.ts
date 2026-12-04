@@ -59,6 +59,16 @@ export class SSHConnectionsStore {
     await SSHService.TestConnection(connectionId);
   }
 
+  /** Opens an interactive session to the host in a new terminal. */
+  async openSession(connectionId: string, terminalId: string): Promise<void> {
+    await SSHService.OpenSession(connectionId, terminalId);
+  }
+
+  /** Where choosing a key file starts. */
+  keysDirectory(): Promise<string> {
+    return inDesktopHost() ? SSHService.KeysDirectory() : Promise.resolve('');
+  }
+
   async decide(requestId: string, decision: Decision): Promise<void> {
     // The request leaves the list at once; the event confirms it.
     this.requests.update((requests) => requests.filter((request) => request.id !== requestId));

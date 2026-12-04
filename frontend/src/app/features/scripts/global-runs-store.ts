@@ -1,5 +1,5 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { Service as ScriptsService, type Script } from '@backend/features/scripts';
+import { Scope, Service as ScriptsService, type Script } from '@backend/features/scripts';
 import { Service as TerminalService } from '@backend/features/terminals';
 import { ToastStore } from '@core/notifications/toast-store';
 import { TerminalStatesStore } from '@features/layout/terminal-states-store';
@@ -18,6 +18,8 @@ export interface GlobalRun {
   hidden: boolean;
   /** A pinned run comes first and has no close button on its tab. */
   pinned: boolean;
+  /** Starts the run again, for a run that is not a saved script, such as an SSH session. */
+  rerun?: () => Promise<string | undefined>;
 }
 
 /**
@@ -75,6 +77,34 @@ export class GlobalRunsStore {
     }
   }
 
+  /**
+   * Shows in the panel a terminal started elsewhere, under a name, with how
+   * to start it again.
+   */
+  async adopt(
+    terminalId: string,
+    name: string,
+    rerun: () => Promise<string | undefined>,
+  ): Promise<void> {
+    await this.terminalStates.refresh(terminalId);
+    const script: Script = {
+      id: '',
+      name,
+      interpreter: '',
+      scope: Scope.ScopeGlobal,
+      hideTerminal: false,
+      workingDirectory: '',
+      content: '',
+      updatedAt: '',
+      lastRunAt: null,
+    };
+    this.runs.update((runs) => [
+      ...runs,
+      { terminalId, script, hidden: false, pinned: false, rerun },
+    ]);
+    this.show(terminalId);
+  }
+
   show(terminalId: string): void {
     this.runs.update((runs) =>
       runs.map((run) => (run.terminalId === terminalId ? { ...run, hidden: false } : run)),
@@ -100,7 +130,7 @@ export class GlobalRunsStore {
   /** Runs the script of a finished run again, in place of it: same position, same pin. */
   async again(run: GlobalRun): Promise<void> {
     await this.terminalStates.close(run.terminalId);
-    const terminalId = await this.run(run.script, true);
+    const terminalId = await (run.rerun ? run.rerun() : this.run(run.script, true));
     this.runs.update((runs) => {
       const started = runs.find((candidate) => candidate.terminalId === terminalId);
       const others = runs.filter((candidate) => candidate.terminalId !== terminalId);
