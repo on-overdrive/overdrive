@@ -275,6 +275,7 @@ func (featureServices *services) start(ctx context.Context) error {
 	}
 	// The context ends when the application quits.
 	go featureServices.orchestrator.WatchBranches(ctx)
+	go featureServices.orchestrator.WatchSilentAgents(ctx)
 	go reviews.WatchBoard(ctx, featureServices.Reviews)
 	// After the plugins, whose agents a schedule may use.
 	go schedules.Watch(ctx, featureServices.Schedules)

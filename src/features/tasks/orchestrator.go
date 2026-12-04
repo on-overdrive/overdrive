@@ -48,6 +48,10 @@ type Orchestrator struct {
 	// agentStatusSince tells when each agent took its status, by task then
 	// agent, so an agent is told something only once it has been quiet.
 	agentStatusSince map[string]map[string]time.Time
+	// lastOutput tells when each terminal last printed, under outputMutex:
+	// output is frequent, and must not wait for the main lock.
+	outputMutex sync.Mutex
+	lastOutput  map[string]time.Time
 	// detectedAgents maps a shell to the agent the user started in it.
 	detectedAgents map[string]string
 	taskLocks      map[string]*sync.Mutex
@@ -64,6 +68,7 @@ func NewOrchestrator(dependencies Dependencies) *Orchestrator {
 		dependencies:     dependencies,
 		runningAgents:    map[string]runningAgent{},
 		agentStatusSince: map[string]map[string]time.Time{},
+		lastOutput:       map[string]time.Time{},
 		agentStatuses:    map[string]map[string]domain.TaskStatus{},
 		detectedAgents:   map[string]string{},
 		taskLocks:        map[string]*sync.Mutex{},

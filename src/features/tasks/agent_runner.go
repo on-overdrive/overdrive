@@ -314,12 +314,22 @@ func (orchestrator *Orchestrator) RecordProviderSession(taskID string, agentID s
 	orchestrator.publishSession(taskID)
 }
 
-// ObserveOutput is part of the terminal observer contract; the orchestrator
-// only cares about exits.
-func (orchestrator *Orchestrator) ObserveOutput(string, string, []byte) {}
+// ObserveOutput notes when each terminal of a task last printed something,
+// which tells a silent agent from a working one.
+func (orchestrator *Orchestrator) ObserveOutput(terminalID string, taskID string, _ []byte) {
+	if taskID == "" {
+		return
+	}
+	orchestrator.outputMutex.Lock()
+	orchestrator.lastOutput[terminalID] = time.Now()
+	orchestrator.outputMutex.Unlock()
+}
 
 // ObserveExit ends the session when an agent terminal of a task exits.
 func (orchestrator *Orchestrator) ObserveExit(terminalID string, taskID string, exitCode int) {
+	orchestrator.outputMutex.Lock()
+	delete(orchestrator.lastOutput, terminalID)
+	orchestrator.outputMutex.Unlock()
 	if !domain.IsAgentTerminal(taskID, terminalID) {
 		return
 	}
