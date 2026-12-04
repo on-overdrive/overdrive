@@ -4,17 +4,19 @@ import { TasksStore } from '@core/workspace/tasks-store';
 import { UpdateStore } from '@core/updates/update-store';
 import { PanelsStore } from '@core/workspace/panels-store';
 import { UsageStore } from '@core/workspace/usage-store';
+import { SSHConnectionsStore } from '@core/integrations/ssh-connections-store';
 import { LayoutsStore } from '@features/layout/layouts-store';
 import { WorkspaceActions } from '@features/projects/workspace-actions';
 import { GlobalRunsStore } from '@features/scripts/global-runs-store';
 import { AttentionPanel } from './attention-panel';
 import { PlanUsage } from './plan-usage';
+import { SSHTunnelsPanel } from './ssh-tunnels-panel';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 /** The bottom line: the task on screen and how many tasks wait for the user. */
 @Component({
   selector: 'app-status-bar',
-  imports: [TranslatePipe, PlanUsage, AttentionPanel],
+  imports: [TranslatePipe, PlanUsage, AttentionPanel, SSHTunnelsPanel],
   template: `
     @if (tasks.selectedTask(); as task) {
       <span class="item branch monospace">{{ task.branch || ('preparing…' | t) }}</span>
@@ -40,6 +42,14 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
         }}
       </button>
     }
+    @if (ssh.tunnels().length > 0) {
+      <button type="button" class="ports" (click)="tunnelsOpen.set(true)">
+        {{
+          (ssh.tunnels().length === 1 ? '1 SSH tunnel' : '{count} SSH tunnels')
+            | t: { count: ssh.tunnels().length }
+        }}
+      </button>
+    }
     <button type="button" class="ports" (click)="panels.portsOpen.set(true)">
       {{ 'Ports' | t }}
     </button>
@@ -59,6 +69,9 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
     }
     @if (attentionOpen()) {
       <app-attention-panel (closed)="attentionOpen.set(false)" />
+    }
+    @if (tunnelsOpen() && ssh.tunnels().length > 0) {
+      <app-ssh-tunnels-panel (closed)="tunnelsOpen.set(false)" />
     }
   `,
   styles: `
@@ -150,6 +163,8 @@ export class StatusBar {
   protected readonly panels = inject(PanelsStore);
   protected readonly attentionCount = computed(() => this.tasks.needingAttention().length);
   protected readonly attentionOpen = signal(false);
+  protected readonly ssh = inject(SSHConnectionsStore);
+  protected readonly tunnelsOpen = signal(false);
   /** What the focused agent reports, or the agent of the task that reported last. */
   protected readonly usage = computed(() => {
     const taskId = this.tasks.selectedTask()?.id;
