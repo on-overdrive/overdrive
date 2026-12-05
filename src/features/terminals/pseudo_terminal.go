@@ -19,6 +19,10 @@ type pseudoTerminal struct {
 	process     terminalhost.Process
 	scrollback  *scrollbackBuffer
 	batcher     *outputBatcher
+	// colors gives the colors programs ask for; nil leaves the questions to
+	// the view.
+	colors   func() Colors
+	answerer colorAnswerer
 
 	mutex            sync.Mutex
 	running          bool
@@ -85,6 +89,7 @@ func (pseudo *pseudoTerminal) pump(onExit func(exitCode int)) {
 		count, err := pseudo.process.Read(buffer)
 		if count > 0 {
 			chunk := append([]byte{}, buffer[:count]...)
+			pseudo.answerColorQueries(chunk)
 			offset := pseudo.scrollback.Write(chunk)
 			pseudo.batcher.Add(chunk, offset)
 		}
@@ -123,6 +128,17 @@ func (pseudo *pseudoTerminal) updateDetectedProvider(provider string) bool {
 	}
 	pseudo.detectedProvider = provider
 	return true
+}
+
+// answerColorQueries replies at once to the programs asking for the colors
+// of the terminal.
+func (pseudo *pseudoTerminal) answerColorQueries(chunk []byte) {
+	if pseudo.colors == nil {
+		return
+	}
+	if replies := pseudo.answerer.answers(chunk, pseudo.colors()); len(replies) > 0 {
+		_ = pseudo.write(replies)
+	}
 }
 
 func (pseudo *pseudoTerminal) write(data []byte) error {

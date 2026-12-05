@@ -12,6 +12,8 @@ import { OutputSequencer } from './output-sequencer';
 import type { TerminalOutputRouter } from './terminal-output-router';
 
 const SCROLLBACK_LINES = 10_000;
+/** OSC 10 and 11, the questions about the foreground and background colors. */
+const COLOR_QUERIES = [10, 11];
 
 /** A shell the view starts itself, once it knows its size. */
 export interface ShellToStart {
@@ -56,6 +58,13 @@ export class TerminalSession {
       linkHandler: { activate: (_event, url) => void Browser.OpenURL(url) },
     });
     this.terminal.attachCustomKeyEventHandler((event) => this.handleClipboardKeys(event));
+    // The backend answers the questions about the colors as the output
+    // arrives, sooner than a reply from here, which programs often no longer
+    // wait for: the shell would print it.
+    for (const colorQuery of COLOR_QUERIES) {
+      const handler = this.terminal.parser.registerOscHandler(colorQuery, (data) => data === '?');
+      this.disposers.push(() => handler.dispose());
+    }
     this.sequencer = new OutputSequencer((bytes, written) => this.terminal.write(bytes, written));
     this.input = new InputGate((data) => void TerminalService.Write(terminalId, data));
 

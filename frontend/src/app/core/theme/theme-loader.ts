@@ -1,13 +1,17 @@
-import { inject, Injectable } from '@angular/core';
+import { effect, inject, Injectable } from '@angular/core';
 import type { ITheme } from '@xterm/xterm';
 import { Appearance, type Theme } from '@backend/domain';
+import { Service as TerminalsService } from '@backend/features/terminals';
 import { Service as ThemesService } from '@backend/features/themes';
 import { inDesktopHost } from '@core/runtime/desktop-host';
 import { onRuntimeEvent } from '@core/runtime/runtime-events';
 import type { ThemeDefinition } from './theme-definition';
 import { ThemeStore } from './theme-store';
 
-/** Loads the bundled, user and plugin themes from the backend. */
+/**
+ * Loads the bundled, user and plugin themes from the backend, and tells it
+ * the colors of the terminals, which it answers the programs asking.
+ */
 @Injectable({ providedIn: 'root' })
 export class ThemeLoader {
   private readonly themeStore = inject(ThemeStore);
@@ -15,6 +19,15 @@ export class ThemeLoader {
   constructor() {
     void this.refresh();
     onRuntimeEvent('themes:changed', () => void this.refresh());
+    effect(() => {
+      const theme = this.themeStore.terminalTheme();
+      if (inDesktopHost()) {
+        void TerminalsService.SetColors({
+          foreground: theme.foreground ?? '',
+          background: theme.background ?? '',
+        });
+      }
+    });
   }
 
   async refresh(): Promise<void> {

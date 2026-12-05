@@ -50,6 +50,12 @@ func (service *Service) Shells() []Shell {
 	return installedShells()
 }
 
+// SetColors tells the colors of the theme, which programs ask the terminals
+// for to choose their own.
+func (service *Service) SetColors(colors Colors) {
+	service.manager.SetColors(colors)
+}
+
 // Write sends keyboard input to a terminal.
 func (service *Service) Write(terminalID string, data string) error {
 	return service.manager.Write(terminalID, data)

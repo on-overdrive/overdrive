@@ -7,6 +7,7 @@ export {
 };
 
 export type {
+    Colors,
     Description,
     OpenShellRequest,
     PastedImage,

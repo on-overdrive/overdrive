@@ -63,6 +63,14 @@ export function SavePastedImage(image: $models.PastedImage): $CancellablePromise
 }
 
 /**
+ * SetColors tells the colors of the theme, which programs ask the terminals
+ * for to choose their own.
+ */
+export function SetColors(colors: $models.Colors): $CancellablePromise<void> {
+    return $Call.ByID(3504816693, colors);
+}
+
+/**
  * Shells lists the shells installed on this computer.
  */
 export function Shells(): $CancellablePromise<$models.Shell[] | null> {

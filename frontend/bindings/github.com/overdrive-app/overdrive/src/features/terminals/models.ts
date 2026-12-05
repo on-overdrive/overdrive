@@ -6,6 +6,15 @@
 import * as domain$0 from "../../domain/models.js";
 
 /**
+ * Colors are the foreground and background of the terminals, as #rrggbb,
+ * which programs ask for to choose their own colors.
+ */
+export interface Colors {
+    "foreground": string;
+    "background": string;
+}
+
+/**
  * Description is what the frontend knows about a terminal.
  */
 export interface Description {

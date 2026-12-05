@@ -31,12 +31,26 @@ type Manager struct {
 	terminals map[string]*pseudoTerminal
 	observers []OutputObserver
 	stopWatch chan struct{}
+	colors    Colors
 }
 
 // NewManager returns a manager that runs processes with the spawner and
 // publishes terminal output on the bus.
 func NewManager(publisher eventbus.Publisher, spawner terminalhost.Spawner) *Manager {
-	return &Manager{publisher: publisher, spawner: spawner, terminals: map[string]*pseudoTerminal{}}
+	return &Manager{publisher: publisher, spawner: spawner, terminals: map[string]*pseudoTerminal{}, colors: defaultColors}
+}
+
+// SetColors changes the colors the terminals tell the programs asking.
+func (manager *Manager) SetColors(colors Colors) {
+	manager.mutex.Lock()
+	defer manager.mutex.Unlock()
+	manager.colors = colors
+}
+
+func (manager *Manager) currentColors() Colors {
+	manager.mutex.RLock()
+	defer manager.mutex.RUnlock()
+	return manager.colors
 }
 
 // AddObserver registers an observer of every terminal's output.
@@ -97,6 +111,7 @@ func (manager *Manager) newBatcher(description Description) *outputBatcher {
 
 // follow publishes the output of a terminal and its end.
 func (manager *Manager) follow(pseudo *pseudoTerminal) {
+	pseudo.colors = manager.currentColors
 	go pseudo.pump(func(exitCode int) {
 		manager.publishExit(pseudo.description.ID, pseudo.description.TaskID, exitCode)
 	})
