@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-05
+
+### Changed
+
+- Review with Claude, on the pull requests board, opens a dialog to choose
+  the agent, edit the review context it reads, a brief describing the pull
+  request, its checks, conflicts and comments and how to read its discussion
+  and changes, and start the review at once, checked by default. A branch
+  already open in a workspace is reviewed from its pushed state, on a
+  `review/pr-<number>` branch, where the review used to fail.
+
+### Fixed
+
+- Saving an SSH connection works again: it failed every time with "could not
+  parse argument #0".
+- On Windows, a double click on a free part of the title bar maximises or
+  restores the window.
+
 ## [0.7.0] - 2026-12-05
 
 ### Added
@@ -489,7 +507,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Installers for macOS, Linux and Windows, and updates from within the
   application that never interrupt a running session.
 
-[Unreleased]: https://github.com/on-overdrive/overdrive/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/on-overdrive/overdrive/compare/v0.7.1...HEAD
+[0.7.1]: https://github.com/on-overdrive/overdrive/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/on-overdrive/overdrive/compare/v0.6.1...v0.7.0
 [0.6.1]: https://github.com/on-overdrive/overdrive/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/on-overdrive/overdrive/compare/v0.5.15...v0.6.0
