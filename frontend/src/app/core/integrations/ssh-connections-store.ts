@@ -10,6 +10,12 @@ import {
 import { inDesktopHost } from '@core/runtime/desktop-host';
 import { onRuntimeEvent } from '@core/runtime/runtime-events';
 
+/**
+ * The zero time of Go, sent for the creation date of a connection, which the
+ * backend sets itself: an empty text does not decode as a time.
+ */
+const UNSET_TIME = '0001-01-01T00:00:00Z';
+
 /** A connection as the editor fills it, before it is saved. */
 export type ConnectionDraft = Pick<
   Connection,
@@ -44,7 +50,7 @@ export class SSHConnectionsStore {
   }
 
   async save(draft: ConnectionDraft): Promise<Connection> {
-    const saved = await SSHService.SaveConnection({ ...draft, createdAt: '' });
+    const saved = await SSHService.SaveConnection(connectionToSave(draft));
     await this.refreshConnections();
     return saved;
   }
@@ -109,4 +115,9 @@ export class SSHConnectionsStore {
       this.tunnels.set((await SSHService.Tunnels()) ?? []);
     }
   }
+}
+
+/** The connection the backend saves from a draft. */
+export function connectionToSave(draft: ConnectionDraft): Connection {
+  return { ...draft, createdAt: UNSET_TIME };
 }
