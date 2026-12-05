@@ -2,6 +2,7 @@ package app
 
 import (
 	"github.com/overdrive-app/overdrive/src/domain"
+	"github.com/overdrive-app/overdrive/src/features/projectruns"
 	"github.com/overdrive-app/overdrive/src/features/scripts"
 	"github.com/overdrive-app/overdrive/src/features/terminals"
 	"github.com/overdrive-app/overdrive/src/shared/eventbus"
@@ -20,6 +21,24 @@ func (adapter scriptTerminals) StartScript(terminal scripts.ScriptTerminal) erro
 		Title:            terminal.Title,
 		Command:          terminal.Command,
 		WorkingDirectory: terminal.WorkingDirectory,
+	})
+	return err
+}
+
+// runTerminals starts the terminal running a project.
+type runTerminals struct {
+	manager *terminals.Manager
+}
+
+func (adapter runTerminals) StartRun(terminal projectruns.Terminal) error {
+	_, err := adapter.manager.Start(terminals.StartOptions{
+		TerminalID:       terminal.TerminalID,
+		TaskID:           terminal.TaskID,
+		Role:             domain.TerminalRoleScript,
+		Title:            terminal.Title,
+		Command:          terminal.Command,
+		WorkingDirectory: terminal.WorkingDirectory,
+		Environment:      terminal.Environment,
 	})
 	return err
 }

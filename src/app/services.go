@@ -27,6 +27,7 @@ import (
 	"github.com/overdrive-app/overdrive/src/features/notifications"
 	"github.com/overdrive-app/overdrive/src/features/plugins"
 	"github.com/overdrive-app/overdrive/src/features/ports"
+	"github.com/overdrive-app/overdrive/src/features/projectruns"
 	"github.com/overdrive-app/overdrive/src/features/projects"
 	"github.com/overdrive-app/overdrive/src/features/reviews"
 	"github.com/overdrive-app/overdrive/src/features/schedules"
@@ -93,6 +94,7 @@ type services struct {
 	Usage         *usage.Service
 	Jira          *jira.Service
 	Scripts       *scripts.Service
+	ProjectRuns   *projectruns.Service
 	Reviews       *reviews.Service
 	Editors       *editors.Service
 	Ports         *ports.Service
@@ -250,9 +252,15 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		Usage:         usage.NewService(usageTracker, claudeSessions{repository: sessionRepository}),
 		Jira:          jiraService,
 		Scripts:       scriptService,
-		Editors:       editors.NewService(),
-		Ports:         ports.NewService(),
-		Updates:       updates.NewService(settingsRepository),
+		ProjectRuns: projectruns.NewService(
+			settingsRepository,
+			assistantProjects{repository: projectRepository},
+			hookInterpreters{runtimeDirectory: paths.RuntimeDirectory()},
+			runTerminals{manager: terminalManager},
+		),
+		Editors: editors.NewService(),
+		Ports:   ports.NewService(),
+		Updates: updates.NewService(settingsRepository),
 		Assistant: assistant.NewService(
 			assistantAgents{registry: agentRegistry, options: agentsService},
 			assistantProjects{repository: projectRepository},
