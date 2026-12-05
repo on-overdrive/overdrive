@@ -839,4 +839,12 @@ export const ARABIC: Record<string, string> = {
   'What the agent is told when the review starts right away.':
     'ما يُقال للوكيل عندما تبدأ المراجعة فورًا.',
   'Restore the default': 'استعادة الافتراضي',
+  'Find how this project starts for development and write the command that runs it.':
+    'اكتشف كيف يبدأ هذا المشروع للتطوير واكتب الأمر الذي يشغّله.',
+  'Write the hook that prepares a new worktree: copy the untracked files it needs, such as .env, from the main checkout, then install the dependencies.':
+    'اكتب الخطاف الذي يجهّز شجرة عمل جديدة: انسخ من النسخة الرئيسية الملفات غير المتتبَّعة التي يحتاجها، مثل .env، ثم ثبّت التبعيات.',
+  'Ask: {question}': 'اسأل: {question}',
+  'Hide the request': 'إخفاء الطلب',
+  'Ask something specific': 'طلب شيء محدد',
+  'Restore the default request': 'استعادة الطلب الافتراضي',
 };

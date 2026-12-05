@@ -1,8 +1,19 @@
-import { Component, DestroyRef, computed, inject, input, output, signal } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  input,
+  linkedSignal,
+  output,
+  signal,
+} from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { Kind, Service as AssistantService, type Answer } from '@backend/features/assistant';
 import { readFailure } from '@core/runtime/failure';
 import { AgentsStore } from '@core/workspace/agents-store';
 import { AgentIcon } from '@shared/agent-icon';
+import { I18nStore } from '@shared/i18n/i18n-store';
 import { Icon } from '@shared/icon';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
@@ -13,13 +24,28 @@ const ASSISTANT_KINDS = {
   runCommand: Kind.KindRunCommand,
 } as const;
 
+type AssistantKind = keyof typeof ASSISTANT_KINDS;
+
+/**
+ * What the agent is asked when the user only presses Ask, for the kinds whose
+ * request needs no words of the user. Translated, so the agent answers in the
+ * language of the interface.
+ */
+const PREPROMPTS: Partial<Record<AssistantKind, string>> = {
+  runCommand: 'Find how this project starts for development and write the command that runs it.',
+  worktreeHook:
+    'Write the hook that prepares a new worktree: copy the untracked files it needs, such as .env, from the main checkout, then install the dependencies.',
+};
+
 /**
  * Asks the default agent to write a script or a worktree hook. It only
- * proposes: the user decides whether to use the answer.
+ * proposes: the user decides whether to use the answer. Where a kind has a
+ * preprompt, the panel is a single Ask button; the user can unfold it to
+ * change what the agent is asked.
  */
 @Component({
   selector: 'app-assistant-panel',
-  imports: [TranslatePipe, AgentIcon, Icon],
+  imports: [NgTemplateOutlet, TranslatePipe, AgentIcon, Icon],
   template: `
     <header>
       <app-agent-icon [provider]="provider()" [size]="16" />
@@ -27,27 +53,66 @@ const ASSISTANT_KINDS = {
         {{ 'Ask {agent}' | t: { agent: agents.displayName(provider()) } }}
       </span>
       <ng-content />
-    </header>
-    <textarea
-      class="text-input"
-      rows="2"
-      [attr.aria-label]="'What should it do?' | t"
-      [placeholder]="'What should it do?' | t"
-      [value]="question()"
-      (input)="question.set($any($event.target).value)"
-      (keydown.meta.enter)="ask()"
-      (keydown.control.enter)="ask()"
-    ></textarea>
-    <div class="actions">
-      @if (pending()) {
-        <span class="status">{{ 'Writing…' | t }}</span>
-        <button type="button" class="button" (click)="cancel()">{{ 'Cancel' | t }}</button>
-      } @else {
-        <button type="button" class="button" [disabled]="!question().trim()" (click)="ask()">
-          <app-icon name="sparkle" [size]="12" /> {{ 'Ask' | t }}
+      @if (preprompt() && !expanded()) {
+        @if (pending()) {
+          <ng-container [ngTemplateOutlet]="working" />
+        } @else {
+          <button
+            type="button"
+            class="button"
+            [title]="'Ask: {question}' | t: { question: question() }"
+            (click)="ask()"
+          >
+            <app-icon name="sparkle" [size]="12" /> {{ 'Ask' | t }}
+          </button>
+        }
+      }
+      @if (preprompt()) {
+        <button
+          type="button"
+          class="unfold"
+          [attr.aria-expanded]="expanded()"
+          [title]="(expanded() ? 'Hide the request' : 'Ask something specific') | t"
+          (click)="expanded.set(!expanded())"
+        >
+          <app-icon [name]="expanded() ? 'chevronDown' : 'chevronRight'" [size]="12" />
         </button>
       }
-    </div>
+    </header>
+    @if (expanded()) {
+      <textarea
+        class="text-input"
+        [rows]="preprompt() ? 3 : 2"
+        [attr.aria-label]="'What should it do?' | t"
+        [placeholder]="'What should it do?' | t"
+        [value]="question()"
+        (input)="question.set($any($event.target).value)"
+        (keydown.meta.enter)="ask()"
+        (keydown.control.enter)="ask()"
+      ></textarea>
+      <div class="actions">
+        @if (preprompt() && question() !== preprompt() && !pending()) {
+          <button type="button" class="link" (click)="question.set(preprompt())">
+            {{ 'Restore the default request' | t }}
+          </button>
+          <span class="spacer"></span>
+        }
+        @if (pending()) {
+          <ng-container [ngTemplateOutlet]="working" />
+        } @else {
+          <button type="button" class="button" [disabled]="!question().trim()" (click)="ask()">
+            <app-icon name="sparkle" [size]="12" /> {{ 'Ask' | t }}
+          </button>
+        }
+      </div>
+    }
+    <ng-template #working>
+      <span class="status" role="status">
+        <app-icon class="spinning" name="refresh" [size]="12" />
+        {{ 'Writing…' | t }}
+      </span>
+      <button type="button" class="button" (click)="cancel()">{{ 'Cancel' | t }}</button>
+    </ng-template>
     @if (failure()) {
       <p class="failure" role="alert">{{ failure() }}</p>
     }
@@ -99,8 +164,47 @@ const ASSISTANT_KINDS = {
       gap: var(--space-4);
     }
     .status {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-3);
       color: var(--color-text-subtle);
       font-size: var(--text-sm);
+    }
+    .spinning {
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+    .unfold {
+      display: inline-flex;
+      padding: var(--space-2);
+      border: none;
+      border-radius: var(--radius-sm);
+      background: none;
+      color: var(--color-text-muted);
+      cursor: pointer;
+    }
+    .unfold:hover {
+      background: var(--color-hover);
+      color: var(--color-text-strong);
+    }
+    .link {
+      padding: 0;
+      border: none;
+      background: none;
+      color: var(--color-text-subtle);
+      font-size: var(--text-sm);
+      cursor: pointer;
+    }
+    .link:hover {
+      color: var(--color-text-strong);
+      text-decoration: underline;
+    }
+    .spacer {
+      flex: 1;
     }
     p {
       margin: 0;
@@ -131,7 +235,7 @@ const ASSISTANT_KINDS = {
   `,
 })
 export class AssistantPanel {
-  readonly kind = input.required<'script' | 'worktreeHook' | 'runCommand'>();
+  readonly kind = input.required<AssistantKind>();
   /** The script as it is now, which the answer replaces. */
   readonly current = input('');
   readonly interpreter = input('');
@@ -142,7 +246,15 @@ export class AssistantPanel {
 
   protected readonly agents = inject(AgentsStore);
   protected readonly provider = computed(() => this.agents.defaultProvider());
-  protected readonly question = signal('');
+  private readonly i18n = inject(I18nStore);
+  /** What the agent is asked by default, empty for the kinds that need a request. */
+  protected readonly preprompt = computed(() => {
+    const preprompt = PREPROMPTS[this.kind()];
+    return preprompt ? this.i18n.t(preprompt) : '';
+  });
+  /** Whether the request shows; always for the kinds without a preprompt. */
+  protected readonly expanded = linkedSignal(() => !this.preprompt());
+  protected readonly question = linkedSignal(() => this.preprompt());
   protected readonly answer = signal<Answer | undefined>(undefined);
   protected readonly failure = signal('');
   protected readonly pending = signal(false);
@@ -153,7 +265,9 @@ export class AssistantPanel {
   }
 
   protected async ask(): Promise<void> {
-    if (this.pending() || !this.question().trim()) {
+    // Folded away, an emptied request falls back on the preprompt.
+    const question = this.question().trim() || this.preprompt();
+    if (this.pending() || !question) {
       return;
     }
     // A follow-up builds on the proposal on screen.
@@ -162,7 +276,7 @@ export class AssistantPanel {
     this.failure.set('');
     const request = AssistantService.Ask({
       kind: ASSISTANT_KINDS[this.kind()],
-      question: this.question(),
+      question,
       current,
       interpreter: this.interpreter(),
       projectId: this.projectId(),
@@ -173,7 +287,7 @@ export class AssistantPanel {
       const answer = await request;
       if (this.request === request) {
         this.answer.set(answer);
-        this.question.set('');
+        this.question.set(this.preprompt());
       }
     } catch (error) {
       if (this.request === request) {

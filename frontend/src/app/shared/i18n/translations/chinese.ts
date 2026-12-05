@@ -827,4 +827,12 @@ export const CHINESE: Record<string, string> = {
   'First instruction': '第一条指令',
   'What the agent is told when the review starts right away.': '审查立即开始时告诉智能体的内容。',
   'Restore the default': '恢复默认',
+  'Find how this project starts for development and write the command that runs it.':
+    '找出这个项目在开发时如何启动，并写出运行它的命令。',
+  'Write the hook that prepares a new worktree: copy the untracked files it needs, such as .env, from the main checkout, then install the dependencies.':
+    '编写准备新工作树的钩子：从主检出复制它需要的未跟踪文件（例如 .env），然后安装依赖。',
+  'Ask: {question}': '询问：{question}',
+  'Hide the request': '隐藏请求',
+  'Ask something specific': '询问具体内容',
+  'Restore the default request': '恢复默认请求',
 };

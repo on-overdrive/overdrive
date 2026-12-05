@@ -861,4 +861,12 @@ export const SPANISH: Record<string, string> = {
   'What the agent is told when the review starts right away.':
     'Lo que se le dice al agente cuando la revisión empieza de inmediato.',
   'Restore the default': 'Restaurar el texto predeterminado',
+  'Find how this project starts for development and write the command that runs it.':
+    'Averigua cómo se inicia este proyecto en desarrollo y escribe el comando que lo ejecuta.',
+  'Write the hook that prepares a new worktree: copy the untracked files it needs, such as .env, from the main checkout, then install the dependencies.':
+    'Escribe el hook que prepara un nuevo worktree: copia desde el repositorio principal los archivos sin seguimiento que necesita, como .env, y luego instala las dependencias.',
+  'Ask: {question}': 'Preguntar: {question}',
+  'Hide the request': 'Ocultar la petición',
+  'Ask something specific': 'Pedir algo concreto',
+  'Restore the default request': 'Restaurar la petición predeterminada',
 };

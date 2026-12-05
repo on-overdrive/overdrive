@@ -935,4 +935,12 @@ export const FRENCH: Record<string, string> = {
   'What the agent is told when the review starts right away.':
     "Ce que l'agent reçoit quand la revue démarre tout de suite.",
   'Restore the default': 'Restaurer le texte par défaut',
+  'Find how this project starts for development and write the command that runs it.':
+    'Trouve comment ce projet démarre en développement et écris la commande qui le lance.',
+  'Write the hook that prepares a new worktree: copy the untracked files it needs, such as .env, from the main checkout, then install the dependencies.':
+    'Écris le hook qui prépare un nouveau worktree : copie depuis le dépôt principal les fichiers non suivis dont il a besoin, comme .env, puis installe les dépendances.',
+  'Ask: {question}': 'Demander : {question}',
+  'Hide the request': 'Masquer la demande',
+  'Ask something specific': 'Demander quelque chose de précis',
+  'Restore the default request': 'Restaurer la demande par défaut',
 };
