@@ -108,7 +108,7 @@ export class ReviewDialog {
   protected readonly providerIdentifier = linkedSignal(() => this.store.reviewAgent());
   protected readonly instructions = linkedSignal(() => {
     const pullRequest = this.pullRequest();
-    return pullRequest ? reviewInstructions(pullRequest) : '';
+    return pullRequest ? reviewInstructions(pullRequest, this.store.reviewPrompt().brief) : '';
   });
   protected readonly openElsewhere = computed(() => {
     const pullRequest = this.pullRequest();

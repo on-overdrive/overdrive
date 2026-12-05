@@ -80,6 +80,13 @@ export function Review(request: $models.ReviewRequest): $CancellablePromise<$mod
 }
 
 /**
+ * ReviewPrompt returns the review prompt the user wrote.
+ */
+export function ReviewPrompt(): $CancellablePromise<$models.ReviewPrompt> {
+    return $Call.ByID(2371736849);
+}
+
+/**
  * Save stores the connection of a service.
  */
 export function Save(request: $models.ConnectionRequest): $CancellablePromise<void> {
@@ -105,6 +112,13 @@ export function SetJenkinsEnabled(projectID: string, enabled: boolean): $Cancell
  */
 export function SetJenkinsJob(projectID: string, job: string): $CancellablePromise<void> {
     return $Call.ByID(2173550588, projectID, job);
+}
+
+/**
+ * SetReviewPrompt saves the review prompt; blank fields restore the default.
+ */
+export function SetReviewPrompt(prompt: $models.ReviewPrompt): $CancellablePromise<void> {
+    return $Call.ByID(4079127611, prompt);
 }
 
 /**

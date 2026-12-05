@@ -854,4 +854,11 @@ export const SPANISH: Record<string, string> = {
   'Let the computer sleep': 'Dejar que el ordenador se suspenda',
   'Turn the screen off and lock': 'Apagar la pantalla y bloquear',
   Power: 'Energía',
+  'Review prompt': 'Prompt de revisión',
+  'The context of the task of an agent reviewing a pull request from the board. The placeholders take the values of the pull request:':
+    'El contexto de la tarea de un agente que revisa una pull request desde el tablero. Las variables toman los valores de la pull request:',
+  'First instruction': 'Primera instrucción',
+  'What the agent is told when the review starts right away.':
+    'Lo que se le dice al agente cuando la revisión empieza de inmediato.',
+  'Restore the default': 'Restaurar el texto predeterminado',
 };

@@ -6,6 +6,7 @@ import {
   type BoardPullRequest,
   type BoardSettings,
   type PullRequestBoard,
+  type ReviewPrompt,
 } from '@backend/features/reviews';
 import { Service as WorktreesService } from '@backend/features/worktrees';
 import { ReviewsStore } from '@core/integrations/reviews-store';
@@ -19,7 +20,7 @@ import { SelectionStore } from '@core/workspace/selection-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { WorkspaceActions } from '@features/projects/workspace-actions';
 import { attentionCount } from './board-columns';
-import { REVIEW_PROMPT } from './review-instructions';
+import { DEFAULT_REVIEW_BRIEF, REVIEW_PROMPT } from './review-instructions';
 
 /** The agent a review starts with when it is installed. */
 const PREFERRED_REVIEW_AGENT = 'claude';
@@ -60,6 +61,8 @@ export class PullRequestBoardStore {
   readonly readAt = signal<Date | undefined>(undefined);
   /** Whether the board is on and how the backend checks it. */
   readonly settings = signal<BoardSettings>({ enabled: true, intervalMinutes: 3, notify: true });
+  /** What a reviewing agent is told, as the user wrote it; empty fields keep the default. */
+  readonly reviewPrompt = signal<ReviewPrompt>({ brief: '', firstInstruction: '' });
 
   /**
    * Whether a forge can be read: Gitea connected, or GitHub with a token,
@@ -87,6 +90,7 @@ export class PullRequestBoardStore {
       return;
     }
     void ReviewsService.BoardSettings().then((settings) => this.settings.set(settings));
+    void ReviewsService.ReviewPrompt().then((prompt) => this.reviewPrompt.set(prompt));
     // The latest reading once a forge connects, a new one each time the board opens.
     effect(() => {
       if (this.available()) {
@@ -137,6 +141,16 @@ export class PullRequestBoardStore {
       this.board.set(undefined);
       this.failure.set('');
     }
+  }
+
+  /** Saves the review prompt; a text left as the default follows the default. */
+  async saveReviewPrompt(prompt: ReviewPrompt): Promise<void> {
+    const saved: ReviewPrompt = {
+      brief: unlessDefault(prompt.brief, DEFAULT_REVIEW_BRIEF),
+      firstInstruction: unlessDefault(prompt.firstInstruction, REVIEW_PROMPT),
+    };
+    await ReviewsService.SetReviewPrompt(saved);
+    this.reviewPrompt.set(saved);
   }
 
   openInBrowser(pullRequest: BoardPullRequest): void {
@@ -194,7 +208,7 @@ export class PullRequestBoardStore {
       issueDescription: '',
       pinnedFiles: [],
       withoutAgent: false,
-      prompt: review.startNow ? REVIEW_PROMPT : '',
+      prompt: review.startNow ? this.reviewPrompt().firstInstruction.trim() || REVIEW_PROMPT : '',
     });
     this.reviewing.set(undefined);
     this.panels.closeBoard();
@@ -224,4 +238,9 @@ export class PullRequestBoardStore {
     const local = branches.some((branch) => !branch.remote && branch.name === pullRequest.branch);
     return local ? pullRequest.branch : REMOTE_PREFIX + pullRequest.branch;
   }
+}
+
+/** The text, or nothing when it is the default one. */
+function unlessDefault(text: string, defaultText: string): string {
+  return text.trim() === defaultText.trim() ? '' : text;
 }

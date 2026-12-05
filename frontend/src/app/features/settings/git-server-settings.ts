@@ -3,6 +3,7 @@ import { ReviewsStore, type ReviewService } from '@core/integrations/reviews-sto
 import { PullRequestBoardStore } from '@features/pull-request-board/pull-request-board-store';
 import { BabysitterCard } from './babysitter-card';
 import { PullRequestBoardCard } from './pull-request-board-card';
+import { ReviewPromptCard } from './review-prompt-card';
 import {
   ConnectionCard,
   type ConnectionFields,
@@ -34,12 +35,13 @@ const GITEA_FIELDS: ConnectionFields = {
 /** Connects the servers hosting the repositories: GitHub and Gitea. */
 @Component({
   selector: 'app-git-server-settings',
-  imports: [ConnectionCard, PullRequestBoardCard, BabysitterCard],
+  imports: [ConnectionCard, PullRequestBoardCard, ReviewPromptCard, BabysitterCard],
   template: `
     <app-connection-card [fields]="githubFields" [state]="github()" [connector]="githubConnector" />
     <app-connection-card [fields]="giteaFields" [state]="gitea()" [connector]="giteaConnector" />
     @if (board.connected()) {
       <app-pull-request-board-card />
+      <app-review-prompt-card />
       <app-babysitter-card />
     }
   `,

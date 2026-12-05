@@ -928,4 +928,11 @@ export const FRENCH: Record<string, string> = {
   'Let the computer sleep': "Laisser l'ordinateur se mettre en veille",
   'Turn the screen off and lock': "Éteindre l'écran et verrouiller",
   Power: 'Alimentation',
+  'Review prompt': 'Prompt de revue',
+  'The context of the task of an agent reviewing a pull request from the board. The placeholders take the values of the pull request:':
+    "Le contexte de la tâche d'un agent qui revoit une pull request depuis le tableau. Les variables prennent les valeurs de la pull request :",
+  'First instruction': 'Première instruction',
+  'What the agent is told when the review starts right away.':
+    "Ce que l'agent reçoit quand la revue démarre tout de suite.",
+  'Restore the default': 'Restaurer le texte par défaut',
 };

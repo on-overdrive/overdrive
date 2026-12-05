@@ -299,6 +299,23 @@ export interface Review {
 }
 
 /**
+ * ReviewPrompt is what an agent reviewing a pull request is told, as the
+ * user wrote it; an empty field keeps the default text of the interface.
+ */
+export interface ReviewPrompt {
+    /**
+     * Brief is the template of the context of the review task, with
+     * placeholders such as {number} or {baseBranch}.
+     */
+    "brief": string;
+
+    /**
+     * FirstInstruction is what the agent is told when it starts at once.
+     */
+    "firstInstruction": string;
+}
+
+/**
  * ReviewRequest names the branch of a workspace.
  */
 export interface ReviewRequest {

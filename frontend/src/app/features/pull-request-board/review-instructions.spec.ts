@@ -73,4 +73,16 @@ describe('reviewInstructions', () => {
     expect(brief).toContain('- It conflicts with main.');
     expect(brief).toContain('- It is a draft.');
   });
+
+  it('fills the placeholders of a brief the user wrote', () => {
+    const brief = reviewInstructions(
+      pullRequest(),
+      'Look at #{number} ({branch} → {baseBranch}) by {author}, keep {unknown}.',
+    );
+    expect(brief).toBe('Look at #42 (fix/login → main) by dana, keep {unknown}.');
+  });
+
+  it('falls back on the default brief when the one of the user is blank', () => {
+    expect(reviewInstructions(pullRequest(), '  \n')).toBe(reviewInstructions(pullRequest()));
+  });
 });

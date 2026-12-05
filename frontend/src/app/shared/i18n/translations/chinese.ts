@@ -821,4 +821,10 @@ export const CHINESE: Record<string, string> = {
   'Let the computer sleep': '让电脑睡眠',
   'Turn the screen off and lock': '关闭屏幕并锁定',
   Power: '电源',
+  'Review prompt': '审查提示词',
+  'The context of the task of an agent reviewing a pull request from the board. The placeholders take the values of the pull request:':
+    '从看板审查拉取请求的智能体任务的上下文。占位符取拉取请求的值：',
+  'First instruction': '第一条指令',
+  'What the agent is told when the review starts right away.': '审查立即开始时告诉智能体的内容。',
+  'Restore the default': '恢复默认',
 };

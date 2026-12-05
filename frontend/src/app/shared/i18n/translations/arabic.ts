@@ -832,4 +832,11 @@ export const ARABIC: Record<string, string> = {
   'Let the computer sleep': 'ترك الحاسوب يدخل في السكون',
   'Turn the screen off and lock': 'إطفاء الشاشة والقفل',
   Power: 'الطاقة',
+  'Review prompt': 'موجّه المراجعة',
+  'The context of the task of an agent reviewing a pull request from the board. The placeholders take the values of the pull request:':
+    'سياق مهمة الوكيل الذي يراجع طلب سحب من اللوحة. تأخذ العناصر النائبة قيم طلب السحب:',
+  'First instruction': 'التعليمة الأولى',
+  'What the agent is told when the review starts right away.':
+    'ما يُقال للوكيل عندما تبدأ المراجعة فورًا.',
+  'Restore the default': 'استعادة الافتراضي',
 };

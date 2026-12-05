@@ -24,6 +24,7 @@ export type {
     PullRequestRequest,
     Repository,
     Review,
+    ReviewPrompt,
     ReviewRequest,
     Reviewer
 } from "./models.js";
