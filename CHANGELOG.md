@@ -7,6 +7,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-05
+
+### Added
+
+- Getting started: on a first launch, a dialog chooses the theme, offers as
+  projects the folders where Claude Code, Codex and OpenCode already worked,
+  the recent git repositories ticked, then the default agent and the
+  connection to GitHub or Gitea. Their sessions can come along, in the
+  history of each project, ready to resume. The language follows the
+  computer. The command palette opens it again.
+- Stay awake: a steaming cup in the corner of the status bar keeps the
+  computer awake while agents work, the screen free to turn off. It can put
+  the computer to sleep two minutes after every agent is done, and in low
+  power turn the screen off, lock the session and calm the interface. On
+  macOS, Windows and Linux.
+- The prompt of Review with Claude can be written in the settings: the brief
+  of the review, with placeholders such as `{number}` or `{baseBranch}`, and
+  the first instruction of the agent.
+- An option of the general settings colors the five hour and seven day
+  meters green, orange or red, by whether the limit holds at the pace so far.
+- `OVERDRIVE_DATA_DIRECTORY` runs the application on the data of another
+  folder, such as a fresh one to try a first launch.
+
+### Changed
+
+- The assistants of the run command and of the worktree hook are a single Ask
+  button with a spinner, asking a request of their own; it unfolds to ask
+  something specific.
+
+### Fixed
+
+- Programs asking the terminal for its colors, such as Wails or Task, no
+  longer leave `^[]11;rgb:…` in the shell: the answer comes at once.
+
 ## [0.7.1] - 2026-12-05
 
 ### Changed
@@ -507,7 +541,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Installers for macOS, Linux and Windows, and updates from within the
   application that never interrupt a running session.
 
-[Unreleased]: https://github.com/on-overdrive/overdrive/compare/v0.7.1...HEAD
+[Unreleased]: https://github.com/on-overdrive/overdrive/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/on-overdrive/overdrive/compare/v0.7.1...v0.8.0
 [0.7.1]: https://github.com/on-overdrive/overdrive/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/on-overdrive/overdrive/compare/v0.6.1...v0.7.0
 [0.6.1]: https://github.com/on-overdrive/overdrive/compare/v0.6.0...v0.6.1
