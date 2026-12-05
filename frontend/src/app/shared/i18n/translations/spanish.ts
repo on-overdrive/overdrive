@@ -819,4 +819,11 @@ export const SPANISH: Record<string, string> = {
   'Sort by number of worktrees': 'Ordenar por número de worktrees',
   'Reset the filter': 'Restablecer el filtro',
   'No project matches the filter': 'Ningún proyecto coincide con el filtro',
+  'Review #{number}': 'Revisión #{number}',
+  'Review context': 'Contexto de la revisión',
+  'The branch is open in another workspace: the review starts from its pushed state, on a branch of its own.':
+    'La rama está abierta en otro espacio de trabajo: la revisión parte de su estado publicado, en una rama propia.',
+  'Start the review right away': 'Iniciar la revisión de inmediato',
+  'Start the review': 'Iniciar la revisión',
+  'Open the workspace': 'Abrir el espacio de trabajo',
 };

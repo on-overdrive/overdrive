@@ -789,4 +789,11 @@ export const CHINESE: Record<string, string> = {
   'Sort by number of worktrees': '按工作树数量排序',
   'Reset the filter': '重置筛选',
   'No project matches the filter': '没有项目符合筛选条件',
+  'Review #{number}': '审查 #{number}',
+  'Review context': '审查上下文',
+  'The branch is open in another workspace: the review starts from its pushed state, on a branch of its own.':
+    '该分支已在另一个工作区打开：审查将从其已推送的状态开始，使用单独的分支。',
+  'Start the review right away': '立即开始审查',
+  'Start the review': '开始审查',
+  'Open the workspace': '打开工作区',
 };
