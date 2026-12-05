@@ -81,6 +81,17 @@ export interface Tokens {
     "cacheCreation": number;
     "cacheRead": number;
     "total": number;
+
+    /**
+     * APICost is what these tokens would have cost at the API prices, in
+     * dollars, leaving out the tokens of a model without a known price.
+     */
+    "apiCost": number;
+
+    /**
+     * UnpricedTokens counts the tokens left out of the cost.
+     */
+    "unpricedTokens": number;
 }
 
 /**

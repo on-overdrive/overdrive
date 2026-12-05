@@ -405,7 +405,6 @@ export const ARABIC: Record<string, string> = {
     'أُعيدت التسمية إلى {name}. لا يزال المستودع البعيد يحتوي {previous}؛ وسينشر الدفع التالي {name}.',
   'Repository address': 'عنوان المستودع',
   Reset: 'إعادة الضبط',
-  'Resets at {time} · in {duration}': 'يُعاد الضبط عند {time} · خلال {duration}',
   'Resize the panes': 'تغيير حجم اللوحات',
   'Resize the side panel': 'تغيير حجم اللوحة الجانبية',
   'Resize the scripts panel': 'تغيير حجم لوحة السكربتات',
@@ -889,6 +888,10 @@ export const ARABIC: Record<string, string> = {
   'Color the usage bars by pace': 'تلوين أشرطة الاستخدام حسب الوتيرة',
   'Green while the Claude limits hold at this pace, orange when they get close, red when they would be reached before the reset.':
     'أخضر ما دامت حدود Claude تكفي بهذه الوتيرة، وبرتقالي عند الاقتراب منها، وأحمر إن كانت ستُبلغ قبل إعادة التعيين.',
+  'Resets in': 'إعادة الضبط بعد',
+  '{total} tokens in this window': '{total} رمز في هذه النافذة',
+  'About {amount} at the API prices': 'حوالي {amount} بأسعار واجهة API',
+  'Some models have no known price.': 'بعض النماذج ليس لها سعر معروف.',
   'Ask {agent} to fix it': 'اطلب من {agent} إصلاحه',
   'The script failed when I ran it: find why from its output and fix it.':
     'فشل البرنامج النصي عندما شغّلته: اعرف السبب من مخرجاته وأصلحه.',

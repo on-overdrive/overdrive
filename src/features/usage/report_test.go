@@ -1,6 +1,7 @@
 package usage
 
 import (
+	"math"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -227,5 +228,32 @@ func TestReportLearnsFromTheRecentHistoryOnly(t *testing.T) {
 	// more than twenty.
 	if report.Projection == nil || !near(report.Projection.PercentageAtReset, 50, 2) {
 		t.Fatalf("projection = %+v, want 50%% at the reset", report.Projection)
+	}
+}
+
+func TestCostOfPricesTheCacheByItsLifetime(t *testing.T) {
+	usage := Tokens{Input: 1_000_000, Output: 1_000_000, CacheCreation: 2_000_000, CacheRead: 1_000_000}
+	cases := []struct {
+		name            string
+		model           string
+		speed           string
+		longCacheWrites int64
+		want            float64
+		priced          bool
+	}{
+		// 4 + 20 + 4×1.25 + 4×2 + 0.20
+		{"opus five five, half the writes for an hour", "claude-opus-5-5", "standard", 1_000_000, 37.2, true},
+		// 2 + 10 + 2×1.25×2 + 0.2
+		{"sonnet five, the usual cache read", "claude-sonnet-5-20260101", "", 0, 17.2, true},
+		{"fast mode costs twice", "claude-opus-5-5", "fast", 1_000_000, 74.4, true},
+		{"an unknown model", "<synthetic>", "", 0, 0, false},
+	}
+	for _, each := range cases {
+		t.Run(each.name, func(t *testing.T) {
+			cost, priced := costOf(each.model, each.speed, usage, each.longCacheWrites)
+			if priced != each.priced || math.Abs(cost-each.want) > 1e-9 {
+				t.Fatalf("cost = %v, %v; want %v, %v", cost, priced, each.want, each.priced)
+			}
+		})
 	}
 }

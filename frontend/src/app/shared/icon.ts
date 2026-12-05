@@ -46,6 +46,7 @@ const ICON_GLYPHS = {
   gauge: '\u{e628}', // gauge
   folderPlus: '\u{e258}', // folder-plus
   sparkle: '\u{e6a2}', // sparkle
+  money: '\u{e550}', // currency-dollar
   pin: '\u{e3e2}', // push-pin
   unpin: '\u{e3e4}', // push-pin-slash
   show: '\u{e220}', // eye

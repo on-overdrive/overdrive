@@ -3,9 +3,16 @@ import type { AgentUsage, UsageWindow } from '@backend/domain';
 import { Service as UsageService } from '@backend/features/usage';
 import { inDesktopHost } from '@core/runtime/desktop-host';
 import { onRuntimeEvent } from '@core/runtime/runtime-events';
-import { usagePace, type UsagePace } from '@shared/usage-pace';
+import { usagePace, type PaceProjection, type UsagePace } from '@shared/usage-pace';
 
 const EXPIRY_CHECK_MILLISECONDS = 60_000;
+/**
+ * How often the projections behind the colors are read again: each reads the
+ * transcripts of the window, and the pace changes slowly.
+ */
+const PROJECTION_REFRESH_MILLISECONDS = 5 * 60_000;
+/** The plan windows of Claude, as the usage report names them. */
+type PlanWindow = 'fiveHour' | 'sevenDay';
 /** Whether the meters of the limits show the pace; kept on this computer. */
 const PACE_COLORS_STORAGE_KEY = 'overdrive.usage.paceColors';
 
@@ -21,6 +28,9 @@ export class UsageStore {
   private readonly now = signal(Date.now());
   /** Colors the meters of the limits green, orange or red by the pace of use. */
   readonly paceColors = signal(readPaceColors());
+  /** Where each window is heading, the projection the usage popover shows. */
+  private readonly projections = signal<Partial<Record<PlanWindow, PaceProjection>>>({});
+  private projectionTimer: ReturnType<typeof setInterval> | undefined;
 
   readonly currentFiveHour = computed(() => activeWindow(this.fiveHour(), this.now()));
   readonly currentSevenDay = computed(() => activeWindow(this.sevenDay(), this.now()));
@@ -29,6 +39,7 @@ export class UsageStore {
     void this.load();
     onRuntimeEvent<AgentUsage>('usage:changed', (usage) => this.record(usage));
     setInterval(() => this.now.set(Date.now()), EXPIRY_CHECK_MILLISECONDS);
+    this.followProjections(this.paceColors());
   }
 
   setPaceColors(enabled: boolean): void {
@@ -38,13 +49,41 @@ export class UsageStore {
     } catch {
       // Without storage, the choice lasts until the window closes.
     }
+    this.followProjections(enabled);
   }
 
   /** The pace of a limit, when the meters show it. */
-  paceOf(window: UsageWindow, windowMilliseconds: number): UsagePace | undefined {
+  paceOf(window: UsageWindow, name: PlanWindow): UsagePace | undefined {
     return this.paceColors()
-      ? usagePace(window.usedPercentage, window.resetsAt, windowMilliseconds, this.now())
+      ? usagePace(window.usedPercentage, this.projections()[name])
       : undefined;
+  }
+
+  /** Reads the projections while the meters show the pace. */
+  private followProjections(enabled: boolean): void {
+    clearInterval(this.projectionTimer);
+    this.projectionTimer = undefined;
+    if (!enabled || !inDesktopHost()) {
+      return;
+    }
+    void this.loadProjections();
+    this.projectionTimer = setInterval(
+      () => void this.loadProjections(),
+      PROJECTION_REFRESH_MILLISECONDS,
+    );
+  }
+
+  private async loadProjections(): Promise<void> {
+    const windows: PlanWindow[] = ['fiveHour', 'sevenDay'];
+    const reports = await Promise.allSettled(windows.map((name) => UsageService.Report(name)));
+    const projections: Partial<Record<PlanWindow, PaceProjection>> = {};
+    reports.forEach((report, index) => {
+      // A window not reported yet, or without history, keeps the share used.
+      if (report.status === 'fulfilled' && report.value.projection) {
+        projections[windows[index]] = report.value.projection;
+      }
+    });
+    this.projections.set(projections);
   }
 
   /** The usage of an agent, or of the agent of the task that reported last. */

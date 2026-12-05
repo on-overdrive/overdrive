@@ -20,6 +20,11 @@ type Tokens struct {
 	CacheCreation int64 `json:"cacheCreation"`
 	CacheRead     int64 `json:"cacheRead"`
 	Total         int64 `json:"total"`
+	// APICost is what these tokens would have cost at the API prices, in
+	// dollars, leaving out the tokens of a model without a known price.
+	APICost float64 `json:"apiCost"`
+	// UnpricedTokens counts the tokens left out of the cost.
+	UnpricedTokens int64 `json:"unpricedTokens"`
 }
 
 type transcriptEntry struct {
@@ -28,11 +33,16 @@ type transcriptEntry struct {
 	RequestID string    `json:"requestId"`
 	Message   struct {
 		ID    string `json:"id"`
+		Model string `json:"model"`
 		Usage struct {
 			InputTokens         int64 `json:"input_tokens"`
 			OutputTokens        int64 `json:"output_tokens"`
 			CacheCreationTokens int64 `json:"cache_creation_input_tokens"`
 			CacheReadTokens     int64 `json:"cache_read_input_tokens"`
+			CacheCreation       struct {
+				LongTokens int64 `json:"ephemeral_1h_input_tokens"`
+			} `json:"cache_creation"`
+			Speed string `json:"speed"`
 		} `json:"usage"`
 	} `json:"message"`
 }
@@ -41,6 +51,9 @@ type transcriptEntry struct {
 type answer struct {
 	at    time.Time
 	usage Tokens
+	// cost is the price of the answer through the API, in dollars.
+	cost   float64
+	priced bool
 }
 
 // readAnswers reads the transcripts changed since a moment and returns the
@@ -81,12 +94,14 @@ func readTranscript(file string, since time.Time, seen map[string]bool, answers 
 		}
 		seen[key] = true
 		usage := entry.Message.Usage
-		answers = append(answers, answer{at: entry.Timestamp, usage: Tokens{
+		tokens := Tokens{
 			Input:         usage.InputTokens,
 			Output:        usage.OutputTokens,
 			CacheCreation: usage.CacheCreationTokens,
 			CacheRead:     usage.CacheReadTokens,
-		}})
+		}
+		cost, priced := costOf(entry.Message.Model, usage.Speed, tokens, usage.CacheCreation.LongTokens)
+		answers = append(answers, answer{at: entry.Timestamp, usage: tokens, cost: cost, priced: priced})
 	}
 	return answers
 }
@@ -102,6 +117,11 @@ func tokensSince(answers []answer, since time.Time) Tokens {
 		tokens.Output += each.usage.Output
 		tokens.CacheCreation += each.usage.CacheCreation
 		tokens.CacheRead += each.usage.CacheRead
+		if each.priced {
+			tokens.APICost += each.cost
+		} else {
+			tokens.UnpricedTokens += each.usage.Input + each.usage.Output + each.usage.CacheCreation + each.usage.CacheRead
+		}
 	}
 	tokens.Total = tokens.Input + tokens.Output + tokens.CacheCreation + tokens.CacheRead
 	return tokens

@@ -418,7 +418,6 @@ export const SPANISH: Record<string, string> = {
     'Renombrada a {name}. El remoto aún tiene {previous}; la próxima subida publicará {name}.',
   'Repository address': 'Dirección del repositorio',
   Reset: 'Restablecer',
-  'Resets at {time} · in {duration}': 'Se reinicia a las {time} · en {duration}',
   'Resize the panes': 'Cambiar el tamaño de los paneles',
   'Resize the side panel': 'Cambiar el tamaño del panel lateral',
   'Resize the scripts panel': 'Cambiar el tamaño del panel de scripts',
@@ -913,6 +912,10 @@ export const SPANISH: Record<string, string> = {
   'Color the usage bars by pace': 'Colorear las barras de uso según el ritmo',
   'Green while the Claude limits hold at this pace, orange when they get close, red when they would be reached before the reset.':
     'Verde si los límites de Claude aguantan a este ritmo, naranja si se acercan, rojo si se alcanzarían antes del reinicio.',
+  'Resets in': 'Se reinicia en',
+  '{total} tokens in this window': '{total} tokens en esta ventana',
+  'About {amount} at the API prices': 'Unos {amount} a precios de la API',
+  'Some models have no known price.': 'Algunos modelos no tienen precio conocido.',
   'Ask {agent} to fix it': 'Pedir a {agent} que lo corrija',
   'The script failed when I ran it: find why from its output and fix it.':
     'El script falló al ejecutarlo: averigua por qué a partir de su salida y corrígelo.',

@@ -31,6 +31,8 @@ const WINDOWS: SegmentOption<UsageWindowName>[] = [
 /** How often the report is read again while the popover is open. */
 const REFRESH_MILLISECONDS = 60_000;
 const TOKENS_PER_MILLION = 1_000_000;
+/** Below this amount of dollars, the cost keeps its cents. */
+const MINIMUM_CENTS_AMOUNT = 100;
 
 /**
  * Where a plan window stands: the share used, when the limit would be
@@ -58,14 +60,31 @@ export class UsagePopover {
   protected readonly report = signal<WindowReport | undefined>(undefined);
   protected readonly failure = signal('');
 
-  protected readonly resetText = computed(() => {
+  /** The reset, shown beside the share used: in how long, and when. */
+  protected readonly reset = computed(() => {
     const report = this.report();
     return report
-      ? this.i18n.t('Resets at {time} · in {duration}', {
-          time: timeOfDay(report.resetsAt, this.i18n.language()),
+      ? {
           duration: timeUntil(report.resetsAt),
-        })
-      : '';
+          time: timeOfDay(report.resetsAt, this.i18n.language()),
+        }
+      : { duration: '', time: '' };
+  });
+
+  /** What the tokens of the window would have cost through the API. */
+  protected readonly apiCost = computed(() => {
+    const tokens = this.report()?.tokens;
+    if (!tokens || tokens.apiCost <= 0) {
+      return undefined;
+    }
+    return {
+      amount: new Intl.NumberFormat(this.i18n.language(), {
+        style: 'currency',
+        currency: 'USD',
+        maximumFractionDigits: tokens.apiCost < MINIMUM_CENTS_AMOUNT ? 2 : 0,
+      }).format(tokens.apiCost),
+      partial: tokens.unpricedTokens > 0,
+    };
   });
 
   /** When the limit falls at the recent pace, or what is left at the reset. */

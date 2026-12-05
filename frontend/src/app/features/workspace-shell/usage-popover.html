@@ -4,9 +4,16 @@
 </header>
 
 @if (report(); as report) {
-  <div class="hero">
-    <span class="percentage">{{ report.usedPercentage | number: '1.0-0' }}%</span>
-    <span class="used">{{ 'of the limit used' | t }}</span>
+  <div class="summary">
+    <div class="hero">
+      <span class="percentage">{{ report.usedPercentage | number: '1.0-0' }}%</span>
+      <span class="used">{{ 'of the limit used' | t }}</span>
+    </div>
+    <div class="reset">
+      <span class="reset-label">{{ 'Resets in' | t }}</span>
+      <span class="reset-duration">{{ reset().duration }}</span>
+      <span class="reset-time">{{ reset().time }}</span>
+    </div>
   </div>
 
   <div class="facts">
@@ -19,16 +26,23 @@
         }
       </span>
     </div>
-    <div class="fact">
-      <app-icon name="history" [size]="14" />
-      <span>{{ resetText() }}</span>
-    </div>
     @if (tokens(); as tokens) {
       <div class="fact">
         <app-icon name="sparkle" [size]="14" />
         <span>
-          {{ tokens.total }} tokens in this window
+          {{ '{total} tokens in this window' | t: { total: tokens.total } }}
           <span class="subtle">{{ tokens.details }}</span>
+        </span>
+      </div>
+    }
+    @if (apiCost(); as cost) {
+      <div class="fact">
+        <app-icon name="money" [size]="14" />
+        <span>
+          {{ 'About {amount} at the API prices' | t: { amount: cost.amount } }}
+          @if (cost.partial) {
+            <span class="subtle">{{ 'Some models have no known price.' | t }}</span>
+          }
         </span>
       </div>
     }

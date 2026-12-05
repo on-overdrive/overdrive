@@ -402,7 +402,6 @@ export const CHINESE: Record<string, string> = {
     '已重命名为 {name}。远程仍为 {previous}；下次推送将发布 {name}。',
   'Repository address': '仓库地址',
   Reset: '重置',
-  'Resets at {time} · in {duration}': '{time} 重置 · 还有 {duration}',
   'Resize the panes': '调整窗格大小',
   'Resize the side panel': '调整侧面板大小',
   'Resize the scripts panel': '调整脚本面板大小',
@@ -876,6 +875,10 @@ export const CHINESE: Record<string, string> = {
   'Color the usage bars by pace': '按消耗速度为用量条着色',
   'Green while the Claude limits hold at this pace, orange when they get close, red when they would be reached before the reset.':
     '按当前速度 Claude 限额够用时为绿色，接近时为橙色，会在重置前用完时为红色。',
+  'Resets in': '重置倒计时',
+  '{total} tokens in this window': '此窗口内 {total} 个 token',
+  'About {amount} at the API prices': '按 API 价格约 {amount}',
+  'Some models have no known price.': '部分模型没有已知价格。',
   'Ask {agent} to fix it': '让 {agent} 修复',
   'The script failed when I ran it: find why from its output and fix it.':
     '我运行这个脚本时失败了：请根据它的输出找出原因并修复它。',

@@ -420,7 +420,6 @@ export const FRENCH: Record<string, string> = {
     'Renommée en {name}. Le remote a encore {previous} ; le prochain push publiera {name}.',
   'Repository address': 'Adresse du dépôt',
   Reset: 'Réinitialiser',
-  'Resets at {time} · in {duration}': 'Réinitialisation à {time} · dans {duration}',
   'Resize the panes': 'Redimensionner les panneaux',
   'Resize the side panel': 'Redimensionner le panneau latéral',
   'Resize the scripts panel': 'Redimensionner le panneau des scripts',
@@ -987,6 +986,10 @@ export const FRENCH: Record<string, string> = {
   'Color the usage bars by pace': 'Colorer les barres d’utilisation selon le rythme',
   'Green while the Claude limits hold at this pace, orange when they get close, red when they would be reached before the reset.':
     'Vert si les limites de Claude tiennent à ce rythme, orange si elles deviennent justes, rouge si elles seraient atteintes avant la réinitialisation.',
+  'Resets in': 'Réinitialisation dans',
+  '{total} tokens in this window': '{total} tokens dans cette fenêtre',
+  'About {amount} at the API prices': 'Environ {amount} au tarif de l’API',
+  'Some models have no known price.': 'Certains modèles n’ont pas de prix connu.',
   'Ask {agent} to fix it': 'Demander à {agent} de corriger',
   'The script failed when I ran it: find why from its output and fix it.':
     'Le script a échoué quand je l’ai lancé : trouve pourquoi à partir de sa sortie et corrige-le.',
