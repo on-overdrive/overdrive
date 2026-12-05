@@ -1,5 +1,5 @@
 import { Component, computed, inject, input, output } from '@angular/core';
-import type { Project, Task } from '@backend/domain';
+import { TaskStatus, type Project, type Task } from '@backend/domain';
 import { AgentsStore } from '@core/workspace/agents-store';
 import { Icon } from '@shared/icon';
 import { BranchGroupsStore } from '@core/workspace/branch-groups-store';
@@ -35,7 +35,7 @@ import { I18nStore } from '@shared/i18n/i18n-store';
           <app-review-indicator [review]="reviews.reviewOf(task().id)" />
         </span>
       </span>
-      @if (task().providerIdentifier) {
+      @if (showsStatus()) {
         <app-status-dot [status]="task().status" [label]="statusLabel()" />
       }
     </button>
@@ -110,6 +110,15 @@ export class MainWorkspaceItem {
     (this.group()?.members ?? [])
       .filter((member) => member.task.id !== this.task().id)
       .map((member) => member.project.name),
+  );
+  /**
+   * A folder without an agent of its own still shows the status of an agent
+   * the user started by hand in one of its shells.
+   */
+  protected readonly showsStatus = computed(
+    () =>
+      !!this.task().providerIdentifier ||
+      (!!this.task().status && this.task().status !== TaskStatus.TaskStatusIdle),
   );
   protected readonly statusLabel = computed(() => taskStatusLabel(this.task().status));
   /** The branch is the title; the detail says it is the project folder itself. */
