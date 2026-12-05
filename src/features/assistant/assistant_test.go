@@ -62,3 +62,20 @@ func TestAskNeedsAQuestion(t *testing.T) {
 		t.Fatalf("Ask() error = %v", err)
 	}
 }
+
+func TestBuildPromptDescribesTheKind(t *testing.T) {
+	cases := []struct {
+		kind Kind
+		want string
+	}{
+		{KindScript, scriptContext},
+		{KindWorktreeHook, worktreeHookContext},
+		{KindRunCommand, runCommandContext},
+	}
+	for _, testCase := range cases {
+		prompt := buildPrompt(Request{Kind: testCase.kind, Question: "start it"}, "linux", true)
+		if !strings.HasPrefix(prompt, testCase.want) {
+			t.Errorf("the prompt of %s starts with %q", testCase.kind, prompt[:40])
+		}
+	}
+}

@@ -27,6 +27,7 @@ export enum Kind {
      */
     KindScript = "script",
     KindWorktreeHook = "worktreeHook",
+    KindRunCommand = "runCommand",
 };
 
 /**
