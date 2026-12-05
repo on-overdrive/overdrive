@@ -19,11 +19,21 @@ import { SelectionStore } from '@core/workspace/selection-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { WorkspaceActions } from '@features/projects/workspace-actions';
 import { attentionCount } from './board-columns';
+import { REVIEW_PROMPT } from './review-instructions';
 
 /** The agent a review starts with when it is installed. */
 const PREFERRED_REVIEW_AGENT = 'claude';
 
 const REMOTE_PREFIX = 'origin/';
+
+/** How the user asked an agent to review a pull request. */
+export interface ReviewRequest {
+  providerIdentifier: string;
+  /** The brief of the review, written in the context of the task. */
+  instructions: string;
+  /** Whether the agent starts the review without waiting for the user. */
+  startNow: boolean;
+}
 
 /**
  * The open pull requests of the accounts on Gitea and GitHub, the ones they
@@ -39,6 +49,9 @@ export class PullRequestBoardStore {
   private readonly tasks = inject(TasksStore);
   private readonly agents = inject(AgentsStore);
   private readonly actions = inject(WorkspaceActions);
+
+  /** The pull request the user is about to review with an agent. */
+  readonly reviewing = signal<BoardPullRequest | undefined>(undefined);
 
   readonly board = signal<PullRequestBoard | undefined>(undefined);
   readonly loading = signal(false);
@@ -160,22 +173,39 @@ export class PullRequestBoardStore {
     this.panels.closeBoard();
   }
 
-  /** Starts an agent on the branch of the pull request, asked to review it. */
-  async reviewWithAgent(pullRequest: BoardPullRequest): Promise<void> {
+  /**
+   * Opens a workspace on the pull request with an agent briefed to review
+   * it; the agent starts the review at once when asked to, else it waits for
+   * the user. A branch already open in a workspace is reviewed from its
+   * pushed state, on a branch of its own.
+   */
+  async reviewWithAgent(pullRequest: BoardPullRequest, review: ReviewRequest): Promise<void> {
+    const openElsewhere = this.workspaceOf(pullRequest) !== undefined;
     await this.tasks.create({
       projectId: pullRequest.projectId,
       title: `Review #${pullRequest.number} ${pullRequest.title}`,
-      providerIdentifier: this.reviewAgent(),
+      providerIdentifier: review.providerIdentifier,
       contextProfileIdentifier: '',
-      startPoint: { kind: 'existingBranch', value: await this.startBranch(pullRequest) },
-      branchName: '',
-      notes: reviewInstructions(pullRequest),
+      startPoint: openElsewhere
+        ? { kind: 'revision', value: REMOTE_PREFIX + pullRequest.branch }
+        : { kind: 'existingBranch', value: await this.startBranch(pullRequest) },
+      branchName: openElsewhere ? `review/pr-${pullRequest.number}` : '',
+      notes: review.instructions,
       issueDescription: '',
       pinnedFiles: [],
       withoutAgent: false,
-      prompt: '',
+      prompt: review.startNow ? REVIEW_PROMPT : '',
     });
+    this.reviewing.set(undefined);
     this.panels.closeBoard();
+  }
+
+  /** The agent a review starts with: Claude when it is installed, else the default one. */
+  reviewAgent(): string {
+    const preferred = this.agents
+      .installed()
+      .find((provider) => provider.identifier.includes(PREFERRED_REVIEW_AGENT));
+    return preferred?.identifier ?? this.agents.defaultProvider();
   }
 
   /** The workspace already open on the branch of the pull request, if any. */
@@ -194,20 +224,4 @@ export class PullRequestBoardStore {
     const local = branches.some((branch) => !branch.remote && branch.name === pullRequest.branch);
     return local ? pullRequest.branch : REMOTE_PREFIX + pullRequest.branch;
   }
-
-  private reviewAgent(): string {
-    const preferred = this.agents
-      .installed()
-      .find((provider) => provider.identifier.includes(PREFERRED_REVIEW_AGENT));
-    return preferred?.identifier ?? this.agents.defaultProvider();
-  }
-}
-
-/** The brief of an agent reviewing a pull request. */
-function reviewInstructions(pullRequest: BoardPullRequest): string {
-  return [
-    `Review the pull request #${pullRequest.number} "${pullRequest.title}" by ${pullRequest.author}: ${pullRequest.url}`,
-    `Its branch ${pullRequest.branch} goes into ${pullRequest.baseBranch}. Read the changes with \`git diff ${REMOTE_PREFIX}${pullRequest.baseBranch}...HEAD\`.`,
-    'List the bugs, risks and unclear parts you find, the most serious first, each with its file and line. Do not change the code.',
-  ].join('\n\n');
 }

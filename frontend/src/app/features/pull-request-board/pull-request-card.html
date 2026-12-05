@@ -65,7 +65,7 @@
       [disabled]="busy()"
       (pressed)="run(openBranch)"
     />
-    <button type="button" class="button small" [disabled]="busy()" (click)="run(reviewWithAgent)">
+    <button type="button" class="button small" [disabled]="busy()" (click)="review(pull)">
       <app-icon name="sparkle" [size]="12" /> {{ 'Review with Claude' | t }}
     </button>
   }

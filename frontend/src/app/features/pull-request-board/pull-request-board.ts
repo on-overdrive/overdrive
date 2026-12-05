@@ -21,9 +21,19 @@ const ALL_PROJECTS = '';
 const ALL_FORGES = '';
 
 /** The open pull requests of the user on Gitea and GitHub, sorted in columns by what they need. */
+import { ReviewDialog } from './review-dialog';
+
 @Component({
   selector: 'app-pull-request-board',
-  imports: [TranslatePipe, EmptyState, IconButton, SegmentedControl, SelectMenu, BoardColumnView],
+  imports: [
+    TranslatePipe,
+    EmptyState,
+    IconButton,
+    SegmentedControl,
+    SelectMenu,
+    BoardColumnView,
+    ReviewDialog,
+  ],
   templateUrl: './pull-request-board.html',
   styleUrl: './pull-request-board.css',
 })

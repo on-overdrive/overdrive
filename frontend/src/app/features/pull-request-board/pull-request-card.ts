@@ -70,6 +70,8 @@ export class PullRequestCard {
 
   protected readonly openBranch = (pullRequest: BoardPullRequest) =>
     this.store.openBranch(pullRequest);
-  protected readonly reviewWithAgent = (pullRequest: BoardPullRequest) =>
-    this.store.reviewWithAgent(pullRequest);
+  /** Asks how the agent reviews the pull request before starting it. */
+  protected review(pullRequest: BoardPullRequest): void {
+    this.store.reviewing.set(pullRequest);
+  }
 }

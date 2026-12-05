@@ -63,3 +63,8 @@
     }
   </div>
 }
+@if (store.reviewing()) {
+  @defer {
+    <app-review-dialog />
+  }
+}
