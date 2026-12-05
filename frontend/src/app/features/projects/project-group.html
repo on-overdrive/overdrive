@@ -5,6 +5,7 @@
   (unpinned)="projects.setPinned(project().id, false)"
   (avatarRequested)="selection.projectIdForAvatar.set(project().id)"
   (newTaskRequested)="actions.newTask(project())"
+  [reorderable]="filters.reorderable()"
   (dragStarted)="startDrag($event)"
   (dragEnded)="projects.dragging.set(undefined)"
 />

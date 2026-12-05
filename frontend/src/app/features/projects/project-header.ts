@@ -9,13 +9,14 @@ import { PromptCacheIndicator } from './prompt-cache-indicator';
 /**
  * The title row of a project card: collapse and a new task; a right click
  * on the card opens its menu.
- * Dragging the row reorders the project.
+ * Dragging the row reorders the project, when the sidebar lists them in the
+ * user's order.
  */
 @Component({
   selector: 'app-project-header',
   imports: [TranslatePipe, Icon, IconButton, ProjectAvatar, PromptCacheIndicator],
   host: {
-    draggable: 'true',
+    '[attr.draggable]': 'reorderable()',
     '(dragstart)': 'dragStarted.emit($event)',
     '(dragend)': 'dragEnded.emit()',
   },
@@ -112,6 +113,8 @@ export class ProjectHeader {
   readonly unpinned = output<void>();
   readonly avatarRequested = output<void>();
   readonly newTaskRequested = output<void>();
+  /** Whether dragging the row reorders the project. */
+  readonly reorderable = input(true);
   readonly dragStarted = output<DragEvent>();
   readonly dragEnded = output<void>();
 }

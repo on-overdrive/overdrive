@@ -9,9 +9,19 @@
 @if (view() === 'branches') {
   <app-branch-groups-view class="projects" />
 } @else {
+  @if (projects.visible().length > 0) {
+    <app-project-filter-bar />
+  }
   <div class="projects">
-    @for (project of projects.visible(); track project.id) {
+    @for (project of filters.listed(); track project.id) {
       <app-project-group [project]="project" />
+    }
+    @if (projects.visible().length > 0 && filters.listed().length === 0) {
+      <app-empty-state icon="filter" title="No project matches the filter">
+        <button type="button" class="button small" (click)="filters.reset()">
+          {{ 'Reset the filter' | t }}
+        </button>
+      </app-empty-state>
     }
     @if (projects.projects().length === 0) {
       <app-empty-state

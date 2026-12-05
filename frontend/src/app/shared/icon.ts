@@ -22,6 +22,7 @@ const ICON_GLYPHS = {
   folder: '\u{e24a}', // folder
   settings: '\u{e272}', // gear-six
   search: '\u{e30c}', // magnifying-glass
+  filter: '\u{e268}', // funnel-simple
   check: '\u{e182}', // check
   question: '\u{e3e8}', // question
   push: '\u{e08e}', // arrow-up

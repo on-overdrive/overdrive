@@ -14,6 +14,8 @@ import { WorkspaceActions } from './workspace-actions';
  * A project card in the sidebar: its header, its main branch first, its
  * worktrees below. A right click opens the project menu.
  */
+import { ProjectFilterStore } from './project-filter-store';
+
 @Component({
   selector: 'app-project-group',
   imports: [ProjectHeader, MainWorkspaceItem, TaskListItem],
@@ -38,6 +40,7 @@ export class ProjectGroup {
   private readonly toasts = inject(ToastStore);
   protected readonly expanded = signal(true);
   protected readonly projects = inject(ProjectsStore);
+  protected readonly filters = inject(ProjectFilterStore);
   protected readonly dropPlacement = signal<'before' | 'after' | undefined>(undefined);
 
   protected readonly main = computed(() => this.tasksStore.mainOf(this.project().id));
