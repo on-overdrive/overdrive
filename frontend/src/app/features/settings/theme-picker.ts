@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { Service as ThemesService } from '@backend/features/themes';
 import { inDesktopHost } from '@core/runtime/desktop-host';
 import { ThemeLoader } from '@core/theme/theme-loader';
@@ -27,10 +27,12 @@ const DEFAULT_THEMES: Record<Appearance, ThemeChoice> = {
   selector: 'app-theme-picker',
   imports: [TranslatePipe, Icon, IconButton],
   template: `
-    <div class="heading">
-      <span class="field-label">{{ 'Themes' | t }}</span>
-      <app-icon-button icon="refresh" label="Reload the themes" (pressed)="loader.refresh()" />
-    </div>
+    @if (!compact()) {
+      <div class="heading">
+        <span class="field-label">{{ 'Themes' | t }}</span>
+        <app-icon-button icon="refresh" label="Reload the themes" (pressed)="loader.refresh()" />
+      </div>
+    }
     @for (group of groups(); track group.appearance) {
       <div class="group">
         <span class="group-label">
@@ -53,13 +55,15 @@ const DEFAULT_THEMES: Record<Appearance, ThemeChoice> = {
         </div>
       </div>
     }
-    <p class="field-hint">
-      {{
-        'One theme for each appearance: switching between light and dark brings back the one chosen. Drop a theme JSON file in'
-          | t
-      }}
-      <span class="monospace">{{ directory() }}</span>{{ ', then reload.' | t }}
-    </p>
+    @if (!compact()) {
+      <p class="field-hint">
+        {{
+          'One theme for each appearance: switching between light and dark brings back the one chosen. Drop a theme JSON file in'
+            | t
+        }}
+        <span class="monospace">{{ directory() }}</span>{{ ', then reload.' | t }}
+      </p>
+    }
   `,
   styles: `
     :host {
@@ -124,6 +128,8 @@ const DEFAULT_THEMES: Record<Appearance, ThemeChoice> = {
   `,
 })
 export class ThemePicker {
+  /** Shows the themes alone, without the heading and the explanation. */
+  readonly compact = input(false);
   protected readonly themeStore = inject(ThemeStore);
   /** The default theme of each appearance first, then the custom ones. */
   protected readonly groups = computed(() =>

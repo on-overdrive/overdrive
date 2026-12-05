@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { ReviewsStore, type ReviewService } from '@core/integrations/reviews-store';
 import { PullRequestBoardStore } from '@features/pull-request-board/pull-request-board-store';
 import { BabysitterCard } from './babysitter-card';
@@ -39,7 +39,7 @@ const GITEA_FIELDS: ConnectionFields = {
   template: `
     <app-connection-card [fields]="githubFields" [state]="github()" [connector]="githubConnector" />
     <app-connection-card [fields]="giteaFields" [state]="gitea()" [connector]="giteaConnector" />
-    @if (board.connected()) {
+    @if (board.connected() && !connectionsOnly()) {
       <app-pull-request-board-card />
       <app-review-prompt-card />
       <app-babysitter-card />
@@ -53,6 +53,8 @@ const GITEA_FIELDS: ConnectionFields = {
   `,
 })
 export class GitServerSettings {
+  /** Shows the connections alone, without the board and babysitter cards. */
+  readonly connectionsOnly = input(false);
   private readonly reviews = inject(ReviewsStore);
   protected readonly board = inject(PullRequestBoardStore);
   protected readonly githubFields = GITHUB_FIELDS;

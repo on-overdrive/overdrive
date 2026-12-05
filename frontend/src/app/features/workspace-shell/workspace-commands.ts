@@ -12,6 +12,7 @@ import { ProjectRunStore } from '@features/project-run/project-run-store';
 import { WorkspaceActions } from '@features/projects/workspace-actions';
 import { PullRequestBoardStore } from '@features/pull-request-board/pull-request-board-store';
 import { StayAwakeStore } from '@features/stay-awake/stay-awake-store';
+import { OnboardingStore } from '@features/onboarding/onboarding-store';
 
 /** Registers the commands of the whole window and their shortcuts. */
 @Injectable({ providedIn: 'root' })
@@ -28,6 +29,7 @@ export class WorkspaceCommands {
   private readonly pullRequests = inject(PullRequestBoardStore);
   private readonly projectRuns = inject(ProjectRunStore);
   private readonly stayAwake = inject(StayAwakeStore);
+  private readonly onboarding = inject(OnboardingStore);
 
   /** The workspace on screen, or the main workspace of the first project. */
   private targetWorkspace() {
@@ -78,6 +80,13 @@ export class WorkspaceCommands {
             void this.projectRuns.run(task);
           }
         },
+      },
+      {
+        identifier: 'general.gettingStarted',
+        title: 'Getting started',
+        group: 'General',
+        icon: 'sparkle',
+        run: () => this.onboarding.show(),
       },
       {
         identifier: 'power.stayAwake',

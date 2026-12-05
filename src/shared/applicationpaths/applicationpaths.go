@@ -19,9 +19,17 @@ type Paths struct {
 	Root string
 }
 
-// Resolve returns the paths under the user configuration directory and
-// creates the directories that must exist.
+// dataDirectoryVariable names another folder for the data, such as a
+// fresh one to try a first launch without touching the real data.
+const dataDirectoryVariable = "OVERDRIVE_DATA_DIRECTORY"
+
+// Resolve returns the paths under the user configuration directory, or
+// under the folder OVERDRIVE_DATA_DIRECTORY names, and creates the
+// directories that must exist.
 func Resolve() (Paths, error) {
+	if directory := os.Getenv(dataDirectoryVariable); directory != "" {
+		return ResolveAt(directory)
+	}
 	configurationDirectory, err := os.UserConfigDir()
 	if err != nil {
 		return Paths{}, fmt.Errorf("locating the configuration directory: %w", err)

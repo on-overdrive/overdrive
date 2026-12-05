@@ -25,6 +25,7 @@ import (
 	"github.com/overdrive-app/overdrive/src/features/jira"
 	"github.com/overdrive-app/overdrive/src/features/layouts"
 	"github.com/overdrive-app/overdrive/src/features/notifications"
+	"github.com/overdrive-app/overdrive/src/features/onboarding"
 	"github.com/overdrive-app/overdrive/src/features/plugins"
 	"github.com/overdrive-app/overdrive/src/features/ports"
 	"github.com/overdrive-app/overdrive/src/features/projectruns"
@@ -105,6 +106,7 @@ type services struct {
 	Assistant     *assistant.Service
 	SSH           *sshconnections.Service
 	StayAwake     *stayawake.Service
+	Onboarding    *onboarding.Service
 
 	// mainWindow is set once the main window exists.
 	mainWindow *application.WebviewWindow
@@ -279,6 +281,13 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		Reviews:   reviews.NewService(settingsRepository, secrets.NewStore(paths.Root), projectIdentifiers{repository: projectRepository}, bus),
 		StayAwake: stayawake.NewService(systemPower{}, workingAgents{orchestrator: orchestrator}, settingsRepository, bus),
 	}
+	featureServices.Onboarding = onboarding.NewService(
+		onboardingProjects{projects: featureServices.Projects, repository: projectRepository, tasks: taskRepository},
+		onboardingSessions{repository: sessionRepository},
+		settingsRepository,
+		onboardingPlaces(),
+		sessionSources()...,
+	)
 	featureServices.Babysitter = babysitter.NewService(
 		babysatTasks{repository: taskRepository},
 		babysatForge{reviews: featureServices.Reviews},

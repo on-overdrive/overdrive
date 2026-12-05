@@ -23,6 +23,8 @@ import { DeleteTaskDialog } from '@features/task-view/delete-task-dialog';
 import { UpdateDialog } from '@features/updates/update-dialog';
 import { UpdateStore } from '@core/updates/update-store';
 import { ProjectAvatarDialog } from '@features/projects/project-avatar-dialog';
+import { OnboardingDialog } from '@features/onboarding/onboarding-dialog';
+import { OnboardingStore } from '@features/onboarding/onboarding-store';
 import type { NotificationOpenedEvent } from '@backend/domain';
 import { onRuntimeEvent } from '@core/runtime/runtime-events';
 import { WorkspaceActions } from '@features/projects/workspace-actions';
@@ -72,6 +74,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
     DeleteTaskDialog,
     ProjectAvatarDialog,
     UpdateDialog,
+    OnboardingDialog,
   ],
   templateUrl: './workspace-shell.html',
   styleUrl: './workspace-shell.css',
@@ -89,6 +92,7 @@ export class WorkspaceShell {
   protected readonly globalRuns = inject(GlobalRunsStore);
   protected readonly projectRuns = inject(ProjectRunStore);
   protected readonly updates = inject(UpdateStore);
+  protected readonly onboarding = inject(OnboardingStore);
   private readonly tasks = inject(TasksStore);
 
   constructor() {
@@ -100,6 +104,7 @@ export class WorkspaceShell {
     inject(FetchStore);
     this.updates.start();
     inject(WorkspaceCommands).register();
+    void this.onboarding.start();
 
     // A click on a notification goes to the agent that raised it.
     const actions = inject(WorkspaceActions);

@@ -84,6 +84,11 @@
     <app-ports-dialog />
   }
 }
+@if (onboarding.open()) {
+  @defer {
+    <app-onboarding-dialog />
+  }
+}
 <app-context-menu />
 @if (panels.paletteOpen()) {
   @defer {

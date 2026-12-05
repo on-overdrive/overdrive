@@ -64,6 +64,7 @@ func Run(frontendAssets embed.FS) error {
 			application.NewService(featureServices.Assistant),
 			application.NewService(featureServices.SSH),
 			application.NewService(featureServices.StayAwake),
+			application.NewService(featureServices.Onboarding),
 		},
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(frontendAssets),

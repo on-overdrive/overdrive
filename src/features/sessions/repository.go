@@ -173,3 +173,24 @@ func scanSession(row scanner) (domain.AgentSession, error) {
 	}
 	return session, nil
 }
+
+// Import records a session an agent ran outside Overdrive, ended, so that it
+// can be resumed from the history of a task. A session already known to the
+// task is left as it is; imported reports whether it was recorded.
+func (repository *Repository) Import(session domain.AgentSession) (imported bool, err error) {
+	endedAt := session.StartedAt
+	if session.EndedAt != nil {
+		endedAt = *session.EndedAt
+	}
+	result, err := repository.database.Exec(`INSERT INTO agent_sessions (id, task_id, terminal_id, provider_identifier, provider_session_identifier, started_at, ended_at)
+		SELECT ?, ?, ?, ?, ?, ?, ?
+		WHERE NOT EXISTS (SELECT 1 FROM agent_sessions WHERE task_id = ? AND provider_identifier = ? AND provider_session_identifier = ?)`,
+		session.ID, session.TaskID, session.TerminalID, session.ProviderIdentifier, session.ProviderSessionIdentifier,
+		database.FormatTime(session.StartedAt), database.FormatTime(endedAt),
+		session.TaskID, session.ProviderIdentifier, session.ProviderSessionIdentifier)
+	if err != nil {
+		return false, fmt.Errorf("importing the agent session: %w", err)
+	}
+	count, err := result.RowsAffected()
+	return count > 0, err
+}

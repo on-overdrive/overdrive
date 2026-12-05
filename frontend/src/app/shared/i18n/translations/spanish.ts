@@ -869,4 +869,48 @@ export const SPANISH: Record<string, string> = {
   'Hide the request': 'Ocultar la petición',
   'Ask something specific': 'Pedir algo concreto',
   'Restore the default request': 'Restaurar la petición predeterminada',
+  'Source control': 'Control de versiones',
+  'Getting started': 'Primeros pasos',
+  'Welcome to Overdrive': 'Bienvenido a Overdrive',
+  Theme: 'Tema',
+  'Skip the setup': 'Omitir la configuración',
+  Back: 'Atrás',
+  Next: 'Siguiente',
+  Continue: 'Continuar',
+  Finish: 'Terminar',
+  'Start working': 'Empezar a trabajar',
+  'The agent new tasks start with. Overdrive finds the agents installed on this computer.':
+    'El agente con el que empiezan las tareas nuevas. Overdrive encuentra los agentes instalados en este ordenador.',
+  'No agent is installed yet: install Claude Code, Codex or OpenCode, then come back.':
+    'Aún no hay ningún agente instalado: instala Claude Code, Codex u OpenCode y vuelve.',
+  'Connect GitHub or Gitea to follow your pull requests, review them with an agent and babysit them. You can do it later in the settings.':
+    'Conecta GitHub o Gitea para seguir tus pull requests, revisarlas con un agente y vigilarlas. Puedes hacerlo más tarde en los ajustes.',
+  'Overdrive looked for the folders where Claude Code, Codex and OpenCode already worked. Tick the ones to add as projects.':
+    'Overdrive ha buscado las carpetas donde ya trabajaron Claude Code, Codex y OpenCode. Marca las que quieras añadir como proyectos.',
+  'Looking for your projects…': 'Buscando tus proyectos…',
+  'No folder where an agent ran was found.':
+    'No se encontró ninguna carpeta donde haya trabajado un agente.',
+  'not git': 'sin git',
+  added: 'añadido',
+  '1 session': '1 sesión',
+  '{count} sessions': '{count} sesiones',
+  'Import their sessions': 'Importar sus sesiones',
+  'They show in the history of each project, ready to resume.':
+    'Aparecen en el historial de cada proyecto, listas para reanudarse.',
+  'Adding…': 'Añadiendo…',
+  'Add 1 project': 'Añadir 1 proyecto',
+  'Add {count} projects': 'Añadir {count} proyectos',
+  '1 project added': '1 proyecto añadido',
+  '{projects} projects added': '{projects} proyectos añadidos',
+  '1 project added, 1 session to resume': '1 proyecto añadido, 1 sesión para reanudar',
+  '1 project added, {sessions} sessions to resume':
+    '1 proyecto añadido, {sessions} sesiones para reanudar',
+  '{projects} projects added, 1 session to resume':
+    '{projects} proyectos añadidos, 1 sesión para reanudar',
+  '{projects} projects added, {sessions} sessions to resume':
+    '{projects} proyectos añadidos, {sessions} sesiones para reanudar',
+  'Could not add {folders}': 'No se pudo añadir {folders}',
+  'Color the usage bars by pace': 'Colorear las barras de uso según el ritmo',
+  'Green while the Claude limits hold at this pace, orange when they get close, red when they would be reached before the reset.':
+    'Verde si los límites de Claude aguantan a este ritmo, naranja si se acercan, rojo si se alcanzarían antes del reinicio.',
 };

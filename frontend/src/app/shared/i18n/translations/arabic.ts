@@ -847,4 +847,46 @@ export const ARABIC: Record<string, string> = {
   'Hide the request': 'إخفاء الطلب',
   'Ask something specific': 'طلب شيء محدد',
   'Restore the default request': 'استعادة الطلب الافتراضي',
+  'Source control': 'إدارة الإصدارات',
+  'Getting started': 'البدء',
+  'Welcome to Overdrive': 'مرحبًا بك في Overdrive',
+  Theme: 'السمة',
+  'Skip the setup': 'تخطي الإعداد',
+  Back: 'رجوع',
+  Next: 'التالي',
+  Continue: 'متابعة',
+  Finish: 'إنهاء',
+  'Start working': 'ابدأ العمل',
+  'The agent new tasks start with. Overdrive finds the agents installed on this computer.':
+    'الوكيل الذي تبدأ به المهام الجديدة. يعثر Overdrive على الوكلاء المثبّتين على هذا الحاسوب.',
+  'No agent is installed yet: install Claude Code, Codex or OpenCode, then come back.':
+    'لا يوجد وكيل مثبّت بعد: ثبّت Claude Code أو Codex أو OpenCode، ثم عُد.',
+  'Connect GitHub or Gitea to follow your pull requests, review them with an agent and babysit them. You can do it later in the settings.':
+    'اربط GitHub أو Gitea لمتابعة طلبات السحب، ومراجعتها بوكيل، ورعايتها. يمكنك فعل ذلك لاحقًا في الإعدادات.',
+  'Overdrive looked for the folders where Claude Code, Codex and OpenCode already worked. Tick the ones to add as projects.':
+    'بحث Overdrive عن المجلدات التي عمل فيها Claude Code وCodex وOpenCode من قبل. حدّد ما تريد إضافته كمشاريع.',
+  'Looking for your projects…': 'جارٍ البحث عن مشاريعك…',
+  'No folder where an agent ran was found.': 'لم يُعثر على أي مجلد عمل فيه وكيل.',
+  'not git': 'ليس git',
+  added: 'أُضيف',
+  '1 session': 'جلسة واحدة',
+  '{count} sessions': '{count} جلسات',
+  'Import their sessions': 'استيراد جلساتها',
+  'They show in the history of each project, ready to resume.':
+    'تظهر في سجل كل مشروع، جاهزة للاستئناف.',
+  'Adding…': 'جارٍ الإضافة…',
+  'Add 1 project': 'إضافة مشروع واحد',
+  'Add {count} projects': 'إضافة {count} مشاريع',
+  '1 project added': 'أُضيف مشروع واحد',
+  '{projects} projects added': 'أُضيفت {projects} مشاريع',
+  '1 project added, 1 session to resume': 'أُضيف مشروع واحد، وجلسة واحدة للاستئناف',
+  '1 project added, {sessions} sessions to resume': 'أُضيف مشروع واحد، و{sessions} جلسات للاستئناف',
+  '{projects} projects added, 1 session to resume':
+    'أُضيفت {projects} مشاريع، وجلسة واحدة للاستئناف',
+  '{projects} projects added, {sessions} sessions to resume':
+    'أُضيفت {projects} مشاريع، و{sessions} جلسات للاستئناف',
+  'Could not add {folders}': 'تعذّرت إضافة {folders}',
+  'Color the usage bars by pace': 'تلوين أشرطة الاستخدام حسب الوتيرة',
+  'Green while the Claude limits hold at this pace, orange when they get close, red when they would be reached before the reset.':
+    'أخضر ما دامت حدود Claude تكفي بهذه الوتيرة، وبرتقالي عند الاقتراب منها، وأحمر إن كانت ستُبلغ قبل إعادة التعيين.',
 };

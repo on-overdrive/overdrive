@@ -1,0 +1,102 @@
+<app-dialog-frame [title]="'Getting started' | t" [width]="760" (closed)="skip()">
+  <ol class="steps">
+    @for (definition of steps; track definition.identifier; let position = $index) {
+      <li>
+        <button
+          type="button"
+          [class.current]="position === index()"
+          [class.done]="position < index()"
+          [attr.aria-current]="position === index() ? 'step' : null"
+          (click)="go(position)"
+        >
+          <span class="number">
+            @if (position < index()) {
+              <app-icon name="check" [size]="11" />
+            } @else {
+              {{ position + 1 }}
+            }
+          </span>
+          {{ definition.label | t }}
+          @if (definition.optional) {
+            <span class="optional">{{ 'optional' | t }}</span>
+          }
+        </button>
+      </li>
+    }
+  </ol>
+
+  <div class="body">
+    @switch (step().identifier) {
+      @case ('welcome') {
+        <section class="welcome">
+          <h3>{{ 'Welcome to Overdrive' | t }}</h3>
+          <app-segmented-control
+            [options]="appearances"
+            [value]="themes.preference()"
+            (valueChange)="themes.setPreference($event)"
+          />
+          <app-theme-picker [compact]="true" />
+        </section>
+      }
+      @case ('projects') {
+        <app-onboarding-projects />
+      }
+      @case ('agent') {
+        <section>
+          <p class="lead">
+            {{
+              'The agent new tasks start with. Overdrive finds the agents installed on this computer.'
+                | t
+            }}
+          </p>
+          @if (agents.installed().length === 0) {
+            <p class="warning">
+              {{
+                'No agent is installed yet: install Claude Code, Codex or OpenCode, then come back.'
+                  | t
+              }}
+            </p>
+          } @else {
+            <p class="installed">
+              @for (provider of agents.installed(); track provider.identifier) {
+                <span class="agent">
+                  <app-agent-icon [provider]="provider.identifier" [size]="16" />
+                  {{ agents.displayName(provider.identifier) }}
+                </span>
+              }
+            </p>
+          }
+          <app-default-agent-card />
+        </section>
+      }
+      @case ('sourceControl') {
+        <section>
+          <p class="lead">
+            {{
+              'Connect GitHub or Gitea to follow your pull requests, review them with an agent and babysit them. You can do it later in the settings.'
+                | t
+            }}
+          </p>
+          <app-git-server-settings [connectionsOnly]="true" />
+        </section>
+      }
+    }
+  </div>
+
+  <ng-container dialog-footer>
+    <button type="button" class="button skip" (click)="skip()">{{ 'Skip the setup' | t }}</button>
+    <span class="spacer"></span>
+    @if (index() > 0) {
+      <button type="button" class="button" (click)="go(index() - 1)">{{ 'Back' | t }}</button>
+    }
+    <button type="button" class="button primary" (click)="next()">
+      @if (last()) {
+        {{ (projectCount() > 0 ? 'Start working' : 'Finish') | t }}
+      } @else if (step().optional) {
+        {{ 'Next' | t }}
+      } @else {
+        {{ 'Continue' | t }}
+      }
+    </button>
+  </ng-container>
+</app-dialog-frame>

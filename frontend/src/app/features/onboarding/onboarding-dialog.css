@@ -1,0 +1,111 @@
+.steps {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-6);
+  padding: 0;
+  list-style: none;
+}
+
+.steps button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4) var(--space-2) var(--space-2);
+  border: none;
+  border-radius: 999px;
+  background: none;
+  color: var(--color-text-subtle);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.steps button:hover {
+  background: var(--color-hover);
+}
+
+.steps button.current {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-strong);
+  font-weight: 600;
+}
+
+.steps button.done {
+  color: var(--color-text-muted);
+}
+
+.number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--color-hover);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.current .number {
+  background: var(--color-accent);
+  color: var(--color-on-accent, #ffffff);
+}
+
+.optional {
+  color: var(--color-text-subtle);
+  font-size: var(--text-xs);
+  font-weight: 400;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  min-height: 380px;
+}
+
+section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+h3 {
+  margin: 0;
+  color: var(--color-text-strong);
+  font-size: var(--text-lg, 18px);
+}
+
+p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.lead {
+  color: var(--color-text-muted);
+}
+
+.warning {
+  color: var(--color-warning);
+}
+
+.installed {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+}
+
+.agent {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-text-strong);
+}
+
+.spacer {
+  flex: 1;
+}
+
+.skip {
+  border-color: transparent;
+  background: none;
+  color: var(--color-text-subtle);
+}

@@ -835,4 +835,45 @@ export const CHINESE: Record<string, string> = {
   'Hide the request': '隐藏请求',
   'Ask something specific': '询问具体内容',
   'Restore the default request': '恢复默认请求',
+  'Source control': '源代码管理',
+  'Getting started': '入门',
+  'Welcome to Overdrive': '欢迎使用 Overdrive',
+  Theme: '主题',
+  'Skip the setup': '跳过设置',
+  Back: '上一步',
+  Next: '下一步',
+  Continue: '继续',
+  Finish: '完成',
+  'Start working': '开始工作',
+  'The agent new tasks start with. Overdrive finds the agents installed on this computer.':
+    '新任务启动时使用的智能体。Overdrive 会找到这台电脑上已安装的智能体。',
+  'No agent is installed yet: install Claude Code, Codex or OpenCode, then come back.':
+    '尚未安装任何智能体：请安装 Claude Code、Codex 或 OpenCode，然后再回来。',
+  'Connect GitHub or Gitea to follow your pull requests, review them with an agent and babysit them. You can do it later in the settings.':
+    '连接 GitHub 或 Gitea，以跟踪你的拉取请求、让智能体审查并照看它们。你也可以稍后在设置中完成。',
+  'Overdrive looked for the folders where Claude Code, Codex and OpenCode already worked. Tick the ones to add as projects.':
+    'Overdrive 查找了 Claude Code、Codex 和 OpenCode 曾经工作过的文件夹。勾选要添加为项目的文件夹。',
+  'Looking for your projects…': '正在查找你的项目…',
+  'No folder where an agent ran was found.': '没有找到智能体运行过的文件夹。',
+  'not git': '非 git',
+  added: '已添加',
+  '1 session': '1 个会话',
+  '{count} sessions': '{count} 个会话',
+  'Import their sessions': '导入它们的会话',
+  'They show in the history of each project, ready to resume.':
+    '它们会显示在每个项目的历史中，可以随时恢复。',
+  'Adding…': '正在添加…',
+  'Add 1 project': '添加 1 个项目',
+  'Add {count} projects': '添加 {count} 个项目',
+  '1 project added': '已添加 1 个项目',
+  '{projects} projects added': '已添加 {projects} 个项目',
+  '1 project added, 1 session to resume': '已添加 1 个项目，1 个会话可恢复',
+  '1 project added, {sessions} sessions to resume': '已添加 1 个项目，{sessions} 个会话可恢复',
+  '{projects} projects added, 1 session to resume': '已添加 {projects} 个项目，1 个会话可恢复',
+  '{projects} projects added, {sessions} sessions to resume':
+    '已添加 {projects} 个项目，{sessions} 个会话可恢复',
+  'Could not add {folders}': '无法添加 {folders}',
+  'Color the usage bars by pace': '按消耗速度为用量条着色',
+  'Green while the Claude limits hold at this pace, orange when they get close, red when they would be reached before the reset.':
+    '按当前速度 Claude 限额够用时为绿色，接近时为橙色，会在重置前用完时为红色。',
 };

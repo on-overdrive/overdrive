@@ -4,7 +4,8 @@ import { ThemeStore } from '@core/theme/theme-store';
 import { SegmentedControl, type SegmentOption } from '@shared/segmented-control';
 import { ThemePicker } from './theme-picker';
 
-const APPEARANCE_OPTIONS: SegmentOption<AppearancePreference>[] = [
+/** Light, dark or the appearance of the system, for the settings and the welcome. */
+export const APPEARANCE_OPTIONS: SegmentOption<AppearancePreference>[] = [
   { value: 'system', label: 'System', icon: 'monitor' },
   { value: 'light', label: 'Light', icon: 'sun' },
   { value: 'dark', label: 'Dark', icon: 'moon' },

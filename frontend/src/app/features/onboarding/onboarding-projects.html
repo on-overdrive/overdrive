@@ -1,0 +1,92 @@
+<p class="lead">
+  {{
+    'Overdrive looked for the folders where Claude Code, Codex and OpenCode already worked. Tick the ones to add as projects.'
+      | t
+  }}
+</p>
+@if (store.discovering()) {
+  <p class="state">
+    <app-icon class="spinning" name="refresh" [size]="14" />
+    {{ 'Looking for your projects…' | t }}
+  </p>
+} @else if (store.candidates().length === 0) {
+  <p class="state">{{ 'No folder where an agent ran was found.' | t }}</p>
+} @else {
+  <ul class="candidates">
+    @for (candidate of store.candidates(); track candidate.path) {
+      @let added = store.imported().has(candidate.path);
+      <li>
+        <label [class.added]="added">
+          <input
+            type="checkbox"
+            [checked]="added || selected().has(candidate.path)"
+            [disabled]="added"
+            (change)="toggle(candidate)"
+          />
+          <span class="text">
+            <span class="name">
+              {{ candidate.name }}
+              @if (!candidate.gitRepository) {
+                <span class="badge">{{ 'not git' | t }}</span>
+              }
+              @if (added) {
+                <span class="badge done">{{ 'added' | t }}</span>
+              }
+            </span>
+            <span class="path monospace">{{ candidate.path }}</span>
+          </span>
+          <span class="agents">
+            @for (agent of candidate.agents; track agent) {
+              <app-agent-icon [provider]="agent" [size]="14" />
+            }
+          </span>
+          <span class="meta">
+            <span>{{
+              (candidate.sessions === 1 ? '1 session' : '{count} sessions')
+                | t: { count: candidate.sessions }
+            }}</span>
+            <span class="subtle">{{ lastActive(candidate) }}</span>
+          </span>
+        </label>
+      </li>
+    }
+  </ul>
+  <label class="sessions">
+    <input
+      type="checkbox"
+      class="switch"
+      [checked]="withSessions()"
+      (change)="withSessions.set($any($event.target).checked)"
+    />
+    <span class="text">
+      <span class="name">{{ 'Import their sessions' | t }}</span>
+      <span class="hint">{{
+        'They show in the history of each project, ready to resume.' | t
+      }}</span>
+    </span>
+  </label>
+}
+<div class="actions">
+  <button type="button" class="button" (click)="openFolder()">
+    <app-icon name="folder" [size]="14" /> {{ 'Open a folder…' | t }}
+  </button>
+  <span class="spacer"></span>
+  @if (toImport().length > 0) {
+    <button
+      type="button"
+      class="button primary"
+      [disabled]="importing()"
+      (click)="importSelected()"
+    >
+      <app-icon name="check" [size]="14" />
+      {{
+        (importing()
+          ? 'Adding…'
+          : toImport().length === 1
+            ? 'Add 1 project'
+            : 'Add {count} projects'
+        ) | t: { count: toImport().length }
+      }}
+    </button>
+  }
+</div>
