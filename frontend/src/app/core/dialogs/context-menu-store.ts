@@ -8,13 +8,23 @@ export interface MenuItem {
   hint?: string;
   disabled?: boolean;
   tone?: 'neutral' | 'danger';
+  /** The filter the item belongs to; an item without one shows under every filter. */
+  group?: string;
   run?: () => void;
+}
+
+/** A filter of a menu, keeping the items of one group. */
+export interface MenuFilter {
+  group: string;
+  label: string;
 }
 
 /** How a menu behaves beyond its items. */
 export interface MenuOptions {
   /** Shows a field that filters the items by label and hint, such as for a long list of branches. */
   searchPlaceholder?: string;
+  /** Filters shown under the search field, after one that keeps every item. */
+  filters?: MenuFilter[];
 }
 
 /** The open menu and where it shows. */

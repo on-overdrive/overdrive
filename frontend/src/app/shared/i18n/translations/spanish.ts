@@ -924,6 +924,11 @@ export const SPANISH: Record<string, string> = {
   'Permissions, hooks and environment': 'Permisos, hooks y entorno',
   'Model, approvals, sandbox and MCP servers': 'Modelo, aprobaciones, sandbox y servidores MCP',
   'Model, permissions, agents and MCP servers': 'Modelo, permisos, agentes y servidores MCP',
+  All: 'Todo',
+  Filter: 'Filtro',
+  'No SSH connection yet': 'Aún no hay conexiones SSH',
+  'Manage SSH connections…': 'Gestionar las conexiones SSH…',
+  'Search the scripts and connections': 'Buscar scripts y conexiones',
   'Ask {agent} to fix it': 'Pedir a {agent} que lo corrija',
   'The script failed when I ran it: find why from its output and fix it.':
     'El script falló al ejecutarlo: averigua por qué a partir de su salida y corrígelo.',

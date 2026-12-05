@@ -887,6 +887,11 @@ export const CHINESE: Record<string, string> = {
   'Permissions, hooks and environment': '权限、钩子和环境变量',
   'Model, approvals, sandbox and MCP servers': '模型、审批、沙箱和 MCP 服务器',
   'Model, permissions, agents and MCP servers': '模型、权限、代理和 MCP 服务器',
+  All: '全部',
+  Filter: '筛选',
+  'No SSH connection yet': '还没有 SSH 连接',
+  'Manage SSH connections…': '管理 SSH 连接…',
+  'Search the scripts and connections': '搜索脚本和连接',
   'Ask {agent} to fix it': '让 {agent} 修复',
   'The script failed when I ran it: find why from its output and fix it.':
     '我运行这个脚本时失败了：请根据它的输出找出原因并修复它。',

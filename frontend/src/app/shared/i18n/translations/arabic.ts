@@ -900,6 +900,11 @@ export const ARABIC: Record<string, string> = {
   'Permissions, hooks and environment': 'الأذونات والخطافات والبيئة',
   'Model, approvals, sandbox and MCP servers': 'النموذج والموافقات وبيئة العزل وخوادم MCP',
   'Model, permissions, agents and MCP servers': 'النموذج والأذونات والوكلاء وخوادم MCP',
+  All: 'الكل',
+  Filter: 'تصفية',
+  'No SSH connection yet': 'لا توجد اتصالات SSH بعد',
+  'Manage SSH connections…': 'إدارة اتصالات SSH…',
+  'Search the scripts and connections': 'البحث في السكربتات والاتصالات',
   'Ask {agent} to fix it': 'اطلب من {agent} إصلاحه',
   'The script failed when I ran it: find why from its output and fix it.':
     'فشل البرنامج النصي عندما شغّلته: اعرف السبب من مخرجاته وأصلحه.',

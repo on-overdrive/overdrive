@@ -7,13 +7,14 @@ import {
   linkedSignal,
   viewChild,
 } from '@angular/core';
-import { ContextMenuStore, type MenuItem } from '@core/dialogs/context-menu-store';
+import { ContextMenuStore, type MenuItem, type OpenMenu } from '@core/dialogs/context-menu-store';
 import { Icon } from '@shared/icon';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 const WINDOW_MARGIN_PIXELS = 8;
 const ITEM_HEIGHT_PIXELS = 30;
 const SEARCH_HEIGHT_PIXELS = 40;
+const FILTERS_HEIGHT_PIXELS = 34;
 
 /**
  * The open context menu; a click outside or Escape closes it. A menu with a
@@ -33,6 +34,7 @@ const SEARCH_HEIGHT_PIXELS = 40;
       <div
         class="menu"
         role="menu"
+        [class.fixed]="menu.searchPlaceholder"
         [style.left.px]="position().x"
         [style.--menu-x]="position().x + 'px'"
         [style.top.px]="position().y"
@@ -53,6 +55,30 @@ const SEARCH_HEIGHT_PIXELS = 40;
             />
           </div>
         }
+        @if (menu.filters?.length) {
+          <div class="filters" role="radiogroup" [attr.aria-label]="'Filter' | t">
+            <button
+              type="button"
+              role="radio"
+              class="filter"
+              [attr.aria-checked]="group() === undefined"
+              (click)="group.set(undefined)"
+            >
+              {{ 'All' | t }}
+            </button>
+            @for (filter of menu.filters; track filter.group) {
+              <button
+                type="button"
+                role="radio"
+                class="filter"
+                [attr.aria-checked]="group() === filter.group"
+                (click)="group.set(filter.group)"
+              >
+                {{ filter.label | t }}
+              </button>
+            }
+          </div>
+        }
         <div class="items">
           @for (item of visibleItems(); track $index) {
             @if (item.label) {
@@ -69,7 +95,7 @@ const SEARCH_HEIGHT_PIXELS = 40;
                     <app-icon [name]="item.icon" [size]="15" />
                   }
                 </span>
-                <span class="label">{{ item.label | t }}</span>
+                <span class="label" [title]="item.label | t">{{ item.label | t }}</span>
                 @if (item.hint) {
                   <span class="hint" [title]="item.hint | t">{{ item.hint | t }}</span>
                 }
@@ -93,10 +119,29 @@ export class ContextMenu {
 
   /** What the user typed in the search field; empty for each new menu. */
   protected readonly query = linkedSignal({ source: this.store.menu, computation: () => '' });
+  /** The group the filters keep, undefined for every item; reset for each new menu. */
+  protected readonly group = linkedSignal<OpenMenu | undefined, string | undefined>({
+    source: this.store.menu,
+    computation: () => undefined,
+  });
+
+  /** The items of the chosen group, without a separator left at an end or doubled. */
+  private readonly filteredItems = computed<MenuItem[]>(() => {
+    const items = this.store.menu()?.items ?? [];
+    const group = this.group();
+    if (group === undefined) {
+      return items;
+    }
+    const kept = items.filter((item) => !item.label || !item.group || item.group === group);
+    return kept.filter(
+      (item, index) =>
+        item.label || (index > 0 && index < kept.length - 1 && kept[index + 1]?.label),
+    );
+  });
 
   /** The items whose label or hint holds every word typed, without separators. */
   protected readonly visibleItems = computed<MenuItem[]>(() => {
-    const items = this.store.menu()?.items ?? [];
+    const items = this.filteredItems();
     const words = this.query().toLowerCase().split(/\s+/).filter(Boolean);
     if (words.length === 0) {
       return items;
@@ -125,7 +170,9 @@ export class ContextMenu {
       return { x: 0, y: 0 };
     }
     const estimatedHeight =
-      menu.items.length * ITEM_HEIGHT_PIXELS + (menu.searchPlaceholder ? SEARCH_HEIGHT_PIXELS : 0);
+      menu.items.length * ITEM_HEIGHT_PIXELS +
+      (menu.searchPlaceholder ? SEARCH_HEIGHT_PIXELS : 0) +
+      (menu.filters?.length ? FILTERS_HEIGHT_PIXELS : 0);
     return {
       x: menu.x,
       y: Math.max(

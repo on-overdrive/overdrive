@@ -998,6 +998,11 @@ export const FRENCH: Record<string, string> = {
   'Permissions, hooks and environment': 'Permissions, hooks et environnement',
   'Model, approvals, sandbox and MCP servers': 'Modèle, approbations, bac à sable et serveurs MCP',
   'Model, permissions, agents and MCP servers': 'Modèle, permissions, agents et serveurs MCP',
+  All: 'Tout',
+  Filter: 'Filtre',
+  'No SSH connection yet': 'Aucune connexion SSH',
+  'Manage SSH connections…': 'Gérer les connexions SSH…',
+  'Search the scripts and connections': 'Rechercher un script ou une connexion',
   'Ask {agent} to fix it': 'Demander à {agent} de corriger',
   'The script failed when I ran it: find why from its output and fix it.':
     'Le script a échoué quand je l’ai lancé : trouve pourquoi à partir de sa sortie et corrige-le.',

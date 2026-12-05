@@ -8,7 +8,7 @@ import {
 } from '@core/integrations/ssh-connections-store';
 import { Dialogs } from '@wailsio/runtime';
 import { PanelsStore } from '@core/workspace/panels-store';
-import { GlobalRunsStore } from '@features/scripts/global-runs-store';
+import { SSHSessionLauncher } from '@features/scripts/ssh-session-launcher';
 import { Icon } from '@shared/icon';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { nameOfHost, parseSSHCommand } from './ssh-command';
@@ -175,7 +175,7 @@ export class SSHConnectionEditor {
   private readonly store = inject(SSHConnectionsStore);
   private readonly confirmations = inject(ConfirmationStore);
   private readonly toasts = inject(ToastStore);
-  private readonly globalRuns = inject(GlobalRunsStore);
+  private readonly sessions = inject(SSHSessionLauncher);
   private readonly panels = inject(PanelsStore);
   protected readonly draft = signal<ConnectionDraft>(EMPTY_DRAFT);
   protected readonly busy = signal(false);
@@ -224,20 +224,10 @@ export class SSHConnectionEditor {
   /** Opens a terminal in the scripts panel, connected to the host, for the user. */
   protected async connect(): Promise<void> {
     const { id, name } = this.draft();
-    const open = async (): Promise<string | undefined> => {
-      const terminalId = crypto.randomUUID();
-      try {
-        await this.store.openSession(id, terminalId);
-        await this.globalRuns.adopt(terminalId, name, open);
-        // The settings cover the scripts panel the session opens in.
-        this.panels.settingsOpen.set(false);
-        return terminalId;
-      } catch (error) {
-        this.toasts.showFailure(error);
-        return undefined;
-      }
-    };
-    await open();
+    if (await this.sessions.open(id, name)) {
+      // The settings cover the scripts panel the session opens in.
+      this.panels.settingsOpen.set(false);
+    }
   }
 
   protected async save(): Promise<void> {
