@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { Service as TasksService } from '@backend/features/tasks';
 import { inDesktopHost } from '@core/runtime/desktop-host';
+import { UsageStore } from '@core/workspace/usage-store';
 import { FetchStore } from '@core/workspace/fetch-store';
 import { I18nStore, type LanguageChoice } from '@shared/i18n/i18n-store';
 import { SegmentedControl, type SegmentOption } from '@shared/segmented-control';
@@ -61,6 +62,21 @@ const FETCH_INTERVALS: SegmentOption<string>[] = [
           (change)="changeLinkedTasks($any($event.target).checked)"
         />
       </label>
+      <label class="row">
+        <span class="row-text">
+          <span class="row-label">{{ 'Color the usage bars by pace' | t }}</span>
+          <span class="row-hint">{{
+            'Green while the Claude limits hold at this pace, orange when they get close, red when they would be reached before the reset.'
+              | t
+          }}</span>
+        </span>
+        <input
+          type="checkbox"
+          class="switch"
+          [checked]="usage.paceColors()"
+          (change)="usage.setPaceColors($any($event.target).checked)"
+        />
+      </label>
       <div class="row">
         <span class="row-text">
           <span class="row-label">{{ 'Fetch the remotes' | t }}</span>
@@ -91,6 +107,7 @@ const FETCH_INTERVALS: SegmentOption<string>[] = [
 export class GeneralSettings {
   private readonly fetches = inject(FetchStore);
   protected readonly i18n = inject(I18nStore);
+  protected readonly usage = inject(UsageStore);
   protected readonly languages = LANGUAGES;
   protected readonly autoResume = signal(false);
   protected readonly linkedTasks = signal(true);

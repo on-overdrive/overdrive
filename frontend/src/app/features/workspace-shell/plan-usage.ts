@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { UsageStore } from '@core/workspace/usage-store';
 import { timeUntil } from '@shared/time-until';
 import { UsageMeter } from '@shared/usage-meter';
+import { FIVE_HOUR_WINDOW_MILLISECONDS, SEVEN_DAY_WINDOW_MILLISECONDS } from '@shared/usage-pace';
 import { UsagePopover, type UsageWindowName } from './usage-popover';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
@@ -20,6 +21,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
         <app-usage-meter
           label="5h"
           [percentage]="window.usedPercentage"
+          [pace]="usage.paceOf(window, fiveHours)"
           [detail]="
             'Claude five hour limit, resets in {duration}'
               | t: { duration: resetIn(window.resetsAt) }
@@ -37,6 +39,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
         <app-usage-meter
           label="7d"
           [percentage]="window.usedPercentage"
+          [pace]="usage.paceOf(window, sevenDays)"
           [detail]="
             'Claude weekly limit, resets in {duration}' | t: { duration: resetIn(window.resetsAt) }
           "
@@ -83,6 +86,8 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
 })
 export class PlanUsage {
   protected readonly usage = inject(UsageStore);
+  protected readonly fiveHours = FIVE_HOUR_WINDOW_MILLISECONDS;
+  protected readonly sevenDays = SEVEN_DAY_WINDOW_MILLISECONDS;
   protected readonly openWindow = signal<UsageWindowName | undefined>(undefined);
 
   protected toggle(window: UsageWindowName): void {
