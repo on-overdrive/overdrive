@@ -16,6 +16,8 @@ import { NewTaskDialog } from '@features/tasks/new-task-dialog';
 import { OpenBranchDialog } from '@features/tasks/open-branch-dialog';
 import { NewAgentDialog } from '@features/tasks/new-agent-dialog';
 import { TransferDialog } from '@features/tasks/transfer-dialog';
+import { ProjectRunStore } from '@features/project-run/project-run-store';
+import { RunConfigurationDialog } from '@features/project-run/run-configuration-dialog';
 import { CloneRepositoryDialog } from '@features/projects/clone-repository-dialog';
 import { DeleteTaskDialog } from '@features/task-view/delete-task-dialog';
 import { UpdateDialog } from '@features/updates/update-dialog';
@@ -52,6 +54,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
     StatusBar,
     SSHAccessPrompt,
     NewTaskDialog,
+    RunConfigurationDialog,
     OpenBranchDialog,
     CommandPalette,
     SettingsDialog,
@@ -84,6 +87,7 @@ export class WorkspaceShell {
   protected readonly panels = inject(PanelsStore);
   protected readonly selection = inject(SelectionStore);
   protected readonly globalRuns = inject(GlobalRunsStore);
+  protected readonly projectRuns = inject(ProjectRunStore);
   protected readonly updates = inject(UpdateStore);
   private readonly tasks = inject(TasksStore);
 

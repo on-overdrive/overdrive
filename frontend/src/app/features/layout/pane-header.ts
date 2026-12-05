@@ -14,7 +14,7 @@ const ROLE_LABELS: Record<string, string> = {
   [TerminalRole.TerminalRoleScript]: 'Script',
 };
 
-/** The thin bar above a terminal pane: its role and split actions. */
+/** The thin bar above a terminal pane: its role, running the project and split actions. */
 @Component({
   selector: 'app-pane-header',
   imports: [AgentIcon, Icon, IconButton, PromptCacheBadge, TranslatePipe],
@@ -39,6 +39,25 @@ const ROLE_LABELS: Record<string, string> = {
             | t: { lifetime: cache.lifetimeMinutes }
         "
       />
+    }
+    @if (runnable()) {
+      @if (projectRunning()) {
+        <app-icon-button
+          icon="stop"
+          label="Stop the project"
+          [size]="14"
+          (pressed)="runStopped.emit()"
+          (contextmenu)="runMenu.emit($event)"
+        />
+      } @else {
+        <app-icon-button
+          icon="play"
+          label="Run the project (right-click to configure)"
+          [size]="14"
+          (pressed)="ran.emit()"
+          (contextmenu)="runMenu.emit($event)"
+        />
+      }
     }
     @if (transferable()) {
       <app-icon-button
@@ -99,6 +118,10 @@ export class PaneHeader {
   readonly closable = input(true);
   /** Whether the work of this pane's agent can go to another one. */
   readonly transferable = input(false);
+  /** Whether the project of the workspace can run from here. */
+  readonly runnable = input(false);
+  /** Whether the project of the workspace is running. */
+  readonly projectRunning = input(false);
   /** The warm prompt cache of the agent of the pane, if any. */
   readonly promptCache = input<AgentCache | undefined>(undefined);
   readonly now = input(0);
@@ -106,6 +129,10 @@ export class PaneHeader {
   readonly splitDown = output<void>();
   readonly closed = output<void>();
   readonly transferred = output<void>();
+  readonly ran = output<void>();
+  readonly runStopped = output<void>();
+  /** The menu of the run button: run, stop, configure. */
+  readonly runMenu = output<MouseEvent>();
 
   protected roleLabel(): string {
     return ROLE_LABELS[this.role()] ?? this.role();

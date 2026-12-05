@@ -7,10 +7,12 @@ import {
   type Task,
 } from '@backend/domain';
 import { Service as SessionsService } from '@backend/features/sessions';
+import { ContextMenuStore } from '@core/dialogs/context-menu-store';
 import { ToastStore } from '@core/notifications/toast-store';
 import { PromptCacheStore } from '@core/workspace/prompt-cache-store';
 import { SelectionStore } from '@core/workspace/selection-store';
 import { TasksStore } from '@core/workspace/tasks-store';
+import { ProjectRunStore } from '@features/project-run/project-run-store';
 import type { ShellToStart } from '@features/terminal/terminal-session';
 import { TerminalView } from '@features/terminal/terminal-view';
 import { AgentsStore } from '@core/workspace/agents-store';
@@ -52,6 +54,8 @@ export class LayoutPane {
   private readonly i18n = inject(I18nStore);
   private readonly agents = inject(AgentsStore);
   protected readonly drags = inject(LayoutDragStore);
+  protected readonly projectRuns = inject(ProjectRunStore);
+  private readonly contextMenu = inject(ContextMenuStore);
 
   protected readonly paneId = computed(() => this.node().paneId ?? '');
   protected readonly role = computed(() => this.node().role ?? TerminalRole.TerminalRoleShell);
@@ -169,6 +173,35 @@ export class LayoutPane {
     } catch (error) {
       this.toasts.showFailure(error);
     }
+  }
+
+  protected openRunMenu(event: MouseEvent): void {
+    event.preventDefault();
+    const task = this.task();
+    const running = this.projectRuns.running(task.id);
+    this.contextMenu.openAt(event, [
+      running
+        ? {
+            label: 'Stop the project',
+            icon: 'stop',
+            run: () => void this.projectRuns.stop(task.id),
+          }
+        : { label: 'Run the project', icon: 'play', run: () => void this.projectRuns.run(task) },
+      ...(running
+        ? [
+            {
+              label: 'Run again',
+              icon: 'refresh' as const,
+              run: () => void this.projectRuns.start(task),
+            },
+          ]
+        : []),
+      {
+        label: 'Configure the run command…',
+        icon: 'settings',
+        run: () => this.projectRuns.configure(task),
+      },
+    ]);
   }
 
   protected async close(): Promise<void> {

@@ -6,6 +6,13 @@ import { AgentIcon } from '@shared/agent-icon';
 import { Icon } from '@shared/icon';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
+/** The kind of help the backend gives for each use of the panel. */
+const ASSISTANT_KINDS = {
+  script: Kind.KindScript,
+  worktreeHook: Kind.KindWorktreeHook,
+  runCommand: Kind.KindRunCommand,
+} as const;
+
 /**
  * Asks the default agent to write a script or a worktree hook. It only
  * proposes: the user decides whether to use the answer.
@@ -124,7 +131,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
   `,
 })
 export class AssistantPanel {
-  readonly kind = input.required<'script' | 'worktreeHook'>();
+  readonly kind = input.required<'script' | 'worktreeHook' | 'runCommand'>();
   /** The script as it is now, which the answer replaces. */
   readonly current = input('');
   readonly interpreter = input('');
@@ -154,7 +161,7 @@ export class AssistantPanel {
     this.pending.set(true);
     this.failure.set('');
     const request = AssistantService.Ask({
-      kind: this.kind() === 'script' ? Kind.KindScript : Kind.KindWorktreeHook,
+      kind: ASSISTANT_KINDS[this.kind()],
       question: this.question(),
       current,
       interpreter: this.interpreter(),

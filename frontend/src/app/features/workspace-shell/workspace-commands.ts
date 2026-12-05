@@ -8,6 +8,7 @@ import { ProjectsStore } from '@core/workspace/projects-store';
 import { SelectionStore } from '@core/workspace/selection-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { LayoutsStore } from '@features/layout/layouts-store';
+import { ProjectRunStore } from '@features/project-run/project-run-store';
 import { WorkspaceActions } from '@features/projects/workspace-actions';
 import { PullRequestBoardStore } from '@features/pull-request-board/pull-request-board-store';
 
@@ -24,6 +25,7 @@ export class WorkspaceCommands {
   private readonly actions = inject(WorkspaceActions);
   private readonly updates = inject(UpdateStore);
   private readonly pullRequests = inject(PullRequestBoardStore);
+  private readonly projectRuns = inject(ProjectRunStore);
 
   /** The workspace on screen, or the main workspace of the first project. */
   private targetWorkspace() {
@@ -61,6 +63,32 @@ export class WorkspaceCommands {
         group: 'Scripts',
         icon: 'edit',
         run: () => this.panels.openSettings('scripts'),
+      },
+      {
+        identifier: 'project.run',
+        title: 'Run the project',
+        group: 'Scripts',
+        icon: 'play',
+        available: () => !!this.tasks.selectedTask()?.worktreePath,
+        run: () => {
+          const task = this.tasks.selectedTask();
+          if (task) {
+            void this.projectRuns.run(task);
+          }
+        },
+      },
+      {
+        identifier: 'project.configureRun',
+        title: 'Configure how the project runs',
+        group: 'Scripts',
+        icon: 'settings',
+        available: () => !!this.tasks.selectedTask()?.worktreePath,
+        run: () => {
+          const task = this.tasks.selectedTask();
+          if (task) {
+            this.projectRuns.configure(task);
+          }
+        },
       },
       {
         identifier: 'pullRequests.board',

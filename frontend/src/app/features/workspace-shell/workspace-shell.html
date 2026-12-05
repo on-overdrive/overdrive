@@ -46,6 +46,11 @@
     <app-new-agent-dialog />
   }
 }
+@if (projectRuns.configuring()) {
+  @defer {
+    <app-run-configuration-dialog />
+  }
+}
 @if (selection.sessionForTransfer()) {
   @defer {
     <app-transfer-dialog />
