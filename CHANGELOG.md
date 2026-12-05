@@ -7,6 +7,47 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-05
+
+### Added
+
+- A Run button next to the split and transfer buttons of each pane runs the
+  project of the workspace, such as a Spring Boot, Node.js or Go server, in a
+  Run tab of its worktree, and stops it while it runs. Each project keeps its
+  own run command, in a login shell or an interpreter of the scripts. The
+  first run asks for it, proposing one guessed from the project's files
+  (Maven and Gradle with their wrappers, the package manager of a Node.js
+  lock file, Go, Rust, Django, Rails, Docker Compose), and the default agent
+  can write it after reading the repository. A right click on the button or
+  the command palette changes it.
+- The projects of the sidebar can be filtered by name or folder, shown all,
+  active, with worktrees or pinned, and sorted in your order, by name, by
+  recent activity or by number of worktrees. Pinned projects stay first and
+  the choices are kept between sessions.
+- SSH connections: saved in a new settings section with their host, user,
+  port, key file and a description, agents may run commands on them, copy
+  files to or from their worktree and forward ports. Each request waits in a
+  card above the status bar until you deny it or allow it once, for the
+  task or for every task of the project; grants are listed and revocable.
+  Overdrive runs the system ssh, so your configuration, keys and agent
+  apply, and tunnels listen on the loopback interface only, close with their
+  task and are listed in the status bar.
+- `overdrive ssh` commands and an `overdrive mcp` server give these SSH
+  actions to agents; Claude Code, Codex and OpenCode start with the server
+  once a connection exists.
+- A Connect button opens a terminal connected to an SSH host, where you can
+  type a password or a passphrase; the key file has a file picker, and
+  pasting an `ssh` command fills the fields of a connection.
+- The review panel previews a changed image before and after, against the
+  base branch, instead of showing "Binary file".
+
+### Fixed
+
+- The items of the status bar line up with the panes above them and keep
+  away from the window edges.
+- Downloading a file over SSH into a folder that does not exist yet creates
+  the folder.
+
 ## [0.6.1] - 2026-12-04
 
 ### Changed
@@ -448,7 +489,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Installers for macOS, Linux and Windows, and updates from within the
   application that never interrupt a running session.
 
-[Unreleased]: https://github.com/on-overdrive/overdrive/compare/v0.6.1...HEAD
+[Unreleased]: https://github.com/on-overdrive/overdrive/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/on-overdrive/overdrive/compare/v0.6.1...v0.7.0
 [0.6.1]: https://github.com/on-overdrive/overdrive/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/on-overdrive/overdrive/compare/v0.5.15...v0.6.0
 [0.5.15]: https://github.com/on-overdrive/overdrive/compare/v0.5.14...v0.5.15
