@@ -15,11 +15,7 @@ import (
 const maximumMetadataLineSize = 1024 * 1024
 
 func defaultSessionsDirectory() string {
-	if codexHome := os.Getenv("CODEX_HOME"); codexHome != "" {
-		return filepath.Join(codexHome, "sessions")
-	}
-	homeDirectory, _ := os.UserHomeDir()
-	return filepath.Join(homeDirectory, ".codex", "sessions")
+	return filepath.Join(configurationDirectory(), "sessions")
 }
 
 // sessionMetadata is the first line of a Codex rollout file. Recent versions

@@ -4,7 +4,6 @@ package claudecode
 import (
 	"context"
 	"encoding/json"
-	"os"
 	"path/filepath"
 	"time"
 
@@ -38,11 +37,7 @@ func New() *Provider {
 // ProjectsDirectory is where Claude Code keeps its transcripts: one folder
 // per working directory, one file per session.
 func ProjectsDirectory() string {
-	if configurationDirectory := os.Getenv("CLAUDE_CONFIG_DIR"); configurationDirectory != "" {
-		return filepath.Join(configurationDirectory, "projects")
-	}
-	homeDirectory, _ := os.UserHomeDir()
-	return filepath.Join(homeDirectory, ".claude", "projects")
+	return filepath.Join(ConfigurationDirectory(), "projects")
 }
 
 // hasTranscript reports whether Claude Code saved the session. It saves a

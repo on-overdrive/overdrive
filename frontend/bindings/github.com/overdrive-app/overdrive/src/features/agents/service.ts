@@ -27,6 +27,14 @@ export function Catalogs(): $CancellablePromise<{ [_ in string]?: $models.Catalo
 }
 
 /**
+ * ConfigurationFiles returns the configuration files of each agent that has
+ * some, telling which exist already.
+ */
+export function ConfigurationFiles(): $CancellablePromise<{ [_ in string]?: $models.ConfigurationFile[] | null } | null> {
+    return $Call.ByID(839670585);
+}
+
+/**
  * CustomAgents returns the custom agents the user declared.
  */
 export function CustomAgents(): $CancellablePromise<domain$0.CustomAgentDefinition[] | null> {
@@ -54,6 +62,15 @@ export function LaunchArguments(identifier: string): $CancellablePromise<string[
  */
 export function Options(): $CancellablePromise<{ [_ in string]?: $models.Options } | null> {
     return $Call.ByID(825361378);
+}
+
+/**
+ * PrepareConfigurationFile creates a configuration file of an agent when it
+ * does not exist yet, so that an editor can open it, and returns its path.
+ * Only a file the agent lists can be prepared.
+ */
+export function PrepareConfigurationFile(identifier: string, path: string): $CancellablePromise<string> {
+    return $Call.ByID(62555161, identifier, path);
 }
 
 /**

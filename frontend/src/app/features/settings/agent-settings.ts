@@ -1,5 +1,10 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { Service as AgentsService, type Catalog, type Options } from '@backend/features/agents';
+import {
+  Service as AgentsService,
+  type Catalog,
+  type ConfigurationFile,
+  type Options,
+} from '@backend/features/agents';
 import { inDesktopHost } from '@core/runtime/desktop-host';
 import { AgentsStore } from '@core/workspace/agents-store';
 import { AgentOptionsCard } from './agent-options-card';
@@ -18,6 +23,8 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
         [agent]="agent"
         [catalog]="catalogs()[agent.identifier]!"
         [options]="options()[agent.identifier]"
+        [configurationFiles]="configurationFiles()[agent.identifier] ?? []"
+        (configurationCreated)="loadConfigurationFiles()"
       />
     }
     <section>
@@ -43,6 +50,9 @@ export class AgentSettings {
   private readonly agents = inject(AgentsStore);
   protected readonly catalogs = signal<Record<string, Catalog | undefined>>({});
   protected readonly options = signal<Record<string, Options | undefined>>({});
+  protected readonly configurationFiles = signal<
+    Record<string, ConfigurationFile[] | null | undefined>
+  >({});
   protected readonly builtIn = computed(() =>
     this.agents.providers().filter((agent) => this.catalogs()[agent.identifier] !== undefined),
   );
@@ -51,6 +61,13 @@ export class AgentSettings {
     if (inDesktopHost()) {
       void AgentsService.Catalogs().then((catalogs) => this.catalogs.set(catalogs ?? {}));
       void AgentsService.Options().then((options) => this.options.set(options ?? {}));
+      this.loadConfigurationFiles();
     }
+  }
+
+  protected loadConfigurationFiles(): void {
+    void AgentsService.ConfigurationFiles().then((files) =>
+      this.configurationFiles.set(files ?? {}),
+    );
   }
 }

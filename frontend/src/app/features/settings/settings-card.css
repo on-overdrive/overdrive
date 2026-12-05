@@ -31,6 +31,9 @@
 
 .row-text {
   display: flex;
+  /* The text gives way to its control: a long hint wraps rather than push
+     a switch under it, which only goes below when the row gets narrow. */
+  flex: 1 1 16rem;
   flex-direction: column;
   gap: var(--space-1);
   min-width: 0;
@@ -50,4 +53,8 @@
 .row.stacked {
   flex-direction: column;
   align-items: stretch;
+}
+
+.row.stacked > .row-text {
+  flex: none;
 }

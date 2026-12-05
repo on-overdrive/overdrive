@@ -9,51 +9,62 @@
   </span>
 </header>
 
-<div class="section">
-  <span class="field-label">{{ 'Mode' | t }}</span>
-  <div
-    class="modes"
-    role="radiogroup"
-    [attr.aria-label]="'Mode of {agent}' | t: { agent: agent().displayName }"
-  >
-    @for (mode of modes(); track mode.identifier) {
-      <button
-        type="button"
-        role="radio"
-        class="mode"
-        [class.dangerous]="mode.dangerous"
-        [attr.aria-checked]="mode.identifier === this.mode()"
-        (click)="chooseMode(mode.identifier)"
-      >
-        <span class="mode-label">{{ mode.label | t }}</span>
-        <span class="mode-description">{{ mode.description | t }}</span>
-      </button>
-    }
+<!-- Without the agent, its options wait greyed out until it is installed. -->
+<div class="body" [inert]="!agent().installed">
+  <div class="section">
+    <span class="field-label">{{ 'Mode' | t }}</span>
+    <div
+      class="modes"
+      role="radiogroup"
+      [attr.aria-label]="'Mode of {agent}' | t: { agent: agent().displayName }"
+    >
+      @for (mode of modes(); track mode.identifier) {
+        <button
+          type="button"
+          role="radio"
+          class="mode"
+          [class.dangerous]="mode.dangerous"
+          [attr.aria-checked]="mode.identifier === this.mode()"
+          (click)="chooseMode(mode.identifier)"
+        >
+          <span class="mode-label">{{ mode.label | t }}</span>
+          <span class="mode-description">{{ mode.description | t }}</span>
+        </button>
+      }
+    </div>
   </div>
-</div>
 
-<div class="row">
-  <label class="section">
-    <span class="field-label">{{ 'Model' | t }}</span>
-    <app-combobox
-      label="Model"
-      placeholder="The default of the agent"
-      [monospace]="true"
-      [options]="models()"
-      [value]="model()"
-      (valueChange)="changeModel($event)"
-    />
-  </label>
-  <div class="section grow">
-    <span class="field-label">{{ 'More flags' | t }}</span>
-    <app-flag-input
-      [placeholder]="'Type - for suggestions' | t"
-      [label]="'More flags for {agent}' | t: { agent: agent().displayName }"
-      [flags]="catalog().flags ?? []"
-      [value]="extraArguments()"
-      (valueChange)="changeExtraArguments($event)"
-    />
+  <div class="row">
+    <label class="section">
+      <span class="field-label">{{ 'Model' | t }}</span>
+      <app-combobox
+        label="Model"
+        placeholder="The default of the agent"
+        [monospace]="true"
+        [options]="models()"
+        [value]="model()"
+        (valueChange)="changeModel($event)"
+      />
+    </label>
+    <div class="section grow">
+      <span class="field-label">{{ 'More flags' | t }}</span>
+      <app-flag-input
+        [placeholder]="'Type - for suggestions' | t"
+        [label]="'More flags for {agent}' | t: { agent: agent().displayName }"
+        [flags]="catalog().flags ?? []"
+        [value]="extraArguments()"
+        (valueChange)="changeExtraArguments($event)"
+      />
+    </div>
   </div>
-</div>
 
-<code class="preview" [title]="'The command the agent starts with' | t">{{ preview() }}</code>
+  <code class="preview" [title]="'The command the agent starts with' | t">{{ preview() }}</code>
+
+  @if (configurationFiles().length > 0) {
+    <app-agent-configuration-files
+      [agent]="agent().identifier"
+      [files]="configurationFiles()"
+      (created)="configurationCreated.emit()"
+    />
+  }
+</div>

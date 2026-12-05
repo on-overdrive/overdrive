@@ -32,6 +32,29 @@ export interface Catalog {
 }
 
 /**
+ * ConfigurationFile is a file of the user's own configuration of an agent,
+ * such as the CLAUDE.md or settings.json of Claude Code, that the user edits
+ * in an editor.
+ */
+export interface ConfigurationFile {
+    /**
+     * Name is the file name shown to the user.
+     */
+    "name": string;
+
+    /**
+     * Description tells what the file configures.
+     */
+    "description": string;
+    "path": string;
+
+    /**
+     * Exists is false until the file is first opened.
+     */
+    "exists": boolean;
+}
+
+/**
  * Flag is a command line option of an agent, suggested as the user types.
  */
 export interface Flag {

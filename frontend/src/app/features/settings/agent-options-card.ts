@@ -1,13 +1,24 @@
-import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+  untracked,
+} from '@angular/core';
 import {
   Service as AgentsService,
   type Available,
   type Catalog,
+  type ConfigurationFile,
   type Options,
 } from '@backend/features/agents';
 import { ToastStore } from '@core/notifications/toast-store';
 import { AgentIcon } from '@shared/agent-icon';
 import { Combobox, type ComboboxOption } from '@shared/combobox';
+import { AgentConfigurationFiles } from './agent-configuration-files';
 import { FlagInput } from './flag-input';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
@@ -17,14 +28,18 @@ const SAVE_DELAY_MILLISECONDS = 500;
 /** How one built-in agent starts: its mode, its model and more flags. */
 @Component({
   selector: 'app-agent-options-card',
-  imports: [TranslatePipe, AgentIcon, Combobox, FlagInput],
+  imports: [TranslatePipe, AgentIcon, AgentConfigurationFiles, Combobox, FlagInput],
   templateUrl: './agent-options-card.html',
   styleUrl: './agent-options-card.css',
+  host: { '[class.missing]': '!agent().installed' },
 })
 export class AgentOptionsCard {
   readonly agent = input.required<Available>();
   readonly catalog = input.required<Catalog>();
   readonly options = input<Options | undefined>();
+  /** The agent's own configuration files, opened in an editor. */
+  readonly configurationFiles = input<ConfigurationFile[]>([]);
+  readonly configurationCreated = output<void>();
 
   private readonly toasts = inject(ToastStore);
   protected readonly mode = signal('');
