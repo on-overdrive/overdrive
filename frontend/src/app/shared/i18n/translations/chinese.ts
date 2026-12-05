@@ -796,4 +796,29 @@ export const CHINESE: Record<string, string> = {
   'Start the review right away': '立即开始审查',
   'Start the review': '开始审查',
   'Open the workspace': '打开工作区',
+  'Stay awake': '保持唤醒',
+  'This system cannot keep the computer awake.': '此系统无法保持电脑唤醒。',
+  'Keep the computer awake': '保持电脑唤醒',
+  'The screen can turn off and lock; closing the lid of a laptop still puts it to sleep.':
+    '屏幕可以关闭并锁定；合上笔记本电脑的盖子仍会使其睡眠。',
+  'Sleep once every agent is done': '所有智能体完成后睡眠',
+  'After two minutes without an agent at work.': '两分钟内没有智能体工作之后。',
+  'Low power': '低功耗',
+  'Turns the screen off and locks the computer as it stays awake, and calms the interface.':
+    '保持唤醒时关闭屏幕并锁定电脑，并让界面保持静止。',
+  'Do not sleep': '不要睡眠',
+  'Turn the screen off now': '立即关闭屏幕',
+  'The computer sleeps as usual.': '电脑照常睡眠。',
+  'Every agent is done: the computer sleeps in {time}.':
+    '所有智能体已完成：电脑将在 {time} 后睡眠。',
+  'Awake, no agent at work.': '保持唤醒，没有智能体在工作。',
+  'Awake, 1 agent at work.': '保持唤醒，1 个智能体在工作。',
+  'Awake, {count} agents at work.': '保持唤醒，{count} 个智能体在工作。',
+  'The computer stays awake (right-click to let it sleep)': '电脑保持唤醒（右键单击让其睡眠）',
+  'Keep the computer awake while agents work (right-click to switch on)':
+    '在智能体工作时保持电脑唤醒（右键单击开启）',
+  'Keep the computer awake while agents work': '在智能体工作时保持电脑唤醒',
+  'Let the computer sleep': '让电脑睡眠',
+  'Turn the screen off and lock': '关闭屏幕并锁定',
+  Power: '电源',
 };

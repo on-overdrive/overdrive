@@ -29,6 +29,7 @@ const (
 	EventSSHAccessRequested       = "ssh:access-requested"
 	EventSSHAccessDecided         = "ssh:access-decided"
 	EventSSHTunnelsChanged        = "ssh:tunnels-changed"
+	EventStayAwakeChanged         = "stayawake:changed"
 )
 
 // TerminalOutputEvent carries a chunk of terminal output encoded in base64,
@@ -197,3 +198,7 @@ type SSHAccessDecidedEvent struct {
 // SSHTunnelsChangedEvent tells that a port forwarded through SSH opened or
 // closed.
 type SSHTunnelsChangedEvent struct{}
+
+// StayAwakeChangedEvent tells that the computer started or stopped staying
+// awake, or that its options or countdown to sleep changed.
+type StayAwakeChangedEvent struct{}

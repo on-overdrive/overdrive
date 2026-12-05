@@ -28,6 +28,7 @@ declare module "@wailsio/runtime" {
             "ssh:access-decided": domain$0.SSHAccessDecidedEvent;
             "ssh:access-requested": domain$0.SSHAccessRequestedEvent;
             "ssh:tunnels-changed": domain$0.SSHTunnelsChangedEvent;
+            "stayawake:changed": domain$0.StayAwakeChangedEvent;
             "task:changed": domain$0.Task;
             "task:removed": domain$0.TaskRemovedEvent;
             "task:status-changed": domain$0.TaskStatusChangedEvent;

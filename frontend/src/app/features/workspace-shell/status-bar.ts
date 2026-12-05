@@ -8,15 +8,19 @@ import { SSHConnectionsStore } from '@core/integrations/ssh-connections-store';
 import { LayoutsStore } from '@features/layout/layouts-store';
 import { WorkspaceActions } from '@features/projects/workspace-actions';
 import { GlobalRunsStore } from '@features/scripts/global-runs-store';
+import { StayAwakeButton } from '@features/stay-awake/stay-awake-button';
 import { AttentionPanel } from './attention-panel';
 import { PlanUsage } from './plan-usage';
 import { SSHTunnelsPanel } from './ssh-tunnels-panel';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
-/** The bottom line: the task on screen and how many tasks wait for the user. */
+/**
+ * The bottom line: the task on screen, how many tasks wait for the user and,
+ * in the corner, whether the computer stays awake.
+ */
 @Component({
   selector: 'app-status-bar',
-  imports: [TranslatePipe, PlanUsage, AttentionPanel, SSHTunnelsPanel],
+  imports: [TranslatePipe, PlanUsage, AttentionPanel, SSHTunnelsPanel, StayAwakeButton],
   template: `
     @if (tasks.selectedTask(); as task) {
       <span class="item branch monospace">{{ task.branch || ('preparing…' | t) }}</span>
@@ -67,6 +71,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
         }}
       </button>
     }
+    <app-stay-awake-button />
     @if (attentionOpen()) {
       <app-attention-panel (closed)="attentionOpen.set(false)" />
     }

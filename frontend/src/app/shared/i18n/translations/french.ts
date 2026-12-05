@@ -900,4 +900,32 @@ export const FRENCH: Record<string, string> = {
   'Start the review right away': 'Démarrer la revue tout de suite',
   'Start the review': 'Démarrer la revue',
   'Open the workspace': "Ouvrir l'espace de travail",
+  'Stay awake': 'Rester éveillé',
+  'This system cannot keep the computer awake.':
+    "Ce système ne peut pas garder l'ordinateur éveillé.",
+  'Keep the computer awake': "Garder l'ordinateur éveillé",
+  'The screen can turn off and lock; closing the lid of a laptop still puts it to sleep.':
+    "L'écran peut s'éteindre et se verrouiller ; fermer le capot d'un portable le met tout de même en veille.",
+  'Sleep once every agent is done': 'Mettre en veille une fois les agents terminés',
+  'After two minutes without an agent at work.': 'Après deux minutes sans agent au travail.',
+  'Low power': 'Basse consommation',
+  'Turns the screen off and locks the computer as it stays awake, and calms the interface.':
+    "Éteint l'écran et verrouille l'ordinateur dès qu'il reste éveillé, et calme l'interface.",
+  'Do not sleep': 'Ne pas mettre en veille',
+  'Turn the screen off now': "Éteindre l'écran maintenant",
+  'The computer sleeps as usual.': "L'ordinateur se met en veille normalement.",
+  'Every agent is done: the computer sleeps in {time}.':
+    'Tous les agents ont terminé : mise en veille dans {time}.',
+  'Awake, no agent at work.': 'Éveillé, aucun agent au travail.',
+  'Awake, 1 agent at work.': 'Éveillé, 1 agent au travail.',
+  'Awake, {count} agents at work.': 'Éveillé, {count} agents au travail.',
+  'The computer stays awake (right-click to let it sleep)':
+    "L'ordinateur reste éveillé (clic droit pour le laisser dormir)",
+  'Keep the computer awake while agents work (right-click to switch on)':
+    "Garder l'ordinateur éveillé pendant que les agents travaillent (clic droit pour activer)",
+  'Keep the computer awake while agents work':
+    "Garder l'ordinateur éveillé pendant que les agents travaillent",
+  'Let the computer sleep': "Laisser l'ordinateur se mettre en veille",
+  'Turn the screen off and lock': "Éteindre l'écran et verrouiller",
+  Power: 'Alimentation',
 };

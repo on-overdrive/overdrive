@@ -63,6 +63,7 @@ func Run(frontendAssets embed.FS) error {
 			application.NewService(featureServices.Babysitter),
 			application.NewService(featureServices.Assistant),
 			application.NewService(featureServices.SSH),
+			application.NewService(featureServices.StayAwake),
 		},
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(frontendAssets),

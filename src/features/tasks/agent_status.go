@@ -106,3 +106,19 @@ func (orchestrator *Orchestrator) IsDetectedAgent(terminalID string) bool {
 	_, detected := orchestrator.detectedAgents[terminalID]
 	return detected
 }
+
+// WorkingAgents counts the agents of every task that are being prepared or
+// at work; one waiting for the user does not count.
+func (orchestrator *Orchestrator) WorkingAgents() int {
+	orchestrator.mutex.Lock()
+	defer orchestrator.mutex.Unlock()
+	working := 0
+	for _, statuses := range orchestrator.agentStatuses {
+		for _, status := range statuses {
+			if status == domain.TaskStatusRunning || status == domain.TaskStatusCreating {
+				working++
+			}
+		}
+	}
+	return working
+}

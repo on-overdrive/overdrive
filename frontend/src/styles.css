@@ -418,3 +418,12 @@ app-code-editor,
 app-diff-hunk {
   direction: ltr;
 }
+
+/* Low power: the interface holds still while agents work through the night;
+   only the steam of the cup rises, slowly. */
+.low-power :not(.steam),
+.low-power :not(.steam)::before,
+.low-power :not(.steam)::after {
+  animation: none !important;
+  transition: none !important;
+}

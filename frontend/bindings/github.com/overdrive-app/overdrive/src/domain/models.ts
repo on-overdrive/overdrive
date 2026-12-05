@@ -431,6 +431,13 @@ export enum SplitDirection {
 };
 
 /**
+ * StayAwakeChangedEvent tells that the computer started or stopped staying
+ * awake, or that its options or countdown to sleep changed.
+ */
+export interface StayAwakeChangedEvent {
+}
+
+/**
  * Task is a workspace: a folder with its terminals and at most one agent.
  * The main workspace of a project is its folder; the others each have their
  * own worktree and branch.

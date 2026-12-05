@@ -89,6 +89,11 @@ export const SshAccessRequested = "ssh:access-requested";
 export const SshTunnelsChanged = "ssh:tunnels-changed";
 
 /**
+ * Name of the custom event "stayawake:changed".
+ */
+export const StayawakeChanged = "stayawake:changed";
+
+/**
  * Name of the custom event "task:changed".
  */
 export const TaskChanged = "task:changed";

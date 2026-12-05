@@ -806,4 +806,30 @@ export const ARABIC: Record<string, string> = {
   'Start the review right away': 'بدء المراجعة فورًا',
   'Start the review': 'بدء المراجعة',
   'Open the workspace': 'فتح مساحة العمل',
+  'Stay awake': 'البقاء مستيقظًا',
+  'This system cannot keep the computer awake.': 'لا يستطيع هذا النظام إبقاء الحاسوب مستيقظًا.',
+  'Keep the computer awake': 'إبقاء الحاسوب مستيقظًا',
+  'The screen can turn off and lock; closing the lid of a laptop still puts it to sleep.':
+    'يمكن للشاشة أن تنطفئ وتُقفل؛ إغلاق غطاء الحاسوب المحمول يضعه في وضع السكون مع ذلك.',
+  'Sleep once every agent is done': 'السكون بعد انتهاء كل الوكلاء',
+  'After two minutes without an agent at work.': 'بعد دقيقتين دون أي وكيل يعمل.',
+  'Low power': 'الطاقة المنخفضة',
+  'Turns the screen off and locks the computer as it stays awake, and calms the interface.':
+    'يطفئ الشاشة ويقفل الحاسوب عند إبقائه مستيقظًا، ويهدّئ الواجهة.',
+  'Do not sleep': 'عدم السكون',
+  'Turn the screen off now': 'إطفاء الشاشة الآن',
+  'The computer sleeps as usual.': 'يدخل الحاسوب في السكون كالمعتاد.',
+  'Every agent is done: the computer sleeps in {time}.':
+    'انتهى كل الوكلاء: يدخل الحاسوب في السكون خلال {time}.',
+  'Awake, no agent at work.': 'مستيقظ، لا وكيل يعمل.',
+  'Awake, 1 agent at work.': 'مستيقظ، وكيل واحد يعمل.',
+  'Awake, {count} agents at work.': 'مستيقظ، {count} وكلاء يعملون.',
+  'The computer stays awake (right-click to let it sleep)':
+    'يبقى الحاسوب مستيقظًا (انقر بزر الفأرة الأيمن لتركه ينام)',
+  'Keep the computer awake while agents work (right-click to switch on)':
+    'إبقاء الحاسوب مستيقظًا أثناء عمل الوكلاء (انقر بزر الفأرة الأيمن للتفعيل)',
+  'Keep the computer awake while agents work': 'إبقاء الحاسوب مستيقظًا أثناء عمل الوكلاء',
+  'Let the computer sleep': 'ترك الحاسوب يدخل في السكون',
+  'Turn the screen off and lock': 'إطفاء الشاشة والقفل',
+  Power: 'الطاقة',
 };

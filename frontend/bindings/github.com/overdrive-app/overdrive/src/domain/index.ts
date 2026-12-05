@@ -41,6 +41,7 @@ export type {
     SSHTunnelsChangedEvent,
     SchedulesChangedEvent,
     ScriptFailedEvent,
+    StayAwakeChangedEvent,
     Task,
     TaskContext,
     TaskRemovedEvent,

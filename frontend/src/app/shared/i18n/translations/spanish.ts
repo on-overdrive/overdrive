@@ -826,4 +826,32 @@ export const SPANISH: Record<string, string> = {
   'Start the review right away': 'Iniciar la revisión de inmediato',
   'Start the review': 'Iniciar la revisión',
   'Open the workspace': 'Abrir el espacio de trabajo',
+  'Stay awake': 'Mantener despierto',
+  'This system cannot keep the computer awake.':
+    'Este sistema no puede mantener el ordenador despierto.',
+  'Keep the computer awake': 'Mantener el ordenador despierto',
+  'The screen can turn off and lock; closing the lid of a laptop still puts it to sleep.':
+    'La pantalla puede apagarse y bloquearse; cerrar la tapa de un portátil lo suspende igualmente.',
+  'Sleep once every agent is done': 'Suspender cuando todos los agentes terminen',
+  'After two minutes without an agent at work.': 'Tras dos minutos sin ningún agente trabajando.',
+  'Low power': 'Bajo consumo',
+  'Turns the screen off and locks the computer as it stays awake, and calms the interface.':
+    'Apaga la pantalla y bloquea el ordenador al mantenerlo despierto, y calma la interfaz.',
+  'Do not sleep': 'No suspender',
+  'Turn the screen off now': 'Apagar la pantalla ahora',
+  'The computer sleeps as usual.': 'El ordenador se suspende como de costumbre.',
+  'Every agent is done: the computer sleeps in {time}.':
+    'Todos los agentes han terminado: el ordenador se suspende en {time}.',
+  'Awake, no agent at work.': 'Despierto, ningún agente trabajando.',
+  'Awake, 1 agent at work.': 'Despierto, 1 agente trabajando.',
+  'Awake, {count} agents at work.': 'Despierto, {count} agentes trabajando.',
+  'The computer stays awake (right-click to let it sleep)':
+    'El ordenador se mantiene despierto (clic derecho para dejarlo dormir)',
+  'Keep the computer awake while agents work (right-click to switch on)':
+    'Mantener el ordenador despierto mientras trabajan los agentes (clic derecho para activar)',
+  'Keep the computer awake while agents work':
+    'Mantener el ordenador despierto mientras trabajan los agentes',
+  'Let the computer sleep': 'Dejar que el ordenador se suspenda',
+  'Turn the screen off and lock': 'Apagar la pantalla y bloquear',
+  Power: 'Energía',
 };

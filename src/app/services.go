@@ -36,6 +36,7 @@ import (
 	"github.com/overdrive-app/overdrive/src/features/settings"
 	"github.com/overdrive-app/overdrive/src/features/sourcecontrol"
 	"github.com/overdrive-app/overdrive/src/features/sshconnections"
+	"github.com/overdrive-app/overdrive/src/features/stayawake"
 	"github.com/overdrive-app/overdrive/src/features/tasks"
 	"github.com/overdrive-app/overdrive/src/features/terminals"
 	"github.com/overdrive-app/overdrive/src/features/themes"
@@ -103,6 +104,7 @@ type services struct {
 	Babysitter    *babysitter.Service
 	Assistant     *assistant.Service
 	SSH           *sshconnections.Service
+	StayAwake     *stayawake.Service
 
 	// mainWindow is set once the main window exists.
 	mainWindow *application.WebviewWindow
@@ -274,7 +276,8 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		SSH: sshconnections.NewService(sshRepository, sshGatekeeper, sshTunnels,
 			sshTasks{repository: taskRepository}, sshProjects{repository: projectRepository},
 			sshTerminals{manager: terminalManager}),
-		Reviews: reviews.NewService(settingsRepository, secrets.NewStore(paths.Root), projectIdentifiers{repository: projectRepository}, bus),
+		Reviews:   reviews.NewService(settingsRepository, secrets.NewStore(paths.Root), projectIdentifiers{repository: projectRepository}, bus),
+		StayAwake: stayawake.NewService(systemPower{}, workingAgents{orchestrator: orchestrator}, settingsRepository, bus),
 	}
 	featureServices.Babysitter = babysitter.NewService(
 		babysatTasks{repository: taskRepository},
@@ -311,6 +314,7 @@ func (featureServices *services) start(ctx context.Context) error {
 	// After the plugins, whose agents a schedule may use.
 	go schedules.Watch(ctx, featureServices.Schedules)
 	go babysitter.Run(ctx, featureServices.Babysitter)
+	go stayawake.Watch(ctx, featureServices.StayAwake)
 	return nil
 }
 
@@ -348,6 +352,7 @@ func (featureServices *services) shutdown() {
 }
 
 func (featureServices *services) stop() {
+	stayawake.Shutdown(featureServices.StayAwake)
 	featureServices.commandServer.Stop()
 	_ = featureServices.orchestrator.RememberRunningAgents()
 	if featureServices.restartingForUpdate.Load() {

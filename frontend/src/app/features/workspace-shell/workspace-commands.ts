@@ -11,6 +11,7 @@ import { LayoutsStore } from '@features/layout/layouts-store';
 import { ProjectRunStore } from '@features/project-run/project-run-store';
 import { WorkspaceActions } from '@features/projects/workspace-actions';
 import { PullRequestBoardStore } from '@features/pull-request-board/pull-request-board-store';
+import { StayAwakeStore } from '@features/stay-awake/stay-awake-store';
 
 /** Registers the commands of the whole window and their shortcuts. */
 @Injectable({ providedIn: 'root' })
@@ -26,6 +27,7 @@ export class WorkspaceCommands {
   private readonly updates = inject(UpdateStore);
   private readonly pullRequests = inject(PullRequestBoardStore);
   private readonly projectRuns = inject(ProjectRunStore);
+  private readonly stayAwake = inject(StayAwakeStore);
 
   /** The workspace on screen, or the main workspace of the first project. */
   private targetWorkspace() {
@@ -76,6 +78,30 @@ export class WorkspaceCommands {
             void this.projectRuns.run(task);
           }
         },
+      },
+      {
+        identifier: 'power.stayAwake',
+        title: 'Keep the computer awake while agents work',
+        group: 'Power',
+        icon: 'clock',
+        available: () => this.stayAwake.state().supported && !this.stayAwake.active(),
+        run: () => void this.stayAwake.start(),
+      },
+      {
+        identifier: 'power.letSleep',
+        title: 'Let the computer sleep',
+        group: 'Power',
+        icon: 'moon',
+        available: () => this.stayAwake.active(),
+        run: () => void this.stayAwake.stop(),
+      },
+      {
+        identifier: 'power.restScreen',
+        title: 'Turn the screen off and lock',
+        group: 'Power',
+        icon: 'monitor',
+        available: () => this.stayAwake.state().supported,
+        run: () => void this.stayAwake.restScreen(),
       },
       {
         identifier: 'project.configureRun',

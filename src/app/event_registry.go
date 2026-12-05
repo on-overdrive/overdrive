@@ -34,4 +34,5 @@ func init() {
 	application.RegisterEvent[domain.SSHAccessDecidedEvent](domain.EventSSHAccessDecided)
 	application.RegisterEvent[domain.SSHTunnelsChangedEvent](domain.EventSSHTunnelsChanged)
 	application.RegisterEvent[domain.BabysitterChangedEvent](domain.EventBabysitterChanged)
+	application.RegisterEvent[domain.StayAwakeChangedEvent](domain.EventStayAwakeChanged)
 }
