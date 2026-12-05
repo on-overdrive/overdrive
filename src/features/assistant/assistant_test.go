@@ -42,7 +42,7 @@ func TestAskGivesTheQuestionOnTheStandardInput(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("needs cat")
 	}
-	service := NewService(fakeAgents{arguments: []string{"cat"}}, nil)
+	service := NewService(fakeAgents{arguments: []string{"cat"}}, nil, nil)
 
 	answer, err := service.Ask(context.Background(), Request{Kind: KindWorktreeHook, Question: "copy the env file"})
 	if err != nil {
@@ -57,7 +57,7 @@ func TestAskGivesTheQuestionOnTheStandardInput(t *testing.T) {
 }
 
 func TestAskNeedsAQuestion(t *testing.T) {
-	_, err := NewService(fakeAgents{}, nil).Ask(context.Background(), Request{Question: "  "})
+	_, err := NewService(fakeAgents{}, nil, nil).Ask(context.Background(), Request{Question: "  "})
 	if !failures.Is(err, failures.KindInvalidInput) {
 		t.Fatalf("Ask() error = %v", err)
 	}
@@ -73,9 +73,64 @@ func TestBuildPromptDescribesTheKind(t *testing.T) {
 		{KindRunCommand, runCommandContext},
 	}
 	for _, testCase := range cases {
-		prompt := buildPrompt(Request{Kind: testCase.kind, Question: "start it"}, "linux", true)
+		prompt := buildPrompt(Request{Kind: testCase.kind, Question: "start it"}, "linux", true, nil)
 		if !strings.HasPrefix(prompt, testCase.want) {
 			t.Errorf("the prompt of %s starts with %q", testCase.kind, prompt[:40])
 		}
+	}
+}
+
+type fakeTerminals struct{ output TerminalOutput }
+
+func (terminals fakeTerminals) Output(string) (TerminalOutput, error) {
+	return terminals.output, nil
+}
+
+func TestAskGivesTheOutputOfTheFailedScript(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("needs cat")
+	}
+	terminals := fakeTerminals{output: TerminalOutput{Text: "Building\nError: port 8080 in use", ExitCode: 1}}
+	service := NewService(fakeAgents{arguments: []string{"cat"}}, nil, terminals)
+
+	answer, err := service.Ask(context.Background(), Request{
+		Kind: KindRunCommand, Question: "fix it", Current: "mvn spring-boot:run", FailedTerminalID: "run",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, expected := range []string{"mvn spring-boot:run", "stopped by itself with the exit code 1", "Error: port 8080 in use", failureRules} {
+		if !strings.Contains(answer.Explanation+answer.Script, expected) {
+			t.Fatalf("the prompt misses %q: %q", expected, answer.Explanation)
+		}
+	}
+}
+
+func TestAskRefusesAScriptStillRunning(t *testing.T) {
+	service := NewService(fakeAgents{}, nil, fakeTerminals{output: TerminalOutput{Running: true}})
+
+	_, err := service.Ask(context.Background(), Request{Question: "fix it", FailedTerminalID: "run"})
+	if !failures.Is(err, failures.KindInvalidInput) {
+		t.Fatalf("Ask() error = %v", err)
+	}
+}
+
+func TestDescribeFailure(t *testing.T) {
+	cases := []struct {
+		name    string
+		kind    Kind
+		failure Failure
+		want    string
+	}{
+		{"script", KindScript, Failure{ExitCode: 2, Output: "boom"}, "it failed with the exit code 2. The end of what it printed:\n```\nboom\n```"},
+		{"run command ending well", KindRunCommand, Failure{}, "stopped by itself with the exit code 0, while it should keep running. It printed nothing: its output is empty, nothing was left out."},
+	}
+	for _, testCase := range cases {
+		t.Run(testCase.name, func(t *testing.T) {
+			if got := describeFailure(testCase.kind, testCase.failure); !strings.HasSuffix(got, testCase.want) {
+				t.Fatalf("describeFailure() = %q", got)
+			}
+		})
 	}
 }

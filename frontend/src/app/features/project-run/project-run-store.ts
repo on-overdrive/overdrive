@@ -24,8 +24,12 @@ export class ProjectRunStore {
   private readonly toasts = inject(ToastStore);
   /** The terminal of the last run of each workspace. */
   private readonly terminals = signal<Record<string, string>>({});
+  /** The runs the user interrupted, which did not fail. */
+  private readonly interrupted = signal<ReadonlySet<string>>(new Set());
   /** The workspace whose run command the user is setting. */
   readonly configuring = signal<Task | undefined>(undefined);
+  /** The terminal of the failed run the agent is asked to fix, empty for none. */
+  readonly repairing = signal('');
 
   terminalOf(taskId: string): string | undefined {
     return this.terminals()[taskId];
@@ -34,6 +38,20 @@ export class ProjectRunStore {
   running(taskId: string): boolean {
     const terminalId = this.terminalOf(taskId);
     return terminalId !== undefined && this.terminalStates.stateOf(terminalId).running;
+  }
+
+  /**
+   * Whether the terminal is the last run of the workspace and ended by
+   * itself: a run command should keep running until the user stops it.
+   */
+  failed(taskId: string, terminalId: string): boolean {
+    const state = this.terminalStates.stateOf(terminalId);
+    return (
+      this.terminalOf(taskId) === terminalId &&
+      state.exists &&
+      !state.running &&
+      !this.interrupted().has(terminalId)
+    );
   }
 
   /** Runs the project, or asks how it runs when the user has not said yet. */
@@ -61,6 +79,7 @@ export class ProjectRunStore {
     if (previous) {
       await this.terminalStates.close(previous);
     }
+    this.markInterrupted(terminalId, false);
     try {
       await ProjectRunsService.Run({
         projectId: task.projectId,
@@ -90,6 +109,7 @@ export class ProjectRunStore {
     if (!terminalId) {
       return;
     }
+    this.markInterrupted(terminalId, true);
     try {
       await TerminalService.Write(terminalId, INTERRUPT);
     } catch (error) {
@@ -98,6 +118,29 @@ export class ProjectRunStore {
   }
 
   configure(task: Task): void {
+    this.repairing.set('');
     this.configuring.set(task);
+  }
+
+  /** Asks the default agent to fix the run command from the output of the failed run. */
+  repair(task: Task): void {
+    const terminalId = this.terminalOf(task.id);
+    if (!terminalId) {
+      return;
+    }
+    this.repairing.set(terminalId);
+    this.configuring.set(task);
+  }
+
+  private markInterrupted(terminalId: string, interrupted: boolean): void {
+    this.interrupted.update((terminals) => {
+      const next = new Set(terminals);
+      if (interrupted) {
+        next.add(terminalId);
+      } else {
+        next.delete(terminalId);
+      }
+      return next;
+    });
   }
 }

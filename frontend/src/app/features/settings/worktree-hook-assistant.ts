@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, output, signal } from '@angular/core';
+import { Component, computed, inject, input, linkedSignal, output } from '@angular/core';
 import type { WorktreeHooks } from '@backend/features/tasks';
 import { ScriptsStore } from '@core/scripts/scripts-store';
 import { ProjectsStore } from '@core/workspace/projects-store';
@@ -13,6 +13,13 @@ export interface ProposedHook {
   script: string;
 }
 
+/** A hook that failed in the Setup terminal of a worktree, to fix. */
+export interface FailedHook {
+  /** The hook to fix, empty for the one of all projects. */
+  projectId: string;
+  terminalId: string;
+}
+
 /** The assistant of the worktree hooks: it writes the one of the chosen scope. */
 @Component({
   selector: 'app-worktree-hook-assistant',
@@ -24,6 +31,7 @@ export interface ProposedHook {
         [current]="current()"
         [interpreter]="interpreter()"
         [projectId]="id"
+        [failedTerminalId]="failed()?.projectId === id ? failed()!.terminalId : ''"
         (accepted)="accepted.emit({ projectId: id, script: $event })"
       >
         <app-select-menu
@@ -38,12 +46,13 @@ export interface ProposedHook {
 })
 export class WorktreeHookAssistant {
   readonly hooks = input.required<WorktreeHooks>();
+  readonly failed = input<FailedHook | undefined>(undefined);
   readonly accepted = output<ProposedHook>();
 
   private readonly projects = inject(ProjectsStore);
   private readonly i18n = inject(I18nStore);
   private readonly scripts = inject(ScriptsStore);
-  protected readonly projectId = signal('');
+  protected readonly projectId = linkedSignal(() => this.failed()?.projectId ?? '');
   protected readonly options = computed<SelectMenuOption<string>[]>(() => [
     { value: '', label: this.i18n.t('All projects') },
     ...this.projects.visible().map((project) => ({ value: project.id, label: project.name })),

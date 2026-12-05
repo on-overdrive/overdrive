@@ -19,3 +19,15 @@ type Agents interface {
 type Projects interface {
 	Directory(projectID string) (string, error)
 }
+
+// Terminals gives what a terminal printed and how its process ended.
+type Terminals interface {
+	Output(terminalID string) (TerminalOutput, error)
+}
+
+// TerminalOutput is the plain text a terminal printed, the end last.
+type TerminalOutput struct {
+	Text     string
+	Running  bool
+	ExitCode int
+}

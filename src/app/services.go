@@ -268,6 +268,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		Assistant: assistant.NewService(
 			assistantAgents{registry: agentRegistry, options: agentsService},
 			assistantProjects{repository: projectRepository},
+			assistantTerminals{manager: terminalManager},
 		),
 		Schedules: schedules.NewService(
 			schedules.NewRepository(connection),

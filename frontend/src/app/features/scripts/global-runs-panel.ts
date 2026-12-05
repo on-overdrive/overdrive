@@ -4,7 +4,9 @@ import { TerminalStatesStore } from '@features/layout/terminal-states-store';
 import { TerminalView } from '@features/terminal/terminal-view';
 import { Icon } from '@shared/icon';
 import { IconButton } from '@shared/icon-button';
+import { AgentsStore } from '@core/workspace/agents-store';
 import { GlobalRunsStore, type GlobalRun } from './global-runs-store';
+import { ScriptRepairStore } from './script-repair-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 /** The panel under the workspace where global scripts run, whatever the workspace on screen. */
@@ -79,7 +81,19 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
         <app-terminal-view class="terminal" [terminalId]="run.terminalId" [focused]="true" />
       }
       @if (!running(run) && exitCode(run) !== null) {
-        <p class="exited">Exited with code {{ exitCode(run) }}</p>
+        <div class="exited">
+          <span>Exited with code {{ exitCode(run) }}</span>
+          @if (exitCode(run) !== 0 && repairs.scriptFailed(run.terminalId)) {
+            <button
+              type="button"
+              class="button small"
+              (click)="repairs.repairScript(run.terminalId)"
+            >
+              <app-icon name="sparkle" [size]="12" />
+              {{ 'Ask {agent} to fix it' | t: { agent: defaultAgent() } }}
+            </button>
+          }
+        </div>
       }
     }
   `,
@@ -205,6 +219,10 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
       padding: var(--space-2) var(--space-4);
     }
     .exited {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
       margin: 0;
       padding: var(--space-2) var(--space-5);
       border-top: 1px solid var(--color-border);
@@ -215,6 +233,12 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
 })
 export class GlobalRunsPanel {
   protected readonly store = inject(GlobalRunsStore);
+  protected readonly repairs = inject(ScriptRepairStore);
+  private readonly agents = inject(AgentsStore);
+  /** The agent asked to fix a failed script. */
+  protected readonly defaultAgent = computed(() =>
+    this.agents.displayName(this.agents.defaultProvider()),
+  );
   private readonly terminalStates = inject(TerminalStatesStore);
   private readonly contextMenu = inject(ContextMenuStore);
   private readonly dragged = signal<GlobalRun | undefined>(undefined);

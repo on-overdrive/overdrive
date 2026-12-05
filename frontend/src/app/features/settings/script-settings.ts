@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal, viewChild } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
 import { Scope } from '@backend/features/scripts';
 import { ScriptsStore } from '@core/scripts/scripts-store';
 import { ToastStore } from '@core/notifications/toast-store';
@@ -6,6 +6,7 @@ import { onMacOS } from '@core/runtime/desktop-host';
 import { EmptyState } from '@shared/empty-state';
 import { Icon } from '@shared/icon';
 import { GlobalRunsStore } from '@features/scripts/global-runs-store';
+import { ScriptRepairStore } from '@features/scripts/script-repair-store';
 import { AssistantPanel } from './assistant-panel';
 import { ScriptEditor } from './script-editor';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
@@ -24,7 +25,7 @@ const DEFAULT_INTERPRETERS = ['zsh', 'bash', 'pwsh', 'windows-powershell'];
           <button
             type="button"
             [attr.aria-current]="script.id === selected()?.id ? 'true' : null"
-            (click)="selectedId.set(script.id)"
+            (click)="select(script.id)"
           >
             {{ script.name }}
           </button>
@@ -34,13 +35,14 @@ const DEFAULT_INTERPRETERS = ['zsh', 'bash', 'pwsh', 'windows-powershell'];
         </button>
       </nav>
       @if (selected(); as script) {
-        <app-script-editor [script]="script" (deleted)="selectedId.set('')">
+        <app-script-editor [script]="script" (deleted)="select('')">
           <!-- One assistant per script: an answer never lands in another. -->
           @for (id of [script.id]; track id) {
             <app-assistant-panel
               kind="script"
-              [current]="editor()?.currentContent() ?? ''"
+              [current]="editor()?.currentContent() ?? script.content"
               [interpreter]="interpreterName()"
+              [failedTerminalId]="failedTerminalId()"
               (accepted)="editor()?.replaceContent($event)"
             />
           }
@@ -113,6 +115,8 @@ export class ScriptSettings {
   protected readonly globalRuns = inject(GlobalRunsStore);
   private readonly toasts = inject(ToastStore);
   protected readonly selectedId = signal('');
+  /** The terminal where the selected script failed, when the user asked to fix it. */
+  protected readonly failedTerminalId = signal('');
   protected readonly selected = computed(() => {
     const scripts = this.store.scripts();
     return scripts.find((script) => script.id === this.selectedId()) ?? scripts[0];
@@ -122,6 +126,26 @@ export class ScriptSettings {
   protected readonly interpreterName = computed(
     () => this.store.interpreter(this.selected()?.interpreter ?? '')?.displayName ?? '',
   );
+
+  constructor() {
+    const repairs = inject(ScriptRepairStore);
+    effect(() => {
+      if (repairs.pending()) {
+        untracked(() => {
+          const repair = repairs.take('script');
+          if (repair) {
+            this.selectedId.set(repair.scriptId);
+            this.failedTerminalId.set(repair.terminalId);
+          }
+        });
+      }
+    });
+  }
+
+  protected select(scriptId: string): void {
+    this.selectedId.set(scriptId);
+    this.failedTerminalId.set('');
+  }
 
   protected async create(): Promise<void> {
     const interpreters = this.store.interpreters();
@@ -146,7 +170,7 @@ export class ScriptSettings {
         updatedAt: new Date().toISOString(),
         lastRunAt: null,
       });
-      this.selectedId.set(script.id);
+      this.select(script.id);
     } catch (error) {
       this.toasts.showFailure(error);
     }

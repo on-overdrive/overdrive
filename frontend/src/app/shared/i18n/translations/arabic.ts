@@ -889,4 +889,7 @@ export const ARABIC: Record<string, string> = {
   'Color the usage bars by pace': 'تلوين أشرطة الاستخدام حسب الوتيرة',
   'Green while the Claude limits hold at this pace, orange when they get close, red when they would be reached before the reset.':
     'أخضر ما دامت حدود Claude تكفي بهذه الوتيرة، وبرتقالي عند الاقتراب منها، وأحمر إن كانت ستُبلغ قبل إعادة التعيين.',
+  'Ask {agent} to fix it': 'اطلب من {agent} إصلاحه',
+  'The script failed when I ran it: find why from its output and fix it.':
+    'فشل البرنامج النصي عندما شغّلته: اعرف السبب من مخرجاته وأصلحه.',
 };

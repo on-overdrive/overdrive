@@ -53,4 +53,10 @@ export interface Request {
      */
     "projectId": string;
     "providerIdentifier": string;
+
+    /**
+     * FailedTerminalID names the terminal where the current script just
+     * failed, so the agent fixes it from what it printed; empty for none.
+     */
+    "failedTerminalId": string;
 }

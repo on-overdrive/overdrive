@@ -987,4 +987,7 @@ export const FRENCH: Record<string, string> = {
   'Color the usage bars by pace': 'Colorer les barres d’utilisation selon le rythme',
   'Green while the Claude limits hold at this pace, orange when they get close, red when they would be reached before the reset.':
     'Vert si les limites de Claude tiennent à ce rythme, orange si elles deviennent justes, rouge si elles seraient atteintes avant la réinitialisation.',
+  'Ask {agent} to fix it': 'Demander à {agent} de corriger',
+  'The script failed when I ran it: find why from its output and fix it.':
+    'Le script a échoué quand je l’ai lancé : trouve pourquoi à partir de sa sortie et corrige-le.',
 };

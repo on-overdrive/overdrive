@@ -876,4 +876,7 @@ export const CHINESE: Record<string, string> = {
   'Color the usage bars by pace': '按消耗速度为用量条着色',
   'Green while the Claude limits hold at this pace, orange when they get close, red when they would be reached before the reset.':
     '按当前速度 Claude 限额够用时为绿色，接近时为橙色，会在重置前用完时为红色。',
+  'Ask {agent} to fix it': '让 {agent} 修复',
+  'The script failed when I ran it: find why from its output and fix it.':
+    '我运行这个脚本时失败了：请根据它的输出找出原因并修复它。',
 };

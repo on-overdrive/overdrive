@@ -48,6 +48,12 @@
   } @else if (!isAgent() && state().exists && !state().running) {
     <div class="exited">
       <span>Process exited with code {{ state().exitCode }}</span>
+      @if (repairable()) {
+        <button type="button" class="button small" (click)="repair()">
+          <app-icon name="sparkle" [size]="12" />
+          {{ 'Ask {agent} to fix it' | t: { agent: defaultAgent() } }}
+        </button>
+      }
       @if (isShell()) {
         <button type="button" class="button small" (click)="restartShell()">
           {{ 'Restart' | t }}

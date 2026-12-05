@@ -2,11 +2,13 @@ import {
   Component,
   DestroyRef,
   computed,
+  effect,
   inject,
   input,
   linkedSignal,
   output,
   signal,
+  untracked,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { Kind, Service as AssistantService, type Answer } from '@backend/features/assistant';
@@ -37,11 +39,15 @@ const PREPROMPTS: Partial<Record<AssistantKind, string>> = {
     'Write the hook that prepares a new worktree: copy the untracked files it needs, such as .env, from the main checkout, then install the dependencies.',
 };
 
+/** What the agent is asked when the script failed, along with what it printed. */
+const FIX_PREPROMPT = 'The script failed when I ran it: find why from its output and fix it.';
+
 /**
  * Asks the default agent to write a script or a worktree hook. It only
  * proposes: the user decides whether to use the answer. Where a kind has a
  * preprompt, the panel is a single Ask button; the user can unfold it to
- * change what the agent is asked.
+ * change what the agent is asked. Given a terminal where the script failed,
+ * it asks at once to fix the script from what it printed.
  */
 @Component({
   selector: 'app-assistant-panel',
@@ -241,15 +247,22 @@ export class AssistantPanel {
   readonly interpreter = input('');
   /** Lets the agent read the repository of a project. */
   readonly projectId = input('');
+  /** The terminal where the current script failed, empty for none. */
+  readonly failedTerminalId = input('');
   /** The script the user chose to use. */
   readonly accepted = output<string>();
 
   protected readonly agents = inject(AgentsStore);
   protected readonly provider = computed(() => this.agents.defaultProvider());
   private readonly i18n = inject(I18nStore);
+  /**
+   * The failure the next request is about; once the user takes a proposal,
+   * the script on screen is no longer the one that failed.
+   */
+  private readonly failedTerminal = linkedSignal(() => this.failedTerminalId());
   /** What the agent is asked by default, empty for the kinds that need a request. */
   protected readonly preprompt = computed(() => {
-    const preprompt = PREPROMPTS[this.kind()];
+    const preprompt = this.failedTerminal() ? FIX_PREPROMPT : PREPROMPTS[this.kind()];
     return preprompt ? this.i18n.t(preprompt) : '';
   });
   /** Whether the request shows; always for the kinds without a preprompt. */
@@ -262,6 +275,12 @@ export class AssistantPanel {
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.cancel());
+    // The user asked for the fix when they opened the panel on a failure.
+    effect(() => {
+      if (this.failedTerminal()) {
+        untracked(() => void this.ask());
+      }
+    });
   }
 
   protected async ask(): Promise<void> {
@@ -281,6 +300,7 @@ export class AssistantPanel {
       interpreter: this.interpreter(),
       projectId: this.projectId(),
       providerIdentifier: this.provider(),
+      failedTerminalId: this.failedTerminal(),
     });
     this.request = request;
     try {
@@ -311,5 +331,6 @@ export class AssistantPanel {
   protected use(script: string): void {
     this.accepted.emit(script);
     this.answer.set(undefined);
+    this.failedTerminal.set('');
   }
 }

@@ -67,6 +67,7 @@ const DEFAULT_SHELL = 'Default shell';
           [current]="command()"
           [interpreter]="interpreterName() === defaultShell ? '' : interpreterName()"
           [projectId]="task.projectId"
+          [failedTerminalId]="loaded() ? runs.repairing() : ''"
           (accepted)="command.set($event)"
         />
         <ng-container dialog-footer>
@@ -126,7 +127,7 @@ const DEFAULT_SHELL = 'Default shell';
   `,
 })
 export class RunConfigurationDialog {
-  private readonly runs = inject(ProjectRunStore);
+  protected readonly runs = inject(ProjectRunStore);
   private readonly projects = inject(ProjectsStore);
   private readonly scripts = inject(ScriptsStore);
   private readonly contextMenu = inject(ContextMenuStore);
@@ -137,6 +138,8 @@ export class RunConfigurationDialog {
   protected readonly interpreter = signal('');
   protected readonly suggestion = signal<Suggestion | undefined>(undefined);
   protected readonly saving = signal(false);
+  /** Whether the saved command is on screen, the script a fix starts from. */
+  protected readonly loaded = signal(false);
   protected readonly projectName = computed(
     () => this.projects.find(this.task()?.projectId ?? '')?.name ?? '',
   );
@@ -162,6 +165,7 @@ export class RunConfigurationDialog {
       this.interpreter.set(configuration.interpreter);
       this.suggestion.set(configuration.suggestion);
       this.command.set(configuration.command || configuration.suggestion.command);
+      this.loaded.set(true);
     } catch (error) {
       this.toasts.showFailure(error);
     }
@@ -205,5 +209,6 @@ export class RunConfigurationDialog {
 
   protected close(): void {
     this.runs.configuring.set(undefined);
+    this.runs.repairing.set('');
   }
 }

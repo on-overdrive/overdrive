@@ -1,11 +1,16 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, effect, inject, signal, untracked } from '@angular/core';
 import { Service as TasksService, type WorktreeHooks } from '@backend/features/tasks';
 import { ToastStore } from '@core/notifications/toast-store';
 import { inDesktopHost } from '@core/runtime/desktop-host';
 import { ProjectsStore } from '@core/workspace/projects-store';
 import { Icon } from '@shared/icon';
 import { ProjectAvatar } from '@shared/project-avatar';
-import { WorktreeHookAssistant, type ProposedHook } from './worktree-hook-assistant';
+import { ScriptRepairStore } from '@features/scripts/script-repair-store';
+import {
+  WorktreeHookAssistant,
+  type FailedHook,
+  type ProposedHook,
+} from './worktree-hook-assistant';
 import { WorktreeHookCard } from './worktree-hook-card';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
@@ -24,7 +29,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
       <span class="monospace">$OVERDRIVE_BRANCH</span> {{ 'tell them where they run.' | t }}
     </p>
     @if (hooks(); as hooks) {
-      <app-worktree-hook-assistant [hooks]="hooks" (accepted)="apply($event)" />
+      <app-worktree-hook-assistant [hooks]="hooks" [failed]="failed()" (accepted)="apply($event)" />
       <app-worktree-hook-card
         [title]="'All projects' | t"
         [script]="hooks.global"
@@ -66,8 +71,25 @@ export class WorktreeHookSettings {
   protected readonly projects = inject(ProjectsStore);
   private readonly toasts = inject(ToastStore);
   protected readonly hooks = signal<WorktreeHooks | undefined>(undefined);
+  /** The hook that failed, when the user asked to fix it. */
+  protected readonly failed = signal<FailedHook | undefined>(undefined);
 
   constructor() {
+    const repairs = inject(ScriptRepairStore);
+    effect(() => {
+      const hooks = this.hooks();
+      if (hooks && repairs.pending()) {
+        untracked(() => {
+          const repair = repairs.take('worktreeHook');
+          if (repair) {
+            this.failed.set({
+              projectId: failedHook(hooks, repair.projectId),
+              terminalId: repair.terminalId,
+            });
+          }
+        });
+      }
+    });
     const empty: WorktreeHooks = {
       global: '',
       projects: {},
@@ -118,4 +140,15 @@ export class WorktreeHookSettings {
           : { ...hooks, globalInterpreter: interpreter }),
     );
   }
+}
+
+/**
+ * The hook to fix for a project: its own, else the one of all projects, else
+ * a new one of its own, when only the script of the repository ran.
+ */
+function failedHook(hooks: WorktreeHooks, projectId: string): string {
+  if (hooks.projects?.[projectId]?.trim()) {
+    return projectId;
+  }
+  return hooks.global.trim() ? '' : projectId;
 }

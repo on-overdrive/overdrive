@@ -13,6 +13,7 @@ import { PromptCacheStore } from '@core/workspace/prompt-cache-store';
 import { SelectionStore } from '@core/workspace/selection-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { ProjectRunStore } from '@features/project-run/project-run-store';
+import { ScriptRepairStore } from '@features/scripts/script-repair-store';
 import type { ShellToStart } from '@features/terminal/terminal-session';
 import { TerminalView } from '@features/terminal/terminal-view';
 import { AgentsStore } from '@core/workspace/agents-store';
@@ -25,6 +26,7 @@ import type { DropEdge } from './drag-operations';
 import { TerminalStatesStore } from './terminal-states-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { I18nStore } from '@shared/i18n/i18n-store';
+import { Icon } from '@shared/icon';
 
 /** A ring that fades out, drawn over the terminal, around a pane the user asked to see. */
 const REVEAL_FLASH: Keyframe[] = [
@@ -36,7 +38,7 @@ const REVEAL_FLASH_MILLISECONDS = 900;
 /** One pane of the layout: its header and its terminal. */
 @Component({
   selector: 'app-layout-pane',
-  imports: [TranslatePipe, PaneHeader, TerminalView, AgentLauncherOverlay, PaneDropZone],
+  imports: [TranslatePipe, PaneHeader, TerminalView, AgentLauncherOverlay, PaneDropZone, Icon],
   templateUrl: './layout-pane.html',
   styleUrl: './layout-pane.css',
   host: { '[class.focused]': 'focused()', '(focusin)': 'focus()', '(pointerdown)': 'focus()' },
@@ -56,6 +58,7 @@ export class LayoutPane {
   protected readonly drags = inject(LayoutDragStore);
   protected readonly projectRuns = inject(ProjectRunStore);
   private readonly contextMenu = inject(ContextMenuStore);
+  private readonly scriptRepairs = inject(ScriptRepairStore);
 
   protected readonly paneId = computed(() => this.node().paneId ?? '');
   protected readonly role = computed(() => this.node().role ?? TerminalRole.TerminalRoleShell);
@@ -96,6 +99,20 @@ export class LayoutPane {
     this.isAgent()
       ? this.node().providerIdentifier || this.task().providerIdentifier
       : this.state().detectedProvider,
+  );
+  /** Whether the pane holds a run of the project, a setup or a saved script that failed. */
+  protected readonly repairable = computed(() => {
+    const paneId = this.paneId();
+    const failed = !this.state().running && this.state().exitCode !== 0;
+    return (
+      this.projectRuns.failed(this.task().id, paneId) ||
+      (failed && this.role() === TerminalRole.TerminalRoleSetup) ||
+      (failed && this.scriptRepairs.scriptFailed(paneId))
+    );
+  });
+  /** The agent asked to fix a failed run. */
+  protected readonly defaultAgent = computed(() =>
+    this.agents.displayName(this.agents.defaultProvider()),
   );
   protected readonly detectedAgent = computed(() => {
     const provider = this.state().detectedProvider;
@@ -202,6 +219,19 @@ export class LayoutPane {
         run: () => this.projectRuns.configure(task),
       },
     ]);
+  }
+
+  /** Asks the default agent to fix what failed in this pane, from what it printed. */
+  protected repair(): void {
+    const task = this.task();
+    const paneId = this.paneId();
+    if (this.projectRuns.failed(task.id, paneId)) {
+      this.projectRuns.repair(task);
+    } else if (this.role() === TerminalRole.TerminalRoleSetup) {
+      this.scriptRepairs.repairWorktreeHook(task, paneId);
+    } else {
+      this.scriptRepairs.repairScript(paneId);
+    }
   }
 
   protected async close(): Promise<void> {

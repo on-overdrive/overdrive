@@ -1,12 +1,16 @@
 package app
 
 import (
+	"encoding/base64"
+	"fmt"
 	"strings"
 
 	"github.com/overdrive-app/overdrive/src/features/agents"
 	"github.com/overdrive-app/overdrive/src/features/assistant"
 	"github.com/overdrive-app/overdrive/src/features/projects"
+	"github.com/overdrive-app/overdrive/src/features/terminals"
 	"github.com/overdrive-app/overdrive/src/shared/failures"
+	"github.com/overdrive-app/overdrive/src/shared/terminaltext"
 )
 
 // assistantAgents gives the assistant the command of an agent, with the
@@ -40,4 +44,29 @@ type assistantProjects struct {
 func (adapter assistantProjects) Directory(projectID string) (string, error) {
 	project, err := adapter.repository.Find(projectID)
 	return project.Path, err
+}
+
+// assistantTerminals gives the assistant what a terminal printed.
+type assistantTerminals struct {
+	manager *terminals.Manager
+}
+
+func (adapter assistantTerminals) Output(terminalID string) (assistant.TerminalOutput, error) {
+	description, err := adapter.manager.Describe(terminalID)
+	if err != nil {
+		return assistant.TerminalOutput{}, err
+	}
+	snapshot, err := adapter.manager.Snapshot(terminalID)
+	if err != nil {
+		return assistant.TerminalOutput{}, err
+	}
+	data, err := base64.StdEncoding.DecodeString(snapshot.Data)
+	if err != nil {
+		return assistant.TerminalOutput{}, fmt.Errorf("decoding the output of terminal %s: %w", terminalID, err)
+	}
+	return assistant.TerminalOutput{
+		Text:     terminaltext.Plain(data),
+		Running:  description.Running,
+		ExitCode: description.ExitCode,
+	}, nil
 }
