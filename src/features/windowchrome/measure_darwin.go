@@ -14,14 +14,17 @@ typedef struct {
 } WindowControlsMetrics;
 
 // measureWindowControls locates the traffic lights in the content view,
-// which covers the whole window when the title bar is transparent.
+// which covers the whole window when the title bar is transparent. In full
+// screen the controls move to a separate toolbar window that slides over the
+// page, so they take no room in it.
 static WindowControlsMetrics measureWindowControls(void *pointer) {
 	WindowControlsMetrics metrics = {0, 0, 0};
 	NSWindow *window = (__bridge NSWindow *)pointer;
 	NSButton *closeButton = [window standardWindowButton:NSWindowCloseButton];
 	NSButton *zoomButton = [window standardWindowButton:NSWindowZoomButton];
 	NSView *content = window.contentView;
-	if (closeButton == nil || zoomButton == nil || content == nil || closeButton.hidden) {
+	if (closeButton == nil || zoomButton == nil || content == nil || closeButton.hidden ||
+		(window.styleMask & NSWindowStyleMaskFullScreen) != 0 || closeButton.window != window) {
 		return metrics;
 	}
 	NSRect closeFrame = [closeButton convertRect:closeButton.bounds toView:content];

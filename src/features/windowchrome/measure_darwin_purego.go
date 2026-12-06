@@ -14,6 +14,9 @@ const (
 	zoomButtonKind  = 2
 )
 
+// fullScreenStyle is NSWindowStyleMaskFullScreen.
+const fullScreenStyle = 1 << 14
+
 type point struct{ X, Y float64 }
 
 type size struct{ Width, Height float64 }
@@ -24,7 +27,9 @@ type rectangle struct {
 }
 
 // measure locates the traffic lights in the content view, which covers the
-// whole window when the title bar is transparent. Release builds use this one.
+// whole window when the title bar is transparent. In full screen the controls
+// move to a separate toolbar window that slides over the page, so they take
+// no room in it. Release builds use this one.
 func measure(pointer unsafe.Pointer) Metrics {
 	window := objc.ID(uintptr(pointer))
 	standardButton := objc.RegisterName("standardWindowButton:")
@@ -32,7 +37,9 @@ func measure(pointer unsafe.Pointer) Metrics {
 	zoomButton := window.Send(standardButton, zoomButtonKind)
 	content := window.Send(objc.RegisterName("contentView"))
 	if closeButton == 0 || zoomButton == 0 || content == 0 ||
-		objc.Send[bool](closeButton, objc.RegisterName("isHidden")) {
+		objc.Send[bool](closeButton, objc.RegisterName("isHidden")) ||
+		objc.Send[uint](window, objc.RegisterName("styleMask"))&fullScreenStyle != 0 ||
+		closeButton.Send(objc.RegisterName("window")) != window {
 		return Metrics{}
 	}
 
