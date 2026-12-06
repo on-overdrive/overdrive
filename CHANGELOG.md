@@ -7,6 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-06
+
+### Added
+
+- The scripts menu lists the SSH connections after the scripts and opens a
+  session on one, with a search field and filters to keep only one kind.
+- The options of Claude Code, Codex and OpenCode list the files of the
+  user's own configuration, such as `CLAUDE.md`, `settings.json` or
+  `config.toml`, and open them in the chosen editor, creating a missing one
+  first.
+- The usage popover tells what the tokens of the window would have cost
+  through the API, by model, cache and speed, and says when some models have
+  no known price. The limit meters read their pace from the same projection.
+- When the run command, a saved script or the worktree hooks fail, the pane
+  offers to ask the default agent for a fix from the script, its exit code
+  and the end of its output, ready to take and run again.
+
+### Fixed
+
+- On macOS, full screen no longer pushes the workspace off the screen, leaving
+  only the title bar at the bottom.
+- A project folder shows the status of an agent started by hand in one of its
+  shells, where the sidebar showed no sign of it.
+- The buttons drawn over a finished terminal can be clicked.
+
 ## [0.8.0] - 2026-12-05
 
 ### Added
@@ -541,7 +566,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Installers for macOS, Linux and Windows, and updates from within the
   application that never interrupt a running session.
 
-[Unreleased]: https://github.com/on-overdrive/overdrive/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/on-overdrive/overdrive/compare/v0.8.1...HEAD
+[0.8.1]: https://github.com/on-overdrive/overdrive/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/on-overdrive/overdrive/compare/v0.7.1...v0.8.0
 [0.7.1]: https://github.com/on-overdrive/overdrive/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/on-overdrive/overdrive/compare/v0.6.1...v0.7.0
