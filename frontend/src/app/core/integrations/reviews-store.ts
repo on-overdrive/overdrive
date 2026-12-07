@@ -1,5 +1,6 @@
 import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
-import type { Task } from '@backend/domain';
+import { Browser } from '@wailsio/runtime';
+import type { BuildFinishedEvent, Task } from '@backend/domain';
 import {
   Service as ReviewsService,
   type Configuration,
@@ -8,15 +9,26 @@ import {
   type PullRequestRequest,
   type Review,
 } from '@backend/features/reviews';
+import { ToastStore } from '@core/notifications/toast-store';
 import { inDesktopHost } from '@core/runtime/desktop-host';
+import { onRuntimeEvent } from '@core/runtime/runtime-events';
 import { ProjectsStore } from '@core/workspace/projects-store';
 import { TasksStore } from '@core/workspace/tasks-store';
+import { I18nStore } from '@shared/i18n/i18n-store';
 
 /** A service Overdrive reads pull requests or builds from. */
 export type ReviewService = 'github' | 'gitea' | 'jenkins';
 
 /** Pause between two readings of every branch, to stay far from rate limits. */
 const REFRESH_INTERVAL_MILLISECONDS = 120_000;
+
+/** What a toast says of a build that ended, by its state. */
+const BUILD_RESULT_MESSAGES: Record<string, string> = {
+  passing: 'Build of {task} passed',
+  failing: 'Build of {task} failed',
+  unstable: 'Build of {task} is unstable',
+  aborted: 'Build of {task} was aborted',
+};
 
 /** Branches read at the same time, so a long list does not flood a server. */
 const PARALLEL_READINGS = 3;
@@ -42,6 +54,8 @@ const EMPTY_CONFIGURATION: Configuration = {
 export class ReviewsStore {
   private readonly tasks = inject(TasksStore);
   private readonly projects = inject(ProjectsStore);
+  private readonly toasts = inject(ToastStore);
+  private readonly i18n = inject(I18nStore);
 
   readonly configuration = signal<Configuration>(EMPTY_CONFIGURATION);
   /** The latest review of each task, by task ID. */
@@ -76,6 +90,7 @@ export class ReviewsStore {
     if (!inDesktopHost()) {
       return;
     }
+    onRuntimeEvent<BuildFinishedEvent>('build:finished', (event) => this.announceBuild(event));
     // The task on screen is read as soon as it is chosen.
     const selected = computed(() => {
       const task = this.tasks.selectedTask();
@@ -175,6 +190,7 @@ export class ReviewsStore {
     this.loading.update((loading) => new Set(loading).add(task.id));
     try {
       const review = await ReviewsService.Review({
+        taskId: task.id,
         projectId: task.projectId,
         worktreePath: task.worktreePath,
         branch: task.branch,
@@ -217,6 +233,20 @@ export class ReviewsStore {
       pullRequestNumber: open ? pullRequest.number : 0,
     });
     await this.load(task);
+  }
+
+  /** Tells that a build of a task ended, with a link to it. */
+  private announceBuild(event: BuildFinishedEvent): void {
+    const task = this.tasks.tasks().find((candidate) => candidate.id === event.taskId);
+    const message = BUILD_RESULT_MESSAGES[event.status] ?? 'Build of {task} finished';
+    const action = event.url
+      ? { label: 'Open', run: () => void Browser.OpenURL(event.url) }
+      : undefined;
+    this.toasts.show(
+      this.i18n.t(message, { task: task?.title ?? event.branch }),
+      event.status === 'passing' ? 'success' : 'error',
+      action,
+    );
   }
 
   /** Reads the branches of tasks, a few at a time. */

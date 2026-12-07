@@ -76,6 +76,9 @@ type Review struct {
 
 // ReviewRequest names the branch of a workspace.
 type ReviewRequest struct {
+	// TaskID names the task of the workspace, to tell when one of its builds
+	// ends; empty to only read.
+	TaskID       string `json:"taskId,omitempty"`
 	ProjectID    string `json:"projectId"`
 	WorktreePath string `json:"worktreePath"`
 	Branch       string `json:"branch"`

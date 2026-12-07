@@ -148,7 +148,7 @@ type settingsDocument struct {
 
 // hookSettings declares the Claude Code hooks that report the state of the
 // agent (a prompt was sent, a tool runs, input is needed, the turn ended)
-// and the status line command reporting context and plan usage. The status
+// and the subagents it runs, and the status line command reporting context and plan usage. The status
 // line command still shows the user's own status line. The tools of the MCP
 // servers of Overdrive need no permission from Claude Code: Overdrive asks
 // the user itself before they act.
@@ -163,6 +163,8 @@ func hookSettings(hookExecutable string, mcpServers []agents.MCPServer) string {
 			"PreToolUse":       matcherFor(agents.HookEventToolStarted),
 			"Notification":     matcherFor(agents.HookEventNeedsInput),
 			"Stop":             matcherFor(agents.HookEventTurnCompleted),
+			"SubagentStart":    matcherFor(agents.HookEventSubagentStarted),
+			"SubagentStop":     matcherFor(agents.HookEventSubagentFinished),
 			// Once a question is answered, the agent works again.
 			"PostToolUse": {{Matcher: questionTools, Hooks: matcherFor(agents.HookEventToolFinished)[0].Hooks}},
 		},

@@ -30,6 +30,8 @@ const (
 	EventSSHAccessDecided         = "ssh:access-decided"
 	EventSSHTunnelsChanged        = "ssh:tunnels-changed"
 	EventStayAwakeChanged         = "stayawake:changed"
+	EventBuildFinished            = "build:finished"
+	EventSubagentsChanged         = "subagents:changed"
 )
 
 // TerminalOutputEvent carries a chunk of terminal output encoded in base64,
@@ -202,3 +204,21 @@ type SSHTunnelsChangedEvent struct{}
 // StayAwakeChangedEvent tells that the computer started or stopped staying
 // awake, or that its options or countdown to sleep changed.
 type StayAwakeChangedEvent struct{}
+
+// BuildFinishedEvent tells that a build of the branch of a task ended: it
+// was seen running, then with a result.
+type BuildFinishedEvent struct {
+	TaskID string `json:"taskId"`
+	Branch string `json:"branch"`
+	// Name is the name of the build, such as a Jenkins job or GitHub checks.
+	Name string `json:"name"`
+	// Status is passing, failing, unstable or aborted.
+	Status string `json:"status"`
+	URL    string `json:"url"`
+}
+
+// SubagentsChangedEvent tells how many subagents the agents of a task run.
+type SubagentsChangedEvent struct {
+	TaskID string `json:"taskId"`
+	Count  int    `json:"count"`
+}

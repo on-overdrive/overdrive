@@ -33,12 +33,14 @@ const (
 
 // Hook event names, the same as those the agents feature declares.
 const (
-	hookEventPromptSubmitted = "promptSubmitted"
-	hookEventToolStarted     = "toolStarted"
-	hookEventToolFinished    = "toolFinished"
-	hookEventNeedsInput      = "needsInput"
-	hookEventTurnCompleted   = "turnCompleted"
-	hookEventSessionStarted  = "sessionStarted"
+	hookEventPromptSubmitted  = "promptSubmitted"
+	hookEventToolStarted      = "toolStarted"
+	hookEventToolFinished     = "toolFinished"
+	hookEventNeedsInput       = "needsInput"
+	hookEventTurnCompleted    = "turnCompleted"
+	hookEventSessionStarted   = "sessionStarted"
+	hookEventSubagentStarted  = "subagentStarted"
+	hookEventSubagentFinished = "subagentFinished"
 	// HookEventStatusLine reports context and plan usage, not a status.
 	HookEventStatusLine = "statusLine"
 )
@@ -54,11 +56,12 @@ type HookReport struct {
 // HookListener receives the events agent hooks report over HTTP on the
 // loopback interface, authenticated by a random token.
 type HookListener struct {
-	sink     StatusSink
-	usage    UsageSink
-	token    string
-	listener net.Listener
-	server   *http.Server
+	sink      StatusSink
+	usage     UsageSink
+	subagents *SubagentTracker
+	token     string
+	listener  net.Listener
+	server    *http.Server
 	// address is the one to listen on again, empty for any free port.
 	address        string
 	spoolDirectory string
@@ -82,6 +85,11 @@ func (listener *HookListener) SetSink(sink StatusSink) {
 // SetUsageSink sets the receiver of the status line reports.
 func (listener *HookListener) SetUsageSink(usage UsageSink) {
 	listener.usage = usage
+}
+
+// SetSubagentTracker sets the counter of the subagents of each task.
+func (listener *HookListener) SetSubagentTracker(subagents *SubagentTracker) {
+	listener.subagents = subagents
 }
 
 // Start listens on a free loopback port, or on the one taken over.
@@ -157,6 +165,9 @@ func (listener *HookListener) dispatch(report HookReport) {
 		if listener.usage != nil && len(report.Payload) > 0 {
 			listener.usage.RecordStatusLine(report.TaskID, report.AgentID, report.Payload)
 		}
+		return
+	}
+	if listener.subagents != nil && listener.subagents.Observe(report) {
 		return
 	}
 	if identifier := sessionIdentifierOf(report.Payload); identifier != "" {

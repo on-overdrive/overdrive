@@ -6,6 +6,8 @@ import (
 	"reflect"
 	"runtime"
 	"testing"
+
+	"github.com/overdrive-app/overdrive/src/domain"
 )
 
 func TestDetect(t *testing.T) {
@@ -63,11 +65,25 @@ func (fakeInterpreters) Command(interpreter string, name string, content string)
 	return []string{interpreter, name}, nil
 }
 
-type recordingTerminals struct{ started []Terminal }
+type recordingTerminals struct {
+	started []Terminal
+	written []string
+}
 
 func (terminals *recordingTerminals) StartRun(terminal Terminal) error {
 	terminals.started = append(terminals.started, terminal)
 	return nil
+}
+
+func (terminals *recordingTerminals) Write(terminalID string, data string) error {
+	terminals.written = append(terminals.written, terminalID+":"+data)
+	return nil
+}
+
+type recordingFailures struct{ published []domain.ScriptFailedEvent }
+
+func (failures *recordingFailures) PublishScriptFailure(failure domain.ScriptFailedEvent) {
+	failures.published = append(failures.published, failure)
 }
 
 func TestConfigurationSuggestsFromTheRepository(t *testing.T) {
@@ -75,7 +91,7 @@ func TestConfigurationSuggestsFromTheRepository(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(repository, "go.mod"), []byte("module example"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	service := NewService(memorySettings{}, fixedProjects{repository}, fakeInterpreters{}, &recordingTerminals{})
+	service := NewService(memorySettings{}, fixedProjects{repository}, fakeInterpreters{}, &recordingTerminals{}, &recordingFailures{})
 	configuration, err := service.Configuration("project", "")
 	if err != nil {
 		t.Fatal(err)
@@ -87,7 +103,7 @@ func TestConfigurationSuggestsFromTheRepository(t *testing.T) {
 
 func TestRunRefusesAProjectWithoutCommand(t *testing.T) {
 	terminals := &recordingTerminals{}
-	service := NewService(memorySettings{}, fixedProjects{}, fakeInterpreters{}, terminals)
+	service := NewService(memorySettings{}, fixedProjects{}, fakeInterpreters{}, terminals, &recordingFailures{})
 	if err := service.Run(RunRequest{ProjectID: "project", WorkspaceDirectory: t.TempDir()}); err == nil {
 		t.Fatal("Run() started a project without a command")
 	}
@@ -113,7 +129,7 @@ func TestRunStartsTheSavedCommand(t *testing.T) {
 	for _, testCase := range cases {
 		t.Run(testCase.name, func(t *testing.T) {
 			terminals := &recordingTerminals{}
-			service := NewService(memorySettings{}, fixedProjects{}, fakeInterpreters{}, terminals)
+			service := NewService(memorySettings{}, fixedProjects{}, fakeInterpreters{}, terminals, &recordingFailures{})
 			if err := service.Save(Configuration{ProjectID: "project", Command: " npm run dev ", Interpreter: testCase.interpreter}); err != nil {
 				t.Fatal(err)
 			}
@@ -123,6 +139,47 @@ func TestRunStartsTheSavedCommand(t *testing.T) {
 			started := terminals.started[0]
 			if started.WorkingDirectory != workspace || started.TaskID != "task" || !testCase.want(started.Command) {
 				t.Errorf("started %+v", started)
+			}
+		})
+	}
+}
+
+func TestObserveExitReportsOnlyTheRunsThatFailed(t *testing.T) {
+	cases := []struct {
+		name     string
+		stop     bool
+		exitCode int
+		want     bool
+	}{
+		{"error", false, 1, true},
+		{"success", false, 0, false},
+		{"closed by the application", false, killedExitCode, false},
+		{"interrupted", false, interruptedExitCode, false},
+		{"stopped by the user", true, 1, false},
+	}
+	for _, testCase := range cases {
+		t.Run(testCase.name, func(t *testing.T) {
+			failures := &recordingFailures{}
+			terminals := &recordingTerminals{}
+			service := NewService(memorySettings{}, fixedProjects{}, fakeInterpreters{}, terminals, failures)
+			if err := service.Save(Configuration{ProjectID: "project", Command: "npm run dev"}); err != nil {
+				t.Fatal(err)
+			}
+			if err := service.Run(RunRequest{ProjectID: "project", TaskID: "task", TerminalID: "terminal", WorkspaceDirectory: t.TempDir()}); err != nil {
+				t.Fatal(err)
+			}
+			if testCase.stop {
+				if err := service.Stop("terminal"); err != nil {
+					t.Fatal(err)
+				}
+			}
+			service.ObserveExit("terminal", "task", testCase.exitCode)
+			service.ObserveExit("other terminal", "task", 1)
+			if reported := len(failures.published) == 1; reported != testCase.want {
+				t.Fatalf("failures = %+v, want reported %v", failures.published, testCase.want)
+			}
+			if testCase.want && (failures.published[0].TaskID != "task" || failures.published[0].ExitCode != testCase.exitCode) {
+				t.Errorf("failure = %+v", failures.published[0])
 			}
 		})
 	}

@@ -4,7 +4,9 @@ import (
 	"os"
 	"runtime"
 	"strings"
+	"sync"
 
+	"github.com/overdrive-app/overdrive/src/domain"
 	"github.com/overdrive-app/overdrive/src/shared/executablelookup"
 	"github.com/overdrive-app/overdrive/src/shared/failures"
 )
@@ -19,17 +21,46 @@ const (
 // runTerminalTitle is the title of the terminal and the tab of a run.
 const runTerminalTitle = "Run"
 
+// Exit codes of a run that did not fail: closed by the application, or
+// interrupted with Ctrl+C.
+const (
+	killedExitCode      = -1
+	interruptedExitCode = 130
+)
+
+// interrupt is the character Ctrl+C sends to a terminal.
+const interrupt = "\x03"
+
+// activeRun is a run whose process has not ended yet.
+type activeRun struct {
+	taskID string
+	// stopped tells that the user stopped it: whatever its exit code, it did
+	// not fail.
+	stopped bool
+}
+
 // Service lets the frontend set the run command of a project and run it.
 type Service struct {
 	settings     Settings
 	projects     Projects
 	interpreters Interpreters
 	terminals    Terminals
+	failures     Failures
+
+	mutex  sync.Mutex
+	active map[string]activeRun
 }
 
 // NewService returns the service of the run commands.
-func NewService(settings Settings, projects Projects, interpreters Interpreters, terminals Terminals) *Service {
-	return &Service{settings: settings, projects: projects, interpreters: interpreters, terminals: terminals}
+func NewService(settings Settings, projects Projects, interpreters Interpreters, terminals Terminals, failures Failures) *Service {
+	return &Service{
+		settings:     settings,
+		projects:     projects,
+		interpreters: interpreters,
+		terminals:    terminals,
+		failures:     failures,
+		active:       map[string]activeRun{},
+	}
 }
 
 // Configuration returns how the project runs, with a command guessed from
@@ -81,13 +112,55 @@ func (service *Service) Run(request RunRequest) error {
 	if err != nil {
 		return err
 	}
-	return service.terminals.StartRun(Terminal{
+	service.mutex.Lock()
+	service.active[request.TerminalID] = activeRun{taskID: request.TaskID}
+	service.mutex.Unlock()
+	err = service.terminals.StartRun(Terminal{
 		TerminalID:       request.TerminalID,
 		TaskID:           request.TaskID,
 		Title:            runTerminalTitle,
 		Command:          command,
 		WorkingDirectory: request.WorkspaceDirectory,
 		Environment:      map[string]string{"OVERDRIVE_WORKSPACE_PATH": request.WorkspaceDirectory},
+	})
+	if err != nil {
+		service.mutex.Lock()
+		delete(service.active, request.TerminalID)
+		service.mutex.Unlock()
+	}
+	return err
+}
+
+// Stop interrupts a run as Ctrl+C would, keeping its output on screen; the
+// run then ends without failing.
+func (service *Service) Stop(terminalID string) error {
+	service.mutex.Lock()
+	if run, found := service.active[terminalID]; found {
+		run.stopped = true
+		service.active[terminalID] = run
+	}
+	service.mutex.Unlock()
+	return service.terminals.Write(terminalID, interrupt)
+}
+
+// ObserveOutput ignores the output of terminals.
+func (service *Service) ObserveOutput(string, string, []byte) {}
+
+// ObserveExit reports a run that ended with an error, unless the user or the
+// application stopped it.
+func (service *Service) ObserveExit(terminalID string, _ string, exitCode int) {
+	service.mutex.Lock()
+	run, isRun := service.active[terminalID]
+	delete(service.active, terminalID)
+	service.mutex.Unlock()
+	if !isRun || run.stopped || exitCode == 0 || exitCode == killedExitCode || exitCode == interruptedExitCode {
+		return
+	}
+	service.failures.PublishScriptFailure(domain.ScriptFailedEvent{
+		TerminalID: terminalID,
+		TaskID:     run.taskID,
+		Name:       runTerminalTitle,
+		ExitCode:   exitCode,
 	})
 }
 

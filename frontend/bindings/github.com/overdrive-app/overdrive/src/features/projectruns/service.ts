@@ -23,6 +23,21 @@ export function Configuration(projectID: string, workspaceDirectory: string): $C
 }
 
 /**
+ * ObserveExit reports a run that ended with an error, unless the user or the
+ * application stopped it.
+ */
+export function ObserveExit(terminalID: string, $1: string, exitCode: number): $CancellablePromise<void> {
+    return $Call.ByID(4102603031, terminalID, $1, exitCode);
+}
+
+/**
+ * ObserveOutput ignores the output of terminals.
+ */
+export function ObserveOutput($0: string, $1: string, $2: string | null): $CancellablePromise<void> {
+    return $Call.ByID(4047448890, $0, $1, $2);
+}
+
+/**
  * Run starts the run command of the project in a new terminal of the
  * workspace.
  */
@@ -36,4 +51,12 @@ export function Run(request: $models.RunRequest): $CancellablePromise<void> {
  */
 export function Save(configuration: $models.Configuration): $CancellablePromise<void> {
     return $Call.ByID(4172964704, configuration);
+}
+
+/**
+ * Stop interrupts a run as Ctrl+C would, keeping its output on screen; the
+ * run then ends without failing.
+ */
+export function Stop(terminalID: string): $CancellablePromise<void> {
+    return $Call.ByID(931477005, terminalID);
 }

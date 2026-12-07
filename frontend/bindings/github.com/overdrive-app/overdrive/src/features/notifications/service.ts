@@ -66,6 +66,13 @@ export function Sounds(): $CancellablePromise<$models.Sounds> {
 }
 
 /**
+ * Subagents returns the number of subagents at work, by task.
+ */
+export function Subagents(): $CancellablePromise<{ [_ in string]?: number } | null> {
+    return $Call.ByID(2698357624);
+}
+
+/**
  * SystemState reports whether the system lets the notifications through.
  */
 export function SystemState(): $CancellablePromise<$models.SystemState> {

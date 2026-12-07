@@ -29,6 +29,10 @@ const (
 	HookEventNeedsInput     = "needsInput"
 	HookEventTurnCompleted  = "turnCompleted"
 	HookEventSessionStarted = "sessionStarted"
+	// HookEventSubagentStarted and HookEventSubagentFinished report a
+	// subagent of the agent starting and ending.
+	HookEventSubagentStarted  = "subagentStarted"
+	HookEventSubagentFinished = "subagentFinished"
 	// HookEventStatusLine carries the status line JSON of Claude Code: the
 	// context window and the plan limits.
 	HookEventStatusLine = "statusLine"

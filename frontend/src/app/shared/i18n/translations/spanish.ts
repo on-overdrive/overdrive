@@ -932,4 +932,11 @@ export const SPANISH: Record<string, string> = {
   'Ask {agent} to fix it': 'Pedir a {agent} que lo corrija',
   'The script failed when I ran it: find why from its output and fix it.':
     'El script falló al ejecutarlo: averigua por qué a partir de su salida y corrígelo.',
+  'The project is running': 'El proyecto se está ejecutando',
+  '{count} subagents at work': '{count} subagentes trabajando',
+  'Build of {task} passed': 'La compilación de {task} pasó',
+  'Build of {task} failed': 'La compilación de {task} falló',
+  'Build of {task} is unstable': 'La compilación de {task} es inestable',
+  'Build of {task} was aborted': 'La compilación de {task} se canceló',
+  'Build of {task} finished': 'La compilación de {task} terminó',
 };

@@ -319,6 +319,11 @@ export interface ReviewPrompt {
  * ReviewRequest names the branch of a workspace.
  */
 export interface ReviewRequest {
+    /**
+     * TaskID names the task of the workspace, to tell when one of its builds
+     * ends; empty to only read.
+     */
+    "taskId"?: string;
     "projectId": string;
     "worktreePath": string;
     "branch": string;

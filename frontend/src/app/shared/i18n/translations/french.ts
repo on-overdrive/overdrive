@@ -1006,4 +1006,11 @@ export const FRENCH: Record<string, string> = {
   'Ask {agent} to fix it': 'Demander à {agent} de corriger',
   'The script failed when I ran it: find why from its output and fix it.':
     'Le script a échoué quand je l’ai lancé : trouve pourquoi à partir de sa sortie et corrige-le.',
+  'The project is running': 'Le projet est en cours d’exécution',
+  '{count} subagents at work': '{count} sous-agents au travail',
+  'Build of {task} passed': 'Le build de {task} a réussi',
+  'Build of {task} failed': 'Le build de {task} a échoué',
+  'Build of {task} is unstable': 'Le build de {task} est instable',
+  'Build of {task} was aborted': 'Le build de {task} a été interrompu',
+  'Build of {task} finished': 'Le build de {task} est terminé',
 };

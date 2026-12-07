@@ -19,6 +19,11 @@ export const AgentStatusChanged = "agent:status-changed";
 export const BabysitterChanged = "babysitter:changed";
 
 /**
+ * Name of the custom event "build:finished".
+ */
+export const BuildFinished = "build:finished";
+
+/**
  * Name of the custom event "diff:changed".
  */
 export const DiffChanged = "diff:changed";
@@ -92,6 +97,11 @@ export const SshTunnelsChanged = "ssh:tunnels-changed";
  * Name of the custom event "stayawake:changed".
  */
 export const StayawakeChanged = "stayawake:changed";
+
+/**
+ * Name of the custom event "subagents:changed".
+ */
+export const SubagentsChanged = "subagents:changed";
 
 /**
  * Name of the custom event "task:changed".

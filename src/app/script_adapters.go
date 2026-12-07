@@ -43,6 +43,10 @@ func (adapter runTerminals) StartRun(terminal projectruns.Terminal) error {
 	return err
 }
 
+func (adapter runTerminals) Write(terminalID string, data string) error {
+	return adapter.manager.Write(terminalID, data)
+}
+
 // scriptFailures publishes failed scripts on the bus, for the frontend and
 // the notifications.
 type scriptFailures struct {

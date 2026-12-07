@@ -94,6 +94,11 @@ func (notifier *Notifier) Subscribe(bus *eventbus.Bus) {
 			notifier.announceSSHAccessRequest(request)
 		}
 	})
+	bus.Subscribe(domain.EventBuildFinished, func(event eventbus.Event) {
+		if finished, ok := event.Payload.(domain.BuildFinishedEvent); ok {
+			notifier.announceBuildFinished(finished)
+		}
+	})
 	bus.Subscribe(domain.EventPullRequestChanged, func(event eventbus.Event) {
 		if change, ok := event.Payload.(domain.PullRequestChangedEvent); ok {
 			notifier.announcePullRequestChange(change)
@@ -227,6 +232,53 @@ func (notifier *Notifier) announcePullRequestChange(change domain.PullRequestCha
 		Body:  change.Body,
 		Data:  map[string]interface{}{notificationPullRequest: change.URL},
 	})
+}
+
+// buildResults says how a build ended, in a notification title.
+var buildResults = map[string]string{
+	"passing":  "Build passed",
+	"failing":  "Build failed",
+	"unstable": "Build unstable",
+	"aborted":  "Build aborted",
+}
+
+// announceBuildFinished notifies a build of a task that ended, unless the
+// user looks at the task.
+func (notifier *Notifier) announceBuildFinished(finished domain.BuildFinishedEvent) {
+	if !notifier.Enabled() {
+		return
+	}
+	notifier.mutex.Lock()
+	native := notifier.native
+	lookingAtIt := notifier.windowFocused && notifier.viewedTaskID == finished.TaskID
+	notifier.mutex.Unlock()
+	if native == nil || lookingAtIt {
+		return
+	}
+	if allowed, err := native.CheckNotificationAuthorization(); err != nil || !allowed {
+		return
+	}
+	moment := momentFailure
+	if finished.Status == "passing" {
+		moment = momentFinished
+	}
+	body := finished.Branch
+	if finished.Name != "" {
+		body = finished.Name + " · " + finished.Branch
+	}
+	notifier.sendWithSound(native, moment, notifications.NotificationOptions{
+		ID:    "build-" + finished.TaskID + "-" + finished.Name,
+		Title: buildTitle(finished.Status),
+		Body:  body,
+		Data:  map[string]interface{}{notificationTaskData: finished.TaskID},
+	})
+}
+
+func buildTitle(status string) string {
+	if title, found := buildResults[status]; found {
+		return title
+	}
+	return "Build finished"
 }
 
 func messageFor(status domain.TaskStatus) string {

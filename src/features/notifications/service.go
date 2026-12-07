@@ -3,12 +3,18 @@ package notifications
 // Service lets the frontend tell what the user looks at and change the
 // notification preference.
 type Service struct {
-	notifier *Notifier
+	notifier  *Notifier
+	subagents *SubagentTracker
 }
 
 // NewService returns the notifications service.
-func NewService(notifier *Notifier) *Service {
-	return &Service{notifier: notifier}
+func NewService(notifier *Notifier, subagents *SubagentTracker) *Service {
+	return &Service{notifier: notifier, subagents: subagents}
+}
+
+// Subagents returns the number of subagents at work, by task.
+func (service *Service) Subagents() map[string]int {
+	return service.subagents.Counts()
 }
 
 // SetAttention records the task on screen and whether the window has the

@@ -35,4 +35,6 @@ func init() {
 	application.RegisterEvent[domain.SSHTunnelsChangedEvent](domain.EventSSHTunnelsChanged)
 	application.RegisterEvent[domain.BabysitterChangedEvent](domain.EventBabysitterChanged)
 	application.RegisterEvent[domain.StayAwakeChangedEvent](domain.EventStayAwakeChanged)
+	application.RegisterEvent[domain.BuildFinishedEvent](domain.EventBuildFinished)
+	application.RegisterEvent[domain.SubagentsChangedEvent](domain.EventSubagentsChanged)
 }

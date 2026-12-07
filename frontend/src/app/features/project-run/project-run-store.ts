@@ -1,14 +1,10 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { TerminalRole, type Task } from '@backend/domain';
 import { Service as ProjectRunsService } from '@backend/features/projectruns';
-import { Service as TerminalService } from '@backend/features/terminals';
 import { ToastStore } from '@core/notifications/toast-store';
 import { paneNode } from '@features/layout/layout-operations';
 import { LayoutsStore } from '@features/layout/layouts-store';
 import { TerminalStatesStore } from '@features/layout/terminal-states-store';
-
-/** The character Ctrl+C sends to a terminal. */
-const INTERRUPT = '\x03';
 
 /** The title of the tab a project runs in. */
 const RUN_TAB_TITLE = 'Run';
@@ -103,7 +99,7 @@ export class ProjectRunStore {
     }
   }
 
-  /** Interrupts the run as Ctrl+C would, keeping its output on screen. */
+  /** Interrupts the run as Ctrl+C would, keeping its output on screen; it then did not fail. */
   async stop(taskId: string): Promise<void> {
     const terminalId = this.terminalOf(taskId);
     if (!terminalId) {
@@ -111,7 +107,7 @@ export class ProjectRunStore {
     }
     this.markInterrupted(terminalId, true);
     try {
-      await TerminalService.Write(terminalId, INTERRUPT);
+      await ProjectRunsService.Stop(terminalId);
     } catch (error) {
       this.toasts.showFailure(error);
     }

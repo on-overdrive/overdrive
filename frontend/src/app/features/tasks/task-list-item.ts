@@ -3,6 +3,9 @@ import { TaskStatus, type Task } from '@backend/domain';
 import { AgentsStore } from '@core/workspace/agents-store';
 import { BranchGroupsStore } from '@core/workspace/branch-groups-store';
 import { ReviewsStore } from '@core/integrations/reviews-store';
+import { SubagentsStore } from '@core/workspace/subagents-store';
+import { ProjectRunStore } from '@features/project-run/project-run-store';
+import { Icon } from '@shared/icon';
 import { BranchGroupBadge } from '@shared/branch-group-badge';
 import { ReviewIndicator } from '@shared/review-indicator';
 import { StatusDot } from '@shared/status-dot';
@@ -13,7 +16,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
 /** A task in the sidebar: title, branch, agent and, on the right, status. A double click renames it. */
 @Component({
   selector: 'app-task-list-item',
-  imports: [TranslatePipe, StatusDot, Autofocus, BranchGroupBadge, ReviewIndicator],
+  imports: [TranslatePipe, Icon, StatusDot, Autofocus, BranchGroupBadge, ReviewIndicator],
   template: `
     @if (editing()) {
       <div class="row">
@@ -57,6 +60,23 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
             <app-review-indicator [review]="reviews.reviewOf(task().id)" />
           </span>
         </span>
+        @if (projectRunning()) {
+          <app-icon
+            class="project-running"
+            name="play"
+            [size]="12"
+            [title]="'The project is running' | t"
+          />
+        }
+        @if (subagents() > 0) {
+          <span
+            class="subagents"
+            [title]="'{count} subagents at work' | t: { count: subagents() }"
+            [attr.aria-label]="'{count} subagents at work' | t: { count: subagents() }"
+          >
+            <app-icon name="agent" [size]="10" />{{ subagents() }}
+          </span>
+        }
         <app-status-dot [status]="task().status" [label]="statusLabel()" />
       </button>
     }
@@ -81,8 +101,41 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
     button.selected {
       background: var(--color-selection);
     }
-    app-status-dot {
+    app-status-dot,
+    .project-running,
+    .subagents {
       align-self: center;
+    }
+    .project-running {
+      flex: none;
+      color: var(--color-status-running);
+      animation: pulse 1.6s ease-in-out infinite;
+    }
+    .subagents {
+      display: inline-flex;
+      flex: none;
+      align-items: center;
+      gap: 2px;
+      min-width: 18px;
+      height: 16px;
+      padding: 0 var(--space-2);
+      border-radius: 8px;
+      background: color-mix(in srgb, var(--color-status-running) 18%, transparent);
+      color: var(--color-status-running);
+      font-size: var(--text-xs);
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      line-height: 1;
+    }
+    @keyframes pulse {
+      50% {
+        opacity: 0.4;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .project-running {
+        animation: none;
+      }
     }
     input {
       flex: 1;
@@ -133,6 +186,11 @@ export class TaskListItem {
   protected readonly agents = inject(AgentsStore);
   protected readonly groups = inject(BranchGroupsStore);
   protected readonly reviews = inject(ReviewsStore);
+  private readonly projectRuns = inject(ProjectRunStore);
+  private readonly subagentCounts = inject(SubagentsStore);
+  /** Whether the run command of the project runs in this workspace. */
+  protected readonly projectRunning = computed(() => this.projectRuns.running(this.task().id));
+  protected readonly subagents = computed(() => this.subagentCounts.countOf(this.task().id));
   protected readonly group = computed(() => this.groups.linkedGroupOf(this.task()));
   protected readonly otherProjects = computed(() =>
     (this.group()?.members ?? [])

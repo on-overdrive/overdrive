@@ -895,4 +895,11 @@ export const CHINESE: Record<string, string> = {
   'Ask {agent} to fix it': '让 {agent} 修复',
   'The script failed when I ran it: find why from its output and fix it.':
     '我运行这个脚本时失败了：请根据它的输出找出原因并修复它。',
+  'The project is running': '项目正在运行',
+  '{count} subagents at work': '{count} 个子代理正在工作',
+  'Build of {task} passed': '{task} 的构建已通过',
+  'Build of {task} failed': '{task} 的构建失败',
+  'Build of {task} is unstable': '{task} 的构建不稳定',
+  'Build of {task} was aborted': '{task} 的构建已中止',
+  'Build of {task} finished': '{task} 的构建已完成',
 };

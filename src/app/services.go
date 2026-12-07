@@ -153,6 +153,8 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 	hookListener.SetSpoolDirectory(paths.HookSpoolDirectory())
 	activityDetector := notifications.NewActivityDetector(nil)
 	notifier := notifications.NewNotifier(settingsRepository, bus)
+	subagentTracker := notifications.NewSubagentTracker(bus)
+	hookListener.SetSubagentTracker(subagentTracker)
 
 	jiraService := jira.NewService(settingsRepository, secrets.NewStore(paths.Root))
 	sshRepository := sshconnections.NewRepository(connection)
@@ -208,6 +210,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 	)
 	terminalManager.AddObserver(scriptService)
 	notifier.Subscribe(bus)
+	subagentTracker.Subscribe(bus)
 	changeWatcher := diffs.NewChangeWatcher(bus)
 
 	themeRegistry := themes.NewRegistry(paths.ThemesDirectory(), bus)
@@ -248,7 +251,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		Sessions:      sessions.NewService(sessionRepository),
 		Contexts:      contexts.NewService(profileRepository, taskContextRepository),
 		Layouts:       layouts.NewService(layoutRepository),
-		Notifications: notifications.NewService(notifier),
+		Notifications: notifications.NewService(notifier, subagentTracker),
 		Diffs:         diffs.NewService(changeWatcher),
 		SourceControl: sourcecontrol.NewService(settingsRepository),
 		Themes:        themes.NewService(themeRegistry),
@@ -261,6 +264,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 			assistantProjects{repository: projectRepository},
 			hookInterpreters{runtimeDirectory: paths.RuntimeDirectory()},
 			runTerminals{manager: terminalManager},
+			scriptFailures{publisher: bus},
 		),
 		Editors: editors.NewService(),
 		Ports:   ports.NewService(),
@@ -296,6 +300,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		settingsRepository,
 		bus,
 	)
+	terminalManager.AddObserver(featureServices.ProjectRuns)
 	updates.OnRestart(featureServices.Updates, featureServices.restartingForUpdate.Store)
 	updates.UseSessionSurvival(featureServices.Updates, terminalManager.SurvivesRestart)
 	featureServices.WindowChrome = windowchrome.NewService(featureServices.nativeWindow)

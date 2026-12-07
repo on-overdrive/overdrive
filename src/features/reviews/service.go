@@ -7,6 +7,7 @@ import (
 	"os"
 	"strings"
 
+	"github.com/overdrive-app/overdrive/src/domain"
 	"github.com/overdrive-app/overdrive/src/shared/eventbus"
 	"github.com/overdrive-app/overdrive/src/shared/failures"
 	"github.com/overdrive-app/overdrive/src/shared/gitcommand"
@@ -29,6 +30,8 @@ type Service struct {
 	client    *http.Client
 	publisher eventbus.Publisher
 	watcher   *boardWatcher
+	// builds tells when a build of a task ends.
+	builds *buildFinishWatch
 	// jenkinsJobs keeps the jobs of the Jenkins server, to detect the job of
 	// each project.
 	jenkinsJobs *jenkinsJobList
@@ -45,6 +48,7 @@ func NewService(settings SettingsStore, secrets SecretStore, projects ProjectLis
 		client:    &http.Client{},
 		publisher: publisher,
 		watcher:   newBoardWatcher(),
+		builds:    newBuildFinishWatch(),
 
 		jenkinsJobs: &jenkinsJobList{},
 		environment: os.Getenv,
@@ -239,6 +243,11 @@ func (service *Service) Review(request ReviewRequest) (Review, error) {
 			if build != nil {
 				review.Builds = append(review.Builds, *build)
 			}
+		}
+	}
+	if request.TaskID != "" && service.publisher != nil {
+		for _, finished := range service.builds.observe(request.TaskID, request.Branch, review.Builds) {
+			service.publisher.Publish(domain.EventBuildFinished, finished)
 		}
 	}
 	return review, nil

@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -291,5 +292,32 @@ func TestDetectsTheJenkinsJobAndTurnsItOffPerProject(t *testing.T) {
 	}
 	if err := service.StartBuild(BuildRequest{ProjectID: "api", Branch: "feature"}); err == nil {
 		t.Fatal("a build of a disabled project started")
+	}
+}
+
+func TestBuildFinishWatchTellsTheBuildsThatEnded(t *testing.T) {
+	watch := newBuildFinishWatch()
+	read := func(statuses ...string) []string {
+		builds := []Build{}
+		for index, status := range statuses {
+			builds = append(builds, Build{Provider: "jenkins", Name: string(rune('a' + index)), Status: status})
+		}
+		finished := []string{}
+		for _, event := range watch.observe("task", "feature", builds) {
+			finished = append(finished, event.Name+"="+event.Status)
+		}
+		return finished
+	}
+	if finished := read(BuildRunning, BuildPassing, BuildPending); len(finished) != 0 {
+		t.Fatalf("first reading = %v, want nothing: no build was seen running before", finished)
+	}
+	if finished := read(BuildFailing, BuildPassing, BuildRunning); !reflect.DeepEqual(finished, []string{"a=failing"}) {
+		t.Fatalf("second reading = %v, want a=failing", finished)
+	}
+	if finished := read(BuildFailing, BuildPassing, BuildPassing); !reflect.DeepEqual(finished, []string{"c=passing"}) {
+		t.Fatalf("third reading = %v, want c=passing", finished)
+	}
+	if finished := read(BuildFailing, BuildPassing, BuildPassing); len(finished) != 0 {
+		t.Fatalf("fourth reading = %v, want nothing", finished)
 	}
 }

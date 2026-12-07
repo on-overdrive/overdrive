@@ -81,6 +81,26 @@ export interface BabysitterChangedEvent {
 }
 
 /**
+ * BuildFinishedEvent tells that a build of the branch of a task ended: it
+ * was seen running, then with a result.
+ */
+export interface BuildFinishedEvent {
+    "taskId": string;
+    "branch": string;
+
+    /**
+     * Name is the name of the build, such as a Jenkins job or GitHub checks.
+     */
+    "name": string;
+
+    /**
+     * Status is passing, failing, unstable or aborted.
+     */
+    "status": string;
+    "url": string;
+}
+
+/**
  * ContextProfile is a reusable set of instructions and files given to an
  * agent when a task starts, such as "Code review" or "Frontend".
  */
@@ -435,6 +455,14 @@ export enum SplitDirection {
  * awake, or that its options or countdown to sleep changed.
  */
 export interface StayAwakeChangedEvent {
+}
+
+/**
+ * SubagentsChangedEvent tells how many subagents the agents of a task run.
+ */
+export interface SubagentsChangedEvent {
+    "taskId": string;
+    "count": number;
 }
 
 /**

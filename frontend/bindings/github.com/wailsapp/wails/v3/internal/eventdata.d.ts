@@ -14,6 +14,7 @@ declare module "@wailsio/runtime" {
         interface CustomEvents {
             "agent:status-changed": domain$0.AgentStatusChangedEvent;
             "babysitter:changed": domain$0.BabysitterChangedEvent;
+            "build:finished": domain$0.BuildFinishedEvent;
             "diff:changed": domain$0.DiffChangedEvent;
             "notification:opened": domain$0.NotificationOpenedEvent;
             "notification:sound": domain$0.NotificationSoundEvent;
@@ -29,6 +30,7 @@ declare module "@wailsio/runtime" {
             "ssh:access-requested": domain$0.SSHAccessRequestedEvent;
             "ssh:tunnels-changed": domain$0.SSHTunnelsChangedEvent;
             "stayawake:changed": domain$0.StayAwakeChangedEvent;
+            "subagents:changed": domain$0.SubagentsChangedEvent;
             "task:changed": domain$0.Task;
             "task:removed": domain$0.TaskRemovedEvent;
             "task:status-changed": domain$0.TaskStatusChangedEvent;

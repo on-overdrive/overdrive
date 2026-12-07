@@ -1,5 +1,7 @@
 package projectruns
 
+import "github.com/overdrive-app/overdrive/src/domain"
+
 // Settings keeps the run commands; the settings feature implements it.
 type Settings interface {
 	Get(key string) (string, bool, error)
@@ -21,4 +23,10 @@ type Interpreters interface {
 // it.
 type Terminals interface {
 	StartRun(terminal Terminal) error
+	Write(terminalID string, data string) error
+}
+
+// Failures tells the application that a run ended with an error.
+type Failures interface {
+	PublishScriptFailure(failure domain.ScriptFailedEvent)
 }

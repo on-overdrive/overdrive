@@ -908,4 +908,11 @@ export const ARABIC: Record<string, string> = {
   'Ask {agent} to fix it': 'اطلب من {agent} إصلاحه',
   'The script failed when I ran it: find why from its output and fix it.':
     'فشل البرنامج النصي عندما شغّلته: اعرف السبب من مخرجاته وأصلحه.',
+  'The project is running': 'المشروع قيد التشغيل',
+  '{count} subagents at work': '{count} وكلاء فرعيون يعملون',
+  'Build of {task} passed': 'نجح بناء {task}',
+  'Build of {task} failed': 'فشل بناء {task}',
+  'Build of {task} is unstable': 'بناء {task} غير مستقر',
+  'Build of {task} was aborted': 'أُلغي بناء {task}',
+  'Build of {task} finished': 'انتهى بناء {task}',
 };
