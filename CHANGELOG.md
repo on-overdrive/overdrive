@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-08
+
 ### Added
 
 - Linear: connect a workspace with a personal API key in Settings → Linear,
@@ -625,7 +627,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Installers for macOS, Linux and Windows, and updates from within the
   application that never interrupt a running session.
 
-[Unreleased]: https://github.com/on-overdrive/overdrive/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/on-overdrive/overdrive/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/on-overdrive/overdrive/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/on-overdrive/overdrive/compare/v0.8.1...v0.9.0
 [0.8.1]: https://github.com/on-overdrive/overdrive/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/on-overdrive/overdrive/compare/v0.7.1...v0.8.0
