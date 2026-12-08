@@ -15,6 +15,7 @@ import { PluginStatusItems } from './plugin-status-items';
 import { SSHTunnelsPanel } from './ssh-tunnels-panel';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { Icon } from '@shared/icon';
+import { friendlyModelName } from '@shared/model-names';
 
 /**
  * The bottom line: the task on screen, how many tasks wait for the user and,
@@ -39,7 +40,7 @@ import { Icon } from '@shared/icon';
     }
     <span class="spacer"></span>
     @if (usage()?.model; as model) {
-      <span class="item">{{ model }}</span>
+      <span class="item" [attr.title]="model">{{ modelName(model) }}</span>
     }
     @if (usage()?.effort; as effort) {
       <span class="item separator">·</span>
@@ -197,6 +198,10 @@ export class StatusBar {
   private readonly usageStore = inject(UsageStore);
   private readonly layouts = inject(LayoutsStore);
   private readonly actions = inject(WorkspaceActions);
+
+  protected modelName(model: string): string {
+    return friendlyModelName(model);
+  }
 
   /** One task: go to its agent. Several: list them. */
   protected openAttention(): void {
