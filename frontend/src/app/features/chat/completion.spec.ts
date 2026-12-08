@@ -1,0 +1,82 @@
+import { describe, expect, it } from 'vitest';
+import type { Command } from '@backend/features/conversations';
+import { baseName, findTrigger, folderOf, rankCommands, rankFiles } from './completion';
+
+describe('findTrigger', () => {
+  it('completes a command only at the start of the message', () => {
+    expect(findTrigger('/comp', 5)).toEqual({ kind: 'command', query: 'comp', start: 0 });
+    expect(findTrigger('/', 1)).toEqual({ kind: 'command', query: '', start: 0 });
+    expect(findTrigger('/compact now', 12)).toBeUndefined();
+    expect(findTrigger('see /comp', 9)).toBeUndefined();
+  });
+
+  it('completes a file after an @ that starts a word', () => {
+    expect(findTrigger('read @src/ap', 12)).toEqual({ kind: 'file', query: 'src/ap', start: 5 });
+    expect(findTrigger('@', 1)).toEqual({ kind: 'file', query: '', start: 0 });
+    expect(findTrigger('mail me@home', 12)).toBeUndefined();
+    expect(findTrigger('read @src now', 13)).toBeUndefined();
+  });
+
+  it('reads only the text before the cursor', () => {
+    expect(findTrigger('read @src and more', 9)).toEqual({ kind: 'file', query: 'src', start: 5 });
+  });
+});
+
+describe('rankFiles', () => {
+  const files = [
+    'README.md',
+    'src/',
+    'src/app/',
+    'src/app/chat-view.ts',
+    'src/app/layout.ts',
+    'src/main.ts',
+    'docs/chat.md',
+  ];
+
+  it('shows the top of the worktree without a query', () => {
+    expect(rankFiles(files, '', 10)).toEqual(['README.md', 'src/']);
+  });
+
+  it('prefers names starting with the query, then paths holding it', () => {
+    expect(rankFiles(files, 'chat', 10)).toEqual(['docs/chat.md', 'src/app/chat-view.ts']);
+    expect(rankFiles(files, 'src/app/', 2)).toEqual(['src/app/', 'src/app/layout.ts']);
+    expect(rankFiles(files, 'cv', 10)).toEqual(['src/app/chat-view.ts']);
+    expect(rankFiles(files, 'MAIN', 10)).toEqual(['src/main.ts']);
+  });
+});
+
+describe('rankCommands', () => {
+  const command = (name: string, description = ''): Command => ({
+    name,
+    description,
+    source: 'builtin',
+    argument: '',
+  });
+  const commands = [
+    command('clear'),
+    command('compact', 'Summarize the conversation'),
+    command('frontend:review'),
+    command('review'),
+  ];
+
+  it('ranks names starting with the query first, keeping their order', () => {
+    expect(rankCommands(commands, 'c', 10).map((found) => found.name)).toEqual([
+      'clear',
+      'compact',
+    ]);
+    expect(rankCommands(commands, 'rev', 10).map((found) => found.name)).toEqual([
+      'review',
+      'frontend:review',
+    ]);
+    expect(rankCommands(commands, 'summ', 10).map((found) => found.name)).toEqual(['compact']);
+  });
+});
+
+describe('paths', () => {
+  it('splits a path into its folder and its name', () => {
+    expect(baseName('src/app/main.ts')).toBe('main.ts');
+    expect(baseName('src/app/')).toBe('app/');
+    expect(folderOf('src/app/main.ts')).toBe('src/app/');
+    expect(folderOf('src/')).toBe('');
+  });
+});

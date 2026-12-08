@@ -1022,4 +1022,6 @@ export const CHINESE: Record<string, string> = {
   'Still working…': '仍在工作…',
   '1 subagent running': '1 个子智能体运行中',
   '{count} subagents running': '{count} 个子智能体运行中',
+  Commands: '命令',
+  Files: '文件',
 };

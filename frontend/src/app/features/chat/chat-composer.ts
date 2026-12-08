@@ -1,10 +1,23 @@
 import { Component, ElementRef, inject, input, output, signal, viewChild } from '@angular/core';
+import { Service as ConversationsService, type Command } from '@backend/features/conversations';
 import { Dialogs } from '@wailsio/runtime';
 import { ToastStore } from '@core/notifications/toast-store';
 import { Icon } from '@shared/icon';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { ChatModelChip } from './chat-model-chip';
+import { ChatSuggestions, type Suggestion } from './chat-suggestions';
+import {
+  baseName,
+  findTrigger,
+  folderOf,
+  rankCommands,
+  rankFiles,
+  type CompletionTrigger,
+} from './completion';
 import { fileMention } from './file-mention';
+
+/** How long the files of the worktree are reused for @ completion. */
+const FILES_LIFETIME_MILLISECONDS = 20_000;
 
 /**
  * The card the user writes to the agent in: the text, then a toolbar to
@@ -13,8 +26,19 @@ import { fileMention } from './file-mention';
  */
 @Component({
   selector: 'app-chat-composer',
-  imports: [Icon, TranslatePipe, ChatModelChip],
+  imports: [Icon, TranslatePipe, ChatModelChip, ChatSuggestions],
   template: `
+    @if (trigger(); as trigger) {
+      <app-chat-suggestions
+        class="suggestions"
+        [title]="trigger.kind === 'command' ? 'Commands' : 'Files'"
+        [suggestions]="suggestions()"
+        [active]="active()"
+        [loading]="loading()"
+        (hovered)="active.set($event)"
+        (chosen)="choose($event)"
+      />
+    }
     <div class="card" [class.disabled]="disabled()" (click)="field.focus()">
       <textarea
         #field
@@ -25,6 +49,8 @@ import { fileMention } from './file-mention';
         [disabled]="disabled()"
         (input)="change()"
         (keydown)="keydown($event)"
+        (click)="complete()"
+        (blur)="closeSuggestions()"
       ></textarea>
       <div class="toolbar" (click)="$event.stopPropagation()">
         <button
@@ -72,8 +98,16 @@ import { fileMention } from './file-mention';
   `,
   styles: `
     :host {
+      position: relative;
       display: block;
       padding: 0 max(var(--space-6), calc((100% - 760px) / 2)) var(--space-6);
+    }
+    .suggestions {
+      position: absolute;
+      right: max(var(--space-6), calc((100% - 760px) / 2));
+      bottom: calc(100% - var(--space-2));
+      left: max(var(--space-6), calc((100% - 760px) / 2));
+      z-index: 5;
     }
     .card {
       display: flex;
@@ -171,15 +205,185 @@ export class ChatComposer {
   protected readonly field = viewChild.required<ElementRef<HTMLTextAreaElement>>('field');
   protected readonly text = signal('');
 
+  /** The / or @ being completed, if any. */
+  protected readonly trigger = signal<CompletionTrigger | undefined>(undefined);
+  protected readonly suggestions = signal<Suggestion[]>([]);
+  protected readonly active = signal(0);
+  protected readonly loading = signal(false);
+  /** The commands and files read, with the task and agent they are of. */
+  private commands: { of: string; list: Command[] } | undefined;
+  private files: { of: string; list: string[]; readAt: number } | undefined;
+
   protected change(): void {
     this.text.set(this.field().nativeElement.value);
     this.fitHeight();
+    this.complete();
   }
 
   protected keydown(event: KeyboardEvent): void {
-    if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+    if (event.isComposing) {
+      return;
+    }
+    if (this.trigger()) {
+      const count = this.suggestions().length;
+      switch (event.key) {
+        case 'ArrowDown':
+        case 'ArrowUp':
+          event.preventDefault();
+          if (count > 0) {
+            const step = event.key === 'ArrowDown' ? 1 : -1;
+            this.active.set((this.active() + step + count) % count);
+          }
+          return;
+        case 'Enter':
+        case 'Tab':
+          if (count > 0 && !event.shiftKey) {
+            event.preventDefault();
+            this.choose(this.suggestions()[this.active()]);
+            return;
+          }
+          break;
+        case 'Escape':
+          event.preventDefault();
+          event.stopPropagation();
+          this.closeSuggestions();
+          return;
+      }
+    }
+    if (event.key === 'Enter' && !event.shiftKey) {
       event.preventDefault();
       this.send();
+    } else if (
+      event.key === 'ArrowLeft' ||
+      event.key === 'ArrowRight' ||
+      event.key === 'Home' ||
+      event.key === 'End'
+    ) {
+      // The cursor moves after the key: complete where it lands.
+      setTimeout(() => this.complete());
+    }
+  }
+
+  /** Opens, updates or closes the completions for the text before the cursor. */
+  protected complete(): void {
+    const field = this.field().nativeElement;
+    const trigger =
+      field.selectionStart === field.selectionEnd
+        ? findTrigger(field.value, field.selectionStart ?? field.value.length)
+        : undefined;
+    const previous = this.trigger();
+    this.trigger.set(trigger);
+    if (!trigger) {
+      this.suggestions.set([]);
+      return;
+    }
+    if (previous?.kind !== trigger.kind || previous.query !== trigger.query) {
+      this.active.set(0);
+    }
+    this.suggestions.set(this.suggestionsFor(trigger));
+    void this.load(trigger.kind);
+  }
+
+  protected closeSuggestions(): void {
+    this.trigger.set(undefined);
+    this.suggestions.set([]);
+  }
+
+  /** Puts a choice in place of the / or @ and what was typed after it. */
+  protected choose(suggestion: Suggestion | undefined): void {
+    const trigger = this.trigger();
+    if (!suggestion || !trigger) {
+      return;
+    }
+    const field = this.field().nativeElement;
+    const cursor = field.selectionStart ?? field.value.length;
+    const after = field.value.slice(cursor);
+    const insert =
+      suggestion.continues || after.startsWith(' ') ? suggestion.insert : suggestion.insert + ' ';
+    field.value = field.value.slice(0, trigger.start) + insert + after;
+    const position = trigger.start + insert.length;
+    field.setSelectionRange(position, position);
+    field.focus();
+    this.text.set(field.value);
+    this.fitHeight();
+    if (suggestion.continues) {
+      this.complete();
+    } else {
+      this.closeSuggestions();
+    }
+  }
+
+  private suggestionsFor(trigger: CompletionTrigger): Suggestion[] {
+    if (trigger.kind === 'command') {
+      return rankCommands(
+        this.commands?.of === `${this.taskId()}:${this.provider()}` ? this.commands.list : [],
+        trigger.query,
+        50,
+      ).map((command) => ({
+        key: command.name,
+        icon: command.source === 'skill' ? 'sparkle' : 'terminal',
+        label: '/' + command.name,
+        detail: command.argument,
+        hint: command.description,
+        insert: '/' + command.name,
+        continues: false,
+      }));
+    }
+    return rankFiles(
+      this.files?.of === this.taskId() ? this.files.list : [],
+      trigger.query,
+      50,
+    ).map((path) => {
+      const folder = path.endsWith('/');
+      const mention = fileMention(path, '');
+      return {
+        key: path,
+        icon: folder ? 'folder' : 'file',
+        label: baseName(path),
+        detail: folderOf(path),
+        hint: '',
+        insert: mention,
+        // Inside a folder, the completion goes on with its files.
+        continues: folder && !mention.startsWith('@"'),
+      };
+    });
+  }
+
+  /** Reads the commands once, and the files again when they may have changed. */
+  private async load(kind: CompletionTrigger['kind']): Promise<void> {
+    const commandsOf = `${this.taskId()}:${this.provider()}`;
+    const stale =
+      kind === 'command'
+        ? this.commands?.of !== commandsOf
+        : this.files?.of !== this.taskId() ||
+          Date.now() - this.files.readAt > FILES_LIFETIME_MILLISECONDS;
+    if (!stale || this.loading()) {
+      return;
+    }
+    this.loading.set(true);
+    try {
+      if (kind === 'command') {
+        const list = (await ConversationsService.Commands(this.taskId(), this.provider())) ?? [];
+        this.commands = { of: commandsOf, list };
+      } else {
+        const taskId = this.taskId();
+        const list = (await ConversationsService.Files(taskId)) ?? [];
+        this.files = { of: taskId, list, readAt: Date.now() };
+      }
+    } catch (error) {
+      this.toasts.showFailure(error);
+      // A failure is not retried at every key, only once the list would be stale.
+      if (kind === 'command') {
+        this.commands = { of: commandsOf, list: [] };
+      } else {
+        this.files = { of: this.taskId(), list: [], readAt: Date.now() };
+      }
+    } finally {
+      this.loading.set(false);
+    }
+    const trigger = this.trigger();
+    if (trigger?.kind === kind) {
+      this.suggestions.set(this.suggestionsFor(trigger));
     }
   }
 
@@ -189,6 +393,7 @@ export class ChatComposer {
       return;
     }
     this.sent.emit(text);
+    this.closeSuggestions();
     this.text.set('');
     this.field().nativeElement.value = '';
     this.fitHeight();

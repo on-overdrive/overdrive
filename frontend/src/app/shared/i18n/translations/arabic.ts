@@ -1037,4 +1037,6 @@ export const ARABIC: Record<string, string> = {
   'Still working…': 'لا يزال يعمل…',
   '1 subagent running': 'وكيل فرعي واحد قيد التشغيل',
   '{count} subagents running': '{count} وكلاء فرعيين قيد التشغيل',
+  Commands: 'الأوامر',
+  Files: 'الملفات',
 };

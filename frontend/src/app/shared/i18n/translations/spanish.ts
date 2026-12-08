@@ -1065,4 +1065,6 @@ export const SPANISH: Record<string, string> = {
   'Still working…': 'Todavía trabajando…',
   '1 subagent running': '1 subagente en curso',
   '{count} subagents running': '{count} subagentes en curso',
+  Commands: 'Comandos',
+  Files: 'Archivos',
 };

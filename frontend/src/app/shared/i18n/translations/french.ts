@@ -1136,4 +1136,6 @@ export const FRENCH: Record<string, string> = {
   'Still working…': 'Toujours en cours…',
   '1 subagent running': '1 sous-agent en cours',
   '{count} subagents running': '{count} sous-agents en cours',
+  Commands: 'Commandes',
+  Files: 'Fichiers',
 };
