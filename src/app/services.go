@@ -263,6 +263,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 			conversationSessions{repository: sessionRepository},
 			agentLauncher{registry: agentRegistry},
 			terminalManager,
+			conversationWorktrees{repository: taskRepository},
 		),
 		Contexts:      contexts.NewService(profileRepository, taskContextRepository),
 		Layouts:       layouts.NewService(layoutRepository),

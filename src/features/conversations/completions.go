@@ -1,0 +1,291 @@
+package conversations
+
+import (
+	"bufio"
+	"context"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
+	"time"
+
+	"github.com/overdrive-app/overdrive/src/shared/failures"
+	"github.com/overdrive-app/overdrive/src/shared/gitcommand"
+)
+
+// maximumFiles bounds the files a worktree offers to mention.
+const maximumFiles = 20000
+
+// fileListLifetime is how long a worktree's file list is reused.
+const fileListLifetime = 15 * time.Second
+
+// Command is a slash command an agent accepts.
+type Command struct {
+	// Name is the command without its slash, such as "compact" or "frontend:review".
+	Name        string `json:"name"`
+	Description string `json:"description"`
+	// Source tells where the command comes from: "builtin", "project",
+	// "personal", or "skill".
+	Source string `json:"source"`
+	// Argument hints what follows the command, empty when nothing does.
+	Argument string `json:"argument"`
+}
+
+type cachedFiles struct {
+	files  []string
+	readAt time.Time
+}
+
+// Files returns the files and folders of a task's worktree, relative to it
+// with forward slashes, folders ending with one, ignored files left out.
+func (service *Service) Files(taskID string) ([]string, error) {
+	worktree, err := service.worktrees.WorktreePath(taskID)
+	if err != nil {
+		return nil, err
+	}
+	if worktree == "" {
+		return []string{}, nil
+	}
+	service.mutex.Lock()
+	cached, found := service.files[worktree]
+	service.mutex.Unlock()
+	if found && time.Since(cached.readAt) < fileListLifetime {
+		return cached.files, nil
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	output, err := gitcommand.NewRunner(worktree).Run(ctx,
+		"-c", "core.quotePath=false", "ls-files", "--cached", "--others", "--exclude-standard", "-z")
+	if err != nil {
+		return nil, failures.Wrap(failures.KindGitFailed, "could not list the files of the worktree", err)
+	}
+	files := withFolders(strings.Split(output, "\x00"))
+	service.mutex.Lock()
+	service.files[worktree] = cachedFiles{files: files, readAt: time.Now()}
+	service.mutex.Unlock()
+	return files, nil
+}
+
+// withFolders adds the folders of the files, then sorts and bounds them.
+func withFolders(paths []string) []string {
+	seen := map[string]bool{}
+	entries := []string{}
+	add := func(entry string) {
+		if entry != "" && !seen[entry] {
+			seen[entry] = true
+			entries = append(entries, entry)
+		}
+	}
+	for _, path := range paths {
+		if path == "" {
+			continue
+		}
+		for index := strings.Index(path, "/"); index >= 0; {
+			add(path[:index+1])
+			next := strings.Index(path[index+1:], "/")
+			if next < 0 {
+				break
+			}
+			index += next + 1
+		}
+		add(path)
+	}
+	sort.Strings(entries)
+	if len(entries) > maximumFiles {
+		entries = entries[:maximumFiles]
+	}
+	return entries
+}
+
+// Commands returns the slash commands the agent of a task accepts: its own,
+// then the custom commands and skills of the project and of the user.
+func (service *Service) Commands(taskID string, providerIdentifier string) ([]Command, error) {
+	worktree, err := service.worktrees.WorktreePath(taskID)
+	if err != nil {
+		return nil, err
+	}
+	commands := append([]Command{}, builtinCommands[providerIdentifier]...)
+	switch providerIdentifier {
+	case "claude-code":
+		if worktree != "" {
+			commands = append(commands, markdownCommands(filepath.Join(worktree, ".claude", "commands"), "project")...)
+			commands = append(commands, skills(filepath.Join(worktree, ".claude", "skills"))...)
+		}
+		if service.homeDirectory != "" {
+			commands = append(commands, markdownCommands(filepath.Join(service.homeDirectory, ".claude", "commands"), "personal")...)
+			commands = append(commands, skills(filepath.Join(service.homeDirectory, ".claude", "skills"))...)
+		}
+	case "codex":
+		if service.homeDirectory != "" {
+			for _, prompt := range markdownCommands(filepath.Join(service.homeDirectory, ".codex", "prompts"), "personal") {
+				if !strings.Contains(prompt.Name, ":") {
+					prompt.Name = "prompts:" + prompt.Name
+					commands = append(commands, prompt)
+				}
+			}
+		}
+	}
+	return unique(commands), nil
+}
+
+// markdownCommands reads the commands of a folder of Markdown files; a
+// subfolder becomes a prefix, as in "frontend:review".
+func markdownCommands(folder string, source string) []Command {
+	commands := []Command{}
+	_ = filepath.WalkDir(folder, func(path string, entry fs.DirEntry, err error) error {
+		if err != nil || entry.IsDir() || !strings.EqualFold(filepath.Ext(path), ".md") {
+			return nil
+		}
+		relative, err := filepath.Rel(folder, path)
+		if err != nil {
+			return nil
+		}
+		name := strings.TrimSuffix(filepath.ToSlash(relative), filepath.Ext(relative))
+		header := readHeader(path)
+		commands = append(commands, Command{
+			Name:        strings.ReplaceAll(name, "/", ":"),
+			Description: header.description,
+			Source:      source,
+			Argument:    header.argument,
+		})
+		return nil
+	})
+	return commands
+}
+
+// skills reads the skills of a folder, one SKILL.md in each subfolder.
+func skills(folder string) []Command {
+	entries, err := os.ReadDir(folder)
+	if err != nil {
+		return nil
+	}
+	commands := []Command{}
+	for _, entry := range entries {
+		path := filepath.Join(folder, entry.Name(), "SKILL.md")
+		if _, err := os.Stat(path); err != nil {
+			continue
+		}
+		header := readHeader(path)
+		name := header.name
+		if name == "" {
+			name = entry.Name()
+		}
+		commands = append(commands, Command{Name: name, Description: header.description, Source: "skill", Argument: header.argument})
+	}
+	return commands
+}
+
+type markdownHeader struct {
+	name        string
+	description string
+	argument    string
+}
+
+// readHeader reads the front matter of a command or skill, and takes the
+// first line of text as its description when it has none.
+func readHeader(path string) markdownHeader {
+	file, err := os.Open(path)
+	if err != nil {
+		return markdownHeader{}
+	}
+	defer file.Close()
+	header := markdownHeader{}
+	scanner := bufio.NewScanner(file)
+	scanner.Buffer(make([]byte, 0, 64*1024), 1024*1024)
+	inFrontMatter := false
+	for line := 0; scanner.Scan() && line < 200; line++ {
+		text := strings.TrimSpace(scanner.Text())
+		if line == 0 && text == "---" {
+			inFrontMatter = true
+			continue
+		}
+		if inFrontMatter {
+			if text == "---" {
+				inFrontMatter = false
+				continue
+			}
+			key, value, found := strings.Cut(text, ":")
+			if !found {
+				continue
+			}
+			value = strings.Trim(strings.TrimSpace(value), `"'`)
+			switch strings.TrimSpace(key) {
+			case "name":
+				header.name = value
+			case "description":
+				header.description = value
+			case "argument-hint":
+				header.argument = value
+			}
+			continue
+		}
+		if header.description == "" && text != "" {
+			header.description = firstLine(strings.TrimLeft(text, "# "))
+		}
+		if header.description != "" {
+			break
+		}
+	}
+	header.description = firstLine(header.description)
+	return header
+}
+
+// unique keeps the first command of each name: the agent's own, then the
+// project's before the user's.
+func unique(commands []Command) []Command {
+	seen := map[string]bool{}
+	kept := []Command{}
+	for _, command := range commands {
+		if command.Name == "" || seen[command.Name] {
+			continue
+		}
+		seen[command.Name] = true
+		kept = append(kept, command)
+	}
+	return kept
+}
+
+// builtinCommands are the commands each agent understands without any
+// setup, the most used ones.
+var builtinCommands = map[string][]Command{
+	"claude-code": {
+		{Name: "add-dir", Description: "Add a working directory", Source: "builtin", Argument: "path"},
+		{Name: "agents", Description: "Manage subagents", Source: "builtin"},
+		{Name: "clear", Description: "Clear the conversation and start afresh", Source: "builtin"},
+		{Name: "compact", Description: "Summarize the conversation to free context", Source: "builtin", Argument: "instructions"},
+		{Name: "config", Description: "Open the settings", Source: "builtin"},
+		{Name: "context", Description: "Show how the context is used", Source: "builtin"},
+		{Name: "cost", Description: "Show the cost of the session", Source: "builtin"},
+		{Name: "doctor", Description: "Check the installation", Source: "builtin"},
+		{Name: "effort", Description: "Set the reasoning effort", Source: "builtin", Argument: "low|medium|high|xhigh|max"},
+		{Name: "export", Description: "Export the conversation", Source: "builtin"},
+		{Name: "help", Description: "Show the commands", Source: "builtin"},
+		{Name: "hooks", Description: "Manage hooks", Source: "builtin"},
+		{Name: "init", Description: "Write a CLAUDE.md for the project", Source: "builtin"},
+		{Name: "mcp", Description: "Manage MCP servers", Source: "builtin"},
+		{Name: "memory", Description: "Edit the memory files", Source: "builtin"},
+		{Name: "model", Description: "Switch the model", Source: "builtin", Argument: "model"},
+		{Name: "permissions", Description: "Manage the permissions", Source: "builtin"},
+		{Name: "plugin", Description: "Manage plugins", Source: "builtin"},
+		{Name: "resume", Description: "Resume another conversation", Source: "builtin"},
+		{Name: "review", Description: "Review a pull request", Source: "builtin"},
+		{Name: "rewind", Description: "Go back to an earlier point", Source: "builtin"},
+		{Name: "security-review", Description: "Review the pending changes for security", Source: "builtin"},
+		{Name: "status", Description: "Show the version, model and account", Source: "builtin"},
+		{Name: "usage", Description: "Show the plan usage", Source: "builtin"},
+	},
+	"codex": {
+		{Name: "approvals", Description: "Choose what runs without asking", Source: "builtin"},
+		{Name: "compact", Description: "Summarize the conversation to free context", Source: "builtin"},
+		{Name: "diff", Description: "Show the changes, untracked files included", Source: "builtin"},
+		{Name: "init", Description: "Write an AGENTS.md for the project", Source: "builtin"},
+		{Name: "mcp", Description: "List the MCP tools", Source: "builtin"},
+		{Name: "mention", Description: "Mention a file", Source: "builtin"},
+		{Name: "model", Description: "Choose the model and its reasoning effort", Source: "builtin"},
+		{Name: "new", Description: "Start a new conversation", Source: "builtin"},
+		{Name: "review", Description: "Review the current changes", Source: "builtin"},
+		{Name: "status", Description: "Show the session configuration and usage", Source: "builtin"},
+	},
+}

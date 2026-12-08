@@ -45,14 +45,27 @@ type Service struct {
 	sessions    SessionSource
 	transcripts TranscriptLocator
 	terminals   TerminalWriter
+	worktrees   WorktreeSource
+	// homeDirectory holds the user's own commands and skills.
+	homeDirectory string
 
 	mutex sync.Mutex
 	cache map[string]cachedConversation
+	files map[string]cachedFiles
 }
 
 // NewService returns the conversations service.
-func NewService(sessions SessionSource, transcripts TranscriptLocator, terminals TerminalWriter) *Service {
-	return &Service{sessions: sessions, transcripts: transcripts, terminals: terminals, cache: map[string]cachedConversation{}}
+func NewService(sessions SessionSource, transcripts TranscriptLocator, terminals TerminalWriter, worktrees WorktreeSource) *Service {
+	home, _ := os.UserHomeDir()
+	return &Service{
+		sessions:      sessions,
+		transcripts:   transcripts,
+		terminals:     terminals,
+		worktrees:     worktrees,
+		homeDirectory: home,
+		cache:         map[string]cachedConversation{},
+		files:         map[string]cachedFiles{},
+	}
 }
 
 // Supported reports whether the chat reads the transcripts of an agent.

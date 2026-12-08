@@ -17,3 +17,9 @@ type TranscriptLocator interface {
 type TerminalWriter interface {
 	Write(terminalID string, data string) error
 }
+
+// WorktreeSource finds the worktree of a task, where its files are mentioned
+// from and its project commands are read.
+type WorktreeSource interface {
+	WorktreePath(taskID string) (string, error)
+}

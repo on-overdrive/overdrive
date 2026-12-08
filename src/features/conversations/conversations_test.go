@@ -133,6 +133,7 @@ func TestConversationFollowsTheTranscript(t *testing.T) {
 		fakeSessions{terminalID: {ID: "1", ProviderIdentifier: "claude-code", ProviderSessionIdentifier: "s1"}},
 		fakeTranscripts{"s1": path},
 		&recordingTerminal{},
+		fakeWorktrees{},
 	)
 
 	conversation, err := service.Conversation("task", terminalID, "")
@@ -150,7 +151,7 @@ func TestConversationFollowsTheTranscript(t *testing.T) {
 
 func TestConversationOfAnUnsupportedAgent(t *testing.T) {
 	terminalID := domain.AgentTerminalID("task")
-	service := NewService(fakeSessions{terminalID: {ID: "1", ProviderIdentifier: "opencode"}}, fakeTranscripts{}, &recordingTerminal{})
+	service := NewService(fakeSessions{terminalID: {ID: "1", ProviderIdentifier: "opencode"}}, fakeTranscripts{}, &recordingTerminal{}, fakeWorktrees{})
 	conversation, err := service.Conversation("task", terminalID, "")
 	if err != nil || conversation.Supported {
 		t.Fatalf("conversation = %+v, %v", conversation, err)
@@ -168,7 +169,7 @@ func TestSendTypesThenSubmits(t *testing.T) {
 	for name, testCase := range cases {
 		t.Run(name, func(t *testing.T) {
 			terminal := &recordingTerminal{}
-			service := NewService(fakeSessions{}, fakeTranscripts{}, terminal)
+			service := NewService(fakeSessions{}, fakeTranscripts{}, terminal, fakeWorktrees{})
 			if err := service.Send("task", domain.AgentTerminalID("task"), testCase.text); err != nil {
 				t.Fatal(err)
 			}
@@ -177,7 +178,7 @@ func TestSendTypesThenSubmits(t *testing.T) {
 			}
 		})
 	}
-	service := NewService(fakeSessions{}, fakeTranscripts{}, &recordingTerminal{})
+	service := NewService(fakeSessions{}, fakeTranscripts{}, &recordingTerminal{}, fakeWorktrees{})
 	if service.Send("task", domain.AgentTerminalID("task"), "   ") == nil {
 		t.Fatal("an empty message was sent")
 	}

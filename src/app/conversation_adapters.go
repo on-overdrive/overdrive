@@ -3,6 +3,7 @@ package app
 import (
 	"github.com/overdrive-app/overdrive/src/domain"
 	"github.com/overdrive-app/overdrive/src/features/sessions"
+	"github.com/overdrive-app/overdrive/src/features/tasks"
 	"github.com/overdrive-app/overdrive/src/shared/failures"
 )
 
@@ -22,4 +23,16 @@ func (source conversationSessions) LatestSession(taskID string, terminalID strin
 		return domain.AgentSession{}, false, err
 	}
 	return session, true, nil
+}
+
+type conversationWorktrees struct {
+	repository *tasks.Repository
+}
+
+func (source conversationWorktrees) WorktreePath(taskID string) (string, error) {
+	task, err := source.repository.Find(taskID)
+	if err != nil {
+		return "", err
+	}
+	return task.WorktreePath, nil
 }

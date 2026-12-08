@@ -16,11 +16,27 @@ import { Call as $Call, CancellablePromise as $CancellablePromise } from "@wails
 import * as $models from "./models.js";
 
 /**
+ * Commands returns the slash commands the agent of a task accepts: its own,
+ * then the custom commands and skills of the project and of the user.
+ */
+export function Commands(taskID: string, providerIdentifier: string): $CancellablePromise<$models.Command[] | null> {
+    return $Call.ByID(109968434, taskID, providerIdentifier);
+}
+
+/**
  * Conversation returns the chat of the agent of a terminal. When the
  * transcript is at knownRevision, it says so without the messages.
  */
 export function Conversation(taskID: string, terminalID: string, knownRevision: string): $CancellablePromise<$models.Conversation> {
     return $Call.ByID(2022682683, taskID, terminalID, knownRevision);
+}
+
+/**
+ * Files returns the files and folders of a task's worktree, relative to it
+ * with forward slashes, folders ending with one, ignored files left out.
+ */
+export function Files(taskID: string): $CancellablePromise<string[] | null> {
+    return $Call.ByID(1049116539, taskID);
 }
 
 /**
