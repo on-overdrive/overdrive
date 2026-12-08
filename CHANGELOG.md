@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The chat's composer completes what you type: a / at the start lists the
+  agent's commands, with the custom commands and skills of the project and
+  your own; an @ lists the files and folders of the worktree. The arrows move
+  through the list, Enter or Tab picks, and a folder goes on with its files.
+
 ## [0.11.0] - 2026-12-08
 
 ### Added
