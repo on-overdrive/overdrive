@@ -1,0 +1,19 @@
+package conversations
+
+import "github.com/overdrive-app/overdrive/src/domain"
+
+// SessionSource finds the latest agent session of a terminal.
+type SessionSource interface {
+	LatestSession(taskID string, terminalID string) (domain.AgentSession, bool, error)
+}
+
+// TranscriptLocator returns the file an agent records a session in, empty
+// when it keeps none or has not saved it yet.
+type TranscriptLocator interface {
+	Transcript(providerIdentifier string, sessionIdentifier string) string
+}
+
+// TerminalWriter types into the terminal of an agent.
+type TerminalWriter interface {
+	Write(terminalID string, data string) error
+}

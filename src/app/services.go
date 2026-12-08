@@ -22,6 +22,7 @@ import (
 	"github.com/overdrive-app/overdrive/src/features/babysitter"
 	"github.com/overdrive-app/overdrive/src/features/cli"
 	"github.com/overdrive-app/overdrive/src/features/contexts"
+	"github.com/overdrive-app/overdrive/src/features/conversations"
 	"github.com/overdrive-app/overdrive/src/features/diffs"
 	"github.com/overdrive-app/overdrive/src/features/editors"
 	"github.com/overdrive-app/overdrive/src/features/jira"
@@ -98,6 +99,7 @@ type services struct {
 	WindowChrome  *windowchrome.Service
 	Usage         *usage.Service
 	Jira          *jira.Service
+	Conversations *conversations.Service
 	Linear        *linear.Service
 	Scripts       *scripts.Service
 	ProjectRuns   *projectruns.Service
@@ -251,12 +253,17 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		sshBroker:        sshconnections.NewBroker(sshRepository, sshGatekeeper, sshTunnels, sshTasks{repository: taskRepository}),
 		sshTunnels:       sshTunnels,
 
-		Terminals:     terminals.NewService(terminalManager),
-		Projects:      projects.NewService(projectRepository, bus),
-		Worktrees:     worktrees.NewService(gitWorktrees),
-		Agents:        agentsService,
-		Tasks:         tasks.NewService(orchestrator, taskRepository),
-		Sessions:      sessions.NewService(sessionRepository),
+		Terminals: terminals.NewService(terminalManager),
+		Projects:  projects.NewService(projectRepository, bus),
+		Worktrees: worktrees.NewService(gitWorktrees),
+		Agents:    agentsService,
+		Tasks:     tasks.NewService(orchestrator, taskRepository),
+		Sessions:  sessions.NewService(sessionRepository),
+		Conversations: conversations.NewService(
+			conversationSessions{repository: sessionRepository},
+			agentLauncher{registry: agentRegistry},
+			terminalManager,
+		),
 		Contexts:      contexts.NewService(profileRepository, taskContextRepository),
 		Layouts:       layouts.NewService(layoutRepository),
 		Notifications: notifications.NewService(notifier, subagentTracker),

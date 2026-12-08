@@ -1,0 +1,159 @@
+package conversations
+
+import (
+	"fmt"
+	"io"
+	"os"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/overdrive-app/overdrive/src/domain"
+	"github.com/overdrive-app/overdrive/src/shared/failures"
+)
+
+// maximumMessages is how many of the latest messages a conversation sends.
+const maximumMessages = 300
+
+// submitDelay separates a message from the Enter that sends it, so the
+// agent does not read the Enter as part of a paste.
+const submitDelay = 120 * time.Millisecond
+
+// Terminal sequences typed into an agent.
+const (
+	pasteStart = "\x1b[200~"
+	pasteEnd   = "\x1b[201~"
+	enterKey   = "\r"
+	// escapeKey interrupts the turn of Claude Code and of Codex.
+	escapeKey = "\x1b"
+)
+
+// readers parse the transcripts of the agents the chat supports.
+var readers = map[string]func(io.Reader) ([]Message, error){
+	"claude-code": readClaudeCode,
+	"codex":       readCodex,
+}
+
+type cachedConversation struct {
+	revision string
+	messages []Message
+}
+
+// Service serves the chat of an agent and types the user's messages into
+// its terminal.
+type Service struct {
+	sessions    SessionSource
+	transcripts TranscriptLocator
+	terminals   TerminalWriter
+
+	mutex sync.Mutex
+	cache map[string]cachedConversation
+}
+
+// NewService returns the conversations service.
+func NewService(sessions SessionSource, transcripts TranscriptLocator, terminals TerminalWriter) *Service {
+	return &Service{sessions: sessions, transcripts: transcripts, terminals: terminals, cache: map[string]cachedConversation{}}
+}
+
+// Supported reports whether the chat reads the transcripts of an agent.
+func (service *Service) Supported(providerIdentifier string) bool {
+	_, found := readers[providerIdentifier]
+	return found
+}
+
+// Conversation returns the chat of the agent of a terminal. When the
+// transcript is at knownRevision, it says so without the messages.
+func (service *Service) Conversation(taskID string, terminalID string, knownRevision string) (Conversation, error) {
+	if !domain.IsAgentTerminal(taskID, terminalID) {
+		return Conversation{}, failures.New(failures.KindInvalidInput, "this terminal runs no agent")
+	}
+	session, found, err := service.sessions.LatestSession(taskID, terminalID)
+	if err != nil {
+		return Conversation{}, err
+	}
+	if !found {
+		return Conversation{Supported: true, Changed: knownRevision != "", Messages: []Message{}}, nil
+	}
+	read, supported := readers[session.ProviderIdentifier]
+	if !supported {
+		return Conversation{Supported: false, Messages: []Message{}}, nil
+	}
+	path := service.transcripts.Transcript(session.ProviderIdentifier, session.ProviderSessionIdentifier)
+	if path == "" {
+		// The agent saves its transcript once it receives a first message.
+		revision := "empty:" + session.ID
+		return Conversation{Supported: true, Revision: revision, Changed: revision != knownRevision, Messages: []Message{}}, nil
+	}
+	information, err := os.Stat(path)
+	if err != nil {
+		return Conversation{}, fmt.Errorf("reading the transcript: %w", err)
+	}
+	revision := fmt.Sprintf("%s:%d:%d", session.ID, information.Size(), information.ModTime().UnixNano())
+	if revision == knownRevision {
+		return Conversation{Supported: true, Revision: revision, Changed: false}, nil
+	}
+	messages, err := service.messagesOf(path, revision, read)
+	if err != nil {
+		return Conversation{}, err
+	}
+	conversation := Conversation{Supported: true, Revision: revision, Changed: true, Messages: messages}
+	if len(messages) > maximumMessages {
+		conversation.Messages = messages[len(messages)-maximumMessages:]
+		conversation.Truncated = true
+	}
+	return conversation, nil
+}
+
+func (service *Service) messagesOf(path string, revision string, read func(io.Reader) ([]Message, error)) ([]Message, error) {
+	service.mutex.Lock()
+	cached, found := service.cache[path]
+	service.mutex.Unlock()
+	if found && cached.revision == revision {
+		return cached.messages, nil
+	}
+	file, err := os.Open(path)
+	if err != nil {
+		return nil, fmt.Errorf("reading the transcript: %w", err)
+	}
+	defer file.Close()
+	messages, err := read(file)
+	if err != nil {
+		return nil, fmt.Errorf("reading the transcript: %w", err)
+	}
+	if messages == nil {
+		messages = []Message{}
+	}
+	service.mutex.Lock()
+	service.cache[path] = cachedConversation{revision: revision, messages: messages}
+	service.mutex.Unlock()
+	return messages, nil
+}
+
+// Send types a message into the agent of a terminal and submits it. A
+// message of several lines is pasted, so its line breaks stay in it.
+func (service *Service) Send(taskID string, terminalID string, text string) error {
+	if !domain.IsAgentTerminal(taskID, terminalID) {
+		return failures.New(failures.KindInvalidInput, "this terminal runs no agent")
+	}
+	text = strings.TrimSpace(strings.ReplaceAll(text, "\r\n", "\n"))
+	if text == "" {
+		return failures.New(failures.KindInvalidInput, "write a message first")
+	}
+	typed := text
+	if strings.Contains(text, "\n") {
+		typed = pasteStart + text + pasteEnd
+	}
+	if err := service.terminals.Write(terminalID, typed); err != nil {
+		return err
+	}
+	time.Sleep(submitDelay)
+	return service.terminals.Write(terminalID, enterKey)
+}
+
+// Interrupt stops the current turn of the agent of a terminal.
+func (service *Service) Interrupt(taskID string, terminalID string) error {
+	if !domain.IsAgentTerminal(taskID, terminalID) {
+		return failures.New(failures.KindInvalidInput, "this terminal runs no agent")
+	}
+	return service.terminals.Write(terminalID, escapeKey)
+}

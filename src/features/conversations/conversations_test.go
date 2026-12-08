@@ -1,0 +1,184 @@
+package conversations
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/overdrive-app/overdrive/src/domain"
+)
+
+const claudeTranscript = `{"type":"summary","summary":"Login fix"}
+{"type":"user","uuid":"u1","timestamp":"2026-12-08T10:00:00Z","message":{"role":"user","content":"Fix the login redirect"}}
+{"type":"assistant","uuid":"a1","timestamp":"2026-12-08T10:00:01Z","message":{"id":"m1","role":"assistant","content":[{"type":"thinking","thinking":"Look at the router."}]}}
+{"type":"assistant","uuid":"a2","timestamp":"2026-12-08T10:00:02Z","message":{"id":"m1","role":"assistant","content":[{"type":"tool_use","id":"t1","name":"Bash","input":{"command":"grep -rn login src\nwc -l"}}]}}
+{"type":"user","uuid":"u2","timestamp":"2026-12-08T10:00:03Z","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"t1","content":"src/router.ts:12: login"}]}}
+{"type":"assistant","uuid":"a3","timestamp":"2026-12-08T10:00:04Z","message":{"id":"m2","role":"assistant","content":[{"type":"tool_use","id":"t2","name":"Edit","input":{"file_path":"src/router.ts","old_string":"loop()","new_string":"redirect()"}}]}}
+{"type":"user","uuid":"u3","timestamp":"2026-12-08T10:00:05Z","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"t2","content":[{"type":"text","text":"denied"}],"is_error":true}]}}
+{"type":"assistant","uuid":"sub","isSidechain":true,"message":{"role":"assistant","content":[{"type":"text","text":"subagent noise"}]}}
+{"type":"user","uuid":"meta","isMeta":true,"message":{"role":"user","content":"<local-command-caveat>hidden</local-command-caveat>"}}
+{"type":"assistant","uuid":"a4","timestamp":"2026-12-08T10:00:06Z","message":{"id":"m3","role":"assistant","content":[{"type":"text","text":"Fixed the redirect."}]}}
+{"type":"user","uuid":"u4","timestamp":"2026-12-08T10:01:00Z","message":{"role":"user","content":"<command-name>/model</command-name>\n<command-message>model</command-message>\n<command-args>opus</command-args>"}}
+{"type":"user","uuid":"u5","timestamp":"2026-12-08T10:01:01Z","message":{"role":"user","content":"<local-command-stdout>Set model</local-command-stdout>"}}
+{"type":"assistant","uuid":"a5","timestamp":"2026-12-08T10:01:30Z","message":{"id":"m4","role":"assistant","content":[{"type":"tool_use","id":"t3","name":"Task","input":{"description":"Map the router","subagent_type":"Explore","prompt":"Find every redirect.","model":"haiku"}}]}}
+{"type":"user","uuid":"u6","timestamp":"2026-12-08T10:02:00Z","message":{"role":"user","content":[{"type":"text","text":"[Request interrupted by user]"}]}}
+not json
+`
+
+func TestReadClaudeCode(t *testing.T) {
+	messages, err := readClaudeCode(strings.NewReader(claudeTranscript))
+	if err != nil {
+		t.Fatal(err)
+	}
+	roles := []string{}
+	for _, message := range messages {
+		roles = append(roles, message.Role)
+	}
+	if strings.Join(roles, ",") != "user,assistant,notice,assistant,notice" {
+		t.Fatalf("roles = %v", roles)
+	}
+	if messages[0].Parts[0].Text != "Fix the login redirect" {
+		t.Fatalf("user message = %+v", messages[0])
+	}
+	parts := messages[1].Parts
+	if len(parts) != 4 || parts[0].Kind != PartThinking || parts[3].Text != "Fixed the redirect." {
+		t.Fatalf("agent parts = %+v", parts)
+	}
+	bash, edit := parts[1].Tool, parts[2].Tool
+	if bash.Summary != "grep -rn login src" || !bash.Done || bash.Failed || bash.Output != "src/router.ts:12: login" {
+		t.Fatalf("bash = %+v", bash)
+	}
+	if edit.Summary != "src/router.ts" || edit.Diff != "-loop()\n+redirect()" || !edit.Failed || edit.Output != "denied" {
+		t.Fatalf("edit = %+v", edit)
+	}
+	if messages[2].Parts[0].Text != "/model opus" || messages[4].Parts[0].Text != "Interrupted" {
+		t.Fatalf("notices = %+v %+v", messages[2], messages[4])
+	}
+	task := messages[3].Parts[0].Tool
+	if task.Summary != "Map the router" || task.Done || task.Subagent == nil ||
+		*task.Subagent != (Subagent{Type: "Explore", Description: "Map the router", Prompt: "Find every redirect.", Model: "haiku"}) {
+		t.Fatalf("subagent call = %+v", task)
+	}
+}
+
+const codexTranscript = `{"timestamp":"t0","type":"session_meta","payload":{"id":"s1","cwd":"/work"}}
+{"timestamp":"t1","type":"response_item","payload":{"type":"message","role":"user","content":[{"type":"input_text","text":"<environment_context>cwd</environment_context>"}]}}
+{"timestamp":"t2","type":"response_item","payload":{"type":"message","role":"user","content":[{"type":"input_text","text":"List the files"}]}}
+{"timestamp":"t2","type":"event_msg","payload":{"type":"user_message","message":"List the files"}}
+{"timestamp":"t3","type":"response_item","payload":{"type":"reasoning","summary":[{"type":"summary_text","text":"Run ls."}]}}
+{"timestamp":"t4","type":"response_item","payload":{"type":"function_call","name":"shell","arguments":"{\"command\":[\"bash\",\"-lc\",\"ls -la\"]}","call_id":"c1"}}
+{"timestamp":"t5","type":"response_item","payload":{"type":"function_call_output","call_id":"c1","output":"{\"output\":\"README.md\",\"metadata\":{\"exit_code\":1}}"}}
+{"timestamp":"t6","type":"response_item","payload":{"type":"custom_tool_call","name":"apply_patch","input":"*** Begin Patch\n*** Update File: a.go\n-x\n+y\n*** End Patch","call_id":"c2"}}
+{"timestamp":"t7","type":"response_item","payload":{"type":"custom_tool_call_output","call_id":"c2","output":"Success"}}
+{"timestamp":"t8","type":"response_item","payload":{"type":"message","role":"assistant","content":[{"type":"output_text","text":"Done."}]}}
+`
+
+func TestReadCodex(t *testing.T) {
+	messages, err := readCodex(strings.NewReader(codexTranscript))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(messages) != 2 || messages[0].Role != RoleUser || messages[0].Parts[0].Text != "List the files" {
+		t.Fatalf("messages = %+v", messages)
+	}
+	parts := messages[1].Parts
+	if len(parts) != 4 || parts[0].Kind != PartThinking || parts[3].Text != "Done." {
+		t.Fatalf("agent parts = %+v", parts)
+	}
+	shell, patch := parts[1].Tool, parts[2].Tool
+	if shell.Summary != "ls -la" || shell.Output != "README.md" || !shell.Failed {
+		t.Fatalf("shell = %+v", shell)
+	}
+	if patch.Summary != "a.go" || !strings.Contains(patch.Diff, "+y") || patch.Output != "Success" || patch.Failed {
+		t.Fatalf("patch = %+v", patch)
+	}
+}
+
+func TestClipKeepsWholeCharacters(t *testing.T) {
+	text := strings.Repeat("é", maximumFieldLength)
+	clipped := clip(text)
+	if !strings.HasSuffix(clipped, "\n…") || !strings.HasPrefix(clipped, "é") || len(clipped) > maximumFieldLength+len("\n…") {
+		t.Fatalf("clip kept %d bytes", len(clipped))
+	}
+}
+
+type fakeSessions map[string]domain.AgentSession
+
+func (sessions fakeSessions) LatestSession(_ string, terminalID string) (domain.AgentSession, bool, error) {
+	session, found := sessions[terminalID]
+	return session, found, nil
+}
+
+type fakeTranscripts map[string]string
+
+func (transcripts fakeTranscripts) Transcript(_ string, sessionIdentifier string) string {
+	return transcripts[sessionIdentifier]
+}
+
+type recordingTerminal struct{ writes []string }
+
+func (terminal *recordingTerminal) Write(_ string, data string) error {
+	terminal.writes = append(terminal.writes, data)
+	return nil
+}
+
+func TestConversationFollowsTheTranscript(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "s1.jsonl")
+	if err := os.WriteFile(path, []byte(claudeTranscript), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	terminalID := domain.AgentTerminalID("task")
+	service := NewService(
+		fakeSessions{terminalID: {ID: "1", ProviderIdentifier: "claude-code", ProviderSessionIdentifier: "s1"}},
+		fakeTranscripts{"s1": path},
+		&recordingTerminal{},
+	)
+
+	conversation, err := service.Conversation("task", terminalID, "")
+	if err != nil || !conversation.Supported || !conversation.Changed || len(conversation.Messages) != 5 {
+		t.Fatalf("conversation = %+v, %v", conversation, err)
+	}
+	again, err := service.Conversation("task", terminalID, conversation.Revision)
+	if err != nil || again.Changed || again.Messages != nil {
+		t.Fatalf("an unchanged transcript was sent again: %+v, %v", again, err)
+	}
+	if _, err := service.Conversation("task", "task:shell-1", ""); err == nil {
+		t.Fatal("a shell terminal was read as an agent")
+	}
+}
+
+func TestConversationOfAnUnsupportedAgent(t *testing.T) {
+	terminalID := domain.AgentTerminalID("task")
+	service := NewService(fakeSessions{terminalID: {ID: "1", ProviderIdentifier: "opencode"}}, fakeTranscripts{}, &recordingTerminal{})
+	conversation, err := service.Conversation("task", terminalID, "")
+	if err != nil || conversation.Supported {
+		t.Fatalf("conversation = %+v, %v", conversation, err)
+	}
+}
+
+func TestSendTypesThenSubmits(t *testing.T) {
+	cases := map[string]struct {
+		text string
+		want []string
+	}{
+		"one line is typed":        {text: " fix it ", want: []string{"fix it", "\r"}},
+		"several lines are pasted": {text: "first\r\nsecond", want: []string{"\x1b[200~first\nsecond\x1b[201~", "\r"}},
+	}
+	for name, testCase := range cases {
+		t.Run(name, func(t *testing.T) {
+			terminal := &recordingTerminal{}
+			service := NewService(fakeSessions{}, fakeTranscripts{}, terminal)
+			if err := service.Send("task", domain.AgentTerminalID("task"), testCase.text); err != nil {
+				t.Fatal(err)
+			}
+			if strings.Join(terminal.writes, "|") != strings.Join(testCase.want, "|") {
+				t.Fatalf("writes = %q, want %q", terminal.writes, testCase.want)
+			}
+		})
+	}
+	service := NewService(fakeSessions{}, fakeTranscripts{}, &recordingTerminal{})
+	if service.Send("task", domain.AgentTerminalID("task"), "   ") == nil {
+		t.Fatal("an empty message was sent")
+	}
+}
