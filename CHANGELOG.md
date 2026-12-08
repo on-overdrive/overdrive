@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Voice dictation in the chat: the microphone button records, and a Whisper
+  model transcribes on this computer, nothing leaves it. Settings → General
+  installs whisper.cpp (with Homebrew on macOS, the official build on
+  Windows), downloads a model, from Tiny to Large turbo, and sets the language
+  you speak.
+- The chat answers Claude Code's questions, with their options or your own
+  words, its permission requests, showing the command or the diff, and its
+  plans to approve. "Answer in the terminal" hands any of them back to the
+  terminal, which still asks when the chat is not shown.
+- Paste an image in the chat's composer: it shows as a thumbnail, opens whole
+  and is attached to the message. The images you sent show above your
+  messages.
+- Messages sent while the agent works show as queued until it takes them.
+
+### Fixed
+
+- Messages Claude Code took in the middle of a turn were missing from the
+  chat.
+- A paste in the chat's composer went to the hidden terminal when its pane
+  took the focus.
+
 ## [0.11.1] - 2026-12-08
 
 ### Added
