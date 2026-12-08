@@ -503,6 +503,23 @@ func TestRecoverAfterRestart(t *testing.T) {
 	}
 }
 
+// An agent that failed before the application quit, as every agent stopped
+// on Windows did, starts again idle.
+func TestRecoverAfterRestartClearsAFailedAgent(t *testing.T) {
+	environment := newTestEnvironment(t, domain.ProjectConfiguration{})
+	task, _ := environment.orchestrator.Create(CreateRequest{ProjectID: "project", Title: "Restart", ProviderIdentifier: "claude-code"})
+	waitFor(t, func() bool { return environment.terminals.IsRunning(domain.AgentTerminalID(task.ID)) })
+	environment.orchestrator.SetStatus(task.ID, domain.TaskStatusFailed)
+
+	if err := environment.orchestrator.RecoverAfterRestart(); err != nil {
+		t.Fatal(err)
+	}
+	saved, _ := environment.repository.Find(task.ID)
+	if saved.Status != domain.TaskStatusIdle {
+		t.Fatalf("status = %s, want idle", saved.Status)
+	}
+}
+
 func TestMainWorkspaceIsCreatedOnceAndCannotBeDeleted(t *testing.T) {
 	environment := newTestEnvironment(t, domain.ProjectConfiguration{})
 	for range 2 {

@@ -36,6 +36,11 @@ type Description struct {
 	DetectedProvider string `json:"detectedProvider"`
 }
 
+// StoppedExitCode is the exit code reported for a process Overdrive stopped,
+// as a signal gives on Unix; on Windows a killed process exits with 1, which
+// would read as a failure.
+const StoppedExitCode = -1
+
 // ProgramIdentifier recognises an agent from a command line and returns its
 // provider identifier, or an empty string.
 type ProgramIdentifier interface {

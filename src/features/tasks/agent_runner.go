@@ -40,8 +40,8 @@ type AgentStartRequest struct {
 	Prompt string `json:"-"`
 }
 
-// stoppedExitCode is the exit code of a process killed by a signal, as when
-// the user stops an agent: a stop, not a failure.
+// stoppedExitCode is the exit code of a process the user or the application
+// stopped, as terminals.StoppedExitCode: a stop, not a failure.
 const stoppedExitCode = -1
 
 // runningAgent is an agent whose process runs.

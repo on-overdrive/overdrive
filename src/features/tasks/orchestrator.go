@@ -436,8 +436,8 @@ func (orchestrator *Orchestrator) SetStatus(taskID string, status domain.TaskSta
 }
 
 // RecoverAfterRestart gives every project its main workspace and marks the
-// tasks whose agent ran when the application stopped: their agent is gone
-// and can be resumed. Agents taken over keep their session and status.
+// tasks whose agent ran or failed when the application stopped: their agent
+// is gone and can be resumed. Agents taken over keep their session and status.
 func (orchestrator *Orchestrator) RecoverAfterRestart() error {
 	if err := orchestrator.EnsureMainWorkspaces(); err != nil {
 		return err
@@ -462,6 +462,12 @@ func (orchestrator *Orchestrator) RecoverAfterRestart() error {
 			orchestrator.SetStatus(task.ID, domain.TaskStatusFailed)
 		case domain.TaskStatusRunning, domain.TaskStatusWaitingForInput:
 			orchestrator.SetStatus(task.ID, domain.TaskStatusIdle)
+		case domain.TaskStatusFailed:
+			// The agent that failed is gone: the task starts again idle. A
+			// worktree whose creation failed stays failed.
+			if task.WorktreePath != "" {
+				orchestrator.SetStatus(task.ID, domain.TaskStatusIdle)
+			}
 		}
 	}
 	return nil

@@ -27,6 +27,9 @@ type pseudoTerminal struct {
 	mutex            sync.Mutex
 	running          bool
 	exitCode         int
+	// closing notes that Overdrive stopped the process: whatever code a
+	// killed process gets on the platform, its exit is a stop.
+	closing          bool
 	detectedProvider string
 	shown            bool
 	exited           chan struct{}
@@ -101,6 +104,9 @@ func (pseudo *pseudoTerminal) pump(onExit func(exitCode int)) {
 
 	exitCode := pseudo.process.Wait()
 	pseudo.mutex.Lock()
+	if pseudo.closing {
+		exitCode = StoppedExitCode
+	}
 	pseudo.running = false
 	pseudo.exitCode = exitCode
 	pseudo.mutex.Unlock()
@@ -151,6 +157,9 @@ func (pseudo *pseudoTerminal) resize(columns int, rows int) error {
 
 // close stops the process and releases the pseudo-terminal.
 func (pseudo *pseudoTerminal) close() {
+	pseudo.mutex.Lock()
+	pseudo.closing = pseudo.running
+	pseudo.mutex.Unlock()
 	pseudo.process.Close()
 }
 
