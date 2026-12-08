@@ -61,6 +61,7 @@
 }
 
 .sidebar > app-sidebar,
+.sidebar > app-compact-sidebar,
 .side > app-side-panel {
   flex: 1;
   min-width: 0;

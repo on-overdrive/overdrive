@@ -1,12 +1,16 @@
 <app-title-bar class="title-bar" />
 <div class="sidebar">
-  <app-sidebar />
-  <app-resize-handle
-    class="sidebar-handle"
-    [label]="'Resize the sidebar' | t"
-    (moved)="panels.resizeSidebar($event)"
-    (reset)="panels.resetSidebar()"
-  />
+  @if (panels.sidebarCompact()) {
+    <app-compact-sidebar />
+  } @else {
+    <app-sidebar />
+    <app-resize-handle
+      class="sidebar-handle"
+      [label]="'Resize the sidebar' | t"
+      (moved)="panels.resizeSidebar($event)"
+      (reset)="panels.resetSidebar()"
+    />
+  }
 </div>
 <app-main-area class="main" />
 @if (showSidePanel()) {

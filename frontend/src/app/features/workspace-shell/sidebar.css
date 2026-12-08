@@ -16,6 +16,11 @@ header {
   padding: var(--space-4) var(--space-4) var(--space-3);
 }
 
+.header-actions {
+  display: flex;
+  gap: var(--space-1);
+}
+
 .projects {
   flex: 1;
   overflow-y: auto;

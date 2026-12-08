@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { NotificationSounds } from '@core/notifications/notification-sounds';
 import { AttentionReporter } from '@core/workspace/attention-reporter';
-import { PanelsStore } from '@core/workspace/panels-store';
+import { COMPACT_SIDEBAR_WIDTH, PanelsStore } from '@core/workspace/panels-store';
 import { SelectionStore } from '@core/workspace/selection-store';
 import { FetchStore } from '@core/workspace/fetch-store';
 import { TasksStore } from '@core/workspace/tasks-store';
@@ -35,6 +35,7 @@ import { GlobalRunsStore } from '@features/scripts/global-runs-store';
 import { ConfirmationDialog } from './confirmation-dialog';
 import { PromptDialog } from './prompt-dialog';
 import { MainArea } from './main-area';
+import { CompactSidebar } from './compact-sidebar';
 import { Sidebar } from './sidebar';
 import { StatusBar } from './status-bar';
 import { NotificationTarget } from './notification-target';
@@ -51,6 +52,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
     TranslatePipe,
     TitleBar,
     Sidebar,
+    CompactSidebar,
     MainArea,
     SidePanel,
     StatusBar,
@@ -81,7 +83,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
   host: {
     '[class.with-side-panel]': 'showSidePanel()',
     '[class.with-scripts-panel]': 'globalRuns.open()',
-    '[style.--sidebar-width.px]': 'panels.sidebarWidth()',
+    '[style.--sidebar-width.px]': 'sidebarWidth()',
     '[style.--side-panel-width.px]': 'panels.sidePanelWidth()',
     '[style.--scripts-panel-preferred-height.px]': 'panels.scriptsPanelHeight()',
   },
@@ -111,6 +113,10 @@ export class WorkspaceShell {
     // A click on a notification goes to the agent that raised it.
     const target = inject(NotificationTarget);
     onRuntimeEvent<NotificationOpenedEvent>('notification:opened', (event) => target.open(event));
+  }
+
+  protected sidebarWidth(): number {
+    return this.panels.sidebarCompact() ? COMPACT_SIDEBAR_WIDTH : this.panels.sidebarWidth();
   }
 
   protected showSidePanel(): boolean {

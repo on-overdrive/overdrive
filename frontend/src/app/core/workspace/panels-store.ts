@@ -1,11 +1,14 @@
 import { Injectable, signal } from '@angular/core';
 
 const SIDE_PANEL_STORAGE_KEY = 'overdrive.side-panel';
+const COMPACT_SIDEBAR_STORAGE_KEY = 'overdrive.compact-sidebar';
 const WIDTHS_STORAGE_KEY = 'overdrive.panel-widths';
 const SCRIPTS_PANEL_HEIGHT_STORAGE_KEY = 'overdrive.scripts-panel-height';
 
 /** Width limits of the resizable panels, in pixels. */
 export const SIDEBAR_WIDTH = { minimum: 200, default: 264, maximum: 480 };
+/** Width of the sidebar once compact, in pixels. */
+export const COMPACT_SIDEBAR_WIDTH = 56;
 export const SIDE_PANEL_WIDTH = { minimum: 300, default: 440, maximum: 900 };
 /** Height limits of the scripts panel, in pixels. */
 export const SCRIPTS_PANEL_HEIGHT = { minimum: 120, default: 320, maximum: 1200 };
@@ -24,6 +27,8 @@ export type SidePanelTab = 'changes' | 'commit' | 'graph' | 'sessions';
 @Injectable({ providedIn: 'root' })
 export class PanelsStore {
   readonly sidePanelOpen = signal(readSidePanelPreference());
+  /** The compact sidebar shows the projects' avatars and their tasks as tiles. */
+  readonly sidebarCompact = signal(readCompactSidebarPreference());
   readonly sidePanelTab = signal<SidePanelTab>('changes');
   readonly paletteOpen = signal(false);
   /** What the palette starts with: ">" lists the scripts. */
@@ -108,6 +113,15 @@ export class PanelsStore {
     }
   }
 
+  toggleCompactSidebar(): void {
+    this.sidebarCompact.update((compact) => !compact);
+    try {
+      localStorage.setItem(COMPACT_SIDEBAR_STORAGE_KEY, String(this.sidebarCompact()));
+    } catch {
+      // The choice applies to this session only.
+    }
+  }
+
   openPalette(query = ''): void {
     this.paletteQuery.set(query);
     this.paletteOpen.set(true);
@@ -170,5 +184,13 @@ function readWidths(): PanelWidths {
     };
   } catch {
     return { sidebar: SIDEBAR_WIDTH.default, sidePanel: SIDE_PANEL_WIDTH.default };
+  }
+}
+
+function readCompactSidebarPreference(): boolean {
+  try {
+    return localStorage.getItem(COMPACT_SIDEBAR_STORAGE_KEY) === 'true';
+  } catch {
+    return false;
   }
 }

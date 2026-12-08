@@ -4,7 +4,14 @@
     [value]="view()"
     (valueChange)="changeView($event)"
   />
-  <app-icon-button icon="plus" label="Add a project" (pressed)="openAddMenu($event)" />
+  <div class="header-actions">
+    <app-icon-button icon="plus" label="Add a project" (pressed)="openAddMenu($event)" />
+    <app-icon-button
+      icon="sidebar"
+      label="Collapse the sidebar"
+      (pressed)="panels.toggleCompactSidebar()"
+    />
+  </div>
 </header>
 @if (view() === 'branches') {
   <app-branch-groups-view class="projects" />

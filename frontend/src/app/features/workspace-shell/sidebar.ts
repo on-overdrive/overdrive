@@ -1,5 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { ContextMenuStore } from '@core/dialogs/context-menu-store';
+import { PanelsStore } from '@core/workspace/panels-store';
 import { ProjectsStore } from '@core/workspace/projects-store';
 import { BranchGroupsView } from '@features/branch-groups/branch-groups-view';
 import { HiddenProjects } from '@features/projects/hidden-projects';
@@ -40,6 +41,7 @@ const VIEW_STORAGE_KEY = 'overdrive.sidebar-view';
   styleUrl: './sidebar.css',
 })
 export class Sidebar {
+  protected readonly panels = inject(PanelsStore);
   protected readonly projects = inject(ProjectsStore);
   protected readonly filters = inject(ProjectFilterStore);
   protected readonly actions = inject(WorkspaceActions);

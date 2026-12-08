@@ -283,6 +283,14 @@ export class WorkspaceCommands {
         run: () => this.layouts.focusSibling(taskId(), -1),
       },
       {
+        identifier: 'sidebar.compact',
+        title: 'Toggle the compact sidebar',
+        group: 'Panels',
+        icon: 'sidebar',
+        shortcut: 'Mod+Shift+B',
+        run: () => this.panels.toggleCompactSidebar(),
+      },
+      {
         identifier: 'panel.toggle',
         title: 'Toggle the side panel',
         group: 'Panels',
