@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-08
+
 ### Added
 
 - Voice dictation in the chat: the microphone button records, and a Whisper
@@ -678,7 +680,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Installers for macOS, Linux and Windows, and updates from within the
   application that never interrupt a running session.
 
-[Unreleased]: https://github.com/on-overdrive/overdrive/compare/v0.11.1...HEAD
+[Unreleased]: https://github.com/on-overdrive/overdrive/compare/v0.12.0...HEAD
+[0.12.0]: https://github.com/on-overdrive/overdrive/compare/v0.11.1...v0.12.0
 [0.11.1]: https://github.com/on-overdrive/overdrive/compare/v0.11.0...v0.11.1
 [0.11.0]: https://github.com/on-overdrive/overdrive/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/on-overdrive/overdrive/compare/v0.9.0...v0.10.0
