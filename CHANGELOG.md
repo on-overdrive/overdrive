@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.12.1] - 2026-12-08
+
 ### Added
 
 - A compact sidebar: the button at the top of the sidebar, Cmd/Ctrl+Shift+B
@@ -687,7 +689,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Installers for macOS, Linux and Windows, and updates from within the
   application that never interrupt a running session.
 
-[Unreleased]: https://github.com/on-overdrive/overdrive/compare/v0.12.0...HEAD
+[Unreleased]: https://github.com/on-overdrive/overdrive/compare/v0.12.1...HEAD
+[0.12.1]: https://github.com/on-overdrive/overdrive/compare/v0.12.0...v0.12.1
 [0.12.0]: https://github.com/on-overdrive/overdrive/compare/v0.11.1...v0.12.0
 [0.11.1]: https://github.com/on-overdrive/overdrive/compare/v0.11.0...v0.11.1
 [0.11.0]: https://github.com/on-overdrive/overdrive/compare/v0.10.0...v0.11.0
