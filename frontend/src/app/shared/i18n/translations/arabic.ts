@@ -1039,4 +1039,8 @@ export const ARABIC: Record<string, string> = {
   '{count} subagents running': '{count} وكلاء فرعيين قيد التشغيل',
   Commands: 'الأوامر',
   Files: 'الملفات',
+  Image: 'صورة',
+  'Image unavailable': 'الصورة غير متاحة',
+  'Show the image': 'عرض الصورة',
+  'Remove the image': 'إزالة الصورة',
 };

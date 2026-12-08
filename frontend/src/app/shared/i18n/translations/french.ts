@@ -1138,4 +1138,8 @@ export const FRENCH: Record<string, string> = {
   '{count} subagents running': '{count} sous-agents en cours',
   Commands: 'Commandes',
   Files: 'Fichiers',
+  Image: 'Image',
+  'Image unavailable': 'Image indisponible',
+  'Show the image': 'Afficher l’image',
+  'Remove the image': 'Retirer l’image',
 };

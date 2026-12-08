@@ -1,17 +1,31 @@
 import { Component, computed, input, signal } from '@angular/core';
 import type { Message } from '@backend/features/conversations';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
+import { ChatImage } from './chat-image';
 import { ChatToolCall } from './chat-tool-call';
 import { MarkdownText } from './markdown-text';
 
 /** A message of the chat: the user's bubble, the agent's answer or a notice. */
 @Component({
   selector: 'app-chat-message',
-  imports: [TranslatePipe, ChatToolCall, MarkdownText],
+  imports: [TranslatePipe, ChatImage, ChatToolCall, MarkdownText],
   template: `
     @switch (message().role) {
       @case ('user') {
-        <div class="bubble">{{ text() }}</div>
+        @if (images().length > 0) {
+          <div class="images">
+            @for (reference of images(); track reference) {
+              <app-chat-image
+                [taskId]="taskId()"
+                [terminalId]="terminalId()"
+                [reference]="reference"
+              />
+            }
+          </div>
+        }
+        @if (text()) {
+          <div class="bubble">{{ text() }}</div>
+        }
       }
       @case ('notice') {
         <div class="notice">{{ text() | t }}</div>
@@ -46,6 +60,13 @@ import { MarkdownText } from './markdown-text';
     :host {
       display: flex;
       flex-direction: column;
+    }
+    .images {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: var(--space-3);
+      margin-bottom: var(--space-3);
     }
     .bubble {
       align-self: flex-end;
@@ -92,10 +113,21 @@ import { MarkdownText } from './markdown-text';
   `,
 })
 export class ChatMessage {
+  readonly taskId = input('');
+  readonly terminalId = input('');
   readonly message = input.required<Message>();
   protected readonly thinkingOpen = signal<ReadonlySet<number>>(new Set());
   protected readonly text = computed(() =>
-    (this.message().parts ?? []).map((part) => part.text).join('\n\n'),
+    (this.message().parts ?? [])
+      .filter((part) => part.kind !== 'image')
+      .map((part) => part.text)
+      .join('\n\n'),
+  );
+  /** The references of the images of a user message. */
+  protected readonly images = computed(() =>
+    (this.message().parts ?? [])
+      .filter((part) => part.kind === 'image')
+      .map((part) => part.image ?? ''),
   );
 
   protected toggleThinking(index: number): void {

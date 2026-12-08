@@ -1024,4 +1024,8 @@ export const CHINESE: Record<string, string> = {
   '{count} subagents running': '{count} 个子智能体运行中',
   Commands: '命令',
   Files: '文件',
+  Image: '图片',
+  'Image unavailable': '图片不可用',
+  'Show the image': '查看图片',
+  'Remove the image': '移除图片',
 };

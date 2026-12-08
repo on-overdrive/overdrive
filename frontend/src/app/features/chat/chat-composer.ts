@@ -1,10 +1,25 @@
-import { Component, ElementRef, inject, input, output, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { Service as ConversationsService, type Command } from '@backend/features/conversations';
+import { Service as TerminalsService } from '@backend/features/terminals';
+import { encodeBase64 } from '@core/runtime/base64';
+import { inDesktopHost, onWindows } from '@core/runtime/desktop-host';
 import { Dialogs } from '@wailsio/runtime';
 import { ToastStore } from '@core/notifications/toast-store';
 import { Icon } from '@shared/icon';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
+import { attachedPath } from './attached-path';
 import { ChatModelChip } from './chat-model-chip';
+import { ImagePreview } from './image-preview';
 import { ChatSuggestions, type Suggestion } from './chat-suggestions';
 import {
   baseName,
@@ -16,6 +31,13 @@ import {
 } from './completion';
 import { fileMention } from './file-mention';
 
+/** An image pasted for the next message: its preview, then its saved file. */
+interface Attachment {
+  preview: string;
+  /** Empty while the image is being saved. */
+  path: string;
+}
+
 /** How long the files of the worktree are reused for @ completion. */
 const FILES_LIFETIME_MILLISECONDS = 20_000;
 
@@ -26,7 +48,7 @@ const FILES_LIFETIME_MILLISECONDS = 20_000;
  */
 @Component({
   selector: 'app-chat-composer',
-  imports: [Icon, TranslatePipe, ChatModelChip, ChatSuggestions],
+  imports: [Icon, TranslatePipe, ChatModelChip, ChatSuggestions, ImagePreview],
   template: `
     @if (trigger(); as trigger) {
       <app-chat-suggestions
@@ -39,7 +61,35 @@ const FILES_LIFETIME_MILLISECONDS = 20_000;
         (chosen)="choose($event)"
       />
     }
+    @if (previewed(); as previewed) {
+      <app-image-preview [source]="previewed" (closed)="this.previewed.set('')" />
+    }
     <div class="card" [class.disabled]="disabled()" (click)="field.focus()">
+      @if (attachments().length > 0) {
+        <div class="attachments" (click)="$event.stopPropagation()">
+          @for (attachment of attachments(); track attachment.preview) {
+            <div class="attachment" [class.saving]="!attachment.path">
+              <button
+                type="button"
+                class="thumbnail"
+                [attr.aria-label]="'Show the image' | t"
+                (click)="previewed.set(attachment.preview)"
+              >
+                <img [src]="attachment.preview" alt="" />
+              </button>
+              <button
+                type="button"
+                class="remove"
+                [attr.title]="'Remove the image' | t"
+                [attr.aria-label]="'Remove the image' | t"
+                (click)="removeAttachment(attachment)"
+              >
+                <app-icon name="close" [size]="10" />
+              </button>
+            </div>
+          }
+        </div>
+      }
       <textarea
         #field
         rows="2"
@@ -50,6 +100,7 @@ const FILES_LIFETIME_MILLISECONDS = 20_000;
         (input)="change()"
         (keydown)="keydown($event)"
         (click)="complete()"
+        (paste)="pasteImage($event)"
         (blur)="closeSuggestions()"
       ></textarea>
       <div class="toolbar" (click)="$event.stopPropagation()">
@@ -86,7 +137,7 @@ const FILES_LIFETIME_MILLISECONDS = 20_000;
         <button
           type="button"
           class="send"
-          [disabled]="disabled() || text().trim() === ''"
+          [disabled]="!canSend()"
           [attr.title]="'Send' | t"
           [attr.aria-label]="'Send' | t"
           (click)="send()"
@@ -125,6 +176,60 @@ const FILES_LIFETIME_MILLISECONDS = 20_000;
     }
     .card.disabled {
       opacity: 0.7;
+    }
+    .attachments {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+      padding: 0 var(--space-3) var(--space-2);
+      cursor: default;
+    }
+    .attachment {
+      position: relative;
+    }
+    .attachment.saving {
+      opacity: 0.55;
+    }
+    .thumbnail {
+      display: block;
+      width: 64px;
+      height: 64px;
+      padding: 0;
+      overflow: hidden;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background: var(--color-background);
+      cursor: zoom-in;
+    }
+    .thumbnail img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .remove {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      padding: 0;
+      border: 1px solid var(--color-border);
+      border-radius: 50%;
+      background: var(--color-surface);
+      color: var(--color-text-muted);
+      opacity: 0;
+      cursor: pointer;
+      transition: opacity 120ms ease;
+    }
+    .attachment:hover .remove,
+    .remove:focus-visible {
+      opacity: 1;
+    }
+    .remove:hover {
+      color: var(--color-text-strong);
     }
     textarea {
       min-height: 44px;
@@ -204,6 +309,10 @@ export class ChatComposer {
   private readonly toasts = inject(ToastStore);
   protected readonly field = viewChild.required<ElementRef<HTMLTextAreaElement>>('field');
   protected readonly text = signal('');
+  /** The images pasted for the next message. */
+  protected readonly attachments = signal<Attachment[]>([]);
+  /** The image shown whole, if any. */
+  protected readonly previewed = signal('');
 
   /** The / or @ being completed, if any. */
   protected readonly trigger = signal<CompletionTrigger | undefined>(undefined);
@@ -213,6 +322,12 @@ export class ChatComposer {
   /** The commands and files read, with the task and agent they are of. */
   private commands: { of: string; list: Command[] } | undefined;
   private files: { of: string; list: string[]; readAt: number } | undefined;
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() =>
+      this.attachments().forEach((attachment) => URL.revokeObjectURL(attachment.preview)),
+    );
+  }
 
   protected change(): void {
     this.text.set(this.field().nativeElement.value);
@@ -387,15 +502,85 @@ export class ChatComposer {
     }
   }
 
+  /** Whether there is something to send, its images saved. */
+  protected readonly canSend = computed(
+    () =>
+      !this.disabled() &&
+      (this.text().trim() !== '' || this.attachments().length > 0) &&
+      this.attachments().every((attachment) => attachment.path !== ''),
+  );
+
   protected send(): void {
-    const text = this.text().trim();
-    if (text === '' || this.disabled()) {
+    if (!this.canSend()) {
       return;
     }
-    this.sent.emit(text);
+    // The images follow the text as paths, which the agent attaches.
+    const paths = this.attachments().map((attachment) =>
+      attachedPath(attachment.path, onWindows()),
+    );
+    this.sent.emit([this.text().trim(), ...paths].filter(Boolean).join(' '));
+    this.attachments().forEach((attachment) => URL.revokeObjectURL(attachment.preview));
+    this.attachments.set([]);
     this.closeSuggestions();
     this.text.set('');
     this.field().nativeElement.value = '';
+    this.fitHeight();
+  }
+
+  protected removeAttachment(removed: Attachment): void {
+    URL.revokeObjectURL(removed.preview);
+    this.attachments.update((attachments) =>
+      attachments.filter((attachment) => attachment !== removed),
+    );
+  }
+
+  /**
+   * The field takes text only: an image of the clipboard, such as a
+   * screenshot, becomes an attachment, shown at once and saved to a file
+   * the agent attaches when the message is sent.
+   */
+  protected pasteImage(event: ClipboardEvent): void {
+    const data = event.clipboardData;
+    const files = [...(data?.items ?? [])]
+      .filter((item) => item.kind === 'file' && item.type.startsWith('image/'))
+      .map((item) => item.getAsFile())
+      .filter((file): file is File => file !== null);
+    if (files.length === 0 || data?.getData('text/plain') || !inDesktopHost()) {
+      return;
+    }
+    event.preventDefault();
+    files.forEach((file) => void this.attach(file));
+  }
+
+  private async attach(file: File): Promise<void> {
+    const attachment: Attachment = { preview: URL.createObjectURL(file), path: '' };
+    this.attachments.update((attachments) => [...attachments, attachment]);
+    try {
+      const path = await TerminalsService.SavePastedImage({
+        data: await encodeBase64(file),
+        mediaType: file.type,
+      });
+      this.attachments.update((attachments) =>
+        attachments.map((current) => (current === attachment ? { ...current, path } : current)),
+      );
+    } catch (error) {
+      this.removeAttachment(attachment);
+      this.toasts.showFailure(error);
+    }
+  }
+
+  /** Puts text where the cursor is, with a space on each side. */
+  private insertAtCursor(inserted: string): void {
+    const field = this.field().nativeElement;
+    const start = field.selectionStart ?? field.value.length;
+    const before = field.value.slice(0, start);
+    const after = field.value.slice(field.selectionEnd ?? start);
+    const spacer = before === '' || /\s$/.test(before) ? '' : ' ';
+    field.value = `${before}${spacer}${inserted} ${after}`;
+    const position = before.length + spacer.length + inserted.length + 1;
+    field.setSelectionRange(position, position);
+    this.text.set(field.value);
+    field.focus();
     this.fitHeight();
   }
 
@@ -414,16 +599,7 @@ export class ChatComposer {
       if (paths.length === 0) {
         return;
       }
-      const mentions = paths.map((path) => fileMention(path, this.worktreePath())).join(' ');
-      const field = this.field().nativeElement;
-      const start = field.selectionStart ?? field.value.length;
-      const before = field.value.slice(0, start);
-      const after = field.value.slice(field.selectionEnd ?? start);
-      const spacer = before === '' || /\s$/.test(before) ? '' : ' ';
-      field.value = `${before}${spacer}${mentions} ${after}`;
-      this.text.set(field.value);
-      field.focus();
-      this.fitHeight();
+      this.insertAtCursor(paths.map((path) => fileMention(path, this.worktreePath())).join(' '));
     } catch (error) {
       this.toasts.showFailure(error);
     }

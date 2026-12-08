@@ -1067,4 +1067,8 @@ export const SPANISH: Record<string, string> = {
   '{count} subagents running': '{count} subagentes en curso',
   Commands: 'Comandos',
   Files: 'Archivos',
+  Image: 'Imagen',
+  'Image unavailable': 'Imagen no disponible',
+  'Show the image': 'Mostrar la imagen',
+  'Remove the image': 'Quitar la imagen',
 };

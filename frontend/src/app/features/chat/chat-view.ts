@@ -43,7 +43,7 @@ const FOLLOW_MARGIN_PIXELS = 80;
         <p class="note">{{ 'Older messages are in the terminal.' | t }}</p>
       }
       @for (message of messages(); track message.id + $index) {
-        <app-chat-message [message]="message" />
+        <app-chat-message [message]="message" [taskId]="taskId()" [terminalId]="terminalId()" />
       } @empty {
         <p class="note empty">
           {{ (loaded() ? 'Write to the agent below to start.' : 'Reading the conversation…') | t }}
