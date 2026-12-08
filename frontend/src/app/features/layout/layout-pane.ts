@@ -16,6 +16,8 @@ import { ProjectRunStore } from '@features/project-run/project-run-store';
 import { ScriptRepairStore } from '@features/scripts/script-repair-store';
 import type { ShellToStart } from '@features/terminal/terminal-session';
 import { TerminalView } from '@features/terminal/terminal-view';
+import { ChatPreferenceStore } from '@features/chat/chat-preference-store';
+import { ChatView } from '@features/chat/chat-view';
 import { AgentsStore } from '@core/workspace/agents-store';
 import { AgentLauncherOverlay } from './agent-launcher-overlay';
 import { LayoutsStore } from './layouts-store';
@@ -38,7 +40,15 @@ const REVEAL_FLASH_MILLISECONDS = 900;
 /** One pane of the layout: its header and its terminal. */
 @Component({
   selector: 'app-layout-pane',
-  imports: [TranslatePipe, PaneHeader, TerminalView, AgentLauncherOverlay, PaneDropZone, Icon],
+  imports: [
+    TranslatePipe,
+    PaneHeader,
+    TerminalView,
+    ChatView,
+    AgentLauncherOverlay,
+    PaneDropZone,
+    Icon,
+  ],
   templateUrl: './layout-pane.html',
   styleUrl: './layout-pane.css',
   host: { '[class.focused]': 'focused()', '(focusin)': 'focus()', '(pointerdown)': 'focus()' },
@@ -64,6 +74,15 @@ export class LayoutPane {
   protected readonly role = computed(() => this.node().role ?? TerminalRole.TerminalRoleShell);
   protected readonly isAgent = computed(() => this.role() === TerminalRole.TerminalRoleAgent);
   protected readonly state = computed(() => this.terminalStates.stateOf(this.paneId()));
+  protected readonly chat = inject(ChatPreferenceStore);
+  /** Whether the agent of this pane may show as a chat, when the experiment is on. */
+  protected readonly chatAvailable = computed(
+    () => this.isAgent() && this.chat.enabled() && this.chat.supports(this.paneId()),
+  );
+  /** Whether the chat covers the terminal, which keeps running under it. */
+  protected readonly chatShown = computed(
+    () => this.chatAvailable() && this.state().exists && !this.chat.showsTerminal(this.paneId()),
+  );
   /** Counts the requests to show this pane, so each one flashes it and takes the focus. */
   protected readonly revealCount = computed(() => {
     const revealed = this.layouts.revealed();
@@ -123,6 +142,12 @@ export class LayoutPane {
     effect(() => {
       const paneId = this.paneId();
       untracked(() => void this.terminalStates.refresh(paneId));
+    });
+    // A new agent in the pane may write a transcript the chat reads.
+    effect(() => {
+      const paneId = this.paneId();
+      this.state().generation;
+      untracked(() => this.chat.setSupported(paneId, true));
     });
     const host = inject(ElementRef<HTMLElement>);
     effect(() => {

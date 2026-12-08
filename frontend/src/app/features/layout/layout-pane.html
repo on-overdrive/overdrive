@@ -38,6 +38,28 @@
       />
     }
   }
+  @if (chatShown()) {
+    <app-chat-view
+      class="chat"
+      [taskId]="task().id"
+      [terminalId]="paneId()"
+      [running]="state().running"
+      [provider]="provider()"
+      [worktreePath]="task().worktreePath"
+      (terminalRequested)="chat.setShowsTerminal(paneId(), true)"
+      (unsupported)="chat.setSupported(paneId(), false)"
+    />
+  }
+  @if (chatAvailable() && state().running) {
+    <button
+      type="button"
+      class="button small view-switch"
+      (click)="chat.setShowsTerminal(paneId(), chatShown())"
+    >
+      <app-icon [name]="chatShown() ? 'terminal' : 'comment'" [size]="12" />
+      {{ (chatShown() ? 'Terminal' : 'Chat') | t }}
+    </button>
+  }
   @if (isAgent() && !state().running && task().worktreePath && !preparing()) {
     <app-agent-launcher-overlay
       [exited]="state().exists"

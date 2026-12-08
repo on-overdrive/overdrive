@@ -6,6 +6,7 @@ import { FetchStore } from '@core/workspace/fetch-store';
 import { I18nStore, type LanguageChoice } from '@shared/i18n/i18n-store';
 import { SegmentedControl, type SegmentOption } from '@shared/segmented-control';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
+import { ChatPreferenceStore } from '@features/chat/chat-preference-store';
 import { UpdateSettingsCard } from './update-settings-card';
 
 /** The languages of the interface, each named in itself. */
@@ -64,6 +65,23 @@ const FETCH_INTERVALS: SegmentOption<string>[] = [
       </label>
       <label class="row">
         <span class="row-text">
+          <span class="row-label"
+            >{{ 'Chat view' | t }} <span class="experimental">{{ 'Experimental' | t }}</span></span
+          >
+          <span class="row-hint">{{
+            'Claude Code and Codex show as a chat instead of a terminal. The agent keeps running in its terminal, a click away when it asks something.'
+              | t
+          }}</span>
+        </span>
+        <input
+          type="checkbox"
+          class="switch"
+          [checked]="chat.enabled()"
+          (change)="chat.setEnabled($any($event.target).checked)"
+        />
+      </label>
+      <label class="row">
+        <span class="row-text">
           <span class="row-label">{{ 'Color the usage bars by pace' | t }}</span>
           <span class="row-hint">{{
             'Green while the Claude limits hold at this pace, orange when they get close, red when they would be reached before the reset.'
@@ -103,8 +121,20 @@ const FETCH_INTERVALS: SegmentOption<string>[] = [
     <app-update-settings-card />
   `,
   styleUrls: ['./settings-section.css', './settings-card.css'],
+  styles: `
+    .experimental {
+      margin-left: var(--space-2);
+      padding: 0 var(--space-3);
+      border-radius: var(--radius-sm);
+      background: var(--color-accent-soft);
+      color: var(--color-accent);
+      font-size: var(--text-xs);
+      font-weight: 600;
+    }
+  `,
 })
 export class GeneralSettings {
+  protected readonly chat = inject(ChatPreferenceStore);
   private readonly fetches = inject(FetchStore);
   protected readonly i18n = inject(I18nStore);
   protected readonly usage = inject(UsageStore);

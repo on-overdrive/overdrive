@@ -1,0 +1,108 @@
+import { Component, computed, input, signal } from '@angular/core';
+import type { Message } from '@backend/features/conversations';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
+import { ChatToolCall } from './chat-tool-call';
+import { MarkdownText } from './markdown-text';
+
+/** A message of the chat: the user's bubble, the agent's answer or a notice. */
+@Component({
+  selector: 'app-chat-message',
+  imports: [TranslatePipe, ChatToolCall, MarkdownText],
+  template: `
+    @switch (message().role) {
+      @case ('user') {
+        <div class="bubble">{{ text() }}</div>
+      }
+      @case ('notice') {
+        <div class="notice">{{ text() | t }}</div>
+      }
+      @default {
+        <div class="answer">
+          @for (part of message().parts ?? []; track $index) {
+            @switch (part.kind) {
+              @case ('tool') {
+                @if (part.tool; as tool) {
+                  <app-chat-tool-call [tool]="tool" />
+                }
+              }
+              @case ('thinking') {
+                <button type="button" class="thinking" (click)="toggleThinking($index)">
+                  {{ (thinkingOpen().has($index) ? 'Hide the reasoning' : 'Reasoning') | t }}
+                </button>
+                @if (thinkingOpen().has($index)) {
+                  <app-markdown-text class="thought" [text]="part.text" />
+                }
+              }
+              @default {
+                <app-markdown-text [text]="part.text" />
+              }
+            }
+          }
+        </div>
+      }
+    }
+  `,
+  styles: `
+    :host {
+      display: flex;
+      flex-direction: column;
+    }
+    .bubble {
+      align-self: flex-end;
+      max-width: 80%;
+      padding: var(--space-4) var(--space-5);
+      border-radius: var(--radius-lg) var(--radius-lg) var(--radius-sm) var(--radius-lg);
+      background: var(--color-accent-soft);
+      color: var(--color-text-strong);
+      line-height: 1.5;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .notice {
+      align-self: center;
+      color: var(--color-text-subtle);
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+    }
+    .answer {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      color: var(--color-text);
+    }
+    .thinking {
+      align-self: flex-start;
+      padding: 0;
+      border: none;
+      background: none;
+      color: var(--color-text-subtle);
+      font-size: var(--text-sm);
+      font-style: italic;
+      cursor: pointer;
+    }
+    .thinking:hover {
+      color: var(--color-text-muted);
+    }
+    .thought {
+      padding-left: var(--space-4);
+      border-left: 2px solid var(--color-border);
+      color: var(--color-text-muted);
+      font-size: var(--text-sm);
+    }
+  `,
+})
+export class ChatMessage {
+  readonly message = input.required<Message>();
+  protected readonly thinkingOpen = signal<ReadonlySet<number>>(new Set());
+  protected readonly text = computed(() =>
+    (this.message().parts ?? []).map((part) => part.text).join('\n\n'),
+  );
+
+  protected toggleThinking(index: number): void {
+    const open = new Set(this.thinkingOpen());
+    if (!open.delete(index)) {
+      open.add(index);
+    }
+    this.thinkingOpen.set(open);
+  }
+}
