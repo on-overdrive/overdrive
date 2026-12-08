@@ -10,6 +10,7 @@ const ICON_GLYPHS = {
   close: '\u{e4f6}', // x
   play: '\u{e3d0}', // play
   stop: '\u{e46c}', // stop
+  microphone: '\u{e326}', // microphone
   resume: '\u{e038}', // arrow-counter-clockwise
   trash: '\u{e4a6}', // trash
   chevronRight: '\u{e13a}', // caret-right

@@ -21,6 +21,8 @@
             <string>appicon</string>
         <key>LSMinimumSystemVersion</key>
             <string>12.0.0</string>
+        <key>NSMicrophoneUsageDescription</key>
+            <string>overdrive listens while you dictate a message to an agent. The recording is transcribed on this computer.</string>
         <key>NSHighResolutionCapable</key>
             <string>true</string>
         <key>NSHumanReadableCopyright</key>

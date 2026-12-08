@@ -7,6 +7,7 @@ import { I18nStore, type LanguageChoice } from '@shared/i18n/i18n-store';
 import { SegmentedControl, type SegmentOption } from '@shared/segmented-control';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { ChatPreferenceStore } from '@features/chat/chat-preference-store';
+import { DictationSettingsCard } from './dictation-settings-card';
 import { UpdateSettingsCard } from './update-settings-card';
 
 /** The languages of the interface, each named in itself. */
@@ -31,7 +32,7 @@ const FETCH_INTERVALS: SegmentOption<string>[] = [
 /** Preferences of the whole application, such as resuming agents on launch. */
 @Component({
   selector: 'app-general-settings',
-  imports: [TranslatePipe, SegmentedControl, UpdateSettingsCard],
+  imports: [TranslatePipe, SegmentedControl, DictationSettingsCard, UpdateSettingsCard],
   template: `
     <div class="card">
       <label class="row">
@@ -118,6 +119,7 @@ const FETCH_INTERVALS: SegmentOption<string>[] = [
         />
       </div>
     </div>
+    <app-dictation-settings-card />
     <app-update-settings-card />
   `,
   styleUrls: ['./settings-section.css', './settings-card.css'],

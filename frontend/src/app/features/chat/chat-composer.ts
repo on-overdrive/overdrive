@@ -14,12 +14,15 @@ import { Service as TerminalsService } from '@backend/features/terminals';
 import { encodeBase64 } from '@core/runtime/base64';
 import { inDesktopHost, onWindows } from '@core/runtime/desktop-host';
 import { Dialogs } from '@wailsio/runtime';
+import { DictationStore } from '@core/dictation/dictation-store';
+import { PanelsStore } from '@core/workspace/panels-store';
 import { ToastStore } from '@core/notifications/toast-store';
 import { Icon } from '@shared/icon';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { attachedPath } from './attached-path';
 import { ChatModelChip } from './chat-model-chip';
 import { ImagePreview } from './image-preview';
+import { VoiceRecorder } from './voice-recorder';
 import { ChatSuggestions, type Suggestion } from './chat-suggestions';
 import {
   baseName,
@@ -37,6 +40,9 @@ interface Attachment {
   /** Empty while the image is being saved. */
   path: string;
 }
+
+/** A dictation stops by itself after this long, as Whisper reads it whole. */
+const MAXIMUM_DICTATION_SECONDS = 300;
 
 /** How long the files of the worktree are reused for @ completion. */
 const FILES_LIFETIME_MILLISECONDS = 20_000;
@@ -123,6 +129,28 @@ const FILES_LIFETIME_MILLISECONDS = 20_000;
           (command)="sent.emit($event)"
         />
         <span class="spacer"></span>
+        @if (dictation() === 'recording') {
+          <span class="recording">
+            <span class="level" [style.transform]="'scale(' + (0.6 + level() * 0.8) + ')'"></span>
+            {{ elapsed() }}
+          </span>
+        }
+        <button
+          type="button"
+          class="tool"
+          [class.listening]="dictation() === 'recording'"
+          [disabled]="disabled() || dictation() === 'transcribing'"
+          [attr.title]="dictationLabel() | t"
+          [attr.aria-label]="dictationLabel() | t"
+          [attr.aria-pressed]="dictation() === 'recording'"
+          (click)="toggleDictation()"
+        >
+          @if (dictation() === 'transcribing') {
+            <span class="spinner"></span>
+          } @else {
+            <app-icon [name]="dictation() === 'recording' ? 'stop' : 'microphone'" [size]="16" />
+          }
+        </button>
         @if (working()) {
           <button
             type="button"
@@ -256,6 +284,38 @@ const FILES_LIFETIME_MILLISECONDS = 20_000;
     .spacer {
       flex: 1;
     }
+    .recording {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-3);
+      color: var(--color-danger);
+      font-size: var(--text-sm);
+      font-variant-numeric: tabular-nums;
+    }
+    .level {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--color-danger);
+      transition: transform 80ms linear;
+    }
+    .tool.listening {
+      background: color-mix(in srgb, var(--color-danger) 16%, transparent);
+      color: var(--color-danger);
+    }
+    .spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid var(--color-border-strong);
+      border-top-color: var(--color-text-strong);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
     .tool {
       display: inline-flex;
       align-items: center;
@@ -313,6 +373,25 @@ export class ChatComposer {
   protected readonly attachments = signal<Attachment[]>([]);
   /** The image shown whole, if any. */
   protected readonly previewed = signal('');
+  private readonly dictationStore = inject(DictationStore);
+  private readonly panels = inject(PanelsStore);
+  private readonly recorder = new VoiceRecorder();
+  protected readonly dictation = signal<'idle' | 'recording' | 'transcribing'>('idle');
+  /** How loud the microphone is, from 0 to 1. */
+  protected readonly level = signal(0);
+  private readonly recordingSeconds = signal(0);
+  private recordingTimer: ReturnType<typeof setInterval> | undefined;
+  protected readonly elapsed = computed(() => {
+    const seconds = this.recordingSeconds();
+    return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+  });
+  protected readonly dictationLabel = computed(() =>
+    this.dictation() === 'recording'
+      ? 'Stop and transcribe'
+      : this.dictation() === 'transcribing'
+        ? 'Transcribing…'
+        : 'Dictate',
+  );
 
   /** The / or @ being completed, if any. */
   protected readonly trigger = signal<CompletionTrigger | undefined>(undefined);
@@ -324,9 +403,74 @@ export class ChatComposer {
   private files: { of: string; list: string[]; readAt: number } | undefined;
 
   constructor() {
-    inject(DestroyRef).onDestroy(() =>
-      this.attachments().forEach((attachment) => URL.revokeObjectURL(attachment.preview)),
-    );
+    void this.dictationStore.refresh();
+    inject(DestroyRef).onDestroy(() => {
+      this.attachments().forEach((attachment) => URL.revokeObjectURL(attachment.preview));
+      clearInterval(this.recordingTimer);
+      void this.recorder.cancel();
+    });
+  }
+
+  /** Starts listening, or stops and puts what was said where the cursor is. */
+  protected async toggleDictation(): Promise<void> {
+    if (this.dictation() === 'recording') {
+      await this.finishDictation();
+      return;
+    }
+    if (this.dictation() !== 'idle') {
+      return;
+    }
+    if (!this.dictationStore.ready()) {
+      await this.dictationStore.refresh().catch(() => undefined);
+      if (!this.dictationStore.ready()) {
+        this.toasts.show(
+          this.dictationStore.missing() === 'program'
+            ? 'Voice dictation needs whisper.cpp. Install it in Settings → General.'
+            : 'Voice dictation needs a model. Download one in Settings → General.',
+          'information',
+          { label: 'Open the settings', run: () => this.panels.openSettings('general') },
+        );
+        return;
+      }
+    }
+    try {
+      await this.recorder.start((level) => this.level.set(level));
+    } catch (error) {
+      this.toasts.showFailure(error);
+      return;
+    }
+    this.dictation.set('recording');
+    this.recordingSeconds.set(0);
+    this.recordingTimer = setInterval(() => {
+      this.recordingSeconds.update((seconds) => seconds + 1);
+      if (this.recordingSeconds() >= MAXIMUM_DICTATION_SECONDS) {
+        void this.finishDictation();
+      }
+    }, 1000);
+  }
+
+  private async finishDictation(): Promise<void> {
+    clearInterval(this.recordingTimer);
+    this.dictation.set('transcribing');
+    this.level.set(0);
+    try {
+      const recording = await this.recorder.stop();
+      const text = recording ? await this.dictationStore.transcribe(recording) : '';
+      if (text) {
+        this.insertAtCursor(text);
+      }
+    } catch (error) {
+      this.toasts.showFailure(error);
+    } finally {
+      this.dictation.set('idle');
+    }
+  }
+
+  private async cancelDictation(): Promise<void> {
+    clearInterval(this.recordingTimer);
+    await this.recorder.cancel();
+    this.level.set(0);
+    this.dictation.set('idle');
   }
 
   protected change(): void {
@@ -337,6 +481,12 @@ export class ChatComposer {
 
   protected keydown(event: KeyboardEvent): void {
     if (event.isComposing) {
+      return;
+    }
+    if (event.key === 'Escape' && this.dictation() === 'recording') {
+      event.preventDefault();
+      event.stopPropagation();
+      void this.cancelDictation();
       return;
     }
     if (this.trigger()) {

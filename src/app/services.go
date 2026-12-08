@@ -23,6 +23,7 @@ import (
 	"github.com/overdrive-app/overdrive/src/features/cli"
 	"github.com/overdrive-app/overdrive/src/features/contexts"
 	"github.com/overdrive-app/overdrive/src/features/conversations"
+	"github.com/overdrive-app/overdrive/src/features/dictation"
 	"github.com/overdrive-app/overdrive/src/features/diffs"
 	"github.com/overdrive-app/overdrive/src/features/editors"
 	"github.com/overdrive-app/overdrive/src/features/jira"
@@ -100,6 +101,7 @@ type services struct {
 	Usage         *usage.Service
 	Jira          *jira.Service
 	Conversations *conversations.Service
+	Dictation     *dictation.Service
 	Linear        *linear.Service
 	Scripts       *scripts.Service
 	ProjectRuns   *projectruns.Service
@@ -259,6 +261,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		Agents:    agentsService,
 		Tasks:     tasks.NewService(orchestrator, taskRepository),
 		Sessions:  sessions.NewService(sessionRepository),
+		Dictation:     dictation.NewService(paths.DictationModelsDirectory(), bus),
 		Conversations: conversations.NewService(
 			conversationSessions{repository: sessionRepository},
 			agentLauncher{registry: agentRegistry},

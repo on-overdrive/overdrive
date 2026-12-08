@@ -63,6 +63,12 @@ func (paths Paths) SoundsDirectory() string {
 	return filepath.Join(paths.Root, "sounds")
 }
 
+// DictationModelsDirectory holds the speech recognition models downloaded
+// for voice dictation.
+func (paths Paths) DictationModelsDirectory() string {
+	return filepath.Join(paths.Root, "dictation-models")
+}
+
 // PluginsDirectory holds plugins, one directory per plugin.
 func (paths Paths) PluginsDirectory() string {
 	return filepath.Join(paths.Root, "plugins")
