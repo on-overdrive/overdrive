@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { Window } from '@wailsio/runtime';
 import { PullRequestBoardStore } from '@features/pull-request-board/pull-request-board-store';
 import { ScriptsMenu } from '@features/scripts/scripts-menu';
@@ -8,6 +8,8 @@ import { IconButton } from '@shared/icon-button';
 import { KeyboardHint } from '@shared/keyboard-hint';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { inDesktopHost, onWindows } from '@core/runtime/desktop-host';
+import { NotificationHistoryStore } from '@core/notifications/notification-history-store';
+import { NotificationPanel } from './notification-panel';
 import { WindowControls } from './window-controls';
 
 /**
@@ -22,7 +24,7 @@ export function maximisesOnDoubleClick(frameless: boolean, draggable: string): b
 /** The draggable top bar with the palette entry and the global toggles. */
 @Component({
   selector: 'app-title-bar',
-  imports: [TranslatePipe, IconButton, KeyboardHint, WindowControls],
+  imports: [TranslatePipe, IconButton, KeyboardHint, WindowControls, NotificationPanel],
   templateUrl: './title-bar.html',
   styleUrl: './title-bar.css',
   host: {
@@ -37,6 +39,10 @@ export class TitleBar {
   protected readonly scriptsMenu = inject(ScriptsMenu);
   protected readonly themeStore = inject(ThemeStore);
   protected readonly pullRequests = inject(PullRequestBoardStore);
+  protected readonly history = inject(NotificationHistoryStore);
+  protected readonly notificationsOpen = signal(false);
+  /** Past this many unread notifications, the badge shows "99+". */
+  protected readonly maximumBadgeCount = 99;
   protected readonly appearanceIcon = computed(() => {
     const preference = this.themeStore.preference();
     return preference === 'system' ? 'monitor' : preference === 'dark' ? 'moon' : 'sun';

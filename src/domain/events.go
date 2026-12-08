@@ -32,6 +32,8 @@ const (
 	EventStayAwakeChanged         = "stayawake:changed"
 	EventBuildFinished            = "build:finished"
 	EventSubagentsChanged         = "subagents:changed"
+	EventNotificationsChanged     = "notifications:changed"
+	EventAutomergeChanged         = "automerge:changed"
 )
 
 // TerminalOutputEvent carries a chunk of terminal output encoded in base64,
@@ -221,4 +223,21 @@ type BuildFinishedEvent struct {
 type SubagentsChangedEvent struct {
 	TaskID string `json:"taskId"`
 	Count  int    `json:"count"`
+}
+
+// NotificationsChangedEvent tells that the notification history changed: an
+// entry came, was read or the history was cleared. Unread counts the entries
+// still unread.
+type NotificationsChangedEvent struct {
+	Unread int `json:"unread"`
+}
+
+// AutomergeChangedEvent tells that the automatic merge of a task changed.
+// Merged is set once, when it merged the pull request, with the title of the
+// task and the address of the pull request.
+type AutomergeChangedEvent struct {
+	TaskID string `json:"taskId"`
+	Merged bool   `json:"merged,omitempty"`
+	Title  string `json:"title,omitempty"`
+	URL    string `json:"url,omitempty"`
 }

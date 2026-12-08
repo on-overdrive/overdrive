@@ -57,3 +57,18 @@ func (service *Service) Sounds() Sounds {
 func (service *Service) SetSound(moment string, sound string) error {
 	return service.notifier.SetSound(moment, sound)
 }
+
+// History returns the notifications kept, newest first.
+func (service *Service) History() ([]Entry, error) {
+	return service.notifier.History()
+}
+
+// MarkRead marks one notification read; an empty identifier marks them all.
+func (service *Service) MarkRead(id string) error {
+	return service.notifier.MarkRead(id)
+}
+
+// ClearHistory forgets every notification.
+func (service *Service) ClearHistory() error {
+	return service.notifier.ClearHistory()
+}

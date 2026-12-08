@@ -7,6 +7,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- A bell in the title bar keeps the history of the notifications, read or
+  not, with the count of those unread: a click on one goes to its task, its
+  script or its pull request. Looking at a task reads its notifications.
+- Automatic merge: turned on from the review card of a task, it merges the
+  pull request on GitHub or Gitea once it meets the rules of the settings:
+  the number of approvals of the latest commit, passing checks, no change
+  requested and no conflict, with the merge method and whether to delete the
+  branch. The card tells what still holds the merge back.
+- The sidebar shows when the run command of a workspace runs, and a
+  notification tells when it fails.
+- A notification tells when a CI build of a task ends, with a link to it.
+- The sidebar counts the subagents at work in each task, from the hooks of
+  Claude Code.
+- The status bar shows icons next to the branch and the ports.
+
+### Changed
+
+- The time left on the prompt cache shows on each worktree in the sidebar,
+  compact, rather than on the project.
+
+### Fixed
+
+- On Windows, the agents stopped when the application quit no longer come
+  back failed at the next launch, nor raise notifications. An agent that
+  failed before quitting starts again idle.
+- Opening a panel from the title bar no longer shifts it.
+- The status bar items line up in the middle of the bar under the sidebar.
+
 ## [0.8.1] - 2026-12-06
 
 ### Added

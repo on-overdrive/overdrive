@@ -1,6 +1,7 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { ReviewsStore, type ReviewService } from '@core/integrations/reviews-store';
 import { PullRequestBoardStore } from '@features/pull-request-board/pull-request-board-store';
+import { AutomergeCard } from './automerge-card';
 import { BabysitterCard } from './babysitter-card';
 import { PullRequestBoardCard } from './pull-request-board-card';
 import { ReviewPromptCard } from './review-prompt-card';
@@ -35,7 +36,7 @@ const GITEA_FIELDS: ConnectionFields = {
 /** Connects the servers hosting the repositories: GitHub and Gitea. */
 @Component({
   selector: 'app-git-server-settings',
-  imports: [ConnectionCard, PullRequestBoardCard, ReviewPromptCard, BabysitterCard],
+  imports: [ConnectionCard, PullRequestBoardCard, ReviewPromptCard, BabysitterCard, AutomergeCard],
   template: `
     <app-connection-card [fields]="githubFields" [state]="github()" [connector]="githubConnector" />
     <app-connection-card [fields]="giteaFields" [state]="gitea()" [connector]="giteaConnector" />
@@ -43,6 +44,7 @@ const GITEA_FIELDS: ConnectionFields = {
       <app-pull-request-board-card />
       <app-review-prompt-card />
       <app-babysitter-card />
+      <app-automerge-card />
     }
   `,
   styleUrl: './settings-section.css',

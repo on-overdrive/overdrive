@@ -16,10 +16,31 @@ import { Call as $Call, CancellablePromise as $CancellablePromise } from "@wails
 import * as $models from "./models.js";
 
 /**
+ * ClearHistory forgets every notification.
+ */
+export function ClearHistory(): $CancellablePromise<void> {
+    return $Call.ByID(814447379);
+}
+
+/**
  * Enabled reports whether notifications are on.
  */
 export function Enabled(): $CancellablePromise<boolean> {
     return $Call.ByID(899463885);
+}
+
+/**
+ * History returns the notifications kept, newest first.
+ */
+export function History(): $CancellablePromise<$models.Entry[] | null> {
+    return $Call.ByID(10396748);
+}
+
+/**
+ * MarkRead marks one notification read; an empty identifier marks them all.
+ */
+export function MarkRead(id: string): $CancellablePromise<void> {
+    return $Call.ByID(2160698037, id);
 }
 
 /**

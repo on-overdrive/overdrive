@@ -1,0 +1,141 @@
+/* The panel floats: its element takes no cell of the title bar grid. */
+:host {
+  display: contents;
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+}
+
+.panel {
+  position: fixed;
+  top: calc(var(--title-bar-height) - var(--space-2));
+  right: var(--space-6);
+  z-index: 111;
+  display: flex;
+  flex-direction: column;
+  width: 380px;
+  max-height: 70vh;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-overlay);
+  animation: drop var(--duration-fast) ease-out;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-4) var(--space-3) var(--space-5);
+}
+
+.heading {
+  flex: 1;
+  color: var(--color-text-subtle);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+ul {
+  margin: 0;
+  padding: 0 var(--space-3) var(--space-3);
+  overflow-y: auto;
+  list-style: none;
+}
+
+button {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+  width: 100%;
+  padding: var(--space-4);
+  border: none;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--color-selection);
+}
+
+.kind {
+  margin-top: 1px;
+  color: var(--color-text-muted);
+}
+
+[data-kind='question'] .kind,
+[data-kind='ssh'] .kind {
+  color: var(--color-status-waiting);
+}
+
+[data-kind='failure'] .kind,
+[data-kind='script'] .kind {
+  color: var(--color-status-failed);
+}
+
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.title {
+  overflow: hidden;
+  color: var(--color-text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.unread .title {
+  color: var(--color-text-strong);
+  font-weight: 600;
+}
+
+.body {
+  overflow: hidden;
+  color: var(--color-text-subtle);
+  font-size: var(--text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.when {
+  flex: none;
+  color: var(--color-text-subtle);
+  font-size: var(--text-xs);
+}
+
+/* A dot before the date marks what was not read. */
+.unread .when::before {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: var(--space-2);
+  border-radius: 50%;
+  background: var(--color-accent);
+  content: '';
+  vertical-align: middle;
+}
+
+.empty {
+  margin: 0;
+  padding: var(--space-4) var(--space-5) var(--space-6);
+  color: var(--color-text-subtle);
+  font-size: var(--text-sm);
+}
+
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}

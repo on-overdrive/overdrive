@@ -14,6 +14,11 @@ import "../github.com/wailsapp/wails/v3/internal/eventcreate.js";
 export const AgentStatusChanged = "agent:status-changed";
 
 /**
+ * Name of the custom event "automerge:changed".
+ */
+export const AutomergeChanged = "automerge:changed";
+
+/**
  * Name of the custom event "babysitter:changed".
  */
 export const BabysitterChanged = "babysitter:changed";
@@ -37,6 +42,11 @@ export const NotificationOpened = "notification:opened";
  * Name of the custom event "notification:sound".
  */
 export const NotificationSound = "notification:sound";
+
+/**
+ * Name of the custom event "notifications:changed".
+ */
+export const NotificationsChanged = "notifications:changed";
 
 /**
  * Name of the custom event "plugins:changed".

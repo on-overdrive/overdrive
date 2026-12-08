@@ -15,7 +15,7 @@ func (settings memorySettings) Set(key string, value string) error {
 }
 
 func TestSoundsAreChosenPerMoment(t *testing.T) {
-	notifier := NewNotifier(memorySettings{}, nil)
+	notifier := NewNotifier(memorySettings{}, nil, nil)
 
 	if err := notifier.SetSound(momentQuestion, "beep"); err != nil {
 		t.Fatal(err)

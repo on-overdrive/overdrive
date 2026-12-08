@@ -7,6 +7,7 @@ export {
 };
 
 export type {
+    Entry,
     Sounds,
     SystemState
 } from "./models.js";

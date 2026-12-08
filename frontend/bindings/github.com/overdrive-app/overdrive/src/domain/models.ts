@@ -73,6 +73,18 @@ export enum Appearance {
 };
 
 /**
+ * AutomergeChangedEvent tells that the automatic merge of a task changed.
+ * Merged is set once, when it merged the pull request, with the title of the
+ * task and the address of the pull request.
+ */
+export interface AutomergeChangedEvent {
+    "taskId": string;
+    "merged"?: boolean;
+    "title"?: string;
+    "url"?: string;
+}
+
+/**
  * BabysitterChangedEvent tells that the babysitting of the pull request of a
  * task started, stopped or did something.
  */
@@ -306,6 +318,15 @@ export interface NotificationOpenedEvent {
  */
 export interface NotificationSoundEvent {
     "sound": string;
+}
+
+/**
+ * NotificationsChangedEvent tells that the notification history changed: an
+ * entry came, was read or the history was cleared. Unread counts the entries
+ * still unread.
+ */
+export interface NotificationsChangedEvent {
+    "unread": number;
 }
 
 /**

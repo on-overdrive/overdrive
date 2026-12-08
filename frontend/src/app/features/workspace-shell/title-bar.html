@@ -29,6 +29,19 @@
       }
     </span>
   }
+  <span class="with-badge">
+    <app-icon-button
+      icon="bell"
+      label="Notifications"
+      [active]="notificationsOpen()"
+      (pressed)="notificationsOpen.set(!notificationsOpen())"
+    />
+    @if (history.unread() > 0) {
+      <span class="badge" aria-hidden="true">{{
+        history.unread() > maximumBadgeCount ? maximumBadgeCount + '+' : history.unread()
+      }}</span>
+    }
+  </span>
   <app-icon-button
     icon="clock"
     label="Scheduled tasks"
@@ -47,6 +60,9 @@
   />
   <app-icon-button icon="settings" label="Settings" (pressed)="panels.openSettings()" />
 </div>
+@if (notificationsOpen()) {
+  <app-notification-panel (closed)="notificationsOpen.set(false)" />
+}
 @if (withWindowControls) {
   <app-window-controls />
 }

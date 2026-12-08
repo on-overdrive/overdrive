@@ -17,6 +17,7 @@ import (
 	"github.com/overdrive-app/overdrive/src/features/agents/customcommand"
 	"github.com/overdrive-app/overdrive/src/features/agents/opencode"
 	"github.com/overdrive-app/overdrive/src/features/assistant"
+	"github.com/overdrive-app/overdrive/src/features/automerge"
 	"github.com/overdrive-app/overdrive/src/features/babysitter"
 	"github.com/overdrive-app/overdrive/src/features/cli"
 	"github.com/overdrive-app/overdrive/src/features/contexts"
@@ -103,6 +104,7 @@ type services struct {
 	Updates       *updates.Service
 	Schedules     *schedules.Service
 	Babysitter    *babysitter.Service
+	Automerge     *automerge.Service
 	Assistant     *assistant.Service
 	SSH           *sshconnections.Service
 	StayAwake     *stayawake.Service
@@ -152,7 +154,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 	}
 	hookListener.SetSpoolDirectory(paths.HookSpoolDirectory())
 	activityDetector := notifications.NewActivityDetector(nil)
-	notifier := notifications.NewNotifier(settingsRepository, bus)
+	notifier := notifications.NewNotifier(settingsRepository, bus, notifications.NewHistory(connection))
 	subagentTracker := notifications.NewSubagentTracker(bus)
 	hookListener.SetSubagentTracker(subagentTracker)
 
@@ -293,6 +295,12 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		onboardingPlaces(),
 		sessionSources()...,
 	)
+	featureServices.Automerge = automerge.NewService(
+		mergedTasks{repository: taskRepository},
+		mergingForge{reviews: featureServices.Reviews},
+		settingsRepository,
+		bus,
+	)
 	featureServices.Babysitter = babysitter.NewService(
 		babysatTasks{repository: taskRepository},
 		babysatForge{reviews: featureServices.Reviews},
@@ -329,6 +337,7 @@ func (featureServices *services) start(ctx context.Context) error {
 	// After the plugins, whose agents a schedule may use.
 	go schedules.Watch(ctx, featureServices.Schedules)
 	go babysitter.Run(ctx, featureServices.Babysitter)
+	go automerge.Run(ctx, featureServices.Automerge)
 	go stayawake.Watch(ctx, featureServices.StayAwake)
 	return nil
 }
@@ -375,14 +384,14 @@ func (featureServices *services) stop() {
 	} else {
 		featureServices.orchestrator.InterruptRunningSessions()
 	}
+	// Before the terminals: the agents they stop raise no notification.
+	featureServices.notifier.Stop()
 	// Stops the terminals not left running.
 	featureServices.terminalManager.Shutdown()
-	featureServices.sshTunnels.CloseAll()
 	featureServices.sshTunnels.CloseAll()
 	featureServices.changeWatcher.Stop()
 	featureServices.activityDetector.Stop()
 	featureServices.hookListener.Stop()
-	featureServices.notifier.Stop()
 	_ = featureServices.database.Close()
 }
 

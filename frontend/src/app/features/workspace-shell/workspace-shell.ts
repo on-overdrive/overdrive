@@ -27,17 +27,16 @@ import { OnboardingDialog } from '@features/onboarding/onboarding-dialog';
 import { OnboardingStore } from '@features/onboarding/onboarding-store';
 import type { NotificationOpenedEvent } from '@backend/domain';
 import { onRuntimeEvent } from '@core/runtime/runtime-events';
-import { WorkspaceActions } from '@features/projects/workspace-actions';
 import { ContextMenu } from './context-menu';
 import { ResizeHandle } from '@shared/resize-handle';
 import { GlobalRunsPanel } from '@features/scripts/global-runs-panel';
 import { GlobalRunsStore } from '@features/scripts/global-runs-store';
-import { ScriptRunner } from '@features/scripts/script-runner';
 import { ConfirmationDialog } from './confirmation-dialog';
 import { PromptDialog } from './prompt-dialog';
 import { MainArea } from './main-area';
 import { Sidebar } from './sidebar';
 import { StatusBar } from './status-bar';
+import { NotificationTarget } from './notification-target';
 import { SSHAccessPrompt } from './ssh-access-prompt';
 import { TitleBar } from './title-bar';
 import { ToastStack } from './toast-stack';
@@ -107,22 +106,8 @@ export class WorkspaceShell {
     void this.onboarding.start();
 
     // A click on a notification goes to the agent that raised it.
-    const actions = inject(WorkspaceActions);
-    const scriptRunner = inject(ScriptRunner);
-    onRuntimeEvent<NotificationOpenedEvent>('notification:opened', (event) => {
-      if (event.pullRequestUrl) {
-        this.panels.openBoard();
-        return;
-      }
-      if (event.terminalId) {
-        scriptRunner.showRun(event.taskId, event.terminalId, 'Script');
-        return;
-      }
-      const task = this.tasks.tasks().find((candidate) => candidate.id === event.taskId);
-      if (task) {
-        void actions.jumpTo(task);
-      }
-    });
+    const target = inject(NotificationTarget);
+    onRuntimeEvent<NotificationOpenedEvent>('notification:opened', (event) => target.open(event));
   }
 
   protected showSidePanel(): boolean {

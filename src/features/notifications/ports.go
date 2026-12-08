@@ -28,3 +28,14 @@ type SettingsStore interface {
 	Get(key string) (string, bool, error)
 	Set(key string, value string) error
 }
+
+// HistoryStore keeps the notifications shown, for the bell of the interface.
+type HistoryStore interface {
+	Add(entry Entry) (Entry, error)
+	List() ([]Entry, error)
+	MarkRead(id string) error
+	MarkAllRead() error
+	MarkTaskRead(taskID string) (bool, error)
+	Clear() error
+	Unread() (int, error)
+}

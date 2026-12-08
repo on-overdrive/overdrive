@@ -3,6 +3,7 @@ package notifications
 import (
 	"context"
 	"fmt"
+	"log/slog"
 	"sync"
 
 	"github.com/overdrive-app/overdrive/src/domain"
@@ -19,20 +20,23 @@ const (
 )
 
 // Notifier shows a native notification when a task needs attention, unless
-// the user is already looking at it.
+// the user is already looking at it, and keeps every one in the history.
 type Notifier struct {
 	settings  SettingsStore
 	publisher eventbus.Publisher
+	history   HistoryStore
 
 	mutex         sync.Mutex
 	native        *notifications.NotificationService
 	viewedTaskID  string
 	windowFocused bool
+	stopped       bool
 }
 
-// NewNotifier returns a notifier; Start connects it to the system.
-func NewNotifier(settings SettingsStore, publisher eventbus.Publisher) *Notifier {
-	return &Notifier{settings: settings, publisher: publisher}
+// NewNotifier returns a notifier; Start connects it to the system. A nil
+// history keeps no history.
+func NewNotifier(settings SettingsStore, publisher eventbus.Publisher, history HistoryStore) *Notifier {
+	return &Notifier{settings: settings, publisher: publisher, history: history}
 }
 
 // Start initialises the native notifications. It is started by hand rather
@@ -67,10 +71,13 @@ func (notifier *Notifier) Start(ctx context.Context) error {
 	return nil
 }
 
-// Stop releases the native notifications.
+// Stop releases the native notifications and records no more: the agents
+// stopped as the application quits must not raise any.
 func (notifier *Notifier) Stop() {
 	notifier.mutex.Lock()
 	native := notifier.native
+	notifier.native = nil
+	notifier.stopped = true
 	notifier.mutex.Unlock()
 	if native != nil {
 		_ = native.ServiceShutdown()
@@ -97,6 +104,11 @@ func (notifier *Notifier) Subscribe(bus *eventbus.Bus) {
 	bus.Subscribe(domain.EventBuildFinished, func(event eventbus.Event) {
 		if finished, ok := event.Payload.(domain.BuildFinishedEvent); ok {
 			notifier.announceBuildFinished(finished)
+		}
+	})
+	bus.Subscribe(domain.EventAutomergeChanged, func(event eventbus.Event) {
+		if change, ok := event.Payload.(domain.AutomergeChangedEvent); ok && change.Merged {
+			notifier.announceMerge(change)
 		}
 	})
 	bus.Subscribe(domain.EventPullRequestChanged, func(event eventbus.Event) {
@@ -131,29 +143,74 @@ func (notifier *Notifier) SetEnabled(enabled bool) error {
 }
 
 // SetAttention records which task the user looks at and whether the window
-// has the focus.
+// has the focus. The notifications of the task on screen are read.
 func (notifier *Notifier) SetAttention(viewedTaskID string, windowFocused bool) {
 	notifier.mutex.Lock()
-	defer notifier.mutex.Unlock()
 	notifier.viewedTaskID = viewedTaskID
 	notifier.windowFocused = windowFocused
+	notifier.mutex.Unlock()
+	if notifier.history == nil || !windowFocused || viewedTaskID == "" {
+		return
+	}
+	if changed, err := notifier.history.MarkTaskRead(viewedTaskID); err == nil && changed {
+		notifier.publishHistoryChanged()
+	}
+}
+
+// History returns the notifications kept, newest first.
+func (notifier *Notifier) History() ([]Entry, error) {
+	if notifier.history == nil {
+		return []Entry{}, nil
+	}
+	return notifier.history.List()
+}
+
+// MarkRead marks one notification read, or every one for an empty
+// identifier.
+func (notifier *Notifier) MarkRead(id string) error {
+	if notifier.history == nil {
+		return nil
+	}
+	var err error
+	if id == "" {
+		err = notifier.history.MarkAllRead()
+	} else {
+		err = notifier.history.MarkRead(id)
+	}
+	if err != nil {
+		return err
+	}
+	notifier.publishHistoryChanged()
+	return nil
+}
+
+// ClearHistory forgets every notification.
+func (notifier *Notifier) ClearHistory() error {
+	if notifier.history == nil {
+		return nil
+	}
+	if err := notifier.history.Clear(); err != nil {
+		return err
+	}
+	notifier.publishHistoryChanged()
+	return nil
 }
 
 func (notifier *Notifier) announce(change domain.TaskStatusChangedEvent) {
-	if !change.Status.NeedsAttention() || !notifier.Enabled() {
+	if !change.Status.NeedsAttention() {
 		return
 	}
-	notifier.mutex.Lock()
-	native := notifier.native
-	lookingAtIt := notifier.windowFocused && notifier.viewedTaskID == change.TaskID
-	notifier.mutex.Unlock()
+	native, lookingAtIt, ok := notifier.prepare(change.TaskID)
+	if !ok {
+		return
+	}
+	notifier.record(Entry{
+		Kind: entryKindOf(change.Status), Title: change.Title, Body: messageFor(change.Status),
+		TaskID: change.TaskID, Read: lookingAtIt,
+	})
 	if native == nil || lookingAtIt {
 		return
 	}
-	if allowed, err := native.CheckNotificationAuthorization(); err != nil || !allowed {
-		return
-	}
-
 	notifier.sendWithSound(native, momentOf(change.Status), notifications.NotificationOptions{
 		ID:    "task-" + change.TaskID,
 		Title: change.Title,
@@ -162,26 +219,77 @@ func (notifier *Notifier) announce(change domain.TaskStatusChangedEvent) {
 	})
 }
 
+// prepare returns the native notifications when the system may show one,
+// and whether the user looks at the task in the window in front. It reports
+// false once the notifier stopped.
+func (notifier *Notifier) prepare(taskID string) (*notifications.NotificationService, bool, bool) {
+	notifier.mutex.Lock()
+	native := notifier.native
+	stopped := notifier.stopped
+	lookingAtIt := notifier.windowFocused && taskID != "" && notifier.viewedTaskID == taskID
+	notifier.mutex.Unlock()
+	if stopped {
+		return nil, false, false
+	}
+	if native != nil && !notifier.Enabled() {
+		native = nil
+	}
+	if native != nil {
+		if allowed, err := native.CheckNotificationAuthorization(); err != nil || !allowed {
+			native = nil
+		}
+	}
+	return native, lookingAtIt, true
+}
+
+// inFront reports whether the window has the focus.
+func (notifier *Notifier) inFront() bool {
+	notifier.mutex.Lock()
+	defer notifier.mutex.Unlock()
+	return notifier.windowFocused
+}
+
+// record keeps an entry in the history and tells the interface.
+func (notifier *Notifier) record(entry Entry) {
+	if notifier.history == nil {
+		return
+	}
+	if _, err := notifier.history.Add(entry); err != nil {
+		slog.Warn("recording a notification", "error", err)
+		return
+	}
+	notifier.publishHistoryChanged()
+}
+
+func (notifier *Notifier) publishHistoryChanged() {
+	unread, err := notifier.history.Unread()
+	if err != nil {
+		return
+	}
+	notifier.publisher.Publish(domain.EventNotificationsChanged, domain.NotificationsChangedEvent{Unread: unread})
+}
+
 // announceScriptFailure notifies a failed script while the window is in the
 // background; in front, the window shows the failure itself.
 func (notifier *Notifier) announceScriptFailure(failure domain.ScriptFailedEvent) {
-	if !notifier.Enabled() {
+	native, _, ok := notifier.prepare("")
+	if !ok {
 		return
 	}
-	notifier.mutex.Lock()
-	native := notifier.native
-	inFront := notifier.windowFocused
-	notifier.mutex.Unlock()
+	title := failure.Name + " failed"
+	body := fmt.Sprintf("The script exited with code %d.", failure.ExitCode)
+	inFront := notifier.inFront()
+	notifier.record(Entry{
+		Kind: EntryKindScript, Title: title, Body: body,
+		TaskID: failure.TaskID, TerminalID: failure.TerminalID, Read: inFront,
+	})
 	if native == nil || inFront {
-		return
-	}
-	if allowed, err := native.CheckNotificationAuthorization(); err != nil || !allowed {
 		return
 	}
 	notifier.sendWithSound(native, momentFailure, notifications.NotificationOptions{
 		ID:    "script-" + failure.TerminalID,
-		Title: failure.Name + " failed",
-		Body:  fmt.Sprintf("The script exited with code %d.", failure.ExitCode),
+		Title: title,
+		Body:  body,
 		Data:  map[string]interface{}{notificationTaskData: failure.TaskID, notificationTerminalData: failure.TerminalID},
 	})
 }
@@ -190,23 +298,20 @@ func (notifier *Notifier) announceScriptFailure(failure domain.ScriptFailedEvent
 // an SSH connection while the window is in the background; in front, the
 // window asks itself.
 func (notifier *Notifier) announceSSHAccessRequest(request domain.SSHAccessRequestedEvent) {
-	if !notifier.Enabled() {
+	native, _, ok := notifier.prepare("")
+	if !ok {
 		return
 	}
-	notifier.mutex.Lock()
-	native := notifier.native
-	inFront := notifier.windowFocused
-	notifier.mutex.Unlock()
+	body := "Asks to use " + request.ConnectionName + ": " + request.Detail
+	inFront := notifier.inFront()
+	notifier.record(Entry{Kind: EntryKindSSH, Title: request.TaskTitle, Body: body, TaskID: request.TaskID, Read: inFront})
 	if native == nil || inFront {
-		return
-	}
-	if allowed, err := native.CheckNotificationAuthorization(); err != nil || !allowed {
 		return
 	}
 	notifier.sendWithSound(native, momentQuestion, notifications.NotificationOptions{
 		ID:    "ssh-" + request.RequestID,
 		Title: request.TaskTitle,
-		Body:  "Asks to use " + request.ConnectionName + ": " + request.Detail,
+		Body:  body,
 		Data:  map[string]interface{}{notificationTaskData: request.TaskID},
 	})
 }
@@ -214,16 +319,12 @@ func (notifier *Notifier) announceSSHAccessRequest(request domain.SSHAccessReque
 // announcePullRequestChange notifies a change on a pull request of the
 // board, even in front: the board may not be on screen.
 func (notifier *Notifier) announcePullRequestChange(change domain.PullRequestChangedEvent) {
-	if !notifier.Enabled() {
+	native, _, ok := notifier.prepare("")
+	if !ok {
 		return
 	}
-	notifier.mutex.Lock()
-	native := notifier.native
-	notifier.mutex.Unlock()
+	notifier.record(Entry{Kind: EntryKindPullRequest, Title: change.Title, Body: change.Body, PullRequestURL: change.URL})
 	if native == nil {
-		return
-	}
-	if allowed, err := native.CheckNotificationAuthorization(); err != nil || !allowed {
 		return
 	}
 	send(native, notifications.NotificationOptions{
@@ -231,6 +332,26 @@ func (notifier *Notifier) announcePullRequestChange(change domain.PullRequestCha
 		Title: change.Title,
 		Body:  change.Body,
 		Data:  map[string]interface{}{notificationPullRequest: change.URL},
+	})
+}
+
+// announceMerge notifies a pull request merged automatically, even in front:
+// the task may not be on screen.
+func (notifier *Notifier) announceMerge(change domain.AutomergeChangedEvent) {
+	native, lookingAtIt, ok := notifier.prepare(change.TaskID)
+	if !ok {
+		return
+	}
+	const body = "The pull request was merged automatically."
+	notifier.record(Entry{Kind: EntryKindMerged, Title: change.Title, Body: body, TaskID: change.TaskID, Read: lookingAtIt})
+	if native == nil {
+		return
+	}
+	notifier.sendWithSound(native, momentFinished, notifications.NotificationOptions{
+		ID:    "merge-" + change.TaskID,
+		Title: change.Title,
+		Body:  body,
+		Data:  map[string]interface{}{notificationTaskData: change.TaskID},
 	})
 }
 
@@ -245,17 +366,8 @@ var buildResults = map[string]string{
 // announceBuildFinished notifies a build of a task that ended, unless the
 // user looks at the task.
 func (notifier *Notifier) announceBuildFinished(finished domain.BuildFinishedEvent) {
-	if !notifier.Enabled() {
-		return
-	}
-	notifier.mutex.Lock()
-	native := notifier.native
-	lookingAtIt := notifier.windowFocused && notifier.viewedTaskID == finished.TaskID
-	notifier.mutex.Unlock()
-	if native == nil || lookingAtIt {
-		return
-	}
-	if allowed, err := native.CheckNotificationAuthorization(); err != nil || !allowed {
+	native, lookingAtIt, ok := notifier.prepare(finished.TaskID)
+	if !ok {
 		return
 	}
 	moment := momentFailure
@@ -266,9 +378,14 @@ func (notifier *Notifier) announceBuildFinished(finished domain.BuildFinishedEve
 	if finished.Name != "" {
 		body = finished.Name + " · " + finished.Branch
 	}
+	title := buildTitle(finished.Status)
+	notifier.record(Entry{Kind: EntryKindBuild, Title: title, Body: body, TaskID: finished.TaskID, Read: lookingAtIt})
+	if native == nil || lookingAtIt {
+		return
+	}
 	notifier.sendWithSound(native, moment, notifications.NotificationOptions{
 		ID:    "build-" + finished.TaskID + "-" + finished.Name,
-		Title: buildTitle(finished.Status),
+		Title: title,
 		Body:  body,
 		Data:  map[string]interface{}{notificationTaskData: finished.TaskID},
 	})
@@ -279,6 +396,17 @@ func buildTitle(status string) string {
 		return title
 	}
 	return "Build finished"
+}
+
+func entryKindOf(status domain.TaskStatus) string {
+	switch status {
+	case domain.TaskStatusWaitingForInput:
+		return EntryKindQuestion
+	case domain.TaskStatusFailed:
+		return EntryKindFailure
+	default:
+		return EntryKindFinished
+	}
 }
 
 func messageFor(status domain.TaskStatus) string {

@@ -1,12 +1,14 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { Browser } from '@wailsio/runtime';
 import type { Task } from '@backend/domain';
+import { AutomergeStore } from '@core/integrations/automerge-store';
 import { BabysitterStore } from '@core/integrations/babysitter-store';
 import { ReviewsStore } from '@core/integrations/reviews-store';
 import { ToastStore } from '@core/notifications/toast-store';
 import { Icon } from '@shared/icon';
 import { IconButton } from '@shared/icon-button';
 import { forgeLook, pullRequestLook } from '@shared/review-states';
+import { AutomergeRow } from './automerge-row';
 import { BabysitterRow } from './babysitter-row';
 import { BuildRow } from './build-row';
 import { PullRequestForm } from './pull-request-form';
@@ -15,7 +17,15 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
 /** Where the branch stands: its pull request, opened from here, and its builds. */
 @Component({
   selector: 'app-review-card',
-  imports: [TranslatePipe, Icon, IconButton, BuildRow, PullRequestForm, BabysitterRow],
+  imports: [
+    TranslatePipe,
+    Icon,
+    IconButton,
+    BuildRow,
+    PullRequestForm,
+    BabysitterRow,
+    AutomergeRow,
+  ],
   host: { '[hidden]': 'nothingToFollow()' },
   templateUrl: './review-card.html',
   styleUrl: './review-card.css',
@@ -45,6 +55,20 @@ export class ReviewCard {
     return (
       (review?.canOpenPullRequest === true && open) ||
       this.babysitter.statuses()[this.task().id] !== undefined
+    );
+  });
+  private readonly automerge = inject(AutomergeStore);
+  /**
+   * An open pull request on a connected GitHub or Gitea can merge
+   * automatically; one already set to stays shown, to follow and stop it.
+   */
+  protected readonly canMerge = computed(() => {
+    const review = this.review();
+    const state = review?.pullRequest?.state;
+    const open = state === 'open' || state === 'draft';
+    return (
+      (review?.canOpenPullRequest === true && open) ||
+      this.automerge.statuses()[this.task().id] !== undefined
     );
   });
   protected readonly forgeName = computed(() => {

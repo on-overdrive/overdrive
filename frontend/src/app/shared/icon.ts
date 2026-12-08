@@ -66,6 +66,8 @@ const ICON_GLYPHS = {
   comment: '\u{e168}', // chat-circle
   user: '\u{e4c2}', // user
   fire: '\u{e242}', // fire
+  ports: '\u{eb56}', // plugs
+  readAll: '\u{e53a}', // checks
 } as const;
 
 /** Name of an available icon. */
