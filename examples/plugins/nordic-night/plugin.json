@@ -3,15 +3,24 @@
   "identifier": "nordic-night",
   "name": "Nordic night",
   "version": "1.0.0",
-  "description": "A cold dark theme, an Aider agent and a security review profile.",
+  "description": "A cold dark theme, a frosted status bar, an Aider agent and a security review profile.",
   "contributes": {
-    "themeFiles": ["themes/nordic-night.json"],
+    "themeFiles": [
+      "themes/nordic-night.json"
+    ],
     "agentProviders": [
       {
         "identifier": "aider",
         "displayName": "Aider",
-        "command": ["aider", "--read", "{contextFile}"],
-        "resumeLastCommand": ["aider", "--restore-chat-history"]
+        "command": [
+          "aider",
+          "--read",
+          "{contextFile}"
+        ],
+        "resumeLastCommand": [
+          "aider",
+          "--restore-chat-history"
+        ]
       }
     ],
     "contextProfiles": [
@@ -21,6 +30,26 @@
         "description": "Look for injection, secrets and unsafe defaults.",
         "instructions": "Review the branch for security problems only: injection, secrets in code, unsafe defaults, missing authorization. Do not edit files; report each finding with its file, line and a fix.",
         "files": []
+      }
+    ],
+    "stylesheets": [
+      "styles/frost.css"
+    ],
+    "statusBarItems": [
+      {
+        "identifier": "aider-docs",
+        "title": "Aider",
+        "tooltip": "Open the Aider documentation",
+        "icon": "external",
+        "url": "https://aider.chat/docs/"
+      }
+    ],
+    "commands": [
+      {
+        "identifier": "open-plugin-settings",
+        "title": "Nordic night: open the settings",
+        "icon": "settings",
+        "command": "settings.open"
       }
     ]
   }

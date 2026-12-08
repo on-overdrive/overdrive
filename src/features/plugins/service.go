@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strings"
 	"sync"
 
 	"github.com/overdrive-app/overdrive/src/domain"
@@ -44,17 +45,31 @@ type Sinks struct {
 
 // Description is what the frontend shows of a plugin.
 type Description struct {
-	Identifier      string `json:"identifier"`
-	Name            string `json:"name"`
-	Version         string `json:"version"`
-	Description     string `json:"description"`
-	Enabled         bool   `json:"enabled"`
-	Error           string `json:"error"`
-	ThemeCount      int    `json:"themeCount"`
-	AgentCount      int    `json:"agentCount"`
-	ProfileCount    int    `json:"profileCount"`
+	Identifier   string `json:"identifier"`
+	Name         string `json:"name"`
+	Version      string `json:"version"`
+	Description  string `json:"description"`
+	Enabled      bool   `json:"enabled"`
+	Error        string `json:"error"`
+	ThemeCount   int    `json:"themeCount"`
+	AgentCount   int    `json:"agentCount"`
+	ProfileCount int    `json:"profileCount"`
+	// InterfaceCount counts the stylesheets, status bar items and commands.
+	InterfaceCount  int    `json:"interfaceCount"`
 	Directory       string `json:"directory"`
 	ManifestVersion int    `json:"manifestVersion"`
+	// Source is the git repository the plugin was installed from, empty for
+	// a folder copied by hand.
+	Source string `json:"source"`
+}
+
+// UserInterface is what an enabled plugin changes in the interface.
+type UserInterface struct {
+	PluginIdentifier string   `json:"pluginIdentifier"`
+	PluginName       string   `json:"pluginName"`
+	Styles           []string `json:"styles"`
+	StatusBarItems   []Action `json:"statusBarItems"`
+	Commands         []Action `json:"commands"`
 }
 
 // Service loads the plugins and lets the frontend enable or disable them.
@@ -66,6 +81,7 @@ type Service struct {
 
 	mutex          sync.Mutex
 	descriptions   []Description
+	userInterfaces []UserInterface
 	appliedSources []string
 }
 
@@ -79,6 +95,14 @@ func (service *Service) List() []Description {
 	service.mutex.Lock()
 	defer service.mutex.Unlock()
 	return append([]Description{}, service.descriptions...)
+}
+
+// UserInterface returns the interface changes of the enabled plugins, in the
+// order they were loaded.
+func (service *Service) UserInterface() []UserInterface {
+	service.mutex.Lock()
+	defer service.mutex.Unlock()
+	return append([]UserInterface{}, service.userInterfaces...)
 }
 
 // Directory returns the folder plugins are installed in.
@@ -117,11 +141,13 @@ func (service *Service) Reload() []Description {
 	}
 	service.appliedSources = nil
 	service.descriptions = []Description{}
+	service.userInterfaces = []UserInterface{}
 
 	disabled := service.disabledPlugins()
 	entries, _ := os.ReadDir(service.directory)
 	for _, entry := range entries {
-		if !entry.IsDir() {
+		// Dot folders are hidden ones and plugins still being installed.
+		if !entry.IsDir() || strings.HasPrefix(entry.Name(), ".") {
 			continue
 		}
 		directory := filepath.Join(service.directory, entry.Name())
@@ -133,6 +159,7 @@ func (service *Service) Reload() []Description {
 			Description:     manifest.Description,
 			Directory:       directory,
 			ManifestVersion: manifest.APIVersion,
+			Source:          sourceOf(directory),
 		}
 		if description.Identifier == "" {
 			description.Identifier = entry.Name()
@@ -146,11 +173,14 @@ func (service *Service) Reload() []Description {
 			description.ThemeCount = len(manifest.Contributes.Themes)
 			description.AgentCount = len(manifest.Contributes.AgentProviders)
 			description.ProfileCount = len(manifest.Contributes.ContextProfiles)
+			description.InterfaceCount = len(manifest.Contributes.styles) +
+				len(manifest.Contributes.StatusBarItems) + len(manifest.Contributes.Commands)
 		}
 		if description.Enabled {
 			source := "plugin:" + manifest.Identifier
 			service.applyContributions(source, manifest.Contributes)
 			service.appliedSources = append(service.appliedSources, source)
+			service.userInterfaces = append(service.userInterfaces, userInterfaceOf(manifest))
 		}
 		service.descriptions = append(service.descriptions, description)
 	}
@@ -168,6 +198,17 @@ func (service *Service) applyContributions(source string, contributions Contribu
 	}
 	if service.sinks.Profiles != nil {
 		service.sinks.Profiles.SetPluginProfiles(source, contributions.ContextProfiles)
+	}
+}
+
+func userInterfaceOf(manifest Manifest) UserInterface {
+	contributions := manifest.Contributes
+	return UserInterface{
+		PluginIdentifier: manifest.Identifier,
+		PluginName:       manifest.Name,
+		Styles:           append([]string{}, contributions.styles...),
+		StatusBarItems:   append([]Action{}, contributions.StatusBarItems...),
+		Commands:         append([]Action{}, contributions.Commands...),
 	}
 }
 

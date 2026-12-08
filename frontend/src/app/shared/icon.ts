@@ -73,6 +73,11 @@ const ICON_GLYPHS = {
 /** Name of an available icon. */
 export type IconName = keyof typeof ICON_GLYPHS;
 
+/** Whether a name read at runtime, from a plugin for instance, is an icon. */
+export function isIconName(name: string): name is IconName {
+  return Object.hasOwn(ICON_GLYPHS, name);
+}
+
 /** Draws an icon of the Phosphor font; it follows the text color. */
 @Component({
   selector: 'app-icon',

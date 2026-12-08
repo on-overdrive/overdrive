@@ -7,5 +7,7 @@ export {
 };
 
 export type {
-    Description
+    Action,
+    Description,
+    UserInterface
 } from "./models.js";

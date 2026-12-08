@@ -561,7 +561,6 @@ export const CHINESE: Record<string, string> = {
   'in the command palette.': '运行。',
   'in another worktree': '在另一个 worktree 中',
   'is removed.': '将被删除。',
-  'manifest. Plugins run no code.': '清单的文件夹。插件不运行任何代码。',
   'neither pushed nor merged will be lost with the branch': '既未推送也未合并，将随分支一起丢失',
   'no git': '无 git',
   'no remote': '无远程',
@@ -947,4 +946,19 @@ export const CHINESE: Record<string, string> = {
   'Merge commit': '合并提交',
   'Rebase and merge': '变基合并',
   'The pull request was merged automatically.': '拉取请求已自动合并。',
+  'manifest. Plugins add themes, agents, profiles, styles, commands and status bar items; they run no code.':
+    '清单的文件夹。插件可添加主题、智能体、配置档、样式、命令和状态栏项目，但不运行任何代码。',
+  'Install from a git repository': '从 git 仓库安装',
+  'Branch or tag': '分支或标签',
+  default: '默认',
+  'Installing…': '正在安装…',
+  Install: '安装',
+  'The repository holds a plugin.json at its root. git uses your credentials and SSH keys.':
+    '仓库根目录需包含 plugin.json。git 会使用你的凭据和 SSH 密钥。',
+  'Plugin installed.': '插件已安装。',
+  'Uninstall {name}?': '卸载 {name}？',
+  'This deletes {folder}.': '这将删除 {folder}。',
+  Uninstall: '卸载',
+  'Update the plugin': '更新插件',
+  'Uninstall the plugin': '卸载插件',
 };

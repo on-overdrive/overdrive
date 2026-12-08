@@ -583,7 +583,6 @@ export const SPANISH: Record<string, string> = {
   'in the command palette.': 'en la paleta de comandos.',
   'in another worktree': 'en otro worktree',
   'is removed.': 'se eliminará.',
-  'manifest. Plugins run no code.': '— los plugins no ejecutan código.',
   'neither pushed nor merged will be lost with the branch':
     'sin subir ni fusionar se perderán con la rama',
   'no git': 'sin git',
@@ -986,4 +985,19 @@ export const SPANISH: Record<string, string> = {
   'Merge commit': 'Commit de fusión',
   'Rebase and merge': 'Rebase and merge',
   'The pull request was merged automatically.': 'La pull request se fusionó automáticamente.',
+  'manifest. Plugins add themes, agents, profiles, styles, commands and status bar items; they run no code.':
+    '— los plugins añaden temas, agentes, perfiles, estilos, comandos y elementos de la barra de estado; no ejecutan código.',
+  'Install from a git repository': 'Instalar desde un repositorio git',
+  'Branch or tag': 'Rama o etiqueta',
+  default: 'predeterminada',
+  'Installing…': 'Instalando…',
+  Install: 'Instalar',
+  'The repository holds a plugin.json at its root. git uses your credentials and SSH keys.':
+    'El repositorio contiene un plugin.json en su raíz. git usa tus credenciales y claves SSH.',
+  'Plugin installed.': 'Plugin instalado.',
+  'Uninstall {name}?': '¿Desinstalar {name}?',
+  'This deletes {folder}.': 'Esto elimina {folder}.',
+  Uninstall: 'Desinstalar',
+  'Update the plugin': 'Actualizar el plugin',
+  'Uninstall the plugin': 'Desinstalar el plugin',
 };

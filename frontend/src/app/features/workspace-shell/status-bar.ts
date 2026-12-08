@@ -11,6 +11,7 @@ import { GlobalRunsStore } from '@features/scripts/global-runs-store';
 import { StayAwakeButton } from '@features/stay-awake/stay-awake-button';
 import { AttentionPanel } from './attention-panel';
 import { PlanUsage } from './plan-usage';
+import { PluginStatusItems } from './plugin-status-items';
 import { SSHTunnelsPanel } from './ssh-tunnels-panel';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { Icon } from '@shared/icon';
@@ -21,7 +22,15 @@ import { Icon } from '@shared/icon';
  */
 @Component({
   selector: 'app-status-bar',
-  imports: [TranslatePipe, Icon, PlanUsage, AttentionPanel, SSHTunnelsPanel, StayAwakeButton],
+  imports: [
+    TranslatePipe,
+    Icon,
+    PlanUsage,
+    PluginStatusItems,
+    AttentionPanel,
+    SSHTunnelsPanel,
+    StayAwakeButton,
+  ],
   template: `
     @if (tasks.selectedTask(); as task) {
       <span class="item branch monospace"
@@ -57,6 +66,7 @@ import { Icon } from '@shared/icon';
         }}
       </button>
     }
+    <app-plugin-status-items />
     <button type="button" class="ports" (click)="panels.portsOpen.set(true)">
       <app-icon name="ports" [size]="13" />{{ 'Ports' | t }}
     </button>

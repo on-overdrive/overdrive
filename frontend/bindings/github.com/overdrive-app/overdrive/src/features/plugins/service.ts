@@ -22,6 +22,15 @@ export function Directory(): $CancellablePromise<string> {
 }
 
 /**
+ * Install clones a git repository holding a plugin into the plugins folder,
+ * in a folder named after its identifier, then reloads the plugins. Reference
+ * optionally names the branch or tag to check out.
+ */
+export function Install(repositoryURL: string, reference: string): $CancellablePromise<$models.Description[] | null> {
+    return $Call.ByID(2188050163, repositoryURL, reference);
+}
+
+/**
  * List returns the plugins found at the last load.
  */
 export function List(): $CancellablePromise<$models.Description[] | null> {
@@ -41,4 +50,27 @@ export function Reload(): $CancellablePromise<$models.Description[] | null> {
  */
 export function SetEnabled(identifier: string, enabled: boolean): $CancellablePromise<$models.Description[] | null> {
     return $Call.ByID(3669850401, identifier, enabled);
+}
+
+/**
+ * Uninstall deletes the folder of a plugin, then reloads the plugins.
+ */
+export function Uninstall(identifier: string): $CancellablePromise<$models.Description[] | null> {
+    return $Call.ByID(743839986, identifier);
+}
+
+/**
+ * Update pulls the latest commit of a plugin installed from a git
+ * repository, then reloads the plugins.
+ */
+export function Update(identifier: string): $CancellablePromise<$models.Description[] | null> {
+    return $Call.ByID(2342962641, identifier);
+}
+
+/**
+ * UserInterface returns the interface changes of the enabled plugins, in the
+ * order they were loaded.
+ */
+export function UserInterface(): $CancellablePromise<$models.UserInterface[] | null> {
+    return $Call.ByID(2450637026);
 }

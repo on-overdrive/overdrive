@@ -584,7 +584,6 @@ export const FRENCH: Record<string, string> = {
   'in the command palette.': 'dans la palette de commandes.',
   'in another worktree': 'dans un autre worktree',
   'is removed.': 'sera supprimé.',
-  'manifest. Plugins run no code.': '— les plugins n’exécutent aucun code.',
   'neither pushed nor merged will be lost with the branch':
     'ni poussés ni mergés seront perdus avec la branche',
   'no git': 'pas de git',
@@ -1058,4 +1057,19 @@ export const FRENCH: Record<string, string> = {
   'Merge commit': 'Commit de merge',
   'Rebase and merge': 'Rebase and merge',
   'The pull request was merged automatically.': 'La pull request a été mergée automatiquement.',
+  'manifest. Plugins add themes, agents, profiles, styles, commands and status bar items; they run no code.':
+    '— les plugins ajoutent des thèmes, des agents, des profils, des styles, des commandes et des éléments de barre d’état ; ils n’exécutent aucun code.',
+  'Install from a git repository': 'Installer depuis un dépôt git',
+  'Branch or tag': 'Branche ou tag',
+  default: 'par défaut',
+  'Installing…': 'Installation…',
+  Install: 'Installer',
+  'The repository holds a plugin.json at its root. git uses your credentials and SSH keys.':
+    'Le dépôt contient un plugin.json à sa racine. git utilise vos identifiants et vos clés SSH.',
+  'Plugin installed.': 'Plugin installé.',
+  'Uninstall {name}?': 'Désinstaller {name} ?',
+  'This deletes {folder}.': 'Cela supprime {folder}.',
+  Uninstall: 'Désinstaller',
+  'Update the plugin': 'Mettre à jour le plugin',
+  'Uninstall the plugin': 'Désinstaller le plugin',
 };

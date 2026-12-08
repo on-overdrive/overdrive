@@ -567,7 +567,6 @@ export const ARABIC: Record<string, string> = {
   'in the command palette.': 'في لوحة الأوامر.',
   'in another worktree': 'في worktree آخر',
   'is removed.': 'ستُحذف.',
-  'manifest. Plugins run no code.': '— لا تشغّل الإضافات أي شيفرة.',
   'neither pushed nor merged will be lost with the branch': 'غير مدفوعة وغير مدموجة ستُفقد مع الفرع',
   'no git': 'بلا git',
   'no remote': 'بلا مستودع بعيد',
@@ -960,4 +959,19 @@ export const ARABIC: Record<string, string> = {
   'Merge commit': 'إيداع دمج',
   'Rebase and merge': 'إعادة تأسيس ودمج',
   'The pull request was merged automatically.': 'دُمج طلب الدمج تلقائيًا.',
+  'manifest. Plugins add themes, agents, profiles, styles, commands and status bar items; they run no code.':
+    '— تضيف الإضافات سمات ووكلاء وملفات تعريف وأنماطًا وأوامر وعناصر لشريط الحالة؛ ولا تشغّل أي شيفرة.',
+  'Install from a git repository': 'التثبيت من مستودع git',
+  'Branch or tag': 'الفرع أو الوسم',
+  default: 'الافتراضي',
+  'Installing…': 'جارٍ التثبيت…',
+  Install: 'تثبيت',
+  'The repository holds a plugin.json at its root. git uses your credentials and SSH keys.':
+    'يحتوي المستودع على ملف plugin.json في جذره. يستخدم git بيانات اعتمادك ومفاتيح SSH.',
+  'Plugin installed.': 'تم تثبيت الإضافة.',
+  'Uninstall {name}?': 'إلغاء تثبيت {name}؟',
+  'This deletes {folder}.': 'سيؤدي هذا إلى حذف {folder}.',
+  Uninstall: 'إلغاء التثبيت',
+  'Update the plugin': 'تحديث الإضافة',
+  'Uninstall the plugin': 'إلغاء تثبيت الإضافة',
 };

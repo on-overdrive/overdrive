@@ -7,6 +7,7 @@ import { FetchStore } from '@core/workspace/fetch-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { WindowChrome } from '@core/runtime/window-chrome';
 import { ThemeLoader } from '@core/theme/theme-loader';
+import { PluginInterfaceStore } from '@core/plugins/plugin-interface-store';
 import { CommandPalette } from '@features/command-palette/command-palette';
 import { PortsDialog } from '@features/ports/ports-dialog';
 import { SchedulesDialog } from '@features/schedules/schedules-dialog';
@@ -96,6 +97,8 @@ export class WorkspaceShell {
 
   constructor() {
     inject(ThemeLoader);
+    // Applies the stylesheets, commands and status bar items of plugins.
+    inject(PluginInterfaceStore);
     inject(WindowChrome);
     inject(AttentionReporter);
     inject(NotificationSounds);

@@ -1,0 +1,6 @@
+/* Plugins restyle the interface with CSS. Prefer the custom properties of
+   frontend/src/styles.css and the element names of the components, such as
+   app-status-bar, which stay stable across versions. */
+app-status-bar {
+  border-top: 1px solid color-mix(in srgb, var(--color-accent) 30%, transparent);
+}
