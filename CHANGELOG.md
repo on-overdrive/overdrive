@@ -7,6 +7,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Linear: connect a workspace with a personal API key in Settings → Linear,
+  then start a task from a Linear issue, by its identifier, its link or a
+  search of your open issues. The agent reads the issue, its description and
+  its latest comments, as it does a Jira one. With both trackers connected,
+  the keys of the Linear teams go to Linear and the others to Jira.
+- Pi joins Claude Code, Codex and OpenCode as a built-in agent, with its own
+  mark: it starts with the task context, reports when it works, waits or
+  finishes, and resumes its session.
+- Your own notification sounds: each sound menu imports an MP3, WAV, OGG,
+  M4A, AAC or FLAC file, which can then be played or deleted.
+- A switch for each kind of notification: questions, finished turns, agent
+  failures, SSH requests, failed scripts, builds, pull requests and automatic
+  merges. A kind turned off is neither shown, nor played, nor kept under the
+  bell.
+- Plugins change the interface: they add stylesheets, status bar items and
+  command palette entries, which open a web page or run a command of the
+  application. Plugins still run no code.
+- Settings → Plugins installs a plugin from a git repository, with an
+  optional branch or tag, updates it and uninstalls any plugin.
+
+### Changed
+
+- The issue field of a new task, its picker and the issue preview serve
+  every connected tracker, and name the one an issue comes from.
+
 ## [0.9.0] - 2026-12-08
 
 ### Added
