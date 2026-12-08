@@ -40,6 +40,14 @@ export function Files(taskID: string): $CancellablePromise<string[] | null> {
 }
 
 /**
+ * Image returns an image the user sent to the agent of a terminal, as a data
+ * URL, from the reference of its part.
+ */
+export function Image(taskID: string, terminalID: string, reference: string): $CancellablePromise<string> {
+    return $Call.ByID(3437815065, taskID, terminalID, reference);
+}
+
+/**
  * Interrupt stops the current turn of the agent of a terminal.
  */
 export function Interrupt(taskID: string, terminalID: string): $CancellablePromise<void> {

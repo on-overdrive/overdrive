@@ -30,7 +30,10 @@ func newBuilder() *builder {
 // Every message of the user or of the application stands alone.
 func (builder *builder) add(role string, id string, time string, part Part) {
 	last := len(builder.messages) - 1
-	if last < 0 || builder.messages[last].Role != role || role != RoleAssistant {
+	// The agent's parts gather until the user speaks; the parts of one
+	// user message, such as its text and its images, stay together.
+	if last < 0 || builder.messages[last].Role != role ||
+		(role != RoleAssistant && builder.messages[last].ID != id) {
 		builder.messages = append(builder.messages, Message{ID: id, Role: role, Time: time})
 		last++
 	}

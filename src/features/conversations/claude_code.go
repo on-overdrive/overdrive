@@ -1,9 +1,11 @@
 package conversations
 
 import (
+	"bytes"
 	"encoding/json"
 	"io"
 	"regexp"
+	"strconv"
 	"strings"
 )
 
@@ -29,6 +31,14 @@ type claudeBlock struct {
 	ToolUseID string          `json:"tool_use_id"`
 	Content   json.RawMessage `json:"content"`
 	IsError   bool            `json:"is_error"`
+	Source    *claudeSource   `json:"source"`
+}
+
+// claudeSource is the data of an image block.
+type claudeSource struct {
+	Type      string `json:"type"`
+	MediaType string `json:"media_type"`
+	Data      string `json:"data"`
 }
 
 // claudeCommand reads a slash command Claude Code records as tags.
@@ -70,8 +80,12 @@ func readClaudeCode(reader io.Reader) ([]Message, error) {
 }
 
 func readClaudeUser(builder *builder, line claudeLine) {
-	for _, block := range claudeBlocks(line.Message.Content) {
+	for index, block := range claudeBlocks(line.Message.Content) {
 		switch block.Type {
+		case "image":
+			if block.Source != nil && block.Source.Type == "base64" {
+				builder.add(RoleUser, line.UUID, line.Timestamp, Part{Kind: PartImage, Image: imageReference(line.UUID, index)})
+			}
 		case "tool_result":
 			builder.finish(block.ToolUseID, claudeResultText(block.Content), block.IsError)
 		case "text":
@@ -177,4 +191,38 @@ func hasAnyPrefix(text string, prefixes []string) bool {
 		}
 	}
 	return false
+}
+
+// imageReference names an image block of a transcript line.
+func imageReference(lineID string, blockIndex int) string {
+	return lineID + "/" + strconv.Itoa(blockIndex)
+}
+
+// readClaudeImage finds an image a transcript refers to and returns it as a
+// data URL.
+func readClaudeImage(reader io.Reader, reference string) (string, bool, error) {
+	lineID, indexText, found := strings.Cut(reference, "/")
+	blockIndex, err := strconv.Atoi(indexText)
+	if !found || err != nil || lineID == "" {
+		return "", false, nil
+	}
+	image := ""
+	err = eachLine(reader, func(raw []byte) {
+		if image != "" || !bytes.Contains(raw, []byte(lineID)) {
+			return
+		}
+		var line claudeLine
+		if json.Unmarshal(raw, &line) != nil || line.UUID != lineID || line.Message == nil {
+			return
+		}
+		blocks := claudeBlocks(line.Message.Content)
+		if blockIndex >= len(blocks) || blocks[blockIndex].Source == nil {
+			return
+		}
+		source := blocks[blockIndex].Source
+		if source.Type == "base64" && strings.HasPrefix(source.MediaType, "image/") {
+			image = "data:" + source.MediaType + ";base64," + source.Data
+		}
+	})
+	return image, image != "", err
 }

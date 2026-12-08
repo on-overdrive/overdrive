@@ -63,6 +63,12 @@ export interface Part {
     "kind": string;
     "text": string;
     "tool"?: ToolCall | null;
+
+    /**
+     * Image refers to the image of an image part within the transcript, so
+     * the conversation does not carry the image itself.
+     */
+    "image"?: string;
 }
 
 /**

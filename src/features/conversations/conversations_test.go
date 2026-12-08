@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/overdrive-app/overdrive/src/domain"
+	"github.com/overdrive-app/overdrive/src/shared/failures"
 )
 
 const claudeTranscript = `{"type":"summary","summary":"Login fix"}
@@ -163,8 +164,9 @@ func TestSendTypesThenSubmits(t *testing.T) {
 		text string
 		want []string
 	}{
-		"one line is typed":        {text: " fix it ", want: []string{"fix it", "\r"}},
+		"a message is pasted":      {text: " fix /tmp/shot.png ", want: []string{"\x1b[200~fix /tmp/shot.png\x1b[201~", "\r"}},
 		"several lines are pasted": {text: "first\r\nsecond", want: []string{"\x1b[200~first\nsecond\x1b[201~", "\r"}},
+		"a command is typed":       {text: "/model opus", want: []string{"/model opus", "\r"}},
 	}
 	for name, testCase := range cases {
 		t.Run(name, func(t *testing.T) {
@@ -181,5 +183,39 @@ func TestSendTypesThenSubmits(t *testing.T) {
 	service := NewService(fakeSessions{}, fakeTranscripts{}, &recordingTerminal{}, fakeWorktrees{})
 	if service.Send("task", domain.AgentTerminalID("task"), "   ") == nil {
 		t.Fatal("an empty message was sent")
+	}
+}
+
+func TestClaudeCodeImagesAreReferencedThenRead(t *testing.T) {
+	transcript := `{"type":"user","uuid":"u9","timestamp":"2026-12-08T10:00:00Z","message":{"role":"user","content":[{"type":"text","text":"Look at [Image #1]"},{"type":"image","source":{"type":"base64","media_type":"image/png","data":"iVBORw0K"}}]}}
+`
+	messages, err := readClaudeCode(strings.NewReader(transcript))
+	if err != nil || len(messages) != 1 || len(messages[0].Parts) != 2 {
+		t.Fatalf("messages = %+v, %v", messages, err)
+	}
+	image := messages[0].Parts[1]
+	if image.Kind != PartImage || image.Image != "u9/1" {
+		t.Fatalf("image part = %+v", image)
+	}
+
+	path := filepath.Join(t.TempDir(), "s1.jsonl")
+	if err := os.WriteFile(path, []byte(claudeTranscript+transcript), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	terminalID := domain.AgentTerminalID("task")
+	service := NewService(
+		fakeSessions{terminalID: {ID: "1", ProviderIdentifier: "claude-code", ProviderSessionIdentifier: "s1"}},
+		fakeTranscripts{"s1": path},
+		&recordingTerminal{},
+		fakeWorktrees{},
+	)
+	data, err := service.Image("task", terminalID, image.Image)
+	if err != nil || data != "data:image/png;base64,iVBORw0K" {
+		t.Fatalf("image = %q, %v", data, err)
+	}
+	for _, reference := range []string{"u9/0", "u9/7", "missing/1", "nonsense"} {
+		if _, err := service.Image("task", terminalID, reference); !failures.Is(err, failures.KindNotFound) {
+			t.Fatalf("image %q: %v", reference, err)
+		}
 	}
 }

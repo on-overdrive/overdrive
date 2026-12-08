@@ -152,15 +152,53 @@ func (service *Service) Send(taskID string, terminalID string, text string) erro
 	if text == "" {
 		return failures.New(failures.KindInvalidInput, "write a message first")
 	}
-	typed := text
-	if strings.Contains(text, "\n") {
-		typed = pasteStart + text + pasteEnd
+	// A message is pasted, so its line breaks stay in it and the agent
+	// attaches the images whose paths it holds. A slash command is typed, as
+	// the agent runs only a command it reads as typed.
+	typed := pasteStart + text + pasteEnd
+	if strings.HasPrefix(text, "/") && !strings.Contains(text, "\n") {
+		typed = text
 	}
 	if err := service.terminals.Write(terminalID, typed); err != nil {
 		return err
 	}
 	time.Sleep(submitDelay)
 	return service.terminals.Write(terminalID, enterKey)
+}
+
+// imageReaders find an image in the transcripts that keep them.
+var imageReaders = map[string]func(io.Reader, string) (string, bool, error){
+	"claude-code": readClaudeImage,
+}
+
+// Image returns an image the user sent to the agent of a terminal, as a data
+// URL, from the reference of its part.
+func (service *Service) Image(taskID string, terminalID string, reference string) (string, error) {
+	if !domain.IsAgentTerminal(taskID, terminalID) {
+		return "", failures.New(failures.KindInvalidInput, "this terminal runs no agent")
+	}
+	session, found, err := service.sessions.LatestSession(taskID, terminalID)
+	if err != nil {
+		return "", err
+	}
+	read, supported := imageReaders[session.ProviderIdentifier]
+	path := service.transcripts.Transcript(session.ProviderIdentifier, session.ProviderSessionIdentifier)
+	if !found || !supported || path == "" {
+		return "", failures.New(failures.KindNotFound, "the image is no longer in the conversation")
+	}
+	file, err := os.Open(path)
+	if err != nil {
+		return "", failures.Wrap(failures.KindNotFound, "could not open the conversation", err)
+	}
+	defer file.Close()
+	image, found, err := read(file, reference)
+	if err != nil {
+		return "", fmt.Errorf("could not read the conversation: %w", err)
+	}
+	if !found {
+		return "", failures.New(failures.KindNotFound, "the image is no longer in the conversation")
+	}
+	return image, nil
 }
 
 // Interrupt stops the current turn of the agent of a terminal.

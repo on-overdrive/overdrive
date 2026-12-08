@@ -18,6 +18,8 @@ const (
 	PartText     = "text"
 	PartThinking = "thinking"
 	PartTool     = "tool"
+	// PartImage is an image the user sent; Image refers to it, for Image to read.
+	PartImage = "image"
 )
 
 // Conversation is the chat of the agent running in a terminal.
@@ -46,6 +48,9 @@ type Part struct {
 	Kind string    `json:"kind"`
 	Text string    `json:"text"`
 	Tool *ToolCall `json:"tool,omitempty"`
+	// Image refers to the image of an image part within the transcript, so
+	// the conversation does not carry the image itself.
+	Image string `json:"image,omitempty"`
 }
 
 // ToolCall is a tool the agent used and what it returned.
