@@ -27,6 +27,10 @@ import { MarkdownText } from './markdown-text';
           <div class="bubble">{{ text() }}</div>
         }
       }
+      @case ('queued') {
+        <div class="bubble queued">{{ text() }}</div>
+        <span class="queued-label">{{ 'Queued: the agent reads it when it can' | t }}</span>
+      }
       @case ('notice') {
         <div class="notice">{{ text() | t }}</div>
       }
@@ -60,6 +64,17 @@ import { MarkdownText } from './markdown-text';
     :host {
       display: flex;
       flex-direction: column;
+    }
+    .bubble.queued {
+      border: 1px dashed var(--color-border-strong);
+      background: transparent;
+      color: var(--color-text-muted);
+    }
+    .queued-label {
+      align-self: flex-end;
+      margin-top: var(--space-2);
+      color: var(--color-text-subtle);
+      font-size: var(--text-xs);
     }
     .images {
       display: flex;

@@ -15,7 +15,16 @@ type claudeLine struct {
 	Timestamp   string `json:"timestamp"`
 	IsSidechain bool   `json:"isSidechain"`
 	IsMeta      bool   `json:"isMeta"`
-	Message     *struct {
+	// Operation and Content describe a change of the queue of messages
+	// sent while the agent works.
+	Operation  string          `json:"operation"`
+	Content    json.RawMessage `json:"content"`
+	Attachment *struct {
+		Type        string          `json:"type"`
+		Prompt      json.RawMessage `json:"prompt"`
+		CommandMode string          `json:"commandMode"`
+	} `json:"attachment"`
+	Message *struct {
 		Role    string          `json:"role"`
 		Content json.RawMessage `json:"content"`
 	} `json:"message"`
@@ -53,7 +62,10 @@ func readClaudeCode(reader io.Reader) ([]Message, error) {
 	builder := newBuilder()
 	err := eachLine(reader, func(raw []byte) {
 		var line claudeLine
-		if json.Unmarshal(raw, &line) != nil || line.Message == nil || line.IsSidechain || line.IsMeta {
+		if json.Unmarshal(raw, &line) != nil || line.IsSidechain || line.IsMeta {
+			return
+		}
+		if readClaudeQueue(builder, line) || line.Message == nil {
 			return
 		}
 		switch line.Type {
@@ -76,7 +88,49 @@ func readClaudeCode(reader io.Reader) ([]Message, error) {
 			}
 		}
 	})
-	return builder.messages, err
+	return builder.result(), err
+}
+
+// readClaudeQueue follows the messages the user sent while the agent worked:
+// queued, then taken in the middle of a turn, where they show as the user's,
+// or at the end of it, when they come as an ordinary message.
+func readClaudeQueue(builder *builder, line claudeLine) bool {
+	switch line.Type {
+	case "queue-operation":
+		text := queuedText(line.Content)
+		switch line.Operation {
+		case "enqueue":
+			builder.enqueue(text)
+		case "remove", "dequeue":
+			builder.unqueue(text)
+		case "popAll", "clear":
+			builder.queued = nil
+		}
+		return true
+	case "attachment":
+		attachment := line.Attachment
+		if attachment != nil && attachment.Type == "queued_command" && (attachment.CommandMode == "" || attachment.CommandMode == "prompt") {
+			if text := queuedText(attachment.Prompt); text != "" && !hasAnyPrefix(text, claudeHiddenPrefixes) {
+				builder.add(RoleUser, line.UUID, line.Timestamp, Part{Kind: PartText, Text: text})
+			}
+		}
+		return true
+	}
+	return false
+}
+
+// queuedText reads a queued message, plain text or blocks of text.
+func queuedText(content json.RawMessage) string {
+	if len(content) == 0 {
+		return ""
+	}
+	parts := []string{}
+	for _, block := range claudeBlocks(content) {
+		if block.Type == "text" {
+			parts = append(parts, block.Text)
+		}
+	}
+	return strings.TrimSpace(strings.Join(parts, "\n"))
 }
 
 func readClaudeUser(builder *builder, line claudeLine) {

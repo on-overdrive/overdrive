@@ -11,6 +11,9 @@ const (
 	// RoleNotice is a line of the application rather than of a person, such
 	// as an interrupted turn or a command.
 	RoleNotice = "notice"
+	// RoleQueued is a message the user sent while the agent worked, which
+	// waits for the agent to take it.
+	RoleQueued = "queued"
 )
 
 // Kinds of the parts of a message.

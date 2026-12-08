@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"encoding/json"
 	"io"
+	"strconv"
 	"strings"
 	"unicode/utf8"
 )
@@ -19,6 +20,35 @@ const maximumFieldLength = 6000
 type builder struct {
 	messages []Message
 	tools    map[string]*ToolCall
+	// queued are the messages waiting for the agent, the oldest first.
+	queued []string
+}
+
+// enqueue records a message the user sent while the agent worked.
+func (builder *builder) enqueue(text string) {
+	if text != "" {
+		builder.queued = append(builder.queued, text)
+	}
+}
+
+// unqueue drops a queued message the agent took: the given one, or the
+// oldest when the agent does not say which.
+func (builder *builder) unqueue(text string) {
+	for index, queued := range builder.queued {
+		if text == "" || queued == text {
+			builder.queued = append(builder.queued[:index], builder.queued[index+1:]...)
+			return
+		}
+	}
+}
+
+// result returns the messages, followed by those still queued.
+func (builder *builder) result() []Message {
+	messages := builder.messages
+	for index, text := range builder.queued {
+		messages = append(messages, Message{ID: "queued-" + strconv.Itoa(index), Role: RoleQueued, Parts: []Part{{Kind: PartText, Text: text}}})
+	}
+	return messages
 }
 
 func newBuilder() *builder {

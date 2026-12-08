@@ -221,3 +221,28 @@ func TestClaudeCodeImagesAreReferencedThenRead(t *testing.T) {
 		}
 	}
 }
+
+func TestClaudeCodeShowsQueuedMessages(t *testing.T) {
+	transcript := `{"type":"user","uuid":"u1","timestamp":"2026-12-08T10:00:00Z","message":{"role":"user","content":"Build the page"}}
+{"type":"queue-operation","operation":"enqueue","timestamp":"2026-12-08T10:00:05Z","content":"Use the blue theme"}
+{"type":"queue-operation","operation":"enqueue","timestamp":"2026-12-08T10:00:06Z","content":"Then add tests"}
+{"type":"queue-operation","operation":"enqueue","timestamp":"2026-12-08T10:00:07Z","content":"And a changelog"}
+{"type":"queue-operation","operation":"remove","timestamp":"2026-12-08T10:00:09Z","content":"Use the blue theme","reason":"absorbed_mid_turn"}
+{"type":"attachment","uuid":"a1","timestamp":"2026-12-08T10:00:09Z","attachment":{"type":"queued_command","prompt":"Use the blue theme","commandMode":"prompt"}}
+{"type":"assistant","uuid":"a2","timestamp":"2026-12-08T10:00:10Z","message":{"id":"m1","role":"assistant","content":[{"type":"text","text":"Switching to blue."}]}}
+{"type":"queue-operation","operation":"dequeue","timestamp":"2026-12-08T10:00:20Z"}
+{"type":"user","uuid":"u2","timestamp":"2026-12-08T10:00:20Z","message":{"role":"user","content":"Then add tests"}}
+`
+	messages, err := readClaudeCode(strings.NewReader(transcript))
+	if err != nil {
+		t.Fatal(err)
+	}
+	summary := []string{}
+	for _, message := range messages {
+		summary = append(summary, message.Role+":"+message.Parts[0].Text)
+	}
+	want := "user:Build the page|user:Use the blue theme|assistant:Switching to blue.|user:Then add tests|queued:And a changelog"
+	if strings.Join(summary, "|") != want {
+		t.Fatalf("messages = %q", summary)
+	}
+}

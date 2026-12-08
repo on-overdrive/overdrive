@@ -1142,4 +1142,45 @@ export const FRENCH: Record<string, string> = {
   'Image unavailable': 'Image indisponible',
   'Show the image': 'Afficher l’image',
   'Remove the image': 'Retirer l’image',
+  'Voice dictation': 'Dictée vocale',
+  'Dictation runs whisper.cpp on this computer. Install it, then check again:':
+    'La dictée utilise whisper.cpp sur cet ordinateur. Installez-le, puis vérifiez à nouveau :',
+  'Check again': 'Vérifier à nouveau',
+  Tiny: 'Minuscule',
+  Base: 'Base',
+  Small: 'Petit',
+  'Large turbo': 'Grand turbo',
+  'Fastest, rough on accents and jargon.':
+    'Le plus rapide, approximatif avec les accents et le jargon.',
+  'Fast and good for clear speech.': 'Rapide et bon pour une diction claire.',
+  'Slower, much more accurate.': 'Plus lent, bien plus précis.',
+  'The most accurate; wants a recent computer.': 'Le plus précis ; demande un ordinateur récent.',
+  'Downloading… {percent}%': 'Téléchargement… {percent} %',
+  Download: 'Télécharger',
+  'Naming the language you speak makes short messages more accurate.':
+    'Indiquer la langue parlée rend les messages courts plus précis.',
+  'Detect the language': 'Détecter la langue',
+  'Stop and transcribe': 'Arrêter et transcrire',
+  'Transcribing…': 'Transcription…',
+  Dictate: 'Dicter',
+  'Choose any that apply.': 'Choisissez toutes les réponses qui conviennent.',
+  'Or write your own answer': 'Ou écrivez votre propre réponse',
+  Answer: 'Répondre',
+  'The agent proposes a plan': 'L’agent propose un plan',
+  'What to change, if you keep planning': 'Ce qu’il faut changer, si vous continuez à planifier',
+  'Keep planning': 'Continuer à planifier',
+  'Approve the plan': 'Approuver le plan',
+  'Allow {tool}?': 'Autoriser {tool} ?',
+  Allow: 'Autoriser',
+  "Allow and don't ask again": 'Autoriser et ne plus demander',
+  'Installing whisper.cpp… This takes a minute or two.':
+    'Installation de whisper.cpp… Cela prend une minute ou deux.',
+  'Dictation runs whisper.cpp on this computer. It is not installed yet.':
+    'La dictée utilise whisper.cpp sur cet ordinateur. Il n’est pas encore installé.',
+  'Install whisper.cpp': 'Installer whisper.cpp',
+  'Voice dictation needs whisper.cpp. Install it in Settings → General.':
+    'La dictée vocale a besoin de whisper.cpp. Installez-le dans Réglages → Général.',
+  'Voice dictation needs a model. Download one in Settings → General.':
+    'La dictée vocale a besoin d’un modèle. Téléchargez-en un dans Réglages → Général.',
+  'Queued: the agent reads it when it can': 'En attente : l’agent le lira dès qu’il pourra',
 };

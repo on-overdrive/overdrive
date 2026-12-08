@@ -80,7 +80,7 @@ func readCodex(reader io.Reader) ([]Message, error) {
 			builder.finish(item.CallID, output, failed)
 		}
 	})
-	return builder.messages, err
+	return builder.result(), err
 }
 
 func codexTool(item codexItem) *ToolCall {
