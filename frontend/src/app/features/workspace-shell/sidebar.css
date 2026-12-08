@@ -2,6 +2,9 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
+  /* The list stops where the panes do, a space-3 above the status bar,
+     which centres its items in what is left below. */
+  padding-bottom: var(--space-3);
   background: var(--color-window);
 }
 

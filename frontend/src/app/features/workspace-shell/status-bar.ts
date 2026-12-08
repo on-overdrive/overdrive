@@ -13,6 +13,7 @@ import { AttentionPanel } from './attention-panel';
 import { PlanUsage } from './plan-usage';
 import { SSHTunnelsPanel } from './ssh-tunnels-panel';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
+import { Icon } from '@shared/icon';
 
 /**
  * The bottom line: the task on screen, how many tasks wait for the user and,
@@ -20,10 +21,12 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
  */
 @Component({
   selector: 'app-status-bar',
-  imports: [TranslatePipe, PlanUsage, AttentionPanel, SSHTunnelsPanel, StayAwakeButton],
+  imports: [TranslatePipe, Icon, PlanUsage, AttentionPanel, SSHTunnelsPanel, StayAwakeButton],
   template: `
     @if (tasks.selectedTask(); as task) {
-      <span class="item branch monospace">{{ task.branch || ('preparing…' | t) }}</span>
+      <span class="item branch monospace"
+        ><app-icon name="branch" [size]="13" />{{ task.branch || ('preparing…' | t) }}</span
+      >
     }
     <span class="spacer"></span>
     @if (usage()?.model; as model) {
@@ -55,7 +58,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
       </button>
     }
     <button type="button" class="ports" (click)="panels.portsOpen.set(true)">
-      {{ 'Ports' | t }}
+      <app-icon name="ports" [size]="13" />{{ 'Ports' | t }}
     </button>
     @if (updates.hint(); as hint) {
       <button type="button" class="update" (click)="updates.openDialog()">
@@ -85,9 +88,9 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
       align-items: center;
       gap: var(--space-5);
       height: var(--status-bar-height);
-      /* The panes above stand a space-3 inset from the window and keep that
-         much free below them: the bar centres its items in the space between
-         the panes and the bottom of the window, away from its sides. */
+      /* The panes and the sidebar keep a space-3 free below them: the bar
+         centres its items between them and the bottom of the window, away
+         from its sides. */
       padding: 0 var(--space-6) var(--space-3);
       background: var(--color-window);
       color: var(--color-text-muted);
@@ -119,6 +122,10 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
     .scripts,
     .update {
       padding: 0 var(--space-4);
+    }
+    .branch,
+    .ports {
+      gap: var(--space-2);
     }
     .attention {
       border: none;
