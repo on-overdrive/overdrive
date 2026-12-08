@@ -12,10 +12,10 @@ export interface AgentCache {
   lifetimeMinutes: number;
 }
 
-/** The warm prompt caches of a project, the longest lasting first. */
-export interface ProjectCache {
+/** The warm prompt caches of a task, the longest lasting first. */
+export interface TaskCache {
   agents: AgentCache[];
-  /** The cache that lasts longest, shown on the project. */
+  /** The cache that lasts longest, shown on the task. */
   longest: AgentCache;
 }
 
@@ -39,24 +39,16 @@ export function warmAgentCaches(
     .sort((first, second) => second.expiresAt - first.expiresAt);
 }
 
-/** Groups the warm caches of the agents by the project of their task. */
-export function cachesByProject(
-  tasks: readonly Task[],
-  agents: readonly AgentCache[],
-): Map<string, ProjectCache> {
-  const projectOf = new Map(tasks.map((task) => [task.id, task.projectId]));
-  const byProject = new Map<string, ProjectCache>();
+/** Groups the warm caches of the agents by their task. */
+export function cachesByTask(agents: readonly AgentCache[]): Map<string, TaskCache> {
+  const byTask = new Map<string, TaskCache>();
   for (const agent of agents) {
-    const projectId = projectOf.get(agent.taskId);
-    if (!projectId) {
-      continue;
-    }
-    const known = byProject.get(projectId);
+    const known = byTask.get(agent.taskId);
     // The agents come longest lasting first: the first one is the longest.
-    byProject.set(
-      projectId,
+    byTask.set(
+      agent.taskId,
       known ? { ...known, agents: [...known.agents, agent] } : { agents: [agent], longest: agent },
     );
   }
-  return byProject;
+  return byTask;
 }

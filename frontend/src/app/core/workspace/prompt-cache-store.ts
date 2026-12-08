@@ -2,12 +2,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { Service as UsageService, type PromptCache } from '@backend/features/usage';
 import { inDesktopHost } from '@core/runtime/desktop-host';
 import { onRuntimeEvent } from '@core/runtime/runtime-events';
-import {
-  cachesByProject,
-  warmAgentCaches,
-  type AgentCache,
-  type ProjectCache,
-} from './prompt-caches';
+import { cachesByTask, warmAgentCaches, type AgentCache, type TaskCache } from './prompt-caches';
 import { TasksStore } from './tasks-store';
 
 /** Pause between two readings of the transcripts, which agents write as they go. */
@@ -30,7 +25,7 @@ export class PromptCacheStore {
   private pendingRead: ReturnType<typeof setTimeout> | undefined;
 
   readonly agents = computed(() => warmAgentCaches(this.tasks.tasks(), this.caches(), this.now()));
-  readonly byProject = computed(() => cachesByProject(this.tasks.tasks(), this.agents()));
+  readonly byTask = computed(() => cachesByTask(this.agents()));
   private readonly byTerminal = computed(
     () => new Map(this.agents().map((agent) => [agent.terminalId, agent])),
   );
@@ -53,8 +48,9 @@ export class PromptCacheStore {
     }
   }
 
-  ofProject(projectId: string): ProjectCache | undefined {
-    return this.byProject().get(projectId);
+  /** The warm caches of the agents of a task, its worktree or project folder. */
+  ofTask(taskId: string): TaskCache | undefined {
+    return this.byTask().get(taskId);
   }
 
   /** The cache of the agent session running, or last run, in a terminal. */

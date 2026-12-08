@@ -4,7 +4,6 @@ import { Icon } from '@shared/icon';
 import { IconButton } from '@shared/icon-button';
 import { ProjectAvatar } from '@shared/project-avatar';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
-import { PromptCacheIndicator } from './prompt-cache-indicator';
 
 /**
  * The title row of a project card: collapse and a new task; a right click
@@ -14,7 +13,7 @@ import { PromptCacheIndicator } from './prompt-cache-indicator';
  */
 @Component({
   selector: 'app-project-header',
-  imports: [TranslatePipe, Icon, IconButton, ProjectAvatar, PromptCacheIndicator],
+  imports: [TranslatePipe, Icon, IconButton, ProjectAvatar],
   host: {
     '[attr.draggable]': 'reorderable()',
     '(dragstart)': 'dragStarted.emit($event)',
@@ -39,7 +38,6 @@ import { PromptCacheIndicator } from './prompt-cache-indicator';
         }}</span>
       }
     </button>
-    <app-prompt-cache-indicator [projectId]="project().id" />
     @if (project().pinned) {
       <app-icon-button
         class="pinned"

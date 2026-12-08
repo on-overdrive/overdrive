@@ -6,8 +6,8 @@ import { PromptCacheBadge } from '@shared/prompt-cache-badge';
 const MINUTE = 60_000;
 
 /**
- * The prompt cache that lasts longest among the agents of a project, with
- * the list of every warm agent in its tooltip.
+ * The prompt cache that lasts longest among the agents of a task, shown on
+ * its worktree in the sidebar, with every warm agent in its tooltip.
  */
 @Component({
   selector: 'app-prompt-cache-indicator',
@@ -19,6 +19,7 @@ const MINUTE = 60_000;
         [lifetimeMinutes]="cache.longest.lifetimeMinutes"
         [now]="store.now()"
         [title]="tooltip()"
+        [compact]="true"
       />
     }
   `,
@@ -30,11 +31,11 @@ const MINUTE = 60_000;
   `,
 })
 export class PromptCacheIndicator {
-  readonly projectId = input.required<string>();
+  readonly taskId = input.required<string>();
   protected readonly store = inject(PromptCacheStore);
   private readonly i18n = inject(I18nStore);
 
-  protected readonly cache = computed(() => this.store.ofProject(this.projectId()));
+  protected readonly cache = computed(() => this.store.ofTask(this.taskId()));
 
   /** One line per warm agent: its task, the minutes left and whether it still runs. */
   protected readonly tooltip = computed(() => {

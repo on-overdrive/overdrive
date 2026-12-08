@@ -8,12 +8,13 @@ import { ReviewsStore } from '@core/integrations/reviews-store';
 import { ReviewIndicator } from '@shared/review-indicator';
 import { StatusDot } from '@shared/status-dot';
 import { taskStatusLabel } from './task-status-label';
+import { PromptCacheIndicator } from './prompt-cache-indicator';
 import { I18nStore } from '@shared/i18n/i18n-store';
 
 /** The project folder itself in the sidebar, named after the branch it has checked out. */
 @Component({
   selector: 'app-main-workspace-item',
-  imports: [Icon, StatusDot, BranchGroupBadge, ReviewIndicator],
+  imports: [Icon, StatusDot, BranchGroupBadge, ReviewIndicator, PromptCacheIndicator],
   template: `
     <button type="button" [class.selected]="selected()" (click)="chosen.emit()">
       <app-icon [name]="project().gitRepository ? 'branch' : 'folder'" [size]="14" class="icon" />
@@ -35,6 +36,7 @@ import { I18nStore } from '@shared/i18n/i18n-store';
           <app-review-indicator [review]="reviews.reviewOf(task().id)" />
         </span>
       </span>
+      <app-prompt-cache-indicator [taskId]="task().id" />
       @if (showsStatus()) {
         <app-status-dot [status]="task().status" [label]="statusLabel()" />
       }

@@ -24,7 +24,7 @@ export function cacheStage(millisecondsLeft: number, lifetimeMinutes: number): C
 
 /**
  * A flame with the minutes left before a prompt cache goes cold, out of sight
- * while more than 55 of them remain. It turns from green to orange to red as
+ * while more than 55 of them remain; compact, it drops the pill and the unit. It turns from green to orange to red as
  * the cache expires.
  */
 @Component({
@@ -34,11 +34,12 @@ export function cacheStage(millisecondsLeft: number, lifetimeMinutes: number): C
     '[attr.data-stage]': 'stage()',
     '[style.display]': "hidden() ? 'none' : null",
     '[attr.title]': 'null',
+    '[class.compact]': 'compact()',
   },
   template: `
     <span class="badge" [title]="title()">
-      <app-icon name="fire" [size]="12" />
-      {{ remaining() | t }}
+      <app-icon name="fire" [size]="compact() ? 11 : 12" />
+      {{ compact() ? shortRemaining() : (remaining() | t) }}
     </span>
   `,
   styles: `
@@ -61,6 +62,14 @@ export function cacheStage(millisecondsLeft: number, lifetimeMinutes: number): C
       line-height: 18px;
       white-space: nowrap;
     }
+    /* In a list row: the flame and the minutes, without the pill. */
+    :host(.compact) .badge {
+      gap: 1px;
+      padding: 0;
+      background: none;
+      font-size: 10px;
+      line-height: 14px;
+    }
     :host([data-stage='cooling']) .badge {
       --stage-color: var(--color-warning);
     }
@@ -74,11 +83,17 @@ export class PromptCacheBadge {
   readonly lifetimeMinutes = input.required<number>();
   readonly now = input.required<number>();
   readonly title = input('');
+  /** Only the flame and the number of minutes, for the rows of a list. */
+  readonly compact = input(false);
 
   private readonly left = computed(() => this.expiresAt() - this.now());
   protected readonly hidden = computed(() => this.left() > HIDDEN_ABOVE);
   protected readonly remaining = computed(() =>
     this.left() < MINUTE ? '< 1 min' : `${Math.floor(this.left() / MINUTE)} min`,
+  );
+  /** The minutes left, "<1" in the last one. */
+  protected readonly shortRemaining = computed(() =>
+    this.left() < MINUTE ? '<1' : `${Math.floor(this.left() / MINUTE)}`,
   );
   protected readonly stage = computed(() => cacheStage(this.left(), this.lifetimeMinutes()));
 }

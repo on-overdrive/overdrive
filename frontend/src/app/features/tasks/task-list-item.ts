@@ -10,13 +10,22 @@ import { BranchGroupBadge } from '@shared/branch-group-badge';
 import { ReviewIndicator } from '@shared/review-indicator';
 import { StatusDot } from '@shared/status-dot';
 import { taskStatusLabel } from './task-status-label';
+import { PromptCacheIndicator } from './prompt-cache-indicator';
 import { Autofocus } from '@shared/autofocus';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 /** A task in the sidebar: title, branch, agent and, on the right, status. A double click renames it. */
 @Component({
   selector: 'app-task-list-item',
-  imports: [TranslatePipe, Icon, StatusDot, Autofocus, BranchGroupBadge, ReviewIndicator],
+  imports: [
+    TranslatePipe,
+    Icon,
+    StatusDot,
+    Autofocus,
+    BranchGroupBadge,
+    ReviewIndicator,
+    PromptCacheIndicator,
+  ],
   template: `
     @if (editing()) {
       <div class="row">
@@ -60,6 +69,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
             <app-review-indicator [review]="reviews.reviewOf(task().id)" />
           </span>
         </span>
+        <app-prompt-cache-indicator [taskId]="task().id" />
         @if (projectRunning()) {
           <app-icon
             class="project-running"
@@ -102,6 +112,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
       background: var(--color-selection);
     }
     app-status-dot,
+    app-prompt-cache-indicator,
     .project-running,
     .subagents {
       align-self: center;
