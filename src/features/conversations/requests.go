@@ -1,0 +1,328 @@
+package conversations
+
+import (
+	"context"
+	"crypto/rand"
+	"encoding/hex"
+	"encoding/json"
+	"sort"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/overdrive-app/overdrive/src/shared/eventbus"
+	"github.com/overdrive-app/overdrive/src/shared/failures"
+)
+
+// Hook events that wait for the user, as the agents report them.
+const (
+	questionEvent   = "question"
+	permissionEvent = "permission"
+)
+
+// Kinds of requests.
+const (
+	RequestQuestion   = "question"
+	RequestPermission = "permission"
+	// RequestPlan asks to approve the plan of an agent in plan mode.
+	RequestPlan = "plan"
+)
+
+// RequestsChangedEvent is published when a request is asked or settled.
+const RequestsChangedEvent = "conversation:requests-changed"
+
+// attachmentLifetime is how long a chat counts as showing an agent after it
+// last said so.
+const attachmentLifetime = 45 * time.Second
+
+// attachmentCheckInterval spaces the checks that a chat still shows the
+// agent a request waits for.
+const attachmentCheckInterval = 5 * time.Second
+
+// Request is a question or a permission request of an agent, waiting for
+// the user's answer in the chat.
+type Request struct {
+	ID         string `json:"id"`
+	TaskID     string `json:"taskId"`
+	TerminalID string `json:"terminalId"`
+	Kind       string `json:"kind"`
+	// Questions are those of a question.
+	Questions []Question `json:"questions"`
+	// Tool describes what a permission request would let the agent do.
+	Tool *ToolCall `json:"tool"`
+	// Plan is the plan a plan request asks to approve, in Markdown.
+	Plan string `json:"plan"`
+	// CanAlwaysAllow tells whether the agent offers to stop asking.
+	CanAlwaysAllow bool      `json:"canAlwaysAllow"`
+	AskedAt        time.Time `json:"askedAt"`
+}
+
+// Question is a question of the agent, with the answers it suggests.
+type Question struct {
+	Question    string           `json:"question"`
+	Header      string           `json:"header"`
+	Options     []QuestionOption `json:"options"`
+	MultiSelect bool             `json:"multiSelect"`
+}
+
+// QuestionOption is an answer the agent suggests.
+type QuestionOption struct {
+	Label       string `json:"label"`
+	Description string `json:"description"`
+}
+
+// Answer is the user's answer to a request.
+type Answer struct {
+	// Answers are the answers to a question, by question; the labels of a
+	// question with several choices are joined with ", ".
+	Answers map[string]string `json:"answers"`
+	// Allow grants a permission or approves a plan; Always stops asking.
+	Allow  bool `json:"allow"`
+	Always bool `json:"always"`
+	// Message tells the agent why a request was declined.
+	Message string `json:"message"`
+}
+
+type pendingRequest struct {
+	request Request
+	payload hookPayload
+	// answered receives the hook output, or nil to let the terminal ask.
+	answered chan json.RawMessage
+}
+
+type hookPayload struct {
+	ToolName              string                     `json:"tool_name"`
+	ToolInput             map[string]json.RawMessage `json:"tool_input"`
+	PermissionSuggestions json.RawMessage            `json:"permission_suggestions"`
+}
+
+// Requests holds the questions and permission requests of the agents a chat
+// shows, until the user answers them there.
+type Requests struct {
+	publisher *eventbus.Bus
+	now       func() time.Time
+
+	mutex sync.Mutex
+	// attached holds, by terminal, until when a chat shows its agent.
+	attached map[string]time.Time
+	pending  map[string]*pendingRequest
+}
+
+// NewRequests returns the requests desk.
+func NewRequests(publisher *eventbus.Bus) *Requests {
+	return &Requests{publisher: publisher, now: time.Now, attached: map[string]time.Time{}, pending: map[string]*pendingRequest{}}
+}
+
+// Attach tells that a chat shows the agent of a terminal, and should be
+// told again within attachmentLifetime.
+func (requests *Requests) Attach(terminalID string) {
+	requests.mutex.Lock()
+	defer requests.mutex.Unlock()
+	requests.attached[terminalID] = requests.now().Add(attachmentLifetime)
+}
+
+// Detach tells that no chat shows the agent any more: its requests go back
+// to its terminal.
+func (requests *Requests) Detach(terminalID string) {
+	requests.mutex.Lock()
+	delete(requests.attached, terminalID)
+	released := []*pendingRequest{}
+	for id, pending := range requests.pending {
+		if pending.request.TerminalID == terminalID {
+			released = append(released, pending)
+			delete(requests.pending, id)
+		}
+	}
+	requests.mutex.Unlock()
+	for _, pending := range released {
+		pending.answered <- nil
+		requests.changed(pending.request)
+	}
+}
+
+// Pending returns the requests of the agent of a terminal, the oldest first.
+func (requests *Requests) Pending(terminalID string) []Request {
+	requests.mutex.Lock()
+	defer requests.mutex.Unlock()
+	found := []Request{}
+	for _, pending := range requests.pending {
+		if pending.request.TerminalID == terminalID {
+			found = append(found, pending.request)
+		}
+	}
+	sort.Slice(found, func(first, second int) bool { return found[first].AskedAt.Before(found[second].AskedAt) })
+	return found
+}
+
+// Answer answers a request; the agent goes on with the answer.
+func (requests *Requests) Answer(requestID string, answer Answer) error {
+	requests.mutex.Lock()
+	pending, found := requests.pending[requestID]
+	requests.mutex.Unlock()
+	if !found {
+		return failures.New(failures.KindNotFound, "the agent no longer waits for this answer")
+	}
+	output, err := hookOutput(pending, answer)
+	if err != nil {
+		return err
+	}
+	if !requests.settle(requestID, output) {
+		return failures.New(failures.KindNotFound, "the agent no longer waits for this answer")
+	}
+	return nil
+}
+
+// Release lets the agent ask in its terminal instead.
+func (requests *Requests) Release(requestID string) {
+	requests.settle(requestID, nil)
+}
+
+func (requests *Requests) settle(requestID string, output json.RawMessage) bool {
+	requests.mutex.Lock()
+	pending, found := requests.pending[requestID]
+	delete(requests.pending, requestID)
+	requests.mutex.Unlock()
+	if !found {
+		return false
+	}
+	pending.answered <- output
+	requests.changed(pending.request)
+	return true
+}
+
+// Ask holds a question or a permission request until the user answers it in
+// the chat, and returns the output of the hook. It returns false at once
+// when no chat shows the agent, and once the chat stops showing it.
+func (requests *Requests) Ask(ctx context.Context, taskID string, terminalID string, event string, raw json.RawMessage) (json.RawMessage, bool) {
+	if !requests.isAttached(terminalID) {
+		return nil, false
+	}
+	var payload hookPayload
+	if json.Unmarshal(raw, &payload) != nil {
+		return nil, false
+	}
+	request, ok := newRequest(event, payload)
+	if !ok {
+		return nil, false
+	}
+	request.ID = randomIdentifier()
+	request.TaskID = taskID
+	request.TerminalID = terminalID
+	request.AskedAt = requests.now()
+	pending := &pendingRequest{request: request, payload: payload, answered: make(chan json.RawMessage, 1)}
+
+	requests.mutex.Lock()
+	requests.pending[request.ID] = pending
+	requests.mutex.Unlock()
+	requests.changed(request)
+
+	ticker := time.NewTicker(attachmentCheckInterval)
+	defer ticker.Stop()
+	for {
+		select {
+		case output := <-pending.answered:
+			return output, output != nil
+		case <-ticker.C:
+			if !requests.isAttached(terminalID) {
+				requests.Release(request.ID)
+			}
+		case <-ctx.Done():
+			requests.Release(request.ID)
+			return nil, false
+		}
+	}
+}
+
+func (requests *Requests) isAttached(terminalID string) bool {
+	requests.mutex.Lock()
+	defer requests.mutex.Unlock()
+	until, found := requests.attached[terminalID]
+	return found && requests.now().Before(until)
+}
+
+func (requests *Requests) changed(request Request) {
+	if requests.publisher != nil {
+		requests.publisher.Publish(RequestsChangedEvent, map[string]string{"taskId": request.TaskID, "terminalId": request.TerminalID})
+	}
+}
+
+// newRequest reads what the agent asks; false when the chat cannot show it.
+func newRequest(event string, payload hookPayload) (Request, bool) {
+	switch {
+	case event == questionEvent && payload.ToolName == "AskUserQuestion":
+		var questions []Question
+		if json.Unmarshal(payload.ToolInput["questions"], &questions) != nil || len(questions) == 0 {
+			return Request{}, false
+		}
+		for _, question := range questions {
+			if strings.TrimSpace(question.Question) == "" {
+				return Request{}, false
+			}
+		}
+		return Request{Kind: RequestQuestion, Questions: questions}, true
+	case event == permissionEvent && payload.ToolName == "ExitPlanMode":
+		var plan string
+		_ = json.Unmarshal(payload.ToolInput["plan"], &plan)
+		return Request{Kind: RequestPlan, Plan: plan}, true
+	case event == permissionEvent && payload.ToolName != "" && payload.ToolName != "AskUserQuestion":
+		input, _ := json.Marshal(payload.ToolInput)
+		tool := claudeTool(claudeBlock{Name: payload.ToolName, Input: input})
+		var suggestions []json.RawMessage
+		_ = json.Unmarshal(payload.PermissionSuggestions, &suggestions)
+		return Request{Kind: RequestPermission, Tool: tool, CanAlwaysAllow: len(suggestions) > 0}, true
+	}
+	return Request{}, false
+}
+
+// hookOutput is what the hook prints for Claude Code to go on with the answer.
+func hookOutput(pending *pendingRequest, answer Answer) (json.RawMessage, error) {
+	request := pending.request
+	switch request.Kind {
+	case RequestQuestion:
+		answers := map[string]string{}
+		for _, question := range request.Questions {
+			text := strings.TrimSpace(answer.Answers[question.Question])
+			if text == "" {
+				return nil, failures.New(failures.KindInvalidInput, "answer every question first")
+			}
+			answers[question.Question] = text
+		}
+		input := map[string]any{}
+		for key, value := range pending.payload.ToolInput {
+			input[key] = value
+		}
+		input["answers"] = answers
+		return json.Marshal(map[string]any{"hookSpecificOutput": map[string]any{
+			"hookEventName":      "PreToolUse",
+			"permissionDecision": "allow",
+			"updatedInput":       input,
+		}})
+	default:
+		decision := map[string]any{"behavior": "deny"}
+		if answer.Allow {
+			decision["behavior"] = "allow"
+			if answer.Always && request.CanAlwaysAllow {
+				decision["updatedPermissions"] = pending.payload.PermissionSuggestions
+			}
+		} else {
+			message := strings.TrimSpace(answer.Message)
+			if message == "" {
+				message = "The user declined from the chat."
+				if request.Kind == RequestPlan {
+					message = "The user wants to keep planning."
+				}
+			}
+			decision["message"] = message
+		}
+		return json.Marshal(map[string]any{"hookSpecificOutput": map[string]any{
+			"hookEventName": "PermissionRequest",
+			"decision":      decision,
+		}})
+	}
+}
+
+func randomIdentifier() string {
+	bytes := make([]byte, 12)
+	_, _ = rand.Read(bytes)
+	return hex.EncodeToString(bytes)
+}

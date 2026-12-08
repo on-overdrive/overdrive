@@ -2,6 +2,7 @@ package conversations
 
 import (
 	"fmt"
+	"github.com/overdrive-app/overdrive/src/shared/eventbus"
 	"io"
 	"os"
 	"strings"
@@ -46,6 +47,7 @@ type Service struct {
 	transcripts TranscriptLocator
 	terminals   TerminalWriter
 	worktrees   WorktreeSource
+	requests    *Requests
 	// homeDirectory holds the user's own commands and skills.
 	homeDirectory string
 
@@ -55,13 +57,14 @@ type Service struct {
 }
 
 // NewService returns the conversations service.
-func NewService(sessions SessionSource, transcripts TranscriptLocator, terminals TerminalWriter, worktrees WorktreeSource) *Service {
+func NewService(sessions SessionSource, transcripts TranscriptLocator, terminals TerminalWriter, worktrees WorktreeSource, publisher *eventbus.Bus) *Service {
 	home, _ := os.UserHomeDir()
 	return &Service{
 		sessions:      sessions,
 		transcripts:   transcripts,
 		terminals:     terminals,
 		worktrees:     worktrees,
+		requests:      NewRequests(publisher),
 		homeDirectory: home,
 		cache:         map[string]cachedConversation{},
 		files:         map[string]cachedFiles{},
@@ -199,6 +202,52 @@ func (service *Service) Image(taskID string, terminalID string, reference string
 		return "", failures.New(failures.KindNotFound, "the image is no longer in the conversation")
 	}
 	return image, nil
+}
+
+// Requests returns what holds the agents' questions and permission requests
+// for the chat, for the hooks to wait on.
+func (service *Service) Requests() *Requests {
+	return service.requests
+}
+
+// AttachChat tells that a chat shows the agent of a terminal: its questions
+// and permission requests wait for an answer there. Call it again within
+// 45 seconds to keep them there.
+func (service *Service) AttachChat(taskID string, terminalID string) error {
+	if !domain.IsAgentTerminal(taskID, terminalID) {
+		return failures.New(failures.KindInvalidInput, "this terminal runs no agent")
+	}
+	service.requests.Attach(terminalID)
+	return nil
+}
+
+// DetachChat tells that the chat no longer shows the agent: its requests go
+// back to its terminal.
+func (service *Service) DetachChat(taskID string, terminalID string) error {
+	if !domain.IsAgentTerminal(taskID, terminalID) {
+		return failures.New(failures.KindInvalidInput, "this terminal runs no agent")
+	}
+	service.requests.Detach(terminalID)
+	return nil
+}
+
+// PendingRequests returns the questions and permission requests the agent
+// of a terminal waits on.
+func (service *Service) PendingRequests(taskID string, terminalID string) ([]Request, error) {
+	if !domain.IsAgentTerminal(taskID, terminalID) {
+		return nil, failures.New(failures.KindInvalidInput, "this terminal runs no agent")
+	}
+	return service.requests.Pending(terminalID), nil
+}
+
+// AnswerRequest answers a question or a permission request.
+func (service *Service) AnswerRequest(requestID string, answer Answer) error {
+	return service.requests.Answer(requestID, answer)
+}
+
+// ReleaseRequest lets the agent ask in its terminal instead.
+func (service *Service) ReleaseRequest(requestID string) {
+	service.requests.Release(requestID)
 }
 
 // Interrupt stops the current turn of the agent of a terminal.

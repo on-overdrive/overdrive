@@ -34,7 +34,7 @@ func TestFilesListsTheWorktreeWithItsFolders(t *testing.T) {
 	write(t, filepath.Join(worktree, "my notes.md"), "notes")
 	write(t, filepath.Join(worktree, "build", "out.bin"), "ignored")
 
-	service := NewService(fakeSessions{}, fakeTranscripts{}, &recordingTerminal{}, fakeWorktrees{"task": worktree})
+	service := NewService(fakeSessions{}, fakeTranscripts{}, &recordingTerminal{}, fakeWorktrees{"task": worktree}, nil)
 	files, err := service.Files("task")
 	if err != nil {
 		t.Fatal(err)
@@ -55,7 +55,7 @@ func TestCommandsOfClaudeCode(t *testing.T) {
 		"---\nname: voiden\ndescription: \"Edit .void files\"\n---\n# Voiden")
 	write(t, filepath.Join(home, ".claude", "skills", "empty", "README.md"), "not a skill")
 
-	service := NewService(fakeSessions{}, fakeTranscripts{}, &recordingTerminal{}, fakeWorktrees{"task": worktree})
+	service := NewService(fakeSessions{}, fakeTranscripts{}, &recordingTerminal{}, fakeWorktrees{"task": worktree}, nil)
 	service.homeDirectory = home
 	commands, err := service.Commands("task", "claude-code")
 	if err != nil {
@@ -85,7 +85,7 @@ func TestCommandsOfClaudeCode(t *testing.T) {
 func TestCommandsOfCodexIncludeItsPrompts(t *testing.T) {
 	home := t.TempDir()
 	write(t, filepath.Join(home, ".codex", "prompts", "draftpr.md"), "Draft a pull request")
-	service := NewService(fakeSessions{}, fakeTranscripts{}, &recordingTerminal{}, fakeWorktrees{})
+	service := NewService(fakeSessions{}, fakeTranscripts{}, &recordingTerminal{}, fakeWorktrees{}, nil)
 	service.homeDirectory = home
 	commands, err := service.Commands("task", "codex")
 	if err != nil {

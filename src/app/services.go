@@ -261,12 +261,13 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		Agents:    agentsService,
 		Tasks:     tasks.NewService(orchestrator, taskRepository),
 		Sessions:  sessions.NewService(sessionRepository),
-		Dictation:     dictation.NewService(paths.DictationModelsDirectory(), bus),
+		Dictation: dictation.NewService(paths.DictationModelsDirectory(), bus),
 		Conversations: conversations.NewService(
 			conversationSessions{repository: sessionRepository},
 			agentLauncher{registry: agentRegistry},
 			terminalManager,
 			conversationWorktrees{repository: taskRepository},
+			bus,
 		),
 		Contexts:      contexts.NewService(profileRepository, taskContextRepository),
 		Layouts:       layouts.NewService(layoutRepository),
@@ -327,6 +328,8 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		bus,
 	)
 	terminalManager.AddObserver(featureServices.ProjectRuns)
+	// Questions and permission requests wait for an answer in the chat.
+	hookListener.SetRequestDesk(featureServices.Conversations.Requests())
 	updates.OnRestart(featureServices.Updates, featureServices.restartingForUpdate.Store)
 	updates.UseSessionSurvival(featureServices.Updates, terminalManager.SurvivesRestart)
 	featureServices.WindowChrome = windowchrome.NewService(featureServices.nativeWindow)

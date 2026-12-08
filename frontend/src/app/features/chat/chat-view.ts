@@ -12,9 +12,15 @@ import {
   viewChild,
 } from '@angular/core';
 import { TaskStatus } from '@backend/domain';
-import { Service as ConversationsService, type Message } from '@backend/features/conversations';
+import {
+  Service as ConversationsService,
+  type Answer,
+  type Message,
+  type Request as AgentRequest,
+} from '@backend/features/conversations';
 import { ToastStore } from '@core/notifications/toast-store';
 import { readFailure } from '@core/runtime/failure';
+import { onRuntimeEvent } from '@core/runtime/runtime-events';
 import { inDesktopHost } from '@core/runtime/desktop-host';
 import { AgentStatusesStore } from '@core/workspace/agent-statuses-store';
 import { AgentsStore } from '@core/workspace/agents-store';
@@ -22,11 +28,14 @@ import { Icon } from '@shared/icon';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { ChatComposer } from './chat-composer';
 import { ChatMessage } from './chat-message';
+import { ChatRequest } from './chat-request';
 import { ChatSubagents } from './chat-subagents';
 
 /** How often the transcript is checked while the agent works, and while it rests. */
 const WORKING_POLL_MILLISECONDS = 700;
 const RESTING_POLL_MILLISECONDS = 2500;
+/** How often the chat tells it still shows the agent, under the 45 s the backend waits. */
+const ATTACH_INTERVAL_MILLISECONDS = 15_000;
 /** How close to the bottom the list counts as following the latest message. */
 const FOLLOW_MARGIN_PIXELS = 80;
 
@@ -36,7 +45,7 @@ const FOLLOW_MARGIN_PIXELS = 80;
  */
 @Component({
   selector: 'app-chat-view',
-  imports: [Icon, TranslatePipe, ChatComposer, ChatMessage, ChatSubagents],
+  imports: [Icon, TranslatePipe, ChatComposer, ChatMessage, ChatRequest, ChatSubagents],
   template: `
     <div class="messages" #list (scroll)="trackScroll()">
       @if (truncated()) {
@@ -56,7 +65,17 @@ const FOLLOW_MARGIN_PIXELS = 80;
         <p class="working"><span class="dot"></span>{{ 'The agent is working…' | t }}</p>
       }
     </div>
-    @if (waiting()) {
+    @if (requests().length > 0) {
+      <div class="requests">
+        @for (request of requests(); track request.id) {
+          <app-chat-request
+            [request]="request"
+            (answered)="answer(request, $event)"
+            (released)="release(request)"
+          />
+        }
+      </div>
+    } @else if (waiting()) {
       <div class="waiting">
         <app-icon name="question" [size]="14" />
         <span>{{ 'The agent is asking you something in its terminal.' | t }}</span>
@@ -147,6 +166,14 @@ const FOLLOW_MARGIN_PIXELS = 80;
     .waiting span {
       flex: 1;
     }
+    .requests {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+      max-height: 60%;
+      padding: var(--space-4) max(var(--space-6), calc((100% - 760px) / 2)) 0;
+      overflow-y: auto;
+    }
     .dock {
       display: flex;
       padding: var(--space-3) max(var(--space-6), calc((100% - 760px) / 2));
@@ -177,6 +204,8 @@ export class ChatView {
   private readonly list = viewChild.required<ElementRef<HTMLElement>>('list');
 
   protected readonly messages = signal<Message[]>([]);
+  /** The questions and permission requests the agent waits on. */
+  protected readonly requests = signal<AgentRequest[]>([]);
   protected readonly truncated = signal(false);
   protected readonly loaded = signal(false);
   protected readonly failure = signal('');
@@ -199,6 +228,34 @@ export class ChatView {
         this.revision = '';
         this.following = true;
         void this.poll();
+      });
+    });
+    // While the chat shows the agent, its questions wait for an answer here;
+    // the chat says so again before the backend forgets it.
+    effect((onCleanup) => {
+      const [taskId, terminalId] = [this.taskId(), this.terminalId()];
+      if (!inDesktopHost()) {
+        return;
+      }
+      const attach = (): void => {
+        void ConversationsService.AttachChat(taskId, terminalId).catch(() => undefined);
+      };
+      attach();
+      void this.loadRequests();
+      const heartbeat = setInterval(attach, ATTACH_INTERVAL_MILLISECONDS);
+      const stopListening = onRuntimeEvent<{ terminalId: string }>(
+        'conversation:requests-changed',
+        (event) => {
+          if (event.terminalId === terminalId) {
+            void this.loadRequests();
+          }
+        },
+      );
+      onCleanup(() => {
+        clearInterval(heartbeat);
+        stopListening();
+        void ConversationsService.DetachChat(taskId, terminalId).catch(() => undefined);
+        this.requests.set([]);
       });
     });
     inject(DestroyRef).onDestroy(() => clearTimeout(this.timer));
@@ -224,6 +281,35 @@ export class ChatView {
       await ConversationsService.Interrupt(this.taskId(), this.terminalId());
     } catch (error) {
       this.toasts.showFailure(error);
+    }
+  }
+
+  protected async answer(request: AgentRequest, answer: Answer): Promise<void> {
+    try {
+      await ConversationsService.AnswerRequest(request.id, answer);
+      this.following = true;
+    } catch (error) {
+      this.toasts.showFailure(error);
+    }
+    await this.loadRequests();
+  }
+
+  protected async release(request: AgentRequest): Promise<void> {
+    await ConversationsService.ReleaseRequest(request.id);
+    await this.loadRequests();
+    this.terminalRequested.emit();
+  }
+
+  private async loadRequests(): Promise<void> {
+    const terminalId = this.terminalId();
+    try {
+      const requests =
+        (await ConversationsService.PendingRequests(this.taskId(), terminalId)) ?? [];
+      if (terminalId === this.terminalId()) {
+        this.requests.set(requests);
+      }
+    } catch {
+      // The requests show again at the next change.
     }
   }
 

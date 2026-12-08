@@ -16,6 +16,22 @@ import { Call as $Call, CancellablePromise as $CancellablePromise } from "@wails
 import * as $models from "./models.js";
 
 /**
+ * AnswerRequest answers a question or a permission request.
+ */
+export function AnswerRequest(requestID: string, answer: $models.Answer): $CancellablePromise<void> {
+    return $Call.ByID(4216426451, requestID, answer);
+}
+
+/**
+ * AttachChat tells that a chat shows the agent of a terminal: its questions
+ * and permission requests wait for an answer there. Call it again within
+ * 45 seconds to keep them there.
+ */
+export function AttachChat(taskID: string, terminalID: string): $CancellablePromise<void> {
+    return $Call.ByID(741880527, taskID, terminalID);
+}
+
+/**
  * Commands returns the slash commands the agent of a task accepts: its own,
  * then the custom commands and skills of the project and of the user.
  */
@@ -29,6 +45,14 @@ export function Commands(taskID: string, providerIdentifier: string): $Cancellab
  */
 export function Conversation(taskID: string, terminalID: string, knownRevision: string): $CancellablePromise<$models.Conversation> {
     return $Call.ByID(2022682683, taskID, terminalID, knownRevision);
+}
+
+/**
+ * DetachChat tells that the chat no longer shows the agent: its requests go
+ * back to its terminal.
+ */
+export function DetachChat(taskID: string, terminalID: string): $CancellablePromise<void> {
+    return $Call.ByID(2447254821, taskID, terminalID);
 }
 
 /**
@@ -52,6 +76,29 @@ export function Image(taskID: string, terminalID: string, reference: string): $C
  */
 export function Interrupt(taskID: string, terminalID: string): $CancellablePromise<void> {
     return $Call.ByID(1733305599, taskID, terminalID);
+}
+
+/**
+ * PendingRequests returns the questions and permission requests the agent
+ * of a terminal waits on.
+ */
+export function PendingRequests(taskID: string, terminalID: string): $CancellablePromise<$models.Request[] | null> {
+    return $Call.ByID(3417617457, taskID, terminalID);
+}
+
+/**
+ * ReleaseRequest lets the agent ask in its terminal instead.
+ */
+export function ReleaseRequest(requestID: string): $CancellablePromise<void> {
+    return $Call.ByID(1463928550, requestID);
+}
+
+/**
+ * Requests returns what holds the agents' questions and permission requests
+ * for the chat, for the hooks to wait on.
+ */
+export function Requests(): $CancellablePromise<$models.Requests | null> {
+    return $Call.ByID(363588642);
 }
 
 /**

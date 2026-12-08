@@ -7,10 +7,15 @@ export {
 };
 
 export type {
+    Answer,
     Command,
     Conversation,
     Message,
     Part,
+    Question,
+    QuestionOption,
+    Request,
+    Requests,
     Subagent,
     ToolCall
 } from "./models.js";

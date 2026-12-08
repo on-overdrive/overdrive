@@ -53,6 +53,45 @@ func SendHookReport(event string, payload json.RawMessage) error {
 	return response.Body.Close()
 }
 
+// answerHookTimeout bounds the wait for the user's answer, under the hour
+// the agent gives the hook.
+const answerHookTimeout = 59 * time.Minute
+
+// AskHook is run by `overdrive hook question` and `overdrive hook permission`:
+// it waits for the user to answer in the chat and returns what the hook
+// prints, or nothing when the user answers in the terminal.
+func AskHook(event string, payload json.RawMessage) []byte {
+	url := os.Getenv(hookURLVariable)
+	token := os.Getenv(hookTokenVariable)
+	taskID := os.Getenv(hookTaskIDVariable)
+	if url == "" || token == "" || taskID == "" {
+		return nil
+	}
+	body, err := json.Marshal(HookReport{TaskID: taskID, AgentID: os.Getenv(hookAgentIDVariable), Event: event, Payload: payload})
+	if err != nil {
+		return nil
+	}
+	request, err := http.NewRequest(http.MethodPost, url, bytes.NewReader(body))
+	if err != nil {
+		return nil
+	}
+	request.Header.Set("Content-Type", "application/json")
+	request.Header.Set(HookTokenHeader, token)
+	response, err := (&http.Client{Timeout: answerHookTimeout}).Do(request)
+	if err != nil {
+		return nil
+	}
+	defer response.Body.Close()
+	if response.StatusCode != http.StatusOK {
+		return nil
+	}
+	output, err := io.ReadAll(io.LimitReader(response.Body, maximumHookBodySize))
+	if err != nil || !json.Valid(output) {
+		return nil
+	}
+	return output
+}
+
 // ReadHookPayload returns the JSON payload of a hook: Codex passes it as the last
 // argument, Claude Code on the standard input. Anything that is not JSON is
 // dropped.

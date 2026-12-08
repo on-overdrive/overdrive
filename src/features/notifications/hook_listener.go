@@ -12,6 +12,8 @@ import (
 	"net"
 	"net/http"
 	"time"
+
+	"github.com/overdrive-app/overdrive/src/domain"
 )
 
 // Hook environment variables, the same as those the agents feature declares.
@@ -43,7 +45,15 @@ const (
 	hookEventSubagentFinished = "subagentFinished"
 	// HookEventStatusLine reports context and plan usage, not a status.
 	HookEventStatusLine = "statusLine"
+	// HookEventQuestion and HookEventPermission wait for the user's answer.
+	HookEventQuestion   = "question"
+	HookEventPermission = "permission"
 )
+
+// IsAnswerHook reports whether a hook event waits for the user's answer.
+func IsAnswerHook(event string) bool {
+	return event == HookEventQuestion || event == HookEventPermission
+}
 
 // HookReport is what the hook subcommand sends.
 type HookReport struct {
@@ -65,6 +75,7 @@ type HookListener struct {
 	// address is the one to listen on again, empty for any free port.
 	address        string
 	spoolDirectory string
+	desk           RequestDesk
 }
 
 // NewHookListener returns a listener that reports to the sink. Call Start
@@ -85,6 +96,12 @@ func (listener *HookListener) SetSink(sink StatusSink) {
 // SetUsageSink sets the receiver of the status line reports.
 func (listener *HookListener) SetUsageSink(usage UsageSink) {
 	listener.usage = usage
+}
+
+// SetRequestDesk sets what holds questions and permission requests until the
+// user answers them in the chat.
+func (listener *HookListener) SetRequestDesk(desk RequestDesk) {
+	listener.desk = desk
 }
 
 // SetSubagentTracker sets the counter of the subagents of each task.
@@ -152,8 +169,33 @@ func (listener *HookListener) handle(response http.ResponseWriter, request *http
 		http.Error(response, "invalid report", http.StatusBadRequest)
 		return
 	}
+	if IsAnswerHook(report.Event) {
+		listener.answer(response, request, report)
+		return
+	}
 	listener.dispatch(report)
 	response.WriteHeader(http.StatusNoContent)
+}
+
+// answer holds the hook until the user answers in the chat, then gives the
+// hook what to print. Without an answer, the hook prints nothing and the
+// agent asks in its terminal.
+func (listener *HookListener) answer(response http.ResponseWriter, request *http.Request, report HookReport) {
+	listener.dispatch(report)
+	if listener.desk == nil || report.TaskID == "" {
+		response.WriteHeader(http.StatusNoContent)
+		return
+	}
+	output, answered := listener.desk.Ask(request.Context(), report.TaskID, report.AgentID, report.Event, report.Payload)
+	if !answered {
+		response.WriteHeader(http.StatusNoContent)
+		return
+	}
+	if listener.sink != nil {
+		listener.sink.SetAgentStatus(report.TaskID, report.AgentID, domain.TaskStatusRunning)
+	}
+	response.Header().Set("Content-Type", "application/json")
+	_, _ = response.Write(output)
 }
 
 // dispatch turns a hook report into a status and a session identifier.

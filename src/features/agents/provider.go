@@ -37,7 +37,15 @@ const (
 	// HookEventStatusLine carries the status line JSON of Claude Code: the
 	// context window and the plan limits.
 	HookEventStatusLine = "statusLine"
+	// HookEventQuestion and HookEventPermission wait for the user to answer
+	// a question or a permission request in the chat, then print the answer.
+	HookEventQuestion   = "question"
+	HookEventPermission = "permission"
 )
+
+// AnswerHookTimeout is how long, in seconds, the agent lets a hook wait for
+// the user's answer before asking in its terminal.
+const AnswerHookTimeout = 3600
 
 // Descriptor describes a provider to the frontend.
 type Descriptor struct {

@@ -123,12 +123,19 @@ const questionTools = "AskUserQuestion|ExitPlanMode"
 type hookCommand struct {
 	Type    string `json:"type"`
 	Command string `json:"command"`
+	// Timeout is in seconds; zero keeps the agent's default.
+	Timeout int `json:"timeout,omitempty"`
 }
 
 type hookMatcher struct {
 	// Matcher limits the hooks to some tools; empty means every one.
 	Matcher string        `json:"matcher,omitempty"`
 	Hooks   []hookCommand `json:"hooks"`
+}
+
+// answerHook waits for the user's answer from the chat.
+func answerHook(hookExecutable string, event string) hookCommand {
+	return hookCommand{Type: "command", Command: agents.HookShellCommand(hookExecutable, event), Timeout: agents.AnswerHookTimeout}
 }
 
 type statusLineSetting struct {
@@ -160,13 +167,19 @@ func hookSettings(hookExecutable string, mcpServers []agents.MCPServer) string {
 		Hooks: map[string][]hookMatcher{
 			"SessionStart":     matcherFor(agents.HookEventSessionStarted),
 			"UserPromptSubmit": matcherFor(agents.HookEventPromptSubmitted),
-			"PreToolUse":       matcherFor(agents.HookEventToolStarted),
-			"Notification":     matcherFor(agents.HookEventNeedsInput),
-			"Stop":             matcherFor(agents.HookEventTurnCompleted),
-			"SubagentStart":    matcherFor(agents.HookEventSubagentStarted),
-			"SubagentStop":     matcherFor(agents.HookEventSubagentFinished),
+			"PreToolUse": {
+				matcherFor(agents.HookEventToolStarted)[0],
+				{Matcher: "AskUserQuestion", Hooks: []hookCommand{answerHook(hookExecutable, agents.HookEventQuestion)}},
+			},
+			"Notification":  matcherFor(agents.HookEventNeedsInput),
+			"Stop":          matcherFor(agents.HookEventTurnCompleted),
+			"SubagentStart": matcherFor(agents.HookEventSubagentStarted),
+			"SubagentStop":  matcherFor(agents.HookEventSubagentFinished),
 			// Once a question is answered, the agent works again.
 			"PostToolUse": {{Matcher: questionTools, Hooks: matcherFor(agents.HookEventToolFinished)[0].Hooks}},
+			// The chat answers questions and permission requests when it shows
+			// the agent; otherwise these hooks decide nothing and the terminal asks.
+			"PermissionRequest": {{Hooks: []hookCommand{answerHook(hookExecutable, agents.HookEventPermission)}}},
 		},
 		StatusLine: statusLineSetting{Type: "command", Command: agents.HookShellCommand(hookExecutable, agents.HookEventStatusLine)},
 	}

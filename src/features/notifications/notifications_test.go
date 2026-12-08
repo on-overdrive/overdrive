@@ -2,6 +2,8 @@ package notifications
 
 import (
 	"bytes"
+	"context"
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -145,5 +147,51 @@ func TestSendHookReportReachesTheListener(t *testing.T) {
 	}
 	if sink.last() != domain.TaskStatusCompleted || len(sink.sessions) != 1 || sink.sessions[0] != "from-stdin" {
 		t.Fatalf("sink = %+v", sink)
+	}
+}
+
+type answeringDesk struct {
+	output json.RawMessage
+	asked  []string
+}
+
+func (desk *answeringDesk) Ask(_ context.Context, _ string, agentID string, event string, _ json.RawMessage) (json.RawMessage, bool) {
+	desk.asked = append(desk.asked, agentID+":"+event)
+	return desk.output, desk.output != nil
+}
+
+func TestAnswerHooksWaitForTheDesk(t *testing.T) {
+	sink := &recordingSink{}
+	listener, err := NewHookListener(sink)
+	if err != nil {
+		t.Fatal(err)
+	}
+	send := func(body string) *httptest.ResponseRecorder {
+		request := httptest.NewRequest(http.MethodPost, hookPath, strings.NewReader(body))
+		request.Header.Set(HookTokenHeader, listener.token)
+		recorder := httptest.NewRecorder()
+		listener.handle(recorder, request)
+		return recorder
+	}
+	report := `{"taskId":"task","agentId":"agent","event":"permission","payload":{"tool_name":"Bash"}}`
+
+	// Without a desk, the terminal asks.
+	if recorder := send(report); recorder.Code != http.StatusNoContent {
+		t.Fatalf("without a desk: %d", recorder.Code)
+	}
+
+	desk := &answeringDesk{}
+	listener.SetRequestDesk(desk)
+	if recorder := send(report); recorder.Code != http.StatusNoContent || sink.last() != domain.TaskStatusWaitingForInput {
+		t.Fatalf("unanswered: %d, %s", recorder.Code, sink.last())
+	}
+
+	desk.output = json.RawMessage(`{"hookSpecificOutput":{"decision":{"behavior":"allow"}}}`)
+	recorder := send(report)
+	if recorder.Code != http.StatusOK || recorder.Body.String() != string(desk.output) || sink.last() != domain.TaskStatusRunning {
+		t.Fatalf("answered: %d %q, %s", recorder.Code, recorder.Body.String(), sink.last())
+	}
+	if len(desk.asked) != 2 || desk.asked[0] != "agent:permission" {
+		t.Fatalf("asked = %v", desk.asked)
 	}
 }

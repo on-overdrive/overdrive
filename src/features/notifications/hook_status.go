@@ -40,6 +40,8 @@ func statusOfHook(event string, payload json.RawMessage) (domain.TaskStatus, boo
 			return domain.TaskStatusWaitingForInput, true
 		}
 		return domain.TaskStatusRunning, true
+	case HookEventPermission:
+		return domain.TaskStatusWaitingForInput, true
 	case hookEventNeedsInput:
 		return domain.TaskStatusWaitingForInput, details.NotificationType != idleNotification
 	case hookEventTurnCompleted:

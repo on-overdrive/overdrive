@@ -135,6 +135,7 @@ func TestConversationFollowsTheTranscript(t *testing.T) {
 		fakeTranscripts{"s1": path},
 		&recordingTerminal{},
 		fakeWorktrees{},
+		nil,
 	)
 
 	conversation, err := service.Conversation("task", terminalID, "")
@@ -152,7 +153,7 @@ func TestConversationFollowsTheTranscript(t *testing.T) {
 
 func TestConversationOfAnUnsupportedAgent(t *testing.T) {
 	terminalID := domain.AgentTerminalID("task")
-	service := NewService(fakeSessions{terminalID: {ID: "1", ProviderIdentifier: "opencode"}}, fakeTranscripts{}, &recordingTerminal{}, fakeWorktrees{})
+	service := NewService(fakeSessions{terminalID: {ID: "1", ProviderIdentifier: "opencode"}}, fakeTranscripts{}, &recordingTerminal{}, fakeWorktrees{}, nil)
 	conversation, err := service.Conversation("task", terminalID, "")
 	if err != nil || conversation.Supported {
 		t.Fatalf("conversation = %+v, %v", conversation, err)
@@ -171,7 +172,7 @@ func TestSendTypesThenSubmits(t *testing.T) {
 	for name, testCase := range cases {
 		t.Run(name, func(t *testing.T) {
 			terminal := &recordingTerminal{}
-			service := NewService(fakeSessions{}, fakeTranscripts{}, terminal, fakeWorktrees{})
+			service := NewService(fakeSessions{}, fakeTranscripts{}, terminal, fakeWorktrees{}, nil)
 			if err := service.Send("task", domain.AgentTerminalID("task"), testCase.text); err != nil {
 				t.Fatal(err)
 			}
@@ -180,7 +181,7 @@ func TestSendTypesThenSubmits(t *testing.T) {
 			}
 		})
 	}
-	service := NewService(fakeSessions{}, fakeTranscripts{}, &recordingTerminal{}, fakeWorktrees{})
+	service := NewService(fakeSessions{}, fakeTranscripts{}, &recordingTerminal{}, fakeWorktrees{}, nil)
 	if service.Send("task", domain.AgentTerminalID("task"), "   ") == nil {
 		t.Fatal("an empty message was sent")
 	}
@@ -208,6 +209,7 @@ func TestClaudeCodeImagesAreReferencedThenRead(t *testing.T) {
 		fakeTranscripts{"s1": path},
 		&recordingTerminal{},
 		fakeWorktrees{},
+		nil,
 	)
 	data, err := service.Image("task", terminalID, image.Image)
 	if err != nil || data != "data:image/png;base64,iVBORw0K" {

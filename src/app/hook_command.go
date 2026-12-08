@@ -19,6 +19,12 @@ func RunHook(arguments []string) {
 	}
 	event := arguments[0]
 	payload := notifications.ReadHookPayload(arguments[1:], os.Stdin)
+	if notifications.IsAnswerHook(event) {
+		if output := notifications.AskHook(event, payload); output != nil {
+			fmt.Println(string(output))
+		}
+		return
+	}
 	_ = notifications.SendHookReport(event, payload)
 
 	if event != notifications.HookEventStatusLine || payload == nil {

@@ -4,6 +4,7 @@
 package notifications
 
 import (
+	"context"
 	"encoding/json"
 
 	"github.com/overdrive-app/overdrive/src/domain"
@@ -38,4 +39,11 @@ type HistoryStore interface {
 	MarkTaskRead(taskID string) (bool, error)
 	Clear() error
 	Unread() (int, error)
+}
+
+// RequestDesk holds a question or a permission request of an agent until the
+// user answers it in the chat. It returns the output for the agent's hook,
+// or false when the user answers in the terminal instead.
+type RequestDesk interface {
+	Ask(ctx context.Context, taskID string, agentID string, event string, payload json.RawMessage) (json.RawMessage, bool)
 }
