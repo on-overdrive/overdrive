@@ -32,7 +32,7 @@
     @for (viewKey of [paneId() + '#' + state().generation]; track viewKey) {
       <app-terminal-view
         [terminalId]="paneId()"
-        [focused]="focused()"
+        [focused]="focused() && !chatShown()"
         [focusRequest]="revealCount()"
         [shell]="shellToStart()"
       />
