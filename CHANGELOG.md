@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- A compact sidebar: the button at the top of the sidebar, Cmd/Ctrl+Shift+B
+  or the palette folds it to a column of project avatars, with a tile and its
+  status for each worktree. Hovering a project shows its workspaces on a card
+  with their full rows.
+
 ## [0.12.0] - 2026-12-08
 
 ### Added
