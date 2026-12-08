@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- An experimental chat view, turned on in Settings → General: Claude Code
+  and Codex show as a chat read from their transcript, with their replies,
+  folded reasoning and each tool call with its diff or output. The agent
+  keeps running in its terminal, one click away, and a banner says when it
+  asks something there.
+- The chat's composer mentions files with @, shows the model and the effort,
+  and switches both for Claude Code. It stops the agent's turn while it works.
+- A subagent explorer in the chat lists the subagents Claude Code started,
+  running or done, with their prompt and their result.
+
+### Changed
+
+- Models show by the names people use, such as Opus 5.5 for claude-opus-5-5
+  or GPT-5 Codex for gpt-5-codex, in the status bar and the chat.
+
 ## [0.10.0] - 2026-12-08
 
 ### Added
