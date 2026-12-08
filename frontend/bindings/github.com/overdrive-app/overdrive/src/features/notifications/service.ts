@@ -23,6 +23,20 @@ export function ClearHistory(): $CancellablePromise<void> {
 }
 
 /**
+ * CustomSoundData returns an imported sound as a data URL to play.
+ */
+export function CustomSoundData(sound: string): $CancellablePromise<string> {
+    return $Call.ByID(3325995278, sound);
+}
+
+/**
+ * CustomSounds lists the sounds the user imported.
+ */
+export function CustomSounds(): $CancellablePromise<$models.CustomSound[] | null> {
+    return $Call.ByID(3471075815);
+}
+
+/**
  * Enabled reports whether notifications are on.
  */
 export function Enabled(): $CancellablePromise<boolean> {
@@ -37,6 +51,20 @@ export function History(): $CancellablePromise<$models.Entry[] | null> {
 }
 
 /**
+ * ImportSound copies an audio file the user chose among the sounds.
+ */
+export function ImportSound(path: string): $CancellablePromise<$models.CustomSound> {
+    return $Call.ByID(2369502504, path);
+}
+
+/**
+ * Kinds reports, for each kind of notification, whether it is on.
+ */
+export function Kinds(): $CancellablePromise<{ [_ in string]?: boolean } | null> {
+    return $Call.ByID(1753943927);
+}
+
+/**
  * MarkRead marks one notification read; an empty identifier marks them all.
  */
 export function MarkRead(id: string): $CancellablePromise<void> {
@@ -48,6 +76,13 @@ export function MarkRead(id: string): $CancellablePromise<void> {
  */
 export function OpenSystemSettings(): $CancellablePromise<void> {
     return $Call.ByID(4046051448);
+}
+
+/**
+ * RemoveCustomSound deletes an imported sound.
+ */
+export function RemoveCustomSound(sound: string): $CancellablePromise<void> {
+    return $Call.ByID(4252065694, sound);
 }
 
 /**
@@ -70,6 +105,13 @@ export function SetAttention(viewedTaskID: string, windowFocused: boolean): $Can
  */
 export function SetEnabled(enabled: boolean): $CancellablePromise<void> {
     return $Call.ByID(42402165, enabled);
+}
+
+/**
+ * SetKindEnabled turns one kind of notification on or off.
+ */
+export function SetKindEnabled(kind: string, enabled: boolean): $CancellablePromise<void> {
+    return $Call.ByID(826853619, kind, enabled);
 }
 
 /**

@@ -31,6 +31,8 @@ type Notifier struct {
 	viewedTaskID  string
 	windowFocused bool
 	stopped       bool
+	// soundsDirectory keeps the sounds the user imported.
+	soundsDirectory string
 }
 
 // NewNotifier returns a notifier; Start connects it to the system. A nil
@@ -200,6 +202,9 @@ func (notifier *Notifier) announce(change domain.TaskStatusChangedEvent) {
 	if !change.Status.NeedsAttention() {
 		return
 	}
+	if !notifier.kindEnabled(entryKindOf(change.Status)) {
+		return
+	}
 	native, lookingAtIt, ok := notifier.prepare(change.TaskID)
 	if !ok {
 		return
@@ -272,6 +277,9 @@ func (notifier *Notifier) publishHistoryChanged() {
 // announceScriptFailure notifies a failed script while the window is in the
 // background; in front, the window shows the failure itself.
 func (notifier *Notifier) announceScriptFailure(failure domain.ScriptFailedEvent) {
+	if !notifier.kindEnabled(EntryKindScript) {
+		return
+	}
 	native, _, ok := notifier.prepare("")
 	if !ok {
 		return
@@ -298,6 +306,9 @@ func (notifier *Notifier) announceScriptFailure(failure domain.ScriptFailedEvent
 // an SSH connection while the window is in the background; in front, the
 // window asks itself.
 func (notifier *Notifier) announceSSHAccessRequest(request domain.SSHAccessRequestedEvent) {
+	if !notifier.kindEnabled(EntryKindSSH) {
+		return
+	}
 	native, _, ok := notifier.prepare("")
 	if !ok {
 		return
@@ -319,6 +330,9 @@ func (notifier *Notifier) announceSSHAccessRequest(request domain.SSHAccessReque
 // announcePullRequestChange notifies a change on a pull request of the
 // board, even in front: the board may not be on screen.
 func (notifier *Notifier) announcePullRequestChange(change domain.PullRequestChangedEvent) {
+	if !notifier.kindEnabled(EntryKindPullRequest) {
+		return
+	}
 	native, _, ok := notifier.prepare("")
 	if !ok {
 		return
@@ -338,6 +352,9 @@ func (notifier *Notifier) announcePullRequestChange(change domain.PullRequestCha
 // announceMerge notifies a pull request merged automatically, even in front:
 // the task may not be on screen.
 func (notifier *Notifier) announceMerge(change domain.AutomergeChangedEvent) {
+	if !notifier.kindEnabled(EntryKindMerged) {
+		return
+	}
 	native, lookingAtIt, ok := notifier.prepare(change.TaskID)
 	if !ok {
 		return
@@ -366,6 +383,9 @@ var buildResults = map[string]string{
 // announceBuildFinished notifies a build of a task that ended, unless the
 // user looks at the task.
 func (notifier *Notifier) announceBuildFinished(finished domain.BuildFinishedEvent) {
+	if !notifier.kindEnabled(EntryKindBuild) {
+		return
+	}
 	native, lookingAtIt, ok := notifier.prepare(finished.TaskID)
 	if !ok {
 		return

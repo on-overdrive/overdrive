@@ -1,19 +1,19 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { TaskStatus, type Task } from '@backend/domain';
-import { JiraStore } from '@core/integrations/jira-store';
+import { IssueTrackersStore } from '@core/integrations/issue-trackers-store';
 import { ToastStore } from '@core/notifications/toast-store';
 import { SelectionStore } from '@core/workspace/selection-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { issueKeyOf } from '@features/tasks/branch-naming';
 import { IconButton } from '@shared/icon-button';
 import { ContextUsage } from './context-usage';
-import { JiraIssueDialog } from './jira-issue-dialog';
+import { IssueDialog } from './issue-dialog';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 /** The controls of the task on screen, at the end of its tab bar. */
 @Component({
   selector: 'app-task-actions',
-  imports: [TranslatePipe, IconButton, ContextUsage, JiraIssueDialog],
+  imports: [TranslatePipe, IconButton, ContextUsage, IssueDialog],
   template: `
     <app-context-usage [taskId]="task().id" />
     @if (issueKey(); as key) {
@@ -27,7 +27,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
       </button>
     }
     @if (previewedIssue(); as key) {
-      <app-jira-issue-dialog [key]="key" (closed)="previewedIssue.set(undefined)" />
+      <app-issue-dialog [key]="key" (closed)="previewedIssue.set(undefined)" />
     }
     @if (agentActive()) {
       <app-icon-button icon="stop" label="Stop the agent" (pressed)="stop()" />
@@ -70,10 +70,10 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
 })
 export class TaskActions {
   readonly task = input.required<Task>();
-  private readonly jira = inject(JiraStore);
-  /** The Jira issue of the task, when Jira is connected. */
+  private readonly trackers = inject(IssueTrackersStore);
+  /** The tracker issue of the task, when a tracker is connected. */
   protected readonly issueKey = computed(() =>
-    this.jira.connected() ? issueKeyOf(this.task().title, this.task().branch) : undefined,
+    this.trackers.connected() ? issueKeyOf(this.task().title, this.task().branch) : undefined,
   );
   private readonly tasks = inject(TasksStore);
   private readonly toasts = inject(ToastStore);

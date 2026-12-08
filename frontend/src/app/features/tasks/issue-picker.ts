@@ -1,6 +1,9 @@
-import { Component, DestroyRef, inject, output, signal } from '@angular/core';
-import type { IssueSummary } from '@backend/features/jira';
-import { JiraStore } from '@core/integrations/jira-store';
+import { Component, DestroyRef, inject, input, output, signal } from '@angular/core';
+import {
+  IssueTrackersStore,
+  type IssueTracker,
+  type TrackerIssueSummary,
+} from '@core/integrations/issue-trackers-store';
 import { readFailure } from '@core/runtime/failure';
 import { Autofocus } from '@shared/autofocus';
 import { Icon } from '@shared/icon';
@@ -12,11 +15,11 @@ const POPOVER_GAP_PIXELS = 4;
 const WINDOW_MARGIN_PIXELS = 8;
 
 /**
- * Picks a Jira issue: the user's open issues first, then any issue found by
- * its key or its words.
+ * Picks an issue of a tracker: the user's open issues first, then any issue
+ * found by its key or its words.
  */
 @Component({
-  selector: 'app-jira-issue-picker',
+  selector: 'app-issue-picker',
   imports: [TranslatePipe, Autofocus, Icon],
   template: `
     <button
@@ -25,14 +28,15 @@ const WINDOW_MARGIN_PIXELS = 8;
       [attr.aria-expanded]="open()"
       (click)="toggle($event)"
     >
-      <app-icon name="search" [size]="12" /> {{ 'Pick a Jira issue' | t }}
+      <app-icon name="search" [size]="12" />
+      {{ 'Pick a {tracker} issue' | t: { tracker: trackerName() } }}
     </button>
     @if (open()) {
       <div class="backdrop" (click)="close()"></div>
       <div
         class="popover"
         role="dialog"
-        [attr.aria-label]="'Pick a Jira issue' | t"
+        [attr.aria-label]="'Pick a {tracker} issue' | t: { tracker: trackerName() }"
         [style.left.px]="position().left"
         [style.top.px]="position().top"
         [style.width.px]="popoverWidth"
@@ -154,14 +158,15 @@ const WINDOW_MARGIN_PIXELS = 8;
     }
   `,
 })
-export class JiraIssuePicker {
-  readonly picked = output<IssueSummary>();
+export class IssuePicker {
+  readonly tracker = input.required<IssueTracker>();
+  readonly picked = output<TrackerIssueSummary>();
 
-  private readonly jira = inject(JiraStore);
+  private readonly trackers = inject(IssueTrackersStore);
   protected readonly popoverWidth = POPOVER_WIDTH_PIXELS;
   protected readonly open = signal(false);
   protected readonly query = signal('');
-  protected readonly results = signal<IssueSummary[]>([]);
+  protected readonly results = signal<TrackerIssueSummary[]>([]);
   protected readonly highlighted = signal(0);
   protected readonly searching = signal(false);
   protected readonly failure = signal('');
@@ -206,7 +211,11 @@ export class JiraIssuePicker {
     );
   }
 
-  protected pick(issue: IssueSummary): void {
+  protected trackerName(): string {
+    return this.trackers.nameOf(this.tracker());
+  }
+
+  protected pick(issue: TrackerIssueSummary): void {
     this.picked.emit(issue);
     this.close();
   }
@@ -241,7 +250,7 @@ export class JiraIssuePicker {
     const search = ++this.searchCount;
     this.searching.set(true);
     try {
-      const results = await this.jira.search(query);
+      const results = await this.trackers.search(this.tracker(), query);
       if (search === this.searchCount) {
         this.results.set(results);
         this.highlighted.set(0);

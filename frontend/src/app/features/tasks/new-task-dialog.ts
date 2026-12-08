@@ -1,9 +1,8 @@
 import { Component, computed, effect, inject, signal, viewChild } from '@angular/core';
-import type { Issue } from '@backend/features/jira';
 import { Service as WorktreesService, type Branch } from '@backend/features/worktrees';
 import type { StartPoint } from '@backend/features/tasks';
 import { ContextMenuStore } from '@core/dialogs/context-menu-store';
-import { JiraStore } from '@core/integrations/jira-store';
+import { IssueTrackersStore, type TrackerIssue } from '@core/integrations/issue-trackers-store';
 import { ToastStore } from '@core/notifications/toast-store';
 import { inDesktopHost } from '@core/runtime/desktop-host';
 import { matchesShortcut } from '@core/shortcuts/shortcut-format';
@@ -17,7 +16,7 @@ import { Combobox, type ComboboxOption } from '@shared/combobox';
 import { DialogFrame } from '@shared/dialog-frame';
 import { Icon } from '@shared/icon';
 import { KeyboardHint } from '@shared/keyboard-hint';
-import { JiraIssueField } from './jira-issue-field';
+import { IssueField } from './issue-field';
 import { branchNameFor, branchPrefixOf, issueReferenceOf, replaceIssueLink } from './branch-naming';
 import {
   rememberNewTask,
@@ -31,7 +30,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
 const USUAL_START_POINTS = ['develop', 'origin/develop'];
 
 /**
- * Creates a task: what the agent should do, an optional Jira issue and the
+ * Creates a task: what the agent should do, an optional tracker issue and the
  * branch of its worktree. The agent and the context profile, which rarely
  * change, sit in the footer.
  */
@@ -45,7 +44,7 @@ const USUAL_START_POINTS = ['develop', 'origin/develop'];
     Icon,
     KeyboardHint,
     Autofocus,
-    JiraIssueField,
+    IssueField,
   ],
   templateUrl: './new-task-dialog.html',
   styleUrl: './new-task-dialog.css',
@@ -59,19 +58,19 @@ export class NewTaskDialog {
   protected readonly agents = inject(AgentsStore);
   protected readonly profiles = inject(ContextProfilesStore);
   private readonly projects = inject(ProjectsStore);
-  private readonly jira = inject(JiraStore);
+  private readonly trackers = inject(IssueTrackersStore);
 
   protected readonly project = computed(() =>
     this.projects.find(this.selection.projectIdForNewTask() ?? ''),
   );
   protected readonly title = signal('');
-  /** The title last taken from the Jira issue, replaced when the issue changes. */
+  /** The title last taken from the tracker issue, replaced when the issue changes. */
   private offeredTitle = '';
   protected readonly issueKey = signal('');
   protected readonly issueLink = signal('');
-  /** The issue read from Jira, when it is connected. */
-  protected readonly jiraIssue = signal<Issue | undefined>(undefined);
-  private readonly issueField = viewChild(JiraIssueField);
+  /** The issue read from its tracker, when one is connected. */
+  protected readonly trackerIssue = signal<TrackerIssue | undefined>(undefined);
+  private readonly issueField = viewChild(IssueField);
   protected readonly providerIdentifier = signal(this.agents.defaultProvider());
   /** The default profile, unless it disappeared since it was chosen. */
   protected readonly profileIdentifier = signal(
@@ -157,7 +156,7 @@ export class NewTaskDialog {
     });
   }
 
-  /** A Jira link pasted in the title goes to the Jira issue field. */
+  /** An issue link pasted in the title goes to the issue field. */
   protected changeTitle(field: HTMLInputElement): void {
     const { title, link } = replaceIssueLink(field.value);
     const reference = link ? issueReferenceOf(title) : undefined;
@@ -268,24 +267,24 @@ export class NewTaskDialog {
   }
 
   /**
-   * The agent learns which Jira issue the task is about, and what it says;
-   * without a connection to Jira, at least its key and link.
+   * The agent learns which tracker issue the task is about, and what it says;
+   * without a connected tracker, at least its key and link.
    */
   private issueReference(): string {
     const key = this.issueKey();
     if (!key) {
       return '';
     }
-    const brief = this.jiraIssue()?.brief;
+    const brief = this.trackerIssue()?.brief;
     if (brief) {
       return brief;
     }
     // A brief still on its way is read by the backend, from the key in the
     // title, while it prepares the worktree.
-    if (this.jira.connected()) {
+    if (this.trackers.connected()) {
       return '';
     }
     const link = this.issueLink();
-    return `Jira issue ${key}${link ? ': ' + link : ''}`;
+    return `Issue ${key}${link ? ': ' + link : ''}`;
   }
 }

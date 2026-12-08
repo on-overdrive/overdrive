@@ -22,7 +22,7 @@
 
 A lightweight, local-first desktop cockpit for coding agents.
 
-Run Claude Code, Codex, OpenCode or any CLI agent side by side, each in its own
+Run Claude Code, Codex, OpenCode, Pi or any CLI agent side by side, each in its own
 git worktree and its own real terminal. Review the diff, stage and commit, give
 each task a dedicated context, resume sessions after a restart and get notified
 when an agent asks a question or finishes.
@@ -41,7 +41,7 @@ when an agent asks a question or finishes.
   copied and a setup script runs first ([configuration](docs/configuration.md)).
 - **Terminal first**: agents run their real interface in a pseudo-terminal,
   drawn with xterm.js, with split shells next to them and layouts kept per task.
-- **Agents**: Claude Code, Codex and OpenCode built in, plus any command line
+- **Agents**: Claude Code, Codex, OpenCode and Pi built in, plus any command line
   agent declared in the settings or a plugin.
 - **Review and commit**: the diff against the base branch, staging and
   discarding by file or hunk, commits and pushes.

@@ -2,20 +2,26 @@ import { Component, signal } from '@angular/core';
 import { Service as NotificationsService } from '@backend/features/notifications';
 import { inDesktopHost } from '@core/runtime/desktop-host';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
+import { NotificationKindSettings } from './notification-kind-settings';
 import { NotificationSoundSettings } from './notification-sound-settings';
 import { SystemNotifications } from './system-notifications';
 
-/** Turns the native notifications on or off. */
+/** Turns the notifications on or off, all at once or kind by kind, and their sounds. */
 @Component({
   selector: 'app-notification-settings',
-  imports: [TranslatePipe, NotificationSoundSettings, SystemNotifications],
+  imports: [
+    TranslatePipe,
+    NotificationKindSettings,
+    NotificationSoundSettings,
+    SystemNotifications,
+  ],
   template: `
     <div class="card">
       <label class="row">
         <span class="row-text">
-          <span class="row-label">{{ 'Agent notifications' | t }}</span>
+          <span class="row-label">{{ 'Notifications' | t }}</span>
           <span class="row-hint">
-            {{ 'A question, a finished turn or a failure, unless you are looking at it.' | t }}
+            {{ 'Turns them all on or off; choose them one by one below.' | t }}
           </span>
         </span>
         <input
@@ -26,6 +32,7 @@ import { SystemNotifications } from './system-notifications';
         />
       </label>
     </div>
+    <app-notification-kind-settings [active]="enabled()" />
     <app-notification-sound-settings />
     <app-system-notifications />
   `,

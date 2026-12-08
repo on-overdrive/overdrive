@@ -13,6 +13,13 @@ const OPENAI_PATH =
 const OPENCODE_FRAME_PATH = 'M384 416H128V96H384V416ZM320 160H192V352H320V160Z';
 const OPENCODE_BASE_PATH = 'M320 224V352H192V224H320Z';
 
+/** The pi mark, from pi.dev: three blocks in its own colours. */
+const PI_BLOCKS = [
+  { color: '#F09082', path: 'M165.29 165.29H517.36V400H400V282.65H165.29Z' },
+  { color: '#4D9ABF', path: 'M165.29 282.65H282.65V400H400V517.36H282.65V634.72H165.29Z' },
+  { color: '#F1BE58', path: 'M517.36 400H634.72V634.72H517.36Z' },
+];
+
 /**
  * The icon of an agent: the mark of its provider when it has one, a robot
  * otherwise.
@@ -41,6 +48,18 @@ const OPENCODE_BASE_PATH = 'M320 224V352H192V224H320Z';
         >
           <path class="faded" [attr.d]="opencodeBasePath" />
           <path fill-rule="evenodd" [attr.d]="opencodeFramePath" />
+        </svg>
+      }
+      @case ('pi') {
+        <svg
+          viewBox="165 165 470 470"
+          [attr.width]="size()"
+          [attr.height]="size()"
+          aria-hidden="true"
+        >
+          @for (block of piBlocks; track block.color) {
+            <path [attr.fill]="block.color" [attr.d]="block.path" />
+          }
         </svg>
       }
       @default {
@@ -72,4 +91,5 @@ export class AgentIcon {
   protected readonly openaiPath = OPENAI_PATH;
   protected readonly opencodeFramePath = OPENCODE_FRAME_PATH;
   protected readonly opencodeBasePath = OPENCODE_BASE_PATH;
+  protected readonly piBlocks = PI_BLOCKS;
 }

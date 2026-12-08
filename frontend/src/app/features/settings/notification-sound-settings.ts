@@ -7,6 +7,7 @@ import { I18nStore } from '@shared/i18n/i18n-store';
 import { IconButton } from '@shared/icon-button';
 import { SelectMenu, type SelectMenuOption } from '@shared/select-menu';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
+import { CustomSoundList } from './custom-sound-list';
 
 const MOMENTS: { key: keyof Sounds; label: string }[] = [
   { key: 'question', label: 'A question' },
@@ -14,10 +15,13 @@ const MOMENTS: { key: keyof Sounds; label: string }[] = [
   { key: 'failure', label: 'A failure' },
 ];
 
-/** The sound of each kind of notification, with a way to hear it. */
+/** The option of the menus that imports a sound file instead of choosing one. */
+const IMPORT_OPTION = '+import';
+
+/** The sound of each kind of notification, with a way to hear it or bring one's own. */
 @Component({
   selector: 'app-notification-sound-settings',
-  imports: [TranslatePipe, IconButton, SelectMenu],
+  imports: [TranslatePipe, IconButton, SelectMenu, CustomSoundList],
   template: `
     <h3 class="card-title">{{ 'Sounds' | t }}</h3>
     <div class="card">
@@ -28,7 +32,7 @@ const MOMENTS: { key: keyof Sounds; label: string }[] = [
             <app-icon-button
               icon="play"
               label="Play the sound"
-              [disabled]="!bundled(sounds()[moment.key])"
+              [disabled]="!player.playable(sounds()[moment.key])"
               (pressed)="player.play(sounds()[moment.key])"
             />
             <app-select-menu
@@ -40,6 +44,7 @@ const MOMENTS: { key: keyof Sounds; label: string }[] = [
           </span>
         </div>
       }
+      <app-custom-sound-list (removed)="reload()" />
     </div>
   `,
   styleUrl: './settings-card.css',
@@ -64,25 +69,32 @@ export class NotificationSoundSettings {
     finished: 'system',
     failure: 'system',
   });
-  protected readonly options = computed<SelectMenuOption<string>[]>(() =>
-    [
-      { value: 'system', label: 'System sound' },
-      ...BUNDLED_SOUNDS,
-      { value: 'none', label: 'No sound' },
-    ].map((option) => ({ value: option.value, label: this.i18n.t(option.label) })),
-  );
+  protected readonly options = computed<SelectMenuOption<string>[]>(() => [
+    ...[{ value: 'system', label: 'System sound' }, ...BUNDLED_SOUNDS].map((option) => ({
+      value: option.value,
+      label: this.i18n.t(option.label),
+    })),
+    // Imported sounds keep the name of their file.
+    ...this.player.customSounds().map((sound) => ({ value: sound.value, label: sound.label })),
+    { value: 'none', label: this.i18n.t('No sound') },
+    { value: IMPORT_OPTION, label: this.i18n.t('Import a sound file…') },
+  ]);
 
   constructor() {
+    void this.reload();
+  }
+
+  protected async reload(): Promise<void> {
     if (inDesktopHost()) {
-      void NotificationsService.Sounds().then((sounds) => this.sounds.set(sounds));
+      this.sounds.set(await NotificationsService.Sounds());
     }
   }
 
-  protected bundled(sound: string): boolean {
-    return BUNDLED_SOUNDS.some((candidate) => candidate.value === sound);
-  }
-
   protected async choose(moment: keyof Sounds, sound: string): Promise<void> {
+    if (sound === IMPORT_OPTION) {
+      await this.importFor(moment);
+      return;
+    }
     const previous = this.sounds();
     this.sounds.set({ ...previous, [moment]: sound });
     this.player.play(sound);
@@ -93,6 +105,19 @@ export class NotificationSoundSettings {
       await NotificationsService.SetSound(moment, sound);
     } catch (error) {
       this.sounds.set(previous);
+      this.toasts.showFailure(error);
+    }
+  }
+
+  private async importFor(moment: keyof Sounds): Promise<void> {
+    // The menu shows the import option as chosen until the sound is in.
+    this.sounds.set({ ...this.sounds() });
+    try {
+      const sound = await this.player.importFile();
+      if (sound) {
+        await this.choose(moment, sound.value);
+      }
+    } catch (error) {
       this.toasts.showFailure(error);
     }
   }

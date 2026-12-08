@@ -14,8 +14,9 @@ export interface ConnectionFields {
   title: string;
   /** A few words on what the connection brings. */
   summary: string;
-  siteLabel: string;
-  sitePlaceholder: string;
+  /** The label of the site field, for services that ask for one. */
+  siteLabel?: string;
+  sitePlaceholder?: string;
   /** Whether the site may be left empty, as github.com needs none. */
   siteOptional: boolean;
   /** The label of the user field, for services that ask for one. */
@@ -85,7 +86,7 @@ export class ConnectionCard {
     return (
       this.dirty() &&
       !this.busy() &&
-      (fields.siteOptional || this.siteUrl().trim() !== '') &&
+      (fields.siteOptional || !fields.siteLabel || this.siteUrl().trim() !== '') &&
       (!fields.userLabel || fields.userOptional || this.user().trim() !== '')
     );
   });
@@ -190,7 +191,7 @@ export class ConnectionCard {
     } else {
       this.failure.set(
         this.i18n.t('Enter the {field} first', {
-          field: this.i18n.t(this.fields().siteLabel).toLowerCase(),
+          field: this.i18n.t(this.fields().siteLabel ?? 'Site').toLowerCase(),
         }),
       );
     }

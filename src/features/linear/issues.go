@@ -1,0 +1,260 @@
+package linear
+
+import (
+	"fmt"
+	"sort"
+	"strconv"
+	"strings"
+
+	"github.com/overdrive-app/overdrive/src/shared/failures"
+)
+
+// latestCommentCount is how many of the last comments the brief keeps.
+const latestCommentCount = 5
+
+// commentLimit is how many comments are read with an issue.
+const commentLimit = 50
+
+// searchResultLimit is how many issues a search lists.
+const searchResultLimit = 20
+
+const summaryFields = `identifier title url state { name type } team { name }`
+
+var issueQuery = `query Issue($id: String!) {
+  issue(id: $id) {
+    ` + summaryFields + `
+    description
+    priorityLabel
+    assignee { name displayName }
+    labels { nodes { name } }
+    comments(first: ` + strconv.Itoa(commentLimit) + `) { nodes { body createdAt user { name displayName } } }
+  }
+}`
+
+const assignedIssuesQuery = `query AssignedIssues($first: Int!) {
+  viewer {
+    assignedIssues(first: $first, orderBy: updatedAt, filter: { state: { type: { nin: ["completed", "canceled"] } } }) {
+      nodes { ` + summaryFields + ` }
+    }
+  }
+}`
+
+const searchQuery = `query SearchIssues($term: String!, $first: Int!) {
+  searchIssues(term: $term, first: $first) {
+    nodes { ` + summaryFields + ` }
+  }
+}`
+
+type person struct {
+	Name        string `json:"name"`
+	DisplayName string `json:"displayName"`
+}
+
+func (person *person) label() string {
+	if person == nil {
+		return ""
+	}
+	if person.DisplayName != "" {
+		return person.DisplayName
+	}
+	return person.Name
+}
+
+type issueResponse struct {
+	Identifier string `json:"identifier"`
+	Title      string `json:"title"`
+	URL        string `json:"url"`
+	State      *struct {
+		Name string `json:"name"`
+		Type string `json:"type"`
+	} `json:"state"`
+	Team *struct {
+		Name string `json:"name"`
+	} `json:"team"`
+	Description   string  `json:"description"`
+	PriorityLabel string  `json:"priorityLabel"`
+	Assignee      *person `json:"assignee"`
+	Labels        struct {
+		Nodes []struct {
+			Name string `json:"name"`
+		} `json:"nodes"`
+	} `json:"labels"`
+	Comments struct {
+		Nodes []struct {
+			Body      string  `json:"body"`
+			CreatedAt string  `json:"createdAt"`
+			User      *person `json:"user"`
+		} `json:"nodes"`
+	} `json:"comments"`
+}
+
+// statusCategoryOf groups the workflow state types of Linear like the status
+// categories of Jira.
+func statusCategoryOf(stateType string) string {
+	switch stateType {
+	case "started":
+		return "indeterminate"
+	case "completed", "canceled":
+		return "done"
+	default:
+		return "new"
+	}
+}
+
+func (response issueResponse) summary() IssueSummary {
+	summary := IssueSummary{Key: response.Identifier, Summary: response.Title, URL: response.URL, StatusCategory: "new"}
+	if response.State != nil {
+		summary.Status = response.State.Name
+		summary.StatusCategory = statusCategoryOf(response.State.Type)
+	}
+	if response.Team != nil {
+		summary.Type = response.Team.Name
+	}
+	return summary
+}
+
+func (response issueResponse) issue() Issue {
+	summary := response.summary()
+	issue := Issue{
+		Key:            summary.Key,
+		Summary:        summary.Summary,
+		Description:    response.Description,
+		URL:            summary.URL,
+		Type:           summary.Type,
+		Status:         summary.Status,
+		StatusCategory: summary.StatusCategory,
+		Priority:       response.PriorityLabel,
+		Assignee:       response.Assignee.label(),
+		Labels:         []string{},
+		Comments:       []Comment{},
+	}
+	// Linear calls the absence of a priority "No priority".
+	if strings.EqualFold(issue.Priority, "No priority") {
+		issue.Priority = ""
+	}
+	for _, label := range response.Labels.Nodes {
+		issue.Labels = append(issue.Labels, label.Name)
+	}
+	for _, comment := range response.Comments.Nodes {
+		issue.Comments = append(issue.Comments, Comment{Author: comment.User.label(), Body: comment.Body, Created: comment.CreatedAt})
+	}
+	// Oldest first, as a conversation reads; the dates are RFC 3339.
+	sort.SliceStable(issue.Comments, func(left, right int) bool {
+		return issue.Comments[left].Created < issue.Comments[right].Created
+	})
+	return issue
+}
+
+// Issue reads an issue by its identifier, such as ENG-123, with what an
+// agent needs to work on it.
+func (service *Service) Issue(key string) (Issue, error) {
+	key = strings.ToUpper(strings.TrimSpace(key))
+	if !issueKeyPattern.MatchString(key) {
+		return Issue{}, failures.New(failures.KindInvalidInput, key+" is not a Linear issue identifier")
+	}
+	apiKey, err := service.apiKey()
+	if err != nil {
+		return Issue{}, err
+	}
+	var response struct {
+		Issue *issueResponse `json:"issue"`
+	}
+	if err := query(service.client, service.endpoint, apiKey, issueQuery, map[string]any{"id": key}, &response); err != nil {
+		if failures.Is(err, failures.KindNotFound) {
+			return Issue{}, failures.Wrap(failures.KindNotFound, "issue "+key+" not found in Linear", err)
+		}
+		return Issue{}, err
+	}
+	if response.Issue == nil {
+		return Issue{}, failures.New(failures.KindNotFound, "issue "+key+" not found in Linear")
+	}
+	issue := response.Issue.issue()
+	issue.Brief = brief(issue)
+	return issue, nil
+}
+
+// SearchIssues finds issues: the user's open issues for an empty query, an
+// issue by its identifier, or issues whose text matches the words.
+func (service *Service) SearchIssues(text string) ([]IssueSummary, error) {
+	apiKey, err := service.apiKey()
+	if err != nil {
+		return nil, err
+	}
+	text = strings.TrimSpace(text)
+	if key := strings.ToUpper(text); issueKeyPattern.MatchString(key) {
+		issue, err := service.Issue(key)
+		if failures.Is(err, failures.KindNotFound) {
+			return []IssueSummary{}, nil
+		}
+		if err != nil {
+			return nil, err
+		}
+		return []IssueSummary{{Key: issue.Key, Summary: issue.Summary, Type: issue.Type, Status: issue.Status, StatusCategory: issue.StatusCategory, URL: issue.URL}}, nil
+	}
+
+	var nodes []issueResponse
+	if text == "" {
+		var response struct {
+			Viewer struct {
+				AssignedIssues struct {
+					Nodes []issueResponse `json:"nodes"`
+				} `json:"assignedIssues"`
+			} `json:"viewer"`
+		}
+		if err := query(service.client, service.endpoint, apiKey, assignedIssuesQuery, map[string]any{"first": searchResultLimit}, &response); err != nil {
+			return nil, err
+		}
+		nodes = response.Viewer.AssignedIssues.Nodes
+	} else {
+		var response struct {
+			SearchIssues struct {
+				Nodes []issueResponse `json:"nodes"`
+			} `json:"searchIssues"`
+		}
+		if err := query(service.client, service.endpoint, apiKey, searchQuery, map[string]any{"term": text, "first": searchResultLimit}, &response); err != nil {
+			return nil, err
+		}
+		nodes = response.SearchIssues.Nodes
+	}
+	results := make([]IssueSummary, 0, len(nodes))
+	for _, node := range nodes {
+		results = append(results, node.summary())
+	}
+	return results, nil
+}
+
+// brief writes the issue as Markdown for the agent: what it is, where it
+// stands, what it says and what people said about it.
+func brief(issue Issue) string {
+	var builder strings.Builder
+	fmt.Fprintf(&builder, "# %s: %s\n\n%s\n", issue.Key, issue.Summary, issue.URL)
+	facts := []string{}
+	for _, fact := range []struct{ label, value string }{
+		{"Team", issue.Type},
+		{"Status", issue.Status},
+		{"Priority", issue.Priority},
+		{"Assignee", issue.Assignee},
+		{"Labels", strings.Join(issue.Labels, ", ")},
+	} {
+		if fact.value != "" {
+			facts = append(facts, fmt.Sprintf("- %s: %s", fact.label, fact.value))
+		}
+	}
+	if len(facts) > 0 {
+		builder.WriteString("\n" + strings.Join(facts, "\n") + "\n")
+	}
+	if description := strings.TrimSpace(issue.Description); description != "" {
+		builder.WriteString("\n## Description\n\n" + description + "\n")
+	}
+	if len(issue.Comments) > 0 {
+		builder.WriteString("\n## Latest comments\n")
+		comments := issue.Comments
+		if len(comments) > latestCommentCount {
+			comments = comments[len(comments)-latestCommentCount:]
+		}
+		for _, comment := range comments {
+			fmt.Fprintf(&builder, "\n**%s** (%s):\n%s\n", comment.Author, comment.Created, strings.TrimSpace(comment.Body))
+		}
+	}
+	return builder.String()
+}

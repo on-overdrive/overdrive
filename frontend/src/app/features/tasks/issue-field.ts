@@ -1,36 +1,39 @@
 import { Component, effect, inject, model, output, signal } from '@angular/core';
-import type { Issue, IssueSummary } from '@backend/features/jira';
-import { JiraStore } from '@core/integrations/jira-store';
+import {
+  IssueTrackersStore,
+  type TrackerIssue,
+  type TrackerIssueSummary,
+} from '@core/integrations/issue-trackers-store';
 import { readFailure } from '@core/runtime/failure';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { issueKeyIn } from './branch-naming';
-import { JiraIssuePicker } from './jira-issue-picker';
+import { IssuePicker } from './issue-picker';
 
-/** Pause after the last key stroke before the issue is looked up in Jira. */
+/** Pause after the last key stroke before the issue is looked up in its tracker. */
 const LOOKUP_DELAY_MILLISECONDS = 400;
 
 /**
- * The optional Jira issue of a new task: a key or a link, typed or picked
- * from a search when Jira is connected. The issue is then read from Jira, and
- * its summary offered as the title of the task.
+ * The optional tracker issue of a new task: a key or a link, typed or picked
+ * from a search of a connected tracker, Jira or Linear. The issue is then read
+ * from its tracker, and its summary offered as the title of the task.
  */
 @Component({
-  selector: 'app-jira-issue-field',
-  imports: [TranslatePipe, JiraIssuePicker],
-  templateUrl: './jira-issue-field.html',
-  styleUrl: './jira-issue-field.css',
+  selector: 'app-issue-field',
+  imports: [TranslatePipe, IssuePicker],
+  templateUrl: './issue-field.html',
+  styleUrl: './issue-field.css',
 })
-export class JiraIssueField {
+export class IssueField {
   /** The key of the issue, empty without one. */
   readonly key = model('');
   /** The link the key came from, if it was pasted as one. */
   readonly link = model('');
-  /** The issue read from Jira, once it is. */
-  readonly issue = model<Issue | undefined>(undefined);
+  /** The issue read from its tracker, once it is. */
+  readonly issue = model<TrackerIssue | undefined>(undefined);
   /** The summary of an issue found or picked, to name the task after it. */
   readonly summaryFound = output<string>();
 
-  protected readonly jira = inject(JiraStore);
+  protected readonly trackers = inject(IssueTrackersStore);
   protected readonly text = signal('');
   protected readonly failure = signal('');
 
@@ -39,7 +42,7 @@ export class JiraIssueField {
       const key = this.key();
       this.issue.set(undefined);
       this.failure.set('');
-      if (key && this.jira.connected()) {
+      if (key && this.trackers.connected()) {
         const timer = setTimeout(() => void this.lookUp(key), LOOKUP_DELAY_MILLISECONDS);
         onCleanup(() => clearTimeout(timer));
       }
@@ -53,6 +56,12 @@ export class JiraIssueField {
     this.link.set(link);
   }
 
+  /** The name of the tracker the key belongs to, such as "Linear". */
+  protected trackerName(): string {
+    const tracker = this.trackers.trackerOf(this.key());
+    return tracker ? this.trackers.nameOf(tracker) : '';
+  }
+
   protected change(text: string): void {
     this.text.set(text);
     const found = issueKeyIn(text);
@@ -60,14 +69,14 @@ export class JiraIssueField {
     this.link.set(found?.link ?? '');
   }
 
-  protected pick(issue: IssueSummary): void {
+  protected pick(issue: TrackerIssueSummary): void {
     this.fill(issue.key);
     this.summaryFound.emit(issue.summary);
   }
 
   private async lookUp(key: string): Promise<void> {
     try {
-      const issue = await this.jira.issue(key);
+      const issue = await this.trackers.issue(key);
       if (this.key() === key) {
         this.issue.set(issue);
         this.summaryFound.emit(issue.summary);

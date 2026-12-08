@@ -1,5 +1,6 @@
 // Package agents knows how to launch, resume and observe each coding agent
-// command line interface: Claude Code, Codex, OpenCode and custom commands.
+// command line interface: Claude Code, Codex, OpenCode, Pi and custom
+// commands.
 package agents
 
 import (

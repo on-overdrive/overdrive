@@ -1,12 +1,14 @@
 /** Longest slug, as the worktree manager cuts it. */
 const MAXIMUM_SLUG_LENGTH = 48;
 
-/** A Jira issue key such as ABC-123. */
+/** A Jira or Linear issue key such as ABC-123. */
 const ISSUE_KEY = '[A-Z][A-Z0-9_]+-\\d+';
-const ISSUE_LINK = new RegExp(`https?://\\S*?(?:/browse/|[?&]selectedIssue=)(${ISSUE_KEY})[^\\s]*`);
+const ISSUE_LINK = new RegExp(
+  `https?://\\S*?(?:/browse/|/issue/|[?&]selectedIssue=)(${ISSUE_KEY})[^\\s]*`,
+);
 const ISSUE_KEY_AT_START = new RegExp(`^\\s*\\[?(${ISSUE_KEY})\\]?[\\s:–-]*`);
 
-/** A Jira issue named in a task title. */
+/** A tracker issue named in a task title. */
 export interface IssueReference {
   key: string;
   /** The rest of the title, without the key. */
@@ -28,7 +30,7 @@ export function slugify(text: string): string {
 }
 
 /**
- * Replaces a pasted Jira link by its issue key, so the title reads
+ * Replaces a pasted Jira or Linear link by its issue key, so the title reads
  * "ABC-123 …". It returns the link found, if any.
  */
 export function replaceIssueLink(title: string): { title: string; link?: string } {
@@ -50,7 +52,7 @@ export function replaceIssueLink(title: string): { title: string; link?: string 
 const ISSUE_KEY_ALONE = new RegExp(`^\\s*\\[?(${ISSUE_KEY})\\]?\\s*$`, 'i');
 
 /**
- * The issue a Jira field holds: a key, in any case, or a link to the issue.
+ * The issue an issue field holds: a key, in any case, or a link to the issue.
  * It returns nothing for any other text, such as a key still being typed.
  */
 export function issueKeyIn(text: string): { key: string; link?: string } | undefined {
@@ -62,7 +64,7 @@ export function issueKeyIn(text: string): { key: string; link?: string } | undef
   return alone ? { key: alone[1] } : undefined;
 }
 
-/** The Jira issue a title starts with, such as "ABC-123 Fix the login". */
+/** The tracker issue a title starts with, such as "ABC-123 Fix the login". */
 export function issueReferenceOf(title: string): IssueReference | undefined {
   const match = ISSUE_KEY_AT_START.exec(title);
   return match ? { key: match[1], summary: title.slice(match[0].length) } : undefined;
@@ -71,7 +73,7 @@ export function issueReferenceOf(title: string): IssueReference | undefined {
 /** An issue key inside a branch name, such as feature/WEB-42-fix-login. */
 const ISSUE_KEY_IN_BRANCH = new RegExp(`(?:^|[/_-])(${ISSUE_KEY})(?=$|[/_-])`);
 
-/** The Jira issue a task is about: the key its title starts with, or one in its branch. */
+/** The tracker issue a task is about: the key its title starts with, or one in its branch. */
 export function issueKeyOf(title: string, branch: string): string | undefined {
   return issueReferenceOf(title)?.key ?? ISSUE_KEY_IN_BRANCH.exec(branch)?.[1];
 }

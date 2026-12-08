@@ -11,6 +11,7 @@ import { GeneralSettings } from './general-settings';
 import { GitServerSettings } from './git-server-settings';
 import { JenkinsSettings } from './jenkins-settings';
 import { JiraSettings } from './jira-settings';
+import { LinearSettings } from './linear-settings';
 import { NotificationSettings } from './notification-settings';
 import { PluginList } from './plugin-list';
 import { ProfileSettings } from './profile-settings';
@@ -28,6 +29,7 @@ type SettingsSection =
   | 'scripts'
   | 'worktreeHooks'
   | 'jira'
+  | 'linear'
   | 'gitServer'
   | 'jenkins'
   | 'ssh'
@@ -118,6 +120,12 @@ const GROUPS: { label: string; sections: SectionDefinition[] }[] = [
         description: 'Issues your tasks start from.',
       },
       {
+        identifier: 'linear',
+        label: 'Linear',
+        icon: 'kanban',
+        description: 'Linear issues your tasks start from.',
+      },
+      {
         identifier: 'gitServer',
         label: 'Git server',
         icon: 'pullRequest',
@@ -157,6 +165,7 @@ const SECTIONS = GROUPS.flatMap((group) => group.sections);
     ScriptSettings,
     WorktreeHookSettings,
     JiraSettings,
+    LinearSettings,
     GitServerSettings,
     JenkinsSettings,
     SSHSettings,

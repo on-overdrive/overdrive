@@ -5,7 +5,7 @@ import type { Shell } from '@backend/features/terminals';
 import { Service as SourceControlService } from '@backend/features/sourcecontrol';
 import { ConfirmationStore } from '@core/dialogs/confirmation-store';
 import { PromptStore } from '@core/dialogs/prompt-store';
-import { JiraStore } from '@core/integrations/jira-store';
+import { IssueTrackersStore } from '@core/integrations/issue-trackers-store';
 import type { MenuItem } from '@core/dialogs/context-menu-store';
 import { ToastStore } from '@core/notifications/toast-store';
 import { ProjectsStore } from '@core/workspace/projects-store';
@@ -38,7 +38,7 @@ export class WorkspaceActions {
   private readonly confirmations = inject(ConfirmationStore);
   private readonly toasts = inject(ToastStore);
   private readonly agentStatuses = inject(AgentStatusesStore);
-  private readonly jira = inject(JiraStore);
+  private readonly trackers = inject(IssueTrackersStore);
   private readonly branchGroups = inject(BranchGroupsStore);
   private readonly prompts = inject(PromptStore);
   private readonly editors = inject(EditorsStore);
@@ -130,13 +130,16 @@ export class WorkspaceActions {
       );
     }
     const issueKey =
-      task && this.jira.connected() ? issueKeyOf(task.title, task.branch) : undefined;
+      task && this.trackers.connected() ? issueKeyOf(task.title, task.branch) : undefined;
     if (issueKey) {
       items.push(
         {
-          label: this.i18n.t('Open {key} in Jira', { key: issueKey }),
+          label: this.i18n.t('Open {key} in {tracker}', {
+            key: issueKey,
+            tracker: this.trackers.nameOf(this.trackers.trackerOf(issueKey) ?? 'jira'),
+          }),
           icon: 'external',
-          run: () => void Browser.OpenURL(this.jira.issueUrl(issueKey)),
+          run: () => void Browser.OpenURL(this.trackers.issueUrl(issueKey)),
         },
         {},
       );

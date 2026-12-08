@@ -7,6 +7,7 @@ export {
 };
 
 export type {
+    CustomSound,
     Entry,
     Sounds,
     SystemState

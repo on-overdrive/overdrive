@@ -58,6 +58,11 @@ func (paths Paths) ThemesDirectory() string {
 	return filepath.Join(paths.Root, "themes")
 }
 
+// SoundsDirectory holds the notification sounds the user imported.
+func (paths Paths) SoundsDirectory() string {
+	return filepath.Join(paths.Root, "sounds")
+}
+
 // PluginsDirectory holds plugins, one directory per plugin.
 func (paths Paths) PluginsDirectory() string {
 	return filepath.Join(paths.Root, "plugins")

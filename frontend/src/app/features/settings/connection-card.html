@@ -22,16 +22,18 @@
 </header>
 
 <form (submit)="$event.preventDefault(); save()" (keydown)="saveOnShortcut($event)">
-  <label class="field-row">
-    <span class="field-label">{{ fields().siteLabel | t }}</span>
-    <input
-      class="text-input"
-      spellcheck="false"
-      [placeholder]="fields().sitePlaceholder | t"
-      [value]="siteUrl()"
-      (input)="siteUrl.set($any($event.target).value)"
-    />
-  </label>
+  @if (fields().siteLabel; as siteLabel) {
+    <label class="field-row">
+      <span class="field-label">{{ siteLabel | t }}</span>
+      <input
+        class="text-input"
+        spellcheck="false"
+        [placeholder]="fields().sitePlaceholder ?? '' | t"
+        [value]="siteUrl()"
+        (input)="siteUrl.set($any($event.target).value)"
+      />
+    </label>
+  }
   @if (fields().userLabel; as userLabel) {
     <label class="field-row">
       <span class="field-label">{{ userLabel | t }}</span>

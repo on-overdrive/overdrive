@@ -23,7 +23,7 @@
 
 Un poste de pilotage de bureau, léger et local, pour les agents de code.
 
-Lancez Claude Code, Codex, OpenCode ou n’importe quel agent en ligne de commande
+Lancez Claude Code, Codex, OpenCode, Pi ou n’importe quel agent en ligne de commande
 côte à côte, chacun dans son propre worktree git et son propre vrai terminal.
 Relisez le diff, indexez et committez, donnez à chaque tâche un contexte dédié,
 reprenez les sessions après un redémarrage et soyez prévenu quand un agent pose
@@ -47,7 +47,7 @@ une question ou termine.
 - **Le terminal d’abord** : les agents affichent leur véritable interface dans un
   pseudo-terminal, dessiné avec xterm.js, avec des shells à côté et une
   disposition conservée par tâche.
-- **Agents** : Claude Code, Codex et OpenCode intégrés, plus tout agent en ligne
+- **Agents** : Claude Code, Codex, OpenCode et Pi intégrés, plus tout agent en ligne
   de commande déclaré dans les réglages ou un plugin.
 - **Relecture et commit** : le diff avec la branche de base, l’indexation et
   l’abandon par fichier ou par bloc, les commits et les pushs.

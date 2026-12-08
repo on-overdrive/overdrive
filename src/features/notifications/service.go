@@ -58,6 +58,36 @@ func (service *Service) SetSound(moment string, sound string) error {
 	return service.notifier.SetSound(moment, sound)
 }
 
+// CustomSounds lists the sounds the user imported.
+func (service *Service) CustomSounds() []CustomSound {
+	return service.notifier.CustomSounds()
+}
+
+// ImportSound copies an audio file the user chose among the sounds.
+func (service *Service) ImportSound(path string) (CustomSound, error) {
+	return service.notifier.ImportSound(path)
+}
+
+// RemoveCustomSound deletes an imported sound.
+func (service *Service) RemoveCustomSound(sound string) error {
+	return service.notifier.RemoveCustomSound(sound)
+}
+
+// CustomSoundData returns an imported sound as a data URL to play.
+func (service *Service) CustomSoundData(sound string) (string, error) {
+	return service.notifier.CustomSoundData(sound)
+}
+
+// Kinds reports, for each kind of notification, whether it is on.
+func (service *Service) Kinds() map[string]bool {
+	return service.notifier.Kinds()
+}
+
+// SetKindEnabled turns one kind of notification on or off.
+func (service *Service) SetKindEnabled(kind string, enabled bool) error {
+	return service.notifier.SetKindEnabled(kind, enabled)
+}
+
 // History returns the notifications kept, newest first.
 func (service *Service) History() ([]Entry, error) {
 	return service.notifier.History()

@@ -24,6 +24,7 @@ var knownDirectories = []string{
 	".local/bin",
 	".claude/local",
 	".opencode/bin",
+	".pi/agent/bin",
 	".bun/bin",
 	".npm-global/bin",
 	".cargo/bin",

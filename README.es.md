@@ -23,7 +23,7 @@
 
 Un puesto de mando de escritorio, ligero y local, para agentes de programación.
 
-Ejecuta Claude Code, Codex, OpenCode o cualquier agente de línea de comandos en
+Ejecuta Claude Code, Codex, OpenCode, Pi o cualquier agente de línea de comandos en
 paralelo, cada uno en su propio worktree de git y en su propio terminal real.
 Revisa el diff, prepara y confirma los cambios, da a cada tarea un contexto
 propio, reanuda las sesiones tras reiniciar y recibe un aviso cuando un agente
@@ -47,7 +47,7 @@ haga una pregunta o termine.
 - **El terminal primero**: los agentes muestran su interfaz real en un
   pseudoterminal, dibujado con xterm.js, con shells al lado y una disposición
   guardada por tarea.
-- **Agentes**: Claude Code, Codex y OpenCode incluidos, además de cualquier
+- **Agentes**: Claude Code, Codex, OpenCode y Pi incluidos, además de cualquier
   agente de línea de comandos declarado en los ajustes o en un plugin.
 - **Revisar y confirmar**: el diff respecto a la rama base, preparar y descartar
   por archivo o por bloque, commits y pushes.

@@ -67,3 +67,19 @@ func TestAStoppedNotifierRecordsNothing(t *testing.T) {
 		t.Fatalf("entries = %+v", entries)
 	}
 }
+
+// A kind turned off is neither shown nor kept; the other kinds still are.
+func TestAKindTurnedOffIsNotKept(t *testing.T) {
+	notifier, history := newTestNotifier(t)
+	if err := notifier.SetKindEnabled(EntryKindBuild, false); err != nil {
+		t.Fatal(err)
+	}
+
+	notifier.announceBuildFinished(domain.BuildFinishedEvent{TaskID: "task", Status: "failing", Branch: "main"})
+	notifier.announce(domain.TaskStatusChangedEvent{TaskID: "task", Title: "Login", Status: domain.TaskStatusFailed})
+
+	entries, _ := history.List()
+	if len(entries) != 1 || entries[0].Kind != EntryKindFailure {
+		t.Fatalf("entries = %+v", entries)
+	}
+}

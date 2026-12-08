@@ -26,7 +26,17 @@ describe('branch naming', () => {
     expect(replaceIssueLink('Fix the login').link).toBeUndefined();
   });
 
-  it('reads the key or the link a Jira field holds', () => {
+  it('reads the key of a Linear link', () => {
+    expect(issueKeyIn('https://linear.app/acme/issue/ENG-123/fix-the-login')).toEqual({
+      key: 'ENG-123',
+      link: 'https://linear.app/acme/issue/ENG-123/fix-the-login',
+    });
+    expect(replaceIssueLink('https://linear.app/acme/issue/ENG-123/fix-the-login').title).toBe(
+      'ENG-123 ',
+    );
+  });
+
+  it('reads the key or the link an issue field holds', () => {
     expect(issueKeyIn(' web-42 ')).toEqual({ key: 'WEB-42' });
     expect(issueKeyIn('https://acme.atlassian.net/browse/WEB-42?focused=1')).toEqual({
       key: 'WEB-42',

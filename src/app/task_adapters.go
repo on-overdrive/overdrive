@@ -9,11 +9,13 @@ import (
 	"github.com/overdrive-app/overdrive/src/features/agents"
 	"github.com/overdrive-app/overdrive/src/features/contexts"
 	"github.com/overdrive-app/overdrive/src/features/jira"
+	"github.com/overdrive-app/overdrive/src/features/linear"
 	"github.com/overdrive-app/overdrive/src/features/projects"
 	"github.com/overdrive-app/overdrive/src/features/scripts"
 	"github.com/overdrive-app/overdrive/src/features/tasks"
 	"github.com/overdrive-app/overdrive/src/features/terminals"
 	"github.com/overdrive-app/overdrive/src/features/worktrees"
+	"github.com/overdrive-app/overdrive/src/shared/failures"
 )
 
 // The adapters below translate between the ports the tasks feature declares
@@ -253,37 +255,66 @@ func (branchReader) CurrentBranch(worktreePath string) (string, error) {
 	return worktrees.CurrentBranch(worktreePath)
 }
 
-// issueBriefTimeout bounds the reading of a Jira issue, which a new task
+// issueBriefTimeout bounds the reading of a tracker issue, which a new task
 // waits for before starting its agent.
 const issueBriefTimeout = 10 * time.Second
 
-type jiraIssues struct {
-	service *jira.Service
+// trackerIssues briefs agents from the connected issue trackers. Linear holds
+// the keys of its teams; Jira the others, with Linear as a fallback when Jira
+// does not know the key.
+type trackerIssues struct {
+	jira   *jira.Service
+	linear *linear.Service
 }
 
-func (issues jiraIssues) IssueBrief(key string) (string, error) {
-	configuration, err := issues.service.Configuration()
-	if err != nil || !configuration.Connected() {
-		return "", errJiraNotConnected
+func (issues trackerIssues) IssueBrief(key string) (string, error) {
+	jiraConfiguration, jiraErr := issues.jira.Configuration()
+	jiraConnected := jiraErr == nil && jiraConfiguration.Connected()
+	linearConfiguration, linearErr := issues.linear.Configuration()
+	linearConnected := linearErr == nil && linearConfiguration.Connected()
+
+	readFromLinear := func() (string, error) {
+		issue, err := issues.linear.Issue(key)
+		return issue.Brief, err
 	}
+	switch {
+	case linearConnected && issues.linear.Handles(key):
+		return withinIssueBriefTimeout(readFromLinear)
+	case jiraConnected:
+		return withinIssueBriefTimeout(func() (string, error) {
+			issue, err := issues.jira.Issue(key)
+			if failures.Is(err, failures.KindNotFound) && linearConnected {
+				return readFromLinear()
+			}
+			return issue.Brief, err
+		})
+	case linearConnected:
+		return withinIssueBriefTimeout(readFromLinear)
+	default:
+		return "", errTrackerNotConnected
+	}
+}
+
+// withinIssueBriefTimeout gives up on a tracker that answers too slowly.
+func withinIssueBriefTimeout(read func() (string, error)) (string, error) {
 	type result struct {
 		brief string
 		err   error
 	}
 	done := make(chan result, 1)
 	go func() {
-		issue, err := issues.service.Issue(key)
-		done <- result{brief: issue.Brief, err: err}
+		brief, err := read()
+		done <- result{brief: brief, err: err}
 	}()
 	select {
 	case outcome := <-done:
 		return outcome.brief, outcome.err
 	case <-time.After(issueBriefTimeout):
-		return "", errJiraTimeout
+		return "", errTrackerTimeout
 	}
 }
 
 var (
-	errJiraNotConnected = errors.New("jira is not connected")
-	errJiraTimeout      = errors.New("jira did not answer in time")
+	errTrackerNotConnected = errors.New("no issue tracker is connected")
+	errTrackerTimeout      = errors.New("the issue tracker did not answer in time")
 )

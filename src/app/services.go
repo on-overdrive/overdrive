@@ -16,6 +16,7 @@ import (
 	"github.com/overdrive-app/overdrive/src/features/agents/codex"
 	"github.com/overdrive-app/overdrive/src/features/agents/customcommand"
 	"github.com/overdrive-app/overdrive/src/features/agents/opencode"
+	"github.com/overdrive-app/overdrive/src/features/agents/pi"
 	"github.com/overdrive-app/overdrive/src/features/assistant"
 	"github.com/overdrive-app/overdrive/src/features/automerge"
 	"github.com/overdrive-app/overdrive/src/features/babysitter"
@@ -25,6 +26,7 @@ import (
 	"github.com/overdrive-app/overdrive/src/features/editors"
 	"github.com/overdrive-app/overdrive/src/features/jira"
 	"github.com/overdrive-app/overdrive/src/features/layouts"
+	"github.com/overdrive-app/overdrive/src/features/linear"
 	"github.com/overdrive-app/overdrive/src/features/notifications"
 	"github.com/overdrive-app/overdrive/src/features/onboarding"
 	"github.com/overdrive-app/overdrive/src/features/plugins"
@@ -96,6 +98,7 @@ type services struct {
 	WindowChrome  *windowchrome.Service
 	Usage         *usage.Service
 	Jira          *jira.Service
+	Linear        *linear.Service
 	Scripts       *scripts.Service
 	ProjectRuns   *projectruns.Service
 	Reviews       *reviews.Service
@@ -145,7 +148,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 	profileRepository := contexts.NewProfileRepository(paths.ProfilesDirectory())
 	taskContextRepository := contexts.NewTaskContextRepository(connection)
 	settingsRepository := settings.NewRepository(connection)
-	agentRegistry := agents.NewRegistry(claudecode.New(), codex.New(), opencode.New())
+	agentRegistry := agents.NewRegistry(claudecode.New(), codex.New(), opencode.New(), pi.New())
 	agentsService := agents.NewService(agentRegistry, settingsRepository, newCustomProvider)
 
 	hookListener, err := notifications.NewHookListener(nil)
@@ -155,10 +158,13 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 	hookListener.SetSpoolDirectory(paths.HookSpoolDirectory())
 	activityDetector := notifications.NewActivityDetector(nil)
 	notifier := notifications.NewNotifier(settingsRepository, bus, notifications.NewHistory(connection))
+	notifier.SetSoundsDirectory(paths.SoundsDirectory())
 	subagentTracker := notifications.NewSubagentTracker(bus)
 	hookListener.SetSubagentTracker(subagentTracker)
 
-	jiraService := jira.NewService(settingsRepository, secrets.NewStore(paths.Root))
+	secretStore := secrets.NewStore(paths.Root)
+	jiraService := jira.NewService(settingsRepository, secretStore)
+	linearService := linear.NewService(settingsRepository, secretStore, linear.DefaultEndpoint)
 	sshRepository := sshconnections.NewRepository(connection)
 	taskRepository := tasks.NewRepository(connection)
 	orchestrator := tasks.NewOrchestrator(tasks.Dependencies{
@@ -178,7 +184,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		Interpreters:   hookInterpreters{runtimeDirectory: paths.RuntimeDirectory()},
 		Settings:       settingsRepository,
 		Branches:       branchReader{},
-		Issues:         jiraIssues{service: jiraService},
+		Issues:         trackerIssues{jira: jiraService, linear: linearService},
 		SSHConnections: sshConnectionNames{repository: sshRepository},
 		Publisher:      bus,
 		HookExecutable: hookExecutable(),
@@ -260,6 +266,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		Plugins:       pluginService,
 		Usage:         usage.NewService(usageTracker, claudeSessions{repository: sessionRepository}),
 		Jira:          jiraService,
+		Linear:        linearService,
 		Scripts:       scriptService,
 		ProjectRuns: projectruns.NewService(
 			settingsRepository,

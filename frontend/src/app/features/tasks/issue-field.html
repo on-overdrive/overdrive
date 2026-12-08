@@ -1,17 +1,17 @@
 <span class="field-label">
-  {{ 'Jira issue' | t }} <span class="optional">{{ 'optional' | t }}</span>
+  {{ 'Issue' | t }} <span class="optional">{{ 'optional' | t }}</span>
 </span>
 <div class="row">
   <input
     class="text-input monospace"
     spellcheck="false"
-    [attr.aria-label]="'Jira issue' | t"
-    [placeholder]="'ABC-123 or a Jira link' | t"
+    [attr.aria-label]="'Issue' | t"
+    [placeholder]="'ABC-123 or a Jira or Linear link' | t"
     [value]="text()"
     (input)="change($any($event.target).value)"
   />
-  @if (jira.connected()) {
-    <app-jira-issue-picker (picked)="pick($event)" />
+  @for (tracker of trackers.trackers(); track tracker) {
+    <app-issue-picker [tracker]="tracker" (picked)="pick($event)" />
   }
 </div>
 @if (key()) {
@@ -26,10 +26,12 @@
       <span class="summary">{{ issue.summary }}</span>
     } @else if (failure()) {
       <span class="failed">{{ failure() }}</span>
-    } @else if (jira.connected()) {
-      <span>{{ 'Looking it up in Jira…' | t }}</span>
+    } @else if (trackers.connected()) {
+      <span>{{ 'Looking it up in {tracker}…' | t: { tracker: trackerName() } }}</span>
     } @else {
-      <span>{{ 'Connect Jira in the settings to bring its details to the agent.' | t }}</span>
+      <span>{{
+        'Connect Jira or Linear in the settings to bring its details to the agent.' | t
+      }}</span>
     }
   </span>
 } @else if (text().trim()) {

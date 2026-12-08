@@ -16,10 +16,10 @@
         />
       </div>
 
-      <app-jira-issue-field
+      <app-issue-field
         [(key)]="issueKey"
         [(link)]="issueLink"
-        [(issue)]="jiraIssue"
+        [(issue)]="trackerIssue"
         (summaryFound)="offerTitle($event)"
       />
 
