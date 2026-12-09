@@ -1240,4 +1240,23 @@ export const FRENCH: Record<string, string> = {
   open: 'ouvrir',
   'next tab': 'onglet suivant',
   'Show or hide the scripts panel': 'Afficher ou masquer le panneau des scripts',
+  'Token usage': 'Utilisation des tokens',
+  'Every token Claude Code used on this computer.':
+    'Tous les tokens utilisés par Claude Code sur cet ordinateur.',
+  '30 days': '30 jours',
+  Months: 'Mois',
+  '{count} tokens': '{count} tokens',
+  'tokens since {date}': 'tokens depuis le {date}',
+  'at the API prices': 'aux prix de l’API',
+  'at the API prices, some models left out': 'aux prix de l’API, sans certains modèles',
+  'tokens in the last 30 days': 'tokens ces 30 derniers jours',
+  'Models in the last 30 days': 'Modèles ces 30 derniers jours',
+  'Models since the start': 'Modèles depuis le début',
+  'No token in this range.': 'Aucun token sur cette période.',
+  'Unknown model': 'Modèle inconnu',
+  'Reading the transcripts…': 'Lecture des transcriptions…',
+  'Claude Code has not used any token on this computer yet.':
+    'Claude Code n’a encore utilisé aucun token sur cet ordinateur.',
+  'Counted from the Claude Code transcripts on this computer. Claude Code deletes them after a month; Overdrive keeps the total of each day.':
+    'Compté à partir des transcriptions de Claude Code sur cet ordinateur. Claude Code les supprime après un mois ; Overdrive garde le total de chaque jour.',
 };

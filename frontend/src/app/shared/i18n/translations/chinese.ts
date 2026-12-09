@@ -1068,4 +1068,22 @@ export const CHINESE: Record<string, string> = {
   open: '打开',
   'next tab': '下一个标签',
   'Show or hide the scripts panel': '显示或隐藏脚本面板',
+  'Token usage': '令牌用量',
+  'Every token Claude Code used on this computer.': 'Claude Code 在这台电脑上使用的所有令牌。',
+  '30 days': '30 天',
+  Months: '按月',
+  '{count} tokens': '{count} 令牌',
+  'tokens since {date}': '自 {date} 以来的令牌',
+  'at the API prices': '按 API 价格计',
+  'at the API prices, some models left out': '按 API 价格计，部分模型未计入',
+  'tokens in the last 30 days': '最近 30 天的令牌',
+  'Models in the last 30 days': '最近 30 天的模型',
+  'Models since the start': '开始以来的模型',
+  'No token in this range.': '此期间没有令牌。',
+  'Unknown model': '未知模型',
+  'Reading the transcripts…': '正在读取记录…',
+  'Claude Code has not used any token on this computer yet.':
+    'Claude Code 尚未在这台电脑上使用任何令牌。',
+  'Counted from the Claude Code transcripts on this computer. Claude Code deletes them after a month; Overdrive keeps the total of each day.':
+    '根据这台电脑上的 Claude Code 记录统计。Claude Code 一个月后会删除它们；Overdrive 会保留每天的总量。',
 };

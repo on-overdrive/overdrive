@@ -18,6 +18,9 @@ type Tracker struct {
 	// projectsDirectory holds the Claude Code transcripts, read to count tokens.
 	projectsDirectory string
 
+	// dailyMutex lets one reading of the token history run at a time.
+	dailyMutex sync.Mutex
+
 	mutex   sync.RWMutex
 	byAgent map[string]domain.AgentUsage
 	account Account
@@ -156,6 +159,12 @@ func NewService(tracker *Tracker, sessions SessionLister) *Service {
 // Current returns the usage of every task and the plan limits.
 func (service *Service) Current() Snapshot {
 	return service.tracker.Snapshot()
+}
+
+// TokenHistory returns the tokens Claude Code used each day on this
+// computer, by model, reading the transcripts changed since the last time.
+func (service *Service) TokenHistory() TokenHistory {
+	return service.tracker.RefreshTokenHistory()
 }
 
 // Report tells where a plan window, fiveHour or sevenDay, stands and where

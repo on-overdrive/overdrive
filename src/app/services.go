@@ -18,10 +18,10 @@ import (
 	"github.com/overdrive-app/overdrive/src/features/agents/opencode"
 	"github.com/overdrive-app/overdrive/src/features/agents/pi"
 	"github.com/overdrive-app/overdrive/src/features/assistant"
-	"github.com/overdrive-app/overdrive/src/features/codereview"
 	"github.com/overdrive-app/overdrive/src/features/automerge"
 	"github.com/overdrive-app/overdrive/src/features/babysitter"
 	"github.com/overdrive-app/overdrive/src/features/cli"
+	"github.com/overdrive-app/overdrive/src/features/codereview"
 	"github.com/overdrive-app/overdrive/src/features/contexts"
 	"github.com/overdrive-app/overdrive/src/features/conversations"
 	"github.com/overdrive-app/overdrive/src/features/dictation"
@@ -76,6 +76,7 @@ type services struct {
 	terminalManager  *terminals.Manager
 	hookListener     *notifications.HookListener
 	activityDetector *notifications.ActivityDetector
+	usageTracker     *usage.Tracker
 	notifier         *notifications.Notifier
 	orchestrator     *tasks.Orchestrator
 	agentRegistry    *agents.Registry
@@ -250,6 +251,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		terminalManager:  terminalManager,
 		hookListener:     hookListener,
 		activityDetector: activityDetector,
+		usageTracker:     usageTracker,
 		notifier:         notifier,
 		orchestrator:     orchestrator,
 		agentRegistry:    agentRegistry,
@@ -367,6 +369,7 @@ func (featureServices *services) start(ctx context.Context) error {
 	go babysitter.Run(ctx, featureServices.Babysitter)
 	go automerge.Run(ctx, featureServices.Automerge)
 	go stayawake.Watch(ctx, featureServices.StayAwake)
+	go usage.WatchTokenHistory(ctx, featureServices.usageTracker)
 	return nil
 }
 

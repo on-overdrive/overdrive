@@ -1,0 +1,81 @@
+@if (history()) {
+  @if (days().length === 0) {
+    <p class="empty">{{ 'Claude Code has not used any token on this computer yet.' | t }}</p>
+  } @else {
+    <div class="totals">
+      <div class="total">
+        <span class="value">{{ compact(allTime().total) }}</span>
+        <span class="label">{{ 'tokens since {date}' | t: { date: firstDay() } }}</span>
+      </div>
+      <div class="total">
+        <span class="value">{{ money(allTime().apiCost) }}</span>
+        <span class="label">{{
+          (allTime().unpriced ? 'at the API prices, some models left out' : 'at the API prices') | t
+        }}</span>
+      </div>
+      <div class="total">
+        <span class="value">{{ compact(lastMonth()) }}</span>
+        <span class="label">{{ 'tokens in the last 30 days' | t }}</span>
+      </div>
+    </div>
+
+    <div class="card chart-card">
+      <div class="chart-header">
+        <span class="readout" aria-live="polite">{{ readout() }}</span>
+        <app-segmented-control [options]="ranges" [(value)]="range" />
+      </div>
+      <div class="chart" (mouseleave)="hovered.set(undefined)">
+        <span class="scale">{{ scale() }}</span>
+        <div class="bars">
+          @for (period of periods(); track period.key) {
+            <div
+              class="slot"
+              role="img"
+              [class.hovered]="hovered() === period"
+              [attr.aria-label]="describe(period)"
+              (mouseenter)="hovered.set(period)"
+            >
+              <div class="bar" [style.height.%]="heightOf(period)"></div>
+            </div>
+          }
+        </div>
+        <div class="axis">
+          <span>{{ labelOf(periods()[0]) }}</span>
+          <span>{{ labelOf(periods().at(-1)) }}</span>
+        </div>
+      </div>
+    </div>
+
+    <section>
+      <h3 class="card-title">
+        {{ (range() === 'days' ? 'Models in the last 30 days' : 'Models since the start') | t }}
+      </h3>
+      <div class="card">
+        @for (model of models(); track model.identifier) {
+          <div class="row model">
+            <span class="row-label" [attr.title]="model.identifier">{{ model.name }}</span>
+            <span class="share" aria-hidden="true"
+              ><span class="share-fill" [style.width.%]="model.share"></span
+            ></span>
+            <span class="numbers">
+              {{ '{count} tokens' | t: { count: model.tokens } }}
+              @if (model.cost) {
+                <span class="cost">{{ model.cost }}</span>
+              }
+            </span>
+          </div>
+        } @empty {
+          <p class="empty">{{ 'No token in this range.' | t }}</p>
+        }
+      </div>
+    </section>
+  }
+  <p class="note">
+    {{
+      'Counted from the Claude Code transcripts on this computer. Claude Code deletes them after a month; Overdrive keeps the total of each day.'
+        | t
+    }}
+  </p>
+} @else {
+  <p class="empty">{{ failure() || ('Reading the transcripts…' | t) }}</p>
+}

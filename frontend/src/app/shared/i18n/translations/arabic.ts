@@ -1085,4 +1085,23 @@ export const ARABIC: Record<string, string> = {
   open: 'فتح',
   'next tab': 'التبويب التالي',
   'Show or hide the scripts panel': 'إظهار لوحة السكربتات أو إخفاؤها',
+  'Token usage': 'استخدام الرموز',
+  'Every token Claude Code used on this computer.':
+    'كل الرموز التي استخدمها Claude Code على هذا الحاسوب.',
+  '30 days': '30 يومًا',
+  Months: 'الأشهر',
+  '{count} tokens': '{count} رمز',
+  'tokens since {date}': 'رمز منذ {date}',
+  'at the API prices': 'بأسعار الواجهة البرمجية',
+  'at the API prices, some models left out': 'بأسعار الواجهة البرمجية، دون بعض النماذج',
+  'tokens in the last 30 days': 'رمز في آخر 30 يومًا',
+  'Models in the last 30 days': 'النماذج في آخر 30 يومًا',
+  'Models since the start': 'النماذج منذ البداية',
+  'No token in this range.': 'لا رموز في هذه الفترة.',
+  'Unknown model': 'نموذج غير معروف',
+  'Reading the transcripts…': 'جارٍ قراءة السجلات…',
+  'Claude Code has not used any token on this computer yet.':
+    'لم يستخدم Claude Code أي رمز على هذا الحاسوب بعد.',
+  'Counted from the Claude Code transcripts on this computer. Claude Code deletes them after a month; Overdrive keeps the total of each day.':
+    'محسوبة من سجلات Claude Code على هذا الحاسوب. يحذفها Claude Code بعد شهر، ويحتفظ Overdrive بمجموع كل يوم.',
 };

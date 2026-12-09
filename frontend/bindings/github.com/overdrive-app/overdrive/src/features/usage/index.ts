@@ -8,9 +8,11 @@ export {
 
 export type {
     Account,
+    DayUsage,
     Projection,
     PromptCache,
     Snapshot,
+    TokenHistory,
     Tokens,
     WindowPoint,
     WindowReport

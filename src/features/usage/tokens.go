@@ -50,6 +50,7 @@ type transcriptEntry struct {
 // answer is the usage of one answer of Claude Code.
 type answer struct {
 	at    time.Time
+	model string
 	usage Tokens
 	// cost is the price of the answer through the API, in dollars.
 	cost   float64
@@ -101,7 +102,7 @@ func readTranscript(file string, since time.Time, seen map[string]bool, answers 
 			CacheRead:     usage.CacheReadTokens,
 		}
 		cost, priced := costOf(entry.Message.Model, usage.Speed, tokens, usage.CacheCreation.LongTokens)
-		answers = append(answers, answer{at: entry.Timestamp, usage: tokens, cost: cost, priced: priced})
+		answers = append(answers, answer{at: entry.Timestamp, model: entry.Message.Model, usage: tokens, cost: cost, priced: priced})
 	}
 	return answers
 }

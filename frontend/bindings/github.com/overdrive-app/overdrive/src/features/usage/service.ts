@@ -36,3 +36,11 @@ export function PromptCaches(): $CancellablePromise<$models.PromptCache[] | null
 export function Report(window: string): $CancellablePromise<$models.WindowReport> {
     return $Call.ByID(115586455, window);
 }
+
+/**
+ * TokenHistory returns the tokens Claude Code used each day on this
+ * computer, by model, reading the transcripts changed since the last time.
+ */
+export function TokenHistory(): $CancellablePromise<$models.TokenHistory> {
+    return $Call.ByID(3627729158);
+}

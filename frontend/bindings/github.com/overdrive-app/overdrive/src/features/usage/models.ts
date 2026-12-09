@@ -15,6 +15,18 @@ export interface Account {
 }
 
 /**
+ * DayUsage counts the tokens Claude Code used on one day with one model.
+ */
+export interface DayUsage {
+    /**
+     * Day is the local date, as 2006-01-02.
+     */
+    "day": string;
+    "model": string;
+    "tokens": Tokens;
+}
+
+/**
  * Projection tells where the usage of a window is heading.
  * 
  * Usage comes in bursts and follows the day: heavy while working, nothing at
@@ -70,6 +82,19 @@ export interface PromptCache {
 export interface Snapshot {
     "tasks": domain$0.AgentUsage[] | null;
     "account": Account;
+}
+
+/**
+ * TokenHistory is every day Claude Code used tokens on this computer, from
+ * the first time Overdrive read its transcripts.
+ */
+export interface TokenHistory {
+    "days": DayUsage[] | null;
+
+    /**
+     * ReadAt is when the transcripts were last read.
+     */
+    "readAt": string;
 }
 
 /**

@@ -17,6 +17,7 @@ import { PluginList } from './plugin-list';
 import { ProfileSettings } from './profile-settings';
 import { ScriptSettings } from './script-settings';
 import { SSHSettings } from './ssh-settings';
+import { TokenUsageSettings } from './token-usage-settings';
 import { WorktreeHookSettings } from './worktree-hook-settings';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
@@ -26,6 +27,7 @@ type SettingsSection =
   | 'notifications'
   | 'agents'
   | 'profiles'
+  | 'tokenUsage'
   | 'scripts'
   | 'worktreeHooks'
   | 'jira'
@@ -83,6 +85,12 @@ const GROUPS: { label: string; sections: SectionDefinition[] }[] = [
         icon: 'context',
         description: 'Instructions and files added to the brief of a new task.',
         wide: true,
+      },
+      {
+        identifier: 'tokenUsage',
+        label: 'Token usage',
+        icon: 'sparkle',
+        description: 'Every token Claude Code used on this computer.',
       },
     ],
   },
@@ -170,6 +178,7 @@ const SECTIONS = GROUPS.flatMap((group) => group.sections);
     JenkinsSettings,
     SSHSettings,
     PluginList,
+    TokenUsageSettings,
   ],
   host: { '(document:keydown.escape)': 'closeOnEscape($event)' },
   templateUrl: './settings-dialog.html',
