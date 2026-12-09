@@ -1067,4 +1067,5 @@ export const CHINESE: Record<string, string> = {
   move: '移动',
   open: '打开',
   'next tab': '下一个标签',
+  'Show or hide the scripts panel': '显示或隐藏脚本面板',
 };

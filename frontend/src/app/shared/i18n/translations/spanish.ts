@@ -1112,4 +1112,5 @@ export const SPANISH: Record<string, string> = {
   move: 'moverse',
   open: 'abrir',
   'next tab': 'pestaña siguiente',
+  'Show or hide the scripts panel': 'Mostrar u ocultar el panel de scripts',
 };

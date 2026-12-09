@@ -1084,4 +1084,5 @@ export const ARABIC: Record<string, string> = {
   move: 'تنقل',
   open: 'فتح',
   'next tab': 'التبويب التالي',
+  'Show or hide the scripts panel': 'إظهار لوحة السكربتات أو إخفاؤها',
 };

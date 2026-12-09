@@ -1239,4 +1239,5 @@ export const FRENCH: Record<string, string> = {
   move: 'naviguer',
   open: 'ouvrir',
   'next tab': 'onglet suivant',
+  'Show or hide the scripts panel': 'Afficher ou masquer le panneau des scripts',
 };

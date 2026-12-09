@@ -9,6 +9,7 @@ import { SelectionStore } from '@core/workspace/selection-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { LayoutsStore } from '@features/layout/layouts-store';
 import { ProjectRunStore } from '@features/project-run/project-run-store';
+import { GlobalRunsStore } from '@features/scripts/global-runs-store';
 import { WorkspaceActions } from '@features/projects/workspace-actions';
 import { PullRequestBoardStore } from '@features/pull-request-board/pull-request-board-store';
 import { StayAwakeStore } from '@features/stay-awake/stay-awake-store';
@@ -30,6 +31,7 @@ export class WorkspaceCommands {
   private readonly projectRuns = inject(ProjectRunStore);
   private readonly stayAwake = inject(StayAwakeStore);
   private readonly onboarding = inject(OnboardingStore);
+  private readonly globalRuns = inject(GlobalRunsStore);
 
   /** The workspace on screen, or the main workspace of the first project. */
   private targetWorkspace() {
@@ -37,6 +39,17 @@ export class WorkspaceCommands {
     return (
       this.tasks.selectedTask() ?? (firstProject ? this.tasks.mainOf(firstProject.id) : undefined)
     );
+  }
+
+  /** Without a script run to show, the palette offers the scripts to start one. */
+  private toggleScriptsPanel(): void {
+    if (this.globalRuns.open()) {
+      this.globalRuns.open.set(false);
+    } else if (this.globalRuns.visibleRuns().length > 0) {
+      this.globalRuns.open.set(true);
+    } else {
+      this.panels.openPalette('scripts');
+    }
   }
 
   register(): void {
@@ -60,6 +73,14 @@ export class WorkspaceCommands {
         icon: 'play',
         shortcut: 'Mod+Shift+K',
         run: () => this.panels.openPalette('scripts'),
+      },
+      {
+        identifier: 'scripts.panel',
+        title: 'Show or hide the scripts panel',
+        group: 'Scripts',
+        icon: 'terminal',
+        shortcut: 'Mod+J',
+        run: () => this.toggleScriptsPanel(),
       },
       {
         identifier: 'scripts.manage',
