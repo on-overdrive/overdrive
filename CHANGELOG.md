@@ -24,6 +24,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The chat no longer shows the report of a subagent as a message of yours: it
   is in the call that started the subagent, a click away. A message from
   another agent shows as a notice.
+- The branch view of the sidebar did not show which workspaces run their
+  project.
 
 ## [0.19.0] - 2026-12-13
 

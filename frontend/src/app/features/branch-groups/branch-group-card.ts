@@ -6,6 +6,7 @@ import { AgentStatusesStore } from '@core/workspace/agent-statuses-store';
 import { BranchGroupsStore } from '@core/workspace/branch-groups-store';
 import type { BranchGroup, BranchMember } from '@core/workspace/branch-groups';
 import { SelectionStore } from '@core/workspace/selection-store';
+import { ProjectRunStore } from '@features/project-run/project-run-store';
 import { WorkspaceActions } from '@features/projects/workspace-actions';
 import { issueKeyOf } from '@features/tasks/branch-naming';
 import { taskStatusLabel } from '@features/tasks/task-status-label';
@@ -33,6 +34,14 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
         <span class="issue">{{ key }}</span>
       }
       <span class="branch monospace" [title]="group().branch">{{ group().branch }}</span>
+      @if (!expanded() && anyRunning()) {
+        <app-icon
+          class="project-running"
+          name="play"
+          [size]="12"
+          [title]="'The project is running' | t"
+        />
+      }
       <span class="count">
         {{
           (group().projectCount > 1 ? '{count} projects' : '1 project')
@@ -61,6 +70,14 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
                 <span class="project">{{ member.project.name }}</span>
                 <span class="details">{{ detailOf(member.task) }}</span>
               </span>
+              @if (projectRuns.running(member.task.id)) {
+                <app-icon
+                  class="project-running"
+                  name="play"
+                  [size]="12"
+                  [title]="'The project is running' | t"
+                />
+              }
               <app-review-indicator [review]="reviews.reviewOf(member.task.id)" />
               <app-status-dot [status]="member.task.status" [label]="statusOf(member.task)" />
             </button>
@@ -116,6 +133,21 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
       white-space: nowrap;
       direction: rtl;
       text-align: left;
+    }
+    .project-running {
+      flex: none;
+      color: var(--color-status-running);
+      animation: pulse 1.6s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      50% {
+        opacity: 0.4;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .project-running {
+        animation: none;
+      }
     }
     .count {
       flex: none;
@@ -174,6 +206,11 @@ export class BranchGroupCard {
   private readonly contextMenu = inject(ContextMenuStore);
   private readonly actions = inject(WorkspaceActions);
   protected readonly reviews = inject(ReviewsStore);
+  protected readonly projectRuns = inject(ProjectRunStore);
+  /** Whether a workspace of the change runs its project, shown on the folded card. */
+  protected readonly anyRunning = computed(() =>
+    this.group().members.some((member) => this.projectRuns.running(member.task.id)),
+  );
   protected readonly expanded = signal(true);
   protected readonly color = computed(() => this.groups.colorOf(this.group().branch));
   protected readonly issueKey = computed(() => {
