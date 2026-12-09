@@ -123,6 +123,7 @@ export class WorkspaceShell {
     return (
       this.panels.sidePanelOpen() &&
       !this.panels.boardOpen() &&
+      !this.panels.reviewOpen() &&
       this.tasks.selectedTask() !== undefined
     );
   }

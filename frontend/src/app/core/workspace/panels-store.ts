@@ -38,6 +38,8 @@ export class PanelsStore {
   readonly portsOpen = signal(false);
   /** The pull request board covers the task area while it is open. */
   readonly boardOpen = signal(false);
+  /** The review of the task on screen covers the task area while it is open. */
+  readonly reviewOpen = signal(false);
   /** The settings section shown when the settings open. */
   readonly settingsSection = signal('general');
   readonly sidebarWidth = signal(readWidths().sidebar);
@@ -137,6 +139,23 @@ export class PanelsStore {
 
   closeBoard(): void {
     this.boardOpen.set(false);
+  }
+
+  openReview(): void {
+    this.boardOpen.set(false);
+    this.reviewOpen.set(true);
+  }
+
+  closeReview(): void {
+    this.reviewOpen.set(false);
+  }
+
+  toggleReview(): void {
+    if (this.reviewOpen()) {
+      this.closeReview();
+    } else {
+      this.openReview();
+    }
   }
 
   openSettings(section = 'general'): void {

@@ -9,3 +9,18 @@ export interface ImageVersions {
     "before": string;
     "after": string;
 }
+
+/**
+ * TextVersions is a changed file as it was where the worktree left the base
+ * and as it is in the worktree. A side is empty when the file does not exist
+ * there.
+ */
+export interface TextVersions {
+    "base": string;
+    "current": string;
+
+    /**
+     * Unreadable is set for a binary or too large file, whose text is left out.
+     */
+    "unreadable": boolean;
+}

@@ -49,6 +49,14 @@ export function Staged(worktreePath: string): $CancellablePromise<domain$0.FileC
 }
 
 /**
+ * TextVersionsAgainstBase returns a changed file where the worktree left the
+ * base and in the worktree, to review it side by side.
+ */
+export function TextVersionsAgainstBase(worktreePath: string, baseRevision: string, path: string, previousPath: string): $CancellablePromise<$models.TextVersions> {
+    return $Call.ByID(3554118100, worktreePath, baseRevision, path, previousPath);
+}
+
+/**
  * Unstaged returns the changes not yet staged, untracked files included.
  */
 export function Unstaged(worktreePath: string): $CancellablePromise<domain$0.FileChange[] | null> {

@@ -47,6 +47,12 @@ func (service *Service) ImageVersions(worktreePath string, path string, previous
 	return ReadImageVersions(context.Background(), worktreePath, path, previousPath, staged)
 }
 
+// TextVersionsAgainstBase returns a changed file where the worktree left the
+// base and in the worktree, to review it side by side.
+func (service *Service) TextVersionsAgainstBase(worktreePath string, baseRevision string, path string, previousPath string) (TextVersions, error) {
+	return ReadTextVersionsAgainstBase(context.Background(), worktreePath, baseRevision, path, previousPath)
+}
+
 // ImageVersionsAgainstBase returns a changed image where the worktree left the
 // base and in the worktree, to review them side by side.
 func (service *Service) ImageVersionsAgainstBase(worktreePath string, baseRevision string, path string, previousPath string) (ImageVersions, error) {

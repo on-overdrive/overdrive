@@ -33,7 +33,7 @@ const PARSERS: Record<string, StreamParser<unknown>> = {
 };
 
 /** Colours from the theme of the application, so the editor follows it. */
-const HIGHLIGHT_STYLE = HighlightStyle.define([
+export const HIGHLIGHT_STYLE = HighlightStyle.define([
   { tag: [tags.keyword, tags.controlKeyword, tags.operatorKeyword], color: 'var(--color-accent)' },
   { tag: [tags.string, tags.special(tags.string)], color: 'var(--color-diff-addition-strong)' },
   {

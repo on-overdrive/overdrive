@@ -7,5 +7,6 @@ export {
 };
 
 export type {
-    ImageVersions
+    ImageVersions,
+    TextVersions
 } from "./models.js";

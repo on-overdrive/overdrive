@@ -1,0 +1,340 @@
+// CodeMirror's merge view, loaded with the first review so the window opens faster.
+import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands';
+import {
+  HighlightStyle,
+  LanguageDescription,
+  bracketMatching,
+  indentOnInput,
+  syntaxHighlighting,
+} from '@codemirror/language';
+import { languages } from '@codemirror/language-data';
+import { MergeView } from '@codemirror/merge';
+import { highlightSelectionMatches, searchKeymap } from '@codemirror/search';
+import {
+  Annotation,
+  Compartment,
+  EditorState,
+  StateEffect,
+  StateField,
+  type Extension,
+  type Range,
+} from '@codemirror/state';
+import {
+  Decoration,
+  EditorView,
+  WidgetType,
+  drawSelection,
+  highlightActiveLine,
+  keymap,
+  lineNumbers,
+  type DecorationSet,
+} from '@codemirror/view';
+import { tags } from '@lezer/highlight';
+import { HIGHLIGHT_STYLE } from './code-editor-setup';
+import type { LineAnnotation, ChosenLines, ReviewSide } from './merge-editor';
+
+/** Lines kept around a change when the unchanged ones fold away. */
+const UNCHANGED_MARGIN = 4;
+const UNCHANGED_MINIMUM_SIZE = 8;
+
+/** Tags the full grammars emit beyond the ones the script editor colours. */
+const REVIEW_HIGHLIGHT_STYLE = HighlightStyle.define([
+  { tag: [tags.typeName, tags.className, tags.namespace], color: 'var(--color-warning)' },
+  { tag: [tags.propertyName, tags.attributeName], color: 'var(--color-info)' },
+  { tag: [tags.tagName, tags.meta], color: 'var(--color-accent)' },
+  {
+    tag: [tags.function(tags.propertyName), tags.definition(tags.variableName)],
+    color: 'var(--color-text-strong)',
+    fontWeight: '600',
+  },
+]);
+
+const MERGE_THEME = EditorView.theme({
+  '&': {
+    backgroundColor: 'var(--color-field)',
+    color: 'var(--color-text-strong)',
+    fontSize: 'var(--text-sm)',
+  },
+  '&.cm-focused': { outline: 'none' },
+  '.cm-scroller': { fontFamily: 'var(--font-mono)', lineHeight: '1.55' },
+  '.cm-content': { caretColor: 'var(--color-accent)' },
+  '.cm-cursor': { borderLeftColor: 'var(--color-accent)' },
+  '.cm-gutters': {
+    backgroundColor: 'var(--color-field)',
+    color: 'var(--color-text-subtle)',
+    border: 'none',
+  },
+  '.cm-lineNumbers .cm-gutterElement': { cursor: 'pointer', paddingLeft: 'var(--space-2)' },
+  '.cm-lineNumbers .cm-gutterElement:hover': {
+    backgroundColor: 'var(--color-accent-soft)',
+    color: 'var(--color-accent-strong)',
+  },
+  '.cm-activeLine': { backgroundColor: 'var(--color-hover)' },
+  '&.cm-focused .cm-selectionBackground, .cm-selectionBackground, ::selection': {
+    backgroundColor: 'var(--color-selection)',
+  },
+  '.cm-selectionMatch': { backgroundColor: 'var(--color-accent-soft)' },
+  '&.cm-merge-a .cm-changedLine, .cm-deletedChunk': {
+    backgroundColor: 'var(--color-diff-deletion)',
+  },
+  '&.cm-merge-b .cm-changedLine': { backgroundColor: 'var(--color-diff-addition)' },
+  '&.cm-merge-a .cm-changedText': {
+    background: 'color-mix(in srgb, var(--color-diff-deletion-strong) 30%, transparent)',
+  },
+  '&.cm-merge-b .cm-changedText': {
+    background: 'color-mix(in srgb, var(--color-diff-addition-strong) 30%, transparent)',
+  },
+  '&.cm-merge-a .cm-changedLineGutter': { background: 'var(--color-diff-deletion-strong)' },
+  '&.cm-merge-b .cm-changedLineGutter': { background: 'var(--color-diff-addition-strong)' },
+  '.cm-collapsedLines': {
+    background: 'var(--color-diff-hunk)',
+    color: 'var(--color-text-muted)',
+    fontSize: 'var(--text-xs)',
+  },
+  '.cm-annotatedLine': {
+    boxShadow: 'inset 3px 0 0 var(--color-accent)',
+  },
+  '.cm-annotation': {
+    margin: '2px var(--space-3) 4px',
+    padding: 'var(--space-1) var(--space-2)',
+    borderLeft: '3px solid var(--color-accent)',
+    borderRadius: 'var(--radius-sm)',
+    background: 'var(--color-surface-raised)',
+    color: 'var(--color-text)',
+    fontFamily: 'var(--font-sans)',
+    fontSize: 'var(--text-xs)',
+    lineHeight: '1.45',
+    whiteSpace: 'pre-wrap',
+  },
+  '.cm-annotation[data-tone="bug"]': { borderLeftColor: 'var(--color-danger)' },
+  '.cm-annotation[data-tone="risk"]': { borderLeftColor: 'var(--color-warning)' },
+  '.cm-annotation[data-tone="question"], .cm-annotation[data-tone="suggestion"]': {
+    borderLeftColor: 'var(--color-info)',
+  },
+  '.cm-annotation-label': { marginRight: 'var(--space-1)', fontWeight: '600' },
+});
+
+/** Marks a text replaced from the disk, which is no edit of the user. */
+const externalChange = Annotation.define<boolean>();
+
+/** The comments and findings shown under their lines. */
+const setAnnotations = StateEffect.define<LineAnnotation[]>();
+
+class AnnotationWidget extends WidgetType {
+  constructor(private readonly annotation: LineAnnotation) {
+    super();
+  }
+
+  override eq(other: AnnotationWidget): boolean {
+    return (
+      other.annotation.label === this.annotation.label &&
+      other.annotation.text === this.annotation.text &&
+      other.annotation.tone === this.annotation.tone
+    );
+  }
+
+  override toDOM(): HTMLElement {
+    const element = document.createElement('div');
+    element.className = 'cm-annotation';
+    element.dataset['tone'] = this.annotation.tone;
+    const label = document.createElement('span');
+    label.className = 'cm-annotation-label';
+    label.textContent = this.annotation.label;
+    element.append(label, this.annotation.text);
+    return element;
+  }
+}
+
+const annotationField = StateField.define<DecorationSet>({
+  create: () => Decoration.none,
+  update(decorations, transaction) {
+    let updated = decorations.map(transaction.changes);
+    for (const effect of transaction.effects) {
+      if (effect.is(setAnnotations)) {
+        updated = buildAnnotations(transaction.state, effect.value);
+      }
+    }
+    return updated;
+  },
+  provide: (field) => EditorView.decorations.from(field),
+});
+
+function buildAnnotations(state: EditorState, annotations: LineAnnotation[]): DecorationSet {
+  const ranges: Range<Decoration>[] = [];
+  for (const annotation of annotations) {
+    const line = state.doc.line(Math.min(Math.max(annotation.line, 1), state.doc.lines));
+    ranges.push(Decoration.line({ class: 'cm-annotatedLine' }).range(line.from));
+    ranges.push(
+      Decoration.widget({ widget: new AnnotationWidget(annotation), block: true, side: 1 }).range(
+        line.to,
+      ),
+    );
+  }
+  return Decoration.set(ranges, true);
+}
+
+/** A merge view on screen, driven by the component. */
+export interface MountedMergeEditor {
+  /** Replaces the texts, keeping the scroll, when the file changed on disk. */
+  setDocuments(base: string, current: string): void;
+  setAnnotations(annotations: LineAnnotation[]): void;
+  reveal(side: ReviewSide, line: number): void;
+  destroy(): void;
+}
+
+export interface MergeEditorOptions {
+  base: string;
+  current: string;
+  /** The path of the file, which picks its language. */
+  path: string;
+  changed: (current: string) => void;
+  linesChosen: (lines: ChosenLines) => void;
+  saveRequested: () => void;
+}
+
+export function mountMergeEditor(
+  parent: HTMLElement,
+  options: MergeEditorOptions,
+): MountedMergeEditor {
+  const languageCompartment = new Compartment();
+  const sideExtensions = (side: ReviewSide): Extension[] => [
+    lineNumbers({
+      domEventHandlers: {
+        mousedown: (view, block) => {
+          options.linesChosen(chosenLines(view, side, view.state.doc.lineAt(block.from).number));
+          return true;
+        },
+      },
+    }),
+    highlightActiveLine(),
+    drawSelection(),
+    bracketMatching(),
+    highlightSelectionMatches(),
+    syntaxHighlighting(HIGHLIGHT_STYLE),
+    syntaxHighlighting(REVIEW_HIGHLIGHT_STYLE),
+    languageCompartment.of([]),
+    annotationField,
+    MERGE_THEME,
+  ];
+  const view = new MergeView({
+    parent,
+    a: {
+      doc: options.base,
+      extensions: [
+        ...sideExtensions('base'),
+        EditorState.readOnly.of(true),
+        keymap.of(searchKeymap),
+        EditorView.contentAttributes.of({ 'aria-label': 'Base version' }),
+      ],
+    },
+    b: {
+      doc: options.current,
+      extensions: [
+        ...sideExtensions('current'),
+        history(),
+        indentOnInput(),
+        keymap.of([
+          {
+            key: 'Mod-s',
+            run: () => {
+              options.saveRequested();
+              return true;
+            },
+          },
+          indentWithTab,
+          ...defaultKeymap,
+          ...historyKeymap,
+          ...searchKeymap,
+        ]),
+        EditorView.contentAttributes.of({ 'aria-label': 'Current version' }),
+        EditorView.updateListener.of((update) => {
+          const fromUser = update.transactions.some(
+            (transaction) => transaction.docChanged && !transaction.annotation(externalChange),
+          );
+          if (fromUser) {
+            options.changed(update.state.doc.toString());
+          }
+        }),
+      ],
+    },
+    revertControls: 'a-to-b',
+    highlightChanges: true,
+    gutter: true,
+    collapseUnchanged: { margin: UNCHANGED_MARGIN, minSize: UNCHANGED_MINIMUM_SIZE },
+  });
+  void loadLanguage(options.path).then((language) => {
+    for (const editor of [view.a, view.b]) {
+      editor.dispatch({ effects: languageCompartment.reconfigure(language) });
+    }
+  });
+  return {
+    setDocuments(base, current) {
+      replaceDocument(view.a, base);
+      replaceDocument(view.b, current);
+    },
+    setAnnotations(annotations) {
+      view.a.dispatch({
+        effects: setAnnotations.of(annotations.filter((annotation) => annotation.side === 'base')),
+      });
+      view.b.dispatch({
+        effects: setAnnotations.of(
+          annotations.filter((annotation) => annotation.side === 'current'),
+        ),
+      });
+    },
+    reveal(side, line) {
+      const editor = side === 'base' ? view.a : view.b;
+      const target = editor.state.doc.line(Math.min(Math.max(line, 1), editor.state.doc.lines));
+      editor.dispatch({
+        selection: { anchor: target.from },
+        effects: EditorView.scrollIntoView(target.from, { y: 'center' }),
+      });
+    },
+    destroy() {
+      view.destroy();
+    },
+  };
+}
+
+/** The clicked line, or the selected lines when the selection holds it. */
+function chosenLines(view: EditorView, side: ReviewSide, clicked: number): ChosenLines {
+  const selection = view.state.selection.main;
+  const document = view.state.doc;
+  let [start, end] = [clicked, clicked];
+  if (!selection.empty) {
+    const [first, last] = [
+      document.lineAt(selection.from).number,
+      document.lineAt(selection.to).number,
+    ];
+    if (clicked >= first && clicked <= last) {
+      [start, end] = [first, last];
+    }
+  }
+  return {
+    side,
+    start,
+    end,
+    text: document.sliceString(document.line(start).from, document.line(end).to),
+  };
+}
+
+function replaceDocument(view: EditorView, text: string): void {
+  if (view.state.doc.toString() !== text) {
+    view.dispatch({
+      changes: { from: 0, to: view.state.doc.length, insert: text },
+      annotations: externalChange.of(true),
+    });
+  }
+}
+
+async function loadLanguage(path: string): Promise<Extension> {
+  const description = LanguageDescription.matchFilename(languages, path.split('/').pop() ?? path);
+  if (!description) {
+    return [];
+  }
+  try {
+    return await description.load();
+  } catch {
+    return [];
+  }
+}

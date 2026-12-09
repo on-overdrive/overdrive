@@ -18,6 +18,7 @@ import (
 	"github.com/overdrive-app/overdrive/src/features/agents/opencode"
 	"github.com/overdrive-app/overdrive/src/features/agents/pi"
 	"github.com/overdrive-app/overdrive/src/features/assistant"
+	"github.com/overdrive-app/overdrive/src/features/codereview"
 	"github.com/overdrive-app/overdrive/src/features/automerge"
 	"github.com/overdrive-app/overdrive/src/features/babysitter"
 	"github.com/overdrive-app/overdrive/src/features/cli"
@@ -113,6 +114,7 @@ type services struct {
 	Babysitter    *babysitter.Service
 	Automerge     *automerge.Service
 	Assistant     *assistant.Service
+	CodeReview    *codereview.Service
 	SSH           *sshconnections.Service
 	StayAwake     *stayawake.Service
 	Onboarding    *onboarding.Service
@@ -224,6 +226,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 	notifier.Subscribe(bus)
 	subagentTracker.Subscribe(bus)
 	changeWatcher := diffs.NewChangeWatcher(bus)
+	diffService := diffs.NewService(changeWatcher)
 
 	themeRegistry := themes.NewRegistry(paths.ThemesDirectory(), bus)
 	pluginService := plugins.NewService(paths.PluginsDirectory(), plugins.Sinks{
@@ -272,7 +275,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		Contexts:      contexts.NewService(profileRepository, taskContextRepository),
 		Layouts:       layouts.NewService(layoutRepository),
 		Notifications: notifications.NewService(notifier, subagentTracker),
-		Diffs:         diffs.NewService(changeWatcher),
+		Diffs:         diffService,
 		SourceControl: sourcecontrol.NewService(settingsRepository),
 		Themes:        themes.NewService(themeRegistry),
 		Plugins:       pluginService,
@@ -294,6 +297,10 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 			assistantAgents{registry: agentRegistry, options: agentsService},
 			assistantProjects{repository: projectRepository},
 			assistantTerminals{manager: terminalManager},
+		),
+		CodeReview: codereview.NewService(
+			assistantAgents{registry: agentRegistry, options: agentsService},
+			diffService,
 		),
 		Schedules: schedules.NewService(
 			schedules.NewRepository(connection),

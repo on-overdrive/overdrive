@@ -4,6 +4,7 @@ import { SelectionStore } from '@core/workspace/selection-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { WorkspaceActions } from '@features/projects/workspace-actions';
 import { PanelsStore } from '@core/workspace/panels-store';
+import { CodeReview } from '@features/code-review/code-review';
 import { PullRequestBoard } from '@features/pull-request-board/pull-request-board';
 import { PullRequestBoardStore } from '@features/pull-request-board/pull-request-board-store';
 import { TaskView } from '@features/task-view/task-view';
@@ -14,10 +15,12 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
 /** The center of the window: the selected task, or what to do next. */
 @Component({
   selector: 'app-main-area',
-  imports: [TranslatePipe, TaskView, EmptyState, KeyboardHint, PullRequestBoard],
+  imports: [TranslatePipe, TaskView, EmptyState, KeyboardHint, PullRequestBoard, CodeReview],
   template: `
     @if (panels.boardOpen() && pullRequests.available()) {
       <app-pull-request-board />
+    } @else if (panels.reviewOpen() && tasks.selectedTask()?.worktreePath) {
+      <app-code-review />
     } @else if (tasks.selectedTask(); as task) {
       <!-- One view per task: its terminals belong to it alone. -->
       @for (taskId of [task.id]; track taskId) {

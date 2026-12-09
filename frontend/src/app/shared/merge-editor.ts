@@ -1,0 +1,106 @@
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  afterNextRender,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+  untracked,
+} from '@angular/core';
+import type { MountedMergeEditor } from './merge-editor-setup';
+
+/** The side of a review: the base branch, or the worktree. */
+export type ReviewSide = 'base' | 'current';
+
+/** A note shown under a line of one side. */
+export interface LineAnnotation {
+  side: ReviewSide;
+  line: number;
+  label: string;
+  text: string;
+  /** Colours the note: comment, bug, risk, question or suggestion. */
+  tone: string;
+}
+
+/** Lines the user picked to comment on, and their text. */
+export interface ChosenLines {
+  side: ReviewSide;
+  start: number;
+  end: number;
+  text: string;
+}
+
+/** A line to bring into view; the count lets the same line be shown again. */
+export interface RevealedLine {
+  side: ReviewSide;
+  line: number;
+  count: number;
+}
+
+/**
+ * A file side by side: the base on the left, read only, and the worktree on
+ * the right, editable, with syntax colours. Clicking a line number picks it.
+ */
+@Component({
+  selector: 'app-merge-editor',
+  template: '',
+  styles: `
+    :host {
+      display: block;
+      min-height: 0;
+      overflow: hidden;
+      background: var(--color-field);
+    }
+    :host ::ng-deep .cm-mergeView {
+      height: 100%;
+    }
+  `,
+})
+export class MergeEditor {
+  readonly path = input.required<string>();
+  readonly base = input.required<string>();
+  readonly current = input.required<string>();
+  readonly annotations = input<LineAnnotation[]>([]);
+  readonly revealed = input<RevealedLine>();
+  readonly currentChange = output<string>();
+  readonly linesChosen = output<ChosenLines>();
+  readonly saveRequested = output<void>();
+
+  private readonly editor = signal<MountedMergeEditor | undefined>(undefined);
+
+  constructor() {
+    const host = inject<ElementRef<HTMLElement>>(ElementRef);
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(async () => {
+      const { mountMergeEditor } = await import('./merge-editor-setup');
+      if (destroyRef.destroyed) {
+        return;
+      }
+      this.editor.set(
+        mountMergeEditor(host.nativeElement, {
+          path: this.path(),
+          base: this.base(),
+          current: this.current(),
+          changed: (current) => this.currentChange.emit(current),
+          linesChosen: (lines) => this.linesChosen.emit(lines),
+          saveRequested: () => this.saveRequested.emit(),
+        }),
+      );
+    });
+    effect(() => {
+      const [base, current] = [this.base(), this.current()];
+      untracked(() => this.editor())?.setDocuments(base, current);
+    });
+    effect(() => this.editor()?.setAnnotations(this.annotations()));
+    effect(() => {
+      const revealed = this.revealed();
+      if (revealed) {
+        this.editor()?.reveal(revealed.side, revealed.line);
+      }
+    });
+    destroyRef.onDestroy(() => this.editor()?.destroy());
+  }
+}

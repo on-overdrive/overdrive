@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { PanelsStore } from '@core/workspace/panels-store';
 import { ProjectsStore } from '@core/workspace/projects-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { WorktreeChangesStore } from '@core/workspace/worktree-changes-store';
@@ -35,6 +36,11 @@ const FILTER_ABOVE_FILE_COUNT = 8;
           />
         }
         <app-icon-button icon="refresh" label="Refresh" (pressed)="changes.refresh()" />
+        @if (changes.againstBase().length > 0) {
+          <button type="button" class="button" (click)="panels.openReview()">
+            {{ 'Review' | t }}
+          </button>
+        }
       </div>
     </header>
     @if (changes.againstBase().length > filterThreshold) {
@@ -76,6 +82,7 @@ export class DiffPanel {
   protected readonly changes = inject(WorktreeChangesStore);
   private readonly tasks = inject(TasksStore);
   private readonly projects = inject(ProjectsStore);
+  protected readonly panels = inject(PanelsStore);
   protected readonly filterThreshold = FILTER_ABOVE_FILE_COUNT;
   protected readonly filter = signal('');
   protected readonly imageLoader: ImageLoader = (change) =>

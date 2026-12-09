@@ -135,6 +135,18 @@ export class WorkspaceCommands {
         run: () => this.panels.toggleBoard(),
       },
       {
+        identifier: 'review.open',
+        title: 'Review the changes of the task',
+        group: 'Tasks',
+        icon: 'diff',
+        shortcut: 'Mod+Shift+R',
+        available: () => {
+          const task = this.tasks.selectedTask();
+          return !!task?.worktreePath && !!this.projects.find(task.projectId)?.gitRepository;
+        },
+        run: () => this.panels.toggleReview(),
+      },
+      {
         identifier: 'schedules.open',
         title: 'Scheduled tasks',
         group: 'Tasks',
