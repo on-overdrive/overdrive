@@ -78,11 +78,6 @@
     <app-clone-repository-dialog />
   }
 }
-@if (panels.schedulesOpen()) {
-  @defer {
-    <app-schedules-dialog />
-  }
-}
 @if (panels.portsOpen()) {
   @defer {
     <app-ports-dialog />

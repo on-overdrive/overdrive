@@ -16,6 +16,7 @@ import { NotificationSettings } from './notification-settings';
 import { PluginList } from './plugin-list';
 import { ProfileSettings } from './profile-settings';
 import { ScriptSettings } from './script-settings';
+import { ScheduleSettings } from '@features/schedules/schedule-settings';
 import { SSHSettings } from './ssh-settings';
 import { TokenUsageSettings } from './token-usage-settings';
 import { WorktreeHookSettings } from './worktree-hook-settings';
@@ -29,6 +30,7 @@ type SettingsSection =
   | 'profiles'
   | 'tokenUsage'
   | 'scripts'
+  | 'schedules'
   | 'worktreeHooks'
   | 'jira'
   | 'linear'
@@ -105,6 +107,12 @@ const GROUPS: { label: string; sections: SectionDefinition[] }[] = [
         wide: true,
       },
       {
+        identifier: 'schedules',
+        label: 'Scheduled tasks',
+        icon: 'clock',
+        description: 'Have an agent start on its own, once or on a regular basis.',
+      },
+      {
         identifier: 'worktreeHooks',
         label: 'Worktree hooks',
         icon: 'branch',
@@ -179,6 +187,7 @@ const SECTIONS = GROUPS.flatMap((group) => group.sections);
     SSHSettings,
     PluginList,
     TokenUsageSettings,
+    ScheduleSettings,
   ],
   host: { '(document:keydown.escape)': 'closeOnEscape($event)' },
   templateUrl: './settings-dialog.html',

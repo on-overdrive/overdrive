@@ -10,7 +10,6 @@ import { ThemeLoader } from '@core/theme/theme-loader';
 import { PluginInterfaceStore } from '@core/plugins/plugin-interface-store';
 import { CommandPalette } from '@features/command-palette/command-palette';
 import { PortsDialog } from '@features/ports/ports-dialog';
-import { SchedulesDialog } from '@features/schedules/schedules-dialog';
 import { SettingsDialog } from '@features/settings/settings-dialog';
 import { SidePanel } from '@features/side-panel/side-panel';
 import { NewTaskDialog } from '@features/tasks/new-task-dialog';
@@ -62,7 +61,6 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
     OpenBranchDialog,
     CommandPalette,
     SettingsDialog,
-    SchedulesDialog,
     PortsDialog,
     ConfirmationDialog,
     PromptDialog,

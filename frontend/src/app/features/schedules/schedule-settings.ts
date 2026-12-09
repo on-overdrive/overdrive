@@ -7,41 +7,21 @@ import { PanelsStore } from '@core/workspace/panels-store';
 import { ProjectsStore } from '@core/workspace/projects-store';
 import { SelectionStore } from '@core/workspace/selection-store';
 import { TasksStore } from '@core/workspace/tasks-store';
-import { DialogFrame } from '@shared/dialog-frame';
 import { EmptyState } from '@shared/empty-state';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { ScheduleForm } from './schedule-form';
 import { ScheduleListItem } from './schedule-list-item';
 import { SchedulesStore } from './schedules-store';
 
-/** The scheduled tasks: their list, or the form of one of them. */
+/** The scheduled tasks, in the settings: their list, or the form of one of them. */
 @Component({
-  selector: 'app-schedules-dialog',
-  imports: [DialogFrame, EmptyState, ScheduleForm, ScheduleListItem, TranslatePipe],
+  selector: 'app-schedule-settings',
+  imports: [EmptyState, ScheduleForm, ScheduleListItem, TranslatePipe],
   template: `
-    <app-dialog-frame title="Scheduled tasks" [width]="640" (closed)="close()">
-      @if (edited(); as schedule) {
+    @if (edited(); as schedule) {
+      <div class="card editor">
         <app-schedule-form [schedule]="schedule" (saved)="save($event)" />
-      } @else {
-        @for (schedule of store.schedules(); track schedule.id) {
-          <app-schedule-list-item
-            [schedule]="schedule"
-            (ran)="attempt(store.runNow(schedule.id))"
-            (toggled)="attempt(store.setEnabled(schedule.id, !schedule.enabled))"
-            (edited)="edited.set(schedule)"
-            (removed)="remove(schedule)"
-            (opened)="open(schedule.lastTaskId)"
-          />
-        } @empty {
-          <app-empty-state
-            icon="clock"
-            title="No scheduled task"
-            description="Have an agent start on its own, once or on a regular basis."
-          />
-        }
-      }
-      <ng-container dialog-footer>
-        @if (edited()) {
+        <div class="actions">
           <button type="button" class="button" (click)="edited.set(undefined)">
             {{ 'Cancel' | t }}
           </button>
@@ -54,16 +34,67 @@ import { SchedulesStore } from './schedules-store';
           >
             {{ 'Save' | t }}
           </button>
-        } @else {
-          <button type="button" class="button primary" (click)="add()">
-            {{ 'New scheduled task' | t }}
-          </button>
-        }
-      </ng-container>
-    </app-dialog-frame>
+        </div>
+      </div>
+    } @else {
+      <div class="actions">
+        <button type="button" class="button primary" (click)="add()">
+          {{ 'New scheduled task' | t }}
+        </button>
+      </div>
+      @if (store.schedules().length > 0) {
+        <div class="card list">
+          @for (schedule of store.schedules(); track schedule.id) {
+            <app-schedule-list-item
+              [schedule]="schedule"
+              (ran)="attempt(store.runNow(schedule.id))"
+              (toggled)="attempt(store.setEnabled(schedule.id, !schedule.enabled))"
+              (edited)="edited.set(schedule)"
+              (removed)="remove(schedule)"
+              (opened)="open(schedule.lastTaskId)"
+            />
+          }
+        </div>
+      } @else {
+        <app-empty-state
+          icon="clock"
+          title="No scheduled task"
+          description="Have an agent start on its own, once or on a regular basis."
+        />
+      }
+    }
+  `,
+  styles: `
+    :host {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-6);
+    }
+    .card {
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      background: var(--color-surface);
+    }
+    .editor {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-6);
+      padding: var(--space-6);
+    }
+    .actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: var(--space-3);
+    }
+    .list {
+      padding: 0 var(--space-6);
+    }
+    .list app-schedule-list-item:last-child {
+      border-bottom: none;
+    }
   `,
 })
-export class SchedulesDialog {
+export class ScheduleSettings {
   protected readonly store = inject(SchedulesStore);
   private readonly panels = inject(PanelsStore);
   private readonly confirmations = inject(ConfirmationStore);
@@ -139,13 +170,6 @@ export class SchedulesDialog {
     }
     this.panels.closeBoard();
     this.selection.select(taskId);
-    this.panels.schedulesOpen.set(false);
-  }
-
-  /** Escape over a confirmation answers it, not this dialog. */
-  protected close(): void {
-    if (!this.confirmations.pending()) {
-      this.panels.schedulesOpen.set(false);
-    }
+    this.panels.settingsOpen.set(false);
   }
 }

@@ -172,7 +172,7 @@ export class WorkspaceCommands {
         title: 'Scheduled tasks',
         group: 'Tasks',
         icon: 'clock',
-        run: () => this.panels.schedulesOpen.set(true),
+        run: () => this.panels.openSettings('schedules'),
       },
       {
         identifier: 'ports.open',

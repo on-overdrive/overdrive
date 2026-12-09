@@ -37,7 +37,6 @@ export class PanelsStore {
   /** The tab the palette opens on. */
   readonly paletteTab = signal<PaletteTab>('all');
   readonly settingsOpen = signal(false);
-  readonly schedulesOpen = signal(false);
   readonly portsOpen = signal(false);
   /** The pull request board covers the task area while it is open. */
   readonly boardOpen = signal(false);
