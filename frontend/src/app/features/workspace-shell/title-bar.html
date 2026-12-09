@@ -15,7 +15,6 @@
   <app-keyboard-hint shortcut="Mod+K" />
 </button>
 <div class="actions">
-  <app-icon-button icon="play" label="Scripts" (pressed)="scriptsMenu.open($event)" />
   @if (pullRequests.available()) {
     <span class="with-badge">
       <app-icon-button
@@ -29,40 +28,18 @@
       }
     </span>
   }
-  <span class="with-badge">
+  <!-- The side panel shows the changes of a task: none without a project open. -->
+  @if (tasks.selectedTask()) {
     <app-icon-button
-      icon="bell"
-      label="Notifications"
-      [active]="notificationsOpen()"
-      (pressed)="notificationsOpen.set(!notificationsOpen())"
+      class="side-panel-toggle"
+      icon="sidebar"
+      label="Toggle the side panel"
+      [active]="panels.sidePanelOpen()"
+      (pressed)="panels.toggleSidePanel()"
     />
-    @if (history.unread() > 0) {
-      <span class="badge" aria-hidden="true">{{
-        history.unread() > maximumBadgeCount ? maximumBadgeCount + '+' : history.unread()
-      }}</span>
-    }
-  </span>
-  <app-icon-button
-    icon="clock"
-    label="Scheduled tasks"
-    (pressed)="panels.schedulesOpen.set(true)"
-  />
-  <app-icon-button
-    [icon]="appearanceIcon()"
-    label="Switch light, dark or system appearance"
-    (pressed)="themeStore.cyclePreference()"
-  />
-  <app-icon-button
-    icon="diff"
-    label="Toggle the side panel"
-    [active]="panels.sidePanelOpen()"
-    (pressed)="panels.toggleSidePanel()"
-  />
+  }
   <app-icon-button icon="settings" label="Settings" (pressed)="panels.openSettings()" />
 </div>
-@if (notificationsOpen()) {
-  <app-notification-panel (closed)="notificationsOpen.set(false)" />
-}
 @if (withWindowControls) {
   <app-window-controls />
 }

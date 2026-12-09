@@ -10,6 +10,7 @@ import { WorkspaceActions } from '@features/projects/workspace-actions';
 import { GlobalRunsStore } from '@features/scripts/global-runs-store';
 import { StayAwakeButton } from '@features/stay-awake/stay-awake-button';
 import { AttentionPanel } from './attention-panel';
+import { NotificationButton } from './notification-button';
 import { PlanUsage } from './plan-usage';
 import { PluginStatusItems } from './plugin-status-items';
 import { SSHTunnelsPanel } from './ssh-tunnels-panel';
@@ -19,7 +20,7 @@ import { friendlyModelName } from '@shared/model-names';
 
 /**
  * The bottom line: the task on screen, how many tasks wait for the user and,
- * in the corner, whether the computer stays awake.
+ * in the corner, the notifications and whether the computer stays awake.
  */
 @Component({
   selector: 'app-status-bar',
@@ -31,6 +32,7 @@ import { friendlyModelName } from '@shared/model-names';
     AttentionPanel,
     SSHTunnelsPanel,
     StayAwakeButton,
+    NotificationButton,
   ],
   template: `
     @if (tasks.selectedTask(); as task) {
@@ -85,6 +87,7 @@ import { friendlyModelName } from '@shared/model-names';
         }}
       </button>
     }
+    <app-notification-button />
     <app-stay-awake-button />
     @if (attentionOpen()) {
       <app-attention-panel (closed)="attentionOpen.set(false)" />

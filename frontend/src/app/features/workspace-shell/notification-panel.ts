@@ -29,7 +29,7 @@ const AGENT_MESSAGES: Record<string, string> = {
   merged: 'The pull request was merged automatically.',
 };
 
-/** The history of the notifications, under the bell of the title bar. */
+/** The history of the notifications, above the bell of the status bar. */
 @Component({
   selector: 'app-notification-panel',
   imports: [TranslatePipe, Icon, IconButton],

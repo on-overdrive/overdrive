@@ -1,4 +1,4 @@
-/* The panel floats: its element takes no cell of the title bar grid. */
+/* The panel floats above the status bar. */
 :host {
   display: contents;
 }
@@ -11,7 +11,7 @@
 
 .panel {
   position: fixed;
-  top: calc(var(--title-bar-height) - var(--space-2));
+  bottom: calc(var(--status-bar-height) + var(--space-3));
   right: var(--space-6);
   z-index: 111;
   display: flex;
@@ -22,7 +22,7 @@
   border-radius: var(--radius-lg);
   background: var(--color-surface-raised);
   box-shadow: var(--shadow-overlay);
-  animation: drop var(--duration-fast) ease-out;
+  animation: rise var(--duration-fast) ease-out;
 }
 
 header {
@@ -133,9 +133,9 @@ button:hover {
   font-size: var(--text-sm);
 }
 
-@keyframes drop {
+@keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(-4px);
+    transform: translateY(4px);
   }
 }
