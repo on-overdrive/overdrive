@@ -1259,4 +1259,5 @@ export const FRENCH: Record<string, string> = {
     'Claude Code n’a encore utilisé aucun token sur cet ordinateur.',
   'Counted from the Claude Code transcripts on this computer. Claude Code deletes them after a month; Overdrive keeps the total of each day.':
     'Compté à partir des transcriptions de Claude Code sur cet ordinateur. Claude Code les supprime après un mois ; Overdrive garde le total de chaque jour.',
+  'Fold the analysis and the comments': 'Replier l’analyse et les commentaires',
 };

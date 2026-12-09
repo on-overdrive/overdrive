@@ -1086,4 +1086,5 @@ export const CHINESE: Record<string, string> = {
     'Claude Code 尚未在这台电脑上使用任何令牌。',
   'Counted from the Claude Code transcripts on this computer. Claude Code deletes them after a month; Overdrive keeps the total of each day.':
     '根据这台电脑上的 Claude Code 记录统计。Claude Code 一个月后会删除它们；Overdrive 会保留每天的总量。',
+  'Fold the analysis and the comments': '收起分析和评论',
 };

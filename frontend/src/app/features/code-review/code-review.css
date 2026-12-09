@@ -40,7 +40,7 @@ h2 {
 .columns {
   display: grid;
   flex: 1;
-  grid-template-columns: minmax(200px, 260px) minmax(0, 1fr) minmax(260px, 340px);
+  grid-template-columns: minmax(200px, 260px) minmax(0, 1fr) auto;
   min-height: 0;
 }
 app-review-file-list {

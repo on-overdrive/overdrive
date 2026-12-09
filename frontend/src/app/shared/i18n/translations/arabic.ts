@@ -1104,4 +1104,5 @@ export const ARABIC: Record<string, string> = {
     'لم يستخدم Claude Code أي رمز على هذا الحاسوب بعد.',
   'Counted from the Claude Code transcripts on this computer. Claude Code deletes them after a month; Overdrive keeps the total of each day.':
     'محسوبة من سجلات Claude Code على هذا الحاسوب. يحذفها Claude Code بعد شهر، ويحتفظ Overdrive بمجموع كل يوم.',
+  'Fold the analysis and the comments': 'طي التحليل والتعليقات',
 };
