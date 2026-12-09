@@ -1,28 +1,20 @@
 package assistant
 
 import (
-	"bytes"
 	"context"
-	"errors"
 	"fmt"
 	"os"
-	"os/exec"
 	"runtime"
 	"strings"
 	"time"
 
-	"github.com/overdrive-app/overdrive/src/shared/executablelookup"
 	"github.com/overdrive-app/overdrive/src/shared/failures"
-	"github.com/overdrive-app/overdrive/src/shared/process"
+	"github.com/overdrive-app/overdrive/src/shared/oneshot"
 	"github.com/overdrive-app/overdrive/src/shared/terminaltext"
 )
 
 const (
 	answerTimeout = 3 * time.Minute
-	// outputClosingDelay bounds the wait for processes the agent leaves
-	// holding its output once it is stopped.
-	outputClosingDelay = 2 * time.Second
-	errorExcerptLength = 400
 	// failureOutputLines and failureOutputLength bound the output of a
 	// failed script given to the agent: its end holds the error.
 	failureOutputLines  = 150
@@ -87,7 +79,7 @@ func (service *Service) Ask(ctx context.Context, request Request) (Answer, error
 		defer os.RemoveAll(directory)
 	}
 	prompt := buildPrompt(request, runtime.GOOS, request.ProjectID != "", failure)
-	reply, err := run(ctx, command, directory, prompt)
+	reply, err := oneshot.Run(ctx, command, directory, prompt, answerTimeout)
 	if err != nil {
 		return Answer{}, err
 	}
@@ -124,36 +116,4 @@ func (service *Service) directory(projectID string) (string, error) {
 		return "", fmt.Errorf("creating the assistant directory: %w", err)
 	}
 	return directory, nil
-}
-
-func run(ctx context.Context, command Command, directory string, prompt string) (string, error) {
-	executable, err := executablelookup.Find(command.Arguments[0])
-	if err != nil {
-		return "", failures.Wrap(failures.KindExecutableMissing, command.AgentName+" is not installed on this computer", err)
-	}
-	ctx, cancel := context.WithTimeout(ctx, answerTimeout)
-	defer cancel()
-	child := exec.CommandContext(ctx, executable, command.Arguments[1:]...)
-	child.Dir = directory
-	child.Env = append(os.Environ(), "PATH="+executablelookup.SearchPath())
-	child.Stdin = strings.NewReader(prompt)
-	child.WaitDelay = outputClosingDelay
-	var output, errorOutput bytes.Buffer
-	child.Stdout, child.Stderr = &output, &errorOutput
-	process.HideConsoleWindow(child)
-	if err := child.Run(); err != nil {
-		if errors.Is(ctx.Err(), context.DeadlineExceeded) {
-			return "", failures.Wrap(failures.KindInvalidInput, command.AgentName+" took too long to answer", err)
-		}
-		// Some agents report their errors on the standard output.
-		detail := strings.TrimSpace(errorOutput.String())
-		if detail == "" {
-			detail = strings.TrimSpace(output.String())
-		}
-		if len(detail) > errorExcerptLength {
-			detail = strings.ToValidUTF8(detail[len(detail)-errorExcerptLength:], "")
-		}
-		return "", fmt.Errorf("%s could not answer: %w: %s", command.AgentName, err, detail)
-	}
-	return output.String(), nil
 }

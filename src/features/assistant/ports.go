@@ -3,11 +3,10 @@
 // saved or run here.
 package assistant
 
+import "github.com/overdrive-app/overdrive/src/shared/oneshot"
+
 // Command is how an agent answers one question given on its standard input.
-type Command struct {
-	AgentName string
-	Arguments []string
-}
+type Command = oneshot.Command
 
 // Agents gives the command of an agent; it fails for an agent that cannot
 // answer a single question.
