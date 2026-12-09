@@ -1223,4 +1223,11 @@ export const FRENCH: Record<string, string> = {
   'Close the review': 'Fermer la revue',
   'Review the changes of the task': 'Relire les changements de la tâche',
   'Review sent to the agent': 'Revue envoyée à l’agent',
+  '{used}k of {size}k tokens before compacting': '{used}k sur {size}k tokens avant compactage',
+  '{used}k tokens': '{used}k tokens',
+  'Click to compact the conversation': 'Cliquez pour compacter la conversation',
+  'Compact the conversation?': 'Compacter la conversation ?',
+  'The agent replaces its conversation with a summary, which frees its context. Details of the earlier exchanges may be lost.':
+    'L’agent remplace sa conversation par un résumé, ce qui libère son contexte. Des détails des échanges précédents peuvent se perdre.',
+  Compact: 'Compacter',
 };

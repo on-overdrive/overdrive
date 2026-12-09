@@ -50,6 +50,12 @@ export interface AgentUsage {
     "contextUsedPercentage": number | null;
     "contextTokens": number;
     "contextWindowSize": number;
+
+    /**
+     * AutoCompactWindowSize is the window ContextUsedPercentage is measured
+     * against, the agent compacting before it fills; zero while unknown.
+     */
+    "autoCompactWindowSize": number;
     "costUsd": number;
     "fiveHour": UsageWindow | null;
     "sevenDay": UsageWindow | null;

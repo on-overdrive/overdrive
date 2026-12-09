@@ -40,6 +40,30 @@ func TestParseAndFormatStatusLine(t *testing.T) {
 	}
 }
 
+func TestAutoCompactWindowIsFoundBackFromTheShare(t *testing.T) {
+	share := func(value float64) *float64 { return &value }
+	tests := []struct {
+		name        string
+		tokens      int
+		percentage  *float64
+		modelWindow int
+		expected    int
+	}{
+		{"default window of a 1M model", 308_000, share(77), 1_000_000, 400_000},
+		{"full window chosen with /autocompact", 500_000, share(52), 1_000_000, 950_000},
+		{"never above the window of the model", 199_000, share(98), 200_000, 200_000},
+		{"too early to tell", 30_000, share(8), 1_000_000, 0},
+		{"no share", 30_000, nil, 1_000_000, 0},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			if window := autoCompactWindow(test.tokens, test.percentage, test.modelWindow); window != test.expected {
+				t.Fatalf("autoCompactWindow() = %d, want %d", window, test.expected)
+			}
+		})
+	}
+}
+
 func TestStatusLineWithoutRateLimits(t *testing.T) {
 	usage, err := ParseStatusLine("task", []byte(`{"model":{"display_name":"Sonnet"},"context_window":{"used_percentage":null}}`), time.Now())
 	if err != nil {

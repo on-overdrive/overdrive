@@ -54,12 +54,37 @@ func ParseStatusLine(taskID string, payload []byte, now time.Time) (domain.Agent
 		ContextUsedPercentage: parsed.ContextWindow.UsedPercentage,
 		ContextTokens:         parsed.ContextWindow.TotalInputTokens,
 		ContextWindowSize:     parsed.ContextWindow.ContextWindowSize,
+		AutoCompactWindowSize: autoCompactWindow(parsed.ContextWindow.TotalInputTokens, parsed.ContextWindow.UsedPercentage, parsed.ContextWindow.ContextWindowSize),
 		CostUSD:               parsed.Cost.TotalCostUSD,
 		FiveHour:              windowOf(parsed.RateLimits.FiveHour),
 		SevenDay:              windowOf(parsed.RateLimits.SevenDay),
 		UpdatedAt:             now,
 	}
 	return usage, nil
+}
+
+const (
+	// minimumPercentageForWindow is the share from which the auto-compact
+	// window can be found back: a share rounded to the unit is too coarse
+	// below it.
+	minimumPercentageForWindow = 20
+	// autoCompactWindowStep is the precision of the auto-compact window.
+	autoCompactWindowStep = 50_000
+)
+
+// autoCompactWindow finds the window Claude Code measures the share of the
+// context against: since its version 2.1.336, the auto-compact window (400K by
+// default on models with a window of 1M) rather than the window of the model,
+// which no field of the status line gives. Zero while it cannot be found.
+func autoCompactWindow(tokens int, percentage *float64, modelWindow int) int {
+	if percentage == nil || *percentage < minimumPercentageForWindow || tokens <= 0 {
+		return 0
+	}
+	window := int(math.Round(float64(tokens)*100 / *percentage / autoCompactWindowStep)) * autoCompactWindowStep
+	if modelWindow > 0 {
+		window = min(window, modelWindow)
+	}
+	return window
 }
 
 func windowOf(window *rateLimitWindow) *domain.UsageWindow {

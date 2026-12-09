@@ -15,10 +15,13 @@ type AgentUsage struct {
 	AgentID string `json:"agentId"`
 	Model   string `json:"model"`
 	// Effort is the reasoning effort level; empty when the model has none.
-	Effort                string       `json:"effort"`
-	ContextUsedPercentage *float64     `json:"contextUsedPercentage"`
-	ContextTokens         int          `json:"contextTokens"`
-	ContextWindowSize     int          `json:"contextWindowSize"`
+	Effort                string   `json:"effort"`
+	ContextUsedPercentage *float64 `json:"contextUsedPercentage"`
+	ContextTokens         int      `json:"contextTokens"`
+	ContextWindowSize     int      `json:"contextWindowSize"`
+	// AutoCompactWindowSize is the window ContextUsedPercentage is measured
+	// against, the agent compacting before it fills; zero while unknown.
+	AutoCompactWindowSize int          `json:"autoCompactWindowSize"`
 	CostUSD               float64      `json:"costUsd"`
 	FiveHour              *UsageWindow `json:"fiveHour"`
 	SevenDay              *UsageWindow `json:"sevenDay"`
