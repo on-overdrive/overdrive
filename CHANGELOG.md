@@ -7,6 +7,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Ctrl+Tab and Ctrl+Shift+Tab go to the next and previous open tab, across
+  the workspaces and the projects, in the order of the sidebar. On macOS too,
+  Control rather than Command.
+- The review shows every file one under the other with "All files"; each
+  file is only read and drawn once it comes near the screen. Ctrl+F searches
+  the file.
+- A sound can be chosen for each kind of notification: passing and failing
+  builds, changes on pull requests, automatic merges, failing scripts and SSH
+  requests. Until one is chosen, each keeps the sound it played.
+
+### Changed
+
+- A message written in the chat stays there when another tab or project
+  shows, its images too.
+- The comment box of the review was redesigned, the Review button has an
+  icon, and showing another project closes the review.
+- The free answer to a question of the agent, and the language list of
+  dictation, follow the theme.
+
+### Fixed
+
+- Saving a file in the review marked the whole file as changed.
+- The chat showed the tables of the agent's answers as raw text, and its
+  nested lists flat.
+
 ## [0.13.0] - 2026-12-09
 
 ### Added
