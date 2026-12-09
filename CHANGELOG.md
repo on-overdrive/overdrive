@@ -18,6 +18,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A sound can be chosen for each kind of notification: passing and failing
   builds, changes on pull requests, automatic merges, failing scripts and SSH
   requests. Until one is chosen, each keeps the sound it played.
+- Token usage, in the settings: every token Claude Code used on this
+  computer, day by day or month by month, what it would cost at the API
+  prices and the share of each model. Overdrive keeps the total of each day,
+  so the history outlives the transcripts Claude Code deletes after a month.
+- A scheduled task can run every 1, 2, 3, 4, 6, 8 or 12 hours, from a time
+  of the day.
+- The palette has tabs for the tasks, the commands, the scripts and the SSH
+  connections; Tab goes from one to the next, and each tab counts its
+  matches. Cmd/Ctrl+Shift+K opens it on the scripts.
+- Cmd/Ctrl+J shows or hides the scripts panel.
 
 ### Changed
 
@@ -27,12 +37,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   icon, and showing another project closes the review.
 - The free answer to a question of the agent, and the language list of
   dictation, follow the theme.
+- The title bar keeps the pull requests, the side panel, shown only with a
+  project open, and the settings. The scripts and the SSH sessions start from
+  the palette, the appearance changes in the settings, and the bell of the
+  notifications moved to the status bar, next to the cup.
+- The scheduled tasks are managed in the settings, under Automation.
+- The status bar no longer shows the model and the effort of the agent.
+- A review comment is written under its line, in the code, rather than in
+  the side panel; the analysis and the comments fold to a strip of icons
+  while they are empty.
+- In the chat, the context meter sits in the message box.
+- The header of the changes has more room.
 
 ### Fixed
 
 - Saving a file in the review marked the whole file as changed.
 - The chat showed the tables of the agent's answers as raw text, and its
   nested lists flat.
+- A command that opens a screen of the agent, such as /resume, /config or
+  /model without a model, seemed to do nothing in the chat: the pane now
+  shows the terminal for it.
+- The cup of the status bar sat too low while the computer could sleep.
 
 ## [0.13.0] - 2026-12-09
 
