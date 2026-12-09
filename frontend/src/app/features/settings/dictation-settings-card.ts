@@ -3,7 +3,9 @@ import type { Model } from '@backend/features/dictation';
 import { DictationStore } from '@core/dictation/dictation-store';
 import { ToastStore } from '@core/notifications/toast-store';
 import { onMacOS, onWindows } from '@core/runtime/desktop-host';
+import { I18nStore } from '@shared/i18n/i18n-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
+import { SelectMenu, type SelectMenuOption } from '@shared/select-menu';
 
 /** The languages Whisper is told to expect, each named in itself. */
 const LANGUAGES = [
@@ -27,7 +29,7 @@ const LANGUAGES = [
  */
 @Component({
   selector: 'app-dictation-settings-card',
-  imports: [TranslatePipe],
+  imports: [TranslatePipe, SelectMenu],
   template: `
     <section>
       <h3 class="card-title">{{ 'Voice dictation' | t }}</h3>
@@ -121,22 +123,20 @@ const LANGUAGES = [
             <p class="failure">{{ failure }}</p>
           }
         }
-        <label class="row">
+        <div class="row">
           <span class="row-text">
             <span class="row-label">{{ 'Language' | t }}</span>
             <span class="row-hint">{{
               'Naming the language you speak makes short messages more accurate.' | t
             }}</span>
           </span>
-          <select
+          <app-select-menu
+            [label]="'Language' | t"
+            [options]="languages()"
             [value]="store.language()"
-            (change)="store.setLanguage($any($event.target).value)"
-          >
-            @for (language of languages; track language.value) {
-              <option [value]="language.value">{{ language.label | t }}</option>
-            }
-          </select>
-        </label>
+            (valueChange)="store.setLanguage($event)"
+          />
+        </div>
       </div>
     </section>
   `,
@@ -180,7 +180,11 @@ const LANGUAGES = [
 export class DictationSettingsCard {
   protected readonly store = inject(DictationStore);
   private readonly toasts = inject(ToastStore);
-  protected readonly languages = LANGUAGES;
+  private readonly i18n = inject(I18nStore);
+  /** The names stay in their own language; only the detection is translated. */
+  protected readonly languages = computed<SelectMenuOption<string>[]>(() =>
+    LANGUAGES.map((language) => ({ ...language, label: this.i18n.t(language.label) })),
+  );
   protected readonly installing = computed(() => {
     const install = this.store.status()?.install;
     return !!install && !install.done;
