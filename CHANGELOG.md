@@ -7,6 +7,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- A review of the task's changes, from the Changes tab, the palette or
+  Cmd/Ctrl+Shift+R: each file side by side, the base on the left and the
+  worktree on the right, with syntax colours. Edit the right side and save
+  with Cmd/Ctrl+S, or revert a block to the base. Click a line number, or a
+  selection, to comment; "Send the review" gives every comment to the agent
+  in one message, with the lines it is about.
+- An AI analysis of the changes, on demand in the review: the default agent
+  reads them without touching anything, sums them up, sorts the files from
+  critical to trivial and points at the lines worth a look. Each point opens
+  its line or becomes a comment in one click.
+- A click on the context gauge compacts the agent's conversation, once
+  confirmed.
+
+### Changed
+
+- The context gauge tells how much is left before Claude Code compacts the
+  conversation, 400K tokens by default on models with a window of 1M, rather
+  than the window of the model.
+- The subagents of the chat show only while one is running.
+- The stop button left the tab bar; the palette still stops the agent.
+
+### Fixed
+
+- Images pasted in a message showed as their path in the chat; they show as
+  images.
+- The summaries Claude Code writes when it compacts a conversation showed in
+  the chat.
+- The text of the chat could not be selected and copied.
+
 ## [0.12.1] - 2026-12-08
 
 ### Added
