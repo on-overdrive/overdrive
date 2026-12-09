@@ -1,5 +1,6 @@
 import { Component, effect, input, signal } from '@angular/core';
 import { Service as ConversationsService } from '@backend/features/conversations';
+import { Service as TerminalsService } from '@backend/features/terminals';
 import { inDesktopHost } from '@core/runtime/desktop-host';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { ImagePreview } from './image-preview';
@@ -8,11 +9,10 @@ import { ImagePreview } from './image-preview';
 const loadedImages = new Map<string, Promise<string>>();
 const KEPT_IMAGES = 60;
 
-function loadImage(taskId: string, terminalId: string, reference: string): Promise<string> {
-  const key = `${terminalId}:${reference}`;
+function loadImage(key: string, read: () => Promise<string>): Promise<string> {
   let image = loadedImages.get(key);
   if (!image) {
-    image = ConversationsService.Image(taskId, terminalId, reference);
+    image = read();
     image.catch(() => loadedImages.delete(key));
     loadedImages.set(key, image);
     if (loadedImages.size > KEPT_IMAGES) {
@@ -22,7 +22,10 @@ function loadImage(taskId: string, terminalId: string, reference: string): Promi
   return image;
 }
 
-/** An image the user sent, as a thumbnail that opens whole. */
+/**
+ * An image the user sent, as a thumbnail that opens whole: one the agent
+ * keeps in its conversation, or one pasted in the application, by its name.
+ */
 @Component({
   selector: 'app-chat-image',
   imports: [TranslatePipe, ImagePreview],
@@ -77,9 +80,11 @@ function loadImage(taskId: string, terminalId: string, reference: string): Promi
   `,
 })
 export class ChatImage {
-  readonly taskId = input.required<string>();
-  readonly terminalId = input.required<string>();
+  readonly taskId = input('');
+  readonly terminalId = input('');
   readonly reference = input.required<string>();
+  /** The reference is the name of an image pasted in the application. */
+  readonly pasted = input(false);
 
   protected readonly source = signal('');
   protected readonly missing = signal(false);
@@ -91,7 +96,12 @@ export class ChatImage {
       if (!inDesktopHost()) {
         return;
       }
-      loadImage(taskId, terminalId, reference).then(
+      const image = this.pasted()
+        ? loadImage(`pasted:${reference}`, () => TerminalsService.ReadPastedImage(reference))
+        : loadImage(`${terminalId}:${reference}`, () =>
+            ConversationsService.Image(taskId, terminalId, reference),
+          );
+      image.then(
         (source) => this.source.set(source),
         () => this.missing.set(true),
       );

@@ -4,6 +4,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { ChatImage } from './chat-image';
 import { ChatToolCall } from './chat-tool-call';
 import { MarkdownText } from './markdown-text';
+import { extractPastedImages } from './pasted-images';
 
 /** A message of the chat: the user's bubble, the agent's answer or a notice. */
 @Component({
@@ -12,7 +13,7 @@ import { MarkdownText } from './markdown-text';
   template: `
     @switch (message().role) {
       @case ('user') {
-        @if (images().length > 0) {
+        @if (images().length > 0 || pasted().names.length > 0) {
           <div class="images">
             @for (reference of images(); track reference) {
               <app-chat-image
@@ -21,14 +22,24 @@ import { MarkdownText } from './markdown-text';
                 [reference]="reference"
               />
             }
+            @for (name of pasted().names; track name) {
+              <app-chat-image [reference]="name" [pasted]="true" />
+            }
           </div>
         }
-        @if (text()) {
-          <div class="bubble">{{ text() }}</div>
+        @if (pasted().text) {
+          <div class="bubble">{{ pasted().text }}</div>
         }
       }
       @case ('queued') {
-        <div class="bubble queued">{{ text() }}</div>
+        @if (pasted().names.length > 0) {
+          <div class="images">
+            @for (name of pasted().names; track name) {
+              <app-chat-image [reference]="name" [pasted]="true" />
+            }
+          </div>
+        }
+        <div class="bubble queued">{{ pasted().text }}</div>
         <span class="queued-label">{{ 'Queued: the agent reads it when it can' | t }}</span>
       }
       @case ('notice') {
@@ -138,6 +149,8 @@ export class ChatMessage {
       .map((part) => part.text)
       .join('\n\n'),
   );
+  /** The text of a user message without the paths of the images pasted in it. */
+  protected readonly pasted = computed(() => extractPastedImages(this.text()));
   /** The references of the images of a user message. */
   protected readonly images = computed(() =>
     (this.message().parts ?? [])

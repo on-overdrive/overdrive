@@ -4,11 +4,20 @@ import (
 	"crypto/rand"
 	"encoding/base64"
 	"encoding/hex"
+	"errors"
+	"io/fs"
 	"os"
 	"path/filepath"
+	"regexp"
 
 	"github.com/overdrive-app/overdrive/src/shared/failures"
 )
+
+// pastedImageName matches the name SavePastedImage gives a pasted image.
+var pastedImageName = regexp.MustCompile(`^image-[0-9a-f]{16}\.(png|jpg|gif|webp)$`)
+
+// maximumShownPastedImageSize keeps huge images out of the interface.
+const maximumShownPastedImageSize = 10 * 1024 * 1024
 
 // pastedImageExtensions are the image types a terminal accepts from the
 // clipboard, by media type.
@@ -38,7 +47,7 @@ func (service *Service) SavePastedImage(image PastedImage) (string, error) {
 	if err != nil || len(content) == 0 {
 		return "", failures.New(failures.KindInvalidInput, "the pasted image could not be read")
 	}
-	directory := filepath.Join(os.TempDir(), "overdrive", "pasted-images")
+	directory := pastedImagesDirectory()
 	if err := os.MkdirAll(directory, 0o700); err != nil {
 		return "", err
 	}
@@ -51,4 +60,32 @@ func (service *Service) SavePastedImage(image PastedImage) (string, error) {
 		return "", err
 	}
 	return path, nil
+}
+
+// ReadPastedImage returns an image pasted earlier, named as SavePastedImage
+// named it, as a data URL, to show it in the chat.
+func (service *Service) ReadPastedImage(name string) (string, error) {
+	match := pastedImageName.FindStringSubmatch(name)
+	if match == nil {
+		return "", failures.New(failures.KindInvalidInput, name+" is not a pasted image")
+	}
+	content, err := os.ReadFile(filepath.Join(pastedImagesDirectory(), name))
+	if errors.Is(err, fs.ErrNotExist) {
+		return "", failures.New(failures.KindNotFound, "the pasted image is no longer on this computer")
+	}
+	if err != nil {
+		return "", failures.Wrap(failures.KindNotFound, "could not read the pasted image", err)
+	}
+	if len(content) > maximumShownPastedImageSize {
+		return "", failures.New(failures.KindInvalidInput, "the pasted image is too large to show")
+	}
+	mediaType := "image/" + match[1]
+	if match[1] == "jpg" {
+		mediaType = "image/jpeg"
+	}
+	return "data:" + mediaType + ";base64," + base64.StdEncoding.EncodeToString(content), nil
+}
+
+func pastedImagesDirectory() string {
+	return filepath.Join(os.TempDir(), "overdrive", "pasted-images")
 }

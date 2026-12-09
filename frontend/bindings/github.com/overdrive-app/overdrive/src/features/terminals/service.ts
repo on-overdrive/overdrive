@@ -46,6 +46,14 @@ export function OpenShell(request: $models.OpenShellRequest): $CancellablePromis
 }
 
 /**
+ * ReadPastedImage returns an image pasted earlier, named as SavePastedImage
+ * named it, as a data URL, to show it in the chat.
+ */
+export function ReadPastedImage(name: string): $CancellablePromise<string> {
+    return $Call.ByID(4165228175, name);
+}
+
+/**
  * Resize changes the size of a terminal in characters.
  */
 export function Resize(terminalID: string, columns: number, rows: number): $CancellablePromise<void> {
