@@ -11,7 +11,6 @@ export const CHINESE: Record<string, string> = {
     '正在创建 1 个任务：任务就绪后 overdrive 将重新启动。',
   '1 session is running: overdrive restarts once it ends.':
     '有 1 个会话正在运行：结束后 overdrive 将重新启动。',
-  'effort {level}': '推理强度 {level}',
   'Ask {agent}': '询问 {agent}',
   Maximise: '最大化',
   Minimise: '最小化',

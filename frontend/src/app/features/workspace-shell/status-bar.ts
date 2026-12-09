@@ -3,9 +3,7 @@ import { AgentsStore } from '@core/workspace/agents-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { UpdateStore } from '@core/updates/update-store';
 import { PanelsStore } from '@core/workspace/panels-store';
-import { UsageStore } from '@core/workspace/usage-store';
 import { SSHConnectionsStore } from '@core/integrations/ssh-connections-store';
-import { LayoutsStore } from '@features/layout/layouts-store';
 import { WorkspaceActions } from '@features/projects/workspace-actions';
 import { GlobalRunsStore } from '@features/scripts/global-runs-store';
 import { StayAwakeButton } from '@features/stay-awake/stay-awake-button';
@@ -16,7 +14,6 @@ import { PluginStatusItems } from './plugin-status-items';
 import { SSHTunnelsPanel } from './ssh-tunnels-panel';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { Icon } from '@shared/icon';
-import { friendlyModelName } from '@shared/model-names';
 
 /**
  * The bottom line: the task on screen, how many tasks wait for the user and,
@@ -41,14 +38,6 @@ import { friendlyModelName } from '@shared/model-names';
       >
     }
     <span class="spacer"></span>
-    @if (usage()?.model; as model) {
-      <span class="item" [attr.title]="model">{{ modelName(model) }}</span>
-    }
-    @if (usage()?.effort; as effort) {
-      <span class="item separator">·</span>
-      <span class="item">{{ 'effort {level}' | t: { level: effort } }}</span>
-      <span class="item separator">·</span>
-    }
     @if (globalRuns.visibleRuns().length > 0 && !globalRuns.open()) {
       <button type="button" class="scripts" (click)="globalRuns.open.set(true)">
         {{
@@ -110,9 +99,6 @@ import { friendlyModelName } from '@shared/model-names';
       color: var(--color-text-muted);
       font-size: var(--text-sm);
       --status-item-height: 22px;
-    }
-    .separator {
-      color: var(--color-text-subtle);
     }
     .spacer {
       flex: 1;
@@ -191,20 +177,7 @@ export class StatusBar {
   protected readonly attentionOpen = signal(false);
   protected readonly ssh = inject(SSHConnectionsStore);
   protected readonly tunnelsOpen = signal(false);
-  /** What the focused agent reports, or the agent of the task that reported last. */
-  protected readonly usage = computed(() => {
-    const taskId = this.tasks.selectedTask()?.id;
-    return taskId
-      ? this.usageStore.forAgent(taskId, this.layouts.focusedPane()[taskId] ?? '')
-      : undefined;
-  });
-  private readonly usageStore = inject(UsageStore);
-  private readonly layouts = inject(LayoutsStore);
   private readonly actions = inject(WorkspaceActions);
-
-  protected modelName(model: string): string {
-    return friendlyModelName(model);
-  }
 
   /** One task: go to its agent. Several: list them. */
   protected openAttention(): void {

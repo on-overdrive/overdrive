@@ -11,7 +11,6 @@ export const SPANISH: Record<string, string> = {
     'Se está creando 1 tarea: overdrive se reiniciará cuando esté lista.',
   '1 session is running: overdrive restarts once it ends.':
     'Hay 1 sesión en curso: overdrive se reinicia cuando termine.',
-  'effort {level}': 'esfuerzo {level}',
   'Ask {agent}': 'Preguntar a {agent}',
   Maximise: 'Maximizar',
   Minimise: 'Minimizar',

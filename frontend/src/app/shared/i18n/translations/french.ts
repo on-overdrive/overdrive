@@ -11,7 +11,6 @@ export const FRENCH: Record<string, string> = {
     '1 tâche est en cours de création : overdrive redémarre dès qu’elle est prête.',
   '1 session is running: overdrive restarts once it ends.':
     '1 session est en cours : overdrive redémarre dès qu’elle se termine.',
-  'effort {level}': 'effort {level}',
   'Ask {agent}': 'Demander à {agent}',
   Maximise: 'Agrandir',
   Minimise: 'Réduire',

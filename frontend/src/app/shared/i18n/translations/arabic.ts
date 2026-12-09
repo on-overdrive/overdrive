@@ -11,7 +11,6 @@ export const ARABIC: Record<string, string> = {
     'يجري إنشاء مهمة واحدة: سيُعاد تشغيل overdrive عندما تصبح جاهزة.',
   '1 session is running: overdrive restarts once it ends.':
     'جلسة واحدة قيد التشغيل: سيُعاد تشغيل overdrive عند انتهائها.',
-  'effort {level}': 'مستوى الجهد {level}',
   'Ask {agent}': 'اسأل {agent}',
   Maximise: 'تكبير',
   Minimise: 'تصغير',
