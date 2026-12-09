@@ -1,12 +1,16 @@
 import {
+  afterNextRender,
   Component,
-  DestroyRef,
-  ElementRef,
   computed,
+  DestroyRef,
+  effect,
+  ElementRef,
   inject,
+  Injector,
   input,
   output,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { Service as ConversationsService, type Command } from '@backend/features/conversations';
@@ -33,6 +37,7 @@ import {
   type CompletionTrigger,
 } from './completion';
 import { fileMention } from './file-mention';
+import { ChatDraftStore } from './chat-draft-store';
 
 /** An image pasted for the next message: its preview, then its saved file. */
 interface Attachment {
@@ -367,6 +372,10 @@ export class ChatComposer {
   readonly stopped = output();
 
   private readonly toasts = inject(ToastStore);
+  private readonly drafts = inject(ChatDraftStore);
+  private readonly injector = inject(Injector);
+  /** The agent the message being written is for. */
+  private draftKey = '';
   protected readonly field = viewChild.required<ElementRef<HTMLTextAreaElement>>('field');
   protected readonly text = signal('');
   /** The images pasted for the next message. */
@@ -404,11 +413,35 @@ export class ChatComposer {
 
   constructor() {
     void this.dictationStore.refresh();
+    // The message being written stays with its agent when another one shows.
+    effect(() => {
+      const key = `${this.taskId()}/${this.terminalId()}`;
+      untracked(() => this.switchDraft(key));
+    });
     inject(DestroyRef).onDestroy(() => {
-      this.attachments().forEach((attachment) => URL.revokeObjectURL(attachment.preview));
+      this.keepDraft();
       clearInterval(this.recordingTimer);
       void this.recorder.cancel();
     });
+  }
+
+  private switchDraft(key: string): void {
+    if (key === this.draftKey) {
+      return;
+    }
+    this.keepDraft();
+    this.draftKey = key;
+    const draft = this.drafts.take(key);
+    this.closeSuggestions();
+    this.text.set(draft?.text ?? '');
+    this.attachments.set(draft?.attachments ?? []);
+    afterNextRender(() => this.fitHeight(), { injector: this.injector });
+  }
+
+  private keepDraft(): void {
+    if (this.draftKey) {
+      this.drafts.keep(this.draftKey, { text: this.text(), attachments: this.attachments() });
+    }
   }
 
   /** Starts listening, or stops and puts what was said where the cursor is. */
@@ -713,6 +746,7 @@ export class ChatComposer {
       this.attachments.update((attachments) =>
         attachments.map((current) => (current === attachment ? { ...current, path } : current)),
       );
+      this.drafts.settle(attachment.preview, path);
     } catch (error) {
       this.removeAttachment(attachment);
       this.toasts.showFailure(error);
