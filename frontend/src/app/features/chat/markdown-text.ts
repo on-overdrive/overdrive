@@ -2,7 +2,9 @@ import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, input } from '@angular/core';
 import { Browser } from '@wailsio/runtime';
 import { parseInlineMarkdown, type InlineSegment } from '@shared/inline-markdown';
-import { parseMarkdownBlocks } from './chat-markdown';
+import { parseMarkdownBlocks, type ListItem } from './chat-markdown';
+
+const BULLETS = ['•', '◦', '▪'];
 
 /** Markdown written by an agent, drawn through bindings and never as HTML. */
 @Component({
@@ -37,19 +39,42 @@ import { parseMarkdownBlocks } from './chat-markdown';
           </p>
         }
         @case ('list') {
-          @if (block.ordered) {
-            <ol>
-              @for (item of block.items; track $index) {
-                <li><ng-container *ngTemplateOutlet="inline; context: { $implicit: item }" /></li>
-              }
-            </ol>
-          } @else {
-            <ul>
-              @for (item of block.items; track $index) {
-                <li><ng-container *ngTemplateOutlet="inline; context: { $implicit: item }" /></li>
-              }
-            </ul>
-          }
+          <ul class="list">
+            @for (item of block.items; track $index) {
+              <li [style.margin-left.em]="item.depth * 1.4">
+                <span class="marker" [class.number]="item.ordered">{{ markerOf(item) }}</span>
+                <span
+                  ><ng-container *ngTemplateOutlet="inline; context: { $implicit: item.text }"
+                /></span>
+              </li>
+            }
+          </ul>
+        }
+        @case ('table') {
+          <div class="table">
+            <table>
+              <thead>
+                <tr>
+                  @for (cell of block.header; track $index; let column = $index) {
+                    <th [style.text-align]="block.alignments[column] || null">
+                      <ng-container *ngTemplateOutlet="inline; context: { $implicit: cell }" />
+                    </th>
+                  }
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of block.rows; track $index) {
+                  <tr>
+                    @for (cell of row; track $index; let column = $index) {
+                      <td [style.text-align]="block.alignments[column] || null">
+                        <ng-container *ngTemplateOutlet="inline; context: { $implicit: cell }" />
+                      </td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
         }
         @case ('code') {
           <pre><code>{{ block.text }}</code></pre>
@@ -73,7 +98,6 @@ import { parseMarkdownBlocks } from './chat-markdown';
     }
     p,
     ul,
-    ol,
     pre,
     blockquote {
       margin: 0 0 var(--space-4);
@@ -82,9 +106,56 @@ import { parseMarkdownBlocks } from './chat-markdown';
     :host > :last-child {
       margin-bottom: 0;
     }
-    ul,
-    ol {
-      padding-left: var(--space-7);
+    .list {
+      padding: 0;
+      list-style: none;
+      white-space: normal;
+    }
+    .list li {
+      display: flex;
+      gap: var(--space-3);
+      margin-bottom: var(--space-1);
+    }
+    .marker {
+      flex: none;
+      min-width: 1em;
+      color: var(--color-text-subtle);
+      text-align: center;
+    }
+    .marker.number {
+      min-width: 1.4em;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+    .table {
+      margin: 0 0 var(--space-4);
+      overflow-x: auto;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95em;
+    }
+    th,
+    td {
+      padding: var(--space-2) var(--space-3);
+      border-bottom: 1px solid var(--color-border);
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--color-hover);
+      color: var(--color-text-strong);
+      font-weight: 600;
+    }
+    td + td,
+    th + th {
+      border-left: 1px solid var(--color-border);
+    }
+    tbody tr:last-child td {
+      border-bottom: none;
     }
     .heading {
       color: var(--color-text-strong);
@@ -123,6 +194,11 @@ import { parseMarkdownBlocks } from './chat-markdown';
 export class MarkdownText {
   readonly text = input.required<string>();
   protected readonly blocks = computed(() => parseMarkdownBlocks(this.text()));
+
+  /** "3." for a numbered item; a bullet that changes with the depth otherwise. */
+  protected markerOf(item: ListItem): string {
+    return item.ordered ? `${item.number}.` : BULLETS[item.depth % BULLETS.length];
+  }
 
   protected segments(text: string): InlineSegment[] {
     return parseInlineMarkdown(text);
