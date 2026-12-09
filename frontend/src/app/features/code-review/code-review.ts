@@ -5,7 +5,6 @@ import { TasksStore } from '@core/workspace/tasks-store';
 import { WorktreeChangesStore } from '@core/workspace/worktree-changes-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { IconButton } from '@shared/icon-button';
-import { KeyboardHint } from '@shared/keyboard-hint';
 import { SegmentedControl, type SegmentOption } from '@shared/segmented-control';
 import { matchesShortcut } from '@core/shortcuts/shortcut-format';
 import { ReviewCommentsStore } from './review-comments-store';
@@ -23,7 +22,6 @@ import { ReviewSidePanel } from './review-side-panel';
   imports: [
     TranslatePipe,
     IconButton,
-    KeyboardHint,
     SegmentedControl,
     ReviewFileList,
     ReviewFileEditor,
@@ -53,7 +51,6 @@ import { ReviewSidePanel } from './review-side-panel';
       </button>
       <app-icon-button icon="refresh" label="Refresh" (pressed)="changes.refresh()" />
       <app-icon-button icon="close" label="Close the review" (pressed)="panels.closeReview()" />
-      <app-keyboard-hint shortcut="Mod+Shift+R" />
     </header>
     @if (changes.error()) {
       <p class="error">{{ changes.error() }}</p>
