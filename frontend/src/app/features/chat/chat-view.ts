@@ -85,7 +85,7 @@ const FOLLOW_MARGIN_PIXELS = 80;
       </div>
     }
     <div class="dock">
-      @if (hasSubagents()) {
+      @if (subagentsRunning()) {
         <app-chat-subagents [messages]="messages()" />
       }
     </div>
@@ -197,8 +197,16 @@ export class ChatView {
   private readonly statuses = inject(AgentStatusesStore);
   private readonly agents = inject(AgentsStore);
   protected readonly agentName = computed(() => this.agents.displayName(this.provider()));
-  protected readonly hasSubagents = computed(() =>
-    this.messages().some((message) => (message.parts ?? []).some((part) => !!part.tool?.subagent)),
+  /**
+   * Subagents show while one works; a call cut short by a stopped agent never
+   * ends in the transcript, so the agent must be at work too.
+   */
+  protected readonly subagentsRunning = computed(
+    () =>
+      (this.working() || this.waiting()) &&
+      this.messages().some((message) =>
+        (message.parts ?? []).some((part) => !!part.tool?.subagent && !part.tool.done),
+      ),
   );
   private readonly toasts = inject(ToastStore);
   private readonly list = viewChild.required<ElementRef<HTMLElement>>('list');
