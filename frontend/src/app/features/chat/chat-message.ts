@@ -76,6 +76,12 @@ import { extractPastedImages } from './pasted-images';
       display: flex;
       flex-direction: column;
     }
+    /* The window turns selection off; the messages are there to be copied. */
+    .bubble,
+    .answer,
+    .notice {
+      user-select: text;
+    }
     .bubble.queued {
       border: 1px dashed var(--color-border-strong);
       background: transparent;
