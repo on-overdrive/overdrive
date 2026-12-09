@@ -13,6 +13,23 @@ export class ChatPreferenceStore {
   private readonly terminalPanes = signal<ReadonlySet<string>>(new Set());
   /** Panes whose agent writes no transcript the chat can read. */
   private readonly unsupportedPanes = signal<ReadonlySet<string>>(new Set());
+  /** Panes showing the chat now, whose meters the chat itself carries. */
+  private readonly chatPanes = signal<ReadonlySet<string>>(new Set());
+
+  /** Whether a pane shows the chat now. */
+  showsChat(paneId: string): boolean {
+    return this.chatPanes().has(paneId);
+  }
+
+  setShowsChat(paneId: string, chat: boolean): void {
+    const panes = new Set(this.chatPanes());
+    if (chat) {
+      panes.add(paneId);
+    } else {
+      panes.delete(paneId);
+    }
+    this.chatPanes.set(panes);
+  }
 
   setEnabled(enabled: boolean): void {
     this.enabled.set(enabled);

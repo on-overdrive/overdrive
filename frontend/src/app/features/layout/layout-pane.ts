@@ -18,6 +18,7 @@ import type { ShellToStart } from '@features/terminal/terminal-session';
 import { TerminalView } from '@features/terminal/terminal-view';
 import { ChatPreferenceStore } from '@features/chat/chat-preference-store';
 import { ChatView } from '@features/chat/chat-view';
+import { ContextUsage } from '@features/task-view/context-usage';
 import { AgentsStore } from '@core/workspace/agents-store';
 import { AgentLauncherOverlay } from './agent-launcher-overlay';
 import { LayoutsStore } from './layouts-store';
@@ -45,6 +46,7 @@ const REVEAL_FLASH_MILLISECONDS = 900;
     PaneHeader,
     TerminalView,
     ChatView,
+    ContextUsage,
     AgentLauncherOverlay,
     PaneDropZone,
     Icon,

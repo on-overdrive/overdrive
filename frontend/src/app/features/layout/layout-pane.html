@@ -48,7 +48,9 @@
       [worktreePath]="task().worktreePath"
       (terminalRequested)="chat.setShowsTerminal(paneId(), true)"
       (unsupported)="chat.setSupported(paneId(), false)"
-    />
+    >
+      <app-context-usage chatComposerTool [taskId]="task().id" [paneId]="paneId()" />
+    </app-chat-view>
   }
   @if (chatAvailable() && state().running) {
     <button

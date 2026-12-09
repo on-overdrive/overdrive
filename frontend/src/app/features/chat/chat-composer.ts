@@ -134,6 +134,7 @@ const FILES_LIFETIME_MILLISECONDS = 20_000;
           (command)="sent.emit($event)"
         />
         <span class="spacer"></span>
+        <ng-content select="[chatComposerTool]" />
         @if (dictation() === 'recording') {
           <span class="recording">
             <span class="level" [style.transform]="'scale(' + (0.6 + level() * 0.8) + ')'"></span>

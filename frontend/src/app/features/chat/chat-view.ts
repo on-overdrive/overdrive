@@ -27,6 +27,7 @@ import { AgentsStore } from '@core/workspace/agents-store';
 import { Icon } from '@shared/icon';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { ChatComposer } from './chat-composer';
+import { ChatPreferenceStore } from './chat-preference-store';
 import { ChatMessage } from './chat-message';
 import { ChatRequest } from './chat-request';
 import { ChatSubagents } from './chat-subagents';
@@ -104,7 +105,12 @@ const FOLLOW_MARGIN_PIXELS = 80;
       "
       (sent)="send($event)"
       (stopped)="interrupt()"
-    />
+    >
+      <!-- Tools of the page around, such as the context meter, for the toolbar. -->
+      <ng-container ngProjectAs="[chatComposerTool]">
+        <ng-content select="[chatComposerTool]" />
+      </ng-container>
+    </app-chat-composer>
   `,
   styles: `
     :host {
@@ -229,6 +235,12 @@ export class ChatView {
   private timer: ReturnType<typeof setTimeout> | undefined;
 
   constructor() {
+    const preferences = inject(ChatPreferenceStore);
+    effect((onCleanup) => {
+      const terminalId = this.terminalId();
+      untracked(() => preferences.setShowsChat(terminalId, true));
+      onCleanup(() => preferences.setShowsChat(terminalId, false));
+    });
     effect(() => {
       void this.statuses.load(this.taskId());
       this.terminalId();

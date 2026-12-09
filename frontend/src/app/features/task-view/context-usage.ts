@@ -3,6 +3,7 @@ import { Service as ConversationsService } from '@backend/features/conversations
 import { ConfirmationStore } from '@core/dialogs/confirmation-store';
 import { ToastStore } from '@core/notifications/toast-store';
 import { UsageStore } from '@core/workspace/usage-store';
+import { ChatPreferenceStore } from '@features/chat/chat-preference-store';
 import { LayoutsStore } from '@features/layout/layouts-store';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { UsageMeter } from '@shared/usage-meter';
@@ -11,7 +12,11 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
 const TOKENS_PER_THOUSAND = 1000;
 const COMPACT_COMMAND = '/compact';
 
-/** How much of its context window the agent of a task uses; a click compacts it. */
+/**
+ * How much of its context window the agent of a task uses; a click compacts
+ * it. In the tab bar it follows the focused pane, unless the chat of that
+ * pane carries its own meter; in a chat it shows the agent of its pane.
+ */
 @Component({
   selector: 'app-context-usage',
   imports: [TranslatePipe, UsageMeter],
@@ -44,15 +49,22 @@ const COMPACT_COMMAND = '/compact';
 })
 export class ContextUsage {
   readonly taskId = input.required<string>();
+  /** The pane of the agent; empty follows the focused pane. */
+  readonly paneId = input('');
   private readonly usageStore = inject(UsageStore);
   private readonly layouts = inject(LayoutsStore);
   private readonly confirmations = inject(ConfirmationStore);
   private readonly toasts = inject(ToastStore);
   private readonly i18n = inject(I18nStore);
-  /** The focused agent, or the agent of the task that reported last. */
-  protected readonly usage = computed(() =>
-    this.usageStore.forAgent(this.taskId(), this.layouts.focusedPane()[this.taskId()] ?? ''),
-  );
+  private readonly chat = inject(ChatPreferenceStore);
+  /** The agent of the pane, the focused one, or the one of the task that reported last. */
+  protected readonly usage = computed(() => {
+    const paneId = this.paneId() || (this.layouts.focusedPane()[this.taskId()] ?? '');
+    if (!this.paneId() && paneId && this.chat.showsChat(paneId)) {
+      return undefined;
+    }
+    return this.usageStore.forAgent(this.taskId(), paneId);
+  });
   protected readonly detail = computed(() => {
     const usage = this.usage();
     if (!usage) {
