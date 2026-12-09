@@ -59,7 +59,7 @@ export class WorkspaceCommands {
         group: 'Scripts',
         icon: 'play',
         shortcut: 'Mod+Shift+K',
-        run: () => this.panels.openPalette('> '),
+        run: () => this.panels.openPalette('scripts'),
       },
       {
         identifier: 'scripts.manage',

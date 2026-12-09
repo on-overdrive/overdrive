@@ -295,7 +295,6 @@ export const ARABIC: Record<string, string> = {
   'No profile': 'بلا ملف',
   'No project yet': 'لا مشاريع بعد',
   'No sandbox and no approvals.': 'بلا بيئة عزل وبلا موافقات.',
-  'No script matches': 'لا يوجد سكربت مطابق',
   'No script yet': 'لا سكربتات بعد',
   'No session yet': 'لا جلسات بعد',
   'No tab open': 'لا توجد تبويبات مفتوحة',
@@ -1086,4 +1085,10 @@ export const ARABIC: Record<string, string> = {
   'Collapse the sidebar': 'طي الشريط الجانبي',
   'Expand the sidebar': 'توسيع الشريط الجانبي',
   'Toggle the compact sidebar': 'طي الشريط الجانبي أو توسيعه',
+  Tasks: 'المهام',
+  'Search tasks, commands, scripts and SSH connections':
+    'ابحث في المهام والأوامر والسكربتات واتصالات SSH',
+  move: 'تنقل',
+  open: 'فتح',
+  'next tab': 'التبويب التالي',
 };

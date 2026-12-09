@@ -3,15 +3,36 @@
   <input
     class="query"
     autofocus
-    placeholder="Jump to a task or run a command — > for scripts"
+    [placeholder]="'Search tasks, commands, scripts and SSH connections' | t"
     role="combobox"
     aria-expanded="true"
     [value]="query()"
     (input)="search($any($event.target).value)"
     (keydown.arrowdown)="move(1, $event)"
     (keydown.arrowup)="move(-1, $event)"
+    (keydown.tab)="switchTab(1, $event)"
+    (keydown.shift.tab)="switchTab(-1, $event)"
     (keydown.enter)="choose()"
   />
+  <!-- A press on a tab keeps the focus in the search field. -->
+  <div class="tabs" role="tablist">
+    @for (entry of tabs; track entry.tab) {
+      <button
+        type="button"
+        role="tab"
+        [attr.aria-selected]="tab() === entry.tab"
+        (mousedown)="$event.preventDefault()"
+        (click)="selectTab(entry.tab)"
+      >
+        {{ entry.label | t }}
+        @if (counts(); as counts) {
+          <span class="count" [class.none]="counts[entry.tab].length === 0">{{
+            counts[entry.tab].length
+          }}</span>
+        }
+      </button>
+    }
+  </div>
   <div class="results" role="listbox">
     @for (entry of results(); track entry.identifier; let index = $index) {
       <app-palette-result
@@ -21,7 +42,12 @@
         (hovered)="activeIndex.set(index)"
       />
     } @empty {
-      <p class="empty">{{ (scriptsOnly() ? 'No script matches' : 'Nothing matches') | t }}</p>
+      <p class="empty">{{ 'Nothing matches' | t }}</p>
     }
   </div>
+  <footer>
+    <span><kbd>↑</kbd><kbd>↓</kbd> {{ 'move' | t }}</span>
+    <span><kbd>↵</kbd> {{ 'open' | t }}</span>
+    <span><kbd>Tab</kbd> {{ 'next tab' | t }}</span>
+  </footer>
 </section>

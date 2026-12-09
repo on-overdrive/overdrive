@@ -292,7 +292,6 @@ export const CHINESE: Record<string, string> = {
   'No profile': '无配置',
   'No project yet': '暂无项目',
   'No sandbox and no approvals.': '无沙盒，也无需批准。',
-  'No script matches': '没有匹配的脚本',
   'No script yet': '暂无脚本',
   'No session yet': '暂无会话',
   'No tab open': '没有打开的标签页',
@@ -1070,4 +1069,9 @@ export const CHINESE: Record<string, string> = {
   'Collapse the sidebar': '收起侧边栏',
   'Expand the sidebar': '展开侧边栏',
   'Toggle the compact sidebar': '收起或展开侧边栏',
+  Tasks: '任务',
+  'Search tasks, commands, scripts and SSH connections': '搜索任务、命令、脚本和 SSH 连接',
+  move: '移动',
+  open: '打开',
+  'next tab': '下一个标签',
 };

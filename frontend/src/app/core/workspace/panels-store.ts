@@ -20,6 +20,9 @@ interface PanelWidths {
   sidePanel: number;
 }
 
+/** Tabs of the palette, each listing one kind of entry; "all" lists every kind. */
+export type PaletteTab = 'all' | 'tasks' | 'commands' | 'scripts' | 'ssh';
+
 /** Side panel tabs. */
 export type SidePanelTab = 'changes' | 'commit' | 'graph' | 'sessions';
 
@@ -31,8 +34,8 @@ export class PanelsStore {
   readonly sidebarCompact = signal(readCompactSidebarPreference());
   readonly sidePanelTab = signal<SidePanelTab>('changes');
   readonly paletteOpen = signal(false);
-  /** What the palette starts with: ">" lists the scripts. */
-  readonly paletteQuery = signal('');
+  /** The tab the palette opens on. */
+  readonly paletteTab = signal<PaletteTab>('all');
   readonly settingsOpen = signal(false);
   readonly schedulesOpen = signal(false);
   readonly portsOpen = signal(false);
@@ -124,8 +127,8 @@ export class PanelsStore {
     }
   }
 
-  openPalette(query = ''): void {
-    this.paletteQuery.set(query);
+  openPalette(tab: PaletteTab = 'all'): void {
+    this.paletteTab.set(tab);
     this.paletteOpen.set(true);
   }
 

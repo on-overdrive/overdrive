@@ -1,4 +1,4 @@
-import { Component, input, output } from '@angular/core';
+import { Component, ElementRef, effect, inject, input, output } from '@angular/core';
 import { Icon } from '@shared/icon';
 import { KeyboardHint } from '@shared/keyboard-hint';
 import type { PaletteEntry } from './palette-entries';
@@ -62,4 +62,14 @@ export class PaletteResult {
   readonly active = input(false);
   readonly chosen = output<void>();
   readonly hovered = output<void>();
+
+  constructor() {
+    const host = inject<ElementRef<HTMLElement>>(ElementRef);
+    // The keyboard moves the active line out of a long list: keep it in view.
+    effect(() => {
+      if (this.active()) {
+        host.nativeElement.scrollIntoView({ block: 'nearest' });
+      }
+    });
+  }
 }

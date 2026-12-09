@@ -306,7 +306,6 @@ export const FRENCH: Record<string, string> = {
   'No profile': 'Aucun profil',
   'No project yet': 'Aucun projet pour l’instant',
   'No sandbox and no approvals.': 'Ni bac à sable ni approbation.',
-  'No script matches': 'Aucun script ne correspond',
   'No script yet': 'Aucun script pour l’instant',
   'No session yet': 'Aucune session pour l’instant',
   'No tab open': 'Aucun onglet ouvert',
@@ -1241,4 +1240,10 @@ export const FRENCH: Record<string, string> = {
   'A change on a pull request': 'Un changement sur une pull request',
   'An automatic merge': 'Un merge automatique',
   'A failing script': 'Un script en échec',
+  Tasks: 'Tâches',
+  'Search tasks, commands, scripts and SSH connections':
+    'Rechercher des tâches, commandes, scripts et connexions SSH',
+  move: 'naviguer',
+  open: 'ouvrir',
+  'next tab': 'onglet suivant',
 };

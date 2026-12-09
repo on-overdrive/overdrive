@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { filterEntries, type PaletteEntry } from './palette-entries';
+import { filterEntries, neighbourTab, type PaletteEntry } from './palette-entries';
 
 const entry = (title: string, detail = ''): PaletteEntry => ({
   identifier: title,
@@ -24,5 +24,14 @@ describe('filterEntries', () => {
     expect(filterEntries(entries, 'login awake fix').map((found) => found.title)).toEqual([
       'Fix login redirect',
     ]);
+  });
+});
+
+describe('neighbourTab', () => {
+  it('goes to the next and previous tabs, round at either end', () => {
+    expect(neighbourTab('all', 1)).toBe('tasks');
+    expect(neighbourTab('ssh', 1)).toBe('all');
+    expect(neighbourTab('all', -1)).toBe('ssh');
+    expect(neighbourTab('scripts', -1)).toBe('commands');
   });
 });

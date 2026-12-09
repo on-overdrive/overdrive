@@ -304,7 +304,6 @@ export const SPANISH: Record<string, string> = {
   'No profile': 'Sin perfil',
   'No project yet': 'Aún no hay proyectos',
   'No sandbox and no approvals.': 'Sin sandbox ni aprobaciones.',
-  'No script matches': 'Ningún script coincide',
   'No script yet': 'Aún no hay scripts',
   'No session yet': 'Aún no hay sesiones',
   'No tab open': 'No hay pestañas abiertas',
@@ -1114,4 +1113,10 @@ export const SPANISH: Record<string, string> = {
   'Collapse the sidebar': 'Contraer la barra lateral',
   'Expand the sidebar': 'Expandir la barra lateral',
   'Toggle the compact sidebar': 'Contraer o expandir la barra lateral',
+  Tasks: 'Tareas',
+  'Search tasks, commands, scripts and SSH connections':
+    'Buscar tareas, comandos, scripts y conexiones SSH',
+  move: 'moverse',
+  open: 'abrir',
+  'next tab': 'pestaña siguiente',
 };

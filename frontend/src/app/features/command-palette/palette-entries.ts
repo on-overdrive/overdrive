@@ -1,4 +1,5 @@
 import type { IconName } from '@shared/icon';
+import type { PaletteTab } from '@core/workspace/panels-store';
 
 /** A line of the palette: a task to jump to or a command to run. */
 export interface PaletteEntry {
@@ -31,4 +32,20 @@ export function filterEntries(entries: PaletteEntry[], query: string): PaletteEn
       const secondStarts = second.title.toLowerCase().startsWith(normalizedQuery) ? 0 : 1;
       return firstStarts - secondStarts;
     });
+}
+
+/** The tabs of the palette, in the order they show and Tab goes through them. */
+export const PALETTE_TABS: readonly { tab: PaletteTab; label: string }[] = [
+  { tab: 'all', label: 'All' },
+  { tab: 'tasks', label: 'Tasks' },
+  { tab: 'commands', label: 'Commands' },
+  { tab: 'scripts', label: 'Scripts' },
+  { tab: 'ssh', label: 'SSH' },
+];
+
+/** The tab `offset` places after `current`, going round at either end. */
+export function neighbourTab(current: PaletteTab, offset: number): PaletteTab {
+  const index = PALETTE_TABS.findIndex((entry) => entry.tab === current);
+  const count = PALETTE_TABS.length;
+  return PALETTE_TABS[(((index + offset) % count) + count) % count].tab;
 }
