@@ -123,3 +123,15 @@ function inOrder(text: string, letters: string): boolean {
   }
   return true;
 }
+
+/**
+ * Whether a message is a command that opens a screen of the agent in its
+ * terminal, such as the picker of /resume, which the chat cannot show. With
+ * an argument, as in "/model opus", the command answers on its own.
+ */
+export function opensInTerminal(message: string, commands: readonly Command[]): boolean {
+  const match = /^\/(\S+)$/.exec(message.trim());
+  return (
+    match !== null && commands.some((command) => command.name === match[1] && command.interactive)
+  );
+}

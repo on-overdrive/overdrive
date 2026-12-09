@@ -43,6 +43,13 @@ export interface Command {
      * Argument hints what follows the command, empty when nothing does.
      */
     "argument": string;
+
+    /**
+     * Interactive tells that the command, sent without an argument, opens a
+     * screen of the agent in its terminal, such as a picker, rather than
+     * writing an answer in the conversation.
+     */
+    "interactive"?: boolean;
 }
 
 /**

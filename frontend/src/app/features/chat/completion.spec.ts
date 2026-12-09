@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { Command } from '@backend/features/conversations';
-import { baseName, findTrigger, folderOf, rankCommands, rankFiles } from './completion';
+import {
+  baseName,
+  findTrigger,
+  folderOf,
+  opensInTerminal,
+  rankCommands,
+  rankFiles,
+} from './completion';
 
 describe('findTrigger', () => {
   it('completes a command only at the start of the message', () => {
@@ -78,5 +85,24 @@ describe('paths', () => {
     expect(baseName('src/app/')).toBe('app/');
     expect(folderOf('src/app/main.ts')).toBe('src/app/');
     expect(folderOf('src/')).toBe('');
+  });
+});
+
+describe('opensInTerminal', () => {
+  const commands: Command[] = [
+    { name: 'resume', description: '', source: 'builtin', argument: '', interactive: true },
+    { name: 'model', description: '', source: 'builtin', argument: 'model', interactive: true },
+    { name: 'compact', description: '', source: 'builtin', argument: '' },
+  ];
+
+  it('sends an interactive command without argument to the terminal', () => {
+    expect(opensInTerminal('/resume', commands)).toBe(true);
+    expect(opensInTerminal(' /model ', commands)).toBe(true);
+  });
+
+  it('leaves a command with an argument, another command and a message in the chat', () => {
+    expect(opensInTerminal('/model opus', commands)).toBe(false);
+    expect(opensInTerminal('/compact', commands)).toBe(false);
+    expect(opensInTerminal('resume', commands)).toBe(false);
   });
 });

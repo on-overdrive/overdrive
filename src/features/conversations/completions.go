@@ -30,6 +30,10 @@ type Command struct {
 	Source string `json:"source"`
 	// Argument hints what follows the command, empty when nothing does.
 	Argument string `json:"argument"`
+	// Interactive tells that the command, sent without an argument, opens a
+	// screen of the agent in its terminal, such as a picker, rather than
+	// writing an answer in the conversation.
+	Interactive bool `json:"interactive,omitempty"`
 }
 
 type cachedFiles struct {
@@ -252,38 +256,38 @@ func unique(commands []Command) []Command {
 var builtinCommands = map[string][]Command{
 	"claude-code": {
 		{Name: "add-dir", Description: "Add a working directory", Source: "builtin", Argument: "path"},
-		{Name: "agents", Description: "Manage subagents", Source: "builtin"},
+		{Name: "agents", Description: "Manage subagents", Source: "builtin", Interactive: true},
 		{Name: "clear", Description: "Clear the conversation and start afresh", Source: "builtin"},
 		{Name: "compact", Description: "Summarize the conversation to free context", Source: "builtin", Argument: "instructions"},
-		{Name: "config", Description: "Open the settings", Source: "builtin"},
+		{Name: "config", Description: "Open the settings", Source: "builtin", Interactive: true},
 		{Name: "context", Description: "Show how the context is used", Source: "builtin"},
 		{Name: "cost", Description: "Show the cost of the session", Source: "builtin"},
-		{Name: "doctor", Description: "Check the installation", Source: "builtin"},
-		{Name: "effort", Description: "Set the reasoning effort", Source: "builtin", Argument: "low|medium|high|xhigh|max"},
-		{Name: "export", Description: "Export the conversation", Source: "builtin"},
-		{Name: "help", Description: "Show the commands", Source: "builtin"},
-		{Name: "hooks", Description: "Manage hooks", Source: "builtin"},
+		{Name: "doctor", Description: "Check the installation", Source: "builtin", Interactive: true},
+		{Name: "effort", Description: "Set the reasoning effort", Source: "builtin", Interactive: true, Argument: "low|medium|high|xhigh|max"},
+		{Name: "export", Description: "Export the conversation", Source: "builtin", Interactive: true},
+		{Name: "help", Description: "Show the commands", Source: "builtin", Interactive: true},
+		{Name: "hooks", Description: "Manage hooks", Source: "builtin", Interactive: true},
 		{Name: "init", Description: "Write a CLAUDE.md for the project", Source: "builtin"},
-		{Name: "mcp", Description: "Manage MCP servers", Source: "builtin"},
-		{Name: "memory", Description: "Edit the memory files", Source: "builtin"},
-		{Name: "model", Description: "Switch the model", Source: "builtin", Argument: "model"},
-		{Name: "permissions", Description: "Manage the permissions", Source: "builtin"},
-		{Name: "plugin", Description: "Manage plugins", Source: "builtin"},
-		{Name: "resume", Description: "Resume another conversation", Source: "builtin"},
+		{Name: "mcp", Description: "Manage MCP servers", Source: "builtin", Interactive: true},
+		{Name: "memory", Description: "Edit the memory files", Source: "builtin", Interactive: true},
+		{Name: "model", Description: "Switch the model", Source: "builtin", Interactive: true, Argument: "model"},
+		{Name: "permissions", Description: "Manage the permissions", Source: "builtin", Interactive: true},
+		{Name: "plugin", Description: "Manage plugins", Source: "builtin", Interactive: true},
+		{Name: "resume", Description: "Resume another conversation", Source: "builtin", Interactive: true},
 		{Name: "review", Description: "Review a pull request", Source: "builtin"},
-		{Name: "rewind", Description: "Go back to an earlier point", Source: "builtin"},
+		{Name: "rewind", Description: "Go back to an earlier point", Source: "builtin", Interactive: true},
 		{Name: "security-review", Description: "Review the pending changes for security", Source: "builtin"},
-		{Name: "status", Description: "Show the version, model and account", Source: "builtin"},
-		{Name: "usage", Description: "Show the plan usage", Source: "builtin"},
+		{Name: "status", Description: "Show the version, model and account", Source: "builtin", Interactive: true},
+		{Name: "usage", Description: "Show the plan usage", Source: "builtin", Interactive: true},
 	},
 	"codex": {
-		{Name: "approvals", Description: "Choose what runs without asking", Source: "builtin"},
+		{Name: "approvals", Description: "Choose what runs without asking", Source: "builtin", Interactive: true},
 		{Name: "compact", Description: "Summarize the conversation to free context", Source: "builtin"},
 		{Name: "diff", Description: "Show the changes, untracked files included", Source: "builtin"},
 		{Name: "init", Description: "Write an AGENTS.md for the project", Source: "builtin"},
 		{Name: "mcp", Description: "List the MCP tools", Source: "builtin"},
-		{Name: "mention", Description: "Mention a file", Source: "builtin"},
-		{Name: "model", Description: "Choose the model and its reasoning effort", Source: "builtin"},
+		{Name: "mention", Description: "Mention a file", Source: "builtin", Interactive: true},
+		{Name: "model", Description: "Choose the model and its reasoning effort", Source: "builtin", Interactive: true},
 		{Name: "new", Description: "Start a new conversation", Source: "builtin"},
 		{Name: "review", Description: "Review the current changes", Source: "builtin"},
 		{Name: "status", Description: "Show the session configuration and usage", Source: "builtin"},

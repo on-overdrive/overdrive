@@ -105,6 +105,7 @@ const FOLLOW_MARGIN_PIXELS = 80;
       "
       (sent)="send($event)"
       (stopped)="interrupt()"
+      (terminalNeeded)="terminalRequested.emit()"
     >
       <!-- Tools of the page around, such as the context meter, for the toolbar. -->
       <ng-container ngProjectAs="[chatComposerTool]">

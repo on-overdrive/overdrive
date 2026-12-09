@@ -32,6 +32,7 @@ import {
   baseName,
   findTrigger,
   folderOf,
+  opensInTerminal,
   rankCommands,
   rankFiles,
   type CompletionTrigger,
@@ -370,6 +371,8 @@ export class ChatComposer {
   readonly disabled = input(false);
   readonly placeholder = input('Message the agent, tag @files, or use /commands');
   readonly sent = output<string>();
+  /** A command was sent that shows its screen in the terminal, not in the chat. */
+  readonly terminalNeeded = output();
   readonly stopped = output();
 
   private readonly toasts = inject(ToastStore);
@@ -702,7 +705,13 @@ export class ChatComposer {
     const paths = this.attachments().map((attachment) =>
       attachedPath(attachment.path, onWindows()),
     );
-    this.sent.emit([this.text().trim(), ...paths].filter(Boolean).join(' '));
+    const message = [this.text().trim(), ...paths].filter(Boolean).join(' ');
+    this.sent.emit(message);
+    const commands =
+      this.commands?.of === `${this.taskId()}:${this.provider()}` ? this.commands.list : [];
+    if (opensInTerminal(message, commands)) {
+      this.terminalNeeded.emit();
+    }
     this.attachments().forEach((attachment) => URL.revokeObjectURL(attachment.preview));
     this.attachments.set([]);
     this.closeSuggestions();
