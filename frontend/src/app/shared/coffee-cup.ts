@@ -19,10 +19,12 @@ import { Component, input } from '@angular/core';
           <path class="steam" d="M13.6 8.6c-1.1-1.2 1.1-2.1 0-3.4s1-2.2 0-3.4" />
         </g>
       }
-      <path class="handle" d="M16.6 12.4h1.2a2.3 2.3 0 0 1 0 4.6h-1.6" />
-      <path class="cup" d="M4.6 10.6h12v4.6a4.4 4.4 0 0 1-4.4 4.4H9a4.4 4.4 0 0 1-4.4-4.4z" />
-      <ellipse class="coffee" cx="10.6" cy="11.4" rx="5.1" ry="0.9" />
-      <path class="saucer" d="M3 21.6h15.2" />
+      <g class="body">
+        <path class="handle" d="M16.6 12.4h1.2a2.3 2.3 0 0 1 0 4.6h-1.6" />
+        <path class="cup" d="M4.6 10.6h12v4.6a4.4 4.4 0 0 1-4.4 4.4H9a4.4 4.4 0 0 1-4.4-4.4z" />
+        <ellipse class="coffee" cx="10.6" cy="11.4" rx="5.1" ry="0.9" />
+        <path class="saucer" d="M3 21.6h15.2" />
+      </g>
     </svg>
   `,
   styles: `
@@ -35,6 +37,15 @@ import { Component, input } from '@angular/core';
     }
     .hot {
       color: var(--color-accent);
+    }
+    /* Without its steam the cup fills only the bottom of the box: it rises to
+       its middle, and sinks back as the steam takes the top. */
+    .body {
+      transform: translateY(-4.5px);
+      transition: transform var(--duration-fast) ease-out;
+    }
+    .hot .body {
+      transform: none;
     }
     .cup,
     .handle,
