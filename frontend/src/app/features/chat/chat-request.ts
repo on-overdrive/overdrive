@@ -61,14 +61,15 @@ interface Choice {
                   </button>
                 }
               </div>
-              <input
-                type="text"
+              <textarea
+                rows="1"
                 class="other"
+                [class.filled]="!!choices()[index]?.other"
                 [placeholder]="'Or write your own answer' | t"
                 [value]="choices()[index]?.other ?? ''"
                 (input)="writeOther(index, $any($event.target).value)"
-                (keydown.enter)="submitQuestions()"
-              />
+                (keydown.enter)="submitOnEnter($event)"
+              ></textarea>
             </fieldset>
           }
           <div class="actions">
@@ -90,13 +91,14 @@ interface Choice {
             <app-icon name="question" [size]="14" />{{ 'The agent proposes a plan' | t }}
           </p>
           <app-markdown-text class="plan" [text]="request().plan || '—'" />
-          <input
-            type="text"
+          <textarea
+            rows="1"
             class="other"
+            [class.filled]="!!message()"
             [placeholder]="'What to change, if you keep planning' | t"
             [value]="message()"
             (input)="message.set($any($event.target).value)"
-          />
+          ></textarea>
           <div class="actions">
             <button type="button" class="link" (click)="released.emit()">
               {{ 'Answer in the terminal' | t }}
@@ -259,7 +261,37 @@ interface Choice {
       font-size: var(--text-sm);
     }
     .other {
+      display: block;
+      box-sizing: border-box;
       width: 100%;
+      min-height: 38px;
+      max-height: 160px;
+      padding: var(--space-3) var(--space-4);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background: none;
+      color: var(--color-text-strong);
+      line-height: 1.5;
+      resize: none;
+      field-sizing: content;
+      transition:
+        border-color 120ms,
+        background-color 120ms;
+    }
+    .other::placeholder {
+      color: var(--color-text-subtle);
+    }
+    .other:hover {
+      border-color: var(--color-border-strong);
+    }
+    .other:focus,
+    .other:focus-visible {
+      outline: none;
+      border-color: var(--color-accent);
+    }
+    .other.filled {
+      border-color: var(--color-accent);
+      background: var(--color-accent-soft);
     }
     .title {
       display: flex;
@@ -349,6 +381,16 @@ export class ChatRequest {
   protected writeOther(index: number, other: string): void {
     const multiSelect = this.request().questions?.[index]?.multiSelect;
     this.update(index, (choice) => ({ labels: multiSelect ? choice.labels : [], other }));
+  }
+
+  /** Enter answers; Shift+Enter starts a new line. */
+  protected submitOnEnter(event: Event): void {
+    const key = event as KeyboardEvent;
+    if (key.shiftKey || key.isComposing) {
+      return;
+    }
+    event.preventDefault();
+    this.submitQuestions();
   }
 
   protected submitQuestions(): void {
