@@ -1232,4 +1232,6 @@ export const FRENCH: Record<string, string> = {
   Compact: 'Compacter',
   'Next open tab': 'Onglet ouvert suivant',
   'Previous open tab': 'Onglet ouvert précédent',
+  'One file': 'Un fichier',
+  'All files': 'Tous les fichiers',
 };

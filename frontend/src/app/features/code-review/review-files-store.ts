@@ -10,9 +10,28 @@ import { TasksStore } from '@core/workspace/tasks-store';
 import { WorktreeChangesStore } from '@core/workspace/worktree-changes-store';
 import type { RevealedLine, ReviewSide } from '@shared/merge-editor';
 
+const LAYOUT_STORAGE_KEY = 'overdrive.review.layout';
+
+/** One file at a time, or every file one under the other. */
+export type ReviewLayout = 'file' | 'continuous';
+
+/** What the review knows of a file it read. */
+export interface LoadedFile {
+  versions?: TextVersions;
+  error?: string;
+  /** The file changed on disk while the user edited it. */
+  changedOnDisk?: boolean;
+}
+
+/** The editor keeps its lines with \n, the disk may have \r\n. */
+function sameText(first: string, second: string): boolean {
+  return first.replace(/\r\n?/g, '\n') === second.replace(/\r\n?/g, '\n');
+}
+
 /**
- * The file under review in the task on screen: its two versions, the edits
- * the user has not saved yet, kept for each task, and the line to show.
+ * The files under review in the task on screen: the two versions of those
+ * read so far, only read once shown, the edits not saved yet, kept for each
+ * task, and the line to show.
  */
 @Injectable({ providedIn: 'root' })
 export class ReviewFilesStore {
@@ -21,40 +40,58 @@ export class ReviewFilesStore {
   private readonly changes = inject(WorktreeChangesStore);
   private readonly toasts = inject(ToastStore);
 
+  readonly layout = signal<ReviewLayout>(readLayout());
   readonly selectedPath = signal('');
-  readonly versions = signal<TextVersions | undefined>(undefined);
-  readonly error = signal('');
-  readonly saving = signal(false);
-  /** The file changed on disk while the user edited it. */
-  readonly changedOnDisk = signal(false);
-  readonly revealed = signal<RevealedLine | undefined>(undefined);
+  readonly revealed = signal<(RevealedLine & { path: string }) | undefined>(undefined);
+  /** The files read, by path, for the task on screen. */
+  readonly loaded = signal<Record<string, LoadedFile>>({});
+  readonly savingPaths = signal<ReadonlySet<string>>(new Set());
+  /** Asks the editor of a file to open its search. */
+  readonly searchRequest = signal<{ path: string; count: number }>({ path: '', count: 0 });
   /** Unsaved texts, by task then by path. */
   private readonly edits = signal<Record<string, Record<string, string>>>({});
-  private loadCount = 0;
+  /** The paths asked for, read again whenever the worktree changes. */
+  private readonly wanted = new Set<string>();
+  private readonly loadCounts = new Map<string, number>();
 
   private readonly taskId = computed(() => this.tasks.selectedTask()?.id ?? '');
-  readonly selectedChange = computed(() =>
-    this.changes.againstBase().find((change) => change.path === this.selectedPath()),
-  );
+  readonly selectedChange = computed(() => this.changeOf(this.selectedPath()));
   readonly unsavedPaths = computed(() => new Set(Object.keys(this.edits()[this.taskId()] ?? {})));
-  readonly dirty = computed(() => this.unsavedPaths().has(this.selectedPath()));
-  /** The text of the right side: the unsaved edit, else the worktree. */
-  readonly current = computed(
-    () => this.edits()[this.taskId()]?.[this.selectedPath()] ?? this.versions()?.current ?? '',
-  );
 
   constructor() {
     effect(() => {
       this.taskId();
-      untracked(() => this.select(''));
+      untracked(() => {
+        this.wanted.clear();
+        this.loaded.set({});
+        this.select('');
+      });
     });
-    // The changes are read again whenever the worktree changes on disk.
+    // The files read are read again whenever the worktree changes on disk.
     effect(() => {
-      const change = this.selectedChange();
-      if (change) {
-        untracked(() => void this.load(change));
+      const changes = this.changes.againstBase();
+      untracked(() => {
+        for (const path of [...this.wanted]) {
+          const change = changes.find((candidate) => candidate.path === path);
+          if (change) {
+            void this.load(change);
+          } else {
+            this.wanted.delete(path);
+          }
+        }
+      });
+    });
+    effect(() => {
+      try {
+        localStorage.setItem(LAYOUT_STORAGE_KEY, this.layout());
+      } catch {
+        // The choice lasts until the window closes.
       }
     });
+  }
+
+  changeOf(path: string): FileChange | undefined {
+    return this.changes.againstBase().find((change) => change.path === path);
   }
 
   select(path: string): void {
@@ -63,43 +100,72 @@ export class ReviewFilesStore {
     }
     this.selectedPath.set(path);
     this.revealed.set(undefined);
-    this.versions.set(undefined);
-    this.changedOnDisk.set(false);
-    this.error.set('');
   }
 
   /** Selects a file and brings one of its lines into view. */
   reveal(path: string, side: ReviewSide, line: number): void {
     this.select(path);
-    this.revealed.update((revealed) => ({ side, line, count: (revealed?.count ?? 0) + 1 }));
+    this.revealed.update((revealed) => ({ path, side, line, count: (revealed?.count ?? 0) + 1 }));
   }
 
-  edit(text: string): void {
-    const [taskId, path] = [this.taskId(), this.selectedPath()];
+  /** Opens the search of the selected file, else of the first one. */
+  search(): void {
+    const path = this.selectedPath() || this.changes.againstBase()[0]?.path || '';
+    this.select(path);
+    this.searchRequest.update((request) => ({ path, count: request.count + 1 }));
+  }
+
+  /** Reads the two versions of a file, once, when it is first shown. */
+  want(path: string): void {
+    if (this.wanted.has(path)) {
+      return;
+    }
+    this.wanted.add(path);
+    const change = this.changeOf(path);
+    if (change) {
+      void this.load(change);
+    }
+  }
+
+  /** The text of the right side: the unsaved edit, else the worktree. */
+  currentOf(path: string): string {
+    return this.edits()[this.taskId()]?.[path] ?? this.loaded()[path]?.versions?.current ?? '';
+  }
+
+  isDirty(path: string): boolean {
+    return this.unsavedPaths().has(path);
+  }
+
+  edit(path: string, text: string): void {
+    const taskId = this.taskId();
+    const saved = this.loaded()[path]?.versions?.current ?? '';
     this.edits.update((edits) => {
       const { [path]: _, ...others } = edits[taskId] ?? {};
-      const unchanged = text === this.versions()?.current;
-      return { ...edits, [taskId]: unchanged ? others : { ...others, [path]: text } };
+      return { ...edits, [taskId]: sameText(text, saved) ? others : { ...others, [path]: text } };
     });
   }
 
-  discard(): void {
-    this.edit(this.versions()?.current ?? '');
-    this.changedOnDisk.set(false);
+  discard(path: string): void {
+    this.edit(path, this.loaded()[path]?.versions?.current ?? '');
+    this.patch(path, { changedOnDisk: false });
   }
 
-  async save(): Promise<void> {
+  async save(path: string): Promise<void> {
     const task = this.tasks.selectedTask();
-    const [path, text] = [this.selectedPath(), this.current()];
-    if (!task?.worktreePath || !this.dirty() || this.saving() || !inDesktopHost()) {
+    const text = this.currentOf(path);
+    const saving = this.savingPaths();
+    if (!task?.worktreePath || !this.isDirty(path) || saving.has(path) || !inDesktopHost()) {
       return;
     }
-    this.saving.set(true);
+    this.savingPaths.set(new Set([...saving, path]));
     try {
       await CodeReviewService.SaveFile(task.worktreePath, path, text);
-      if (this.selectedPath() === path) {
-        this.versions.update((versions) => versions && { ...versions, current: text });
-        this.changedOnDisk.set(false);
+      if (task.id === this.taskId()) {
+        const versions = this.loaded()[path]?.versions;
+        this.patch(path, {
+          versions: versions && { ...versions, current: text },
+          changedOnDisk: false,
+        });
       }
       this.edits.update((edits) => {
         const { [path]: _, ...others } = edits[task.id] ?? {};
@@ -108,8 +174,12 @@ export class ReviewFilesStore {
     } catch (error) {
       this.toasts.showFailure(error);
     } finally {
-      this.saving.set(false);
+      this.savingPaths.update((paths) => new Set([...paths].filter((other) => other !== path)));
     }
+  }
+
+  private patch(path: string, changes: Partial<LoadedFile>): void {
+    this.loaded.update((loaded) => ({ ...loaded, [path]: { ...loaded[path], ...changes } }));
   }
 
   private async load(change: FileChange): Promise<void> {
@@ -118,7 +188,8 @@ export class ReviewFilesStore {
     if (!inDesktopHost() || !task?.worktreePath || !project || change.binary) {
       return;
     }
-    const count = ++this.loadCount;
+    const count = (this.loadCounts.get(change.path) ?? 0) + 1;
+    this.loadCounts.set(change.path, count);
     try {
       const versions = await DiffsService.TextVersionsAgainstBase(
         task.worktreePath,
@@ -126,19 +197,33 @@ export class ReviewFilesStore {
         change.path,
         change.previousPath,
       );
-      if (count !== this.loadCount || change.path !== this.selectedPath()) {
+      if (count !== this.loadCounts.get(change.path) || task.id !== this.taskId()) {
         return;
       }
-      const previous = this.versions();
-      if (this.dirty() && previous && previous.current !== versions.current) {
-        this.changedOnDisk.set(true);
+      const previous = this.loaded()[change.path]?.versions;
+      if (
+        previous &&
+        previous.base === versions.base &&
+        previous.current === versions.current &&
+        previous.unreadable === versions.unreadable
+      ) {
+        return;
       }
-      this.versions.set(versions);
-      this.error.set('');
+      const changedOnDisk =
+        this.isDirty(change.path) && !!previous && !sameText(previous.current, versions.current);
+      this.patch(change.path, { versions, error: undefined, changedOnDisk });
     } catch (error) {
-      if (count === this.loadCount) {
-        this.error.set(readFailure(error).message);
+      if (count === this.loadCounts.get(change.path)) {
+        this.patch(change.path, { error: readFailure(error).message });
       }
     }
+  }
+}
+
+function readLayout(): ReviewLayout {
+  try {
+    return localStorage.getItem(LAYOUT_STORAGE_KEY) === 'continuous' ? 'continuous' : 'file';
+  } catch {
+    return 'file';
   }
 }

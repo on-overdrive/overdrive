@@ -25,7 +25,7 @@ import { ReviewTriageStore } from './review-triage-store';
       >
         <span class="name">
           {{ nameOf(file.change.path) }}
-          @if (store.unsavedPaths().has(file.change.path)) {
+          @if (store.isDirty(file.change.path)) {
             <span class="unsaved" [attr.aria-label]="'Unsaved' | t">●</span>
           }
         </span>

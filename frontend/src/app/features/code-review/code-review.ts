@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, effect, inject } from '@angular/core';
 import { PanelsStore } from '@core/workspace/panels-store';
 import { ProjectsStore } from '@core/workspace/projects-store';
 import { TasksStore } from '@core/workspace/tasks-store';
@@ -6,9 +6,12 @@ import { WorktreeChangesStore } from '@core/workspace/worktree-changes-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { IconButton } from '@shared/icon-button';
 import { KeyboardHint } from '@shared/keyboard-hint';
+import { SegmentedControl, type SegmentOption } from '@shared/segmented-control';
+import { matchesShortcut } from '@core/shortcuts/shortcut-format';
 import { ReviewCommentsStore } from './review-comments-store';
 import { ReviewFileEditor } from './review-file-editor';
 import { ReviewFileList } from './review-file-list';
+import { ReviewFilesStore, type ReviewLayout } from './review-files-store';
 import { ReviewSidePanel } from './review-side-panel';
 
 /**
@@ -21,11 +24,15 @@ import { ReviewSidePanel } from './review-side-panel';
     TranslatePipe,
     IconButton,
     KeyboardHint,
+    SegmentedControl,
     ReviewFileList,
     ReviewFileEditor,
     ReviewSidePanel,
   ],
-  host: { '(keydown.escape)': 'closeOnEscape($event)' },
+  host: {
+    '(keydown.escape)': 'closeOnEscape($event)',
+    '(keydown)': 'searchOnShortcut($event)',
+  },
   template: `
     <header>
       <h2>{{ 'Review' | t }}</h2>
@@ -34,6 +41,7 @@ import { ReviewSidePanel } from './review-side-panel';
         {{ '{count} files' | t: { count: changes.againstBase().length } }}
       </span>
       <span class="spacer"></span>
+      <app-segmented-control [options]="layouts" [(value)]="files.layout" />
       <button
         type="button"
         class="button primary"
@@ -62,6 +70,11 @@ export class CodeReview {
   protected readonly panels = inject(PanelsStore);
   protected readonly changes = inject(WorktreeChangesStore);
   protected readonly comments = inject(ReviewCommentsStore);
+  protected readonly files = inject(ReviewFilesStore);
+  protected readonly layouts: SegmentOption<ReviewLayout>[] = [
+    { value: 'file', label: 'One file', icon: 'file' },
+    { value: 'continuous', label: 'All files', icon: 'splitDown' },
+  ];
   private readonly tasks = inject(TasksStore);
   private readonly projects = inject(ProjectsStore);
 
@@ -76,6 +89,25 @@ export class CodeReview {
       this.comments.agentTerminalId() !== '' &&
       !this.comments.sending(),
   );
+
+  constructor() {
+    // The review is of one project: going to another one leaves it.
+    const projectId = this.task()?.projectId;
+    effect(() => {
+      if (this.task()?.projectId !== projectId) {
+        this.panels.closeReview();
+      }
+    });
+  }
+
+  /** Ctrl+F searches the selected file; inside an editor, the editor answers it. */
+  protected searchOnShortcut(event: KeyboardEvent): void {
+    const target = event.target as HTMLElement | null;
+    if (matchesShortcut(event, 'Mod+F') && !target?.closest('.cm-editor')) {
+      event.preventDefault();
+      this.files.search();
+    }
+  }
 
   /** Escape closes the review unless the editor or the composer used it. */
   protected closeOnEscape(event: Event): void {

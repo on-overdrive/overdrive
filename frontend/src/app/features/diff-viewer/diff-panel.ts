@@ -6,6 +6,7 @@ import { WorktreeChangesStore } from '@core/workspace/worktree-changes-store';
 import { DiffFile } from '@shared/diff/diff-file';
 import type { ImageLoader } from '@shared/diff/image-preview';
 import { EmptyState } from '@shared/empty-state';
+import { Icon } from '@shared/icon';
 import { IconButton } from '@shared/icon-button';
 import { DiffSummary } from './diff-summary';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
@@ -18,7 +19,7 @@ const FILTER_ABOVE_FILE_COUNT = 8;
 /** Every change of the task since it left its base branch, for review. */
 @Component({
   selector: 'app-diff-panel',
-  imports: [TranslatePipe, DiffFile, DiffSummary, EmptyState, IconButton],
+  imports: [TranslatePipe, DiffFile, DiffSummary, EmptyState, Icon, IconButton],
   template: `
     <header>
       <div class="heading">
@@ -38,7 +39,7 @@ const FILTER_ABOVE_FILE_COUNT = 8;
         <app-icon-button icon="refresh" label="Refresh" (pressed)="changes.refresh()" />
         @if (changes.againstBase().length > 0) {
           <button type="button" class="button" (click)="panels.openReview()">
-            {{ 'Review' | t }}
+            <app-icon name="review" [size]="14" />{{ 'Review' | t }}
           </button>
         }
       </div>

@@ -69,6 +69,7 @@ const ICON_GLYPHS = {
   fire: '\u{e242}', // fire
   ports: '\u{eb56}', // plugs
   readAll: '\u{e53a}', // checks
+  review: '\u{e238}', // file-magnifying-glass
 } as const;
 
 /** Name of an available icon. */

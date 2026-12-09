@@ -138,7 +138,7 @@ export class WorkspaceCommands {
         identifier: 'review.open',
         title: 'Review the changes of the task',
         group: 'Tasks',
-        icon: 'diff',
+        icon: 'review',
         shortcut: 'Mod+Shift+R',
         available: () => {
           const task = this.tasks.selectedTask();

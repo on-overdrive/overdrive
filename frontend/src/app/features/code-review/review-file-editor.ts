@@ -1,63 +1,24 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, ElementRef, computed, effect, inject, untracked } from '@angular/core';
+import { WorktreeChangesStore } from '@core/workspace/worktree-changes-store';
 import { EmptyState } from '@shared/empty-state';
-import { TranslatePipe } from '@shared/i18n/translate-pipe';
-import { I18nStore } from '@shared/i18n/i18n-store';
-import { MergeEditor, type ChosenLines, type LineAnnotation } from '@shared/merge-editor';
-import { ReviewCommentsStore } from './review-comments-store';
+import { ReviewFileSection } from './review-file-section';
 import { ReviewFilesStore } from './review-files-store';
-import { SEVERITY_LABELS } from './review-looks';
+import { orderForReview } from './review-order';
 import { ReviewTriageStore } from './review-triage-store';
 
-/** The selected file side by side, editable on the right, with its notes. */
+/** The selected file side by side, or every file one under the other. */
 @Component({
   selector: 'app-review-file-editor',
-  imports: [TranslatePipe, MergeEditor, EmptyState],
+  imports: [ReviewFileSection, EmptyState],
+  host: { '[class.continuous]': "files.layout() === 'continuous'" },
   template: `
-    @if (files.selectedChange(); as change) {
-      <header>
-        <span class="path monospace" [title]="change.path">{{ change.path }}</span>
-        @if (files.dirty()) {
-          <span class="unsaved">{{ 'Unsaved' | t }}</span>
-          <button type="button" class="button" (click)="files.discard()">
-            {{ 'Discard' | t }}
-          </button>
-          <button
-            type="button"
-            class="button primary"
-            [disabled]="files.saving()"
-            (click)="files.save()"
-          >
-            {{ 'Save' | t }}
-          </button>
-        } @else {
-          <span class="hint">{{ 'Click a line number to comment' | t }}</span>
-        }
-      </header>
-      @if (files.changedOnDisk()) {
-        <p class="warning">
-          {{ 'The file changed on disk while you edited it.' | t }}
-          <button type="button" class="link" (click)="files.discard()">
-            {{ 'Load the version on disk' | t }}
-          </button>
-        </p>
+    @if (files.layout() === 'continuous') {
+      @for (path of orderedPaths(); track path) {
+        <app-review-file-section [path]="path" [continuous]="true" />
       }
-      @if (files.error()) {
-        <p class="warning">{{ files.error() }}</p>
-      } @else if (change.binary || files.versions()?.unreadable) {
-        <app-empty-state icon="file" title="This file cannot be shown as text" />
-      } @else if (files.versions(); as versions) {
-        @for (path of [change.path]; track path) {
-          <app-merge-editor
-            [path]="path"
-            [base]="versions.base"
-            [current]="files.current()"
-            [annotations]="annotations()"
-            [revealed]="files.revealed()"
-            (currentChange)="files.edit($event)"
-            (linesChosen)="comment(path, $event)"
-            (saveRequested)="files.save()"
-          />
-        }
+    } @else if (files.selectedChange()) {
+      @for (path of [files.selectedPath()]; track path) {
+        <app-review-file-section [path]="path" />
       }
     } @else {
       <app-empty-state
@@ -71,33 +32,30 @@ import { ReviewTriageStore } from './review-triage-store';
 })
 export class ReviewFileEditor {
   protected readonly files = inject(ReviewFilesStore);
-  private readonly comments = inject(ReviewCommentsStore);
+  private readonly changes = inject(WorktreeChangesStore);
   private readonly triage = inject(ReviewTriageStore);
-  private readonly i18n = inject(I18nStore);
 
-  protected readonly annotations = computed<LineAnnotation[]>(() => {
-    const path = this.files.selectedPath();
-    const comments = this.comments
-      .comments()
-      .filter((comment) => comment.path === path)
-      .map((comment) => ({
-        side: comment.side,
-        line: comment.end,
-        label: this.i18n.t('You'),
-        text: comment.text,
-        tone: 'comment',
-      }));
-    const findings = this.triage.findingsOf(path).map((finding) => ({
-      side: 'current' as const,
-      line: finding.line,
-      label: this.i18n.t(SEVERITY_LABELS[finding.severity] ?? 'Question'),
-      text: finding.title,
-      tone: finding.severity,
-    }));
-    return [...comments, ...findings];
-  });
+  protected readonly orderedPaths = computed(() =>
+    orderForReview(this.changes.againstBase(), this.triage.triage()).map(
+      (file) => file.change.path,
+    ),
+  );
 
-  protected comment(path: string, lines: ChosenLines): void {
-    this.comments.startDraft(path, lines);
+  constructor() {
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    // In the continuous review, picking a file scrolls to it.
+    effect(() => {
+      const path = this.files.selectedPath();
+      const revealed = this.files.revealed();
+      if (untracked(this.files.layout) !== 'continuous' || !path || revealed) {
+        return;
+      }
+      const section = [...host.querySelectorAll<HTMLElement>('app-review-file-section')].find(
+        (candidate) => candidate.dataset['path'] === path,
+      );
+      if (section && !section.contains(document.activeElement)) {
+        section.scrollIntoView({ block: 'start' });
+      }
+    });
   }
 }

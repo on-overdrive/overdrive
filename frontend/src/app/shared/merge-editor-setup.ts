@@ -9,7 +9,12 @@ import {
 } from '@codemirror/language';
 import { languages } from '@codemirror/language-data';
 import { MergeView } from '@codemirror/merge';
-import { highlightSelectionMatches, searchKeymap } from '@codemirror/search';
+import {
+  highlightSelectionMatches,
+  openSearchPanel,
+  search,
+  searchKeymap,
+} from '@codemirror/search';
 import {
   Annotation,
   Compartment,
@@ -112,6 +117,55 @@ const MERGE_THEME = EditorView.theme({
     borderLeftColor: 'var(--color-info)',
   },
   '.cm-annotation-label': { marginRight: 'var(--space-1)', fontWeight: '600' },
+  '.cm-panels': {
+    backgroundColor: 'var(--color-surface-raised)',
+    color: 'var(--color-text)',
+    fontFamily: 'var(--font-sans)',
+    fontSize: 'var(--text-xs)',
+  },
+  '.cm-panels-top': { borderBottom: '1px solid var(--color-border)' },
+  '.cm-search': {
+    display: 'flex',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: 'var(--space-2)',
+    padding: 'var(--space-2) var(--space-3)',
+  },
+  '.cm-search br': { display: 'none' },
+  '.cm-search label': { display: 'inline-flex', alignItems: 'center', gap: '4px' },
+  '.cm-textfield': {
+    margin: '0',
+    padding: '3px var(--space-2)',
+    border: '1px solid var(--color-border)',
+    borderRadius: 'var(--radius-sm)',
+    background: 'var(--color-field)',
+    color: 'var(--color-text-strong)',
+    font: 'inherit',
+  },
+  '.cm-textfield:focus': { outline: 'none', borderColor: 'var(--color-accent)' },
+  '.cm-button': {
+    margin: '0',
+    padding: '3px var(--space-2)',
+    border: '1px solid var(--color-border)',
+    borderRadius: 'var(--radius-sm)',
+    backgroundImage: 'none',
+    backgroundColor: 'transparent',
+    color: 'var(--color-text)',
+    font: 'inherit',
+    cursor: 'pointer',
+  },
+  '.cm-button:hover': { backgroundColor: 'var(--color-hover)' },
+  '.cm-panel.cm-search [name=close]': {
+    color: 'var(--color-text-muted)',
+    fontSize: 'var(--text-md)',
+    cursor: 'pointer',
+  },
+  '.cm-searchMatch': {
+    backgroundColor: 'color-mix(in srgb, var(--color-warning) 30%, transparent)',
+  },
+  '.cm-searchMatch-selected': {
+    backgroundColor: 'color-mix(in srgb, var(--color-warning) 60%, transparent)',
+  },
 });
 
 /** Marks a text replaced from the disk, which is no edit of the user. */
@@ -178,6 +232,8 @@ export interface MountedMergeEditor {
   /** Replaces the texts, keeping the scroll, when the file changed on disk. */
   setDocuments(base: string, current: string): void;
   setAnnotations(annotations: LineAnnotation[]): void;
+  /** Opens the search of the worktree side. */
+  openSearch(): void;
   reveal(side: ReviewSide, line: number): void;
   destroy(): void;
 }
@@ -212,6 +268,7 @@ export function mountMergeEditor(
     highlightSelectionMatches(),
     syntaxHighlighting(HIGHLIGHT_STYLE),
     syntaxHighlighting(REVIEW_HIGHLIGHT_STYLE),
+    search({ top: true }),
     languageCompartment.of([]),
     annotationField,
     MERGE_THEME,
@@ -290,6 +347,9 @@ export function mountMergeEditor(
         effects: EditorView.scrollIntoView(target.from, { y: 'center' }),
       });
     },
+    openSearch() {
+      openSearchPanel(view.b);
+    },
     destroy() {
       view.destroy();
     },
@@ -318,10 +378,38 @@ function chosenLines(view: EditorView, side: ReviewSide, clicked: number): Chose
   };
 }
 
+/** The smallest replacement turning one text into the other. */
+export function changeBetween(
+  previous: string,
+  next: string,
+): { from: number; to: number; insert: string } {
+  const shortest = Math.min(previous.length, next.length);
+  let start = 0;
+  while (start < shortest && previous.charCodeAt(start) === next.charCodeAt(start)) {
+    start++;
+  }
+  let end = 0;
+  while (
+    end < shortest - start &&
+    previous.charCodeAt(previous.length - 1 - end) === next.charCodeAt(next.length - 1 - end)
+  ) {
+    end++;
+  }
+  return { from: start, to: previous.length - end, insert: next.slice(start, next.length - end) };
+}
+
+/**
+ * Puts a text read from the disk in place, changing only what differs: the
+ * merge view works its diff out from the changes, and replacing the whole
+ * document would mark every line as changed. The editor keeps its lines with
+ * \n, the disk may have \r\n.
+ */
 function replaceDocument(view: EditorView, text: string): void {
-  if (view.state.doc.toString() !== text) {
+  const next = text.replace(/\r\n?/g, '\n');
+  const previous = view.state.doc.toString();
+  if (previous !== next) {
     view.dispatch({
-      changes: { from: 0, to: view.state.doc.length, insert: text },
+      changes: changeBetween(previous, next),
       annotations: externalChange.of(true),
     });
   }

@@ -47,6 +47,7 @@ export interface RevealedLine {
 @Component({
   selector: 'app-merge-editor',
   template: '',
+  host: { '[class.fit]': 'fit()' },
   styles: `
     :host {
       display: block;
@@ -57,6 +58,13 @@ export interface RevealedLine {
     :host ::ng-deep .cm-mergeView {
       height: 100%;
     }
+    :host(.fit) {
+      overflow: visible;
+    }
+    :host(.fit) ::ng-deep .cm-mergeView {
+      height: auto;
+      overflow: visible;
+    }
   `,
 })
 export class MergeEditor {
@@ -65,6 +73,10 @@ export class MergeEditor {
   readonly current = input.required<string>();
   readonly annotations = input<LineAnnotation[]>([]);
   readonly revealed = input<RevealedLine>();
+  /** Grows with the file, for a page that scrolls, rather than scrolling itself. */
+  readonly fit = input(false);
+  /** Opens the search each time it grows. */
+  readonly searchRequest = input(0);
   readonly currentChange = output<string>();
   readonly linesChosen = output<ChosenLines>();
   readonly saveRequested = output<void>();
@@ -99,6 +111,11 @@ export class MergeEditor {
       const revealed = this.revealed();
       if (revealed) {
         this.editor()?.reveal(revealed.side, revealed.line);
+      }
+    });
+    effect(() => {
+      if (this.searchRequest() > 0) {
+        this.editor()?.openSearch();
       }
     });
     destroyRef.onDestroy(() => this.editor()?.destroy());
