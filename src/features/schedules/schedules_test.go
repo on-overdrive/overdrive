@@ -24,6 +24,10 @@ func TestNext(t *testing.T) {
 		{"daily, later today", Recurrence{Kind: RecurrenceKindDaily, TimeOfDay: "18:30"}, time.Date(2026, 11, 30, 18, 30, 0, 0, time.UTC)},
 		{"daily, tomorrow", Recurrence{Kind: RecurrenceKindDaily, TimeOfDay: "10:00"}, time.Date(2026, 12, 1, 10, 0, 0, 0, time.UTC)},
 		{"weekly, another day", Recurrence{Kind: RecurrenceKindWeekly, TimeOfDay: "09:00", Weekdays: []int{3}}, time.Date(2026, 12, 2, 9, 0, 0, 0, time.UTC)},
+		{"hourly, this hour", Recurrence{Kind: RecurrenceKindHourly, TimeOfDay: "00:45", EveryHours: 1}, time.Date(2026, 11, 30, 10, 45, 0, 0, time.UTC)},
+		{"hourly, every three hours from 08:15", Recurrence{Kind: RecurrenceKindHourly, TimeOfDay: "08:15", EveryHours: 3}, time.Date(2026, 11, 30, 11, 15, 0, 0, time.UTC)},
+		{"hourly, every twelve hours from 09:00", Recurrence{Kind: RecurrenceKindHourly, TimeOfDay: "09:00", EveryHours: 12}, time.Date(2026, 11, 30, 21, 0, 0, 0, time.UTC)},
+		{"hourly, an interval that splits no day", Recurrence{Kind: RecurrenceKindHourly, TimeOfDay: "10:00", EveryHours: 5}, time.Time{}},
 		{"weekly, in a week", Recurrence{Kind: RecurrenceKindWeekly, TimeOfDay: "09:00", Weekdays: []int{1}}, time.Date(2026, 12, 7, 9, 0, 0, 0, time.UTC)},
 	}
 	for _, testCase := range cases {

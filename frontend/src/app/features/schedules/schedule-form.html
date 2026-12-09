@@ -46,10 +46,18 @@
           (input)="date.set($any($event.target).value)"
         />
       } @else {
+        @if (kind() === hourly) {
+          <app-select-menu
+            [label]="'Hours between runs' | t"
+            [options]="intervalOptions()"
+            [(value)]="everyHours"
+          />
+          <span class="field-hint">{{ 'starting at' | t }}</span>
+        }
         <input
           type="time"
           class="text-input moment"
-          [attr.aria-label]="'Time' | t"
+          [attr.aria-label]="(kind() === hourly ? 'Time of the first run' : 'Time') | t"
           [value]="timeOfDay()"
           (input)="timeOfDay.set($any($event.target).value)"
         />

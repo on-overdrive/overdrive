@@ -24,6 +24,15 @@ export function describeRecurrence(
   language: string,
 ): { text: string; values: Record<string, string> } {
   switch (recurrence.kind) {
+    case RecurrenceKind.RecurrenceKindHourly: {
+      const every = recurrence.everyHours ?? 1;
+      return every === 1
+        ? { text: 'Every hour at :{minute}', values: { minute: recurrence.timeOfDay.slice(3) } }
+        : {
+            text: 'Every {count} hours from {time}',
+            values: { count: String(every), time: recurrence.timeOfDay },
+          };
+    }
     case RecurrenceKind.RecurrenceKindDaily:
       return { text: 'Every day at {time}', values: { time: recurrence.timeOfDay } };
     case RecurrenceKind.RecurrenceKindWeekly: {

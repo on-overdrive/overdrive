@@ -13,9 +13,15 @@ export interface Recurrence {
     "at": string | null;
 
     /**
-     * TimeOfDay is the "HH:MM" of a daily or weekly schedule.
+     * TimeOfDay is the "HH:MM" of a daily or weekly schedule, and the first
+     * run of the day of an hourly one.
      */
     "timeOfDay": string;
+
+    /**
+     * EveryHours is the hours between two runs of an hourly schedule.
+     */
+    "everyHours"?: number;
 
     /**
      * Weekdays are the days of a weekly schedule, Sunday being 0.
@@ -36,6 +42,7 @@ export enum RecurrenceKind {
      * Recurrence kinds.
      */
     RecurrenceKindOnce = "once",
+    RecurrenceKindHourly = "hourly",
     RecurrenceKindDaily = "daily",
     RecurrenceKindWeekly = "weekly",
 };

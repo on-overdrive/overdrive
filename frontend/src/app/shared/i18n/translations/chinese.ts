@@ -1087,4 +1087,12 @@ export const CHINESE: Record<string, string> = {
   'Counted from the Claude Code transcripts on this computer. Claude Code deletes them after a month; Overdrive keeps the total of each day.':
     '根据这台电脑上的 Claude Code 记录统计。Claude Code 一个月后会删除它们；Overdrive 会保留每天的总量。',
   'Fold the analysis and the comments': '收起分析和评论',
+  'Every few hours': '每隔几小时',
+  'every hour': '每小时',
+  'every {count} hours': '每 {count} 小时',
+  'Hours between runs': '两次运行间隔的小时数',
+  'Time of the first run': '首次运行时间',
+  'Every hour at :{minute}': '每小时的第 {minute} 分',
+  'Every {count} hours from {time}': '从 {time} 起每 {count} 小时',
+  'starting at': '起始于',
 };

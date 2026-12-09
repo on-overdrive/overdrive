@@ -11,10 +11,13 @@ import { localFieldValue, WEEKDAYS, weekdayName } from './schedule-times';
 
 const KIND_OPTIONS: SegmentOption<RecurrenceKind>[] = [
   { value: RecurrenceKind.RecurrenceKindOnce, label: 'Once' },
+  { value: RecurrenceKind.RecurrenceKindHourly, label: 'Every few hours' },
   { value: RecurrenceKind.RecurrenceKindDaily, label: 'Every day' },
   { value: RecurrenceKind.RecurrenceKindWeekly, label: 'Every week' },
 ];
 const DEFAULT_TIME_OF_DAY = '09:00';
+/** The hours between two runs: they divide a day, as the backend requires. */
+const HOUR_INTERVALS = [1, 2, 3, 4, 6, 8, 12];
 
 /**
  * The fields of a scheduled task, new or edited. Its dialog holds the submit
@@ -49,6 +52,15 @@ export class ScheduleForm {
     () => this.schedule().recurrence.timeOfDay || DEFAULT_TIME_OF_DAY,
   );
   protected readonly weekdays = linkedSignal(() => this.schedule().recurrence.weekdays ?? []);
+  protected readonly everyHours = linkedSignal(() =>
+    String(this.schedule().recurrence.everyHours || 1),
+  );
+  protected readonly intervalOptions = computed(() =>
+    HOUR_INTERVALS.map((hours) => ({
+      value: String(hours),
+      label: this.i18n.t(hours === 1 ? 'every hour' : 'every {count} hours', { count: hours }),
+    })),
+  );
 
   protected readonly projectOptions = computed(() =>
     this.projects
@@ -84,6 +96,7 @@ export class ScheduleForm {
 
   protected readonly once = RecurrenceKind.RecurrenceKindOnce;
   protected readonly weekly = RecurrenceKind.RecurrenceKindWeekly;
+  protected readonly hourly = RecurrenceKind.RecurrenceKindHourly;
 
   protected toggleDay(day: number): void {
     this.weekdays.update((days) =>
@@ -108,6 +121,8 @@ export class ScheduleForm {
         at: once ? new Date(this.date()).toISOString() : null,
         timeOfDay: once ? '' : this.timeOfDay(),
         weekdays: this.kind() === RecurrenceKind.RecurrenceKindWeekly ? this.weekdays() : null,
+        everyHours:
+          this.kind() === RecurrenceKind.RecurrenceKindHourly ? Number(this.everyHours()) : 0,
       },
     });
   }

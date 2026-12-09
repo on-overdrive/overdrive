@@ -1105,4 +1105,12 @@ export const ARABIC: Record<string, string> = {
   'Counted from the Claude Code transcripts on this computer. Claude Code deletes them after a month; Overdrive keeps the total of each day.':
     'محسوبة من سجلات Claude Code على هذا الحاسوب. يحذفها Claude Code بعد شهر، ويحتفظ Overdrive بمجموع كل يوم.',
   'Fold the analysis and the comments': 'طي التحليل والتعليقات',
+  'Every few hours': 'كل بضع ساعات',
+  'every hour': 'كل ساعة',
+  'every {count} hours': 'كل {count} ساعات',
+  'Hours between runs': 'الساعات بين مرتين',
+  'Time of the first run': 'وقت التشغيل الأول',
+  'Every hour at :{minute}': 'كل ساعة عند الدقيقة {minute}',
+  'Every {count} hours from {time}': 'كل {count} ساعات بدءًا من {time}',
+  'starting at': 'بدءًا من',
 };

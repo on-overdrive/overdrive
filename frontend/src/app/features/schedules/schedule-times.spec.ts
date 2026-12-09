@@ -16,6 +16,23 @@ describe('schedule times', () => {
     expect(description.values).toEqual({ days: 'Mon, Wed, Sun', time: '09:00' });
   });
 
+  it('tells how often an hourly schedule runs', () => {
+    const recurrence = {
+      kind: RecurrenceKind.RecurrenceKindHourly,
+      at: null,
+      timeOfDay: '08:15',
+      weekdays: null,
+    };
+    expect(describeRecurrence({ ...recurrence, everyHours: 1 }, 'en')).toEqual({
+      text: 'Every hour at :{minute}',
+      values: { minute: '15' },
+    });
+    expect(describeRecurrence({ ...recurrence, everyHours: 3 }, 'en').values).toEqual({
+      count: '3',
+      time: '08:15',
+    });
+  });
+
   it('gives a datetime field the local time it reads back', () => {
     const moment = new Date(2026, 11, 3, 22, 15).toISOString();
     expect(localFieldValue(moment)).toBe('2026-12-03T22:15');

@@ -1260,4 +1260,12 @@ export const FRENCH: Record<string, string> = {
   'Counted from the Claude Code transcripts on this computer. Claude Code deletes them after a month; Overdrive keeps the total of each day.':
     'Compté à partir des transcriptions de Claude Code sur cet ordinateur. Claude Code les supprime après un mois ; Overdrive garde le total de chaque jour.',
   'Fold the analysis and the comments': 'Replier l’analyse et les commentaires',
+  'Every few hours': 'Toutes les quelques heures',
+  'every hour': 'toutes les heures',
+  'every {count} hours': 'toutes les {count} heures',
+  'Hours between runs': 'Heures entre deux exécutions',
+  'Time of the first run': 'Heure de la première exécution',
+  'Every hour at :{minute}': 'Toutes les heures à :{minute}',
+  'Every {count} hours from {time}': 'Toutes les {count} heures à partir de {time}',
+  'starting at': 'à partir de',
 };
