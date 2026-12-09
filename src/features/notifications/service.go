@@ -53,7 +53,8 @@ func (service *Service) Sounds() Sounds {
 	return service.notifier.Sounds()
 }
 
-// SetSound chooses the sound of a question, a finished turn or a failure.
+// SetSound chooses the sound of a kind of notification, such as a question,
+// a finished turn or a passing build.
 func (service *Service) SetSound(moment string, sound string) error {
 	return service.notifier.SetSound(moment, sound)
 }

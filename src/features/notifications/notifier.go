@@ -294,7 +294,7 @@ func (notifier *Notifier) announceScriptFailure(failure domain.ScriptFailedEvent
 	if native == nil || inFront {
 		return
 	}
-	notifier.sendWithSound(native, momentFailure, notifications.NotificationOptions{
+	notifier.sendWithSound(native, momentScript, notifications.NotificationOptions{
 		ID:    "script-" + failure.TerminalID,
 		Title: title,
 		Body:  body,
@@ -319,7 +319,7 @@ func (notifier *Notifier) announceSSHAccessRequest(request domain.SSHAccessReque
 	if native == nil || inFront {
 		return
 	}
-	notifier.sendWithSound(native, momentQuestion, notifications.NotificationOptions{
+	notifier.sendWithSound(native, momentSSH, notifications.NotificationOptions{
 		ID:    "ssh-" + request.RequestID,
 		Title: request.TaskTitle,
 		Body:  body,
@@ -341,7 +341,7 @@ func (notifier *Notifier) announcePullRequestChange(change domain.PullRequestCha
 	if native == nil {
 		return
 	}
-	send(native, notifications.NotificationOptions{
+	notifier.sendWithSound(native, momentPullRequest, notifications.NotificationOptions{
 		ID:    "pull-request-" + change.Key,
 		Title: change.Title,
 		Body:  change.Body,
@@ -364,7 +364,7 @@ func (notifier *Notifier) announceMerge(change domain.AutomergeChangedEvent) {
 	if native == nil {
 		return
 	}
-	notifier.sendWithSound(native, momentFinished, notifications.NotificationOptions{
+	notifier.sendWithSound(native, momentMerged, notifications.NotificationOptions{
 		ID:    "merge-" + change.TaskID,
 		Title: change.Title,
 		Body:  body,
@@ -390,9 +390,9 @@ func (notifier *Notifier) announceBuildFinished(finished domain.BuildFinishedEve
 	if !ok {
 		return
 	}
-	moment := momentFailure
+	moment := momentBuildFailed
 	if finished.Status == "passing" {
-		moment = momentFinished
+		moment = momentBuildPassed
 	}
 	body := finished.Branch
 	if finished.Name != "" {

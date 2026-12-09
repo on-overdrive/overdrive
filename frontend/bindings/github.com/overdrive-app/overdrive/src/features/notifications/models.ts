@@ -40,6 +40,12 @@ export interface Sounds {
     "question": string;
     "finished": string;
     "failure": string;
+    "script": string;
+    "ssh": string;
+    "buildPassed": string;
+    "buildFailed": string;
+    "pullRequest": string;
+    "merged": string;
 }
 
 /**

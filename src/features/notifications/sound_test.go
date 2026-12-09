@@ -18,6 +18,21 @@ func (settings memorySettings) Set(key string, value string) error {
 	return nil
 }
 
+func TestMomentsFollowTheSoundTheySharedUntilOneIsChosen(t *testing.T) {
+	notifier := NewNotifier(memorySettings{}, nil, nil)
+	for _, choice := range [][2]string{{momentFailure, "beep"}, {momentFinished, "chime"}, {momentBuildFailed, noSound}} {
+		if err := notifier.SetSound(choice[0], choice[1]); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	sounds := notifier.Sounds()
+	if sounds.Script != "beep" || sounds.BuildPassed != "chime" || sounds.Merged != "chime" ||
+		sounds.BuildFailed != noSound || sounds.PullRequest != systemSound {
+		t.Fatalf("Sounds() = %+v", sounds)
+	}
+}
+
 func TestSoundsAreChosenPerMoment(t *testing.T) {
 	notifier := NewNotifier(memorySettings{}, nil, nil)
 
@@ -25,7 +40,11 @@ func TestSoundsAreChosenPerMoment(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	expected := Sounds{Question: "beep", Finished: systemSound, Failure: systemSound}
+	expected := Sounds{
+		Question: "beep", Finished: systemSound, Failure: systemSound,
+		Script: systemSound, SSH: "beep", BuildPassed: systemSound, BuildFailed: systemSound,
+		PullRequest: systemSound, Merged: systemSound,
+	}
 	if sounds := notifier.Sounds(); sounds != expected {
 		t.Fatalf("Sounds() = %+v", sounds)
 	}

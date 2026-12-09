@@ -9,10 +9,32 @@ import { SelectMenu, type SelectMenuOption } from '@shared/select-menu';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { CustomSoundList } from './custom-sound-list';
 
-const MOMENTS: { key: keyof Sounds; label: string }[] = [
-  { key: 'question', label: 'A question' },
-  { key: 'finished', label: 'A finished turn' },
-  { key: 'failure', label: 'A failure' },
+interface Moment {
+  key: keyof Sounds;
+  label: string;
+}
+
+/** The notifications a sound can be chosen for, the agents' first. */
+const MOMENT_GROUPS: { title: string; moments: Moment[] }[] = [
+  {
+    title: 'Agents',
+    moments: [
+      { key: 'question', label: 'A question' },
+      { key: 'finished', label: 'A finished turn' },
+      { key: 'failure', label: 'A failure' },
+      { key: 'ssh', label: 'An SSH access request' },
+    ],
+  },
+  {
+    title: 'Builds and pull requests',
+    moments: [
+      { key: 'buildPassed', label: 'A passing build' },
+      { key: 'buildFailed', label: 'A failing build' },
+      { key: 'pullRequest', label: 'A change on a pull request' },
+      { key: 'merged', label: 'An automatic merge' },
+      { key: 'script', label: 'A failing script' },
+    ],
+  },
 ];
 
 /** The option of the menus that imports a sound file instead of choosing one. */
@@ -25,24 +47,27 @@ const IMPORT_OPTION = '+import';
   template: `
     <h3 class="card-title">{{ 'Sounds' | t }}</h3>
     <div class="card">
-      @for (moment of moments; track moment.key) {
-        <div class="row">
-          <span class="row-label">{{ moment.label | t }}</span>
-          <span class="control">
-            <app-icon-button
-              icon="play"
-              label="Play the sound"
-              [disabled]="!player.playable(sounds()[moment.key])"
-              (pressed)="player.play(sounds()[moment.key])"
-            />
-            <app-select-menu
-              [label]="moment.label | t"
-              [options]="options()"
-              [value]="sounds()[moment.key]"
-              (valueChange)="choose(moment.key, $event)"
-            />
-          </span>
-        </div>
+      @for (group of groups; track group.title) {
+        <p class="group-title">{{ group.title | t }}</p>
+        @for (moment of group.moments; track moment.key) {
+          <div class="row">
+            <span class="row-label">{{ moment.label | t }}</span>
+            <span class="control">
+              <app-icon-button
+                icon="play"
+                label="Play the sound"
+                [disabled]="!player.playable(sounds()[moment.key])"
+                (pressed)="player.play(sounds()[moment.key])"
+              />
+              <app-select-menu
+                [label]="moment.label | t"
+                [options]="options()"
+                [value]="sounds()[moment.key]"
+                (valueChange)="choose(moment.key, $event)"
+              />
+            </span>
+          </div>
+        }
       }
       <app-custom-sound-list (removed)="reload()" />
     </div>
@@ -51,6 +76,16 @@ const IMPORT_OPTION = '+import';
   styles: `
     :host {
       display: block;
+    }
+    .group-title {
+      margin: 0;
+      padding: var(--space-5) var(--space-6) 0;
+      color: var(--color-text-subtle);
+      font-size: var(--text-xs);
+      font-weight: 600;
+    }
+    .row + .group-title {
+      border-top: 1px solid var(--color-border);
     }
     .control {
       display: flex;
@@ -63,11 +98,17 @@ export class NotificationSoundSettings {
   protected readonly player = inject(NotificationSounds);
   private readonly i18n = inject(I18nStore);
   private readonly toasts = inject(ToastStore);
-  protected readonly moments = MOMENTS;
+  protected readonly groups = MOMENT_GROUPS;
   protected readonly sounds = signal<Sounds>({
     question: 'system',
     finished: 'system',
     failure: 'system',
+    script: 'system',
+    ssh: 'system',
+    buildPassed: 'system',
+    buildFailed: 'system',
+    pullRequest: 'system',
+    merged: 'system',
   });
   protected readonly options = computed<SelectMenuOption<string>[]>(() => [
     ...[{ value: 'system', label: 'System sound' }, ...BUNDLED_SOUNDS].map((option) => ({

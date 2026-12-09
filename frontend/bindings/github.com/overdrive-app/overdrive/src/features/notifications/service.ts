@@ -115,7 +115,8 @@ export function SetKindEnabled(kind: string, enabled: boolean): $CancellableProm
 }
 
 /**
- * SetSound chooses the sound of a question, a finished turn or a failure.
+ * SetSound chooses the sound of a kind of notification, such as a question,
+ * a finished turn or a passing build.
  */
 export function SetSound(moment: string, sound: string): $CancellablePromise<void> {
     return $Call.ByID(3079950379, moment, sound);

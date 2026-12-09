@@ -10,13 +10,32 @@ import (
 
 // Moments a sound can be chosen for.
 const (
-	momentQuestion = "question"
-	momentFinished = "finished"
-	momentFailure  = "failure"
+	momentQuestion    = "question"
+	momentFinished    = "finished"
+	momentFailure     = "failure"
+	momentScript      = "script"
+	momentSSH         = "ssh"
+	momentBuildPassed = "buildPassed"
+	momentBuildFailed = "buildFailed"
+	momentPullRequest = "pullRequest"
+	momentMerged      = "merged"
 )
 
 // soundMoments are the moments a sound can be chosen for.
-var soundMoments = []string{momentQuestion, momentFinished, momentFailure}
+var soundMoments = []string{
+	momentQuestion, momentFinished, momentFailure, momentScript, momentSSH,
+	momentBuildPassed, momentBuildFailed, momentPullRequest, momentMerged,
+}
+
+// inheritedMoments play, until a sound is chosen for them, the sound of the
+// moment they used to share.
+var inheritedMoments = map[string]string{
+	momentScript:      momentFailure,
+	momentSSH:         momentQuestion,
+	momentBuildPassed: momentFinished,
+	momentBuildFailed: momentFailure,
+	momentMerged:      momentFinished,
+}
 
 const (
 	soundSettingKeyPrefix = "notifications.sound."
@@ -32,17 +51,29 @@ var bundledSounds = []string{"deep-chime", "chime", "bright", "beep"}
 // Sounds are the sounds chosen for each moment: "system", "none", the name
 // of a bundled sound or an imported one, such as "custom:ding.mp3".
 type Sounds struct {
-	Question string `json:"question"`
-	Finished string `json:"finished"`
-	Failure  string `json:"failure"`
+	Question    string `json:"question"`
+	Finished    string `json:"finished"`
+	Failure     string `json:"failure"`
+	Script      string `json:"script"`
+	SSH         string `json:"ssh"`
+	BuildPassed string `json:"buildPassed"`
+	BuildFailed string `json:"buildFailed"`
+	PullRequest string `json:"pullRequest"`
+	Merged      string `json:"merged"`
 }
 
 // Sounds returns the chosen sounds.
 func (notifier *Notifier) Sounds() Sounds {
 	return Sounds{
-		Question: notifier.soundOf(momentQuestion),
-		Finished: notifier.soundOf(momentFinished),
-		Failure:  notifier.soundOf(momentFailure),
+		Question:    notifier.soundOf(momentQuestion),
+		Finished:    notifier.soundOf(momentFinished),
+		Failure:     notifier.soundOf(momentFailure),
+		Script:      notifier.soundOf(momentScript),
+		SSH:         notifier.soundOf(momentSSH),
+		BuildPassed: notifier.soundOf(momentBuildPassed),
+		BuildFailed: notifier.soundOf(momentBuildFailed),
+		PullRequest: notifier.soundOf(momentPullRequest),
+		Merged:      notifier.soundOf(momentMerged),
 	}
 }
 
@@ -60,6 +91,9 @@ func (notifier *Notifier) SetSound(moment string, sound string) error {
 func (notifier *Notifier) soundOf(moment string) string {
 	value, found, err := notifier.settings.Get(soundSettingKeyPrefix + moment)
 	if err != nil || !found {
+		if inherited, inherits := inheritedMoments[moment]; inherits {
+			return notifier.soundOf(inherited)
+		}
 		return systemSound
 	}
 	return value

@@ -1234,4 +1234,11 @@ export const FRENCH: Record<string, string> = {
   'Previous open tab': 'Onglet ouvert précédent',
   'One file': 'Un fichier',
   'All files': 'Tous les fichiers',
+  'Builds and pull requests': 'Builds et pull requests',
+  'An SSH access request': 'Une demande d’accès SSH',
+  'A passing build': 'Un build réussi',
+  'A failing build': 'Un build en échec',
+  'A change on a pull request': 'Un changement sur une pull request',
+  'An automatic merge': 'Un merge automatique',
+  'A failing script': 'Un script en échec',
 };
