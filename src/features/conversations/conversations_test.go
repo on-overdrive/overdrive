@@ -187,6 +187,21 @@ func TestSendTypesThenSubmits(t *testing.T) {
 	}
 }
 
+func TestReadClaudeCodeLeavesOutCompactions(t *testing.T) {
+	transcript := `{"type":"user","uuid":"u1","timestamp":"2026-12-08T10:00:00Z","message":{"role":"user","content":"Fix the login redirect"}}
+{"type":"system","subtype":"compact_boundary","uuid":"c1","content":"Conversation compacted","timestamp":"2026-12-08T10:05:00Z"}
+{"type":"user","uuid":"c2","timestamp":"2026-12-08T10:05:00Z","isCompactSummary":true,"isVisibleInTranscriptOnly":true,"message":{"role":"user","content":"This session is being continued from a previous conversation that ran out of context."}}
+{"type":"assistant","uuid":"a1","timestamp":"2026-12-08T10:05:10Z","message":{"id":"m1","role":"assistant","content":[{"type":"text","text":"Carrying on."}]}}
+`
+	messages, err := readClaudeCode(strings.NewReader(transcript))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(messages) != 2 || messages[0].Parts[0].Text != "Fix the login redirect" || messages[1].Parts[0].Text != "Carrying on." {
+		t.Fatalf("messages = %+v", messages)
+	}
+}
+
 func TestClaudeCodeImagesAreReferencedThenRead(t *testing.T) {
 	transcript := `{"type":"user","uuid":"u9","timestamp":"2026-12-08T10:00:00Z","message":{"role":"user","content":[{"type":"text","text":"Look at [Image #1]"},{"type":"image","source":{"type":"base64","media_type":"image/png","data":"iVBORw0K"}}]}}
 `

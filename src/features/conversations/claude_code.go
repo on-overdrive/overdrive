@@ -15,6 +15,10 @@ type claudeLine struct {
 	Timestamp   string `json:"timestamp"`
 	IsSidechain bool   `json:"isSidechain"`
 	IsMeta      bool   `json:"isMeta"`
+	// IsCompactSummary marks the summary Claude Code writes when it compacts
+	// the conversation, which its own view hides too.
+	IsCompactSummary          bool `json:"isCompactSummary"`
+	IsVisibleInTranscriptOnly bool `json:"isVisibleInTranscriptOnly"`
 	// Operation and Content describe a change of the queue of messages
 	// sent while the agent works.
 	Operation  string          `json:"operation"`
@@ -57,12 +61,13 @@ var claudeCommand = regexp.MustCompile(`(?s)<command-name>(.*?)</command-name>(?
 var claudeHiddenPrefixes = []string{"<local-command-", "<system-reminder>", "<command-message>", "Caveat:"}
 
 // readClaudeCode turns a Claude Code transcript into messages. Subagent
-// conversations, kept in the same file, are left out.
+// conversations, kept in the same file, and the summaries of compactions are
+// left out.
 func readClaudeCode(reader io.Reader) ([]Message, error) {
 	builder := newBuilder()
 	err := eachLine(reader, func(raw []byte) {
 		var line claudeLine
-		if json.Unmarshal(raw, &line) != nil || line.IsSidechain || line.IsMeta {
+		if json.Unmarshal(raw, &line) != nil || line.IsSidechain || line.IsMeta || line.IsCompactSummary || line.IsVisibleInTranscriptOnly {
 			return
 		}
 		if readClaudeQueue(builder, line) || line.Message == nil {
