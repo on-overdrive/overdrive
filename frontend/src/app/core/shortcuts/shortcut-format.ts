@@ -30,10 +30,14 @@ export function matchesShortcut(event: KeyboardEvent, shortcut: string): boolean
   const parts = shortcut.split('+');
   const key = parts[parts.length - 1].toLowerCase();
   const wantsMod = parts.includes('Mod');
-  const modPressed = onMacOS() ? event.metaKey : event.ctrlKey;
+  const wantsControl = parts.includes('Control');
+  // Control is its own key on macOS only; elsewhere it is the Mod key.
+  const modifiersMatch = onMacOS()
+    ? event.metaKey === wantsMod && event.ctrlKey === wantsControl
+    : event.ctrlKey === (wantsMod || wantsControl);
   return (
     event.key.toLowerCase() === key &&
-    modPressed === wantsMod &&
+    modifiersMatch &&
     event.shiftKey === parts.includes('Shift') &&
     event.altKey === parts.includes('Alt')
   );

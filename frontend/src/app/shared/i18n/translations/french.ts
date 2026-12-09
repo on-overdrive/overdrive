@@ -1230,4 +1230,6 @@ export const FRENCH: Record<string, string> = {
   'The agent replaces its conversation with a summary, which frees its context. Details of the earlier exchanges may be lost.':
     'L’agent remplace sa conversation par un résumé, ce qui libère son contexte. Des détails des échanges précédents peuvent se perdre.',
   Compact: 'Compacter',
+  'Next open tab': 'Onglet ouvert suivant',
+  'Previous open tab': 'Onglet ouvert précédent',
 };

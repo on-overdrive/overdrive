@@ -14,12 +14,15 @@ import { TasksStore } from '@core/workspace/tasks-store';
 import { TaskStatus } from '@backend/domain';
 import { AgentStatusesStore } from '@core/workspace/agent-statuses-store';
 import { panesOf } from '@features/layout/layout-operations';
+import { activeTab } from '@features/layout/tab-operations';
 import { LayoutsStore } from '@features/layout/layouts-store';
 import { issueKeyOf } from '@features/tasks/branch-naming';
 import { BranchGroupsStore } from '@core/workspace/branch-groups-store';
 import { EditorsStore } from '@core/workspace/editors-store';
 import { onMacOS } from '@core/runtime/desktop-host';
 import { I18nStore } from '@shared/i18n/i18n-store';
+import { ProjectFilterStore } from './project-filter-store';
+import { siblingStop, tabStops } from './tab-cycle';
 
 /** How much each agent status needs the user, to pick the agent to show. */
 const ATTENTION_RANK: Partial<Record<TaskStatus, number>> = {
@@ -43,6 +46,7 @@ export class WorkspaceActions {
   private readonly prompts = inject(PromptStore);
   private readonly editors = inject(EditorsStore);
   private readonly i18n = inject(I18nStore);
+  private readonly filters = inject(ProjectFilterStore);
 
   /** Opens a folder in each installed editor, or in the file manager. */
   private openInItems(folder: string): MenuItem[] {
@@ -189,6 +193,29 @@ export class WorkspaceActions {
       this.newWorktree(project);
     } else if (main) {
       this.newAgent(main);
+    }
+  }
+
+  /**
+   * Goes to the next or previous open tab, across the workspaces and the
+   * projects, in the order of the sidebar.
+   */
+  async cycleTabs(offset: number): Promise<void> {
+    const projects = this.filters.listed();
+    const listedProjects = new Set(projects.map((project) => project.id));
+    const tasks = this.tasks.tasks().filter((task) => listedProjects.has(task.projectId));
+    await Promise.all(tasks.map((task) => this.layouts.load(task.id)));
+    const layouts = this.layouts.layouts();
+    const taskId = this.selection.taskId();
+    const current = layouts[taskId];
+    const next = siblingStop(
+      tabStops(projects, tasks, layouts),
+      { taskId, tabId: (current && activeTab(current)?.id) ?? '' },
+      offset,
+    );
+    if (next) {
+      this.selection.select(next.taskId);
+      this.layouts.selectTab(next.taskId, next.tabId);
     }
   }
 

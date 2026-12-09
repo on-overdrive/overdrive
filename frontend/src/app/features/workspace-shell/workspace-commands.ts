@@ -243,6 +243,20 @@ export class WorkspaceCommands {
         run: () => this.tasks.selectSibling(-1),
       },
       {
+        identifier: 'tab.next',
+        title: 'Next open tab',
+        group: 'Tasks',
+        shortcut: 'Control+Tab',
+        run: () => void this.actions.cycleTabs(1),
+      },
+      {
+        identifier: 'tab.previous',
+        title: 'Previous open tab',
+        group: 'Tasks',
+        shortcut: 'Control+Shift+Tab',
+        run: () => void this.actions.cycleTabs(-1),
+      },
+      {
         identifier: 'task.resume',
         title: 'Resume the agent',
         group: 'Agent',
