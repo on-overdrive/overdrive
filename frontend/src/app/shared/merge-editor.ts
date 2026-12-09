@@ -25,6 +25,16 @@ export interface LineAnnotation {
   tone: string;
 }
 
+/**
+ * An element the page shows inside the editor, under a line of one side,
+ * such as the composer of a comment: it scrolls with the code.
+ */
+export interface InlineSlot {
+  side: ReviewSide;
+  line: number;
+  element: HTMLElement;
+}
+
 /** Lines the user picked to comment on, and their text. */
 export interface ChosenLines {
   side: ReviewSide;
@@ -72,6 +82,7 @@ export class MergeEditor {
   readonly base = input.required<string>();
   readonly current = input.required<string>();
   readonly annotations = input<LineAnnotation[]>([]);
+  readonly inlineSlot = input<InlineSlot | undefined>(undefined);
   readonly revealed = input<RevealedLine>();
   /** Grows with the file, for a page that scrolls, rather than scrolling itself. */
   readonly fit = input(false);
@@ -107,6 +118,7 @@ export class MergeEditor {
       untracked(() => this.editor())?.setDocuments(base, current);
     });
     effect(() => this.editor()?.setAnnotations(this.annotations()));
+    effect(() => this.editor()?.setInlineSlot(this.inlineSlot()));
     effect(() => {
       const revealed = this.revealed();
       if (revealed) {

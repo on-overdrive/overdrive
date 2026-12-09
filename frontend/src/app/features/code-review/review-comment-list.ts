@@ -1,17 +1,15 @@
 import { Component, inject } from '@angular/core';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { IconButton } from '@shared/icon-button';
-import { CommentComposer } from './comment-composer';
 import { ReviewCommentsStore } from './review-comments-store';
 import { ReviewFilesStore } from './review-files-store';
 import type { ReviewComment } from './review-message';
 
-/** The comments waiting to be sent, with the composer of the next one. */
+/** The comments waiting to be sent; they are written under their lines. */
 @Component({
   selector: 'app-review-comment-list',
-  imports: [TranslatePipe, IconButton, CommentComposer],
+  imports: [TranslatePipe, IconButton],
   template: `
-    <app-comment-composer />
     <div class="comments">
       @for (comment of store.comments(); track comment.identifier) {
         <article>
@@ -28,9 +26,7 @@ import type { ReviewComment } from './review-message';
           />
         </article>
       } @empty {
-        @if (!store.draft()) {
-          <p class="note">{{ 'Click a line number in the editor to comment on it.' | t }}</p>
-        }
+        <p class="note">{{ 'Click a line number in the editor to comment on it.' | t }}</p>
       }
     </div>
   `,

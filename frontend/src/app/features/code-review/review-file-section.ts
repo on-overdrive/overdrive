@@ -8,11 +8,18 @@ import {
   inject,
   input,
   signal,
+  viewChild,
 } from '@angular/core';
 import { EmptyState } from '@shared/empty-state';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
-import { MergeEditor, type ChosenLines, type LineAnnotation } from '@shared/merge-editor';
+import {
+  MergeEditor,
+  type ChosenLines,
+  type InlineSlot,
+  type LineAnnotation,
+} from '@shared/merge-editor';
+import { CommentComposer } from './comment-composer';
 import { ReviewCommentsStore } from './review-comments-store';
 import { ReviewFilesStore } from './review-files-store';
 import { SEVERITY_LABELS } from './review-looks';
@@ -32,7 +39,7 @@ const ESTIMATED_CONTEXT_LINES = 10;
  */
 @Component({
   selector: 'app-review-file-section',
-  imports: [TranslatePipe, MergeEditor, EmptyState],
+  imports: [TranslatePipe, MergeEditor, EmptyState, CommentComposer],
   host: {
     '[class.continuous]': 'continuous()',
     '[class.selected]': 'continuous() && files.selectedPath() === path()',
@@ -87,6 +94,7 @@ const ESTIMATED_CONTEXT_LINES = 10;
         [base]="versions.base"
         [current]="files.currentOf(path())"
         [annotations]="annotations()"
+        [inlineSlot]="inlineSlot()"
         [revealed]="revealed()"
         [fit]="continuous()"
         [searchRequest]="searchRequest()"
@@ -96,6 +104,10 @@ const ESTIMATED_CONTEXT_LINES = 10;
       />
     } @else {
       <div class="placeholder" [style.height.px]="continuous() ? estimatedHeight() : null"></div>
+    }
+    <!-- Drawn here, then shown by the editor under the lines it is about. -->
+    @if (draftHere()) {
+      <app-comment-composer #composer class="inline" />
     }
   `,
   styleUrl: './review-file-section.css',
@@ -131,6 +143,17 @@ export class ReviewFileSection {
     const change = this.change();
     const lines = (change?.additions ?? 0) + (change?.deletions ?? 0) + ESTIMATED_CONTEXT_LINES;
     return Math.min(lines, ESTIMATED_MAXIMUM_LINES) * ESTIMATED_LINE_HEIGHT;
+  });
+
+  /** Whether the comment being written is about this file. */
+  protected readonly draftHere = computed(() => this.comments.draft()?.path === this.path());
+  private readonly composer = viewChild('composer', { read: ElementRef });
+  protected readonly inlineSlot = computed<InlineSlot | undefined>(() => {
+    const draft = this.comments.draft();
+    const element = this.composer()?.nativeElement;
+    return draft && element && draft.path === this.path()
+      ? { side: draft.lines.side, line: draft.lines.end, element }
+      : undefined;
   });
 
   protected readonly annotations = computed<LineAnnotation[]>(() => {

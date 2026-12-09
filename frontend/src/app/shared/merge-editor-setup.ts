@@ -27,6 +27,7 @@ import {
 import {
   Decoration,
   EditorView,
+  ViewPlugin,
   WidgetType,
   drawSelection,
   highlightActiveLine,
@@ -36,7 +37,7 @@ import {
 } from '@codemirror/view';
 import { tags } from '@lezer/highlight';
 import { HIGHLIGHT_STYLE } from './code-editor-setup';
-import type { LineAnnotation, ChosenLines, ReviewSide } from './merge-editor';
+import type { LineAnnotation, ChosenLines, InlineSlot, ReviewSide } from './merge-editor';
 
 /** Lines kept around a change when the unchanged ones fold away. */
 const UNCHANGED_MARGIN = 4;
@@ -95,6 +96,14 @@ const MERGE_THEME = EditorView.theme({
     background: 'var(--color-diff-hunk)',
     color: 'var(--color-text-muted)',
     fontSize: 'var(--text-xs)',
+  },
+  /* As wide as the visible code, not the longest line, and held in view
+     while the code scrolls sideways. */
+  '.cm-inlineSlot': {
+    position: 'sticky',
+    left: 'var(--inline-slot-left, 0)',
+    boxSizing: 'border-box',
+    width: 'var(--inline-slot-width, 100%)',
   },
   '.cm-annotatedLine': {
     boxShadow: 'inset 3px 0 0 var(--color-accent)',
@@ -199,6 +208,79 @@ class AnnotationWidget extends WidgetType {
   }
 }
 
+/** The element the page shows under a line, or none. */
+const setInlineSlot = StateEffect.define<InlineSlot | undefined>();
+
+class InlineSlotWidget extends WidgetType {
+  constructor(private readonly element: HTMLElement) {
+    super();
+  }
+
+  override eq(other: InlineSlotWidget): boolean {
+    return other.element === this.element;
+  }
+
+  override toDOM(): HTMLElement {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'cm-inlineSlot';
+    wrapper.append(this.element);
+    return wrapper;
+  }
+
+  /** The element handles its own keys and clicks, not the editor. */
+  override ignoreEvent(): boolean {
+    return true;
+  }
+}
+
+/** Measures the visible width of the code, beside the line numbers, for the slot. */
+const inlineSlotGeometry = ViewPlugin.define((view) => {
+  const measure = (): void =>
+    view.requestMeasure({
+      read: () => {
+        const gutters = view.dom.querySelector<HTMLElement>('.cm-gutters')?.offsetWidth ?? 0;
+        return { left: gutters, width: Math.max(0, view.scrollDOM.clientWidth - gutters) };
+      },
+      write: ({ left, width }) => {
+        view.dom.style.setProperty('--inline-slot-left', `${left}px`);
+        view.dom.style.setProperty('--inline-slot-width', `${width}px`);
+      },
+    });
+  measure();
+  return {
+    update: (update) => {
+      if (update.geometryChanged) {
+        measure();
+      }
+    },
+  };
+});
+
+const inlineSlotField = StateField.define<DecorationSet>({
+  create: () => Decoration.none,
+  update(decorations, transaction) {
+    let updated = decorations.map(transaction.changes);
+    for (const effect of transaction.effects) {
+      if (effect.is(setInlineSlot)) {
+        const slot = effect.value;
+        const document = transaction.state.doc;
+        updated = slot
+          ? Decoration.set([
+              Decoration.widget({
+                widget: new InlineSlotWidget(slot.element),
+                block: true,
+                // After the notes of the line, as a reply comes after them.
+                side: 2,
+              }).range(document.line(Math.min(Math.max(slot.line, 1), document.lines)).to),
+            ])
+          : Decoration.none;
+      }
+    }
+    return updated;
+  },
+  provide: (field) => EditorView.decorations.from(field),
+});
+
 const annotationField = StateField.define<DecorationSet>({
   create: () => Decoration.none,
   update(decorations, transaction) {
@@ -232,6 +314,8 @@ export interface MountedMergeEditor {
   /** Replaces the texts, keeping the scroll, when the file changed on disk. */
   setDocuments(base: string, current: string): void;
   setAnnotations(annotations: LineAnnotation[]): void;
+  /** Shows an element under a line, or takes it away. */
+  setInlineSlot(slot: InlineSlot | undefined): void;
   /** Opens the search of the worktree side. */
   openSearch(): void;
   reveal(side: ReviewSide, line: number): void;
@@ -271,6 +355,8 @@ export function mountMergeEditor(
     search({ top: true }),
     languageCompartment.of([]),
     annotationField,
+    inlineSlotField,
+    inlineSlotGeometry,
     MERGE_THEME,
   ];
   const view = new MergeView({
@@ -338,6 +424,12 @@ export function mountMergeEditor(
           annotations.filter((annotation) => annotation.side === 'current'),
         ),
       });
+    },
+    setInlineSlot(slot) {
+      view.a.dispatch({ effects: setInlineSlot.of(slot?.side === 'base' ? slot : undefined) });
+      view.b.dispatch({ effects: setInlineSlot.of(slot?.side === 'current' ? slot : undefined) });
+      // Moved into the editor, the element lost the focus it asked for.
+      slot?.element.querySelector<HTMLElement>('[autofocus]')?.focus();
     },
     reveal(side, line) {
       const editor = side === 'base' ? view.a : view.b;

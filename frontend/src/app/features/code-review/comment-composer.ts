@@ -52,6 +52,13 @@ import { ReviewCommentsStore, type CommentDraft } from './review-comments-store'
     :host(.hidden) {
       display: none;
     }
+    /* Under a line of the editor, set in from the gutter like the notes. */
+    :host(.inline) {
+      padding: var(--space-3) var(--space-4);
+      border-bottom: none;
+      font-family: var(--font-sans);
+      white-space: normal;
+    }
     .card {
       display: flex;
       flex-direction: column;
