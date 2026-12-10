@@ -29,6 +29,11 @@ export const BabysitterChanged = "babysitter:changed";
 export const BuildFinished = "build:finished";
 
 /**
+ * Name of the custom event "chat:files-dropped".
+ */
+export const ChatFilesDropped = "chat:files-dropped";
+
+/**
  * Name of the custom event "diff:changed".
  */
 export const DiffChanged = "diff:changed";

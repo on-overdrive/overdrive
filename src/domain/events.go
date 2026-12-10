@@ -16,6 +16,7 @@ const (
 	EventThemesChanged            = "themes:changed"
 	EventNotificationOpened       = "notification:opened"
 	EventTerminalFilesDropped     = "terminal:files-dropped"
+	EventChatFilesDropped         = "chat:files-dropped"
 	EventNotificationSound        = "notification:sound"
 	EventUsageChanged             = "usage:changed"
 	EventProjectAdded             = "project:added"
@@ -168,7 +169,8 @@ type TerminalProgramChangedEvent struct {
 	ProviderIdentifier string `json:"providerIdentifier"`
 }
 
-// TerminalFilesDroppedEvent tells that the user dropped files on a terminal.
+// TerminalFilesDroppedEvent tells that the user dropped files on a terminal,
+// or on the chat of the agent it runs.
 type TerminalFilesDroppedEvent struct {
 	TerminalID string   `json:"terminalId"`
 	Paths      []string `json:"paths"`

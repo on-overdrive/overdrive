@@ -591,7 +591,8 @@ export interface TerminalExitedEvent {
 }
 
 /**
- * TerminalFilesDroppedEvent tells that the user dropped files on a terminal.
+ * TerminalFilesDroppedEvent tells that the user dropped files on a terminal,
+ * or on the chat of the agent it runs.
  */
 export interface TerminalFilesDroppedEvent {
     "terminalId": string;
