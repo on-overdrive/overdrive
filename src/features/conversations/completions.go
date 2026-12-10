@@ -103,6 +103,67 @@ func withFolders(paths []string) []string {
 	return entries
 }
 
+// maximumFolderEntries bounds the entries a folder offers to mention.
+const maximumFolderEntries = 5000
+
+// FolderEntries returns the files and folders of a folder, for mentioning
+// a file outside the worktree: the folder is written as in the message,
+// relative to the worktree as in "../", from the home folder as in "~/", or
+// absolute, with forward slashes. Folders end with a slash. A folder that
+// does not exist, as one being typed, has no entries.
+func (service *Service) FolderEntries(taskID string, folder string) ([]string, error) {
+	worktree, err := service.worktrees.WorktreePath(taskID)
+	if err != nil {
+		return nil, err
+	}
+	path := service.resolveFolder(worktree, folder)
+	if path == "" {
+		return []string{}, nil
+	}
+	entries, err := os.ReadDir(path)
+	if err != nil {
+		return []string{}, nil
+	}
+	names := []string{}
+	for _, entry := range entries {
+		name := entry.Name()
+		isFolder := entry.IsDir()
+		if entry.Type()&fs.ModeSymlink != 0 {
+			if information, err := os.Stat(filepath.Join(path, name)); err == nil {
+				isFolder = information.IsDir()
+			}
+		}
+		if isFolder {
+			name += "/"
+		}
+		names = append(names, name)
+		if len(names) == maximumFolderEntries {
+			break
+		}
+	}
+	sort.Strings(names)
+	return names, nil
+}
+
+// resolveFolder turns a folder written in a message into a path, empty when
+// it is relative and there is no worktree to start from.
+func (service *Service) resolveFolder(worktree string, folder string) string {
+	native := filepath.FromSlash(folder)
+	switch {
+	case folder == "~" || strings.HasPrefix(folder, "~/"):
+		if service.homeDirectory == "" {
+			return ""
+		}
+		return filepath.Join(service.homeDirectory, filepath.FromSlash(strings.TrimPrefix(folder, "~")))
+	case filepath.IsAbs(native) || strings.HasPrefix(folder, "/"):
+		return native
+	case worktree == "":
+		return ""
+	default:
+		return filepath.Join(worktree, native)
+	}
+}
+
 // Commands returns the slash commands the agent of a task accepts: its own,
 // then the custom commands and skills of the project and of the user.
 func (service *Service) Commands(taskID string, providerIdentifier string) ([]Command, error) {

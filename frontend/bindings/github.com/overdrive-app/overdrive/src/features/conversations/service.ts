@@ -64,6 +64,17 @@ export function Files(taskID: string): $CancellablePromise<string[] | null> {
 }
 
 /**
+ * FolderEntries returns the files and folders of a folder, for mentioning
+ * a file outside the worktree: the folder is written as in the message,
+ * relative to the worktree as in "../", from the home folder as in "~/", or
+ * absolute, with forward slashes. Folders end with a slash. A folder that
+ * does not exist, as one being typed, has no entries.
+ */
+export function FolderEntries(taskID: string, folder: string): $CancellablePromise<string[] | null> {
+    return $Call.ByID(3865131800, taskID, folder);
+}
+
+/**
  * Image returns an image the user sent to the agent of a terminal, as a data
  * URL, from the reference of its part.
  */

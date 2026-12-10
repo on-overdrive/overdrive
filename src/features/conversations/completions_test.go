@@ -96,3 +96,39 @@ func TestCommandsOfCodexIncludeItsPrompts(t *testing.T) {
 		t.Fatalf("last = %+v", last)
 	}
 }
+
+func TestFolderEntriesReachOutsideTheWorktree(t *testing.T) {
+	parent, home := t.TempDir(), t.TempDir()
+	worktree := filepath.Join(parent, "project")
+	write(t, filepath.Join(worktree, "main.go"), "package main")
+	write(t, filepath.Join(parent, "shared", "notes.md"), "notes")
+	write(t, filepath.Join(parent, "readme.txt"), "read me")
+	write(t, filepath.Join(home, "documents", "plan.md"), "plan")
+
+	service := NewService(fakeSessions{}, fakeTranscripts{}, &recordingTerminal{}, fakeWorktrees{"task": worktree}, nil)
+	service.homeDirectory = home
+	for _, test := range []struct {
+		folder string
+		want   []string
+	}{
+		{"../", []string{"project/", "readme.txt", "shared/"}},
+		{"../shared/", []string{"notes.md"}},
+		{"~/", []string{"documents/"}},
+		{"~/documents/", []string{"plan.md"}},
+		{filepath.ToSlash(parent) + "/shared/", []string{"notes.md"}},
+		{"../missing/", []string{}},
+	} {
+		entries, err := service.FolderEntries("task", test.folder)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !reflect.DeepEqual(entries, test.want) {
+			t.Errorf("%s: entries = %q, want %q", test.folder, entries, test.want)
+		}
+	}
+
+	withoutWorktree := NewService(fakeSessions{}, fakeTranscripts{}, &recordingTerminal{}, fakeWorktrees{}, nil)
+	if entries, _ := withoutWorktree.FolderEntries("task", "../"); len(entries) != 0 {
+		t.Fatalf("a relative folder was read without a worktree: %q", entries)
+	}
+}

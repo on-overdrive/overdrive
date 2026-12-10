@@ -135,3 +135,49 @@ export function opensInTerminal(message: string, commands: readonly Command[]): 
     match !== null && commands.some((command) => command.name === match[1] && command.interactive)
   );
 }
+
+/** A query that names a file outside the worktree: split into its folder and the name being typed. */
+export interface OutsideQuery {
+  /** The folder as written, ending with a slash, such as "../" or "~/notes/". */
+  folder: string;
+  name: string;
+}
+
+/**
+ * Whether a file query leaves the worktree, as one that goes up with "..",
+ * starts at the home folder with "~" or is absolute, and if so its folder.
+ * Backslashes count as slashes, for paths written on Windows.
+ */
+export function outsideQuery(query: string): OutsideQuery | undefined {
+  const path = query.replace(/\\/g, '/');
+  const outside =
+    path === '..' ||
+    path.startsWith('../') ||
+    path === '~' ||
+    path.startsWith('~/') ||
+    path.startsWith('/') ||
+    /^[A-Za-z]:\//.test(path);
+  if (!outside) {
+    return undefined;
+  }
+  const slash = path.lastIndexOf('/');
+  return { folder: path.slice(0, slash + 1), name: path.slice(slash + 1) };
+}
+
+/**
+ * The entries of a folder that match the name being typed: those starting
+ * with it first, then those holding it. Hidden entries show once the name
+ * starts with a dot. Typing ".." offers the folder above.
+ */
+export function rankEntries(entries: readonly string[], name: string, limit: number): string[] {
+  const wanted = name.toLowerCase();
+  if (wanted === '..') {
+    return ['../'];
+  }
+  const visible = entries.filter((entry) => wanted.startsWith('.') || !entry.startsWith('.'));
+  const starting = visible.filter((entry) => entry.toLowerCase().startsWith(wanted));
+  const holding = visible.filter(
+    (entry) => !entry.toLowerCase().startsWith(wanted) && entry.toLowerCase().includes(wanted),
+  );
+  return [...(wanted === '' ? ['../'] : []), ...starting, ...holding].slice(0, limit);
+}

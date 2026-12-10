@@ -5,7 +5,9 @@ import {
   findTrigger,
   folderOf,
   opensInTerminal,
+  outsideQuery,
   rankCommands,
+  rankEntries,
   rankFiles,
 } from './completion';
 
@@ -104,5 +106,42 @@ describe('opensInTerminal', () => {
     expect(opensInTerminal('/model opus', commands)).toBe(false);
     expect(opensInTerminal('/compact', commands)).toBe(false);
     expect(opensInTerminal('resume', commands)).toBe(false);
+  });
+});
+
+describe('outsideQuery', () => {
+  it('splits a query that leaves the worktree into its folder and name', () => {
+    expect(outsideQuery('..')).toEqual({ folder: '', name: '..' });
+    expect(outsideQuery('../')).toEqual({ folder: '../', name: '' });
+    expect(outsideQuery('../../sha')).toEqual({ folder: '../../', name: 'sha' });
+    expect(outsideQuery('~/Doc')).toEqual({ folder: '~/', name: 'Doc' });
+    expect(outsideQuery('/Users/me/')).toEqual({ folder: '/Users/me/', name: '' });
+    expect(outsideQuery('C:\\Users\\me')).toEqual({ folder: 'C:/Users/', name: 'me' });
+  });
+
+  it('leaves the queries inside the worktree alone', () => {
+    expect(outsideQuery('src/app')).toBeUndefined();
+    expect(outsideQuery('.github/')).toBeUndefined();
+    expect(outsideQuery('')).toBeUndefined();
+  });
+});
+
+describe('rankEntries', () => {
+  const entries = ['.git/', 'notes.md', 'project/', 'shared/', 'my-project.txt'];
+
+  it('offers the folder above first, and hides hidden entries', () => {
+    expect(rankEntries(entries, '', 10)).toEqual([
+      '../',
+      'notes.md',
+      'project/',
+      'shared/',
+      'my-project.txt',
+    ]);
+    expect(rankEntries(entries, '..', 10)).toEqual(['../']);
+    expect(rankEntries(entries, '.g', 10)).toEqual(['.git/']);
+  });
+
+  it('puts the entries that start with the name first', () => {
+    expect(rankEntries(entries, 'proj', 10)).toEqual(['project/', 'my-project.txt']);
   });
 });

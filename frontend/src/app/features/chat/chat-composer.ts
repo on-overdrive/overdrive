@@ -17,6 +17,8 @@ import { Service as ConversationsService, type Command } from '@backend/features
 import { Service as TerminalsService } from '@backend/features/terminals';
 import { encodeBase64 } from '@core/runtime/base64';
 import { inDesktopHost, onWindows } from '@core/runtime/desktop-host';
+import { onRuntimeEvent } from '@core/runtime/runtime-events';
+import type { TerminalFilesDroppedEvent } from '@backend/domain';
 import { Dialogs } from '@wailsio/runtime';
 import { DictationStore } from '@core/dictation/dictation-store';
 import { PanelsStore } from '@core/workspace/panels-store';
@@ -33,7 +35,9 @@ import {
   findTrigger,
   folderOf,
   opensInTerminal,
+  outsideQuery,
   rankCommands,
+  rankEntries,
   rankFiles,
   type CompletionTrigger,
 } from './completion';
@@ -52,6 +56,12 @@ const MAXIMUM_DICTATION_SECONDS = 300;
 
 /** How long the files of the worktree are reused for @ completion. */
 const FILES_LIFETIME_MILLISECONDS = 20_000;
+
+/** How many completions show at most. */
+const SUGGESTION_LIMIT = 50;
+
+/** The suggestion that goes up to the folder above. */
+const PARENT_FOLDER = '../';
 
 /**
  * The card the user writes to the agent in: the text, then a toolbar to
@@ -76,7 +86,14 @@ const FILES_LIFETIME_MILLISECONDS = 20_000;
     @if (previewed(); as previewed) {
       <app-image-preview [source]="previewed" (closed)="this.previewed.set('')" />
     }
-    <div class="card" [class.disabled]="disabled()" (click)="field.focus()">
+    <!-- Files dropped here come back from the backend with their paths. -->
+    <div
+      class="card"
+      data-file-drop-target
+      [attr.data-chat-terminal-id]="terminalId()"
+      [class.disabled]="disabled()"
+      (click)="field.focus()"
+    >
       @if (attachments().length > 0) {
         <div class="attachments" (click)="$event.stopPropagation()">
           @for (attachment of attachments(); track attachment.preview) {
@@ -208,6 +225,11 @@ const FILES_LIFETIME_MILLISECONDS = 20_000;
     }
     .card:focus-within {
       border-color: var(--color-border-strong);
+    }
+    .card.file-drop-target-active {
+      border-color: var(--color-accent);
+      border-style: dashed;
+      background: color-mix(in srgb, var(--color-accent) 6%, var(--color-surface));
     }
     .card.disabled {
       opacity: 0.7;
@@ -414,6 +436,8 @@ export class ChatComposer {
   /** The commands and files read, with the task and agent they are of. */
   private commands: { of: string; list: Command[] } | undefined;
   private files: { of: string; list: string[]; readAt: number } | undefined;
+  /** The entries of the folders outside the worktree, by task and folder. */
+  private readonly folders = new Map<string, { list: string[]; readAt: number }>();
 
   constructor() {
     void this.dictationStore.refresh();
@@ -422,7 +446,16 @@ export class ChatComposer {
       const key = `${this.taskId()}/${this.terminalId()}`;
       untracked(() => this.switchDraft(key));
     });
+    const stopListening = onRuntimeEvent<TerminalFilesDroppedEvent>(
+      'chat:files-dropped',
+      (event) => {
+        if (event.terminalId === this.terminalId() && !this.disabled()) {
+          this.mentionPaths(event.paths ?? []);
+        }
+      },
+    );
     inject(DestroyRef).onDestroy(() => {
+      stopListening();
       this.keepDraft();
       clearInterval(this.recordingTimer);
       void this.recorder.cancel();
@@ -583,7 +616,7 @@ export class ChatComposer {
       this.active.set(0);
     }
     this.suggestions.set(this.suggestionsFor(trigger));
-    void this.load(trigger.kind);
+    void this.load(trigger);
   }
 
   protected closeSuggestions(): void {
@@ -620,7 +653,7 @@ export class ChatComposer {
       return rankCommands(
         this.commands?.of === `${this.taskId()}:${this.provider()}` ? this.commands.list : [],
         trigger.query,
-        50,
+        SUGGESTION_LIMIT,
       ).map((command) => ({
         key: command.name,
         icon: command.source === 'skill' ? 'sparkle' : 'terminal',
@@ -631,29 +664,54 @@ export class ChatComposer {
         continues: false,
       }));
     }
-    return rankFiles(
+    const outside = outsideQuery(trigger.query);
+    if (outside) {
+      const entries = this.folders.get(this.folderKey(outside.folder))?.list ?? [];
+      return rankEntries(entries, outside.name, SUGGESTION_LIMIT).map((entry) =>
+        this.fileSuggestion(outside.folder + entry, entry, outside.folder),
+      );
+    }
+    const files = rankFiles(
       this.files?.of === this.taskId() ? this.files.list : [],
       trigger.query,
-      50,
-    ).map((path) => {
-      const folder = path.endsWith('/');
-      const mention = fileMention(path, '');
-      return {
-        key: path,
-        icon: folder ? 'folder' : 'file',
-        label: baseName(path),
-        detail: folderOf(path),
-        hint: '',
-        insert: mention,
-        // Inside a folder, the completion goes on with its files.
-        continues: folder && !mention.startsWith('@"'),
-      };
-    });
+      SUGGESTION_LIMIT,
+    );
+    // At the top of the worktree, the folder above shows the way out of it.
+    const paths = trigger.query === '' ? [PARENT_FOLDER, ...files] : files;
+    return paths.map((path) => this.fileSuggestion(path, baseName(path), folderOf(path)));
   }
 
-  /** Reads the commands once, and the files again when they may have changed. */
-  private async load(kind: CompletionTrigger['kind']): Promise<void> {
+  private fileSuggestion(path: string, label: string, detail: string): Suggestion {
+    const folder = path.endsWith('/');
+    const mention = fileMention(path, '');
+    return {
+      key: path,
+      icon: folder ? 'folder' : 'file',
+      label,
+      detail,
+      hint: '',
+      insert: mention,
+      // Inside a folder, the completion goes on with its files.
+      continues: folder && !mention.startsWith('@"'),
+    };
+  }
+
+  private folderKey(folder: string): string {
+    return `${this.taskId()}:${folder}`;
+  }
+
+  /**
+   * Reads the commands once, and the files, or the entries of a folder
+   * outside the worktree, again when they may have changed.
+   */
+  private async load(trigger: CompletionTrigger): Promise<void> {
+    const kind = trigger.kind;
     const commandsOf = `${this.taskId()}:${this.provider()}`;
+    const outside = kind === 'file' ? outsideQuery(trigger.query) : undefined;
+    if (outside) {
+      await this.loadFolder(outside.folder);
+      return;
+    }
     const stale =
       kind === 'command'
         ? this.commands?.of !== commandsOf
@@ -683,9 +741,37 @@ export class ChatComposer {
     } finally {
       this.loading.set(false);
     }
+    this.refreshSuggestions();
+  }
+
+  /** Reads the entries of a folder outside the worktree, such as "../". */
+  private async loadFolder(folder: string): Promise<void> {
+    const key = this.folderKey(folder);
+    const cached = this.folders.get(key);
+    const stale = !cached || Date.now() - cached.readAt > FILES_LIFETIME_MILLISECONDS;
+    // Typing ".." names no folder yet: it only offers the one above.
+    if (folder === '' || !stale || this.loading()) {
+      return;
+    }
+    this.loading.set(true);
+    let list: string[] = [];
+    try {
+      list = (await ConversationsService.FolderEntries(this.taskId(), folder)) ?? [];
+    } catch (error) {
+      this.toasts.showFailure(error);
+    } finally {
+      this.loading.set(false);
+    }
+    this.folders.set(key, { list, readAt: Date.now() });
+    this.refreshSuggestions();
+  }
+
+  /** Shows the suggestions of what is typed now, which may need another list. */
+  private refreshSuggestions(): void {
     const trigger = this.trigger();
-    if (trigger?.kind === kind) {
+    if (trigger) {
       this.suggestions.set(this.suggestionsFor(trigger));
+      void this.load(trigger);
     }
   }
 
@@ -778,6 +864,25 @@ export class ChatComposer {
     this.fitHeight();
   }
 
+  /** Puts a message that could not be sent back in the field, before what was written since. */
+  restore(message: string): void {
+    const field = this.field().nativeElement;
+    field.value = field.value.trim() === '' ? message : `${message}\n${field.value}`;
+    this.text.set(field.value);
+    this.fitHeight();
+    field.focus();
+  }
+
+  /** Inserts an @ mention of each file or folder where the cursor is. */
+  private mentionPaths(paths: readonly string[]): void {
+    const mentioned = paths.filter(Boolean);
+    if (mentioned.length > 0) {
+      this.insertAtCursor(
+        mentioned.map((path) => fileMention(path, this.worktreePath())).join(' '),
+      );
+    }
+  }
+
   /** Inserts an @ mention of each chosen file where the cursor is. */
   protected async mentionFiles(): Promise<void> {
     try {
@@ -789,11 +894,7 @@ export class ChatComposer {
         Directory: this.worktreePath() || undefined,
         ButtonText: 'Mention',
       });
-      const paths = (Array.isArray(chosen) ? chosen : [chosen]).filter(Boolean);
-      if (paths.length === 0) {
-        return;
-      }
-      this.insertAtCursor(paths.map((path) => fileMention(path, this.worktreePath())).join(' '));
+      this.mentionPaths(Array.isArray(chosen) ? chosen : [chosen]);
     } catch (error) {
       this.toasts.showFailure(error);
     }
