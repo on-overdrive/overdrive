@@ -1,6 +1,5 @@
 :host {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3) var(--space-4);
 }
@@ -9,8 +8,8 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
+  flex: 0 1 auto;
   min-width: 0;
-  max-width: 100%;
   padding: var(--space-1) var(--space-2);
   margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-2));
   border: none;
@@ -31,14 +30,15 @@
   white-space: nowrap;
 }
 
+/* What the remote says takes the room left, never pushing the actions to another line. */
 .upstream {
-  flex: 1;
+  flex: 1 1 0;
   min-width: 0;
   color: var(--color-text-subtle);
   font-size: var(--text-xs);
 }
 
-/* Fetch, pull and push stay together, at the end of the line or under it. */
+/* Fetch, pull and push stay together, at the end of the line. */
 .actions {
   display: flex;
   flex: none;

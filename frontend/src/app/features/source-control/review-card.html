@@ -46,9 +46,16 @@
         (cancelled)="composing.set(false)"
       />
     } @else {
-      <button type="button" class="button small" (click)="composing.set(true)">
-        <app-icon name="pullRequest" [size]="14" /> {{ 'Open a pull request' | t }}
-      </button>
+      <div class="row">
+        <app-icon name="pullRequest" [size]="16" class="muted" />
+        <span class="text">
+          <span class="title">{{ 'No pull request yet' | t }}</span>
+          <span class="meta">{{ 'Open one to have the branch reviewed' | t }}</span>
+        </span>
+        <button type="button" class="button small" (click)="composing.set(true)">
+          {{ 'Open a pull request' | t }}
+        </button>
+      </div>
     }
   }
   @if (canBabysit()) {
