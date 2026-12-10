@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"sort"
 	"strings"
 	"time"
 
@@ -59,7 +60,19 @@ func fetchPermission(raw json.RawMessage) (Permission, string, error) {
 	if err != nil {
 		return "", "", err
 	}
-	return Permission(networkPermissionPrefix + origin), request.Method + " " + request.URL, nil
+	detail := request.Method + " " + request.URL
+	names := make([]string, 0, len(request.Headers))
+	for name := range request.Headers {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	for _, name := range names {
+		detail += "\n" + name + ": " + detailPart(request.Headers[name])
+	}
+	if request.Body != "" {
+		detail += "\n\n" + detailPart(request.Body)
+	}
+	return Permission(networkPermissionPrefix + origin), detail, nil
 }
 
 func fetch(ctx context.Context, _ *Service, _ loadedPlugin, raw json.RawMessage) (any, error) {

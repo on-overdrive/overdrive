@@ -85,7 +85,10 @@ func (service *Service) call(ctx context.Context, pluginIdentifier string, metho
 // mayRunCode tells that the plugin has code the user allowed to run: its
 // main script or its panels.
 func (service *Service) mayRunCode(plugin loadedPlugin) bool {
-	saved, _ := service.loadDecisions()
+	saved, _, err := service.loadDecisions()
+	if err != nil {
+		return false
+	}
 	background, _ := saved.access(plugin.manifest.Identifier, PermissionBackground)
 	panels, _ := saved.access(plugin.manifest.Identifier, PermissionPanels)
 	return (plugin.manifest.Main != "" && background == AccessAllow) ||
@@ -120,8 +123,10 @@ func taskCreationPermission(raw json.RawMessage) (Permission, string, error) {
 	if err != nil {
 		return "", "", err
 	}
-	if strings.TrimSpace(request.ProjectID) == "" || strings.TrimSpace(request.Prompt) == "" {
-		return "", "", fmt.Errorf("a task needs a projectId and a prompt")
+	if strings.TrimSpace(request.ProjectID) == "" || strings.TrimSpace(request.Prompt) == "" ||
+		strings.TrimSpace(request.ProviderIdentifier) == "" {
+		// Checked before asking, so that the user never allows a call that fails.
+		return "", "", fmt.Errorf("a task needs a projectId, a providerIdentifier and a prompt")
 	}
 	detail := request.Prompt
 	if request.Title != "" {

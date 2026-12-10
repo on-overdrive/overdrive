@@ -46,9 +46,15 @@ export class PluginFrame {
   private readonly host = inject(PluginHost);
   private readonly sanitizer = inject(DomSanitizer);
 
+  /**
+   * The address alone, so that a new source object with the same address,
+   * as every change of the plugins brings, does not reload the frame.
+   */
+  private readonly url = computed(() => this.source().url);
+
   /** The address comes from the backend and points at the plugin files it serves. */
   protected readonly address = computed(() =>
-    this.sanitizer.bypassSecurityTrustResourceUrl(this.source().url),
+    this.sanitizer.bypassSecurityTrustResourceUrl(this.url()),
   );
 
   constructor() {

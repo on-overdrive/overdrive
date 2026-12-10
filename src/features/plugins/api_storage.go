@@ -47,6 +47,23 @@ func (service *Service) saveStorage(pluginIdentifier string, values map[string]j
 	return service.settings.Set(storageSettingKeyPrefix+pluginIdentifier, string(encoded))
 }
 
+// forgetPlugin removes the decisions and the storage of a plugin.
+func (service *Service) forgetPlugin(identifier string) error {
+	service.mutex.Lock()
+	saved, _, err := service.loadDecisions()
+	if err == nil {
+		saved.forget(identifier)
+		err = service.saveDecisions(saved)
+	}
+	service.mutex.Unlock()
+	if err != nil {
+		return err
+	}
+	service.storageMutex.Lock()
+	defer service.storageMutex.Unlock()
+	return service.saveStorage(identifier, map[string]json.RawMessage{})
+}
+
 func readStorageKey(raw json.RawMessage) (string, error) {
 	parameters, err := decodeParameters[storageKey](raw)
 	if err != nil {

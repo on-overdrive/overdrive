@@ -1165,9 +1165,9 @@ export const CHINESE: Record<string, string> = {
     '添加可更改窗口任何部分并加载远程字体或图片的样式表。',
   'Add status bar items': '添加状态栏项目',
   'Adds buttons to the status bar.': '向状态栏添加按钮。',
-  'Add and run commands': '添加并运行命令',
-  'Adds commands to the palette and runs the commands of the application.':
-    '向命令面板添加命令并运行应用程序的命令。',
+  'Add commands': '添加命令',
+  'Adds commands to the palette, with a shortcut that needs Mod or Control.':
+    '向命令面板添加命令，快捷键须包含 Mod 或 Control。',
   'Show panels': '显示面板',
   'Shows its own pages in the side panel, in a sandbox.': '在侧边面板的沙盒中显示其自己的页面。',
   'Run in the background': '在后台运行',

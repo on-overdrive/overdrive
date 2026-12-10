@@ -35,8 +35,8 @@ const DESCRIPTIONS: Record<Permission, Omit<PermissionDescription, 'parameters'>
     description: 'Adds buttons to the status bar.',
   },
   [Permission.PermissionCommands]: {
-    title: 'Add and run commands',
-    description: 'Adds commands to the palette and runs the commands of the application.',
+    title: 'Add commands',
+    description: 'Adds commands to the palette, with a shortcut that needs Mod or Control.',
   },
   [Permission.PermissionPanels]: {
     title: 'Show panels',

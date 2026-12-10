@@ -207,26 +207,35 @@ func (service *Service) SetEnabled(identifier string, enabled bool) ([]Descripti
 // then reloads the plugins. Only the permissions the plugin needs can be
 // decided.
 func (service *Service) SetPermissions(identifier string, accesses map[Permission]Access) ([]Description, error) {
-	service.mutex.Lock()
-	plugin, found := service.plugins[identifier]
-	service.mutex.Unlock()
-	if !found {
-		return nil, failures.New(failures.KindNotFound, "no plugin "+identifier+" is installed")
-	}
-	saved, _ := service.loadDecisions()
-	for permission, access := range accesses {
-		if !slices.Contains(plugin.required, permission) {
-			return nil, failures.New(failures.KindInvalidInput, plugin.manifest.Name+" does not ask for "+string(permission))
-		}
-		if err := validAccess(permission, access); err != nil {
-			return nil, failures.Wrap(failures.KindInvalidInput, err.Error(), err)
-		}
-		saved.set(identifier, permission, access)
-	}
-	if err := service.saveDecisions(saved); err != nil {
+	if err := service.recordPermissions(identifier, accesses); err != nil {
 		return nil, err
 	}
 	return service.Reload(), nil
+}
+
+// recordPermissions saves decisions under the mutex, so that a decision
+// taken at call time cannot be lost between the read and the save.
+func (service *Service) recordPermissions(identifier string, accesses map[Permission]Access) error {
+	service.mutex.Lock()
+	defer service.mutex.Unlock()
+	plugin, found := service.plugins[identifier]
+	if !found {
+		return failures.New(failures.KindNotFound, "no plugin "+identifier+" is installed")
+	}
+	saved, _, err := service.loadDecisions()
+	if err != nil {
+		return err
+	}
+	for permission, access := range accesses {
+		if !slices.Contains(plugin.required, permission) {
+			return failures.New(failures.KindInvalidInput, plugin.manifest.Name+" does not ask for "+string(permission))
+		}
+		if err := validAccess(permission, access); err != nil {
+			return failures.Wrap(failures.KindInvalidInput, err.Error(), err)
+		}
+		saved.set(identifier, permission, access)
+	}
+	return service.saveDecisions(saved)
 }
 
 // Reload reads every plugin folder again and applies the contributions of
@@ -244,7 +253,13 @@ func (service *Service) Reload() []Description {
 	service.plugins = map[string]loadedPlugin{}
 
 	disabled := service.disabledPlugins()
-	saved, decided := service.loadDecisions()
+	saved, decided, err := service.loadDecisions()
+	readable := err == nil
+	if !readable {
+		// Without the decisions, everything stays denied for this load, and
+		// nothing is saved over them.
+		decided = true
+	}
 	entries, _ := os.ReadDir(service.directory)
 	for _, entry := range entries {
 		// Dot folders are hidden ones and plugins still being installed.
@@ -303,7 +318,7 @@ func (service *Service) Reload() []Description {
 		}
 		service.descriptions = append(service.descriptions, description)
 	}
-	if !decided {
+	if readable && !decided {
 		_ = service.saveDecisions(saved)
 	}
 

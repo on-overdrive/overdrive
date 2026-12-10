@@ -81,7 +81,13 @@ func processPermission(raw json.RawMessage) (Permission, string, error) {
 	for _, argument := range request.Arguments {
 		words = append(words, quoteArgument(argument))
 	}
-	return PermissionProcessRun, strings.Join(words, " ") + "\nin " + request.Directory, nil
+	detail := strings.Join(words, " ") + "\nin " + request.Directory
+	if request.Input != "" {
+		// What the command reads matters as much as the command: sh reads a
+		// whole script from it.
+		detail += "\nwith this input:\n" + detailPart(request.Input)
+	}
+	return PermissionProcessRun, detail, nil
 }
 
 // quoteArgument writes an argument the way a shell reads it back, for the

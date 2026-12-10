@@ -30,6 +30,18 @@ const (
 	PermissionProcessRun      Permission = "process.run"
 )
 
+// maximumDetailPart bounds each part of what a call shows the user when it
+// asks, such as the input of a command or the body of a request.
+const maximumDetailPart = 2000
+
+// detailPart shortens a part of a call shown to the user, saying so.
+func detailPart(text string) string {
+	if runes := []rune(text); len(runes) > maximumDetailPart {
+		return string(runes[:maximumDetailPart]) + fmt.Sprintf("\n… (%d more characters)", len(runes)-maximumDetailPart)
+	}
+	return text
+}
+
 // networkPermissionPrefix starts the permission reaching an origin.
 const networkPermissionPrefix = "network:"
 

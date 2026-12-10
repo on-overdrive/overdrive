@@ -1212,9 +1212,9 @@ export const SPANISH: Record<string, string> = {
     'Añade hojas de estilo que pueden cambiar cualquier parte de la ventana y cargar fuentes o imágenes remotas.',
   'Add status bar items': 'Añadir elementos a la barra de estado',
   'Adds buttons to the status bar.': 'Añade botones a la barra de estado.',
-  'Add and run commands': 'Añadir y ejecutar comandos',
-  'Adds commands to the palette and runs the commands of the application.':
-    'Añade comandos a la paleta y ejecuta los comandos de la aplicación.',
+  'Add commands': 'Añadir comandos',
+  'Adds commands to the palette, with a shortcut that needs Mod or Control.':
+    'Añade comandos a la paleta, con un atajo que requiere Mod o Control.',
   'Show panels': 'Mostrar paneles',
   'Shows its own pages in the side panel, in a sandbox.':
     'Muestra sus propias páginas en el panel lateral, en un entorno aislado.',

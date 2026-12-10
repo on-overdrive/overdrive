@@ -117,6 +117,11 @@ func (service *Service) Uninstall(identifier string) ([]Description, error) {
 	if err := os.RemoveAll(description.Directory); err != nil {
 		return nil, fmt.Errorf("deleting %s: %w", description.Directory, err)
 	}
+	// Another plugin installed later under the same identifier starts with
+	// no permission and no stored value.
+	if err := service.forgetPlugin(identifier); err != nil {
+		return nil, err
+	}
 	return service.Reload(), nil
 }
 

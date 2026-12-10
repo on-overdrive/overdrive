@@ -80,7 +80,7 @@ An action, in `statusBarItems` or `commands`, has:
 | `command`             | The identifier of a command of the application, such as `settings.open`, `task.new` or `ports.open`, the ones the command palette lists. |
 | `tooltip`             | Optional text shown on hover.                                                                                                            |
 | `icon`                | Optional icon of the application, such as `external`, `github` or `settings`.                                                            |
-| `shortcut`            | Optional default shortcut of a command, such as `Mod+Alt+N`.                                                                             |
+| `shortcut`            | Optional default shortcut of a command, such as `Mod+Alt+N`. It needs `Mod` or `Control`, and cannot take a shortcut of the application. |
 
 An action has either a `url` or a `command`, not both. In a version 2 plugin
 with a `main` script, an action with neither is handled by the code of the
@@ -103,7 +103,7 @@ applied; a denied call fails with the kind `denied`.
 | `contextProfiles`     | `contextProfiles` | medium | add context profiles                                                  |
 | `interface.styles`    | `stylesheets`     | medium | restyle the window                                                    |
 | `interface.statusBar` | `statusBarItems`  | low    | add status bar items                                                  |
-| `interface.commands`  | `commands`        | low    | add commands and run the commands of the application                  |
+| `interface.commands`  | `commands`        | low    | add commands to the palette                                           |
 | `interface.panels`    | `panels`          | low    | show its panels                                                       |
 | `background`          | `main`            | low    | run its main script                                                   |
 | `notifications`       |                   | low    | show messages at the bottom of the window                             |
@@ -147,12 +147,12 @@ receive the theme of the application as custom properties, such as
 | `overdrive.storage.get(key)`, `set(key, value)`, `delete(key)`, `keys()`                       |                       | values kept for the plugin, 1 MiB in all                           |
 | `overdrive.statusBar.set(identifier, { title, tooltip, icon, onClick })`, `remove(identifier)` | `interface.statusBar` |                                                                    |
 | `overdrive.commands.register(identifier, handler, { title, icon, shortcut })`                  | `interface.commands`  | without a title, handles a command of the manifest                 |
-| `overdrive.commands.unregister(identifier)`, `run(identifier)`                                 | `interface.commands`  | `run` runs a command of the application, not of a plugin           |
+| `overdrive.commands.unregister(identifier)`                                                    | `interface.commands`  |                                                                    |
 | `overdrive.panels.open(identifier)`                                                            | `interface.panels`    | shows a panel of the plugin                                        |
 | `overdrive.notifications.show(message, { tone })`                                              | `notifications`       | `tone` is `information`, `success` or `error`                      |
 | `overdrive.projects.list()`                                                                    | `projects.read`       | the projects                                                       |
 | `overdrive.tasks.list()`, `selected()`                                                         | `tasks.read`          | the tasks, the task on screen                                      |
-| `overdrive.tasks.create({ projectId, prompt, title, providerIdentifier })`                     | `tasks.create`        | the task, whose agent starts on the prompt                         |
+| `overdrive.tasks.create({ projectId, providerIdentifier, prompt, title })`                     | `tasks.create`        | the task, whose agent starts on the prompt; `title` is optional    |
 | `overdrive.process.run(command, arguments, { directory, input, timeoutSeconds })`              | `process.run`         | `{ exitCode, standardOutput, standardError, truncated, timedOut }` |
 | `overdrive.network.fetch(url, { method, headers, body })`                                      | `network:<origin>`    | `{ status, headers, body }`; redirects stay on the origin          |
 

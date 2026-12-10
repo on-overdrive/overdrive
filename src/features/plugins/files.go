@@ -25,6 +25,24 @@ const SDKPath = "/plugin-sdk/overdrive.js"
 // plugin; the @ keeps it apart from the files of the plugin.
 const backgroundPageName = "@overdrive/background.html"
 
+// servedContentTypes are the types of the files pages need, written out:
+// on Windows the registry may map .js to text/plain, which nosniff refuses.
+var servedContentTypes = map[string]string{
+	".html":  "text/html; charset=utf-8",
+	".js":    "text/javascript; charset=utf-8",
+	".css":   "text/css; charset=utf-8",
+	".json":  "application/json",
+	".svg":   "image/svg+xml",
+	".png":   "image/png",
+	".jpg":   "image/jpeg",
+	".jpeg":  "image/jpeg",
+	".gif":   "image/gif",
+	".webp":  "image/webp",
+	".woff":  "font/woff",
+	".woff2": "font/woff2",
+	".ttf":   "font/ttf",
+}
+
 // sdkScript is the API of plugin code: it talks to the application with
 // messages to the parent window, the only way out of the sandbox.
 //
@@ -171,7 +189,10 @@ func readServedFile(directory string, relativePath string) ([]byte, error) {
 
 // serve writes a file to a sandboxed frame.
 func (service *Service) serve(writer http.ResponseWriter, request *http.Request, name string, content []byte) {
-	contentType := mime.TypeByExtension(path.Ext(name))
+	contentType, known := servedContentTypes[strings.ToLower(path.Ext(name))]
+	if !known {
+		contentType = mime.TypeByExtension(path.Ext(name))
+	}
 	if contentType == "" {
 		contentType = "application/octet-stream"
 	}

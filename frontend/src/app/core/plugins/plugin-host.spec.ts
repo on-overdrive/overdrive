@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Permission, type UserInterface } from '@backend/features/plugins';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { CommandRegistry } from '@core/shortcuts/command-registry';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { PluginHost } from './plugin-host';
 import { PluginInterfaceStore, type PluginFrameSource } from './plugin-interface-store';
@@ -110,16 +111,56 @@ describe('PluginHost', () => {
     });
   });
 
-  it('does not let a plugin run the commands of plugins', async () => {
+  it('offers no way to run the commands of the application', async () => {
     const host = TestBed.inject(PluginHost);
     TestBed.inject(PluginInterfaceStore).interfaces.set([
       pluginInterface([Permission.PermissionCommands]),
     ]);
+    const run = vi.spyOn(TestBed.inject(CommandRegistry), 'run');
+    // Unknown here, the method goes to the backend, which has none either.
+    vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('no backend'));
     host.attach(element, SOURCE);
 
-    call(element.contentWindow, 'commands.run', { identifier: 'plugin.other.secret' });
+    call(element.contentWindow, 'commands.run', { identifier: 'project.run' });
     await settle();
-    expect(results()[0]['error']).toMatchObject({ kind: 'denied' });
+    expect(run).not.toHaveBeenCalled();
+  });
+
+  it('keeps the shortcuts of plugins away from plain typing', async () => {
+    const host = TestBed.inject(PluginHost);
+    const store = TestBed.inject(PluginInterfaceStore);
+    const registry = TestBed.inject(CommandRegistry);
+    registry.register({
+      identifier: 'palette.open',
+      title: 'Palette',
+      group: 'Application',
+      shortcut: 'Mod+K',
+      run: () => undefined,
+    });
+    store.interfaces.set([pluginInterface([Permission.PermissionCommands])]);
+    host.attach(element, SOURCE);
+
+    for (const [identifier, shortcut] of [
+      ['letter', 'a'],
+      ['option', 'Alt+a'],
+      ['taken', 'Mod+K'],
+      ['fine', 'Mod+Alt+P'],
+    ]) {
+      call(element.contentWindow, 'commands.register', { identifier, title: identifier, shortcut });
+    }
+    await settle();
+    const shortcuts = Object.fromEntries(
+      registry
+        .commands()
+        .filter((command) => command.identifier.startsWith('plugin.'))
+        .map((command) => [command.title, command.shortcut]),
+    );
+    expect(shortcuts).toEqual({
+      letter: undefined,
+      option: undefined,
+      taken: undefined,
+      fine: 'Mod+Alt+P',
+    });
   });
 
   it('forgets what the background script added once it stops', async () => {

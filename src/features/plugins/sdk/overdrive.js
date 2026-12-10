@@ -225,10 +225,6 @@
         commandHandlers.delete(identifier);
         return call("commands.unregister", { identifier: identifier });
       },
-      /** Runs a command of the application, such as 'settings.open'. */
-      run: function (identifier) {
-        return call("commands.run", { identifier: identifier });
-      },
     }),
     panels: Object.freeze({
       open: function (identifier) {

@@ -1343,9 +1343,9 @@ export const FRENCH: Record<string, string> = {
     'Ajoute des feuilles de style qui peuvent modifier toute la fenêtre et charger des polices ou des images distantes.',
   'Add status bar items': 'Ajouter des éléments à la barre d’état',
   'Adds buttons to the status bar.': 'Ajoute des boutons à la barre d’état.',
-  'Add and run commands': 'Ajouter et exécuter des commandes',
-  'Adds commands to the palette and runs the commands of the application.':
-    'Ajoute des commandes à la palette et exécute les commandes de l’application.',
+  'Add commands': 'Ajouter des commandes',
+  'Adds commands to the palette, with a shortcut that needs Mod or Control.':
+    'Ajoute des commandes à la palette, avec un raccourci qui demande Mod ou Contrôle.',
   'Show panels': 'Afficher des panneaux',
   'Shows its own pages in the side panel, in a sandbox.':
     'Affiche ses propres pages dans le panneau latéral, dans un bac à sable.',

@@ -140,7 +140,10 @@ func (service *Service) authorize(ctx context.Context, plugin loadedPlugin, perm
 	if !slices.Contains(plugin.required, permission) {
 		return failures.New(failures.KindDenied, plugin.manifest.Name+" did not ask for "+string(permission)+" in its manifest")
 	}
-	saved, _ := service.loadDecisions()
+	saved, _, err := service.loadDecisions()
+	if err != nil {
+		return err
+	}
 	access, _ := saved.access(identifier, permission)
 	switch access {
 	case AccessAllow:
@@ -161,7 +164,10 @@ func (service *Service) authorize(ctx context.Context, plugin loadedPlugin, perm
 	case DecisionAlways:
 		service.mutex.Lock()
 		defer service.mutex.Unlock()
-		saved, _ := service.loadDecisions()
+		saved, _, err := service.loadDecisions()
+		if err != nil {
+			return err
+		}
 		saved.set(identifier, permission, AccessAllow)
 		if err := service.saveDecisions(saved); err != nil {
 			return err

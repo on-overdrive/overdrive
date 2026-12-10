@@ -17,6 +17,9 @@ export const PLUGIN_COMMAND_PREFIX = 'plugin.';
 /** Prefix of the side panel tabs showing a panel of a plugin. */
 export const PLUGIN_PANEL_TAB_PREFIX = 'plugin:';
 
+/** The modifiers one of which a plugin shortcut needs. */
+const PLUGIN_SHORTCUT_MODIFIERS: ReadonlySet<string> = new Set(['Mod', 'Control']);
+
 /** Attribute marking the style elements a plugin added to the document. */
 const PLUGIN_STYLE_ATTRIBUTE = 'data-plugin';
 
@@ -201,7 +204,7 @@ export class PluginInterfaceStore {
           title: action.title,
           group: plugin.pluginName,
           icon: iconOf(action.icon),
-          shortcut: action.shortcut || undefined,
+          shortcut: this.pluginShortcut(action.shortcut),
           run: () => this.run(plugin.pluginIdentifier, action),
         })),
       ),
@@ -210,11 +213,34 @@ export class PluginInterfaceStore {
         title: command.title,
         group: this.pluginName(command.pluginIdentifier),
         icon: iconOf(command.icon),
-        shortcut: command.shortcut || undefined,
+        shortcut: this.pluginShortcut(command.shortcut),
         run: () =>
           this.sendEvent(command.pluginIdentifier, 'command', { identifier: command.identifier }),
       })),
     );
+  }
+
+  /**
+   * The shortcut a plugin asks for, when it cannot swallow typing: it needs
+   * Mod or Control, so that a plugin cannot read the keys typed in a terminal
+   * or the chat, and it cannot take a shortcut of the application.
+   */
+  private pluginShortcut(shortcut: string | undefined): string | undefined {
+    if (!shortcut) {
+      return undefined;
+    }
+    const parts = shortcut.split('+');
+    if (parts.length < 2 || !parts.some((part) => PLUGIN_SHORTCUT_MODIFIERS.has(part))) {
+      return undefined;
+    }
+    const taken = this.commands
+      .commands()
+      .some(
+        (command) =>
+          !command.identifier.startsWith(PLUGIN_COMMAND_PREFIX) &&
+          command.shortcut?.toLowerCase() === shortcut.toLowerCase(),
+      );
+    return taken ? undefined : shortcut;
   }
 
   /**

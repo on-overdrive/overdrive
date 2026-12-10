@@ -3,12 +3,10 @@ import { Permission, Service as PluginsService } from '@backend/features/plugins
 import { ToastStore, type Toast } from '@core/notifications/toast-store';
 import { readFailure } from '@core/runtime/failure';
 import { onRuntimeEvent } from '@core/runtime/runtime-events';
-import { CommandRegistry } from '@core/shortcuts/command-registry';
 import { ThemeStore } from '@core/theme/theme-store';
 import { PanelsStore, type SidePanelTab } from '@core/workspace/panels-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import {
-  PLUGIN_COMMAND_PREFIX,
   PLUGIN_PANEL_TAB_PREFIX,
   PluginInterfaceStore,
   type PluginFrameSource,
@@ -65,7 +63,6 @@ class PluginCallFailure extends Error {
 export class PluginHost {
   private readonly interfaceStore = inject(PluginInterfaceStore);
   private readonly toasts = inject(ToastStore);
-  private readonly commands = inject(CommandRegistry);
   private readonly panels = inject(PanelsStore);
   private readonly tasks = inject(TasksStore);
   private readonly theme = inject(ThemeStore);
@@ -119,16 +116,6 @@ export class PluginHost {
           frame.source.pluginIdentifier,
           identifierOf(parameters),
         ),
-    },
-    'commands.run': {
-      permission: Permission.PermissionCommands,
-      run: (_frame, parameters) => {
-        const identifier = identifierOf(parameters);
-        if (identifier.startsWith(PLUGIN_COMMAND_PREFIX)) {
-          throw new PluginCallFailure('A plugin cannot run the commands of plugins.', 'denied');
-        }
-        this.commands.run(identifier);
-      },
     },
     'panels.open': {
       permission: Permission.PermissionPanels,

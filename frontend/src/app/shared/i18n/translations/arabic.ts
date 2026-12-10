@@ -1184,9 +1184,9 @@ export const ARABIC: Record<string, string> = {
     'يضيف أوراق أنماط يمكنها تغيير أي جزء من النافذة وتحميل خطوط أو صور بعيدة.',
   'Add status bar items': 'إضافة عناصر إلى شريط الحالة',
   'Adds buttons to the status bar.': 'يضيف أزرارًا إلى شريط الحالة.',
-  'Add and run commands': 'إضافة الأوامر وتشغيلها',
-  'Adds commands to the palette and runs the commands of the application.':
-    'يضيف أوامر إلى لوحة الأوامر ويشغّل أوامر التطبيق.',
+  'Add commands': 'إضافة أوامر',
+  'Adds commands to the palette, with a shortcut that needs Mod or Control.':
+    'يضيف أوامر إلى لوحة الأوامر، باختصار يتطلب Mod أو Control.',
   'Show panels': 'عرض لوحات',
   'Shows its own pages in the side panel, in a sandbox.':
     'يعرض صفحاته الخاصة في اللوحة الجانبية، داخل بيئة معزولة.',

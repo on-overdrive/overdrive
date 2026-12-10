@@ -27,17 +27,26 @@ type PermissionState struct {
 }
 
 // loadDecisions reads the decisions; found is false when none was ever
-// saved, before plugins asked for permissions.
-func (service *Service) loadDecisions() (decisions, bool) {
+// saved, before plugins asked for permissions. A failed read is an error, so
+// that no caller takes it for an empty store and saves over the decisions.
+func (service *Service) loadDecisions() (decisions, bool, error) {
 	value, found, err := service.settings.Get(permissionsSettingKey)
-	if err != nil || !found {
-		return decisions{}, false
+	if err != nil {
+		return decisions{}, false, fmt.Errorf("reading the plugin permissions: %w", err)
+	}
+	if !found {
+		return decisions{}, false, nil
 	}
 	loaded := decisions{}
 	if err := json.Unmarshal([]byte(value), &loaded); err != nil {
-		return decisions{}, true
+		return decisions{}, true, fmt.Errorf("parsing the plugin permissions: %w", err)
 	}
-	return loaded, true
+	return loaded, true, nil
+}
+
+// forget removes what the user decided for a plugin.
+func (saved decisions) forget(pluginIdentifier string) {
+	delete(saved, pluginIdentifier)
 }
 
 func (service *Service) saveDecisions(saved decisions) error {
