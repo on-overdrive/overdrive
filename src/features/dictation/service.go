@@ -44,9 +44,10 @@ type Service struct {
 	findExecutable func() string
 	// modelAddress returns where a model downloads from; replaced in tests.
 	modelAddress func(identifier string) string
-	// findBrew finds Homebrew; buildAddress is the Windows build. Replaced in tests.
-	findBrew     func() string
-	buildAddress string
+	// findBrew finds Homebrew; releasesAddress lists whisper.cpp's releases,
+	// where the Windows build is found. Replaced in tests.
+	findBrew        func() string
+	releasesAddress string
 
 	mutex    sync.Mutex
 	download *DownloadProgress
@@ -57,11 +58,11 @@ type Service struct {
 // NewService returns the dictation service, keeping models in directory.
 func NewService(directory string, publisher *eventbus.Bus) *Service {
 	service := &Service{
-		directory:    directory,
-		publisher:    publisher,
-		client:       &http.Client{},
-		modelAddress: func(identifier string) string { return fmt.Sprintf(modelAddress, identifier) },
-		buildAddress: windowsBuildAddress,
+		directory:       directory,
+		publisher:       publisher,
+		client:          &http.Client{},
+		modelAddress:    func(identifier string) string { return fmt.Sprintf(modelAddress, identifier) },
+		releasesAddress: releasesAddress,
 		findBrew: func() string {
 			path, _ := executablelookup.Find("brew")
 			return path

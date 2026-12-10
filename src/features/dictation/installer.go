@@ -4,6 +4,7 @@ import (
 	"archive/zip"
 	"bytes"
 	"context"
+	"encoding/json"
 	"fmt"
 	"io"
 	"net/http"
@@ -34,8 +35,19 @@ const InstallProgressEvent = "dictation:install-progress"
 // a few dependencies.
 const installTimeout = 15 * time.Minute
 
-// windowsBuildAddress is the official build of whisper.cpp for Windows.
-const windowsBuildAddress = "https://github.com/ggml-org/whisper.cpp/releases/latest/download/whisper-bin-x64.zip"
+// releasesAddress lists the releases of whisper.cpp, newest first. The
+// tagged versions carry no files: the Windows builds hang on the pre-releases
+// the project's continuous integration publishes, so "latest" answers 404.
+const releasesAddress = "https://api.github.com/repos/ggml-org/whisper.cpp/releases?per_page=30"
+
+// Names of the official Windows builds, by processor.
+const (
+	windowsBuildX64   = "whisper-bin-x64.zip"
+	windowsBuildARM64 = "whisper-bin-win-cpu-arm64.zip"
+)
+
+// maximumReleasesSize bounds the list of releases.
+const maximumReleasesSize = 16 * 1024 * 1024
 
 // maximumBuildSize bounds the downloaded build.
 const maximumBuildSize = 200 * 1024 * 1024
@@ -108,7 +120,11 @@ func (service *Service) installWithHomebrew(ctx context.Context) error {
 // downloadBuild fetches the official Windows build and keeps its programs
 // and libraries, flattened, in the application's folder.
 func (service *Service) downloadBuild(ctx context.Context) error {
-	request, err := http.NewRequestWithContext(ctx, http.MethodGet, service.buildAddress, nil)
+	address, err := service.findBuildAddress(ctx, windowsBuildName(runtime.GOARCH))
+	if err != nil {
+		return err
+	}
+	request, err := http.NewRequestWithContext(ctx, http.MethodGet, address, nil)
 	if err != nil {
 		return err
 	}
@@ -128,6 +144,56 @@ func (service *Service) downloadBuild(ctx context.Context) error {
 		return fmt.Errorf("could not download whisper.cpp: the archive is too large")
 	}
 	return extractBuild(archive, service.programDirectory())
+}
+
+// release is the part of a GitHub release the installer reads.
+type release struct {
+	Draft  bool `json:"draft"`
+	Assets []struct {
+		Name    string `json:"name"`
+		Address string `json:"browser_download_url"`
+	} `json:"assets"`
+}
+
+// windowsBuildName names the build that runs on the given processor.
+func windowsBuildName(architecture string) string {
+	if architecture == "arm64" {
+		return windowsBuildARM64
+	}
+	return windowsBuildX64
+}
+
+// findBuildAddress returns where the newest release that carries the named
+// build downloads it from.
+func (service *Service) findBuildAddress(ctx context.Context, name string) (string, error) {
+	request, err := http.NewRequestWithContext(ctx, http.MethodGet, service.releasesAddress, nil)
+	if err != nil {
+		return "", err
+	}
+	request.Header.Set("Accept", "application/vnd.github+json")
+	response, err := service.client.Do(request)
+	if err != nil {
+		return "", fmt.Errorf("could not list the releases of whisper.cpp: %w", err)
+	}
+	defer response.Body.Close()
+	if response.StatusCode != http.StatusOK {
+		return "", fmt.Errorf("could not list the releases of whisper.cpp: the server answered %s", response.Status)
+	}
+	var releases []release
+	if err := json.NewDecoder(io.LimitReader(response.Body, maximumReleasesSize)).Decode(&releases); err != nil {
+		return "", fmt.Errorf("could not read the releases of whisper.cpp: %w", err)
+	}
+	for _, candidate := range releases {
+		if candidate.Draft {
+			continue
+		}
+		for _, asset := range candidate.Assets {
+			if asset.Name == name && asset.Address != "" {
+				return asset.Address, nil
+			}
+		}
+	}
+	return "", fmt.Errorf("no recent release of whisper.cpp carries %s", name)
 }
 
 func extractBuild(archive []byte, directory string) error {
