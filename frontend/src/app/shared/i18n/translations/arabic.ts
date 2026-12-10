@@ -1075,6 +1075,7 @@ export const ARABIC: Record<string, string> = {
   'Voice dictation needs a model. Download one in Settings → General.':
     'يحتاج الإملاء الصوتي إلى نموذج. نزّل واحدًا من الإعدادات ← عام.',
   'Queued: the agent reads it when it can': 'في الانتظار: سيقرؤها الوكيل حين يستطيع',
+  'Sending…': 'جارٍ الإرسال…',
   'Collapse the sidebar': 'طي الشريط الجانبي',
   'Expand the sidebar': 'توسيع الشريط الجانبي',
   'Toggle the compact sidebar': 'طي الشريط الجانبي أو توسيعه',

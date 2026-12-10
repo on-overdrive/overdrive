@@ -1103,6 +1103,7 @@ export const SPANISH: Record<string, string> = {
   'Voice dictation needs a model. Download one in Settings → General.':
     'El dictado por voz necesita un modelo. Descarga uno en Ajustes → General.',
   'Queued: the agent reads it when it can': 'En cola: el agente lo leerá cuando pueda',
+  'Sending…': 'Enviando…',
   'Collapse the sidebar': 'Contraer la barra lateral',
   'Expand the sidebar': 'Expandir la barra lateral',
   'Toggle the compact sidebar': 'Contraer o expandir la barra lateral',

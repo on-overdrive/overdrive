@@ -1059,6 +1059,7 @@ export const CHINESE: Record<string, string> = {
   'Voice dictation needs a model. Download one in Settings → General.':
     '语音听写需要一个模型。请在 设置 → 通用 中下载。',
   'Queued: the agent reads it when it can': '排队中：智能体空闲时会读取',
+  'Sending…': '发送中…',
   'Collapse the sidebar': '收起侧边栏',
   'Expand the sidebar': '展开侧边栏',
   'Toggle the compact sidebar': '收起或展开侧边栏',

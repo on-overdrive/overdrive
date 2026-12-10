@@ -31,6 +31,7 @@ import { ChatPreferenceStore } from './chat-preference-store';
 import { ChatMessage } from './chat-message';
 import { ChatRequest } from './chat-request';
 import { ChatSubagents } from './chat-subagents';
+import { pendingAsMessage, remainingPending, type PendingMessage } from './pending-messages';
 
 /** How often the transcript is checked while the agent works, and while it rests. */
 const WORKING_POLL_MILLISECONDS = 700;
@@ -39,6 +40,10 @@ const RESTING_POLL_MILLISECONDS = 2500;
 const ATTACH_INTERVAL_MILLISECONDS = 15_000;
 /** How close to the bottom the list counts as following the latest message. */
 const FOLLOW_MARGIN_PIXELS = 80;
+/** How long a sent message shows before the transcript holds it, at most. */
+const PENDING_LIFETIME_MILLISECONDS = 30_000;
+/** How long the chat shows the agent at work after a message, before its status says so. */
+const EXPECTED_WORK_MILLISECONDS = 10_000;
 
 /**
  * The experimental chat of an agent: its transcript drawn as messages, and
@@ -52,7 +57,7 @@ const FOLLOW_MARGIN_PIXELS = 80;
       @if (truncated()) {
         <p class="note">{{ 'Older messages are in the terminal.' | t }}</p>
       }
-      @for (message of messages(); track message.id + $index) {
+      @for (message of shownMessages(); track message.id + $index) {
         <app-chat-message [message]="message" [taskId]="taskId()" [terminalId]="terminalId()" />
       } @empty {
         <p class="note empty">
@@ -62,7 +67,7 @@ const FOLLOW_MARGIN_PIXELS = 80;
       @if (failure()) {
         <p class="note failure">{{ failure() }}</p>
       }
-      @if (working()) {
+      @if (working() || expectingWork()) {
         <p class="working"><span class="dot"></span>{{ 'The agent is working…' | t }}</p>
       }
     </div>
@@ -91,6 +96,7 @@ const FOLLOW_MARGIN_PIXELS = 80;
       }
     </div>
     <app-chat-composer
+      #composer
       [taskId]="taskId()"
       [terminalId]="terminalId()"
       [provider]="provider()"
@@ -217,8 +223,19 @@ export class ChatView {
   );
   private readonly toasts = inject(ToastStore);
   private readonly list = viewChild.required<ElementRef<HTMLElement>>('list');
+  private readonly composer = viewChild.required<ChatComposer>('composer');
 
   protected readonly messages = signal<Message[]>([]);
+  /** The messages sent that the transcript does not hold yet. */
+  private readonly pending = signal<PendingMessage[]>([]);
+  protected readonly shownMessages = computed(() => [
+    ...this.messages(),
+    ...this.pending().map(pendingAsMessage),
+  ]);
+  /** A message was just sent: the agent is shown at work before its status tells. */
+  protected readonly expectingWork = signal(false);
+  private expectingWorkTimer: ReturnType<typeof setTimeout> | undefined;
+  private pendingCount = 0;
   /** The questions and permission requests the agent waits on. */
   protected readonly requests = signal<AgentRequest[]>([]);
   protected readonly truncated = signal(false);
@@ -248,6 +265,8 @@ export class ChatView {
       untracked(() => {
         this.revision = '';
         this.following = true;
+        this.pending.set([]);
+        this.stopExpectingWork();
         void this.poll();
       });
     });
@@ -279,7 +298,16 @@ export class ChatView {
         this.requests.set([]);
       });
     });
-    inject(DestroyRef).onDestroy(() => clearTimeout(this.timer));
+    // The agent's own status takes over once it tells the turn started.
+    effect(() => {
+      if (this.working() || this.waiting() || !this.running()) {
+        untracked(() => this.stopExpectingWork());
+      }
+    });
+    inject(DestroyRef).onDestroy(() => {
+      clearTimeout(this.timer);
+      clearTimeout(this.expectingWorkTimer);
+    });
   }
 
   protected trackScroll(): void {
@@ -287,14 +315,64 @@ export class ChatView {
     this.following = list.scrollHeight - list.scrollTop - list.clientHeight < FOLLOW_MARGIN_PIXELS;
   }
 
+  /**
+   * Shows the message at once, then types it into the agent's terminal; the
+   * transcript replaces it once the agent wrote it there.
+   */
   protected async send(text: string): Promise<void> {
     this.following = true;
+    const terminalId = this.terminalId();
+    const entry: PendingMessage = {
+      id: `pending-${++this.pendingCount}`,
+      text,
+      command: text.startsWith('/'),
+      revision: this.revision,
+      sentAt: Date.now(),
+    };
+    this.pending.update((pending) => [...pending, entry]);
+    if (!entry.command) {
+      this.startExpectingWork();
+    }
+    this.scrollToEndIfFollowing();
     try {
-      await ConversationsService.Send(this.taskId(), this.terminalId(), text);
+      await ConversationsService.Send(this.taskId(), terminalId, text);
       this.schedule(0);
     } catch (error) {
+      if (terminalId === this.terminalId()) {
+        this.pending.update((pending) => pending.filter((current) => current !== entry));
+        this.stopExpectingWork();
+        this.composer().restore(text);
+      }
       this.toasts.showFailure(error);
     }
+  }
+
+  private startExpectingWork(): void {
+    clearTimeout(this.expectingWorkTimer);
+    this.expectingWork.set(true);
+    this.expectingWorkTimer = setTimeout(
+      () => this.expectingWork.set(false),
+      EXPECTED_WORK_MILLISECONDS,
+    );
+  }
+
+  private stopExpectingWork(): void {
+    clearTimeout(this.expectingWorkTimer);
+    this.expectingWork.set(false);
+  }
+
+  /** Drops the sent messages the transcript now holds, or that waited too long. */
+  private settlePending(previous: readonly Message[], messages: readonly Message[]): void {
+    if (this.pending().length === 0) {
+      return;
+    }
+    const knownIds = new Set(previous.map((message) => message.id));
+    const now = Date.now();
+    this.pending.set(
+      remainingPending(this.pending(), messages, knownIds, this.revision).filter(
+        (entry) => now - entry.sentAt < PENDING_LIFETIME_MILLISECONDS,
+      ),
+    );
   }
 
   protected async interrupt(): Promise<void> {
@@ -355,16 +433,21 @@ export class ChatView {
         return;
       }
       if (conversation.changed) {
+        const previous = this.messages();
         this.revision = conversation.revision;
         this.messages.set(conversation.messages ?? []);
+        this.settlePending(previous, this.messages());
         this.truncated.set(conversation.truncated);
         this.scrollToEndIfFollowing();
+      } else {
+        this.settlePending(this.messages(), []);
       }
       this.loaded.set(true);
     } catch (error) {
       this.failure.set(readFailure(error).message);
     }
-    this.schedule(this.working() ? WORKING_POLL_MILLISECONDS : RESTING_POLL_MILLISECONDS);
+    const busy = this.working() || this.expectingWork() || this.pending().length > 0;
+    this.schedule(busy ? WORKING_POLL_MILLISECONDS : RESTING_POLL_MILLISECONDS);
   }
 
   private schedule(delay: number): void {

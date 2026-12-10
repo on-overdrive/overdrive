@@ -42,6 +42,23 @@ import { extractPastedImages } from './pasted-images';
         <div class="bubble queued">{{ pasted().text }}</div>
         <span class="queued-label">{{ 'Queued: the agent reads it when it can' | t }}</span>
       }
+      @case ('sending') {
+        @if (text().startsWith('/')) {
+          <div class="notice sending"><span class="spinner"></span>{{ text() }}</div>
+        } @else {
+          @if (pasted().names.length > 0) {
+            <div class="images">
+              @for (name of pasted().names; track name) {
+                <app-chat-image [reference]="name" [pasted]="true" />
+              }
+            </div>
+          }
+          @if (pasted().text) {
+            <div class="bubble sending">{{ pasted().text }}</div>
+          }
+          <span class="sending-label"><span class="spinner"></span>{{ 'Sending…' | t }}</span>
+        }
+      }
       @case ('notice') {
         <div class="notice">{{ text() | t }}</div>
       }
@@ -92,6 +109,34 @@ import { extractPastedImages } from './pasted-images';
       margin-top: var(--space-2);
       color: var(--color-text-subtle);
       font-size: var(--text-xs);
+    }
+    .bubble.sending {
+      opacity: 0.65;
+    }
+    .sending-label,
+    .notice.sending {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+    .sending-label {
+      align-self: flex-end;
+      margin-top: var(--space-2);
+      color: var(--color-text-subtle);
+      font-size: var(--text-xs);
+    }
+    .spinner {
+      width: 10px;
+      height: 10px;
+      border: 1.5px solid var(--color-border-strong);
+      border-top-color: var(--color-text-muted);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
     }
     .images {
       display: flex;

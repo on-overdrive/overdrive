@@ -1175,6 +1175,7 @@ export const FRENCH: Record<string, string> = {
   'Voice dictation needs a model. Download one in Settings → General.':
     'La dictée vocale a besoin d’un modèle. Téléchargez-en un dans Réglages → Général.',
   'Queued: the agent reads it when it can': 'En attente : l’agent le lira dès qu’il pourra',
+  'Sending…': 'Envoi…',
   'Collapse the sidebar': 'Réduire la barre latérale',
   'Expand the sidebar': 'Déplier la barre latérale',
   'Toggle the compact sidebar': 'Réduire ou déplier la barre latérale',
