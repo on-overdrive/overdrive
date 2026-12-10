@@ -16,8 +16,8 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
 type SidebarView = 'projects' | 'branches';
 
 const VIEW_OPTIONS: SegmentOption<SidebarView>[] = [
-  { value: 'projects', label: 'Projects' },
-  { value: 'branches', label: 'Branches' },
+  { value: 'projects', label: 'Projects', icon: 'folder' },
+  { value: 'branches', label: 'Branches', icon: 'branch' },
 ];
 const VIEW_STORAGE_KEY = 'overdrive.sidebar-view';
 
