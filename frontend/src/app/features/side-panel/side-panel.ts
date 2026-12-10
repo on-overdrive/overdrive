@@ -7,18 +7,34 @@ import { DiffPanel } from '@features/diff-viewer/diff-panel';
 import { SessionHistory } from '@features/sessions/session-history';
 import { HistoryPanel } from '@features/source-control/history-panel';
 import { SourceControlPanel } from '@features/source-control/source-control-panel';
+import { ContextMenuStore, type MenuItem } from '@core/dialogs/context-menu-store';
+import { IconButton } from '@shared/icon-button';
 import { TabStrip, type TabDefinition } from '@shared/tab-strip';
+import { arrangeTabs } from './side-panel-tabs';
+import { SidePanelTabsStore } from './side-panel-tabs-store';
+
+/** Every tab of the panel, in its first order. */
+const ALL_TABS = ['changes', 'commit', 'graph', 'sessions'];
 
 /** The right column: review, commit, history and sessions of the task. */
 @Component({
   selector: 'app-side-panel',
-  imports: [TabStrip, DiffPanel, SourceControlPanel, HistoryPanel, SessionHistory],
+  imports: [TabStrip, IconButton, DiffPanel, SourceControlPanel, HistoryPanel, SessionHistory],
   template: `
     <app-tab-strip
       [tabs]="tabs()"
       [selected]="panels.sidePanelTab()"
+      [reorderable]="true"
       (selectedChange)="select($event)"
-    />
+      (reordered)="arrangement.reorder($event, allTabs)"
+      (menuRequested)="openMenu($event.event, $event.identifier, false)"
+    >
+      <app-icon-button
+        icon="more"
+        label="Arrange the tabs"
+        (pressed)="openMenu($event, '', true)"
+      />
+    </app-tab-strip>
     <div class="content">
       @switch (panels.sidePanelTab()) {
         @case ('changes') {
@@ -65,7 +81,12 @@ export class SidePanel {
     return task ? (this.projects.find(task.projectId)?.gitRepository ?? false) : false;
   });
 
-  protected readonly tabs = computed<TabDefinition[]>(() => [
+  protected readonly arrangement = inject(SidePanelTabsStore);
+  private readonly contextMenu = inject(ContextMenuStore);
+  protected readonly allTabs = ALL_TABS;
+
+  /** The tabs this task offers, before the user's arrangement. */
+  private readonly availableTabs = computed<TabDefinition[]>(() => [
     ...(this.gitRepository()
       ? [
           {
@@ -86,13 +107,71 @@ export class SidePanel {
     { identifier: 'sessions', label: 'Sessions', icon: 'history' },
   ]);
 
+  protected readonly tabs = computed(() => {
+    const available = this.availableTabs();
+    return arrangeTabs(
+      available.map((tab) => tab.identifier),
+      this.arrangement.arrangement(),
+    ).map((identifier) => available.find((tab) => tab.identifier === identifier)!);
+  });
+
   constructor() {
+    // A tab hidden, or that the task does not offer, gives way to the first one shown.
     effect(() => {
       const tab = this.panels.sidePanelTab();
-      if (!this.gitRepository() && tab !== 'sessions') {
-        this.panels.sidePanelTab.set('sessions');
+      const shown = this.tabs();
+      if (shown.length > 0 && !shown.some((candidate) => candidate.identifier === tab)) {
+        this.panels.sidePanelTab.set(shown[0].identifier as SidePanelTab);
       }
     });
+  }
+
+  /**
+   * The menu to show or hide each tab, and to move the one clicked, at the
+   * pointer or under the button.
+   */
+  protected openMenu(event: MouseEvent, identifier: string, below: boolean): void {
+    const shown = this.tabs().map((tab) => tab.identifier);
+    const index = shown.indexOf(identifier);
+    const moves: MenuItem[] =
+      index < 0
+        ? []
+        : [
+            {
+              label: 'Move left',
+              icon: 'chevronLeft',
+              disabled: index === 0,
+              run: () => this.arrangement.shift(identifier, -1, shown, ALL_TABS),
+            },
+            {
+              label: 'Move right',
+              icon: 'chevronRight',
+              disabled: index === shown.length - 1,
+              run: () => this.arrangement.shift(identifier, 1, shown, ALL_TABS),
+            },
+            {},
+          ];
+    const toggles: MenuItem[] = this.availableTabs().map((tab) => {
+      const visible = shown.includes(tab.identifier);
+      return {
+        label: tab.label,
+        icon: visible ? 'check' : undefined,
+        // The last tab shown stays.
+        disabled: visible && shown.length === 1,
+        run: () => this.arrangement.toggleHidden(tab.identifier),
+      };
+    });
+    const items = [
+      ...moves,
+      ...toggles,
+      {},
+      { label: 'Reset the tabs', run: () => this.arrangement.reset() },
+    ];
+    if (below) {
+      this.contextMenu.openBelow(event, items);
+    } else {
+      this.contextMenu.openAt(event, items);
+    }
   }
 
   protected select(tab: string): void {
