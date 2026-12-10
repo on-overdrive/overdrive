@@ -940,8 +940,6 @@ export const ARABIC: Record<string, string> = {
   'Merge commit': 'إيداع دمج',
   'Rebase and merge': 'إعادة تأسيس ودمج',
   'The pull request was merged automatically.': 'دُمج طلب الدمج تلقائيًا.',
-  'manifest. Plugins add themes, agents, profiles, styles, commands and status bar items; they run no code.':
-    '— تضيف الإضافات سمات ووكلاء وملفات تعريف وأنماطًا وأوامر وعناصر لشريط الحالة؛ ولا تشغّل أي شيفرة.',
   'Install from a git repository': 'التثبيت من مستودع git',
   'Branch or tag': 'الفرع أو الوسم',
   default: 'الافتراضي',
@@ -1153,4 +1151,62 @@ export const ARABIC: Record<string, string> = {
     'تنتظر المهام المجدولة والمراقب ما دام استخدام Claude لـ 5 ساعات أو 7 أيام بهذا المستوى، ثم تستأنف. حدود Claude وحدها معروفة.',
   'Claude Code, Codex, OpenCode and Pi tell when a cache expires and how large a conversation is. For other agents, the cache counts as expired a few minutes after the agent ends, and the size is unknown.':
     'يُظهر Claude Code وCodex وOpenCode وPi متى تنتهي صلاحية الذاكرة المؤقتة وحجم المحادثة. بالنسبة للوكلاء الآخرين، تُعد الذاكرة المؤقتة منتهية بعد دقائق من انتهاء الوكيل، والحجم غير معروف.',
+  'Plugin permission request': 'طلب إذن من إضافة',
+  'Plugin permission': 'إذن إضافة',
+  'asks for this permission:': 'يطلب هذا الإذن:',
+  'Always allow': 'السماح دائمًا',
+  'High risk': 'خطورة عالية',
+  'Medium risk': 'خطورة متوسطة',
+  New: 'جديد',
+  'Not reviewed': 'لم تُراجَع',
+  'Ask each time': 'السؤال في كل مرة',
+  'Hide the permissions': 'إخفاء الأذونات',
+  'Permissions ({count})': 'الأذونات ({count})',
+  'This plugin runs code. Review what it may do: nothing runs before you approve.':
+    'تشغّل هذه الإضافة شيفرة. راجع ما يمكنها فعله: لا يعمل شيء قبل موافقتك.',
+  'Review what this plugin may do: nothing applies before you approve.':
+    'راجع ما يمكن لهذه الإضافة فعله: لا يُطبَّق شيء قبل موافقتك.',
+  Approve: 'موافقة',
+  'manifest. Plugins add themes, agents, profiles, styles, commands, status bar items and panels, and can run code in a sandbox. They may only do what you allow.':
+    '. تضيف الإضافات سمات ووكلاء وملفات تعريف وأنماطًا وأوامر وعناصر لشريط الحالة ولوحات، ويمكنها تشغيل شيفرة في بيئة معزولة. لا تفعل إلا ما تسمح به.',
+  'Unknown permission': 'إذن غير معروف',
+  'Add themes': 'إضافة سمات',
+  'Adds color themes to choose in the appearance settings.':
+    'يضيف سمات ألوان يمكن اختيارها في إعدادات المظهر.',
+  'Add agents': 'إضافة وكلاء',
+  'Adds agents whose command line runs on this computer when a task starts.':
+    'يضيف وكلاء يعمل سطر أوامرهم على هذا الحاسوب عند بدء مهمة.',
+  'Add context profiles': 'إضافة ملفات تعريف للسياق',
+  'Adds instructions and files given to the agents of the tasks using them.':
+    'يضيف تعليمات وملفات تُعطى لوكلاء المهام التي تستخدمها.',
+  'Restyle the interface': 'تغيير نمط الواجهة',
+  'Adds stylesheets that can change any part of the window and load remote fonts or images.':
+    'يضيف أوراق أنماط يمكنها تغيير أي جزء من النافذة وتحميل خطوط أو صور بعيدة.',
+  'Add status bar items': 'إضافة عناصر إلى شريط الحالة',
+  'Adds buttons to the status bar.': 'يضيف أزرارًا إلى شريط الحالة.',
+  'Add and run commands': 'إضافة الأوامر وتشغيلها',
+  'Adds commands to the palette and runs the commands of the application.':
+    'يضيف أوامر إلى لوحة الأوامر ويشغّل أوامر التطبيق.',
+  'Show panels': 'عرض لوحات',
+  'Shows its own pages in the side panel, in a sandbox.':
+    'يعرض صفحاته الخاصة في اللوحة الجانبية، داخل بيئة معزولة.',
+  'Run in the background': 'العمل في الخلفية',
+  'Runs its script in a sandbox while the application is open.':
+    'يشغّل نصّه البرمجي في بيئة معزولة ما دام التطبيق مفتوحًا.',
+  'Show notifications': 'عرض الإشعارات',
+  'Shows short messages at the bottom of the window.': 'يعرض رسائل قصيرة أسفل النافذة.',
+  'Read the projects': 'قراءة المشاريع',
+  'Reads the names and folders of your projects.': 'يقرأ أسماء مشاريعك ومجلداتها.',
+  'Read the tasks': 'قراءة المهام',
+  'Reads the tasks, their branches and the state of their agents.':
+    'يقرأ المهام وفروعها وحالة وكلائها.',
+  'Create tasks': 'إنشاء مهام',
+  'Creates tasks whose agent starts working on a prompt the plugin writes.':
+    'ينشئ مهام يبدأ وكيلها العمل على موجّه يكتبه الإضافة.',
+  'Run commands on this computer': 'تشغيل أوامر على هذا الحاسوب',
+  'Runs programs with your rights: it can read, change or delete your files.':
+    'يشغّل برامج بصلاحياتك: يمكنه قراءة ملفاتك أو تغييرها أو حذفها.',
+  'Reach {origin}': 'الوصول إلى {origin}',
+  'Sends requests to {origin} and reads the answers, which can carry your data.':
+    'يرسل طلبات إلى {origin} ويقرأ الإجابات، وقد تحمل بياناتك.',
 };

@@ -8,11 +8,19 @@ import { SessionHistory } from '@features/sessions/session-history';
 import { HistoryPanel } from '@features/source-control/history-panel';
 import { SourceControlPanel } from '@features/source-control/source-control-panel';
 import { TabStrip, type TabDefinition } from '@shared/tab-strip';
+import {
+  PLUGIN_PANEL_TAB_PREFIX,
+  PluginInterfaceStore,
+} from '@core/plugins/plugin-interface-store';
+import { PluginFrame } from '@features/plugins/plugin-frame';
 
-/** The right column: review, commit, history and sessions of the task. */
+/**
+ * The right column: review, commit, history and sessions of the task, and the
+ * panels of plugins.
+ */
 @Component({
   selector: 'app-side-panel',
-  imports: [TabStrip, DiffPanel, SourceControlPanel, HistoryPanel, SessionHistory],
+  imports: [TabStrip, DiffPanel, SourceControlPanel, HistoryPanel, SessionHistory, PluginFrame],
   template: `
     <app-tab-strip
       [tabs]="tabs()"
@@ -33,6 +41,13 @@ import { TabStrip, type TabDefinition } from '@shared/tab-strip';
         @case ('sessions') {
           <app-session-history />
         }
+        @default {
+          @if (pluginPanel(); as panel) {
+            @for (source of [panel]; track source.key + source.url) {
+              <app-plugin-frame class="plugin-panel" [source]="source" />
+            }
+          }
+        }
       }
     </div>
   `,
@@ -50,6 +65,9 @@ import { TabStrip, type TabDefinition } from '@shared/tab-strip';
       flex: 1;
       min-height: 0;
     }
+    .plugin-panel {
+      height: 100%;
+    }
   `,
 })
 export class SidePanel {
@@ -58,6 +76,12 @@ export class SidePanel {
 
   private readonly tasks = inject(TasksStore);
   private readonly projects = inject(ProjectsStore);
+  private readonly plugins = inject(PluginInterfaceStore);
+
+  /** The plugin panel on screen, when the selected tab is one. */
+  protected readonly pluginPanel = computed(() =>
+    this.plugins.panels().find((panel) => panel.key === this.panels.sidePanelTab()),
+  );
 
   /** Review, commit and history need git; a plain folder keeps the sessions. */
   private readonly gitRepository = computed(() => {
@@ -84,12 +108,22 @@ export class SidePanel {
         ]
       : []),
     { identifier: 'sessions', label: 'Sessions', icon: 'history' },
+    ...this.plugins.panels().map((panel) => ({
+      identifier: panel.key,
+      label: panel.title,
+      icon: panel.icon ?? ('external' as const),
+    })),
   ]);
 
   constructor() {
     effect(() => {
       const tab = this.panels.sidePanelTab();
-      if (!this.gitRepository() && tab !== 'sessions') {
+      if (tab.startsWith(PLUGIN_PANEL_TAB_PREFIX)) {
+        // A panel of a plugin disabled or denied since leaves its tab.
+        if (!this.pluginPanel()) {
+          this.panels.sidePanelTab.set(this.gitRepository() ? 'changes' : 'sessions');
+        }
+      } else if (!this.gitRepository() && tab !== 'sessions') {
         this.panels.sidePanelTab.set('sessions');
       }
     });

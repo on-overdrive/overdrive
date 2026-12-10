@@ -1,5 +1,9 @@
 import { Component, inject, signal } from '@angular/core';
-import { Service as PluginsService, type Description } from '@backend/features/plugins';
+import {
+  Service as PluginsService,
+  type Access,
+  type Description,
+} from '@backend/features/plugins';
 import { ConfirmationStore } from '@core/dialogs/confirmation-store';
 import { ToastStore } from '@core/notifications/toast-store';
 import { inDesktopHost } from '@core/runtime/desktop-host';
@@ -19,7 +23,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
       <p class="muted">
         {{ 'Folders with a' | t }} <span class="monospace">plugin.json</span>
         {{
-          'manifest. Plugins add themes, agents, profiles, styles, commands and status bar items; they run no code.'
+          'manifest. Plugins add themes, agents, profiles, styles, commands, status bar items and panels, and can run code in a sandbox. They may only do what you allow.'
             | t
         }}
       </p>
@@ -34,6 +38,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
           (toggled)="setEnabled(plugin, $event)"
           (updateRequested)="update(plugin)"
           (uninstallRequested)="uninstall(plugin)"
+          (permissionsChanged)="setPermissions(plugin, $event)"
         />
       } @empty {
         <p class="muted">{{ 'No plugin installed.' | t }}</p>
@@ -81,6 +86,18 @@ export class PluginList {
 
   protected async setEnabled(plugin: Description, enabled: boolean): Promise<void> {
     await this.show(PluginsService.SetEnabled(plugin.identifier, enabled));
+  }
+
+  protected async setPermissions(
+    plugin: Description,
+    accesses: Record<string, Access>,
+  ): Promise<void> {
+    this.busy.set(plugin.identifier);
+    try {
+      await this.show(PluginsService.SetPermissions(plugin.identifier, accesses));
+    } finally {
+      this.busy.set(undefined);
+    }
   }
 
   protected async update(plugin: Description): Promise<void> {

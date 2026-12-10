@@ -336,6 +336,22 @@ export interface NotificationsChangedEvent {
 }
 
 /**
+ * PluginPermissionDecidedEvent tells that a call of a plugin no longer waits,
+ * answered, withdrawn or expired.
+ */
+export interface PluginPermissionDecidedEvent {
+    "requestId": string;
+}
+
+/**
+ * PluginPermissionRequestedEvent tells that the code of a plugin waits for
+ * the user to allow a call.
+ */
+export interface PluginPermissionRequestedEvent {
+    "requestId": string;
+}
+
+/**
  * PluginsChangedEvent tells that plugins were loaded, enabled or disabled.
  */
 export interface PluginsChangedEvent {

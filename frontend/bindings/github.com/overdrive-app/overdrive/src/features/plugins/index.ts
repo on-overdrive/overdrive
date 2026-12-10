@@ -6,8 +6,18 @@ export {
     Service
 };
 
+export {
+    Access,
+    Decision,
+    Permission,
+    Risk
+} from "./models.js";
+
 export type {
     Action,
     Description,
+    PanelView,
+    PermissionRequest,
+    PermissionState,
     UserInterface
 } from "./models.js";

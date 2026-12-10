@@ -23,8 +23,8 @@ interface PanelWidths {
 /** Tabs of the palette, each listing one kind of entry; "all" lists every kind. */
 export type PaletteTab = 'all' | 'tasks' | 'commands' | 'scripts' | 'ssh';
 
-/** Side panel tabs. */
-export type SidePanelTab = 'changes' | 'commit' | 'graph' | 'sessions';
+/** Side panel tabs; a plugin panel is `plugin:<plugin>:<panel>`. */
+export type SidePanelTab = 'changes' | 'commit' | 'graph' | 'sessions' | `plugin:${string}`;
 
 /** Which panels and overlays are open. */
 @Injectable({ providedIn: 'root' })

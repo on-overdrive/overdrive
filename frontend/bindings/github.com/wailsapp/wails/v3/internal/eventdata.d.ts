@@ -22,6 +22,8 @@ declare module "@wailsio/runtime" {
             "notification:sound": domain$0.NotificationSoundEvent;
             "notifications:changed": domain$0.NotificationsChangedEvent;
             "plugins:changed": domain$0.PluginsChangedEvent;
+            "plugins:permission-decided": domain$0.PluginPermissionDecidedEvent;
+            "plugins:permission-requested": domain$0.PluginPermissionRequestedEvent;
             "project:added": domain$0.ProjectEvent;
             "project:removing": domain$0.ProjectEvent;
             "pullrequests:board-read": domain$0.PullRequestBoardReadEvent;

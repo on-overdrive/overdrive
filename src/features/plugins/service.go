@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -36,6 +37,31 @@ type SettingsStore interface {
 	Set(key string, value string) error
 }
 
+// ProjectLister lists the projects for plugins allowed to read them.
+type ProjectLister interface {
+	List() ([]domain.Project, error)
+}
+
+// TaskManager lists and creates tasks for plugins allowed to.
+type TaskManager interface {
+	List() ([]domain.Task, error)
+	Create(request TaskCreation) (domain.Task, error)
+}
+
+// TaskCreation is a task a plugin creates: its agent starts on the prompt.
+type TaskCreation struct {
+	ProjectID          string `json:"projectId"`
+	Title              string `json:"title"`
+	Prompt             string `json:"prompt"`
+	ProviderIdentifier string `json:"providerIdentifier"`
+}
+
+// Workspace is what the plugin API reads and changes in the application.
+type Workspace struct {
+	Projects ProjectLister
+	Tasks    TaskManager
+}
+
 // Sinks are the features plugins contribute to.
 type Sinks struct {
 	Themes   ThemeSink
@@ -54,40 +80,87 @@ type Description struct {
 	ThemeCount   int    `json:"themeCount"`
 	AgentCount   int    `json:"agentCount"`
 	ProfileCount int    `json:"profileCount"`
-	// InterfaceCount counts the stylesheets, status bar items and commands.
+	// InterfaceCount counts the stylesheets, status bar items, commands and
+	// panels.
 	InterfaceCount  int    `json:"interfaceCount"`
 	Directory       string `json:"directory"`
 	ManifestVersion int    `json:"manifestVersion"`
 	// Source is the git repository the plugin was installed from, empty for
 	// a folder copied by hand.
 	Source string `json:"source"`
+	// RunsCode tells that the plugin has a background script or panels.
+	RunsCode bool `json:"runsCode"`
+	// Permissions are the permissions the plugin needs, with what the user
+	// decided for each.
+	Permissions []PermissionState `json:"permissions"`
+	// NeedsReview tells that the user has not decided for every permission
+	// yet, for a new plugin or one whose update asks for more.
+	NeedsReview bool `json:"needsReview"`
 }
 
-// UserInterface is what an enabled plugin changes in the interface.
+// UserInterface is what an enabled plugin changes in the interface, limited
+// to what its permissions allow.
 type UserInterface struct {
 	PluginIdentifier string   `json:"pluginIdentifier"`
 	PluginName       string   `json:"pluginName"`
 	Styles           []string `json:"styles"`
 	StatusBarItems   []Action `json:"statusBarItems"`
 	Commands         []Action `json:"commands"`
+	// Background is the address of the page running the main script, empty
+	// when the plugin has none or may not run it.
+	Background string      `json:"background"`
+	Panels     []PanelView `json:"panels"`
+	// Permissions are the permissions the plugin may use, allowed or asked
+	// each time.
+	Permissions []Permission `json:"permissions"`
 }
 
-// Service loads the plugins and lets the frontend enable or disable them.
+// PanelView is a panel of a plugin with the address of its page.
+type PanelView struct {
+	Identifier string `json:"identifier"`
+	Title      string `json:"title"`
+	Icon       string `json:"icon"`
+	URL        string `json:"url"`
+}
+
+// loadedPlugin is a plugin read at the last load.
+type loadedPlugin struct {
+	manifest  Manifest
+	directory string
+	required  []Permission
+	enabled   bool
+}
+
+// Service loads the plugins, lets the frontend enable them and decide their
+// permissions, and answers the calls of their code.
 type Service struct {
 	directory string
 	sinks     Sinks
 	settings  SettingsStore
 	publisher eventbus.Publisher
+	workspace Workspace
+	gate      *permissionGate
 
 	mutex          sync.Mutex
 	descriptions   []Description
 	userInterfaces []UserInterface
 	appliedSources []string
+	plugins        map[string]loadedPlugin
+	// storageMutex serializes the changes to the storage of plugins.
+	storageMutex sync.Mutex
 }
 
 // NewService returns the plugins service; call Reload to load them.
-func NewService(directory string, sinks Sinks, settings SettingsStore, publisher eventbus.Publisher) *Service {
-	return &Service{directory: directory, sinks: sinks, settings: settings, publisher: publisher}
+func NewService(directory string, sinks Sinks, settings SettingsStore, publisher eventbus.Publisher, workspace Workspace) *Service {
+	return &Service{
+		directory: directory,
+		sinks:     sinks,
+		settings:  settings,
+		publisher: publisher,
+		workspace: workspace,
+		gate:      newPermissionGate(publisher),
+		plugins:   map[string]loadedPlugin{},
+	}
 }
 
 // List returns the plugins found at the last load.
@@ -130,8 +203,34 @@ func (service *Service) SetEnabled(identifier string, enabled bool) ([]Descripti
 	return service.Reload(), nil
 }
 
+// SetPermissions records what the user decided for permissions of a plugin,
+// then reloads the plugins. Only the permissions the plugin needs can be
+// decided.
+func (service *Service) SetPermissions(identifier string, accesses map[Permission]Access) ([]Description, error) {
+	service.mutex.Lock()
+	plugin, found := service.plugins[identifier]
+	service.mutex.Unlock()
+	if !found {
+		return nil, failures.New(failures.KindNotFound, "no plugin "+identifier+" is installed")
+	}
+	saved, _ := service.loadDecisions()
+	for permission, access := range accesses {
+		if !slices.Contains(plugin.required, permission) {
+			return nil, failures.New(failures.KindInvalidInput, plugin.manifest.Name+" does not ask for "+string(permission))
+		}
+		if err := validAccess(permission, access); err != nil {
+			return nil, failures.Wrap(failures.KindInvalidInput, err.Error(), err)
+		}
+		saved.set(identifier, permission, access)
+	}
+	if err := service.saveDecisions(saved); err != nil {
+		return nil, err
+	}
+	return service.Reload(), nil
+}
+
 // Reload reads every plugin folder again and applies the contributions of
-// the enabled ones.
+// the enabled ones, as far as their permissions allow.
 func (service *Service) Reload() []Description {
 	service.mutex.Lock()
 	defer service.mutex.Unlock()
@@ -142,8 +241,10 @@ func (service *Service) Reload() []Description {
 	service.appliedSources = nil
 	service.descriptions = []Description{}
 	service.userInterfaces = []UserInterface{}
+	service.plugins = map[string]loadedPlugin{}
 
 	disabled := service.disabledPlugins()
+	saved, decided := service.loadDecisions()
 	entries, _ := os.ReadDir(service.directory)
 	for _, entry := range entries {
 		// Dot folders are hidden ones and plugins still being installed.
@@ -152,6 +253,13 @@ func (service *Service) Reload() []Description {
 		}
 		directory := filepath.Join(service.directory, entry.Name())
 		manifest, err := readManifest(directory)
+		required := requiredPermissions(manifest)
+		if err == nil && !decided && manifest.APIVersion == declarativeAPIVersion {
+			// Plugins installed before permissions existed keep what they had.
+			for _, permission := range required {
+				saved.set(manifest.Identifier, permission, AccessAllow)
+			}
+		}
 		description := Description{
 			Identifier:      manifest.Identifier,
 			Name:            manifest.Name,
@@ -170,23 +278,68 @@ func (service *Service) Reload() []Description {
 			description.Error = err.Error()
 			description.Enabled = false
 		} else {
-			description.ThemeCount = len(manifest.Contributes.Themes)
-			description.AgentCount = len(manifest.Contributes.AgentProviders)
-			description.ProfileCount = len(manifest.Contributes.ContextProfiles)
-			description.InterfaceCount = len(manifest.Contributes.styles) +
-				len(manifest.Contributes.StatusBarItems) + len(manifest.Contributes.Commands)
+			contributions := manifest.Contributes
+			description.ThemeCount = len(contributions.Themes)
+			description.AgentCount = len(contributions.AgentProviders)
+			description.ProfileCount = len(contributions.ContextProfiles)
+			description.InterfaceCount = len(contributions.styles) + len(contributions.StatusBarItems) +
+				len(contributions.Commands) + len(contributions.Panels)
+			description.RunsCode = manifest.Main != "" || len(contributions.Panels) > 0
+			description.Permissions = saved.permissionStates(manifest.Identifier, required)
+			for _, state := range description.Permissions {
+				description.NeedsReview = description.NeedsReview || !state.Reviewed
+			}
+			if _, duplicate := service.plugins[manifest.Identifier]; !duplicate {
+				service.plugins[manifest.Identifier] = loadedPlugin{
+					manifest: manifest, directory: directory, required: required, enabled: description.Enabled,
+				}
+			}
 		}
 		if description.Enabled {
 			source := "plugin:" + manifest.Identifier
-			service.applyContributions(source, manifest.Contributes)
+			service.applyContributions(source, allowedContributions(manifest.Contributes, saved, manifest.Identifier))
 			service.appliedSources = append(service.appliedSources, source)
-			service.userInterfaces = append(service.userInterfaces, userInterfaceOf(manifest))
+			service.userInterfaces = append(service.userInterfaces, userInterfaceOf(manifest, saved))
 		}
 		service.descriptions = append(service.descriptions, description)
+	}
+	if !decided {
+		_ = service.saveDecisions(saved)
 	}
 
 	service.publisher.Publish(domain.EventPluginsChanged, domain.PluginsChangedEvent{})
 	return append([]Description{}, service.descriptions...)
+}
+
+// allowedContributions keeps the contributions whose permission is allowed.
+func allowedContributions(contributions Contributions, saved decisions, pluginIdentifier string) Contributions {
+	allowed := func(permission Permission) bool {
+		access, _ := saved.access(pluginIdentifier, permission)
+		return access == AccessAllow
+	}
+	kept := Contributions{}
+	if allowed(PermissionThemes) {
+		kept.Themes = contributions.Themes
+	}
+	if allowed(PermissionAgents) {
+		kept.AgentProviders = contributions.AgentProviders
+	}
+	if allowed(PermissionContextProfiles) {
+		kept.ContextProfiles = contributions.ContextProfiles
+	}
+	if allowed(PermissionStyles) {
+		kept.styles = contributions.styles
+	}
+	if allowed(PermissionStatusBar) {
+		kept.StatusBarItems = contributions.StatusBarItems
+	}
+	if allowed(PermissionCommands) {
+		kept.Commands = contributions.Commands
+	}
+	if allowed(PermissionPanels) {
+		kept.Panels = contributions.Panels
+	}
+	return kept
 }
 
 func (service *Service) applyContributions(source string, contributions Contributions) {
@@ -201,15 +354,34 @@ func (service *Service) applyContributions(source string, contributions Contribu
 	}
 }
 
-func userInterfaceOf(manifest Manifest) UserInterface {
-	contributions := manifest.Contributes
-	return UserInterface{
+func userInterfaceOf(manifest Manifest, saved decisions) UserInterface {
+	contributions := allowedContributions(manifest.Contributes, saved, manifest.Identifier)
+	userInterface := UserInterface{
 		PluginIdentifier: manifest.Identifier,
 		PluginName:       manifest.Name,
 		Styles:           append([]string{}, contributions.styles...),
 		StatusBarItems:   append([]Action{}, contributions.StatusBarItems...),
 		Commands:         append([]Action{}, contributions.Commands...),
+		Panels:           []PanelView{},
+		Permissions:      []Permission{},
 	}
+	for _, permission := range requiredPermissions(manifest) {
+		if access, _ := saved.access(manifest.Identifier, permission); access != AccessDeny {
+			userInterface.Permissions = append(userInterface.Permissions, permission)
+		}
+	}
+	if access, _ := saved.access(manifest.Identifier, PermissionBackground); manifest.Main != "" && access == AccessAllow {
+		userInterface.Background = backgroundAddress(manifest.Identifier)
+	}
+	for _, panel := range contributions.Panels {
+		userInterface.Panels = append(userInterface.Panels, PanelView{
+			Identifier: panel.Identifier,
+			Title:      panel.Title,
+			Icon:       panel.Icon,
+			URL:        fileAddress(manifest.Identifier, panel.Entry),
+		})
+	}
+	return userInterface
 }
 
 func (service *Service) disabledPlugins() map[string]bool {

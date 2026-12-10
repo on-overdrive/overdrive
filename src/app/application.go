@@ -5,9 +5,12 @@ package app
 
 import (
 	"embed"
+	"net/http"
 	"runtime"
 
+	"github.com/overdrive-app/overdrive/src/features/plugins"
 	"github.com/overdrive-app/overdrive/src/features/windowchrome"
+	"github.com/overdrive-app/overdrive/src/shared/runtimeguard"
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/events"
 )
@@ -73,6 +76,11 @@ func Run(frontendAssets embed.FS) error {
 		},
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(frontendAssets),
+			// The guard comes first, so that no plugin frame reaches the
+			// runtime; the plugins serve their files to their frames.
+			Middleware: func(next http.Handler) http.Handler {
+				return runtimeguard.Middleware(plugins.Middleware(featureServices.Plugins, next))
+			},
 		},
 		Mac: application.MacOptions{
 			ApplicationShouldTerminateAfterLastWindowClosed: true,

@@ -1,0 +1,21 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="panel.css" />
+    <script src="/plugin-sdk/overdrive.js"></script>
+    <script src="panel.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <h1>Tasks</h1>
+      <button type="button" id="refresh">Refresh</button>
+    </header>
+    <ul id="tasks"></ul>
+    <section id="selected" hidden>
+      <h2>Changes of <span id="selected-title"></span></h2>
+      <button type="button" id="changes">Count the changed lines</button>
+      <pre id="output"></pre>
+    </section>
+  </body>
+</html>
