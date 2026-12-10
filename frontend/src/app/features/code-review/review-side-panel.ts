@@ -1,6 +1,7 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { Icon } from '@shared/icon';
 import { IconButton } from '@shared/icon-button';
+import { ResizeHandle } from '@shared/resize-handle';
 import { SegmentedControl, type SegmentOption } from '@shared/segmented-control';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
@@ -8,6 +9,7 @@ import { ReviewCommentList } from './review-comment-list';
 import { ReviewCommentsStore } from './review-comments-store';
 import { ReviewTriageStore } from './review-triage-store';
 import { TriagePanel } from './triage-panel';
+import { ReviewWidthsStore } from './review-widths-store';
 
 type SidePanelView = 'analysis' | 'comments';
 
@@ -17,10 +19,24 @@ type SidePanelView = 'analysis' | 'comments';
  */
 @Component({
   selector: 'app-review-side-panel',
-  imports: [SegmentedControl, TriagePanel, ReviewCommentList, Icon, IconButton, TranslatePipe],
+  imports: [
+    SegmentedControl,
+    TriagePanel,
+    ReviewCommentList,
+    Icon,
+    IconButton,
+    ResizeHandle,
+    TranslatePipe,
+  ],
   host: { '[class.expanded]': 'expanded()' },
   template: `
     @if (expanded()) {
+      <app-resize-handle
+        class="handle"
+        [label]="'Resize the analysis and the comments' | t"
+        (moved)="widths.resizeSidePanel($event)"
+        (reset)="widths.resetSidePanel()"
+      />
       <header>
         <app-segmented-control [options]="options()" [(value)]="view" />
         <app-icon-button
@@ -64,13 +80,17 @@ type SidePanelView = 'analysis' | 'comments';
   `,
   styles: `
     :host {
+      position: relative;
       display: flex;
       flex-direction: column;
       width: 40px;
       min-height: 0;
     }
     :host(.expanded) {
-      width: clamp(220px, 22vw, 280px);
+      width: var(--review-side-width, 280px);
+    }
+    .handle {
+      left: -5px;
     }
     header {
       display: flex;
@@ -128,6 +148,7 @@ type SidePanelView = 'analysis' | 'comments';
 })
 export class ReviewSidePanel {
   private readonly comments = inject(ReviewCommentsStore);
+  protected readonly widths = inject(ReviewWidthsStore);
   private readonly triage = inject(ReviewTriageStore);
   private readonly i18n = inject(I18nStore);
   protected readonly view = signal<SidePanelView>('analysis');

@@ -47,6 +47,11 @@ export class PanelsStore {
   readonly sidebarWidth = signal(readWidths().sidebar);
   readonly sidePanelWidth = signal(readWidths().sidePanel);
   readonly scriptsPanelHeight = signal(readScriptsPanelHeight());
+  /**
+   * Whether the review made the sidebar compact, to give it the room, and
+   * puts it back once closed. Choosing a sidebar meanwhile keeps that choice.
+   */
+  private sidebarCompactedForReview = false;
 
   resizeSidebar(delta: number): void {
     this.sidebarWidth.set(clamp(this.sidebarWidth() + delta, SIDEBAR_WIDTH));
@@ -118,6 +123,7 @@ export class PanelsStore {
   }
 
   toggleCompactSidebar(): void {
+    this.sidebarCompactedForReview = false;
     this.sidebarCompact.update((compact) => !compact);
     try {
       localStorage.setItem(COMPACT_SIDEBAR_STORAGE_KEY, String(this.sidebarCompact()));
@@ -145,10 +151,19 @@ export class PanelsStore {
 
   openReview(): void {
     this.boardOpen.set(false);
+    if (!this.reviewOpen() && !this.sidebarCompact()) {
+      // Not saved: the sidebar comes back as it was once the review closes.
+      this.sidebarCompact.set(true);
+      this.sidebarCompactedForReview = true;
+    }
     this.reviewOpen.set(true);
   }
 
   closeReview(): void {
+    if (this.reviewOpen() && this.sidebarCompactedForReview) {
+      this.sidebarCompact.set(false);
+    }
+    this.sidebarCompactedForReview = false;
     this.reviewOpen.set(false);
   }
 

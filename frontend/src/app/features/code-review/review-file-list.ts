@@ -8,6 +8,7 @@ import { ReviewFilesStore } from './review-files-store';
 import { IMPORTANCE_LOOKS } from './review-looks';
 import { orderForReview } from './review-order';
 import { ReviewTriageStore } from './review-triage-store';
+import { ReviewViewedStore } from './review-viewed-store';
 
 /** The changed files, the ones to read first on top once triaged. */
 @Component({
@@ -20,10 +21,19 @@ import { ReviewTriageStore } from './review-triage-store';
         class="file"
         [class.selected]="file.change.path === store.selectedPath()"
         [class.skimmable]="file.assessment?.importance === trivial"
+        [class.viewed]="viewed.viewedPaths().has(file.change.path)"
         [title]="file.assessment?.reason || file.change.path"
         (click)="store.select(file.change.path)"
       >
         <span class="name">
+          @if (viewed.viewedPaths().has(file.change.path)) {
+            <app-icon
+              class="viewed-mark"
+              name="check"
+              [size]="11"
+              [attr.aria-label]="'Viewed' | t"
+            />
+          }
           {{ nameOf(file.change.path) }}
           @if (store.isDirty(file.change.path)) {
             <span class="unsaved" [attr.aria-label]="'Unsaved' | t">●</span>
@@ -54,6 +64,7 @@ export class ReviewFileList {
   private readonly changes = inject(WorktreeChangesStore);
   private readonly triage = inject(ReviewTriageStore);
   private readonly comments = inject(ReviewCommentsStore);
+  protected readonly viewed = inject(ReviewViewedStore);
   protected readonly looks = IMPORTANCE_LOOKS;
   protected readonly trivial = Importance.ImportanceTrivial;
 

@@ -15,6 +15,11 @@ const ICON_GLYPHS = {
   trash: '\u{e4a6}', // trash
   chevronRight: '\u{e13a}', // caret-right
   chevronDown: '\u{e136}', // caret-down
+  chevronLeft: '\u{e138}', // caret-left
+  more: '\u{e1fe}', // dots-three
+  bug: '\u{e5f4}', // bug
+  idea: '\u{e2dc}', // lightbulb
+  locate: '\u{e1d6}', // crosshair
   splitRight: '\u{e546}', // columns
   splitDown: '\u{e5a2}', // rows
   terminal: '\u{eae8}', // terminal-window

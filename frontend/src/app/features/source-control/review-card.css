@@ -106,8 +106,19 @@ header {
   font-size: var(--text-xs);
 }
 
-.button {
-  align-self: flex-start;
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 32px;
+}
+
+.muted {
+  color: var(--color-text-subtle);
+}
+
+.row .button {
+  flex: none;
 }
 
 @keyframes spin {

@@ -7,10 +7,12 @@ import {
   effect,
   inject,
   input,
+  output,
   signal,
   viewChild,
 } from '@angular/core';
 import { EmptyState } from '@shared/empty-state';
+import { Icon } from '@shared/icon';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import {
@@ -24,6 +26,7 @@ import { ReviewCommentsStore } from './review-comments-store';
 import { ReviewFilesStore } from './review-files-store';
 import { SEVERITY_LABELS } from './review-looks';
 import { ReviewTriageStore } from './review-triage-store';
+import { ReviewViewedStore } from './review-viewed-store';
 
 /** An editor is mounted this far before it scrolls into view. */
 const MOUNT_MARGIN = '800px 0px';
@@ -39,15 +42,26 @@ const ESTIMATED_CONTEXT_LINES = 10;
  */
 @Component({
   selector: 'app-review-file-section',
-  imports: [TranslatePipe, MergeEditor, EmptyState, CommentComposer],
+  imports: [TranslatePipe, MergeEditor, EmptyState, CommentComposer, Icon],
   host: {
     '[class.continuous]': 'continuous()',
+    '[class.collapsed]': 'collapsed()',
     '[class.selected]': 'continuous() && files.selectedPath() === path()',
     '[attr.data-path]': 'path()',
     '(focusin)': 'files.select(path())',
   },
   template: `
     <header>
+      <button
+        type="button"
+        class="fold"
+        [attr.aria-expanded]="!collapsed()"
+        [attr.aria-label]="(collapsed() ? 'Expand the file' : 'Collapse the file') | t"
+        [title]="(collapsed() ? 'Expand the file' : 'Collapse the file') | t"
+        (click)="toggleCollapsed()"
+      >
+        <app-icon [name]="collapsed() ? 'chevronRight' : 'chevronDown'" [size]="12" />
+      </button>
       <span class="path monospace" [title]="path()">
         @if (directory()) {
           <span class="directory">{{ directory() }}/</span>
@@ -72,38 +86,61 @@ const ESTIMATED_CONTEXT_LINES = 10;
         >
           {{ 'Save' | t }}
         </button>
-      } @else if (!continuous()) {
+      } @else if (!continuous() && !collapsed()) {
         <span class="hint">{{ 'Click a line number to comment' | t }}</span>
       }
+      <label class="viewed" [class.checked]="viewed()">
+        <input type="checkbox" [checked]="viewed()" (change)="toggleViewed()" />
+        {{ 'Viewed' | t }}
+      </label>
     </header>
-    @if (file()?.changedOnDisk) {
-      <p class="warning">
-        {{ 'The file changed on disk while you edited it.' | t }}
-        <button type="button" class="link" (click)="files.discard(path())">
-          {{ 'Load the version on disk' | t }}
-        </button>
-      </p>
-    }
-    @if (file()?.error; as error) {
-      <p class="warning">{{ error }}</p>
-    } @else if (change()?.binary || file()?.versions?.unreadable) {
-      <app-empty-state icon="file" title="This file cannot be shown as text" />
-    } @else if (near() && file()?.versions; as versions) {
-      <app-merge-editor
-        [path]="path()"
-        [base]="versions.base"
-        [current]="files.currentOf(path())"
-        [annotations]="annotations()"
-        [inlineSlot]="inlineSlot()"
-        [revealed]="revealed()"
-        [fit]="continuous()"
-        [searchRequest]="searchRequest()"
-        (currentChange)="files.edit(path(), $event)"
-        (linesChosen)="comment($event)"
-        (saveRequested)="files.save(path())"
-      />
+    @if (collapsed()) {
+      @if (continuous()) {
+        <!-- The header alone stands for a folded file of the continuous review. -->
+      } @else if (viewed()) {
+        <app-empty-state
+          icon="check"
+          title="Marked as viewed"
+          description="Its changes fold away until they change again."
+        />
+      } @else {
+        <app-empty-state
+          icon="chevronRight"
+          title="Collapsed"
+          description="Expand the file to see its changes."
+        />
+      }
     } @else {
-      <div class="placeholder" [style.height.px]="continuous() ? estimatedHeight() : null"></div>
+      @if (file()?.changedOnDisk) {
+        <p class="warning">
+          {{ 'The file changed on disk while you edited it.' | t }}
+          <button type="button" class="link" (click)="files.discard(path())">
+            {{ 'Load the version on disk' | t }}
+          </button>
+        </p>
+      }
+      @if (file()?.error; as error) {
+        <p class="warning">{{ error }}</p>
+      } @else if (change()?.binary || file()?.versions?.unreadable) {
+        <app-empty-state icon="file" title="This file cannot be shown as text" />
+      } @else if (near() && file()?.versions; as versions) {
+        <app-merge-editor
+          [path]="path()"
+          [base]="versions.base"
+          [current]="files.currentOf(path())"
+          [annotations]="annotations()"
+          [inlineSlot]="inlineSlot()"
+          [revealed]="revealed()"
+          [fit]="continuous()"
+          [unified]="files.diffStyle() === 'unified'"
+          [searchRequest]="searchRequest()"
+          (currentChange)="files.edit(path(), $event)"
+          (linesChosen)="comment($event)"
+          (saveRequested)="files.save(path())"
+        />
+      } @else {
+        <div class="placeholder" [style.height.px]="continuous() ? estimatedHeight() : null"></div>
+      }
     }
     <!-- Drawn here, then shown by the editor under the lines it is about. -->
     @if (draftHere()) {
@@ -116,11 +153,19 @@ export class ReviewFileSection {
   readonly path = input.required<string>();
   /** Part of the review showing every file one under the other. */
   readonly continuous = input(false);
+  /** The user marked the file as viewed, or not any more. */
+  readonly viewedChange = output<boolean>();
 
   protected readonly files = inject(ReviewFilesStore);
   private readonly comments = inject(ReviewCommentsStore);
   private readonly triage = inject(ReviewTriageStore);
   private readonly i18n = inject(I18nStore);
+  private readonly viewedFiles = inject(ReviewViewedStore);
+  protected readonly viewed = computed(() => this.viewedFiles.viewedPaths().has(this.path()));
+  /** A file with a comment being written stays open, where the comment shows. */
+  protected readonly collapsed = computed(
+    () => !this.draftHere() && this.viewedFiles.isCollapsed(this.path()),
+  );
   /** Whether the section is near the screen, which mounts its editor. */
   protected readonly near = signal(false);
 
@@ -209,6 +254,15 @@ export class ReviewFileSection {
         this.near.set(true);
       }
     });
+  }
+
+  protected toggleCollapsed(): void {
+    this.viewedFiles.setCollapsed(this.path(), !this.collapsed());
+  }
+
+  protected toggleViewed(): void {
+    this.viewedFiles.toggle(this.path());
+    this.viewedChange.emit(this.viewed());
   }
 
   protected comment(lines: ChosenLines): void {
