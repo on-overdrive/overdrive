@@ -119,22 +119,23 @@ type agentLauncher struct {
 // launchRequest adds the options the user chose for the agent.
 func (launcher agentLauncher) launchRequest(providerIdentifier string, specification tasks.AgentSpecification) agents.LaunchRequest {
 	return agents.LaunchRequest{
-		TaskID:           specification.TaskID,
-		WorkingDirectory: specification.WorkingDirectory,
-		ContextFile:      specification.ContextFile,
-		HookExecutable:   specification.HookExecutable,
-		HookEnvironment:  specification.HookEnvironment,
-		Prompt:           specification.Prompt,
-		ExtraArguments:   launcher.options.LaunchArguments(providerIdentifier),
-		MCPServers:       launcher.mcpServersOf(specification.TaskID),
+		TaskID:                specification.TaskID,
+		WorkingDirectory:      specification.WorkingDirectory,
+		ContextFile:           specification.ContextFile,
+		HookExecutable:        specification.HookExecutable,
+		HookEnvironment:       specification.HookEnvironment,
+		Prompt:                specification.Prompt,
+		ExtraArguments:        launcher.options.LaunchArguments(providerIdentifier),
+		MCPServers:            launcher.mcpServersOf(specification),
+		AutoCompactPercentage: specification.AutoCompactPercentage,
 	}
 }
 
-func (launcher agentLauncher) mcpServersOf(taskID string) []agents.MCPServer {
-	if launcher.mcpServers == nil {
+func (launcher agentLauncher) mcpServersOf(specification tasks.AgentSpecification) []agents.MCPServer {
+	if launcher.mcpServers == nil || specification.LeaveOutOverdriveTools {
 		return nil
 	}
-	return launcher.mcpServers(taskID)
+	return launcher.mcpServers(specification.TaskID)
 }
 
 func (launcher agentLauncher) Launch(providerIdentifier string, specification tasks.AgentSpecification) (tasks.AgentCommand, error) {

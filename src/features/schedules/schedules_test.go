@@ -63,7 +63,7 @@ func newTestService(t *testing.T, tasks TaskStarter) (*Service, *time.Time) {
 		t.Fatal(err)
 	}
 	clock := monday
-	service := NewService(NewRepository(connection), tasks, everyAgent{}, eventbus.New())
+	service := NewService(NewRepository(connection), tasks, everyAgent{}, nil, eventbus.New())
 	service.now = func() time.Time { return clock }
 	return service, &clock
 }
@@ -115,5 +115,44 @@ func TestAOneTimeScheduleStopsAndKeepsItsFailure(t *testing.T) {
 	found, _ := service.repository.Find(saved.ID)
 	if found.Enabled || found.NextRunAt != nil || found.LastError != "not a git repository" {
 		t.Fatalf("schedule = %+v", found)
+	}
+}
+
+type switchableGate struct {
+	shut bool
+}
+
+func (gate *switchableGate) Paused(string) (string, bool) {
+	return "the usage is high", gate.shut
+}
+
+func TestADueRunWaitsWhileTheGateIsShut(t *testing.T) {
+	tasks := &fakeTasks{}
+	service, clock := newTestService(t, tasks)
+	gate := &switchableGate{shut: true}
+	service.gate = gate
+	saved, err := service.Save(Schedule{
+		ProjectID: "project", Title: "Audit", Prompt: "Check the dependencies", ProviderIdentifier: "claude-code",
+		Recurrence: Recurrence{Kind: RecurrenceKindDaily, TimeOfDay: "11:00"},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	*clock = monday.AddDate(0, 0, 1)
+
+	if err := service.runDue(); err != nil {
+		t.Fatal(err)
+	}
+	held, _ := service.repository.Find(saved.ID)
+	if len(tasks.requests) != 0 || held.LastError != "Held back while the usage is high" {
+		t.Fatalf("held run: requests = %d, schedule = %+v", len(tasks.requests), held)
+	}
+
+	gate.shut = false
+	if err := service.runDue(); err != nil {
+		t.Fatal(err)
+	}
+	if len(tasks.requests) != 1 {
+		t.Fatalf("requests = %d once the gate opens, want 1", len(tasks.requests))
 	}
 }

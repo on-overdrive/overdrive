@@ -16,6 +16,8 @@ func TestRenderHandoff(t *testing.T) {
 		{"without notes", HandoffRequest{}, "wait for the user", "## What to do next"},
 		{"transcript", HandoffRequest{Transcript: "/session.jsonl"}, "`/session.jsonl`", "## What to do next"},
 		{"without transcript", HandoffRequest{}, "git status", "## Previous conversation"},
+		{"continuation", HandoffRequest{Continuation: true}, "new session", "another agent"},
+		{"digest", HandoffRequest{Digest: "**User:** fix it", Transcript: "/session.jsonl"}, "**User:** fix it", "read its end first"},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {

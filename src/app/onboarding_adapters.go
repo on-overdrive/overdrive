@@ -87,13 +87,19 @@ func sessionSources() []onboarding.Source {
 	if codexHome == "" {
 		codexHome = filepath.Join(home, ".codex")
 	}
-	dataHome := os.Getenv("XDG_DATA_HOME")
-	if dataHome == "" {
-		dataHome = filepath.Join(home, ".local", "share")
-	}
 	return []onboarding.Source{
 		onboarding.ClaudeCodeSessions(claudecode.ProjectsDirectory()),
 		onboarding.CodexSessions(filepath.Join(codexHome, "sessions")),
-		onboarding.OpenCodeSessions(filepath.Join(dataHome, "opencode", "opencode.db")),
+		onboarding.OpenCodeSessions(openCodeDatabasePath()),
 	}
+}
+
+// openCodeDatabasePath is the database OpenCode keeps its sessions in.
+func openCodeDatabasePath() string {
+	dataHome := os.Getenv("XDG_DATA_HOME")
+	if dataHome == "" {
+		home, _ := os.UserHomeDir()
+		dataHome = filepath.Join(home, ".local", "share")
+	}
+	return filepath.Join(dataHome, "opencode", "opencode.db")
 }

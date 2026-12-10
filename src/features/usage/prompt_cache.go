@@ -52,7 +52,10 @@ type cacheEntry struct {
 	Message     struct {
 		Model string `json:"model"`
 		Usage *struct {
-			CacheCreation struct {
+			InputTokens         int `json:"input_tokens"`
+			CacheReadTokens     int `json:"cache_read_input_tokens"`
+			CacheCreationTokens int `json:"cache_creation_input_tokens"`
+			CacheCreation       struct {
 				OneHour    int64 `json:"ephemeral_1h_input_tokens"`
 				FiveMinute int64 `json:"ephemeral_5m_input_tokens"`
 			} `json:"cache_creation"`
@@ -86,7 +89,7 @@ func promptCaches(projectsDirectory string, sessions []domain.AgentSession, now 
 		if transcript == "" {
 			continue
 		}
-		cache, found := lastRequestOf(transcript)
+		cache, _, found := lastRequestOf(transcript)
 		if !found || !cache.ExpiresAt.After(now) {
 			continue
 		}
@@ -109,13 +112,38 @@ func transcriptOf(projectsDirectory string, sessionIdentifier string) string {
 	return matches[0]
 }
 
-// lastRequestOf finds the latest request of a conversation to the model and
-// the lifetime of the cache it used: one hour when the latest cache write was
-// a one hour one. Messages of subagents and messages Claude Code writes
-// itself are left out.
-func lastRequestOf(path string) (PromptCache, bool) {
+// Conversation is what the transcript of a Claude Code session tells about
+// the cost of resuming it.
+type Conversation struct {
+	// CacheExpiresAt is when its prompt cache stops being warm.
+	CacheExpiresAt time.Time
+	// ContextTokens is the size of the context of its latest request, which
+	// resuming sends again.
+	ContextTokens int
+	// ContextWindow is the size of the context of the model, for the agents
+	// Overdrive compacts itself; zero when unknown or when the agent compacts
+	// at the chosen share on its own, as Claude Code does.
+	ContextWindow int
+}
+
+// ReadConversation reads the latest request of a Claude Code session from
+// its transcript.
+func ReadConversation(projectsDirectory string, sessionIdentifier string) (Conversation, bool) {
+	transcript := transcriptOf(projectsDirectory, sessionIdentifier)
+	if transcript == "" {
+		return Conversation{}, false
+	}
+	cache, contextTokens, found := lastRequestOf(transcript)
+	return Conversation{CacheExpiresAt: cache.ExpiresAt, ContextTokens: contextTokens}, found
+}
+
+// lastRequestOf finds the latest request of a conversation to the model, the
+// size of its context and the lifetime of the cache it used: one hour when
+// the latest cache write was a one hour one. Messages of subagents and
+// messages Claude Code writes itself are left out.
+func lastRequestOf(path string) (PromptCache, int, bool) {
 	lines := tailLines(path)
-	cache, found := PromptCache{}, false
+	cache, contextTokens, found := PromptCache{}, 0, false
 	lifetime := time.Duration(0)
 	for position := len(lines) - 1; position >= 0 && lifetime == 0; position-- {
 		var entry cacheEntry
@@ -126,7 +154,9 @@ func lastRequestOf(path string) (PromptCache, bool) {
 			continue
 		}
 		if !found {
+			usage := entry.Message.Usage
 			cache.LastRequestAt, found = entry.Timestamp, true
+			contextTokens = usage.InputTokens + usage.CacheReadTokens + usage.CacheCreationTokens
 		}
 		// A request that only read the cache keeps the lifetime it was written with.
 		switch creation := entry.Message.Usage.CacheCreation; {
@@ -137,14 +167,14 @@ func lastRequestOf(path string) (PromptCache, bool) {
 		}
 	}
 	if !found {
-		return cache, false
+		return cache, 0, false
 	}
 	if lifetime == 0 {
 		lifetime = shortCacheLifetime
 	}
 	cache.ExpiresAt = cache.LastRequestAt.Add(lifetime)
 	cache.LifetimeMinutes = int(lifetime / time.Minute)
-	return cache, true
+	return cache, contextTokens, true
 }
 
 // tailLines returns the complete lines at the end of a file.

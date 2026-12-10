@@ -77,6 +77,10 @@ type LaunchRequest struct {
 	Prompt string
 	// MCPServers are MCP servers to give the agent besides its own.
 	MCPServers []MCPServer
+	// AutoCompactPercentage is the share of the context at which the agent
+	// compacts its conversation; zero keeps the agent's default. Agents that
+	// cannot be told ignore it.
+	AutoCompactPercentage int
 }
 
 // MCPServer is an MCP server an agent starts and talks to over its standard

@@ -1268,4 +1268,44 @@ export const FRENCH: Record<string, string> = {
   'Every hour at :{minute}': 'Toutes les heures à :{minute}',
   'Every {count} hours from {time}': 'Toutes les {count} heures à partir de {time}',
   'starting at': 'à partir de',
+  'Token savings': 'Économies de jetons',
+  'Keep agents from spending tokens for nothing.':
+    'Évitez que les agents dépensent des jetons pour rien.',
+  'Ask first': 'Demander',
+  'New session': 'Nouvelle session',
+  'Conversation with an expired cache': 'Conversation au cache expiré',
+  'Large conversation': 'Longue conversation',
+  'Every message of a large conversation reads its whole context again.':
+    'Chaque message d’une longue conversation relit tout son contexte.',
+  'Large from': 'Longue à partir de',
+  'Tokens in the context of the conversation.': 'Jetons dans le contexte de la conversation.',
+  'Compact automatically at': 'Compacter automatiquement à',
+  'A new session starts instead: {reason}': 'Une nouvelle session démarre à la place : {reason}',
+  'Resume this conversation?': 'Reprendre cette conversation ?',
+  'Resuming it is costly: {reason} A new session starts from scratch.':
+    'La reprendre coûte cher : {reason} Une nouvelle session repart de zéro.',
+  'Resume anyway': 'Reprendre quand même',
+  'its prompt cache expired, so its {tokens}k tokens are read again at the full price.':
+    'son cache a expiré, ses {tokens}k jetons sont donc relus au prix plein.',
+  'its prompt cache expired, so the whole conversation is read again at the full price.':
+    'son cache a expiré, toute la conversation est donc relue au prix plein.',
+  'it holds {tokens}k tokens of context, read again with every message.':
+    'elle contient {tokens}k jetons de contexte, relus à chaque message.',
+  'Resuming a conversation': 'Reprendre une conversation',
+  'Agents cache a conversation for a few minutes, up to an hour. Once the cache expires, resuming reads the whole conversation again at the full price.':
+    'Les agents gardent une conversation en cache quelques minutes, jusqu’à une heure. Une fois le cache expiré, la reprendre relit toute la conversation au prix plein.',
+  'Summary in the new session': 'Résumé dans la nouvelle session',
+  'A new session started instead of a resume reads the end of the previous conversation, taken from its transcript without asking any model.':
+    'Une nouvelle session démarrée à la place d’une reprise lit la fin de la conversation précédente, tirée de sa transcription sans interroger de modèle.',
+  'Running agents': 'Agents en cours',
+  'The agent sums the conversation up once its context fills this much. Earlier keeps each message cheaper but forgets details sooner. Claude Code is told at launch; Overdrive asks Codex at the end of a turn. OpenCode and Pi keep their own setting.':
+    'L’agent résume la conversation quand son contexte atteint ce niveau. Plus tôt rend chaque message moins cher mais oublie des détails plus vite. Claude Code est configuré au lancement ; Overdrive le demande à Codex à la fin d’un tour. OpenCode et Pi gardent leur propre réglage.',
+  'Leave out the Overdrive tools': 'Retirer les outils d’Overdrive',
+  'Every message carries the definitions of the MCP tools of an agent. Without them, agents still reach the SSH connections through the Overdrive command line.':
+    'Chaque message transporte les définitions des outils MCP d’un agent. Sans eux, les agents accèdent toujours aux connexions SSH par la ligne de commande d’Overdrive.',
+  'Pause automatic work at': 'Mettre en pause le travail automatique à',
+  'Scheduled tasks and the babysitter wait while the 5-hour or 7-day usage of Claude is this high, then go on. Only the limits of Claude are known.':
+    'Les tâches planifiées et le babysitter attendent tant que l’usage sur 5 heures ou 7 jours de Claude atteint ce niveau, puis reprennent. Seules les limites de Claude sont connues.',
+  'Claude Code, Codex, OpenCode and Pi tell when a cache expires and how large a conversation is. For other agents, the cache counts as expired a few minutes after the agent ends, and the size is unknown.':
+    'Claude Code, Codex, OpenCode et Pi indiquent quand un cache expire et la taille d’une conversation. Pour les autres agents, le cache est considéré expiré quelques minutes après la fin de l’agent, et la taille est inconnue.',
 };

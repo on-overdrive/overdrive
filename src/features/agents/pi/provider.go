@@ -15,6 +15,9 @@ import (
 	"github.com/overdrive-app/overdrive/src/features/agents"
 )
 
+// Identifier names this agent among the agents.
+const Identifier = identifier
+
 const (
 	identifier = "pi"
 	executable = "pi"
@@ -43,6 +46,19 @@ func (provider *Provider) Descriptor() agents.Descriptor {
 		SupportsPrompt: true,
 		Source:         agents.SourceBuiltIn,
 	}
+}
+
+// Transcript returns the file pi records a session in: one folder per
+// working directory, one file per session, named after its identifier.
+func (provider *Provider) Transcript(sessionIdentifier string) string {
+	if sessionIdentifier == "" || filepath.Base(sessionIdentifier) != sessionIdentifier {
+		return ""
+	}
+	matches, err := filepath.Glob(filepath.Join(agentDirectory(), "sessions", "*", "*"+sessionIdentifier+".jsonl"))
+	if err != nil || len(matches) == 0 {
+		return ""
+	}
+	return matches[0]
 }
 
 // Launch starts a new pi session with an identifier chosen here.

@@ -1,6 +1,7 @@
 package app
 
 import (
+	"errors"
 	"github.com/overdrive-app/overdrive/src/features/babysitter"
 	"github.com/overdrive-app/overdrive/src/features/reviews"
 	"github.com/overdrive-app/overdrive/src/features/tasks"
@@ -58,12 +59,21 @@ func (forge babysatForge) Activity(worktreePath string, branch string) (babysitt
 
 type babysatAgents struct {
 	orchestrator *tasks.Orchestrator
+	tasks        *tasks.Repository
+	gate         automaticWorkGate
 }
 
 func (agents babysatAgents) Busy(taskID string) bool {
 	return agents.orchestrator.AgentBusy(taskID)
 }
 
+// SendPrompt holds the instruction back while the work gate is shut: the
+// babysitter keeps it and tries again later.
 func (agents babysatAgents) SendPrompt(taskID string, prompt string) (bool, error) {
+	if task, err := agents.tasks.Find(taskID); err == nil {
+		if reason, paused := agents.gate.Paused(task.ProviderIdentifier); paused {
+			return false, errors.New("held back while " + reason)
+		}
+	}
 	return agents.orchestrator.SendPrompt(taskID, prompt)
 }

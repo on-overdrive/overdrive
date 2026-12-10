@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"path/filepath"
+	"strconv"
 	"time"
 
 	"github.com/overdrive-app/overdrive/src/domain"
@@ -17,6 +18,9 @@ const Identifier = identifier
 const (
 	identifier = "claude-code"
 	executable = "claude"
+	// autoCompactVariable sets the share of the context, in percent, at which
+	// Claude Code compacts the conversation.
+	autoCompactVariable = "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE"
 )
 
 // Provider launches Claude Code. The session identifier is chosen up front
@@ -81,7 +85,7 @@ func (provider *Provider) Launch(request agents.LaunchRequest) (agents.Launch, e
 		// prompt starting with a dash is not read as an option.
 		arguments = append(arguments, "--", request.Prompt)
 	}
-	return agents.Launch{Arguments: arguments, SessionIdentifier: sessionIdentifier}, nil
+	return agents.Launch{Arguments: arguments, SessionIdentifier: sessionIdentifier, Environment: environment(request)}, nil
 }
 
 // Resume continues an earlier Claude Code session, or the most recent one of
@@ -92,10 +96,18 @@ func (provider *Provider) Resume(request agents.LaunchRequest, sessionIdentifier
 		return provider.Launch(request)
 	}
 	if sessionIdentifier == "" {
-		return agents.Launch{Arguments: append([]string{executable, "--continue"}, commonArguments(request)...)}, nil
+		return agents.Launch{Arguments: append([]string{executable, "--continue"}, commonArguments(request)...), Environment: environment(request)}, nil
 	}
 	arguments := append([]string{executable, "--resume", sessionIdentifier}, commonArguments(request)...)
-	return agents.Launch{Arguments: arguments, SessionIdentifier: sessionIdentifier}, nil
+	return agents.Launch{Arguments: arguments, SessionIdentifier: sessionIdentifier, Environment: environment(request)}, nil
+}
+
+// environment tells Claude Code when to compact, when the user chose it.
+func environment(request agents.LaunchRequest) map[string]string {
+	if request.AutoCompactPercentage <= 0 {
+		return nil
+	}
+	return map[string]string{autoCompactVariable: strconv.Itoa(request.AutoCompactPercentage)}
 }
 
 // DiscoverSession is never needed: the identifier is chosen at launch.

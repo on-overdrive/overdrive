@@ -16,6 +16,7 @@ import {
 import { inDesktopHost } from '@core/runtime/desktop-host';
 import { onRuntimeEvent } from '@core/runtime/runtime-events';
 import { forgetChanged, tasksNeedingAttention, type SeenStatuses } from './attention';
+import { ResumeGuard, type ResumeDecision } from './resume-guard';
 import { SelectionStore } from './selection-store';
 
 /**
@@ -24,6 +25,7 @@ import { SelectionStore } from './selection-store';
 @Injectable({ providedIn: 'root' })
 export class TasksStore {
   private readonly selection = inject(SelectionStore);
+  private readonly resumeGuard = inject(ResumeGuard);
 
   readonly tasks = signal<Task[]>([]);
   /** The latest preparation step of tasks being created. */
@@ -71,15 +73,37 @@ export class TasksStore {
     return TasksService.Start(taskId);
   }
 
-  /** Runs an agent in a terminal of a workspace, new or resumed. */
-  startAgent(
+  /**
+   * Runs an agent in a terminal of a workspace, new or resumed. A resume
+   * follows the token savings, which may ask the user first.
+   */
+  async startAgent(
     taskId: string,
     terminalId: string,
     providerIdentifier: string,
     resume: boolean,
     sessionId = '',
   ): Promise<void> {
-    return TasksService.StartAgent({ taskId, terminalId, providerIdentifier, resume, sessionId });
+    let decision: ResumeDecision = 'resume';
+    if (resume) {
+      decision = await this.resumeGuard.decide({
+        taskId,
+        terminalId,
+        providerIdentifier,
+        sessionId,
+      });
+      if (decision === 'cancel') {
+        return;
+      }
+    }
+    return TasksService.StartAgent({
+      taskId,
+      terminalId,
+      providerIdentifier,
+      resume,
+      sessionId,
+      startFresh: decision === 'startFresh',
+    });
   }
 
   /** The workspace of the project folder itself. */
@@ -89,8 +113,28 @@ export class TasksStore {
     );
   }
 
-  resume(taskId: string): Promise<void> {
-    return TasksService.Resume(taskId);
+  /** Resumes the first agent of the task, as the token savings allow. */
+  async resume(taskId: string): Promise<void> {
+    const decision = await this.resumeGuard.decide({
+      taskId,
+      terminalId: '',
+      providerIdentifier: '',
+      sessionId: '',
+    });
+    if (decision === 'startFresh') {
+      // Resume finds the session the new one replaces, for its digest.
+      return TasksService.StartAgent({
+        taskId,
+        terminalId: '',
+        providerIdentifier: '',
+        resume: true,
+        sessionId: '',
+        startFresh: true,
+      });
+    }
+    if (decision === 'resume') {
+      return TasksService.Resume(taskId);
+    }
   }
 
   stop(taskId: string): Promise<void> {

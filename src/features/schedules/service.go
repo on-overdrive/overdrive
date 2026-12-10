@@ -14,6 +14,7 @@ type Service struct {
 	repository *Repository
 	tasks      TaskStarter
 	agents     AgentCatalog
+	gate       WorkGate
 	publisher  eventbus.Publisher
 	now        func() time.Time
 
@@ -21,9 +22,10 @@ type Service struct {
 	mutex sync.Mutex
 }
 
-// NewService returns the schedules service.
-func NewService(repository *Repository, tasks TaskStarter, agents AgentCatalog, publisher eventbus.Publisher) *Service {
-	return &Service{repository: repository, tasks: tasks, agents: agents, publisher: publisher, now: time.Now}
+// NewService returns the schedules service. A due run waits while the gate
+// holds it back; a nil gate never does.
+func NewService(repository *Repository, tasks TaskStarter, agents AgentCatalog, gate WorkGate, publisher eventbus.Publisher) *Service {
+	return &Service{repository: repository, tasks: tasks, agents: agents, gate: gate, publisher: publisher, now: time.Now}
 }
 
 // List returns every schedule, oldest first.
@@ -131,6 +133,16 @@ func (service *Service) runDue() error {
 		if !schedule.Enabled || schedule.NextRunAt == nil || schedule.NextRunAt.After(now) {
 			continue
 		}
+		// A run held back stays due, and runs once the gate opens.
+		if reason, paused := service.paused(schedule); paused {
+			if held := "Held back while " + reason; schedule.LastError != held {
+				schedule.LastError = held
+				if err := service.store(schedule); err != nil {
+					return err
+				}
+			}
+			continue
+		}
 		if next, found := schedule.Recurrence.Next(now); found {
 			schedule.NextRunAt = &next
 		} else {
@@ -162,6 +174,13 @@ func (service *Service) run(schedule Schedule) error {
 		schedule.LastError = err.Error()
 	}
 	return service.store(schedule)
+}
+
+func (service *Service) paused(schedule Schedule) (string, bool) {
+	if service.gate == nil {
+		return "", false
+	}
+	return service.gate.Paused(schedule.ProviderIdentifier)
 }
 
 func (service *Service) store(schedule Schedule) error {

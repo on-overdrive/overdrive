@@ -101,6 +101,14 @@ export function Resume(taskID: string): $CancellablePromise<void> {
 }
 
 /**
+ * ResumeCost tells what resuming an agent would cost, so the interface can
+ * warn before it resumes a costly conversation.
+ */
+export function ResumeCost(request: $models.AgentStartRequest): $CancellablePromise<$models.ResumeCost> {
+    return $Call.ByID(1516265876, request);
+}
+
+/**
  * SetAutoResume turns the resume of agents on launch on or off.
  */
 export function SetAutoResume(enabled: boolean): $CancellablePromise<void> {
@@ -112,6 +120,13 @@ export function SetAutoResume(enabled: boolean): $CancellablePromise<void> {
  */
 export function SetLinkedTasks(enabled: boolean): $CancellablePromise<void> {
     return $Call.ByID(3931025543, enabled);
+}
+
+/**
+ * SetTokenSavings stores the token savings.
+ */
+export function SetTokenSavings(savings: $models.TokenSavings): $CancellablePromise<void> {
+    return $Call.ByID(3247543254, savings);
 }
 
 /**
@@ -151,6 +166,14 @@ export function StartAgent(request: $models.AgentStartRequest): $CancellableProm
  */
 export function Stop(taskID: string): $CancellablePromise<void> {
     return $Call.ByID(3905714398, taskID);
+}
+
+/**
+ * TokenSavings returns the preferences that keep agents from spending tokens
+ * for nothing.
+ */
+export function TokenSavings(): $CancellablePromise<$models.TokenSavings> {
+    return $Call.ByID(1214553134);
 }
 
 /**

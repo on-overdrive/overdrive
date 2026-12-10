@@ -107,3 +107,22 @@ func TestLaunchDeclaresTheMCPServersAndAllowsTheirTools(t *testing.T) {
 		t.Fatalf("--settings = %s", settings)
 	}
 }
+
+func TestTheChosenAutoCompactShareIsGivenToClaudeCode(t *testing.T) {
+	provider := &Provider{projectsDirectory: t.TempDir()}
+	launch, err := provider.Launch(agents.LaunchRequest{AutoCompactPercentage: 70})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := launch.Environment[autoCompactVariable]; got != "70" {
+		t.Fatalf("%s = %q, want 70", autoCompactVariable, got)
+	}
+	resumed, _ := provider.Resume(agents.LaunchRequest{AutoCompactPercentage: 70}, "")
+	if got := resumed.Environment[autoCompactVariable]; got != "70" {
+		t.Fatalf("on resume %s = %q, want 70", autoCompactVariable, got)
+	}
+	untouched, _ := provider.Launch(agents.LaunchRequest{})
+	if _, set := untouched.Environment[autoCompactVariable]; set {
+		t.Fatal("the default of Claude Code is kept")
+	}
+}

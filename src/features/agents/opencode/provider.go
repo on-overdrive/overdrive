@@ -13,6 +13,9 @@ import (
 	"github.com/overdrive-app/overdrive/src/shared/process"
 )
 
+// Identifier names this agent among the agents.
+const Identifier = identifier
+
 const (
 	identifier = "opencode"
 	executable = "opencode"

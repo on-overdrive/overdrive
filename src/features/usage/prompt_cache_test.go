@@ -128,3 +128,27 @@ func TestATranscriptIsFoundOnlyByASessionIdentifier(t *testing.T) {
 		t.Error("the transcript of the session was not found")
 	}
 }
+
+func TestReadConversationGivesTheContextOfTheLatestRequest(t *testing.T) {
+	projectsDirectory := t.TempDir()
+	writeTranscript(t, projectsDirectory, "-work", "session",
+		`{"type":"assistant","timestamp":"2026-11-28T09:00:00Z","message":{"model":"claude-opus-5-5","usage":{"input_tokens":10,"cache_read_input_tokens":1000,"cache_creation_input_tokens":0,"cache_creation":{"ephemeral_1h_input_tokens":0,"ephemeral_5m_input_tokens":0}}}}`,
+		`{"type":"assistant","timestamp":"2026-11-28T10:00:00Z","message":{"model":"claude-opus-5-5","usage":{"input_tokens":5,"cache_read_input_tokens":120000,"cache_creation_input_tokens":3000,"cache_creation":{"ephemeral_1h_input_tokens":0,"ephemeral_5m_input_tokens":3000}}}}`,
+		`{"type":"assistant","timestamp":"2026-11-28T10:01:00Z","isSidechain":true,"message":{"model":"claude-haiku-5-5","usage":{"input_tokens":50,"cache_read_input_tokens":0,"cache_creation_input_tokens":0}}}`,
+	)
+
+	conversation, found := ReadConversation(projectsDirectory, "session")
+
+	if !found {
+		t.Fatal("conversation not found")
+	}
+	if conversation.ContextTokens != 123005 {
+		t.Fatalf("context tokens = %d, want 123005", conversation.ContextTokens)
+	}
+	if want, _ := time.Parse(time.RFC3339, "2026-11-28T10:05:00Z"); !conversation.CacheExpiresAt.Equal(want) {
+		t.Fatalf("cache expires at %s, want %s", conversation.CacheExpiresAt, want)
+	}
+	if _, found := ReadConversation(projectsDirectory, "unknown"); found {
+		t.Fatal("an unknown session has no conversation")
+	}
+}

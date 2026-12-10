@@ -33,6 +33,9 @@ type Dependencies struct {
 	// SSHConnections names the SSH connections in the context of the agents;
 	// nil names none.
 	SSHConnections SSHConnectionNames
+	// Conversations reads the cost of resuming a conversation, for the token
+	// savings; nil reads nothing and every resume is free.
+	Conversations  ConversationInspector
 	Publisher      eventbus.Publisher
 	HookExecutable string
 }
@@ -57,6 +60,8 @@ type Orchestrator struct {
 	lastOutput  map[string]time.Time
 	// detectedAgents maps a shell to the agent the user started in it.
 	detectedAgents map[string]string
+	// lastCompaction tells when Overdrive last asked each agent to compact.
+	lastCompaction map[string]time.Time
 	taskLocks      map[string]*sync.Mutex
 
 	// rememberMutex orders the writes of the list of running agents.
@@ -74,6 +79,7 @@ func NewOrchestrator(dependencies Dependencies) *Orchestrator {
 		lastOutput:       map[string]time.Time{},
 		agentStatuses:    map[string]map[string]domain.TaskStatus{},
 		detectedAgents:   map[string]string{},
+		lastCompaction:   map[string]time.Time{},
 		taskLocks:        map[string]*sync.Mutex{},
 	}
 }

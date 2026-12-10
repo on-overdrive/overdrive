@@ -6,12 +6,18 @@ export {
     Service
 };
 
+export {
+    ResumePolicy
+} from "./models.js";
+
 export type {
     AgentStartRequest,
     CreateRequest,
     DeleteRequest,
     RemovalRisks,
+    ResumeCost,
     StartPoint,
+    TokenSavings,
     TransferRequest,
     WorktreeHooks
 } from "./models.js";

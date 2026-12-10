@@ -1141,4 +1141,43 @@ export const SPANISH: Record<string, string> = {
   'Every hour at :{minute}': 'Cada hora a los :{minute}',
   'Every {count} hours from {time}': 'Cada {count} horas desde las {time}',
   'starting at': 'a partir de las',
+  'Token savings': 'Ahorro de tokens',
+  'Keep agents from spending tokens for nothing.': 'Evita que los agentes gasten tokens para nada.',
+  'Ask first': 'Preguntar',
+  'New session': 'Nueva sesión',
+  'Conversation with an expired cache': 'Conversación con la caché caducada',
+  'Large conversation': 'Conversación larga',
+  'Every message of a large conversation reads its whole context again.':
+    'Cada mensaje de una conversación larga vuelve a leer todo su contexto.',
+  'Large from': 'Larga a partir de',
+  'Tokens in the context of the conversation.': 'Tokens en el contexto de la conversación.',
+  'Compact automatically at': 'Compactar automáticamente al',
+  'A new session starts instead: {reason}': 'Se inicia una nueva sesión en su lugar: {reason}',
+  'Resume this conversation?': '¿Reanudar esta conversación?',
+  'Resuming it is costly: {reason} A new session starts from scratch.':
+    'Reanudarla es costoso: {reason} Una nueva sesión empieza desde cero.',
+  'Resume anyway': 'Reanudar de todos modos',
+  'its prompt cache expired, so its {tokens}k tokens are read again at the full price.':
+    'su caché caducó, así que sus {tokens}k tokens se vuelven a leer a precio completo.',
+  'its prompt cache expired, so the whole conversation is read again at the full price.':
+    'su caché caducó, así que toda la conversación se vuelve a leer a precio completo.',
+  'it holds {tokens}k tokens of context, read again with every message.':
+    'contiene {tokens}k tokens de contexto, que se vuelven a leer con cada mensaje.',
+  'Resuming a conversation': 'Reanudar una conversación',
+  'Agents cache a conversation for a few minutes, up to an hour. Once the cache expires, resuming reads the whole conversation again at the full price.':
+    'Los agentes guardan una conversación en caché unos minutos, hasta una hora. Cuando la caché caduca, reanudarla vuelve a leer toda la conversación a precio completo.',
+  'Summary in the new session': 'Resumen en la nueva sesión',
+  'A new session started instead of a resume reads the end of the previous conversation, taken from its transcript without asking any model.':
+    'Una nueva sesión iniciada en lugar de reanudar lee el final de la conversación anterior, tomado de su transcripción sin consultar ningún modelo.',
+  'Running agents': 'Agentes en marcha',
+  'The agent sums the conversation up once its context fills this much. Earlier keeps each message cheaper but forgets details sooner. Claude Code is told at launch; Overdrive asks Codex at the end of a turn. OpenCode and Pi keep their own setting.':
+    'El agente resume la conversación cuando su contexto llega a este nivel. Antes abarata cada mensaje pero olvida detalles antes. Claude Code lo recibe al iniciarse; Overdrive se lo pide a Codex al final de un turno. OpenCode y Pi mantienen su propio ajuste.',
+  'Leave out the Overdrive tools': 'Quitar las herramientas de Overdrive',
+  'Every message carries the definitions of the MCP tools of an agent. Without them, agents still reach the SSH connections through the Overdrive command line.':
+    'Cada mensaje lleva las definiciones de las herramientas MCP de un agente. Sin ellas, los agentes siguen accediendo a las conexiones SSH con la línea de comandos de Overdrive.',
+  'Pause automatic work at': 'Pausar el trabajo automático al',
+  'Scheduled tasks and the babysitter wait while the 5-hour or 7-day usage of Claude is this high, then go on. Only the limits of Claude are known.':
+    'Las tareas programadas y el babysitter esperan mientras el uso de 5 horas o 7 días de Claude esté a este nivel, y luego continúan. Solo se conocen los límites de Claude.',
+  'Claude Code, Codex, OpenCode and Pi tell when a cache expires and how large a conversation is. For other agents, the cache counts as expired a few minutes after the agent ends, and the size is unknown.':
+    'Claude Code, Codex, OpenCode y Pi indican cuándo caduca una caché y el tamaño de una conversación. Para otros agentes, la caché se considera caducada unos minutos después de que el agente termine, y el tamaño es desconocido.',
 };

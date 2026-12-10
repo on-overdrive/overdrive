@@ -88,6 +88,23 @@ func (service *Service) SetAutoResume(enabled bool) error {
 	return service.orchestrator.SetAutoResume(enabled)
 }
 
+// TokenSavings returns the preferences that keep agents from spending tokens
+// for nothing.
+func (service *Service) TokenSavings() TokenSavings {
+	return service.orchestrator.TokenSavings()
+}
+
+// SetTokenSavings stores the token savings.
+func (service *Service) SetTokenSavings(savings TokenSavings) error {
+	return service.orchestrator.SetTokenSavings(savings)
+}
+
+// ResumeCost tells what resuming an agent would cost, so the interface can
+// warn before it resumes a costly conversation.
+func (service *Service) ResumeCost(request AgentStartRequest) ResumeCost {
+	return service.orchestrator.ResumeCost(request)
+}
+
 // LinkedTasks reports whether agents are told they can start linked tasks
 // in the other projects.
 func (service *Service) LinkedTasks() bool {

@@ -38,6 +38,9 @@ func (orchestrator *Orchestrator) SetAgentStatus(taskID string, agentID string, 
 		})
 	}
 	orchestrator.SetStatus(taskID, summary)
+	if changed && status == domain.TaskStatusCompleted {
+		go orchestrator.compactIfFull(taskID, agentID)
+	}
 }
 
 // ClearFinished turns the finished turns and the failed agents of a task the

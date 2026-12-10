@@ -114,6 +114,11 @@ type HandoffRendering struct {
 	// agent keeps none that can be found.
 	Transcript string
 	Notes      string
+	// Digest is the end of the previous conversation, empty for none.
+	Digest string
+	// Continuation tells that the same agent goes on in a new session,
+	// rather than another agent taking over.
+	Continuation bool
 }
 
 // ContextSource reads profiles and task contexts and writes the context file.
@@ -144,6 +149,11 @@ type AgentSpecification struct {
 	// Prompt is the first instruction of a new session, empty to let the
 	// agent wait for the user.
 	Prompt string
+	// AutoCompactPercentage is the share of the context at which the agent
+	// compacts its conversation; zero keeps the agent's default.
+	AutoCompactPercentage int
+	// LeaveOutOverdriveTools keeps the MCP servers of Overdrive out.
+	LeaveOutOverdriveTools bool
 }
 
 // GeneratedFile is a file a provider needs before the agent starts.

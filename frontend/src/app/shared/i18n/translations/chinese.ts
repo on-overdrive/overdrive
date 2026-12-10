@@ -1095,4 +1095,43 @@ export const CHINESE: Record<string, string> = {
   'Every hour at :{minute}': '每小时的第 {minute} 分',
   'Every {count} hours from {time}': '从 {time} 起每 {count} 小时',
   'starting at': '起始于',
+  'Token savings': '节省令牌',
+  'Keep agents from spending tokens for nothing.': '避免智能体白白消耗令牌。',
+  'Ask first': '先询问',
+  'New session': '新会话',
+  'Conversation with an expired cache': '缓存已过期的对话',
+  'Large conversation': '长对话',
+  'Every message of a large conversation reads its whole context again.':
+    '长对话的每条消息都会重新读取其全部上下文。',
+  'Large from': '长对话起点',
+  'Tokens in the context of the conversation.': '对话上下文中的令牌数。',
+  'Compact automatically at': '自动压缩阈值',
+  'A new session starts instead: {reason}': '改为启动新会话：{reason}',
+  'Resume this conversation?': '恢复此对话？',
+  'Resuming it is costly: {reason} A new session starts from scratch.':
+    '恢复此对话代价较高：{reason}新会话将从头开始。',
+  'Resume anyway': '仍然恢复',
+  'its prompt cache expired, so its {tokens}k tokens are read again at the full price.':
+    '其提示缓存已过期，因此其 {tokens}k 个令牌将以全价重新读取。',
+  'its prompt cache expired, so the whole conversation is read again at the full price.':
+    '其提示缓存已过期，因此整个对话将以全价重新读取。',
+  'it holds {tokens}k tokens of context, read again with every message.':
+    '其上下文包含 {tokens}k 个令牌，每条消息都会重新读取。',
+  'Resuming a conversation': '恢复对话',
+  'Agents cache a conversation for a few minutes, up to an hour. Once the cache expires, resuming reads the whole conversation again at the full price.':
+    '智能体会将对话缓存几分钟到一小时。缓存过期后，恢复对话会以全价重新读取整个对话。',
+  'Summary in the new session': '新会话中的摘要',
+  'A new session started instead of a resume reads the end of the previous conversation, taken from its transcript without asking any model.':
+    '代替恢复而启动的新会话会读取上一段对话的结尾，该结尾取自其对话记录，无需调用任何模型。',
+  'Running agents': '运行中的智能体',
+  'The agent sums the conversation up once its context fills this much. Earlier keeps each message cheaper but forgets details sooner. Claude Code is told at launch; Overdrive asks Codex at the end of a turn. OpenCode and Pi keep their own setting.':
+    '当上下文达到此比例时，智能体会总结对话。越早压缩，每条消息越便宜，但细节遗忘得越快。Claude Code 在启动时获知；Overdrive 会在回合结束时让 Codex 压缩。OpenCode 和 Pi 保留各自的设置。',
+  'Leave out the Overdrive tools': '不提供 Overdrive 工具',
+  'Every message carries the definitions of the MCP tools of an agent. Without them, agents still reach the SSH connections through the Overdrive command line.':
+    '每条消息都会携带智能体 MCP 工具的定义。没有这些工具时，智能体仍可通过 Overdrive 命令行访问 SSH 连接。',
+  'Pause automatic work at': '自动任务暂停阈值',
+  'Scheduled tasks and the babysitter wait while the 5-hour or 7-day usage of Claude is this high, then go on. Only the limits of Claude are known.':
+    '当 Claude 的 5 小时或 7 天用量达到此比例时，计划任务和看护功能会等待，之后再继续。仅知道 Claude 的限额。',
+  'Claude Code, Codex, OpenCode and Pi tell when a cache expires and how large a conversation is. For other agents, the cache counts as expired a few minutes after the agent ends, and the size is unknown.':
+    'Claude Code、Codex、OpenCode 和 Pi 会显示缓存何时过期以及对话有多大。对于其他智能体，缓存在智能体结束几分钟后视为过期，大小未知。',
 };

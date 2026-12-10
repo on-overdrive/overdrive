@@ -1,11 +1,19 @@
 package app
 
 import (
+	"fmt"
+	"math"
 	"time"
 
 	"github.com/overdrive-app/overdrive/src/domain"
 	"github.com/overdrive-app/overdrive/src/features/agents/claudecode"
+	"github.com/overdrive-app/overdrive/src/features/agents/codex"
+	"github.com/overdrive-app/overdrive/src/features/agents/opencode"
+	"github.com/overdrive-app/overdrive/src/features/agents/pi"
+	"github.com/overdrive-app/overdrive/src/features/conversations"
 	"github.com/overdrive-app/overdrive/src/features/sessions"
+	"github.com/overdrive-app/overdrive/src/features/tasks"
+	"github.com/overdrive-app/overdrive/src/features/usage"
 )
 
 // claudeSessions lists the Claude Code sessions whose prompt cache the usage
@@ -20,4 +28,73 @@ func (adapter claudeSessions) ClaudeSessionsSince(since time.Time) []domain.Agen
 		return nil
 	}
 	return list
+}
+
+// agentConversations reads the conversations of the agents from where each
+// keeps them, for the token savings of the tasks.
+type agentConversations struct {
+	launcher         agentLauncher
+	claudeProjects   string
+	openCodeDatabase string
+}
+
+func (adapter agentConversations) Conversation(providerIdentifier string, sessionIdentifier string) (tasks.ConversationState, bool) {
+	var conversation usage.Conversation
+	var found bool
+	switch providerIdentifier {
+	case claudecode.Identifier:
+		conversation, found = usage.ReadConversation(adapter.claudeProjects, sessionIdentifier)
+	case codex.Identifier:
+		conversation, found = usage.ReadCodexConversation(adapter.launcher.Transcript(providerIdentifier, sessionIdentifier))
+	case pi.Identifier:
+		conversation, found = usage.ReadPiConversation(adapter.launcher.Transcript(providerIdentifier, sessionIdentifier))
+	case opencode.Identifier:
+		conversation, found = usage.ReadOpenCodeConversation(adapter.openCodeDatabase, sessionIdentifier)
+	}
+	return tasks.ConversationState(conversation), found
+}
+
+func (adapter agentConversations) Digest(providerIdentifier string, sessionIdentifier string) (string, bool) {
+	if providerIdentifier == opencode.Identifier {
+		texts, found := usage.OpenCodeDigestTexts(adapter.openCodeDatabase, sessionIdentifier)
+		if !found {
+			return "", false
+		}
+		messages := make([]conversations.Message, 0, len(texts))
+		for _, text := range texts {
+			role := conversations.RoleAssistant
+			if text[0] == "user" {
+				role = conversations.RoleUser
+			}
+			messages = append(messages, conversations.Message{Role: role, Parts: []conversations.Part{{Kind: conversations.PartText, Text: text[1]}}})
+		}
+		return conversations.DigestOf(messages)
+	}
+	return conversations.Digest(providerIdentifier, adapter.launcher.Transcript(providerIdentifier, sessionIdentifier))
+}
+
+// automaticWorkGate holds back the work agents start without the user while
+// a usage limit of the account is nearly used up, as the token savings say.
+// Only the limits of Claude are known, so only Claude Code waits.
+type automaticWorkGate struct {
+	savings interface{ TokenSavings() tasks.TokenSavings }
+	usage   *usage.Tracker
+}
+
+func (gate automaticWorkGate) Paused(providerIdentifier string) (string, bool) {
+	threshold := gate.savings.TokenSavings().PauseAutomaticWorkAtPercentage
+	if threshold <= 0 || providerIdentifier != claudecode.Identifier || gate.usage == nil {
+		return "", false
+	}
+	account := gate.usage.Snapshot().Account
+	limits := []struct {
+		name   string
+		window *domain.UsageWindow
+	}{{"5-hour", account.FiveHour}, {"7-day", account.SevenDay}}
+	for _, limit := range limits {
+		if limit.window != nil && limit.window.UsedPercentage >= float64(threshold) {
+			return fmt.Sprintf("the %s usage of Claude is at %d%%", limit.name, int(math.Round(limit.window.UsedPercentage))), true
+		}
+	}
+	return "", false
 }

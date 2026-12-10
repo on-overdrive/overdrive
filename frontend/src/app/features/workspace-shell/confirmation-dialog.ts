@@ -22,6 +22,11 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
               {{ 'Cancel' | t }}
             </button>
           }
+          @if (pending.alternativeLabel) {
+            <button type="button" class="button" (click)="confirmations.settle('alternative')">
+              {{ pending.alternativeLabel | t }}
+            </button>
+          }
           <button
             type="button"
             class="button"

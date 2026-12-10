@@ -20,6 +20,12 @@ export interface AgentStartRequest {
      * the last one.
      */
     "sessionId": string;
+
+    /**
+     * StartFresh, with Resume, starts a new session in place of the one
+     * Resume would continue, given a digest of it when the user wants one.
+     */
+    "startFresh": boolean;
 }
 
 /**
@@ -70,12 +76,109 @@ export interface RemovalRisks {
 }
 
 /**
+ * ResumeCost tells what resuming an agent would cost, and what the token
+ * savings make of it.
+ */
+export interface ResumeCost {
+    /**
+     * Action is the strictest policy among the reasons below.
+     */
+    "action": ResumePolicy;
+
+    /**
+     * CacheExpired is set when the cache expired and its policy is not allow.
+     */
+    "cacheExpired": boolean;
+    "cacheExpiredAt": string;
+
+    /**
+     * LargeConversation is set when the conversation is large and its policy
+     * is not allow.
+     */
+    "largeConversation": boolean;
+    "conversationTokens": number;
+}
+
+/**
+ * ResumePolicy tells what resuming a conversation that would cost many
+ * tokens does.
+ */
+export enum ResumePolicy {
+    /**
+     * The Go zero value for the underlying type of the enum.
+     */
+    $zero = "",
+
+    /**
+     * The resume policies, from the most lenient to the strictest.
+     *
+     * ResumePolicyAllow resumes as usual.
+     */
+    ResumePolicyAllow = "allow",
+
+    /**
+     * ResumePolicyWarn asks the user first; the interface does the asking.
+     */
+    ResumePolicyWarn = "warn",
+
+    /**
+     * ResumePolicyStartFresh starts a new session instead.
+     */
+    ResumePolicyStartFresh = "startFresh",
+};
+
+/**
  * StartPoint is what a new worktree starts from; Kind is "base", "revision"
  * or "existingBranch".
  */
 export interface StartPoint {
     "kind": string;
     "value": string;
+}
+
+/**
+ * TokenSavings are the preferences that keep agents from spending tokens
+ * for nothing.
+ */
+export interface TokenSavings {
+    /**
+     * ExpiredCache applies to a conversation whose prompt cache expired:
+     * resuming it sends the whole conversation again at the full price.
+     */
+    "expiredCache": ResumePolicy;
+
+    /**
+     * LargeConversation applies to a conversation whose context holds at
+     * least LargeConversationTokens.
+     */
+    "largeConversation": ResumePolicy;
+    "largeConversationTokens": number;
+
+    /**
+     * AutoCompactPercentage is the share of the context at which the agent
+     * compacts its conversation; zero keeps the agent's default.
+     */
+    "autoCompactPercentage": number;
+
+    /**
+     * SummarizeNewSession gives a new session started instead of a resume a
+     * digest of the conversation it replaces.
+     */
+    "summarizeNewSession": boolean;
+
+    /**
+     * LeaveOutOverdriveTools keeps the MCP tools of Overdrive out of the
+     * agents, whose definitions every request carries; agents still reach the
+     * SSH connections through the command line of Overdrive.
+     */
+    "leaveOutOverdriveTools": boolean;
+
+    /**
+     * PauseAutomaticWorkAtPercentage holds back the work agents start without
+     * the user, such as schedules and the babysitter, while a usage limit of
+     * the account is used this much; zero never holds it back.
+     */
+    "pauseAutomaticWorkAtPercentage": number;
 }
 
 /**

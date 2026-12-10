@@ -1113,4 +1113,43 @@ export const ARABIC: Record<string, string> = {
   'Every hour at :{minute}': 'كل ساعة عند الدقيقة {minute}',
   'Every {count} hours from {time}': 'كل {count} ساعات بدءًا من {time}',
   'starting at': 'بدءًا من',
+  'Token savings': 'توفير الرموز',
+  'Keep agents from spending tokens for nothing.': 'امنع الوكلاء من إنفاق الرموز بلا فائدة.',
+  'Ask first': 'اسأل أولاً',
+  'New session': 'جلسة جديدة',
+  'Conversation with an expired cache': 'محادثة انتهت صلاحية ذاكرتها المؤقتة',
+  'Large conversation': 'محادثة طويلة',
+  'Every message of a large conversation reads its whole context again.':
+    'كل رسالة في محادثة طويلة تعيد قراءة سياقها بالكامل.',
+  'Large from': 'طويلة ابتداءً من',
+  'Tokens in the context of the conversation.': 'الرموز في سياق المحادثة.',
+  'Compact automatically at': 'الضغط تلقائيًا عند',
+  'A new session starts instead: {reason}': 'تبدأ جلسة جديدة بدلاً من ذلك: {reason}',
+  'Resume this conversation?': 'استئناف هذه المحادثة؟',
+  'Resuming it is costly: {reason} A new session starts from scratch.':
+    'استئنافها مكلف: {reason} تبدأ الجلسة الجديدة من الصفر.',
+  'Resume anyway': 'استئناف على أي حال',
+  'its prompt cache expired, so its {tokens}k tokens are read again at the full price.':
+    'انتهت صلاحية ذاكرتها المؤقتة، لذا تُقرأ رموزها البالغة {tokens}k مجددًا بالسعر الكامل.',
+  'its prompt cache expired, so the whole conversation is read again at the full price.':
+    'انتهت صلاحية ذاكرتها المؤقتة، لذا تُقرأ المحادثة كاملة مجددًا بالسعر الكامل.',
+  'it holds {tokens}k tokens of context, read again with every message.':
+    'تحتوي على {tokens}k رمز من السياق، تُقرأ مجددًا مع كل رسالة.',
+  'Resuming a conversation': 'استئناف محادثة',
+  'Agents cache a conversation for a few minutes, up to an hour. Once the cache expires, resuming reads the whole conversation again at the full price.':
+    'يحتفظ الوكلاء بالمحادثة في الذاكرة المؤقتة بضع دقائق، حتى ساعة. بعد انتهاء صلاحيتها، يعيد الاستئناف قراءة المحادثة كاملة بالسعر الكامل.',
+  'Summary in the new session': 'ملخص في الجلسة الجديدة',
+  'A new session started instead of a resume reads the end of the previous conversation, taken from its transcript without asking any model.':
+    'تقرأ الجلسة الجديدة التي تبدأ بدلاً من الاستئناف نهاية المحادثة السابقة، مأخوذة من سجلها دون سؤال أي نموذج.',
+  'Running agents': 'الوكلاء قيد التشغيل',
+  'The agent sums the conversation up once its context fills this much. Earlier keeps each message cheaper but forgets details sooner. Claude Code is told at launch; Overdrive asks Codex at the end of a turn. OpenCode and Pi keep their own setting.':
+    'يلخص الوكيل المحادثة عندما يمتلئ سياقها إلى هذا الحد. الضغط المبكر يجعل كل رسالة أرخص لكنه ينسى التفاصيل أسرع. يُبلَّغ Claude Code عند التشغيل؛ ويطلب Overdrive ذلك من Codex في نهاية الدور. يحتفظ OpenCode وPi بإعدادهما الخاص.',
+  'Leave out the Overdrive tools': 'استبعاد أدوات Overdrive',
+  'Every message carries the definitions of the MCP tools of an agent. Without them, agents still reach the SSH connections through the Overdrive command line.':
+    'تحمل كل رسالة تعريفات أدوات MCP الخاصة بالوكيل. بدونها، يظل الوكلاء يصلون إلى اتصالات SSH عبر سطر أوامر Overdrive.',
+  'Pause automatic work at': 'إيقاف العمل التلقائي مؤقتًا عند',
+  'Scheduled tasks and the babysitter wait while the 5-hour or 7-day usage of Claude is this high, then go on. Only the limits of Claude are known.':
+    'تنتظر المهام المجدولة والمراقب ما دام استخدام Claude لـ 5 ساعات أو 7 أيام بهذا المستوى، ثم تستأنف. حدود Claude وحدها معروفة.',
+  'Claude Code, Codex, OpenCode and Pi tell when a cache expires and how large a conversation is. For other agents, the cache counts as expired a few minutes after the agent ends, and the size is unknown.':
+    'يُظهر Claude Code وCodex وOpenCode وPi متى تنتهي صلاحية الذاكرة المؤقتة وحجم المحادثة. بالنسبة للوكلاء الآخرين، تُعد الذاكرة المؤقتة منتهية بعد دقائق من انتهاء الوكيل، والحجم غير معروف.',
 };

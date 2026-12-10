@@ -35,6 +35,9 @@ type AgentStartRequest struct {
 	// SessionID, with Resume, continues that session of the task instead of
 	// the last one.
 	SessionID string `json:"sessionId"`
+	// StartFresh, with Resume, starts a new session in place of the one
+	// Resume would continue, given a digest of it when the user wants one.
+	StartFresh bool `json:"startFresh"`
 	// Prompt is the first instruction of a new session; only the backend sets
 	// it.
 	Prompt string `json:"-"`
@@ -124,16 +127,19 @@ func (orchestrator *Orchestrator) StartAgent(request AgentStartRequest) error {
 		return err
 	}
 	hookEnvironment := orchestrator.dependencies.Hooks.Environment(task.ID, terminalID)
+	savings := orchestrator.TokenSavings()
 	specification := AgentSpecification{
-		TaskID:           task.ID,
-		WorkingDirectory: task.WorktreePath,
-		ContextFile:      contextFile,
-		HookExecutable:   orchestrator.dependencies.HookExecutable,
-		HookEnvironment:  hookEnvironment,
-		Prompt:           request.Prompt,
+		TaskID:                 task.ID,
+		WorkingDirectory:       task.WorktreePath,
+		ContextFile:            contextFile,
+		HookExecutable:         orchestrator.dependencies.HookExecutable,
+		HookEnvironment:        hookEnvironment,
+		Prompt:                 request.Prompt,
+		AutoCompactPercentage:  savings.AutoCompactPercentage,
+		LeaveOutOverdriveTools: savings.LeaveOutOverdriveTools,
 	}
 
-	command, resumed, err := orchestrator.agentCommand(task.ID, terminalID, providerIdentifier, specification, request)
+	command, resumed, err := orchestrator.agentCommand(task, terminalID, providerIdentifier, specification, request)
 	if err != nil {
 		return err
 	}
@@ -175,11 +181,21 @@ func (orchestrator *Orchestrator) StartAgent(request AgentStartRequest) error {
 
 // agentCommand returns the command of the agent and, when it continues a
 // session, that session.
-func (orchestrator *Orchestrator) agentCommand(taskID string, terminalID string, providerIdentifier string, specification AgentSpecification, request AgentStartRequest) (AgentCommand, *domain.AgentSession, error) {
+func (orchestrator *Orchestrator) agentCommand(task domain.Task, terminalID string, providerIdentifier string, specification AgentSpecification, request AgentStartRequest) (AgentCommand, *domain.AgentSession, error) {
 	launcher := orchestrator.dependencies.Agents
 	if request.Resume && launcher.SupportsResume(providerIdentifier) {
-		session, err := orchestrator.sessionToResume(taskID, terminalID, request.SessionID)
-		if err == nil && session.ProviderIdentifier == providerIdentifier && session.ProviderSessionIdentifier != "" {
+		session, err := orchestrator.sessionToResume(task.ID, terminalID, request.SessionID)
+		resumable := err == nil && session.ProviderIdentifier == providerIdentifier && session.ProviderSessionIdentifier != ""
+		// The user, or the token savings, may rather start a new session than
+		// resume a costly one.
+		if resumable && (request.StartFresh || orchestrator.resumeCostOf(session, time.Now()).Action == ResumePolicyStartFresh) {
+			if specification.Prompt == "" {
+				specification.Prompt = orchestrator.freshPrompt(task, session)
+			}
+			command, err := launcher.Launch(providerIdentifier, specification)
+			return command, nil, err
+		}
+		if resumable {
 			command, err := launcher.Resume(providerIdentifier, specification, session.ProviderSessionIdentifier)
 			return command, &session, err
 		}

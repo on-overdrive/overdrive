@@ -18,6 +18,7 @@ import { ProfileSettings } from './profile-settings';
 import { ScriptSettings } from './script-settings';
 import { ScheduleSettings } from '@features/schedules/schedule-settings';
 import { SSHSettings } from './ssh-settings';
+import { TokenSavingsSettings } from './token-savings-settings';
 import { TokenUsageSettings } from './token-usage-settings';
 import { WorktreeHookSettings } from './worktree-hook-settings';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
@@ -29,6 +30,7 @@ type SettingsSection =
   | 'agents'
   | 'profiles'
   | 'tokenUsage'
+  | 'tokenSavings'
   | 'scripts'
   | 'schedules'
   | 'worktreeHooks'
@@ -93,6 +95,12 @@ const GROUPS: { label: string; sections: SectionDefinition[] }[] = [
         label: 'Token usage',
         icon: 'sparkle',
         description: 'Every token Claude Code used on this computer.',
+      },
+      {
+        identifier: 'tokenSavings',
+        label: 'Token savings',
+        icon: 'gauge',
+        description: 'Keep agents from spending tokens for nothing.',
       },
     ],
   },
@@ -187,6 +195,7 @@ const SECTIONS = GROUPS.flatMap((group) => group.sections);
     SSHSettings,
     PluginList,
     TokenUsageSettings,
+    TokenSavingsSettings,
     ScheduleSettings,
   ],
   host: { '(document:keydown.escape)': 'closeOnEscape($event)' },

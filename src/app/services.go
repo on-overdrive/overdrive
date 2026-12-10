@@ -193,6 +193,11 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		Branches:       branchReader{},
 		Issues:         trackerIssues{jira: jiraService, linear: linearService},
 		SSHConnections: sshConnectionNames{repository: sshRepository},
+		Conversations: agentConversations{
+			launcher:         agentLauncher{registry: agentRegistry},
+			claudeProjects:   claudecode.ProjectsDirectory(),
+			openCodeDatabase: openCodeDatabasePath(),
+		},
 		Publisher:      bus,
 		HookExecutable: hookExecutable(),
 	})
@@ -214,6 +219,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 	})
 	usageTracker := usage.NewTracker(bus, settingsRepository, claudecode.ProjectsDirectory())
 	hookListener.SetUsageSink(usageTracker)
+	workGate := automaticWorkGate{savings: orchestrator, usage: usageTracker}
 	activityDetector.SetSink(orchestrator)
 	terminalManager.AddObserver(orchestrator)
 	terminalManager.AddObserver(activityDetector)
@@ -308,6 +314,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 			schedules.NewRepository(connection),
 			scheduledTaskStarter{orchestrator: orchestrator},
 			scheduledAgents{registry: agentRegistry},
+			workGate,
 			bus,
 		),
 		SSH: sshconnections.NewService(sshRepository, sshGatekeeper, sshTunnels,
@@ -332,7 +339,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 	featureServices.Babysitter = babysitter.NewService(
 		babysatTasks{repository: taskRepository},
 		babysatForge{reviews: featureServices.Reviews},
-		babysatAgents{orchestrator: orchestrator},
+		babysatAgents{orchestrator: orchestrator, tasks: taskRepository, gate: workGate},
 		settingsRepository,
 		bus,
 	)
