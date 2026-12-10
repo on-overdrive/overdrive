@@ -5,6 +5,7 @@ import { ReviewFileSection } from './review-file-section';
 import { ReviewFilesStore } from './review-files-store';
 import { orderForReview } from './review-order';
 import { ReviewTriageStore } from './review-triage-store';
+import { ReviewViewedStore } from './review-viewed-store';
 
 /** The selected file side by side, or every file one under the other. */
 @Component({
@@ -18,7 +19,7 @@ import { ReviewTriageStore } from './review-triage-store';
       }
     } @else if (files.selectedChange()) {
       @for (path of [files.selectedPath()]; track path) {
-        <app-review-file-section [path]="path" />
+        <app-review-file-section [path]="path" (viewedChange)="showNextAfter(path, $event)" />
       }
     } @else {
       <app-empty-state
@@ -34,12 +35,28 @@ export class ReviewFileEditor {
   protected readonly files = inject(ReviewFilesStore);
   private readonly changes = inject(WorktreeChangesStore);
   private readonly triage = inject(ReviewTriageStore);
+  private readonly viewed = inject(ReviewViewedStore);
 
   protected readonly orderedPaths = computed(() =>
     orderForReview(this.changes.againstBase(), this.triage.triage()).map(
       (file) => file.change.path,
     ),
   );
+
+  /** Once a file is marked as viewed, the next one not viewed yet shows. */
+  protected showNextAfter(path: string, viewed: boolean): void {
+    if (!viewed) {
+      return;
+    }
+    const paths = this.orderedPaths();
+    const start = paths.indexOf(path);
+    const next = [...paths.slice(start + 1), ...paths.slice(0, start)].find(
+      (candidate) => !this.viewed.isViewed(candidate),
+    );
+    if (next) {
+      this.files.select(next);
+    }
+  }
 
   constructor() {
     const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;

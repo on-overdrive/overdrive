@@ -76,3 +76,12 @@
   color: var(--color-text-subtle);
   font-size: var(--text-sm);
 }
+.file.viewed {
+  opacity: 0.55;
+}
+.file.viewed.selected {
+  opacity: 1;
+}
+.viewed-mark {
+  color: var(--color-success);
+}

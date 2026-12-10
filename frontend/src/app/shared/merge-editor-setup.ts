@@ -8,7 +8,13 @@ import {
   syntaxHighlighting,
 } from '@codemirror/language';
 import { languages } from '@codemirror/language-data';
-import { MergeView } from '@codemirror/merge';
+import {
+  MergeView,
+  getChunks,
+  getOriginalDoc,
+  unifiedMergeView,
+  updateOriginalDoc,
+} from '@codemirror/merge';
 import {
   highlightSelectionMatches,
   openSearchPanel,
@@ -17,6 +23,7 @@ import {
 } from '@codemirror/search';
 import {
   Annotation,
+  ChangeSet,
   Compartment,
   EditorState,
   StateEffect,
@@ -177,6 +184,21 @@ const MERGE_THEME = EditorView.theme({
   },
 });
 
+/** The colours of the unified view, where one editor shows both versions. */
+const UNIFIED_THEME = EditorView.theme({
+  '.cm-changedLine': { backgroundColor: 'var(--color-diff-addition)' },
+  '.cm-changedText': {
+    background: 'color-mix(in srgb, var(--color-diff-addition-strong) 30%, transparent)',
+  },
+  '.cm-changedLineGutter': { background: 'var(--color-diff-addition-strong)' },
+  '.cm-deletedLineGutter': { background: 'var(--color-diff-deletion-strong)' },
+  '.cm-deletedChunk': { backgroundColor: 'var(--color-diff-deletion)' },
+  '.cm-deletedChunk .cm-deletedText': {
+    background: 'color-mix(in srgb, var(--color-diff-deletion-strong) 30%, transparent)',
+  },
+  '.cm-deletedChunk del': { textDecoration: 'none' },
+});
+
 /** Marks a text replaced from the disk, which is no edit of the user. */
 const externalChange = Annotation.define<boolean>();
 
@@ -319,7 +341,15 @@ export interface MountedMergeEditor {
   /** Opens the search of the worktree side. */
   openSearch(): void;
   reveal(side: ReviewSide, line: number): void;
+  /** The selection of the worktree side, to keep when the editor is mounted again. */
+  selection(): EditorSelectionRange;
   destroy(): void;
+}
+
+/** A selection by its anchor and its head, offsets in the worktree's text. */
+export interface EditorSelectionRange {
+  anchor: number;
+  head: number;
 }
 
 export interface MergeEditorOptions {
@@ -330,14 +360,37 @@ export interface MergeEditorOptions {
   changed: (current: string) => void;
   linesChosen: (lines: ChosenLines) => void;
   saveRequested: () => void;
+  /** One column, the removed lines between the others, rather than side by side. */
+  unified?: boolean;
+  /** Where the cursor of the worktree side starts, as an editor mounted before left it. */
+  selection?: EditorSelectionRange;
 }
 
-export function mountMergeEditor(
-  parent: HTMLElement,
+/** The starting selection, kept within the text. */
+function startingSelection(options: MergeEditorOptions): EditorSelectionRange | undefined {
+  const length = options.current.length;
+  const selection = options.selection;
+  return selection
+    ? { anchor: Math.min(selection.anchor, length), head: Math.min(selection.head, length) }
+    : undefined;
+}
+
+/** Brings a kept cursor into view, once the editor knows its lines. */
+function showSelection(view: EditorView, options: MergeEditorOptions): void {
+  if (options.selection && options.selection.head > 0) {
+    view.dispatch({
+      effects: EditorView.scrollIntoView(view.state.selection.main.head, { y: 'center' }),
+    });
+  }
+}
+
+/** What each editor of a review has, whichever version it shows. */
+function sideExtensions(
+  side: ReviewSide,
   options: MergeEditorOptions,
-): MountedMergeEditor {
-  const languageCompartment = new Compartment();
-  const sideExtensions = (side: ReviewSide): Extension[] => [
+  languageCompartment: Compartment,
+): Extension[] {
+  return [
     lineNumbers({
       domEventHandlers: {
         mousedown: (view, block) => {
@@ -359,12 +412,62 @@ export function mountMergeEditor(
     inlineSlotGeometry,
     MERGE_THEME,
   ];
+}
+
+/** What the editor of the worktree adds: edits, saving, and telling of them. */
+function currentExtensions(options: MergeEditorOptions): Extension[] {
+  return [
+    history(),
+    indentOnInput(),
+    keymap.of([
+      {
+        key: 'Mod-s',
+        run: () => {
+          options.saveRequested();
+          return true;
+        },
+      },
+      indentWithTab,
+      ...defaultKeymap,
+      ...historyKeymap,
+      ...searchKeymap,
+    ]),
+    EditorView.contentAttributes.of({ 'aria-label': 'Current version' }),
+    EditorView.updateListener.of((update) => {
+      const fromUser = update.transactions.some(
+        (transaction) => transaction.docChanged && !transaction.annotation(externalChange),
+      );
+      if (fromUser) {
+        options.changed(update.state.doc.toString());
+      }
+    }),
+  ];
+}
+
+function reveal(editor: EditorView, line: number): void {
+  const target = editor.state.doc.line(Math.min(Math.max(line, 1), editor.state.doc.lines));
+  editor.dispatch({
+    selection: { anchor: target.from },
+    effects: EditorView.scrollIntoView(target.from, { y: 'center' }),
+  });
+}
+
+/** Mounts the review of a file side by side, or in one column when unified. */
+export function mountMergeEditor(
+  parent: HTMLElement,
+  options: MergeEditorOptions,
+): MountedMergeEditor {
+  return options.unified ? mountUnified(parent, options) : mountSideBySide(parent, options);
+}
+
+function mountSideBySide(parent: HTMLElement, options: MergeEditorOptions): MountedMergeEditor {
+  const languageCompartment = new Compartment();
   const view = new MergeView({
     parent,
     a: {
       doc: options.base,
       extensions: [
-        ...sideExtensions('base'),
+        ...sideExtensions('base', options, languageCompartment),
         EditorState.readOnly.of(true),
         keymap.of(searchKeymap),
         EditorView.contentAttributes.of({ 'aria-label': 'Base version' }),
@@ -372,32 +475,10 @@ export function mountMergeEditor(
     },
     b: {
       doc: options.current,
+      selection: startingSelection(options),
       extensions: [
-        ...sideExtensions('current'),
-        history(),
-        indentOnInput(),
-        keymap.of([
-          {
-            key: 'Mod-s',
-            run: () => {
-              options.saveRequested();
-              return true;
-            },
-          },
-          indentWithTab,
-          ...defaultKeymap,
-          ...historyKeymap,
-          ...searchKeymap,
-        ]),
-        EditorView.contentAttributes.of({ 'aria-label': 'Current version' }),
-        EditorView.updateListener.of((update) => {
-          const fromUser = update.transactions.some(
-            (transaction) => transaction.docChanged && !transaction.annotation(externalChange),
-          );
-          if (fromUser) {
-            options.changed(update.state.doc.toString());
-          }
-        }),
+        ...sideExtensions('current', options, languageCompartment),
+        ...currentExtensions(options),
       ],
     },
     revertControls: 'a-to-b',
@@ -405,6 +486,7 @@ export function mountMergeEditor(
     gutter: true,
     collapseUnchanged: { margin: UNCHANGED_MARGIN, minSize: UNCHANGED_MINIMUM_SIZE },
   });
+  showSelection(view.b, options);
   void loadLanguage(options.path).then((language) => {
     for (const editor of [view.a, view.b]) {
       editor.dispatch({ effects: languageCompartment.reconfigure(language) });
@@ -432,20 +514,98 @@ export function mountMergeEditor(
       slot?.element.querySelector<HTMLElement>('[autofocus]')?.focus();
     },
     reveal(side, line) {
-      const editor = side === 'base' ? view.a : view.b;
-      const target = editor.state.doc.line(Math.min(Math.max(line, 1), editor.state.doc.lines));
-      editor.dispatch({
-        selection: { anchor: target.from },
-        effects: EditorView.scrollIntoView(target.from, { y: 'center' }),
-      });
+      reveal(side === 'base' ? view.a : view.b, line);
     },
     openSearch() {
       openSearchPanel(view.b);
+    },
+    selection() {
+      const { anchor, head } = view.b.state.selection.main;
+      return { anchor, head };
     },
     destroy() {
       view.destroy();
     },
   };
+}
+
+/**
+ * One editor holding the worktree, the removed lines of the base shown
+ * between its own. Notes and lines of the base go to the line of the
+ * worktree where the base's line stood.
+ */
+function mountUnified(parent: HTMLElement, options: MergeEditorOptions): MountedMergeEditor {
+  const languageCompartment = new Compartment();
+  const view = new EditorView({
+    parent,
+    doc: options.current,
+    selection: startingSelection(options),
+    extensions: [
+      ...sideExtensions('current', options, languageCompartment),
+      ...currentExtensions(options),
+      unifiedMergeView({
+        original: options.base,
+        highlightChanges: true,
+        gutter: true,
+        mergeControls: false,
+        collapseUnchanged: { margin: UNCHANGED_MARGIN, minSize: UNCHANGED_MINIMUM_SIZE },
+      }),
+      UNIFIED_THEME,
+    ],
+  });
+  void loadLanguage(options.path).then((language) => {
+    view.dispatch({ effects: languageCompartment.reconfigure(language) });
+  });
+  showSelection(view, options);
+  const onCurrent = <T extends { side: ReviewSide; line: number }>(item: T): T =>
+    item.side === 'base' ? { ...item, line: currentLineOfBase(view.state, item.line) } : item;
+  return {
+    setDocuments(base, current) {
+      const original = getOriginalDoc(view.state);
+      const next = base.replace(/\r\n?/g, '\n');
+      if (original.toString() !== next) {
+        const changes = ChangeSet.of(changeBetween(original.toString(), next), original.length);
+        view.dispatch({
+          effects: updateOriginalDoc.of({ doc: changes.apply(original), changes }),
+        });
+      }
+      replaceDocument(view, current);
+    },
+    setAnnotations(annotations) {
+      view.dispatch({ effects: setAnnotations.of(annotations.map(onCurrent)) });
+    },
+    setInlineSlot(slot) {
+      view.dispatch({ effects: setInlineSlot.of(slot && onCurrent(slot)) });
+      slot?.element.querySelector<HTMLElement>('[autofocus]')?.focus();
+    },
+    reveal(side, line) {
+      reveal(view, side === 'base' ? currentLineOfBase(view.state, line) : line);
+    },
+    openSearch() {
+      openSearchPanel(view);
+    },
+    selection() {
+      const { anchor, head } = view.state.selection.main;
+      return { anchor, head };
+    },
+    destroy() {
+      view.destroy();
+    },
+  };
+}
+
+/** The line of the worktree where a line of the base stands, or stood. */
+export function currentLineOfBase(state: EditorState, baseLine: number): number {
+  const original = getOriginalDoc(state);
+  const position = original.line(Math.min(Math.max(baseLine, 1), original.lines)).from;
+  let mapped = position;
+  for (const chunk of getChunks(state)?.chunks ?? []) {
+    if (chunk.fromA > position) {
+      break;
+    }
+    mapped = position < chunk.toA ? chunk.fromB : position - chunk.toA + chunk.toB;
+  }
+  return state.doc.lineAt(Math.min(mapped, state.doc.length)).number;
 }
 
 /** The clicked line, or the selected lines when the selection holds it. */

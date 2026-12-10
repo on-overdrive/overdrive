@@ -9,11 +9,16 @@ import { ProjectsStore } from '@core/workspace/projects-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { WorktreeChangesStore } from '@core/workspace/worktree-changes-store';
 import type { RevealedLine, ReviewSide } from '@shared/merge-editor';
+import { ReviewViewedStore } from './review-viewed-store';
 
 const LAYOUT_STORAGE_KEY = 'overdrive.review.layout';
+const DIFF_STYLE_STORAGE_KEY = 'overdrive.review.diff-style';
 
 /** One file at a time, or every file one under the other. */
 export type ReviewLayout = 'file' | 'continuous';
+
+/** The base beside the worktree, or both in one column. */
+export type DiffStyle = 'split' | 'unified';
 
 /** What the review knows of a file it read. */
 export interface LoadedFile {
@@ -39,8 +44,10 @@ export class ReviewFilesStore {
   private readonly projects = inject(ProjectsStore);
   private readonly changes = inject(WorktreeChangesStore);
   private readonly toasts = inject(ToastStore);
+  private readonly viewed = inject(ReviewViewedStore);
 
   readonly layout = signal<ReviewLayout>(readLayout());
+  readonly diffStyle = signal<DiffStyle>(readDiffStyle());
   readonly selectedPath = signal('');
   readonly revealed = signal<(RevealedLine & { path: string }) | undefined>(undefined);
   /** The files read, by path, for the task on screen. */
@@ -84,6 +91,7 @@ export class ReviewFilesStore {
     effect(() => {
       try {
         localStorage.setItem(LAYOUT_STORAGE_KEY, this.layout());
+        localStorage.setItem(DIFF_STYLE_STORAGE_KEY, this.diffStyle());
       } catch {
         // The choice lasts until the window closes.
       }
@@ -105,6 +113,8 @@ export class ReviewFilesStore {
   /** Selects a file and brings one of its lines into view. */
   reveal(path: string, side: ReviewSide, line: number): void {
     this.select(path);
+    // The line must show, even in a file folded as viewed.
+    this.viewed.setCollapsed(path, false);
     this.revealed.update((revealed) => ({ path, side, line, count: (revealed?.count ?? 0) + 1 }));
   }
 
@@ -217,6 +227,14 @@ export class ReviewFilesStore {
         this.patch(change.path, { error: readFailure(error).message });
       }
     }
+  }
+}
+
+function readDiffStyle(): DiffStyle {
+  try {
+    return localStorage.getItem(DIFF_STYLE_STORAGE_KEY) === 'unified' ? 'unified' : 'split';
+  } catch {
+    return 'split';
   }
 }
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { FileChangeStatus, type FileChange } from '@backend/domain';
 import { Importance, type Triage } from '@backend/features/codereview';
-import { changesFingerprint, orderForReview } from './review-order';
+import { orderForReview } from './review-order';
 
 const change = (path: string, additions = 1, deletions = 0): FileChange => ({
   path,
@@ -54,14 +54,5 @@ describe('orderForReview', () => {
     ]);
     expect(ordered[0].assessment?.importance).toBe(Importance.ImportanceCritical);
     expect(ordered[1].assessment).toBeUndefined();
-  });
-});
-
-describe('changesFingerprint', () => {
-  it('changes when a file changes, whatever the order of the files', () => {
-    const fingerprint = changesFingerprint([change('a', 1), change('b', 2)]);
-
-    expect(changesFingerprint([change('b', 2), change('a', 1)])).toBe(fingerprint);
-    expect(changesFingerprint([change('a', 1), change('b', 3)])).not.toBe(fingerprint);
   });
 });

@@ -29,11 +29,3 @@ export function orderForReview(changes: FileChange[], triage: Triage | undefined
     file.assessment ? (IMPORTANCE_RANK[file.assessment.importance] ?? UNRATED_RANK) : UNRATED_RANK;
   return files.sort((first, second) => rank(first) - rank(second));
 }
-
-/** Tells whether the changes moved since a triage read them. */
-export function changesFingerprint(changes: FileChange[]): string {
-  return changes
-    .map((change) => `${change.path}:${change.additions}:${change.deletions}`)
-    .sort()
-    .join('|');
-}
