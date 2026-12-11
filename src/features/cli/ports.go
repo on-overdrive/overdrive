@@ -151,6 +151,30 @@ type Ports struct {
 	Schedules Schedules
 	Hooks     Hooks
 	SSH       SSHConnections
+	Bots      Bots
+}
+
+// Bot is a bot an agent can write to.
+type Bot struct {
+	Name  string `json:"name"`
+	Agent string `json:"agent"`
+}
+
+// BotConversation is the conversation a message opened with a bot.
+type BotConversation struct {
+	Bot        string `json:"bot"`
+	TerminalID string `json:"terminalId"`
+}
+
+// Bots lists the bots and opens conversations with them.
+type Bots interface {
+	List() ([]Bot, error)
+	// ProjectOf returns the project of the folder of a bot, which a schedule
+	// targets to wake the bot.
+	ProjectOf(name string) (string, error)
+	// Send opens a conversation with a bot, starting from the message, sent
+	// from the agent of a task, empty outside one.
+	Send(fromTaskID string, name string, message string) (BotConversation, error)
 }
 
 // SSHConnection is a connection an agent can ask to use.

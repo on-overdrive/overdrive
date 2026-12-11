@@ -25,7 +25,7 @@ Usage: overdrive <command> <action> [arguments]
   worktree branches [--project P]
 
   schedule list
-  schedule create --title T --prompt TEXT [--agent A] [--project P] [--profile ID]
+  schedule create --title T --prompt TEXT [--agent A] [--project P | --bot NAME] [--profile ID]
                   (--at "2006-01-02 15:04" | --daily HH:MM | --weekly mon,thu --time HH:MM)
   schedule update SCHEDULE [the flags of create]
   schedule enable|disable|run|delete SCHEDULE
@@ -42,6 +42,9 @@ Usage: overdrive <command> <action> [arguments]
   ssh tunnels
   ssh close-tunnel TUNNEL
 
+  bot list
+  bot send --bot NAME --message TEXT
+
   mcp    serves the ssh actions as MCP tools on the standard streams
 
 TASK, P and SCHEDULE are identifiers, the start of one, or names. Inside a task,
@@ -51,6 +54,9 @@ project, without --branch or --existing-branch, works on the branch of that
 task, so Overdrive shows the change across both projects. A TEXT or script
 given as "-" is read from the standard input. A worktree goes away with
 "task delete".
+
+A schedule with --bot wakes that bot: its prompt opens a new conversation with
+it. "bot send" opens a conversation with a bot, starting from the message.
 
 The ssh commands work from the agent of a task only. Each asks the user, who
 may allow the connection once, for the task or for the project; the command

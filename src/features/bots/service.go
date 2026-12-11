@@ -1,0 +1,320 @@
+package bots
+
+import (
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/overdrive-app/overdrive/src/domain"
+	"github.com/overdrive-app/overdrive/src/shared/failures"
+)
+
+// Service creates the bots and opens conversations with them.
+type Service struct {
+	store      store
+	projects   Projects
+	workspaces Workspaces
+	sessions   Sessions
+	mutex      sync.Mutex
+}
+
+// NewService returns the bots service, keeping the bots in the directory.
+func NewService(directory string, projects Projects, workspaces Workspaces, sessions Sessions) *Service {
+	return &Service{store: store{directory: directory}, projects: projects, workspaces: workspaces, sessions: sessions}
+}
+
+// List returns the bots, the oldest first.
+func (service *Service) List() ([]Bot, error) {
+	service.mutex.Lock()
+	defer service.mutex.Unlock()
+	bots, err := service.store.list()
+	if err != nil {
+		return nil, err
+	}
+	for index := range bots {
+		// A bot whose workspace cannot be made still shows, to be fixed or deleted.
+		if attached, err := service.attach(bots[index]); err == nil {
+			bots[index] = attached
+		}
+	}
+	return bots, nil
+}
+
+// Create makes the folder of a new bot and registers it.
+func (service *Service) Create(draft Draft) (Bot, error) {
+	draft, err := draft.normalized()
+	if err != nil {
+		return Bot{}, err
+	}
+	service.mutex.Lock()
+	defer service.mutex.Unlock()
+	if err := service.checkNameFree(draft.Name, ""); err != nil {
+		return Bot{}, err
+	}
+	identifier := domain.NewIdentifier()
+	bot := Bot{
+		ID: identifier, Name: draft.Name, ProviderIdentifier: draft.ProviderIdentifier, Avatar: draft.Avatar,
+		Folder: service.store.folderOf(identifier), CreatedAt: time.Now(),
+	}
+	if err := service.store.write(bot); err != nil {
+		return Bot{}, err
+	}
+	if err := service.store.writeSoul(bot.ID, draft.Soul); err != nil {
+		return Bot{}, err
+	}
+	return service.attach(bot)
+}
+
+// Update changes the name, agent, soul and face of a bot.
+func (service *Service) Update(botID string, draft Draft) (Bot, error) {
+	draft, err := draft.normalized()
+	if err != nil {
+		return Bot{}, err
+	}
+	service.mutex.Lock()
+	defer service.mutex.Unlock()
+	bot, err := service.store.read(botID)
+	if err != nil {
+		return Bot{}, failures.Wrap(failures.KindNotFound, "this bot no longer exists", err)
+	}
+	if err := service.checkNameFree(draft.Name, botID); err != nil {
+		return Bot{}, err
+	}
+	bot.Name, bot.ProviderIdentifier, bot.Avatar = draft.Name, draft.ProviderIdentifier, draft.Avatar
+	if err := service.store.write(bot); err != nil {
+		return Bot{}, err
+	}
+	if err := service.store.writeSoul(botID, draft.Soul); err != nil {
+		return Bot{}, err
+	}
+	return service.attach(bot)
+}
+
+// Soul returns the soul.md of a bot.
+func (service *Service) Soul(botID string) (string, error) {
+	return service.store.soul(botID)
+}
+
+// Delete forgets a bot and removes its folder, with its memory.
+func (service *Service) Delete(botID string) error {
+	service.mutex.Lock()
+	defer service.mutex.Unlock()
+	bot, err := service.store.read(botID)
+	if err != nil {
+		return failures.Wrap(failures.KindNotFound, "this bot no longer exists", err)
+	}
+	if bot.ProjectID != "" {
+		if err := service.projects.Remove(bot.ProjectID); err != nil {
+			return err
+		}
+	}
+	if filepath.Dir(bot.Folder) != filepath.Clean(service.store.directory) {
+		return failures.New(failures.KindConflict, "the folder of the bot is not where bots live")
+	}
+	if err := os.RemoveAll(bot.Folder); err != nil {
+		return fmt.Errorf("removing the folder of the bot: %w", err)
+	}
+	return nil
+}
+
+// Conversations returns the conversations with a bot, the newest first.
+func (service *Service) Conversations(botID string) ([]Conversation, error) {
+	bot, err := service.bot(botID)
+	if err != nil {
+		return nil, err
+	}
+	sessions, err := service.sessions.List(bot.TaskID)
+	if err != nil {
+		return nil, err
+	}
+	conversations := make([]Conversation, 0, len(sessions))
+	for _, session := range sessions {
+		conversations = append(conversations, Conversation{
+			SessionID: session.ID, TerminalID: session.TerminalID, StartedAt: session.StartedAt,
+			EndedAt: session.EndedAt, Running: session.EndedAt == nil && service.workspaces.Running(session.TerminalID),
+		})
+	}
+	return conversations, nil
+}
+
+// StartConversation opens a new conversation with a bot, which starts from
+// the prompt when there is one, and returns its terminal.
+func (service *Service) StartConversation(botID string, prompt string) (string, error) {
+	return service.start(botID, "", strings.TrimSpace(prompt))
+}
+
+// ResumeConversation runs the agent of an earlier conversation again, in
+// its own terminal, and returns that terminal.
+func (service *Service) ResumeConversation(botID string, sessionID string) (string, error) {
+	if sessionID == "" {
+		return "", failures.New(failures.KindInvalidInput, "choose the conversation to resume")
+	}
+	return service.start(botID, sessionID, "")
+}
+
+func (service *Service) start(botID string, sessionID string, prompt string) (string, error) {
+	bot, err := service.bot(botID)
+	if err != nil {
+		return "", err
+	}
+	if err := service.refreshInstructions(bot); err != nil {
+		return "", err
+	}
+	terminalID := domain.NewAgentTerminalID(bot.TaskID)
+	if sessionID != "" {
+		sessions, err := service.sessions.List(bot.TaskID)
+		if err != nil {
+			return "", err
+		}
+		found := false
+		for _, session := range sessions {
+			if session.ID == sessionID {
+				terminalID, found = session.TerminalID, true
+			}
+		}
+		if !found {
+			return "", failures.New(failures.KindNotFound, "this conversation belongs to another bot")
+		}
+		if service.workspaces.Running(terminalID) {
+			return terminalID, nil
+		}
+	}
+	err = service.workspaces.StartAgent(AgentStart{
+		TaskID: bot.TaskID, TerminalID: terminalID, ProviderIdentifier: bot.ProviderIdentifier,
+		Prompt: prompt, SessionID: sessionID,
+	})
+	return terminalID, err
+}
+
+// bot reads a bot with its workspace.
+func (service *Service) bot(botID string) (Bot, error) {
+	service.mutex.Lock()
+	defer service.mutex.Unlock()
+	bot, err := service.store.read(botID)
+	if err != nil {
+		return Bot{}, failures.Wrap(failures.KindNotFound, "this bot no longer exists", err)
+	}
+	return service.attach(bot)
+}
+
+// attach registers the folder of a bot as a hidden project, when it is not
+// yet or no longer, and finds the workspace its agents run in.
+func (service *Service) attach(bot Bot) (Bot, error) {
+	if bot.ProjectID != "" {
+		if task, err := service.workspaces.Ensure(bot.ProjectID, bot.Name); err == nil {
+			bot.TaskID = task.ID
+			return bot, nil
+		}
+	}
+	project, err := service.projects.AddHidden(bot.Folder)
+	if err != nil {
+		return bot, err
+	}
+	// A folder inside a git repository would register the repository.
+	if filepath.Clean(project.Path) != filepath.Clean(resolved(bot.Folder)) {
+		return bot, failures.New(failures.KindConflict, "the folder of the bots lies inside a git repository")
+	}
+	bot.ProjectID = project.ID
+	if err := service.store.write(bot); err != nil {
+		return bot, err
+	}
+	task, err := service.workspaces.Ensure(project.ID, bot.Name)
+	if err != nil {
+		return bot, err
+	}
+	bot.TaskID = task.ID
+	return bot, nil
+}
+
+// refreshInstructions writes the instructions of a bot again, so its agent
+// starts with its latest soul and knows the latest bots.
+func (service *Service) refreshInstructions(bot Bot) error {
+	service.mutex.Lock()
+	defer service.mutex.Unlock()
+	soul, err := service.store.soul(bot.ID)
+	if err != nil {
+		return err
+	}
+	bots, err := service.store.list()
+	if err != nil {
+		return err
+	}
+	peers := []peer{}
+	for _, other := range bots {
+		if other.ID != bot.ID {
+			otherSoul, _ := service.store.soul(other.ID)
+			peers = append(peers, peer{name: other.Name, soul: otherSoul})
+		}
+	}
+	return writeInstructions(bot, soul, peers)
+}
+
+func (service *Service) checkNameFree(name string, exceptID string) error {
+	bots, err := service.store.list()
+	if err != nil {
+		return err
+	}
+	for _, other := range bots {
+		if other.ID != exceptID && strings.EqualFold(other.Name, name) {
+			return failures.New(failures.KindConflict, "another bot is named "+name)
+		}
+	}
+	return nil
+}
+
+// resolved follows the links of a path, as the projects register folders.
+func resolved(path string) string {
+	if target, err := filepath.EvalSymlinks(path); err == nil {
+		return target
+	}
+	return path
+}
+
+// FindByName returns the bot of a name, the case aside.
+func FindByName(service *Service, name string) (Bot, error) {
+	service.mutex.Lock()
+	bots, err := service.store.list()
+	service.mutex.Unlock()
+	if err != nil {
+		return Bot{}, err
+	}
+	for _, bot := range bots {
+		if strings.EqualFold(bot.Name, strings.TrimSpace(name)) {
+			return service.bot(bot.ID)
+		}
+	}
+	return Bot{}, failures.New(failures.KindNotFound, "no bot is named "+name)
+}
+
+// OfTask returns the bot whose workspace is the task, if any.
+func OfTask(service *Service, taskID string) (Bot, bool) {
+	bots, err := service.List()
+	if err != nil {
+		return Bot{}, false
+	}
+	for _, bot := range bots {
+		if bot.TaskID == taskID && taskID != "" {
+			return bot, true
+		}
+	}
+	return Bot{}, false
+}
+
+// OfProject returns the bot whose folder is the project, if any.
+func OfProject(service *Service, projectID string) (Bot, bool) {
+	service.mutex.Lock()
+	bots, err := service.store.list()
+	service.mutex.Unlock()
+	if err != nil {
+		return Bot{}, false
+	}
+	for _, bot := range bots {
+		if bot.ProjectID == projectID && projectID != "" {
+			return bot, true
+		}
+	}
+	return Bot{}, false
+}

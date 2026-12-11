@@ -74,6 +74,11 @@ func (paths Paths) PluginsDirectory() string {
 	return filepath.Join(paths.Root, "plugins")
 }
 
+// BotsDirectory holds the bots, one folder per bot with its soul and memory.
+func (paths Paths) BotsDirectory() string {
+	return filepath.Join(paths.Root, "bots")
+}
+
 // ProfilesDirectory holds context profiles, one Markdown file per profile.
 func (paths Paths) ProfilesDirectory() string {
 	return filepath.Join(paths.Root, "profiles")

@@ -1,0 +1,177 @@
+package bots
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/overdrive-app/overdrive/src/domain"
+)
+
+type fakeProjects struct {
+	added   map[string]domain.Project
+	removed []string
+}
+
+func (projects *fakeProjects) AddHidden(path string) (domain.Project, error) {
+	if project, found := projects.added[path]; found {
+		return project, nil
+	}
+	project := domain.Project{ID: "project-" + filepath.Base(path), Path: path, Hidden: true}
+	projects.added[path] = project
+	return project, nil
+}
+
+func (projects *fakeProjects) Remove(projectID string) error {
+	projects.removed = append(projects.removed, projectID)
+	return nil
+}
+
+type fakeWorkspaces struct {
+	titles  map[string]string
+	started []AgentStart
+	running map[string]bool
+}
+
+func (workspaces *fakeWorkspaces) Ensure(projectID string, title string) (domain.Task, error) {
+	workspaces.titles[projectID] = title
+	return domain.Task{ID: "task-" + projectID, ProjectID: projectID, Title: title}, nil
+}
+
+func (workspaces *fakeWorkspaces) StartAgent(request AgentStart) error {
+	workspaces.started = append(workspaces.started, request)
+	workspaces.running[request.TerminalID] = true
+	return nil
+}
+
+func (workspaces *fakeWorkspaces) Running(terminalID string) bool {
+	return workspaces.running[terminalID]
+}
+
+type fakeSessions struct {
+	sessions []domain.AgentSession
+}
+
+func (sessions *fakeSessions) List(string) ([]domain.AgentSession, error) {
+	return sessions.sessions, nil
+}
+
+func newTestService(t *testing.T) (*Service, *fakeProjects, *fakeWorkspaces, *fakeSessions) {
+	t.Helper()
+	directory, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	projects := &fakeProjects{added: map[string]domain.Project{}}
+	workspaces := &fakeWorkspaces{titles: map[string]string{}, running: map[string]bool{}}
+	sessions := &fakeSessions{}
+	return NewService(directory, projects, workspaces, sessions), projects, workspaces, sessions
+}
+
+func TestCreateWritesTheFolderAndRegistersIt(t *testing.T) {
+	service, _, workspaces, _ := newTestService(t)
+	bot, err := service.Create(Draft{
+		Name: " Atlas ", ProviderIdentifier: "claude-code", Soul: "# Atlas\nCalm and thorough.",
+		Avatar: Avatar{Shape: "drop", Eyes: "visor", Color: "teal"},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if bot.Name != "Atlas" || bot.ProjectID == "" || bot.TaskID == "" || workspaces.titles[bot.ProjectID] != "Atlas" {
+		t.Fatalf("bot = %+v", bot)
+	}
+	soul, err := service.Soul(bot.ID)
+	if err != nil || soul != "# Atlas\nCalm and thorough." {
+		t.Fatalf("soul = %q, %v", soul, err)
+	}
+	if _, err := os.Stat(filepath.Join(bot.Folder, memoryDirectoryName)); err != nil {
+		t.Fatalf("memory folder: %v", err)
+	}
+	listed, err := service.List()
+	if err != nil || len(listed) != 1 || listed[0].Avatar.Eyes != "visor" || listed[0].TaskID != bot.TaskID {
+		t.Fatalf("listed = %+v, %v", listed, err)
+	}
+	if _, err := service.Create(Draft{Name: "atlas", ProviderIdentifier: "codex"}); err == nil {
+		t.Fatal("a second bot took the same name")
+	}
+	if _, err := service.Create(Draft{Name: "Nameless"}); err == nil {
+		t.Fatal("a bot was created without an agent")
+	}
+}
+
+func TestConversationsStartWithFreshInstructions(t *testing.T) {
+	service, _, workspaces, sessions := newTestService(t)
+	atlas, _ := service.Create(Draft{Name: "Atlas", ProviderIdentifier: "claude-code", Soul: "Calm and thorough."})
+	if _, err := service.Create(Draft{Name: "Pixel", ProviderIdentifier: "codex", Soul: "# Pixel\n\nA designer with taste."}); err != nil {
+		t.Fatal(err)
+	}
+
+	terminalID, err := service.StartConversation(atlas.ID, "  Check the servers  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !domain.IsAgentTerminal(atlas.TaskID, terminalID) || terminalID == domain.AgentTerminalID(atlas.TaskID) {
+		t.Fatalf("terminal = %q", terminalID)
+	}
+	started := workspaces.started[0]
+	if started.Prompt != "Check the servers" || started.ProviderIdentifier != "claude-code" || started.SessionID != "" {
+		t.Fatalf("started = %+v", started)
+	}
+	for _, name := range instructionFileNames {
+		content, err := os.ReadFile(filepath.Join(atlas.Folder, name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, expected := range []string{"# You are Atlas", "Calm and thorough.", "**Pixel**: A designer with taste.", "--bot \"Atlas\""} {
+			if !strings.Contains(string(content), expected) {
+				t.Fatalf("%s misses %q:\n%s", name, expected, content)
+			}
+		}
+	}
+
+	ended := time.Now()
+	sessions.sessions = []domain.AgentSession{
+		{ID: "s2", TerminalID: terminalID, StartedAt: ended},
+		{ID: "s1", TerminalID: "old-terminal", StartedAt: ended.Add(-time.Hour), EndedAt: &ended},
+	}
+	conversations, err := service.Conversations(atlas.ID)
+	if err != nil || len(conversations) != 2 || !conversations[0].Running || conversations[1].Running {
+		t.Fatalf("conversations = %+v, %v", conversations, err)
+	}
+
+	resumed, err := service.ResumeConversation(atlas.ID, "s1")
+	if err != nil || resumed != "old-terminal" || workspaces.started[1].SessionID != "s1" {
+		t.Fatalf("resumed = %q, %v, %+v", resumed, err, workspaces.started)
+	}
+	if again, _ := service.ResumeConversation(atlas.ID, "s2"); again != terminalID || len(workspaces.started) != 2 {
+		t.Fatal("a running conversation was started again")
+	}
+	if _, err := service.ResumeConversation(atlas.ID, "elsewhere"); err == nil {
+		t.Fatal("a conversation of another bot was resumed")
+	}
+}
+
+func TestDeleteForgetsTheBotAndItsFolder(t *testing.T) {
+	service, projects, _, _ := newTestService(t)
+	bot, _ := service.Create(Draft{Name: "Atlas", ProviderIdentifier: "claude-code"})
+	if err := service.Delete(bot.ID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(bot.Folder); !os.IsNotExist(err) {
+		t.Fatalf("folder left: %v", err)
+	}
+	if len(projects.removed) != 1 || projects.removed[0] != bot.ProjectID {
+		t.Fatalf("removed = %v", projects.removed)
+	}
+	if found, _ := FindByName(service, "Atlas"); found.ID != "" {
+		t.Fatal("the bot is still found")
+	}
+}
+
+func TestSummarizeKeepsTheFirstLineThatSaysSomething(t *testing.T) {
+	if summary := summarize("\n# \n> Grumpy but reliable ops bot.\nMore"); summary != "Grumpy but reliable ops bot." {
+		t.Fatalf("summary = %q", summary)
+	}
+}

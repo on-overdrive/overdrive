@@ -1,0 +1,58 @@
+package cli
+
+import (
+	"context"
+	"testing"
+)
+
+type recordedBots struct {
+	from, name, message string
+}
+
+func (fake *recordedBots) List() ([]Bot, error) {
+	return []Bot{{Name: "Atlas", Agent: "claude-code"}}, nil
+}
+
+func (fake *recordedBots) ProjectOf(name string) (string, error) {
+	return "project-of-" + name, nil
+}
+
+func (fake *recordedBots) Send(fromTaskID string, name string, message string) (BotConversation, error) {
+	fake.from, fake.name, fake.message = fromTaskID, name, message
+	return BotConversation{Bot: name, TerminalID: "terminal"}, nil
+}
+
+func TestBotSendOpensAConversationFromTheTask(t *testing.T) {
+	fake := &recordedBots{}
+	operation := newCommands(Ports{Bots: fake})
+	result, err := operation.run(context.Background(), Invocation{
+		Arguments: []string{"bot", "send", "--bot", "Atlas", "--message", "-"},
+		TaskID:    "task", StandardInput: "Review my PR\n",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if fake.from != "task" || fake.name != "Atlas" || fake.message != "Review my PR" {
+		t.Fatalf("sent = %+v", fake)
+	}
+	if conversation, ok := result.(BotConversation); !ok || conversation.TerminalID != "terminal" {
+		t.Fatalf("result = %#v", result)
+	}
+	if _, err := operation.run(context.Background(), Invocation{Arguments: []string{"bot", "send", "--bot", "Atlas"}}); err == nil {
+		t.Fatal("a message without text was sent")
+	}
+}
+
+func TestScheduleProjectOfABot(t *testing.T) {
+	operation := newCommands(Ports{Bots: &recordedBots{}})
+	current := &call{}
+	bot, project := "Atlas", ""
+	projectID, err := operation.scheduledProject(current, scheduleFlags{bot: &bot, project: &project})
+	if err != nil || projectID != "project-of-Atlas" {
+		t.Fatalf("project = %q, %v", projectID, err)
+	}
+	project = "web"
+	if _, err := operation.scheduledProject(current, scheduleFlags{bot: &bot, project: &project}); err == nil {
+		t.Fatal("both a bot and a project were accepted")
+	}
+}

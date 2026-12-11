@@ -20,6 +20,7 @@ import (
 	"github.com/overdrive-app/overdrive/src/features/assistant"
 	"github.com/overdrive-app/overdrive/src/features/automerge"
 	"github.com/overdrive-app/overdrive/src/features/babysitter"
+	"github.com/overdrive-app/overdrive/src/features/bots"
 	"github.com/overdrive-app/overdrive/src/features/cli"
 	"github.com/overdrive-app/overdrive/src/features/codereview"
 	"github.com/overdrive-app/overdrive/src/features/contexts"
@@ -119,6 +120,7 @@ type services struct {
 	SSH           *sshconnections.Service
 	StayAwake     *stayawake.Service
 	Onboarding    *onboarding.Service
+	Bots          *bots.Service
 
 	// mainWindow is set once the main window exists.
 	mainWindow *application.WebviewWindow
@@ -257,6 +259,13 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		}
 	})
 
+	botService := bots.NewService(
+		paths.BotsDirectory(),
+		botProjects{projects: projectService},
+		botWorkspaces{orchestrator: orchestrator, repository: taskRepository, terminals: terminalManager},
+		sessions.NewService(sessionRepository),
+	)
+
 	featureServices := &services{
 		paths:            paths,
 		database:         connection,
@@ -279,6 +288,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		Agents:    agentsService,
 		Tasks:     taskService,
 		Sessions:  sessions.NewService(sessionRepository),
+		Bots:      botService,
 		Dictation: dictation.NewService(paths.DictationModelsDirectory(), bus),
 		Conversations: conversations.NewService(
 			conversationSessions{repository: sessionRepository},
@@ -319,7 +329,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		),
 		Schedules: schedules.NewService(
 			schedules.NewRepository(connection),
-			scheduledTaskStarter{orchestrator: orchestrator},
+			scheduledTaskStarter{orchestrator: orchestrator, bots: botService},
 			scheduledAgents{registry: agentRegistry},
 			workGate,
 			bus,
