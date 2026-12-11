@@ -1,3 +1,4 @@
+import { runningTool, toolActivity } from './tool-activity';
 import {
   Component,
   DestroyRef,
@@ -115,6 +116,9 @@ function compactionEnded(previous: readonly Message[], messages: readonly Messag
           } @else {
             {{ 'The agent is working…' | t }}
           }
+          @if (simple() && currentActivity(); as activity) {
+            <span class="activity" [title]="activity">{{ activity }}</span>
+          }
         </p>
       }
     </div>
@@ -196,6 +200,16 @@ function compactionEnded(previous: readonly Message[], messages: readonly Messag
     .failure {
       color: var(--color-danger);
     }
+    .activity {
+      min-width: 0;
+      overflow: hidden;
+      color: var(--color-text-muted);
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .activity::before {
+      content: '· ';
+    }
     .working {
       display: flex;
       align-items: center;
@@ -269,6 +283,11 @@ export class ChatView {
   readonly worktreePath = input('');
   /** Shows only what the user and the agent say, without the tools and the reasoning. */
   readonly simple = input(false);
+  /** What the agent does now, shown where its tools are hidden. */
+  protected readonly currentActivity = computed(() => {
+    const tool = runningTool(this.messages());
+    return tool ? toolActivity(tool) : '';
+  });
   /** The name the agent goes by in the chat, such as the name of a bot. */
   readonly speakerName = input('');
   /** Asks to show the terminal, where the agent waits for an answer. */
