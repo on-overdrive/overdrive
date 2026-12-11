@@ -9,7 +9,6 @@ import { BotsStore } from '@core/workspace/bots-store';
 import { SelectionStore } from '@core/workspace/selection-store';
 import { ChatView } from '@features/chat/chat-view';
 import { BotAvatar } from '@shared/bot-avatar';
-import { EmptyState } from '@shared/empty-state';
 import { Icon } from '@shared/icon';
 import { IconButton } from '@shared/icon-button';
 import { I18nStore } from '@shared/i18n/i18n-store';
@@ -31,16 +30,7 @@ const SIDE_STORAGE_KEY = 'overdrive.bot-side';
  */
 @Component({
   selector: 'app-bot-view',
-  imports: [
-    TranslatePipe,
-    BotAvatar,
-    ChatView,
-    BotActivity,
-    BotReactions,
-    EmptyState,
-    Icon,
-    IconButton,
-  ],
+  imports: [TranslatePipe, BotAvatar, ChatView, BotActivity, BotReactions, Icon, IconButton],
   template: `
     @if (bot(); as bot) {
       <header>
@@ -130,36 +120,22 @@ const SIDE_STORAGE_KEY = 'overdrive.bot-side';
               />
             }
           } @else {
-            <div class="start">
-              <app-bot-avatar
-                [avatar]="bot.avatar"
-                [name]="bot.name"
-                [mood]="store.moodOf(bot)"
-                [size]="88"
-              />
-              <app-empty-state
-                icon="comment"
-                [title]="i18n.t('Talk to {name}', { name: bot.name })"
-                description="Each conversation starts afresh; the bot keeps what matters in its memory."
-              />
+            <form class="start" (submit)="$event.preventDefault(); start(bot, draft())">
               <textarea
-                class="text-input"
-                rows="3"
-                [placeholder]="'What should it do?' | t"
+                class="composer"
+                rows="2"
+                [placeholder]="i18n.t('Message {name}', { name: bot.name })"
                 [value]="draft()"
                 (input)="draft.set($any($event.target).value)"
-                (keydown.meta.enter)="start(bot, draft())"
-                (keydown.control.enter)="start(bot, draft())"
+                (keydown.enter)="sendOnEnter($event, bot)"
               ></textarea>
-              <button
-                type="button"
-                class="button primary"
-                [disabled]="starting()"
-                (click)="start(bot, draft())"
-              >
-                {{ 'Start the conversation' | t }}
-              </button>
-            </div>
+              <app-icon-button
+                icon="push"
+                label="Send"
+                [disabled]="starting() || !draft().trim()"
+                (pressed)="start(bot, draft())"
+              />
+            </form>
           }
         </section>
         @if (sideOpen()) {
@@ -317,16 +293,22 @@ const SIDE_STORAGE_KEY = 'overdrive.bot-side';
     }
     .start {
       display: flex;
-      flex: 1;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: var(--space-5);
-      padding: var(--space-8);
+      align-items: flex-end;
+      gap: var(--space-3);
+      margin: auto var(--space-6) var(--space-6);
+      padding: var(--space-4);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      background: var(--color-surface);
     }
-    .start textarea {
-      width: min(520px, 100%);
-      resize: vertical;
+    .composer {
+      flex: 1;
+      border: none;
+      background: none;
+      color: var(--color-text);
+      font: inherit;
+      resize: none;
+      outline: none;
     }
   `,
 })
@@ -358,18 +340,15 @@ export class BotView {
         this.conversations.set([]);
         this.selectedTerminalId.set('');
         this.draft.set('');
-        void this.load(botId, true);
+        void this.load(botId);
       });
     });
-    const timer = setInterval(
-      () => void this.load(this.selection.botId(), false),
-      REFRESH_MILLISECONDS,
-    );
+    const timer = setInterval(() => void this.load(this.selection.botId()), REFRESH_MILLISECONDS);
     const stopListening = onRuntimeEvent<AgentStatusChangedEvent>(
       'agent:status-changed',
       (event) => {
         if (event.taskId === this.bot()?.taskId) {
-          void this.load(this.selection.botId(), false);
+          void this.load(this.selection.botId());
         }
       },
     );
@@ -392,7 +371,7 @@ export class BotView {
     try {
       const terminalId = await this.store.startConversation(bot.id, prompt);
       this.draft.set('');
-      await this.load(bot.id, false);
+      await this.load(bot.id);
       this.selectedTerminalId.set(terminalId);
     } catch (error) {
       this.toasts.showFailure(error);
@@ -405,7 +384,7 @@ export class BotView {
     this.starting.set(true);
     try {
       const terminalId = await this.store.resumeConversation(bot.id, conversation.sessionId);
-      await this.load(bot.id, false);
+      await this.load(bot.id);
       this.selectedTerminalId.set(terminalId);
     } catch (error) {
       this.toasts.showFailure(error);
@@ -437,13 +416,24 @@ export class BotView {
       if (this.selectedTerminalId() === conversation.terminalId) {
         this.selectedTerminalId.set('');
       }
-      await this.load(bot.id, false);
+      await this.load(bot.id);
     } catch (error) {
       this.toasts.showFailure(error);
     }
   }
 
-  private async load(botId: string, chooseLatest: boolean): Promise<void> {
+  /** Enter sends the first message; Shift and Enter goes to the line. */
+  protected sendOnEnter(event: Event, bot: Bot): void {
+    if ((event as KeyboardEvent).shiftKey || (event as KeyboardEvent).isComposing) {
+      return;
+    }
+    event.preventDefault();
+    if (this.draft().trim() && !this.starting()) {
+      void this.start(bot, this.draft());
+    }
+  }
+
+  private async load(botId: string): Promise<void> {
     if (!botId) {
       return;
     }
@@ -460,11 +450,11 @@ export class BotView {
         return fresh;
       });
       this.conversations.set(unique);
-      if (chooseLatest && !this.selectedTerminalId()) {
-        const open = unique.find((conversation) => conversation.running);
-        if (open) {
-          this.selectedTerminalId.set(open.terminalId);
-        }
+      // A conversation always shows: the open one, else the latest.
+      const selected = this.selectedTerminalId();
+      if (!unique.some((conversation) => conversation.terminalId === selected)) {
+        const latest = unique.find((conversation) => conversation.running) ?? unique[0];
+        this.selectedTerminalId.set(latest?.terminalId ?? '');
       }
     } catch {
       // The list shows again at the next refresh.

@@ -1335,4 +1335,5 @@ export const ARABIC: Record<string, string> = {
   'Show the activity': 'إظهار النشاط',
   'Agents with a personality and a memory, that you talk to, that plan tasks and react when Overdrive opens or the computer wakes.':
     'وكلاء لهم شخصية وذاكرة، تتحدث إليهم، يخططون للمهام ويتفاعلون عند فتح Overdrive أو استيقاظ الحاسوب.',
+  'Message {name}': 'راسل {name}',
 };
