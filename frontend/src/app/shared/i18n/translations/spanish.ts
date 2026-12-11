@@ -1372,4 +1372,6 @@ export const SPANISH: Record<string, string> = {
   'Tokens these 7 days': 'Tokens en 7 días',
   'Tokens in all': 'Tokens en total',
   'At the API prices': 'A precios de la API',
+  'Show as a tree': 'Mostrar como árbol',
+  'Show as a list': 'Mostrar como lista',
 };

@@ -52,6 +52,11 @@ const ICON_GLYPHS = {
   sidebar: '\u{ec24}', // sidebar-simple
   gauge: '\u{e628}', // gauge
   folderPlus: '\u{e258}', // folder-plus
+  folderOpen: '\u{e256}', // folder-open
+  collapseAll: '\u{e532}', // arrows-in-line-vertical
+  expandAll: '\u{e536}', // arrows-out-line-vertical
+  treeView: '\u{ee48}', // tree-view
+  listView: '\u{e2f0}', // list
   sparkle: '\u{e6a2}', // sparkle
   money: '\u{e550}', // currency-dollar
   pin: '\u{e3e2}', // push-pin

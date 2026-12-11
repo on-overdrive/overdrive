@@ -1498,4 +1498,6 @@ export const FRENCH: Record<string, string> = {
   'Tokens these 7 days': 'Tokens ces 7 jours',
   'Tokens in all': 'Tokens au total',
   'At the API prices': "Aux prix de l'API",
+  'Show as a tree': 'Afficher en arborescence',
+  'Show as a list': 'Afficher en liste',
 };

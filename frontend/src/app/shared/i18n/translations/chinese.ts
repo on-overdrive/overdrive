@@ -1321,4 +1321,6 @@ export const CHINESE: Record<string, string> = {
   'Tokens these 7 days': '近 7 天的 token',
   'Tokens in all': 'token 总数',
   'At the API prices': '按 API 价格',
+  'Show as a tree': '以树形显示',
+  'Show as a list': '以列表显示',
 };

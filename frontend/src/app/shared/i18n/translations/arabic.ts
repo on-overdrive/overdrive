@@ -1341,4 +1341,6 @@ export const ARABIC: Record<string, string> = {
   'Tokens these 7 days': 'الرموز خلال 7 أيام',
   'Tokens in all': 'إجمالي الرموز',
   'At the API prices': 'بأسعار الواجهة البرمجية',
+  'Show as a tree': 'عرض كشجرة',
+  'Show as a list': 'عرض كقائمة',
 };
