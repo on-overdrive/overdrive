@@ -1,5 +1,4 @@
 import type { Avatar } from '@backend/features/bots';
-import { AVATAR_PALETTE } from './avatar-colors';
 
 /** The parts a bot's face is made of, each with its choices. */
 export const BOT_SHAPES = ['round', 'square', 'drop', 'hexagon', 'capsule'] as const;
@@ -13,7 +12,19 @@ export const BOT_ACCESSORIES = [
   'headphones',
   'beanie',
 ] as const;
-export const BOT_COLORS = AVATAR_PALETTE;
+/** Soft colors, on which dark eyes read well and cheeks show. */
+export const BOT_COLORS = [
+  '#ff9b85',
+  '#ffbf69',
+  '#ffd966',
+  '#b5e48c',
+  '#7dd3c0',
+  '#7cc6fe',
+  '#a5b4fc',
+  '#c9a7f5',
+  '#f9a8d4',
+  '#cbd5e1',
+] as const;
 
 /** A face with every part chosen. */
 export type BotFace = Required<Avatar>;
@@ -85,3 +96,18 @@ export function faceOf(avatar: Partial<Avatar> | undefined, name: string): BotFa
     color: /^#[0-9a-f]{6}$/i.test(avatar?.color ?? '') ? avatar!.color! : generated.color,
   };
 }
+
+/** Dark eyes on a light body, white ones on a dark body. */
+export function inkFor(color: string): string {
+  const match = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(color);
+  if (!match) {
+    return DARK_INK;
+  }
+  const [red, green, blue] = match.slice(1).map((channel) => parseInt(channel, 16) / 255);
+  const luminance = 0.299 * red + 0.587 * green + 0.114 * blue;
+  return luminance > LIGHT_BODY_LUMINANCE ? DARK_INK : '#ffffff';
+}
+
+const DARK_INK = '#2b2d42';
+/** Perceived luminance above which a body takes dark eyes. */
+const LIGHT_BODY_LUMINANCE = 0.45;

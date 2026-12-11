@@ -1,7 +1,6 @@
 import { Component, computed, input } from '@angular/core';
 import type { Avatar } from '@backend/features/bots';
-import { readableTextColor } from './avatar-colors';
-import { faceOf, type BotMood } from './bot-avatar-parts';
+import { faceOf, inkFor, type BotMood } from './bot-avatar-parts';
 
 /**
  * The little face of a bot, drawn from its parts. Its expression follows
@@ -57,7 +56,7 @@ import { faceOf, type BotMood } from './bot-avatar-parts';
           }
         }
       </g>
-      <g class="body" [attr.fill]="face().color">
+      <g class="body" [attr.fill]="face().color" stroke="rgba(0, 0, 0, 0.12)" stroke-width="1.2">
         @switch (face().shape) {
           @case ('square') {
             <rect x="10" y="16" width="44" height="44" rx="12" />
@@ -74,6 +73,21 @@ import { faceOf, type BotMood } from './bot-avatar-parts';
           @default {
             <circle cx="32" cy="38" r="22" />
           }
+        }
+      </g>
+      <g class="details">
+        <ellipse
+          cx="23"
+          cy="25"
+          rx="8"
+          ry="4"
+          fill="#ffffff"
+          opacity="0.28"
+          transform="rotate(-24 23 25)"
+        />
+        @if (mood() !== 'error') {
+          <ellipse cx="17.5" cy="44" rx="4" ry="2.4" fill="#ff5d8f" opacity="0.32" />
+          <ellipse cx="46.5" cy="44" rx="4" ry="2.4" fill="#ff5d8f" opacity="0.32" />
         }
       </g>
       @if (face().accessory === 'beanie') {
@@ -105,6 +119,8 @@ import { faceOf, type BotMood } from './bot-avatar-parts';
           @case ('ovals') {
             <ellipse cx="24" cy="36" rx="3" ry="4.5" stroke="none" />
             <ellipse cx="40" cy="36" rx="3" ry="4.5" stroke="none" />
+            <circle cx="25" cy="34" r="1.2" fill="#ffffff" stroke="none" />
+            <circle cx="41" cy="34" r="1.2" fill="#ffffff" stroke="none" />
           }
           @case ('visor') {
             <rect x="14" y="31" width="36" height="10" rx="5" stroke="none" />
@@ -131,8 +147,10 @@ import { faceOf, type BotMood } from './bot-avatar-parts';
             />
           }
           @default {
-            <circle cx="24" cy="36" r="3.2" stroke="none" />
-            <circle cx="40" cy="36" r="3.2" stroke="none" />
+            <circle cx="24" cy="36" r="3.4" stroke="none" />
+            <circle cx="40" cy="36" r="3.4" stroke="none" />
+            <circle cx="25.1" cy="34.9" r="1.1" fill="#ffffff" stroke="none" />
+            <circle cx="41.1" cy="34.9" r="1.1" fill="#ffffff" stroke="none" />
           }
         }
       </g>
@@ -251,7 +269,7 @@ export class BotAvatar {
 
   protected readonly face = computed(() => faceOf(this.avatar(), this.name()));
   /** The color of the eyes and the mouth, readable on the body. */
-  protected readonly ink = computed(() => readableTextColor(this.face().color));
+  protected readonly ink = computed(() => inkFor(this.face().color));
   /** The color of the accessories, a darker shade of the body. */
   protected readonly shade = computed(
     () => `color-mix(in srgb, ${this.face().color} 60%, #111418)`,

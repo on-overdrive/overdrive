@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BOT_EYES, faceOf, generatedFace, randomFace } from './bot-avatar-parts';
+import { BOT_EYES, faceOf, generatedFace, inkFor, randomFace } from './bot-avatar-parts';
 
 describe('bot faces', () => {
   it('gives a name the same face every time, the case aside', () => {
@@ -23,5 +23,13 @@ describe('bot faces', () => {
   it('draws every part among its choices', () => {
     const face = randomFace(() => 0.999);
     expect(face.eyes).toBe(BOT_EYES[BOT_EYES.length - 1]);
+  });
+});
+
+describe('inkFor', () => {
+  it('gives dark eyes to the soft colors and white ones to dark bodies', () => {
+    expect(inkFor('#ffd966')).toBe('#2b2d42');
+    expect(inkFor('#7cc6fe')).toBe('#2b2d42');
+    expect(inkFor('#1e293b')).toBe('#ffffff');
   });
 });
