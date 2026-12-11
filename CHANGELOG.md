@@ -7,12 +7,49 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-11
+
 ### Added
 
+- Bots, an experiment to turn on in Settings → General: agents with a
+  personality, kept in their `soul.md`, a memory and a face drawn from parts,
+  that live in their own folder outside git. Each bot holds several
+  conversations, shown as a chat of what is said, without the tools; each is
+  named from how it started, and can be renamed or deleted with the
+  scheduled tasks the bot created in it.
+- Bots act in Overdrive through its command line: they plan scheduled tasks
+  that wake them, write to each other, and tell the user something with a
+  notification. They can react when Overdrive opens or the computer wakes;
+  such a conversation runs in the background and goes away silently unless
+  the bot has something to tell.
+- The settings of a bot show what wakes it, every action it took, and the
+  tokens it used with their cost at the API prices.
+- The changes of a task and the files of the review can show as a tree of
+  folders, one switch for both, and every folder folds at once.
 - The window asking before a costly resume tells how much of the 5-hour and
   weekly limits of Claude resuming would use, next to how much is used. The
   price of a percent is learnt from the history of the limits and the
   answers of Claude Code on this computer.
+- The chat shows the shells an agent left running in the background, and the
+  sidebar marks the tasks that have one.
+- The context meter of the chat offers to clear the conversation beside
+  compacting it, and the chat shows while a conversation is compacted.
+
+### Changed
+
+- The notifications of background tasks show as notices in the chat rather
+  than as messages of the user.
+- The sidebar remembers which projects are folded.
+- A finished task reads "Task finished" rather than "Turn finished".
+- Collapsing every file of the changes no longer flips on its own as the
+  agent changes more files.
+
+### Fixed
+
+- A message sent with images in the chat showed twice for a moment.
+- The chat sent the user to the terminal when the agent ended its turn on a
+  question, which the chat answers.
+- An agent working outside git was told it worked on a branch.
 
 ## [0.15.0] - 2026-12-11
 
@@ -830,7 +867,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Installers for macOS, Linux and Windows, and updates from within the
   application that never interrupt a running session.
 
-[Unreleased]: https://github.com/on-overdrive/overdrive/compare/v0.15.0...HEAD
+[Unreleased]: https://github.com/on-overdrive/overdrive/compare/v0.16.0...HEAD
+[0.16.0]: https://github.com/on-overdrive/overdrive/compare/v0.15.0...v0.16.0
 [0.15.0]: https://github.com/on-overdrive/overdrive/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/on-overdrive/overdrive/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/on-overdrive/overdrive/compare/v0.12.1...v0.13.0
