@@ -128,7 +128,7 @@ function compactionEnded(previous: readonly Message[], messages: readonly Messag
           />
         }
       </div>
-    } @else if (waiting()) {
+    } @else if (waitingInTerminal()) {
       <div class="waiting">
         <app-icon name="question" [size]="14" />
         <span>{{ 'The agent is asking you something in its terminal.' | t }}</span>
@@ -323,6 +323,19 @@ export class ChatView {
   protected readonly waiting = computed(
     () => this.running() && this.status() === TaskStatus.TaskStatusWaitingForInput,
   );
+  /**
+   * Whether the agent waits on something only its terminal shows, such as a
+   * permission: a tool it started and did not finish. A turn that ends on a
+   * question in words is answered from the chat.
+   */
+  protected readonly waitingInTerminal = computed(() => {
+    if (!this.waiting()) {
+      return false;
+    }
+    const last = this.messages().at(-1);
+    const part = last?.role === 'assistant' ? last.parts?.at(-1) : undefined;
+    return !!part?.tool && !part.tool.done;
+  });
   private revision = '';
   private following = true;
   private timer: ReturnType<typeof setTimeout> | undefined;
