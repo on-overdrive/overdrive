@@ -22,6 +22,9 @@ import { MOOD_LABELS } from './bot-list';
 /** How often the conversations are read again while the bot shows. */
 const REFRESH_MILLISECONDS = 4000;
 
+/** Remembers whether the reactions and the activity of the bots show. */
+const SIDE_STORAGE_KEY = 'overdrive.bot-side';
+
 /**
  * A bot on screen: its face and name, its conversations on the left, the
  * chosen one in the middle as a chat, and what it did on the right.
@@ -54,6 +57,12 @@ const REFRESH_MILLISECONDS = 4000;
           </span>
         </div>
         <span class="spacer"></span>
+        <app-icon-button
+          icon="sidebar"
+          [label]="sideOpen() ? 'Hide the activity' : 'Show the activity'"
+          [active]="sideOpen()"
+          (pressed)="toggleSide()"
+        />
         <app-icon-button
           icon="edit"
           label="Edit the bot"
@@ -153,10 +162,12 @@ const REFRESH_MILLISECONDS = 4000;
             </div>
           }
         </section>
-        <aside class="side">
-          <app-bot-reactions [botId]="bot.id" />
-          <app-bot-activity class="activity" [botId]="bot.id" />
-        </aside>
+        @if (sideOpen()) {
+          <aside class="side">
+            <app-bot-reactions [botId]="bot.id" />
+            <app-bot-activity class="activity" [botId]="bot.id" />
+          </aside>
+        }
       </div>
     }
   `,
@@ -198,7 +209,7 @@ const REFRESH_MILLISECONDS = 4000;
     .body {
       display: grid;
       flex: 1;
-      grid-template-columns: 220px minmax(0, 1fr) 300px;
+      grid-template-columns: 220px minmax(0, 1fr) auto;
       min-height: 0;
     }
     .conversations {
@@ -246,6 +257,7 @@ const REFRESH_MILLISECONDS = 4000;
     .side {
       display: flex;
       flex-direction: column;
+      width: 248px;
       min-height: 0;
       border-left: 1px solid var(--color-border);
     }
@@ -323,6 +335,7 @@ export class BotView {
   protected readonly i18n = inject(I18nStore);
   private readonly toasts = inject(ToastStore);
   private readonly confirmations = inject(ConfirmationStore);
+  protected readonly sideOpen = signal(localStorage.getItem(SIDE_STORAGE_KEY) !== 'false');
 
   protected readonly bot = computed(() => this.store.find(this.selection.botId()));
   protected readonly conversations = signal<Conversation[]>([]);
@@ -397,6 +410,11 @@ export class BotView {
     } finally {
       this.starting.set(false);
     }
+  }
+
+  protected toggleSide(): void {
+    this.sideOpen.update((open) => !open);
+    localStorage.setItem(SIDE_STORAGE_KEY, String(this.sideOpen()));
   }
 
   /** Deletes a conversation, with the scheduled tasks the bot made in it, once confirmed. */

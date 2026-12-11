@@ -1362,4 +1362,6 @@ export const SPANISH: Record<string, string> = {
   'Ask the bot to react when Overdrive opens or the computer wakes.':
     'Pide al bot que reaccione al abrir Overdrive o al despertar el ordenador.',
   '{name} is working…': '{name} está trabajando…',
+  'Hide the activity': 'Ocultar la actividad',
+  'Show the activity': 'Mostrar la actividad',
 };

@@ -1311,4 +1311,6 @@ export const CHINESE: Record<string, string> = {
   'Ask the bot to react when Overdrive opens or the computer wakes.':
     '让机器人在 Overdrive 打开或电脑唤醒时作出反应。',
   '{name} is working…': '{name} 正在工作…',
+  'Hide the activity': '隐藏活动',
+  'Show the activity': '显示活动',
 };

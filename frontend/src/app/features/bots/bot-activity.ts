@@ -54,19 +54,9 @@ const LOOKS: Record<string, ActivityLook> = {
     <h2>{{ 'Activity' | t }}</h2>
     <ol>
       @for (activity of activities(); track $index) {
-        <li [class.failed]="activity.failed" [title]="activity.error || activity.detail">
-          <span class="icon"><app-icon [name]="lookOf(activity).icon" [size]="13" /></span>
-          <span class="text">
-            <span class="label">{{ lookOf(activity).label | t: { action: activity.action } }}</span>
-            @if (activity.detail) {
-              <span class="detail" [class.monospace]="activity.kind === 'command'">{{
-                activity.detail
-              }}</span>
-            }
-            @if (activity.failed) {
-              <span class="error">{{ activity.error || ('It failed' | t) }}</span>
-            }
-          </span>
+        <li [class.failed]="activity.failed" [title]="tooltip(activity)">
+          <app-icon [name]="lookOf(activity).icon" [size]="13" />
+          <span class="label">{{ lookOf(activity).label | t: { action: activity.action } }}</span>
           <span class="when">{{ when(activity) }}</span>
         </li>
       } @empty {
@@ -82,79 +72,50 @@ const LOOKS: Record<string, ActivityLook> = {
     }
     h2 {
       margin: 0;
-      padding: var(--space-5) var(--space-6) var(--space-3);
+      padding: var(--space-5) var(--space-5) var(--space-2);
       color: var(--color-text-subtle);
       font-size: var(--text-xs);
       font-weight: 600;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
     }
     ol {
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-2);
       margin: 0;
-      padding: 0 var(--space-4) var(--space-5);
+      padding: 0 var(--space-3) var(--space-4);
       overflow-y: auto;
       list-style: none;
     }
     li {
-      display: grid;
-      grid-template-columns: 24px minmax(0, 1fr) auto;
+      display: flex;
+      align-items: center;
       gap: var(--space-3);
-      align-items: start;
-      padding: var(--space-3);
-      border-radius: var(--radius-md);
+      padding: var(--space-2);
+      border-radius: var(--radius-sm);
+      color: var(--color-text-subtle);
+      font-size: var(--text-sm);
     }
     li:hover {
       background: var(--color-hover);
     }
-    .icon {
-      display: grid;
-      place-items: center;
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background: var(--color-background);
-      color: var(--color-text-muted);
-    }
-    .failed .icon {
+    .failed {
       color: var(--color-danger);
     }
-    .text {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      min-width: 0;
-    }
     .label {
-      color: var(--color-text-strong);
-      font-size: var(--text-sm);
-    }
-    .detail,
-    .error {
-      display: -webkit-box;
+      flex: 1;
+      min-width: 0;
       overflow: hidden;
-      font-size: var(--text-xs);
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 2;
-      overflow-wrap: anywhere;
+      color: var(--color-text);
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
-    .detail {
-      color: var(--color-text-subtle);
-    }
-    .error {
+    .failed .label {
       color: var(--color-danger);
     }
     .when {
-      color: var(--color-text-subtle);
       font-size: var(--text-xs);
       white-space: nowrap;
     }
     .empty {
       display: block;
-      color: var(--color-text-subtle);
-      font-size: var(--text-sm);
+      padding: 0 var(--space-2);
     }
   `,
 })
@@ -177,6 +138,11 @@ export class BotActivity {
 
   protected lookOf(activity: Activity): ActivityLook {
     return LOOKS[activity.action] ?? { icon: 'command', label: 'Ran {action}' };
+  }
+
+  /** The detail and the failure of an action, shown on hover. */
+  protected tooltip(activity: Activity): string {
+    return [activity.detail, activity.error].filter(Boolean).join('\n\n');
   }
 
   protected when(activity: Activity): string {

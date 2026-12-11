@@ -190,10 +190,11 @@ func (service *Service) DeleteConversation(botID string, terminalID string) (int
 			}
 		}
 	}
-	_ = Record(service, botID, Activity{
-		Kind: ActivityConversation, Action: "conversation deleted",
-		Detail: fmt.Sprintf("%d scheduled tasks removed", removed),
-	})
+	activity := Activity{Kind: ActivityConversation, Action: "conversation deleted"}
+	if removed > 0 {
+		activity.Detail = fmt.Sprintf("%d scheduled tasks removed", removed)
+	}
+	_ = Record(service, botID, activity)
 	return removed, nil
 }
 

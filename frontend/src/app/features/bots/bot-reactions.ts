@@ -21,19 +21,12 @@ export const EVENT_LOOKS: Record<string, { icon: IconName; label: string }> = {
   imports: [Icon, TranslatePipe],
   template: `
     <h2>{{ 'Reactions' | t }}</h2>
-    @if (reactions().length > 0) {
-      <ul>
-        @for (reaction of reactions(); track reaction.event) {
-          <li [title]="reaction.prompt">
-            <span class="icon"><app-icon [name]="lookOf(reaction.event).icon" [size]="13" /></span>
-            <span class="text">
-              <span class="label">{{ lookOf(reaction.event).label | t }}</span>
-              <span class="prompt">{{ reaction.prompt }}</span>
-            </span>
-          </li>
-        }
-      </ul>
-    } @else {
+    @for (reaction of reactions(); track reaction.event) {
+      <p class="reaction" [title]="reaction.prompt">
+        <app-icon [name]="lookOf(reaction.event).icon" [size]="13" />
+        <span>{{ lookOf(reaction.event).label | t }}</span>
+      </p>
+    } @empty {
       <p class="hint">
         {{ 'Ask the bot to react when Overdrive opens or the computer wakes.' | t }}
       </p>
@@ -43,64 +36,32 @@ export const EVENT_LOOKS: Record<string, { icon: IconName; label: string }> = {
     :host {
       display: flex;
       flex-direction: column;
-      padding-bottom: var(--space-4);
+      padding: 0 var(--space-3) var(--space-3);
       border-bottom: 1px solid var(--color-border);
     }
     h2 {
       margin: 0;
-      padding: var(--space-5) var(--space-6) var(--space-3);
+      padding: var(--space-5) var(--space-2) var(--space-2);
       color: var(--color-text-subtle);
       font-size: var(--text-xs);
       font-weight: 600;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
     }
-    ul {
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-1);
+    p {
       margin: 0;
-      padding: 0 var(--space-4);
-      list-style: none;
+      padding: var(--space-2);
+      font-size: var(--text-sm);
     }
-    li {
-      display: grid;
-      grid-template-columns: 24px minmax(0, 1fr);
-      gap: var(--space-3);
+    .reaction {
+      display: flex;
       align-items: center;
-      padding: var(--space-2) var(--space-3);
-      border-radius: var(--radius-md);
-    }
-    .icon {
-      display: grid;
-      place-items: center;
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background: color-mix(in srgb, var(--color-accent) 16%, transparent);
+      gap: var(--space-3);
       color: var(--color-accent);
     }
-    .text {
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
-    .label {
-      color: var(--color-text-strong);
-      font-size: var(--text-sm);
-    }
-    .prompt {
-      overflow: hidden;
-      color: var(--color-text-subtle);
-      font-size: var(--text-xs);
-      text-overflow: ellipsis;
-      white-space: nowrap;
+    .reaction span {
+      color: var(--color-text);
     }
     .hint {
-      margin: 0;
-      padding: 0 var(--space-6);
       color: var(--color-text-subtle);
-      font-size: var(--text-sm);
     }
   `,
 })

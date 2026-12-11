@@ -1331,4 +1331,6 @@ export const ARABIC: Record<string, string> = {
   'Ask the bot to react when Overdrive opens or the computer wakes.':
     'اطلب من الروبوت أن يتفاعل عند فتح Overdrive أو استيقاظ الحاسوب.',
   '{name} is working…': '{name} يعمل…',
+  'Hide the activity': 'إخفاء النشاط',
+  'Show the activity': 'إظهار النشاط',
 };
