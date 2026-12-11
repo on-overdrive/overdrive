@@ -48,7 +48,7 @@ const SIDE_STORAGE_KEY = 'overdrive.bot-side';
           [avatar]="bot.avatar"
           [name]="bot.name"
           [mood]="store.moodOf(bot)"
-          [size]="44"
+          [size]="28"
         />
         <div class="identity">
           <h1>{{ bot.name }}</h1>
@@ -185,19 +185,21 @@ const SIDE_STORAGE_KEY = 'overdrive.bot-side';
     header {
       display: flex;
       align-items: center;
-      gap: var(--space-5);
-      padding: var(--space-5) var(--space-6);
+      gap: var(--space-3);
+      padding: var(--space-2) var(--space-3) var(--space-2) var(--space-5);
       border-bottom: 1px solid var(--color-border);
     }
     .identity {
       display: flex;
-      flex-direction: column;
+      align-items: baseline;
+      gap: var(--space-3);
       min-width: 0;
+      white-space: nowrap;
     }
     h1 {
       margin: 0;
       color: var(--color-text-strong);
-      font-size: var(--text-lg);
+      font-size: var(--text-md);
     }
     .details {
       color: var(--color-text-subtle);
