@@ -145,3 +145,26 @@ func (activity *localActivity) between(from time.Time, to time.Time) float64 {
 	}
 	return weight
 }
+
+// FolderTokens adds up the tokens Claude Code used in every conversation it
+// held in a folder, and those used since a moment.
+func FolderTokens(projectsDirectory string, folder string, since time.Time) (Tokens, Tokens) {
+	if projectsDirectory == "" || folder == "" {
+		return Tokens{}, Tokens{}
+	}
+	// Claude Code keeps the transcripts of a folder under its path, each
+	// character other than a letter or a digit turned into a dash.
+	name := strings.Map(func(character rune) rune {
+		if character < 128 && (character >= 'a' && character <= 'z' || character >= 'A' && character <= 'Z' || character >= '0' && character <= '9') {
+			return character
+		}
+		return '-'
+	}, folder)
+	files, _ := filepath.Glob(filepath.Join(projectsDirectory, name, "*.jsonl"))
+	answers := []answer{}
+	seen := map[string]bool{}
+	for _, file := range files {
+		answers = readTranscript(file, time.Time{}, seen, answers)
+	}
+	return tokensSince(answers, time.Time{}), tokensSince(answers, since)
+}

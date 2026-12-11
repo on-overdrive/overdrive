@@ -117,3 +117,11 @@ export function StartConversation(botID: string, prompt: string): $CancellablePr
 export function Update(botID: string, draft: $models.Draft): $CancellablePromise<$models.Bot> {
     return $Call.ByID(3501912213, botID, draft);
 }
+
+/**
+ * Usage returns the tokens a bot used in all its conversations, the ones it
+ * held on its own included.
+ */
+export function Usage(botID: string): $CancellablePromise<$models.Usage> {
+    return $Call.ByID(2028400635, botID);
+}

@@ -122,7 +122,7 @@ func newTestService(t *testing.T) (*Service, *fakeProjects, *fakeWorkspaces, *fa
 	projects := &fakeProjects{added: map[string]domain.Project{}}
 	workspaces := &fakeWorkspaces{titles: map[string]string{}, running: map[string]bool{}}
 	sessions := &fakeSessions{}
-	return NewService(directory, projects, workspaces, sessions, &fakeTrust{}, testSchedules, fakeSettings{enabledSettingKey: "true"}, fakePrompts{}, nil), projects, workspaces, sessions
+	return NewService(directory, projects, workspaces, sessions, &fakeTrust{}, testSchedules, fakeSettings{enabledSettingKey: "true"}, fakePrompts{}, nil, nil), projects, workspaces, sessions
 }
 
 func TestCreateWritesTheFolderAndRegistersIt(t *testing.T) {

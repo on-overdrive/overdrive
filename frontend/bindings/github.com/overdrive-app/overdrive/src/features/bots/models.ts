@@ -101,3 +101,28 @@ export interface Reaction {
     "event": string;
     "prompt": string;
 }
+
+/**
+ * Tokens counts the tokens a bot used, with what they would cost through the
+ * API, in dollars.
+ */
+export interface Tokens {
+    "input": number;
+    "output": number;
+    "cacheCreation": number;
+    "cacheRead": number;
+    "total": number;
+    "cost": number;
+}
+
+/**
+ * Usage is what a bot consumed, in all and over the last seven days.
+ */
+export interface Usage {
+    /**
+     * Supported is false for the agents whose usage Overdrive cannot read.
+     */
+    "supported": boolean;
+    "all": Tokens;
+    "week": Tokens;
+}

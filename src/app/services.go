@@ -271,6 +271,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		botScheduleDeleter,
 		settingsRepository,
 		botFirstPrompts{launcher: agentLauncher{registry: agentRegistry}},
+		botTokens{projectsDirectory: claudecode.ProjectsDirectory()},
 		bus,
 	)
 	// A bot working on its own, in the background, stays silent.

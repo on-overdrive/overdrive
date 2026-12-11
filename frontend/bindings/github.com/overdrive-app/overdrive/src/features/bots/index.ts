@@ -12,5 +12,7 @@ export type {
     Bot,
     Conversation,
     Draft,
-    Reaction
+    Reaction,
+    Tokens,
+    Usage
 } from "./models.js";

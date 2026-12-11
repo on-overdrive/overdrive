@@ -23,16 +23,17 @@ type Service struct {
 	schedules  Schedules
 	settings   Settings
 	prompts    FirstPrompts
+	tokens     TokenCounter
 	publisher  eventbus.Publisher
 	mutex      sync.Mutex
 	background background
 }
 
 // NewService returns the bots service, keeping the bots in the directory.
-func NewService(directory string, projects Projects, workspaces Workspaces, sessions Sessions, trust FolderTrust, schedules Schedules, settings Settings, prompts FirstPrompts, publisher eventbus.Publisher) *Service {
+func NewService(directory string, projects Projects, workspaces Workspaces, sessions Sessions, trust FolderTrust, schedules Schedules, settings Settings, prompts FirstPrompts, tokens TokenCounter, publisher eventbus.Publisher) *Service {
 	return &Service{
 		store: store{directory: directory}, projects: projects, workspaces: workspaces,
-		sessions: sessions, trust: trust, schedules: schedules, settings: settings, prompts: prompts, publisher: publisher,
+		sessions: sessions, trust: trust, schedules: schedules, settings: settings, prompts: prompts, tokens: tokens, publisher: publisher,
 	}
 }
 

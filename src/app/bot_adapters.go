@@ -1,8 +1,10 @@
 package app
 
 import (
+	"github.com/overdrive-app/overdrive/src/features/usage"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/overdrive-app/overdrive/src/domain"
 	"github.com/overdrive-app/overdrive/src/features/agents/claudecode"
@@ -86,6 +88,26 @@ type botFirstPrompts struct {
 func (adapter botFirstPrompts) FirstPrompt(providerIdentifier string, providerSessionIdentifier string) string {
 	prompt, _ := conversations.FirstPrompt(providerIdentifier, adapter.launcher.Transcript(providerIdentifier, providerSessionIdentifier))
 	return prompt
+}
+
+// botTokens reads the tokens a bot used, from the transcripts of Claude Code.
+type botTokens struct {
+	projectsDirectory string
+}
+
+func (adapter botTokens) FolderTokens(providerIdentifier string, folder string, since time.Time) (bots.Tokens, bots.Tokens, bool) {
+	if providerIdentifier != "claude-code" {
+		return bots.Tokens{}, bots.Tokens{}, false
+	}
+	all, recent := usage.FolderTokens(adapter.projectsDirectory, folder, since)
+	return botTokensOf(all), botTokensOf(recent), true
+}
+
+func botTokensOf(tokens usage.Tokens) bots.Tokens {
+	return bots.Tokens{
+		Input: tokens.Input, Output: tokens.Output, CacheCreation: tokens.CacheCreation,
+		CacheRead: tokens.CacheRead, Total: tokens.Total, Cost: tokens.APICost,
+	}
 }
 
 // botSchedules removes the scheduled tasks of a deleted conversation.
