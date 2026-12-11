@@ -264,13 +264,17 @@ func TestClaudeCodeShowsQueuedMessages(t *testing.T) {
 }
 
 func TestReadClaudeCodeShowsTaskNotificationsAsNotices(t *testing.T) {
-	transcript := `{"type":"user","uuid":"n1","timestamp":"t2","message":{"role":"user","content":"<task-notification>\n<task-id>b1</task-id>\n<status>completed</status>\n<summary>Background command \"Wait\" completed (exit code 0)</summary>\n</task-notification>"}}
+	transcript := `{"type":"queue-operation","operation":"enqueue","content":"<task-notification>\n<task-id>b1</task-id>\n</task-notification>"}
+{"type":"queue-operation","operation":"enqueue","content":"and then deploy"}
+{"type":"queue-operation","operation":"remove","content":"<task-notification>\n<task-id>b1</task-id>\n</task-notification>"}
+{"type":"user","uuid":"n1","timestamp":"t2","message":{"role":"user","content":"<task-notification>\n<task-id>b1</task-id>\n<status>completed</status>\n<summary>Background command \"Wait\" completed (exit code 0)</summary>\n</task-notification>"}}
 `
 	messages, err := readClaudeCode(strings.NewReader(transcript))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(messages) != 1 || messages[0].Role != RoleNotice || messages[0].Parts[0].Text != `Background command "Wait" completed (exit code 0)` {
+	if len(messages) != 2 || messages[0].Role != RoleNotice || messages[0].Parts[0].Text != `Background command "Wait" completed (exit code 0)` ||
+		messages[1].Role != RoleQueued || messages[1].Parts[0].Text != "and then deploy" {
 		t.Fatalf("messages = %+v", messages)
 	}
 }

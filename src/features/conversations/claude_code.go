@@ -115,9 +115,15 @@ func readClaudeQueue(builder *builder, line claudeLine) bool {
 		text := queuedText(line.Content)
 		switch line.Operation {
 		case "enqueue":
-			builder.enqueue(text)
+			// A notification the agent gets waits in the queue too; it shows
+			// once the agent takes it.
+			if !strings.HasPrefix(text, "<task-notification>") {
+				builder.enqueue(text)
+			}
 		case "remove", "dequeue":
-			builder.unqueue(text)
+			if !strings.HasPrefix(text, "<task-notification>") {
+				builder.unqueue(text)
+			}
 		case "popAll", "clear":
 			builder.queued = nil
 		}
