@@ -1299,10 +1299,7 @@ export const CHINESE: Record<string, string> = {
   Reactions: '反应',
   'When Overdrive opens': 'Overdrive 打开时',
   'When the computer wakes': '电脑唤醒时',
-  'Stop reacting': '停止反应',
   Event: '事件',
-  'What should it do then?': '那时它应该做什么？',
-  'Add a reaction': '添加反应',
   'Changed what it reacts to': '修改了它的反应',
   'Reacted to Overdrive opening': '对 Overdrive 打开作出反应',
   'Reacted to the computer waking': '对电脑唤醒作出反应',
@@ -1311,4 +1308,6 @@ export const CHINESE: Record<string, string> = {
   'Delete this conversation?': '删除此对话？',
   'Its agent stops, and the scheduled tasks the bot created in it go away too. Its other actions stay.':
     '其代理将停止，机器人在其中创建的定时任务也会被删除。其他操作保留。',
+  'Ask the bot to react when Overdrive opens or the computer wakes.':
+    '让机器人在 Overdrive 打开或电脑唤醒时作出反应。',
 };

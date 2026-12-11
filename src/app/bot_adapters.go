@@ -157,9 +157,9 @@ func (adapter commandLineBots) React(fromTaskID string, name string, event strin
 		return nil, err
 	}
 	if prompt == "" {
-		return adapter.service.RemoveReaction(bot.ID, event)
+		return bots.RemoveReaction(adapter.service, bot.ID, event)
 	}
-	return adapter.service.SetReaction(bot.ID, event, prompt)
+	return bots.SetReaction(adapter.service, bot.ID, event, prompt)
 }
 
 // readOnlyActions are the commands that change nothing, left out of the

@@ -1319,10 +1319,7 @@ export const ARABIC: Record<string, string> = {
   Reactions: 'ردود الفعل',
   'When Overdrive opens': 'عند فتح Overdrive',
   'When the computer wakes': 'عند استيقاظ الحاسوب',
-  'Stop reacting': 'إيقاف رد الفعل',
   Event: 'الحدث',
-  'What should it do then?': 'ماذا يجب أن يفعل حينها؟',
-  'Add a reaction': 'إضافة رد فعل',
   'Changed what it reacts to': 'غيّر ردود فعله',
   'Reacted to Overdrive opening': 'تفاعل مع فتح Overdrive',
   'Reacted to the computer waking': 'تفاعل مع استيقاظ الحاسوب',
@@ -1331,4 +1328,6 @@ export const ARABIC: Record<string, string> = {
   'Delete this conversation?': 'حذف هذه المحادثة؟',
   'Its agent stops, and the scheduled tasks the bot created in it go away too. Its other actions stay.':
     'يتوقف وكيلها، وتُحذف أيضًا المهام المجدولة التي أنشأها الروبوت فيها. تبقى إجراءاته الأخرى.',
+  'Ask the bot to react when Overdrive opens or the computer wakes.':
+    'اطلب من الروبوت أن يتفاعل عند فتح Overdrive أو استيقاظ الحاسوب.',
 };

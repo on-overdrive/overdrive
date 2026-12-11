@@ -238,16 +238,16 @@ func TestActivityKeepsWhatTheBotDidNewestFirst(t *testing.T) {
 func TestReactionsOpenAConversationWhenTheirEventHappens(t *testing.T) {
 	service, _, workspaces, _ := newTestService(t)
 	bot, _ := service.Create(Draft{Name: "Atlas", ProviderIdentifier: "claude-code"})
-	if _, err := service.SetReaction(bot.ID, "lunch-time", "Eat"); err == nil {
+	if _, err := SetReaction(service, bot.ID, "lunch-time", "Eat"); err == nil {
 		t.Fatal("an unknown event was accepted")
 	}
-	if _, err := service.SetReaction(bot.ID, EventComputerWoke, "Check the servers"); err != nil {
+	if _, err := SetReaction(service, bot.ID, EventComputerWoke, "Check the servers"); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := service.SetReaction(bot.ID, EventComputerWoke, "Check the servers again"); err != nil {
+	if _, err := SetReaction(service, bot.ID, EventComputerWoke, "Check the servers again"); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := service.SetReaction(bot.ID, EventOverdriveStarted, "Say hello"); err != nil {
+	if _, err := SetReaction(service, bot.ID, EventOverdriveStarted, "Say hello"); err != nil {
 		t.Fatal(err)
 	}
 	// Changing the bot keeps its reactions.
@@ -268,7 +268,7 @@ func TestReactionsOpenAConversationWhenTheirEventHappens(t *testing.T) {
 		t.Fatalf("activities = %+v", activities)
 	}
 
-	if reactions, _ := service.RemoveReaction(bot.ID, EventComputerWoke); len(reactions) != 1 || reactions[0].Event != EventOverdriveStarted {
+	if reactions, _ := RemoveReaction(service, bot.ID, EventComputerWoke); len(reactions) != 1 || reactions[0].Event != EventOverdriveStarted {
 		t.Fatalf("reactions = %+v", reactions)
 	}
 }

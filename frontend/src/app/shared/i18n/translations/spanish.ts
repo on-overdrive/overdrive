@@ -1350,10 +1350,7 @@ export const SPANISH: Record<string, string> = {
   Reactions: 'Reacciones',
   'When Overdrive opens': 'Al abrir Overdrive',
   'When the computer wakes': 'Al despertar el ordenador',
-  'Stop reacting': 'Dejar de reaccionar',
   Event: 'Evento',
-  'What should it do then?': '¿Qué debe hacer entonces?',
-  'Add a reaction': 'Añadir una reacción',
   'Changed what it reacts to': 'Cambió sus reacciones',
   'Reacted to Overdrive opening': 'Reaccionó a la apertura de Overdrive',
   'Reacted to the computer waking': 'Reaccionó al despertar del ordenador',
@@ -1362,4 +1359,6 @@ export const SPANISH: Record<string, string> = {
   'Delete this conversation?': '¿Eliminar esta conversación?',
   'Its agent stops, and the scheduled tasks the bot created in it go away too. Its other actions stay.':
     'Su agente se detiene y las tareas programadas que el bot creó en ella también se eliminan. Sus otras acciones permanecen.',
+  'Ask the bot to react when Overdrive opens or the computer wakes.':
+    'Pide al bot que reaccione al abrir Overdrive o al despertar el ordenador.',
 };

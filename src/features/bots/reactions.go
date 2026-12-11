@@ -59,8 +59,9 @@ func (service *Service) Reactions(botID string) ([]Reaction, error) {
 }
 
 // SetReaction makes a bot react to an event with the prompt, in place of
-// what it did before on it.
-func (service *Service) SetReaction(botID string, event string, prompt string) ([]Reaction, error) {
+// what it did before on it. The bot sets its reactions itself, through the
+// command line, never the user.
+func SetReaction(service *Service, botID string, event string, prompt string) ([]Reaction, error) {
 	prompt = strings.TrimSpace(prompt)
 	switch {
 	case !slices.Contains(Events, event):
@@ -77,7 +78,7 @@ func (service *Service) SetReaction(botID string, event string, prompt string) (
 }
 
 // RemoveReaction stops a bot from reacting to an event.
-func (service *Service) RemoveReaction(botID string, event string) ([]Reaction, error) {
+func RemoveReaction(service *Service, botID string, event string) ([]Reaction, error) {
 	return service.changeReactions(botID, func(reactions []Reaction) []Reaction {
 		return slices.DeleteFunc(reactions, func(reaction Reaction) bool { return reaction.Event == event })
 	})

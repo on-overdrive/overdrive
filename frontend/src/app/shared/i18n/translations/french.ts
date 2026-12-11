@@ -1476,10 +1476,7 @@ export const FRENCH: Record<string, string> = {
   Reactions: 'Réactions',
   'When Overdrive opens': "À l'ouverture d'Overdrive",
   'When the computer wakes': "Au réveil de l'ordinateur",
-  'Stop reacting': 'Ne plus réagir',
   Event: 'Évènement',
-  'What should it do then?': 'Que doit-il faire alors ?',
-  'Add a reaction': 'Ajouter une réaction',
   'Changed what it reacts to': 'A changé ses réactions',
   'Reacted to Overdrive opening': "A réagi à l'ouverture d'Overdrive",
   'Reacted to the computer waking': "A réagi au réveil de l'ordinateur",
@@ -1488,4 +1485,6 @@ export const FRENCH: Record<string, string> = {
   'Delete this conversation?': 'Supprimer cette conversation ?',
   'Its agent stops, and the scheduled tasks the bot created in it go away too. Its other actions stay.':
     "Son agent s'arrête, et les tâches planifiées que le bot y a créées sont supprimées aussi. Ses autres actions restent.",
+  'Ask the bot to react when Overdrive opens or the computer wakes.':
+    "Demande au bot de réagir à l'ouverture d'Overdrive ou au réveil de l'ordinateur.",
 };
