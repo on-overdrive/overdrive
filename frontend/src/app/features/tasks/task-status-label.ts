@@ -6,7 +6,7 @@ const LABELS: Record<TaskStatus, string> = {
   [TaskStatus.TaskStatusIdle]: 'Idle',
   [TaskStatus.TaskStatusRunning]: 'Working',
   [TaskStatus.TaskStatusWaitingForInput]: 'Needs you',
-  [TaskStatus.TaskStatusCompleted]: 'Turn finished',
+  [TaskStatus.TaskStatusCompleted]: 'Task finished',
   [TaskStatus.TaskStatusFailed]: 'Failed',
 };
 
