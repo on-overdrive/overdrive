@@ -1500,4 +1500,6 @@ export const FRENCH: Record<string, string> = {
   'At the API prices': "Aux prix de l'API",
   'Show as a tree': 'Afficher en arborescence',
   'Show as a list': 'Afficher en liste',
+  'Collapse all folders': 'Replier tous les dossiers',
+  'Expand all folders': 'Déplier tous les dossiers',
 };

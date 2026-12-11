@@ -1323,4 +1323,6 @@ export const CHINESE: Record<string, string> = {
   'At the API prices': '按 API 价格',
   'Show as a tree': '以树形显示',
   'Show as a list': '以列表显示',
+  'Collapse all folders': '折叠所有文件夹',
+  'Expand all folders': '展开所有文件夹',
 };

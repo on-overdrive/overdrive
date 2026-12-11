@@ -1343,4 +1343,6 @@ export const ARABIC: Record<string, string> = {
   'At the API prices': 'بأسعار الواجهة البرمجية',
   'Show as a tree': 'عرض كشجرة',
   'Show as a list': 'عرض كقائمة',
+  'Collapse all folders': 'طي كل المجلدات',
+  'Expand all folders': 'توسيع كل المجلدات',
 };

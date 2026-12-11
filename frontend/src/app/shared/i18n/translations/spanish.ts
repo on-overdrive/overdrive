@@ -1374,4 +1374,6 @@ export const SPANISH: Record<string, string> = {
   'At the API prices': 'A precios de la API',
   'Show as a tree': 'Mostrar como árbol',
   'Show as a list': 'Mostrar como lista',
+  'Collapse all folders': 'Contraer todas las carpetas',
+  'Expand all folders': 'Expandir todas las carpetas',
 };

@@ -60,6 +60,13 @@ const TREE_STORAGE_KEY = 'overdrive.changes-tree';
           [active]="tree()"
           (pressed)="toggleTree()"
         />
+        @if (tree() && folderPaths().length > 0) {
+          <app-icon-button
+            [icon]="allFoldersCollapsed() ? 'folderOpen' : 'folder'"
+            [label]="allFoldersCollapsed() ? 'Expand all folders' : 'Collapse all folders'"
+            (pressed)="toggleAllFolders()"
+          />
+        }
         <app-icon-button
           [icon]="allExpanded() ? 'collapseAll' : 'expandAll'"
           [label]="allExpanded() ? 'Collapse all' : 'Expand all'"
@@ -186,6 +193,21 @@ export class DiffPanel {
         this.expandedAtFirst.set(count <= COLLAPSE_ABOVE_FILE_COUNT);
       }
     });
+  }
+
+  /** Every folder of the tree, open or not. */
+  protected readonly folderPaths = computed(() =>
+    changeRows(this.visibleChanges(), new Set()).flatMap((row) =>
+      row.kind === 'folder' ? [row.path] : [],
+    ),
+  );
+  protected readonly allFoldersCollapsed = computed(() => {
+    const collapsed = this.collapsedFolders();
+    return this.folderPaths().every((path) => collapsed.has(path));
+  });
+
+  protected toggleAllFolders(): void {
+    this.collapsedFolders.set(this.allFoldersCollapsed() ? new Set() : new Set(this.folderPaths()));
   }
 
   protected toggleTree(): void {
