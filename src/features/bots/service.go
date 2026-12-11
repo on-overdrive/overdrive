@@ -20,15 +20,16 @@ type Service struct {
 	workspaces Workspaces
 	sessions   Sessions
 	trust      FolderTrust
+	schedules  Schedules
 	publisher  eventbus.Publisher
 	mutex      sync.Mutex
 }
 
 // NewService returns the bots service, keeping the bots in the directory.
-func NewService(directory string, projects Projects, workspaces Workspaces, sessions Sessions, trust FolderTrust, publisher eventbus.Publisher) *Service {
+func NewService(directory string, projects Projects, workspaces Workspaces, sessions Sessions, trust FolderTrust, schedules Schedules, publisher eventbus.Publisher) *Service {
 	return &Service{
 		store: store{directory: directory}, projects: projects, workspaces: workspaces,
-		sessions: sessions, trust: trust, publisher: publisher,
+		sessions: sessions, trust: trust, schedules: schedules, publisher: publisher,
 	}
 }
 
@@ -144,6 +145,56 @@ func (service *Service) Conversations(botID string) ([]Conversation, error) {
 		})
 	}
 	return conversations, nil
+}
+
+// DeleteConversation ends a conversation with a bot and forgets it, with
+// the scheduled tasks the bot created in it. It returns how many scheduled
+// tasks went away.
+func (service *Service) DeleteConversation(botID string, terminalID string) (int, error) {
+	bot, err := service.bot(botID)
+	if err != nil {
+		return 0, err
+	}
+	if !domain.IsAgentTerminal(bot.TaskID, terminalID) {
+		return 0, failures.New(failures.KindInvalidInput, "this conversation belongs to another bot")
+	}
+	if service.workspaces.Running(terminalID) {
+		if err := service.workspaces.Stop(terminalID); err != nil {
+			return 0, err
+		}
+	}
+	activities, err := service.Activity(botID)
+	if err != nil {
+		return 0, err
+	}
+	removed := 0
+	seen := map[string]bool{}
+	for _, activity := range activities {
+		if activity.TerminalID != terminalID || activity.ScheduleID == "" || seen[activity.ScheduleID] {
+			continue
+		}
+		seen[activity.ScheduleID] = true
+		// A scheduled task the bot already deleted is gone anyway.
+		if service.schedules.Delete(activity.ScheduleID) == nil {
+			removed++
+		}
+	}
+	sessions, err := service.sessions.List(bot.TaskID)
+	if err != nil {
+		return removed, err
+	}
+	for _, session := range sessions {
+		if session.TerminalID == terminalID {
+			if err := service.sessions.Delete(session.ID); err != nil {
+				return removed, err
+			}
+		}
+	}
+	_ = Record(service, botID, Activity{
+		Kind: ActivityConversation, Action: "conversation deleted",
+		Detail: fmt.Sprintf("%d scheduled tasks removed", removed),
+	})
+	return removed, nil
 }
 
 // StartConversation opens a new conversation with a bot, which starts from

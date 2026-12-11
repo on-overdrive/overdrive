@@ -33,6 +33,8 @@ const (
 	// ActivityEvent is an event of Overdrive or of the computer the bot
 	// reacted to.
 	ActivityEvent = "event"
+	// ActivityConversation is a conversation the user deleted.
+	ActivityConversation = "conversation"
 )
 
 // Activity is something the bot did, or that happened to it. Its folder keeps
@@ -45,6 +47,11 @@ type Activity struct {
 	Detail string `json:"detail"`
 	Failed bool   `json:"failed"`
 	Error  string `json:"error,omitempty"`
+	// TerminalID is the conversation the bot did it in, when known.
+	TerminalID string `json:"terminalId,omitempty"`
+	// ScheduleID is the scheduled task it created, which goes away with
+	// the conversation.
+	ScheduleID string `json:"scheduleId,omitempty"`
 }
 
 // Activity returns what a bot did and what happened to it, the newest first.

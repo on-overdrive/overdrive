@@ -110,7 +110,7 @@ func (operation *commands) run(operationContext context.Context, invocation Invo
 		remaining:        invocation.Arguments[2:],
 	})
 	if operation.ports.Activity != nil {
-		operation.ports.Activity.Observe(invocation, err)
+		operation.ports.Activity.Observe(invocation, result, err)
 	}
 	return result, err
 }

@@ -81,7 +81,7 @@ type recordedActivity struct {
 	failures    []error
 }
 
-func (fake *recordedActivity) Observe(invocation Invocation, failure error) {
+func (fake *recordedActivity) Observe(invocation Invocation, _ any, failure error) {
 	fake.invocations = append(fake.invocations, invocation)
 	fake.failures = append(fake.failures, failure)
 }

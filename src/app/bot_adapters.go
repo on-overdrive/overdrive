@@ -9,6 +9,7 @@ import (
 	"github.com/overdrive-app/overdrive/src/features/bots"
 	"github.com/overdrive-app/overdrive/src/features/cli"
 	"github.com/overdrive-app/overdrive/src/features/projects"
+	"github.com/overdrive-app/overdrive/src/features/schedules"
 	"github.com/overdrive-app/overdrive/src/features/tasks"
 	"github.com/overdrive-app/overdrive/src/features/terminals"
 	"github.com/overdrive-app/overdrive/src/shared/failures"
@@ -67,9 +68,22 @@ func (adapter botWorkspaces) StartAgent(request bots.AgentStart) error {
 	})
 }
 
+func (adapter botWorkspaces) Stop(terminalID string) error {
+	return adapter.terminals.Close(terminalID)
+}
+
 func (adapter botWorkspaces) Running(terminalID string) bool {
 	description, err := adapter.terminals.Describe(terminalID)
 	return err == nil && description.Running
+}
+
+// botSchedules removes the scheduled tasks of a deleted conversation.
+type botSchedules struct {
+	service *schedules.Service
+}
+
+func (adapter *botSchedules) Delete(scheduleID string) error {
+	return adapter.service.Delete(scheduleID)
 }
 
 // botFolderTrust tells Claude Code that the user trusts the folders of the
@@ -157,7 +171,7 @@ type botActivity struct {
 	service *bots.Service
 }
 
-func (adapter botActivity) Observe(invocation cli.Invocation, failure error) {
+func (adapter botActivity) Observe(invocation cli.Invocation, result any, failure error) {
 	if invocation.TaskID == "" || len(invocation.Arguments) < 2 || readOnlyActions[invocation.Arguments[1]] {
 		return
 	}
@@ -166,9 +180,13 @@ func (adapter botActivity) Observe(invocation cli.Invocation, failure error) {
 		return
 	}
 	activity := bots.Activity{
-		Kind:   bots.ActivityCommand,
-		Action: invocation.Arguments[0] + " " + invocation.Arguments[1],
-		Detail: commandLine(invocation.Arguments[2:], invocation.StandardInput),
+		Kind:       bots.ActivityCommand,
+		Action:     invocation.Arguments[0] + " " + invocation.Arguments[1],
+		Detail:     commandLine(invocation.Arguments[2:], invocation.StandardInput),
+		TerminalID: invocation.AgentID,
+	}
+	if schedule, ok := result.(cli.Schedule); ok && activity.Action == "schedule create" {
+		activity.ScheduleID = schedule.ID
 	}
 	if failure != nil {
 		activity.Failed, activity.Error = true, failure.Error()

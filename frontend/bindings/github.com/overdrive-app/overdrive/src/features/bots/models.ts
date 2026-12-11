@@ -16,6 +16,17 @@ export interface Activity {
     "detail": string;
     "failed": boolean;
     "error"?: string;
+
+    /**
+     * TerminalID is the conversation the bot did it in, when known.
+     */
+    "terminalId"?: string;
+
+    /**
+     * ScheduleID is the scheduled task it created, which goes away with
+     * the conversation.
+     */
+    "scheduleId"?: string;
 }
 
 /**

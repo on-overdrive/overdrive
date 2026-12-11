@@ -43,6 +43,15 @@ export function Delete(botID: string): $CancellablePromise<void> {
 }
 
 /**
+ * DeleteConversation ends a conversation with a bot and forgets it, with
+ * the scheduled tasks the bot created in it. It returns how many scheduled
+ * tasks went away.
+ */
+export function DeleteConversation(botID: string, terminalID: string): $CancellablePromise<number> {
+    return $Call.ByID(2224645040, botID, terminalID);
+}
+
+/**
  * List returns the bots, the oldest first.
  */
 export function List(): $CancellablePromise<$models.Bot[] | null> {

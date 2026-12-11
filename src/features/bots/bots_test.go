@@ -3,6 +3,7 @@ package bots
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -46,6 +47,11 @@ func (workspaces *fakeWorkspaces) StartAgent(request AgentStart) error {
 	return nil
 }
 
+func (workspaces *fakeWorkspaces) Stop(terminalID string) error {
+	workspaces.running[terminalID] = false
+	return nil
+}
+
 func (workspaces *fakeWorkspaces) Running(terminalID string) bool {
 	return workspaces.running[terminalID]
 }
@@ -58,6 +64,23 @@ func (sessions *fakeSessions) List(string) ([]domain.AgentSession, error) {
 	return sessions.sessions, nil
 }
 
+func (sessions *fakeSessions) Delete(sessionID string) error {
+	sessions.sessions = slices.DeleteFunc(sessions.sessions, func(session domain.AgentSession) bool { return session.ID == sessionID })
+	return nil
+}
+
+type fakeSchedules struct {
+	deleted []string
+}
+
+func (schedules *fakeSchedules) Delete(scheduleID string) error {
+	if slices.Contains(schedules.deleted, scheduleID) {
+		return os.ErrNotExist
+	}
+	schedules.deleted = append(schedules.deleted, scheduleID)
+	return nil
+}
+
 type fakeTrust struct {
 	folders []string
 }
@@ -66,6 +89,9 @@ func (trust *fakeTrust) Trust(_ string, folder string) error {
 	trust.folders = append(trust.folders, folder)
 	return nil
 }
+
+// testSchedules records the scheduled tasks the bots of a test removed.
+var testSchedules = &fakeSchedules{}
 
 func newTestService(t *testing.T) (*Service, *fakeProjects, *fakeWorkspaces, *fakeSessions) {
 	t.Helper()
@@ -76,7 +102,7 @@ func newTestService(t *testing.T) (*Service, *fakeProjects, *fakeWorkspaces, *fa
 	projects := &fakeProjects{added: map[string]domain.Project{}}
 	workspaces := &fakeWorkspaces{titles: map[string]string{}, running: map[string]bool{}}
 	sessions := &fakeSessions{}
-	return NewService(directory, projects, workspaces, sessions, &fakeTrust{}, nil), projects, workspaces, sessions
+	return NewService(directory, projects, workspaces, sessions, &fakeTrust{}, testSchedules, nil), projects, workspaces, sessions
 }
 
 func TestCreateWritesTheFolderAndRegistersIt(t *testing.T) {
@@ -244,5 +270,38 @@ func TestReactionsOpenAConversationWhenTheirEventHappens(t *testing.T) {
 
 	if reactions, _ := service.RemoveReaction(bot.ID, EventComputerWoke); len(reactions) != 1 || reactions[0].Event != EventOverdriveStarted {
 		t.Fatalf("reactions = %+v", reactions)
+	}
+}
+
+func TestDeletingAConversationRemovesWhatItScheduled(t *testing.T) {
+	service, _, workspaces, sessions := newTestService(t)
+	testSchedules.deleted = nil
+	bot, _ := service.Create(Draft{Name: "Atlas", ProviderIdentifier: "claude-code"})
+	kept, _ := service.StartConversation(bot.ID, "")
+	deleted, _ := service.StartConversation(bot.ID, "")
+	sessions.sessions = []domain.AgentSession{{ID: "s1", TerminalID: kept}, {ID: "s2", TerminalID: deleted}}
+	for _, activity := range []Activity{
+		{Kind: ActivityCommand, Action: "schedule create", TerminalID: deleted, ScheduleID: "backup"},
+		{Kind: ActivityCommand, Action: "schedule create", TerminalID: kept, ScheduleID: "report"},
+		{Kind: ActivityCommand, Action: "schedule create", TerminalID: deleted, ScheduleID: "cleanup"},
+	} {
+		_ = Record(service, bot.ID, activity)
+	}
+
+	removed, err := service.DeleteConversation(bot.ID, deleted)
+	if err != nil || removed != 2 {
+		t.Fatalf("removed = %d, %v", removed, err)
+	}
+	if !slices.Equal(testSchedules.deleted, []string{"cleanup", "backup"}) {
+		t.Fatalf("deleted = %v", testSchedules.deleted)
+	}
+	if workspaces.running[deleted] || !workspaces.running[kept] {
+		t.Fatal("the wrong agent was stopped")
+	}
+	if len(sessions.sessions) != 1 || sessions.sessions[0].ID != "s1" {
+		t.Fatalf("sessions = %+v", sessions.sessions)
+	}
+	if _, err := service.DeleteConversation(bot.ID, "another-task:agent"); err == nil {
+		t.Fatal("a conversation of another bot was deleted")
 	}
 }

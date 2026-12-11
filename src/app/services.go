@@ -259,14 +259,27 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		}
 	})
 
+	// The bots remove the schedules they made, and the schedules wake the
+	// bots: the schedules join the bots once both exist.
+	botScheduleDeleter := &botSchedules{}
 	botService := bots.NewService(
 		paths.BotsDirectory(),
 		botProjects{projects: projectService},
 		botWorkspaces{orchestrator: orchestrator, repository: taskRepository, terminals: terminalManager},
-		sessions.NewService(sessionRepository),
+		sessionRepository,
 		botFolderTrust{},
+		botScheduleDeleter,
 		bus,
 	)
+
+	schedulesService := schedules.NewService(
+		schedules.NewRepository(connection),
+		scheduledTaskStarter{orchestrator: orchestrator, bots: botService},
+		scheduledAgents{registry: agentRegistry},
+		workGate,
+		bus,
+	)
+	botScheduleDeleter.service = schedulesService
 
 	featureServices := &services{
 		paths:            paths,
@@ -329,13 +342,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 			assistantAgents{registry: agentRegistry, options: agentsService},
 			diffService,
 		),
-		Schedules: schedules.NewService(
-			schedules.NewRepository(connection),
-			scheduledTaskStarter{orchestrator: orchestrator, bots: botService},
-			scheduledAgents{registry: agentRegistry},
-			workGate,
-			bus,
-		),
+		Schedules: schedulesService,
 		SSH: sshconnections.NewService(sshRepository, sshGatekeeper, sshTunnels,
 			sshTasks{repository: taskRepository}, sshProjects{repository: projectRepository},
 			sshTerminals{manager: terminalManager}),

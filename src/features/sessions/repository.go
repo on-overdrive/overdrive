@@ -60,6 +60,12 @@ func (repository *Repository) End(sessionID string, endedAt time.Time, exitCode 
 	return err
 }
 
+// Delete forgets a session.
+func (repository *Repository) Delete(sessionID string) error {
+	_, err := repository.database.Exec(`DELETE FROM agent_sessions WHERE id = ?`, sessionID)
+	return err
+}
+
 // Interrupt records the end of a session that has no exit code of its own:
 // the user stopped the agent, or the application quit.
 func (repository *Repository) Interrupt(sessionID string, endedAt time.Time) error {

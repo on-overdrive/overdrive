@@ -28,6 +28,13 @@ type Workspaces interface {
 	StartAgent(request AgentStart) error
 	// Running reports whether the agent of a terminal runs.
 	Running(terminalID string) bool
+	// Stop ends the agent of a terminal.
+	Stop(terminalID string) error
+}
+
+// Schedules removes the scheduled tasks a conversation created.
+type Schedules interface {
+	Delete(scheduleID string) error
 }
 
 // FolderTrust tells an agent that the user trusts the folder of a bot, so
@@ -39,4 +46,5 @@ type FolderTrust interface {
 // Sessions lists the sessions of the agents of a workspace.
 type Sessions interface {
 	List(taskID string) ([]domain.AgentSession, error)
+	Delete(sessionID string) error
 }

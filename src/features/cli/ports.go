@@ -159,7 +159,7 @@ type Ports struct {
 // ActivityObserver learns of every command run, such as to keep what each
 // bot did.
 type ActivityObserver interface {
-	Observe(invocation Invocation, failure error)
+	Observe(invocation Invocation, result any, failure error)
 }
 
 // Bot is a bot an agent can write to.
