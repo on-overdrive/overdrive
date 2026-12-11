@@ -25,6 +25,8 @@ type Tracker struct {
 	byAgent map[string]domain.AgentUsage
 	account Account
 	history []Sample
+	// calibration is the latest price of one percent of each limit.
+	calibration calibration
 }
 
 // Account holds the plan limits shared by every Claude Code task.

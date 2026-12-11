@@ -1109,6 +1109,10 @@ export const CHINESE: Record<string, string> = {
   'Resume this conversation?': '恢复此对话？',
   'Resuming it is costly: {reason} A new session starts from scratch.':
     '恢复此对话代价较高：{reason}新会话将从头开始。',
+  'It would use about {share} of the 5-hour limit of Claude, now at {used}.':
+    '恢复将使用约 {share} 的 Claude 5 小时限额，目前已用 {used}。',
+  'It would use about {share} of the weekly limit of Claude, now at {used}.':
+    '恢复将使用约 {share} 的 Claude 每周限额，目前已用 {used}。',
   'Resume anyway': '仍然恢复',
   'its prompt cache expired, so its {tokens}k tokens are read again at the full price.':
     '其提示缓存已过期，因此其 {tokens}k 个令牌将以全价重新读取。',

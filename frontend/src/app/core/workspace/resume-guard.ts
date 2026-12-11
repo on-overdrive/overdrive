@@ -1,4 +1,5 @@
 import { inject, Injectable } from '@angular/core';
+import type { LimitShare, PlanShare } from '@backend/domain';
 import {
   ResumePolicy,
   Service as TasksService,
@@ -44,9 +45,12 @@ export class ResumeGuard {
     }
     const choice = await this.confirmations.choose({
       title: this.i18n.t('Resume this conversation?'),
-      message: this.i18n.t('Resuming it is costly: {reason} A new session starts from scratch.', {
-        reason: this.reasonOf(cost),
-      }),
+      message: [
+        this.i18n.t('Resuming it is costly: {reason} A new session starts from scratch.', {
+          reason: this.reasonOf(cost),
+        }),
+        ...planShareSentences(cost.planShare, (key, parameters) => this.i18n.t(key, parameters)),
+      ].join(' '),
       confirmLabel: 'Resume anyway',
       alternativeLabel: 'Start a new session',
       tone: 'primary',
@@ -71,4 +75,40 @@ export class ResumeGuard {
       tokens,
     });
   }
+}
+
+/** Translates a sentence of the interface with its parameters. */
+type Translate = (key: string, parameters: Record<string, string>) => string;
+
+/**
+ * How much of the plan limits of Claude resuming would use, an estimate the
+ * backend learns from the history of the limits; nothing when unknown.
+ */
+export function planShareSentences(
+  planShare: PlanShare | null | undefined,
+  translate: Translate,
+): string[] {
+  const limits: [LimitShare | null | undefined, string][] = [
+    [
+      planShare?.fiveHour,
+      'It would use about {share} of the 5-hour limit of Claude, now at {used}.',
+    ],
+    [
+      planShare?.sevenDay,
+      'It would use about {share} of the weekly limit of Claude, now at {used}.',
+    ],
+  ];
+  return limits
+    .filter((limit): limit is [LimitShare, string] => !!limit[0])
+    .map(([share, sentence]) =>
+      translate(sentence, {
+        share: shareText(share.percentage),
+        used: shareText(share.usedPercentage),
+      }),
+    );
+}
+
+/** A share in percent, rounded; a small share stays visible. */
+function shareText(percentage: number): string {
+  return percentage > 0 && percentage < 1 ? '<1%' : `${Math.round(percentage)}%`;
 }

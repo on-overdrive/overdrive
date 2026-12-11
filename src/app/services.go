@@ -158,6 +158,8 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 	agentRegistry := agents.NewRegistry(claudecode.New(), codex.New(), opencode.New(), pi.New())
 	agentsService := agents.NewService(agentRegistry, settingsRepository, newCustomProvider)
 
+	usageTracker := usage.NewTracker(bus, settingsRepository, claudecode.ProjectsDirectory())
+
 	hookListener, err := notifications.NewHookListener(nil)
 	if err != nil {
 		return nil, err
@@ -197,6 +199,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 			launcher:         agentLauncher{registry: agentRegistry},
 			claudeProjects:   claudecode.ProjectsDirectory(),
 			openCodeDatabase: openCodeDatabasePath(),
+			usage:            usageTracker,
 		},
 		Publisher:      bus,
 		HookExecutable: hookExecutable(),
@@ -217,7 +220,6 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 			orchestrator.CloseProjectTerminals(project.ProjectID)
 		}
 	})
-	usageTracker := usage.NewTracker(bus, settingsRepository, claudecode.ProjectsDirectory())
 	hookListener.SetUsageSink(usageTracker)
 	workGate := automaticWorkGate{savings: orchestrator, usage: usageTracker}
 	activityDetector.SetSink(orchestrator)

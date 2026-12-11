@@ -36,6 +36,8 @@ type agentConversations struct {
 	launcher         agentLauncher
 	claudeProjects   string
 	openCodeDatabase string
+	// usage estimates the share of the plan limits of Claude a resume uses.
+	usage *usage.Tracker
 }
 
 func (adapter agentConversations) Conversation(providerIdentifier string, sessionIdentifier string) (tasks.ConversationState, bool) {
@@ -51,7 +53,17 @@ func (adapter agentConversations) Conversation(providerIdentifier string, sessio
 	case opencode.Identifier:
 		conversation, found = usage.ReadOpenCodeConversation(adapter.openCodeDatabase, sessionIdentifier)
 	}
-	return tasks.ConversationState(conversation), found
+	state := tasks.ConversationState{
+		CacheExpiresAt: conversation.CacheExpiresAt,
+		ContextTokens:  conversation.ContextTokens,
+		ContextWindow:  conversation.ContextWindow,
+	}
+	// Only the limits of Claude are known, so only Claude Code tells its share.
+	if found && providerIdentifier == claudecode.Identifier && adapter.usage != nil && conversation.ContextTokens > 0 {
+		cacheWarm := conversation.CacheExpiresAt.After(time.Now())
+		state.PlanShare = adapter.usage.ResumeShare(conversation.Model, conversation.ContextTokens, cacheWarm, conversation.LongCache)
+	}
+	return state, found
 }
 
 func (adapter agentConversations) Digest(providerIdentifier string, sessionIdentifier string) (string, bool) {

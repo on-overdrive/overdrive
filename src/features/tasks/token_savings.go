@@ -98,6 +98,9 @@ type ConversationState struct {
 	// Overdrive compacts itself; zero when unknown or when the agent compacts
 	// at the chosen share on its own.
 	ContextWindow int
+	// PlanShare is how much of the plan limits of Claude resuming it would
+	// use; nil for other agents or while it cannot be told.
+	PlanShare *domain.PlanShare
 }
 
 // ConversationInspector reads the conversations of the agents whose records
@@ -121,6 +124,9 @@ type ResumeCost struct {
 	// is not allow.
 	LargeConversation  bool `json:"largeConversation"`
 	ConversationTokens int  `json:"conversationTokens"`
+	// PlanShare is how much of the plan limits of Claude resuming would use,
+	// an estimate; nil when unknown.
+	PlanShare *domain.PlanShare `json:"planShare"`
 }
 
 // TokenSavings returns the token savings the user chose.
@@ -237,7 +243,7 @@ func (orchestrator *Orchestrator) freshPrompt(task domain.Task, replaced domain.
 
 // weighResume applies the token savings to the state of a conversation.
 func weighResume(savings TokenSavings, state ConversationState, now time.Time) ResumeCost {
-	cost := ResumeCost{Action: ResumePolicyAllow, ConversationTokens: state.ContextTokens}
+	cost := ResumeCost{Action: ResumePolicyAllow, ConversationTokens: state.ContextTokens, PlanShare: state.PlanShare}
 	strictest := func(policy ResumePolicy) {
 		if policy.strictness() > cost.Action.strictness() {
 			cost.Action = policy

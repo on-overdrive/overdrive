@@ -1155,6 +1155,10 @@ export const SPANISH: Record<string, string> = {
   'Resume this conversation?': '¿Reanudar esta conversación?',
   'Resuming it is costly: {reason} A new session starts from scratch.':
     'Reanudarla es costoso: {reason} Una nueva sesión empieza desde cero.',
+  'It would use about {share} of the 5-hour limit of Claude, now at {used}.':
+    'Reanudarla usaría alrededor de {share} del límite de 5 horas de Claude, ahora en {used}.',
+  'It would use about {share} of the weekly limit of Claude, now at {used}.':
+    'Reanudarla usaría alrededor de {share} del límite semanal de Claude, ahora en {used}.',
   'Resume anyway': 'Reanudar de todos modos',
   'its prompt cache expired, so its {tokens}k tokens are read again at the full price.':
     'su caché caducó, así que sus {tokens}k tokens se vuelven a leer a precio completo.',

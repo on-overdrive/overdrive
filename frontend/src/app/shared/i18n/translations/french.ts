@@ -1286,6 +1286,10 @@ export const FRENCH: Record<string, string> = {
   'Resume this conversation?': 'Reprendre cette conversation ?',
   'Resuming it is costly: {reason} A new session starts from scratch.':
     'La reprendre coûte cher : {reason} Une nouvelle session repart de zéro.',
+  'It would use about {share} of the 5-hour limit of Claude, now at {used}.':
+    'La reprendre utiliserait environ {share} de la limite de 5 heures de Claude, actuellement à {used}.',
+  'It would use about {share} of the weekly limit of Claude, now at {used}.':
+    'La reprendre utiliserait environ {share} de la limite hebdomadaire de Claude, actuellement à {used}.',
   'Resume anyway': 'Reprendre quand même',
   'its prompt cache expired, so its {tokens}k tokens are read again at the full price.':
     'son cache a expiré, ses {tokens}k jetons sont donc relus au prix plein.',

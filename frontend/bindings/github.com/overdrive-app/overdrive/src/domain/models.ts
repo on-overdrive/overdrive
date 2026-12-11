@@ -305,6 +305,22 @@ export interface LayoutTab {
 }
 
 /**
+ * LimitShare is how much of a plan limit something would use, next to how
+ * much of it is used already.
+ */
+export interface LimitShare {
+    /**
+     * Percentage is the share of the limit it would use, an estimate.
+     */
+    "percentage": number;
+
+    /**
+     * UsedPercentage is the share of the limit used now.
+     */
+    "usedPercentage": number;
+}
+
+/**
  * NotificationOpenedEvent tells that the user clicked a notification: of a
  * task, or of a script run in TerminalID.
  */
@@ -333,6 +349,15 @@ export interface NotificationSoundEvent {
  */
 export interface NotificationsChangedEvent {
     "unread": number;
+}
+
+/**
+ * PlanShare is how much of each plan limit of Claude something would use;
+ * a limit is nil while its pace cannot be told.
+ */
+export interface PlanShare {
+    "fiveHour": LimitShare | null;
+    "sevenDay": LimitShare | null;
 }
 
 /**

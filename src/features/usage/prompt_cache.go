@@ -89,7 +89,7 @@ func promptCaches(projectsDirectory string, sessions []domain.AgentSession, now 
 		if transcript == "" {
 			continue
 		}
-		cache, _, found := lastRequestOf(transcript)
+		cache, _, _, found := lastRequestOf(transcript)
 		if !found || !cache.ExpiresAt.After(now) {
 			continue
 		}
@@ -124,6 +124,10 @@ type Conversation struct {
 	// Overdrive compacts itself; zero when unknown or when the agent compacts
 	// at the chosen share on its own, as Claude Code does.
 	ContextWindow int
+	// Model answered the latest request; empty when unknown.
+	Model string
+	// LongCache is set when the conversation writes its cache for an hour.
+	LongCache bool
 }
 
 // ReadConversation reads the latest request of a Claude Code session from
@@ -133,17 +137,23 @@ func ReadConversation(projectsDirectory string, sessionIdentifier string) (Conve
 	if transcript == "" {
 		return Conversation{}, false
 	}
-	cache, contextTokens, found := lastRequestOf(transcript)
-	return Conversation{CacheExpiresAt: cache.ExpiresAt, ContextTokens: contextTokens}, found
+	cache, contextTokens, model, found := lastRequestOf(transcript)
+	return Conversation{
+		CacheExpiresAt: cache.ExpiresAt,
+		ContextTokens:  contextTokens,
+		Model:          model,
+		LongCache:      cache.LifetimeMinutes == int(longCacheLifetime/time.Minute),
+	}, found
 }
 
 // lastRequestOf finds the latest request of a conversation to the model, the
-// size of its context and the lifetime of the cache it used: one hour when
+// size of its context, the model that answered it and the lifetime of the
+// cache it used: one hour when
 // the latest cache write was a one hour one. Messages of subagents and
 // messages Claude Code writes itself are left out.
-func lastRequestOf(path string) (PromptCache, int, bool) {
+func lastRequestOf(path string) (PromptCache, int, string, bool) {
 	lines := tailLines(path)
-	cache, contextTokens, found := PromptCache{}, 0, false
+	cache, contextTokens, model, found := PromptCache{}, 0, "", false
 	lifetime := time.Duration(0)
 	for position := len(lines) - 1; position >= 0 && lifetime == 0; position-- {
 		var entry cacheEntry
@@ -155,7 +165,7 @@ func lastRequestOf(path string) (PromptCache, int, bool) {
 		}
 		if !found {
 			usage := entry.Message.Usage
-			cache.LastRequestAt, found = entry.Timestamp, true
+			cache.LastRequestAt, model, found = entry.Timestamp, entry.Message.Model, true
 			contextTokens = usage.InputTokens + usage.CacheReadTokens + usage.CacheCreationTokens
 		}
 		// A request that only read the cache keeps the lifetime it was written with.
@@ -167,14 +177,14 @@ func lastRequestOf(path string) (PromptCache, int, bool) {
 		}
 	}
 	if !found {
-		return cache, 0, false
+		return cache, 0, "", false
 	}
 	if lifetime == 0 {
 		lifetime = shortCacheLifetime
 	}
 	cache.ExpiresAt = cache.LastRequestAt.Add(lifetime)
 	cache.LifetimeMinutes = int(lifetime / time.Minute)
-	return cache, contextTokens, true
+	return cache, contextTokens, model, true
 }
 
 // tailLines returns the complete lines at the end of a file.

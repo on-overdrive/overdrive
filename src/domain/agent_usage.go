@@ -27,3 +27,19 @@ type AgentUsage struct {
 	SevenDay              *UsageWindow `json:"sevenDay"`
 	UpdatedAt             time.Time    `json:"updatedAt"`
 }
+
+// LimitShare is how much of a plan limit something would use, next to how
+// much of it is used already.
+type LimitShare struct {
+	// Percentage is the share of the limit it would use, an estimate.
+	Percentage float64 `json:"percentage"`
+	// UsedPercentage is the share of the limit used now.
+	UsedPercentage float64 `json:"usedPercentage"`
+}
+
+// PlanShare is how much of each plan limit of Claude something would use;
+// a limit is nil while its pace cannot be told.
+type PlanShare struct {
+	FiveHour *LimitShare `json:"fiveHour"`
+	SevenDay *LimitShare `json:"sevenDay"`
+}

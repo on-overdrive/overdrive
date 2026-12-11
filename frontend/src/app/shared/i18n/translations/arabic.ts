@@ -1127,6 +1127,10 @@ export const ARABIC: Record<string, string> = {
   'Resume this conversation?': 'استئناف هذه المحادثة؟',
   'Resuming it is costly: {reason} A new session starts from scratch.':
     'استئنافها مكلف: {reason} تبدأ الجلسة الجديدة من الصفر.',
+  'It would use about {share} of the 5-hour limit of Claude, now at {used}.':
+    'سيستهلك الاستئناف نحو {share} من حد Claude لخمس ساعات، المستخدم حاليًا {used}.',
+  'It would use about {share} of the weekly limit of Claude, now at {used}.':
+    'سيستهلك الاستئناف نحو {share} من حد Claude الأسبوعي، المستخدم حاليًا {used}.',
   'Resume anyway': 'استئناف على أي حال',
   'its prompt cache expired, so its {tokens}k tokens are read again at the full price.':
     'انتهت صلاحية ذاكرتها المؤقتة، لذا تُقرأ رموزها البالغة {tokens}k مجددًا بالسعر الكامل.',
