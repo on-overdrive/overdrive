@@ -1,7 +1,7 @@
 <app-project-header
   [project]="project()"
   [expanded]="expanded()"
-  (toggled)="expanded.set(!expanded())"
+  (toggled)="toggleExpanded()"
   (unpinned)="projects.setPinned(project().id, false)"
   (avatarRequested)="selection.projectIdForAvatar.set(project().id)"
   (newTaskRequested)="actions.newTask(project())"

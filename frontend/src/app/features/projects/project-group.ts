@@ -7,6 +7,7 @@ import { SelectionStore } from '@core/workspace/selection-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { MainWorkspaceItem } from '@features/tasks/main-workspace-item';
 import { TaskListItem } from '@features/tasks/task-list-item';
+import { CollapsedProjectsStore } from './collapsed-projects-store';
 import { ProjectHeader } from './project-header';
 import { WorkspaceActions } from './workspace-actions';
 
@@ -38,7 +39,11 @@ export class ProjectGroup {
   private readonly tasksStore = inject(TasksStore);
   private readonly contextMenu = inject(ContextMenuStore);
   private readonly toasts = inject(ToastStore);
-  protected readonly expanded = signal(true);
+  private readonly collapsedProjects = inject(CollapsedProjectsStore);
+  /** Whether the worktrees of the project show; the choice outlives the session. */
+  protected readonly expanded = computed(() =>
+    this.collapsedProjects.isExpanded(this.project().id),
+  );
   protected readonly projects = inject(ProjectsStore);
   protected readonly filters = inject(ProjectFilterStore);
   protected readonly dropPlacement = signal<'before' | 'after' | undefined>(undefined);
@@ -51,6 +56,10 @@ export class ProjectGroup {
         (task) => task.projectId === this.project().id && task.kind !== TaskKind.TaskKindMain,
       ),
   );
+
+  protected toggleExpanded(): void {
+    this.collapsedProjects.toggle(this.project().id);
+  }
 
   protected openMenu(event: MouseEvent, task?: Task): void {
     this.contextMenu.openAt(event, this.actions.menuFor(this.project(), task));
