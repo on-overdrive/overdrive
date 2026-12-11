@@ -1,6 +1,10 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
+import type { FileChange } from '@backend/domain';
+import { changeRows } from '@shared/diff/change-tree';
+import { ChangeTreePreference, toggledFolder } from '@shared/diff/change-tree-preference';
 import { Importance } from '@backend/features/codereview';
 import { WorktreeChangesStore } from '@core/workspace/worktree-changes-store';
+import { NgTemplateOutlet } from '@angular/common';
 import { Icon } from '@shared/icon';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { ReviewCommentsStore } from './review-comments-store';
@@ -13,20 +17,65 @@ import { ReviewViewedStore } from './review-viewed-store';
 /** The changed files, the ones to read first on top once triaged. */
 @Component({
   selector: 'app-review-file-list',
-  imports: [TranslatePipe, Icon],
+  imports: [TranslatePipe, Icon, NgTemplateOutlet],
   template: `
-    @for (file of files(); track file.change.path) {
+    @if (preference.tree()) {
+      @for (row of rows(); track row.kind === 'folder' ? 'folder:' + row.path : row.change.path) {
+        @if (row.kind === 'folder') {
+          <button
+            type="button"
+            class="folder"
+            [style.padding-inline-start.px]="8 + row.depth * 12"
+            [attr.aria-expanded]="!collapsedFolders().has(row.path)"
+            [title]="row.path"
+            (click)="toggleFolder(row.path)"
+          >
+            <app-icon
+              [name]="collapsedFolders().has(row.path) ? 'chevronRight' : 'chevronDown'"
+              [size]="11"
+            />
+            <app-icon
+              [name]="collapsedFolders().has(row.path) ? 'folder' : 'folderOpen'"
+              [size]="13"
+            />
+            <span class="folder-name">{{ row.name }}</span>
+          </button>
+        } @else {
+          <ng-container
+            *ngTemplateOutlet="
+              fileRow;
+              context: { $implicit: row.change, depth: row.depth, tree: true }
+            "
+          />
+        }
+      } @empty {
+        <p class="note">{{ 'No change yet' | t }}</p>
+      }
+    } @else {
+      @for (file of files(); track file.change.path) {
+        <ng-container
+          *ngTemplateOutlet="fileRow; context: { $implicit: file.change, depth: 0, tree: false }"
+        />
+      } @empty {
+        <p class="note">{{ 'No change yet' | t }}</p>
+      }
+    }
+
+    <ng-template #fileRow let-change let-depth="depth" let-tree="tree">
+      @let assessment = assessments().get(change.path);
       <button
         type="button"
         class="file"
-        [class.selected]="file.change.path === store.selectedPath()"
-        [class.skimmable]="file.assessment?.importance === trivial"
-        [class.viewed]="viewed.viewedPaths().has(file.change.path)"
-        [title]="file.assessment?.reason || file.change.path"
-        (click)="store.select(file.change.path)"
+        [class.in-tree]="tree"
+        [style.padding-inline-start.px]="tree ? 8 + depth * 12 + 17 : null"
+        [class.selected]="change.path === store.selectedPath()"
+        [class.skimmable]="assessment?.importance === trivial"
+        [class.viewed]="viewed.viewedPaths().has(change.path)"
+        [title]="assessment?.reason || change.path"
+        (click)="store.select(change.path)"
       >
         <span class="name">
-          @if (viewed.viewedPaths().has(file.change.path)) {
+          @if (viewed.viewedPaths().has(change.path)) {
             <app-icon
               class="viewed-mark"
               name="check"
@@ -34,28 +83,28 @@ import { ReviewViewedStore } from './review-viewed-store';
               [attr.aria-label]="'Viewed' | t"
             />
           }
-          {{ nameOf(file.change.path) }}
-          @if (store.isDirty(file.change.path)) {
+          {{ nameOf(change.path) }}
+          @if (store.isDirty(change.path)) {
             <span class="unsaved" [attr.aria-label]="'Unsaved' | t">●</span>
           }
         </span>
-        <span class="directory">{{ directoryOf(file.change.path) }}</span>
+        @if (!tree) {
+          <span class="directory">{{ directoryOf(change.path) }}</span>
+        }
         <span class="details">
-          @if (file.assessment; as assessment) {
+          @if (assessment) {
             <span class="importance" [attr.data-tone]="looks[assessment.importance].tone">
               {{ looks[assessment.importance].label | t }}
             </span>
           }
-          @if (commentCounts().get(file.change.path); as count) {
+          @if (commentCounts().get(change.path); as count) {
             <span class="comments"><app-icon name="comment" [size]="11" /> {{ count }}</span>
           }
-          <span class="additions">+{{ file.change.additions }}</span>
-          <span class="deletions">−{{ file.change.deletions }}</span>
+          <span class="additions">+{{ change.additions }}</span>
+          <span class="deletions">−{{ change.deletions }}</span>
         </span>
       </button>
-    } @empty {
-      <p class="note">{{ 'No change yet' | t }}</p>
-    }
+    </ng-template>
   `,
   styleUrl: './review-file-list.css',
 })
@@ -71,6 +120,34 @@ export class ReviewFileList {
   protected readonly files = computed(() =>
     orderForReview(this.changes.againstBase(), this.triage.triage()),
   );
+  protected readonly preference = inject(ChangeTreePreference);
+  /** The assessment of each file by the triage, by path. */
+  protected readonly assessments = computed(
+    () => new Map(this.files().map((file) => [file.change.path, file.assessment])),
+  );
+  readonly collapsedFolders = signal<ReadonlySet<string>>(new Set());
+  protected readonly rows = computed(() =>
+    changeRows(this.changes.againstBase(), this.collapsedFolders()),
+  );
+  /** Every folder of the tree, open or not. */
+  readonly folderPaths = computed(() =>
+    changeRows(this.changes.againstBase(), new Set()).flatMap((row) =>
+      row.kind === 'folder' ? [row.path] : [],
+    ),
+  );
+  readonly allFoldersCollapsed = computed(() => {
+    const collapsed = this.collapsedFolders();
+    return this.folderPaths().every((path) => collapsed.has(path));
+  });
+
+  toggleAllFolders(): void {
+    this.collapsedFolders.set(this.allFoldersCollapsed() ? new Set() : new Set(this.folderPaths()));
+  }
+
+  protected toggleFolder(path: string): void {
+    this.collapsedFolders.set(toggledFolder(this.collapsedFolders(), path));
+  }
+
   protected readonly commentCounts = computed(() => {
     const counts = new Map<string, number>();
     for (const comment of this.comments.comments()) {

@@ -3,12 +3,13 @@ import { PanelsStore } from '@core/workspace/panels-store';
 import { ProjectsStore } from '@core/workspace/projects-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { WorktreeChangesStore } from '@core/workspace/worktree-changes-store';
+import { changeRows } from '@shared/diff/change-tree';
+import { ChangeTreePreference, toggledFolder } from '@shared/diff/change-tree-preference';
 import { DiffFile } from '@shared/diff/diff-file';
 import type { ImageLoader } from '@shared/diff/image-preview';
 import { EmptyState } from '@shared/empty-state';
 import { Icon } from '@shared/icon';
 import { IconButton } from '@shared/icon-button';
-import { changeRows } from './change-tree';
 import { DiffSummary } from './diff-summary';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
@@ -16,8 +17,6 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
 const COLLAPSE_ABOVE_FILE_COUNT = 12;
 /** Files above which a filter helps find one. */
 const FILTER_ABOVE_FILE_COUNT = 8;
-/** Remembers whether the changes show as a tree of folders. */
-const TREE_STORAGE_KEY = 'overdrive.changes-tree';
 
 /** Every change of the task since it left its base branch, for review. */
 @Component({
@@ -165,7 +164,8 @@ export class DiffPanel {
   protected readonly allExpanded = computed(
     () => this.expandedByUser() ?? this.expandedAtFirst() ?? true,
   );
-  protected readonly tree = signal(localStorage.getItem(TREE_STORAGE_KEY) === 'true');
+  private readonly treePreference = inject(ChangeTreePreference);
+  protected readonly tree = this.treePreference.tree;
   protected readonly collapsedFolders = signal<ReadonlySet<string>>(new Set());
   protected readonly rows = computed(() =>
     changeRows(this.visibleChanges(), this.filter() ? new Set() : this.collapsedFolders()),
@@ -211,18 +211,11 @@ export class DiffPanel {
   }
 
   protected toggleTree(): void {
-    this.tree.update((tree) => !tree);
-    localStorage.setItem(TREE_STORAGE_KEY, String(this.tree()));
+    this.treePreference.toggle();
   }
 
   protected toggleFolder(path: string): void {
-    const folders = new Set(this.collapsedFolders());
-    if (folders.has(path)) {
-      folders.delete(path);
-    } else {
-      folders.add(path);
-    }
-    this.collapsedFolders.set(folders);
+    this.collapsedFolders.set(toggledFolder(this.collapsedFolders(), path));
   }
 
   protected toggleAll(): void {
