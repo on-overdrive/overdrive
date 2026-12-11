@@ -6,6 +6,9 @@ import (
 	"path/filepath"
 	"strings"
 	"unicode/utf8"
+
+	"github.com/overdrive-app/overdrive/src/domain"
+	"github.com/overdrive-app/overdrive/src/shared/failures"
 )
 
 const (
@@ -69,4 +72,18 @@ func StartTitled(service *Service, botID string, prompt string, title string) (s
 		service.setTitle(botID, terminalID, titleOf(title))
 	}
 	return terminalID, err
+}
+
+// RenameConversation names a conversation with a bot. An empty title gives
+// it back the name of its first message.
+func (service *Service) RenameConversation(botID string, terminalID string, title string) error {
+	bot, err := service.bot(botID)
+	if err != nil {
+		return err
+	}
+	if !domain.IsAgentTerminal(bot.TaskID, terminalID) {
+		return failures.New(failures.KindInvalidInput, "this conversation belongs to another bot")
+	}
+	service.setTitle(botID, terminalID, titleOf(title))
+	return nil
 }

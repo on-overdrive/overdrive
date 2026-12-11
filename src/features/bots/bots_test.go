@@ -402,4 +402,17 @@ func TestConversationsAreTitledFromHowTheyStarted(t *testing.T) {
 		titles[scheduled] != "Morning CVE report" || titles[empty] != "Check the backups" {
 		t.Fatalf("titles = %+v", titles)
 	}
+
+	if err := service.RenameConversation(bot.ID, asked, "CVE"); err != nil {
+		t.Fatal(err)
+	}
+	if err := service.RenameConversation(bot.ID, "another-task:agent", "CVE"); err == nil {
+		t.Fatal("a conversation of another bot was renamed")
+	}
+	conversations, _ = service.Conversations(bot.ID)
+	for _, conversation := range conversations {
+		if conversation.TerminalID == asked && conversation.Title != "CVE" {
+			t.Fatalf("title = %q", conversation.Title)
+		}
+	}
 }

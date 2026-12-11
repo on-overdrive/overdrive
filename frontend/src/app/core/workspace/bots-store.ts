@@ -90,6 +90,10 @@ export class BotsStore {
     return (await BotsService.Conversations(botId)) ?? [];
   }
 
+  renameConversation(botId: string, terminalId: string, title: string): Promise<void> {
+    return BotsService.RenameConversation(botId, terminalId, title);
+  }
+
   deleteConversation(botId: string, terminalId: string): Promise<number> {
     return BotsService.DeleteConversation(botId, terminalId);
   }

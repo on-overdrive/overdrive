@@ -1367,4 +1367,6 @@ export const SPANISH: Record<string, string> = {
   'Agents with a personality and a memory, that you talk to, that plan tasks and react when Overdrive opens or the computer wakes.':
     'Agentes con personalidad y memoria, con los que hablas, que programan tareas y reaccionan al abrir Overdrive o al despertar el ordenador.',
   'Message {name}': 'Escribir a {name}',
+  'Rename the conversation': 'Renombrar la conversación',
+  'Name of the conversation': 'Nombre de la conversación',
 };

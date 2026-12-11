@@ -74,6 +74,14 @@ export function Reactions(botID: string): $CancellablePromise<$models.Reaction[]
 }
 
 /**
+ * RenameConversation names a conversation with a bot. An empty title gives
+ * it back the name of its first message.
+ */
+export function RenameConversation(botID: string, terminalID: string, title: string): $CancellablePromise<void> {
+    return $Call.ByID(2481658301, botID, terminalID, title);
+}
+
+/**
  * ResumeConversation runs the agent of an earlier conversation again, in
  * its own terminal, and returns that terminal.
  */

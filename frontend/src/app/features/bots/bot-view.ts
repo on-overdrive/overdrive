@@ -9,6 +9,7 @@ import { BotsStore } from '@core/workspace/bots-store';
 import { SelectionStore } from '@core/workspace/selection-store';
 import { ChatView } from '@features/chat/chat-view';
 import { BotAvatar } from '@shared/bot-avatar';
+import { Autofocus } from '@shared/autofocus';
 import { Icon } from '@shared/icon';
 import { IconButton } from '@shared/icon-button';
 import { I18nStore } from '@shared/i18n/i18n-store';
@@ -30,7 +31,16 @@ const SIDE_STORAGE_KEY = 'overdrive.bot-side';
  */
 @Component({
   selector: 'app-bot-view',
-  imports: [TranslatePipe, BotAvatar, ChatView, BotActivity, BotReactions, Icon, IconButton],
+  imports: [
+    TranslatePipe,
+    Autofocus,
+    BotAvatar,
+    ChatView,
+    BotActivity,
+    BotReactions,
+    Icon,
+    IconButton,
+  ],
   template: `
     @if (bot(); as bot) {
       <header>
@@ -74,19 +84,39 @@ const SIDE_STORAGE_KEY = 'overdrive.bot-side';
               class="conversation"
               [class.selected]="selectedTerminalId() === conversation.terminalId"
             >
-              <button
-                type="button"
-                class="pick"
-                (click)="selectedTerminalId.set(conversation.terminalId)"
-              >
-                <span class="state" [class.running]="conversation.running"></span>
-                <span class="title" [title]="conversation.title">{{
-                  conversation.title || ('New conversation' | t)
-                }}</span>
-                <span class="when">{{ when(conversation) }}</span>
-              </button>
+              @if (renaming() === conversation.terminalId) {
+                <input
+                  class="rename"
+                  autofocus
+                  [attr.aria-label]="'Name of the conversation' | t"
+                  [value]="conversation.title"
+                  (keydown.enter)="$any($event.target).blur()"
+                  (keydown.escape)="renaming.set('')"
+                  (blur)="rename(bot, conversation, $any($event.target).value)"
+                />
+              } @else {
+                <button
+                  type="button"
+                  class="pick"
+                  (click)="selectedTerminalId.set(conversation.terminalId)"
+                  (dblclick)="renaming.set(conversation.terminalId)"
+                >
+                  <span class="state" [class.running]="conversation.running"></span>
+                  <span class="title" [title]="conversation.title">{{
+                    conversation.title || ('New conversation' | t)
+                  }}</span>
+                  <span class="when">{{ when(conversation) }}</span>
+                </button>
+                <app-icon-button
+                  class="action"
+                  icon="edit"
+                  label="Rename the conversation"
+                  [size]="12"
+                  (pressed)="renaming.set(conversation.terminalId)"
+                />
+              }
               <app-icon-button
-                class="delete"
+                class="action"
                 icon="trash"
                 label="Delete the conversation"
                 [size]="12"
@@ -226,13 +256,31 @@ const SIDE_STORAGE_KEY = 'overdrive.bot-side';
       text-align: left;
       cursor: pointer;
     }
-    .delete {
-      margin-right: var(--space-2);
+    .action {
       opacity: 0;
     }
-    .conversation:hover .delete,
-    .delete:focus-within {
+    .action:last-child {
+      margin-right: var(--space-2);
+    }
+    .conversation:hover .action,
+    .action:focus-within {
       opacity: 1;
+    }
+    .conversation:hover .when {
+      display: none;
+    }
+    .rename {
+      flex: 1;
+      min-width: 0;
+      margin: var(--space-1) var(--space-2);
+      padding: var(--space-2) var(--space-3);
+      border: 1px solid var(--color-accent);
+      border-radius: var(--radius-sm);
+      background: var(--color-background);
+      color: var(--color-text-strong);
+      font: inherit;
+      font-size: var(--text-sm);
+      outline: none;
     }
     .side {
       display: flex;
@@ -403,6 +451,25 @@ export class BotView {
   protected toggleSide(): void {
     this.sideOpen.update((open) => !open);
     localStorage.setItem(SIDE_STORAGE_KEY, String(this.sideOpen()));
+  }
+
+  protected readonly renaming = signal('');
+
+  /** Names a conversation; an empty name gives it back its first message. */
+  protected async rename(bot: Bot, conversation: Conversation, title: string): Promise<void> {
+    if (this.renaming() !== conversation.terminalId) {
+      return;
+    }
+    this.renaming.set('');
+    if (title.trim() === conversation.title) {
+      return;
+    }
+    try {
+      await this.store.renameConversation(bot.id, conversation.terminalId, title);
+      await this.load(bot.id);
+    } catch (error) {
+      this.toasts.showFailure(error);
+    }
   }
 
   /** Deletes a conversation, with the scheduled tasks the bot made in it, once confirmed. */

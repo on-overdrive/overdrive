@@ -1316,4 +1316,6 @@ export const CHINESE: Record<string, string> = {
   'Agents with a personality and a memory, that you talk to, that plan tasks and react when Overdrive opens or the computer wakes.':
     '有个性和记忆的代理，你可以与之交谈，它们会计划任务，并在 Overdrive 打开或电脑唤醒时作出反应。',
   'Message {name}': '给 {name} 发消息',
+  'Rename the conversation': '重命名对话',
+  'Name of the conversation': '对话名称',
 };
