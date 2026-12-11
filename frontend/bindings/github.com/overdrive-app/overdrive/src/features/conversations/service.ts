@@ -13,6 +13,10 @@ import { Call as $Call, CancellablePromise as $CancellablePromise } from "@wails
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
+import * as domain$0 from "../../domain/models.js";
+
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
 import * as $models from "./models.js";
 
 /**
@@ -29,6 +33,14 @@ export function AnswerRequest(requestID: string, answer: $models.Answer): $Cance
  */
 export function AttachChat(taskID: string, terminalID: string): $CancellablePromise<void> {
     return $Call.ByID(741880527, taskID, terminalID);
+}
+
+/**
+ * BackgroundShells returns the commands the running agents run in the
+ * background, leaving out the agents without any.
+ */
+export function BackgroundShells(): $CancellablePromise<domain$0.BackgroundShellsChangedEvent[] | null> {
+    return $Call.ByID(1348062123);
 }
 
 /**

@@ -1,4 +1,5 @@
 import type { Message } from '@backend/features/conversations';
+import { extractPastedImages } from './pasted-images';
 
 /** The role of a message sent from the chat that the transcript does not hold yet. */
 export const ROLE_SENDING = 'sending';
@@ -28,13 +29,26 @@ function normalized(text: string): string {
   return text.replace(/\s+/g, ' ').trim();
 }
 
+/** The marks an agent leaves in the text where it attached an image. */
+const IMAGE_MARK = /\[Image #\d+\]/g;
+
+/**
+ * The words of a message of the transcript, without the marks of its images,
+ * as an agent turns the paths of pasted images into attachments.
+ */
 function messageText(message: Message): string {
   return normalized(
     (message.parts ?? [])
       .filter((part) => part.kind !== 'image')
       .map((part) => part.text)
-      .join(' '),
+      .join(' ')
+      .replace(IMAGE_MARK, ' '),
   );
+}
+
+/** The words of a sent message, without the paths of its pasted images. */
+function sentText(text: string): string {
+  return normalized(extractPastedImages(text).text);
 }
 
 /**
@@ -57,7 +71,7 @@ export function remainingPending(
     if (entry.command) {
       return entry.revision === revision;
     }
-    const start = normalized(entry.text).slice(0, IDENTIFYING_LENGTH);
+    const start = sentText(entry.text).slice(0, IDENTIFYING_LENGTH);
     const index = fresh.findIndex((text) => text.startsWith(start) || start.startsWith(text));
     if (index < 0) {
       return true;

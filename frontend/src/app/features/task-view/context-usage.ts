@@ -4,6 +4,7 @@ import { ConfirmationStore } from '@core/dialogs/confirmation-store';
 import { ToastStore } from '@core/notifications/toast-store';
 import { UsageStore } from '@core/workspace/usage-store';
 import { ChatPreferenceStore } from '@features/chat/chat-preference-store';
+import { CompactionStore } from '@features/chat/compaction-store';
 import { LayoutsStore } from '@features/layout/layouts-store';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { UsageMeter } from '@shared/usage-meter';
@@ -11,10 +12,11 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 const TOKENS_PER_THOUSAND = 1000;
 const COMPACT_COMMAND = '/compact';
+const CLEAR_COMMAND = '/clear';
 
 /**
  * How much of its context window the agent of a task uses; a click compacts
- * it. In the tab bar it follows the focused pane, unless the chat of that
+ * or clears it. In the tab bar it follows the focused pane, unless the chat of that
  * pane carries its own meter; in a chat it shows the agent of its pane.
  */
 @Component({
@@ -57,6 +59,7 @@ export class ContextUsage {
   private readonly toasts = inject(ToastStore);
   private readonly i18n = inject(I18nStore);
   private readonly chat = inject(ChatPreferenceStore);
+  private readonly compactions = inject(CompactionStore);
   /** The agent of the pane, the focused one, or the one of the task that reported last. */
   protected readonly usage = computed(() => {
     const paneId = this.paneId() || (this.layouts.focusedPane()[this.taskId()] ?? '');
@@ -78,29 +81,44 @@ export class ContextUsage {
       ? this.i18n.t('{used}k of {size}k tokens before compacting', { used, size })
       : this.i18n.t('{used}k tokens', { used });
     const model = usage.model ? ` · ${usage.model}` : '';
-    return `${tokens}${model} · ${this.i18n.t('Click to compact the conversation')}`;
+    return `${tokens}${model} · ${this.i18n.t('Click to compact or clear the conversation')}`;
   });
 
-  /** Asks the agent to sum its conversation up, to free its context. */
+  /**
+   * Asks the agent to sum its conversation up, or to start it over, to free
+   * its context.
+   */
   protected async compact(): Promise<void> {
     const usage = this.usage();
     if (!usage?.agentId) {
       return;
     }
-    const confirmed = await this.confirmations.ask({
-      title: this.i18n.t('Compact the conversation?'),
+    const choice = await this.confirmations.choose({
+      title: this.i18n.t('Free the context?'),
       message: this.i18n.t(
-        'The agent replaces its conversation with a summary, which frees its context. Details of the earlier exchanges may be lost.',
+        'Compacting replaces the conversation with a summary; details of the earlier exchanges may be lost. Clearing starts the conversation over.',
       ),
       confirmLabel: 'Compact',
+      alternativeLabel: 'Clear',
       tone: 'primary',
     });
-    if (!confirmed) {
+    if (choice === 'cancelled') {
       return;
     }
+    const compacting = choice === 'confirmed';
+    if (compacting) {
+      this.compactions.start(usage.agentId);
+    }
     try {
-      await ConversationsService.Send(usage.taskId, usage.agentId, COMPACT_COMMAND);
+      await ConversationsService.Send(
+        usage.taskId,
+        usage.agentId,
+        compacting ? COMPACT_COMMAND : CLEAR_COMMAND,
+      );
     } catch (error) {
+      if (compacting) {
+        this.compactions.finish(usage.agentId);
+      }
       this.toasts.showFailure(error);
     }
   }

@@ -51,23 +51,32 @@ type Service struct {
 	// homeDirectory holds the user's own commands and skills.
 	homeDirectory string
 
+	publisher *eventbus.Bus
+
 	mutex sync.Mutex
 	cache map[string]cachedConversation
 	files map[string]cachedFiles
+	// shells follows the background commands of each running agent, by
+	// terminal; shellSnapshots holds those published, of the agents with any.
+	shells         map[string]*shellTracking
+	shellSnapshots map[string]domain.BackgroundShellsChangedEvent
 }
 
 // NewService returns the conversations service.
 func NewService(sessions SessionSource, transcripts TranscriptLocator, terminals TerminalWriter, worktrees WorktreeSource, publisher *eventbus.Bus) *Service {
 	home, _ := os.UserHomeDir()
 	return &Service{
-		sessions:      sessions,
-		transcripts:   transcripts,
-		terminals:     terminals,
-		worktrees:     worktrees,
-		requests:      NewRequests(publisher),
-		homeDirectory: home,
-		cache:         map[string]cachedConversation{},
-		files:         map[string]cachedFiles{},
+		sessions:       sessions,
+		transcripts:    transcripts,
+		terminals:      terminals,
+		worktrees:      worktrees,
+		requests:       NewRequests(publisher),
+		homeDirectory:  home,
+		cache:          map[string]cachedConversation{},
+		files:          map[string]cachedFiles{},
+		publisher:      publisher,
+		shells:         map[string]*shellTracking{},
+		shellSnapshots: map[string]domain.BackgroundShellsChangedEvent{},
 	}
 }
 

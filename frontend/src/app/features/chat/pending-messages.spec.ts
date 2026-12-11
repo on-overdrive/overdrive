@@ -34,6 +34,21 @@ describe('remainingPending', () => {
     );
   });
 
+  it('matches a message whose image the agent marked in its text', () => {
+    const sent = [
+      pending(
+        'p1',
+        'C:\\Users\\me\\AppData\\pasted-images\\image-0123456789abcdef.png can you run it locally?',
+      ),
+      pending('p2', 'C:\\Users\\me\\pasted-images\\image-fedcba9876543210.png'),
+    ];
+    const messages = [
+      message('m1', 'user', '[Image #1] can you run it locally?'),
+      message('m2', 'user', '[Image #2]'),
+    ];
+    expect(remainingPending(sent, messages, new Set(), 'r2')).toEqual([]);
+  });
+
   it('matches a message whose image paths the agent attached', () => {
     const sent = [pending('p1', 'Look at this /tmp/pasted-images/image-0123456789abcdef.png')];
     expect(

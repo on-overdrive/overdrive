@@ -1244,4 +1244,15 @@ export const ARABIC: Record<string, string> = {
   'Hide the list of files': 'إخفاء قائمة الملفات',
   'Side by side': 'جنبًا إلى جنب',
   Unified: 'موحّد',
+  'Click to compact or clear the conversation': 'انقر لضغط المحادثة أو مسحها',
+  'Free the context?': 'تحرير السياق؟',
+  'Compacting replaces the conversation with a summary; details of the earlier exchanges may be lost. Clearing starts the conversation over.':
+    'يستبدل الضغط المحادثة بملخص، وقد تضيع تفاصيل التبادلات السابقة. يبدأ المسح المحادثة من جديد.',
+  Clear: 'مسح',
+  'Compacting the conversation…': 'جارٍ ضغط المحادثة…',
+  'Conversation compacted': 'تم ضغط المحادثة',
+  '{count} shells running in the background': '{count} أوامر shell تعمل في الخلفية',
+  'Background shells': 'أوامر shell في الخلفية',
+  '1 shell in the background': 'أمر shell واحد في الخلفية',
+  '{count} shells in the background': '{count} أوامر shell في الخلفية',
 };

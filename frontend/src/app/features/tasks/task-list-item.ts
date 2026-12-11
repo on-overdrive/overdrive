@@ -4,6 +4,8 @@ import { AgentsStore } from '@core/workspace/agents-store';
 import { BranchGroupsStore } from '@core/workspace/branch-groups-store';
 import { ReviewsStore } from '@core/integrations/reviews-store';
 import { SubagentsStore } from '@core/workspace/subagents-store';
+import { BackgroundShellsStore } from '@core/workspace/background-shells-store';
+import { BackgroundShellsBadge } from '@shared/background-shells-badge';
 import { ProjectRunStore } from '@features/project-run/project-run-store';
 import { Icon } from '@shared/icon';
 import { BranchGroupBadge } from '@shared/branch-group-badge';
@@ -18,6 +20,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
 @Component({
   selector: 'app-task-list-item',
   imports: [
+    BackgroundShellsBadge,
     TranslatePipe,
     Icon,
     StatusDot,
@@ -87,6 +90,9 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
             <app-icon name="agent" [size]="10" />{{ subagents() }}
           </span>
         }
+        @if (shells().length > 0) {
+          <app-background-shells-badge [shells]="shells()" />
+        }
         <app-status-dot [status]="task().status" [label]="statusLabel()" />
       </button>
     }
@@ -114,7 +120,8 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
     app-status-dot,
     app-prompt-cache-indicator,
     .project-running,
-    .subagents {
+    .subagents,
+    app-background-shells-badge {
       align-self: center;
     }
     .project-running {
@@ -202,6 +209,8 @@ export class TaskListItem {
   /** Whether the run command of the project runs in this workspace. */
   protected readonly projectRunning = computed(() => this.projectRuns.running(this.task().id));
   protected readonly subagents = computed(() => this.subagentCounts.countOf(this.task().id));
+  private readonly backgroundShells = inject(BackgroundShellsStore);
+  protected readonly shells = computed(() => this.backgroundShells.ofTask(this.task().id));
   protected readonly group = computed(() => this.groups.linkedGroupOf(this.task()));
   protected readonly otherProjects = computed(() =>
     (this.group()?.members ?? [])

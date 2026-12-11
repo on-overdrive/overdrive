@@ -395,6 +395,17 @@ func (orchestrator *Orchestrator) isRunningSession(terminalID string, sessionID 
 	return orchestrator.runningAgents[terminalID].sessionID == sessionID
 }
 
+// RunningAgents returns the terminals whose agent runs, with their task.
+func (orchestrator *Orchestrator) RunningAgents() map[string]string {
+	orchestrator.mutex.Lock()
+	defer orchestrator.mutex.Unlock()
+	agents := make(map[string]string, len(orchestrator.runningAgents))
+	for terminalID, agent := range orchestrator.runningAgents {
+		agents[terminalID] = agent.taskID
+	}
+	return agents
+}
+
 func (orchestrator *Orchestrator) runningAgentsOf(taskID string) []string {
 	orchestrator.mutex.Lock()
 	defer orchestrator.mutex.Unlock()

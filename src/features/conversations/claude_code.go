@@ -10,7 +10,9 @@ import (
 )
 
 type claudeLine struct {
-	Type        string `json:"type"`
+	Type string `json:"type"`
+	// Subtype tells the kind of a system line, such as "compact_boundary".
+	Subtype     string `json:"subtype"`
 	UUID        string `json:"uuid"`
 	Timestamp   string `json:"timestamp"`
 	IsSidechain bool   `json:"isSidechain"`
@@ -57,6 +59,10 @@ type claudeSource struct {
 // claudeCommand reads a slash command Claude Code records as tags.
 var claudeCommand = regexp.MustCompile(`(?s)<command-name>(.*?)</command-name>(?:.*?<command-args>(.*?)</command-args>)?`)
 
+// claudeTaskSummary reads the summary of a notification Claude Code gets
+// when a background task ends.
+var claudeTaskSummary = regexp.MustCompile(`(?s)<summary>(.*?)</summary>`)
+
 // claudeHiddenPrefixes start the user texts Claude Code writes for itself.
 var claudeHiddenPrefixes = []string{"<local-command-", "<system-reminder>", "<command-message>", "Caveat:"}
 
@@ -68,6 +74,10 @@ func readClaudeCode(reader io.Reader) ([]Message, error) {
 	err := eachLine(reader, func(raw []byte) {
 		var line claudeLine
 		if json.Unmarshal(raw, &line) != nil || line.IsSidechain || line.IsMeta || line.IsCompactSummary || line.IsVisibleInTranscriptOnly {
+			return
+		}
+		if line.Type == "system" && line.Subtype == "compact_boundary" {
+			builder.add(RoleNotice, line.UUID, line.Timestamp, Part{Kind: PartText, Text: CompactedNotice})
 			return
 		}
 		if readClaudeQueue(builder, line) || line.Message == nil {
@@ -105,9 +115,15 @@ func readClaudeQueue(builder *builder, line claudeLine) bool {
 		text := queuedText(line.Content)
 		switch line.Operation {
 		case "enqueue":
-			builder.enqueue(text)
+			// A notification the agent gets waits in the queue too; it shows
+			// once the agent takes it.
+			if !strings.HasPrefix(text, "<task-notification>") {
+				builder.enqueue(text)
+			}
 		case "remove", "dequeue":
-			builder.unqueue(text)
+			if !strings.HasPrefix(text, "<task-notification>") {
+				builder.unqueue(text)
+			}
 		case "popAll", "clear":
 			builder.queued = nil
 		}
@@ -157,6 +173,10 @@ func readClaudeUser(builder *builder, line claudeLine) {
 				if match := claudeCommand.FindStringSubmatch(text); match != nil {
 					command := strings.TrimSpace(match[1] + " " + strings.TrimSpace(match[2]))
 					builder.add(RoleNotice, line.UUID, line.Timestamp, Part{Kind: PartText, Text: command})
+				}
+			case strings.HasPrefix(text, "<task-notification>"):
+				if match := claudeTaskSummary.FindStringSubmatch(text); match != nil {
+					builder.add(RoleNotice, line.UUID, line.Timestamp, Part{Kind: PartText, Text: strings.TrimSpace(match[1])})
 				}
 			case hasAnyPrefix(text, claudeHiddenPrefixes):
 			default:

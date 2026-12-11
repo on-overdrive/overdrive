@@ -24,6 +24,11 @@ export const AutomergeChanged = "automerge:changed";
 export const BabysitterChanged = "babysitter:changed";
 
 /**
+ * Name of the custom event "background-shells:changed".
+ */
+export const BackgroundShellsChanged = "background-shells:changed";
+
+/**
  * Name of the custom event "build:finished".
  */
 export const BuildFinished = "build:finished";

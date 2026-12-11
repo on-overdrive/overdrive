@@ -187,7 +187,7 @@ func TestSendTypesThenSubmits(t *testing.T) {
 	}
 }
 
-func TestReadClaudeCodeLeavesOutCompactions(t *testing.T) {
+func TestReadClaudeCodeMarksCompactionsAndLeavesOutTheirSummaries(t *testing.T) {
 	transcript := `{"type":"user","uuid":"u1","timestamp":"2026-12-08T10:00:00Z","message":{"role":"user","content":"Fix the login redirect"}}
 {"type":"system","subtype":"compact_boundary","uuid":"c1","content":"Conversation compacted","timestamp":"2026-12-08T10:05:00Z"}
 {"type":"user","uuid":"c2","timestamp":"2026-12-08T10:05:00Z","isCompactSummary":true,"isVisibleInTranscriptOnly":true,"message":{"role":"user","content":"This session is being continued from a previous conversation that ran out of context."}}
@@ -197,7 +197,8 @@ func TestReadClaudeCodeLeavesOutCompactions(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(messages) != 2 || messages[0].Parts[0].Text != "Fix the login redirect" || messages[1].Parts[0].Text != "Carrying on." {
+	if len(messages) != 3 || messages[0].Parts[0].Text != "Fix the login redirect" ||
+		messages[1].Role != RoleNotice || messages[1].Parts[0].Text != CompactedNotice || messages[2].Parts[0].Text != "Carrying on." {
 		t.Fatalf("messages = %+v", messages)
 	}
 }
@@ -259,5 +260,21 @@ func TestClaudeCodeShowsQueuedMessages(t *testing.T) {
 	want := "user:Build the page|user:Use the blue theme|assistant:Switching to blue.|user:Then add tests|queued:And a changelog"
 	if strings.Join(summary, "|") != want {
 		t.Fatalf("messages = %q", summary)
+	}
+}
+
+func TestReadClaudeCodeShowsTaskNotificationsAsNotices(t *testing.T) {
+	transcript := `{"type":"queue-operation","operation":"enqueue","content":"<task-notification>\n<task-id>b1</task-id>\n</task-notification>"}
+{"type":"queue-operation","operation":"enqueue","content":"and then deploy"}
+{"type":"queue-operation","operation":"remove","content":"<task-notification>\n<task-id>b1</task-id>\n</task-notification>"}
+{"type":"user","uuid":"n1","timestamp":"t2","message":{"role":"user","content":"<task-notification>\n<task-id>b1</task-id>\n<status>completed</status>\n<summary>Background command \"Wait\" completed (exit code 0)</summary>\n</task-notification>"}}
+`
+	messages, err := readClaudeCode(strings.NewReader(transcript))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(messages) != 2 || messages[0].Role != RoleNotice || messages[0].Parts[0].Text != `Background command "Wait" completed (exit code 0)` ||
+		messages[1].Role != RoleQueued || messages[1].Parts[0].Text != "and then deploy" {
+		t.Fatalf("messages = %+v", messages)
 	}
 }

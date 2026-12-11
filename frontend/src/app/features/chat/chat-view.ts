@@ -31,6 +31,9 @@ import { ChatPreferenceStore } from './chat-preference-store';
 import { ChatMessage } from './chat-message';
 import { ChatRequest } from './chat-request';
 import { ChatSubagents } from './chat-subagents';
+import { ChatBackgroundShells } from './chat-background-shells';
+import { BackgroundShellsStore } from '@core/workspace/background-shells-store';
+import { CompactionStore, isCompactCommand } from './compaction-store';
 import { pendingAsMessage, remainingPending, type PendingMessage } from './pending-messages';
 
 /** How often the transcript is checked while the agent works, and while it rests. */
@@ -45,13 +48,35 @@ const PENDING_LIFETIME_MILLISECONDS = 30_000;
 /** How long the chat shows the agent at work after a message, before its status says so. */
 const EXPECTED_WORK_MILLISECONDS = 10_000;
 
+/** The notice the transcript holds once the agent compacted its conversation. */
+const COMPACTED_NOTICE = 'Conversation compacted';
+
+/** Tells whether the transcript gained the notice of a compaction. */
+function compactionEnded(previous: readonly Message[], messages: readonly Message[]): boolean {
+  const known = new Set(previous.map((message) => message.id));
+  return messages.some(
+    (message) =>
+      !known.has(message.id) &&
+      message.role === 'notice' &&
+      message.parts?.[0]?.text === COMPACTED_NOTICE,
+  );
+}
+
 /**
  * The experimental chat of an agent: its transcript drawn as messages, and
  * a field whose messages are typed into the agent's terminal.
  */
 @Component({
   selector: 'app-chat-view',
-  imports: [Icon, TranslatePipe, ChatComposer, ChatMessage, ChatRequest, ChatSubagents],
+  imports: [
+    Icon,
+    TranslatePipe,
+    ChatComposer,
+    ChatMessage,
+    ChatRequest,
+    ChatSubagents,
+    ChatBackgroundShells,
+  ],
   template: `
     <div class="messages" #list (scroll)="trackScroll()">
       @if (truncated()) {
@@ -67,7 +92,9 @@ const EXPECTED_WORK_MILLISECONDS = 10_000;
       @if (failure()) {
         <p class="note failure">{{ failure() }}</p>
       }
-      @if (working() || expectingWork()) {
+      @if (compacting()) {
+        <p class="working"><span class="spinner"></span>{{ 'Compacting the conversation…' | t }}</p>
+      } @else if (working() || expectingWork()) {
         <p class="working"><span class="dot"></span>{{ 'The agent is working…' | t }}</p>
       }
     </div>
@@ -93,6 +120,9 @@ const EXPECTED_WORK_MILLISECONDS = 10_000;
     <div class="dock">
       @if (subagentsRunning()) {
         <app-chat-subagents [messages]="messages()" />
+      }
+      @if (running() && shells().length > 0) {
+        <app-chat-background-shells [shells]="shells()" />
       }
     </div>
     <app-chat-composer
@@ -166,6 +196,19 @@ const EXPECTED_WORK_MILLISECONDS = 10_000;
         opacity: 0.3;
       }
     }
+    .spinner {
+      width: 12px;
+      height: 12px;
+      border: 1.5px solid var(--color-border-strong);
+      border-top-color: var(--color-info);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
     .waiting {
       display: flex;
       align-items: center;
@@ -189,6 +232,8 @@ const EXPECTED_WORK_MILLISECONDS = 10_000;
     }
     .dock {
       display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3);
       padding: var(--space-3) max(var(--space-6), calc((100% - 760px) / 2));
     }
     .dock:empty {
@@ -222,6 +267,12 @@ export class ChatView {
       ),
   );
   private readonly toasts = inject(ToastStore);
+  private readonly compactions = inject(CompactionStore);
+  private readonly backgroundShells = inject(BackgroundShellsStore);
+  /** The commands the agent left running in the background. */
+  protected readonly shells = computed(() => this.backgroundShells.ofTerminal(this.terminalId()));
+  /** The agent sums its conversation up, which takes up to a minute or two. */
+  protected readonly compacting = computed(() => this.compactions.isCompacting(this.terminalId()));
   private readonly list = viewChild.required<ElementRef<HTMLElement>>('list');
   private readonly composer = viewChild.required<ChatComposer>('composer');
 
@@ -304,6 +355,12 @@ export class ChatView {
         untracked(() => this.stopExpectingWork());
       }
     });
+    effect(() => {
+      if (!this.running()) {
+        const terminalId = this.terminalId();
+        untracked(() => this.compactions.finish(terminalId));
+      }
+    });
     inject(DestroyRef).onDestroy(() => {
       clearTimeout(this.timer);
       clearTimeout(this.expectingWorkTimer);
@@ -329,7 +386,13 @@ export class ChatView {
       revision: this.revision,
       sentAt: Date.now(),
     };
-    this.pending.update((pending) => [...pending, entry]);
+    // A compaction shows as such until it ends, rather than as a sent command.
+    const compacting = isCompactCommand(text);
+    if (compacting) {
+      this.compactions.start(terminalId);
+    } else {
+      this.pending.update((pending) => [...pending, entry]);
+    }
     if (!entry.command) {
       this.startExpectingWork();
     }
@@ -341,6 +404,9 @@ export class ChatView {
       if (terminalId === this.terminalId()) {
         this.pending.update((pending) => pending.filter((current) => current !== entry));
         this.stopExpectingWork();
+        if (compacting) {
+          this.compactions.finish(terminalId);
+        }
         this.composer().restore(text);
       }
       this.toasts.showFailure(error);
@@ -437,6 +503,9 @@ export class ChatView {
         this.revision = conversation.revision;
         this.messages.set(conversation.messages ?? []);
         this.settlePending(previous, this.messages());
+        if (compactionEnded(previous, this.messages())) {
+          this.compactions.finish(terminalId);
+        }
         this.truncated.set(conversation.truncated);
         this.scrollToEndIfFollowing();
       } else {
@@ -446,7 +515,8 @@ export class ChatView {
     } catch (error) {
       this.failure.set(readFailure(error).message);
     }
-    const busy = this.working() || this.expectingWork() || this.pending().length > 0;
+    const busy =
+      this.working() || this.expectingWork() || this.compacting() || this.pending().length > 0;
     this.schedule(busy ? WORKING_POLL_MILLISECONDS : RESTING_POLL_MILLISECONDS);
   }
 

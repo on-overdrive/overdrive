@@ -35,6 +35,7 @@ const (
 	EventStayAwakeChanged          = "stayawake:changed"
 	EventBuildFinished             = "build:finished"
 	EventSubagentsChanged          = "subagents:changed"
+	EventBackgroundShellsChanged   = "background-shells:changed"
 	EventNotificationsChanged      = "notifications:changed"
 	EventAutomergeChanged          = "automerge:changed"
 )
@@ -239,6 +240,22 @@ type BuildFinishedEvent struct {
 type SubagentsChangedEvent struct {
 	TaskID string `json:"taskId"`
 	Count  int    `json:"count"`
+}
+
+// BackgroundShell is a command an agent left running in the background,
+// such as a development server or a long build.
+type BackgroundShell struct {
+	ID string `json:"id"`
+	// Command is the description the agent gave the command, or its first line.
+	Command string `json:"command"`
+}
+
+// BackgroundShellsChangedEvent tells which commands the agent of a terminal
+// runs in the background.
+type BackgroundShellsChangedEvent struct {
+	TaskID     string            `json:"taskId"`
+	TerminalID string            `json:"terminalId"`
+	Shells     []BackgroundShell `json:"shells"`
 }
 
 // NotificationsChangedEvent tells that the notification history changed: an

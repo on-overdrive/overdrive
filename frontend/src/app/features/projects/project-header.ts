@@ -1,5 +1,6 @@
 import { Component, input, output } from '@angular/core';
-import type { Project } from '@backend/domain';
+import type { BackgroundShell, Project } from '@backend/domain';
+import { BackgroundShellsBadge } from '@shared/background-shells-badge';
 import { Icon } from '@shared/icon';
 import { IconButton } from '@shared/icon-button';
 import { ProjectAvatar } from '@shared/project-avatar';
@@ -13,7 +14,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
  */
 @Component({
   selector: 'app-project-header',
-  imports: [TranslatePipe, Icon, IconButton, ProjectAvatar],
+  imports: [TranslatePipe, Icon, IconButton, ProjectAvatar, BackgroundShellsBadge],
   host: {
     '[attr.draggable]': 'reorderable()',
     '(dragstart)': 'dragStarted.emit($event)',
@@ -36,6 +37,9 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
         <span class="badge" [title]="'Not a git repository: no worktrees' | t">{{
           'no git' | t
         }}</span>
+      }
+      @if (shells().length > 0) {
+        <app-background-shells-badge [shells]="shells()" />
       }
     </button>
     @if (project().pinned) {
@@ -107,6 +111,8 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
 export class ProjectHeader {
   readonly project = input.required<Project>();
   readonly expanded = input.required<boolean>();
+  /** The background commands of the tasks, shown while they are folded away. */
+  readonly shells = input<BackgroundShell[]>([]);
   readonly toggled = output<void>();
   readonly unpinned = output<void>();
   readonly avatarRequested = output<void>();
