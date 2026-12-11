@@ -10,11 +10,20 @@ import { StatusDot } from '@shared/status-dot';
 import { taskStatusLabel } from './task-status-label';
 import { PromptCacheIndicator } from './prompt-cache-indicator';
 import { I18nStore } from '@shared/i18n/i18n-store';
+import { BackgroundShellsStore } from '@core/workspace/background-shells-store';
+import { BackgroundShellsBadge } from '@shared/background-shells-badge';
 
 /** The project folder itself in the sidebar, named after the branch it has checked out. */
 @Component({
   selector: 'app-main-workspace-item',
-  imports: [Icon, StatusDot, BranchGroupBadge, ReviewIndicator, PromptCacheIndicator],
+  imports: [
+    Icon,
+    StatusDot,
+    BranchGroupBadge,
+    ReviewIndicator,
+    PromptCacheIndicator,
+    BackgroundShellsBadge,
+  ],
   template: `
     <button type="button" [class.selected]="selected()" (click)="chosen.emit()">
       <app-icon [name]="project().gitRepository ? 'branch' : 'folder'" [size]="14" class="icon" />
@@ -37,6 +46,9 @@ import { I18nStore } from '@shared/i18n/i18n-store';
         </span>
       </span>
       <app-prompt-cache-indicator [taskId]="task().id" />
+      @if (shells().length > 0) {
+        <app-background-shells-badge [shells]="shells()" />
+      }
       @if (showsStatus()) {
         <app-status-dot [status]="task().status" [label]="statusLabel()" />
       }
@@ -123,6 +135,8 @@ export class MainWorkspaceItem {
       (!!this.task().status && this.task().status !== TaskStatus.TaskStatusIdle),
   );
   protected readonly statusLabel = computed(() => taskStatusLabel(this.task().status));
+  private readonly backgroundShells = inject(BackgroundShellsStore);
+  protected readonly shells = computed(() => this.backgroundShells.ofTask(this.task().id));
   /** The branch is the title; the detail says it is the project folder itself. */
   protected readonly detail = computed(() => {
     const provider = this.task().providerIdentifier;

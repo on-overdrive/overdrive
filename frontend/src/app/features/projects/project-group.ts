@@ -7,6 +7,7 @@ import { SelectionStore } from '@core/workspace/selection-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { MainWorkspaceItem } from '@features/tasks/main-workspace-item';
 import { TaskListItem } from '@features/tasks/task-list-item';
+import { BackgroundShellsStore } from '@core/workspace/background-shells-store';
 import { CollapsedProjectsStore } from './collapsed-projects-store';
 import { ProjectHeader } from './project-header';
 import { WorkspaceActions } from './workspace-actions';
@@ -48,6 +49,14 @@ export class ProjectGroup {
   protected readonly filters = inject(ProjectFilterStore);
   protected readonly dropPlacement = signal<'before' | 'after' | undefined>(undefined);
 
+  private readonly backgroundShells = inject(BackgroundShellsStore);
+  /** The background commands of every task of the project. */
+  protected readonly shells = computed(() =>
+    this.tasksStore
+      .tasks()
+      .filter((task) => task.projectId === this.project().id)
+      .flatMap((task) => this.backgroundShells.ofTask(task.id)),
+  );
   protected readonly main = computed(() => this.tasksStore.mainOf(this.project().id));
   protected readonly worktrees = computed(() =>
     this.tasksStore

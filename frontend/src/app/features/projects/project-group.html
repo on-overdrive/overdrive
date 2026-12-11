@@ -1,6 +1,7 @@
 <app-project-header
   [project]="project()"
   [expanded]="expanded()"
+  [shells]="expanded() ? [] : shells()"
   (toggled)="toggleExpanded()"
   (unpinned)="projects.setPinned(project().id, false)"
   (avatarRequested)="selection.projectIdForAvatar.set(project().id)"

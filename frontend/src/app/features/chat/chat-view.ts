@@ -31,6 +31,8 @@ import { ChatPreferenceStore } from './chat-preference-store';
 import { ChatMessage } from './chat-message';
 import { ChatRequest } from './chat-request';
 import { ChatSubagents } from './chat-subagents';
+import { ChatBackgroundShells } from './chat-background-shells';
+import { BackgroundShellsStore } from '@core/workspace/background-shells-store';
 import { CompactionStore, isCompactCommand } from './compaction-store';
 import { pendingAsMessage, remainingPending, type PendingMessage } from './pending-messages';
 
@@ -66,7 +68,15 @@ function compactionEnded(previous: readonly Message[], messages: readonly Messag
  */
 @Component({
   selector: 'app-chat-view',
-  imports: [Icon, TranslatePipe, ChatComposer, ChatMessage, ChatRequest, ChatSubagents],
+  imports: [
+    Icon,
+    TranslatePipe,
+    ChatComposer,
+    ChatMessage,
+    ChatRequest,
+    ChatSubagents,
+    ChatBackgroundShells,
+  ],
   template: `
     <div class="messages" #list (scroll)="trackScroll()">
       @if (truncated()) {
@@ -110,6 +120,9 @@ function compactionEnded(previous: readonly Message[], messages: readonly Messag
     <div class="dock">
       @if (subagentsRunning()) {
         <app-chat-subagents [messages]="messages()" />
+      }
+      @if (running() && shells().length > 0) {
+        <app-chat-background-shells [shells]="shells()" />
       }
     </div>
     <app-chat-composer
@@ -219,6 +232,8 @@ function compactionEnded(previous: readonly Message[], messages: readonly Messag
     }
     .dock {
       display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3);
       padding: var(--space-3) max(var(--space-6), calc((100% - 760px) / 2));
     }
     .dock:empty {
@@ -253,6 +268,9 @@ export class ChatView {
   );
   private readonly toasts = inject(ToastStore);
   private readonly compactions = inject(CompactionStore);
+  private readonly backgroundShells = inject(BackgroundShellsStore);
+  /** The commands the agent left running in the background. */
+  protected readonly shells = computed(() => this.backgroundShells.ofTerminal(this.terminalId()));
   /** The agent sums its conversation up, which takes up to a minute or two. */
   protected readonly compacting = computed(() => this.compactions.isCompacting(this.terminalId()));
   private readonly list = viewChild.required<ElementRef<HTMLElement>>('list');
