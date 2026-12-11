@@ -2,6 +2,7 @@ package app
 
 import (
 	"github.com/overdrive-app/overdrive/src/domain"
+	"github.com/overdrive-app/overdrive/src/features/agents/claudecode"
 	"github.com/overdrive-app/overdrive/src/features/bots"
 	"github.com/overdrive-app/overdrive/src/features/cli"
 	"github.com/overdrive-app/overdrive/src/features/projects"
@@ -66,6 +67,17 @@ func (adapter botWorkspaces) StartAgent(request bots.AgentStart) error {
 func (adapter botWorkspaces) Running(terminalID string) bool {
 	description, err := adapter.terminals.Describe(terminalID)
 	return err == nil && description.Running
+}
+
+// botFolderTrust tells Claude Code that the user trusts the folders of the
+// bots; the other agents do not ask.
+type botFolderTrust struct{}
+
+func (botFolderTrust) Trust(providerIdentifier string, folder string) error {
+	if providerIdentifier != "claude-code" {
+		return nil
+	}
+	return claudecode.TrustFolder(folder)
 }
 
 // commandLineBots lets the agents list the bots and write to them.

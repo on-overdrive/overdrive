@@ -18,12 +18,13 @@ type Service struct {
 	projects   Projects
 	workspaces Workspaces
 	sessions   Sessions
+	trust      FolderTrust
 	mutex      sync.Mutex
 }
 
 // NewService returns the bots service, keeping the bots in the directory.
-func NewService(directory string, projects Projects, workspaces Workspaces, sessions Sessions) *Service {
-	return &Service{store: store{directory: directory}, projects: projects, workspaces: workspaces, sessions: sessions}
+func NewService(directory string, projects Projects, workspaces Workspaces, sessions Sessions, trust FolderTrust) *Service {
+	return &Service{store: store{directory: directory}, projects: projects, workspaces: workspaces, sessions: sessions, trust: trust}
 }
 
 // List returns the bots, the oldest first.
@@ -163,6 +164,8 @@ func (service *Service) start(botID string, sessionID string, prompt string) (st
 	if err := service.refreshInstructions(bot); err != nil {
 		return "", err
 	}
+	// The folder is Overdrive's own: the agent may ask anyway when this fails.
+	_ = service.trust.Trust(bot.ProviderIdentifier, bot.Folder)
 	terminalID := domain.NewAgentTerminalID(bot.TaskID)
 	if sessionID != "" {
 		sessions, err := service.sessions.List(bot.TaskID)

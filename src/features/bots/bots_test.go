@@ -58,6 +58,15 @@ func (sessions *fakeSessions) List(string) ([]domain.AgentSession, error) {
 	return sessions.sessions, nil
 }
 
+type fakeTrust struct {
+	folders []string
+}
+
+func (trust *fakeTrust) Trust(_ string, folder string) error {
+	trust.folders = append(trust.folders, folder)
+	return nil
+}
+
 func newTestService(t *testing.T) (*Service, *fakeProjects, *fakeWorkspaces, *fakeSessions) {
 	t.Helper()
 	directory, err := filepath.EvalSymlinks(t.TempDir())
@@ -67,7 +76,7 @@ func newTestService(t *testing.T) (*Service, *fakeProjects, *fakeWorkspaces, *fa
 	projects := &fakeProjects{added: map[string]domain.Project{}}
 	workspaces := &fakeWorkspaces{titles: map[string]string{}, running: map[string]bool{}}
 	sessions := &fakeSessions{}
-	return NewService(directory, projects, workspaces, sessions), projects, workspaces, sessions
+	return NewService(directory, projects, workspaces, sessions, &fakeTrust{}), projects, workspaces, sessions
 }
 
 func TestCreateWritesTheFolderAndRegistersIt(t *testing.T) {

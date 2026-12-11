@@ -30,6 +30,12 @@ type Workspaces interface {
 	Running(terminalID string) bool
 }
 
+// FolderTrust tells an agent that the user trusts the folder of a bot, so
+// it starts there without a question no chat can answer.
+type FolderTrust interface {
+	Trust(providerIdentifier string, folder string) error
+}
+
 // Sessions lists the sessions of the agents of a workspace.
 type Sessions interface {
 	List(taskID string) ([]domain.AgentSession, error)
