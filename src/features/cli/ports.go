@@ -187,6 +187,9 @@ type Bots interface {
 	// event with the prompt, or no longer react to it when the prompt is
 	// empty. It returns the reactions of the bot.
 	React(fromTaskID string, name string, event string, prompt string) (any, error)
+	// Tell shows the user a message from the bot of the task, sent from the
+	// conversation of the agent.
+	Tell(fromTaskID string, agentID string, message string) error
 }
 
 // SSHConnection is a connection an agent can ask to use.

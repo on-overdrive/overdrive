@@ -37,6 +37,7 @@ const (
 	EventSubagentsChanged          = "subagents:changed"
 	EventBackgroundShellsChanged   = "background-shells:changed"
 	EventBotActivity               = "bots:activity"
+	EventBotMessage                = "bots:message"
 	EventNotificationsChanged      = "notifications:changed"
 	EventAutomergeChanged          = "automerge:changed"
 )
@@ -257,6 +258,14 @@ type BackgroundShellsChangedEvent struct {
 	TaskID     string            `json:"taskId"`
 	TerminalID string            `json:"terminalId"`
 	Shells     []BackgroundShell `json:"shells"`
+}
+
+// BotMessageEvent carries what a bot tells the user, from a conversation.
+type BotMessageEvent struct {
+	BotID   string `json:"botId"`
+	TaskID  string `json:"taskId"`
+	Name    string `json:"name"`
+	Message string `json:"message"`
 }
 
 // BotActivityEvent tells that a bot did something, or that something

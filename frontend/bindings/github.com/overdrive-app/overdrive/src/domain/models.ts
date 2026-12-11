@@ -130,6 +130,16 @@ export interface BotActivityEvent {
 }
 
 /**
+ * BotMessageEvent carries what a bot tells the user, from a conversation.
+ */
+export interface BotMessageEvent {
+    "botId": string;
+    "taskId": string;
+    "name": string;
+    "message": string;
+}
+
+/**
  * BuildFinishedEvent tells that a build of the branch of a task ended: it
  * was seen running, then with a result.
  */

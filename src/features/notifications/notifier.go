@@ -33,6 +33,16 @@ type Notifier struct {
 	stopped       bool
 	// soundsDirectory keeps the sounds the user imported.
 	soundsDirectory string
+	// silent tells the tasks whose change of status must not be announced.
+	silent func(taskID string) bool
+}
+
+// SetSilence names the tasks whose change of status is not announced, such
+// as a bot working on its own.
+func (notifier *Notifier) SetSilence(silent func(taskID string) bool) {
+	notifier.mutex.Lock()
+	notifier.silent = silent
+	notifier.mutex.Unlock()
 }
 
 // NewNotifier returns a notifier; Start connects it to the system. A nil
@@ -101,6 +111,11 @@ func (notifier *Notifier) Subscribe(bus *eventbus.Bus) {
 	bus.Subscribe(domain.EventSSHAccessRequested, func(event eventbus.Event) {
 		if request, ok := event.Payload.(domain.SSHAccessRequestedEvent); ok {
 			notifier.announceSSHAccessRequest(request)
+		}
+	})
+	bus.Subscribe(domain.EventBotMessage, func(event eventbus.Event) {
+		if message, ok := event.Payload.(domain.BotMessageEvent); ok {
+			notifier.announceBotMessage(message)
 		}
 	})
 	bus.Subscribe(domain.EventBuildFinished, func(event eventbus.Event) {
@@ -200,6 +215,12 @@ func (notifier *Notifier) ClearHistory() error {
 
 func (notifier *Notifier) announce(change domain.TaskStatusChangedEvent) {
 	if !change.Status.NeedsAttention() {
+		return
+	}
+	notifier.mutex.Lock()
+	silent := notifier.silent
+	notifier.mutex.Unlock()
+	if silent != nil && silent(change.TaskID) {
 		return
 	}
 	if !notifier.kindEnabled(entryKindOf(change.Status)) {
@@ -440,4 +461,25 @@ func messageFor(status domain.TaskStatus) string {
 	default:
 		return ""
 	}
+}
+
+// announceBotMessage shows what a bot tells the user.
+func (notifier *Notifier) announceBotMessage(message domain.BotMessageEvent) {
+	if !notifier.kindEnabled(EntryKindFinished) {
+		return
+	}
+	native, lookingAtIt, ok := notifier.prepare(message.TaskID)
+	if !ok {
+		return
+	}
+	notifier.record(Entry{Kind: EntryKindFinished, Title: message.Name, Body: message.Message, TaskID: message.TaskID, Read: lookingAtIt})
+	if native == nil || lookingAtIt {
+		return
+	}
+	notifier.sendWithSound(native, momentOf(domain.TaskStatusCompleted), notifications.NotificationOptions{
+		ID:    "bot-" + message.BotID,
+		Title: message.Name,
+		Body:  message.Message,
+		Data:  map[string]interface{}{notificationTaskData: message.TaskID},
+	})
 }

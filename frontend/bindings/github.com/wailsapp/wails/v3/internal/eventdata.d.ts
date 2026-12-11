@@ -17,6 +17,7 @@ declare module "@wailsio/runtime" {
             "babysitter:changed": domain$0.BabysitterChangedEvent;
             "background-shells:changed": domain$0.BackgroundShellsChangedEvent;
             "bots:activity": domain$0.BotActivityEvent;
+            "bots:message": domain$0.BotMessageEvent;
             "build:finished": domain$0.BuildFinishedEvent;
             "chat:files-dropped": domain$0.TerminalFilesDroppedEvent;
             "diff:changed": domain$0.DiffChangedEvent;

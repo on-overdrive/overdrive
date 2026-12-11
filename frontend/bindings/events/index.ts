@@ -34,6 +34,11 @@ export const BackgroundShellsChanged = "background-shells:changed";
 export const BotsActivity = "bots:activity";
 
 /**
+ * Name of the custom event "bots:message".
+ */
+export const BotsMessage = "bots:message";
+
+/**
  * Name of the custom event "build:finished".
  */
 export const BuildFinished = "build:finished";

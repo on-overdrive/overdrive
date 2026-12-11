@@ -162,6 +162,14 @@ func (adapter commandLineBots) React(fromTaskID string, name string, event strin
 	return bots.SetReaction(adapter.service, bot.ID, event, prompt)
 }
 
+func (adapter commandLineBots) Tell(fromTaskID string, agentID string, message string) error {
+	bot, found := bots.OfTask(adapter.service, fromTaskID)
+	if !found {
+		return failures.New(failures.KindInvalidInput, "only a bot tells the user something")
+	}
+	return bots.Tell(adapter.service, bot.ID, agentID, message)
+}
+
 // readOnlyActions are the commands that change nothing, left out of the
 // activity of the bots.
 var readOnlyActions = map[string]bool{"list": true, "show": true, "branches": true, "tunnels": true}

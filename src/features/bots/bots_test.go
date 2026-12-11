@@ -58,6 +58,7 @@ func (workspaces *fakeWorkspaces) Running(terminalID string) bool {
 
 type fakeSessions struct {
 	sessions []domain.AgentSession
+	deleted  chan string
 }
 
 func (sessions *fakeSessions) List(string) ([]domain.AgentSession, error) {
@@ -66,6 +67,9 @@ func (sessions *fakeSessions) List(string) ([]domain.AgentSession, error) {
 
 func (sessions *fakeSessions) Delete(sessionID string) error {
 	sessions.sessions = slices.DeleteFunc(sessions.sessions, func(session domain.AgentSession) bool { return session.ID == sessionID })
+	if sessions.deleted != nil {
+		sessions.deleted <- sessionID
+	}
 	return nil
 }
 
@@ -260,7 +264,7 @@ func TestReactionsOpenAConversationWhenTheirEventHappens(t *testing.T) {
 	}
 
 	React(service, EventComputerWoke, "It slept for 2h0m0s.")
-	if len(workspaces.started) != 1 || workspaces.started[0].Prompt != "The computer just woke from sleep. It slept for 2h0m0s.\n\nCheck the servers again" {
+	if len(workspaces.started) != 1 || workspaces.started[0].Prompt != "The computer just woke from sleep. It slept for 2h0m0s.\n\nCheck the servers again"+backgroundNote {
 		t.Fatalf("started = %+v", workspaces.started)
 	}
 	activities, _ := service.Activity(bot.ID)
@@ -303,5 +307,48 @@ func TestDeletingAConversationRemovesWhatItScheduled(t *testing.T) {
 	}
 	if _, err := service.DeleteConversation(bot.ID, "another-task:agent"); err == nil {
 		t.Fatal("a conversation of another bot was deleted")
+	}
+}
+
+func TestABotWorkingOnItsOwnStaysSilentUnlessItTellsSomething(t *testing.T) {
+	service, _, workspaces, sessions := newTestService(t)
+	bot, _ := service.Create(Draft{Name: "Atlas", ProviderIdentifier: "claude-code"})
+	bot, _ = FindByName(service, "Atlas")
+	quiet, _ := StartInBackground(service, bot.ID, "Check the CVE")
+	told, _ := StartInBackground(service, bot.ID, "Check the servers")
+	if !strings.HasSuffix(workspaces.started[0].Prompt, backgroundNote) {
+		t.Fatalf("prompt = %q", workspaces.started[0].Prompt)
+	}
+	sessions.sessions = []domain.AgentSession{{ID: "quiet", TerminalID: quiet}, {ID: "told", TerminalID: told}}
+	if conversations, _ := service.Conversations(bot.ID); len(conversations) != 0 {
+		t.Fatalf("conversations = %+v", conversations)
+	}
+
+	if err := Tell(service, bot.ID, told, "The disk is full"); err != nil {
+		t.Fatal(err)
+	}
+	if conversations, _ := service.Conversations(bot.ID); len(conversations) != 1 || conversations[0].TerminalID != told {
+		t.Fatalf("conversations = %+v", conversations)
+	}
+
+	sessions.deleted = make(chan string, 1)
+	ObserveAgentStatus(service, domain.AgentStatusChangedEvent{TaskID: bot.TaskID, TerminalID: quiet, Status: domain.TaskStatusCompleted})
+	if !Silent(service, bot.TaskID) {
+		t.Fatal("the end of a background turn was announced")
+	}
+	if deleted := <-sessions.deleted; deleted != "quiet" {
+		t.Fatalf("deleted = %s", deleted)
+	}
+	if workspaces.running[quiet] {
+		t.Fatal("the background agent still runs")
+	}
+	// The conversation the bot told something in is not deleted.
+	ObserveAgentStatus(service, domain.AgentStatusChangedEvent{TaskID: bot.TaskID, TerminalID: told, Status: domain.TaskStatusCompleted})
+	if len(sessions.sessions) != 1 || sessions.sessions[0].ID != "told" {
+		t.Fatalf("sessions = %+v", sessions.sessions)
+	}
+	ObserveAgentStatus(service, domain.AgentStatusChangedEvent{TaskID: bot.TaskID, TerminalID: bot.TaskID + ":other", Status: domain.TaskStatusCompleted})
+	if Silent(service, bot.TaskID) {
+		t.Fatal("a conversation of the user stays silent")
 	}
 }

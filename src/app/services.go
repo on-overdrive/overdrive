@@ -271,6 +271,13 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		botScheduleDeleter,
 		bus,
 	)
+	// A bot working on its own, in the background, stays silent.
+	bus.Subscribe(domain.EventAgentStatusChanged, func(event eventbus.Event) {
+		if change, ok := event.Payload.(domain.AgentStatusChangedEvent); ok {
+			bots.ObserveAgentStatus(botService, change)
+		}
+	})
+	notifier.SetSilence(func(taskID string) bool { return bots.Silent(botService, taskID) })
 
 	schedulesService := schedules.NewService(
 		schedules.NewRepository(connection),

@@ -59,6 +59,7 @@ var definitions = []definition{
 	{"bot", "list", (*commands).listBots},
 	{"bot", "send", (*commands).sendToBot},
 	{"bot", "react", (*commands).reactAsBot},
+	{"bot", "tell", (*commands).tellAsBot},
 }
 
 // usageError is a command typed wrong.

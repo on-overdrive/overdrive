@@ -51,3 +51,23 @@ func (operation *commands) reactAsBot(current *call) (any, error) {
 	}
 	return operation.ports.Bots.React(current.invocation.TaskID, *bot, *event, text)
 }
+
+func (operation *commands) tellAsBot(current *call) (any, error) {
+	message := current.flags.String("message", "", "")
+	if err := current.parse(0); err != nil {
+		return nil, err
+	}
+	text := strings.TrimSpace(current.text(*message))
+	switch {
+	case text == "":
+		return nil, usage("bot tell: write the message with --message")
+	case operation.ports.Bots == nil:
+		return nil, usage("bot tell: bots are not available")
+	case current.invocation.TaskID == "":
+		return nil, usage("bot tell: only a bot tells the user something")
+	}
+	if err := operation.ports.Bots.Tell(current.invocation.TaskID, current.invocation.AgentID, text); err != nil {
+		return nil, err
+	}
+	return map[string]bool{"told": true}, nil
+}

@@ -24,6 +24,7 @@ export type {
     BackgroundShell,
     BackgroundShellsChangedEvent,
     BotActivityEvent,
+    BotMessageEvent,
     BuildFinishedEvent,
     ContextProfile,
     CustomAgentDefinition,

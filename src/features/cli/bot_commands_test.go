@@ -27,6 +27,22 @@ func (fake *recordedBots) React(fromTaskID string, name string, event string, pr
 	return nil, nil
 }
 
+func (fake *recordedBots) Tell(fromTaskID string, agentID string, message string) error {
+	fake.from, fake.name, fake.message = fromTaskID, agentID, message
+	return nil
+}
+
+func TestBotTellComesFromTheConversation(t *testing.T) {
+	fake := &recordedBots{}
+	operation := newCommands(Ports{Bots: fake})
+	if _, err := operation.run(context.Background(), Invocation{Arguments: []string{"bot", "tell", "--message", "Two critical CVE"}, TaskID: "task", AgentID: "task:agent"}); err != nil {
+		t.Fatal(err)
+	}
+	if fake.from != "task" || fake.name != "task:agent" || fake.message != "Two critical CVE" {
+		t.Fatalf("told = %+v", fake)
+	}
+}
+
 func TestBotReactNeedsAPromptOrOff(t *testing.T) {
 	fake := &recordedBots{}
 	operation := newCommands(Ports{Bots: fake})

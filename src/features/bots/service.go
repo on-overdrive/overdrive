@@ -23,6 +23,7 @@ type Service struct {
 	schedules  Schedules
 	publisher  eventbus.Publisher
 	mutex      sync.Mutex
+	background background
 }
 
 // NewService returns the bots service, keeping the bots in the directory.
@@ -139,6 +140,9 @@ func (service *Service) Conversations(botID string) ([]Conversation, error) {
 	}
 	conversations := make([]Conversation, 0, len(sessions))
 	for _, session := range sessions {
+		if service.background.hidden(session.TerminalID) {
+			continue
+		}
 		conversations = append(conversations, Conversation{
 			SessionID: session.ID, TerminalID: session.TerminalID, StartedAt: session.StartedAt,
 			EndedAt: session.EndedAt, Running: session.EndedAt == nil && service.workspaces.Running(session.TerminalID),
