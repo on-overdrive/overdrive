@@ -1,6 +1,6 @@
 <header>
   <app-segmented-control
-    [options]="viewOptions"
+    [options]="viewOptions()"
     [value]="view()"
     [compact]="true"
     (valueChange)="changeView($event)"

@@ -19,6 +19,8 @@ export class BotsStore {
 
   readonly bots = signal<Bot[]>([]);
   readonly loaded = signal(false);
+  /** Whether the experiment of the bots is on, in the settings. */
+  readonly enabled = signal(false);
   /** The hidden projects of the folders of the bots, left out of the projects. */
   readonly projectIds = computed(() => new Set(this.bots().map((bot) => bot.projectId)));
 
@@ -30,8 +32,15 @@ export class BotsStore {
     if (!inDesktopHost()) {
       return;
     }
-    this.bots.set((await BotsService.List()) ?? []);
+    const [bots, enabled] = await Promise.all([BotsService.List(), BotsService.Enabled()]);
+    this.bots.set(bots ?? []);
+    this.enabled.set(enabled);
     this.loaded.set(true);
+  }
+
+  async setEnabled(enabled: boolean): Promise<void> {
+    await BotsService.SetEnabled(enabled);
+    this.enabled.set(enabled);
   }
 
   find(botId: string): Bot | undefined {

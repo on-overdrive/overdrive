@@ -94,6 +94,18 @@ func (trust *fakeTrust) Trust(_ string, folder string) error {
 	return nil
 }
 
+type fakeSettings map[string]string
+
+func (settings fakeSettings) Get(key string) (string, bool, error) {
+	value, found := settings[key]
+	return value, found, nil
+}
+
+func (settings fakeSettings) Set(key string, value string) error {
+	settings[key] = value
+	return nil
+}
+
 // testSchedules records the scheduled tasks the bots of a test removed.
 var testSchedules = &fakeSchedules{}
 
@@ -106,7 +118,7 @@ func newTestService(t *testing.T) (*Service, *fakeProjects, *fakeWorkspaces, *fa
 	projects := &fakeProjects{added: map[string]domain.Project{}}
 	workspaces := &fakeWorkspaces{titles: map[string]string{}, running: map[string]bool{}}
 	sessions := &fakeSessions{}
-	return NewService(directory, projects, workspaces, sessions, &fakeTrust{}, testSchedules, nil), projects, workspaces, sessions
+	return NewService(directory, projects, workspaces, sessions, &fakeTrust{}, testSchedules, fakeSettings{enabledSettingKey: "true"}, nil), projects, workspaces, sessions
 }
 
 func TestCreateWritesTheFolderAndRegistersIt(t *testing.T) {
@@ -350,5 +362,18 @@ func TestABotWorkingOnItsOwnStaysSilentUnlessItTellsSomething(t *testing.T) {
 	ObserveAgentStatus(service, domain.AgentStatusChangedEvent{TaskID: bot.TaskID, TerminalID: bot.TaskID + ":other", Status: domain.TaskStatusCompleted})
 	if Silent(service, bot.TaskID) {
 		t.Fatal("a conversation of the user stays silent")
+	}
+}
+
+func TestTurnedOffBotsReactToNothing(t *testing.T) {
+	service, _, workspaces, _ := newTestService(t)
+	bot, _ := service.Create(Draft{Name: "Atlas", ProviderIdentifier: "claude-code"})
+	_, _ = SetReaction(service, bot.ID, EventOverdriveStarted, "Say hello")
+	if err := service.SetEnabled(false); err != nil || service.Enabled() {
+		t.Fatalf("enabled = %v, %v", service.Enabled(), err)
+	}
+	React(service, EventOverdriveStarted, "")
+	if _, err := StartInBackground(service, bot.ID, "Check"); err == nil || len(workspaces.started) != 0 {
+		t.Fatalf("a turned off bot started: %+v", workspaces.started)
 	}
 }

@@ -1,5 +1,6 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { ContextMenuStore } from '@core/dialogs/context-menu-store';
+import { BotsStore } from '@core/workspace/bots-store';
 import { PanelsStore } from '@core/workspace/panels-store';
 import { SelectionStore } from '@core/workspace/selection-store';
 import { ProjectsStore } from '@core/workspace/projects-store';
@@ -51,8 +52,15 @@ export class Sidebar {
   protected readonly actions = inject(WorkspaceActions);
   private readonly contextMenu = inject(ContextMenuStore);
   private readonly selection = inject(SelectionStore);
-  protected readonly viewOptions = VIEW_OPTIONS;
-  protected readonly view = signal<SidebarView>(readView());
+  private readonly bots = inject(BotsStore);
+  protected readonly viewOptions = computed(() =>
+    this.bots.enabled() ? VIEW_OPTIONS : VIEW_OPTIONS.filter((option) => option.value !== 'bots'),
+  );
+  private readonly chosenView = signal<SidebarView>(readView());
+  /** The view shown: the bots fall back to the projects while they are off. */
+  protected readonly view = computed<SidebarView>(() =>
+    this.chosenView() === 'bots' && !this.bots.enabled() ? 'projects' : this.chosenView(),
+  );
 
   /** The plus of the header adds what the view lists: a project, or a bot. */
   protected add(event: MouseEvent): void {
@@ -68,7 +76,7 @@ export class Sidebar {
   }
 
   protected changeView(view: SidebarView): void {
-    this.view.set(view);
+    this.chosenView.set(view);
     try {
       localStorage.setItem(VIEW_STORAGE_KEY, view);
     } catch {

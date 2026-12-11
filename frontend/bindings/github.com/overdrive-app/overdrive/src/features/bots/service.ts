@@ -52,6 +52,14 @@ export function DeleteConversation(botID: string, terminalID: string): $Cancella
 }
 
 /**
+ * Enabled reports whether the bots are on. Off, they show nowhere and nothing
+ * wakes them.
+ */
+export function Enabled(): $CancellablePromise<boolean> {
+    return $Call.ByID(1780956245);
+}
+
+/**
  * List returns the bots, the oldest first.
  */
 export function List(): $CancellablePromise<$models.Bot[] | null> {
@@ -71,6 +79,13 @@ export function Reactions(botID: string): $CancellablePromise<$models.Reaction[]
  */
 export function ResumeConversation(botID: string, sessionID: string): $CancellablePromise<string> {
     return $Call.ByID(2211174568, botID, sessionID);
+}
+
+/**
+ * SetEnabled turns the bots on or off.
+ */
+export function SetEnabled(enabled: boolean): $CancellablePromise<void> {
+    return $Call.ByID(3602249677, enabled);
 }
 
 /**

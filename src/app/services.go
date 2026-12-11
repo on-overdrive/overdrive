@@ -269,6 +269,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		sessionRepository,
 		botFolderTrust{},
 		botScheduleDeleter,
+		settingsRepository,
 		bus,
 	)
 	// A bot working on its own, in the background, stays silent.

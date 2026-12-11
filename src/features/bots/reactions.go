@@ -104,6 +104,9 @@ func (service *Service) changeReactions(botID string, change func([]Reaction) []
 // React opens a conversation with each bot that reacts to the event, and
 // keeps it in their activity. Detail, when given, tells more of the event.
 func React(service *Service, event string, detail string) {
+	if !service.Enabled() {
+		return
+	}
 	bots, err := service.List()
 	if err != nil {
 		return

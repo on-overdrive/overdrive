@@ -1490,4 +1490,6 @@ export const FRENCH: Record<string, string> = {
   '{name} is working…': '{name} travaille…',
   'Hide the activity': "Masquer l'activité",
   'Show the activity': "Afficher l'activité",
+  'Agents with a personality and a memory, that you talk to, that plan tasks and react when Overdrive opens or the computer wakes.':
+    "Des agents avec une personnalité et une mémoire, à qui vous parlez, qui planifient des tâches et réagissent à l'ouverture d'Overdrive ou au réveil de l'ordinateur.",
 };

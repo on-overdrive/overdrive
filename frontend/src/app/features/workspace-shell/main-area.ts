@@ -29,7 +29,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
   template: `
     @if (panels.boardOpen() && pullRequests.available()) {
       <app-pull-request-board />
-    } @else if (bots.find(selection.botId())) {
+    } @else if (bots.enabled() && bots.find(selection.botId())) {
       @defer {
         <app-bot-view />
       }
