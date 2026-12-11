@@ -58,6 +58,7 @@ var definitions = []definition{
 	{"ssh", "close-tunnel", (*commands).closeSSHTunnel},
 	{"bot", "list", (*commands).listBots},
 	{"bot", "send", (*commands).sendToBot},
+	{"bot", "react", (*commands).reactAsBot},
 }
 
 // usageError is a command typed wrong.

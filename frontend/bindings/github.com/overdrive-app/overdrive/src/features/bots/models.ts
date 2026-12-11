@@ -77,3 +77,12 @@ export interface Draft {
     "soul": string;
     "avatar": Avatar;
 }
+
+/**
+ * Reaction is what a bot does when an event happens: a new conversation
+ * that starts from its prompt.
+ */
+export interface Reaction {
+    "event": string;
+    "prompt": string;
+}

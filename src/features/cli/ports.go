@@ -183,6 +183,10 @@ type Bots interface {
 	// Send opens a conversation with a bot, starting from the message, sent
 	// from the agent of a task, empty outside one.
 	Send(fromTaskID string, name string, message string) (BotConversation, error)
+	// React makes a bot, the one of the task when name is empty, react to an
+	// event with the prompt, or no longer react to it when the prompt is
+	// empty. It returns the reactions of the bot.
+	React(fromTaskID string, name string, event string, prompt string) (any, error)
 }
 
 // SSHConnection is a connection an agent can ask to use.

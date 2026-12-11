@@ -22,6 +22,25 @@ func (fake *recordedBots) Send(fromTaskID string, name string, message string) (
 	return BotConversation{Bot: name, TerminalID: "terminal"}, nil
 }
 
+func (fake *recordedBots) React(fromTaskID string, name string, event string, prompt string) (any, error) {
+	fake.from, fake.name, fake.message = fromTaskID, name, event+":"+prompt
+	return nil, nil
+}
+
+func TestBotReactNeedsAPromptOrOff(t *testing.T) {
+	fake := &recordedBots{}
+	operation := newCommands(Ports{Bots: fake})
+	if _, err := operation.run(context.Background(), Invocation{Arguments: []string{"bot", "react", "--on", "computer-woke", "--prompt", "Check the servers"}, TaskID: "task"}); err != nil {
+		t.Fatal(err)
+	}
+	if fake.from != "task" || fake.message != "computer-woke:Check the servers" {
+		t.Fatalf("reacted = %+v", fake)
+	}
+	if _, err := operation.run(context.Background(), Invocation{Arguments: []string{"bot", "react", "--on", "computer-woke"}, TaskID: "task"}); err == nil {
+		t.Fatal("a reaction without a prompt nor --off was accepted")
+	}
+}
+
 func TestBotSendOpensAConversationFromTheTask(t *testing.T) {
 	fake := &recordedBots{}
 	operation := newCommands(Ports{Bots: fake})

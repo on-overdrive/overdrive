@@ -208,3 +208,41 @@ func TestActivityKeepsWhatTheBotDidNewestFirst(t *testing.T) {
 		t.Fatalf("detail kept %d characters", length)
 	}
 }
+
+func TestReactionsOpenAConversationWhenTheirEventHappens(t *testing.T) {
+	service, _, workspaces, _ := newTestService(t)
+	bot, _ := service.Create(Draft{Name: "Atlas", ProviderIdentifier: "claude-code"})
+	if _, err := service.SetReaction(bot.ID, "lunch-time", "Eat"); err == nil {
+		t.Fatal("an unknown event was accepted")
+	}
+	if _, err := service.SetReaction(bot.ID, EventComputerWoke, "Check the servers"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := service.SetReaction(bot.ID, EventComputerWoke, "Check the servers again"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := service.SetReaction(bot.ID, EventOverdriveStarted, "Say hello"); err != nil {
+		t.Fatal(err)
+	}
+	// Changing the bot keeps its reactions.
+	if _, err := service.Update(bot.ID, Draft{Name: "Atlas", ProviderIdentifier: "codex"}); err != nil {
+		t.Fatal(err)
+	}
+	reactions, _ := service.Reactions(bot.ID)
+	if len(reactions) != 2 || reactions[0].Prompt != "Check the servers again" {
+		t.Fatalf("reactions = %+v", reactions)
+	}
+
+	React(service, EventComputerWoke, "It slept for 2h0m0s.")
+	if len(workspaces.started) != 1 || workspaces.started[0].Prompt != "The computer just woke from sleep. It slept for 2h0m0s.\n\nCheck the servers again" {
+		t.Fatalf("started = %+v", workspaces.started)
+	}
+	activities, _ := service.Activity(bot.ID)
+	if len(activities) != 1 || activities[0].Kind != ActivityEvent {
+		t.Fatalf("activities = %+v", activities)
+	}
+
+	if reactions, _ := service.RemoveReaction(bot.ID, EventComputerWoke); len(reactions) != 1 || reactions[0].Event != EventOverdriveStarted {
+		t.Fatalf("reactions = %+v", reactions)
+	}
+}

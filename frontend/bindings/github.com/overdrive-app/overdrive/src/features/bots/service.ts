@@ -50,11 +50,33 @@ export function List(): $CancellablePromise<$models.Bot[] | null> {
 }
 
 /**
+ * Reactions returns the events a bot reacts to, with what it does then.
+ */
+export function Reactions(botID: string): $CancellablePromise<$models.Reaction[] | null> {
+    return $Call.ByID(978493748, botID);
+}
+
+/**
+ * RemoveReaction stops a bot from reacting to an event.
+ */
+export function RemoveReaction(botID: string, event: string): $CancellablePromise<$models.Reaction[] | null> {
+    return $Call.ByID(1614256863, botID, event);
+}
+
+/**
  * ResumeConversation runs the agent of an earlier conversation again, in
  * its own terminal, and returns that terminal.
  */
 export function ResumeConversation(botID: string, sessionID: string): $CancellablePromise<string> {
     return $Call.ByID(2211174568, botID, sessionID);
+}
+
+/**
+ * SetReaction makes a bot react to an event with the prompt, in place of
+ * what it did before on it.
+ */
+export function SetReaction(botID: string, event: string, prompt: string): $CancellablePromise<$models.Reaction[] | null> {
+    return $Call.ByID(904428135, botID, event, prompt);
 }
 
 /**

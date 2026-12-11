@@ -21,11 +21,12 @@ const (
 
 // configuration is the bot.yaml file of a bot.
 type configuration struct {
-	Name               string    `yaml:"name"`
-	ProviderIdentifier string    `yaml:"agent"`
-	Avatar             Avatar    `yaml:"avatar"`
-	ProjectID          string    `yaml:"projectId"`
-	CreatedAt          time.Time `yaml:"createdAt"`
+	Name               string     `yaml:"name"`
+	ProviderIdentifier string     `yaml:"agent"`
+	Avatar             Avatar     `yaml:"avatar"`
+	ProjectID          string     `yaml:"projectId"`
+	CreatedAt          time.Time  `yaml:"createdAt"`
+	Reactions          []Reaction `yaml:"reactions,omitempty"`
 }
 
 // store reads and writes the folders of the bots, one per bot, named after
@@ -60,15 +61,31 @@ func (store store) list() ([]Bot, error) {
 	return bots, nil
 }
 
-func (store store) read(botID string) (Bot, error) {
-	folder := store.folderOf(botID)
-	content, err := os.ReadFile(filepath.Join(folder, configurationFileName))
+func (store store) readConfiguration(botID string) (configuration, error) {
+	content, err := os.ReadFile(filepath.Join(store.folderOf(botID), configurationFileName))
 	if err != nil {
-		return Bot{}, fmt.Errorf("reading the bot: %w", err)
+		return configuration{}, fmt.Errorf("reading the bot: %w", err)
 	}
 	var saved configuration
 	if err := yaml.Unmarshal(content, &saved); err != nil {
-		return Bot{}, fmt.Errorf("reading the bot: %w", err)
+		return configuration{}, fmt.Errorf("reading the bot: %w", err)
+	}
+	return saved, nil
+}
+
+func (store store) writeConfiguration(botID string, saved configuration) error {
+	content, err := yaml.Marshal(saved)
+	if err != nil {
+		return err
+	}
+	return writeFile(filepath.Join(store.folderOf(botID), configurationFileName), string(content))
+}
+
+func (store store) read(botID string) (Bot, error) {
+	folder := store.folderOf(botID)
+	saved, err := store.readConfiguration(botID)
+	if err != nil {
+		return Bot{}, err
 	}
 	return Bot{
 		ID: botID, Name: saved.Name, ProviderIdentifier: saved.ProviderIdentifier, Avatar: saved.Avatar,
@@ -76,18 +93,15 @@ func (store store) read(botID string) (Bot, error) {
 	}, nil
 }
 
+// write saves what the bot holds, keeping its reactions.
 func (store store) write(bot Bot) error {
 	if err := os.MkdirAll(filepath.Join(bot.Folder, memoryDirectoryName), folderMode); err != nil {
 		return fmt.Errorf("creating the folder of the bot: %w", err)
 	}
-	content, err := yaml.Marshal(configuration{
-		Name: bot.Name, ProviderIdentifier: bot.ProviderIdentifier, Avatar: bot.Avatar,
-		ProjectID: bot.ProjectID, CreatedAt: bot.CreatedAt,
-	})
-	if err != nil {
-		return err
-	}
-	return writeFile(filepath.Join(bot.Folder, configurationFileName), string(content))
+	saved, _ := store.readConfiguration(bot.ID)
+	saved.Name, saved.ProviderIdentifier, saved.Avatar = bot.Name, bot.ProviderIdentifier, bot.Avatar
+	saved.ProjectID, saved.CreatedAt = bot.ProjectID, bot.CreatedAt
+	return store.writeConfiguration(bot.ID, saved)
 }
 
 func (store store) soul(botID string) (string, error) {

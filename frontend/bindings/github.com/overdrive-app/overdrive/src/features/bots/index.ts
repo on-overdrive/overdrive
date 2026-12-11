@@ -11,5 +11,6 @@ export type {
     Avatar,
     Bot,
     Conversation,
-    Draft
+    Draft,
+    Reaction
 } from "./models.js";

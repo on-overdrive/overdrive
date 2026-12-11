@@ -29,3 +29,25 @@ func (operation *commands) sendToBot(current *call) (any, error) {
 	}
 	return operation.ports.Bots.Send(current.invocation.TaskID, *bot, text)
 }
+
+func (operation *commands) reactAsBot(current *call) (any, error) {
+	bot := current.flags.String("bot", "", "")
+	event := current.flags.String("on", "", "")
+	prompt := current.flags.String("prompt", "", "")
+	off := current.flags.Bool("off", false, "")
+	if err := current.parse(0); err != nil {
+		return nil, err
+	}
+	text := strings.TrimSpace(current.text(*prompt))
+	switch {
+	case *event == "":
+		return nil, usage("bot react: choose the event with --on")
+	case *off == (text != ""):
+		return nil, usage("bot react: give --prompt, or --off to stop reacting")
+	case operation.ports.Bots == nil:
+		return nil, usage("bot react: bots are not available")
+	case *bot == "" && current.invocation.TaskID == "":
+		return nil, usage("bot react: choose the bot with --bot")
+	}
+	return operation.ports.Bots.React(current.invocation.TaskID, *bot, *event, text)
+}

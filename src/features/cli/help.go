@@ -44,6 +44,7 @@ Usage: overdrive <command> <action> [arguments]
 
   bot list
   bot send --bot NAME --message TEXT
+  bot react --on overdrive-started|computer-woke (--prompt TEXT | --off) [--bot NAME]
 
   mcp    serves the ssh actions as MCP tools on the standard streams
 
@@ -57,6 +58,8 @@ given as "-" is read from the standard input. A worktree goes away with
 
 A schedule with --bot wakes that bot: its prompt opens a new conversation with
 it. "bot send" opens a conversation with a bot, starting from the message.
+"bot react" makes a bot, by default the one running the command, open a
+conversation with the prompt when Overdrive opens or the computer wakes.
 
 The ssh commands work from the agent of a task only. Each asks the user, who
 may allow the connection once, for the task or for the project; the command

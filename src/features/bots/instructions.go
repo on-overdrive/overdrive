@@ -59,6 +59,7 @@ func renderInstructions(bot Bot, soul string, peers []peer) string {
 		"- `project list`, `task list` and `task show <task>` tell what the user works on and how the agents of the tasks are doing.",
 		"- `task create --project <name> --prompt \"<what to do and why>\"` starts an agent in a new worktree of a project; `worktree create` makes a worktree without an agent.",
 		"- `schedule create` plans a task for later or repeatedly. With `--bot \""+bot.Name+"\"` instead of `--project`, it wakes you: the prompt opens a new conversation with you.",
+		"- `bot react --on overdrive-started|computer-woke --prompt \"<what to do then>\"` makes you react when Overdrive opens or the computer wakes: the prompt opens a new conversation with you. `--off` stops it.",
 		"- `ssh list`, then the `ssh_*` tools of the `overdrive` MCP server or `ssh run`, reach the user's servers. Each use asks the user first: give the reason. Never run `ssh` yourself.",
 		"",
 		"Before an action that cannot be undone, such as deleting a task, pushing or merging, ask the user.",

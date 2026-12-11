@@ -129,6 +129,25 @@ func (adapter commandLineBots) Send(fromTaskID string, name string, message stri
 	return cli.BotConversation{Bot: bot.Name, TerminalID: terminalID}, err
 }
 
+func (adapter commandLineBots) React(fromTaskID string, name string, event string, prompt string) (any, error) {
+	var bot bots.Bot
+	var err error
+	if name != "" {
+		bot, err = bots.FindByName(adapter.service, name)
+	} else if found, ok := bots.OfTask(adapter.service, fromTaskID); ok {
+		bot = found
+	} else {
+		err = failures.New(failures.KindInvalidInput, "this task runs no bot: choose one with --bot")
+	}
+	if err != nil {
+		return nil, err
+	}
+	if prompt == "" {
+		return adapter.service.RemoveReaction(bot.ID, event)
+	}
+	return adapter.service.SetReaction(bot.ID, event, prompt)
+}
+
 // readOnlyActions are the commands that change nothing, left out of the
 // activity of the bots.
 var readOnlyActions = map[string]bool{"list": true, "show": true, "branches": true, "tunnels": true}
