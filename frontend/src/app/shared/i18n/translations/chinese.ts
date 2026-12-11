@@ -1251,9 +1251,6 @@ export const CHINESE: Record<string, string> = {
   Eyes: '眼睛',
   Mouth: '嘴巴',
   Accessory: '配饰',
-  'Who the bot is: its role, its tone, what it cares about. It reads it at the start of every conversation.':
-    '机器人是谁：它的角色、语气和关注点。每次对话开始时它都会阅读。',
-  'Delete the bot': '删除机器人',
   'Create the bot': '创建机器人',
   'Its folder goes away with its soul and its memory. The conversations stay in the history of its agent.':
     '它的文件夹连同灵魂和记忆一起删除。对话仍保留在其代理的历史中。',
@@ -1265,4 +1262,12 @@ export const CHINESE: Record<string, string> = {
   'Each conversation starts afresh; the bot keeps what matters in its memory.':
     '每次对话都重新开始；机器人会把重要的事记在记忆里。',
   'Start the conversation': '开始对话',
+  'Customize the face': '自定义脸',
+  Done: '完成',
+  Previous: '上一个',
+  Personality: '个性',
+  'A calm ops bot who checks the servers every morning and only speaks up when something is off.':
+    '一个冷静的运维机器人，每天早上检查服务器，只在出问题时开口。',
+  'Saved as soul.md; the bot reads it at the start of every conversation.':
+    '保存为 soul.md；机器人在每次对话开始时阅读。',
 };

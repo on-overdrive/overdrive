@@ -1428,9 +1428,6 @@ export const FRENCH: Record<string, string> = {
   Eyes: 'Yeux',
   Mouth: 'Bouche',
   Accessory: 'Accessoire',
-  'Who the bot is: its role, its tone, what it cares about. It reads it at the start of every conversation.':
-    'Qui est le bot : son rôle, son ton, ce qui compte pour lui. Il le lit au début de chaque conversation.',
-  'Delete the bot': 'Supprimer le bot',
   'Create the bot': 'Créer le bot',
   'Its folder goes away with its soul and its memory. The conversations stay in the history of its agent.':
     "Son dossier disparaît avec son âme et sa mémoire. Les conversations restent dans l'historique de son agent.",
@@ -1442,4 +1439,12 @@ export const FRENCH: Record<string, string> = {
   'Each conversation starts afresh; the bot keeps what matters in its memory.':
     "Chaque conversation repart de zéro ; le bot garde l'essentiel dans sa mémoire.",
   'Start the conversation': 'Commencer la conversation',
+  'Customize the face': 'Personnaliser la tête',
+  Done: 'Terminé',
+  Previous: 'Précédent',
+  Personality: 'Personnalité',
+  'A calm ops bot who checks the servers every morning and only speaks up when something is off.':
+    'Un bot ops calme qui vérifie les serveurs chaque matin et ne parle que quand quelque chose cloche.',
+  'Saved as soul.md; the bot reads it at the start of every conversation.':
+    'Enregistrée dans soul.md ; le bot la lit au début de chaque conversation.',
 };

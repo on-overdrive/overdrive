@@ -1,5 +1,4 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import type { Avatar } from '@backend/features/bots';
 import { ConfirmationStore } from '@core/dialogs/confirmation-store';
 import { ToastStore } from '@core/notifications/toast-store';
 import { AgentsStore } from '@core/workspace/agents-store';
@@ -13,28 +12,6 @@ import { SelectMenu, type SelectMenuOption } from '@shared/select-menu';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
-/** The soul a new bot starts from, for the user to fill in. */
-function soulTemplate(name: string): string {
-  return [
-    `# ${name || 'My bot'}`,
-    '',
-    'Who you are in a sentence or two: your role and your character.',
-    '',
-    '## How you speak',
-    '',
-    '- ',
-    '',
-    '## What you care about',
-    '',
-    '- ',
-    '',
-    '## What you never do',
-    '',
-    '- ',
-    '',
-  ].join('\n');
-}
-
 /** Creates a bot or changes one: its name, agent, soul and face. */
 @Component({
   selector: 'app-bot-editor-dialog',
@@ -42,61 +19,64 @@ function soulTemplate(name: string): string {
   template: `
     <app-dialog-frame
       [title]="editing() ? 'Edit the bot' : 'New bot'"
-      [width]="640"
+      [width]="480"
       (closed)="close()"
     >
       <div class="identity">
         <div class="face">
-          <app-bot-avatar [avatar]="face()" [name]="name() || 'Bot'" [size]="88" />
-          <button type="button" class="button small" (click)="face.set(randomFace())">
-            <app-icon name="refresh" [size]="12" />{{ 'Another face' | t }}
+          <app-bot-avatar [avatar]="face()" [name]="name() || 'Bot'" [size]="104" />
+          <button
+            type="button"
+            class="dice"
+            [title]="'Another face' | t"
+            [attr.aria-label]="'Another face' | t"
+            (click)="face.set(randomFace())"
+          >
+            <app-icon name="refresh" [size]="14" />
           </button>
         </div>
-        <div class="fields">
-          <label class="field">
-            <span class="field-label">{{ 'Name' | t }}</span>
-            <input
-              class="text-input"
-              maxlength="40"
-              [value]="name()"
-              placeholder="Atlas"
-              (input)="rename($any($event.target).value)"
-            />
-          </label>
-          <div class="field">
-            <span class="field-label">{{ 'Agent' | t }}</span>
-            <app-select-menu [label]="'Agent' | t" [options]="agentOptions()" [(value)]="agent" />
-          </div>
-        </div>
+        <input
+          class="name"
+          maxlength="40"
+          placeholder="Atlas"
+          [attr.aria-label]="'Name' | t"
+          [value]="name()"
+          (input)="name.set($any($event.target).value)"
+        />
+        <button
+          type="button"
+          class="link"
+          [attr.aria-expanded]="customizing()"
+          (click)="customizing.set(!customizing())"
+        >
+          {{ (customizing() ? 'Done' : 'Customize the face') | t }}
+        </button>
       </div>
 
-      <div class="parts">
-        @for (part of parts; track part.key) {
-          <div class="part">
-            <span class="field-label">{{ part.label | t }}</span>
-            <div class="choices" role="radiogroup" [attr.aria-label]="part.label | t">
-              @for (choice of part.choices; track choice) {
-                <button
-                  type="button"
-                  role="radio"
-                  class="choice"
-                  [attr.aria-checked]="face()[part.key] === choice"
-                  [title]="choice"
-                  (click)="choose(part.key, choice)"
-                >
-                  <app-bot-avatar
-                    [avatar]="withPart(part.key, choice)"
-                    [name]="name() || 'Bot'"
-                    [size]="30"
-                  />
-                </button>
-              }
+      @if (customizing()) {
+        <div class="parts">
+          @for (part of parts; track part.key) {
+            <div class="part">
+              <button
+                type="button"
+                class="step"
+                [attr.aria-label]="'Previous' | t"
+                (click)="cycle(part.key, part.choices, -1)"
+              >
+                <app-icon name="chevronLeft" [size]="14" />
+              </button>
+              <span class="part-label">{{ part.label | t }}</span>
+              <button
+                type="button"
+                class="step"
+                [attr.aria-label]="'Next' | t"
+                (click)="cycle(part.key, part.choices, 1)"
+              >
+                <app-icon name="chevronRight" [size]="14" />
+              </button>
             </div>
-          </div>
-        }
-        <div class="part">
-          <span class="field-label">{{ 'Color' | t }}</span>
-          <div class="choices" role="radiogroup" [attr.aria-label]="'Color' | t">
+          }
+          <div class="swatches" role="radiogroup" [attr.aria-label]="'Color' | t">
             @for (color of colors; track color) {
               <button
                 type="button"
@@ -110,28 +90,33 @@ function soulTemplate(name: string): string {
             }
           </div>
         </div>
+      }
+
+      <div class="field">
+        <span class="field-label">{{ 'Agent' | t }}</span>
+        <app-select-menu [label]="'Agent' | t" [options]="agentOptions()" [(value)]="agent" />
       </div>
 
       <label class="field">
-        <span class="field-label">soul.md</span>
+        <span class="field-label">{{ 'Personality' | t }}</span>
         <textarea
           class="text-input soul"
-          rows="12"
-          spellcheck="false"
+          [rows]="editing() ? 10 : 4"
+          [placeholder]="
+            'A calm ops bot who checks the servers every morning and only speaks up when something is off.'
+              | t
+          "
           [value]="soul()"
           (input)="soul.set($any($event.target).value)"
         ></textarea>
         <span class="field-hint">{{
-          'Who the bot is: its role, its tone, what it cares about. It reads it at the start of every conversation.'
-            | t
+          'Saved as soul.md; the bot reads it at the start of every conversation.' | t
         }}</span>
       </label>
 
       <ng-container dialog-footer>
         @if (editing()) {
-          <button type="button" class="button danger" (click)="remove()">
-            {{ 'Delete the bot' | t }}
-          </button>
+          <button type="button" class="button danger" (click)="remove()">{{ 'Delete' | t }}</button>
         }
         <span class="spacer"></span>
         <button type="button" class="button" (click)="close()">{{ 'Cancel' | t }}</button>
@@ -150,61 +135,102 @@ function soulTemplate(name: string): string {
   styles: `
     .identity {
       display: flex;
-      gap: var(--space-8);
-      align-items: flex-start;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-3);
+      margin-bottom: var(--space-6);
     }
     .face {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: var(--space-4);
+      position: relative;
     }
-    .face .button {
-      display: inline-flex;
-      align-items: center;
-      gap: var(--space-2);
-    }
-    .fields {
-      display: flex;
-      flex: 1;
-      flex-direction: column;
-      gap: var(--space-5);
-    }
-    .parts {
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-4);
-      margin: var(--space-6) 0;
-    }
-    .part {
+    .dice {
+      position: absolute;
+      right: -6px;
+      bottom: -2px;
       display: grid;
-      grid-template-columns: 96px 1fr;
-      align-items: center;
-      gap: var(--space-4);
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      border: 1px solid var(--color-border);
+      border-radius: 50%;
+      background: var(--color-surface-raised);
+      color: var(--color-text-muted);
+      box-shadow: var(--shadow-raised);
+      cursor: pointer;
+      transition: transform 0.2s ease;
     }
-    .choices {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--space-2);
+    .dice:hover {
+      color: var(--color-text-strong);
+      transform: rotate(90deg);
     }
-    .choice {
-      display: inline-flex;
+    .name {
+      width: 100%;
       padding: var(--space-2);
-      border: 1px solid transparent;
-      border-radius: var(--radius-md);
+      border: none;
+      border-bottom: 1px solid transparent;
       background: none;
+      color: var(--color-text-strong);
+      font-size: var(--text-xl, 20px);
+      font-weight: 600;
+      text-align: center;
+      outline: none;
+    }
+    .name:hover,
+    .name:focus {
+      border-bottom-color: var(--color-border-strong);
+    }
+    .link {
+      border: none;
+      background: none;
+      color: var(--color-accent);
+      font-size: var(--text-sm);
       cursor: pointer;
     }
-    .choice:hover {
-      background: var(--color-hover);
+    .parts {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--space-3) var(--space-5);
+      margin-bottom: var(--space-6);
+      padding: var(--space-5);
+      border-radius: var(--radius-md);
+      background: var(--color-background);
     }
-    .choice[aria-checked='true'] {
-      border-color: var(--color-accent);
-      background: var(--color-selection);
+    .part {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+    .part-label {
+      flex: 1;
+      color: var(--color-text);
+      font-size: var(--text-sm);
+      text-align: center;
+    }
+    .step {
+      display: grid;
+      place-items: center;
+      width: 26px;
+      height: 26px;
+      border: 1px solid var(--color-border);
+      border-radius: 50%;
+      background: var(--color-surface);
+      color: var(--color-text-muted);
+      cursor: pointer;
+    }
+    .step:hover {
+      color: var(--color-text-strong);
+    }
+    .swatches {
+      display: flex;
+      grid-column: 1 / -1;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: var(--space-3);
+      margin-top: var(--space-2);
     }
     .swatch {
-      width: 24px;
-      height: 24px;
+      width: 22px;
+      height: 22px;
       border: 2px solid transparent;
       border-radius: 50%;
       cursor: pointer;
@@ -213,9 +239,10 @@ function soulTemplate(name: string): string {
       border-color: var(--color-text-strong);
       box-shadow: 0 0 0 2px var(--color-surface-raised) inset;
     }
+    .field + .field {
+      margin-top: var(--space-5);
+    }
     .soul {
-      font-family: var(--font-mono, monospace);
-      font-size: var(--text-sm);
       line-height: 1.5;
       resize: vertical;
     }
@@ -246,10 +273,10 @@ export class BotEditorDialog {
   protected readonly face = signal<BotFace>(
     this.editing() ? faceOf(this.editing()!.avatar, this.editing()!.name) : randomFace(),
   );
-  protected readonly soul = signal(this.editing() ? '' : soulTemplate(''));
+  protected readonly soul = signal('');
   protected readonly saving = signal(false);
-  /** Whether the user wrote in the soul, which then no longer follows the name. */
-  private soulTouched = !!this.editing();
+  /** Whether the parts of the face show, to choose them one by one. */
+  protected readonly customizing = signal(false);
 
   protected readonly agentOptions = computed<SelectMenuOption<string>[]>(() =>
     this.agents.installed().map((agent) => ({ value: agent.identifier, label: agent.displayName })),
@@ -262,18 +289,10 @@ export class BotEditorDialog {
     }
   }
 
-  protected rename(name: string): void {
-    // The template of a new soul carries the name until the user writes in it.
-    if (!this.soulTouched && this.soul() === soulTemplate(this.name())) {
-      this.soul.set(soulTemplate(name.trim()));
-    } else {
-      this.soulTouched = true;
-    }
-    this.name.set(name);
-  }
-
-  protected withPart(key: keyof BotFace, choice: string): Avatar {
-    return { ...this.face(), [key]: choice };
+  /** Shows the next or the previous choice of a part. */
+  protected cycle(key: keyof BotFace, choices: readonly string[], step: 1 | -1): void {
+    const position = choices.indexOf(this.face()[key]);
+    this.choose(key, choices[(position + step + choices.length) % choices.length]);
   }
 
   protected choose(key: keyof BotFace, choice: string): void {

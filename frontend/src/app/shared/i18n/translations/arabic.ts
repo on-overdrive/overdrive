@@ -1271,9 +1271,6 @@ export const ARABIC: Record<string, string> = {
   Eyes: 'العينان',
   Mouth: 'الفم',
   Accessory: 'الإكسسوار',
-  'Who the bot is: its role, its tone, what it cares about. It reads it at the start of every conversation.':
-    'من هو الروبوت: دوره ونبرته وما يهمه. يقرؤه في بداية كل محادثة.',
-  'Delete the bot': 'حذف الروبوت',
   'Create the bot': 'إنشاء الروبوت',
   'Its folder goes away with its soul and its memory. The conversations stay in the history of its agent.':
     'يُحذف مجلده مع روحه وذاكرته. تبقى المحادثات في سجل وكيله.',
@@ -1285,4 +1282,12 @@ export const ARABIC: Record<string, string> = {
   'Each conversation starts afresh; the bot keeps what matters in its memory.':
     'تبدأ كل محادثة من جديد؛ ويحتفظ الروبوت بالمهم في ذاكرته.',
   'Start the conversation': 'بدء المحادثة',
+  'Customize the face': 'تخصيص الوجه',
+  Done: 'تم',
+  Previous: 'السابق',
+  Personality: 'الشخصية',
+  'A calm ops bot who checks the servers every morning and only speaks up when something is off.':
+    'روبوت عمليات هادئ يفحص الخوادم كل صباح ولا يتكلم إلا عند وجود خلل.',
+  'Saved as soul.md; the bot reads it at the start of every conversation.':
+    'تُحفظ في soul.md ويقرؤها الروبوت في بداية كل محادثة.',
 };
