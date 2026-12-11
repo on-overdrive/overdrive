@@ -21,6 +21,8 @@ export type {
     AgentUsage,
     AutomergeChangedEvent,
     BabysitterChangedEvent,
+    BackgroundShell,
+    BackgroundShellsChangedEvent,
     BuildFinishedEvent,
     ContextProfile,
     CustomAgentDefinition,

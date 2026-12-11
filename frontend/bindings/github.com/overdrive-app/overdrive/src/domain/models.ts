@@ -99,6 +99,29 @@ export interface BabysitterChangedEvent {
 }
 
 /**
+ * BackgroundShell is a command an agent left running in the background,
+ * such as a development server or a long build.
+ */
+export interface BackgroundShell {
+    "id": string;
+
+    /**
+     * Command is the description the agent gave the command, or its first line.
+     */
+    "command": string;
+}
+
+/**
+ * BackgroundShellsChangedEvent tells which commands the agent of a terminal
+ * runs in the background.
+ */
+export interface BackgroundShellsChangedEvent {
+    "taskId": string;
+    "terminalId": string;
+    "shells": BackgroundShell[] | null;
+}
+
+/**
  * BuildFinishedEvent tells that a build of the branch of a task ended: it
  * was seen running, then with a result.
  */

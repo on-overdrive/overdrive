@@ -23,3 +23,8 @@ type TerminalWriter interface {
 type WorktreeSource interface {
 	WorktreePath(taskID string) (string, error)
 }
+
+// RunningAgentSource lists the terminals whose agent runs, with their task.
+type RunningAgentSource interface {
+	RunningAgents() map[string]string
+}
