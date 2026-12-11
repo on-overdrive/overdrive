@@ -1325,4 +1325,6 @@ export const CHINESE: Record<string, string> = {
   'Show as a list': '以列表显示',
   'Collapse all folders': '折叠所有文件夹',
   'Expand all folders': '展开所有文件夹',
+  'Task finished': '任务已完成',
+  Bot: '机器人',
 };

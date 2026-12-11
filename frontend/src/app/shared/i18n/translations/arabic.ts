@@ -1345,4 +1345,6 @@ export const ARABIC: Record<string, string> = {
   'Show as a list': 'عرض كقائمة',
   'Collapse all folders': 'طي كل المجلدات',
   'Expand all folders': 'توسيع كل المجلدات',
+  'Task finished': 'انتهت المهمة',
+  Bot: 'روبوت',
 };

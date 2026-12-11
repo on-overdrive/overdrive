@@ -43,6 +43,11 @@ export class BotsStore {
     this.enabled.set(enabled);
   }
 
+  /** The bot whose workspace a task is, if any. */
+  botOfTask(taskId: string): Bot | undefined {
+    return this.bots().find((bot) => bot.taskId === taskId);
+  }
+
   find(botId: string): Bot | undefined {
     return this.bots().find((bot) => bot.id === botId);
   }
