@@ -1,0 +1,87 @@
+import type { Avatar } from '@backend/features/bots';
+import { AVATAR_PALETTE } from './avatar-colors';
+
+/** The parts a bot's face is made of, each with its choices. */
+export const BOT_SHAPES = ['round', 'square', 'drop', 'hexagon', 'capsule'] as const;
+export const BOT_EYES = ['dots', 'ovals', 'visor', 'cyclops', 'glasses', 'sleepy'] as const;
+export const BOT_MOUTHS = ['smile', 'flat', 'open', 'grin', 'none'] as const;
+export const BOT_ACCESSORIES = [
+  'none',
+  'antenna',
+  'horns',
+  'leaf',
+  'headphones',
+  'beanie',
+] as const;
+export const BOT_COLORS = AVATAR_PALETTE;
+
+/** A face with every part chosen. */
+export type BotFace = Required<Avatar>;
+
+/** What a bot is doing, which its face shows. */
+export type BotMood = 'idle' | 'working' | 'waiting' | 'sleeping' | 'error';
+
+/** The parts a face is made of, in the order the editor shows them. */
+export const BOT_PARTS = [
+  { key: 'shape', label: 'Shape', choices: BOT_SHAPES },
+  { key: 'eyes', label: 'Eyes', choices: BOT_EYES },
+  { key: 'mouth', label: 'Mouth', choices: BOT_MOUTHS },
+  { key: 'accessory', label: 'Accessory', choices: BOT_ACCESSORIES },
+] as const;
+
+function hashOf(text: string): number {
+  let hash = 2166136261;
+  for (const character of text) {
+    hash = Math.imul(hash ^ character.codePointAt(0)!, 16777619) >>> 0;
+  }
+  return hash;
+}
+
+function pick<T>(choices: readonly T[], hash: number, salt: number): T {
+  return choices[(Math.imul(hash ^ salt, 2654435761) >>> 0) % choices.length];
+}
+
+/** The face a name gives, the same on every launch. */
+export function generatedFace(name: string): BotFace {
+  const hash = hashOf(name.trim().toLowerCase() || 'bot');
+  return {
+    shape: pick(BOT_SHAPES, hash, 1),
+    eyes: pick(BOT_EYES, hash, 2),
+    mouth: pick(BOT_MOUTHS, hash, 3),
+    accessory: pick(BOT_ACCESSORIES, hash, 4),
+    color: pick(BOT_COLORS, hash, 5),
+  };
+}
+
+/** A face drawn by chance, for the dice of the editor. */
+export function randomFace(random: () => number = Math.random): BotFace {
+  const draw = <T>(choices: readonly T[]): T => choices[Math.floor(random() * choices.length)];
+  return {
+    shape: draw(BOT_SHAPES),
+    eyes: draw(BOT_EYES),
+    mouth: draw(BOT_MOUTHS),
+    accessory: draw(BOT_ACCESSORIES),
+    color: draw(BOT_COLORS),
+  };
+}
+
+/** The face of a bot: its saved parts, the unknown or missing ones from its name. */
+export function faceOf(avatar: Partial<Avatar> | undefined, name: string): BotFace {
+  const generated = generatedFace(name);
+  const known = <T extends string>(
+    value: string | undefined,
+    choices: readonly T[],
+    fallback: T,
+  ) => (choices.includes(value as T) ? (value as T) : fallback);
+  return {
+    shape: known(avatar?.shape, BOT_SHAPES, generated.shape as (typeof BOT_SHAPES)[number]),
+    eyes: known(avatar?.eyes, BOT_EYES, generated.eyes as (typeof BOT_EYES)[number]),
+    mouth: known(avatar?.mouth, BOT_MOUTHS, generated.mouth as (typeof BOT_MOUTHS)[number]),
+    accessory: known(
+      avatar?.accessory,
+      BOT_ACCESSORIES,
+      generated.accessory as (typeof BOT_ACCESSORIES)[number],
+    ),
+    color: /^#[0-9a-f]{6}$/i.test(avatar?.color ?? '') ? avatar!.color! : generated.color,
+  };
+}
