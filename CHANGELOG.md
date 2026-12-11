@@ -19,11 +19,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   allowed, denied or asked each time. Running commands, creating tasks and
   reaching the network ask by default, showing exactly what the plugin wants
   to do.
+- Token savings, in the settings: resuming a conversation whose cache
+  expired, or a large one, resumes, asks first or starts a new session, which
+  then gets a digest of the previous conversation taken from its transcript.
+  Agents compact at a chosen share of their context, the MCP tools of
+  Overdrive can be left out of the agents, and scheduled tasks and the
+  babysitter wait while a usage limit of Claude is nearly used up.
+- The review marks files as viewed, remembers its analyses, shows a unified
+  diff, and its columns can be resized and folded.
+- The tabs of the side panel can be reordered and hidden.
+- The chat mentions the files and folders dropped on the message box, and
+  completes @ mentions outside the worktree, such as `../` and `~/`.
+- The projects and branches switch shows icons.
+
+### Changed
+
+- A message or command sent in the chat shows at once, until the transcript
+  holds it.
+
+### Fixed
+
+- The branch line of the source control stays on one row, and the pull
+  request action has a row of its own.
+- Dictation on Windows downloads whisper.cpp from the newest release that
+  carries the build.
 
 ### Security
 
 - The bindings of the application refuse calls that do not come from its own
   page, so that a plugin frame cannot reach them.
+- A plugin frame may only load pages of the application, and one that
+  navigates away is cut off, so plugin code cannot send data out without the
+  network permission.
 
 ## [0.14.0] - 2026-12-09
 
