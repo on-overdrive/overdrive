@@ -1,4 +1,5 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
+import { BotsStore } from '@core/workspace/bots-store';
 import { ProjectsStore } from '@core/workspace/projects-store';
 import { Icon } from '@shared/icon';
 import { IconButton } from '@shared/icon-button';
@@ -10,7 +11,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
   selector: 'app-hidden-projects',
   imports: [TranslatePipe, Icon, IconButton, ProjectAvatar],
   template: `
-    @if (projects.hidden().length > 0) {
+    @if (hidden().length > 0) {
       <button
         type="button"
         class="toggle"
@@ -20,11 +21,11 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
         <app-icon [name]="open() ? 'chevronDown' : 'chevronRight'" [size]="12" />
         <app-icon name="hide" [size]="14" />
         {{ 'Hidden projects' | t }}
-        <span class="count">{{ projects.hidden().length }}</span>
+        <span class="count">{{ hidden().length }}</span>
       </button>
       @if (open()) {
         <ul>
-          @for (project of projects.hidden(); track project.id) {
+          @for (project of hidden(); track project.id) {
             <li>
               <span class="name">
                 <app-project-avatar
@@ -96,5 +97,10 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
 })
 export class HiddenProjects {
   protected readonly projects = inject(ProjectsStore);
+  private readonly bots = inject(BotsStore);
+  /** The projects the user hid; the folders of the bots are theirs, not the user's. */
+  protected readonly hidden = computed(() =>
+    this.projects.hidden().filter((project) => !this.bots.projectIds().has(project.id)),
+  );
   protected readonly open = signal(false);
 }

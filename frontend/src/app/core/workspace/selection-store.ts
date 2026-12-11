@@ -5,6 +5,10 @@ import type { AgentSession } from '@backend/domain';
 @Injectable({ providedIn: 'root' })
 export class SelectionStore {
   readonly taskId = signal('');
+  /** The bot on screen, in place of a task; empty when none is. */
+  readonly botId = signal('');
+  /** Whether the bot dialog is open, with the bot it changes, empty for a new one. */
+  readonly botIdForEditing = signal<string | undefined>(undefined);
   /** The project a new task is created in. */
   readonly projectIdForNewTask = signal<string | undefined>(undefined);
   /** The workspace a new agent starts in. */
@@ -20,7 +24,12 @@ export class SelectionStore {
   readonly taskIdForDeletion = signal<string | undefined>(undefined);
 
   select(taskId: string): void {
+    this.botId.set('');
     this.taskId.set(taskId);
+  }
+
+  selectBot(botId: string): void {
+    this.botId.set(botId);
   }
 
   openNewTask(projectId: string): void {

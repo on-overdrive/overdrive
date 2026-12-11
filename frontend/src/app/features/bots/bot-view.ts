@@ -1,0 +1,414 @@
+import { Component, DestroyRef, computed, effect, inject, signal, untracked } from '@angular/core';
+import type { AgentStatusChangedEvent } from '@backend/domain';
+import type { Bot, Conversation } from '@backend/features/bots';
+import { ToastStore } from '@core/notifications/toast-store';
+import { onRuntimeEvent } from '@core/runtime/runtime-events';
+import { AgentsStore } from '@core/workspace/agents-store';
+import { BotsStore } from '@core/workspace/bots-store';
+import { SelectionStore } from '@core/workspace/selection-store';
+import { ChatView } from '@features/chat/chat-view';
+import { TerminalView } from '@features/terminal/terminal-view';
+import { BotAvatar } from '@shared/bot-avatar';
+import { EmptyState } from '@shared/empty-state';
+import { Icon } from '@shared/icon';
+import { IconButton } from '@shared/icon-button';
+import { SegmentedControl, type SegmentOption } from '@shared/segmented-control';
+import { I18nStore } from '@shared/i18n/i18n-store';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
+import { timeSince } from '@shared/time-since';
+import { MOOD_LABELS } from './bot-list';
+
+/** How often the conversations are read again while the bot shows. */
+const REFRESH_MILLISECONDS = 4000;
+
+type Surface = 'chat' | 'terminal';
+
+const SURFACE_OPTIONS: SegmentOption<Surface>[] = [
+  { value: 'chat', label: 'Chat', icon: 'comment' },
+  { value: 'terminal', label: 'Terminal', icon: 'terminal' },
+];
+
+/**
+ * A bot on screen: its face and name, its conversations on the left, the
+ * chosen one on the right, as a chat or in its terminal.
+ */
+@Component({
+  selector: 'app-bot-view',
+  imports: [
+    TranslatePipe,
+    BotAvatar,
+    ChatView,
+    TerminalView,
+    EmptyState,
+    Icon,
+    IconButton,
+    SegmentedControl,
+  ],
+  template: `
+    @if (bot(); as bot) {
+      <header>
+        <app-bot-avatar
+          [avatar]="bot.avatar"
+          [name]="bot.name"
+          [mood]="store.moodOf(bot)"
+          [size]="44"
+        />
+        <div class="identity">
+          <h1>{{ bot.name }}</h1>
+          <span class="details">
+            {{ moodLabel(bot) | t }} · {{ agents.displayName(bot.providerIdentifier) }}
+          </span>
+        </div>
+        <span class="spacer"></span>
+        @if (selected(); as conversation) {
+          <app-segmented-control
+            [options]="surfaces"
+            [value]="surface()"
+            (valueChange)="surface.set($event)"
+          />
+        }
+        <app-icon-button
+          icon="edit"
+          label="Edit the bot"
+          (pressed)="selection.botIdForEditing.set(bot.id)"
+        />
+      </header>
+      <div class="body">
+        <nav class="conversations" [attr.aria-label]="'Conversations' | t">
+          <button
+            type="button"
+            class="button small new"
+            [disabled]="starting()"
+            (click)="start(bot, '')"
+          >
+            <app-icon name="plus" [size]="12" />{{ 'New conversation' | t }}
+          </button>
+          @for (conversation of conversations(); track conversation.sessionId) {
+            <button
+              type="button"
+              class="conversation"
+              [class.selected]="selectedTerminalId() === conversation.terminalId"
+              (click)="selectedTerminalId.set(conversation.terminalId)"
+            >
+              <span class="state" [class.running]="conversation.running"></span>
+              <span class="when">{{ when(conversation) }}</span>
+              <span class="label">{{ (conversation.running ? 'Open' : 'Ended') | t }}</span>
+            </button>
+          }
+        </nav>
+        <section class="conversation-pane">
+          @if (selected(); as conversation) {
+            @if (!conversation.running) {
+              <div class="ended">
+                <span>{{ 'This conversation ended.' | t }}</span>
+                <button
+                  type="button"
+                  class="button small primary"
+                  [disabled]="starting()"
+                  (click)="resume(bot, conversation)"
+                >
+                  <app-icon name="resume" [size]="12" />{{ 'Resume it' | t }}
+                </button>
+              </div>
+            }
+            @if (surface() === 'terminal' && conversation.running) {
+              @for (terminalId of [conversation.terminalId]; track terminalId) {
+                <app-terminal-view class="terminal" [terminalId]="terminalId" [focused]="true" />
+              }
+            } @else {
+              @for (terminalId of [conversation.terminalId]; track terminalId) {
+                <app-chat-view
+                  [taskId]="bot.taskId"
+                  [terminalId]="terminalId"
+                  [running]="conversation.running"
+                  [provider]="bot.providerIdentifier"
+                  [worktreePath]="bot.folder"
+                  (terminalRequested)="surface.set('terminal')"
+                  (unsupported)="surface.set('terminal')"
+                />
+              }
+            }
+          } @else {
+            <div class="start">
+              <app-bot-avatar
+                [avatar]="bot.avatar"
+                [name]="bot.name"
+                [mood]="store.moodOf(bot)"
+                [size]="88"
+              />
+              <app-empty-state
+                icon="comment"
+                [title]="i18n.t('Talk to {name}', { name: bot.name })"
+                description="Each conversation starts afresh; the bot keeps what matters in its memory."
+              />
+              <textarea
+                class="text-input"
+                rows="3"
+                [placeholder]="'What should it do?' | t"
+                [value]="draft()"
+                (input)="draft.set($any($event.target).value)"
+                (keydown.meta.enter)="start(bot, draft())"
+                (keydown.control.enter)="start(bot, draft())"
+              ></textarea>
+              <button
+                type="button"
+                class="button primary"
+                [disabled]="starting()"
+                (click)="start(bot, draft())"
+              >
+                {{ 'Start the conversation' | t }}
+              </button>
+            </div>
+          }
+        </section>
+      </div>
+    }
+  `,
+  styles: `
+    :host {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      margin: 0 var(--space-3) var(--space-3);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      background: var(--color-surface);
+      overflow: hidden;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      gap: var(--space-5);
+      padding: var(--space-5) var(--space-6);
+      border-bottom: 1px solid var(--color-border);
+    }
+    .identity {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    h1 {
+      margin: 0;
+      color: var(--color-text-strong);
+      font-size: var(--text-lg);
+    }
+    .details {
+      color: var(--color-text-subtle);
+      font-size: var(--text-sm);
+    }
+    .spacer {
+      flex: 1;
+    }
+    .body {
+      display: grid;
+      flex: 1;
+      grid-template-columns: 220px minmax(0, 1fr);
+      min-height: 0;
+    }
+    .conversations {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+      padding: var(--space-4) var(--space-3);
+      border-right: 1px solid var(--color-border);
+      overflow-y: auto;
+    }
+    .new {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      margin-bottom: var(--space-4);
+    }
+    .conversation {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-3) var(--space-4);
+      border: none;
+      border-radius: var(--radius-md);
+      background: none;
+      color: var(--color-text);
+      font-size: var(--text-sm);
+      text-align: left;
+      cursor: pointer;
+    }
+    .conversation:hover {
+      background: var(--color-hover);
+    }
+    .conversation.selected {
+      background: var(--color-selection);
+    }
+    .state {
+      flex: none;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--color-border-strong);
+    }
+    .state.running {
+      background: var(--color-status-running);
+    }
+    .when {
+      flex: 1;
+      color: var(--color-text-strong);
+    }
+    .label {
+      color: var(--color-text-subtle);
+      font-size: var(--text-xs);
+    }
+    .conversation-pane {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+    }
+    .conversation-pane > app-chat-view,
+    .conversation-pane > .terminal {
+      flex: 1;
+      min-height: 0;
+    }
+    .ended {
+      display: flex;
+      align-items: center;
+      gap: var(--space-4);
+      padding: var(--space-3) var(--space-6);
+      border-bottom: 1px solid var(--color-border);
+      color: var(--color-text-muted);
+      font-size: var(--text-sm);
+    }
+    .ended .button,
+    .new {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+    .start {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-5);
+      padding: var(--space-8);
+    }
+    .start textarea {
+      width: min(520px, 100%);
+      resize: vertical;
+    }
+  `,
+})
+export class BotView {
+  protected readonly store = inject(BotsStore);
+  protected readonly selection = inject(SelectionStore);
+  protected readonly agents = inject(AgentsStore);
+  protected readonly i18n = inject(I18nStore);
+  private readonly toasts = inject(ToastStore);
+
+  protected readonly surfaces = SURFACE_OPTIONS;
+  protected readonly bot = computed(() => this.store.find(this.selection.botId()));
+  protected readonly conversations = signal<Conversation[]>([]);
+  protected readonly selectedTerminalId = signal('');
+  protected readonly selected = computed(() =>
+    this.conversations().find(
+      (conversation) => conversation.terminalId === this.selectedTerminalId(),
+    ),
+  );
+  protected readonly surface = signal<Surface>('chat');
+  protected readonly draft = signal('');
+  protected readonly starting = signal(false);
+
+  constructor() {
+    // Another bot shows: its own conversations, its latest open one first.
+    effect(() => {
+      const botId = this.selection.botId();
+      untracked(() => {
+        this.conversations.set([]);
+        this.selectedTerminalId.set('');
+        this.surface.set('chat');
+        this.draft.set('');
+        void this.load(botId, true);
+      });
+    });
+    const timer = setInterval(
+      () => void this.load(this.selection.botId(), false),
+      REFRESH_MILLISECONDS,
+    );
+    const stopListening = onRuntimeEvent<AgentStatusChangedEvent>(
+      'agent:status-changed',
+      (event) => {
+        if (event.taskId === this.bot()?.taskId) {
+          void this.load(this.selection.botId(), false);
+        }
+      },
+    );
+    inject(DestroyRef).onDestroy(() => {
+      clearInterval(timer);
+      stopListening();
+    });
+  }
+
+  protected moodLabel(bot: Bot): string {
+    return MOOD_LABELS[this.store.moodOf(bot)];
+  }
+
+  protected when(conversation: Conversation): string {
+    return timeSince(conversation.startedAt, this.i18n.language());
+  }
+
+  protected async start(bot: Bot, prompt: string): Promise<void> {
+    this.starting.set(true);
+    try {
+      const terminalId = await this.store.startConversation(bot.id, prompt);
+      this.draft.set('');
+      await this.load(bot.id, false);
+      this.selectedTerminalId.set(terminalId);
+      this.surface.set('chat');
+    } catch (error) {
+      this.toasts.showFailure(error);
+    } finally {
+      this.starting.set(false);
+    }
+  }
+
+  protected async resume(bot: Bot, conversation: Conversation): Promise<void> {
+    this.starting.set(true);
+    try {
+      const terminalId = await this.store.resumeConversation(bot.id, conversation.sessionId);
+      await this.load(bot.id, false);
+      this.selectedTerminalId.set(terminalId);
+    } catch (error) {
+      this.toasts.showFailure(error);
+    } finally {
+      this.starting.set(false);
+    }
+  }
+
+  private async load(botId: string, chooseLatest: boolean): Promise<void> {
+    if (!botId) {
+      return;
+    }
+    try {
+      const conversations = await this.store.conversations(botId);
+      if (botId !== this.selection.botId()) {
+        return;
+      }
+      // A resumed conversation runs again in its own terminal: one entry each.
+      const seen = new Set<string>();
+      const unique = conversations.filter((conversation) => {
+        const fresh = !seen.has(conversation.terminalId);
+        seen.add(conversation.terminalId);
+        return fresh;
+      });
+      this.conversations.set(unique);
+      if (chooseLatest && !this.selectedTerminalId()) {
+        const open = unique.find((conversation) => conversation.running);
+        if (open) {
+          this.selectedTerminalId.set(open.terminalId);
+        }
+      }
+    } catch {
+      // The list shows again at the next refresh.
+    }
+  }
+}

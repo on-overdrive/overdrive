@@ -3,6 +3,7 @@ import { ContextMenuStore } from '@core/dialogs/context-menu-store';
 import { PanelsStore } from '@core/workspace/panels-store';
 import { ProjectsStore } from '@core/workspace/projects-store';
 import { BranchGroupsView } from '@features/branch-groups/branch-groups-view';
+import { BotList } from '@features/bots/bot-list';
 import { HiddenProjects } from '@features/projects/hidden-projects';
 import { ProjectFilterBar } from '@features/projects/project-filter-bar';
 import { ProjectFilterStore } from '@features/projects/project-filter-store';
@@ -13,11 +14,12 @@ import { IconButton } from '@shared/icon-button';
 import { SegmentedControl, type SegmentOption } from '@shared/segmented-control';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
-type SidebarView = 'projects' | 'branches';
+type SidebarView = 'projects' | 'branches' | 'bots';
 
 const VIEW_OPTIONS: SegmentOption<SidebarView>[] = [
   { value: 'projects', label: 'Projects', icon: 'folder' },
   { value: 'branches', label: 'Branches', icon: 'branch' },
+  { value: 'bots', label: 'Bots', icon: 'agent' },
 ];
 const VIEW_STORAGE_KEY = 'overdrive.sidebar-view';
 
@@ -36,6 +38,7 @@ const VIEW_STORAGE_KEY = 'overdrive.sidebar-view';
     IconButton,
     SegmentedControl,
     BranchGroupsView,
+    BotList,
   ],
   templateUrl: './sidebar.html',
   styleUrl: './sidebar.css',
@@ -65,7 +68,8 @@ export class Sidebar {
 
 function readView(): SidebarView {
   try {
-    return localStorage.getItem(VIEW_STORAGE_KEY) === 'branches' ? 'branches' : 'projects';
+    const saved = localStorage.getItem(VIEW_STORAGE_KEY);
+    return saved === 'branches' || saved === 'bots' ? saved : 'projects';
   } catch {
     return 'projects';
   }
