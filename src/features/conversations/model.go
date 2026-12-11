@@ -14,6 +14,8 @@ const (
 	// RoleQueued is a message the user sent while the agent worked, which
 	// waits for the agent to take it.
 	RoleQueued = "queued"
+	// CompactedNotice is the notice of a compaction of the conversation.
+	CompactedNotice = "Conversation compacted"
 )
 
 // Kinds of the parts of a message.
