@@ -1,0 +1,38 @@
+<section>
+  <h3 class="card-title">{{ title() | t }}</h3>
+  <div class="card">
+    @for (row of shown(); track row.key) {
+      <div class="row share-row">
+        <span class="name" [attr.title]="row.tooltip || row.name">
+          <span class="row-label">{{ row.name }}</span>
+          @if (row.detail) {
+            <span class="detail">{{ row.detail }}</span>
+          }
+        </span>
+        <span class="share" aria-hidden="true"
+          ><span class="share-fill" [style.width.%]="row.share"></span
+        ></span>
+        <span class="numbers">
+          <span class="percent">{{ row.percent }} %</span>
+          {{ '{count} tokens' | t: { count: row.tokens } }}
+          @if (row.cost) {
+            <span class="cost">{{ row.cost }}</span>
+          }
+          @if (row.calls) {
+            <span class="calls">{{ '{count} calls' | t: { count: row.calls } }}</span>
+          }
+        </span>
+      </div>
+    } @empty {
+      <p class="empty">{{ 'No token in this range.' | t }}</p>
+    }
+    @if (hidden() > 0) {
+      <button type="button" class="more" (click)="expanded.set(!expanded())">
+        {{ (expanded() ? 'Show fewer' : 'Show {count} more') | t: { count: hidden() } }}
+      </button>
+    }
+  </div>
+  @if (hint()) {
+    <p class="hint">{{ hint() | t }}</p>
+  }
+</section>

@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import type { DayUsage } from '@backend/features/usage';
-import { DAYS_SHOWN, modelsOf, periodsOf, rangeStart } from './token-history';
+import {
+  DAYS_SHOWN,
+  folderName,
+  modelsOf,
+  periodsOf,
+  rangeStart,
+  sharesOf,
+  toolName,
+} from './token-history';
 
 const usage = (day: string, model: string, total: number, apiCost = 0): DayUsage => ({
   day,
@@ -74,5 +82,39 @@ describe('modelsOf', () => {
       model: 'haiku',
       total: 105,
     });
+  });
+});
+
+describe('sharesOf', () => {
+  it('adds up each key since a day, the most used first, its calls with it', () => {
+    const shares = sharesOf(
+      [
+        { day: '2026-11-01', key: 'Bash', total: 1000, apiCost: 1, calls: 9 },
+        { day: '2026-12-01', key: 'Read', total: 10, apiCost: 0.1, calls: 2 },
+        { day: '2026-12-02', key: 'Bash', total: 30, apiCost: 0.3, calls: 1 },
+        { day: '2026-12-03', key: 'Bash', total: 5, apiCost: 0.05 },
+        { day: '2026-12-03', key: 'Grep', total: 0, apiCost: 0 },
+      ],
+      '2026-11-10',
+    );
+
+    expect(shares).toEqual([
+      { key: 'Bash', total: 35, apiCost: 0.35, calls: 1 },
+      { key: 'Read', total: 10, apiCost: 0.1, calls: 2 },
+    ]);
+  });
+});
+
+describe('toolName', () => {
+  it('shows an MCP tool by its server and its name', () => {
+    expect(toolName('mcp__github__create_issue')).toBe('github · create_issue');
+    expect(toolName('Bash')).toBe('Bash');
+  });
+});
+
+describe('folderName', () => {
+  it('keeps the last folder of a path', () => {
+    expect(folderName('/Users/someone/dev/overdrive/')).toBe('overdrive');
+    expect(folderName('C:\\work\\app')).toBe('app');
   });
 });

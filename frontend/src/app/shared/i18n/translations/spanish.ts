@@ -1125,6 +1125,21 @@ export const SPANISH: Record<string, string> = {
   'Models in the last 30 days': 'Modelos en los últimos 30 días',
   'Models since the start': 'Modelos desde el inicio',
   'No token in this range.': 'Ningún token en este periodo.',
+  'Projects in the last 30 days': 'Proyectos en los últimos 30 días',
+  'Projects since the start': 'Proyectos desde el inicio',
+  'Conversations in the last 30 days': 'Conversaciones en los últimos 30 días',
+  'Conversations since the start': 'Conversaciones desde el inicio',
+  'Tools in the last 30 days': 'Herramientas en los últimos 30 días',
+  'Tools since the start': 'Herramientas desde el inicio',
+  'Each answer of Claude counts for the tools whose results it reads, shared between them when it reads several. The answers to your own messages count apart.':
+    'Cada respuesta de Claude cuenta para las herramientas cuyos resultados lee, repartida entre ellas cuando lee varios. Las respuestas a tus propios mensajes cuentan aparte.',
+  'Projects, conversations and tools are counted since {date}.':
+    'Los proyectos, conversaciones y herramientas se cuentan desde el {date}.',
+  'Untitled conversation': 'Conversación sin título',
+  'Your messages': 'Tus mensajes',
+  '{count} calls': '{count} llamadas',
+  'Show {count} more': 'Mostrar {count} más',
+  'Show fewer': 'Mostrar menos',
   'Unknown model': 'Modelo desconocido',
   'Reading the transcripts…': 'Leyendo las transcripciones…',
   'Claude Code has not used any token on this computer yet.':

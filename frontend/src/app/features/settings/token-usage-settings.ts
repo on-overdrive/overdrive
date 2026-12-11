@@ -6,6 +6,9 @@ import { I18nStore } from '@shared/i18n/i18n-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { friendlyModelName } from '@shared/model-names';
 import { SegmentedControl, type SegmentOption } from '@shared/segmented-control';
+import { TokenBreakdown } from './token-breakdown';
+import { TokenShareList, type ShareRow } from './token-share-list';
+import { compactTokens, dollars } from './token-format';
 import {
   dateOfDay,
   modelsOf,
@@ -20,16 +23,13 @@ const RANGES: SegmentOption<TokenRange>[] = [
   { value: 'months', label: 'Months' },
 ];
 
-/** Below this amount of dollars, the cost keeps its cents. */
-const MINIMUM_CENTS_AMOUNT = 100;
-
 /**
  * Every token Claude Code used on this computer: the totals, a bar for each
- * day or month, and the share of each model.
+ * day or month, and the share of each model, project, conversation and tool.
  */
 @Component({
   selector: 'app-token-usage-settings',
-  imports: [TranslatePipe, SegmentedControl],
+  imports: [TranslatePipe, SegmentedControl, TokenShareList, TokenBreakdown],
   templateUrl: './token-usage-settings.html',
   styleUrls: ['./settings-section.css', './settings-card.css', './token-usage-settings.css'],
 })
@@ -80,17 +80,17 @@ export class TokenUsageSettings {
     return period ? this.describe(period) : '';
   });
 
-  protected readonly models = computed(() => {
-    const models = modelsOf(this.days(), rangeStart(this.range(), this.today));
-    const total = models.reduce((sum, model) => sum + model.total, 0);
-    return models.map((model) => ({
+  protected readonly since = computed(() => rangeStart(this.range(), this.today));
+
+  protected readonly models = computed<ShareRow[]>(() =>
+    modelsOf(this.days(), this.since()).map((model) => ({
+      key: model.model,
       name: model.model ? friendlyModelName(model.model) : this.i18n.t('Unknown model'),
-      identifier: model.model,
-      tokens: this.compact(model.total),
-      cost: model.apiCost > 0 ? this.money(model.apiCost) : '',
-      share: total > 0 ? (model.total / total) * 100 : 0,
-    }));
-  });
+      tooltip: model.model,
+      total: model.total,
+      apiCost: model.apiCost,
+    })),
+  );
 
   constructor() {
     void this.load();
@@ -124,23 +124,23 @@ export class TokenUsageSettings {
   }
 
   protected compact(tokens: number): string {
-    return new Intl.NumberFormat(this.i18n.language(), {
-      notation: 'compact',
-      maximumFractionDigits: 1,
-    }).format(tokens);
+    return compactTokens(this.i18n.language(), tokens);
   }
 
-  protected money(dollars: number): string {
-    return new Intl.NumberFormat(this.i18n.language(), {
-      style: 'currency',
-      currency: 'USD',
-      maximumFractionDigits: dollars < MINIMUM_CENTS_AMOUNT ? 2 : 0,
-    }).format(dollars);
+  protected money(amount: number): string {
+    return dollars(this.i18n.language(), amount);
   }
 
   private async load(): Promise<void> {
     if (!inDesktopHost()) {
-      this.history.set({ days: [], readAt: '' });
+      this.history.set({
+        days: [],
+        projects: [],
+        conversations: [],
+        tools: [],
+        labels: {},
+        readAt: '',
+      });
       return;
     }
     try {
