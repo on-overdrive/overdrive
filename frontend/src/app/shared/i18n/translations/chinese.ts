@@ -1224,4 +1224,10 @@ export const CHINESE: Record<string, string> = {
   'Hide the list of files': '隐藏文件列表',
   'Side by side': '并排',
   Unified: '统一',
+  "Click to compact or clear the conversation": "点击压缩或清空对话",
+  "Free the context?": "释放上下文？",
+  "Compacting replaces the conversation with a summary; details of the earlier exchanges may be lost. Clearing starts the conversation over.": "压缩会用摘要替换对话，之前交流的细节可能丢失。清空会重新开始对话。",
+  "Clear": "清空",
+  "Compacting the conversation…": "正在压缩对话…",
+  "Conversation compacted": "对话已压缩",
 };

@@ -1275,4 +1275,10 @@ export const SPANISH: Record<string, string> = {
   'Hide the list of files': 'Ocultar la lista de archivos',
   'Side by side': 'En paralelo',
   Unified: 'Unificada',
+  "Click to compact or clear the conversation": "Haz clic para compactar o borrar la conversación",
+  "Free the context?": "¿Liberar el contexto?",
+  "Compacting replaces the conversation with a summary; details of the earlier exchanges may be lost. Clearing starts the conversation over.": "Compactar reemplaza la conversación por un resumen; pueden perderse detalles de los intercambios anteriores. Borrar empieza la conversación de nuevo.",
+  "Clear": "Borrar",
+  "Compacting the conversation…": "Compactando la conversación…",
+  "Conversation compacted": "Conversación compactada",
 };
