@@ -63,6 +63,10 @@ func Render(request RenderRequest) string {
 
 	header := fmt.Sprintf("# Task: %s\n\nYou work on branch `%s`, created from `%s`, in a dedicated git worktree.",
 		request.TaskTitle, request.Branch, request.BaseBranch)
+	// A folder outside git, such as the home of a bot, has no branch.
+	if request.Branch == "" {
+		header = fmt.Sprintf("# Task: %s\n\nYou work in a folder outside git.", request.TaskTitle)
+	}
 	return header + "\n\n" + strings.Join(sections, "\n\n") + "\n"
 }
 
