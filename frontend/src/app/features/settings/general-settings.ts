@@ -1,3 +1,4 @@
+import { BotsStore } from '@core/workspace/bots-store';
 import { Component, computed, inject, signal } from '@angular/core';
 import { Service as TasksService } from '@backend/features/tasks';
 import { inDesktopHost } from '@core/runtime/desktop-host';
@@ -83,6 +84,23 @@ const FETCH_INTERVALS: SegmentOption<string>[] = [
       </label>
       <label class="row">
         <span class="row-text">
+          <span class="row-label"
+            >{{ 'Bots' | t }} <span class="experimental">{{ 'Experimental' | t }}</span></span
+          >
+          <span class="row-hint">{{
+            'Agents with a personality and a memory, that you talk to, that plan tasks and react when Overdrive opens or the computer wakes.'
+              | t
+          }}</span>
+        </span>
+        <input
+          type="checkbox"
+          class="switch"
+          [checked]="bots.enabled()"
+          (change)="bots.setEnabled($any($event.target).checked)"
+        />
+      </label>
+      <label class="row">
+        <span class="row-text">
           <span class="row-label">{{ 'Color the usage bars by pace' | t }}</span>
           <span class="row-hint">{{
             'Green while the Claude limits hold at this pace, orange when they get close, red when they would be reached before the reset.'
@@ -137,6 +155,7 @@ const FETCH_INTERVALS: SegmentOption<string>[] = [
 })
 export class GeneralSettings {
   protected readonly chat = inject(ChatPreferenceStore);
+  protected readonly bots = inject(BotsStore);
   private readonly fetches = inject(FetchStore);
   protected readonly i18n = inject(I18nStore);
   protected readonly usage = inject(UsageStore);

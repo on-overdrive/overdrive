@@ -1,4 +1,5 @@
-import { Component, computed, effect, inject } from '@angular/core';
+import { Component, computed, effect, inject, viewChild } from '@angular/core';
+import { ChangeTreePreference } from '@shared/diff/change-tree-preference';
 import { Icon } from '@shared/icon';
 import { PanelsStore } from '@core/workspace/panels-store';
 import { ProjectsStore } from '@core/workspace/projects-store';
@@ -109,7 +110,26 @@ import { ReviewWidthsStore } from './review-widths-store';
       } @else {
         <div class="file-list-column">
           <div class="file-list-header">
-            <span>{{ '{count} files' | t: { count: changes.againstBase().length } }}</span>
+            <span class="file-count">{{
+              '{count} files' | t: { count: changes.againstBase().length }
+            }}</span>
+            <app-icon-button
+              [icon]="treePreference.tree() ? 'listView' : 'treeView'"
+              [label]="treePreference.tree() ? 'Show as a list' : 'Show as a tree'"
+              [active]="treePreference.tree()"
+              [size]="14"
+              (pressed)="treePreference.toggle()"
+            />
+            @if (treePreference.tree() && fileList()?.folderPaths()?.length) {
+              <app-icon-button
+                [icon]="fileList()?.allFoldersCollapsed() ? 'folderOpen' : 'folder'"
+                [label]="
+                  fileList()?.allFoldersCollapsed() ? 'Expand all folders' : 'Collapse all folders'
+                "
+                [size]="14"
+                (pressed)="fileList()?.toggleAllFolders()"
+              />
+            }
             <app-icon-button
               icon="chevronLeft"
               label="Hide the list of files"
@@ -139,6 +159,8 @@ export class CodeReview {
   protected readonly files = inject(ReviewFilesStore);
   protected readonly viewed = inject(ReviewViewedStore);
   protected readonly widths = inject(ReviewWidthsStore);
+  protected readonly treePreference = inject(ChangeTreePreference);
+  protected readonly fileList = viewChild(ReviewFileList);
   protected readonly layouts: SegmentOption<ReviewLayout>[] = [
     { value: 'file', label: 'One file', icon: 'file' },
     { value: 'continuous', label: 'All files', icon: 'splitDown' },

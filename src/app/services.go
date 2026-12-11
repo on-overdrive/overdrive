@@ -20,6 +20,7 @@ import (
 	"github.com/overdrive-app/overdrive/src/features/assistant"
 	"github.com/overdrive-app/overdrive/src/features/automerge"
 	"github.com/overdrive-app/overdrive/src/features/babysitter"
+	"github.com/overdrive-app/overdrive/src/features/bots"
 	"github.com/overdrive-app/overdrive/src/features/cli"
 	"github.com/overdrive-app/overdrive/src/features/codereview"
 	"github.com/overdrive-app/overdrive/src/features/contexts"
@@ -119,6 +120,7 @@ type services struct {
 	SSH           *sshconnections.Service
 	StayAwake     *stayawake.Service
 	Onboarding    *onboarding.Service
+	Bots          *bots.Service
 
 	// mainWindow is set once the main window exists.
 	mainWindow *application.WebviewWindow
@@ -257,6 +259,38 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		}
 	})
 
+	// The bots remove the schedules they made, and the schedules wake the
+	// bots: the schedules join the bots once both exist.
+	botScheduleDeleter := &botSchedules{}
+	botService := bots.NewService(
+		paths.BotsDirectory(),
+		botProjects{projects: projectService},
+		botWorkspaces{orchestrator: orchestrator, repository: taskRepository, terminals: terminalManager},
+		sessionRepository,
+		botFolderTrust{},
+		botScheduleDeleter,
+		settingsRepository,
+		botFirstPrompts{launcher: agentLauncher{registry: agentRegistry}},
+		botTokens{projectsDirectory: claudecode.ProjectsDirectory()},
+		bus,
+	)
+	// A bot working on its own, in the background, stays silent.
+	bus.Subscribe(domain.EventAgentStatusChanged, func(event eventbus.Event) {
+		if change, ok := event.Payload.(domain.AgentStatusChangedEvent); ok {
+			bots.ObserveAgentStatus(botService, change)
+		}
+	})
+	notifier.SetSilence(func(taskID string) bool { return bots.Silent(botService, taskID) })
+
+	schedulesService := schedules.NewService(
+		schedules.NewRepository(connection),
+		scheduledTaskStarter{orchestrator: orchestrator, bots: botService},
+		scheduledAgents{registry: agentRegistry},
+		workGate,
+		bus,
+	)
+	botScheduleDeleter.service = schedulesService
+
 	featureServices := &services{
 		paths:            paths,
 		database:         connection,
@@ -279,6 +313,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		Agents:    agentsService,
 		Tasks:     taskService,
 		Sessions:  sessions.NewService(sessionRepository),
+		Bots:      botService,
 		Dictation: dictation.NewService(paths.DictationModelsDirectory(), bus),
 		Conversations: conversations.NewService(
 			conversationSessions{repository: sessionRepository},
@@ -317,13 +352,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 			assistantAgents{registry: agentRegistry, options: agentsService},
 			diffService,
 		),
-		Schedules: schedules.NewService(
-			schedules.NewRepository(connection),
-			scheduledTaskStarter{orchestrator: orchestrator},
-			scheduledAgents{registry: agentRegistry},
-			workGate,
-			bus,
-		),
+		Schedules: schedulesService,
 		SSH: sshconnections.NewService(sshRepository, sshGatekeeper, sshTunnels,
 			sshTasks{repository: taskRepository}, sshProjects{repository: projectRepository},
 			sshTerminals{manager: terminalManager}),
@@ -377,6 +406,9 @@ func (featureServices *services) start(ctx context.Context) error {
 	// The context ends when the application quits.
 	go featureServices.orchestrator.WatchBranches(ctx)
 	go featureServices.orchestrator.WatchSilentAgents(ctx)
+	go bots.WatchWake(ctx, featureServices.Bots)
+	// The bots react once the rest is up, their agents included.
+	go bots.React(featureServices.Bots, bots.EventOverdriveStarted, "")
 	go conversations.WatchBackgroundShells(ctx, featureServices.Conversations, featureServices.orchestrator)
 	go reviews.WatchBoard(ctx, featureServices.Reviews)
 	// After the plugins, whose agents a schedule may use.

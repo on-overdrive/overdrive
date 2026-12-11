@@ -28,13 +28,13 @@ func (operation *commands) listSchedules(current *call) (any, error) {
 
 // scheduleFlags are the flags `schedule create` and `schedule update` share.
 type scheduleFlags struct {
-	project, title, prompt, agent, profile, at, daily, weekly, time *string
+	project, bot, title, prompt, agent, profile, at, daily, weekly, time *string
 }
 
 func declareScheduleFlags(current *call) scheduleFlags {
 	declare := func(name string) *string { return current.flags.String(name, "", "") }
 	return scheduleFlags{
-		project: declare("project"), title: declare("title"), prompt: declare("prompt"),
+		project: declare("project"), bot: declare("bot"), title: declare("title"), prompt: declare("prompt"),
 		agent: declare("agent"), profile: declare("profile"), at: declare("at"),
 		daily: declare("daily"), weekly: declare("weekly"), time: declare("time"),
 	}
@@ -98,15 +98,31 @@ func (operation *commands) createSchedule(current *call) (any, error) {
 	if schedule.Recurrence == "" {
 		return nil, usage("schedule create: choose --at, --daily or --weekly")
 	}
-	project, err := operation.findProject(current, *flags.project)
+	projectID, err := operation.scheduledProject(current, flags)
 	if err != nil {
 		return nil, err
 	}
-	schedule.ProjectID = project.ID
+	schedule.ProjectID = projectID
 	if schedule.ProviderIdentifier, err = operation.chooseAgent(current, *flags.agent); err != nil {
 		return nil, err
 	}
 	return operation.ports.Schedules.Save(schedule)
+}
+
+// scheduledProject is the project a new schedule works in: the folder of
+// the bot it wakes, or the project chosen.
+func (operation *commands) scheduledProject(current *call, flags scheduleFlags) (string, error) {
+	if *flags.bot == "" {
+		project, err := operation.findProject(current, *flags.project)
+		return project.ID, err
+	}
+	if *flags.project != "" {
+		return "", usage("schedule create: choose --bot or --project, not both")
+	}
+	if operation.ports.Bots == nil {
+		return "", usage("schedule create: bots are not available")
+	}
+	return operation.ports.Bots.ProjectOf(*flags.bot)
 }
 
 // updateSchedule changes the typed fields. Saving a schedule enables it again.

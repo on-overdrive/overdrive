@@ -2,16 +2,29 @@ package app
 
 import (
 	"github.com/overdrive-app/overdrive/src/features/agents"
+	"github.com/overdrive-app/overdrive/src/features/bots"
 	"github.com/overdrive-app/overdrive/src/features/schedules"
 	"github.com/overdrive-app/overdrive/src/features/tasks"
 )
 
-// scheduledTaskStarter creates the worktree task of a due schedule.
+// scheduledTaskStarter creates the worktree task of a due schedule; the
+// schedule of a bot opens a conversation with it instead.
 type scheduledTaskStarter struct {
 	orchestrator *tasks.Orchestrator
+	bots         *bots.Service
 }
 
 func (starter scheduledTaskStarter) StartTask(request schedules.TaskRequest) (string, error) {
+	if bot, found := bots.OfProject(starter.bots, request.ProjectID); found {
+		_, err := bots.StartInBackground(starter.bots, bot.ID, request.Prompt, request.Title)
+		activity := bots.Activity{Kind: bots.ActivitySchedule, Action: "woken by a schedule", Detail: request.Title}
+		if err != nil {
+			activity.Failed, activity.Error = true, err.Error()
+		}
+		_ = bots.Record(starter.bots, bot.ID, activity)
+		bot, _ = bots.FindByName(starter.bots, bot.Name)
+		return bot.TaskID, err
+	}
 	task, err := starter.orchestrator.Create(tasks.CreateRequest{
 		ProjectID:                request.ProjectID,
 		Title:                    request.Title,

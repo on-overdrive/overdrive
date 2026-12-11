@@ -8,6 +8,8 @@ import { CodeReview } from '@features/code-review/code-review';
 import { PullRequestBoard } from '@features/pull-request-board/pull-request-board';
 import { PullRequestBoardStore } from '@features/pull-request-board/pull-request-board-store';
 import { TaskView } from '@features/task-view/task-view';
+import { BotView } from '@features/bots/bot-view';
+import { BotsStore } from '@core/workspace/bots-store';
 import { EmptyState } from '@shared/empty-state';
 import { KeyboardHint } from '@shared/keyboard-hint';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
@@ -15,10 +17,22 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
 /** The center of the window: the selected task, or what to do next. */
 @Component({
   selector: 'app-main-area',
-  imports: [TranslatePipe, TaskView, EmptyState, KeyboardHint, PullRequestBoard, CodeReview],
+  imports: [
+    TranslatePipe,
+    TaskView,
+    EmptyState,
+    KeyboardHint,
+    PullRequestBoard,
+    CodeReview,
+    BotView,
+  ],
   template: `
     @if (panels.boardOpen() && pullRequests.available()) {
       <app-pull-request-board />
+    } @else if (bots.enabled() && bots.find(selection.botId())) {
+      @defer {
+        <app-bot-view />
+      }
     } @else if (panels.reviewOpen() && tasks.selectedTask()?.worktreePath) {
       <app-code-review />
     } @else if (tasks.selectedTask(); as task) {
@@ -77,6 +91,7 @@ export class MainArea {
   protected readonly tasks = inject(TasksStore);
   protected readonly projects = inject(ProjectsStore);
   protected readonly selection = inject(SelectionStore);
+  protected readonly bots = inject(BotsStore);
   protected readonly panels = inject(PanelsStore);
   protected readonly pullRequests = inject(PullRequestBoardStore);
   protected readonly actions = inject(WorkspaceActions);

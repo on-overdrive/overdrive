@@ -23,6 +23,7 @@ import { CloneRepositoryDialog } from '@features/projects/clone-repository-dialo
 import { DeleteTaskDialog } from '@features/task-view/delete-task-dialog';
 import { UpdateDialog } from '@features/updates/update-dialog';
 import { UpdateStore } from '@core/updates/update-store';
+import { BotEditorDialog } from '@features/bots/bot-editor-dialog';
 import { ProjectAvatarDialog } from '@features/projects/project-avatar-dialog';
 import { OnboardingDialog } from '@features/onboarding/onboarding-dialog';
 import { OnboardingStore } from '@features/onboarding/onboarding-store';
@@ -78,6 +79,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
     ContextMenu,
     DeleteTaskDialog,
     ProjectAvatarDialog,
+    BotEditorDialog,
     UpdateDialog,
     OnboardingDialog,
   ],

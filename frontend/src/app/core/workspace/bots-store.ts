@@ -1,0 +1,108 @@
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { TaskStatus } from '@backend/domain';
+import {
+  Service as BotsService,
+  type Bot,
+  type Conversation,
+  type Draft,
+} from '@backend/features/bots';
+import { inDesktopHost } from '@core/runtime/desktop-host';
+import type { BotMood } from '@shared/bot-avatar-parts';
+import { ProjectsStore } from './projects-store';
+import { TasksStore } from './tasks-store';
+
+/** The bots of the user, with the conversations they have. */
+@Injectable({ providedIn: 'root' })
+export class BotsStore {
+  private readonly tasks = inject(TasksStore);
+  private readonly projects = inject(ProjectsStore);
+
+  readonly bots = signal<Bot[]>([]);
+  readonly loaded = signal(false);
+  /** Whether the experiment of the bots is on, in the settings. */
+  readonly enabled = signal(false);
+  /** The hidden projects of the folders of the bots, left out of the projects. */
+  readonly projectIds = computed(() => new Set(this.bots().map((bot) => bot.projectId)));
+
+  constructor() {
+    void this.refresh();
+  }
+
+  async refresh(): Promise<void> {
+    if (!inDesktopHost()) {
+      return;
+    }
+    const [bots, enabled] = await Promise.all([BotsService.List(), BotsService.Enabled()]);
+    this.bots.set(bots ?? []);
+    this.enabled.set(enabled);
+    this.loaded.set(true);
+  }
+
+  async setEnabled(enabled: boolean): Promise<void> {
+    await BotsService.SetEnabled(enabled);
+    this.enabled.set(enabled);
+  }
+
+  find(botId: string): Bot | undefined {
+    return this.bots().find((bot) => bot.id === botId);
+  }
+
+  /** What the bot does, as its face shows it, from the agents of its conversations. */
+  moodOf(bot: Bot): BotMood {
+    const status = this.tasks.tasks().find((task) => task.id === bot.taskId)?.status;
+    switch (status) {
+      case TaskStatus.TaskStatusRunning:
+      case TaskStatus.TaskStatusCreating:
+        return 'working';
+      case TaskStatus.TaskStatusWaitingForInput:
+        return 'waiting';
+      case TaskStatus.TaskStatusFailed:
+        return 'error';
+      case TaskStatus.TaskStatusCompleted:
+        return 'idle';
+      default:
+        return 'sleeping';
+    }
+  }
+
+  async create(draft: Draft): Promise<Bot> {
+    const bot = await BotsService.Create(draft);
+    await Promise.all([this.refresh(), this.tasks.refresh(), this.projects.refresh()]);
+    return bot;
+  }
+
+  async update(botId: string, draft: Draft): Promise<Bot> {
+    const bot = await BotsService.Update(botId, draft);
+    await Promise.all([this.refresh(), this.tasks.refresh(), this.projects.refresh()]);
+    return bot;
+  }
+
+  soul(botId: string): Promise<string> {
+    return BotsService.Soul(botId);
+  }
+
+  async remove(botId: string): Promise<void> {
+    await BotsService.Delete(botId);
+    await Promise.all([this.refresh(), this.tasks.refresh(), this.projects.refresh()]);
+  }
+
+  async conversations(botId: string): Promise<Conversation[]> {
+    return (await BotsService.Conversations(botId)) ?? [];
+  }
+
+  renameConversation(botId: string, terminalId: string, title: string): Promise<void> {
+    return BotsService.RenameConversation(botId, terminalId, title);
+  }
+
+  deleteConversation(botId: string, terminalId: string): Promise<number> {
+    return BotsService.DeleteConversation(botId, terminalId);
+  }
+
+  startConversation(botId: string, prompt: string): Promise<string> {
+    return BotsService.StartConversation(botId, prompt);
+  }
+
+  resumeConversation(botId: string, sessionId: string): Promise<string> {
+    return BotsService.ResumeConversation(botId, sessionId);
+  }
+}

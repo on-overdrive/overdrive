@@ -1,5 +1,7 @@
 import { Injectable, inject } from '@angular/core';
+import { BotsStore } from '@core/workspace/bots-store';
 import { PanelsStore } from '@core/workspace/panels-store';
+import { SelectionStore } from '@core/workspace/selection-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { WorkspaceActions } from '@features/projects/workspace-actions';
 import { ScriptRunner } from '@features/scripts/script-runner';
@@ -21,6 +23,8 @@ export class NotificationTarget {
   private readonly tasks = inject(TasksStore);
   private readonly actions = inject(WorkspaceActions);
   private readonly scriptRunner = inject(ScriptRunner);
+  private readonly bots = inject(BotsStore);
+  private readonly selection = inject(SelectionStore);
 
   open(target: NotificationTargetReference): void {
     if (target.pullRequestUrl) {
@@ -29,6 +33,11 @@ export class NotificationTarget {
     }
     if (target.terminalId) {
       this.scriptRunner.showRun(target.taskId ?? '', target.terminalId, 'Script');
+      return;
+    }
+    const bot = this.bots.bots().find((candidate) => candidate.taskId === target.taskId);
+    if (bot) {
+      this.selection.selectBot(bot.id);
       return;
     }
     const task = this.tasks.tasks().find((candidate) => candidate.id === target.taskId);

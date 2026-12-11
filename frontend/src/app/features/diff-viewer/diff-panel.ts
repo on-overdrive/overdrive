@@ -1,8 +1,10 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { PanelsStore } from '@core/workspace/panels-store';
 import { ProjectsStore } from '@core/workspace/projects-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { WorktreeChangesStore } from '@core/workspace/worktree-changes-store';
+import { changeRows } from '@shared/diff/change-tree';
+import { ChangeTreePreference, toggledFolder } from '@shared/diff/change-tree-preference';
 import { DiffFile } from '@shared/diff/diff-file';
 import type { ImageLoader } from '@shared/diff/image-preview';
 import { EmptyState } from '@shared/empty-state';
@@ -29,13 +31,6 @@ const FILTER_ABOVE_FILE_COUNT = 8;
         <app-diff-summary [changes]="changes.againstBase()" />
       </div>
       <div class="actions">
-        @if (changes.againstBase().length > 0) {
-          <app-icon-button
-            [icon]="allExpanded() ? 'chevronRight' : 'chevronDown'"
-            [label]="allExpanded() ? 'Collapse all' : 'Expand all'"
-            (pressed)="toggleAll()"
-          />
-        }
         <app-icon-button icon="refresh" label="Refresh" (pressed)="changes.refresh()" />
         @if (changes.againstBase().length > 0) {
           <button type="button" class="button" (click)="panels.openReview()">
@@ -44,27 +39,90 @@ const FILTER_ABOVE_FILE_COUNT = 8;
         }
       </div>
     </header>
-    @if (changes.againstBase().length > filterThreshold) {
-      <input
-        class="text-input filter"
-        type="search"
-        [placeholder]="'Filter files' | t"
-        [attr.aria-label]="'Filter files' | t"
-        [value]="filter()"
-        (input)="filter.set($any($event.target).value)"
-      />
+    @if (changes.againstBase().length > 0) {
+      <div class="toolbar">
+        @if (changes.againstBase().length > filterThreshold) {
+          <input
+            class="text-input filter"
+            type="search"
+            [placeholder]="'Filter files' | t"
+            [attr.aria-label]="'Filter files' | t"
+            [value]="filter()"
+            (input)="filter.set($any($event.target).value)"
+          />
+        } @else {
+          <span class="spacer"></span>
+        }
+        <app-icon-button
+          [icon]="tree() ? 'listView' : 'treeView'"
+          [label]="tree() ? 'Show as a list' : 'Show as a tree'"
+          [active]="tree()"
+          (pressed)="toggleTree()"
+        />
+        @if (tree() && folderPaths().length > 0) {
+          <app-icon-button
+            [icon]="allFoldersCollapsed() ? 'folderOpen' : 'folder'"
+            [label]="allFoldersCollapsed() ? 'Expand all folders' : 'Collapse all folders'"
+            (pressed)="toggleAllFolders()"
+          />
+        }
+        <app-icon-button
+          [icon]="allExpanded() ? 'collapseAll' : 'expandAll'"
+          [label]="allExpanded() ? 'Collapse all' : 'Expand all'"
+          (pressed)="toggleAll()"
+        />
+      </div>
     }
     @if (changes.error()) {
       <p class="error">{{ changes.error() }}</p>
     }
     <div class="files">
-      @for (change of visibleChanges(); track change.path + ':' + generation()) {
-        <app-diff-file
-          [change]="change"
-          [startCollapsed]="!allExpanded()"
-          [imageLoader]="imageLoader"
-        />
-      } @empty {
+      @if (tree()) {
+        @for (
+          row of rows();
+          track row.kind === 'folder' ? 'folder:' + row.path : row.change.path + ':' + generation()
+        ) {
+          @if (row.kind === 'folder') {
+            <button
+              type="button"
+              class="folder"
+              [style.margin-left.px]="row.depth * 14"
+              [attr.aria-expanded]="!collapsedFolders().has(row.path)"
+              (click)="toggleFolder(row.path)"
+            >
+              <app-icon
+                [name]="collapsedFolders().has(row.path) ? 'chevronRight' : 'chevronDown'"
+                [size]="12"
+              />
+              <app-icon
+                [name]="collapsedFolders().has(row.path) ? 'folder' : 'folderOpen'"
+                [size]="14"
+              />
+              <span class="folder-name">{{ row.name }}</span>
+              <span class="folder-counts">
+                <span class="additions">+{{ row.additions }}</span>
+                <span class="deletions">−{{ row.deletions }}</span>
+              </span>
+            </button>
+          } @else {
+            <app-diff-file
+              [style.margin-left.px]="row.depth * 14"
+              [change]="row.change"
+              [startCollapsed]="!allExpanded()"
+              [imageLoader]="imageLoader"
+            />
+          }
+        }
+      } @else {
+        @for (change of visibleChanges(); track change.path + ':' + generation()) {
+          <app-diff-file
+            [change]="change"
+            [startCollapsed]="!allExpanded()"
+            [imageLoader]="imageLoader"
+          />
+        }
+      }
+      @if (visibleChanges().length === 0) {
         @if (filter()) {
           <p class="note">No file matches “{{ filter() }}”.</p>
         } @else {
@@ -97,8 +155,20 @@ export class DiffPanel {
     const task = this.tasks.selectedTask();
     return task ? (this.projects.find(task.projectId)?.baseBranch ?? '') : '';
   });
+  /**
+   * Whether the files open at first, chosen once per task from how many
+   * changed: a long review starts closed, and stays so as the agent adds
+   * files, rather than closing everything at once on the way.
+   */
+  private readonly expandedAtFirst = signal<boolean | undefined>(undefined);
   protected readonly allExpanded = computed(
-    () => this.expandedByUser() ?? this.changes.againstBase().length <= COLLAPSE_ABOVE_FILE_COUNT,
+    () => this.expandedByUser() ?? this.expandedAtFirst() ?? true,
+  );
+  private readonly treePreference = inject(ChangeTreePreference);
+  protected readonly tree = this.treePreference.tree;
+  protected readonly collapsedFolders = signal<ReadonlySet<string>>(new Set());
+  protected readonly rows = computed(() =>
+    changeRows(this.visibleChanges(), this.filter() ? new Set() : this.collapsedFolders()),
   );
   protected readonly visibleChanges = computed(() => {
     const filter = this.filter().trim().toLowerCase();
@@ -107,6 +177,46 @@ export class DiffPanel {
       ? changes.filter((change) => change.path.toLowerCase().includes(filter))
       : changes;
   });
+
+  constructor() {
+    let taskId: string | undefined;
+    effect(() => {
+      const task = this.tasks.selectedTask();
+      const count = this.changes.againstBase().length;
+      if (task?.id !== taskId) {
+        taskId = task?.id;
+        this.expandedAtFirst.set(undefined);
+        this.expandedByUser.set(undefined);
+        this.collapsedFolders.set(new Set());
+      }
+      if (this.expandedAtFirst() === undefined && count > 0) {
+        this.expandedAtFirst.set(count <= COLLAPSE_ABOVE_FILE_COUNT);
+      }
+    });
+  }
+
+  /** Every folder of the tree, open or not. */
+  protected readonly folderPaths = computed(() =>
+    changeRows(this.visibleChanges(), new Set()).flatMap((row) =>
+      row.kind === 'folder' ? [row.path] : [],
+    ),
+  );
+  protected readonly allFoldersCollapsed = computed(() => {
+    const collapsed = this.collapsedFolders();
+    return this.folderPaths().every((path) => collapsed.has(path));
+  });
+
+  protected toggleAllFolders(): void {
+    this.collapsedFolders.set(this.allFoldersCollapsed() ? new Set() : new Set(this.folderPaths()));
+  }
+
+  protected toggleTree(): void {
+    this.treePreference.toggle();
+  }
+
+  protected toggleFolder(path: string): void {
+    this.collapsedFolders.set(toggledFolder(this.collapsedFolders(), path));
+  }
 
   protected toggleAll(): void {
     this.expandedByUser.set(!this.allExpanded());

@@ -56,6 +56,10 @@ var definitions = []definition{
 	{"ssh", "forward", (*commands).forwardOverSSH},
 	{"ssh", "tunnels", (*commands).listSSHTunnels},
 	{"ssh", "close-tunnel", (*commands).closeSSHTunnel},
+	{"bot", "list", (*commands).listBots},
+	{"bot", "send", (*commands).sendToBot},
+	{"bot", "react", (*commands).reactAsBot},
+	{"bot", "tell", (*commands).tellAsBot},
 }
 
 // usageError is a command typed wrong.
@@ -99,13 +103,17 @@ func (operation *commands) run(operationContext context.Context, invocation Invo
 	}
 	flags := flag.NewFlagSet(group+" "+action, flag.ContinueOnError)
 	flags.SetOutput(io.Discard)
-	return definitions[position].run(operation, &call{
+	result, err := definitions[position].run(operation, &call{
 		operationContext: operationContext,
 		invocation:       invocation,
 		name:             flags.Name(),
 		flags:            flags,
 		remaining:        invocation.Arguments[2:],
 	})
+	if operation.ports.Activity != nil {
+		operation.ports.Activity.Observe(invocation, result, err)
+	}
+	return result, err
 }
 
 // parse reads the declared flags, which may come before or after the

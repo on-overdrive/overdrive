@@ -28,7 +28,9 @@ type Invocation struct {
 	Arguments        []string `json:"arguments"`
 	WorkingDirectory string   `json:"workingDirectory"`
 	// TaskID is the task of the agent running the command, empty outside one.
-	TaskID        string `json:"taskId"`
+	TaskID string `json:"taskId"`
+	// AgentID is the terminal of that agent, empty outside one.
+	AgentID       string `json:"agentId"`
 	StandardInput string `json:"standardInput"`
 }
 

@@ -1,11 +1,16 @@
 <header>
   <app-segmented-control
-    [options]="viewOptions"
+    [options]="viewOptions()"
     [value]="view()"
+    [compact]="true"
     (valueChange)="changeView($event)"
   />
   <div class="header-actions">
-    <app-icon-button icon="plus" label="Add a project" (pressed)="openAddMenu($event)" />
+    <app-icon-button
+      icon="plus"
+      [label]="view() === 'bots' ? 'New bot' : 'Add a project'"
+      (pressed)="add($event)"
+    />
     <app-icon-button
       icon="sidebar"
       label="Collapse the sidebar"
@@ -15,6 +20,8 @@
 </header>
 @if (view() === 'branches') {
   <app-branch-groups-view class="projects" />
+} @else if (view() === 'bots') {
+  <app-bot-list class="projects" />
 } @else {
   @if (projects.visible().length > 0) {
     <app-project-filter-bar />

@@ -151,6 +151,45 @@ type Ports struct {
 	Schedules Schedules
 	Hooks     Hooks
 	SSH       SSHConnections
+	Bots      Bots
+	// Activity, optional, learns of the commands run.
+	Activity ActivityObserver
+}
+
+// ActivityObserver learns of every command run, such as to keep what each
+// bot did.
+type ActivityObserver interface {
+	Observe(invocation Invocation, result any, failure error)
+}
+
+// Bot is a bot an agent can write to.
+type Bot struct {
+	Name  string `json:"name"`
+	Agent string `json:"agent"`
+}
+
+// BotConversation is the conversation a message opened with a bot.
+type BotConversation struct {
+	Bot        string `json:"bot"`
+	TerminalID string `json:"terminalId"`
+}
+
+// Bots lists the bots and opens conversations with them.
+type Bots interface {
+	List() ([]Bot, error)
+	// ProjectOf returns the project of the folder of a bot, which a schedule
+	// targets to wake the bot.
+	ProjectOf(name string) (string, error)
+	// Send opens a conversation with a bot, starting from the message, sent
+	// from the agent of a task, empty outside one.
+	Send(fromTaskID string, name string, message string) (BotConversation, error)
+	// React makes a bot, the one of the task when name is empty, react to an
+	// event with the prompt, or no longer react to it when the prompt is
+	// empty. It returns the reactions of the bot.
+	React(fromTaskID string, name string, event string, prompt string) (any, error)
+	// Tell shows the user a message from the bot of the task, sent from the
+	// conversation of the agent.
+	Tell(fromTaskID string, agentID string, message string) error
 }
 
 // SSHConnection is a connection an agent can ask to use.

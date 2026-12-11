@@ -20,12 +20,16 @@ export interface SegmentOption<Value extends string> {
           type="button"
           role="radio"
           [attr.aria-checked]="option.value === value()"
+          [attr.aria-label]="option.label | t"
+          [title]="compact() && option.value !== value() ? (option.label | t) : ''"
           (click)="value.set(option.value)"
         >
           @if (option.icon) {
             <app-icon [name]="option.icon" [size]="14" />
           }
-          {{ option.label | t }}
+          @if (!compact() || !option.icon || option.value === value()) {
+            {{ option.label | t }}
+          }
         </button>
       }
     </div>
@@ -61,4 +65,6 @@ export interface SegmentOption<Value extends string> {
 export class SegmentedControl<Value extends string> {
   readonly options = input.required<SegmentOption<Value>[]>();
   readonly value = model.required<Value>();
+  /** Only the chosen option shows its label; the others show their icon. */
+  readonly compact = input(false);
 }

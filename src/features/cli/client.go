@@ -15,6 +15,9 @@ import (
 
 const taskIDVariable = "OVERDRIVE_TASK_ID"
 
+// agentIDVariable names the terminal of the agent running the command.
+const agentIDVariable = "OVERDRIVE_AGENT_ID"
+
 // Streams are the standard streams of the command line.
 type Streams struct {
 	Input  io.Reader
@@ -70,7 +73,7 @@ func send(ctx context.Context, arguments []string, connectionFile string, standa
 		return answer, notRunning
 	}
 
-	invocation := Invocation{Arguments: arguments, TaskID: os.Getenv(taskIDVariable)}
+	invocation := Invocation{Arguments: arguments, TaskID: os.Getenv(taskIDVariable), AgentID: os.Getenv(agentIDVariable)}
 	invocation.WorkingDirectory, _ = os.Getwd()
 	if readsStandardInput(arguments) && standardInput != nil {
 		content, err := io.ReadAll(io.LimitReader(standardInput, maximumRequestSize))
