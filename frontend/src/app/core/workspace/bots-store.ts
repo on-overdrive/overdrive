@@ -81,6 +81,10 @@ export class BotsStore {
     return (await BotsService.Conversations(botId)) ?? [];
   }
 
+  deleteConversation(botId: string, terminalId: string): Promise<number> {
+    return BotsService.DeleteConversation(botId, terminalId);
+  }
+
   startConversation(botId: string, prompt: string): Promise<string> {
     return BotsService.StartConversation(botId, prompt);
   }

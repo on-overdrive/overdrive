@@ -37,6 +37,10 @@ const LOOKS: Record<string, ActivityLook> = {
   'bot send': { icon: 'comment', label: 'Wrote to a bot' },
   'message received': { icon: 'comment', label: 'Received a message' },
   'woken by a schedule': { icon: 'clock', label: 'Woken by a scheduled task' },
+  'bot react': { icon: 'bell', label: 'Changed what it reacts to' },
+  'reacted to overdrive-started': { icon: 'play', label: 'Reacted to Overdrive opening' },
+  'reacted to computer-woke': { icon: 'sun', label: 'Reacted to the computer waking' },
+  'conversation deleted': { icon: 'trash', label: 'A conversation was deleted' },
 };
 
 /**
@@ -75,7 +79,6 @@ const LOOKS: Record<string, ActivityLook> = {
       display: flex;
       flex-direction: column;
       min-height: 0;
-      border-left: 1px solid var(--color-border);
     }
     h2 {
       margin: 0;

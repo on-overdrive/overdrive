@@ -1,6 +1,7 @@
 import { Component, DestroyRef, computed, effect, inject, signal, untracked } from '@angular/core';
 import type { AgentStatusChangedEvent } from '@backend/domain';
 import type { Bot, Conversation } from '@backend/features/bots';
+import { ConfirmationStore } from '@core/dialogs/confirmation-store';
 import { ToastStore } from '@core/notifications/toast-store';
 import { onRuntimeEvent } from '@core/runtime/runtime-events';
 import { AgentsStore } from '@core/workspace/agents-store';
@@ -15,6 +16,7 @@ import { I18nStore } from '@shared/i18n/i18n-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { timeSince } from '@shared/time-since';
 import { BotActivity } from './bot-activity';
+import { BotReactions } from './bot-reactions';
 import { MOOD_LABELS } from './bot-list';
 
 /** How often the conversations are read again while the bot shows. */
@@ -26,7 +28,16 @@ const REFRESH_MILLISECONDS = 4000;
  */
 @Component({
   selector: 'app-bot-view',
-  imports: [TranslatePipe, BotAvatar, ChatView, BotActivity, EmptyState, Icon, IconButton],
+  imports: [
+    TranslatePipe,
+    BotAvatar,
+    ChatView,
+    BotActivity,
+    BotReactions,
+    EmptyState,
+    Icon,
+    IconButton,
+  ],
   template: `
     @if (bot(); as bot) {
       <header>
@@ -60,16 +71,27 @@ const REFRESH_MILLISECONDS = 4000;
             <app-icon name="plus" [size]="12" />{{ 'New conversation' | t }}
           </button>
           @for (conversation of conversations(); track conversation.sessionId) {
-            <button
-              type="button"
+            <div
               class="conversation"
               [class.selected]="selectedTerminalId() === conversation.terminalId"
-              (click)="selectedTerminalId.set(conversation.terminalId)"
             >
-              <span class="state" [class.running]="conversation.running"></span>
-              <span class="when">{{ when(conversation) }}</span>
-              <span class="label">{{ (conversation.running ? 'Open' : 'Ended') | t }}</span>
-            </button>
+              <button
+                type="button"
+                class="pick"
+                (click)="selectedTerminalId.set(conversation.terminalId)"
+              >
+                <span class="state" [class.running]="conversation.running"></span>
+                <span class="when">{{ when(conversation) }}</span>
+                <span class="label">{{ (conversation.running ? 'Open' : 'Ended') | t }}</span>
+              </button>
+              <app-icon-button
+                class="delete"
+                icon="trash"
+                label="Delete the conversation"
+                [size]="12"
+                (pressed)="remove(bot, conversation)"
+              />
+            </div>
           }
         </nav>
         <section class="conversation-pane">
@@ -130,7 +152,10 @@ const REFRESH_MILLISECONDS = 4000;
             </div>
           }
         </section>
-        <app-bot-activity [botId]="bot.id" />
+        <aside class="side">
+          <app-bot-reactions [botId]="bot.id" />
+          <app-bot-activity class="activity" [botId]="bot.id" />
+        </aside>
       </div>
     }
   `,
@@ -193,15 +218,38 @@ const REFRESH_MILLISECONDS = 4000;
     .conversation {
       display: flex;
       align-items: center;
+      border-radius: var(--radius-md);
+    }
+    .pick {
+      display: flex;
+      flex: 1;
+      align-items: center;
       gap: var(--space-3);
+      min-width: 0;
       padding: var(--space-3) var(--space-4);
       border: none;
-      border-radius: var(--radius-md);
       background: none;
       color: var(--color-text);
       font-size: var(--text-sm);
       text-align: left;
       cursor: pointer;
+    }
+    .delete {
+      margin-right: var(--space-2);
+      opacity: 0;
+    }
+    .conversation:hover .delete,
+    .delete:focus-within {
+      opacity: 1;
+    }
+    .side {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      border-left: 1px solid var(--color-border);
+    }
+    .activity {
+      flex: 1;
     }
     .conversation:hover {
       background: var(--color-hover);
@@ -273,6 +321,7 @@ export class BotView {
   protected readonly agents = inject(AgentsStore);
   protected readonly i18n = inject(I18nStore);
   private readonly toasts = inject(ToastStore);
+  private readonly confirmations = inject(ConfirmationStore);
 
   protected readonly bot = computed(() => this.store.find(this.selection.botId()));
   protected readonly conversations = signal<Conversation[]>([]);
@@ -346,6 +395,30 @@ export class BotView {
       this.toasts.showFailure(error);
     } finally {
       this.starting.set(false);
+    }
+  }
+
+  /** Deletes a conversation, with the scheduled tasks the bot made in it, once confirmed. */
+  protected async remove(bot: Bot, conversation: Conversation): Promise<void> {
+    const confirmed = await this.confirmations.ask({
+      title: this.i18n.t('Delete this conversation?'),
+      message: this.i18n.t(
+        'Its agent stops, and the scheduled tasks the bot created in it go away too. Its other actions stay.',
+      ),
+      confirmLabel: 'Delete',
+      tone: 'danger',
+    });
+    if (!confirmed) {
+      return;
+    }
+    try {
+      await this.store.deleteConversation(bot.id, conversation.terminalId);
+      if (this.selectedTerminalId() === conversation.terminalId) {
+        this.selectedTerminalId.set('');
+      }
+      await this.load(bot.id, false);
+    } catch (error) {
+      this.toasts.showFailure(error);
     }
   }
 
