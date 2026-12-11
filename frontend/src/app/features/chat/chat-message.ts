@@ -67,16 +67,18 @@ import { extractPastedImages } from './pasted-images';
           @for (part of message().parts ?? []; track $index) {
             @switch (part.kind) {
               @case ('tool') {
-                @if (part.tool; as tool) {
-                  <app-chat-tool-call [tool]="tool" />
+                @if (part.tool && !simple()) {
+                  <app-chat-tool-call [tool]="part.tool" />
                 }
               }
               @case ('thinking') {
-                <button type="button" class="thinking" (click)="toggleThinking($index)">
-                  {{ (thinkingOpen().has($index) ? 'Hide the reasoning' : 'Reasoning') | t }}
-                </button>
-                @if (thinkingOpen().has($index)) {
-                  <app-markdown-text class="thought" [text]="part.text" />
+                @if (!simple()) {
+                  <button type="button" class="thinking" (click)="toggleThinking($index)">
+                    {{ (thinkingOpen().has($index) ? 'Hide the reasoning' : 'Reasoning') | t }}
+                  </button>
+                  @if (thinkingOpen().has($index)) {
+                    <app-markdown-text class="thought" [text]="part.text" />
+                  }
                 }
               }
               @default {
@@ -193,6 +195,8 @@ export class ChatMessage {
   readonly taskId = input('');
   readonly terminalId = input('');
   readonly message = input.required<Message>();
+  /** Only the words of the agent show, not its tools nor its reasoning. */
+  readonly simple = input(false);
   protected readonly thinkingOpen = signal<ReadonlySet<number>>(new Set());
   protected readonly text = computed(() =>
     (this.message().parts ?? [])

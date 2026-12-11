@@ -94,6 +94,7 @@ const REFRESH_MILLISECONDS = 4000;
                 [running]="conversation.running"
                 [provider]="bot.providerIdentifier"
                 [worktreePath]="bot.folder"
+                [simple]="true"
               />
             }
           } @else {

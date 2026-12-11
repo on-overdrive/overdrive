@@ -48,6 +48,14 @@ const PENDING_LIFETIME_MILLISECONDS = 30_000;
 /** How long the chat shows the agent at work after a message, before its status says so. */
 const EXPECTED_WORK_MILLISECONDS = 10_000;
 
+/** Tells whether a message holds words, rather than only tools and reasoning. */
+function saysSomething(message: Message): boolean {
+  return (
+    message.role !== 'assistant' ||
+    (message.parts ?? []).some((part) => part.kind === 'text' && part.text.trim() !== '')
+  );
+}
+
 /** The notice the transcript holds once the agent compacted its conversation. */
 const COMPACTED_NOTICE = 'Conversation compacted';
 
@@ -83,7 +91,12 @@ function compactionEnded(previous: readonly Message[], messages: readonly Messag
         <p class="note">{{ 'Older messages are in the terminal.' | t }}</p>
       }
       @for (message of shownMessages(); track message.id + $index) {
-        <app-chat-message [message]="message" [taskId]="taskId()" [terminalId]="terminalId()" />
+        <app-chat-message
+          [message]="message"
+          [taskId]="taskId()"
+          [terminalId]="terminalId()"
+          [simple]="simple()"
+        />
       } @empty {
         <p class="note empty">
           {{ (loaded() ? 'Write to the agent below to start.' : 'Reading the conversation…') | t }}
@@ -247,6 +260,8 @@ export class ChatView {
   readonly running = input(false);
   readonly provider = input('');
   readonly worktreePath = input('');
+  /** Shows only what the user and the agent say, without the tools and the reasoning. */
+  readonly simple = input(false);
   /** Asks to show the terminal, where the agent waits for an answer. */
   readonly terminalRequested = output();
   /** Tells that this agent's transcript cannot be read as a chat. */
@@ -280,7 +295,7 @@ export class ChatView {
   /** The messages sent that the transcript does not hold yet. */
   private readonly pending = signal<PendingMessage[]>([]);
   protected readonly shownMessages = computed(() => [
-    ...this.messages(),
+    ...(this.simple() ? this.messages().filter(saysSomething) : this.messages()),
     ...this.pending().map(pendingAsMessage),
   ]);
   /** A message was just sent: the agent is shown at work before its status tells. */
