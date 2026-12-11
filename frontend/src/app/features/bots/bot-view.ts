@@ -7,43 +7,26 @@ import { AgentsStore } from '@core/workspace/agents-store';
 import { BotsStore } from '@core/workspace/bots-store';
 import { SelectionStore } from '@core/workspace/selection-store';
 import { ChatView } from '@features/chat/chat-view';
-import { TerminalView } from '@features/terminal/terminal-view';
 import { BotAvatar } from '@shared/bot-avatar';
 import { EmptyState } from '@shared/empty-state';
 import { Icon } from '@shared/icon';
 import { IconButton } from '@shared/icon-button';
-import { SegmentedControl, type SegmentOption } from '@shared/segmented-control';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { timeSince } from '@shared/time-since';
+import { BotActivity } from './bot-activity';
 import { MOOD_LABELS } from './bot-list';
 
 /** How often the conversations are read again while the bot shows. */
 const REFRESH_MILLISECONDS = 4000;
 
-type Surface = 'chat' | 'terminal';
-
-const SURFACE_OPTIONS: SegmentOption<Surface>[] = [
-  { value: 'chat', label: 'Chat', icon: 'comment' },
-  { value: 'terminal', label: 'Terminal', icon: 'terminal' },
-];
-
 /**
  * A bot on screen: its face and name, its conversations on the left, the
- * chosen one on the right, as a chat or in its terminal.
+ * chosen one in the middle as a chat, and what it did on the right.
  */
 @Component({
   selector: 'app-bot-view',
-  imports: [
-    TranslatePipe,
-    BotAvatar,
-    ChatView,
-    TerminalView,
-    EmptyState,
-    Icon,
-    IconButton,
-    SegmentedControl,
-  ],
+  imports: [TranslatePipe, BotAvatar, ChatView, BotActivity, EmptyState, Icon, IconButton],
   template: `
     @if (bot(); as bot) {
       <header>
@@ -60,13 +43,6 @@ const SURFACE_OPTIONS: SegmentOption<Surface>[] = [
           </span>
         </div>
         <span class="spacer"></span>
-        @if (selected(); as conversation) {
-          <app-segmented-control
-            [options]="surfaces"
-            [value]="surface()"
-            (valueChange)="surface.set($event)"
-          />
-        }
         <app-icon-button
           icon="edit"
           label="Edit the bot"
@@ -111,22 +87,14 @@ const SURFACE_OPTIONS: SegmentOption<Surface>[] = [
                 </button>
               </div>
             }
-            @if (surface() === 'terminal' && conversation.running) {
-              @for (terminalId of [conversation.terminalId]; track terminalId) {
-                <app-terminal-view class="terminal" [terminalId]="terminalId" [focused]="true" />
-              }
-            } @else {
-              @for (terminalId of [conversation.terminalId]; track terminalId) {
-                <app-chat-view
-                  [taskId]="bot.taskId"
-                  [terminalId]="terminalId"
-                  [running]="conversation.running"
-                  [provider]="bot.providerIdentifier"
-                  [worktreePath]="bot.folder"
-                  (terminalRequested)="surface.set('terminal')"
-                  (unsupported)="surface.set('terminal')"
-                />
-              }
+            @for (terminalId of [conversation.terminalId]; track terminalId) {
+              <app-chat-view
+                [taskId]="bot.taskId"
+                [terminalId]="terminalId"
+                [running]="conversation.running"
+                [provider]="bot.providerIdentifier"
+                [worktreePath]="bot.folder"
+              />
             }
           } @else {
             <div class="start">
@@ -161,6 +129,7 @@ const SURFACE_OPTIONS: SegmentOption<Surface>[] = [
             </div>
           }
         </section>
+        <app-bot-activity [botId]="bot.id" />
       </div>
     }
   `,
@@ -202,7 +171,7 @@ const SURFACE_OPTIONS: SegmentOption<Surface>[] = [
     .body {
       display: grid;
       flex: 1;
-      grid-template-columns: 220px minmax(0, 1fr);
+      grid-template-columns: 220px minmax(0, 1fr) 300px;
       min-height: 0;
     }
     .conversations {
@@ -263,8 +232,7 @@ const SURFACE_OPTIONS: SegmentOption<Surface>[] = [
       min-width: 0;
       min-height: 0;
     }
-    .conversation-pane > app-chat-view,
-    .conversation-pane > .terminal {
+    .conversation-pane > app-chat-view {
       flex: 1;
       min-height: 0;
     }
@@ -305,7 +273,6 @@ export class BotView {
   protected readonly i18n = inject(I18nStore);
   private readonly toasts = inject(ToastStore);
 
-  protected readonly surfaces = SURFACE_OPTIONS;
   protected readonly bot = computed(() => this.store.find(this.selection.botId()));
   protected readonly conversations = signal<Conversation[]>([]);
   protected readonly selectedTerminalId = signal('');
@@ -314,7 +281,6 @@ export class BotView {
       (conversation) => conversation.terminalId === this.selectedTerminalId(),
     ),
   );
-  protected readonly surface = signal<Surface>('chat');
   protected readonly draft = signal('');
   protected readonly starting = signal(false);
 
@@ -325,7 +291,6 @@ export class BotView {
       untracked(() => {
         this.conversations.set([]);
         this.selectedTerminalId.set('');
-        this.surface.set('chat');
         this.draft.set('');
         void this.load(botId, true);
       });
@@ -363,7 +328,6 @@ export class BotView {
       this.draft.set('');
       await this.load(bot.id, false);
       this.selectedTerminalId.set(terminalId);
-      this.surface.set('chat');
     } catch (error) {
       this.toasts.showFailure(error);
     } finally {
