@@ -47,6 +47,7 @@ const ICON_GLYPHS = {
   edit: '\u{e3b4}', // pencil-simple
   external: '\u{e5de}', // arrow-square-out
   agent: '\u{e762}', // robot
+  bot: '\u{e436}', // smiley
   share: '\u{e408}', // share-network
   sidebar: '\u{ec24}', // sidebar-simple
   gauge: '\u{e628}', // gauge

@@ -46,15 +46,20 @@ export const MOOD_LABELS: Record<BotMood, string> = {
     } @empty {
       @if (store.loaded()) {
         <app-empty-state
-          icon="agent"
+          icon="bot"
           title="No bot yet"
           description="A bot is an agent with a personality and a memory of its own. Talk to it, let it plan tasks, reach your servers and work with other bots."
-        />
+        >
+          <button
+            type="button"
+            class="button primary small"
+            (click)="selection.botIdForEditing.set('')"
+          >
+            <app-icon name="plus" [size]="12" />{{ 'New bot' | t }}
+          </button>
+        </app-empty-state>
       }
     }
-    <button type="button" class="button small new" (click)="selection.botIdForEditing.set('')">
-      <app-icon name="plus" [size]="12" />{{ 'New bot' | t }}
-    </button>
   `,
   styles: `
     :host {
@@ -102,12 +107,10 @@ export const MOOD_LABELS: Record<BotMood, string> = {
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-    .new {
+    app-empty-state .button {
       display: inline-flex;
       align-items: center;
-      align-self: flex-start;
       gap: var(--space-2);
-      margin: var(--space-4) var(--space-4) 0;
     }
   `,
 })

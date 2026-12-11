@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { ContextMenuStore } from '@core/dialogs/context-menu-store';
 import { PanelsStore } from '@core/workspace/panels-store';
+import { SelectionStore } from '@core/workspace/selection-store';
 import { ProjectsStore } from '@core/workspace/projects-store';
 import { BranchGroupsView } from '@features/branch-groups/branch-groups-view';
 import { BotList } from '@features/bots/bot-list';
@@ -19,7 +20,7 @@ type SidebarView = 'projects' | 'branches' | 'bots';
 const VIEW_OPTIONS: SegmentOption<SidebarView>[] = [
   { value: 'projects', label: 'Projects', icon: 'folder' },
   { value: 'branches', label: 'Branches', icon: 'branch' },
-  { value: 'bots', label: 'Bots', icon: 'agent' },
+  { value: 'bots', label: 'Bots', icon: 'bot' },
 ];
 const VIEW_STORAGE_KEY = 'overdrive.sidebar-view';
 
@@ -49,8 +50,18 @@ export class Sidebar {
   protected readonly filters = inject(ProjectFilterStore);
   protected readonly actions = inject(WorkspaceActions);
   private readonly contextMenu = inject(ContextMenuStore);
+  private readonly selection = inject(SelectionStore);
   protected readonly viewOptions = VIEW_OPTIONS;
   protected readonly view = signal<SidebarView>(readView());
+
+  /** The plus of the header adds what the view lists: a project, or a bot. */
+  protected add(event: MouseEvent): void {
+    if (this.view() === 'bots') {
+      this.selection.botIdForEditing.set('');
+      return;
+    }
+    this.openAddMenu(event);
+  }
 
   protected openAddMenu(event: MouseEvent): void {
     this.contextMenu.openBelow(event, this.actions.addProjectItems());
