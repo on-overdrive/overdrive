@@ -1,6 +1,6 @@
 import { Component, DestroyRef, effect, inject, input, signal } from '@angular/core';
 import type { BotActivityEvent } from '@backend/domain';
-import { Service as BotsService, type Activity } from '@backend/features/bots';
+import { Service as BotsService, type Activity, type Usage } from '@backend/features/bots';
 import { onRuntimeEvent } from '@core/runtime/runtime-events';
 import { Icon, type IconName } from '@shared/icon';
 import { I18nStore } from '@shared/i18n/i18n-store';
@@ -51,7 +51,24 @@ const LOOKS: Record<string, ActivityLook> = {
   selector: 'app-bot-activity',
   imports: [Icon, TranslatePipe],
   template: `
-    <h2>{{ 'Activity' | t }}</h2>
+    @if (usage(); as usage) {
+      @if (usage.supported) {
+        <div class="usage">
+          <div class="figure">
+            <span class="value">{{ compact(usage.week.total) }}</span>
+            <span class="caption">{{ 'Tokens these 7 days' | t }}</span>
+          </div>
+          <div class="figure">
+            <span class="value">{{ compact(usage.all.total) }}</span>
+            <span class="caption">{{ 'Tokens in all' | t }}</span>
+          </div>
+          <div class="figure">
+            <span class="value">{{ money(usage.all.cost) }}</span>
+            <span class="caption">{{ 'At the API prices' | t }}</span>
+          </div>
+        </div>
+      }
+    }
     <ol>
       @for (activity of activities(); track $index) {
         <li [class.failed]="activity.failed" [title]="tooltip(activity)">
@@ -70,16 +87,34 @@ const LOOKS: Record<string, ActivityLook> = {
       flex-direction: column;
       min-height: 0;
     }
-    h2 {
-      margin: 0;
-      padding: var(--space-5) var(--space-5) var(--space-2);
+    .usage {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-3);
+      margin-bottom: var(--space-5);
+    }
+    .figure {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+      padding: var(--space-4);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+    }
+    .value {
+      color: var(--color-text-strong);
+      font-size: var(--text-lg);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .caption {
       color: var(--color-text-subtle);
       font-size: var(--text-xs);
-      font-weight: 600;
     }
     ol {
+      max-height: 340px;
       margin: 0;
-      padding: 0 var(--space-3) var(--space-4);
+      padding: 0;
       overflow-y: auto;
       list-style: none;
     }
@@ -123,6 +158,7 @@ export class BotActivity {
   readonly botId = input.required<string>();
   private readonly i18n = inject(I18nStore);
   protected readonly activities = signal<Activity[]>([]);
+  protected readonly usage = signal<Usage | undefined>(undefined);
 
   constructor() {
     effect(() => {
@@ -145,15 +181,34 @@ export class BotActivity {
     return [activity.detail, activity.error].filter(Boolean).join('\n\n');
   }
 
+  protected compact(tokens: number): string {
+    return new Intl.NumberFormat(this.i18n.language(), {
+      notation: 'compact',
+      maximumFractionDigits: 1,
+    }).format(tokens);
+  }
+
+  protected money(dollars: number): string {
+    return new Intl.NumberFormat(this.i18n.language(), {
+      style: 'currency',
+      currency: 'USD',
+      maximumFractionDigits: dollars < 10 ? 2 : 0,
+    }).format(dollars);
+  }
+
   protected when(activity: Activity): string {
     return timeSince(activity.at, this.i18n.language());
   }
 
   private async load(botId: string): Promise<void> {
     try {
-      const activities = (await BotsService.Activity(botId)) ?? [];
+      const [activities, usage] = await Promise.all([
+        BotsService.Activity(botId),
+        BotsService.Usage(botId),
+      ]);
       if (botId === this.botId()) {
-        this.activities.set(activities);
+        this.activities.set(activities ?? []);
+        this.usage.set(usage);
       }
     } catch {
       // The activity shows again at the next change.

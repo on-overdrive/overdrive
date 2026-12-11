@@ -1265,7 +1265,6 @@ export const ARABIC: Record<string, string> = {
   'A bot is an agent with a personality and a memory of its own. Talk to it, let it plan tasks, reach your servers and work with other bots.':
     'الروبوت وكيل له شخصيته وذاكرته الخاصة. تحدث إليه، ودعه يخطط للمهام ويصل إلى خوادمك ويعمل مع روبوتات أخرى.',
   'New bot': 'روبوت جديد',
-  'Edit the bot': 'تعديل الروبوت',
   'Another face': 'وجه آخر',
   Shape: 'الشكل',
   Eyes: 'العينان',
@@ -1316,7 +1315,6 @@ export const ARABIC: Record<string, string> = {
   'Ran {action}': 'شغّل {action}',
   'It failed': 'فشل',
   'What the bot does in Overdrive shows here.': 'ما يفعله الروبوت في Overdrive يظهر هنا.',
-  Reactions: 'ردود الفعل',
   'When Overdrive opens': 'عند فتح Overdrive',
   'When the computer wakes': 'عند استيقاظ الحاسوب',
   Event: 'الحدث',
@@ -1328,14 +1326,19 @@ export const ARABIC: Record<string, string> = {
   'Delete this conversation?': 'حذف هذه المحادثة؟',
   'Its agent stops, and the scheduled tasks the bot created in it go away too. Its other actions stay.':
     'يتوقف وكيلها، وتُحذف أيضًا المهام المجدولة التي أنشأها الروبوت فيها. تبقى إجراءاته الأخرى.',
-  'Ask the bot to react when Overdrive opens or the computer wakes.':
-    'اطلب من الروبوت أن يتفاعل عند فتح Overdrive أو استيقاظ الحاسوب.',
   '{name} is working…': '{name} يعمل…',
-  'Hide the activity': 'إخفاء النشاط',
-  'Show the activity': 'إظهار النشاط',
   'Agents with a personality and a memory, that you talk to, that plan tasks and react when Overdrive opens or the computer wakes.':
     'وكلاء لهم شخصية وذاكرة، تتحدث إليهم، يخططون للمهام ويتفاعلون عند فتح Overdrive أو استيقاظ الحاسوب.',
   'Message {name}': 'راسل {name}',
   'Rename the conversation': 'إعادة تسمية المحادثة',
   'Name of the conversation': 'اسم المحادثة',
+  'Bot settings': 'إعدادات الروبوت',
+  Profile: 'الملف',
+  Triggers: 'المشغلات',
+  'Nothing wakes the bot on its own yet.': 'لا شيء يوقظ الروبوت من تلقاء نفسه بعد.',
+  'Ask the bot in a conversation to plan a task or to react when Overdrive opens or the computer wakes.':
+    'اطلب من الروبوت في محادثة أن يخطط لمهمة أو أن يتفاعل عند فتح Overdrive أو استيقاظ الحاسوب.',
+  'Tokens these 7 days': 'الرموز خلال 7 أيام',
+  'Tokens in all': 'إجمالي الرموز',
+  'At the API prices': 'بأسعار الواجهة البرمجية',
 };

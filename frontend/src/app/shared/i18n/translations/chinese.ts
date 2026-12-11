@@ -1245,7 +1245,6 @@ export const CHINESE: Record<string, string> = {
   'A bot is an agent with a personality and a memory of its own. Talk to it, let it plan tasks, reach your servers and work with other bots.':
     '机器人是拥有自己个性和记忆的代理。与它对话，让它规划任务、访问你的服务器并与其他机器人协作。',
   'New bot': '新建机器人',
-  'Edit the bot': '编辑机器人',
   'Another face': '换一张脸',
   Shape: '形状',
   Eyes: '眼睛',
@@ -1296,7 +1295,6 @@ export const CHINESE: Record<string, string> = {
   'Ran {action}': '运行了 {action}',
   'It failed': '失败',
   'What the bot does in Overdrive shows here.': '机器人在 Overdrive 中的操作会显示在这里。',
-  Reactions: '反应',
   'When Overdrive opens': 'Overdrive 打开时',
   'When the computer wakes': '电脑唤醒时',
   Event: '事件',
@@ -1308,14 +1306,19 @@ export const CHINESE: Record<string, string> = {
   'Delete this conversation?': '删除此对话？',
   'Its agent stops, and the scheduled tasks the bot created in it go away too. Its other actions stay.':
     '其代理将停止，机器人在其中创建的定时任务也会被删除。其他操作保留。',
-  'Ask the bot to react when Overdrive opens or the computer wakes.':
-    '让机器人在 Overdrive 打开或电脑唤醒时作出反应。',
   '{name} is working…': '{name} 正在工作…',
-  'Hide the activity': '隐藏活动',
-  'Show the activity': '显示活动',
   'Agents with a personality and a memory, that you talk to, that plan tasks and react when Overdrive opens or the computer wakes.':
     '有个性和记忆的代理，你可以与之交谈，它们会计划任务，并在 Overdrive 打开或电脑唤醒时作出反应。',
   'Message {name}': '给 {name} 发消息',
   'Rename the conversation': '重命名对话',
   'Name of the conversation': '对话名称',
+  'Bot settings': '机器人设置',
+  Profile: '资料',
+  Triggers: '触发器',
+  'Nothing wakes the bot on its own yet.': '目前还没有任何东西会自动唤醒机器人。',
+  'Ask the bot in a conversation to plan a task or to react when Overdrive opens or the computer wakes.':
+    '在对话中让机器人计划任务，或在 Overdrive 打开或电脑唤醒时作出反应。',
+  'Tokens these 7 days': '近 7 天的 token',
+  'Tokens in all': 'token 总数',
+  'At the API prices': '按 API 价格',
 };

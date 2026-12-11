@@ -1296,7 +1296,6 @@ export const SPANISH: Record<string, string> = {
   'A bot is an agent with a personality and a memory of its own. Talk to it, let it plan tasks, reach your servers and work with other bots.':
     'Un bot es un agente con personalidad y memoria propias. Habla con él, deja que planifique tareas, acceda a tus servidores y trabaje con otros bots.',
   'New bot': 'Nuevo bot',
-  'Edit the bot': 'Editar el bot',
   'Another face': 'Otra cara',
   Shape: 'Forma',
   Eyes: 'Ojos',
@@ -1347,7 +1346,6 @@ export const SPANISH: Record<string, string> = {
   'Ran {action}': 'Ejecutó {action}',
   'It failed': 'Falló',
   'What the bot does in Overdrive shows here.': 'Lo que el bot hace en Overdrive aparece aquí.',
-  Reactions: 'Reacciones',
   'When Overdrive opens': 'Al abrir Overdrive',
   'When the computer wakes': 'Al despertar el ordenador',
   Event: 'Evento',
@@ -1359,14 +1357,19 @@ export const SPANISH: Record<string, string> = {
   'Delete this conversation?': '¿Eliminar esta conversación?',
   'Its agent stops, and the scheduled tasks the bot created in it go away too. Its other actions stay.':
     'Su agente se detiene y las tareas programadas que el bot creó en ella también se eliminan. Sus otras acciones permanecen.',
-  'Ask the bot to react when Overdrive opens or the computer wakes.':
-    'Pide al bot que reaccione al abrir Overdrive o al despertar el ordenador.',
   '{name} is working…': '{name} está trabajando…',
-  'Hide the activity': 'Ocultar la actividad',
-  'Show the activity': 'Mostrar la actividad',
   'Agents with a personality and a memory, that you talk to, that plan tasks and react when Overdrive opens or the computer wakes.':
     'Agentes con personalidad y memoria, con los que hablas, que programan tareas y reaccionan al abrir Overdrive o al despertar el ordenador.',
   'Message {name}': 'Escribir a {name}',
   'Rename the conversation': 'Renombrar la conversación',
   'Name of the conversation': 'Nombre de la conversación',
+  'Bot settings': 'Ajustes del bot',
+  Profile: 'Perfil',
+  Triggers: 'Disparadores',
+  'Nothing wakes the bot on its own yet.': 'Nada despierta al bot por sí solo todavía.',
+  'Ask the bot in a conversation to plan a task or to react when Overdrive opens or the computer wakes.':
+    'Pide al bot en una conversación que programe una tarea o que reaccione al abrir Overdrive o al despertar el ordenador.',
+  'Tokens these 7 days': 'Tokens en 7 días',
+  'Tokens in all': 'Tokens en total',
+  'At the API prices': 'A precios de la API',
 };

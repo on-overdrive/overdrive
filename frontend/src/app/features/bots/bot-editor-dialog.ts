@@ -8,131 +8,175 @@ import { BotAvatar } from '@shared/bot-avatar';
 import { BOT_COLORS, BOT_PARTS, faceOf, randomFace, type BotFace } from '@shared/bot-avatar-parts';
 import { DialogFrame } from '@shared/dialog-frame';
 import { Icon } from '@shared/icon';
+import { SegmentedControl, type SegmentOption } from '@shared/segmented-control';
 import { SelectMenu, type SelectMenuOption } from '@shared/select-menu';
+import { BotActivity } from './bot-activity';
+import { BotTriggers } from './bot-triggers';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
-/** Creates a bot or changes one: its name, agent, soul and face. */
+type Tab = 'profile' | 'triggers' | 'activity';
+
+const TABS: SegmentOption<Tab>[] = [
+  { value: 'profile', label: 'Profile', icon: 'bot' },
+  { value: 'triggers', label: 'Triggers', icon: 'bell' },
+  { value: 'activity', label: 'Activity', icon: 'clock' },
+];
+
+/**
+ * Creates a bot or changes one: its name, agent, soul and face; for a bot
+ * that exists, also what wakes it and what it did, with the tokens it used.
+ */
 @Component({
   selector: 'app-bot-editor-dialog',
-  imports: [TranslatePipe, DialogFrame, BotAvatar, Icon, SelectMenu],
+  imports: [
+    TranslatePipe,
+    DialogFrame,
+    BotAvatar,
+    Icon,
+    SelectMenu,
+    SegmentedControl,
+    BotTriggers,
+    BotActivity,
+  ],
   template: `
     <app-dialog-frame
-      [title]="editing() ? 'Edit the bot' : 'New bot'"
-      [width]="480"
+      [title]="editing() ? 'Bot settings' : 'New bot'"
+      [width]="editing() ? 560 : 480"
       (closed)="close()"
     >
-      <div class="identity">
-        <div class="face">
-          <app-bot-avatar [avatar]="face()" [name]="name() || 'Bot'" [size]="104" />
+      @if (editing(); as bot) {
+        <app-segmented-control class="tabs" [options]="tabs" [(value)]="tab" />
+        @if (tab() === 'triggers') {
+          <app-bot-triggers [bot]="bot" />
+        } @else if (tab() === 'activity') {
+          <app-bot-activity [botId]="bot.id" />
+        }
+      }
+      @if (!editing() || tab() === 'profile') {
+        <div class="identity">
+          <div class="face">
+            <app-bot-avatar [avatar]="face()" [name]="name() || 'Bot'" [size]="104" />
+            <button
+              type="button"
+              class="dice"
+              [title]="'Another face' | t"
+              [attr.aria-label]="'Another face' | t"
+              (click)="face.set(randomFace())"
+            >
+              <app-icon name="refresh" [size]="14" />
+            </button>
+          </div>
+          <input
+            class="name"
+            maxlength="40"
+            placeholder="Atlas"
+            [attr.aria-label]="'Name' | t"
+            [value]="name()"
+            (input)="name.set($any($event.target).value)"
+          />
           <button
             type="button"
-            class="dice"
-            [title]="'Another face' | t"
-            [attr.aria-label]="'Another face' | t"
-            (click)="face.set(randomFace())"
+            class="link"
+            [attr.aria-expanded]="customizing()"
+            (click)="customizing.set(!customizing())"
           >
-            <app-icon name="refresh" [size]="14" />
+            {{ (customizing() ? 'Done' : 'Customize the face') | t }}
           </button>
         </div>
-        <input
-          class="name"
-          maxlength="40"
-          placeholder="Atlas"
-          [attr.aria-label]="'Name' | t"
-          [value]="name()"
-          (input)="name.set($any($event.target).value)"
-        />
-        <button
-          type="button"
-          class="link"
-          [attr.aria-expanded]="customizing()"
-          (click)="customizing.set(!customizing())"
-        >
-          {{ (customizing() ? 'Done' : 'Customize the face') | t }}
-        </button>
-      </div>
 
-      @if (customizing()) {
-        <div class="parts">
-          @for (part of parts; track part.key) {
-            <div class="part">
-              <button
-                type="button"
-                class="step"
-                [attr.aria-label]="'Previous' | t"
-                (click)="cycle(part.key, part.choices, -1)"
-              >
-                <app-icon name="chevronLeft" [size]="14" />
-              </button>
-              <span class="part-label">{{ part.label | t }}</span>
-              <button
-                type="button"
-                class="step"
-                [attr.aria-label]="'Next' | t"
-                (click)="cycle(part.key, part.choices, 1)"
-              >
-                <app-icon name="chevronRight" [size]="14" />
-              </button>
-            </div>
-          }
-          <div class="swatches" role="radiogroup" [attr.aria-label]="'Color' | t">
-            @for (color of colors; track color) {
-              <button
-                type="button"
-                role="radio"
-                class="swatch"
-                [style.background]="color"
-                [attr.aria-checked]="face().color === color"
-                [attr.aria-label]="color"
-                (click)="choose('color', color)"
-              ></button>
+        @if (customizing()) {
+          <div class="parts">
+            @for (part of parts; track part.key) {
+              <div class="part">
+                <button
+                  type="button"
+                  class="step"
+                  [attr.aria-label]="'Previous' | t"
+                  (click)="cycle(part.key, part.choices, -1)"
+                >
+                  <app-icon name="chevronLeft" [size]="14" />
+                </button>
+                <span class="part-label">{{ part.label | t }}</span>
+                <button
+                  type="button"
+                  class="step"
+                  [attr.aria-label]="'Next' | t"
+                  (click)="cycle(part.key, part.choices, 1)"
+                >
+                  <app-icon name="chevronRight" [size]="14" />
+                </button>
+              </div>
             }
+            <div class="swatches" role="radiogroup" [attr.aria-label]="'Color' | t">
+              @for (color of colors; track color) {
+                <button
+                  type="button"
+                  role="radio"
+                  class="swatch"
+                  [style.background]="color"
+                  [attr.aria-checked]="face().color === color"
+                  [attr.aria-label]="color"
+                  (click)="choose('color', color)"
+                ></button>
+              }
+            </div>
           </div>
+        }
+
+        <div class="field">
+          <span class="field-label">{{ 'Agent' | t }}</span>
+          <app-select-menu [label]="'Agent' | t" [options]="agentOptions()" [(value)]="agent" />
         </div>
+
+        <label class="field">
+          <span class="field-label">{{ 'Personality' | t }}</span>
+          <textarea
+            class="text-input soul"
+            [rows]="editing() ? 10 : 4"
+            [placeholder]="
+              'A calm ops bot who checks the servers every morning and only speaks up when something is off.'
+                | t
+            "
+            [value]="soul()"
+            (input)="soul.set($any($event.target).value)"
+          ></textarea>
+          <span class="field-hint">{{
+            'Saved as soul.md; the bot reads it at the start of every conversation.' | t
+          }}</span>
+        </label>
       }
 
-      <div class="field">
-        <span class="field-label">{{ 'Agent' | t }}</span>
-        <app-select-menu [label]="'Agent' | t" [options]="agentOptions()" [(value)]="agent" />
-      </div>
-
-      <label class="field">
-        <span class="field-label">{{ 'Personality' | t }}</span>
-        <textarea
-          class="text-input soul"
-          [rows]="editing() ? 10 : 4"
-          [placeholder]="
-            'A calm ops bot who checks the servers every morning and only speaks up when something is off.'
-              | t
-          "
-          [value]="soul()"
-          (input)="soul.set($any($event.target).value)"
-        ></textarea>
-        <span class="field-hint">{{
-          'Saved as soul.md; the bot reads it at the start of every conversation.' | t
-        }}</span>
-      </label>
-
       <ng-container dialog-footer>
-        @if (editing()) {
-          <button type="button" class="button danger" (click)="remove()">{{ 'Delete' | t }}</button>
+        @if (editing() && tab() !== 'profile') {
+          <span class="spacer"></span>
+          <button type="button" class="button" (click)="close()">{{ 'Close' | t }}</button>
+        } @else {
+          @if (editing()) {
+            <button type="button" class="button danger" (click)="remove()">
+              {{ 'Delete' | t }}
+            </button>
+          }
+          <span class="spacer"></span>
+          <button type="button" class="button" (click)="close()">{{ 'Cancel' | t }}</button>
+          <button
+            type="button"
+            class="button primary"
+            data-save
+            [disabled]="saving() || !name().trim() || !agent()"
+            (click)="save()"
+          >
+            {{ (editing() ? 'Save' : 'Create the bot') | t }}
+          </button>
         }
-        <span class="spacer"></span>
-        <button type="button" class="button" (click)="close()">{{ 'Cancel' | t }}</button>
-        <button
-          type="button"
-          class="button primary"
-          data-save
-          [disabled]="saving() || !name().trim() || !agent()"
-          (click)="save()"
-        >
-          {{ (editing() ? 'Save' : 'Create the bot') | t }}
-        </button>
       </ng-container>
     </app-dialog-frame>
   `,
   styles: `
+    .tabs {
+      align-self: flex-start;
+      margin-bottom: var(--space-6);
+    }
     .identity {
       display: flex;
       flex-direction: column;
@@ -275,6 +319,8 @@ export class BotEditorDialog {
   );
   protected readonly soul = signal('');
   protected readonly saving = signal(false);
+  protected readonly tabs = TABS;
+  protected readonly tab = signal<Tab>('profile');
   /** Whether the parts of the face show, to choose them one by one. */
   protected readonly customizing = signal(false);
 

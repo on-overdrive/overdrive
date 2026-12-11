@@ -1422,7 +1422,6 @@ export const FRENCH: Record<string, string> = {
   'A bot is an agent with a personality and a memory of its own. Talk to it, let it plan tasks, reach your servers and work with other bots.':
     "Un bot est un agent avec sa propre personnalité et sa propre mémoire. Parlez-lui, laissez-le planifier des tâches, joindre vos serveurs et travailler avec d'autres bots.",
   'New bot': 'Nouveau bot',
-  'Edit the bot': 'Modifier le bot',
   'Another face': 'Une autre tête',
   Shape: 'Forme',
   Eyes: 'Yeux',
@@ -1473,7 +1472,6 @@ export const FRENCH: Record<string, string> = {
   'Ran {action}': 'A lancé {action}',
   'It failed': 'Échec',
   'What the bot does in Overdrive shows here.': "Ce que le bot fait dans Overdrive s'affiche ici.",
-  Reactions: 'Réactions',
   'When Overdrive opens': "À l'ouverture d'Overdrive",
   'When the computer wakes': "Au réveil de l'ordinateur",
   Event: 'Évènement',
@@ -1485,14 +1483,19 @@ export const FRENCH: Record<string, string> = {
   'Delete this conversation?': 'Supprimer cette conversation ?',
   'Its agent stops, and the scheduled tasks the bot created in it go away too. Its other actions stay.':
     "Son agent s'arrête, et les tâches planifiées que le bot y a créées sont supprimées aussi. Ses autres actions restent.",
-  'Ask the bot to react when Overdrive opens or the computer wakes.':
-    "Demande au bot de réagir à l'ouverture d'Overdrive ou au réveil de l'ordinateur.",
   '{name} is working…': '{name} travaille…',
-  'Hide the activity': "Masquer l'activité",
-  'Show the activity': "Afficher l'activité",
   'Agents with a personality and a memory, that you talk to, that plan tasks and react when Overdrive opens or the computer wakes.':
     "Des agents avec une personnalité et une mémoire, à qui vous parlez, qui planifient des tâches et réagissent à l'ouverture d'Overdrive ou au réveil de l'ordinateur.",
   'Message {name}': 'Écrire à {name}',
   'Rename the conversation': 'Renommer la conversation',
   'Name of the conversation': 'Nom de la conversation',
+  'Bot settings': 'Réglages du bot',
+  Profile: 'Profil',
+  Triggers: 'Déclencheurs',
+  'Nothing wakes the bot on its own yet.': 'Rien ne réveille encore le bot tout seul.',
+  'Ask the bot in a conversation to plan a task or to react when Overdrive opens or the computer wakes.':
+    "Demandez au bot dans une conversation de planifier une tâche ou de réagir à l'ouverture d'Overdrive ou au réveil de l'ordinateur.",
+  'Tokens these 7 days': 'Tokens ces 7 jours',
+  'Tokens in all': 'Tokens au total',
+  'At the API prices': "Aux prix de l'API",
 };

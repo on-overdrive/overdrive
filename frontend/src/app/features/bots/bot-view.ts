@@ -15,15 +15,10 @@ import { IconButton } from '@shared/icon-button';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { timeSince } from '@shared/time-since';
-import { BotActivity } from './bot-activity';
-import { BotReactions } from './bot-reactions';
 import { MOOD_LABELS } from './bot-list';
 
 /** How often the conversations are read again while the bot shows. */
 const REFRESH_MILLISECONDS = 4000;
-
-/** Remembers whether the reactions and the activity of the bots show. */
-const SIDE_STORAGE_KEY = 'overdrive.bot-side';
 
 /**
  * A bot on screen: its face and name, its conversations on the left, the
@@ -31,16 +26,7 @@ const SIDE_STORAGE_KEY = 'overdrive.bot-side';
  */
 @Component({
   selector: 'app-bot-view',
-  imports: [
-    TranslatePipe,
-    Autofocus,
-    BotAvatar,
-    ChatView,
-    BotActivity,
-    BotReactions,
-    Icon,
-    IconButton,
-  ],
+  imports: [TranslatePipe, Autofocus, BotAvatar, ChatView, Icon, IconButton],
   template: `
     @if (bot(); as bot) {
       <header>
@@ -58,14 +44,8 @@ const SIDE_STORAGE_KEY = 'overdrive.bot-side';
         </div>
         <span class="spacer"></span>
         <app-icon-button
-          icon="sidebar"
-          [label]="sideOpen() ? 'Hide the activity' : 'Show the activity'"
-          [active]="sideOpen()"
-          (pressed)="toggleSide()"
-        />
-        <app-icon-button
-          icon="edit"
-          label="Edit the bot"
+          icon="settings"
+          label="Bot settings"
           (pressed)="selection.botIdForEditing.set(bot.id)"
         />
       </header>
@@ -170,12 +150,6 @@ const SIDE_STORAGE_KEY = 'overdrive.bot-side';
             </form>
           }
         </section>
-        @if (sideOpen()) {
-          <aside class="side">
-            <app-bot-reactions [botId]="bot.id" />
-            <app-bot-activity class="activity" [botId]="bot.id" />
-          </aside>
-        }
       </div>
     }
   `,
@@ -219,7 +193,7 @@ const SIDE_STORAGE_KEY = 'overdrive.bot-side';
     .body {
       display: grid;
       flex: 1;
-      grid-template-columns: 220px minmax(0, 1fr) auto;
+      grid-template-columns: 220px minmax(0, 1fr);
       min-height: 0;
     }
     .conversations {
@@ -281,16 +255,6 @@ const SIDE_STORAGE_KEY = 'overdrive.bot-side';
       font: inherit;
       font-size: var(--text-sm);
       outline: none;
-    }
-    .side {
-      display: flex;
-      flex-direction: column;
-      width: 248px;
-      min-height: 0;
-      border-left: 1px solid var(--color-border);
-    }
-    .activity {
-      flex: 1;
     }
     .conversation:hover {
       background: var(--color-hover);
@@ -374,7 +338,6 @@ export class BotView {
   protected readonly i18n = inject(I18nStore);
   private readonly toasts = inject(ToastStore);
   private readonly confirmations = inject(ConfirmationStore);
-  protected readonly sideOpen = signal(localStorage.getItem(SIDE_STORAGE_KEY) !== 'false');
 
   protected readonly bot = computed(() => this.store.find(this.selection.botId()));
   protected readonly conversations = signal<Conversation[]>([]);
@@ -446,11 +409,6 @@ export class BotView {
     } finally {
       this.starting.set(false);
     }
-  }
-
-  protected toggleSide(): void {
-    this.sideOpen.update((open) => !open);
-    localStorage.setItem(SIDE_STORAGE_KEY, String(this.sideOpen()));
   }
 
   protected readonly renaming = signal('');
