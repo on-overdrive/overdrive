@@ -41,11 +41,11 @@ func (runs *background) hidden(terminalID string) bool {
 
 // StartInBackground opens a conversation with a bot that the user neither
 // sees nor hears of, unless the bot tells them something in it.
-func StartInBackground(service *Service, botID string, prompt string) (string, error) {
+func StartInBackground(service *Service, botID string, prompt string, title string) (string, error) {
 	if !service.Enabled() {
 		return "", failures.New(failures.KindInvalidInput, "the bots are turned off in the settings")
 	}
-	terminalID, err := service.StartConversation(botID, prompt+backgroundNote)
+	terminalID, err := StartTitled(service, botID, prompt+backgroundNote, title)
 	if err != nil {
 		return "", err
 	}

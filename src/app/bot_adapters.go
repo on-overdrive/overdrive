@@ -8,6 +8,7 @@ import (
 	"github.com/overdrive-app/overdrive/src/features/agents/claudecode"
 	"github.com/overdrive-app/overdrive/src/features/bots"
 	"github.com/overdrive-app/overdrive/src/features/cli"
+	"github.com/overdrive-app/overdrive/src/features/conversations"
 	"github.com/overdrive-app/overdrive/src/features/projects"
 	"github.com/overdrive-app/overdrive/src/features/schedules"
 	"github.com/overdrive-app/overdrive/src/features/tasks"
@@ -77,6 +78,16 @@ func (adapter botWorkspaces) Running(terminalID string) bool {
 	return err == nil && description.Running
 }
 
+// botFirstPrompts reads the first message of a conversation from its transcript.
+type botFirstPrompts struct {
+	launcher agentLauncher
+}
+
+func (adapter botFirstPrompts) FirstPrompt(providerIdentifier string, providerSessionIdentifier string) string {
+	prompt, _ := conversations.FirstPrompt(providerIdentifier, adapter.launcher.Transcript(providerIdentifier, providerSessionIdentifier))
+	return prompt
+}
+
 // botSchedules removes the scheduled tasks of a deleted conversation.
 type botSchedules struct {
 	service *schedules.Service
@@ -134,7 +145,7 @@ func (adapter commandLineBots) Send(fromTaskID string, name string, message stri
 		reply = "\n\nTo answer, run `\"$OVERDRIVE_CLI\" bot send --bot \"" + from.Name + "\" --message \"<your answer>\"`."
 	}
 	prompt := "A message from " + sender + ", sent through Overdrive:\n\n" + message + reply
-	terminalID, err := adapter.service.StartConversation(bot.ID, prompt)
+	terminalID, err := bots.StartTitled(adapter.service, bot.ID, prompt, sender+": "+message)
 	activity := bots.Activity{Kind: bots.ActivityMessage, Action: "message received", Detail: "From " + sender + ": " + message}
 	if err != nil {
 		activity.Failed, activity.Error = true, err.Error()

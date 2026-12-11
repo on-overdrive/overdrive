@@ -55,6 +55,8 @@ type Draft struct {
 
 // Conversation is a session of the agent of a bot.
 type Conversation struct {
+	// Title names the conversation, from how it started; empty until known.
+	Title      string     `json:"title"`
 	SessionID  string     `json:"sessionId"`
 	TerminalID string     `json:"terminalId"`
 	StartedAt  time.Time  `json:"startedAt"`

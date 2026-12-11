@@ -74,3 +74,33 @@ func DigestOf(messages []Message) (string, bool) {
 	slices.Reverse(entries)
 	return strings.Join(entries, "\n\n"), true
 }
+
+// FirstPrompt returns the first thing the user wrote in a conversation, from
+// its transcript. It reports false when there is none yet, or the transcript
+// cannot be read.
+func FirstPrompt(providerIdentifier string, transcriptPath string) (string, bool) {
+	read, supported := readers[providerIdentifier]
+	if !supported || transcriptPath == "" {
+		return "", false
+	}
+	file, err := os.Open(transcriptPath)
+	if err != nil {
+		return "", false
+	}
+	defer file.Close()
+	messages, err := read(file)
+	if err != nil {
+		return "", false
+	}
+	for _, message := range messages {
+		if message.Role != RoleUser {
+			continue
+		}
+		for _, part := range message.Parts {
+			if part.Kind == PartText && strings.TrimSpace(part.Text) != "" {
+				return strings.TrimSpace(part.Text), true
+			}
+		}
+	}
+	return "", false
+}

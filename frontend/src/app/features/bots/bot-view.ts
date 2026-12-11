@@ -80,8 +80,10 @@ const SIDE_STORAGE_KEY = 'overdrive.bot-side';
                 (click)="selectedTerminalId.set(conversation.terminalId)"
               >
                 <span class="state" [class.running]="conversation.running"></span>
+                <span class="title" [title]="conversation.title">{{
+                  conversation.title || ('New conversation' | t)
+                }}</span>
                 <span class="when">{{ when(conversation) }}</span>
-                <span class="label">{{ (conversation.running ? 'Open' : 'Ended') | t }}</span>
               </button>
               <app-icon-button
                 class="delete"
@@ -258,11 +260,16 @@ const SIDE_STORAGE_KEY = 'overdrive.bot-side';
     .state.running {
       background: var(--color-status-running);
     }
-    .when {
+    .title {
       flex: 1;
+      min-width: 0;
+      overflow: hidden;
       color: var(--color-text-strong);
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
-    .label {
+    .when {
+      flex: none;
       color: var(--color-text-subtle);
       font-size: var(--text-xs);
     }

@@ -124,7 +124,7 @@ func React(service *Service, event string, detail string) {
 			if detail != "" {
 				sentence += " " + detail
 			}
-			_, err := StartInBackground(service, bot.ID, sentence+"\n\n"+reaction.Prompt)
+			_, err := StartInBackground(service, bot.ID, sentence+"\n\n"+reaction.Prompt, reaction.Prompt)
 			activity := Activity{Kind: ActivityEvent, Action: "reacted to " + event, Detail: reaction.Prompt}
 			if err != nil {
 				activity.Failed, activity.Error = true, err.Error()

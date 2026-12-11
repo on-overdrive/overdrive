@@ -94,6 +94,10 @@ func (trust *fakeTrust) Trust(_ string, folder string) error {
 	return nil
 }
 
+type fakePrompts struct{}
+
+func (fakePrompts) FirstPrompt(string, string) string { return "Check the backups\nevery night" }
+
 type fakeSettings map[string]string
 
 func (settings fakeSettings) Get(key string) (string, bool, error) {
@@ -118,7 +122,7 @@ func newTestService(t *testing.T) (*Service, *fakeProjects, *fakeWorkspaces, *fa
 	projects := &fakeProjects{added: map[string]domain.Project{}}
 	workspaces := &fakeWorkspaces{titles: map[string]string{}, running: map[string]bool{}}
 	sessions := &fakeSessions{}
-	return NewService(directory, projects, workspaces, sessions, &fakeTrust{}, testSchedules, fakeSettings{enabledSettingKey: "true"}, nil), projects, workspaces, sessions
+	return NewService(directory, projects, workspaces, sessions, &fakeTrust{}, testSchedules, fakeSettings{enabledSettingKey: "true"}, fakePrompts{}, nil), projects, workspaces, sessions
 }
 
 func TestCreateWritesTheFolderAndRegistersIt(t *testing.T) {
@@ -326,8 +330,8 @@ func TestABotWorkingOnItsOwnStaysSilentUnlessItTellsSomething(t *testing.T) {
 	service, _, workspaces, sessions := newTestService(t)
 	bot, _ := service.Create(Draft{Name: "Atlas", ProviderIdentifier: "claude-code"})
 	bot, _ = FindByName(service, "Atlas")
-	quiet, _ := StartInBackground(service, bot.ID, "Check the CVE")
-	told, _ := StartInBackground(service, bot.ID, "Check the servers")
+	quiet, _ := StartInBackground(service, bot.ID, "Check the CVE", "")
+	told, _ := StartInBackground(service, bot.ID, "Check the servers", "")
 	if !strings.HasSuffix(workspaces.started[0].Prompt, backgroundNote) {
 		t.Fatalf("prompt = %q", workspaces.started[0].Prompt)
 	}
@@ -373,7 +377,29 @@ func TestTurnedOffBotsReactToNothing(t *testing.T) {
 		t.Fatalf("enabled = %v, %v", service.Enabled(), err)
 	}
 	React(service, EventOverdriveStarted, "")
-	if _, err := StartInBackground(service, bot.ID, "Check"); err == nil || len(workspaces.started) != 0 {
+	if _, err := StartInBackground(service, bot.ID, "Check", ""); err == nil || len(workspaces.started) != 0 {
 		t.Fatalf("a turned off bot started: %+v", workspaces.started)
+	}
+}
+
+func TestConversationsAreTitledFromHowTheyStarted(t *testing.T) {
+	service, _, _, sessions := newTestService(t)
+	bot, _ := service.Create(Draft{Name: "Atlas", ProviderIdentifier: "claude-code"})
+	asked, _ := service.StartConversation(bot.ID, "  Write me a report on the CVE of the last day, the critical ones first, then the rest  ")
+	scheduled, _ := StartInBackground(service, bot.ID, "Long prompt", "Morning CVE report")
+	empty, _ := service.StartConversation(bot.ID, "")
+	_ = Tell(service, bot.ID, scheduled, "Two critical CVE")
+	sessions.sessions = []domain.AgentSession{
+		{ID: "a", TerminalID: asked}, {ID: "s", TerminalID: scheduled},
+		{ID: "e", TerminalID: empty, ProviderIdentifier: "claude-code", ProviderSessionIdentifier: "x"},
+	}
+	conversations, _ := service.Conversations(bot.ID)
+	titles := map[string]string{}
+	for _, conversation := range conversations {
+		titles[conversation.TerminalID] = conversation.Title
+	}
+	if titles[asked] != "Write me a report on the CVE of the last day, the critical…" ||
+		titles[scheduled] != "Morning CVE report" || titles[empty] != "Check the backups" {
+		t.Fatalf("titles = %+v", titles)
 	}
 }

@@ -68,6 +68,10 @@ export interface Bot {
  * Conversation is a session of the agent of a bot.
  */
 export interface Conversation {
+    /**
+     * Title names the conversation, from how it started; empty until known.
+     */
+    "title": string;
     "sessionId": string;
     "terminalId": string;
     "startedAt": string;

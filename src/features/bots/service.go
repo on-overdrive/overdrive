@@ -22,16 +22,17 @@ type Service struct {
 	trust      FolderTrust
 	schedules  Schedules
 	settings   Settings
+	prompts    FirstPrompts
 	publisher  eventbus.Publisher
 	mutex      sync.Mutex
 	background background
 }
 
 // NewService returns the bots service, keeping the bots in the directory.
-func NewService(directory string, projects Projects, workspaces Workspaces, sessions Sessions, trust FolderTrust, schedules Schedules, settings Settings, publisher eventbus.Publisher) *Service {
+func NewService(directory string, projects Projects, workspaces Workspaces, sessions Sessions, trust FolderTrust, schedules Schedules, settings Settings, prompts FirstPrompts, publisher eventbus.Publisher) *Service {
 	return &Service{
 		store: store{directory: directory}, projects: projects, workspaces: workspaces,
-		sessions: sessions, trust: trust, schedules: schedules, settings: settings, publisher: publisher,
+		sessions: sessions, trust: trust, schedules: schedules, settings: settings, prompts: prompts, publisher: publisher,
 	}
 }
 
@@ -140,12 +141,23 @@ func (service *Service) Conversations(botID string) ([]Conversation, error) {
 		return nil, err
 	}
 	conversations := make([]Conversation, 0, len(sessions))
+	service.mutex.Lock()
+	titles := service.store.titles(botID)
+	service.mutex.Unlock()
 	for _, session := range sessions {
 		if service.background.hidden(session.TerminalID) {
 			continue
 		}
+		title, named := titles[session.TerminalID]
+		if !named && service.prompts != nil && session.ProviderSessionIdentifier != "" {
+			// Opened empty: the first message the user wrote names it, once.
+			if title = titleOf(service.prompts.FirstPrompt(session.ProviderIdentifier, session.ProviderSessionIdentifier)); title != "" {
+				service.setTitle(botID, session.TerminalID, title)
+				titles[session.TerminalID] = title
+			}
+		}
 		conversations = append(conversations, Conversation{
-			SessionID: session.ID, TerminalID: session.TerminalID, StartedAt: session.StartedAt,
+			Title: title, SessionID: session.ID, TerminalID: session.TerminalID, StartedAt: session.StartedAt,
 			EndedAt: session.EndedAt, Running: session.EndedAt == nil && service.workspaces.Running(session.TerminalID),
 		})
 	}
@@ -195,6 +207,7 @@ func (service *Service) DeleteConversation(botID string, terminalID string) (int
 			}
 		}
 	}
+	service.setTitle(botID, terminalID, "")
 	activity := Activity{Kind: ActivityConversation, Action: "conversation deleted"}
 	if removed > 0 {
 		activity.Detail = fmt.Sprintf("%d scheduled tasks removed", removed)
@@ -206,7 +219,7 @@ func (service *Service) DeleteConversation(botID string, terminalID string) (int
 // StartConversation opens a new conversation with a bot, which starts from
 // the prompt when there is one, and returns its terminal.
 func (service *Service) StartConversation(botID string, prompt string) (string, error) {
-	return service.start(botID, "", strings.TrimSpace(prompt))
+	return StartTitled(service, botID, prompt, prompt)
 }
 
 // ResumeConversation runs the agent of an earlier conversation again, in
