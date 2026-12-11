@@ -1361,4 +1361,5 @@ export const SPANISH: Record<string, string> = {
     'Su agente se detiene y las tareas programadas que el bot creó en ella también se eliminan. Sus otras acciones permanecen.',
   'Ask the bot to react when Overdrive opens or the computer wakes.':
     'Pide al bot que reaccione al abrir Overdrive o al despertar el ordenador.',
+  '{name} is working…': '{name} está trabajando…',
 };

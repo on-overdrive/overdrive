@@ -117,6 +117,7 @@ const REFRESH_MILLISECONDS = 4000;
                 [provider]="bot.providerIdentifier"
                 [worktreePath]="bot.folder"
                 [simple]="true"
+                [speakerName]="bot.name"
               />
             }
           } @else {

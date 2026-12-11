@@ -108,7 +108,14 @@ function compactionEnded(previous: readonly Message[], messages: readonly Messag
       @if (compacting()) {
         <p class="working"><span class="spinner"></span>{{ 'Compacting the conversation…' | t }}</p>
       } @else if (working() || expectingWork()) {
-        <p class="working"><span class="dot"></span>{{ 'The agent is working…' | t }}</p>
+        <p class="working">
+          <span class="dot"></span>
+          @if (speakerName()) {
+            {{ '{name} is working…' | t: { name: speakerName() } }}
+          } @else {
+            {{ 'The agent is working…' | t }}
+          }
+        </p>
       }
     </div>
     @if (requests().length > 0) {
@@ -262,6 +269,8 @@ export class ChatView {
   readonly worktreePath = input('');
   /** Shows only what the user and the agent say, without the tools and the reasoning. */
   readonly simple = input(false);
+  /** The name the agent goes by in the chat, such as the name of a bot. */
+  readonly speakerName = input('');
   /** Asks to show the terminal, where the agent waits for an answer. */
   readonly terminalRequested = output();
   /** Tells that this agent's transcript cannot be read as a chat. */

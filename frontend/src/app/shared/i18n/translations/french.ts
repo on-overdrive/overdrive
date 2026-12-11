@@ -1487,4 +1487,5 @@ export const FRENCH: Record<string, string> = {
     "Son agent s'arrête, et les tâches planifiées que le bot y a créées sont supprimées aussi. Ses autres actions restent.",
   'Ask the bot to react when Overdrive opens or the computer wakes.':
     "Demande au bot de réagir à l'ouverture d'Overdrive ou au réveil de l'ordinateur.",
+  '{name} is working…': '{name} travaille…',
 };

@@ -1330,4 +1330,5 @@ export const ARABIC: Record<string, string> = {
     'يتوقف وكيلها، وتُحذف أيضًا المهام المجدولة التي أنشأها الروبوت فيها. تبقى إجراءاته الأخرى.',
   'Ask the bot to react when Overdrive opens or the computer wakes.':
     'اطلب من الروبوت أن يتفاعل عند فتح Overdrive أو استيقاظ الحاسوب.',
+  '{name} is working…': '{name} يعمل…',
 };

@@ -1310,4 +1310,5 @@ export const CHINESE: Record<string, string> = {
     '其代理将停止，机器人在其中创建的定时任务也会被删除。其他操作保留。',
   'Ask the bot to react when Overdrive opens or the computer wakes.':
     '让机器人在 Overdrive 打开或电脑唤醒时作出反应。',
+  '{name} is working…': '{name} 正在工作…',
 };
