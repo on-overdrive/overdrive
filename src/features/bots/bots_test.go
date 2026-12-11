@@ -76,7 +76,7 @@ func newTestService(t *testing.T) (*Service, *fakeProjects, *fakeWorkspaces, *fa
 	projects := &fakeProjects{added: map[string]domain.Project{}}
 	workspaces := &fakeWorkspaces{titles: map[string]string{}, running: map[string]bool{}}
 	sessions := &fakeSessions{}
-	return NewService(directory, projects, workspaces, sessions, &fakeTrust{}), projects, workspaces, sessions
+	return NewService(directory, projects, workspaces, sessions, &fakeTrust{}, nil), projects, workspaces, sessions
 }
 
 func TestCreateWritesTheFolderAndRegistersIt(t *testing.T) {
@@ -182,5 +182,29 @@ func TestDeleteForgetsTheBotAndItsFolder(t *testing.T) {
 func TestSummarizeKeepsTheFirstLineThatSaysSomething(t *testing.T) {
 	if summary := summarize("\n# \n> Grumpy but reliable ops bot.\nMore"); summary != "Grumpy but reliable ops bot." {
 		t.Fatalf("summary = %q", summary)
+	}
+}
+
+func TestActivityKeepsWhatTheBotDidNewestFirst(t *testing.T) {
+	service, _, _, _ := newTestService(t)
+	bot, _ := service.Create(Draft{Name: "Atlas", ProviderIdentifier: "claude-code"})
+	if activities, err := service.Activity(bot.ID); err != nil || len(activities) != 0 {
+		t.Fatalf("activities = %+v, %v", activities, err)
+	}
+	if err := Record(service, bot.ID, Activity{Kind: ActivityCommand, Action: "schedule create", Detail: "--title Backup"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := Record(service, bot.ID, Activity{Kind: ActivityMessage, Action: "message received", Detail: strings.Repeat("a", 2000)}); err != nil {
+		t.Fatal(err)
+	}
+	activities, err := service.Activity(bot.ID)
+	if err != nil || len(activities) != 2 {
+		t.Fatalf("activities = %+v, %v", activities, err)
+	}
+	if activities[0].Kind != ActivityMessage || activities[1].Action != "schedule create" || activities[1].At.IsZero() {
+		t.Fatalf("activities = %+v", activities)
+	}
+	if length := len([]rune(activities[0].Detail)); length != maximumActivityDetail+1 {
+		t.Fatalf("detail kept %d characters", length)
 	}
 }

@@ -152,6 +152,14 @@ type Ports struct {
 	Hooks     Hooks
 	SSH       SSHConnections
 	Bots      Bots
+	// Activity, optional, learns of the commands run.
+	Activity ActivityObserver
+}
+
+// ActivityObserver learns of every command run, such as to keep what each
+// bot did.
+type ActivityObserver interface {
+	Observe(invocation Invocation, failure error)
 }
 
 // Bot is a bot an agent can write to.

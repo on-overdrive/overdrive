@@ -15,6 +15,13 @@ import { Call as $Call, CancellablePromise as $CancellablePromise } from "@wails
 import * as $models from "./models.js";
 
 /**
+ * Activity returns what a bot did and what happened to it, the newest first.
+ */
+export function Activity(botID: string): $CancellablePromise<$models.Activity[] | null> {
+    return $Call.ByID(1849230921, botID);
+}
+
+/**
  * Conversations returns the conversations with a bot, the newest first.
  */
 export function Conversations(botID: string): $CancellablePromise<$models.Conversation[] | null> {

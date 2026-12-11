@@ -265,6 +265,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		botWorkspaces{orchestrator: orchestrator, repository: taskRepository, terminals: terminalManager},
 		sessions.NewService(sessionRepository),
 		botFolderTrust{},
+		bus,
 	)
 
 	featureServices := &services{

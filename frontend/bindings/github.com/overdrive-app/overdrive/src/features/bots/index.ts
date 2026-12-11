@@ -7,6 +7,7 @@ export {
 };
 
 export type {
+    Activity,
     Avatar,
     Bot,
     Conversation,

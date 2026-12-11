@@ -1,6 +1,9 @@
 package app
 
 import (
+	"strconv"
+	"strings"
+
 	"github.com/overdrive-app/overdrive/src/domain"
 	"github.com/overdrive-app/overdrive/src/features/agents/claudecode"
 	"github.com/overdrive-app/overdrive/src/features/bots"
@@ -118,5 +121,55 @@ func (adapter commandLineBots) Send(fromTaskID string, name string, message stri
 	}
 	prompt := "A message from " + sender + ", sent through Overdrive:\n\n" + message + reply
 	terminalID, err := adapter.service.StartConversation(bot.ID, prompt)
+	activity := bots.Activity{Kind: bots.ActivityMessage, Action: "message received", Detail: "From " + sender + ": " + message}
+	if err != nil {
+		activity.Failed, activity.Error = true, err.Error()
+	}
+	_ = bots.Record(adapter.service, bot.ID, activity)
 	return cli.BotConversation{Bot: bot.Name, TerminalID: terminalID}, err
+}
+
+// readOnlyActions are the commands that change nothing, left out of the
+// activity of the bots.
+var readOnlyActions = map[string]bool{"list": true, "show": true, "branches": true, "tunnels": true}
+
+// botActivity keeps the commands each bot runs, in its activity.
+type botActivity struct {
+	service *bots.Service
+}
+
+func (adapter botActivity) Observe(invocation cli.Invocation, failure error) {
+	if invocation.TaskID == "" || len(invocation.Arguments) < 2 || readOnlyActions[invocation.Arguments[1]] {
+		return
+	}
+	bot, found := bots.OfTask(adapter.service, invocation.TaskID)
+	if !found {
+		return
+	}
+	activity := bots.Activity{
+		Kind:   bots.ActivityCommand,
+		Action: invocation.Arguments[0] + " " + invocation.Arguments[1],
+		Detail: commandLine(invocation.Arguments[2:], invocation.StandardInput),
+	}
+	if failure != nil {
+		activity.Failed, activity.Error = true, failure.Error()
+	}
+	_ = bots.Record(adapter.service, bot.ID, activity)
+}
+
+// commandLine writes arguments back as typed, the text read from the
+// standard input in place of its marker.
+func commandLine(arguments []string, standardInput string) string {
+	words := make([]string, len(arguments))
+	for index, argument := range arguments {
+		switch {
+		case argument == "-" && standardInput != "":
+			words[index] = strconv.Quote(strings.TrimSpace(standardInput))
+		case argument == "" || strings.ContainsAny(argument, " \t\n\"'"):
+			words[index] = strconv.Quote(argument)
+		default:
+			words[index] = argument
+		}
+	}
+	return strings.Join(words, " ")
 }

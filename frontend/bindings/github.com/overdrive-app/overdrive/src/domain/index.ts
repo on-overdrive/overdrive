@@ -23,6 +23,7 @@ export type {
     BabysitterChangedEvent,
     BackgroundShell,
     BackgroundShellsChangedEvent,
+    BotActivityEvent,
     BuildFinishedEvent,
     ContextProfile,
     CustomAgentDefinition,

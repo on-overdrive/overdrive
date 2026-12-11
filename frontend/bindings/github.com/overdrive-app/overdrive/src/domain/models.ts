@@ -122,6 +122,14 @@ export interface BackgroundShellsChangedEvent {
 }
 
 /**
+ * BotActivityEvent tells that a bot did something, or that something
+ * happened to it, which its activity now holds.
+ */
+export interface BotActivityEvent {
+    "botId": string;
+}
+
+/**
  * BuildFinishedEvent tells that a build of the branch of a task ended: it
  * was seen running, then with a result.
  */

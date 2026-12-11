@@ -41,6 +41,7 @@ func init() {
 	application.RegisterEvent[domain.BuildFinishedEvent](domain.EventBuildFinished)
 	application.RegisterEvent[domain.SubagentsChangedEvent](domain.EventSubagentsChanged)
 	application.RegisterEvent[domain.BackgroundShellsChangedEvent](domain.EventBackgroundShellsChanged)
+	application.RegisterEvent[domain.BotActivityEvent](domain.EventBotActivity)
 	application.RegisterEvent[domain.NotificationsChangedEvent](domain.EventNotificationsChanged)
 	application.RegisterEvent[domain.AutomergeChangedEvent](domain.EventAutomergeChanged)
 }

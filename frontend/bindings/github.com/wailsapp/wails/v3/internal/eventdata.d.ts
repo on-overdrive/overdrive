@@ -16,6 +16,7 @@ declare module "@wailsio/runtime" {
             "automerge:changed": domain$0.AutomergeChangedEvent;
             "babysitter:changed": domain$0.BabysitterChangedEvent;
             "background-shells:changed": domain$0.BackgroundShellsChangedEvent;
+            "bots:activity": domain$0.BotActivityEvent;
             "build:finished": domain$0.BuildFinishedEvent;
             "chat:files-dropped": domain$0.TerminalFilesDroppedEvent;
             "diff:changed": domain$0.DiffChangedEvent;

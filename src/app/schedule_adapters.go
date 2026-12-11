@@ -17,6 +17,11 @@ type scheduledTaskStarter struct {
 func (starter scheduledTaskStarter) StartTask(request schedules.TaskRequest) (string, error) {
 	if bot, found := bots.OfProject(starter.bots, request.ProjectID); found {
 		_, err := starter.bots.StartConversation(bot.ID, request.Prompt)
+		activity := bots.Activity{Kind: bots.ActivitySchedule, Action: "woken by a schedule", Detail: request.Title}
+		if err != nil {
+			activity.Failed, activity.Error = true, err.Error()
+		}
+		_ = bots.Record(starter.bots, bot.ID, activity)
 		bot, _ = bots.FindByName(starter.bots, bot.Name)
 		return bot.TaskID, err
 	}

@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/overdrive-app/overdrive/src/domain"
+	"github.com/overdrive-app/overdrive/src/shared/eventbus"
 	"github.com/overdrive-app/overdrive/src/shared/failures"
 )
 
@@ -19,12 +20,16 @@ type Service struct {
 	workspaces Workspaces
 	sessions   Sessions
 	trust      FolderTrust
+	publisher  eventbus.Publisher
 	mutex      sync.Mutex
 }
 
 // NewService returns the bots service, keeping the bots in the directory.
-func NewService(directory string, projects Projects, workspaces Workspaces, sessions Sessions, trust FolderTrust) *Service {
-	return &Service{store: store{directory: directory}, projects: projects, workspaces: workspaces, sessions: sessions, trust: trust}
+func NewService(directory string, projects Projects, workspaces Workspaces, sessions Sessions, trust FolderTrust, publisher eventbus.Publisher) *Service {
+	return &Service{
+		store: store{directory: directory}, projects: projects, workspaces: workspaces,
+		sessions: sessions, trust: trust, publisher: publisher,
+	}
 }
 
 // List returns the bots, the oldest first.

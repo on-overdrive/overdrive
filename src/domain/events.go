@@ -36,6 +36,7 @@ const (
 	EventBuildFinished             = "build:finished"
 	EventSubagentsChanged          = "subagents:changed"
 	EventBackgroundShellsChanged   = "background-shells:changed"
+	EventBotActivity               = "bots:activity"
 	EventNotificationsChanged      = "notifications:changed"
 	EventAutomergeChanged          = "automerge:changed"
 )
@@ -256,6 +257,12 @@ type BackgroundShellsChangedEvent struct {
 	TaskID     string            `json:"taskId"`
 	TerminalID string            `json:"terminalId"`
 	Shells     []BackgroundShell `json:"shells"`
+}
+
+// BotActivityEvent tells that a bot did something, or that something
+// happened to it, which its activity now holds.
+type BotActivityEvent struct {
+	BotID string `json:"botId"`
 }
 
 // NotificationsChangedEvent tells that the notification history changed: an

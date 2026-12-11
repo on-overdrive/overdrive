@@ -24,6 +24,7 @@ func commandLinePorts(featureServices *services) cli.Ports {
 		Hooks:     commandLineHooks{service: featureServices.Tasks},
 		SSH:       commandLineSSH{broker: featureServices.sshBroker},
 		Bots:      commandLineBots{service: featureServices.Bots},
+		Activity:  botActivity{service: featureServices.Bots},
 	}
 }
 

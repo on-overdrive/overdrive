@@ -56,3 +56,23 @@ func TestScheduleProjectOfABot(t *testing.T) {
 		t.Fatal("both a bot and a project were accepted")
 	}
 }
+
+type recordedActivity struct {
+	invocations []Invocation
+	failures    []error
+}
+
+func (fake *recordedActivity) Observe(invocation Invocation, failure error) {
+	fake.invocations = append(fake.invocations, invocation)
+	fake.failures = append(fake.failures, failure)
+}
+
+func TestEveryCommandRunIsObserved(t *testing.T) {
+	activity := &recordedActivity{}
+	operation := newCommands(Ports{Bots: &recordedBots{}, Activity: activity})
+	_, _ = operation.run(context.Background(), Invocation{Arguments: []string{"bot", "send", "--bot", "Atlas", "--message", "hi"}, TaskID: "task"})
+	_, _ = operation.run(context.Background(), Invocation{Arguments: []string{"bot", "send"}, TaskID: "task"})
+	if len(activity.invocations) != 2 || activity.failures[0] != nil || activity.failures[1] == nil {
+		t.Fatalf("observed = %+v", activity)
+	}
+}

@@ -29,6 +29,11 @@ export const BabysitterChanged = "babysitter:changed";
 export const BackgroundShellsChanged = "background-shells:changed";
 
 /**
+ * Name of the custom event "bots:activity".
+ */
+export const BotsActivity = "bots:activity";
+
+/**
  * Name of the custom event "build:finished".
  */
 export const BuildFinished = "build:finished";
