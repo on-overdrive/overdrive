@@ -3,38 +3,40 @@ package domain
 // Names of the events features publish on the event bus. The application
 // forwards each of them to the frontend under the same name.
 const (
-	EventTerminalOutput           = "terminal:output"
-	EventTerminalExited           = "terminal:exited"
-	EventTerminalProgramChanged   = "terminal:program-changed"
-	EventTaskChanged              = "task:changed"
-	EventTaskStatusChanged        = "task:status-changed"
-	EventAgentStatusChanged       = "agent:status-changed"
-	EventTaskRemoved              = "task:removed"
-	EventWorktreeCreationProgress = "worktree:creation-progress"
-	EventDiffChanged              = "diff:changed"
-	EventAgentSessionChanged      = "session:changed"
-	EventThemesChanged            = "themes:changed"
-	EventNotificationOpened       = "notification:opened"
-	EventTerminalFilesDropped     = "terminal:files-dropped"
-	EventChatFilesDropped         = "chat:files-dropped"
-	EventNotificationSound        = "notification:sound"
-	EventUsageChanged             = "usage:changed"
-	EventProjectAdded             = "project:added"
-	EventProjectRemoving          = "project:removing"
-	EventPluginsChanged           = "plugins:changed"
-	EventScriptFailed             = "script:failed"
-	EventPullRequestBoardRead     = "pullrequests:board-read"
-	EventPullRequestChanged       = "pullrequests:changed"
-	EventSchedulesChanged         = "schedules:changed"
-	EventBabysitterChanged        = "babysitter:changed"
-	EventSSHAccessRequested       = "ssh:access-requested"
-	EventSSHAccessDecided         = "ssh:access-decided"
-	EventSSHTunnelsChanged        = "ssh:tunnels-changed"
-	EventStayAwakeChanged         = "stayawake:changed"
-	EventBuildFinished            = "build:finished"
-	EventSubagentsChanged         = "subagents:changed"
-	EventNotificationsChanged     = "notifications:changed"
-	EventAutomergeChanged         = "automerge:changed"
+	EventTerminalOutput            = "terminal:output"
+	EventTerminalExited            = "terminal:exited"
+	EventTerminalProgramChanged    = "terminal:program-changed"
+	EventTaskChanged               = "task:changed"
+	EventTaskStatusChanged         = "task:status-changed"
+	EventAgentStatusChanged        = "agent:status-changed"
+	EventTaskRemoved               = "task:removed"
+	EventWorktreeCreationProgress  = "worktree:creation-progress"
+	EventDiffChanged               = "diff:changed"
+	EventAgentSessionChanged       = "session:changed"
+	EventThemesChanged             = "themes:changed"
+	EventNotificationOpened        = "notification:opened"
+	EventTerminalFilesDropped      = "terminal:files-dropped"
+	EventChatFilesDropped          = "chat:files-dropped"
+	EventNotificationSound         = "notification:sound"
+	EventUsageChanged              = "usage:changed"
+	EventProjectAdded              = "project:added"
+	EventProjectRemoving           = "project:removing"
+	EventPluginsChanged            = "plugins:changed"
+	EventPluginPermissionRequested = "plugins:permission-requested"
+	EventPluginPermissionDecided   = "plugins:permission-decided"
+	EventScriptFailed              = "script:failed"
+	EventPullRequestBoardRead      = "pullrequests:board-read"
+	EventPullRequestChanged        = "pullrequests:changed"
+	EventSchedulesChanged          = "schedules:changed"
+	EventBabysitterChanged         = "babysitter:changed"
+	EventSSHAccessRequested        = "ssh:access-requested"
+	EventSSHAccessDecided          = "ssh:access-decided"
+	EventSSHTunnelsChanged         = "ssh:tunnels-changed"
+	EventStayAwakeChanged          = "stayawake:changed"
+	EventBuildFinished             = "build:finished"
+	EventSubagentsChanged          = "subagents:changed"
+	EventNotificationsChanged      = "notifications:changed"
+	EventAutomergeChanged          = "automerge:changed"
 )
 
 // TerminalOutputEvent carries a chunk of terminal output encoded in base64,
@@ -147,6 +149,18 @@ type ThemesChangedEvent struct{}
 
 // PluginsChangedEvent tells that plugins were loaded, enabled or disabled.
 type PluginsChangedEvent struct{}
+
+// PluginPermissionRequestedEvent tells that the code of a plugin waits for
+// the user to allow a call.
+type PluginPermissionRequestedEvent struct {
+	RequestID string `json:"requestId"`
+}
+
+// PluginPermissionDecidedEvent tells that a call of a plugin no longer waits,
+// answered, withdrawn or expired.
+type PluginPermissionDecidedEvent struct {
+	RequestID string `json:"requestId"`
+}
 
 // ProjectEvent names the project a project event is about.
 type ProjectEvent struct {

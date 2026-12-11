@@ -1,0 +1,31 @@
+{
+  "apiVersion": 2,
+  "identifier": "task-pulse",
+  "name": "Task pulse",
+  "version": "1.0.0",
+  "description": "Counts the agents at work in the status bar, tells when one waits for you, and shows the tasks with their changes in a panel.",
+  "permissions": [
+    "tasks.read",
+    "notifications",
+    "interface.statusBar",
+    "process.run"
+  ],
+  "main": "main.js",
+  "contributes": {
+    "commands": [
+      {
+        "identifier": "summary",
+        "title": "Task pulse: show the summary",
+        "icon": "gauge"
+      }
+    ],
+    "panels": [
+      {
+        "identifier": "overview",
+        "title": "Pulse",
+        "icon": "gauge",
+        "entry": "panel/index.html"
+      }
+    ]
+  }
+}

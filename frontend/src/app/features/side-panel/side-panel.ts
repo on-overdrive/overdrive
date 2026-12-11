@@ -10,23 +10,36 @@ import { SourceControlPanel } from '@features/source-control/source-control-pane
 import { ContextMenuStore, type MenuItem } from '@core/dialogs/context-menu-store';
 import { IconButton } from '@shared/icon-button';
 import { TabStrip, type TabDefinition } from '@shared/tab-strip';
+import { PluginInterfaceStore } from '@core/plugins/plugin-interface-store';
+import { PluginFrame } from '@features/plugins/plugin-frame';
 import { arrangeTabs } from './side-panel-tabs';
 import { SidePanelTabsStore } from './side-panel-tabs-store';
 
-/** Every tab of the panel, in its first order. */
+/** Every tab of the panel, in its first order; the panels of plugins follow. */
 const ALL_TABS = ['changes', 'commit', 'graph', 'sessions'];
 
-/** The right column: review, commit, history and sessions of the task. */
+/**
+ * The right column: review, commit, history and sessions of the task, and the
+ * panels of plugins.
+ */
 @Component({
   selector: 'app-side-panel',
-  imports: [TabStrip, IconButton, DiffPanel, SourceControlPanel, HistoryPanel, SessionHistory],
+  imports: [
+    TabStrip,
+    IconButton,
+    DiffPanel,
+    SourceControlPanel,
+    HistoryPanel,
+    SessionHistory,
+    PluginFrame,
+  ],
   template: `
     <app-tab-strip
       [tabs]="tabs()"
       [selected]="panels.sidePanelTab()"
       [reorderable]="true"
       (selectedChange)="select($event)"
-      (reordered)="arrangement.reorder($event, allTabs)"
+      (reordered)="arrangement.reorder($event, allTabs())"
       (menuRequested)="openMenu($event.event, $event.identifier, false)"
     >
       <app-icon-button
@@ -49,6 +62,13 @@ const ALL_TABS = ['changes', 'commit', 'graph', 'sessions'];
         @case ('sessions') {
           <app-session-history />
         }
+        @default {
+          @if (pluginPanel(); as panel) {
+            @for (source of [panel]; track source.key + source.url) {
+              <app-plugin-frame class="plugin-panel" [source]="source" />
+            }
+          }
+        }
       }
     </div>
   `,
@@ -66,6 +86,9 @@ const ALL_TABS = ['changes', 'commit', 'graph', 'sessions'];
       flex: 1;
       min-height: 0;
     }
+    .plugin-panel {
+      height: 100%;
+    }
   `,
 })
 export class SidePanel {
@@ -74,6 +97,12 @@ export class SidePanel {
 
   private readonly tasks = inject(TasksStore);
   private readonly projects = inject(ProjectsStore);
+  private readonly plugins = inject(PluginInterfaceStore);
+
+  /** The plugin panel on screen, when the selected tab is one. */
+  protected readonly pluginPanel = computed(() =>
+    this.plugins.panels().find((panel) => panel.key === this.panels.sidePanelTab()),
+  );
 
   /** Review, commit and history need git; a plain folder keeps the sessions. */
   private readonly gitRepository = computed(() => {
@@ -83,7 +112,11 @@ export class SidePanel {
 
   protected readonly arrangement = inject(SidePanelTabsStore);
   private readonly contextMenu = inject(ContextMenuStore);
-  protected readonly allTabs = ALL_TABS;
+  /** Every tab, the panels of the enabled plugins included. */
+  protected readonly allTabs = computed(() => [
+    ...ALL_TABS,
+    ...this.plugins.panels().map((panel) => panel.key),
+  ]);
 
   /** The tabs this task offers, before the user's arrangement. */
   private readonly availableTabs = computed<TabDefinition[]>(() => [
@@ -105,6 +138,11 @@ export class SidePanel {
         ]
       : []),
     { identifier: 'sessions', label: 'Sessions', icon: 'history' },
+    ...this.plugins.panels().map((panel) => ({
+      identifier: panel.key,
+      label: panel.title,
+      icon: panel.icon ?? ('external' as const),
+    })),
   ]);
 
   protected readonly tabs = computed(() => {
@@ -141,13 +179,13 @@ export class SidePanel {
               label: 'Move left',
               icon: 'chevronLeft',
               disabled: index === 0,
-              run: () => this.arrangement.shift(identifier, -1, shown, ALL_TABS),
+              run: () => this.arrangement.shift(identifier, -1, shown, this.allTabs()),
             },
             {
               label: 'Move right',
               icon: 'chevronRight',
               disabled: index === shown.length - 1,
-              run: () => this.arrangement.shift(identifier, 1, shown, ALL_TABS),
+              run: () => this.arrangement.shift(identifier, 1, shown, this.allTabs()),
             },
             {},
           ];

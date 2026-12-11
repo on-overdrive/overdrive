@@ -966,8 +966,6 @@ export const SPANISH: Record<string, string> = {
   'Merge commit': 'Commit de fusión',
   'Rebase and merge': 'Rebase and merge',
   'The pull request was merged automatically.': 'La pull request se fusionó automáticamente.',
-  'manifest. Plugins add themes, agents, profiles, styles, commands and status bar items; they run no code.':
-    '— los plugins añaden temas, agentes, perfiles, estilos, comandos y elementos de la barra de estado; no ejecutan código.',
   'Install from a git repository': 'Instalar desde un repositorio git',
   'Branch or tag': 'Rama o etiqueta',
   default: 'predeterminada',
@@ -1181,6 +1179,66 @@ export const SPANISH: Record<string, string> = {
     'Las tareas programadas y el babysitter esperan mientras el uso de 5 horas o 7 días de Claude esté a este nivel, y luego continúan. Solo se conocen los límites de Claude.',
   'Claude Code, Codex, OpenCode and Pi tell when a cache expires and how large a conversation is. For other agents, the cache counts as expired a few minutes after the agent ends, and the size is unknown.':
     'Claude Code, Codex, OpenCode y Pi indican cuándo caduca una caché y el tamaño de una conversación. Para otros agentes, la caché se considera caducada unos minutos después de que el agente termine, y el tamaño es desconocido.',
+  'Plugin permission request': 'Solicitud de permiso de un plugin',
+  'Plugin permission': 'Permiso de plugin',
+  'asks for this permission:': 'pide este permiso:',
+  'Always allow': 'Permitir siempre',
+  'High risk': 'Riesgo alto',
+  'Medium risk': 'Riesgo medio',
+  New: 'Nuevo',
+  'Not reviewed': 'Sin revisar',
+  'Ask each time': 'Preguntar cada vez',
+  'Hide the permissions': 'Ocultar los permisos',
+  'Permissions ({count})': 'Permisos ({count})',
+  'This plugin runs code. Review what it may do: nothing runs before you approve.':
+    'Este plugin ejecuta código. Revise lo que podrá hacer: nada se ejecuta antes de que lo apruebe.',
+  'Review what this plugin may do: nothing applies before you approve.':
+    'Revise lo que podrá hacer este plugin: nada se aplica antes de que lo apruebe.',
+  Approve: 'Aprobar',
+  'manifest. Plugins add themes, agents, profiles, styles, commands, status bar items and panels, and can run code in a sandbox. They may only do what you allow.':
+    '— los plugins añaden temas, agentes, perfiles, estilos, comandos, elementos de la barra de estado y paneles, y pueden ejecutar código en un entorno aislado. Solo hacen lo que usted permite.',
+  'Unknown permission': 'Permiso desconocido',
+  'Add themes': 'Añadir temas',
+  'Adds color themes to choose in the appearance settings.':
+    'Añade temas de color para elegir en los ajustes de apariencia.',
+  'Add agents': 'Añadir agentes',
+  'Adds agents whose command line runs on this computer when a task starts.':
+    'Añade agentes cuya línea de comandos se ejecuta en este ordenador al iniciar una tarea.',
+  'Add context profiles': 'Añadir perfiles de contexto',
+  'Adds instructions and files given to the agents of the tasks using them.':
+    'Añade instrucciones y archivos que se dan a los agentes de las tareas que los usan.',
+  'Restyle the interface': 'Cambiar el estilo de la interfaz',
+  'Adds stylesheets that can change any part of the window and load remote fonts or images.':
+    'Añade hojas de estilo que pueden cambiar cualquier parte de la ventana y cargar fuentes o imágenes remotas.',
+  'Add status bar items': 'Añadir elementos a la barra de estado',
+  'Adds buttons to the status bar.': 'Añade botones a la barra de estado.',
+  'Add commands': 'Añadir comandos',
+  'Adds commands to the palette, with a shortcut that needs Mod or Control.':
+    'Añade comandos a la paleta, con un atajo que requiere Mod o Control.',
+  'Show panels': 'Mostrar paneles',
+  'Shows its own pages in the side panel, in a sandbox.':
+    'Muestra sus propias páginas en el panel lateral, en un entorno aislado.',
+  'Run in the background': 'Ejecutarse en segundo plano',
+  'Runs its script in a sandbox while the application is open.':
+    'Ejecuta su script en un entorno aislado mientras la aplicación está abierta.',
+  'Show notifications': 'Mostrar notificaciones',
+  'Shows short messages at the bottom of the window.':
+    'Muestra mensajes breves en la parte inferior de la ventana.',
+  'Read the projects': 'Leer los proyectos',
+  'Reads the names and folders of your projects.':
+    'Lee los nombres y las carpetas de sus proyectos.',
+  'Read the tasks': 'Leer las tareas',
+  'Reads the tasks, their branches and the state of their agents.':
+    'Lee las tareas, sus ramas y el estado de sus agentes.',
+  'Create tasks': 'Crear tareas',
+  'Creates tasks whose agent starts working on a prompt the plugin writes.':
+    'Crea tareas cuyo agente empieza a trabajar con un prompt que escribe el plugin.',
+  'Run commands on this computer': 'Ejecutar comandos en este ordenador',
+  'Runs programs with your rights: it can read, change or delete your files.':
+    'Ejecuta programas con sus permisos: puede leer, cambiar o borrar sus archivos.',
+  'Reach {origin}': 'Acceder a {origin}',
+  'Sends requests to {origin} and reads the answers, which can carry your data.':
+    'Envía solicitudes a {origin} y lee las respuestas, que pueden llevar sus datos.',
   Viewed: 'Visto',
   'Expand the file': 'Desplegar el archivo',
   'Collapse the file': 'Plegar el archivo',

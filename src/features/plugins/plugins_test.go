@@ -66,7 +66,7 @@ func TestReloadAppliesEnabledPluginsAndReportsBrokenOnes(t *testing.T) {
 
 	sinks := &recordingSinks{themes: map[string][]domain.Theme{}, agents: map[string][]domain.CustomAgentDefinition{}, profiles: map[string][]domain.ContextProfile{}}
 	settings := memorySettings{}
-	service := NewService(root, Sinks{Themes: sinks, Agents: sinks, Profiles: sinks}, settings, discardingPublisher{})
+	service := NewService(root, Sinks{Themes: sinks, Agents: sinks, Profiles: sinks}, settings, discardingPublisher{}, Workspace{})
 
 	descriptions := service.Reload()
 	if len(descriptions) != 2 {
@@ -113,7 +113,7 @@ func TestTheExamplePluginIsValid(t *testing.T) {
 func newTestService(t *testing.T, root string) (*Service, *recordingSinks) {
 	t.Helper()
 	sinks := &recordingSinks{themes: map[string][]domain.Theme{}, agents: map[string][]domain.CustomAgentDefinition{}, profiles: map[string][]domain.ContextProfile{}}
-	return NewService(root, Sinks{Themes: sinks, Agents: sinks, Profiles: sinks}, memorySettings{}, discardingPublisher{}), sinks
+	return NewService(root, Sinks{Themes: sinks, Agents: sinks, Profiles: sinks}, memorySettings{}, discardingPublisher{}, Workspace{}), sinks
 }
 
 func TestReloadCollectsTheInterfaceOfEnabledPlugins(t *testing.T) {

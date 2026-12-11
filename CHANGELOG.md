@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Plugins can run code (manifest `apiVersion` 2): a background script and
+  panels in the side panel, in sandboxed frames that reach the application
+  only through `window.overdrive`. From there they add status bar items and
+  commands, show notifications, keep values, read projects and tasks, create
+  tasks, run commands and send requests.
+- Plugins have permissions. A new plugin, or an update asking for more, does
+  nothing until it is reviewed in Settings → Plugins, where each permission is
+  allowed, denied or asked each time. Running commands, creating tasks and
+  reaching the network ask by default, showing exactly what the plugin wants
+  to do.
+
+### Security
+
+- The bindings of the application refuse calls that do not come from its own
+  page, so that a plugin frame cannot reach them.
+
 ## [0.14.0] - 2026-12-09
 
 ### Added

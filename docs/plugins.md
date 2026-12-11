@@ -28,7 +28,10 @@ Linux). Reload the themes in Settings → Appearance after adding one.
 ## Plugins
 
 A plugin is a folder in the plugins folder holding a `plugin.json`
-manifest. Plugins are declarative: they run no code. `apiVersion` is `1`.
+manifest. With `apiVersion` `1` a plugin is declarative. With `apiVersion` `2`
+it can also run code — a background script and panels — in a sandbox, and
+change the interface from that code. Either way, a plugin only does what you
+allowed: see [Permissions](#permissions).
 
 ```json
 {
@@ -58,6 +61,7 @@ manifest. Plugins are declarative: they run no code. `apiVersion` is `1`.
 | `stylesheets`     | CSS files relative to the plugin folder, at most 512 KiB each, added after the styles of the application.                                                                                                                                                                                               |
 | `statusBarItems`  | Buttons in the status bar, as actions (below).                                                                                                                                                                                                                                                          |
 | `commands`        | Entries of the command palette, grouped under the plugin name, as actions (below).                                                                                                                                                                                                                      |
+| `panels`          | Version 2. Pages shown as tabs of the side panel: `identifier`, `title`, optional `icon`, and `entry`, an HTML file relative to the plugin folder. See [Running code](#running-code).                                                                                                                   |
 
 ### Changing the interface
 
@@ -76,11 +80,94 @@ An action, in `statusBarItems` or `commands`, has:
 | `command`             | The identifier of a command of the application, such as `settings.open`, `task.new` or `ports.open`, the ones the command palette lists. |
 | `tooltip`             | Optional text shown on hover.                                                                                                            |
 | `icon`                | Optional icon of the application, such as `external`, `github` or `settings`.                                                            |
-| `shortcut`            | Optional default shortcut of a command, such as `Mod+Alt+N`.                                                                             |
+| `shortcut`            | Optional default shortcut of a command, such as `Mod+Alt+N`. It needs `Mod` or `Control`, and cannot take a shortcut of the application. |
 
-An action has either a `url` or a `command`, not both. A plugin command is
-registered as `plugin.<plugin identifier>.<identifier>`; actions cannot run
-plugin commands.
+An action has either a `url` or a `command`, not both. In a version 2 plugin
+with a `main` script, an action with neither is handled by the code of the
+plugin (see `overdrive.commands.register`). A plugin command is registered as
+`plugin.<plugin identifier>.<identifier>`; actions cannot run plugin commands.
+
+### Permissions
+
+Every plugin needs permissions: the ones its contributions imply, and the ones
+its code uses, declared in `permissions`. A new plugin, or an update asking
+for more, does nothing until you review it in Settings → Plugins: **Approve**
+gives each undecided permission its default, and each permission can then be
+set to **Allow**, **Ask each time** or **Deny**. A denied contribution is not
+applied; a denied call fails with the kind `denied`.
+
+| Permission            | Implied by        | Risk   | Lets the plugin                                                       |
+| --------------------- | ----------------- | ------ | --------------------------------------------------------------------- |
+| `themes`              | `themes`          | low    | add themes                                                            |
+| `agents`              | `agentProviders`  | high   | add agents, whose command line runs when a task starts                |
+| `contextProfiles`     | `contextProfiles` | medium | add context profiles                                                  |
+| `interface.styles`    | `stylesheets`     | medium | restyle the window                                                    |
+| `interface.statusBar` | `statusBarItems`  | low    | add status bar items                                                  |
+| `interface.commands`  | `commands`        | low    | add commands to the palette                                           |
+| `interface.panels`    | `panels`          | low    | show its panels                                                       |
+| `background`          | `main`            | low    | run its main script                                                   |
+| `notifications`       |                   | low    | show messages at the bottom of the window                             |
+| `projects.read`       |                   | medium | read the projects                                                     |
+| `tasks.read`          |                   | medium | read the tasks and follow their state                                 |
+| `tasks.create`        |                   | high   | create tasks whose agent starts on a prompt                           |
+| `process.run`         |                   | high   | run programs on the computer with your rights                         |
+| `network:<origin>`    |                   | high   | send requests to one origin, such as `network:https://api.github.com` |
+
+The last three are checked at each call and default to **Ask each time**: the
+plugin waits while a prompt shows what it wants to do — the exact command
+line, the prompt of the task, the address — and you deny it, allow it once,
+or always allow it. The others default to **Allow** once approved. Plugins
+installed before permissions existed keep what they had.
+
+### Running code
+
+A version 2 plugin names a background script in `main` and pages in
+`panels`. Both run in sandboxed frames: they get an opaque origin, so they
+cannot reach the window, its storage or the bindings of the application, and
+their content security policy lets them load only files of the application —
+no request leaves the frame. Everything goes through `window.overdrive`, which
+the application answers after checking the permissions of the plugin.
+
+The background script gets `window.overdrive` already. A panel loads it:
+
+```html
+<script src="/plugin-sdk/overdrive.js"></script>
+```
+
+Plugin files are served at `/plugin-files/<identifier>/<path>`, so a panel
+refers to its own files with relative paths. Hidden files and links leading
+out of the plugin are not served. Use classic scripts, not modules. Panels
+receive the theme of the application as custom properties, such as
+`var(--color-text)` or `var(--font-sans)`.
+
+| Call                                                                                           | Permission            | Result                                                             |
+| ---------------------------------------------------------------------------------------------- | --------------------- | ------------------------------------------------------------------ |
+| `overdrive.ready()`                                                                            |                       | `{ pluginIdentifier, panelIdentifier }` once connected             |
+| `overdrive.on(event, handler)`                                                                 |                       | a function that stops listening                                    |
+| `overdrive.storage.get(key)`, `set(key, value)`, `delete(key)`, `keys()`                       |                       | values kept for the plugin, 1 MiB in all                           |
+| `overdrive.statusBar.set(identifier, { title, tooltip, icon, onClick })`, `remove(identifier)` | `interface.statusBar` |                                                                    |
+| `overdrive.commands.register(identifier, handler, { title, icon, shortcut })`                  | `interface.commands`  | without a title, handles a command of the manifest                 |
+| `overdrive.commands.unregister(identifier)`                                                    | `interface.commands`  |                                                                    |
+| `overdrive.panels.open(identifier)`                                                            | `interface.panels`    | shows a panel of the plugin                                        |
+| `overdrive.notifications.show(message, { tone })`                                              | `notifications`       | `tone` is `information`, `success` or `error`                      |
+| `overdrive.projects.list()`                                                                    | `projects.read`       | the projects                                                       |
+| `overdrive.tasks.list()`, `selected()`                                                         | `tasks.read`          | the tasks, the task on screen                                      |
+| `overdrive.tasks.create({ projectId, providerIdentifier, prompt, title })`                     | `tasks.create`        | the task, whose agent starts on the prompt; `title` is optional    |
+| `overdrive.process.run(command, arguments, { directory, input, timeoutSeconds })`              | `process.run`         | `{ exitCode, standardOutput, standardError, truncated, timedOut }` |
+| `overdrive.network.fetch(url, { method, headers, body })`                                      | `network:<origin>`    | `{ status, headers, body }`; redirects stay on the origin          |
+
+Calls return promises, rejected with an error whose `kind` is `denied`,
+`notFound` or `invalidInput` when they fail. `process.run` runs the program
+without a shell, in the home folder unless `directory` gives an absolute
+path, for at most a minute unless `timeoutSeconds` (up to 600) says otherwise.
+
+Events: `task.statusChanged` and `task.selected` (with `tasks.read`),
+`command` and `statusBar.clicked` (with `{ identifier }`), and `theme`.
+What the background script adds to the status bar and the palette goes away
+when it stops.
+
+See [examples/plugins/task-pulse](../examples/plugins/task-pulse) for a plugin
+running code.
 
 ### Installing from a git repository
 
@@ -95,8 +182,9 @@ A plugin installed from a repository shows where it comes from and can be
 updated, which runs `git pull --ff-only` in its folder. Any plugin can be
 uninstalled, which deletes its folder.
 
-Plugins are listed in Settings → Plugins, where they can be disabled. A plugin
-with an invalid manifest is listed with its error and stays disabled.
+Plugins are listed in Settings → Plugins, where they can be disabled and
+their permissions changed. A plugin with an invalid manifest is listed with its
+error and stays disabled.
 
 See [examples/plugins/nordic-night](../examples/plugins/nordic-night) for a
 complete plugin.

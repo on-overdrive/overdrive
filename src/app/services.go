@@ -236,11 +236,16 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 	diffService := diffs.NewService(changeWatcher)
 
 	themeRegistry := themes.NewRegistry(paths.ThemesDirectory(), bus)
+	projectService := projects.NewService(projectRepository, bus)
+	taskService := tasks.NewService(orchestrator, taskRepository)
 	pluginService := plugins.NewService(paths.PluginsDirectory(), plugins.Sinks{
 		Themes:   themeRegistry,
 		Agents:   pluginAgents{registry: agentRegistry},
 		Profiles: profileRepository,
-	}, settingsRepository, bus)
+	}, settingsRepository, bus, plugins.Workspace{
+		Projects: projectService,
+		Tasks:    pluginTasks{orchestrator: orchestrator, service: taskService},
+	})
 
 	sshGatekeeper := sshconnections.NewGatekeeper(sshRepository, bus)
 	sshTunnels := sshconnections.NewTunnels(bus)
@@ -267,10 +272,10 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		sshTunnels:       sshTunnels,
 
 		Terminals: terminals.NewService(terminalManager),
-		Projects:  projects.NewService(projectRepository, bus),
+		Projects:  projectService,
 		Worktrees: worktrees.NewService(gitWorktrees),
 		Agents:    agentsService,
-		Tasks:     tasks.NewService(orchestrator, taskRepository),
+		Tasks:     taskService,
 		Sessions:  sessions.NewService(sessionRepository),
 		Dictation: dictation.NewService(paths.DictationModelsDirectory(), bus),
 		Conversations: conversations.NewService(

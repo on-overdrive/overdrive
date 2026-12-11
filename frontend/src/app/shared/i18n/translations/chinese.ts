@@ -927,8 +927,6 @@ export const CHINESE: Record<string, string> = {
   'Merge commit': '合并提交',
   'Rebase and merge': '变基合并',
   'The pull request was merged automatically.': '拉取请求已自动合并。',
-  'manifest. Plugins add themes, agents, profiles, styles, commands and status bar items; they run no code.':
-    '清单的文件夹。插件可添加主题、智能体、配置档、样式、命令和状态栏项目，但不运行任何代码。',
   'Install from a git repository': '从 git 仓库安装',
   'Branch or tag': '分支或标签',
   default: '默认',
@@ -1135,6 +1133,62 @@ export const CHINESE: Record<string, string> = {
     '当 Claude 的 5 小时或 7 天用量达到此比例时，计划任务和看护功能会等待，之后再继续。仅知道 Claude 的限额。',
   'Claude Code, Codex, OpenCode and Pi tell when a cache expires and how large a conversation is. For other agents, the cache counts as expired a few minutes after the agent ends, and the size is unknown.':
     'Claude Code、Codex、OpenCode 和 Pi 会显示缓存何时过期以及对话有多大。对于其他智能体，缓存在智能体结束几分钟后视为过期，大小未知。',
+  'Plugin permission request': '插件权限请求',
+  'Plugin permission': '插件权限',
+  'asks for this permission:': '请求此权限：',
+  'Always allow': '始终允许',
+  'High risk': '高风险',
+  'Medium risk': '中等风险',
+  New: '新',
+  'Not reviewed': '未审核',
+  'Ask each time': '每次询问',
+  'Hide the permissions': '隐藏权限',
+  'Permissions ({count})': '权限（{count}）',
+  'This plugin runs code. Review what it may do: nothing runs before you approve.':
+    '此插件会运行代码。请审核它可以做什么：在您批准之前不会运行任何内容。',
+  'Review what this plugin may do: nothing applies before you approve.':
+    '请审核此插件可以做什么：在您批准之前不会生效。',
+  Approve: '批准',
+  'manifest. Plugins add themes, agents, profiles, styles, commands, status bar items and panels, and can run code in a sandbox. They may only do what you allow.':
+    '清单。插件可添加主题、代理、配置文件、样式、命令、状态栏项目和面板，并可在沙盒中运行代码。它们只能做您允许的事。',
+  'Unknown permission': '未知权限',
+  'Add themes': '添加主题',
+  'Adds color themes to choose in the appearance settings.': '添加可在外观设置中选择的颜色主题。',
+  'Add agents': '添加代理',
+  'Adds agents whose command line runs on this computer when a task starts.':
+    '添加代理，其命令行会在任务启动时在本机上运行。',
+  'Add context profiles': '添加上下文配置文件',
+  'Adds instructions and files given to the agents of the tasks using them.':
+    '添加提供给使用它们的任务代理的指令和文件。',
+  'Restyle the interface': '修改界面样式',
+  'Adds stylesheets that can change any part of the window and load remote fonts or images.':
+    '添加可更改窗口任何部分并加载远程字体或图片的样式表。',
+  'Add status bar items': '添加状态栏项目',
+  'Adds buttons to the status bar.': '向状态栏添加按钮。',
+  'Add commands': '添加命令',
+  'Adds commands to the palette, with a shortcut that needs Mod or Control.':
+    '向命令面板添加命令，快捷键须包含 Mod 或 Control。',
+  'Show panels': '显示面板',
+  'Shows its own pages in the side panel, in a sandbox.': '在侧边面板的沙盒中显示其自己的页面。',
+  'Run in the background': '在后台运行',
+  'Runs its script in a sandbox while the application is open.':
+    '在应用程序打开期间于沙盒中运行其脚本。',
+  'Show notifications': '显示通知',
+  'Shows short messages at the bottom of the window.': '在窗口底部显示简短消息。',
+  'Read the projects': '读取项目',
+  'Reads the names and folders of your projects.': '读取您项目的名称和文件夹。',
+  'Read the tasks': '读取任务',
+  'Reads the tasks, their branches and the state of their agents.':
+    '读取任务、其分支及其代理的状态。',
+  'Create tasks': '创建任务',
+  'Creates tasks whose agent starts working on a prompt the plugin writes.':
+    '创建任务，其代理会根据插件编写的提示开始工作。',
+  'Run commands on this computer': '在本机上运行命令',
+  'Runs programs with your rights: it can read, change or delete your files.':
+    '以您的权限运行程序：它可以读取、更改或删除您的文件。',
+  'Reach {origin}': '访问 {origin}',
+  'Sends requests to {origin} and reads the answers, which can carry your data.':
+    '向 {origin} 发送请求并读取响应，这些请求可能携带您的数据。',
   Viewed: '已查看',
   'Expand the file': '展开文件',
   'Collapse the file': '折叠文件',

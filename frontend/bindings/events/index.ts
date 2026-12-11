@@ -59,6 +59,16 @@ export const NotificationsChanged = "notifications:changed";
 export const PluginsChanged = "plugins:changed";
 
 /**
+ * Name of the custom event "plugins:permission-decided".
+ */
+export const PluginsPermissionDecided = "plugins:permission-decided";
+
+/**
+ * Name of the custom event "plugins:permission-requested".
+ */
+export const PluginsPermissionRequested = "plugins:permission-requested";
+
+/**
  * Name of the custom event "project:added".
  */
 export const ProjectAdded = "project:added";

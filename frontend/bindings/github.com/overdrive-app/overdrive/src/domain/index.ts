@@ -33,6 +33,8 @@ export type {
     NotificationOpenedEvent,
     NotificationSoundEvent,
     NotificationsChangedEvent,
+    PluginPermissionDecidedEvent,
+    PluginPermissionRequestedEvent,
     PluginsChangedEvent,
     Project,
     ProjectConfiguration,

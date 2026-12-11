@@ -7,6 +7,7 @@ import { FetchStore } from '@core/workspace/fetch-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { WindowChrome } from '@core/runtime/window-chrome';
 import { ThemeLoader } from '@core/theme/theme-loader';
+import { PluginHost } from '@core/plugins/plugin-host';
 import { PluginInterfaceStore } from '@core/plugins/plugin-interface-store';
 import { CommandPalette } from '@features/command-palette/command-palette';
 import { PortsDialog } from '@features/ports/ports-dialog';
@@ -39,6 +40,8 @@ import { Sidebar } from './sidebar';
 import { StatusBar } from './status-bar';
 import { NotificationTarget } from './notification-target';
 import { SSHAccessPrompt } from './ssh-access-prompt';
+import { PluginBackgroundFrames } from '@features/plugins/plugin-background-frames';
+import { PluginPermissionPrompt } from '@features/plugins/plugin-permission-prompt';
 import { TitleBar } from './title-bar';
 import { ToastStack } from './toast-stack';
 import { WorkspaceCommands } from './workspace-commands';
@@ -56,6 +59,8 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
     SidePanel,
     StatusBar,
     SSHAccessPrompt,
+    PluginBackgroundFrames,
+    PluginPermissionPrompt,
     NewTaskDialog,
     RunConfigurationDialog,
     OpenBranchDialog,
@@ -97,8 +102,10 @@ export class WorkspaceShell {
 
   constructor() {
     inject(ThemeLoader);
-    // Applies the stylesheets, commands and status bar items of plugins.
+    // Applies the stylesheets, commands and status bar items of plugins, and
+    // connects the frames running plugin code.
     inject(PluginInterfaceStore);
+    inject(PluginHost);
     inject(WindowChrome);
     inject(AttentionReporter);
     inject(NotificationSounds);
