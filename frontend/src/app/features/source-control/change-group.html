@@ -3,22 +3,88 @@
     >{{ title() }} <span class="count">{{ changes().length }}</span></span
   >
   @if (changes().length > 0) {
-    @if (staged()) {
-      <button type="button" class="button ghost small" (click)="actions.unstageFiles(paths())">
-        {{ 'Unstage all' | t }}
-      </button>
-    } @else {
-      <button type="button" class="button ghost small" (click)="actions.stageFiles(paths())">
-        {{ 'Stage all' | t }}
-      </button>
-    }
+    <span class="actions">
+      @if (tree() && folderPaths().length > 0) {
+        <app-icon-button
+          [icon]="allFoldersCollapsed() ? 'folderOpen' : 'folder'"
+          [label]="allFoldersCollapsed() ? 'Expand all folders' : 'Collapse all folders'"
+          [size]="14"
+          (pressed)="toggleAllFolders()"
+        />
+      }
+      <app-icon-button
+        [icon]="tree() ? 'listView' : 'treeView'"
+        [label]="tree() ? 'Show as a list' : 'Show as a tree'"
+        [active]="tree()"
+        [size]="14"
+        (pressed)="treePreference.toggle()"
+      />
+      @if (staged()) {
+        <button type="button" class="button ghost small" (click)="actions.unstageFiles(paths())">
+          {{ 'Unstage all' | t }}
+        </button>
+      } @else {
+        <button type="button" class="button ghost small" (click)="actions.stageFiles(paths())">
+          {{ 'Stage all' | t }}
+        </button>
+      }
+    </span>
   }
 </header>
-@for (change of changes(); track change.path) {
+@if (tree()) {
+  @for (row of rows(); track row.kind === 'folder' ? 'folder:' + row.path : row.change.path) {
+    @if (row.kind === 'folder') {
+      <app-change-folder
+        [style.margin-left.px]="row.depth * 14"
+        [folder]="row"
+        [collapsed]="collapsedFolders().has(row.path)"
+        (toggled)="toggleFolder(row.path)"
+      >
+        @if (staged()) {
+          <app-icon-button
+            icon="minus"
+            label="Unstage the folder"
+            [size]="14"
+            (pressed)="actions.unstageFiles(pathsWithin(row.path))"
+          />
+        } @else {
+          <app-icon-button
+            icon="discard"
+            label="Discard the folder"
+            tone="danger"
+            [size]="14"
+            (pressed)="actions.discardFiles(pathsWithin(row.path))"
+          />
+          <app-icon-button
+            icon="plus"
+            label="Stage the folder"
+            [size]="14"
+            (pressed)="actions.stageFiles(pathsWithin(row.path))"
+          />
+        }
+      </app-change-folder>
+    } @else {
+      <ng-container
+        *ngTemplateOutlet="file; context: { $implicit: row.change, depth: row.depth }"
+      />
+    }
+  }
+} @else {
+  @for (change of changes(); track change.path) {
+    <ng-container *ngTemplateOutlet="file; context: { $implicit: change, depth: 0 }" />
+  }
+}
+@if (changes().length === 0) {
+  <p class="empty">{{ (staged() ? 'Nothing staged' : 'Nothing to stage') | t }}</p>
+}
+
+<ng-template #file let-change let-depth="depth">
   <app-diff-file
+    [style.margin-left.px]="depth * 14"
     [change]="change"
     [hunkActions]="hunkActions()"
     [startCollapsed]="true"
+    [showDirectory]="!tree()"
     [imageLoader]="imageLoader()"
     (hunkActed)="actions.applyHunk($event)"
   >
@@ -45,6 +111,4 @@
       />
     }
   </app-diff-file>
-} @empty {
-  <p class="empty">{{ (staged() ? 'Nothing staged' : 'Nothing to stage') | t }}</p>
-}
+</ng-template>

@@ -8,7 +8,7 @@
   <app-icon [name]="collapsed() ? 'chevronRight' : 'chevronDown'" [size]="13" />
   <span class="status" [attr.data-status]="change().status">{{ statusLetter() }}</span>
   <span class="name">{{ name() }}</span>
-  <span class="directory">{{ directory() }}</span>
+  <span class="directory">{{ showDirectory() ? directory() : '' }}</span>
   <span class="counts">
     <span class="additions">+{{ change().additions }}</span>
     <span class="deletions">−{{ change().deletions }}</span>

@@ -179,6 +179,7 @@ export const CHINESE: Record<string, string> = {
   Discard: '放弃',
   'Discard the changes of {count} files?': '放弃 {count} 个文件的更改？',
   'Discard the changes of {path}?': '放弃 {path} 的更改？',
+  'Discard the folder': '放弃该文件夹',
   'Discard the file': '放弃该文件',
   'Discard this hunk': '放弃此代码块',
   'Discard this hunk?': '放弃此代码块？',
@@ -450,6 +451,7 @@ export const CHINESE: Record<string, string> = {
   'Split the terminal down': '向下拆分终端',
   'Split the terminal right': '向右拆分终端',
   'Stage all': '全部暂存',
+  'Stage the folder': '暂存该文件夹',
   'Stage the file': '暂存该文件',
   'Stage this hunk': '暂存此代码块',
   Staged: '已暂存',
@@ -507,6 +509,7 @@ export const CHINESE: Record<string, string> = {
   Unpin: '取消置顶',
   Unstable: '不稳定',
   'Unstage all': '全部取消暂存',
+  'Unstage the folder': '取消暂存该文件夹',
   'Unstage the file': '取消暂存该文件',
   'Unstage this hunk': '取消暂存此代码块',
   'Unstaged changes are lost and new files are deleted. This cannot be undone.':

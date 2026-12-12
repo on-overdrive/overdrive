@@ -185,6 +185,7 @@ export const FRENCH: Record<string, string> = {
   Discard: 'Abandonner',
   'Discard the changes of {count} files?': 'Abandonner les changements de {count} fichiers ?',
   'Discard the changes of {path}?': 'Abandonner les changements de {path} ?',
+  'Discard the folder': 'Abandonner le dossier',
   'Discard the file': 'Abandonner le fichier',
   'Discard this hunk': 'Abandonner ce bloc',
   'Discard this hunk?': 'Abandonner ce bloc ?',
@@ -468,6 +469,7 @@ export const FRENCH: Record<string, string> = {
   'Split the terminal down': 'Diviser le terminal vers le bas',
   'Split the terminal right': 'Diviser le terminal à droite',
   'Stage all': 'Tout indexer',
+  'Stage the folder': 'Indexer le dossier',
   'Stage the file': 'Indexer le fichier',
   'Stage this hunk': 'Indexer ce bloc',
   Staged: 'Indexés',
@@ -529,6 +531,7 @@ export const FRENCH: Record<string, string> = {
   Unpin: 'Désépingler',
   Unstable: 'Instable',
   'Unstage all': 'Tout désindexer',
+  'Unstage the folder': 'Désindexer le dossier',
   'Unstage the file': 'Désindexer le fichier',
   'Unstage this hunk': 'Désindexer ce bloc',
   'Unstaged changes are lost and new files are deleted. This cannot be undone.':

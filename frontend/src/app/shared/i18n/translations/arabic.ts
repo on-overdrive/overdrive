@@ -180,6 +180,7 @@ export const ARABIC: Record<string, string> = {
   Discard: 'تجاهل',
   'Discard the changes of {count} files?': 'تجاهل تغييرات {count} ملفات؟',
   'Discard the changes of {path}?': 'تجاهل تغييرات {path}؟',
+  'Discard the folder': 'تجاهل المجلد',
   'Discard the file': 'تجاهل الملف',
   'Discard this hunk': 'تجاهل هذا المقطع',
   'Discard this hunk?': 'تجاهل هذا المقطع؟',
@@ -453,6 +454,7 @@ export const ARABIC: Record<string, string> = {
   'Split the terminal down': 'تقسيم الطرفية للأسفل',
   'Split the terminal right': 'تقسيم الطرفية لليمين',
   'Stage all': 'تجهيز الكل',
+  'Stage the folder': 'تجهيز المجلد',
   'Stage the file': 'تجهيز الملف',
   'Stage this hunk': 'تجهيز هذا المقطع',
   Staged: 'المجهّزة',
@@ -513,6 +515,7 @@ export const ARABIC: Record<string, string> = {
   Unpin: 'إلغاء التثبيت',
   Unstable: 'غير مستقر',
   'Unstage all': 'إلغاء تجهيز الكل',
+  'Unstage the folder': 'إلغاء تجهيز المجلد',
   'Unstage the file': 'إلغاء تجهيز الملف',
   'Unstage this hunk': 'إلغاء تجهيز هذا المقطع',
   'Unstaged changes are lost and new files are deleted. This cannot be undone.':

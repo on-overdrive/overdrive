@@ -5,7 +5,7 @@ const TREE_STORAGE_KEY = 'overdrive.changes-tree';
 
 /**
  * Whether changed files show as a tree of folders or as a list, the same in
- * the changes of a task and in its review.
+ * the changes of a task, in those to commit and in its review.
  */
 @Injectable({ providedIn: 'root' })
 export class ChangeTreePreference {

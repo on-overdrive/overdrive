@@ -3,6 +3,7 @@ import { PanelsStore } from '@core/workspace/panels-store';
 import { ProjectsStore } from '@core/workspace/projects-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { WorktreeChangesStore } from '@core/workspace/worktree-changes-store';
+import { ChangeFolder } from '@shared/diff/change-folder';
 import { changeRows } from '@shared/diff/change-tree';
 import { ChangeTreePreference, toggledFolder } from '@shared/diff/change-tree-preference';
 import { DiffFile } from '@shared/diff/diff-file';
@@ -21,7 +22,7 @@ const FILTER_ABOVE_FILE_COUNT = 8;
 /** Every change of the task since it left its base branch, for review. */
 @Component({
   selector: 'app-diff-panel',
-  imports: [TranslatePipe, DiffFile, DiffSummary, EmptyState, Icon, IconButton],
+  imports: [TranslatePipe, ChangeFolder, DiffFile, DiffSummary, EmptyState, Icon, IconButton],
   template: `
     <header>
       <div class="heading">
@@ -83,27 +84,12 @@ const FILTER_ABOVE_FILE_COUNT = 8;
           track row.kind === 'folder' ? 'folder:' + row.path : row.change.path + ':' + generation()
         ) {
           @if (row.kind === 'folder') {
-            <button
-              type="button"
-              class="folder"
+            <app-change-folder
               [style.margin-left.px]="row.depth * 14"
-              [attr.aria-expanded]="!collapsedFolders().has(row.path)"
-              (click)="toggleFolder(row.path)"
-            >
-              <app-icon
-                [name]="collapsedFolders().has(row.path) ? 'chevronRight' : 'chevronDown'"
-                [size]="12"
-              />
-              <app-icon
-                [name]="collapsedFolders().has(row.path) ? 'folder' : 'folderOpen'"
-                [size]="14"
-              />
-              <span class="folder-name">{{ row.name }}</span>
-              <span class="folder-counts">
-                <span class="additions">+{{ row.additions }}</span>
-                <span class="deletions">−{{ row.deletions }}</span>
-              </span>
-            </button>
+              [folder]="row"
+              [collapsed]="collapsedFolders().has(row.path)"
+              (toggled)="toggleFolder(row.path)"
+            />
           } @else {
             <app-diff-file
               [style.margin-left.px]="row.depth * 14"

@@ -27,6 +27,8 @@ export class DiffFile {
   readonly change = input.required<FileChange>();
   readonly hunkActions = input<HunkActionKind[]>([]);
   readonly startCollapsed = input(false);
+  /** Off in a tree, where the folders above tell it. */
+  readonly showDirectory = input(true);
   /** Reads the image before and after, to preview a changed image. */
   readonly imageLoader = input<ImageLoader>();
   readonly hunkActed = output<HunkAction>();

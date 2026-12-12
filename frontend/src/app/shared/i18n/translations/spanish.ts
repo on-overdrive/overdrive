@@ -185,6 +185,7 @@ export const SPANISH: Record<string, string> = {
   Discard: 'Descartar',
   'Discard the changes of {count} files?': '¿Descartar los cambios de {count} archivos?',
   'Discard the changes of {path}?': '¿Descartar los cambios de {path}?',
+  'Discard the folder': 'Descartar la carpeta',
   'Discard the file': 'Descartar el archivo',
   'Discard this hunk': 'Descartar este bloque',
   'Discard this hunk?': '¿Descartar este bloque?',
@@ -466,6 +467,7 @@ export const SPANISH: Record<string, string> = {
   'Split the terminal down': 'Dividir el terminal hacia abajo',
   'Split the terminal right': 'Dividir el terminal a la derecha',
   'Stage all': 'Preparar todo',
+  'Stage the folder': 'Preparar la carpeta',
   'Stage the file': 'Preparar el archivo',
   'Stage this hunk': 'Preparar este bloque',
   Staged: 'Preparados',
@@ -528,6 +530,7 @@ export const SPANISH: Record<string, string> = {
   Unpin: 'Soltar',
   Unstable: 'Inestable',
   'Unstage all': 'Quitar todo de preparados',
+  'Unstage the folder': 'Quitar la carpeta de preparados',
   'Unstage the file': 'Quitar el archivo de preparados',
   'Unstage this hunk': 'Quitar este bloque de preparados',
   'Unstaged changes are lost and new files are deleted. This cannot be undone.':
