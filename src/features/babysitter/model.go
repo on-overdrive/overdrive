@@ -2,7 +2,7 @@
 // watches it: every few minutes it rebases the branch onto its base when it
 // can do so cleanly, and asks the agent of the task to resolve the conflicts,
 // fix the failing checks and answer the review feedback, such as that of an
-// automated reviewer. It works with GitHub and Gitea.
+// automated reviewer. It works with GitHub, GitLab and Gitea.
 package babysitter
 
 import (

@@ -20,7 +20,7 @@ const ALL_PROJECTS = '';
 /** Every forge, in the forge filter. */
 const ALL_FORGES = '';
 
-/** The open pull requests of the user on Gitea and GitHub, sorted in columns by what they need. */
+/** The open pull requests of the user on GitHub, GitLab and Gitea, sorted in columns by what they need. */
 import { ReviewDialog } from './review-dialog';
 
 @Component({

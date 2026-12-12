@@ -6,7 +6,7 @@
  */
 export interface BoardAccount {
     /**
-     * Provider is github or gitea.
+     * Provider is github, gitlab or gitea.
      */
     "provider": string;
     "host": string;
@@ -145,13 +145,14 @@ export interface BuildRequest {
  */
 export interface Configuration {
     "github": GitHubConfiguration;
+    "gitlab": GitLabConfiguration;
     "gitea": GiteaConfiguration;
     "jenkins": JenkinsConfiguration;
 }
 
 /**
- * ConnectionRequest saves the connection of one service: github, gitea or
- * jenkins. An empty token keeps the saved one.
+ * ConnectionRequest saves the connection of one service: github, gitlab,
+ * gitea or jenkins. An empty token keeps the saved one.
  */
 export interface ConnectionRequest {
     "service": string;
@@ -183,6 +184,20 @@ export interface GitHubConfiguration {
 
     /**
      * CLIInstalled tells that gh can lend its login when there is no token.
+     */
+    "cliInstalled": boolean;
+}
+
+/**
+ * GitLabConfiguration connects gitlab.com, or a self-managed site when
+ * SiteURL is set. Without a token, the login of the GitLab CLI is used.
+ */
+export interface GitLabConfiguration {
+    "siteUrl": string;
+    "hasToken": boolean;
+
+    /**
+     * CLIInstalled tells that glab can lend its login when there is no token.
      */
     "cliInstalled": boolean;
 }
@@ -237,7 +252,7 @@ export interface PullRequest {
 
 /**
  * PullRequestBoard is every open pull request of the accounts on the
- * connected forges, Gitea and GitHub: the ones they wrote and the ones they
+ * connected forges, GitHub, GitLab and Gitea: the ones they wrote and the ones they
  * are asked to review, assigned or have reviewed.
  */
 export interface PullRequestBoard {
@@ -271,7 +286,7 @@ export interface PullRequestRequest {
  */
 export interface Repository {
     /**
-     * Provider is github or gitea, or empty for a forge Overdrive does not
+     * Provider is github, gitlab or gitea, or empty for a forge Overdrive does not
      * know, in which case only Jenkins can report builds.
      */
     "provider": string;

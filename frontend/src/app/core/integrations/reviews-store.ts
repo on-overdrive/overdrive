@@ -17,7 +17,7 @@ import { TasksStore } from '@core/workspace/tasks-store';
 import { I18nStore } from '@shared/i18n/i18n-store';
 
 /** A service Overdrive reads pull requests or builds from. */
-export type ReviewService = 'github' | 'gitea' | 'jenkins';
+export type ReviewService = 'github' | 'gitlab' | 'gitea' | 'jenkins';
 
 /** Pause between two readings of every branch, to stay far from rate limits. */
 const REFRESH_INTERVAL_MILLISECONDS = 120_000;
@@ -35,6 +35,7 @@ const PARALLEL_READINGS = 3;
 
 const EMPTY_CONFIGURATION: Configuration = {
   github: { enterpriseUrl: '', hasToken: false, cliInstalled: false },
+  gitlab: { siteUrl: '', hasToken: false, cliInstalled: false },
   gitea: { siteUrl: '', hasToken: false },
   jenkins: {
     siteUrl: '',
@@ -47,8 +48,8 @@ const EMPTY_CONFIGURATION: Configuration = {
 };
 
 /**
- * Where the branch of each task stands on GitHub, Gitea and Jenkins: its pull
- * request and its builds, read again every few minutes and after each action.
+ * Where the branch of each task stands on GitHub, GitLab, Gitea and Jenkins:
+ * its pull request and its builds, read again every few minutes and after each action.
  */
 @Injectable({ providedIn: 'root' })
 export class ReviewsStore {
@@ -76,10 +77,12 @@ export class ReviewsStore {
 
   /** Whether any service can tell something, so the branches are worth reading. */
   readonly anyConnected = computed(() => {
-    const { github, gitea, jenkins } = this.configuration();
+    const { github, gitlab, gitea, jenkins } = this.configuration();
     return (
       github.hasToken ||
       github.cliInstalled ||
+      gitlab.hasToken ||
+      gitlab.cliInstalled ||
       (gitea.siteUrl !== '' && gitea.hasToken) ||
       (jenkins.siteUrl !== '' && jenkins.hasToken)
     );

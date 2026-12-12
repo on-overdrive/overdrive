@@ -7,8 +7,8 @@ import (
 	"github.com/overdrive-app/overdrive/src/shared/failures"
 )
 
-// Board reads the open pull requests of the accounts on Gitea and GitHub
-// again: the ones they wrote and the ones they review, each linked to the
+// Board reads the open pull requests of the accounts on GitHub, GitLab
+// and Gitea again: the ones they wrote and the ones they review, each linked to the
 // project of its repository. The reading is kept and its changes announced.
 func (service *Service) Board() (PullRequestBoard, error) {
 	if !service.BoardSettings().Enabled {
@@ -79,11 +79,22 @@ func (service *Service) readBoard() (PullRequestBoard, error) {
 		}
 	}
 
+	if service.gitLabConnected() {
+		lab, err := service.gitLab()
+		if err != nil {
+			return board, err
+		}
+		if account, ok := login(ProviderGitLab, hostNameOf(lab.siteURL), lab.account); ok {
+			pulls, roles, problems := lab.board(account)
+			readings = append(readings, forgeReading{pulls: pulls, roles: roles, problems: problems})
+		}
+	}
+
 	if len(readings) == 0 {
 		if len(failed) > 0 {
 			return board, failed[0]
 		}
-		return board, failures.New(failures.KindInvalidInput, "connect GitHub or Gitea in the settings")
+		return board, failures.New(failures.KindInvalidInput, "connect GitHub, GitLab or Gitea in the settings")
 	}
 	service.watcher.keep(generation, nextAccounts, nextCache)
 

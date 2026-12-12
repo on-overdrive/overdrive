@@ -65,6 +65,24 @@ describe('reviewInstructions', () => {
     expect(brief).toContain('open https://gitea.acme.io/acme/api/pulls/42');
   });
 
+  it('reads a GitLab merge request with its command line tool', () => {
+    const brief = reviewInstructions(
+      pullRequest({
+        repository: {
+          provider: 'gitlab',
+          host: 'gitlab.acme.io',
+          owner: 'acme/team',
+          name: 'api',
+          url: 'https://gitlab.acme.io/acme/team/api',
+        },
+        url: 'https://gitlab.acme.io/acme/team/api/-/merge_requests/42',
+      }),
+    );
+    expect(brief).toContain(
+      'glab mr view 42 --repo https://gitlab.acme.io/acme/team/api --comments',
+    );
+  });
+
   it('warns about failing checks, conflicts and drafts', () => {
     const brief = reviewInstructions(
       pullRequest({ failingChecks: ['lint', 'test'], hasConflicts: true, draft: true }),

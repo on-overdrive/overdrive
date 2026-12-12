@@ -24,11 +24,12 @@ func (store *memoryStore) Get(key string) (string, bool, error) {
 func (store *memoryStore) Set(key string, value string) error { store.values[key] = value; return nil }
 func (store *memoryStore) Delete(key string) error            { delete(store.values, key); return nil }
 
-// newTestService is the service without the GitHub CLI of the machine
+// newTestService is the service without the GitHub and GitLab CLIs of the machine
 // running the tests, which would lend its real login.
 func newTestService(settings SettingsStore, secrets SecretStore, projects ProjectLister, publisher eventbus.Publisher) *Service {
 	service := NewService(settings, secrets, projects, publisher)
 	service.store.cliToken = func(string) string { return "" }
+	service.store.gitLabCLIToken = func(string) string { return "" }
 	return service
 }
 
@@ -42,9 +43,15 @@ func (list projects) ProjectFolders() map[string]string { return nil }
 // fake server, with the branch pushed.
 func newWorkspace(t *testing.T, serverURL string) string {
 	t.Helper()
+	return newWorkspaceOf(t, serverURL+"/acme/api.git")
+}
+
+// newWorkspaceOf is the same with the whole address of the origin.
+func newWorkspaceOf(t *testing.T, origin string) string {
+	t.Helper()
 	repository := gittest.NewRepository(t)
 	gittest.Run(t, repository, "switch", "--create", "feature")
-	gittest.Run(t, repository, "remote", "add", "origin", serverURL+"/acme/api.git")
+	gittest.Run(t, repository, "remote", "add", "origin", origin)
 	gittest.Run(t, repository, "update-ref", "refs/remotes/origin/feature", "HEAD")
 	return repository
 }

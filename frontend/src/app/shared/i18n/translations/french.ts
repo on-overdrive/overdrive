@@ -207,6 +207,7 @@ export const FRENCH: Record<string, string> = {
   'Enough until the reset: about {percentage}% by then':
     'Suffisant jusqu’à la réinitialisation : environ {percentage} % d’ici là',
   'Enter the {field} first': 'Saisissez d’abord le champ {field}',
+  'Self-managed site': 'Site auto-hébergé',
   'Enterprise server': 'Serveur Enterprise',
   'Existing branch': 'Branche existante',
   'Explores and proposes a plan without changing anything.':
@@ -344,6 +345,7 @@ export const FRENCH: Record<string, string> = {
   'Open {url}': 'Ouvrir {url}',
   'Opened pull request #{number}': 'Pull request #{number} ouverte',
   'Opening…': 'Ouverture…',
+  'Optional, such as https://gitlab.acme.com': 'Facultatif, par exemple https://gitlab.acme.com',
   'Optional, such as https://github.acme.com': 'Facultatif, par exemple https://github.acme.com',
   'Optional, the {source} login is used': 'Facultatif, la connexion {source} est utilisée',
   'Overrides a setting of config.toml.': 'Remplace un réglage de config.toml.',
@@ -370,6 +372,7 @@ export const FRENCH: Record<string, string> = {
   'Publishes the new name and deletes the old one. A pull request open on the old branch gets closed.':
     'Publie le nouveau nom et supprime l’ancien. Une pull request ouverte sur l’ancienne branche est fermée.',
   'Pull request title': 'Titre de la pull request',
+  'Merge requests and pipelines': 'Merge requests et pipelines',
   'Pull requests and checks': 'Pull requests et vérifications',
   'Pull requests and checks of your branches.':
     'Les pull requests et vérifications de vos branches.',
@@ -666,8 +669,8 @@ export const FRENCH: Record<string, string> = {
   'Every project': 'Tous les projets',
   'Read the pull requests again': 'Relire les pull requests',
   'Close the board': 'Fermer le tableau',
-  'Connect GitHub or Gitea to see your pull requests':
-    'Connectez GitHub ou Gitea pour voir vos pull requests',
+  'Connect GitHub, GitLab or Gitea to see your pull requests':
+    'Connectez GitHub, GitLab ou Gitea pour voir vos pull requests',
   'The board lists the pull requests you wrote and the ones you review, with where their review stands.':
     'Le tableau liste les pull requests que vous avez écrites et celles que vous relisez, avec l’état de leur relecture.',
   'Connect a forge': 'Connecter une forge',
@@ -678,8 +681,8 @@ export const FRENCH: Record<string, string> = {
   Mine: 'Les miennes',
   'Show the pull requests': 'Afficher les pull requests',
   'Check the pull requests': 'Vérifier les pull requests',
-  'Overdrive reads your GitHub and Gitea pull requests in the background, even when the window is not in front.':
-    'Overdrive lit vos pull requests GitHub et Gitea en arrière-plan, même quand la fenêtre n’est pas au premier plan.',
+  'Overdrive reads your GitHub, GitLab and Gitea pull requests in the background, even when the window is not in front.':
+    'Overdrive lit vos pull requests GitHub, GitLab et Gitea en arrière-plan, même quand la fenêtre n’est pas au premier plan.',
   'Every {count} min': 'Toutes les {count} min',
   'Pull request notifications': 'Notifications des pull requests',
   'A review requested, new feedback, commits after your review, checks failing or passing, or conflicts.':
@@ -689,7 +692,8 @@ export const FRENCH: Record<string, string> = {
     'Les pull requests que vous avez écrites et celles que vous relisez, depuis la barre de titre.',
   'turn the pull request board on in the settings':
     'activez le tableau des pull requests dans les réglages',
-  'connect GitHub or Gitea in the settings': 'connectez GitHub ou Gitea dans les réglages',
+  'connect GitHub, GitLab or Gitea in the settings':
+    'connectez GitHub, GitLab ou Gitea dans les réglages',
   '< 1 min': '< 1 min',
   'Warm Claude Code prompt caches': 'Caches de prompt Claude Code chauds',
   '{task}: {minutes} min left': '{task} : encore {minutes} min',
@@ -938,8 +942,8 @@ export const FRENCH: Record<string, string> = {
     "L'agent avec lequel démarrent les nouvelles tâches. Overdrive trouve les agents installés sur cet ordinateur.",
   'No agent is installed yet: install Claude Code, Codex or OpenCode, then come back.':
     "Aucun agent n'est encore installé : installez Claude Code, Codex ou OpenCode, puis revenez.",
-  'Connect GitHub or Gitea to follow your pull requests, review them with an agent and babysit them. You can do it later in the settings.':
-    'Connectez GitHub ou Gitea pour suivre vos pull requests, les faire revoir par un agent et les surveiller. Vous pourrez le faire plus tard dans les réglages.',
+  'Connect GitHub, GitLab or Gitea to follow your pull requests, review them with an agent and babysit them. You can do it later in the settings.':
+    'Connectez GitHub, GitLab ou Gitea pour suivre vos pull requests, les faire revoir par un agent et les surveiller. Vous pourrez le faire plus tard dans les réglages.',
   'Overdrive looked for the folders where Claude Code, Codex and OpenCode already worked. Tick the ones to add as projects.':
     'Overdrive a cherché les dossiers où Claude Code, Codex et OpenCode ont déjà travaillé. Cochez ceux à ajouter comme projets.',
   'Looking for your projects…': 'Recherche de vos projets…',

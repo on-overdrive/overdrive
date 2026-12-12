@@ -200,6 +200,7 @@ export const ARABIC: Record<string, string> = {
   'Enough until the reset: about {percentage}% by then':
     'يكفي حتى إعادة الضبط: نحو {percentage}% بحلول ذلك الوقت',
   'Enter the {field} first': 'أدخل {field} أولًا',
+  'Self-managed site': 'موقع مُدار ذاتيًا',
   'Enterprise server': 'خادم المؤسسة',
   'Existing branch': 'فرع موجود',
   'Explores and proposes a plan without changing anything.': 'يستكشف ويقترح خطة دون تغيير أي شيء.',
@@ -330,6 +331,7 @@ export const ARABIC: Record<string, string> = {
   'Open {url}': 'فتح {url}',
   'Opened pull request #{number}': 'تم فتح طلب الدمج #{number}',
   'Opening…': 'جارٍ الفتح…',
+  'Optional, such as https://gitlab.acme.com': 'اختياري، مثل https://gitlab.acme.com',
   'Optional, such as https://github.acme.com': 'اختياري، مثل https://github.acme.com',
   'Optional, the {source} login is used': 'اختياري، يُستخدم تسجيل الدخول عبر {source}',
   'Overrides a setting of config.toml.': 'يتجاوز إعدادًا في config.toml.',
@@ -356,6 +358,7 @@ export const ARABIC: Record<string, string> = {
   'Publishes the new name and deletes the old one. A pull request open on the old branch gets closed.':
     'ينشر الاسم الجديد ويحذف القديم. ويُغلق أي طلب دمج مفتوح على الفرع القديم.',
   'Pull request title': 'عنوان طلب الدمج',
+  'Merge requests and pipelines': 'طلبات الدمج وخطوط الأنابيب',
   'Pull requests and checks': 'طلبات الدمج والفحوصات',
   'Pull requests and checks of your branches.': 'طلبات الدمج والفحوصات لفروعك.',
   'Pull requests, on Gitea or Forgejo': 'طلبات الدمج على Gitea أو Forgejo',
@@ -842,8 +845,8 @@ export const ARABIC: Record<string, string> = {
     'الوكيل الذي تبدأ به المهام الجديدة. يعثر Overdrive على الوكلاء المثبّتين على هذا الحاسوب.',
   'No agent is installed yet: install Claude Code, Codex or OpenCode, then come back.':
     'لا يوجد وكيل مثبّت بعد: ثبّت Claude Code أو Codex أو OpenCode، ثم عُد.',
-  'Connect GitHub or Gitea to follow your pull requests, review them with an agent and babysit them. You can do it later in the settings.':
-    'اربط GitHub أو Gitea لمتابعة طلبات السحب، ومراجعتها بوكيل، ورعايتها. يمكنك فعل ذلك لاحقًا في الإعدادات.',
+  'Connect GitHub, GitLab or Gitea to follow your pull requests, review them with an agent and babysit them. You can do it later in the settings.':
+    'اربط GitHub أو GitLab أو Gitea لمتابعة طلبات السحب، ومراجعتها بوكيل، ورعايتها. يمكنك فعل ذلك لاحقًا في الإعدادات.',
   'Overdrive looked for the folders where Claude Code, Codex and OpenCode already worked. Tick the ones to add as projects.':
     'بحث Overdrive عن المجلدات التي عمل فيها Claude Code وCodex وOpenCode من قبل. حدّد ما تريد إضافته كمشاريع.',
   'Looking for your projects…': 'جارٍ البحث عن مشاريعك…',

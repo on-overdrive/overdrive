@@ -45,8 +45,8 @@ export class ReviewCard {
   });
   private readonly babysitter = inject(BabysitterStore);
   /**
-   * An open pull request on a connected GitHub or Gitea can be babysat; one
-   * already babysat stays shown, to see what was done and to stop it.
+   * An open pull request on a connected GitHub, GitLab or Gitea can be
+   * babysat; one already babysat stays shown, to see what was done and to stop it.
    */
   protected readonly canBabysit = computed(() => {
     const review = this.review();
@@ -59,7 +59,7 @@ export class ReviewCard {
   });
   private readonly automerge = inject(AutomergeStore);
   /**
-   * An open pull request on a connected GitHub or Gitea can merge
+   * An open pull request on a connected GitHub, GitLab or Gitea can merge
    * automatically; one already set to stays shown, to follow and stop it.
    */
   protected readonly canMerge = computed(() => {

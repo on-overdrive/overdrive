@@ -7,8 +7,10 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"net/http"
 	"net/url"
+	"slices"
 	"strings"
 	"time"
 
@@ -104,19 +106,49 @@ func unreachableReason(err error) string {
 	return err.Error()
 }
 
-// apiMessage reads the message of an error answer, as GitHub and Gitea send it.
+// apiMessage reads the message of an error answer, as GitHub, GitLab and
+// Gitea send it. GitLab may send a list, or the messages of each field.
 func apiMessage(body io.Reader) string {
 	var answer struct {
-		Message string `json:"message"`
+		Message json.RawMessage `json:"message"`
+		Error   string          `json:"error"`
 		Errors  []struct {
 			Message string `json:"message"`
 		} `json:"errors"`
 	}
-	if json.NewDecoder(io.LimitReader(body, 1<<16)).Decode(&answer) != nil || answer.Message == "" {
+	// A part of another shape, such as errors GitHub sends as plain texts,
+	// must not hide the message next to it.
+	var shapeError *json.UnmarshalTypeError
+	if err := json.NewDecoder(io.LimitReader(body, 1<<16)).Decode(&answer); err != nil && !errors.As(err, &shapeError) {
 		return ""
 	}
 	if len(answer.Errors) > 0 && answer.Errors[0].Message != "" {
 		return ": " + answer.Errors[0].Message
 	}
-	return ": " + answer.Message
+	if message := firstNonEmpty(flatMessage(answer.Message), answer.Error); message != "" {
+		return ": " + message
+	}
+	return ""
+}
+
+// flatMessage is a message sent as a text, as a list of texts, or as the
+// texts of each field.
+func flatMessage(raw json.RawMessage) string {
+	var text string
+	if json.Unmarshal(raw, &text) == nil {
+		return text
+	}
+	var list []string
+	if json.Unmarshal(raw, &list) == nil {
+		return strings.Join(list, ", ")
+	}
+	var fields map[string][]string
+	if json.Unmarshal(raw, &fields) != nil {
+		return ""
+	}
+	parts := []string{}
+	for _, field := range slices.Sorted(maps.Keys(fields)) {
+		parts = append(parts, field+" "+strings.Join(fields[field], ", "))
+	}
+	return strings.Join(parts, "; ")
 }

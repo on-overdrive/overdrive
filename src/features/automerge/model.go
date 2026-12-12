@@ -1,6 +1,6 @@
 // Package automerge merges the pull request of a task once it meets the
 // rules the user chose: enough approvals, no change requested, passing
-// checks and no conflict. It works with GitHub and Gitea.
+// checks and no conflict. It works with GitHub, GitLab and Gitea.
 package automerge
 
 import "time"
