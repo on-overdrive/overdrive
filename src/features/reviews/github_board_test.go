@@ -172,7 +172,7 @@ func TestBoardShowsAForgeWhenTheOtherCannotBeRead(t *testing.T) {
 
 func TestBoardNeedsAForge(t *testing.T) {
 	service := newTestService(newMemoryStore(), newMemoryStore(), projects{}, eventbus.New())
-	if _, err := service.Board(); err == nil || !strings.Contains(err.Error(), "connect GitHub or Gitea") {
+	if _, err := service.Board(); err == nil || !strings.Contains(err.Error(), "connect GitHub, GitLab or Gitea") {
 		t.Errorf("a board without a forge was read: %v", err)
 	}
 }

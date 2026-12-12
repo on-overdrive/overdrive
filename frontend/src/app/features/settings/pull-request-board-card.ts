@@ -34,7 +34,7 @@ const INTERVAL_CHOICES = [0, 1, 3, 5, 10, 15, 30, 60];
         <span class="row-text">
           <span class="row-label">{{ 'Check the pull requests' | t }}</span>
           <span class="row-hint">{{
-            'Overdrive reads your GitHub and Gitea pull requests in the background, even when the window is not in front.'
+            'Overdrive reads your GitHub, GitLab and Gitea pull requests in the background, even when the window is not in front.'
               | t
           }}</span>
         </span>

@@ -231,7 +231,7 @@ type StayAwakeChangedEvent struct{}
 type BuildFinishedEvent struct {
 	TaskID string `json:"taskId"`
 	Branch string `json:"branch"`
-	// Name is the name of the build, such as a Jenkins job or GitHub checks.
+	// Name is the name of the build, such as a Jenkins job, GitHub checks or a GitLab pipeline.
 	Name string `json:"name"`
 	// Status is passing, failing, unstable or aborted.
 	Status string `json:"status"`

@@ -24,7 +24,7 @@ const (
 )
 
 // PullRequestBoard is every open pull request of the accounts on the
-// connected forges, Gitea and GitHub: the ones they wrote and the ones they
+// connected forges, GitHub, GitLab and Gitea: the ones they wrote and the ones they
 // are asked to review, assigned or have reviewed.
 type PullRequestBoard struct {
 	// Accounts are the logins the board was read with, one per forge.
@@ -37,7 +37,7 @@ type PullRequestBoard struct {
 
 // BoardAccount is the login the board reads a forge with.
 type BoardAccount struct {
-	// Provider is github or gitea.
+	// Provider is github, gitlab or gitea.
 	Provider string `json:"provider"`
 	Host     string `json:"host"`
 	Login    string `json:"login"`

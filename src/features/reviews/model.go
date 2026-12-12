@@ -1,11 +1,12 @@
 // Package reviews tells where a branch stands on its forge and its build
-// servers: its pull request on GitHub or Gitea, and its builds on GitHub
-// Actions or Jenkins. It opens pull requests and starts Jenkins builds.
+// servers: its pull request on GitHub, GitLab or Gitea, and its builds
+// on GitHub Actions, GitLab CI/CD or Jenkins. It opens pull requests and starts Jenkins builds.
 package reviews
 
 // Providers a repository or a build comes from.
 const (
 	ProviderGitHub  = "github"
+	ProviderGitLab  = "gitlab"
 	ProviderGitea   = "gitea"
 	ProviderJenkins = "jenkins"
 )
@@ -31,7 +32,7 @@ const (
 
 // Repository is the repository of the origin remote on its forge.
 type Repository struct {
-	// Provider is github or gitea, or empty for a forge Overdrive does not
+	// Provider is github, gitlab or gitea, or empty for a forge Overdrive does not
 	// know, in which case only Jenkins can report builds.
 	Provider string `json:"provider"`
 	Host     string `json:"host"`

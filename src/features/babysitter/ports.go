@@ -57,7 +57,7 @@ type Feedback struct {
 	CreatedAt time.Time
 }
 
-// Forge reads the pull request of a branch on GitHub or Gitea.
+// Forge reads the pull request of a branch on GitHub, GitLab or Gitea.
 type Forge interface {
 	Activity(worktreePath string, branch string) (Activity, error)
 }

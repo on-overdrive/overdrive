@@ -1,12 +1,6 @@
 package reviews
 
-import (
-	"encoding/json"
-	"net/http"
-	"strings"
-
-	"github.com/overdrive-app/overdrive/src/shared/failures"
-)
+import "strings"
 
 const (
 	// gitHubBoardPageSize is how many pull requests one search returns at
@@ -14,7 +8,7 @@ const (
 	gitHubBoardPageSize = 25
 	// gitHubBoardMaximumPages bounds each search, so a busy account stays quick.
 	gitHubBoardMaximumPages = 4
-	// gitHubDeletedAuthor is the login GitHub shows for a deleted account.
+	// gitHubDeletedAuthor is the login GitHub and GitLab show for a deleted account.
 	gitHubDeletedAuthor = "ghost"
 )
 
@@ -178,40 +172,14 @@ func (hub gitHub) graphQLAddress() string {
 	return hub.apiBase + "/graphql"
 }
 
-// graphQL runs a query. Errors GitHub reports next to partial data are
-// returned as problems; without any data, the first one is the failure.
+// graphQL runs a query, with the problems GitHub reports next to its data.
 func (hub gitHub) graphQL(query string, variables map[string]any, target any) ([]error, error) {
-	var answer struct {
-		Data   json.RawMessage `json:"data"`
-		Errors []struct {
-			Message string `json:"message"`
-		} `json:"errors"`
-	}
-	err := call(hub.client, apiRequest{
+	return callGraphQL(hub.client, apiRequest{
 		service:       "GitHub",
-		method:        http.MethodPost,
 		address:       hub.graphQLAddress(),
 		authorization: "Bearer " + hub.token,
 		headers:       map[string]string{"X-GitHub-Api-Version": gitHubAPIVersion},
-		body:          map[string]any{"query": query, "variables": variables},
-	}, &answer)
-	if err != nil {
-		return nil, err
-	}
-	problems := []error{}
-	for _, graphQLError := range answer.Errors {
-		problems = append(problems, failures.New(failures.KindConflict, "GitHub: "+graphQLError.Message))
-	}
-	if len(answer.Data) == 0 || string(answer.Data) == "null" {
-		if len(problems) > 0 {
-			return nil, problems[0]
-		}
-		return nil, failures.New(failures.KindConflict, "GitHub sent an unexpected answer")
-	}
-	if err := json.Unmarshal(answer.Data, target); err != nil {
-		return problems, failures.Wrap(failures.KindConflict, "GitHub sent an unexpected answer", err)
-	}
-	return problems, nil
+	}, query, variables, target)
 }
 
 // searchBoard lists the open pull requests matching a qualifier, such as

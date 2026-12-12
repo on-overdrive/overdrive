@@ -41,7 +41,7 @@ func checksRequest(headSHA string, checks []Check) string {
 			fmt.Fprintf(&builder, "- %s\n", check.Name)
 		}
 	}
-	builder.WriteString("\nRead their logs to find the cause (with `gh` or `tea` when installed, else the links), fix it, run the failing checks locally when you can, then commit and push.\n")
+	builder.WriteString("\nRead their logs to find the cause (with `gh`, `glab` or `tea` when installed, else the links), fix it, run the failing checks locally when you can, then commit and push.\n")
 	return builder.String()
 }
 

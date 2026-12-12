@@ -201,6 +201,7 @@ export const CHINESE: Record<string, string> = {
   Ended: '已结束',
   'Enough until the reset: about {percentage}% by then': '足够用到重置：届时约为 {percentage}%',
   'Enter the {field} first': '请先填写{field}',
+  'Self-managed site': '自托管站点',
   'Enterprise server': '企业服务器',
   'Existing branch': '已有分支',
   'Explores and proposes a plan without changing anything.': '只探索并提出计划，不做任何更改。',
@@ -330,6 +331,7 @@ export const CHINESE: Record<string, string> = {
   'Open {url}': '打开 {url}',
   'Opened pull request #{number}': '已创建拉取请求 #{number}',
   'Opening…': '正在打开…',
+  'Optional, such as https://gitlab.acme.com': '可选，例如 https://gitlab.acme.com',
   'Optional, such as https://github.acme.com': '可选，例如 https://github.acme.com',
   'Optional, the {source} login is used': '可选，将使用 {source} 的登录',
   'Overrides a setting of config.toml.': '覆盖 config.toml 中的一项设置。',
@@ -356,6 +358,7 @@ export const CHINESE: Record<string, string> = {
   'Publishes the new name and deletes the old one. A pull request open on the old branch gets closed.':
     '发布新名称并删除旧名称。旧分支上打开的拉取请求会被关闭。',
   'Pull request title': '拉取请求标题',
+  'Merge requests and pipelines': '合并请求和流水线',
   'Pull requests and checks': '拉取请求和检查',
   'Pull requests and checks of your branches.': '你的分支的拉取请求和检查。',
   'Pull requests, on Gitea or Forgejo': 'Gitea 或 Forgejo 上的拉取请求',
@@ -831,8 +834,8 @@ export const CHINESE: Record<string, string> = {
     '新任务启动时使用的智能体。Overdrive 会找到这台电脑上已安装的智能体。',
   'No agent is installed yet: install Claude Code, Codex or OpenCode, then come back.':
     '尚未安装任何智能体：请安装 Claude Code、Codex 或 OpenCode，然后再回来。',
-  'Connect GitHub or Gitea to follow your pull requests, review them with an agent and babysit them. You can do it later in the settings.':
-    '连接 GitHub 或 Gitea，以跟踪你的拉取请求、让智能体审查并照看它们。你也可以稍后在设置中完成。',
+  'Connect GitHub, GitLab or Gitea to follow your pull requests, review them with an agent and babysit them. You can do it later in the settings.':
+    '连接 GitHub、GitLab 或 Gitea，以跟踪你的拉取请求、让智能体审查并照看它们。你也可以稍后在设置中完成。',
   'Overdrive looked for the folders where Claude Code, Codex and OpenCode already worked. Tick the ones to add as projects.':
     'Overdrive 查找了 Claude Code、Codex 和 OpenCode 曾经工作过的文件夹。勾选要添加为项目的文件夹。',
   'Looking for your projects…': '正在查找你的项目…',

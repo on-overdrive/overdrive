@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- GitLab, on gitlab.com or a self-managed site, connected in the settings with
+  a token or through the login of `glab`: the merge request and the pipeline
+  of a branch, opening a merge request, the pull request board, babysitting
+  and automatic merges. GitLab projects decide between merge commits and a
+  linear history, so merging with a rebase needs fast-forward merges there.
+
 ## [0.16.0] - 2026-12-11
 
 ### Added

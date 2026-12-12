@@ -16,6 +16,7 @@ export type {
     ConnectionRequest,
     Feedback,
     GitHubConfiguration,
+    GitLabConfiguration,
     GiteaConfiguration,
     JenkinsConfiguration,
     JenkinsDetection,

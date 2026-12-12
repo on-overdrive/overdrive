@@ -37,8 +37,8 @@ export interface ReviewRequest {
 }
 
 /**
- * The open pull requests of the accounts on Gitea and GitHub, the ones they
- * wrote and the ones they review, with the actions of their cards. The
+ * The open pull requests of the accounts on GitHub, GitLab and Gitea, the ones
+ * they wrote and the ones they review, with the actions of their cards. The
  * backend reads them at the interval of the settings and announces each
  * reading.
  */
@@ -65,12 +65,18 @@ export class PullRequestBoardStore {
   readonly reviewPrompt = signal<ReviewPrompt>({ brief: '', firstInstruction: '' });
 
   /**
-   * Whether a forge can be read: Gitea connected, or GitHub with a token,
-   * saved or lent by the GitHub CLI once it is logged in.
+   * Whether a forge can be read: Gitea connected, or GitHub or GitLab with a
+   * token, saved or lent by their command line tool once it is logged in.
    */
   readonly connected = computed(() => {
-    const { gitea, github } = this.reviews.configuration();
-    return (gitea.siteUrl !== '' && gitea.hasToken) || github.hasToken || github.cliInstalled;
+    const { github, gitlab, gitea } = this.reviews.configuration();
+    return (
+      github.hasToken ||
+      github.cliInstalled ||
+      gitlab.hasToken ||
+      gitlab.cliInstalled ||
+      (gitea.siteUrl !== '' && gitea.hasToken)
+    );
   });
 
   /** Whether the board can show: a forge connected and the board turned on. */

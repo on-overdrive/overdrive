@@ -23,6 +23,17 @@ const GITHUB_FIELDS: ConnectionFields = {
     `${siteUrl || 'https://github.com'}/settings/tokens/new?scopes=repo&description=Overdrive`,
 };
 
+const GITLAB_FIELDS: ConnectionFields = {
+  icon: 'gitlab',
+  title: 'GitLab',
+  summary: 'Merge requests and pipelines',
+  siteLabel: 'Self-managed site',
+  sitePlaceholder: 'Optional, such as https://gitlab.acme.com',
+  siteOptional: true,
+  tokenPage: (siteUrl) =>
+    `${siteUrl || 'https://gitlab.com'}/-/user_settings/personal_access_tokens?name=Overdrive&scopes=api`,
+};
+
 const GITEA_FIELDS: ConnectionFields = {
   icon: 'fork',
   title: 'Gitea',
@@ -33,12 +44,13 @@ const GITEA_FIELDS: ConnectionFields = {
   tokenPage: (siteUrl) => (siteUrl ? `${siteUrl}/user/settings/applications` : ''),
 };
 
-/** Connects the servers hosting the repositories: GitHub and Gitea. */
+/** Connects the servers hosting the repositories: GitHub, GitLab and Gitea. */
 @Component({
   selector: 'app-git-server-settings',
   imports: [ConnectionCard, PullRequestBoardCard, ReviewPromptCard, BabysitterCard, AutomergeCard],
   template: `
     <app-connection-card [fields]="githubFields" [state]="github()" [connector]="githubConnector" />
+    <app-connection-card [fields]="gitlabFields" [state]="gitlab()" [connector]="gitlabConnector" />
     <app-connection-card [fields]="giteaFields" [state]="gitea()" [connector]="giteaConnector" />
     @if (board.connected() && !connectionsOnly()) {
       <app-pull-request-board-card />
@@ -60,8 +72,10 @@ export class GitServerSettings {
   private readonly reviews = inject(ReviewsStore);
   protected readonly board = inject(PullRequestBoardStore);
   protected readonly githubFields = GITHUB_FIELDS;
+  protected readonly gitlabFields = GITLAB_FIELDS;
   protected readonly giteaFields = GITEA_FIELDS;
   protected readonly githubConnector = this.connectorOf('github');
+  protected readonly gitlabConnector = this.connectorOf('gitlab');
   protected readonly giteaConnector = this.connectorOf('gitea');
 
   protected readonly github = computed<ConnectionState>(() => {
@@ -72,6 +86,17 @@ export class GitServerSettings {
       hasToken: github.hasToken,
       saved: github.hasToken || github.enterpriseUrl !== '',
       borrowedFrom: github.cliInstalled ? 'GitHub CLI' : undefined,
+    };
+  });
+
+  protected readonly gitlab = computed<ConnectionState>(() => {
+    const gitlab = this.reviews.configuration().gitlab;
+    return {
+      siteUrl: gitlab.siteUrl,
+      user: '',
+      hasToken: gitlab.hasToken,
+      saved: gitlab.hasToken || gitlab.siteUrl !== '',
+      borrowedFrom: gitlab.cliInstalled ? 'GitLab CLI' : undefined,
     };
   });
 

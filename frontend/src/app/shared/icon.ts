@@ -68,6 +68,7 @@ const ICON_GLYPHS = {
   merged: '\u{e280}', // git-merge
   fork: '\u{e27e}', // git-fork
   github: '\u{e576}', // github-logo
+  gitlab: '\u{e694}', // gitlab-logo
   kanban: '\u{eb54}', // kanban
   build: '\u{e80e}', // hammer
   passed: '\u{e184}', // check-circle

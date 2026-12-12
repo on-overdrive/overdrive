@@ -34,6 +34,7 @@ export interface ForgeLook {
 
 const FORGE_LOOKS: Record<string, ForgeLook> = {
   github: { name: 'GitHub', icon: 'github' },
+  gitlab: { name: 'GitLab', icon: 'gitlab' },
   gitea: { name: 'Gitea', icon: 'fork' },
 };
 

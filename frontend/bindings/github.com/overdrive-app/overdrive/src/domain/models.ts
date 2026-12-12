@@ -148,7 +148,7 @@ export interface BuildFinishedEvent {
     "branch": string;
 
     /**
-     * Name is the name of the build, such as a Jenkins job or GitHub checks.
+     * Name is the name of the build, such as a Jenkins job, GitHub checks or a GitLab pipeline.
      */
     "name": string;
 

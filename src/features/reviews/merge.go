@@ -54,7 +54,7 @@ type MergeRequest struct {
 }
 
 // ReadMergeState reads what merging the pull request of a branch depends on,
-// on GitHub or Gitea. It is a function rather than a method so that the
+// on GitHub, GitLab or Gitea. It is a function rather than a method so that the
 // frontend cannot call it.
 func ReadMergeState(service *Service, worktreePath string, branch string) (MergeState, error) {
 	repository, err := remoteRepository(context.Background(), worktreePath)
@@ -68,6 +68,12 @@ func ReadMergeState(service *Service, worktreePath string, branch string) (Merge
 			return MergeState{}, err
 		}
 		return hub.mergeState(repository, branch)
+	case ProviderGitLab:
+		lab, err := service.gitLab()
+		if err != nil {
+			return MergeState{}, err
+		}
+		return lab.mergeState(repository, branch)
 	case ProviderGitea:
 		forge, err := service.gitea()
 		if err != nil {
@@ -75,10 +81,10 @@ func ReadMergeState(service *Service, worktreePath string, branch string) (Merge
 		}
 		return forge.mergeState(repository, branch)
 	}
-	return MergeState{}, failures.New(failures.KindInvalidInput, repository.Host+" is neither GitHub nor the connected Gitea")
+	return MergeState{}, unknownForge(repository.Host)
 }
 
-// MergePullRequest merges a pull request on GitHub or Gitea. It is a
+// MergePullRequest merges a pull request on GitHub, GitLab or Gitea. It is a
 // function rather than a method so that the frontend cannot call it.
 func MergePullRequest(service *Service, request MergeRequest) error {
 	if request.Method != MergeMethodMerge && request.Method != MergeMethodSquash && request.Method != MergeMethodRebase {
@@ -95,6 +101,12 @@ func MergePullRequest(service *Service, request MergeRequest) error {
 			return err
 		}
 		return hub.merge(repository, request)
+	case ProviderGitLab:
+		lab, err := service.gitLab()
+		if err != nil {
+			return err
+		}
+		return lab.merge(repository, request)
 	case ProviderGitea:
 		forge, err := service.gitea()
 		if err != nil {
@@ -102,7 +114,7 @@ func MergePullRequest(service *Service, request MergeRequest) error {
 		}
 		return forge.merge(repository, request)
 	}
-	return failures.New(failures.KindInvalidInput, repository.Host+" is neither GitHub nor the connected Gitea")
+	return unknownForge(repository.Host)
 }
 
 func (hub gitHub) mergeState(repository Repository, branch string) (MergeState, error) {

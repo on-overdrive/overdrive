@@ -205,10 +205,15 @@ func sameAccounts(left []BoardAccount, right []BoardAccount) bool {
 	return slices.Equal(left, right)
 }
 
-// boardConnected tells that a forge can be read: Gitea, or GitHub with a
-// token.
+// boardConnected tells that a forge can be read: Gitea, or GitHub or GitLab
+// with a token.
 func (service *Service) boardConnected() bool {
-	return service.giteaConnected() || len(service.gitHubBoardHosts()) > 0
+	return service.giteaConnected() || len(service.gitHubBoardHosts()) > 0 || service.gitLabConnected()
+}
+
+// gitLabConnected tells that GitLab has a token, saved or lent by its CLI.
+func (service *Service) gitLabConnected() bool {
+	return service.store.gitLabToken() != ""
 }
 
 func (service *Service) giteaConnected() bool {

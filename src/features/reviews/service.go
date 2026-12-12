@@ -43,7 +43,7 @@ type Service struct {
 // NewService returns the reviews service.
 func NewService(settings SettingsStore, secrets SecretStore, projects ProjectLister, publisher eventbus.Publisher) *Service {
 	return &Service{
-		store:     &credentialStore{settings: settings, secrets: secrets, cliToken: gitHubCLIToken},
+		store:     &credentialStore{settings: settings, secrets: secrets, cliToken: gitHubCLIToken, gitLabCLIToken: gitLabCLIToken},
 		projects:  projects,
 		client:    &http.Client{},
 		publisher: publisher,
@@ -68,7 +68,7 @@ func (service *Service) Save(request ConnectionRequest) error {
 	if request.Service == ProviderJenkins {
 		service.jenkinsJobs.forget()
 	}
-	if request.Service == ProviderGitea || request.Service == ProviderGitHub {
+	if isForge(request.Service) {
 		service.watcher.forget()
 		service.watcher.wake()
 	}
@@ -77,7 +77,7 @@ func (service *Service) Save(request ConnectionRequest) error {
 
 // Disconnect forgets the connection of a service.
 func (service *Service) Disconnect(serviceName string) error {
-	if serviceName == ProviderGitea || serviceName == ProviderGitHub {
+	if isForge(serviceName) {
 		service.watcher.forget()
 	}
 	return service.store.disconnect(serviceName)
@@ -174,6 +174,12 @@ func (service *Service) TestConnection(serviceName string) (string, error) {
 			return "", err
 		}
 		return hub.account()
+	case ProviderGitLab:
+		lab, err := service.gitLab()
+		if err != nil {
+			return "", err
+		}
+		return lab.account()
 	case ProviderGitea:
 		forge, err := service.gitea()
 		if err != nil {
@@ -217,6 +223,24 @@ func (service *Service) Review(request ReviewRequest) (Review, error) {
 		problem(err)
 		review.PullRequest = pull
 		build, err := hub.build(repository, request.Branch)
+		problem(err)
+		if build != nil {
+			review.Builds = append(review.Builds, *build)
+		}
+	case ProviderGitLab:
+		lab, err := service.gitLab()
+		if err != nil {
+			problem(err)
+			break
+		}
+		review.CanOpenPullRequest = true
+		pull, pipeline, err := lab.branch(repository, request.Branch)
+		problem(err)
+		review.PullRequest = pull
+		if err != nil {
+			break
+		}
+		build, err := lab.build(repository, pull, pipeline)
 		problem(err)
 		if build != nil {
 			review.Builds = append(review.Builds, *build)
@@ -274,6 +298,12 @@ func (service *Service) OpenPullRequest(request PullRequestRequest) (PullRequest
 			return PullRequest{}, err
 		}
 		return hub.createPullRequest(repository, request)
+	case ProviderGitLab:
+		lab, err := service.gitLab()
+		if err != nil {
+			return PullRequest{}, err
+		}
+		return lab.createPullRequest(repository, request)
 	case ProviderGitea:
 		forge, err := service.gitea()
 		if err != nil {
@@ -281,7 +311,7 @@ func (service *Service) OpenPullRequest(request PullRequestRequest) (PullRequest
 		}
 		return forge.createPullRequest(repository, request)
 	}
-	return PullRequest{}, failures.New(failures.KindInvalidInput, repository.Host+" is neither GitHub nor the connected Gitea")
+	return PullRequest{}, unknownForge(repository.Host)
 }
 
 // StartBuild starts the Jenkins job of a project for a branch.
@@ -300,6 +330,15 @@ func (service *Service) StartBuild(request BuildRequest) error {
 	return server.trigger(job, request.Branch, request.PullRequestNumber)
 }
 
+// isForge tells the services that host repositories from the build servers.
+func isForge(serviceName string) bool {
+	return serviceName == ProviderGitHub || serviceName == ProviderGitLab || serviceName == ProviderGitea
+}
+
+func unknownForge(host string) error {
+	return failures.New(failures.KindInvalidInput, host+" is not a connected GitHub, GitLab or Gitea")
+}
+
 // openPullRequestNumber is the number of a pull request still open, or 0.
 func openPullRequestNumber(pull *PullRequest) int {
 	if pull == nil || (pull.State != PullRequestOpen && pull.State != PullRequestDraft) {
@@ -308,12 +347,14 @@ func openPullRequestNumber(pull *PullRequest) int {
 	return pull.Number
 }
 
-// providerOf is the connected forge hosting the repository; a GitHub host
-// without a token counts as none, so the review card stays hidden.
+// providerOf is the connected forge hosting the repository; a GitHub or
+// GitLab host without a token counts as none, so the review card stays hidden.
 func (service *Service) providerOf(host string) string {
 	switch {
 	case service.store.isGitHubHost(host) && service.store.gitHubToken(host) != "":
 		return ProviderGitHub
+	case service.store.isGitLabHost(host) && service.store.gitLabToken() != "":
+		return ProviderGitLab
 	case service.store.isGiteaHost(host):
 		return ProviderGitea
 	}
@@ -335,6 +376,14 @@ func (service *Service) gitHubAPIBase(host string) string {
 		return enterprise + "/api/v3"
 	}
 	return gitHubAPIBase(host)
+}
+
+func (service *Service) gitLab() (gitLab, error) {
+	token := service.store.gitLabToken()
+	if token == "" {
+		return gitLab{}, failures.New(failures.KindInvalidInput, "connect GitLab in the settings, or log in with glab auth login")
+	}
+	return gitLab{client: service.client, siteURL: service.store.gitLabSite(), token: token}, nil
 }
 
 func (service *Service) gitea() (gitea, error) {

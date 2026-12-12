@@ -9,8 +9,6 @@ import (
 	"strconv"
 	"strings"
 	"time"
-
-	"github.com/overdrive-app/overdrive/src/shared/failures"
 )
 
 // Activity is what a pull request asks of its author: whether it still
@@ -50,7 +48,7 @@ type FeedbackEntry struct {
 }
 
 // ReadActivity reads what the pull request of the branch of a worktree asks
-// for, on GitHub or Gitea. It is a function rather than a method so that the
+// for, on GitHub, GitLab or Gitea. It is a function rather than a method so that the
 // frontend cannot call it.
 func ReadActivity(service *Service, worktreePath string, branch string) (Activity, error) {
 	repository, err := remoteRepository(context.Background(), worktreePath)
@@ -64,6 +62,12 @@ func ReadActivity(service *Service, worktreePath string, branch string) (Activit
 			return Activity{}, err
 		}
 		return hub.activity(repository, branch)
+	case ProviderGitLab:
+		lab, err := service.gitLab()
+		if err != nil {
+			return Activity{}, err
+		}
+		return lab.activity(repository, branch)
 	case ProviderGitea:
 		forge, err := service.gitea()
 		if err != nil {
@@ -71,7 +75,7 @@ func ReadActivity(service *Service, worktreePath string, branch string) (Activit
 		}
 		return forge.activity(repository, branch)
 	}
-	return Activity{}, failures.New(failures.KindInvalidInput, repository.Host+" is neither GitHub nor the connected Gitea")
+	return Activity{}, unknownForge(repository.Host)
 }
 
 func (hub gitHub) activity(repository Repository, branch string) (Activity, error) {

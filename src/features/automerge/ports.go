@@ -53,7 +53,7 @@ type MergeRequest struct {
 	DeleteBranch bool
 }
 
-// Forge reads and merges pull requests on GitHub or Gitea.
+// Forge reads and merges pull requests on GitHub, GitLab or Gitea.
 type Forge interface {
 	PullRequest(worktreePath string, branch string) (PullRequest, error)
 	Merge(request MergeRequest) error

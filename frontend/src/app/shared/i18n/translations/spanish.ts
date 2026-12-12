@@ -210,6 +210,7 @@ export const SPANISH: Record<string, string> = {
   'Enough until the reset: about {percentage}% by then':
     'Suficiente hasta el reinicio: alrededor del {percentage} % para entonces',
   'Enter the {field} first': 'Introduce primero el campo {field}',
+  'Self-managed site': 'Sitio autogestionado',
   'Enterprise server': 'Servidor Enterprise',
   'Existing branch': 'Rama existente',
   'Explores and proposes a plan without changing anything.':
@@ -346,6 +347,7 @@ export const SPANISH: Record<string, string> = {
   'Open {url}': 'Abrir {url}',
   'Opened pull request #{number}': 'Pull request #{number} abierta',
   'Opening…': 'Abriendo…',
+  'Optional, such as https://gitlab.acme.com': 'Opcional, por ejemplo https://gitlab.acme.com',
   'Optional, such as https://github.acme.com': 'Opcional, por ejemplo https://github.acme.com',
   'Optional, the {source} login is used': 'Opcional, se usa la sesión de {source}',
   'Overrides a setting of config.toml.': 'Sustituye un ajuste de config.toml.',
@@ -372,6 +374,7 @@ export const SPANISH: Record<string, string> = {
   'Publishes the new name and deletes the old one. A pull request open on the old branch gets closed.':
     'Publica el nombre nuevo y borra el antiguo. Se cierra la pull request abierta en la rama antigua.',
   'Pull request title': 'Título de la pull request',
+  'Merge requests and pipelines': 'Merge requests y pipelines',
   'Pull requests and checks': 'Pull requests y comprobaciones',
   'Pull requests and checks of your branches.': 'Las pull requests y comprobaciones de tus ramas.',
   'Pull requests, on Gitea or Forgejo': 'Pull requests, en Gitea o Forgejo',
@@ -865,8 +868,8 @@ export const SPANISH: Record<string, string> = {
     'El agente con el que empiezan las tareas nuevas. Overdrive encuentra los agentes instalados en este ordenador.',
   'No agent is installed yet: install Claude Code, Codex or OpenCode, then come back.':
     'Aún no hay ningún agente instalado: instala Claude Code, Codex u OpenCode y vuelve.',
-  'Connect GitHub or Gitea to follow your pull requests, review them with an agent and babysit them. You can do it later in the settings.':
-    'Conecta GitHub o Gitea para seguir tus pull requests, revisarlas con un agente y vigilarlas. Puedes hacerlo más tarde en los ajustes.',
+  'Connect GitHub, GitLab or Gitea to follow your pull requests, review them with an agent and babysit them. You can do it later in the settings.':
+    'Conecta GitHub, GitLab o Gitea para seguir tus pull requests, revisarlas con un agente y vigilarlas. Puedes hacerlo más tarde en los ajustes.',
   'Overdrive looked for the folders where Claude Code, Codex and OpenCode already worked. Tick the ones to add as projects.':
     'Overdrive ha buscado las carpetas donde ya trabajaron Claude Code, Codex y OpenCode. Marca las que quieras añadir como proyectos.',
   'Looking for your projects…': 'Buscando tus proyectos…',

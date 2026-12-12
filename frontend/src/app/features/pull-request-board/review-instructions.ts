@@ -40,6 +40,7 @@ type ReviewPlaceholder = (typeof REVIEW_PLACEHOLDERS)[number];
 const PLACEHOLDER_PATTERN = /\{(\w+)\}/g;
 const GITHUB = 'github';
 const GITHUB_HOST = 'github.com';
+const GITLAB = 'gitlab';
 
 /**
  * The brief of an agent reviewing a pull request, written in the context of
@@ -85,6 +86,9 @@ function factsOf(pullRequest: BoardPullRequest): string {
 /** How the agent reads the description and comments of the pull request. */
 function discussionCommand(pullRequest: BoardPullRequest): string {
   const repository = pullRequest.repository;
+  if (repository.provider === GITLAB && repository.url) {
+    return `\`glab mr view ${pullRequest.number} --repo ${repository.url} --comments\`, or ${pullRequest.url}`;
+  }
   if (repository.provider !== GITHUB || !repository.owner || !repository.name) {
     return `open ${pullRequest.url}`;
   }

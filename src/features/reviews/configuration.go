@@ -16,21 +16,24 @@ import (
 // Keys of the settings and of the secrets.
 const (
 	gitHubEnterpriseKey = "reviews.github.enterpriseUrl"
+	gitLabSiteKey       = "reviews.gitlab.siteUrl"
 	giteaSiteKey        = "reviews.gitea.siteUrl"
 	jenkinsSiteKey      = "reviews.jenkins.siteUrl"
 	jenkinsUserKey      = "reviews.jenkins.user"
 	jenkinsJobKeyPrefix = "reviews.jenkins.job."
 	// jenkinsDisabledKeyPrefix marks a project whose builds are not read.
 	jenkinsDisabledKeyPrefix = "reviews.jenkins.disabled."
-	gitHubTokenName     = "reviews.github.token"
-	giteaTokenName      = "reviews.gitea.token"
-	jenkinsTokenName    = "reviews.jenkins.token"
-	cliTokenLifetime    = 5 * time.Minute
+	gitHubTokenName          = "reviews.github.token"
+	gitLabTokenName          = "reviews.gitlab.token"
+	giteaTokenName           = "reviews.gitea.token"
+	jenkinsTokenName         = "reviews.jenkins.token"
+	cliTokenLifetime         = 5 * time.Minute
 )
 
 // Configuration is the connection to each service, without the tokens.
 type Configuration struct {
 	GitHub  GitHubConfiguration  `json:"github"`
+	GitLab  GitLabConfiguration  `json:"gitlab"`
 	Gitea   GiteaConfiguration   `json:"gitea"`
 	Jenkins JenkinsConfiguration `json:"jenkins"`
 }
@@ -41,6 +44,15 @@ type GitHubConfiguration struct {
 	EnterpriseURL string `json:"enterpriseUrl"`
 	HasToken      bool   `json:"hasToken"`
 	// CLIInstalled tells that gh can lend its login when there is no token.
+	CLIInstalled bool `json:"cliInstalled"`
+}
+
+// GitLabConfiguration connects gitlab.com, or a self-managed site when
+// SiteURL is set. Without a token, the login of the GitLab CLI is used.
+type GitLabConfiguration struct {
+	SiteURL  string `json:"siteUrl"`
+	HasToken bool   `json:"hasToken"`
+	// CLIInstalled tells that glab can lend its login when there is no token.
 	CLIInstalled bool `json:"cliInstalled"`
 }
 
@@ -63,8 +75,8 @@ type JenkinsConfiguration struct {
 	Detected JenkinsDetection `json:"detected"`
 }
 
-// ConnectionRequest saves the connection of one service: github, gitea or
-// jenkins. An empty token keeps the saved one.
+// ConnectionRequest saves the connection of one service: github, gitlab,
+// gitea or jenkins. An empty token keeps the saved one.
 type ConnectionRequest struct {
 	Service string `json:"service"`
 	SiteURL string `json:"siteUrl"`
@@ -78,9 +90,11 @@ type credentialStore struct {
 	secrets  SecretStore
 
 	// cliToken asks the GitHub CLI for its token on a host, or gives empty.
-	cliToken  func(host string) string
-	mutex     sync.Mutex
-	cliTokens map[string]cliToken
+	cliToken func(host string) string
+	// gitLabCLIToken asks the GitLab CLI for its token on a site.
+	gitLabCLIToken func(siteURL string) string
+	mutex          sync.Mutex
+	cliTokens      map[string]cliToken
 }
 
 type cliToken struct {
@@ -100,6 +114,7 @@ func (store *credentialStore) secret(name string) string {
 
 func (store *credentialStore) configuration(projectIDs []string, detected JenkinsDetection) Configuration {
 	_, cliError := executablelookup.Find("gh")
+	_, gitLabCLIError := executablelookup.Find("glab")
 	jobs := map[string]string{}
 	disabled := map[string]bool{}
 	for _, projectID := range projectIDs {
@@ -115,6 +130,11 @@ func (store *credentialStore) configuration(projectIDs []string, detected Jenkin
 			EnterpriseURL: store.setting(gitHubEnterpriseKey),
 			HasToken:      store.secret(gitHubTokenName) != "",
 			CLIInstalled:  cliError == nil,
+		},
+		GitLab: GitLabConfiguration{
+			SiteURL:      store.setting(gitLabSiteKey),
+			HasToken:     store.secret(gitLabTokenName) != "",
+			CLIInstalled: gitLabCLIError == nil,
 		},
 		Gitea: GiteaConfiguration{SiteURL: store.setting(giteaSiteKey), HasToken: store.secret(giteaTokenName) != ""},
 		Jenkins: JenkinsConfiguration{
@@ -146,6 +166,8 @@ func (store *credentialStore) save(request ConnectionRequest) error {
 	switch request.Service {
 	case ProviderGitHub:
 		siteKey, tokenName = gitHubEnterpriseKey, gitHubTokenName
+	case ProviderGitLab:
+		siteKey, tokenName = gitLabSiteKey, gitLabTokenName
 	case ProviderGitea:
 		if siteURL == "" {
 			return failures.New(failures.KindInvalidInput, "enter the address of the Gitea site")
@@ -176,6 +198,9 @@ func (store *credentialStore) disconnect(service string) error {
 	case ProviderGitHub:
 		_ = store.settings.Set(gitHubEnterpriseKey, "")
 		return store.secrets.Delete(gitHubTokenName)
+	case ProviderGitLab:
+		_ = store.settings.Set(gitLabSiteKey, "")
+		return store.secrets.Delete(gitLabTokenName)
 	case ProviderGitea:
 		_ = store.settings.Set(giteaSiteKey, "")
 		return store.secrets.Delete(giteaTokenName)
@@ -205,30 +230,57 @@ func (store *credentialStore) isGitHubHost(host string) bool {
 	return err == nil && enterprise.Host != "" && strings.EqualFold(enterprise.Hostname(), host)
 }
 
+// gitLabSite is the address of the self-managed site, else gitlab.com.
+func (store *credentialStore) gitLabSite() string {
+	if site := store.setting(gitLabSiteKey); site != "" {
+		return site
+	}
+	return gitLabPublicSite
+}
+
+func (store *credentialStore) isGitLabHost(host string) bool {
+	return strings.EqualFold(hostNameOf(store.gitLabSite()), host)
+}
+
 func (store *credentialStore) isGiteaHost(host string) bool {
 	site, err := url.Parse(store.setting(giteaSiteKey))
 	return err == nil && site.Host != "" && strings.EqualFold(site.Hostname(), host)
 }
 
 // gitHubToken is the saved token, else the login of the GitHub CLI for the
-// host, kept a few minutes.
+// host.
 func (store *credentialStore) gitHubToken(host string) string {
 	if token := store.secret(gitHubTokenName); token != "" {
 		return token
 	}
+	return store.lentToken(host, store.cliToken)
+}
+
+// gitLabToken is the saved token, else the login of the GitLab CLI for the
+// site.
+func (store *credentialStore) gitLabToken() string {
+	if token := store.secret(gitLabTokenName); token != "" {
+		return token
+	}
+	return store.lentToken(store.gitLabSite(), store.gitLabCLIToken)
+}
+
+// lentToken is the token a command line tool lends for an address, kept a
+// few minutes.
+func (store *credentialStore) lentToken(address string, read func(address string) string) string {
 	store.mutex.Lock()
 	defer store.mutex.Unlock()
-	if cached, found := store.cliTokens[host]; found && time.Now().Before(cached.expiresAt) {
+	if cached, found := store.cliTokens[address]; found && time.Now().Before(cached.expiresAt) {
 		return cached.token
 	}
-	token := store.cliToken(host)
+	token := read(address)
 	if token == "" {
 		return ""
 	}
 	if store.cliTokens == nil {
 		store.cliTokens = map[string]cliToken{}
 	}
-	store.cliTokens[host] = cliToken{token: token, expiresAt: time.Now().Add(cliTokenLifetime)}
+	store.cliTokens[address] = cliToken{token: token, expiresAt: time.Now().Add(cliTokenLifetime)}
 	return token
 }
 

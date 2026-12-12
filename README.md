@@ -45,8 +45,8 @@ when an agent asks a question or finishes.
   agent declared in the settings or a plugin.
 - **Review and commit**: the diff against the base branch, staging and
   discarding by file or hunk, commits and pushes.
-- **Pull request babysitting**: on GitHub or Gitea, Overdrive checks the pull
-  request of a task every few minutes, rebases it onto its base and pushes
+- **Pull request babysitting**: on GitHub, GitLab or Gitea, Overdrive checks the
+  pull request of a task every few minutes, rebases it onto its base and pushes
   when that goes cleanly, and has the task's agent resolve conflicts, fix
   failing checks and answer review feedback, such as an automated review.
 - **Agent transfer**: hand the work of a session over to another agent, with

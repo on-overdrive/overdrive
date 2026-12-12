@@ -7,6 +7,7 @@ import { buildLook } from '@shared/review-states';
 
 const PROVIDER_NAMES: Record<string, string> = {
   github: 'GitHub checks',
+  gitlab: 'GitLab pipeline',
   jenkins: 'Jenkins',
 };
 

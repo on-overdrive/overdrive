@@ -7,11 +7,12 @@ import { TranslatePipe } from './i18n/translate-pipe';
 
 /**
  * The pull request and the builds of a branch as small marks: one per build
- * server, GitHub checks and Jenkins apart, coloured by its state.
+ * server, GitHub checks, GitLab pipelines and Jenkins apart, coloured by its state.
  */
-/** The icon of each build server, so GitHub checks and Jenkins read apart. */
+/** The icon of each build server, so GitHub checks, GitLab pipelines and Jenkins read apart. */
 const SOURCE_ICONS: Record<string, IconName> = {
   github: 'github',
+  gitlab: 'gitlab',
   jenkins: 'build',
 };
 
