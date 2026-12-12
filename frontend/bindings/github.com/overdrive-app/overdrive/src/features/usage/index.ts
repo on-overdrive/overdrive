@@ -8,6 +8,8 @@ export {
 
 export type {
     Account,
+    ConversationLabel,
+    DayShare,
     DayUsage,
     Projection,
     PromptCache,

@@ -46,29 +46,12 @@
       </div>
     </div>
 
-    <section>
-      <h3 class="card-title">
-        {{ (range() === 'days' ? 'Models in the last 30 days' : 'Models since the start') | t }}
-      </h3>
-      <div class="card">
-        @for (model of models(); track model.identifier) {
-          <div class="row model">
-            <span class="row-label" [attr.title]="model.identifier">{{ model.name }}</span>
-            <span class="share" aria-hidden="true"
-              ><span class="share-fill" [style.width.%]="model.share"></span
-            ></span>
-            <span class="numbers">
-              {{ '{count} tokens' | t: { count: model.tokens } }}
-              @if (model.cost) {
-                <span class="cost">{{ model.cost }}</span>
-              }
-            </span>
-          </div>
-        } @empty {
-          <p class="empty">{{ 'No token in this range.' | t }}</p>
-        }
-      </div>
-    </section>
+    <app-token-share-list
+      [title]="range() === 'days' ? 'Models in the last 30 days' : 'Models since the start'"
+      [rows]="models()"
+    />
+
+    <app-token-breakdown [history]="history()!" [since]="since()" [range]="range()" />
   }
   <p class="note">
     {{

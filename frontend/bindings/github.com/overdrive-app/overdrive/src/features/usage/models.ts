@@ -15,6 +15,42 @@ export interface Account {
 }
 
 /**
+ * ConversationLabel tells what a conversation of Claude Code was about.
+ */
+export interface ConversationLabel {
+    "title": string;
+
+    /**
+     * Project is the folder of the repository the conversation worked in.
+     */
+    "project": string;
+}
+
+/**
+ * DayShare counts the tokens one project, conversation or tool used on one
+ * day, with every model.
+ */
+export interface DayShare {
+    /**
+     * Day is the local date, as 2006-01-02.
+     */
+    "day": string;
+
+    /**
+     * Key is the folder of the repository of a project, the identifier of a
+     * conversation, or the name of a tool.
+     */
+    "key": string;
+    "total": number;
+    "apiCost": number;
+
+    /**
+     * Calls counts the results of a tool the answers read; zero otherwise.
+     */
+    "calls"?: number;
+}
+
+/**
  * DayUsage counts the tokens Claude Code used on one day with one model.
  */
 export interface DayUsage {
@@ -90,6 +126,19 @@ export interface Snapshot {
  */
 export interface TokenHistory {
     "days": DayUsage[] | null;
+
+    /**
+     * Projects, Conversations and Tools tell where the tokens of each day
+     * went; they start later than Days, with the transcripts left then.
+     */
+    "projects": DayShare[] | null;
+    "conversations": DayShare[] | null;
+    "tools": DayShare[] | null;
+
+    /**
+     * Labels tells what each conversation was about, by its identifier.
+     */
+    "labels": { [_ in string]?: ConversationLabel } | null;
 
     /**
      * ReadAt is when the transcripts were last read.

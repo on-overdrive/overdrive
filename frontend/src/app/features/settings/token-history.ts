@@ -1,4 +1,4 @@
-import type { DayUsage } from '@backend/features/usage';
+import type { DayShare, DayUsage } from '@backend/features/usage';
 
 /** How the chart groups the days: the last month day by day, or every month. */
 export type TokenRange = 'days' | 'months';
@@ -97,4 +97,47 @@ export function modelsOf(days: DayUsage[], since: string): ModelTotal[] {
   return [...byModel.values()]
     .filter((model) => model.total > 0)
     .sort((first, second) => second.total - first.total);
+}
+
+/** The tokens of one project, conversation or tool over a range. */
+export interface ShareTotal {
+  key: string;
+  total: number;
+  apiCost: number;
+  calls: number;
+}
+
+/** The tokens of each key since a day (every day when empty), the most used first. */
+export function sharesOf(shares: DayShare[], since: string): ShareTotal[] {
+  const byKey = new Map<string, ShareTotal>();
+  for (const share of shares) {
+    if (share.day < since) {
+      continue;
+    }
+    const known = byKey.get(share.key) ?? { key: share.key, total: 0, apiCost: 0, calls: 0 };
+    known.total += share.total;
+    known.apiCost += share.apiCost;
+    known.calls += share.calls ?? 0;
+    byKey.set(share.key, known);
+  }
+  return [...byKey.values()]
+    .filter((share) => share.total > 0)
+    .sort((first, second) => second.total - first.total);
+}
+
+/** The prefix of a tool an MCP server offers: mcp__server__tool. */
+const MCP_TOOL_PREFIX = 'mcp__';
+
+/** A tool as people read it: an MCP tool as "server · tool". */
+export function toolName(tool: string): string {
+  if (!tool.startsWith(MCP_TOOL_PREFIX)) {
+    return tool;
+  }
+  const [server, ...rest] = tool.slice(MCP_TOOL_PREFIX.length).split('__');
+  return rest.length > 0 ? `${server} · ${rest.join('__')}` : server;
+}
+
+/** The last folder of a path, as a project is shown without its own name. */
+export function folderName(path: string): string {
+  return path.split(/[\\/]/).filter(Boolean).at(-1) ?? path;
 }

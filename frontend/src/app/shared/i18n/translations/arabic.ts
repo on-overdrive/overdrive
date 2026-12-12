@@ -1097,6 +1097,21 @@ export const ARABIC: Record<string, string> = {
   'Models in the last 30 days': 'النماذج في آخر 30 يومًا',
   'Models since the start': 'النماذج منذ البداية',
   'No token in this range.': 'لا رموز في هذه الفترة.',
+  'Projects in the last 30 days': 'المشاريع في آخر 30 يومًا',
+  'Projects since the start': 'المشاريع منذ البداية',
+  'Conversations in the last 30 days': 'المحادثات في آخر 30 يومًا',
+  'Conversations since the start': 'المحادثات منذ البداية',
+  'Tools in the last 30 days': 'الأدوات في آخر 30 يومًا',
+  'Tools since the start': 'الأدوات منذ البداية',
+  'Each answer of Claude counts for the tools whose results it reads, shared between them when it reads several. The answers to your own messages count apart.':
+    'تُحتسب كل إجابة من Claude للأدوات التي تقرأ نتائجها، وتُقسم بينها عندما تقرأ عدة نتائج. وتُحتسب الإجابات على رسائلك الخاصة على حدة.',
+  'Projects, conversations and tools are counted since {date}.':
+    'تُحتسب المشاريع والمحادثات والأدوات منذ {date}.',
+  'Untitled conversation': 'محادثة بلا عنوان',
+  'Your messages': 'رسائلك',
+  '{count} calls': '{count} استدعاءات',
+  'Show {count} more': 'عرض {count} إضافية',
+  'Show fewer': 'عرض أقل',
   'Unknown model': 'نموذج غير معروف',
   'Reading the transcripts…': 'جارٍ قراءة السجلات…',
   'Claude Code has not used any token on this computer yet.':

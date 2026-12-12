@@ -31,10 +31,18 @@ type transcriptEntry struct {
 	Type      string    `json:"type"`
 	Timestamp time.Time `json:"timestamp"`
 	RequestID string    `json:"requestId"`
-	Message   struct {
+	SessionID string    `json:"sessionId"`
+	Folder    string    `json:"cwd"`
+	IsMeta    bool      `json:"isMeta"`
+	// AITitle and CustomTitle name a conversation, on a line of their own.
+	AITitle     string `json:"aiTitle"`
+	CustomTitle string `json:"customTitle"`
+	Message     struct {
 		ID    string `json:"id"`
 		Model string `json:"model"`
-		Usage struct {
+		// Content is a text, or a list of blocks.
+		Content json.RawMessage `json:"content"`
+		Usage   struct {
 			InputTokens         int64 `json:"input_tokens"`
 			OutputTokens        int64 `json:"output_tokens"`
 			CacheCreationTokens int64 `json:"cache_creation_input_tokens"`
@@ -47,6 +55,14 @@ type transcriptEntry struct {
 	} `json:"message"`
 }
 
+// contentBlock is a block of a message: a call of a tool, its result or a text.
+type contentBlock struct {
+	Type      string `json:"type"`
+	ID        string `json:"id"`
+	Name      string `json:"name"`
+	ToolUseID string `json:"tool_use_id"`
+}
+
 // answer is the usage of one answer of Claude Code.
 type answer struct {
 	at    time.Time
@@ -55,45 +71,107 @@ type answer struct {
 	// cost is the price of the answer through the API, in dollars.
 	cost   float64
 	priced bool
+	// conversation is the session of Claude Code the answer belongs to, and
+	// folder the one it worked in.
+	conversation string
+	folder       string
+	// tools are the tools whose results the answer read, one per call; none
+	// when it answered a message of the user.
+	tools []string
+}
+
+// transcriptReading gathers the answers of several transcripts, each answer
+// once, and the title of each conversation.
+type transcriptReading struct {
+	since   time.Time
+	seen    map[string]bool
+	answers []answer
+	// titles holds the title of each conversation, the one the user gave
+	// before the one Claude Code wrote.
+	titles map[string]conversationTitle
+}
+
+type conversationTitle struct {
+	text   string
+	custom bool
+}
+
+func newTranscriptReading(since time.Time) *transcriptReading {
+	return &transcriptReading{since: since, seen: map[string]bool{}, answers: []answer{}, titles: map[string]conversationTitle{}}
 }
 
 // readAnswers reads the transcripts changed since a moment and returns the
 // answers given since then. An answer written on several lines counts once.
 func readAnswers(projectsDirectory string, since time.Time) []answer {
-	answers := []answer{}
+	return readTranscripts(projectsDirectory, since).answers
+}
+
+func readTranscripts(projectsDirectory string, since time.Time) *transcriptReading {
+	reading := newTranscriptReading(since)
 	files, _ := filepath.Glob(filepath.Join(projectsDirectory, "*", "*.jsonl"))
-	seen := map[string]bool{}
 	for _, file := range files {
 		if info, err := os.Stat(file); err != nil || info.ModTime().Before(since) {
 			continue
 		}
-		answers = readTranscript(file, since, seen, answers)
+		reading.read(file)
 	}
-	return answers
+	return reading
 }
 
-func readTranscript(file string, since time.Time, seen map[string]bool, answers []answer) []answer {
+// mentionsTools tells, cheaply, whether a line may call a tool, carry a
+// message of the user or name the conversation: the other lines without
+// usage are skipped.
+func mentionsTools(line string) bool {
+	return strings.Contains(line, `"tool_use"`) || strings.Contains(line, `"type":"user"`) || strings.Contains(line, `Title"`)
+}
+
+func (reading *transcriptReading) read(file string) {
 	handle, err := os.Open(file)
 	if err != nil {
-		return answers
+		return
 	}
 	defer handle.Close()
 	scanner := bufio.NewScanner(handle)
 	scanner.Buffer(make([]byte, 0, 64*1024), maximumTranscriptLine)
+	// toolNames names each call of a tool; pending are the tools whose
+	// results the next answer reads.
+	toolNames := map[string]string{}
+	var pending []string
 	for scanner.Scan() {
 		line := scanner.Bytes()
-		if !strings.Contains(string(line), `"usage"`) {
+		text := string(line)
+		hasUsage := strings.Contains(text, `"usage"`)
+		if !hasUsage && !mentionsTools(text) {
 			continue
 		}
 		var entry transcriptEntry
-		if json.Unmarshal(line, &entry) != nil || entry.Type != "assistant" || entry.Timestamp.Before(since) {
+		if json.Unmarshal(line, &entry) != nil {
+			continue
+		}
+		switch entry.Type {
+		case "ai-title", "custom-title":
+			reading.recordTitle(entry)
+			continue
+		case "user":
+			pending = pendingAfter(pending, entry, toolNames)
+			continue
+		case "assistant":
+		default:
+			continue
+		}
+		for _, block := range blocksOf(entry.Message.Content) {
+			if block.Type == "tool_use" && block.ID != "" {
+				toolNames[block.ID] = block.Name
+			}
+		}
+		if !hasUsage || entry.Timestamp.Before(reading.since) {
 			continue
 		}
 		key := entry.Message.ID + ":" + entry.RequestID
-		if entry.Message.ID != "" && seen[key] {
+		if entry.Message.ID != "" && reading.seen[key] {
 			continue
 		}
-		seen[key] = true
+		reading.seen[key] = true
 		usage := entry.Message.Usage
 		tokens := Tokens{
 			Input:         usage.InputTokens,
@@ -102,9 +180,53 @@ func readTranscript(file string, since time.Time, seen map[string]bool, answers 
 			CacheRead:     usage.CacheReadTokens,
 		}
 		cost, priced := costOf(entry.Message.Model, usage.Speed, tokens, usage.CacheCreation.LongTokens)
-		answers = append(answers, answer{at: entry.Timestamp, model: entry.Message.Model, usage: tokens, cost: cost, priced: priced})
+		reading.answers = append(reading.answers, answer{
+			at: entry.Timestamp, model: entry.Message.Model, usage: tokens, cost: cost, priced: priced,
+			conversation: entry.SessionID, folder: entry.Folder, tools: pending,
+		})
+		pending = nil
 	}
-	return answers
+}
+
+func (reading *transcriptReading) recordTitle(entry transcriptEntry) {
+	if entry.SessionID == "" {
+		return
+	}
+	title := conversationTitle{text: strings.TrimSpace(entry.AITitle)}
+	if custom := strings.TrimSpace(entry.CustomTitle); custom != "" {
+		title = conversationTitle{text: custom, custom: true}
+	}
+	if title.text == "" || reading.titles[entry.SessionID].custom && !title.custom {
+		return
+	}
+	reading.titles[entry.SessionID] = title
+}
+
+// pendingAfter adds the tools whose results a message of the user carries;
+// a message the user wrote starts over, the next answer answering it.
+func pendingAfter(pending []string, entry transcriptEntry, toolNames map[string]string) []string {
+	blocks := blocksOf(entry.Message.Content)
+	results := 0
+	for _, block := range blocks {
+		if block.Type == "tool_result" {
+			results++
+			pending = append(pending, toolNames[block.ToolUseID])
+		}
+	}
+	if results == 0 && !entry.IsMeta && len(entry.Message.Content) > 0 {
+		return nil
+	}
+	return pending
+}
+
+// blocksOf reads the blocks of a message; a message of text alone has none.
+func blocksOf(content json.RawMessage) []contentBlock {
+	if len(content) == 0 || content[0] != '[' {
+		return nil
+	}
+	var blocks []contentBlock
+	_ = json.Unmarshal(content, &blocks)
+	return blocks
 }
 
 // tokensSince adds up the usage of the answers given since a moment.
@@ -161,10 +283,9 @@ func FolderTokens(projectsDirectory string, folder string, since time.Time) (Tok
 		return '-'
 	}, folder)
 	files, _ := filepath.Glob(filepath.Join(projectsDirectory, name, "*.jsonl"))
-	answers := []answer{}
-	seen := map[string]bool{}
+	reading := newTranscriptReading(time.Time{})
 	for _, file := range files {
-		answers = readTranscript(file, time.Time{}, seen, answers)
+		reading.read(file)
 	}
-	return tokensSince(answers, time.Time{}), tokensSince(answers, since)
+	return tokensSince(reading.answers, time.Time{}), tokensSince(reading.answers, since)
 }

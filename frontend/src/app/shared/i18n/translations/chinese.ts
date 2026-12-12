@@ -1079,6 +1079,21 @@ export const CHINESE: Record<string, string> = {
   'Models in the last 30 days': '最近 30 天的模型',
   'Models since the start': '开始以来的模型',
   'No token in this range.': '此期间没有令牌。',
+  'Projects in the last 30 days': '最近 30 天的项目',
+  'Projects since the start': '自开始以来的项目',
+  'Conversations in the last 30 days': '最近 30 天的对话',
+  'Conversations since the start': '自开始以来的对话',
+  'Tools in the last 30 days': '最近 30 天的工具',
+  'Tools since the start': '自开始以来的工具',
+  'Each answer of Claude counts for the tools whose results it reads, shared between them when it reads several. The answers to your own messages count apart.':
+    'Claude 的每个回答计入它所读取结果的工具；读取多个结果时由这些工具平分。对您自己消息的回答单独计算。',
+  'Projects, conversations and tools are counted since {date}.':
+    '项目、对话和工具自 {date} 起开始统计。',
+  'Untitled conversation': '无标题对话',
+  'Your messages': '您的消息',
+  '{count} calls': '{count} 次调用',
+  'Show {count} more': '再显示 {count} 项',
+  'Show fewer': '显示更少',
   'Unknown model': '未知模型',
   'Reading the transcripts…': '正在读取记录…',
   'Claude Code has not used any token on this computer yet.':

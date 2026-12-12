@@ -13,6 +13,9 @@ const (
 	// background, well within the month Claude Code keeps them by default.
 	dailyRefreshInterval = 3 * time.Hour
 	dayLayout            = "2006-01-02"
+	// breakdownVersion marks a history that counts the projects, the
+	// conversations and the tools; an older one reads every transcript again.
+	breakdownVersion = 1
 )
 
 // DayUsage counts the tokens Claude Code used on one day with one model.
@@ -27,14 +30,26 @@ type DayUsage struct {
 // the first time Overdrive read its transcripts.
 type TokenHistory struct {
 	Days []DayUsage `json:"days"`
+	// Projects, Conversations and Tools tell where the tokens of each day
+	// went; they start later than Days, with the transcripts left then.
+	Projects      []DayShare `json:"projects"`
+	Conversations []DayShare `json:"conversations"`
+	Tools         []DayShare `json:"tools"`
+	// Labels tells what each conversation was about, by its identifier.
+	Labels map[string]ConversationLabel `json:"labels"`
 	// ReadAt is when the transcripts were last read.
 	ReadAt time.Time `json:"readAt"`
 }
 
 // dailyHistory is the token history as the settings keep it.
 type dailyHistory struct {
-	Days   []DayUsage `json:"days"`
-	ReadAt time.Time  `json:"readAt"`
+	Days             []DayUsage                   `json:"days"`
+	Projects         []DayShare                   `json:"projects"`
+	Conversations    []DayShare                   `json:"conversations"`
+	Tools            []DayShare                   `json:"tools"`
+	Labels           map[string]ConversationLabel `json:"labels"`
+	BreakdownVersion int                          `json:"breakdownVersion"`
+	ReadAt           time.Time                    `json:"readAt"`
 }
 
 // RefreshTokenHistory reads the transcripts changed since the day of the last
@@ -48,8 +63,18 @@ func (tracker *Tracker) RefreshTokenHistory() TokenHistory {
 		now := tracker.now()
 		// The day of the last reading is read again whole: its answers may
 		// have come after, in transcripts changed since.
-		answers := readAnswers(tracker.projectsDirectory, startOfDay(history.ReadAt))
-		history.Days = mergeDays(history.Days, daysOf(answers))
+		since := startOfDay(history.ReadAt)
+		if history.BreakdownVersion < breakdownVersion {
+			since = time.Time{}
+		}
+		reading := readTranscripts(tracker.projectsDirectory, since)
+		history.Days = mergeDays(history.Days, daysOf(reading.answers))
+		read := breakdownOf(reading)
+		history.Projects = mergeShares(history.Projects, read.projects)
+		history.Conversations = mergeShares(history.Conversations, read.conversations)
+		history.Tools = mergeShares(history.Tools, read.tools)
+		history.Labels = mergeLabels(history.Labels, read.labels)
+		history.BreakdownVersion = breakdownVersion
 		history.ReadAt = now
 		if tracker.settings != nil {
 			if encoded, err := json.Marshal(history); err == nil {
@@ -57,7 +82,14 @@ func (tracker *Tracker) RefreshTokenHistory() TokenHistory {
 			}
 		}
 	}
-	return TokenHistory(history)
+	return TokenHistory{
+		Days:          history.Days,
+		Projects:      history.Projects,
+		Conversations: history.Conversations,
+		Tools:         history.Tools,
+		Labels:        history.Labels,
+		ReadAt:        history.ReadAt,
+	}
 }
 
 // WatchTokenHistory reads the transcripts now and then until the context ends,
@@ -77,7 +109,7 @@ func WatchTokenHistory(ctx context.Context, tracker *Tracker) {
 }
 
 func loadDailyHistory(settings SettingsStore) dailyHistory {
-	history := dailyHistory{Days: []DayUsage{}}
+	history := emptyDailyHistory()
 	if settings == nil {
 		return history
 	}
@@ -86,9 +118,25 @@ func loadDailyHistory(settings SettingsStore) dailyHistory {
 		return history
 	}
 	if json.Unmarshal([]byte(value), &history) != nil || history.Days == nil {
-		return dailyHistory{Days: []DayUsage{}}
+		return emptyDailyHistory()
+	}
+	// A history kept before the breakdown lacks its lists.
+	if history.Projects == nil || history.Conversations == nil || history.Tools == nil || history.Labels == nil {
+		empty := emptyDailyHistory()
+		history.Projects, history.Conversations, history.Tools, history.Labels = empty.Projects, empty.Conversations, empty.Tools, empty.Labels
+		history.BreakdownVersion = 0
 	}
 	return history
+}
+
+func emptyDailyHistory() dailyHistory {
+	return dailyHistory{
+		Days:          []DayUsage{},
+		Projects:      []DayShare{},
+		Conversations: []DayShare{},
+		Tools:         []DayShare{},
+		Labels:        map[string]ConversationLabel{},
+	}
 }
 
 // startOfDay is the local midnight before a moment; the zero time stays zero,
