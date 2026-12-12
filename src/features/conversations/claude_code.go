@@ -132,7 +132,7 @@ func readClaudeQueue(builder *builder, line claudeLine) bool {
 		attachment := line.Attachment
 		if attachment != nil && attachment.Type == "queued_command" && (attachment.CommandMode == "" || attachment.CommandMode == "prompt") {
 			if text := queuedText(attachment.Prompt); text != "" && !hasAnyPrefix(text, claudeHiddenPrefixes) {
-				builder.add(RoleUser, line.UUID, line.Timestamp, Part{Kind: PartText, Text: text})
+				builder.add(RoleUser, line.UUID, line.Timestamp, Part{Kind: PartText, Text: withoutPasteMarks(text)})
 			}
 		}
 		return true
@@ -180,7 +180,7 @@ func readClaudeUser(builder *builder, line claudeLine) {
 				}
 			case hasAnyPrefix(text, claudeHiddenPrefixes):
 			default:
-				builder.add(RoleUser, line.UUID, line.Timestamp, Part{Kind: PartText, Text: text})
+				builder.add(RoleUser, line.UUID, line.Timestamp, Part{Kind: PartText, Text: withoutPasteMarks(text)})
 			}
 		}
 	}

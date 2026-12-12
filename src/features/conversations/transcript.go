@@ -46,7 +46,7 @@ func (builder *builder) unqueue(text string) {
 func (builder *builder) result() []Message {
 	messages := builder.messages
 	for index, text := range builder.queued {
-		messages = append(messages, Message{ID: "queued-" + strconv.Itoa(index), Role: RoleQueued, Parts: []Part{{Kind: PartText, Text: text}}})
+		messages = append(messages, Message{ID: "queued-" + strconv.Itoa(index), Role: RoleQueued, Parts: []Part{{Kind: PartText, Text: withoutPasteMarks(text)}}})
 	}
 	return messages
 }
