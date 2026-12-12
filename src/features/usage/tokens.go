@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 	"time"
 )
@@ -12,6 +13,9 @@ import (
 // maximumTranscriptLine bounds a line of a transcript, which can hold a
 // large tool result.
 const maximumTranscriptLine = 16 * 1024 * 1024
+
+// toolUseStopReason ends an answer that calls a tool and waits for its result.
+const toolUseStopReason = "tool_use"
 
 // Tokens counts the tokens Claude Code used in a window, by kind.
 type Tokens struct {
@@ -31,6 +35,7 @@ type transcriptEntry struct {
 	Type      string    `json:"type"`
 	Timestamp time.Time `json:"timestamp"`
 	RequestID string    `json:"requestId"`
+	Effort    string    `json:"effort"`
 	SessionID string    `json:"sessionId"`
 	Folder    string    `json:"cwd"`
 	IsMeta    bool      `json:"isMeta"`
@@ -38,8 +43,9 @@ type transcriptEntry struct {
 	AITitle     string `json:"aiTitle"`
 	CustomTitle string `json:"customTitle"`
 	Message     struct {
-		ID    string `json:"id"`
-		Model string `json:"model"`
+		ID         string `json:"id"`
+		Model      string `json:"model"`
+		StopReason string `json:"stop_reason"`
 		// Content is a text, or a list of blocks.
 		Content json.RawMessage `json:"content"`
 		Usage   struct {
@@ -65,9 +71,18 @@ type contentBlock struct {
 
 // answer is the usage of one answer of Claude Code.
 type answer struct {
-	at    time.Time
-	model string
-	usage Tokens
+	at time.Time
+	// transcript is the file of the answer: each agent and subagent has its own.
+	transcript string
+	model      string
+	// effort is empty when the model has none, or in an older transcript.
+	effort string
+	speed  string
+	// continues is set when the answer called a tool: the turn goes on.
+	continues bool
+	usage     Tokens
+	// longCacheWrites counts the tokens written to the cache for an hour.
+	longCacheWrites int64
 	// cost is the price of the answer through the API, in dollars.
 	cost   float64
 	priced bool
@@ -101,7 +116,8 @@ func newTranscriptReading(since time.Time) *transcriptReading {
 }
 
 // readAnswers reads the transcripts changed since a moment and returns the
-// answers given since then. An answer written on several lines counts once.
+// answers given since then, oldest first, those of the subagents included. An
+// answer written on several lines counts once.
 func readAnswers(projectsDirectory string, since time.Time) []answer {
 	return readTranscripts(projectsDirectory, since).answers
 }
@@ -109,13 +125,21 @@ func readAnswers(projectsDirectory string, since time.Time) []answer {
 func readTranscripts(projectsDirectory string, since time.Time) *transcriptReading {
 	reading := newTranscriptReading(since)
 	files, _ := filepath.Glob(filepath.Join(projectsDirectory, "*", "*.jsonl"))
+	subagentFiles, _ := filepath.Glob(filepath.Join(projectsDirectory, "*", "*", "subagents", "*.jsonl"))
+	files = append(files, subagentFiles...)
 	for _, file := range files {
 		if info, err := os.Stat(file); err != nil || info.ModTime().Before(since) {
 			continue
 		}
 		reading.read(file)
 	}
+	sortAnswers(reading.answers)
 	return reading
+}
+
+// sortAnswers puts the oldest answers first.
+func sortAnswers(answers []answer) {
+	sort.SliceStable(answers, func(left, right int) bool { return answers[left].at.Before(answers[right].at) })
 }
 
 // mentionsTools tells, cheaply, whether a line may call a tool, carry a
@@ -181,8 +205,19 @@ func (reading *transcriptReading) read(file string) {
 		}
 		cost, priced := costOf(entry.Message.Model, usage.Speed, tokens, usage.CacheCreation.LongTokens)
 		reading.answers = append(reading.answers, answer{
-			at: entry.Timestamp, model: entry.Message.Model, usage: tokens, cost: cost, priced: priced,
-			conversation: entry.SessionID, folder: entry.Folder, tools: pending,
+			at:              entry.Timestamp,
+			transcript:      file,
+			model:           entry.Message.Model,
+			effort:          entry.Effort,
+			speed:           usage.Speed,
+			continues:       entry.Message.StopReason == toolUseStopReason,
+			usage:           tokens,
+			longCacheWrites: usage.CacheCreation.LongTokens,
+			cost:            cost,
+			priced:          priced,
+			conversation:    entry.SessionID,
+			folder:          entry.Folder,
+			tools:           pending,
 		})
 		pending = nil
 	}
@@ -253,6 +288,7 @@ func tokensSince(answers []answer, since time.Time) Tokens {
 // localActivity is when Claude Code worked on this computer, from its
 // transcripts, whether Overdrive ran it or not.
 type localActivity struct {
+	// answers come oldest first.
 	answers []answer
 }
 
