@@ -99,7 +99,7 @@ func (tracker *Tracker) Report(window string) (WindowReport, error) {
 			since = readings[0].at
 		}
 		answers := readAnswers(tracker.projectsDirectory, since)
-		activity = &localActivity{answers: answers}
+		activity = &localActivity{answers: answers, dollarsPerPercent: dollarsPerPercent(samples, answers, window, since)}
 		report.Tokens = tokensSince(answers, startsAt)
 	}
 	report.Projection = project(readings, activity, startsAt, current.ResetsAt, now, forecastSettingsOf[window])

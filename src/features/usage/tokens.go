@@ -290,6 +290,9 @@ func tokensSince(answers []answer, since time.Time) Tokens {
 type localActivity struct {
 	// answers come oldest first.
 	answers []answer
+	// dollarsPerPercent is what one percent of the limit costs at the API
+	// prices; zero while unknown.
+	dollarsPerPercent float64
 }
 
 // between weighs the work done in a span: each answer counts for what it

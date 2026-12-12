@@ -113,7 +113,8 @@ func (tracker *Tracker) calibrate() map[string]float64 {
 // dollarsPerPercent is what one percent of a limit cost at the API prices
 // since a moment: the cost of the answers given between two close samples of
 // the same window, over what the limit grew between them. A growth without
-// any answer came from elsewhere and is left out. Zero while the limit grew
+// any answer came from elsewhere and is left out. The answers come oldest
+// first. Zero while the limit grew
 // too little to tell.
 func dollarsPerPercent(samples []Sample, answers []answer, window string, since time.Time) float64 {
 	percentage := func(sample Sample) (float64, time.Time) {
@@ -133,12 +134,7 @@ func dollarsPerPercent(samples []Sample, answers []answer, window string, since 
 		if previousResetsAt.IsZero() || !previousResetsAt.Equal(resetsAt) || after < before {
 			continue
 		}
-		cost := 0.0
-		for _, each := range answers {
-			if each.priced && each.at.After(previous.At) && !each.at.After(current.At) {
-				cost += each.cost
-			}
-		}
+		cost := costBetween(answers, previous.At, current.At)
 		if cost == 0 {
 			continue
 		}

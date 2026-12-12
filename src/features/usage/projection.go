@@ -9,12 +9,13 @@ import (
 // Projection tells where the usage of a window is heading.
 //
 // Usage comes in bursts and follows the day: heavy while working, nothing at
-// night. So rather than extend a line, the projection starts at the recent
-// pace, which fades into the usual pace of each hour of the day, learnt from
-// the history of the window.
+// night. So rather than extend a line, the projection starts at the pace of
+// the agents at work, see livePace, which fades into the recent pace, then
+// into the usual pace of each hour of the day, learnt from the history of the
+// window.
 type Projection struct {
-	// RatePerHour is the share of the limit used per hour lately, recent
-	// usage weighing most.
+	// RatePerHour is the share of the limit used per hour now: by the agents at
+	// work, or lately, recent usage weighing most, when that is more.
 	RatePerHour float64 `json:"ratePerHour"`
 	// LimitAt is when the limit would be reached, nil when not before the reset.
 	LimitAt *time.Time `json:"limitAt"`
@@ -52,8 +53,13 @@ const (
 	// profilePrior is the observed time an hour of the day needs before its
 	// own pace outweighs the average pace, so a rare hour is not trusted.
 	profilePrior = time.Hour
-	// forecastSteps divides the time to the reset.
+	// forecastSteps divides the time to the reset into the longest steps.
 	forecastSteps = 120
+	// shortestForecastStep is the first step: the limit may be minutes away.
+	shortestForecastStep = time.Minute
+	// forecastStepGrowth divides the time already projected into the next
+	// step, so that the steps lengthen as the projection gets less precise.
+	forecastStepGrowth = 10
 	// resetDrop is the smallest drop of the share taken for a reset: Claude
 	// Code rounds the share, which can fall back a point within a window.
 	resetDrop = 5
@@ -94,13 +100,25 @@ func project(readings []reading, activity *localActivity, startsAt time.Time, re
 	recent := recentPace(segments, now, settings.recentHalfLife)
 	usual := usualPaceOf(segments)
 
-	projection := &Projection{RatePerHour: recent, Path: []WindowPoint{{At: now, Percentage: last.percentage}}}
+	// The agents of this computer are not the whole account: the recent pace
+	// counts the others too.
+	live := activity.livePace(now)
+	present := math.Max(live, recent)
+
 	level := last.percentage
-	step := resetsAt.Sub(now) / forecastSteps
+	if level < 100 {
+		level = math.Min(level+activity.hiddenShare(reachedAt(readings), now), 100)
+	}
+	projection := &Projection{RatePerHour: present, Path: []WindowPoint{{At: now, Percentage: level}}}
+	longestStep := resetsAt.Sub(now) / forecastSteps
+	step := time.Duration(0)
 	for moment := now; moment.Before(resetsAt); moment = moment.Add(step) {
+		step = min(max(moment.Sub(now)/forecastStepGrowth, shortestForecastStep), max(longestStep, shortestForecastStep), resetsAt.Sub(moment))
 		middle := moment.Add(step / 2)
-		weight := math.Exp(-float64(middle.Sub(now)) / float64(settings.momentum))
-		rate := weight*recent + (1-weight)*usual(middle)
+		rate := fade(middle.Sub(now), settings.momentum, recent, usual(middle))
+		if live > 0 {
+			rate = fade(middle.Sub(now), liveMomentum, present, rate)
+		}
 		next := level + rate*step.Hours()
 		if next >= 100 {
 			limitAt := moment.Add(time.Duration(float64(step) * (100 - level) / (next - level)))
@@ -114,6 +132,22 @@ func project(readings []reading, activity *localActivity, startsAt time.Time, re
 	}
 	projection.PercentageAtReset = level
 	return projection
+}
+
+// fade goes from a pace to another as time passes, the weight of the first
+// divided by e after each momentum.
+func fade(elapsed time.Duration, momentum time.Duration, from float64, to float64) float64 {
+	weight := math.Exp(-float64(elapsed) / float64(momentum))
+	return weight*from + (1-weight)*to
+}
+
+// reachedAt is when the share of the last reading was first read.
+func reachedAt(readings []reading) time.Time {
+	position := len(readings) - 1
+	for position > 0 && readings[position-1].percentage == readings[position].percentage {
+		position--
+	}
+	return readings[position].at
 }
 
 // withWindowStart sorts the readings until now and adds the start of the

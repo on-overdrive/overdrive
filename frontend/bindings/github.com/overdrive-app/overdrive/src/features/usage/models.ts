@@ -66,14 +66,15 @@ export interface DayUsage {
  * Projection tells where the usage of a window is heading.
  * 
  * Usage comes in bursts and follows the day: heavy while working, nothing at
- * night. So rather than extend a line, the projection starts at the recent
- * pace, which fades into the usual pace of each hour of the day, learnt from
- * the history of the window.
+ * night. So rather than extend a line, the projection starts at the pace of
+ * the agents at work, see livePace, which fades into the recent pace, then
+ * into the usual pace of each hour of the day, learnt from the history of the
+ * window.
  */
 export interface Projection {
     /**
-     * RatePerHour is the share of the limit used per hour lately, recent
-     * usage weighing most.
+     * RatePerHour is the share of the limit used per hour now: by the agents at
+     * work, or lately, recent usage weighing most, when that is more.
      */
     "ratePerHour": number;
 
