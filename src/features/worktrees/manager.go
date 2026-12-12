@@ -232,8 +232,7 @@ func (manager *Manager) Remove(ctx context.Context, request RemoveRequest) error
 	runner := gitcommand.NewRunner(request.RepositoryPath)
 
 	if request.DeleteBranch && !request.Force && request.Branch != "" {
-		// Commits on a remote survive the branch: only the others are lost.
-		unmerged, err := countCommits(ctx, runner, request.BaseBranch+".."+request.Branch, "--not", "--remotes")
+		unmerged, err := countLostCommits(ctx, runner, request.BaseBranch, request.Branch)
 		if err == nil && unmerged > 0 {
 			return failures.New(failures.KindUnmergedBranch,
 				fmt.Sprintf("branch %s has %d commit(s) neither in %s nor on a remote", request.Branch, unmerged, request.BaseBranch))

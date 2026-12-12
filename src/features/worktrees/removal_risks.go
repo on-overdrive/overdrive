@@ -19,8 +19,8 @@ type RemovalRisks struct {
 	FirstUncommittedFiles []string
 	// UnpushedCommits counts the commits of the branch on no remote branch.
 	UnpushedCommits int
-	// LostCommits counts the commits neither in the base branch nor on a
-	// remote: deleting the branch loses them.
+	// LostCommits counts the commits neither merged in the base branch, even
+	// by a squash or a rebase, nor on a remote: deleting the branch loses them.
 	LostCommits int
 }
 
@@ -42,7 +42,7 @@ func (manager *Manager) RemovalRisks(ctx context.Context, request RemoveRequest)
 	}
 	risks.UnpushedCommits = commitCount(ctx, runner, request.Branch, "--not", "--remotes")
 	if request.BaseBranch != "" && revisionExists(ctx, runner, request.BaseBranch) {
-		risks.LostCommits = commitCount(ctx, runner, request.BaseBranch+".."+request.Branch, "--not", "--remotes")
+		risks.LostCommits, _ = countLostCommits(ctx, runner, request.BaseBranch, request.Branch)
 	}
 	return risks
 }
