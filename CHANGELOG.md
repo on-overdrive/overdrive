@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The status bar shows a phone while the focused agent is Claude Code, lit
   once its remote control is on. A click turns remote control on, then opens
   the session on claude.ai.
+- A right click on the status bar chooses what it shows.
 - Asked to run the application, agents start it in the Run tab of their
   workspace, where you see it too, and read its output while it keeps running:
   `overdrive app run`, `app logs` and `app stop`. The tab opens behind the one
