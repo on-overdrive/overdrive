@@ -19,6 +19,10 @@ Usage: overdrive <command> <action> [arguments]
   task rename TASK TITLE
   task delete TASK [--delete-branch] [--force]
 
+  app run [--save] [-- COMMAND]
+  app logs [--lines 200]
+  app stop
+
   worktree create (--title T | --branch NAME | --existing-branch NAME)
                   [--project P] [--from REVISION]
   worktree list [--project P]
@@ -56,6 +60,13 @@ project, without --branch or --existing-branch, works on the branch of that
 task, so Overdrive shows the change across both projects. A TEXT or script
 given as "-" is read from the standard input. A worktree goes away with
 "task delete".
+
+The app commands run the project of the current task in the Run tab of its
+workspace, where the user sees it too. "app run" returns at once and replaces
+the previous run; without COMMAND it runs the one the user set for the project,
+or else one guessed from its files. COMMAND runs in the current folder.
+What runs becomes the run command of the project, unless the user set one;
+--save replaces that one too. "app logs" prints the latest lines and whether it still runs, without waiting.
 
 A schedule with --bot wakes that bot: its prompt opens a new conversation with
 it. "bot send" opens a conversation with a bot, starting from the message.

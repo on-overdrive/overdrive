@@ -5,8 +5,10 @@ import (
 	"encoding/json"
 	"os"
 	"runtime"
+	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/overdrive-app/overdrive/src/domain"
 	"github.com/overdrive-app/overdrive/src/features/cli"
@@ -98,6 +100,50 @@ func TestCommandLine(t *testing.T) {
 	succeed(&shown, "", "task", "rename", "second", "Renamed")
 	fail(1, "takes no prompt", "task", "start", "--prompt", "go")
 	fail(2, "name the task", "task", "delete")
+
+	// The project runs in a terminal of the task while its output is read.
+	fail(1, "was not started", "app", "logs")
+	t.Chdir(worktree.WorktreePath)
+	var started cli.ApplicationRun
+	succeed(&started, "", "app", "run", "--", "echo listening; sleep 30")
+	if !started.Running || !started.Configured {
+		t.Fatalf("app run = %+v", started)
+	}
+	configuration, err := featureServices.ProjectRuns.Configuration(project.ID, "")
+	if err != nil || configuration.Command != "echo listening; sleep 30" {
+		t.Fatalf("run command = %+v, %v", configuration, err)
+	}
+	fail(2, "give the command", "app", "run", "--save")
+	logs := func() cli.ApplicationRun {
+		t.Helper()
+		var state cli.ApplicationRun
+		succeed(&state, "", "app", "logs")
+		return state
+	}
+	deadline := time.Now().Add(10 * time.Second)
+	for !slices.Contains(logs().Lines, "listening") {
+		if time.Now().After(deadline) {
+			t.Fatalf("app logs = %+v", logs())
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+	if !logs().Running {
+		t.Fatal("reading the output stopped the application")
+	}
+	succeed(nil, "", "app", "run", "--", "echo replaced; sleep 30")
+	for !slices.Contains(logs().Lines, "replaced") {
+		if time.Now().After(deadline) {
+			t.Fatalf("app logs = %+v", logs())
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+	if slices.Contains(logs().Lines, "listening") {
+		t.Fatal("the new run kept the output of the previous one")
+	}
+	succeed(nil, "", "app", "stop")
+	if state := logs(); state.Running || state.ExitCode == nil {
+		t.Fatalf("app logs after app stop = %+v", state)
+	}
 
 	var schedule cli.Schedule
 	fail(1, "accepts a prompt", "schedule", "create", "--title", "Nightly", "--prompt", "check", "--daily", "02:00")

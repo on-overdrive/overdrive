@@ -904,6 +904,12 @@ export const FRENCH: Record<string, string> = {
   'Awake, no agent at work.': 'Éveillé, aucun agent au travail.',
   'Awake, 1 agent at work.': 'Éveillé, 1 agent au travail.',
   'Awake, {count} agents at work.': 'Éveillé, {count} agents au travail.',
+  'Remote control is on: open the session on claude.ai':
+    'Le contrôle à distance est activé : ouvrir la session sur claude.ai',
+  'Turn on remote control, to continue from your phone or the web':
+    'Activer le contrôle à distance, pour continuer depuis votre téléphone ou le web',
+  'Answer the agent before turning on remote control':
+    "Répondez à l'agent avant d'activer le contrôle à distance",
   'The computer stays awake (right-click to let it sleep)':
     "L'ordinateur reste éveillé (clic droit pour le laisser dormir)",
   'Keep the computer awake while agents work (right-click to switch on)':

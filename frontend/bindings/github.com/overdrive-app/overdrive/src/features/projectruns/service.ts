@@ -12,6 +12,10 @@ import { Call as $Call, CancellablePromise as $CancellablePromise } from "@wails
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
+import * as domain$0 from "../../domain/models.js";
+
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
 import * as $models from "./models.js";
 
 /**
@@ -43,6 +47,14 @@ export function ObserveOutput($0: string, $1: string, $2: string | null): $Cance
  */
 export function Run(request: $models.RunRequest): $CancellablePromise<void> {
     return $Call.ByID(208608418, request);
+}
+
+/**
+ * Runs returns the last run of each workspace, for an interface that just
+ * started.
+ */
+export function Runs(): $CancellablePromise<domain$0.ProjectRunChangedEvent[] | null> {
+    return $Call.ByID(1676303619);
 }
 
 /**

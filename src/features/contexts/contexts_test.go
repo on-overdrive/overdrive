@@ -79,6 +79,20 @@ func TestRenderTellsHowToLinkATaskInAnotherProject(t *testing.T) {
 	}
 }
 
+func TestRenderTellsHowToRunTheApplication(t *testing.T) {
+	request := RenderRequest{TaskTitle: "Login", Branch: "login", BaseBranch: "main", RunsApplication: true}
+	rendered := Render(request)
+	for _, expected := range []string{"## Running the application", `"$OVERDRIVE_CLI" app run`, `"$OVERDRIVE_CLI" app logs`} {
+		if !strings.Contains(rendered, expected) {
+			t.Fatalf("rendered context misses %q:\n%s", expected, rendered)
+		}
+	}
+	request.RunsApplication = false
+	if rendered := Render(request); rendered != "" {
+		t.Fatalf("rendered %q", rendered)
+	}
+}
+
 func TestRenderNamesTheSSHConnections(t *testing.T) {
 	rendered := Render(RenderRequest{TaskTitle: "Logs", Branch: "logs", BaseBranch: "main", SSHConnections: []string{"prod", "staging"}})
 	for _, expected := range []string{"## SSH connections", "`prod`, `staging`", "`overdrive` MCP server", `"$OVERDRIVE_CLI" ssh help`} {

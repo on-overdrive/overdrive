@@ -82,6 +82,7 @@ const ICON_GLYPHS = {
   ports: '\u{eb56}', // plugs
   readAll: '\u{e53a}', // checks
   review: '\u{e238}', // file-magnifying-glass
+  remoteControl: '\u{e1e0}', // device-mobile
 } as const;
 
 /** Name of an available icon. */

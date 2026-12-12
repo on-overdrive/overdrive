@@ -829,6 +829,12 @@ export const SPANISH: Record<string, string> = {
   'Awake, no agent at work.': 'Despierto, ningún agente trabajando.',
   'Awake, 1 agent at work.': 'Despierto, 1 agente trabajando.',
   'Awake, {count} agents at work.': 'Despierto, {count} agentes trabajando.',
+  'Remote control is on: open the session on claude.ai':
+    'El control remoto está activado: abrir la sesión en claude.ai',
+  'Turn on remote control, to continue from your phone or the web':
+    'Activar el control remoto, para continuar desde el teléfono o la web',
+  'Answer the agent before turning on remote control':
+    'Responde al agente antes de activar el control remoto',
   'The computer stays awake (right-click to let it sleep)':
     'El ordenador se mantiene despierto (clic derecho para dejarlo dormir)',
   'Keep the computer awake while agents work (right-click to switch on)':

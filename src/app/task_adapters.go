@@ -190,6 +190,17 @@ func (launcher agentLauncher) Transcript(providerIdentifier string, sessionIdent
 	return ""
 }
 
+func (launcher agentLauncher) RemoteSessionURL(providerIdentifier string, sessionIdentifier string) string {
+	provider, err := launcher.registry.Find(providerIdentifier)
+	if err != nil {
+		return ""
+	}
+	if withRemoteControl, ok := provider.(agents.RemoteControlProvider); ok {
+		return withRemoteControl.RemoteSessionURL(sessionIdentifier)
+	}
+	return ""
+}
+
 func agentCommandOf(launch agents.Launch) tasks.AgentCommand {
 	files := make([]tasks.GeneratedFile, len(launch.Files))
 	for index, file := range launch.Files {

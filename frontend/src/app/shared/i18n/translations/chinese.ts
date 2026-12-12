@@ -798,6 +798,10 @@ export const CHINESE: Record<string, string> = {
   'Awake, no agent at work.': '保持唤醒，没有智能体在工作。',
   'Awake, 1 agent at work.': '保持唤醒，1 个智能体在工作。',
   'Awake, {count} agents at work.': '保持唤醒，{count} 个智能体在工作。',
+  'Remote control is on: open the session on claude.ai': '远程控制已开启：在 claude.ai 上打开会话',
+  'Turn on remote control, to continue from your phone or the web':
+    '开启远程控制，以便在手机或网页上继续',
+  'Answer the agent before turning on remote control': '请先回答智能体，再开启远程控制',
   'The computer stays awake (right-click to let it sleep)': '电脑保持唤醒（右键单击让其睡眠）',
   'Keep the computer awake while agents work (right-click to switch on)':
     '在智能体工作时保持电脑唤醒（右键单击开启）',

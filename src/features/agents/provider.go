@@ -117,6 +117,14 @@ type TranscriptProvider interface {
 	Transcript(sessionIdentifier string) string
 }
 
+// RemoteControlProvider is a provider whose sessions can be followed and
+// driven from another device.
+type RemoteControlProvider interface {
+	// RemoteSessionURL returns the page of a running session on the web,
+	// empty while its remote control is off.
+	RemoteSessionURL(sessionIdentifier string) string
+}
+
 // Provider adapts one agent command line interface.
 type Provider interface {
 	Descriptor() Descriptor

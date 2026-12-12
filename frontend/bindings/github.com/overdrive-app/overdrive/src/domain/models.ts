@@ -466,6 +466,20 @@ export interface ProjectEvent {
 }
 
 /**
+ * ProjectRunChangedEvent tells that the project of a workspace started in a
+ * terminal, or was stopped.
+ */
+export interface ProjectRunChangedEvent {
+    "taskId": string;
+    "terminalId": string;
+
+    /**
+     * Stopped tells that it no longer runs, or was asked to stop.
+     */
+    "stopped": boolean;
+}
+
+/**
  * PullRequestBoardReadEvent tells that the pull request board was read
  * again; the frontend then asks for the latest board.
  */
@@ -484,6 +498,21 @@ export interface PullRequestChangedEvent {
     "key": string;
     "title": string;
     "body": string;
+    "url": string;
+}
+
+/**
+ * RemoteControlChangedEvent tells whether the agent of a terminal can be
+ * followed and driven from another device.
+ */
+export interface RemoteControlChangedEvent {
+    "taskId": string;
+    "terminalId": string;
+
+    /**
+     * URL is the page of the session on the web; empty while remote control
+     * is off.
+     */
     "url": string;
 }
 

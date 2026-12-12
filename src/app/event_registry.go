@@ -41,6 +41,8 @@ func init() {
 	application.RegisterEvent[domain.BuildFinishedEvent](domain.EventBuildFinished)
 	application.RegisterEvent[domain.SubagentsChangedEvent](domain.EventSubagentsChanged)
 	application.RegisterEvent[domain.BackgroundShellsChangedEvent](domain.EventBackgroundShellsChanged)
+	application.RegisterEvent[domain.ProjectRunChangedEvent](domain.EventProjectRunChanged)
+	application.RegisterEvent[domain.RemoteControlChangedEvent](domain.EventRemoteControlChanged)
 	application.RegisterEvent[domain.BotActivityEvent](domain.EventBotActivity)
 	application.RegisterEvent[domain.BotMessageEvent](domain.EventBotMessage)
 	application.RegisterEvent[domain.NotificationsChangedEvent](domain.EventNotificationsChanged)

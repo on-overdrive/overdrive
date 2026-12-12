@@ -24,9 +24,16 @@ type Interpreters interface {
 type Terminals interface {
 	StartRun(terminal Terminal) error
 	Write(terminalID string, data string) error
+	// Close stops a terminal and forgets it; a missing one is not an error.
+	Close(terminalID string) error
+	// Output returns what a terminal printed lately, without waiting for more.
+	Output(terminalID string) (Output, error)
 }
 
-// Failures tells the application that a run ended with an error.
-type Failures interface {
+// Publisher tells the application what happens to the runs.
+type Publisher interface {
+	// PublishScriptFailure tells that a run ended with an error.
 	PublishScriptFailure(failure domain.ScriptFailedEvent)
+	// PublishRunChange tells that an agent started or stopped a run.
+	PublishRunChange(change domain.ProjectRunChangedEvent)
 }

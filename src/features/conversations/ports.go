@@ -13,6 +13,12 @@ type TranscriptLocator interface {
 	Transcript(providerIdentifier string, sessionIdentifier string) string
 }
 
+// RemoteSessionLocator returns the page of a running session on the web, empty
+// while its remote control is off or when the agent has none.
+type RemoteSessionLocator interface {
+	RemoteSessionURL(providerIdentifier string, sessionIdentifier string) string
+}
+
 // TerminalWriter types into the terminal of an agent.
 type TerminalWriter interface {
 	Write(terminalID string, data string) error

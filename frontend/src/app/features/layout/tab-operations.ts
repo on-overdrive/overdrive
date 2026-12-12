@@ -19,6 +19,15 @@ export function addTab(layout: TerminalLayout, tab: LayoutTab): TerminalLayout {
   };
 }
 
+/** Adds a tab at the end, keeping the one on screen. */
+export function addTabBehind(layout: TerminalLayout, tab: LayoutTab): TerminalLayout {
+  return {
+    ...layout,
+    tabs: [...(layout.tabs ?? []), tab],
+    activeTabId: activeTab(layout)?.id ?? tab.id,
+  };
+}
+
 /** Removes a tab; the tab before it, or the next one, is shown. */
 export function closeTab(layout: TerminalLayout, tabId: string): TerminalLayout {
   const tabs = layout.tabs ?? [];

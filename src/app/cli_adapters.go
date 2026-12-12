@@ -16,15 +16,16 @@ import (
 
 func commandLinePorts(featureServices *services) cli.Ports {
 	return cli.Ports{
-		Projects:  featureServices.Projects,
-		Agents:    commandLineAgents{service: featureServices.Agents},
-		Tasks:     commandLineTasks{service: featureServices.Tasks, terminals: featureServices.terminalManager},
-		Worktrees: commandLineWorktrees{service: featureServices.Worktrees},
-		Schedules: commandLineSchedules{service: featureServices.Schedules},
-		Hooks:     commandLineHooks{service: featureServices.Tasks},
-		SSH:       commandLineSSH{broker: featureServices.sshBroker},
-		Bots:      commandLineBots{service: featureServices.Bots},
-		Activity:  botActivity{service: featureServices.Bots},
+		Projects:    featureServices.Projects,
+		Agents:      commandLineAgents{service: featureServices.Agents},
+		Tasks:       commandLineTasks{service: featureServices.Tasks, terminals: featureServices.terminalManager},
+		Worktrees:   commandLineWorktrees{service: featureServices.Worktrees},
+		Schedules:   commandLineSchedules{service: featureServices.Schedules},
+		Hooks:       commandLineHooks{service: featureServices.Tasks},
+		SSH:         commandLineSSH{broker: featureServices.sshBroker},
+		Bots:        commandLineBots{service: featureServices.Bots},
+		Activity:    botActivity{service: featureServices.Bots},
+		Application: commandLineApplication{service: featureServices.ProjectRuns},
 	}
 }
 

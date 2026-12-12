@@ -30,12 +30,17 @@ type Provider struct {
 	// projectsDirectory holds the transcripts of Claude Code, one folder per
 	// working directory and one file per session.
 	projectsDirectory string
+	// sessionsDirectory holds one file per running Claude Code process.
+	sessionsDirectory string
 }
 
 // New returns the Claude Code provider reading transcripts from the Claude
 // Code configuration folder.
 func New() *Provider {
-	return &Provider{projectsDirectory: ProjectsDirectory()}
+	return &Provider{
+		projectsDirectory: ProjectsDirectory(),
+		sessionsDirectory: filepath.Join(ConfigurationDirectory(), "sessions"),
+	}
 }
 
 // ProjectsDirectory is where Claude Code keeps its transcripts: one folder

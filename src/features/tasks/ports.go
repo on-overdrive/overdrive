@@ -99,6 +99,8 @@ type ContextRendering struct {
 	// SSHConnections are the names of the SSH connections the agent can ask
 	// to use; empty to say nothing.
 	SSHConnections []string
+	// RunsApplication tells the agent to run the project through Overdrive.
+	RunsApplication bool
 }
 
 // SSHConnectionNames names the SSH connections the user saved.

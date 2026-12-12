@@ -8,6 +8,7 @@ import (
 	"os"
 
 	"github.com/overdrive-app/overdrive/src/features/notifications"
+	"github.com/overdrive-app/overdrive/src/features/projectruns"
 	"github.com/overdrive-app/overdrive/src/features/scripts"
 	"github.com/overdrive-app/overdrive/src/features/tasks"
 )
@@ -17,10 +18,11 @@ const handoverFileMode = 0o600
 // handover is what an application restarting into an update passes to the
 // next one, along with the terminals it leaves running.
 type handover struct {
-	Hooks   notifications.HookIdentity       `json:"hooks"`
-	Tasks   tasks.Handover                   `json:"tasks"`
-	Scripts map[string]scripts.RunningScript `json:"scripts"`
-	Working []notifications.WorkingAgent     `json:"working"`
+	Hooks   notifications.HookIdentity            `json:"hooks"`
+	Tasks   tasks.Handover                        `json:"tasks"`
+	Scripts map[string]scripts.RunningScript      `json:"scripts"`
+	Runs    map[string]projectruns.RunningProject `json:"runs"`
+	Working []notifications.WorkingAgent          `json:"working"`
 	// Terminals maps each terminal left running to the agent detected in it.
 	Terminals map[string]string `json:"terminals"`
 }
@@ -44,6 +46,7 @@ func (featureServices *services) leaveRunning() {
 		Hooks:     hooks,
 		Tasks:     featureServices.orchestrator.HandOver(),
 		Scripts:   scripts.HandOver(featureServices.Scripts),
+		Runs:      projectruns.HandOver(featureServices.ProjectRuns),
 		Working:   featureServices.activityDetector.HandOver(),
 		Terminals: kept,
 	})
@@ -85,6 +88,7 @@ func (featureServices *services) takeOver(left handover) func() {
 	}
 	featureServices.orchestrator.TakeOver(left.Tasks, terminals)
 	scripts.TakeOver(featureServices.Scripts, left.Scripts, terminals)
+	projectruns.TakeOver(featureServices.ProjectRuns, left.Runs, terminals)
 	featureServices.activityDetector.TakeOver(left.Working, terminals)
 	return follow
 }

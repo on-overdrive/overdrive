@@ -27,10 +27,12 @@ declare module "@wailsio/runtime" {
             "plugins:changed": domain$0.PluginsChangedEvent;
             "plugins:permission-decided": domain$0.PluginPermissionDecidedEvent;
             "plugins:permission-requested": domain$0.PluginPermissionRequestedEvent;
+            "project-run:changed": domain$0.ProjectRunChangedEvent;
             "project:added": domain$0.ProjectEvent;
             "project:removing": domain$0.ProjectEvent;
             "pullrequests:board-read": domain$0.PullRequestBoardReadEvent;
             "pullrequests:changed": domain$0.PullRequestChangedEvent;
+            "remote-control:changed": domain$0.RemoteControlChangedEvent;
             "schedules:changed": domain$0.SchedulesChangedEvent;
             "script:failed": domain$0.ScriptFailedEvent;
             "session:changed": domain$0.AgentSessionChangedEvent;
