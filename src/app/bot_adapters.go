@@ -205,7 +205,10 @@ func (adapter commandLineBots) Tell(fromTaskID string, agentID string, message s
 
 // readOnlyActions are the commands that change nothing, left out of the
 // activity of the bots.
-var readOnlyActions = map[string]bool{"list": true, "show": true, "branches": true, "tunnels": true}
+var readOnlyActions = map[string]bool{
+	"list": true, "show": true, "branches": true, "tunnels": true,
+	"agents": true, "read": true, "wait": true, "status": true,
+}
 
 // botActivity keeps the commands each bot runs, in its activity.
 type botActivity struct {

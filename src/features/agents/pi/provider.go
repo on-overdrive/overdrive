@@ -61,6 +61,11 @@ func (provider *Provider) Transcript(sessionIdentifier string) string {
 	return matches[0]
 }
 
+// ReportsRequests tells that no request of the agent goes unnoticed: Pi runs its tools without asking.
+func (provider *Provider) ReportsRequests() bool {
+	return true
+}
+
 // Launch starts a new pi session with an identifier chosen here.
 func (provider *Provider) Launch(request agents.LaunchRequest) (agents.Launch, error) {
 	return provider.session(request, domain.NewIdentifier(), request.Prompt), nil

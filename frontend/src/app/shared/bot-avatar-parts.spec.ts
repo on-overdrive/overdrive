@@ -26,11 +26,24 @@ describe('bot faces', () => {
     expect(faceOf({ motion: 'none' }, 'Atlas').motion).toBe('none');
   });
 
+  it('turns the glasses that were eyes into glasses on eyes', () => {
+    const face = faceOf({ eyes: 'glasses' }, 'Atlas');
+    expect([face.eyes, face.eyewear]).toEqual(['dots', 'round']);
+    expect(faceOf({ eyes: 'glasses', eyewear: 'none' }, 'Atlas').eyewear).toBe('none');
+  });
+
   it('draws every part among its choices', () => {
     const face = randomFace(() => 0.999);
     expect(face.eyes).toBe(BOT_EYES[BOT_EYES.length - 1]);
     // A bot drawn by chance moves: staying still is for the user to choose.
     expect(face.motion).toBe('dance');
+  });
+
+  it('gives a bot made before temperaments the one of its name, and keeps the chosen one', () => {
+    expect(faceOf({ temperament: '' }, 'Atlas').temperament).toBe(
+      generatedFace('Atlas').temperament,
+    );
+    expect(faceOf({ temperament: 'grumpy' }, 'Atlas').temperament).toBe('grumpy');
   });
 });
 

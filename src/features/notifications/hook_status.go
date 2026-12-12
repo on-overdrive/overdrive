@@ -11,6 +11,10 @@ import (
 // ends, which asks nothing new.
 const idleNotification = "idle_prompt"
 
+// permissionNotification tells that Claude Code asks for a permission, which
+// its permission hook reports too.
+const permissionNotification = "permission_prompt"
+
 // questionTools are the tools of Claude Code that wait for the user.
 var questionTools = map[string]bool{"AskUserQuestion": true, "ExitPlanMode": true}
 

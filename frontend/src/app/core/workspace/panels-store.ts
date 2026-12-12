@@ -10,6 +10,8 @@ export const SIDEBAR_WIDTH = { minimum: 200, default: 264, maximum: 480 };
 /** Width of the sidebar once compact, in pixels. */
 export const COMPACT_SIDEBAR_WIDTH = 56;
 export const SIDE_PANEL_WIDTH = { minimum: 300, default: 440, maximum: 900 };
+/** Width of the conversations of a bot, beside the chosen one. */
+export const BOT_CONVERSATIONS_WIDTH = { minimum: 180, default: 264, maximum: 520 };
 /** Height limits of the scripts panel, in pixels. */
 export const SCRIPTS_PANEL_HEIGHT = { minimum: 120, default: 320, maximum: 1200 };
 /** The scripts panel never takes more of the window than this, so the workspace stays usable. */
@@ -18,6 +20,7 @@ const SCRIPTS_PANEL_MAXIMUM_WINDOW_SHARE = 0.7;
 interface PanelWidths {
   sidebar: number;
   sidePanel: number;
+  botConversations: number;
 }
 
 /** Tabs of the palette, each listing one kind of entry; "all" lists every kind. */
@@ -46,6 +49,7 @@ export class PanelsStore {
   readonly settingsSection = signal('general');
   readonly sidebarWidth = signal(readWidths().sidebar);
   readonly sidePanelWidth = signal(readWidths().sidePanel);
+  readonly botConversationsWidth = signal(readWidths().botConversations);
   readonly scriptsPanelHeight = signal(readScriptsPanelHeight());
   /**
    * Whether the review made the sidebar compact, to give it the room, and
@@ -61,6 +65,18 @@ export class PanelsStore {
   /** The side panel grows when its left edge moves left. */
   resizeSidePanel(delta: number): void {
     this.sidePanelWidth.set(clamp(this.sidePanelWidth() - delta, SIDE_PANEL_WIDTH));
+    this.storeWidths();
+  }
+
+  resizeBotConversations(delta: number): void {
+    this.botConversationsWidth.set(
+      clamp(this.botConversationsWidth() + delta, BOT_CONVERSATIONS_WIDTH),
+    );
+    this.storeWidths();
+  }
+
+  resetBotConversations(): void {
+    this.botConversationsWidth.set(BOT_CONVERSATIONS_WIDTH.default);
     this.storeWidths();
   }
 
@@ -106,6 +122,7 @@ export class PanelsStore {
       const widths: PanelWidths = {
         sidebar: this.sidebarWidth(),
         sidePanel: this.sidePanelWidth(),
+        botConversations: this.botConversationsWidth(),
       };
       localStorage.setItem(WIDTHS_STORAGE_KEY, JSON.stringify(widths));
     } catch {
@@ -217,9 +234,17 @@ function readWidths(): PanelWidths {
     return {
       sidebar: clamp(stored.sidebar ?? SIDEBAR_WIDTH.default, SIDEBAR_WIDTH),
       sidePanel: clamp(stored.sidePanel ?? SIDE_PANEL_WIDTH.default, SIDE_PANEL_WIDTH),
+      botConversations: clamp(
+        stored.botConversations ?? BOT_CONVERSATIONS_WIDTH.default,
+        BOT_CONVERSATIONS_WIDTH,
+      ),
     };
   } catch {
-    return { sidebar: SIDEBAR_WIDTH.default, sidePanel: SIDE_PANEL_WIDTH.default };
+    return {
+      sidebar: SIDEBAR_WIDTH.default,
+      sidePanel: SIDE_PANEL_WIDTH.default,
+      botConversations: BOT_CONVERSATIONS_WIDTH.default,
+    };
   }
 }
 

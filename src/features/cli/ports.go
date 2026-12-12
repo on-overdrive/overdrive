@@ -70,6 +70,71 @@ type Tasks interface {
 	// Delete removes a task and its worktree; without force, work that would
 	// be lost makes it fail.
 	Delete(taskID string, deleteBranch bool, force bool) error
+	// WorktreeState tells what the worktree of a task holds that exists
+	// nowhere else.
+	WorktreeState(taskID string) (WorktreeState, error)
+	// RestoreWorktree checks the branch of a task out again where its
+	// worktree was.
+	RestoreWorktree(taskID string) error
+}
+
+// WorktreeState is the work deleting a task would lose.
+type WorktreeState struct {
+	// Missing tells that the folder of the worktree is gone.
+	Missing               bool     `json:"missing"`
+	UncommittedFiles      int      `json:"uncommittedFiles"`
+	FirstUncommittedFiles []string `json:"firstUncommittedFiles"`
+	UnpushedCommits       int      `json:"unpushedCommits"`
+	// LostCommits are neither pushed nor in the base branch.
+	LostCommits int `json:"lostCommits"`
+}
+
+// TaskAgent is an agent of a task: its first one, or one opened in a tab.
+type TaskAgent struct {
+	TaskID     string `json:"taskId"`
+	TaskTitle  string `json:"taskTitle"`
+	ProjectID  string `json:"projectId"`
+	TerminalID string `json:"terminalId"`
+	Agent      string `json:"agent"`
+	Running    bool   `json:"running"`
+	// Status is the one the interface shows.
+	Status domain.TaskStatus `json:"status"`
+	// AsksUser tells that the agent asks for a permission or an answer only
+	// the user can give.
+	AsksUser bool `json:"asksUser,omitempty"`
+}
+
+// AgentMessage is a message of the conversation of an agent.
+type AgentMessage struct {
+	Role string `json:"role"`
+	Time string `json:"time"`
+	Text string `json:"text,omitempty"`
+	// Tools are the gist of the tools the agent used, one per line.
+	Tools []string `json:"tools,omitempty"`
+}
+
+// Sender is who writes to an agent: the agent of a task, or nobody known.
+type Sender struct {
+	TaskID  string
+	AgentID string
+}
+
+// TaskAgents follows and guides the agents of the tasks.
+type TaskAgents interface {
+	// List returns the agents of a task, the first one first.
+	List(task domain.Task) ([]TaskAgent, error)
+	// Messages returns the conversation of an agent, the latest last. It
+	// returns false for an agent whose conversation cannot be read.
+	Messages(agent TaskAgent) ([]AgentMessage, bool, error)
+	// Screen returns what the terminal of an agent printed.
+	Screen(agent TaskAgent) (string, error)
+	// Send types a message into an agent, saying who sends it. It refuses
+	// when the agent asks the user for something.
+	Send(from Sender, agent TaskAgent, message string, now bool) error
+	// Interrupt stops the turn of an agent at work.
+	Interrupt(agent TaskAgent) error
+	// Stop ends one agent.
+	Stop(agent TaskAgent) error
 }
 
 // ListedWorktree is a worktree git knows in a repository.
@@ -153,6 +218,7 @@ type Ports struct {
 	SSH         SSHConnections
 	Bots        Bots
 	Application Application
+	TaskAgents  TaskAgents
 	// Activity, optional, learns of the commands run.
 	Activity ActivityObserver
 }

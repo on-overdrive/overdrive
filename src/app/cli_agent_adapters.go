@@ -1,0 +1,159 @@
+package app
+
+import (
+	"slices"
+	"strings"
+
+	"github.com/overdrive-app/overdrive/src/domain"
+	"github.com/overdrive-app/overdrive/src/features/bots"
+	"github.com/overdrive-app/overdrive/src/features/cli"
+	"github.com/overdrive-app/overdrive/src/features/conversations"
+	"github.com/overdrive-app/overdrive/src/features/notifications"
+	"github.com/overdrive-app/overdrive/src/features/sessions"
+	"github.com/overdrive-app/overdrive/src/features/tasks"
+	"github.com/overdrive-app/overdrive/src/features/terminals"
+)
+
+func (adapter commandLineTasks) WorktreeState(taskID string) (cli.WorktreeState, error) {
+	missing, err := adapter.service.WorktreeMissing(taskID)
+	if err != nil || missing {
+		return cli.WorktreeState{Missing: missing, FirstUncommittedFiles: []string{}}, err
+	}
+	risks, err := adapter.service.DeletionRisks(taskID)
+	return cli.WorktreeState{
+		UncommittedFiles:      risks.UncommittedFiles,
+		FirstUncommittedFiles: risks.FirstUncommittedFiles,
+		UnpushedCommits:       risks.UnpushedCommits,
+		LostCommits:           risks.LostCommits,
+	}, err
+}
+
+func (adapter commandLineTasks) RestoreWorktree(taskID string) error {
+	return adapter.service.RestoreWorktree(taskID)
+}
+
+// commandLineTaskAgents lets an agent, such as a bot, follow and guide the
+// agents of the tasks.
+type commandLineTaskAgents struct {
+	tasks         *tasks.Service
+	sessions      *sessions.Repository
+	terminals     *terminals.Manager
+	conversations *conversations.Service
+	openRequests  *notifications.OpenRequestTracker
+	launcher      agentLauncher
+	bots          *bots.Service
+}
+
+func (adapter commandLineTaskAgents) List(task domain.Task) ([]cli.TaskAgent, error) {
+	statuses := adapter.tasks.AgentStatuses(task.ID)
+	first := domain.AgentTerminalID(task.ID)
+	terminalIDs := []string{}
+	for terminalID := range statuses {
+		// An agent the user started by hand in a shell keeps no conversation.
+		if terminalID != first && domain.IsAgentTerminal(task.ID, terminalID) {
+			terminalIDs = append(terminalIDs, terminalID)
+		}
+	}
+	slices.Sort(terminalIDs)
+	if _, known := statuses[first]; known || task.ProviderIdentifier != "" {
+		terminalIDs = append([]string{first}, terminalIDs...)
+	}
+	agents := make([]cli.TaskAgent, len(terminalIDs))
+	for index, terminalID := range terminalIDs {
+		session, found, err := conversationSessions{repository: adapter.sessions}.LatestSession(task.ID, terminalID)
+		if err != nil {
+			return nil, err
+		}
+		agent := cli.TaskAgent{
+			TaskID: task.ID, TaskTitle: task.Title, ProjectID: task.ProjectID, TerminalID: terminalID,
+			Agent:    task.ProviderIdentifier,
+			Running:  terminalRunner{manager: adapter.terminals}.IsRunning(terminalID),
+			Status:   statuses[terminalID],
+			AsksUser: adapter.openRequests.IsOpen(terminalID) || len(adapter.conversations.Requests().Pending(terminalID)) > 0,
+		}
+		if found {
+			agent.Agent = session.ProviderIdentifier
+		}
+		if agent.Status == "" {
+			// No agent ran here since the application started.
+			agent.Status = task.Status
+		}
+		agents[index] = agent
+	}
+	return agents, nil
+}
+
+func (adapter commandLineTaskAgents) Messages(agent cli.TaskAgent) ([]cli.AgentMessage, bool, error) {
+	conversation, err := adapter.conversations.Conversation(agent.TaskID, agent.TerminalID, "")
+	if err != nil || !conversation.Supported {
+		return nil, false, err
+	}
+	messages := []cli.AgentMessage{}
+	for _, message := range conversation.Messages {
+		if translated := commandLineMessage(message); translated.Text != "" || len(translated.Tools) > 0 {
+			messages = append(messages, translated)
+		}
+	}
+	return messages, true, nil
+}
+
+func commandLineMessage(message conversations.Message) cli.AgentMessage {
+	translated := cli.AgentMessage{Role: message.Role, Time: message.Time}
+	texts := []string{}
+	for _, part := range message.Parts {
+		switch {
+		case part.Kind == conversations.PartText && part.Text != "":
+			texts = append(texts, part.Text)
+		case part.Tool != nil:
+			line := strings.TrimSpace(part.Tool.Name + " " + part.Tool.Summary)
+			switch {
+			case !part.Tool.Done:
+				line += " (not finished)"
+			case part.Tool.Failed:
+				line += " (failed)"
+			}
+			translated.Tools = append(translated.Tools, line)
+		}
+	}
+	translated.Text = strings.Join(texts, "\n\n")
+	return translated
+}
+
+func (adapter commandLineTaskAgents) Screen(agent cli.TaskAgent) (string, error) {
+	output, err := assistantTerminals{manager: adapter.terminals}.Output(agent.TerminalID)
+	return output.Text, err
+}
+
+func (adapter commandLineTaskAgents) Send(from cli.Sender, agent cli.TaskAgent, message string, now bool) error {
+	// The agent must not take another one for the user, whose word weighs more.
+	signed := "A message from " + adapter.nameOf(from) + ", not from the user, sent through Overdrive:\n\n" + message
+	return conversations.Guide(adapter.conversations, adapter.guided(agent), signed, now)
+}
+
+func (adapter commandLineTaskAgents) Interrupt(agent cli.TaskAgent) error {
+	return conversations.InterruptGuided(adapter.conversations, adapter.guided(agent))
+}
+
+func (adapter commandLineTaskAgents) Stop(agent cli.TaskAgent) error {
+	return adapter.terminals.Close(agent.TerminalID)
+}
+
+func (adapter commandLineTaskAgents) guided(agent cli.TaskAgent) conversations.GuidedAgent {
+	return conversations.GuidedAgent{
+		TaskID: agent.TaskID, TerminalID: agent.TerminalID, Running: agent.Running,
+		Working:         agent.Status == domain.TaskStatusRunning,
+		Waiting:         agent.Status == domain.TaskStatusWaitingForInput,
+		Asking:          agent.AsksUser,
+		ReportsRequests: adapter.launcher.ReportsRequests(agent.Agent),
+	}
+}
+
+func (adapter commandLineTaskAgents) nameOf(from cli.Sender) string {
+	if bot, found := bots.OfTask(adapter.bots, from.TaskID); found {
+		return "the bot " + bot.Name
+	}
+	if from.AgentID != "" {
+		return "an agent working in Overdrive"
+	}
+	return "the command line"
+}
