@@ -4,16 +4,19 @@ import type { Bot, Conversation } from '@backend/features/bots';
 import { ConfirmationStore } from '@core/dialogs/confirmation-store';
 import { ToastStore } from '@core/notifications/toast-store';
 import { onRuntimeEvent } from '@core/runtime/runtime-events';
+import { AgentStatusesStore } from '@core/workspace/agent-statuses-store';
 import { AgentsStore } from '@core/workspace/agents-store';
 import { BotsStore } from '@core/workspace/bots-store';
 import { SelectionStore } from '@core/workspace/selection-store';
 import { ChatView } from '@features/chat/chat-view';
+import { taskStatusLabel } from '@features/tasks/task-status-label';
 import { BotAvatar } from '@shared/bot-avatar';
 import { Autofocus } from '@shared/autofocus';
 import { Icon } from '@shared/icon';
 import { IconButton } from '@shared/icon-button';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
+import { StatusDot } from '@shared/status-dot';
 import { timeSince } from '@shared/time-since';
 import { MOOD_LABELS } from './bot-list';
 
@@ -26,7 +29,7 @@ const REFRESH_MILLISECONDS = 4000;
  */
 @Component({
   selector: 'app-bot-view',
-  imports: [TranslatePipe, Autofocus, BotAvatar, ChatView, Icon, IconButton],
+  imports: [TranslatePipe, Autofocus, BotAvatar, ChatView, Icon, IconButton, StatusDot],
   template: `
     @if (bot(); as bot) {
       <header>
@@ -81,7 +84,11 @@ const REFRESH_MILLISECONDS = 4000;
                   (click)="selectedTerminalId.set(conversation.terminalId)"
                   (dblclick)="renaming.set(conversation.terminalId)"
                 >
-                  <span class="state" [class.running]="conversation.running"></span>
+                  <app-status-dot
+                    [class.ended]="!conversation.running"
+                    [status]="statuses.statusOf(conversation.terminalId)"
+                    [label]="statusLabel(conversation) | t"
+                  />
                   <span class="title" [title]="conversation.title">{{
                     conversation.title || ('New conversation' | t)
                   }}</span>
@@ -250,15 +257,8 @@ const REFRESH_MILLISECONDS = 4000;
     .conversation.selected {
       background: var(--color-selection);
     }
-    .state {
-      flex: none;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--color-border-strong);
-    }
-    .state.running {
-      background: var(--color-status-running);
+    app-status-dot.ended {
+      opacity: 0.5;
     }
     .title {
       flex: 1;
@@ -308,11 +308,13 @@ export class BotView {
   protected readonly store = inject(BotsStore);
   protected readonly selection = inject(SelectionStore);
   protected readonly agents = inject(AgentsStore);
+  protected readonly statuses = inject(AgentStatusesStore);
   protected readonly i18n = inject(I18nStore);
   private readonly toasts = inject(ToastStore);
   private readonly confirmations = inject(ConfirmationStore);
 
   protected readonly bot = computed(() => this.store.find(this.selection.botId()));
+  private readonly taskId = computed(() => this.bot()?.taskId ?? '');
   protected readonly conversations = signal<Conversation[]>([]);
   protected readonly selectedTerminalId = signal('');
   protected readonly selected = computed(() =>
@@ -334,6 +336,15 @@ export class BotView {
         void this.load(botId);
       });
     });
+    // A finished conversation keeps its check while the bot is on screen, as
+    // a task does, and is cleared once the user moves on.
+    effect((onCleanup) => {
+      const taskId = this.taskId();
+      if (taskId) {
+        void this.statuses.load(taskId);
+        onCleanup(() => this.store.markSeen(taskId));
+      }
+    });
     const timer = setInterval(() => void this.load(this.selection.botId()), REFRESH_MILLISECONDS);
     const stopListening = onRuntimeEvent<AgentStatusChangedEvent>(
       'agent:status-changed',
@@ -351,6 +362,10 @@ export class BotView {
 
   protected moodLabel(bot: Bot): string {
     return MOOD_LABELS[this.store.moodOf(bot)];
+  }
+
+  protected statusLabel(conversation: Conversation): string {
+    return taskStatusLabel(this.statuses.statusOf(conversation.terminalId));
   }
 
   protected when(conversation: Conversation): string {

@@ -52,10 +52,22 @@ export class BotsStore {
     return this.bots().find((bot) => bot.id === botId);
   }
 
+  /** The most urgent status of the conversations of a bot. */
+  statusOf(bot: Bot): TaskStatus {
+    const task = this.tasks.tasks().find((candidate) => candidate.id === bot.taskId);
+    return task?.status ?? TaskStatus.TaskStatusIdle;
+  }
+
+  /** Clears the finished conversations of a bot the user looked at. */
+  markSeen(taskId: string): void {
+    if (inDesktopHost()) {
+      this.tasks.markSeen(taskId);
+    }
+  }
+
   /** What the bot does, as its face shows it, from the agents of its conversations. */
   moodOf(bot: Bot): BotMood {
-    const status = this.tasks.tasks().find((task) => task.id === bot.taskId)?.status;
-    switch (status) {
+    switch (this.statusOf(bot)) {
       case TaskStatus.TaskStatusRunning:
       case TaskStatus.TaskStatusCreating:
         return 'working';

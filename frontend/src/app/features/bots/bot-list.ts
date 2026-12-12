@@ -8,6 +8,7 @@ import type { BotMood } from '@shared/bot-avatar-parts';
 import { EmptyState } from '@shared/empty-state';
 import { Icon } from '@shared/icon';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
+import { StatusDot } from '@shared/status-dot';
 
 /** What a face tells, in words, for the line under the name of a bot. */
 export const MOOD_LABELS: Record<BotMood, string> = {
@@ -21,7 +22,7 @@ export const MOOD_LABELS: Record<BotMood, string> = {
 /** The bots in the sidebar, each with its face and what it does. */
 @Component({
   selector: 'app-bot-list',
-  imports: [TranslatePipe, BotAvatar, EmptyState, Icon],
+  imports: [TranslatePipe, BotAvatar, EmptyState, Icon, StatusDot],
   template: `
     @for (bot of store.bots(); track bot.id) {
       <button
@@ -42,6 +43,7 @@ export const MOOD_LABELS: Record<BotMood, string> = {
             {{ moodLabel(bot) | t }} · {{ agents.displayName(bot.providerIdentifier) }}
           </span>
         </span>
+        <app-status-dot [status]="store.statusOf(bot)" [label]="moodLabel(bot) | t" />
       </button>
     } @empty {
       @if (store.loaded()) {
@@ -90,6 +92,7 @@ export const MOOD_LABELS: Record<BotMood, string> = {
     }
     .text {
       display: flex;
+      flex: 1;
       flex-direction: column;
       min-width: 0;
     }
