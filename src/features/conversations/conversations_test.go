@@ -187,6 +187,34 @@ func TestSendTypesThenSubmits(t *testing.T) {
 	}
 }
 
+func TestSendNowHasTheAgentTakeItsQueue(t *testing.T) {
+	terminalID := domain.AgentTerminalID("task")
+	claude := fakeSessions{terminalID: {ProviderIdentifier: "claude-code"}}
+	cases := map[string]struct {
+		sessions fakeSessions
+		text     string
+		want     []string
+	}{
+		"the waiting messages alone": {sessions: claude, want: []string{"\x18\x13"}},
+		"a message behind them":      {sessions: claude, text: "stop there", want: []string{"\x1b[200~stop there\x1b[201~", "\r", "\x18\x13"}},
+		"another agent":              {sessions: fakeSessions{terminalID: {ProviderIdentifier: "codex"}}, text: "stop there"},
+		"no session yet":             {sessions: fakeSessions{}, text: "stop there"},
+	}
+	for name, testCase := range cases {
+		t.Run(name, func(t *testing.T) {
+			terminal := &recordingTerminal{}
+			service := NewService(testCase.sessions, fakeTranscripts{}, terminal, fakeWorktrees{}, nil)
+			err := service.SendNow("task", terminalID, testCase.text)
+			if (err != nil) != (testCase.want == nil) {
+				t.Fatalf("error = %v", err)
+			}
+			if strings.Join(terminal.writes, "|") != strings.Join(testCase.want, "|") {
+				t.Fatalf("writes = %q, want %q", terminal.writes, testCase.want)
+			}
+		})
+	}
+}
+
 func TestReadClaudeCodeMarksCompactionsAndLeavesOutTheirSummaries(t *testing.T) {
 	transcript := `{"type":"user","uuid":"u1","timestamp":"2026-12-08T10:00:00Z","message":{"role":"user","content":"Fix the login redirect"}}
 {"type":"system","subtype":"compact_boundary","uuid":"c1","content":"Conversation compacted","timestamp":"2026-12-08T10:05:00Z"}

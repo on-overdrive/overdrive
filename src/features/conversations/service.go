@@ -27,7 +27,13 @@ const (
 	enterKey   = "\r"
 	// escapeKey interrupts the turn of Claude Code and of Codex.
 	escapeKey = "\x1b"
+	// sendNowKeys are Control+X Control+S, with which Claude Code takes what
+	// waits in its queue at once, since its version 2.1.275.
+	sendNowKeys = "\x18\x13"
 )
+
+// sendNowProvider is the agent that can take its queue before its turn ends.
+const sendNowProvider = "claude-code"
 
 // readers parse the transcripts of the agents the chat supports.
 var readers = map[string]func(io.Reader) ([]Message, error){
@@ -176,6 +182,30 @@ func (service *Service) Send(taskID string, terminalID string, text string) erro
 	}
 	time.Sleep(submitDelay)
 	return service.terminals.Write(terminalID, enterKey)
+}
+
+// SendNow makes the agent of a terminal read the messages that wait in its
+// queue without waiting for the end of its work, with the given one behind
+// them unless it is empty. The agent moves its running commands to the
+// background, or stops its answer when it has nothing to move.
+func (service *Service) SendNow(taskID string, terminalID string, text string) error {
+	if !domain.IsAgentTerminal(taskID, terminalID) {
+		return failures.New(failures.KindInvalidInput, "this terminal runs no agent")
+	}
+	session, found, err := service.sessions.LatestSession(taskID, terminalID)
+	if err != nil {
+		return err
+	}
+	if !found || session.ProviderIdentifier != sendNowProvider {
+		return failures.New(failures.KindInvalidInput, "this agent cannot take a message before its turn ends")
+	}
+	if strings.TrimSpace(text) != "" {
+		if err := service.Send(taskID, terminalID, text); err != nil {
+			return err
+		}
+		time.Sleep(submitDelay)
+	}
+	return service.terminals.Write(terminalID, sendNowKeys)
 }
 
 // imageReaders find an image in the transcripts that keep them.

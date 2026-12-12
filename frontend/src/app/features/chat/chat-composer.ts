@@ -43,6 +43,7 @@ import {
 } from './completion';
 import { fileMention } from './file-mention';
 import { ChatDraftStore } from './chat-draft-store';
+import { SendNowShortcut } from './send-now-shortcut';
 
 /** An image pasted for the next message: its preview, then its saved file. */
 interface Attachment {
@@ -66,7 +67,8 @@ const PARENT_FOLDER = '../';
 /**
  * The card the user writes to the agent in: the text, then a toolbar to
  * mention files, see or switch the model, and send or stop. Enter sends,
- * Shift+Enter breaks the line.
+ * Shift+Enter breaks the line, and Control+X then S sends without waiting for
+ * the agent to end its turn.
  */
 @Component({
   selector: 'app-chat-composer',
@@ -396,7 +398,11 @@ export class ChatComposer {
   /** Keeps the message in the field for now, while it can still be written. */
   readonly held = input(false);
   readonly placeholder = input('Message the agent, tag @files, or use /commands');
+  /** Whether the agent works and can take a message before its turn ends. */
+  readonly hurriable = input(false);
   readonly sent = output<string>();
+  /** A message to take now, with those that wait; empty for those alone. */
+  readonly sentNow = output<string>();
   /** A command was sent that shows its screen in the terminal, not in the chat. */
   readonly terminalNeeded = output();
   readonly stopped = output();
@@ -404,6 +410,7 @@ export class ChatComposer {
   private readonly toasts = inject(ToastStore);
   private readonly drafts = inject(ChatDraftStore);
   private readonly injector = inject(Injector);
+  private readonly sendNowShortcut = new SendNowShortcut();
   /** The agent the message being written is for. */
   private draftKey = '';
   protected readonly field = viewChild.required<ElementRef<HTMLTextAreaElement>>('field');
@@ -561,6 +568,16 @@ export class ChatComposer {
       event.preventDefault();
       event.stopPropagation();
       void this.cancelDictation();
+      return;
+    }
+    const field = this.field().nativeElement;
+    const step = this.sendNowShortcut.press(event, field.selectionStart !== field.selectionEnd);
+    if (step !== 'none') {
+      event.preventDefault();
+      event.stopPropagation();
+      if (step === 'completed') {
+        this.sendNow();
+      }
       return;
     }
     if (this.trigger()) {
@@ -788,7 +805,19 @@ export class ChatComposer {
       this.attachments().every((attachment) => attachment.path !== ''),
   );
 
-  protected send(): void {
+  /** Sends without waiting for the turn to end, or as usual when none runs. */
+  private sendNow(): void {
+    const empty = this.text().trim() === '' && this.attachments().length === 0;
+    if (!this.hurriable()) {
+      this.send();
+    } else if (!empty) {
+      this.send(true);
+    } else if (!this.disabled() && !this.held()) {
+      this.sentNow.emit('');
+    }
+  }
+
+  protected send(now = false): void {
     if (!this.canSend()) {
       return;
     }
@@ -797,7 +826,7 @@ export class ChatComposer {
       attachedPath(attachment.path, onWindows()),
     );
     const message = [this.text().trim(), ...paths].filter(Boolean).join(' ');
-    this.sent.emit(message);
+    (now ? this.sentNow : this.sent).emit(message);
     const commands =
       this.commands?.of === `${this.taskId()}:${this.provider()}` ? this.commands.list : [];
     if (opensInTerminal(message, commands)) {

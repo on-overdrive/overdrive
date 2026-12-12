@@ -1,10 +1,11 @@
-import { Component, computed, input, signal } from '@angular/core';
+import { Component, computed, input, output, signal } from '@angular/core';
 import type { Message } from '@backend/features/conversations';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { ChatImage } from './chat-image';
 import { ChatToolCall } from './chat-tool-call';
 import { MarkdownText } from './markdown-text';
 import { extractPastedImages } from './pasted-images';
+import { SEND_NOW_LABEL } from './send-now-shortcut';
 
 /** A message of the chat: the user's bubble, the agent's answer or a notice. */
 @Component({
@@ -40,7 +41,14 @@ import { extractPastedImages } from './pasted-images';
           </div>
         }
         <div class="bubble queued">{{ pasted().text }}</div>
-        <span class="queued-label">{{ 'Queued: the agent reads it when it can' | t }}</span>
+        <span class="queued-label">
+          {{ 'Queued: the agent reads it when it can' | t }}
+          @if (hurriable()) {
+            <button type="button" class="send-now" (click)="hurried.emit()">
+              {{ 'Send now' | t }}<kbd>{{ sendNowKeys }}</kbd>
+            </button>
+          }
+        </span>
       }
       @case ('sending') {
         @if (text().startsWith('/')) {
@@ -111,6 +119,23 @@ import { extractPastedImages } from './pasted-images';
       margin-top: var(--space-2);
       color: var(--color-text-subtle);
       font-size: var(--text-xs);
+    }
+    .send-now {
+      margin-left: var(--space-2);
+      padding: 0;
+      border: none;
+      background: none;
+      color: var(--color-accent);
+      font: inherit;
+      cursor: pointer;
+    }
+    .send-now:hover {
+      text-decoration: underline;
+    }
+    .send-now kbd {
+      margin-left: var(--space-2);
+      color: var(--color-text-subtle);
+      font-family: var(--font-mono);
     }
     .bubble.sending {
       opacity: 0.65;
@@ -197,6 +222,11 @@ export class ChatMessage {
   readonly message = input.required<Message>();
   /** Only the words of the agent show, not its tools nor its reasoning. */
   readonly simple = input(false);
+  /** Whether the agent can take a queued message before its turn ends. */
+  readonly hurriable = input(false);
+  /** Asks the agent to take the queued messages now. */
+  readonly hurried = output();
+  protected readonly sendNowKeys = SEND_NOW_LABEL;
   protected readonly thinkingOpen = signal<ReadonlySet<number>>(new Set());
   protected readonly text = computed(() =>
     (this.message().parts ?? [])

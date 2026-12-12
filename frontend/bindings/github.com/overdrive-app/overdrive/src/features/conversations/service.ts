@@ -133,6 +133,16 @@ export function Send(taskID: string, terminalID: string, text: string): $Cancell
 }
 
 /**
+ * SendNow makes the agent of a terminal read the messages that wait in its
+ * queue without waiting for the end of its work, with the given one behind
+ * them unless it is empty. The agent moves its running commands to the
+ * background, or stops its answer when it has nothing to move.
+ */
+export function SendNow(taskID: string, terminalID: string, text: string): $CancellablePromise<void> {
+    return $Call.ByID(2135885522, taskID, terminalID, text);
+}
+
+/**
  * Supported reports whether the chat reads the transcripts of an agent.
  */
 export function Supported(providerIdentifier: string): $CancellablePromise<boolean> {

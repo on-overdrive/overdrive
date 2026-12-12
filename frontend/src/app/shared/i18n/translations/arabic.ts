@@ -1072,6 +1072,7 @@ export const ARABIC: Record<string, string> = {
     'يحتاج الإملاء الصوتي إلى whisper.cpp. ثبّته من الإعدادات ← عام.',
   'Voice dictation needs a model. Download one in Settings → General.':
     'يحتاج الإملاء الصوتي إلى نموذج. نزّل واحدًا من الإعدادات ← عام.',
+  'Send now': 'أرسل الآن',
   'Queued: the agent reads it when it can': 'في الانتظار: سيقرؤها الوكيل حين يستطيع',
   'Sending…': 'جارٍ الإرسال…',
   'Collapse the sidebar': 'طي الشريط الجانبي',

@@ -35,6 +35,7 @@ import { ChatSubagents } from './chat-subagents';
 import { ChatBackgroundShells } from './chat-background-shells';
 import { BackgroundShellsStore } from '@core/workspace/background-shells-store';
 import { CompactionStore, isCompactCommand } from './compaction-store';
+import { SEND_NOW_PROVIDER } from './send-now-shortcut';
 import { pendingAsMessage, remainingPending, type PendingMessage } from './pending-messages';
 
 /** How often the transcript is checked while the agent works, and while it rests. */
@@ -97,6 +98,8 @@ function compactionEnded(previous: readonly Message[], messages: readonly Messag
           [taskId]="taskId()"
           [terminalId]="terminalId()"
           [simple]="simple()"
+          [hurriable]="hurriable()"
+          (hurried)="sendNow('')"
         />
       } @empty {
         <p class="note empty">
@@ -160,12 +163,14 @@ function compactionEnded(previous: readonly Message[], messages: readonly Messag
       [running]="running()"
       [disabled]="!running() && !resume()"
       [held]="resuming()"
+      [hurriable]="hurriable()"
       [placeholder]="
         running() || resume()
           ? 'Message the agent, tag @files, or use /commands'
           : 'Start the agent to write to it'
       "
       (sent)="send($event)"
+      (sentNow)="sendNow($event)"
       (stopped)="interrupt()"
       (terminalNeeded)="terminalRequested.emit()"
     >
@@ -345,6 +350,10 @@ export class ChatView {
   protected readonly working = computed(
     () => this.running() && this.status() === TaskStatus.TaskStatusRunning,
   );
+  /** Whether the agent works and can take a message before its turn ends. */
+  protected readonly hurriable = computed(
+    () => this.working() && this.provider() === SEND_NOW_PROVIDER,
+  );
   protected readonly waiting = computed(
     () => this.running() && this.status() === TaskStatus.TaskStatusWaitingForInput,
   );
@@ -438,7 +447,7 @@ export class ChatView {
    * Shows the message at once, then types it into the agent's terminal; the
    * transcript replaces it once the agent wrote it there.
    */
-  protected async send(text: string): Promise<void> {
+  protected async send(text: string, now = false): Promise<void> {
     this.following = true;
     const terminalId = this.terminalId();
     const entry: PendingMessage = {
@@ -460,7 +469,7 @@ export class ChatView {
     }
     this.scrollToEndIfFollowing();
     try {
-      await this.deliver(terminalId, text);
+      await this.deliver(terminalId, text, now);
       this.schedule(0);
     } catch (error) {
       if (terminalId === this.terminalId()) {
@@ -475,11 +484,28 @@ export class ChatView {
     }
   }
 
+  /** Has the agent take the waiting messages now, and the given one if any. */
+  protected async sendNow(text: string): Promise<void> {
+    if (text) {
+      await this.send(text, true);
+      return;
+    }
+    try {
+      await ConversationsService.SendNow(this.taskId(), this.terminalId(), '');
+      this.schedule(0);
+    } catch (error) {
+      this.toasts.showFailure(error);
+    }
+  }
+
   /** Types the message into the agent, or starts a stopped agent again with it. */
-  private async deliver(terminalId: string, text: string): Promise<void> {
+  private async deliver(terminalId: string, text: string, now: boolean): Promise<void> {
     const resume = this.resume();
     if (this.running() || !resume) {
-      await ConversationsService.Send(this.taskId(), terminalId, text);
+      const taskId = this.taskId();
+      await (now
+        ? ConversationsService.SendNow(taskId, terminalId, text)
+        : ConversationsService.Send(taskId, terminalId, text));
       return;
     }
     this.resuming.set(true);
