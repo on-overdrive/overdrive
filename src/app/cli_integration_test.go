@@ -145,6 +145,34 @@ func TestCommandLine(t *testing.T) {
 		t.Fatalf("app logs after app stop = %+v", state)
 	}
 
+	// Another agent follows the agent of the task, and stops it.
+	succeed(nil, "", "task", "start")
+	var agents []cli.TaskAgent
+	succeed(&agents, "", "task", "agents")
+	if len(agents) != 1 || !agents[0].Running || agents[0].TaskID != worktree.ID || agents[0].Agent != "sleeper" {
+		t.Fatalf("task agents = %+v", agents)
+	}
+	var report struct {
+		Running  bool `json:"running"`
+		TimedOut bool `json:"timedOut"`
+	}
+	succeed(&report, "", "task", "wait", "Renamed", "--timeout", "100ms")
+	if !report.Running || !report.TimedOut {
+		t.Fatalf("task wait = %+v", report)
+	}
+	fail(1, "cannot tell", "task", "send", "Renamed", "--message", "Hello")
+	fail(1, "not at work", "task", "interrupt", "Renamed")
+	succeed(nil, "", "task", "stop", "--terminal", agents[0].TerminalID)
+	succeed(&agents, "", "task", "agents")
+	if len(agents) != 0 {
+		t.Fatalf("task agents after task stop = %+v", agents)
+	}
+	var state cli.WorktreeState
+	succeed(&state, "", "worktree", "status")
+	if state.Missing || state.UncommittedFiles != 1 {
+		t.Fatalf("worktree status = %+v", state)
+	}
+
 	var schedule cli.Schedule
 	fail(1, "accepts a prompt", "schedule", "create", "--title", "Nightly", "--prompt", "check", "--daily", "02:00")
 	succeed(&schedule, "", "schedule", "create", "--title", "Nightly", "--prompt", "check", "--daily", "02:00", "--agent", "claude-code")

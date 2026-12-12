@@ -125,6 +125,12 @@ type RemoteControlProvider interface {
 	RemoteSessionURL(sessionIdentifier string) string
 }
 
+// RequestReportingProvider is a provider whose hooks tell when the agent asks
+// the user for a permission or an answer, or whose agent never does.
+type RequestReportingProvider interface {
+	ReportsRequests() bool
+}
+
 // Provider adapts one agent command line interface.
 type Provider interface {
 	Descriptor() Descriptor

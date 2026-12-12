@@ -26,6 +26,15 @@ func commandLinePorts(featureServices *services) cli.Ports {
 		Bots:        commandLineBots{service: featureServices.Bots},
 		Activity:    botActivity{service: featureServices.Bots},
 		Application: commandLineApplication{service: featureServices.ProjectRuns},
+		TaskAgents: commandLineTaskAgents{
+			tasks:         featureServices.Tasks,
+			sessions:      featureServices.sessions,
+			terminals:     featureServices.terminalManager,
+			conversations: featureServices.Conversations,
+			openRequests:  featureServices.openRequests,
+			launcher:      agentLauncher{registry: featureServices.agentRegistry},
+			bots:          featureServices.Bots,
+		},
 	}
 }
 

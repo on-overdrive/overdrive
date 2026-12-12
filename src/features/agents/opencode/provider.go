@@ -48,6 +48,11 @@ func (provider *Provider) Descriptor() agents.Descriptor {
 	}
 }
 
+// ReportsRequests tells that no request of the agent goes unnoticed: the generated plugin tells of each one.
+func (provider *Provider) ReportsRequests() bool {
+	return true
+}
+
 // Launch starts a new OpenCode session.
 func (provider *Provider) Launch(request agents.LaunchRequest) (agents.Launch, error) {
 	arguments := append([]string{executable}, request.ExtraArguments...)

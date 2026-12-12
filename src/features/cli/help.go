@@ -14,8 +14,13 @@ Usage: overdrive <command> <action> [arguments]
               [--from REVISION | --existing-branch NAME] [--profile ID]
               [--notes TEXT] [--no-agent] [--wait]
   task start [TASK] [--agent A] [--prompt TEXT]
-  task resume [TASK]
-  task stop [TASK]
+  task resume [TASK] [--prompt TEXT]
+  task stop [TASK] [--terminal ID]
+  task agents [TASK]
+  task read [TASK] [--terminal ID] [--messages 10] [--screen]
+  task wait TASK [--terminal ID] [--timeout 90s]
+  task send TASK --message TEXT [--now] [--terminal ID]
+  task interrupt TASK [--terminal ID]
   task rename TASK TITLE
   task delete TASK [--delete-branch] [--force]
 
@@ -27,6 +32,9 @@ Usage: overdrive <command> <action> [arguments]
                   [--project P] [--from REVISION]
   worktree list [--project P]
   worktree branches [--project P]
+  worktree status [TASK]
+  worktree restore [TASK]
+  worktree delete TASK [--delete-branch] [--force]
 
   schedule list
   schedule create --title T --prompt TEXT [--agent A] [--project P | --bot NAME] [--profile ID]
@@ -58,8 +66,19 @@ TASK defaults to it (except for delete). P defaults to the project of the
 current task or folder. A task or worktree created from a task in another
 project, without --branch or --existing-branch, works on the branch of that
 task, so Overdrive shows the change across both projects. A TEXT or script
-given as "-" is read from the standard input. A worktree goes away with
-"task delete".
+given as "-" is read from the standard input. "worktree delete" is "task
+delete": a worktree and its task go away together. "worktree status" tells what
+that would lose.
+
+"task agents" lists the agents of a task or, without TASK, those that run in
+every task. The commands about one agent take the only one that runs, else the
+first of the task; --terminal names another, by its terminalId. "task read"
+gives its latest messages, with the end of its terminal when it asks for
+something. "task wait" returns once it ends its turn, asks the user for
+something or stops; timedOut tells that it still works. "task send" writes to
+it, signed as you; --now makes Claude Code read it before its turn ends. It is
+refused while a permission or a question may be open: only the user answers
+those. "task interrupt" stops its turn.
 
 The app commands run the project of the current task in the Run tab of its
 workspace, where the user sees it too. "app run" returns at once and replaces

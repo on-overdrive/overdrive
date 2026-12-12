@@ -17,6 +17,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `overdrive app run`, `app logs` and `app stop`. The tab opens behind the one
   on screen. The command becomes the run command of the project, unless you
   set one yourself. The agents already running learn it once resumed.
+- Bots look after the agents of your tasks: they list them, read what they
+  say, wait for them, write to them, interrupt, stop and resume them, and check,
+  restore and delete worktrees. An agent told something learns which bot wrote
+  it. Permissions and questions stay yours to answer. From the command line:
+  `overdrive task agents`, `read`, `wait`, `send` and `interrupt`, and
+  `overdrive worktree status`, `restore` and `delete`.
 
 ## [0.17.0] - 2026-12-12
 
