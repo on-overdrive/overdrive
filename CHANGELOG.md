@@ -14,6 +14,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   of a branch, opening a merge request, the pull request board, babysitting
   and automatic merges. GitLab projects decide between merge commits and a
   linear history, so merging with a rebase needs fast-forward merges there.
+- The token usage settings break the tokens of a period down by project,
+  conversation and tool, beside the models.
+- The chat sends a message to Claude Code now, without waiting for the turn
+  to end: `Ctrl+X` then `S`, `Ctrl+Enter`, or the link under a queued message.
+  A running command goes on in the background; an answer being written stops.
+- The changes to commit can show as a tree of folders, with the same switch as
+  the changes of a task and the review. A folder can be staged, unstaged or
+  discarded whole.
+- Bots move as they work, in a way chosen for each: they look around, type on
+  a laptop, think, turn a gear, hop, dance or stay still.
+- The bots and their conversations show a spinner at work, a question mark
+  when they wait for an answer and a check once finished, like the tasks.
+
+### Changed
+
+- An ended conversation of a bot goes on by writing to it, without resuming
+  it first.
+- The settings of a bot are sorted in pages, and its face has one of its own.
+- The sound of a notification is chosen beside its switch, rather than in a
+  second list.
+
+### Fixed
+
+- The time left before a usage limit of Claude takes into account the agents
+  at work, the size of their context, their model and their effort, and the
+  answers of the subagents. It could announce minutes for a limit about to be
+  reached.
+- The questions and permission requests of an agent went to its terminal
+  rather than to the chat once the window had been hidden for a while.
+- A pasted message showed twice in the chat, the second as still being sent.
+- Deleting a worktree warned about losing commits that a squash or a rebase
+  had merged already.
 
 ## [0.16.0] - 2026-12-11
 
