@@ -166,14 +166,32 @@ func TestRequestsGoBackToTheTerminal(t *testing.T) {
 	}
 }
 
-func TestAttachmentExpires(t *testing.T) {
+func TestAChatThatStaysSilentKeepsItsQuestions(t *testing.T) {
 	requests := NewRequests(nil)
 	now := time.Now()
 	requests.now = func() time.Time { return now }
 	requests.Attach("agent")
-	now = now.Add(attachmentLifetime + time.Second)
-	if requests.isAttached("agent") {
-		t.Fatal("a chat that stopped telling still shows the agent")
+	// The timers of a hidden window stop: its chat says nothing for hours.
+	now = now.Add(3 * time.Hour)
+	results, request := ask(t, requests, questionEvent, questionPayload)
+	if err := requests.Answer(request.ID, Answer{Answers: map[string]string{"Which database?": "SQLite", "Which checks?": "Lint"}}); err != nil {
+		t.Fatal(err)
+	}
+	if result := receive(t, results); !result.ok {
+		t.Fatal("the question went to the terminal")
+	}
+}
+
+func TestAPageThatLoadsAgainForgetsItsChats(t *testing.T) {
+	requests := NewRequests(nil)
+	requests.Attach("agent")
+	results, _ := ask(t, requests, questionEvent, questionPayload)
+	requests.DetachAll()
+	if result := receive(t, results); result.ok {
+		t.Fatal("a question stayed in a page that is gone")
+	}
+	if _, ok := requests.Ask(context.Background(), "task", "agent", questionEvent, json.RawMessage(questionPayload)); ok {
+		t.Fatal("a page that is gone held a question")
 	}
 }
 

@@ -31,14 +31,6 @@ const (
 // RequestsChangedEvent is published when a request is asked or settled.
 const RequestsChangedEvent = "conversation:requests-changed"
 
-// attachmentLifetime is how long a chat counts as showing an agent after it
-// last said so.
-const attachmentLifetime = 45 * time.Second
-
-// attachmentCheckInterval spaces the checks that a chat still shows the
-// agent a request waits for.
-const attachmentCheckInterval = 5 * time.Second
-
 // Request is a question or a permission request of an agent, waiting for
 // the user's answer in the chat.
 type Request struct {
@@ -103,32 +95,47 @@ type Requests struct {
 	now       func() time.Time
 
 	mutex sync.Mutex
-	// attached holds, by terminal, until when a chat shows its agent.
-	attached map[string]time.Time
+	// attached holds the terminals whose agent a chat shows. It does not
+	// expire: the timers of a hidden window stop, so its chats could not say
+	// they are still there.
+	attached map[string]bool
 	pending  map[string]*pendingRequest
 }
 
 // NewRequests returns the requests desk.
 func NewRequests(publisher *eventbus.Bus) *Requests {
-	return &Requests{publisher: publisher, now: time.Now, attached: map[string]time.Time{}, pending: map[string]*pendingRequest{}}
+	return &Requests{publisher: publisher, now: time.Now, attached: map[string]bool{}, pending: map[string]*pendingRequest{}}
 }
 
-// Attach tells that a chat shows the agent of a terminal, and should be
-// told again within attachmentLifetime.
+// Attach tells that a chat shows the agent of a terminal, until Detach.
 func (requests *Requests) Attach(terminalID string) {
 	requests.mutex.Lock()
 	defer requests.mutex.Unlock()
-	requests.attached[terminalID] = requests.now().Add(attachmentLifetime)
+	requests.attached[terminalID] = true
 }
 
 // Detach tells that no chat shows the agent any more: its requests go back
 // to its terminal.
 func (requests *Requests) Detach(terminalID string) {
+	requests.detach(func(attached string) bool { return attached == terminalID })
+}
+
+// DetachAll forgets every chat, as when the page that showed them loads
+// again without having closed them.
+func (requests *Requests) DetachAll() {
+	requests.detach(func(string) bool { return true })
+}
+
+func (requests *Requests) detach(matches func(terminalID string) bool) {
 	requests.mutex.Lock()
-	delete(requests.attached, terminalID)
+	for terminalID := range requests.attached {
+		if matches(terminalID) {
+			delete(requests.attached, terminalID)
+		}
+	}
 	released := []*pendingRequest{}
 	for id, pending := range requests.pending {
-		if pending.request.TerminalID == terminalID {
+		if matches(pending.request.TerminalID) {
 			released = append(released, pending)
 			delete(requests.pending, id)
 		}
@@ -194,9 +201,6 @@ func (requests *Requests) settle(requestID string, output json.RawMessage) bool 
 // the chat, and returns the output of the hook. It returns false at once
 // when no chat shows the agent, and once the chat stops showing it.
 func (requests *Requests) Ask(ctx context.Context, taskID string, terminalID string, event string, raw json.RawMessage) (json.RawMessage, bool) {
-	if !requests.isAttached(terminalID) {
-		return nil, false
-	}
 	var payload hookPayload
 	if json.Unmarshal(raw, &payload) != nil {
 		return nil, false
@@ -212,32 +216,21 @@ func (requests *Requests) Ask(ctx context.Context, taskID string, terminalID str
 	pending := &pendingRequest{request: request, payload: payload, answered: make(chan json.RawMessage, 1)}
 
 	requests.mutex.Lock()
+	if !requests.attached[terminalID] {
+		requests.mutex.Unlock()
+		return nil, false
+	}
 	requests.pending[request.ID] = pending
 	requests.mutex.Unlock()
 	requests.changed(request)
 
-	ticker := time.NewTicker(attachmentCheckInterval)
-	defer ticker.Stop()
-	for {
-		select {
-		case output := <-pending.answered:
-			return output, output != nil
-		case <-ticker.C:
-			if !requests.isAttached(terminalID) {
-				requests.Release(request.ID)
-			}
-		case <-ctx.Done():
-			requests.Release(request.ID)
-			return nil, false
-		}
+	select {
+	case output := <-pending.answered:
+		return output, output != nil
+	case <-ctx.Done():
+		requests.Release(request.ID)
+		return nil, false
 	}
-}
-
-func (requests *Requests) isAttached(terminalID string) bool {
-	requests.mutex.Lock()
-	defer requests.mutex.Unlock()
-	until, found := requests.attached[terminalID]
-	return found && requests.now().Before(until)
 }
 
 func (requests *Requests) changed(request Request) {

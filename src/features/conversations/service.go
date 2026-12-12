@@ -250,8 +250,7 @@ func (service *Service) Requests() *Requests {
 }
 
 // AttachChat tells that a chat shows the agent of a terminal: its questions
-// and permission requests wait for an answer there. Call it again within
-// 45 seconds to keep them there.
+// and permission requests wait for an answer there, until DetachChat.
 func (service *Service) AttachChat(taskID string, terminalID string) error {
 	if !domain.IsAgentTerminal(taskID, terminalID) {
 		return failures.New(failures.KindInvalidInput, "this terminal runs no agent")

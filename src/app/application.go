@@ -121,6 +121,8 @@ func Run(frontendAssets embed.FS) error {
 	window := instance.Window.NewWithOptions(windowOptions)
 	featureServices.mainWindow = window
 	window.OnWindowEvent(events.Common.WindowRuntimeReady, func(*application.WindowEvent) {
+		// A page that loads again has not closed the chats it showed.
+		featureServices.Conversations.Requests().DetachAll()
 		windowchrome.LockToolbar(window.NativeWindow())
 	})
 	showWindowWhenNotificationOpens(featureServices.bus, window)

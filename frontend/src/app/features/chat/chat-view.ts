@@ -41,7 +41,7 @@ import { pendingAsMessage, remainingPending, type PendingMessage } from './pendi
 /** How often the transcript is checked while the agent works, and while it rests. */
 const WORKING_POLL_MILLISECONDS = 700;
 const RESTING_POLL_MILLISECONDS = 2500;
-/** How often the chat tells it still shows the agent, under the 45 s the backend waits. */
+/** How often the chat tells again that it shows the agent, should the backend have missed it. */
 const ATTACH_INTERVAL_MILLISECONDS = 15_000;
 /** How close to the bottom the list counts as following the latest message. */
 const FOLLOW_MARGIN_PIXELS = 80;
@@ -392,8 +392,8 @@ export class ChatView {
         void this.poll();
       });
     });
-    // While the chat shows the agent, its questions wait for an answer here;
-    // the chat says so again before the backend forgets it.
+    // While the chat shows the agent, its questions wait for an answer here,
+    // even while the window is hidden and its timers are stopped.
     effect((onCleanup) => {
       const [taskId, terminalId] = [this.taskId(), this.terminalId()];
       if (!inDesktopHost()) {
