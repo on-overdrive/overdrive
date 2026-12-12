@@ -908,6 +908,8 @@ export const FRENCH: Record<string, string> = {
     'Le contrôle à distance est activé : ouvrir la session sur claude.ai',
   'Turn on remote control, to continue from your phone or the web':
     'Activer le contrôle à distance, pour continuer depuis votre téléphone ou le web',
+  'Remote control is not on yet: the agent may be asking something in its terminal':
+    'Le contrôle à distance n’est pas encore actif : l’agent pose peut-être une question dans son terminal',
   'Answer the agent before turning on remote control':
     "Répondez à l'agent avant d'activer le contrôle à distance",
   'The computer stays awake (right-click to let it sleep)':

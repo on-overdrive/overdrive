@@ -130,13 +130,31 @@ export class RemoteControlButton {
     this.startingTerminal.set(agent.terminalId);
     try {
       await this.remoteControl.switchOn(agent.taskId, agent.terminalId);
-      // Claude Code may ask to confirm, in its terminal only.
-      this.chat.setShowsTerminal(agent.terminalId, true);
-      setTimeout(() => this.finishStarting(agent.terminalId), SWITCH_ON_TIMEOUT_MILLISECONDS);
+      setTimeout(() => {
+        this.finishStarting(agent.terminalId);
+        this.offerTerminal(agent.terminalId);
+      }, SWITCH_ON_TIMEOUT_MILLISECONDS);
     } catch (error) {
       this.finishStarting(agent.terminalId);
       this.toasts.showFailure(error);
     }
+  }
+
+  /**
+   * Claude Code may ask to confirm, in its terminal only. While the chat
+   * covers it, says so rather than leave the chat unasked.
+   */
+  private offerTerminal(terminalId: string): void {
+    if (this.remoteControl.pageOf(terminalId) || !this.chat.showsChat(terminalId)) {
+      return;
+    }
+    this.toasts.show(
+      this.i18n.t(
+        'Remote control is not on yet: the agent may be asking something in its terminal',
+      ),
+      'information',
+      { label: 'Show', run: () => this.chat.setShowsTerminal(terminalId, true) },
+    );
   }
 
   private finishStarting(terminalId: string): void {

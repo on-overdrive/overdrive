@@ -833,6 +833,8 @@ export const SPANISH: Record<string, string> = {
     'El control remoto está activado: abrir la sesión en claude.ai',
   'Turn on remote control, to continue from your phone or the web':
     'Activar el control remoto, para continuar desde el teléfono o la web',
+  'Remote control is not on yet: the agent may be asking something in its terminal':
+    'El control remoto aún no está activo: puede que el agente pregunte algo en su terminal',
   'Answer the agent before turning on remote control':
     'Responde al agente antes de activar el control remoto',
   'The computer stays awake (right-click to let it sleep)':

@@ -812,6 +812,8 @@ export const ARABIC: Record<string, string> = {
     'التحكم عن بُعد مفعّل: افتح الجلسة على claude.ai',
   'Turn on remote control, to continue from your phone or the web':
     'تفعيل التحكم عن بُعد للمتابعة من هاتفك أو من الويب',
+  'Remote control is not on yet: the agent may be asking something in its terminal':
+    'لم يُفعَّل التحكم عن بُعد بعد: ربما يسأل الوكيل شيئًا في طرفيته',
   'Answer the agent before turning on remote control': 'أجب الوكيل قبل تفعيل التحكم عن بُعد',
   'The computer stays awake (right-click to let it sleep)':
     'يبقى الحاسوب مستيقظًا (انقر بزر الفأرة الأيمن لتركه ينام)',
