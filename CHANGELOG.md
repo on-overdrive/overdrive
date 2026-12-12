@@ -39,6 +39,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The conversations of a bot show the face it makes in each, its state and the
+  whole width of its title, by day and in the color of the bot. Drag the edge
+  of the list to resize it; a double click puts it back.
 - The settings of a bot show its `soul.md` without editing it: open it in your
   editor from there.
 
