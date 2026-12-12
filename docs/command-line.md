@@ -44,6 +44,32 @@ Agents learn this by themselves: the context of each task in a worktree lists
 the other projects and this command. Turn it off with **Linked tasks across
 projects** in the general settings.
 
+## Running the application
+
+When you ask an agent to run the application, it starts it through Overdrive,
+in the Run tab of its workspace, so you see it too:
+
+```sh
+"$OVERDRIVE_CLI" app run
+"$OVERDRIVE_CLI" app run -- npm run dev
+"$OVERDRIVE_CLI" app run --save -- npm run dev
+"$OVERDRIVE_CLI" app logs --lines 500
+"$OVERDRIVE_CLI" app stop
+```
+
+`app run` returns at once and replaces the previous run of the workspace,
+yours included. Without a command it uses the run command of the project, or
+else one guessed from its files. `app logs` prints the latest lines and whether
+the application still runs, without waiting; it reads a run you started too.
+The tab opens behind the one on screen. Agents learn this by themselves, from
+the context of their task, when their session starts.
+
+The command also becomes the run command of the project, the one of the Run
+button, in every workspace. One started in a subfolder is saved with the `cd`
+it needs; one that names the folder of its worktree is not saved. Agents can
+change a run command they configured, but leave the one you saved yourself
+alone, unless you ask them to change it: `--save` does that.
+
 ## SSH connections
 
 `overdrive ssh` lets the agent of a task use the SSH connections you saved,

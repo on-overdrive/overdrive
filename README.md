@@ -55,6 +55,8 @@ when an agent asks a question or finishes.
   after a restart.
 - **Command line**: agents create worktrees, start tasks, schedule them and
   change worktree hooks ([command line](docs/command-line.md)).
+- **Run tab**: agents run the application where you see it too, and read its
+  output while it keeps running ([command line](docs/command-line.md#running-the-application)).
 - **SSH connections**: agents ask to run commands, copy files or forward ports
   on the hosts you saved, and wait until you allow it once, for the task or
   for the project ([SSH connections](docs/ssh-connections.md)).

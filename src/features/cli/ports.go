@@ -144,16 +144,42 @@ type Hooks interface {
 
 // Ports are the parts of the application the commands drive.
 type Ports struct {
-	Projects  Projects
-	Agents    Agents
-	Tasks     Tasks
-	Worktrees Worktrees
-	Schedules Schedules
-	Hooks     Hooks
-	SSH       SSHConnections
-	Bots      Bots
+	Projects    Projects
+	Agents      Agents
+	Tasks       Tasks
+	Worktrees   Worktrees
+	Schedules   Schedules
+	Hooks       Hooks
+	SSH         SSHConnections
+	Bots        Bots
+	Application Application
 	// Activity, optional, learns of the commands run.
 	Activity ActivityObserver
+}
+
+// ApplicationRun is the project of a task, run in its workspace.
+type ApplicationRun struct {
+	Command string `json:"command"`
+	Running bool   `json:"running"`
+	// Configured tells that it became the run command of the project.
+	Configured bool `json:"configured,omitempty"`
+	// ExitCode is set once it ended.
+	ExitCode *int `json:"exitCode,omitempty"`
+	// Lines are the latest lines it printed. One by one, they stay readable
+	// in the JSON and through tools such as grep.
+	Lines []string `json:"lines,omitempty"`
+}
+
+// Application runs the project of a task where the user sees it. Nothing
+// here waits for the project to end.
+type Application interface {
+	// Run starts the project in place of its previous run. An empty command
+	// runs the one of the project; another runs in the directory, and becomes
+	// the run command of the project when the user set none, or with replace.
+	Run(task domain.Task, command string, directory string, replace bool) (ApplicationRun, error)
+	// Logs returns the state of the last run with its latest lines.
+	Logs(taskID string, lineCount int) (ApplicationRun, error)
+	Stop(taskID string) error
 }
 
 // ActivityObserver learns of every command run, such as to keep what each

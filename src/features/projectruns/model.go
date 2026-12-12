@@ -42,3 +42,11 @@ type Terminal struct {
 	WorkingDirectory string
 	Environment      map[string]string
 }
+
+// Output is what a terminal printed, as plain text, and whether it still
+// runs.
+type Output struct {
+	Text     string
+	Running  bool
+	ExitCode int
+}

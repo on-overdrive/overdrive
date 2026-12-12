@@ -338,7 +338,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 			assistantProjects{repository: projectRepository},
 			hookInterpreters{runtimeDirectory: paths.RuntimeDirectory()},
 			runTerminals{manager: terminalManager},
-			scriptFailures{publisher: bus},
+			runPublisher{scriptFailures{publisher: bus}},
 		),
 		Editors: editors.NewService(),
 		Ports:   ports.NewService(),

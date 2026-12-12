@@ -466,6 +466,20 @@ export interface ProjectEvent {
 }
 
 /**
+ * ProjectRunChangedEvent tells that the project of a workspace started in a
+ * terminal, or was stopped.
+ */
+export interface ProjectRunChangedEvent {
+    "taskId": string;
+    "terminalId": string;
+
+    /**
+     * Stopped tells that it no longer runs, or was asked to stop.
+     */
+    "stopped": boolean;
+}
+
+/**
  * PullRequestBoardReadEvent tells that the pull request board was read
  * again; the frontend then asks for the latest board.
  */

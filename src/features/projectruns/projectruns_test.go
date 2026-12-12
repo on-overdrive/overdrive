@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/overdrive-app/overdrive/src/domain"
+	"github.com/overdrive-app/overdrive/src/shared/failures"
 )
 
 func TestDetect(t *testing.T) {
@@ -68,10 +69,35 @@ func (fakeInterpreters) Command(interpreter string, name string, content string)
 type recordingTerminals struct {
 	started []Terminal
 	written []string
+	running map[string]bool
+	outputs map[string]Output
+	// ended, when set, is told of the running terminals closed, as their
+	// process ends.
+	ended func(terminalID string)
+}
+
+func (terminals *recordingTerminals) Close(terminalID string) error {
+	if terminals.running[terminalID] && terminals.ended != nil {
+		go terminals.ended(terminalID)
+	}
+	delete(terminals.running, terminalID)
+	return nil
+}
+
+func (terminals *recordingTerminals) Output(terminalID string) (Output, error) {
+	output, found := terminals.outputs[terminalID]
+	if !found {
+		return Output{}, failures.New(failures.KindNotFound, "no terminal")
+	}
+	return output, nil
 }
 
 func (terminals *recordingTerminals) StartRun(terminal Terminal) error {
 	terminals.started = append(terminals.started, terminal)
+	if terminals.running == nil {
+		terminals.running = map[string]bool{}
+	}
+	terminals.running[terminal.TerminalID] = true
 	return nil
 }
 
@@ -80,7 +106,14 @@ func (terminals *recordingTerminals) Write(terminalID string, data string) error
 	return nil
 }
 
-type recordingFailures struct{ published []domain.ScriptFailedEvent }
+type recordingFailures struct {
+	published []domain.ScriptFailedEvent
+	changes   []domain.ProjectRunChangedEvent
+}
+
+func (failures *recordingFailures) PublishRunChange(change domain.ProjectRunChangedEvent) {
+	failures.changes = append(failures.changes, change)
+}
 
 func (failures *recordingFailures) PublishScriptFailure(failure domain.ScriptFailedEvent) {
 	failures.published = append(failures.published, failure)

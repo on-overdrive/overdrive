@@ -6,8 +6,8 @@ import (
 	"strings"
 )
 
-// commandSeparator ends the options of `ssh run`; what follows is the remote
-// command.
+// commandSeparator ends the options of `ssh run` and `app run`; what follows
+// is the command to run.
 const commandSeparator = "--"
 
 func (operation *commands) listSSHConnections(current *call) (any, error) {
@@ -18,11 +18,7 @@ func (operation *commands) listSSHConnections(current *call) (any, error) {
 }
 
 func (operation *commands) runOverSSH(current *call) (any, error) {
-	var remoteCommand string
-	if separator := slices.Index(current.remaining, commandSeparator); separator >= 0 {
-		remoteCommand = strings.Join(current.remaining[separator+1:], " ")
-		current.remaining = current.remaining[:separator]
-	}
+	remoteCommand := current.takeCommand()
 	reason := current.flags.String("reason", "", "")
 	timeout := current.flags.Duration("timeout", 0, "")
 	maximumPositionals := 2
@@ -43,6 +39,18 @@ func (operation *commands) runOverSSH(current *call) (any, error) {
 		return nil, usage("ssh run: give the command after --")
 	}
 	return operation.ports.SSH.Run(current.operationContext, request, remoteCommand, *timeout)
+}
+
+// takeCommand removes what follows the separator from the arguments and
+// returns it, empty without a separator.
+func (current *call) takeCommand() string {
+	separator := slices.Index(current.remaining, commandSeparator)
+	if separator < 0 {
+		return ""
+	}
+	command := strings.Join(current.remaining[separator+1:], " ")
+	current.remaining = current.remaining[:separator]
+	return command
 }
 
 func (operation *commands) uploadOverSSH(current *call) (any, error) {

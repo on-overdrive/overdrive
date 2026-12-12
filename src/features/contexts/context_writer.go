@@ -28,6 +28,8 @@ type RenderRequest struct {
 	// SSHConnections are the names of the SSH connections the agent can ask
 	// to use; empty to say nothing.
 	SSHConnections []string
+	// RunsApplication tells the agent to run the project through Overdrive.
+	RunsApplication bool
 }
 
 // Render returns the Markdown context given to the agent, or an empty string
@@ -50,6 +52,9 @@ func Render(request RenderRequest) string {
 			lines[index] = "- `" + file + "`"
 		}
 		sections = append(sections, "## Files to read first\n\n"+strings.Join(lines, "\n"))
+	}
+	if request.RunsApplication {
+		sections = append(sections, runApplicationSection)
 	}
 	if len(request.OtherProjects) > 0 {
 		sections = append(sections, linkedTasksSection(request.Branch, request.OtherProjects))
@@ -87,6 +92,21 @@ func Write(worktreePath string, request RenderRequest) (string, error) {
 	}
 	return path, nil
 }
+
+// runApplicationSection has the agent run the project where the user sees it
+// too, rather than hidden in a shell of its own.
+const runApplicationSection = "## Running the application\n\n" +
+	"To run the application of this project, because the user asks or to check a change, start it through Overdrive, " +
+	"not in your own shell or in the background: the user then sees it in a Run tab.\n\n" +
+	"```sh\n\"$OVERDRIVE_CLI\" app run\n```\n\n" +
+	"It returns at once while the application keeps running, in place of its previous run. " +
+	"It runs the command the user set for the project, or else one guessed from its files; " +
+	"to run another, add it at the end, as in `app run -- npm run dev`. " +
+	"That command becomes the run command of the project, behind the Run button, unless the user set one: " +
+	"use paths relative to the worktree, and add `--save` before `--` only when the user asks to change the run command. " +
+	"`\"$OVERDRIVE_CLI\" app logs` prints its latest output and whether it still runs, without waiting; `--lines 500` prints more. " +
+	"`\"$OVERDRIVE_CLI\" app stop` stops it. " +
+	"Commands that end by themselves, such as tests and builds, stay in your own shell."
 
 // linkedTasksSection tells the agent how to change another project along
 // with this one, through the command line of Overdrive.

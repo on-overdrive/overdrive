@@ -1,7 +1,9 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { TerminalRole, type Task } from '@backend/domain';
+import { TerminalRole, type ProjectRunChangedEvent, type Task } from '@backend/domain';
 import { Service as ProjectRunsService } from '@backend/features/projectruns';
 import { ToastStore } from '@core/notifications/toast-store';
+import { inDesktopHost } from '@core/runtime/desktop-host';
+import { onRuntimeEvent } from '@core/runtime/runtime-events';
 import { paneNode } from '@features/layout/layout-operations';
 import { LayoutsStore } from '@features/layout/layouts-store';
 import { TerminalStatesStore } from '@features/layout/terminal-states-store';
@@ -11,7 +13,8 @@ const RUN_TAB_TITLE = 'Run';
 
 /**
  * Runs the project of a workspace with its run command, in a Run tab of the
- * workspace; a new run replaces the previous one of the workspace.
+ * workspace; a new run replaces the previous one of the workspace. The agent
+ * of the workspace can start and stop it too.
  */
 @Injectable({ providedIn: 'root' })
 export class ProjectRunStore {
@@ -26,6 +29,17 @@ export class ProjectRunStore {
   readonly configuring = signal<Task | undefined>(undefined);
   /** The terminal of the failed run the agent is asked to fix, empty for none. */
   readonly repairing = signal('');
+
+  constructor() {
+    if (!inDesktopHost()) {
+      return;
+    }
+    onRuntimeEvent<ProjectRunChangedEvent>(
+      'project-run:changed',
+      (change) => void this.followAgent(change),
+    );
+    void this.loadRuns();
+  }
 
   terminalOf(taskId: string): string | undefined {
     return this.terminals()[taskId];
@@ -126,6 +140,42 @@ export class ProjectRunStore {
     }
     this.repairing.set(terminalId);
     this.configuring.set(task);
+  }
+
+  /** Finds the runs that kept going while the interface restarted. */
+  private async loadRuns(): Promise<void> {
+    for (const run of (await ProjectRunsService.Runs()) ?? []) {
+      if (!this.terminalOf(run.taskId)) {
+        this.remember(run);
+        await this.terminalStates.refresh(run.terminalId);
+      }
+    }
+  }
+
+  /**
+   * Shows a run the agent started. Its tab opens behind the one on screen:
+   * the user may be typing there.
+   */
+  private async followAgent(change: ProjectRunChangedEvent): Promise<void> {
+    this.remember(change);
+    if (change.stopped) {
+      return;
+    }
+    try {
+      await this.terminalStates.refresh(change.terminalId);
+      await this.layouts.openTabBehind(
+        change.taskId,
+        RUN_TAB_TITLE,
+        paneNode(change.terminalId, TerminalRole.TerminalRoleScript),
+      );
+    } catch (error) {
+      this.toasts.showFailure(error);
+    }
+  }
+
+  private remember(run: ProjectRunChangedEvent): void {
+    this.markInterrupted(run.terminalId, run.stopped);
+    this.terminals.update((terminals) => ({ ...terminals, [run.taskId]: run.terminalId }));
   }
 
   private markInterrupted(terminalId: string, interrupted: boolean): void {

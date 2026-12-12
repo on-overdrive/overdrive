@@ -262,6 +262,8 @@ func (orchestrator *Orchestrator) writeContext(task domain.Task, project domain.
 		TaskContext:    taskContext,
 		OtherProjects:  orchestrator.linkableProjects(task),
 		SSHConnections: orchestrator.sshConnectionNames(),
+		// A folder outside git, such as the home of a bot, holds no application.
+		RunsApplication: task.Branch != "",
 	})
 }
 

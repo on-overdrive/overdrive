@@ -17,6 +17,7 @@ import {
   activePanes,
   activeTab,
   addTab,
+  addTabBehind,
   allPanes,
   closeTab,
   removePaneFromLayout,
@@ -115,6 +116,18 @@ export class LayoutsStore {
     const layout = this.layouts()[taskId] ?? { taskId, tabs: [], activeTabId: '' };
     this.setLayout(taskId, addTab(layout, { id: crypto.randomUUID(), title, root: pane }));
     this.focus(taskId, pane.paneId ?? '');
+  }
+
+  /**
+   * Opens a tab holding one pane unless a tab holds it already, leaving the
+   * tab on screen and the focus where they are.
+   */
+  async openTabBehind(taskId: string, title: string, pane: LayoutNode): Promise<void> {
+    await this.load(taskId);
+    const layout = this.layouts()[taskId];
+    if (layout && !this.tabOf(taskId, pane.paneId ?? '')) {
+      this.setLayout(taskId, addTabBehind(layout, { id: crypto.randomUUID(), title, root: pane }));
+    }
   }
 
   /** Opens a tab with a new shell, the default one when none is given. */

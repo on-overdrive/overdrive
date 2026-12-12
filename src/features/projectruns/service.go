@@ -5,6 +5,7 @@ import (
 	"runtime"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/overdrive-app/overdrive/src/domain"
 	"github.com/overdrive-app/overdrive/src/shared/executablelookup"
@@ -16,6 +17,8 @@ const (
 	commandKeyPrefix = "projects.run.command."
 	// The interpreter is kept under the key of the command with this suffix.
 	interpreterSuffix = ".interpreter"
+	// Who chose the command, agentChoice or empty for the user.
+	choiceSuffix = ".chosenBy"
 )
 
 // runTerminalTitle is the title of the terminal and the tab of a run.
@@ -37,6 +40,14 @@ type activeRun struct {
 	// stopped tells that the user stopped it: whatever its exit code, it did
 	// not fail.
 	stopped bool
+	// ended is closed once its process ended.
+	ended chan struct{}
+}
+
+// latestRun is the last run of a workspace, which may have ended.
+type latestRun struct {
+	terminalID string
+	command    string
 }
 
 // Service lets the frontend set the run command of a project and run it.
@@ -45,21 +56,25 @@ type Service struct {
 	projects     Projects
 	interpreters Interpreters
 	terminals    Terminals
-	failures     Failures
+	publisher    Publisher
 
-	mutex  sync.Mutex
+	mutex sync.Mutex
+	// active holds the runs whose process has not ended, by terminal.
 	active map[string]activeRun
+	// latest holds the last run of each workspace, by task.
+	latest map[string]latestRun
 }
 
 // NewService returns the service of the run commands.
-func NewService(settings Settings, projects Projects, interpreters Interpreters, terminals Terminals, failures Failures) *Service {
+func NewService(settings Settings, projects Projects, interpreters Interpreters, terminals Terminals, publisher Publisher) *Service {
 	return &Service{
 		settings:     settings,
 		projects:     projects,
 		interpreters: interpreters,
 		terminals:    terminals,
-		failures:     failures,
+		publisher:    publisher,
 		active:       map[string]activeRun{},
+		latest:       map[string]latestRun{},
 	}
 }
 
@@ -95,6 +110,10 @@ func (service *Service) Save(configuration Configuration) error {
 	if err := service.settings.Set(key, strings.TrimSpace(configuration.Command)); err != nil {
 		return err
 	}
+	// From now on, the agents leave it alone.
+	if err := service.settings.Set(key+choiceSuffix, ""); err != nil {
+		return err
+	}
 	return service.settings.Set(key+interpreterSuffix, strings.TrimSpace(configuration.Interpreter))
 }
 
@@ -108,27 +127,77 @@ func (service *Service) Run(request RunRequest) error {
 	if information, err := os.Stat(request.WorkspaceDirectory); err != nil || !information.IsDir() {
 		return failures.New(failures.KindNotFound, "the folder "+request.WorkspaceDirectory+" does not exist")
 	}
-	command, err := service.command(request.ProjectID, script)
+	return service.start(startRequest{
+		RunRequest:  request,
+		directory:   request.WorkspaceDirectory,
+		script:      script,
+		interpreter: service.setting(commandKey(request.ProjectID) + interpreterSuffix),
+	})
+}
+
+// startRequest is a run with its command resolved.
+type startRequest struct {
+	RunRequest
+	// directory is where the script runs, in the workspace or a folder of it.
+	directory   string
+	script      string
+	interpreter string
+}
+
+// start runs the script in the terminal of the request, in place of the run
+// it may hold.
+func (service *Service) start(request startRequest) error {
+	command, err := service.command(request.ProjectID, request.interpreter, request.script)
 	if err != nil {
 		return err
 	}
+	if err := service.end(request.TerminalID); err != nil {
+		return err
+	}
 	service.mutex.Lock()
-	service.active[request.TerminalID] = activeRun{taskID: request.TaskID}
+	service.active[request.TerminalID] = activeRun{taskID: request.TaskID, ended: make(chan struct{})}
 	service.mutex.Unlock()
 	err = service.terminals.StartRun(Terminal{
 		TerminalID:       request.TerminalID,
 		TaskID:           request.TaskID,
 		Title:            runTerminalTitle,
 		Command:          command,
-		WorkingDirectory: request.WorkspaceDirectory,
+		WorkingDirectory: request.directory,
 		Environment:      map[string]string{"OVERDRIVE_WORKSPACE_PATH": request.WorkspaceDirectory},
 	})
+	service.mutex.Lock()
+	defer service.mutex.Unlock()
 	if err != nil {
-		service.mutex.Lock()
 		delete(service.active, request.TerminalID)
-		service.mutex.Unlock()
+		return err
 	}
-	return err
+	service.latest[request.TaskID] = latestRun{terminalID: request.TerminalID, command: request.script}
+	return nil
+}
+
+// end closes the terminal of a run and waits for its process, whose late end
+// would otherwise pass for the end of the next run of the same terminal.
+func (service *Service) end(terminalID string) error {
+	service.mutex.Lock()
+	run, running := service.active[terminalID]
+	service.mutex.Unlock()
+	if err := service.terminals.Close(terminalID); err != nil {
+		return err
+	}
+	if running && !waitForEnd(run) {
+		return failures.New(failures.KindConflict, "the previous run does not stop")
+	}
+	return nil
+}
+
+// waitForEnd reports whether the run ended in time.
+func waitForEnd(run activeRun) bool {
+	select {
+	case <-run.ended:
+		return true
+	case <-time.After(endTimeout):
+		return false
+	}
 }
 
 // Stop interrupts a run as Ctrl+C would, keeping its output on screen; the
@@ -153,10 +222,13 @@ func (service *Service) ObserveExit(terminalID string, _ string, exitCode int) {
 	run, isRun := service.active[terminalID]
 	delete(service.active, terminalID)
 	service.mutex.Unlock()
+	if isRun {
+		close(run.ended)
+	}
 	if !isRun || run.stopped || exitCode == 0 || exitCode == killedExitCode || exitCode == interruptedExitCode {
 		return
 	}
-	service.failures.PublishScriptFailure(domain.ScriptFailedEvent{
+	service.publisher.PublishScriptFailure(domain.ScriptFailedEvent{
 		TerminalID: terminalID,
 		TaskID:     run.taskID,
 		Name:       runTerminalTitle,
@@ -166,8 +238,7 @@ func (service *Service) ObserveExit(terminalID string, _ string, exitCode int) {
 
 // command runs the script with its interpreter, else in the default shell,
 // a login shell so the tools the user installed are found.
-func (service *Service) command(projectID string, script string) ([]string, error) {
-	interpreter := service.setting(commandKey(projectID) + interpreterSuffix)
+func (service *Service) command(projectID string, interpreter string, script string) ([]string, error) {
 	if interpreter != "" {
 		return service.interpreters.Command(interpreter, "run-"+projectID, script)
 	}

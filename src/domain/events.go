@@ -36,6 +36,7 @@ const (
 	EventBuildFinished             = "build:finished"
 	EventSubagentsChanged          = "subagents:changed"
 	EventBackgroundShellsChanged   = "background-shells:changed"
+	EventProjectRunChanged         = "project-run:changed"
 	EventRemoteControlChanged      = "remote-control:changed"
 	EventBotActivity               = "bots:activity"
 	EventBotMessage                = "bots:message"
@@ -269,6 +270,15 @@ type RemoteControlChangedEvent struct {
 	// URL is the page of the session on the web; empty while remote control
 	// is off.
 	URL string `json:"url"`
+}
+
+// ProjectRunChangedEvent tells that the project of a workspace started in a
+// terminal, or was stopped.
+type ProjectRunChangedEvent struct {
+	TaskID     string `json:"taskId"`
+	TerminalID string `json:"terminalId"`
+	// Stopped tells that it no longer runs, or was asked to stop.
+	Stopped bool `json:"stopped"`
 }
 
 // BotMessageEvent carries what a bot tells the user, from a conversation.

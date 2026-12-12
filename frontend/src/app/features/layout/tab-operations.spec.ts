@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { TerminalRole, type LayoutTab, type TerminalLayout } from '@backend/domain';
 import { paneNode, splitPane } from './layout-operations';
-import { activeTab, addTab, closeTab, removePaneFromLayout } from './tab-operations';
+import { activeTab, addTab, addTabBehind, closeTab, removePaneFromLayout } from './tab-operations';
 import { SplitDirection } from '@backend/domain';
 
 const tab = (id: string, paneId: string): LayoutTab => ({
@@ -21,6 +21,14 @@ describe('tab operations', () => {
 
     expect(next.tabs?.map((existing) => existing.id)).toEqual(['first', 'new', 'second']);
     expect(next.activeTabId).toBe('new');
+  });
+
+  it('adds a tab behind without leaving the one on screen', () => {
+    const next = addTabBehind(layout(), tab('new', 'c'));
+
+    expect(next.tabs?.map((existing) => existing.id)).toEqual(['first', 'second', 'new']);
+    expect(next.activeTabId).toBe('first');
+    expect(addTabBehind({ ...layout(), tabs: [] }, tab('new', 'c')).activeTabId).toBe('new');
   });
 
   it('shows the previous tab when the active one closes', () => {
