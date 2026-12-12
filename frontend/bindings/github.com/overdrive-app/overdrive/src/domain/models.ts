@@ -488,6 +488,21 @@ export interface PullRequestChangedEvent {
 }
 
 /**
+ * RemoteControlChangedEvent tells whether the agent of a terminal can be
+ * followed and driven from another device.
+ */
+export interface RemoteControlChangedEvent {
+    "taskId": string;
+    "terminalId": string;
+
+    /**
+     * URL is the page of the session on the web; empty while remote control
+     * is off.
+     */
+    "url": string;
+}
+
+/**
  * SSHAccessDecidedEvent tells that a request to use an SSH connection was
  * answered, withdrawn or timed out.
  */

@@ -104,6 +104,11 @@ export const PullrequestsBoardRead = "pullrequests:board-read";
 export const PullrequestsChanged = "pullrequests:changed";
 
 /**
+ * Name of the custom event "remote-control:changed".
+ */
+export const RemoteControlChanged = "remote-control:changed";
+
+/**
  * Name of the custom event "schedules:changed".
  */
 export const SchedulesChanged = "schedules:changed";

@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The status bar shows a phone while the focused agent is Claude Code, lit
+  once its remote control is on. A click turns remote control on, then opens
+  the session on claude.ai.
+
 ## [0.17.0] - 2026-12-12
 
 ### Added

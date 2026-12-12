@@ -116,6 +116,13 @@ export function ReleaseRequest(requestID: string): $CancellablePromise<void> {
 }
 
 /**
+ * RemoteControls returns the running agents whose remote control is on.
+ */
+export function RemoteControls(): $CancellablePromise<domain$0.RemoteControlChangedEvent[] | null> {
+    return $Call.ByID(227088260);
+}
+
+/**
  * Requests returns what holds the agents' questions and permission requests
  * for the chat, for the hooks to wait on.
  */

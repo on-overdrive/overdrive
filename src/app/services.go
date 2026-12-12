@@ -410,6 +410,7 @@ func (featureServices *services) start(ctx context.Context) error {
 	// The bots react once the rest is up, their agents included.
 	go bots.React(featureServices.Bots, bots.EventOverdriveStarted, "")
 	go conversations.WatchBackgroundShells(ctx, featureServices.Conversations, featureServices.orchestrator)
+	go conversations.WatchRemoteControl(ctx, featureServices.Conversations, featureServices.orchestrator, agentLauncher{registry: featureServices.agentRegistry})
 	go reviews.WatchBoard(ctx, featureServices.Reviews)
 	// After the plugins, whose agents a schedule may use.
 	go schedules.Watch(ctx, featureServices.Schedules)

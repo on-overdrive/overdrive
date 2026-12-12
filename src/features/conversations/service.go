@@ -66,6 +66,9 @@ type Service struct {
 	// terminal; shellSnapshots holds those published, of the agents with any.
 	shells         map[string]*shellTracking
 	shellSnapshots map[string]domain.BackgroundShellsChangedEvent
+	// remoteControls holds the running agents whose remote control is on, by
+	// terminal.
+	remoteControls map[string]domain.RemoteControlChangedEvent
 }
 
 // NewService returns the conversations service.
@@ -83,6 +86,7 @@ func NewService(sessions SessionSource, transcripts TranscriptLocator, terminals
 		publisher:      publisher,
 		shells:         map[string]*shellTracking{},
 		shellSnapshots: map[string]domain.BackgroundShellsChangedEvent{},
+		remoteControls: map[string]domain.RemoteControlChangedEvent{},
 	}
 }
 

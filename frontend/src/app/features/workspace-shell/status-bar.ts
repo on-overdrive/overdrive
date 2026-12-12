@@ -11,13 +11,14 @@ import { AttentionPanel } from './attention-panel';
 import { NotificationButton } from './notification-button';
 import { PlanUsage } from './plan-usage';
 import { PluginStatusItems } from './plugin-status-items';
+import { RemoteControlButton } from './remote-control-button';
 import { SSHTunnelsPanel } from './ssh-tunnels-panel';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { Icon } from '@shared/icon';
 
 /**
  * The bottom line: the task on screen, how many tasks wait for the user and,
- * in the corner, the notifications and whether the computer stays awake.
+ * in the corner, the remote control of Claude Code, the notifications and whether the computer stays awake.
  */
 @Component({
   selector: 'app-status-bar',
@@ -28,6 +29,7 @@ import { Icon } from '@shared/icon';
     PluginStatusItems,
     AttentionPanel,
     SSHTunnelsPanel,
+    RemoteControlButton,
     StayAwakeButton,
     NotificationButton,
   ],
@@ -76,6 +78,7 @@ import { Icon } from '@shared/icon';
         }}
       </button>
     }
+    <app-remote-control-button />
     <app-notification-button />
     <app-stay-awake-button />
     @if (attentionOpen()) {

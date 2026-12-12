@@ -47,6 +47,7 @@ export type {
     ProjectEvent,
     PullRequestBoardReadEvent,
     PullRequestChangedEvent,
+    RemoteControlChangedEvent,
     SSHAccessDecidedEvent,
     SSHAccessRequestedEvent,
     SSHTunnelsChangedEvent,

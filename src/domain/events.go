@@ -36,6 +36,7 @@ const (
 	EventBuildFinished             = "build:finished"
 	EventSubagentsChanged          = "subagents:changed"
 	EventBackgroundShellsChanged   = "background-shells:changed"
+	EventRemoteControlChanged      = "remote-control:changed"
 	EventBotActivity               = "bots:activity"
 	EventBotMessage                = "bots:message"
 	EventNotificationsChanged      = "notifications:changed"
@@ -258,6 +259,16 @@ type BackgroundShellsChangedEvent struct {
 	TaskID     string            `json:"taskId"`
 	TerminalID string            `json:"terminalId"`
 	Shells     []BackgroundShell `json:"shells"`
+}
+
+// RemoteControlChangedEvent tells whether the agent of a terminal can be
+// followed and driven from another device.
+type RemoteControlChangedEvent struct {
+	TaskID     string `json:"taskId"`
+	TerminalID string `json:"terminalId"`
+	// URL is the page of the session on the web; empty while remote control
+	// is off.
+	URL string `json:"url"`
 }
 
 // BotMessageEvent carries what a bot tells the user, from a conversation.
