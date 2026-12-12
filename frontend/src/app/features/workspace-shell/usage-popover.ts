@@ -30,13 +30,15 @@ const WINDOWS: SegmentOption<UsageWindowName>[] = [
 
 /** How often the report is read again while the popover is open. */
 const REFRESH_MILLISECONDS = 60_000;
+/** A seven day limit due sooner than this shows its pace per hour. */
+const PACE_PER_HOUR_MILLISECONDS = 24 * 3_600_000;
 const TOKENS_PER_MILLION = 1_000_000;
 /** Below this amount of dollars, the cost keeps its cents. */
 const MINIMUM_CENTS_AMOUNT = 100;
 
 /**
  * Where a plan window stands: the share used, when the limit would be
- * reached at the recent pace, the tokens used and the next reset.
+ * reached at the present pace, the tokens used and the next reset.
  */
 @Component({
   selector: 'app-usage-popover',
@@ -87,7 +89,7 @@ export class UsagePopover {
     };
   });
 
-  /** When the limit falls at the recent pace, or what is left at the reset. */
+  /** When the limit falls at the present pace, or what is left at the reset. */
   protected readonly forecast = computed(() => {
     const projection = this.report()?.projection;
     if (!projection) {
@@ -111,11 +113,15 @@ export class UsagePopover {
   });
 
   protected readonly pace = computed(() => {
-    const rate = this.report()?.projection?.ratePerHour;
-    if (rate === undefined) {
+    const projection = this.report()?.projection;
+    if (!projection) {
       return '';
     }
-    const perDay = this.window() === 'sevenDay';
+    const rate = projection.ratePerHour;
+    const limitIsNear =
+      projection.limitAt !== null &&
+      new Date(projection.limitAt).getTime() - Date.now() < PACE_PER_HOUR_MILLISECONDS;
+    const perDay = this.window() === 'sevenDay' && !limitIsNear;
     const value = perDay ? rate * 24 : rate;
     const amount = `${value >= 0 ? '+' : ''}${value.toFixed(1)}`;
     return this.i18n.t(perDay ? '{amount}% per day' : '{amount}% per hour', { amount });
