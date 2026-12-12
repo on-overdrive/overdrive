@@ -29,6 +29,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   bots you have take one from their name; choose another in their appearance.
   Their eyes are larger, they stand on feet, and there are uneven eyes and a
   fang to choose from.
+- The temperament of a bot also gives it a voice, in a part of its `soul.md`
+  that changes with it. The rest of the file wins where the two disagree.
+- Bots improve their `soul.md` from what you tell them, and say what they
+  changed. They are told to take this from your own messages only.
+- Bots wear hats (cap, top hat, cowboy, detective, wizard, crown) and glasses
+  (round, square, sunglasses, monocle), and hold a magnifying glass, a mug or a
+  wrench, all at once if you like.
+
+### Changed
+
+- The settings of a bot show its `soul.md` without editing it: open it in your
+  editor from there.
 
 ## [0.17.0] - 2026-12-12
 

@@ -1,6 +1,6 @@
 import { Component, computed, input } from '@angular/core';
 import type { BotEyes as EyesPart } from './bot-avatar-parts';
-import { eyesOf, lidOf, type BotEye, type BotExpression } from './bot-expression';
+import { eyesOf, frameRadiusOf, lidOf, type BotEye, type BotExpression } from './bot-expression';
 
 const PUPIL_COLOR = '#2b2d42';
 const VISOR_COLOR = '#22263a';
@@ -67,16 +67,6 @@ const HIGHEST_BROW = 23.5;
             }
           }
         </svg:g>
-        @if (part() === 'glasses') {
-          <svg:circle
-            [attr.cx]="drawn.eye.x"
-            [attr.cy]="drawn.eye.y"
-            r="8"
-            fill="none"
-            [attr.stroke]="ink()"
-            stroke-width="2.2"
-          />
-        }
         @if (drawn.brow; as brow) {
           <svg:path class="brow line" [attr.d]="brow" [attr.stroke]="ink()" />
         }
@@ -94,6 +84,10 @@ export class BotEyes {
   readonly part = input.required<EyesPart>();
   readonly look = input.required<'open' | 'closed' | 'crossed'>();
   readonly expression = input.required<BotExpression>();
+  /** Whether the last eye looks through a magnifying glass. */
+  readonly magnified = input(false);
+  /** Whether the eyes wear something, which the brows stay above. */
+  readonly framed = input(false);
   /** The color of the body. */
   readonly color = input.required<string>();
   /** The color of the lines, readable on the body. */
@@ -101,7 +95,7 @@ export class BotEyes {
 
   protected readonly pupilColor = PUPIL_COLOR;
   protected readonly visorColor = VISOR_COLOR;
-  protected readonly eyes = computed(() => eyesOf(this.part()));
+  protected readonly eyes = computed(() => eyesOf(this.part(), this.magnified()));
   /** Lids are a fold of the body, a little darker; those of a visor hide its lights. */
   protected readonly lidColor = computed(() =>
     this.part() === 'visor' ? VISOR_COLOR : `color-mix(in srgb, ${this.color()} 88%, #111418)`,
@@ -141,7 +135,7 @@ export class BotEyes {
   });
 
   private browOf(eye: BotEye, lift: number, slant: number): string {
-    const top = this.part() === 'glasses' || this.part() === 'visor' ? 8 : eye.radiusY;
+    const top = this.framed() || this.part() === 'visor' ? frameRadiusOf(eye) : eye.radiusY;
     const y = Math.max(eye.y - top - BROW_GAP - lift, HIGHEST_BROW);
     const drop = slant * BROW_HALF_LENGTH;
     return `M${eye.x - BROW_HALF_LENGTH} ${y - drop} Q${eye.x} ${y - 1.5} ${eye.x + BROW_HALF_LENGTH} ${y + drop}`;

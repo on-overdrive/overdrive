@@ -1447,7 +1447,6 @@ export const FRENCH: Record<string, string> = {
   Shape: 'Forme',
   Eyes: 'Yeux',
   Mouth: 'Bouche',
-  Accessory: 'Accessoire',
   'Create the bot': 'Créer le bot',
   'Its folder goes away with its soul and its memory. The conversations stay in the history of its agent.':
     "Son dossier disparaît avec son âme et sa mémoire. Les conversations restent dans l'historique de son agent.",
@@ -1459,6 +1458,13 @@ export const FRENCH: Record<string, string> = {
   'Start the conversation': 'Commencer la conversation',
   'Customize the face': 'Personnaliser la tête',
   'Animation at work': 'Animation au travail',
+  'On the head': 'Sur la tête',
+  Eyewear: 'Lunettes',
+  'In hand': 'Dans la main',
+  'Its soul.md, which it improves from what you tell it. Its temperament writes a part of it; change the rest in your editor.':
+    'Son soul.md, qu’il améliore d’après ce que vous lui dites. Son tempérament en écrit une partie ; modifiez le reste dans votre éditeur.',
+  'The temperament you choose for its face also gives it a voice. Then tell it how you want it to be: it keeps that in its soul.md, which you can open in your editor too.':
+    'Le tempérament choisi pour son visage lui donne aussi une voix. Dites-lui ensuite comment vous le voulez : il le garde dans son soul.md, que vous pouvez aussi ouvrir dans votre éditeur.',
   Temperament: 'Tempérament',
   Cheerful: 'Joyeux',
   Curious: 'Curieux',
@@ -1476,10 +1482,6 @@ export const FRENCH: Record<string, string> = {
   Dances: 'Danse',
   'Stays still': 'Reste immobile',
   Personality: 'Personnalité',
-  'A calm ops bot who checks the servers every morning and only speaks up when something is off.':
-    'Un bot ops calme qui vérifie les serveurs chaque matin et ne parle que quand quelque chose cloche.',
-  'Saved as soul.md; the bot reads it at the start of every conversation.':
-    'Enregistrée dans soul.md ; le bot la lit au début de chaque conversation.',
   Activity: 'Activité',
   'Planned a scheduled task': 'A planifié une tâche',
   'Changed a scheduled task': 'A modifié une tâche planifiée',

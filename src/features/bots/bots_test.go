@@ -128,8 +128,8 @@ func newTestService(t *testing.T) (*Service, *fakeProjects, *fakeWorkspaces, *fa
 func TestCreateWritesTheFolderAndRegistersIt(t *testing.T) {
 	service, _, workspaces, _ := newTestService(t)
 	bot, err := service.Create(Draft{
-		Name: " Atlas ", ProviderIdentifier: "claude-code", Soul: "# Atlas\nCalm and thorough.",
-		Avatar: Avatar{Shape: "drop", Eyes: "visor", Color: "teal", Motion: "dance"},
+		Name: " Atlas ", ProviderIdentifier: "claude-code",
+		Avatar: Avatar{Shape: "drop", Eyes: "visor", Color: "teal", Motion: "dance", Temperament: "grumpy", Held: "mug"},
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -138,14 +138,14 @@ func TestCreateWritesTheFolderAndRegistersIt(t *testing.T) {
 		t.Fatalf("bot = %+v", bot)
 	}
 	soul, err := service.Soul(bot.ID)
-	if err != nil || soul != "# Atlas\nCalm and thorough." {
+	if err != nil || !strings.HasPrefix(soul, "You are grumpy.") || strings.Contains(soul, "<!--") {
 		t.Fatalf("soul = %q, %v", soul, err)
 	}
 	if _, err := os.Stat(filepath.Join(bot.Folder, memoryDirectoryName)); err != nil {
 		t.Fatalf("memory folder: %v", err)
 	}
 	listed, err := service.List()
-	if err != nil || len(listed) != 1 || listed[0].Avatar.Eyes != "visor" || listed[0].Avatar.Motion != "dance" || listed[0].TaskID != bot.TaskID {
+	if err != nil || len(listed) != 1 || listed[0].Avatar.Eyes != "visor" || listed[0].Avatar.Motion != "dance" || listed[0].Avatar.Held != "mug" || listed[0].TaskID != bot.TaskID {
 		t.Fatalf("listed = %+v, %v", listed, err)
 	}
 	if _, err := service.Create(Draft{Name: "atlas", ProviderIdentifier: "codex"}); err == nil {
@@ -158,10 +158,13 @@ func TestCreateWritesTheFolderAndRegistersIt(t *testing.T) {
 
 func TestConversationsStartWithFreshInstructions(t *testing.T) {
 	service, _, workspaces, sessions := newTestService(t)
-	atlas, _ := service.Create(Draft{Name: "Atlas", ProviderIdentifier: "claude-code", Soul: "Calm and thorough."})
-	if _, err := service.Create(Draft{Name: "Pixel", ProviderIdentifier: "codex", Soul: "# Pixel\n\nA designer with taste."}); err != nil {
+	atlas, _ := service.Create(Draft{Name: "Atlas", ProviderIdentifier: "claude-code"})
+	pixel, err := service.Create(Draft{Name: "Pixel", ProviderIdentifier: "codex", Avatar: Avatar{Temperament: "shy"}})
+	if err != nil {
 		t.Fatal(err)
 	}
+	editSoul(t, service, atlas.ID, func(string) string { return "Calm and thorough." })
+	editSoul(t, service, pixel.ID, func(soul string) string { return soul + "\n# Pixel\n\nA designer with taste." })
 
 	terminalID, err := service.StartConversation(atlas.ID, "  Check the servers  ")
 	if err != nil {

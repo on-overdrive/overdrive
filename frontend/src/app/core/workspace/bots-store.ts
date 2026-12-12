@@ -98,6 +98,11 @@ export class BotsStore {
     return BotsService.Soul(botId);
   }
 
+  /** The path of the soul.md of a bot, to open in an editor. */
+  soulFile(botId: string): Promise<string> {
+    return BotsService.SoulFile(botId);
+  }
+
   async remove(botId: string): Promise<void> {
     await BotsService.Delete(botId);
     await Promise.all([this.refresh(), this.tasks.refresh(), this.projects.refresh()]);

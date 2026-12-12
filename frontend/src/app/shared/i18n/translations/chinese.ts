@@ -1274,7 +1274,6 @@ export const CHINESE: Record<string, string> = {
   Shape: '形状',
   Eyes: '眼睛',
   Mouth: '嘴巴',
-  Accessory: '配饰',
   'Create the bot': '创建机器人',
   'Its folder goes away with its soul and its memory. The conversations stay in the history of its agent.':
     '它的文件夹连同灵魂和记忆一起删除。对话仍保留在其代理的历史中。',
@@ -1286,6 +1285,13 @@ export const CHINESE: Record<string, string> = {
   'Start the conversation': '开始对话',
   'Customize the face': '自定义脸',
   'Animation at work': '工作时的动画',
+  'On the head': '头上',
+  Eyewear: '眼镜',
+  'In hand': '手中',
+  'Its soul.md, which it improves from what you tell it. Its temperament writes a part of it; change the rest in your editor.':
+    '它的 soul.md，会根据你告诉它的内容不断完善。其中一部分由性格写入；其余部分请在编辑器中修改。',
+  'The temperament you choose for its face also gives it a voice. Then tell it how you want it to be: it keeps that in its soul.md, which you can open in your editor too.':
+    '你为它的脸选择的性格也会赋予它说话的语气。之后告诉它你希望它是什么样子：它会记在 soul.md 中，你也可以在编辑器中打开该文件。',
   Temperament: '性格',
   Cheerful: '开朗',
   Curious: '好奇',
@@ -1303,10 +1309,6 @@ export const CHINESE: Record<string, string> = {
   Dances: '跳舞',
   'Stays still': '保持不动',
   Personality: '个性',
-  'A calm ops bot who checks the servers every morning and only speaks up when something is off.':
-    '一个冷静的运维机器人，每天早上检查服务器，只在出问题时开口。',
-  'Saved as soul.md; the bot reads it at the start of every conversation.':
-    '保存为 soul.md；机器人在每次对话开始时阅读。',
   Activity: '活动',
   'Planned a scheduled task': '计划了定时任务',
   'Changed a scheduled task': '修改了定时任务',

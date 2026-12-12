@@ -1327,7 +1327,6 @@ export const SPANISH: Record<string, string> = {
   Shape: 'Forma',
   Eyes: 'Ojos',
   Mouth: 'Boca',
-  Accessory: 'Accesorio',
   'Create the bot': 'Crear el bot',
   'Its folder goes away with its soul and its memory. The conversations stay in the history of its agent.':
     'Su carpeta desaparece con su alma y su memoria. Las conversaciones quedan en el historial de su agente.',
@@ -1339,6 +1338,13 @@ export const SPANISH: Record<string, string> = {
   'Start the conversation': 'Empezar la conversación',
   'Customize the face': 'Personalizar la cara',
   'Animation at work': 'Animación al trabajar',
+  'On the head': 'En la cabeza',
+  Eyewear: 'Gafas',
+  'In hand': 'En la mano',
+  'Its soul.md, which it improves from what you tell it. Its temperament writes a part of it; change the rest in your editor.':
+    'Su soul.md, que mejora con lo que le dices. Su temperamento escribe una parte; cambia el resto en tu editor.',
+  'The temperament you choose for its face also gives it a voice. Then tell it how you want it to be: it keeps that in its soul.md, which you can open in your editor too.':
+    'El temperamento que eliges para su cara también le da una voz. Después dile cómo quieres que sea: lo guarda en su soul.md, que también puedes abrir en tu editor.',
   Temperament: 'Temperamento',
   Cheerful: 'Alegre',
   Curious: 'Curioso',
@@ -1356,10 +1362,6 @@ export const SPANISH: Record<string, string> = {
   Dances: 'Baila',
   'Stays still': 'Se queda quieto',
   Personality: 'Personalidad',
-  'A calm ops bot who checks the servers every morning and only speaks up when something is off.':
-    'Un bot de operaciones tranquilo que revisa los servidores cada mañana y solo habla cuando algo va mal.',
-  'Saved as soul.md; the bot reads it at the start of every conversation.':
-    'Se guarda en soul.md; el bot la lee al empezar cada conversación.',
   Activity: 'Actividad',
   'Planned a scheduled task': 'Programó una tarea',
   'Changed a scheduled task': 'Cambió una tarea programada',

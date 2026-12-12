@@ -37,7 +37,13 @@ export interface Avatar {
     "shape": string;
     "eyes": string;
     "mouth": string;
+
+    /**
+     * Accessory is worn on the head, Eyewear on the eyes, and Held is in hand.
+     */
     "accessory": string;
+    "eyewear": string;
+    "held": string;
     "color": string;
 
     /**
@@ -46,7 +52,7 @@ export interface Avatar {
     "motion": string;
 
     /**
-     * Temperament is the character the whole face shows.
+     * Temperament is the character the whole face shows, and soul.md tells.
      */
     "temperament": string;
 }
@@ -94,12 +100,12 @@ export interface Conversation {
 }
 
 /**
- * Draft is what the user writes to create or change a bot.
+ * Draft is what the user chooses to create or change a bot. Its soul is not
+ * part of it: the user writes soul.md in an editor.
  */
 export interface Draft {
     "name": string;
     "providerIdentifier": string;
-    "soul": string;
     "avatar": Avatar;
 }
 

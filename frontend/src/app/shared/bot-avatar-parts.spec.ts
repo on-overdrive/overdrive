@@ -26,6 +26,12 @@ describe('bot faces', () => {
     expect(faceOf({ motion: 'none' }, 'Atlas').motion).toBe('none');
   });
 
+  it('turns the glasses that were eyes into glasses on eyes', () => {
+    const face = faceOf({ eyes: 'glasses' }, 'Atlas');
+    expect([face.eyes, face.eyewear]).toEqual(['dots', 'round']);
+    expect(faceOf({ eyes: 'glasses', eyewear: 'none' }, 'Atlas').eyewear).toBe('none');
+  });
+
   it('draws every part among its choices', () => {
     const face = randomFace(() => 0.999);
     expect(face.eyes).toBe(BOT_EYES[BOT_EYES.length - 1]);

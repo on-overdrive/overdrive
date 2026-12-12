@@ -2,15 +2,7 @@ import type { Avatar } from '@backend/features/bots';
 
 /** The parts a bot's face is made of, each with its choices. */
 export const BOT_SHAPES = ['round', 'square', 'drop', 'hexagon', 'capsule'] as const;
-export const BOT_EYES = [
-  'dots',
-  'ovals',
-  'visor',
-  'cyclops',
-  'glasses',
-  'sleepy',
-  'uneven',
-] as const;
+export const BOT_EYES = ['dots', 'ovals', 'visor', 'cyclops', 'sleepy', 'uneven'] as const;
 export type BotEyes = (typeof BOT_EYES)[number];
 export const BOT_MOUTHS = ['smile', 'flat', 'open', 'grin', 'fang', 'none'] as const;
 export const BOT_ACCESSORIES = [
@@ -20,7 +12,19 @@ export const BOT_ACCESSORIES = [
   'leaf',
   'headphones',
   'beanie',
+  'cap',
+  'top-hat',
+  'cowboy',
+  'detective',
+  'wizard',
+  'crown',
 ] as const;
+/** What a bot wears on its eyes, whatever they are. */
+export const BOT_EYEWEAR = ['none', 'round', 'square', 'sunglasses', 'monocle'] as const;
+export type BotEyewearPart = (typeof BOT_EYEWEAR)[number];
+/** What a bot holds; the magnifying glass goes up to its eye. */
+export const BOT_HELD = ['none', 'magnifier', 'mug', 'wrench'] as const;
+export type BotHeldPart = (typeof BOT_HELD)[number];
 /** Soft colors, on which dark eyes read well and cheeks show. */
 export const BOT_COLORS = [
   '#ff9b85',
@@ -71,6 +75,8 @@ const TEMPERAMENT_VALUES: readonly BotTemperament[] = BOT_TEMPERAMENTS.map(
 /** A face with every part chosen. */
 export type BotFace = Required<Avatar> & {
   eyes: BotEyes;
+  eyewear: BotEyewearPart;
+  held: BotHeldPart;
   motion: BotMotion;
   temperament: BotTemperament;
 };
@@ -83,7 +89,9 @@ export const BOT_PARTS = [
   { key: 'shape', label: 'Shape', choices: BOT_SHAPES },
   { key: 'eyes', label: 'Eyes', choices: BOT_EYES },
   { key: 'mouth', label: 'Mouth', choices: BOT_MOUTHS },
-  { key: 'accessory', label: 'Accessory', choices: BOT_ACCESSORIES },
+  { key: 'accessory', label: 'On the head', choices: BOT_ACCESSORIES },
+  { key: 'eyewear', label: 'Eyewear', choices: BOT_EYEWEAR },
+  { key: 'held', label: 'In hand', choices: BOT_HELD },
 ] as const;
 
 function hashOf(text: string): number {
@@ -106,6 +114,8 @@ export function generatedFace(name: string): BotFace {
     eyes: pick(BOT_EYES, hash, 2),
     mouth: pick(BOT_MOUTHS, hash, 3),
     accessory: pick(BOT_ACCESSORIES, hash, 4),
+    eyewear: 'none',
+    held: 'none',
     color: pick(BOT_COLORS, hash, 5),
     motion: MOTION_VALUES[0],
     temperament: pick(TEMPERAMENT_VALUES, hash, 6),
@@ -115,11 +125,15 @@ export function generatedFace(name: string): BotFace {
 /** A face drawn by chance, for the dice of the editor. */
 export function randomFace(random: () => number = Math.random): BotFace {
   const draw = <T>(choices: readonly T[]): T => choices[Math.floor(random() * choices.length)];
+  // Worn by every other bot, so that they still stand out on it.
+  const sometimes = <T>(choices: readonly T[]): T => (random() < 0.5 ? choices[0] : draw(choices));
   return {
     shape: draw(BOT_SHAPES),
     eyes: draw(BOT_EYES),
     mouth: draw(BOT_MOUTHS),
     accessory: draw(BOT_ACCESSORIES),
+    eyewear: sometimes(BOT_EYEWEAR),
+    held: sometimes(BOT_HELD),
     color: draw(BOT_COLORS),
     motion: draw(LIVELY_MOTIONS),
     temperament: draw(TEMPERAMENT_VALUES),
@@ -129,6 +143,9 @@ export function randomFace(random: () => number = Math.random): BotFace {
 /** The face of a bot: its saved parts, the unknown or missing ones from its name. */
 export function faceOf(avatar: Partial<Avatar> | undefined, name: string): BotFace {
   const generated = generatedFace(name);
+  // Glasses were a kind of eyes before any eyes could wear them.
+  const glassesAsEyes = avatar?.eyes === 'glasses';
+  const worn = glassesAsEyes ? 'round' : generated.eyewear;
   const known = <T extends string>(
     value: string | undefined,
     choices: readonly T[],
@@ -136,13 +153,15 @@ export function faceOf(avatar: Partial<Avatar> | undefined, name: string): BotFa
   ) => (choices.includes(value as T) ? (value as T) : fallback);
   return {
     shape: known(avatar?.shape, BOT_SHAPES, generated.shape as (typeof BOT_SHAPES)[number]),
-    eyes: known(avatar?.eyes, BOT_EYES, generated.eyes),
+    eyes: glassesAsEyes ? 'dots' : known(avatar?.eyes, BOT_EYES, generated.eyes),
     mouth: known(avatar?.mouth, BOT_MOUTHS, generated.mouth as (typeof BOT_MOUTHS)[number]),
     accessory: known(
       avatar?.accessory,
       BOT_ACCESSORIES,
       generated.accessory as (typeof BOT_ACCESSORIES)[number],
     ),
+    eyewear: known(avatar?.eyewear, BOT_EYEWEAR, worn),
+    held: known(avatar?.held, BOT_HELD, generated.held),
     color: /^#[0-9a-f]{6}$/i.test(avatar?.color ?? '') ? avatar!.color! : generated.color,
     motion: known(avatar?.motion, MOTION_VALUES, generated.motion),
     temperament: known(avatar?.temperament, TEMPERAMENT_VALUES, generated.temperament),

@@ -3,6 +3,9 @@ import type { Avatar } from '@backend/features/bots';
 import { faceOf, inkFor, type BotMood } from './bot-avatar-parts';
 import { expressionOf } from './bot-expression';
 import { BotEyes } from './bot-eyes';
+import { BotEyewear } from './bot-eyewear';
+import { BotHat } from './bot-hat';
+import { BotHeld } from './bot-held';
 import { BotMouth } from './bot-mouth';
 import { BotWorkProp } from './bot-work-prop';
 
@@ -14,7 +17,7 @@ import { BotWorkProp } from './bot-work-prop';
  */
 @Component({
   selector: 'app-bot-avatar',
-  imports: [BotEyes, BotMouth, BotWorkProp],
+  imports: [BotEyes, BotEyewear, BotHat, BotHeld, BotMouth, BotWorkProp],
   host: {
     role: 'img',
     '[attr.aria-label]': 'name()',
@@ -109,11 +112,7 @@ import { BotWorkProp } from './bot-work-prop';
               </g>
             }
           </g>
-          @if (face().accessory === 'beanie') {
-            <path d="M12 26 Q14 8 32 8 Q50 8 52 26 Z" [style.fill]="shade()" />
-            <rect x="10" y="23" width="44" height="6" rx="3" [attr.fill]="ink()" opacity="0.35" />
-            <circle cx="32" cy="7" r="4" [style.fill]="shade()" />
-          }
+          <g appBotHat [hat]="face().accessory" [shade]="shade()" [ink]="ink()"></g>
           @if (face().accessory === 'headphones') {
             <rect x="5" y="30" width="8" height="14" rx="4" [style.fill]="shade()" />
             <rect x="51" y="30" width="8" height="14" rx="4" [style.fill]="shade()" />
@@ -126,10 +125,27 @@ import { BotWorkProp } from './bot-work-prop';
             [expression]="expression()"
             [color]="face().color"
             [ink]="ink()"
+            [magnified]="magnifying()"
+            [framed]="face().eyewear !== 'none'"
+          ></g>
+          <g
+            appBotEyewear
+            [part]="face().eyewear"
+            [eyes]="face().eyes"
+            [magnified]="magnifying()"
           ></g>
           <g [attr.transform]="mouthTransform()">
             <g appBotMouth class="mouth" [part]="mouth()" [tongue]="tongue()" [ink]="ink()"></g>
           </g>
+          @if (!handsBusy()) {
+            <g
+              appBotHeld
+              [part]="face().held"
+              [eyes]="face().eyes"
+              [raised]="magnifying()"
+              [color]="face().color"
+            ></g>
+          }
         </g>
       </g>
       @if (mood() === 'working') {
@@ -385,6 +401,14 @@ export class BotAvatar {
         return 'open';
     }
   });
+  /** A bot looks through its magnifying glass whenever its eyes are open. */
+  protected readonly magnifying = computed(
+    () => this.face().held === 'magnifier' && this.eyes() === 'open' && !this.handsBusy(),
+  );
+  /** Both hands type: it puts down what it holds. */
+  protected readonly handsBusy = computed(
+    () => this.mood() === 'working' && this.face().motion === 'type',
+  );
   protected readonly mouth = computed(() => {
     switch (this.mood()) {
       case 'sleeping':

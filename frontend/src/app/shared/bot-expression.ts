@@ -142,7 +142,6 @@ const EYES: Record<BotEyes, readonly BotEye[]> = {
   ovals: pair(6, 8.5),
   visor: pair(3.8, 4.8),
   cyclops: [{ x: 32, y: 34, radiusX: 10.5, radiusY: 10.5 }],
-  glasses: pair(6.5, 6.5),
   sleepy: pair(7, 7),
   uneven: [
     { x: 22, y: 34, radiusX: 8.5, radiusY: 8.5 },
@@ -157,8 +156,26 @@ function pair(radiusX: number, radiusY: number): BotEye[] {
   ];
 }
 
-export function eyesOf(eyes: BotEyes): readonly BotEye[] {
-  return EYES[eyes];
+/** How much larger an eye looks behind a magnifying glass. */
+const MAGNIFICATION = 1.35;
+
+/** The eyes of a face, the last one larger when it looks through a magnifying glass. */
+export function eyesOf(eyes: BotEyes, magnified = false): readonly BotEye[] {
+  const all = EYES[eyes];
+  return all.map((eye, index) =>
+    magnified && index === all.length - 1
+      ? { ...eye, radiusX: eye.radiusX * MAGNIFICATION, radiusY: eye.radiusY * MAGNIFICATION }
+      : eye,
+  );
+}
+
+/** The space between an eye and the frame around it, and the smallest frame. */
+const FRAME_GAP = 1.6;
+const SMALLEST_FRAME = 8;
+
+/** The radius of a frame, or a lens, around an eye. */
+export function frameRadiusOf(eye: BotEye): number {
+  return Math.max(eye.radiusX + FRAME_GAP, eye.radiusY + FRAME_GAP, SMALLEST_FRAME);
 }
 
 /** The part of the eye a lid covers, and the line where an upper one stops. */

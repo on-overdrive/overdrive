@@ -1295,7 +1295,6 @@ export const ARABIC: Record<string, string> = {
   Shape: 'الشكل',
   Eyes: 'العينان',
   Mouth: 'الفم',
-  Accessory: 'الإكسسوار',
   'Create the bot': 'إنشاء الروبوت',
   'Its folder goes away with its soul and its memory. The conversations stay in the history of its agent.':
     'يُحذف مجلده مع روحه وذاكرته. تبقى المحادثات في سجل وكيله.',
@@ -1307,6 +1306,13 @@ export const ARABIC: Record<string, string> = {
   'Start the conversation': 'بدء المحادثة',
   'Customize the face': 'تخصيص الوجه',
   'Animation at work': 'الحركة أثناء العمل',
+  'On the head': 'على الرأس',
+  Eyewear: 'النظارات',
+  'In hand': 'في اليد',
+  'Its soul.md, which it improves from what you tell it. Its temperament writes a part of it; change the rest in your editor.':
+    'ملف soul.md الخاص به، ويحسّنه بناءً على ما تخبره به. يكتب طبعه جزءًا منه؛ عدّل الباقي في محررك.',
+  'The temperament you choose for its face also gives it a voice. Then tell it how you want it to be: it keeps that in its soul.md, which you can open in your editor too.':
+    'الطبع الذي تختاره لوجهه يمنحه أيضًا صوتًا. ثم أخبره كيف تريده أن يكون: يحتفظ بذلك في ملف soul.md الذي يمكنك فتحه في محررك أيضًا.',
   Temperament: 'الطبع',
   Cheerful: 'مرح',
   Curious: 'فضولي',
@@ -1324,10 +1330,6 @@ export const ARABIC: Record<string, string> = {
   Dances: 'يرقص',
   'Stays still': 'يبقى ساكنًا',
   Personality: 'الشخصية',
-  'A calm ops bot who checks the servers every morning and only speaks up when something is off.':
-    'روبوت عمليات هادئ يفحص الخوادم كل صباح ولا يتكلم إلا عند وجود خلل.',
-  'Saved as soul.md; the bot reads it at the start of every conversation.':
-    'تُحفظ في soul.md ويقرؤها الروبوت في بداية كل محادثة.',
   Activity: 'النشاط',
   'Planned a scheduled task': 'خطط لمهمة مجدولة',
   'Changed a scheduled task': 'عدّل مهمة مجدولة',
