@@ -67,8 +67,12 @@ func (provider *Provider) Resume(request agents.LaunchRequest, sessionIdentifier
 			Environment: mcpEnvironment(request),
 		}, nil
 	}
+	arguments := append([]string{executable, "--session", sessionIdentifier}, request.ExtraArguments...)
+	if request.Prompt != "" {
+		arguments = append(arguments, "--prompt", request.Prompt)
+	}
 	return agents.Launch{
-		Arguments:         append([]string{executable, "--session", sessionIdentifier}, request.ExtraArguments...),
+		Arguments:         arguments,
 		SessionIdentifier: sessionIdentifier,
 		Files:             pluginFiles(request),
 		Environment:       mcpEnvironment(request),

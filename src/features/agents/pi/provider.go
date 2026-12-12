@@ -74,7 +74,7 @@ func (provider *Provider) Resume(request agents.LaunchRequest, sessionIdentifier
 		arguments := append([]string{executable, "--continue"}, commonArguments(request)...)
 		return agents.Launch{Arguments: arguments, Files: extensionFiles(request)}, nil
 	}
-	return provider.session(request, sessionIdentifier, ""), nil
+	return provider.session(request, sessionIdentifier, request.Prompt), nil
 }
 
 func (provider *Provider) session(request agents.LaunchRequest, sessionIdentifier string, prompt string) agents.Launch {

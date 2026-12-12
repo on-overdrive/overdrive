@@ -1290,8 +1290,6 @@ export const ARABIC: Record<string, string> = {
     'يُحذف مجلده مع روحه وذاكرته. تبقى المحادثات في سجل وكيله.',
   Conversations: 'المحادثات',
   'New conversation': 'محادثة جديدة',
-  'This conversation ended.': 'انتهت هذه المحادثة.',
-  'Resume it': 'استئنافها',
   'Talk to {name}': 'تحدث إلى {name}',
   'Each conversation starts afresh; the bot keeps what matters in its memory.':
     'تبدأ كل محادثة من جديد؛ ويحتفظ الروبوت بالمهم في ذاكرته.',

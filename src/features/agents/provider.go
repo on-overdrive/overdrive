@@ -73,7 +73,8 @@ type LaunchRequest struct {
 	HookEnvironment map[string]string
 	// ExtraArguments come from the options the user chose for the agent.
 	ExtraArguments []string
-	// Prompt is the first instruction of a new session, empty for none.
+	// Prompt is the first instruction of a new session, or the next message
+	// of a resumed one; empty for none.
 	Prompt string
 	// MCPServers are MCP servers to give the agent besides its own.
 	MCPServers []MCPServer

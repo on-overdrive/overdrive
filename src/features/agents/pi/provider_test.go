@@ -54,14 +54,16 @@ func TestLaunchWithoutHooksOrContextPassesNothingExtra(t *testing.T) {
 func TestResume(t *testing.T) {
 	cases := map[string]struct {
 		session string
+		prompt  string
 		want    string
 	}{
 		"a known session":        {session: "0b5c", want: "pi --session-id 0b5c"},
+		"with a message":         {session: "0b5c", prompt: "go on", want: "pi --session-id 0b5c -- go on"},
 		"the last of the folder": {session: "", want: "pi --continue"},
 	}
 	for name, testCase := range cases {
 		t.Run(name, func(t *testing.T) {
-			resumed, err := New().Resume(agents.LaunchRequest{}, testCase.session)
+			resumed, err := New().Resume(agents.LaunchRequest{Prompt: testCase.prompt}, testCase.session)
 			if err != nil || strings.Join(resumed.Arguments, " ") != testCase.want || resumed.SessionIdentifier != testCase.session {
 				t.Fatalf("resume = %+v, %v, want %q", resumed, err, testCase.want)
 			}

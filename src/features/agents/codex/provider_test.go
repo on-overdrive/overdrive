@@ -19,6 +19,18 @@ func TestLaunchSetsTheNotifyProgram(t *testing.T) {
 	}
 }
 
+func TestResumeGoesOnWithThePrompt(t *testing.T) {
+	for prompt, expected := range map[string]string{
+		"":       "codex resume 1234",
+		"-go on": "codex resume 1234 -- -go on",
+	} {
+		launch, _ := New().Resume(agents.LaunchRequest{Prompt: prompt}, "1234")
+		if strings.Join(launch.Arguments, " ") != expected {
+			t.Fatalf("arguments = %q, want %q", launch.Arguments, expected)
+		}
+	}
+}
+
 func TestFindSessionReadsBothMetadataFormats(t *testing.T) {
 	sessions := t.TempDir()
 	day := filepath.Join(sessions, "2026", "11", "26")

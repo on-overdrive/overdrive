@@ -1447,8 +1447,6 @@ export const FRENCH: Record<string, string> = {
     "Son dossier disparaît avec son âme et sa mémoire. Les conversations restent dans l'historique de son agent.",
   Conversations: 'Conversations',
   'New conversation': 'Nouvelle conversation',
-  'This conversation ended.': 'Cette conversation est terminée.',
-  'Resume it': 'La reprendre',
   'Talk to {name}': 'Parler à {name}',
   'Each conversation starts afresh; the bot keeps what matters in its memory.':
     "Chaque conversation repart de zéro ; le bot garde l'essentiel dans sa mémoire.",

@@ -83,10 +83,11 @@ export function RenameConversation(botID: string, terminalID: string, title: str
 
 /**
  * ResumeConversation runs the agent of an earlier conversation again, in
- * its own terminal, and returns that terminal.
+ * its own terminal, and returns that terminal. The agent goes on with the
+ * prompt when there is one.
  */
-export function ResumeConversation(botID: string, sessionID: string): $CancellablePromise<string> {
-    return $Call.ByID(2211174568, botID, sessionID);
+export function ResumeConversation(botID: string, sessionID: string, prompt: string): $CancellablePromise<string> {
+    return $Call.ByID(2211174568, botID, sessionID, prompt);
 }
 
 /**

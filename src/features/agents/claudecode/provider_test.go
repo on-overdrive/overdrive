@@ -69,6 +69,11 @@ func TestResumeUsesASavedSession(t *testing.T) {
 	if strings.Join(launch.Arguments, " ") != "claude --resume 1234" {
 		t.Fatalf("arguments = %q", launch.Arguments)
 	}
+
+	launch, _ = provider.Resume(agents.LaunchRequest{Prompt: "-go on"}, "1234")
+	if strings.Join(launch.Arguments, " ") != "claude --resume 1234 -- -go on" {
+		t.Fatalf("arguments = %q, want the prompt after --", launch.Arguments)
+	}
 }
 
 func TestResumeStartsAgainASessionNeverSaved(t *testing.T) {

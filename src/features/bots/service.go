@@ -224,12 +224,13 @@ func (service *Service) StartConversation(botID string, prompt string) (string, 
 }
 
 // ResumeConversation runs the agent of an earlier conversation again, in
-// its own terminal, and returns that terminal.
-func (service *Service) ResumeConversation(botID string, sessionID string) (string, error) {
+// its own terminal, and returns that terminal. The agent goes on with the
+// prompt when there is one.
+func (service *Service) ResumeConversation(botID string, sessionID string, prompt string) (string, error) {
 	if sessionID == "" {
 		return "", failures.New(failures.KindInvalidInput, "choose the conversation to resume")
 	}
-	return service.start(botID, sessionID, "")
+	return service.start(botID, sessionID, prompt)
 }
 
 func (service *Service) start(botID string, sessionID string, prompt string) (string, error) {
@@ -258,6 +259,10 @@ func (service *Service) start(botID string, sessionID string, prompt string) (st
 			return "", failures.New(failures.KindNotFound, "this conversation belongs to another bot")
 		}
 		if service.workspaces.Running(terminalID) {
+			if prompt != "" {
+				// Nothing starts here to take the message: say so rather than lose it.
+				return "", failures.New(failures.KindConflict, "this conversation already runs: send the message again")
+			}
 			return terminalID, nil
 		}
 	}

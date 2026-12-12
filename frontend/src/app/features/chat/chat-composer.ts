@@ -148,7 +148,7 @@ const PARENT_FOLDER = '../';
           [terminalId]="terminalId()"
           [provider]="provider()"
           [agentName]="agentName()"
-          [running]="!disabled()"
+          [running]="running()"
           (command)="sent.emit($event)"
         />
         <span class="spacer"></span>
@@ -391,6 +391,10 @@ export class ChatComposer {
   readonly worktreePath = input('');
   readonly working = input(false);
   readonly disabled = input(false);
+  /** Whether the agent runs, to take commands such as a change of model. */
+  readonly running = input(true);
+  /** Keeps the message in the field for now, while it can still be written. */
+  readonly held = input(false);
   readonly placeholder = input('Message the agent, tag @files, or use /commands');
   readonly sent = output<string>();
   /** A command was sent that shows its screen in the terminal, not in the chat. */
@@ -779,6 +783,7 @@ export class ChatComposer {
   protected readonly canSend = computed(
     () =>
       !this.disabled() &&
+      !this.held() &&
       (this.text().trim() !== '' || this.attachments().length > 0) &&
       this.attachments().every((attachment) => attachment.path !== ''),
   );

@@ -107,7 +107,7 @@ export class BotsStore {
     return BotsService.StartConversation(botId, prompt);
   }
 
-  resumeConversation(botId: string, sessionId: string): Promise<string> {
-    return BotsService.ResumeConversation(botId, sessionId);
+  resumeConversation(botId: string, sessionId: string, prompt: string): Promise<string> {
+    return BotsService.ResumeConversation(botId, sessionId, prompt);
   }
 }

@@ -33,6 +33,10 @@ func TestLaunchWritesThePluginAndResumeUsesTheSession(t *testing.T) {
 	if strings.Join(resumed.Arguments, " ") != "opencode --session ses_123" {
 		t.Fatalf("resume arguments = %q", resumed.Arguments)
 	}
+	resumed, _ = provider.Resume(agents.LaunchRequest{Prompt: "go on"}, "ses_123")
+	if strings.Join(resumed.Arguments, " ") != "opencode --session ses_123 --prompt go on" {
+		t.Fatalf("resume arguments = %q", resumed.Arguments)
+	}
 }
 
 func TestNewestSessionFiltersByDirectoryAndTime(t *testing.T) {

@@ -1270,8 +1270,6 @@ export const CHINESE: Record<string, string> = {
     '它的文件夹连同灵魂和记忆一起删除。对话仍保留在其代理的历史中。',
   Conversations: '对话',
   'New conversation': '新对话',
-  'This conversation ended.': '此对话已结束。',
-  'Resume it': '继续对话',
   'Talk to {name}': '与 {name} 对话',
   'Each conversation starts afresh; the bot keeps what matters in its memory.':
     '每次对话都重新开始；机器人会把重要的事记在记忆里。',

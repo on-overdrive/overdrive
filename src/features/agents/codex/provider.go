@@ -69,6 +69,9 @@ func (provider *Provider) Resume(request agents.LaunchRequest, sessionIdentifier
 	arguments := append([]string{executable, "resume", sessionIdentifier}, notifyArguments(request)...)
 	arguments = append(arguments, mcpArguments(request)...)
 	arguments = append(arguments, request.ExtraArguments...)
+	if request.Prompt != "" {
+		arguments = append(arguments, "--", request.Prompt)
+	}
 	return agents.Launch{Arguments: arguments, SessionIdentifier: sessionIdentifier}, nil
 }
 

@@ -157,9 +157,11 @@ function compactionEnded(previous: readonly Message[], messages: readonly Messag
       [agentName]="agentName()"
       [worktreePath]="worktreePath()"
       [working]="working()"
-      [disabled]="!running()"
+      [running]="running()"
+      [disabled]="!running() && !resume()"
+      [held]="resuming()"
       [placeholder]="
-        running()
+        running() || resume()
           ? 'Message the agent, tag @files, or use /commands'
           : 'Start the agent to write to it'
       "
@@ -279,6 +281,10 @@ export class ChatView {
   readonly taskId = input.required<string>();
   readonly terminalId = input.required<string>();
   readonly running = input(false);
+  /** Runs a stopped agent again with a message; without it, the chat only reads. */
+  readonly resume = input<(message: string) => Promise<void>>();
+  /** A message is starting the agent again: the next one waits for it. */
+  protected readonly resuming = signal(false);
   readonly provider = input('');
   readonly worktreePath = input('');
   /** Shows only what the user and the agent say, without the tools and the reasoning. */
@@ -454,7 +460,7 @@ export class ChatView {
     }
     this.scrollToEndIfFollowing();
     try {
-      await ConversationsService.Send(this.taskId(), terminalId, text);
+      await this.deliver(terminalId, text);
       this.schedule(0);
     } catch (error) {
       if (terminalId === this.terminalId()) {
@@ -466,6 +472,21 @@ export class ChatView {
         this.composer().restore(text);
       }
       this.toasts.showFailure(error);
+    }
+  }
+
+  /** Types the message into the agent, or starts a stopped agent again with it. */
+  private async deliver(terminalId: string, text: string): Promise<void> {
+    const resume = this.resume();
+    if (this.running() || !resume) {
+      await ConversationsService.Send(this.taskId(), terminalId, text);
+      return;
+    }
+    this.resuming.set(true);
+    try {
+      await resume(text);
+    } finally {
+      this.resuming.set(false);
     }
   }
 

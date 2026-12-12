@@ -196,14 +196,17 @@ func TestConversationsStartWithFreshInstructions(t *testing.T) {
 		t.Fatalf("conversations = %+v, %v", conversations, err)
 	}
 
-	resumed, err := service.ResumeConversation(atlas.ID, "s1")
-	if err != nil || resumed != "old-terminal" || workspaces.started[1].SessionID != "s1" {
+	resumed, err := service.ResumeConversation(atlas.ID, "s1", "And the disks?")
+	if err != nil || resumed != "old-terminal" || workspaces.started[1].SessionID != "s1" || workspaces.started[1].Prompt != "And the disks?" {
 		t.Fatalf("resumed = %q, %v, %+v", resumed, err, workspaces.started)
 	}
-	if again, _ := service.ResumeConversation(atlas.ID, "s2"); again != terminalID || len(workspaces.started) != 2 {
+	if again, _ := service.ResumeConversation(atlas.ID, "s2", ""); again != terminalID || len(workspaces.started) != 2 {
 		t.Fatal("a running conversation was started again")
 	}
-	if _, err := service.ResumeConversation(atlas.ID, "elsewhere"); err == nil {
+	if _, err := service.ResumeConversation(atlas.ID, "s2", "And the disks?"); err == nil {
+		t.Fatal("a message to a running conversation was dropped silently")
+	}
+	if _, err := service.ResumeConversation(atlas.ID, "elsewhere", ""); err == nil {
 		t.Fatal("a conversation of another bot was resumed")
 	}
 }

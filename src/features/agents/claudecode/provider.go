@@ -80,12 +80,17 @@ func (provider *Provider) Descriptor() agents.Descriptor {
 func (provider *Provider) Launch(request agents.LaunchRequest) (agents.Launch, error) {
 	sessionIdentifier := domain.NewIdentifier()
 	arguments := append([]string{executable, "--session-id", sessionIdentifier}, commonArguments(request)...)
-	if request.Prompt != "" {
-		// After "--", so a variadic option does not swallow the prompt and a
-		// prompt starting with a dash is not read as an option.
-		arguments = append(arguments, "--", request.Prompt)
+	return agents.Launch{Arguments: withPrompt(arguments, request.Prompt), SessionIdentifier: sessionIdentifier, Environment: environment(request)}, nil
+}
+
+// withPrompt ends the arguments with the prompt, if any: after "--", so a
+// variadic option does not swallow it and a prompt starting with a dash is
+// not read as an option.
+func withPrompt(arguments []string, prompt string) []string {
+	if prompt == "" {
+		return arguments
 	}
-	return agents.Launch{Arguments: arguments, SessionIdentifier: sessionIdentifier, Environment: environment(request)}, nil
+	return append(arguments, "--", prompt)
 }
 
 // Resume continues an earlier Claude Code session, or the most recent one of
@@ -96,10 +101,11 @@ func (provider *Provider) Resume(request agents.LaunchRequest, sessionIdentifier
 		return provider.Launch(request)
 	}
 	if sessionIdentifier == "" {
-		return agents.Launch{Arguments: append([]string{executable, "--continue"}, commonArguments(request)...), Environment: environment(request)}, nil
+		arguments := append([]string{executable, "--continue"}, commonArguments(request)...)
+		return agents.Launch{Arguments: withPrompt(arguments, request.Prompt), Environment: environment(request)}, nil
 	}
 	arguments := append([]string{executable, "--resume", sessionIdentifier}, commonArguments(request)...)
-	return agents.Launch{Arguments: arguments, SessionIdentifier: sessionIdentifier, Environment: environment(request)}, nil
+	return agents.Launch{Arguments: withPrompt(arguments, request.Prompt), SessionIdentifier: sessionIdentifier, Environment: environment(request)}, nil
 }
 
 // environment tells Claude Code when to compact, when the user chose it.

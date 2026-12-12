@@ -107,24 +107,12 @@ const REFRESH_MILLISECONDS = 4000;
         </nav>
         <section class="conversation-pane">
           @if (selected(); as conversation) {
-            @if (!conversation.running) {
-              <div class="ended">
-                <span>{{ 'This conversation ended.' | t }}</span>
-                <button
-                  type="button"
-                  class="button small primary"
-                  [disabled]="starting()"
-                  (click)="resume(bot, conversation)"
-                >
-                  <app-icon name="resume" [size]="12" />{{ 'Resume it' | t }}
-                </button>
-              </div>
-            }
             @for (terminalId of [conversation.terminalId]; track terminalId) {
               <app-chat-view
                 [taskId]="bot.taskId"
                 [terminalId]="terminalId"
                 [running]="conversation.running"
+                [resume]="resume"
                 [provider]="bot.providerIdentifier"
                 [worktreePath]="bot.folder"
                 [simple]="true"
@@ -295,21 +283,6 @@ const REFRESH_MILLISECONDS = 4000;
       flex: 1;
       min-height: 0;
     }
-    .ended {
-      display: flex;
-      align-items: center;
-      gap: var(--space-4);
-      padding: var(--space-3) var(--space-6);
-      border-bottom: 1px solid var(--color-border);
-      color: var(--color-text-muted);
-      font-size: var(--text-sm);
-    }
-    .ended .button,
-    .new {
-      display: inline-flex;
-      align-items: center;
-      gap: var(--space-2);
-    }
     .start {
       display: flex;
       align-items: flex-end;
@@ -398,18 +371,18 @@ export class BotView {
     }
   }
 
-  protected async resume(bot: Bot, conversation: Conversation): Promise<void> {
-    this.starting.set(true);
-    try {
-      const terminalId = await this.store.resumeConversation(bot.id, conversation.sessionId);
-      await this.load(bot.id);
-      this.selectedTerminalId.set(terminalId);
-    } catch (error) {
-      this.toasts.showFailure(error);
-    } finally {
-      this.starting.set(false);
+  /** Runs the agent of the shown conversation again, which goes on with the message. */
+  protected readonly resume = async (message: string): Promise<void> => {
+    const [bot, conversation] = [this.bot(), this.selected()];
+    if (!bot || !conversation) {
+      return;
     }
-  }
+    try {
+      await this.store.resumeConversation(bot.id, conversation.sessionId, message);
+    } finally {
+      await this.load(bot.id);
+    }
+  };
 
   protected readonly renaming = signal('');
 

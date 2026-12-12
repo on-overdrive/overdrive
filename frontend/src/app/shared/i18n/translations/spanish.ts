@@ -1321,8 +1321,6 @@ export const SPANISH: Record<string, string> = {
     'Su carpeta desaparece con su alma y su memoria. Las conversaciones quedan en el historial de su agente.',
   Conversations: 'Conversaciones',
   'New conversation': 'Nueva conversación',
-  'This conversation ended.': 'Esta conversación terminó.',
-  'Resume it': 'Reanudarla',
   'Talk to {name}': 'Hablar con {name}',
   'Each conversation starts afresh; the bot keeps what matters in its memory.':
     'Cada conversación empieza de cero; el bot guarda lo importante en su memoria.',
