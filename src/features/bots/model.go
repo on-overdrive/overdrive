@@ -28,6 +28,8 @@ type Avatar struct {
 	Mouth     string `json:"mouth" yaml:"mouth"`
 	Accessory string `json:"accessory" yaml:"accessory"`
 	Color     string `json:"color" yaml:"color"`
+	// Motion is how the bot moves while it works.
+	Motion string `json:"motion" yaml:"motion,omitempty"`
 }
 
 // Bot is a bot as the interface shows it.
@@ -78,7 +80,7 @@ func (draft Draft) normalized() (Draft, error) {
 	case len(draft.Soul) > maximumSoulLength:
 		return Draft{}, failures.New(failures.KindInvalidInput, "the soul of a bot holds at most 64 KiB")
 	}
-	for _, part := range []*string{&draft.Avatar.Shape, &draft.Avatar.Eyes, &draft.Avatar.Mouth, &draft.Avatar.Accessory, &draft.Avatar.Color} {
+	for _, part := range []*string{&draft.Avatar.Shape, &draft.Avatar.Eyes, &draft.Avatar.Mouth, &draft.Avatar.Accessory, &draft.Avatar.Color, &draft.Avatar.Motion} {
 		*part = strings.TrimSpace(*part)
 		if len(*part) > maximumAvatarLength {
 			return Draft{}, failures.New(failures.KindInvalidInput, "unknown part of a face")

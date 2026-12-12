@@ -39,6 +39,11 @@ export interface Avatar {
     "mouth": string;
     "accessory": string;
     "color": string;
+
+    /**
+     * Motion is how the bot moves while it works.
+     */
+    "motion": string;
 }
 
 /**

@@ -5,20 +5,26 @@ import { AgentsStore } from '@core/workspace/agents-store';
 import { BotsStore } from '@core/workspace/bots-store';
 import { SelectionStore } from '@core/workspace/selection-store';
 import { BotAvatar } from '@shared/bot-avatar';
-import { BOT_COLORS, BOT_PARTS, faceOf, randomFace, type BotFace } from '@shared/bot-avatar-parts';
+import { faceOf, randomFace, type BotFace } from '@shared/bot-avatar-parts';
 import { DialogFrame } from '@shared/dialog-frame';
 import { Icon } from '@shared/icon';
 import { SegmentedControl, type SegmentOption } from '@shared/segmented-control';
 import { SelectMenu, type SelectMenuOption } from '@shared/select-menu';
 import { BotActivity } from './bot-activity';
+import { BotAppearanceEditor } from './bot-appearance-editor';
 import { BotTriggers } from './bot-triggers';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
-type Tab = 'profile' | 'triggers' | 'activity';
+type Tab = 'profile' | 'appearance' | 'triggers' | 'activity';
 
-const TABS: SegmentOption<Tab>[] = [
-  { value: 'profile', label: 'Profile', icon: 'bot' },
+/** What the user chooses, for a new bot too. */
+const DRAFT_TABS: SegmentOption<Tab>[] = [
+  { value: 'profile', label: 'Profile', icon: 'user' },
+  { value: 'appearance', label: 'Appearance', icon: 'bot' },
+];
+/** What only a bot that exists has. */
+const HISTORY_TABS: SegmentOption<Tab>[] = [
   { value: 'triggers', label: 'Triggers', icon: 'bell' },
   { value: 'activity', label: 'Activity', icon: 'clock' },
 ];
@@ -32,6 +38,7 @@ const TABS: SegmentOption<Tab>[] = [
   imports: [
     TranslatePipe,
     DialogFrame,
+    BotAppearanceEditor,
     BotAvatar,
     Icon,
     SelectMenu,
@@ -42,253 +49,166 @@ const TABS: SegmentOption<Tab>[] = [
   template: `
     <app-dialog-frame
       [title]="editing() ? 'Bot settings' : 'New bot'"
-      [width]="editing() ? 560 : 480"
+      [width]="560"
       (closed)="close()"
     >
-      @if (editing(); as bot) {
-        <app-segmented-control class="tabs" [options]="tabs" [(value)]="tab" />
-        @if (tab() === 'triggers') {
-          <app-bot-triggers [bot]="bot" />
-        } @else if (tab() === 'activity') {
-          <app-bot-activity [botId]="bot.id" />
-        }
-      }
-      @if (!editing() || tab() === 'profile') {
-        <div class="identity">
-          <div class="face">
-            <app-bot-avatar [avatar]="face()" [name]="name() || 'Bot'" [size]="104" />
-            <button
-              type="button"
-              class="dice"
-              [title]="'Another face' | t"
-              [attr.aria-label]="'Another face' | t"
-              (click)="face.set(randomFace())"
-            >
-              <app-icon name="refresh" [size]="14" />
-            </button>
-          </div>
-          <input
-            class="name"
-            maxlength="40"
-            placeholder="Atlas"
-            [attr.aria-label]="'Name' | t"
-            [value]="name()"
-            (input)="name.set($any($event.target).value)"
-          />
-          <button
-            type="button"
-            class="link"
-            [attr.aria-expanded]="customizing()"
-            (click)="customizing.set(!customizing())"
-          >
-            {{ (customizing() ? 'Done' : 'Customize the face') | t }}
-          </button>
-        </div>
-
-        @if (customizing()) {
-          <div class="parts">
-            @for (part of parts; track part.key) {
-              <div class="part">
-                <button
-                  type="button"
-                  class="step"
-                  [attr.aria-label]="'Previous' | t"
-                  (click)="cycle(part.key, part.choices, -1)"
-                >
-                  <app-icon name="chevronLeft" [size]="14" />
-                </button>
-                <span class="part-label">{{ part.label | t }}</span>
-                <button
-                  type="button"
-                  class="step"
-                  [attr.aria-label]="'Next' | t"
-                  (click)="cycle(part.key, part.choices, 1)"
-                >
-                  <app-icon name="chevronRight" [size]="14" />
-                </button>
-              </div>
+      <app-segmented-control [options]="tabs()" [(value)]="tab" />
+      <div class="page">
+        @switch (tab()) {
+          @case ('appearance') {
+            <app-bot-appearance-editor [(face)]="face" [name]="name() || 'Bot'" />
+          }
+          @case ('triggers') {
+            @if (editing(); as bot) {
+              <app-bot-triggers [bot]="bot" />
             }
-            <div class="swatches" role="radiogroup" [attr.aria-label]="'Color' | t">
-              @for (color of colors; track color) {
-                <button
-                  type="button"
-                  role="radio"
-                  class="swatch"
-                  [style.background]="color"
-                  [attr.aria-checked]="face().color === color"
-                  [attr.aria-label]="color"
-                  (click)="choose('color', color)"
-                ></button>
-              }
+          }
+          @case ('activity') {
+            @if (editing(); as bot) {
+              <app-bot-activity [botId]="bot.id" />
+            }
+          }
+          @default {
+            <div class="identity">
+              <button
+                type="button"
+                class="face"
+                [title]="'Customize the face' | t"
+                [attr.aria-label]="'Customize the face' | t"
+                (click)="tab.set('appearance')"
+              >
+                <app-bot-avatar [avatar]="face()" [name]="name() || 'Bot'" [size]="72" />
+                <span class="pencil"><app-icon name="edit" [size]="12" /></span>
+              </button>
+              <div class="fields">
+                <label class="field">
+                  <span class="field-label">{{ 'Name' | t }}</span>
+                  <input
+                    class="text-input"
+                    maxlength="40"
+                    placeholder="Atlas"
+                    [value]="name()"
+                    (input)="name.set($any($event.target).value)"
+                  />
+                </label>
+                <div class="field">
+                  <span class="field-label">{{ 'Agent' | t }}</span>
+                  <app-select-menu
+                    [label]="'Agent' | t"
+                    [options]="agentOptions()"
+                    [(value)]="agent"
+                  />
+                </div>
+              </div>
             </div>
-          </div>
+
+            <label class="field personality">
+              <span class="section-title">{{ 'Personality' | t }}</span>
+              <span class="field-hint">{{
+                'Saved as soul.md; the bot reads it at the start of every conversation.' | t
+              }}</span>
+              <textarea
+                class="text-input soul"
+                [placeholder]="
+                  'A calm ops bot who checks the servers every morning and only speaks up when something is off.'
+                    | t
+                "
+                [value]="soul()"
+                (input)="soul.set($any($event.target).value)"
+              ></textarea>
+            </label>
+          }
         }
-
-        <div class="field">
-          <span class="field-label">{{ 'Agent' | t }}</span>
-          <app-select-menu [label]="'Agent' | t" [options]="agentOptions()" [(value)]="agent" />
-        </div>
-
-        <label class="field">
-          <span class="field-label">{{ 'Personality' | t }}</span>
-          <textarea
-            class="text-input soul"
-            [rows]="editing() ? 10 : 4"
-            [placeholder]="
-              'A calm ops bot who checks the servers every morning and only speaks up when something is off.'
-                | t
-            "
-            [value]="soul()"
-            (input)="soul.set($any($event.target).value)"
-          ></textarea>
-          <span class="field-hint">{{
-            'Saved as soul.md; the bot reads it at the start of every conversation.' | t
-          }}</span>
-        </label>
-      }
+      </div>
 
       <ng-container dialog-footer>
-        @if (editing() && tab() !== 'profile') {
-          <span class="spacer"></span>
-          <button type="button" class="button" (click)="close()">{{ 'Close' | t }}</button>
-        } @else {
-          @if (editing()) {
-            <button type="button" class="button danger" (click)="remove()">
-              {{ 'Delete' | t }}
-            </button>
-          }
-          <span class="spacer"></span>
-          <button type="button" class="button" (click)="close()">{{ 'Cancel' | t }}</button>
-          <button
-            type="button"
-            class="button primary"
-            data-save
-            [disabled]="saving() || !name().trim() || !agent()"
-            (click)="save()"
-          >
-            {{ (editing() ? 'Save' : 'Create the bot') | t }}
+        @if (editing()) {
+          <button type="button" class="button remove" (click)="remove()">
+            {{ 'Delete' | t }}
           </button>
         }
+        <span class="spacer"></span>
+        <button type="button" class="button" (click)="close()">{{ 'Cancel' | t }}</button>
+        <button
+          type="button"
+          class="button primary"
+          data-save
+          [disabled]="saving() || !name().trim() || !agent()"
+          (click)="save()"
+        >
+          {{ (editing() ? 'Save' : 'Create the bot') | t }}
+        </button>
       </ng-container>
     </app-dialog-frame>
   `,
   styles: `
-    .tabs {
-      align-self: flex-start;
-      margin-bottom: var(--space-6);
+    /* One height for every page, so that the dialog does not jump. */
+    .page {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-7);
+      min-height: 390px;
+      padding-top: var(--space-4);
     }
     .identity {
       display: flex;
-      flex-direction: column;
       align-items: center;
-      gap: var(--space-3);
-      margin-bottom: var(--space-6);
+      gap: var(--space-7);
     }
     .face {
       position: relative;
-    }
-    .dice {
-      position: absolute;
-      right: -6px;
-      bottom: -2px;
       display: grid;
+      flex: none;
       place-items: center;
-      width: 30px;
-      height: 30px;
+      width: 112px;
+      height: 112px;
       border: 1px solid var(--color-border);
-      border-radius: 50%;
-      background: var(--color-surface-raised);
-      color: var(--color-text-muted);
-      box-shadow: var(--shadow-raised);
-      cursor: pointer;
-      transition: transform 0.2s ease;
-    }
-    .dice:hover {
-      color: var(--color-text-strong);
-      transform: rotate(90deg);
-    }
-    .name {
-      width: 100%;
-      padding: var(--space-2);
-      border: none;
-      border-bottom: 1px solid transparent;
-      background: none;
-      color: var(--color-text-strong);
-      font-size: var(--text-xl, 20px);
-      font-weight: 600;
-      text-align: center;
-      outline: none;
-    }
-    .name:hover,
-    .name:focus {
-      border-bottom-color: var(--color-border-strong);
-    }
-    .link {
-      border: none;
-      background: none;
-      color: var(--color-accent);
-      font-size: var(--text-sm);
-      cursor: pointer;
-    }
-    .parts {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: var(--space-3) var(--space-5);
-      margin-bottom: var(--space-6);
-      padding: var(--space-5);
-      border-radius: var(--radius-md);
+      border-radius: var(--radius-lg);
       background: var(--color-background);
-    }
-    .part {
-      display: flex;
-      align-items: center;
-      gap: var(--space-2);
-    }
-    .part-label {
-      flex: 1;
-      color: var(--color-text);
-      font-size: var(--text-sm);
-      text-align: center;
-    }
-    .step {
-      display: grid;
-      place-items: center;
-      width: 26px;
-      height: 26px;
-      border: 1px solid var(--color-border);
-      border-radius: 50%;
-      background: var(--color-surface);
-      color: var(--color-text-muted);
       cursor: pointer;
     }
-    .step:hover {
+    .face:hover {
+      border-color: var(--color-border-strong);
+    }
+    .pencil {
+      position: absolute;
+      inset-inline-end: var(--space-3);
+      bottom: var(--space-3);
+      color: var(--color-text-subtle);
+    }
+    .face:hover .pencil {
       color: var(--color-text-strong);
     }
-    .swatches {
+    .fields {
       display: flex;
-      grid-column: 1 / -1;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: var(--space-3);
-      margin-top: var(--space-2);
+      flex: 1;
+      flex-direction: column;
+      gap: var(--space-5);
+      min-width: 0;
     }
-    .swatch {
-      width: 22px;
-      height: 22px;
-      border: 2px solid transparent;
-      border-radius: 50%;
-      cursor: pointer;
+    .fields app-select-menu {
+      width: 100%;
     }
-    .swatch[aria-checked='true'] {
-      border-color: var(--color-text-strong);
-      box-shadow: 0 0 0 2px var(--color-surface-raised) inset;
+    .personality {
+      flex: 1;
     }
-    .field + .field {
-      margin-top: var(--space-5);
+    .section-title {
+      color: var(--color-text-strong);
+      font-size: var(--text-base);
+      font-weight: 600;
     }
     .soul {
+      flex: 1;
+      min-height: 180px;
+      margin-top: var(--space-3);
       line-height: 1.5;
       resize: vertical;
+    }
+    /* Deleting stays apart from what the dialog is for. */
+    .remove {
+      border-color: transparent;
+      background: none;
+      color: var(--color-danger);
     }
     .spacer {
       flex: 1;
@@ -303,9 +223,6 @@ export class BotEditorDialog {
   private readonly i18n = inject(I18nStore);
   private readonly confirmations = inject(ConfirmationStore);
 
-  protected readonly parts = BOT_PARTS;
-  protected readonly colors = BOT_COLORS;
-  protected readonly randomFace = randomFace;
   /** The bot being changed; none for a new one. */
   protected readonly editing = computed(() =>
     this.store.find(this.selection.botIdForEditing() ?? ''),
@@ -319,10 +236,10 @@ export class BotEditorDialog {
   );
   protected readonly soul = signal('');
   protected readonly saving = signal(false);
-  protected readonly tabs = TABS;
+  protected readonly tabs = computed(() =>
+    this.editing() ? [...DRAFT_TABS, ...HISTORY_TABS] : DRAFT_TABS,
+  );
   protected readonly tab = signal<Tab>('profile');
-  /** Whether the parts of the face show, to choose them one by one. */
-  protected readonly customizing = signal(false);
 
   protected readonly agentOptions = computed<SelectMenuOption<string>[]>(() =>
     this.agents.installed().map((agent) => ({ value: agent.identifier, label: agent.displayName })),
@@ -333,16 +250,6 @@ export class BotEditorDialog {
     if (bot) {
       void this.store.soul(bot.id).then((soul) => this.soul.set(soul));
     }
-  }
-
-  /** Shows the next or the previous choice of a part. */
-  protected cycle(key: keyof BotFace, choices: readonly string[], step: 1 | -1): void {
-    const position = choices.indexOf(this.face()[key]);
-    this.choose(key, choices[(position + step + choices.length) % choices.length]);
-  }
-
-  protected choose(key: keyof BotFace, choice: string): void {
-    this.face.update((face) => ({ ...face, [key]: choice }));
   }
 
   protected async save(): Promise<void> {

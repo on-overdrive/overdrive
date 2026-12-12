@@ -20,9 +20,17 @@ describe('bot faces', () => {
     expect(faceOf(undefined, 'Atlas')).toEqual(generated);
   });
 
+  it('moves as before until a motion is chosen, and keeps the chosen one', () => {
+    expect(faceOf({ motion: '' }, 'Atlas').motion).toBe('look');
+    expect(faceOf({ motion: 'moonwalk' }, 'Atlas').motion).toBe('look');
+    expect(faceOf({ motion: 'none' }, 'Atlas').motion).toBe('none');
+  });
+
   it('draws every part among its choices', () => {
     const face = randomFace(() => 0.999);
     expect(face.eyes).toBe(BOT_EYES[BOT_EYES.length - 1]);
+    // A bot drawn by chance moves: staying still is for the user to choose.
+    expect(face.motion).toBe('dance');
   });
 });
 

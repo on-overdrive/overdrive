@@ -26,8 +26,24 @@ export const BOT_COLORS = [
   '#cbd5e1',
 ] as const;
 
+/** How a bot moves while it works, the first being how it did before the choice. */
+export const BOT_MOTIONS = [
+  { value: 'look', label: 'Looks around' },
+  { value: 'type', label: 'Types on a laptop' },
+  { value: 'think', label: 'Thinks' },
+  { value: 'gear', label: 'Turns a gear' },
+  { value: 'hop', label: 'Hops' },
+  { value: 'dance', label: 'Dances' },
+  { value: 'none', label: 'Stays still' },
+] as const;
+export type BotMotion = (typeof BOT_MOTIONS)[number]['value'];
+
+const MOTION_VALUES: readonly BotMotion[] = BOT_MOTIONS.map((motion) => motion.value);
+/** The motions a face drawn by chance takes: a still one is a choice. */
+const LIVELY_MOTIONS = MOTION_VALUES.filter((motion) => motion !== 'none');
+
 /** A face with every part chosen. */
-export type BotFace = Required<Avatar>;
+export type BotFace = Required<Avatar> & { motion: BotMotion };
 
 /** What a bot is doing, which its face shows. */
 export type BotMood = 'idle' | 'working' | 'waiting' | 'sleeping' | 'error';
@@ -61,6 +77,7 @@ export function generatedFace(name: string): BotFace {
     mouth: pick(BOT_MOUTHS, hash, 3),
     accessory: pick(BOT_ACCESSORIES, hash, 4),
     color: pick(BOT_COLORS, hash, 5),
+    motion: MOTION_VALUES[0],
   };
 }
 
@@ -73,6 +90,7 @@ export function randomFace(random: () => number = Math.random): BotFace {
     mouth: draw(BOT_MOUTHS),
     accessory: draw(BOT_ACCESSORIES),
     color: draw(BOT_COLORS),
+    motion: draw(LIVELY_MOTIONS),
   };
 }
 
@@ -94,6 +112,7 @@ export function faceOf(avatar: Partial<Avatar> | undefined, name: string): BotFa
       generated.accessory as (typeof BOT_ACCESSORIES)[number],
     ),
     color: /^#[0-9a-f]{6}$/i.test(avatar?.color ?? '') ? avatar!.color! : generated.color,
+    motion: known(avatar?.motion, MOTION_VALUES, generated.motion),
   };
 }
 

@@ -129,7 +129,7 @@ func TestCreateWritesTheFolderAndRegistersIt(t *testing.T) {
 	service, _, workspaces, _ := newTestService(t)
 	bot, err := service.Create(Draft{
 		Name: " Atlas ", ProviderIdentifier: "claude-code", Soul: "# Atlas\nCalm and thorough.",
-		Avatar: Avatar{Shape: "drop", Eyes: "visor", Color: "teal"},
+		Avatar: Avatar{Shape: "drop", Eyes: "visor", Color: "teal", Motion: "dance"},
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -145,7 +145,7 @@ func TestCreateWritesTheFolderAndRegistersIt(t *testing.T) {
 		t.Fatalf("memory folder: %v", err)
 	}
 	listed, err := service.List()
-	if err != nil || len(listed) != 1 || listed[0].Avatar.Eyes != "visor" || listed[0].TaskID != bot.TaskID {
+	if err != nil || len(listed) != 1 || listed[0].Avatar.Eyes != "visor" || listed[0].Avatar.Motion != "dance" || listed[0].TaskID != bot.TaskID {
 		t.Fatalf("listed = %+v, %v", listed, err)
 	}
 	if _, err := service.Create(Draft{Name: "atlas", ProviderIdentifier: "codex"}); err == nil {
