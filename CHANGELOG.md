@@ -23,6 +23,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   it. Permissions and questions stay yours to answer. From the command line:
   `overdrive task agents`, `read`, `wait`, `send` and `interrupt`, and
   `overdrive worktree status`, `restore` and `delete`.
+- Bots have a temperament: cheerful, curious, grumpy, smug, shy, dreamy,
+  deadpan or zany. It shows in their lids, brows, gaze, posture and mouth,
+  whatever their parts, and in a gesture when the pointer reaches them. The
+  bots you have take one from their name; choose another in their appearance.
+  Their eyes are larger, they stand on feet, and there are uneven eyes and a
+  fang to choose from.
 
 ## [0.17.0] - 2026-12-12
 

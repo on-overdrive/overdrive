@@ -2,8 +2,17 @@ import type { Avatar } from '@backend/features/bots';
 
 /** The parts a bot's face is made of, each with its choices. */
 export const BOT_SHAPES = ['round', 'square', 'drop', 'hexagon', 'capsule'] as const;
-export const BOT_EYES = ['dots', 'ovals', 'visor', 'cyclops', 'glasses', 'sleepy'] as const;
-export const BOT_MOUTHS = ['smile', 'flat', 'open', 'grin', 'none'] as const;
+export const BOT_EYES = [
+  'dots',
+  'ovals',
+  'visor',
+  'cyclops',
+  'glasses',
+  'sleepy',
+  'uneven',
+] as const;
+export type BotEyes = (typeof BOT_EYES)[number];
+export const BOT_MOUTHS = ['smile', 'flat', 'open', 'grin', 'fang', 'none'] as const;
 export const BOT_ACCESSORIES = [
   'none',
   'antenna',
@@ -42,8 +51,29 @@ const MOTION_VALUES: readonly BotMotion[] = BOT_MOTIONS.map((motion) => motion.v
 /** The motions a face drawn by chance takes: a still one is a choice. */
 const LIVELY_MOTIONS = MOTION_VALUES.filter((motion) => motion !== 'none');
 
+/** The character of a bot, which its whole face shows whatever its parts. */
+export const BOT_TEMPERAMENTS = [
+  { value: 'cheerful', label: 'Cheerful' },
+  { value: 'curious', label: 'Curious' },
+  { value: 'grumpy', label: 'Grumpy' },
+  { value: 'smug', label: 'Smug' },
+  { value: 'shy', label: 'Shy' },
+  { value: 'dreamy', label: 'Dreamy' },
+  { value: 'deadpan', label: 'Deadpan' },
+  { value: 'zany', label: 'Zany' },
+] as const;
+export type BotTemperament = (typeof BOT_TEMPERAMENTS)[number]['value'];
+
+const TEMPERAMENT_VALUES: readonly BotTemperament[] = BOT_TEMPERAMENTS.map(
+  (temperament) => temperament.value,
+);
+
 /** A face with every part chosen. */
-export type BotFace = Required<Avatar> & { motion: BotMotion };
+export type BotFace = Required<Avatar> & {
+  eyes: BotEyes;
+  motion: BotMotion;
+  temperament: BotTemperament;
+};
 
 /** What a bot is doing, which its face shows. */
 export type BotMood = 'idle' | 'working' | 'waiting' | 'sleeping' | 'error';
@@ -78,6 +108,7 @@ export function generatedFace(name: string): BotFace {
     accessory: pick(BOT_ACCESSORIES, hash, 4),
     color: pick(BOT_COLORS, hash, 5),
     motion: MOTION_VALUES[0],
+    temperament: pick(TEMPERAMENT_VALUES, hash, 6),
   };
 }
 
@@ -91,6 +122,7 @@ export function randomFace(random: () => number = Math.random): BotFace {
     accessory: draw(BOT_ACCESSORIES),
     color: draw(BOT_COLORS),
     motion: draw(LIVELY_MOTIONS),
+    temperament: draw(TEMPERAMENT_VALUES),
   };
 }
 
@@ -104,7 +136,7 @@ export function faceOf(avatar: Partial<Avatar> | undefined, name: string): BotFa
   ) => (choices.includes(value as T) ? (value as T) : fallback);
   return {
     shape: known(avatar?.shape, BOT_SHAPES, generated.shape as (typeof BOT_SHAPES)[number]),
-    eyes: known(avatar?.eyes, BOT_EYES, generated.eyes as (typeof BOT_EYES)[number]),
+    eyes: known(avatar?.eyes, BOT_EYES, generated.eyes),
     mouth: known(avatar?.mouth, BOT_MOUTHS, generated.mouth as (typeof BOT_MOUTHS)[number]),
     accessory: known(
       avatar?.accessory,
@@ -113,6 +145,7 @@ export function faceOf(avatar: Partial<Avatar> | undefined, name: string): BotFa
     ),
     color: /^#[0-9a-f]{6}$/i.test(avatar?.color ?? '') ? avatar!.color! : generated.color,
     motion: known(avatar?.motion, MOTION_VALUES, generated.motion),
+    temperament: known(avatar?.temperament, TEMPERAMENT_VALUES, generated.temperament),
   };
 }
 

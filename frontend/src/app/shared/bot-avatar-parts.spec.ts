@@ -32,6 +32,13 @@ describe('bot faces', () => {
     // A bot drawn by chance moves: staying still is for the user to choose.
     expect(face.motion).toBe('dance');
   });
+
+  it('gives a bot made before temperaments the one of its name, and keeps the chosen one', () => {
+    expect(faceOf({ temperament: '' }, 'Atlas').temperament).toBe(
+      generatedFace('Atlas').temperament,
+    );
+    expect(faceOf({ temperament: 'grumpy' }, 'Atlas').temperament).toBe('grumpy');
+  });
 });
 
 describe('inkFor', () => {

@@ -44,6 +44,11 @@ export interface Avatar {
      * Motion is how the bot moves while it works.
      */
     "motion": string;
+
+    /**
+     * Temperament is the character the whole face shows.
+     */
+    "temperament": string;
 }
 
 /**
