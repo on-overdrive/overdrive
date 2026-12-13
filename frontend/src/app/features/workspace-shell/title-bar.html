@@ -28,8 +28,8 @@
       }
     </span>
   }
-  <!-- The side panel shows the changes of a task: none without a project open. -->
-  @if (tasks.selectedTask()) {
+  <!-- The side panel shows the changes of a task: none without one, nor with a bot. -->
+  @if (sidePanel.available()) {
     <app-icon-button
       class="side-panel-toggle"
       icon="sidebar"

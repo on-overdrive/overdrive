@@ -2,7 +2,7 @@ import { Component, inject } from '@angular/core';
 import { Window } from '@wailsio/runtime';
 import { PullRequestBoardStore } from '@features/pull-request-board/pull-request-board-store';
 import { PanelsStore } from '@core/workspace/panels-store';
-import { TasksStore } from '@core/workspace/tasks-store';
+import { SidePanelVisibility } from '@core/workspace/side-panel-visibility';
 import { IconButton } from '@shared/icon-button';
 import { KeyboardHint } from '@shared/keyboard-hint';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
@@ -33,7 +33,7 @@ export class TitleBar {
   /** The window of Windows has no frame: the title bar draws its buttons. */
   protected readonly withWindowControls = inDesktopHost() && onWindows();
   protected readonly panels = inject(PanelsStore);
-  protected readonly tasks = inject(TasksStore);
+  protected readonly sidePanel = inject(SidePanelVisibility);
   protected readonly pullRequests = inject(PullRequestBoardStore);
 
   /** Maximises or restores the window, as a double click on a native title bar does. */

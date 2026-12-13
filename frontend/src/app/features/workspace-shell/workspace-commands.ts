@@ -6,6 +6,7 @@ import { UpdateStore } from '@core/updates/update-store';
 import { PanelsStore } from '@core/workspace/panels-store';
 import { ProjectsStore } from '@core/workspace/projects-store';
 import { SelectionStore } from '@core/workspace/selection-store';
+import { SidePanelVisibility } from '@core/workspace/side-panel-visibility';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { LayoutsStore } from '@features/layout/layouts-store';
 import { ProjectRunStore } from '@features/project-run/project-run-store';
@@ -23,6 +24,7 @@ export class WorkspaceCommands {
   private readonly tasks = inject(TasksStore);
   private readonly projects = inject(ProjectsStore);
   private readonly selection = inject(SelectionStore);
+  private readonly sidePanel = inject(SidePanelVisibility);
   private readonly layouts = inject(LayoutsStore);
   private readonly themeStore = inject(ThemeStore);
   private readonly actions = inject(WorkspaceActions);
@@ -54,6 +56,7 @@ export class WorkspaceCommands {
 
   register(): void {
     const hasTask = () => this.tasks.selectedTask() !== undefined;
+    const hasSidePanel = () => this.sidePanel.available();
     const taskId = () => this.selection.taskId();
     const focusedPane = () => this.layouts.focusedPane()[taskId()] ?? '';
 
@@ -343,6 +346,7 @@ export class WorkspaceCommands {
         group: 'Panels',
         icon: 'diff',
         shortcut: 'Mod+B',
+        available: hasSidePanel,
         run: () => this.panels.toggleSidePanel(),
       },
       {
@@ -351,7 +355,7 @@ export class WorkspaceCommands {
         group: 'Panels',
         icon: 'diff',
         shortcut: 'Mod+Shift+G',
-        available: hasTask,
+        available: hasSidePanel,
         run: () => this.panels.showSidePanel('changes'),
       },
       {
@@ -359,7 +363,7 @@ export class WorkspaceCommands {
         title: 'Commit the staged changes',
         group: 'Panels',
         icon: 'check',
-        available: hasTask,
+        available: hasSidePanel,
         run: () => this.panels.showSidePanel('commit'),
       },
       {
@@ -367,7 +371,7 @@ export class WorkspaceCommands {
         title: 'Show the git graph',
         group: 'Panels',
         icon: 'branch',
-        available: hasTask,
+        available: hasSidePanel,
         run: () => this.panels.showSidePanel('graph'),
       },
       {
@@ -375,7 +379,7 @@ export class WorkspaceCommands {
         title: 'Show the agent sessions',
         group: 'Panels',
         icon: 'history',
-        available: hasTask,
+        available: hasSidePanel,
         run: () => this.panels.showSidePanel('sessions'),
       },
     );

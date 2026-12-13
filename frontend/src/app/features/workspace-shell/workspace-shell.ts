@@ -3,8 +3,8 @@ import { NotificationSounds } from '@core/notifications/notification-sounds';
 import { AttentionReporter } from '@core/workspace/attention-reporter';
 import { COMPACT_SIDEBAR_WIDTH, PanelsStore } from '@core/workspace/panels-store';
 import { SelectionStore } from '@core/workspace/selection-store';
+import { SidePanelVisibility } from '@core/workspace/side-panel-visibility';
 import { FetchStore } from '@core/workspace/fetch-store';
-import { TasksStore } from '@core/workspace/tasks-store';
 import { WindowChrome } from '@core/runtime/window-chrome';
 import { ThemeLoader } from '@core/theme/theme-loader';
 import { PluginHost } from '@core/plugins/plugin-host';
@@ -86,7 +86,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
   templateUrl: './workspace-shell.html',
   styleUrl: './workspace-shell.css',
   host: {
-    '[class.with-side-panel]': 'showSidePanel()',
+    '[class.with-side-panel]': 'sidePanel.shown()',
     '[class.with-scripts-panel]': 'globalRuns.open()',
     '[style.--sidebar-width.px]': 'sidebarWidth()',
     '[style.--side-panel-width.px]': 'panels.sidePanelWidth()',
@@ -100,7 +100,7 @@ export class WorkspaceShell {
   protected readonly projectRuns = inject(ProjectRunStore);
   protected readonly updates = inject(UpdateStore);
   protected readonly onboarding = inject(OnboardingStore);
-  private readonly tasks = inject(TasksStore);
+  protected readonly sidePanel = inject(SidePanelVisibility);
 
   constructor() {
     inject(ThemeLoader);
@@ -124,14 +124,5 @@ export class WorkspaceShell {
 
   protected sidebarWidth(): number {
     return this.panels.sidebarCompact() ? COMPACT_SIDEBAR_WIDTH : this.panels.sidebarWidth();
-  }
-
-  protected showSidePanel(): boolean {
-    return (
-      this.panels.sidePanelOpen() &&
-      !this.panels.boardOpen() &&
-      !this.panels.reviewOpen() &&
-      this.tasks.selectedTask() !== undefined
-    );
   }
 }
