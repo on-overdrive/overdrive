@@ -110,8 +110,8 @@ export interface Draft {
 }
 
 /**
- * Reaction is what a bot does when an event happens: a new conversation
- * that starts from its prompt.
+ * Reaction is what a bot does when an event happens: its prompt
+ * continues the conversation of the last time, or opens one.
  */
 export interface Reaction {
     "event": string;
