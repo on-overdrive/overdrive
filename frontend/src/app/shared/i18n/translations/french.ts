@@ -264,7 +264,7 @@ export const FRENCH: Record<string, string> = {
   'Lets the agent write in another directory.': 'Permet à l’agent d’écrire dans un autre dossier.',
   Letters: 'Lettres',
   Light: 'Clair',
-  'Light, dark and themes.': 'Clair, sombre et thèmes.',
+  'Light, dark, themes and task cards.': 'Clair, sombre, thèmes et cartes des tâches.',
   'Limit reached around {time}, in {duration}': 'Limite atteinte vers {time}, dans {duration}',
   'Loading…': 'Chargement…',
   'Loads MCP servers from a JSON file.': 'Charge des serveurs MCP depuis un fichier JSON.',
@@ -1555,4 +1555,32 @@ export const FRENCH: Record<string, string> = {
   'Expand all folders': 'Déplier tous les dossiers',
   'Task finished': 'Tâche terminée',
   Bot: 'Bot',
+  'Task cards': 'Cartes des tâches',
+  'Branch or project folder': 'Branche ou dossier du projet',
+  'Under the title of the task.': 'Sous le titre de la tâche.',
+  'Agent name': 'Nom de l’agent',
+  'The agent of the task, such as Claude Code.': 'L’agent de la tâche, comme Claude Code.',
+  'Pull request and builds': 'Pull request et builds',
+  'The number of the pull request and how its checks go.':
+    'Le numéro de la pull request et l’état de ses vérifications.',
+  'Linked projects': 'Projets liés',
+  'When other projects work on the same branch.':
+    'Quand d’autres projets travaillent sur la même branche.',
+  'Prompt cache': 'Cache de prompt',
+  'The minutes left to write to Claude Code before its cache expires.':
+    'Les minutes qui restent pour écrire à Claude Code avant l’expiration de son cache.',
+  'Running project': 'Projet lancé',
+  'While the project runs in the workspace of the task.':
+    'Pendant que le projet tourne dans l’espace de travail de la tâche.',
+  'How many subagents are at work.': 'Combien de sous-agents sont au travail.',
+  'How many commands the agents run in the background.':
+    'Combien de commandes les agents exécutent en arrière-plan.',
+  'Agent status': 'Statut de l’agent',
+  'Working, waiting for you, finished, failed or idle.':
+    'Au travail, en attente de votre réponse, terminé, en échec ou inactif.',
+  'Status of every agent': 'Statut de chaque agent',
+  'With several agents open, how many are in each status. Otherwise, only the most urgent status shows.':
+    'Avec plusieurs agents ouverts, combien sont dans chaque statut. Sinon, seul le statut le plus urgent s’affiche.',
+  '{count} agents: {status}': '{count} agents : {status}',
+  Preview: 'Aperçu',
 };

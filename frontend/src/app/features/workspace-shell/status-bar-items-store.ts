@@ -1,4 +1,5 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable } from '@angular/core';
+import { HiddenItemsStore } from '@core/workspace/hidden-items-store';
 
 const HIDDEN_STORAGE_KEY = 'overdrive.status-bar.hidden';
 
@@ -20,43 +21,11 @@ export type StatusBarItem = (typeof STATUS_BAR_ITEMS)[number]['identifier'];
 
 /** Which items of the status bar the user hid, kept on this computer. */
 @Injectable({ providedIn: 'root' })
-export class StatusBarItemsStore {
-  readonly hidden = signal<ReadonlySet<StatusBarItem>>(readHidden());
-
-  isShown(item: StatusBarItem): boolean {
-    return !this.hidden().has(item);
-  }
-
-  toggle(item: StatusBarItem): void {
-    const hidden = new Set(this.hidden());
-    if (!hidden.delete(item)) {
-      hidden.add(item);
-    }
-    this.setHidden(hidden);
-  }
-
-  showAll(): void {
-    this.setHidden(new Set());
-  }
-
-  private setHidden(hidden: ReadonlySet<StatusBarItem>): void {
-    this.hidden.set(hidden);
-    try {
-      localStorage.setItem(HIDDEN_STORAGE_KEY, JSON.stringify([...hidden]));
-    } catch {
-      // Without storage, the choice lasts until the window closes.
-    }
-  }
-}
-
-function readHidden(): ReadonlySet<StatusBarItem> {
-  try {
-    const stored: unknown = JSON.parse(localStorage.getItem(HIDDEN_STORAGE_KEY) ?? '[]');
-    const identifiers = STATUS_BAR_ITEMS.map((item) => item.identifier);
-    return new Set(
-      Array.isArray(stored) ? identifiers.filter((identifier) => stored.includes(identifier)) : [],
+export class StatusBarItemsStore extends HiddenItemsStore<StatusBarItem> {
+  constructor() {
+    super(
+      HIDDEN_STORAGE_KEY,
+      STATUS_BAR_ITEMS.map((item) => item.identifier),
     );
-  } catch {
-    return new Set();
   }
 }

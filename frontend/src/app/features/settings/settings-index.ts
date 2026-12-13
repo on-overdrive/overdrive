@@ -1,3 +1,4 @@
+import { TASK_CARD_ITEMS } from '@features/tasks/task-card-items-store';
 import type { SettingsSection } from './settings-sections';
 
 /** A setting the search can find. */
@@ -43,7 +44,11 @@ export const SETTINGS_INDEX: Partial<Record<SettingsSection, IndexedSetting[]>> 
       hint: 'A release gets time to prove itself before it is offered.',
     },
   ],
-  appearance: [{ label: 'Themes' }],
+  appearance: [
+    { label: 'Themes' },
+    { label: 'Task cards' },
+    ...TASK_CARD_ITEMS.map(({ label, hint }) => ({ label, hint })),
+  ],
   notifications: [
     { label: 'Notifications', hint: 'Turns them all on or off; choose them one by one below.' },
     { label: 'Notify me of' },

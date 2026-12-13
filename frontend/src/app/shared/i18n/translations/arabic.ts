@@ -254,7 +254,7 @@ export const ARABIC: Record<string, string> = {
   'Lets the agent write in another directory.': 'يسمح للوكيل بالكتابة في مجلد آخر.',
   Letters: 'الحروف',
   Light: 'فاتح',
-  'Light, dark and themes.': 'فاتح وداكن وسمات.',
+  'Light, dark, themes and task cards.': 'فاتح وداكن وسمات وبطاقات المهام.',
   'Limit reached around {time}, in {duration}': 'يُبلغ الحد نحو {time}، خلال {duration}',
   'Loading…': 'جارٍ التحميل…',
   'Loads MCP servers from a JSON file.': 'يحمّل خوادم MCP من ملف JSON.',
@@ -1403,4 +1403,30 @@ export const ARABIC: Record<string, string> = {
   'Expand all folders': 'توسيع كل المجلدات',
   'Task finished': 'انتهت المهمة',
   Bot: 'روبوت',
+  'Task cards': 'بطاقات المهام',
+  'Branch or project folder': 'الفرع أو مجلد المشروع',
+  'Under the title of the task.': 'تحت عنوان المهمة.',
+  'Agent name': 'اسم الوكيل',
+  'The agent of the task, such as Claude Code.': 'وكيل المهمة، مثل Claude Code.',
+  'Pull request and builds': 'طلب السحب وعمليات البناء',
+  'The number of the pull request and how its checks go.': 'رقم طلب السحب وحالة فحوصاته.',
+  'Linked projects': 'المشاريع المرتبطة',
+  'When other projects work on the same branch.': 'عندما تعمل مشاريع أخرى على الفرع نفسه.',
+  'Prompt cache': 'ذاكرة الموجّه المؤقتة',
+  'The minutes left to write to Claude Code before its cache expires.':
+    'الدقائق المتبقية للكتابة إلى Claude Code قبل انتهاء ذاكرته المؤقتة.',
+  'Running project': 'المشروع قيد التشغيل',
+  'While the project runs in the workspace of the task.':
+    'أثناء تشغيل المشروع في مساحة عمل المهمة.',
+  'How many subagents are at work.': 'عدد الوكلاء الفرعيين الذين يعملون.',
+  'How many commands the agents run in the background.':
+    'عدد الأوامر التي يشغّلها الوكلاء في الخلفية.',
+  'Agent status': 'حالة الوكيل',
+  'Working, waiting for you, finished, failed or idle.':
+    'يعمل، أو ينتظرك، أو انتهى، أو فشل، أو خامل.',
+  'Status of every agent': 'حالة كل وكيل',
+  'With several agents open, how many are in each status. Otherwise, only the most urgent status shows.':
+    'عند فتح عدة وكلاء، عددهم في كل حالة. وإلا تظهر الحالة الأكثر إلحاحًا فقط.',
+  '{count} agents: {status}': '{count} وكلاء: {status}',
+  Preview: 'معاينة',
 };

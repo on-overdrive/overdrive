@@ -44,7 +44,7 @@ export const SETTINGS_GROUPS: { label: string; sections: SectionDefinition[] }[]
         identifier: 'appearance',
         label: 'Appearance',
         icon: 'sun',
-        description: 'Light, dark and themes.',
+        description: 'Light, dark, themes and task cards.',
       },
       {
         identifier: 'notifications',

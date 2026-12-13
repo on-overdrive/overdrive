@@ -6,24 +6,14 @@ import { BranchGroupsStore } from '@core/workspace/branch-groups-store';
 import { BranchGroupBadge } from '@shared/branch-group-badge';
 import { ReviewsStore } from '@core/integrations/reviews-store';
 import { ReviewIndicator } from '@shared/review-indicator';
-import { StatusDot } from '@shared/status-dot';
-import { taskStatusLabel } from './task-status-label';
-import { PromptCacheIndicator } from './prompt-cache-indicator';
+import { TaskCardBadges } from './task-card-badges';
+import { TaskCardItemsStore } from './task-card-items-store';
 import { I18nStore } from '@shared/i18n/i18n-store';
-import { BackgroundShellsStore } from '@core/workspace/background-shells-store';
-import { BackgroundShellsBadge } from '@shared/background-shells-badge';
 
 /** The project folder itself in the sidebar, named after the branch it has checked out. */
 @Component({
   selector: 'app-main-workspace-item',
-  imports: [
-    Icon,
-    StatusDot,
-    BranchGroupBadge,
-    ReviewIndicator,
-    PromptCacheIndicator,
-    BackgroundShellsBadge,
-  ],
+  imports: [Icon, BranchGroupBadge, ReviewIndicator, TaskCardBadges],
   template: `
     <button type="button" [class.selected]="selected()" (click)="chosen.emit()">
       <app-icon [name]="project().gitRepository ? 'branch' : 'folder'" [size]="14" class="icon" />
@@ -32,7 +22,7 @@ import { BackgroundShellsBadge } from '@shared/background-shells-badge';
           <span class="title monospace">{{
             project().gitRepository ? task().branch || project().baseBranch : 'Folder'
           }}</span>
-          @if (group(); as group) {
+          @if (items.isShown('linkedProjects') && group(); as group) {
             <app-branch-group-badge
               [color]="groups.colorOf(group.branch)"
               [projectCount]="group.projectCount"
@@ -40,18 +30,18 @@ import { BackgroundShellsBadge } from '@shared/background-shells-badge';
             />
           }
         </span>
-        <span class="details-line">
-          <span class="details">{{ detail() }}</span>
-          <app-review-indicator [review]="reviews.reviewOf(task().id)" />
-        </span>
+        @if (detail() || items.isShown('review')) {
+          <span class="details-line">
+            @if (detail()) {
+              <span class="details">{{ detail() }}</span>
+            }
+            @if (items.isShown('review')) {
+              <app-review-indicator [review]="reviews.reviewOf(task().id)" />
+            }
+          </span>
+        }
       </span>
-      <app-prompt-cache-indicator [taskId]="task().id" />
-      @if (shells().length > 0) {
-        <app-background-shells-badge [shells]="shells()" />
-      }
-      @if (showsStatus()) {
-        <app-status-dot [status]="task().status" [label]="statusLabel()" />
-      }
+      <app-task-card-badges [task]="task()" [withStatus]="showsStatus()" />
     </button>
   `,
   styles: `
@@ -117,6 +107,7 @@ export class MainWorkspaceItem {
   readonly chosen = output<void>();
   private readonly agents = inject(AgentsStore);
   private readonly i18n = inject(I18nStore);
+  protected readonly items = inject(TaskCardItemsStore);
   protected readonly groups = inject(BranchGroupsStore);
   protected readonly reviews = inject(ReviewsStore);
   protected readonly group = computed(() => this.groups.linkedGroupOf(this.task()));
@@ -134,13 +125,14 @@ export class MainWorkspaceItem {
       !!this.task().providerIdentifier ||
       (!!this.task().status && this.task().status !== TaskStatus.TaskStatusIdle),
   );
-  protected readonly statusLabel = computed(() => taskStatusLabel(this.task().status));
-  private readonly backgroundShells = inject(BackgroundShellsStore);
-  protected readonly shells = computed(() => this.backgroundShells.ofTask(this.task().id));
   /** The branch is the title; the detail says it is the project folder itself. */
   protected readonly detail = computed(() => {
     const provider = this.task().providerIdentifier;
-    const folder = this.i18n.t('Project folder');
-    return provider ? `${folder} · ${this.agents.displayName(provider)}` : folder;
+    return [
+      this.items.isShown('branch') ? this.i18n.t('Project folder') : '',
+      provider && this.items.isShown('agent') ? this.agents.displayName(provider) : '',
+    ]
+      .filter((part) => part)
+      .join(' · ');
   });
 }
