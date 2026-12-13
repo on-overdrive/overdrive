@@ -1599,4 +1599,8 @@ export const FRENCH: Record<string, string> = {
   Tools: 'Outils',
   'The grid shows the last 12 months. Older commits and pull requests are counted from a year before Overdrive first read them.':
     'La grille montre les 12 derniers mois. Les commits et pull requests plus anciens sont comptés à partir d’un an avant leur première lecture par Overdrive.',
+  Worktree: 'Worktree',
+  'This worktree': 'Ce worktree',
+  'The current agent stops if it is running. The new one starts in the other worktree and is told where the changes are: those not committed stay in this one. It also reads the previous conversation, when available.':
+    'L’agent actuel s’arrête s’il est en cours. Le nouveau démarre dans l’autre worktree et apprend où sont les changements : ceux qui ne sont pas commités restent dans celui-ci. Il lit aussi la conversation précédente, si possible.',
 };

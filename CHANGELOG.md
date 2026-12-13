@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- A session can be transferred to an agent in another worktree of the project,
+  from the same dialog. The new agent is told where the previous one worked and
+  how to read its changes; those not committed stay in their worktree.
+
 ## [0.19.0] - 2026-12-13
 
 ### Added

@@ -63,6 +63,8 @@ func (fake *fakeWorktrees) ExcludeFromGit(_ context.Context, _ string, pattern s
 type fakeContexts struct {
 	saved    []domain.TaskContext
 	handoffs []HandoffRendering
+	// handoffFolders are the worktrees the handoffs were written in.
+	handoffFolders []string
 }
 
 func (fake *fakeContexts) Profile(string) (*domain.ContextProfile, error) { return nil, nil }
@@ -76,8 +78,9 @@ func (fake *fakeContexts) SaveTaskContext(taskContext domain.TaskContext) error 
 func (fake *fakeContexts) WriteContext(string, ContextRendering) (string, error) {
 	return "/context.md", nil
 }
-func (fake *fakeContexts) WriteHandoff(_ string, rendering HandoffRendering) (string, error) {
+func (fake *fakeContexts) WriteHandoff(worktreePath string, rendering HandoffRendering) (string, error) {
 	fake.handoffs = append(fake.handoffs, rendering)
+	fake.handoffFolders = append(fake.handoffFolders, worktreePath)
 	return "/handoff.md", nil
 }
 func (fake *fakeContexts) ContextDirectory() string { return ".overdrive" }

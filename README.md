@@ -64,8 +64,8 @@ review feedback.
 ### Out of tokens? Hand it to another agent
 
 See when you will reach the limits of your Claude plan at the current pace, and
-transfer the session to another agent, with your notes and the previous
-conversation.
+transfer the session to another agent, in the same worktree or another one, with
+your notes and the previous conversation.
 
 <img alt="The usage of a Claude plan climbs to 62%, and its projection reaches the limit" src="docs/assets/usage.gif" width="600">
 

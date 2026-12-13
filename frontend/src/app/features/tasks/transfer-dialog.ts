@@ -4,20 +4,34 @@ import { Service as TasksService } from '@backend/features/tasks';
 import { ToastStore } from '@core/notifications/toast-store';
 import { AgentsStore } from '@core/workspace/agents-store';
 import { SelectionStore } from '@core/workspace/selection-store';
+import { TasksStore } from '@core/workspace/tasks-store';
 import { LayoutsStore } from '@features/layout/layouts-store';
 import { TerminalStatesStore } from '@features/layout/terminal-states-store';
 import { DialogFrame } from '@shared/dialog-frame';
+import { I18nStore } from '@shared/i18n/i18n-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
+import { SelectMenu } from '@shared/select-menu';
 import { AgentPicker } from './agent-picker';
+import { transferDestinations } from './transfer-destinations';
 
-/** Hands the work of a session over to another agent. */
+/** Hands the work of a session over to another agent, in its worktree or another one. */
 @Component({
   selector: 'app-transfer-dialog',
-  imports: [TranslatePipe, DialogFrame, AgentPicker],
+  imports: [TranslatePipe, DialogFrame, AgentPicker, SelectMenu],
   template: `
     @if (session(); as session) {
       <app-dialog-frame [title]="'Transfer to another agent' | t" [width]="520" (closed)="close()">
         <app-agent-picker [providers]="providers()" [(value)]="providerIdentifier" />
+        @if (destinations().length > 1) {
+          <div class="field">
+            <span class="field-label">{{ 'Worktree' | t }}</span>
+            <app-select-menu
+              [label]="'Worktree' | t"
+              [options]="destinations()"
+              [(value)]="destinationId"
+            />
+          </div>
+        }
         <label>
           <span class="field-label">{{ 'What is left to do (optional)' | t }}</span>
           <textarea
@@ -29,8 +43,10 @@ import { AgentPicker } from './agent-picker';
         </label>
         <p class="field-hint">
           {{
-            'The current agent stops if it is running. The new one starts in a new tab and reads the changes and, when available, the previous conversation.'
-              | t
+            (elsewhere()
+              ? 'The current agent stops if it is running. The new one starts in the other worktree and is told where the changes are: those not committed stay in this one. It also reads the previous conversation, when available.'
+              : 'The current agent stops if it is running. The new one starts in a new tab and reads the changes and, when available, the previous conversation.'
+            ) | t
           }}
         </p>
         <ng-container dialog-footer>
@@ -48,10 +64,14 @@ import { AgentPicker } from './agent-picker';
     }
   `,
   styles: `
-    label {
+    label,
+    .field {
       display: flex;
       flex-direction: column;
       gap: var(--space-3);
+    }
+    app-select-menu {
+      width: 100%;
     }
     textarea {
       resize: vertical;
@@ -67,6 +87,8 @@ export class TransferDialog {
   private readonly terminalStates = inject(TerminalStatesStore);
   private readonly toasts = inject(ToastStore);
   private readonly agents = inject(AgentsStore);
+  private readonly tasks = inject(TasksStore);
+  private readonly i18n = inject(I18nStore);
 
   protected readonly session = this.selection.sessionForTransfer;
   /** The agents that can be told to take over. */
@@ -81,23 +103,34 @@ export class TransferDialog {
           provider.installed && provider.identifier !== this.session()?.providerIdentifier,
       )?.identifier ?? '',
   );
+  protected readonly destinations = computed(() =>
+    transferDestinations(this.tasks.tasks(), this.session()?.taskId ?? '', {
+      current: this.i18n.t('This worktree'),
+      projectFolder: this.i18n.t('Project folder'),
+    }),
+  );
+  /** The task whose worktree the new agent works in, that of the session at first. */
+  protected readonly destinationId = linkedSignal(() => this.session()?.taskId ?? '');
+  protected readonly elsewhere = computed(() => this.destinationId() !== this.session()?.taskId);
   protected readonly notes = signal('');
   protected readonly transferring = signal(false);
 
   protected async transfer(session: AgentSession): Promise<void> {
     this.transferring.set(true);
     const provider = this.providerIdentifier();
+    const destinationId = this.destinationId();
     let terminalId = '';
     try {
-      this.selection.select(session.taskId);
+      this.selection.select(destinationId);
       terminalId = await this.layouts.openAgentTab(
-        session.taskId,
+        destinationId,
         this.agents.displayName(provider),
         provider,
       );
       await TasksService.Transfer({
         taskId: session.taskId,
         sessionId: session.id,
+        destinationTaskId: destinationId,
         terminalId,
         providerIdentifier: provider,
         notes: this.notes(),
@@ -108,8 +141,9 @@ export class TransferDialog {
     } catch (error) {
       // The tab opened for the new agent would stay empty.
       if (terminalId) {
-        this.layouts.close(session.taskId, terminalId);
+        this.layouts.close(destinationId, terminalId);
       }
+      this.selection.select(session.taskId);
       this.toasts.showFailure(error);
     } finally {
       this.transferring.set(false);

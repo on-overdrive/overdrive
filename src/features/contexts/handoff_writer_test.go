@@ -17,6 +17,8 @@ func TestRenderHandoff(t *testing.T) {
 		{"transcript", HandoffRequest{Transcript: "/session.jsonl"}, "`/session.jsonl`", "## What to do next"},
 		{"without transcript", HandoffRequest{}, "git status", "## Previous conversation"},
 		{"continuation", HandoffRequest{Continuation: true}, "new session", "another agent"},
+		{"another worktree", HandoffRequest{PreviousWorktree: "/shop/cart", PreviousBranch: "feature/cart"}, "`/shop/cart`, on the branch `feature/cart`", "changes are in this folder"},
+		{"another worktree without branch", HandoffRequest{PreviousWorktree: "/shop/cart"}, "`/shop/cart`. Its changes", "on the branch"},
 		{"digest", HandoffRequest{Digest: "**User:** fix it", Transcript: "/session.jsonl"}, "**User:** fix it", "read its end first"},
 	}
 	for _, test := range tests {

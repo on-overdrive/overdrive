@@ -199,7 +199,14 @@ export interface TransferRequest {
     "sessionId": string;
 
     /**
-     * TerminalID is the agent terminal the new agent runs in.
+     * DestinationTaskID is the task whose worktree the new agent works in,
+     * of the same project; empty for the task of the session.
+     */
+    "destinationTaskId": string;
+
+    /**
+     * TerminalID is the agent terminal the new agent runs in, one of the
+     * destination.
      */
     "terminalId": string;
     "providerIdentifier": string;

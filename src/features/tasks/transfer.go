@@ -14,7 +14,11 @@ const transferStopTimeout = 10 * time.Second
 type TransferRequest struct {
 	TaskID    string `json:"taskId"`
 	SessionID string `json:"sessionId"`
-	// TerminalID is the agent terminal the new agent runs in.
+	// DestinationTaskID is the task whose worktree the new agent works in,
+	// of the same project; empty for the task of the session.
+	DestinationTaskID string `json:"destinationTaskId"`
+	// TerminalID is the agent terminal the new agent runs in, one of the
+	// destination.
 	TerminalID         string `json:"terminalId"`
 	ProviderIdentifier string `json:"providerIdentifier"`
 	// Notes tell the new agent what is left to do.
@@ -23,7 +27,8 @@ type TransferRequest struct {
 
 // Transfer starts another agent on the work of a session. The agent of that
 // session stops first, so two agents never change the same files; its session
-// can still be resumed.
+// can still be resumed. In another worktree, the new agent is told where the
+// changes of the previous one are: they stay there.
 func (orchestrator *Orchestrator) Transfer(request TransferRequest) error {
 	session, err := orchestrator.sessionToResume(request.TaskID, "", request.SessionID)
 	if err != nil {
@@ -33,24 +38,33 @@ func (orchestrator *Orchestrator) Transfer(request TransferRequest) error {
 	if !launcher.SupportsPrompt(request.ProviderIdentifier) {
 		return failures.New(failures.KindInvalidInput, "this agent cannot be given a first instruction")
 	}
+	destinationID := request.DestinationTaskID
+	if destinationID == "" {
+		destinationID = request.TaskID
+	}
 	terminals := orchestrator.dependencies.Terminals
-	if !domain.IsAgentTerminal(request.TaskID, request.TerminalID) || terminals.IsRunning(request.TerminalID) {
+	if !domain.IsAgentTerminal(destinationID, request.TerminalID) || terminals.IsRunning(request.TerminalID) {
 		return failures.New(failures.KindInvalidInput, "the new agent needs a free agent terminal of its task")
 	}
 	task, err := orchestrator.dependencies.Repository.Find(request.TaskID)
 	if err != nil {
 		return err
 	}
-	if task.WorktreePath == "" {
-		return failures.New(failures.KindConflict, "the worktree of the task is not ready")
+	destination, err := orchestrator.transferDestination(task, destinationID)
+	if err != nil {
+		return err
 	}
 
-	path, err := orchestrator.dependencies.Contexts.WriteHandoff(task.WorktreePath, HandoffRendering{
+	rendering := HandoffRendering{
 		TaskTitle:     task.Title,
 		PreviousAgent: session.ProviderIdentifier,
 		Transcript:    launcher.Transcript(session.ProviderIdentifier, session.ProviderSessionIdentifier),
 		Notes:         request.Notes,
-	})
+	}
+	if destination.ID != task.ID {
+		rendering.PreviousWorktree, rendering.PreviousBranch = task.WorktreePath, task.Branch
+	}
+	path, err := orchestrator.dependencies.Contexts.WriteHandoff(destination.WorktreePath, rendering)
 	if err != nil {
 		return err
 	}
@@ -60,11 +74,38 @@ func (orchestrator *Orchestrator) Transfer(request TransferRequest) error {
 		}
 	}
 	return orchestrator.StartAgent(AgentStartRequest{
-		TaskID:             request.TaskID,
+		TaskID:             destination.ID,
 		TerminalID:         request.TerminalID,
 		ProviderIdentifier: request.ProviderIdentifier,
 		Prompt:             "Take over this task from another agent: read " + path + " first.",
 	})
+}
+
+// transferDestination returns the task whose worktree the new agent works in,
+// once sure that it can.
+func (orchestrator *Orchestrator) transferDestination(source domain.Task, destinationID string) (domain.Task, error) {
+	destination := source
+	if destinationID != source.ID {
+		found, err := orchestrator.dependencies.Repository.Find(destinationID)
+		if err != nil {
+			return domain.Task{}, err
+		}
+		if found.ProjectID != source.ProjectID {
+			return domain.Task{}, failures.New(failures.KindInvalidInput, "a session can only go to a worktree of the same project")
+		}
+		destination = found
+	}
+	if destination.WorktreePath == "" {
+		return domain.Task{}, failures.New(failures.KindConflict, "the worktree of the task is not ready")
+	}
+	missing, err := orchestrator.WorktreeMissing(destination.ID)
+	if err != nil {
+		return domain.Task{}, err
+	}
+	if missing {
+		return domain.Task{}, failures.New(failures.KindConflict, "the worktree of the task is missing: restore it first")
+	}
+	return destination, nil
 }
 
 // stopAndWait closes a terminal and waits for its process to end.

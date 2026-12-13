@@ -118,6 +118,10 @@ type HandoffRendering struct {
 	Notes      string
 	// Digest is the end of the previous conversation, empty for none.
 	Digest string
+	// PreviousWorktree and PreviousBranch tell where the previous agent
+	// worked, when it was in another worktree; empty otherwise.
+	PreviousWorktree string
+	PreviousBranch   string
 	// Continuation tells that the same agent goes on in a new session,
 	// rather than another agent taking over.
 	Continuation bool

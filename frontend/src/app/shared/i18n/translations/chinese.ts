@@ -1422,4 +1422,8 @@ export const CHINESE: Record<string, string> = {
   Tools: '工具',
   'The grid shows the last 12 months. Older commits and pull requests are counted from a year before Overdrive first read them.':
     '网格显示最近 12 个月。更早的提交和拉取请求从 Overdrive 首次读取前一年开始计入。',
+  Worktree: '工作树',
+  'This worktree': '当前工作树',
+  'The current agent stops if it is running. The new one starts in the other worktree and is told where the changes are: those not committed stay in this one. It also reads the previous conversation, when available.':
+    '当前智能体如在运行将被停止。新智能体在另一个工作树中启动，并会得知改动所在位置：未提交的改动留在当前工作树中。如有之前的对话，它也会读取。',
 };

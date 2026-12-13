@@ -1445,4 +1445,8 @@ export const ARABIC: Record<string, string> = {
   Tools: 'الأدوات',
   'The grid shows the last 12 months. Older commits and pull requests are counted from a year before Overdrive first read them.':
     'تعرض الشبكة آخر 12 شهرًا. تُحتسب الإيداعات وطلبات السحب الأقدم ابتداءً من سنة قبل أول قراءة لها من Overdrive.',
+  Worktree: 'شجرة العمل',
+  'This worktree': 'شجرة العمل هذه',
+  'The current agent stops if it is running. The new one starts in the other worktree and is told where the changes are: those not committed stay in this one. It also reads the previous conversation, when available.':
+    'يتوقف الوكيل الحالي إن كان يعمل. يبدأ الوكيل الجديد في شجرة العمل الأخرى ويُخبَر بمكان التغييرات: ما لم يُودَع منها يبقى في هذه. ويقرأ أيضًا المحادثة السابقة إن وُجدت.',
 };
