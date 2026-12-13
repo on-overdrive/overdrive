@@ -74,6 +74,14 @@ const ROLE_LABELS: Record<string, string> = {
       (pressed)="splitRight.emit()"
     />
     <app-icon-button icon="splitDown" label="Split down" [size]="14" (pressed)="splitDown.emit()" />
+    @if (split()) {
+      <app-icon-button
+        [icon]="fullScreen() ? 'leaveFullScreen' : 'fullScreen'"
+        [label]="fullScreen() ? 'Leave full screen' : 'Full screen'"
+        [size]="14"
+        (pressed)="fullScreenToggled.emit()"
+      />
+    }
     @if (closable()) {
       <app-icon-button icon="close" label="Close the pane" [size]="14" (pressed)="closed.emit()" />
     }
@@ -116,6 +124,9 @@ export class PaneHeader {
   /** The provider of the agent, for its icon. */
   readonly provider = input('');
   readonly closable = input(true);
+  /** Whether the tab shows several panes, so one can cover the others. */
+  readonly split = input(false);
+  readonly fullScreen = input(false);
   /** Whether the work of this pane's agent can go to another one. */
   readonly transferable = input(false);
   /** Whether the project of the workspace can run from here. */
@@ -128,6 +139,7 @@ export class PaneHeader {
   readonly splitRight = output<void>();
   readonly splitDown = output<void>();
   readonly closed = output<void>();
+  readonly fullScreenToggled = output<void>();
   readonly transferred = output<void>();
   readonly ran = output<void>();
   readonly runStopped = output<void>();

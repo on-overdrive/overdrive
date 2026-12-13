@@ -26,6 +26,20 @@
   display: block;
 }
 
+/* Over the other panes of the tab, which keep their place and their size. The
+   distances are the padding of the layout. */
+:host(.full-screen) {
+  position: absolute;
+  inset: 0 var(--space-3) var(--space-3);
+  z-index: 10;
+  width: auto;
+  height: auto;
+}
+
+:host(.full-screen) .focus-mark {
+  display: none;
+}
+
 .body {
   position: relative;
   flex: 1;

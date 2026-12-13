@@ -21,6 +21,9 @@
   [now]="promptCaches.now()"
   (splitRight)="split('right')"
   (splitDown)="split('down')"
+  [split]="inSplit()"
+  [fullScreen]="fullScreen()"
+  (fullScreenToggled)="layouts.toggleFullScreen(task().id, paneId())"
   (closed)="close()"
 />
 <div class="body">

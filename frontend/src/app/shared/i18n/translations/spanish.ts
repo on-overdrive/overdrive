@@ -1485,4 +1485,6 @@ export const SPANISH: Record<string, string> = {
     'El agente actual se detiene si está en marcha. El nuevo empieza en el otro worktree y sabe dónde están los cambios: los que no tienen commit se quedan en este. También lee la conversación anterior, si es posible.',
   'A subagent sent its report': 'Un subagente envió su informe',
   'Another agent sent a message': 'Otro agente envió un mensaje',
+  'Full screen': 'Pantalla completa',
+  'Leave full screen': 'Salir de pantalla completa',
 };

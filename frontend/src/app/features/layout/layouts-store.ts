@@ -38,6 +38,8 @@ export class LayoutsStore {
   readonly focusedPane = signal<Record<string, string>>({});
   /** The pane the user last asked to see; the count makes asking twice react again. */
   readonly revealed = signal<{ paneId: string; count: number } | undefined>(undefined);
+  /** The panes covering the others of their tab, at most one for each tab. */
+  private readonly fullScreenPanes = signal<ReadonlySet<string>>(new Set());
   private readonly saveTimers = new Map<string, ReturnType<typeof setTimeout>>();
 
   constructor() {
@@ -95,7 +97,7 @@ export class LayoutsStore {
     if (layout) {
       const next = { ...layout, activeTabId: tabId };
       this.setLayout(taskId, next);
-      this.focus(taskId, activePanes(next)[0]?.paneId ?? '');
+      this.focus(taskId, this.fullScreenPane(taskId) || (activePanes(next)[0]?.paneId ?? ''));
     }
   }
 
@@ -210,6 +212,7 @@ export class LayoutsStore {
   movePane(taskId: string, paneId: string, targetPaneId: string, edge: DropEdge): void {
     const root = this.activeRoot(taskId);
     if (root) {
+      this.leaveFullScreen(taskId);
       this.updateActiveRoot(taskId, movePane(root, paneId, targetPaneId, edge));
       this.focus(taskId, paneId);
     }
@@ -224,6 +227,7 @@ export class LayoutsStore {
   ): void {
     const layout = this.layouts()[taskId];
     if (layout) {
+      this.leaveFullScreen(taskId);
       this.setLayout(taskId, mergeTab(layout, tabId, targetPaneId, edge));
     }
   }
@@ -239,12 +243,42 @@ export class LayoutsStore {
   movePaneToTab(taskId: string, paneId: string, targetTabId?: string): void {
     const layout = this.layouts()[taskId];
     if (layout) {
+      this.leaveFullScreen(taskId);
       this.setLayout(taskId, movePaneToTab(layout, paneId, targetTabId, crypto.randomUUID()));
       this.focus(taskId, paneId);
     }
   }
 
+  /** The pane covering the others of the tab on screen; empty for none. */
+  fullScreenPane(taskId: string): string {
+    const root = this.activeRoot(taskId);
+    const panes = root ? panesOf(root) : [];
+    const covering = panes.find((pane) => this.fullScreenPanes().has(pane.paneId ?? ''));
+    return panes.length > 1 ? (covering?.paneId ?? '') : '';
+  }
+
+  /** Makes a pane cover the others of its tab, or shows them all again. */
+  toggleFullScreen(taskId: string, paneId: string): void {
+    const covering = this.fullScreenPane(taskId) === paneId;
+    this.leaveFullScreen(taskId);
+    if (!covering) {
+      this.focus(taskId, paneId);
+      this.fullScreenPanes.update((panes) => new Set(panes).add(paneId));
+    }
+  }
+
+  private leaveFullScreen(taskId: string): void {
+    const root = this.activeRoot(taskId);
+    const shown = new Set(root ? panesOf(root).map((pane) => pane.paneId) : []);
+    this.fullScreenPanes.update((panes) => new Set([...panes].filter((pane) => !shown.has(pane))));
+  }
+
+  /** Gives a pane the focus; one that another covers shows again. */
   focus(taskId: string, paneId: string): void {
+    const covering = this.fullScreenPane(taskId);
+    if (covering && covering !== paneId) {
+      this.leaveFullScreen(taskId);
+    }
     this.focusedPane.update((focused) => ({ ...focused, [taskId]: paneId }));
   }
 

@@ -1428,4 +1428,6 @@ export const CHINESE: Record<string, string> = {
     '当前智能体如在运行将被停止。新智能体在另一个工作树中启动，并会得知改动所在位置：未提交的改动留在当前工作树中。如有之前的对话，它也会读取。',
   'A subagent sent its report': '一个子智能体发送了报告',
   'Another agent sent a message': '另一个智能体发送了消息',
+  'Full screen': '全屏',
+  'Leave full screen': '退出全屏',
 };

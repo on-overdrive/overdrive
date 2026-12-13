@@ -1,5 +1,6 @@
 import { Component, ElementRef, computed, effect, inject, input, untracked } from '@angular/core';
 import {
+  LayoutNodeKind,
   SplitDirection,
   TaskStatus,
   TerminalRole,
@@ -53,14 +54,20 @@ const REVEAL_FLASH_MILLISECONDS = 900;
   ],
   templateUrl: './layout-pane.html',
   styleUrl: './layout-pane.css',
-  host: { '[class.focused]': 'focused()', '(focusin)': 'focus()', '(pointerdown)': 'focus()' },
+  host: {
+    '[class.focused]': 'focused()',
+    '[class.full-screen]': 'fullScreen()',
+    '[inert]': 'covered()',
+    '(focusin)': 'focus()',
+    '(pointerdown)': 'focus()',
+  },
 })
 export class LayoutPane {
   readonly task = input.required<Task>();
   protected readonly promptCaches = inject(PromptCacheStore);
   readonly node = input.required<LayoutNode>();
 
-  private readonly layouts = inject(LayoutsStore);
+  protected readonly layouts = inject(LayoutsStore);
   private readonly terminalStates = inject(TerminalStatesStore);
   private readonly tasks = inject(TasksStore);
   private readonly toasts = inject(ToastStore);
@@ -93,6 +100,14 @@ export class LayoutPane {
   protected readonly focused = computed(
     () => this.layouts.focusedPane()[this.task().id] === this.paneId(),
   );
+  /** Whether other panes share the tab. */
+  protected readonly inSplit = computed(
+    () => this.layouts.activeRoot(this.task().id)?.kind === LayoutNodeKind.LayoutNodeKindSplit,
+  );
+  private readonly fullScreenPane = computed(() => this.layouts.fullScreenPane(this.task().id));
+  protected readonly fullScreen = computed(() => this.fullScreenPane() === this.paneId());
+  /** Whether another pane covers this one, which keeps running under it. */
+  protected readonly covered = computed(() => !!this.fullScreenPane() && !this.fullScreen());
   protected readonly preparing = computed(
     () => this.task().status === TaskStatus.TaskStatusCreating,
   );

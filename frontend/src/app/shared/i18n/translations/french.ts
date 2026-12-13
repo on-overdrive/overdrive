@@ -1605,4 +1605,6 @@ export const FRENCH: Record<string, string> = {
     'L’agent actuel s’arrête s’il est en cours. Le nouveau démarre dans l’autre worktree et apprend où sont les changements : ceux qui ne sont pas commités restent dans celui-ci. Il lit aussi la conversation précédente, si possible.',
   'A subagent sent its report': 'Un sous-agent a envoyé son rapport',
   'Another agent sent a message': 'Un autre agent a envoyé un message',
+  'Full screen': 'Plein écran',
+  'Leave full screen': 'Quitter le plein écran',
 };

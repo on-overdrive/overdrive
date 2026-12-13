@@ -12,6 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A session can be transferred to an agent in another worktree of the project,
   from the same dialog. The new agent is told where the previous one worked and
   how to read its changes; those not committed stay in their worktree.
+- In a split tab, a button puts a pane in full screen, over the others, and
+  back. The others keep running under it.
 
 ### Fixed
 

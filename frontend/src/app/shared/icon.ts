@@ -22,6 +22,8 @@ const ICON_GLYPHS = {
   locate: '\u{e1d6}', // crosshair
   splitRight: '\u{e546}', // columns
   splitDown: '\u{e5a2}', // rows
+  fullScreen: '\u{e1d0}', // corners-out
+  leaveFullScreen: '\u{e1ce}', // corners-in
   terminal: '\u{eae8}', // terminal-window
   branch: '\u{e278}', // git-branch
   file: '\u{e230}', // file

@@ -65,7 +65,9 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
       min-height: 0;
       height: 100%;
     }
+    /* A pane in full screen covers it. */
     .layout {
+      position: relative;
       display: flex;
       flex: 1;
       min-height: 0;
