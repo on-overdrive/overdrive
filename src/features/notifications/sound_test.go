@@ -53,6 +53,18 @@ func TestSoundsAreChosenPerMoment(t *testing.T) {
 	}
 }
 
+func TestBundledSoundsCanBeChosenAndShipWithTheInterface(t *testing.T) {
+	notifier := NewNotifier(memorySettings{}, nil, nil)
+	for _, sound := range bundledSounds {
+		if err := notifier.SetSound(momentFinished, sound); err != nil {
+			t.Errorf("SetSound(%q) = %v", sound, err)
+		}
+		if _, err := os.Stat(filepath.Join("..", "..", "..", "frontend", "public", "sounds", sound+".mp3")); err != nil {
+			t.Errorf("the sound %q has no file: %v", sound, err)
+		}
+	}
+}
+
 func TestImportedSoundsArePlayableChosenAndRemoved(t *testing.T) {
 	notifier := NewNotifier(memorySettings{}, nil, nil)
 	notifier.SetSoundsDirectory(filepath.Join(t.TempDir(), "sounds"))

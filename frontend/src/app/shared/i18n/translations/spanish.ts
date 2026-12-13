@@ -30,6 +30,8 @@ export const SPANISH: Record<string, string> = {
   'System sound': 'Sonido del sistema',
   'No sound': 'Sin sonido',
   'Deep chime': 'Campanilla grave',
+  Success: 'Éxito',
+  Warning: 'Advertencia',
   Chime: 'Campanilla',
   Bright: 'Brillante',
   Beep: 'Pitido',

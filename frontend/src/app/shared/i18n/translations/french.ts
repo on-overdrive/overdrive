@@ -30,6 +30,8 @@ export const FRENCH: Record<string, string> = {
   'System sound': 'Son du système',
   'No sound': 'Aucun son',
   'Deep chime': 'Carillon grave',
+  Success: 'Succès',
+  Warning: 'Avertissement',
   Chime: 'Carillon',
   Bright: 'Clair',
   Beep: 'Bip',

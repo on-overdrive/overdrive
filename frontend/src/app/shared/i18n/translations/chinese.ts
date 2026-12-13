@@ -30,6 +30,8 @@ export const CHINESE: Record<string, string> = {
   'System sound': '系统声音',
   'No sound': '无声音',
   'Deep chime': '低沉钟声',
+  Success: '成功',
+  Warning: '警告',
   Chime: '钟声',
   Bright: '清脆',
   Beep: '哔声',

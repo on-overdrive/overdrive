@@ -30,6 +30,8 @@ export const ARABIC: Record<string, string> = {
   'System sound': 'صوت النظام',
   'No sound': 'بدون صوت',
   'Deep chime': 'رنين عميق',
+  Success: 'نجاح',
+  Warning: 'تحذير',
   Chime: 'رنين',
   Bright: 'رنين حاد',
   Beep: 'صفير',

@@ -46,7 +46,7 @@ const (
 
 // bundledSounds are the sounds the interface ships, played by it since the
 // systems cannot play the files of an application alike.
-var bundledSounds = []string{"deep-chime", "chime", "bright", "beep"}
+var bundledSounds = []string{"deep-chime", "chime", "bright", "beep", "success", "warning"}
 
 // Sounds are the sounds chosen for each moment: "system", "none", the name
 // of a bundled sound or an imported one, such as "custom:ding.mp3".

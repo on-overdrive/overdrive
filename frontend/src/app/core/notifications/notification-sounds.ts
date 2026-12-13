@@ -11,6 +11,8 @@ export const BUNDLED_SOUNDS = [
   { value: 'chime', label: 'Chime' },
   { value: 'bright', label: 'Bright' },
   { value: 'beep', label: 'Beep' },
+  { value: 'success', label: 'Success' },
+  { value: 'warning', label: 'Warning' },
 ];
 
 /** Starts the value of a sound the user imported, such as "custom:ding.mp3". */
