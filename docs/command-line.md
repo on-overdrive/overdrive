@@ -71,7 +71,7 @@ in the terminal, so no agent grants one in your place:
 - Claude Code, OpenCode and Pi take messages at any other time, also at work;
 - Codex does not report its permission requests, so it takes none while a
   command is unfinished;
-- custom agents report nothing, so nothing is sent to them.
+- Kimi Code and custom agents report nothing, so nothing is sent to them.
 
 The bots learn these commands by themselves, in their next conversation.
 

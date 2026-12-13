@@ -26,9 +26,9 @@
   <a href="https://on-overdrive.github.io/">Website</a>
 </p>
 
-Overdrive is a desktop app that runs Claude Code, Codex, OpenCode, Pi or any
-command line agent side by side, each in its own git worktree and its own real
-terminal. You review the diff, and decide what ships.
+Overdrive is a desktop app that runs Claude Code, Codex, OpenCode, Pi,
+Kimi Code or any command line agent side by side, each in its own git worktree
+and its own real terminal. You review the diff, and decide what ships.
 
 - **Light**: a 9 MB download. Go + Wails, one binary, no bundled Chromium.
 - **Local-first**: no account, no relay, no telemetry.
@@ -71,8 +71,9 @@ your notes and the previous conversation.
 
 ## More features
 
-- **Agents**: Claude Code, Codex, OpenCode and Pi built in, plus any command line
-  agent declared in the settings or a plugin. Hooks report a reliable status.
+- **Agents**: Claude Code, Codex, OpenCode, Pi and Kimi Code built in, plus any
+  command line agent declared in the settings or a plugin. Hooks
+  report a reliable status for the agents that have them.
 - **Session resume**: each task resumes its last agent conversation, even
   after a restart.
 - **Context**: reusable context profiles plus per-task notes, pinned files and
