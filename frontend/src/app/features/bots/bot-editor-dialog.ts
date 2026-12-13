@@ -12,6 +12,7 @@ import { SegmentedControl, type SegmentOption } from '@shared/segmented-control'
 import { SelectMenu, type SelectMenuOption } from '@shared/select-menu';
 import { BotActivity } from './bot-activity';
 import { BotAppearanceEditor } from './bot-appearance-editor';
+import { BotSoul } from './bot-soul';
 import { BotTriggers } from './bot-triggers';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
@@ -30,7 +31,7 @@ const HISTORY_TABS: SegmentOption<Tab>[] = [
 ];
 
 /**
- * Creates a bot or changes one: its name, agent, soul and face; for a bot
+ * Creates a bot or changes one: its name, agent and face; for a bot
  * that exists, also what wakes it and what it did, with the tokens it used.
  */
 @Component({
@@ -45,6 +46,7 @@ const HISTORY_TABS: SegmentOption<Tab>[] = [
     SegmentedControl,
     BotTriggers,
     BotActivity,
+    BotSoul,
   ],
   template: `
     <app-dialog-frame
@@ -102,21 +104,7 @@ const HISTORY_TABS: SegmentOption<Tab>[] = [
               </div>
             </div>
 
-            <label class="field personality">
-              <span class="section-title">{{ 'Personality' | t }}</span>
-              <span class="field-hint">{{
-                'Saved as soul.md; the bot reads it at the start of every conversation.' | t
-              }}</span>
-              <textarea
-                class="text-input soul"
-                [placeholder]="
-                  'A calm ops bot who checks the servers every morning and only speaks up when something is off.'
-                    | t
-                "
-                [value]="soul()"
-                (input)="soul.set($any($event.target).value)"
-              ></textarea>
-            </label>
+            <app-bot-soul [botId]="editing()?.id ?? ''" />
           }
         }
       </div>
@@ -189,21 +177,6 @@ const HISTORY_TABS: SegmentOption<Tab>[] = [
     .fields app-select-menu {
       width: 100%;
     }
-    .personality {
-      flex: 1;
-    }
-    .section-title {
-      color: var(--color-text-strong);
-      font-size: var(--text-base);
-      font-weight: 600;
-    }
-    .soul {
-      flex: 1;
-      min-height: 180px;
-      margin-top: var(--space-3);
-      line-height: 1.5;
-      resize: vertical;
-    }
     /* Deleting stays apart from what the dialog is for. */
     .remove {
       border-color: transparent;
@@ -234,7 +207,6 @@ export class BotEditorDialog {
   protected readonly face = signal<BotFace>(
     this.editing() ? faceOf(this.editing()!.avatar, this.editing()!.name) : randomFace(),
   );
-  protected readonly soul = signal('');
   protected readonly saving = signal(false);
   protected readonly tabs = computed(() =>
     this.editing() ? [...DRAFT_TABS, ...HISTORY_TABS] : DRAFT_TABS,
@@ -245,19 +217,11 @@ export class BotEditorDialog {
     this.agents.installed().map((agent) => ({ value: agent.identifier, label: agent.displayName })),
   );
 
-  constructor() {
-    const bot = this.editing();
-    if (bot) {
-      void this.store.soul(bot.id).then((soul) => this.soul.set(soul));
-    }
-  }
-
   protected async save(): Promise<void> {
     this.saving.set(true);
     const draft = {
       name: this.name().trim(),
       providerIdentifier: this.agent(),
-      soul: this.soul(),
       avatar: this.face(),
     };
     try {

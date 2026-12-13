@@ -76,6 +76,7 @@ type HookListener struct {
 	address        string
 	spoolDirectory string
 	desk           RequestDesk
+	openRequests   *OpenRequestTracker
 }
 
 // NewHookListener returns a listener that reports to the sink. Call Start
@@ -107,6 +108,11 @@ func (listener *HookListener) SetRequestDesk(desk RequestDesk) {
 // SetSubagentTracker sets the counter of the subagents of each task.
 func (listener *HookListener) SetSubagentTracker(subagents *SubagentTracker) {
 	listener.subagents = subagents
+}
+
+// SetOpenRequestTracker sets what follows the requests open in the terminals.
+func (listener *HookListener) SetOpenRequestTracker(openRequests *OpenRequestTracker) {
+	listener.openRequests = openRequests
 }
 
 // Start listens on a free loopback port, or on the one taken over.
@@ -191,6 +197,9 @@ func (listener *HookListener) answer(response http.ResponseWriter, request *http
 		response.WriteHeader(http.StatusNoContent)
 		return
 	}
+	if listener.openRequests != nil {
+		listener.openRequests.Settle(report)
+	}
 	if listener.sink != nil {
 		listener.sink.SetAgentStatus(report.TaskID, report.AgentID, domain.TaskStatusRunning)
 	}
@@ -208,6 +217,9 @@ func (listener *HookListener) dispatch(report HookReport) {
 			listener.usage.RecordStatusLine(report.TaskID, report.AgentID, report.Payload)
 		}
 		return
+	}
+	if listener.openRequests != nil {
+		listener.openRequests.Observe(report)
 	}
 	if listener.subagents != nil && listener.subagents.Observe(report) {
 		return

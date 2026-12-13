@@ -12,11 +12,47 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The status bar shows a phone while the focused agent is Claude Code, lit
   once its remote control is on. A click turns remote control on, then opens
   the session on claude.ai.
+- A right click on the status bar chooses what it shows.
+- The settings have a search field, also under `Ctrl+F` or `Cmd+F`: it finds
+  each setting by its name or description, and shows where it is.
 - Asked to run the application, agents start it in the Run tab of their
   workspace, where you see it too, and read its output while it keeps running:
   `overdrive app run`, `app logs` and `app stop`. The tab opens behind the one
   on screen. The command becomes the run command of the project, unless you
   set one yourself. The agents already running learn it once resumed.
+- Bots look after the agents of your tasks: they list them, read what they
+  say, wait for them, write to them, interrupt, stop and resume them, and check,
+  restore and delete worktrees. An agent told something learns which bot wrote
+  it. Permissions and questions stay yours to answer. From the command line:
+  `overdrive task agents`, `read`, `wait`, `send` and `interrupt`, and
+  `overdrive worktree status`, `restore` and `delete`.
+- Bots have a temperament: cheerful, curious, grumpy, smug, shy, dreamy,
+  deadpan or zany. It shows in their lids, brows, gaze, posture and mouth,
+  whatever their parts, and in a gesture when the pointer reaches them. The
+  bots you have take one from their name; choose another in their appearance.
+  Their eyes are larger, they stand on feet, and there are uneven eyes and a
+  fang to choose from.
+- The temperament of a bot also gives it a voice, in a part of its `soul.md`
+  that changes with it. The rest of the file wins where the two disagree.
+- Bots improve their `soul.md` from what you tell them, and say what they
+  changed. They are told to take this from your own messages only.
+- Bots wear hats (cap, top hat, cowboy, detective, wizard, crown) and glasses
+  (round, square, sunglasses, monocle), and hold a magnifying glass, a mug or a
+  wrench, all at once if you like.
+
+### Changed
+
+- The automatic merge calls its choice to merge without a review "No approval",
+  in the settings and on the review card.
+- The conversations of a bot show the face it makes in each, its state and the
+  whole width of its title, by day and in the color of the bot. Drag the edge
+  of the list to resize it; a double click puts it back.
+- The settings of a bot show its `soul.md` without editing it: open it in your
+  editor from there.
+
+### Fixed
+
+- The cup of the status bar stays in line with the other items once it steams.
 
 ## [0.17.0] - 2026-12-12
 

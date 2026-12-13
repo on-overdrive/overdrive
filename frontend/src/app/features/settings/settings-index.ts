@@ -1,0 +1,156 @@
+import type { SettingsSection } from './settings-sections';
+
+/** A setting the search can find. */
+export interface IndexedSetting {
+  /** Its label, in English, as its page shows it. */
+  label: string;
+  hint?: string;
+}
+
+/**
+ * The settings of each page, with the texts their page shows: a page that is
+ * not on screen cannot be searched. A test finds the settings missing here.
+ */
+export const SETTINGS_INDEX: Partial<Record<SettingsSection, IndexedSetting[]>> = {
+  general: [
+    {
+      label: 'Resume agents on launch',
+      hint: 'Agents running at quit pick up their last session.',
+    },
+    {
+      label: 'Linked tasks across projects',
+      hint: 'Agents can start a task in another project, on the same branch, when a change needs it.',
+    },
+    {
+      label: 'Chat view',
+      hint: 'Claude Code and Codex show as a chat instead of a terminal. The agent keeps running in its terminal, a click away when it asks something.',
+    },
+    {
+      label: 'Bots',
+      hint: 'Agents with a personality and a memory, that you talk to, that plan tasks and react when Overdrive opens or the computer wakes.',
+    },
+    {
+      label: 'Color the usage bars by pace',
+      hint: 'Green while the Claude limits hold at this pace, orange when they get close, red when they would be reached before the reset.',
+    },
+    { label: 'Fetch the remotes', hint: 'Shows what each branch can pull.' },
+    { label: 'Language', hint: 'Auto follows the language of the computer.' },
+    { label: 'Voice dictation' },
+    { label: 'Updates' },
+    { label: 'Check for updates automatically', hint: 'Looks for a new version every few hours.' },
+    {
+      label: 'Wait before offering a release',
+      hint: 'A release gets time to prove itself before it is offered.',
+    },
+  ],
+  appearance: [{ label: 'Themes' }],
+  notifications: [
+    { label: 'Notifications', hint: 'Turns them all on or off; choose them one by one below.' },
+    { label: 'Notify me of' },
+    { label: 'Imported sounds', hint: 'Choose them in the menus above.' },
+    { label: 'System permission', hint: 'The system lets notifications through.' },
+    { label: 'Questions', hint: 'An agent waits for your answer.' },
+    { label: 'Finished turns', hint: 'An agent finished its turn.' },
+    { label: 'Agent failures', hint: 'An agent stopped with an error.' },
+    { label: 'SSH requests', hint: 'An agent asks to use an SSH connection.' },
+    { label: 'Builds', hint: 'A build of a branch ended.' },
+    { label: 'Pull requests', hint: 'A pull request of the board changed.' },
+    { label: 'Automatic merges', hint: 'A pull request was merged for you.' },
+    { label: 'Failed scripts', hint: 'A script exited with an error.' },
+  ],
+  agents: [
+    {
+      label: 'Default agent',
+      hint: 'New tasks start with it; the new task dialog can still pick another.',
+    },
+    { label: 'Mode' },
+    { label: 'Model' },
+    { label: 'More flags' },
+    { label: 'Custom agents' },
+  ],
+  tokenSavings: [
+    { label: 'Resuming a conversation' },
+    {
+      label: 'Conversation with an expired cache',
+      hint: 'Agents cache a conversation for a few minutes, up to an hour. Once the cache expires, resuming reads the whole conversation again at the full price.',
+    },
+    {
+      label: 'Large conversation',
+      hint: 'Every message of a large conversation reads its whole context again.',
+    },
+    { label: 'Large from', hint: 'Tokens in the context of the conversation.' },
+    {
+      label: 'Summary in the new session',
+      hint: 'A new session started instead of a resume reads the end of the previous conversation, taken from its transcript without asking any model.',
+    },
+    { label: 'Running agents' },
+    {
+      label: 'Compact automatically at',
+      hint: 'The agent sums the conversation up once its context fills this much. Earlier keeps each message cheaper but forgets details sooner. Claude Code is told at launch; Overdrive asks Codex at the end of a turn. OpenCode and Pi keep their own setting.',
+    },
+    {
+      label: 'Leave out the Overdrive tools',
+      hint: 'Every message carries the definitions of the MCP tools of an agent. Without them, agents still reach the SSH connections through the Overdrive command line.',
+    },
+    {
+      label: 'Pause automatic work at',
+      hint: 'Scheduled tasks and the babysitter wait while the 5-hour or 7-day usage of Claude is this high, then go on. Only the limits of Claude are known.',
+    },
+  ],
+  scripts: [
+    {
+      label: 'Open the scripts panel when a script starts',
+      hint: 'Applies to the scripts that run on their own.',
+    },
+  ],
+  gitServer: [
+    {
+      label: 'Pull request board',
+      hint: 'The pull requests you wrote and the ones you review, from the title bar.',
+    },
+    {
+      label: 'Check the pull requests',
+      hint: 'Overdrive reads your GitHub, GitLab and Gitea pull requests in the background, even when the window is not in front.',
+    },
+    {
+      label: 'Pull request notifications',
+      hint: 'A review requested, new feedback, commits after your review, checks failing or passing, or conflicts.',
+    },
+    {
+      label: 'Review prompt',
+      hint: 'The context of the task of an agent reviewing a pull request from the board. The placeholders take the values of the pull request:',
+    },
+    {
+      label: 'First instruction',
+      hint: 'What the agent is told when the review starts right away.',
+    },
+    {
+      label: 'Babysat pull requests',
+      hint: 'Turned on from the review card of a task: Overdrive rebases the branch and has its agent fix conflicts, failing checks and review feedback.',
+    },
+    {
+      label: 'Automatic merge',
+      hint: 'Turned on from the review card of a task: Overdrive merges the pull request once it meets these rules.',
+    },
+    {
+      label: 'Approvals required',
+      hint: 'Reviewers who approved the latest commit, the author left out.',
+    },
+    {
+      label: 'Wait for passing checks',
+      hint: 'Every check of the latest commit passed: none failing, none running.',
+    },
+    { label: 'Merge without any check', hint: 'A repository without a pipeline still merges.' },
+    {
+      label: 'Wait while changes are requested',
+      hint: 'A reviewer asking for changes holds the merge.',
+    },
+    { label: 'Merge method' },
+    { label: 'Delete the branch after the merge' },
+    { label: 'GitHub' },
+    { label: 'GitLab' },
+    { label: 'Gitea' },
+  ],
+  jenkins: [{ label: 'Jobs' }],
+  ssh: [{ label: 'Allowed without asking' }],
+};

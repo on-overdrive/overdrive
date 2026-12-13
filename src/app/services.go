@@ -77,6 +77,8 @@ type services struct {
 	terminalManager  *terminals.Manager
 	hookListener     *notifications.HookListener
 	activityDetector *notifications.ActivityDetector
+	openRequests     *notifications.OpenRequestTracker
+	sessions         *sessions.Repository
 	usageTracker     *usage.Tracker
 	notifier         *notifications.Notifier
 	orchestrator     *tasks.Orchestrator
@@ -172,6 +174,8 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 	notifier.SetSoundsDirectory(paths.SoundsDirectory())
 	subagentTracker := notifications.NewSubagentTracker(bus)
 	hookListener.SetSubagentTracker(subagentTracker)
+	openRequests := notifications.NewOpenRequestTracker()
+	hookListener.SetOpenRequestTracker(openRequests)
 
 	secretStore := secrets.NewStore(paths.Root)
 	jiraService := jira.NewService(settingsRepository, secretStore)
@@ -227,6 +231,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 	activityDetector.SetSink(orchestrator)
 	terminalManager.AddObserver(orchestrator)
 	terminalManager.AddObserver(activityDetector)
+	terminalManager.AddObserver(openRequests)
 	scriptService := scripts.NewService(
 		scripts.NewRepository(paths.ScriptsFile()),
 		scriptTerminals{manager: terminalManager},
@@ -298,6 +303,8 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		terminalManager:  terminalManager,
 		hookListener:     hookListener,
 		activityDetector: activityDetector,
+		openRequests:     openRequests,
+		sessions:         sessionRepository,
 		usageTracker:     usageTracker,
 		notifier:         notifier,
 		orchestrator:     orchestrator,

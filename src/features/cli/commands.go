@@ -10,11 +10,12 @@ import (
 
 // commands runs invocations against the ports.
 type commands struct {
-	ports Ports
+	ports   Ports
+	waiting waitTiming
 }
 
 func newCommands(ports Ports) *commands {
-	return &commands{ports: ports}
+	return &commands{ports: ports, waiting: defaultWaitTiming}
 }
 
 // definition is one `overdrive <group> <action>` command.
@@ -34,6 +35,11 @@ var definitions = []definition{
 	{"task", "start", (*commands).startTask},
 	{"task", "resume", (*commands).resumeTask},
 	{"task", "stop", (*commands).stopTask},
+	{"task", "agents", (*commands).listTaskAgents},
+	{"task", "read", (*commands).readTaskAgent},
+	{"task", "wait", (*commands).waitForTaskAgent},
+	{"task", "send", (*commands).sendToTaskAgent},
+	{"task", "interrupt", (*commands).interruptTaskAgent},
 	{"task", "rename", (*commands).renameTask},
 	{"task", "delete", (*commands).deleteTask},
 	{"app", "run", (*commands).runApplication},
@@ -42,6 +48,9 @@ var definitions = []definition{
 	{"worktree", "list", (*commands).listWorktrees},
 	{"worktree", "branches", (*commands).listBranches},
 	{"worktree", "create", (*commands).createWorktree},
+	{"worktree", "status", (*commands).showWorktreeState},
+	{"worktree", "restore", (*commands).restoreWorktree},
+	{"worktree", "delete", (*commands).deleteTask},
 	{"schedule", "list", (*commands).listSchedules},
 	{"schedule", "create", (*commands).createSchedule},
 	{"schedule", "update", (*commands).updateSchedule},

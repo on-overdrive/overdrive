@@ -4,6 +4,7 @@ import {
   BOT_COLORS,
   BOT_MOTIONS,
   BOT_PARTS,
+  BOT_TEMPERAMENTS,
   randomFace,
   type BotFace,
 } from '@shared/bot-avatar-parts';
@@ -13,8 +14,8 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { SelectMenu, type SelectMenuOption } from '@shared/select-menu';
 
 /**
- * Chooses the face of a bot: its look at rest and at work on top, then each
- * part with its choices drawn on the bot itself.
+ * Chooses the face of a bot: its look at rest and at work on top, then its
+ * temperament and each part with its choices drawn on the bot itself.
  */
 @Component({
   selector: 'app-bot-appearance-editor',
@@ -34,6 +35,28 @@ import { SelectMenu, type SelectMenuOption } from '@shared/select-menu';
       </button>
     </div>
 
+    <div class="row">
+      <span class="field-label">{{ 'Temperament' | t }}</span>
+      <div class="choices" role="radiogroup" [attr.aria-label]="'Temperament' | t">
+        @for (temperament of temperaments; track temperament.value) {
+          <button
+            type="button"
+            role="radio"
+            class="choice"
+            [attr.aria-checked]="face().temperament === temperament.value"
+            [attr.aria-label]="temperament.label | t"
+            [title]="temperament.label | t"
+            (click)="choose('temperament', temperament.value)"
+          >
+            <app-bot-avatar
+              [avatar]="faceWith('temperament', temperament.value)"
+              [name]="name()"
+              [size]="28"
+            />
+          </button>
+        }
+      </div>
+    </div>
     @for (part of parts; track part.key) {
       <div class="row">
         <span class="field-label">{{ part.label | t }}</span>
@@ -160,6 +183,7 @@ export class BotAppearanceEditor {
   readonly name = input.required<string>();
 
   private readonly i18n = inject(I18nStore);
+  protected readonly temperaments = BOT_TEMPERAMENTS;
   protected readonly parts = BOT_PARTS;
   protected readonly colors = BOT_COLORS;
   protected readonly randomFace = randomFace;

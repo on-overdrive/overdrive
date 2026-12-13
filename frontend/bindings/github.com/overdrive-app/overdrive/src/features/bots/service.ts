@@ -98,10 +98,18 @@ export function SetEnabled(enabled: boolean): $CancellablePromise<void> {
 }
 
 /**
- * Soul returns the soul.md of a bot.
+ * Soul returns the soul.md of a bot, to show it.
  */
 export function Soul(botID: string): $CancellablePromise<string> {
     return $Call.ByID(1524196263, botID);
+}
+
+/**
+ * SoulFile returns the path of the soul.md of a bot, created when missing,
+ * for the user to open it in an editor: Overdrive does not edit it.
+ */
+export function SoulFile(botID: string): $CancellablePromise<string> {
+    return $Call.ByID(755385785, botID);
 }
 
 /**
@@ -113,7 +121,8 @@ export function StartConversation(botID: string, prompt: string): $CancellablePr
 }
 
 /**
- * Update changes the name, agent, soul and face of a bot.
+ * Update changes the name, agent and face of a bot. Another temperament
+ * changes its section of soul.md, and nothing else in it.
  */
 export function Update(botID: string, draft: $models.Draft): $CancellablePromise<$models.Bot> {
     return $Call.ByID(3501912213, botID, draft);

@@ -11,6 +11,23 @@ import type { BotMood } from '@shared/bot-avatar-parts';
 import { ProjectsStore } from './projects-store';
 import { TasksStore } from './tasks-store';
 
+/** The mood of a bot whose agent has a status. */
+export function moodOfStatus(status: TaskStatus): BotMood {
+  switch (status) {
+    case TaskStatus.TaskStatusRunning:
+    case TaskStatus.TaskStatusCreating:
+      return 'working';
+    case TaskStatus.TaskStatusWaitingForInput:
+      return 'waiting';
+    case TaskStatus.TaskStatusFailed:
+      return 'error';
+    case TaskStatus.TaskStatusCompleted:
+      return 'idle';
+    default:
+      return 'sleeping';
+  }
+}
+
 /** The bots of the user, with the conversations they have. */
 @Injectable({ providedIn: 'root' })
 export class BotsStore {
@@ -67,19 +84,7 @@ export class BotsStore {
 
   /** What the bot does, as its face shows it, from the agents of its conversations. */
   moodOf(bot: Bot): BotMood {
-    switch (this.statusOf(bot)) {
-      case TaskStatus.TaskStatusRunning:
-      case TaskStatus.TaskStatusCreating:
-        return 'working';
-      case TaskStatus.TaskStatusWaitingForInput:
-        return 'waiting';
-      case TaskStatus.TaskStatusFailed:
-        return 'error';
-      case TaskStatus.TaskStatusCompleted:
-        return 'idle';
-      default:
-        return 'sleeping';
-    }
+    return moodOfStatus(this.statusOf(bot));
   }
 
   async create(draft: Draft): Promise<Bot> {
@@ -96,6 +101,11 @@ export class BotsStore {
 
   soul(botId: string): Promise<string> {
     return BotsService.Soul(botId);
+  }
+
+  /** The path of the soul.md of a bot, to open in an editor. */
+  soulFile(botId: string): Promise<string> {
+    return BotsService.SoulFile(botId);
   }
 
   async remove(botId: string): Promise<void> {

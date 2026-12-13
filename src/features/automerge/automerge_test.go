@@ -23,6 +23,8 @@ func TestBlockersOf(t *testing.T) {
 		{"draft", rules, with(ready, func(pull *PullRequest) { pull.State = PullRequestDraft }), []string{BlockerDraft}},
 		{"conflicts", rules, with(ready, func(pull *PullRequest) { pull.HasConflicts = true }), []string{BlockerConflicts}},
 		{"one approval short", rules, with(ready, func(pull *PullRequest) { pull.Approvals = 1 }), []string{BlockerApprovals}},
+		{"no approval needed", with(rules, func(rules *Rules) { rules.MinimumApprovals = 0 }),
+			with(ready, func(pull *PullRequest) { pull.Approvals = 0 }), []string{}},
 		{"changes requested", rules, with(ready, func(pull *PullRequest) { pull.ChangesRequested = 1 }), []string{BlockerChangesRequested}},
 		{"changes requested allowed", with(rules, func(rules *Rules) { rules.BlockOnChangesRequested = false }),
 			with(ready, func(pull *PullRequest) { pull.ChangesRequested = 1 }), []string{}},

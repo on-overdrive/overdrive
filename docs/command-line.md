@@ -44,6 +44,37 @@ Agents learn this by themselves: the context of each task in a worktree lists
 the other projects and this command. Turn it off with **Linked tasks across
 projects** in the general settings.
 
+## Following and guiding agents
+
+A bot, or an agent you put in charge, can look after the agents of other
+tasks:
+
+```sh
+"$OVERDRIVE_CLI" task agents
+"$OVERDRIVE_CLI" task read "Fix the login"
+"$OVERDRIVE_CLI" task wait "Fix the login" --timeout 10m
+"$OVERDRIVE_CLI" task send "Fix the login" --message "Keep the old route too"
+"$OVERDRIVE_CLI" task interrupt "Fix the login"
+"$OVERDRIVE_CLI" task resume "Fix the login" --prompt "Now write the tests"
+"$OVERDRIVE_CLI" worktree status "Fix the login"
+```
+
+`task agents` lists the running agents of every task with their status, and
+`task read` the latest messages of one. `task wait` returns when an agent ends
+its turn, asks you for something or stops. `worktree status` tells what
+deleting a worktree would lose.
+
+`task send` types the message into the agent, which learns who sent it and that
+it is not you. Overdrive refuses when a permission or a question may be open
+in the terminal, so no agent grants one in your place:
+
+- Claude Code, OpenCode and Pi take messages at any other time, also at work;
+- Codex does not report its permission requests, so it takes none while a
+  command is unfinished;
+- custom agents report nothing, so nothing is sent to them.
+
+The bots learn these commands by themselves, in their next conversation.
+
 ## Running the application
 
 When you ask an agent to run the application, it starts it through Overdrive,
@@ -81,6 +112,7 @@ serves the same actions as MCP tools.
 The application listens on the loopback interface only and writes the address
 and a random token to `runtime/cli.json` in its configuration folder, readable
 by you alone. Any process running as you can use it, agents included: they can
-delete tasks, and set scripts that run when a worktree is created. Deleting a
-task still refuses to lose work without `--force`. An agent whose sandbox
-blocks the network cannot reach the application.
+read the conversations of your agents, write to them, delete tasks, and set
+scripts that run when a worktree is created. Deleting a task still refuses to
+lose work without `--force`. An agent whose sandbox blocks the network cannot
+reach the application.

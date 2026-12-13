@@ -833,6 +833,8 @@ export const SPANISH: Record<string, string> = {
     'El control remoto está activado: abrir la sesión en claude.ai',
   'Turn on remote control, to continue from your phone or the web':
     'Activar el control remoto, para continuar desde el teléfono o la web',
+  'Remote control is not on yet: the agent may be asking something in its terminal':
+    'El control remoto aún no está activo: puede que el agente pregunte algo en su terminal',
   'Answer the agent before turning on remote control':
     'Responde al agente antes de activar el control remoto',
   'The computer stays awake (right-click to let it sleep)':
@@ -950,6 +952,9 @@ export const SPANISH: Record<string, string> = {
   'The pull request was closed': 'La pull request se cerró',
   'Could not merge': 'No se pudo fusionar',
   'Merge automatically': 'Fusionar automáticamente',
+  'No approval': 'Sin aprobación',
+  'Search the settings': 'Buscar un ajuste',
+  'Clear the search': 'Borrar la búsqueda',
   '1 approval': '1 aprobación',
   '{count} approvals': '{count} aprobaciones',
   'passing checks': 'checks en verde',
@@ -1285,6 +1290,7 @@ export const SPANISH: Record<string, string> = {
   'Move left': 'Mover a la izquierda',
   'Move right': 'Mover a la derecha',
   'Reset the tabs': 'Restablecer las pestañas',
+  'Resize the list of conversations': 'Cambiar el tamaño de la lista de conversaciones',
   'Resize the list of files': 'Cambiar el tamaño de la lista de archivos',
   'Resize the analysis and the comments': 'Cambiar el tamaño del análisis y los comentarios',
   'Previous file': 'Archivo anterior',
@@ -1314,6 +1320,13 @@ export const SPANISH: Record<string, string> = {
   '1 shell in the background': '1 shell en segundo plano',
   '{count} shells in the background': '{count} shells en segundo plano',
   Bots: 'Bots',
+  Today: 'Hoy',
+  Yesterday: 'Ayer',
+  Earlier: 'Antes',
+  'New answer': 'Nueva respuesta',
+  'Plan usage': 'Uso del plan',
+  'Remote control': 'Control remoto',
+  'Show everything': 'Mostrar todo',
   Awake: 'Despierto',
   'At work': 'Trabajando',
   'Waiting for you': 'Te espera',
@@ -1327,7 +1340,6 @@ export const SPANISH: Record<string, string> = {
   Shape: 'Forma',
   Eyes: 'Ojos',
   Mouth: 'Boca',
-  Accessory: 'Accesorio',
   'Create the bot': 'Crear el bot',
   'Its folder goes away with its soul and its memory. The conversations stay in the history of its agent.':
     'Su carpeta desaparece con su alma y su memoria. Las conversaciones quedan en el historial de su agente.',
@@ -1339,6 +1351,22 @@ export const SPANISH: Record<string, string> = {
   'Start the conversation': 'Empezar la conversación',
   'Customize the face': 'Personalizar la cara',
   'Animation at work': 'Animación al trabajar',
+  'On the head': 'En la cabeza',
+  Eyewear: 'Gafas',
+  'In hand': 'En la mano',
+  'Its soul.md, which it improves from what you tell it. Its temperament writes a part of it; change the rest in your editor.':
+    'Su soul.md, que mejora con lo que le dices. Su temperamento escribe una parte; cambia el resto en tu editor.',
+  'The temperament you choose for its face also gives it a voice. Then tell it how you want it to be: it keeps that in its soul.md, which you can open in your editor too.':
+    'El temperamento que eliges para su cara también le da una voz. Después dile cómo quieres que sea: lo guarda en su soul.md, que también puedes abrir en tu editor.',
+  Temperament: 'Temperamento',
+  Cheerful: 'Alegre',
+  Curious: 'Curioso',
+  Grumpy: 'Gruñón',
+  Smug: 'Engreído',
+  Shy: 'Tímido',
+  Dreamy: 'Soñador',
+  Deadpan: 'Imperturbable',
+  Zany: 'Alocado',
   'Looks around': 'Mira alrededor',
   'Types on a laptop': 'Escribe en un portátil',
   Thinks: 'Piensa',
@@ -1347,10 +1375,6 @@ export const SPANISH: Record<string, string> = {
   Dances: 'Baila',
   'Stays still': 'Se queda quieto',
   Personality: 'Personalidad',
-  'A calm ops bot who checks the servers every morning and only speaks up when something is off.':
-    'Un bot de operaciones tranquilo que revisa los servidores cada mañana y solo habla cuando algo va mal.',
-  'Saved as soul.md; the bot reads it at the start of every conversation.':
-    'Se guarda en soul.md; el bot la lee al empezar cada conversación.',
   Activity: 'Actividad',
   'Planned a scheduled task': 'Programó una tarea',
   'Changed a scheduled task': 'Cambió una tarea programada',

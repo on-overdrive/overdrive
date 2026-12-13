@@ -7,17 +7,14 @@ import { onRuntimeEvent } from '@core/runtime/runtime-events';
 import { AgentStatusesStore } from '@core/workspace/agent-statuses-store';
 import { AgentsStore } from '@core/workspace/agents-store';
 import { BotsStore } from '@core/workspace/bots-store';
+import { PanelsStore } from '@core/workspace/panels-store';
 import { SelectionStore } from '@core/workspace/selection-store';
 import { ChatView } from '@features/chat/chat-view';
-import { taskStatusLabel } from '@features/tasks/task-status-label';
 import { BotAvatar } from '@shared/bot-avatar';
-import { Autofocus } from '@shared/autofocus';
-import { Icon } from '@shared/icon';
 import { IconButton } from '@shared/icon-button';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
-import { StatusDot } from '@shared/status-dot';
-import { timeSince } from '@shared/time-since';
+import { BotConversationList } from './bot-conversation-list';
 import { MOOD_LABELS } from './bot-list';
 
 /** How often the conversations are read again while the bot shows. */
@@ -29,7 +26,7 @@ const REFRESH_MILLISECONDS = 4000;
  */
 @Component({
   selector: 'app-bot-view',
-  imports: [TranslatePipe, Autofocus, BotAvatar, ChatView, Icon, IconButton, StatusDot],
+  imports: [TranslatePipe, BotAvatar, BotConversationList, ChatView, IconButton],
   template: `
     @if (bot(); as bot) {
       <header>
@@ -52,66 +49,17 @@ const REFRESH_MILLISECONDS = 4000;
           (pressed)="selection.botIdForEditing.set(bot.id)"
         />
       </header>
-      <div class="body">
-        <nav class="conversations" [attr.aria-label]="'Conversations' | t">
-          <button
-            type="button"
-            class="button small new"
-            [disabled]="starting()"
-            (click)="start(bot, '')"
-          >
-            <app-icon name="plus" [size]="12" />{{ 'New conversation' | t }}
-          </button>
-          @for (conversation of conversations(); track conversation.sessionId) {
-            <div
-              class="conversation"
-              [class.selected]="selectedTerminalId() === conversation.terminalId"
-            >
-              @if (renaming() === conversation.terminalId) {
-                <input
-                  class="rename"
-                  autofocus
-                  [attr.aria-label]="'Name of the conversation' | t"
-                  [value]="conversation.title"
-                  (keydown.enter)="$any($event.target).blur()"
-                  (keydown.escape)="renaming.set('')"
-                  (blur)="rename(bot, conversation, $any($event.target).value)"
-                />
-              } @else {
-                <button
-                  type="button"
-                  class="pick"
-                  (click)="selectedTerminalId.set(conversation.terminalId)"
-                  (dblclick)="renaming.set(conversation.terminalId)"
-                >
-                  <app-status-dot
-                    [class.ended]="!conversation.running"
-                    [status]="statuses.statusOf(conversation.terminalId)"
-                    [label]="statusLabel(conversation) | t"
-                  />
-                  <span class="title" [title]="conversation.title">{{
-                    conversation.title || ('New conversation' | t)
-                  }}</span>
-                  <span class="when">{{ when(conversation) }}</span>
-                </button>
-                <app-icon-button
-                  class="action"
-                  icon="edit"
-                  label="Rename the conversation"
-                  [size]="12"
-                  (pressed)="renaming.set(conversation.terminalId)"
-                />
-              }
-              <app-icon-button
-                class="action"
-                icon="trash"
-                label="Delete the conversation"
-                [size]="12"
-                (pressed)="remove(bot, conversation)"
-              />
-            </div>
-          }
-        </nav>
+      <div class="body" [style.--conversations-width.px]="panels.botConversationsWidth()">
+        <app-bot-conversation-list
+          [bot]="bot"
+          [conversations]="conversations()"
+          [selectedTerminalId]="selectedTerminalId()"
+          [starting]="starting()"
+          (started)="start(bot, '')"
+          (picked)="selectedTerminalId.set($event.terminalId)"
+          (renamed)="rename(bot, $event.conversation, $event.title)"
+          (removed)="remove(bot, $event)"
+        />
         <section class="conversation-pane">
           @if (selected(); as conversation) {
             @for (terminalId of [conversation.terminalId]; track terminalId) {
@@ -188,90 +136,9 @@ const REFRESH_MILLISECONDS = 4000;
     .body {
       display: grid;
       flex: 1;
-      grid-template-columns: 220px minmax(0, 1fr);
+      /* At most half of a narrow window, so the chat stays readable. */
+      grid-template-columns: min(var(--conversations-width), 50%) minmax(0, 1fr);
       min-height: 0;
-    }
-    .conversations {
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-1);
-      padding: var(--space-4) var(--space-3);
-      border-right: 1px solid var(--color-border);
-      overflow-y: auto;
-    }
-    .new {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: var(--space-2);
-      margin-bottom: var(--space-4);
-    }
-    .conversation {
-      display: flex;
-      align-items: center;
-      border-radius: var(--radius-md);
-    }
-    .pick {
-      display: flex;
-      flex: 1;
-      align-items: center;
-      gap: var(--space-3);
-      min-width: 0;
-      padding: var(--space-3) var(--space-4);
-      border: none;
-      background: none;
-      color: var(--color-text);
-      font-size: var(--text-sm);
-      text-align: left;
-      cursor: pointer;
-    }
-    .action {
-      opacity: 0;
-    }
-    .action:last-child {
-      margin-right: var(--space-2);
-    }
-    .conversation:hover .action,
-    .action:focus-within {
-      opacity: 1;
-    }
-    .conversation:hover .when {
-      display: none;
-    }
-    .rename {
-      flex: 1;
-      min-width: 0;
-      margin: var(--space-1) var(--space-2);
-      padding: var(--space-2) var(--space-3);
-      border: 1px solid var(--color-accent);
-      border-radius: var(--radius-sm);
-      background: var(--color-background);
-      color: var(--color-text-strong);
-      font: inherit;
-      font-size: var(--text-sm);
-      outline: none;
-    }
-    .conversation:hover {
-      background: var(--color-hover);
-    }
-    .conversation.selected {
-      background: var(--color-selection);
-    }
-    app-status-dot.ended {
-      opacity: 0.5;
-    }
-    .title {
-      flex: 1;
-      min-width: 0;
-      overflow: hidden;
-      color: var(--color-text-strong);
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .when {
-      flex: none;
-      color: var(--color-text-subtle);
-      font-size: var(--text-xs);
     }
     .conversation-pane {
       display: flex;
@@ -308,7 +175,8 @@ export class BotView {
   protected readonly store = inject(BotsStore);
   protected readonly selection = inject(SelectionStore);
   protected readonly agents = inject(AgentsStore);
-  protected readonly statuses = inject(AgentStatusesStore);
+  protected readonly panels = inject(PanelsStore);
+  private readonly statuses = inject(AgentStatusesStore);
   protected readonly i18n = inject(I18nStore);
   private readonly toasts = inject(ToastStore);
   private readonly confirmations = inject(ConfirmationStore);
@@ -364,14 +232,6 @@ export class BotView {
     return MOOD_LABELS[this.store.moodOf(bot)];
   }
 
-  protected statusLabel(conversation: Conversation): string {
-    return taskStatusLabel(this.statuses.statusOf(conversation.terminalId));
-  }
-
-  protected when(conversation: Conversation): string {
-    return timeSince(conversation.startedAt, this.i18n.language());
-  }
-
   protected async start(bot: Bot, prompt: string): Promise<void> {
     this.starting.set(true);
     try {
@@ -399,17 +259,8 @@ export class BotView {
     }
   };
 
-  protected readonly renaming = signal('');
-
   /** Names a conversation; an empty name gives it back its first message. */
   protected async rename(bot: Bot, conversation: Conversation, title: string): Promise<void> {
-    if (this.renaming() !== conversation.terminalId) {
-      return;
-    }
-    this.renaming.set('');
-    if (title.trim() === conversation.title) {
-      return;
-    }
     try {
       await this.store.renameConversation(bot.id, conversation.terminalId, title);
       await this.load(bot.id);

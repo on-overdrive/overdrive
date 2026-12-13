@@ -179,6 +179,15 @@ func (launcher agentLauncher) SupportsPrompt(providerIdentifier string) bool {
 	return err == nil && provider.Descriptor().SupportsPrompt
 }
 
+func (launcher agentLauncher) ReportsRequests(providerIdentifier string) bool {
+	provider, err := launcher.registry.Find(providerIdentifier)
+	if err != nil {
+		return false
+	}
+	reporting, ok := provider.(agents.RequestReportingProvider)
+	return ok && reporting.ReportsRequests()
+}
+
 func (launcher agentLauncher) Transcript(providerIdentifier string, sessionIdentifier string) string {
 	provider, err := launcher.registry.Find(providerIdentifier)
 	if err != nil {

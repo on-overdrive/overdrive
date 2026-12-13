@@ -255,7 +255,7 @@ func (operation *commands) startTask(current *call) (any, error) {
 	if request.Prompt != "" {
 		// A running agent is left alone, so the prompt would be lost.
 		if operation.ports.Tasks.AgentRunning(task.ID) {
-			return nil, failures.New(failures.KindConflict, "the agent of this task is already running")
+			return nil, failures.New(failures.KindConflict, "the agent of this task is already running: write to it with `task send`")
 		}
 		if err := operation.checkPrompt(firstNonEmpty(*agent, task.ProviderIdentifier), request.Prompt); err != nil {
 			return nil, err
@@ -265,6 +265,7 @@ func (operation *commands) startTask(current *call) (any, error) {
 }
 
 func (operation *commands) resumeTask(current *call) (any, error) {
+	prompt := current.flags.String("prompt", "", "")
 	if err := current.parse(1); err != nil {
 		return nil, err
 	}
@@ -272,16 +273,33 @@ func (operation *commands) resumeTask(current *call) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	return done{OK: true}, operation.ports.Tasks.StartAgent(AgentStart{TaskID: task.ID, Resume: true})
+	request := AgentStart{TaskID: task.ID, Prompt: current.text(*prompt), Resume: true}
+	if request.Prompt != "" {
+		if operation.ports.Tasks.AgentRunning(task.ID) {
+			return nil, failures.New(failures.KindConflict, "the agent of this task is already running: write to it with `task send`")
+		}
+		if err := operation.checkPrompt(task.ProviderIdentifier, request.Prompt); err != nil {
+			return nil, err
+		}
+	}
+	return done{OK: true}, operation.ports.Tasks.StartAgent(request)
 }
 
 func (operation *commands) stopTask(current *call) (any, error) {
+	terminal := current.flags.String("terminal", "", "")
 	if err := current.parse(1); err != nil {
 		return nil, err
 	}
 	task, err := operation.findTask(current, current.positional(0))
 	if err != nil {
 		return nil, err
+	}
+	if *terminal != "" {
+		agent, err := operation.agentOf(current, task, *terminal)
+		if err != nil {
+			return nil, err
+		}
+		return done{OK: true}, operation.ports.TaskAgents.Stop(agent)
 	}
 	return done{OK: true}, operation.ports.Tasks.Stop(task.ID)
 }
@@ -308,7 +326,7 @@ func (operation *commands) deleteTask(current *call) (any, error) {
 	}
 	// Never the current task by default: deleting is not undone.
 	if current.positional(0) == "" {
-		return nil, usage("task delete: name the task")
+		return nil, usage(current.name + ": name the task")
 	}
 	task, err := operation.findTask(current, current.positional(0))
 	if err != nil {

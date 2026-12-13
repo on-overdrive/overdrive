@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { PanelsStore } from './panels-store';
+import { BOT_CONVERSATIONS_WIDTH, PanelsStore } from './panels-store';
 
 describe('PanelsStore review', () => {
   beforeEach(() => localStorage.clear());
@@ -28,5 +28,26 @@ describe('PanelsStore review', () => {
     panels.toggleCompactSidebar();
     panels.closeReview();
     expect(panels.sidebarCompact()).toBe(true);
+  });
+});
+
+describe('PanelsStore conversations of a bot', () => {
+  beforeEach(() => localStorage.clear());
+
+  it('keeps the width from one session to the next, within its limits', () => {
+    const panels = new PanelsStore();
+    panels.resizeBotConversations(40);
+    expect(new PanelsStore().botConversationsWidth()).toBe(BOT_CONVERSATIONS_WIDTH.default + 40);
+    panels.resizeBotConversations(5000);
+    expect(new PanelsStore().botConversationsWidth()).toBe(BOT_CONVERSATIONS_WIDTH.maximum);
+    panels.resetBotConversations();
+    expect(new PanelsStore().botConversationsWidth()).toBe(BOT_CONVERSATIONS_WIDTH.default);
+  });
+
+  it('reads widths stored before the list could be resized', () => {
+    localStorage.setItem('overdrive.panel-widths', '{"sidebar":300,"sidePanel":500}');
+    const panels = new PanelsStore();
+    expect(panels.sidebarWidth()).toBe(300);
+    expect(panels.botConversationsWidth()).toBe(BOT_CONVERSATIONS_WIDTH.default);
   });
 });

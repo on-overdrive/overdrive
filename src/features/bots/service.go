@@ -1,6 +1,7 @@
 package bots
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -73,13 +74,14 @@ func (service *Service) Create(draft Draft) (Bot, error) {
 	if err := service.store.write(bot); err != nil {
 		return Bot{}, err
 	}
-	if err := service.store.writeSoul(bot.ID, draft.Soul); err != nil {
+	if err := service.store.writeSoul(bot.ID, withTemperament("", draft.Avatar.Temperament)); err != nil {
 		return Bot{}, err
 	}
 	return service.attach(bot)
 }
 
-// Update changes the name, agent, soul and face of a bot.
+// Update changes the name, agent and face of a bot. Another temperament
+// changes its section of soul.md, and nothing else in it.
 func (service *Service) Update(botID string, draft Draft) (Bot, error) {
 	draft, err := draft.normalized()
 	if err != nil {
@@ -94,19 +96,48 @@ func (service *Service) Update(botID string, draft Draft) (Bot, error) {
 	if err := service.checkNameFree(draft.Name, botID); err != nil {
 		return Bot{}, err
 	}
+	previousTemperament := bot.Avatar.Temperament
 	bot.Name, bot.ProviderIdentifier, bot.Avatar = draft.Name, draft.ProviderIdentifier, draft.Avatar
 	if err := service.store.write(bot); err != nil {
 		return Bot{}, err
 	}
-	if err := service.store.writeSoul(botID, draft.Soul); err != nil {
-		return Bot{}, err
+	// The user may have reworded the section of the same temperament.
+	if draft.Avatar.Temperament != previousTemperament {
+		if err := service.rewriteTemperament(botID, draft.Avatar.Temperament); err != nil {
+			return Bot{}, err
+		}
 	}
 	return service.attach(bot)
 }
 
-// Soul returns the soul.md of a bot.
+func (service *Service) rewriteTemperament(botID string, temperament string) error {
+	soul, err := service.store.soul(botID)
+	if err != nil {
+		return fmt.Errorf("reading the soul of the bot: %w", err)
+	}
+	return service.store.writeSoul(botID, withTemperament(soul, temperament))
+}
+
+// Soul returns the soul.md of a bot, to show it.
 func (service *Service) Soul(botID string) (string, error) {
-	return service.store.soul(botID)
+	soul, err := service.store.soul(botID)
+	return withoutMarks(soul), err
+}
+
+// SoulFile returns the path of the soul.md of a bot, created when missing,
+// for the user to open it in an editor: Overdrive does not edit it.
+func (service *Service) SoulFile(botID string) (string, error) {
+	service.mutex.Lock()
+	defer service.mutex.Unlock()
+	bot, err := service.store.read(botID)
+	if err != nil {
+		return "", failures.Wrap(failures.KindNotFound, "this bot no longer exists", err)
+	}
+	path := filepath.Join(bot.Folder, soulFileName)
+	if _, err := os.Stat(path); errors.Is(err, os.ErrNotExist) {
+		return path, service.store.writeSoul(botID, withTemperament("", bot.Avatar.Temperament))
+	}
+	return path, nil
 }
 
 // Delete forgets a bot and removes its folder, with its memory.

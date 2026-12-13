@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { ContextMenuStore, type MenuItem } from '@core/dialogs/context-menu-store';
 import { AgentsStore } from '@core/workspace/agents-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { UpdateStore } from '@core/updates/update-store';
@@ -13,12 +14,14 @@ import { PlanUsage } from './plan-usage';
 import { PluginStatusItems } from './plugin-status-items';
 import { RemoteControlButton } from './remote-control-button';
 import { SSHTunnelsPanel } from './ssh-tunnels-panel';
+import { STATUS_BAR_ITEMS, StatusBarItemsStore } from './status-bar-items-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { Icon } from '@shared/icon';
 
 /**
  * The bottom line: the task on screen, how many tasks wait for the user and,
- * in the corner, the remote control of Claude Code, the notifications and whether the computer stays awake.
+ * in the corner, the remote control of Claude Code, the notifications and
+ * whether the computer stays awake. A right click chooses what it shows.
  */
 @Component({
   selector: 'app-status-bar',
@@ -33,14 +36,15 @@ import { Icon } from '@shared/icon';
     StayAwakeButton,
     NotificationButton,
   ],
+  host: { '(contextmenu)': 'openMenu($event)' },
   template: `
-    @if (tasks.selectedTask(); as task) {
+    @if (branchTask(); as task) {
       <span class="item branch monospace"
         ><app-icon name="branch" [size]="13" />{{ task.branch || ('preparing…' | t) }}</span
       >
     }
     <span class="spacer"></span>
-    @if (globalRuns.visibleRuns().length > 0 && !globalRuns.open()) {
+    @if (items.isShown('scripts') && globalRuns.visibleRuns().length > 0 && !globalRuns.open()) {
       <button type="button" class="scripts" (click)="globalRuns.open.set(true)">
         {{
           (globalRuns.runningCount() === 0
@@ -52,7 +56,7 @@ import { Icon } from '@shared/icon';
         }}
       </button>
     }
-    @if (ssh.tunnels().length > 0) {
+    @if (items.isShown('tunnels') && ssh.tunnels().length > 0) {
       <button type="button" class="ports" (click)="tunnelsOpen.set(true)">
         {{
           (ssh.tunnels().length === 1 ? '1 SSH tunnel' : '{count} SSH tunnels')
@@ -60,17 +64,23 @@ import { Icon } from '@shared/icon';
         }}
       </button>
     }
-    <app-plugin-status-items />
-    <button type="button" class="ports" (click)="panels.portsOpen.set(true)">
-      <app-icon name="ports" [size]="13" />{{ 'Ports' | t }}
-    </button>
+    @if (items.isShown('plugins')) {
+      <app-plugin-status-items />
+    }
+    @if (items.isShown('ports')) {
+      <button type="button" class="ports" (click)="panels.portsOpen.set(true)">
+        <app-icon name="ports" [size]="13" />{{ 'Ports' | t }}
+      </button>
+    }
     @if (updates.hint(); as hint) {
       <button type="button" class="update" (click)="updates.openDialog()">
         {{ hint | t }}
       </button>
     }
-    <app-plan-usage />
-    @if (attentionCount() > 0) {
+    @if (items.isShown('usage')) {
+      <app-plan-usage />
+    }
+    @if (items.isShown('attention') && attentionCount() > 0) {
       <button type="button" class="attention" (click)="openAttention()">
         {{
           (attentionCount() > 1 ? '{count} tasks need you' : '1 task needs you')
@@ -78,9 +88,15 @@ import { Icon } from '@shared/icon';
         }}
       </button>
     }
-    <app-remote-control-button />
-    <app-notification-button />
-    <app-stay-awake-button />
+    @if (items.isShown('remoteControl')) {
+      <app-remote-control-button />
+    }
+    @if (items.isShown('notifications')) {
+      <app-notification-button />
+    }
+    @if (items.isShown('stayAwake')) {
+      <app-stay-awake-button />
+    }
     @if (attentionOpen()) {
       <app-attention-panel (closed)="attentionOpen.set(false)" />
     }
@@ -180,7 +196,45 @@ export class StatusBar {
   protected readonly attentionOpen = signal(false);
   protected readonly ssh = inject(SSHConnectionsStore);
   protected readonly tunnelsOpen = signal(false);
+  protected readonly items = inject(StatusBarItemsStore);
+  protected readonly branchTask = computed(() =>
+    this.items.isShown('branch') ? this.tasks.selectedTask() : undefined,
+  );
   private readonly actions = inject(WorkspaceActions);
+  private readonly contextMenu = inject(ContextMenuStore);
+
+  /** Offers to show or hide each item. */
+  protected openMenu(event: MouseEvent): void {
+    const bar = event.currentTarget as HTMLElement;
+    // The cup has a right click of its own, and the panels opened from the
+    // bar, above it, are not the bar.
+    if (event.defaultPrevented || event.clientY < bar.getBoundingClientRect().top) {
+      return;
+    }
+    this.showMenu(event);
+  }
+
+  private showMenu(event: MouseEvent): void {
+    // The menu stays open, to choose several items in a row.
+    const choice = (change: () => void) => () => {
+      change();
+      this.showMenu(event);
+    };
+    const entries: MenuItem[] = STATUS_BAR_ITEMS.map(({ identifier, label }) => ({
+      label,
+      icon: this.items.isShown(identifier) ? 'check' : undefined,
+      run: choice(() => this.items.toggle(identifier)),
+    }));
+    this.contextMenu.openAt(event, [
+      ...entries,
+      {},
+      {
+        label: 'Show everything',
+        disabled: this.items.hidden().size === 0,
+        run: choice(() => this.items.showAll()),
+      },
+    ]);
+  }
 
   /** One task: go to its agent. Several: list them. */
   protected openAttention(): void {

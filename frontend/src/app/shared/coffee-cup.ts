@@ -38,14 +38,11 @@ import { Component, input } from '@angular/core';
     .hot {
       color: var(--color-accent);
     }
-    /* Without its steam the cup fills only the bottom of the box: it rises to
-       its middle, and sinks back as the steam takes the top. */
-    .body {
+    /* The cup fills only the bottom of its drawing: raised, it sits in the
+       middle of the box, hot or not, and its steam rises out of the top. */
+    .body,
+    .steams {
       transform: translateY(-4.5px);
-      transition: transform var(--duration-fast) ease-out;
-    }
-    .hot .body {
-      transform: none;
     }
     .cup,
     .handle,
