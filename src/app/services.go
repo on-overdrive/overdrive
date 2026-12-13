@@ -16,6 +16,7 @@ import (
 	"github.com/overdrive-app/overdrive/src/features/agents/claudecode"
 	"github.com/overdrive-app/overdrive/src/features/agents/codex"
 	"github.com/overdrive-app/overdrive/src/features/agents/customcommand"
+	"github.com/overdrive-app/overdrive/src/features/agents/kimi"
 	"github.com/overdrive-app/overdrive/src/features/agents/opencode"
 	"github.com/overdrive-app/overdrive/src/features/agents/pi"
 	"github.com/overdrive-app/overdrive/src/features/assistant"
@@ -161,7 +162,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 	profileRepository := contexts.NewProfileRepository(paths.ProfilesDirectory())
 	taskContextRepository := contexts.NewTaskContextRepository(connection)
 	settingsRepository := settings.NewRepository(connection)
-	agentRegistry := agents.NewRegistry(claudecode.New(), codex.New(), opencode.New(), pi.New())
+	agentRegistry := agents.NewRegistry(claudecode.New(), codex.New(), opencode.New(), pi.New(), kimi.New())
 	agentsService := agents.NewService(agentRegistry, settingsRepository, newCustomProvider)
 
 	usageTracker := usage.NewTracker(bus, settingsRepository, claudecode.ProjectsDirectory())

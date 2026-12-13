@@ -14,6 +14,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   how to read its changes; those not committed stay in their worktree.
 - In a split tab, a button puts a pane in full screen, over the others, and
   back. The others keep running under it.
+- Kimi Code, the coding agent of Moonshot AI, is built in: choose its
+  permission mode, model and flags in the settings, open its configuration
+  files, and resume its last conversation. It starts with the context of the
+  task; it takes no first instruction, so type yours once it is open.
 
 ### Fixed
 

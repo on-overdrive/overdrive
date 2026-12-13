@@ -27,7 +27,7 @@
 
 面向编程智能体的轻量级、本地优先的桌面控制台。
 
-让 Claude Code、Codex、OpenCode、Pi 或任意命令行智能体并行工作，各自拥有独立的
+让 Claude Code、Codex、OpenCode、Pi、Kimi Code 或任意命令行智能体并行工作，各自拥有独立的
 git worktree 和真实终端。审查 diff、暂存并提交，为每个任务提供专属上下文，
 重启后恢复会话，并在智能体提问或完成时收到通知。
 
@@ -45,7 +45,7 @@ git worktree 和真实终端。审查 diff、暂存并提交，为每个任务�
   （[配置](docs/configuration.md)）。
 - **终端优先**：智能体在伪终端中呈现其真实界面（使用 xterm.js 绘制），旁边可分屏
   打开 shell，每个任务单独保存布局。
-- **智能体**：内置 Claude Code、Codex、OpenCode 和 Pi，也支持在设置或插件中声明的任意
+- **智能体**：内置 Claude Code、Codex、OpenCode、Pi 和 Kimi Code，也支持在设置或插件中声明的任意
   命令行智能体。
 - **审查与提交**：查看与基础分支的 diff，按文件或代码块暂存和丢弃，提交并推送。
 - **拉取请求看护**：在 GitHub、GitLab 或 Gitea 上，Overdrive 每隔几分钟检查任务的

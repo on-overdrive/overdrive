@@ -893,6 +893,12 @@ export const ARABIC: Record<string, string> = {
   'Instructions for every project': 'تعليمات لكل المشاريع',
   'Permissions, hooks and environment': 'الأذونات والخطافات والبيئة',
   'Model, approvals, sandbox and MCP servers': 'النموذج والموافقات وبيئة العزل وخوادم MCP',
+  'Ask when needed': 'السؤال عند الحاجة',
+  'Never ask': 'عدم السؤال أبدًا',
+  'Runs routine edits and commands, asks for the rest.':
+    'ينفّذ التعديلات والأوامر المعتادة ويسأل عن الباقي.',
+  'Loads the skills of this directory instead.': 'يحمّل مهارات هذا المجلد بدلًا من غيرها.',
+  'Model, permissions and hooks': 'النموذج والأذونات والخطافات',
   'Model, permissions, agents and MCP servers': 'النموذج والأذونات والوكلاء وخوادم MCP',
   All: 'الكل',
   Filter: 'تصفية',

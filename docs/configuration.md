@@ -27,7 +27,14 @@ overdrive ask before deleting.
 | Claude Code | hooks given with `--settings` | identifier chosen with `--session-id`, resumed with `--resume` | appended with `--append-system-prompt` |
 | Codex | `notify` program for finished turns, output for the rest | found in `~/.codex/sessions`, resumed with `codex resume` | first prompt pointing at the context file |
 | OpenCode | generated plugin in `.opencode/plugin` | found with `opencode session list`, resumed with `--session` | first prompt pointing at the context file |
+| Kimi Code | terminal output: bursts, silence, bell and notification sequences | found in `~/.kimi-code/session_index.jsonl`, resumed with `--session` | agent definition given with `--agent-file`, which keeps the default system prompt and points at the context file |
 | Custom | terminal output: bursts, silence, bell and notification sequences | `resumeCommand` or `resumeLastCommand` | `{contextFile}` and `{prompt}` placeholders |
+
+Kimi Code only takes hooks from the configuration of the user, which Overdrive
+leaves alone, so its status is read from its terminal. It cannot start an
+interactive session with a first instruction either: type it once the agent is
+open. An agent you choose yourself in its extra flags, with `--agent` or
+`--agent-file`, replaces the one carrying the context of the task.
 
 Claude Code also runs `overdrive hook statusLine` as its status line. It
 reports the context window of the task and the five hour and seven day limits

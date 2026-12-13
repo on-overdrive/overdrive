@@ -20,6 +20,12 @@ const PI_BLOCKS = [
   { color: '#F1BE58', path: 'M517.36 400H634.72V634.72H517.36Z' },
 ];
 
+/** The Kimi mark, from Simple Icons (CC0): a K and its dot, in the brand's blue. */
+const KIMI_LETTER_PATH =
+  'M9.41 13.388l8.447-8.377c.16-.16.07-.471-.14-.471h-4.55s-.1.02-.14.06l-9.099 9.029c-.14.14-.35.02-.35-.21V4.81c0-.15-.1-.27-.221-.27H.22c-.12 0-.22.12-.22.27v18.57c0 .15.1.27.22.27h3.137c.12 0 .22-.12.22-.27v-3.79c0-.08.03-.16.08-.21l2.826-2.796c.07-.07.16-.08.241-.03l7.546 5.551a8.9 8.9 0 0 0 4.018 1.493c.12.01.23-.11.23-.27V19.76c0-.14-.08-.25-.19-.26a5.8 5.8 0 0 1-2.355-.942l-6.533-4.73c-.14-.09-.15-.32-.03-.441';
+const KIMI_DOT_PATH =
+  'M21.765.351C22.998.351 24 1.353 24 2.586S22.998 4.82 21.765 4.82h-1.974c-.15 0-.26-.12-.26-.26V2.586A2.237 2.237 0 0 1 21.765.35';
+
 /**
  * The icon of an agent: the mark of its provider when it has one, a robot
  * otherwise.
@@ -62,6 +68,12 @@ const PI_BLOCKS = [
           }
         </svg>
       }
+      @case ('kimi') {
+        <svg viewBox="0 0 24 24" [attr.width]="size()" [attr.height]="size()" aria-hidden="true">
+          <path [attr.d]="kimiLetterPath" />
+          <path class="kimi-dot" [attr.d]="kimiDotPath" />
+        </svg>
+      }
       @default {
         <app-icon name="agent" [size]="size()" />
       }
@@ -79,6 +91,9 @@ const PI_BLOCKS = [
     .claude {
       fill: #d97757;
     }
+    .kimi-dot {
+      fill: #1783ff;
+    }
     .faded {
       opacity: 0.4;
     }
@@ -92,4 +107,6 @@ export class AgentIcon {
   protected readonly opencodeFramePath = OPENCODE_FRAME_PATH;
   protected readonly opencodeBasePath = OPENCODE_BASE_PATH;
   protected readonly piBlocks = PI_BLOCKS;
+  protected readonly kimiLetterPath = KIMI_LETTER_PATH;
+  protected readonly kimiDotPath = KIMI_DOT_PATH;
 }
