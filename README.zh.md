@@ -18,7 +18,11 @@
 </p>
 
 <p align="center">
-  <img alt="一个智能体、其下方的 shell，以及带分支检查结果的源代码管理面板" src="docs/assets/overdrive-2.png">
+  <a href="https://on-overdrive.github.io/#film"><img alt="一个任务从 Linear 问题到检查全部通过的拉取请求" src="docs/assets/tour.gif" width="800"></a>
+</p>
+
+<p align="center">
+  <a href="https://on-overdrive.github.io/#film">观看 45 秒有声演示</a>
 </p>
 
 面向编程智能体的轻量级、本地优先的桌面控制台。
@@ -44,6 +48,9 @@ git worktree 和真实终端。审查 diff、暂存并提交，为每个任务�
 - **智能体**：内置 Claude Code、Codex、OpenCode 和 Pi，也支持在设置或插件中声明的任意
   命令行智能体。
 - **审查与提交**：查看与基础分支的 diff，按文件或代码块暂存和丢弃，提交并推送。
+- **拉取请求看护**：在 GitHub、GitLab 或 Gitea 上，Overdrive 每隔几分钟检查任务的
+  拉取请求，将其变基到基础分支，并让智能体解决冲突、修复失败的检查、回复审查意见。
+- **用量限制**：按当前速度预估何时会达到 Claude 套餐的限额。
 - **智能体移交**：将一个会话的工作交给另一个智能体，并附上你的笔记和之前的对话。
 - **会话恢复**：每个任务都能恢复其智能体的上一次对话，即使重启之后。
 - **命令行**：智能体可以创建 worktree、启动任务、安排定时任务和修改 worktree hooks
@@ -52,6 +59,10 @@ git worktree 和真实终端。审查 diff、暂存并提交，为每个任务�
 - **键盘操作**：命令面板（`Cmd+K`）以及任务、窗格和面板的快捷键。
 - **主题与插件**：浅色、深色、内置及自定义主题，以及声明式插件
   （[主题与插件](docs/plugins.md)）。
+
+<p align="center">
+  <img alt="一个智能体、其下方的 shell，以及带分支检查结果的源代码管理面板" src="docs/assets/overdrive-2.png">
+</p>
 
 <p align="center">
   <img alt="拉取请求看板：待返工、待审查、已批准和草稿" src="docs/assets/overdrive-3.png">

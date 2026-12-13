@@ -18,7 +18,11 @@
 </p>
 
 <p align="center">
-  <img alt="Un agente, una shell debajo y el panel de control de código con las comprobaciones de la rama" src="docs/assets/overdrive-2.png">
+  <a href="https://on-overdrive.github.io/#film"><img alt="Una tarea pasa de una incidencia de Linear a una pull request con las comprobaciones superadas" src="docs/assets/tour.gif" width="800"></a>
+</p>
+
+<p align="center">
+  <a href="https://on-overdrive.github.io/#film">Ver el recorrido de 45 segundos con sonido</a>
 </p>
 
 Un puesto de mando de escritorio, ligero y local, para agentes de programación.
@@ -51,6 +55,12 @@ haga una pregunta o termine.
   agente de línea de comandos declarado en los ajustes o en un plugin.
 - **Revisar y confirmar**: el diff respecto a la rama base, preparar y descartar
   por archivo o por bloque, commits y pushes.
+- **Seguimiento de pull requests**: en GitHub, GitLab o Gitea, Overdrive revisa la
+  pull request de una tarea cada pocos minutos, hace rebase sobre su base y pide
+  al agente que resuelva los conflictos, corrija las comprobaciones fallidas y
+  responda a las revisiones.
+- **Límites de uso**: mira cuándo alcanzarás los límites de tu plan de Claude al
+  ritmo actual.
 - **Transferencia entre agentes**: pasa el trabajo de una sesión a otro agente,
   con tus notas y la conversación anterior.
 - **Reanudación de sesiones**: cada tarea reanuda la última conversación de su
@@ -64,6 +74,10 @@ haga una pregunta o termine.
   y paneles.
 - **Temas y plugins**: temas claro, oscuro, incluidos y propios, y plugins
   declarativos ([temas y plugins](docs/plugins.md)).
+
+<p align="center">
+  <img alt="Un agente, una shell debajo y el panel de control de código con las comprobaciones de la rama" src="docs/assets/overdrive-2.png">
+</p>
 
 <p align="center">
   <img alt="El tablero de pull requests: por rehacer, pendientes de revisión, aprobadas y borradores" src="docs/assets/overdrive-3.png">

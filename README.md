@@ -17,46 +17,71 @@
 </p>
 
 <p align="center">
-  <img alt="An agent, a shell under it, and the source control panel with the checks of the branch" src="docs/assets/overdrive-2.png">
+  <a href="https://on-overdrive.github.io/#film"><img alt="A task goes from a Linear issue to a pull request with passing checks" src="docs/assets/tour.gif" width="800"></a>
 </p>
 
-A lightweight, local-first desktop cockpit for coding agents.
+<p align="center">
+  <a href="https://on-overdrive.github.io/#film">Watch the 45-second tour with sound</a> ·
+  <a href="#install">Install</a> ·
+  <a href="https://on-overdrive.github.io/">Website</a>
+</p>
 
-Run Claude Code, Codex, OpenCode, Pi or any CLI agent side by side, each in its own
-git worktree and its own real terminal. Review the diff, stage and commit, give
-each task a dedicated context, resume sessions after a restart and get notified
-when an agent asks a question or finishes.
+Overdrive is a desktop app that runs Claude Code, Codex, OpenCode, Pi or any
+command line agent side by side, each in its own git worktree and its own real
+terminal. You review the diff, and decide what ships.
 
-- **Native and light**: Go + Wails, one binary, no bundled Chromium.
+- **Light**: a 9 MB download. Go + Wails, one binary, no bundled Chromium.
 - **Local-first**: no account, no relay, no telemetry.
-- **Deep agent integration**: hooks for reliable status, exact session resume.
-- **Specialised context**: reusable context profiles plus per-task notes,
-  pinned files and issue description, injected into each agent.
-- **Themes and plugins**: JSON themes and declarative plugins.
+- **Open source**: MIT license, on macOS, Linux and Windows.
 
-## Features
+## Highlights
 
-- **Worktrees**: each task gets its own branch and worktree, from the base
-  branch, any revision, or an existing branch. Shared files such as `.env` are
-  copied and a setup script runs first ([configuration](docs/configuration.md)).
-- **Terminal first**: agents run their real interface in a pseudo-terminal,
-  drawn with xterm.js, with split shells next to them and layouts kept per task.
+### Every task gets its own worktree
+
+Paste a Jira or Linear link and the task fills itself in. Overdrive creates the
+branch and its worktree, copies shared files such as `.env`, runs your setup
+script and starts the agent in a real terminal
+([configuration](docs/configuration.md)).
+
+<img alt="A branch leaves main, then Claude Code edits files and runs the tests in its terminal" src="docs/assets/work.gif" width="760">
+
+### Review the diff, and send your comments back
+
+Comment on the lines you would change: the agent gets every comment at once and
+fixes them. Then stage or discard by file or hunk, commit and push.
+
+<img alt="A comment is left on a line of the diff, and the agent adds the missing line" src="docs/assets/review.gif" width="760">
+
+### Pull requests that look after themselves
+
+Turn on babysitting, on GitHub, GitLab or Gitea. Overdrive checks the pull
+request every few minutes, rebases it onto its base and pushes when that goes
+cleanly, and has the agent resolve conflicts, fix failing checks and answer
+review feedback.
+
+<img alt="A failing check is sent to the agent, and all six checks pass" src="docs/assets/checks.gif" width="520">
+
+### Out of tokens? Hand it to another agent
+
+See when you will reach the limits of your Claude plan at the current pace, and
+transfer the session to another agent, with your notes and the previous
+conversation.
+
+<img alt="The usage of a Claude plan climbs to 62%, and its projection reaches the limit" src="docs/assets/usage.gif" width="600">
+
+## More features
+
 - **Agents**: Claude Code, Codex, OpenCode and Pi built in, plus any command line
-  agent declared in the settings or a plugin.
-- **Review and commit**: the diff against the base branch, staging and
-  discarding by file or hunk, commits and pushes.
-- **Pull request babysitting**: on GitHub, GitLab or Gitea, Overdrive checks the
-  pull request of a task every few minutes, rebases it onto its base and pushes
-  when that goes cleanly, and has the task's agent resolve conflicts, fix
-  failing checks and answer review feedback, such as an automated review.
-- **Agent transfer**: hand the work of a session over to another agent, with
-  your notes and the previous conversation.
+  agent declared in the settings or a plugin. Hooks report a reliable status.
 - **Session resume**: each task resumes its last agent conversation, even
   after a restart.
-- **Command line**: agents create worktrees, start tasks, schedule them and
-  change worktree hooks ([command line](docs/command-line.md)).
+- **Context**: reusable context profiles plus per-task notes, pinned files and
+  issue description, injected into each agent.
+- **Split shells**: open shells next to the agent, with a layout kept per task.
 - **Run tab**: agents run the application where you see it too, and read its
   output while it keeps running ([command line](docs/command-line.md#running-the-application)).
+- **Command line**: agents create worktrees, start tasks, schedule them and
+  change worktree hooks ([command line](docs/command-line.md)).
 - **SSH connections**: agents ask to run commands, copy files or forward ports
   on the hosts you saved, and wait until you allow it once, for the task or
   for the project ([SSH connections](docs/ssh-connections.md)).
@@ -64,8 +89,12 @@ when an agent asks a question or finishes.
   finishes its turn or fails.
 - **Keyboard**: a command palette (`Cmd+K`) and shortcuts for tasks, panes and
   panels.
-- **Themes and plugins**: light, dark, bundled and user themes, and
-  declarative plugins ([themes and plugins](docs/plugins.md)).
+- **Themes and plugins**: light, dark, bundled and user themes, and plugins
+  limited to the permissions you allow ([themes and plugins](docs/plugins.md)).
+
+<p align="center">
+  <img alt="An agent, a shell under it, and the source control panel with the checks of the branch" src="docs/assets/overdrive-2.png">
+</p>
 
 <p align="center">
   <img alt="The pull request board: what to rework, what waits for review, what is approved and the drafts" src="docs/assets/overdrive-3.png">

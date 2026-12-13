@@ -18,7 +18,11 @@
 </p>
 
 <p align="center">
-  <img alt="Un agent, un shell en dessous, et le panneau de gestion de source avec les vérifications de la branche" src="docs/assets/overdrive-2.png">
+  <a href="https://on-overdrive.github.io/#film"><img alt="Une tâche passe d’un ticket Linear à une pull request dont les vérifications réussissent" src="docs/assets/tour.gif" width="800"></a>
+</p>
+
+<p align="center">
+  <a href="https://on-overdrive.github.io/#film">Voir la visite de 45 secondes avec le son</a>
 </p>
 
 Un poste de pilotage de bureau, léger et local, pour les agents de code.
@@ -51,6 +55,12 @@ une question ou termine.
   de commande déclaré dans les réglages ou un plugin.
 - **Relecture et commit** : le diff avec la branche de base, l’indexation et
   l’abandon par fichier ou par bloc, les commits et les pushs.
+- **Suivi des pull requests** : sur GitHub, GitLab ou Gitea, Overdrive vérifie la
+  pull request d’une tâche toutes les quelques minutes, la rebase sur sa base, et
+  demande à l’agent de résoudre les conflits, de corriger les vérifications en
+  échec et de répondre aux relectures.
+- **Limites d’utilisation** : voyez quand vous atteindrez les limites de votre
+  forfait Claude au rythme actuel.
 - **Transfert entre agents** : confiez le travail d’une session à un autre agent,
   avec vos notes et la conversation précédente.
 - **Reprise de session** : chaque tâche reprend la dernière conversation de son
@@ -64,6 +74,10 @@ une question ou termine.
   tâches, les volets et les panneaux.
 - **Thèmes et plugins** : thèmes clair, sombre, fournis et personnels, et plugins
   déclaratifs ([thèmes et plugins](docs/plugins.md)).
+
+<p align="center">
+  <img alt="Un agent, un shell en dessous, et le panneau de gestion de source avec les vérifications de la branche" src="docs/assets/overdrive-2.png">
+</p>
 
 <p align="center">
   <img alt="Le tableau des pull requests : à retravailler, en attente de relecture, approuvées et brouillons" src="docs/assets/overdrive-3.png">
