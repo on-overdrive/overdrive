@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  <a href="https://on-overdrive.github.io/#film"><img alt="مهمة تنتقل من تذكرة Linear إلى طلب دمج اجتاز كل الفحوص" src="docs/assets/tour.gif" width="800"></a>
+  <a href="https://on-overdrive.github.io/#film"><img alt="نافذة Overdrive: المشاريع ومهامها، ومحادثة مع وكيل، وطلب الدمج مع فحوصه" src="docs/assets/overdrive-4.png"></a>
 </p>
 
 <p align="center">

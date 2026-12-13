@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  <a href="https://on-overdrive.github.io/#film"><img alt="一个任务从 Linear 问题到检查全部通过的拉取请求" src="docs/assets/tour.gif" width="800"></a>
+  <a href="https://on-overdrive.github.io/#film"><img alt="Overdrive 窗口：项目及其任务、与智能体的对话，以及带检查结果的拉取请求" src="docs/assets/overdrive-4.png"></a>
 </p>
 
 <p align="center">

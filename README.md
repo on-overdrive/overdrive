@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <a href="https://on-overdrive.github.io/#film"><img alt="A task goes from a Linear issue to a pull request with passing checks" src="docs/assets/tour.gif" width="800"></a>
+  <a href="https://on-overdrive.github.io/#film"><img alt="The Overdrive window: the projects and their tasks, a conversation with an agent, and the pull request with its checks" src="docs/assets/overdrive-4.png"></a>
 </p>
 
 <p align="center">
