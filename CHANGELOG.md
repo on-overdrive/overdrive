@@ -13,6 +13,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   from the same dialog. The new agent is told where the previous one worked and
   how to read its changes; those not committed stay in their worktree.
 
+### Fixed
+
+- The chat no longer shows the report of a subagent as a message of yours: it
+  is in the call that started the subagent, a click away. A message from
+  another agent shows as a notice.
+
 ## [0.19.0] - 2026-12-13
 
 ### Added

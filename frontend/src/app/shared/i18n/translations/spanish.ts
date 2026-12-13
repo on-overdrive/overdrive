@@ -1483,4 +1483,6 @@ export const SPANISH: Record<string, string> = {
   'This worktree': 'Este worktree',
   'The current agent stops if it is running. The new one starts in the other worktree and is told where the changes are: those not committed stay in this one. It also reads the previous conversation, when available.':
     'El agente actual se detiene si está en marcha. El nuevo empieza en el otro worktree y sabe dónde están los cambios: los que no tienen commit se quedan en este. También lee la conversación anterior, si es posible.',
+  'A subagent sent its report': 'Un subagente envió su informe',
+  'Another agent sent a message': 'Otro agente envió un mensaje',
 };

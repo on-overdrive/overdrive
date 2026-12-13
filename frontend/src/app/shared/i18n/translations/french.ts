@@ -1603,4 +1603,6 @@ export const FRENCH: Record<string, string> = {
   'This worktree': 'Ce worktree',
   'The current agent stops if it is running. The new one starts in the other worktree and is told where the changes are: those not committed stay in this one. It also reads the previous conversation, when available.':
     'L’agent actuel s’arrête s’il est en cours. Le nouveau démarre dans l’autre worktree et apprend où sont les changements : ceux qui ne sont pas commités restent dans celui-ci. Il lit aussi la conversation précédente, si possible.',
+  'A subagent sent its report': 'Un sous-agent a envoyé son rapport',
+  'Another agent sent a message': 'Un autre agent a envoyé un message',
 };

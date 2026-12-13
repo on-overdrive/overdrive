@@ -20,6 +20,9 @@ const maximumFieldLength = 6000
 type builder struct {
 	messages []Message
 	tools    map[string]*ToolCall
+	// reported are the calls whose output is the report of their subagent,
+	// which a result recorded again must not replace.
+	reported map[string]bool
 	// queued are the messages waiting for the agent, the oldest first.
 	queued []string
 }
@@ -52,7 +55,7 @@ func (builder *builder) result() []Message {
 }
 
 func newBuilder() *builder {
-	return &builder{tools: map[string]*ToolCall{}}
+	return &builder{tools: map[string]*ToolCall{}, reported: map[string]bool{}}
 }
 
 // add appends a part to the last message when both are the agent's: its
@@ -80,7 +83,9 @@ func (builder *builder) finish(toolID string, output string, failed bool) {
 	if !found {
 		return
 	}
-	tool.Output = clip(strings.TrimSpace(output))
+	if !builder.reported[toolID] {
+		tool.Output = clip(strings.TrimSpace(output))
+	}
 	tool.Done = true
 	tool.Failed = failed
 }
@@ -101,10 +106,15 @@ func eachLine(reader io.Reader, read func(line []byte)) error {
 
 // clip keeps the beginning of a long text, on a character boundary.
 func clip(text string) string {
-	if len(text) <= maximumFieldLength {
+	return clipTo(text, maximumFieldLength)
+}
+
+// clipTo keeps the beginning of a text longer than a number of bytes.
+func clipTo(text string, maximum int) string {
+	if len(text) <= maximum {
 		return text
 	}
-	cut := maximumFieldLength
+	cut := maximum
 	for cut > 0 && !utf8.RuneStart(text[cut]) {
 		cut--
 	}

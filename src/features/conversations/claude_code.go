@@ -73,7 +73,16 @@ func readClaudeCode(reader io.Reader) ([]Message, error) {
 	builder := newBuilder()
 	err := eachLine(reader, func(raw []byte) {
 		var line claudeLine
-		if json.Unmarshal(raw, &line) != nil || line.IsSidechain || line.IsMeta || line.IsCompactSummary || line.IsVisibleInTranscriptOnly {
+		if json.Unmarshal(raw, &line) != nil || line.IsSidechain || line.IsCompactSummary || line.IsVisibleInTranscriptOnly {
+			return
+		}
+		if line.IsMeta {
+			// Among them, only the messages of other agents show.
+			if line.Type == "user" && line.Message != nil {
+				if text := queuedText(line.Message.Content); isAgentMessage(text) {
+					readAgentMessage(builder, line, text)
+				}
+			}
 			return
 		}
 		if line.Type == "system" && line.Subtype == "compact_boundary" {
@@ -115,13 +124,13 @@ func readClaudeQueue(builder *builder, line claudeLine) bool {
 		text := queuedText(line.Content)
 		switch line.Operation {
 		case "enqueue":
-			// A notification the agent gets waits in the queue too; it shows
+			// What the application or another agent tells the agent waits in the queue too; it shows
 			// once the agent takes it.
-			if !strings.HasPrefix(text, "<task-notification>") {
+			if !strings.HasPrefix(text, "<task-notification>") && !isAgentMessage(text) {
 				builder.enqueue(text)
 			}
 		case "remove", "dequeue":
-			if !strings.HasPrefix(text, "<task-notification>") {
+			if !strings.HasPrefix(text, "<task-notification>") && !isAgentMessage(text) {
 				builder.unqueue(text)
 			}
 		case "popAll", "clear":
@@ -131,7 +140,10 @@ func readClaudeQueue(builder *builder, line claudeLine) bool {
 	case "attachment":
 		attachment := line.Attachment
 		if attachment != nil && attachment.Type == "queued_command" && (attachment.CommandMode == "" || attachment.CommandMode == "prompt") {
-			if text := queuedText(attachment.Prompt); text != "" && !hasAnyPrefix(text, claudeHiddenPrefixes) {
+			text := queuedText(attachment.Prompt)
+			if isAgentMessage(text) {
+				readAgentMessage(builder, line, text)
+			} else if text != "" && !hasAnyPrefix(text, claudeHiddenPrefixes) {
 				builder.add(RoleUser, line.UUID, line.Timestamp, Part{Kind: PartText, Text: withoutPasteMarks(text)})
 			}
 		}
@@ -178,6 +190,8 @@ func readClaudeUser(builder *builder, line claudeLine) {
 				if match := claudeTaskSummary.FindStringSubmatch(text); match != nil {
 					builder.add(RoleNotice, line.UUID, line.Timestamp, Part{Kind: PartText, Text: strings.TrimSpace(match[1])})
 				}
+			case isAgentMessage(text):
+				readAgentMessage(builder, line, text)
 			case hasAnyPrefix(text, claudeHiddenPrefixes):
 			default:
 				builder.add(RoleUser, line.UUID, line.Timestamp, Part{Kind: PartText, Text: withoutPasteMarks(text)})

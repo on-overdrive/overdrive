@@ -1426,4 +1426,6 @@ export const CHINESE: Record<string, string> = {
   'This worktree': '当前工作树',
   'The current agent stops if it is running. The new one starts in the other worktree and is told where the changes are: those not committed stay in this one. It also reads the previous conversation, when available.':
     '当前智能体如在运行将被停止。新智能体在另一个工作树中启动，并会得知改动所在位置：未提交的改动留在当前工作树中。如有之前的对话，它也会读取。',
+  'A subagent sent its report': '一个子智能体发送了报告',
+  'Another agent sent a message': '另一个智能体发送了消息',
 };

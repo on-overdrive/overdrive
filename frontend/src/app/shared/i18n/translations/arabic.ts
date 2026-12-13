@@ -1449,4 +1449,6 @@ export const ARABIC: Record<string, string> = {
   'This worktree': 'شجرة العمل هذه',
   'The current agent stops if it is running. The new one starts in the other worktree and is told where the changes are: those not committed stay in this one. It also reads the previous conversation, when available.':
     'يتوقف الوكيل الحالي إن كان يعمل. يبدأ الوكيل الجديد في شجرة العمل الأخرى ويُخبَر بمكان التغييرات: ما لم يُودَع منها يبقى في هذه. ويقرأ أيضًا المحادثة السابقة إن وُجدت.',
+  'A subagent sent its report': 'أرسل وكيل فرعي تقريره',
+  'Another agent sent a message': 'أرسل وكيل آخر رسالة',
 };
