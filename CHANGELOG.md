@@ -42,6 +42,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The conversations of a bot show the face it makes in each, its state and the
   whole width of its title, by day and in the color of the bot. Drag the edge
+- The automatic merge calls its choice to merge without a review "No approval",
+  in the settings and on the review card.
   of the list to resize it; a double click puts it back.
 - The settings of a bot show its `soul.md` without editing it: open it in your
   editor from there.

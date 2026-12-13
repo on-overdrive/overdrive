@@ -153,9 +153,11 @@ export class AutomergeRow {
   private describeRules(): string {
     const rules = this.automerge.rules();
     const parts = [
-      this.i18n.t(rules.minimumApprovals === 1 ? '1 approval' : '{count} approvals', {
-        count: rules.minimumApprovals,
-      }),
+      rules.minimumApprovals === 0
+        ? this.i18n.t('No approval')
+        : this.i18n.t(rules.minimumApprovals === 1 ? '1 approval' : '{count} approvals', {
+            count: rules.minimumApprovals,
+          }),
     ];
     if (rules.requirePassingChecks) {
       parts.push(this.i18n.t('passing checks'));

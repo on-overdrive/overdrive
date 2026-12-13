@@ -927,6 +927,7 @@ export const ARABIC: Record<string, string> = {
   'The pull request was closed': 'أُغلق طلب الدمج',
   'Could not merge': 'تعذر الدمج',
   'Merge automatically': 'الدمج تلقائيًا',
+  'No approval': 'بدون موافقة',
   '1 approval': 'موافقة واحدة',
   '{count} approvals': '{count} موافقات',
   'passing checks': 'فحوصات ناجحة',

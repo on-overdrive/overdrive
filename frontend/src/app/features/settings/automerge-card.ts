@@ -128,7 +128,7 @@ export class AutomergeCard {
       value: count,
       label:
         count === 0
-          ? this.i18n.t('None')
+          ? this.i18n.t('No approval')
           : this.i18n.t(count === 1 ? '1 approval' : '{count} approvals', { count }),
     })),
   );

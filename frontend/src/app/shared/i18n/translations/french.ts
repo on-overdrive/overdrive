@@ -1026,6 +1026,7 @@ export const FRENCH: Record<string, string> = {
   'The pull request was closed': 'La pull request a été fermée',
   'Could not merge': 'Merge impossible',
   'Merge automatically': 'Merger automatiquement',
+  'No approval': 'Aucune approbation',
   '1 approval': '1 approbation',
   '{count} approvals': '{count} approbations',
   'passing checks': 'checks au vert',

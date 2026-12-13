@@ -952,6 +952,7 @@ export const SPANISH: Record<string, string> = {
   'The pull request was closed': 'La pull request se cerró',
   'Could not merge': 'No se pudo fusionar',
   'Merge automatically': 'Fusionar automáticamente',
+  'No approval': 'Sin aprobación',
   '1 approval': '1 aprobación',
   '{count} approvals': '{count} aprobaciones',
   'passing checks': 'checks en verde',

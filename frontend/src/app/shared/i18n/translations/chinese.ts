@@ -913,6 +913,7 @@ export const CHINESE: Record<string, string> = {
   'The pull request was closed': '拉取请求已关闭',
   'Could not merge': '无法合并',
   'Merge automatically': '自动合并',
+  'No approval': '无需批准',
   '1 approval': '1 个批准',
   '{count} approvals': '{count} 个批准',
   'passing checks': '检查通过',
