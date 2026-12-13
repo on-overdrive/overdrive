@@ -918,6 +918,12 @@ export const SPANISH: Record<string, string> = {
   'Instructions for every project': 'Instrucciones para todos los proyectos',
   'Permissions, hooks and environment': 'Permisos, hooks y entorno',
   'Model, approvals, sandbox and MCP servers': 'Modelo, aprobaciones, sandbox y servidores MCP',
+  'Ask when needed': 'Preguntar si hace falta',
+  'Never ask': 'No preguntar nunca',
+  'Runs routine edits and commands, asks for the rest.':
+    'Hace las ediciones y los comandos habituales, pregunta por el resto.',
+  'Loads the skills of this directory instead.': 'Carga en su lugar las skills de este directorio.',
+  'Model, permissions and hooks': 'Modelo, permisos y hooks',
   'Model, permissions, agents and MCP servers': 'Modelo, permisos, agentes y servidores MCP',
   All: 'Todo',
   Filter: 'Filtro',

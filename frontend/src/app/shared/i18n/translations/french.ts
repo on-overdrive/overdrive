@@ -993,6 +993,12 @@ export const FRENCH: Record<string, string> = {
   'Instructions for every project': 'Instructions pour tous les projets',
   'Permissions, hooks and environment': 'Permissions, hooks et environnement',
   'Model, approvals, sandbox and MCP servers': 'Modèle, approbations, bac à sable et serveurs MCP',
+  'Ask when needed': 'Demander si besoin',
+  'Never ask': 'Ne jamais demander',
+  'Runs routine edits and commands, asks for the rest.':
+    'Fait les modifications et commandes courantes, demande pour le reste.',
+  'Loads the skills of this directory instead.': 'Charge plutôt les skills de ce dossier.',
+  'Model, permissions and hooks': 'Modèle, permissions et hooks',
   'Model, permissions, agents and MCP servers': 'Modèle, permissions, agents et serveurs MCP',
   All: 'Tout',
   Filter: 'Filtre',
