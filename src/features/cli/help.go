@@ -87,11 +87,11 @@ or else one guessed from its files. COMMAND runs in the current folder.
 What runs becomes the run command of the project, unless the user set one;
 --save replaces that one too. "app logs" prints the latest lines and whether it still runs, without waiting.
 
-A schedule with --bot wakes that bot: its prompt opens a new conversation with
-it. "bot send" opens a conversation with a bot, starting from the message.
+A schedule with --bot wakes that bot: each run continues the conversation of
+the previous one, or opens one the first time. "bot send" opens a conversation with a bot, starting from the message.
 "bot tell" lets a bot show the user a message, with a notification.
-"bot react" makes a bot, by default the one running the command, open a
-conversation with the prompt when Overdrive opens or the computer wakes.
+"bot react" makes a bot, by default the one running the command, work
+from the prompt when Overdrive opens or the computer wakes, in the same way.
 
 The ssh commands work from the agent of a task only. Each asks the user, who
 may allow the connection once, for the task or for the project; the command

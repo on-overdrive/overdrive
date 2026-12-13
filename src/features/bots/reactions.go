@@ -37,8 +37,8 @@ const (
 	maximumReactionPrompt = 8 * 1024
 )
 
-// Reaction is what a bot does when an event happens: a new conversation
-// that starts from its prompt.
+// Reaction is what a bot does when an event happens: its prompt
+// continues the conversation of the last time, or opens one.
 type Reaction struct {
 	Event  string `json:"event" yaml:"event"`
 	Prompt string `json:"prompt" yaml:"prompt"`
@@ -101,7 +101,7 @@ func (service *Service) changeReactions(botID string, change func([]Reaction) []
 	return saved.Reactions, nil
 }
 
-// React opens a conversation with each bot that reacts to the event, and
+// React wakes each bot that reacts to the event, and
 // keeps it in their activity. Detail, when given, tells more of the event.
 func React(service *Service, event string, detail string) {
 	if !service.Enabled() {
@@ -124,7 +124,7 @@ func React(service *Service, event string, detail string) {
 			if detail != "" {
 				sentence += " " + detail
 			}
-			_, err := StartInBackground(service, bot.ID, sentence+"\n\n"+reaction.Prompt, reaction.Prompt)
+			_, err := StartInBackground(service, bot.ID, ReactionJob(event), sentence+"\n\n"+reaction.Prompt, reaction.Prompt)
 			activity := Activity{Kind: ActivityEvent, Action: "reacted to " + event, Detail: reaction.Prompt}
 			if err != nil {
 				activity.Failed, activity.Error = true, err.Error()

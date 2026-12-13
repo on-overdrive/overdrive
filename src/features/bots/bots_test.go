@@ -34,6 +34,9 @@ type fakeWorkspaces struct {
 	titles  map[string]string
 	started []AgentStart
 	running map[string]bool
+	busy    map[string]bool
+	// onStop records the end of the session of a stopped agent.
+	onStop func(terminalID string)
 }
 
 func (workspaces *fakeWorkspaces) Ensure(projectID string, title string) (domain.Task, error) {
@@ -49,7 +52,14 @@ func (workspaces *fakeWorkspaces) StartAgent(request AgentStart) error {
 
 func (workspaces *fakeWorkspaces) Stop(terminalID string) error {
 	workspaces.running[terminalID] = false
+	if workspaces.onStop != nil {
+		workspaces.onStop(terminalID)
+	}
 	return nil
+}
+
+func (workspaces *fakeWorkspaces) Busy(_ string, terminalID string) bool {
+	return workspaces.busy[terminalID]
 }
 
 func (workspaces *fakeWorkspaces) Running(terminalID string) bool {
@@ -120,7 +130,7 @@ func newTestService(t *testing.T) (*Service, *fakeProjects, *fakeWorkspaces, *fa
 		t.Fatal(err)
 	}
 	projects := &fakeProjects{added: map[string]domain.Project{}}
-	workspaces := &fakeWorkspaces{titles: map[string]string{}, running: map[string]bool{}}
+	workspaces := &fakeWorkspaces{titles: map[string]string{}, running: map[string]bool{}, busy: map[string]bool{}}
 	sessions := &fakeSessions{}
 	return NewService(directory, projects, workspaces, sessions, &fakeTrust{}, testSchedules, fakeSettings{enabledSettingKey: "true"}, fakePrompts{}, nil, nil), projects, workspaces, sessions
 }
@@ -336,8 +346,8 @@ func TestABotWorkingOnItsOwnStaysSilentUnlessItTellsSomething(t *testing.T) {
 	service, _, workspaces, sessions := newTestService(t)
 	bot, _ := service.Create(Draft{Name: "Atlas", ProviderIdentifier: "claude-code"})
 	bot, _ = FindByName(service, "Atlas")
-	quiet, _ := StartInBackground(service, bot.ID, "Check the CVE", "")
-	told, _ := StartInBackground(service, bot.ID, "Check the servers", "")
+	quiet, _ := StartInBackground(service, bot.ID, "cve", "Check the CVE", "")
+	told, _ := StartInBackground(service, bot.ID, "servers", "Check the servers", "")
 	if !strings.HasSuffix(workspaces.started[0].Prompt, backgroundNote) {
 		t.Fatalf("prompt = %q", workspaces.started[0].Prompt)
 	}
@@ -383,7 +393,7 @@ func TestTurnedOffBotsReactToNothing(t *testing.T) {
 		t.Fatalf("enabled = %v, %v", service.Enabled(), err)
 	}
 	React(service, EventOverdriveStarted, "")
-	if _, err := StartInBackground(service, bot.ID, "Check", ""); err == nil || len(workspaces.started) != 0 {
+	if _, err := StartInBackground(service, bot.ID, "check", "Check", ""); err == nil || len(workspaces.started) != 0 {
 		t.Fatalf("a turned off bot started: %+v", workspaces.started)
 	}
 }
@@ -392,7 +402,7 @@ func TestConversationsAreTitledFromHowTheyStarted(t *testing.T) {
 	service, _, _, sessions := newTestService(t)
 	bot, _ := service.Create(Draft{Name: "Atlas", ProviderIdentifier: "claude-code"})
 	asked, _ := service.StartConversation(bot.ID, "  Write me a report on the CVE of the last day, the critical ones first, then the rest  ")
-	scheduled, _ := StartInBackground(service, bot.ID, "Long prompt", "Morning CVE report")
+	scheduled, _ := StartInBackground(service, bot.ID, "cve", "Long prompt", "Morning CVE report")
 	empty, _ := service.StartConversation(bot.ID, "")
 	_ = Tell(service, bot.ID, scheduled, "Two critical CVE")
 	sessions.sessions = []domain.AgentSession{

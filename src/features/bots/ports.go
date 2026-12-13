@@ -28,6 +28,9 @@ type Workspaces interface {
 	StartAgent(request AgentStart) error
 	// Running reports whether the agent of a terminal runs.
 	Running(terminalID string) bool
+	// Busy reports whether the agent of a terminal works, or waits for an
+	// answer of the user.
+	Busy(taskID string, terminalID string) bool
 	// Stop ends the agent of a terminal.
 	Stop(terminalID string) error
 }

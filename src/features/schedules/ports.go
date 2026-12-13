@@ -2,6 +2,8 @@ package schedules
 
 // TaskRequest describes the task a run creates.
 type TaskRequest struct {
+	// ScheduleID is the schedule that runs.
+	ScheduleID               string
 	ProjectID                string
 	Title                    string
 	ProviderIdentifier       string

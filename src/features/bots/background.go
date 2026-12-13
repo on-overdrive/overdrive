@@ -14,7 +14,13 @@ const backgroundNote = "\n\n(This conversation runs in the background: the user 
 	"the conversation then shows to them with a notification, and they read what you answer in it. " +
 	"Otherwise just finish your turn without a word for them: the conversation is then deleted.)"
 
-// backgroundRun is a conversation a bot opened on its own, on an event or a
+// continuedNote ends the prompt that continues a conversation the user sees.
+const continuedNote = "\n\n(Overdrive sent this message, not the user: it continues this conversation in the background, and they get no notification. " +
+	"Only if something deserves their attention, run `\"$OVERDRIVE_CLI\" bot tell --message \"<what to tell them>\"`: " +
+	"they then get a notification, and read what you answer here. " +
+	"Otherwise just finish your turn without a word for them.)"
+
+// backgroundRun is a conversation a bot runs on its own, on an event or a
 // schedule.
 type backgroundRun struct {
 	botID string
@@ -39,13 +45,14 @@ func (runs *background) hidden(terminalID string) bool {
 	return found && run.hidden
 }
 
-// StartInBackground opens a conversation with a bot that the user neither
-// sees nor hears of, unless the bot tells them something in it.
-func StartInBackground(service *Service, botID string, prompt string, title string) (string, error) {
+// StartInBackground makes a bot work on a job without the user seeing or
+// hearing of it, unless the bot tells them something. The job goes on in the
+// conversation of its last run when there is one, else in a new one.
+func StartInBackground(service *Service, botID string, job string, prompt string, title string) (string, error) {
 	if !service.Enabled() {
 		return "", failures.New(failures.KindInvalidInput, "the bots are turned off in the settings")
 	}
-	terminalID, err := StartTitled(service, botID, prompt+backgroundNote, title)
+	conversation, err := service.runJob(botID, job, prompt, title)
 	if err != nil {
 		return "", err
 	}
@@ -53,9 +60,9 @@ func StartInBackground(service *Service, botID string, prompt string, title stri
 	if service.background.runs == nil {
 		service.background.runs = map[string]*backgroundRun{}
 	}
-	service.background.runs[terminalID] = &backgroundRun{botID: botID, hidden: true}
+	service.background.runs[conversation.TerminalID] = &backgroundRun{botID: botID, hidden: !conversation.Shown}
 	service.background.mutex.Unlock()
-	return terminalID, nil
+	return conversation.TerminalID, nil
 }
 
 // ObserveAgentStatus follows the agents of the bots: a conversation opened in
@@ -125,6 +132,7 @@ func Tell(service *Service, botID string, terminalID string, message string) err
 		run.hidden = false
 	}
 	service.background.mutex.Unlock()
+	service.showJob(botID, terminalID)
 	_ = Record(service, botID, Activity{Kind: ActivityMessage, Action: "told you", Detail: message, TerminalID: terminalID})
 	if service.publisher != nil {
 		service.publisher.Publish(domain.EventBotMessage, domain.BotMessageEvent{

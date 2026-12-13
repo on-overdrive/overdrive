@@ -75,6 +75,15 @@ func (adapter botWorkspaces) Stop(terminalID string) error {
 	return adapter.terminals.Close(terminalID)
 }
 
+func (adapter botWorkspaces) Busy(taskID string, terminalID string) bool {
+	switch adapter.orchestrator.AgentStatuses(taskID)[terminalID] {
+	case domain.TaskStatusCreating, domain.TaskStatusRunning, domain.TaskStatusWaitingForInput:
+		return true
+	default:
+		return false
+	}
+}
+
 func (adapter botWorkspaces) Running(terminalID string) bool {
 	description, err := adapter.terminals.Describe(terminalID)
 	return err == nil && description.Running

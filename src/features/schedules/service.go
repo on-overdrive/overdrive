@@ -163,6 +163,7 @@ func (service *Service) runDue() error {
 func (service *Service) run(schedule Schedule) error {
 	ranAt := service.now()
 	taskID, err := service.tasks.StartTask(TaskRequest{
+		ScheduleID:               schedule.ID,
 		ProjectID:                schedule.ProjectID,
 		Title:                    schedule.Title,
 		ProviderIdentifier:       schedule.ProviderIdentifier,

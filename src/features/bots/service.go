@@ -176,8 +176,9 @@ func (service *Service) Conversations(botID string) ([]Conversation, error) {
 	service.mutex.Lock()
 	titles := service.store.titles(botID)
 	service.mutex.Unlock()
+	hidden := service.hiddenJobs(botID)
 	for _, session := range sessions {
-		if service.background.hidden(session.TerminalID) {
+		if hidden[session.TerminalID] || service.background.hidden(session.TerminalID) {
 			continue
 		}
 		title, named := titles[session.TerminalID]
