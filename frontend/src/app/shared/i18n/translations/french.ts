@@ -1027,6 +1027,8 @@ export const FRENCH: Record<string, string> = {
   'Could not merge': 'Merge impossible',
   'Merge automatically': 'Merger automatiquement',
   'No approval': 'Aucune approbation',
+  'Search the settings': 'Rechercher un réglage',
+  'Clear the search': 'Effacer la recherche',
   '1 approval': '1 approbation',
   '{count} approvals': '{count} approbations',
   'passing checks': 'checks au vert',

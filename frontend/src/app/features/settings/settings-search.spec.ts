@@ -1,0 +1,81 @@
+import { describe, expect, it } from 'vitest';
+import { FRENCH } from '@shared/i18n/translations/french';
+import { SETTINGS_INDEX } from './settings-index';
+import { findSetting } from './settings-reveal';
+import { searchSettings } from './settings-search';
+import { SETTINGS_SECTIONS } from './settings-sections';
+
+const english = (text: string): string => text;
+const french = (text: string): string => (FRENCH as Record<string, string>)[text] ?? text;
+const found = (query: string, translate = english): string[] =>
+  searchSettings(query, translate).map(({ section, label }) =>
+    label ? `${section.identifier}/${label}` : section.identifier,
+  );
+
+describe('searchSettings', () => {
+  it('finds nothing without a word', () => {
+    expect(found('  ')).toEqual([]);
+    expect(found('zzz')).toEqual([]);
+  });
+
+  it('puts what is named so before what only mentions it', () => {
+    const results = found('approv');
+    expect(results[0]).toBe('gitServer/Approvals required');
+    expect(found('jira')[0]).toBe('jira');
+  });
+
+  it('takes every word, in any order', () => {
+    expect(found('board pull')).toContain('gitServer/Pull request board');
+    expect(found('board zzz')).toEqual([]);
+  });
+
+  it('searches in the language of the interface, accents or not, and in English', () => {
+    for (const query of ['approbations requises', 'approvals']) {
+      expect(found(query, french)).toContain('gitServer/Approvals required');
+    }
+    expect(found('mises a jour', french)).toContain('general/Updates');
+  });
+});
+
+describe('SETTINGS_INDEX', () => {
+  const settings = Object.values(SETTINGS_INDEX).flat();
+
+  it('holds the settings of every page', async () => {
+    // Pages are read as text: most need the backend to render.
+    const { readFileSync, readdirSync } = await import('node:fs' as string);
+    const folder = 'src/app/features/settings';
+    // These rows show only while a script is edited.
+    const files = (readdirSync(folder) as string[]).filter(
+      (file) => /(?<!\.spec)\.(ts|html)$/.test(file) && file !== 'script-editor.ts',
+    );
+    const labels = files.flatMap((file) =>
+      [
+        ...(readFileSync(`${folder}/${file}`, 'utf8') as string).matchAll(
+          /class="(?:row-label|card-title)"\s*>\s*\{\{\s*'([^']+)'\s*\|\s*t\s*\}\}/g,
+        ),
+      ].map((match) => match[1]),
+    );
+    expect(labels.length).toBeGreaterThan(30);
+    const indexed = new Set(settings.map((setting) => setting.label));
+    expect(labels.filter((label) => !indexed.has(label))).toEqual([]);
+  });
+
+  it('uses the texts of the pages, which have a translation', () => {
+    const names = new Set(['GitHub', 'GitLab', 'Gitea', ...SETTINGS_SECTIONS.map((s) => s.label)]);
+    const texts = settings.flatMap(({ label, hint }) => (hint ? [label, hint] : [label]));
+    expect(texts.filter((text) => !names.has(text) && !(text in FRENCH))).toEqual([]);
+  });
+});
+
+describe('findSetting', () => {
+  it('finds the row of a label, with or without a badge', () => {
+    const page = document.createElement('div');
+    page.innerHTML = `
+      <h3 class="card-title">Updates</h3>
+      <div class="row" id="a"><span class="row-label">Chats</span></div>
+      <div class="row" id="b"><span class="row-label">Chat <span>Experimental</span></span></div>`;
+    expect(findSetting(page, 'Chat')?.id).toBe('b');
+    expect(findSetting(page, 'Updates')?.className).toBe('card-title');
+    expect(findSetting(page, 'Missing')).toBeUndefined();
+  });
+});

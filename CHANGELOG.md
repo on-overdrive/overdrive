@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   once its remote control is on. A click turns remote control on, then opens
   the session on claude.ai.
 - A right click on the status bar chooses what it shows.
+- The settings have a search field, also under `Ctrl+F` or `Cmd+F`: it finds
+  each setting by its name or description, and shows where it is.
 - Asked to run the application, agents start it in the Run tab of their
   workspace, where you see it too, and read its output while it keeps running:
   `overdrive app run`, `app logs` and `app stop`. The tab opens behind the one
@@ -40,21 +42,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- The conversations of a bot show the face it makes in each, its state and the
-  whole width of its title, by day and in the color of the bot. Drag the edge
 - The automatic merge calls its choice to merge without a review "No approval",
   in the settings and on the review card.
+- The conversations of a bot show the face it makes in each, its state and the
+  whole width of its title, by day and in the color of the bot. Drag the edge
   of the list to resize it; a double click puts it back.
 - The settings of a bot show its `soul.md` without editing it: open it in your
   editor from there.
 
-## [0.17.0] - 2026-12-12
-
-### Added
-
 ### Fixed
 
 - The cup of the status bar stays in line with the other items once it steams.
+
+## [0.17.0] - 2026-12-12
+
+### Added
 
 - GitLab, on gitlab.com or a self-managed site, connected in the settings with
   a token or through the login of `glab`: the merge request and the pipeline

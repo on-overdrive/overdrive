@@ -928,6 +928,8 @@ export const ARABIC: Record<string, string> = {
   'Could not merge': 'تعذر الدمج',
   'Merge automatically': 'الدمج تلقائيًا',
   'No approval': 'بدون موافقة',
+  'Search the settings': 'ابحث في الإعدادات',
+  'Clear the search': 'مسح البحث',
   '1 approval': 'موافقة واحدة',
   '{count} approvals': '{count} موافقات',
   'passing checks': 'فحوصات ناجحة',

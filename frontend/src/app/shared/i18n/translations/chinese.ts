@@ -914,6 +914,8 @@ export const CHINESE: Record<string, string> = {
   'Could not merge': '无法合并',
   'Merge automatically': '自动合并',
   'No approval': '无需批准',
+  'Search the settings': '搜索设置',
+  'Clear the search': '清除搜索',
   '1 approval': '1 个批准',
   '{count} approvals': '{count} 个批准',
   'passing checks': '检查通过',

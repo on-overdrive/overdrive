@@ -1,25 +1,5 @@
 <div class="page" role="dialog" aria-modal="true" [attr.aria-label]="'Settings' | t">
-  <nav [attr.aria-label]="'Settings sections' | t">
-    <h1>{{ 'Settings' | t }}</h1>
-    @for (group of groups; track group.label) {
-      <div class="group">
-        <span class="group-label">{{ group.label | t }}</span>
-        @for (item of group.sections; track item.identifier) {
-          <button
-            type="button"
-            [attr.aria-current]="item.identifier === current() ? 'page' : null"
-            (click)="current.set(item.identifier)"
-          >
-            <app-icon [name]="item.icon" [size]="16" />
-            {{ item.label | t }}
-          </button>
-        }
-      </div>
-    }
-    <button type="button" class="leave" (click)="close()">
-      {{ 'Close' | t }} <app-keyboard-hint shortcut="Esc" />
-    </button>
-  </nav>
+  <app-settings-navigation [current]="current()" (picked)="open($event)" (closed)="close()" />
 
   <main>
     <div class="column" [class.wide]="section().wide">
@@ -30,7 +10,7 @@
         </div>
         <app-icon-button icon="close" label="Close the settings" (pressed)="close()" />
       </header>
-      <div class="body">
+      <div class="body" #body>
         @switch (current()) {
           @case ('general') {
             <app-general-settings />
