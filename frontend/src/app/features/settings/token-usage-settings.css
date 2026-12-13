@@ -1,3 +1,15 @@
+/* One range for the whole page: it stays in reach along the sections. */
+.range {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: calc(-1 * var(--space-5));
+  padding: var(--space-3) 0;
+  background: var(--color-background);
+}
+
 .totals {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

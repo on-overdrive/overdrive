@@ -5,38 +5,37 @@ import { readFailure } from '@core/runtime/failure';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { friendlyModelName } from '@shared/model-names';
-import { SegmentedControl, type SegmentOption } from '@shared/segmented-control';
+import { SegmentedControl } from '@shared/segmented-control';
+import { ActivityYear } from './activity-year';
 import { TokenBreakdown } from './token-breakdown';
 import { TokenShareList, type ShareRow } from './token-share-list';
 import { compactTokens, dollars } from './token-format';
 import {
+  TIME_RANGES,
   dateOfDay,
-  modelsOf,
-  periodsOf,
+  isMonthly,
   rangeStart,
-  type TokenPeriod,
-  type TokenRange,
-} from './token-history';
-
-const RANGES: SegmentOption<TokenRange>[] = [
-  { value: 'days', label: '30 days' },
-  { value: 'months', label: 'Months' },
-];
+  storedRange,
+  storeRange,
+  type TimeRange,
+} from './time-range';
+import { firstDayOf, modelsOf, periodsOf, type TokenPeriod } from './token-history';
 
 /**
- * Every token Claude Code used on this computer: the totals, a bar for each
- * day or month, and the share of each model, project, conversation and tool.
+ * The activity of each day, then every token Claude Code used on this
+ * computer: the totals, a bar for each day or month, and the share of each
+ * model, project, conversation and tool. One range applies to them all.
  */
 @Component({
   selector: 'app-token-usage-settings',
-  imports: [TranslatePipe, SegmentedControl, TokenShareList, TokenBreakdown],
+  imports: [ActivityYear, TranslatePipe, SegmentedControl, TokenShareList, TokenBreakdown],
   templateUrl: './token-usage-settings.html',
   styleUrls: ['./settings-section.css', './settings-card.css', './token-usage-settings.css'],
 })
 export class TokenUsageSettings {
   private readonly i18n = inject(I18nStore);
-  protected readonly ranges = RANGES;
-  protected readonly range = signal<TokenRange>('days');
+  protected readonly ranges = TIME_RANGES;
+  protected readonly range = signal<TimeRange>(storedRange());
   protected readonly history = signal<TokenHistory | undefined>(undefined);
   protected readonly failure = signal('');
   protected readonly hovered = signal<TokenPeriod | undefined>(undefined);
@@ -44,29 +43,37 @@ export class TokenUsageSettings {
 
   protected readonly days = computed(() => this.history()?.days ?? []);
 
-  protected readonly allTime = computed(() =>
-    this.days().reduce(
+  /** The first day of the range, as 2006-01-02; empty for every day. */
+  protected readonly since = computed(() => rangeStart(this.range(), this.today));
+  private readonly daysInRange = computed(() =>
+    this.days().filter((usage) => usage.day >= this.since()),
+  );
+
+  protected readonly totals = computed(() => {
+    const total = this.daysInRange().reduce(
       (sum, usage) => ({
-        total: sum.total + usage.tokens.total,
+        tokens: sum.tokens + usage.tokens.total,
         apiCost: sum.apiCost + usage.tokens.apiCost,
         unpriced: sum.unpriced || usage.tokens.unpricedTokens > 0,
       }),
-      { total: 0, apiCost: 0, unpriced: false },
-    ),
-  );
-
-  protected readonly firstDay = computed(() => {
-    const first = this.days()[0]?.day;
-    return first
-      ? new Intl.DateTimeFormat(this.i18n.language(), { dateStyle: 'medium' }).format(
-          dateOfDay(first),
-        )
-      : '';
+      { tokens: 0, apiCost: 0, unpriced: false },
+    );
+    const activeDays = new Set(
+      this.daysInRange()
+        .filter((usage) => usage.tokens.total > 0)
+        .map((usage) => usage.day),
+    ).size;
+    return { ...total, perActiveDay: activeDays > 0 ? total.tokens / activeDays : 0 };
   });
 
-  protected readonly lastMonth = computed(() =>
-    periodsOf(this.days(), 'days', this.today).reduce((sum, period) => sum + period.total, 0),
-  );
+  /** When the count starts: with the range, or with the first tokens known. */
+  protected readonly firstDay = computed(() => {
+    const known = firstDayOf(this.days());
+    const first = known > this.since() ? known : this.since();
+    return new Intl.DateTimeFormat(this.i18n.language(), { dateStyle: 'medium' }).format(
+      dateOfDay(first),
+    );
+  });
 
   protected readonly periods = computed(() => periodsOf(this.days(), this.range(), this.today));
   private readonly maximum = computed(() =>
@@ -79,8 +86,6 @@ export class TokenUsageSettings {
     const period = this.hovered() ?? this.periods().at(-1);
     return period ? this.describe(period) : '';
   });
-
-  protected readonly since = computed(() => rangeStart(this.range(), this.today));
 
   protected readonly models = computed<ShareRow[]>(() =>
     modelsOf(this.days(), this.since()).map((model) => ({
@@ -96,6 +101,11 @@ export class TokenUsageSettings {
     void this.load();
   }
 
+  protected choose(range: TimeRange): void {
+    this.range.set(range);
+    storeRange(range);
+  }
+
   protected heightOf(period: TokenPeriod): number {
     const maximum = this.maximum();
     return maximum > 0 ? (period.total / maximum) * 100 : 0;
@@ -105,10 +115,9 @@ export class TokenUsageSettings {
     if (!period) {
       return '';
     }
-    const options: Intl.DateTimeFormatOptions =
-      this.range() === 'days'
-        ? { day: 'numeric', month: 'short' }
-        : { month: 'short', year: 'numeric' };
+    const options: Intl.DateTimeFormatOptions = isMonthly(this.range())
+      ? { month: 'short', year: 'numeric' }
+      : { day: 'numeric', month: 'short' };
     return new Intl.DateTimeFormat(this.i18n.language(), options).format(period.start);
   }
 

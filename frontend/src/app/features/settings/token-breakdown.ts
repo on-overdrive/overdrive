@@ -3,7 +3,8 @@ import type { TokenHistory } from '@backend/features/usage';
 import { ProjectsStore } from '@core/workspace/projects-store';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
-import { dateOfDay, folderName, sharesOf, toolName, type TokenRange } from './token-history';
+import { dateOfDay } from './time-range';
+import { firstDayOf, folderName, sharesOf, toolName } from './token-history';
 import { TokenShareList, type ShareRow } from './token-share-list';
 
 /** The key the backend gives the answers to a message of the user. */
@@ -17,22 +18,14 @@ const USER_MESSAGES_KEY = '';
   selector: 'app-token-breakdown',
   imports: [TranslatePipe, TokenShareList],
   template: `
+    <app-token-share-list title="Projects" [rows]="projects()" />
+    <app-token-share-list title="Conversations" [rows]="conversations()" />
     <app-token-share-list
-      [title]="range() === 'days' ? 'Projects in the last 30 days' : 'Projects since the start'"
-      [rows]="projects()"
-    />
-    <app-token-share-list
-      [title]="
-        range() === 'days' ? 'Conversations in the last 30 days' : 'Conversations since the start'
-      "
-      [rows]="conversations()"
-    />
-    <app-token-share-list
-      [title]="range() === 'days' ? 'Tools in the last 30 days' : 'Tools since the start'"
+      title="Tools"
       [rows]="tools()"
       hint="Each answer of Claude counts for the tools whose results it reads, shared between them when it reads several. The answers to your own messages count apart."
     />
-    @if (range() === 'months' && firstDay()) {
+    @if (firstDay()) {
       <p class="note">
         {{
           'Projects, conversations and tools are counted since {date}.' | t: { date: firstDay() }
@@ -57,7 +50,6 @@ export class TokenBreakdown {
   readonly history = input.required<TokenHistory>();
   /** The first day counted, as 2006-01-02; every day when empty. */
   readonly since = input.required<string>();
-  readonly range = input.required<TokenRange>();
 
   private readonly labels = computed(() => this.history().labels ?? {});
 
@@ -96,11 +88,10 @@ export class TokenBreakdown {
     })),
   );
 
+  /** The first day with shares, when the range starts before it. */
   protected readonly firstDay = computed(() => {
-    const first = (this.history().projects ?? []).reduce<string>(
-      (earliest, share) => (!earliest || share.day < earliest ? share.day : earliest),
-      '',
-    );
+    const day = firstDayOf(this.history().projects ?? []);
+    const first = day > this.since() ? day : '';
     return first
       ? new Intl.DateTimeFormat(this.i18n.language(), { dateStyle: 'medium' }).format(
           dateOfDay(first),

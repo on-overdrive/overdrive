@@ -7,6 +7,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The token usage settings show your activity over the last year, a square for
+  each day, the busier the stronger: your commits and their lines, the pull
+  requests you opened and the sessions of your agents, with your active days
+  and your streaks. Overdrive keeps the totals of each day, even once the
+  branches and the transcripts they come from are gone. The first reading goes
+  back a year; sessions only go back as far as their transcripts.
+- One time range applies to the whole token usage page: 7, 30 or 90 days, 12
+  months or all time. It is remembered.
+- The task cards show how many of their agents are in each status, so a
+  question no longer hides the agents still at work.
+- Choose what the task cards show, in the appearance settings, with a preview
+  of the card: the branch, the agent, the pull request and its builds, the
+  linked projects, the prompt cache, the running project, the subagents, the
+  background commands and the statuses.
+- Two more notification sounds: Success and Warning.
+
+### Changed
+
+- The card of a project folder also shows its subagents and whether the project
+  runs.
+- The token usage settings show the tokens per active day, in place of those of
+  the last 30 days.
+
+### Fixed
+
+- The recurring jobs of a bot and its reactions continue their previous
+  conversation instead of opening one each time.
+- The side panel closes while you talk to a bot, and cannot be opened there.
+
 ## [0.18.0] - 2026-12-13
 
 ### Added

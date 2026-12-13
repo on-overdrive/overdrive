@@ -134,6 +134,26 @@ func (repository *Repository) WithProviderSessionSince(providerIdentifier string
 	return sessions, rows.Err()
 }
 
+// CountByDayExcept counts the sessions by the local day they started, as
+// 2006-01-02, leaving out those of a provider.
+func (repository *Repository) CountByDayExcept(providerIdentifier string) (map[string]int, error) {
+	rows, err := repository.database.Query(`SELECT started_at FROM agent_sessions WHERE provider_identifier != ?`, providerIdentifier)
+	if err != nil {
+		return nil, fmt.Errorf("counting agent sessions: %w", err)
+	}
+	defer rows.Close()
+
+	counts := map[string]int{}
+	for rows.Next() {
+		var startedAt string
+		if err := rows.Scan(&startedAt); err != nil {
+			return nil, fmt.Errorf("counting agent sessions: %w", err)
+		}
+		counts[database.ParseTime(startedAt).Local().Format(time.DateOnly)]++
+	}
+	return counts, rows.Err()
+}
+
 // LatestForAgent returns the most recent session run in an agent terminal of
 // a task. Sessions recorded before tabs belong to the first agent.
 func (repository *Repository) LatestForAgent(taskID string, terminalID string) (domain.AgentSession, error) {

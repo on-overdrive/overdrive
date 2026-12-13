@@ -1,14 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { DayUsage } from '@backend/features/usage';
-import {
-  DAYS_SHOWN,
-  folderName,
-  modelsOf,
-  periodsOf,
-  rangeStart,
-  sharesOf,
-  toolName,
-} from './token-history';
+import { folderName, modelsOf, periodsOf, sharesOf, toolName } from './token-history';
+import { rangeStart } from './time-range';
 
 const usage = (day: string, model: string, total: number, apiCost = 0): DayUsage => ({
   day,
@@ -34,10 +27,10 @@ describe('periodsOf', () => {
         usage('2026-12-09', 'haiku', 5),
         usage('2026-12-01', 'opus', 3),
       ],
-      'days',
+      'month',
       today,
     );
-    expect(periods).toHaveLength(DAYS_SHOWN);
+    expect(periods).toHaveLength(30);
     expect(periods.at(-1)).toMatchObject({ key: '2026-12-09', total: 15 });
     expect(periods.find((period) => period.key === '2026-12-01')?.total).toBe(3);
     expect(periods.find((period) => period.key === '2026-12-02')?.total).toBe(0);
@@ -50,7 +43,7 @@ describe('periodsOf', () => {
         usage('2026-12-01', 'opus', 2),
         usage('2026-12-05', 'opus', 4),
       ],
-      'months',
+      'all',
       today,
     );
     expect(periods.map((period) => [period.key, period.total])).toEqual([
@@ -61,8 +54,15 @@ describe('periodsOf', () => {
     ]);
   });
 
+  it('shows the twelve months of a year, even those without tokens', () => {
+    const periods = periodsOf([usage('2026-12-01', 'opus', 2)], 'year', today);
+    expect(periods).toHaveLength(12);
+    expect(periods[0]).toMatchObject({ key: '2026-01', total: 0 });
+    expect(periods.at(-1)).toMatchObject({ key: '2026-12', total: 2 });
+  });
+
   it('has no month without any token', () => {
-    expect(periodsOf([], 'months', today)).toEqual([]);
+    expect(periodsOf([], 'all', today)).toEqual([]);
   });
 });
 
@@ -74,11 +74,11 @@ describe('modelsOf', () => {
       usage('2026-12-02', 'opus', 10, 1),
       usage('2026-12-02', 'haiku', 5),
     ];
-    expect(modelsOf(days, rangeStart('days', today))).toEqual([
+    expect(modelsOf(days, rangeStart('month', today))).toEqual([
       { model: 'opus', total: 20, apiCost: 2 },
       { model: 'haiku', total: 5, apiCost: 0 },
     ]);
-    expect(modelsOf(days, rangeStart('months', today))[0]).toMatchObject({
+    expect(modelsOf(days, rangeStart('all', today))[0]).toMatchObject({
       model: 'haiku',
       total: 105,
     });

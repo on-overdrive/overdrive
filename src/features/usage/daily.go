@@ -92,6 +92,18 @@ func (tracker *Tracker) RefreshTokenHistory() TokenHistory {
 	}
 }
 
+// ConversationsByDay counts the conversations of Claude Code that went on each
+// day, from the history kept so far.
+func (tracker *Tracker) ConversationsByDay() map[string]int {
+	tracker.dailyMutex.Lock()
+	defer tracker.dailyMutex.Unlock()
+	counts := map[string]int{}
+	for _, conversation := range loadDailyHistory(tracker.settings).Conversations {
+		counts[conversation.Day]++
+	}
+	return counts
+}
+
 // WatchTokenHistory reads the transcripts now and then until the context ends,
 // so the history keeps the days of transcripts deleted before anyone looks.
 func WatchTokenHistory(ctx context.Context, tracker *Tracker) {

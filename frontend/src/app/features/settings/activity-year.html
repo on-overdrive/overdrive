@@ -1,0 +1,45 @@
+<h3 class="card-title">{{ 'Activity' | t }}</h3>
+<div class="card">
+  <div class="totals" role="group" [attr.aria-label]="'Shown in the grid' | t">
+    @for (total of totals(); track total.measure) {
+      <button
+        type="button"
+        class="total"
+        [attr.aria-pressed]="measure() === total.measure"
+        (click)="measure.set(total.measure)"
+      >
+        <span class="value">{{ total.value }}</span>
+        <span class="label">{{ total.label | t }}</span>
+      </button>
+    }
+  </div>
+  <div class="year">
+    <p class="readout">{{ readout() }}</p>
+    <app-activity-grid
+      [cells]="cells()"
+      [measure]="measure()"
+      [since]="since()"
+      [describe]="describe"
+      (hovered)="hovered.set($event)"
+    />
+  </div>
+</div>
+<p class="note">
+  @if (reading()) {
+    {{ 'Reading the latest activity…' | t }}
+  } @else {
+    {{
+      'Your commits in the projects of Overdrive, without lock files, and your pull requests on the connected forges. Overdrive keeps the total of each day. Sessions whose transcripts were already deleted cannot be counted.'
+        | t
+    }}
+    @if (!since()) {
+      {{
+        'The grid shows the last 12 months. Older commits and pull requests are counted from a year before Overdrive first read them.'
+          | t
+      }}
+    }
+  }
+</p>
+@for (problem of problems(); track $index) {
+  <p class="note problem">{{ problem }}</p>
+}

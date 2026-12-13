@@ -57,6 +57,7 @@ func Run(frontendAssets embed.FS) error {
 			application.NewService(featureServices.Plugins),
 			application.NewService(featureServices.WindowChrome),
 			application.NewService(featureServices.Usage),
+			application.NewService(featureServices.Activity),
 			application.NewService(featureServices.Jira),
 			application.NewService(featureServices.Linear),
 			application.NewService(featureServices.Scripts),

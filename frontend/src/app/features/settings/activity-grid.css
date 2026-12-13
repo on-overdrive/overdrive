@@ -1,0 +1,91 @@
+:host {
+  display: block;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: auto repeat(53, minmax(0, 1fr));
+  /* The surface shows between the days. */
+  gap: 2px;
+}
+
+.month,
+.weekday {
+  color: var(--color-text-subtle);
+  font-size: 10px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* A name is wider than its week: it runs over the next ones. */
+.month {
+  grid-row: 1;
+  width: 0;
+  padding-bottom: var(--space-2);
+}
+
+.weekday {
+  grid-column: 1;
+  align-self: center;
+  /* The name never makes its row taller than the days. */
+  height: 10px;
+  margin-block: -2px;
+  padding-inline-end: var(--space-2);
+}
+
+.cell {
+  aspect-ratio: 1;
+}
+
+.cell,
+.swatch {
+  border-radius: 2px;
+  background: var(--color-active);
+}
+
+.cell.outside {
+  opacity: 0.35;
+}
+
+.cell:hover {
+  outline: 1px solid var(--color-text-strong);
+}
+
+[data-level='1'] {
+  background: color-mix(in srgb, var(--color-accent) 35%, var(--color-surface));
+}
+
+[data-level='2'] {
+  background: color-mix(in srgb, var(--color-accent) 55%, var(--color-surface));
+}
+
+[data-level='3'] {
+  background: color-mix(in srgb, var(--color-accent) 77%, var(--color-surface));
+}
+
+[data-level='4'] {
+  background: var(--color-accent);
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  margin-top: var(--space-4);
+  color: var(--color-text-subtle);
+  font-size: var(--text-xs);
+}
+
+.swatch {
+  width: 10px;
+  height: 10px;
+}
+
+.swatch:first-of-type {
+  margin-inline-start: var(--space-2);
+}
+
+.swatch:last-of-type {
+  margin-inline-end: var(--space-2);
+}

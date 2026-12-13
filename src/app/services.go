@@ -11,6 +11,7 @@ import (
 	"unsafe"
 
 	"github.com/overdrive-app/overdrive/src/domain"
+	"github.com/overdrive-app/overdrive/src/features/activity"
 	"github.com/overdrive-app/overdrive/src/features/agents"
 	"github.com/overdrive-app/overdrive/src/features/agents/claudecode"
 	"github.com/overdrive-app/overdrive/src/features/agents/codex"
@@ -104,6 +105,7 @@ type services struct {
 	Plugins       *plugins.Service
 	WindowChrome  *windowchrome.Service
 	Usage         *usage.Service
+	Activity      *activity.Service
 	Jira          *jira.Service
 	Conversations *conversations.Service
 	Dictation     *dictation.Service
@@ -373,6 +375,12 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		onboardingPlaces(),
 		sessionSources()...,
 	)
+	featureServices.Activity = activity.NewService(
+		activity.NewRepository(connection),
+		projectIdentifiers{repository: projectRepository},
+		activitySessions{usage: usageTracker, repository: sessionRepository},
+		activityForges{reviews: featureServices.Reviews},
+	)
 	featureServices.Automerge = automerge.NewService(
 		mergedTasks{repository: taskRepository},
 		mergingForge{reviews: featureServices.Reviews},
@@ -425,6 +433,7 @@ func (featureServices *services) start(ctx context.Context) error {
 	go automerge.Run(ctx, featureServices.Automerge)
 	go stayawake.Watch(ctx, featureServices.StayAwake)
 	go usage.WatchTokenHistory(ctx, featureServices.usageTracker)
+	go activity.Watch(ctx, featureServices.Activity)
 	return nil
 }
 

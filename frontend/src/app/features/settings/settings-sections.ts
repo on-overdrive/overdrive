@@ -74,7 +74,7 @@ export const SETTINGS_GROUPS: { label: string; sections: SectionDefinition[] }[]
         identifier: 'tokenUsage',
         label: 'Token usage',
         icon: 'sparkle',
-        description: 'Every token Claude Code used on this computer.',
+        description: 'What you did each day, and every token Claude Code used on this computer.',
       },
       {
         identifier: 'tokenSavings',

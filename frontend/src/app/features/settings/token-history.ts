@@ -1,10 +1,5 @@
 import type { DayShare, DayUsage } from '@backend/features/usage';
-
-/** How the chart groups the days: the last month day by day, or every month. */
-export type TokenRange = 'days' | 'months';
-
-/** The number of days the "days" range shows, today included. */
-export const DAYS_SHOWN = 30;
+import { dateOfDay, dayKey, isMonthly, rangeStart, type TimeRange } from './time-range';
 
 /** The tokens of one bar of the chart. */
 export interface TokenPeriod {
@@ -22,64 +17,42 @@ export interface ModelTotal {
   apiCost: number;
 }
 
-/** The local date of a moment, as the backend writes the days. */
-export function dayKey(date: Date): string {
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${date.getFullYear()}-${month}-${day}`;
-}
-
-/** The local midnight of a day written as 2006-01-02. */
-export function dateOfDay(day: string): Date {
-  const [year, month, date] = day.split('-').map(Number);
-  return new Date(year, month - 1, date ?? 1);
-}
-
-/** The first day a range covers, as 2006-01-02; every day for the months. */
-export function rangeStart(range: TokenRange, today: Date): string {
-  if (range === 'months') {
-    return '';
-  }
-  const start = new Date(today.getFullYear(), today.getMonth(), today.getDate() - DAYS_SHOWN + 1);
-  return dayKey(start);
-}
-
 /**
- * The bars of a range, oldest first: each of the last days, or each month
- * from the first one with tokens to this one. A period without tokens
- * still has its bar, at zero.
+ * The bars of a range, oldest first: one for each day, or for each month of a
+ * long one, where every day starts at the first month with tokens. A period
+ * without tokens still has its bar, at zero.
  */
-export function periodsOf(days: DayUsage[], range: TokenRange, today: Date): TokenPeriod[] {
+export function periodsOf(days: DayUsage[], range: TimeRange, today: Date): TokenPeriod[] {
+  const monthly = isMonthly(range);
+  const keyOf = (day: string) => (monthly ? day.slice(0, 7) : day);
   const totals = new Map<string, { total: number; apiCost: number }>();
   for (const usage of days) {
-    const key = range === 'days' ? usage.day : usage.day.slice(0, 7);
+    const key = keyOf(usage.day);
     const known = totals.get(key) ?? { total: 0, apiCost: 0 };
     known.total += usage.tokens.total;
     known.apiCost += usage.tokens.apiCost;
     totals.set(key, known);
   }
-  const starts: Date[] = [];
-  if (range === 'days') {
-    for (let offset = DAYS_SHOWN - 1; offset >= 0; offset--) {
-      starts.push(new Date(today.getFullYear(), today.getMonth(), today.getDate() - offset));
-    }
-  } else if (days.length > 0) {
-    const first = dateOfDay(
-      days.reduce((earliest, usage) => (usage.day < earliest ? usage.day : earliest), days[0].day),
-    );
-    for (
-      let month = new Date(first.getFullYear(), first.getMonth(), 1);
-      month <= today;
-      month = new Date(month.getFullYear(), month.getMonth() + 1, 1)
-    ) {
-      starts.push(month);
-    }
+  const first = rangeStart(range, today) || firstDayOf(days);
+  if (!first) {
+    return [];
   }
-  return starts.map((start) => {
-    const key = range === 'days' ? dayKey(start) : dayKey(start).slice(0, 7);
+  const periods: TokenPeriod[] = [];
+  let start = dateOfDay(monthly ? `${first.slice(0, 7)}-01` : first);
+  while (start <= today) {
+    const key = keyOf(dayKey(start));
     const total = totals.get(key);
-    return { key, start, total: total?.total ?? 0, apiCost: total?.apiCost ?? 0 };
-  });
+    periods.push({ key, start, total: total?.total ?? 0, apiCost: total?.apiCost ?? 0 });
+    start = monthly
+      ? new Date(start.getFullYear(), start.getMonth() + 1, 1)
+      : new Date(start.getFullYear(), start.getMonth(), start.getDate() + 1);
+  }
+  return periods;
+}
+
+/** The earliest day of a list, as 2006-01-02; empty without any. */
+export function firstDayOf(days: readonly { day: string }[]): string {
+  return days.reduce((first, { day }) => (!first || day < first ? day : first), '');
 }
 
 /** The tokens of each model since a day (every day when empty), the most used first. */

@@ -49,6 +49,7 @@ export const SETTINGS_INDEX: Partial<Record<SettingsSection, IndexedSetting[]>> 
     { label: 'Task cards' },
     ...TASK_CARD_ITEMS.map(({ label, hint }) => ({ label, hint })),
   ],
+  tokenUsage: [{ label: 'Activity' }],
   notifications: [
     { label: 'Notifications', hint: 'Turns them all on or off; choose them one by one below.' },
     { label: 'Notify me of' },

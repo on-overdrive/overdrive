@@ -1,28 +1,33 @@
+<div class="range" role="group" [attr.aria-label]="'Time range' | t">
+  <app-segmented-control [options]="ranges" [value]="range()" (valueChange)="choose($event)" />
+</div>
+
+<app-activity-year [since]="since()" />
+
 @if (history()) {
   @if (days().length === 0) {
     <p class="empty">{{ 'Claude Code has not used any token on this computer yet.' | t }}</p>
   } @else {
     <div class="totals">
       <div class="total">
-        <span class="value">{{ compact(allTime().total) }}</span>
+        <span class="value">{{ compact(totals().tokens) }}</span>
         <span class="label">{{ 'tokens since {date}' | t: { date: firstDay() } }}</span>
       </div>
       <div class="total">
-        <span class="value">{{ money(allTime().apiCost) }}</span>
+        <span class="value">{{ money(totals().apiCost) }}</span>
         <span class="label">{{
-          (allTime().unpriced ? 'at the API prices, some models left out' : 'at the API prices') | t
+          (totals().unpriced ? 'at the API prices, some models left out' : 'at the API prices') | t
         }}</span>
       </div>
       <div class="total">
-        <span class="value">{{ compact(lastMonth()) }}</span>
-        <span class="label">{{ 'tokens in the last 30 days' | t }}</span>
+        <span class="value">{{ compact(totals().perActiveDay) }}</span>
+        <span class="label">{{ 'tokens per active day' | t }}</span>
       </div>
     </div>
 
     <div class="card chart-card">
       <div class="chart-header">
         <span class="readout" aria-live="polite">{{ readout() }}</span>
-        <app-segmented-control [options]="ranges" [(value)]="range" />
       </div>
       <div class="chart" (mouseleave)="hovered.set(undefined)">
         <span class="scale">{{ scale() }}</span>
@@ -46,12 +51,9 @@
       </div>
     </div>
 
-    <app-token-share-list
-      [title]="range() === 'days' ? 'Models in the last 30 days' : 'Models since the start'"
-      [rows]="models()"
-    />
+    <app-token-share-list title="Models" [rows]="models()" />
 
-    <app-token-breakdown [history]="history()!" [since]="since()" [range]="range()" />
+    <app-token-breakdown [history]="history()!" [since]="since()" />
   }
   <p class="note">
     {{
