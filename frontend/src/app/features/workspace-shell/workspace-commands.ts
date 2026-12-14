@@ -179,6 +179,18 @@ export class WorkspaceCommands {
         run: () => void this.pullRequests.load(),
       },
       {
+        identifier: 'search.open',
+        title: 'Search in the workspace',
+        group: 'General',
+        icon: 'search',
+        shortcut: 'Mod+Shift+F',
+        available: () => this.tasks.selectedTask() !== undefined,
+        run: () => {
+          this.panels.showSidePanel('search');
+          this.panels.searchFocusRequest.update((request) => request + 1);
+        },
+      },
+      {
         identifier: 'review.open',
         title: 'Review the changes of the task',
         group: 'Tasks',

@@ -1716,4 +1716,11 @@ export const FRENCH: Record<string, string> = {
   'Keep mine': 'Garder ma version',
   'Close without saving?': 'Fermer sans enregistrer ?',
   'Your changes to this file will be lost.': 'Vos modifications de ce fichier seront perdues.',
+  Search: 'Rechercher',
+  'Search in the workspace': 'Rechercher dans le workspace',
+  'Match case': 'Respecter la casse',
+  'Use a regular expression': 'Utiliser une expression régulière',
+  'Results truncated': 'Résultats tronqués',
+  'Invalid expression': 'Expression invalide',
+  'Select a workspace to search it': 'Sélectionnez un workspace pour y chercher',
 };

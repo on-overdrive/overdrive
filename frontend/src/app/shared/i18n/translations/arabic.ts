@@ -1560,4 +1560,11 @@ export const ARABIC: Record<string, string> = {
   'Keep mine': 'الاحتفاظ بنسختي',
   'Close without saving?': 'الإغلاق دون حفظ؟',
   'Your changes to this file will be lost.': 'ستفقد تغييراتك على هذا الملف.',
+  Search: 'بحث',
+  'Search in the workspace': 'البحث في مساحة العمل',
+  'Match case': 'مطابقة حالة الأحرف',
+  'Use a regular expression': 'استخدام تعبير نمطي',
+  'Results truncated': 'تم اقتطاع النتائج',
+  'Invalid expression': 'تعبير غير صالح',
+  'Select a workspace to search it': 'اختر مساحة عمل للبحث فيها',
 };

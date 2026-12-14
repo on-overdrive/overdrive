@@ -1534,4 +1534,11 @@ export const CHINESE: Record<string, string> = {
   'Keep mine': '保留我的版本',
   'Close without saving?': '不保存就关闭？',
   'Your changes to this file will be lost.': '您对此文件的更改将丢失。',
+  Search: '搜索',
+  'Search in the workspace': '在工作区中搜索',
+  'Match case': '区分大小写',
+  'Use a regular expression': '使用正则表达式',
+  'Results truncated': '结果已截断',
+  'Invalid expression': '表达式无效',
+  'Select a workspace to search it': '选择一个工作区以进行搜索',
 };

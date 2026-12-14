@@ -1596,4 +1596,11 @@ export const SPANISH: Record<string, string> = {
   'Keep mine': 'Conservar la mía',
   'Close without saving?': '¿Cerrar sin guardar?',
   'Your changes to this file will be lost.': 'Se perderán sus cambios en este archivo.',
+  Search: 'Buscar',
+  'Search in the workspace': 'Buscar en el workspace',
+  'Match case': 'Distinguir mayúsculas',
+  'Use a regular expression': 'Usar una expresión regular',
+  'Results truncated': 'Resultados truncados',
+  'Invalid expression': 'Expresión no válida',
+  'Select a workspace to search it': 'Seleccione un workspace para buscar en él',
 };
