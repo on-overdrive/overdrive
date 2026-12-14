@@ -18,6 +18,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   permission mode, model and flags in the settings, open its configuration
   files, and resume its last conversation. It starts with the context of the
   task; it takes no first instruction, so type yours once it is open.
+- Sonar, on SonarQube Cloud or a SonarQube Server, joins the integrations.
+  The quality gate of each branch shows with its builds, on its pull request
+  when it has one, and a gate that fails or recovers is notified. The review
+  lists the open issues of the branch: show their line, comment on them, or
+  send them all to the agent. The project key is read from
+  sonar-project.properties, build.gradle, pom.xml or package.json, or chosen
+  in the settings.
 
 ### Fixed
 
