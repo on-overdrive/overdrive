@@ -36,6 +36,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   another agent shows as a notice.
 - The branch view of the sidebar did not show which workspaces run their
   project.
+- The window could not be moved while a dialog was open, such as the setup of
+  the first launch.
 
 ## [0.19.0] - 2026-12-13
 
