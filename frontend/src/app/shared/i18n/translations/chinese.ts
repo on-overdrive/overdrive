@@ -1519,4 +1519,11 @@ export const CHINESE: Record<string, string> = {
   'Quality gate of {task} failed': '{task} 的质量门未通过',
   'Quality gate of {task} passed with warnings': '{task} 的质量门已通过（有警告）',
   'Quality gate of {task} changed': '{task} 的质量门已变化',
+  'Edit {name}': '编辑 {name}',
+  'Edit the group…': '编辑分组…',
+  'Delete the group': '删除分组',
+  'Move to {name}': '移至 {name}',
+  'New group': '新建分组',
+  'New group…': '新建分组…',
+  'Remove from the group': '从分组中移除',
 };

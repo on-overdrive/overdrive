@@ -9,7 +9,9 @@ import { BotList } from '@features/bots/bot-list';
 import { HiddenProjects } from '@features/projects/hidden-projects';
 import { ProjectFilterBar } from '@features/projects/project-filter-bar';
 import { ProjectFilterStore } from '@features/projects/project-filter-store';
+import { ProjectFolder } from '@features/projects/project-folder';
 import { ProjectGroup } from '@features/projects/project-group';
+import type { SidebarEntry } from '@features/projects/sidebar-entries';
 import { WorkspaceActions } from '@features/projects/workspace-actions';
 import { EmptyState } from '@shared/empty-state';
 import { IconButton } from '@shared/icon-button';
@@ -34,6 +36,7 @@ const VIEW_STORAGE_KEY = 'overdrive.sidebar-view';
   imports: [
     TranslatePipe,
     ProjectGroup,
+    ProjectFolder,
     ProjectFilterBar,
     HiddenProjects,
     EmptyState,
@@ -61,6 +64,10 @@ export class Sidebar {
   protected readonly view = computed<SidebarView>(() =>
     this.chosenView() === 'bots' && !this.bots.enabled() ? 'projects' : this.chosenView(),
   );
+
+  protected entryKey(entry: SidebarEntry): string {
+    return entry.kind === 'group' ? entry.group.id : entry.project.id;
+  }
 
   /** The plus of the header adds what the view lists: a project, or a bot. */
   protected add(event: MouseEvent): void {

@@ -1701,4 +1701,11 @@ export const FRENCH: Record<string, string> = {
   'Quality gate of {task} passed with warnings':
     'Le quality gate de {task} a réussi avec avertissements',
   'Quality gate of {task} changed': 'Le quality gate de {task} a changé',
+  'Edit {name}': 'Modifier {name}',
+  'Edit the group…': 'Modifier le groupe…',
+  'Delete the group': 'Supprimer le groupe',
+  'Move to {name}': 'Déplacer vers {name}',
+  'New group': 'Nouveau groupe',
+  'New group…': 'Nouveau groupe…',
+  'Remove from the group': 'Retirer du groupe',
 };
