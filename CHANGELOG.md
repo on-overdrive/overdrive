@@ -33,6 +33,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   another agent shows as a notice.
 - The branch view of the sidebar did not show which workspaces run their
   project.
+- Typing / in the chat missed most of the skills of Claude Code: its own, and
+  those of plugins and of claude.ai. They are listed once the agent has
+  received a first message. A personal or project skill goes by the name of
+  its folder, as in the terminal.
 
 ## [0.19.0] - 2026-12-13
 

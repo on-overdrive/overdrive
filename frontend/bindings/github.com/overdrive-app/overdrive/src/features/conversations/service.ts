@@ -43,11 +43,12 @@ export function BackgroundShells(): $CancellablePromise<domain$0.BackgroundShell
 }
 
 /**
- * Commands returns the slash commands the agent of a task accepts: its own,
- * then the custom commands and skills of the project and of the user.
+ * Commands returns the slash commands the agent of a terminal accepts: its
+ * own, then the custom commands and skills of the project and of the user,
+ * then the other skills the agent says it has.
  */
-export function Commands(taskID: string, providerIdentifier: string): $CancellablePromise<$models.Command[] | null> {
-    return $Call.ByID(109968434, taskID, providerIdentifier);
+export function Commands(taskID: string, terminalID: string, providerIdentifier: string): $CancellablePromise<$models.Command[] | null> {
+    return $Call.ByID(109968434, taskID, terminalID, providerIdentifier);
 }
 
 /**

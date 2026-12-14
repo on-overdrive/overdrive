@@ -57,7 +57,7 @@ func TestCommandsOfClaudeCode(t *testing.T) {
 
 	service := NewService(fakeSessions{}, fakeTranscripts{}, &recordingTerminal{}, fakeWorktrees{"task": worktree}, nil)
 	service.homeDirectory = home
-	commands, err := service.Commands("task", "claude-code")
+	commands, err := service.Commands("task", "task:agent", "claude-code")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -87,7 +87,7 @@ func TestCommandsOfCodexIncludeItsPrompts(t *testing.T) {
 	write(t, filepath.Join(home, ".codex", "prompts", "draftpr.md"), "Draft a pull request")
 	service := NewService(fakeSessions{}, fakeTranscripts{}, &recordingTerminal{}, fakeWorktrees{}, nil)
 	service.homeDirectory = home
-	commands, err := service.Commands("task", "codex")
+	commands, err := service.Commands("task", "task:agent", "codex")
 	if err != nil {
 		t.Fatal(err)
 	}
