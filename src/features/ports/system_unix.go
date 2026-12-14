@@ -25,3 +25,12 @@ func readListeners(ctx context.Context) ([]Listener, error) {
 func stopProcess(_ context.Context, processID int) error {
 	return syscall.Kill(processID, syscall.SIGKILL)
 }
+
+func stopProcessAsAdministrator(int) error {
+	return errors.New("only Windows asks for an administrator here")
+}
+
+// consoleText reads the output of a command, in UTF-8 outside of Windows.
+func consoleText(output []byte) string {
+	return string(output)
+}

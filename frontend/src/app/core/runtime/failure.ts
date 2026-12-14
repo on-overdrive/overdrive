@@ -7,6 +7,7 @@ export type FailureKind =
   | 'gitFailed'
   | 'unmergedBranch'
   | 'inUse'
+  | 'needsAdministrator'
   | 'denied'
   | 'unknown';
 

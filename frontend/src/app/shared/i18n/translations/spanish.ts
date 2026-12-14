@@ -712,6 +712,10 @@ export const SPANISH: Record<string, string> = {
     'Los procesos que escuchan en un puerto TCP aparecen aquí.',
   'Unknown process': 'Proceso desconocido',
   'PID {id}': 'PID {id}',
+  'Stop as administrator': 'Detener como administrador',
+  'Stop {name} as an administrator?': '¿Detener {name} como administrador?',
+  'It runs with more rights than Overdrive, as a service or a program started as an administrator. Windows will ask you to allow it.':
+    'Tiene más permisos que Overdrive, como un servicio o un programa iniciado como administrador. Windows te pedirá permiso.',
   'Stop this process': 'Detener este proceso',
   'Stop {name}?': '¿Detener {name}?',
   'Process {id} listens on port {port}. It stops at once, without saving anything.':

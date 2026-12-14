@@ -59,6 +59,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   folder, even once empty: the branch and the task now go, and the empty folder
   follows once the program lets go of it. When files are in use, the dialog says
   which and offers to try again.
+- On Windows, stopping a process that takes an administrator failed with an
+  unreadable message: the listening ports now offer to stop it as one.
 - The window could not be moved while a dialog was open, such as the setup of
   the first launch.
 - On Windows, the setup offered a folder again, and added it twice, when its path

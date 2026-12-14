@@ -109,3 +109,38 @@ func TestStopTellsWhyTheProcessDidNotStop(t *testing.T) {
 		t.Errorf("Stop() = %v", err)
 	}
 }
+
+func TestStopTellsWhenOnlyAnAdministratorCan(t *testing.T) {
+	service := &Service{stop: func(context.Context, int) error { return errNeedsAdministrator }}
+	if err := service.Stop(42); !failures.Is(err, failures.KindNeedsAdministrator) {
+		t.Errorf("Stop() = %v, want a need for an administrator", err)
+	}
+}
+
+func TestStopAsAdministratorOnlyStopsWhatMayStop(t *testing.T) {
+	stopped := []int{}
+	service := &Service{
+		ownProcessID: 7,
+		read: func(context.Context) ([]Listener, error) {
+			return []Listener{
+				{Port: 8080, ProcessID: 10, ProcessName: "java.exe"},
+				{Port: 4200, ProcessID: 7, ProcessName: "overdrive.exe"},
+				{Port: 49664, ProcessID: 900, ProcessName: "LSASS.exe"},
+				{Port: 445, ProcessID: 4, ProcessName: "System"},
+				{Port: 5000, ProcessID: 12},
+			}, nil
+		},
+		stopElevated: func(processID int) error {
+			stopped = append(stopped, processID)
+			return nil
+		},
+	}
+	for _, processID := range []int{7, 900, 4, 12, 999} {
+		if err := service.StopAsAdministrator(processID); err == nil {
+			t.Errorf("StopAsAdministrator(%d) was accepted", processID)
+		}
+	}
+	if err := service.StopAsAdministrator(10); err != nil || !reflect.DeepEqual(stopped, []int{10}) {
+		t.Errorf("StopAsAdministrator(10) = %v, stopped = %v", err, stopped)
+	}
+}

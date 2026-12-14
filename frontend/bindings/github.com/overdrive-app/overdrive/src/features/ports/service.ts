@@ -28,3 +28,12 @@ export function Listeners(): $CancellablePromise<$models.Listener[] | null> {
 export function Stop(processID: number): $CancellablePromise<void> {
     return $Call.ByID(1071036012, processID);
 }
+
+/**
+ * StopAsAdministrator ends a process Stop was not allowed to, once the user
+ * let Windows do it. The process must still listen: its identifier may serve
+ * another one by now.
+ */
+export function StopAsAdministrator(processID: number): $CancellablePromise<void> {
+    return $Call.ByID(2940773713, processID);
+}

@@ -693,6 +693,10 @@ export const ARABIC: Record<string, string> = {
   'Processes listening on a TCP port show here.': 'تظهر هنا العمليات التي تستمع على منفذ TCP.',
   'Unknown process': 'عملية غير معروفة',
   'PID {id}': 'PID {id}',
+  'Stop as administrator': 'إيقاف كمسؤول',
+  'Stop {name} as an administrator?': 'إيقاف {name} كمسؤول؟',
+  'It runs with more rights than Overdrive, as a service or a program started as an administrator. Windows will ask you to allow it.':
+    'يعمل بصلاحيات أعلى من Overdrive، مثل خدمة أو برنامج شُغّل كمسؤول. سيطلب Windows موافقتك.',
   'Stop this process': 'إيقاف هذه العملية',
   'Stop {name}?': 'إيقاف {name}؟',
   'Process {id} listens on port {port}. It stops at once, without saving anything.':

@@ -24,4 +24,10 @@ export class PortsStore {
     await PortsService.Stop(listener.processId);
     await this.refresh();
   }
+
+  /** Stops a process overdrive has no right to, which Windows asks the user about. */
+  async stopAsAdministrator(listener: Listener): Promise<void> {
+    await PortsService.StopAsAdministrator(listener.processId);
+    await this.refresh();
+  }
 }
