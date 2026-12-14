@@ -1,5 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { TaskKind, TaskStatus, type Project, type Task } from '@backend/domain';
+import { TaskKind, TaskStatus, type Project, type ProjectGroup, type Task } from '@backend/domain';
 import { ContextMenuStore } from '@core/dialogs/context-menu-store';
 import { ToastStore } from '@core/notifications/toast-store';
 import { PanelsStore } from '@core/workspace/panels-store';
@@ -11,6 +11,7 @@ import { WorkspaceActions } from '@features/projects/workspace-actions';
 import { MainWorkspaceItem } from '@features/tasks/main-workspace-item';
 import { TaskListItem } from '@features/tasks/task-list-item';
 import { taskStatusLabel } from '@features/tasks/task-status-label';
+import { defaultAvatarColor } from '@shared/avatar-colors';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { IconButton } from '@shared/icon-button';
@@ -23,6 +24,13 @@ const CLOSE_DELAY = 180;
 const MARGIN = 8;
 /** The card moves up rather than show less than this, in pixels. */
 const MINIMUM_CARD_HEIGHT = 160;
+
+interface CompactRow {
+  id: string;
+  group?: ProjectGroup;
+  color: string;
+  members: CompactProject[];
+}
 
 interface CompactProject {
   project: Project;
@@ -53,57 +61,71 @@ interface CompactProject {
       />
     </header>
     <nav class="projects" [attr.aria-label]="'Projects' | t">
-      @for (entry of entries(); track entry.project.id) {
-        <section
-          (mouseenter)="peek(entry.project.id, $event)"
-          (mouseleave)="schedulePeekClose()"
-          (focusin)="peek(entry.project.id, $event)"
-          (focusout)="schedulePeekClose()"
-        >
-          <button
-            type="button"
-            class="tile project"
-            [class.selected]="entry.main?.id === selection.taskId()"
-            [title]="entry.project.name"
-            [attr.aria-label]="entry.project.name"
-            (click)="openMain(entry)"
-            (contextmenu)="openMenu($event, entry.project, entry.main)"
-          >
-            <app-project-avatar
-              [name]="entry.project.name"
-              [color]="entry.project.avatarColor"
-              [letter]="entry.project.avatarLetter"
-              [size]="24"
-            />
-            @if (entry.main && entry.main.status !== idle) {
-              <span class="badge">
-                <app-status-dot
-                  [status]="entry.main.status"
-                  [label]="statusLabel(entry.main) | t"
-                />
-              </span>
-            }
-          </button>
-          @for (task of entry.worktrees; track task.id) {
-            <button
-              type="button"
-              class="tile task"
-              [class.selected]="task.id === selection.taskId()"
-              [class.attention]="needsAttention(task)"
-              [title]="describe(task)"
-              [attr.aria-label]="describe(task)"
-              (click)="selection.select(task.id)"
-              (contextmenu)="openMenu($event, entry.project, task)"
+      @for (row of rows(); track row.id) {
+        <div class="entry">
+          @if (row.group; as group) {
+            <div
+              class="group-divider"
+              role="separator"
+              [title]="group.name"
+              [attr.aria-label]="group.name"
             >
-              <span class="initials" aria-hidden="true">{{ initials(task.title) }}</span>
-              @if (task.status !== idle) {
-                <span class="badge">
-                  <app-status-dot [status]="task.status" [label]="statusLabel(task) | t" />
-                </span>
-              }
-            </button>
+              <span class="mark" [style.background]="row.color"></span>
+            </div>
           }
-        </section>
+          @for (entry of row.members; track entry.project.id) {
+            <section
+              (mouseenter)="peek(entry.project.id, $event)"
+              (mouseleave)="schedulePeekClose()"
+              (focusin)="peek(entry.project.id, $event)"
+              (focusout)="schedulePeekClose()"
+            >
+              <button
+                type="button"
+                class="tile project"
+                [class.selected]="entry.main?.id === selection.taskId()"
+                [title]="entry.project.name"
+                [attr.aria-label]="entry.project.name"
+                (click)="openMain(entry)"
+                (contextmenu)="openMenu($event, entry.project, entry.main)"
+              >
+                <app-project-avatar
+                  [name]="entry.project.name"
+                  [color]="entry.project.avatarColor"
+                  [letter]="entry.project.avatarLetter"
+                  [size]="24"
+                />
+                @if (entry.main && entry.main.status !== idle) {
+                  <span class="badge">
+                    <app-status-dot
+                      [status]="entry.main.status"
+                      [label]="statusLabel(entry.main) | t"
+                    />
+                  </span>
+                }
+              </button>
+              @for (task of entry.worktrees; track task.id) {
+                <button
+                  type="button"
+                  class="tile task"
+                  [class.selected]="task.id === selection.taskId()"
+                  [class.attention]="needsAttention(task)"
+                  [title]="describe(task)"
+                  [attr.aria-label]="describe(task)"
+                  (click)="selection.select(task.id)"
+                  (contextmenu)="openMenu($event, entry.project, task)"
+                >
+                  <span class="initials" aria-hidden="true">{{ initials(task.title) }}</span>
+                  @if (task.status !== idle) {
+                    <span class="badge">
+                      <app-status-dot [status]="task.status" [label]="statusLabel(task) | t" />
+                    </span>
+                  }
+                </button>
+              }
+            </section>
+          }
+        </div>
       }
     </nav>
     @if (peeked(); as peeked) {
@@ -195,9 +217,26 @@ interface CompactProject {
       align-items: center;
       gap: var(--space-2);
     }
-    section + section {
+    .entry {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-4);
+    }
+    .entry + .entry {
       padding-top: var(--space-4);
       border-top: 1px solid var(--color-border);
+    }
+    /* A group's projects stay together under a small mark in its color. */
+    .group-divider {
+      display: grid;
+      place-items: center;
+      width: 100%;
+    }
+    .mark {
+      width: 20px;
+      height: 3px;
+      border-radius: 2px;
     }
     .tile {
       position: relative;
@@ -315,15 +354,30 @@ export class CompactSidebar {
   private readonly i18n = inject(I18nStore);
   protected readonly idle = TaskStatus.TaskStatusIdle;
 
-  protected readonly entries = computed<CompactProject[]>(() =>
-    this.filters.listed().map((project) => ({
+  protected readonly rows = computed<CompactRow[]>(() =>
+    this.filters.entries().map((entry) =>
+      entry.kind === 'group'
+        ? {
+            id: entry.group.id,
+            group: entry.group,
+            color: entry.group.color || defaultAvatarColor(entry.group.name),
+            members: entry.projects.map((project) => this.compactProject(project)),
+          }
+        : { id: entry.project.id, color: '', members: [this.compactProject(entry.project)] },
+    ),
+  );
+
+  private readonly entries = computed(() => this.rows().flatMap((row) => row.members));
+
+  private compactProject(project: Project): CompactProject {
+    return {
       project,
       main: this.tasks.mainOf(project.id),
       worktrees: this.tasks
         .tasks()
         .filter((task) => task.projectId === project.id && task.kind !== TaskKind.TaskKindMain),
-    })),
-  );
+    };
+  }
 
   private readonly toasts = inject(ToastStore);
   private readonly peekedProject = signal<{ id: string; top: number; left: number } | undefined>(

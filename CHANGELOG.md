@@ -44,6 +44,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The connection to Gitea tells which permissions its token needs.
 - A new task on a Jira or Linear issue assigned to someone else says so, and asks
   before it creates the worktree.
+- Group related projects, such as the services of one product, under a colored,
+  pinnable card in the sidebar: drag a project onto a group or use *Move to* in
+  its menu.
 
 ### Changed
 
