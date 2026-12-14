@@ -137,8 +137,8 @@ func (store *credentialStore) configuration(projectIDs []string, projectFolders 
 		if key := store.setting(sonarProjectKeyPrefix + projectID); key != "" {
 			sonarProjects[projectID] = key
 		}
-		if key := detectSonarProject(projectFolders[projectID]); key != "" {
-			sonarDetected[projectID] = key
+		if detected := detectSonarProject(projectFolders[projectID]); detected.key != "" {
+			sonarDetected[projectID] = detected.key
 		}
 		if job := store.setting(jenkinsJobKeyPrefix + projectID); job != "" {
 			jobs[projectID] = job

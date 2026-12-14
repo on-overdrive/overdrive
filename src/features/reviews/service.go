@@ -154,30 +154,32 @@ func (service *Service) SetSonarProject(projectID string, projectKey string) err
 	return service.store.settings.Set(sonarProjectKeyPrefix+projectID, strings.TrimSpace(projectKey))
 }
 
-// sonarProjectOf is the Sonar project of a project: the chosen one, else the
-// one the build files of the worktree name, else that of the project folder.
-func (service *Service) sonarProjectOf(projectID string, worktreePath string) string {
+// sonarProjectOf is the Sonar project of a project: the chosen key, else the
+// one the build files of the worktree name, else those of the project
+// folder. The folder Sonar reads from is that of the build files.
+func (service *Service) sonarProjectOf(projectID string, worktreePath string) sonarProject {
+	detected := detectSonarProject(worktreePath)
+	if detected.key == "" {
+		detected = detectSonarProject(service.projects.ProjectFolders()[projectID])
+	}
 	if key := service.store.setting(sonarProjectKeyPrefix + projectID); key != "" {
-		return key
+		detected.key = key
 	}
-	if key := detectSonarProject(worktreePath); key != "" {
-		return key
-	}
-	return detectSonarProject(service.projects.ProjectFolders()[projectID])
+	return detected
 }
 
 // SonarIssues reads the open issues Sonar found on the pull request of a
 // branch, or the new ones of the branch without a pull request.
 func (service *Service) SonarIssues(request SonarIssuesRequest) (SonarIssues, error) {
-	projectKey := service.sonarProjectOf(request.ProjectID, request.WorktreePath)
-	if projectKey == "" {
+	project := service.sonarProjectOf(request.ProjectID, request.WorktreePath)
+	if project.key == "" {
 		return SonarIssues{Issues: []SonarIssue{}}, nil
 	}
 	server, err := service.sonar()
 	if err != nil {
 		return SonarIssues{}, err
 	}
-	return server.issues(sonarTarget{projectKey: projectKey, branch: request.Branch, pullRequest: request.PullRequestNumber})
+	return server.issues(sonarTarget{projectKey: project.key, branch: request.Branch, pullRequest: request.PullRequestNumber, folder: project.folder})
 }
 
 // repositoryOfProject is the repository of the folder of a project, or none.
@@ -307,9 +309,12 @@ func (service *Service) Review(request ReviewRequest) (Review, error) {
 			}
 		}
 	}
-	if projectKey := service.sonarProjectOf(request.ProjectID, request.WorktreePath); projectKey != "" {
-		if server, err := service.sonar(); err == nil {
-			gate, err := server.gate(sonarTarget{projectKey: projectKey, branch: request.Branch, pullRequest: openPullRequestNumber(review.PullRequest)})
+	if server, err := service.sonar(); err == nil {
+		project := service.sonarProjectOf(request.ProjectID, request.WorktreePath)
+		if project.key == "" {
+			review.Builds = append(review.Builds, sonarWithoutProject())
+		} else {
+			gate, err := server.gate(sonarTarget{projectKey: project.key, branch: request.Branch, pullRequest: openPullRequestNumber(review.PullRequest)})
 			problem(err)
 			if gate != nil {
 				review.Builds = append(review.Builds, *gate)

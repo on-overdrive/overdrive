@@ -67,7 +67,14 @@ export class BuildRow {
   readonly build = input.required<Build>();
   readonly starting = input(false);
   readonly restarted = output<void>();
-  protected readonly look = computed(() => buildLook(this.build().status));
+  protected readonly look = computed(() => {
+    const { provider, status } = this.build();
+    const look = buildLook(status);
+    // A quality gate is analysed rather than built.
+    return provider === 'sonar' && status === 'none'
+      ? { ...look, icon: 'gauge' as const, label: 'Not analysed' }
+      : look;
+  });
   protected readonly providerName = computed(
     () => PROVIDER_NAMES[this.build().provider] ?? this.build().provider,
   );

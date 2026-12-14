@@ -78,6 +78,26 @@ type sonarTarget struct {
 	projectKey  string
 	branch      string
 	pullRequest int
+	// folder is where Sonar reads the files from, from the root of the
+	// repository, such as "app"; empty for the root.
+	folder string
+}
+
+// notAnalysed says in a few words that the analysis does not exist yet.
+func (target sonarTarget) notAnalysed() string {
+	if target.pullRequest > 0 {
+		return fmt.Sprintf("no analysis of pull request #%d yet", target.pullRequest)
+	}
+	return "no analysis of this branch yet"
+}
+
+// repositoryPath turns a path Sonar gives into one from the root of the
+// repository.
+func (target sonarTarget) repositoryPath(path string) string {
+	if path == "" || target.folder == "" {
+		return path
+	}
+	return target.folder + "/" + path
 }
 
 func (target sonarTarget) parameters() url.Values {
@@ -135,9 +155,10 @@ func (server sonar) webAddress(path string, target sonarTarget, extra url.Values
 	return server.siteURL + path + "?" + parameters.Encode()
 }
 
-// gate is the quality gate of the analysis, or nil when the branch or the
-// pull request was never analysed.
+// gate is the quality gate of the analysis; it is not built when the branch
+// or the pull request was never analysed.
 func (server sonar) gate(target sonarTarget) (*Build, error) {
+	address := server.webAddress("/dashboard", target, nil)
 	parameters := target.parameters()
 	parameters.Set("projectKey", target.projectKey)
 	var answer struct {
@@ -150,7 +171,7 @@ func (server sonar) gate(target sonarTarget) (*Build, error) {
 	}
 	if err := server.get("/api/qualitygates/project_status", parameters, &answer); err != nil {
 		if err == errNotFoundResponse {
-			return nil, nil
+			return notAnalysedGate(target, address), nil
 		}
 		return nil, err
 	}
@@ -162,15 +183,19 @@ func (server sonar) gate(target sonarTarget) (*Build, error) {
 	}
 	status, summary := sonarGateStatus(answer.ProjectStatus.Status, failed)
 	if status == BuildNone {
-		return nil, nil
+		return notAnalysedGate(target, address), nil
 	}
-	return &Build{
-		Provider: ProviderSonar,
-		Name:     sonarGateName,
-		Status:   status,
-		Summary:  summary,
-		URL:      server.webAddress("/dashboard", target, nil),
-	}, nil
+	return &Build{Provider: ProviderSonar, Name: sonarGateName, Status: status, Summary: summary, URL: address}, nil
+}
+
+func notAnalysedGate(target sonarTarget, address string) *Build {
+	return &Build{Provider: ProviderSonar, Name: sonarGateName, Status: BuildNone, Summary: target.notAnalysed(), URL: address}
+}
+
+// sonarWithoutProject is the gate of a project whose Sonar project is not
+// known, so that a connected Sonar always shows.
+func sonarWithoutProject() Build {
+	return Build{Provider: ProviderSonar, Name: sonarGateName, Status: BuildNone, Summary: "no Sonar project found: set its key in the settings"}
 }
 
 // States of a quality gate, as Sonar names them.
@@ -250,7 +275,7 @@ func (server sonar) issues(target sonarTarget) (SonarIssues, error) {
 		}
 		result.Issues = append(result.Issues, SonarIssue{
 			Key:      issue.Key,
-			Path:     path,
+			Path:     target.repositoryPath(path),
 			Line:     issue.Line,
 			Type:     issue.Type,
 			Severity: issue.Severity,

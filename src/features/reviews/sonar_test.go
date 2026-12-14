@@ -61,9 +61,9 @@ func TestReadsTheQualityGateOfAPullRequest(t *testing.T) {
 		t.Fatalf("gate = %+v; want %+v", gate, want)
 	}
 
-	// A branch never analysed has no gate, and no problem either.
+	// A branch never analysed says so, without a problem.
 	gate, err = client.gate(sonarTarget{projectKey: "acme_api", branch: "feat/y"})
-	if err != nil || gate != nil {
+	if err != nil || gate == nil || gate.Status != BuildNone || gate.Summary != "no analysis of this branch yet" {
 		t.Fatalf("gate of a branch never analysed = %+v, %v", gate, err)
 	}
 }
@@ -130,12 +130,42 @@ func TestDetectsTheSonarProjectOfAFolder(t *testing.T) {
 		if err := os.WriteFile(filepath.Join(folder, test.file), []byte(test.content), 0o600); err != nil {
 			t.Fatal(err)
 		}
-		if got := detectSonarProject(folder); got != test.want {
-			t.Errorf("detectSonarProject with %s = %q; want %q", test.file, got, test.want)
+		if got := detectSonarProject(folder); got != (sonarProject{key: test.want}) {
+			t.Errorf("detectSonarProject with %s = %+v; want %q", test.file, got, test.want)
 		}
 	}
-	if got := detectSonarProject(""); got != "" {
-		t.Errorf("detectSonarProject without a folder = %q", got)
+	if got := detectSonarProject(""); got != (sonarProject{}) {
+		t.Errorf("detectSonarProject without a folder = %+v", got)
+	}
+}
+
+func TestDetectsTheSonarProjectOfAFolderOneLevelDown(t *testing.T) {
+	root := t.TempDir()
+	for path, content := range map[string]string{
+		"node_modules/lib/sonar-project.properties": "sonar.projectKey=wrong",
+		"app/sonar-project.properties":              "sonar.projectKey=fr.asys.c3:c3-core-core-api-java\nsonar.sources=src\n",
+		"test/build.gradle":                         "plugins { id 'java' }",
+	} {
+		file := filepath.Join(root, filepath.FromSlash(path))
+		if err := os.MkdirAll(filepath.Dir(file), 0o700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(file, []byte(content), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	want := sonarProject{key: "fr.asys.c3:c3-core-core-api-java", folder: "app"}
+	if got := detectSonarProject(root); got != want {
+		t.Fatalf("detectSonarProject = %+v; want %+v", got, want)
+	}
+
+	// The paths Sonar gives start from that folder.
+	target := sonarTarget{folder: "app"}
+	if got := target.repositoryPath("src/main/Api.java"); got != "app/src/main/Api.java" {
+		t.Errorf("repositoryPath = %q", got)
+	}
+	if got := target.repositoryPath(""); got != "" {
+		t.Errorf("repositoryPath of the whole project = %q", got)
 	}
 }
 
@@ -165,5 +195,47 @@ func TestTellsWhenAQualityGateTurns(t *testing.T) {
 	watch.observe("task", "feat/x", jenkins(BuildPassing))
 	if finished := watch.observe("task", "feat/x", jenkins(BuildFailing)); len(finished) != 0 {
 		t.Fatalf("Jenkins build not seen running = %+v; want nothing", finished)
+	}
+}
+
+func TestAConnectedSonarAlwaysShowsOnTheReview(t *testing.T) {
+	var asked []string
+	server := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
+		asked = append(asked, request.URL.Query().Get("projectKey"))
+		writer.WriteHeader(http.StatusNotFound)
+	}))
+	defer server.Close()
+	settings, secrets := newMemoryStore(), newMemoryStore()
+	service := newTestService(settings, secrets, projects{"project"}, nil)
+	if err := service.Save(ConnectionRequest{Service: ProviderSonar, SiteURL: server.URL, Token: "secret"}); err != nil {
+		t.Fatal(err)
+	}
+	workspace := t.TempDir()
+
+	review, err := service.Review(ReviewRequest{ProjectID: "project", WorktreePath: workspace, Branch: "feature"})
+	if err != nil || len(review.Builds) != 1 || review.Builds[0] != sonarWithoutProject() {
+		t.Fatalf("review without a Sonar project = %+v, %v", review, err)
+	}
+
+	if err := os.MkdirAll(filepath.Join(workspace, "app"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(workspace, "app", "sonar-project.properties"), []byte("sonar.projectKey=acme_api\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	review, err = service.Review(ReviewRequest{ProjectID: "project", WorktreePath: workspace, Branch: "feature"})
+	if err != nil || len(review.Builds) != 1 || review.Builds[0].Status != BuildNone || review.Builds[0].Summary != "no analysis of this branch yet" {
+		t.Fatalf("review of a branch never analysed = %+v, %v", review, err)
+	}
+	if len(asked) != 1 || asked[0] != "acme_api" {
+		t.Fatalf("asked Sonar for %v", asked)
+	}
+
+	// Without Sonar connected, nothing of it shows.
+	if err := service.Disconnect(ProviderSonar); err != nil {
+		t.Fatal(err)
+	}
+	if review, _ := service.Review(ReviewRequest{ProjectID: "project", WorktreePath: workspace, Branch: "feature"}); len(review.Builds) != 0 {
+		t.Fatalf("review without Sonar = %+v", review.Builds)
 	}
 }
