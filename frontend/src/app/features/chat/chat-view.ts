@@ -3,6 +3,7 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  afterRenderEffect,
   computed,
   effect,
   inject,
@@ -286,6 +287,10 @@ export class ChatView {
   readonly taskId = input.required<string>();
   readonly terminalId = input.required<string>();
   readonly running = input(false);
+  /** Whether the pane of the chat has the focus, which its message field then takes. */
+  readonly focused = input(false);
+  /** Each new value takes the focus again, even when the pane already has it. */
+  readonly focusRequest = input(0);
   /** Runs a stopped agent again with a message; without it, the chat only reads. */
   readonly resume = input<(message: string) => Promise<void>>();
   /** A message is starting the agent again: the next one waits for it. */
@@ -419,6 +424,16 @@ export class ChatView {
         void ConversationsService.DetachChat(taskId, terminalId).catch(() => undefined);
         this.requests.set([]);
       });
+    });
+    // Without this, the keyboard would stay in the terminal beside the chat.
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    afterRenderEffect(() => {
+      this.focusRequest();
+      this.running();
+      // What the user clicks in the chat, such as a field or a text to select, keeps the focus.
+      if (this.focused() && !host.contains(document.activeElement) && !host.matches(':active')) {
+        untracked(() => this.composer().focus());
+      }
     });
     // The agent's own status takes over once it tells the turn started.
     effect(() => {

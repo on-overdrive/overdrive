@@ -47,6 +47,8 @@
       [taskId]="task().id"
       [terminalId]="paneId()"
       [running]="state().running"
+      [focused]="focused()"
+      [focusRequest]="revealCount()"
       [provider]="provider()"
       [worktreePath]="task().worktreePath"
       (terminalRequested)="chat.setShowsTerminal(paneId(), true)"

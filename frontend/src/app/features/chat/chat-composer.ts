@@ -898,6 +898,11 @@ export class ChatComposer {
     this.fitHeight();
   }
 
+  /** Takes the keyboard, unless there is no one to write to. */
+  focus(): void {
+    this.field().nativeElement.focus();
+  }
+
   /** Puts a message that could not be sent back in the field, before what was written since. */
   restore(message: string): void {
     const field = this.field().nativeElement;
