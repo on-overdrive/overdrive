@@ -195,6 +195,34 @@ func TestAPageThatLoadsAgainForgetsItsChats(t *testing.T) {
 	}
 }
 
+func TestQuestionAskedAsAPermissionRequestShowsInTheChat(t *testing.T) {
+	requests := NewRequests(nil)
+	requests.Attach("agent")
+	results, request := ask(t, requests, permissionEvent, questionPayload)
+	if request.Kind != RequestQuestion || len(request.Questions) != 2 {
+		t.Fatalf("request = %+v", request)
+	}
+	answers := map[string]string{"Which database?": "Postgres", "Which checks?": "Lint, Tests"}
+	if err := requests.Answer(request.ID, Answer{Answers: answers}); err != nil {
+		t.Fatal(err)
+	}
+	output := decode(t, receive(t, results).output)
+	decision, _ := output["decision"].(map[string]any)
+	updated, _ := decision["updatedInput"].(map[string]any)
+	if output["hookEventName"] != "PermissionRequest" || decision["behavior"] != "allow" || updated["answers"] == nil {
+		t.Fatalf("output = %v", output)
+	}
+}
+
+func TestQuestionAnsweredBeforeThePermissionRequestIsNotAskedAgain(t *testing.T) {
+	requests := NewRequests(nil)
+	requests.Attach("agent")
+	body := `{"tool_name":"AskUserQuestion","tool_input":{"questions":[{"question":"Q?","options":[]}],"answers":{"Q?":"A"}}}`
+	if _, ok := requests.Ask(context.Background(), "task", "agent", permissionEvent, json.RawMessage(body)); ok {
+		t.Fatal("an answered question was held again")
+	}
+}
+
 func TestRequestsTheChatCannotShowAreLeftToTheTerminal(t *testing.T) {
 	requests := NewRequests(nil)
 	requests.Attach("agent")

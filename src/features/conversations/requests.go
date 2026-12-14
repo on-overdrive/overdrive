@@ -78,6 +78,7 @@ type Answer struct {
 type pendingRequest struct {
 	request Request
 	payload hookPayload
+	event   string
 	// answered receives the hook output, or nil to let the terminal ask.
 	answered chan json.RawMessage
 }
@@ -213,7 +214,7 @@ func (requests *Requests) Ask(ctx context.Context, taskID string, terminalID str
 	request.TaskID = taskID
 	request.TerminalID = terminalID
 	request.AskedAt = requests.now()
-	pending := &pendingRequest{request: request, payload: payload, answered: make(chan json.RawMessage, 1)}
+	pending := &pendingRequest{request: request, payload: payload, event: event, answered: make(chan json.RawMessage, 1)}
 
 	requests.mutex.Lock()
 	if !requests.attached[terminalID] {
@@ -242,7 +243,14 @@ func (requests *Requests) changed(request Request) {
 // newRequest reads what the agent asks; false when the chat cannot show it.
 func newRequest(event string, payload hookPayload) (Request, bool) {
 	switch {
-	case event == questionEvent && payload.ToolName == "AskUserQuestion":
+	case payload.ToolName == "AskUserQuestion":
+		_, answered := payload.ToolInput["answers"]
+		if event == permissionEvent && answered {
+			return Request{}, false
+		}
+		if event != questionEvent && event != permissionEvent {
+			return Request{}, false
+		}
 		var questions []Question
 		if json.Unmarshal(payload.ToolInput["questions"], &questions) != nil || len(questions) == 0 {
 			return Request{}, false
@@ -257,7 +265,7 @@ func newRequest(event string, payload hookPayload) (Request, bool) {
 		var plan string
 		_ = json.Unmarshal(payload.ToolInput["plan"], &plan)
 		return Request{Kind: RequestPlan, Plan: plan}, true
-	case event == permissionEvent && payload.ToolName != "" && payload.ToolName != "AskUserQuestion":
+	case event == permissionEvent && payload.ToolName != "":
 		input, _ := json.Marshal(payload.ToolInput)
 		tool := claudeTool(claudeBlock{Name: payload.ToolName, Input: input})
 		var suggestions []json.RawMessage
@@ -285,6 +293,12 @@ func hookOutput(pending *pendingRequest, answer Answer) (json.RawMessage, error)
 			input[key] = value
 		}
 		input["answers"] = answers
+		if pending.event == permissionEvent {
+			return json.Marshal(map[string]any{"hookSpecificOutput": map[string]any{
+				"hookEventName": "PermissionRequest",
+				"decision":      map[string]any{"behavior": "allow", "updatedInput": input},
+			}})
+		}
 		return json.Marshal(map[string]any{"hookSpecificOutput": map[string]any{
 			"hookEventName":      "PreToolUse",
 			"permissionDecision": "allow",
