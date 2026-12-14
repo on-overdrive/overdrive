@@ -509,6 +509,11 @@ export const CHINESE: Record<string, string> = {
   'Tools the agent may not use.': '智能体不得使用的工具。',
   'Try again': '重试',
   'Type - for suggestions': '输入 - 查看建议',
+  'Assigned to {name}': '已分配给 {name}',
+  '{key} is assigned to {name}': '{key} 已分配给 {name}',
+  'They may be working on it already. Create the task anyway?':
+    '对方可能已在处理。仍要创建任务吗？',
+  'Create anyway': '仍然创建',
   'Type a key such as ABC-123, or paste a link.': '请输入类似 ABC-123 的键，或粘贴链接。',
   Understood: '知道了',
   Unpin: '取消置顶',

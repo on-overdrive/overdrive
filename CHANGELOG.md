@@ -35,6 +35,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   before it shows how to connect it, and a new optional step connects Jira or
   Linear the same way.
 - The connection to Gitea tells which permissions its token needs.
+- A new task on a Jira or Linear issue assigned to someone else says so, and asks
+  before it creates the worktree.
 
 ### Changed
 

@@ -529,6 +529,11 @@ export const SPANISH: Record<string, string> = {
   'Tools the agent may not use.': 'Herramientas que el agente no puede usar.',
   'Try again': 'Reintentar',
   'Type - for suggestions': 'Escribe - para ver sugerencias',
+  'Assigned to {name}': 'Asignado a {name}',
+  '{key} is assigned to {name}': '{key} está asignado a {name}',
+  'They may be working on it already. Create the task anyway?':
+    'Puede que ya esté trabajando en ello. ¿Crear la tarea de todos modos?',
+  'Create anyway': 'Crear de todos modos',
   'Type a key such as ABC-123, or paste a link.':
     'Escribe una clave como ABC-123 o pega un enlace.',
   Understood: 'Entendido',

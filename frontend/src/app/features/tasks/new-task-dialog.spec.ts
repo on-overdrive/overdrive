@@ -1,0 +1,112 @@
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { ConfirmationStore } from '@core/dialogs/confirmation-store';
+import { IssueTrackersStore, type TrackerIssue } from '@core/integrations/issue-trackers-store';
+import { AgentsStore } from '@core/workspace/agents-store';
+import { ContextProfilesStore } from '@core/workspace/context-profiles-store';
+import { ProjectsStore } from '@core/workspace/projects-store';
+import { SelectionStore } from '@core/workspace/selection-store';
+import { TasksStore } from '@core/workspace/tasks-store';
+import { NewTaskDialog } from './new-task-dialog';
+
+const ISSUE = { key: 'WEB-44', summary: 'Fix the login', brief: 'The brief' };
+
+describe('NewTaskDialog', () => {
+  const create = vi.fn(() => Promise.resolve());
+  const readIssue = vi.fn();
+
+  beforeEach(() => {
+    // Out of the window of the application, the dialog calls no backend.
+    vi.stubGlobal('_wails', undefined);
+    create.mockClear();
+    readIssue.mockReset();
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: TasksStore, useValue: { create } },
+        {
+          provide: ProjectsStore,
+          useValue: {
+            find: (id: string) =>
+              id ? { id, name: 'web', path: '/web', baseBranch: 'main' } : undefined,
+          },
+        },
+        {
+          provide: AgentsStore,
+          useValue: {
+            defaultProvider: () => 'claude-code',
+            displayName: () => 'Claude Code',
+            providers: signal([]),
+            rememberDefault: () => undefined,
+          },
+        },
+        {
+          provide: ContextProfilesStore,
+          useValue: { profiles: signal([]), defaultIdentifier: signal('') },
+        },
+        {
+          provide: IssueTrackersStore,
+          useValue: {
+            trackers: signal([]),
+            connected: signal(true),
+            trackerOf: () => 'jira',
+            nameOf: () => 'Jira',
+            issue: readIssue,
+          },
+        },
+      ],
+    });
+    TestBed.inject(SelectionStore).openNewTask('web');
+  });
+
+  /** Types the key of the issue and creates the task at once, before the lookup. */
+  async function createFrom(issue: Partial<TrackerIssue> | Error): Promise<HTMLElement> {
+    readIssue.mockImplementation(() =>
+      issue instanceof Error ? Promise.reject(issue) : Promise.resolve({ ...ISSUE, ...issue }),
+    );
+    const fixture = TestBed.createComponent(NewTaskDialog);
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    const field = element.querySelector<HTMLInputElement>('app-issue-field input')!;
+    field.value = 'WEB-44';
+    field.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    element.querySelector('form')!.dispatchEvent(new Event('submit'));
+    await new Promise((resolve) => setTimeout(resolve));
+    fixture.detectChanges();
+    return element;
+  }
+
+  const question = () => TestBed.inject(ConfirmationStore).pending();
+  const answer = async (confirmed: boolean) => {
+    TestBed.inject(ConfirmationStore).answer(confirmed);
+    await new Promise((resolve) => setTimeout(resolve));
+  };
+
+  it('asks before it creates a task on an issue assigned to someone else', async () => {
+    const element = await createFrom({ assignee: 'Grace', assignedToMe: false });
+    expect(element.querySelector('.taken')?.textContent).toContain('Assigned to Grace');
+    expect(question()?.title).toBe('WEB-44 is assigned to Grace');
+    expect(create).not.toHaveBeenCalled();
+
+    await answer(true);
+    expect(create).toHaveBeenCalledOnce();
+  });
+
+  it('creates nothing when the user changes their mind', async () => {
+    await createFrom({ assignee: 'Grace', assignedToMe: false });
+    await answer(false);
+    expect(create).not.toHaveBeenCalled();
+    expect(TestBed.inject(SelectionStore).projectIdForNewTask()).toBe('web');
+  });
+
+  it.each([
+    ['assigned to the user', { assignee: 'Ada', assignedToMe: true }],
+    ['assigned to no one', { assignee: '', assignedToMe: false }],
+    ['its tracker cannot read', new Error('offline')],
+  ])('creates the task at once on an issue %s', async (_case, issue) => {
+    await createFrom(issue);
+    expect(question()).toBeUndefined();
+    expect(create).toHaveBeenCalledOnce();
+  });
+});

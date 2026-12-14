@@ -25,7 +25,7 @@ var issueQuery = `query Issue($id: String!) {
     ` + summaryFields + `
     description
     priorityLabel
-    assignee { name displayName }
+    assignee { name displayName isMe }
     labels { nodes { name } }
     comments(first: ` + strconv.Itoa(commentLimit) + `) { nodes { body createdAt user { name displayName } } }
   }
@@ -48,6 +48,7 @@ const searchQuery = `query SearchIssues($term: String!, $first: Int!) {
 type person struct {
 	Name        string `json:"name"`
 	DisplayName string `json:"displayName"`
+	IsMe        bool   `json:"isMe"`
 }
 
 func (person *person) label() string {
@@ -125,6 +126,7 @@ func (response issueResponse) issue() Issue {
 		StatusCategory: summary.StatusCategory,
 		Priority:       response.PriorityLabel,
 		Assignee:       response.Assignee.label(),
+		AssignedToMe:   response.Assignee != nil && response.Assignee.IsMe,
 		Labels:         []string{},
 		Comments:       []Comment{},
 	}

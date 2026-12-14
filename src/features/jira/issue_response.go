@@ -11,6 +11,21 @@ type named struct {
 	Name string `json:"name"`
 }
 
+// user is a person in Jira: Jira Cloud identifies them by an account
+// identifier, Jira Server and Data Center by a key.
+type user struct {
+	AccountID   string `json:"accountId"`
+	Key         string `json:"key"`
+	DisplayName string `json:"displayName"`
+}
+
+func (person user) is(other user) bool {
+	if person.AccountID != "" {
+		return person.AccountID == other.AccountID
+	}
+	return person.Key != "" && person.Key == other.Key
+}
+
 type issueResponse struct {
 	Key    string `json:"key"`
 	Fields struct {
@@ -22,13 +37,11 @@ type issueResponse struct {
 				Key string `json:"key"`
 			} `json:"statusCategory"`
 		} `json:"status"`
-		IssueType *named `json:"issuetype"`
-		Priority  *named `json:"priority"`
-		Assignee  *struct {
-			DisplayName string `json:"displayName"`
-		} `json:"assignee"`
-		Labels  []string `json:"labels"`
-		Comment *struct {
+		IssueType *named   `json:"issuetype"`
+		Priority  *named   `json:"priority"`
+		Assignee  *user    `json:"assignee"`
+		Labels    []string `json:"labels"`
+		Comment   *struct {
 			Comments []struct {
 				Author *struct {
 					DisplayName string `json:"displayName"`

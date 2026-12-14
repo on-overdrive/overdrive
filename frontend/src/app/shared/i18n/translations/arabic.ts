@@ -515,6 +515,11 @@ export const ARABIC: Record<string, string> = {
   'Tools the agent may not use.': 'أدوات لا يحق للوكيل استخدامها.',
   'Try again': 'إعادة المحاولة',
   'Type - for suggestions': 'اكتب - لعرض الاقتراحات',
+  'Assigned to {name}': 'مُسند إلى {name}',
+  '{key} is assigned to {name}': '{key} مُسند إلى {name}',
+  'They may be working on it already. Create the task anyway?':
+    'ربما يُعمل عليه بالفعل. هل تريد إنشاء المهمة على أي حال؟',
+  'Create anyway': 'إنشاء على أي حال',
   'Type a key such as ABC-123, or paste a link.': 'اكتب مفتاحًا مثل ABC-123، أو الصق رابطًا.',
   Understood: 'مفهوم',
   Unpin: 'إلغاء التثبيت',

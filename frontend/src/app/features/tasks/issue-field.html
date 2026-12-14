@@ -24,6 +24,12 @@
         <span class="tag" [attr.data-category]="issue.statusCategory">{{ issue.status }}</span>
       }
       <span class="summary">{{ issue.summary }}</span>
+      @if (takenBy(issue); as assignee) {
+        <span class="taken">
+          <app-icon name="warning" [size]="12" />
+          {{ 'Assigned to {name}' | t: { name: assignee } }}
+        </span>
+      }
     } @else if (failure()) {
       <span class="failed">{{ failure() }}</span>
     } @else if (trackers.connected()) {

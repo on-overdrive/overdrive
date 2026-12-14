@@ -45,6 +45,11 @@ export interface Issue {
     "statusCategory": string;
     "priority": string;
     "assignee": string;
+
+    /**
+     * AssignedToMe tells whether the assignee is the connected account.
+     */
+    "assignedToMe": boolean;
     "labels": string[] | null;
     "comments": Comment[] | null;
 

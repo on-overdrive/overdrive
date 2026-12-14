@@ -530,6 +530,11 @@ export const FRENCH: Record<string, string> = {
   'Tools the agent may not use.': 'Outils que l’agent ne peut pas utiliser.',
   'Try again': 'Réessayer',
   'Type - for suggestions': 'Tapez - pour des suggestions',
+  'Assigned to {name}': 'Affecté à {name}',
+  '{key} is assigned to {name}': '{key} est affecté à {name}',
+  'They may be working on it already. Create the task anyway?':
+    'Cette personne travaille peut-être déjà dessus. Créer la tâche quand même ?',
+  'Create anyway': 'Créer quand même',
   'Type a key such as ABC-123, or paste a link.':
     'Saisissez une clé comme ABC-123, ou collez un lien.',
   Understood: 'Compris',
