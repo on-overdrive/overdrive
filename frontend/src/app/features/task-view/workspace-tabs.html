@@ -13,10 +13,13 @@
       (dragend)="drag.endDrag()"
       (dragover)="drag.hoverTab($event, tab)"
       (drop)="drag.dropOnTab($event, tab)"
+      [attr.title]="tab.filePath"
       (click)="select(tab)"
       (keydown.enter)="select(tab)"
     >
-      @if (agentOf(tab); as agent) {
+      @if (tab.filePath) {
+        <app-icon name="file" [size]="14" />
+      } @else if (agentOf(tab); as agent) {
         <app-agent-icon [provider]="providerOf(agent)" [size]="14" />
       } @else {
         <app-icon name="terminal" [size]="14" />

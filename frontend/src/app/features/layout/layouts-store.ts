@@ -1,5 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 import {
+  LayoutNodeKind,
   SplitDirection,
   TerminalRole,
   WorktreeCreationStep,
@@ -20,6 +21,7 @@ import {
   addTabBehind,
   allPanes,
   closeTab,
+  fileTab,
   removePaneFromLayout,
   replaceActiveRoot,
 } from './tab-operations';
@@ -38,6 +40,10 @@ export class LayoutsStore {
   readonly focusedPane = signal<Record<string, string>>({});
   /** The pane the user last asked to see; the count makes asking twice react again. */
   readonly revealed = signal<{ paneId: string; count: number } | undefined>(undefined);
+  /** The line of a file the user last asked to see; the count makes asking twice react again. */
+  readonly revealedLine = signal<
+    { taskId: string; filePath: string; line: number; count: number } | undefined
+  >(undefined);
   /** The panes covering the others of their tab, at most one for each tab. */
   private readonly fullScreenPanes = signal<ReadonlySet<string>>(new Set());
   /** The layouts being read: a second read would undo a tab opened meanwhile. */
@@ -138,6 +144,26 @@ export class LayoutsStore {
     if (layout && !this.tabOf(taskId, pane.paneId ?? '')) {
       this.setLayout(taskId, addTabBehind(layout, { id: crypto.randomUUID(), title, root: pane }));
     }
+  }
+
+  /** Shows a file in its tab, opening the tab when none shows it, at a line. */
+  async openFileTab(taskId: string, filePath: string, line: number): Promise<void> {
+    await this.load(taskId);
+    const layout = this.layouts()[taskId] ?? { taskId, tabs: [], activeTabId: '' };
+    const existing = fileTab(layout, filePath);
+    if (existing) {
+      this.selectTab(taskId, existing.id);
+    } else {
+      const title = filePath.split('/').pop() ?? filePath;
+      const root = { kind: LayoutNodeKind.$zero };
+      this.setLayout(taskId, addTab(layout, { id: crypto.randomUUID(), title, filePath, root }));
+    }
+    this.revealedLine.update((revealed) => ({
+      taskId,
+      filePath,
+      line,
+      count: (revealed?.count ?? 0) + 1,
+    }));
   }
 
   /** Opens a tab with a new shell, the default one when none is given. */
