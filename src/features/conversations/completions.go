@@ -3,6 +3,7 @@ package conversations
 import (
 	"bufio"
 	"context"
+	"encoding/json"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -26,7 +27,7 @@ type Command struct {
 	Name        string `json:"name"`
 	Description string `json:"description"`
 	// Source tells where the command comes from: "builtin", "project",
-	// "personal", or "skill".
+	// "personal", "plugin", or "skill".
 	Source string `json:"source"`
 	// Argument hints what follows the command, empty when nothing does.
 	Argument string `json:"argument"`
@@ -182,6 +183,7 @@ func (service *Service) Commands(taskID string, terminalID string, providerIdent
 		if service.homeDirectory != "" {
 			commands = append(commands, markdownCommands(filepath.Join(service.homeDirectory, ".claude", "commands"), "personal")...)
 			commands = append(commands, skills(filepath.Join(service.homeDirectory, ".claude", "skills"))...)
+			commands = append(commands, pluginCommands(filepath.Join(service.homeDirectory, ".claude"))...)
 		}
 		listed, err := service.listedSkills(taskID, terminalID)
 		if err != nil {
@@ -243,6 +245,45 @@ func skills(folder string) []Command {
 		commands = append(commands, Command{Name: entry.Name(), Description: header.description, Source: "skill", Argument: header.argument})
 	}
 	return commands
+}
+
+// pluginCommands reads the skills and commands of the Claude Code plugins
+// the user enabled, prefixed with their plugin as in "superpowers:brainstorming".
+// shortcut: only plugins enabled in the user's settings.json count, read the
+// project's settings too if plugins enabled per project go missing.
+func pluginCommands(configurationDirectory string) []Command {
+	var installed struct {
+		Plugins map[string][]struct {
+			InstallPath string `json:"installPath"`
+		} `json:"plugins"`
+	}
+	var settings struct {
+		EnabledPlugins map[string]bool `json:"enabledPlugins"`
+	}
+	if !readJSON(filepath.Join(configurationDirectory, "plugins", "installed_plugins.json"), &installed) ||
+		!readJSON(filepath.Join(configurationDirectory, "settings.json"), &settings) {
+		return nil
+	}
+	commands := []Command{}
+	for key, installations := range installed.Plugins {
+		if !settings.EnabledPlugins[key] || len(installations) == 0 {
+			continue
+		}
+		plugin, _, _ := strings.Cut(key, "@")
+		folder := installations[0].InstallPath
+		found := append(skills(filepath.Join(folder, "skills")), markdownCommands(filepath.Join(folder, "commands"), "plugin")...)
+		for _, command := range found {
+			command.Name = plugin + ":" + command.Name
+			commands = append(commands, command)
+		}
+	}
+	return commands
+}
+
+// readJSON decodes a JSON file, and tells whether it could.
+func readJSON(path string, value any) bool {
+	content, err := os.ReadFile(path)
+	return err == nil && json.Unmarshal(content, value) == nil
 }
 
 type markdownHeader struct {

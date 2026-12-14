@@ -68,32 +68,19 @@ function fileScore(path: string, query: string): number {
   return inOrder(path, query) ? 100 : 0;
 }
 
-/** The commands that match a query, those whose name starts with it first. */
+/** The commands whose name or description holds the query, in alphabetical order. */
 export function rankCommands(
   commands: readonly Command[],
   query: string,
   limit: number,
 ): Command[] {
   const wanted = query.toLowerCase();
-  const score = (command: Command): number => {
-    const name = command.name.toLowerCase();
-    if (name.startsWith(wanted)) {
-      return 4;
-    }
-    if (name.split(/[:-]/).some((word) => word.startsWith(wanted))) {
-      return 3;
-    }
-    if (name.includes(wanted)) {
-      return 2;
-    }
-    return command.description.toLowerCase().includes(wanted) ? 1 : 0;
-  };
-  return commands
-    .map((command, index) => ({ command, index, score: score(command) }))
-    .filter((entry) => entry.score > 0)
-    .sort((first, second) => second.score - first.score || first.index - second.index)
-    .slice(0, limit)
-    .map((entry) => entry.command);
+  const matching = commands.filter(
+    (command) =>
+      command.name.toLowerCase().includes(wanted) ||
+      command.description.toLowerCase().includes(wanted),
+  );
+  return matching.sort((first, second) => first.name.localeCompare(second.name)).slice(0, limit);
 }
 
 /** The name of a file or folder, without the folders around it. */

@@ -68,16 +68,17 @@ describe('rankCommands', () => {
     command('review'),
   ];
 
-  it('ranks names starting with the query first, keeping their order', () => {
-    expect(rankCommands(commands, 'c', 10).map((found) => found.name)).toEqual([
-      'clear',
-      'compact',
-    ]);
+  it('keeps the matching names and descriptions, in alphabetical order, up to the limit', () => {
     expect(rankCommands(commands, 'rev', 10).map((found) => found.name)).toEqual([
-      'review',
       'frontend:review',
+      'review',
     ]);
     expect(rankCommands(commands, 'summ', 10).map((found) => found.name)).toEqual(['compact']);
+    expect(rankCommands(commands, '', 3).map((found) => found.name)).toEqual([
+      'clear',
+      'compact',
+      'frontend:review',
+    ]);
   });
 });
 
