@@ -89,10 +89,10 @@ export class FileTabView {
   private readonly editor = signal<MountedEditor | undefined>(undefined);
   /** Why the file cannot be shown, such as a binary file or one above 5 MB. */
   protected readonly refusal = signal<string | undefined>(undefined);
-  /** What the user must decide about the file on disk, if anything. */
   private bannerDiskVersion = '';
   private checking = false;
   private saving = false;
+  /** What the user must decide about the file on disk, if anything. */
   protected readonly banner = signal<'changed' | 'deleted' | undefined>(undefined);
 
   constructor() {
@@ -114,6 +114,9 @@ export class FileTabView {
       return;
     }
     event.preventDefault();
+    if (this.saving) {
+      return;
+    }
     this.saving = true;
     try {
       const outcome = await this.store.save(this.task().id, this.filePath());
@@ -183,7 +186,10 @@ export class FileTabView {
         this.raiseChangedBanner(diskVersion);
       }
     } else if (reaction === 'changedBanner') {
-      this.raiseChangedBanner(diskVersion);
+      // Keep mine must adopt the version the user was warned about, so a banner on screen stays as is.
+      if (this.banner() !== 'changed') {
+        this.raiseChangedBanner(diskVersion);
+      }
     } else if (reaction === 'deletedBanner') {
       this.store.adoptVersion(taskId, filePath, '');
       this.banner.set('deleted');
