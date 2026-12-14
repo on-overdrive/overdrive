@@ -6,6 +6,7 @@ export type FailureKind =
   | 'executableMissing'
   | 'gitFailed'
   | 'unmergedBranch'
+  | 'inUse'
   | 'denied'
   | 'unknown';
 

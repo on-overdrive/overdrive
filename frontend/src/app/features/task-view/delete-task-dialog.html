@@ -80,7 +80,9 @@
       }
       <button type="button" class="button" (click)="close()">{{ 'Cancel' | t }}</button>
       <button type="button" class="button danger" [disabled]="!canDelete()" (click)="remove()">
-        {{ (busy() ? 'Deleting…' : atRisk() ? 'Delete anyway' : 'Delete') | t }}
+        {{
+          (busy() ? 'Deleting…' : atRisk() ? 'Delete anyway' : inUse() ? 'Try again' : 'Delete') | t
+        }}
       </button>
     </ng-container>
   </app-dialog-frame>
