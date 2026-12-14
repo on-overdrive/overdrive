@@ -175,3 +175,105 @@ func TestFindByPathIgnoresHowThePathIsWritten(t *testing.T) {
 		t.Errorf("FindByPath() of another folder = %t, %v", exists, err)
 	}
 }
+
+func TestCreateGroupValidatesNameAndColor(t *testing.T) {
+	service := newTestService(t)
+
+	if _, err := service.CreateGroup("  ", ""); !failures.Is(err, failures.KindInvalidInput) {
+		t.Fatalf("CreateGroup() with a blank name = %v, want invalid input", err)
+	}
+	if _, err := service.CreateGroup("Billing", "blue"); !failures.Is(err, failures.KindInvalidInput) {
+		t.Fatalf("CreateGroup() with a color name = %v, want invalid input", err)
+	}
+	group, err := service.CreateGroup(" Billing ", "#3B82F6")
+	if err != nil || group.Name != "Billing" || group.Color != "#3b82f6" {
+		t.Fatalf("CreateGroup() = %+v, %v", group, err)
+	}
+	if _, err := service.CreateGroup("billing", ""); !failures.Is(err, failures.KindConflict) {
+		t.Fatalf("second CreateGroup() = %v, want a conflict", err)
+	}
+
+	other, _ := service.CreateGroup("Search", "")
+	if _, err := service.UpdateGroup(other.ID, "BILLING", ""); !failures.Is(err, failures.KindConflict) {
+		t.Fatalf("UpdateGroup() to a taken name = %v, want a conflict", err)
+	}
+	renamed, err := service.UpdateGroup(group.ID, "BILLING", "")
+	if err != nil || renamed.Name != "BILLING" {
+		t.Fatalf("UpdateGroup() to its own name = %+v, %v", renamed, err)
+	}
+}
+
+func TestSetGroupMovesAProjectInAndOut(t *testing.T) {
+	service := newTestService(t)
+	project, _ := service.Add(t.TempDir())
+	group, _ := service.CreateGroup("Billing", "")
+
+	if _, err := service.SetGroup(project.ID, group.ID); err != nil {
+		t.Fatal(err)
+	}
+	listed, _ := service.List()
+	if listed[0].GroupID != group.ID {
+		t.Fatalf("List() = %+v, want the project in the group", listed)
+	}
+	if _, err := service.SetGroup(project.ID, ""); err != nil {
+		t.Fatal(err)
+	}
+	listed, _ = service.List()
+	if listed[0].GroupID != "" {
+		t.Fatalf("List() = %+v, want the project ungrouped", listed)
+	}
+	if _, err := service.SetGroup(project.ID, "unknown"); !failures.Is(err, failures.KindNotFound) {
+		t.Fatalf("SetGroup() with an unknown group = %v, want not found", err)
+	}
+}
+
+func TestDeletingAGroupUngroupsItsProjectsInPlace(t *testing.T) {
+	service := newTestService(t)
+	first, _ := service.Add(t.TempDir())
+	second, _ := service.Add(t.TempDir())
+	third, _ := service.Add(t.TempDir())
+	group, _ := service.CreateGroup("Billing", "")
+	if err := service.Reorder([]string{group.ID, first.ID, second.ID, third.ID}); err != nil {
+		t.Fatal(err)
+	}
+	service.SetGroup(first.ID, group.ID)
+	service.SetGroup(second.ID, group.ID)
+
+	if err := service.DeleteGroup(group.ID); err != nil {
+		t.Fatal(err)
+	}
+	listed, _ := service.List()
+	expected := []string{first.ID, second.ID, third.ID}
+	for index, project := range listed {
+		if project.ID != expected[index] || project.GroupID != "" {
+			t.Fatalf("List() = %+v, want %v ungrouped", listed, expected)
+		}
+	}
+	groups, _ := service.Groups()
+	if len(groups) != 0 {
+		t.Fatalf("Groups() = %+v, want none", groups)
+	}
+}
+
+func TestReorderPlacesGroupsAndProjectsInOneOrder(t *testing.T) {
+	service := newTestService(t)
+	first, _ := service.Add(t.TempDir())
+	second, _ := service.Add(t.TempDir())
+	group, _ := service.CreateGroup("Billing", "")
+
+	if err := service.Reorder([]string{second.ID, group.ID, first.ID}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := service.SetGroupPinned(group.ID, true); err != nil {
+		t.Fatal(err)
+	}
+	projects, _ := service.List()
+	groups, _ := service.Groups()
+	positions := map[string]int{projects[0].ID: projects[0].Position, projects[1].ID: projects[1].Position}
+	if !(positions[second.ID] < groups[0].Position && groups[0].Position < positions[first.ID]) {
+		t.Fatalf("positions = %v, group at %d", positions, groups[0].Position)
+	}
+	if len(groups) != 1 || !groups[0].Pinned {
+		t.Fatalf("Groups() = %+v, want the pinned group", groups)
+	}
+}
