@@ -38,6 +38,15 @@ export function List(taskID: string): $CancellablePromise<$models.Description[] 
 }
 
 /**
+ * OpenAsAdministrator opens a PowerShell with the rights of an administrator
+ * in a folder, once the user let Windows do it. It gets a window of its own:
+ * Windows lets no pane of a program without these rights hold it.
+ */
+export function OpenAsAdministrator(workingDirectory: string): $CancellablePromise<void> {
+    return $Call.ByID(2994647704, workingDirectory);
+}
+
+/**
  * OpenShell starts the user's shell in a new terminal. Every view of a shell
  * asks for it, so a terminal that exists is returned as it is.
  */

@@ -19,6 +19,11 @@ const (
 	KindExecutableMissing Kind = "executableMissing"
 	KindGitFailed         Kind = "gitFailed"
 	KindUnmergedBranch    Kind = "unmergedBranch"
+	// KindInUse is a file a program still uses: the same action may succeed
+	// once that program is closed.
+	KindInUse Kind = "inUse"
+	// KindNeedsAdministrator is an action the system allows administrators only.
+	KindNeedsAdministrator Kind = "needsAdministrator"
 	// KindDenied is an action the user refused.
 	KindDenied Kind = "denied"
 )

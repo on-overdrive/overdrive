@@ -5,6 +5,8 @@ import { SETTINGS_SECTIONS, type SectionDefinition } from './settings-sections';
 export interface SettingsMatch {
   section: SectionDefinition;
   label?: string;
+  /** The tab of the page holding the setting. */
+  tab?: string;
 }
 
 /** Lower case and without accents, so "reglage" finds "Réglage". */
@@ -44,8 +46,8 @@ export function searchSettings(
     sort({ section }, section.label, section.description);
   }
   for (const section of SETTINGS_SECTIONS) {
-    for (const { label, hint } of SETTINGS_INDEX[section.identifier] ?? []) {
-      sort({ section, label }, label, hint);
+    for (const { label, hint, tab } of SETTINGS_INDEX[section.identifier] ?? []) {
+      sort({ section, label, tab }, label, hint);
     }
   }
   return [...named, ...described];

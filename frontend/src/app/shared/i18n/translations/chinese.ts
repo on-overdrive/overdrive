@@ -86,7 +86,7 @@ export const CHINESE: Record<string, string> = {
   'Build again': '重新构建',
   'Build started': '构建已开始',
   'Builds of each branch': '每个分支的构建',
-  'Builds of your branches.': '你的分支的构建。',
+  'Builds and quality gate of your branches.': '你的分支的构建和质量门。',
   'Built-in': '内置',
   Cancel: '取消',
   'Cancel the restart': '取消重新启动',
@@ -162,6 +162,9 @@ export const CHINESE: Record<string, string> = {
   Default: '默认',
   'Default shell': '默认 Shell',
   'Default agent': '默认智能体',
+  'Start an agent from the branch of a project': '从项目分支启动智能体',
+  'Clicking the branch in the sidebar opens an agent when none runs there, instead of a terminal.':
+    '点击侧边栏中的分支时，如果没有正在运行的智能体，则打开一个智能体，而不是终端。',
   'Defines subagents as JSON.': '以 JSON 定义子智能体。',
   Delete: '删除',
   'Delete anyway': '仍然删除',
@@ -217,7 +220,8 @@ export const CHINESE: Record<string, string> = {
   'From plugins': '来自插件',
   'Full auto': '全自动',
   General: '通用',
-  'Git server': 'Git 服务器',
+  '{count} configured': '已配置 {count} 个',
+  'Continuous integration': '持续集成',
   'Go to {name}': '前往 {name}',
   Graph: '图谱',
   'Hidden projects': '隐藏的项目',
@@ -505,6 +509,11 @@ export const CHINESE: Record<string, string> = {
   'Tools the agent may not use.': '智能体不得使用的工具。',
   'Try again': '重试',
   'Type - for suggestions': '输入 - 查看建议',
+  'Assigned to {name}': '已分配给 {name}',
+  '{key} is assigned to {name}': '{key} 已分配给 {name}',
+  'They may be working on it already. Create the task anyway?':
+    '对方可能已在处理。仍要创建任务吗？',
+  'Create anyway': '仍然创建',
   'Type a key such as ABC-123, or paste a link.': '请输入类似 ABC-123 的键，或粘贴链接。',
   Understood: '知道了',
   Unpin: '取消置顶',
@@ -675,6 +684,11 @@ export const CHINESE: Record<string, string> = {
   'Processes listening on a TCP port show here.': '监听 TCP 端口的进程会显示在这里。',
   'Unknown process': '未知进程',
   'PID {id}': 'PID {id}',
+  'Stop as administrator': '以管理员身份停止',
+  'Stop {name} as an administrator?': '以管理员身份停止 {name}？',
+  'It runs with more rights than Overdrive, as a service or a program started as an administrator. Windows will ask you to allow it.':
+    '它的权限高于 Overdrive，例如服务或以管理员身份启动的程序。Windows 会请求你的许可。',
+  'Terminal as administrator': '以管理员身份打开终端',
   'Stop this process': '停止此进程',
   'Stop {name}?': '停止 {name}？',
   'Process {id} listens on port {port}. It stops at once, without saving anything.':
@@ -841,6 +855,14 @@ export const CHINESE: Record<string, string> = {
     '新任务启动时使用的智能体。Overdrive 会找到这台电脑上已安装的智能体。',
   'No agent is installed yet: install Claude Code, Codex or OpenCode, then come back.':
     '尚未安装任何智能体：请安装 Claude Code、Codex 或 OpenCode，然后再回来。',
+  Issues: '问题',
+  'Connect Jira or Linear to start tasks from your issues and bring their details to the agent. You can do it later in the settings.':
+    '连接 Jira 或 Linear，以便从问题开始任务，并将其详情带给智能体。你也可以稍后在设置中完成。',
+  'Permissions the token needs:': '令牌所需的权限：',
+  Read: '读取',
+  'Read and write': '读写',
+  'To reach private repositories, choose “All” rather than “Public only”.':
+    '要访问私有仓库，请选择“全部”，而不是“仅公开”。',
   'Connect GitHub, GitLab or Gitea to follow your pull requests, review them with an agent and babysit them. You can do it later in the settings.':
     '连接 GitHub、GitLab 或 Gitea，以跟踪你的拉取请求、让智能体审查并照看它们。你也可以稍后在设置中完成。',
   'Overdrive looked for the folders where Claude Code, Codex and OpenCode already worked. Tick the ones to add as projects.':
@@ -967,7 +989,6 @@ export const CHINESE: Record<string, string> = {
   'Open in {tracker}': '在 {tracker} 中打开',
   'Open {key} in {tracker}': '在 {tracker} 中打开 {key}',
   'Start a task from an issue identifier or link': '从问题标识或链接开始任务',
-  'Linear issues your tasks start from.': '任务起点的 Linear 问题。',
   'Turns them all on or off; choose them one by one below.':
     '一键开启或关闭全部通知；也可在下方逐项选择。',
   'Builds and pull requests': '构建与拉取请求',
@@ -1376,6 +1397,10 @@ export const CHINESE: Record<string, string> = {
   'Expand all folders': '展开所有文件夹',
   'Task finished': '任务已完成',
   Bot: '机器人',
+  'Font size': '字体大小',
+  'For the interface and the terminals.': '适用于界面和终端。',
+  'Increase the font size': '增大字体',
+  'Decrease the font size': '减小字体',
   'Task cards': '任务卡片',
   'Branch or project folder': '分支或项目文件夹',
   'Under the title of the task.': '显示在任务标题下方。',
@@ -1448,7 +1473,6 @@ export const CHINESE: Record<string, string> = {
   'Reading the issues…': '正在读取问题…',
   'Sonar issues sent to the agent': 'Sonar 问题已发送给智能体',
   'Quality gate and issues of each branch': '每个分支的质量门和问题',
-  'Quality gate and issues of your branches.': '你的分支的质量门和问题。',
   'SonarQube Server': 'SonarQube Server',
   'Optional, such as https://sonar.acme.com': '可选，例如 https://sonar.acme.com',
   'Sonar projects': 'Sonar 项目',

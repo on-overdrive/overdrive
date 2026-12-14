@@ -88,7 +88,7 @@ export const FRENCH: Record<string, string> = {
   'Build again': 'Relancer le build',
   'Build started': 'Build lancé',
   'Builds of each branch': 'Builds de chaque branche',
-  'Builds of your branches.': 'Les builds de vos branches.',
+  'Builds and quality gate of your branches.': 'Les builds et la quality gate de vos branches.',
   'Built-in': 'Intégré',
   Cancel: 'Annuler',
   'Cancel the restart': 'Annuler le redémarrage',
@@ -168,6 +168,9 @@ export const FRENCH: Record<string, string> = {
   Default: 'Par défaut',
   'Default shell': 'Shell par défaut',
   'Default agent': 'Agent par défaut',
+  'Start an agent from the branch of a project': 'Démarrer un agent depuis la branche d’un projet',
+  'Clicking the branch in the sidebar opens an agent when none runs there, instead of a terminal.':
+    'Cliquer sur la branche dans la barre latérale ouvre un agent quand aucun n’y tourne, au lieu d’un terminal.',
   'Defines subagents as JSON.': 'Définit des sous-agents en JSON.',
   Delete: 'Supprimer',
   'Delete anyway': 'Supprimer quand même',
@@ -227,7 +230,8 @@ export const FRENCH: Record<string, string> = {
   'From plugins': 'Des plugins',
   'Full auto': 'Tout automatique',
   General: 'Général',
-  'Git server': 'Serveur git',
+  '{count} configured': '{count} configuré(s)',
+  'Continuous integration': 'Intégration continue',
   'Go to {name}': 'Aller à {name}',
   Graph: 'Graphe',
   'Hidden projects': 'Projets masqués',
@@ -526,6 +530,11 @@ export const FRENCH: Record<string, string> = {
   'Tools the agent may not use.': 'Outils que l’agent ne peut pas utiliser.',
   'Try again': 'Réessayer',
   'Type - for suggestions': 'Tapez - pour des suggestions',
+  'Assigned to {name}': 'Affecté à {name}',
+  '{key} is assigned to {name}': '{key} est affecté à {name}',
+  'They may be working on it already. Create the task anyway?':
+    'Cette personne travaille peut-être déjà dessus. Créer la tâche quand même ?',
+  'Create anyway': 'Créer quand même',
   'Type a key such as ABC-123, or paste a link.':
     'Saisissez une clé comme ABC-123, ou collez un lien.',
   Understood: 'Compris',
@@ -780,6 +789,11 @@ export const FRENCH: Record<string, string> = {
     'Les processus qui écoutent sur un port TCP s’affichent ici.',
   'Unknown process': 'Processus inconnu',
   'PID {id}': 'PID {id}',
+  'Stop as administrator': 'Arrêter en administrateur',
+  'Stop {name} as an administrator?': 'Arrêter {name} en administrateur ?',
+  'It runs with more rights than Overdrive, as a service or a program started as an administrator. Windows will ask you to allow it.':
+    'Il a plus de droits qu’Overdrive, comme un service ou un programme lancé en administrateur. Windows vous demandera votre accord.',
+  'Terminal as administrator': 'Terminal administrateur',
   'Stop this process': 'Arrêter ce processus',
   'Stop {name}?': 'Arrêter {name} ?',
   'Process {id} listens on port {port}. It stops at once, without saving anything.':
@@ -952,6 +966,14 @@ export const FRENCH: Record<string, string> = {
     "L'agent avec lequel démarrent les nouvelles tâches. Overdrive trouve les agents installés sur cet ordinateur.",
   'No agent is installed yet: install Claude Code, Codex or OpenCode, then come back.':
     "Aucun agent n'est encore installé : installez Claude Code, Codex ou OpenCode, puis revenez.",
+  Issues: 'Tickets',
+  'Connect Jira or Linear to start tasks from your issues and bring their details to the agent. You can do it later in the settings.':
+    'Connectez Jira ou Linear pour démarrer des tâches depuis vos tickets et transmettre leurs détails à l’agent. Vous pourrez le faire plus tard dans les réglages.',
+  'Permissions the token needs:': 'Permissions nécessaires au token :',
+  Read: 'Lecture',
+  'Read and write': 'Lecture et écriture',
+  'To reach private repositories, choose “All” rather than “Public only”.':
+    'Pour accéder aux dépôts privés, choisissez « Tous » plutôt que « Public uniquement ».',
   'Connect GitHub, GitLab or Gitea to follow your pull requests, review them with an agent and babysit them. You can do it later in the settings.':
     'Connectez GitHub, GitLab ou Gitea pour suivre vos pull requests, les faire revoir par un agent et les surveiller. Vous pourrez le faire plus tard dans les réglages.',
   'Overdrive looked for the folders where Claude Code, Codex and OpenCode already worked. Tick the ones to add as projects.':
@@ -1083,7 +1105,6 @@ export const FRENCH: Record<string, string> = {
   'Open {key} in {tracker}': 'Ouvrir {key} dans {tracker}',
   'Start a task from an issue identifier or link':
     'Démarrer une tâche depuis l’identifiant ou le lien d’un ticket',
-  'Linear issues your tasks start from.': 'Les tickets Linear d’où partent vos tâches.',
   'Turns them all on or off; choose them one by one below.':
     'Les active ou les coupe toutes ; choisissez-les une à une ci-dessous.',
   'Notify me of': 'Me notifier de',
@@ -1549,6 +1570,10 @@ export const FRENCH: Record<string, string> = {
   'Expand all folders': 'Déplier tous les dossiers',
   'Task finished': 'Tâche terminée',
   Bot: 'Bot',
+  'Font size': 'Taille de la police',
+  'For the interface and the terminals.': 'Pour l’interface et les terminaux.',
+  'Increase the font size': 'Augmenter la taille de la police',
+  'Decrease the font size': 'Diminuer la taille de la police',
   'Task cards': 'Cartes des tâches',
   'Branch or project folder': 'Branche ou dossier du projet',
   'Under the title of the task.': 'Sous le titre de la tâche.',
@@ -1626,7 +1651,6 @@ export const FRENCH: Record<string, string> = {
   'Reading the issues…': 'Lecture des problèmes…',
   'Sonar issues sent to the agent': 'Problèmes Sonar envoyés à l’agent',
   'Quality gate and issues of each branch': 'Quality gate et problèmes de chaque branche',
-  'Quality gate and issues of your branches.': 'Quality gate et problèmes de vos branches.',
   'SonarQube Server': 'SonarQube Server',
   'Optional, such as https://sonar.acme.com': 'Facultatif, par exemple https://sonar.acme.com',
   'Sonar projects': 'Projets Sonar',

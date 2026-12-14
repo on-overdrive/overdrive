@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import type { AppearancePreference } from '@core/theme/theme-definition';
 import { ThemeStore } from '@core/theme/theme-store';
 import { SegmentedControl, type SegmentOption } from '@shared/segmented-control';
+import { FontSizeCard } from './font-size-card';
 import { TaskCardSettings } from './task-card-settings';
 import { ThemePicker } from './theme-picker';
 
@@ -12,16 +13,17 @@ export const APPEARANCE_OPTIONS: SegmentOption<AppearancePreference>[] = [
   { value: 'dark', label: 'Dark', icon: 'moon' },
 ];
 
-/** Light, dark or system appearance, custom themes and the cards of the tasks. */
+/** Light, dark or system appearance, the font size, custom themes and the cards of the tasks. */
 @Component({
   selector: 'app-appearance-settings',
-  imports: [SegmentedControl, TaskCardSettings, ThemePicker],
+  imports: [SegmentedControl, FontSizeCard, TaskCardSettings, ThemePicker],
   template: `
     <app-segmented-control
       [options]="options"
       [value]="themeStore.preference()"
       (valueChange)="themeStore.setPreference($event)"
     />
+    <app-font-size-card />
     <app-theme-picker />
     <app-task-card-settings />
   `,

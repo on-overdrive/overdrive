@@ -6,12 +6,15 @@ const HIGHLIGHT_MILLISECONDS = 1800;
 
 /**
  * Scrolls to a setting of the page and lights it up for a moment, once the
- * page has loaded it. Returns what stops waiting for it.
+ * page has loaded it, on its tab when the page has some. Returns what stops
+ * waiting for it.
  */
-export function revealSetting(page: HTMLElement, label: string): () => void {
+export function revealSetting(page: HTMLElement, label: string, tab?: string): () => void {
   const deadline = performance.now() + LOADING_MILLISECONDS;
   let frame = requestAnimationFrame(function look() {
-    const setting = findSetting(page, label);
+    // The content of the tab shows by the next look at the latest.
+    const shown = !tab || showTab(page, tab);
+    const setting = shown ? findSetting(page, label) : undefined;
     if (setting) {
       setting.scrollIntoView({ block: 'center' });
       setting.animate([{ background: 'var(--color-selection)' }, { background: 'transparent' }], {
@@ -23,6 +26,19 @@ export function revealSetting(page: HTMLElement, label: string): () => void {
     }
   });
   return () => cancelAnimationFrame(frame);
+}
+
+/** Whether a tab is on screen; it is chosen when it is not. */
+export function showTab(page: HTMLElement, name: string): boolean {
+  const tab = [...page.querySelectorAll<HTMLElement>('[role="tab"]')].find(
+    // Its icon is a character of a font, part of the text of the whole tab.
+    (candidate) => candidate.querySelector('.name')?.textContent.trim() === name,
+  );
+  if (tab?.getAttribute('aria-selected') === 'true') {
+    return true;
+  }
+  tab?.click();
+  return false;
 }
 
 /** The row of a setting, or its title when it heads a group. */

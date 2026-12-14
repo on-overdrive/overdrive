@@ -55,7 +55,7 @@ func newLinearServer(t *testing.T) *httptest.Server {
 			_, _ = writer.Write([]byte(`{"data":{"issue":{"identifier":"ENG-42","title":"Fix the login redirect",` +
 				`"url":"https://linear.app/acme/issue/ENG-42/fix-the-login-redirect","state":{"name":"In Progress","type":"started"},` +
 				`"team":{"name":"Engineering"},"description":"Safari loops on /login.","priorityLabel":"High",` +
-				`"assignee":{"name":"ada","displayName":"Ada Lovelace"},"labels":{"nodes":[{"name":"safari"}]},` +
+				`"assignee":{"name":"ada","displayName":"Ada Lovelace","isMe":true},"labels":{"nodes":[{"name":"safari"}]},` +
 				`"comments":{"nodes":[{"body":"Second.","createdAt":"2026-11-21T10:00:00.000Z","user":{"name":"grace","displayName":"Grace"}},` +
 				`{"body":"First.","createdAt":"2026-11-20T10:00:00.000Z","user":null}]}}}}`))
 		case strings.HasPrefix(body.Query, "query Issue"):
@@ -127,7 +127,7 @@ func TestIssueReadsAnIssueAndBriefsTheAgent(t *testing.T) {
 		t.Fatal(err)
 	}
 	if issue.Summary != "Fix the login redirect" || issue.StatusCategory != "indeterminate" || issue.Type != "Engineering" ||
-		issue.Priority != "High" || issue.Assignee != "Ada Lovelace" || len(issue.Labels) != 1 {
+		issue.Priority != "High" || issue.Assignee != "Ada Lovelace" || !issue.AssignedToMe || len(issue.Labels) != 1 {
 		t.Fatalf("issue = %+v", issue)
 	}
 	if len(issue.Comments) != 2 || issue.Comments[0].Body != "First." || issue.Comments[1].Author != "Grace" {

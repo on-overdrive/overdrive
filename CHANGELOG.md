@@ -25,6 +25,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   send them all to the agent. The project key is read from
   sonar-project.properties, build.gradle, pom.xml or package.json, or chosen
   in the settings.
+- Clicking the branch of a project in the sidebar can open an agent instead of
+  a terminal: turn it on in the Agents settings. It starts the default agent
+  when none runs there, or resumes the one of the last launch.
+- The font size of the interface and the terminals can be changed in the
+  Appearance settings, or with Ctrl (Command on macOS) and = or -.
+- F5 reads the pull requests again while their board is open.
+- The setup of the first launch asks which server hosts your repositories
+  before it shows how to connect it, and a new optional step connects Jira or
+  Linear the same way.
+- On Windows, the menu of new tabs opens a terminal as an administrator in the
+  worktree, in a window of its own.
+- The connection to Gitea tells which permissions its token needs.
+- A new task on a Jira or Linear issue assigned to someone else says so, and asks
+  before it creates the worktree.
+
+### Changed
+
+- The integrations of the settings are grouped by theme: source control,
+  continuous integration with Jenkins and Sonar, and issues with Jira and
+  Linear. Each service has its tab, with a green dot once connected, and the
+  menu tells how many work on each page. The projects of Jenkins and Sonar show
+  once these are connected.
 
 ### Fixed
 
@@ -37,6 +59,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   those of plugins and of claude.ai. They are listed once the agent has
   received a first message. A personal or project skill goes by the name of
   its folder, as in the terminal.
+- A chat beside a terminal left the keyboard in the terminal when its pane took
+  the focus: its message field now takes it.
+- On Windows, a worktree could not be deleted while a program worked in its
+  folder, even once empty: the branch and the task now go, and the empty folder
+  follows once the program lets go of it. When files are in use, the dialog says
+  which and offers to try again.
+- On Windows, stopping a process that takes an administrator failed with an
+  unreadable message: the listening ports now offer to stop it as one.
+- The window could not be moved while a dialog was open, such as the setup of
+  the first launch.
+- On Windows, the setup offered a folder again, and added it twice, when its path
+  was written with another case, such as c:/ and C:/.
 
 ## [0.19.0] - 2026-12-13
 

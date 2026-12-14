@@ -13,9 +13,9 @@ func run(ctx context.Context, name string, arguments ...string) (string, error) 
 	process.HideConsoleWindow(command)
 	output, err := command.CombinedOutput()
 	if err != nil {
-		return "", commandFailure(err, string(output))
+		return "", commandFailure(err, consoleText(output))
 	}
-	return string(output), nil
+	return consoleText(output), nil
 }
 
 type commandError struct {

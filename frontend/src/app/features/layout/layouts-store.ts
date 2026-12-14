@@ -40,6 +40,8 @@ export class LayoutsStore {
   readonly revealed = signal<{ paneId: string; count: number } | undefined>(undefined);
   /** The panes covering the others of their tab, at most one for each tab. */
   private readonly fullScreenPanes = signal<ReadonlySet<string>>(new Set());
+  /** The layouts being read: a second read would undo a tab opened meanwhile. */
+  private readonly loading = new Map<string, Promise<void>>();
   private readonly saveTimers = new Map<string, ReturnType<typeof setTimeout>>();
 
   constructor() {
@@ -52,9 +54,15 @@ export class LayoutsStore {
   }
 
   async load(taskId: string): Promise<void> {
-    if (inDesktopHost() && !this.layouts()[taskId]) {
-      await this.reload(taskId);
+    if (!inDesktopHost() || this.layouts()[taskId]) {
+      return;
     }
+    let loading = this.loading.get(taskId);
+    if (!loading) {
+      loading = this.reload(taskId).finally(() => this.loading.delete(taskId));
+      this.loading.set(taskId, loading);
+    }
+    await loading;
   }
 
   async reload(taskId: string): Promise<void> {

@@ -21,7 +21,14 @@ describe('searchSettings', () => {
   it('puts what is named so before what only mentions it', () => {
     const results = found('approv');
     expect(results[0]).toBe('gitServer/Approvals required');
-    expect(found('jira')[0]).toBe('jira');
+    expect(found('gitlab')[0]).toBe('gitServer/GitLab');
+  });
+
+  it('finds each service by its name, on the page of its theme', () => {
+    expect(found('jira')[0]).toBe('issues/Jira');
+    expect(found('linear')[0]).toBe('issues/Linear');
+    expect(found('jenkins')[0]).toBe('continuousIntegration/Jenkins');
+    expect(found('sonar')[0]).toBe('continuousIntegration/Sonar');
   });
 
   it('takes every word, in any order', () => {
@@ -61,7 +68,8 @@ describe('SETTINGS_INDEX', () => {
   });
 
   it('uses the texts of the pages, which have a translation', () => {
-    const names = new Set(['GitHub', 'GitLab', 'Gitea', ...SETTINGS_SECTIONS.map((s) => s.label)]);
+    const services = ['GitHub', 'GitLab', 'Gitea', 'Jenkins', 'Sonar', 'Jira', 'Linear'];
+    const names = new Set([...services, ...SETTINGS_SECTIONS.map((section) => section.label)]);
     const texts = settings.flatMap(({ label, hint }) => (hint ? [label, hint] : [label]));
     expect(texts.filter((text) => !names.has(text) && !(text in FRENCH))).toEqual([]);
   });

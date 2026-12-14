@@ -1,5 +1,5 @@
 <div class="page" role="dialog" aria-modal="true" [attr.aria-label]="'Settings' | t">
-  <app-settings-navigation [current]="current()" (picked)="open($event)" (closed)="close()" />
+  <app-settings-navigation [current]="current()" (picked)="open($event)" />
 
   <main>
     <div class="column" [class.wide]="section().wide">
@@ -42,20 +42,14 @@
           @case ('worktreeHooks') {
             <app-worktree-hook-settings />
           }
-          @case ('jira') {
-            <app-jira-settings />
-          }
-          @case ('linear') {
-            <app-linear-settings />
-          }
           @case ('gitServer') {
             <app-git-server-settings />
           }
-          @case ('jenkins') {
-            <app-jenkins-settings />
+          @case ('continuousIntegration') {
+            <app-continuous-integration-settings />
           }
-          @case ('sonar') {
-            <app-sonar-settings />
+          @case ('issues') {
+            <app-issue-settings />
           }
           @case ('ssh') {
             <app-ssh-settings />

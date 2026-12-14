@@ -54,3 +54,14 @@ describe('LayoutsStore, with a pane in full screen', () => {
     expect(store.fullScreenPane('task')).toBe('');
   });
 });
+
+describe('LayoutsStore, reading a layout', () => {
+  it('reads it once for the callers asking together', async () => {
+    const store = TestBed.inject(LayoutsStore);
+    vi.stubGlobal('_wails', {});
+    const reload = vi.spyOn(store, 'reload').mockResolvedValue();
+    await Promise.all([store.load('task'), store.load('task')]);
+    expect(reload).toHaveBeenCalledTimes(1);
+    vi.unstubAllGlobals();
+  });
+});

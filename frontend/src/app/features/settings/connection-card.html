@@ -64,6 +64,21 @@
       </button>
     </span>
   </label>
+  @if (fields().tokenPermissions; as permissions) {
+    <div class="permissions">
+      <span>{{ 'Permissions the token needs:' | t }}</span>
+      <ul>
+        @for (permission of permissions; track permission.name) {
+          <li>
+            <span class="monospace">{{ permission.name }}</span> {{ permission.access | t }}
+          </li>
+        }
+      </ul>
+      @if (fields().tokenAdvice; as advice) {
+        <span>{{ advice | t }}</span>
+      }
+    </div>
+  }
   <div class="actions">
     @if (failure()) {
       <span class="failure">{{ failure() }}</span>

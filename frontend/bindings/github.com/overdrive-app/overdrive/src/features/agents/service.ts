@@ -102,3 +102,19 @@ export function SaveOptions(identifier: string, options: $models.Options): $Canc
 export function SetDefaultAgent(identifier: string): $CancellablePromise<void> {
     return $Call.ByID(1289400130, identifier);
 }
+
+/**
+ * SetStartAgentOnBranch turns the agent started from the branch of a project
+ * on or off.
+ */
+export function SetStartAgentOnBranch(enabled: boolean): $CancellablePromise<void> {
+    return $Call.ByID(4111810284, enabled);
+}
+
+/**
+ * StartAgentOnBranch reports whether clicking the branch of a project starts
+ * an agent when none runs there. It is off by default.
+ */
+export function StartAgentOnBranch(): $CancellablePromise<boolean> {
+    return $Call.ByID(2313161124);
+}

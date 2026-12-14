@@ -23,7 +23,6 @@ export interface ShellToStart {
   shellIdentifier: string;
   started: () => void;
 }
-const FONT_SIZE = 13;
 const RESIZE_DEBOUNCE_MILLISECONDS = 50;
 
 /**
@@ -44,13 +43,14 @@ export class TerminalSession {
     private readonly terminalId: string,
     router: TerminalOutputRouter,
     theme: ITheme,
+    fontSize: number,
     private readonly onExit: (exitCode: number) => void,
   ) {
     this.terminal = new Terminal({
       allowProposedApi: true,
       cursorBlink: true,
       fontFamily: getComputedStyle(document.documentElement).getPropertyValue('--font-mono'),
-      fontSize: FONT_SIZE,
+      fontSize,
       macOptionIsMeta: true,
       scrollback: SCROLLBACK_LINES,
       theme,
@@ -147,6 +147,14 @@ export class TerminalSession {
 
   setTheme(theme: ITheme): void {
     this.terminal.options.theme = theme;
+  }
+
+  /** Larger characters leave fewer columns and rows in the same element. */
+  setFontSize(fontSize: number): void {
+    if (this.terminal.options.fontSize !== fontSize) {
+      this.terminal.options.fontSize = fontSize;
+      this.scheduleFit();
+    }
   }
 
   dispose(): void {

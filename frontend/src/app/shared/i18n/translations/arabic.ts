@@ -87,7 +87,7 @@ export const ARABIC: Record<string, string> = {
   'Build again': 'إعادة البناء',
   'Build started': 'بدأ البناء',
   'Builds of each branch': 'عمليات بناء كل فرع',
-  'Builds of your branches.': 'عمليات بناء فروعك.',
+  'Builds and quality gate of your branches.': 'عمليات البناء وبوابة الجودة لفروعك.',
   'Built-in': 'مدمج',
   Cancel: 'إلغاء',
   'Cancel the restart': 'إلغاء إعادة التشغيل',
@@ -163,6 +163,9 @@ export const ARABIC: Record<string, string> = {
   Default: 'افتراضي',
   'Default shell': 'الصدفة الافتراضية',
   'Default agent': 'الوكيل الافتراضي',
+  'Start an agent from the branch of a project': 'بدء وكيل من فرع المشروع',
+  'Clicking the branch in the sidebar opens an agent when none runs there, instead of a terminal.':
+    'النقر على الفرع في الشريط الجانبي يفتح وكيلًا إذا لم يكن أي وكيل يعمل هناك، بدلًا من طرفية.',
   'Defines subagents as JSON.': 'يعرّف وكلاء فرعيين بصيغة JSON.',
   Delete: 'حذف',
   'Delete anyway': 'الحذف على أي حال',
@@ -219,7 +222,8 @@ export const ARABIC: Record<string, string> = {
   'From plugins': 'من الإضافات',
   'Full auto': 'تلقائي بالكامل',
   General: 'عام',
-  'Git server': 'خادم git',
+  '{count} configured': 'تم إعداد {count}',
+  'Continuous integration': 'التكامل المستمر',
   'Go to {name}': 'الانتقال إلى {name}',
   Graph: 'المخطط',
   'Hidden projects': 'المشاريع المخفية',
@@ -511,6 +515,11 @@ export const ARABIC: Record<string, string> = {
   'Tools the agent may not use.': 'أدوات لا يحق للوكيل استخدامها.',
   'Try again': 'إعادة المحاولة',
   'Type - for suggestions': 'اكتب - لعرض الاقتراحات',
+  'Assigned to {name}': 'مُسند إلى {name}',
+  '{key} is assigned to {name}': '{key} مُسند إلى {name}',
+  'They may be working on it already. Create the task anyway?':
+    'ربما يُعمل عليه بالفعل. هل تريد إنشاء المهمة على أي حال؟',
+  'Create anyway': 'إنشاء على أي حال',
   'Type a key such as ABC-123, or paste a link.': 'اكتب مفتاحًا مثل ABC-123، أو الصق رابطًا.',
   Understood: 'مفهوم',
   Unpin: 'إلغاء التثبيت',
@@ -684,6 +693,11 @@ export const ARABIC: Record<string, string> = {
   'Processes listening on a TCP port show here.': 'تظهر هنا العمليات التي تستمع على منفذ TCP.',
   'Unknown process': 'عملية غير معروفة',
   'PID {id}': 'PID {id}',
+  'Stop as administrator': 'إيقاف كمسؤول',
+  'Stop {name} as an administrator?': 'إيقاف {name} كمسؤول؟',
+  'It runs with more rights than Overdrive, as a service or a program started as an administrator. Windows will ask you to allow it.':
+    'يعمل بصلاحيات أعلى من Overdrive، مثل خدمة أو برنامج شُغّل كمسؤول. سيطلب Windows موافقتك.',
+  'Terminal as administrator': 'طرفية كمسؤول',
   'Stop this process': 'إيقاف هذه العملية',
   'Stop {name}?': 'إيقاف {name}؟',
   'Process {id} listens on port {port}. It stops at once, without saving anything.':
@@ -854,6 +868,14 @@ export const ARABIC: Record<string, string> = {
     'الوكيل الذي تبدأ به المهام الجديدة. يعثر Overdrive على الوكلاء المثبّتين على هذا الحاسوب.',
   'No agent is installed yet: install Claude Code, Codex or OpenCode, then come back.':
     'لا يوجد وكيل مثبّت بعد: ثبّت Claude Code أو Codex أو OpenCode، ثم عُد.',
+  Issues: 'التذاكر',
+  'Connect Jira or Linear to start tasks from your issues and bring their details to the agent. You can do it later in the settings.':
+    'اربط Jira أو Linear لبدء المهام من تذاكرك ونقل تفاصيلها إلى الوكيل. يمكنك فعل ذلك لاحقًا في الإعدادات.',
+  'Permissions the token needs:': 'الأذونات التي يحتاجها الرمز:',
+  Read: 'قراءة',
+  'Read and write': 'قراءة وكتابة',
+  'To reach private repositories, choose “All” rather than “Public only”.':
+    'للوصول إلى المستودعات الخاصة، اختر «الكل» بدلًا من «العامة فقط».',
   'Connect GitHub, GitLab or Gitea to follow your pull requests, review them with an agent and babysit them. You can do it later in the settings.':
     'اربط GitHub أو GitLab أو Gitea لمتابعة طلبات السحب، ومراجعتها بوكيل، ورعايتها. يمكنك فعل ذلك لاحقًا في الإعدادات.',
   'Overdrive looked for the folders where Claude Code, Codex and OpenCode already worked. Tick the ones to add as projects.':
@@ -982,7 +1004,6 @@ export const ARABIC: Record<string, string> = {
   'Open in {tracker}': 'فتح في {tracker}',
   'Open {key} in {tracker}': 'فتح {key} في {tracker}',
   'Start a task from an issue identifier or link': 'ابدأ مهمة من معرّف تذكرة أو رابطها',
-  'Linear issues your tasks start from.': 'تذاكر Linear التي تنطلق منها مهامك.',
   'Turns them all on or off; choose them one by one below.':
     'يشغّلها كلها أو يوقفها؛ اخترها واحدًا واحدًا أدناه.',
   'Builds and pull requests': 'عمليات البناء وطلبات الدمج',
@@ -1397,6 +1418,10 @@ export const ARABIC: Record<string, string> = {
   'Expand all folders': 'توسيع كل المجلدات',
   'Task finished': 'انتهت المهمة',
   Bot: 'روبوت',
+  'Font size': 'حجم الخط',
+  'For the interface and the terminals.': 'للواجهة والطرفيات.',
+  'Increase the font size': 'تكبير الخط',
+  'Decrease the font size': 'تصغير الخط',
   'Task cards': 'بطاقات المهام',
   'Branch or project folder': 'الفرع أو مجلد المشروع',
   'Under the title of the task.': 'تحت عنوان المهمة.',
@@ -1472,7 +1497,6 @@ export const ARABIC: Record<string, string> = {
   'Reading the issues…': 'جارٍ قراءة المشكلات…',
   'Sonar issues sent to the agent': 'أُرسلت مشكلات Sonar إلى الوكيل',
   'Quality gate and issues of each branch': 'بوابة الجودة ومشكلات كل فرع',
-  'Quality gate and issues of your branches.': 'بوابة الجودة ومشكلات فروعك.',
   'SonarQube Server': 'SonarQube Server',
   'Optional, such as https://sonar.acme.com': 'اختياري، مثل https://sonar.acme.com',
   'Sonar projects': 'مشاريع Sonar',

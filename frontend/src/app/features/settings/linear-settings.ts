@@ -1,4 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
+import { ConnectionsStore } from '@core/integrations/connections-store';
 import { LinearStore } from '@core/integrations/linear-store';
 import {
   ConnectionCard,
@@ -9,7 +10,8 @@ import {
 
 const API_KEYS_PAGE = 'https://linear.app/settings/account/security';
 
-const LINEAR_FIELDS: ConnectionFields = {
+/** What Linear is, and what its connection asks for. */
+export const LINEAR_FIELDS: ConnectionFields = {
   icon: 'kanban',
   title: 'Linear',
   summary: 'Start a task from an issue identifier or link',
@@ -25,15 +27,11 @@ const LINEAR_FIELDS: ConnectionFields = {
 })
 export class LinearSettings {
   private readonly linear = inject(LinearStore);
+  private readonly connections = inject(ConnectionsStore);
   protected readonly fields = LINEAR_FIELDS;
   protected readonly connector: Connector = {
     save: (request) => this.linear.save(request.token),
-    test: async () => {
-      const account = await this.linear.testConnection();
-      return account.organization
-        ? `${account.displayName} (${account.organization})`
-        : account.displayName;
-    },
+    test: () => this.connections.test('linear'),
     disconnect: () => this.linear.disconnect(),
   };
 

@@ -5,12 +5,18 @@ import {
   type TrackerIssueSummary,
 } from '@core/integrations/issue-trackers-store';
 import { readFailure } from '@core/runtime/failure';
+import { Icon } from '@shared/icon';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { issueKeyIn } from './branch-naming';
 import { IssuePicker } from './issue-picker';
 
 /** Pause after the last key stroke before the issue is looked up in its tracker. */
 const LOOKUP_DELAY_MILLISECONDS = 400;
+
+/** Who an issue is assigned to, when it is someone else than the user. */
+export function takenBy(issue: TrackerIssue | undefined): string {
+  return issue && !issue.assignedToMe ? issue.assignee : '';
+}
 
 /**
  * The optional tracker issue of a new task: a key or a link, typed or picked
@@ -19,7 +25,7 @@ const LOOKUP_DELAY_MILLISECONDS = 400;
  */
 @Component({
   selector: 'app-issue-field',
-  imports: [TranslatePipe, IssuePicker],
+  imports: [TranslatePipe, Icon, IssuePicker],
   templateUrl: './issue-field.html',
   styleUrl: './issue-field.css',
 })
@@ -36,6 +42,7 @@ export class IssueField {
   protected readonly trackers = inject(IssueTrackersStore);
   protected readonly text = signal('');
   protected readonly failure = signal('');
+  protected readonly takenBy = takenBy;
 
   constructor() {
     effect((onCleanup) => {
@@ -54,6 +61,15 @@ export class IssueField {
     this.text.set(link || key);
     this.key.set(key);
     this.link.set(link);
+  }
+
+  /** The issue, once its tracker answered: a task may be created before it did. */
+  async settled(): Promise<TrackerIssue | undefined> {
+    const key = this.key();
+    if (key && this.trackers.connected() && !this.issue() && !this.failure()) {
+      await this.lookUp(key);
+    }
+    return this.issue();
   }
 
   /** The name of the tracker the key belongs to, such as "Linear". */

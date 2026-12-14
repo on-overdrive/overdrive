@@ -1,6 +1,7 @@
 import { Component, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { Service as WorktreesService, type Branch } from '@backend/features/worktrees';
 import type { StartPoint } from '@backend/features/tasks';
+import { ConfirmationStore } from '@core/dialogs/confirmation-store';
 import { ContextMenuStore } from '@core/dialogs/context-menu-store';
 import { IssueTrackersStore, type TrackerIssue } from '@core/integrations/issue-trackers-store';
 import { ToastStore } from '@core/notifications/toast-store';
@@ -16,7 +17,7 @@ import { Combobox, type ComboboxOption } from '@shared/combobox';
 import { DialogFrame } from '@shared/dialog-frame';
 import { Icon } from '@shared/icon';
 import { KeyboardHint } from '@shared/keyboard-hint';
-import { IssueField } from './issue-field';
+import { IssueField, takenBy } from './issue-field';
 import { branchNameFor, branchPrefixOf, issueReferenceOf, replaceIssueLink } from './branch-naming';
 import {
   rememberNewTask,
@@ -24,6 +25,7 @@ import {
   rememberedStartPoint,
 } from './new-task-preferences';
 import { Autofocus } from '@shared/autofocus';
+import { I18nStore } from '@shared/i18n/i18n-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 /** Branches a new task usually starts from, in order of preference. */
@@ -59,6 +61,8 @@ export class NewTaskDialog {
   protected readonly profiles = inject(ContextProfilesStore);
   private readonly projects = inject(ProjectsStore);
   private readonly trackers = inject(IssueTrackersStore);
+  private readonly confirmations = inject(ConfirmationStore);
+  private readonly i18n = inject(I18nStore);
 
   protected readonly project = computed(() =>
     this.projects.find(this.selection.projectIdForNewTask() ?? ''),
@@ -226,11 +230,15 @@ export class NewTaskDialog {
     if (!project || !this.canSubmit()) {
       return;
     }
-    const existing = this.useExistingBranch();
-    const startPoint = this.startPoint().trim();
-    const branchName = existing ? '' : this.branchName().trim();
     this.submitting.set(true);
     try {
+      // The dialog may be closed while the tracker or the user answers.
+      if (!(await this.issueIsFree()) || this.project() !== project) {
+        return;
+      }
+      const existing = this.useExistingBranch();
+      const startPoint = this.startPoint().trim();
+      const branchName = existing ? '' : this.branchName().trim();
       await this.tasks.create({
         projectId: project.id,
         title: this.taskTitle(),
@@ -254,6 +262,21 @@ export class NewTaskDialog {
     } finally {
       this.submitting.set(false);
     }
+  }
+
+  /** Asks before starting on an issue that someone else is assigned to. */
+  private async issueIsFree(): Promise<boolean> {
+    const issue = await this.issueField()?.settled();
+    const assignee = takenBy(issue);
+    if (!issue || !assignee) {
+      return true;
+    }
+    return this.confirmations.ask({
+      title: this.i18n.t('{key} is assigned to {name}', { key: issue.key, name: assignee }),
+      message: this.i18n.t('They may be working on it already. Create the task anyway?'),
+      confirmLabel: 'Create anyway',
+      tone: 'primary',
+    });
   }
 
   private startPointRequest(startPoint: string, baseBranch: string): StartPoint {

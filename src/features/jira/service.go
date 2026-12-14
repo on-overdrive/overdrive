@@ -116,6 +116,14 @@ func (service *Service) Issue(key string) (Issue, error) {
 		return Issue{}, err
 	}
 	issue := response.issue(credentials.siteURL)
+	if assignee := response.Fields.Assignee; assignee != nil {
+		// Without an answer, the issue reads as someone else's: better a
+		// warning too many than two people on the same issue.
+		var account user
+		if err := get(service.client, credentials, apiVersion2+"myself", nil, &account); err == nil {
+			issue.AssignedToMe = assignee.is(account)
+		}
+	}
 	issue.Brief = brief(issue)
 	return issue, nil
 }

@@ -3,8 +3,12 @@ package onboarding
 import (
 	"os"
 	"path/filepath"
+	"runtime"
+	"strings"
 	"testing"
 	"time"
+
+	"github.com/overdrive-app/overdrive/src/shared/pathidentity"
 )
 
 func write(t *testing.T, path string, content string) {
@@ -213,5 +217,24 @@ func TestRemembersTheWelcome(t *testing.T) {
 	}
 	if !service.Completed() {
 		t.Fatal("the welcome is not remembered")
+	}
+}
+
+func TestOffersAFolderOnceWhateverTheCaseOfItsPathOnWindows(t *testing.T) {
+	if runtime.GOOS != "windows" {
+		t.Skip("only Windows ignores the case of the paths")
+	}
+	folder := t.TempDir()
+	sessions := []FoundSession{
+		{ProviderIdentifier: ClaudeCode, Identifier: "a", Directory: strings.ToLower(folder)},
+		{ProviderIdentifier: Codex, Identifier: "b", Directory: strings.ToUpper(folder)},
+	}
+	candidates, _ := groupByRepository(sessions, Places{}, map[string]bool{})
+	if len(candidates) != 1 || candidates[0].Sessions != 2 || candidates[0].Resumable != 2 {
+		t.Fatalf("candidates = %+v, want the folder once with both sessions", candidates)
+	}
+	known := map[string]bool{pathidentity.Key(filepath.ToSlash(folder)): true}
+	if candidates, _ := groupByRepository(sessions, Places{}, known); len(candidates) != 0 {
+		t.Fatalf("candidates = %+v, want none for a known project", candidates)
 	}
 }

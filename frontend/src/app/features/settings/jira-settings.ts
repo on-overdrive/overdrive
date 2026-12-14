@@ -1,4 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
+import { ConnectionsStore } from '@core/integrations/connections-store';
 import { JiraStore } from '@core/integrations/jira-store';
 import {
   ConnectionCard,
@@ -9,7 +10,8 @@ import {
 
 const API_TOKENS_PAGE = 'https://id.atlassian.com/manage-profile/security/api-tokens';
 
-const JIRA_FIELDS: ConnectionFields = {
+/** What Jira is, and what its connection asks for. */
+export const JIRA_FIELDS: ConnectionFields = {
   icon: 'kanban',
   title: 'Jira',
   summary: 'Start a task from an issue key or link',
@@ -33,11 +35,12 @@ const JIRA_FIELDS: ConnectionFields = {
 })
 export class JiraSettings {
   private readonly jira = inject(JiraStore);
+  private readonly connections = inject(ConnectionsStore);
   protected readonly fields = JIRA_FIELDS;
   protected readonly connector: Connector = {
     save: (request) =>
       this.jira.save({ siteUrl: request.siteUrl, email: request.user, token: request.token }),
-    test: async () => (await this.jira.testConnection()).displayName,
+    test: () => this.connections.test('jira'),
     disconnect: () => this.jira.disconnect(),
   };
 

@@ -37,11 +37,13 @@ type Issue struct {
 	Status      string `json:"status"`
 	// StatusCategory is "new", "indeterminate" or "done", whatever the
 	// workflow calls its statuses.
-	StatusCategory string    `json:"statusCategory"`
-	Priority       string    `json:"priority"`
-	Assignee       string    `json:"assignee"`
-	Labels         []string  `json:"labels"`
-	Comments       []Comment `json:"comments"`
+	StatusCategory string `json:"statusCategory"`
+	Priority       string `json:"priority"`
+	Assignee       string `json:"assignee"`
+	// AssignedToMe tells whether the assignee is the connected account.
+	AssignedToMe bool      `json:"assignedToMe"`
+	Labels       []string  `json:"labels"`
+	Comments     []Comment `json:"comments"`
 	// Brief is the issue written for the agent, in Markdown.
 	Brief string `json:"brief"`
 }

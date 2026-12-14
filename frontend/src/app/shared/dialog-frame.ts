@@ -18,6 +18,7 @@ import { TranslatePipe } from './i18n/translate-pipe';
   },
   template: `
     <div class="backdrop"></div>
+    <div class="window-handle"></div>
     <section
       class="panel"
       role="dialog"

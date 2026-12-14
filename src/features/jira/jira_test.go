@@ -42,12 +42,14 @@ func newJiraServer(t *testing.T) *httptest.Server {
 		}
 		switch request.URL.Path {
 		case "/rest/api/2/myself":
-			_, _ = writer.Write([]byte(`{"displayName":"Ada Lovelace"}`))
+			_, _ = writer.Write([]byte(`{"accountId":"ada-1","displayName":"Ada Lovelace"}`))
 		case "/rest/api/2/issue/WEB-42":
 			_, _ = writer.Write([]byte(`{"key":"WEB-42","fields":{"summary":"Fix the login redirect","description":"Safari loops on /login.",` +
 				`"status":{"name":"In Progress","statusCategory":{"key":"indeterminate"}},"issuetype":{"name":"Bug"},"priority":{"name":"High"},` +
-				`"assignee":{"displayName":"Ada Lovelace"},"labels":["safari"],` +
+				`"assignee":{"accountId":"ada-1","displayName":"Ada Lovelace"},"labels":["safari"],` +
 				`"comment":{"comments":[{"author":{"displayName":"Grace"},"body":"Only on Safari 18.","created":"2026-11-20T10:00:00.000+0000"}]}}}`))
+		case "/rest/api/2/issue/WEB-44":
+			_, _ = writer.Write([]byte(`{"key":"WEB-44","fields":{"summary":"Taken","assignee":{"accountId":"grace-1","displayName":"Grace"}}}`))
 		case "/rest/api/3/search/jql":
 			if request.URL.Query().Get("jql") != `text ~ "login redirect" ORDER BY updated DESC` {
 				writer.WriteHeader(http.StatusBadRequest)
@@ -183,5 +185,23 @@ func TestSearchJQL(t *testing.T) {
 		if got := searchJQL(query); got != want {
 			t.Errorf("searchJQL(%q) = %q, want %q", query, got, want)
 		}
+	}
+}
+
+func TestTellsWhetherAnIssueIsAssignedToTheAccount(t *testing.T) {
+	service := newConnectedService(t, newJiraServer(t).URL, "secret")
+	for _, expected := range []struct {
+		key, assignee string
+		mine          bool
+	}{{"WEB-42", "Ada Lovelace", true}, {"WEB-43", "", false}, {"WEB-44", "Grace", false}} {
+		issue, err := service.Issue(expected.key)
+		if err != nil || issue.Assignee != expected.assignee || issue.AssignedToMe != expected.mine {
+			t.Errorf("%s: assignee = %q, mine = %v, %v", expected.key, issue.Assignee, issue.AssignedToMe, err)
+		}
+	}
+	// Jira Server has no account identifiers, and people may share a name.
+	ada := user{Key: "JIRAUSER1", DisplayName: "Ada"}
+	if !ada.is(user{Key: "JIRAUSER1"}) || ada.is(user{Key: "JIRAUSER2", DisplayName: "Ada"}) || (user{}).is(user{}) {
+		t.Error("the key does not tell people of Jira Server apart")
 	}
 }

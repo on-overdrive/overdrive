@@ -8,6 +8,12 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { isSaveShortcut } from '@shared/save-shortcut';
 
+/** A permission to give a token, named as the page creating the token does. */
+export interface TokenPermission {
+  name: string;
+  access: 'Read' | 'Read and write';
+}
+
 /** What a service is, and what its connection asks for besides a token. */
 export interface ConnectionFields {
   icon: IconName;
@@ -25,6 +31,10 @@ export interface ConnectionFields {
   userOptional?: boolean;
   /** The page of the service where a token is created, empty without a site. */
   tokenPage: (siteUrl: string, user: string) => string;
+  /** What the token needs, for a page that cannot be opened with it chosen already. */
+  tokenPermissions?: TokenPermission[];
+  /** What else to choose on that page. */
+  tokenAdvice?: string;
 }
 
 /** The saved connection of a service, without its token. */

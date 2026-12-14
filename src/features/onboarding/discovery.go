@@ -6,6 +6,8 @@ import (
 	"sort"
 	"strings"
 	"time"
+
+	"github.com/overdrive-app/overdrive/src/shared/pathidentity"
 )
 
 // maximumCandidates bounds the folders offered, the most recent first.
@@ -64,13 +66,14 @@ func mainCheckoutOf(gitFile string) string {
 }
 
 // excluded tells the folders never offered: gone, the home folder, under
-// an excluded folder, or already a project.
+// an excluded folder, or already a project. The known projects are given by
+// the key of their path.
 func excluded(directory string, places Places, known map[string]bool) bool {
-	if known[directory] || directory == places.Home {
+	if known[pathidentity.Key(directory)] || pathidentity.Same(directory, places.Home) {
 		return true
 	}
 	for _, excluded := range places.Excluded {
-		if excluded != "" && (directory == excluded || strings.HasPrefix(directory, excluded+string(filepath.Separator))) {
+		if excluded != "" && pathidentity.Contains(excluded, directory) {
 			return true
 		}
 	}
@@ -82,35 +85,42 @@ func excluded(directory string, places Places, known map[string]bool) bool {
 // finds a session only from the folder it ran in, Codex and OpenCode by
 // its identifier.
 func resumableAt(session FoundSession, root string) bool {
-	return session.ProviderIdentifier != ClaudeCode || session.Directory == root
+	return session.ProviderIdentifier != ClaudeCode || pathidentity.Same(session.Directory, root)
 }
 
 // groupByRepository gathers the sessions by the repository they ran in, the
-// folders most recently worked in first.
+// folders most recently worked in first. The sessions are returned by the key
+// of the path of their repository, which agents may each write their own way.
 func groupByRepository(sessions []FoundSession, places Places, known map[string]bool) ([]Candidate, map[string][]FoundSession) {
 	byRoot := map[string][]FoundSession{}
 	gitRoots := map[string]bool{}
-	roots := map[string]string{}
+	// keys are the repositories of the folders, paths how each is written.
+	keys := map[string]string{}
+	paths := map[string]string{}
 	for _, session := range sessions {
 		directory := filepath.Clean(session.Directory)
-		root, found := roots[directory]
+		key, found := keys[directory]
 		if !found {
-			var git bool
-			root, git = repositoryRootOf(directory)
-			roots[directory] = root
-			gitRoots[root] = gitRoots[root] || git
+			root, git := repositoryRootOf(directory)
+			key = pathidentity.Key(root)
+			keys[directory] = key
+			if _, written := paths[key]; !written {
+				paths[key] = root
+			}
+			gitRoots[key] = gitRoots[key] || git
 		}
 		session.Directory = directory
-		byRoot[root] = append(byRoot[root], session)
+		byRoot[key] = append(byRoot[key], session)
 	}
 
 	candidates := []Candidate{}
-	for root, found := range byRoot {
+	for key, found := range byRoot {
+		root := paths[key]
 		if excluded(root, places, known) {
-			delete(byRoot, root)
+			delete(byRoot, key)
 			continue
 		}
-		candidates = append(candidates, candidateOf(root, gitRoots[root], found))
+		candidates = append(candidates, candidateOf(root, gitRoots[key], found))
 	}
 	sort.Slice(candidates, func(first, second int) bool {
 		return candidates[first].LastActiveAt > candidates[second].LastActiveAt

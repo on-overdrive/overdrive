@@ -6,6 +6,8 @@ export interface IndexedSetting {
   /** Its label, in English, as its page shows it. */
   label: string;
   hint?: string;
+  /** The name of the tab it is on, for the pages with tabs. */
+  tab?: string;
 }
 
 /**
@@ -45,6 +47,7 @@ export const SETTINGS_INDEX: Partial<Record<SettingsSection, IndexedSetting[]>> 
     },
   ],
   appearance: [
+    { label: 'Font size', hint: 'For the interface and the terminals.' },
     { label: 'Themes' },
     { label: 'Task cards' },
     ...TASK_CARD_ITEMS.map(({ label, hint }) => ({ label, hint })),
@@ -68,6 +71,10 @@ export const SETTINGS_INDEX: Partial<Record<SettingsSection, IndexedSetting[]>> 
     {
       label: 'Default agent',
       hint: 'New tasks start with it; the new task dialog can still pick another.',
+    },
+    {
+      label: 'Start an agent from the branch of a project',
+      hint: 'Clicking the branch in the sidebar opens an agent when none runs there, instead of a terminal.',
     },
     { label: 'Mode' },
     { label: 'Model' },
@@ -153,11 +160,19 @@ export const SETTINGS_INDEX: Partial<Record<SettingsSection, IndexedSetting[]>> 
     },
     { label: 'Merge method' },
     { label: 'Delete the branch after the merge' },
-    { label: 'GitHub' },
-    { label: 'GitLab' },
-    { label: 'Gitea' },
+    { label: 'GitHub', tab: 'GitHub' },
+    { label: 'GitLab', tab: 'GitLab' },
+    { label: 'Gitea', tab: 'Gitea' },
   ],
-  jenkins: [{ label: 'Jobs' }],
-  sonar: [{ label: 'Sonar projects' }],
+  continuousIntegration: [
+    { label: 'Jenkins', tab: 'Jenkins' },
+    { label: 'Jobs', tab: 'Jenkins' },
+    { label: 'Sonar', tab: 'Sonar' },
+    { label: 'Sonar projects', tab: 'Sonar' },
+  ],
+  issues: [
+    { label: 'Jira', tab: 'Jira' },
+    { label: 'Linear', tab: 'Linear' },
+  ],
   ssh: [{ label: 'Allowed without asking' }],
 };

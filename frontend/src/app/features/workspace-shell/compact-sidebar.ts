@@ -6,6 +6,7 @@ import { PanelsStore } from '@core/workspace/panels-store';
 import { SelectionStore } from '@core/workspace/selection-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { ProjectFilterStore } from '@features/projects/project-filter-store';
+import { BranchOpener } from '@features/projects/branch-opener';
 import { WorkspaceActions } from '@features/projects/workspace-actions';
 import { MainWorkspaceItem } from '@features/tasks/main-workspace-item';
 import { TaskListItem } from '@features/tasks/task-list-item';
@@ -135,7 +136,7 @@ interface CompactProject {
                 [task]="main"
                 [project]="peeked.entry.project"
                 [selected]="main.id === selection.taskId()"
-                (chosen)="choose(main.id)"
+                (chosen)="chooseMain(main)"
                 (contextmenu)="openMenu($event, peeked.entry.project, main)"
               />
             </li>
@@ -304,6 +305,7 @@ export class CompactSidebar {
   private readonly tasks = inject(TasksStore);
   private readonly filters = inject(ProjectFilterStore);
   private readonly actions = inject(WorkspaceActions);
+  private readonly branches = inject(BranchOpener);
   private readonly contextMenu = inject(ContextMenuStore);
   private readonly i18n = inject(I18nStore);
   protected readonly idle = TaskStatus.TaskStatusIdle;
@@ -364,6 +366,11 @@ export class CompactSidebar {
     this.closePeek();
   }
 
+  protected chooseMain(main: Task): void {
+    void this.branches.open(main);
+    this.closePeek();
+  }
+
   protected newTask(project: Project): void {
     this.closePeek();
     this.actions.newTask(project);
@@ -379,7 +386,7 @@ export class CompactSidebar {
 
   protected openMain(entry: CompactProject): void {
     if (entry.main) {
-      this.selection.select(entry.main.id);
+      void this.branches.open(entry.main);
     }
   }
 

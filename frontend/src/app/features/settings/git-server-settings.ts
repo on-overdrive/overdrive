@@ -1,10 +1,12 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
+import { ConnectionsStore } from '@core/integrations/connections-store';
 import { ReviewsStore, type ReviewService } from '@core/integrations/reviews-store';
 import { PullRequestBoardStore } from '@features/pull-request-board/pull-request-board-store';
 import { AutomergeCard } from './automerge-card';
 import { BabysitterCard } from './babysitter-card';
 import { PullRequestBoardCard } from './pull-request-board-card';
 import { ReviewPromptCard } from './review-prompt-card';
+import { ServiceTabs, type ServiceTab } from './service-tabs';
 import {
   ConnectionCard,
   type ConnectionFields,
@@ -42,17 +44,59 @@ const GITEA_FIELDS: ConnectionFields = {
   sitePlaceholder: 'https://gitea.acme.com',
   siteOptional: false,
   tokenPage: (siteUrl) => (siteUrl ? `${siteUrl}/user/settings/applications` : ''),
+  // The account, the search and the comments of pull requests, which Gitea
+  // counts as issues, then the pull requests themselves, created and merged.
+  tokenPermissions: [
+    { name: 'user', access: 'Read' },
+    { name: 'issue', access: 'Read' },
+    { name: 'repository', access: 'Read and write' },
+  ],
+  tokenAdvice: 'To reach private repositories, choose “All” rather than “Public only”.',
 };
 
-/** Connects the servers hosting the repositories: GitHub, GitLab and Gitea. */
+/** A server hosting repositories. */
+export type GitServer = Extract<ReviewService, 'github' | 'gitlab' | 'gitea'>;
+
+/** What each server is, and what its connection asks for. */
+export const GIT_SERVER_FIELDS: Record<GitServer, ConnectionFields> = {
+  github: GITHUB_FIELDS,
+  gitlab: GITLAB_FIELDS,
+  gitea: GITEA_FIELDS,
+};
+
+/** Connects the servers hosting the repositories, one tab each: GitHub, GitLab and Gitea. */
 @Component({
   selector: 'app-git-server-settings',
-  imports: [ConnectionCard, PullRequestBoardCard, ReviewPromptCard, BabysitterCard, AutomergeCard],
+  imports: [
+    ServiceTabs,
+    ConnectionCard,
+    PullRequestBoardCard,
+    ReviewPromptCard,
+    BabysitterCard,
+    AutomergeCard,
+  ],
   template: `
-    <app-connection-card [fields]="githubFields" [state]="github()" [connector]="githubConnector" />
-    <app-connection-card [fields]="gitlabFields" [state]="gitlab()" [connector]="gitlabConnector" />
-    <app-connection-card [fields]="giteaFields" [state]="gitea()" [connector]="giteaConnector" />
-    @if (board.connected() && !connectionsOnly()) {
+    @if (!only()) {
+      <app-service-tabs [services]="servers" [(chosen)]="chosen" />
+    }
+    @if (shows('github')) {
+      <app-connection-card
+        [fields]="fields.github"
+        [state]="github()"
+        [connector]="githubConnector"
+      />
+    }
+    @if (shows('gitlab')) {
+      <app-connection-card
+        [fields]="fields.gitlab"
+        [state]="gitlab()"
+        [connector]="gitlabConnector"
+      />
+    }
+    @if (shows('gitea')) {
+      <app-connection-card [fields]="fields.gitea" [state]="gitea()" [connector]="giteaConnector" />
+    }
+    @if (board.connected() && !only()) {
       <app-pull-request-board-card />
       <app-review-prompt-card />
       <app-babysitter-card />
@@ -67,13 +111,18 @@ const GITEA_FIELDS: ConnectionFields = {
   `,
 })
 export class GitServerSettings {
-  /** Shows the connections alone, without the board and babysitter cards. */
-  readonly connectionsOnly = input(false);
+  /** Shows the connection of one server alone, without the tabs, the board and babysitter cards. */
+  readonly only = input<GitServer>();
   private readonly reviews = inject(ReviewsStore);
+  private readonly connections = inject(ConnectionsStore);
   protected readonly board = inject(PullRequestBoardStore);
-  protected readonly githubFields = GITHUB_FIELDS;
-  protected readonly gitlabFields = GITLAB_FIELDS;
-  protected readonly giteaFields = GITEA_FIELDS;
+  protected readonly fields = GIT_SERVER_FIELDS;
+  protected readonly servers: ServiceTab<GitServer>[] = [
+    { identifier: 'github', ...GITHUB_FIELDS },
+    { identifier: 'gitlab', ...GITLAB_FIELDS },
+    { identifier: 'gitea', ...GITEA_FIELDS },
+  ];
+  protected readonly chosen = signal<GitServer | undefined>(undefined);
   protected readonly githubConnector = this.connectorOf('github');
   protected readonly gitlabConnector = this.connectorOf('gitlab');
   protected readonly giteaConnector = this.connectorOf('gitea');
@@ -110,10 +159,14 @@ export class GitServerSettings {
     };
   });
 
-  private connectorOf(service: ReviewService): Connector {
+  protected shows(server: GitServer): boolean {
+    return (this.only() ?? this.chosen()) === server;
+  }
+
+  private connectorOf(service: GitServer): Connector {
     return {
       save: (request) => this.reviews.save({ service, ...request }),
-      test: () => this.reviews.testConnection(service),
+      test: () => this.connections.test(service),
       disconnect: () => this.reviews.disconnect(service),
     };
   }

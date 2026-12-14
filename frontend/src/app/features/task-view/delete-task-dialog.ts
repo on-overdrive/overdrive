@@ -33,6 +33,8 @@ export class DeleteTaskDialog {
   );
   protected readonly deleteBranch = signal(true);
   protected readonly refusal = signal('');
+  /** A program held the worktree: trying again is enough once it is closed. */
+  protected readonly inUse = signal(false);
   protected readonly busy = signal(false);
   protected readonly shiftHeld = signal(false);
   /** What would be lost; undefined while it is being read. */
@@ -46,7 +48,10 @@ export class DeleteTaskDialog {
   protected readonly unpushedCommits = computed(() => this.risks()?.unpushedCommits ?? 0);
   protected readonly losesCommits = computed(() => this.deleteBranch() && this.lostCommits() > 0);
   protected readonly atRisk = computed(
-    () => (this.risks()?.uncommittedFiles ?? 0) > 0 || this.losesCommits() || this.refusal() !== '',
+    () =>
+      (this.risks()?.uncommittedFiles ?? 0) > 0 ||
+      this.losesCommits() ||
+      (this.refusal() !== '' && !this.inUse()),
   );
   protected readonly canDelete = computed(
     () => !this.busy() && this.risks() !== undefined && (!this.atRisk() || this.shiftHeld()),
@@ -86,11 +91,14 @@ export class DeleteTaskDialog {
       await this.tasks.remove({
         taskId: task.id,
         deleteBranch: this.deleteBranch(),
-        force: this.atRisk(),
+        // What is left of a removal under way was accepted already.
+        force: this.atRisk() || this.inUse(),
       });
       this.close();
     } catch (error) {
-      this.refusal.set(readFailure(error).message);
+      const failure = readFailure(error);
+      this.inUse.set(failure.kind === 'inUse');
+      this.refusal.set(failure.message);
     } finally {
       this.busy.set(false);
     }

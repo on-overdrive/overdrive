@@ -2,6 +2,8 @@ package projects
 
 import (
 	"path/filepath"
+	"runtime"
+	"strings"
 	"testing"
 
 	"github.com/overdrive-app/overdrive/src/shared/database"
@@ -150,5 +152,26 @@ func TestSetAvatarValidatesColorAndLetters(t *testing.T) {
 	reset, _ := service.SetAvatar(project.ID, "", "")
 	if reset.AvatarColor != "" || reset.AvatarLetter != "" {
 		t.Fatalf("reset avatar = %+v", reset)
+	}
+}
+
+func TestFindByPathIgnoresHowThePathIsWritten(t *testing.T) {
+	service := newTestService(t)
+	project, err := service.Add(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	spellings := []string{project.Path, project.Path + "/."}
+	if runtime.GOOS == "windows" {
+		spellings = append(spellings, strings.ToLower(project.Path), strings.ToUpper(filepath.ToSlash(project.Path)))
+	}
+	for _, path := range spellings {
+		found, exists, err := service.repository.FindByPath(path)
+		if err != nil || !exists || found.ID != project.ID {
+			t.Errorf("FindByPath(%q) = %+v, %t, %v, want the project", path, found, exists, err)
+		}
+	}
+	if _, exists, err := service.repository.FindByPath(project.Path + "-other"); err != nil || exists {
+		t.Errorf("FindByPath() of another folder = %t, %v", exists, err)
 	}
 }
