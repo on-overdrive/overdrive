@@ -217,3 +217,51 @@ func TestWriteWithoutVersionCreatesAMissingFileOnly(t *testing.T) {
 		t.Fatalf("overwrite: %v", overwriteErr)
 	}
 }
+
+func TestSearchMatchesARegularExpressionInAGitRepository(t *testing.T) {
+	folder := gittest.NewRepository(t)
+	gittest.WriteFile(t, folder, "numbers.txt", "no digits\nversion 2024\n")
+
+	result, err := serviceOver(folder).Search("task", Query{Text: `\d+`, RegularExpression: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	line := result.Files[0].Lines[0]
+	if len(result.Files) != 1 || line.Number != 2 || line.Start != 8 || line.End != 12 {
+		t.Fatalf("result = %+v", result)
+	}
+}
+
+func TestSearchSkipsSymbolicLinks(t *testing.T) {
+	root := t.TempDir()
+	folder := filepath.Join(root, "workspace")
+	gittest.WriteFile(t, root, "outside.txt", "hello secret")
+	gittest.WriteFile(t, folder, "inside.txt", "hello inside")
+	if err := os.Symlink(filepath.Join(root, "outside.txt"), filepath.Join(folder, "link.txt")); err != nil {
+		t.Skip("symbolic links unavailable")
+	}
+
+	result, err := serviceOver(folder).Search("task", Query{Text: "hello"})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if paths := strings.Join(matchedPaths(result), ","); paths != "inside.txt" {
+		t.Fatalf("paths = %s", paths)
+	}
+}
+
+func TestVersionOfAFileInAMissingFolderIsEmpty(t *testing.T) {
+	service := serviceOver(t.TempDir())
+
+	version, err := service.Version("task", "gone/deeper/file.txt")
+	_, readErr := service.Read("task", "gone/deeper/file.txt")
+
+	if err != nil || version != "" {
+		t.Fatalf("version = %q, err = %v", version, err)
+	}
+	if !failures.Is(readErr, failures.KindNotFound) {
+		t.Fatalf("read err = %v", readErr)
+	}
+}

@@ -3,13 +3,11 @@ package files
 import (
 	"bufio"
 	"context"
-	"errors"
 	"io/fs"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"regexp"
-	"strconv"
+	"sort"
 	"strings"
 	"time"
 
@@ -68,7 +66,7 @@ func (service *Service) Search(taskID string, query Query) (SearchResult, error)
 	defer cancel()
 	runner := gitcommand.NewRunner(folder)
 	if _, err := runner.Run(ctx, "rev-parse", "--is-inside-work-tree"); err == nil {
-		err = searchGit(ctx, runner, query, collector)
+		err = searchGit(ctx, runner, folder, collector)
 	} else {
 		err = searchFolder(folder, collector)
 	}
@@ -90,31 +88,21 @@ func compileQuery(query Query) (*regexp.Regexp, error) {
 	return pattern, nil
 }
 
-func searchGit(ctx context.Context, runner *gitcommand.Runner, query Query, collector *collector) error {
-	arguments := []string{"-c", "core.quotePath=false", "grep", "-n", "-I", "--no-color", "--untracked"}
-	if !query.CaseSensitive {
-		arguments = append(arguments, "-i")
+// searchGit lets git pick the files, so ignored ones are left out, and matches
+// them like the other folders, with one regular expression dialect.
+func searchGit(ctx context.Context, runner *gitcommand.Runner, folder string, collector *collector) error {
+	output, err := runner.Run(ctx, "ls-files", "-z", "--cached", "--others", "--exclude-standard")
+	if err != nil {
+		return failures.Wrap(failures.KindGitFailed, "could not list the files", err)
 	}
-	if query.RegularExpression {
-		arguments = append(arguments, "-E")
-	} else {
-		arguments = append(arguments, "-F")
-	}
-	output, err := runner.Run(ctx, append(arguments, "-e", query.Text)...)
-	var commandError *gitcommand.CommandError
-	if errors.As(err, &commandError) {
-		var exit *exec.ExitError
-		if errors.As(err, &exit) && exit.ExitCode() == 1 {
-			return nil
-		}
-		return failures.Wrap(failures.KindGitFailed, "could not search the files", err)
-	}
-	for _, line := range strings.Split(output, "\n") {
-		path, rest, _ := strings.Cut(line, ":")
-		number, text, _ := strings.Cut(rest, ":")
-		lineNumber, numberErr := strconv.Atoi(number)
-		if numberErr == nil && !collector.add(path, lineNumber, text) {
+	paths := strings.Split(output, "\x00")
+	sort.Strings(paths)
+	for _, path := range paths {
+		if collector.result.Truncated {
 			break
+		}
+		if path != "" {
+			scanFile(filepath.Join(folder, filepath.FromSlash(path)), path, collector)
 		}
 	}
 	return nil
@@ -143,6 +131,10 @@ func searchFolder(folder string, collector *collector) error {
 }
 
 func scanFile(path string, relative string, collector *collector) {
+	information, err := os.Lstat(path)
+	if err != nil || !information.Mode().IsRegular() || information.Size() > maximumFileSize {
+		return
+	}
 	file, err := os.Open(path)
 	if err != nil {
 		return

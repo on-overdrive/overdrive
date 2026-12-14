@@ -23,19 +23,31 @@ func resolveInside(folder string, path string) (string, error) {
 		return "", failures.Wrap(failures.KindNotFound, "the workspace folder does not exist", err)
 	}
 	target := filepath.Join(root, native)
-	resolved, err := filepath.EvalSymlinks(target)
-	if errors.Is(err, fs.ErrNotExist) {
-		parent, parentErr := filepath.EvalSymlinks(filepath.Dir(target))
-		if parentErr != nil {
-			return "", outside
-		}
-		resolved = filepath.Join(parent, filepath.Base(target))
-	} else if err != nil {
-		return "", failures.Wrap(failures.KindInvalidInput, "the path cannot be resolved", err)
+	resolved, err := resolveExisting(target)
+	if err != nil {
+		return "", outside
 	}
 	relative, err := filepath.Rel(root, resolved)
 	if err != nil || relative == ".." || strings.HasPrefix(relative, ".."+string(filepath.Separator)) {
 		return "", outside
 	}
 	return resolved, nil
+}
+
+// resolveExisting resolves the symbolic links of a path that may not exist
+// yet: the missing end is kept as written under its nearest existing folder.
+func resolveExisting(path string) (string, error) {
+	resolved, err := filepath.EvalSymlinks(path)
+	if !errors.Is(err, fs.ErrNotExist) {
+		return resolved, err
+	}
+	parent := filepath.Dir(path)
+	if parent == path {
+		return "", err
+	}
+	resolvedParent, err := resolveExisting(parent)
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(resolvedParent, filepath.Base(path)), nil
 }
