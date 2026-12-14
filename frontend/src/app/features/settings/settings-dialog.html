@@ -42,20 +42,16 @@
           @case ('worktreeHooks') {
             <app-worktree-hook-settings />
           }
-          @case ('jira') {
-            <app-jira-settings />
-          }
-          @case ('linear') {
-            <app-linear-settings />
-          }
           @case ('gitServer') {
             <app-git-server-settings />
           }
-          @case ('jenkins') {
+          @case ('continuousIntegration') {
             <app-jenkins-settings />
-          }
-          @case ('sonar') {
             <app-sonar-settings />
+          }
+          @case ('issues') {
+            <app-jira-settings />
+            <app-linear-settings />
           }
           @case ('ssh') {
             <app-ssh-settings />

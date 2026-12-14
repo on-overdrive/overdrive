@@ -12,11 +12,9 @@ export type SettingsSection =
   | 'scripts'
   | 'schedules'
   | 'worktreeHooks'
-  | 'jira'
-  | 'linear'
   | 'gitServer'
-  | 'jenkins'
-  | 'sonar'
+  | 'continuousIntegration'
+  | 'issues'
   | 'ssh'
   | 'plugins';
 
@@ -119,34 +117,22 @@ export const SETTINGS_GROUPS: { label: string; sections: SectionDefinition[] }[]
     label: 'Integrations',
     sections: [
       {
-        identifier: 'jira',
-        label: 'Jira',
-        icon: 'kanban',
-        description: 'Issues your tasks start from.',
-      },
-      {
-        identifier: 'linear',
-        label: 'Linear',
-        icon: 'kanban',
-        description: 'Linear issues your tasks start from.',
-      },
-      {
         identifier: 'gitServer',
-        label: 'Git server',
+        label: 'Source control',
         icon: 'pullRequest',
         description: 'Pull requests and checks of your branches.',
       },
       {
-        identifier: 'jenkins',
-        label: 'Jenkins',
+        identifier: 'continuousIntegration',
+        label: 'Continuous integration',
         icon: 'build',
-        description: 'Builds of your branches.',
+        description: 'Builds and quality gate of your branches.',
       },
       {
-        identifier: 'sonar',
-        label: 'Sonar',
-        icon: 'gauge',
-        description: 'Quality gate and issues of your branches.',
+        identifier: 'issues',
+        label: 'Issues',
+        icon: 'kanban',
+        description: 'Issues your tasks start from.',
       },
       {
         identifier: 'ssh',

@@ -44,7 +44,7 @@ const JENKINS_FIELDS: ConnectionFields = {
       </div>
     }
     <app-connection-card [fields]="fields" [state]="state()" [connector]="connector" />
-    @if (projects.visible().length > 0) {
+    @if (state().saved && projects.visible().length > 0) {
       <section>
         <h3 class="card-title">{{ 'Jobs' | t }}</h3>
         <div class="card">

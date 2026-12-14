@@ -32,7 +32,7 @@ const SONAR_FIELDS: ConnectionFields = {
   imports: [TranslatePipe, ConnectionCard, ProjectAvatar],
   template: `
     <app-connection-card [fields]="fields" [state]="state()" [connector]="connector" />
-    @if (projects.visible().length > 0) {
+    @if (state().saved && projects.visible().length > 0) {
       <section>
         <h3 class="card-title">{{ 'Sonar projects' | t }}</h3>
         <div class="card">

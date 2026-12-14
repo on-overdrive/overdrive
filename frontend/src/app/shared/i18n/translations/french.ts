@@ -88,7 +88,7 @@ export const FRENCH: Record<string, string> = {
   'Build again': 'Relancer le build',
   'Build started': 'Build lancé',
   'Builds of each branch': 'Builds de chaque branche',
-  'Builds of your branches.': 'Les builds de vos branches.',
+  'Builds and quality gate of your branches.': 'Les builds et la quality gate de vos branches.',
   'Built-in': 'Intégré',
   Cancel: 'Annuler',
   'Cancel the restart': 'Annuler le redémarrage',
@@ -230,7 +230,7 @@ export const FRENCH: Record<string, string> = {
   'From plugins': 'Des plugins',
   'Full auto': 'Tout automatique',
   General: 'Général',
-  'Git server': 'Serveur git',
+  'Continuous integration': 'Intégration continue',
   'Go to {name}': 'Aller à {name}',
   Graph: 'Graphe',
   'Hidden projects': 'Projets masqués',
@@ -1089,7 +1089,6 @@ export const FRENCH: Record<string, string> = {
   'Open {key} in {tracker}': 'Ouvrir {key} dans {tracker}',
   'Start a task from an issue identifier or link':
     'Démarrer une tâche depuis l’identifiant ou le lien d’un ticket',
-  'Linear issues your tasks start from.': 'Les tickets Linear d’où partent vos tâches.',
   'Turns them all on or off; choose them one by one below.':
     'Les active ou les coupe toutes ; choisissez-les une à une ci-dessous.',
   'Notify me of': 'Me notifier de',
@@ -1636,7 +1635,6 @@ export const FRENCH: Record<string, string> = {
   'Reading the issues…': 'Lecture des problèmes…',
   'Sonar issues sent to the agent': 'Problèmes Sonar envoyés à l’agent',
   'Quality gate and issues of each branch': 'Quality gate et problèmes de chaque branche',
-  'Quality gate and issues of your branches.': 'Quality gate et problèmes de vos branches.',
   'SonarQube Server': 'SonarQube Server',
   'Optional, such as https://sonar.acme.com': 'Facultatif, par exemple https://sonar.acme.com',
   'Sonar projects': 'Projets Sonar',

@@ -35,6 +35,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   before it shows how to connect it, and a new optional step connects Jira or
   Linear the same way.
 
+### Changed
+
+- The integrations of the settings are grouped by theme: source control,
+  continuous integration with Jenkins and Sonar, and issues with Jira and
+  Linear. The projects of Jenkins and Sonar show once these are connected.
+
 ### Fixed
 
 - The chat no longer shows the report of a subagent as a message of yours: it

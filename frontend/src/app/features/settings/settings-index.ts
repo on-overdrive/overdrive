@@ -162,7 +162,12 @@ export const SETTINGS_INDEX: Partial<Record<SettingsSection, IndexedSetting[]>> 
     { label: 'GitLab' },
     { label: 'Gitea' },
   ],
-  jenkins: [{ label: 'Jobs' }],
-  sonar: [{ label: 'Sonar projects' }],
+  continuousIntegration: [
+    { label: 'Jenkins' },
+    { label: 'Jobs' },
+    { label: 'Sonar' },
+    { label: 'Sonar projects' },
+  ],
+  issues: [{ label: 'Jira' }, { label: 'Linear' }],
   ssh: [{ label: 'Allowed without asking' }],
 };
