@@ -25,6 +25,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   send them all to the agent. The project key is read from
   sonar-project.properties, build.gradle, pom.xml or package.json, or chosen
   in the settings.
+- Clicking the branch of a project in the sidebar can open an agent instead of
+  a terminal: turn it on in the Agents settings. It starts the default agent
+  when none runs there, or resumes the one of the last launch.
 
 ### Fixed
 

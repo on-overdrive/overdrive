@@ -8,6 +8,7 @@ import { TasksStore } from '@core/workspace/tasks-store';
 import { MainWorkspaceItem } from '@features/tasks/main-workspace-item';
 import { TaskListItem } from '@features/tasks/task-list-item';
 import { BackgroundShellsStore } from '@core/workspace/background-shells-store';
+import { BranchOpener } from './branch-opener';
 import { CollapsedProjectsStore } from './collapsed-projects-store';
 import { ProjectHeader } from './project-header';
 import { WorkspaceActions } from './workspace-actions';
@@ -37,6 +38,7 @@ export class ProjectGroup {
   readonly project = input.required<Project>();
   protected readonly selection = inject(SelectionStore);
   protected readonly actions = inject(WorkspaceActions);
+  protected readonly branches = inject(BranchOpener);
   private readonly tasksStore = inject(TasksStore);
   private readonly contextMenu = inject(ContextMenuStore);
   private readonly toasts = inject(ToastStore);

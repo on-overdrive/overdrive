@@ -11,6 +11,8 @@ export class AgentsStore {
   readonly installed = computed(() => this.providers().filter((provider) => provider.installed));
   /** The agent chosen in the settings for new tasks; empty keeps the last used. */
   readonly chosenDefault = signal('');
+  /** Whether clicking the branch of a project starts an agent when none runs there. */
+  readonly startsOnBranch = signal(false);
 
   constructor() {
     void this.refresh();
@@ -18,12 +20,14 @@ export class AgentsStore {
 
   async refresh(): Promise<void> {
     if (inDesktopHost()) {
-      const [providers, chosen] = await Promise.all([
+      const [providers, chosen, startsOnBranch] = await Promise.all([
         AgentsService.Providers(),
         AgentsService.DefaultAgent(),
+        AgentsService.StartAgentOnBranch(),
       ]);
       this.providers.set(providers ?? []);
       this.chosenDefault.set(chosen);
+      this.startsOnBranch.set(startsOnBranch);
     }
   }
 
@@ -35,6 +39,17 @@ export class AgentsStore {
       await AgentsService.SetDefaultAgent(identifier);
     } catch (error) {
       this.chosenDefault.set(previous);
+      throw error;
+    }
+  }
+
+  async changeStartsOnBranch(enabled: boolean): Promise<void> {
+    const previous = this.startsOnBranch();
+    this.startsOnBranch.set(enabled);
+    try {
+      await AgentsService.SetStartAgentOnBranch(enabled);
+    } catch (error) {
+      this.startsOnBranch.set(previous);
       throw error;
     }
   }

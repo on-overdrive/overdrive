@@ -163,6 +163,9 @@ export const ARABIC: Record<string, string> = {
   Default: 'افتراضي',
   'Default shell': 'الصدفة الافتراضية',
   'Default agent': 'الوكيل الافتراضي',
+  'Start an agent from the branch of a project': 'بدء وكيل من فرع المشروع',
+  'Clicking the branch in the sidebar opens an agent when none runs there, instead of a terminal.':
+    'النقر على الفرع في الشريط الجانبي يفتح وكيلًا إذا لم يكن أي وكيل يعمل هناك، بدلًا من طرفية.',
   'Defines subagents as JSON.': 'يعرّف وكلاء فرعيين بصيغة JSON.',
   Delete: 'حذف',
   'Delete anyway': 'الحذف على أي حال',

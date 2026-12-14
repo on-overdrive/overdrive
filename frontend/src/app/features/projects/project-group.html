@@ -18,7 +18,7 @@
           [task]="main"
           [project]="project()"
           [selected]="main.id === selection.taskId()"
-          (chosen)="selection.select(main.id)"
+          (chosen)="branches.open(main)"
           (contextmenu)="openMenu($event, main)"
         />
       </li>

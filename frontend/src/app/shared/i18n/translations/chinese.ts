@@ -162,6 +162,9 @@ export const CHINESE: Record<string, string> = {
   Default: '默认',
   'Default shell': '默认 Shell',
   'Default agent': '默认智能体',
+  'Start an agent from the branch of a project': '从项目分支启动智能体',
+  'Clicking the branch in the sidebar opens an agent when none runs there, instead of a terminal.':
+    '点击侧边栏中的分支时，如果没有正在运行的智能体，则打开一个智能体，而不是终端。',
   'Defines subagents as JSON.': '以 JSON 定义子智能体。',
   Delete: '删除',
   'Delete anyway': '仍然删除',

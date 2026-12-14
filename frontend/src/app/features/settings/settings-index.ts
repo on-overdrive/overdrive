@@ -69,6 +69,10 @@ export const SETTINGS_INDEX: Partial<Record<SettingsSection, IndexedSetting[]>> 
       label: 'Default agent',
       hint: 'New tasks start with it; the new task dialog can still pick another.',
     },
+    {
+      label: 'Start an agent from the branch of a project',
+      hint: 'Clicking the branch in the sidebar opens an agent when none runs there, instead of a terminal.',
+    },
     { label: 'Mode' },
     { label: 'Model' },
     { label: 'More flags' },

@@ -168,6 +168,9 @@ export const FRENCH: Record<string, string> = {
   Default: 'Par défaut',
   'Default shell': 'Shell par défaut',
   'Default agent': 'Agent par défaut',
+  'Start an agent from the branch of a project': 'Démarrer un agent depuis la branche d’un projet',
+  'Clicking the branch in the sidebar opens an agent when none runs there, instead of a terminal.':
+    'Cliquer sur la branche dans la barre latérale ouvre un agent quand aucun n’y tourne, au lieu d’un terminal.',
   'Defines subagents as JSON.': 'Définit des sous-agents en JSON.',
   Delete: 'Supprimer',
   'Delete anyway': 'Supprimer quand même',

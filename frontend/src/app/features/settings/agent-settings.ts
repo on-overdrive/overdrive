@@ -8,6 +8,7 @@ import {
 import { inDesktopHost } from '@core/runtime/desktop-host';
 import { AgentsStore } from '@core/workspace/agents-store';
 import { AgentOptionsCard } from './agent-options-card';
+import { BranchAgentCard } from './branch-agent-card';
 import { DefaultAgentCard } from './default-agent-card';
 import { CustomAgentSettings } from './custom-agent-settings';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
@@ -15,9 +16,16 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
 /** How each built-in agent starts, then the agents the user declares. */
 @Component({
   selector: 'app-agent-settings',
-  imports: [TranslatePipe, DefaultAgentCard, AgentOptionsCard, CustomAgentSettings],
+  imports: [
+    TranslatePipe,
+    DefaultAgentCard,
+    BranchAgentCard,
+    AgentOptionsCard,
+    CustomAgentSettings,
+  ],
   template: `
     <app-default-agent-card />
+    <app-branch-agent-card />
     @for (agent of builtIn(); track agent.identifier) {
       <app-agent-options-card
         [agent]="agent"

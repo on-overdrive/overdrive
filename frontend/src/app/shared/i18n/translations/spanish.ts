@@ -168,6 +168,9 @@ export const SPANISH: Record<string, string> = {
   Default: 'Predeterminado',
   'Default shell': 'Shell predeterminado',
   'Default agent': 'Agente predeterminado',
+  'Start an agent from the branch of a project': 'Iniciar un agente desde la rama de un proyecto',
+  'Clicking the branch in the sidebar opens an agent when none runs there, instead of a terminal.':
+    'Al hacer clic en la rama en la barra lateral se abre un agente si no hay ninguno en marcha, en lugar de un terminal.',
   'Defines subagents as JSON.': 'Define subagentes en JSON.',
   Delete: 'Eliminar',
   'Delete anyway': 'Eliminar de todos modos',
