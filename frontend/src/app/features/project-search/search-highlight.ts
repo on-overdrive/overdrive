@@ -1,10 +1,11 @@
 import type { LineMatch } from '@backend/features/files/models';
 
-/** A line cut around its first match, to show the match highlighted. */
+/** A line cut around its first match; the offsets count code points, not UTF-16 units. */
 export function splitAtMatch(line: LineMatch): { before: string; match: string; after: string } {
+  const characters = Array.from(line.text);
   return {
-    before: line.text.slice(0, line.start),
-    match: line.text.slice(line.start, line.end),
-    after: line.text.slice(line.end),
+    before: characters.slice(0, line.start).join(''),
+    match: characters.slice(line.start, line.end).join(''),
+    after: characters.slice(line.end).join(''),
   };
 }

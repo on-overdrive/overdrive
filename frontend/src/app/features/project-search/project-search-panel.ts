@@ -185,6 +185,11 @@ export class ProjectSearchPanel {
       this.panels.searchFocusRequest();
       this.field()?.nativeElement.focus();
     });
+    // Results of the previous workspace must not stay on screen, nor be opened in the new one.
+    effect(() => {
+      void this.tasks.selectedTask()?.id;
+      untracked(() => this.show(++this.requestCounter, { files: [], truncated: false }, false, ''));
+    });
     effect((onCleanup) => {
       const taskId = this.tasks.selectedTask()?.id;
       const query = {
