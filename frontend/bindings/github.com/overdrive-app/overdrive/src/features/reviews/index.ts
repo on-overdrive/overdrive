@@ -27,5 +27,9 @@ export type {
     Review,
     ReviewPrompt,
     ReviewRequest,
-    Reviewer
+    Reviewer,
+    SonarConfiguration,
+    SonarIssue,
+    SonarIssues,
+    SonarIssuesRequest
 } from "./models.js";

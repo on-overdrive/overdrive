@@ -148,11 +148,12 @@ export interface Configuration {
     "gitlab": GitLabConfiguration;
     "gitea": GiteaConfiguration;
     "jenkins": JenkinsConfiguration;
+    "sonar": SonarConfiguration;
 }
 
 /**
  * ConnectionRequest saves the connection of one service: github, gitlab,
- * gitea or jenkins. An empty token keeps the saved one.
+ * gitea, jenkins or sonar. An empty token keeps the saved one.
  */
 export interface ConnectionRequest {
     "service": string;
@@ -355,4 +356,80 @@ export interface Reviewer {
      * Outdated tells that commits came after this review.
      */
     "outdated": boolean;
+}
+
+/**
+ * SonarConfiguration connects SonarQube Cloud, or a SonarQube Server when
+ * SiteURL is set. Projects maps a project to the Sonar project chosen for
+ * it, Detected to the one its build files name.
+ */
+export interface SonarConfiguration {
+    "siteUrl": string;
+    "hasToken": boolean;
+    "projects": { [_ in string]?: string } | null;
+    "detected": { [_ in string]?: string } | null;
+}
+
+/**
+ * SonarIssue is an open issue Sonar found on a branch or a pull request.
+ */
+export interface SonarIssue {
+    "key": string;
+
+    /**
+     * Path is the file of the issue, from the root of the project; empty for
+     * an issue on the whole project.
+     */
+    "path": string;
+
+    /**
+     * Line is 0 for an issue on a whole file.
+     */
+    "line": number;
+
+    /**
+     * Type is BUG, VULNERABILITY, CODE_SMELL or SECURITY_HOTSPOT.
+     */
+    "type": string;
+
+    /**
+     * Severity is BLOCKER, CRITICAL, MAJOR, MINOR or INFO.
+     */
+    "severity": string;
+    "message": string;
+    "rule": string;
+    "url": string;
+}
+
+/**
+ * SonarIssues are the open issues of the analysis of a branch.
+ */
+export interface SonarIssues {
+    /**
+     * ProjectKey is empty when the project has no Sonar project.
+     */
+    "projectKey": string;
+    "url": string;
+    "issues": SonarIssue[] | null;
+
+    /**
+     * Total counts every issue, more than Issues holds when there are many.
+     */
+    "total": number;
+}
+
+/**
+ * SonarIssuesRequest names the branch, and its pull request if it has one,
+ * whose issues are read.
+ */
+export interface SonarIssuesRequest {
+    "projectId": string;
+    "worktreePath": string;
+    "branch": string;
+
+    /**
+     * PullRequestNumber is the open pull request of the branch, analysed
+     * instead of the branch; 0 without one.
+     */
+    "pullRequestNumber": number;
 }

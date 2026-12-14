@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { Icon } from '@shared/icon';
 import { IconButton } from '@shared/icon-button';
 import { ResizeHandle } from '@shared/resize-handle';
@@ -10,12 +10,15 @@ import { ReviewCommentsStore } from './review-comments-store';
 import { ReviewTriageStore } from './review-triage-store';
 import { TriagePanel } from './triage-panel';
 import { ReviewWidthsStore } from './review-widths-store';
+import { SonarIssuesStore } from './sonar-issues-store';
+import { SonarPanel } from './sonar-panel';
 
-type SidePanelView = 'analysis' | 'comments';
+type SidePanelView = 'analysis' | 'comments' | 'sonar';
 
 /**
- * The analysis of the agent, or the comments of the user. With neither, it
- * folds to a strip of icons and leaves its width to the code.
+ * The analysis of the agent, the comments of the user, or the issues of
+ * Sonar once it is connected. With none, it folds to a strip of icons and
+ * leaves its width to the code.
  */
 @Component({
   selector: 'app-review-side-panel',
@@ -23,6 +26,7 @@ type SidePanelView = 'analysis' | 'comments';
     SegmentedControl,
     TriagePanel,
     ReviewCommentList,
+    SonarPanel,
     Icon,
     IconButton,
     ResizeHandle,
@@ -53,6 +57,9 @@ type SidePanelView = 'analysis' | 'comments';
         @case ('comments') {
           <app-review-comment-list />
         }
+        @case ('sonar') {
+          <app-sonar-panel />
+        }
       }
     } @else {
       <div class="rail">
@@ -75,6 +82,19 @@ type SidePanelView = 'analysis' | 'comments';
             <span class="badge" aria-hidden="true">{{ commentCount() }}</span>
           }
         </button>
+        @if (sonar.connected()) {
+          <button
+            type="button"
+            [attr.title]="'Sonar ({count})' | t: { count: sonar.count() }"
+            [attr.aria-label]="'Sonar ({count})' | t: { count: sonar.count() }"
+            (click)="open('sonar')"
+          >
+            <app-icon name="gauge" [size]="16" />
+            @if (sonar.count() > 0) {
+              <span class="badge" aria-hidden="true">{{ sonar.count() }}</span>
+            }
+          </button>
+        }
       </div>
     }
   `,
@@ -101,7 +121,8 @@ type SidePanelView = 'analysis' | 'comments';
       border-bottom: 1px solid var(--color-border);
     }
     app-triage-panel,
-    app-review-comment-list {
+    app-review-comment-list,
+    app-sonar-panel {
       flex: 1;
       min-height: 0;
     }
@@ -150,6 +171,7 @@ export class ReviewSidePanel {
   private readonly comments = inject(ReviewCommentsStore);
   protected readonly widths = inject(ReviewWidthsStore);
   private readonly triage = inject(ReviewTriageStore);
+  protected readonly sonar = inject(SonarIssuesStore);
   private readonly i18n = inject(I18nStore);
   protected readonly view = signal<SidePanelView>('analysis');
   protected readonly commentCount = computed(() => this.comments.comments().length);
@@ -165,6 +187,15 @@ export class ReviewSidePanel {
       label: this.i18n.t('Comments ({count})', { count: this.commentCount() }),
       icon: 'comment',
     },
+    ...(this.sonar.connected()
+      ? [
+          {
+            value: 'sonar' as const,
+            label: this.i18n.t('Sonar ({count})', { count: this.sonar.count() }),
+            icon: 'gauge' as const,
+          },
+        ]
+      : []),
   ]);
 
   constructor() {
@@ -172,6 +203,12 @@ export class ReviewSidePanel {
     effect(() => {
       if (this.triage.pending()) {
         this.open('analysis');
+      }
+    });
+    // The issues of Sonar are read for each task, branch or pull request shown.
+    effect(() => {
+      if (this.sonar.connected() && this.sonar.target() !== '') {
+        untracked(() => void this.sonar.load());
       }
     });
   }

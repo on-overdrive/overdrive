@@ -17,7 +17,7 @@ import { TasksStore } from '@core/workspace/tasks-store';
 import { I18nStore } from '@shared/i18n/i18n-store';
 
 /** A service Overdrive reads pull requests or builds from. */
-export type ReviewService = 'github' | 'gitlab' | 'gitea' | 'jenkins';
+export type ReviewService = 'github' | 'gitlab' | 'gitea' | 'jenkins' | 'sonar';
 
 /** Pause between two readings of every branch, to stay far from rate limits. */
 const REFRESH_INTERVAL_MILLISECONDS = 120_000;
@@ -28,6 +28,13 @@ const BUILD_RESULT_MESSAGES: Record<string, string> = {
   failing: 'Build of {task} failed',
   unstable: 'Build of {task} is unstable',
   aborted: 'Build of {task} was aborted',
+};
+
+/** What a toast says of a quality gate that turned, by its state. */
+const GATE_RESULT_MESSAGES: Record<string, string> = {
+  passing: 'Quality gate of {task} passed',
+  failing: 'Quality gate of {task} failed',
+  unstable: 'Quality gate of {task} passed with warnings',
 };
 
 /** Branches read at the same time, so a long list does not flood a server. */
@@ -45,11 +52,12 @@ const EMPTY_CONFIGURATION: Configuration = {
     disabled: {},
     detected: { siteUrl: '', user: '', hasToken: false },
   },
+  sonar: { siteUrl: '', hasToken: false, projects: {}, detected: {} },
 };
 
 /**
- * Where the branch of each task stands on GitHub, GitLab, Gitea and Jenkins:
- * its pull request and its builds, read again every few minutes and after each action.
+ * Where the branch of each task stands on GitHub, GitLab, Gitea, Jenkins and
+ * Sonar: its pull request, its builds and its quality gate, read again every few minutes and after each action.
  */
 @Injectable({ providedIn: 'root' })
 export class ReviewsStore {
@@ -77,14 +85,15 @@ export class ReviewsStore {
 
   /** Whether any service can tell something, so the branches are worth reading. */
   readonly anyConnected = computed(() => {
-    const { github, gitlab, gitea, jenkins } = this.configuration();
+    const { github, gitlab, gitea, jenkins, sonar } = this.configuration();
     return (
       github.hasToken ||
       github.cliInstalled ||
       gitlab.hasToken ||
       gitlab.cliInstalled ||
       (gitea.siteUrl !== '' && gitea.hasToken) ||
-      (jenkins.siteUrl !== '' && jenkins.hasToken)
+      (jenkins.siteUrl !== '' && jenkins.hasToken) ||
+      sonar.hasToken
     );
   });
 
@@ -167,6 +176,13 @@ export class ReviewsStore {
     void this.loadEach(this.readableTasks());
   }
 
+  /** Sets the Sonar project of a project; empty goes back to the detected one. */
+  async setSonarProject(projectId: string, projectKey: string): Promise<void> {
+    await ReviewsService.SetSonarProject(projectId, projectKey);
+    await this.refreshConfiguration();
+    void this.loadEach(this.readableTasks());
+  }
+
   /** Connects the Jenkins server named by the environment. */
   async useDetectedJenkins(): Promise<void> {
     await ReviewsService.UseDetectedJenkins();
@@ -241,7 +257,10 @@ export class ReviewsStore {
   /** Tells that a build of a task ended, with a link to it. */
   private announceBuild(event: BuildFinishedEvent): void {
     const task = this.tasks.tasks().find((candidate) => candidate.id === event.taskId);
-    const message = BUILD_RESULT_MESSAGES[event.status] ?? 'Build of {task} finished';
+    const message =
+      event.provider === 'sonar'
+        ? (GATE_RESULT_MESSAGES[event.status] ?? 'Quality gate of {task} changed')
+        : (BUILD_RESULT_MESSAGES[event.status] ?? 'Build of {task} finished');
     const action = event.url
       ? { label: 'Open', run: () => void Browser.OpenURL(event.url) }
       : undefined;

@@ -9,6 +9,7 @@ const PROVIDER_NAMES: Record<string, string> = {
   github: 'GitHub checks',
   gitlab: 'GitLab pipeline',
   jenkins: 'Jenkins',
+  sonar: 'Sonar',
 };
 
 /** A build of the branch: its state, a link to it and, on Jenkins, a restart. */

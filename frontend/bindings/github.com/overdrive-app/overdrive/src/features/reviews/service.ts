@@ -122,6 +122,22 @@ export function SetReviewPrompt(prompt: $models.ReviewPrompt): $CancellablePromi
 }
 
 /**
+ * SetSonarProject sets the Sonar project of a project; empty goes back to
+ * the one its build files name.
+ */
+export function SetSonarProject(projectID: string, projectKey: string): $CancellablePromise<void> {
+    return $Call.ByID(908200661, projectID, projectKey);
+}
+
+/**
+ * SonarIssues reads the open issues Sonar found on the pull request of a
+ * branch, or the new ones of the branch without a pull request.
+ */
+export function SonarIssues(request: $models.SonarIssuesRequest): $CancellablePromise<$models.SonarIssues> {
+    return $Call.ByID(813371370, request);
+}
+
+/**
  * StartBuild starts the Jenkins job of a project for a branch.
  */
 export function StartBuild(request: $models.BuildRequest): $CancellablePromise<void> {

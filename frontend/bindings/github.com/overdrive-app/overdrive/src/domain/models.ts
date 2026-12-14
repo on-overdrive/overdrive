@@ -148,6 +148,12 @@ export interface BuildFinishedEvent {
     "branch": string;
 
     /**
+     * Provider is the service of the build, such as jenkins, or sonar for a
+     * quality gate that changed.
+     */
+    "provider": string;
+
+    /**
      * Name is the name of the build, such as a Jenkins job, GitHub checks or a GitLab pipeline.
      */
     "name": string;

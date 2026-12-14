@@ -158,5 +158,6 @@ export const SETTINGS_INDEX: Partial<Record<SettingsSection, IndexedSetting[]>> 
     { label: 'Gitea' },
   ],
   jenkins: [{ label: 'Jobs' }],
+  sonar: [{ label: 'Sonar projects' }],
   ssh: [{ label: 'Allowed without asking' }],
 };

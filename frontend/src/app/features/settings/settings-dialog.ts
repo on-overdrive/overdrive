@@ -16,6 +16,7 @@ import { AgentSettings } from './agent-settings';
 import { GeneralSettings } from './general-settings';
 import { GitServerSettings } from './git-server-settings';
 import { JenkinsSettings } from './jenkins-settings';
+import { SonarSettings } from './sonar-settings';
 import { JiraSettings } from './jira-settings';
 import { LinearSettings } from './linear-settings';
 import { NotificationSettings } from './notification-settings';
@@ -52,6 +53,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
     LinearSettings,
     GitServerSettings,
     JenkinsSettings,
+    SonarSettings,
     SSHSettings,
     PluginList,
     TokenUsageSettings,

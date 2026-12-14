@@ -14,6 +14,7 @@ const SOURCE_ICONS: Record<string, IconName> = {
   github: 'github',
   gitlab: 'gitlab',
   jenkins: 'build',
+  sonar: 'gauge',
 };
 
 @Component({

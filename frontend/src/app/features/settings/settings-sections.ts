@@ -16,6 +16,7 @@ export type SettingsSection =
   | 'linear'
   | 'gitServer'
   | 'jenkins'
+  | 'sonar'
   | 'ssh'
   | 'plugins';
 
@@ -140,6 +141,12 @@ export const SETTINGS_GROUPS: { label: string; sections: SectionDefinition[] }[]
         label: 'Jenkins',
         icon: 'build',
         description: 'Builds of your branches.',
+      },
+      {
+        identifier: 'sonar',
+        label: 'Sonar',
+        icon: 'gauge',
+        description: 'Quality gate and issues of your branches.',
       },
       {
         identifier: 'ssh',
