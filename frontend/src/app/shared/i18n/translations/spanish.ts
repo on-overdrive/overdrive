@@ -884,6 +884,11 @@ export const SPANISH: Record<string, string> = {
   Issues: 'Incidencias',
   'Connect Jira or Linear to start tasks from your issues and bring their details to the agent. You can do it later in the settings.':
     'Conecta Jira o Linear para empezar tareas desde tus incidencias y pasar sus detalles al agente. Puedes hacerlo más tarde en los ajustes.',
+  'Permissions the token needs:': 'Permisos que necesita el token:',
+  Read: 'Lectura',
+  'Read and write': 'Lectura y escritura',
+  'To reach private repositories, choose “All” rather than “Public only”.':
+    'Para acceder a los repositorios privados, elige «Todo» en lugar de «Solo público».',
   'Connect GitHub, GitLab or Gitea to follow your pull requests, review them with an agent and babysit them. You can do it later in the settings.':
     'Conecta GitHub, GitLab o Gitea para seguir tus pull requests, revisarlas con un agente y vigilarlas. Puedes hacerlo más tarde en los ajustes.',
   'Overdrive looked for the folders where Claude Code, Codex and OpenCode already worked. Tick the ones to add as projects.':

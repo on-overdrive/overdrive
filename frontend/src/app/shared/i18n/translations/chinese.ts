@@ -848,6 +848,11 @@ export const CHINESE: Record<string, string> = {
   Issues: '问题',
   'Connect Jira or Linear to start tasks from your issues and bring their details to the agent. You can do it later in the settings.':
     '连接 Jira 或 Linear，以便从问题开始任务，并将其详情带给智能体。你也可以稍后在设置中完成。',
+  'Permissions the token needs:': '令牌所需的权限：',
+  Read: '读取',
+  'Read and write': '读写',
+  'To reach private repositories, choose “All” rather than “Public only”.':
+    '要访问私有仓库，请选择“全部”，而不是“仅公开”。',
   'Connect GitHub, GitLab or Gitea to follow your pull requests, review them with an agent and babysit them. You can do it later in the settings.':
     '连接 GitHub、GitLab 或 Gitea，以跟踪你的拉取请求、让智能体审查并照看它们。你也可以稍后在设置中完成。',
   'Overdrive looked for the folders where Claude Code, Codex and OpenCode already worked. Tick the ones to add as projects.':

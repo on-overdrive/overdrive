@@ -861,6 +861,11 @@ export const ARABIC: Record<string, string> = {
   Issues: 'التذاكر',
   'Connect Jira or Linear to start tasks from your issues and bring their details to the agent. You can do it later in the settings.':
     'اربط Jira أو Linear لبدء المهام من تذاكرك ونقل تفاصيلها إلى الوكيل. يمكنك فعل ذلك لاحقًا في الإعدادات.',
+  'Permissions the token needs:': 'الأذونات التي يحتاجها الرمز:',
+  Read: 'قراءة',
+  'Read and write': 'قراءة وكتابة',
+  'To reach private repositories, choose “All” rather than “Public only”.':
+    'للوصول إلى المستودعات الخاصة، اختر «الكل» بدلًا من «العامة فقط».',
   'Connect GitHub, GitLab or Gitea to follow your pull requests, review them with an agent and babysit them. You can do it later in the settings.':
     'اربط GitHub أو GitLab أو Gitea لمتابعة طلبات السحب، ومراجعتها بوكيل، ورعايتها. يمكنك فعل ذلك لاحقًا في الإعدادات.',
   'Overdrive looked for the folders where Claude Code, Codex and OpenCode already worked. Tick the ones to add as projects.':

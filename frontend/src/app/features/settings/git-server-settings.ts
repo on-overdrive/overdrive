@@ -44,6 +44,14 @@ const GITEA_FIELDS: ConnectionFields = {
   sitePlaceholder: 'https://gitea.acme.com',
   siteOptional: false,
   tokenPage: (siteUrl) => (siteUrl ? `${siteUrl}/user/settings/applications` : ''),
+  // The account, the search and the comments of pull requests, which Gitea
+  // counts as issues, then the pull requests themselves, created and merged.
+  tokenPermissions: [
+    { name: 'user', access: 'Read' },
+    { name: 'issue', access: 'Read' },
+    { name: 'repository', access: 'Read and write' },
+  ],
+  tokenAdvice: 'To reach private repositories, choose “All” rather than “Public only”.',
 };
 
 /** A server hosting repositories. */

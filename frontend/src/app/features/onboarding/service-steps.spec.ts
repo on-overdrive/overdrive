@@ -64,6 +64,19 @@ describe('The steps connecting a service', () => {
     }
   });
 
+  it('tells the permissions a Gitea token needs, and only there', () => {
+    const fixture = TestBed.createComponent(OnboardingSourceControl);
+    fixture.detectChanges();
+    const permissions = () =>
+      [...(fixture.nativeElement as HTMLElement).querySelectorAll('.permissions li')].map((item) =>
+        item.textContent?.trim().replace(/\s+/g, ' '),
+      );
+    pick(fixture, 'GitHub');
+    expect(permissions()).toEqual([]);
+    pick(fixture, 'Gitea');
+    expect(permissions()).toEqual(['user Read', 'issue Read', 'repository Read and write']);
+  });
+
   it('marks the services connected already', () => {
     connected.set(new Set(['linear']));
     const fixture = TestBed.createComponent(OnboardingIssueTracker);

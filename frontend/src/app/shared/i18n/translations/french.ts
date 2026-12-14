@@ -959,6 +959,11 @@ export const FRENCH: Record<string, string> = {
   Issues: 'Tickets',
   'Connect Jira or Linear to start tasks from your issues and bring their details to the agent. You can do it later in the settings.':
     'Connectez Jira ou Linear pour démarrer des tâches depuis vos tickets et transmettre leurs détails à l’agent. Vous pourrez le faire plus tard dans les réglages.',
+  'Permissions the token needs:': 'Permissions nécessaires au token :',
+  Read: 'Lecture',
+  'Read and write': 'Lecture et écriture',
+  'To reach private repositories, choose “All” rather than “Public only”.':
+    'Pour accéder aux dépôts privés, choisissez « Tous » plutôt que « Public uniquement ».',
   'Connect GitHub, GitLab or Gitea to follow your pull requests, review them with an agent and babysit them. You can do it later in the settings.':
     'Connectez GitHub, GitLab ou Gitea pour suivre vos pull requests, les faire revoir par un agent et les surveiller. Vous pourrez le faire plus tard dans les réglages.',
   'Overdrive looked for the folders where Claude Code, Codex and OpenCode already worked. Tick the ones to add as projects.':
