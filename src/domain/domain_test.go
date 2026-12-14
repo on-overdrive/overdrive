@@ -44,3 +44,18 @@ func TestTaskStatusNeedsAttention(t *testing.T) {
 		}
 	}
 }
+
+func TestLayoutWithAFileTabIsValid(t *testing.T) {
+	layout := TerminalLayout{TaskID: "task", Tabs: []LayoutTab{{ID: "tab", Title: "main.go", FilePath: "src/main.go"}}}
+	if err := layout.Validate(); err != nil {
+		t.Fatalf("expected a file tab to be valid, got %v", err)
+	}
+}
+
+func TestFileTabWithPanesIsInvalid(t *testing.T) {
+	pane := LayoutNode{Kind: LayoutNodeKindPane, PaneID: "pane"}
+	layout := TerminalLayout{TaskID: "task", Tabs: []LayoutTab{{ID: "tab", FilePath: "a.go", Root: pane}}}
+	if layout.Validate() == nil {
+		t.Fatal("expected a file tab holding panes to be invalid")
+	}
+}
