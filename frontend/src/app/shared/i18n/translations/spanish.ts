@@ -126,6 +126,8 @@ export const SPANISH: Record<string, string> = {
   'Close the pane': 'Cerrar el panel',
   'Close the settings': 'Cerrar los ajustes',
   'Close the tab': 'Cerrar la pestaña',
+  'This file cannot be opened': 'No se puede abrir este archivo',
+  'Unsaved changes': 'Cambios sin guardar',
   'Close this run': 'Cerrar esta ejecución',
   Closed: 'Cerrada',
   Color: 'Color',

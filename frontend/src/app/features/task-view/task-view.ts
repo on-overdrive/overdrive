@@ -40,7 +40,10 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
     </app-workspace-tabs>
     <div class="layout">
       @if (filePath(); as filePath) {
-        <app-file-tab-view [task]="task()" [filePath]="filePath" />
+        <!-- One view for each file, so the editor never shows another file's text. -->
+        @for (key of [task().id + ':' + filePath]; track key) {
+          <app-file-tab-view [task]="task()" [filePath]="filePath" />
+        }
       } @else if (root(); as root) {
         <app-layout-tree [task]="task()" [node]="root" />
       } @else {

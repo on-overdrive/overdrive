@@ -96,6 +96,7 @@ export class FileTabView {
       return;
     }
     const { mountEditor } = await import('@shared/code-editor-setup');
+    const language = await languageFor(filePath);
     const host = this.editorHost();
     if (destroyRef.destroyed || !host) {
       return;
@@ -106,7 +107,7 @@ export class FileTabView {
       label: filePath,
       changed: (text) => this.store.edit(taskId, filePath, text),
     });
+    mounted.setLanguageExtension(language);
     this.editor.set(mounted);
-    mounted.setLanguageExtension(await languageFor(filePath));
   }
 }

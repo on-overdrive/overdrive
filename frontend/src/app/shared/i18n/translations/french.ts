@@ -126,6 +126,8 @@ export const FRENCH: Record<string, string> = {
   'Close the pane': 'Fermer le panneau',
   'Close the settings': 'Fermer les réglages',
   'Close the tab': 'Fermer l’onglet',
+  'This file cannot be opened': 'Impossible d’ouvrir ce fichier',
+  'Unsaved changes': 'Modifications non enregistrées',
   'Close this run': 'Fermer cette exécution',
   Closed: 'Fermée',
   Color: 'Couleur',

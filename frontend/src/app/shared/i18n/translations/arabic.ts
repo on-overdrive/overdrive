@@ -122,6 +122,8 @@ export const ARABIC: Record<string, string> = {
   'Close the pane': 'إغلاق اللوحة',
   'Close the settings': 'إغلاق الإعدادات',
   'Close the tab': 'إغلاق التبويب',
+  'This file cannot be opened': 'لا يمكن فتح هذا الملف',
+  'Unsaved changes': 'تغييرات غير محفوظة',
   'Close this run': 'إغلاق هذا التشغيل',
   Closed: 'مغلق',
   Color: 'اللون',

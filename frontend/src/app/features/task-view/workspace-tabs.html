@@ -26,7 +26,7 @@
       }
       <span class="title">{{ titleOf(tab) }}</span>
       @if (isUnsaved(tab)) {
-        <span class="unsaved" aria-label="Unsaved changes"></span>
+        <span class="unsaved" [attr.aria-label]="'Unsaved changes' | t"></span>
       }
       @if (agentOf(tab); as agent) {
         <app-status-dot [status]="statusOf(agent.paneId ?? '')" />

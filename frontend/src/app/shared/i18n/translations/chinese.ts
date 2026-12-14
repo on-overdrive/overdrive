@@ -121,6 +121,8 @@ export const CHINESE: Record<string, string> = {
   'Close the pane': '关闭窗格',
   'Close the settings': '关闭设置',
   'Close the tab': '关闭标签页',
+  'This file cannot be opened': '无法打开此文件',
+  'Unsaved changes': '有未保存的更改',
   'Close this run': '关闭此次运行',
   Closed: '已关闭',
   Color: '颜色',
