@@ -3,7 +3,7 @@ import type { Project, ProjectEvent, ProjectGroup } from '@backend/domain';
 import { Service as ProjectsService } from '@backend/features/projects';
 import { inDesktopHost } from '@core/runtime/desktop-host';
 import { onRuntimeEvent } from '@core/runtime/runtime-events';
-import { placeInSidebar, type DropZone } from '@features/projects/sidebar-placement';
+import { placeInSidebar, type DropZone } from './sidebar-placement';
 
 /** The registered repositories. */
 @Injectable({ providedIn: 'root' })
@@ -24,8 +24,12 @@ export class ProjectsStore {
 
   async refresh(): Promise<void> {
     if (inDesktopHost()) {
-      this.projects.set((await ProjectsService.List()) ?? []);
-      this.groups.set((await ProjectsService.Groups()) ?? []);
+      const [projects, groups] = await Promise.all([
+        ProjectsService.List(),
+        ProjectsService.Groups(),
+      ]);
+      this.projects.set(projects ?? []);
+      this.groups.set(groups ?? []);
     }
   }
 
@@ -74,21 +78,21 @@ export class ProjectsStore {
       zone,
     );
     if (groupOf) {
-      await this.setGroup(groupOf.projectId, groupOf.groupId);
+      await ProjectsService.SetGroup(groupOf.projectId, groupOf.groupId);
+      this.projects.update((projects) =>
+        projects.map((project) =>
+          project.id === groupOf.projectId ? { ...project, groupId: groupOf.groupId } : project,
+        ),
+      );
     }
     await this.reorder(order);
   }
 
   /** Reorders projects and groups, which share one order. */
   async reorder(identifiers: string[]): Promise<void> {
-    const entries = new Map<string, Project | ProjectGroup>(
-      [...this.projects(), ...this.groups()].map((entry) => [entry.id, entry]),
-    );
     const position = (identifier: string) => identifiers.indexOf(identifier);
     const place = <T extends Project | ProjectGroup>(entry: T): T =>
-      entries.has(entry.id) && position(entry.id) >= 0
-        ? { ...entry, position: position(entry.id) }
-        : entry;
+      position(entry.id) >= 0 ? { ...entry, position: position(entry.id) } : entry;
     this.projects.update((projects) => projects.map(place));
     this.groups.update((groups) => groups.map(place));
     await ProjectsService.Reorder(identifiers);
@@ -113,12 +117,6 @@ export class ProjectsStore {
 
   async deleteGroup(groupId: string): Promise<void> {
     await ProjectsService.DeleteGroup(groupId);
-    await this.refresh();
-  }
-
-  /** Puts a project in a group; an empty identifier takes it out. */
-  async setGroup(projectId: string, groupId: string): Promise<void> {
-    await ProjectsService.SetGroup(projectId, groupId);
     await this.refresh();
   }
 

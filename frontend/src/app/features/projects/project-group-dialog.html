@@ -11,7 +11,7 @@
       (input)="name.set($any($event.target).value); failure.set('')"
     />
     @if (failure()) {
-      <span class="error">{{ failure() }}</span>
+      <span class="error" role="alert">{{ failure() }}</span>
     }
   </label>
 

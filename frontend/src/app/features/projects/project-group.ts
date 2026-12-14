@@ -94,7 +94,7 @@ export class ProjectGroup {
 
   protected dragOver(event: DragEvent): void {
     const dragged = this.projects.dragging();
-    if (!dragged || dragged === this.project().id) {
+    if (!dragged || dragged === this.project().id || dragged === this.project().groupId) {
       return;
     }
     event.preventDefault();
@@ -107,7 +107,12 @@ export class ProjectGroup {
     const placement = this.dropPlacement();
     this.dropPlacement.set(undefined);
     this.projects.dragging.set(undefined);
-    if (!dragged || !placement || dragged === this.project().id) {
+    if (
+      !dragged ||
+      !placement ||
+      dragged === this.project().id ||
+      dragged === this.project().groupId
+    ) {
       return;
     }
     event.preventDefault();

@@ -221,7 +221,7 @@ export class WorkspaceActions {
     const items: MenuItem[] = others.map((group) => ({
       label: this.i18n.t('Move to {name}', { name: group.name }),
       icon: 'folder' as const,
-      run: () => void this.projects.setGroup(project.id, group.id),
+      run: () => void this.projects.place(project.id, group.id, 'into'),
     }));
     items.push({
       label: 'New group…',
@@ -232,7 +232,7 @@ export class WorkspaceActions {
       items.push({
         label: 'Remove from the group',
         icon: 'folder',
-        run: () => void this.projects.setGroup(project.id, ''),
+        run: () => void this.projects.place(project.id, project.groupId, 'after'),
       });
     }
     return items;

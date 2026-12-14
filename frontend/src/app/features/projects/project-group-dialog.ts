@@ -56,7 +56,8 @@ export class ProjectGroupDialog {
     }
     const created = await this.projects.createGroup(name, this.pickedColor());
     if (this.request?.projectId) {
-      await this.projects.setGroup(this.request.projectId, created.id);
+      await this.projects.place(created.id, this.request.projectId, 'before');
+      await this.projects.place(this.request.projectId, created.id, 'into');
     }
   }
 }

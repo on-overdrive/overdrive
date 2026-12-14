@@ -7,7 +7,7 @@ import { IconButton } from '@shared/icon-button';
 import { CollapsedProjectsStore } from './collapsed-projects-store';
 import { ProjectFilterStore } from './project-filter-store';
 import { ProjectGroup } from './project-group';
-import type { DropZone } from './sidebar-placement';
+import type { DropZone } from '@core/workspace/sidebar-placement';
 import type { SidebarEntry } from './sidebar-entries';
 import { WorkspaceActions } from './workspace-actions';
 

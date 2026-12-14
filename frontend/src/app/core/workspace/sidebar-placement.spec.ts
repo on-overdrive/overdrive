@@ -49,6 +49,24 @@ describe('placeInSidebar', () => {
     });
   });
 
+  it('puts a new group where a project was, then the project inside it', () => {
+    const created = [...groups, group('g3', 7)];
+    const grouped = placeInSidebar(created, projects, 'g3', 'a', 'before');
+    expect(grouped.order).toEqual(['g3', 'a', 'g1', 'm1', 'm2', 'g2', 'n1', 'b']);
+    const positioned = [...created, ...projects].map((entry) => ({
+      ...entry,
+      position: grouped.order.indexOf(entry.id),
+    }));
+    const placed = placeInSidebar(
+      positioned.filter((entry) => entry.id.startsWith('g')) as ProjectGroup[],
+      positioned.filter((entry) => !entry.id.startsWith('g')) as Project[],
+      'a',
+      'g3',
+      'into',
+    );
+    expect(placed.order).toEqual(['g3', 'a', 'g1', 'm1', 'm2', 'g2', 'n1', 'b']);
+  });
+
   it('leaves the order alone for a group dropped into something or onto its member', () => {
     const plain = ['a', 'g1', 'm1', 'm2', 'g2', 'n1', 'b'];
     expect(placeInSidebar(groups, projects, 'g1', 'a', 'into').order).toEqual(plain);
