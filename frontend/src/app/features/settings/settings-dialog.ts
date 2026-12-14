@@ -13,12 +13,10 @@ import { PanelsStore } from '@core/workspace/panels-store';
 import { IconButton } from '@shared/icon-button';
 import { AppearanceSettings } from './appearance-settings';
 import { AgentSettings } from './agent-settings';
+import { ContinuousIntegrationSettings } from './continuous-integration-settings';
 import { GeneralSettings } from './general-settings';
 import { GitServerSettings } from './git-server-settings';
-import { JenkinsSettings } from './jenkins-settings';
-import { SonarSettings } from './sonar-settings';
-import { JiraSettings } from './jira-settings';
-import { LinearSettings } from './linear-settings';
+import { IssueSettings } from './issue-settings';
 import { NotificationSettings } from './notification-settings';
 import { PluginList } from './plugin-list';
 import { ProfileSettings } from './profile-settings';
@@ -49,11 +47,9 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
     ProfileSettings,
     ScriptSettings,
     WorktreeHookSettings,
-    JiraSettings,
-    LinearSettings,
     GitServerSettings,
-    JenkinsSettings,
-    SonarSettings,
+    ContinuousIntegrationSettings,
+    IssueSettings,
     SSHSettings,
     PluginList,
     TokenUsageSettings,
@@ -92,7 +88,11 @@ export class SettingsDialog {
     this.stopRevealing();
     this.current.set(match.section.identifier);
     if (match.label) {
-      this.stopRevealing = revealSetting(this.body().nativeElement, this.i18n.t(match.label));
+      this.stopRevealing = revealSetting(
+        this.body().nativeElement,
+        this.i18n.t(match.label),
+        match.tab,
+      );
     }
   }
 

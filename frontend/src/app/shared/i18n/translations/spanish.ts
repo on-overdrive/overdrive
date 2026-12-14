@@ -230,6 +230,7 @@ export const SPANISH: Record<string, string> = {
   'From plugins': 'De los plugins',
   'Full auto': 'Automático total',
   General: 'General',
+  '{count} configured': '{count} configurados',
   'Continuous integration': 'Integración continua',
   'Go to {name}': 'Ir a {name}',
   Graph: 'Gráfico',

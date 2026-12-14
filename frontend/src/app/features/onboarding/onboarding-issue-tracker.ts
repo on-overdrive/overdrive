@@ -1,5 +1,6 @@
 import { Component, computed, inject, model } from '@angular/core';
-import { IssueTrackersStore, type IssueTracker } from '@core/integrations/issue-trackers-store';
+import type { IssueTracker } from '@core/integrations/issue-trackers-store';
+import { ConnectionsStore } from '@core/integrations/connections-store';
 import { JIRA_FIELDS, JiraSettings } from '@features/settings/jira-settings';
 import { LINEAR_FIELDS, LinearSettings } from '@features/settings/linear-settings';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
@@ -35,7 +36,7 @@ const TRACKERS = [
 })
 export class OnboardingIssueTracker {
   readonly chosen = model<IssueTracker | undefined>();
-  private readonly trackers = inject(IssueTrackersStore);
+  private readonly connections = inject(ConnectionsStore);
 
   protected readonly services = computed<ServiceChoice<IssueTracker>[]>(() =>
     TRACKERS.map(({ identifier, fields: { icon, title, summary } }) => ({
@@ -43,7 +44,7 @@ export class OnboardingIssueTracker {
       icon,
       title,
       summary,
-      connected: this.trackers.trackers().includes(identifier),
+      connected: this.connections.connected().has(identifier),
     })),
   );
 }

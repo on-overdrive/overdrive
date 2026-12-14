@@ -230,6 +230,7 @@ export const FRENCH: Record<string, string> = {
   'From plugins': 'Des plugins',
   'Full auto': 'Tout automatique',
   General: 'Général',
+  '{count} configured': '{count} configuré(s)',
   'Continuous integration': 'Intégration continue',
   'Go to {name}': 'Aller à {name}',
   Graph: 'Graphe',

@@ -39,7 +39,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The integrations of the settings are grouped by theme: source control,
   continuous integration with Jenkins and Sonar, and issues with Jira and
-  Linear. The projects of Jenkins and Sonar show once these are connected.
+  Linear. Each service has its tab, with a green dot once connected, and the
+  menu tells how many work on each page. The projects of Jenkins and Sonar show
+  once these are connected.
 
 ### Fixed
 

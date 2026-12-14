@@ -1,4 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
+import { ConnectionsStore } from '@core/integrations/connections-store';
 import { ReviewsStore } from '@core/integrations/reviews-store';
 import { ToastStore } from '@core/notifications/toast-store';
 import { ProjectsStore } from '@core/workspace/projects-store';
@@ -13,7 +14,8 @@ import {
 
 const SONAR_CLOUD_SITE = 'https://sonarcloud.io';
 
-const SONAR_FIELDS: ConnectionFields = {
+/** What Sonar is, and what its connection asks for. */
+export const SONAR_FIELDS: ConnectionFields = {
   icon: 'gauge',
   title: 'Sonar',
   summary: 'Quality gate and issues of each branch',
@@ -98,6 +100,7 @@ const SONAR_FIELDS: ConnectionFields = {
 })
 export class SonarSettings {
   private readonly reviews = inject(ReviewsStore);
+  private readonly connections = inject(ConnectionsStore);
   private readonly toasts = inject(ToastStore);
   protected readonly projects = inject(ProjectsStore);
   protected readonly fields = SONAR_FIELDS;
@@ -106,7 +109,7 @@ export class SonarSettings {
   protected readonly detected = computed(() => this.sonar().detected ?? {});
   protected readonly connector: Connector = {
     save: (request) => this.reviews.save({ service: 'sonar', ...request }),
-    test: () => this.reviews.testConnection('sonar'),
+    test: () => this.connections.test('sonar'),
     disconnect: () => this.reviews.disconnect('sonar'),
   };
 

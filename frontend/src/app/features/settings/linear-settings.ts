@@ -1,4 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
+import { ConnectionsStore } from '@core/integrations/connections-store';
 import { LinearStore } from '@core/integrations/linear-store';
 import {
   ConnectionCard,
@@ -26,15 +27,11 @@ export const LINEAR_FIELDS: ConnectionFields = {
 })
 export class LinearSettings {
   private readonly linear = inject(LinearStore);
+  private readonly connections = inject(ConnectionsStore);
   protected readonly fields = LINEAR_FIELDS;
   protected readonly connector: Connector = {
     save: (request) => this.linear.save(request.token),
-    test: async () => {
-      const account = await this.linear.testConnection();
-      return account.organization
-        ? `${account.displayName} (${account.organization})`
-        : account.displayName;
-    },
+    test: () => this.connections.test('linear'),
     disconnect: () => this.linear.disconnect(),
   };
 

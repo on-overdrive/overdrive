@@ -56,13 +56,6 @@ header p {
   line-height: 1.5;
 }
 
-/* A page may hold several services, one under the other. */
-.body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-7);
-}
-
 /* On a narrow window, the sections become a row of tabs. */
 @media (max-width: 760px) {
   .page {

@@ -1,7 +1,7 @@
 import { signal, type Type } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { IssueTrackersStore } from '@core/integrations/issue-trackers-store';
+import { ConnectionsStore } from '@core/integrations/connections-store';
 import { JiraStore } from '@core/integrations/jira-store';
 import { LinearStore } from '@core/integrations/linear-store';
 import { ReviewsStore } from '@core/integrations/reviews-store';
@@ -33,13 +33,13 @@ function forms(fixture: ComponentFixture<unknown>): (string | undefined)[] {
 }
 
 describe('The steps connecting a service', () => {
-  const trackers = signal<string[]>([]);
+  const connected = signal<ReadonlySet<string>>(new Set());
 
   beforeEach(() => {
-    trackers.set([]);
+    connected.set(new Set());
     TestBed.configureTestingModule({
       providers: [
-        { provide: IssueTrackersStore, useValue: { trackers } },
+        { provide: ConnectionsStore, useValue: { connected, testAll: () => Promise.resolve() } },
         { provide: ReviewsStore, useValue: { configuration: signal(NO_SERVERS) } },
         { provide: PullRequestBoardStore, useValue: { connected: signal(true) } },
         {
@@ -64,8 +64,8 @@ describe('The steps connecting a service', () => {
     }
   });
 
-  it('marks the trackers connected already', () => {
-    trackers.set(['linear']);
+  it('marks the services connected already', () => {
+    connected.set(new Set(['linear']));
     const fixture = TestBed.createComponent(OnboardingIssueTracker);
     fixture.detectChanges();
     const marks = [

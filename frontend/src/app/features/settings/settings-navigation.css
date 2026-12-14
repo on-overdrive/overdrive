@@ -60,6 +60,23 @@ button[aria-current='page'] app-icon {
   color: var(--color-accent);
 }
 
+.name {
+  flex: 1;
+}
+
+.count {
+  min-width: 18px;
+  padding: 0 var(--space-3);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-success) 16%, transparent);
+  color: var(--color-success);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 18px;
+  text-align: center;
+}
+
 .search {
   position: relative;
   display: flex;

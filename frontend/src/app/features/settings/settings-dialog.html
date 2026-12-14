@@ -46,12 +46,10 @@
             <app-git-server-settings />
           }
           @case ('continuousIntegration') {
-            <app-jenkins-settings />
-            <app-sonar-settings />
+            <app-continuous-integration-settings />
           }
           @case ('issues') {
-            <app-jira-settings />
-            <app-linear-settings />
+            <app-issue-settings />
           }
           @case ('ssh') {
             <app-ssh-settings />

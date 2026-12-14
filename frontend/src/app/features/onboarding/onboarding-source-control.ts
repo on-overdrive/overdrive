@@ -1,5 +1,5 @@
 import { Component, computed, inject, model } from '@angular/core';
-import { ReviewsStore } from '@core/integrations/reviews-store';
+import { ConnectionsStore } from '@core/integrations/connections-store';
 import {
   GIT_SERVER_FIELDS,
   GitServerSettings,
@@ -30,13 +30,18 @@ const GIT_SERVERS: GitServer[] = ['github', 'gitlab', 'gitea'];
 })
 export class OnboardingSourceControl {
   readonly chosen = model<GitServer | undefined>();
-  private readonly reviews = inject(ReviewsStore);
+  private readonly connections = inject(ConnectionsStore);
 
   protected readonly services = computed<ServiceChoice<GitServer>[]>(() => {
-    const configuration = this.reviews.configuration();
+    const connected = this.connections.connected();
     return GIT_SERVERS.map((identifier) => {
       const { icon, title, summary } = GIT_SERVER_FIELDS[identifier];
-      return { identifier, icon, title, summary, connected: configuration[identifier].hasToken };
+      return { identifier, icon, title, summary, connected: connected.has(identifier) };
     });
   });
+
+  constructor() {
+    // Finds the logins of the command line tools, which work without a token.
+    void this.connections.testAll();
+  }
 }

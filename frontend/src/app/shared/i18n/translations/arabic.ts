@@ -222,6 +222,7 @@ export const ARABIC: Record<string, string> = {
   'From plugins': 'من الإضافات',
   'Full auto': 'تلقائي بالكامل',
   General: 'عام',
+  '{count} configured': 'تم إعداد {count}',
   'Continuous integration': 'التكامل المستمر',
   'Go to {name}': 'الانتقال إلى {name}',
   Graph: 'المخطط',

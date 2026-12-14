@@ -6,6 +6,8 @@ export interface IndexedSetting {
   /** Its label, in English, as its page shows it. */
   label: string;
   hint?: string;
+  /** The name of the tab it is on, for the pages with tabs. */
+  tab?: string;
 }
 
 /**
@@ -158,16 +160,19 @@ export const SETTINGS_INDEX: Partial<Record<SettingsSection, IndexedSetting[]>> 
     },
     { label: 'Merge method' },
     { label: 'Delete the branch after the merge' },
-    { label: 'GitHub' },
-    { label: 'GitLab' },
-    { label: 'Gitea' },
+    { label: 'GitHub', tab: 'GitHub' },
+    { label: 'GitLab', tab: 'GitLab' },
+    { label: 'Gitea', tab: 'Gitea' },
   ],
   continuousIntegration: [
-    { label: 'Jenkins' },
-    { label: 'Jobs' },
-    { label: 'Sonar' },
-    { label: 'Sonar projects' },
+    { label: 'Jenkins', tab: 'Jenkins' },
+    { label: 'Jobs', tab: 'Jenkins' },
+    { label: 'Sonar', tab: 'Sonar' },
+    { label: 'Sonar projects', tab: 'Sonar' },
   ],
-  issues: [{ label: 'Jira' }, { label: 'Linear' }],
+  issues: [
+    { label: 'Jira', tab: 'Jira' },
+    { label: 'Linear', tab: 'Linear' },
+  ],
   ssh: [{ label: 'Allowed without asking' }],
 };

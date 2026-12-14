@@ -1,4 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
+import { ConnectionsStore } from '@core/integrations/connections-store';
 import { JiraStore } from '@core/integrations/jira-store';
 import {
   ConnectionCard,
@@ -34,11 +35,12 @@ export const JIRA_FIELDS: ConnectionFields = {
 })
 export class JiraSettings {
   private readonly jira = inject(JiraStore);
+  private readonly connections = inject(ConnectionsStore);
   protected readonly fields = JIRA_FIELDS;
   protected readonly connector: Connector = {
     save: (request) =>
       this.jira.save({ siteUrl: request.siteUrl, email: request.user, token: request.token }),
-    test: async () => (await this.jira.testConnection()).displayName,
+    test: () => this.connections.test('jira'),
     disconnect: () => this.jira.disconnect(),
   };
 

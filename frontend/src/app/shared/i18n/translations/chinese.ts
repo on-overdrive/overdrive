@@ -220,6 +220,7 @@ export const CHINESE: Record<string, string> = {
   'From plugins': '来自插件',
   'Full auto': '全自动',
   General: '通用',
+  '{count} configured': '已配置 {count} 个',
   'Continuous integration': '持续集成',
   'Go to {name}': '前往 {name}',
   Graph: '图谱',

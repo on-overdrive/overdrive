@@ -1,4 +1,5 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
+import { ConnectionsStore } from '@core/integrations/connections-store';
 import { ReviewsStore } from '@core/integrations/reviews-store';
 import { ToastStore } from '@core/notifications/toast-store';
 import { ProjectsStore } from '@core/workspace/projects-store';
@@ -13,7 +14,8 @@ import {
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { jenkinsTokenPage } from './jenkins-token-page';
 
-const JENKINS_FIELDS: ConnectionFields = {
+/** What Jenkins is, and what its connection asks for. */
+export const JENKINS_FIELDS: ConnectionFields = {
   icon: 'build',
   title: 'Jenkins',
   summary: 'Builds of each branch',
@@ -145,6 +147,7 @@ const JENKINS_FIELDS: ConnectionFields = {
 })
 export class JenkinsSettings {
   private readonly reviews = inject(ReviewsStore);
+  private readonly connections = inject(ConnectionsStore);
   private readonly toasts = inject(ToastStore);
   protected readonly projects = inject(ProjectsStore);
   protected readonly fields = JENKINS_FIELDS;
@@ -156,7 +159,7 @@ export class JenkinsSettings {
   protected readonly busy = signal(false);
   protected readonly connector: Connector = {
     save: (request) => this.reviews.save({ service: 'jenkins', ...request }),
-    test: () => this.reviews.testConnection('jenkins'),
+    test: () => this.connections.test('jenkins'),
     disconnect: () => this.reviews.disconnect('jenkins'),
   };
 

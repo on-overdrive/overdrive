@@ -2,13 +2,17 @@ import {
   Component,
   type ElementRef,
   computed,
+  effect,
   inject,
   input,
   linkedSignal,
   output,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
+import { ConnectionsStore, type ConnectedService } from '@core/integrations/connections-store';
+import { SSHConnectionsStore } from '@core/integrations/ssh-connections-store';
 import { Icon } from '@shared/icon';
 import { IconButton } from '@shared/icon-button';
 import { I18nStore } from '@shared/i18n/i18n-store';
@@ -98,7 +102,10 @@ import { SETTINGS_GROUPS, type SettingsSection } from './settings-sections';
               (click)="picked.emit({ section })"
             >
               <app-icon [name]="section.icon" [size]="16" />
-              {{ section.label | t }}
+              <span class="name">{{ section.label | t }}</span>
+              @if (configured()[section.identifier]; as count) {
+                <span class="count" [title]="'{count} configured' | t: { count }">{{ count }}</span>
+              }
             </button>
           }
         </div>
@@ -113,6 +120,20 @@ export class SettingsNavigation {
 
   protected readonly i18n = inject(I18nStore);
   protected readonly groups = SETTINGS_GROUPS;
+  private readonly connections = inject(ConnectionsStore);
+  private readonly ssh = inject(SSHConnectionsStore);
+  /** How many services work on each page of the integrations. */
+  protected readonly configured = computed<Partial<Record<SettingsSection, number>>>(() => {
+    const connected = this.connections.connected();
+    const count = (...services: ConnectedService[]): number =>
+      services.filter((service) => connected.has(service)).length;
+    return {
+      gitServer: count('github', 'gitlab', 'gitea'),
+      continuousIntegration: count('jenkins', 'sonar'),
+      issues: count('jira', 'linear'),
+      ssh: this.ssh.connections().length,
+    };
+  });
   private readonly search = viewChild.required<ElementRef<HTMLInputElement>>('search');
   protected readonly query = signal('');
   protected readonly searching = computed(() => this.query().trim() !== '');
@@ -121,6 +142,14 @@ export class SettingsNavigation {
   );
   /** The result Enter opens, the first one after each keystroke. */
   protected readonly active = linkedSignal({ source: this.matches, computation: () => 0 });
+
+  constructor() {
+    // Tested each time the settings open, and when a service is added.
+    effect(() => {
+      this.connections.testable();
+      untracked(() => void this.connections.testAll());
+    });
+  }
 
   protected navigate(event: KeyboardEvent): void {
     const matches = this.matches();
