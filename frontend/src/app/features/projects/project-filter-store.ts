@@ -7,6 +7,7 @@ import {
   filtering,
   type ProjectFilter,
 } from './project-filter';
+import { sidebarEntries } from './sidebar-entries';
 
 /** Where the filter of the sidebar is kept between sessions. */
 const FILTER_STORAGE_KEY = 'overdrive.sidebar.project-filter';
@@ -23,6 +24,15 @@ export class ProjectFilterStore {
   /** The projects the sidebar lists, in their order. */
   readonly listed = computed(() =>
     filterProjects(this.projects.visible(), this.tasks.tasks(), this.filter()),
+  );
+  /** The groups and projects the sidebar lists, in their order. */
+  readonly entries = computed(() =>
+    sidebarEntries(
+      this.projects.groups(),
+      this.projects.visible(),
+      this.tasks.tasks(),
+      this.filter(),
+    ),
   );
   /** Dragging reorders the custom order, the only one it makes sense in. */
   readonly reorderable = computed(() => this.filter().sort === 'custom');
