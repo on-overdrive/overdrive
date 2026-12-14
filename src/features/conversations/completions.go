@@ -164,9 +164,10 @@ func (service *Service) resolveFolder(worktree string, folder string) string {
 	}
 }
 
-// Commands returns the slash commands the agent of a task accepts: its own,
-// then the custom commands and skills of the project and of the user.
-func (service *Service) Commands(taskID string, providerIdentifier string) ([]Command, error) {
+// Commands returns the slash commands the agent of a terminal accepts: its
+// own, then the custom commands and skills of the project and of the user,
+// then the other skills the agent says it has.
+func (service *Service) Commands(taskID string, terminalID string, providerIdentifier string) ([]Command, error) {
 	worktree, err := service.worktrees.WorktreePath(taskID)
 	if err != nil {
 		return nil, err
@@ -182,6 +183,11 @@ func (service *Service) Commands(taskID string, providerIdentifier string) ([]Co
 			commands = append(commands, markdownCommands(filepath.Join(service.homeDirectory, ".claude", "commands"), "personal")...)
 			commands = append(commands, skills(filepath.Join(service.homeDirectory, ".claude", "skills"))...)
 		}
+		listed, err := service.listedSkills(taskID, terminalID)
+		if err != nil {
+			return nil, err
+		}
+		commands = append(commands, listed...)
 	case "codex":
 		if service.homeDirectory != "" {
 			for _, prompt := range markdownCommands(filepath.Join(service.homeDirectory, ".codex", "prompts"), "personal") {
@@ -220,7 +226,8 @@ func markdownCommands(folder string, source string) []Command {
 	return commands
 }
 
-// skills reads the skills of a folder, one SKILL.md in each subfolder.
+// skills reads the skills of a folder, one SKILL.md in each subfolder, which
+// names the skill whatever its front matter says.
 func skills(folder string) []Command {
 	entries, err := os.ReadDir(folder)
 	if err != nil {
@@ -233,17 +240,12 @@ func skills(folder string) []Command {
 			continue
 		}
 		header := readHeader(path)
-		name := header.name
-		if name == "" {
-			name = entry.Name()
-		}
-		commands = append(commands, Command{Name: name, Description: header.description, Source: "skill", Argument: header.argument})
+		commands = append(commands, Command{Name: entry.Name(), Description: header.description, Source: "skill", Argument: header.argument})
 	}
 	return commands
 }
 
 type markdownHeader struct {
-	name        string
 	description string
 	argument    string
 }
@@ -277,8 +279,6 @@ func readHeader(path string) markdownHeader {
 			}
 			value = strings.Trim(strings.TrimSpace(value), `"'`)
 			switch strings.TrimSpace(key) {
-			case "name":
-				header.name = value
 			case "description":
 				header.description = value
 			case "argument-hint":

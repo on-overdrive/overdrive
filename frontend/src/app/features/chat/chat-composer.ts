@@ -55,8 +55,8 @@ interface Attachment {
 /** A dictation stops by itself after this long, as Whisper reads it whole. */
 const MAXIMUM_DICTATION_SECONDS = 300;
 
-/** How long the files of the worktree are reused for @ completion. */
-const FILES_LIFETIME_MILLISECONDS = 20_000;
+/** How long the commands, and the files of the worktree, are reused for completion. */
+const COMPLETIONS_LIFETIME_MILLISECONDS = 20_000;
 
 /** How many completions show at most. */
 const SUGGESTION_LIMIT = 50;
@@ -444,8 +444,8 @@ export class ChatComposer {
   protected readonly suggestions = signal<Suggestion[]>([]);
   protected readonly active = signal(0);
   protected readonly loading = signal(false);
-  /** The commands and files read, with the task and agent they are of. */
-  private commands: { of: string; list: Command[] } | undefined;
+  /** The commands and files read, with the agent or task they are of. */
+  private commands: { of: string; list: Command[]; readAt: number } | undefined;
   private files: { of: string; list: string[]; readAt: number } | undefined;
   /** The entries of the folders outside the worktree, by task and folder. */
   private readonly folders = new Map<string, { list: string[]; readAt: number }>();
@@ -671,11 +671,7 @@ export class ChatComposer {
 
   private suggestionsFor(trigger: CompletionTrigger): Suggestion[] {
     if (trigger.kind === 'command') {
-      return rankCommands(
-        this.commands?.of === `${this.taskId()}:${this.provider()}` ? this.commands.list : [],
-        trigger.query,
-        SUGGESTION_LIMIT,
-      ).map((command) => ({
+      return rankCommands(this.knownCommands(), trigger.query, SUGGESTION_LIMIT).map((command) => ({
         key: command.name,
         icon: command.source === 'skill' ? 'sparkle' : 'terminal',
         label: '/' + command.name,
@@ -721,13 +717,24 @@ export class ChatComposer {
     return `${this.taskId()}:${folder}`;
   }
 
+  /** The agent the commands are read for: each conversation lists its own skills. */
+  private commandsKey(): string {
+    return `${this.taskId()}:${this.terminalId()}:${this.provider()}`;
+  }
+
+  /** The commands of the agent shown, empty until they are read. */
+  private knownCommands(): Command[] {
+    return this.commands?.of === this.commandsKey() ? this.commands.list : [];
+  }
+
   /**
-   * Reads the commands once, and the files, or the entries of a folder
-   * outside the worktree, again when they may have changed.
+   * Reads the commands, the files, or the entries of a folder outside the
+   * worktree, again when they may have changed: the agent tells its skills
+   * once it receives a first message.
    */
   private async load(trigger: CompletionTrigger): Promise<void> {
     const kind = trigger.kind;
-    const commandsOf = `${this.taskId()}:${this.provider()}`;
+    const commandsOf = this.commandsKey();
     const outside = kind === 'file' ? outsideQuery(trigger.query) : undefined;
     if (outside) {
       await this.loadFolder(outside.folder);
@@ -735,17 +742,23 @@ export class ChatComposer {
     }
     const stale =
       kind === 'command'
-        ? this.commands?.of !== commandsOf
+        ? this.commands?.of !== commandsOf ||
+          Date.now() - this.commands.readAt > COMPLETIONS_LIFETIME_MILLISECONDS
         : this.files?.of !== this.taskId() ||
-          Date.now() - this.files.readAt > FILES_LIFETIME_MILLISECONDS;
+          Date.now() - this.files.readAt > COMPLETIONS_LIFETIME_MILLISECONDS;
     if (!stale || this.loading()) {
       return;
     }
     this.loading.set(true);
     try {
       if (kind === 'command') {
-        const list = (await ConversationsService.Commands(this.taskId(), this.provider())) ?? [];
-        this.commands = { of: commandsOf, list };
+        const list =
+          (await ConversationsService.Commands(
+            this.taskId(),
+            this.terminalId(),
+            this.provider(),
+          )) ?? [];
+        this.commands = { of: commandsOf, list, readAt: Date.now() };
       } else {
         const taskId = this.taskId();
         const list = (await ConversationsService.Files(taskId)) ?? [];
@@ -755,7 +768,7 @@ export class ChatComposer {
       this.toasts.showFailure(error);
       // A failure is not retried at every key, only once the list would be stale.
       if (kind === 'command') {
-        this.commands = { of: commandsOf, list: [] };
+        this.commands = { of: commandsOf, list: [], readAt: Date.now() };
       } else {
         this.files = { of: this.taskId(), list: [], readAt: Date.now() };
       }
@@ -769,7 +782,7 @@ export class ChatComposer {
   private async loadFolder(folder: string): Promise<void> {
     const key = this.folderKey(folder);
     const cached = this.folders.get(key);
-    const stale = !cached || Date.now() - cached.readAt > FILES_LIFETIME_MILLISECONDS;
+    const stale = !cached || Date.now() - cached.readAt > COMPLETIONS_LIFETIME_MILLISECONDS;
     // Typing ".." names no folder yet: it only offers the one above.
     if (folder === '' || !stale || this.loading()) {
       return;
@@ -827,9 +840,7 @@ export class ChatComposer {
     );
     const message = [this.text().trim(), ...paths].filter(Boolean).join(' ');
     (now ? this.sentNow : this.sent).emit(message);
-    const commands =
-      this.commands?.of === `${this.taskId()}:${this.provider()}` ? this.commands.list : [];
-    if (opensInTerminal(message, commands)) {
+    if (opensInTerminal(message, this.knownCommands())) {
       this.terminalNeeded.emit();
     }
     this.attachments().forEach((attachment) => URL.revokeObjectURL(attachment.preview));
