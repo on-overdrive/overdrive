@@ -17,22 +17,7 @@
 
   <div class="field">
     <span class="field-label">{{ 'Color' | t }}</span>
-    <div class="swatches" role="radiogroup" [attr.aria-label]="'Color' | t">
-      @for (swatch of palette; track swatch) {
-        <button
-          type="button"
-          role="radio"
-          class="swatch"
-          [style.background]="swatch"
-          [attr.aria-checked]="swatch === color()"
-          [attr.aria-label]="swatch"
-          (click)="pickColor(swatch)"
-        ></button>
-      }
-      <label class="custom" [title]="'Another color' | t">
-        <input type="color" [value]="color()" (input)="pickColor($any($event.target).value)" />
-      </label>
-    </div>
+    <app-color-swatches [color]="color()" (colorChange)="pickColor($event)" />
   </div>
 
   <ng-container dialog-footer>

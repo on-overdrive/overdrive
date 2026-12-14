@@ -1,0 +1,16 @@
+<div class="swatches" role="radiogroup" [attr.aria-label]="'Color' | t">
+  @for (swatch of palette; track swatch) {
+    <button
+      type="button"
+      role="radio"
+      class="swatch"
+      [style.background]="swatch"
+      [attr.aria-checked]="swatch === color()"
+      [attr.aria-label]="swatch"
+      (click)="color.set(swatch)"
+    ></button>
+  }
+  <label class="custom" [title]="'Another color' | t">
+    <input type="color" [value]="color()" (input)="color.set($any($event.target).value)" />
+  </label>
+</div>

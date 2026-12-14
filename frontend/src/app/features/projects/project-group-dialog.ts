@@ -2,14 +2,15 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { readFailure } from '@core/runtime/failure';
 import { ProjectsStore } from '@core/workspace/projects-store';
 import { SelectionStore } from '@core/workspace/selection-store';
-import { AVATAR_PALETTE, defaultAvatarColor } from '@shared/avatar-colors';
+import { defaultAvatarColor } from '@shared/avatar-colors';
+import { ColorSwatches } from '@shared/color-swatches';
 import { DialogFrame } from '@shared/dialog-frame';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 /** Creates a project group, or changes the name and the color of one. */
 @Component({
   selector: 'app-project-group-dialog',
-  imports: [TranslatePipe, DialogFrame],
+  imports: [TranslatePipe, ColorSwatches, DialogFrame],
   templateUrl: './project-group-dialog.html',
   styleUrl: './project-group-dialog.css',
 })
@@ -18,7 +19,6 @@ export class ProjectGroupDialog {
   private readonly projects = inject(ProjectsStore);
   private readonly request = this.selection.groupDialog();
 
-  protected readonly palette = AVATAR_PALETTE;
   protected readonly group = this.projects.findGroup(this.request?.groupId ?? '');
   protected readonly name = signal(this.group?.name ?? '');
   /** The color picked; empty while the color follows the name. */
