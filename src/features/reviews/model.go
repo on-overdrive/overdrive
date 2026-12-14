@@ -1,6 +1,7 @@
 // Package reviews tells where a branch stands on its forge and its build
 // servers: its pull request on GitHub, GitLab or Gitea, and its builds
-// on GitHub Actions, GitLab CI/CD or Jenkins. It opens pull requests and starts Jenkins builds.
+// on GitHub Actions, GitLab CI/CD or Jenkins, and the quality gate and issues
+// of its Sonar analysis. It opens pull requests and starts Jenkins builds.
 package reviews
 
 // Providers a repository or a build comes from.
@@ -9,6 +10,7 @@ const (
 	ProviderGitLab  = "gitlab"
 	ProviderGitea   = "gitea"
 	ProviderJenkins = "jenkins"
+	ProviderSonar   = "sonar"
 )
 
 // States of a pull request.

@@ -233,6 +233,9 @@ type StayAwakeChangedEvent struct{}
 type BuildFinishedEvent struct {
 	TaskID string `json:"taskId"`
 	Branch string `json:"branch"`
+	// Provider is the service of the build, such as jenkins, or sonar for a
+	// quality gate that changed.
+	Provider string `json:"provider"`
 	// Name is the name of the build, such as a Jenkins job, GitHub checks or a GitLab pipeline.
 	Name string `json:"name"`
 	// Status is passing, failing, unstable or aborted.

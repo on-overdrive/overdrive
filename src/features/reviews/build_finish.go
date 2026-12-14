@@ -19,7 +19,8 @@ func newBuildFinishWatch() *buildFinishWatch {
 }
 
 // observe records the builds just read for the branch of a task and returns
-// those seen running before that now have a result.
+// those seen running before that now have a result, and the quality gates
+// that went from passing to failing or back.
 func (watch *buildFinishWatch) observe(taskID string, branch string, builds []Build) []domain.BuildFinishedEvent {
 	watch.mutex.Lock()
 	defer watch.mutex.Unlock()
@@ -28,17 +29,24 @@ func (watch *buildFinishWatch) observe(taskID string, branch string, builds []Bu
 		key := taskID + "\n" + branch + "\n" + build.Provider + "\n" + build.Name
 		previous, known := watch.states[key]
 		watch.states[key] = build.Status
-		if known && inProgress(previous) && hasResult(build.Status) {
+		if known && (inProgress(previous) && hasResult(build.Status) || gateTurned(build.Provider, previous, build.Status)) {
 			finished = append(finished, domain.BuildFinishedEvent{
-				TaskID: taskID,
-				Branch: branch,
-				Name:   build.Name,
-				Status: build.Status,
-				URL:    build.URL,
+				TaskID:   taskID,
+				Branch:   branch,
+				Provider: build.Provider,
+				Name:     build.Name,
+				Status:   build.Status,
+				URL:      build.URL,
 			})
 		}
 	}
 	return finished
+}
+
+// gateTurned tells that a quality gate, which is never seen running, has a
+// new result.
+func gateTurned(provider string, previous string, current string) bool {
+	return provider == ProviderSonar && previous != current && hasResult(previous) && hasResult(current)
 }
 
 func inProgress(status string) bool {

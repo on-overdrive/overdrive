@@ -106,14 +106,16 @@ func unreachableReason(err error) string {
 	return err.Error()
 }
 
-// apiMessage reads the message of an error answer, as GitHub, GitLab and
-// Gitea send it. GitLab may send a list, or the messages of each field.
+// apiMessage reads the message of an error answer, as GitHub, GitLab, Gitea
+// and Sonar send it. GitLab may send a list, or the messages of each field.
 func apiMessage(body io.Reader) string {
 	var answer struct {
 		Message json.RawMessage `json:"message"`
 		Error   string          `json:"error"`
 		Errors  []struct {
 			Message string `json:"message"`
+			// Msg is where Sonar writes it.
+			Msg string `json:"msg"`
 		} `json:"errors"`
 	}
 	// A part of another shape, such as errors GitHub sends as plain texts,
@@ -122,8 +124,10 @@ func apiMessage(body io.Reader) string {
 	if err := json.NewDecoder(io.LimitReader(body, 1<<16)).Decode(&answer); err != nil && !errors.As(err, &shapeError) {
 		return ""
 	}
-	if len(answer.Errors) > 0 && answer.Errors[0].Message != "" {
-		return ": " + answer.Errors[0].Message
+	if len(answer.Errors) > 0 {
+		if message := firstNonEmpty(answer.Errors[0].Message, answer.Errors[0].Msg); message != "" {
+			return ": " + message
+		}
 	}
 	if message := firstNonEmpty(flatMessage(answer.Message), answer.Error); message != "" {
 		return ": " + message

@@ -23,6 +23,9 @@ const (
 	jenkinsJobKeyPrefix = "reviews.jenkins.job."
 	// jenkinsDisabledKeyPrefix marks a project whose builds are not read.
 	jenkinsDisabledKeyPrefix = "reviews.jenkins.disabled."
+	sonarSiteKey             = "reviews.sonar.siteUrl"
+	sonarProjectKeyPrefix    = "reviews.sonar.project."
+	sonarTokenName           = "reviews.sonar.token"
 	gitHubTokenName          = "reviews.github.token"
 	gitLabTokenName          = "reviews.gitlab.token"
 	giteaTokenName           = "reviews.gitea.token"
@@ -36,6 +39,7 @@ type Configuration struct {
 	GitLab  GitLabConfiguration  `json:"gitlab"`
 	Gitea   GiteaConfiguration   `json:"gitea"`
 	Jenkins JenkinsConfiguration `json:"jenkins"`
+	Sonar   SonarConfiguration   `json:"sonar"`
 }
 
 // GitHubConfiguration connects github.com and, optionally, an Enterprise
@@ -75,8 +79,18 @@ type JenkinsConfiguration struct {
 	Detected JenkinsDetection `json:"detected"`
 }
 
+// SonarConfiguration connects SonarQube Cloud, or a SonarQube Server when
+// SiteURL is set. Projects maps a project to the Sonar project chosen for
+// it, Detected to the one its build files name.
+type SonarConfiguration struct {
+	SiteURL  string            `json:"siteUrl"`
+	HasToken bool              `json:"hasToken"`
+	Projects map[string]string `json:"projects"`
+	Detected map[string]string `json:"detected"`
+}
+
 // ConnectionRequest saves the connection of one service: github, gitlab,
-// gitea or jenkins. An empty token keeps the saved one.
+// gitea, jenkins or sonar. An empty token keeps the saved one.
 type ConnectionRequest struct {
 	Service string `json:"service"`
 	SiteURL string `json:"siteUrl"`
@@ -112,12 +126,20 @@ func (store *credentialStore) secret(name string) string {
 	return value
 }
 
-func (store *credentialStore) configuration(projectIDs []string, detected JenkinsDetection) Configuration {
+func (store *credentialStore) configuration(projectIDs []string, projectFolders map[string]string, detected JenkinsDetection) Configuration {
 	_, cliError := executablelookup.Find("gh")
 	_, gitLabCLIError := executablelookup.Find("glab")
 	jobs := map[string]string{}
 	disabled := map[string]bool{}
+	sonarProjects := map[string]string{}
+	sonarDetected := map[string]string{}
 	for _, projectID := range projectIDs {
+		if key := store.setting(sonarProjectKeyPrefix + projectID); key != "" {
+			sonarProjects[projectID] = key
+		}
+		if key := detectSonarProject(projectFolders[projectID]); key != "" {
+			sonarDetected[projectID] = key
+		}
 		if job := store.setting(jenkinsJobKeyPrefix + projectID); job != "" {
 			jobs[projectID] = job
 		}
@@ -144,6 +166,12 @@ func (store *credentialStore) configuration(projectIDs []string, detected Jenkin
 			Jobs:     jobs,
 			Disabled: disabled,
 			Detected: detected,
+		},
+		Sonar: SonarConfiguration{
+			SiteURL:  store.setting(sonarSiteKey),
+			HasToken: store.secret(sonarTokenName) != "",
+			Projects: sonarProjects,
+			Detected: sonarDetected,
 		},
 	}
 }
@@ -181,6 +209,8 @@ func (store *credentialStore) save(request ConnectionRequest) error {
 		if err := store.settings.Set(jenkinsUserKey, strings.TrimSpace(request.User)); err != nil {
 			return err
 		}
+	case ProviderSonar:
+		siteKey, tokenName = sonarSiteKey, sonarTokenName
 	default:
 		return failures.New(failures.KindInvalidInput, "unknown service "+request.Service)
 	}
@@ -208,6 +238,9 @@ func (store *credentialStore) disconnect(service string) error {
 		_ = store.settings.Set(jenkinsSiteKey, "")
 		_ = store.settings.Set(jenkinsUserKey, "")
 		return store.secrets.Delete(jenkinsTokenName)
+	case ProviderSonar:
+		_ = store.settings.Set(sonarSiteKey, "")
+		return store.secrets.Delete(sonarTokenName)
 	}
 	return failures.New(failures.KindInvalidInput, "unknown service "+service)
 }

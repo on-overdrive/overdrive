@@ -83,3 +83,16 @@ func TestAKindTurnedOffIsNotKept(t *testing.T) {
 		t.Fatalf("entries = %+v", entries)
 	}
 }
+
+// A quality gate that turned says so, rather than a build that finished.
+func TestAQualityGateIsNamedAsSuch(t *testing.T) {
+	notifier, history := newTestNotifier(t)
+
+	notifier.announceBuildFinished(domain.BuildFinishedEvent{TaskID: "task", Provider: "sonar", Name: "Quality gate", Status: "failing", Branch: "feat/x"})
+	notifier.announceBuildFinished(domain.BuildFinishedEvent{TaskID: "task", Provider: "jenkins", Name: "api", Status: "failing", Branch: "feat/x"})
+
+	entries, _ := history.List()
+	if len(entries) != 2 || entries[1].Title != "Quality gate failed" || entries[1].Body != "Quality gate · feat/x" || entries[0].Title != "Build failed" {
+		t.Fatalf("entries = %+v", entries)
+	}
+}

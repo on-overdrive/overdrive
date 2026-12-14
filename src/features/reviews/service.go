@@ -57,7 +57,7 @@ func NewService(settings SettingsStore, secrets SecretStore, projects ProjectLis
 
 // Configuration returns the connections, without the tokens.
 func (service *Service) Configuration() Configuration {
-	return service.store.configuration(service.projects.ProjectIDs(), detectJenkins(service.environment))
+	return service.store.configuration(service.projects.ProjectIDs(), service.projects.ProjectFolders(), detectJenkins(service.environment))
 }
 
 // Save stores the connection of a service.
@@ -148,6 +148,38 @@ func (service *Service) jenkinsJobOf(projectID string, repository Repository) st
 	return matchJob(service.jenkinsJobs.read(server), repository)
 }
 
+// SetSonarProject sets the Sonar project of a project; empty goes back to
+// the one its build files name.
+func (service *Service) SetSonarProject(projectID string, projectKey string) error {
+	return service.store.settings.Set(sonarProjectKeyPrefix+projectID, strings.TrimSpace(projectKey))
+}
+
+// sonarProjectOf is the Sonar project of a project: the chosen one, else the
+// one the build files of the worktree name, else that of the project folder.
+func (service *Service) sonarProjectOf(projectID string, worktreePath string) string {
+	if key := service.store.setting(sonarProjectKeyPrefix + projectID); key != "" {
+		return key
+	}
+	if key := detectSonarProject(worktreePath); key != "" {
+		return key
+	}
+	return detectSonarProject(service.projects.ProjectFolders()[projectID])
+}
+
+// SonarIssues reads the open issues Sonar found on the pull request of a
+// branch, or the new ones of the branch without a pull request.
+func (service *Service) SonarIssues(request SonarIssuesRequest) (SonarIssues, error) {
+	projectKey := service.sonarProjectOf(request.ProjectID, request.WorktreePath)
+	if projectKey == "" {
+		return SonarIssues{Issues: []SonarIssue{}}, nil
+	}
+	server, err := service.sonar()
+	if err != nil {
+		return SonarIssues{}, err
+	}
+	return server.issues(sonarTarget{projectKey: projectKey, branch: request.Branch, pullRequest: request.PullRequestNumber})
+}
+
 // repositoryOfProject is the repository of the folder of a project, or none.
 func (service *Service) repositoryOfProject(projectID string) Repository {
 	folder, found := service.projects.ProjectFolders()[projectID]
@@ -188,6 +220,12 @@ func (service *Service) TestConnection(serviceName string) (string, error) {
 		return forge.account()
 	case ProviderJenkins:
 		server, err := service.jenkins()
+		if err != nil {
+			return "", err
+		}
+		return server.account()
+	case ProviderSonar:
+		server, err := service.sonar()
 		if err != nil {
 			return "", err
 		}
@@ -266,6 +304,15 @@ func (service *Service) Review(request ReviewRequest) (Review, error) {
 			problem(err)
 			if build != nil {
 				review.Builds = append(review.Builds, *build)
+			}
+		}
+	}
+	if projectKey := service.sonarProjectOf(request.ProjectID, request.WorktreePath); projectKey != "" {
+		if server, err := service.sonar(); err == nil {
+			gate, err := server.gate(sonarTarget{projectKey: projectKey, branch: request.Branch, pullRequest: openPullRequestNumber(review.PullRequest)})
+			problem(err)
+			if gate != nil {
+				review.Builds = append(review.Builds, *gate)
 			}
 		}
 	}
@@ -400,6 +447,18 @@ func (service *Service) jenkins() (jenkins, error) {
 		return jenkins{}, failures.New(failures.KindInvalidInput, "connect Jenkins in the settings")
 	}
 	return jenkins{client: service.client, siteURL: site, user: service.store.setting(jenkinsUserKey), token: token}, nil
+}
+
+func (service *Service) sonar() (sonar, error) {
+	token := service.store.secret(sonarTokenName)
+	if token == "" {
+		return sonar{}, failures.New(failures.KindInvalidInput, "connect Sonar in the settings")
+	}
+	site := service.store.setting(sonarSiteKey)
+	if site == "" {
+		site = sonarCloudSite
+	}
+	return sonar{client: service.client, siteURL: site, token: token}, nil
 }
 
 // readableMessage is the message of a failure, without its JSON envelope.

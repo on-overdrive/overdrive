@@ -393,12 +393,22 @@ func (notifier *Notifier) announceMerge(change domain.AutomergeChangedEvent) {
 	})
 }
 
+// sonarProvider names the quality gates of Sonar among the builds.
+const sonarProvider = "sonar"
+
 // buildResults says how a build ended, in a notification title.
 var buildResults = map[string]string{
 	"passing":  "Build passed",
 	"failing":  "Build failed",
 	"unstable": "Build unstable",
 	"aborted":  "Build aborted",
+}
+
+// gateResults says how a quality gate turned, in a notification title.
+var gateResults = map[string]string{
+	"passing":  "Quality gate passed",
+	"failing":  "Quality gate failed",
+	"unstable": "Quality gate passed with warnings",
 }
 
 // announceBuildFinished notifies a build of a task that ended, unless the
@@ -419,7 +429,7 @@ func (notifier *Notifier) announceBuildFinished(finished domain.BuildFinishedEve
 	if finished.Name != "" {
 		body = finished.Name + " · " + finished.Branch
 	}
-	title := buildTitle(finished.Status)
+	title := buildTitle(finished.Provider, finished.Status)
 	notifier.record(Entry{Kind: EntryKindBuild, Title: title, Body: body, TaskID: finished.TaskID, Read: lookingAtIt})
 	if native == nil || lookingAtIt {
 		return
@@ -432,7 +442,10 @@ func (notifier *Notifier) announceBuildFinished(finished domain.BuildFinishedEve
 	})
 }
 
-func buildTitle(status string) string {
+func buildTitle(provider string, status string) string {
+	if title, found := gateResults[status]; found && provider == sonarProvider {
+		return title
+	}
 	if title, found := buildResults[status]; found {
 		return title
 	}
