@@ -955,6 +955,9 @@ export const FRENCH: Record<string, string> = {
     "L'agent avec lequel démarrent les nouvelles tâches. Overdrive trouve les agents installés sur cet ordinateur.",
   'No agent is installed yet: install Claude Code, Codex or OpenCode, then come back.':
     "Aucun agent n'est encore installé : installez Claude Code, Codex ou OpenCode, puis revenez.",
+  Issues: 'Tickets',
+  'Connect Jira or Linear to start tasks from your issues and bring their details to the agent. You can do it later in the settings.':
+    'Connectez Jira ou Linear pour démarrer des tâches depuis vos tickets et transmettre leurs détails à l’agent. Vous pourrez le faire plus tard dans les réglages.',
   'Connect GitHub, GitLab or Gitea to follow your pull requests, review them with an agent and babysit them. You can do it later in the settings.':
     'Connectez GitHub, GitLab ou Gitea pour suivre vos pull requests, les faire revoir par un agent et les surveiller. Vous pourrez le faire plus tard dans les réglages.',
   'Overdrive looked for the folders where Claude Code, Codex and OpenCode already worked. Tick the ones to add as projects.':

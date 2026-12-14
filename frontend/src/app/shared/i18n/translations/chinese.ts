@@ -844,6 +844,9 @@ export const CHINESE: Record<string, string> = {
     '新任务启动时使用的智能体。Overdrive 会找到这台电脑上已安装的智能体。',
   'No agent is installed yet: install Claude Code, Codex or OpenCode, then come back.':
     '尚未安装任何智能体：请安装 Claude Code、Codex 或 OpenCode，然后再回来。',
+  Issues: '问题',
+  'Connect Jira or Linear to start tasks from your issues and bring their details to the agent. You can do it later in the settings.':
+    '连接 Jira 或 Linear，以便从问题开始任务，并将其详情带给智能体。你也可以稍后在设置中完成。',
   'Connect GitHub, GitLab or Gitea to follow your pull requests, review them with an agent and babysit them. You can do it later in the settings.':
     '连接 GitHub、GitLab 或 Gitea，以跟踪你的拉取请求、让智能体审查并照看它们。你也可以稍后在设置中完成。',
   'Overdrive looked for the folders where Claude Code, Codex and OpenCode already worked. Tick the ones to add as projects.':

@@ -9,7 +9,8 @@ import {
 
 const API_TOKENS_PAGE = 'https://id.atlassian.com/manage-profile/security/api-tokens';
 
-const JIRA_FIELDS: ConnectionFields = {
+/** What Jira is, and what its connection asks for. */
+export const JIRA_FIELDS: ConnectionFields = {
   icon: 'kanban',
   title: 'Jira',
   summary: 'Start a task from an issue key or link',

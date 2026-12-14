@@ -70,15 +70,10 @@
         </section>
       }
       @case ('sourceControl') {
-        <section>
-          <p class="lead">
-            {{
-              'Connect GitHub, GitLab or Gitea to follow your pull requests, review them with an agent and babysit them. You can do it later in the settings.'
-                | t
-            }}
-          </p>
-          <app-git-server-settings [connectionsOnly]="true" />
-        </section>
+        <app-onboarding-source-control [(chosen)]="gitServer" />
+      }
+      @case ('issues') {
+        <app-onboarding-issue-tracker [(chosen)]="issueTracker" />
       }
     }
   </div>

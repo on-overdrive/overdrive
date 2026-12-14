@@ -857,6 +857,9 @@ export const ARABIC: Record<string, string> = {
     'الوكيل الذي تبدأ به المهام الجديدة. يعثر Overdrive على الوكلاء المثبّتين على هذا الحاسوب.',
   'No agent is installed yet: install Claude Code, Codex or OpenCode, then come back.':
     'لا يوجد وكيل مثبّت بعد: ثبّت Claude Code أو Codex أو OpenCode، ثم عُد.',
+  Issues: 'التذاكر',
+  'Connect Jira or Linear to start tasks from your issues and bring their details to the agent. You can do it later in the settings.':
+    'اربط Jira أو Linear لبدء المهام من تذاكرك ونقل تفاصيلها إلى الوكيل. يمكنك فعل ذلك لاحقًا في الإعدادات.',
   'Connect GitHub, GitLab or Gitea to follow your pull requests, review them with an agent and babysit them. You can do it later in the settings.':
     'اربط GitHub أو GitLab أو Gitea لمتابعة طلبات السحب، ومراجعتها بوكيل، ورعايتها. يمكنك فعل ذلك لاحقًا في الإعدادات.',
   'Overdrive looked for the folders where Claude Code, Codex and OpenCode already worked. Tick the ones to add as projects.':

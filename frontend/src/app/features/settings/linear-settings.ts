@@ -9,7 +9,8 @@ import {
 
 const API_KEYS_PAGE = 'https://linear.app/settings/account/security';
 
-const LINEAR_FIELDS: ConnectionFields = {
+/** What Linear is, and what its connection asks for. */
+export const LINEAR_FIELDS: ConnectionFields = {
   icon: 'kanban',
   title: 'Linear',
   summary: 'Start a task from an issue identifier or link',
