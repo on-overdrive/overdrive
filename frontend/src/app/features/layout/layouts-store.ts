@@ -111,7 +111,10 @@ export class LayoutsStore {
     if (layout) {
       const next = { ...layout, activeTabId: tabId };
       this.setLayout(taskId, next);
-      this.focus(taskId, this.fullScreenPane(taskId) || (activePanes(next)[0]?.paneId ?? ''));
+      const firstPaneId = activePanes(next)[0]?.paneId;
+      if (firstPaneId) {
+        this.focus(taskId, this.fullScreenPane(taskId) || firstPaneId);
+      }
     }
   }
 
