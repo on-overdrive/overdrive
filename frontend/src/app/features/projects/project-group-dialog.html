@@ -7,8 +7,10 @@
     <span class="field-label">{{ 'Name' | t }}</span>
     <input
       class="text-input"
+      autofocus
       [value]="name()"
       (input)="name.set($any($event.target).value); failure.set('')"
+      (keydown.enter)="saving() || !name().trim() || save()"
     />
     @if (failure()) {
       <span class="error" role="alert">{{ failure() }}</span>

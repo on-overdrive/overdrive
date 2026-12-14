@@ -4,13 +4,14 @@ import { ProjectsStore } from '@core/workspace/projects-store';
 import { SelectionStore } from '@core/workspace/selection-store';
 import { defaultAvatarColor } from '@shared/avatar-colors';
 import { ColorSwatches } from '@shared/color-swatches';
+import { Autofocus } from '@shared/autofocus';
 import { DialogFrame } from '@shared/dialog-frame';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 /** Creates a project group, or changes the name and the color of one. */
 @Component({
   selector: 'app-project-group-dialog',
-  imports: [TranslatePipe, ColorSwatches, DialogFrame],
+  imports: [TranslatePipe, ColorSwatches, DialogFrame, Autofocus],
   templateUrl: './project-group-dialog.html',
   styleUrl: './project-group-dialog.css',
 })
