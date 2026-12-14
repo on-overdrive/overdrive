@@ -1,6 +1,7 @@
 import { Injectable, signal, type WritableSignal } from '@angular/core';
 import { Read, Write } from '@backend/features/files/service';
 import { readFailure } from '@core/runtime/failure';
+import { withLineFeeds } from './line-endings';
 
 interface FileEntry {
   text: WritableSignal<string>;
@@ -15,10 +16,6 @@ export class FileEditorStore {
 
   text(taskId: string, filePath: string): string | undefined {
     return this.entries().get(keyOf(taskId, filePath))?.text();
-  }
-
-  savedText(taskId: string, filePath: string): string | undefined {
-    return this.entries().get(keyOf(taskId, filePath))?.savedText();
   }
 
   version(taskId: string, filePath: string): string | undefined {
@@ -36,9 +33,10 @@ export class FileEditorStore {
       return;
     }
     const content = await Read(taskId, filePath);
+    const text = withLineFeeds(content.text);
     const entry: FileEntry = {
-      text: signal(content.text),
-      savedText: signal(content.text),
+      text: signal(text),
+      savedText: signal(text),
       version: signal(content.version),
     };
     this.entries.update((entries) => new Map(entries).set(keyOf(taskId, filePath), entry));
@@ -51,8 +49,9 @@ export class FileEditorStore {
     if (onlyIfClean && this.isDirty(taskId, filePath)) {
       return false;
     }
-    entry?.text.set(content.text);
-    entry?.savedText.set(content.text);
+    const text = withLineFeeds(content.text);
+    entry?.text.set(text);
+    entry?.savedText.set(text);
     entry?.version.set(content.version);
     return true;
   }

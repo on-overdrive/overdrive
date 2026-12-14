@@ -10,7 +10,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { splitAtMatch } from './search-highlight';
 
 /** Milliseconds after the last keystroke before the search starts. */
-const SEARCH_DELAY = 250;
+const SEARCH_DELAY_MILLISECONDS = 250;
 
 /** Searches the text of the files of the workspace and opens a match in the editor. */
 @Component({
@@ -179,6 +179,8 @@ export class ProjectSearchPanel {
   protected readonly split = splitAtMatch;
   /** Counts the searches started, so that a slow answer never replaces a newer one. */
   private requestCounter = 0;
+  /** The running search, cancelled when a newer one starts. */
+  private running: ReturnType<typeof Search> | undefined;
 
   constructor() {
     effect(() => {
@@ -199,7 +201,7 @@ export class ProjectSearchPanel {
       };
       const timer = setTimeout(
         () => untracked(() => void this.search(taskId, query)),
-        SEARCH_DELAY,
+        SEARCH_DELAY_MILLISECONDS,
       );
       onCleanup(() => clearTimeout(timer));
     });
@@ -221,12 +223,14 @@ export class ProjectSearchPanel {
 
   private async search(taskId: string | undefined, query: Parameters<typeof Search>[1]) {
     const request = ++this.requestCounter;
+    this.running?.cancel();
     if (!taskId || query.text === '') {
       this.show(request, { files: [], truncated: false }, false, '');
       return;
     }
     try {
-      this.show(request, await Search(taskId, query), false, '');
+      this.running = Search(taskId, query);
+      this.show(request, await this.running, false, '');
     } catch (error) {
       const { kind, message } = readFailure(error);
       const invalid = kind === 'invalidInput';

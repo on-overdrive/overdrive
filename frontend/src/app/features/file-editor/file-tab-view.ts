@@ -7,6 +7,7 @@ import {
   inject,
   input,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import type { Task } from '@backend/domain';
@@ -100,10 +101,12 @@ export class FileTabView {
     afterNextRender(() => void this.open(destroyRef));
     effect(() => {
       const revealed = this.layouts.revealedLine();
+      const editor = this.editor();
       const isForThisFile =
         revealed?.taskId === this.task().id && revealed.filePath === this.filePath();
-      if (revealed && isForThisFile) {
-        this.editor()?.scrollToLine(revealed.line);
+      if (revealed && editor && isForThisFile) {
+        editor.scrollToLine(revealed.line);
+        untracked(() => this.layouts.revealedLine.set(undefined));
       }
     });
     destroyRef.onDestroy(() => this.editor()?.destroy());

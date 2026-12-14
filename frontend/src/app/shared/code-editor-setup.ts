@@ -122,7 +122,11 @@ export function mountEditor(parent: HTMLElement, options: EditorOptions): Mounte
   return {
     setValue(value) {
       if (view.state.doc.toString() !== value) {
-        view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: value } });
+        const head = Math.min(view.state.selection.main.head, value.length);
+        view.dispatch({
+          changes: { from: 0, to: view.state.doc.length, insert: value },
+          selection: { anchor: head },
+        });
       }
     },
     setLanguage(language) {
