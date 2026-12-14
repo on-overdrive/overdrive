@@ -3,6 +3,7 @@ package files
 import (
 	"bufio"
 	"context"
+	"errors"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -71,6 +72,9 @@ func (service *Service) Search(ctx context.Context, taskID string, query Query) 
 		err = searchGit(ctx, runner, folder, collector)
 	} else {
 		err = searchFolder(ctx, folder, collector)
+	}
+	if errors.Is(ctx.Err(), context.DeadlineExceeded) {
+		collector.result.Truncated = true
 	}
 	return collector.result, err
 }

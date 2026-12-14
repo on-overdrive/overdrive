@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/overdrive-app/overdrive/src/shared/failures"
 	"github.com/overdrive-app/overdrive/src/shared/gittest"
@@ -153,6 +154,34 @@ func TestSearchStopsWhenItsContextIsCancelled(t *testing.T) {
 
 	if len(result.Files) != 0 {
 		t.Fatalf("files = %v", result.Files)
+	}
+}
+
+func TestSearchTruncatesWhenItsDeadlineHasPassed(t *testing.T) {
+	folder := gittest.NewRepository(t)
+	gittest.WriteFile(t, folder, "a.txt", "match\n")
+	ctx, cancel := context.WithDeadline(context.Background(), time.Now().Add(-time.Second))
+	defer cancel()
+
+	result, _ := serviceOver(folder).Search(ctx, "task", Query{Text: "match"})
+
+	if !result.Truncated {
+		t.Fatal("a search stopped by its deadline must be truncated")
+	}
+}
+
+func TestSearchIgnoresTheCarriageReturnOfWindowsLines(t *testing.T) {
+	folder := gittest.NewRepository(t)
+	gittest.WriteFile(t, folder, "windows.txt", "first foo\r\nsecond\r\n")
+
+	result, err := serviceOver(folder).Search(context.Background(), "task", Query{Text: "foo$", RegularExpression: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	lines := result.Files[0].Lines
+	if len(lines) != 1 || lines[0].Text != "first foo" {
+		t.Fatalf("lines = %v", lines)
 	}
 }
 
