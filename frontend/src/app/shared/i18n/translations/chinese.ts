@@ -1528,4 +1528,10 @@ export const CHINESE: Record<string, string> = {
   'New group': '新建分组',
   'New group…': '新建分组…',
   'Remove from the group': '从分组中移除',
+  'The file changed on disk': '文件在磁盘上已更改',
+  'The file was deleted': '文件已被删除',
+  Reload: '重新加载',
+  'Keep mine': '保留我的版本',
+  'Close without saving?': '不保存就关闭？',
+  'Your changes to this file will be lost.': '您对此文件的更改将丢失。',
 };

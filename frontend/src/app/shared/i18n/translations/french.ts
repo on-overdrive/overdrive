@@ -1710,4 +1710,10 @@ export const FRENCH: Record<string, string> = {
   'New group': 'Nouveau groupe',
   'New group…': 'Nouveau groupe…',
   'Remove from the group': 'Retirer du groupe',
+  'The file changed on disk': 'Le fichier a changé sur le disque',
+  'The file was deleted': 'Le fichier a été supprimé',
+  Reload: 'Recharger',
+  'Keep mine': 'Garder ma version',
+  'Close without saving?': 'Fermer sans enregistrer ?',
+  'Your changes to this file will be lost.': 'Vos modifications de ce fichier seront perdues.',
 };

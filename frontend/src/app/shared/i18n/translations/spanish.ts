@@ -1590,4 +1590,10 @@ export const SPANISH: Record<string, string> = {
   'New group': 'Nuevo grupo',
   'New group…': 'Nuevo grupo…',
   'Remove from the group': 'Quitar del grupo',
+  'The file changed on disk': 'El archivo cambió en el disco',
+  'The file was deleted': 'El archivo fue eliminado',
+  Reload: 'Recargar',
+  'Keep mine': 'Conservar la mía',
+  'Close without saving?': '¿Cerrar sin guardar?',
+  'Your changes to this file will be lost.': 'Se perderán sus cambios en este archivo.',
 };

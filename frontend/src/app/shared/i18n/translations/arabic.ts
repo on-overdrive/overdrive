@@ -1554,4 +1554,10 @@ export const ARABIC: Record<string, string> = {
   'New group': 'مجموعة جديدة',
   'New group…': 'مجموعة جديدة…',
   'Remove from the group': 'إزالة من المجموعة',
+  'The file changed on disk': 'تغيّر الملف على القرص',
+  'The file was deleted': 'تم حذف الملف',
+  Reload: 'إعادة التحميل',
+  'Keep mine': 'الاحتفاظ بنسختي',
+  'Close without saving?': 'الإغلاق دون حفظ؟',
+  'Your changes to this file will be lost.': 'ستفقد تغييراتك على هذا الملف.',
 };
