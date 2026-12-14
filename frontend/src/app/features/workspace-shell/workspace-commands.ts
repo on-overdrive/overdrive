@@ -161,6 +161,15 @@ export class WorkspaceCommands {
         run: () => this.panels.toggleBoard(),
       },
       {
+        identifier: 'pullRequests.refresh',
+        title: 'Read the pull requests again',
+        group: 'General',
+        icon: 'refresh',
+        shortcut: 'F5',
+        available: () => this.panels.boardOpen() && this.pullRequests.connected(),
+        run: () => void this.pullRequests.load(),
+      },
+      {
         identifier: 'review.open',
         title: 'Review the changes of the task',
         group: 'Tasks',
