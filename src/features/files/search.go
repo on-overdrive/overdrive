@@ -19,6 +19,8 @@ const (
 	maximumLines = 1000
 	maximumFiles = 200
 	searchLimit  = 30 * time.Second
+	// matchContext is how many characters of a long line are kept around its match.
+	matchContext = 200
 )
 
 // Query is what to look for in the files of a workspace.
@@ -52,7 +54,7 @@ type LineMatch struct {
 
 // Search finds the lines matching the query in the files of a task's workspace:
 // those git knows, ignored ones left out, or every text file outside git.
-func (service *Service) Search(taskID string, query Query) (SearchResult, error) {
+func (service *Service) Search(ctx context.Context, taskID string, query Query) (SearchResult, error) {
 	folder, err := service.worktree(taskID)
 	if err != nil {
 		return SearchResult{}, err
@@ -62,13 +64,13 @@ func (service *Service) Search(taskID string, query Query) (SearchResult, error)
 		return SearchResult{}, err
 	}
 	collector := &collector{pattern: pattern, result: SearchResult{Files: []FileMatches{}}}
-	ctx, cancel := context.WithTimeout(context.Background(), searchLimit)
+	ctx, cancel := context.WithTimeout(ctx, searchLimit)
 	defer cancel()
 	runner := gitcommand.NewRunner(folder)
 	if _, err := runner.Run(ctx, "rev-parse", "--is-inside-work-tree"); err == nil {
 		err = searchGit(ctx, runner, folder, collector)
 	} else {
-		err = searchFolder(folder, collector)
+		err = searchFolder(ctx, folder, collector)
 	}
 	return collector.result, err
 }
@@ -98,17 +100,17 @@ func searchGit(ctx context.Context, runner *gitcommand.Runner, folder string, co
 	paths := strings.Split(output, "\x00")
 	sort.Strings(paths)
 	for _, path := range paths {
-		if collector.result.Truncated {
+		if collector.result.Truncated || ctx.Err() != nil {
 			break
 		}
 		if path != "" {
-			scanFile(filepath.Join(folder, filepath.FromSlash(path)), path, collector)
+			scanFile(ctx, filepath.Join(folder, filepath.FromSlash(path)), path, collector)
 		}
 	}
 	return nil
 }
 
-func searchFolder(folder string, collector *collector) error {
+func searchFolder(ctx context.Context, folder string, collector *collector) error {
 	return filepath.WalkDir(folder, func(path string, entry fs.DirEntry, err error) error {
 		if err != nil {
 			return nil
@@ -119,18 +121,18 @@ func searchFolder(folder string, collector *collector) error {
 			}
 			return nil
 		}
-		if collector.result.Truncated {
+		if collector.result.Truncated || ctx.Err() != nil {
 			return filepath.SkipAll
 		}
 		relative, err := filepath.Rel(folder, path)
 		if err == nil {
-			scanFile(path, filepath.ToSlash(relative), collector)
+			scanFile(ctx, path, filepath.ToSlash(relative), collector)
 		}
 		return nil
 	})
 }
 
-func scanFile(path string, relative string, collector *collector) {
+func scanFile(ctx context.Context, path string, relative string, collector *collector) {
 	information, err := os.Lstat(path)
 	if err != nil || !information.Mode().IsRegular() || information.Size() > maximumFileSize {
 		return
@@ -148,10 +150,13 @@ func scanFile(path string, relative string, collector *collector) {
 	if _, err := file.Seek(0, 0); err != nil {
 		return
 	}
-	scanner := bufio.NewScanner(file)
-	scanner.Buffer(make([]byte, 0, 64*1024), 1024*1024)
-	for number := 1; scanner.Scan(); number++ {
-		if !collector.add(relative, number, scanner.Text()) {
+	reader := bufio.NewReader(file)
+	for number := 1; ctx.Err() == nil; number++ {
+		line, err := reader.ReadString('\n')
+		if line != "" && !collector.add(relative, number, strings.TrimSuffix(line, "\n")) {
+			return
+		}
+		if err != nil {
 			return
 		}
 	}
@@ -184,9 +189,13 @@ func (collector *collector) add(path string, number int, text string) bool {
 		return false
 	}
 	current := &files[len(files)-1]
+	runes := []rune(text)
 	start := len([]rune(text[:bounds[0]]))
 	end := start + len([]rune(text[bounds[0]:bounds[1]]))
-	current.Lines = append(current.Lines, LineMatch{Number: number, Text: text, Start: start, End: end})
+	windowStart := max(0, start-matchContext)
+	windowEnd := min(len(runes), end+matchContext)
+	shown := string(runes[windowStart:windowEnd])
+	current.Lines = append(current.Lines, LineMatch{Number: number, Text: shown, Start: start - windowStart, End: end - windowStart})
 	collector.result.Files = files
 	collector.lines++
 	return true

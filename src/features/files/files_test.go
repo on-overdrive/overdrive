@@ -1,6 +1,7 @@
 package files
 
 import (
+	"context"
 	"os"
 	"path/filepath"
 	"strings"
@@ -41,7 +42,7 @@ func matchedPaths(result SearchResult) []string {
 func TestSearchFindsTheLinesOfEveryFileInAGitRepository(t *testing.T) {
 	service := serviceOver(repositoryWithSources(t))
 
-	result, err := service.Search("task", Query{Text: "hello"})
+	result, err := service.Search(context.Background(), "task", Query{Text: "hello"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -60,7 +61,7 @@ func TestSearchIncludesUntrackedFiles(t *testing.T) {
 	folder := repositoryWithSources(t)
 	gittest.WriteFile(t, folder, "new.txt", "hello again\n")
 
-	result, err := serviceOver(folder).Search("task", Query{Text: "hello"})
+	result, err := serviceOver(folder).Search(context.Background(), "task", Query{Text: "hello"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -73,7 +74,7 @@ func TestSearchIncludesUntrackedFiles(t *testing.T) {
 func TestSearchRespectsCaseSensitivity(t *testing.T) {
 	service := serviceOver(repositoryWithSources(t))
 
-	result, err := service.Search("task", Query{Text: "Hello", CaseSensitive: true})
+	result, err := service.Search(context.Background(), "task", Query{Text: "Hello", CaseSensitive: true})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -88,7 +89,7 @@ func TestSearchWalksAFolderOutsideGit(t *testing.T) {
 	gittest.WriteFile(t, folder, "notes.txt", "hello there\n")
 	gittest.WriteFile(t, folder, "image.bin", "hello\x00binary")
 
-	result, err := serviceOver(folder).Search("task", Query{Text: "hello"})
+	result, err := serviceOver(folder).Search(context.Background(), "task", Query{Text: "hello"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -101,7 +102,7 @@ func TestSearchWalksAFolderOutsideGit(t *testing.T) {
 func TestSearchReportsAnInvalidRegularExpression(t *testing.T) {
 	service := serviceOver(repositoryWithSources(t))
 
-	_, err := service.Search("task", Query{Text: "foo(", RegularExpression: true})
+	_, err := service.Search(context.Background(), "task", Query{Text: "foo(", RegularExpression: true})
 
 	if !failures.Is(err, failures.KindInvalidInput) {
 		t.Fatalf("err = %v", err)
@@ -112,13 +113,46 @@ func TestSearchStopsAtTheCap(t *testing.T) {
 	folder := gittest.NewRepository(t)
 	gittest.WriteFile(t, folder, "many.txt", strings.Repeat("match\n", 1001))
 
-	result, err := serviceOver(folder).Search("task", Query{Text: "match"})
+	result, err := serviceOver(folder).Search(context.Background(), "task", Query{Text: "match"})
 	if err != nil {
 		t.Fatal(err)
 	}
 
 	if len(result.Files[0].Lines) != 1000 || !result.Truncated {
 		t.Fatalf("lines = %d, truncated = %v", len(result.Files[0].Lines), result.Truncated)
+	}
+}
+
+func TestSearchKeepsAWindowAroundAMatchInALongLine(t *testing.T) {
+	folder := gittest.NewRepository(t)
+	longLine := strings.Repeat("a", 1_500_000) + "needle" + strings.Repeat("b", 1_000)
+	gittest.WriteFile(t, folder, "long.txt", longLine+"\nneedle again\n")
+
+	result, err := serviceOver(folder).Search(context.Background(), "task", Query{Text: "needle"})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	lines := result.Files[0].Lines
+	first := lines[0]
+	if len(lines) != 2 || len(first.Text) != 2*matchContext+len("needle") {
+		t.Fatalf("lines = %d, text length = %d", len(lines), len(first.Text))
+	}
+	if first.Text[first.Start:first.End] != "needle" {
+		t.Fatalf("match = %q", first.Text[first.Start:first.End])
+	}
+}
+
+func TestSearchStopsWhenItsContextIsCancelled(t *testing.T) {
+	folder := gittest.NewRepository(t)
+	gittest.WriteFile(t, folder, "a.txt", "match\n")
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+
+	result, _ := serviceOver(folder).Search(ctx, "task", Query{Text: "match"})
+
+	if len(result.Files) != 0 {
+		t.Fatalf("files = %v", result.Files)
 	}
 }
 
@@ -222,7 +256,7 @@ func TestSearchMatchesARegularExpressionInAGitRepository(t *testing.T) {
 	folder := gittest.NewRepository(t)
 	gittest.WriteFile(t, folder, "numbers.txt", "no digits\nversion 2024\n")
 
-	result, err := serviceOver(folder).Search("task", Query{Text: `\d+`, RegularExpression: true})
+	result, err := serviceOver(folder).Search(context.Background(), "task", Query{Text: `\d+`, RegularExpression: true})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -242,7 +276,7 @@ func TestSearchSkipsSymbolicLinks(t *testing.T) {
 		t.Skip("symbolic links unavailable")
 	}
 
-	result, err := serviceOver(folder).Search("task", Query{Text: "hello"})
+	result, err := serviceOver(folder).Search(context.Background(), "task", Query{Text: "hello"})
 	if err != nil {
 		t.Fatal(err)
 	}
