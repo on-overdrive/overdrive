@@ -8,6 +8,7 @@ import (
 
 	"github.com/overdrive-app/overdrive/src/domain"
 	"github.com/overdrive-app/overdrive/src/shared/failures"
+	"github.com/overdrive-app/overdrive/src/shared/pathidentity"
 )
 
 // Repository stores the registered projects.
@@ -49,14 +50,29 @@ func (repository *Repository) Find(projectID string) (domain.Project, error) {
 	return project, err
 }
 
-// FindByPath returns the project registered at the path, if any.
+// FindByPath returns the project registered at the path, if any, however the
+// path is written: Windows ignores its case. The exact path comes first, for
+// users who registered a folder twice.
 func (repository *Repository) FindByPath(path string) (domain.Project, bool, error) {
 	row := repository.database.QueryRow(`SELECT id, name, path, base_branch, git_repository, position, pinned, hidden, avatar_color, avatar_letter, created_at FROM projects WHERE path = ?`, path)
 	project, err := scanProject(row)
 	if errors.Is(err, sql.ErrNoRows) {
-		return domain.Project{}, false, nil
+		return repository.findBySamePath(path)
 	}
 	return project, err == nil, err
+}
+
+func (repository *Repository) findBySamePath(path string) (domain.Project, bool, error) {
+	projects, err := repository.List()
+	if err != nil {
+		return domain.Project{}, false, err
+	}
+	for _, project := range projects {
+		if pathidentity.Same(project.Path, path) {
+			return project, true, nil
+		}
+	}
+	return domain.Project{}, false, nil
 }
 
 // Save inserts or updates a project.

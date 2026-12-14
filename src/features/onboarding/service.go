@@ -7,6 +7,8 @@ import (
 	"sort"
 	"strconv"
 	"sync"
+
+	"github.com/overdrive-app/overdrive/src/shared/pathidentity"
 )
 
 const completedKey = "onboarding.completed"
@@ -24,7 +26,8 @@ type Service struct {
 	places   Places
 
 	mutex sync.Mutex
-	// found are the sessions of the latest discovery, by repository.
+	// found are the sessions of the latest discovery, by the key of the
+	// path of their repository.
 	found map[string][]FoundSession
 }
 
@@ -54,7 +57,7 @@ func (service *Service) Discover() ([]Candidate, error) {
 	}
 	known := map[string]bool{}
 	for _, path := range paths {
-		known[filepath.Clean(path)] = true
+		known[pathidentity.Key(path)] = true
 	}
 	sessions := []FoundSession{}
 	for _, source := range service.sources {
@@ -83,7 +86,7 @@ func (service *Service) Import(request ImportRequest) (ImportResult, error) {
 		return result, nil
 	}
 	service.mutex.Lock()
-	found := service.found[filepath.Clean(request.Path)]
+	found := service.found[pathidentity.Key(request.Path)]
 	service.mutex.Unlock()
 
 	resumable := []FoundSession{}
