@@ -90,6 +90,9 @@ export class FileTabView {
   /** Why the file cannot be shown, such as a binary file or one above 5 MB. */
   protected readonly refusal = signal<string | undefined>(undefined);
   /** What the user must decide about the file on disk, if anything. */
+  private bannerDiskVersion = '';
+  private checking = false;
+  private saving = false;
   protected readonly banner = signal<'changed' | 'deleted' | undefined>(undefined);
 
   constructor() {
@@ -111,11 +114,18 @@ export class FileTabView {
       return;
     }
     event.preventDefault();
+    this.saving = true;
     try {
       const outcome = await this.store.save(this.task().id, this.filePath());
-      this.banner.set(outcome === 'conflict' ? 'changed' : undefined);
+      if (outcome === 'conflict') {
+        this.raiseChangedBanner(await Version(this.task().id, this.filePath()));
+      } else {
+        this.banner.set(undefined);
+      }
     } catch (error) {
       this.toasts.showFailure(error);
+    } finally {
+      this.saving = false;
     }
   }
 
@@ -124,12 +134,9 @@ export class FileTabView {
     this.showStoredText();
   }
 
-  protected async keepMine(): Promise<void> {
-    this.store.adoptVersion(
-      this.task().id,
-      this.filePath(),
-      await Version(this.task().id, this.filePath()),
-    );
+  /** Adopts the version the banner was raised for: a later change on disk conflicts again. */
+  protected keepMine(): void {
+    this.store.adoptVersion(this.task().id, this.filePath(), this.bannerDiskVersion);
     this.banner.set(undefined);
   }
 
@@ -138,20 +145,45 @@ export class FileTabView {
     this.banner.set(undefined);
   }
 
-  /** Compares the version on disk with the one read, and reacts. */
+  private raiseChangedBanner(diskVersion: string): void {
+    this.bannerDiskVersion = diskVersion;
+    this.banner.set('changed');
+  }
+
+  /** Compares the version on disk with the one read, and reacts; one check at a time. */
   private async checkDisk(): Promise<void> {
+    if (this.checking) {
+      return;
+    }
+    this.checking = true;
+    try {
+      await this.reactToDisk();
+    } finally {
+      this.checking = false;
+    }
+  }
+
+  private async reactToDisk(): Promise<void> {
     const taskId = this.task().id;
     const filePath = this.filePath();
+    const diskVersion = await Version(taskId, filePath);
+    if (this.saving) {
+      return;
+    }
     const state = {
       version: this.store.version(taskId, filePath) ?? '',
       dirty: this.store.isDirty(taskId, filePath),
     };
-    const diskVersion = await Version(taskId, filePath);
     const reaction = reactionToDiskVersion(state, diskVersion);
     if (reaction === 'reload') {
-      await this.reload();
+      const reloaded = await this.store.reload(taskId, filePath, true);
+      if (reloaded) {
+        this.showStoredText();
+      } else {
+        this.raiseChangedBanner(diskVersion);
+      }
     } else if (reaction === 'changedBanner') {
-      this.banner.set('changed');
+      this.raiseChangedBanner(diskVersion);
     } else if (reaction === 'deletedBanner') {
       this.store.adoptVersion(taskId, filePath, '');
       this.banner.set('deleted');

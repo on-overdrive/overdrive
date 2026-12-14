@@ -44,13 +44,17 @@ export class FileEditorStore {
     this.entries.update((entries) => new Map(entries).set(keyOf(taskId, filePath), entry));
   }
 
-  /** Reads the file again and drops the edits. */
-  async reload(taskId: string, filePath: string): Promise<void> {
+  /** Reads the file again and drops the edits, or keeps them when `onlyIfClean` and the user typed meanwhile. */
+  async reload(taskId: string, filePath: string, onlyIfClean = false): Promise<boolean> {
     const content = await Read(taskId, filePath);
     const entry = this.entries().get(keyOf(taskId, filePath));
+    if (onlyIfClean && this.isDirty(taskId, filePath)) {
+      return false;
+    }
     entry?.text.set(content.text);
     entry?.savedText.set(content.text);
     entry?.version.set(content.version);
+    return true;
   }
 
   /** Takes the version found on disk, so the next save overwrites it (or recreates a deleted file). */
