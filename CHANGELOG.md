@@ -63,6 +63,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   which and offers to try again.
 - On Windows, stopping a process that takes an administrator failed with an
   unreadable message: the listening ports now offer to stop it as one.
+- The chat stayed empty when another Overdrive, such as a development build, had
+  started the same agent since: it now follows the agent running in its terminal.
 - The window could not be moved while a dialog was open, such as the setup of
   the first launch.
 - On Windows, the setup offered a folder again, and added it twice, when its path

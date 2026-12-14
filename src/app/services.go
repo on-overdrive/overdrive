@@ -326,7 +326,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		Bots:      botService,
 		Dictation: dictation.NewService(paths.DictationModelsDirectory(), bus),
 		Conversations: conversations.NewService(
-			conversationSessions{repository: sessionRepository},
+			conversationSessions{repository: sessionRepository, running: orchestrator},
 			agentLauncher{registry: agentRegistry},
 			terminalManager,
 			conversationWorktrees{repository: taskRepository},
