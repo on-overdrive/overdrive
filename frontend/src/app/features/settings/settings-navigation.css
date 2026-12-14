@@ -60,12 +60,6 @@ button[aria-current='page'] app-icon {
   color: var(--color-accent);
 }
 
-.leave {
-  justify-content: space-between;
-  margin-top: auto;
-  color: var(--color-text-subtle);
-}
-
 .search {
   position: relative;
   display: flex;
@@ -153,8 +147,7 @@ button[aria-current='page'] app-icon {
   }
 
   h1,
-  .group-label,
-  .leave {
+  .group-label {
     display: none;
   }
 

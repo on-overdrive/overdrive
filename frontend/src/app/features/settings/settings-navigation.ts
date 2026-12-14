@@ -13,7 +13,6 @@ import { Icon } from '@shared/icon';
 import { IconButton } from '@shared/icon-button';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
-import { KeyboardHint } from '@shared/keyboard-hint';
 import { searchSettings, type SettingsMatch } from './settings-search';
 import { SETTINGS_GROUPS, type SettingsSection } from './settings-sections';
 
@@ -23,7 +22,7 @@ import { SETTINGS_GROUPS, type SettingsSection } from './settings-sections';
  */
 @Component({
   selector: 'app-settings-navigation',
-  imports: [Icon, IconButton, KeyboardHint, TranslatePipe],
+  imports: [Icon, IconButton, TranslatePipe],
   host: {
     role: 'navigation',
     '[attr.aria-label]': "i18n.t('Settings sections')",
@@ -105,16 +104,12 @@ import { SETTINGS_GROUPS, type SettingsSection } from './settings-sections';
         </div>
       }
     }
-    <button type="button" class="leave" (click)="closed.emit()">
-      {{ 'Close' | t }} <app-keyboard-hint shortcut="Esc" />
-    </button>
   `,
   styleUrl: './settings-navigation.css',
 })
 export class SettingsNavigation {
   readonly current = input.required<SettingsSection>();
   readonly picked = output<SettingsMatch>();
-  readonly closed = output<void>();
 
   protected readonly i18n = inject(I18nStore);
   protected readonly groups = SETTINGS_GROUPS;

@@ -1,5 +1,5 @@
 <div class="page" role="dialog" aria-modal="true" [attr.aria-label]="'Settings' | t">
-  <app-settings-navigation [current]="current()" (picked)="open($event)" (closed)="close()" />
+  <app-settings-navigation [current]="current()" (picked)="open($event)" />
 
   <main>
     <div class="column" [class.wide]="section().wide">
