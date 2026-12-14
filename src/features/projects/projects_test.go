@@ -236,14 +236,21 @@ func TestDeletingAGroupUngroupsItsProjectsInPlace(t *testing.T) {
 	if err := service.Reorder([]string{group.ID, first.ID, second.ID, third.ID}); err != nil {
 		t.Fatal(err)
 	}
-	service.SetGroup(first.ID, group.ID)
-	service.SetGroup(second.ID, group.ID)
+	for _, member := range []string{first.ID, second.ID} {
+		grouped, err := service.SetGroup(member, group.ID)
+		if err != nil || grouped.GroupID != group.ID {
+			t.Fatalf("SetGroup() = %+v, %v, want the project in the group", grouped, err)
+		}
+	}
 
 	if err := service.DeleteGroup(group.ID); err != nil {
 		t.Fatal(err)
 	}
 	listed, _ := service.List()
 	expected := []string{first.ID, second.ID, third.ID}
+	if len(listed) != len(expected) {
+		t.Fatalf("List() returned %d projects, want %d", len(listed), len(expected))
+	}
 	for index, project := range listed {
 		if project.ID != expected[index] || project.GroupID != "" {
 			t.Fatalf("List() = %+v, want %v ungrouped", listed, expected)

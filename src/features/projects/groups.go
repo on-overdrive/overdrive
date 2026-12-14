@@ -158,7 +158,7 @@ func (service *Service) describeGroup(group *domain.ProjectGroup, name string, c
 		return err
 	}
 	if found && existing.ID != group.ID {
-		return failures.New(failures.KindConflict, "a group named "+name+" already exists")
+		return failures.New(failures.KindConflict, "a group named "+name+" exists already")
 	}
 	group.Name = name
 	group.Color = strings.ToLower(color)
