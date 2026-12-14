@@ -13,6 +13,7 @@ import { AgentsStore } from '@core/workspace/agents-store';
 import { LayoutDragStore } from '@features/layout/layout-drag-store';
 import { TabBarDrag } from './tab-bar-drag';
 import { LayoutsStore } from '@features/layout/layouts-store';
+import { FileEditorStore } from '@features/file-editor/file-editor-store';
 import { activeTab } from '@features/layout/tab-operations';
 import { TerminalStatesStore } from '@features/layout/terminal-states-store';
 import { ShellsStore } from '@features/terminal/shells-store';
@@ -51,6 +52,7 @@ export class WorkspaceTabs {
   private readonly actions = inject(WorkspaceActions);
   private readonly agents = inject(AgentsStore);
   private readonly shells = inject(ShellsStore);
+  private readonly fileEditor = inject(FileEditorStore);
 
   constructor() {
     void this.shells.load();
@@ -88,6 +90,10 @@ export class WorkspaceTabs {
     const agent = this.agentOf(tab);
     const detected = agent ? this.terminalStates.stateOf(agent.paneId ?? '').detectedProvider : '';
     return !hasAgentPane && detected ? this.agents.displayName(detected) : tab.title;
+  }
+
+  protected isUnsaved(tab: LayoutTab): boolean {
+    return !!tab.filePath && this.fileEditor.isDirty(this.task().id, tab.filePath);
   }
 
   protected statusOf(terminalId: string) {

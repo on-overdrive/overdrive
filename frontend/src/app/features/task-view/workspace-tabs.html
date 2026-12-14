@@ -25,6 +25,9 @@
         <app-icon name="terminal" [size]="14" />
       }
       <span class="title">{{ titleOf(tab) }}</span>
+      @if (isUnsaved(tab)) {
+        <span class="unsaved" aria-label="Unsaved changes"></span>
+      }
       @if (agentOf(tab); as agent) {
         <app-status-dot [status]="statusOf(agent.paneId ?? '')" />
       }

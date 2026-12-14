@@ -13,7 +13,7 @@ import { powerShell } from '@codemirror/legacy-modes/mode/powershell';
 import { python } from '@codemirror/legacy-modes/mode/python';
 import { shell } from '@codemirror/legacy-modes/mode/shell';
 import { highlightSelectionMatches, searchKeymap } from '@codemirror/search';
-import { Compartment, EditorState } from '@codemirror/state';
+import { Compartment, EditorState, type Extension } from '@codemirror/state';
 import {
   EditorView,
   drawSelection,
@@ -78,6 +78,9 @@ const EDITOR_THEME = EditorView.theme({
 export interface MountedEditor {
   setValue(value: string): void;
   setLanguage(language: string): void;
+  setLanguageExtension(extension: Extension): void;
+  /** Scrolls the line to the middle and selects it, so the match shows. */
+  scrollToLine(line: number): void;
   destroy(): void;
 }
 
@@ -124,6 +127,16 @@ export function mountEditor(parent: HTMLElement, options: EditorOptions): Mounte
     },
     setLanguage(language) {
       view.dispatch({ effects: languageCompartment.reconfigure(languageExtension(language)) });
+    },
+    setLanguageExtension(extension) {
+      view.dispatch({ effects: languageCompartment.reconfigure(extension) });
+    },
+    scrollToLine(line) {
+      const target = view.state.doc.line(Math.min(Math.max(line, 1), view.state.doc.lines));
+      view.dispatch({
+        selection: { anchor: target.from, head: target.to },
+        effects: EditorView.scrollIntoView(target.from, { y: 'center' }),
+      });
     },
     destroy() {
       view.destroy();
