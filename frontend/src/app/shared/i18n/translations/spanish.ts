@@ -716,6 +716,7 @@ export const SPANISH: Record<string, string> = {
   'Stop {name} as an administrator?': '¿Detener {name} como administrador?',
   'It runs with more rights than Overdrive, as a service or a program started as an administrator. Windows will ask you to allow it.':
     'Tiene más permisos que Overdrive, como un servicio o un programa iniciado como administrador. Windows te pedirá permiso.',
+  'Terminal as administrator': 'Terminal como administrador',
   'Stop this process': 'Detener este proceso',
   'Stop {name}?': '¿Detener {name}?',
   'Process {id} listens on port {port}. It stops at once, without saving anything.':

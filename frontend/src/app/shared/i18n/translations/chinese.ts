@@ -688,6 +688,7 @@ export const CHINESE: Record<string, string> = {
   'Stop {name} as an administrator?': '以管理员身份停止 {name}？',
   'It runs with more rights than Overdrive, as a service or a program started as an administrator. Windows will ask you to allow it.':
     '它的权限高于 Overdrive，例如服务或以管理员身份启动的程序。Windows 会请求你的许可。',
+  'Terminal as administrator': '以管理员身份打开终端',
   'Stop this process': '停止此进程',
   'Stop {name}?': '停止 {name}？',
   'Process {id} listens on port {port}. It stops at once, without saving anything.':

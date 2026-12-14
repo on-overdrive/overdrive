@@ -7,6 +7,7 @@ import {
   type Task,
 } from '@backend/domain';
 import { ContextMenuStore, type MenuItem } from '@core/dialogs/context-menu-store';
+import { onWindows } from '@core/runtime/desktop-host';
 import { AgentStatusesStore } from '@core/workspace/agent-statuses-store';
 import { AgentsStore } from '@core/workspace/agents-store';
 import { LayoutDragStore } from '@features/layout/layout-drag-store';
@@ -117,6 +118,7 @@ export class WorkspaceTabs {
         hint: '⌘T',
         run: () => void this.actions.newTerminal(this.task()),
       },
+      ...this.administratorItems(),
       ...this.shellItems(),
       {
         label: 'New agent',
@@ -125,6 +127,21 @@ export class WorkspaceTabs {
         run: () => this.actions.newAgent(this.task()),
       },
     ]);
+  }
+
+  /** Windows alone has terminals of an administrator. */
+  private administratorItems(): MenuItem[] {
+    const worktreePath = this.task().worktreePath;
+    if (!onWindows() || !worktreePath) {
+      return [];
+    }
+    return [
+      {
+        label: 'Terminal as administrator',
+        icon: 'terminal',
+        run: () => void this.shells.openAsAdministrator(worktreePath),
+      },
+    ];
   }
 
   /** A choice of shell, worth showing when more than one is installed. */

@@ -34,6 +34,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The setup of the first launch asks which server hosts your repositories
   before it shows how to connect it, and a new optional step connects Jira or
   Linear the same way.
+- On Windows, the menu of new tabs opens a terminal as an administrator in the
+  worktree, in a window of its own.
 - The connection to Gitea tells which permissions its token needs.
 - A new task on a Jira or Linear issue assigned to someone else says so, and asks
   before it creates the worktree.

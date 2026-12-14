@@ -793,6 +793,7 @@ export const FRENCH: Record<string, string> = {
   'Stop {name} as an administrator?': 'Arrêter {name} en administrateur ?',
   'It runs with more rights than Overdrive, as a service or a program started as an administrator. Windows will ask you to allow it.':
     'Il a plus de droits qu’Overdrive, comme un service ou un programme lancé en administrateur. Windows vous demandera votre accord.',
+  'Terminal as administrator': 'Terminal administrateur',
   'Stop this process': 'Arrêter ce processus',
   'Stop {name}?': 'Arrêter {name} ?',
   'Process {id} listens on port {port}. It stops at once, without saving anything.':
