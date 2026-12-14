@@ -1,12 +1,7 @@
 import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import { ProjectsStore } from '@core/workspace/projects-store';
 import { TasksStore } from '@core/workspace/tasks-store';
-import {
-  DEFAULT_PROJECT_FILTER,
-  filterProjects,
-  filtering,
-  type ProjectFilter,
-} from './project-filter';
+import { DEFAULT_PROJECT_FILTER, filtering, type ProjectFilter } from './project-filter';
 import { sidebarEntries } from './sidebar-entries';
 
 /** Where the filter of the sidebar is kept between sessions. */
@@ -21,10 +16,6 @@ export class ProjectFilterStore {
   readonly filter = signal<ProjectFilter>(readFilter());
   /** Whether a filter hides some projects. */
   readonly filtering = computed(() => filtering(this.filter()));
-  /** The projects the sidebar lists, in their order. */
-  readonly listed = computed(() =>
-    filterProjects(this.projects.visible(), this.tasks.tasks(), this.filter()),
-  );
   /** The groups and projects the sidebar lists, in their order. */
   readonly entries = computed(() =>
     sidebarEntries(
@@ -33,6 +24,10 @@ export class ProjectFilterStore {
       this.tasks.tasks(),
       this.filter(),
     ),
+  );
+  /** The projects the sidebar lists, in its order: members of a group together. */
+  readonly listed = computed(() =>
+    this.entries().flatMap((entry) => (entry.kind === 'group' ? entry.projects : [entry.project])),
   );
   /** Dragging reorders the custom order, the only one it makes sense in. */
   readonly reorderable = computed(() => this.filter().sort === 'custom');
