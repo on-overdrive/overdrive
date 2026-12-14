@@ -111,6 +111,6 @@ export class ProjectGroup {
       return;
     }
     event.preventDefault();
-    void this.projects.move(dragged, this.project().id, placement === 'after');
+    void this.projects.place(dragged, this.project().id, placement);
   }
 }

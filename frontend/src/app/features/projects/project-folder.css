@@ -61,3 +61,36 @@
 .members {
   padding-top: var(--space-2);
 }
+
+:host {
+  position: relative;
+}
+
+:host(.dragged) {
+  opacity: 0.45;
+}
+
+:host(.drop-into) {
+  border-color: var(--color-accent);
+  background: var(--color-active);
+}
+
+/* A line shows where the dragged entry lands. */
+:host(.drop-before)::before,
+:host(.drop-after)::after {
+  content: '';
+  position: absolute;
+  left: var(--space-4);
+  right: var(--space-4);
+  height: 2px;
+  border-radius: 1px;
+  background: var(--color-accent);
+}
+
+:host(.drop-before)::before {
+  top: calc(-1 * var(--space-3));
+}
+
+:host(.drop-after)::after {
+  bottom: calc(-1 * var(--space-3));
+}

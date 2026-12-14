@@ -1,13 +1,18 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { ContextMenuStore } from '@core/dialogs/context-menu-store';
 import { ProjectsStore } from '@core/workspace/projects-store';
 import { defaultAvatarColor } from '@shared/avatar-colors';
 import { Icon } from '@shared/icon';
 import { IconButton } from '@shared/icon-button';
 import { CollapsedProjectsStore } from './collapsed-projects-store';
+import { ProjectFilterStore } from './project-filter-store';
 import { ProjectGroup } from './project-group';
+import type { DropZone } from './sidebar-placement';
 import type { SidebarEntry } from './sidebar-entries';
 import { WorkspaceActions } from './workspace-actions';
+
+/** Share of the header height, at each edge, that drops before or after the group. */
+const EDGE_RATIO = 0.25;
 
 /** A group card in the sidebar: its header, then the cards of its projects. */
 @Component({
@@ -15,10 +20,18 @@ import { WorkspaceActions } from './workspace-actions';
   imports: [Icon, IconButton, ProjectGroup],
   templateUrl: './project-folder.html',
   styleUrl: './project-folder.css',
+  host: {
+    '[class.drop-before]': "dropZone() === 'before'",
+    '[class.drop-after]': "dropZone() === 'after'",
+    '[class.drop-into]': "dropZone() === 'into'",
+    '[class.dragged]': 'projectsStore.dragging() === group().id',
+  },
 })
 export class ProjectFolder {
   readonly entry = input.required<Extract<SidebarEntry, { kind: 'group' }>>();
-  private readonly projectsStore = inject(ProjectsStore);
+  protected readonly projectsStore = inject(ProjectsStore);
+  protected readonly filters = inject(ProjectFilterStore);
+  protected readonly dropZone = signal<DropZone | undefined>(undefined);
   private readonly collapsedProjects = inject(CollapsedProjectsStore);
   private readonly contextMenu = inject(ContextMenuStore);
   private readonly actions = inject(WorkspaceActions);
@@ -34,6 +47,43 @@ export class ProjectFolder {
 
   protected unpin(): void {
     void this.projectsStore.setGroupPinned(this.group().id, false);
+  }
+
+  protected startDrag(event: DragEvent): void {
+    event.dataTransfer?.setData('text/plain', this.group().id);
+    if (event.dataTransfer) {
+      event.dataTransfer.effectAllowed = 'move';
+    }
+    this.projectsStore.dragging.set(this.group().id);
+  }
+
+  /** The top and bottom quarters of the header drop around the group, the middle into it. */
+  protected dragOver(event: DragEvent): void {
+    const dragged = this.projectsStore.dragging();
+    if (!dragged || dragged === this.group().id) {
+      return;
+    }
+    const bounds = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    const ratio = (event.clientY - bounds.top) / bounds.height;
+    const zone = ratio < EDGE_RATIO ? 'before' : ratio > 1 - EDGE_RATIO ? 'after' : 'into';
+    if (zone === 'into' && this.projectsStore.findGroup(dragged)) {
+      this.dropZone.set(undefined);
+      return;
+    }
+    event.preventDefault();
+    this.dropZone.set(zone);
+  }
+
+  protected drop(event: DragEvent): void {
+    const dragged = this.projectsStore.dragging();
+    const zone = this.dropZone();
+    this.dropZone.set(undefined);
+    this.projectsStore.dragging.set(undefined);
+    if (!dragged || !zone) {
+      return;
+    }
+    event.preventDefault();
+    void this.projectsStore.place(dragged, this.group().id, zone);
   }
 
   protected openMenu(event: MouseEvent): void {
