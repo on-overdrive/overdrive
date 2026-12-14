@@ -30,6 +30,7 @@ import (
 	"github.com/overdrive-app/overdrive/src/features/dictation"
 	"github.com/overdrive-app/overdrive/src/features/diffs"
 	"github.com/overdrive-app/overdrive/src/features/editors"
+	"github.com/overdrive-app/overdrive/src/features/files"
 	"github.com/overdrive-app/overdrive/src/features/jira"
 	"github.com/overdrive-app/overdrive/src/features/layouts"
 	"github.com/overdrive-app/overdrive/src/features/linear"
@@ -115,6 +116,7 @@ type services struct {
 	ProjectRuns   *projectruns.Service
 	Reviews       *reviews.Service
 	Editors       *editors.Service
+	Files         *files.Service
 	Ports         *ports.Service
 	Updates       *updates.Service
 	Schedules     *schedules.Service
@@ -351,6 +353,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 			runPublisher{scriptFailures{publisher: bus}},
 		),
 		Editors: editors.NewService(),
+		Files:   files.NewService(conversationWorktrees{repository: taskRepository}),
 		Ports:   ports.NewService(),
 		Updates: updates.NewService(settingsRepository),
 		Assistant: assistant.NewService(
