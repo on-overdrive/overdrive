@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Project } from '@backend/domain';
-import type { ProjectGroup } from '@backend/domain/models';
+import type { Project, ProjectGroup } from '@backend/domain';
 import { DEFAULT_PROJECT_FILTER, filterProjects, type ProjectFilter } from './project-filter';
 import { sidebarEntries, type SidebarEntry } from './sidebar-entries';
 

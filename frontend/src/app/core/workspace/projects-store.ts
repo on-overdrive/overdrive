@@ -1,6 +1,5 @@
 import { computed, Injectable, signal } from '@angular/core';
-import type { Project, ProjectEvent } from '@backend/domain';
-import type { ProjectGroup } from '@backend/domain/models';
+import type { Project, ProjectEvent, ProjectGroup } from '@backend/domain';
 import { Service as ProjectsService } from '@backend/features/projects';
 import { inDesktopHost } from '@core/runtime/desktop-host';
 import { onRuntimeEvent } from '@core/runtime/runtime-events';

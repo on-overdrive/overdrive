@@ -1,5 +1,4 @@
-import type { Project, Task } from '@backend/domain';
-import type { ProjectGroup } from '@backend/domain/models';
+import type { Project, ProjectGroup, Task } from '@backend/domain';
 import { filterProjects, filtering, type ProjectFilter } from './project-filter';
 
 /** A line of the sidebar: a group with its members, or a project outside any group. */
