@@ -65,6 +65,29 @@ export class Sidebar {
     this.chosenView() === 'bots' && !this.bots.enabled() ? 'projects' : this.chosenView(),
   );
 
+  protected readonly endDrop = signal(false);
+
+  /** The empty space below the last entry drops last at the top level, out of any group. */
+  protected dragOverEnd(event: DragEvent): void {
+    const onEmptySpace = event.target === event.currentTarget;
+    const accepted = onEmptySpace && this.filters.reorderable() && !!this.projects.dragging();
+    this.endDrop.set(accepted);
+    if (accepted) {
+      event.preventDefault();
+    }
+  }
+
+  protected dropOnEnd(event: DragEvent): void {
+    const dragged = this.projects.dragging();
+    if (!this.endDrop() || !dragged) {
+      return;
+    }
+    event.preventDefault();
+    this.endDrop.set(false);
+    this.projects.dragging.set(undefined);
+    void this.projects.place(dragged, '', 'after');
+  }
+
   protected entryKey(entry: SidebarEntry): string {
     return entry.kind === 'group' ? entry.group.id : entry.project.id;
   }

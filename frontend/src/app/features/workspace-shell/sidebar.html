@@ -27,7 +27,13 @@
   @if (projects.visible().length > 0) {
     <app-project-filter-bar />
   }
-  <div class="projects">
+  <div
+    class="projects"
+    [class.drop-end]="endDrop()"
+    (dragover)="dragOverEnd($event)"
+    (dragleave)="endDrop.set(false)"
+    (drop)="dropOnEnd($event)"
+  >
     @for (entry of filters.entries(); track entryKey(entry)) {
       @if (entry.kind === 'group') {
         <app-project-folder [entry]="entry" />

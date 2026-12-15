@@ -9,7 +9,7 @@ export interface Placement {
   groupOf?: { projectId: string; groupId: string };
 }
 
-/** Where dropping `dragged` on `target` puts it, in the order of the whole sidebar. */
+/** Where dropping `dragged` on `target` puts it; an empty `target` is the end of the list, ungrouped. */
 export function placeInSidebar(
   groups: ProjectGroup[],
   projects: Project[],
@@ -38,9 +38,11 @@ export function placeInSidebar(
   const flatten = () => top.flatMap((id) => [id, ...(members.get(id) ?? [])]);
   const known = (id: string) => groupIds.has(id) || projects.some((project) => project.id === id);
   const insert = (container: string[], anchor: string, side: DropZone) =>
-    container.splice(container.indexOf(anchor) + (side === 'before' ? 0 : 1), 0, dragged);
+    anchor
+      ? container.splice(container.indexOf(anchor) + (side === 'before' ? 0 : 1), 0, dragged)
+      : container.push(dragged);
   const unchanged: Placement = { order: flatten() };
-  if (dragged === target || !known(dragged) || !known(target)) {
+  if (dragged === target || !known(dragged) || (target && !known(target))) {
     return unchanged;
   }
   if (groupIds.has(dragged)) {

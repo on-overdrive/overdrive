@@ -72,4 +72,48 @@ describe('placeInSidebar', () => {
     expect(placeInSidebar(groups, projects, 'g1', 'a', 'into').order).toEqual(plain);
     expect(placeInSidebar(groups, projects, 'g1', 'm2', 'after').order).toEqual(plain);
   });
+
+  it('ungroups a member dropped before or after its own group', () => {
+    expect(placeInSidebar(groups, projects, 'm2', 'g1', 'after')).toEqual({
+      order: ['a', 'g1', 'm1', 'm2', 'g2', 'n1', 'b'],
+      groupOf: { projectId: 'm2', groupId: '' },
+    });
+    expect(placeInSidebar(groups, projects, 'm1', 'g1', 'before').order).toEqual([
+      'a',
+      'm1',
+      'g1',
+      'm2',
+      'g2',
+      'n1',
+      'b',
+    ]);
+  });
+
+  it('puts a grouped project last and ungrouped when dropped on the end of the list', () => {
+    expect(placeInSidebar(groups, projects, 'n1', '', 'after')).toEqual({
+      order: ['a', 'g1', 'm1', 'm2', 'g2', 'b', 'n1'],
+      groupOf: { projectId: 'n1', groupId: '' },
+    });
+  });
+
+  it('puts an ungrouped project or a group with its members last on the end of the list', () => {
+    expect(placeInSidebar(groups, projects, 'a', '', 'after').order).toEqual([
+      'g1',
+      'm1',
+      'm2',
+      'g2',
+      'n1',
+      'b',
+      'a',
+    ]);
+    expect(placeInSidebar(groups, projects, 'g1', '', 'after').order).toEqual([
+      'a',
+      'g2',
+      'n1',
+      'b',
+      'g1',
+      'm1',
+      'm2',
+    ]);
+  });
 });

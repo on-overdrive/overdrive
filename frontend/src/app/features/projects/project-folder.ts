@@ -57,7 +57,7 @@ export class ProjectFolder {
     this.projectsStore.dragging.set(this.group().id);
   }
 
-  /** The top and bottom quarters of the header drop around the group, the middle into it. */
+  /** The top and bottom quarters of the header drop around the group, the middle into it; a member of the group drops out of it on either half. */
   protected dragOver(event: DragEvent): void {
     const dragged = this.projectsStore.dragging();
     if (!dragged || dragged === this.group().id) {
@@ -65,7 +65,11 @@ export class ProjectFolder {
     }
     const bounds = (event.currentTarget as HTMLElement).getBoundingClientRect();
     const ratio = (event.clientY - bounds.top) / bounds.height;
-    const zone = ratio < EDGE_RATIO ? 'before' : ratio > 1 - EDGE_RATIO ? 'after' : 'into';
+    const ownMember = this.projectsStore
+      .projects()
+      .some((project) => project.id === dragged && project.groupId === this.group().id);
+    const edge = ownMember ? 0.5 : EDGE_RATIO;
+    const zone = ratio < edge ? 'before' : ratio > 1 - edge ? 'after' : 'into';
     if (zone === 'into' && this.projectsStore.findGroup(dragged)) {
       this.dropZone.set(undefined);
       return;
