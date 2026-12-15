@@ -1619,4 +1619,9 @@ export const SPANISH: Record<string, string> = {
   'No match': 'Sin coincidencias',
   'Nothing in the workspace contains this text. Check the case and regular expression options.':
     'Ningún archivo del workspace contiene este texto. Compruebe las opciones de mayúsculas y de expresión regular.',
+  'Jump back in': 'Retomar',
+  'After six hours away, offers the latest tasks to resume.':
+    'Tras seis horas de ausencia, ofrece reanudar las últimas tareas.',
+  'Pick up where you left off.': 'Continúa donde lo dejaste.',
+  'Resume selected': 'Reanudar la selección',
 };

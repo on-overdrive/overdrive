@@ -21,6 +21,10 @@ export const SETTINGS_INDEX: Partial<Record<SettingsSection, IndexedSetting[]>> 
       hint: 'Agents running at quit pick up their last session.',
     },
     {
+      label: 'Jump back in',
+      hint: 'After six hours away, offers the latest tasks to resume.',
+    },
+    {
       label: 'Linked tasks across projects',
       hint: 'Agents can start a task in another project, on the same branch, when a change needs it.',
     },

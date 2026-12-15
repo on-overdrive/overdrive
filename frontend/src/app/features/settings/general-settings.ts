@@ -8,6 +8,7 @@ import { I18nStore, type LanguageChoice } from '@shared/i18n/i18n-store';
 import { SegmentedControl, type SegmentOption } from '@shared/segmented-control';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { ChatPreferenceStore } from '@features/chat/chat-preference-store';
+import { JumpBackInStore } from '@features/jump-back-in/jump-back-in-store';
 import { DictationSettingsCard } from './dictation-settings-card';
 import { UpdateSettingsCard } from './update-settings-card';
 
@@ -48,6 +49,20 @@ const FETCH_INTERVALS: SegmentOption<string>[] = [
           class="switch"
           [checked]="autoResume()"
           (change)="changeAutoResume($any($event.target).checked)"
+        />
+      </label>
+      <label class="row">
+        <span class="row-text">
+          <span class="row-label">{{ 'Jump back in' | t }}</span>
+          <span class="row-hint">{{
+            'After six hours away, offers the latest tasks to resume.' | t
+          }}</span>
+        </span>
+        <input
+          type="checkbox"
+          class="switch"
+          [checked]="jumpBackIn.enabled()"
+          (change)="jumpBackIn.setEnabled($any($event.target).checked)"
         />
       </label>
       <label class="row">
@@ -156,6 +171,7 @@ const FETCH_INTERVALS: SegmentOption<string>[] = [
 export class GeneralSettings {
   protected readonly chat = inject(ChatPreferenceStore);
   protected readonly bots = inject(BotsStore);
+  protected readonly jumpBackIn = inject(JumpBackInStore);
   private readonly fetches = inject(FetchStore);
   protected readonly i18n = inject(I18nStore);
   protected readonly usage = inject(UsageStore);

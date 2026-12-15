@@ -1739,4 +1739,9 @@ export const FRENCH: Record<string, string> = {
   'No match': 'Aucun résultat',
   'Nothing in the workspace contains this text. Check the case and regular expression options.':
     'Aucun fichier du workspace ne contient ce texte. Vérifiez les options de casse et d’expression régulière.',
+  'Jump back in': 'Reprendre là où vous en étiez',
+  'After six hours away, offers the latest tasks to resume.':
+    'Après six heures d’absence, propose de reprendre les dernières tâches.',
+  'Pick up where you left off.': 'Reprenez là où vous vous étiez arrêté.',
+  'Resume selected': 'Reprendre la sélection',
 };
