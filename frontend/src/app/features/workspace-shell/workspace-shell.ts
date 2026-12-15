@@ -25,6 +25,7 @@ import { UpdateDialog } from '@features/updates/update-dialog';
 import { UpdateStore } from '@core/updates/update-store';
 import { BotEditorDialog } from '@features/bots/bot-editor-dialog';
 import { ProjectAvatarDialog } from '@features/projects/project-avatar-dialog';
+import { ProjectGroupDialog } from '@features/projects/project-group-dialog';
 import { OnboardingDialog } from '@features/onboarding/onboarding-dialog';
 import { OnboardingStore } from '@features/onboarding/onboarding-store';
 import { Tour } from '@features/onboarding/tour';
@@ -82,6 +83,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
     ContextMenu,
     DeleteTaskDialog,
     ProjectAvatarDialog,
+    ProjectGroupDialog,
     BotEditorDialog,
     UpdateDialog,
     OnboardingDialog,

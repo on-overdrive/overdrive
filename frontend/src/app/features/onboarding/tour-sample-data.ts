@@ -40,6 +40,7 @@ export const SAMPLE_PROJECT: Project = {
   position: 0,
   pinned: false,
   hidden: false,
+  groupId: '',
   avatarColor: '',
   avatarLetter: '',
   createdAt: '',

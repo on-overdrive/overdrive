@@ -27,11 +27,21 @@
   @if (projects.visible().length > 0) {
     <app-project-filter-bar />
   }
-  <div class="projects">
-    @for (project of filters.listed(); track project.id) {
-      <app-project-group [project]="project" />
+  <div
+    class="projects"
+    [class.drop-end]="endDrop()"
+    (dragover)="dragOverEnd($event)"
+    (dragleave)="endDrop.set(false)"
+    (drop)="dropOnEnd($event)"
+  >
+    @for (entry of filters.entries(); track entryKey(entry)) {
+      @if (entry.kind === 'group') {
+        <app-project-folder [entry]="entry" />
+      } @else {
+        <app-project-group [project]="entry.project" />
+      }
     }
-    @if (projects.visible().length > 0 && filters.listed().length === 0) {
+    @if (projects.visible().length > 0 && filters.entries().length === 0) {
       <app-empty-state icon="filter" title="No project matches the filter">
         <button type="button" class="button small" (click)="filters.reset()">
           {{ 'Reset the filter' | t }}

@@ -448,6 +448,11 @@ export interface Project {
     "hidden": boolean;
 
     /**
+     * GroupID is the group the project sits in; empty when ungrouped.
+     */
+    "groupId": string;
+
+    /**
      * AvatarColor and AvatarLetter customise the square shown before the
      * project name; empty values give a color and letter from the name.
      */
@@ -469,6 +474,19 @@ export interface ProjectConfiguration {
  */
 export interface ProjectEvent {
     "projectId": string;
+}
+
+/**
+ * ProjectGroup gathers projects in the sidebar. Groups and ungrouped projects
+ * share one Position order; pinned groups come first.
+ */
+export interface ProjectGroup {
+    "id": string;
+    "name": string;
+    "color": string;
+    "position": number;
+    "pinned": boolean;
+    "createdAt": string;
 }
 
 /**

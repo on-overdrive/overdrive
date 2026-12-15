@@ -80,6 +80,11 @@
     <app-project-avatar-dialog />
   }
 }
+@if (selection.groupDialog()) {
+  @defer {
+    <app-project-group-dialog />
+  }
+}
 @if (selection.cloneOpen()) {
   @defer {
     <app-clone-repository-dialog />

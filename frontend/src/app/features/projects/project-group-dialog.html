@@ -1,0 +1,37 @@
+<app-dialog-frame
+  [title]="group ? ('Edit {name}' | t: { name: group.name }) : ('New group' | t)"
+  [width]="440"
+  (closed)="close()"
+>
+  <label class="field">
+    <span class="field-label">{{ 'Name' | t }}</span>
+    <input
+      class="text-input"
+      autofocus
+      [value]="name()"
+      (input)="name.set($any($event.target).value); failure.set('')"
+      (keydown.enter)="saving() || !name().trim() || save()"
+    />
+    @if (failure()) {
+      <span class="error" role="alert">{{ failure() }}</span>
+    }
+  </label>
+
+  <div class="field">
+    <span class="field-label">{{ 'Color' | t }}</span>
+    <app-color-swatches [color]="color()" (colorChange)="pickColor($event)" />
+  </div>
+
+  <ng-container dialog-footer>
+    <button type="button" class="button" (click)="close()">{{ 'Cancel' | t }}</button>
+    <button
+      type="button"
+      class="button primary"
+      data-save
+      [disabled]="saving() || !name().trim()"
+      (click)="save()"
+    >
+      {{ 'Save' | t }}
+    </button>
+  </ng-container>
+</app-dialog-frame>

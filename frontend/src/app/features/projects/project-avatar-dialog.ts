@@ -2,7 +2,8 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { ToastStore } from '@core/notifications/toast-store';
 import { ProjectsStore } from '@core/workspace/projects-store';
 import { SelectionStore } from '@core/workspace/selection-store';
-import { AVATAR_PALETTE, defaultAvatarColor, defaultAvatarLetter } from '@shared/avatar-colors';
+import { defaultAvatarColor, defaultAvatarLetter } from '@shared/avatar-colors';
+import { ColorSwatches } from '@shared/color-swatches';
 import { DialogFrame } from '@shared/dialog-frame';
 import { ProjectAvatar } from '@shared/project-avatar';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
@@ -12,7 +13,7 @@ const MAXIMUM_LETTERS = 2;
 /** Chooses the color and the letters of a project avatar. */
 @Component({
   selector: 'app-project-avatar-dialog',
-  imports: [TranslatePipe, DialogFrame, ProjectAvatar],
+  imports: [TranslatePipe, ColorSwatches, DialogFrame, ProjectAvatar],
   templateUrl: './project-avatar-dialog.html',
   styleUrl: './project-avatar-dialog.css',
 })
@@ -21,7 +22,6 @@ export class ProjectAvatarDialog {
   private readonly projects = inject(ProjectsStore);
   private readonly toasts = inject(ToastStore);
 
-  protected readonly palette = AVATAR_PALETTE;
   protected readonly maximumLetters = MAXIMUM_LETTERS;
   protected readonly project = computed(() =>
     this.projects.find(this.selection.projectIdForAvatar() ?? ''),

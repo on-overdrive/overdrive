@@ -19,11 +19,24 @@ type Project struct {
 	Position int  `json:"position"`
 	Pinned   bool `json:"pinned"`
 	Hidden   bool `json:"hidden"`
+	// GroupID is the group the project sits in; empty when ungrouped.
+	GroupID string `json:"groupId"`
 	// AvatarColor and AvatarLetter customise the square shown before the
 	// project name; empty values give a color and letter from the name.
 	AvatarColor  string    `json:"avatarColor"`
 	AvatarLetter string    `json:"avatarLetter"`
 	CreatedAt    time.Time `json:"createdAt"`
+}
+
+// ProjectGroup gathers projects in the sidebar. Groups and ungrouped projects
+// share one Position order; pinned groups come first.
+type ProjectGroup struct {
+	ID        string    `json:"id"`
+	Name      string    `json:"name"`
+	Color     string    `json:"color"`
+	Position  int       `json:"position"`
+	Pinned    bool      `json:"pinned"`
+	CreatedAt time.Time `json:"createdAt"`
 }
 
 // ProjectConfiguration is read from the optional overdrive.yaml file at the
@@ -65,11 +78,19 @@ const maximumAvatarLetters = 2
 // ValidateAvatar reports whether a project avatar can be shown: a color
 // written "#rrggbb" and at most two letters, both optional.
 func ValidateAvatar(color string, letter string) error {
-	if color != "" && !hexadecimalColor.MatchString(color) {
-		return errInvalidField("the avatar color must look like #3b82f6")
+	if err := ValidateColor(color); err != nil {
+		return err
 	}
 	if utf8.RuneCountInString(letter) > maximumAvatarLetters {
 		return errInvalidField("the avatar holds at most two letters")
+	}
+	return nil
+}
+
+// ValidateColor reports whether the color is empty or written "#rrggbb".
+func ValidateColor(color string) error {
+	if color != "" && !hexadecimalColor.MatchString(color) {
+		return errInvalidField("the color must look like #3b82f6")
 	}
 	return nil
 }

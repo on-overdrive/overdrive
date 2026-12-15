@@ -1581,4 +1581,11 @@ export const SPANISH: Record<string, string> = {
   'Quality gate of {task} passed with warnings':
     'El quality gate de {task} se aprobó con advertencias',
   'Quality gate of {task} changed': 'El quality gate de {task} cambió',
+  'Edit {name}': 'Editar {name}',
+  'Edit the group…': 'Editar el grupo…',
+  'Delete the group': 'Eliminar el grupo',
+  'Move to {name}': 'Mover a {name}',
+  'New group': 'Nuevo grupo',
+  'New group…': 'Nuevo grupo…',
+  'Remove from the group': 'Quitar del grupo',
 };

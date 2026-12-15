@@ -1,0 +1,33 @@
+<div
+  class="header"
+  [attr.draggable]="filters.reorderable()"
+  (dragstart)="startDrag($event)"
+  (dragend)="projectsStore.dragging.set(undefined)"
+  (dragover)="dragOver($event)"
+  (dragleave)="dropZone.set(undefined)"
+  (drop)="drop($event)"
+  (contextmenu)="openMenu($event)"
+>
+  <button type="button" class="title" [attr.aria-expanded]="expanded()" (click)="toggleExpanded()">
+    <app-icon [name]="expanded() ? 'chevronDown' : 'chevronRight'" [size]="12" />
+    <span class="dot" [style.background]="color()"></span>
+    <span class="name">{{ group().name }}</span>
+    <span class="count">{{ entry().projects.length }}</span>
+  </button>
+  @if (group().pinned) {
+    <app-icon-button
+      class="pinned"
+      icon="pin"
+      label="Pinned: click to unpin"
+      [size]="14"
+      (pressed)="unpin()"
+    />
+  }
+</div>
+@if (expanded()) {
+  <div class="members">
+    @for (project of entry().projects; track project.id) {
+      <app-project-group [project]="project" />
+    }
+  </div>
+}

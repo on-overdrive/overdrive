@@ -39,6 +39,27 @@ export function Configuration(projectID: string): $CancellablePromise<domain$0.P
 }
 
 /**
+ * CreateGroup adds a group after the last group or project.
+ */
+export function CreateGroup(name: string, color: string): $CancellablePromise<domain$0.ProjectGroup> {
+    return $Call.ByID(1059487851, name, color);
+}
+
+/**
+ * DeleteGroup removes a group; its projects stay, ungrouped, where they were.
+ */
+export function DeleteGroup(groupID: string): $CancellablePromise<void> {
+    return $Call.ByID(3764712350, groupID);
+}
+
+/**
+ * Groups returns every group, pinned ones first.
+ */
+export function Groups(): $CancellablePromise<domain$0.ProjectGroup[] | null> {
+    return $Call.ByID(1936881460);
+}
+
+/**
  * List returns every project.
  */
 export function List(): $CancellablePromise<domain$0.Project[] | null> {
@@ -54,10 +75,10 @@ export function Remove(projectID: string): $CancellablePromise<void> {
 }
 
 /**
- * Reorder places the projects in the given order.
+ * Reorder places the projects and groups in the given order.
  */
-export function Reorder(projectIDs: string[] | null): $CancellablePromise<void> {
-    return $Call.ByID(775927599, projectIDs);
+export function Reorder(identifiers: string[] | null): $CancellablePromise<void> {
+    return $Call.ByID(775927599, identifiers);
 }
 
 /**
@@ -76,6 +97,20 @@ export function SetBaseBranch(projectID: string, branch: string): $CancellablePr
 }
 
 /**
+ * SetGroup moves a project into a group; an empty group identifier ungroups it.
+ */
+export function SetGroup(projectID: string, groupID: string): $CancellablePromise<domain$0.Project> {
+    return $Call.ByID(379682119, projectID, groupID);
+}
+
+/**
+ * SetGroupPinned keeps a group at the top of the sidebar, or releases it.
+ */
+export function SetGroupPinned(groupID: string, pinned: boolean): $CancellablePromise<domain$0.ProjectGroup> {
+    return $Call.ByID(2853072865, groupID, pinned);
+}
+
+/**
  * SetHidden folds a project away in the sidebar, or shows it again.
  */
 export function SetHidden(projectID: string, hidden: boolean): $CancellablePromise<domain$0.Project> {
@@ -87,4 +122,11 @@ export function SetHidden(projectID: string, hidden: boolean): $CancellablePromi
  */
 export function SetPinned(projectID: string, pinned: boolean): $CancellablePromise<domain$0.Project> {
     return $Call.ByID(3850283350, projectID, pinned);
+}
+
+/**
+ * UpdateGroup renames a group and recolors it.
+ */
+export function UpdateGroup(groupID: string, name: string, color: string): $CancellablePromise<domain$0.ProjectGroup> {
+    return $Call.ByID(1094799108, groupID, name, color);
 }

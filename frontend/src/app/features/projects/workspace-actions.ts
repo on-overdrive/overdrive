@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { Browser, Dialogs } from '@wailsio/runtime';
-import type { Project, Task } from '@backend/domain';
+import type { Project, ProjectGroup, Task } from '@backend/domain';
 import type { Shell } from '@backend/features/terminals';
 import { Service as SourceControlService } from '@backend/features/sourcecontrol';
 import { ConfirmationStore } from '@core/dialogs/confirmation-store';
@@ -168,6 +168,7 @@ export class WorkspaceActions {
               icon: 'pin',
               run: () => void this.projects.setPinned(project.id, true),
             },
+        ...this.groupItems(project),
         { label: 'Hide', icon: 'hide', run: () => void this.projects.setHidden(project.id, true) },
         {
           label: 'Customize the icon…',
@@ -182,6 +183,57 @@ export class WorkspaceActions {
           run: () => void this.removeProject(project),
         },
       );
+    }
+    return items;
+  }
+
+  /** The context menu of a group card. */
+  groupMenuFor(group: ProjectGroup): MenuItem[] {
+    return [
+      group.pinned
+        ? {
+            label: 'Unpin',
+            icon: 'unpin',
+            run: () => void this.projects.setGroupPinned(group.id, false),
+          }
+        : {
+            label: 'Pin to the top',
+            icon: 'pin',
+            run: () => void this.projects.setGroupPinned(group.id, true),
+          },
+      {
+        label: 'Edit the group…',
+        icon: 'edit',
+        run: () => this.selection.groupDialog.set({ groupId: group.id }),
+      },
+      {
+        label: 'Delete the group',
+        icon: 'trash',
+        tone: 'danger',
+        run: () => void this.projects.deleteGroup(group.id),
+      },
+    ];
+  }
+
+  /** The group entries of the project menu: move, create, leave. */
+  private groupItems(project: Project): MenuItem[] {
+    const others = this.projects.groups().filter((group) => group.id !== project.groupId);
+    const items: MenuItem[] = others.map((group) => ({
+      label: this.i18n.t('Move to {name}', { name: group.name }),
+      icon: 'folder' as const,
+      run: () => void this.projects.place(project.id, group.id, 'into'),
+    }));
+    items.push({
+      label: 'New group…',
+      icon: 'folderPlus',
+      run: () => this.selection.groupDialog.set({ projectId: project.id }),
+    });
+    if (project.groupId) {
+      items.push({
+        label: 'Remove from the group',
+        icon: 'folder',
+        run: () => void this.projects.place(project.id, project.groupId, 'after'),
+      });
     }
     return items;
   }

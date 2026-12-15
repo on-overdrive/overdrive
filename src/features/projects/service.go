@@ -137,9 +137,9 @@ func (service *Service) SetAvatar(projectID string, color string, letter string)
 	})
 }
 
-// Reorder places the projects in the given order.
-func (service *Service) Reorder(projectIDs []string) error {
-	return service.repository.Reorder(projectIDs)
+// Reorder places the projects and groups in the given order.
+func (service *Service) Reorder(identifiers []string) error {
+	return service.repository.Reorder(identifiers)
 }
 
 func (service *Service) update(projectID string, change func(project *domain.Project)) (domain.Project, error) {

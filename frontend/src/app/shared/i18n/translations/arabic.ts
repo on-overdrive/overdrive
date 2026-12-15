@@ -1545,4 +1545,11 @@ export const ARABIC: Record<string, string> = {
   'Quality gate of {task} failed': 'فشلت بوابة الجودة لـ {task}',
   'Quality gate of {task} passed with warnings': 'نجحت بوابة الجودة لـ {task} مع تحذيرات',
   'Quality gate of {task} changed': 'تغيّرت بوابة الجودة لـ {task}',
+  'Edit {name}': 'تعديل {name}',
+  'Edit the group…': 'تعديل المجموعة…',
+  'Delete the group': 'حذف المجموعة',
+  'Move to {name}': 'نقل إلى {name}',
+  'New group': 'مجموعة جديدة',
+  'New group…': 'مجموعة جديدة…',
+  'Remove from the group': 'إزالة من المجموعة',
 };
