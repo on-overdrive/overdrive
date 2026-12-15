@@ -1,11 +1,13 @@
 import { TestBed } from '@angular/core/testing';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AgentsStore } from '@core/workspace/agents-store';
 import { TASK_CARD_ITEMS, TaskCardItemsStore } from '@features/tasks/task-card-items-store';
 import { TaskCardPreview } from './task-card-preview';
 
 describe('TaskCardPreview', () => {
   beforeEach(() => {
+    // Out of the window of the application, the stores call no backend.
+    vi.stubGlobal('_wails', undefined);
     localStorage.clear();
     TestBed.configureTestingModule({
       providers: [{ provide: AgentsStore, useValue: { displayName: () => 'Claude Code' } }],
