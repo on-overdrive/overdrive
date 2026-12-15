@@ -58,11 +58,11 @@ const MAXIMUM_DICTATION_SECONDS = 300;
 /** How long the commands, and the files of the worktree, are reused for completion. */
 const COMPLETIONS_LIFETIME_MILLISECONDS = 20_000;
 
-/** How many file completions show at most. */
+/** How many completions show at most: files, and commands while only / is typed. */
 const SUGGESTION_LIMIT = 50;
 
-/** How many command completions show at most. */
-const COMMAND_SUGGESTION_LIMIT = 3;
+/** How many command completions show at most once a letter follows the /. */
+const COMMAND_SUGGESTION_LIMIT = 5;
 
 /** The suggestion that goes up to the folder above. */
 const PARENT_FOLDER = '../';
@@ -708,17 +708,16 @@ export class ChatComposer {
 
   private suggestionsFor(trigger: CompletionTrigger): Suggestion[] {
     if (trigger.kind === 'command') {
-      return rankCommands(this.knownCommands(), trigger.query, COMMAND_SUGGESTION_LIMIT).map(
-        (command) => ({
-          key: command.name,
-          icon: command.source === 'skill' ? 'sparkle' : 'terminal',
-          label: '/' + command.name,
-          detail: command.argument,
-          hint: command.description,
-          insert: '/' + command.name,
-          continues: false,
-        }),
-      );
+      const limit = trigger.query ? COMMAND_SUGGESTION_LIMIT : SUGGESTION_LIMIT;
+      return rankCommands(this.knownCommands(), trigger.query, limit).map((command) => ({
+        key: command.name,
+        icon: command.source === 'skill' ? 'sparkle' : 'terminal',
+        label: '/' + command.name,
+        detail: command.argument,
+        hint: command.description,
+        insert: '/' + command.name,
+        continues: false,
+      }));
     }
     const outside = outsideQuery(trigger.query);
     if (outside) {
