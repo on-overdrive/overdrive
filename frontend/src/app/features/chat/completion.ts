@@ -68,19 +68,35 @@ function fileScore(path: string, query: string): number {
   return inOrder(path, query) ? 100 : 0;
 }
 
-/** The commands whose name or description holds the query, in alphabetical order. */
+/** The commands that match a query, those whose name starts with it first, then in alphabetical order. */
 export function rankCommands(
   commands: readonly Command[],
   query: string,
   limit: number,
 ): Command[] {
   const wanted = query.toLowerCase();
-  const matching = commands.filter(
-    (command) =>
-      command.name.toLowerCase().includes(wanted) ||
-      command.description.toLowerCase().includes(wanted),
-  );
-  return matching.sort((first, second) => first.name.localeCompare(second.name)).slice(0, limit);
+  const score = (command: Command): number => {
+    const name = command.name.toLowerCase();
+    if (name.startsWith(wanted)) {
+      return 4;
+    }
+    if (name.split(/[:-]/).some((word) => word.startsWith(wanted))) {
+      return 3;
+    }
+    if (name.includes(wanted)) {
+      return 2;
+    }
+    return command.description.toLowerCase().includes(wanted) ? 1 : 0;
+  };
+  return commands
+    .map((command) => ({ command, score: score(command) }))
+    .filter((entry) => entry.score > 0)
+    .sort(
+      (first, second) =>
+        second.score - first.score || first.command.name.localeCompare(second.command.name),
+    )
+    .slice(0, limit)
+    .map((entry) => entry.command);
 }
 
 /** The name of a file or folder, without the folders around it. */
@@ -113,7 +129,7 @@ function inOrder(text: string, letters: string): boolean {
 
 /**
  * Whether a message is a command that opens a screen of the agent in its
- * terminal, such as the settings of /config, which the chat cannot show. With
+ * terminal, such as the picker of /resume, which the chat cannot show. With
  * an argument, as in "/model opus", the command answers on its own.
  */
 export function opensInTerminal(message: string, commands: readonly Command[]): boolean {

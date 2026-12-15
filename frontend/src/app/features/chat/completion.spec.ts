@@ -68,12 +68,21 @@ describe('rankCommands', () => {
     command('review'),
   ];
 
-  it('keeps the matching names and descriptions, in alphabetical order, up to the limit', () => {
+  it('puts the names that start with the query first, then the others', () => {
     expect(rankCommands(commands, 'rev', 10).map((found) => found.name)).toEqual([
-      'frontend:review',
       'review',
+      'frontend:review',
     ]);
     expect(rankCommands(commands, 'summ', 10).map((found) => found.name)).toEqual(['compact']);
+  });
+
+  it('keeps first a name that starts with the query over an earlier one whose description holds it', () => {
+    const listed = [command('add-dir', 'Add a directory to resume from'), command('resume')];
+
+    expect(rankCommands(listed, 're', 1).map((found) => found.name)).toEqual(['resume']);
+  });
+
+  it('lists the commands in alphabetical order when nothing is typed, up to the limit', () => {
     expect(rankCommands(commands, '', 3).map((found) => found.name)).toEqual([
       'clear',
       'compact',
@@ -93,20 +102,20 @@ describe('paths', () => {
 
 describe('opensInTerminal', () => {
   const commands: Command[] = [
-    { name: 'config', description: '', source: 'builtin', argument: '', interactive: true },
+    { name: 'resume', description: '', source: 'builtin', argument: '', interactive: true },
     { name: 'model', description: '', source: 'builtin', argument: 'model', interactive: true },
     { name: 'compact', description: '', source: 'builtin', argument: '' },
   ];
 
   it('sends an interactive command without argument to the terminal', () => {
-    expect(opensInTerminal('/config', commands)).toBe(true);
+    expect(opensInTerminal('/resume', commands)).toBe(true);
     expect(opensInTerminal(' /model ', commands)).toBe(true);
   });
 
   it('leaves a command with an argument, another command and a message in the chat', () => {
     expect(opensInTerminal('/model opus', commands)).toBe(false);
     expect(opensInTerminal('/compact', commands)).toBe(false);
-    expect(opensInTerminal('config', commands)).toBe(false);
+    expect(opensInTerminal('resume', commands)).toBe(false);
   });
 });
 

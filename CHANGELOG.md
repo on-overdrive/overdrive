@@ -53,8 +53,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   line, next to the terminals. Edit it there and save with Ctrl+S. When an
   agent changes the file, the tab reloads it, or asks first if you have
   unsaved edits.
-- In the chat, typing / lists the first three matching commands and skills in
-  alphabetical order. Once one is completed with Tab or Enter, its argument
+- In the chat, typing / lists the first three matching commands and skills,
+  those whose name starts with what is typed first, then in alphabetical
+  order. Once one is completed with Tab or Enter, its argument
   shows faintly after the cursor until something is typed. The skills and
   commands of the enabled Claude Code plugins are listed too, as
   superpowers:brainstorming.
