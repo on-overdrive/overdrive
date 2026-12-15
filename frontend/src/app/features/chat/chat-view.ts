@@ -469,7 +469,15 @@ export class ChatView {
       onCleanup(() => {
         clearInterval(heartbeat);
         stopListening();
-        void ConversationsService.DetachChat(taskId, terminalId).catch(() => undefined);
+        // Hidden with its task, the chat still takes the agent's questions;
+        // only switching the pane to its terminal hands them to it.
+        if (
+          !preferences.enabled() ||
+          !preferences.supports(terminalId) ||
+          preferences.showsTerminal(terminalId)
+        ) {
+          void ConversationsService.DetachChat(taskId, terminalId).catch(() => undefined);
+        }
         this.requests.set([]);
       });
     });

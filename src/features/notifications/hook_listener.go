@@ -227,6 +227,10 @@ func (listener *HookListener) dispatch(report HookReport) {
 	if identifier := sessionIdentifierOf(report.Payload); identifier != "" {
 		listener.sink.RecordProviderSession(report.TaskID, report.AgentID, identifier)
 	}
+	// A subagent at work does not hide that the agent itself waits for the user.
+	if listener.openRequests != nil && subagentIdentifierOf(report.Payload) != "" && listener.openRequests.AgentAsks(report.AgentID) {
+		return
+	}
 	if status, known := statusOfHook(report.Event, report.Payload); known {
 		listener.sink.SetAgentStatus(report.TaskID, report.AgentID, status)
 	}

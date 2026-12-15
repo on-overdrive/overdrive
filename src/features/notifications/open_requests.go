@@ -34,6 +34,14 @@ func (tracker *OpenRequestTracker) IsOpen(terminalID string) bool {
 	return len(tracker.open[terminalID]) > 0
 }
 
+// AgentAsks reports whether the agent of a terminal itself, not one of its
+// subagents, asks for something.
+func (tracker *OpenRequestTracker) AgentAsks(terminalID string) bool {
+	tracker.mutex.Lock()
+	defer tracker.mutex.Unlock()
+	return tracker.open[terminalID][""]
+}
+
 // Observe follows the requests through the hook reports.
 func (tracker *OpenRequestTracker) Observe(report HookReport) {
 	var details struct {
