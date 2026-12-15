@@ -4,6 +4,7 @@ import { Service as ProjectsService } from '@backend/features/projects';
 import { inDesktopHost } from '@core/runtime/desktop-host';
 import { ProjectsStore } from '@core/workspace/projects-store';
 import { TasksStore } from '@core/workspace/tasks-store';
+import { TourStore } from './tour-store';
 
 /** What an import brought: projects added, sessions made resumable, failures. */
 export interface ImportOutcome {
@@ -21,6 +22,9 @@ export interface ImportOutcome {
 export class OnboardingStore {
   private readonly projects = inject(ProjectsStore);
   private readonly tasks = inject(TasksStore);
+  private readonly tour = inject(TourStore);
+  /** Whether the welcome is the one of a first launch, which the tour follows. */
+  private firstLaunch = false;
 
   readonly open = signal(false);
   readonly candidates = signal<Candidate[]>([]);
@@ -38,6 +42,7 @@ export class OnboardingStore {
       await OnboardingService.Complete();
       return;
     }
+    this.firstLaunch = true;
     this.show();
   }
 
@@ -73,10 +78,14 @@ export class OnboardingStore {
     return outcome;
   }
 
-  /** Closes the welcome for good: finished or skipped. */
+  /** Closes the welcome for good, finished or skipped; a first launch is then offered the tour. */
   async finish(): Promise<void> {
     this.open.set(false);
     this.imported.set(new Set());
+    if (this.firstLaunch) {
+      this.firstLaunch = false;
+      this.tour.offer();
+    }
     if (inDesktopHost()) {
       await OnboardingService.Complete();
     }

@@ -95,6 +95,16 @@
     <app-onboarding-dialog />
   }
 }
+@if (tour.state() === 'offered') {
+  @defer {
+    <app-tour-offer />
+  }
+}
+@if (tour.state() === 'running') {
+  @defer {
+    <app-tour />
+  }
+}
 <app-context-menu />
 @if (panels.paletteOpen()) {
   @defer {

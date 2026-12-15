@@ -27,6 +27,9 @@ import { BotEditorDialog } from '@features/bots/bot-editor-dialog';
 import { ProjectAvatarDialog } from '@features/projects/project-avatar-dialog';
 import { OnboardingDialog } from '@features/onboarding/onboarding-dialog';
 import { OnboardingStore } from '@features/onboarding/onboarding-store';
+import { Tour } from '@features/onboarding/tour';
+import { TourOffer } from '@features/onboarding/tour-offer';
+import { TourStore } from '@features/onboarding/tour-store';
 import type { NotificationOpenedEvent } from '@backend/domain';
 import { onRuntimeEvent } from '@core/runtime/runtime-events';
 import { ContextMenu } from './context-menu';
@@ -82,6 +85,8 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
     BotEditorDialog,
     UpdateDialog,
     OnboardingDialog,
+    TourOffer,
+    Tour,
   ],
   templateUrl: './workspace-shell.html',
   styleUrl: './workspace-shell.css',
@@ -100,6 +105,7 @@ export class WorkspaceShell {
   protected readonly projectRuns = inject(ProjectRunStore);
   protected readonly updates = inject(UpdateStore);
   protected readonly onboarding = inject(OnboardingStore);
+  protected readonly tour = inject(TourStore);
   protected readonly sidePanel = inject(SidePanelVisibility);
 
   constructor() {

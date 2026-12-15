@@ -16,6 +16,7 @@ import { WorkspaceActions } from '@features/projects/workspace-actions';
 import { PullRequestBoardStore } from '@features/pull-request-board/pull-request-board-store';
 import { StayAwakeStore } from '@features/stay-awake/stay-awake-store';
 import { OnboardingStore } from '@features/onboarding/onboarding-store';
+import { TourStore } from '@features/onboarding/tour-store';
 
 /** Registers the commands of the whole window and their shortcuts. */
 @Injectable({ providedIn: 'root' })
@@ -35,6 +36,7 @@ export class WorkspaceCommands {
   private readonly projectRuns = inject(ProjectRunStore);
   private readonly stayAwake = inject(StayAwakeStore);
   private readonly onboarding = inject(OnboardingStore);
+  private readonly tour = inject(TourStore);
   private readonly globalRuns = inject(GlobalRunsStore);
 
   /** The workspace on screen, or the main workspace of the first project. */
@@ -113,6 +115,13 @@ export class WorkspaceCommands {
         group: 'General',
         icon: 'sparkle',
         run: () => this.onboarding.show(),
+      },
+      {
+        identifier: 'general.tour',
+        title: 'Start the tour',
+        group: 'General',
+        icon: 'sparkle',
+        run: () => this.tour.start(),
       },
       {
         identifier: 'power.stayAwake',
