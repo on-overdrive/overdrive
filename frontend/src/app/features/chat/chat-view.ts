@@ -371,8 +371,18 @@ export class ChatView {
   protected readonly messages = signal<Message[]>([]);
   /** The messages sent that the transcript does not hold yet. */
   private readonly pending = signal<PendingMessage[]>([]);
+  /**
+   * The messages a rewind took back. Claude Code keeps them in its transcript,
+   * where only its next messages leave them on a branch of their own.
+   * shortcut: forgotten when the chat closes, after which they show again; read the branches of the transcript if that matters.
+   */
+  private readonly rewound = signal<ReadonlySet<string>>(new Set());
+  /** The messages of the conversation as the agent goes on with it. */
+  private readonly currentMessages = computed(() =>
+    this.messages().filter((message) => !this.rewound().has(message.id)),
+  );
   protected readonly shownMessages = computed(() => [
-    ...(this.simple() ? this.messages().filter(saysSomething) : this.messages()),
+    ...(this.simple() ? this.currentMessages().filter(saysSomething) : this.currentMessages()),
     ...this.pending().map(pendingAsMessage),
   ]);
   /** A message was just sent: the agent is shown at work before its status tells. */
@@ -430,6 +440,7 @@ export class ChatView {
         this.following = true;
         this.pending.set([]);
         this.picker.set(undefined);
+        this.rewound.set(new Set());
         this.stopExpectingWork();
         void this.poll();
       });
@@ -587,7 +598,7 @@ export class ChatView {
 
   /** Offers the user's messages, the latest first, to go back to before one. */
   private pickMessage(): void {
-    const sent = this.messages()
+    const sent = this.currentMessages()
       .filter((message) => message.role === 'user')
       .reverse();
     const language = this.i18n.language();
@@ -598,11 +609,11 @@ export class ChatView {
         label: textOf(message),
         detail: message.time ? timeSince(message.time, language) : undefined,
       })),
-      choose: (index) => this.pickRestore(index + 1, textOf(sent[index])),
+      choose: (index) => this.pickRestore(index + 1, sent[index]),
     });
   }
 
-  private pickRestore(messagesBack: number, text: string): void {
+  private pickRestore(messagesBack: number, message: Message): void {
     this.picker.set({
       title: 'What goes back?',
       emptyText: '',
@@ -613,12 +624,16 @@ export class ChatView {
           detail: this.i18n.t('The files the agent changed since go back too.'),
         },
       ],
-      choose: (index) => void this.rewind(messagesBack, index === 1, text),
+      choose: (index) => void this.rewind(messagesBack, index === 1, message),
     });
   }
 
   /** Goes back to before a message, which returns to the field to be sent again. */
-  private async rewind(messagesBack: number, restoreCode: boolean, text: string): Promise<void> {
+  private async rewind(
+    messagesBack: number,
+    restoreCode: boolean,
+    message: Message,
+  ): Promise<void> {
     this.picker.set(undefined);
     try {
       await ConversationsService.Rewind(
@@ -627,7 +642,11 @@ export class ChatView {
         messagesBack,
         restoreCode,
       );
-      this.composer().restore(text);
+      const messages = this.currentMessages();
+      const start = messages.findIndex((current) => current.id === message.id);
+      const takenBack = start < 0 ? [] : messages.slice(start).map((taken) => taken.id);
+      this.rewound.update((rewound) => new Set([...rewound, ...takenBack]));
+      this.composer().restore(textOf(message));
       this.schedule(0);
     } catch (error) {
       this.toasts.showFailure(error);

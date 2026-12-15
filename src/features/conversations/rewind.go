@@ -24,9 +24,10 @@ const (
 	// menuTimeout bounds the wait for a menu of the agent to show.
 	menuTimeout = 3 * time.Second
 	menuPoll    = 50 * time.Millisecond
-	// restoreDelay lets the agent put the message back in its prompt before
-	// the prompt is cleared.
-	restoreDelay = 400 * time.Millisecond
+	// The prompt is cleared once the agent printed nothing for quietPeriod,
+	// its restore done and the message back in its prompt, or after restoreTimeout.
+	quietPeriod    = 700 * time.Millisecond
+	restoreTimeout = 10 * time.Second
 	upKey        = "\x1b[A"
 	interruptKey = "\x03"
 )
@@ -154,8 +155,25 @@ func (service *Service) restore(terminalID string, messagesBack int, restoreCode
 	if err := service.terminals.Write(terminalID, option); err != nil {
 		return err
 	}
-	time.Sleep(restoreDelay)
+	service.awaitQuiet(terminalID)
 	return service.terminals.Write(terminalID, interruptKey)
+}
+
+// awaitQuiet waits until the terminal stops printing, as the agent's spinner
+// does once it is done.
+func (service *Service) awaitQuiet(terminalID string) {
+	last, quietSince := int64(-1), time.Now()
+	for deadline := time.Now().Add(restoreTimeout); time.Now().Before(deadline); time.Sleep(menuPoll) {
+		end, err := service.outputEnd(terminalID)
+		if err != nil {
+			return
+		}
+		if end != last {
+			last, quietSince = end, time.Now()
+		} else if time.Since(quietSince) >= quietPeriod {
+			return
+		}
+	}
 }
 
 func (service *Service) outputEnd(terminalID string) (int64, error) {
