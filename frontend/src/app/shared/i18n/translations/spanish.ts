@@ -1603,4 +1603,10 @@ export const SPANISH: Record<string, string> = {
   'Results truncated': 'Resultados truncados',
   'Invalid expression': 'Expresión no válida',
   'Select a workspace to search it': 'Seleccione un workspace para buscar en él',
+  'Search the workspace': 'Buscar en el workspace',
+  'Type text to find it in the files of this workspace. Ctrl+Shift+F opens this tab.':
+    'Escriba texto para encontrarlo en los archivos de este workspace. Ctrl+Mayús+F abre esta pestaña.',
+  'No match': 'Sin coincidencias',
+  'Nothing in the workspace contains this text. Check the case and regular expression options.':
+    'Ningún archivo del workspace contiene este texto. Compruebe las opciones de mayúsculas y de expresión regular.',
 };

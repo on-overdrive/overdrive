@@ -1541,4 +1541,10 @@ export const CHINESE: Record<string, string> = {
   'Results truncated': '结果已截断',
   'Invalid expression': '表达式无效',
   'Select a workspace to search it': '选择一个工作区以进行搜索',
+  'Search the workspace': '在工作区中搜索',
+  'Type text to find it in the files of this workspace. Ctrl+Shift+F opens this tab.':
+    '输入文本，即可在此工作区的文件中查找。Ctrl+Shift+F 可打开此标签页。',
+  'No match': '无匹配项',
+  'Nothing in the workspace contains this text. Check the case and regular expression options.':
+    '工作区中没有文件包含此文本。请检查区分大小写和正则表达式选项。',
 };

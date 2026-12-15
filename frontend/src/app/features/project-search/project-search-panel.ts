@@ -1,4 +1,13 @@
-import { Component, effect, ElementRef, inject, signal, untracked, viewChild } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  inject,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
 import { Search } from '@backend/features/files/service';
 import type { FileMatches, SearchResult } from '@backend/features/files/models';
 import { readFailure } from '@core/runtime/failure';
@@ -8,6 +17,7 @@ import { LayoutsStore } from '@features/layout/layouts-store';
 import { EmptyState } from '@shared/empty-state';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { splitAtMatch } from './search-highlight';
+import { searchPanelState } from './search-panel-state';
 
 /** Milliseconds after the last keystroke before the search starts. */
 const SEARCH_DELAY_MILLISECONDS = 250;
@@ -77,6 +87,22 @@ const SEARCH_DELAY_MILLISECONDS = 250;
         @if (result().truncated) {
           <p class="note">{{ 'Results truncated' | t }}</p>
         }
+        @switch (state()) {
+          @case ('idle') {
+            <app-empty-state
+              icon="search"
+              title="Search the workspace"
+              description="Type text to find it in the files of this workspace. Ctrl+Shift+F opens this tab."
+            />
+          }
+          @case ('noMatch') {
+            <app-empty-state
+              icon="search"
+              title="No match"
+              description="Nothing in the workspace contains this text. Check the case and regular expression options."
+            />
+          }
+        }
       </div>
     } @else {
       <app-empty-state icon="search" title="Select a workspace to search it" />
@@ -112,6 +138,8 @@ const SEARCH_DELAY_MILLISECONDS = 250;
       color: var(--color-text-strong);
     }
     .results {
+      display: flex;
+      flex-direction: column;
       flex: 1;
       min-height: 0;
       overflow: auto;
@@ -175,6 +203,15 @@ export class ProjectSearchPanel {
   protected readonly result = signal<SearchResult>({ files: [], truncated: false });
   protected readonly invalidExpression = signal(false);
   protected readonly failure = signal('');
+  private readonly completed = signal(false);
+  protected readonly state = computed(() =>
+    searchPanelState({
+      text: this.text(),
+      completed: this.completed(),
+      hasError: this.invalidExpression() || this.failure() !== '',
+      fileCount: this.result().files?.length ?? 0,
+    }),
+  );
   protected readonly collapsedFiles = signal<ReadonlySet<string>>(new Set());
   protected readonly split = splitAtMatch;
   /** Counts the searches started, so that a slow answer never replaces a newer one. */
@@ -190,7 +227,9 @@ export class ProjectSearchPanel {
     // Results of the previous workspace must not stay on screen, nor be opened in the new one.
     effect(() => {
       void this.tasks.selectedTask()?.id;
-      untracked(() => this.show(++this.requestCounter, { files: [], truncated: false }, false, ''));
+      untracked(() =>
+        this.show(++this.requestCounter, { files: [], truncated: false }, false, '', false),
+      );
     });
     effect((onCleanup) => {
       const taskId = this.tasks.selectedTask()?.id;
@@ -225,26 +264,33 @@ export class ProjectSearchPanel {
     const request = ++this.requestCounter;
     this.running?.cancel();
     if (!taskId || query.text === '') {
-      this.show(request, { files: [], truncated: false }, false, '');
+      this.show(request, { files: [], truncated: false }, false, '', false);
       return;
     }
     try {
       this.running = Search(taskId, query);
-      this.show(request, await this.running, false, '');
+      this.show(request, await this.running, false, '', true);
     } catch (error) {
       const { kind, message } = readFailure(error);
       const invalid = kind === 'invalidInput';
-      this.show(request, { files: [], truncated: false }, invalid, invalid ? '' : message);
+      this.show(request, { files: [], truncated: false }, invalid, invalid ? '' : message, true);
     }
   }
 
-  private show(request: number, result: SearchResult, invalid: boolean, failure: string): void {
+  private show(
+    request: number,
+    result: SearchResult,
+    invalid: boolean,
+    failure: string,
+    completed: boolean,
+  ): void {
     if (request !== this.requestCounter) {
       return;
     }
     this.result.set(result);
     this.invalidExpression.set(invalid);
     this.failure.set(failure);
+    this.completed.set(completed);
     this.collapsedFiles.set(new Set());
   }
 }

@@ -1723,4 +1723,10 @@ export const FRENCH: Record<string, string> = {
   'Results truncated': 'Résultats tronqués',
   'Invalid expression': 'Expression invalide',
   'Select a workspace to search it': 'Sélectionnez un workspace pour y chercher',
+  'Search the workspace': 'Chercher dans le workspace',
+  'Type text to find it in the files of this workspace. Ctrl+Shift+F opens this tab.':
+    'Saisissez du texte pour le trouver dans les fichiers de ce workspace. Ctrl+Maj+F ouvre cet onglet.',
+  'No match': 'Aucun résultat',
+  'Nothing in the workspace contains this text. Check the case and regular expression options.':
+    'Aucun fichier du workspace ne contient ce texte. Vérifiez les options de casse et d’expression régulière.',
 };

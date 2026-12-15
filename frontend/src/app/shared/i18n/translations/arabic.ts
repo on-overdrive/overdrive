@@ -1567,4 +1567,10 @@ export const ARABIC: Record<string, string> = {
   'Results truncated': 'تم اقتطاع النتائج',
   'Invalid expression': 'تعبير غير صالح',
   'Select a workspace to search it': 'اختر مساحة عمل للبحث فيها',
+  'Search the workspace': 'البحث في مساحة العمل',
+  'Type text to find it in the files of this workspace. Ctrl+Shift+F opens this tab.':
+    'اكتب نصًا للعثور عليه في ملفات مساحة العمل هذه. يفتح Ctrl+Shift+F هذا التبويب.',
+  'No match': 'لا توجد نتائج',
+  'Nothing in the workspace contains this text. Check the case and regular expression options.':
+    'لا يحتوي أي ملف في مساحة العمل على هذا النص. تحقق من خياري حالة الأحرف والتعبير النمطي.',
 };
