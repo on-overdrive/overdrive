@@ -54,6 +54,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- On Windows, the bots on Claude Code never answered: it waited, out of sight, to
+  be told that their folder is trusted.
 - The chat no longer shows the report of a subagent as a message of yours: it
   is in the call that started the subagent, a click away. A message from
   another agent shows as a notice.
