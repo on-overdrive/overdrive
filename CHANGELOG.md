@@ -12,6 +12,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - An empty group of projects says so, and takes the project dropped on it.
 - Once a project runs, a card above its Run tab shows where it answers, such as
   http://localhost:4200/, to open in the browser or copy.
+- Jump back in: after six hours away from Overdrive, open or not, a dialog
+  offers the latest tasks with an agent; the ticked ones are opened and their
+  agent resumed. Turn it on in the General settings.
+- A worktree whose pull request was merged more than a day ago is marked stale
+  in the sidebar, and a dialog offers to delete it with its branch. One that
+  would lose uncommitted changes or commits is left unticked, and says why. The
+  main workspace, main, master, develop and the base branch are never offered.
+  "Delete the stale worktrees" in the command palette opens it again.
+- Stale branches: local and remote branches without a commit for a while,
+  from two weeks to six months, are offered for deletion, project by project.
+  Only the merged ones are ticked at first; a remote one is deleted on its
+  remote for everyone. Main, master, develop, the base branch and the
+  branches of a worktree are never offered. Turn it on in the General settings.
 
 ### Fixed
 
@@ -26,6 +39,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   is narrow: the others show their icon only.
 - On Windows, "Show in the file manager" opened a window that stayed hidden, on
   the Documents folder for a worktree; it now shows the folder.
+- The command palette left lines of the previous list painted below the
+  matches until the window was redrawn.
+- With the bots on, switching the sidebar back to the projects left the bot
+  conversation on screen. The bots view now resumes the last bot, and the
+  projects and branches views the last task.
 
 ## [0.20.0] - 2026-12-15
 
