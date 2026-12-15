@@ -100,6 +100,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the first launch.
 - On Windows, the setup offered a folder again, and added it twice, when its path
   was written with another case, such as c:/ and C:/.
+- In the Changes and Commit tabs and the diff view, the name and buttons of a
+  file scrolled away with its diff: they now stay at the top until the next file
+  takes their place.
 
 ## [0.19.0] - 2026-12-13
 
