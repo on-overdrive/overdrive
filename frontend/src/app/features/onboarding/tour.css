@@ -64,6 +64,17 @@ p {
   line-height: 1.5;
 }
 
+/* What the window shows is a sample. */
+.example {
+  margin-inline-end: auto;
+  padding: 0 var(--space-4);
+  border-radius: 999px;
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font-size: var(--text-xs);
+  line-height: 18px;
+}
+
 .hidden-hint {
   margin-top: var(--space-4);
   color: var(--color-text-muted);

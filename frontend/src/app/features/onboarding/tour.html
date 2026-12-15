@@ -30,6 +30,9 @@
 >
   <header>
     <h2 id="tour-title">{{ step().title | t }}</h2>
+    @if (sampled()) {
+      <span class="example">{{ 'Example' | t }}</span>
+    }
     @if (shortcut(); as shortcut) {
       <app-keyboard-hint [shortcut]="shortcut" />
     }
