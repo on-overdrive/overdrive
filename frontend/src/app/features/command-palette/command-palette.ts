@@ -1,4 +1,12 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import {
+  afterRenderEffect,
+  Component,
+  computed,
+  type ElementRef,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { SSHConnectionsStore } from '@core/integrations/ssh-connections-store';
 import { ScriptsStore } from '@core/scripts/scripts-store';
 import { CommandRegistry } from '@core/shortcuts/command-registry';
@@ -112,6 +120,21 @@ export class CommandPalette {
   protected readonly counts = computed(() =>
     this.query().trim() ? this.matchesByTab() : undefined,
   );
+
+  private readonly resultList = viewChild.required<ElementRef<HTMLElement>>('resultList');
+
+  constructor() {
+    // WebKit leaves the old lines painted when the list shrinks, until the
+    // window is redrawn: taking the list out of the layout for a moment makes
+    // it paint the list again.
+    afterRenderEffect(() => {
+      this.results();
+      const list = this.resultList().nativeElement;
+      list.style.display = 'none';
+      void list.offsetHeight;
+      list.style.display = '';
+    });
+  }
 
   protected search(query: string): void {
     if (query.trimStart().startsWith(SCRIPTS_PREFIX)) {

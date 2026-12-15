@@ -3,6 +3,10 @@
   <input
     class="query"
     autofocus
+    autocomplete="off"
+    autocorrect="off"
+    autocapitalize="off"
+    spellcheck="false"
     [placeholder]="'Search tasks, commands, scripts and SSH connections' | t"
     role="combobox"
     aria-expanded="true"
@@ -33,7 +37,7 @@
       </button>
     }
   </div>
-  <div class="results" role="listbox">
+  <div class="results" role="listbox" #resultList>
     @for (entry of results(); track entry.identifier; let index = $index) {
       <app-palette-result
         [entry]="entry"
