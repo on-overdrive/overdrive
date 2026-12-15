@@ -21,3 +21,10 @@ func HideConsoleWindow(command *exec.Cmd) {
 		CreationFlags: createNoWindow,
 	}
 }
+
+// HideConsoleOnly keeps a program from opening a console window, but lets it
+// show its own. HideConsoleWindow would hide the first window of a graphical
+// program too, such as the file manager.
+func HideConsoleOnly(command *exec.Cmd) {
+	command.SysProcAttr = &syscall.SysProcAttr{CreationFlags: createNoWindow}
+}

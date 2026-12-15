@@ -63,3 +63,14 @@ func TestOpenUsesTheBundleOrTheCommand(t *testing.T) {
 		t.Fatal("opening a missing editor succeeded")
 	}
 }
+
+func TestRevealGivesExplorerAPathWithBackslashes(t *testing.T) {
+	folder := filepath.ToSlash(t.TempDir())
+	service, ran := fakeService(t, "windows", nil, nil)
+	if err := service.Reveal(folder); err != nil {
+		t.Fatal(err)
+	}
+	if expected := "explorer " + strings.ReplaceAll(folder, "/", `\`); len(*ran) != 1 || (*ran)[0] != expected {
+		t.Fatalf("ran = %q, want %q", *ran, expected)
+	}
+}

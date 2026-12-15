@@ -24,6 +24,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   or worktrees, without a word. Dropping one now goes back to your own order.
 - The tabs of the side panel of a review no longer break over two lines when it
   is narrow: the others show their icon only.
+- On Windows, "Show in the file manager" opened a window that stayed hidden, on
+  the Documents folder for a worktree; it now shows the folder.
 
 ## [0.20.0] - 2026-12-15
 

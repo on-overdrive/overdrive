@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"sort"
+	"strings"
 
 	"github.com/overdrive-app/overdrive/src/shared/executablelookup"
 	"github.com/overdrive-app/overdrive/src/shared/failures"
@@ -108,7 +109,9 @@ func (service *Service) Reveal(folder string) error {
 	case "darwin":
 		return service.run("open", folder)
 	case "windows":
-		return service.run("explorer", folder)
+		// Explorer opens the Documents folder when the path has slashes, as
+		// the paths git gives do.
+		return service.run("explorer", strings.ReplaceAll(folder, "/", `\`))
 	default:
 		return service.run("xdg-open", folder)
 	}
@@ -151,7 +154,7 @@ func (service *Service) bundle(candidate candidate) string {
 // start runs a command without waiting for the editor to quit.
 func start(name string, arguments ...string) error {
 	command := exec.Command(name, arguments...)
-	process.HideConsoleWindow(command)
+	process.HideConsoleOnly(command)
 	if err := command.Start(); err != nil {
 		return failures.Wrap(failures.KindExecutableMissing, "could not start "+filepath.Base(name), err)
 	}
