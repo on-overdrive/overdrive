@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.20.0] - 2026-12-15
+
 ### Added
 
 - After the setup of the first launch, an optional tour shows the basics on the
@@ -1088,7 +1090,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Installers for macOS, Linux and Windows, and updates from within the
   application that never interrupt a running session.
 
-[Unreleased]: https://github.com/on-overdrive/overdrive/compare/v0.19.0...HEAD
+[Unreleased]: https://github.com/on-overdrive/overdrive/compare/v0.20.0...HEAD
+[0.20.0]: https://github.com/on-overdrive/overdrive/compare/v0.19.0...v0.20.0
 [0.19.0]: https://github.com/on-overdrive/overdrive/compare/v0.18.0...v0.19.0
 [0.18.0]: https://github.com/on-overdrive/overdrive/compare/v0.17.0...v0.18.0
 [0.17.0]: https://github.com/on-overdrive/overdrive/compare/v0.16.0...v0.17.0
