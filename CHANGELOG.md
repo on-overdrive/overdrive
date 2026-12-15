@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- An agent's question asked while another task was shown went to its terminal
+  instead of the chat; it now waits in the chat until the pane switches to its
+  terminal. A subagent at work no longer hides that its agent waits for you.
+
 ## [0.20.0] - 2026-12-15
 
 ### Added

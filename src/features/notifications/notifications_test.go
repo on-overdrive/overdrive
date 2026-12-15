@@ -150,6 +150,22 @@ func TestSendHookReportReachesTheListener(t *testing.T) {
 	}
 }
 
+func TestASubagentAtWorkDoesNotHideTheQuestionOfItsAgent(t *testing.T) {
+	sink := &recordingSink{}
+	listener, err := NewHookListener(sink)
+	if err != nil {
+		t.Fatal(err)
+	}
+	listener.SetOpenRequestTracker(NewOpenRequestTracker())
+	listener.dispatch(HookReport{TaskID: "task", AgentID: "agent", Event: hookEventToolStarted, Payload: json.RawMessage(`{"tool_name":"AskUserQuestion"}`)})
+
+	listener.dispatch(HookReport{TaskID: "task", AgentID: "agent", Event: hookEventToolStarted, Payload: json.RawMessage(`{"tool_name":"Bash","agent_id":"background"}`)})
+
+	if sink.last() != domain.TaskStatusWaitingForInput {
+		t.Fatalf("status = %s, want waiting for input", sink.last())
+	}
+}
+
 type answeringDesk struct {
 	output json.RawMessage
 	asked  []string
