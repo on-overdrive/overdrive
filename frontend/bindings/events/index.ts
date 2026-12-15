@@ -84,6 +84,11 @@ export const PluginsPermissionDecided = "plugins:permission-decided";
 export const PluginsPermissionRequested = "plugins:permission-requested";
 
 /**
+ * Name of the custom event "project-run:addresses".
+ */
+export const ProjectRunAddresses = "project-run:addresses";
+
+/**
  * Name of the custom event "project-run:changed".
  */
 export const ProjectRunChanged = "project-run:changed";

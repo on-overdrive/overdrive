@@ -1,5 +1,10 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { TerminalRole, type ProjectRunChangedEvent, type Task } from '@backend/domain';
+import {
+  TerminalRole,
+  type ProjectRunAddressesEvent,
+  type ProjectRunChangedEvent,
+  type Task,
+} from '@backend/domain';
 import { Service as ProjectRunsService } from '@backend/features/projectruns';
 import { ToastStore } from '@core/notifications/toast-store';
 import { inDesktopHost } from '@core/runtime/desktop-host';
@@ -23,6 +28,8 @@ export class ProjectRunStore {
   private readonly toasts = inject(ToastStore);
   /** The terminal of the last run of each workspace. */
   private readonly terminals = signal<Record<string, string>>({});
+  /** Where each run answers, by terminal. */
+  private readonly addresses = signal<Record<string, string[]>>({});
   /** The runs the user interrupted, which did not fail. */
   private readonly interrupted = signal<ReadonlySet<string>>(new Set());
   /** The workspace whose run command the user is setting. */
@@ -38,6 +45,9 @@ export class ProjectRunStore {
       'project-run:changed',
       (change) => void this.followAgent(change),
     );
+    onRuntimeEvent<ProjectRunAddressesEvent>('project-run:addresses', (event) =>
+      this.setAddresses(event.terminalId, event.addresses ?? []),
+    );
     void this.loadRuns();
   }
 
@@ -48,6 +58,13 @@ export class ProjectRunStore {
   running(taskId: string): boolean {
     const terminalId = this.terminalOf(taskId);
     return terminalId !== undefined && this.terminalStates.stateOf(terminalId).running;
+  }
+
+  /** Where the project running in the terminal answers, such as http://localhost:4200/. */
+  addressesOf(taskId: string, terminalId: string): string[] {
+    return this.terminalOf(taskId) === terminalId && this.running(taskId)
+      ? (this.addresses()[terminalId] ?? [])
+      : [];
   }
 
   /**
@@ -147,6 +164,7 @@ export class ProjectRunStore {
     for (const run of (await ProjectRunsService.Runs()) ?? []) {
       if (!this.terminalOf(run.taskId)) {
         this.remember(run);
+        this.setAddresses(run.terminalId, run.addresses ?? []);
         await this.terminalStates.refresh(run.terminalId);
       }
     }
@@ -176,6 +194,10 @@ export class ProjectRunStore {
   private remember(run: ProjectRunChangedEvent): void {
     this.markInterrupted(run.terminalId, run.stopped);
     this.terminals.update((terminals) => ({ ...terminals, [run.taskId]: run.terminalId }));
+  }
+
+  private setAddresses(terminalId: string, addresses: string[]): void {
+    this.addresses.update((known) => ({ ...known, [terminalId]: addresses }));
   }
 
   private markInterrupted(terminalId: string, interrupted: boolean): void {

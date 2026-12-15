@@ -333,6 +333,8 @@ export const CHINESE: Record<string, string> = {
   'Open the command palette': '打开命令面板',
   'Open the scripts panel when a script starts': '脚本启动时打开脚本面板',
   'Open the settings': '打开设置',
+  'The project answers at': '项目访问地址',
+  'Copy the address': '复制地址',
   'Open {url}': '打开 {url}',
   'Opened pull request #{number}': '已创建拉取请求 #{number}',
   'Opening…': '正在打开…',

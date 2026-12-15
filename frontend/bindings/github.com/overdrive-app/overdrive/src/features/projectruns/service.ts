@@ -35,10 +35,10 @@ export function ObserveExit(terminalID: string, $1: string, exitCode: number): $
 }
 
 /**
- * ObserveOutput ignores the output of terminals.
+ * ObserveOutput looks for the addresses a run answers at.
  */
-export function ObserveOutput($0: string, $1: string, $2: string | null): $CancellablePromise<void> {
-    return $Call.ByID(4047448890, $0, $1, $2);
+export function ObserveOutput(terminalID: string, $1: string, chunk: string | null): $CancellablePromise<void> {
+    return $Call.ByID(4047448890, terminalID, $1, chunk);
 }
 
 /**

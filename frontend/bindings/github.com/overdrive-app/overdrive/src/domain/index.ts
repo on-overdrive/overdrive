@@ -46,6 +46,7 @@ export type {
     ProjectConfiguration,
     ProjectEvent,
     ProjectGroup,
+    ProjectRunAddressesEvent,
     ProjectRunChangedEvent,
     PullRequestBoardReadEvent,
     PullRequestChangedEvent,

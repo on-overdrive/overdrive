@@ -109,6 +109,11 @@ func (terminals *recordingTerminals) Write(terminalID string, data string) error
 type recordingFailures struct {
 	published []domain.ScriptFailedEvent
 	changes   []domain.ProjectRunChangedEvent
+	addresses []domain.ProjectRunAddressesEvent
+}
+
+func (failures *recordingFailures) PublishRunAddresses(addresses domain.ProjectRunAddressesEvent) {
+	failures.addresses = append(failures.addresses, addresses)
 }
 
 func (failures *recordingFailures) PublishRunChange(change domain.ProjectRunChangedEvent) {

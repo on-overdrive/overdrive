@@ -47,6 +47,7 @@ const ICON_GLYPHS = {
   context: '\u{e34e}', // notebook
   diff: '\u{e27c}', // git-diff
   edit: '\u{e3b4}', // pencil-simple
+  copy: '\u{e1ca}', // copy
   external: '\u{e5de}', // arrow-square-out
   agent: '\u{e762}', // robot
   bot: '\u{e436}', // smiley

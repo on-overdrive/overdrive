@@ -37,6 +37,7 @@ const (
 	EventSubagentsChanged          = "subagents:changed"
 	EventBackgroundShellsChanged   = "background-shells:changed"
 	EventProjectRunChanged         = "project-run:changed"
+	EventProjectRunAddresses       = "project-run:addresses"
 	EventRemoteControlChanged      = "remote-control:changed"
 	EventBotActivity               = "bots:activity"
 	EventBotMessage                = "bots:message"
@@ -282,6 +283,15 @@ type ProjectRunChangedEvent struct {
 	TerminalID string `json:"terminalId"`
 	// Stopped tells that it no longer runs, or was asked to stop.
 	Stopped bool `json:"stopped"`
+	// Addresses are where it answers, when listing the runs.
+	Addresses []string `json:"addresses"`
+}
+
+// ProjectRunAddressesEvent tells where the project running in a terminal
+// answers, such as http://localhost:4200/; none when it just started.
+type ProjectRunAddressesEvent struct {
+	TerminalID string   `json:"terminalId"`
+	Addresses  []string `json:"addresses"`
 }
 
 // BotMessageEvent carries what a bot tells the user, from a conversation.

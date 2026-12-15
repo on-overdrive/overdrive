@@ -76,6 +76,10 @@ func (adapter runPublisher) PublishRunChange(change domain.ProjectRunChangedEven
 	adapter.publisher.Publish(domain.EventProjectRunChanged, change)
 }
 
+func (adapter runPublisher) PublishRunAddresses(addresses domain.ProjectRunAddressesEvent) {
+	adapter.publisher.Publish(domain.EventProjectRunAddresses, addresses)
+}
+
 // commandLineApplication lets the agents run the project of their task.
 type commandLineApplication struct {
 	service *projectruns.Service

@@ -497,6 +497,15 @@ export interface ProjectGroup {
 }
 
 /**
+ * ProjectRunAddressesEvent tells where the project running in a terminal
+ * answers, such as http://localhost:4200/; none when it just started.
+ */
+export interface ProjectRunAddressesEvent {
+    "terminalId": string;
+    "addresses": string[] | null;
+}
+
+/**
  * ProjectRunChangedEvent tells that the project of a workspace started in a
  * terminal, or was stopped.
  */
@@ -508,6 +517,11 @@ export interface ProjectRunChangedEvent {
      * Stopped tells that it no longer runs, or was asked to stop.
      */
     "stopped": boolean;
+
+    /**
+     * Addresses are where it answers, when listing the runs.
+     */
+    "addresses": string[] | null;
 }
 
 /**

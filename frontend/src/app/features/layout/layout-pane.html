@@ -26,6 +26,9 @@
   (fullScreenToggled)="layouts.toggleFullScreen(task().id, paneId())"
   (closed)="close()"
 />
+@if (runAddresses().length > 0) {
+  <app-run-address-card [addresses]="runAddresses()" />
+}
 <div class="body">
   @if (dropTarget(); as target) {
     <app-pane-drop-zone [centerAllowed]="target === 'pane'" (dropped)="drop($event)" />

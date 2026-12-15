@@ -36,4 +36,6 @@ type Publisher interface {
 	PublishScriptFailure(failure domain.ScriptFailedEvent)
 	// PublishRunChange tells that an agent started or stopped a run.
 	PublishRunChange(change domain.ProjectRunChangedEvent)
+	// PublishRunAddresses tells where a run answers.
+	PublishRunAddresses(addresses domain.ProjectRunAddressesEvent)
 }

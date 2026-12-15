@@ -14,6 +14,7 @@ import { PromptCacheStore } from '@core/workspace/prompt-cache-store';
 import { SelectionStore } from '@core/workspace/selection-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { ProjectRunStore } from '@features/project-run/project-run-store';
+import { RunAddressCard } from '@features/project-run/run-address-card';
 import { ScriptRepairStore } from '@features/scripts/script-repair-store';
 import type { ShellToStart } from '@features/terminal/terminal-session';
 import { TerminalView } from '@features/terminal/terminal-view';
@@ -50,6 +51,7 @@ const REVEAL_FLASH_MILLISECONDS = 900;
     ContextUsage,
     AgentLauncherOverlay,
     PaneDropZone,
+    RunAddressCard,
     Icon,
   ],
   templateUrl: './layout-pane.html',
@@ -135,6 +137,10 @@ export class LayoutPane {
     this.isAgent()
       ? this.node().providerIdentifier || this.task().providerIdentifier
       : this.state().detectedProvider,
+  );
+  /** Where the project running in this pane answers. */
+  protected readonly runAddresses = computed(() =>
+    this.projectRuns.addressesOf(this.task().id, this.paneId()),
   );
   /** Whether the pane holds a run of the project, a setup or a saved script that failed. */
   protected readonly repairable = computed(() => {

@@ -164,9 +164,13 @@ func (service *Service) Runs() []domain.ProjectRunChangedEvent {
 	runs := make([]domain.ProjectRunChangedEvent, 0, len(service.latest))
 	for taskID, run := range service.latest {
 		active, running := service.active[run.terminalID]
-		runs = append(runs, domain.ProjectRunChangedEvent{
+		change := domain.ProjectRunChangedEvent{
 			TaskID: taskID, TerminalID: run.terminalID, Stopped: !running || active.stopped,
-		})
+		}
+		if running {
+			change.Addresses = slices.Clone(active.addresses.found)
+		}
+		runs = append(runs, change)
 	}
 	slices.SortFunc(runs, func(first, second domain.ProjectRunChangedEvent) int {
 		return strings.Compare(first.TaskID, second.TaskID)
@@ -178,6 +182,8 @@ func (service *Service) Runs() []domain.ProjectRunChangedEvent {
 type RunningProject struct {
 	TerminalID string `json:"terminalId"`
 	Command    string `json:"command"`
+	// Addresses are where it answers: it does not print them again.
+	Addresses []string `json:"addresses"`
 }
 
 // HandOver returns the runs still running, by task.
@@ -186,8 +192,10 @@ func HandOver(service *Service) map[string]RunningProject {
 	defer service.mutex.Unlock()
 	running := map[string]RunningProject{}
 	for taskID, run := range service.latest {
-		if _, active := service.active[run.terminalID]; active {
-			running[taskID] = RunningProject{TerminalID: run.terminalID, Command: run.command}
+		if active, found := service.active[run.terminalID]; found {
+			running[taskID] = RunningProject{
+				TerminalID: run.terminalID, Command: run.command, Addresses: slices.Clone(active.addresses.found),
+			}
 		}
 	}
 	return running
@@ -200,7 +208,9 @@ func TakeOver(service *Service, running map[string]RunningProject, terminals map
 	for taskID, run := range running {
 		if terminals[run.TerminalID] {
 			service.latest[taskID] = latestRun{terminalID: run.TerminalID, command: run.Command}
-			service.active[run.TerminalID] = activeRun{taskID: taskID, ended: make(chan struct{})}
+			service.active[run.TerminalID] = activeRun{
+				taskID: taskID, ended: make(chan struct{}), addresses: &addressScanner{found: run.Addresses},
+			}
 		}
 	}
 }

@@ -336,6 +336,8 @@ export const ARABIC: Record<string, string> = {
   'Open the command palette': 'فتح لوحة الأوامر',
   'Open the scripts panel when a script starts': 'فتح لوحة السكربتات عند بدء سكربت',
   'Open the settings': 'فتح الإعدادات',
+  'The project answers at': 'المشروع متاح على',
+  'Copy the address': 'نسخ العنوان',
   'Open {url}': 'فتح {url}',
   'Opened pull request #{number}': 'تم فتح طلب الدمج #{number}',
   'Opening…': 'جارٍ الفتح…',

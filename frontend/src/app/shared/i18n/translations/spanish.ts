@@ -349,6 +349,8 @@ export const SPANISH: Record<string, string> = {
   'Open the scripts panel when a script starts':
     'Abrir el panel de scripts cuando empiece un script',
   'Open the settings': 'Abrir los ajustes',
+  'The project answers at': 'El proyecto responde en',
+  'Copy the address': 'Copiar la dirección',
   'Open {url}': 'Abrir {url}',
   'Opened pull request #{number}': 'Pull request #{number} abierta',
   'Opening…': 'Abriendo…',

@@ -350,6 +350,8 @@ export const FRENCH: Record<string, string> = {
   'Open the scripts panel when a script starts':
     'Ouvrir le panneau des scripts quand un script démarre',
   'Open the settings': 'Ouvrir les réglages',
+  'The project answers at': 'Le projet répond sur',
+  'Copy the address': 'Copier l’adresse',
   'Open {url}': 'Ouvrir {url}',
   'Opened pull request #{number}': 'Pull request #{number} ouverte',
   'Opening…': 'Ouverture…',

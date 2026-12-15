@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - An empty group of projects says so, and takes the project dropped on it.
+- Once a project runs, a card above its Run tab shows where it answers, such as
+  http://localhost:4200/, to open in the browser or copy.
 
 ### Fixed
 

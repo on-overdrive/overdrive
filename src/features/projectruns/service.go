@@ -3,6 +3,7 @@ package projectruns
 import (
 	"os"
 	"runtime"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -42,6 +43,8 @@ type activeRun struct {
 	stopped bool
 	// ended is closed once its process ended.
 	ended chan struct{}
+	// addresses finds where it answers in its output.
+	addresses *addressScanner
 }
 
 // latestRun is the last run of a workspace, which may have ended.
@@ -155,8 +158,9 @@ func (service *Service) start(request startRequest) error {
 		return err
 	}
 	service.mutex.Lock()
-	service.active[request.TerminalID] = activeRun{taskID: request.TaskID, ended: make(chan struct{})}
+	service.active[request.TerminalID] = activeRun{taskID: request.TaskID, ended: make(chan struct{}), addresses: &addressScanner{}}
 	service.mutex.Unlock()
+	service.publisher.PublishRunAddresses(domain.ProjectRunAddressesEvent{TerminalID: request.TerminalID, Addresses: []string{}})
 	err = service.terminals.StartRun(Terminal{
 		TerminalID:       request.TerminalID,
 		TaskID:           request.TaskID,
@@ -212,8 +216,18 @@ func (service *Service) Stop(terminalID string) error {
 	return service.terminals.Write(terminalID, interrupt)
 }
 
-// ObserveOutput ignores the output of terminals.
-func (service *Service) ObserveOutput(string, string, []byte) {}
+// ObserveOutput looks for the addresses a run answers at.
+func (service *Service) ObserveOutput(terminalID string, _ string, chunk []byte) {
+	service.mutex.Lock()
+	run, isRun := service.active[terminalID]
+	if !isRun || !run.addresses.scan(chunk) {
+		service.mutex.Unlock()
+		return
+	}
+	addresses := slices.Clone(run.addresses.found)
+	service.mutex.Unlock()
+	service.publisher.PublishRunAddresses(domain.ProjectRunAddressesEvent{TerminalID: terminalID, Addresses: addresses})
+}
 
 // ObserveExit reports a run that ended with an error, unless the user or the
 // application stopped it.
