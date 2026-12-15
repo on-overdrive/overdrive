@@ -110,6 +110,9 @@
     <app-tour />
   }
 }
+@if (jumpBackIn.open()) {
+  <app-jump-back-in-panel />
+}
 <app-context-menu />
 @if (panels.paletteOpen()) {
   @defer {

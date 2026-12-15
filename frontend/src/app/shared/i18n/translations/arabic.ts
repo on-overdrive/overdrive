@@ -1587,4 +1587,9 @@ export const ARABIC: Record<string, string> = {
   'No match': 'لا توجد نتائج',
   'Nothing in the workspace contains this text. Check the case and regular expression options.':
     'لا يحتوي أي ملف في مساحة العمل على هذا النص. تحقق من خياري حالة الأحرف والتعبير النمطي.',
+  'Jump back in': 'العودة إلى العمل',
+  'After six hours away, offers the latest tasks to resume.':
+    'بعد ست ساعات من الغياب، يعرض آخر المهام لاستئنافها.',
+  'Pick up where you left off.': 'تابع من حيث توقفت.',
+  'Resume selected': 'استئناف المحدد',
 };

@@ -1560,4 +1560,9 @@ export const CHINESE: Record<string, string> = {
   'No match': '无匹配项',
   'Nothing in the workspace contains this text. Check the case and regular expression options.':
     '工作区中没有文件包含此文本。请检查区分大小写和正则表达式选项。',
+  'Jump back in': '继续工作',
+  'After six hours away, offers the latest tasks to resume.':
+    '离开六小时后，提供最近的任务以便继续。',
+  'Pick up where you left off.': '从上次离开的地方继续。',
+  'Resume selected': '恢复所选任务',
 };
