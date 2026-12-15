@@ -1,5 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 import {
+  LayoutNodeKind,
   SplitDirection,
   TerminalRole,
   WorktreeCreationStep,
@@ -20,6 +21,7 @@ import {
   addTabBehind,
   allPanes,
   closeTab,
+  fileTab,
   removePaneFromLayout,
   replaceActiveRoot,
 } from './tab-operations';
@@ -38,6 +40,10 @@ export class LayoutsStore {
   readonly focusedPane = signal<Record<string, string>>({});
   /** The pane the user last asked to see; the count makes asking twice react again. */
   readonly revealed = signal<{ paneId: string; count: number } | undefined>(undefined);
+  /** The line of a file the user last asked to see; the file tab clears it once shown. */
+  readonly revealedLine = signal<{ taskId: string; filePath: string; line: number } | undefined>(
+    undefined,
+  );
   /** The panes covering the others of their tab, at most one for each tab. */
   private readonly fullScreenPanes = signal<ReadonlySet<string>>(new Set());
   /** The layouts being read: a second read would undo a tab opened meanwhile. */
@@ -140,6 +146,21 @@ export class LayoutsStore {
     }
   }
 
+  /** Shows a file in its tab, opening the tab when none shows it, at a line. */
+  async openFileTab(taskId: string, filePath: string, line: number): Promise<void> {
+    await this.load(taskId);
+    const layout = this.layouts()[taskId] ?? { taskId, tabs: [], activeTabId: '' };
+    const existing = fileTab(layout, filePath);
+    if (existing) {
+      this.selectTab(taskId, existing.id);
+    } else {
+      const title = filePath.split('/').pop() as string;
+      const root = { kind: LayoutNodeKind.$zero };
+      this.setLayout(taskId, addTab(layout, { id: crypto.randomUUID(), title, filePath, root }));
+    }
+    this.revealedLine.set({ taskId, filePath, line });
+  }
+
   /** Opens a tab with a new shell, the default one when none is given. */
   openTerminalTab(taskId: string, shell?: Shell): Promise<void> {
     return this.openTab(taskId, shell?.displayName ?? 'Terminal', {
@@ -181,7 +202,7 @@ export class LayoutsStore {
 
   split(taskId: string, paneId: string, direction: SplitDirection): string {
     const root = this.activeRoot(taskId);
-    if (!root) {
+    if (!root || panesOf(root).length === 0) {
       return '';
     }
     const newPaneId = crypto.randomUUID();
@@ -293,10 +314,10 @@ export class LayoutsStore {
   /** Moves the focus to the next or previous pane of the tab. */
   focusSibling(taskId: string, offset: number): void {
     const root = this.activeRoot(taskId);
-    if (!root) {
+    const panes = root ? panesOf(root) : [];
+    if (panes.length === 0) {
       return;
     }
-    const panes = panesOf(root);
     const index = panes.findIndex((pane) => pane.paneId === this.focusedPane()[taskId]);
     this.focus(taskId, panes[(index + offset + panes.length) % panes.length].paneId ?? '');
   }

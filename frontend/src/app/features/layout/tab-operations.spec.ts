@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { TerminalRole, type LayoutTab, type TerminalLayout } from '@backend/domain';
+import { LayoutNodeKind, TerminalRole, type LayoutTab, type TerminalLayout } from '@backend/domain';
 import { paneNode, splitPane } from './layout-operations';
-import { activeTab, addTab, addTabBehind, closeTab, removePaneFromLayout } from './tab-operations';
+import {
+  activeTab,
+  addTab,
+  addTabBehind,
+  closeTab,
+  fileTab,
+  removePaneFromLayout,
+} from './tab-operations';
 import { SplitDirection } from '@backend/domain';
 
 const tab = (id: string, paneId: string): LayoutTab => ({
@@ -55,5 +62,18 @@ describe('tab operations', () => {
       ],
     };
     expect(removePaneFromLayout(split, 'z').tabs?.length).toBe(1);
+  });
+
+  it('fileTab finds the tab showing a file and ignores terminal tabs', () => {
+    const fileTabOfA: LayoutTab = {
+      id: 'file',
+      title: 'a.ts',
+      filePath: 'src/a.ts',
+      root: { kind: LayoutNodeKind.$zero },
+    };
+    const withFile = { ...layout(), tabs: [...(layout().tabs ?? []), fileTabOfA] };
+
+    expect(fileTab(withFile, 'src/a.ts')?.id).toBe('file');
+    expect(fileTab(withFile, 'src/b.ts')).toBeUndefined();
   });
 });

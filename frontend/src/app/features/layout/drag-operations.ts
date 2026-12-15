@@ -146,7 +146,8 @@ export function movePaneToTab(
     .flatMap((tab) => panesOf(tab.root))
     .find((candidate) => candidate.paneId === paneId);
   const source = tabOfPane(layout, paneId);
-  if (!pane || !source || source.id === targetTabId) {
+  const target = (layout.tabs ?? []).find((tab) => tab.id === targetTabId);
+  if (!pane || !source || source.id === targetTabId || target?.filePath) {
     return layout;
   }
   if (!targetTabId && panesOf(source.root).length === 1) {
@@ -182,7 +183,7 @@ export function mergeTab(
 ): TerminalLayout {
   const merged = (layout.tabs ?? []).find((tab) => tab.id === tabId);
   const target = tabOfPane(layout, targetPaneId);
-  if (!merged || !target || target.id === tabId) {
+  if (!merged || !target || target.id === tabId || merged.filePath) {
     return layout;
   }
   const closed = closeTab(layout, tabId);

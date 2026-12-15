@@ -13,15 +13,21 @@
       (dragend)="drag.endDrag()"
       (dragover)="drag.hoverTab($event, tab)"
       (drop)="drag.dropOnTab($event, tab)"
+      [attr.title]="tab.filePath"
       (click)="select(tab)"
       (keydown.enter)="select(tab)"
     >
-      @if (agentOf(tab); as agent) {
+      @if (tab.filePath) {
+        <app-icon name="file" [size]="14" />
+      } @else if (agentOf(tab); as agent) {
         <app-agent-icon [provider]="providerOf(agent)" [size]="14" />
       } @else {
         <app-icon name="terminal" [size]="14" />
       }
       <span class="title">{{ titleOf(tab) }}</span>
+      @if (isUnsaved(tab)) {
+        <span class="unsaved" [attr.aria-label]="'Unsaved changes' | t"></span>
+      }
       @if (agentOf(tab); as agent) {
         <app-status-dot [status]="statusOf(agent.paneId ?? '')" />
       }

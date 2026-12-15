@@ -4,7 +4,9 @@ import { AgentStatusesStore } from '@core/workspace/agent-statuses-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { LayoutTree } from '@features/layout/layout-tree';
 import { LayoutsStore } from '@features/layout/layouts-store';
+import { activeTab } from '@features/layout/tab-operations';
 import { WorkspaceActions } from '@features/projects/workspace-actions';
+import { FileTabView } from '@features/file-editor/file-tab-view';
 import { EmptyState } from '@shared/empty-state';
 import { KeyboardHint } from '@shared/keyboard-hint';
 import { CreationProgress } from './creation-progress';
@@ -23,6 +25,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
     MissingWorktreeBanner,
     WorkspaceTabs,
     LayoutTree,
+    FileTabView,
     EmptyState,
     KeyboardHint,
   ],
@@ -36,7 +39,12 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
       <app-task-actions [task]="task()" />
     </app-workspace-tabs>
     <div class="layout">
-      @if (root(); as root) {
+      @if (filePath(); as filePath) {
+        <!-- One view for each file, so the editor never shows another file's text. -->
+        @for (key of [task().id + ':' + filePath]; track key) {
+          <app-file-tab-view [task]="task()" [filePath]="filePath" />
+        }
+      } @else if (root(); as root) {
         <app-layout-tree [task]="task()" [node]="root" />
       } @else {
         <app-empty-state
@@ -95,6 +103,10 @@ export class TaskView {
   protected readonly root = computed(() => {
     this.layouts.layouts();
     return this.layouts.activeRoot(this.task().id);
+  });
+  protected readonly filePath = computed(() => {
+    const layout = this.layouts.layouts()[this.task().id];
+    return layout ? activeTab(layout)?.filePath : undefined;
   });
   protected readonly progress = computed(() => {
     const progress = this.tasks.progress()[this.task().id];

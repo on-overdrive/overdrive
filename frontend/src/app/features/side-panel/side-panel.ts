@@ -4,6 +4,7 @@ import { ProjectsStore } from '@core/workspace/projects-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { WorktreeChangesStore } from '@core/workspace/worktree-changes-store';
 import { DiffPanel } from '@features/diff-viewer/diff-panel';
+import { ProjectSearchPanel } from '@features/project-search/project-search-panel';
 import { SessionHistory } from '@features/sessions/session-history';
 import { HistoryPanel } from '@features/source-control/history-panel';
 import { SourceControlPanel } from '@features/source-control/source-control-panel';
@@ -16,7 +17,7 @@ import { arrangeTabs } from './side-panel-tabs';
 import { SidePanelTabsStore } from './side-panel-tabs-store';
 
 /** Every tab of the panel, in its first order; the panels of plugins follow. */
-const ALL_TABS = ['changes', 'commit', 'graph', 'sessions'];
+const ALL_TABS = ['changes', 'commit', 'graph', 'sessions', 'search'];
 
 /**
  * The right column: review, commit, history and sessions of the task, and the
@@ -31,6 +32,7 @@ const ALL_TABS = ['changes', 'commit', 'graph', 'sessions'];
     SourceControlPanel,
     HistoryPanel,
     SessionHistory,
+    ProjectSearchPanel,
     PluginFrame,
   ],
   template: `
@@ -61,6 +63,9 @@ const ALL_TABS = ['changes', 'commit', 'graph', 'sessions'];
         }
         @case ('sessions') {
           <app-session-history />
+        }
+        @case ('search') {
+          <app-project-search-panel />
         }
         @default {
           @if (pluginPanel(); as panel) {
@@ -138,6 +143,7 @@ export class SidePanel {
         ]
       : []),
     { identifier: 'sessions', label: 'Sessions', icon: 'history' },
+    { identifier: 'search', label: 'Search', icon: 'search' },
     ...this.plugins.panels().map((panel) => ({
       identifier: panel.key,
       label: panel.title,

@@ -44,7 +44,9 @@ export class TabBarDrag {
     event.stopPropagation();
     if (drag.kind === 'pane') {
       const inTab = this.layouts.tabOf(this.taskId(), drag.id) === tab.id;
-      this.indicator.set(inTab ? undefined : { kind: 'tab', tabId: tab.id, place: 'into' });
+      this.indicator.set(
+        inTab || tab.filePath ? undefined : { kind: 'tab', tabId: tab.id, place: 'into' },
+      );
       return;
     }
     if (drag.id === tab.id) {

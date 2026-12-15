@@ -7,6 +7,11 @@ export function activeTab(layout: TerminalLayout): LayoutTab | undefined {
   return tabs.find((tab) => tab.id === layout.activeTabId) ?? tabs[0];
 }
 
+/** The tab showing a file, if one does. */
+export function fileTab(layout: TerminalLayout, filePath: string): LayoutTab | undefined {
+  return (layout.tabs ?? []).find((tab) => tab.filePath === filePath);
+}
+
 /** Adds a tab after the active one and shows it. */
 export function addTab(layout: TerminalLayout, tab: LayoutTab): TerminalLayout {
   const tabs = layout.tabs ?? [];

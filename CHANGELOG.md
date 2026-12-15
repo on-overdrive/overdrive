@@ -47,6 +47,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Group related projects, such as the services of one product, under a colored,
   pinnable card in the sidebar: drag a project onto a group or use *Move to* in
   its menu.
+- Search the files of a workspace from the Search tab of the side panel
+  (Ctrl+Shift+F), with case and regular expression toggles; ignored files are
+  left out. A click on a line opens the file in a tab of the workspace, at that
+  line, next to the terminals. Edit it there and save with Ctrl+S. When an
+  agent changes the file, the tab reloads it, or asks first if you have
+  unsaved edits.
 
 ### Changed
 

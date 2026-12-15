@@ -53,11 +53,15 @@ type LayoutNode struct {
 	ShellIdentifier string `json:"shellIdentifier,omitempty"`
 }
 
-// LayoutTab is a tab of a workspace, holding its own panes.
+// LayoutTab is a tab of a workspace, holding its own panes or, when FilePath
+// is set, an open file and no pane.
 type LayoutTab struct {
 	ID    string     `json:"id"`
 	Title string     `json:"title"`
 	Root  LayoutNode `json:"root"`
+	// FilePath is the file of a file tab, relative to the workspace folder
+	// with forward slashes.
+	FilePath string `json:"filePath,omitempty"`
 }
 
 // TerminalLayout is the arrangement of the terminals of a task: tabs, each
@@ -80,9 +84,19 @@ func (layout TerminalLayout) Validate() error {
 		if tab.ID == "" {
 			return fmt.Errorf("layout tab without identifier")
 		}
-		if err := tab.Root.Validate(); err != nil {
+		if err := tab.validateContent(); err != nil {
 			return err
 		}
+	}
+	return nil
+}
+
+func (tab LayoutTab) validateContent() error {
+	if tab.FilePath == "" {
+		return tab.Root.Validate()
+	}
+	if tab.Root.Kind != "" {
+		return fmt.Errorf("layout file tab %q cannot hold panes", tab.ID)
 	}
 	return nil
 }

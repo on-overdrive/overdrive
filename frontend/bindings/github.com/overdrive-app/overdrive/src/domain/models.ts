@@ -343,12 +343,19 @@ export enum LayoutNodeKind {
 };
 
 /**
- * LayoutTab is a tab of a workspace, holding its own panes.
+ * LayoutTab is a tab of a workspace, holding its own panes or, when FilePath
+ * is set, an open file and no pane.
  */
 export interface LayoutTab {
     "id": string;
     "title": string;
     "root": LayoutNode;
+
+    /**
+     * FilePath is the file of a file tab, relative to the workspace folder
+     * with forward slashes.
+     */
+    "filePath"?: string;
 }
 
 /**

@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { SplitDirection, TerminalRole, type LayoutTab, type TerminalLayout } from '@backend/domain';
+import {
+  LayoutNodeKind,
+  SplitDirection,
+  TerminalRole,
+  type LayoutTab,
+  type TerminalLayout,
+} from '@backend/domain';
 import { paneNode, panesOf, splitPane } from './layout-operations';
 import { edgeAt, mergeTab, movePane, movePaneToTab, moveTab } from './drag-operations';
 
@@ -76,5 +82,22 @@ describe('drag operations', () => {
     const merged = mergeTab(layout, 'two', 'a', 'right');
     expect(merged.tabs?.map((each) => each.id)).toEqual(['one']);
     expect(ids(merged.tabs![0].root)).toEqual(['a', 'b']);
+  });
+
+  it('leaves a file tab alone when merged into, or receiving, a pane', () => {
+    const fileTab: LayoutTab = {
+      id: 'file',
+      title: 'a.ts',
+      filePath: 'a.ts',
+      root: { kind: LayoutNodeKind.$zero },
+    };
+    const layout: TerminalLayout = {
+      taskId: 'task',
+      tabs: [tab('one', pane('a')), fileTab],
+      activeTabId: 'one',
+    };
+
+    expect(mergeTab(layout, 'file', 'a', 'right')).toBe(layout);
+    expect(movePaneToTab(layout, 'a', 'file', 'new')).toBe(layout);
   });
 });

@@ -4,8 +4,8 @@ import { Injectable, signal } from '@angular/core';
 const TREE_STORAGE_KEY = 'overdrive.changes-tree';
 
 /**
- * Whether changed files show as a tree of folders or as a list, the same in
- * the changes of a task, in those to commit and in its review.
+ * Whether files show as a tree of folders or as a list, the same in the
+ * changes of a task, in those to commit, in its review and in the search.
  */
 @Injectable({ providedIn: 'root' })
 export class ChangeTreePreference {

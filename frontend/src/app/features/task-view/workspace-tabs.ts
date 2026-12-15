@@ -6,6 +6,7 @@ import {
   type LayoutTab,
   type Task,
 } from '@backend/domain';
+import { ConfirmationStore } from '@core/dialogs/confirmation-store';
 import { ContextMenuStore, type MenuItem } from '@core/dialogs/context-menu-store';
 import { onWindows } from '@core/runtime/desktop-host';
 import { AgentStatusesStore } from '@core/workspace/agent-statuses-store';
@@ -13,6 +14,7 @@ import { AgentsStore } from '@core/workspace/agents-store';
 import { LayoutDragStore } from '@features/layout/layout-drag-store';
 import { TabBarDrag } from './tab-bar-drag';
 import { LayoutsStore } from '@features/layout/layouts-store';
+import { FileEditorStore } from '@features/file-editor/file-editor-store';
 import { activeTab } from '@features/layout/tab-operations';
 import { TerminalStatesStore } from '@features/layout/terminal-states-store';
 import { ShellsStore } from '@features/terminal/shells-store';
@@ -21,6 +23,7 @@ import { AgentIcon } from '@shared/agent-icon';
 import { Icon } from '@shared/icon';
 import { IconButton } from '@shared/icon-button';
 import { StatusDot } from '@shared/status-dot';
+import { I18nStore } from '@shared/i18n/i18n-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 /**
@@ -51,6 +54,9 @@ export class WorkspaceTabs {
   private readonly actions = inject(WorkspaceActions);
   private readonly agents = inject(AgentsStore);
   private readonly shells = inject(ShellsStore);
+  private readonly fileEditor = inject(FileEditorStore);
+  private readonly confirmations = inject(ConfirmationStore);
+  private readonly i18n = inject(I18nStore);
 
   constructor() {
     void this.shells.load();
@@ -90,6 +96,10 @@ export class WorkspaceTabs {
     return !hasAgentPane && detected ? this.agents.displayName(detected) : tab.title;
   }
 
+  protected isUnsaved(tab: LayoutTab): boolean {
+    return !!tab.filePath && this.fileEditor.isDirty(this.task().id, tab.filePath);
+  }
+
   protected statusOf(terminalId: string) {
     return this.agentStatuses.statusOf(terminalId);
   }
@@ -106,8 +116,28 @@ export class WorkspaceTabs {
 
   protected async close(tab: LayoutTab, event: MouseEvent): Promise<void> {
     event.stopPropagation();
+    if (tab.filePath && !(await this.mayDiscard(tab.filePath))) {
+      return;
+    }
     const panes = this.layouts.closeTab(this.task().id, tab.id);
     await Promise.all(panes.map((pane) => this.terminalStates.close(pane.paneId ?? '')));
+  }
+
+  /** Asks before dropping unsaved edits, then forgets the file so reopening reads the disk. */
+  private async mayDiscard(filePath: string): Promise<boolean> {
+    const taskId = this.task().id;
+    const confirmed =
+      !this.fileEditor.isDirty(taskId, filePath) ||
+      (await this.confirmations.ask({
+        title: this.i18n.t('Close without saving?'),
+        message: this.i18n.t('Your changes to this file will be lost.'),
+        confirmLabel: 'Close',
+        tone: 'danger',
+      }));
+    if (confirmed) {
+      this.fileEditor.forget(taskId, filePath);
+    }
+    return confirmed;
   }
 
   protected openNewMenu(event: MouseEvent): void {

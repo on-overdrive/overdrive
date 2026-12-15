@@ -27,7 +27,8 @@ interface PanelWidths {
 export type PaletteTab = 'all' | 'tasks' | 'commands' | 'scripts' | 'ssh';
 
 /** Side panel tabs; a plugin panel is `plugin:<plugin>:<panel>`. */
-export type SidePanelTab = 'changes' | 'commit' | 'graph' | 'sessions' | `plugin:${string}`;
+export type SidePanelTab =
+  'changes' | 'commit' | 'graph' | 'sessions' | 'search' | `plugin:${string}`;
 
 /** Which panels and overlays are open. */
 @Injectable({ providedIn: 'root' })
@@ -41,6 +42,8 @@ export class PanelsStore {
   readonly paletteTab = signal<PaletteTab>('all');
   readonly settingsOpen = signal(false);
   readonly portsOpen = signal(false);
+  /** Bumped to ask the search tab to focus its field. */
+  readonly searchFocusRequest = signal(0);
   /** The pull request board covers the task area while it is open. */
   readonly boardOpen = signal(false);
   /** The review of the task on screen covers the task area while it is open. */
