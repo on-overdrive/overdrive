@@ -102,6 +102,14 @@ export function Interrupt(taskID: string, terminalID: string): $CancellablePromi
 }
 
 /**
+ * PastConversations returns the other conversations Claude Code kept for the
+ * folder of the agent of a terminal, the latest first, as its /resume lists them.
+ */
+export function PastConversations(taskID: string, terminalID: string): $CancellablePromise<$models.PastConversation[] | null> {
+    return $Call.ByID(2026850636, taskID, terminalID);
+}
+
+/**
  * PendingRequests returns the questions and permission requests the agent
  * of a terminal waits on.
  */
@@ -129,6 +137,17 @@ export function RemoteControls(): $CancellablePromise<domain$0.RemoteControlChan
  */
 export function Requests(): $CancellablePromise<$models.Requests | null> {
     return $Call.ByID(363588642);
+}
+
+/**
+ * Rewind takes the conversation of the agent of a terminal back to before
+ * one of the user's messages, counted from the latest, which is 1, through
+ * the menus of /rewind. The code goes back too when asked and when Claude
+ * Code can restore it. The message Claude Code puts back in its prompt is
+ * cleared, for the chat to put it back in its own field.
+ */
+export function Rewind(taskID: string, terminalID: string, messagesBack: number, restoreCode: boolean): $CancellablePromise<void> {
+    return $Call.ByID(2199892191, taskID, terminalID, messagesBack, restoreCode);
 }
 
 /**

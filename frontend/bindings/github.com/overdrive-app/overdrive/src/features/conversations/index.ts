@@ -12,6 +12,7 @@ export type {
     Conversation,
     Message,
     Part,
+    PastConversation,
     Question,
     QuestionOption,
     Request,

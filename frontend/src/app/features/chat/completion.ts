@@ -68,7 +68,7 @@ function fileScore(path: string, query: string): number {
   return inOrder(path, query) ? 100 : 0;
 }
 
-/** The commands that match a query, those whose name starts with it first. */
+/** The commands that match a query, those whose name starts with it first, then in alphabetical order. */
 export function rankCommands(
   commands: readonly Command[],
   query: string,
@@ -89,9 +89,12 @@ export function rankCommands(
     return command.description.toLowerCase().includes(wanted) ? 1 : 0;
   };
   return commands
-    .map((command, index) => ({ command, index, score: score(command) }))
+    .map((command) => ({ command, score: score(command) }))
     .filter((entry) => entry.score > 0)
-    .sort((first, second) => second.score - first.score || first.index - second.index)
+    .sort(
+      (first, second) =>
+        second.score - first.score || first.command.name.localeCompare(second.command.name),
+    )
     .slice(0, limit)
     .map((entry) => entry.command);
 }

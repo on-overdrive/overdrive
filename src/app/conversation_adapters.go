@@ -1,9 +1,12 @@
 package app
 
 import (
+	"encoding/base64"
+
 	"github.com/overdrive-app/overdrive/src/domain"
 	"github.com/overdrive-app/overdrive/src/features/sessions"
 	"github.com/overdrive-app/overdrive/src/features/tasks"
+	"github.com/overdrive-app/overdrive/src/features/terminals"
 	"github.com/overdrive-app/overdrive/src/shared/failures"
 )
 
@@ -52,4 +55,17 @@ func (source conversationWorktrees) WorktreePath(taskID string) (string, error) 
 		return "", err
 	}
 	return task.WorktreePath, nil
+}
+
+type conversationTerminals struct {
+	*terminals.Manager
+}
+
+func (adapter conversationTerminals) Output(terminalID string) ([]byte, int64, error) {
+	snapshot, err := adapter.Snapshot(terminalID)
+	if err != nil {
+		return nil, 0, err
+	}
+	data, err := base64.StdEncoding.DecodeString(snapshot.Data)
+	return data, snapshot.EndOffset, err
 }

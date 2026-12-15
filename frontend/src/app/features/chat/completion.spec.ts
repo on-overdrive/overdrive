@@ -68,16 +68,26 @@ describe('rankCommands', () => {
     command('review'),
   ];
 
-  it('ranks names starting with the query first, keeping their order', () => {
-    expect(rankCommands(commands, 'c', 10).map((found) => found.name)).toEqual([
-      'clear',
-      'compact',
-    ]);
+  it('puts the names that start with the query first, then the others', () => {
     expect(rankCommands(commands, 'rev', 10).map((found) => found.name)).toEqual([
       'review',
       'frontend:review',
     ]);
     expect(rankCommands(commands, 'summ', 10).map((found) => found.name)).toEqual(['compact']);
+  });
+
+  it('keeps first a name that starts with the query over an earlier one whose description holds it', () => {
+    const listed = [command('add-dir', 'Add a directory to resume from'), command('resume')];
+
+    expect(rankCommands(listed, 're', 1).map((found) => found.name)).toEqual(['resume']);
+  });
+
+  it('lists the commands in alphabetical order when nothing is typed, up to the limit', () => {
+    expect(rankCommands(commands, '', 3).map((found) => found.name)).toEqual([
+      'clear',
+      'compact',
+      'frontend:review',
+    ]);
   });
 });
 

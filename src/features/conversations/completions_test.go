@@ -1,6 +1,7 @@
 package conversations
 
 import (
+	"encoding/json"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -130,5 +131,41 @@ func TestFolderEntriesReachOutsideTheWorktree(t *testing.T) {
 	withoutWorktree := NewService(fakeSessions{}, fakeTranscripts{}, &recordingTerminal{}, fakeWorktrees{}, nil)
 	if entries, _ := withoutWorktree.FolderEntries("task", "../"); len(entries) != 0 {
 		t.Fatalf("a relative folder was read without a worktree: %q", entries)
+	}
+}
+
+func TestCommandsOfClaudeCodeIncludeTheEnabledPlugins(t *testing.T) {
+	home := t.TempDir()
+	enabled, disabled := filepath.Join(home, "cache", "superpowers"), filepath.Join(home, "cache", "old")
+	installed, _ := json.Marshal(map[string]any{"plugins": map[string]any{
+		"superpowers@official": []map[string]string{{"installPath": enabled}},
+		"old@official":         []map[string]string{{"installPath": disabled}},
+	}})
+	write(t, filepath.Join(home, ".claude", "plugins", "installed_plugins.json"), string(installed))
+	write(t, filepath.Join(home, ".claude", "settings.json"),
+		`{"enabledPlugins": {"superpowers@official": true, "old@official": false}}`)
+	write(t, filepath.Join(enabled, "skills", "brainstorming", "SKILL.md"),
+		"---\nname: brainstorming\ndescription: Explore ideas\nargument-hint: topic\n---\n")
+	write(t, filepath.Join(enabled, "commands", "plan.md"), "Write a plan")
+	write(t, filepath.Join(disabled, "skills", "hidden", "SKILL.md"), "---\nname: hidden\n---\n")
+
+	service := NewService(fakeSessions{}, fakeTranscripts{}, &recordingTerminal{}, fakeWorktrees{}, nil)
+	service.homeDirectory = home
+	commands, err := service.Commands("task", "task:agent", "claude-code")
+	if err != nil {
+		t.Fatal(err)
+	}
+	byName := map[string]Command{}
+	for _, command := range commands {
+		byName[command.Name] = command
+	}
+	if got := byName["superpowers:brainstorming"]; got != (Command{Name: "superpowers:brainstorming", Description: "Explore ideas", Source: "skill", Argument: "topic"}) {
+		t.Fatalf("superpowers:brainstorming = %+v", got)
+	}
+	if got := byName["superpowers:plan"]; got.Source != "plugin" || got.Description != "Write a plan" {
+		t.Fatalf("superpowers:plan = %+v", got)
+	}
+	if _, found := byName["old:hidden"]; found {
+		t.Fatalf("a disabled plugin is listed: %+v", commands)
 	}
 }

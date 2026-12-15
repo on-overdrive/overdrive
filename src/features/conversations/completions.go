@@ -3,6 +3,7 @@ package conversations
 import (
 	"bufio"
 	"context"
+	"encoding/json"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -26,13 +27,14 @@ type Command struct {
 	Name        string `json:"name"`
 	Description string `json:"description"`
 	// Source tells where the command comes from: "builtin", "project",
-	// "personal", or "skill".
+	// "personal", "plugin", or "skill".
 	Source string `json:"source"`
 	// Argument hints what follows the command, empty when nothing does.
 	Argument string `json:"argument"`
 	// Interactive tells that the command, sent without an argument, opens a
 	// screen of the agent in its terminal, such as a picker, rather than
-	// writing an answer in the conversation.
+	// writing an answer in the conversation. The chat shows the pickers of
+	// /resume and /rewind itself, so they are not.
 	Interactive bool `json:"interactive,omitempty"`
 }
 
@@ -182,6 +184,7 @@ func (service *Service) Commands(taskID string, terminalID string, providerIdent
 		if service.homeDirectory != "" {
 			commands = append(commands, markdownCommands(filepath.Join(service.homeDirectory, ".claude", "commands"), "personal")...)
 			commands = append(commands, skills(filepath.Join(service.homeDirectory, ".claude", "skills"))...)
+			commands = append(commands, pluginCommands(filepath.Join(service.homeDirectory, ".claude"))...)
 		}
 		listed, err := service.listedSkills(taskID, terminalID)
 		if err != nil {
@@ -243,6 +246,45 @@ func skills(folder string) []Command {
 		commands = append(commands, Command{Name: entry.Name(), Description: header.description, Source: "skill", Argument: header.argument})
 	}
 	return commands
+}
+
+// pluginCommands reads the skills and commands of the Claude Code plugins
+// the user enabled, prefixed with their plugin as in "superpowers:brainstorming".
+// shortcut: only plugins enabled in the user's settings.json count, read the
+// project's settings too if plugins enabled per project go missing.
+func pluginCommands(configurationDirectory string) []Command {
+	var installed struct {
+		Plugins map[string][]struct {
+			InstallPath string `json:"installPath"`
+		} `json:"plugins"`
+	}
+	var settings struct {
+		EnabledPlugins map[string]bool `json:"enabledPlugins"`
+	}
+	if !readJSON(filepath.Join(configurationDirectory, "plugins", "installed_plugins.json"), &installed) ||
+		!readJSON(filepath.Join(configurationDirectory, "settings.json"), &settings) {
+		return nil
+	}
+	commands := []Command{}
+	for key, installations := range installed.Plugins {
+		if !settings.EnabledPlugins[key] || len(installations) == 0 {
+			continue
+		}
+		plugin, _, _ := strings.Cut(key, "@")
+		folder := installations[0].InstallPath
+		found := append(skills(filepath.Join(folder, "skills")), markdownCommands(filepath.Join(folder, "commands"), "plugin")...)
+		for _, command := range found {
+			command.Name = plugin + ":" + command.Name
+			commands = append(commands, command)
+		}
+	}
+	return commands
+}
+
+// readJSON decodes a JSON file, and tells whether it could.
+func readJSON(path string, value any) bool {
+	content, err := os.ReadFile(path)
+	return err == nil && json.Unmarshal(content, value) == nil
 }
 
 type markdownHeader struct {
@@ -334,9 +376,9 @@ var builtinCommands = map[string][]Command{
 		{Name: "model", Description: "Switch the model", Source: "builtin", Interactive: true, Argument: "model"},
 		{Name: "permissions", Description: "Manage the permissions", Source: "builtin", Interactive: true},
 		{Name: "plugin", Description: "Manage plugins", Source: "builtin", Interactive: true},
-		{Name: "resume", Description: "Resume another conversation", Source: "builtin", Interactive: true},
+		{Name: "resume", Description: "Resume another conversation", Source: "builtin"},
 		{Name: "review", Description: "Review a pull request", Source: "builtin"},
-		{Name: "rewind", Description: "Go back to an earlier point", Source: "builtin", Interactive: true},
+		{Name: "rewind", Description: "Go back to an earlier point", Source: "builtin"},
 		{Name: "security-review", Description: "Review the pending changes for security", Source: "builtin"},
 		{Name: "status", Description: "Show the version, model and account", Source: "builtin", Interactive: true},
 		{Name: "usage", Description: "Show the plan usage", Source: "builtin", Interactive: true},

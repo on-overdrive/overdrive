@@ -19,9 +19,12 @@ type RemoteSessionLocator interface {
 	RemoteSessionURL(providerIdentifier string, sessionIdentifier string) string
 }
 
-// TerminalWriter types into the terminal of an agent.
+// TerminalWriter types into the terminal of an agent and reads what it
+// printed: the recent output, with its escape sequences, and the offset of
+// its end in all the terminal ever printed.
 type TerminalWriter interface {
 	Write(terminalID string, data string) error
+	Output(terminalID string) ([]byte, int64, error)
 }
 
 // WorktreeSource finds the worktree of a task, where its files are mentioned

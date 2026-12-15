@@ -58,8 +58,11 @@ const MAXIMUM_DICTATION_SECONDS = 300;
 /** How long the commands, and the files of the worktree, are reused for completion. */
 const COMPLETIONS_LIFETIME_MILLISECONDS = 20_000;
 
-/** How many completions show at most. */
+/** How many completions show at most: files, and commands while only / is typed. */
 const SUGGESTION_LIMIT = 50;
+
+/** How many command completions show at most once a letter follows the /. */
+const COMMAND_SUGGESTION_LIMIT = 5;
 
 /** The suggestion that goes up to the folder above. */
 const PARENT_FOLDER = '../';
@@ -121,19 +124,26 @@ const PARENT_FOLDER = '../';
           }
         </div>
       }
-      <textarea
-        #field
-        rows="2"
-        [attr.aria-label]="'Message the agent' | t"
-        [placeholder]="placeholder() | t"
-        [value]="text()"
-        [disabled]="disabled()"
-        (input)="change()"
-        (keydown)="keydown($event)"
-        (click)="complete()"
-        (paste)="pasteImage($event)"
-        (blur)="closeSuggestions()"
-      ></textarea>
+      <div class="field">
+        @if (argumentHint(); as argumentHint) {
+          <div class="argument-hint" aria-hidden="true">
+            <span class="typed">{{ text() }}</span>{{ argumentHint }}
+          </div>
+        }
+        <textarea
+          #field
+          rows="2"
+          [attr.aria-label]="'Message the agent' | t"
+          [placeholder]="placeholder() | t"
+          [value]="text()"
+          [disabled]="disabled()"
+          (input)="change()"
+          (keydown)="keydown($event)"
+          (click)="complete()"
+          (paste)="pasteImage($event)"
+          (blur)="closeSuggestions()"
+        ></textarea>
+      </div>
       <div class="toolbar" (click)="$event.stopPropagation()">
         <button
           type="button"
@@ -289,6 +299,25 @@ const PARENT_FOLDER = '../';
     }
     .remove:hover {
       color: var(--color-text-strong);
+    }
+    .field {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+    .argument-hint {
+      position: absolute;
+      inset: 0;
+      padding: 0 var(--space-3);
+      overflow: hidden;
+      color: var(--color-text-subtle);
+      font-size: var(--text-md);
+      line-height: 1.5;
+      white-space: pre-wrap;
+      pointer-events: none;
+    }
+    .argument-hint .typed {
+      visibility: hidden;
     }
     textarea {
       min-height: 44px;
@@ -446,6 +475,14 @@ export class ChatComposer {
   protected readonly loading = signal(false);
   /** The commands and files read, with the agent or task they are of. */
   private commands: { of: string; list: Command[]; readAt: number } | undefined;
+  /** The argument of the command just completed, shown faint until something is typed after it. */
+  protected readonly argumentHint = computed(() => {
+    const completed = /^\/(\S+) $/.exec(this.text());
+    const name = completed?.[1];
+    return name
+      ? (this.knownCommands().find((command) => command.name === name)?.argument ?? '')
+      : '';
+  });
   private files: { of: string; list: string[]; readAt: number } | undefined;
   /** The entries of the folders outside the worktree, by task and folder. */
   private readonly folders = new Map<string, { list: string[]; readAt: number }>();
@@ -671,7 +708,8 @@ export class ChatComposer {
 
   private suggestionsFor(trigger: CompletionTrigger): Suggestion[] {
     if (trigger.kind === 'command') {
-      return rankCommands(this.knownCommands(), trigger.query, SUGGESTION_LIMIT).map((command) => ({
+      const limit = trigger.query ? COMMAND_SUGGESTION_LIMIT : SUGGESTION_LIMIT;
+      return rankCommands(this.knownCommands(), trigger.query, limit).map((command) => ({
         key: command.name,
         icon: command.source === 'skill' ? 'sparkle' : 'terminal',
         label: '/' + command.name,

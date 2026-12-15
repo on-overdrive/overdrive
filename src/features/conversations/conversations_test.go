@@ -124,6 +124,10 @@ func (terminal *recordingTerminal) Write(_ string, data string) error {
 	return nil
 }
 
+func (terminal *recordingTerminal) Output(string) ([]byte, int64, error) {
+	return nil, 0, nil
+}
+
 func TestConversationFollowsTheTranscript(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "s1.jsonl")
 	if err := os.WriteFile(path, []byte(claudeTranscript), 0o644); err != nil {
