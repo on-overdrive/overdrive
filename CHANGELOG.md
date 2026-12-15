@@ -11,7 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - After the setup of the first launch, an optional tour shows the basics on the
   interface itself: add a project, create a worktree, run the application,
-  review the code and follow the pull requests. Start it again with "Start the
+  review the code and follow the pull requests. An example stands in for what is
+  not there yet, such as a first project. Start it again with "Start the
   tour" in the command palette.
 - A session can be transferred to an agent in another worktree of the project,
   from the same dialog. The new agent is told where the previous one worked and
