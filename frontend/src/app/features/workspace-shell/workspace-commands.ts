@@ -17,6 +17,7 @@ import { PullRequestBoardStore } from '@features/pull-request-board/pull-request
 import { StayAwakeStore } from '@features/stay-awake/stay-awake-store';
 import { OnboardingStore } from '@features/onboarding/onboarding-store';
 import { TourStore } from '@features/onboarding/tour-store';
+import { StaleWorktreesStore } from '@features/stale-worktrees/stale-worktrees-store';
 
 /** Registers the commands of the whole window and their shortcuts. */
 @Injectable({ providedIn: 'root' })
@@ -38,6 +39,7 @@ export class WorkspaceCommands {
   private readonly onboarding = inject(OnboardingStore);
   private readonly tour = inject(TourStore);
   private readonly globalRuns = inject(GlobalRunsStore);
+  private readonly staleWorktrees = inject(StaleWorktreesStore);
 
   /** The workspace on screen, or the main workspace of the first project. */
   private targetWorkspace() {
@@ -108,6 +110,14 @@ export class WorkspaceCommands {
             void this.projectRuns.run(task);
           }
         },
+      },
+      {
+        identifier: 'worktrees.deleteStale',
+        title: 'Delete the stale worktrees',
+        group: 'General',
+        icon: 'trash',
+        available: () => this.staleWorktrees.stale().length > 0,
+        run: () => this.staleWorktrees.show(),
       },
       {
         identifier: 'general.gettingStarted',

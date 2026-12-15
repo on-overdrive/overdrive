@@ -71,7 +71,11 @@ func (pull gitHubPullRequest) toPullRequest() PullRequest {
 	case pull.Draft:
 		state = PullRequestDraft
 	}
-	return PullRequest{Number: pull.Number, Title: pull.Title, State: state, URL: pull.HTMLURL, BaseBranch: pull.Base.Ref, Author: pull.User.Login}
+	mergedAt := ""
+	if pull.MergedAt != nil {
+		mergedAt = *pull.MergedAt
+	}
+	return PullRequest{Number: pull.Number, Title: pull.Title, State: state, URL: pull.HTMLURL, BaseBranch: pull.Base.Ref, Author: pull.User.Login, MergedAt: mergedAt}
 }
 
 // pullRequest is the open pull request of the branch, else its latest one.

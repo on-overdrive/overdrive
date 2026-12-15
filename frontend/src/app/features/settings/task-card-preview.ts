@@ -38,7 +38,15 @@ const SAMPLE_STATUSES: Record<string, TaskStatus> = {
 
 const SAMPLE_REVIEW: Review = {
   repository: { provider: 'github', host: '', owner: '', name: '', url: '' },
-  pullRequest: { number: 26, title: '', state: 'open', url: '', baseBranch: 'main', author: '' },
+  pullRequest: {
+    number: 26,
+    title: '',
+    state: 'open',
+    url: '',
+    baseBranch: 'main',
+    author: '',
+    mergedAt: '',
+  },
   builds: [
     { provider: 'github', name: '', status: 'passing', summary: '', url: '', canRestart: false },
   ],

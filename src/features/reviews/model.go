@@ -51,6 +51,8 @@ type PullRequest struct {
 	URL        string `json:"url"`
 	BaseBranch string `json:"baseBranch"`
 	Author     string `json:"author"`
+	// MergedAt is when it was merged, in RFC 3339; empty when it was not.
+	MergedAt string `json:"mergedAt"`
 }
 
 // Build is the last build of a branch on a build server.

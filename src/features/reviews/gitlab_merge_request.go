@@ -30,7 +30,7 @@ const gitLabNoteFields = `pageInfo { hasPreviousPage startCursor }
 
 // gitLabSummaryFields identify a merge request.
 const gitLabSummaryFields = `iid title webUrl state draft sourceBranch targetBranch sourceProjectId projectId
-  author { username }`
+  mergedAt author { username }`
 
 // gitLabReviewFields are everything the review of a merge request depends on.
 const gitLabReviewFields = gitLabSummaryFields + `
@@ -135,6 +135,7 @@ type gitLabMergeRequest struct {
 	Author          *gitLabUser `json:"author"`
 	CreatedAt       string      `json:"createdAt"`
 	UpdatedAt       string      `json:"updatedAt"`
+	MergedAt        *string     `json:"mergedAt"`
 	HeadSHA         string      `json:"diffHeadSha"`
 	Conflicts       bool        `json:"conflicts"`
 	NoteCount       int         `json:"userNotesCount"`
@@ -175,7 +176,16 @@ func (request gitLabMergeRequest) toPullRequest() PullRequest {
 		URL:        request.WebURL,
 		BaseBranch: request.TargetBranch,
 		Author:     gitLabLogin(request.Author),
+		MergedAt:   valueOrEmpty(request.MergedAt),
 	}
+}
+
+// valueOrEmpty is the text a field holds, or nothing when it is null.
+func valueOrEmpty(value *string) string {
+	if value == nil {
+		return ""
+	}
+	return *value
 }
 
 // gitLabLogin is the name of a user, or the one GitLab gives to the work of

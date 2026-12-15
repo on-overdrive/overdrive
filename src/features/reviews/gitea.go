@@ -33,12 +33,14 @@ func (forge gitea) account() (string, error) {
 }
 
 type giteaPullRequest struct {
-	Number  int    `json:"number"`
-	Title   string `json:"title"`
-	State   string `json:"state"`
-	Merged  bool   `json:"merged"`
-	HTMLURL string `json:"html_url"`
-	Base    struct {
+	Number int    `json:"number"`
+	Title  string `json:"title"`
+	State  string `json:"state"`
+	Merged bool   `json:"merged"`
+	// MergedAt is empty, or null, for a pull request not merged.
+	MergedAt *string `json:"merged_at"`
+	HTMLURL  string  `json:"html_url"`
+	Base     struct {
 		Ref string `json:"ref"`
 	} `json:"base"`
 	Head struct {
@@ -59,7 +61,11 @@ func (pull giteaPullRequest) toPullRequest() PullRequest {
 	case hasDraftPrefix(pull.Title):
 		state = PullRequestDraft
 	}
-	return PullRequest{Number: pull.Number, Title: pull.Title, State: state, URL: pull.HTMLURL, BaseBranch: pull.Base.Ref, Author: pull.User.Login}
+	mergedAt := ""
+	if pull.Merged && pull.MergedAt != nil {
+		mergedAt = *pull.MergedAt
+	}
+	return PullRequest{Number: pull.Number, Title: pull.Title, State: state, URL: pull.HTMLURL, BaseBranch: pull.Base.Ref, Author: pull.User.Login, MergedAt: mergedAt}
 }
 
 // pullRequest is the open pull request of the branch, else its latest one.

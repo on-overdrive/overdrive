@@ -1748,4 +1748,16 @@ export const FRENCH: Record<string, string> = {
     'Après six heures d’absence, propose de reprendre les dernières tâches.',
   'Pick up where you left off.': 'Reprenez là où vous vous étiez arrêté.',
   'Resume selected': 'Reprendre la sélection',
+  'Merged more than a day ago: this worktree can be deleted.':
+    'Mergé il y a plus d’un jour : ce worktree peut être supprimé.',
+  'Stale worktrees': 'Worktrees périmés',
+  'Their pull request was merged more than a day ago. Delete them?':
+    'Leur pull request a été mergée il y a plus d’un jour. Les supprimer ?',
+  'merged {when}': 'mergé {when}',
+  '{count} uncommitted files would be lost': '{count} fichiers non commités seraient perdus',
+  '{count} commits would be lost': '{count} commits seraient perdus',
+  'Keep them': 'Les garder',
+  'Delete selected': 'Supprimer la sélection',
+  '{count} worktrees deleted': '{count} worktrees supprimés',
+  'Delete the stale worktrees': 'Supprimer les worktrees périmés',
 };

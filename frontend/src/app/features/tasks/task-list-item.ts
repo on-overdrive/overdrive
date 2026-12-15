@@ -10,12 +10,22 @@ import { taskStatusLabel } from './task-status-label';
 import { TaskCardBadges } from './task-card-badges';
 import { TaskCardItemsStore } from './task-card-items-store';
 import { Autofocus } from '@shared/autofocus';
+import { StaleWorktreeBadge } from '@features/stale-worktrees/stale-worktree-badge';
+import { StaleWorktreesStore } from '@features/stale-worktrees/stale-worktrees-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 /** A task in the sidebar: title, branch, agent and, on the right, status. A double click renames it. */
 @Component({
   selector: 'app-task-list-item',
-  imports: [TranslatePipe, StatusDot, Autofocus, BranchGroupBadge, ReviewIndicator, TaskCardBadges],
+  imports: [
+    TranslatePipe,
+    StatusDot,
+    Autofocus,
+    BranchGroupBadge,
+    ReviewIndicator,
+    TaskCardBadges,
+    StaleWorktreeBadge,
+  ],
   template: `
     @if (editing()) {
       <div class="row">
@@ -43,6 +53,9 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
         <span class="text">
           <span class="title-line">
             <span class="title">{{ task().title }}</span>
+            @if (staleWorktrees.isStale(task().id)) {
+              <app-stale-worktree-badge />
+            }
             @if (items.isShown('linkedProjects') && group(); as group) {
               <app-branch-group-badge
                 [color]="groups.colorOf(group.branch)"
@@ -147,6 +160,7 @@ export class TaskListItem {
   protected readonly groups = inject(BranchGroupsStore);
   protected readonly reviews = inject(ReviewsStore);
   protected readonly items = inject(TaskCardItemsStore);
+  protected readonly staleWorktrees = inject(StaleWorktreesStore);
   /** The line under the title, without what the user hid; nothing when all is. */
   protected readonly details = computed(() => {
     const branch = this.items.isShown('branch') ? this.task().branch || this.statusLabel() : '';

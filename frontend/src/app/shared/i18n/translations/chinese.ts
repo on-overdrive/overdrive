@@ -1565,4 +1565,16 @@ export const CHINESE: Record<string, string> = {
     '离开六小时后，提供最近的任务以便继续。',
   'Pick up where you left off.': '从上次离开的地方继续。',
   'Resume selected': '恢复所选任务',
+  'Merged more than a day ago: this worktree can be deleted.':
+    '合并已超过一天：可以删除此 worktree。',
+  'Stale worktrees': '过时的 worktree',
+  'Their pull request was merged more than a day ago. Delete them?':
+    '它们的拉取请求已合并超过一天。要删除吗？',
+  'merged {when}': '合并于 {when}',
+  '{count} uncommitted files would be lost': '将丢失 {count} 个未提交的文件',
+  '{count} commits would be lost': '将丢失 {count} 个提交',
+  'Keep them': '保留',
+  'Delete selected': '删除所选',
+  '{count} worktrees deleted': '已删除 {count} 个 worktree',
+  'Delete the stale worktrees': '删除过时的 worktree',
 };

@@ -113,6 +113,9 @@
 @if (jumpBackIn.open()) {
   <app-jump-back-in-panel />
 }
+@if (staleWorktrees.open()) {
+  <app-stale-worktrees-dialog />
+}
 <app-context-menu />
 @if (panels.paletteOpen()) {
   @defer {

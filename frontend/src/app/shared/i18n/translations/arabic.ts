@@ -1592,4 +1592,16 @@ export const ARABIC: Record<string, string> = {
     'بعد ست ساعات من الغياب، يعرض آخر المهام لاستئنافها.',
   'Pick up where you left off.': 'تابع من حيث توقفت.',
   'Resume selected': 'استئناف المحدد',
+  'Merged more than a day ago: this worktree can be deleted.':
+    'دُمج منذ أكثر من يوم: يمكن حذف مساحة العمل هذه.',
+  'Stale worktrees': 'مساحات العمل القديمة',
+  'Their pull request was merged more than a day ago. Delete them?':
+    'دُمج طلب السحب الخاص بها منذ أكثر من يوم. هل تريد حذفها؟',
+  'merged {when}': 'دُمج {when}',
+  '{count} uncommitted files would be lost': 'ستُفقد {count} ملفات غير مُودعة',
+  '{count} commits would be lost': 'ستُفقد {count} إيداعات',
+  'Keep them': 'الاحتفاظ بها',
+  'Delete selected': 'حذف المحدد',
+  '{count} worktrees deleted': 'حُذفت {count} مساحات عمل',
+  'Delete the stale worktrees': 'حذف مساحات العمل القديمة',
 };

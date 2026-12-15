@@ -249,6 +249,11 @@ export interface PullRequest {
     "url": string;
     "baseBranch": string;
     "author": string;
+
+    /**
+     * MergedAt is when it was merged, in RFC 3339; empty when it was not.
+     */
+    "mergedAt": string;
 }
 
 /**
