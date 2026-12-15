@@ -1,12 +1,19 @@
 :host {
-  position: relative;
   /* In a scrolling column, a file keeps its height instead of shrinking. */
   flex: none;
   display: block;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  overflow: hidden;
+  /* clip, not hidden: hidden would make the file a scroll container and stop its header sticking. */
+  overflow: clip;
   background: var(--color-surface);
+}
+
+/* The name and actions of a file stay in view while its diff scrolls. */
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 1;
 }
 
 .header {
