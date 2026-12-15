@@ -28,8 +28,8 @@ const (
 	// its restore done and the message back in its prompt, or after restoreTimeout.
 	quietPeriod    = 700 * time.Millisecond
 	restoreTimeout = 10 * time.Second
-	upKey        = "\x1b[A"
-	interruptKey = "\x03"
+	upKey          = "\x1b[A"
+	interruptKey   = "\x03"
 )
 
 // Marks of the menus of /rewind in the output of Claude Code, written
