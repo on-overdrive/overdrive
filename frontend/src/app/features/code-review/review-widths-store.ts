@@ -4,7 +4,7 @@ const WIDTHS_STORAGE_KEY = 'overdrive.review.widths';
 
 /** Width limits of the columns of the review, in pixels. */
 export const FILE_LIST_WIDTH = { minimum: 160, default: 240, maximum: 520 };
-export const REVIEW_SIDE_WIDTH = { minimum: 220, default: 280, maximum: 640 };
+export const REVIEW_SIDE_WIDTH = { minimum: 240, default: 280, maximum: 640 };
 
 interface Limits {
   minimum: number;

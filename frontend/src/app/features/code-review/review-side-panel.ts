@@ -15,6 +15,9 @@ import { SonarPanel } from './sonar-panel';
 
 type SidePanelView = 'analysis' | 'comments' | 'sonar';
 
+/** The width a tab takes with its label and its count, in the longest language, in pixels. */
+const TAB_WIDTH = 125;
+
 /**
  * The analysis of the agent, the comments of the user, or the issues of
  * Sonar once it is connected. With none, it folds to a strip of icons and
@@ -42,7 +45,7 @@ type SidePanelView = 'analysis' | 'comments' | 'sonar';
         (reset)="widths.resetSidePanel()"
       />
       <header>
-        <app-segmented-control [options]="options()" [(value)]="view" />
+        <app-segmented-control [options]="options()" [compact]="compact()" [(value)]="view" />
         <app-icon-button
           icon="chevronRight"
           label="Fold the analysis and the comments"
@@ -197,6 +200,11 @@ export class ReviewSidePanel {
         ]
       : []),
   ]);
+
+  /** Whether the panel is too narrow for the label of every tab. */
+  protected readonly compact = computed(
+    () => this.widths.sidePanel() < this.options().length * TAB_WIDTH,
+  );
 
   constructor() {
     // An analysis starting needs the panel; a comment is written in the code.

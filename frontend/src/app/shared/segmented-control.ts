@@ -53,6 +53,7 @@ export interface SegmentOption<Value extends string> {
       background: none;
       color: var(--color-text-muted);
       font-size: var(--text-sm);
+      white-space: nowrap;
       cursor: pointer;
     }
     button[aria-checked='true'] {

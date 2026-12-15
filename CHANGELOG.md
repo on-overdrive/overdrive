@@ -22,6 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   of the list; it now lands where the line shows.
 - Projects could not be dragged while the sidebar sorted them by name, activity
   or worktrees, without a word. Dropping one now goes back to your own order.
+- The tabs of the side panel of a review no longer break over two lines when it
+  is narrow: the others show their icon only.
 
 ## [0.20.0] - 2026-12-15
 
