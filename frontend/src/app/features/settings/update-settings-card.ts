@@ -45,7 +45,7 @@ const MINIMUM_AGES: SegmentOption<string>[] = [
         <label class="row">
           <span class="row-text">
             <span class="row-label">{{ 'Check for updates automatically' | t }}</span>
-            <span class="row-hint">{{ 'Looks for a new version every few hours.' | t }}</span>
+            <span class="row-hint">{{ 'Looks for a new version every few hours' | t }}</span>
           </span>
           <input
             type="checkbox"
@@ -58,7 +58,7 @@ const MINIMUM_AGES: SegmentOption<string>[] = [
           <span class="row-text">
             <span class="row-label">{{ 'Wait before offering a release' | t }}</span>
             <span class="row-hint">{{
-              'A release gets time to prove itself before it is offered.' | t
+              'A release gets time to prove itself before it is offered' | t
             }}</span>
           </span>
           <app-segmented-control
@@ -100,7 +100,7 @@ export class UpdateSettingsCard {
       case 'ready':
         return 'Restart to update';
       default:
-        return 'An update never interrupts a session.';
+        return 'An update never interrupts a session';
     }
   });
 }

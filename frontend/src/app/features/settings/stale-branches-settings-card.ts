@@ -41,7 +41,7 @@ const DAY_OPTIONS: SegmentOption<string>[] = [
           <div class="row">
             <span class="row-text">
               <span class="row-label">{{ 'Without a commit for' | t }}</span>
-              <span class="row-hint">{{ 'Days since the last commit of the branch.' | t }}</span>
+              <span class="row-hint">{{ 'Days since the last commit of the branch' | t }}</span>
             </span>
             <app-segmented-control
               [options]="dayOptions"

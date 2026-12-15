@@ -95,16 +95,12 @@ const ACTION_QUESTIONS: Record<Action, string> = {
       align-items: center;
       gap: var(--space-3);
       color: var(--color-text-subtle);
-      font-size: var(--text-xs);
-      font-weight: 600;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
+      font-size: var(--text-sm);
+      font-weight: 500;
     }
     .count {
       margin-left: auto;
       font-weight: 400;
-      letter-spacing: normal;
-      text-transform: none;
     }
     p {
       margin: 0;

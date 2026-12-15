@@ -16,7 +16,7 @@ import { SelectMenu, type SelectMenuOption } from '@shared/select-menu';
         <span class="row-text">
           <span class="row-label">{{ 'Default agent' | t }}</span>
           <span class="row-hint">{{
-            'New tasks start with it; the new task dialog can still pick another.' | t
+            'New tasks start with it; the new task dialog can still pick another' | t
           }}</span>
         </span>
         <span class="control">

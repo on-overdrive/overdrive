@@ -232,9 +232,8 @@ import type { SubagentEntry } from './subagent-entries';
     .label {
       margin: var(--space-3) 0 var(--space-2);
       color: var(--color-text-subtle);
-      font-size: var(--text-xs);
-      font-weight: 600;
-      text-transform: uppercase;
+      font-size: var(--text-sm);
+      font-weight: 500;
     }
     pre {
       max-height: 160px;

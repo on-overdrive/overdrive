@@ -16,7 +16,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
       <div class="row stacked">
         <span class="row-text">
           <span class="row-label">{{ 'Imported sounds' | t }}</span>
-          <span class="row-hint">{{ 'Choose them in the menus above.' | t }}</span>
+          <span class="row-hint">{{ 'Choose them in the menus above' | t }}</span>
         </span>
         <ul>
           @for (sound of player.customSounds(); track sound.value) {
@@ -80,7 +80,7 @@ export class CustomSoundList {
   protected async remove(sound: CustomSound): Promise<void> {
     const confirmed = await this.confirmation.ask({
       title: this.i18n.t('Delete {name}?', { name: sound.label }),
-      message: 'The notifications playing it go back to the system sound.',
+      message: 'The notifications playing it go back to the system sound',
       confirmLabel: 'Delete',
       tone: 'danger',
     });

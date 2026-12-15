@@ -18,15 +18,15 @@ export const SETTINGS_INDEX: Partial<Record<SettingsSection, IndexedSetting[]>> 
   general: [
     {
       label: 'Resume agents on launch',
-      hint: 'Agents running at quit pick up their last session.',
+      hint: 'Agents running at quit pick up their last session',
     },
     {
       label: 'Jump back in',
-      hint: 'After six hours away, offers the latest tasks to resume.',
+      hint: 'After six hours away, offers the latest tasks to resume',
     },
     {
       label: 'Linked tasks across projects',
-      hint: 'Agents can start a task in another project, on the same branch, when a change needs it.',
+      hint: 'Agents can start a task in another project, on the same branch, when a change needs it',
     },
     {
       label: 'Chat view',
@@ -34,20 +34,20 @@ export const SETTINGS_INDEX: Partial<Record<SettingsSection, IndexedSetting[]>> 
     },
     {
       label: 'Bots',
-      hint: 'Agents with a personality and a memory, that you talk to, that plan tasks and react when Overdrive opens or the computer wakes.',
+      hint: 'Agents with a personality and a memory, that you talk to, that plan tasks and react when Overdrive opens or the computer wakes',
     },
     {
       label: 'Color the usage bars by pace',
-      hint: 'Green while the Claude limits hold at this pace, orange when they get close, red when they would be reached before the reset.',
+      hint: 'Green while the Claude limits hold at this pace, orange when they get close, red when they would be reached before the reset',
     },
-    { label: 'Fetch the remotes', hint: 'Shows what each branch can pull.' },
-    { label: 'Language', hint: 'Auto follows the language of the computer.' },
+    { label: 'Fetch the remotes', hint: 'Shows what each branch can pull' },
+    { label: 'Language', hint: 'Auto follows the language of the computer' },
     { label: 'Stale branches' },
     {
       label: 'Detect stale branches',
       hint: 'Offers to delete the local and remote branches without a recent commit. Main, master, develop and the base branch are never offered.',
     },
-    { label: 'Without a commit for', hint: 'Days since the last commit of the branch.' },
+    { label: 'Without a commit for', hint: 'Days since the last commit of the branch' },
     {
       label: 'Never delete',
       hint: 'Branches matching these names are never offered, nor deleted. A star stands for any characters: release/* keeps release/2.0.',
@@ -58,14 +58,14 @@ export const SETTINGS_INDEX: Partial<Record<SettingsSection, IndexedSetting[]>> 
       hint: 'Shows the microphone of the chat. Off, Overdrive neither records nor transcribes.',
     },
     { label: 'Updates' },
-    { label: 'Check for updates automatically', hint: 'Looks for a new version every few hours.' },
+    { label: 'Check for updates automatically', hint: 'Looks for a new version every few hours' },
     {
       label: 'Wait before offering a release',
-      hint: 'A release gets time to prove itself before it is offered.',
+      hint: 'A release gets time to prove itself before it is offered',
     },
   ],
   appearance: [
-    { label: 'Font size', hint: 'For the interface and the terminals.' },
+    { label: 'Font size', hint: 'For the interface and the terminals' },
     {
       label: 'Animations',
       hint: 'Dialogs, menus and messages move in as they appear, unless the system asks for less motion.',
@@ -94,18 +94,18 @@ export const SETTINGS_INDEX: Partial<Record<SettingsSection, IndexedSetting[]>> 
     },
   ],
   notifications: [
-    { label: 'Notifications', hint: 'Turns them all on or off; choose them one by one below.' },
+    { label: 'Notifications', hint: 'Turns them all on or off; choose them one by one below' },
     { label: 'Notify me of' },
-    { label: 'Imported sounds', hint: 'Choose them in the menus above.' },
-    { label: 'System permission', hint: 'The system lets notifications through.' },
-    { label: 'Questions', hint: 'An agent waits for your answer.' },
-    { label: 'Finished turns', hint: 'An agent finished its turn.' },
-    { label: 'Agent failures', hint: 'An agent stopped with an error.' },
-    { label: 'SSH requests', hint: 'An agent asks to use an SSH connection.' },
-    { label: 'Builds', hint: 'A build of a branch ended.' },
-    { label: 'Pull requests', hint: 'A pull request of the board changed.' },
-    { label: 'Automatic merges', hint: 'A pull request was merged for you.' },
-    { label: 'Failed scripts', hint: 'A script exited with an error.' },
+    { label: 'Imported sounds', hint: 'Choose them in the menus above' },
+    { label: 'System permission', hint: 'The system lets notifications through' },
+    { label: 'Questions', hint: 'An agent waits for your answer' },
+    { label: 'Finished turns', hint: 'An agent finished its turn' },
+    { label: 'Agent failures', hint: 'An agent stopped with an error' },
+    { label: 'SSH requests', hint: 'An agent asks to use an SSH connection' },
+    { label: 'Builds', hint: 'A build of a branch ended' },
+    { label: 'Pull requests', hint: 'A pull request of the board changed' },
+    { label: 'Automatic merges', hint: 'A pull request was merged for you' },
+    { label: 'Failed scripts', hint: 'A script exited with an error' },
     {
       label: 'Heavy token usage',
       hint: 'Claude Code may reach its 5-hour or weekly limit before the reset, with the conversations responsible.',
@@ -120,11 +120,11 @@ export const SETTINGS_INDEX: Partial<Record<SettingsSection, IndexedSetting[]>> 
   agents: [
     {
       label: 'Default agent',
-      hint: 'New tasks start with it; the new task dialog can still pick another.',
+      hint: 'New tasks start with it; the new task dialog can still pick another',
     },
     {
       label: 'Start an agent from the branch of a project',
-      hint: 'Clicking the branch in the sidebar opens an agent when none runs there, instead of a terminal.',
+      hint: 'Clicking the branch in the sidebar opens an agent when none runs there, instead of a terminal',
     },
     { label: 'Versions' },
     {
@@ -144,12 +144,12 @@ export const SETTINGS_INDEX: Partial<Record<SettingsSection, IndexedSetting[]>> 
     },
     {
       label: 'Large conversation',
-      hint: 'Every message of a large conversation reads its whole context again.',
+      hint: 'Every message of a large conversation reads its whole context again',
     },
-    { label: 'Large from', hint: 'Tokens in the context of the conversation.' },
+    { label: 'Large from', hint: 'Tokens in the context of the conversation' },
     {
       label: 'Summary in the new session',
-      hint: 'A new session started instead of a resume reads the end of the previous conversation, taken from its transcript without asking any model.',
+      hint: 'A new session started instead of a resume reads the end of the previous conversation, taken from its transcript without asking any model',
     },
     { label: 'Running agents' },
     {
@@ -182,21 +182,21 @@ export const SETTINGS_INDEX: Partial<Record<SettingsSection, IndexedSetting[]>> 
   scripts: [
     {
       label: 'Open the scripts panel when a script starts',
-      hint: 'Applies to the scripts that run on their own.',
+      hint: 'Applies to the scripts that run on their own',
     },
   ],
   gitServer: [
     {
       label: 'Pull request board',
-      hint: 'The pull requests you wrote and the ones you review, from the title bar.',
+      hint: 'The pull requests you wrote and the ones you review, from the title bar',
     },
     {
       label: 'Check the pull requests',
-      hint: 'Overdrive reads your GitHub, GitLab and Gitea pull requests in the background, even when the window is not in front.',
+      hint: 'Overdrive reads your GitHub, GitLab and Gitea pull requests in the background, even when the window is not in front',
     },
     {
       label: 'Pull request notifications',
-      hint: 'A review requested, new feedback, commits after your review, checks failing or passing, or conflicts.',
+      hint: 'A review requested, new feedback, commits after your review, checks failing or passing, or conflicts',
     },
     {
       label: 'Review prompt',
@@ -204,28 +204,28 @@ export const SETTINGS_INDEX: Partial<Record<SettingsSection, IndexedSetting[]>> 
     },
     {
       label: 'First instruction',
-      hint: 'What the agent is told when the review starts right away.',
+      hint: 'What the agent is told when the review starts right away',
     },
     {
       label: 'Babysat pull requests',
-      hint: 'Turned on from the review card of a task: Overdrive rebases the branch and has its agent fix conflicts, failing checks and review feedback.',
+      hint: 'Turned on from the review card of a task: Overdrive rebases the branch and has its agent fix conflicts, failing checks and review feedback',
     },
     {
       label: 'Automatic merge',
-      hint: 'Turned on from the review card of a task: Overdrive merges the pull request once it meets these rules.',
+      hint: 'Turned on from the review card of a task: Overdrive merges the pull request once it meets these rules',
     },
     {
       label: 'Approvals required',
-      hint: 'Reviewers who approved the latest commit, the author left out.',
+      hint: 'Reviewers who approved the latest commit, the author left out',
     },
     {
       label: 'Wait for passing checks',
-      hint: 'Every check of the latest commit passed: none failing, none running.',
+      hint: 'Every check of the latest commit passed: none failing, none running',
     },
-    { label: 'Merge without any check', hint: 'A repository without a pipeline still merges.' },
+    { label: 'Merge without any check', hint: 'A repository without a pipeline still merges' },
     {
       label: 'Wait while changes are requested',
-      hint: 'A reviewer asking for changes holds the merge.',
+      hint: 'A reviewer asking for changes holds the merge',
     },
     { label: 'Merge method' },
     { label: 'Delete the branch after the merge' },

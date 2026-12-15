@@ -16,7 +16,7 @@ import { UsageAlertSettings } from './usage-alert-settings';
         <span class="row-text">
           <span class="row-label">{{ 'Notifications' | t }}</span>
           <span class="row-hint">
-            {{ 'Turns them all on or off; choose them one by one below.' | t }}
+            {{ 'Turns them all on or off; choose them one by one below' | t }}
           </span>
         </span>
         <input

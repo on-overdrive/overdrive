@@ -7,10 +7,10 @@ export const FRENCH: Record<string, string> = {
   '1 min': '1 min',
   '1 project': '1 projet',
   '1 script running': '1 script en cours',
-  '1 task is being created: overdrive restarts once it is ready.':
-    '1 tâche est en cours de création : overdrive redémarre dès qu’elle est prête.',
-  '1 session is running: overdrive restarts once it ends.':
-    '1 session est en cours : overdrive redémarre dès qu’elle se termine.',
+  '1 task is being created: overdrive restarts once it is ready':
+    '1 tâche est en cours de création : overdrive redémarre dès qu’elle est prête',
+  '1 session is running: overdrive restarts once it ends':
+    '1 session est en cours : overdrive redémarre dès qu’elle se termine',
   'Ask {agent}': 'Demander à {agent}',
   Maximise: 'Agrandir',
   Minimise: 'Réduire',
@@ -21,7 +21,7 @@ export const FRENCH: Record<string, string> = {
   'Use this script': 'Utiliser ce script',
   'Hook to write': 'Hook à écrire',
   'System permission': 'Autorisation du système',
-  'The system lets notifications through.': 'Le système laisse passer les notifications.',
+  'The system lets notifications through': 'Le système laisse passer les notifications',
   'The system blocks notifications. Allow overdrive in its notification settings.':
     'Le système bloque les notifications. Autorisez overdrive dans ses réglages de notifications.',
   'Send a test': 'Envoyer un test',
@@ -41,11 +41,11 @@ export const FRENCH: Record<string, string> = {
   '5 hours': '5 heures',
   '5 min': '5 min',
   '7 days': '7 jours',
-  'A classifier approves the safe actions and asks for the rest.':
-    'Un classifieur approuve les actions sûres et demande pour le reste.',
+  'A classifier approves the safe actions and asks for the rest':
+    'Un classifieur approuve les actions sûres et demande pour le reste',
   'A detached HEAD cannot be pushed': 'Une HEAD détachée ne peut pas être poussée',
-  'A new commit undoes its changes on the branch of the worktree.':
-    'Un nouveau commit annule ses changements sur la branche du worktree.',
+  'A new commit undoes its changes on the branch of the worktree':
+    'Un nouveau commit annule ses changements sur la branche du worktree',
   'A profile adds instructions, and files to read first, to the brief an agent gets when its task starts. Pick one in the new task dialog, or make one the default.':
     'Un profil ajoute des instructions, et des fichiers à lire d’abord, au brief que reçoit un agent au début de sa tâche. Choisissez-en un dans la fenêtre de nouvelle tâche, ou faites-en un par défaut.',
   Aborted: 'Annulé',
@@ -53,30 +53,30 @@ export const FRENCH: Record<string, string> = {
   'Across projects': 'Entre projets',
   'Add a custom agent': 'Ajouter un agent personnalisé',
   'Add a file to read first': 'Ajouter un fichier à lire d’abord',
-  'Add a git repository from the sidebar, then start tasks: each one runs an agent in its own worktree.':
-    'Ajoutez un dépôt git depuis la barre latérale, puis lancez des tâches : chacune fait tourner un agent dans son propre worktree.',
+  'Add a git repository from the sidebar, then start tasks: each one runs an agent in its own worktree':
+    'Ajoutez un dépôt git depuis la barre latérale, puis lancez des tâches : chacune fait tourner un agent dans son propre worktree',
   'Add a project': 'Ajouter un projet',
   Against: 'Comparé à',
   Agent: 'Agent',
   'Agent of the task': 'Agent de la tâche',
   Agents: 'Agents',
-  'Agents running at quit pick up their last session.':
-    'Les agents actifs à la fermeture reprennent leur dernière session.',
+  'Agents running at quit pick up their last session':
+    'Les agents actifs à la fermeture reprennent leur dernière session',
   'All branches': 'Toutes les branches',
   'All projects': 'Tous les projets',
   'Also delete the branch': 'Supprimer aussi la branche',
   'Also rename {branch} on the remote': 'Renommer aussi {branch} sur le remote',
-  'Analyses and plans without changing anything.': 'Analyse et planifie sans rien modifier.',
+  'Analyses and plans without changing anything': 'Analyse et planifie sans rien modifier',
   'Another color': 'Une autre couleur',
-  'Any other command line agent, run in a terminal.':
-    'Tout autre agent en ligne de commande, lancé dans un terminal.',
+  'Any other command line agent, run in a terminal':
+    'Tout autre agent en ligne de commande, lancé dans un terminal',
   Appearance: 'Apparence',
-  'Asks before editing files and running commands.':
-    'Demande avant de modifier des fichiers et de lancer des commandes.',
-  'Asks before leaving the sandbox.': 'Demande avant de sortir du bac à sable.',
+  'Asks before editing files and running commands':
+    'Demande avant de modifier des fichiers et de lancer des commandes',
+  'Asks before leaving the sandbox': 'Demande avant de sortir du bac à sable',
   Author: 'Auteur',
   Auto: 'Auto',
-  'Auto follows the language of the computer.': 'Auto suit la langue de l’ordinateur.',
+  'Auto follows the language of the computer': 'Auto suit la langue de l’ordinateur',
   Automation: 'Automatisation',
   'Base branch': 'Branche de base',
   'Binary file': 'Fichier binaire',
@@ -88,13 +88,13 @@ export const FRENCH: Record<string, string> = {
   'Build again': 'Relancer le build',
   'Build started': 'Build lancé',
   'Builds of each branch': 'Builds de chaque branche',
-  'Builds and quality gate of your branches.': 'Les builds et la quality gate de vos branches.',
+  'Builds and quality gate of your branches': 'Les builds et la quality gate de vos branches',
   'Built-in': 'Intégré',
   Cancel: 'Annuler',
   'Cancel the restart': 'Annuler le redémarrage',
   Changes: 'Changements',
-  'Changes of the agent appear here as it works.':
-    'Les changements de l’agent apparaissent ici au fil de son travail.',
+  'Changes of the agent appear here as it works':
+    'Les changements de l’agent apparaissent ici au fil de son travail',
   'Check for updates': 'Rechercher des mises à jour',
   'Check for updates automatically': 'Rechercher automatiquement les mises à jour',
   'Check now': 'Vérifier',
@@ -109,8 +109,8 @@ export const FRENCH: Record<string, string> = {
   'Cherry-pick onto this branch': 'Cherry-pick sur cette branche',
   'Choose a folder': 'Choisir un dossier',
   'Choose…': 'Choisir…',
-  'Chosen at once in the new task dialog; it can still be changed there.':
-    'Présélectionné dans la fenêtre de nouvelle tâche ; on peut toujours le changer.',
+  'Chosen at once in the new task dialog; it can still be changed there':
+    'Présélectionné dans la fenêtre de nouvelle tâche ; on peut toujours le changer',
   'Claude five hour limit, resets in {duration}':
     'Limite de cinq heures de Claude, réinitialisée dans {duration}',
   'Claude plan': 'Forfait Claude',
@@ -133,8 +133,8 @@ export const FRENCH: Record<string, string> = {
   Color: 'Couleur',
   Command: 'Commande',
   'Command palette': 'Palette de commandes',
-  'Commands one keystroke away, from any workspace.':
-    'Des commandes à une touche, depuis n’importe quel espace de travail.',
+  'Commands one keystroke away, from any workspace':
+    'Des commandes à une touche, depuis n’importe quel espace de travail',
   Commit: 'Commiter',
   'Commit 1 file': 'Commiter 1 fichier',
   'Commit message': 'Message de commit',
@@ -143,7 +143,7 @@ export const FRENCH: Record<string, string> = {
   'Committed {hash}': '{hash} commité',
   'Connected as {account}': 'Connecté en tant que {account}',
   'Connection failed': 'Échec de la connexion',
-  'Connects to the open IDE.': 'Se connecte à l’IDE ouvert.',
+  'Connects to the open IDE': 'Se connecte à l’IDE ouvert',
   'Constraints, hints, files to look at': 'Contraintes, indices, fichiers à consulter',
   Context: 'Contexte',
   'Context profile': 'Profil de contexte',
@@ -171,9 +171,9 @@ export const FRENCH: Record<string, string> = {
   'Default shell': 'Shell par défaut',
   'Default agent': 'Agent par défaut',
   'Start an agent from the branch of a project': 'Démarrer un agent depuis la branche d’un projet',
-  'Clicking the branch in the sidebar opens an agent when none runs there, instead of a terminal.':
-    'Cliquer sur la branche dans la barre latérale ouvre un agent quand aucun n’y tourne, au lieu d’un terminal.',
-  'Defines subagents as JSON.': 'Définit des sous-agents en JSON.',
+  'Clicking the branch in the sidebar opens an agent when none runs there, instead of a terminal':
+    'Cliquer sur la branche dans la barre latérale ouvre un agent quand aucun n’y tourne, au lieu d’un terminal',
+  'Defines subagents as JSON': 'Définit des sous-agents en JSON',
   Delete: 'Supprimer',
   'Delete anyway': 'Supprimer quand même',
   'Delete tag {name}': 'Supprimer le tag {name}',
@@ -194,19 +194,19 @@ export const FRENCH: Record<string, string> = {
   'Discard this hunk?': 'Abandonner ce bloc ?',
   Disconnect: 'Déconnecter',
   'Double click to rename': 'Double-cliquez pour renommer',
-  'Download it from the release page to install it.':
-    'Téléchargez-la depuis la page de la version pour l’installer.',
+  'Download it from the release page to install it':
+    'Téléchargez-la depuis la page de la version pour l’installer',
   'Downloading overdrive {version}…': 'Téléchargement d’overdrive {version}…',
   Draft: 'Brouillon',
   'Drag to move the pane': 'Glissez pour déplacer le panneau',
   'Duplicate to edit': 'Dupliquer pour modifier',
-  'Each task runs an agent in its own worktree and branch.':
-    'Chaque tâche fait tourner un agent dans son propre worktree et sa propre branche.',
+  'Each task runs an agent in its own worktree and branch':
+    'Chaque tâche fait tourner un agent dans son propre worktree et sa propre branche',
   Edit: 'Modifier',
-  'Edits files freely, asks before commands.':
-    'Modifie les fichiers librement, demande avant les commandes.',
-  'Edits the workspace and runs commands in the sandbox without asking.':
-    'Modifie l’espace de travail et lance des commandes dans le bac à sable sans demander.',
+  'Edits files freely, asks before commands':
+    'Modifie les fichiers librement, demande avant les commandes',
+  'Edits the workspace and runs commands in the sandbox without asking':
+    'Modifie l’espace de travail et lance des commandes dans le bac à sable sans demander',
   Email: 'E-mail',
   'Empty for a Jira Server token': 'Vide pour un jeton Jira Server',
   'Enable {name}': 'Activer {name}',
@@ -217,8 +217,8 @@ export const FRENCH: Record<string, string> = {
   'Self-managed site': 'Site auto-hébergé',
   'Enterprise server': 'Serveur Enterprise',
   'Existing branch': 'Branche existante',
-  'Explores and proposes a plan without changing anything.':
-    'Explore et propose un plan sans rien modifier.',
+  'Explores and proposes a plan without changing anything':
+    'Explore et propose un plan sans rien modifier',
   'Failed, exit {code}': 'Échec, code {code}',
   Failing: 'En échec',
   'Fetch the remote': 'Récupérer le remote',
@@ -240,9 +240,9 @@ export const FRENCH: Record<string, string> = {
   Hide: 'Masquer',
   'Hide the scripts panel': 'Masquer le panneau des scripts',
   Hold: 'Maintenez',
-  'How each agent starts, and your own agents.':
-    'Le démarrage de chaque agent, et vos propres agents.',
-  'How much OpenCode logs.': 'Le niveau de journalisation d’OpenCode.',
+  'How each agent starts, and your own agents':
+    'Le démarrage de chaque agent, et vos propres agents',
+  'How much OpenCode logs': 'Le niveau de journalisation d’OpenCode',
   'How the agent should work, such as: write tests first, keep changes small…':
     'Comment l’agent doit travailler, par exemple : écrire les tests d’abord, garder des changements petits…',
   'Icon of {project}': 'Icône de {project}',
@@ -252,11 +252,11 @@ export const FRENCH: Record<string, string> = {
   Installed: 'Installé',
   'Installing overdrive {version}…': 'Installation d’overdrive {version}…',
   Instructions: 'Instructions',
-  'Instructions and files added to the brief of a new task.':
-    'Instructions et fichiers ajoutés au brief d’une nouvelle tâche.',
+  'Instructions and files added to the brief of a new task':
+    'Instructions et fichiers ajoutés au brief d’une nouvelle tâche',
   Integrations: 'Intégrations',
   Into: 'Vers',
-  'Issues your tasks start from.': 'Les tickets d’où partent vos tâches.',
+  'Issues your tasks start from': 'Les tickets d’où partent vos tâches',
   'It opens in a new worktree with a terminal. A remote branch gets a local branch tracking it.':
     'Elle s’ouvre dans un nouveau worktree avec un terminal. Une branche distante obtient une branche locale qui la suit.',
   'Jenkins job of {project}': 'Job Jenkins de {project}',
@@ -264,30 +264,30 @@ export const FRENCH: Record<string, string> = {
   Language: 'Langue',
   'Last used': 'Dernier utilisé',
   Later: 'Plus tard',
-  'Lets the agent read and edit another directory.':
-    'Permet à l’agent de lire et modifier un autre dossier.',
-  'Lets the agent search the web.': 'Permet à l’agent de chercher sur le web.',
-  'Lets the agent write in another directory.': 'Permet à l’agent d’écrire dans un autre dossier.',
+  'Lets the agent read and edit another directory':
+    'Permet à l’agent de lire et modifier un autre dossier',
+  'Lets the agent search the web': 'Permet à l’agent de chercher sur le web',
+  'Lets the agent write in another directory': 'Permet à l’agent d’écrire dans un autre dossier',
   Letters: 'Lettres',
   Light: 'Clair',
-  'Light, dark, themes, fonts and task cards.':
-    'Clair, sombre, thèmes, polices et cartes des tâches.',
+  'Light, dark, themes, fonts and task cards':
+    'Clair, sombre, thèmes, polices et cartes des tâches',
   'Limit reached around {time}, in {duration}': 'Limite atteinte vers {time}, dans {duration}',
   'Loading…': 'Chargement…',
-  'Loads MCP servers from a JSON file.': 'Charge des serveurs MCP depuis un fichier JSON.',
+  'Loads MCP servers from a JSON file': 'Charge des serveurs MCP depuis un fichier JSON',
   'Manage the scripts': 'Gérer les scripts',
   Merged: 'Mergée',
   Mode: 'Mode',
   'Mode of {agent}': 'Mode de {agent}',
   Model: 'Modèle',
-  'Model used when the main one is overloaded.': 'Modèle utilisé quand le principal est surchargé.',
+  'Model used when the main one is overloaded': 'Modèle utilisé quand le principal est surchargé',
   'More flags': 'Autres options',
   'More flags for {agent}': 'Autres options de {agent}',
   Name: 'Nom',
-  'Named after the task until you edit it.':
-    'Nommée d’après la tâche tant que vous ne la modifiez pas.',
+  'Named after the task until you edit it':
+    'Nommée d’après la tâche tant que vous ne la modifiez pas',
   Never: 'Jamais',
-  'Never asks: edits and runs anything.': 'Ne demande jamais : modifie et lance tout.',
+  'Never asks: edits and runs anything': 'Ne demande jamais : modifie et lance tout',
   'New agent': 'Nouvel agent',
   'New agent in {task}': 'Nouvel agent dans {task}',
   'New branch': 'Nouvelle branche',
@@ -296,8 +296,8 @@ export const FRENCH: Record<string, string> = {
   'New script': 'Nouveau script',
   'New task': 'Nouvelle tâche',
   'New task in {project}': 'Nouvelle tâche dans {project}',
-  'New tasks start with it; the new task dialog can still pick another.':
-    'Les nouvelles tâches démarrent avec lui ; la fenêtre de nouvelle tâche peut toujours en choisir un autre.',
+  'New tasks start with it; the new task dialog can still pick another':
+    'Les nouvelles tâches démarrent avec lui ; la fenêtre de nouvelle tâche peut toujours en choisir un autre',
   'New terminal': 'Nouveau terminal',
   'New terminal or agent': 'Nouveau terminal ou agent',
   'New worktree': 'Nouveau worktree',
@@ -307,17 +307,17 @@ export const FRENCH: Record<string, string> = {
   'No content change': 'Aucun changement de contenu',
   'No feature branch yet': 'Aucune branche de fonctionnalité',
   'No origin remote to push to': 'Aucun remote origin où pousser',
-  'No plugin installed.': 'Aucun plugin installé.',
+  'No plugin installed': 'Aucun plugin installé',
   'No profile': 'Aucun profil',
   'No project yet': 'Aucun projet pour l’instant',
-  'No sandbox and no approvals.': 'Ni bac à sable ni approbation.',
+  'No sandbox and no approvals': 'Ni bac à sable ni approbation',
   'No session yet': 'Aucune session pour l’instant',
   'No tab open': 'Aucun onglet ouvert',
   None: 'Aucun',
   'Not a git repository: no worktrees': 'Pas un dépôt git : pas de worktrees',
   'Not built': 'Pas de build',
   'Not connected': 'Non connecté',
-  'Not enough history yet to tell a pace.': 'Pas encore assez d’historique pour estimer un rythme.',
+  'Not enough history yet to tell a pace': 'Pas encore assez d’historique pour estimer un rythme',
   'Not installed': 'Non installé',
   'Notes for the agent': 'Notes pour l’agent',
   'Nothing matches': 'Aucun résultat',
@@ -329,7 +329,7 @@ export const FRENCH: Record<string, string> = {
   'Nothing to stage': 'Rien à indexer',
   Notifications: 'Notifications',
   'On its own': 'Indépendant',
-  'One or two characters, emoji included.': 'Un ou deux caractères, emoji compris.',
+  'One or two characters, emoji included': 'Un ou deux caractères, emoji compris',
   'One project': 'Un projet',
   'One theme for each appearance: switching between light and dark brings back the one chosen. Drop a theme JSON file in':
     'Un thème par apparence : passer du clair au sombre ramène celui choisi. Déposez un fichier JSON de thème dans',
@@ -338,8 +338,8 @@ export const FRENCH: Record<string, string> = {
   'Open a branch of {project}': 'Ouvrir une branche de {project}',
   'Open a folder': 'Ouvrir un dossier',
   'Open a folder as a project': 'Ouvrir un dossier comme projet',
-  'Open a folder or clone a repository to run agents in it.':
-    'Ouvrez un dossier ou clonez un dépôt pour y faire tourner des agents.',
+  'Open a folder or clone a repository to run agents in it':
+    'Ouvrez un dossier ou clonez un dépôt pour y faire tourner des agents',
   'Open a folder…': 'Ouvrir un dossier…',
   'Open a pull request': 'Ouvrir une pull request',
   'Open in {name}': 'Ouvrir dans {name}',
@@ -357,7 +357,7 @@ export const FRENCH: Record<string, string> = {
   'Optional, such as https://gitlab.acme.com': 'Facultatif, par exemple https://gitlab.acme.com',
   'Optional, such as https://github.acme.com': 'Facultatif, par exemple https://github.acme.com',
   'Optional, the {source} login is used': 'Facultatif, la connexion {source} est utilisée',
-  'Overrides a setting of config.toml.': 'Remplace un réglage de config.toml.',
+  'Overrides a setting of config.toml': 'Remplace un réglage de config.toml',
   Parent: 'Parent',
   Parents: 'Parents',
   Passing: 'Réussi',
@@ -372,8 +372,8 @@ export const FRENCH: Record<string, string> = {
   Plugins: 'Plugins',
   'Plugins folder:': 'Dossier des plugins :',
   'Previous task': 'Tâche précédente',
-  'Prints debugging output.': 'Affiche la sortie de débogage.',
-  'Prints the logs to the terminal.': 'Affiche les journaux dans le terminal.',
+  'Prints debugging output': 'Affiche la sortie de débogage',
+  'Prints the logs to the terminal': 'Affiche les journaux dans le terminal',
   'Profile description': 'Description du profil',
   'Profile name': 'Nom du profil',
   'Project folder': 'Dossier du projet',
@@ -383,8 +383,7 @@ export const FRENCH: Record<string, string> = {
   'Pull request title': 'Titre de la pull request',
   'Merge requests and pipelines': 'Merge requests et pipelines',
   'Pull requests and checks': 'Pull requests et vérifications',
-  'Pull requests and checks of your branches.':
-    'Les pull requests et vérifications de vos branches.',
+  'Pull requests and checks of your branches': 'Les pull requests et vérifications de vos branches',
   'Pull requests, on Gitea or Forgejo': 'Pull requests, sur Gitea ou Forgejo',
   'Pull {count} commits from {upstream}': 'Tirer {count} commits de {upstream}',
   Pulled: 'Tiré',
@@ -394,13 +393,13 @@ export const FRENCH: Record<string, string> = {
   'Read again': 'Relire',
   'Read only': 'Lecture seule',
   'Reading where the branch stands…': 'Lecture de l’état de la branche…',
-  'Reads the code but changes nothing.': 'Lit le code mais ne modifie rien.',
+  'Reads the code but changes nothing': 'Lit le code mais ne modifie rien',
   'Rebase on it': 'Rebaser dessus',
   'Rebased on the upstream': 'Rebasé sur l’upstream',
   Refresh: 'Actualiser',
   Refs: 'Références',
   'Release page': 'Page de la version',
-  'Released {date}.': 'Publiée le {date}.',
+  'Released {date}': 'Publiée le {date}',
   'Reload the plugins': 'Recharger les plugins',
   'Reload the themes': 'Recharger les thèmes',
   Remove: 'Retirer',
@@ -427,8 +426,8 @@ export const FRENCH: Record<string, string> = {
   'Restarting…': 'Redémarrage…',
   'Resume agents on launch': 'Reprendre les agents au lancement',
   'Linked tasks across projects': 'Tâches liées entre projets',
-  'Agents can start a task in another project, on the same branch, when a change needs it.':
-    'Les agents peuvent lancer une tâche dans un autre projet, sur la même branche, quand un changement l’exige.',
+  'Agents can start a task in another project, on the same branch, when a change needs it':
+    'Les agents peuvent lancer une tâche dans un autre projet, sur la même branche, quand un changement l’exige',
   'Resume the agent': 'Reprendre l’agent',
   'Resume the last session': 'Reprendre la dernière session',
   'Resume the last session (optional)': 'Reprendre la dernière session (facultatif)',
@@ -446,14 +445,14 @@ export const FRENCH: Record<string, string> = {
   Running: 'En cours',
   'Same branch in {projects}': 'Même branche dans {projects}',
   Save: 'Enregistrer',
-  'Save the commands you run often, such as starting a project, and run them in one keystroke.':
-    'Enregistrez les commandes que vous lancez souvent, comme démarrer un projet, et lancez-les en une touche.',
+  'Save the commands you run often, such as starting a project, and run them in one keystroke':
+    'Enregistrez les commandes que vous lancez souvent, comme démarrer un projet, et lancez-les en une touche',
   Saved: 'Enregistré',
   'Saving…': 'Enregistrement…',
   'Script code': 'Code du script',
   'Script name': 'Nom du script',
   Scripts: 'Scripts',
-  'Scripts run after a worktree is created.': 'Scripts lancés après la création d’un worktree.',
+  'Scripts run after a worktree is created': 'Scripts lancés après la création d’un worktree',
   'Search by key or words — empty lists your open issues':
     'Recherchez par clé ou par mots — vide, liste vos tickets ouverts',
   'Search tasks and commands': 'Rechercher des tâches et des commandes',
@@ -469,8 +468,8 @@ export const FRENCH: Record<string, string> = {
   'Show the changes': 'Afficher les changements',
   'Show the git graph': 'Afficher le graphe git',
   'Show the project': 'Afficher le projet',
-  'Shows every step in full.': 'Affiche chaque étape en détail.',
-  'Shows what each branch can pull.': 'Montre ce que chaque branche peut tirer.',
+  'Shows every step in full': 'Affiche chaque étape en détail',
+  'Shows what each branch can pull': 'Montre ce que chaque branche peut tirer',
   Site: 'Site',
   'Split down': 'Diviser vers le bas',
   'Split right': 'Diviser à droite',
@@ -487,8 +486,8 @@ export const FRENCH: Record<string, string> = {
   'Start the API': 'Démarrer l’API',
   'Start the agent': 'Démarrer l’agent',
   'Starting…': 'Démarrage…',
-  'Starts with another agent.': 'Démarre avec un autre agent.',
-  'Startup and background work.': 'Démarrage et tâches de fond.',
+  'Starts with another agent': 'Démarre avec un autre agent',
+  'Startup and background work': 'Démarrage et tâches de fond',
   Stop: 'Arrêter',
   'Stop the agent': 'Arrêter l’agent',
   Stopped: 'Arrêtée',
@@ -503,34 +502,34 @@ export const FRENCH: Record<string, string> = {
   'The agent stopped': 'L’agent s’est arrêté',
   'The agent works in': 'L’agent travaille dans',
   'The branch has no upstream to pull from': 'La branche n’a pas d’upstream d’où tirer',
-  'The branch is named after its key, and the agent reads it.':
-    'La branche prend le nom de sa clé, et l’agent le lit.',
+  'The branch is named after its key, and the agent reads it':
+    'La branche prend le nom de sa clé, et l’agent le lit',
   'The change in {path} is lost. This cannot be undone.':
     'Le changement dans {path} est perdu. C’est irréversible.',
   'The command the agent starts with': 'La commande qui lance l’agent',
-  'The default agent: edits files and runs commands.':
-    'L’agent par défaut : modifie les fichiers et lance des commandes.',
+  'The default agent: edits files and runs commands':
+    'L’agent par défaut : modifie les fichiers et lance des commandes',
   'The default of the agent': 'Le réglage par défaut de l’agent',
   'The script is removed. This cannot be undone.': 'Le script est supprimé. C’est irréversible.',
-  'The tag is removed from this repository; a pushed tag stays on the remote.':
-    'Le tag est supprimé de ce dépôt ; un tag poussé reste sur le remote.',
-  'The update applies at the next launch, or when you restart.':
-    'La mise à jour s’applique au prochain lancement, ou quand vous redémarrez.',
+  'The tag is removed from this repository; a pushed tag stays on the remote':
+    'Le tag est supprimé de ce dépôt ; un tag poussé reste sur le remote',
+  'The update applies at the next launch, or when you restart':
+    'La mise à jour s’applique au prochain lancement, ou quand vous redémarrez',
   'The update could not be installed': 'La mise à jour n’a pas pu être installée',
   'The worktree at': 'Le worktree',
-  'The worktree checks out this branch.': 'Le worktree bascule sur cette branche.',
+  'The worktree checks out this branch': 'Le worktree bascule sur cette branche',
   Themes: 'Thèmes',
-  'Themes, agents and profiles from folders.': 'Thèmes, agents et profils depuis des dossiers.',
+  'Themes, agents and profiles from folders': 'Thèmes, agents et profils depuis des dossiers',
   Then: 'Puis',
-  'They run in a Setup tab of the new worktree, before the agent starts, and stop at the first error.':
-    'Ils tournent dans un onglet Setup du nouveau worktree, avant le démarrage de l’agent, et s’arrêtent à la première erreur.',
+  'They run in a Setup tab of the new worktree, before the agent starts, and stop at the first error':
+    'Ils tournent dans un onglet Setup du nouveau worktree, avant le démarrage de l’agent, et s’arrêtent à la première erreur',
   'This branch': 'Cette branche',
   'Through the {source} login': 'Via la connexion {source}',
   'Toggle the side panel': 'Afficher ou masquer le panneau latéral',
   Token: 'Jeton',
-  'Tools allowed without asking, such as "Bash(npm test)".':
-    'Outils autorisés sans demander, par exemple « Bash(npm test) ».',
-  'Tools the agent may not use.': 'Outils que l’agent ne peut pas utiliser.',
+  'Tools allowed without asking, such as "Bash(npm test)"':
+    'Outils autorisés sans demander, par exemple « Bash(npm test) »',
+  'Tools the agent may not use': 'Outils que l’agent ne peut pas utiliser',
   'Try again': 'Réessayer',
   'Type - for suggestions': 'Tapez - pour des suggestions',
   'Assigned to {name}': 'Affecté à {name}',
@@ -538,8 +537,8 @@ export const FRENCH: Record<string, string> = {
   'They may be working on it already. Create the task anyway?':
     'Cette personne travaille peut-être déjà dessus. Créer la tâche quand même ?',
   'Create anyway': 'Créer quand même',
-  'Type a key such as ABC-123, or paste a link.':
-    'Saisissez une clé comme ABC-123, ou collez un lien.',
+  'Type a key such as ABC-123, or paste a link':
+    'Saisissez une clé comme ABC-123, ou collez un lien',
   Understood: 'Compris',
   Unpin: 'Désépingler',
   Unstable: 'Instable',
@@ -557,24 +556,24 @@ export const FRENCH: Record<string, string> = {
   'Use for new tasks': 'Utiliser pour les nouvelles tâches',
   'Used for new tasks': 'Utilisé pour les nouvelles tâches',
   User: 'Utilisateur',
-  'Uses a local open source model.': 'Utilise un modèle open source local.',
-  'Uses a profile of config.toml.': 'Utilise un profil de config.toml.',
-  'Uses only the MCP servers of --mcp-config.': 'N’utilise que les serveurs MCP de --mcp-config.',
+  'Uses a local open source model': 'Utilise un modèle open source local',
+  'Uses a profile of config.toml': 'Utilise un profil de config.toml',
+  'Uses only the MCP servers of --mcp-config': 'N’utilise que les serveurs MCP de --mcp-config',
   View: 'Voir',
   'Welcome to overdrive': 'Bienvenue dans overdrive',
   'What changes, and why': 'Ce qui change, et pourquoi',
   'What should the agent do?': 'Que doit faire l’agent ?',
   'What the profile is for': 'À quoi sert le profil',
-  'When an agent needs you.': 'Quand un agent a besoin de vous.',
-  'When to ask before running a command.': 'Quand demander avant de lancer une commande.',
-  'Where commands may write.': 'Où les commandes peuvent écrire.',
+  'When an agent needs you': 'Quand un agent a besoin de vous',
+  'When to ask before running a command': 'Quand demander avant de lancer une commande',
+  'Where commands may write': 'Où les commandes peuvent écrire',
   'Worktree hook of {scope}': 'Hook de worktree : {scope}',
   'Worktree hooks': 'Hooks de worktree',
-  'You are running {version}.': 'Vous utilisez la version {version}.',
-  'Your terminals and agents keep running through the restart.':
-    'Vos terminaux et agents continuent de tourner pendant le redémarrage.',
-  'Your agents keep working during the download.':
-    'Vos agents continuent de travailler pendant le téléchargement.',
+  'You are running {version}': 'Vous utilisez la version {version}',
+  'Your terminals and agents keep running through the restart':
+    'Vos terminaux et agents continuent de tourner pendant le redémarrage',
+  'Your agents keep working during the download':
+    'Vos agents continuent de travailler pendant le téléchargement',
   Yours: 'Les vôtres',
   and: 'et',
   'and {count} more': 'et {count} autres',
@@ -612,32 +611,32 @@ export const FRENCH: Record<string, string> = {
   '{count} commits': '{count} commits',
   '{count} projects': '{count} projets',
   '{count} scripts running': '{count} scripts en cours',
-  '{count} tasks are being created: overdrive restarts once they are ready.':
-    '{count} tâches sont en cours de création : overdrive redémarre dès qu’elles sont prêtes.',
-  '{count} sessions are running: overdrive restarts once they end.':
-    '{count} sessions sont en cours : overdrive redémarre dès qu’elles se terminent.',
+  '{count} tasks are being created: overdrive restarts once they are ready':
+    '{count} tâches sont en cours de création : overdrive redémarre dès qu’elles sont prêtes',
+  '{count} sessions are running: overdrive restarts once they end':
+    '{count} sessions sont en cours : overdrive redémarre dès qu’elles se terminent',
   '{count} tasks need you': '{count} tâches vous attendent',
   '{count} uncommitted files': '{count} fichiers non commités',
-  '{count} unpushed commits are in the base branch already.':
-    '{count} commits non poussés sont déjà dans la branche de base.',
-  '{count} unpushed commits stay on the branch.':
-    '{count} commits non poussés restent sur la branche.',
+  '{count} unpushed commits are in the base branch already':
+    '{count} commits non poussés sont déjà dans la branche de base',
+  '{count} unpushed commits stay on the branch':
+    '{count} commits non poussés restent sur la branche',
   '{name} added': '{name} ajouté',
   '{name} failed with exit code {code}': '{name} a échoué avec le code {code}',
   '{name} finished': '{name} terminé',
-  '{name} is not installed on this computer.': '{name} n’est pas installé sur cet ordinateur.',
+  '{name} is not installed on this computer': '{name} n’est pas installé sur cet ordinateur',
   '{name} is running': '{name} est en cours',
   '{project} is not a git repository': '{project} n’est pas un dépôt git',
-  '{size} to download.': '{size} à télécharger.',
+  '{size} to download': '{size} à télécharger',
   '{state} pull request #{number}': 'Pull request #{number} : {state}',
   '{upstream} is gone': '{upstream} n’existe plus',
   '{upstream} · up to date': '{upstream} · à jour',
-  '{used}% of the limit used, on pace for {percentage}% at the reset.':
-    '{used} % de la limite utilisés, en route pour {percentage} % à la réinitialisation.',
-  '{used}% of the limit used, on pace to reach it at {time}.':
-    '{used} % de la limite utilisés, en route pour l’atteindre à {time}.',
-  '{used}% of the limit used.': '{used} % de la limite utilisés.',
-  '{version} is the latest version.': '{version} est la dernière version.',
+  '{used}% of the limit used, on pace for {percentage}% at the reset':
+    '{used} % de la limite utilisés, en route pour {percentage} % à la réinitialisation',
+  '{used}% of the limit used, on pace to reach it at {time}':
+    '{used} % de la limite utilisés, en route pour l’atteindre à {time}',
+  '{used}% of the limit used': '{used} % de la limite utilisés',
+  '{version} is the latest version': '{version} est la dernière version',
   '•••••••• saved — type to replace': '•••••••• enregistré — tapez pour remplacer',
   'To rework': 'À reprendre',
   'Changes requested, conflicts or failing checks':
@@ -685,8 +684,8 @@ export const FRENCH: Record<string, string> = {
   'Close the board': 'Fermer le tableau',
   'Connect GitHub, GitLab or Gitea to see your pull requests':
     'Connectez GitHub, GitLab ou Gitea pour voir vos pull requests',
-  'The board lists the pull requests you wrote and the ones you review, with where their review stands.':
-    'Le tableau liste les pull requests que vous avez écrites et celles que vous relisez, avec l’état de leur relecture.',
+  'The board lists the pull requests you wrote and the ones you review, with where their review stands':
+    'Le tableau liste les pull requests que vous avez écrites et celles que vous relisez, avec l’état de leur relecture',
   'Connect a forge': 'Connecter une forge',
   Forge: 'Forge',
   'Every forge': 'Toutes les forges',
@@ -695,15 +694,15 @@ export const FRENCH: Record<string, string> = {
   Mine: 'Les miennes',
   'Show the pull requests': 'Afficher les pull requests',
   'Check the pull requests': 'Vérifier les pull requests',
-  'Overdrive reads your GitHub, GitLab and Gitea pull requests in the background, even when the window is not in front.':
-    'Overdrive lit vos pull requests GitHub, GitLab et Gitea en arrière-plan, même quand la fenêtre n’est pas au premier plan.',
+  'Overdrive reads your GitHub, GitLab and Gitea pull requests in the background, even when the window is not in front':
+    'Overdrive lit vos pull requests GitHub, GitLab et Gitea en arrière-plan, même quand la fenêtre n’est pas au premier plan',
   'Every {count} min': 'Toutes les {count} min',
   'Pull request notifications': 'Notifications des pull requests',
-  'A review requested, new feedback, commits after your review, checks failing or passing, or conflicts.':
-    'Une relecture demandée, un nouveau retour, des commits après votre relecture, des vérifications en échec ou réussies, ou des conflits.',
+  'A review requested, new feedback, commits after your review, checks failing or passing, or conflicts':
+    'Une relecture demandée, un nouveau retour, des commits après votre relecture, des vérifications en échec ou réussies, ou des conflits',
   'Pull request board': 'Tableau des pull requests',
-  'The pull requests you wrote and the ones you review, from the title bar.':
-    'Les pull requests que vous avez écrites et celles que vous relisez, depuis la barre de titre.',
+  'The pull requests you wrote and the ones you review, from the title bar':
+    'Les pull requests que vous avez écrites et celles que vous relisez, depuis la barre de titre',
   'turn the pull request board on in the settings':
     'activez le tableau des pull requests dans les réglages',
   'connect GitHub, GitLab or Gitea in the settings':
@@ -713,16 +712,16 @@ export const FRENCH: Record<string, string> = {
   '{task}: {minutes} min left': '{task} : encore {minutes} min',
   '{task}: {minutes} min left, ended — resume it to reuse the cache':
     '{task} : encore {minutes} min, terminé — reprenez-le pour réutiliser le cache',
-  'Warm prompt cache of this agent ({lifetime} min): its next request reads the conversation from the cache.':
-    'Cache de prompt chaud de cet agent ({lifetime} min) : sa prochaine requête lit la conversation depuis le cache.',
+  'Warm prompt cache of this agent ({lifetime} min): its next request reads the conversation from the cache':
+    'Cache de prompt chaud de cet agent ({lifetime} min) : sa prochaine requête lit la conversation depuis le cache',
   'Scheduled tasks': 'Tâches planifiées',
   'New scheduled task': 'Nouvelle tâche planifiée',
   'No scheduled task': 'Aucune tâche planifiée',
-  'Have an agent start on its own, once or on a regular basis.':
-    'Faites démarrer un agent tout seul, une fois ou régulièrement.',
+  'Have an agent start on its own, once or on a regular basis':
+    'Faites démarrer un agent tout seul, une fois ou régulièrement',
   'Delete this scheduled task?': 'Supprimer cette tâche planifiée ?',
-  'The tasks it already created stay.': 'Les tâches qu’elle a déjà créées sont conservées.',
-  'This task was deleted.': 'Cette tâche a été supprimée.',
+  'The tasks it already created stay': 'Les tâches qu’elle a déjà créées sont conservées',
+  'This task was deleted': 'Cette tâche a été supprimée',
   'Every day at {time}': 'Tous les jours à {time}',
   'Every {days} at {time}': 'Chaque {days} à {time}',
   'Once, on {date}': 'Une fois, le {date}',
@@ -751,20 +750,20 @@ export const FRENCH: Record<string, string> = {
   'Interpreter of the script': 'Interpréteur du script',
   'How it runs': 'Exécution',
   'Where it runs': 'Où il s’exécute',
-  'Empty runs it in the default folder.': 'Vide, il s’exécute dans le dossier par défaut.',
-  'Otherwise it runs out of sight.': 'Sinon, il s’exécute en arrière-plan.',
-  'Applies to the scripts that run on their own.': 'Concerne les scripts indépendants.',
-  'Runs in the scripts panel, seen from every workspace.':
-    'S’exécute dans le panneau des scripts, visible depuis chaque espace de travail.',
-  'Opens a tab in the workspace on screen.': 'Ouvre un onglet dans l’espace de travail affiché.',
+  'Empty runs it in the default folder': 'Vide, il s’exécute dans le dossier par défaut',
+  'Otherwise it runs out of sight': 'Sinon, il s’exécute en arrière-plan',
+  'Applies to the scripts that run on their own': 'Concerne les scripts indépendants',
+  'Runs in the scripts panel, seen from every workspace':
+    'S’exécute dans le panneau des scripts, visible depuis chaque espace de travail',
+  'Opens a tab in the workspace on screen': 'Ouvre un onglet dans l’espace de travail affiché',
   'Runs in your home folder': 'S’exécute dans votre dossier personnel',
   'Runs in the workspace on screen': 'S’exécute dans l’espace de travail affiché',
   Choose: 'Choisir',
-  'Found {server} in your environment.': '{server} trouvé dans votre environnement.',
+  'Found {server} in your environment': '{server} trouvé dans votre environnement',
   'Use it': 'L’utiliser',
   'Read the builds of {project}': 'Lire les builds de {project}',
-  'Leave a job empty to use the one found on the server, named like the repository.':
-    'Laissez un job vide pour utiliser celui trouvé sur le serveur, nommé comme le dépôt.',
+  'Leave a job empty to use the one found on the server, named like the repository':
+    'Laissez un job vide pour utiliser celui trouvé sur le serveur, nommé comme le dépôt',
   'Builds are not read': 'Builds non lus',
   'Chosen job': 'Job choisi',
   'Found on the server': 'Trouvé sur le serveur',
@@ -772,24 +771,24 @@ export const FRENCH: Record<string, string> = {
   Updates: 'Mises à jour',
   'overdrive {version}': 'overdrive {version}',
   '{version} is available': '{version} est disponible',
-  'Looks for a new version every few hours.':
-    'Recherche une nouvelle version toutes les quelques heures.',
+  'Looks for a new version every few hours':
+    'Recherche une nouvelle version toutes les quelques heures',
   'Wait before offering a release': 'Attendre avant de proposer une version',
-  'A release gets time to prove itself before it is offered.':
-    'Une version a le temps de faire ses preuves avant d’être proposée.',
+  'A release gets time to prove itself before it is offered':
+    'Une version a le temps de faire ses preuves avant d’être proposée',
   'Right away': 'Immédiatement',
   '1 day': '1 jour',
   '3 days': '3 jours',
   '1 week': '1 semaine',
   'Up to date': 'À jour',
-  'An update never interrupts a session.': 'Une mise à jour n’interrompt jamais une session.',
+  'An update never interrupts a session': 'Une mise à jour n’interrompt jamais une session',
   'Search a branch': 'Chercher une branche',
   'Listening ports': 'Ports en écoute',
   'Port or process': 'Port ou processus',
   'No port matches': 'Aucun port ne correspond',
   'No listening port': 'Aucun port en écoute',
-  'Processes listening on a TCP port show here.':
-    'Les processus qui écoutent sur un port TCP s’affichent ici.',
+  'Processes listening on a TCP port show here':
+    'Les processus qui écoutent sur un port TCP s’affichent ici',
   'Unknown process': 'Processus inconnu',
   'PID {id}': 'PID {id}',
   'Stop as administrator': 'Arrêter en administrateur',
@@ -807,8 +806,8 @@ export const FRENCH: Record<string, string> = {
   After: 'Après',
   'No preview available': 'Aucun aperçu disponible',
   'Could not read the image': "Impossible de lire l'image",
-  'The worktree of this task is gone: another tool may have removed it.':
-    'Le worktree de cette tâche a disparu : un autre outil l’a peut-être supprimé.',
+  'The worktree of this task is gone: another tool may have removed it':
+    'Le worktree de cette tâche a disparu : un autre outil l’a peut-être supprimé',
   'Recreating…': 'Recréation…',
   'Recreate the worktree': 'Recréer le worktree',
   'Worktree recreated': 'Worktree recréé',
@@ -827,11 +826,11 @@ export const FRENCH: Record<string, string> = {
   'Waiting for the agent to be free': 'En attente que l’agent soit libre',
   'checked {when}': 'vérifiée {when}',
   'Babysat pull requests': 'Pull requests surveillées',
-  'Turned on from the review card of a task: Overdrive rebases the branch and has its agent fix conflicts, failing checks and review feedback.':
-    'S’active depuis la carte de revue d’une tâche : Overdrive rebase la branche et fait corriger par son agent les conflits, les vérifications en échec et les retours de revue.',
+  'Turned on from the review card of a task: Overdrive rebases the branch and has its agent fix conflicts, failing checks and review feedback':
+    'S’active depuis la carte de revue d’une tâche : Overdrive rebase la branche et fait corriger par son agent les conflits, les vérifications en échec et les retours de revue',
   'Check the babysat pull requests': 'Vérifier les pull requests surveillées',
   'SSH connections': 'Connexions SSH',
-  'Hosts agents may ask to use.': 'Les hôtes que les agents peuvent demander à utiliser.',
+  'Hosts agents may ask to use': 'Les hôtes que les agents peuvent demander à utiliser',
   'Agents ask to run a command, copy files or forward a port on these hosts, and wait for your answer. Overdrive runs your own ssh, with your configuration and keys, which agents never see.':
     'Les agents demandent à lancer une commande, copier des fichiers ou rediriger un port sur ces hôtes, et attendent votre réponse. Overdrive utilise votre propre ssh, avec votre configuration et vos clés, que les agents ne voient jamais.',
   'New connection': 'Nouvelle connexion',
@@ -846,13 +845,13 @@ export const FRENCH: Record<string, string> = {
   'Connecting…': 'Connexion…',
   Connected: 'Connecté',
   'Delete the connection?': 'Supprimer la connexion ?',
-  'Agents can no longer ask for it, and what you allowed them is forgotten.':
-    'Les agents ne peuvent plus la demander, et ce que vous leur aviez permis est oublié.',
+  'Agents can no longer ask for it, and what you allowed them is forgotten':
+    'Les agents ne peuvent plus la demander, et ce que vous leur aviez permis est oublié',
   'Allowed without asking': 'Permis sans demander',
   Task: 'Tâche',
   'Every task of the project': 'Toutes les tâches du projet',
   'Ask again': 'Redemander',
-  'Agents ask before each use.': 'Les agents demandent avant chaque utilisation.',
+  'Agents ask before each use': 'Les agents demandent avant chaque utilisation',
   'SSH access request': 'Demande d’accès SSH',
   'SSH access': 'Accès SSH',
   '1 of {count}': '1 sur {count}',
@@ -869,8 +868,8 @@ export const FRENCH: Record<string, string> = {
   'Close the tunnel': 'Fermer le tunnel',
   '1 SSH tunnel': '1 tunnel SSH',
   '{count} SSH tunnels': '{count} tunnels SSH',
-  'Paste an ssh command, such as ssh -p 2222 deploy@api.example.com, to fill the fields.':
-    'Collez une commande ssh, comme ssh -p 2222 deploy@api.example.com, pour remplir les champs.',
+  'Paste an ssh command, such as ssh -p 2222 deploy@api.example.com, to fill the fields':
+    'Collez une commande ssh, comme ssh -p 2222 deploy@api.example.com, pour remplir les champs',
   'Open a terminal connected to the host': 'Ouvrir un terminal connecté à l’hôte',
   Connect: 'Se connecter',
   'Filled from the ssh command': 'Rempli depuis la commande ssh',
@@ -880,8 +879,8 @@ export const FRENCH: Record<string, string> = {
   'Configure the run command…': 'Configurer la commande de lancement…',
   'Configure how the project runs': 'Configurer le lancement du projet',
   'Run {project}': 'Lancer {project}',
-  'The command runs in a Run tab of the workspace, in its folder, until you stop it.':
-    "La commande s'exécute dans un onglet Run de l'espace de travail, dans son dossier, jusqu'à ce que vous l'arrêtiez.",
+  'The command runs in a Run tab of the workspace, in its folder, until you stop it':
+    "La commande s'exécute dans un onglet Run de l'espace de travail, dans son dossier, jusqu'à ce que vous l'arrêtiez",
   'Run command': 'Commande de lancement',
   'Use {command} ({framework})': 'Utiliser {command} ({framework})',
   'Interpreter of the command': 'Interpréteur de la commande',
@@ -901,30 +900,30 @@ export const FRENCH: Record<string, string> = {
   'No project matches the filter': 'Aucun projet ne correspond au filtre',
   'Review #{number}': 'Revue #{number}',
   'Review context': 'Contexte de la revue',
-  'The branch is open in another workspace: the review starts from its pushed state, on a branch of its own.':
-    'La branche est ouverte dans un autre espace de travail : la revue part de son état poussé, sur sa propre branche.',
+  'The branch is open in another workspace: the review starts from its pushed state, on a branch of its own':
+    'La branche est ouverte dans un autre espace de travail : la revue part de son état poussé, sur sa propre branche',
   'Start the review right away': 'Démarrer la revue tout de suite',
   'Start the review': 'Démarrer la revue',
   'Open the workspace': "Ouvrir l'espace de travail",
   'Stay awake': 'Rester éveillé',
-  'This system cannot keep the computer awake.':
-    "Ce système ne peut pas garder l'ordinateur éveillé.",
+  'This system cannot keep the computer awake':
+    "Ce système ne peut pas garder l'ordinateur éveillé",
   'Keep the computer awake': "Garder l'ordinateur éveillé",
-  'The screen can turn off and lock; closing the lid of a laptop still puts it to sleep.':
-    "L'écran peut s'éteindre et se verrouiller ; fermer le capot d'un portable le met tout de même en veille.",
+  'The screen can turn off and lock; closing the lid of a laptop still puts it to sleep':
+    "L'écran peut s'éteindre et se verrouiller ; fermer le capot d'un portable le met tout de même en veille",
   'Sleep once every agent is done': 'Mettre en veille une fois les agents terminés',
-  'After two minutes without an agent at work.': 'Après deux minutes sans agent au travail.',
+  'After two minutes without an agent at work': 'Après deux minutes sans agent au travail',
   'Low power': 'Basse consommation',
-  'Turns the screen off and locks the computer as it stays awake, and calms the interface.':
-    "Éteint l'écran et verrouille l'ordinateur dès qu'il reste éveillé, et calme l'interface.",
+  'Turns the screen off and locks the computer as it stays awake, and calms the interface':
+    "Éteint l'écran et verrouille l'ordinateur dès qu'il reste éveillé, et calme l'interface",
   'Do not sleep': 'Ne pas mettre en veille',
   'Turn the screen off now': "Éteindre l'écran maintenant",
-  'The computer sleeps as usual.': "L'ordinateur se met en veille normalement.",
-  'Every agent is done: the computer sleeps in {time}.':
-    'Tous les agents ont terminé : mise en veille dans {time}.',
-  'Awake, no agent at work.': 'Éveillé, aucun agent au travail.',
-  'Awake, 1 agent at work.': 'Éveillé, 1 agent au travail.',
-  'Awake, {count} agents at work.': 'Éveillé, {count} agents au travail.',
+  'The computer sleeps as usual': "L'ordinateur se met en veille normalement",
+  'Every agent is done: the computer sleeps in {time}':
+    'Tous les agents ont terminé : mise en veille dans {time}',
+  'Awake, no agent at work': 'Éveillé, aucun agent au travail',
+  'Awake, 1 agent at work': 'Éveillé, 1 agent au travail',
+  'Awake, {count} agents at work': 'Éveillé, {count} agents au travail',
   'Remote control is on: open the session on claude.ai':
     'Le contrôle à distance est activé : ouvrir la session sur claude.ai',
   'Turn on remote control, to continue from your phone or the web':
@@ -946,13 +945,13 @@ export const FRENCH: Record<string, string> = {
   'The context of the task of an agent reviewing a pull request from the board. The placeholders take the values of the pull request:':
     "Le contexte de la tâche d'un agent qui revoit une pull request depuis le tableau. Les variables prennent les valeurs de la pull request :",
   'First instruction': 'Première instruction',
-  'What the agent is told when the review starts right away.':
-    "Ce que l'agent reçoit quand la revue démarre tout de suite.",
+  'What the agent is told when the review starts right away':
+    "Ce que l'agent reçoit quand la revue démarre tout de suite",
   'Restore the default': 'Restaurer le texte par défaut',
-  'Find how this project starts for development and write the command that runs it.':
-    'Trouve comment ce projet démarre en développement et écris la commande qui le lance.',
-  'Write the hook that prepares a new worktree: copy the untracked files it needs, such as .env, from the main checkout, then install the dependencies.':
-    'Écris le hook qui prépare un nouveau worktree : copie depuis le dépôt principal les fichiers non suivis dont il a besoin, comme .env, puis installe les dépendances.',
+  'Find how this project starts for development and write the command that runs it':
+    'Trouve comment ce projet démarre en développement et écris la commande qui le lance',
+  'Write the hook that prepares a new worktree: copy the untracked files it needs, such as .env, from the main checkout, then install the dependencies':
+    'Écris le hook qui prépare un nouveau worktree : copie depuis le dépôt principal les fichiers non suivis dont il a besoin, comme .env, puis installe les dépendances',
   'Ask: {question}': 'Demander : {question}',
   'Hide the request': 'Masquer la demande',
   'Ask something specific': 'Demander quelque chose de précis',
@@ -968,64 +967,62 @@ export const FRENCH: Record<string, string> = {
   Finish: 'Terminer',
   'Start working': 'Commencer',
   'Take a quick tour?': 'Faire une visite rapide ?',
-  'Five short steps show the basics: add a project, create a worktree, run the application, review the code and follow the pull requests.':
-    'Cinq courtes étapes présentent les bases : ajouter un projet, créer un worktree, lancer l’application, relire le code et suivre les pull requests.',
-  'You can start it at any time from the command palette.':
-    'Vous pouvez la lancer à tout moment depuis la palette de commandes.',
+  'Five short steps show the basics: add a project, create a worktree, run the application, review the code and follow the pull requests':
+    'Cinq courtes étapes présentent les bases : ajouter un projet, créer un worktree, lancer l’application, relire le code et suivre les pull requests',
+  'You can start it at any time from the command palette':
+    'Vous pouvez la lancer à tout moment depuis la palette de commandes',
   'Not now': 'Pas maintenant',
   'Start the tour': 'Démarrer la visite',
   'Skip the tour': 'Passer la visite',
   Example: 'Exemple',
   'Open a folder of this computer or clone a repository. It joins the sidebar.':
     'Ouvrez un dossier de cet ordinateur ou clonez un dépôt. Il rejoint la barre latérale.',
-  'The + button is at the top of the sidebar.':
-    'Le bouton + se trouve en haut de la barre latérale.',
+  'The + button is at the top of the sidebar': 'Le bouton + se trouve en haut de la barre latérale',
   'Create a worktree': 'Créer un worktree',
-  'Each task gets its own branch and folder, so several agents work side by side without getting in each other’s way.':
-    'Chaque tâche a sa propre branche et son propre dossier : plusieurs agents travaillent côte à côte sans se gêner.',
-  'Once you have a git project, the + button is next to its name in the sidebar.':
-    'Dès que vous avez un projet git, le bouton + se trouve à côté de son nom dans la barre latérale.',
+  'Each task gets its own branch and folder, so several agents work side by side without getting in each other’s way':
+    'Chaque tâche a sa propre branche et son propre dossier : plusieurs agents travaillent côte à côte sans se gêner',
+  'Once you have a git project, the + button is next to its name in the sidebar':
+    'Dès que vous avez un projet git, le bouton + se trouve à côté de son nom dans la barre latérale',
   'Run the application': 'Lancer l’application',
   'Start the project from the worktree on screen to try the changes. Right-click the button to choose the command.':
     'Démarrez le projet depuis le worktree affiché pour essayer les changements. Faites un clic droit sur le bouton pour choisir la commande.',
-  'The play button is above each terminal of a worktree.':
-    'Le bouton de lecture se trouve au-dessus de chaque terminal d’un worktree.',
+  'The play button is above each terminal of a worktree':
+    'Le bouton de lecture se trouve au-dessus de chaque terminal d’un worktree',
   'Review the code': 'Relire le code',
   'The side panel lists the changes of the task. As soon as there are some, Review opens them in full, to comment on lines and send your comments to the agent.':
     'Le panneau latéral liste les changements de la tâche. Dès qu’il y en a, le bouton de revue les ouvre en grand, pour commenter des lignes et envoyer vos commentaires à l’agent.',
-  'The changes are in the side panel, once a worktree is open.':
-    'Les changements se trouvent dans le panneau latéral, une fois un worktree ouvert.',
+  'The changes are in the side panel, once a worktree is open':
+    'Les changements se trouvent dans le panneau latéral, une fois un worktree ouvert',
   'Follow the pull requests': 'Suivre les pull requests',
-  'The board gathers your pull requests and those waiting for your review, with the state of their builds.':
-    'Le tableau rassemble vos pull requests et celles qui attendent votre revue, avec l’état de leurs builds.',
-  'Connect GitHub, GitLab or Gitea in the settings: the button of the board then shows in the title bar.':
-    'Connectez GitHub, GitLab ou Gitea dans les réglages : le bouton du tableau apparaît alors dans la barre de titre.',
+  'The board gathers your pull requests and those waiting for your review, with the state of their builds':
+    'Le tableau rassemble vos pull requests et celles qui attendent votre revue, avec l’état de leurs builds',
+  'Connect GitHub, GitLab or Gitea in the settings: the button of the board then shows in the title bar':
+    'Connectez GitHub, GitLab ou Gitea dans les réglages : le bouton du tableau apparaît alors dans la barre de titre',
   'The agent new tasks start with. Overdrive finds the agents installed on this computer.':
     "L'agent avec lequel démarrent les nouvelles tâches. Overdrive trouve les agents installés sur cet ordinateur.",
-  'No agent is installed yet: install Claude Code, Codex or OpenCode, then come back.':
-    "Aucun agent n'est encore installé : installez Claude Code, Codex ou OpenCode, puis revenez.",
+  'No agent is installed yet: install Claude Code, Codex or OpenCode, then come back':
+    "Aucun agent n'est encore installé : installez Claude Code, Codex ou OpenCode, puis revenez",
   Issues: 'Tickets',
   'Connect Jira or Linear to start tasks from your issues and bring their details to the agent. You can do it later in the settings.':
     'Connectez Jira ou Linear pour démarrer des tâches depuis vos tickets et transmettre leurs détails à l’agent. Vous pourrez le faire plus tard dans les réglages.',
   'Permissions the token needs:': 'Permissions nécessaires au token :',
   Read: 'Lecture',
   'Read and write': 'Lecture et écriture',
-  'To reach private repositories, choose “All” rather than “Public only”.':
-    'Pour accéder aux dépôts privés, choisissez « Tous » plutôt que « Public uniquement ».',
+  'To reach private repositories, choose “All” rather than “Public only”':
+    'Pour accéder aux dépôts privés, choisissez « Tous » plutôt que « Public uniquement »',
   'Connect GitHub, GitLab or Gitea to follow your pull requests, review them with an agent and babysit them. You can do it later in the settings.':
     'Connectez GitHub, GitLab ou Gitea pour suivre vos pull requests, les faire revoir par un agent et les surveiller. Vous pourrez le faire plus tard dans les réglages.',
   'Overdrive looked for the folders where Claude Code, Codex and OpenCode already worked. Tick the ones to add as projects.':
     'Overdrive a cherché les dossiers où Claude Code, Codex et OpenCode ont déjà travaillé. Cochez ceux à ajouter comme projets.',
   'Looking for your projects…': 'Recherche de vos projets…',
-  'No folder where an agent ran was found.':
-    "Aucun dossier où un agent a travaillé n'a été trouvé.",
+  'No folder where an agent ran was found': "Aucun dossier où un agent a travaillé n'a été trouvé",
   'not git': 'pas git',
   added: 'ajouté',
   '1 session': '1 session',
   '{count} sessions': '{count} sessions',
   'Import their sessions': 'Importer leurs sessions',
-  'They show in the history of each project, ready to resume.':
-    "Elles apparaissent dans l'historique de chaque projet, prêtes à être reprises.",
+  'They show in the history of each project, ready to resume':
+    "Elles apparaissent dans l'historique de chaque projet, prêtes à être reprises",
   'Adding…': 'Ajout…',
   'Add 1 project': 'Ajouter 1 projet',
   'Add {count} projects': 'Ajouter {count} projets',
@@ -1040,12 +1037,12 @@ export const FRENCH: Record<string, string> = {
     '{projects} projets ajoutés, {sessions} sessions à reprendre',
   'Could not add {folders}': "Impossible d'ajouter {folders}",
   'Color the usage bars by pace': 'Colorer les barres d’utilisation selon le rythme',
-  'Green while the Claude limits hold at this pace, orange when they get close, red when they would be reached before the reset.':
-    'Vert si les limites de Claude tiennent à ce rythme, orange si elles deviennent justes, rouge si elles seraient atteintes avant la réinitialisation.',
+  'Green while the Claude limits hold at this pace, orange when they get close, red when they would be reached before the reset':
+    'Vert si les limites de Claude tiennent à ce rythme, orange si elles deviennent justes, rouge si elles seraient atteintes avant la réinitialisation',
   'Resets in': 'Réinitialisation dans',
   '{total} tokens in this window': '{total} tokens dans cette fenêtre',
   'About {amount} at the API prices': 'Environ {amount} au tarif de l’API',
-  'Some models have no known price.': 'Certains modèles n’ont pas de prix connu.',
+  'Some models have no known price': 'Certains modèles n’ont pas de prix connu',
   'Configuration of the user': 'Configuration de l’utilisateur',
   'Open in…': 'Ouvrir dans…',
   'Create in…': 'Créer dans…',
@@ -1055,16 +1052,16 @@ export const FRENCH: Record<string, string> = {
   'Model, approvals, sandbox and MCP servers': 'Modèle, approbations, bac à sable et serveurs MCP',
   'Ask when needed': 'Demander si besoin',
   'Never ask': 'Ne jamais demander',
-  'Runs routine edits and commands, asks for the rest.':
-    'Fait les modifications et commandes courantes, demande pour le reste.',
-  'Loads the skills of this directory instead.': 'Charge plutôt les skills de ce dossier.',
+  'Runs routine edits and commands, asks for the rest':
+    'Fait les modifications et commandes courantes, demande pour le reste',
+  'Loads the skills of this directory instead': 'Charge plutôt les skills de ce dossier',
   'Model, permissions and hooks': 'Modèle, permissions et hooks',
   'Model, permissions, agents and MCP servers': 'Modèle, permissions, agents et serveurs MCP',
   All: 'Tout',
   Filter: 'Filtre',
   'Ask {agent} to fix it': 'Demander à {agent} de corriger',
-  'The script failed when I ran it: find why from its output and fix it.':
-    'Le script a échoué quand je l’ai lancé : trouve pourquoi à partir de sa sortie et corrige-le.',
+  'The script failed when I ran it: find why from its output and fix it':
+    'Le script a échoué quand je l’ai lancé : trouve pourquoi à partir de sa sortie et corrige-le',
   'The project is running': 'Le projet est en cours d’exécution',
   '{count} subagents at work': '{count} sous-agents au travail',
   'Build of {task} passed': 'Le build de {task} a réussi',
@@ -1074,10 +1071,10 @@ export const FRENCH: Record<string, string> = {
   'Build of {task} finished': 'Le build de {task} est terminé',
   'Mark all as read': 'Tout marquer comme lu',
   'Clear the notifications': 'Effacer les notifications',
-  'No notification yet.': 'Aucune notification pour l’instant.',
-  'The agent is waiting for you.': 'L’agent vous attend.',
-  'The agent finished its turn.': 'L’agent a terminé son tour.',
-  'The agent stopped with an error.': 'L’agent s’est arrêté sur une erreur.',
+  'No notification yet': 'Aucune notification pour l’instant',
+  'The agent is waiting for you': 'L’agent vous attend',
+  'The agent finished its turn': 'L’agent a terminé son tour',
+  'The agent stopped with an error': 'L’agent s’est arrêté sur une erreur',
   'Build passed': 'Build réussi',
   'Build failed': 'Build échoué',
   'Build unstable': 'Build instable',
@@ -1101,25 +1098,25 @@ export const FRENCH: Record<string, string> = {
   '{count} approvals': '{count} approbations',
   'passing checks': 'checks au vert',
   'Automatic merge': 'Merge automatique',
-  'Turned on from the review card of a task: Overdrive merges the pull request once it meets these rules.':
-    'À activer depuis la carte de revue d’une tâche : Overdrive merge la pull request dès qu’elle remplit ces règles.',
+  'Turned on from the review card of a task: Overdrive merges the pull request once it meets these rules':
+    'À activer depuis la carte de revue d’une tâche : Overdrive merge la pull request dès qu’elle remplit ces règles',
   'Approvals required': 'Approbations requises',
-  'Reviewers who approved the latest commit, the author left out.':
-    'Relecteurs ayant approuvé le dernier commit, hors auteur.',
+  'Reviewers who approved the latest commit, the author left out':
+    'Relecteurs ayant approuvé le dernier commit, hors auteur',
   'Wait for passing checks': 'Attendre des checks au vert',
-  'Every check of the latest commit passed: none failing, none running.':
-    'Tous les checks du dernier commit ont réussi : aucun en échec, aucun en cours.',
+  'Every check of the latest commit passed: none failing, none running':
+    'Tous les checks du dernier commit ont réussi : aucun en échec, aucun en cours',
   'Merge without any check': 'Merger sans aucun check',
-  'A repository without a pipeline still merges.': 'Un dépôt sans pipeline est quand même mergé.',
+  'A repository without a pipeline still merges': 'Un dépôt sans pipeline est quand même mergé',
   'Wait while changes are requested': 'Attendre tant que des changements sont demandés',
-  'A reviewer asking for changes holds the merge.':
-    'Un relecteur qui demande des changements bloque le merge.',
+  'A reviewer asking for changes holds the merge':
+    'Un relecteur qui demande des changements bloque le merge',
   'Merge method': 'Méthode de merge',
   'Delete the branch after the merge': 'Supprimer la branche après le merge',
   'Squash and merge': 'Squash and merge',
   'Merge commit': 'Commit de merge',
   'Rebase and merge': 'Rebase and merge',
-  'The pull request was merged automatically.': 'La pull request a été mergée automatiquement.',
+  'The pull request was merged automatically': 'La pull request a été mergée automatiquement',
   'Install from a git repository': 'Installer depuis un dépôt git',
   'Branch or tag': 'Branche ou tag',
   default: 'par défaut',
@@ -1127,69 +1124,69 @@ export const FRENCH: Record<string, string> = {
   Install: 'Installer',
   'The repository holds a plugin.json at its root. git uses your credentials and SSH keys.':
     'Le dépôt contient un plugin.json à sa racine. git utilise vos identifiants et vos clés SSH.',
-  'Plugin installed.': 'Plugin installé.',
+  'Plugin installed': 'Plugin installé',
   'Uninstall {name}?': 'Désinstaller {name} ?',
-  'This deletes {folder}.': 'Cela supprime {folder}.',
+  'This deletes {folder}': 'Cela supprime {folder}',
   Uninstall: 'Désinstaller',
   'Update the plugin': 'Mettre à jour le plugin',
   'Uninstall the plugin': 'Désinstaller le plugin',
   Issue: 'Ticket',
   'ABC-123 or a Jira or Linear link': 'ABC-123 ou un lien Jira ou Linear',
   'Looking it up in {tracker}…': 'Recherche dans {tracker}…',
-  'Connect Jira or Linear in the settings to bring its details to the agent.':
-    'Connectez Jira ou Linear dans les réglages pour transmettre ses détails à l’agent.',
+  'Connect Jira or Linear in the settings to bring its details to the agent':
+    'Connectez Jira ou Linear dans les réglages pour transmettre ses détails à l’agent',
   'Pick a {tracker} issue': 'Choisir un ticket {tracker}',
   'Open in {tracker}': 'Ouvrir dans {tracker}',
   'Open {key} in {tracker}': 'Ouvrir {key} dans {tracker}',
   'Start a task from an issue identifier or link':
     'Démarrer une tâche depuis l’identifiant ou le lien d’un ticket',
-  'Turns them all on or off; choose them one by one below.':
-    'Les active ou les coupe toutes ; choisissez-les une à une ci-dessous.',
+  'Turns them all on or off; choose them one by one below':
+    'Les active ou les coupe toutes ; choisissez-les une à une ci-dessous',
   'Notify me of': 'Me notifier de',
   Questions: 'Questions',
-  'An agent waits for your answer.': 'Un agent attend votre réponse.',
+  'An agent waits for your answer': 'Un agent attend votre réponse',
   'Finished turns': 'Tours terminés',
-  'An agent finished its turn.': 'Un agent a terminé son tour.',
+  'An agent finished its turn': 'Un agent a terminé son tour',
   'Agent failures': 'Échecs d’agent',
-  'An agent stopped with an error.': 'Un agent s’est arrêté sur une erreur.',
+  'An agent stopped with an error': 'Un agent s’est arrêté sur une erreur',
   'SSH requests': 'Demandes SSH',
-  'An agent asks to use an SSH connection.': 'Un agent demande à utiliser une connexion SSH.',
+  'An agent asks to use an SSH connection': 'Un agent demande à utiliser une connexion SSH',
   'Failed scripts': 'Scripts en échec',
-  'A script exited with an error.': 'Un script s’est terminé sur une erreur.',
+  'A script exited with an error': 'Un script s’est terminé sur une erreur',
   Builds: 'Builds',
-  'A build of a branch ended.': 'Un build d’une branche est terminé.',
-  'A pull request of the board changed.': 'Une pull request du tableau a changé.',
+  'A build of a branch ended': 'Un build d’une branche est terminé',
+  'A pull request of the board changed': 'Une pull request du tableau a changé',
   'Automatic merges': 'Merges automatiques',
-  'A pull request was merged for you.': 'Une pull request a été mergée pour vous.',
+  'A pull request was merged for you': 'Une pull request a été mergée pour vous',
   'Import a sound file…': 'Importer un fichier son…',
   'Imported sounds': 'Sons importés',
-  'Choose them in the menus above.': 'Choisissez-les dans les menus ci-dessus.',
+  'Choose them in the menus above': 'Choisissez-les dans les menus ci-dessus',
   'Delete the sound': 'Supprimer le son',
   'Delete {name}?': 'Supprimer {name} ?',
-  'The notifications playing it go back to the system sound.':
-    'Les notifications qui le jouent reprennent le son du système.',
+  'The notifications playing it go back to the system sound':
+    'Les notifications qui le jouent reprennent le son du système',
   Reasoning: 'Raisonnement',
   'Hide the reasoning': 'Masquer le raisonnement',
   Interrupted: 'Interrompu',
   'Message the agent': 'Écrire à l’agent',
   Send: 'Envoyer',
   'Start the agent to write to it': 'Démarrez l’agent pour lui écrire',
-  'Older messages are in the terminal.': 'Les messages plus anciens sont dans le terminal.',
-  'Write to the agent below to start.': 'Écrivez à l’agent ci-dessous pour commencer.',
+  'Older messages are in the terminal': 'Les messages plus anciens sont dans le terminal',
+  'Write to the agent below to start': 'Écrivez à l’agent ci-dessous pour commencer',
   'Reading the conversation…': 'Lecture de la conversation…',
   'The agent is working…': 'L’agent travaille…',
-  'The agent is asking you something in its terminal.':
-    'L’agent vous demande quelque chose dans son terminal.',
+  'The agent is asking you something in its terminal':
+    'L’agent vous demande quelque chose dans son terminal',
   'Resume a conversation': 'Reprendre une conversation',
-  'No other conversation to resume.': 'Aucune autre conversation à reprendre.',
+  'No other conversation to resume': 'Aucune autre conversation à reprendre',
   'No message': 'Aucun message',
   'Go back to before a message': 'Revenir avant un message',
-  'No message to go back to.': 'Aucun message avant lequel revenir.',
+  'No message to go back to': 'Aucun message avant lequel revenir',
   'What goes back?': 'Que faut-il restaurer ?',
   'The conversation': 'La conversation',
   'The code and the conversation': 'Le code et la conversation',
-  'The files the agent changed since go back too.':
-    'Les fichiers modifiés depuis par l’agent reviennent aussi en arrière.',
+  'The files the agent changed since go back too':
+    'Les fichiers modifiés depuis par l’agent reviennent aussi en arrière',
   'Answer in the terminal': 'Répondre dans le terminal',
   Terminal: 'Terminal',
   Chat: 'Chat',
@@ -1234,20 +1231,20 @@ export const FRENCH: Record<string, string> = {
   Base: 'Base',
   Small: 'Petit',
   'Large turbo': 'Grand turbo',
-  'Fastest, rough on accents and jargon.':
-    'Le plus rapide, approximatif avec les accents et le jargon.',
-  'Fast and good for clear speech.': 'Rapide et bon pour une diction claire.',
-  'Slower, much more accurate.': 'Plus lent, bien plus précis.',
-  'The most accurate; wants a recent computer.': 'Le plus précis ; demande un ordinateur récent.',
+  'Fastest, rough on accents and jargon':
+    'Le plus rapide, approximatif avec les accents et le jargon',
+  'Fast and good for clear speech': 'Rapide et bon pour une diction claire',
+  'Slower, much more accurate': 'Plus lent, bien plus précis',
+  'The most accurate; wants a recent computer': 'Le plus précis ; demande un ordinateur récent',
   'Downloading… {percent}%': 'Téléchargement… {percent} %',
   Download: 'Télécharger',
-  'Naming the language you speak makes short messages more accurate.':
-    'Indiquer la langue parlée rend les messages courts plus précis.',
+  'Naming the language you speak makes short messages more accurate':
+    'Indiquer la langue parlée rend les messages courts plus précis',
   'Detect the language': 'Détecter la langue',
   'Stop and transcribe': 'Arrêter et transcrire',
   'Transcribing…': 'Transcription…',
   Dictate: 'Dicter',
-  'Choose any that apply.': 'Choisissez toutes les réponses qui conviennent.',
+  'Choose any that apply': 'Choisissez toutes les réponses qui conviennent',
   'Or write your own answer': 'Ou écrivez votre propre réponse',
   Answer: 'Répondre',
   'The agent proposes a plan': 'L’agent propose un plan',
@@ -1274,13 +1271,13 @@ export const FRENCH: Record<string, string> = {
   'Toggle the compact sidebar': 'Réduire ou déplier la barre latérale',
   Unsaved: 'Non enregistré',
   'Click a line number to comment': 'Cliquez sur un numéro de ligne pour commenter',
-  'The file changed on disk while you edited it.':
-    'Le fichier a changé sur le disque pendant que vous le modifiiez.',
+  'The file changed on disk while you edited it':
+    'Le fichier a changé sur le disque pendant que vous le modifiiez',
   'Load the version on disk': 'Charger la version du disque',
   'This file cannot be shown as text': 'Ce fichier ne peut pas s’afficher en texte',
   'Pick a file to review': 'Choisissez un fichier à relire',
-  'The base is on the left, the worktree on the right: edit it, or click a line number to comment.':
-    'La base est à gauche, le worktree à droite : modifiez-le, ou cliquez sur un numéro de ligne pour commenter.',
+  'The base is on the left, the worktree on the right: edit it, or click a line number to comment':
+    'La base est à gauche, le worktree à droite : modifiez-le, ou cliquez sur un numéro de ligne pour commenter',
   You: 'Vous',
   Bug: 'Bug',
   Risk: 'Risque',
@@ -1291,19 +1288,18 @@ export const FRENCH: Record<string, string> = {
   'Comment on it': 'Commenter',
   '{agent} reads the changes…': '{agent} lit les changements…',
   'Where to look first': 'Par où commencer',
-  '{agent} sorts the files, sums the changes up and flags the risky lines.':
-    '{agent} trie les fichiers, résume les changements et signale les lignes à risque.',
-  'This takes a minute or two.': 'Cela prend une minute ou deux.',
-  'No changes to analyse yet.': 'Aucun changement à analyser pour l’instant.',
+  '{agent} sorts the files, sums the changes up and flags the risky lines':
+    '{agent} trie les fichiers, résume les changements et signale les lignes à risque',
+  'This takes a minute or two': 'Cela prend une minute ou deux',
+  'No changes to analyse yet': 'Aucun changement à analyser pour l’instant',
   'Analyse again': 'Analyser à nouveau',
   'Analyse the changes': 'Analyser les changements',
-  'The changes moved since this analysis.': 'Les changements ont évolué depuis cette analyse.',
-  'Nothing stood out.': 'Rien de notable.',
+  'Nothing stood out': 'Rien de notable',
   'What should the agent change?': 'Que doit changer l’agent ?',
   'Add the comment': 'Ajouter le commentaire',
   'Remove the comment': 'Supprimer le commentaire',
-  'Click a line number in the editor to comment on it.':
-    'Cliquez sur un numéro de ligne dans l’éditeur pour la commenter.',
+  'Click a line number in the editor to comment on it':
+    'Cliquez sur un numéro de ligne dans l’éditeur pour la commenter',
   Analysis: 'Analyse',
   'Comments ({count})': 'Commentaires ({count})',
   '{count} files': '{count} fichiers',
@@ -1335,11 +1331,11 @@ export const FRENCH: Record<string, string> = {
   'tokens since {date}': 'tokens depuis le {date}',
   'at the API prices': 'aux prix de l’API',
   'at the API prices, some models left out': 'aux prix de l’API, sans certains modèles',
-  'No token in this range.': 'Aucun token sur cette période.',
+  'No token in this range': 'Aucun token sur cette période',
   'Each answer of Claude counts for the tools whose results it reads, shared between them when it reads several. The answers to your own messages count apart.':
     'Chaque réponse de Claude compte pour les outils dont elle lit les résultats, partagée entre eux quand elle en lit plusieurs. Les réponses à vos propres messages comptent à part.',
-  'Projects, conversations and tools are counted since {date}.':
-    'Les projets, conversations et outils sont comptés depuis le {date}.',
+  'Projects, conversations and tools are counted since {date}':
+    'Les projets, conversations et outils sont comptés depuis le {date}',
   'Untitled conversation': 'Conversation sans titre',
   'Your messages': 'Vos messages',
   '{count} calls': '{count} appels',
@@ -1347,8 +1343,8 @@ export const FRENCH: Record<string, string> = {
   'Show fewer': 'Afficher moins',
   'Unknown model': 'Modèle inconnu',
   'Reading the transcripts…': 'Lecture des transcriptions…',
-  'Claude Code has not used any token on this computer yet.':
-    'Claude Code n’a encore utilisé aucun token sur cet ordinateur.',
+  'Claude Code has not used any token on this computer yet':
+    'Claude Code n’a encore utilisé aucun token sur cet ordinateur',
   'Counted from the Claude Code transcripts on this computer. Claude Code deletes them after a month; Overdrive keeps the total of each day.':
     'Compté à partir des transcriptions de Claude Code sur cet ordinateur. Claude Code les supprime après un mois ; Overdrive garde le total de chaque jour.',
   'Fold the analysis and the comments': 'Replier l’analyse et les commentaires',
@@ -1361,16 +1357,16 @@ export const FRENCH: Record<string, string> = {
   'Every {count} hours from {time}': 'Toutes les {count} heures à partir de {time}',
   'starting at': 'à partir de',
   'Token savings': 'Économies de jetons',
-  'Keep agents from spending tokens for nothing.':
-    'Évitez que les agents dépensent des jetons pour rien.',
+  'Keep agents from spending tokens for nothing':
+    'Évitez que les agents dépensent des jetons pour rien',
   'Ask first': 'Demander',
   'New session': 'Nouvelle session',
   'Conversation with an expired cache': 'Conversation au cache expiré',
   'Large conversation': 'Longue conversation',
-  'Every message of a large conversation reads its whole context again.':
-    'Chaque message d’une longue conversation relit tout son contexte.',
+  'Every message of a large conversation reads its whole context again':
+    'Chaque message d’une longue conversation relit tout son contexte',
   'Large from': 'Longue à partir de',
-  'Tokens in the context of the conversation.': 'Jetons dans le contexte de la conversation.',
+  'Tokens in the context of the conversation': 'Jetons dans le contexte de la conversation',
   'Compact automatically at': 'Compacter automatiquement à',
   'A new session starts instead: {reason}': 'Une nouvelle session démarre à la place : {reason}',
   'Resume this conversation?': 'Reprendre cette conversation ?',
@@ -1391,8 +1387,8 @@ export const FRENCH: Record<string, string> = {
   'Agents cache a conversation for a few minutes, up to an hour. Once the cache expires, resuming reads the whole conversation again at the full price.':
     'Les agents gardent une conversation en cache quelques minutes, jusqu’à une heure. Une fois le cache expiré, la reprendre relit toute la conversation au prix plein.',
   'Summary in the new session': 'Résumé dans la nouvelle session',
-  'A new session started instead of a resume reads the end of the previous conversation, taken from its transcript without asking any model.':
-    'Une nouvelle session démarrée à la place d’une reprise lit la fin de la conversation précédente, tirée de sa transcription sans interroger de modèle.',
+  'A new session started instead of a resume reads the end of the previous conversation, taken from its transcript without asking any model':
+    'Une nouvelle session démarrée à la place d’une reprise lit la fin de la conversation précédente, tirée de sa transcription sans interroger de modèle',
   'Running agents': 'Agents en cours',
   'The agent sums the conversation up once its context fills this much. Earlier keeps each message cheaper but forgets details sooner. Claude Code is told at launch; Overdrive asks Codex at the end of a turn. OpenCode and Pi keep their own setting.':
     'L’agent résume la conversation quand son contexte atteint ce niveau. Plus tôt rend chaque message moins cher mais oublie des détails plus vite. Claude Code est configuré au lancement ; Overdrive le demande à Codex à la fin d’un tour. OpenCode et Pi gardent leur propre réglage.',
@@ -1421,60 +1417,60 @@ export const FRENCH: Record<string, string> = {
   'Permissions ({count})': 'Permissions ({count})',
   'This plugin runs code. Review what it may do: nothing runs before you approve.':
     'Ce plugin exécute du code. Examinez ce qu’il pourra faire : rien ne s’exécute avant votre approbation.',
-  'Review what this plugin may do: nothing applies before you approve.':
-    'Examinez ce que ce plugin pourra faire : rien ne s’applique avant votre approbation.',
+  'Review what this plugin may do: nothing applies before you approve':
+    'Examinez ce que ce plugin pourra faire : rien ne s’applique avant votre approbation',
   Approve: 'Approuver',
   'manifest. Plugins add themes, agents, profiles, styles, commands, status bar items and panels, and can run code in a sandbox. They may only do what you allow.':
     '— les plugins ajoutent des thèmes, des agents, des profils, des styles, des commandes, des éléments de barre d’état et des panneaux, et peuvent exécuter du code dans un bac à sable. Ils ne font que ce que vous autorisez.',
   'Unknown permission': 'Permission inconnue',
   'Add themes': 'Ajouter des thèmes',
-  'Adds color themes to choose in the appearance settings.':
-    'Ajoute des thèmes de couleurs à choisir dans les réglages d’apparence.',
+  'Adds color themes to choose in the appearance settings':
+    'Ajoute des thèmes de couleurs à choisir dans les réglages d’apparence',
   'Add agents': 'Ajouter des agents',
-  'Adds agents whose command line runs on this computer when a task starts.':
-    'Ajoute des agents dont la ligne de commande s’exécute sur cet ordinateur au démarrage d’une tâche.',
+  'Adds agents whose command line runs on this computer when a task starts':
+    'Ajoute des agents dont la ligne de commande s’exécute sur cet ordinateur au démarrage d’une tâche',
   'Add context profiles': 'Ajouter des profils de contexte',
-  'Adds instructions and files given to the agents of the tasks using them.':
-    'Ajoute des instructions et des fichiers donnés aux agents des tâches qui les utilisent.',
+  'Adds instructions and files given to the agents of the tasks using them':
+    'Ajoute des instructions et des fichiers donnés aux agents des tâches qui les utilisent',
   'Restyle the interface': 'Modifier le style de l’interface',
-  'Adds stylesheets that can change any part of the window and load remote fonts or images.':
-    'Ajoute des feuilles de style qui peuvent modifier toute la fenêtre et charger des polices ou des images distantes.',
+  'Adds stylesheets that can change any part of the window and load remote fonts or images':
+    'Ajoute des feuilles de style qui peuvent modifier toute la fenêtre et charger des polices ou des images distantes',
   'Add status bar items': 'Ajouter des éléments à la barre d’état',
-  'Adds buttons to the status bar.': 'Ajoute des boutons à la barre d’état.',
+  'Adds buttons to the status bar': 'Ajoute des boutons à la barre d’état',
   'Add commands': 'Ajouter des commandes',
-  'Adds commands to the palette, with a shortcut that needs Mod or Control.':
-    'Ajoute des commandes à la palette, avec un raccourci qui demande Mod ou Contrôle.',
+  'Adds commands to the palette, with a shortcut that needs Mod or Control':
+    'Ajoute des commandes à la palette, avec un raccourci qui demande Mod ou Contrôle',
   'Show panels': 'Afficher des panneaux',
-  'Shows its own pages in the side panel, in a sandbox.':
-    'Affiche ses propres pages dans le panneau latéral, dans un bac à sable.',
+  'Shows its own pages in the side panel, in a sandbox':
+    'Affiche ses propres pages dans le panneau latéral, dans un bac à sable',
   'Run in the background': 'S’exécuter en arrière-plan',
-  'Runs its script in a sandbox while the application is open.':
-    'Exécute son script dans un bac à sable tant que l’application est ouverte.',
+  'Runs its script in a sandbox while the application is open':
+    'Exécute son script dans un bac à sable tant que l’application est ouverte',
   'Show notifications': 'Afficher des notifications',
-  'Shows short messages at the bottom of the window.':
-    'Affiche de courts messages en bas de la fenêtre.',
+  'Shows short messages at the bottom of the window':
+    'Affiche de courts messages en bas de la fenêtre',
   'Read the projects': 'Lire les projets',
-  'Reads the names and folders of your projects.': 'Lit les noms et les dossiers de vos projets.',
+  'Reads the names and folders of your projects': 'Lit les noms et les dossiers de vos projets',
   'Read the tasks': 'Lire les tâches',
-  'Reads the tasks, their branches and the state of their agents.':
-    'Lit les tâches, leurs branches et l’état de leurs agents.',
+  'Reads the tasks, their branches and the state of their agents':
+    'Lit les tâches, leurs branches et l’état de leurs agents',
   'Create tasks': 'Créer des tâches',
-  'Creates tasks whose agent starts working on a prompt the plugin writes.':
-    'Crée des tâches dont l’agent commence à travailler sur un prompt écrit par le plugin.',
+  'Creates tasks whose agent starts working on a prompt the plugin writes':
+    'Crée des tâches dont l’agent commence à travailler sur un prompt écrit par le plugin',
   'Run commands on this computer': 'Exécuter des commandes sur cet ordinateur',
-  'Runs programs with your rights: it can read, change or delete your files.':
-    'Lance des programmes avec vos droits : il peut lire, modifier ou supprimer vos fichiers.',
+  'Runs programs with your rights: it can read, change or delete your files':
+    'Lance des programmes avec vos droits : il peut lire, modifier ou supprimer vos fichiers',
   'Reach {origin}': 'Accéder à {origin}',
-  'Sends requests to {origin} and reads the answers, which can carry your data.':
-    'Envoie des requêtes à {origin} et lit les réponses ; elles peuvent transmettre vos données.',
+  'Sends requests to {origin} and reads the answers, which can carry your data':
+    'Envoie des requêtes à {origin} et lit les réponses ; elles peuvent transmettre vos données',
   Viewed: 'Vu',
   'Expand the file': 'Déplier le fichier',
   'Collapse the file': 'Replier le fichier',
   Collapsed: 'Replié',
-  'Expand the file to see its changes.': 'Dépliez le fichier pour voir ses changements.',
+  'Expand the file to see its changes': 'Dépliez le fichier pour voir ses changements',
   'Marked as viewed': 'Marqué comme vu',
-  'Its changes fold away until they change again.':
-    'Ses modifications restent repliées jusqu’à ce qu’elles changent.',
+  'Its changes fold away until they change again':
+    'Ses modifications restent repliées jusqu’à ce qu’elles changent',
   '{viewed} of {count} viewed': '{viewed} sur {count} vus',
   'No pull request yet': 'Pas encore de pull request',
   'Open one to have the branch reviewed': 'Ouvrez-en une pour faire relire la branche',
@@ -1490,12 +1486,12 @@ export const FRENCH: Record<string, string> = {
   Stale: 'Périmé',
   'Filter the findings': 'Filtrer les retours',
   'Show the line': 'Voir la ligne',
-  'The file changed since this analysis.': 'Le fichier a changé depuis cette analyse.',
+  'The file changed since this analysis': 'Le fichier a changé depuis cette analyse',
   'Analysed at {when}': 'Analysé à {when}',
-  '1 file changed since this analysis: its findings may be outdated.':
-    '1 fichier a changé depuis cette analyse : ses retours sont peut-être périmés.',
-  '{count} files changed since this analysis: their findings may be outdated.':
-    '{count} fichiers ont changé depuis cette analyse : leurs retours sont peut-être périmés.',
+  '1 file changed since this analysis: its findings may be outdated':
+    '1 fichier a changé depuis cette analyse : ses retours sont peut-être périmés',
+  '{count} files changed since this analysis: their findings may be outdated':
+    '{count} fichiers ont changé depuis cette analyse : leurs retours sont peut-être périmés',
   'Show the list of files': 'Afficher la liste des fichiers',
   'Hide the list of files': 'Masquer la liste des fichiers',
   'Side by side': 'Côte à côte',
@@ -1538,8 +1534,6 @@ export const FRENCH: Record<string, string> = {
   Conversations: 'Conversations',
   'New conversation': 'Nouvelle conversation',
   'Talk to {name}': 'Parler à {name}',
-  'Each conversation starts afresh; the bot keeps what matters in its memory.':
-    "Chaque conversation repart de zéro ; le bot garde l'essentiel dans sa mémoire.",
   'Start the conversation': 'Commencer la conversation',
   'Customize the face': 'Personnaliser la tête',
   'Animation at work': 'Animation au travail',
@@ -1592,7 +1586,7 @@ export const FRENCH: Record<string, string> = {
   'Woken by a scheduled task': 'Réveillé par une tâche planifiée',
   'Ran {action}': 'A lancé {action}',
   'It failed': 'Échec',
-  'What the bot does in Overdrive shows here.': "Ce que le bot fait dans Overdrive s'affiche ici.",
+  'What the bot does in Overdrive shows here': "Ce que le bot fait dans Overdrive s'affiche ici",
   'When Overdrive opens': "À l'ouverture d'Overdrive",
   'When the computer wakes': "Au réveil de l'ordinateur",
   Event: 'Évènement',
@@ -1605,17 +1599,17 @@ export const FRENCH: Record<string, string> = {
   'Its agent stops, and the scheduled tasks the bot created in it go away too. Its other actions stay.':
     "Son agent s'arrête, et les tâches planifiées que le bot y a créées sont supprimées aussi. Ses autres actions restent.",
   '{name} is working…': '{name} travaille…',
-  'Agents with a personality and a memory, that you talk to, that plan tasks and react when Overdrive opens or the computer wakes.':
-    "Des agents avec une personnalité et une mémoire, à qui vous parlez, qui planifient des tâches et réagissent à l'ouverture d'Overdrive ou au réveil de l'ordinateur.",
+  'Agents with a personality and a memory, that you talk to, that plan tasks and react when Overdrive opens or the computer wakes':
+    "Des agents avec une personnalité et une mémoire, à qui vous parlez, qui planifient des tâches et réagissent à l'ouverture d'Overdrive ou au réveil de l'ordinateur",
   'Message {name}': 'Écrire à {name}',
   'Rename the conversation': 'Renommer la conversation',
   'Name of the conversation': 'Nom de la conversation',
   'Bot settings': 'Réglages du bot',
   Profile: 'Profil',
   Triggers: 'Déclencheurs',
-  'Nothing wakes the bot on its own yet.': 'Rien ne réveille encore le bot tout seul.',
-  'Ask the bot in a conversation to plan a task or to react when Overdrive opens or the computer wakes.':
-    "Demandez au bot dans une conversation de planifier une tâche ou de réagir à l'ouverture d'Overdrive ou au réveil de l'ordinateur.",
+  'Nothing wakes the bot on its own yet': 'Rien ne réveille encore le bot tout seul',
+  'Ask the bot in a conversation to plan a task or to react when Overdrive opens or the computer wakes':
+    "Demandez au bot dans une conversation de planifier une tâche ou de réagir à l'ouverture d'Overdrive ou au réveil de l'ordinateur",
   'Tokens these 7 days': 'Tokens ces 7 jours',
   'Tokens in all': 'Tokens au total',
   'At the API prices': "Aux prix de l'API",
@@ -1626,7 +1620,7 @@ export const FRENCH: Record<string, string> = {
   'Task finished': 'Tâche terminée',
   Bot: 'Bot',
   'Font size': 'Taille de la police',
-  'For the interface and the terminals.': 'Pour l’interface et les terminaux.',
+  'For the interface and the terminals': 'Pour l’interface et les terminaux',
   'Increase the font size': 'Augmenter la taille de la police',
   'Decrease the font size': 'Diminuer la taille de la police',
   'Task cards': 'Cartes des tâches',
@@ -1636,27 +1630,27 @@ export const FRENCH: Record<string, string> = {
   'Monospace font': 'Police à chasse fixe',
   'Used for code and in the terminals.': 'Utilisée pour le code et dans les terminaux.',
   'Branch or project folder': 'Branche ou dossier du projet',
-  'Under the title of the task.': 'Sous le titre de la tâche.',
+  'Under the title of the task': 'Sous le titre de la tâche',
   'Agent name': 'Nom de l’agent',
-  'The agent of the task, such as Claude Code.': 'L’agent de la tâche, comme Claude Code.',
+  'The agent of the task, such as Claude Code': 'L’agent de la tâche, comme Claude Code',
   'Pull request and builds': 'Pull request et builds',
-  'The number of the pull request and how its checks go.':
-    'Le numéro de la pull request et l’état de ses vérifications.',
+  'The number of the pull request and how its checks go':
+    'Le numéro de la pull request et l’état de ses vérifications',
   'Linked projects': 'Projets liés',
-  'When other projects work on the same branch.':
-    'Quand d’autres projets travaillent sur la même branche.',
+  'When other projects work on the same branch':
+    'Quand d’autres projets travaillent sur la même branche',
   'Prompt cache': 'Cache de prompt',
-  'The minutes left to write to Claude Code before its cache expires.':
-    'Les minutes qui restent pour écrire à Claude Code avant l’expiration de son cache.',
+  'The minutes left to write to Claude Code before its cache expires':
+    'Les minutes qui restent pour écrire à Claude Code avant l’expiration de son cache',
   'Running project': 'Projet lancé',
-  'While the project runs in the workspace of the task.':
-    'Pendant que le projet tourne dans l’espace de travail de la tâche.',
-  'How many subagents are at work.': 'Combien de sous-agents sont au travail.',
-  'How many commands the agents run in the background.':
-    'Combien de commandes les agents exécutent en arrière-plan.',
+  'While the project runs in the workspace of the task':
+    'Pendant que le projet tourne dans l’espace de travail de la tâche',
+  'How many subagents are at work': 'Combien de sous-agents sont au travail',
+  'How many commands the agents run in the background':
+    'Combien de commandes les agents exécutent en arrière-plan',
   'Agent status': 'Statut de l’agent',
-  'Working, waiting for you, finished, failed or idle.':
-    'Au travail, en attente de votre réponse, terminé, en échec ou inactif.',
+  'Working, waiting for you, finished, failed or idle':
+    'Au travail, en attente de votre réponse, terminé, en échec ou inactif',
   'Status of every agent': 'Statut de chaque agent',
   'With several agents open, how many are in each status. Otherwise, only the most urgent status shows.':
     'Avec plusieurs agents ouverts, combien sont dans chaque statut. Sinon, seul le statut le plus urgent s’affiche.',
@@ -1677,8 +1671,8 @@ export const FRENCH: Record<string, string> = {
   'PRs merged': 'PR fusionnées',
   'Shown in the grid': 'Affiché dans la grille',
   'Reading the latest activity…': 'Lecture de l’activité récente…',
-  'What you did each day, and every token Claude Code used on this computer.':
-    'Ce que vous avez fait chaque jour, et tous les tokens utilisés par Claude Code sur cet ordinateur.',
+  'What you did each day, and every token Claude Code used on this computer':
+    'Ce que vous avez fait chaque jour, et tous les tokens utilisés par Claude Code sur cet ordinateur',
   'Your commits in the projects of Overdrive, without lock files, and your pull requests on the connected forges. Overdrive keeps the total of each day. Sessions whose transcripts were already deleted cannot be counted.':
     'Vos commits dans les projets d’Overdrive, sans les fichiers de verrouillage, et vos pull requests sur les forges connectées. Overdrive conserve le total de chaque jour. Les sessions dont la transcription était déjà supprimée ne peuvent pas être comptées.',
   '90 days': '90 jours',
@@ -1699,14 +1693,14 @@ export const FRENCH: Record<string, string> = {
   'Full screen': 'Plein écran',
   'Leave full screen': 'Quitter le plein écran',
   'Sonar ({count})': 'Sonar ({count})',
-  'No Sonar project found for this project: set its key in the settings.':
-    'Aucun projet Sonar trouvé pour ce projet : indiquez sa clé dans les réglages.',
+  'No Sonar project found for this project: set its key in the settings':
+    'Aucun projet Sonar trouvé pour ce projet : indiquez sa clé dans les réglages',
   '1 open issue': '1 problème ouvert',
   '{count} open issues': '{count} problèmes ouverts',
   'Read the issues again': 'Relire les problèmes',
   'Open in Sonar': 'Ouvrir dans Sonar',
-  'Only the first {count} are listed.': 'Seuls les {count} premiers sont listés.',
-  'Start an agent in this task first.': 'Lancez d’abord un agent dans cette tâche.',
+  'Only the first {count} are listed': 'Seuls les {count} premiers sont listés',
+  'Start an agent in this task first': 'Lancez d’abord un agent dans cette tâche',
   'Send them to the agent': 'Les envoyer à l’agent',
   'Reading the issues…': 'Lecture des problèmes…',
   'Sonar issues sent to the agent': 'Problèmes Sonar envoyés à l’agent',
@@ -1715,8 +1709,8 @@ export const FRENCH: Record<string, string> = {
   'Optional, such as https://sonar.acme.com': 'Facultatif, par exemple https://sonar.acme.com',
   'Sonar projects': 'Projets Sonar',
   'Sonar project key of {project}': 'Clé du projet Sonar de {project}',
-  'Leave a key empty to use the one sonar-project.properties, build.gradle, pom.xml or package.json names.':
-    'Laissez une clé vide pour utiliser celle de sonar-project.properties, build.gradle, pom.xml ou package.json.',
+  'Leave a key empty to use the one sonar-project.properties, build.gradle, pom.xml or package.json names':
+    'Laissez une clé vide pour utiliser celle de sonar-project.properties, build.gradle, pom.xml ou package.json',
   'Chosen project': 'Projet choisi',
   'Found in the build files': 'Trouvé dans les fichiers de build',
   'No Sonar project found': 'Aucun projet Sonar trouvé',
@@ -1740,7 +1734,7 @@ export const FRENCH: Record<string, string> = {
   Reload: 'Recharger',
   'Keep mine': 'Garder ma version',
   'Close without saving?': 'Fermer sans enregistrer ?',
-  'Your changes to this file will be lost.': 'Vos modifications de ce fichier seront perdues.',
+  'Your changes to this file will be lost': 'Vos modifications de ce fichier seront perdues',
   Search: 'Rechercher',
   'Find a file by its name': 'Trouver un fichier par son nom',
   'Search in the workspace': 'Rechercher dans le workspace',
@@ -1756,12 +1750,12 @@ export const FRENCH: Record<string, string> = {
   'Nothing in the workspace contains this text. Check the case and regular expression options.':
     'Aucun fichier du workspace ne contient ce texte. Vérifiez les options de casse et d’expression régulière.',
   'Jump back in': 'Reprendre là où vous en étiez',
-  'After six hours away, offers the latest tasks to resume.':
-    'Après six heures d’absence, propose de reprendre les dernières tâches.',
-  'Pick up where you left off.': 'Reprenez là où vous vous étiez arrêté.',
+  'After six hours away, offers the latest tasks to resume':
+    'Après six heures d’absence, propose de reprendre les dernières tâches',
+  'Pick up where you left off': 'Reprenez là où vous vous étiez arrêté',
   'Resume selected': 'Reprendre la sélection',
-  'Merged more than a day ago: this worktree can be deleted.':
-    'Mergé il y a plus d’un jour : ce worktree peut être supprimé.',
+  'Merged more than a day ago: this worktree can be deleted':
+    'Mergé il y a plus d’un jour : ce worktree peut être supprimé',
   'Stale worktrees': 'Worktrees périmés',
   'Their pull request was merged more than a day ago. Delete them?':
     'Leur pull request a été mergée il y a plus d’un jour. Les supprimer ?',
@@ -1777,8 +1771,7 @@ export const FRENCH: Record<string, string> = {
   'Offers to delete the local and remote branches without a recent commit. Main, master, develop and the base branch are never offered.':
     'Propose de supprimer les branches locales et distantes sans commit récent. Main, master, develop et la branche de base ne sont jamais proposées.',
   'Without a commit for': 'Sans commit depuis',
-  'Days since the last commit of the branch.':
-    'Temps écoulé depuis le dernier commit de la branche.',
+  'Days since the last commit of the branch': 'Temps écoulé depuis le dernier commit de la branche',
   '2 weeks': '2 semaines',
   '1 month': '1 mois',
   '2 months': '2 mois',
@@ -1793,8 +1786,8 @@ export const FRENCH: Record<string, string> = {
   'Deleted on {remote} for everyone': 'Supprimée sur {remote} pour tout le monde',
   '{count} branches deleted': '{count} branches supprimées',
   'Delete the stale branches': 'Supprimer les branches périmées',
-  'Open a terminal, start an agent or run the project in this workspace.':
-    'Ouvrez un terminal, lancez un agent ou lancez le projet dans ce workspace.',
+  'Open a terminal, start an agent or run the project in this workspace':
+    'Ouvrez un terminal, lancez un agent ou lancez le projet dans ce workspace',
   '{agent} {version} is available': '{agent} {version} est disponible',
   'Update {agent}': 'Mettre à jour {agent}',
   Versions: 'Versions',

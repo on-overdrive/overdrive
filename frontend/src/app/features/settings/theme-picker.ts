@@ -86,10 +86,8 @@ const DEFAULT_THEMES: Record<Appearance, ThemeChoice> = {
       align-items: center;
       gap: var(--space-2);
       color: var(--color-text-subtle);
-      font-size: var(--text-xs);
-      font-weight: 600;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
+      font-size: var(--text-sm);
+      font-weight: 500;
     }
     .themes {
       display: grid;
@@ -116,7 +114,7 @@ const DEFAULT_THEMES: Record<Appearance, ThemeChoice> = {
       justify-content: flex-end;
       width: 28px;
       height: 20px;
-      padding: 3px;
+      padding: 4px;
       border: 1px solid var(--color-border);
       border-radius: var(--radius-sm);
     }

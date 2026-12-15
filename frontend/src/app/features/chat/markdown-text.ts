@@ -162,7 +162,7 @@ const BULLETS = ['•', '◦', '▪'];
       font-weight: 600;
     }
     code {
-      padding: 0 3px;
+      padding: 0 4px;
       border-radius: var(--radius-sm);
       background: var(--color-hover);
       font-family: var(--font-mono);

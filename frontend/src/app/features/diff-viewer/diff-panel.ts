@@ -115,7 +115,7 @@ const FILTER_ABOVE_FILE_COUNT = 8;
           <app-empty-state
             icon="diff"
             title="No change yet"
-            description="Changes of the agent appear here as it works."
+            description="Changes of the agent appear here as it works"
           />
         }
       }

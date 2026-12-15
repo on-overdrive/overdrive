@@ -94,7 +94,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
     }
     .badge {
       flex: none;
-      padding: 0 5px;
+      padding: 0 4px;
       border-radius: 999px;
       background: var(--color-active);
       color: var(--color-text-muted);

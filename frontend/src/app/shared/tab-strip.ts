@@ -150,7 +150,7 @@ export interface TabDefinition {
       margin-left: auto;
     }
     .count {
-      padding: 0 5px;
+      padding: 0 4px;
       border-radius: 8px;
       background: var(--color-active);
       font-size: var(--text-xs);

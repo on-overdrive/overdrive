@@ -143,7 +143,7 @@ const LANGUAGES = [
             <span class="row-text">
               <span class="row-label">{{ 'Language' | t }}</span>
               <span class="row-hint">{{
-                'Naming the language you speak makes short messages more accurate.' | t
+                'Naming the language you speak makes short messages more accurate' | t
               }}</span>
             </span>
             <app-select-menu

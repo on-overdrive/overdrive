@@ -28,8 +28,7 @@ interface EditorStatus {
     <form class="card" (submit)="$event.preventDefault(); save()" (paste)="fillFromCommand($event)">
       <p class="hint">
         {{
-          'Paste an ssh command, such as ssh -p 2222 deploy@api.example.com, to fill the fields.'
-            | t
+          'Paste an ssh command, such as ssh -p 2222 deploy@api.example.com, to fill the fields' | t
         }}
       </p>
       <label class="field-row">
@@ -268,7 +267,7 @@ export class SSHConnectionEditor {
   protected async remove(): Promise<void> {
     const confirmed = await this.confirmations.ask({
       title: 'Delete the connection?',
-      message: 'Agents can no longer ask for it, and what you allowed them is forgotten.',
+      message: 'Agents can no longer ask for it, and what you allowed them is forgotten',
       confirmLabel: 'Delete',
       tone: 'danger',
     });

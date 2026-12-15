@@ -40,7 +40,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
     }
     <section>
       <h3>{{ 'Custom agents' | t }}</h3>
-      <p class="muted">{{ 'Any other command line agent, run in a terminal.' | t }}</p>
+      <p class="muted">{{ 'Any other command line agent, run in a terminal' | t }}</p>
       <app-custom-agent-settings />
     </section>
   `,

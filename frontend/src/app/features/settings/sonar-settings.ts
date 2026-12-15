@@ -66,7 +66,7 @@ export const SONAR_FIELDS: ConnectionFields = {
         </div>
         <p class="hint">
           {{
-            'Leave a key empty to use the one sonar-project.properties, build.gradle, pom.xml or package.json names.'
+            'Leave a key empty to use the one sonar-project.properties, build.gradle, pom.xml or package.json names'
               | t
           }}
         </p>

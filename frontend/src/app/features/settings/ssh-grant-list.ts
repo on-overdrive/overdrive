@@ -27,7 +27,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
           />
         </div>
       } @empty {
-        <p class="row row-hint">{{ 'Agents ask before each use.' | t }}</p>
+        <p class="row row-hint">{{ 'Agents ask before each use' | t }}</p>
       }
     </div>
   `,

@@ -7,10 +7,10 @@ export const ARABIC: Record<string, string> = {
   '1 min': 'دقيقة واحدة',
   '1 project': 'مشروع واحد',
   '1 script running': 'سكربت واحد قيد التشغيل',
-  '1 task is being created: overdrive restarts once it is ready.':
-    'يجري إنشاء مهمة واحدة: سيُعاد تشغيل overdrive عندما تصبح جاهزة.',
-  '1 session is running: overdrive restarts once it ends.':
-    'جلسة واحدة قيد التشغيل: سيُعاد تشغيل overdrive عند انتهائها.',
+  '1 task is being created: overdrive restarts once it is ready':
+    'يجري إنشاء مهمة واحدة: سيُعاد تشغيل overdrive عندما تصبح جاهزة',
+  '1 session is running: overdrive restarts once it ends':
+    'جلسة واحدة قيد التشغيل: سيُعاد تشغيل overdrive عند انتهائها',
   'Ask {agent}': 'اسأل {agent}',
   Maximise: 'تكبير',
   Minimise: 'تصغير',
@@ -21,7 +21,7 @@ export const ARABIC: Record<string, string> = {
   'Use this script': 'استخدم هذا السكربت',
   'Hook to write': 'الخطاف المراد كتابته',
   'System permission': 'إذن النظام',
-  'The system lets notifications through.': 'يسمح النظام بالإشعارات.',
+  'The system lets notifications through': 'يسمح النظام بالإشعارات',
   'The system blocks notifications. Allow overdrive in its notification settings.':
     'يحظر النظام الإشعارات. اسمح لـ overdrive في إعدادات إشعاراته.',
   'Send a test': 'إرسال تجربة',
@@ -41,11 +41,11 @@ export const ARABIC: Record<string, string> = {
   '5 hours': '5 ساعات',
   '5 min': '5 دقائق',
   '7 days': '7 أيام',
-  'A classifier approves the safe actions and asks for the rest.':
-    'يوافق مصنِّف على الإجراءات الآمنة ويسأل عن الباقي.',
+  'A classifier approves the safe actions and asks for the rest':
+    'يوافق مصنِّف على الإجراءات الآمنة ويسأل عن الباقي',
   'A detached HEAD cannot be pushed': 'لا يمكن دفع HEAD منفصل',
-  'A new commit undoes its changes on the branch of the worktree.':
-    'إيداع جديد يتراجع عن تغييراته على فرع شجرة العمل.',
+  'A new commit undoes its changes on the branch of the worktree':
+    'إيداع جديد يتراجع عن تغييراته على فرع شجرة العمل',
   'A profile adds instructions, and files to read first, to the brief an agent gets when its task starts. Pick one in the new task dialog, or make one the default.':
     'يضيف الملف الشخصي تعليمات، وملفات تُقرأ أولًا، إلى الموجز الذي يتلقاه الوكيل عند بدء مهمته. اختر واحدًا في نافذة المهمة الجديدة، أو اجعل أحدها افتراضيًا.',
   Aborted: 'أُلغي',
@@ -53,29 +53,29 @@ export const ARABIC: Record<string, string> = {
   'Across projects': 'عبر المشاريع',
   'Add a custom agent': 'إضافة وكيل مخصص',
   'Add a file to read first': 'إضافة ملف يُقرأ أولًا',
-  'Add a git repository from the sidebar, then start tasks: each one runs an agent in its own worktree.':
-    'أضف مستودع git من الشريط الجانبي، ثم ابدأ المهام: كل مهمة تشغّل وكيلًا في شجرة عمل خاصة بها.',
+  'Add a git repository from the sidebar, then start tasks: each one runs an agent in its own worktree':
+    'أضف مستودع git من الشريط الجانبي، ثم ابدأ المهام: كل مهمة تشغّل وكيلًا في شجرة عمل خاصة بها',
   'Add a project': 'إضافة مشروع',
   Against: 'مقارنةً بـ',
   Agent: 'الوكيل',
   'Agent of the task': 'وكيل المهمة',
   Agents: 'الوكلاء',
-  'Agents running at quit pick up their last session.':
-    'الوكلاء الذين كانوا يعملون عند الإغلاق يستأنفون جلستهم الأخيرة.',
+  'Agents running at quit pick up their last session':
+    'الوكلاء الذين كانوا يعملون عند الإغلاق يستأنفون جلستهم الأخيرة',
   'All branches': 'كل الفروع',
   'All projects': 'كل المشاريع',
   'Also delete the branch': 'حذف الفرع أيضًا',
   'Also rename {branch} on the remote': 'إعادة تسمية {branch} على المستودع البعيد أيضًا',
-  'Analyses and plans without changing anything.': 'يحلّل ويخطط دون تغيير أي شيء.',
+  'Analyses and plans without changing anything': 'يحلّل ويخطط دون تغيير أي شيء',
   'Another color': 'لون آخر',
-  'Any other command line agent, run in a terminal.':
-    'أي وكيل آخر يعمل من سطر الأوامر، يُشغَّل في طرفية.',
+  'Any other command line agent, run in a terminal':
+    'أي وكيل آخر يعمل من سطر الأوامر، يُشغَّل في طرفية',
   Appearance: 'المظهر',
-  'Asks before editing files and running commands.': 'يسأل قبل تعديل الملفات وتشغيل الأوامر.',
-  'Asks before leaving the sandbox.': 'يسأل قبل مغادرة بيئة العزل.',
+  'Asks before editing files and running commands': 'يسأل قبل تعديل الملفات وتشغيل الأوامر',
+  'Asks before leaving the sandbox': 'يسأل قبل مغادرة بيئة العزل',
   Author: 'المؤلف',
   Auto: 'تلقائي',
-  'Auto follows the language of the computer.': '«تلقائي» يتبع لغة الحاسوب.',
+  'Auto follows the language of the computer': '«تلقائي» يتبع لغة الحاسوب',
   Automation: 'الأتمتة',
   'Base branch': 'الفرع الأساسي',
   'Binary file': 'ملف ثنائي',
@@ -87,12 +87,12 @@ export const ARABIC: Record<string, string> = {
   'Build again': 'إعادة البناء',
   'Build started': 'بدأ البناء',
   'Builds of each branch': 'عمليات بناء كل فرع',
-  'Builds and quality gate of your branches.': 'عمليات البناء وبوابة الجودة لفروعك.',
+  'Builds and quality gate of your branches': 'عمليات البناء وبوابة الجودة لفروعك',
   'Built-in': 'مدمج',
   Cancel: 'إلغاء',
   'Cancel the restart': 'إلغاء إعادة التشغيل',
   Changes: 'التغييرات',
-  'Changes of the agent appear here as it works.': 'تظهر تغييرات الوكيل هنا أثناء عمله.',
+  'Changes of the agent appear here as it works': 'تظهر تغييرات الوكيل هنا أثناء عمله',
   'Check for updates': 'التحقق من التحديثات',
   'Check for updates automatically': 'التحقق من التحديثات تلقائيًا',
   'Check now': 'تحقق الآن',
@@ -107,8 +107,8 @@ export const ARABIC: Record<string, string> = {
   'Cherry-pick onto this branch': 'انتقاء إلى هذا الفرع',
   'Choose a folder': 'اختر مجلدًا',
   'Choose…': 'اختيار…',
-  'Chosen at once in the new task dialog; it can still be changed there.':
-    'يُختار مسبقًا في نافذة المهمة الجديدة، ويمكن تغييره هناك.',
+  'Chosen at once in the new task dialog; it can still be changed there':
+    'يُختار مسبقًا في نافذة المهمة الجديدة، ويمكن تغييره هناك',
   'Claude five hour limit, resets in {duration}': 'حد Claude لخمس ساعات، يُعاد ضبطه خلال {duration}',
   'Claude plan': 'خطة Claude',
   'Claude weekly limit, resets in {duration}': 'حد Claude الأسبوعي، يُعاد ضبطه خلال {duration}',
@@ -129,7 +129,7 @@ export const ARABIC: Record<string, string> = {
   Color: 'اللون',
   Command: 'الأمر',
   'Command palette': 'لوحة الأوامر',
-  'Commands one keystroke away, from any workspace.': 'أوامر على بُعد ضغطة مفتاح، من أي مساحة عمل.',
+  'Commands one keystroke away, from any workspace': 'أوامر على بُعد ضغطة مفتاح، من أي مساحة عمل',
   Commit: 'إيداع',
   'Commit 1 file': 'إيداع ملف واحد',
   'Commit message': 'رسالة الإيداع',
@@ -138,7 +138,7 @@ export const ARABIC: Record<string, string> = {
   'Committed {hash}': 'تم إيداع {hash}',
   'Connected as {account}': 'متصل باسم {account}',
   'Connection failed': 'فشل الاتصال',
-  'Connects to the open IDE.': 'يتصل ببيئة التطوير المفتوحة.',
+  'Connects to the open IDE': 'يتصل ببيئة التطوير المفتوحة',
   'Constraints, hints, files to look at': 'قيود وتلميحات وملفات للاطلاع عليها',
   Context: 'السياق',
   'Context profile': 'ملف السياق',
@@ -166,9 +166,9 @@ export const ARABIC: Record<string, string> = {
   'Default shell': 'الصدفة الافتراضية',
   'Default agent': 'الوكيل الافتراضي',
   'Start an agent from the branch of a project': 'بدء وكيل من فرع المشروع',
-  'Clicking the branch in the sidebar opens an agent when none runs there, instead of a terminal.':
-    'النقر على الفرع في الشريط الجانبي يفتح وكيلًا إذا لم يكن أي وكيل يعمل هناك، بدلًا من طرفية.',
-  'Defines subagents as JSON.': 'يعرّف وكلاء فرعيين بصيغة JSON.',
+  'Clicking the branch in the sidebar opens an agent when none runs there, instead of a terminal':
+    'النقر على الفرع في الشريط الجانبي يفتح وكيلًا إذا لم يكن أي وكيل يعمل هناك، بدلًا من طرفية',
+  'Defines subagents as JSON': 'يعرّف وكلاء فرعيين بصيغة JSON',
   Delete: 'حذف',
   'Delete anyway': 'الحذف على أي حال',
   'Delete tag {name}': 'حذف الوسم {name}',
@@ -189,17 +189,17 @@ export const ARABIC: Record<string, string> = {
   'Discard this hunk?': 'تجاهل هذا المقطع؟',
   Disconnect: 'قطع الاتصال',
   'Double click to rename': 'انقر نقرًا مزدوجًا لإعادة التسمية',
-  'Download it from the release page to install it.': 'نزّله من صفحة الإصدار لتثبيته.',
+  'Download it from the release page to install it': 'نزّله من صفحة الإصدار لتثبيته',
   'Downloading overdrive {version}…': 'جارٍ تنزيل overdrive {version}…',
   Draft: 'مسودة',
   'Drag to move the pane': 'اسحب لنقل اللوحة',
   'Duplicate to edit': 'تكرار للتعديل',
-  'Each task runs an agent in its own worktree and branch.':
-    'كل مهمة تشغّل وكيلًا في شجرة عمل وفرع خاصين بها.',
+  'Each task runs an agent in its own worktree and branch':
+    'كل مهمة تشغّل وكيلًا في شجرة عمل وفرع خاصين بها',
   Edit: 'تعديل',
-  'Edits files freely, asks before commands.': 'يعدّل الملفات بحرية، ويسأل قبل الأوامر.',
-  'Edits the workspace and runs commands in the sandbox without asking.':
-    'يعدّل مساحة العمل ويشغّل الأوامر داخل بيئة العزل دون أن يسأل.',
+  'Edits files freely, asks before commands': 'يعدّل الملفات بحرية، ويسأل قبل الأوامر',
+  'Edits the workspace and runs commands in the sandbox without asking':
+    'يعدّل مساحة العمل ويشغّل الأوامر داخل بيئة العزل دون أن يسأل',
   Email: 'البريد الإلكتروني',
   'Empty for a Jira Server token': 'اتركه فارغًا لرمز Jira Server',
   'Enable {name}': 'تفعيل {name}',
@@ -210,7 +210,7 @@ export const ARABIC: Record<string, string> = {
   'Self-managed site': 'موقع مُدار ذاتيًا',
   'Enterprise server': 'خادم المؤسسة',
   'Existing branch': 'فرع موجود',
-  'Explores and proposes a plan without changing anything.': 'يستكشف ويقترح خطة دون تغيير أي شيء.',
+  'Explores and proposes a plan without changing anything': 'يستكشف ويقترح خطة دون تغيير أي شيء',
   'Failed, exit {code}': 'فشل، رمز الخروج {code}',
   Failing: 'فاشل',
   'Fetch the remote': 'جلب المستودع البعيد',
@@ -232,8 +232,8 @@ export const ARABIC: Record<string, string> = {
   Hide: 'إخفاء',
   'Hide the scripts panel': 'إخفاء لوحة السكربتات',
   Hold: 'اضغط مطولًا على',
-  'How each agent starts, and your own agents.': 'كيف يبدأ كل وكيل، ووكلاؤك الخاصون.',
-  'How much OpenCode logs.': 'مقدار ما يسجله OpenCode.',
+  'How each agent starts, and your own agents': 'كيف يبدأ كل وكيل، ووكلاؤك الخاصون',
+  'How much OpenCode logs': 'مقدار ما يسجله OpenCode',
   'How the agent should work, such as: write tests first, keep changes small…':
     'كيف يجب أن يعمل الوكيل، مثلًا: اكتب الاختبارات أولًا، واجعل التغييرات صغيرة…',
   'Icon of {project}': 'أيقونة {project}',
@@ -243,11 +243,11 @@ export const ARABIC: Record<string, string> = {
   Installed: 'مثبّت',
   'Installing overdrive {version}…': 'جارٍ تثبيت overdrive {version}…',
   Instructions: 'التعليمات',
-  'Instructions and files added to the brief of a new task.':
-    'تعليمات وملفات تُضاف إلى موجز المهمة الجديدة.',
+  'Instructions and files added to the brief of a new task':
+    'تعليمات وملفات تُضاف إلى موجز المهمة الجديدة',
   Integrations: 'التكاملات',
   Into: 'إلى',
-  'Issues your tasks start from.': 'التذاكر التي تنطلق منها مهامك.',
+  'Issues your tasks start from': 'التذاكر التي تنطلق منها مهامك',
   'It opens in a new worktree with a terminal. A remote branch gets a local branch tracking it.':
     'يُفتح في شجرة عمل جديدة مع طرفية. ويحصل الفرع البعيد على فرع محلي يتتبعه.',
   'Jenkins job of {project}': 'مهمة Jenkins الخاصة بـ {project}',
@@ -255,27 +255,27 @@ export const ARABIC: Record<string, string> = {
   Language: 'اللغة',
   'Last used': 'آخر وكيل مستخدم',
   Later: 'لاحقًا',
-  'Lets the agent read and edit another directory.': 'يسمح للوكيل بقراءة مجلد آخر وتعديله.',
-  'Lets the agent search the web.': 'يسمح للوكيل بالبحث في الويب.',
-  'Lets the agent write in another directory.': 'يسمح للوكيل بالكتابة في مجلد آخر.',
+  'Lets the agent read and edit another directory': 'يسمح للوكيل بقراءة مجلد آخر وتعديله',
+  'Lets the agent search the web': 'يسمح للوكيل بالبحث في الويب',
+  'Lets the agent write in another directory': 'يسمح للوكيل بالكتابة في مجلد آخر',
   Letters: 'الحروف',
   Light: 'فاتح',
-  'Light, dark, themes, fonts and task cards.': 'فاتح وداكن وسمات وخطوط وبطاقات المهام.',
+  'Light, dark, themes, fonts and task cards': 'فاتح وداكن وسمات وخطوط وبطاقات المهام',
   'Limit reached around {time}, in {duration}': 'يُبلغ الحد نحو {time}، خلال {duration}',
   'Loading…': 'جارٍ التحميل…',
-  'Loads MCP servers from a JSON file.': 'يحمّل خوادم MCP من ملف JSON.',
+  'Loads MCP servers from a JSON file': 'يحمّل خوادم MCP من ملف JSON',
   'Manage the scripts': 'إدارة السكربتات',
   Merged: 'مدموج',
   Mode: 'الوضع',
   'Mode of {agent}': 'وضع {agent}',
   Model: 'النموذج',
-  'Model used when the main one is overloaded.': 'النموذج المستخدم عند ازدحام النموذج الرئيسي.',
+  'Model used when the main one is overloaded': 'النموذج المستخدم عند ازدحام النموذج الرئيسي',
   'More flags': 'خيارات أخرى',
   'More flags for {agent}': 'خيارات أخرى لـ {agent}',
   Name: 'الاسم',
-  'Named after the task until you edit it.': 'يُسمّى باسم المهمة إلى أن تعدّله.',
+  'Named after the task until you edit it': 'يُسمّى باسم المهمة إلى أن تعدّله',
   Never: 'أبدًا',
-  'Never asks: edits and runs anything.': 'لا يسأل أبدًا: يعدّل ويشغّل أي شيء.',
+  'Never asks: edits and runs anything': 'لا يسأل أبدًا: يعدّل ويشغّل أي شيء',
   'New agent': 'وكيل جديد',
   'New agent in {task}': 'وكيل جديد في {task}',
   'New branch': 'فرع جديد',
@@ -284,8 +284,8 @@ export const ARABIC: Record<string, string> = {
   'New script': 'سكربت جديد',
   'New task': 'مهمة جديدة',
   'New task in {project}': 'مهمة جديدة في {project}',
-  'New tasks start with it; the new task dialog can still pick another.':
-    'تبدأ المهام الجديدة به، ويمكن اختيار غيره في نافذة المهمة الجديدة.',
+  'New tasks start with it; the new task dialog can still pick another':
+    'تبدأ المهام الجديدة به، ويمكن اختيار غيره في نافذة المهمة الجديدة',
   'New terminal': 'طرفية جديدة',
   'New terminal or agent': 'طرفية أو وكيل جديد',
   'New worktree': 'شجرة عمل جديدة',
@@ -295,17 +295,17 @@ export const ARABIC: Record<string, string> = {
   'No content change': 'لا تغيير في المحتوى',
   'No feature branch yet': 'لا فروع ميزات بعد',
   'No origin remote to push to': 'لا يوجد مستودع origin بعيد للدفع إليه',
-  'No plugin installed.': 'لا توجد إضافات مثبتة.',
+  'No plugin installed': 'لا توجد إضافات مثبتة',
   'No profile': 'بلا ملف',
   'No project yet': 'لا مشاريع بعد',
-  'No sandbox and no approvals.': 'بلا بيئة عزل وبلا موافقات.',
+  'No sandbox and no approvals': 'بلا بيئة عزل وبلا موافقات',
   'No session yet': 'لا جلسات بعد',
   'No tab open': 'لا توجد تبويبات مفتوحة',
   None: 'لا شيء',
   'Not a git repository: no worktrees': 'ليس مستودع git: لا أشجار عمل',
   'Not built': 'لم يُبنَ',
   'Not connected': 'غير متصل',
-  'Not enough history yet to tell a pace.': 'لا يوجد سجل كافٍ بعد لتقدير الوتيرة.',
+  'Not enough history yet to tell a pace': 'لا يوجد سجل كافٍ بعد لتقدير الوتيرة',
   'Not installed': 'غير مثبّت',
   'Notes for the agent': 'ملاحظات للوكيل',
   'Nothing matches': 'لا توجد نتائج',
@@ -315,7 +315,7 @@ export const ARABIC: Record<string, string> = {
   'Nothing to stage': 'لا شيء لتجهيزه',
   Notifications: 'الإشعارات',
   'On its own': 'بشكل مستقل',
-  'One or two characters, emoji included.': 'حرف أو حرفان، بما فيها الرموز التعبيرية.',
+  'One or two characters, emoji included': 'حرف أو حرفان، بما فيها الرموز التعبيرية',
   'One project': 'مشروع واحد',
   'One theme for each appearance: switching between light and dark brings back the one chosen. Drop a theme JSON file in':
     'سمة لكل مظهر: التبديل بين الفاتح والداكن يعيد السمة المختارة. ضع ملف سمة JSON في',
@@ -324,8 +324,8 @@ export const ARABIC: Record<string, string> = {
   'Open a branch of {project}': 'فتح فرع من {project}',
   'Open a folder': 'فتح مجلد',
   'Open a folder as a project': 'فتح مجلد كمشروع',
-  'Open a folder or clone a repository to run agents in it.':
-    'افتح مجلدًا أو استنسخ مستودعًا لتشغيل الوكلاء فيه.',
+  'Open a folder or clone a repository to run agents in it':
+    'افتح مجلدًا أو استنسخ مستودعًا لتشغيل الوكلاء فيه',
   'Open a folder…': 'فتح مجلد…',
   'Open a pull request': 'فتح طلب دمج',
   'Open in {name}': 'فتح في {name}',
@@ -342,7 +342,7 @@ export const ARABIC: Record<string, string> = {
   'Optional, such as https://gitlab.acme.com': 'اختياري، مثل https://gitlab.acme.com',
   'Optional, such as https://github.acme.com': 'اختياري، مثل https://github.acme.com',
   'Optional, the {source} login is used': 'اختياري، يُستخدم تسجيل الدخول عبر {source}',
-  'Overrides a setting of config.toml.': 'يتجاوز إعدادًا في config.toml.',
+  'Overrides a setting of config.toml': 'يتجاوز إعدادًا في config.toml',
   Parent: 'الأصل',
   Parents: 'الأصول',
   Passing: 'ناجح',
@@ -357,8 +357,8 @@ export const ARABIC: Record<string, string> = {
   Plugins: 'الإضافات',
   'Plugins folder:': 'مجلد الإضافات:',
   'Previous task': 'المهمة السابقة',
-  'Prints debugging output.': 'يطبع مخرجات التصحيح.',
-  'Prints the logs to the terminal.': 'يطبع السجلات في الطرفية.',
+  'Prints debugging output': 'يطبع مخرجات التصحيح',
+  'Prints the logs to the terminal': 'يطبع السجلات في الطرفية',
   'Profile description': 'وصف الملف',
   'Profile name': 'اسم الملف',
   'Project folder': 'مجلد المشروع',
@@ -368,7 +368,7 @@ export const ARABIC: Record<string, string> = {
   'Pull request title': 'عنوان طلب الدمج',
   'Merge requests and pipelines': 'طلبات الدمج وخطوط الأنابيب',
   'Pull requests and checks': 'طلبات الدمج والفحوصات',
-  'Pull requests and checks of your branches.': 'طلبات الدمج والفحوصات لفروعك.',
+  'Pull requests and checks of your branches': 'طلبات الدمج والفحوصات لفروعك',
   'Pull requests, on Gitea or Forgejo': 'طلبات الدمج على Gitea أو Forgejo',
   'Pull {count} commits from {upstream}': 'سحب {count} إيداعات من {upstream}',
   Pulled: 'تم السحب',
@@ -378,13 +378,13 @@ export const ARABIC: Record<string, string> = {
   'Read again': 'إعادة القراءة',
   'Read only': 'للقراءة فقط',
   'Reading where the branch stands…': 'جارٍ قراءة حالة الفرع…',
-  'Reads the code but changes nothing.': 'يقرأ الشيفرة دون تغيير أي شيء.',
+  'Reads the code but changes nothing': 'يقرأ الشيفرة دون تغيير أي شيء',
   'Rebase on it': 'إعادة التأسيس عليه',
   'Rebased on the upstream': 'تمت إعادة التأسيس على الفرع المتتبَّع',
   Refresh: 'تحديث',
   Refs: 'المراجع',
   'Release page': 'صفحة الإصدار',
-  'Released {date}.': 'صدر في {date}.',
+  'Released {date}': 'صدر في {date}',
   'Reload the plugins': 'إعادة تحميل الإضافات',
   'Reload the themes': 'إعادة تحميل السمات',
   Remove: 'إزالة',
@@ -411,8 +411,8 @@ export const ARABIC: Record<string, string> = {
   'Restarting…': 'جارٍ إعادة التشغيل…',
   'Resume agents on launch': 'استئناف الوكلاء عند التشغيل',
   'Linked tasks across projects': 'مهام مرتبطة بين المشاريع',
-  'Agents can start a task in another project, on the same branch, when a change needs it.':
-    'يمكن للوكلاء بدء مهمة في مشروع آخر، على الفرع نفسه، عندما يتطلب التغيير ذلك.',
+  'Agents can start a task in another project, on the same branch, when a change needs it':
+    'يمكن للوكلاء بدء مهمة في مشروع آخر، على الفرع نفسه، عندما يتطلب التغيير ذلك',
   'Resume the agent': 'استئناف الوكيل',
   'Resume the last session': 'استئناف الجلسة الأخيرة',
   'Resume the last session (optional)': 'استئناف الجلسة الأخيرة (اختياري)',
@@ -430,14 +430,14 @@ export const ARABIC: Record<string, string> = {
   Running: 'قيد التشغيل',
   'Same branch in {projects}': 'الفرع نفسه في {projects}',
   Save: 'حفظ',
-  'Save the commands you run often, such as starting a project, and run them in one keystroke.':
-    'احفظ الأوامر التي تشغّلها كثيرًا، مثل بدء مشروع، وشغّلها بضغطة واحدة.',
+  'Save the commands you run often, such as starting a project, and run them in one keystroke':
+    'احفظ الأوامر التي تشغّلها كثيرًا، مثل بدء مشروع، وشغّلها بضغطة واحدة',
   Saved: 'تم الحفظ',
   'Saving…': 'جارٍ الحفظ…',
   'Script code': 'شيفرة السكربت',
   'Script name': 'اسم السكربت',
   Scripts: 'السكربتات',
-  'Scripts run after a worktree is created.': 'سكربتات تعمل بعد إنشاء شجرة عمل.',
+  'Scripts run after a worktree is created': 'سكربتات تعمل بعد إنشاء شجرة عمل',
   'Search by key or words — empty lists your open issues':
     'ابحث بالمفتاح أو بالكلمات — اتركه فارغًا لعرض تذاكرك المفتوحة',
   'Search tasks and commands': 'البحث في المهام والأوامر',
@@ -453,8 +453,8 @@ export const ARABIC: Record<string, string> = {
   'Show the changes': 'إظهار التغييرات',
   'Show the git graph': 'إظهار مخطط git',
   'Show the project': 'إظهار المشروع',
-  'Shows every step in full.': 'يعرض كل خطوة بالتفصيل.',
-  'Shows what each branch can pull.': 'يعرض ما يمكن لكل فرع سحبه.',
+  'Shows every step in full': 'يعرض كل خطوة بالتفصيل',
+  'Shows what each branch can pull': 'يعرض ما يمكن لكل فرع سحبه',
   Site: 'الموقع',
   'Split down': 'تقسيم للأسفل',
   'Split right': 'تقسيم لليمين',
@@ -471,8 +471,8 @@ export const ARABIC: Record<string, string> = {
   'Start the API': 'تشغيل الواجهة البرمجية',
   'Start the agent': 'تشغيل الوكيل',
   'Starting…': 'جارٍ البدء…',
-  'Starts with another agent.': 'يبدأ بوكيل آخر.',
-  'Startup and background work.': 'بدء التشغيل والعمل في الخلفية.',
+  'Starts with another agent': 'يبدأ بوكيل آخر',
+  'Startup and background work': 'بدء التشغيل والعمل في الخلفية',
   Stop: 'إيقاف',
   'Stop the agent': 'إيقاف الوكيل',
   Stopped: 'متوقفة',
@@ -487,34 +487,34 @@ export const ARABIC: Record<string, string> = {
   'The agent stopped': 'توقف الوكيل',
   'The agent works in': 'يعمل الوكيل في',
   'The branch has no upstream to pull from': 'ليس للفرع فرع متتبَّع للسحب منه',
-  'The branch is named after its key, and the agent reads it.':
-    'يُسمّى الفرع باسم مفتاحها، ويقرؤها الوكيل.',
+  'The branch is named after its key, and the agent reads it':
+    'يُسمّى الفرع باسم مفتاحها، ويقرؤها الوكيل',
   'The change in {path} is lost. This cannot be undone.':
     'سيُفقد التغيير في {path}. لا يمكن التراجع عن ذلك.',
   'The command the agent starts with': 'الأمر الذي يبدأ به الوكيل',
-  'The default agent: edits files and runs commands.':
-    'الوكيل الافتراضي: يعدّل الملفات ويشغّل الأوامر.',
+  'The default agent: edits files and runs commands':
+    'الوكيل الافتراضي: يعدّل الملفات ويشغّل الأوامر',
   'The default of the agent': 'الإعداد الافتراضي للوكيل',
   'The script is removed. This cannot be undone.': 'سيُحذف السكربت. لا يمكن التراجع عن ذلك.',
-  'The tag is removed from this repository; a pushed tag stays on the remote.':
-    'يُحذف الوسم من هذا المستودع؛ ويبقى الوسم المدفوع على المستودع البعيد.',
-  'The update applies at the next launch, or when you restart.':
-    'يُطبَّق التحديث عند التشغيل التالي، أو عند إعادة التشغيل.',
+  'The tag is removed from this repository; a pushed tag stays on the remote':
+    'يُحذف الوسم من هذا المستودع؛ ويبقى الوسم المدفوع على المستودع البعيد',
+  'The update applies at the next launch, or when you restart':
+    'يُطبَّق التحديث عند التشغيل التالي، أو عند إعادة التشغيل',
   'The update could not be installed': 'تعذّر تثبيت التحديث',
   'The worktree at': 'شجرة العمل في',
-  'The worktree checks out this branch.': 'تعتمد شجرة العمل هذا الفرع.',
+  'The worktree checks out this branch': 'تعتمد شجرة العمل هذا الفرع',
   Themes: 'السمات',
-  'Themes, agents and profiles from folders.': 'سمات ووكلاء وملفات من المجلدات.',
+  'Themes, agents and profiles from folders': 'سمات ووكلاء وملفات من المجلدات',
   Then: 'ثم',
-  'They run in a Setup tab of the new worktree, before the agent starts, and stop at the first error.':
-    'تعمل في تبويب Setup لشجرة العمل الجديدة قبل بدء الوكيل، وتتوقف عند أول خطأ.',
+  'They run in a Setup tab of the new worktree, before the agent starts, and stop at the first error':
+    'تعمل في تبويب Setup لشجرة العمل الجديدة قبل بدء الوكيل، وتتوقف عند أول خطأ',
   'This branch': 'هذا الفرع',
   'Through the {source} login': 'عبر تسجيل الدخول في {source}',
   'Toggle the side panel': 'إظهار اللوحة الجانبية أو إخفاؤها',
   Token: 'الرمز المميز',
-  'Tools allowed without asking, such as "Bash(npm test)".':
-    'أدوات مسموحة دون سؤال، مثل «Bash(npm test)».',
-  'Tools the agent may not use.': 'أدوات لا يحق للوكيل استخدامها.',
+  'Tools allowed without asking, such as "Bash(npm test)"':
+    'أدوات مسموحة دون سؤال، مثل «Bash(npm test)»',
+  'Tools the agent may not use': 'أدوات لا يحق للوكيل استخدامها',
   'Try again': 'إعادة المحاولة',
   'Type - for suggestions': 'اكتب - لعرض الاقتراحات',
   'Assigned to {name}': 'مُسند إلى {name}',
@@ -522,7 +522,7 @@ export const ARABIC: Record<string, string> = {
   'They may be working on it already. Create the task anyway?':
     'ربما يُعمل عليه بالفعل. هل تريد إنشاء المهمة على أي حال؟',
   'Create anyway': 'إنشاء على أي حال',
-  'Type a key such as ABC-123, or paste a link.': 'اكتب مفتاحًا مثل ABC-123، أو الصق رابطًا.',
+  'Type a key such as ABC-123, or paste a link': 'اكتب مفتاحًا مثل ABC-123، أو الصق رابطًا',
   Understood: 'مفهوم',
   Unpin: 'إلغاء التثبيت',
   Unstable: 'غير مستقر',
@@ -540,23 +540,23 @@ export const ARABIC: Record<string, string> = {
   'Use for new tasks': 'استخدامه للمهام الجديدة',
   'Used for new tasks': 'مستخدم للمهام الجديدة',
   User: 'المستخدم',
-  'Uses a local open source model.': 'يستخدم نموذجًا محليًا مفتوح المصدر.',
-  'Uses a profile of config.toml.': 'يستخدم ملفًا شخصيًا من config.toml.',
-  'Uses only the MCP servers of --mcp-config.': 'يستخدم خوادم MCP من ‎--mcp-config فقط.',
+  'Uses a local open source model': 'يستخدم نموذجًا محليًا مفتوح المصدر',
+  'Uses a profile of config.toml': 'يستخدم ملفًا شخصيًا من config.toml',
+  'Uses only the MCP servers of --mcp-config': 'يستخدم خوادم MCP من ‎--mcp-config فقط',
   View: 'عرض',
   'Welcome to overdrive': 'مرحبًا بك في overdrive',
   'What changes, and why': 'ما الذي تغيّر ولماذا',
   'What should the agent do?': 'ماذا يجب أن يفعل الوكيل؟',
   'What the profile is for': 'الغرض من الملف',
-  'When an agent needs you.': 'عندما يحتاجك أحد الوكلاء.',
-  'When to ask before running a command.': 'متى يسأل قبل تشغيل أمر.',
-  'Where commands may write.': 'أين يمكن للأوامر أن تكتب.',
+  'When an agent needs you': 'عندما يحتاجك أحد الوكلاء',
+  'When to ask before running a command': 'متى يسأل قبل تشغيل أمر',
+  'Where commands may write': 'أين يمكن للأوامر أن تكتب',
   'Worktree hook of {scope}': 'خطاف شجرة العمل: {scope}',
   'Worktree hooks': 'خطافات شجرة العمل',
-  'You are running {version}.': 'أنت تستخدم الإصدار {version}.',
-  'Your terminals and agents keep running through the restart.':
-    'تستمر الطرفيات والوكلاء في العمل أثناء إعادة التشغيل.',
-  'Your agents keep working during the download.': 'يواصل وكلاؤك العمل أثناء التنزيل.',
+  'You are running {version}': 'أنت تستخدم الإصدار {version}',
+  'Your terminals and agents keep running through the restart':
+    'تستمر الطرفيات والوكلاء في العمل أثناء إعادة التشغيل',
+  'Your agents keep working during the download': 'يواصل وكلاؤك العمل أثناء التنزيل',
   Yours: 'الخاصة بك',
   and: 'و',
   'and {count} more': 'و{count} أخرى',
@@ -593,40 +593,40 @@ export const ARABIC: Record<string, string> = {
   '{count} commits': '{count} إيداعات',
   '{count} projects': '{count} مشاريع',
   '{count} scripts running': '{count} سكربتات قيد التشغيل',
-  '{count} tasks are being created: overdrive restarts once they are ready.':
-    'يجري إنشاء {count} من المهام: سيُعاد تشغيل overdrive عندما تصبح جاهزة.',
-  '{count} sessions are running: overdrive restarts once they end.':
-    '{count} جلسات قيد التشغيل: سيُعاد تشغيل overdrive عند انتهائها.',
+  '{count} tasks are being created: overdrive restarts once they are ready':
+    'يجري إنشاء {count} من المهام: سيُعاد تشغيل overdrive عندما تصبح جاهزة',
+  '{count} sessions are running: overdrive restarts once they end':
+    '{count} جلسات قيد التشغيل: سيُعاد تشغيل overdrive عند انتهائها',
   '{count} tasks need you': '{count} مهام تحتاجك',
   '{count} uncommitted files': '{count} ملفات غير مودَعة',
-  '{count} unpushed commits are in the base branch already.':
-    '{count} إيداعات غير مدفوعة موجودة بالفعل في الفرع الأساسي.',
-  '{count} unpushed commits stay on the branch.': '{count} إيداعات غير مدفوعة تبقى على الفرع.',
+  '{count} unpushed commits are in the base branch already':
+    '{count} إيداعات غير مدفوعة موجودة بالفعل في الفرع الأساسي',
+  '{count} unpushed commits stay on the branch': '{count} إيداعات غير مدفوعة تبقى على الفرع',
   '{name} added': 'تمت إضافة {name}',
   '{name} failed with exit code {code}': 'فشل {name} برمز الخروج {code}',
   '{name} finished': 'انتهى {name}',
-  '{name} is not installed on this computer.': '{name} غير مثبّت على هذا الحاسوب.',
+  '{name} is not installed on this computer': '{name} غير مثبّت على هذا الحاسوب',
   '{name} is running': '{name} قيد التشغيل',
   '{project} is not a git repository': '{project} ليس مستودع git',
-  '{size} to download.': 'حجم التنزيل {size}.',
+  '{size} to download': 'حجم التنزيل {size}',
   '{state} pull request #{number}': 'طلب الدمج #{number}: {state}',
   '{upstream} is gone': '{upstream} لم يعد موجودًا',
   '{upstream} · up to date': '{upstream} · محدَّث',
-  '{used}% of the limit used, on pace for {percentage}% at the reset.':
-    'استُخدم {used}% من الحد، وبهذه الوتيرة سيبلغ {percentage}% عند إعادة الضبط.',
-  '{used}% of the limit used, on pace to reach it at {time}.':
-    'استُخدم {used}% من الحد، وبهذه الوتيرة سيُبلغ عند {time}.',
-  '{used}% of the limit used.': 'استُخدم {used}% من الحد.',
-  '{version} is the latest version.': '{version} هو أحدث إصدار.',
+  '{used}% of the limit used, on pace for {percentage}% at the reset':
+    'استُخدم {used}% من الحد، وبهذه الوتيرة سيبلغ {percentage}% عند إعادة الضبط',
+  '{used}% of the limit used, on pace to reach it at {time}':
+    'استُخدم {used}% من الحد، وبهذه الوتيرة سيُبلغ عند {time}',
+  '{used}% of the limit used': 'استُخدم {used}% من الحد',
+  '{version} is the latest version': '{version} هو أحدث إصدار',
   '•••••••• saved — type to replace': '•••••••• محفوظ — اكتب للاستبدال',
   'Scheduled tasks': 'المهام المجدولة',
   'New scheduled task': 'مهمة مجدولة جديدة',
   'No scheduled task': 'لا توجد مهام مجدولة',
-  'Have an agent start on its own, once or on a regular basis.':
-    'اجعل الوكيل يبدأ من تلقاء نفسه، مرة واحدة أو بانتظام.',
+  'Have an agent start on its own, once or on a regular basis':
+    'اجعل الوكيل يبدأ من تلقاء نفسه، مرة واحدة أو بانتظام',
   'Delete this scheduled task?': 'هل تريد حذف هذه المهمة المجدولة؟',
-  'The tasks it already created stay.': 'تبقى المهام التي أنشأتها بالفعل.',
-  'This task was deleted.': 'تم حذف هذه المهمة.',
+  'The tasks it already created stay': 'تبقى المهام التي أنشأتها بالفعل',
+  'This task was deleted': 'تم حذف هذه المهمة',
   'Every day at {time}': 'كل يوم في {time}',
   'Every {days} at {time}': 'كل {days} في {time}',
   'Once, on {date}': 'مرة واحدة، في {date}',
@@ -656,20 +656,20 @@ export const ARABIC: Record<string, string> = {
   'Interpreter of the script': 'مفسّر السكربت',
   'How it runs': 'طريقة التشغيل',
   'Where it runs': 'مكان التشغيل',
-  'Empty runs it in the default folder.': 'إذا تُرك فارغًا يعمل في المجلد الافتراضي.',
-  'Otherwise it runs out of sight.': 'وإلا فإنه يعمل في الخلفية.',
-  'Applies to the scripts that run on their own.': 'ينطبق على السكربتات المستقلة.',
-  'Runs in the scripts panel, seen from every workspace.':
-    'يعمل في لوحة السكربتات، ويظهر من كل مساحة عمل.',
-  'Opens a tab in the workspace on screen.': 'يفتح تبويبًا في مساحة العمل المعروضة.',
+  'Empty runs it in the default folder': 'إذا تُرك فارغًا يعمل في المجلد الافتراضي',
+  'Otherwise it runs out of sight': 'وإلا فإنه يعمل في الخلفية',
+  'Applies to the scripts that run on their own': 'ينطبق على السكربتات المستقلة',
+  'Runs in the scripts panel, seen from every workspace':
+    'يعمل في لوحة السكربتات، ويظهر من كل مساحة عمل',
+  'Opens a tab in the workspace on screen': 'يفتح تبويبًا في مساحة العمل المعروضة',
   'Runs in your home folder': 'يعمل في مجلدك الشخصي',
   'Runs in the workspace on screen': 'يعمل في مساحة العمل المعروضة',
   Choose: 'اختيار',
-  'Found {server} in your environment.': 'تم العثور على {server} في بيئتك.',
+  'Found {server} in your environment': 'تم العثور على {server} في بيئتك',
   'Use it': 'استخدامه',
   'Read the builds of {project}': 'قراءة عمليات بناء {project}',
-  'Leave a job empty to use the one found on the server, named like the repository.':
-    'اترك المهمة فارغة لاستخدام المهمة الموجودة على الخادم والمسماة باسم المستودع.',
+  'Leave a job empty to use the one found on the server, named like the repository':
+    'اترك المهمة فارغة لاستخدام المهمة الموجودة على الخادم والمسماة باسم المستودع',
   'Builds are not read': 'لا تُقرأ عمليات البناء',
   'Chosen job': 'المهمة المختارة',
   'Found on the server': 'موجودة على الخادم',
@@ -677,22 +677,22 @@ export const ARABIC: Record<string, string> = {
   Updates: 'التحديثات',
   'overdrive {version}': 'overdrive {version}',
   '{version} is available': '{version} متاح',
-  'Looks for a new version every few hours.': 'يبحث عن إصدار جديد كل بضع ساعات.',
+  'Looks for a new version every few hours': 'يبحث عن إصدار جديد كل بضع ساعات',
   'Wait before offering a release': 'الانتظار قبل عرض إصدار',
-  'A release gets time to prove itself before it is offered.':
-    'يُمنح الإصدار وقتًا لإثبات جدارته قبل عرضه.',
+  'A release gets time to prove itself before it is offered':
+    'يُمنح الإصدار وقتًا لإثبات جدارته قبل عرضه',
   'Right away': 'فورًا',
   '1 day': 'يوم واحد',
   '3 days': '3 أيام',
   '1 week': 'أسبوع واحد',
   'Up to date': 'محدّث',
-  'An update never interrupts a session.': 'التحديث لا يقاطع أي جلسة أبدًا.',
+  'An update never interrupts a session': 'التحديث لا يقاطع أي جلسة أبدًا',
   'Search a branch': 'البحث عن فرع',
   'Listening ports': 'المنافذ المستمعة',
   'Port or process': 'منفذ أو عملية',
   'No port matches': 'لا يوجد منفذ مطابق',
   'No listening port': 'لا يوجد منفذ مستمع',
-  'Processes listening on a TCP port show here.': 'تظهر هنا العمليات التي تستمع على منفذ TCP.',
+  'Processes listening on a TCP port show here': 'تظهر هنا العمليات التي تستمع على منفذ TCP',
   'Unknown process': 'عملية غير معروفة',
   'PID {id}': 'PID {id}',
   'Stop as administrator': 'إيقاف كمسؤول',
@@ -710,8 +710,8 @@ export const ARABIC: Record<string, string> = {
   After: 'بعد',
   'No preview available': 'لا تتوفر معاينة',
   'Could not read the image': 'تعذرت قراءة الصورة',
-  'The worktree of this task is gone: another tool may have removed it.':
-    'اختفت شجرة العمل (worktree) لهذه المهمة: ربما حذفتها أداة أخرى.',
+  'The worktree of this task is gone: another tool may have removed it':
+    'اختفت شجرة العمل (worktree) لهذه المهمة: ربما حذفتها أداة أخرى',
   'Recreating…': 'جارٍ إعادة الإنشاء…',
   'Recreate the worktree': 'إعادة إنشاء شجرة العمل',
   'Worktree recreated': 'تمت إعادة إنشاء شجرة العمل',
@@ -730,12 +730,12 @@ export const ARABIC: Record<string, string> = {
   'Waiting for the agent to be free': 'بانتظار أن يتفرغ الوكيل',
   'checked {when}': 'فُحص {when}',
   'Babysat pull requests': 'طلبات الدمج المتابَعة',
-  'Turned on from the review card of a task: Overdrive rebases the branch and has its agent fix conflicts, failing checks and review feedback.':
-    'تُفعَّل من بطاقة المراجعة للمهمة: يعيد Overdrive تأسيس الفرع ويجعل وكيله يصلح التعارضات والفحوصات الفاشلة وملاحظات المراجعة.',
+  'Turned on from the review card of a task: Overdrive rebases the branch and has its agent fix conflicts, failing checks and review feedback':
+    'تُفعَّل من بطاقة المراجعة للمهمة: يعيد Overdrive تأسيس الفرع ويجعل وكيله يصلح التعارضات والفحوصات الفاشلة وملاحظات المراجعة',
   'Check the babysat pull requests': 'فحص طلبات الدمج المتابَعة',
   'Every {count} min': 'كل {count} دقيقة',
   'SSH connections': 'اتصالات SSH',
-  'Hosts agents may ask to use.': 'المضيفات التي يمكن للوكلاء طلب استخدامها.',
+  'Hosts agents may ask to use': 'المضيفات التي يمكن للوكلاء طلب استخدامها',
   'Agents ask to run a command, copy files or forward a port on these hosts, and wait for your answer. Overdrive runs your own ssh, with your configuration and keys, which agents never see.':
     'يطلب الوكلاء تشغيل أمر أو نسخ ملفات أو إعادة توجيه منفذ على هذه المضيفات، وينتظرون ردك. يستخدم Overdrive برنامج ssh الخاص بك، بإعداداتك ومفاتيحك، التي لا يراها الوكلاء أبدًا.',
   'New connection': 'اتصال جديد',
@@ -750,13 +750,13 @@ export const ARABIC: Record<string, string> = {
   'Connecting…': 'جارٍ الاتصال…',
   Connected: 'متصل',
   'Delete the connection?': 'حذف الاتصال؟',
-  'Agents can no longer ask for it, and what you allowed them is forgotten.':
-    'لن يتمكن الوكلاء من طلبه بعد الآن، وتُنسى الأذونات التي منحتها لهم.',
+  'Agents can no longer ask for it, and what you allowed them is forgotten':
+    'لن يتمكن الوكلاء من طلبه بعد الآن، وتُنسى الأذونات التي منحتها لهم',
   'Allowed without asking': 'مسموح دون سؤال',
   Task: 'المهمة',
   'Every task of the project': 'كل مهام المشروع',
   'Ask again': 'اسأل مجددًا',
-  'Agents ask before each use.': 'يسأل الوكلاء قبل كل استخدام.',
+  'Agents ask before each use': 'يسأل الوكلاء قبل كل استخدام',
   'SSH access request': 'طلب وصول SSH',
   'SSH access': 'وصول SSH',
   '1 of {count}': '1 من {count}',
@@ -773,8 +773,8 @@ export const ARABIC: Record<string, string> = {
   'Close the tunnel': 'إغلاق النفق',
   '1 SSH tunnel': 'نفق SSH واحد',
   '{count} SSH tunnels': '{count} أنفاق SSH',
-  'Paste an ssh command, such as ssh -p 2222 deploy@api.example.com, to fill the fields.':
-    'الصق أمر ssh، مثل ssh -p 2222 deploy@api.example.com، لملء الحقول.',
+  'Paste an ssh command, such as ssh -p 2222 deploy@api.example.com, to fill the fields':
+    'الصق أمر ssh، مثل ssh -p 2222 deploy@api.example.com، لملء الحقول',
   'Open a terminal connected to the host': 'فتح طرفية متصلة بالمضيف',
   Connect: 'اتصال',
   'Filled from the ssh command': 'تم الملء من أمر ssh',
@@ -784,8 +784,8 @@ export const ARABIC: Record<string, string> = {
   'Configure the run command…': 'ضبط أمر التشغيل…',
   'Configure how the project runs': 'ضبط طريقة تشغيل المشروع',
   'Run {project}': 'تشغيل {project}',
-  'The command runs in a Run tab of the workspace, in its folder, until you stop it.':
-    'يعمل الأمر في علامة تبويب Run لمساحة العمل، داخل مجلدها، حتى توقفه.',
+  'The command runs in a Run tab of the workspace, in its folder, until you stop it':
+    'يعمل الأمر في علامة تبويب Run لمساحة العمل، داخل مجلدها، حتى توقفه',
   'Run command': 'أمر التشغيل',
   'Use {command} ({framework})': 'استخدام {command} ({framework})',
   'Interpreter of the command': 'مفسّر الأمر',
@@ -805,29 +805,29 @@ export const ARABIC: Record<string, string> = {
   'No project matches the filter': 'لا يوجد مشروع يطابق التصفية',
   'Review #{number}': 'مراجعة #{number}',
   'Review context': 'سياق المراجعة',
-  'The branch is open in another workspace: the review starts from its pushed state, on a branch of its own.':
-    'الفرع مفتوح في مساحة عمل أخرى: تبدأ المراجعة من حالته المدفوعة، على فرع خاص بها.',
+  'The branch is open in another workspace: the review starts from its pushed state, on a branch of its own':
+    'الفرع مفتوح في مساحة عمل أخرى: تبدأ المراجعة من حالته المدفوعة، على فرع خاص بها',
   'Start the review right away': 'بدء المراجعة فورًا',
   'Start the review': 'بدء المراجعة',
   'Open the workspace': 'فتح مساحة العمل',
   'Stay awake': 'البقاء مستيقظًا',
-  'This system cannot keep the computer awake.': 'لا يستطيع هذا النظام إبقاء الحاسوب مستيقظًا.',
+  'This system cannot keep the computer awake': 'لا يستطيع هذا النظام إبقاء الحاسوب مستيقظًا',
   'Keep the computer awake': 'إبقاء الحاسوب مستيقظًا',
-  'The screen can turn off and lock; closing the lid of a laptop still puts it to sleep.':
-    'يمكن للشاشة أن تنطفئ وتُقفل؛ إغلاق غطاء الحاسوب المحمول يضعه في وضع السكون مع ذلك.',
+  'The screen can turn off and lock; closing the lid of a laptop still puts it to sleep':
+    'يمكن للشاشة أن تنطفئ وتُقفل؛ إغلاق غطاء الحاسوب المحمول يضعه في وضع السكون مع ذلك',
   'Sleep once every agent is done': 'السكون بعد انتهاء كل الوكلاء',
-  'After two minutes without an agent at work.': 'بعد دقيقتين دون أي وكيل يعمل.',
+  'After two minutes without an agent at work': 'بعد دقيقتين دون أي وكيل يعمل',
   'Low power': 'الطاقة المنخفضة',
-  'Turns the screen off and locks the computer as it stays awake, and calms the interface.':
-    'يطفئ الشاشة ويقفل الحاسوب عند إبقائه مستيقظًا، ويهدّئ الواجهة.',
+  'Turns the screen off and locks the computer as it stays awake, and calms the interface':
+    'يطفئ الشاشة ويقفل الحاسوب عند إبقائه مستيقظًا، ويهدّئ الواجهة',
   'Do not sleep': 'عدم السكون',
   'Turn the screen off now': 'إطفاء الشاشة الآن',
-  'The computer sleeps as usual.': 'يدخل الحاسوب في السكون كالمعتاد.',
-  'Every agent is done: the computer sleeps in {time}.':
-    'انتهى كل الوكلاء: يدخل الحاسوب في السكون خلال {time}.',
-  'Awake, no agent at work.': 'مستيقظ، لا وكيل يعمل.',
-  'Awake, 1 agent at work.': 'مستيقظ، وكيل واحد يعمل.',
-  'Awake, {count} agents at work.': 'مستيقظ، {count} وكلاء يعملون.',
+  'The computer sleeps as usual': 'يدخل الحاسوب في السكون كالمعتاد',
+  'Every agent is done: the computer sleeps in {time}':
+    'انتهى كل الوكلاء: يدخل الحاسوب في السكون خلال {time}',
+  'Awake, no agent at work': 'مستيقظ، لا وكيل يعمل',
+  'Awake, 1 agent at work': 'مستيقظ، وكيل واحد يعمل',
+  'Awake, {count} agents at work': 'مستيقظ، {count} وكلاء يعملون',
   'Remote control is on: open the session on claude.ai':
     'التحكم عن بُعد مفعّل: افتح الجلسة على claude.ai',
   'Turn on remote control, to continue from your phone or the web':
@@ -847,13 +847,13 @@ export const ARABIC: Record<string, string> = {
   'The context of the task of an agent reviewing a pull request from the board. The placeholders take the values of the pull request:':
     'سياق مهمة الوكيل الذي يراجع طلب سحب من اللوحة. تأخذ العناصر النائبة قيم طلب السحب:',
   'First instruction': 'التعليمة الأولى',
-  'What the agent is told when the review starts right away.':
-    'ما يُقال للوكيل عندما تبدأ المراجعة فورًا.',
+  'What the agent is told when the review starts right away':
+    'ما يُقال للوكيل عندما تبدأ المراجعة فورًا',
   'Restore the default': 'استعادة الافتراضي',
-  'Find how this project starts for development and write the command that runs it.':
-    'اكتشف كيف يبدأ هذا المشروع للتطوير واكتب الأمر الذي يشغّله.',
-  'Write the hook that prepares a new worktree: copy the untracked files it needs, such as .env, from the main checkout, then install the dependencies.':
-    'اكتب الخطاف الذي يجهّز شجرة عمل جديدة: انسخ من النسخة الرئيسية الملفات غير المتتبَّعة التي يحتاجها، مثل .env، ثم ثبّت التبعيات.',
+  'Find how this project starts for development and write the command that runs it':
+    'اكتشف كيف يبدأ هذا المشروع للتطوير واكتب الأمر الذي يشغّله',
+  'Write the hook that prepares a new worktree: copy the untracked files it needs, such as .env, from the main checkout, then install the dependencies':
+    'اكتب الخطاف الذي يجهّز شجرة عمل جديدة: انسخ من النسخة الرئيسية الملفات غير المتتبَّعة التي يحتاجها، مثل .env، ثم ثبّت التبعيات',
   'Ask: {question}': 'اسأل: {question}',
   'Hide the request': 'إخفاء الطلب',
   'Ask something specific': 'طلب شيء محدد',
@@ -869,62 +869,61 @@ export const ARABIC: Record<string, string> = {
   Finish: 'إنهاء',
   'Start working': 'ابدأ العمل',
   'Take a quick tour?': 'هل تريد جولة سريعة؟',
-  'Five short steps show the basics: add a project, create a worktree, run the application, review the code and follow the pull requests.':
-    'خمس خطوات قصيرة تعرض الأساسيات: إضافة مشروع، وإنشاء شجرة عمل، وتشغيل التطبيق، ومراجعة الشيفرة، ومتابعة طلبات الدمج.',
-  'You can start it at any time from the command palette.':
-    'يمكنك بدؤها في أي وقت من لوحة الأوامر.',
+  'Five short steps show the basics: add a project, create a worktree, run the application, review the code and follow the pull requests':
+    'خمس خطوات قصيرة تعرض الأساسيات: إضافة مشروع، وإنشاء شجرة عمل، وتشغيل التطبيق، ومراجعة الشيفرة، ومتابعة طلبات الدمج',
+  'You can start it at any time from the command palette': 'يمكنك بدؤها في أي وقت من لوحة الأوامر',
   'Not now': 'ليس الآن',
   'Start the tour': 'بدء الجولة',
   'Skip the tour': 'تخطي الجولة',
   Example: 'مثال',
   'Open a folder of this computer or clone a repository. It joins the sidebar.':
     'افتح مجلدًا من هذا الحاسوب أو استنسخ مستودعًا، فيُضاف إلى الشريط الجانبي.',
-  'The + button is at the top of the sidebar.': 'يوجد زر + في أعلى الشريط الجانبي.',
+  'The + button is at the top of the sidebar': 'يوجد زر + في أعلى الشريط الجانبي',
   'Create a worktree': 'إنشاء شجرة عمل',
-  'Each task gets its own branch and folder, so several agents work side by side without getting in each other’s way.':
-    'لكل مهمة فرعها ومجلدها الخاصان، فيعمل عدة وكلاء جنبًا إلى جنب دون أن يعيق بعضهم بعضًا.',
-  'Once you have a git project, the + button is next to its name in the sidebar.':
-    'بعد إضافة مشروع git، يوجد زر + بجوار اسمه في الشريط الجانبي.',
+  'Each task gets its own branch and folder, so several agents work side by side without getting in each other’s way':
+    'لكل مهمة فرعها ومجلدها الخاصان، فيعمل عدة وكلاء جنبًا إلى جنب دون أن يعيق بعضهم بعضًا',
+  'Once you have a git project, the + button is next to its name in the sidebar':
+    'بعد إضافة مشروع git، يوجد زر + بجوار اسمه في الشريط الجانبي',
   'Run the application': 'تشغيل التطبيق',
   'Start the project from the worktree on screen to try the changes. Right-click the button to choose the command.':
     'شغّل المشروع من شجرة العمل المعروضة لتجربة التغييرات. انقر بزر الفأرة الأيمن على الزر لاختيار الأمر.',
-  'The play button is above each terminal of a worktree.':
-    'يوجد زر التشغيل فوق كل طرفية في شجرة العمل.',
+  'The play button is above each terminal of a worktree':
+    'يوجد زر التشغيل فوق كل طرفية في شجرة العمل',
   'Review the code': 'مراجعة الشيفرة',
   'The side panel lists the changes of the task. As soon as there are some, Review opens them in full, to comment on lines and send your comments to the agent.':
     'تعرض اللوحة الجانبية تغييرات المهمة. وعند وجود تغييرات، يفتحها زر المراجعة كاملةً للتعليق على الأسطر وإرسال تعليقاتك إلى الوكيل.',
-  'The changes are in the side panel, once a worktree is open.':
-    'توجد التغييرات في اللوحة الجانبية بعد فتح شجرة عمل.',
+  'The changes are in the side panel, once a worktree is open':
+    'توجد التغييرات في اللوحة الجانبية بعد فتح شجرة عمل',
   'Follow the pull requests': 'متابعة طلبات الدمج',
-  'The board gathers your pull requests and those waiting for your review, with the state of their builds.':
-    'تجمع اللوحة طلبات الدمج الخاصة بك وتلك التي تنتظر مراجعتك، مع حالة عمليات البناء.',
-  'Connect GitHub, GitLab or Gitea in the settings: the button of the board then shows in the title bar.':
-    'اربط GitHub أو GitLab أو Gitea في الإعدادات، فيظهر زر اللوحة في شريط العنوان.',
+  'The board gathers your pull requests and those waiting for your review, with the state of their builds':
+    'تجمع اللوحة طلبات الدمج الخاصة بك وتلك التي تنتظر مراجعتك، مع حالة عمليات البناء',
+  'Connect GitHub, GitLab or Gitea in the settings: the button of the board then shows in the title bar':
+    'اربط GitHub أو GitLab أو Gitea في الإعدادات، فيظهر زر اللوحة في شريط العنوان',
   'The agent new tasks start with. Overdrive finds the agents installed on this computer.':
     'الوكيل الذي تبدأ به المهام الجديدة. يعثر Overdrive على الوكلاء المثبّتين على هذا الحاسوب.',
-  'No agent is installed yet: install Claude Code, Codex or OpenCode, then come back.':
-    'لا يوجد وكيل مثبّت بعد: ثبّت Claude Code أو Codex أو OpenCode، ثم عُد.',
+  'No agent is installed yet: install Claude Code, Codex or OpenCode, then come back':
+    'لا يوجد وكيل مثبّت بعد: ثبّت Claude Code أو Codex أو OpenCode، ثم عُد',
   Issues: 'التذاكر',
   'Connect Jira or Linear to start tasks from your issues and bring their details to the agent. You can do it later in the settings.':
     'اربط Jira أو Linear لبدء المهام من تذاكرك ونقل تفاصيلها إلى الوكيل. يمكنك فعل ذلك لاحقًا في الإعدادات.',
   'Permissions the token needs:': 'الأذونات التي يحتاجها الرمز:',
   Read: 'قراءة',
   'Read and write': 'قراءة وكتابة',
-  'To reach private repositories, choose “All” rather than “Public only”.':
-    'للوصول إلى المستودعات الخاصة، اختر «الكل» بدلًا من «العامة فقط».',
+  'To reach private repositories, choose “All” rather than “Public only”':
+    'للوصول إلى المستودعات الخاصة، اختر «الكل» بدلًا من «العامة فقط»',
   'Connect GitHub, GitLab or Gitea to follow your pull requests, review them with an agent and babysit them. You can do it later in the settings.':
     'اربط GitHub أو GitLab أو Gitea لمتابعة طلبات السحب، ومراجعتها بوكيل، ورعايتها. يمكنك فعل ذلك لاحقًا في الإعدادات.',
   'Overdrive looked for the folders where Claude Code, Codex and OpenCode already worked. Tick the ones to add as projects.':
     'بحث Overdrive عن المجلدات التي عمل فيها Claude Code وCodex وOpenCode من قبل. حدّد ما تريد إضافته كمشاريع.',
   'Looking for your projects…': 'جارٍ البحث عن مشاريعك…',
-  'No folder where an agent ran was found.': 'لم يُعثر على أي مجلد عمل فيه وكيل.',
+  'No folder where an agent ran was found': 'لم يُعثر على أي مجلد عمل فيه وكيل',
   'not git': 'ليس git',
   added: 'أُضيف',
   '1 session': 'جلسة واحدة',
   '{count} sessions': '{count} جلسات',
   'Import their sessions': 'استيراد جلساتها',
-  'They show in the history of each project, ready to resume.':
-    'تظهر في سجل كل مشروع، جاهزة للاستئناف.',
+  'They show in the history of each project, ready to resume':
+    'تظهر في سجل كل مشروع، جاهزة للاستئناف',
   'Adding…': 'جارٍ الإضافة…',
   'Add 1 project': 'إضافة مشروع واحد',
   'Add {count} projects': 'إضافة {count} مشاريع',
@@ -938,12 +937,12 @@ export const ARABIC: Record<string, string> = {
     'أُضيفت {projects} مشاريع، و{sessions} جلسات للاستئناف',
   'Could not add {folders}': 'تعذّرت إضافة {folders}',
   'Color the usage bars by pace': 'تلوين أشرطة الاستخدام حسب الوتيرة',
-  'Green while the Claude limits hold at this pace, orange when they get close, red when they would be reached before the reset.':
-    'أخضر ما دامت حدود Claude تكفي بهذه الوتيرة، وبرتقالي عند الاقتراب منها، وأحمر إن كانت ستُبلغ قبل إعادة التعيين.',
+  'Green while the Claude limits hold at this pace, orange when they get close, red when they would be reached before the reset':
+    'أخضر ما دامت حدود Claude تكفي بهذه الوتيرة، وبرتقالي عند الاقتراب منها، وأحمر إن كانت ستُبلغ قبل إعادة التعيين',
   'Resets in': 'إعادة الضبط بعد',
   '{total} tokens in this window': '{total} رمز في هذه النافذة',
   'About {amount} at the API prices': 'حوالي {amount} بأسعار واجهة API',
-  'Some models have no known price.': 'بعض النماذج ليس لها سعر معروف.',
+  'Some models have no known price': 'بعض النماذج ليس لها سعر معروف',
   'Configuration of the user': 'إعدادات المستخدم',
   'Open in…': 'فتح في…',
   'Create in…': 'إنشاء في…',
@@ -953,16 +952,16 @@ export const ARABIC: Record<string, string> = {
   'Model, approvals, sandbox and MCP servers': 'النموذج والموافقات وبيئة العزل وخوادم MCP',
   'Ask when needed': 'السؤال عند الحاجة',
   'Never ask': 'عدم السؤال أبدًا',
-  'Runs routine edits and commands, asks for the rest.':
-    'ينفّذ التعديلات والأوامر المعتادة ويسأل عن الباقي.',
-  'Loads the skills of this directory instead.': 'يحمّل مهارات هذا المجلد بدلًا من غيرها.',
+  'Runs routine edits and commands, asks for the rest':
+    'ينفّذ التعديلات والأوامر المعتادة ويسأل عن الباقي',
+  'Loads the skills of this directory instead': 'يحمّل مهارات هذا المجلد بدلًا من غيرها',
   'Model, permissions and hooks': 'النموذج والأذونات والخطافات',
   'Model, permissions, agents and MCP servers': 'النموذج والأذونات والوكلاء وخوادم MCP',
   All: 'الكل',
   Filter: 'تصفية',
   'Ask {agent} to fix it': 'اطلب من {agent} إصلاحه',
-  'The script failed when I ran it: find why from its output and fix it.':
-    'فشل البرنامج النصي عندما شغّلته: اعرف السبب من مخرجاته وأصلحه.',
+  'The script failed when I ran it: find why from its output and fix it':
+    'فشل البرنامج النصي عندما شغّلته: اعرف السبب من مخرجاته وأصلحه',
   'The project is running': 'المشروع قيد التشغيل',
   '{count} subagents at work': '{count} وكلاء فرعيون يعملون',
   'Build of {task} passed': 'نجح بناء {task}',
@@ -972,10 +971,10 @@ export const ARABIC: Record<string, string> = {
   'Build of {task} finished': 'انتهى بناء {task}',
   'Mark all as read': 'تعليم الكل كمقروء',
   'Clear the notifications': 'مسح الإشعارات',
-  'No notification yet.': 'لا توجد إشعارات بعد.',
-  'The agent is waiting for you.': 'الوكيل في انتظارك.',
-  'The agent finished its turn.': 'أنهى الوكيل دوره.',
-  'The agent stopped with an error.': 'توقف الوكيل بسبب خطأ.',
+  'No notification yet': 'لا توجد إشعارات بعد',
+  'The agent is waiting for you': 'الوكيل في انتظارك',
+  'The agent finished its turn': 'أنهى الوكيل دوره',
+  'The agent stopped with an error': 'توقف الوكيل بسبب خطأ',
   'Build passed': 'نجح البناء',
   'Build failed': 'فشل البناء',
   'Build unstable': 'البناء غير مستقر',
@@ -1000,24 +999,24 @@ export const ARABIC: Record<string, string> = {
   '{count} approvals': '{count} موافقات',
   'passing checks': 'فحوصات ناجحة',
   'Automatic merge': 'الدمج التلقائي',
-  'Turned on from the review card of a task: Overdrive merges the pull request once it meets these rules.':
-    'يُفعَّل من بطاقة المراجعة لمهمة: يدمج Overdrive طلب الدمج بمجرد استيفائه هذه القواعد.',
+  'Turned on from the review card of a task: Overdrive merges the pull request once it meets these rules':
+    'يُفعَّل من بطاقة المراجعة لمهمة: يدمج Overdrive طلب الدمج بمجرد استيفائه هذه القواعد',
   'Approvals required': 'الموافقات المطلوبة',
-  'Reviewers who approved the latest commit, the author left out.':
-    'المراجعون الذين وافقوا على آخر إيداع، باستثناء المؤلف.',
+  'Reviewers who approved the latest commit, the author left out':
+    'المراجعون الذين وافقوا على آخر إيداع، باستثناء المؤلف',
   'Wait for passing checks': 'انتظار نجاح الفحوصات',
-  'Every check of the latest commit passed: none failing, none running.':
-    'نجحت كل فحوصات آخر إيداع: لا فشل ولا تشغيل جارٍ.',
+  'Every check of the latest commit passed: none failing, none running':
+    'نجحت كل فحوصات آخر إيداع: لا فشل ولا تشغيل جارٍ',
   'Merge without any check': 'الدمج دون أي فحص',
-  'A repository without a pipeline still merges.': 'يُدمج المستودع الذي لا يملك خط تكامل أيضًا.',
+  'A repository without a pipeline still merges': 'يُدمج المستودع الذي لا يملك خط تكامل أيضًا',
   'Wait while changes are requested': 'الانتظار ما دامت التغييرات مطلوبة',
-  'A reviewer asking for changes holds the merge.': 'مراجع يطلب تغييرات يوقف الدمج.',
+  'A reviewer asking for changes holds the merge': 'مراجع يطلب تغييرات يوقف الدمج',
   'Merge method': 'طريقة الدمج',
   'Delete the branch after the merge': 'حذف الفرع بعد الدمج',
   'Squash and merge': 'دمج مضغوط',
   'Merge commit': 'إيداع دمج',
   'Rebase and merge': 'إعادة تأسيس ودمج',
-  'The pull request was merged automatically.': 'دُمج طلب الدمج تلقائيًا.',
+  'The pull request was merged automatically': 'دُمج طلب الدمج تلقائيًا',
   'Install from a git repository': 'التثبيت من مستودع git',
   'Branch or tag': 'الفرع أو الوسم',
   default: 'الافتراضي',
@@ -1025,71 +1024,71 @@ export const ARABIC: Record<string, string> = {
   Install: 'تثبيت',
   'The repository holds a plugin.json at its root. git uses your credentials and SSH keys.':
     'يحتوي المستودع على ملف plugin.json في جذره. يستخدم git بيانات اعتمادك ومفاتيح SSH.',
-  'Plugin installed.': 'تم تثبيت الإضافة.',
+  'Plugin installed': 'تم تثبيت الإضافة',
   'Uninstall {name}?': 'إلغاء تثبيت {name}؟',
-  'This deletes {folder}.': 'سيؤدي هذا إلى حذف {folder}.',
+  'This deletes {folder}': 'سيؤدي هذا إلى حذف {folder}',
   Uninstall: 'إلغاء التثبيت',
   'Update the plugin': 'تحديث الإضافة',
   'Uninstall the plugin': 'إلغاء تثبيت الإضافة',
   Issue: 'تذكرة',
   'ABC-123 or a Jira or Linear link': 'ABC-123 أو رابط Jira أو Linear',
   'Looking it up in {tracker}…': 'جارٍ البحث في {tracker}…',
-  'Connect Jira or Linear in the settings to bring its details to the agent.':
-    'اربط Jira أو Linear في الإعدادات لنقل تفاصيلها إلى الوكيل.',
+  'Connect Jira or Linear in the settings to bring its details to the agent':
+    'اربط Jira أو Linear في الإعدادات لنقل تفاصيلها إلى الوكيل',
   'Pick a {tracker} issue': 'اختر تذكرة {tracker}',
   'Open in {tracker}': 'فتح في {tracker}',
   'Open {key} in {tracker}': 'فتح {key} في {tracker}',
   'Start a task from an issue identifier or link': 'ابدأ مهمة من معرّف تذكرة أو رابطها',
-  'Turns them all on or off; choose them one by one below.':
-    'يشغّلها كلها أو يوقفها؛ اخترها واحدًا واحدًا أدناه.',
+  'Turns them all on or off; choose them one by one below':
+    'يشغّلها كلها أو يوقفها؛ اخترها واحدًا واحدًا أدناه',
   'Builds and pull requests': 'عمليات البناء وطلبات الدمج',
   'A passing build': 'بناء ناجح',
   'A failing build': 'بناء فاشل',
   'Notify me of': 'أعلمني بـ',
   Questions: 'الأسئلة',
-  'An agent waits for your answer.': 'وكيل ينتظر إجابتك.',
+  'An agent waits for your answer': 'وكيل ينتظر إجابتك',
   'Finished turns': 'الأدوار المنتهية',
-  'An agent finished its turn.': 'أنهى وكيل دوره.',
+  'An agent finished its turn': 'أنهى وكيل دوره',
   'Agent failures': 'إخفاقات الوكلاء',
-  'An agent stopped with an error.': 'توقف وكيل بسبب خطأ.',
+  'An agent stopped with an error': 'توقف وكيل بسبب خطأ',
   'SSH requests': 'طلبات SSH',
-  'An agent asks to use an SSH connection.': 'يطلب وكيل استخدام اتصال SSH.',
+  'An agent asks to use an SSH connection': 'يطلب وكيل استخدام اتصال SSH',
   'Failed scripts': 'السكربتات الفاشلة',
-  'A script exited with an error.': 'انتهى سكربت بخطأ.',
+  'A script exited with an error': 'انتهى سكربت بخطأ',
   Builds: 'عمليات البناء',
-  'A build of a branch ended.': 'انتهت عملية بناء لفرع.',
+  'A build of a branch ended': 'انتهت عملية بناء لفرع',
   'Pull requests': 'طلبات الدمج',
-  'A pull request of the board changed.': 'تغيّر طلب دمج في اللوحة.',
+  'A pull request of the board changed': 'تغيّر طلب دمج في اللوحة',
   'Automatic merges': 'الدمج التلقائي',
-  'A pull request was merged for you.': 'دُمج طلب دمج نيابةً عنك.',
+  'A pull request was merged for you': 'دُمج طلب دمج نيابةً عنك',
   'Import a sound file…': 'استيراد ملف صوتي…',
   'Imported sounds': 'الأصوات المستوردة',
-  'Choose them in the menus above.': 'اخترها من القوائم أعلاه.',
+  'Choose them in the menus above': 'اخترها من القوائم أعلاه',
   'Delete the sound': 'حذف الصوت',
   'Delete {name}?': 'حذف {name}؟',
-  'The notifications playing it go back to the system sound.':
-    'تعود الإشعارات التي تستخدمه إلى صوت النظام.',
+  'The notifications playing it go back to the system sound':
+    'تعود الإشعارات التي تستخدمه إلى صوت النظام',
   Reasoning: 'الاستدلال',
   'Hide the reasoning': 'إخفاء الاستدلال',
   Interrupted: 'تمت المقاطعة',
   'Message the agent': 'راسل الوكيل',
   Send: 'إرسال',
   'Start the agent to write to it': 'شغّل الوكيل لتكتب إليه',
-  'Older messages are in the terminal.': 'الرسائل الأقدم في الطرفية.',
-  'Write to the agent below to start.': 'اكتب إلى الوكيل أدناه للبدء.',
+  'Older messages are in the terminal': 'الرسائل الأقدم في الطرفية',
+  'Write to the agent below to start': 'اكتب إلى الوكيل أدناه للبدء',
   'Reading the conversation…': 'جارٍ قراءة المحادثة…',
   'The agent is working…': 'الوكيل يعمل…',
-  'The agent is asking you something in its terminal.': 'يسألك الوكيل شيئًا في طرفيته.',
+  'The agent is asking you something in its terminal': 'يسألك الوكيل شيئًا في طرفيته',
   'Resume a conversation': 'استئناف محادثة',
-  'No other conversation to resume.': 'لا توجد محادثة أخرى لاستئنافها.',
+  'No other conversation to resume': 'لا توجد محادثة أخرى لاستئنافها',
   'No message': 'لا توجد رسالة',
   'Go back to before a message': 'العودة إلى ما قبل رسالة',
-  'No message to go back to.': 'لا توجد رسالة للعودة إليها.',
+  'No message to go back to': 'لا توجد رسالة للعودة إليها',
   'What goes back?': 'ما الذي يُستعاد؟',
   'The conversation': 'المحادثة',
   'The code and the conversation': 'الشيفرة والمحادثة',
-  'The files the agent changed since go back too.':
-    'تعود الملفات التي غيّرها الوكيل منذ ذلك الحين أيضًا.',
+  'The files the agent changed since go back too':
+    'تعود الملفات التي غيّرها الوكيل منذ ذلك الحين أيضًا',
   'Answer in the terminal': 'أجب في الطرفية',
   Terminal: 'الطرفية',
   Chat: 'محادثة',
@@ -1134,19 +1133,19 @@ export const ARABIC: Record<string, string> = {
   Base: 'أساسي',
   Small: 'صغير',
   'Large turbo': 'كبير سريع',
-  'Fastest, rough on accents and jargon.': 'الأسرع، تقريبي مع اللهجات والمصطلحات.',
-  'Fast and good for clear speech.': 'سريع وجيد للكلام الواضح.',
-  'Slower, much more accurate.': 'أبطأ، وأدق بكثير.',
-  'The most accurate; wants a recent computer.': 'الأدق؛ يتطلب حاسوبًا حديثًا.',
+  'Fastest, rough on accents and jargon': 'الأسرع، تقريبي مع اللهجات والمصطلحات',
+  'Fast and good for clear speech': 'سريع وجيد للكلام الواضح',
+  'Slower, much more accurate': 'أبطأ، وأدق بكثير',
+  'The most accurate; wants a recent computer': 'الأدق؛ يتطلب حاسوبًا حديثًا',
   'Downloading… {percent}%': 'جارٍ التنزيل… {percent}%',
   Download: 'تنزيل',
-  'Naming the language you speak makes short messages more accurate.':
-    'تحديد اللغة التي تتحدث بها يجعل الرسائل القصيرة أدق.',
+  'Naming the language you speak makes short messages more accurate':
+    'تحديد اللغة التي تتحدث بها يجعل الرسائل القصيرة أدق',
   'Detect the language': 'اكتشاف اللغة',
   'Stop and transcribe': 'إيقاف ونسخ',
   'Transcribing…': 'جارٍ النسخ…',
   Dictate: 'إملاء',
-  'Choose any that apply.': 'اختر كل ما ينطبق.',
+  'Choose any that apply': 'اختر كل ما ينطبق',
   'Or write your own answer': 'أو اكتب إجابتك الخاصة',
   Answer: 'أجب',
   'The agent proposes a plan': 'يقترح الوكيل خطة',
@@ -1184,11 +1183,11 @@ export const ARABIC: Record<string, string> = {
   'tokens since {date}': 'رمز منذ {date}',
   'at the API prices': 'بأسعار الواجهة البرمجية',
   'at the API prices, some models left out': 'بأسعار الواجهة البرمجية، دون بعض النماذج',
-  'No token in this range.': 'لا رموز في هذه الفترة.',
+  'No token in this range': 'لا رموز في هذه الفترة',
   'Each answer of Claude counts for the tools whose results it reads, shared between them when it reads several. The answers to your own messages count apart.':
     'تُحتسب كل إجابة من Claude للأدوات التي تقرأ نتائجها، وتُقسم بينها عندما تقرأ عدة نتائج. وتُحتسب الإجابات على رسائلك الخاصة على حدة.',
-  'Projects, conversations and tools are counted since {date}.':
-    'تُحتسب المشاريع والمحادثات والأدوات منذ {date}.',
+  'Projects, conversations and tools are counted since {date}':
+    'تُحتسب المشاريع والمحادثات والأدوات منذ {date}',
   'Untitled conversation': 'محادثة بلا عنوان',
   'Your messages': 'رسائلك',
   '{count} calls': '{count} استدعاءات',
@@ -1196,8 +1195,8 @@ export const ARABIC: Record<string, string> = {
   'Show fewer': 'عرض أقل',
   'Unknown model': 'نموذج غير معروف',
   'Reading the transcripts…': 'جارٍ قراءة السجلات…',
-  'Claude Code has not used any token on this computer yet.':
-    'لم يستخدم Claude Code أي رمز على هذا الحاسوب بعد.',
+  'Claude Code has not used any token on this computer yet':
+    'لم يستخدم Claude Code أي رمز على هذا الحاسوب بعد',
   'Counted from the Claude Code transcripts on this computer. Claude Code deletes them after a month; Overdrive keeps the total of each day.':
     'محسوبة من سجلات Claude Code على هذا الحاسوب. يحذفها Claude Code بعد شهر، ويحتفظ Overdrive بمجموع كل يوم.',
   'Fold the analysis and the comments': 'طي التحليل والتعليقات',
@@ -1210,15 +1209,15 @@ export const ARABIC: Record<string, string> = {
   'Every {count} hours from {time}': 'كل {count} ساعات بدءًا من {time}',
   'starting at': 'بدءًا من',
   'Token savings': 'توفير الرموز',
-  'Keep agents from spending tokens for nothing.': 'امنع الوكلاء من إنفاق الرموز بلا فائدة.',
+  'Keep agents from spending tokens for nothing': 'امنع الوكلاء من إنفاق الرموز بلا فائدة',
   'Ask first': 'اسأل أولاً',
   'New session': 'جلسة جديدة',
   'Conversation with an expired cache': 'محادثة انتهت صلاحية ذاكرتها المؤقتة',
   'Large conversation': 'محادثة طويلة',
-  'Every message of a large conversation reads its whole context again.':
-    'كل رسالة في محادثة طويلة تعيد قراءة سياقها بالكامل.',
+  'Every message of a large conversation reads its whole context again':
+    'كل رسالة في محادثة طويلة تعيد قراءة سياقها بالكامل',
   'Large from': 'طويلة ابتداءً من',
-  'Tokens in the context of the conversation.': 'الرموز في سياق المحادثة.',
+  'Tokens in the context of the conversation': 'الرموز في سياق المحادثة',
   'Compact automatically at': 'الضغط تلقائيًا عند',
   'A new session starts instead: {reason}': 'تبدأ جلسة جديدة بدلاً من ذلك: {reason}',
   'Resume this conversation?': 'استئناف هذه المحادثة؟',
@@ -1239,8 +1238,8 @@ export const ARABIC: Record<string, string> = {
   'Agents cache a conversation for a few minutes, up to an hour. Once the cache expires, resuming reads the whole conversation again at the full price.':
     'يحتفظ الوكلاء بالمحادثة في الذاكرة المؤقتة بضع دقائق، حتى ساعة. بعد انتهاء صلاحيتها، يعيد الاستئناف قراءة المحادثة كاملة بالسعر الكامل.',
   'Summary in the new session': 'ملخص في الجلسة الجديدة',
-  'A new session started instead of a resume reads the end of the previous conversation, taken from its transcript without asking any model.':
-    'تقرأ الجلسة الجديدة التي تبدأ بدلاً من الاستئناف نهاية المحادثة السابقة، مأخوذة من سجلها دون سؤال أي نموذج.',
+  'A new session started instead of a resume reads the end of the previous conversation, taken from its transcript without asking any model':
+    'تقرأ الجلسة الجديدة التي تبدأ بدلاً من الاستئناف نهاية المحادثة السابقة، مأخوذة من سجلها دون سؤال أي نموذج',
   'Running agents': 'الوكلاء قيد التشغيل',
   'The agent sums the conversation up once its context fills this much. Earlier keeps each message cheaper but forgets details sooner. Claude Code is told at launch; Overdrive asks Codex at the end of a turn. OpenCode and Pi keep their own setting.':
     'يلخص الوكيل المحادثة عندما يمتلئ سياقها إلى هذا الحد. الضغط المبكر يجعل كل رسالة أرخص لكنه ينسى التفاصيل أسرع. يُبلَّغ Claude Code عند التشغيل؛ ويطلب Overdrive ذلك من Codex في نهاية الدور. يحتفظ OpenCode وPi بإعدادهما الخاص.',
@@ -1269,58 +1268,58 @@ export const ARABIC: Record<string, string> = {
   'Permissions ({count})': 'الأذونات ({count})',
   'This plugin runs code. Review what it may do: nothing runs before you approve.':
     'تشغّل هذه الإضافة شيفرة. راجع ما يمكنها فعله: لا يعمل شيء قبل موافقتك.',
-  'Review what this plugin may do: nothing applies before you approve.':
-    'راجع ما يمكن لهذه الإضافة فعله: لا يُطبَّق شيء قبل موافقتك.',
+  'Review what this plugin may do: nothing applies before you approve':
+    'راجع ما يمكن لهذه الإضافة فعله: لا يُطبَّق شيء قبل موافقتك',
   Approve: 'موافقة',
   'manifest. Plugins add themes, agents, profiles, styles, commands, status bar items and panels, and can run code in a sandbox. They may only do what you allow.':
     '. تضيف الإضافات سمات ووكلاء وملفات تعريف وأنماطًا وأوامر وعناصر لشريط الحالة ولوحات، ويمكنها تشغيل شيفرة في بيئة معزولة. لا تفعل إلا ما تسمح به.',
   'Unknown permission': 'إذن غير معروف',
   'Add themes': 'إضافة سمات',
-  'Adds color themes to choose in the appearance settings.':
-    'يضيف سمات ألوان يمكن اختيارها في إعدادات المظهر.',
+  'Adds color themes to choose in the appearance settings':
+    'يضيف سمات ألوان يمكن اختيارها في إعدادات المظهر',
   'Add agents': 'إضافة وكلاء',
-  'Adds agents whose command line runs on this computer when a task starts.':
-    'يضيف وكلاء يعمل سطر أوامرهم على هذا الحاسوب عند بدء مهمة.',
+  'Adds agents whose command line runs on this computer when a task starts':
+    'يضيف وكلاء يعمل سطر أوامرهم على هذا الحاسوب عند بدء مهمة',
   'Add context profiles': 'إضافة ملفات تعريف للسياق',
-  'Adds instructions and files given to the agents of the tasks using them.':
-    'يضيف تعليمات وملفات تُعطى لوكلاء المهام التي تستخدمها.',
+  'Adds instructions and files given to the agents of the tasks using them':
+    'يضيف تعليمات وملفات تُعطى لوكلاء المهام التي تستخدمها',
   'Restyle the interface': 'تغيير نمط الواجهة',
-  'Adds stylesheets that can change any part of the window and load remote fonts or images.':
-    'يضيف أوراق أنماط يمكنها تغيير أي جزء من النافذة وتحميل خطوط أو صور بعيدة.',
+  'Adds stylesheets that can change any part of the window and load remote fonts or images':
+    'يضيف أوراق أنماط يمكنها تغيير أي جزء من النافذة وتحميل خطوط أو صور بعيدة',
   'Add status bar items': 'إضافة عناصر إلى شريط الحالة',
-  'Adds buttons to the status bar.': 'يضيف أزرارًا إلى شريط الحالة.',
+  'Adds buttons to the status bar': 'يضيف أزرارًا إلى شريط الحالة',
   'Add commands': 'إضافة أوامر',
-  'Adds commands to the palette, with a shortcut that needs Mod or Control.':
-    'يضيف أوامر إلى لوحة الأوامر، باختصار يتطلب Mod أو Control.',
+  'Adds commands to the palette, with a shortcut that needs Mod or Control':
+    'يضيف أوامر إلى لوحة الأوامر، باختصار يتطلب Mod أو Control',
   'Show panels': 'عرض لوحات',
-  'Shows its own pages in the side panel, in a sandbox.':
-    'يعرض صفحاته الخاصة في اللوحة الجانبية، داخل بيئة معزولة.',
+  'Shows its own pages in the side panel, in a sandbox':
+    'يعرض صفحاته الخاصة في اللوحة الجانبية، داخل بيئة معزولة',
   'Run in the background': 'العمل في الخلفية',
-  'Runs its script in a sandbox while the application is open.':
-    'يشغّل نصّه البرمجي في بيئة معزولة ما دام التطبيق مفتوحًا.',
+  'Runs its script in a sandbox while the application is open':
+    'يشغّل نصّه البرمجي في بيئة معزولة ما دام التطبيق مفتوحًا',
   'Show notifications': 'عرض الإشعارات',
-  'Shows short messages at the bottom of the window.': 'يعرض رسائل قصيرة أسفل النافذة.',
+  'Shows short messages at the bottom of the window': 'يعرض رسائل قصيرة أسفل النافذة',
   'Read the projects': 'قراءة المشاريع',
-  'Reads the names and folders of your projects.': 'يقرأ أسماء مشاريعك ومجلداتها.',
+  'Reads the names and folders of your projects': 'يقرأ أسماء مشاريعك ومجلداتها',
   'Read the tasks': 'قراءة المهام',
-  'Reads the tasks, their branches and the state of their agents.':
-    'يقرأ المهام وفروعها وحالة وكلائها.',
+  'Reads the tasks, their branches and the state of their agents':
+    'يقرأ المهام وفروعها وحالة وكلائها',
   'Create tasks': 'إنشاء مهام',
-  'Creates tasks whose agent starts working on a prompt the plugin writes.':
-    'ينشئ مهام يبدأ وكيلها العمل على موجّه يكتبه الإضافة.',
+  'Creates tasks whose agent starts working on a prompt the plugin writes':
+    'ينشئ مهام يبدأ وكيلها العمل على موجّه يكتبه الإضافة',
   'Run commands on this computer': 'تشغيل أوامر على هذا الحاسوب',
-  'Runs programs with your rights: it can read, change or delete your files.':
-    'يشغّل برامج بصلاحياتك: يمكنه قراءة ملفاتك أو تغييرها أو حذفها.',
+  'Runs programs with your rights: it can read, change or delete your files':
+    'يشغّل برامج بصلاحياتك: يمكنه قراءة ملفاتك أو تغييرها أو حذفها',
   'Reach {origin}': 'الوصول إلى {origin}',
-  'Sends requests to {origin} and reads the answers, which can carry your data.':
-    'يرسل طلبات إلى {origin} ويقرأ الإجابات، وقد تحمل بياناتك.',
+  'Sends requests to {origin} and reads the answers, which can carry your data':
+    'يرسل طلبات إلى {origin} ويقرأ الإجابات، وقد تحمل بياناتك',
   Viewed: 'تمت المشاهدة',
   'Expand the file': 'توسيع الملف',
   'Collapse the file': 'طي الملف',
   Collapsed: 'مطوي',
-  'Expand the file to see its changes.': 'افتح الملف لترى تغييراته.',
+  'Expand the file to see its changes': 'افتح الملف لترى تغييراته',
   'Marked as viewed': 'معلَّم كمُشاهَد',
-  'Its changes fold away until they change again.': 'تبقى تغييراته مطوية حتى تتغير من جديد.',
+  'Its changes fold away until they change again': 'تبقى تغييراته مطوية حتى تتغير من جديد',
   '{viewed} of {count} viewed': 'تمت مشاهدة {viewed} من {count}',
   'No pull request yet': 'لا يوجد طلب دمج بعد',
   'Open one to have the branch reviewed': 'افتح واحدًا لمراجعة الفرع',
@@ -1336,12 +1335,12 @@ export const ARABIC: Record<string, string> = {
   Stale: 'قديم',
   'Filter the findings': 'تصفية الملاحظات',
   'Show the line': 'عرض السطر',
-  'The file changed since this analysis.': 'تغيّر الملف منذ هذا التحليل.',
+  'The file changed since this analysis': 'تغيّر الملف منذ هذا التحليل',
   'Analysed at {when}': 'حُلِّل في {when}',
-  '1 file changed since this analysis: its findings may be outdated.':
-    'تغيّر ملف واحد منذ هذا التحليل: قد تكون ملاحظاته قديمة.',
-  '{count} files changed since this analysis: their findings may be outdated.':
-    'تغيّرت {count} ملفات منذ هذا التحليل: قد تكون ملاحظاتها قديمة.',
+  '1 file changed since this analysis: its findings may be outdated':
+    'تغيّر ملف واحد منذ هذا التحليل: قد تكون ملاحظاته قديمة',
+  '{count} files changed since this analysis: their findings may be outdated':
+    'تغيّرت {count} ملفات منذ هذا التحليل: قد تكون ملاحظاتها قديمة',
   'Show the list of files': 'إظهار قائمة الملفات',
   'Hide the list of files': 'إخفاء قائمة الملفات',
   'Side by side': 'جنبًا إلى جنب',
@@ -1384,8 +1383,6 @@ export const ARABIC: Record<string, string> = {
   Conversations: 'المحادثات',
   'New conversation': 'محادثة جديدة',
   'Talk to {name}': 'تحدث إلى {name}',
-  'Each conversation starts afresh; the bot keeps what matters in its memory.':
-    'تبدأ كل محادثة من جديد؛ ويحتفظ الروبوت بالمهم في ذاكرته.',
   'Start the conversation': 'بدء المحادثة',
   'Customize the face': 'تخصيص الوجه',
   'Animation at work': 'الحركة أثناء العمل',
@@ -1438,7 +1435,7 @@ export const ARABIC: Record<string, string> = {
   'Woken by a scheduled task': 'أيقظته مهمة مجدولة',
   'Ran {action}': 'شغّل {action}',
   'It failed': 'فشل',
-  'What the bot does in Overdrive shows here.': 'ما يفعله الروبوت في Overdrive يظهر هنا.',
+  'What the bot does in Overdrive shows here': 'ما يفعله الروبوت في Overdrive يظهر هنا',
   'When Overdrive opens': 'عند فتح Overdrive',
   'When the computer wakes': 'عند استيقاظ الحاسوب',
   Event: 'الحدث',
@@ -1451,17 +1448,17 @@ export const ARABIC: Record<string, string> = {
   'Its agent stops, and the scheduled tasks the bot created in it go away too. Its other actions stay.':
     'يتوقف وكيلها، وتُحذف أيضًا المهام المجدولة التي أنشأها الروبوت فيها. تبقى إجراءاته الأخرى.',
   '{name} is working…': '{name} يعمل…',
-  'Agents with a personality and a memory, that you talk to, that plan tasks and react when Overdrive opens or the computer wakes.':
-    'وكلاء لهم شخصية وذاكرة، تتحدث إليهم، يخططون للمهام ويتفاعلون عند فتح Overdrive أو استيقاظ الحاسوب.',
+  'Agents with a personality and a memory, that you talk to, that plan tasks and react when Overdrive opens or the computer wakes':
+    'وكلاء لهم شخصية وذاكرة، تتحدث إليهم، يخططون للمهام ويتفاعلون عند فتح Overdrive أو استيقاظ الحاسوب',
   'Message {name}': 'راسل {name}',
   'Rename the conversation': 'إعادة تسمية المحادثة',
   'Name of the conversation': 'اسم المحادثة',
   'Bot settings': 'إعدادات الروبوت',
   Profile: 'الملف',
   Triggers: 'المشغلات',
-  'Nothing wakes the bot on its own yet.': 'لا شيء يوقظ الروبوت من تلقاء نفسه بعد.',
-  'Ask the bot in a conversation to plan a task or to react when Overdrive opens or the computer wakes.':
-    'اطلب من الروبوت في محادثة أن يخطط لمهمة أو أن يتفاعل عند فتح Overdrive أو استيقاظ الحاسوب.',
+  'Nothing wakes the bot on its own yet': 'لا شيء يوقظ الروبوت من تلقاء نفسه بعد',
+  'Ask the bot in a conversation to plan a task or to react when Overdrive opens or the computer wakes':
+    'اطلب من الروبوت في محادثة أن يخطط لمهمة أو أن يتفاعل عند فتح Overdrive أو استيقاظ الحاسوب',
   'Tokens these 7 days': 'الرموز خلال 7 أيام',
   'Tokens in all': 'إجمالي الرموز',
   'At the API prices': 'بأسعار الواجهة البرمجية',
@@ -1472,7 +1469,7 @@ export const ARABIC: Record<string, string> = {
   'Task finished': 'انتهت المهمة',
   Bot: 'روبوت',
   'Font size': 'حجم الخط',
-  'For the interface and the terminals.': 'للواجهة والطرفيات.',
+  'For the interface and the terminals': 'للواجهة والطرفيات',
   'Increase the font size': 'تكبير الخط',
   'Decrease the font size': 'تصغير الخط',
   'Task cards': 'بطاقات المهام',
@@ -1482,25 +1479,24 @@ export const ARABIC: Record<string, string> = {
   'Monospace font': 'خط ثابت العرض',
   'Used for code and in the terminals.': 'يُستخدم للشيفرة وفي الطرفيات.',
   'Branch or project folder': 'الفرع أو مجلد المشروع',
-  'Under the title of the task.': 'تحت عنوان المهمة.',
+  'Under the title of the task': 'تحت عنوان المهمة',
   'Agent name': 'اسم الوكيل',
-  'The agent of the task, such as Claude Code.': 'وكيل المهمة، مثل Claude Code.',
+  'The agent of the task, such as Claude Code': 'وكيل المهمة، مثل Claude Code',
   'Pull request and builds': 'طلب السحب وعمليات البناء',
-  'The number of the pull request and how its checks go.': 'رقم طلب السحب وحالة فحوصاته.',
+  'The number of the pull request and how its checks go': 'رقم طلب السحب وحالة فحوصاته',
   'Linked projects': 'المشاريع المرتبطة',
-  'When other projects work on the same branch.': 'عندما تعمل مشاريع أخرى على الفرع نفسه.',
+  'When other projects work on the same branch': 'عندما تعمل مشاريع أخرى على الفرع نفسه',
   'Prompt cache': 'ذاكرة الموجّه المؤقتة',
-  'The minutes left to write to Claude Code before its cache expires.':
-    'الدقائق المتبقية للكتابة إلى Claude Code قبل انتهاء ذاكرته المؤقتة.',
+  'The minutes left to write to Claude Code before its cache expires':
+    'الدقائق المتبقية للكتابة إلى Claude Code قبل انتهاء ذاكرته المؤقتة',
   'Running project': 'المشروع قيد التشغيل',
-  'While the project runs in the workspace of the task.':
-    'أثناء تشغيل المشروع في مساحة عمل المهمة.',
-  'How many subagents are at work.': 'عدد الوكلاء الفرعيين الذين يعملون.',
-  'How many commands the agents run in the background.':
-    'عدد الأوامر التي يشغّلها الوكلاء في الخلفية.',
+  'While the project runs in the workspace of the task': 'أثناء تشغيل المشروع في مساحة عمل المهمة',
+  'How many subagents are at work': 'عدد الوكلاء الفرعيين الذين يعملون',
+  'How many commands the agents run in the background':
+    'عدد الأوامر التي يشغّلها الوكلاء في الخلفية',
   'Agent status': 'حالة الوكيل',
-  'Working, waiting for you, finished, failed or idle.':
-    'يعمل، أو ينتظرك، أو انتهى، أو فشل، أو خامل.',
+  'Working, waiting for you, finished, failed or idle':
+    'يعمل، أو ينتظرك، أو انتهى، أو فشل، أو خامل',
   'Status of every agent': 'حالة كل وكيل',
   'With several agents open, how many are in each status. Otherwise, only the most urgent status shows.':
     'عند فتح عدة وكلاء، عددهم في كل حالة. وإلا تظهر الحالة الأكثر إلحاحًا فقط.',
@@ -1521,8 +1517,8 @@ export const ARABIC: Record<string, string> = {
   'PRs merged': 'طلبات سحب مدمجة',
   'Shown in the grid': 'المعروض في الشبكة',
   'Reading the latest activity…': 'جارٍ قراءة أحدث نشاط…',
-  'What you did each day, and every token Claude Code used on this computer.':
-    'ما أنجزته كل يوم، وكل الرموز التي استخدمها Claude Code على هذا الحاسوب.',
+  'What you did each day, and every token Claude Code used on this computer':
+    'ما أنجزته كل يوم، وكل الرموز التي استخدمها Claude Code على هذا الحاسوب',
   'Your commits in the projects of Overdrive, without lock files, and your pull requests on the connected forges. Overdrive keeps the total of each day. Sessions whose transcripts were already deleted cannot be counted.':
     'إيداعاتك في مشاريع Overdrive، دون ملفات القفل، وطلبات السحب الخاصة بك على المنصات المتصلة. يحتفظ Overdrive بمجموع كل يوم. لا يمكن احتساب الجلسات التي حُذفت نصوصها من قبل.',
   '90 days': '90 يومًا',
@@ -1543,14 +1539,14 @@ export const ARABIC: Record<string, string> = {
   'Full screen': 'ملء الشاشة',
   'Leave full screen': 'الخروج من ملء الشاشة',
   'Sonar ({count})': 'Sonar ({count})',
-  'No Sonar project found for this project: set its key in the settings.':
-    'لم يُعثر على مشروع Sonar لهذا المشروع: حدّد مفتاحه في الإعدادات.',
+  'No Sonar project found for this project: set its key in the settings':
+    'لم يُعثر على مشروع Sonar لهذا المشروع: حدّد مفتاحه في الإعدادات',
   '1 open issue': 'مشكلة واحدة مفتوحة',
   '{count} open issues': '{count} مشكلات مفتوحة',
   'Read the issues again': 'قراءة المشكلات مجددًا',
   'Open in Sonar': 'فتح في Sonar',
-  'Only the first {count} are listed.': 'تُعرض أول {count} فقط.',
-  'Start an agent in this task first.': 'ابدأ وكيلًا في هذه المهمة أولًا.',
+  'Only the first {count} are listed': 'تُعرض أول {count} فقط',
+  'Start an agent in this task first': 'ابدأ وكيلًا في هذه المهمة أولًا',
   'Send them to the agent': 'إرسالها إلى الوكيل',
   'Reading the issues…': 'جارٍ قراءة المشكلات…',
   'Sonar issues sent to the agent': 'أُرسلت مشكلات Sonar إلى الوكيل',
@@ -1559,8 +1555,8 @@ export const ARABIC: Record<string, string> = {
   'Optional, such as https://sonar.acme.com': 'اختياري، مثل https://sonar.acme.com',
   'Sonar projects': 'مشاريع Sonar',
   'Sonar project key of {project}': 'مفتاح مشروع Sonar لـ {project}',
-  'Leave a key empty to use the one sonar-project.properties, build.gradle, pom.xml or package.json names.':
-    'اترك المفتاح فارغًا لاستخدام المفتاح المحدد في sonar-project.properties أو build.gradle أو pom.xml أو package.json.',
+  'Leave a key empty to use the one sonar-project.properties, build.gradle, pom.xml or package.json names':
+    'اترك المفتاح فارغًا لاستخدام المفتاح المحدد في sonar-project.properties أو build.gradle أو pom.xml أو package.json',
   'Chosen project': 'المشروع المختار',
   'Found in the build files': 'عُثر عليه في ملفات البناء',
   'No Sonar project found': 'لم يُعثر على مشروع Sonar',
@@ -1583,7 +1579,7 @@ export const ARABIC: Record<string, string> = {
   Reload: 'إعادة التحميل',
   'Keep mine': 'الاحتفاظ بنسختي',
   'Close without saving?': 'الإغلاق دون حفظ؟',
-  'Your changes to this file will be lost.': 'ستفقد تغييراتك على هذا الملف.',
+  'Your changes to this file will be lost': 'ستفقد تغييراتك على هذا الملف',
   Search: 'بحث',
   'Find a file by its name': 'البحث عن ملف باسمه',
   'Search in the workspace': 'البحث في مساحة العمل',
@@ -1599,12 +1595,12 @@ export const ARABIC: Record<string, string> = {
   'Nothing in the workspace contains this text. Check the case and regular expression options.':
     'لا يحتوي أي ملف في مساحة العمل على هذا النص. تحقق من خياري حالة الأحرف والتعبير النمطي.',
   'Jump back in': 'العودة إلى العمل',
-  'After six hours away, offers the latest tasks to resume.':
-    'بعد ست ساعات من الغياب، يعرض آخر المهام لاستئنافها.',
-  'Pick up where you left off.': 'تابع من حيث توقفت.',
+  'After six hours away, offers the latest tasks to resume':
+    'بعد ست ساعات من الغياب، يعرض آخر المهام لاستئنافها',
+  'Pick up where you left off': 'تابع من حيث توقفت',
   'Resume selected': 'استئناف المحدد',
-  'Merged more than a day ago: this worktree can be deleted.':
-    'دُمج منذ أكثر من يوم: يمكن حذف مساحة العمل هذه.',
+  'Merged more than a day ago: this worktree can be deleted':
+    'دُمج منذ أكثر من يوم: يمكن حذف مساحة العمل هذه',
   'Stale worktrees': 'مساحات العمل القديمة',
   'Their pull request was merged more than a day ago. Delete them?':
     'دُمج طلب السحب الخاص بها منذ أكثر من يوم. هل تريد حذفها؟',
@@ -1620,7 +1616,7 @@ export const ARABIC: Record<string, string> = {
   'Offers to delete the local and remote branches without a recent commit. Main, master, develop and the base branch are never offered.':
     'يعرض حذف الفروع المحلية والبعيدة التي لا تحتوي على إيداع حديث. لا تُعرض أبدًا main وmaster وdevelop والفرع الأساسي.',
   'Without a commit for': 'دون إيداع منذ',
-  'Days since the last commit of the branch.': 'المدة منذ آخر إيداع في الفرع.',
+  'Days since the last commit of the branch': 'المدة منذ آخر إيداع في الفرع',
   '2 weeks': 'أسبوعان',
   '1 month': 'شهر',
   '2 months': 'شهران',
@@ -1635,8 +1631,8 @@ export const ARABIC: Record<string, string> = {
   'Deleted on {remote} for everyone': 'يُحذف من {remote} للجميع',
   '{count} branches deleted': 'حُذفت {count} فروع',
   'Delete the stale branches': 'حذف الفروع القديمة',
-  'Open a terminal, start an agent or run the project in this workspace.':
-    'افتح طرفية أو ابدأ وكيلًا أو شغّل المشروع في مساحة العمل هذه.',
+  'Open a terminal, start an agent or run the project in this workspace':
+    'افتح طرفية أو ابدأ وكيلًا أو شغّل المشروع في مساحة العمل هذه',
   '{agent} {version} is available': '{agent} {version} متاح',
   'Update {agent}': 'تحديث {agent}',
   Versions: 'الإصدارات',

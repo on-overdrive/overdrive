@@ -44,7 +44,7 @@ const LARGE_CONVERSATION_SIZES: SegmentOption<string>[] = [
         <span class="row-text">
           <span class="row-label">{{ 'Large conversation' | t }}</span>
           <span class="row-hint">{{
-            'Every message of a large conversation reads its whole context again.' | t
+            'Every message of a large conversation reads its whole context again' | t
           }}</span>
         </span>
         <app-segmented-control
@@ -57,7 +57,7 @@ const LARGE_CONVERSATION_SIZES: SegmentOption<string>[] = [
         <div class="row">
           <span class="row-text">
             <span class="row-label">{{ 'Large from' | t }}</span>
-            <span class="row-hint">{{ 'Tokens in the context of the conversation.' | t }}</span>
+            <span class="row-hint">{{ 'Tokens in the context of the conversation' | t }}</span>
           </span>
           <app-segmented-control
             [options]="sizes"
@@ -70,7 +70,7 @@ const LARGE_CONVERSATION_SIZES: SegmentOption<string>[] = [
         <span class="row-text">
           <span class="row-label">{{ 'Summary in the new session' | t }}</span>
           <span class="row-hint">{{
-            'A new session started instead of a resume reads the end of the previous conversation, taken from its transcript without asking any model.'
+            'A new session started instead of a resume reads the end of the previous conversation, taken from its transcript without asking any model'
               | t
           }}</span>
         </span>

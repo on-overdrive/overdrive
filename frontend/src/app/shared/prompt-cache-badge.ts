@@ -52,7 +52,7 @@ export function cacheStage(millisecondsLeft: number, lifetimeMinutes: number): C
       display: inline-flex;
       align-items: center;
       gap: 2px;
-      padding: 0 5px;
+      padding: 0 4px;
       border-radius: 999px;
       background: color-mix(in srgb, var(--stage-color) 14%, transparent);
       color: var(--stage-color);

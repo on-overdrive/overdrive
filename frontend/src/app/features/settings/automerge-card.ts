@@ -26,7 +26,7 @@ const METHOD_CHOICES: { value: string; label: string }[] = [
         <span class="row-text">
           <span class="row-label">{{ 'Automatic merge' | t }}</span>
           <span class="row-hint">{{
-            'Turned on from the review card of a task: Overdrive merges the pull request once it meets these rules.'
+            'Turned on from the review card of a task: Overdrive merges the pull request once it meets these rules'
               | t
           }}</span>
         </span>
@@ -35,7 +35,7 @@ const METHOD_CHOICES: { value: string; label: string }[] = [
         <span class="row-text">
           <span class="row-label">{{ 'Approvals required' | t }}</span>
           <span class="row-hint">{{
-            'Reviewers who approved the latest commit, the author left out.' | t
+            'Reviewers who approved the latest commit, the author left out' | t
           }}</span>
         </span>
         <app-select-menu
@@ -49,7 +49,7 @@ const METHOD_CHOICES: { value: string; label: string }[] = [
         <span class="row-text">
           <span class="row-label">{{ 'Wait for passing checks' | t }}</span>
           <span class="row-hint">{{
-            'Every check of the latest commit passed: none failing, none running.' | t
+            'Every check of the latest commit passed: none failing, none running' | t
           }}</span>
         </span>
         <input
@@ -63,7 +63,7 @@ const METHOD_CHOICES: { value: string; label: string }[] = [
         <label class="row">
           <span class="row-text">
             <span class="row-label">{{ 'Merge without any check' | t }}</span>
-            <span class="row-hint">{{ 'A repository without a pipeline still merges.' | t }}</span>
+            <span class="row-hint">{{ 'A repository without a pipeline still merges' | t }}</span>
           </span>
           <input
             type="checkbox"
@@ -76,7 +76,7 @@ const METHOD_CHOICES: { value: string; label: string }[] = [
       <label class="row">
         <span class="row-text">
           <span class="row-label">{{ 'Wait while changes are requested' | t }}</span>
-          <span class="row-hint">{{ 'A reviewer asking for changes holds the merge.' | t }}</span>
+          <span class="row-hint">{{ 'A reviewer asking for changes holds the merge' | t }}</span>
         </span>
         <input
           type="checkbox"

@@ -390,7 +390,7 @@ func (notifier *Notifier) announceMerge(change domain.AutomergeChangedEvent) {
 	if !ok {
 		return
 	}
-	const body = "The pull request was merged automatically."
+	const body = "The pull request was merged automatically"
 	notifier.record(Entry{Kind: EntryKindMerged, Title: change.Title, Body: body, TaskID: change.TaskID, Read: lookingAtIt})
 	if native == nil {
 		return
@@ -476,11 +476,11 @@ func entryKindOf(status domain.TaskStatus) string {
 func messageFor(status domain.TaskStatus) string {
 	switch status {
 	case domain.TaskStatusWaitingForInput:
-		return "The agent is waiting for you."
+		return "The agent is waiting for you"
 	case domain.TaskStatusCompleted:
-		return "The agent finished its turn."
+		return "The agent finished its turn"
 	case domain.TaskStatusFailed:
-		return "The agent stopped with an error."
+		return "The agent stopped with an error"
 	default:
 		return ""
 	}

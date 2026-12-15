@@ -41,7 +41,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
           (permissionsChanged)="setPermissions(plugin, $event)"
         />
       } @empty {
-        <p class="muted">{{ 'No plugin installed.' | t }}</p>
+        <p class="muted">{{ 'No plugin installed' | t }}</p>
       }
     </div>
     <p class="field-hint">
@@ -81,7 +81,7 @@ export class PluginList {
 
   protected async installed(plugins: Description[]): Promise<void> {
     await this.show(Promise.resolve(plugins));
-    this.toasts.show('Plugin installed.');
+    this.toasts.show('Plugin installed');
   }
 
   protected async setEnabled(plugin: Description, enabled: boolean): Promise<void> {
@@ -112,7 +112,7 @@ export class PluginList {
   protected async uninstall(plugin: Description): Promise<void> {
     const confirmed = await this.confirmation.ask({
       title: this.i18n.t('Uninstall {name}?', { name: plugin.name }),
-      message: this.i18n.t('This deletes {folder}.', { folder: plugin.directory }),
+      message: this.i18n.t('This deletes {folder}', { folder: plugin.directory }),
       confirmLabel: 'Uninstall',
       tone: 'danger',
     });

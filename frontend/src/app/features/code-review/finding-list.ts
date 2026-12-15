@@ -43,7 +43,7 @@ import { SEVERITY_ICONS, SEVERITY_LABELS, countBySeverity, sortFindings } from '
         (adopted)="adopted.emit(finding)"
       />
     } @empty {
-      <p class="hint">{{ 'Nothing stood out.' | t }}</p>
+      <p class="hint">{{ 'Nothing stood out' | t }}</p>
     }
   `,
   styles: `

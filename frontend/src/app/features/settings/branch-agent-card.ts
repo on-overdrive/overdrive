@@ -13,7 +13,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
         <span class="row-text">
           <span class="row-label">{{ 'Start an agent from the branch of a project' | t }}</span>
           <span class="row-hint">{{
-            'Clicking the branch in the sidebar opens an agent when none runs there, instead of a terminal.'
+            'Clicking the branch in the sidebar opens an agent when none runs there, instead of a terminal'
               | t
           }}</span>
         </span>

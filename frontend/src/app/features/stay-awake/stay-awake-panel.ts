@@ -15,7 +15,7 @@ import { StayAwakeStore } from './stay-awake-store';
     <section class="panel" role="dialog" [attr.aria-label]="'Stay awake' | t">
       <header>{{ 'Stay awake' | t }}</header>
       @if (!state().supported) {
-        <p class="summary">{{ 'This system cannot keep the computer awake.' | t }}</p>
+        <p class="summary">{{ 'This system cannot keep the computer awake' | t }}</p>
       } @else {
         <p class="summary" [class.countdown]="state().sleepsAt > 0">
           {{ summary() | t: { count: state().workingAgents, time: countdown() } }}
@@ -24,7 +24,7 @@ import { StayAwakeStore } from './stay-awake-store';
           <span class="text">
             <span class="title">{{ 'Keep the computer awake' | t }}</span>
             <span class="details">{{
-              'The screen can turn off and lock; closing the lid of a laptop still puts it to sleep.'
+              'The screen can turn off and lock; closing the lid of a laptop still puts it to sleep'
                 | t
             }}</span>
           </span>
@@ -38,7 +38,7 @@ import { StayAwakeStore } from './stay-awake-store';
         <label class="row">
           <span class="text">
             <span class="title">{{ 'Sleep once every agent is done' | t }}</span>
-            <span class="details">{{ 'After two minutes without an agent at work.' | t }}</span>
+            <span class="details">{{ 'After two minutes without an agent at work' | t }}</span>
           </span>
           <input
             type="checkbox"
@@ -51,7 +51,7 @@ import { StayAwakeStore } from './stay-awake-store';
           <span class="text">
             <span class="title">{{ 'Low power' | t }}</span>
             <span class="details">{{
-              'Turns the screen off and locks the computer as it stays awake, and calms the interface.'
+              'Turns the screen off and locks the computer as it stays awake, and calms the interface'
                 | t
             }}</span>
           </span>
@@ -131,15 +131,15 @@ export class StayAwakePanel {
   protected readonly summary = computed(() => {
     const state = this.state();
     if (!state.active) {
-      return 'The computer sleeps as usual.';
+      return 'The computer sleeps as usual';
     }
     if (state.sleepsAt > 0) {
-      return 'Every agent is done: the computer sleeps in {time}.';
+      return 'Every agent is done: the computer sleeps in {time}';
     }
     if (state.workingAgents === 0) {
-      return 'Awake, no agent at work.';
+      return 'Awake, no agent at work';
     }
-    return state.workingAgents === 1 ? 'Awake, 1 agent at work.' : 'Awake, {count} agents at work.';
+    return state.workingAgents === 1 ? 'Awake, 1 agent at work' : 'Awake, {count} agents at work';
   });
 
   protected change(change: Partial<Options>): void {

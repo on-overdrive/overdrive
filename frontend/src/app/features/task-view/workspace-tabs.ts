@@ -147,7 +147,7 @@ export class WorkspaceTabs {
       !this.fileEditor.isDirty(taskId, filePath) ||
       (await this.confirmations.ask({
         title: this.i18n.t('Close without saving?'),
-        message: this.i18n.t('Your changes to this file will be lost.'),
+        message: this.i18n.t('Your changes to this file will be lost'),
         confirmLabel: 'Close',
         tone: 'danger',
       }));

@@ -18,7 +18,7 @@ import { SonarIssuesStore } from './sonar-issues-store';
     @if (sonar.issues(); as issues) {
       @if (issues.projectKey === '') {
         <p class="hint">
-          {{ 'No Sonar project found for this project: set its key in the settings.' | t }}
+          {{ 'No Sonar project found for this project: set its key in the settings' | t }}
         </p>
       } @else {
         <div class="heading">
@@ -46,7 +46,7 @@ import { SonarIssuesStore } from './sonar-issues-store';
         </div>
         @if (sonar.count() > sonar.listed()) {
           <p class="hint">
-            {{ 'Only the first {count} are listed.' | t: { count: sonar.listed() } }}
+            {{ 'Only the first {count} are listed' | t: { count: sonar.listed() } }}
           </p>
         }
         @if (sonar.listed() > 0) {
@@ -54,7 +54,7 @@ import { SonarIssuesStore } from './sonar-issues-store';
             type="button"
             class="button small"
             [disabled]="!canSend() || sonar.sending()"
-            [title]="canSend() ? '' : ('Start an agent in this task first.' | t)"
+            [title]="canSend() ? '' : ('Start an agent in this task first' | t)"
             (click)="sonar.send()"
           >
             <app-icon name="agent" [size]="13" />

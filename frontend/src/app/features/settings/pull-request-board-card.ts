@@ -20,7 +20,7 @@ const INTERVAL_CHOICES = [0, 1, 3, 5, 10, 15, 30, 60];
         <span class="row-text">
           <span class="row-label">{{ 'Pull request board' | t }}</span>
           <span class="row-hint">{{
-            'The pull requests you wrote and the ones you review, from the title bar.' | t
+            'The pull requests you wrote and the ones you review, from the title bar' | t
           }}</span>
         </span>
         <input
@@ -34,7 +34,7 @@ const INTERVAL_CHOICES = [0, 1, 3, 5, 10, 15, 30, 60];
         <span class="row-text">
           <span class="row-label">{{ 'Check the pull requests' | t }}</span>
           <span class="row-hint">{{
-            'Overdrive reads your GitHub, GitLab and Gitea pull requests in the background, even when the window is not in front.'
+            'Overdrive reads your GitHub, GitLab and Gitea pull requests in the background, even when the window is not in front'
               | t
           }}</span>
         </span>
@@ -50,7 +50,7 @@ const INTERVAL_CHOICES = [0, 1, 3, 5, 10, 15, 30, 60];
         <span class="row-text">
           <span class="row-label">{{ 'Pull request notifications' | t }}</span>
           <span class="row-hint">{{
-            'A review requested, new feedback, commits after your review, checks failing or passing, or conflicts.'
+            'A review requested, new feedback, commits after your review, checks failing or passing, or conflicts'
               | t
           }}</span>
         </span>

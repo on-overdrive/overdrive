@@ -43,10 +43,10 @@ const DownloadProgressEvent = "dictation:download-progress"
 // catalog lists the models offered, from the fastest to the most accurate.
 // They all understand many languages.
 var catalog = []Model{
-	{Identifier: "tiny", Label: "Tiny", Description: "Fastest, rough on accents and jargon.", Size: 77_691_713},
-	{Identifier: "base", Label: "Base", Description: "Fast and good for clear speech.", Size: 147_951_465},
-	{Identifier: "small", Label: "Small", Description: "Slower, much more accurate.", Size: 487_601_967},
-	{Identifier: "large-v3-turbo-q5_0", Label: "Large turbo", Description: "The most accurate; wants a recent computer.", Size: 574_041_195},
+	{Identifier: "tiny", Label: "Tiny", Description: "Fastest, rough on accents and jargon", Size: 77_691_713},
+	{Identifier: "base", Label: "Base", Description: "Fast and good for clear speech", Size: 147_951_465},
+	{Identifier: "small", Label: "Small", Description: "Slower, much more accurate", Size: 487_601_967},
+	{Identifier: "large-v3-turbo-q5_0", Label: "Large turbo", Description: "The most accurate; wants a recent computer", Size: 574_041_195},
 }
 
 // executableNames are the names whisper.cpp's program goes by, the current

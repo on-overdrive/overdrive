@@ -77,7 +77,7 @@ const LOOKS: Record<string, ActivityLook> = {
           <span class="when">{{ when(activity) }}</span>
         </li>
       } @empty {
-        <li class="empty">{{ 'What the bot does in Overdrive shows here.' | t }}</li>
+        <li class="empty">{{ 'What the bot does in Overdrive shows here' | t }}</li>
       }
     </ol>
   `,

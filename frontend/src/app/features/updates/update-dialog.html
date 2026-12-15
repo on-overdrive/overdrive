@@ -3,22 +3,22 @@
   <app-dialog-frame [title]="title()" [width]="540" (closed)="updates.closeDialog()">
     @switch (phase) {
       @case ('checking') {
-        <p class="muted">{{ 'You are running {version}.' | t: { version: currentLabel() } }}</p>
+        <p class="muted">{{ 'You are running {version}' | t: { version: currentLabel() } }}</p>
       }
       @case ('up-to-date') {
         <p class="muted">
-          {{ '{version} is the latest version.' | t: { version: currentLabel() } }}
+          {{ '{version} is the latest version' | t: { version: currentLabel() } }}
         </p>
       }
       @case ('available') {
         <p class="muted">{{ details() }}</p>
       }
       @case ('downloading') {
-        <p class="muted">{{ 'Your agents keep working during the download.' | t }}</p>
+        <p class="muted">{{ 'Your agents keep working during the download' | t }}</p>
       }
       @case ('ready') {
         <p class="muted">
-          {{ 'The update applies at the next launch, or when you restart.' | t }}
+          {{ 'The update applies at the next launch, or when you restart' | t }}
         </p>
       }
       @case ('check-failed') {
@@ -49,7 +49,7 @@
     @if (phase === 'available' && updates.installBlocker(); as blocker) {
       <p class="notice">
         <app-icon name="warning" [size]="14" />
-        <span>{{ blocker }}. {{ 'Download it from the release page to install it.' | t }}</span>
+        <span>{{ blocker }}. {{ 'Download it from the release page to install it' | t }}</span>
       </p>
     }
 
@@ -58,8 +58,8 @@
         <app-icon name="warning" [size]="14" />
         <span>{{
           (blockers().sessions === 1
-            ? '1 session is running: overdrive restarts once it ends.'
-            : '{count} sessions are running: overdrive restarts once they end.'
+            ? '1 session is running: overdrive restarts once it ends'
+            : '{count} sessions are running: overdrive restarts once they end'
           ) | t: { count: blockers().sessions }
         }}</span>
       </p>
@@ -68,13 +68,13 @@
         <app-icon name="warning" [size]="14" />
         <span>{{
           (blockers().creating === 1
-            ? '1 task is being created: overdrive restarts once it is ready.'
-            : '{count} tasks are being created: overdrive restarts once they are ready.'
+            ? '1 task is being created: overdrive restarts once it is ready'
+            : '{count} tasks are being created: overdrive restarts once they are ready'
           ) | t: { count: blockers().creating }
         }}</span>
       </p>
     } @else if (phase === 'ready' && updates.sessionsSurvive()) {
-      <p class="muted">{{ 'Your terminals and agents keep running through the restart.' | t }}</p>
+      <p class="muted">{{ 'Your terminals and agents keep running through the restart' | t }}</p>
     }
 
     @if (

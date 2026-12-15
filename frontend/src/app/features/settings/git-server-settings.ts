@@ -51,7 +51,7 @@ const GITEA_FIELDS: ConnectionFields = {
     { name: 'issue', access: 'Read' },
     { name: 'repository', access: 'Read and write' },
   ],
-  tokenAdvice: 'To reach private repositories, choose “All” rather than “Public only”.',
+  tokenAdvice: 'To reach private repositories, choose “All” rather than “Public only”',
 };
 
 /** A server hosting repositories. */

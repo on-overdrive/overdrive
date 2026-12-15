@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- A quieter interface: section labels are in sentence case instead of
+  spaced capitals, no text is heavier than semibold, spacing follows a 4px
+  grid, and short hints and messages end without a period.
+
 ## [0.23.0] - 2026-12-16
 
 ### Added

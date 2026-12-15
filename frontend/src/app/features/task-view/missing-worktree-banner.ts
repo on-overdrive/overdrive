@@ -17,7 +17,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
   template: `
     @if (missing()) {
       <span class="message">
-        {{ 'The worktree of this task is gone: another tool may have removed it.' | t }}
+        {{ 'The worktree of this task is gone: another tool may have removed it' | t }}
       </span>
       <button type="button" class="button primary" [disabled]="restoring()" (click)="restore()">
         {{ (restoring() ? 'Recreating…' : 'Recreate the worktree') | t }}

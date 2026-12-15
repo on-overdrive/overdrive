@@ -159,12 +159,12 @@ const TAB_WIDTH = 125;
       right: -3px;
       min-width: 14px;
       height: 14px;
-      padding: 0 3px;
+      padding: 0 4px;
       border-radius: 999px;
       background: var(--color-accent);
       color: var(--color-on-accent);
       font-size: 9px;
-      font-weight: 700;
+      font-weight: 600;
       line-height: 14px;
       text-align: center;
     }

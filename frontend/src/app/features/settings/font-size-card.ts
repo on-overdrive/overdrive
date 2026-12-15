@@ -12,7 +12,7 @@ import { IconButton } from '@shared/icon-button';
       <div class="row">
         <span class="row-text">
           <span class="row-label">{{ 'Font size' | t }}</span>
-          <span class="row-hint">{{ 'For the interface and the terminals.' | t }}</span>
+          <span class="row-hint">{{ 'For the interface and the terminals' | t }}</span>
         </span>
         <span class="control">
           @if (!fontSize.isDefault()) {

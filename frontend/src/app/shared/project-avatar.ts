@@ -20,8 +20,7 @@ import { defaultAvatarColor, defaultAvatarLetter, readableTextColor } from './av
       align-items: center;
       justify-content: center;
       border-radius: 28%;
-      font-weight: 700;
-      letter-spacing: -0.02em;
+      font-weight: 600;
       line-height: 1;
       box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
       user-select: none;
