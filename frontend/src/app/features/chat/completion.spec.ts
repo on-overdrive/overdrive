@@ -93,20 +93,20 @@ describe('paths', () => {
 
 describe('opensInTerminal', () => {
   const commands: Command[] = [
-    { name: 'resume', description: '', source: 'builtin', argument: '', interactive: true },
+    { name: 'config', description: '', source: 'builtin', argument: '', interactive: true },
     { name: 'model', description: '', source: 'builtin', argument: 'model', interactive: true },
     { name: 'compact', description: '', source: 'builtin', argument: '' },
   ];
 
   it('sends an interactive command without argument to the terminal', () => {
-    expect(opensInTerminal('/resume', commands)).toBe(true);
+    expect(opensInTerminal('/config', commands)).toBe(true);
     expect(opensInTerminal(' /model ', commands)).toBe(true);
   });
 
   it('leaves a command with an argument, another command and a message in the chat', () => {
     expect(opensInTerminal('/model opus', commands)).toBe(false);
     expect(opensInTerminal('/compact', commands)).toBe(false);
-    expect(opensInTerminal('resume', commands)).toBe(false);
+    expect(opensInTerminal('config', commands)).toBe(false);
   });
 });
 

@@ -37,6 +37,9 @@ import { ChatBackgroundShells } from './chat-background-shells';
 import { BackgroundShellsStore } from '@core/workspace/background-shells-store';
 import { CompactionStore, isCompactCommand } from './compaction-store';
 import { SEND_NOW_PROVIDER } from './send-now-shortcut';
+import { ChatPicker, type PickerOption } from './chat-picker';
+import { I18nStore } from '@shared/i18n/i18n-store';
+import { timeSince } from '@shared/time-since';
 import { pendingAsMessage, remainingPending, type PendingMessage } from './pending-messages';
 
 /** How often the transcript is checked while the agent works, and while it rests. */
@@ -50,6 +53,25 @@ const FOLLOW_MARGIN_PIXELS = 80;
 const PENDING_LIFETIME_MILLISECONDS = 30_000;
 /** How long the chat shows the agent at work after a message, before its status says so. */
 const EXPECTED_WORK_MILLISECONDS = 10_000;
+
+/** The agent whose /resume and /rewind the chat shows as pickers rather than in its terminal. */
+const PICKER_PROVIDER = 'claude-code';
+
+/** A choice the chat waits on, with what to do once made. */
+interface Picker {
+  title: string;
+  emptyText: string;
+  options: PickerOption[];
+  choose: (index: number) => void;
+}
+
+/** The words of a message, without its images and tools. */
+function textOf(message: Message): string {
+  return (message.parts ?? [])
+    .filter((part) => part.kind === 'text')
+    .map((part) => part.text)
+    .join('\n');
+}
 
 /** Tells whether a message holds words, rather than only tools and reasoning. */
 function saysSomething(message: Message): boolean {
@@ -87,6 +109,7 @@ function compactionEnded(previous: readonly Message[], messages: readonly Messag
     ChatRequest,
     ChatSubagents,
     ChatBackgroundShells,
+    ChatPicker,
   ],
   template: `
     <div class="messages" #list (scroll)="trackScroll()">
@@ -126,7 +149,17 @@ function compactionEnded(previous: readonly Message[], messages: readonly Messag
         </p>
       }
     </div>
-    @if (requests().length > 0) {
+    @if (picker(); as shown) {
+      <div class="requests">
+        <app-chat-picker
+          [title]="shown.title"
+          [emptyText]="shown.emptyText"
+          [options]="shown.options"
+          (chosen)="shown.choose($event)"
+          (cancelled)="picker.set(undefined)"
+        />
+      </div>
+    } @else if (requests().length > 0) {
       <div class="requests">
         @for (request of requests(); track request.id) {
           <app-chat-request
@@ -348,6 +381,9 @@ export class ChatView {
   private pendingCount = 0;
   /** The questions and permission requests the agent waits on. */
   protected readonly requests = signal<AgentRequest[]>([]);
+  /** The choice that /resume or /rewind opened, in place of the agent's menu. */
+  protected readonly picker = signal<Picker | undefined>(undefined);
+  private readonly i18n = inject(I18nStore);
   protected readonly truncated = signal(false);
   protected readonly loaded = signal(false);
   protected readonly failure = signal('');
@@ -393,6 +429,7 @@ export class ChatView {
         this.revision = '';
         this.following = true;
         this.pending.set([]);
+        this.picker.set(undefined);
         this.stopExpectingWork();
         void this.poll();
       });
@@ -463,6 +500,9 @@ export class ChatView {
    * transcript replaces it once the agent wrote it there.
    */
   protected async send(text: string, now = false): Promise<void> {
+    if (this.openPicker(text)) {
+      return;
+    }
     this.following = true;
     const terminalId = this.terminalId();
     const entry: PendingMessage = {
@@ -495,6 +535,101 @@ export class ChatView {
         }
         this.composer().restore(text);
       }
+      this.toasts.showFailure(error);
+    }
+  }
+
+  /** Opens the picker of /resume or /rewind sent alone, and tells whether it did. */
+  private openPicker(text: string): boolean {
+    if (!this.running() || this.provider() !== PICKER_PROVIDER) {
+      return false;
+    }
+    if (text === '/resume') {
+      void this.pickConversation();
+    } else if (text === '/rewind') {
+      this.pickMessage();
+    }
+    return text === '/resume' || text === '/rewind';
+  }
+
+  private async pickConversation(): Promise<void> {
+    try {
+      const conversations =
+        (await ConversationsService.PastConversations(this.taskId(), this.terminalId())) ?? [];
+      const language = this.i18n.language();
+      this.picker.set({
+        title: 'Resume a conversation',
+        emptyText: 'No other conversation to resume.',
+        options: conversations.map((conversation) => ({
+          label: conversation.firstMessage || this.i18n.t('No message'),
+          detail: timeSince(conversation.updatedAt, language),
+        })),
+        choose: (index) => void this.resumeConversation(conversations[index].sessionIdentifier),
+      });
+    } catch (error) {
+      this.toasts.showFailure(error);
+    }
+  }
+
+  private async resumeConversation(sessionIdentifier: string): Promise<void> {
+    this.picker.set(undefined);
+    try {
+      await ConversationsService.Send(
+        this.taskId(),
+        this.terminalId(),
+        `/resume ${sessionIdentifier}`,
+      );
+      this.schedule(0);
+    } catch (error) {
+      this.toasts.showFailure(error);
+    }
+  }
+
+  /** Offers the user's messages, the latest first, to go back to before one. */
+  private pickMessage(): void {
+    const sent = this.messages()
+      .filter((message) => message.role === 'user')
+      .reverse();
+    const language = this.i18n.language();
+    this.picker.set({
+      title: 'Go back to before a message',
+      emptyText: 'No message to go back to.',
+      options: sent.map((message) => ({
+        label: textOf(message),
+        detail: message.time ? timeSince(message.time, language) : undefined,
+      })),
+      choose: (index) => this.pickRestore(index + 1, textOf(sent[index])),
+    });
+  }
+
+  private pickRestore(messagesBack: number, text: string): void {
+    this.picker.set({
+      title: 'What goes back?',
+      emptyText: '',
+      options: [
+        { label: this.i18n.t('The conversation') },
+        {
+          label: this.i18n.t('The code and the conversation'),
+          detail: this.i18n.t('The files the agent changed since go back too.'),
+        },
+      ],
+      choose: (index) => void this.rewind(messagesBack, index === 1, text),
+    });
+  }
+
+  /** Goes back to before a message, which returns to the field to be sent again. */
+  private async rewind(messagesBack: number, restoreCode: boolean, text: string): Promise<void> {
+    this.picker.set(undefined);
+    try {
+      await ConversationsService.Rewind(
+        this.taskId(),
+        this.terminalId(),
+        messagesBack,
+        restoreCode,
+      );
+      this.composer().restore(text);
+      this.schedule(0);
+    } catch (error) {
       this.toasts.showFailure(error);
     }
   }

@@ -58,6 +58,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   shows faintly after the cursor until something is typed. The skills and
   commands of the enabled Claude Code plugins are listed too, as
   superpowers:brainstorming.
+- In the chat of Claude Code, /resume and /rewind open their choice in the chat
+  instead of the terminal. /resume lists the other conversations of the
+  worktree with their first message; /rewind lists your messages, then asks
+  whether the code goes back with the conversation, and puts the message back
+  in the field.
 
 ### Changed
 

@@ -33,7 +33,8 @@ type Command struct {
 	Argument string `json:"argument"`
 	// Interactive tells that the command, sent without an argument, opens a
 	// screen of the agent in its terminal, such as a picker, rather than
-	// writing an answer in the conversation.
+	// writing an answer in the conversation. The chat shows the pickers of
+	// /resume and /rewind itself, so they are not.
 	Interactive bool `json:"interactive,omitempty"`
 }
 
@@ -375,9 +376,9 @@ var builtinCommands = map[string][]Command{
 		{Name: "model", Description: "Switch the model", Source: "builtin", Interactive: true, Argument: "model"},
 		{Name: "permissions", Description: "Manage the permissions", Source: "builtin", Interactive: true},
 		{Name: "plugin", Description: "Manage plugins", Source: "builtin", Interactive: true},
-		{Name: "resume", Description: "Resume another conversation", Source: "builtin", Interactive: true},
+		{Name: "resume", Description: "Resume another conversation", Source: "builtin"},
 		{Name: "review", Description: "Review a pull request", Source: "builtin"},
-		{Name: "rewind", Description: "Go back to an earlier point", Source: "builtin", Interactive: true},
+		{Name: "rewind", Description: "Go back to an earlier point", Source: "builtin"},
 		{Name: "security-review", Description: "Review the pending changes for security", Source: "builtin"},
 		{Name: "status", Description: "Show the version, model and account", Source: "builtin", Interactive: true},
 		{Name: "usage", Description: "Show the plan usage", Source: "builtin", Interactive: true},

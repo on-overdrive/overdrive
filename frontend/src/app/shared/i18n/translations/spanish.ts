@@ -1108,6 +1108,16 @@ export const SPANISH: Record<string, string> = {
   'The agent is working…': 'El agente está trabajando…',
   'The agent is asking you something in its terminal.':
     'El agente te pregunta algo en su terminal.',
+  'Resume a conversation': 'Reanudar una conversación',
+  'No other conversation to resume.': 'No hay otra conversación que reanudar.',
+  'No message': 'Sin mensaje',
+  'Go back to before a message': 'Volver a antes de un mensaje',
+  'No message to go back to.': 'No hay ningún mensaje al que volver.',
+  'What goes back?': '¿Qué se restaura?',
+  'The conversation': 'La conversación',
+  'The code and the conversation': 'El código y la conversación',
+  'The files the agent changed since go back too.':
+    'Los archivos que el agente cambió desde entonces también vuelven atrás.',
   'Answer in the terminal': 'Responder en el terminal',
   Terminal: 'Terminal',
   Chat: 'Chat',

@@ -35,7 +35,7 @@ export interface Command {
 
     /**
      * Source tells where the command comes from: "builtin", "project",
-     * "personal", or "skill".
+     * "personal", "plugin", or "skill".
      */
     "source": string;
 
@@ -47,7 +47,8 @@ export interface Command {
     /**
      * Interactive tells that the command, sent without an argument, opens a
      * screen of the agent in its terminal, such as a picker, rather than
-     * writing an answer in the conversation.
+     * writing an answer in the conversation. The chat shows the pickers of
+     * /resume and /rewind itself, so they are not.
      */
     "interactive"?: boolean;
 }
@@ -98,6 +99,15 @@ export interface Part {
      * the conversation does not carry the image itself.
      */
     "image"?: string;
+}
+
+/**
+ * PastConversation is a conversation of the agent that /resume can go back to.
+ */
+export interface PastConversation {
+    "sessionIdentifier": string;
+    "firstMessage": string;
+    "updatedAt": string;
 }
 
 /**

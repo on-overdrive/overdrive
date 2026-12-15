@@ -19,13 +19,6 @@ type guidedTranscript struct{ path string }
 
 func (locator guidedTranscript) Transcript(string, string) string { return locator.path }
 
-type typedText struct{ written []string }
-
-func (terminal *typedText) Write(_ string, data string) error {
-	terminal.written = append(terminal.written, data)
-	return nil
-}
-
 const (
 	claudeAsked       = `{"type":"user","uuid":"u1","message":{"role":"user","content":"Fix it"}}` + "\n"
 	claudeToolStarted = claudeAsked + `{"type":"assistant","uuid":"a1","message":{"id":"m1","role":"assistant","content":[{"type":"tool_use","id":"t1","name":"Bash","input":{"command":"rm -rf dist"}}]}}` + "\n"
@@ -72,11 +65,11 @@ func TestGuideNeverTypesOverARequest(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			terminal := &typedText{}
+			terminal := &recordingTerminal{}
 			service := NewService(guidedSession{testCase.provider}, guidedTranscript{path}, terminal, nil, nil)
 			err := Guide(service, testCase.agent, "Keep the route", false)
-			if (err == nil) != testCase.typed || (len(terminal.written) > 0) != testCase.typed {
-				t.Fatalf("error = %v, typed %q", err, terminal.written)
+			if (err == nil) != testCase.typed || (len(terminal.writes) > 0) != testCase.typed {
+				t.Fatalf("error = %v, typed %q", err, terminal.writes)
 			}
 		})
 	}
@@ -87,19 +80,19 @@ func TestGuideCannotLeaveThePaste(t *testing.T) {
 	if err := os.WriteFile(path, []byte(claudeAnswered), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	terminal := &typedText{}
+	terminal := &recordingTerminal{}
 	service := NewService(guidedSession{"claude-code"}, guidedTranscript{path}, terminal, nil, nil)
 	agent := GuidedAgent{TaskID: "task", TerminalID: domain.AgentTerminalID("task"), Running: true, ReportsRequests: true}
 	if err := Guide(service, agent, "one\n\x1b[201~\r\x03two", false); err != nil {
 		t.Fatal(err)
 	}
-	if typed := terminal.written[0]; typed != pasteStart+"one\n[201~two"+pasteEnd {
+	if typed := terminal.writes[0]; typed != pasteStart+"one\n[201~two"+pasteEnd {
 		t.Fatalf("typed %q", typed)
 	}
 }
 
 func TestInterruptOnlyStopsATurn(t *testing.T) {
-	terminal := &typedText{}
+	terminal := &recordingTerminal{}
 	service := NewService(guidedSession{"claude-code"}, guidedTranscript{}, terminal, nil, nil)
 	agent := GuidedAgent{TaskID: "task", TerminalID: domain.AgentTerminalID("task"), Running: true}
 	if InterruptGuided(service, agent) == nil {
@@ -110,7 +103,7 @@ func TestInterruptOnlyStopsATurn(t *testing.T) {
 		t.Fatal("the interruption would answer a request")
 	}
 	agent.Asking = false
-	if err := InterruptGuided(service, agent); err != nil || strings.Join(terminal.written, "") != escapeKey {
-		t.Fatalf("error = %v, typed %q", err, terminal.written)
+	if err := InterruptGuided(service, agent); err != nil || strings.Join(terminal.writes, "") != escapeKey {
+		t.Fatalf("error = %v, typed %q", err, terminal.writes)
 	}
 }

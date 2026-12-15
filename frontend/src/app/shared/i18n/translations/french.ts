@@ -1177,6 +1177,16 @@ export const FRENCH: Record<string, string> = {
   'The agent is working…': 'L’agent travaille…',
   'The agent is asking you something in its terminal.':
     'L’agent vous demande quelque chose dans son terminal.',
+  'Resume a conversation': 'Reprendre une conversation',
+  'No other conversation to resume.': 'Aucune autre conversation à reprendre.',
+  'No message': 'Aucun message',
+  'Go back to before a message': 'Revenir avant un message',
+  'No message to go back to.': 'Aucun message avant lequel revenir.',
+  'What goes back?': 'Que faut-il restaurer ?',
+  'The conversation': 'La conversation',
+  'The code and the conversation': 'Le code et la conversation',
+  'The files the agent changed since go back too.':
+    'Les fichiers modifiés depuis par l’agent reviennent aussi en arrière.',
   'Answer in the terminal': 'Répondre dans le terminal',
   Terminal: 'Terminal',
   Chat: 'Chat',

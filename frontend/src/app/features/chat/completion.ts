@@ -113,7 +113,7 @@ function inOrder(text: string, letters: string): boolean {
 
 /**
  * Whether a message is a command that opens a screen of the agent in its
- * terminal, such as the picker of /resume, which the chat cannot show. With
+ * terminal, such as the settings of /config, which the chat cannot show. With
  * an argument, as in "/model opus", the command answers on its own.
  */
 export function opensInTerminal(message: string, commands: readonly Command[]): boolean {

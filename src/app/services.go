@@ -330,7 +330,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		Conversations: conversations.NewService(
 			conversationSessions{repository: sessionRepository, running: orchestrator},
 			agentLauncher{registry: agentRegistry},
-			terminalManager,
+			conversationTerminals{terminalManager},
 			conversationWorktrees{repository: taskRepository},
 			bus,
 		),
