@@ -69,7 +69,13 @@ export class Sidebar {
 
   /** The empty space below the last entry drops last at the top level, out of any group. */
   protected dragOverEnd(event: DragEvent): void {
-    const onEmptySpace = event.target === event.currentTarget;
+    const list = event.currentTarget as HTMLElement;
+    const lastEntry = [
+      ...list.querySelectorAll(':scope > app-project-folder, :scope > app-project-group'),
+    ].at(-1);
+    const onEmptySpace =
+      event.target === list &&
+      (!lastEntry || event.clientY > lastEntry.getBoundingClientRect().bottom);
     const accepted = onEmptySpace && this.filters.reorderable() && !!this.projects.dragging();
     this.endDrop.set(accepted);
     if (accepted) {

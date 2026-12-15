@@ -29,11 +29,24 @@ ul {
   opacity: 0.45;
 }
 
-/* A line shows where the dragged project lands. */
-:host(.drop-before)::before,
-:host(.drop-after)::after {
+/* The gap below the card belongs to it: dropping there lands after it. */
+:host::after {
   content: '';
   position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 2px;
+  box-sizing: content-box;
+  padding: calc(var(--space-3) - 2px) var(--space-4) calc(var(--space-4) - var(--space-3) + 1px);
+  background-clip: content-box;
+}
+
+/* A line shows where the dragged project lands. */
+:host(.drop-before)::before {
+  content: '';
+  position: absolute;
+  top: calc(-1 * var(--space-3));
   left: var(--space-4);
   right: var(--space-4);
   height: 2px;
@@ -41,10 +54,6 @@ ul {
   background: var(--color-accent);
 }
 
-:host(.drop-before)::before {
-  top: calc(-1 * var(--space-3));
-}
-
 :host(.drop-after)::after {
-  bottom: calc(-1 * var(--space-3));
+  background-color: var(--color-accent);
 }

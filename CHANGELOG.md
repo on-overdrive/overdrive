@@ -12,6 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - An agent's question asked while another task was shown went to its terminal
   instead of the chat; it now waits in the chat until the pane switches to its
   terminal. A subagent at work no longer hides that its agent waits for you.
+- A project dropped in the gap between two cards of the sidebar went to the end
+  of the list; it now lands where the line shows.
 
 ## [0.20.0] - 2026-12-15
 

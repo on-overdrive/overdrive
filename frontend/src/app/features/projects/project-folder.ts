@@ -21,6 +21,9 @@ const EDGE_RATIO = 0.25;
   templateUrl: './project-folder.html',
   styleUrl: './project-folder.css',
   host: {
+    '(dragover)': 'dragOverGap($event)',
+    '(dragleave)': 'dropZone.set(undefined)',
+    '(drop)': 'drop($event)',
     '[class.drop-before]': "dropZone() === 'before'",
     '[class.drop-after]': "dropZone() === 'after'",
     '[class.drop-into]': "dropZone() === 'into'",
@@ -76,6 +79,16 @@ export class ProjectFolder {
     }
     event.preventDefault();
     this.dropZone.set(zone);
+  }
+
+  /** The gap below the card drops after the group. */
+  protected dragOverGap(event: DragEvent): void {
+    const dragged = this.projectsStore.dragging();
+    if (event.target !== event.currentTarget || !dragged || dragged === this.group().id) {
+      return;
+    }
+    event.preventDefault();
+    this.dropZone.set('after');
   }
 
   protected drop(event: DragEvent): void {

@@ -4,8 +4,6 @@
   (dragstart)="startDrag($event)"
   (dragend)="projectsStore.dragging.set(undefined)"
   (dragover)="dragOver($event)"
-  (dragleave)="dropZone.set(undefined)"
-  (drop)="drop($event)"
   (contextmenu)="openMenu($event)"
 >
   <button type="button" class="title" [attr.aria-expanded]="expanded()" (click)="toggleExpanded()">
