@@ -1,0 +1,51 @@
+@if (area(); as area) {
+  <div
+    class="spotlight"
+    [style.top.px]="area.top"
+    [style.left.px]="area.left"
+    [style.width.px]="area.width"
+    [style.height.px]="area.height"
+  ></div>
+} @else {
+  <div class="backdrop"></div>
+}
+<div class="window-handle"></div>
+<section
+  #card
+  class="card"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="tour-title"
+  aria-describedby="tour-description"
+  [style.top.px]="position().top"
+  [style.left.px]="position().left"
+>
+  <header>
+    <h2 id="tour-title">{{ step().title | t }}</h2>
+    @if (shortcut(); as shortcut) {
+      <app-keyboard-hint [shortcut]="shortcut" />
+    }
+  </header>
+  <div id="tour-description" aria-live="polite">
+    <p>{{ step().description | t }}</p>
+    @if (!area()) {
+      <p class="hidden-hint">{{ step().whenHidden | t }}</p>
+    }
+  </div>
+  <footer>
+    <span class="progress">{{ index() + 1 }} / {{ steps.length }}</span>
+    @if (!last()) {
+      <button type="button" class="button small ghost" (click)="tour.close()">
+        {{ 'Skip the tour' | t }}
+      </button>
+    }
+    @if (index() > 0) {
+      <button type="button" class="button small" (click)="index.set(index() - 1)">
+        {{ 'Back' | t }}
+      </button>
+    }
+    <button type="button" class="button small primary" autofocus (click)="next()">
+      {{ (last() ? 'Finish' : 'Next') | t }}
+    </button>
+  </footer>
+</section>

@@ -43,6 +43,7 @@ const ROLE_LABELS: Record<string, string> = {
     @if (runnable()) {
       @if (projectRunning()) {
         <app-icon-button
+          data-tour="run"
           icon="stop"
           label="Stop the project"
           [size]="14"
@@ -51,6 +52,7 @@ const ROLE_LABELS: Record<string, string> = {
         />
       } @else {
         <app-icon-button
+          data-tour="run"
           icon="play"
           label="Run the project (right-click to configure)"
           [size]="14"

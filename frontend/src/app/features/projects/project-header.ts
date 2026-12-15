@@ -53,6 +53,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
     }
     <app-icon-button
       class="new-task"
+      [attr.data-tour]="project().gitRepository ? 'new-worktree' : null"
       icon="plus"
       label="New task"
       [size]="14"

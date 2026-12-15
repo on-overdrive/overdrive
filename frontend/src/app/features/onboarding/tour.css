@@ -1,0 +1,90 @@
+/* Over the dialogs and the palette, under the menus and the toasts. */
+:host {
+  position: fixed;
+  inset: 0;
+  z-index: 125;
+  overflow: hidden;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--color-backdrop);
+}
+
+/* The shadow dims the window around the element. */
+.spotlight {
+  position: absolute;
+  border-radius: var(--radius-md);
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 200vmax var(--color-backdrop);
+  transition: all var(--duration-fast) ease-out;
+}
+
+/* The tour covers the title bar: this strip keeps moving the window. */
+.window-handle {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--title-bar-height);
+  --wails-draggable: drag;
+}
+
+.card {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 360px;
+  max-width: calc(100vw - 24px);
+  padding: var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-overlay);
+  --wails-draggable: no-drag;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+h2 {
+  margin: 0;
+  color: var(--color-text-strong);
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.hidden-hint {
+  margin-top: var(--space-4);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+footer {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.progress {
+  margin-inline-end: auto;
+  color: var(--color-text-subtle);
+  font-size: var(--text-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spotlight {
+    transition: none;
+  }
+}

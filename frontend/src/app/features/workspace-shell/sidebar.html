@@ -7,6 +7,7 @@
   />
   <div class="header-actions">
     <app-icon-button
+      [attr.data-tour]="view() === 'bots' ? null : 'add-project'"
       icon="plus"
       [label]="view() === 'bots' ? 'New bot' : 'Add a project'"
       (pressed)="add($event)"

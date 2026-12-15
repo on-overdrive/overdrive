@@ -851,6 +851,35 @@ export const CHINESE: Record<string, string> = {
   Continue: '继续',
   Finish: '完成',
   'Start working': '开始工作',
+  'Take a quick tour?': '快速了解一下？',
+  'Five short steps show the basics: add a project, create a worktree, run the application, review the code and follow the pull requests.':
+    '五个简短步骤介绍基本功能：添加项目、创建工作树、运行应用、审查代码和跟进拉取请求。',
+  'You can start it at any time from the command palette.': '你可以随时从命令面板启动导览。',
+  'Not now': '暂不',
+  'Start the tour': '开始导览',
+  'Skip the tour': '跳过导览',
+  'Open a folder of this computer or clone a repository. It joins the sidebar.':
+    '打开这台电脑上的文件夹或克隆仓库，它会出现在侧边栏中。',
+  'The + button is at the top of the sidebar.': '+ 按钮位于侧边栏顶部。',
+  'Create a worktree': '创建工作树',
+  'Each task gets its own branch and folder, so several agents work side by side without getting in each other’s way.':
+    '每个任务都有自己的分支和文件夹，多个智能体可以并行工作而互不干扰。',
+  'Once you have a git project, the + button is next to its name in the sidebar.':
+    '添加 git 项目后，+ 按钮位于侧边栏中项目名称旁。',
+  'Run the application': '运行应用',
+  'Start the project from the worktree on screen to try the changes. Right-click the button to choose the command.':
+    '从当前显示的工作树启动项目，试用更改。右键点击按钮可选择命令。',
+  'The play button is above each terminal of a worktree.': '运行按钮位于工作树的每个终端上方。',
+  'Review the code': '审查代码',
+  'The side panel lists the changes of the task. As soon as there are some, Review opens them in full, to comment on lines and send your comments to the agent.':
+    '侧边面板列出任务的更改。一旦有更改，审查按钮会完整打开它们，供你逐行评论并将评论发送给智能体。',
+  'The changes are in the side panel, once a worktree is open.':
+    '打开工作树后，更改显示在侧边面板中。',
+  'Follow the pull requests': '跟进拉取请求',
+  'The board gathers your pull requests and those waiting for your review, with the state of their builds.':
+    '看板汇集你的拉取请求和等待你审查的拉取请求，并显示其构建状态。',
+  'Connect GitHub, GitLab or Gitea in the settings: the button of the board then shows in the title bar.':
+    '在设置中连接 GitHub、GitLab 或 Gitea，看板按钮随后会显示在标题栏中。',
   'The agent new tasks start with. Overdrive finds the agents installed on this computer.':
     '新任务启动时使用的智能体。Overdrive 会找到这台电脑上已安装的智能体。',
   'No agent is installed yet: install Claude Code, Codex or OpenCode, then come back.':

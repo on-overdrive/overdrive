@@ -887,6 +887,38 @@ export const SPANISH: Record<string, string> = {
   Continue: 'Continuar',
   Finish: 'Terminar',
   'Start working': 'Empezar a trabajar',
+  'Take a quick tour?': '¿Hacer una visita rápida?',
+  'Five short steps show the basics: add a project, create a worktree, run the application, review the code and follow the pull requests.':
+    'Cinco pasos cortos muestran lo básico: añadir un proyecto, crear un worktree, ejecutar la aplicación, revisar el código y seguir las pull requests.',
+  'You can start it at any time from the command palette.':
+    'Puedes iniciarla en cualquier momento desde la paleta de comandos.',
+  'Not now': 'Ahora no',
+  'Start the tour': 'Iniciar la visita',
+  'Skip the tour': 'Omitir la visita',
+  'Open a folder of this computer or clone a repository. It joins the sidebar.':
+    'Abre una carpeta de este ordenador o clona un repositorio. Se añade a la barra lateral.',
+  'The + button is at the top of the sidebar.':
+    'El botón + está en la parte superior de la barra lateral.',
+  'Create a worktree': 'Crear un worktree',
+  'Each task gets its own branch and folder, so several agents work side by side without getting in each other’s way.':
+    'Cada tarea tiene su propia rama y su propia carpeta: varios agentes trabajan en paralelo sin estorbarse.',
+  'Once you have a git project, the + button is next to its name in the sidebar.':
+    'Cuando tengas un proyecto git, el botón + está junto a su nombre en la barra lateral.',
+  'Run the application': 'Ejecutar la aplicación',
+  'Start the project from the worktree on screen to try the changes. Right-click the button to choose the command.':
+    'Inicia el proyecto desde el worktree en pantalla para probar los cambios. Haz clic derecho en el botón para elegir el comando.',
+  'The play button is above each terminal of a worktree.':
+    'El botón de reproducción está encima de cada terminal de un worktree.',
+  'Review the code': 'Revisar el código',
+  'The side panel lists the changes of the task. As soon as there are some, Review opens them in full, to comment on lines and send your comments to the agent.':
+    'El panel lateral muestra los cambios de la tarea. En cuanto hay alguno, el botón de revisión los abre a tamaño completo, para comentar líneas y enviar tus comentarios al agente.',
+  'The changes are in the side panel, once a worktree is open.':
+    'Los cambios están en el panel lateral, una vez abierto un worktree.',
+  'Follow the pull requests': 'Seguir las pull requests',
+  'The board gathers your pull requests and those waiting for your review, with the state of their builds.':
+    'El tablero reúne tus pull requests y las que esperan tu revisión, con el estado de sus builds.',
+  'Connect GitHub, GitLab or Gitea in the settings: the button of the board then shows in the title bar.':
+    'Conecta GitHub, GitLab o Gitea en los ajustes: el botón del tablero aparece entonces en la barra de título.',
   'The agent new tasks start with. Overdrive finds the agents installed on this computer.':
     'El agente con el que empiezan las tareas nuevas. Overdrive encuentra los agentes instalados en este ordenador.',
   'No agent is installed yet: install Claude Code, Codex or OpenCode, then come back.':

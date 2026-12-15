@@ -24,7 +24,7 @@ const FILTER_ABOVE_FILE_COUNT = 8;
   selector: 'app-diff-panel',
   imports: [TranslatePipe, ChangeFolder, DiffFile, DiffSummary, EmptyState, Icon, IconButton],
   template: `
-    <header>
+    <header data-tour="review">
       <div class="heading">
         <span class="title">
           {{ 'Against' | t }} <span class="monospace">{{ baseBranch() }}</span>

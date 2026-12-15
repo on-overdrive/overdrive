@@ -45,7 +45,12 @@ interface CompactProject {
         label="Expand the sidebar"
         (pressed)="panels.toggleCompactSidebar()"
       />
-      <app-icon-button icon="plus" label="Add a project" (pressed)="openAddMenu($event)" />
+      <app-icon-button
+        data-tour="add-project"
+        icon="plus"
+        label="Add a project"
+        (pressed)="openAddMenu($event)"
+      />
     </header>
     <nav class="projects" [attr.aria-label]="'Projects' | t">
       @for (entry of entries(); track entry.project.id) {

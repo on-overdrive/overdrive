@@ -864,6 +864,37 @@ export const ARABIC: Record<string, string> = {
   Continue: 'متابعة',
   Finish: 'إنهاء',
   'Start working': 'ابدأ العمل',
+  'Take a quick tour?': 'هل تريد جولة سريعة؟',
+  'Five short steps show the basics: add a project, create a worktree, run the application, review the code and follow the pull requests.':
+    'خمس خطوات قصيرة تعرض الأساسيات: إضافة مشروع، وإنشاء شجرة عمل، وتشغيل التطبيق، ومراجعة الشيفرة، ومتابعة طلبات الدمج.',
+  'You can start it at any time from the command palette.':
+    'يمكنك بدؤها في أي وقت من لوحة الأوامر.',
+  'Not now': 'ليس الآن',
+  'Start the tour': 'بدء الجولة',
+  'Skip the tour': 'تخطي الجولة',
+  'Open a folder of this computer or clone a repository. It joins the sidebar.':
+    'افتح مجلدًا من هذا الحاسوب أو استنسخ مستودعًا، فيُضاف إلى الشريط الجانبي.',
+  'The + button is at the top of the sidebar.': 'يوجد زر + في أعلى الشريط الجانبي.',
+  'Create a worktree': 'إنشاء شجرة عمل',
+  'Each task gets its own branch and folder, so several agents work side by side without getting in each other’s way.':
+    'لكل مهمة فرعها ومجلدها الخاصان، فيعمل عدة وكلاء جنبًا إلى جنب دون أن يعيق بعضهم بعضًا.',
+  'Once you have a git project, the + button is next to its name in the sidebar.':
+    'بعد إضافة مشروع git، يوجد زر + بجوار اسمه في الشريط الجانبي.',
+  'Run the application': 'تشغيل التطبيق',
+  'Start the project from the worktree on screen to try the changes. Right-click the button to choose the command.':
+    'شغّل المشروع من شجرة العمل المعروضة لتجربة التغييرات. انقر بزر الفأرة الأيمن على الزر لاختيار الأمر.',
+  'The play button is above each terminal of a worktree.':
+    'يوجد زر التشغيل فوق كل طرفية في شجرة العمل.',
+  'Review the code': 'مراجعة الشيفرة',
+  'The side panel lists the changes of the task. As soon as there are some, Review opens them in full, to comment on lines and send your comments to the agent.':
+    'تعرض اللوحة الجانبية تغييرات المهمة. وعند وجود تغييرات، يفتحها زر المراجعة كاملةً للتعليق على الأسطر وإرسال تعليقاتك إلى الوكيل.',
+  'The changes are in the side panel, once a worktree is open.':
+    'توجد التغييرات في اللوحة الجانبية بعد فتح شجرة عمل.',
+  'Follow the pull requests': 'متابعة طلبات الدمج',
+  'The board gathers your pull requests and those waiting for your review, with the state of their builds.':
+    'تجمع اللوحة طلبات الدمج الخاصة بك وتلك التي تنتظر مراجعتك، مع حالة عمليات البناء.',
+  'Connect GitHub, GitLab or Gitea in the settings: the button of the board then shows in the title bar.':
+    'اربط GitHub أو GitLab أو Gitea في الإعدادات، فيظهر زر اللوحة في شريط العنوان.',
   'The agent new tasks start with. Overdrive finds the agents installed on this computer.':
     'الوكيل الذي تبدأ به المهام الجديدة. يعثر Overdrive على الوكلاء المثبّتين على هذا الحاسوب.',
   'No agent is installed yet: install Claude Code, Codex or OpenCode, then come back.':
