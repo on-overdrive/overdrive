@@ -8,13 +8,18 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { Search } from '@backend/features/files/service';
 import type { FileMatches, SearchResult } from '@backend/features/files/models';
 import { readFailure } from '@core/runtime/failure';
 import { PanelsStore } from '@core/workspace/panels-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { LayoutsStore } from '@features/layout/layouts-store';
+import { ChangeTreePreference, toggledFolder } from '@shared/diff/change-tree-preference';
+import { treeRows } from '@shared/diff/change-tree';
 import { EmptyState } from '@shared/empty-state';
+import { Icon } from '@shared/icon';
+import { IconButton } from '@shared/icon-button';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { splitAtMatch } from './search-highlight';
 import { searchPanelState } from './search-panel-state';
@@ -25,7 +30,7 @@ const SEARCH_DELAY_MILLISECONDS = 250;
 /** Searches the text of the files of the workspace and opens a match in the editor. */
 @Component({
   selector: 'app-project-search-panel',
-  imports: [TranslatePipe, EmptyState],
+  imports: [TranslatePipe, EmptyState, Icon, IconButton, NgTemplateOutlet],
   template: `
     @if (tasks.selectedTask(); as task) {
       <div class="query">
@@ -60,6 +65,13 @@ const SEARCH_DELAY_MILLISECONDS = 250;
         >
           .*
         </button>
+        <app-icon-button
+          [icon]="tree() ? 'listView' : 'treeView'"
+          [label]="tree() ? 'Show as a list' : 'Show as a tree'"
+          [active]="tree()"
+          [size]="14"
+          (pressed)="treePreference.toggle()"
+        />
       </div>
       <div class="results">
         @if (invalidExpression()) {
@@ -67,21 +79,39 @@ const SEARCH_DELAY_MILLISECONDS = 250;
         } @else if (failure()) {
           <p class="note">{{ failure() }}</p>
         }
-        @for (file of result().files; track file.path) {
-          <button type="button" class="file" (click)="toggleFile(file.path)">
-            <span class="path monospace">{{ file.path }}</span>
-            <span class="count">{{ file.lines?.length ?? 0 }}</span>
-          </button>
-          @if (!collapsedFiles().has(file.path)) {
-            @for (line of file.lines ?? []; track line.number) {
-              <button type="button" class="line" (click)="open(task.id, file, line.number)">
-                <span class="number">{{ line.number }}</span>
-                <span class="text monospace">
-                  {{ split(line).before }}<mark>{{ split(line).match }}</mark
-                  >{{ split(line).after }}
-                </span>
+        @if (tree()) {
+          @for (row of rows(); track row.kind === 'folder' ? 'folder:' + row.path : row.item.path) {
+            @if (row.kind === 'folder') {
+              <button
+                type="button"
+                class="folder"
+                [style.margin-left.px]="row.depth * 14"
+                [attr.aria-expanded]="!collapsedFolders().has(row.path)"
+                [title]="row.path"
+                (click)="toggleFolder(row.path)"
+              >
+                <app-icon
+                  [name]="collapsedFolders().has(row.path) ? 'chevronRight' : 'chevronDown'"
+                  [size]="12"
+                />
+                <app-icon
+                  [name]="collapsedFolders().has(row.path) ? 'folder' : 'folderOpen'"
+                  [size]="14"
+                />
+                <span class="path monospace">{{ row.name }}</span>
+                <span class="count">{{ matchCount(row.items) }}</span>
               </button>
+            } @else {
+              <ng-container
+                *ngTemplateOutlet="fileTemplate; context: { $implicit: row.item, depth: row.depth }"
+              />
             }
+          }
+        } @else {
+          @for (file of result().files; track file.path) {
+            <ng-container
+              *ngTemplateOutlet="fileTemplate; context: { $implicit: file, depth: 0 }"
+            />
           }
         }
         @if (result().truncated) {
@@ -104,6 +134,25 @@ const SEARCH_DELAY_MILLISECONDS = 250;
           }
         }
       </div>
+      <ng-template #fileTemplate let-file let-depth="depth">
+        <div [style.margin-left.px]="depth * 14">
+          <button type="button" class="file" (click)="toggleFile(file.path)">
+            <span class="path monospace">{{ tree() ? baseName(file.path) : file.path }}</span>
+            <span class="count">{{ file.lines?.length ?? 0 }}</span>
+          </button>
+          @if (!collapsedFiles().has(file.path)) {
+            @for (line of file.lines ?? []; track line.number) {
+              <button type="button" class="line" (click)="open(task.id, file, line.number)">
+                <span class="number">{{ line.number }}</span>
+                <span class="text monospace">
+                  {{ split(line).before }}<mark>{{ split(line).match }}</mark
+                  >{{ split(line).after }}
+                </span>
+              </button>
+            }
+          }
+        </div>
+      </ng-template>
     } @else {
       <app-empty-state icon="search" title="Select a workspace to search it" />
     }
@@ -145,6 +194,7 @@ const SEARCH_DELAY_MILLISECONDS = 250;
       overflow: auto;
     }
     .file,
+    .folder,
     .line {
       display: flex;
       gap: var(--space-3);
@@ -157,12 +207,20 @@ const SEARCH_DELAY_MILLISECONDS = 250;
       text-align: left;
       cursor: pointer;
     }
+    .folder {
+      align-items: center;
+      color: var(--color-text-muted);
+    }
+    .folder .path {
+      flex: 1;
+    }
     .file {
       justify-content: space-between;
       color: var(--color-text-strong);
       font-weight: 600;
     }
     .file:hover,
+    .folder:hover,
     .line:hover {
       background: var(--color-hover);
     }
@@ -213,6 +271,12 @@ export class ProjectSearchPanel {
     }),
   );
   protected readonly collapsedFiles = signal<ReadonlySet<string>>(new Set());
+  protected readonly treePreference = inject(ChangeTreePreference);
+  protected readonly tree = this.treePreference.tree;
+  protected readonly collapsedFolders = signal<ReadonlySet<string>>(new Set());
+  protected readonly rows = computed(() =>
+    treeRows(this.result().files ?? [], this.collapsedFolders()),
+  );
   protected readonly split = splitAtMatch;
   /** Counts the searches started, so that a slow answer never replaces a newer one. */
   private requestCounter = 0;
@@ -256,6 +320,18 @@ export class ProjectSearchPanel {
     });
   }
 
+  protected toggleFolder(path: string): void {
+    this.collapsedFolders.set(toggledFolder(this.collapsedFolders(), path));
+  }
+
+  protected matchCount(files: FileMatches[]): number {
+    return files.reduce((sum, file) => sum + (file.lines?.length ?? 0), 0);
+  }
+
+  protected baseName(path: string): string {
+    return path.slice(path.lastIndexOf('/') + 1);
+  }
+
   protected open(taskId: string, file: FileMatches, line: number): void {
     void this.layouts.openFileTab(taskId, file.path, line);
   }
@@ -292,5 +368,6 @@ export class ProjectSearchPanel {
     this.failure.set(failure);
     this.completed.set(completed);
     this.collapsedFiles.set(new Set());
+    this.collapsedFolders.set(new Set());
   }
 }
