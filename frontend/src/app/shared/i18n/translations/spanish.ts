@@ -895,6 +895,7 @@ export const SPANISH: Record<string, string> = {
   'Not now': 'Ahora no',
   'Start the tour': 'Iniciar la visita',
   'Skip the tour': 'Omitir la visita',
+  Example: 'Ejemplo',
   'Open a folder of this computer or clone a repository. It joins the sidebar.':
     'Abre una carpeta de este ordenador o clona un repositorio. Se añade a la barra lateral.',
   'The + button is at the top of the sidebar.':

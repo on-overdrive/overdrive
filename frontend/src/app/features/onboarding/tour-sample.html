@@ -1,0 +1,75 @@
+@if (showsProject() && sidebar(); as area) {
+  <div
+    class="sidebar"
+    [style.top.px]="area.top"
+    [style.left.px]="area.left"
+    [style.width.px]="area.width"
+    [style.height.px]="area.height"
+  >
+    <app-project-header [project]="project" [expanded]="true" [reorderable]="false" />
+    <div class="worktree"><app-icon name="branch" [size]="12" />feat/save-the-cart</div>
+    <span class="example">{{ 'Example' | t }}</span>
+  </div>
+}
+@if (anchor() !== 'new-worktree' && main(); as area) {
+  <div
+    class="main"
+    [style.top.px]="area.top"
+    [style.left.px]="area.left"
+    [style.width.px]="area.width"
+    [style.height.px]="area.height"
+  >
+    @switch (anchor()) {
+      @case ('run') {
+        <section class="panel terminal">
+          <app-pane-header
+            [role]="agentRole"
+            provider="claude-code"
+            detail="my-shop"
+            [runnable]="true"
+          />
+          <pre>
+&gt; Save the cart between two visits
+
+  cart.ts            +42 −7
+  cart.spec.ts       +31</pre>
+          <span class="example">{{ 'Example' | t }}</span>
+        </section>
+      }
+      @case ('review') {
+        <section class="panel changes" data-tour="review">
+          <header>
+            <span>{{ 'Against' | t }} <code>main</code></span>
+            <span class="button"><app-icon name="review" [size]="14" />{{ 'Review' | t }}</span>
+          </header>
+          @for (file of files; track file.name) {
+            <div class="row">
+              <app-icon name="file" [size]="14" />
+              <span class="name">{{ file.name }}</span>
+              <span class="additions">+{{ file.additions }}</span>
+              <span class="deletions">−{{ file.deletions }}</span>
+            </div>
+          }
+          <span class="example">{{ 'Example' | t }}</span>
+        </section>
+      }
+      @case ('pull-requests') {
+        <section class="panel board" data-tour="pull-requests">
+          <header>{{ 'Pull requests' | t }}</header>
+          @for (pullRequest of pullRequests; track pullRequest.number) {
+            <div class="row">
+              <app-icon name="pullRequest" [size]="14" />
+              <span class="name">#{{ pullRequest.number }} {{ pullRequest.title }}</span>
+              <app-icon
+                [class]="pullRequest.passed ? 'additions' : 'deletions'"
+                [name]="pullRequest.passed ? 'passed' : 'close'"
+                [size]="14"
+              />
+            </div>
+          }
+          <span class="example">{{ 'Example' | t }}</span>
+        </section>
+      }
+    }
+  </div>
+}

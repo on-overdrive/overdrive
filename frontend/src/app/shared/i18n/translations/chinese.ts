@@ -858,6 +858,7 @@ export const CHINESE: Record<string, string> = {
   'Not now': '暂不',
   'Start the tour': '开始导览',
   'Skip the tour': '跳过导览',
+  Example: '示例',
   'Open a folder of this computer or clone a repository. It joins the sidebar.':
     '打开这台电脑上的文件夹或克隆仓库，它会出现在侧边栏中。',
   'The + button is at the top of the sidebar.': '+ 按钮位于侧边栏顶部。',

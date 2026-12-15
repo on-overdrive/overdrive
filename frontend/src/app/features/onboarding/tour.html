@@ -1,3 +1,11 @@
+@if (sampled()) {
+  <app-tour-sample
+    [anchor]="step().anchor"
+    [withoutProject]="projects.projects().length === 0"
+    [sidebar]="sidebar()"
+    [main]="main()"
+  />
+}
 @if (area(); as area) {
   <div
     class="spotlight"
@@ -28,7 +36,7 @@
   </header>
   <div id="tour-description" aria-live="polite">
     <p>{{ step().description | t }}</p>
-    @if (!area()) {
+    @if (sampled()) {
       <p class="hidden-hint">{{ step().whenHidden | t }}</p>
     }
   </div>

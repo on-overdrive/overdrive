@@ -8,20 +8,22 @@ import {
   viewChild,
 } from '@angular/core';
 import { CommandRegistry } from '@core/shortcuts/command-registry';
+import { ProjectsStore } from '@core/workspace/projects-store';
 import { Autofocus } from '@shared/autofocus';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { KeyboardHint } from '@shared/keyboard-hint';
 import { placeCard, visibleArea, type Area } from './tour-placement';
+import { TourSample } from './tour-sample';
 import { TOUR_STEPS } from './tour-steps';
 import { TourStore } from './tour-store';
 
 /**
  * Shows the basics one at a time, beside the real button of each. A step whose
- * button is not on screen tells where to find it instead.
+ * button is not on screen shows a sample of it, and tells where to find it.
  */
 @Component({
   selector: 'app-tour',
-  imports: [Autofocus, TranslatePipe, KeyboardHint],
+  imports: [Autofocus, TranslatePipe, KeyboardHint, TourSample],
   host: {
     '(document:keydown.escape)': 'closeOnEscape($event)',
     '(window:resize)': 'measure()',
@@ -31,6 +33,7 @@ import { TourStore } from './tour-store';
 })
 export class Tour {
   protected readonly tour = inject(TourStore);
+  protected readonly projects = inject(ProjectsStore);
   private readonly registry = inject(CommandRegistry);
   private readonly card = viewChild.required<ElementRef<HTMLElement>>('card');
 
@@ -44,6 +47,10 @@ export class Tour {
         ?.shortcut,
   );
 
+  /** Whether a sample stands in for the element of the step. */
+  protected readonly sampled = signal(false);
+  protected readonly sidebar = signal<Area | undefined>(undefined, { equal: sameValues });
+  protected readonly main = signal<Area | undefined>(undefined, { equal: sameValues });
   protected readonly area = signal<Area | undefined>(undefined, { equal: sameValues });
   protected readonly position = signal({ top: 0, left: 0 }, { equal: sameValues });
 
@@ -62,9 +69,14 @@ export class Tour {
 
   protected measure(): void {
     const viewport = { width: window.innerWidth, height: window.innerHeight };
-    const anchors = document.querySelectorAll(`[data-tour="${this.step().anchor}"]`);
+    const areaOf = (selector: string) => visibleArea(document.querySelectorAll(selector), viewport);
+    const anchor = `[data-tour="${this.step().anchor}"]`;
     const card = this.card().nativeElement;
-    const area = visibleArea(anchors, viewport);
+    const real = areaOf(`${anchor}:not(app-tour-sample *)`);
+    this.sampled.set(!real);
+    this.sidebar.set(areaOf('app-sidebar .projects, app-compact-sidebar .projects'));
+    this.main.set(areaOf('app-main-area'));
+    const area = real ?? areaOf(`app-tour-sample ${anchor}`);
     this.area.set(area);
     this.position.set(
       placeCard(area, { width: card.offsetWidth, height: card.offsetHeight }, viewport),

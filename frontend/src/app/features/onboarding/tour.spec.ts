@@ -1,5 +1,7 @@
+import { signal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ProjectsStore } from '@core/workspace/projects-store';
 import { Tour } from './tour';
 import { TOUR_STEPS } from './tour-steps';
 import { TourStore } from './tour-store';
@@ -8,6 +10,7 @@ describe('Tour', () => {
   let fixture: ComponentFixture<Tour>;
   let store: { close: ReturnType<typeof vi.fn> };
   const anchor = document.createElement('button');
+  const mainArea = document.createElement('app-main-area');
 
   const host = () => fixture.nativeElement as HTMLElement;
   const title = () => host().querySelector('h2')?.textContent;
@@ -20,20 +23,38 @@ describe('Tour', () => {
     store = { close: vi.fn() };
     anchor.dataset['tour'] = 'add-project';
     anchor.getBoundingClientRect = () => new DOMRect(20, 30, 26, 26);
-    document.body.append(anchor);
-    TestBed.configureTestingModule({ providers: [{ provide: TourStore, useValue: store }] });
+    mainArea.getBoundingClientRect = () => new DOMRect(0, 50, 600, 400);
+    document.body.append(anchor, mainArea);
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: TourStore, useValue: store },
+        { provide: ProjectsStore, useValue: { projects: signal([]) } },
+      ],
+    });
     fixture = TestBed.createComponent(Tour);
     await fixture.whenStable();
   });
 
-  afterEach(() => anchor.remove());
+  afterEach(() => {
+    anchor.remove();
+    mainArea.remove();
+  });
 
-  it('lights the button of the step, or tells where to find it', async () => {
+  it('lights the button of the step', () => {
     expect(host().querySelector<HTMLElement>('.spotlight')?.style.top).toBe('30px');
+    expect(host().querySelector('app-tour-sample')).toBeNull();
     expect(host().querySelector('.hidden-hint')).toBeNull();
+  });
+
+  it('shows a sample of what is not on screen, and tells where to find it', async () => {
     await next();
-    expect(host().querySelector('.spotlight')).toBeNull();
-    expect(host().querySelector('.hidden-hint')?.textContent).toBe(TOUR_STEPS[1].whenHidden);
+    for (const step of TOUR_STEPS.slice(2)) {
+      await next();
+      const sample = host().querySelector('app-tour-sample')!;
+      expect(sample.hasAttribute('inert')).toBe(true);
+      expect(sample.querySelector(`[data-tour="${step.anchor}"]`)).not.toBeNull();
+      expect(host().querySelector('.hidden-hint')?.textContent).toBe(step.whenHidden);
+    }
   });
 
   it('goes through every step, then closes', async () => {

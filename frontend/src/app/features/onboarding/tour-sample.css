@@ -1,0 +1,89 @@
+.sidebar,
+.main {
+  position: absolute;
+  overflow: hidden;
+  background: var(--color-window);
+}
+
+.sidebar {
+  padding: 0 var(--space-3);
+}
+
+.main {
+  padding: 0 var(--space-3) var(--space-3);
+}
+
+.worktree {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-4) var(--space-6);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.panel {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.terminal {
+  height: 100%;
+  background: var(--color-terminal-background);
+}
+
+pre {
+  margin: 0;
+  padding: var(--space-5);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+}
+
+/* The side panel is at the end of the window. */
+.changes {
+  max-width: 440px;
+  margin-inline-start: auto;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-5);
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text-strong);
+  font-weight: 600;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+}
+
+.name {
+  flex: 1;
+}
+
+.additions {
+  color: var(--color-diff-addition-strong);
+}
+
+.deletions {
+  color: var(--color-diff-deletion-strong);
+}
+
+.example {
+  display: inline-block;
+  margin: var(--space-3) var(--space-5) var(--space-5);
+  padding: 0 var(--space-4);
+  border-radius: 999px;
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font-size: var(--text-xs);
+  line-height: 18px;
+}

@@ -970,13 +970,14 @@ export const FRENCH: Record<string, string> = {
   'Not now': 'Pas maintenant',
   'Start the tour': 'Démarrer la visite',
   'Skip the tour': 'Passer la visite',
+  Example: 'Exemple',
   'Open a folder of this computer or clone a repository. It joins the sidebar.':
     'Ouvrez un dossier de cet ordinateur ou clonez un dépôt. Il rejoint la barre latérale.',
   'The + button is at the top of the sidebar.':
     'Le bouton + se trouve en haut de la barre latérale.',
   'Create a worktree': 'Créer un worktree',
   'Each task gets its own branch and folder, so several agents work side by side without getting in each other’s way.':
-    'Chaque tâche a sa propre branche et son propre dossier : plusieurs agents travaillent côte à côte sans se gêner.',
+    'Chaque tâche a sa propre branche et son propre dossier : plusieurs agents travaillent côte à côte sans se gêner.',
   'Once you have a git project, the + button is next to its name in the sidebar.':
     'Dès que vous avez un projet git, le bouton + se trouve à côté de son nom dans la barre latérale.',
   'Run the application': 'Lancer l’application',
@@ -993,7 +994,7 @@ export const FRENCH: Record<string, string> = {
   'The board gathers your pull requests and those waiting for your review, with the state of their builds.':
     'Le tableau rassemble vos pull requests et celles qui attendent votre revue, avec l’état de leurs builds.',
   'Connect GitHub, GitLab or Gitea in the settings: the button of the board then shows in the title bar.':
-    'Connectez GitHub, GitLab ou Gitea dans les réglages : le bouton du tableau apparaît alors dans la barre de titre.',
+    'Connectez GitHub, GitLab ou Gitea dans les réglages : le bouton du tableau apparaît alors dans la barre de titre.',
   'The agent new tasks start with. Overdrive finds the agents installed on this computer.':
     "L'agent avec lequel démarrent les nouvelles tâches. Overdrive trouve les agents installés sur cet ordinateur.",
   'No agent is installed yet: install Claude Code, Codex or OpenCode, then come back.':

@@ -872,6 +872,7 @@ export const ARABIC: Record<string, string> = {
   'Not now': 'ليس الآن',
   'Start the tour': 'بدء الجولة',
   'Skip the tour': 'تخطي الجولة',
+  Example: 'مثال',
   'Open a folder of this computer or clone a repository. It joins the sidebar.':
     'افتح مجلدًا من هذا الحاسوب أو استنسخ مستودعًا، فيُضاف إلى الشريط الجانبي.',
   'The + button is at the top of the sidebar.': 'يوجد زر + في أعلى الشريط الجانبي.',
