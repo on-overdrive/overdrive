@@ -1760,4 +1760,25 @@ export const FRENCH: Record<string, string> = {
   'Delete selected': 'Supprimer la sélection',
   '{count} worktrees deleted': '{count} worktrees supprimés',
   'Delete the stale worktrees': 'Supprimer les worktrees périmés',
+  'Stale branches': 'Branches périmées',
+  'Detect stale branches': 'Détecter les branches périmées',
+  'Offers to delete the local and remote branches without a recent commit. Main, master, develop and the base branch are never offered.':
+    'Propose de supprimer les branches locales et distantes sans commit récent. Main, master, develop et la branche de base ne sont jamais proposées.',
+  'Without a commit for': 'Sans commit depuis',
+  'Days since the last commit of the branch.':
+    'Temps écoulé depuis le dernier commit de la branche.',
+  '2 weeks': '2 semaines',
+  '1 month': '1 mois',
+  '2 months': '2 mois',
+  '3 months': '3 mois',
+  '6 months': '6 mois',
+  'No commit for {days} days. Delete them?': 'Aucun commit depuis {days} jours. Les supprimer ?',
+  Remote: 'Distante',
+  Local: 'Locale',
+  'last commit {when}': 'dernier commit {when}',
+  'Not merged into the base branch: its commits would be lost':
+    'Pas mergée dans la branche de base : ses commits seraient perdus',
+  'Deleted on {remote} for everyone': 'Supprimée sur {remote} pour tout le monde',
+  '{count} branches deleted': '{count} branches supprimées',
+  'Delete the stale branches': 'Supprimer les branches périmées',
 };

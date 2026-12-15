@@ -16,10 +16,13 @@ export type {
     CommitActionRequest,
     CommitDetails,
     CommitFile,
+    DeleteBranchRequest,
     HistoryRequest,
     HunkRequest,
     Reference,
     RenameBranchRequest,
     RenamedBranch,
+    StaleBranch,
+    StaleBranchesRequest,
     Status
 } from "./models.js";

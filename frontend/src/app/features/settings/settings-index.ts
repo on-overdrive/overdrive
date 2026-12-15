@@ -42,6 +42,12 @@ export const SETTINGS_INDEX: Partial<Record<SettingsSection, IndexedSetting[]>> 
     },
     { label: 'Fetch the remotes', hint: 'Shows what each branch can pull.' },
     { label: 'Language', hint: 'Auto follows the language of the computer.' },
+    { label: 'Stale branches' },
+    {
+      label: 'Detect stale branches',
+      hint: 'Offers to delete the local and remote branches without a recent commit. Main, master, develop and the base branch are never offered.',
+    },
+    { label: 'Without a commit for', hint: 'Days since the last commit of the branch.' },
     { label: 'Voice dictation' },
     { label: 'Updates' },
     { label: 'Check for updates automatically', hint: 'Looks for a new version every few hours.' },

@@ -115,6 +115,8 @@
 }
 @if (staleWorktrees.open()) {
   <app-stale-worktrees-dialog />
+} @else if (staleBranches.open()) {
+  <app-stale-branches-dialog />
 }
 <app-context-menu />
 @if (panels.paletteOpen()) {

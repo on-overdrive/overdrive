@@ -55,6 +55,8 @@ import { JumpBackInPanel } from '@features/jump-back-in/jump-back-in-panel';
 import { JumpBackInStore } from '@features/jump-back-in/jump-back-in-store';
 import { StaleWorktreesDialog } from '@features/stale-worktrees/stale-worktrees-dialog';
 import { StaleWorktreesStore } from '@features/stale-worktrees/stale-worktrees-store';
+import { StaleBranchesDialog } from '@features/stale-branches/stale-branches-dialog';
+import { StaleBranchesStore } from '@features/stale-branches/stale-branches-store';
 
 /** The window: bars, sidebar, task area, side panel and overlays. */
 @Component({
@@ -95,6 +97,7 @@ import { StaleWorktreesStore } from '@features/stale-worktrees/stale-worktrees-s
     Tour,
     JumpBackInPanel,
     StaleWorktreesDialog,
+    StaleBranchesDialog,
   ],
   templateUrl: './workspace-shell.html',
   styleUrl: './workspace-shell.css',
@@ -119,6 +122,8 @@ export class WorkspaceShell {
   protected readonly jumpBackIn = inject(JumpBackInStore);
   /** Watches for worktrees merged more than a day ago, from launch. */
   protected readonly staleWorktrees = inject(StaleWorktreesStore);
+  /** Looks for stale branches from launch, when the settings ask for it. */
+  protected readonly staleBranches = inject(StaleBranchesStore);
 
   constructor() {
     inject(ThemeLoader);

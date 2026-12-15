@@ -18,6 +18,7 @@ import { StayAwakeStore } from '@features/stay-awake/stay-awake-store';
 import { OnboardingStore } from '@features/onboarding/onboarding-store';
 import { TourStore } from '@features/onboarding/tour-store';
 import { StaleWorktreesStore } from '@features/stale-worktrees/stale-worktrees-store';
+import { StaleBranchesStore } from '@features/stale-branches/stale-branches-store';
 
 /** Registers the commands of the whole window and their shortcuts. */
 @Injectable({ providedIn: 'root' })
@@ -40,6 +41,7 @@ export class WorkspaceCommands {
   private readonly tour = inject(TourStore);
   private readonly globalRuns = inject(GlobalRunsStore);
   private readonly staleWorktrees = inject(StaleWorktreesStore);
+  private readonly staleBranches = inject(StaleBranchesStore);
 
   /** The workspace on screen, or the main workspace of the first project. */
   private targetWorkspace() {
@@ -118,6 +120,14 @@ export class WorkspaceCommands {
         icon: 'trash',
         available: () => this.staleWorktrees.stale().length > 0,
         run: () => this.staleWorktrees.show(),
+      },
+      {
+        identifier: 'branches.deleteStale',
+        title: 'Delete the stale branches',
+        group: 'General',
+        icon: 'trash',
+        available: () => this.staleBranches.count() > 0,
+        run: () => this.staleBranches.show(),
       },
       {
         identifier: 'general.gettingStarted',

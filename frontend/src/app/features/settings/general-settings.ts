@@ -11,6 +11,7 @@ import { ChatPreferenceStore } from '@features/chat/chat-preference-store';
 import { JumpBackInStore } from '@features/jump-back-in/jump-back-in-store';
 import { DictationSettingsCard } from './dictation-settings-card';
 import { UpdateSettingsCard } from './update-settings-card';
+import { StaleBranchesSettingsCard } from './stale-branches-settings-card';
 
 /** The languages of the interface, each named in itself. */
 const LANGUAGES: SegmentOption<LanguageChoice>[] = [
@@ -34,7 +35,13 @@ const FETCH_INTERVALS: SegmentOption<string>[] = [
 /** Preferences of the whole application, such as resuming agents on launch. */
 @Component({
   selector: 'app-general-settings',
-  imports: [TranslatePipe, SegmentedControl, DictationSettingsCard, UpdateSettingsCard],
+  imports: [
+    TranslatePipe,
+    SegmentedControl,
+    DictationSettingsCard,
+    UpdateSettingsCard,
+    StaleBranchesSettingsCard,
+  ],
   template: `
     <div class="card">
       <label class="row">
@@ -152,6 +159,7 @@ const FETCH_INTERVALS: SegmentOption<string>[] = [
         />
       </div>
     </div>
+    <app-stale-branches-settings-card />
     <app-dictation-settings-card />
     <app-update-settings-card />
   `,

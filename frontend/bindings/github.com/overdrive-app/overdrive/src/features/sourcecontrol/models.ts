@@ -82,6 +82,16 @@ export interface CommitFile {
 }
 
 /**
+ * DeleteBranchRequest names a branch to delete from a repository: a local
+ * one, or one on a remote when Remote is set.
+ */
+export interface DeleteBranchRequest {
+    "repositoryPath": string;
+    "name": string;
+    "remote": string;
+}
+
+/**
  * HistoryRequest asks for the commits of a worktree: its branch and its base
  * branch, or every branch.
  */
@@ -161,6 +171,43 @@ export interface RenamedBranch {
      * RenamedRemote tells that the remote has the new name instead of the old.
      */
     "renamedRemote": boolean;
+}
+
+/**
+ * StaleBranch is a local or remote branch without a commit for a while.
+ */
+export interface StaleBranch {
+    /**
+     * Name is the name of the branch, without its remote.
+     */
+    "name": string;
+
+    /**
+     * Remote is the remote holding the branch, such as origin; empty for a
+     * local branch.
+     */
+    "remote": string;
+
+    /**
+     * LastCommitAt is when its last commit was made, in RFC 3339.
+     */
+    "lastCommitAt": string;
+
+    /**
+     * Merged tells that its commits are all in the base branch, so deleting
+     * it loses nothing.
+     */
+    "merged": boolean;
+}
+
+/**
+ * StaleBranchesRequest asks for the branches of a repository whose last
+ * commit is older than a number of days.
+ */
+export interface StaleBranchesRequest {
+    "repositoryPath": string;
+    "baseBranch": string;
+    "olderThanDays": number;
 }
 
 /**

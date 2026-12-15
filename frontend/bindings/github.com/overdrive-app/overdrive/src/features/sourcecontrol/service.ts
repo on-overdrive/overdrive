@@ -74,6 +74,14 @@ export function CreateTag(request: $models.CommitActionRequest): $CancellablePro
 }
 
 /**
+ * DeleteBranch deletes a local branch, its commits merged or not, or a
+ * branch on a remote, for everyone using it. A protected branch is refused.
+ */
+export function DeleteBranch(request: $models.DeleteBranchRequest): $CancellablePromise<void> {
+    return $Call.ByID(2967497361, request);
+}
+
+/**
  * DeleteTag removes a local tag.
  */
 export function DeleteTag(worktreePath: string, name: string): $CancellablePromise<void> {
@@ -178,6 +186,15 @@ export function StageFiles(worktreePath: string, paths: string[] | null): $Cance
  */
 export function StageHunk(request: $models.HunkRequest): $CancellablePromise<void> {
     return $Call.ByID(2094672808, request);
+}
+
+/**
+ * StaleBranches lists the branches whose last commit is older than asked,
+ * the oldest first. Protected branches, the base branch and the branches
+ * checked out in a worktree are left out.
+ */
+export function StaleBranches(request: $models.StaleBranchesRequest): $CancellablePromise<$models.StaleBranch[] | null> {
+    return $Call.ByID(45565011, request);
 }
 
 /**
