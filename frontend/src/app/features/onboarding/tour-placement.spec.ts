@@ -22,6 +22,11 @@ describe('placeCard', () => {
       expected: { top: 50, left: 628 },
     },
     {
+      name: 'in the corner of a whole screen',
+      anchor: { top: 50, left: 260, width: 740, height: 620 },
+      expected: { top: 442, left: 612 },
+    },
+    {
       name: 'in the center without an element',
       anchor: undefined,
       expected: { top: 250, left: 320 },
