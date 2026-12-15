@@ -1,5 +1,7 @@
 import { Injectable, computed, effect, inject, signal } from '@angular/core';
+import { ToastStore } from '@core/notifications/toast-store';
 import { ProjectsStore } from '@core/workspace/projects-store';
+import type { DropZone } from '@core/workspace/sidebar-placement';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { DEFAULT_PROJECT_FILTER, filtering, type ProjectFilter } from './project-filter';
 import { sidebarEntries } from './sidebar-entries';
@@ -12,6 +14,7 @@ const FILTER_STORAGE_KEY = 'overdrive.sidebar.project-filter';
 export class ProjectFilterStore {
   private readonly projects = inject(ProjectsStore);
   private readonly tasks = inject(TasksStore);
+  private readonly toasts = inject(ToastStore);
 
   readonly filter = signal<ProjectFilter>(readFilter());
   /** Whether a filter hides some projects. */
@@ -29,8 +32,6 @@ export class ProjectFilterStore {
   readonly listed = computed(() =>
     this.entries().flatMap((entry) => (entry.kind === 'group' ? entry.projects : [entry.project])),
   );
-  /** Dragging reorders the custom order, the only one it makes sense in. */
-  readonly reorderable = computed(() => this.filter().sort === 'custom');
 
   constructor() {
     effect(() => {
@@ -46,6 +47,23 @@ export class ProjectFilterStore {
 
   change(change: Partial<ProjectFilter>): void {
     this.filter.update((filter) => ({ ...filter, ...change }));
+  }
+
+  /**
+   * Drops a project or a group on another entry. Only the order of the user
+   * keeps the place, so the sidebar goes back to it.
+   */
+  async place(dragged: string, target: string, zone: DropZone): Promise<void> {
+    try {
+      await this.projects.place(dragged, target, zone);
+    } catch (error) {
+      this.toasts.showFailure(error);
+      return;
+    }
+    if (this.filter().sort !== 'custom') {
+      this.change({ sort: 'custom' });
+      this.toasts.show('The projects are back in your order');
+    }
   }
 
   reset(): void {

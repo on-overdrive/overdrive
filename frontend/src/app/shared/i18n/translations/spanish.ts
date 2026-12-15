@@ -820,6 +820,8 @@ export const SPANISH: Record<string, string> = {
   'Sort by recent activity': 'Ordenar por actividad reciente',
   'Sort by number of worktrees': 'Ordenar por número de worktrees',
   'Reset the filter': 'Restablecer el filtro',
+  'Empty group: drag a project here': 'Grupo vacío: arrastra un proyecto aquí',
+  'The projects are back in your order': 'Los proyectos vuelven a estar en tu orden',
   'No project matches the filter': 'Ningún proyecto coincide con el filtro',
   'Review #{number}': 'Revisión #{number}',
   'Review context': 'Contexto de la revisión',

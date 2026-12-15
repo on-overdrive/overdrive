@@ -4,6 +4,7 @@ import { ProjectsStore } from '@core/workspace/projects-store';
 import { defaultAvatarColor } from '@shared/avatar-colors';
 import { Icon } from '@shared/icon';
 import { IconButton } from '@shared/icon-button';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { CollapsedProjectsStore } from './collapsed-projects-store';
 import { ProjectFilterStore } from './project-filter-store';
 import { ProjectGroup } from './project-group';
@@ -17,7 +18,7 @@ const EDGE_RATIO = 0.25;
 /** A group card in the sidebar: its header, then the cards of its projects. */
 @Component({
   selector: 'app-project-folder',
-  imports: [Icon, IconButton, ProjectGroup],
+  imports: [Icon, IconButton, ProjectGroup, TranslatePipe],
   templateUrl: './project-folder.html',
   styleUrl: './project-folder.css',
   host: {
@@ -33,7 +34,7 @@ const EDGE_RATIO = 0.25;
 export class ProjectFolder {
   readonly entry = input.required<Extract<SidebarEntry, { kind: 'group' }>>();
   protected readonly projectsStore = inject(ProjectsStore);
-  protected readonly filters = inject(ProjectFilterStore);
+  private readonly filters = inject(ProjectFilterStore);
   protected readonly dropZone = signal<DropZone | undefined>(undefined);
   private readonly collapsedProjects = inject(CollapsedProjectsStore);
   private readonly contextMenu = inject(ContextMenuStore);
@@ -81,6 +82,16 @@ export class ProjectFolder {
     this.dropZone.set(zone);
   }
 
+  /** The message of an empty group drops into it. */
+  protected dragOverEmpty(event: DragEvent): void {
+    const dragged = this.projectsStore.dragging();
+    if (!dragged || this.projectsStore.findGroup(dragged)) {
+      return;
+    }
+    event.preventDefault();
+    this.dropZone.set('into');
+  }
+
   /** The gap below the card drops after the group. */
   protected dragOverGap(event: DragEvent): void {
     const dragged = this.projectsStore.dragging();
@@ -100,7 +111,7 @@ export class ProjectFolder {
       return;
     }
     event.preventDefault();
-    void this.projectsStore.place(dragged, this.group().id, zone);
+    void this.filters.place(dragged, this.group().id, zone);
   }
 
   protected openMenu(event: MouseEvent): void {

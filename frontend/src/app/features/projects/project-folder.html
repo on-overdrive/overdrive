@@ -1,6 +1,6 @@
 <div
   class="header"
-  [attr.draggable]="filters.reorderable()"
+  draggable="true"
   (dragstart)="startDrag($event)"
   (dragend)="projectsStore.dragging.set(undefined)"
   (dragover)="dragOver($event)"
@@ -26,6 +26,11 @@
   <div class="members">
     @for (project of entry().projects; track project.id) {
       <app-project-group [project]="project" />
+    } @empty {
+      <p class="empty" (dragover)="dragOverEmpty($event)">
+        <app-icon name="folderOpen" [size]="16" />
+        {{ 'Empty group: drag a project here' | t }}
+      </p>
     }
   </div>
 }

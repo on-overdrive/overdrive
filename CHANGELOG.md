@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- An empty group of projects says so, and takes the project dropped on it.
+
 ### Fixed
 
 - An agent's question asked while another task was shown went to its terminal
@@ -14,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   terminal. A subagent at work no longer hides that its agent waits for you.
 - A project dropped in the gap between two cards of the sidebar went to the end
   of the list; it now lands where the line shows.
+- Projects could not be dragged while the sidebar sorted them by name, activity
+  or worktrees, without a word. Dropping one now goes back to your own order.
 
 ## [0.20.0] - 2026-12-15
 

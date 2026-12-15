@@ -895,6 +895,8 @@ export const FRENCH: Record<string, string> = {
   'Sort by recent activity': 'Trier par activité récente',
   'Sort by number of worktrees': 'Trier par nombre de worktrees',
   'Reset the filter': 'Réinitialiser le filtre',
+  'Empty group: drag a project here': 'Groupe vide : glissez un projet ici',
+  'The projects are back in your order': 'Les projets sont de nouveau dans votre ordre',
   'No project matches the filter': 'Aucun projet ne correspond au filtre',
   'Review #{number}': 'Revue #{number}',
   'Review context': 'Contexte de la revue',

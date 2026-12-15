@@ -800,6 +800,8 @@ export const ARABIC: Record<string, string> = {
   'Sort by recent activity': 'الترتيب حسب النشاط الأخير',
   'Sort by number of worktrees': 'الترتيب حسب عدد أشجار العمل',
   'Reset the filter': 'إعادة ضبط التصفية',
+  'Empty group: drag a project here': 'مجموعة فارغة: اسحب مشروعًا إلى هنا',
+  'The projects are back in your order': 'عادت المشاريع إلى ترتيبك',
   'No project matches the filter': 'لا يوجد مشروع يطابق التصفية',
   'Review #{number}': 'مراجعة #{number}',
   'Review context': 'سياق المراجعة',

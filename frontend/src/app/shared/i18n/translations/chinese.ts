@@ -790,6 +790,8 @@ export const CHINESE: Record<string, string> = {
   'Sort by recent activity': '按最近活动排序',
   'Sort by number of worktrees': '按工作树数量排序',
   'Reset the filter': '重置筛选',
+  'Empty group: drag a project here': '空分组：将项目拖到此处',
+  'The projects are back in your order': '项目已恢复为你的顺序',
   'No project matches the filter': '没有项目符合筛选条件',
   'Review #{number}': '审查 #{number}',
   'Review context': '审查上下文',

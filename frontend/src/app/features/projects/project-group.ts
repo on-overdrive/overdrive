@@ -48,7 +48,7 @@ export class ProjectGroup {
     this.collapsedProjects.isExpanded(this.project().id),
   );
   protected readonly projects = inject(ProjectsStore);
-  protected readonly filters = inject(ProjectFilterStore);
+  private readonly filters = inject(ProjectFilterStore);
   protected readonly dropPlacement = signal<'before' | 'after' | undefined>(undefined);
 
   private readonly backgroundShells = inject(BackgroundShellsStore);
@@ -116,6 +116,6 @@ export class ProjectGroup {
       return;
     }
     event.preventDefault();
-    void this.projects.place(dragged, this.project().id, placement);
+    void this.filters.place(dragged, this.project().id, placement);
   }
 }

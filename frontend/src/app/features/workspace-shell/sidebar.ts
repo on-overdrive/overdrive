@@ -76,7 +76,7 @@ export class Sidebar {
     const onEmptySpace =
       event.target === list &&
       (!lastEntry || event.clientY > lastEntry.getBoundingClientRect().bottom);
-    const accepted = onEmptySpace && this.filters.reorderable() && !!this.projects.dragging();
+    const accepted = onEmptySpace && !!this.projects.dragging();
     this.endDrop.set(accepted);
     if (accepted) {
       event.preventDefault();
@@ -91,7 +91,7 @@ export class Sidebar {
     event.preventDefault();
     this.endDrop.set(false);
     this.projects.dragging.set(undefined);
-    void this.projects.place(dragged, '', 'after');
+    void this.filters.place(dragged, '', 'after');
   }
 
   protected entryKey(entry: SidebarEntry): string {
