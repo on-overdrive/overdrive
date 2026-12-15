@@ -51,6 +51,8 @@ import { TitleBar } from './title-bar';
 import { ToastStack } from './toast-stack';
 import { WorkspaceCommands } from './workspace-commands';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
+import { JumpBackInPanel } from '@features/jump-back-in/jump-back-in-panel';
+import { JumpBackInStore } from '@features/jump-back-in/jump-back-in-store';
 
 /** The window: bars, sidebar, task area, side panel and overlays. */
 @Component({
@@ -89,6 +91,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
     OnboardingDialog,
     TourOffer,
     Tour,
+    JumpBackInPanel,
   ],
   templateUrl: './workspace-shell.html',
   styleUrl: './workspace-shell.css',
@@ -109,6 +112,8 @@ export class WorkspaceShell {
   protected readonly onboarding = inject(OnboardingStore);
   protected readonly tour = inject(TourStore);
   protected readonly sidePanel = inject(SidePanelVisibility);
+  /** Watches for the user coming back after a long while, from launch. */
+  protected readonly jumpBackIn = inject(JumpBackInStore);
 
   constructor() {
     inject(ThemeLoader);
