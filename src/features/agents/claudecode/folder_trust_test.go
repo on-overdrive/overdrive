@@ -42,6 +42,18 @@ func TestTrustFolderKeepsTheRestOfTheConfiguration(t *testing.T) {
 	}
 }
 
+func TestTrustFolderNamesTheFolderAsClaudeCodeDoes(t *testing.T) {
+	directory := t.TempDir()
+	t.Setenv("CLAUDE_CONFIG_DIR", directory)
+	if err := TrustFolder(filepath.FromSlash("C:/bots/atlas")); err != nil {
+		t.Fatal(err)
+	}
+	content, err := os.ReadFile(filepath.Join(directory, ".claude.json"))
+	if err != nil || !strings.Contains(string(content), `"C:/bots/atlas"`) {
+		t.Fatalf("content = %s, %v", content, err)
+	}
+}
+
 func TestTrustFolderCreatesTheConfiguration(t *testing.T) {
 	directory := t.TempDir()
 	t.Setenv("CLAUDE_CONFIG_DIR", directory)

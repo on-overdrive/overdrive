@@ -43,6 +43,9 @@ func TrustFolder(folder string) error {
 	if projects == nil {
 		projects = map[string]any{}
 	}
+	// Claude Code names the folders with slashes, on Windows too: it would not
+	// recognise one written with backslashes, and would ask.
+	folder = filepath.ToSlash(folder)
 	project, _ := projects[folder].(map[string]any)
 	if project == nil {
 		project = map[string]any{}
