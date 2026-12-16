@@ -29,7 +29,7 @@
     <path class="projection" [attr.d]="projectionLine()" />
   }
   <path class="usage" [attr.d]="line()" />
-  @for (label of axisLabels(); track label.text) {
+  @for (label of axisLabels(); track label.anchor) {
     <text class="axis" [attr.x]="label.x" [attr.y]="height - 6" [attr.text-anchor]="label.anchor">
       {{ label.text }}
     </text>
@@ -50,6 +50,7 @@
     class="tooltip"
     [style.left.%]="(point.x / width) * 100"
     [style.top.%]="(point.y / height) * 100"
+    [style.--shift.%]="(-point.x / width) * 100"
   >
     {{ tooltipOf(point) }}
   </span>

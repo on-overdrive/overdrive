@@ -2,6 +2,7 @@ import { Component, computed, inject, input, signal } from '@angular/core';
 import type { Projection, WindowPoint } from '@backend/features/usage';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { timeOfDay } from '@shared/time-of-day';
+import { axisLabelsOf } from './usage-chart-labels';
 
 const WIDTH = 360;
 const HEIGHT = 140;
@@ -93,11 +94,13 @@ export class UsageChart {
 
   protected readonly nowX = computed(() => this.xOf(Date.now()));
 
-  protected readonly axisLabels = computed(() => [
-    { x: PADDING.left, anchor: 'start', text: this.formatTime(this.start()) },
-    { x: this.nowX(), anchor: 'middle', text: this.i18n.t('now') },
-    { x: WIDTH - PADDING.right, anchor: 'end', text: this.formatTime(this.end()) },
-  ]);
+  protected readonly axisLabels = computed(() =>
+    axisLabelsOf(
+      { x: PADDING.left, anchor: 'start', text: this.formatTime(this.start()) },
+      { x: this.nowX(), anchor: 'middle', text: this.i18n.t('now') },
+      { x: WIDTH - PADDING.right, anchor: 'end', text: this.formatTime(this.end()) },
+    ),
+  );
 
   protected readonly summary = computed(() => {
     const projection = this.projection();

@@ -13,6 +13,7 @@ import { Service as UsageService, type WindowReport } from '@backend/features/us
 import { inDesktopHost } from '@core/runtime/desktop-host';
 import { readFailure } from '@core/runtime/failure';
 import { Icon } from '@shared/icon';
+import { IconButton } from '@shared/icon-button';
 import { SegmentedControl, type SegmentOption } from '@shared/segmented-control';
 import { timeOfDay } from '@shared/time-of-day';
 import { timeUntil } from '@shared/time-until';
@@ -42,7 +43,7 @@ const MINIMUM_CENTS_AMOUNT = 100;
  */
 @Component({
   selector: 'app-usage-popover',
-  imports: [TranslatePipe, DecimalPipe, Icon, SegmentedControl, UsageChart],
+  imports: [TranslatePipe, DecimalPipe, Icon, IconButton, SegmentedControl, UsageChart],
   templateUrl: './usage-popover.html',
   styleUrl: './usage-popover.css',
   host: {
@@ -61,6 +62,12 @@ export class UsagePopover {
   protected readonly windows = WINDOWS;
   protected readonly report = signal<WindowReport | undefined>(undefined);
   protected readonly failure = signal('');
+  protected readonly refreshing = signal(false);
+  /** The report shown is still the one of the other window. */
+  protected readonly switching = computed(() => {
+    const report = this.report();
+    return report !== undefined && report.window !== this.window();
+  });
 
   /** The reset, shown beside the share used: in how long, and when. */
   protected readonly reset = computed(() => {
@@ -145,10 +152,17 @@ export class UsagePopover {
   constructor() {
     effect((onCleanup) => {
       const window = this.window();
+      this.failure.set('');
       void this.load(window);
       const timer = setInterval(() => void this.load(window), REFRESH_MILLISECONDS);
       onCleanup(() => clearInterval(timer));
     });
+  }
+
+  protected async refresh(): Promise<void> {
+    this.refreshing.set(true);
+    await this.load(this.window());
+    this.refreshing.set(false);
   }
 
   protected closeOutside(event: PointerEvent): void {
@@ -165,9 +179,17 @@ export class UsagePopover {
       return;
     }
     try {
-      this.report.set(await UsageService.Report(window));
+      const report = await UsageService.Report(window);
+      // The user may have switched to the other window meanwhile.
+      if (window !== this.window()) {
+        return;
+      }
+      this.report.set(report);
       this.failure.set('');
     } catch (error) {
+      if (window !== this.window()) {
+        return;
+      }
       this.report.set(undefined);
       this.failure.set(readFailure(error).message);
     }

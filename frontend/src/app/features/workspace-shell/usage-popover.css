@@ -26,8 +26,41 @@ header {
 }
 
 .title {
+  flex: 1;
   color: var(--color-text-strong);
   font-weight: 600;
+}
+
+.report {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+/* While the other window is read, blocks stand where its figures will be:
+   those of the previous one would mislead. */
+.loading :is(.hero, .reset, .fact, app-usage-chart) {
+  position: relative;
+  visibility: hidden;
+}
+
+.loading :is(.hero, .reset, .fact, app-usage-chart)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-active);
+  visibility: visible;
+}
+
+:host-context([data-motion='full']) .loading :is(.hero, .reset, .fact, app-usage-chart)::after {
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.4;
+  }
 }
 
 .summary {
@@ -111,4 +144,14 @@ header {
 .empty {
   margin: 0;
   color: var(--color-text-muted);
+}
+
+.spinning {
+  animation: spin 900ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
 }

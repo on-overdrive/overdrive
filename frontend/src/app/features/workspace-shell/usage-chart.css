@@ -59,5 +59,6 @@ svg {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   pointer-events: none;
-  transform: translate(-50%, calc(-100% - 8px));
+  /* It slides along with its point, so it never passes the edges. */
+  transform: translate(var(--shift), calc(-100% - 8px));
 }

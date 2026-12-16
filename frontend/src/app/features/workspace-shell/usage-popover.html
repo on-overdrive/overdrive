@@ -1,60 +1,70 @@
 <header>
   <span class="title">{{ 'Claude plan' | t }}</span>
+  <app-icon-button
+    icon="refresh"
+    label="Refresh"
+    [size]="14"
+    [class.spinning]="refreshing()"
+    [disabled]="refreshing()"
+    (pressed)="refresh()"
+  />
   <app-segmented-control [options]="windows" [(value)]="window" />
 </header>
 
 @if (report(); as report) {
-  <div class="summary">
-    <div class="hero">
-      <span class="percentage">{{ report.usedPercentage | number: '1.0-0' }}%</span>
-      <span class="used">{{ 'of the limit used' | t }}</span>
-    </div>
-    <div class="reset">
-      <span class="reset-label">{{ 'Resets in' | t }}</span>
-      <span class="reset-duration">{{ reset().duration }}</span>
-      <span class="reset-time">{{ reset().time }}</span>
-    </div>
-  </div>
-
-  <div class="facts">
-    <div class="fact" [class.warning]="forecast().warning">
-      <app-icon [name]="forecast().warning ? 'warning' : 'gauge'" [size]="14" />
-      <span>
-        {{ forecast().text }}
-        @if (pace()) {
-          <span class="subtle">{{ pace() }}</span>
-        }
-      </span>
-    </div>
-    @if (tokens(); as tokens) {
-      <div class="fact">
-        <app-icon name="sparkle" [size]="14" />
-        <span>
-          {{ '{total} tokens in this window' | t: { total: tokens.total } }}
-          <span class="subtle">{{ tokens.details }}</span>
-        </span>
+  <div class="report" [class.loading]="switching()" [attr.aria-busy]="switching()">
+    <div class="summary">
+      <div class="hero">
+        <span class="percentage">{{ report.usedPercentage | number: '1.0-0' }}%</span>
+        <span class="used">{{ 'of the limit used' | t }}</span>
       </div>
-    }
-    @if (apiCost(); as cost) {
-      <div class="fact">
-        <app-icon name="money" [size]="14" />
+      <div class="reset">
+        <span class="reset-label">{{ 'Resets in' | t }}</span>
+        <span class="reset-duration">{{ reset().duration }}</span>
+        <span class="reset-time">{{ reset().time }}</span>
+      </div>
+    </div>
+
+    <div class="facts">
+      <div class="fact" [class.warning]="forecast().warning">
+        <app-icon [name]="forecast().warning ? 'warning' : 'gauge'" [size]="14" />
         <span>
-          {{ 'About {amount} at the API prices' | t: { amount: cost.amount } }}
-          @if (cost.partial) {
-            <span class="subtle">{{ 'Some models have no known price.' | t }}</span>
+          {{ forecast().text }}
+          @if (pace()) {
+            <span class="subtle">{{ pace() }}</span>
           }
         </span>
       </div>
-    }
-  </div>
+      @if (tokens(); as tokens) {
+        <div class="fact">
+          <app-icon name="sparkle" [size]="14" />
+          <span>
+            {{ '{total} tokens in this window' | t: { total: tokens.total } }}
+            <span class="subtle">{{ tokens.details }}</span>
+          </span>
+        </div>
+      }
+      @if (apiCost(); as cost) {
+        <div class="fact">
+          <app-icon name="money" [size]="14" />
+          <span>
+            {{ 'About {amount} at the API prices' | t: { amount: cost.amount } }}
+            @if (cost.partial) {
+              <span class="subtle">{{ 'Some models have no known price.' | t }}</span>
+            }
+          </span>
+        </div>
+      }
+    </div>
 
-  <app-usage-chart
-    [points]="report.points ?? []"
-    [projection]="report.projection"
-    [startsAt]="report.startsAt"
-    [resetsAt]="report.resetsAt"
-    [usedPercentage]="report.usedPercentage"
-  />
+    <app-usage-chart
+      [points]="report.points ?? []"
+      [projection]="report.projection"
+      [startsAt]="report.startsAt"
+      [resetsAt]="report.resetsAt"
+      [usedPercentage]="report.usedPercentage"
+    />
+  </div>
 } @else {
-  <p class="empty">{{ failure() || 'Reading the usage…' }}</p>
+  <p class="empty">{{ failure() || ('Reading the usage…' | t) }}</p>
 }
