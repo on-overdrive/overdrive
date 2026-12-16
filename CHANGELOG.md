@@ -29,6 +29,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Reviewing the stale branches from the settings opens over the settings, no
+  longer behind them, and Escape closes the review alone.
 - Right after a limit of the Claude plan resets, its forecast no longer counts
   the share of the window that just ended as used in the new one.
 - The kept branches of the stale branches settings no longer sit under a large

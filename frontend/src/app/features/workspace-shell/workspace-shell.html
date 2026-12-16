@@ -113,13 +113,6 @@
 @if (jumpBackIn.open()) {
   <app-jump-back-in-panel />
 }
-@if (hookSetup.project()) {
-  <app-worktree-hook-setup-dialog />
-} @else if (staleWorktrees.open()) {
-  <app-stale-worktrees-dialog />
-} @else if (staleBranches.open()) {
-  <app-stale-branches-dialog />
-}
 <app-context-menu />
 @if (panels.paletteOpen()) {
   @defer {
@@ -131,6 +124,14 @@
   @defer {
     <app-settings-dialog />
   }
+}
+<!-- After the settings, which open some of them, to show over them. -->
+@if (hookSetup.project()) {
+  <app-worktree-hook-setup-dialog />
+} @else if (staleWorktrees.open()) {
+  <app-stale-worktrees-dialog />
+} @else if (staleBranches.open()) {
+  <app-stale-branches-dialog />
 }
 <!-- Loaded once an update shows; it then stays to restart after the sessions. -->
 @defer (when updates.dialogOpen()) {

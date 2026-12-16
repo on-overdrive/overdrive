@@ -107,6 +107,7 @@ export class SettingsDialog {
       event.defaultPrevented ||
       this.confirmations.pending() ||
       this.prompts.pending() ||
+      document.querySelector('app-dialog-frame') ||
       target?.closest('.cm-editor')
     ) {
       return;
