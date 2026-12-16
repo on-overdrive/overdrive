@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Opening Overdrive a second time, then closing it, left the agents of the first
   window unable to reach it: their tools, SSH included, answered that the
   application is not running. They reach it again within seconds.
+- Opening Overdrive while it runs shows its window, rather than a second one
+  that resumed the same agents again.
 
 ## [0.21.0] - 2026-12-15
 
