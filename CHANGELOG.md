@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.22.0] - 2026-12-16
+
 ### Added
 
 - Hovering a message of the chat shows the date and time it was sent.
@@ -60,6 +62,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - After a project is added, Overdrive offers to prepare its worktrees: the
   default agent writes the hook, or the hook of another project is copied. The
   offer can be turned off in Settings → Worktree hooks.
+
+### Changed
+
+- Settings → Scripts puts the option that opens the scripts panel above the
+  scripts, as it applies to all of them; with no script, the page shows one
+  card with a New script button.
 
 ### Fixed
 
@@ -1203,7 +1211,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Installers for macOS, Linux and Windows, and updates from within the
   application that never interrupt a running session.
 
-[Unreleased]: https://github.com/on-overdrive/overdrive/compare/v0.21.0...HEAD
+[Unreleased]: https://github.com/on-overdrive/overdrive/compare/v0.22.0...HEAD
+[0.22.0]: https://github.com/on-overdrive/overdrive/compare/v0.21.0...v0.22.0
 [0.21.0]: https://github.com/on-overdrive/overdrive/compare/v0.20.0...v0.21.0
 [0.20.0]: https://github.com/on-overdrive/overdrive/compare/v0.19.0...v0.20.0
 [0.19.0]: https://github.com/on-overdrive/overdrive/compare/v0.18.0...v0.19.0
