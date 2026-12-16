@@ -2,6 +2,7 @@ package usage
 
 import (
 	"encoding/json"
+	"log/slog"
 	"sync"
 	"time"
 
@@ -153,6 +154,8 @@ type Service struct {
 	// leaves the titles Claude Code gave them.
 	taskTitles TaskTitles
 	alerts     alertWatch
+	// ledger tells the tasks of the conversations; nil leaves them out.
+	ledger *Ledger
 }
 
 // TaskTitles gives the title of a task, empty for an unknown one.
@@ -185,7 +188,14 @@ func (service *Service) Current() Snapshot {
 // TokenHistory returns the tokens Claude Code used each day on this
 // computer, by model, reading the transcripts changed since the last time.
 func (service *Service) TokenHistory() TokenHistory {
-	return service.tracker.RefreshTokenHistory()
+	history := service.tracker.RefreshTokenHistory()
+	history.Tasks = map[string]TaskLabel{}
+	if service.ledger != nil {
+		if err := service.ledger.labelTasks(&history); err != nil {
+			slog.Error("reading the tasks of the token history", "error", err)
+		}
+	}
+	return history
 }
 
 // Report tells where a plan window, fiveHour or sevenDay, stands and where

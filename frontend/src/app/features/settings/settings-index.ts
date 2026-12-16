@@ -77,7 +77,16 @@ export const SETTINGS_INDEX: Partial<Record<SettingsSection, IndexedSetting[]>> 
     { label: 'Task cards' },
     ...TASK_CARD_ITEMS.map(({ label, hint }) => ({ label, hint })),
   ],
-  tokenUsage: [{ label: 'Activity' }],
+  tokenUsage: [
+    { label: 'Activity' },
+    { label: 'Prompt cache' },
+    {
+      label: 'Read from the cache',
+      hint: 'The share of the tokens sent to Claude that its cache already held, at a fraction of the price.',
+    },
+    { label: 'Merged pull requests' },
+    { label: 'Average cost of a merged pull request' },
+  ],
   worktreeHooks: [
     {
       label: 'Offer a hook when a project is added',
@@ -158,6 +167,16 @@ export const SETTINGS_INDEX: Partial<Record<SettingsSection, IndexedSetting[]>> 
     {
       label: 'Pause automatic work at',
       hint: 'Scheduled tasks and the babysitter wait while the 5-hour or 7-day usage of Claude is this high, then go on. Only the limits of Claude are known.',
+    },
+    { label: 'Budgets' },
+    {
+      label: 'Budget of an automatic run',
+      hint: 'For each run of a scheduled task, or of a bot working in the background, at the API prices. Only Claude Code tells what it spends.',
+    },
+    { label: 'Stop the agent at its budget' },
+    {
+      label: 'Budget of a task',
+      hint: 'Warns each time a task you work on spends this much more, all its conversations together. It never stops an agent.',
     },
   ],
   scripts: [

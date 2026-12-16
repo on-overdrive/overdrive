@@ -1,11 +1,12 @@
 import { inject, Injectable } from '@angular/core';
-import type { UsageAlertEvent } from '@backend/domain';
+import type { BudgetReachedEvent, UsageAlertEvent } from '@backend/domain';
 import { Service as NotificationsService } from '@backend/features/notifications';
 import { ToastStore } from '@core/notifications/toast-store';
 import { inDesktopHost } from '@core/runtime/desktop-host';
 import { onRuntimeEvent } from '@core/runtime/runtime-events';
 import { NotificationTarget } from '@features/workspace-shell/notification-target';
 import { I18nStore } from '@shared/i18n/i18n-store';
+import { budgetDetails, budgetTitle } from './budget-alerts';
 import { alertDetails, alertTaskId, alertTitle } from './usage-alerts';
 
 /** An alert stays long enough to read the conversations it names. */
@@ -24,7 +25,26 @@ export class UsageAlertsStore {
   constructor() {
     if (inDesktopHost()) {
       onRuntimeEvent<UsageAlertEvent>('usage:alert', (alert) => void this.show(alert));
+      onRuntimeEvent<BudgetReachedEvent>(
+        'usage:budget-reached',
+        (reached) => void this.showBudget(reached),
+      );
     }
+  }
+
+  private async showBudget(reached: BudgetReachedEvent): Promise<void> {
+    if (!(await wanted())) {
+      return;
+    }
+    this.toasts.show(
+      `${this.i18n.t(budgetTitle(reached))} · ${budgetDetails(reached, this.i18n.language())}`,
+      'warning',
+      {
+        label: this.i18n.t('Open'),
+        run: () => this.target.open({ taskId: reached.taskId }),
+      },
+      TOAST_MILLISECONDS,
+    );
   }
 
   private async show(alert: UsageAlertEvent): Promise<void> {

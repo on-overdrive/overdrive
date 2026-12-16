@@ -1,6 +1,6 @@
 import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { Browser } from '@wailsio/runtime';
-import type { PullRequestBoardReadEvent } from '@backend/domain';
+import { AgentWork, type PullRequestBoardReadEvent } from '@backend/domain';
 import {
   Service as ReviewsService,
   type BoardPullRequest,
@@ -214,6 +214,7 @@ export class PullRequestBoardStore {
       issueDescription: '',
       pinnedFiles: [],
       withoutAgent: false,
+      work: AgentWork.AgentWorkReview,
       prompt: review.startNow ? this.reviewPrompt().firstInstruction.trim() || REVIEW_PROMPT : '',
     });
     this.reviewing.set(undefined);

@@ -13,6 +13,8 @@ type AgentSession struct {
 	StartedAt                 time.Time  `json:"startedAt"`
 	EndedAt                   *time.Time `json:"endedAt"`
 	ExitCode                  *int       `json:"exitCode"`
+	// Work is what started the session; it resumes with the same model.
+	Work AgentWork `json:"work,omitempty"`
 }
 
 // Resumable reports whether the agent can resume this session.

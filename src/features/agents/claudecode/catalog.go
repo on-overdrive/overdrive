@@ -12,8 +12,10 @@ func (provider *Provider) Catalog() agents.Catalog {
 			{Identifier: "plan", Label: "Plan", Description: "Explores and proposes a plan without changing anything.", Arguments: []string{"--permission-mode", "plan"}},
 			{Identifier: "yolo", Label: "YOLO", Description: "Never asks: edits and runs anything.", Arguments: []string{"--dangerously-skip-permissions"}, Dangerous: true},
 		},
-		ModelFlag: "--model",
-		Models:    []string{"opus", "sonnet", "haiku", "claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5", "claude-fable-5-2"},
+		ModelFlag:       "--model",
+		Models:          []string{"opus", "sonnet", "haiku", "claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5", "claude-fable-5-2"},
+		Efforts:         []string{"low", "medium", "high", "xhigh", "max"},
+		EffortArguments: []string{"--effort", agents.EffortPlaceholder},
 		Flags: []agents.Flag{
 			{Name: "--add-dir", Value: "directory", Description: "Lets the agent read and edit another directory."},
 			{Name: "--allowedTools", Value: "tools", Description: "Tools allowed without asking, such as \"Bash(npm test)\"."},

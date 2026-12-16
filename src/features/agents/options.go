@@ -2,8 +2,10 @@ package agents
 
 import (
 	"encoding/json"
+	"slices"
 	"strings"
 
+	"github.com/overdrive-app/overdrive/src/domain"
 	"github.com/overdrive-app/overdrive/src/shared/failures"
 )
 
@@ -34,7 +36,15 @@ type Catalog struct {
 	Modes     []Mode   `json:"modes"`
 	ModelFlag string   `json:"modelFlag"`
 	Models    []string `json:"models"`
-	Flags     []Flag   `json:"flags"`
+	// Efforts are the levels of thinking to choose from, the lowest first;
+	// none for an agent that cannot be told. EffortArguments set one, in place
+	// of EffortPlaceholder.
+	Efforts         []string `json:"efforts"`
+	EffortArguments []string `json:"effortArguments"`
+	// AnswersQuestions tells an agent that can answer one question without a
+	// terminal, as the triage of changes asks; the service fills it.
+	AnswersQuestions bool   `json:"answersQuestions"`
+	Flags            []Flag `json:"flags"`
 }
 
 // CatalogProvider is a provider with options the user can choose.
@@ -48,24 +58,56 @@ type Options struct {
 	Model string `json:"model"`
 	// ExtraArguments are more flags, written as on a command line.
 	ExtraArguments string `json:"extraArguments"`
+	// Work holds the model and effort of each kind of work the agent does
+	// apart from that of the user, such as a schedule.
+	Work map[domain.AgentWork]WorkOptions `json:"work,omitempty"`
 }
 
-// Arguments turns options into command line arguments.
-func (catalog Catalog) Arguments(options Options) ([]string, error) {
+// EffortPlaceholder stands for the effort in the arguments that set it.
+const EffortPlaceholder = "{effort}"
+
+// WorkOptions are the model and the effort of a kind of work; an empty one
+// keeps what the agent uses for the user.
+type WorkOptions struct {
+	Model  string `json:"model"`
+	Effort string `json:"effort"`
+}
+
+// EffortArgumentsFor are the arguments that set an effort; none for an effort
+// the agent does not know.
+func (catalog Catalog) EffortArgumentsFor(effort string) []string {
+	if !slices.Contains(catalog.Efforts, effort) {
+		return nil
+	}
+	arguments := make([]string, len(catalog.EffortArguments))
+	for index, argument := range catalog.EffortArguments {
+		arguments[index] = strings.ReplaceAll(argument, EffortPlaceholder, effort)
+	}
+	return arguments
+}
+
+// Arguments turns options into command line arguments, for a kind of work.
+func (catalog Catalog) Arguments(options Options, work domain.AgentWork) ([]string, error) {
+	chosen := options.Work[work]
 	arguments := []string{}
 	for _, mode := range catalog.Modes {
 		if mode.Identifier == options.Mode {
 			arguments = append(arguments, mode.Arguments...)
 		}
 	}
-	if model := strings.TrimSpace(options.Model); model != "" && catalog.ModelFlag != "" {
+	model := strings.TrimSpace(options.Model)
+	if own := strings.TrimSpace(chosen.Model); own != "" {
+		model = own
+	}
+	if model != "" && catalog.ModelFlag != "" {
 		arguments = append(arguments, catalog.ModelFlag, model)
 	}
 	extra, err := SplitArguments(options.ExtraArguments)
 	if err != nil {
 		return nil, err
 	}
-	return append(arguments, extra...), nil
+	// The last effort given wins over one among the extra flags.
+	return append(append(arguments, extra...), catalog.EffortArgumentsFor(chosen.Effort)...), nil
 }
 
 // SplitArguments splits a command line into arguments, keeping quoted text

@@ -103,6 +103,9 @@ type CreateRequest struct {
 	// Prompt is the first instruction given to the agent, which then works
 	// without waiting for the user.
 	Prompt string `json:"prompt"`
+	// Work is what the task is for, which can choose the model of its agent;
+	// empty for the work of the user.
+	Work domain.AgentWork `json:"work,omitempty"`
 }
 
 // Create records the task and prepares it in the background: worktree,
@@ -213,7 +216,7 @@ func (orchestrator *Orchestrator) prepare(task domain.Task, project domain.Proje
 
 	orchestrator.reportProgress(task.ID, domain.WorktreeCreationStepStartingAgent, "Starting the agent")
 	orchestrator.SetStatus(task.ID, domain.TaskStatusIdle)
-	start := AgentStartRequest{TaskID: task.ID, TerminalID: domain.AgentTerminalID(task.ID), Prompt: request.Prompt}
+	start := AgentStartRequest{TaskID: task.ID, TerminalID: domain.AgentTerminalID(task.ID), Prompt: request.Prompt, Work: request.Work}
 	if err := orchestrator.StartAgent(start); err != nil {
 		fail("Could not start the agent", err)
 		return

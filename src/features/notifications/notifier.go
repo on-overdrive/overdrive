@@ -133,6 +133,11 @@ func (notifier *Notifier) Subscribe(bus *eventbus.Bus) {
 			notifier.announceUsageAlert(alert)
 		}
 	})
+	bus.Subscribe(domain.EventBudgetReached, func(event eventbus.Event) {
+		if reached, ok := event.Payload.(domain.BudgetReachedEvent); ok {
+			notifier.announceBudgetReached(reached)
+		}
+	})
 	bus.Subscribe(domain.EventPullRequestChanged, func(event eventbus.Event) {
 		if change, ok := event.Payload.(domain.PullRequestChangedEvent); ok {
 			notifier.announcePullRequestChange(change)

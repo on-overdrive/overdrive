@@ -83,6 +83,7 @@ type services struct {
 	openRequests     *notifications.OpenRequestTracker
 	sessions         *sessions.Repository
 	usageTracker     *usage.Tracker
+	taskRepository   *tasks.Repository
 	notifier         *notifications.Notifier
 	orchestrator     *tasks.Orchestrator
 	agentRegistry    *agents.Registry
@@ -313,6 +314,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		openRequests:     openRequests,
 		sessions:         sessionRepository,
 		usageTracker:     usageTracker,
+		taskRepository:   taskRepository,
 		notifier:         notifier,
 		orchestrator:     orchestrator,
 		agentRegistry:    agentRegistry,
@@ -364,7 +366,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 			assistantTerminals{manager: terminalManager},
 		),
 		CodeReview: codereview.NewService(
-			assistantAgents{registry: agentRegistry, options: agentsService},
+			assistantAgents{registry: agentRegistry, options: agentsService, work: domain.AgentWorkTriage},
 			diffService,
 		),
 		Schedules: schedulesService,
@@ -410,6 +412,9 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 	// New usage from Claude Code may put a plan limit at risk.
 	usageService := featureServices.Usage
 	usage.UseTaskTitles(usageService, taskTitles{repository: taskRepository})
+	usageLedger := usage.NewLedger(connection)
+	usage.UseLedger(usageService, usageLedger)
+	reviews.UseMergeRecorder(featureServices.Reviews, mergeRecorder{ledger: usageLedger})
 	bus.Subscribe(domain.EventUsageChanged, func(eventbus.Event) { usage.NudgeAlerts(usageService) })
 	return featureServices, nil
 }
@@ -444,6 +449,12 @@ func (featureServices *services) start(ctx context.Context) error {
 	go stayawake.Watch(ctx, featureServices.StayAwake)
 	go usage.WatchTokenHistory(ctx, featureServices.usageTracker)
 	go usage.WatchAlerts(ctx, featureServices.Usage)
+	go usage.WatchBudgets(ctx, featureServices.Usage, budgetedAgents{
+		orchestrator: featureServices.orchestrator,
+		repository:   featureServices.taskRepository,
+		terminals:    featureServices.terminalManager,
+		bots:         featureServices.Bots,
+	})
 	go activity.Watch(ctx, featureServices.Activity)
 	return nil
 }

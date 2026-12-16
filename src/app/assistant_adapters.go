@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/overdrive-app/overdrive/src/domain"
 	"github.com/overdrive-app/overdrive/src/features/agents"
 	"github.com/overdrive-app/overdrive/src/features/assistant"
 	"github.com/overdrive-app/overdrive/src/features/projects"
@@ -19,6 +20,8 @@ import (
 type assistantAgents struct {
 	registry *agents.Registry
 	options  *agents.Service
+	// work can have its own model and effort.
+	work domain.AgentWork
 }
 
 func (adapter assistantAgents) Command(providerIdentifier string) (assistant.Command, error) {
@@ -32,8 +35,14 @@ func (adapter assistantAgents) Command(providerIdentifier string) (assistant.Com
 		return assistant.Command{}, failures.New(failures.KindInvalidInput,
 			name+" cannot answer the assistant: choose Claude Code, Codex or OpenCode as the default agent")
 	}
-	model := strings.TrimSpace(adapter.options.Options()[providerIdentifier].Model)
-	return assistant.Command{AgentName: name, Arguments: oneShot.OneShot(model).Arguments}, nil
+	options := adapter.options.Options()[providerIdentifier]
+	chosen := options.Work[adapter.work]
+	model := strings.TrimSpace(chosen.Model)
+	if model == "" {
+		model = strings.TrimSpace(options.Model)
+	}
+	effort := adapter.options.Catalogs()[providerIdentifier].EffortArgumentsFor(chosen.Effort)
+	return assistant.Command{AgentName: name, Arguments: oneShot.OneShot(model, effort...).Arguments}, nil
 }
 
 // assistantProjects tells the assistant where a project is.

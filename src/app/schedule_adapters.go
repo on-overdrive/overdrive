@@ -1,6 +1,7 @@
 package app
 
 import (
+	"github.com/overdrive-app/overdrive/src/domain"
 	"github.com/overdrive-app/overdrive/src/features/agents"
 	"github.com/overdrive-app/overdrive/src/features/bots"
 	"github.com/overdrive-app/overdrive/src/features/schedules"
@@ -32,6 +33,7 @@ func (starter scheduledTaskStarter) StartTask(request schedules.TaskRequest) (st
 		ContextProfileIdentifier: request.ContextProfileIdentifier,
 		StartPoint:               tasks.StartPoint{Kind: "base"},
 		Prompt:                   request.Prompt,
+		Work:                     domain.AgentWorkSchedule,
 	})
 	return task.ID, err
 }

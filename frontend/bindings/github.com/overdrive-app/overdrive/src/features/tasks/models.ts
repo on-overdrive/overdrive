@@ -57,6 +57,12 @@ export interface CreateRequest {
      * without waiting for the user.
      */
     "prompt": string;
+
+    /**
+     * Work is what the task is for, which can choose the model of its agent;
+     * empty for the work of the user.
+     */
+    "work"?: domain$0.AgentWork;
 }
 
 /**

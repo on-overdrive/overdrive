@@ -7,8 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The token usage settings show how much Claude reads from its prompt cache,
+  and what sending conversations again cost: after the cache expired, after a
+  change of model, or for another cause.
+- The token usage settings show what each task used, and the average cost of a
+  merged pull request. The conversations left behind by `/clear` and those of
+  removed tasks count too.
+- Scheduled tasks, bots, pull request reviews and the triage of changes can
+  each have their own model and effort, in the settings of the agent. A
+  conversation keeps them when it resumes, so its cache stays valid.
+- Budgets, in Settings → Token savings: a run of a scheduled task or of a bot
+  in the background stops, or warns, at the amount you choose, and a task you
+  work on warns each time it spends its budget once more. Claude Code only.
+- A button reads the Claude plan usage again, in its popover, which shows that
+  it loads when you switch between 5 hours and 7 days.
+
 ### Fixed
 
+- The chart of the Claude plan usage no longer writes "now" over the time of
+  the reset when it is close, and keeps its tooltip inside the popover.
 - The collapsed sidebar lists the branches or the bots when that view is
   chosen, instead of always the projects.
 - The Run tab and the tabs of scripts no longer come back empty when Overdrive

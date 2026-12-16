@@ -62,7 +62,9 @@ func (service *Service) Catalogs() map[string]Catalog {
 			continue
 		}
 		if withCatalog, ok := provider.(CatalogProvider); ok {
-			catalogs[available.Identifier] = withCatalog.Catalog()
+			catalog := withCatalog.Catalog()
+			_, catalog.AnswersQuestions = provider.(OneShotProvider)
+			catalogs[available.Identifier] = catalog
 		}
 	}
 	return catalogs
@@ -86,7 +88,7 @@ func (service *Service) SaveOptions(identifier string, options Options) error {
 	}
 	options.Model = strings.TrimSpace(options.Model)
 	options.ExtraArguments = strings.TrimSpace(options.ExtraArguments)
-	if _, err := catalog.Arguments(options); err != nil {
+	if _, err := catalog.Arguments(options, domain.AgentWorkUser); err != nil {
 		return err
 	}
 	encoded, err := json.Marshal(options)
@@ -97,13 +99,13 @@ func (service *Service) SaveOptions(identifier string, options Options) error {
 }
 
 // LaunchArguments returns the arguments the options of an agent add to its
-// command; none for an agent without options.
-func (service *Service) LaunchArguments(identifier string) []string {
+// command, for a kind of work; none for an agent without options.
+func (service *Service) LaunchArguments(identifier string, work domain.AgentWork) []string {
 	catalog, found := service.Catalogs()[identifier]
 	if !found {
 		return nil
 	}
-	arguments, err := catalog.Arguments(loadOptions(service.settings, identifier))
+	arguments, err := catalog.Arguments(loadOptions(service.settings, identifier), work)
 	if err != nil {
 		return nil
 	}

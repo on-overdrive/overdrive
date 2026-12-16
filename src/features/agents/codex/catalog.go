@@ -11,8 +11,10 @@ func (provider *Provider) Catalog() agents.Catalog {
 			{Identifier: "fullAuto", Label: "Full auto", Description: "Edits the workspace and runs commands in the sandbox without asking.", Arguments: []string{"--full-auto"}},
 			{Identifier: "yolo", Label: "YOLO", Description: "No sandbox and no approvals.", Arguments: []string{"--dangerously-bypass-approvals-and-sandbox"}, Dangerous: true},
 		},
-		ModelFlag: "--model",
-		Models:    []string{"gpt-5-codex", "gpt-5"},
+		ModelFlag:       "--model",
+		Models:          []string{"gpt-5-codex", "gpt-5"},
+		Efforts:         []string{"low", "medium", "high"},
+		EffortArguments: []string{"--config", "model_reasoning_effort=" + agents.EffortPlaceholder},
 		Flags: []agents.Flag{
 			{Name: "--search", Description: "Lets the agent search the web."},
 			{Name: "--sandbox", Value: "read-only | workspace-write | danger-full-access", Description: "Where commands may write."},

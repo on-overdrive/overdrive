@@ -29,6 +29,10 @@ func (orchestrator *Orchestrator) SetAgentStatus(taskID string, agentID string, 
 		}
 		orchestrator.agentStatusSince[taskID][agentID] = time.Now()
 	}
+	if agent, running := orchestrator.runningAgents[agentID]; running && status == domain.TaskStatusCompleted {
+		agent.unattended = false
+		orchestrator.runningAgents[agentID] = agent
+	}
 	summary := domain.MostUrgent(valuesOf(statuses))
 	orchestrator.mutex.Unlock()
 

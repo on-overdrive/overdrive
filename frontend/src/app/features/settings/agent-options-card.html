@@ -60,6 +60,12 @@
 
   <code class="preview" [title]="'The command the agent starts with' | t">{{ preview() }}</code>
 
+  <app-agent-work-options
+    [catalog]="catalog()"
+    [choices]="work()"
+    (choicesChange)="changeWork($event)"
+  />
+
   @if (configurationFiles().length > 0) {
     <app-agent-configuration-files
       [agent]="agent().identifier"

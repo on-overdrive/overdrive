@@ -19,6 +19,7 @@ import { ToastStore } from '@core/notifications/toast-store';
 import { AgentIcon } from '@shared/agent-icon';
 import { Combobox, type ComboboxOption } from '@shared/combobox';
 import { AgentConfigurationFiles } from './agent-configuration-files';
+import { AgentWorkOptions, type WorkChoices } from './agent-work-options';
 import { FlagInput } from './flag-input';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
@@ -28,7 +29,14 @@ const SAVE_DELAY_MILLISECONDS = 500;
 /** How one built-in agent starts: its mode, its model and more flags. */
 @Component({
   selector: 'app-agent-options-card',
-  imports: [TranslatePipe, AgentIcon, AgentConfigurationFiles, Combobox, FlagInput],
+  imports: [
+    TranslatePipe,
+    AgentIcon,
+    AgentConfigurationFiles,
+    AgentWorkOptions,
+    Combobox,
+    FlagInput,
+  ],
   templateUrl: './agent-options-card.html',
   styleUrl: './agent-options-card.css',
   host: { '[class.missing]': '!agent().installed' },
@@ -45,6 +53,7 @@ export class AgentOptionsCard {
   protected readonly mode = signal('');
   protected readonly model = signal('');
   protected readonly extraArguments = signal('');
+  protected readonly work = signal<WorkChoices>({});
   protected readonly saved = signal(false);
   private timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -75,6 +84,7 @@ export class AgentOptionsCard {
         this.mode.set(options?.mode || this.modes()[0]?.identifier || '');
         this.model.set(options?.model ?? '');
         this.extraArguments.set(options?.extraArguments ?? '');
+        this.work.set(options?.work ?? {});
       });
     });
   }
@@ -94,6 +104,11 @@ export class AgentOptionsCard {
     this.scheduleSave();
   }
 
+  protected changeWork(work: WorkChoices): void {
+    this.work.set(work);
+    this.scheduleSave();
+  }
+
   private scheduleSave(): void {
     this.saved.set(false);
     clearTimeout(this.timer);
@@ -106,6 +121,7 @@ export class AgentOptionsCard {
         mode: this.mode(),
         model: this.model(),
         extraArguments: this.extraArguments(),
+        work: this.work(),
       });
       this.saved.set(true);
     } catch (error) {

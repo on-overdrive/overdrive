@@ -8,6 +8,8 @@ import { friendlyModelName } from '@shared/model-names';
 import { SegmentedControl } from '@shared/segmented-control';
 import { ActivityYear } from './activity-year';
 import { TokenBreakdown } from './token-breakdown';
+import { TokenCacheCard } from './token-cache-card';
+import { TokenTaskCosts } from './token-task-costs';
 import { TokenShareList, type ShareRow } from './token-share-list';
 import { compactTokens, dollars } from './token-format';
 import {
@@ -28,7 +30,15 @@ import { firstDayOf, modelsOf, periodsOf, type TokenPeriod } from './token-histo
  */
 @Component({
   selector: 'app-token-usage-settings',
-  imports: [ActivityYear, TranslatePipe, SegmentedControl, TokenShareList, TokenBreakdown],
+  imports: [
+    ActivityYear,
+    TranslatePipe,
+    SegmentedControl,
+    TokenShareList,
+    TokenCacheCard,
+    TokenTaskCosts,
+    TokenBreakdown,
+  ],
   templateUrl: './token-usage-settings.html',
   styleUrls: ['./settings-section.css', './settings-card.css', './token-usage-settings.css'],
 })
@@ -147,7 +157,9 @@ export class TokenUsageSettings {
         projects: [],
         conversations: [],
         tools: [],
+        cacheRebuilds: [],
         labels: {},
+        tasks: {},
         readAt: '',
       });
       return;

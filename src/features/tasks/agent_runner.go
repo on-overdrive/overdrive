@@ -41,6 +41,9 @@ type AgentStartRequest struct {
 	// Prompt is the first instruction of a new session; only the backend sets
 	// it.
 	Prompt string `json:"-"`
+	// Work is what starts the agent; a resumed session keeps its own. Only the
+	// backend sets it.
+	Work domain.AgentWork `json:"-"`
 }
 
 // stoppedExitCode is the exit code of a process the user or the application
@@ -52,6 +55,10 @@ type runningAgent struct {
 	taskID             string
 	sessionID          string
 	providerIdentifier string
+	startedAt          time.Time
+	// unattended tells an agent in the first turn a schedule gave it: what
+	// comes next is asked by the user.
+	unattended bool
 }
 
 // Start runs the first agent of the task in a new session.
@@ -126,6 +133,7 @@ func (orchestrator *Orchestrator) StartAgent(request AgentStartRequest) error {
 	if err != nil {
 		return err
 	}
+	work := orchestrator.workOf(request, terminalID, providerIdentifier)
 	hookEnvironment := orchestrator.dependencies.Hooks.Environment(task.ID, terminalID)
 	savings := orchestrator.TokenSavings()
 	specification := AgentSpecification{
@@ -138,6 +146,7 @@ func (orchestrator *Orchestrator) StartAgent(request AgentStartRequest) error {
 		AutoCompactPercentage:  savings.AutoCompactPercentage,
 		LeaveOutOverdriveTools: savings.LeaveOutOverdriveTools,
 		LeftOutOverdriveTools:  savings.LeftOutOverdriveTools,
+		Work:                   work,
 	}
 
 	command, resumed, err := orchestrator.agentCommand(task, terminalID, providerIdentifier, specification, request)
@@ -148,7 +157,7 @@ func (orchestrator *Orchestrator) StartAgent(request AgentStartRequest) error {
 		return err
 	}
 
-	session, err := orchestrator.recordSession(task.ID, terminalID, providerIdentifier, command, resumed)
+	session, err := orchestrator.recordSession(task.ID, terminalID, providerIdentifier, work, command, resumed)
 	if err != nil {
 		return err
 	}
@@ -168,7 +177,10 @@ func (orchestrator *Orchestrator) StartAgent(request AgentStartRequest) error {
 	}
 
 	orchestrator.mutex.Lock()
-	orchestrator.runningAgents[terminalID] = runningAgent{taskID: task.ID, sessionID: session.ID, providerIdentifier: providerIdentifier}
+	orchestrator.runningAgents[terminalID] = runningAgent{
+		taskID: task.ID, sessionID: session.ID, providerIdentifier: providerIdentifier,
+		startedAt: session.StartedAt, unattended: request.Work == domain.AgentWorkSchedule,
+	}
 	orchestrator.mutex.Unlock()
 	orchestrator.noteRunningAgents()
 	orchestrator.SetAgentStatus(task.ID, terminalID, domain.TaskStatusIdle)
@@ -178,6 +190,54 @@ func (orchestrator *Orchestrator) StartAgent(request AgentStartRequest) error {
 		go orchestrator.discoverSession(task, session)
 	}
 	return nil
+}
+
+// workOf is what an agent starts for. A session resumed, or replaced by a new
+// one, keeps its own: another model would send its conversation again.
+func (orchestrator *Orchestrator) workOf(request AgentStartRequest, terminalID string, providerIdentifier string) domain.AgentWork {
+	if request.Work != domain.AgentWorkUser || !request.Resume {
+		return request.Work
+	}
+	session, err := orchestrator.sessionToResume(request.TaskID, terminalID, request.SessionID)
+	if err != nil || session.ProviderIdentifier != providerIdentifier {
+		return domain.AgentWorkUser
+	}
+	return session.Work
+}
+
+// RunningConversation is an agent whose process runs, and the conversation it
+// holds.
+type RunningConversation struct {
+	TaskID             string
+	TerminalID         string
+	ProviderIdentifier string
+	Conversation       string
+	StartedAt          time.Time
+	// Unattended tells an agent in the first turn a schedule gave it.
+	Unattended bool
+}
+
+// RunningConversations lists the agents that run, with their conversations.
+func (orchestrator *Orchestrator) RunningConversations() []RunningConversation {
+	orchestrator.mutex.Lock()
+	running := maps.Clone(orchestrator.runningAgents)
+	orchestrator.mutex.Unlock()
+	conversations := make([]RunningConversation, 0, len(running))
+	for terminalID, agent := range running {
+		session, err := orchestrator.dependencies.Sessions.Find(agent.sessionID)
+		if err != nil {
+			continue
+		}
+		startedAt := agent.startedAt
+		if startedAt.IsZero() {
+			startedAt = session.StartedAt
+		}
+		conversations = append(conversations, RunningConversation{
+			TaskID: agent.taskID, TerminalID: terminalID, ProviderIdentifier: agent.providerIdentifier,
+			Conversation: session.ProviderSessionIdentifier, StartedAt: startedAt, Unattended: agent.unattended,
+		})
+	}
+	return conversations
 }
 
 // agentCommand returns the command of the agent and, when it continues a
@@ -210,7 +270,7 @@ func (orchestrator *Orchestrator) agentCommand(task domain.Task, terminalID stri
 
 // recordSession records the run: a new session, or the resumed one running
 // again, in the terminal it now runs in, so a conversation keeps one entry.
-func (orchestrator *Orchestrator) recordSession(taskID string, terminalID string, providerIdentifier string, command AgentCommand, resumed *domain.AgentSession) (domain.AgentSession, error) {
+func (orchestrator *Orchestrator) recordSession(taskID string, terminalID string, providerIdentifier string, work domain.AgentWork, command AgentCommand, resumed *domain.AgentSession) (domain.AgentSession, error) {
 	now := time.Now()
 	if resumed != nil && resumed.ProviderSessionIdentifier == command.SessionIdentifier {
 		session := *resumed
@@ -224,6 +284,7 @@ func (orchestrator *Orchestrator) recordSession(taskID string, terminalID string
 		ProviderIdentifier:        providerIdentifier,
 		ProviderSessionIdentifier: command.SessionIdentifier,
 		StartedAt:                 now,
+		Work:                      work,
 	}
 	return session, orchestrator.dependencies.Sessions.Start(session)
 }

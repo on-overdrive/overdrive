@@ -68,6 +68,7 @@ func (adapter botWorkspaces) StartAgent(request bots.AgentStart) error {
 		Resume:             request.SessionID != "",
 		SessionID:          request.SessionID,
 		Prompt:             request.Prompt,
+		Work:               domain.AgentWorkBot,
 	})
 }
 

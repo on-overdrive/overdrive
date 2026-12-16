@@ -25,6 +25,7 @@ func init() {
 	application.RegisterEvent[domain.PluginPermissionDecidedEvent](domain.EventPluginPermissionDecided)
 	application.RegisterEvent[domain.AgentUsage](domain.EventUsageChanged)
 	application.RegisterEvent[domain.UsageAlertEvent](domain.EventUsageAlert)
+	application.RegisterEvent[domain.BudgetReachedEvent](domain.EventBudgetReached)
 	application.RegisterEvent[domain.NotificationSoundEvent](domain.EventNotificationSound)
 	application.RegisterEvent[domain.TerminalFilesDroppedEvent](domain.EventTerminalFilesDropped)
 	application.RegisterEvent[domain.TerminalFilesDroppedEvent](domain.EventChatFilesDropped)

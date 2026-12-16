@@ -46,6 +46,7 @@ const (
 	EventNotificationsChanged      = "notifications:changed"
 	EventAutomergeChanged          = "automerge:changed"
 	EventUsageAlert                = "usage:alert"
+	EventBudgetReached             = "usage:budget-reached"
 )
 
 // TerminalOutputEvent carries a chunk of terminal output encoded in base64,
@@ -350,4 +351,16 @@ type UsageAlertEvent struct {
 	LimitAt             *time.Time      `json:"limitAt"`
 	ResetsAt            time.Time       `json:"resetsAt"`
 	Consumers           []UsageConsumer `json:"consumers"`
+}
+
+// BudgetReachedEvent tells that an agent spent the budget the user set, in
+// dollars at the API prices.
+type BudgetReachedEvent struct {
+	TaskID     string  `json:"taskId"`
+	TerminalID string  `json:"terminalId"`
+	Title      string  `json:"title"`
+	Spent      float64 `json:"spent"`
+	Budget     float64 `json:"budget"`
+	// Stopped tells that the agent was stopped.
+	Stopped bool `json:"stopped"`
 }

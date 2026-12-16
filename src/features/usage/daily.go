@@ -14,8 +14,9 @@ const (
 	dailyRefreshInterval = 3 * time.Hour
 	dayLayout            = "2006-01-02"
 	// breakdownVersion marks a history that counts the projects, the
-	// conversations and the tools; an older one reads every transcript again.
-	breakdownVersion = 1
+	// conversations, the tools and the cache rebuilds; an older one reads every
+	// transcript again.
+	breakdownVersion = 2
 )
 
 // DayUsage counts the tokens Claude Code used on one day with one model.
@@ -35,8 +36,13 @@ type TokenHistory struct {
 	Projects      []DayShare `json:"projects"`
 	Conversations []DayShare `json:"conversations"`
 	Tools         []DayShare `json:"tools"`
+	// CacheRebuilds tells, by cause, the tokens sent again at the full price
+	// though the prompt cache had held them, and what they cost more.
+	CacheRebuilds []DayShare `json:"cacheRebuilds"`
 	// Labels tells what each conversation was about, by its identifier.
 	Labels map[string]ConversationLabel `json:"labels"`
+	// Tasks tells what the tasks of the conversations were, by identifier.
+	Tasks map[string]TaskLabel `json:"tasks"`
 	// ReadAt is when the transcripts were last read.
 	ReadAt time.Time `json:"readAt"`
 }
@@ -47,6 +53,7 @@ type dailyHistory struct {
 	Projects         []DayShare                   `json:"projects"`
 	Conversations    []DayShare                   `json:"conversations"`
 	Tools            []DayShare                   `json:"tools"`
+	CacheRebuilds    []DayShare                   `json:"cacheRebuilds"`
 	Labels           map[string]ConversationLabel `json:"labels"`
 	BreakdownVersion int                          `json:"breakdownVersion"`
 	ReadAt           time.Time                    `json:"readAt"`
@@ -73,6 +80,7 @@ func (tracker *Tracker) RefreshTokenHistory() TokenHistory {
 		history.Projects = mergeShares(history.Projects, read.projects)
 		history.Conversations = mergeShares(history.Conversations, read.conversations)
 		history.Tools = mergeShares(history.Tools, read.tools)
+		history.CacheRebuilds = mergeShares(history.CacheRebuilds, rebuildShares(reading.rebuilds))
 		history.Labels = mergeLabels(history.Labels, read.labels)
 		history.BreakdownVersion = breakdownVersion
 		history.ReadAt = now
@@ -87,6 +95,7 @@ func (tracker *Tracker) RefreshTokenHistory() TokenHistory {
 		Projects:      history.Projects,
 		Conversations: history.Conversations,
 		Tools:         history.Tools,
+		CacheRebuilds: history.CacheRebuilds,
 		Labels:        history.Labels,
 		ReadAt:        history.ReadAt,
 	}
@@ -147,6 +156,7 @@ func emptyDailyHistory() dailyHistory {
 		Projects:      []DayShare{},
 		Conversations: []DayShare{},
 		Tools:         []DayShare{},
+		CacheRebuilds: []DayShare{},
 		Labels:        map[string]ConversationLabel{},
 	}
 }

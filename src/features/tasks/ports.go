@@ -173,6 +173,8 @@ type AgentSpecification struct {
 	LeaveOutOverdriveTools bool
 	// LeftOutOverdriveTools are the MCP tools of Overdrive the server hides.
 	LeftOutOverdriveTools []string
+	// Work is what starts the agent, which can choose its model.
+	Work domain.AgentWork
 }
 
 // GeneratedFile is a file a provider needs before the agent starts.

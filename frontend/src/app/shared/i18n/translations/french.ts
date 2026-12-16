@@ -1891,4 +1891,47 @@ export const FRENCH: Record<string, string> = {
   'The 5-hour limit fills up fast': 'La limite de 5 heures se remplit vite',
   'The weekly limit will be reached': 'La limite hebdomadaire va être atteinte',
   'The weekly limit fills up fast': 'La limite hebdomadaire se remplit vite',
+  'Read from the cache': 'Lu dans le cache',
+  'The share of the tokens sent to Claude that its cache already held, at a fraction of the price.':
+    'La part des tokens envoyés à Claude que son cache contenait déjà, pour une fraction du prix.',
+  'Cache expired': 'Cache expiré',
+  'The conversation went on after a pause longer than the life of its cache.':
+    'La conversation a repris après une pause plus longue que la durée de vie de son cache.',
+  'Model changed': 'Changement de modèle',
+  'Each model has its own cache: changing in the middle of a conversation sends it all again.':
+    'Chaque modèle a son propre cache : en changer au milieu d’une conversation la renvoie en entier.',
+  'Other causes': 'Autres causes',
+  'Something at the start of the conversation changed, such as its tools or instructions.':
+    'Quelque chose a changé au début de la conversation, comme ses outils ou ses instructions.',
+  '{tokens} tokens sent again, {count} times': '{tokens} tokens renvoyés, {count} fois',
+  'The amounts are what sending the conversations again cost more than reading them from the cache, at the API prices. Settings > Token savings can warn before resuming one.':
+    'Les montants sont ce que renvoyer les conversations a coûté de plus que les lire dans le cache, aux prix de l’API. Réglages > Économies de jetons peut avertir avant d’en reprendre une.',
+  'Pull request reviews': 'Revues de pull requests',
+  'Triage of changes': 'Tri des changements',
+  'Models of automatic work': 'Modèles du travail automatique',
+  'A cheaper model or a lower effort saves tokens where you do not wait for the answer. A conversation keeps its choice when it resumes; the babysitter goes on with the model of the conversation.':
+    'Un modèle moins cher ou un effort plus bas économise des tokens là où vous n’attendez pas la réponse. Une conversation garde son choix à la reprise ; le babysitter continue avec le modèle de la conversation.',
+  'Same as yours': 'Le même que le vôtre',
+  Effort: 'Effort',
+  'Default effort': 'Effort par défaut',
+  Budgets: 'Budgets',
+  'Budget of an automatic run': 'Budget d’une exécution automatique',
+  'For each run of a scheduled task, or of a bot working in the background, at the API prices. Only Claude Code tells what it spends.':
+    'Pour chaque exécution d’une tâche planifiée, ou d’un bot qui travaille en arrière-plan, aux prix de l’API. Seul Claude Code dit ce qu’il dépense.',
+  'Stop the agent at its budget': 'Arrêter l’agent à son budget',
+  'Its work so far stays, and its conversation can be resumed. Otherwise, a notification only warns. Checked every 30 seconds, so a run can go a little over.':
+    'Son travail reste, et sa conversation peut être reprise. Sinon, une notification avertit seulement. Vérifié toutes les 30 secondes : une exécution peut dépasser un peu.',
+  'Budget of a task': 'Budget d’une tâche',
+  'Warns each time a task you work on spends this much more, all its conversations together. It never stops an agent.':
+    'Avertit chaque fois qu’une tâche sur laquelle vous travaillez dépense ce montant de plus, toutes conversations confondues. N’arrête jamais un agent.',
+  'Merged pull requests': 'Pull requests fusionnées',
+  'Average cost of a merged pull request': 'Coût moyen d’une pull request fusionnée',
+  'Merged in this range: {count}. Everything spent on their tasks counts, at the API prices.':
+    'Fusionnées sur cette période : {count}. Tout ce que leurs tâches ont dépensé compte, aux prix de l’API.',
+  '#{number} merged': '#{number} fusionnée',
+  'The conversations Overdrive ran, those of removed tasks included when it still knew them. Merges are noted from this version on.':
+    'Les conversations lancées par Overdrive, y compris celles des tâches supprimées qu’il connaissait encore. Les fusions sont notées à partir de cette version.',
+  'Budget reached': 'Budget atteint',
+  'Agent stopped at its budget': 'Agent arrêté à son budget',
+  'Reading the usage…': 'Lecture de l’utilisation…',
 };

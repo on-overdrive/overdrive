@@ -204,6 +204,11 @@ export const ThemesChanged = "themes:changed";
 export const UsageAlert = "usage:alert";
 
 /**
+ * Name of the custom event "usage:budget-reached".
+ */
+export const UsageBudgetReached = "usage:budget-reached";
+
+/**
  * Name of the custom event "usage:changed".
  */
 export const UsageChanged = "usage:changed";

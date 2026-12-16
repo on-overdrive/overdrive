@@ -22,6 +22,13 @@ export function AlertSettings(): $CancellablePromise<$models.AlertSettings> {
 }
 
 /**
+ * BudgetSettings returns what bounds the spending of the agents.
+ */
+export function BudgetSettings(): $CancellablePromise<$models.BudgetSettings> {
+    return $Call.ByID(2104911961);
+}
+
+/**
  * Current returns the usage of every task and the plan limits.
  */
 export function Current(): $CancellablePromise<$models.Snapshot> {
@@ -49,6 +56,13 @@ export function Report(window: string): $CancellablePromise<$models.WindowReport
  */
 export function SetAlertSettings(settings: $models.AlertSettings): $CancellablePromise<void> {
     return $Call.ByID(2433613550, settings);
+}
+
+/**
+ * SetBudgetSettings stores what bounds the spending of the agents.
+ */
+export function SetBudgetSettings(settings: $models.BudgetSettings): $CancellablePromise<void> {
+    return $Call.ByID(2949195335, settings);
 }
 
 /**

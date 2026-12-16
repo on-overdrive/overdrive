@@ -5,6 +5,8 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+
+	"github.com/overdrive-app/overdrive/src/domain"
 )
 
 const (
@@ -44,6 +46,10 @@ type ConversationLabel struct {
 	Title string `json:"title"`
 	// Project is the folder of the repository the conversation worked in.
 	Project string `json:"project"`
+	// TaskID is the task of Overdrive that held it, and Work what started it;
+	// empty for a conversation held outside Overdrive.
+	TaskID string           `json:"taskId,omitempty"`
+	Work   domain.AgentWork `json:"work,omitempty"`
 }
 
 // breakdown adds up the answers by local day and project, conversation and

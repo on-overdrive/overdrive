@@ -45,6 +45,12 @@ func (runs *background) hidden(terminalID string) bool {
 	return found && run.hidden
 }
 
+// WorksAlone reports whether a bot holds a conversation on its own, on an
+// event or a schedule, which the user does not see.
+func WorksAlone(service *Service, terminalID string) bool {
+	return service.background.hidden(terminalID)
+}
+
 // StartInBackground makes a bot work on a job without the user seeing or
 // hearing of it, unless the bot tells them something. The job goes on in the
 // conversation of its last run when there is one, else in a new one.

@@ -2,6 +2,7 @@ package reviews
 
 import (
 	"context"
+	"log/slog"
 	"net/http"
 	"net/url"
 	"os"
@@ -38,6 +39,8 @@ type Service struct {
 	// environment reads a variable of the environment, where a Jenkins server
 	// may be named.
 	environment func(name string) string
+	// merges notes the pull requests the tasks merged; nil notes none.
+	merges MergeRecorder
 }
 
 // NewService returns the reviews service.
@@ -326,7 +329,22 @@ func (service *Service) Review(request ReviewRequest) (Review, error) {
 			service.publisher.Publish(domain.EventBuildFinished, finished)
 		}
 	}
+	if pull := review.PullRequest; pull != nil && pull.State == PullRequestMerged && request.TaskID != "" && service.merges != nil {
+		if err := service.merges.RecordMerge(request.TaskID, *pull); err != nil {
+			slog.Error("recording a merged pull request", "error", err)
+		}
+	}
 	return review, nil
+}
+
+// MergeRecorder notes the pull request a task merged, each time it is read.
+type MergeRecorder interface {
+	RecordMerge(taskID string, pullRequest PullRequest) error
+}
+
+// UseMergeRecorder tells the recorder of the merged pull requests.
+func UseMergeRecorder(service *Service, recorder MergeRecorder) {
+	service.merges = recorder
 }
 
 // OpenPullRequest opens a pull request for the branch of a workspace, which

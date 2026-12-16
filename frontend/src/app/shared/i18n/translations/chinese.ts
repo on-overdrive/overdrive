@@ -1700,4 +1700,47 @@ export const CHINESE: Record<string, string> = {
   'The 5-hour limit fills up fast': '5 小时限额消耗很快',
   'The weekly limit will be reached': '将达到每周限额',
   'The weekly limit fills up fast': '每周限额消耗很快',
+  'Read from the cache': '从缓存读取',
+  'The share of the tokens sent to Claude that its cache already held, at a fraction of the price.':
+    '发送给 Claude 的令牌中已在缓存里的比例，价格仅为一小部分。',
+  'Cache expired': '缓存已过期',
+  'The conversation went on after a pause longer than the life of its cache.':
+    '对话在停顿超过缓存有效期后继续。',
+  'Model changed': '更换了模型',
+  'Each model has its own cache: changing in the middle of a conversation sends it all again.':
+    '每个模型都有自己的缓存：在对话中途更换会重新发送全部内容。',
+  'Other causes': '其他原因',
+  'Something at the start of the conversation changed, such as its tools or instructions.':
+    '对话开头的内容发生了变化，例如工具或指令。',
+  '{tokens} tokens sent again, {count} times': '重新发送 {tokens} 个令牌，共 {count} 次',
+  'The amounts are what sending the conversations again cost more than reading them from the cache, at the API prices. Settings > Token savings can warn before resuming one.':
+    '金额为重新发送对话比从缓存读取多花的费用，按 API 价格计。可在“设置 > 节省令牌”中开启恢复前提醒。',
+  'Pull request reviews': '拉取请求审查',
+  'Triage of changes': '变更分类',
+  'Models of automatic work': '自动工作的模型',
+  'A cheaper model or a lower effort saves tokens where you do not wait for the answer. A conversation keeps its choice when it resumes; the babysitter goes on with the model of the conversation.':
+    '在您无需等待回答的地方，更便宜的模型或更低的强度可节省令牌。对话恢复时保留其选择；看护功能沿用对话的模型。',
+  'Same as yours': '与您的相同',
+  Effort: '强度',
+  'Default effort': '默认强度',
+  Budgets: '预算',
+  'Budget of an automatic run': '自动运行的预算',
+  'For each run of a scheduled task, or of a bot working in the background, at the API prices. Only Claude Code tells what it spends.':
+    '适用于计划任务或后台机器人的每次运行，按 API 价格计。只有 Claude Code 会报告花费。',
+  'Stop the agent at its budget': '达到预算时停止智能体',
+  'Its work so far stays, and its conversation can be resumed. Otherwise, a notification only warns. Checked every 30 seconds, so a run can go a little over.':
+    '已完成的工作会保留，对话可以恢复。否则仅发送通知提醒。每 30 秒检查一次，因此可能略微超出。',
+  'Budget of a task': '任务的预算',
+  'Warns each time a task you work on spends this much more, all its conversations together. It never stops an agent.':
+    '您处理的任务每多花费这一金额（所有对话合计）就提醒一次。绝不会停止智能体。',
+  'Merged pull requests': '已合并的拉取请求',
+  'Average cost of a merged pull request': '每个已合并拉取请求的平均费用',
+  'Merged in this range: {count}. Everything spent on their tasks counts, at the API prices.':
+    '此期间合并：{count}。计入其任务的全部花费，按 API 价格计。',
+  '#{number} merged': '#{number} 已合并',
+  'The conversations Overdrive ran, those of removed tasks included when it still knew them. Merges are noted from this version on.':
+    '由 Overdrive 运行的对话，包括其仍有记录的已删除任务。合并从此版本开始记录。',
+  'Budget reached': '已达到预算',
+  'Agent stopped at its budget': '智能体已因达到预算而停止',
+  'Reading the usage…': '正在读取用量…',
 };

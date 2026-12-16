@@ -10,9 +10,12 @@ import (
 	"github.com/overdrive-app/overdrive/src/features/agents/codex"
 	"github.com/overdrive-app/overdrive/src/features/agents/opencode"
 	"github.com/overdrive-app/overdrive/src/features/agents/pi"
+	"github.com/overdrive-app/overdrive/src/features/bots"
 	"github.com/overdrive-app/overdrive/src/features/conversations"
+	"github.com/overdrive-app/overdrive/src/features/reviews"
 	"github.com/overdrive-app/overdrive/src/features/sessions"
 	"github.com/overdrive-app/overdrive/src/features/tasks"
+	"github.com/overdrive-app/overdrive/src/features/terminals"
 	"github.com/overdrive-app/overdrive/src/features/usage"
 )
 
@@ -122,4 +125,51 @@ func (gate automaticWorkGate) Paused(providerIdentifier string) (string, bool) {
 		}
 	}
 	return "", false
+}
+
+// mergeRecorder notes the pull requests the tasks merged, for their cost.
+type mergeRecorder struct {
+	ledger *usage.Ledger
+}
+
+func (adapter mergeRecorder) RecordMerge(taskID string, pullRequest reviews.PullRequest) error {
+	mergedAt, err := time.Parse(time.RFC3339, pullRequest.MergedAt)
+	if err != nil {
+		return fmt.Errorf("reading when the pull request was merged: %w", err)
+	}
+	return adapter.ledger.RecordMerge(taskID, usage.MergedPullRequest{
+		Number: pullRequest.Number, URL: pullRequest.URL, MergedAt: mergedAt,
+	})
+}
+
+// budgetedAgents gives the budgets the agents of Claude Code at work, the
+// only ones whose spending can be read.
+type budgetedAgents struct {
+	orchestrator *tasks.Orchestrator
+	repository   *tasks.Repository
+	terminals    *terminals.Manager
+	bots         *bots.Service
+}
+
+func (adapter budgetedAgents) RunningAgents() []usage.RunningAgent {
+	running := []usage.RunningAgent{}
+	for _, agent := range adapter.orchestrator.RunningConversations() {
+		if agent.ProviderIdentifier != claudecode.Identifier {
+			continue
+		}
+		task, err := adapter.repository.Find(agent.TaskID)
+		if err != nil {
+			continue
+		}
+		running = append(running, usage.RunningAgent{
+			TaskID: agent.TaskID, TerminalID: agent.TerminalID, Conversation: agent.Conversation, StartedAt: agent.StartedAt,
+			Unattended: agent.Unattended || bots.WorksAlone(adapter.bots, agent.TerminalID),
+			Main:       task.IsMain(),
+		})
+	}
+	return running
+}
+
+func (adapter budgetedAgents) Stop(terminalID string) error {
+	return adapter.terminals.Close(terminalID)
 }

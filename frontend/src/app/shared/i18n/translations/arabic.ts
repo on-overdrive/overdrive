@@ -1731,4 +1731,47 @@ export const ARABIC: Record<string, string> = {
   'The 5-hour limit fills up fast': 'حد الخمس ساعات يمتلئ بسرعة',
   'The weekly limit will be reached': 'سيتم بلوغ الحد الأسبوعي',
   'The weekly limit fills up fast': 'الحد الأسبوعي يمتلئ بسرعة',
+  'Read from the cache': 'مقروء من الذاكرة المؤقتة',
+  'The share of the tokens sent to Claude that its cache already held, at a fraction of the price.':
+    'نسبة الرموز المرسلة إلى Claude الموجودة مسبقًا في ذاكرته المؤقتة، بجزء من السعر.',
+  'Cache expired': 'انتهت صلاحية الذاكرة المؤقتة',
+  'The conversation went on after a pause longer than the life of its cache.':
+    'استمرت المحادثة بعد توقف أطول من عمر ذاكرتها المؤقتة.',
+  'Model changed': 'تغيّر النموذج',
+  'Each model has its own cache: changing in the middle of a conversation sends it all again.':
+    'لكل نموذج ذاكرته المؤقتة: تغييره في منتصف المحادثة يعيد إرسالها كاملة.',
+  'Other causes': 'أسباب أخرى',
+  'Something at the start of the conversation changed, such as its tools or instructions.':
+    'تغيّر شيء في بداية المحادثة، مثل أدواتها أو تعليماتها.',
+  '{tokens} tokens sent again, {count} times': 'أُعيد إرسال {tokens} رمز، {count} مرات',
+  'The amounts are what sending the conversations again cost more than reading them from the cache, at the API prices. Settings > Token savings can warn before resuming one.':
+    'المبالغ هي ما كلّفته إعادة إرسال المحادثات زيادةً على قراءتها من الذاكرة المؤقتة، بأسعار الواجهة البرمجية. يمكن للإعدادات > توفير الرموز أن تنبّه قبل استئناف إحداها.',
+  'Pull request reviews': 'مراجعات طلبات السحب',
+  'Triage of changes': 'فرز التغييرات',
+  'Models of automatic work': 'نماذج العمل التلقائي',
+  'A cheaper model or a lower effort saves tokens where you do not wait for the answer. A conversation keeps its choice when it resumes; the babysitter goes on with the model of the conversation.':
+    'نموذج أرخص أو جهد أقل يوفّر الرموز حيث لا تنتظر الإجابة. تحتفظ المحادثة باختيارها عند استئنافها؛ ويواصل المرافق بنموذج المحادثة.',
+  'Same as yours': 'نفس نموذجك',
+  Effort: 'الجهد',
+  'Default effort': 'الجهد الافتراضي',
+  Budgets: 'الميزانيات',
+  'Budget of an automatic run': 'ميزانية التشغيل التلقائي',
+  'For each run of a scheduled task, or of a bot working in the background, at the API prices. Only Claude Code tells what it spends.':
+    'لكل تشغيل لمهمة مجدولة أو لروبوت يعمل في الخلفية، بأسعار الواجهة البرمجية. وحده Claude Code يبيّن ما ينفقه.',
+  'Stop the agent at its budget': 'إيقاف الوكيل عند بلوغ ميزانيته',
+  'Its work so far stays, and its conversation can be resumed. Otherwise, a notification only warns. Checked every 30 seconds, so a run can go a little over.':
+    'يبقى عمله حتى الآن ويمكن استئناف محادثته. وإلا فسيكتفي إشعار بالتنبيه. يُفحص كل 30 ثانية، لذا قد يتجاوز التشغيل الميزانية قليلًا.',
+  'Budget of a task': 'ميزانية المهمة',
+  'Warns each time a task you work on spends this much more, all its conversations together. It never stops an agent.':
+    'ينبّه كلما أنفقت مهمة تعمل عليها هذا المبلغ مجددًا، بكل محادثاتها. ولا يوقف أي وكيل أبدًا.',
+  'Merged pull requests': 'طلبات السحب المدمجة',
+  'Average cost of a merged pull request': 'متوسط تكلفة طلب السحب المدمج',
+  'Merged in this range: {count}. Everything spent on their tasks counts, at the API prices.':
+    'المدمجة في هذه الفترة: {count}. يُحتسب كل ما أُنفق على مهامها، بأسعار الواجهة البرمجية.',
+  '#{number} merged': '#{number} مدمج',
+  'The conversations Overdrive ran, those of removed tasks included when it still knew them. Merges are noted from this version on.':
+    'المحادثات التي شغّلها Overdrive، بما فيها محادثات المهام المحذوفة التي ما زال يعرفها. تُسجَّل عمليات الدمج بدءًا من هذا الإصدار.',
+  'Budget reached': 'تم بلوغ الميزانية',
+  'Agent stopped at its budget': 'أُوقف الوكيل عند بلوغ ميزانيته',
+  'Reading the usage…': 'جارٍ قراءة الاستخدام…',
 };

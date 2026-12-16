@@ -30,6 +30,27 @@ export interface AlertSettings {
 }
 
 /**
+ * BudgetSettings bound what agents spend, in dollars at the API prices.
+ */
+export interface BudgetSettings {
+    /**
+     * Unattended bounds each run of a scheduled task, or of a bot on its own;
+     * zero sets no budget.
+     */
+    "unattended": number;
+
+    /**
+     * StopUnattended stops such a run at its budget, rather than only warn.
+     */
+    "stopUnattended": boolean;
+
+    /**
+     * Task warns each time a task spends this much more; zero never does.
+     */
+    "task": number;
+}
+
+/**
  * Consumer is a conversation of Claude Code and what it used of a window
  * lately, its subagents included.
  */
@@ -78,6 +99,13 @@ export interface ConversationLabel {
      * Project is the folder of the repository the conversation worked in.
      */
     "project": string;
+
+    /**
+     * TaskID is the task of Overdrive that held it, and Work what started it;
+     * empty for a conversation held outside Overdrive.
+     */
+    "taskId"?: string;
+    "work"?: domain$0.AgentWork;
 }
 
 /**
@@ -114,6 +142,15 @@ export interface DayUsage {
     "day": string;
     "model": string;
     "tokens": Tokens;
+}
+
+/**
+ * MergedPullRequest is the pull request a task merged.
+ */
+export interface MergedPullRequest {
+    "number": number;
+    "url": string;
+    "mergedAt": string;
 }
 
 /**
@@ -176,6 +213,24 @@ export interface Snapshot {
 }
 
 /**
+ * TaskLabel tells what a task was, even once it is removed.
+ */
+export interface TaskLabel {
+    "title": string;
+
+    /**
+     * Main tells the workspace of a project folder, or of a bot, where
+     * unrelated work adds up.
+     */
+    "main": boolean;
+
+    /**
+     * PullRequest is nil while the task merged none.
+     */
+    "pullRequest": MergedPullRequest | null;
+}
+
+/**
  * TokenHistory is every day Claude Code used tokens on this computer, from
  * the first time Overdrive read its transcripts.
  */
@@ -191,9 +246,20 @@ export interface TokenHistory {
     "tools": DayShare[] | null;
 
     /**
+     * CacheRebuilds tells, by cause, the tokens sent again at the full price
+     * though the prompt cache had held them, and what they cost more.
+     */
+    "cacheRebuilds": DayShare[] | null;
+
+    /**
      * Labels tells what each conversation was about, by its identifier.
      */
     "labels": { [_ in string]?: ConversationLabel } | null;
+
+    /**
+     * Tasks tells what the tasks of the conversations were, by identifier.
+     */
+    "tasks": { [_ in string]?: TaskLabel } | null;
 
     /**
      * ReadAt is when the transcripts were last read.

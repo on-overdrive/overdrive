@@ -60,10 +60,10 @@ export function DefaultAgent(): $CancellablePromise<string> {
 
 /**
  * LaunchArguments returns the arguments the options of an agent add to its
- * command; none for an agent without options.
+ * command, for a kind of work; none for an agent without options.
  */
-export function LaunchArguments(identifier: string): $CancellablePromise<string[] | null> {
-    return $Call.ByID(1671846917, identifier);
+export function LaunchArguments(identifier: string, work: domain$0.AgentWork): $CancellablePromise<string[] | null> {
+    return $Call.ByID(1671846917, identifier, work);
 }
 
 /**

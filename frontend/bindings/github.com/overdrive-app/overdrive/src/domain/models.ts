@@ -14,6 +14,11 @@ export interface AgentSession {
     "startedAt": string;
     "endedAt": string | null;
     "exitCode": number | null;
+
+    /**
+     * Work is what started the session; it resumes with the same model.
+     */
+    "work"?: AgentWork;
 }
 
 /**
@@ -61,6 +66,43 @@ export interface AgentUsage {
     "sevenDay": UsageWindow | null;
     "updatedAt": string;
 }
+
+/**
+ * AgentWork tells what started an agent, which can choose its model.
+ */
+export enum AgentWork {
+    /**
+     * The Go zero value for the underlying type of the enum.
+     */
+    $zero = "",
+
+    /**
+     * Kinds of work.
+     *
+     * AgentWorkUser is an agent the user started.
+     */
+    AgentWorkUser = "",
+
+    /**
+     * AgentWorkSchedule is the agent of a scheduled task.
+     */
+    AgentWorkSchedule = "schedule",
+
+    /**
+     * AgentWorkBot is a conversation with a bot, or one it holds on its own.
+     */
+    AgentWorkBot = "bot",
+
+    /**
+     * AgentWorkReview is an agent briefed to review a pull request.
+     */
+    AgentWorkReview = "review",
+
+    /**
+     * AgentWorkTriage sorts the changes of a task for their review.
+     */
+    AgentWorkTriage = "triage",
+};
 
 /**
  * Appearance tells whether a theme is light or dark.
@@ -137,6 +179,23 @@ export interface BotMessageEvent {
     "taskId": string;
     "name": string;
     "message": string;
+}
+
+/**
+ * BudgetReachedEvent tells that an agent spent the budget the user set, in
+ * dollars at the API prices.
+ */
+export interface BudgetReachedEvent {
+    "taskId": string;
+    "terminalId": string;
+    "title": string;
+    "spent": number;
+    "budget": number;
+
+    /**
+     * Stopped tells that the agent was stopped.
+     */
+    "stopped": boolean;
 }
 
 /**

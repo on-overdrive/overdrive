@@ -9,7 +9,8 @@ type OneShot struct {
 }
 
 // OneShotProvider is a provider able to answer a question without a
-// terminal; model is empty for the default one.
+// terminal; model is empty for the default one, and arguments are added to
+// the command, such as those setting the effort.
 type OneShotProvider interface {
-	OneShot(model string) OneShot
+	OneShot(model string, arguments ...string) OneShot
 }

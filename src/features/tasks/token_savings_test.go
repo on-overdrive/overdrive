@@ -176,3 +176,32 @@ func TestNeedsCompaction(t *testing.T) {
 		}
 	}
 }
+
+// Another model would send the whole conversation again, so a resumed session
+// keeps the model of the work that started it.
+func TestAResumedSessionKeepsItsKindOfWork(t *testing.T) {
+	environment := newTestEnvironment(t, domain.ProjectConfiguration{})
+	task, err := environment.orchestrator.Create(CreateRequest{
+		ProjectID: "project", Title: "Nightly", ProviderIdentifier: "claude-code", Work: domain.AgentWorkSchedule,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	terminalID := domain.AgentTerminalID(task.ID)
+	waitFor(t, func() bool { return len(environment.orchestrator.RunningConversations()) == 1 })
+	if !environment.orchestrator.RunningConversations()[0].Unattended {
+		t.Fatal("the agent of a schedule works without the user")
+	}
+	environment.orchestrator.SetAgentStatus(task.ID, terminalID, domain.TaskStatusCompleted)
+	if environment.orchestrator.RunningConversations()[0].Unattended {
+		t.Fatal("what follows the first turn is asked by the user")
+	}
+
+	resume := AgentStartRequest{TaskID: task.ID, TerminalID: terminalID, Resume: true}
+	if work := environment.orchestrator.workOf(resume, terminalID, "claude-code"); work != domain.AgentWorkSchedule {
+		t.Fatalf("work of the resumed session = %q", work)
+	}
+	if work := environment.orchestrator.workOf(resume, terminalID, "codex"); work != domain.AgentWorkUser {
+		t.Fatalf("work of another agent = %q", work)
+	}
+}

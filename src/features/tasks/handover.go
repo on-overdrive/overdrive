@@ -23,6 +23,7 @@ type HandedAgent struct {
 	TaskID             string `json:"taskId"`
 	SessionID          string `json:"sessionId"`
 	ProviderIdentifier string `json:"providerIdentifier"`
+	Unattended         bool   `json:"unattended,omitempty"`
 }
 
 // HandOver returns what the next application needs to follow the agents.
@@ -37,6 +38,7 @@ func (orchestrator *Orchestrator) HandOver() Handover {
 	for terminalID, agent := range orchestrator.runningAgents {
 		handover.Agents = append(handover.Agents, HandedAgent{
 			TerminalID: terminalID, TaskID: agent.taskID, SessionID: agent.sessionID, ProviderIdentifier: agent.providerIdentifier,
+			Unattended: agent.unattended,
 		})
 	}
 	for taskID, statuses := range orchestrator.agentStatuses {
@@ -58,6 +60,7 @@ func (orchestrator *Orchestrator) TakeOver(handover Handover, terminals map[stri
 		}
 		orchestrator.runningAgents[agent.TerminalID] = runningAgent{
 			taskID: agent.TaskID, sessionID: agent.SessionID, providerIdentifier: agent.ProviderIdentifier,
+			unattended: agent.Unattended,
 		}
 		if session, err := orchestrator.dependencies.Sessions.Find(agent.SessionID); err == nil && session.ProviderSessionIdentifier == "" {
 			unidentified = append(unidentified, session)

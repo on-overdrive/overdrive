@@ -72,6 +72,9 @@ type contentBlock struct {
 // answer is the usage of one answer of Claude Code.
 type answer struct {
 	at time.Time
+	// key identifies the answer in every transcript holding it; empty without
+	// an identifier.
+	key string
 	// transcript is the file of the answer: each agent and subagent has its own.
 	transcript string
 	model      string
@@ -101,6 +104,8 @@ type transcriptReading struct {
 	since   time.Time
 	seen    map[string]bool
 	answers []answer
+	// rebuilds are the answers that paid again for a conversation cached before.
+	rebuilds []cacheRebuild
 	// titles holds the title of each conversation, the one the user gave
 	// before the one Claude Code wrote.
 	titles map[string]conversationTitle
@@ -161,6 +166,8 @@ func (reading *transcriptReading) read(file string) {
 	// results the next answer reads.
 	toolNames := map[string]string{}
 	var pending []string
+	follower := cacheFollower{}
+	latestKey := ""
 	for scanner.Scan() {
 		line := scanner.Bytes()
 		text := string(line)
@@ -188,38 +195,57 @@ func (reading *transcriptReading) read(file string) {
 				toolNames[block.ID] = block.Name
 			}
 		}
-		if !hasUsage || entry.Timestamp.Before(reading.since) {
+		if !hasUsage {
 			continue
 		}
+		each := answerOf(entry, file)
 		key := entry.Message.ID + ":" + entry.RequestID
-		if entry.Message.ID != "" && reading.seen[key] {
+		// The cache is followed from the start of the transcript: the answer
+		// before a rebuild is often of an earlier day.
+		rebuild, rebuilt := cacheRebuild{}, false
+		if entry.Message.ID == "" || key != latestKey {
+			rebuild, rebuilt = follower.follow(each)
+		}
+		latestKey = key
+		if entry.Message.ID != "" {
+			each.key = key
+		}
+		if entry.Timestamp.Before(reading.since) || entry.Message.ID != "" && reading.seen[key] {
 			continue
 		}
 		reading.seen[key] = true
-		usage := entry.Message.Usage
-		tokens := Tokens{
-			Input:         usage.InputTokens,
-			Output:        usage.OutputTokens,
-			CacheCreation: usage.CacheCreationTokens,
-			CacheRead:     usage.CacheReadTokens,
+		if rebuilt {
+			reading.rebuilds = append(reading.rebuilds, rebuild)
 		}
-		cost, priced := costOf(entry.Message.Model, usage.Speed, tokens, usage.CacheCreation.LongTokens)
-		reading.answers = append(reading.answers, answer{
-			at:              entry.Timestamp,
-			transcript:      file,
-			model:           entry.Message.Model,
-			effort:          entry.Effort,
-			speed:           usage.Speed,
-			continues:       entry.Message.StopReason == toolUseStopReason,
-			usage:           tokens,
-			longCacheWrites: usage.CacheCreation.LongTokens,
-			cost:            cost,
-			priced:          priced,
-			conversation:    entry.SessionID,
-			folder:          entry.Folder,
-			tools:           pending,
-		})
+		each.tools = pending
+		reading.answers = append(reading.answers, each)
 		pending = nil
+	}
+}
+
+// answerOf reads the usage of an answer of a transcript.
+func answerOf(entry transcriptEntry, file string) answer {
+	usage := entry.Message.Usage
+	tokens := Tokens{
+		Input:         usage.InputTokens,
+		Output:        usage.OutputTokens,
+		CacheCreation: usage.CacheCreationTokens,
+		CacheRead:     usage.CacheReadTokens,
+	}
+	cost, priced := costOf(entry.Message.Model, usage.Speed, tokens, usage.CacheCreation.LongTokens)
+	return answer{
+		at:              entry.Timestamp,
+		transcript:      file,
+		model:           entry.Message.Model,
+		effort:          entry.Effort,
+		speed:           usage.Speed,
+		continues:       entry.Message.StopReason == toolUseStopReason,
+		usage:           tokens,
+		longCacheWrites: usage.CacheCreation.LongTokens,
+		cost:            cost,
+		priced:          priced,
+		conversation:    entry.SessionID,
+		folder:          entry.Folder,
 	}
 }
 
