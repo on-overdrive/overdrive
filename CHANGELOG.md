@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   OpenCode agent, lets it list your pull requests, read the status of a
   branch, list, create and talk to tasks, and run the project in its Run tab.
   `overdrive review board` and `overdrive review show` do the same from the
-  command line.
+  command line. Settings > Token savings turns each of its tools off.
 
 ### Fixed
 

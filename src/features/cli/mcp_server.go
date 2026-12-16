@@ -6,8 +6,10 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"os"
 	"slices"
 	"strconv"
+	"strings"
 	"sync"
 )
 
@@ -60,6 +62,8 @@ type mcpServer struct {
 	running map[string]context.CancelFunc
 	// cancelled are the calls the client cancelled, which get no response.
 	cancelled map[string]bool
+	// leftOut are the tools the user turned off.
+	leftOut []string
 }
 
 // RunMCPServer serves the tools of Overdrive over MCP on the standard
@@ -70,6 +74,7 @@ func RunMCPServer(connectionFile string, version string, streams Streams) int {
 		output:    streams.Output,
 		running:   map[string]context.CancelFunc{},
 		cancelled: map[string]bool{},
+		leftOut:   strings.Split(os.Getenv(LeftOutToolsVariable), ","),
 		invoke: func(ctx context.Context, arguments []string) (reply, error) {
 			return send(ctx, arguments, connectionFile, nil)
 		},
@@ -112,7 +117,8 @@ func (server *mcpServer) handle(ctx context.Context, message mcpMessage) {
 	case "ping":
 		server.respond(message.ID, struct{}{}, nil)
 	case "tools/list":
-		server.respond(message.ID, map[string]any{"tools": mcpTools}, nil)
+		offered := slices.DeleteFunc(MCPTools(), func(tool MCPTool) bool { return slices.Contains(server.leftOut, tool.Name) })
+		server.respond(message.ID, map[string]any{"tools": offered}, nil)
 	case "tools/call":
 		server.startCall(ctx, message)
 	case "notifications/cancelled":
@@ -148,6 +154,10 @@ func (server *mcpServer) startCall(ctx context.Context, message mcpMessage) {
 	}
 	if err := json.Unmarshal(message.Params, &call); err != nil {
 		server.respond(message.ID, nil, &mcpError{Code: jsonRPCInvalidParams, Message: "invalid tool call"})
+		return
+	}
+	if slices.Contains(server.leftOut, call.Name) {
+		server.respond(message.ID, nil, &mcpError{Code: jsonRPCInvalidParams, Message: "the user turned " + call.Name + " off in Overdrive"})
 		return
 	}
 	arguments, err := commandForTool(call.Name, call.Arguments)

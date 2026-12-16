@@ -1,7 +1,9 @@
 package cli
 
-// mcpTool describes a tool to MCP clients.
-type mcpTool struct {
+import "slices"
+
+// MCPTool describes a tool to MCP clients.
+type MCPTool struct {
 	Name        string         `json:"name"`
 	Description string         `json:"description"`
 	InputSchema map[string]any `json:"inputSchema"`
@@ -28,7 +30,16 @@ var (
 	taskProperty       = stringProperty("Identifier, start of one, or title of a task; your own task when omitted.")
 )
 
-var mcpTools = []mcpTool{
+// LeftOutToolsVariable names the environment variable that lists, separated
+// by commas, the tools the user turned off.
+const LeftOutToolsVariable = "OVERDRIVE_MCP_LEFT_OUT_TOOLS"
+
+// MCPTools returns the tools the MCP server of Overdrive offers.
+func MCPTools() []MCPTool {
+	return slices.Clone(mcpTools)
+}
+
+var mcpTools = []MCPTool{
 	{
 		Name: "pull_requests_list",
 		Description: "Lists the open pull requests of the user on the connected forges (GitHub, GitLab, Gitea): the ones " +

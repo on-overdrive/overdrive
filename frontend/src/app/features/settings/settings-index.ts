@@ -116,6 +116,10 @@ export const SETTINGS_INDEX: Partial<Record<SettingsSection, IndexedSetting[]>> 
       hint: 'Every message carries the definitions of the MCP tools of an agent. Without them, agents still reach the SSH connections through the Overdrive command line.',
     },
     {
+      label: 'Overdrive tools',
+      hint: 'Turn off the tools your agents do not need: each one costs tokens in every message. Agents started earlier keep theirs until they start again.',
+    },
+    {
       label: 'Pause automatic work at',
       hint: 'Scheduled tasks and the babysitter wait while the 5-hour or 7-day usage of Claude is this high, then go on. Only the limits of Claude are known.',
     },

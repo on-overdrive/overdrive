@@ -120,6 +120,7 @@ Claude Code, Codex and OpenCode start with the `overdrive` MCP server,
 `pull_request_status`, `project_list`, `task_list`, `task_show`,
 `task_create`, `task_read`, `task_send`, `app_run`, `app_logs`, `app_stop`,
 and the `ssh_` tools. Agents started earlier get them when they start again.
+Settings > Token savings turns each tool off, or all of them at once.
 
 ## Access
 

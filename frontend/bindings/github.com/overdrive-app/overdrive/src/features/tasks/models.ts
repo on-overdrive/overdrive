@@ -69,6 +69,14 @@ export interface DeleteRequest {
 }
 
 /**
+ * OverdriveTool is an MCP tool of Overdrive the user can turn off.
+ */
+export interface OverdriveTool {
+    "name": string;
+    "description": string;
+}
+
+/**
  * RemovalRisks is what deleting a task would lose: uncommitted files, and
  * commits neither pushed nor in the base branch.
  */
@@ -182,6 +190,12 @@ export interface TokenSavings {
      * SSH connections through the command line of Overdrive.
      */
     "leaveOutOverdriveTools": boolean;
+
+    /**
+     * LeftOutOverdriveTools are the MCP tools of Overdrive, by name, the user
+     * turned off one by one.
+     */
+    "leftOutOverdriveTools": string[] | null;
 
     /**
      * PauseAutomaticWorkAtPercentage holds back the work agents start without
