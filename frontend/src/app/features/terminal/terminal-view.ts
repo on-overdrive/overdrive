@@ -10,6 +10,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { FontSizeStore } from '@core/theme/font-size-store';
+import { FontStore } from '@core/theme/font-store';
 import { ThemeStore } from '@core/theme/theme-store';
 import { TerminalOutputRouter } from './terminal-output-router';
 import { TerminalSession, type ShellToStart } from './terminal-session';
@@ -34,6 +35,7 @@ export class TerminalView {
   private readonly router = inject(TerminalOutputRouter);
   private readonly themeStore = inject(ThemeStore);
   private readonly fontSize = inject(FontSizeStore);
+  private readonly fontStore = inject(FontStore);
   private session: TerminalSession | undefined;
 
   constructor() {
@@ -60,6 +62,11 @@ export class TerminalView {
     effect(() => {
       const size = this.fontSize.size();
       this.session?.setFontSize(size);
+    });
+
+    effect(() => {
+      this.fontStore.fonts();
+      this.session?.refreshFont();
     });
 
     effect(() => {

@@ -6,6 +6,7 @@ import { SelectionStore } from '@core/workspace/selection-store';
 import { SidePanelVisibility } from '@core/workspace/side-panel-visibility';
 import { FetchStore } from '@core/workspace/fetch-store';
 import { WindowChrome } from '@core/runtime/window-chrome';
+import { FontStore } from '@core/theme/font-store';
 import { ThemeLoader } from '@core/theme/theme-loader';
 import { PluginHost } from '@core/plugins/plugin-host';
 import { PluginInterfaceStore } from '@core/plugins/plugin-interface-store';
@@ -132,6 +133,7 @@ export class WorkspaceShell {
 
   constructor() {
     inject(ThemeLoader);
+    inject(FontStore);
     // Applies the stylesheets, commands and status bar items of plugins, and
     // connects the frames running plugin code.
     inject(PluginInterfaceStore);

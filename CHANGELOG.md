@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Settings > Appearance chooses the font of the interface and the monospace
+  font of code and terminals, among a few common ones. Open terminals follow
+  the change; a font missing from the computer falls back to the system's.
 - The `overdrive` MCP server, now given to every Claude Code, Codex and
   OpenCode agent, lets it list your pull requests, read the status of a
   branch, list, create and talk to tasks, and run the project in its Run tab.
