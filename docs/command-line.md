@@ -104,8 +104,23 @@ alone, unless you ask them to change it: `--save` does that.
 ## SSH connections
 
 `overdrive ssh` lets the agent of a task use the SSH connections you saved,
-once you allow it. See [SSH connections](ssh-connections.md); `overdrive mcp`
-serves the same actions as MCP tools.
+once you allow it. See [SSH connections](ssh-connections.md).
+
+## Pull requests
+
+`overdrive review board` lists your open pull requests on the connected forges,
+the ones you wrote and the ones you are asked to review. `overdrive review show
+[TASK]` tells where the branch of a task stands: its pull request and its
+builds.
+
+## MCP
+
+Claude Code, Codex and OpenCode start with the `overdrive` MCP server,
+`overdrive mcp`, which serves these commands as tools: `pull_requests_list`,
+`pull_request_status`, `project_list`, `task_list`, `task_show`,
+`task_create`, `task_read`, `task_send`, `app_run`, `app_logs`, `app_stop`,
+and the `ssh_` tools. Agents started earlier get them when they start again.
+Settings > Token savings turns each tool off, or all of them at once.
 
 ## Access
 

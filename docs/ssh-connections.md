@@ -40,8 +40,8 @@ one to be asked again.
 
 ## How agents ask
 
-Once a connection exists, Claude Code, Codex and OpenCode start with the
-`overdrive` MCP server. Its tools are `ssh_list_connections`, `ssh_run`,
+Claude Code, Codex and OpenCode start with the `overdrive` MCP server. Its SSH
+tools are `ssh_list_connections`, `ssh_run`,
 `ssh_upload`, `ssh_download`, `ssh_forward_port`, `ssh_list_tunnels` and
 `ssh_close_tunnel`. Agents started earlier get them when they start again.
 The context of each task names the connections, so other agents use the

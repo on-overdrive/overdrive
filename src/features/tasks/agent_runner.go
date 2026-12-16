@@ -137,6 +137,7 @@ func (orchestrator *Orchestrator) StartAgent(request AgentStartRequest) error {
 		Prompt:                 request.Prompt,
 		AutoCompactPercentage:  savings.AutoCompactPercentage,
 		LeaveOutOverdriveTools: savings.LeaveOutOverdriveTools,
+		LeftOutOverdriveTools:  savings.LeftOutOverdriveTools,
 	}
 
 	command, resumed, err := orchestrator.agentCommand(task, terminalID, providerIdentifier, specification, request)

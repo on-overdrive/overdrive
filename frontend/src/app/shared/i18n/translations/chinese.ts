@@ -1224,6 +1224,10 @@ export const CHINESE: Record<string, string> = {
   'Leave out the Overdrive tools': '不提供 Overdrive 工具',
   'Every message carries the definitions of the MCP tools of an agent. Without them, agents still reach the SSH connections through the Overdrive command line.':
     '每条消息都会携带智能体 MCP 工具的定义。没有这些工具时，智能体仍可通过 Overdrive 命令行访问 SSH 连接。',
+  '{offered} of {total} tools on': '已启用 {offered}/{total} 个工具',
+  'Overdrive tools': 'Overdrive 工具',
+  'Turn off the tools your agents do not need: each one costs tokens in every message. Agents started earlier keep theirs until they start again.':
+    '关闭智能体不需要的工具：每个工具都会在每条消息中消耗 token。已启动的智能体会保留原有工具，直到重新启动。',
   'Pause automatic work at': '自动任务暂停阈值',
   'Scheduled tasks and the babysitter wait while the 5-hour or 7-day usage of Claude is this high, then go on. Only the limits of Claude are known.':
     '当 Claude 的 5 小时或 7 天用量达到此比例时，计划任务和看护功能会等待，之后再继续。仅知道 Claude 的限额。',

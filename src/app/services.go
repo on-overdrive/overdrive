@@ -196,7 +196,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		Agents: agentLauncher{
 			registry:   agentRegistry,
 			options:    agentsService,
-			mcpServers: sshMCPServers(sshRepository, hookExecutable()),
+			mcpServers: overdriveMCPServers(hookExecutable()),
 		},
 		Terminals:      terminalRunner{manager: terminalManager},
 		Sessions:       sessionRepository,
@@ -207,6 +207,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		Branches:       branchReader{},
 		Issues:         trackerIssues{jira: jiraService, linear: linearService},
 		SSHConnections: sshConnectionNames{repository: sshRepository},
+		OverdriveTools: overdriveTools{},
 		Conversations: agentConversations{
 			launcher:         agentLauncher{registry: agentRegistry},
 			claudeProjects:   claudecode.ProjectsDirectory(),

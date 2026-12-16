@@ -1245,6 +1245,10 @@ export const ARABIC: Record<string, string> = {
   'Leave out the Overdrive tools': 'استبعاد أدوات Overdrive',
   'Every message carries the definitions of the MCP tools of an agent. Without them, agents still reach the SSH connections through the Overdrive command line.':
     'تحمل كل رسالة تعريفات أدوات MCP الخاصة بالوكيل. بدونها، يظل الوكلاء يصلون إلى اتصالات SSH عبر سطر أوامر Overdrive.',
+  '{offered} of {total} tools on': '{offered} من {total} أدوات مفعّلة',
+  'Overdrive tools': 'أدوات Overdrive',
+  'Turn off the tools your agents do not need: each one costs tokens in every message. Agents started earlier keep theirs until they start again.':
+    'أوقف الأدوات التي لا يحتاجها وكلاؤك: كل أداة تستهلك رموزًا في كل رسالة. يحتفظ الوكلاء الذين بدأوا من قبل بأدواتهم حتى يبدأوا من جديد.',
   'Pause automatic work at': 'إيقاف العمل التلقائي مؤقتًا عند',
   'Scheduled tasks and the babysitter wait while the 5-hour or 7-day usage of Claude is this high, then go on. Only the limits of Claude are known.':
     'تنتظر المهام المجدولة والمراقب ما دام استخدام Claude لـ 5 ساعات أو 7 أيام بهذا المستوى، ثم تستأنف. حدود Claude وحدها معروفة.',

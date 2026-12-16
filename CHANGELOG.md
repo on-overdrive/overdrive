@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- The `overdrive` MCP server, now given to every Claude Code, Codex and
+  OpenCode agent, lets it list your pull requests, read the status of a
+  branch, list, create and talk to tasks, and run the project in its Run tab.
+  `overdrive review board` and `overdrive review show` do the same from the
+  command line. Settings > Token savings turns each of its tools off.
 - In the chat of Claude Code, a message that starts with "!" runs as a shell
   command, as in its terminal: the command shows as sent, and what it printed
   shows as a Bash call.

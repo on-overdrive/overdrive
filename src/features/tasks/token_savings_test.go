@@ -1,6 +1,7 @@
 package tasks
 
 import (
+	"reflect"
 	"testing"
 	"time"
 
@@ -80,7 +81,7 @@ func TestWeighResume(t *testing.T) {
 func TestTokenSavingsAreValidatedAndKept(t *testing.T) {
 	environment := newTestEnvironment(t, domain.ProjectConfiguration{})
 	orchestrator := environment.orchestrator
-	if got := orchestrator.TokenSavings(); got != defaultTokenSavings() {
+	if got := orchestrator.TokenSavings(); !reflect.DeepEqual(got, defaultTokenSavings()) {
 		t.Fatalf("default savings = %+v", got)
 	}
 	if err := orchestrator.SetTokenSavings(TokenSavings{ExpiredCache: "sometimes", LargeConversation: ResumePolicyAllow, LargeConversationTokens: 100_000}); err == nil {
@@ -89,11 +90,11 @@ func TestTokenSavingsAreValidatedAndKept(t *testing.T) {
 	if err := orchestrator.SetTokenSavings(TokenSavings{ExpiredCache: ResumePolicyAllow, LargeConversation: ResumePolicyAllow, LargeConversationTokens: 100_000, AutoCompactPercentage: 120}); err == nil {
 		t.Fatal("a share above 100% is refused")
 	}
-	chosen := TokenSavings{ExpiredCache: ResumePolicyWarn, LargeConversation: ResumePolicyStartFresh, LargeConversationTokens: 80_000, AutoCompactPercentage: 70}
+	chosen := TokenSavings{ExpiredCache: ResumePolicyWarn, LargeConversation: ResumePolicyStartFresh, LargeConversationTokens: 80_000, AutoCompactPercentage: 70, LeftOutOverdriveTools: []string{"app_run"}}
 	if err := orchestrator.SetTokenSavings(chosen); err != nil {
 		t.Fatal(err)
 	}
-	if got := orchestrator.TokenSavings(); got != chosen {
+	if got := orchestrator.TokenSavings(); !reflect.DeepEqual(got, chosen) {
 		t.Fatalf("savings = %+v, want %+v", got, chosen)
 	}
 }

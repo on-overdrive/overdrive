@@ -1275,6 +1275,10 @@ export const SPANISH: Record<string, string> = {
   'Leave out the Overdrive tools': 'Quitar las herramientas de Overdrive',
   'Every message carries the definitions of the MCP tools of an agent. Without them, agents still reach the SSH connections through the Overdrive command line.':
     'Cada mensaje lleva las definiciones de las herramientas MCP de un agente. Sin ellas, los agentes siguen accediendo a las conexiones SSH con la línea de comandos de Overdrive.',
+  '{offered} of {total} tools on': '{offered} de {total} herramientas activadas',
+  'Overdrive tools': 'Herramientas de Overdrive',
+  'Turn off the tools your agents do not need: each one costs tokens in every message. Agents started earlier keep theirs until they start again.':
+    'Desactiva las herramientas que tus agentes no necesitan: cada una cuesta tokens en cada mensaje. Los agentes ya iniciados conservan las suyas hasta que vuelven a iniciarse.',
   'Pause automatic work at': 'Pausar el trabajo automático al',
   'Scheduled tasks and the babysitter wait while the 5-hour or 7-day usage of Claude is this high, then go on. Only the limits of Claude are known.':
     'Las tareas programadas y el babysitter esperan mientras el uso de 5 horas o 7 días de Claude esté a este nivel, y luego continúan. Solo se conocen los límites de Claude.',

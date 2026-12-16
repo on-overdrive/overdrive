@@ -103,6 +103,17 @@ type ContextRendering struct {
 	RunsApplication bool
 }
 
+// OverdriveTool is an MCP tool of Overdrive the user can turn off.
+type OverdriveTool struct {
+	Name        string `json:"name"`
+	Description string `json:"description"`
+}
+
+// OverdriveTools lists the MCP tools of Overdrive.
+type OverdriveTools interface {
+	List() []OverdriveTool
+}
+
 // SSHConnectionNames names the SSH connections the user saved.
 type SSHConnectionNames interface {
 	Names() []string
@@ -160,6 +171,8 @@ type AgentSpecification struct {
 	AutoCompactPercentage int
 	// LeaveOutOverdriveTools keeps the MCP servers of Overdrive out.
 	LeaveOutOverdriveTools bool
+	// LeftOutOverdriveTools are the MCP tools of Overdrive the server hides.
+	LeftOutOverdriveTools []string
 }
 
 // GeneratedFile is a file a provider needs before the agent starts.
