@@ -29,7 +29,7 @@ import { SEND_NOW_LABEL } from './send-now-shortcut';
           </div>
         }
         @if (pasted().text) {
-          <div class="bubble">{{ pasted().text }}</div>
+          <div class="bubble" [class.shell]="shell()">{{ pasted().text }}</div>
         }
       }
       @case ('queued') {
@@ -40,7 +40,7 @@ import { SEND_NOW_LABEL } from './send-now-shortcut';
             }
           </div>
         }
-        <div class="bubble queued">{{ pasted().text }}</div>
+        <div class="bubble queued" [class.shell]="shell()">{{ pasted().text }}</div>
         <span class="queued-label">
           {{ 'Queued: the agent reads it when it can' | t }}
           @if (hurriable()) {
@@ -62,7 +62,7 @@ import { SEND_NOW_LABEL } from './send-now-shortcut';
             </div>
           }
           @if (pasted().text) {
-            <div class="bubble sending">{{ pasted().text }}</div>
+            <div class="bubble sending" [class.shell]="shell()">{{ pasted().text }}</div>
           }
           <span class="sending-label"><span class="spinner"></span>{{ 'Sending…' | t }}</span>
         }
@@ -183,6 +183,16 @@ import { SEND_NOW_LABEL } from './send-now-shortcut';
       white-space: pre-wrap;
       overflow-wrap: anywhere;
     }
+    /* A command run in the shell mode of the agent, as the composer shows it. */
+    .bubble.shell {
+      border: 1px solid var(--color-warning);
+      background: color-mix(in srgb, var(--color-warning) 10%, transparent);
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+    }
+    .bubble.queued.shell {
+      border-style: dashed;
+    }
     .notice {
       align-self: center;
       color: var(--color-text-subtle);
@@ -236,6 +246,8 @@ export class ChatMessage {
   );
   /** The text of a user message without the paths of the images pasted in it. */
   protected readonly pasted = computed(() => extractPastedImages(this.text()));
+  /** Whether the message is a command the agent ran in its shell mode. */
+  protected readonly shell = computed(() => this.text().startsWith('!'));
   /** The references of the images of a user message. */
   protected readonly images = computed(() =>
     (this.message().parts ?? [])

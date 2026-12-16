@@ -1100,6 +1100,7 @@ export const ARABIC: Record<string, string> = {
   'Message the agent, tag @files, or use /commands':
     'راسل الوكيل، أو أشر إلى @ملفات، أو استخدم /الأوامر',
   'Mention files': 'الإشارة إلى ملفات',
+  'Shell mode': 'وضع Shell',
   'Stop the turn': 'إيقاف الدور',
   'Switch the model': 'تبديل النموذج',
   'The model of the agent': 'نموذج الوكيل',

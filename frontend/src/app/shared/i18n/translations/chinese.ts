@@ -1081,6 +1081,7 @@ export const CHINESE: Record<string, string> = {
     'Claude Code 和 Codex 以聊天而非终端的形式显示。智能体仍在其终端中运行，提问时一键即可切换过去。',
   'Message the agent, tag @files, or use /commands': '给智能体发消息，用 @ 提及文件，或使用 / 命令',
   'Mention files': '提及文件',
+  'Shell mode': 'Shell 模式',
   'Stop the turn': '停止本回合',
   'Switch the model': '切换模型',
   'The model of the agent': '智能体的模型',

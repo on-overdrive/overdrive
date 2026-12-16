@@ -1199,6 +1199,7 @@ export const FRENCH: Record<string, string> = {
   'Message the agent, tag @files, or use /commands':
     'Écrivez à l’agent, mentionnez des @fichiers ou utilisez des /commandes',
   'Mention files': 'Mentionner des fichiers',
+  'Shell mode': 'Mode shell',
   'Stop the turn': 'Arrêter le tour',
   'Switch the model': 'Changer de modèle',
   'The model of the agent': 'Le modèle de l’agent',
