@@ -1675,4 +1675,11 @@ export const CHINESE: Record<string, string> = {
   'Test all': '全部测试',
   'Show the terminal of the agent': '显示智能体的终端',
   'Show the chat': '显示聊天',
+  Animations: '动画',
+  On: '开启',
+  Off: '关闭',
+  'The system asks for less motion: the interface holds still.':
+    '系统要求减少动态效果：界面保持静止。',
+  'Dialogs, menus and messages move in as they appear, unless the system asks for less motion.':
+    '对话框、菜单和消息出现时带有动画，除非系统要求减少动态效果。',
 };

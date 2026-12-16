@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Animations: dialogs, the command palette and the settings rise in, menus
+  unfold, messages pop up, new tasks and chat messages slide in, and buttons
+  give under the click. Changing task, settings page, tab of the side panel or
+  view of the sidebar fades the new one in, the side and scripts panels slide
+  in, and switches slide to the chosen option. Settings → Appearance turns them
+  on or off, or follows the system when it asks for less motion.
 - An SSH connection can be tested before it is saved, and every connection at
   once with Test all, each marked connected or failed in the list. A failure
   says what to do, such as adding the key to the agent or accepting the key of

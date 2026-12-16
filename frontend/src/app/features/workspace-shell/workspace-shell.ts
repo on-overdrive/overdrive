@@ -61,6 +61,7 @@ import { StaleWorktreesStore } from '@features/stale-worktrees/stale-worktrees-s
 import { StaleBranchesDialog } from '@features/stale-branches/stale-branches-dialog';
 import { StaleBranchesStore } from '@features/stale-branches/stale-branches-store';
 import { AgentUpdatesStore } from '@features/agent-updates/agent-updates-store';
+import { MotionStore } from '@core/theme/motion-store';
 
 /** The window: bars, sidebar, task area, side panel and overlays. */
 @Component({
@@ -145,6 +146,8 @@ export class WorkspaceShell {
     inject(FetchStore);
     // Reads the versions of the agents from launch, and announces their updates.
     inject(AgentUpdatesStore);
+    // Sets the motion of the interface from the setting and the system.
+    inject(MotionStore);
     this.updates.start();
     inject(WorkspaceCommands).register();
     void this.onboarding.start();

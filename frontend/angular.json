@@ -31,7 +31,8 @@
             ],
             "styles": [
               "node_modules/@xterm/xterm/css/xterm.css",
-              "src/styles.css"
+              "src/styles.css",
+              "src/motion.css"
             ],
             "outputPath": {
               "base": "dist",

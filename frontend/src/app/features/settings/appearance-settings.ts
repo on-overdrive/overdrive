@@ -4,6 +4,7 @@ import { ThemeStore } from '@core/theme/theme-store';
 import { FontSettings } from './font-settings';
 import { SegmentedControl, type SegmentOption } from '@shared/segmented-control';
 import { FontSizeCard } from './font-size-card';
+import { MotionCard } from './motion-card';
 import { TaskCardSettings } from './task-card-settings';
 import { ThemePicker } from './theme-picker';
 
@@ -17,7 +18,14 @@ export const APPEARANCE_OPTIONS: SegmentOption<AppearancePreference>[] = [
 /** Light, dark or system appearance, the font size and fonts, custom themes and the task cards. */
 @Component({
   selector: 'app-appearance-settings',
-  imports: [FontSettings, SegmentedControl, FontSizeCard, TaskCardSettings, ThemePicker],
+  imports: [
+    FontSettings,
+    SegmentedControl,
+    FontSizeCard,
+    MotionCard,
+    TaskCardSettings,
+    ThemePicker,
+  ],
   template: `
     <app-segmented-control
       [options]="options"
@@ -25,6 +33,7 @@ export const APPEARANCE_OPTIONS: SegmentOption<AppearancePreference>[] = [
       (valueChange)="themeStore.setPreference($event)"
     />
     <app-font-size-card />
+    <app-motion-card />
     <app-theme-picker />
     <app-font-settings />
     <app-task-card-settings />

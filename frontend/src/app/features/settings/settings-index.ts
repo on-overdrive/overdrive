@@ -62,6 +62,10 @@ export const SETTINGS_INDEX: Partial<Record<SettingsSection, IndexedSetting[]>> 
   ],
   appearance: [
     { label: 'Font size', hint: 'For the interface and the terminals.' },
+    {
+      label: 'Animations',
+      hint: 'Dialogs, menus and messages move in as they appear, unless the system asks for less motion.',
+    },
     { label: 'Themes' },
     { label: 'Fonts' },
     { label: 'Interface font', hint: 'Used for the text of the interface.' },

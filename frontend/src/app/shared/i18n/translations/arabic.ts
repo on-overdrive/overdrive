@@ -1705,4 +1705,11 @@ export const ARABIC: Record<string, string> = {
   'Test all': 'اختبار الكل',
   'Show the terminal of the agent': 'عرض طرفية الوكيل',
   'Show the chat': 'عرض المحادثة',
+  Animations: 'الرسوم المتحركة',
+  On: 'تشغيل',
+  Off: 'إيقاف',
+  'The system asks for less motion: the interface holds still.':
+    'يطلب النظام حركة أقل: تبقى الواجهة ثابتة.',
+  'Dialogs, menus and messages move in as they appear, unless the system asks for less motion.':
+    'تظهر النوافذ والقوائم والرسائل بحركة سلسة، ما لم يطلب النظام حركة أقل.',
 };

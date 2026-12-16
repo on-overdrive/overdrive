@@ -1744,4 +1744,11 @@ export const SPANISH: Record<string, string> = {
   'Test all': 'Probar todas',
   'Show the terminal of the agent': 'Mostrar el terminal del agente',
   'Show the chat': 'Mostrar el chat',
+  Animations: 'Animaciones',
+  On: 'Activadas',
+  Off: 'Desactivadas',
+  'The system asks for less motion: the interface holds still.':
+    'El sistema pide menos movimiento: la interfaz se queda quieta.',
+  'Dialogs, menus and messages move in as they appear, unless the system asks for less motion.':
+    'Los diálogos, menús y mensajes aparecen con suavidad, salvo que el sistema pida menos movimiento.',
 };

@@ -1865,4 +1865,11 @@ export const FRENCH: Record<string, string> = {
   'Test all': 'Tout tester',
   'Show the terminal of the agent': 'Afficher le terminal de l’agent',
   'Show the chat': 'Afficher le chat',
+  Animations: 'Animations',
+  On: 'Activées',
+  Off: 'Désactivées',
+  'The system asks for less motion: the interface holds still.':
+    'Le système demande moins de mouvement : l’interface reste immobile.',
+  'Dialogs, menus and messages move in as they appear, unless the system asks for less motion.':
+    'Les fenêtres, menus et messages apparaissent en douceur, sauf si le système demande moins de mouvement.',
 };
