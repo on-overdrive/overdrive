@@ -97,6 +97,16 @@ export const SETTINGS_INDEX: Partial<Record<SettingsSection, IndexedSetting[]>> 
     { label: 'Pull requests', hint: 'A pull request of the board changed.' },
     { label: 'Automatic merges', hint: 'A pull request was merged for you.' },
     { label: 'Failed scripts', hint: 'A script exited with an error.' },
+    {
+      label: 'Heavy token usage',
+      hint: 'Claude Code may reach its 5-hour or weekly limit before the reset, with the conversations responsible.',
+    },
+    { label: '5-hour limit', hint: 'Warns when the pace would reach it before the reset.' },
+    { label: 'Weekly limit', hint: 'Warns when the pace would reach it before the reset.' },
+    {
+      label: 'Warn from',
+      hint: 'The share of the limit expected at the reset, at the current pace.',
+    },
   ],
   agents: [
     {

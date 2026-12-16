@@ -128,6 +128,11 @@ func (notifier *Notifier) Subscribe(bus *eventbus.Bus) {
 			notifier.announceMerge(change)
 		}
 	})
+	bus.Subscribe(domain.EventUsageAlert, func(event eventbus.Event) {
+		if alert, ok := event.Payload.(domain.UsageAlertEvent); ok {
+			notifier.announceUsageAlert(alert)
+		}
+	})
 	bus.Subscribe(domain.EventPullRequestChanged, func(event eventbus.Event) {
 		if change, ok := event.Payload.(domain.PullRequestChangedEvent); ok {
 			notifier.announcePullRequestChange(change)

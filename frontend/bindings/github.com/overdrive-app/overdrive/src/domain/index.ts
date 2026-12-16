@@ -69,6 +69,8 @@ export type {
     TerminalProgramChangedEvent,
     Theme,
     ThemesChangedEvent,
+    UsageAlertEvent,
+    UsageConsumer,
     UsageWindow,
     WorktreeConfiguration,
     WorktreeCreationProgressEvent

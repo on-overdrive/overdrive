@@ -19,6 +19,7 @@ const KIND_ICONS: Record<string, IconName> = {
   build: 'build',
   pullRequest: 'pullRequest',
   merged: 'merged',
+  usage: 'gauge',
 };
 
 /** The text of the notifications of an agent, which the backend writes in English. */

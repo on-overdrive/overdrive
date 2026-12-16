@@ -407,6 +407,10 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 	updates.UseSessionSurvival(featureServices.Updates, terminalManager.SurvivesRestart)
 	featureServices.WindowChrome = windowchrome.NewService(featureServices.nativeWindow)
 	featureServices.commandServer = cli.NewServer(commandLinePorts(featureServices), paths.CommandLineConnectionFile())
+	// New usage from Claude Code may put a plan limit at risk.
+	usageService := featureServices.Usage
+	usage.UseTaskTitles(usageService, taskTitles{repository: taskRepository})
+	bus.Subscribe(domain.EventUsageChanged, func(eventbus.Event) { usage.NudgeAlerts(usageService) })
 	return featureServices, nil
 }
 
@@ -439,6 +443,7 @@ func (featureServices *services) start(ctx context.Context) error {
 	go automerge.Run(ctx, featureServices.Automerge)
 	go stayawake.Watch(ctx, featureServices.StayAwake)
 	go usage.WatchTokenHistory(ctx, featureServices.usageTracker)
+	go usage.WatchAlerts(ctx, featureServices.Usage)
 	go activity.Watch(ctx, featureServices.Activity)
 	return nil
 }

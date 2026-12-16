@@ -1,5 +1,7 @@
 package domain
 
+import "time"
+
 // Names of the events features publish on the event bus. The application
 // forwards each of them to the frontend under the same name.
 const (
@@ -43,6 +45,7 @@ const (
 	EventBotMessage                = "bots:message"
 	EventNotificationsChanged      = "notifications:changed"
 	EventAutomergeChanged          = "automerge:changed"
+	EventUsageAlert                = "usage:alert"
 )
 
 // TerminalOutputEvent carries a chunk of terminal output encoded in base64,
@@ -323,4 +326,28 @@ type AutomergeChangedEvent struct {
 	Merged bool   `json:"merged,omitempty"`
 	Title  string `json:"title,omitempty"`
 	URL    string `json:"url,omitempty"`
+}
+
+// UsageConsumer is a conversation that spends much of a plan limit lately.
+type UsageConsumer struct {
+	TaskID     string `json:"taskId"`
+	TerminalID string `json:"terminalId"`
+	Title      string `json:"title"`
+	// Share is its part of the recent spending, from 0 to 1.
+	Share float64 `json:"share"`
+}
+
+// UsageAlertEvent warns that a plan limit of Claude fills up fast: at its
+// pace, the limit is reached before it resets, or the share chosen is.
+type UsageAlertEvent struct {
+	// Window is fiveHour or sevenDay.
+	Window string `json:"window"`
+	// Level is "limit" when the limit itself would be reached, "threshold"
+	// when only the share chosen would be.
+	Level               string          `json:"level"`
+	UsedPercentage      float64         `json:"usedPercentage"`
+	ProjectedPercentage float64         `json:"projectedPercentage"`
+	LimitAt             *time.Time      `json:"limitAt"`
+	ResetsAt            time.Time       `json:"resetsAt"`
+	Consumers           []UsageConsumer `json:"consumers"`
 }

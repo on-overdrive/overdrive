@@ -15,6 +15,13 @@ import { Call as $Call, CancellablePromise as $CancellablePromise } from "@wails
 import * as $models from "./models.js";
 
 /**
+ * AlertSettings returns which limits warn, and from which share.
+ */
+export function AlertSettings(): $CancellablePromise<$models.AlertSettings> {
+    return $Call.ByID(1920433120);
+}
+
+/**
  * Current returns the usage of every task and the plan limits.
  */
 export function Current(): $CancellablePromise<$models.Snapshot> {
@@ -35,6 +42,13 @@ export function PromptCaches(): $CancellablePromise<$models.PromptCache[] | null
  */
 export function Report(window: string): $CancellablePromise<$models.WindowReport> {
     return $Call.ByID(115586455, window);
+}
+
+/**
+ * SetAlertSettings stores which limits warn, and from which share.
+ */
+export function SetAlertSettings(settings: $models.AlertSettings): $CancellablePromise<void> {
+    return $Call.ByID(2433613550, settings);
 }
 
 /**

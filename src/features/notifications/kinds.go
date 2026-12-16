@@ -20,6 +20,7 @@ var notificationKinds = []string{
 	EntryKindBuild,
 	EntryKindPullRequest,
 	EntryKindMerged,
+	EntryKindUsage,
 }
 
 // Kinds reports, for each kind of notification, whether it is on.

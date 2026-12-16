@@ -1715,4 +1715,20 @@ export const ARABIC: Record<string, string> = {
   'Dictate messages in the chat': 'إملاء الرسائل في المحادثة',
   'Shows the microphone of the chat. Off, Overdrive neither records nor transcribes.':
     'يعرض ميكروفون المحادثة. عند الإيقاف، لا يسجّل Overdrive ولا ينسخ أي شيء.',
+  Usage: 'الاستهلاك',
+  'Heavy token usage': 'استهلاك مرتفع للرموز',
+  'Claude Code may reach its 5-hour or weekly limit before the reset, with the conversations responsible.':
+    'قد يبلغ Claude Code حدّه لخمس ساعات أو الأسبوعي قبل إعادة التعيين، مع ذكر المحادثات المسؤولة.',
+  '5-hour limit': 'حد الخمس ساعات',
+  'Weekly limit': 'الحد الأسبوعي',
+  'Warns when the pace would reach it before the reset.':
+    'ينبّه عندما يبلغه الإيقاع قبل إعادة التعيين.',
+  'Warn from': 'التنبيه ابتداءً من',
+  'The share of the limit expected at the reset, at the current pace.':
+    'حصة الحد المتوقعة عند إعادة التعيين، بالإيقاع الحالي.',
+  'At the limit': 'عند الحد',
+  'The 5-hour limit will be reached': 'سيتم بلوغ حد الخمس ساعات',
+  'The 5-hour limit fills up fast': 'حد الخمس ساعات يمتلئ بسرعة',
+  'The weekly limit will be reached': 'سيتم بلوغ الحد الأسبوعي',
+  'The weekly limit fills up fast': 'الحد الأسبوعي يمتلئ بسرعة',
 };

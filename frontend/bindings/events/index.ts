@@ -199,6 +199,11 @@ export const TerminalProgramChanged = "terminal:program-changed";
 export const ThemesChanged = "themes:changed";
 
 /**
+ * Name of the custom event "usage:alert".
+ */
+export const UsageAlert = "usage:alert";
+
+/**
  * Name of the custom event "usage:changed".
  */
 export const UsageChanged = "usage:changed";

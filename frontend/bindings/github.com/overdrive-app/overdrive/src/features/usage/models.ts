@@ -15,6 +15,60 @@ export interface Account {
 }
 
 /**
+ * AlertSettings tell which plan limits warn when they fill up fast, and
+ * from which projected share.
+ */
+export interface AlertSettings {
+    "fiveHour": boolean;
+    "sevenDay": boolean;
+
+    /**
+     * Threshold is the projected share, at the reset, that warns: 100 warns
+     * only when the limit itself would be reached.
+     */
+    "threshold": number;
+}
+
+/**
+ * Consumer is a conversation of Claude Code and what it used of a window
+ * lately, its subagents included.
+ */
+export interface Consumer {
+    /**
+     * Conversation is the session of Claude Code.
+     */
+    "conversation": string;
+
+    /**
+     * Title is the title of the conversation, or the name of its folder.
+     */
+    "title": string;
+
+    /**
+     * Folder is where the conversation worked.
+     */
+    "folder": string;
+
+    /**
+     * Share is its part of what every conversation spent lately, from 0 to 1.
+     */
+    "share": number;
+
+    /**
+     * PercentagePerHour is the share of the limit it used per hour lately;
+     * zero while the price of a percent is unknown.
+     */
+    "percentagePerHour": number;
+
+    /**
+     * TaskID and TerminalID are where Overdrive runs it; empty for a
+     * conversation held outside Overdrive.
+     */
+    "taskId": string;
+    "terminalId": string;
+}
+
+/**
  * ConversationLabel tells what a conversation of Claude Code was about.
  */
 export interface ConversationLabel {
@@ -192,4 +246,10 @@ export interface WindowReport {
      */
     "projection": Projection | null;
     "tokens": Tokens;
+
+    /**
+     * Consumers are the conversations that used the most of the window
+     * lately, the largest first; empty when the transcripts cannot tell.
+     */
+    "consumers": Consumer[] | null;
 }

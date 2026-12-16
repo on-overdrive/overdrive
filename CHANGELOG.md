@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- A notification warns when Claude Code uses its tokens fast enough to reach
+  the 5-hour or weekly limit before the reset, and names the conversations
+  responsible with their share. Settings → Notifications chooses the limits
+  watched and whether to warn at the limit or from 90, 80 or 70% of it.
 - Voice dictation can be turned off in Settings → Voice dictation: the chat
   then shows no microphone, and Overdrive neither records nor transcribes.
 - The tab that runs the project shows a play icon, green while it runs.

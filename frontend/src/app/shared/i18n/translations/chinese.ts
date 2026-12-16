@@ -1685,4 +1685,19 @@ export const CHINESE: Record<string, string> = {
   'Dictate messages in the chat': '在聊天中语音输入消息',
   'Shows the microphone of the chat. Off, Overdrive neither records nor transcribes.':
     '显示聊天中的麦克风。关闭后，Overdrive 不会录音或转写。',
+  Usage: '用量',
+  'Heavy token usage': '令牌消耗过快',
+  'Claude Code may reach its 5-hour or weekly limit before the reset, with the conversations responsible.':
+    'Claude Code 可能在重置前达到 5 小时或每周限额，并列出相关对话。',
+  '5-hour limit': '5 小时限额',
+  'Weekly limit': '每周限额',
+  'Warns when the pace would reach it before the reset.': '按当前速度将在重置前达到时提醒。',
+  'Warn from': '提醒阈值',
+  'The share of the limit expected at the reset, at the current pace.':
+    '按当前速度，重置时预计用掉的限额比例。',
+  'At the limit': '达到限额',
+  'The 5-hour limit will be reached': '将达到 5 小时限额',
+  'The 5-hour limit fills up fast': '5 小时限额消耗很快',
+  'The weekly limit will be reached': '将达到每周限额',
+  'The weekly limit fills up fast': '每周限额消耗很快',
 };

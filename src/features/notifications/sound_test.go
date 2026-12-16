@@ -43,7 +43,7 @@ func TestSoundsAreChosenPerMoment(t *testing.T) {
 	expected := Sounds{
 		Question: "beep", Finished: systemSound, Failure: systemSound,
 		Script: systemSound, SSH: "beep", BuildPassed: systemSound, BuildFailed: systemSound,
-		PullRequest: systemSound, Merged: systemSound,
+		PullRequest: systemSound, Merged: systemSound, Usage: systemSound,
 	}
 	if sounds := notifier.Sounds(); sounds != expected {
 		t.Fatalf("Sounds() = %+v", sounds)

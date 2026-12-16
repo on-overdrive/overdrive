@@ -33,6 +33,9 @@ type WindowReport struct {
 	// Projection is nil when the history cannot tell a pace.
 	Projection *Projection `json:"projection"`
 	Tokens     Tokens      `json:"tokens"`
+	// Consumers are the conversations that used the most of the window
+	// lately, the largest first; empty when the transcripts cannot tell.
+	Consumers []Consumer `json:"consumers"`
 }
 
 // Report returns where a window stands: its samples since it started, the
@@ -61,6 +64,7 @@ func (tracker *Tracker) Report(window string) (WindowReport, error) {
 		StartsAt:       startsAt,
 		ResetsAt:       current.ResetsAt,
 		Points:         []WindowPoint{},
+		Consumers:      []Consumer{},
 	}
 	// The recent history teaches the usual pace; the window shows its own.
 	learnsFrom := now.Add(-learningSpan)
@@ -98,9 +102,11 @@ func (tracker *Tracker) Report(window string) (WindowReport, error) {
 		if len(readings) > 0 && readings[0].at.Before(since) {
 			since = readings[0].at
 		}
-		answers := readAnswers(tracker.projectsDirectory, since)
+		reading := readTranscripts(tracker.projectsDirectory, since)
+		answers := reading.answers
 		activity = &localActivity{answers: answers, dollarsPerPercent: dollarsPerPercent(samples, answers, window, since)}
 		report.Tokens = tokensSince(answers, startsAt)
+		report.Consumers = consumersOf(answers, reading.titles, now.Add(-consumerSpans[window]), now, activity.dollarsPerPercent)
 	}
 	report.Projection = project(readings, activity, startsAt, current.ResetsAt, now, forecastSettingsOf[window])
 	return report, nil

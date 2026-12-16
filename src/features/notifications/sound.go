@@ -19,12 +19,13 @@ const (
 	momentBuildFailed = "buildFailed"
 	momentPullRequest = "pullRequest"
 	momentMerged      = "merged"
+	momentUsage       = "usage"
 )
 
 // soundMoments are the moments a sound can be chosen for.
 var soundMoments = []string{
 	momentQuestion, momentFinished, momentFailure, momentScript, momentSSH,
-	momentBuildPassed, momentBuildFailed, momentPullRequest, momentMerged,
+	momentBuildPassed, momentBuildFailed, momentPullRequest, momentMerged, momentUsage,
 }
 
 // inheritedMoments play, until a sound is chosen for them, the sound of the
@@ -35,6 +36,7 @@ var inheritedMoments = map[string]string{
 	momentBuildPassed: momentFinished,
 	momentBuildFailed: momentFailure,
 	momentMerged:      momentFinished,
+	momentUsage:       momentFailure,
 }
 
 const (
@@ -60,6 +62,7 @@ type Sounds struct {
 	BuildFailed string `json:"buildFailed"`
 	PullRequest string `json:"pullRequest"`
 	Merged      string `json:"merged"`
+	Usage       string `json:"usage"`
 }
 
 // Sounds returns the chosen sounds.
@@ -74,6 +77,7 @@ func (notifier *Notifier) Sounds() Sounds {
 		BuildFailed: notifier.soundOf(momentBuildFailed),
 		PullRequest: notifier.soundOf(momentPullRequest),
 		Merged:      notifier.soundOf(momentMerged),
+		Usage:       notifier.soundOf(momentUsage),
 	}
 }
 

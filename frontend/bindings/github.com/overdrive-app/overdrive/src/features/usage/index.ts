@@ -8,6 +8,8 @@ export {
 
 export type {
     Account,
+    AlertSettings,
+    Consumer,
     ConversationLabel,
     DayShare,
     DayUsage,

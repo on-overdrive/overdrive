@@ -149,13 +149,32 @@ func current(window *domain.UsageWindow, now time.Time) *domain.UsageWindow {
 type Service struct {
 	tracker  *Tracker
 	sessions SessionLister
+	// taskTitles names the tasks of the conversations Overdrive runs; nil
+	// leaves the titles Claude Code gave them.
+	taskTitles TaskTitles
+	alerts     alertWatch
+}
+
+// TaskTitles gives the title of a task, empty for an unknown one.
+type TaskTitles interface {
+	TaskTitle(taskID string) string
+}
+
+// UseTaskTitles names the conversations Overdrive runs after their task,
+// which says more than the title Claude Code gave them at their start.
+func UseTaskTitles(service *Service, titles TaskTitles) {
+	service.taskTitles = titles
 }
 
 // NewService returns the frontend facade of the tracker. The sessions tell
 // which transcripts hold the prompt caches of the agents; without them,
 // none is reported.
 func NewService(tracker *Tracker, sessions SessionLister) *Service {
-	return &Service{tracker: tracker, sessions: sessions}
+	return &Service{
+		tracker:  tracker,
+		sessions: sessions,
+		alerts:   alertWatch{announced: map[string]time.Time{}, woken: make(chan struct{}, 1)},
+	}
 }
 
 // Current returns the usage of every task and the plan limits.
@@ -172,5 +191,36 @@ func (service *Service) TokenHistory() TokenHistory {
 // Report tells where a plan window, fiveHour or sevenDay, stands and where
 // it is heading at its recent pace.
 func (service *Service) Report(window string) (WindowReport, error) {
-	return service.tracker.Report(window)
+	report, err := service.tracker.Report(window)
+	if err != nil {
+		return report, err
+	}
+	service.placeConsumers(report.Consumers)
+	return report, nil
+}
+
+// placeConsumers tells the task and terminal of the conversations Overdrive
+// runs.
+func (service *Service) placeConsumers(consumers []Consumer) {
+	if service.sessions == nil || len(consumers) == 0 {
+		return
+	}
+	sessions := map[string]domain.AgentSession{}
+	for _, session := range service.sessions.ClaudeSessionsSince(service.tracker.now().Add(-learningSpan)) {
+		if _, known := sessions[session.ProviderSessionIdentifier]; !known {
+			sessions[session.ProviderSessionIdentifier] = session
+		}
+	}
+	for index, consumer := range consumers {
+		session, found := sessions[consumer.Conversation]
+		if !found {
+			continue
+		}
+		consumers[index].TaskID, consumers[index].TerminalID = session.TaskID, session.TerminalID
+		if service.taskTitles != nil {
+			if title := service.taskTitles.TaskTitle(session.TaskID); title != "" {
+				consumers[index].Title = title
+			}
+		}
+	}
 }

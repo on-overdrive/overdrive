@@ -6,6 +6,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
 const TONE_ICONS: Record<Toast['tone'], IconName> = {
   information: 'bell',
   success: 'check',
+  warning: 'warning',
   error: 'close',
 };
 
@@ -82,6 +83,9 @@ const TONE_ICONS: Record<Toast['tone'], IconName> = {
     }
     .toast[data-tone='success'] .tone {
       color: var(--color-success);
+    }
+    .toast[data-tone='warning'] .tone {
+      color: var(--color-warning);
     }
     .toast[data-tone='error'] .tone {
       color: var(--color-danger);

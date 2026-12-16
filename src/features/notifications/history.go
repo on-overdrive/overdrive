@@ -19,6 +19,7 @@ const (
 	EntryKindBuild       = "build"
 	EntryKindPullRequest = "pullRequest"
 	EntryKindMerged      = "merged"
+	EntryKindUsage       = "usage"
 )
 
 // historyLimit is the number of entries kept: the oldest go first.

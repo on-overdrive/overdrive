@@ -82,6 +82,17 @@ const KIND_GROUPS: { title: string; kinds: Kind[] }[] = [
       },
     ],
   },
+  {
+    title: 'Usage',
+    kinds: [
+      {
+        key: 'usage',
+        label: 'Heavy token usage',
+        hint: 'Claude Code may reach its 5-hour or weekly limit before the reset, with the conversations responsible.',
+        sound: 'usage',
+      },
+    ],
+  },
 ];
 
 /** The option of the menus that imports a sound file instead of choosing one. */
@@ -207,6 +218,7 @@ export class NotificationKindSettings {
     buildFailed: 'system',
     pullRequest: 'system',
     merged: 'system',
+    usage: 'system',
   });
   protected readonly options = computed<SelectMenuOption<string>[]>(() => [
     ...[{ value: 'system', label: 'System sound' }, ...BUNDLED_SOUNDS].map((option) => ({

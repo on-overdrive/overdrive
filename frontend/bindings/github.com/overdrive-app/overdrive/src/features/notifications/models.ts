@@ -46,6 +46,7 @@ export interface Sounds {
     "buildFailed": string;
     "pullRequest": string;
     "merged": string;
+    "usage": string;
 }
 
 /**

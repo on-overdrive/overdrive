@@ -1875,4 +1875,20 @@ export const FRENCH: Record<string, string> = {
   'Dictate messages in the chat': 'Dicter les messages dans le chat',
   'Shows the microphone of the chat. Off, Overdrive neither records nor transcribes.':
     'Affiche le micro du chat. Désactivée, Overdrive n’enregistre ni ne transcrit rien.',
+  Usage: 'Consommation',
+  'Heavy token usage': 'Consommation de tokens soutenue',
+  'Claude Code may reach its 5-hour or weekly limit before the reset, with the conversations responsible.':
+    'Claude Code risque d’atteindre sa limite de 5 heures ou hebdomadaire avant la réinitialisation, avec les conversations responsables.',
+  '5-hour limit': 'Limite de 5 heures',
+  'Weekly limit': 'Limite hebdomadaire',
+  'Warns when the pace would reach it before the reset.':
+    'Prévient quand le rythme l’atteindrait avant la réinitialisation.',
+  'Warn from': 'Prévenir à partir de',
+  'The share of the limit expected at the reset, at the current pace.':
+    'La part de la limite attendue à la réinitialisation, au rythme actuel.',
+  'At the limit': 'À la limite',
+  'The 5-hour limit will be reached': 'La limite de 5 heures va être atteinte',
+  'The 5-hour limit fills up fast': 'La limite de 5 heures se remplit vite',
+  'The weekly limit will be reached': 'La limite hebdomadaire va être atteinte',
+  'The weekly limit fills up fast': 'La limite hebdomadaire se remplit vite',
 };

@@ -30,6 +30,19 @@ func (adapter claudeSessions) ClaudeSessionsSince(since time.Time) []domain.Agen
 	return list
 }
 
+// taskTitles names the tasks of the conversations the usage alerts point at.
+type taskTitles struct {
+	repository *tasks.Repository
+}
+
+func (adapter taskTitles) TaskTitle(taskID string) string {
+	task, err := adapter.repository.Find(taskID)
+	if err != nil {
+		return ""
+	}
+	return task.Title
+}
+
 // agentConversations reads the conversations of the agents from where each
 // keeps them, for the token savings of the tasks.
 type agentConversations struct {

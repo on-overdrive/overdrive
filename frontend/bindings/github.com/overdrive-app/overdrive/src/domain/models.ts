@@ -825,6 +825,42 @@ export interface ThemesChangedEvent {
 }
 
 /**
+ * UsageAlertEvent warns that a plan limit of Claude fills up fast: at its
+ * pace, the limit is reached before it resets, or the share chosen is.
+ */
+export interface UsageAlertEvent {
+    /**
+     * Window is fiveHour or sevenDay.
+     */
+    "window": string;
+
+    /**
+     * Level is "limit" when the limit itself would be reached, "threshold"
+     * when only the share chosen would be.
+     */
+    "level": string;
+    "usedPercentage": number;
+    "projectedPercentage": number;
+    "limitAt": string | null;
+    "resetsAt": string;
+    "consumers": UsageConsumer[] | null;
+}
+
+/**
+ * UsageConsumer is a conversation that spends much of a plan limit lately.
+ */
+export interface UsageConsumer {
+    "taskId": string;
+    "terminalId": string;
+    "title": string;
+
+    /**
+     * Share is its part of the recent spending, from 0 to 1.
+     */
+    "share": number;
+}
+
+/**
  * UsageWindow is the share of a plan limit used in a rolling window.
  */
 export interface UsageWindow {

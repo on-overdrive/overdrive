@@ -50,6 +50,7 @@ declare module "@wailsio/runtime" {
             "terminal:output": domain$0.TerminalOutputEvent;
             "terminal:program-changed": domain$0.TerminalProgramChangedEvent;
             "themes:changed": domain$0.ThemesChangedEvent;
+            "usage:alert": domain$0.UsageAlertEvent;
             "usage:changed": domain$0.AgentUsage;
             "worktree:creation-progress": domain$0.WorktreeCreationProgressEvent;
         }

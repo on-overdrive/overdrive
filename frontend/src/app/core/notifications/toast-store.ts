@@ -15,7 +15,7 @@ export interface ToastAction {
 export interface Toast {
   identifier: number;
   message: string;
-  tone: 'information' | 'success' | 'error';
+  tone: 'information' | 'success' | 'warning' | 'error';
   action?: ToastAction;
 }
 

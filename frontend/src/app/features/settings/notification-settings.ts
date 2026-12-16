@@ -4,11 +4,12 @@ import { inDesktopHost } from '@core/runtime/desktop-host';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { NotificationKindSettings } from './notification-kind-settings';
 import { SystemNotifications } from './system-notifications';
+import { UsageAlertSettings } from './usage-alert-settings';
 
 /** Turns the notifications on or off, all at once or kind by kind, and chooses their sounds. */
 @Component({
   selector: 'app-notification-settings',
-  imports: [TranslatePipe, NotificationKindSettings, SystemNotifications],
+  imports: [TranslatePipe, NotificationKindSettings, SystemNotifications, UsageAlertSettings],
   template: `
     <div class="card">
       <label class="row">
@@ -27,6 +28,7 @@ import { SystemNotifications } from './system-notifications';
       </label>
     </div>
     <app-notification-kind-settings [active]="enabled()" />
+    <app-usage-alert-settings />
     <app-system-notifications />
   `,
   styleUrls: ['./settings-section.css', './settings-card.css'],
