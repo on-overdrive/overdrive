@@ -49,7 +49,7 @@ const DAY_OPTIONS: SegmentOption<string>[] = [
               (valueChange)="store.setDays(+$event)"
             />
           </div>
-          <div class="row column">
+          <div class="row stacked">
             <span class="row-text">
               <span class="row-label">{{ 'Never delete' | t }}</span>
               <span class="row-hint">{{
@@ -130,9 +130,7 @@ const DAY_OPTIONS: SegmentOption<string>[] = [
   `,
   styleUrl: './settings-card.css',
   styles: `
-    .row.column {
-      flex-direction: column;
-      align-items: stretch;
+    .row.stacked {
       gap: var(--space-4);
     }
     .patterns {
