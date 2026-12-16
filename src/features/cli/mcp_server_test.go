@@ -109,3 +109,23 @@ func TestEveryToolTurnsIntoACommandTheCommandLineKnows(t *testing.T) {
 		}
 	}
 }
+
+func TestOptionalToolArgumentsAreLeftOutOfTheCommand(t *testing.T) {
+	cases := map[string][]string{
+		`{"name":"pull_request_status","arguments":{}}`:                 {"review", "show"},
+		`{"name":"pull_request_status","arguments":{"task":"login"}}`:   {"review", "show", "login"},
+		`{"name":"app_run","arguments":{"command":"npm start"}}`:        {"app", "run", "--", "npm start"},
+		`{"name":"task_create","arguments":{"title":"T","prompt":"P"}}`: {"task", "create", "--title", "T", "--prompt", "P"},
+	}
+	for raw, expected := range cases {
+		var call struct {
+			Name      string          `json:"name"`
+			Arguments json.RawMessage `json:"arguments"`
+		}
+		_ = json.Unmarshal([]byte(raw), &call)
+		arguments, err := commandForTool(call.Name, call.Arguments)
+		if err != nil || !slices.Equal(arguments, expected) {
+			t.Errorf("%s = %q, %v", raw, arguments, err)
+		}
+	}
+}

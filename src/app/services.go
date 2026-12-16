@@ -195,7 +195,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		Agents: agentLauncher{
 			registry:   agentRegistry,
 			options:    agentsService,
-			mcpServers: sshMCPServers(sshRepository, hookExecutable()),
+			mcpServers: overdriveMCPServers(hookExecutable()),
 		},
 		Terminals:      terminalRunner{manager: terminalManager},
 		Sessions:       sessionRepository,

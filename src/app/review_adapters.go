@@ -1,6 +1,23 @@
 package app
 
-import "github.com/overdrive-app/overdrive/src/features/projects"
+import (
+	"github.com/overdrive-app/overdrive/src/domain"
+	"github.com/overdrive-app/overdrive/src/features/projects"
+	"github.com/overdrive-app/overdrive/src/features/reviews"
+)
+
+// commandLineReviews reads the pull requests for the command line.
+type commandLineReviews struct {
+	service *reviews.Service
+}
+
+func (adapter commandLineReviews) Board() (any, error) {
+	return adapter.service.LatestBoard()
+}
+
+func (adapter commandLineReviews) Review(task domain.Task) (any, error) {
+	return adapter.service.Review(reviews.ReviewRequest{ProjectID: task.ProjectID, WorktreePath: task.WorktreePath, Branch: task.Branch})
+}
 
 // projectIdentifiers lists the projects whose Jenkins jobs the settings show.
 type projectIdentifiers struct {

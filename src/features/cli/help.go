@@ -59,7 +59,11 @@ Usage: overdrive <command> <action> [arguments]
   bot tell --message TEXT
   bot react --on overdrive-started|computer-woke (--prompt TEXT | --off) [--bot NAME]
 
-  mcp    serves the ssh actions as MCP tools on the standard streams
+  review board
+  review show [TASK]
+
+  mcp    serves pull requests, tasks, app and ssh actions as MCP tools on the
+         standard streams
 
 TASK, P and SCHEDULE are identifiers, the start of one, or names. Inside a task,
 TASK defaults to it (except for delete). P defaults to the project of the

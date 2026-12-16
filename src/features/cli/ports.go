@@ -219,8 +219,18 @@ type Ports struct {
 	Bots        Bots
 	Application Application
 	TaskAgents  TaskAgents
+	Reviews     Reviews
 	// Activity, optional, learns of the commands run.
 	Activity ActivityObserver
+}
+
+// Reviews reads the pull requests on the connected forges.
+type Reviews interface {
+	// Board returns the open pull requests the user wrote or is asked to
+	// review.
+	Board() (any, error)
+	// Review returns the pull request and the builds of the branch of a task.
+	Review(task domain.Task) (any, error)
 }
 
 // ApplicationRun is the project of a task, run in its workspace.

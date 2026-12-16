@@ -25,9 +25,78 @@ func objectSchema(properties map[string]any, required ...string) map[string]any 
 var (
 	connectionProperty = stringProperty("Name of the connection, from ssh_list_connections.")
 	reasonProperty     = stringProperty("Why you need it, shown to the user who decides.")
+	taskProperty       = stringProperty("Identifier, start of one, or title of a task; your own task when omitted.")
 )
 
 var mcpTools = []mcpTool{
+	{
+		Name: "pull_requests_list",
+		Description: "Lists the open pull requests of the user on the connected forges (GitHub, GitLab, Gitea): the ones " +
+			"they wrote and the ones they are asked to review, with their checks, reviewers and conflicts.",
+		InputSchema: objectSchema(map[string]any{}),
+	},
+	{
+		Name: "pull_request_status",
+		Description: "Tells where the branch of a task stands: its pull request, its comments and its builds " +
+			"(CI, Jenkins, Sonar quality gate).",
+		InputSchema: objectSchema(map[string]any{"task": taskProperty}),
+	},
+	{
+		Name:        "project_list",
+		Description: "Lists the projects of Overdrive.",
+		InputSchema: objectSchema(map[string]any{}),
+	},
+	{
+		Name:        "task_list",
+		Description: "Lists the tasks of Overdrive, each an agent in its own worktree and branch.",
+		InputSchema: objectSchema(map[string]any{"project": stringProperty("Project identifier or name; every project when omitted.")}),
+	},
+	{
+		Name:        "task_show",
+		Description: "Shows a task: its project, branch, worktree and status.",
+		InputSchema: objectSchema(map[string]any{"task": taskProperty}),
+	},
+	{
+		Name: "task_create",
+		Description: "Creates a task, with its worktree and branch, and starts an agent on the prompt. " +
+			"From your task, a task in another project works on your branch.",
+		InputSchema: objectSchema(map[string]any{
+			"title":   stringProperty("Title of the task."),
+			"prompt":  stringProperty("What the agent of the task should do."),
+			"project": stringProperty("Project identifier or name; the project of your task when omitted."),
+			"agent":   stringProperty("Agent identifier, the default agent when omitted."),
+		}, "title", "prompt"),
+	},
+	{
+		Name:        "task_read",
+		Description: "Reads the latest messages of the agent of a task.",
+		InputSchema: objectSchema(map[string]any{"task": taskProperty}),
+	},
+	{
+		Name: "task_send",
+		Description: "Writes a message to the agent of another task, signed as you. Refused while it asks the user " +
+			"for a permission or an answer.",
+		InputSchema: objectSchema(map[string]any{
+			"task":    stringProperty("Identifier, start of one, or title of the task."),
+			"message": stringProperty("The message."),
+		}, "task", "message"),
+	},
+	{
+		Name: "app_run",
+		Description: "Runs the project of your task in its Run tab, where the user sees it, in place of its previous " +
+			"run, and returns at once.",
+		InputSchema: objectSchema(map[string]any{"command": stringProperty("Command to run; the run command of the project when omitted.")}),
+	},
+	{
+		Name:        "app_logs",
+		Description: "Returns the latest lines the run of your project printed, and whether it still runs.",
+		InputSchema: objectSchema(map[string]any{"lines": integerProperty("How many lines, 200 when omitted.")}),
+	},
+	{
+		Name:        "app_stop",
+		Description: "Stops the run of your project.",
+		InputSchema: objectSchema(map[string]any{}),
+	},
 	{
 		Name:        "ssh_list_connections",
 		Description: "Lists the SSH connections the user saved in Overdrive, by name and description.",

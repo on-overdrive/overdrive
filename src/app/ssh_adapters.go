@@ -112,13 +112,10 @@ func commandLineTunnel(tunnel sshconnections.Tunnel) cli.SSHTunnel {
 // agent.
 const overdriveMCPServerName = "overdrive"
 
-// sshMCPServers gives the agents the MCP server of Overdrive once the user
-// saved an SSH connection, the only thing its tools reach: other agents see
-// nothing new.
-func sshMCPServers(connections *sshconnections.Repository, executable string) func(taskID string) []agents.MCPServer {
+// overdriveMCPServers gives the agents the MCP server of Overdrive.
+func overdriveMCPServers(executable string) func(taskID string) []agents.MCPServer {
 	return func(taskID string) []agents.MCPServer {
-		saved, err := connections.List()
-		if executable == "" || err != nil || len(saved) == 0 {
+		if executable == "" {
 			return nil
 		}
 		return []agents.MCPServer{{
