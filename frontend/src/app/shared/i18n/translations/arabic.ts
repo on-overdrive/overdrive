@@ -260,7 +260,7 @@ export const ARABIC: Record<string, string> = {
   'Lets the agent write in another directory.': 'يسمح للوكيل بالكتابة في مجلد آخر.',
   Letters: 'الحروف',
   Light: 'فاتح',
-  'Light, dark, themes and task cards.': 'فاتح وداكن وسمات وبطاقات المهام.',
+  'Light, dark, themes, fonts and task cards.': 'فاتح وداكن وسمات وخطوط وبطاقات المهام.',
   'Limit reached around {time}, in {duration}': 'يُبلغ الحد نحو {time}، خلال {duration}',
   'Loading…': 'جارٍ التحميل…',
   'Loads MCP servers from a JSON file.': 'يحمّل خوادم MCP من ملف JSON.',

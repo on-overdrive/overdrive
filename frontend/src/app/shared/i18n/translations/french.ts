@@ -270,7 +270,8 @@ export const FRENCH: Record<string, string> = {
   'Lets the agent write in another directory.': 'Permet à l’agent d’écrire dans un autre dossier.',
   Letters: 'Lettres',
   Light: 'Clair',
-  'Light, dark, themes and task cards.': 'Clair, sombre, thèmes et cartes des tâches.',
+  'Light, dark, themes, fonts and task cards.':
+    'Clair, sombre, thèmes, polices et cartes des tâches.',
   'Limit reached around {time}, in {duration}': 'Limite atteinte vers {time}, dans {duration}',
   'Loading…': 'Chargement…',
   'Loads MCP servers from a JSON file.': 'Charge des serveurs MCP depuis un fichier JSON.',

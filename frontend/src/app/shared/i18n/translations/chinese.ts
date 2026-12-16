@@ -257,7 +257,7 @@ export const CHINESE: Record<string, string> = {
   'Lets the agent write in another directory.': '允许智能体写入另一个目录。',
   Letters: '字母',
   Light: '浅色',
-  'Light, dark, themes and task cards.': '浅色、深色、主题和任务卡片。',
+  'Light, dark, themes, fonts and task cards.': '浅色、深色、主题、字体和任务卡片。',
   'Limit reached around {time}, in {duration}': '预计在 {time} 左右达到限额，还有 {duration}',
   'Loading…': '正在加载…',
   'Loads MCP servers from a JSON file.': '从 JSON 文件加载 MCP 服务器。',

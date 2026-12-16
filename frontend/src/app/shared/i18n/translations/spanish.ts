@@ -269,7 +269,8 @@ export const SPANISH: Record<string, string> = {
   'Lets the agent write in another directory.': 'Permite al agente escribir en otro directorio.',
   Letters: 'Letras',
   Light: 'Claro',
-  'Light, dark, themes and task cards.': 'Claro, oscuro, temas y tarjetas de tareas.',
+  'Light, dark, themes, fonts and task cards.':
+    'Claro, oscuro, temas, fuentes y tarjetas de tareas.',
   'Limit reached around {time}, in {duration}': 'Límite alcanzado hacia las {time}, en {duration}',
   'Loading…': 'Cargando…',
   'Loads MCP servers from a JSON file.': 'Carga servidores MCP desde un archivo JSON.',
