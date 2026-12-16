@@ -1609,6 +1609,7 @@ export const SPANISH: Record<string, string> = {
   'Close without saving?': '¿Cerrar sin guardar?',
   'Your changes to this file will be lost.': 'Se perderán sus cambios en este archivo.',
   Search: 'Buscar',
+  'Find a file by its name': 'Buscar un archivo por su nombre',
   'Search in the workspace': 'Buscar en el workspace',
   'Match case': 'Distinguir mayúsculas',
   'Use a regular expression': 'Usar una expresión regular',

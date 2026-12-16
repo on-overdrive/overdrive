@@ -1729,6 +1729,7 @@ export const FRENCH: Record<string, string> = {
   'Close without saving?': 'Fermer sans enregistrer ?',
   'Your changes to this file will be lost.': 'Vos modifications de ce fichier seront perdues.',
   Search: 'Rechercher',
+  'Find a file by its name': 'Trouver un fichier par son nom',
   'Search in the workspace': 'Rechercher dans le workspace',
   'Match case': 'Respecter la casse',
   'Use a regular expression': 'Utiliser une expression régulière',

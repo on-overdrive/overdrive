@@ -41,6 +41,7 @@ export const PALETTE_TABS: readonly { tab: PaletteTab; label: string }[] = [
   { tab: 'commands', label: 'Commands' },
   { tab: 'scripts', label: 'Scripts' },
   { tab: 'ssh', label: 'SSH' },
+  { tab: 'files', label: 'Files' },
 ];
 
 /** The tab `offset` places after `current`, going round at either end. */

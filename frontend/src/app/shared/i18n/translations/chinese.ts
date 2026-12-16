@@ -1547,6 +1547,7 @@ export const CHINESE: Record<string, string> = {
   'Close without saving?': '不保存就关闭？',
   'Your changes to this file will be lost.': '您对此文件的更改将丢失。',
   Search: '搜索',
+  'Find a file by its name': '按名称查找文件',
   'Search in the workspace': '在工作区中搜索',
   'Match case': '区分大小写',
   'Use a regular expression': '使用正则表达式',

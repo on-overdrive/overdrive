@@ -211,6 +211,15 @@ export class WorkspaceCommands {
         },
       },
       {
+        identifier: 'file.find',
+        title: 'Find a file by its name',
+        group: 'General',
+        icon: 'file',
+        shortcut: 'Mod+Shift+N',
+        available: () => this.tasks.selectedTask() !== undefined,
+        run: () => this.panels.openPalette('files'),
+      },
+      {
         identifier: 'review.open',
         title: 'Review the changes of the task',
         group: 'Tasks',
@@ -279,7 +288,7 @@ export class WorkspaceCommands {
         title: 'New worktree',
         group: 'Tasks',
         icon: 'branch',
-        shortcut: 'Mod+Shift+N',
+        shortcut: 'Mod+Alt+N',
         available: () => this.projects.projects().length > 0,
         run: () => {
           const project =
