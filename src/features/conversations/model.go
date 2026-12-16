@@ -38,6 +38,9 @@ type Conversation struct {
 	Messages []Message `json:"messages"`
 	// Truncated tells that older messages were left out.
 	Truncated bool `json:"truncated"`
+	// AsksForTrust tells that the agent asks in its terminal whether to trust
+	// its folder, before anything else.
+	AsksForTrust bool `json:"asksForTrust"`
 }
 
 // Message is a turn of the user or of the agent.

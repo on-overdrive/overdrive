@@ -6,8 +6,10 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"os"
 	"slices"
 	"strconv"
+	"strings"
 	"sync"
 )
 
@@ -27,7 +29,7 @@ const (
 	jsonRPCInvalidParams  = -32602
 )
 
-const mcpInstructions = `Overdrive runs this agent. Its tools use the SSH connections the user saved in Overdrive: list them, run a command on a host, copy files between the worktree and a host, or forward a remote port to a local one. The user is asked before each use, unless they already allowed the connection for this task or project, so a call may wait for their answer: say why in the reason. A denied request fails; do not retry it unless the user asks.`
+const mcpInstructions = `Overdrive runs this agent, in a task: a worktree and a branch of a project. Its tools read the pull requests of the user and the status of a branch, list and create tasks, talk to their agents, and run the project where the user sees it. The ssh tools use the SSH connections the user saved in Overdrive: list them, run a command on a host, copy files between the worktree and a host, or forward a remote port to a local one. The user is asked before each use, unless they already allowed the connection for this task or project, so a call may wait for their answer: say why in the reason. A denied request fails; do not retry it unless the user asks.`
 
 // mcpMessage is a JSON-RPC request, notification or response.
 type mcpMessage struct {
@@ -60,6 +62,8 @@ type mcpServer struct {
 	running map[string]context.CancelFunc
 	// cancelled are the calls the client cancelled, which get no response.
 	cancelled map[string]bool
+	// leftOut are the tools the user turned off.
+	leftOut []string
 }
 
 // RunMCPServer serves the tools of Overdrive over MCP on the standard
@@ -70,6 +74,7 @@ func RunMCPServer(connectionFile string, version string, streams Streams) int {
 		output:    streams.Output,
 		running:   map[string]context.CancelFunc{},
 		cancelled: map[string]bool{},
+		leftOut:   strings.Split(os.Getenv(LeftOutToolsVariable), ","),
 		invoke: func(ctx context.Context, arguments []string) (reply, error) {
 			return send(ctx, arguments, connectionFile, nil)
 		},
@@ -112,7 +117,8 @@ func (server *mcpServer) handle(ctx context.Context, message mcpMessage) {
 	case "ping":
 		server.respond(message.ID, struct{}{}, nil)
 	case "tools/list":
-		server.respond(message.ID, map[string]any{"tools": mcpTools}, nil)
+		offered := slices.DeleteFunc(MCPTools(), func(tool MCPTool) bool { return slices.Contains(server.leftOut, tool.Name) })
+		server.respond(message.ID, map[string]any{"tools": offered}, nil)
 	case "tools/call":
 		server.startCall(ctx, message)
 	case "notifications/cancelled":
@@ -148,6 +154,10 @@ func (server *mcpServer) startCall(ctx context.Context, message mcpMessage) {
 	}
 	if err := json.Unmarshal(message.Params, &call); err != nil {
 		server.respond(message.ID, nil, &mcpError{Code: jsonRPCInvalidParams, Message: "invalid tool call"})
+		return
+	}
+	if slices.Contains(server.leftOut, call.Name) {
+		server.respond(message.ID, nil, &mcpError{Code: jsonRPCInvalidParams, Message: "the user turned " + call.Name + " off in Overdrive"})
 		return
 	}
 	arguments, err := commandForTool(call.Name, call.Arguments)
@@ -246,6 +256,30 @@ type toolArguments struct {
 	RemoteHost     string `json:"remote_host"`
 	RemotePort     int    `json:"remote_port"`
 	TunnelID       string `json:"tunnel_id"`
+	Task           string `json:"task"`
+	Project        string `json:"project"`
+	Title          string `json:"title"`
+	Prompt         string `json:"prompt"`
+	Agent          string `json:"agent"`
+	Message        string `json:"message"`
+	Lines          int    `json:"lines"`
+}
+
+// withOptional appends the flag and its value when the value is given.
+func withOptional(command []string, flag string, value string) []string {
+	if value == "" {
+		return command
+	}
+	return append(command, flag, value)
+}
+
+// withTask appends the task when one is named; the command takes the task of
+// the agent otherwise.
+func withTask(command []string, task string) []string {
+	if task == "" {
+		return command
+	}
+	return append(command, task)
 }
 
 // commandForTool turns a tool call into the command line arguments of the
@@ -259,6 +293,32 @@ func commandForTool(name string, raw json.RawMessage) ([]string, error) {
 	}
 	reason := []string{"--reason", arguments.Reason}
 	switch name {
+	case "pull_requests_list":
+		return []string{"review", "board"}, nil
+	case "pull_request_status":
+		return withTask([]string{"review", "show"}, arguments.Task), nil
+	case "project_list":
+		return []string{"project", "list"}, nil
+	case "task_list":
+		return withOptional([]string{"task", "list"}, "--project", arguments.Project), nil
+	case "task_show":
+		return withTask([]string{"task", "show"}, arguments.Task), nil
+	case "task_create":
+		command := []string{"task", "create", "--title", arguments.Title, "--prompt", arguments.Prompt}
+		return withOptional(withOptional(command, "--project", arguments.Project), "--agent", arguments.Agent), nil
+	case "task_read":
+		return withTask([]string{"task", "read"}, arguments.Task), nil
+	case "task_send":
+		return []string{"task", "send", arguments.Task, "--message", arguments.Message}, nil
+	case "app_run":
+		return withOptional([]string{"app", "run"}, commandSeparator, arguments.Command), nil
+	case "app_logs":
+		if arguments.Lines > 0 {
+			return []string{"app", "logs", "--lines", strconv.Itoa(arguments.Lines)}, nil
+		}
+		return []string{"app", "logs"}, nil
+	case "app_stop":
+		return []string{"app", "stop"}, nil
 	case "ssh_list_connections":
 		return []string{"ssh", "list"}, nil
 	case "ssh_run":

@@ -120,7 +120,13 @@ func (service *Service) Conversation(taskID string, terminalID string, knownRevi
 	if path == "" {
 		// The agent saves its transcript once it receives a first message.
 		revision := "empty:" + session.ID
-		return Conversation{Supported: true, Revision: revision, Changed: revision != knownRevision, Messages: []Message{}}, nil
+		return Conversation{
+			Supported:    true,
+			Revision:     revision,
+			Changed:      revision != knownRevision,
+			Messages:     []Message{},
+			AsksForTrust: service.asksForTrust(terminalID),
+		}, nil
 	}
 	information, err := os.Stat(path)
 	if err != nil {
@@ -176,6 +182,14 @@ func (service *Service) Send(taskID string, terminalID string, text string) erro
 	text = strings.TrimSpace(strings.ReplaceAll(text, "\r\n", "\n"))
 	if text == "" {
 		return failures.New(failures.KindInvalidInput, "write a message first")
+	}
+	session, found, err := service.sessions.LatestSession(taskID, terminalID)
+	if err != nil {
+		return err
+	}
+	if found && service.transcripts.Transcript(session.ProviderIdentifier, session.ProviderSessionIdentifier) == "" &&
+		service.asksForTrust(terminalID) {
+		return failures.New(failures.KindConflict, "the agent asks whether to trust this folder: answer it in its terminal first")
 	}
 	// A message is pasted, so its line breaks stay in it and the agent
 	// attaches the images whose paths it holds. A slash command is typed, as

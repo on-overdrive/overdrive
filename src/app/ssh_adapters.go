@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/overdrive-app/overdrive/src/domain"
@@ -112,22 +113,35 @@ func commandLineTunnel(tunnel sshconnections.Tunnel) cli.SSHTunnel {
 // agent.
 const overdriveMCPServerName = "overdrive"
 
-// sshMCPServers gives the agents the MCP server of Overdrive once the user
-// saved an SSH connection, the only thing its tools reach: other agents see
-// nothing new.
-func sshMCPServers(connections *sshconnections.Repository, executable string) func(taskID string) []agents.MCPServer {
-	return func(taskID string) []agents.MCPServer {
-		saved, err := connections.List()
-		if executable == "" || err != nil || len(saved) == 0 {
+// overdriveMCPServers gives the agents the MCP server of Overdrive.
+func overdriveMCPServers(executable string) func(taskID string, leftOutTools []string) []agents.MCPServer {
+	return func(taskID string, leftOutTools []string) []agents.MCPServer {
+		if executable == "" {
 			return nil
+		}
+		environment := map[string]string{agents.HookTaskIDVariable: taskID}
+		if len(leftOutTools) > 0 {
+			environment[cli.LeftOutToolsVariable] = strings.Join(leftOutTools, ",")
 		}
 		return []agents.MCPServer{{
 			Name:        overdriveMCPServerName,
 			Command:     executable,
 			Arguments:   []string{cli.MCPCommand},
-			Environment: map[string]string{agents.HookTaskIDVariable: taskID},
+			Environment: environment,
 		}}
 	}
+}
+
+// overdriveTools lists the MCP tools of Overdrive for the settings.
+type overdriveTools struct{}
+
+func (overdriveTools) List() []tasks.OverdriveTool {
+	offered := cli.MCPTools()
+	listed := make([]tasks.OverdriveTool, len(offered))
+	for index, tool := range offered {
+		listed[index] = tasks.OverdriveTool{Name: tool.Name, Description: tool.Description}
+	}
+	return listed
 }
 
 // sshConnectionNames names the connections in the context of the agents.
@@ -154,6 +168,24 @@ type sshTerminals struct {
 }
 
 func (adapter sshTerminals) StartSession(terminalID string, title string, command []string) error {
+	home, _ := os.UserHomeDir()
+	_, err := adapter.manager.Start(terminals.StartOptions{
+		TerminalID:       terminalID,
+		Role:             domain.TerminalRoleScript,
+		Title:            title,
+		Command:          command,
+		WorkingDirectory: home,
+	})
+	return err
+}
+
+// updateTerminals starts the terminals agent command lines update in, from
+// the home folder, outside any task.
+type updateTerminals struct {
+	manager *terminals.Manager
+}
+
+func (adapter updateTerminals) StartUpdate(terminalID string, title string, command []string) error {
 	home, _ := os.UserHomeDir()
 	_, err := adapter.manager.Start(terminals.StartOptions{
 		TerminalID:       terminalID,

@@ -342,8 +342,6 @@ export const FRENCH: Record<string, string> = {
     'Ouvrez un dossier ou clonez un dépôt pour y faire tourner des agents.',
   'Open a folder…': 'Ouvrir un dossier…',
   'Open a pull request': 'Ouvrir une pull request',
-  'Open a terminal or start an agent in this workspace.':
-    'Ouvrez un terminal ou lancez un agent dans cet espace de travail.',
   'Open in {name}': 'Ouvrir dans {name}',
   'Open pull request': 'Ouvrir la pull request',
   'Open the build': 'Ouvrir le build',
@@ -1202,6 +1200,7 @@ export const FRENCH: Record<string, string> = {
   'Message the agent, tag @files, or use /commands':
     'Écrivez à l’agent, mentionnez des @fichiers ou utilisez des /commandes',
   'Mention files': 'Mentionner des fichiers',
+  'Shell mode': 'Mode shell',
   'Stop the turn': 'Arrêter le tour',
   'Switch the model': 'Changer de modèle',
   'The model of the agent': 'Le modèle de l’agent',
@@ -1398,6 +1397,10 @@ export const FRENCH: Record<string, string> = {
   'Leave out the Overdrive tools': 'Retirer les outils d’Overdrive',
   'Every message carries the definitions of the MCP tools of an agent. Without them, agents still reach the SSH connections through the Overdrive command line.':
     'Chaque message transporte les définitions des outils MCP d’un agent. Sans eux, les agents accèdent toujours aux connexions SSH par la ligne de commande d’Overdrive.',
+  '{offered} of {total} tools on': '{offered} outils sur {total} activés',
+  'Overdrive tools': 'Outils d’Overdrive',
+  'Turn off the tools your agents do not need: each one costs tokens in every message. Agents started earlier keep theirs until they start again.':
+    'Désactivez les outils dont vos agents n’ont pas besoin : chacun coûte des jetons à chaque message. Les agents déjà lancés gardent les leurs jusqu’à leur prochain démarrage.',
   'Pause automatic work at': 'Mettre en pause le travail automatique à',
   'Scheduled tasks and the babysitter wait while the 5-hour or 7-day usage of Claude is this high, then go on. Only the limits of Claude are known.':
     'Les tâches planifiées et le babysitter attendent tant que l’usage sur 5 heures ou 7 jours de Claude atteint ce niveau, puis reprennent. Seules les limites de Claude sont connues.',
@@ -1737,6 +1740,7 @@ export const FRENCH: Record<string, string> = {
   'Close without saving?': 'Fermer sans enregistrer ?',
   'Your changes to this file will be lost.': 'Vos modifications de ce fichier seront perdues.',
   Search: 'Rechercher',
+  'Find a file by its name': 'Trouver un fichier par son nom',
   'Search in the workspace': 'Rechercher dans le workspace',
   'Match case': 'Respecter la casse',
   'Use a regular expression': 'Utiliser une expression régulière',
@@ -1787,4 +1791,25 @@ export const FRENCH: Record<string, string> = {
   'Deleted on {remote} for everyone': 'Supprimée sur {remote} pour tout le monde',
   '{count} branches deleted': '{count} branches supprimées',
   'Delete the stale branches': 'Supprimer les branches périmées',
+  'Open a terminal, start an agent or run the project in this workspace.':
+    'Ouvrez un terminal, lancez un agent ou lancez le projet dans ce workspace.',
+  '{agent} {version} is available': '{agent} {version} est disponible',
+  'Update {agent}': 'Mettre à jour {agent}',
+  Versions: 'Versions',
+  'Latest version unknown': 'Dernière version inconnue',
+  'Read at launch and every six hours, from what each agent notes of its releases.':
+    'Lues au lancement et toutes les six heures, d’après ce que chaque agent note de ses versions.',
+  Update: 'Mettre à jour',
+  'Prepare the worktrees of {project}': 'Préparer les worktrees de {project}',
+  'A hook runs in each new worktree before the agent starts: it copies the files git does not track, such as .env, and installs the dependencies.':
+    'Un hook s’exécute dans chaque nouveau worktree avant le démarrage de l’agent : il copie les fichiers que git ne suit pas, comme .env, et installe les dépendances.',
+  'The hook of all projects runs first.': 'Le hook de tous les projets s’exécute d’abord.',
+  'Copy the hook of': 'Copier le hook de',
+  'Do not offer it again': 'Ne plus le proposer',
+  'The worktrees of {project} will be prepared by this hook':
+    'Les worktrees de {project} seront préparés par ce hook',
+  'Offer a hook when a project is added': 'Proposer un hook à l’ajout d’un projet',
+  'Have the default agent write it, or copy the hook of another project.':
+    'L’agent par défaut l’écrit, ou le hook d’un autre projet est copié.',
+  Copy: 'Copier',
 };

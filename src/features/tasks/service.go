@@ -94,6 +94,15 @@ func (service *Service) TokenSavings() TokenSavings {
 	return service.orchestrator.TokenSavings()
 }
 
+// OverdriveTools lists the MCP tools of Overdrive, which the token savings
+// turn off one by one.
+func (service *Service) OverdriveTools() []OverdriveTool {
+	if service.orchestrator.dependencies.OverdriveTools == nil {
+		return []OverdriveTool{}
+	}
+	return service.orchestrator.dependencies.OverdriveTools.List()
+}
+
 // SetTokenSavings stores the token savings.
 func (service *Service) SetTokenSavings(savings TokenSavings) error {
 	return service.orchestrator.SetTokenSavings(savings)

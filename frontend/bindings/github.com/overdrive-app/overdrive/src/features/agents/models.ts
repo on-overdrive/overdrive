@@ -21,6 +21,27 @@ export interface Available {
 }
 
 /**
+ * CLIUpdate is where an installed agent command line stands against its
+ * latest version.
+ */
+export interface CLIUpdate {
+    "identifier": string;
+    "displayName": string;
+    "installedVersion": string;
+
+    /**
+     * LatestVersion is empty when it could not be read.
+     */
+    "latestVersion": string;
+    "updateAvailable": boolean;
+
+    /**
+     * UpdateCommand is what updates it, shown and run on request.
+     */
+    "updateCommand": string;
+}
+
+/**
  * Catalog is what can be chosen for an agent: its modes, models and flags.
  * The first mode is the default one.
  */
@@ -94,3 +115,8 @@ export interface Options {
      */
     "extraArguments": string;
 }
+
+/**
+ * UpdateTerminals starts the terminal an update runs in, outside any task.
+ */
+export type UpdateTerminals = any;

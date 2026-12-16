@@ -10,6 +10,7 @@ import { AgentsStore } from '@core/workspace/agents-store';
 import { AgentOptionsCard } from './agent-options-card';
 import { BranchAgentCard } from './branch-agent-card';
 import { DefaultAgentCard } from './default-agent-card';
+import { AgentUpdatesCard } from './agent-updates-card';
 import { CustomAgentSettings } from './custom-agent-settings';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
@@ -19,12 +20,14 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
   imports: [
     TranslatePipe,
     DefaultAgentCard,
+    AgentUpdatesCard,
     BranchAgentCard,
     AgentOptionsCard,
     CustomAgentSettings,
   ],
   template: `
     <app-default-agent-card />
+    <app-agent-updates-card />
     <app-branch-agent-card />
     @for (agent of builtIn(); track agent.identifier) {
       <app-agent-options-card

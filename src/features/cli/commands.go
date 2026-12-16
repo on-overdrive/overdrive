@@ -42,6 +42,8 @@ var definitions = []definition{
 	{"task", "interrupt", (*commands).interruptTaskAgent},
 	{"task", "rename", (*commands).renameTask},
 	{"task", "delete", (*commands).deleteTask},
+	{"review", "board", (*commands).showPullRequestBoard},
+	{"review", "show", (*commands).showReview},
 	{"app", "run", (*commands).runApplication},
 	{"app", "logs", (*commands).showApplicationLogs},
 	{"app", "stop", (*commands).stopApplication},

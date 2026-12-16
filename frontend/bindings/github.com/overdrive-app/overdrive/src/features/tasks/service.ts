@@ -80,6 +80,14 @@ export function MarkSeen(taskID: string): $CancellablePromise<void> {
 }
 
 /**
+ * OverdriveTools lists the MCP tools of Overdrive, which the token savings
+ * turn off one by one.
+ */
+export function OverdriveTools(): $CancellablePromise<$models.OverdriveTool[] | null> {
+    return $Call.ByID(159914471);
+}
+
+/**
  * Rename changes the title of a task.
  */
 export function Rename(taskID: string, title: string): $CancellablePromise<domain$0.Task> {

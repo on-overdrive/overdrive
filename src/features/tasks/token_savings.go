@@ -74,6 +74,9 @@ type TokenSavings struct {
 	// agents, whose definitions every request carries; agents still reach the
 	// SSH connections through the command line of Overdrive.
 	LeaveOutOverdriveTools bool `json:"leaveOutOverdriveTools"`
+	// LeftOutOverdriveTools are the MCP tools of Overdrive, by name, the user
+	// turned off one by one.
+	LeftOutOverdriveTools []string `json:"leftOutOverdriveTools"`
 	// PauseAutomaticWorkAtPercentage holds back the work agents start without
 	// the user, such as schedules and the babysitter, while a usage limit of
 	// the account is used this much; zero never holds it back.

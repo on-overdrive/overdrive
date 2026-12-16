@@ -30,8 +30,8 @@ describe('filterEntries', () => {
 describe('neighbourTab', () => {
   it('goes to the next and previous tabs, round at either end', () => {
     expect(neighbourTab('all', 1)).toBe('tasks');
-    expect(neighbourTab('ssh', 1)).toBe('all');
-    expect(neighbourTab('all', -1)).toBe('ssh');
+    expect(neighbourTab('files', 1)).toBe('all');
+    expect(neighbourTab('all', -1)).toBe('files');
     expect(neighbourTab('scripts', -1)).toBe('commands');
   });
 });

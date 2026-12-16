@@ -64,6 +64,9 @@ const SUGGESTION_LIMIT = 50;
 /** How many command completions show at most once a letter follows the /. */
 const COMMAND_SUGGESTION_LIMIT = 5;
 
+/** The agent that runs a message starting with "!" as a shell command. */
+const SHELL_MODE_PROVIDER = 'claude-code';
+
 /** The suggestion that goes up to the folder above. */
 const PARENT_FOLDER = '../';
 
@@ -97,6 +100,7 @@ const PARENT_FOLDER = '../';
       data-file-drop-target
       [attr.data-chat-terminal-id]="terminalId()"
       [class.disabled]="disabled()"
+      [class.shell]="shellMode()"
       (click)="field.focus()"
     >
       @if (attachments().length > 0) {
@@ -163,6 +167,9 @@ const PARENT_FOLDER = '../';
           [running]="running()"
           (command)="sent.emit($event)"
         />
+        @if (shellMode()) {
+          <span class="shell-badge">{{ 'Shell mode' | t }}</span>
+        }
         <span class="spacer"></span>
         <ng-content select="[chatComposerTool]" />
         @if (dictation() === 'recording') {
@@ -245,6 +252,19 @@ const PARENT_FOLDER = '../';
     }
     .card.disabled {
       opacity: 0.7;
+    }
+    .card.shell {
+      border-color: var(--color-warning);
+    }
+    .card.shell textarea {
+      font-family: var(--font-mono);
+    }
+    .shell-badge {
+      padding: 2px var(--space-3);
+      border-radius: var(--radius-md);
+      background: color-mix(in srgb, var(--color-warning) 14%, transparent);
+      color: var(--color-warning);
+      font-size: var(--text-sm);
     }
     .attachments {
       display: flex;
@@ -444,6 +464,10 @@ export class ChatComposer {
   private draftKey = '';
   protected readonly field = viewChild.required<ElementRef<HTMLTextAreaElement>>('field');
   protected readonly text = signal('');
+  /** Whether the message will run as a shell command, as it starts with "!". */
+  protected readonly shellMode = computed(
+    () => this.provider() === SHELL_MODE_PROVIDER && this.text().startsWith('!'),
+  );
   /** The images pasted for the next message. */
   protected readonly attachments = signal<Attachment[]>([]);
   /** The image shown whole, if any. */

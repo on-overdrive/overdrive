@@ -28,9 +28,15 @@ func (recorded *recordedInvocations) invoke(_ context.Context, arguments []strin
 // exchange sends the lines to a server and returns its responses by id.
 func exchange(t *testing.T, recorded *recordedInvocations, lines ...string) map[string]mcpMessage {
 	t.Helper()
+	return exchangeLeavingOut(t, recorded, nil, lines...)
+}
+
+// exchangeLeavingOut is exchange with tools the user turned off.
+func exchangeLeavingOut(t *testing.T, recorded *recordedInvocations, leftOut []string, lines ...string) map[string]mcpMessage {
+	t.Helper()
 	var output bytes.Buffer
 	server := &mcpServer{version: "test", invoke: recorded.invoke, output: &output,
-		running: map[string]context.CancelFunc{}, cancelled: map[string]bool{}}
+		running: map[string]context.CancelFunc{}, cancelled: map[string]bool{}, leftOut: leftOut}
 	if err := server.serve(strings.NewReader(strings.Join(lines, "\n") + "\n")); err != nil {
 		t.Fatal(err)
 	}
@@ -107,5 +113,40 @@ func TestEveryToolTurnsIntoACommandTheCommandLineKnows(t *testing.T) {
 		}) {
 			t.Errorf("%s runs the unknown command %q", tool.Name, arguments[:2])
 		}
+	}
+}
+
+func TestOptionalToolArgumentsAreLeftOutOfTheCommand(t *testing.T) {
+	cases := map[string][]string{
+		`{"name":"pull_request_status","arguments":{}}`:                 {"review", "show"},
+		`{"name":"pull_request_status","arguments":{"task":"login"}}`:   {"review", "show", "login"},
+		`{"name":"app_run","arguments":{"command":"npm start"}}`:        {"app", "run", "--", "npm start"},
+		`{"name":"task_create","arguments":{"title":"T","prompt":"P"}}`: {"task", "create", "--title", "T", "--prompt", "P"},
+	}
+	for raw, expected := range cases {
+		var call struct {
+			Name      string          `json:"name"`
+			Arguments json.RawMessage `json:"arguments"`
+		}
+		_ = json.Unmarshal([]byte(raw), &call)
+		arguments, err := commandForTool(call.Name, call.Arguments)
+		if err != nil || !slices.Equal(arguments, expected) {
+			t.Errorf("%s = %q, %v", raw, arguments, err)
+		}
+	}
+}
+
+func TestToolsTheUserTurnedOffAreNeitherListedNorRun(t *testing.T) {
+	recorded := &recordedInvocations{}
+	responses := exchangeLeavingOut(t, recorded, []string{"app_run"},
+		`{"jsonrpc":"2.0","id":1,"method":"tools/list"}`,
+		`{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"app_run"}}`,
+	)
+	listed := responses["1"].Result.(map[string]any)["tools"].([]any)
+	if len(listed) != len(mcpTools)-1 || slices.ContainsFunc(listed, func(tool any) bool { return tool.(map[string]any)["name"] == "app_run" }) {
+		t.Fatalf("listed = %v", listed)
+	}
+	if responses["2"].Error == nil || len(recorded.arguments) != 0 {
+		t.Fatalf("call = %+v, invocations = %q", responses["2"], recorded.arguments)
 	}
 }

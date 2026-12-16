@@ -66,6 +66,12 @@ export const SETTINGS_INDEX: Partial<Record<SettingsSection, IndexedSetting[]>> 
     ...TASK_CARD_ITEMS.map(({ label, hint }) => ({ label, hint })),
   ],
   tokenUsage: [{ label: 'Activity' }],
+  worktreeHooks: [
+    {
+      label: 'Offer a hook when a project is added',
+      hint: 'Have the default agent write it, or copy the hook of another project.',
+    },
+  ],
   notifications: [
     { label: 'Notifications', hint: 'Turns them all on or off; choose them one by one below.' },
     { label: 'Notify me of' },
@@ -88,6 +94,11 @@ export const SETTINGS_INDEX: Partial<Record<SettingsSection, IndexedSetting[]>> 
     {
       label: 'Start an agent from the branch of a project',
       hint: 'Clicking the branch in the sidebar opens an agent when none runs there, instead of a terminal.',
+    },
+    { label: 'Versions' },
+    {
+      label: 'Check now',
+      hint: 'Read at launch and every six hours, from what each agent notes of its releases.',
     },
     { label: 'Mode' },
     { label: 'Model' },
@@ -117,6 +128,10 @@ export const SETTINGS_INDEX: Partial<Record<SettingsSection, IndexedSetting[]>> 
     {
       label: 'Leave out the Overdrive tools',
       hint: 'Every message carries the definitions of the MCP tools of an agent. Without them, agents still reach the SSH connections through the Overdrive command line.',
+    },
+    {
+      label: 'Overdrive tools',
+      hint: 'Turn off the tools your agents do not need: each one costs tokens in every message. Agents started earlier keep theirs until they start again.',
     },
     {
       label: 'Pause automatic work at',

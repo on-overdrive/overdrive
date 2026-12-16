@@ -1,5 +1,9 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { Service as TasksService, type TokenSavings } from '@backend/features/tasks';
+import {
+  type OverdriveTool,
+  Service as TasksService,
+  type TokenSavings,
+} from '@backend/features/tasks';
 import { ToastStore } from '@core/notifications/toast-store';
 import { inDesktopHost } from '@core/runtime/desktop-host';
 
@@ -8,10 +12,12 @@ import { inDesktopHost } from '@core/runtime/desktop-host';
 export class TokenSavingsStore {
   private readonly toasts = inject(ToastStore);
   readonly savings = signal<TokenSavings | undefined>(undefined);
+  readonly tools = signal<OverdriveTool[]>([]);
 
   load(): void {
     if (inDesktopHost()) {
       void TasksService.TokenSavings().then((savings) => this.savings.set(savings));
+      void TasksService.OverdriveTools().then((tools) => this.tools.set(tools ?? []));
     }
   }
 

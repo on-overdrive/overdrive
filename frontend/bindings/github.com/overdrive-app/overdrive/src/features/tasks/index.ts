@@ -14,6 +14,7 @@ export type {
     AgentStartRequest,
     CreateRequest,
     DeleteRequest,
+    OverdriveTool,
     RemovalRisks,
     ResumeCost,
     StartPoint,

@@ -113,7 +113,7 @@ type agentLauncher struct {
 	options  *agents.Service
 	// mcpServers are the MCP servers of Overdrive given to the agent of a
 	// task; nil gives none.
-	mcpServers func(taskID string) []agents.MCPServer
+	mcpServers func(taskID string, leftOutTools []string) []agents.MCPServer
 }
 
 // launchRequest adds the options the user chose for the agent.
@@ -135,7 +135,7 @@ func (launcher agentLauncher) mcpServersOf(specification tasks.AgentSpecificatio
 	if launcher.mcpServers == nil || specification.LeaveOutOverdriveTools {
 		return nil
 	}
-	return launcher.mcpServers(specification.TaskID)
+	return launcher.mcpServers(specification.TaskID, specification.LeftOutOverdriveTools)
 }
 
 func (launcher agentLauncher) Launch(providerIdentifier string, specification tasks.AgentSpecification) (tasks.AgentCommand, error) {

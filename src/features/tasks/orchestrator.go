@@ -33,6 +33,8 @@ type Dependencies struct {
 	// SSHConnections names the SSH connections in the context of the agents;
 	// nil names none.
 	SSHConnections SSHConnectionNames
+	// OverdriveTools lists the MCP tools of Overdrive; nil lists none.
+	OverdriveTools OverdriveTools
 	// Conversations reads the cost of resuming a conversation, for the token
 	// savings; nil reads nothing and every resume is free.
 	Conversations  ConversationInspector

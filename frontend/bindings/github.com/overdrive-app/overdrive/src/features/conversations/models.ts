@@ -74,6 +74,12 @@ export interface Conversation {
      * Truncated tells that older messages were left out.
      */
     "truncated": boolean;
+
+    /**
+     * AsksForTrust tells that the agent asks in its terminal whether to trust
+     * its folder, before anything else.
+     */
+    "asksForTrust": boolean;
 }
 
 /**

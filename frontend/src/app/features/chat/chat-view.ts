@@ -414,6 +414,9 @@ export class ChatView {
    * question in words is answered from the chat.
    */
   protected readonly waitingInTerminal = computed(() => {
+    if (this.running() && this.asksForTrust()) {
+      return true;
+    }
     if (!this.waiting()) {
       return false;
     }
@@ -421,6 +424,9 @@ export class ChatView {
     const part = last?.role === 'assistant' ? last.parts?.at(-1) : undefined;
     return !!part?.tool && !part.tool.done;
   });
+  /** The agent asks whether to trust its folder, before it takes any message. */
+  private readonly asksForTrust = signal(false);
+  private wasRunning = false;
   private revision = '';
   private following = true;
   private timer: ReturnType<typeof setTimeout> | undefined;
@@ -439,6 +445,8 @@ export class ChatView {
         this.revision = '';
         this.following = true;
         this.pending.set([]);
+        this.asksForTrust.set(false);
+        this.wasRunning = false;
         this.picker.set(undefined);
         this.rewound.set(new Set());
         this.stopExpectingWork();
@@ -501,6 +509,14 @@ export class ChatView {
       if (!this.running()) {
         const terminalId = this.terminalId();
         untracked(() => this.compactions.finish(terminalId));
+      }
+    });
+    effect(() => {
+      const running = this.running();
+      const stopped = this.wasRunning && !running;
+      this.wasRunning = running;
+      if (stopped) {
+        untracked(() => void this.takeBackPending());
       }
     });
     inject(DestroyRef).onDestroy(() => {
@@ -721,6 +737,21 @@ export class ChatView {
     );
   }
 
+  /** Returns to the field the messages an agent stopped without reading. */
+  private async takeBackPending(): Promise<void> {
+    const terminalId = this.terminalId();
+    // The agent may have written them to its transcript just before.
+    await this.poll();
+    if (terminalId !== this.terminalId() || this.running()) {
+      return;
+    }
+    const unread = this.pending().filter((entry) => !entry.command);
+    this.pending.set([]);
+    if (unread.length > 0) {
+      this.composer().restore(unread.map((entry) => entry.text).join('\n'));
+    }
+  }
+
   protected async interrupt(): Promise<void> {
     try {
       await ConversationsService.Interrupt(this.taskId(), this.terminalId());
@@ -778,6 +809,7 @@ export class ChatView {
         this.unsupported.emit();
         return;
       }
+      this.asksForTrust.set(conversation.asksForTrust);
       if (conversation.changed) {
         const previous = this.messages();
         this.revision = conversation.revision;

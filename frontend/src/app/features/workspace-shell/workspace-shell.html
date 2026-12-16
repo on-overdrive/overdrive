@@ -113,7 +113,9 @@
 @if (jumpBackIn.open()) {
   <app-jump-back-in-panel />
 }
-@if (staleWorktrees.open()) {
+@if (hookSetup.project()) {
+  <app-worktree-hook-setup-dialog />
+} @else if (staleWorktrees.open()) {
   <app-stale-worktrees-dialog />
 } @else if (staleBranches.open()) {
   <app-stale-branches-dialog />
