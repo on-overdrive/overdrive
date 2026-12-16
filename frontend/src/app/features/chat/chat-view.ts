@@ -37,6 +37,8 @@ import { ChatBackgroundShells } from './chat-background-shells';
 import { BackgroundShellsStore } from '@core/workspace/background-shells-store';
 import { CompactionStore, isCompactCommand } from './compaction-store';
 import { SEND_NOW_PROVIDER } from './send-now-shortcut';
+import { subagentEntries } from './subagent-entries';
+import { SubagentRuns } from './subagent-runs';
 import { ChatPicker, type PickerOption } from './chat-picker';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { timeSince } from '@shared/time-since';
@@ -101,6 +103,7 @@ function compactionEnded(previous: readonly Message[], messages: readonly Messag
  */
 @Component({
   selector: 'app-chat-view',
+  providers: [SubagentRuns],
   imports: [
     Icon,
     TranslatePipe,
@@ -182,7 +185,11 @@ function compactionEnded(previous: readonly Message[], messages: readonly Messag
     }
     <div class="dock">
       @if (subagentsRunning()) {
-        <app-chat-subagents [messages]="messages()" />
+        <app-chat-subagents
+          [taskId]="taskId()"
+          [terminalId]="terminalId()"
+          [entries]="subagents()"
+        />
       }
       @if (running() && shells().length > 0) {
         <app-chat-background-shells [shells]="shells()" />
@@ -351,16 +358,17 @@ export class ChatView {
   private readonly statuses = inject(AgentStatusesStore);
   private readonly agents = inject(AgentsStore);
   protected readonly agentName = computed(() => this.agents.displayName(this.provider()));
+  private readonly subagentRuns = inject(SubagentRuns);
   /**
    * Subagents show while one works; a call cut short by a stopped agent never
-   * ends in the transcript, so the agent must be at work too.
+   * ends in the transcript, so the agent must be at work too. Those in the
+   * background work on after its turn.
    */
+  protected readonly subagents = computed(() =>
+    subagentEntries(this.messages(), this.subagentRuns.runs(), this.working() || this.waiting()),
+  );
   protected readonly subagentsRunning = computed(
-    () =>
-      (this.working() || this.waiting()) &&
-      this.messages().some((message) =>
-        (message.parts ?? []).some((part) => !!part.tool?.subagent && !part.tool.done),
-      ),
+    () => this.running() && this.subagents().some((entry) => entry.running),
   );
   private readonly toasts = inject(ToastStore);
   private readonly compactions = inject(CompactionStore);
@@ -462,6 +470,7 @@ export class ChatView {
         this.picker.set(undefined);
         this.rewound.set(new Set());
         this.stopExpectingWork();
+        this.subagentRuns.clear();
         void this.poll();
       });
     });
@@ -858,6 +867,9 @@ export class ChatView {
         this.settlePending(this.messages(), []);
       }
       this.loaded.set(true);
+      if (this.subagents().length > 0) {
+        void this.subagentRuns.read(this.taskId(), terminalId);
+      }
     } catch (error) {
       this.failure.set(readFailure(error).message);
     }

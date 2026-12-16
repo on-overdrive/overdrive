@@ -142,7 +142,7 @@ func TestSendHookReportReachesTheListener(t *testing.T) {
 	for name, value := range listener.Environment("task", "task:agent") {
 		t.Setenv(name, value)
 	}
-	if err := SendHookReport("turnCompleted", ReadHookPayload(nil, strings.NewReader(`{"session_id":"from-stdin"}`))); err != nil {
+	if _, err := SendHookReport("turnCompleted", ReadHookPayload(nil, strings.NewReader(`{"session_id":"from-stdin"}`))); err != nil {
 		t.Fatalf("SendHookReport() error = %v", err)
 	}
 	if sink.last() != domain.TaskStatusCompleted || len(sink.sessions) != 1 || sink.sessions[0] != "from-stdin" {

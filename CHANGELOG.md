@@ -23,9 +23,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   work on warns each time it spends its budget once more. Claude Code only.
 - A button reads the Claude plan usage again, in its popover, which shows that
   it loads when you switch between 5 hours and 7 days.
+- The subagents of a chat show the model and the effort they run with, and each
+  can be stopped without stopping its agent: it ends before its next action.
+  Claude Code only.
 
 ### Fixed
 
+- The subagents running in the background show in the chat, even after the turn
+  of their agent.
 - An agent of Claude Code stopped by a usage limit, or by another error of the
   API, no longer shows as working: its turn shows as failed.
 - The chart of the Claude plan usage no longer writes "now" over the time of

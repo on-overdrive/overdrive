@@ -68,6 +68,8 @@ type Service struct {
 	files map[string]cachedFiles
 	// skills holds those listed in the transcripts, by path.
 	skills map[string]cachedSkills
+	// subagentModels holds what each subagent runs with, by transcript.
+	subagentModels map[string]subagentModel
 	// shells follows the background commands of each running agent, by
 	// terminal; shellSnapshots holds those published, of the agents with any.
 	shells         map[string]*shellTracking
@@ -90,6 +92,7 @@ func NewService(sessions SessionSource, transcripts TranscriptLocator, terminals
 		cache:          map[string]cachedConversation{},
 		files:          map[string]cachedFiles{},
 		skills:         map[string]cachedSkills{},
+		subagentModels: map[string]subagentModel{},
 		publisher:      publisher,
 		shells:         map[string]*shellTracking{},
 		shellSnapshots: map[string]domain.BackgroundShellsChangedEvent{},

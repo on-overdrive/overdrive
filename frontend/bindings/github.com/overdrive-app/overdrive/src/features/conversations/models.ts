@@ -192,6 +192,29 @@ export interface Subagent {
 }
 
 /**
+ * SubagentRun is what a subagent really runs with, which the call that
+ * started it does not tell.
+ */
+export interface SubagentRun {
+    /**
+     * CallID is the call of the agent that started the subagent.
+     */
+    "callId": string;
+
+    /**
+     * SubagentID is what the agent calls it, to stop it.
+     */
+    "subagentId": string;
+    "model": string;
+
+    /**
+     * Effort is empty until the first answer, and for the models without any.
+     */
+    "effort": string;
+    "running": boolean;
+}
+
+/**
  * ToolCall is a tool the agent used and what it returned.
  */
 export interface ToolCall {

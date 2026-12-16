@@ -7,20 +7,13 @@ import { AgentIcon } from '@shared/agent-icon';
 import { Icon } from '@shared/icon';
 import { friendlyModelName } from '@shared/model-names';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
+import { EFFORT_LABELS } from './effort-labels';
 
 /** The agent whose model the chat switches, by typing its /model command. */
 const SWITCHABLE_PROVIDER = 'claude-code';
 
 /** The effort levels of Claude Code, from the least to the most thinking. */
 const EFFORT_LEVELS = ['low', 'medium', 'high', 'xhigh', 'max'] as const;
-
-const EFFORT_LABELS: Record<string, string> = {
-  low: 'Low',
-  medium: 'Medium',
-  high: 'High',
-  xhigh: 'Extra high',
-  max: 'Max',
-};
 
 /** The models of each agent, read once for every chat. */
 let catalogModels: Promise<Record<string, string[]>> | undefined;

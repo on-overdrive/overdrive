@@ -1147,6 +1147,8 @@ export const SPANISH: Record<string, string> = {
   Prompt: 'Instrucción',
   Result: 'Resultado',
   'Still working…': 'Todavía trabajando…',
+  'Stop this subagent': 'Detener este subagente',
+  'Stopping before its next action…': 'Se detendrá antes de su próxima acción…',
   '1 subagent running': '1 subagente en curso',
   '{count} subagents running': '{count} subagentes en curso',
   Commands: 'Comandos',

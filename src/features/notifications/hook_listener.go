@@ -181,6 +181,11 @@ func (listener *HookListener) handle(response http.ResponseWriter, request *http
 		return
 	}
 	listener.dispatch(report)
+	if listener.subagents != nil && listener.subagents.StopsAction(report) {
+		response.Header().Set("Content-Type", "application/json")
+		_, _ = response.Write(subagentStopOutput())
+		return
+	}
 	response.WriteHeader(http.StatusNoContent)
 }
 

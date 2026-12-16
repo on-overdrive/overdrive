@@ -19,24 +19,24 @@ const (
 
 // SendHookReport is run by the `overdrive hook <event>` subcommand inside an
 // agent's hook. It forwards the event and its payload to the running
-// application.
-func SendHookReport(event string, payload json.RawMessage) error {
+// application, and returns what the hook prints, if anything.
+func SendHookReport(event string, payload json.RawMessage) (json.RawMessage, error) {
 	url := os.Getenv(hookURLVariable)
 	token := os.Getenv(hookTokenVariable)
 	taskID := os.Getenv(hookTaskIDVariable)
 	if url == "" || token == "" || taskID == "" {
-		return ErrHookUnavailable
+		return nil, ErrHookUnavailable
 	}
 
 	report := HookReport{TaskID: taskID, AgentID: os.Getenv(hookAgentIDVariable), Event: event, Payload: payload}
 	body, err := json.Marshal(report)
 	if err != nil {
-		return err
+		return nil, err
 	}
 
 	request, err := http.NewRequest(http.MethodPost, url, bytes.NewReader(body))
 	if err != nil {
-		return err
+		return nil, err
 	}
 	request.Header.Set("Content-Type", "application/json")
 	request.Header.Set(HookTokenHeader, token)
@@ -48,9 +48,10 @@ func SendHookReport(event string, payload json.RawMessage) error {
 		if directory := os.Getenv(hookSpoolVariable); directory != "" && event != HookEventStatusLine {
 			spool(directory, body)
 		}
-		return err
+		return nil, err
 	}
-	return response.Body.Close()
+	defer response.Body.Close()
+	return hookOutputOf(response), nil
 }
 
 // answerHookTimeout bounds the wait for the user's answer, under the hour
@@ -82,6 +83,11 @@ func AskHook(event string, payload json.RawMessage) []byte {
 		return nil
 	}
 	defer response.Body.Close()
+	return hookOutputOf(response)
+}
+
+// hookOutputOf reads what the application wants a hook to print, if anything.
+func hookOutputOf(response *http.Response) json.RawMessage {
 	if response.StatusCode != http.StatusOK {
 		return nil
 	}

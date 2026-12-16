@@ -1,5 +1,10 @@
 package notifications
 
+import (
+	"github.com/overdrive-app/overdrive/src/domain"
+	"github.com/overdrive-app/overdrive/src/shared/failures"
+)
+
 // Service lets the frontend tell what the user looks at and change the
 // notification preference.
 type Service struct {
@@ -15,6 +20,16 @@ func NewService(notifier *Notifier, subagents *SubagentTracker) *Service {
 // Subagents returns the number of subagents at work, by task.
 func (service *Service) Subagents() map[string]int {
 	return service.subagents.Counts()
+}
+
+// StopSubagent asks a subagent of the agent of a terminal to stop: it does
+// before its next action, and the agent goes on without it.
+func (service *Service) StopSubagent(taskID string, terminalID string, subagentID string) error {
+	if !domain.IsAgentTerminal(taskID, terminalID) || subagentID == "" {
+		return failures.New(failures.KindInvalidInput, "this subagent is unknown")
+	}
+	service.subagents.Stop(terminalID, subagentID)
+	return nil
 }
 
 // SetAttention records the task on screen and whether the window has the

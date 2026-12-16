@@ -25,7 +25,10 @@ func RunHook(arguments []string) {
 		}
 		return
 	}
-	_ = notifications.SendHookReport(event, payload)
+	if output, err := notifications.SendHookReport(event, payload); err == nil && output != nil {
+		fmt.Println(string(output))
+		return
+	}
 
 	if event != notifications.HookEventStatusLine || payload == nil {
 		return

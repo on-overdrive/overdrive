@@ -18,7 +18,7 @@ func TestAReportNobodyReceivesIsReplayedByTheNextListener(t *testing.T) {
 	}
 	first.Stop()
 	for _, event := range []string{hookEventPromptSubmitted, HookEventStatusLine, hookEventTurnCompleted} {
-		if err := SendHookReport(event, nil); err == nil {
+		if _, err := SendHookReport(event, nil); err == nil {
 			t.Fatal("a report reached a stopped listener")
 		}
 	}

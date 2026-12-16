@@ -1116,6 +1116,8 @@ export const ARABIC: Record<string, string> = {
   Prompt: 'التعليمات',
   Result: 'النتيجة',
   'Still working…': 'لا يزال يعمل…',
+  'Stop this subagent': 'إيقاف هذا الوكيل الفرعي',
+  'Stopping before its next action…': 'سيتوقف قبل إجرائه التالي…',
   '1 subagent running': 'وكيل فرعي واحد قيد التشغيل',
   '{count} subagents running': '{count} وكلاء فرعيين قيد التشغيل',
   Commands: 'الأوامر',

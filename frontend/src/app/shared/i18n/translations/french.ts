@@ -1216,6 +1216,8 @@ export const FRENCH: Record<string, string> = {
   Prompt: 'Consigne',
   Result: 'Résultat',
   'Still working…': 'Toujours en cours…',
+  'Stop this subagent': 'Arrêter ce sous-agent',
+  'Stopping before its next action…': 'Arrêt avant sa prochaine action…',
   '1 subagent running': '1 sous-agent en cours',
   '{count} subagents running': '{count} sous-agents en cours',
   Commands: 'Commandes',

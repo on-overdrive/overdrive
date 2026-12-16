@@ -124,7 +124,7 @@ func TestAgentsSurviveARestartIntoAnUpdate(t *testing.T) {
 	for name, value := range hookEnvironment {
 		t.Setenv(name, value)
 	}
-	if err := notifications.SendHookReport("turnCompleted", nil); err == nil {
+	if _, err := notifications.SendHookReport("turnCompleted", nil); err == nil {
 		t.Fatal("a report reached an application that quit")
 	}
 

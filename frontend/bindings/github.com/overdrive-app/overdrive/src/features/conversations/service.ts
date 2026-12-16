@@ -169,6 +169,14 @@ export function SendNow(taskID: string, terminalID: string, text: string): $Canc
 }
 
 /**
+ * SubagentRuns returns the subagents of the agent of a terminal, those in the
+ * background included. Only Claude Code keeps what tells them.
+ */
+export function SubagentRuns(taskID: string, terminalID: string): $CancellablePromise<$models.SubagentRun[] | null> {
+    return $Call.ByID(764179677, taskID, terminalID);
+}
+
+/**
  * Supported reports whether the chat reads the transcripts of an agent.
  */
 export function Supported(providerIdentifier: string): $CancellablePromise<boolean> {

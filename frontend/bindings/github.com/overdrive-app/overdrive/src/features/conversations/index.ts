@@ -18,5 +18,6 @@ export type {
     Request,
     Requests,
     Subagent,
+    SubagentRun,
     ToolCall
 } from "./models.js";

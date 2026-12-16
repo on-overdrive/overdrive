@@ -1097,6 +1097,8 @@ export const CHINESE: Record<string, string> = {
   Prompt: '提示',
   Result: '结果',
   'Still working…': '仍在工作…',
+  'Stop this subagent': '停止此子智能体',
+  'Stopping before its next action…': '将在下一步操作前停止…',
   '1 subagent running': '1 个子智能体运行中',
   '{count} subagents running': '{count} 个子智能体运行中',
   Commands: '命令',

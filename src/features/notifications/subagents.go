@@ -3,6 +3,7 @@ package notifications
 import (
 	"encoding/json"
 	"sync"
+	"time"
 
 	"github.com/overdrive-app/overdrive/src/domain"
 	"github.com/overdrive-app/overdrive/src/shared/eventbus"
@@ -13,6 +14,7 @@ import (
 // changes.
 type SubagentTracker struct {
 	publisher eventbus.Publisher
+	stops     *subagentStops
 
 	mutex sync.Mutex
 	// working holds the subagents at work, by task, then by agent.
@@ -26,6 +28,7 @@ type SubagentTracker struct {
 func NewSubagentTracker(publisher eventbus.Publisher) *SubagentTracker {
 	return &SubagentTracker{
 		publisher: publisher,
+		stops:     newSubagentStops(),
 		working:   map[string]map[string]map[string]bool{},
 		anonymous: map[string]map[string]int{},
 	}
@@ -64,6 +67,7 @@ func (tracker *SubagentTracker) Counts() map[string]int {
 // report was about subagents. A new session or a finished turn of an agent
 // ends the subagents it ran: one interrupted may never report its end.
 func (tracker *SubagentTracker) Observe(report HookReport) bool {
+	tracker.stops.observe(report)
 	switch report.Event {
 	case hookEventSubagentStarted:
 		tracker.change(report.TaskID, func() {
@@ -82,6 +86,25 @@ func (tracker *SubagentTracker) Observe(report HookReport) bool {
 		})
 	}
 	return false
+}
+
+// Stop asks a subagent of the agent of a terminal to stop, which it does
+// before its next action.
+func (tracker *SubagentTracker) Stop(terminalID string, subagentID string) {
+	tracker.stops.ask(terminalID, subagentID)
+}
+
+// StopsAction reports whether the action a report announces must not run, as
+// the user stopped its subagent. Claude Code does not report the end of a
+// subagent stopped this way, so it ends here.
+func (tracker *SubagentTracker) StopsAction(report HookReport) bool {
+	if !tracker.stops.deliver(report, time.Now()) {
+		return false
+	}
+	tracker.change(report.TaskID, func() {
+		delete(tracker.working[report.TaskID][report.AgentID], subagentIdentifierOf(report.Payload))
+	})
+	return true
 }
 
 func (tracker *SubagentTracker) forgetTask(taskID string) {

@@ -101,7 +101,7 @@ func TestTaskLifecycle(t *testing.T) {
 	for name, value := range featureServices.hookListener.Environment(task.ID, domain.AgentTerminalID(task.ID)) {
 		t.Setenv(name, value)
 	}
-	if err := notifications.SendHookReport("needsInput", nil); err != nil {
+	if _, err := notifications.SendHookReport("needsInput", nil); err != nil {
 		t.Fatal(err)
 	}
 	waitUntil(t, "the hook status", func() bool {
@@ -110,7 +110,7 @@ func TestTaskLifecycle(t *testing.T) {
 	})
 
 	statusLine := []byte(`{"model":{"display_name":"Opus"},"context_window":{"used_percentage":12,"context_window_size":200000},"rate_limits":{"five_hour":{"used_percentage":58,"resets_at":4102444800}}}`)
-	if err := notifications.SendHookReport(notifications.HookEventStatusLine, statusLine); err != nil {
+	if _, err := notifications.SendHookReport(notifications.HookEventStatusLine, statusLine); err != nil {
 		t.Fatal(err)
 	}
 	waitUntil(t, "the status line usage", func() bool {

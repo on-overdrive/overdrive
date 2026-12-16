@@ -130,6 +130,14 @@ export function Sounds(): $CancellablePromise<$models.Sounds> {
 }
 
 /**
+ * StopSubagent asks a subagent of the agent of a terminal to stop: it does
+ * before its next action, and the agent goes on without it.
+ */
+export function StopSubagent(taskID: string, terminalID: string, subagentID: string): $CancellablePromise<void> {
+    return $Call.ByID(1383105507, taskID, terminalID, subagentID);
+}
+
+/**
  * Subagents returns the number of subagents at work, by task.
  */
 export function Subagents(): $CancellablePromise<{ [_ in string]?: number } | null> {

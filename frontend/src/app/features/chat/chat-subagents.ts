@@ -1,47 +1,66 @@
-import { Component, ElementRef, computed, inject, input, signal } from '@angular/core';
-import type { Message, ToolCall } from '@backend/features/conversations';
+import {
+  Component,
+  ElementRef,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+} from '@angular/core';
+import { Service as NotificationsService } from '@backend/features/notifications';
+import { ToastStore } from '@core/notifications/toast-store';
 import { Icon } from '@shared/icon';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
-import { friendlyModelName } from '@shared/model-names';
+import { I18nStore } from '@shared/i18n/i18n-store';
+import { IconButton } from '@shared/icon-button';
 import { MarkdownText } from './markdown-text';
-
-/** A subagent the agent started, with the call that started it. */
-interface SubagentEntry {
-  key: string;
-  call: ToolCall;
-  description: string;
-  details: string;
-}
+import type { SubagentEntry } from './subagent-entries';
 
 /**
  * The subagents of the agent, read from its transcript: a pill counting
- * them that opens a list above it, where each one shows its prompt and
- * its result.
+ * them that opens a list above it, where each one shows its model, its
+ * prompt and its result, and stops.
  */
 @Component({
   selector: 'app-chat-subagents',
-  imports: [Icon, TranslatePipe, MarkdownText],
+  imports: [Icon, IconButton, TranslatePipe, MarkdownText],
   host: { '(document:pointerdown)': 'closeOutside($event)', '(keydown.escape)': 'open.set(false)' },
   template: `
     @if (open()) {
       <div class="panel" role="dialog" [attr.aria-label]="'Subagents' | t">
         @for (entry of entries(); track entry.key) {
           <div class="entry" [class.expanded]="expanded() === entry.key">
-            <button type="button" class="row" (click)="toggle(entry.key)">
-              <span
-                class="state"
-                [class.running]="!entry.call.done"
-                [class.failed]="entry.call.failed"
-              ></span>
-              <span class="text">
-                <span class="title">{{ entry.description }}</span>
-                <span class="details">{{ entry.details }}</span>
-              </span>
-              <app-icon
-                [name]="expanded() === entry.key ? 'chevronDown' : 'chevronRight'"
-                [size]="12"
-              />
-            </button>
+            <div class="line">
+              <button type="button" class="row" (click)="toggle(entry.key)">
+                <span
+                  class="state"
+                  [class.running]="entry.running"
+                  [class.failed]="entry.call.failed && !entry.running"
+                ></span>
+                <span class="text">
+                  <span class="title">{{ entry.description }}</span>
+                  <span class="details">{{ detailsOf(entry) }}</span>
+                </span>
+                <app-icon
+                  [name]="expanded() === entry.key ? 'chevronDown' : 'chevronRight'"
+                  [size]="12"
+                />
+              </button>
+              @if (entry.running && entry.subagentId) {
+                @if (stopping().has(entry.subagentId)) {
+                  <span class="stopping">{{ 'Stopping before its next action…' | t }}</span>
+                } @else {
+                  <app-icon-button
+                    icon="stop"
+                    label="Stop this subagent"
+                    tone="danger"
+                    [size]="13"
+                    (pressed)="stop(entry)"
+                  />
+                }
+              }
+            </div>
             @if (expanded() === entry.key) {
               <div class="body">
                 @if (entry.call.subagent?.prompt; as prompt) {
@@ -49,7 +68,7 @@ interface SubagentEntry {
                   <pre>{{ prompt }}</pre>
                 }
                 <p class="label">{{ 'Result' | t }}</p>
-                @if (entry.call.done) {
+                @if (!entry.running) {
                   <app-markdown-text class="result" [text]="entry.call.output || '—'" />
                 } @else {
                   <p class="pending">{{ 'Still working…' | t }}</p>
@@ -67,17 +86,20 @@ interface SubagentEntry {
       [attr.aria-expanded]="open()"
       (click)="open.set(!open())"
     >
-      <span class="ring" [class.running]="runningCount() > 0"></span>
+      <span class="ring" [class.running]="running().length > 0"></span>
       {{
-        (runningCount() > 0
-          ? runningCount() === 1
+        (running().length > 0
+          ? running().length === 1
             ? '1 subagent running'
             : '{count} subagents running'
           : entries().length === 1
             ? '1 subagent'
             : '{count} subagents'
-        ) | t: { count: runningCount() > 0 ? runningCount() : entries().length }
+        ) | t: { count: running().length || entries().length }
       }}
+      @if (runsWith(); as runsWith) {
+        <span class="runs-with">{{ runsWith }}</span>
+      }
     </button>
   `,
   styles: `
@@ -140,6 +162,24 @@ interface SubagentEntry {
       color: inherit;
       text-align: left;
       cursor: pointer;
+    }
+    .line {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+    .line .row {
+      flex: 1;
+      min-width: 0;
+    }
+    .stopping,
+    .runs-with {
+      color: var(--color-text-subtle);
+      font-size: var(--text-sm);
+    }
+    .stopping {
+      flex: none;
+      max-width: 40%;
     }
     .row:hover {
       background: var(--color-hover);
@@ -220,37 +260,55 @@ interface SubagentEntry {
   `,
 })
 export class ChatSubagents {
-  readonly messages = input.required<Message[]>();
+  readonly taskId = input.required<string>();
+  readonly terminalId = input.required<string>();
+  /** The subagents, the latest first. */
+  readonly entries = input.required<SubagentEntry[]>();
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly i18n = inject(I18nStore);
+  private readonly toasts = inject(ToastStore);
   protected readonly open = signal(false);
   protected readonly expanded = signal('');
-
-  /** The subagents, the latest first. */
-  readonly entries = computed<SubagentEntry[]>(() => {
-    const entries: SubagentEntry[] = [];
-    this.messages().forEach((message, messageIndex) =>
-      (message.parts ?? []).forEach((part, partIndex) => {
-        const subagent = part.tool?.subagent;
-        if (!part.tool || !subagent) {
-          return;
-        }
-        const details = [subagent.type || 'Subagent', friendlyModelName(subagent.model)]
-          .filter(Boolean)
-          .join(' · ');
-        entries.push({
-          key: part.tool.id || `${messageIndex}:${partIndex}`,
-          call: part.tool,
-          description: subagent.description || part.tool.summary || part.tool.name,
-          details,
-        });
-      }),
-    );
-    return entries.reverse();
+  /** The subagents asked to stop, which do before their next action. */
+  protected readonly stopping = signal<ReadonlySet<string>>(new Set());
+  protected readonly running = computed(() => this.entries().filter((entry) => entry.running));
+  /** What the only subagent at work runs with, told without opening the list. */
+  protected readonly runsWith = computed(() => {
+    const running = this.running();
+    return running.length === 1 ? this.joined(running[0].model, running[0].effort) : '';
   });
-  protected readonly runningCount = computed(
-    () => this.entries().filter((entry) => !entry.call.done).length,
-  );
+
+  constructor() {
+    // One that ended may be given new work, and stopped again.
+    effect(() => {
+      const working = new Set(this.running().map((entry) => entry.subagentId));
+      untracked(() =>
+        this.stopping.update((stopping) =>
+          [...stopping].every((identifier) => working.has(identifier))
+            ? stopping
+            : new Set([...stopping].filter((identifier) => working.has(identifier))),
+        ),
+      );
+    });
+  }
+
+  protected detailsOf(entry: SubagentEntry): string {
+    return this.joined(entry.type || 'Subagent', entry.model, entry.effort);
+  }
+
+  protected async stop(entry: SubagentEntry): Promise<void> {
+    this.stopping.update((stopping) => new Set([...stopping, entry.subagentId]));
+    try {
+      await NotificationsService.StopSubagent(this.taskId(), this.terminalId(), entry.subagentId);
+    } catch (error) {
+      this.stopping.update(
+        (stopping) =>
+          new Set([...stopping].filter((identifier) => identifier !== entry.subagentId)),
+      );
+      this.toasts.showFailure(error);
+    }
+  }
 
   protected toggle(key: string): void {
     this.expanded.set(this.expanded() === key ? '' : key);
@@ -260,5 +318,12 @@ export class ChatSubagents {
     if (this.open() && !this.host.nativeElement.contains(event.target as Node)) {
       this.open.set(false);
     }
+  }
+
+  private joined(...parts: string[]): string {
+    return parts
+      .filter(Boolean)
+      .map((part) => this.i18n.t(part))
+      .join(' · ');
   }
 }
