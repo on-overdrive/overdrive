@@ -12,12 +12,20 @@ import {
   type ProposedHook,
 } from './worktree-hook-assistant';
 import { WorktreeHookCard } from './worktree-hook-card';
+import { WorktreeHookOfferCard } from './worktree-hook-offer-card';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 /** The scripts run after a worktree is created: for every project, then per project. */
 @Component({
   selector: 'app-worktree-hook-settings',
-  imports: [TranslatePipe, WorktreeHookAssistant, WorktreeHookCard, Icon, ProjectAvatar],
+  imports: [
+    TranslatePipe,
+    WorktreeHookAssistant,
+    WorktreeHookCard,
+    WorktreeHookOfferCard,
+    Icon,
+    ProjectAvatar,
+  ],
   template: `
     <p class="muted">
       {{
@@ -28,6 +36,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
       <span class="monospace">$OVERDRIVE_WORKTREE_PATH</span> {{ 'and' | t }}
       <span class="monospace">$OVERDRIVE_BRANCH</span> {{ 'tell them where they run.' | t }}
     </p>
+    <app-worktree-hook-offer-card />
     @if (hooks(); as hooks) {
       <app-worktree-hook-assistant [hooks]="hooks" [failed]="failed()" (accepted)="apply($event)" />
       <app-worktree-hook-card

@@ -14,6 +14,8 @@ type Service struct {
 	registry *Registry
 	settings SettingsStore
 	factory  CustomProviderFactory
+	// updates reads and runs the updates of the agent command lines.
+	updates cliUpdateDependencies
 }
 
 // NewService returns the agents service and registers the custom agents

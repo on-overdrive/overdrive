@@ -21,6 +21,7 @@ import { BranchGroupsStore } from '@core/workspace/branch-groups-store';
 import { EditorsStore } from '@core/workspace/editors-store';
 import { onMacOS } from '@core/runtime/desktop-host';
 import { I18nStore } from '@shared/i18n/i18n-store';
+import { WorktreeHookSetupStore } from '@features/worktree-hook-setup/worktree-hook-setup-store';
 import { ProjectFilterStore } from './project-filter-store';
 import { siblingStop, tabStops } from './tab-cycle';
 
@@ -47,6 +48,7 @@ export class WorkspaceActions {
   private readonly editors = inject(EditorsStore);
   private readonly i18n = inject(I18nStore);
   private readonly filters = inject(ProjectFilterStore);
+  private readonly hookSetup = inject(WorktreeHookSetupStore);
 
   /** Opens a folder in each installed editor, or in the file manager. */
   private openInItems(folder: string): MenuItem[] {
@@ -389,6 +391,7 @@ export class WorkspaceActions {
       });
     } else {
       this.toasts.show(this.i18n.t('{name} added', { name: project.name }), 'success');
+      await this.hookSetup.offer(project);
     }
   }
 
