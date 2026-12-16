@@ -1682,4 +1682,7 @@ export const CHINESE: Record<string, string> = {
     '系统要求减少动态效果：界面保持静止。',
   'Dialogs, menus and messages move in as they appear, unless the system asks for less motion.':
     '对话框、菜单和消息出现时带有动画，除非系统要求减少动态效果。',
+  'Dictate messages in the chat': '在聊天中语音输入消息',
+  'Shows the microphone of the chat. Off, Overdrive neither records nor transcribes.':
+    '显示聊天中的麦克风。关闭后，Overdrive 不会录音或转写。',
 };

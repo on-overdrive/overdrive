@@ -172,28 +172,30 @@ const PARENT_FOLDER = '../';
         }
         <span class="spacer"></span>
         <ng-content select="[chatComposerTool]" />
-        @if (dictation() === 'recording') {
-          <span class="recording">
-            <span class="level" [style.transform]="'scale(' + (0.6 + level() * 0.8) + ')'"></span>
-            {{ elapsed() }}
-          </span>
-        }
-        <button
-          type="button"
-          class="tool"
-          [class.listening]="dictation() === 'recording'"
-          [disabled]="disabled() || dictation() === 'transcribing'"
-          [attr.title]="dictationLabel() | t"
-          [attr.aria-label]="dictationLabel() | t"
-          [attr.aria-pressed]="dictation() === 'recording'"
-          (click)="toggleDictation()"
-        >
-          @if (dictation() === 'transcribing') {
-            <span class="spinner"></span>
-          } @else {
-            <app-icon [name]="dictation() === 'recording' ? 'stop' : 'microphone'" [size]="16" />
+        @if (dictationEnabled() || dictation() !== 'idle') {
+          @if (dictation() === 'recording') {
+            <span class="recording">
+              <span class="level" [style.transform]="'scale(' + (0.6 + level() * 0.8) + ')'"></span>
+              {{ elapsed() }}
+            </span>
           }
-        </button>
+          <button
+            type="button"
+            class="tool"
+            [class.listening]="dictation() === 'recording'"
+            [disabled]="disabled() || dictation() === 'transcribing'"
+            [attr.title]="dictationLabel() | t"
+            [attr.aria-label]="dictationLabel() | t"
+            [attr.aria-pressed]="dictation() === 'recording'"
+            (click)="toggleDictation()"
+          >
+            @if (dictation() === 'transcribing') {
+              <span class="spinner"></span>
+            } @else {
+              <app-icon [name]="dictation() === 'recording' ? 'stop' : 'microphone'" [size]="16" />
+            }
+          </button>
+        }
         @if (working()) {
           <button
             type="button"
@@ -473,6 +475,8 @@ export class ChatComposer {
   /** The image shown whole, if any. */
   protected readonly previewed = signal('');
   private readonly dictationStore = inject(DictationStore);
+  /** Whether the settings offer dictation; a dictation under way still ends. */
+  protected readonly dictationEnabled = this.dictationStore.enabled;
   private readonly panels = inject(PanelsStore);
   private readonly recorder = new VoiceRecorder();
   protected readonly dictation = signal<'idle' | 'recording' | 'transcribing'>('idle');
@@ -512,7 +516,9 @@ export class ChatComposer {
   private readonly folders = new Map<string, { list: string[]; readAt: number }>();
 
   constructor() {
-    void this.dictationStore.refresh();
+    if (this.dictationStore.enabled()) {
+      void this.dictationStore.refresh();
+    }
     // The message being written stays with its agent when another one shows.
     effect(() => {
       const key = `${this.taskId()}/${this.terminalId()}`;

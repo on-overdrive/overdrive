@@ -1712,4 +1712,7 @@ export const ARABIC: Record<string, string> = {
     'يطلب النظام حركة أقل: تبقى الواجهة ثابتة.',
   'Dialogs, menus and messages move in as they appear, unless the system asks for less motion.':
     'تظهر النوافذ والقوائم والرسائل بحركة سلسة، ما لم يطلب النظام حركة أقل.',
+  'Dictate messages in the chat': 'إملاء الرسائل في المحادثة',
+  'Shows the microphone of the chat. Off, Overdrive neither records nor transcribes.':
+    'يعرض ميكروفون المحادثة. عند الإيقاف، لا يسجّل Overdrive ولا ينسخ أي شيء.',
 };

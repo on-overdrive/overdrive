@@ -1751,4 +1751,7 @@ export const SPANISH: Record<string, string> = {
     'El sistema pide menos movimiento: la interfaz se queda quieta.',
   'Dialogs, menus and messages move in as they appear, unless the system asks for less motion.':
     'Los diálogos, menús y mensajes aparecen con suavidad, salvo que el sistema pida menos movimiento.',
+  'Dictate messages in the chat': 'Dictar los mensajes en el chat',
+  'Shows the microphone of the chat. Off, Overdrive neither records nor transcribes.':
+    'Muestra el micrófono del chat. Desactivada, Overdrive no graba ni transcribe nada.',
 };

@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Voice dictation can be turned off in Settings → Voice dictation: the chat
+  then shows no microphone, and Overdrive neither records nor transcribes.
 - The tab that runs the project shows a play icon, green while it runs.
 - Animations: dialogs, the command palette and the settings rise in, menus
   unfold, messages pop up, new tasks and chat messages slide in, and buttons

@@ -9,6 +9,7 @@ import { onRuntimeEvent } from '@core/runtime/runtime-events';
 
 const MODEL_STORAGE_KEY = 'overdrive.dictation.model';
 const LANGUAGE_STORAGE_KEY = 'overdrive.dictation.language';
+const ENABLED_STORAGE_KEY = 'overdrive.dictation.enabled';
 const DEFAULT_MODEL = 'base';
 
 /**
@@ -20,6 +21,8 @@ export class DictationStore {
   readonly status = signal<Status | undefined>(undefined);
   readonly model = signal(readStored(MODEL_STORAGE_KEY, DEFAULT_MODEL));
   readonly language = signal(readStored(LANGUAGE_STORAGE_KEY, 'auto'));
+  /** Whether the chat offers dictation: off, its microphone button goes. */
+  readonly enabled = signal(readStored(ENABLED_STORAGE_KEY, 'true') !== 'false');
   readonly download = signal<DownloadProgress | undefined>(undefined);
 
   /**
@@ -80,6 +83,14 @@ export class DictationStore {
   async deleteModel(identifier: string): Promise<void> {
     await DictationService.DeleteModel(identifier);
     await this.refresh();
+  }
+
+  setEnabled(enabled: boolean): void {
+    this.enabled.set(enabled);
+    store(ENABLED_STORAGE_KEY, String(enabled));
+    if (enabled) {
+      void this.refresh();
+    }
   }
 
   setModel(identifier: string): void {

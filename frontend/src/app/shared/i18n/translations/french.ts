@@ -1872,4 +1872,7 @@ export const FRENCH: Record<string, string> = {
     'Le système demande moins de mouvement : l’interface reste immobile.',
   'Dialogs, menus and messages move in as they appear, unless the system asks for less motion.':
     'Les fenêtres, menus et messages apparaissent en douceur, sauf si le système demande moins de mouvement.',
+  'Dictate messages in the chat': 'Dicter les messages dans le chat',
+  'Shows the microphone of the chat. Off, Overdrive neither records nor transcribes.':
+    'Affiche le micro du chat. Désactivée, Overdrive n’enregistre ni ne transcrit rien.',
 };

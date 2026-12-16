@@ -53,6 +53,10 @@ export const SETTINGS_INDEX: Partial<Record<SettingsSection, IndexedSetting[]>> 
       hint: 'Branches matching these names are never offered, nor deleted. A star stands for any characters: release/* keeps release/2.0.',
     },
     { label: 'Voice dictation' },
+    {
+      label: 'Dictate messages in the chat',
+      hint: 'Shows the microphone of the chat. Off, Overdrive neither records nor transcribes.',
+    },
     { label: 'Updates' },
     { label: 'Check for updates automatically', hint: 'Looks for a new version every few hours.' },
     {
