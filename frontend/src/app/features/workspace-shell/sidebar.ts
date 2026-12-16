@@ -17,6 +17,7 @@ import { EmptyState } from '@shared/empty-state';
 import { IconButton } from '@shared/icon-button';
 import { SegmentedControl, type SegmentOption } from '@shared/segmented-control';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
+import { injectSidebarView } from './sidebar-view';
 
 const VIEW_OPTIONS: SegmentOption<SidebarView>[] = [
   { value: 'projects', label: 'Projects', icon: 'folder' },
@@ -56,12 +57,7 @@ export class Sidebar {
   protected readonly viewOptions = computed(() =>
     this.bots.enabled() ? VIEW_OPTIONS : VIEW_OPTIONS.filter((option) => option.value !== 'bots'),
   );
-  /** The view shown: the bots fall back to the projects while they are off. */
-  protected readonly view = computed<SidebarView>(() =>
-    this.selection.sidebarView() === 'bots' && !this.bots.enabled()
-      ? 'projects'
-      : this.selection.sidebarView(),
-  );
+  protected readonly view = injectSidebarView();
 
   protected readonly endDrop = signal(false);
 
