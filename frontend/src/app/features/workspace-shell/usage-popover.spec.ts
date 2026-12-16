@@ -16,6 +16,22 @@ const report = (window: string): WindowReport =>
   }) as unknown as WindowReport;
 
 describe('UsagePopover', () => {
+  it('shows blocks in place of the figures until the first report, then the failure if any', async () => {
+    const fixture = TestBed.createComponent(UsagePopover);
+    const element = fixture.nativeElement as HTMLElement;
+    await fixture.whenStable();
+    expect(element.querySelectorAll('.loading .placeholder').length).toBe(6);
+    expect(element.querySelector('.empty')).toBeNull();
+
+    const popover = fixture.componentInstance as unknown as {
+      failure: { set(value: string): void };
+    };
+    popover.failure.set('Claude Code has not reported this limit yet');
+    await fixture.whenStable();
+    expect(element.querySelector('.loading')).toBeNull();
+    expect(element.querySelector('.empty')?.textContent).toContain('not reported');
+  });
+
   it('hides the figures of a window until those of the other one arrive', async () => {
     const fixture = TestBed.createComponent(UsagePopover);
     const popover = fixture.componentInstance as unknown as {

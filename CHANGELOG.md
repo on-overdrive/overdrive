@@ -22,7 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   in the background stops, or warns, at the amount you choose, and a task you
   work on warns each time it spends its budget once more. Claude Code only.
 - A button reads the Claude plan usage again, in its popover, which shows that
-  it loads when you switch between 5 hours and 7 days.
+  it loads when it opens and when you switch between 5 hours and 7 days.
 - The subagents of a chat show the model and the effort they run with, and each
   can be stopped without stopping its agent: it ends before its next action.
   Claude Code only.

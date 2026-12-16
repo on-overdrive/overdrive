@@ -33,6 +33,8 @@ const WINDOWS: SegmentOption<UsageWindowName>[] = [
 const REFRESH_MILLISECONDS = 60_000;
 /** A seven day limit due sooner than this shows its pace per hour. */
 const PACE_PER_HOUR_MILLISECONDS = 24 * 3_600_000;
+/** The facts a report usually tells: the forecast, the tokens and their price. */
+const PLACEHOLDER_FACTS = [1, 2, 3];
 const TOKENS_PER_MILLION = 1_000_000;
 /** Below this amount of dollars, the cost keeps its cents. */
 const MINIMUM_CENTS_AMOUNT = 100;
@@ -60,6 +62,7 @@ export class UsagePopover {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly i18n = inject(I18nStore);
   protected readonly windows = WINDOWS;
+  protected readonly placeholderFacts = PLACEHOLDER_FACTS;
   protected readonly report = signal<WindowReport | undefined>(undefined);
   protected readonly failure = signal('');
   protected readonly refreshing = signal(false);

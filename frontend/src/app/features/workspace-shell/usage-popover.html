@@ -65,6 +65,19 @@
       [usedPercentage]="report.usedPercentage"
     />
   </div>
+} @else if (failure()) {
+  <p class="empty">{{ failure() }}</p>
 } @else {
-  <p class="empty">{{ failure() || ('Reading the usage…' | t) }}</p>
+  <div class="report loading" role="status" [attr.aria-label]="'Reading the usage…' | t">
+    <div class="summary">
+      <div class="hero placeholder"></div>
+      <div class="reset placeholder"></div>
+    </div>
+    <div class="facts">
+      @for (fact of placeholderFacts; track fact) {
+        <div class="fact placeholder"></div>
+      }
+    </div>
+    <div class="chart placeholder"></div>
+  </div>
 }

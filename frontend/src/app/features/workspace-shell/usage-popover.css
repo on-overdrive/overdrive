@@ -39,12 +39,12 @@ header {
 
 /* While the other window is read, blocks stand where its figures will be:
    those of the previous one would mislead. */
-.loading :is(.hero, .reset, .fact, app-usage-chart) {
+.loading :is(.hero, .reset, .fact, app-usage-chart, .chart) {
   position: relative;
   visibility: hidden;
 }
 
-.loading :is(.hero, .reset, .fact, app-usage-chart)::after {
+.loading :is(.hero, .reset, .fact, app-usage-chart, .chart)::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -53,7 +53,9 @@ header {
   visibility: visible;
 }
 
-:host-context([data-motion='full']) .loading :is(.hero, .reset, .fact, app-usage-chart)::after {
+:host-context([data-motion='full'])
+  .loading
+  :is(.hero, .reset, .fact, app-usage-chart, .chart)::after {
   animation: pulse 1.2s ease-in-out infinite;
 }
 
@@ -61,6 +63,25 @@ header {
   50% {
     opacity: 0.4;
   }
+}
+
+/* Before the first report, the blocks have about the size of what comes. */
+.hero.placeholder {
+  width: 180px;
+  height: 36px;
+}
+
+.reset.placeholder {
+  width: 64px;
+  height: 52px;
+}
+
+.fact.placeholder {
+  height: 38px;
+}
+
+.chart.placeholder {
+  aspect-ratio: 360 / 140;
 }
 
 .summary {
