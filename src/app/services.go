@@ -337,7 +337,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 			bus,
 		),
 		Contexts:      contexts.NewService(profileRepository, taskContextRepository),
-		Layouts:       layouts.NewService(layoutRepository),
+		Layouts:       layouts.NewService(layoutRepository, layoutTerminals{manager: terminalManager}),
 		Notifications: notifications.NewService(notifier, subagentTracker),
 		Diffs:         diffService,
 		SourceControl: sourcecontrol.NewService(settingsRepository),

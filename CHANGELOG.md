@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- The collapsed sidebar lists the branches or the bots when that view is
+  chosen, instead of always the projects.
+- The Run tab and the tabs of scripts no longer come back empty when Overdrive
+  opens again: they leave with their terminal. A run kept going by an update
+  keeps its tab.
+
 ## [0.22.0] - 2026-12-16
 
 ### Added

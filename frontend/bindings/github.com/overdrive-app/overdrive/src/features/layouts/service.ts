@@ -16,7 +16,7 @@ import * as domain$0 from "../../domain/models.js";
 
 /**
  * Get returns the layout of a task, or the default layout showing only the
- * agent terminal.
+ * agent terminal. The scripts whose terminal is gone are left out.
  */
 export function Get(taskID: string): $CancellablePromise<domain$0.TerminalLayout> {
     return $Call.ByID(2175479631, taskID);

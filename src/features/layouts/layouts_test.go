@@ -24,7 +24,7 @@ func TestLayoutsSavedBeforeTabsOpenAsOneTab(t *testing.T) {
 	if _, err := connection.Exec(`INSERT INTO terminal_layouts (task_id, layout) VALUES ('task', '{"kind":"pane","paneId":"task:agent","role":"agent"}')`); err != nil {
 		t.Fatal(err)
 	}
-	service := NewService(NewRepository(connection))
+	service := NewService(NewRepository(connection), existingTerminals{})
 
 	layout, err := service.Get("task")
 	if err != nil || len(layout.Tabs) != 1 || layout.Tabs[0].Root.PaneID != "task:agent" || layout.ActiveTabID != layout.Tabs[0].ID {
@@ -54,7 +54,7 @@ func TestFileTabSurvivesSaveAndGet(t *testing.T) {
 		VALUES ('task', 'project', 't', 'b', '/w', 'main', 'claude-code', 'idle', '', '')`); err != nil {
 		t.Fatal(err)
 	}
-	service := NewService(NewRepository(connection))
+	service := NewService(NewRepository(connection), existingTerminals{})
 	terminalTab := domain.LayoutTab{ID: "terminal", Title: "Terminal", Root: domain.LayoutNode{Kind: domain.LayoutNodeKindPane, PaneID: "shell", Role: domain.TerminalRoleShell}}
 	fileTab := domain.LayoutTab{ID: "file", Title: "main.go", FilePath: "src/main.go"}
 	if err := service.Save(domain.TerminalLayout{TaskID: "task", Tabs: []domain.LayoutTab{terminalTab, fileTab}, ActiveTabID: "file"}); err != nil {
