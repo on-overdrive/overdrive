@@ -14,6 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   message was lost. The chat now points to the question in the terminal, and
   keeps the message.
 - A message an agent stopped without reading returns to the field of the chat.
+- Opening Overdrive a second time, then closing it, left the agents of the first
+  window unable to reach it: their tools, SSH included, answered that the
+  application is not running. They reach it again within seconds.
 
 ## [0.21.0] - 2026-12-15
 
