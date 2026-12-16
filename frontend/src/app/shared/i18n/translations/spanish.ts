@@ -340,8 +340,6 @@ export const SPANISH: Record<string, string> = {
     'Abre una carpeta o clona un repositorio para ejecutar agentes en él.',
   'Open a folder…': 'Abrir una carpeta…',
   'Open a pull request': 'Abrir una pull request',
-  'Open a terminal or start an agent in this workspace.':
-    'Abre un terminal o inicia un agente en este espacio de trabajo.',
   'Open in {name}': 'Abrir en {name}',
   'Open pull request': 'Abrir la pull request',
   'Open the build': 'Abrir el build',
@@ -1660,4 +1658,6 @@ export const SPANISH: Record<string, string> = {
   'Deleted on {remote} for everyone': 'Se elimina en {remote} para todos',
   '{count} branches deleted': '{count} ramas eliminadas',
   'Delete the stale branches': 'Eliminar las ramas obsoletas',
+  'Open a terminal, start an agent or run the project in this workspace.':
+    'Abre una terminal, inicia un agente o ejecuta el proyecto en este espacio de trabajo.',
 };

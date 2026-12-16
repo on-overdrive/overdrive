@@ -341,8 +341,6 @@ export const FRENCH: Record<string, string> = {
     'Ouvrez un dossier ou clonez un dépôt pour y faire tourner des agents.',
   'Open a folder…': 'Ouvrir un dossier…',
   'Open a pull request': 'Ouvrir une pull request',
-  'Open a terminal or start an agent in this workspace.':
-    'Ouvrez un terminal ou lancez un agent dans cet espace de travail.',
   'Open in {name}': 'Ouvrir dans {name}',
   'Open pull request': 'Ouvrir la pull request',
   'Open the build': 'Ouvrir le build',
@@ -1781,4 +1779,6 @@ export const FRENCH: Record<string, string> = {
   'Deleted on {remote} for everyone': 'Supprimée sur {remote} pour tout le monde',
   '{count} branches deleted': '{count} branches supprimées',
   'Delete the stale branches': 'Supprimer les branches périmées',
+  'Open a terminal, start an agent or run the project in this workspace.':
+    'Ouvrez un terminal, lancez un agent ou lancez le projet dans ce workspace.',
 };

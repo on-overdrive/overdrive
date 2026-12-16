@@ -328,8 +328,6 @@ export const ARABIC: Record<string, string> = {
     'افتح مجلدًا أو استنسخ مستودعًا لتشغيل الوكلاء فيه.',
   'Open a folder…': 'فتح مجلد…',
   'Open a pull request': 'فتح طلب دمج',
-  'Open a terminal or start an agent in this workspace.':
-    'افتح طرفية أو ابدأ وكيلًا في مساحة العمل هذه.',
   'Open in {name}': 'فتح في {name}',
   'Open pull request': 'فتح طلب الدمج',
   'Open the build': 'فتح البناء',
@@ -1624,4 +1622,6 @@ export const ARABIC: Record<string, string> = {
   'Deleted on {remote} for everyone': 'يُحذف من {remote} للجميع',
   '{count} branches deleted': 'حُذفت {count} فروع',
   'Delete the stale branches': 'حذف الفروع القديمة',
+  'Open a terminal, start an agent or run the project in this workspace.':
+    'افتح طرفية أو ابدأ وكيلًا أو شغّل المشروع في مساحة العمل هذه.',
 };

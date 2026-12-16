@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A workspace with no terminal and no agent can run the project: its empty
+  state has a Run the project button.
 - A message sent from the chat in a folder new to Claude Code answered "No,
   exit" when it asked whether to trust the folder: the agent stopped and the
   message was lost. The chat now points to the question in the terminal, and

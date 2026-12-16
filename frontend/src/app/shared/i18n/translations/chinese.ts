@@ -326,7 +326,6 @@ export const CHINESE: Record<string, string> = {
     '打开文件夹或克隆仓库，以在其中运行智能体。',
   'Open a folder…': '打开文件夹…',
   'Open a pull request': '创建拉取请求',
-  'Open a terminal or start an agent in this workspace.': '在此工作区中打开终端或启动智能体。',
   'Open in {name}': '在 {name} 中打开',
   'Open pull request': '打开拉取请求',
   'Open the build': '打开构建',
@@ -1596,4 +1595,6 @@ export const CHINESE: Record<string, string> = {
   'Deleted on {remote} for everyone': '将在 {remote} 上为所有人删除',
   '{count} branches deleted': '已删除 {count} 个分支',
   'Delete the stale branches': '删除过时的分支',
+  'Open a terminal, start an agent or run the project in this workspace.':
+    '在此工作区中打开终端、启动智能体或运行项目。',
 };
