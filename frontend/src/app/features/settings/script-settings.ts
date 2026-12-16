@@ -19,42 +19,7 @@ const DEFAULT_INTERPRETERS = ['zsh', 'bash', 'pwsh', 'windows-powershell'];
   selector: 'app-script-settings',
   imports: [TranslatePipe, AssistantPanel, EmptyState, Icon, ScriptEditor],
   template: `
-    <div class="layout">
-      <nav [attr.aria-label]="'Scripts' | t">
-        @for (script of store.scripts(); track script.id) {
-          <button
-            type="button"
-            [attr.aria-current]="script.id === selected()?.id ? 'true' : null"
-            (click)="select(script.id)"
-          >
-            {{ script.name }}
-          </button>
-        }
-        <button type="button" class="new" (click)="create()">
-          <app-icon name="plus" [size]="12" /> {{ 'New script' | t }}
-        </button>
-      </nav>
-      @if (selected(); as script) {
-        <app-script-editor [script]="script" (deleted)="select('')">
-          <!-- One assistant per script: an answer never lands in another. -->
-          @for (id of [script.id]; track id) {
-            <app-assistant-panel
-              kind="script"
-              [current]="editor()?.currentContent() ?? script.content"
-              [interpreter]="interpreterName()"
-              [failedTerminalId]="failedTerminalId()"
-              (accepted)="editor()?.replaceContent($event)"
-            />
-          }
-        </app-script-editor>
-      } @else {
-        <app-empty-state
-          icon="terminal"
-          title="No script yet"
-          description="Save the commands you run often, such as starting a project, and run them in one keystroke."
-        />
-      }
-    </div>
+    <!-- An option of every script, above them rather than under the one open. -->
     <div class="card">
       <label class="row">
         <span class="row-text">
@@ -69,9 +34,57 @@ const DEFAULT_INTERPRETERS = ['zsh', 'bash', 'pwsh', 'windows-powershell'];
         />
       </label>
     </div>
+    @if (store.scripts().length === 0) {
+      <div class="card empty">
+        <app-empty-state
+          icon="terminal"
+          title="No script yet"
+          description="Save the commands you run often, such as starting a project, and run them in one keystroke."
+        >
+          <button type="button" class="button primary small" (click)="create()">
+            <app-icon name="plus" [size]="12" />{{ 'New script' | t }}
+          </button>
+        </app-empty-state>
+      </div>
+    } @else {
+      <div class="layout">
+        <nav [attr.aria-label]="'Scripts' | t">
+          @for (script of store.scripts(); track script.id) {
+            <button
+              type="button"
+              [attr.aria-current]="script.id === selected()?.id ? 'true' : null"
+              (click)="select(script.id)"
+            >
+              {{ script.name }}
+            </button>
+          }
+          <button type="button" class="new" (click)="create()">
+            <app-icon name="plus" [size]="12" /> {{ 'New script' | t }}
+          </button>
+        </nav>
+        @if (selected(); as script) {
+          <app-script-editor [script]="script" (deleted)="select('')">
+            <!-- One assistant per script: an answer never lands in another. -->
+            @for (id of [script.id]; track id) {
+              <app-assistant-panel
+                kind="script"
+                [current]="editor()?.currentContent() ?? script.content"
+                [interpreter]="interpreterName()"
+                [failedTerminalId]="failedTerminalId()"
+                (accepted)="editor()?.replaceContent($event)"
+              />
+            }
+          </app-script-editor>
+        }
+      </div>
+    }
   `,
   styleUrls: ['./settings-section.css', './settings-card.css'],
   styles: `
+    /* Without a script, the invitation takes the place of the list and the editor. */
+    .card.empty {
+      padding: var(--space-6) 0;
+    }
     .layout {
       display: grid;
       grid-template-columns: 150px minmax(0, 1fr);
