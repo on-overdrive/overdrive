@@ -25,6 +25,8 @@
   [fullScreen]="fullScreen()"
   (fullScreenToggled)="layouts.toggleFullScreen(task().id, paneId())"
   (closed)="close()"
+  [view]="chatAvailable() && state().running ? (chatShown() ? 'chat' : 'terminal') : ''"
+  (viewToggled)="chat.setShowsTerminal(paneId(), chatShown())"
 />
 @if (runAddresses().length > 0) {
   <app-run-address-card [addresses]="runAddresses()" />
@@ -59,16 +61,6 @@
     >
       <app-context-usage chatComposerTool [taskId]="task().id" [paneId]="paneId()" />
     </app-chat-view>
-  }
-  @if (chatAvailable() && state().running) {
-    <button
-      type="button"
-      class="button small view-switch"
-      (click)="chat.setShowsTerminal(paneId(), chatShown())"
-    >
-      <app-icon [name]="chatShown() ? 'terminal' : 'comment'" [size]="12" />
-      {{ (chatShown() ? 'Terminal' : 'Chat') | t }}
-    </button>
   }
   @if (isAgent() && !state().running && task().worktreePath && !preparing()) {
     <app-agent-launcher-overlay

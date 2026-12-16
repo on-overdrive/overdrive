@@ -1863,4 +1863,6 @@ export const FRENCH: Record<string, string> = {
   'Try these settings before saving them': 'Essayer ces réglages avant de les enregistrer',
   'Connect to the host and run nothing': 'Se connecter à l’hôte sans rien exécuter',
   'Test all': 'Tout tester',
+  'Show the terminal of the agent': 'Afficher le terminal de l’agent',
+  'Show the chat': 'Afficher le chat',
 };

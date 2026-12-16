@@ -67,18 +67,3 @@
   inset: 0;
   z-index: 1;
 }
-
-.view-switch {
-  position: absolute;
-  top: var(--space-3);
-  right: var(--space-5);
-  z-index: 2;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  opacity: 0.85;
-}
-
-.view-switch:hover {
-  opacity: 1;
-}

@@ -27,6 +27,13 @@ describe('remainingPending', () => {
     ]);
   });
 
+  it('matches a shell command sent with a space after its "!", which the agent trims', () => {
+    const sent = [pending('p1', '! git status')];
+    expect(remainingPending(sent, [message('m1', 'user', '!git status')], new Set(), 'r2')).toEqual(
+      [],
+    );
+  });
+
   it('ignores the answers of the agent', () => {
     const sent = [pending('p1', 'hello')];
     expect(remainingPending(sent, [message('a1', 'assistant', 'hello')], new Set(), 'r2')).toEqual(

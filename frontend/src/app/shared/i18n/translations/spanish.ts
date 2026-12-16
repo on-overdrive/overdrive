@@ -1742,4 +1742,6 @@ export const SPANISH: Record<string, string> = {
   'Try these settings before saving them': 'Probar estos ajustes antes de guardarlos',
   'Connect to the host and run nothing': 'Conectarse al host sin ejecutar nada',
   'Test all': 'Probar todas',
+  'Show the terminal of the agent': 'Mostrar el terminal del agente',
+  'Show the chat': 'Mostrar el chat',
 };

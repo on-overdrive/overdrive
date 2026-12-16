@@ -29,6 +29,17 @@ const ROLE_LABELS: Record<string, string> = {
       <span class="detail">{{ detail() }}</span>
     }
     <span class="spacer"></span>
+    @if (view()) {
+      <button
+        type="button"
+        class="view-switch"
+        [title]="(view() === 'chat' ? 'Show the terminal of the agent' : 'Show the chat') | t"
+        (click)="viewToggled.emit()"
+      >
+        <app-icon [name]="view() === 'chat' ? 'terminal' : 'comment'" [size]="12" />
+        {{ (view() === 'chat' ? 'Terminal' : 'Chat') | t }}
+      </button>
+    }
     @if (promptCache(); as cache) {
       <app-prompt-cache-badge
         [expiresAt]="cache.expiresAt"
@@ -118,6 +129,23 @@ const ROLE_LABELS: Record<string, string> = {
     .spacer {
       flex: 1;
     }
+    .view-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      height: 22px;
+      padding: 0 var(--space-3);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      background: none;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+    }
+    .view-switch:hover {
+      border-color: var(--color-border-strong);
+      color: var(--color-text-strong);
+    }
   `,
 })
 export class PaneHeader {
@@ -138,6 +166,9 @@ export class PaneHeader {
   /** The warm prompt cache of the agent of the pane, if any. */
   readonly promptCache = input<AgentCache | undefined>(undefined);
   readonly now = input(0);
+  /** The view of an agent pane that has a chat: the one on screen; empty for none. */
+  readonly view = input<'' | 'chat' | 'terminal'>('');
+  readonly viewToggled = output<void>();
   readonly splitRight = output<void>();
   readonly splitDown = output<void>();
   readonly closed = output<void>();

@@ -1673,4 +1673,6 @@ export const CHINESE: Record<string, string> = {
   'Try these settings before saving them': '保存前先试用这些设置',
   'Connect to the host and run nothing': '连接到主机但不运行任何命令',
   'Test all': '全部测试',
+  'Show the terminal of the agent': '显示智能体的终端',
+  'Show the chat': '显示聊天',
 };

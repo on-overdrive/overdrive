@@ -46,6 +46,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A shell command sent from the chat with a space after its "!" stayed on
+  Sending… for good.
+- The switch between the chat and the terminal of an agent covered the first
+  message: it sits in the header of the pane now.
 - A workspace with no terminal and no agent can run the project: its empty
   state has a Run the project button.
 - A message sent from the chat in a folder new to Claude Code answered "No,

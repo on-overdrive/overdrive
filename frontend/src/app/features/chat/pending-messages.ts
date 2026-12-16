@@ -24,9 +24,12 @@ const SENT_ROLES = new Set(['user', 'queued', 'notice']);
 /** How much of the beginning of a message identifies it in the transcript. */
 const IDENTIFYING_LENGTH = 60;
 
-/** Collapses the spaces of a text, as the transcript may keep them otherwise. */
+/**
+ * Collapses the spaces of a text, as the transcript may keep them otherwise:
+ * a shell command keeps none after its "!", as the agent trims it.
+ */
 function normalized(text: string): string {
-  return text.replace(/\s+/g, ' ').trim();
+  return text.replace(/\s+/g, ' ').trim().replace(/^! /, '!');
 }
 
 /** The marks an agent leaves in the text where it attached an image. */

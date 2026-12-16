@@ -1703,4 +1703,6 @@ export const ARABIC: Record<string, string> = {
   'Try these settings before saving them': 'جرّب هذه الإعدادات قبل حفظها',
   'Connect to the host and run nothing': 'الاتصال بالمضيف دون تشغيل أي شيء',
   'Test all': 'اختبار الكل',
+  'Show the terminal of the agent': 'عرض طرفية الوكيل',
+  'Show the chat': 'عرض المحادثة',
 };
