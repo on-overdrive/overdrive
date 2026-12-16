@@ -86,6 +86,11 @@ export const SETTINGS_INDEX: Partial<Record<SettingsSection, IndexedSetting[]>> 
       label: 'Start an agent from the branch of a project',
       hint: 'Clicking the branch in the sidebar opens an agent when none runs there, instead of a terminal.',
     },
+    { label: 'Versions' },
+    {
+      label: 'Check now',
+      hint: 'Read at launch and every six hours, from what each agent notes of its releases.',
+    },
     { label: 'Mode' },
     { label: 'Model' },
     { label: 'More flags' },

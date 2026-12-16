@@ -1597,4 +1597,11 @@ export const CHINESE: Record<string, string> = {
   'Delete the stale branches': '删除过时的分支',
   'Open a terminal, start an agent or run the project in this workspace.':
     '在此工作区中打开终端、启动智能体或运行项目。',
+  '{agent} {version} is available': '{agent} {version} 可用',
+  'Update {agent}': '更新 {agent}',
+  Versions: '版本',
+  'Latest version unknown': '最新版本未知',
+  'Read at launch and every six hours, from what each agent notes of its releases.':
+    '在启动时和每六小时读取，依据各智能体记录的版本信息。',
+  Update: '更新',
 };

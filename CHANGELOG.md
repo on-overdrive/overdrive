@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Overdrive tells when Claude Code or Codex has a new version, from what each
+  one notes of its releases, and updates it in the scripts panel on request.
+  Settings → Agents shows the version of each agent; OpenCode shows its version
+  only.
+
 ### Fixed
 
 - A workspace with no terminal and no agent can run the project: its empty

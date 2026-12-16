@@ -8,9 +8,11 @@ export {
 
 export type {
     Available,
+    CLIUpdate,
     Catalog,
     ConfigurationFile,
     Flag,
     Mode,
-    Options
+    Options,
+    UpdateTerminals
 } from "./models.js";

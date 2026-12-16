@@ -1781,4 +1781,11 @@ export const FRENCH: Record<string, string> = {
   'Delete the stale branches': 'Supprimer les branches périmées',
   'Open a terminal, start an agent or run the project in this workspace.':
     'Ouvrez un terminal, lancez un agent ou lancez le projet dans ce workspace.',
+  '{agent} {version} is available': '{agent} {version} est disponible',
+  'Update {agent}': 'Mettre à jour {agent}',
+  Versions: 'Versions',
+  'Latest version unknown': 'Dernière version inconnue',
+  'Read at launch and every six hours, from what each agent notes of its releases.':
+    'Lues au lancement et toutes les six heures, d’après ce que chaque agent note de ses versions.',
+  Update: 'Mettre à jour',
 };

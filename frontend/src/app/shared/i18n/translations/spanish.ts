@@ -1660,4 +1660,11 @@ export const SPANISH: Record<string, string> = {
   'Delete the stale branches': 'Eliminar las ramas obsoletas',
   'Open a terminal, start an agent or run the project in this workspace.':
     'Abre una terminal, inicia un agente o ejecuta el proyecto en este espacio de trabajo.',
+  '{agent} {version} is available': '{agent} {version} está disponible',
+  'Update {agent}': 'Actualizar {agent}',
+  Versions: 'Versiones',
+  'Latest version unknown': 'Última versión desconocida',
+  'Read at launch and every six hours, from what each agent notes of its releases.':
+    'Se leen al iniciar y cada seis horas, según lo que cada agente anota de sus versiones.',
+  Update: 'Actualizar',
 };

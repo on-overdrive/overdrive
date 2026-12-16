@@ -20,6 +20,15 @@ import * as domain$0 from "../../domain/models.js";
 import * as $models from "./models.js";
 
 /**
+ * CLIUpdates reads, for each installed agent whose updates are known, its
+ * version and the latest one. An agent whose version cannot be read is
+ * left out.
+ */
+export function CLIUpdates(): $CancellablePromise<$models.CLIUpdate[] | null> {
+    return $Call.ByID(2459145260);
+}
+
+/**
  * Catalogs returns what can be chosen for each agent that has options.
  */
 export function Catalogs(): $CancellablePromise<{ [_ in string]?: $models.Catalog } | null> {
@@ -117,4 +126,19 @@ export function SetStartAgentOnBranch(enabled: boolean): $CancellablePromise<voi
  */
 export function StartAgentOnBranch(): $CancellablePromise<boolean> {
     return $Call.ByID(2313161124);
+}
+
+/**
+ * UpdateCLI runs the update command of an agent in a new terminal, whose
+ * output the user follows.
+ */
+export function UpdateCLI(identifier: string, terminalID: string): $CancellablePromise<void> {
+    return $Call.ByID(360303569, identifier, terminalID);
+}
+
+/**
+ * UseUpdateTerminals gives the service the terminals updates run in.
+ */
+export function UseUpdateTerminals(terminals: $models.UpdateTerminals): $CancellablePromise<void> {
+    return $Call.ByID(778454127, terminals);
 }

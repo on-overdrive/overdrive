@@ -1624,4 +1624,11 @@ export const ARABIC: Record<string, string> = {
   'Delete the stale branches': 'حذف الفروع القديمة',
   'Open a terminal, start an agent or run the project in this workspace.':
     'افتح طرفية أو ابدأ وكيلًا أو شغّل المشروع في مساحة العمل هذه.',
+  '{agent} {version} is available': '{agent} {version} متاح',
+  'Update {agent}': 'تحديث {agent}',
+  Versions: 'الإصدارات',
+  'Latest version unknown': 'آخر إصدار غير معروف',
+  'Read at launch and every six hours, from what each agent notes of its releases.':
+    'تُقرأ عند التشغيل وكل ست ساعات، مما يسجله كل وكيل عن إصداراته.',
+  Update: 'تحديث',
 };

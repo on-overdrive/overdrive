@@ -57,6 +57,7 @@ import { StaleWorktreesDialog } from '@features/stale-worktrees/stale-worktrees-
 import { StaleWorktreesStore } from '@features/stale-worktrees/stale-worktrees-store';
 import { StaleBranchesDialog } from '@features/stale-branches/stale-branches-dialog';
 import { StaleBranchesStore } from '@features/stale-branches/stale-branches-store';
+import { AgentUpdatesStore } from '@features/agent-updates/agent-updates-store';
 
 /** The window: bars, sidebar, task area, side panel and overlays. */
 @Component({
@@ -136,6 +137,8 @@ export class WorkspaceShell {
     inject(NotificationSounds);
     // Fetches the remotes every few minutes from launch.
     inject(FetchStore);
+    // Reads the versions of the agents from launch, and announces their updates.
+    inject(AgentUpdatesStore);
     this.updates.start();
     inject(WorkspaceCommands).register();
     void this.onboarding.start();

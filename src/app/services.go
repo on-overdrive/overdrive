@@ -166,6 +166,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 	settingsRepository := settings.NewRepository(connection)
 	agentRegistry := agents.NewRegistry(claudecode.New(), codex.New(), opencode.New(), pi.New(), kimi.New())
 	agentsService := agents.NewService(agentRegistry, settingsRepository, newCustomProvider)
+	agentsService.UseUpdateTerminals(updateTerminals{manager: terminalManager})
 
 	usageTracker := usage.NewTracker(bus, settingsRepository, claudecode.ProjectsDirectory())
 
