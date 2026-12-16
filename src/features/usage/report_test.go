@@ -231,6 +231,34 @@ func TestReportLearnsFromTheRecentHistoryOnly(t *testing.T) {
 	}
 }
 
+func TestReportLeavesOutTheShareOfTheWindowThatJustEnded(t *testing.T) {
+	startsAt := time.Date(2026, 12, 16, 23, 0, 0, 0, time.UTC)
+	now := startsAt.Add(12 * time.Minute)
+	resetsAt := startsAt.Add(5 * time.Hour)
+	tracker := NewTracker(discardingPublisher{}, nil, "")
+	tracker.now = func() time.Time { return now }
+	tracker.account = Account{FiveHour: &domain.UsageWindow{UsedPercentage: 2, ResetsAt: resetsAt}}
+	// The window before ended full, and a session said so again a second
+	// after the reset; ten points an hour since.
+	for minute := 0; minute <= 300; minute += 5 {
+		tracker.history = append(tracker.history, Sample{At: startsAt.Add(time.Duration(minute-300)*time.Minute + time.Second), FiveHour: float64(minute) / 3, FiveHourResetsAt: startsAt})
+	}
+	for minute := 1; minute <= 12; minute++ {
+		tracker.history = append(tracker.history, Sample{At: startsAt.Add(time.Duration(minute) * time.Minute), FiveHour: float64(minute) / 6, FiveHourResetsAt: resetsAt})
+	}
+	report, err := tracker.Report(WindowFiveHour)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if first := report.Points[0]; first.Percentage > 1 {
+		t.Fatalf("the window starts at %v%%, the share of the one before", first.Percentage)
+	}
+	// The window before went at twenty points an hour.
+	if report.Projection == nil || report.Projection.RatePerHour > 20 {
+		t.Fatalf("projection = %+v, want at most 20 points an hour", report.Projection)
+	}
+}
+
 func TestCostOfPricesTheCacheByItsLifetime(t *testing.T) {
 	usage := Tokens{Input: 1_000_000, Output: 1_000_000, CacheCreation: 2_000_000, CacheRead: 1_000_000}
 	cases := []struct {

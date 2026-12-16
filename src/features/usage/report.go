@@ -79,6 +79,11 @@ func (tracker *Tracker) Report(window string) (WindowReport, error) {
 		if window == WindowSevenDay {
 			percentage, resetsAt = sample.SevenDay, sample.SevenDayResetsAt
 		}
+		// Until the first report of a new window, the sessions still tell the
+		// share of the one that ended: it was not used in the new one.
+		if !resetsAt.IsZero() && !sample.At.Before(resetsAt) {
+			continue
+		}
 		// Before freshest, a late session recorded what it last read.
 		if resetsAt.IsZero() && !latestResetsAt.IsZero() {
 			continue

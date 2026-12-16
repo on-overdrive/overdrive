@@ -29,6 +29,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Right after a limit of the Claude plan resets, its forecast no longer counts
+  the share of the window that just ended as used in the new one.
 - The subagents running in the background show in the chat, even after the turn
   of their agent.
 - An agent of Claude Code stopped by a usage limit, or by another error of the
