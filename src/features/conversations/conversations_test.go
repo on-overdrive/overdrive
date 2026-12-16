@@ -327,3 +327,22 @@ func TestReadClaudeCodeShowsTaskNotificationsAsNotices(t *testing.T) {
 		t.Fatalf("messages = %+v", messages)
 	}
 }
+
+func TestTakeBackQueuedMovesTheQueueToThePromptAndErasesIt(t *testing.T) {
+	terminalID := domain.AgentTerminalID("task")
+	claude := fakeSessions{terminalID: {ProviderIdentifier: "claude-code"}}
+
+	terminal := &recordingTerminal{}
+	service := NewService(claude, fakeTranscripts{}, terminal, fakeWorktrees{}, nil)
+	if err := service.TakeBackQueued("task", terminalID, "été\nok"); err != nil {
+		t.Fatal(err)
+	}
+	if len(terminal.writes) != 2 || terminal.writes[0] != "\x1b[A" || terminal.writes[1] != strings.Repeat("\x7f", 6+2+8) {
+		t.Fatalf("writes = %q", terminal.writes)
+	}
+
+	other := NewService(fakeSessions{terminalID: {ProviderIdentifier: "codex"}}, fakeTranscripts{}, &recordingTerminal{}, fakeWorktrees{}, nil)
+	if other.TakeBackQueued("task", terminalID, "été") == nil {
+		t.Fatal("another agent gave back its queue")
+	}
+}

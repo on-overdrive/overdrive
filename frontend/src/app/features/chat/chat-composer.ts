@@ -451,6 +451,10 @@ export class ChatComposer {
   readonly placeholder = input('Message the agent, tag @files, or use /commands');
   /** Whether the agent works and can take a message before its turn ends. */
   readonly hurriable = input(false);
+  /** Whether messages wait in the agent's queue, that the up arrow takes back. */
+  readonly queueEditable = input(false);
+  /** The up arrow in an empty field asks for the queued messages, to edit them. */
+  readonly queueEdited = output();
   readonly sent = output<string>();
   /** A message to take now, with those that wait; empty for those alone. */
   readonly sentNow = output<string>();
@@ -672,6 +676,19 @@ export class ChatComposer {
           this.closeSuggestions();
           return;
       }
+    }
+    if (
+      event.key === 'ArrowUp' &&
+      this.queueEditable() &&
+      field.value.trim() === '' &&
+      !event.shiftKey &&
+      !event.altKey &&
+      !event.metaKey &&
+      !event.ctrlKey
+    ) {
+      event.preventDefault();
+      this.queueEdited.emit();
+      return;
     }
     if (event.key === 'Enter' && !event.shiftKey) {
       event.preventDefault();

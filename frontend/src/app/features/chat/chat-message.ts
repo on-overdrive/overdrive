@@ -1,5 +1,6 @@
-import { Component, computed, input, output, signal } from '@angular/core';
+import { Component, computed, inject, input, output, signal } from '@angular/core';
 import type { Message } from '@backend/features/conversations';
+import { I18nStore } from '@shared/i18n/i18n-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { ChatImage } from './chat-image';
 import { ChatToolCall } from './chat-tool-call';
@@ -10,6 +11,7 @@ import { SEND_NOW_LABEL } from './send-now-shortcut';
 /** A message of the chat: the user's bubble, the agent's answer or a notice. */
 @Component({
   selector: 'app-chat-message',
+  host: { '[attr.data-role]': 'message().role' },
   imports: [TranslatePipe, ChatImage, ChatToolCall, MarkdownText],
   template: `
     @switch (message().role) {
@@ -46,6 +48,11 @@ import { SEND_NOW_LABEL } from './send-now-shortcut';
           @if (hurriable()) {
             <button type="button" class="send-now" (click)="hurried.emit()">
               {{ 'Send now' | t }}<kbd>{{ sendNowKeys }}</kbd>
+            </button>
+          }
+          @if (editable()) {
+            <button type="button" class="send-now" (click)="edited.emit()">
+              {{ 'Edit' | t }}<kbd>↑</kbd>
             </button>
           }
         </span>
@@ -97,11 +104,37 @@ import { SEND_NOW_LABEL } from './send-now-shortcut';
         </div>
       }
     }
+    @if (sentAt(); as sentAt) {
+      <time class="sent-at" [attr.datetime]="message().time">{{ sentAt }}</time>
+    }
   `,
   styles: `
     :host {
+      position: relative;
       display: flex;
       flex-direction: column;
+    }
+    /* The date shows on hover, in the gap below the message, on its side. */
+    .sent-at {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      padding-top: 2px;
+      color: var(--color-text-subtle);
+      font-size: var(--text-xs);
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 120ms ease;
+    }
+    :host(:hover) .sent-at {
+      opacity: 1;
+    }
+    :host([data-role='user']) .sent-at,
+    :host([data-role='queued']) .sent-at,
+    :host([data-role='sending']) .sent-at {
+      right: 0;
+      left: auto;
     }
     /* The window turns selection off; the messages are there to be copied. */
     .bubble,
@@ -236,7 +269,16 @@ export class ChatMessage {
   readonly hurriable = input(false);
   /** Asks the agent to take the queued messages now. */
   readonly hurried = output();
+  /** Whether the queued messages can come back to the field, to be edited. */
+  readonly editable = input(false);
+  /** Takes the queued messages back to the field. */
+  readonly edited = output();
   protected readonly sendNowKeys = SEND_NOW_LABEL;
+  private readonly i18n = inject(I18nStore);
+  /** When the message was sent, as the language of the interface writes it. */
+  protected readonly sentAt = computed(() =>
+    sentAtLabel(this.message().time, this.i18n.language()),
+  );
   protected readonly thinkingOpen = signal<ReadonlySet<number>>(new Set());
   protected readonly text = computed(() =>
     (this.message().parts ?? [])
@@ -262,4 +304,15 @@ export class ChatMessage {
     }
     this.thinkingOpen.set(open);
   }
+}
+
+/** A date and an hour, such as "16 Dec 2026, 14:32"; empty for an unknown date. */
+export function sentAtLabel(time: string | undefined, language: string): string {
+  const date = time ? new Date(time) : undefined;
+  if (!date || Number.isNaN(date.getTime()) || date.getTime() <= 0) {
+    return '';
+  }
+  return new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeStyle: 'short' }).format(
+    date,
+  );
 }

@@ -123,7 +123,9 @@ function compactionEnded(previous: readonly Message[], messages: readonly Messag
           [terminalId]="terminalId()"
           [simple]="simple()"
           [hurriable]="hurriable()"
+          [editable]="queueEditable()"
           (hurried)="sendNow('')"
+          (edited)="takeBackQueued()"
         />
       } @empty {
         <p class="note empty">
@@ -198,6 +200,7 @@ function compactionEnded(previous: readonly Message[], messages: readonly Messag
       [disabled]="!running() && !resume()"
       [held]="resuming()"
       [hurriable]="hurriable()"
+      [queueEditable]="queueEditable()"
       [placeholder]="
         running() || resume()
           ? 'Message the agent, tag @files, or use /commands'
@@ -205,6 +208,7 @@ function compactionEnded(previous: readonly Message[], messages: readonly Messag
       "
       (sent)="send($event)"
       (sentNow)="sendNow($event)"
+      (queueEdited)="takeBackQueued()"
       (stopped)="interrupt()"
       (terminalNeeded)="terminalRequested.emit()"
     >
@@ -407,6 +411,14 @@ export class ChatView {
   );
   protected readonly waiting = computed(
     () => this.running() && this.status() === TaskStatus.TaskStatusWaitingForInput,
+  );
+  /** The messages that wait in the queue of the agent, not sent to it yet. */
+  private readonly queued = computed(() =>
+    this.messages().filter((message) => message.role === ROLE_QUEUED),
+  );
+  /** Whether the queued messages can come back to the field, to be edited. */
+  protected readonly queueEditable = computed(
+    () => this.running() && this.provider() === SEND_NOW_PROVIDER && this.queued().length > 0,
   );
   /**
    * Whether the agent waits on something only its terminal shows, such as a
@@ -691,6 +703,28 @@ export class ChatView {
     }
   }
 
+  /**
+   * Takes the queued messages back from the agent to the field, where they
+   * are edited and sent again, as the up arrow does in Claude Code.
+   */
+  protected async takeBackQueued(): Promise<void> {
+    const queued = this.queued();
+    if (!this.queueEditable()) {
+      return;
+    }
+    const text = queued.map(queuedText).join('\n');
+    try {
+      await ConversationsService.TakeBackQueued(this.taskId(), this.terminalId(), text);
+    } catch (error) {
+      this.toasts.showFailure(error);
+      return;
+    }
+    const taken = new Set(queued);
+    this.messages.update((messages) => messages.filter((message) => !taken.has(message)));
+    this.composer().restore(text);
+    this.schedule(0);
+  }
+
   /** Types the message into the agent, or starts a stopped agent again with it. */
   private async deliver(terminalId: string, text: string, now: boolean): Promise<void> {
     const resume = this.resume();
@@ -846,4 +880,15 @@ export class ChatView {
       list.scrollTop = list.scrollHeight;
     });
   }
+}
+
+/** The role the transcript gives the messages that wait in the agent's queue. */
+const ROLE_QUEUED = 'queued';
+
+/** The words of a queued message, as typed. */
+function queuedText(message: Message): string {
+  return (message.parts ?? [])
+    .filter((part) => part.kind !== 'image')
+    .map((part) => part.text)
+    .join('\n');
 }

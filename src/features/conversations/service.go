@@ -8,6 +8,7 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode/utf8"
 
 	"github.com/overdrive-app/overdrive/src/domain"
 	"github.com/overdrive-app/overdrive/src/shared/failures"
@@ -30,6 +31,9 @@ const (
 	// sendNowKeys are Control+X Control+S, with which Claude Code takes what
 	// waits in its queue at once, since its version 2.1.275.
 	sendNowKeys = "\x18\x13"
+	// backspaceKey erases a character of the prompt of the agent; on an
+	// empty prompt it does nothing.
+	backspaceKey = "\x7f"
 )
 
 // sendNowProvider is the agent that can take its queue before its turn ends.
@@ -227,6 +231,34 @@ func (service *Service) SendNow(taskID string, terminalID string, text string) e
 		time.Sleep(submitDelay)
 	}
 	return service.terminals.Write(terminalID, sendNowKeys)
+}
+
+// TakeBackQueued takes back the messages that wait in the queue of the agent
+// of a terminal, to edit them before they are sent: the up arrow moves them
+// to the prompt of Claude Code, which is then erased, as the chat holds them
+// now. text is what waits, so that the erasing stops with it.
+func (service *Service) TakeBackQueued(taskID string, terminalID string, text string) error {
+	if !domain.IsAgentTerminal(taskID, terminalID) {
+		return failures.New(failures.KindInvalidInput, "this terminal runs no agent")
+	}
+	session, found, err := service.sessions.LatestSession(taskID, terminalID)
+	if err != nil {
+		return err
+	}
+	if !found || session.ProviderIdentifier != sendNowProvider {
+		return failures.New(failures.KindInvalidInput, "this agent cannot give back its queue")
+	}
+	if strings.TrimSpace(text) == "" {
+		return nil
+	}
+	if err := service.terminals.Write(terminalID, upKey); err != nil {
+		return err
+	}
+	time.Sleep(submitDelay)
+	// The agent joins the messages with line breaks: a few more keys erase
+	// them too, and more do nothing on an empty prompt.
+	count := utf8.RuneCountInString(text) + 2*strings.Count(text, "\n") + 8
+	return service.terminals.Write(terminalID, strings.Repeat(backspaceKey, count))
 }
 
 // imageReaders find an image in the transcripts that keep them.

@@ -174,3 +174,13 @@ export function SendNow(taskID: string, terminalID: string, text: string): $Canc
 export function Supported(providerIdentifier: string): $CancellablePromise<boolean> {
     return $Call.ByID(1597873154, providerIdentifier);
 }
+
+/**
+ * TakeBackQueued takes back the messages that wait in the queue of the agent
+ * of a terminal, to edit them before they are sent: the up arrow moves them
+ * to the prompt of Claude Code, which is then erased, as the chat holds them
+ * now. text is what waits, so that the erasing stops with it.
+ */
+export function TakeBackQueued(taskID: string, terminalID: string, text: string): $CancellablePromise<void> {
+    return $Call.ByID(2480328441, taskID, terminalID, text);
+}

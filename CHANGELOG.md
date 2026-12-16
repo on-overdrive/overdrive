@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Hovering a message of the chat shows the date and time it was sent.
+- The up arrow in an empty chat field takes back the messages queued for
+  Claude Code, to edit them before they are sent, as in its terminal; an Edit
+  button under them does the same.
 - A notification warns when Claude Code uses its tokens fast enough to reach
   the 5-hour or weekly limit before the reset, and names the conversations
   responsible with their share. Settings → Notifications chooses the limits
