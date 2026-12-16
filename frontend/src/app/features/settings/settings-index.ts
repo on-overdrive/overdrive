@@ -59,6 +59,9 @@ export const SETTINGS_INDEX: Partial<Record<SettingsSection, IndexedSetting[]>> 
   appearance: [
     { label: 'Font size', hint: 'For the interface and the terminals.' },
     { label: 'Themes' },
+    { label: 'Fonts' },
+    { label: 'Interface font', hint: 'Used for the text of the interface.' },
+    { label: 'Monospace font', hint: 'Used for code and in the terminals.' },
     { label: 'Task cards' },
     ...TASK_CARD_ITEMS.map(({ label, hint }) => ({ label, hint })),
   ],

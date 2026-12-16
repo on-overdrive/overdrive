@@ -49,7 +49,7 @@ export class TerminalSession {
     this.terminal = new Terminal({
       allowProposedApi: true,
       cursorBlink: true,
-      fontFamily: getComputedStyle(document.documentElement).getPropertyValue('--font-mono'),
+      fontFamily: monospaceFont(),
       fontSize,
       macOptionIsMeta: true,
       scrollback: SCROLLBACK_LINES,
@@ -157,6 +157,12 @@ export class TerminalSession {
     }
   }
 
+  /** Follows the monospace font of the settings; the cells change size with it. */
+  refreshFont(): void {
+    this.terminal.options.fontFamily = monospaceFont();
+    this.fit();
+  }
+
   dispose(): void {
     clearTimeout(this.resizeTimer);
     this.sequencer.dispose();
@@ -245,4 +251,9 @@ export class TerminalSession {
       void TerminalService.Resize(this.terminalId, dimensions.cols, dimensions.rows);
     }
   }
+}
+
+/** The monospace token on the body, where the font chosen in the settings overrides it. */
+function monospaceFont(): string {
+  return getComputedStyle(document.body).getPropertyValue('--font-mono');
 }
