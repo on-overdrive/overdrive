@@ -1575,6 +1575,7 @@ export const ARABIC: Record<string, string> = {
   'Close without saving?': 'الإغلاق دون حفظ؟',
   'Your changes to this file will be lost.': 'ستفقد تغييراتك على هذا الملف.',
   Search: 'بحث',
+  'Find a file by its name': 'البحث عن ملف باسمه',
   'Search in the workspace': 'البحث في مساحة العمل',
   'Match case': 'مطابقة حالة الأحرف',
   'Use a regular expression': 'استخدام تعبير نمطي',

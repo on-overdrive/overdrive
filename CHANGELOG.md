@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Ctrl+Shift+N finds a file of the workspace by its name, in a Files tab of the
+  command palette, and opens it in the editor of Overdrive. New worktree moves
+  to Ctrl+Alt+N.
+
 ### Fixed
 
 - A message sent from the chat in a folder new to Claude Code answered "No,
