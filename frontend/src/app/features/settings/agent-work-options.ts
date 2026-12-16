@@ -84,6 +84,10 @@ export function withChoice(
       align-items: center;
       gap: var(--space-5);
     }
+    /* The menu has a width of its own, wider than its column. */
+    .kind app-select-menu {
+      width: 100%;
+    }
     @media (max-width: 640px) {
       .kind {
         grid-template-columns: minmax(0, 1fr);
