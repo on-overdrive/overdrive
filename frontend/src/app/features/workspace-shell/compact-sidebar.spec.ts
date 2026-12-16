@@ -5,6 +5,7 @@ import { TaskStatus } from '@backend/domain';
 import { BotsStore } from '@core/workspace/bots-store';
 import { BranchGroupsStore } from '@core/workspace/branch-groups-store';
 import { SelectionStore, type SidebarView } from '@core/workspace/selection-store';
+import { TasksStore } from '@core/workspace/tasks-store';
 import { BranchOpener } from '@features/projects/branch-opener';
 import { ProjectFilterStore } from '@features/projects/project-filter-store';
 import { WorkspaceActions } from '@features/projects/workspace-actions';
@@ -43,6 +44,7 @@ describe('CompactSidebar', () => {
             statusOf: () => TaskStatus.TaskStatusIdle,
           },
         },
+        { provide: TasksStore, useValue: { tasks: () => [], mainOf: () => undefined } },
         { provide: WorkspaceActions, useValue: {} },
         { provide: BranchOpener, useValue: {} },
       ],
