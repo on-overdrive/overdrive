@@ -26,6 +26,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- An agent of Claude Code stopped by a usage limit, or by another error of the
+  API, no longer shows as working: its turn shows as failed.
 - The chart of the Claude plan usage no longer writes "now" over the time of
   the reset when it is close, and keeps its tooltip inside the popover.
 - The collapsed sidebar lists the branches or the bots when that view is

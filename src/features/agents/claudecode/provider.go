@@ -199,8 +199,11 @@ func hookSettings(hookExecutable string, mcpServers []agents.MCPServer) string {
 				matcherFor(agents.HookEventToolStarted)[0],
 				{Matcher: "AskUserQuestion", Hooks: []hookCommand{answerHook(hookExecutable, agents.HookEventQuestion)}},
 			},
-			"Notification":  matcherFor(agents.HookEventNeedsInput),
-			"Stop":          matcherFor(agents.HookEventTurnCompleted),
+			"Notification": matcherFor(agents.HookEventNeedsInput),
+			"Stop":         matcherFor(agents.HookEventTurnCompleted),
+			// Claude Code reports it instead of Stop when an error of the API,
+			// such as a usage limit reached, ends the turn.
+			"StopFailure":   matcherFor(agents.HookEventTurnFailed),
 			"SubagentStart": matcherFor(agents.HookEventSubagentStarted),
 			"SubagentStop":  matcherFor(agents.HookEventSubagentFinished),
 			// Once a question is answered, the agent works again.

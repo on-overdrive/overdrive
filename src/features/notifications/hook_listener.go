@@ -40,6 +40,7 @@ const (
 	hookEventToolFinished     = "toolFinished"
 	hookEventNeedsInput       = "needsInput"
 	hookEventTurnCompleted    = "turnCompleted"
+	hookEventTurnFailed       = "turnFailed"
 	hookEventSessionStarted   = "sessionStarted"
 	hookEventSubagentStarted  = "subagentStarted"
 	hookEventSubagentFinished = "subagentFinished"

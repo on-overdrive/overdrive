@@ -26,9 +26,12 @@ const (
 	HookEventPromptSubmitted = "promptSubmitted"
 	HookEventToolStarted     = "toolStarted"
 	// HookEventToolFinished reports that the user answered a question.
-	HookEventToolFinished   = "toolFinished"
-	HookEventNeedsInput     = "needsInput"
-	HookEventTurnCompleted  = "turnCompleted"
+	HookEventToolFinished  = "toolFinished"
+	HookEventNeedsInput    = "needsInput"
+	HookEventTurnCompleted = "turnCompleted"
+	// HookEventTurnFailed reports a turn an error ended, such as a usage
+	// limit reached.
+	HookEventTurnFailed     = "turnFailed"
 	HookEventSessionStarted = "sessionStarted"
 	// HookEventSubagentStarted and HookEventSubagentFinished report a
 	// subagent of the agent starting and ending.

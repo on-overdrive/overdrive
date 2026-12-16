@@ -29,7 +29,7 @@ func (orchestrator *Orchestrator) SetAgentStatus(taskID string, agentID string, 
 		}
 		orchestrator.agentStatusSince[taskID][agentID] = time.Now()
 	}
-	if agent, running := orchestrator.runningAgents[agentID]; running && status == domain.TaskStatusCompleted {
+	if agent, running := orchestrator.runningAgents[agentID]; running && (status == domain.TaskStatusCompleted || status == domain.TaskStatusFailed) {
 		agent.unattended = false
 		orchestrator.runningAgents[agentID] = agent
 	}

@@ -24,6 +24,8 @@ func TestStatusOfHook(t *testing.T) {
 		{"ends with a question", hookEventTurnCompleted, `{"last_assistant_message":"Done.\n\n**Shall I push?**\n"}`, domain.TaskStatusWaitingForInput, true},
 		{"question earlier", hookEventTurnCompleted, `{"last_assistant_message":"Why? Because."}`, domain.TaskStatusCompleted, true},
 		{"codex question", hookEventTurnCompleted, `{"last-assistant-message":"Which one?"}`, domain.TaskStatusWaitingForInput, true},
+		{"usage limit reached", hookEventTurnFailed, `{"error":"rate_limit","last_assistant_message":"You've hit your 5-hour limit"}`, domain.TaskStatusFailed, true},
+		{"a subagent failed", hookEventTurnFailed, `{"error":"rate_limit","agent_id":"one"}`, domain.TaskStatusFailed, false},
 		{"no payload", hookEventTurnCompleted, ``, domain.TaskStatusCompleted, true},
 	}
 	for _, testCase := range cases {

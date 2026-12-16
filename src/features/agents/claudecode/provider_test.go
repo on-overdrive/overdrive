@@ -42,6 +42,9 @@ func TestLaunchChoosesTheSessionAndDeclaresHooks(t *testing.T) {
 	if stopCommand != "'/Applications/over drive' hook turnCompleted" {
 		t.Fatalf("Stop hook = %q", stopCommand)
 	}
+	if failure := settings.Hooks["StopFailure"]; len(failure) != 1 || failure[0].Hooks[0].Command != "'/Applications/over drive' hook turnFailed" {
+		t.Fatalf("StopFailure hook = %+v", failure)
+	}
 	var statusLine struct {
 		StatusLine struct{ Type, Command string } `json:"statusLine"`
 	}

@@ -69,7 +69,7 @@ func (tracker *OpenRequestTracker) Observe(report HookReport) {
 			return
 		}
 		tracker.settle(report.AgentID, subagentID)
-	case hookEventToolFinished, hookEventTurnCompleted, hookEventSubagentFinished:
+	case hookEventToolFinished, hookEventTurnCompleted, hookEventTurnFailed, hookEventSubagentFinished:
 		tracker.settle(report.AgentID, subagentID)
 	case hookEventPromptSubmitted:
 		if strings.HasPrefix(strings.TrimSpace(details.Prompt), backgroundTaskNotice) {

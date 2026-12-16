@@ -53,6 +53,9 @@ func statusOfHook(event string, payload json.RawMessage) (domain.TaskStatus, boo
 			return domain.TaskStatusWaitingForInput, true
 		}
 		return domain.TaskStatusCompleted, true
+	case hookEventTurnFailed:
+		// The agent goes on when only one of its subagents failed.
+		return domain.TaskStatusFailed, subagentIdentifierOf(payload) == ""
 	default:
 		return "", false
 	}
