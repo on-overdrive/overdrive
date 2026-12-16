@@ -1631,4 +1631,16 @@ export const ARABIC: Record<string, string> = {
   'Read at launch and every six hours, from what each agent notes of its releases.':
     'تُقرأ عند التشغيل وكل ست ساعات، مما يسجله كل وكيل عن إصداراته.',
   Update: 'تحديث',
+  'Prepare the worktrees of {project}': 'تجهيز أشجار العمل لـ {project}',
+  'A hook runs in each new worktree before the agent starts: it copies the files git does not track, such as .env, and installs the dependencies.':
+    'يعمل الخطاف في كل شجرة عمل جديدة قبل بدء الوكيل: ينسخ الملفات التي لا يتتبعها git مثل ‎.env ويثبّت الاعتماديات.',
+  'The hook of all projects runs first.': 'يعمل خطاف كل المشاريع أولًا.',
+  'Copy the hook of': 'نسخ خطاف',
+  'Do not offer it again': 'عدم الاقتراح مجددًا',
+  'The worktrees of {project} will be prepared by this hook':
+    'سيجهّز هذا الخطاف أشجار العمل لـ {project}',
+  'Offer a hook when a project is added': 'اقتراح خطاف عند إضافة مشروع',
+  'Have the default agent write it, or copy the hook of another project.':
+    'يكتبه الوكيل الافتراضي، أو يُنسخ خطاف مشروع آخر.',
+  Copy: 'نسخ',
 };

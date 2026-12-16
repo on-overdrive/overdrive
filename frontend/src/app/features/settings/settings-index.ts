@@ -63,6 +63,12 @@ export const SETTINGS_INDEX: Partial<Record<SettingsSection, IndexedSetting[]>> 
     ...TASK_CARD_ITEMS.map(({ label, hint }) => ({ label, hint })),
   ],
   tokenUsage: [{ label: 'Activity' }],
+  worktreeHooks: [
+    {
+      label: 'Offer a hook when a project is added',
+      hint: 'Have the default agent write it, or copy the hook of another project.',
+    },
+  ],
   notifications: [
     { label: 'Notifications', hint: 'Turns them all on or off; choose them one by one below.' },
     { label: 'Notify me of' },

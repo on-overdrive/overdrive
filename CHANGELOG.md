@@ -13,6 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   one notes of its releases, and updates it in the scripts panel on request.
   Settings → Agents shows the version of each agent; OpenCode shows its version
   only.
+- After a project is added, Overdrive offers to prepare its worktrees: the
+  default agent writes the hook, or the hook of another project is copied. The
+  offer can be turned off in Settings → Worktree hooks.
 
 ### Fixed
 

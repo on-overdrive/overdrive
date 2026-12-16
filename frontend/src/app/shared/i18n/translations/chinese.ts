@@ -1604,4 +1604,15 @@ export const CHINESE: Record<string, string> = {
   'Read at launch and every six hours, from what each agent notes of its releases.':
     '在启动时和每六小时读取，依据各智能体记录的版本信息。',
   Update: '更新',
+  'Prepare the worktrees of {project}': '准备 {project} 的工作树',
+  'A hook runs in each new worktree before the agent starts: it copies the files git does not track, such as .env, and installs the dependencies.':
+    '钩子在智能体启动前于每个新工作树中运行：复制 git 未跟踪的文件（如 .env）并安装依赖。',
+  'The hook of all projects runs first.': '所有项目的钩子先运行。',
+  'Copy the hook of': '复制以下项目的钩子',
+  'Do not offer it again': '不再提示',
+  'The worktrees of {project} will be prepared by this hook': '{project} 的工作树将由此钩子准备',
+  'Offer a hook when a project is added': '添加项目时建议配置钩子',
+  'Have the default agent write it, or copy the hook of another project.':
+    '由默认智能体编写，或复制其他项目的钩子。',
+  Copy: '复制',
 };

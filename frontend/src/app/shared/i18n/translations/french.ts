@@ -1788,4 +1788,16 @@ export const FRENCH: Record<string, string> = {
   'Read at launch and every six hours, from what each agent notes of its releases.':
     'Lues au lancement et toutes les six heures, d’après ce que chaque agent note de ses versions.',
   Update: 'Mettre à jour',
+  'Prepare the worktrees of {project}': 'Préparer les worktrees de {project}',
+  'A hook runs in each new worktree before the agent starts: it copies the files git does not track, such as .env, and installs the dependencies.':
+    'Un hook s’exécute dans chaque nouveau worktree avant le démarrage de l’agent : il copie les fichiers que git ne suit pas, comme .env, et installe les dépendances.',
+  'The hook of all projects runs first.': 'Le hook de tous les projets s’exécute d’abord.',
+  'Copy the hook of': 'Copier le hook de',
+  'Do not offer it again': 'Ne plus le proposer',
+  'The worktrees of {project} will be prepared by this hook':
+    'Les worktrees de {project} seront préparés par ce hook',
+  'Offer a hook when a project is added': 'Proposer un hook à l’ajout d’un projet',
+  'Have the default agent write it, or copy the hook of another project.':
+    'L’agent par défaut l’écrit, ou le hook d’un autre projet est copié.',
+  Copy: 'Copier',
 };

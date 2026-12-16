@@ -1667,4 +1667,16 @@ export const SPANISH: Record<string, string> = {
   'Read at launch and every six hours, from what each agent notes of its releases.':
     'Se leen al iniciar y cada seis horas, según lo que cada agente anota de sus versiones.',
   Update: 'Actualizar',
+  'Prepare the worktrees of {project}': 'Preparar los worktrees de {project}',
+  'A hook runs in each new worktree before the agent starts: it copies the files git does not track, such as .env, and installs the dependencies.':
+    'Un hook se ejecuta en cada worktree nuevo antes de que arranque el agente: copia los archivos que git no sigue, como .env, e instala las dependencias.',
+  'The hook of all projects runs first.': 'El hook de todos los proyectos se ejecuta primero.',
+  'Copy the hook of': 'Copiar el hook de',
+  'Do not offer it again': 'No volver a ofrecerlo',
+  'The worktrees of {project} will be prepared by this hook':
+    'Este hook preparará los worktrees de {project}',
+  'Offer a hook when a project is added': 'Ofrecer un hook al añadir un proyecto',
+  'Have the default agent write it, or copy the hook of another project.':
+    'El agente predeterminado lo escribe, o se copia el hook de otro proyecto.',
+  Copy: 'Copiar',
 };

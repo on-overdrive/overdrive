@@ -54,6 +54,8 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { JumpBackInPanel } from '@features/jump-back-in/jump-back-in-panel';
 import { JumpBackInStore } from '@features/jump-back-in/jump-back-in-store';
 import { StaleWorktreesDialog } from '@features/stale-worktrees/stale-worktrees-dialog';
+import { WorktreeHookSetupDialog } from '@features/worktree-hook-setup/worktree-hook-setup-dialog';
+import { WorktreeHookSetupStore } from '@features/worktree-hook-setup/worktree-hook-setup-store';
 import { StaleWorktreesStore } from '@features/stale-worktrees/stale-worktrees-store';
 import { StaleBranchesDialog } from '@features/stale-branches/stale-branches-dialog';
 import { StaleBranchesStore } from '@features/stale-branches/stale-branches-store';
@@ -98,6 +100,7 @@ import { AgentUpdatesStore } from '@features/agent-updates/agent-updates-store';
     Tour,
     JumpBackInPanel,
     StaleWorktreesDialog,
+    WorktreeHookSetupDialog,
     StaleBranchesDialog,
   ],
   templateUrl: './workspace-shell.html',
@@ -123,6 +126,7 @@ export class WorkspaceShell {
   protected readonly jumpBackIn = inject(JumpBackInStore);
   /** Watches for worktrees merged more than a day ago, from launch. */
   protected readonly staleWorktrees = inject(StaleWorktreesStore);
+  protected readonly hookSetup = inject(WorktreeHookSetupStore);
   /** Looks for stale branches from launch, when the settings ask for it. */
   protected readonly staleBranches = inject(StaleBranchesStore);
 
