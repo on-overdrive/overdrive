@@ -22,6 +22,7 @@ import { WorkspaceActions } from '@features/projects/workspace-actions';
 import { AgentIcon } from '@shared/agent-icon';
 import { Icon } from '@shared/icon';
 import { IconButton } from '@shared/icon-button';
+import { ProjectRunStore, RUN_TAB_TITLE } from '@features/project-run/project-run-store';
 import { StatusDot } from '@shared/status-dot';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
@@ -57,6 +58,7 @@ export class WorkspaceTabs {
   private readonly fileEditor = inject(FileEditorStore);
   private readonly confirmations = inject(ConfirmationStore);
   private readonly i18n = inject(I18nStore);
+  protected readonly projectRuns = inject(ProjectRunStore);
 
   constructor() {
     void this.shells.load();
@@ -85,6 +87,21 @@ export class WorkspaceTabs {
       return pane.providerIdentifier || this.task().providerIdentifier;
     }
     return this.terminalStates.stateOf(pane.paneId ?? '').detectedProvider;
+  }
+
+  /**
+   * Whether the tab runs the project: it holds the terminal of the run, or,
+   * after a restart, it is the Run tab of a script terminal.
+   */
+  protected isRun(tab: LayoutTab): boolean {
+    const runTerminal = this.projectRuns.terminalOf(this.task().id);
+    if (runTerminal && firstPane(tab.root, (pane) => pane.paneId === runTerminal)) {
+      return true;
+    }
+    return (
+      tab.title === RUN_TAB_TITLE &&
+      firstPane(tab.root, (pane) => pane.role === TerminalRole.TerminalRoleScript) !== undefined
+    );
   }
 
   /** A shell running an agent takes the name of the agent. */

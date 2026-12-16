@@ -21,6 +21,13 @@
         <app-icon name="file" [size]="14" />
       } @else if (agentOf(tab); as agent) {
         <app-agent-icon [provider]="providerOf(agent)" [size]="14" />
+      } @else if (isRun(tab)) {
+        <app-icon
+          name="play"
+          class="run-icon"
+          [class.running]="projectRuns.running(task().id)"
+          [size]="14"
+        />
       } @else {
         <app-icon name="terminal" [size]="14" />
       }

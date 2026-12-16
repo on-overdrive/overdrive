@@ -14,7 +14,7 @@ import { LayoutsStore } from '@features/layout/layouts-store';
 import { TerminalStatesStore } from '@features/layout/terminal-states-store';
 
 /** The title of the tab a project runs in. */
-const RUN_TAB_TITLE = 'Run';
+export const RUN_TAB_TITLE = 'Run';
 
 /**
  * Runs the project of a workspace with its run command, in a Run tab of the
