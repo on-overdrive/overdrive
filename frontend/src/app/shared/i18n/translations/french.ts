@@ -341,8 +341,6 @@ export const FRENCH: Record<string, string> = {
     'Ouvrez un dossier ou clonez un dépôt pour y faire tourner des agents.',
   'Open a folder…': 'Ouvrir un dossier…',
   'Open a pull request': 'Ouvrir une pull request',
-  'Open a terminal or start an agent in this workspace.':
-    'Ouvrez un terminal ou lancez un agent dans cet espace de travail.',
   'Open in {name}': 'Ouvrir dans {name}',
   'Open pull request': 'Ouvrir la pull request',
   'Open the build': 'Ouvrir le build',
@@ -1782,4 +1780,25 @@ export const FRENCH: Record<string, string> = {
   'Deleted on {remote} for everyone': 'Supprimée sur {remote} pour tout le monde',
   '{count} branches deleted': '{count} branches supprimées',
   'Delete the stale branches': 'Supprimer les branches périmées',
+  'Open a terminal, start an agent or run the project in this workspace.':
+    'Ouvrez un terminal, lancez un agent ou lancez le projet dans ce workspace.',
+  '{agent} {version} is available': '{agent} {version} est disponible',
+  'Update {agent}': 'Mettre à jour {agent}',
+  Versions: 'Versions',
+  'Latest version unknown': 'Dernière version inconnue',
+  'Read at launch and every six hours, from what each agent notes of its releases.':
+    'Lues au lancement et toutes les six heures, d’après ce que chaque agent note de ses versions.',
+  Update: 'Mettre à jour',
+  'Prepare the worktrees of {project}': 'Préparer les worktrees de {project}',
+  'A hook runs in each new worktree before the agent starts: it copies the files git does not track, such as .env, and installs the dependencies.':
+    'Un hook s’exécute dans chaque nouveau worktree avant le démarrage de l’agent : il copie les fichiers que git ne suit pas, comme .env, et installe les dépendances.',
+  'The hook of all projects runs first.': 'Le hook de tous les projets s’exécute d’abord.',
+  'Copy the hook of': 'Copier le hook de',
+  'Do not offer it again': 'Ne plus le proposer',
+  'The worktrees of {project} will be prepared by this hook':
+    'Les worktrees de {project} seront préparés par ce hook',
+  'Offer a hook when a project is added': 'Proposer un hook à l’ajout d’un projet',
+  'Have the default agent write it, or copy the hook of another project.':
+    'L’agent par défaut l’écrit, ou le hook d’un autre projet est copié.',
+  Copy: 'Copier',
 };

@@ -12,14 +12,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Ctrl+Shift+N finds a file of the workspace by its name, in a Files tab of the
   command palette, and opens it in the editor of Overdrive. New worktree moves
   to Ctrl+Alt+N.
+- Overdrive tells when Claude Code or Codex has a new version, from what each
+  one notes of its releases, and updates it in the scripts panel on request.
+  Settings → Agents shows the version of each agent; OpenCode shows its version
+  only.
+- After a project is added, Overdrive offers to prepare its worktrees: the
+  default agent writes the hook, or the hook of another project is copied. The
+  offer can be turned off in Settings → Worktree hooks.
 
 ### Fixed
 
+- A workspace with no terminal and no agent can run the project: its empty
+  state has a Run the project button.
 - A message sent from the chat in a folder new to Claude Code answered "No,
   exit" when it asked whether to trust the folder: the agent stopped and the
   message was lost. The chat now points to the question in the terminal, and
   keeps the message.
 - A message an agent stopped without reading returns to the field of the chat.
+- Opening Overdrive a second time, then closing it, left the agents of the first
+  window unable to reach it: their tools, SSH included, answered that the
+  application is not running. They reach it again within seconds.
+- Opening Overdrive while it runs shows its window, rather than a second one
+  that resumed the same agents again.
 
 ## [0.21.0] - 2026-12-15
 

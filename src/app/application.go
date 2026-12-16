@@ -38,6 +38,8 @@ func Run(frontendAssets embed.FS) error {
 	instance := application.New(application.Options{
 		Name:        applicationName,
 		Description: applicationDescription,
+		// Checked before the services start: a second instance quits here.
+		SingleInstance: singleInstance(featureServices),
 		Services: []application.Service{
 			application.NewService(&lifecycle{services: featureServices}),
 			application.NewService(featureServices.Terminals),
