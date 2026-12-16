@@ -89,6 +89,18 @@ export interface DeleteBranchRequest {
     "repositoryPath": string;
     "name": string;
     "remote": string;
+
+    /**
+     * Commit is the last commit the user saw on the branch: a branch that
+     * moved since is not deleted. Empty deletes it wherever it is.
+     */
+    "commit": string;
+
+    /**
+     * BaseBranch and Kept protect branches as they do when listing.
+     */
+    "baseBranch": string;
+    "kept": string[] | null;
 }
 
 /**
@@ -174,6 +186,17 @@ export interface RenamedBranch {
 }
 
 /**
+ * RestoreBranchRequest names a branch deleted a moment ago, to create again
+ * on the commit it was on.
+ */
+export interface RestoreBranchRequest {
+    "repositoryPath": string;
+    "name": string;
+    "remote": string;
+    "commit": string;
+}
+
+/**
  * StaleBranch is a local or remote branch without a commit for a while.
  */
 export interface StaleBranch {
@@ -194,10 +217,28 @@ export interface StaleBranch {
     "lastCommitAt": string;
 
     /**
+     * Commit is its last commit: deleting the branch is refused once it
+     * moved, and restoring it starts from there.
+     */
+    "commit": string;
+
+    /**
+     * Author and Subject are those of its last commit, to recognize it.
+     */
+    "author": string;
+    "subject": string;
+
+    /**
      * Merged tells that its commits are all in the base branch, so deleting
      * it loses nothing.
      */
     "merged": boolean;
+
+    /**
+     * OnlyHere tells that some of its commits are on no other branch: on no
+     * remote for a local branch, in no local branch for a remote one.
+     */
+    "onlyHere": boolean;
 }
 
 /**
@@ -208,6 +249,12 @@ export interface StaleBranchesRequest {
     "repositoryPath": string;
     "baseBranch": string;
     "olderThanDays": number;
+
+    /**
+     * Kept are the patterns of the branches the user keeps for good, such as
+     * release/*: a star stands for any characters, slashes included.
+     */
+    "kept": string[] | null;
 }
 
 /**

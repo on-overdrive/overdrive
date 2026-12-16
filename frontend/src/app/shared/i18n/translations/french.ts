@@ -1812,4 +1812,52 @@ export const FRENCH: Record<string, string> = {
   'Have the default agent write it, or copy the hook of another project.':
     'L’agent par défaut l’écrit, ou le hook d’un autre projet est copié.',
   Copy: 'Copier',
+  'Clean up old branches': 'Nettoyer les vieilles branches',
+  '{count} branches have had no commit for {days} days. Merged ones are ticked: deleting them loses nothing, and every deletion can be undone right after.':
+    '{count} branches n’ont reçu aucun commit depuis {days} jours. Les branches mergées sont cochées : les supprimer ne perd rien, et chaque suppression peut être annulée juste après.',
+  'Filter by name, message or author': 'Filtrer par nom, message ou auteur',
+  'Not merged': 'Non mergée',
+  local: 'locale',
+  'Not merged, but its commits are on another branch':
+    'Non mergée, mais ses commits sont sur une autre branche',
+  'Copy elsewhere': 'Copie ailleurs',
+  'Not merged, and no other branch has its commits':
+    'Non mergée, et aucune autre branche n’a ses commits',
+  'Only copy': 'Seule copie',
+  'Always keep {branch}': 'Toujours garder {branch}',
+  Keep: 'Garder',
+  'No branch matches these filters.': 'Aucune branche ne correspond à ces filtres.',
+  'Show them all': 'Tout afficher',
+  'Never offered: main, master, develop, the base branch and {patterns}.':
+    'Jamais proposées : main, master, develop, la branche de base et {patterns}.',
+  'Before deleting {count} branches:': 'Avant de supprimer {count} branches :',
+  '{count} merged: nothing is lost.': '{count} mergées : rien n’est perdu.',
+  '{count} not merged, but their commits stay on another branch.':
+    '{count} non mergées, mais leurs commits restent sur une autre branche.',
+  '{count} on a remote: they disappear for everyone working on the repository.':
+    '{count} sur un dépôt distant : elles disparaissent pour toute l’équipe.',
+  '{count} hold the only copy of their commits: they are lost unless you undo.':
+    '{count} détiennent la seule copie de leurs commits : ils sont perdus sauf si vous annulez.',
+  'Overdrive notes the last commit of each branch: Undo, in the message after deleting or in the settings, creates them again.':
+    'Overdrive note le dernier commit de chaque branche : Annuler, dans le message après la suppression ou dans les paramètres, les recrée.',
+  'I understand that commits found nowhere else will be deleted':
+    'Je comprends que des commits présents nulle part ailleurs seront supprimés',
+  'Remind me later': 'Me le rappeler plus tard',
+  '{count} selected out of view': '{count} sélectionnées hors de la vue',
+  'Review {count} branches…': 'Vérifier {count} branches…',
+  'Delete {count} branches': 'Supprimer {count} branches',
+  Undo: 'Annuler',
+  '{count} branches restored': '{count} branches restaurées',
+  'Never delete': 'Ne jamais supprimer',
+  'Branches matching these names are never offered, nor deleted. A star stands for any characters: release/* keeps release/2.0.':
+    'Les branches dont le nom correspond ne sont jamais proposées ni supprimées. Une étoile remplace n’importe quels caractères : release/* garde release/2.0.',
+  'Always kept': 'Toujours gardée',
+  'base branch': 'branche de base',
+  'Stop keeping {pattern}': 'Ne plus garder {pattern}',
+  'Branch or pattern to keep': 'Branche ou motif à garder',
+  'Restore the defaults': 'Rétablir les valeurs par défaut',
+  '{count} stale branches': '{count} branches périmées',
+  '{count} deleted since launch can still be restored.':
+    '{count} supprimées depuis le lancement peuvent encore être restaurées.',
+  'Restore them': 'Les restaurer',
 };

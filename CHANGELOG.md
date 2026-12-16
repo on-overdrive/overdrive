@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- The cleanup of old branches lets you choose which branches are never
+  deleted (release/*, hotfix/*, staging and production at first, as patterns
+  or by name from the list), filter the list by name, message, author, merged
+  or not, local or remote and project, and see what each branch would lose:
+  merged, copied on another branch, or the only copy of its commits. Merged
+  local branches go at once; anything else goes through a review that names
+  what is lost. A deletion can be undone, from its message or from the
+  settings, and a branch that got new commits since it was listed is not
+  deleted.
 - Settings > Appearance chooses the font of the interface and the monospace
   font of code and terminals, among a few common ones. Open terminals follow
   the change; a font missing from the computer falls back to the system's.

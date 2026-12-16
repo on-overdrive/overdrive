@@ -48,6 +48,10 @@ export const SETTINGS_INDEX: Partial<Record<SettingsSection, IndexedSetting[]>> 
       hint: 'Offers to delete the local and remote branches without a recent commit. Main, master, develop and the base branch are never offered.',
     },
     { label: 'Without a commit for', hint: 'Days since the last commit of the branch.' },
+    {
+      label: 'Never delete',
+      hint: 'Branches matching these names are never offered, nor deleted. A star stands for any characters: release/* keeps release/2.0.',
+    },
     { label: 'Voice dictation' },
     { label: 'Updates' },
     { label: 'Check for updates automatically', hint: 'Looks for a new version every few hours.' },

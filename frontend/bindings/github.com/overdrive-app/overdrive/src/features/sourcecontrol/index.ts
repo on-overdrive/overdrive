@@ -22,6 +22,7 @@ export type {
     Reference,
     RenameBranchRequest,
     RenamedBranch,
+    RestoreBranchRequest,
     StaleBranch,
     StaleBranchesRequest,
     Status

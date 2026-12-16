@@ -25,10 +25,18 @@ export class ToastStore {
   readonly toasts = signal<Toast[]>([]);
   private nextIdentifier = 1;
 
-  show(message: string, tone: Toast['tone'] = 'information', action?: ToastAction): void {
+  /** Shows a message; a duration given keeps it that long, such as for an undo. */
+  show(
+    message: string,
+    tone: Toast['tone'] = 'information',
+    action?: ToastAction,
+    durationMilliseconds?: number,
+  ): void {
     const toast: Toast = { identifier: this.nextIdentifier++, message, tone, action };
     this.toasts.update((toasts) => [...toasts, toast]);
-    const duration = action ? ACTION_TOAST_DURATION_MILLISECONDS : TOAST_DURATION_MILLISECONDS;
+    const duration =
+      durationMilliseconds ??
+      (action ? ACTION_TOAST_DURATION_MILLISECONDS : TOAST_DURATION_MILLISECONDS);
     setTimeout(() => this.dismiss(toast.identifier), duration);
   }
 

@@ -1654,4 +1654,50 @@ export const ARABIC: Record<string, string> = {
   'Have the default agent write it, or copy the hook of another project.':
     'يكتبه الوكيل الافتراضي، أو يُنسخ خطاف مشروع آخر.',
   Copy: 'نسخ',
+  'Clean up old branches': 'تنظيف الفروع القديمة',
+  '{count} branches have had no commit for {days} days. Merged ones are ticked: deleting them loses nothing, and every deletion can be undone right after.':
+    '{count} فرعًا بلا أي إيداع منذ {days} يومًا. الفروع المدمجة محددة: حذفها لا يفقد شيئًا، ويمكن التراجع عن كل حذف بعده مباشرة.',
+  'Filter by name, message or author': 'التصفية حسب الاسم أو الرسالة أو المؤلف',
+  'Not merged': 'غير مدمج',
+  local: 'محلي',
+  'Not merged, but its commits are on another branch': 'غير مدمج، لكن إيداعاته موجودة في فرع آخر',
+  'Copy elsewhere': 'نسخة في مكان آخر',
+  'Not merged, and no other branch has its commits': 'غير مدمج، ولا يحتوي أي فرع آخر على إيداعاته',
+  'Only copy': 'النسخة الوحيدة',
+  'Always keep {branch}': 'الاحتفاظ دائمًا بـ {branch}',
+  Keep: 'احتفاظ',
+  'No branch matches these filters.': 'لا يطابق أي فرع هذه المرشحات.',
+  'Show them all': 'عرض الكل',
+  'Never offered: main, master, develop, the base branch and {patterns}.':
+    'لا تُقترح أبدًا: main وmaster وdevelop والفرع الأساسي و{patterns}.',
+  'Before deleting {count} branches:': 'قبل حذف {count} فرعًا:',
+  '{count} merged: nothing is lost.': '{count} مدمجة: لا يُفقد شيء.',
+  '{count} not merged, but their commits stay on another branch.':
+    '{count} غير مدمجة، لكن إيداعاتها تبقى في فرع آخر.',
+  '{count} on a remote: they disappear for everyone working on the repository.':
+    '{count} على مستودع بعيد: تختفي لدى الجميع.',
+  '{count} hold the only copy of their commits: they are lost unless you undo.':
+    '{count} تحمل النسخة الوحيدة من إيداعاتها: تُفقد ما لم تتراجع.',
+  'Overdrive notes the last commit of each branch: Undo, in the message after deleting or in the settings, creates them again.':
+    'يسجّل Overdrive آخر إيداع لكل فرع: التراجع، في الرسالة بعد الحذف أو في الإعدادات، يعيد إنشاءها.',
+  'I understand that commits found nowhere else will be deleted':
+    'أفهم أن الإيداعات غير الموجودة في أي مكان آخر ستُحذف',
+  'Remind me later': 'ذكّرني لاحقًا',
+  '{count} selected out of view': '{count} محددة خارج العرض',
+  'Review {count} branches…': 'مراجعة {count} فرعًا…',
+  'Delete {count} branches': 'حذف {count} فرعًا',
+  Undo: 'تراجع',
+  '{count} branches restored': 'تمت استعادة {count} فرعًا',
+  'Never delete': 'عدم الحذف أبدًا',
+  'Branches matching these names are never offered, nor deleted. A star stands for any characters: release/* keeps release/2.0.':
+    'الفروع المطابقة لهذه الأسماء لا تُقترح ولا تُحذف أبدًا. النجمة تعني أي أحرف: release/* يحتفظ بـ release/2.0.',
+  'Always kept': 'محفوظ دائمًا',
+  'base branch': 'الفرع الأساسي',
+  'Stop keeping {pattern}': 'إيقاف الاحتفاظ بـ {pattern}',
+  'Branch or pattern to keep': 'فرع أو نمط للاحتفاظ به',
+  'Restore the defaults': 'استعادة الإعدادات الافتراضية',
+  '{count} stale branches': '{count} فرعًا قديمًا',
+  '{count} deleted since launch can still be restored.':
+    'لا يزال بالإمكان استعادة {count} محذوفة منذ التشغيل.',
+  'Restore them': 'استعادتها',
 };

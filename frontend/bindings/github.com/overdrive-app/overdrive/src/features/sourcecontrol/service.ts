@@ -75,7 +75,8 @@ export function CreateTag(request: $models.CommitActionRequest): $CancellablePro
 
 /**
  * DeleteBranch deletes a local branch, its commits merged or not, or a
- * branch on a remote, for everyone using it. A protected branch is refused.
+ * branch on a remote, for everyone using it. A protected or kept branch, and
+ * one that moved since the user saw it, are refused.
  */
 export function DeleteBranch(request: $models.DeleteBranchRequest): $CancellablePromise<void> {
     return $Call.ByID(2967497361, request);
@@ -160,6 +161,14 @@ export function RenameBranch(request: $models.RenameBranchRequest): $Cancellable
 }
 
 /**
+ * RestoreBranch creates again a branch deleted a moment ago, locally or on
+ * its remote; a branch of that name created since is left alone.
+ */
+export function RestoreBranch(request: $models.RestoreBranchRequest): $CancellablePromise<void> {
+    return $Call.ByID(1386974516, request);
+}
+
+/**
  * Revert adds a commit undoing the commit.
  */
 export function Revert(request: $models.CommitActionRequest): $CancellablePromise<void> {
@@ -190,8 +199,8 @@ export function StageHunk(request: $models.HunkRequest): $CancellablePromise<voi
 
 /**
  * StaleBranches lists the branches whose last commit is older than asked,
- * the oldest first. Protected branches, the base branch and the branches
- * checked out in a worktree are left out.
+ * the oldest first. Protected and kept branches, the base branch and the
+ * branches checked out in a worktree are left out.
  */
 export function StaleBranches(request: $models.StaleBranchesRequest): $CancellablePromise<$models.StaleBranch[] | null> {
     return $Call.ByID(45565011, request);

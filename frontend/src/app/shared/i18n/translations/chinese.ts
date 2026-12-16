@@ -1626,4 +1626,48 @@ export const CHINESE: Record<string, string> = {
   'Have the default agent write it, or copy the hook of another project.':
     '由默认智能体编写，或复制其他项目的钩子。',
   Copy: '复制',
+  'Clean up old branches': '清理旧分支',
+  '{count} branches have had no commit for {days} days. Merged ones are ticked: deleting them loses nothing, and every deletion can be undone right after.':
+    '{count} 个分支已 {days} 天没有提交。已合并的分支已勾选：删除它们不会丢失任何内容，且每次删除后都可以立即撤销。',
+  'Filter by name, message or author': '按名称、提交信息或作者筛选',
+  'Not merged': '未合并',
+  local: '本地',
+  'Not merged, but its commits are on another branch': '未合并，但其提交在另一个分支上',
+  'Copy elsewhere': '别处有副本',
+  'Not merged, and no other branch has its commits': '未合并，且没有其他分支包含其提交',
+  'Only copy': '唯一副本',
+  'Always keep {branch}': '始终保留 {branch}',
+  Keep: '保留',
+  'No branch matches these filters.': '没有分支符合这些筛选条件。',
+  'Show them all': '全部显示',
+  'Never offered: main, master, develop, the base branch and {patterns}.':
+    '从不提示：main、master、develop、基础分支以及 {patterns}。',
+  'Before deleting {count} branches:': '删除 {count} 个分支之前：',
+  '{count} merged: nothing is lost.': '{count} 个已合并：不会丢失任何内容。',
+  '{count} not merged, but their commits stay on another branch.':
+    '{count} 个未合并，但其提交保留在另一个分支上。',
+  '{count} on a remote: they disappear for everyone working on the repository.':
+    '{count} 个在远程仓库：将对所有人消失。',
+  '{count} hold the only copy of their commits: they are lost unless you undo.':
+    '{count} 个持有其提交的唯一副本：除非撤销，否则将丢失。',
+  'Overdrive notes the last commit of each branch: Undo, in the message after deleting or in the settings, creates them again.':
+    'Overdrive 记录了每个分支的最后一次提交：在删除后的消息或设置中点击撤销即可重新创建。',
+  'I understand that commits found nowhere else will be deleted': '我了解别处没有的提交将被删除',
+  'Remind me later': '稍后提醒我',
+  '{count} selected out of view': '{count} 个已选但不在视图中',
+  'Review {count} branches…': '检查 {count} 个分支…',
+  'Delete {count} branches': '删除 {count} 个分支',
+  Undo: '撤销',
+  '{count} branches restored': '已恢复 {count} 个分支',
+  'Never delete': '从不删除',
+  'Branches matching these names are never offered, nor deleted. A star stands for any characters: release/* keeps release/2.0.':
+    '名称匹配的分支从不提示也不会被删除。星号代表任意字符：release/* 会保留 release/2.0。',
+  'Always kept': '始终保留',
+  'base branch': '基础分支',
+  'Stop keeping {pattern}': '不再保留 {pattern}',
+  'Branch or pattern to keep': '要保留的分支或模式',
+  'Restore the defaults': '恢复默认值',
+  '{count} stale branches': '{count} 个过期分支',
+  '{count} deleted since launch can still be restored.': '启动以来删除的 {count} 个分支仍可恢复。',
+  'Restore them': '恢复它们',
 };

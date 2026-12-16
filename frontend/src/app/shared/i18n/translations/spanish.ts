@@ -1691,4 +1691,52 @@ export const SPANISH: Record<string, string> = {
   'Have the default agent write it, or copy the hook of another project.':
     'El agente predeterminado lo escribe, o se copia el hook de otro proyecto.',
   Copy: 'Copiar',
+  'Clean up old branches': 'Limpiar ramas antiguas',
+  '{count} branches have had no commit for {days} days. Merged ones are ticked: deleting them loses nothing, and every deletion can be undone right after.':
+    '{count} ramas no tienen commits desde hace {days} días. Las fusionadas están marcadas: borrarlas no pierde nada, y cada borrado se puede deshacer justo después.',
+  'Filter by name, message or author': 'Filtrar por nombre, mensaje o autor',
+  'Not merged': 'Sin fusionar',
+  local: 'local',
+  'Not merged, but its commits are on another branch':
+    'Sin fusionar, pero sus commits están en otra rama',
+  'Copy elsewhere': 'Copia en otra parte',
+  'Not merged, and no other branch has its commits':
+    'Sin fusionar, y ninguna otra rama tiene sus commits',
+  'Only copy': 'Única copia',
+  'Always keep {branch}': 'Conservar siempre {branch}',
+  Keep: 'Conservar',
+  'No branch matches these filters.': 'Ninguna rama coincide con estos filtros.',
+  'Show them all': 'Mostrar todas',
+  'Never offered: main, master, develop, the base branch and {patterns}.':
+    'Nunca se ofrecen: main, master, develop, la rama base y {patterns}.',
+  'Before deleting {count} branches:': 'Antes de borrar {count} ramas:',
+  '{count} merged: nothing is lost.': '{count} fusionadas: no se pierde nada.',
+  '{count} not merged, but their commits stay on another branch.':
+    '{count} sin fusionar, pero sus commits siguen en otra rama.',
+  '{count} on a remote: they disappear for everyone working on the repository.':
+    '{count} en un remoto: desaparecen para todo el equipo.',
+  '{count} hold the only copy of their commits: they are lost unless you undo.':
+    '{count} tienen la única copia de sus commits: se pierden salvo que deshagas.',
+  'Overdrive notes the last commit of each branch: Undo, in the message after deleting or in the settings, creates them again.':
+    'Overdrive anota el último commit de cada rama: Deshacer, en el mensaje tras borrar o en los ajustes, las vuelve a crear.',
+  'I understand that commits found nowhere else will be deleted':
+    'Entiendo que se borrarán commits que no están en ninguna otra parte',
+  'Remind me later': 'Recordármelo más tarde',
+  '{count} selected out of view': '{count} seleccionadas fuera de la vista',
+  'Review {count} branches…': 'Revisar {count} ramas…',
+  'Delete {count} branches': 'Borrar {count} ramas',
+  Undo: 'Deshacer',
+  '{count} branches restored': '{count} ramas restauradas',
+  'Never delete': 'No borrar nunca',
+  'Branches matching these names are never offered, nor deleted. A star stands for any characters: release/* keeps release/2.0.':
+    'Las ramas cuyo nombre coincide nunca se ofrecen ni se borran. Un asterisco equivale a cualquier carácter: release/* conserva release/2.0.',
+  'Always kept': 'Siempre conservada',
+  'base branch': 'rama base',
+  'Stop keeping {pattern}': 'Dejar de conservar {pattern}',
+  'Branch or pattern to keep': 'Rama o patrón a conservar',
+  'Restore the defaults': 'Restaurar los valores predeterminados',
+  '{count} stale branches': '{count} ramas obsoletas',
+  '{count} deleted since launch can still be restored.':
+    '{count} borradas desde el inicio aún se pueden restaurar.',
+  'Restore them': 'Restaurarlas',
 };
