@@ -9,9 +9,12 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log/slog"
 	"net"
 	"net/http"
+	"net/url"
 	"os"
+	"sync"
 	"time"
 
 	"github.com/overdrive-app/overdrive/src/shared/failures"
@@ -20,6 +23,12 @@ import (
 const (
 	tokenByteCount    = 32
 	serverReadTimeout = 5 * time.Second
+	// announcementInterval is how often the server checks that the command
+	// line can still find it.
+	announcementInterval = 2 * time.Second
+	// announcementTimeout bounds the connection to another instance, which is
+	// on this computer.
+	announcementTimeout = 500 * time.Millisecond
 )
 
 // Server runs the commands sent by the command line. It listens on the
@@ -30,12 +39,15 @@ type Server struct {
 	connectionFile string
 	token          string
 	server         *http.Server
+	interval       time.Duration
+	stopWatching   context.CancelFunc
+	watching       sync.WaitGroup
 }
 
 // NewServer returns a server over the ports. Call Start once the application
 // runs.
 func NewServer(ports Ports, connectionFile string) *Server {
-	return &Server{commands: newCommands(ports), connectionFile: connectionFile}
+	return &Server{commands: newCommands(ports), connectionFile: connectionFile, interval: announcementInterval}
 }
 
 // Start listens on a free loopback port and announces it.
@@ -55,7 +67,48 @@ func (server *Server) Start() error {
 	server.server = &http.Server{Handler: routes, ReadHeaderTimeout: serverReadTimeout}
 	go func() { _ = server.server.Serve(socket) }()
 
-	return server.announce(connection{URL: "http://" + socket.Addr().String() + commandPath, Token: server.token})
+	target := connection{URL: "http://" + socket.Addr().String() + commandPath, Token: server.token}
+	announcementError := server.announce(target)
+	ctx, cancel := context.WithCancel(context.Background())
+	server.stopWatching = cancel
+	server.watching.Go(func() { server.keepAnnounced(ctx, target) })
+	return announcementError
+}
+
+// keepAnnounced announces the server again once the instance of the
+// application that replaced its announcement is gone. Without it, opening and
+// closing a second window would leave the agents unable to reach this one.
+func (server *Server) keepAnnounced(ctx context.Context, target connection) {
+	ticker := time.NewTicker(server.interval)
+	defer ticker.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-ticker.C:
+			announced, err := readConnection(server.connectionFile)
+			if err == nil && (announced.Token == target.Token || answers(announced)) {
+				continue
+			}
+			if err := server.announce(target); err != nil {
+				slog.Warn("announcing the command line server again", "error", err)
+			}
+		}
+	}
+}
+
+// answers reports whether an instance still listens where it announced it.
+func answers(target connection) bool {
+	address, err := url.Parse(target.URL)
+	if err != nil {
+		return false
+	}
+	socket, err := net.DialTimeout("tcp", address.Host, announcementTimeout)
+	if err != nil {
+		return false
+	}
+	_ = socket.Close()
+	return true
 }
 
 // Stop closes the server and removes its announcement, unless another
@@ -64,6 +117,8 @@ func (server *Server) Stop() {
 	if server.server == nil {
 		return
 	}
+	server.stopWatching()
+	server.watching.Wait()
 	_ = server.server.Close()
 	if announced, err := readConnection(server.connectionFile); err == nil && announced.Token == server.token {
 		_ = os.Remove(server.connectionFile)

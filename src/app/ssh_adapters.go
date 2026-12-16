@@ -178,3 +178,21 @@ func (adapter sshTerminals) StartSession(terminalID string, title string, comman
 	})
 	return err
 }
+
+// updateTerminals starts the terminals agent command lines update in, from
+// the home folder, outside any task.
+type updateTerminals struct {
+	manager *terminals.Manager
+}
+
+func (adapter updateTerminals) StartUpdate(terminalID string, title string, command []string) error {
+	home, _ := os.UserHomeDir()
+	_, err := adapter.manager.Start(terminals.StartOptions{
+		TerminalID:       terminalID,
+		Role:             domain.TerminalRoleScript,
+		Title:            title,
+		Command:          command,
+		WorkingDirectory: home,
+	})
+	return err
+}

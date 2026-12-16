@@ -7,6 +7,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { Service as ConversationsService } from '@backend/features/conversations';
 import { SSHConnectionsStore } from '@core/integrations/ssh-connections-store';
 import { ScriptsStore } from '@core/scripts/scripts-store';
 import { CommandRegistry } from '@core/shortcuts/command-registry';
@@ -14,6 +15,7 @@ import { PanelsStore, type PaletteTab } from '@core/workspace/panels-store';
 import { ProjectsStore } from '@core/workspace/projects-store';
 import { SelectionStore } from '@core/workspace/selection-store';
 import { TasksStore } from '@core/workspace/tasks-store';
+import { LayoutsStore } from '@features/layout/layouts-store';
 import { ScriptRunner } from '@features/scripts/script-runner';
 import { SSHSessionLauncher } from '@features/scripts/ssh-session-launcher';
 import { taskStatusLabel } from '@features/tasks/task-status-label';
@@ -21,6 +23,9 @@ import { filterEntries, neighbourTab, PALETTE_TABS, type PaletteEntry } from './
 import { PaletteResult } from './palette-result';
 import { Autofocus } from '@shared/autofocus';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
+
+/** The files tab lists this many matches at most: a worktree can hold thousands. */
+const MAXIMUM_FILE_RESULTS = 200;
 
 /** Typed first, it opens the scripts tab, as the palette of an editor does. */
 const SCRIPTS_PREFIX = '>';
@@ -46,11 +51,14 @@ export class CommandPalette {
   private readonly scriptRunner = inject(ScriptRunner);
   private readonly ssh = inject(SSHConnectionsStore);
   private readonly sessions = inject(SSHSessionLauncher);
+  private readonly layouts = inject(LayoutsStore);
 
   protected readonly tabs = PALETTE_TABS;
   protected readonly tab = signal<PaletteTab>(this.panels.paletteTab());
   protected readonly query = signal('');
   protected readonly activeIndex = signal(0);
+  /** The files of the workspace on screen, read when the palette opens. */
+  private readonly files = signal<string[]>([]);
 
   /** The entries of each tab but "all", before the query narrows them. */
   private readonly entriesByTab = computed<Record<Exclude<PaletteTab, 'all'>, PaletteEntry[]>>(
@@ -93,6 +101,14 @@ export class CommandPalette {
         icon: 'terminal' as const,
         run: () => void this.sessions.open(connection.id, connection.name),
       })),
+      files: this.files().map((path) => ({
+        identifier: `file:${path}`,
+        title: path.slice(path.lastIndexOf('/') + 1),
+        detail: path.slice(0, path.lastIndexOf('/') + 1),
+        group: 'Files',
+        icon: 'file' as const,
+        run: () => void this.layouts.openFileTab(this.selection.taskId(), path, 1),
+      })),
     }),
   );
 
@@ -105,6 +121,7 @@ export class CommandPalette {
       commands: filterEntries(byTab.commands, query),
       scripts: filterEntries(byTab.scripts, query),
       ssh: filterEntries(byTab.ssh, query),
+      files: filterEntries(byTab.files, query).slice(0, MAXIMUM_FILE_RESULTS),
     };
     return {
       ...matches,
@@ -124,6 +141,7 @@ export class CommandPalette {
   private readonly resultList = viewChild.required<ElementRef<HTMLElement>>('resultList');
 
   constructor() {
+    void this.loadFiles();
     // WebKit leaves the old lines painted when the list shrinks, until the
     // window is redrawn: taking the list out of the layout for a moment makes
     // it paint the list again.
@@ -134,6 +152,15 @@ export class CommandPalette {
       void list.offsetHeight;
       list.style.display = '';
     });
+  }
+
+  /** Folders end with a slash: only files are offered. */
+  private async loadFiles(): Promise<void> {
+    const taskId = this.selection.taskId();
+    if (taskId) {
+      const entries = (await ConversationsService.Files(taskId)) ?? [];
+      this.files.set(entries.filter((entry) => !entry.endsWith('/')));
+    }
   }
 
   protected search(query: string): void {

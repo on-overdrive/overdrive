@@ -326,7 +326,6 @@ export const CHINESE: Record<string, string> = {
     '打开文件夹或克隆仓库，以在其中运行智能体。',
   'Open a folder…': '打开文件夹…',
   'Open a pull request': '创建拉取请求',
-  'Open a terminal or start an agent in this workspace.': '在此工作区中打开终端或启动智能体。',
   'Open in {name}': '在 {name} 中打开',
   'Open pull request': '打开拉取请求',
   'Open the build': '打开构建',
@@ -1082,6 +1081,7 @@ export const CHINESE: Record<string, string> = {
     'Claude Code 和 Codex 以聊天而非终端的形式显示。智能体仍在其终端中运行，提问时一键即可切换过去。',
   'Message the agent, tag @files, or use /commands': '给智能体发消息，用 @ 提及文件，或使用 / 命令',
   'Mention files': '提及文件',
+  'Shell mode': 'Shell 模式',
   'Stop the turn': '停止本回合',
   'Switch the model': '切换模型',
   'The model of the agent': '智能体的模型',
@@ -1552,6 +1552,7 @@ export const CHINESE: Record<string, string> = {
   'Close without saving?': '不保存就关闭？',
   'Your changes to this file will be lost.': '您对此文件的更改将丢失。',
   Search: '搜索',
+  'Find a file by its name': '按名称查找文件',
   'Search in the workspace': '在工作区中搜索',
   'Match case': '区分大小写',
   'Use a regular expression': '使用正则表达式',
@@ -1600,4 +1601,24 @@ export const CHINESE: Record<string, string> = {
   'Deleted on {remote} for everyone': '将在 {remote} 上为所有人删除',
   '{count} branches deleted': '已删除 {count} 个分支',
   'Delete the stale branches': '删除过时的分支',
+  'Open a terminal, start an agent or run the project in this workspace.':
+    '在此工作区中打开终端、启动智能体或运行项目。',
+  '{agent} {version} is available': '{agent} {version} 可用',
+  'Update {agent}': '更新 {agent}',
+  Versions: '版本',
+  'Latest version unknown': '最新版本未知',
+  'Read at launch and every six hours, from what each agent notes of its releases.':
+    '在启动时和每六小时读取，依据各智能体记录的版本信息。',
+  Update: '更新',
+  'Prepare the worktrees of {project}': '准备 {project} 的工作树',
+  'A hook runs in each new worktree before the agent starts: it copies the files git does not track, such as .env, and installs the dependencies.':
+    '钩子在智能体启动前于每个新工作树中运行：复制 git 未跟踪的文件（如 .env）并安装依赖。',
+  'The hook of all projects runs first.': '所有项目的钩子先运行。',
+  'Copy the hook of': '复制以下项目的钩子',
+  'Do not offer it again': '不再提示',
+  'The worktrees of {project} will be prepared by this hook': '{project} 的工作树将由此钩子准备',
+  'Offer a hook when a project is added': '添加项目时建议配置钩子',
+  'Have the default agent write it, or copy the hook of another project.':
+    '由默认智能体编写，或复制其他项目的钩子。',
+  Copy: '复制',
 };

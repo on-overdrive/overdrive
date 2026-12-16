@@ -6,6 +6,7 @@ import { LayoutTree } from '@features/layout/layout-tree';
 import { LayoutsStore } from '@features/layout/layouts-store';
 import { activeTab } from '@features/layout/tab-operations';
 import { WorkspaceActions } from '@features/projects/workspace-actions';
+import { ProjectRunStore } from '@features/project-run/project-run-store';
 import { FileTabView } from '@features/file-editor/file-tab-view';
 import { EmptyState } from '@shared/empty-state';
 import { KeyboardHint } from '@shared/keyboard-hint';
@@ -51,9 +52,14 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
           class="panel"
           icon="terminal"
           title="No tab open"
-          description="Open a terminal or start an agent in this workspace."
+          description="Open a terminal, start an agent or run the project in this workspace."
         >
           <div class="actions">
+            @if (task().worktreePath) {
+              <button type="button" class="button" (click)="projectRuns.run(task())">
+                {{ 'Run the project' | t }}
+              </button>
+            }
             <button type="button" class="button" (click)="actions.newTerminal(task())">
               {{ 'New terminal' | t }} <app-keyboard-hint shortcut="Mod+T" />
             </button>
@@ -99,6 +105,7 @@ export class TaskView {
   private readonly tasks = inject(TasksStore);
   private readonly agentStatuses = inject(AgentStatusesStore);
   protected readonly actions = inject(WorkspaceActions);
+  protected readonly projectRuns = inject(ProjectRunStore);
 
   protected readonly root = computed(() => {
     this.layouts.layouts();

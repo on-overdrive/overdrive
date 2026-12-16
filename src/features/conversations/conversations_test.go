@@ -27,6 +27,23 @@ const claudeTranscript = `{"type":"summary","summary":"Login fix"}
 not json
 `
 
+func TestReadClaudeCodeShowsShellModeCommands(t *testing.T) {
+	transcript := `{"type":"user","uuid":"u1","timestamp":"2026-12-16T11:34:48Z","message":{"role":"user","content":"<bash-input>echo probe-ok</bash-input>"}}
+{"type":"user","uuid":"u2","timestamp":"2026-12-16T11:34:49Z","message":{"role":"user","content":"<bash-stdout>probe-ok</bash-stdout><bash-stderr></bash-stderr>"}}
+`
+	messages, err := readClaudeCode(strings.NewReader(transcript))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(messages) != 2 || messages[0].Role != RoleUser || messages[0].Parts[0].Text != "!echo probe-ok" {
+		t.Fatalf("messages = %+v", messages)
+	}
+	tool := messages[1].Parts[0].Tool
+	if messages[1].Role != RoleAssistant || tool == nil || tool.Name != "Bash" || tool.Summary != "echo probe-ok" || tool.Output != "probe-ok" || !tool.Done || tool.Failed {
+		t.Fatalf("output = %+v", messages[1])
+	}
+}
+
 func TestReadClaudeCode(t *testing.T) {
 	messages, err := readClaudeCode(strings.NewReader(claudeTranscript))
 	if err != nil {
