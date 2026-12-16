@@ -5,6 +5,7 @@ export type SettingsSection =
   | 'general'
   | 'appearance'
   | 'notifications'
+  | 'keyboardShortcuts'
   | 'agents'
   | 'profiles'
   | 'tokenUsage'
@@ -50,6 +51,12 @@ export const SETTINGS_GROUPS: { label: string; sections: SectionDefinition[] }[]
         label: 'Notifications',
         icon: 'bell',
         description: 'When an agent needs you',
+      },
+      {
+        identifier: 'keyboardShortcuts',
+        label: 'Keyboard shortcuts',
+        icon: 'command',
+        description: 'Change a shortcut, or turn it off to leave its keys to the terminals',
       },
     ],
   },

@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- A Keyboard shortcuts page in the settings changes the shortcut of any
+  command, or turns it off, such as to leave Ctrl+B to an agent in its
+  terminal. The change stays on this computer and can be reset.
+
 ### Changed
 
 - A quieter interface: section labels are in sentence case instead of

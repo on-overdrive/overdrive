@@ -1929,4 +1929,11 @@ export const FRENCH: Record<string, string> = {
   'Budget reached': 'Budget atteint',
   'Agent stopped at its budget': 'Agent arrêté à son budget',
   'Reading the usage…': 'Lecture de l’utilisation…',
+  'Keyboard shortcuts': 'Raccourcis clavier',
+  'Change a shortcut, or turn it off to leave its keys to the terminals':
+    'Modifiez un raccourci, ou désactivez-le pour laisser ses touches aux terminaux',
+  'Change the shortcut': 'Modifier le raccourci',
+  'Press the keys…': 'Appuyez sur les touches…',
+  'Turn the shortcut off': 'Désactiver le raccourci',
+  'Restore the default shortcut': 'Rétablir le raccourci par défaut',
 };

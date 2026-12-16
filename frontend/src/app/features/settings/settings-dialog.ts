@@ -17,6 +17,7 @@ import { ContinuousIntegrationSettings } from './continuous-integration-settings
 import { GeneralSettings } from './general-settings';
 import { GitServerSettings } from './git-server-settings';
 import { IssueSettings } from './issue-settings';
+import { KeyboardShortcutSettings } from './keyboard-shortcut-settings';
 import { NotificationSettings } from './notification-settings';
 import { PluginList } from './plugin-list';
 import { ProfileSettings } from './profile-settings';
@@ -43,6 +44,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
     GeneralSettings,
     AppearanceSettings,
     NotificationSettings,
+    KeyboardShortcutSettings,
     AgentSettings,
     ProfileSettings,
     ScriptSettings,

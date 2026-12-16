@@ -1736,4 +1736,11 @@ export const CHINESE: Record<string, string> = {
   'Budget reached': '已达到预算',
   'Agent stopped at its budget': '智能体已因达到预算而停止',
   'Reading the usage…': '正在读取用量…',
+  'Keyboard shortcuts': '键盘快捷键',
+  'Change a shortcut, or turn it off to leave its keys to the terminals':
+    '更改快捷键，或将其关闭，把按键留给终端',
+  'Change the shortcut': '更改快捷键',
+  'Press the keys…': '请按下按键…',
+  'Turn the shortcut off': '关闭快捷键',
+  'Restore the default shortcut': '恢复默认快捷键',
 };

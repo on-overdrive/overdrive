@@ -1805,4 +1805,11 @@ export const SPANISH: Record<string, string> = {
   'Budget reached': 'Presupuesto alcanzado',
   'Agent stopped at its budget': 'Agente detenido en su presupuesto',
   'Reading the usage…': 'Leyendo el uso…',
+  'Keyboard shortcuts': 'Atajos de teclado',
+  'Change a shortcut, or turn it off to leave its keys to the terminals':
+    'Cambia un atajo, o desactívalo para dejar sus teclas a los terminales',
+  'Change the shortcut': 'Cambiar el atajo',
+  'Press the keys…': 'Pulsa las teclas…',
+  'Turn the shortcut off': 'Desactivar el atajo',
+  'Restore the default shortcut': 'Restablecer el atajo predeterminado',
 };

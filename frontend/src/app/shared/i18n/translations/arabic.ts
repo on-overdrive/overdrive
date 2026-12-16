@@ -1772,4 +1772,11 @@ export const ARABIC: Record<string, string> = {
   'Budget reached': 'تم بلوغ الميزانية',
   'Agent stopped at its budget': 'أُوقف الوكيل عند بلوغ ميزانيته',
   'Reading the usage…': 'جارٍ قراءة الاستخدام…',
+  'Keyboard shortcuts': 'اختصارات لوحة المفاتيح',
+  'Change a shortcut, or turn it off to leave its keys to the terminals':
+    'غيّر اختصارًا، أو عطّله لترك مفاتيحه للطرفيات',
+  'Change the shortcut': 'تغيير الاختصار',
+  'Press the keys…': 'اضغط على المفاتيح…',
+  'Turn the shortcut off': 'تعطيل الاختصار',
+  'Restore the default shortcut': 'استعادة الاختصار الافتراضي',
 };
