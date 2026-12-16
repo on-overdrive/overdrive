@@ -55,11 +55,7 @@ func (service *Service) Connections() ([]Connection, error) {
 // SaveConnection creates the connection, or updates it when it has an
 // identifier.
 func (service *Service) SaveConnection(connection Connection) (Connection, error) {
-	connection.Name = strings.TrimSpace(connection.Name)
-	connection.Host = strings.TrimSpace(connection.Host)
-	connection.User = strings.TrimSpace(connection.User)
-	connection.IdentityFile = strings.TrimSpace(connection.IdentityFile)
-	connection.Description = strings.TrimSpace(connection.Description)
+	connection = normalized(connection)
 	if err := validate(connection); err != nil {
 		return Connection{}, err
 	}
@@ -91,6 +87,23 @@ func (service *Service) TestConnection(connectionID string) (CommandResult, erro
 	if err != nil {
 		return CommandResult{}, err
 	}
+	return testConnection(connection)
+}
+
+// TestSettings checks settings not saved yet, as TestConnection checks saved
+// ones: the user tries them before saving. The name is not needed.
+func (service *Service) TestSettings(connection Connection) (CommandResult, error) {
+	connection = normalized(connection)
+	if connection.Name == "" {
+		connection.Name = "draft"
+	}
+	if err := validate(connection); err != nil {
+		return CommandResult{}, err
+	}
+	return testConnection(connection)
+}
+
+func testConnection(connection Connection) (CommandResult, error) {
 	result, err := execute(context.Background(), runArguments(connection, "true"), testTimeout)
 	if err != nil {
 		return CommandResult{}, err
@@ -99,13 +112,45 @@ func (service *Service) TestConnection(connectionID string) (CommandResult, erro
 		return result, failures.New(failures.KindInvalidInput, "the host did not answer in time")
 	}
 	if result.ExitCode != 0 {
-		message := strings.TrimSpace(result.Errors)
-		if message == "" {
-			message = "ssh failed"
-		}
-		return result, failures.New(failures.KindInvalidInput, message)
+		return result, failures.New(failures.KindInvalidInput, explainSSHFailure(result.Errors))
 	}
 	return result, nil
+}
+
+// sshFailureHints say what to do about the usual failures of ssh, found by
+// what it prints.
+var sshFailureHints = []struct {
+	printed string
+	hint    string
+}{
+	{"Permission denied", "the host refused the key: choose the key file, or add it to the agent with ssh-add"},
+	{"Host key verification failed", "the key of the host is not known yet: connect once from a terminal to accept it"},
+	{"REMOTE HOST IDENTIFICATION HAS CHANGED", "the key of the host changed since the last connection: check it, then update known_hosts"},
+	{"Could not resolve hostname", "the host name is unknown: check it, or the Host of your ssh configuration"},
+	{"Connection refused", "nothing answers on this port: check the port and that ssh runs on the host"},
+	{"timed out", "the host did not answer: check the address, the network or a VPN"},
+	{"No route to host", "the host cannot be reached from this network"},
+	{"no such identity", "the key file does not exist"},
+	{"bad permissions", "the key file is readable by others: ssh wants it private (chmod 600)"},
+}
+
+// explainSSHFailure turns what ssh printed into a sentence on what to do,
+// followed by the line of ssh that tells it.
+func explainSSHFailure(printed string) string {
+	lines := strings.Split(strings.TrimSpace(printed), "\n")
+	last := strings.TrimSpace(lines[len(lines)-1])
+	for _, known := range sshFailureHints {
+		if strings.Contains(strings.ToLower(printed), strings.ToLower(known.printed)) {
+			if last == "" {
+				return known.hint
+			}
+			return known.hint + " (" + last + ")"
+		}
+	}
+	if last == "" {
+		return "ssh failed"
+	}
+	return last
 }
 
 // KeysDirectory is where ssh keeps the keys of the user, where choosing a key
@@ -182,4 +227,14 @@ func validate(connection Connection) error {
 		return failures.New(failures.KindInvalidInput, "the port goes from 1 to 65535")
 	}
 	return nil
+}
+
+// normalized trims the settings as typed.
+func normalized(connection Connection) Connection {
+	connection.Name = strings.TrimSpace(connection.Name)
+	connection.Host = strings.TrimSpace(connection.Host)
+	connection.User = strings.TrimSpace(connection.User)
+	connection.IdentityFile = strings.TrimSpace(connection.IdentityFile)
+	connection.Description = strings.TrimSpace(connection.Description)
+	return connection
 }

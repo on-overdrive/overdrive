@@ -7,6 +7,7 @@ import {
   type Grant,
   type Tunnel,
 } from '@backend/features/sshconnections';
+import { readFailure } from '@core/runtime/failure';
 import { inDesktopHost } from '@core/runtime/desktop-host';
 import { onRuntimeEvent } from '@core/runtime/runtime-events';
 
@@ -22,6 +23,13 @@ export type ConnectionDraft = Pick<
   'id' | 'name' | 'host' | 'user' | 'port' | 'identityFile' | 'description'
 >;
 
+/** The last test of a saved connection, since launch. */
+export interface ConnectionCheck {
+  state: 'checking' | 'passed' | 'failed';
+  /** What failed, for a failed test. */
+  message: string;
+}
+
 /**
  * The SSH connections, the requests of agents to use them, the grants that
  * spare the user a question, and the open tunnels.
@@ -32,6 +40,8 @@ export class SSHConnectionsStore {
   readonly requests = signal<AccessRequest[]>([]);
   readonly grants = signal<Grant[]>([]);
   readonly tunnels = signal<Tunnel[]>([]);
+  /** The last test of each saved connection, by identifier. */
+  readonly checks = signal<Record<string, ConnectionCheck>>({});
 
   constructor() {
     void this.refresh();
@@ -62,7 +72,30 @@ export class SSHConnectionsStore {
 
   /** Connects to the host; rejects with what ssh said when it fails. */
   async test(connectionId: string): Promise<void> {
-    await SSHService.TestConnection(connectionId);
+    this.note(connectionId, { state: 'checking', message: '' });
+    try {
+      await SSHService.TestConnection(connectionId);
+      this.note(connectionId, { state: 'passed', message: '' });
+    } catch (error) {
+      this.note(connectionId, { state: 'failed', message: readFailure(error).message });
+      throw error;
+    }
+  }
+
+  /** Tries settings not saved yet; rejects with what to do when it fails. */
+  async testSettings(draft: ConnectionDraft): Promise<void> {
+    await SSHService.TestSettings(connectionToSave(draft));
+  }
+
+  /** Tests every saved connection at once; each test notes its own result. */
+  async testAll(): Promise<void> {
+    await Promise.all(
+      this.connections().map((connection) => this.test(connection.id).catch(() => undefined)),
+    );
+  }
+
+  private note(connectionId: string, check: ConnectionCheck): void {
+    this.checks.update((checks) => ({ ...checks, [connectionId]: check }));
   }
 
   /** Opens an interactive session to the host in a new terminal. */

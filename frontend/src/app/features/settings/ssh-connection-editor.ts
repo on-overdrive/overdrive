@@ -100,6 +100,20 @@ interface EditorStatus {
         @if (status(); as status) {
           <span class="status" [attr.data-tone]="status.tone">{{ status.text | t }}</span>
         }
+        <button
+          type="button"
+          class="button small"
+          [disabled]="busy() || !draft().host.trim()"
+          [title]="
+            (dirty()
+              ? 'Try these settings before saving them'
+              : 'Connect to the host and run nothing'
+            ) | t
+          "
+          (click)="test()"
+        >
+          <app-icon name="passed" [size]="12" /> {{ 'Test' | t }}
+        </button>
         @if (draft().id) {
           <button type="button" class="button small ghost danger" (click)="remove()">
             {{ 'Delete' | t }}
@@ -112,14 +126,6 @@ interface EditorStatus {
             (click)="connect()"
           >
             <app-icon name="terminal" [size]="12" /> {{ 'Connect' | t }}
-          </button>
-          <button
-            type="button"
-            class="button small"
-            [disabled]="busy() || dirty()"
-            (click)="test()"
-          >
-            {{ 'Test' | t }}
           </button>
         }
         <button type="submit" class="button small primary" [disabled]="busy() || !dirty()">
@@ -246,7 +252,11 @@ export class SSHConnectionEditor {
     this.busy.set(true);
     this.status.set({ text: 'Connecting…', tone: 'checking' });
     try {
-      await this.store.test(this.draft().id);
+      if (this.draft().id && !this.dirty()) {
+        await this.store.test(this.draft().id);
+      } else {
+        await this.store.testSettings(this.draft());
+      }
       this.status.set({ text: 'Connected', tone: 'passed' });
     } catch (error) {
       this.status.set({ text: readFailure(error).message, tone: 'failed' });

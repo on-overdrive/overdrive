@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- An SSH connection can be tested before it is saved, and every connection at
+  once with Test all, each marked connected or failed in the list. A failure
+  says what to do, such as adding the key to the agent or accepting the key of
+  the host.
 - The cleanup of old branches lets you choose which branches are never
   deleted (release/*, hotfix/*, staging and production at first, as patterns
   or by name from the list), filter the list by name, message, author, merged

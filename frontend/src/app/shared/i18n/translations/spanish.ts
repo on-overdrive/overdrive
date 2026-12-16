@@ -1739,4 +1739,7 @@ export const SPANISH: Record<string, string> = {
   '{count} deleted since launch can still be restored.':
     '{count} borradas desde el inicio aún se pueden restaurar.',
   'Restore them': 'Restaurarlas',
+  'Try these settings before saving them': 'Probar estos ajustes antes de guardarlos',
+  'Connect to the host and run nothing': 'Conectarse al host sin ejecutar nada',
+  'Test all': 'Probar todas',
 };

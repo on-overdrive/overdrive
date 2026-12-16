@@ -1670,4 +1670,7 @@ export const CHINESE: Record<string, string> = {
   '{count} stale branches': '{count} 个过期分支',
   '{count} deleted since launch can still be restored.': '启动以来删除的 {count} 个分支仍可恢复。',
   'Restore them': '恢复它们',
+  'Try these settings before saving them': '保存前先试用这些设置',
+  'Connect to the host and run nothing': '连接到主机但不运行任何命令',
+  'Test all': '全部测试',
 };

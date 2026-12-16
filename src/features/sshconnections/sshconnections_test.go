@@ -267,3 +267,27 @@ func TestExecuteReportsTheExitCodeAndTheTimeout(t *testing.T) {
 		t.Fatalf("missing executable returned %v", err)
 	}
 }
+
+func TestExplainSSHFailure(t *testing.T) {
+	tests := []struct {
+		printed string
+		want    string
+	}{
+		{"user@host: Permission denied (publickey).\n", "the host refused the key: choose the key file, or add it to the agent with ssh-add (user@host: Permission denied (publickey).)"},
+		{"ssh: Could not resolve hostname nowhere: nodename nor servname provided\n", "the host name is unknown: check it, or the Host of your ssh configuration (ssh: Could not resolve hostname nowhere: nodename nor servname provided)"},
+		{"something new\n", "something new"},
+		{"", "ssh failed"},
+	}
+	for _, test := range tests {
+		if got := explainSSHFailure(test.printed); got != test.want {
+			t.Errorf("explainSSHFailure(%q) = %q, want %q", test.printed, got, test.want)
+		}
+	}
+}
+
+func TestTestSettingsRefusesAHostThatIsAnOption(t *testing.T) {
+	service := &Service{}
+	if _, err := service.TestSettings(Connection{Host: "-oProxyCommand=evil"}); !failures.Is(err, failures.KindInvalidInput) {
+		t.Fatalf("tested an option as a host: %v", err)
+	}
+}

@@ -1860,4 +1860,7 @@ export const FRENCH: Record<string, string> = {
   '{count} deleted since launch can still be restored.':
     '{count} supprimées depuis le lancement peuvent encore être restaurées.',
   'Restore them': 'Les restaurer',
+  'Try these settings before saving them': 'Essayer ces réglages avant de les enregistrer',
+  'Connect to the host and run nothing': 'Se connecter à l’hôte sans rien exécuter',
+  'Test all': 'Tout tester',
 };

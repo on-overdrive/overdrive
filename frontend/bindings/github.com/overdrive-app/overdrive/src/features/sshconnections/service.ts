@@ -97,6 +97,14 @@ export function TestConnection(connectionID: string): $CancellablePromise<$model
 }
 
 /**
+ * TestSettings checks settings not saved yet, as TestConnection checks saved
+ * ones: the user tries them before saving. The name is not needed.
+ */
+export function TestSettings(connection: $models.Connection): $CancellablePromise<$models.CommandResult> {
+    return $Call.ByID(1889731574, connection);
+}
+
+/**
  * Tunnels returns the open tunnels.
  */
 export function Tunnels(): $CancellablePromise<$models.Tunnel[] | null> {

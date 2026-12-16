@@ -1700,4 +1700,7 @@ export const ARABIC: Record<string, string> = {
   '{count} deleted since launch can still be restored.':
     'لا يزال بالإمكان استعادة {count} محذوفة منذ التشغيل.',
   'Restore them': 'استعادتها',
+  'Try these settings before saving them': 'جرّب هذه الإعدادات قبل حفظها',
+  'Connect to the host and run nothing': 'الاتصال بالمضيف دون تشغيل أي شيء',
+  'Test all': 'اختبار الكل',
 };
