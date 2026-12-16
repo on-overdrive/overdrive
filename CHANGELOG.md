@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Settings > Appearance chooses the font of the interface and the monospace
+  font of code and terminals, among a few common ones. Open terminals follow
+  the change; a font missing from the computer falls back to the system's.
+
 ## [0.21.0] - 2026-12-15
 
 ### Added
