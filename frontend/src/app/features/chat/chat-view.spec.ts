@@ -1,5 +1,7 @@
 import { signal } from '@angular/core';
+import { By } from '@angular/platform-browser';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
+import { setTransport } from '@wailsio/runtime';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ChatComposer } from './chat-composer';
 import { ChatView } from './chat-view';
@@ -39,6 +41,7 @@ describe('ChatView', () => {
     fixture.destroy();
     terminal.remove();
     vi.unstubAllGlobals();
+    setTransport(null);
   });
 
   const field = () => (fixture.nativeElement as HTMLElement).querySelector('textarea');
@@ -72,5 +75,20 @@ describe('ChatView', () => {
     fixture.componentRef.setInput('focused', true);
     await fixture.whenStable();
     expect(document.activeElement).toBe(answer);
+  });
+
+  it('gives back the message of an agent that stopped without reading it', async () => {
+    setTransport({ call: () => Promise.resolve(null) });
+    await fixture.whenStable();
+    fixture.debugElement
+      .query(By.directive(ChatComposer))
+      .componentInstance.sent.emit('review this');
+    await fixture.whenStable();
+    expect(fixture.nativeElement.querySelector('.sending-label')).not.toBeNull();
+
+    fixture.componentRef.setInput('running', false);
+    await fixture.whenStable();
+    expect(field()?.value).toBe('review this');
+    expect(fixture.nativeElement.querySelector('.sending-label')).toBeNull();
   });
 });

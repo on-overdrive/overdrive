@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- A message sent from the chat in a folder new to Claude Code answered "No,
+  exit" when it asked whether to trust the folder: the agent stopped and the
+  message was lost. The chat now points to the question in the terminal, and
+  keeps the message.
+- A message an agent stopped without reading returns to the field of the chat.
+
 ## [0.21.0] - 2026-12-15
 
 ### Added
