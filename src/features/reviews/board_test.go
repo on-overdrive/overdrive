@@ -145,7 +145,7 @@ func TestBoardSortsThePullRequestsOfTheAccount(t *testing.T) {
 	settings := newMemoryStore()
 	secrets := newMemoryStore()
 	settings.values[giteaSiteKey] = server.URL
-	secrets.values[giteaTokenName] = "secret"
+	secrets.values[accountTokenName(ProviderGitea)] = "secret"
 	board, err := newTestService(settings, secrets, projects{}, eventbus.New()).Board()
 	if err != nil {
 		t.Fatal(err)
@@ -331,7 +331,7 @@ func TestBoardRereadsOnlyThePullRequestsThatChanged(t *testing.T) {
 
 	settings, secrets := newMemoryStore(), newMemoryStore()
 	settings.values[giteaSiteKey] = server.URL
-	secrets.values[giteaTokenName] = "secret"
+	secrets.values[accountTokenName(ProviderGitea)] = "secret"
 	service := newTestService(settings, secrets, projects{}, eventbus.New())
 	read := func() PullRequestBoard {
 		t.Helper()
@@ -361,7 +361,7 @@ func TestBoardRereadsOnlyThePullRequestsThatChanged(t *testing.T) {
 func TestADisabledBoardIsNotRead(t *testing.T) {
 	settings, secrets := newMemoryStore(), newMemoryStore()
 	settings.values[giteaSiteKey] = "http://127.0.0.1:1"
-	secrets.values[giteaTokenName] = "secret"
+	secrets.values[accountTokenName(ProviderGitea)] = "secret"
 	service := newTestService(settings, secrets, projects{}, eventbus.New())
 	if err := service.SetBoardSettings(BoardSettings{Enabled: false, IntervalMinutes: 3}); err != nil {
 		t.Fatal(err)

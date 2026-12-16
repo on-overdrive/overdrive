@@ -24,70 +24,55 @@ func (service *Service) Board() (PullRequestBoard, error) {
 	return board, nil
 }
 
-// forgeReading is what one forge gave to the board.
+// forgeReading is what one account gave to the board.
 type forgeReading struct {
+	// login names the account in its problems, when its server has several.
+	login    string
 	pulls    []BoardPullRequest
 	roles    []string
 	problems []error
 }
 
-// readBoard reads every connected forge. A forge that cannot be read at all
-// becomes a problem of the board, unless no forge could be read.
+// readBoard reads every connected account. An account that cannot be read at
+// all becomes a problem of the board, unless none could be read.
 func (service *Service) readBoard() (PullRequestBoard, error) {
 	board := PullRequestBoard{Accounts: []BoardAccount{}, Authored: []BoardPullRequest{}, ToReview: []BoardPullRequest{}, Problems: []string{}}
-	accounts, cache, generation := service.watcher.cached()
-	nextAccounts := map[string]string{}
-	var nextCache boardCache
+	connections, err := service.store.connections("")
+	if err != nil {
+		return board, err
+	}
+	caches, generation := service.watcher.cached()
+	nextCaches := map[string]boardCache{}
 	readings := []forgeReading{}
 	failed := []error{}
-
-	// login is the cached account of a forge, else the one its token gives.
-	login := func(provider string, host string, read func() (string, error)) (string, bool) {
-		key := provider + ":" + host
-		account := accounts[key]
-		if account == "" {
-			var err error
-			if account, err = read(); err != nil {
-				failed = append(failed, err)
-				return "", false
-			}
-		}
-		nextAccounts[key] = account
-		board.Accounts = append(board.Accounts, BoardAccount{Provider: provider, Host: host, Login: account})
-		return account, true
+	accounts := service.signIn(connections)
+	accountsOnHost := map[string]int{}
+	for _, account := range accounts {
+		accountsOnHost[account.host()]++
 	}
-
-	if service.giteaConnected() {
-		forge, err := service.gitea()
-		if err != nil {
-			return board, err
+	for _, account := range accounts {
+		client, err := service.clientOf(account.connection)
+		if err == nil {
+			err = account.err
 		}
-		if account, ok := login(ProviderGitea, forge.host(), forge.account); ok {
-			pulls, roles, giteaCache, problems := forge.board(account, cache)
-			nextCache = giteaCache
-			readings = append(readings, forgeReading{pulls: pulls, roles: roles, problems: problems})
-		}
-	}
-	for _, host := range service.gitHubBoardHosts() {
-		hub, err := service.gitHub(host)
 		if err != nil {
+			failed = append(failed, err)
 			continue
 		}
-		if account, ok := login(ProviderGitHub, host, hub.account); ok {
-			pulls, roles, problems := hub.board(account, host)
-			readings = append(readings, forgeReading{pulls: pulls, roles: roles, problems: problems})
+		board.Accounts = append(board.Accounts, BoardAccount{Provider: account.Provider, Host: account.host(), Login: account.login})
+		var reading forgeReading
+		switch forge := client.(type) {
+		case gitHub:
+			reading.pulls, reading.roles, reading.problems = forge.board(account.login, account.host())
+		case gitLab:
+			reading.pulls, reading.roles, reading.problems = forge.board(account.login)
+		case gitea:
+			reading.pulls, reading.roles, nextCaches[account.ID], reading.problems = forge.board(account.login, caches[account.ID])
 		}
-	}
-
-	if service.gitLabConnected() {
-		lab, err := service.gitLab()
-		if err != nil {
-			return board, err
+		if accountsOnHost[account.host()] > 1 {
+			reading.login = account.login
 		}
-		if account, ok := login(ProviderGitLab, hostNameOf(lab.siteURL), lab.account); ok {
-			pulls, roles, problems := lab.board(account)
-			readings = append(readings, forgeReading{pulls: pulls, roles: roles, problems: problems})
-		}
+		readings = append(readings, reading)
 	}
 
 	if len(readings) == 0 {
@@ -96,62 +81,70 @@ func (service *Service) readBoard() (PullRequestBoard, error) {
 		}
 		return board, failures.New(failures.KindInvalidInput, "connect GitHub, GitLab or Gitea in the settings")
 	}
-	service.watcher.keep(generation, nextAccounts, nextCache)
+	service.watcher.keep(generation, nextCaches)
 
 	seenProblems := map[string]bool{}
-	addProblem := func(problem error) {
+	addProblem := func(login string, problem error) {
+		if problem == errNotFoundResponse {
+			return
+		}
 		message := readableMessage(problem)
-		if problem != errNotFoundResponse && !seenProblems[message] {
+		if login != "" {
+			message = login + ": " + message
+		}
+		if !seenProblems[message] {
 			seenProblems[message] = true
 			board.Problems = append(board.Problems, message)
 		}
 	}
 	for _, problem := range failed {
-		addProblem(problem)
+		addProblem("", problem)
 	}
-	projectOf := service.projectsByRepository()
 	for _, reading := range readings {
 		for _, problem := range reading.problems {
-			addProblem(problem)
-		}
-		for position, pull := range reading.pulls {
-			pull.ProjectID = projectOf[hostedRepositoryKey(pull.Repository)]
-			if reading.roles[position] == RoleAuthor {
-				board.Authored = append(board.Authored, pull)
-			} else {
-				board.ToReview = append(board.ToReview, pull)
-			}
+			addProblem(reading.login, problem)
 		}
 	}
+	projectOf := service.projectsByRepository()
+	// Two accounts may see the same pull request: it is shown once, to its
+	// author rather than to a reviewer.
+	shown := map[string]bool{}
+	pullsAs := func(wanted func(role string) bool) []BoardPullRequest {
+		pulls := []BoardPullRequest{}
+		for _, reading := range readings {
+			for position, pull := range reading.pulls {
+				key := pullRequestKey(pull)
+				if !wanted(reading.roles[position]) || shown[key] {
+					continue
+				}
+				shown[key] = true
+				pull.ProjectID = projectOf[hostedRepositoryKey(pull.Repository)]
+				pulls = append(pulls, pull)
+			}
+		}
+		return pulls
+	}
+	board.Authored = pullsAs(func(role string) bool { return role == RoleAuthor })
+	board.ToReview = pullsAs(func(role string) bool { return role != RoleAuthor })
 	sortByUpdate(board.Authored)
 	sortByUpdate(board.ToReview)
 	return board, nil
-}
-
-// gitHubBoardHosts is the GitHub host the board reads: the Enterprise server
-// when one is set, as the connection test does, else github.com. A host
-// without a token, saved or lent by the GitHub CLI, is left out.
-func (service *Service) gitHubBoardHosts() []string {
-	host := gitHubPublicHost
-	if enterprise := service.store.setting(gitHubEnterpriseKey); enterprise != "" {
-		if hostName := hostNameOf(enterprise); hostName != "" {
-			host = hostName
-		}
-	}
-	if service.store.gitHubToken(host) == "" {
-		return nil
-	}
-	return []string{host}
 }
 
 // projectsByRepository maps the repository of each project on a known forge
 // to its ID.
 func (service *Service) projectsByRepository() map[string]string {
 	projectOf := map[string]string{}
+	// The caller read the accounts already: they can be read.
+	accounts, _ := service.store.connections("")
+	hosts := map[string]bool{}
+	for _, account := range accounts {
+		hosts[account.host()] = true
+	}
 	ctx := context.Background()
 	for projectID, folder := range service.projects.ProjectFolders() {
 		repository, err := remoteRepository(ctx, folder)
-		if err != nil || service.providerOf(repository.Host) == "" {
+		if err != nil || !hosts[repository.Host] {
 			continue
 		}
 		projectOf[hostedRepositoryKey(repository)] = projectID

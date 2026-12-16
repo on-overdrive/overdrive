@@ -6,7 +6,7 @@ import { APPEARANCE_OPTIONS } from '@features/settings/appearance-settings';
 import { ThemePicker } from '@features/settings/theme-picker';
 import { ThemeStore } from '@core/theme/theme-store';
 import { DefaultAgentCard } from '@features/settings/default-agent-card';
-import type { GitServer } from '@features/settings/git-server-settings';
+import type { GitServer } from '@core/integrations/reviews-store';
 import { AgentIcon } from '@shared/agent-icon';
 import { DialogFrame } from '@shared/dialog-frame';
 import { Icon } from '@shared/icon';

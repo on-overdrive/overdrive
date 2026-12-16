@@ -22,15 +22,15 @@ func (source mergedTasks) Task(taskID string) (automerge.Task, bool, error) {
 	if err != nil {
 		return automerge.Task{}, false, err
 	}
-	return automerge.Task{ID: task.ID, Title: task.Title, WorktreePath: task.WorktreePath, Branch: task.Branch}, true, nil
+	return automerge.Task{ID: task.ID, ProjectID: task.ProjectID, Title: task.Title, WorktreePath: task.WorktreePath, Branch: task.Branch}, true, nil
 }
 
 type mergingForge struct {
 	reviews *reviews.Service
 }
 
-func (forge mergingForge) PullRequest(worktreePath string, branch string) (automerge.PullRequest, error) {
-	state, err := reviews.ReadMergeState(forge.reviews, worktreePath, branch)
+func (forge mergingForge) PullRequest(projectID string, worktreePath string, branch string) (automerge.PullRequest, error) {
+	state, err := reviews.ReadMergeState(forge.reviews, projectID, worktreePath, branch)
 	if err != nil || state.PullRequest == nil {
 		return automerge.PullRequest{}, err
 	}
@@ -48,6 +48,7 @@ func (forge mergingForge) PullRequest(worktreePath string, branch string) (autom
 
 func (forge mergingForge) Merge(request automerge.MergeRequest) error {
 	return reviews.MergePullRequest(forge.reviews, reviews.MergeRequest{
+		ProjectID:    request.ProjectID,
 		WorktreePath: request.WorktreePath,
 		Branch:       request.Branch,
 		Number:       request.Number,

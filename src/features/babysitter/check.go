@@ -44,7 +44,7 @@ func (service *Service) examine(current *watch, forced bool) bool {
 	}
 
 	current.CheckedAt = now
-	activity, err := service.forge.Activity(task.WorktreePath, task.Branch)
+	activity, err := service.forge.Activity(task.ProjectID, task.WorktreePath, task.Branch)
 	if err != nil {
 		current.problem(now, "Could not read the pull request: "+err.Error())
 		return true

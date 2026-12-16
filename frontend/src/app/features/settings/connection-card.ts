@@ -130,14 +130,13 @@ export class ConnectionCard {
   });
 
   constructor() {
-    // The saved values fill the form, and a saved connection is tested.
-    effect(() => {
-      const state = this.state();
-      untracked(() => {
-        this.siteUrl.set(state.siteUrl);
-        this.user.set(state.user);
-      });
-    });
+    // The saved values fill the form, and a saved connection is tested. Each is
+    // followed on its own, so that reading the settings again, as when another
+    // account is saved, keeps what is being typed.
+    const savedSiteUrl = computed(() => this.state().siteUrl);
+    const savedUser = computed(() => this.state().user);
+    effect(() => this.siteUrl.set(savedSiteUrl()));
+    effect(() => this.user.set(savedUser()));
     const testKey = computed(() => {
       const state = this.state();
       return `${state.saved}|${state.borrowedFrom}|${state.siteUrl}|${state.user}|${state.hasToken}`;

@@ -2058,4 +2058,16 @@ export const SPANISH: Record<string, string> = {
   'Creation date': 'Fecha de creación',
   'New folder': 'Nueva carpeta',
   'No conversation matches': 'Ninguna conversación coincide',
+  'Account of {project}': 'Cuenta de {project}',
+  'Account used for this project': 'Cuenta usada para este proyecto',
+  'Automatic ({account})': 'Automática ({account})',
+  'Account that cannot be read': 'Cuenta que no se puede leer',
+  'Automatic uses the account owning the repository, else the one that may push to it. Commits and pushes still use your git configuration.':
+    'Automática usa la cuenta propietaria del repositorio o, si no, la que puede hacer push. Los commits y los pushes siguen usando tu configuración de git.',
+  Automatic: 'Automático',
+  '{service} accounts': 'Cuentas de {service}',
+  'Add as many as you need, such as a work and a personal one. Each project uses the account that matches its repository.':
+    'Añade tantas como necesites, por ejemplo una de trabajo y otra personal. Cada proyecto usa la cuenta que corresponde a su repositorio.',
+  'These settings apply to every server and account.':
+    'Estos ajustes se aplican a todos los servidores y cuentas.',
 };

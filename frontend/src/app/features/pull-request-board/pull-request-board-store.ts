@@ -71,19 +71,10 @@ export class PullRequestBoardStore {
   readonly reviewPrompt = signal<ReviewPrompt>({ brief: '', firstInstruction: '' });
 
   /**
-   * Whether a forge can be read: Gitea connected, or GitHub or GitLab with a
+   * Whether a forge can be read: an account on GitHub, GitLab or Gitea with a
    * token, saved or lent by their command line tool once it is logged in.
    */
-  readonly connected = computed(() => {
-    const { github, gitlab, gitea } = this.reviews.configuration();
-    return (
-      github.hasToken ||
-      github.cliInstalled ||
-      gitlab.hasToken ||
-      gitlab.cliInstalled ||
-      (gitea.siteUrl !== '' && gitea.hasToken)
-    );
-  });
+  readonly connected = this.reviews.anyAccount;
 
   /** Whether the board can show: a forge connected and the board turned on. */
   readonly available = computed(() => this.connected() && this.settings().enabled);

@@ -79,7 +79,7 @@ func newGitHubBoardServer(t *testing.T, answers map[string]any) *httptest.Server
 func gitHubBoardService(serverURL string) *Service {
 	settings, secrets := newMemoryStore(), newMemoryStore()
 	settings.values[gitHubEnterpriseKey] = serverURL
-	secrets.values[gitHubTokenName] = "secret"
+	secrets.values[accountTokenName(ProviderGitHub)] = "secret"
 	return newTestService(settings, secrets, projects{}, eventbus.New())
 }
 
@@ -157,7 +157,7 @@ func TestBoardShowsAForgeWhenTheOtherCannotBeRead(t *testing.T) {
 	if err := service.store.settings.Set(giteaSiteKey, "http://127.0.0.1:1"); err != nil {
 		t.Fatal(err)
 	}
-	if err := service.store.secrets.Set(giteaTokenName, "secret"); err != nil {
+	if err := service.store.secrets.Set(accountTokenName(ProviderGitea), "secret"); err != nil {
 		t.Fatal(err)
 	}
 

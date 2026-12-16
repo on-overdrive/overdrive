@@ -9,12 +9,6 @@ import { PullRequestBoardStore } from '@features/pull-request-board/pull-request
 import { OnboardingIssueTracker } from './onboarding-issue-tracker';
 import { OnboardingSourceControl } from './onboarding-source-control';
 
-const NO_SERVERS = {
-  github: { enterpriseUrl: '', hasToken: false, cliInstalled: false },
-  gitlab: { siteUrl: '', hasToken: false, cliInstalled: false },
-  gitea: { siteUrl: '', hasToken: false },
-};
-
 function pick(fixture: ComponentFixture<unknown>, title: string): void {
   const host = fixture.nativeElement as HTMLElement;
   const tile = [...host.querySelectorAll('app-service-picker button')].find((button) =>
@@ -40,7 +34,7 @@ describe('The steps connecting a service', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: ConnectionsStore, useValue: { connected, testAll: () => Promise.resolve() } },
-        { provide: ReviewsStore, useValue: { configuration: signal(NO_SERVERS) } },
+        { provide: ReviewsStore, useValue: { accountsOf: () => [], lendsLogin: () => false } },
         { provide: PullRequestBoardStore, useValue: { connected: signal(true) } },
         {
           provide: JiraStore,

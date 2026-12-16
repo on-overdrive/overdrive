@@ -17,7 +17,7 @@ func (fake fakeTasks) Task(taskID string) (Task, bool, error) {
 
 type fakeForge struct{ activity Activity }
 
-func (fake *fakeForge) Activity(string, string) (Activity, error) { return fake.activity, nil }
+func (fake *fakeForge) Activity(string, string, string) (Activity, error) { return fake.activity, nil }
 
 type fakeAgents struct {
 	mutex   sync.Mutex

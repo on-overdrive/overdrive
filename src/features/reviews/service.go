@@ -4,7 +4,6 @@ import (
 	"context"
 	"log/slog"
 	"net/http"
-	"net/url"
 	"os"
 	"strings"
 
@@ -41,6 +40,8 @@ type Service struct {
 	environment func(name string) string
 	// merges notes the pull requests the tasks merged; nil notes none.
 	merges MergeRecorder
+	// accesses keeps what the accounts may do with the repositories.
+	accesses *accessCache
 }
 
 // NewService returns the reviews service.
@@ -55,6 +56,7 @@ func NewService(settings SettingsStore, secrets SecretStore, projects ProjectLis
 
 		jenkinsJobs: &jenkinsJobList{},
 		environment: os.Getenv,
+		accesses:    &accessCache{},
 	}
 }
 
@@ -63,7 +65,7 @@ func (service *Service) Configuration() Configuration {
 	return service.store.configuration(service.projects.ProjectIDs(), service.projects.ProjectFolders(), detectJenkins(service.environment))
 }
 
-// Save stores the connection of a service.
+// Save stores the connection of Jenkins or Sonar.
 func (service *Service) Save(request ConnectionRequest) error {
 	if err := service.store.save(request); err != nil {
 		return err
@@ -71,18 +73,11 @@ func (service *Service) Save(request ConnectionRequest) error {
 	if request.Service == ProviderJenkins {
 		service.jenkinsJobs.forget()
 	}
-	if isForge(request.Service) {
-		service.watcher.forget()
-		service.watcher.wake()
-	}
 	return nil
 }
 
-// Disconnect forgets the connection of a service.
+// Disconnect forgets the connection of Jenkins or Sonar.
 func (service *Service) Disconnect(serviceName string) error {
-	if isForge(serviceName) {
-		service.watcher.forget()
-	}
 	return service.store.disconnect(serviceName)
 }
 
@@ -198,31 +193,9 @@ func (service *Service) repositoryOfProject(projectID string) Repository {
 	return repository
 }
 
-// TestConnection returns the account the connection of a service uses.
+// TestConnection returns the account the connection of Jenkins or Sonar uses.
 func (service *Service) TestConnection(serviceName string) (string, error) {
 	switch serviceName {
-	case ProviderGitHub:
-		host := gitHubPublicHost
-		if enterprise, err := url.Parse(service.store.setting(gitHubEnterpriseKey)); err == nil && enterprise.Host != "" {
-			host = enterprise.Hostname()
-		}
-		hub, err := service.gitHub(host)
-		if err != nil {
-			return "", err
-		}
-		return hub.account()
-	case ProviderGitLab:
-		lab, err := service.gitLab()
-		if err != nil {
-			return "", err
-		}
-		return lab.account()
-	case ProviderGitea:
-		forge, err := service.gitea()
-		if err != nil {
-			return "", err
-		}
-		return forge.account()
 	case ProviderJenkins:
 		server, err := service.jenkins()
 		if err != nil {
@@ -243,61 +216,26 @@ func (service *Service) TestConnection(serviceName string) (string, error) {
 // its builds. What cannot be read is listed in Problems.
 func (service *Service) Review(request ReviewRequest) (Review, error) {
 	review := Review{Builds: []Build{}, Problems: []string{}}
-	repository, err := remoteRepository(context.Background(), request.WorktreePath)
-	if err == nil {
-		repository.Provider = service.providerOf(repository.Host)
-		review.Repository = repository
-	}
 	problem := func(err error) {
 		if err != nil && err != errNotFoundResponse {
 			review.Problems = append(review.Problems, readableMessage(err))
 		}
 	}
-
-	switch review.Repository.Provider {
-	case ProviderGitHub:
-		hub, err := service.gitHub(repository.Host)
-		if err != nil {
+	repository, err := remoteRepository(context.Background(), request.WorktreePath)
+	if err == nil {
+		review.Repository = repository
+		account, err := service.accountFor(request.ProjectID, repository)
+		problem(err)
+		if account != nil {
+			repository.Provider = account.Provider
+			review.Repository, review.Account = repository, account.loginAmongSeveral()
+			client, err := service.clientOf(account.connection)
 			problem(err)
-			break
+			if err == nil {
+				review.CanOpenPullRequest = true
+				readBranch(client, repository, request.Branch, &review, problem)
+			}
 		}
-		review.CanOpenPullRequest = true
-		pull, err := hub.pullRequest(repository, request.Branch)
-		problem(err)
-		review.PullRequest = pull
-		build, err := hub.build(repository, request.Branch)
-		problem(err)
-		if build != nil {
-			review.Builds = append(review.Builds, *build)
-		}
-	case ProviderGitLab:
-		lab, err := service.gitLab()
-		if err != nil {
-			problem(err)
-			break
-		}
-		review.CanOpenPullRequest = true
-		pull, pipeline, err := lab.branch(repository, request.Branch)
-		problem(err)
-		review.PullRequest = pull
-		if err != nil {
-			break
-		}
-		build, err := lab.build(repository, pull, pipeline)
-		problem(err)
-		if build != nil {
-			review.Builds = append(review.Builds, *build)
-		}
-	case ProviderGitea:
-		forge, err := service.gitea()
-		if err != nil {
-			problem(err)
-			break
-		}
-		review.CanOpenPullRequest = true
-		pull, err := forge.pullRequest(repository, request.Branch)
-		problem(err)
-		review.PullRequest = pull
 	}
 
 	if job := service.jenkinsJobOf(request.ProjectID, repository); job != "" {
@@ -347,6 +285,34 @@ func UseMergeRecorder(service *Service, recorder MergeRecorder) {
 	service.merges = recorder
 }
 
+// readBranch reads the pull request of a branch and the builds its forge runs.
+func readBranch(client forgeClient, repository Repository, branch string, review *Review, problem func(error)) {
+	addBuild := func(build *Build, err error) {
+		problem(err)
+		if build != nil {
+			review.Builds = append(review.Builds, *build)
+		}
+	}
+	switch forge := client.(type) {
+	case gitHub:
+		pull, err := forge.pullRequest(repository, branch)
+		problem(err)
+		review.PullRequest = pull
+		addBuild(forge.build(repository, branch))
+	case gitLab:
+		pull, pipeline, err := forge.branch(repository, branch)
+		problem(err)
+		review.PullRequest = pull
+		if err == nil {
+			addBuild(forge.build(repository, pull, pipeline))
+		}
+	case gitea:
+		pull, err := forge.pullRequest(repository, branch)
+		problem(err)
+		review.PullRequest = pull
+	}
+}
+
 // OpenPullRequest opens a pull request for the branch of a workspace, which
 // must be pushed first.
 func (service *Service) OpenPullRequest(request PullRequestRequest) (PullRequest, error) {
@@ -354,34 +320,14 @@ func (service *Service) OpenPullRequest(request PullRequestRequest) (PullRequest
 		return PullRequest{}, failures.New(failures.KindInvalidInput, "give the pull request a title")
 	}
 	ctx := context.Background()
-	repository, err := remoteRepository(ctx, request.WorktreePath)
+	client, repository, err := service.clientOfWorktree(request.ProjectID, request.WorktreePath)
 	if err != nil {
 		return PullRequest{}, err
 	}
 	if _, err := gitcommand.NewRunner(request.WorktreePath).Run(ctx, "show-ref", "--verify", "--quiet", "refs/remotes/"+originRemote+"/"+request.Branch); err != nil {
 		return PullRequest{}, failures.New(failures.KindConflict, "push the branch before opening a pull request")
 	}
-	switch service.providerOf(repository.Host) {
-	case ProviderGitHub:
-		hub, err := service.gitHub(repository.Host)
-		if err != nil {
-			return PullRequest{}, err
-		}
-		return hub.createPullRequest(repository, request)
-	case ProviderGitLab:
-		lab, err := service.gitLab()
-		if err != nil {
-			return PullRequest{}, err
-		}
-		return lab.createPullRequest(repository, request)
-	case ProviderGitea:
-		forge, err := service.gitea()
-		if err != nil {
-			return PullRequest{}, err
-		}
-		return forge.createPullRequest(repository, request)
-	}
-	return PullRequest{}, unknownForge(repository.Host)
+	return client.createPullRequest(repository, request)
 }
 
 // StartBuild starts the Jenkins job of a project for a branch.
@@ -415,53 +361,6 @@ func openPullRequestNumber(pull *PullRequest) int {
 		return 0
 	}
 	return pull.Number
-}
-
-// providerOf is the connected forge hosting the repository; a GitHub or
-// GitLab host without a token counts as none, so the review card stays hidden.
-func (service *Service) providerOf(host string) string {
-	switch {
-	case service.store.isGitHubHost(host) && service.store.gitHubToken(host) != "":
-		return ProviderGitHub
-	case service.store.isGitLabHost(host) && service.store.gitLabToken() != "":
-		return ProviderGitLab
-	case service.store.isGiteaHost(host):
-		return ProviderGitea
-	}
-	return ""
-}
-
-func (service *Service) gitHub(host string) (gitHub, error) {
-	token := service.store.gitHubToken(host)
-	if token == "" {
-		return gitHub{}, failures.New(failures.KindInvalidInput, "connect GitHub in the settings, or log in with gh auth login")
-	}
-	return gitHub{client: service.client, apiBase: service.gitHubAPIBase(host), token: token}, nil
-}
-
-// gitHubAPIBase is the API of the host; an Enterprise server is reached at
-// its configured address.
-func (service *Service) gitHubAPIBase(host string) string {
-	if enterprise := service.store.setting(gitHubEnterpriseKey); host != gitHubPublicHost && enterprise != "" {
-		return enterprise + "/api/v3"
-	}
-	return gitHubAPIBase(host)
-}
-
-func (service *Service) gitLab() (gitLab, error) {
-	token := service.store.gitLabToken()
-	if token == "" {
-		return gitLab{}, failures.New(failures.KindInvalidInput, "connect GitLab in the settings, or log in with glab auth login")
-	}
-	return gitLab{client: service.client, siteURL: service.store.gitLabSite(), token: token}, nil
-}
-
-func (service *Service) gitea() (gitea, error) {
-	site, token := service.store.setting(giteaSiteKey), service.store.secret(giteaTokenName)
-	if site == "" || token == "" {
-		return gitea{}, failures.New(failures.KindInvalidInput, "connect Gitea in the settings")
-	}
-	return gitea{client: service.client, siteURL: site, token: token}, nil
 }
 
 func (service *Service) jenkins() (jenkins, error) {

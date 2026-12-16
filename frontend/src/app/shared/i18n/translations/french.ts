@@ -2191,4 +2191,16 @@ export const FRENCH: Record<string, string> = {
   'Creation date': 'Date de création',
   'New folder': 'Nouveau dossier',
   'No conversation matches': 'Aucune conversation ne correspond',
+  'Account of {project}': 'Compte de {project}',
+  'Account used for this project': 'Compte utilisé pour ce projet',
+  'Automatic ({account})': 'Automatique ({account})',
+  'Account that cannot be read': 'Compte illisible',
+  'Automatic uses the account owning the repository, else the one that may push to it. Commits and pushes still use your git configuration.':
+    'Automatique utilise le compte propriétaire du dépôt, sinon celui qui peut y pousser. Les commits et les pushs utilisent toujours votre configuration git.',
+  Automatic: 'Automatique',
+  '{service} accounts': 'Comptes {service}',
+  'Add as many as you need, such as a work and a personal one. Each project uses the account that matches its repository.':
+    'Ajoutez-en autant que nécessaire, par exemple un professionnel et un personnel. Chaque projet utilise le compte qui correspond à son dépôt.',
+  'These settings apply to every server and account.':
+    'Ces réglages s’appliquent à tous les serveurs et à tous les comptes.',
 };

@@ -49,7 +49,7 @@ export function DetectJenkinsJobs(): $CancellablePromise<{ [_ in string]?: strin
 }
 
 /**
- * Disconnect forgets the connection of a service.
+ * Disconnect forgets the connection of Jenkins or Sonar.
  */
 export function Disconnect(serviceName: string): $CancellablePromise<void> {
     return $Call.ByID(2381057393, serviceName);
@@ -72,6 +72,22 @@ export function OpenPullRequest(request: $models.PullRequestRequest): $Cancellab
 }
 
 /**
+ * ProjectAccounts tells which account each project uses, for the projects
+ * whose server has several.
+ */
+export function ProjectAccounts(): $CancellablePromise<$models.ProjectAccount[] | null> {
+    return $Call.ByID(4280481404);
+}
+
+/**
+ * RemoveAccount forgets an account and its token. The projects that chose it
+ * go back to the account Overdrive finds.
+ */
+export function RemoveAccount(accountID: string): $CancellablePromise<void> {
+    return $Call.ByID(705179122, accountID);
+}
+
+/**
  * Review tells where the branch of a workspace stands: its pull request and
  * its builds. What cannot be read is listed in Problems.
  */
@@ -87,10 +103,17 @@ export function ReviewPrompt(): $CancellablePromise<$models.ReviewPrompt> {
 }
 
 /**
- * Save stores the connection of a service.
+ * Save stores the connection of Jenkins or Sonar.
  */
 export function Save(request: $models.ConnectionRequest): $CancellablePromise<void> {
     return $Call.ByID(2321294086, request);
+}
+
+/**
+ * SaveAccount adds or changes an account on GitHub, GitLab or Gitea.
+ */
+export function SaveAccount(request: $models.AccountRequest): $CancellablePromise<$models.GitAccount> {
+    return $Call.ByID(742955097, request);
 }
 
 /**
@@ -112,6 +135,14 @@ export function SetJenkinsEnabled(projectID: string, enabled: boolean): $Cancell
  */
 export function SetJenkinsJob(projectID: string, job: string): $CancellablePromise<void> {
     return $Call.ByID(2173550588, projectID, job);
+}
+
+/**
+ * SetProjectAccount chooses the account of a project; empty goes back to the
+ * one Overdrive finds.
+ */
+export function SetProjectAccount(projectID: string, accountID: string): $CancellablePromise<void> {
+    return $Call.ByID(325057981, projectID, accountID);
 }
 
 /**
@@ -145,7 +176,15 @@ export function StartBuild(request: $models.BuildRequest): $CancellablePromise<v
 }
 
 /**
- * TestConnection returns the account the connection of a service uses.
+ * TestAccount returns the login of an account: a saved one, or the one a
+ * command line tool lends.
+ */
+export function TestAccount(accountID: string): $CancellablePromise<string> {
+    return $Call.ByID(3771297866, accountID);
+}
+
+/**
+ * TestConnection returns the account the connection of Jenkins or Sonar uses.
  */
 export function TestConnection(serviceName: string): $CancellablePromise<string> {
     return $Call.ByID(3369678487, serviceName);

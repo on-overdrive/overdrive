@@ -1,7 +1,6 @@
 package reviews
 
 import (
-	"context"
 	"fmt"
 	"net/http"
 	"net/url"
@@ -50,32 +49,12 @@ type FeedbackEntry struct {
 // ReadActivity reads what the pull request of the branch of a worktree asks
 // for, on GitHub, GitLab or Gitea. It is a function rather than a method so that the
 // frontend cannot call it.
-func ReadActivity(service *Service, worktreePath string, branch string) (Activity, error) {
-	repository, err := remoteRepository(context.Background(), worktreePath)
+func ReadActivity(service *Service, projectID string, worktreePath string, branch string) (Activity, error) {
+	client, repository, err := service.clientOfWorktree(projectID, worktreePath)
 	if err != nil {
 		return Activity{}, err
 	}
-	switch service.providerOf(repository.Host) {
-	case ProviderGitHub:
-		hub, err := service.gitHub(repository.Host)
-		if err != nil {
-			return Activity{}, err
-		}
-		return hub.activity(repository, branch)
-	case ProviderGitLab:
-		lab, err := service.gitLab()
-		if err != nil {
-			return Activity{}, err
-		}
-		return lab.activity(repository, branch)
-	case ProviderGitea:
-		forge, err := service.gitea()
-		if err != nil {
-			return Activity{}, err
-		}
-		return forge.activity(repository, branch)
-	}
-	return Activity{}, unknownForge(repository.Host)
+	return client.activity(repository, branch)
 }
 
 func (hub gitHub) activity(repository Repository, branch string) (Activity, error) {

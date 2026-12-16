@@ -3,6 +3,7 @@ package automerge
 // Task is what the automatic merge needs of a task.
 type Task struct {
 	ID           string
+	ProjectID    string
 	Title        string
 	WorktreePath string
 	Branch       string
@@ -45,6 +46,7 @@ type PullRequest struct {
 // MergeRequest merges the pull request of a branch, if the branch is still
 // at HeadSHA.
 type MergeRequest struct {
+	ProjectID    string
 	WorktreePath string
 	Branch       string
 	Number       int
@@ -55,7 +57,7 @@ type MergeRequest struct {
 
 // Forge reads and merges pull requests on GitHub, GitLab or Gitea.
 type Forge interface {
-	PullRequest(worktreePath string, branch string) (PullRequest, error)
+	PullRequest(projectID string, worktreePath string, branch string) (PullRequest, error)
 	Merge(request MergeRequest) error
 }
 

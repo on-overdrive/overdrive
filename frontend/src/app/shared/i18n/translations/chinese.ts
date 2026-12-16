@@ -1985,4 +1985,15 @@ export const CHINESE: Record<string, string> = {
   'Creation date': '创建日期',
   'New folder': '新建文件夹',
   'No conversation matches': '没有匹配的对话',
+  'Account of {project}': '{project} 的账户',
+  'Account used for this project': '此项目使用的账户',
+  'Automatic ({account})': '自动（{account}）',
+  'Account that cannot be read': '无法读取的账户',
+  'Automatic uses the account owning the repository, else the one that may push to it. Commits and pushes still use your git configuration.':
+    '自动模式使用拥有该仓库的账户，否则使用有推送权限的账户。提交和推送仍使用你的 git 配置。',
+  Automatic: '自动',
+  '{service} accounts': '{service} 账户',
+  'Add as many as you need, such as a work and a personal one. Each project uses the account that matches its repository.':
+    '可按需添加多个账户，例如工作账户和个人账户。每个项目使用与其仓库匹配的账户。',
+  'These settings apply to every server and account.': '这些设置适用于所有服务器和账户。',
 };

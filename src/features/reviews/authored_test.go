@@ -18,6 +18,10 @@ func newAuthoredServer(t *testing.T) *httptest.Server {
 	merged := object{"createdAt": "2026-12-01T10:00:00Z", "mergedAt": "2026-12-02T10:00:00Z"}
 	open := object{"createdAt": "2026-12-03T10:00:00Z", "mergedAt": nil}
 	server := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
+		if strings.HasSuffix(request.URL.Path, "/user") {
+			writeJSON(writer, object{"login": "ada", "username": "ada"})
+			return
+		}
 		if request.URL.Path == "/api/v1/repos/issues/search" {
 			query := request.URL.Query()
 			if query.Get("state") != "all" || query.Get("created") != "true" || query.Get("since") != "2026-12-01T00:00:00Z" {
@@ -61,13 +65,13 @@ func TestReadAuthored(t *testing.T) {
 	server := newAuthoredServer(t)
 	connections := map[string]func(settings *memoryStore, secrets *memoryStore){
 		ProviderGitHub: func(settings *memoryStore, secrets *memoryStore) {
-			settings.values[gitHubEnterpriseKey], secrets.values[gitHubTokenName] = server.URL, "secret"
+			settings.values[gitHubEnterpriseKey], secrets.values[accountTokenName(ProviderGitHub)] = server.URL, "secret"
 		},
 		ProviderGitLab: func(settings *memoryStore, secrets *memoryStore) {
-			settings.values[gitLabSiteKey], secrets.values[gitLabTokenName] = server.URL, "secret"
+			settings.values[gitLabSiteKey], secrets.values[accountTokenName(ProviderGitLab)] = server.URL, "secret"
 		},
 		ProviderGitea: func(settings *memoryStore, secrets *memoryStore) {
-			settings.values[giteaSiteKey], secrets.values[giteaTokenName] = server.URL, "secret"
+			settings.values[giteaSiteKey], secrets.values[accountTokenName(ProviderGitea)] = server.URL, "secret"
 		},
 	}
 	since := time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC)

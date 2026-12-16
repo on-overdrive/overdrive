@@ -3,8 +3,11 @@ import { Browser } from '@wailsio/runtime';
 import type { BuildFinishedEvent, Task } from '@backend/domain';
 import {
   Service as ReviewsService,
+  type AccountRequest,
   type Configuration,
   type ConnectionRequest,
+  type GitAccount,
+  type ProjectAccount,
   type PullRequest,
   type PullRequestRequest,
   type Review,
@@ -18,6 +21,15 @@ import { I18nStore } from '@shared/i18n/i18n-store';
 
 /** A service Overdrive reads pull requests or builds from. */
 export type ReviewService = 'github' | 'gitlab' | 'gitea' | 'jenkins' | 'sonar';
+
+/** A server hosting repositories, where the user may have several accounts. */
+export type GitServer = Extract<ReviewService, 'github' | 'gitlab' | 'gitea'>;
+
+/** The account the command line tool of a server lends, as the backend names it. */
+export const COMMAND_LINE_ACCOUNTS: Partial<Record<GitServer, string>> = {
+  github: 'github.cli',
+  gitlab: 'gitlab.cli',
+};
 
 /** Pause between two readings of every branch, to stay far from rate limits. */
 const REFRESH_INTERVAL_MILLISECONDS = 120_000;
@@ -41,9 +53,8 @@ const GATE_RESULT_MESSAGES: Record<string, string> = {
 const PARALLEL_READINGS = 3;
 
 const EMPTY_CONFIGURATION: Configuration = {
-  github: { enterpriseUrl: '', hasToken: false, cliInstalled: false },
-  gitlab: { siteUrl: '', hasToken: false, cliInstalled: false },
-  gitea: { siteUrl: '', hasToken: false },
+  accounts: [],
+  commandLineTools: { github: false, gitlab: false },
   jenkins: {
     siteUrl: '',
     user: '',
@@ -83,18 +94,20 @@ export class ReviewsStore {
     { equal: (left, right) => keyOf(left) === keyOf(right) },
   );
 
+  /** Whether an account can read a server: one with a token, or the login of a command line tool. */
+  readonly anyAccount = computed(() => {
+    const { accounts, commandLineTools } = this.configuration();
+    return (
+      commandLineTools.github ||
+      commandLineTools.gitlab ||
+      (accounts ?? []).some((account) => account.hasToken)
+    );
+  });
+
   /** Whether any service can tell something, so the branches are worth reading. */
   readonly anyConnected = computed(() => {
-    const { github, gitlab, gitea, jenkins, sonar } = this.configuration();
-    return (
-      github.hasToken ||
-      github.cliInstalled ||
-      gitlab.hasToken ||
-      gitlab.cliInstalled ||
-      (gitea.siteUrl !== '' && gitea.hasToken) ||
-      (jenkins.siteUrl !== '' && jenkins.hasToken) ||
-      sonar.hasToken
-    );
+    const { jenkins, sonar } = this.configuration();
+    return this.anyAccount() || (jenkins.siteUrl !== '' && jenkins.hasToken) || sonar.hasToken;
   });
 
   constructor() {
@@ -159,7 +172,72 @@ export class ReviewsStore {
     void this.loadEach(this.readableTasks());
   }
 
-  /** Returns the account the connection uses. */
+  /** The saved accounts of a server. */
+  accountsOf(server: GitServer): GitAccount[] {
+    return (this.configuration().accounts ?? []).filter((account) => account.provider === server);
+  }
+
+  /** Whether the command line tool of a server is installed, to lend its login. */
+  lendsLogin(server: GitServer): boolean {
+    const { github, gitlab } = this.configuration().commandLineTools;
+    return (server === 'github' && github) || (server === 'gitlab' && gitlab);
+  }
+
+  /** Adds an account, or changes the one the request names. */
+  async saveAccount(request: AccountRequest): Promise<void> {
+    await ReviewsService.SaveAccount(request);
+    await this.refreshConfiguration();
+    void this.loadEach(this.readableTasks());
+  }
+
+  async removeAccount(accountId: string): Promise<void> {
+    await ReviewsService.RemoveAccount(accountId);
+    await this.refreshConfiguration();
+    void this.loadEach(this.readableTasks());
+  }
+
+  /** Returns the login of an account, and keeps it. */
+  async testAccount(accountId: string): Promise<string> {
+    const login = await ReviewsService.TestAccount(accountId);
+    this.configuration.update((configuration) => ({
+      ...configuration,
+      accounts: (configuration.accounts ?? []).map((account) =>
+        account.id === accountId ? { ...account, login } : account,
+      ),
+    }));
+    return login;
+  }
+
+  /** Returns the login of the first account of a server that works. */
+  async testServer(server: GitServer): Promise<string> {
+    const accounts = this.accountsOf(server).map((account) => account.id);
+    const lent = COMMAND_LINE_ACCOUNTS[server];
+    if (lent && this.lendsLogin(server)) {
+      accounts.push(lent);
+    }
+    let failure: unknown = new Error('no account');
+    for (const [position, account] of accounts.entries()) {
+      try {
+        return await this.testAccount(account);
+      } catch (error) {
+        failure = position === 0 ? error : failure;
+      }
+    }
+    throw failure;
+  }
+
+  /** The account of each project whose server has several. */
+  async projectAccounts(): Promise<ProjectAccount[]> {
+    return inDesktopHost() ? ((await ReviewsService.ProjectAccounts()) ?? []) : [];
+  }
+
+  /** Chooses the account of a project; empty goes back to the one found. */
+  async setProjectAccount(projectId: string, accountId: string): Promise<void> {
+    await ReviewsService.SetProjectAccount(projectId, accountId);
+    void this.loadEach(this.readableTasks().filter((task) => task.projectId === projectId));
+  }
+
+  /** Returns the account the connection of Jenkins or Sonar uses. */
   testConnection(service: ReviewService): Promise<string> {
     return ReviewsService.TestConnection(service);
   }

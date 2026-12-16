@@ -1,7 +1,6 @@
 package reviews
 
 import (
-	"context"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -42,6 +41,7 @@ type MergeState struct {
 
 // MergeRequest merges the pull request of the branch of a worktree.
 type MergeRequest struct {
+	ProjectID    string
 	WorktreePath string
 	Branch       string
 	Number       int
@@ -56,32 +56,12 @@ type MergeRequest struct {
 // ReadMergeState reads what merging the pull request of a branch depends on,
 // on GitHub, GitLab or Gitea. It is a function rather than a method so that the
 // frontend cannot call it.
-func ReadMergeState(service *Service, worktreePath string, branch string) (MergeState, error) {
-	repository, err := remoteRepository(context.Background(), worktreePath)
+func ReadMergeState(service *Service, projectID string, worktreePath string, branch string) (MergeState, error) {
+	client, repository, err := service.clientOfWorktree(projectID, worktreePath)
 	if err != nil {
 		return MergeState{}, err
 	}
-	switch service.providerOf(repository.Host) {
-	case ProviderGitHub:
-		hub, err := service.gitHub(repository.Host)
-		if err != nil {
-			return MergeState{}, err
-		}
-		return hub.mergeState(repository, branch)
-	case ProviderGitLab:
-		lab, err := service.gitLab()
-		if err != nil {
-			return MergeState{}, err
-		}
-		return lab.mergeState(repository, branch)
-	case ProviderGitea:
-		forge, err := service.gitea()
-		if err != nil {
-			return MergeState{}, err
-		}
-		return forge.mergeState(repository, branch)
-	}
-	return MergeState{}, unknownForge(repository.Host)
+	return client.mergeState(repository, branch)
 }
 
 // MergePullRequest merges a pull request on GitHub, GitLab or Gitea. It is a
@@ -90,31 +70,11 @@ func MergePullRequest(service *Service, request MergeRequest) error {
 	if request.Method != MergeMethodMerge && request.Method != MergeMethodSquash && request.Method != MergeMethodRebase {
 		return failures.New(failures.KindInvalidInput, "unknown merge method")
 	}
-	repository, err := remoteRepository(context.Background(), request.WorktreePath)
+	client, repository, err := service.clientOfWorktree(request.ProjectID, request.WorktreePath)
 	if err != nil {
 		return err
 	}
-	switch service.providerOf(repository.Host) {
-	case ProviderGitHub:
-		hub, err := service.gitHub(repository.Host)
-		if err != nil {
-			return err
-		}
-		return hub.merge(repository, request)
-	case ProviderGitLab:
-		lab, err := service.gitLab()
-		if err != nil {
-			return err
-		}
-		return lab.merge(repository, request)
-	case ProviderGitea:
-		forge, err := service.gitea()
-		if err != nil {
-			return err
-		}
-		return forge.merge(repository, request)
-	}
-	return unknownForge(repository.Host)
+	return client.merge(repository, request)
 }
 
 func (hub gitHub) mergeState(repository Repository, branch string) (MergeState, error) {

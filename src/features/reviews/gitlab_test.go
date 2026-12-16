@@ -150,7 +150,7 @@ func newGitLab(t *testing.T, fake *fakeGitLab) (*Service, string) {
 	server := httptest.NewServer(fake)
 	t.Cleanup(server.Close)
 	service := newTestService(newMemoryStore(), newMemoryStore(), projects{}, eventbus.New())
-	if err := service.Save(ConnectionRequest{Service: ProviderGitLab, SiteURL: server.URL, Token: "secret"}); err != nil {
+	if _, err := service.SaveAccount(AccountRequest{Provider: ProviderGitLab, SiteURL: server.URL, Token: "secret"}); err != nil {
 		t.Fatal(err)
 	}
 	return service, newWorkspaceOf(t, server.URL+"/acme/team/api.git")
@@ -183,7 +183,7 @@ func TestReviewsABranchOnGitLab(t *testing.T) {
 	if len(review.Builds) != 1 || review.Builds[0].Status != BuildFailing || review.Builds[0].Summary != "1 of 3 checks passed" || !strings.HasSuffix(review.Builds[0].URL, "/-/pipelines/5") {
 		t.Fatalf("builds = %+v", review.Builds)
 	}
-	if account, err := service.TestConnection(ProviderGitLab); err != nil || account != "ada" {
+	if account, err := service.TestAccount(service.Configuration().Accounts[0].ID); err != nil || account != "ada" {
 		t.Fatalf("account = %q, %v", account, err)
 	}
 }
@@ -216,7 +216,7 @@ func TestOpensAMergeRequestOnGitLab(t *testing.T) {
 
 func TestReadsWhatAMergeRequestAsksOnGitLab(t *testing.T) {
 	service, workspace := newGitLab(t, openGitLab())
-	activity, err := ReadActivity(service, workspace, "feature")
+	activity, err := ReadActivity(service, "", workspace, "feature")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -272,7 +272,7 @@ func TestGitLabMergeState(t *testing.T) {
 			fake := openGitLab()
 			testCase.change(fake)
 			service, workspace := newGitLab(t, fake)
-			state, err := ReadMergeState(service, workspace, "feature")
+			state, err := ReadMergeState(service, "", workspace, "feature")
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -342,22 +342,35 @@ func TestReadsTheBoardOfGitLab(t *testing.T) {
 
 func TestAGitLabRepositoryUsesTheLoginOfTheCLI(t *testing.T) {
 	service := newTestService(newMemoryStore(), newMemoryStore(), projects{}, eventbus.New())
-	if provider := service.providerOf("gitlab.com"); provider != "" {
-		t.Fatalf("provider without a token = %q", provider)
+	tokenOn := func(host string) string {
+		t.Helper()
+		account, err := service.accountFor("", Repository{Host: host, Owner: "acme", Name: "api"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if account == nil {
+			return ""
+		}
+		return account.Provider + " " + account.token
+	}
+	if token := tokenOn("gitlab.com"); token != "" {
+		t.Fatalf("account without a token = %q", token)
 	}
 	asked := ""
 	service.store.gitLabCLIToken = func(siteURL string) string { asked = siteURL; return "lent" }
-	if provider := service.providerOf("gitlab.com"); provider != ProviderGitLab || asked != "https://gitlab.com" {
-		t.Fatalf("provider = %q, asked %q", provider, asked)
+	service.store.forgetLentTokens()
+	if token := tokenOn("gitlab.com"); token != "gitlab lent" || asked != "https://gitlab.com" {
+		t.Fatalf("account = %q, asked %q", token, asked)
 	}
 	// The token of a self-managed site never goes to gitlab.com.
-	if err := service.Save(ConnectionRequest{Service: ProviderGitLab, SiteURL: "gitlab.acme.io", Token: "secret"}); err != nil {
+	saved, err := service.SaveAccount(AccountRequest{Provider: ProviderGitLab, SiteURL: "gitlab.acme.io", Token: "secret"})
+	if err != nil {
 		t.Fatal(err)
 	}
-	if service.providerOf("gitlab.com") != "" || service.providerOf("gitlab.acme.io") != ProviderGitLab {
+	if tokenOn("gitlab.com") != "gitlab lent" || tokenOn("gitlab.acme.io") != "gitlab secret" {
 		t.Fatal("the site and gitlab.com are mixed up")
 	}
-	if err := service.Disconnect(ProviderGitLab); err != nil || service.Configuration().GitLab.HasToken {
+	if err := service.RemoveAccount(saved.ID); err != nil || len(service.Configuration().Accounts) != 0 || tokenOn("gitlab.acme.io") != "" {
 		t.Fatalf("still connected: %v", err)
 	}
 }

@@ -2022,4 +2022,16 @@ export const ARABIC: Record<string, string> = {
   'Creation date': 'تاريخ الإنشاء',
   'New folder': 'مجلد جديد',
   'No conversation matches': 'لا توجد محادثة مطابقة',
+  'Account of {project}': 'حساب {project}',
+  'Account used for this project': 'الحساب المستخدم لهذا المشروع',
+  'Automatic ({account})': 'تلقائي ({account})',
+  'Account that cannot be read': 'حساب تتعذر قراءته',
+  'Automatic uses the account owning the repository, else the one that may push to it. Commits and pushes still use your git configuration.':
+    'يستخدم الوضع التلقائي الحساب المالك للمستودع، وإلا فالحساب الذي يمكنه الدفع إليه. تظل عمليات الإيداع والدفع تستخدم إعدادات git لديك.',
+  Automatic: 'تلقائي',
+  '{service} accounts': 'حسابات {service}',
+  'Add as many as you need, such as a work and a personal one. Each project uses the account that matches its repository.':
+    'أضف ما تحتاجه من حسابات، مثل حساب للعمل وآخر شخصي. يستخدم كل مشروع الحساب المطابق لمستودعه.',
+  'These settings apply to every server and account.':
+    'تنطبق هذه الإعدادات على جميع الخوادم والحسابات.',
 };

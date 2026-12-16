@@ -23,15 +23,15 @@ func (source babysatTasks) Task(taskID string) (babysitter.Task, bool, error) {
 	if err != nil {
 		return babysitter.Task{}, false, err
 	}
-	return babysitter.Task{ID: task.ID, Title: task.Title, WorktreePath: task.WorktreePath, Branch: task.Branch}, true, nil
+	return babysitter.Task{ID: task.ID, ProjectID: task.ProjectID, Title: task.Title, WorktreePath: task.WorktreePath, Branch: task.Branch}, true, nil
 }
 
 type babysatForge struct {
 	reviews *reviews.Service
 }
 
-func (forge babysatForge) Activity(worktreePath string, branch string) (babysitter.Activity, error) {
-	read, err := reviews.ReadActivity(forge.reviews, worktreePath, branch)
+func (forge babysatForge) Activity(projectID string, worktreePath string, branch string) (babysitter.Activity, error) {
+	read, err := reviews.ReadActivity(forge.reviews, projectID, worktreePath, branch)
 	if err != nil || read.PullRequest == nil {
 		return babysitter.Activity{}, err
 	}
