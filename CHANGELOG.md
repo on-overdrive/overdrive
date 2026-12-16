@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- In the chat of Claude Code, a message that starts with "!" runs as a shell
+  command, as in its terminal: the command shows as sent, and what it printed
+  shows as a Bash call.
+
 ### Fixed
 
 - A message sent from the chat in a folder new to Claude Code answered "No,

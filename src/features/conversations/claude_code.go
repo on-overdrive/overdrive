@@ -59,6 +59,13 @@ type claudeSource struct {
 // claudeCommand reads a slash command Claude Code records as tags.
 var claudeCommand = regexp.MustCompile(`(?s)<command-name>(.*?)</command-name>(?:.*?<command-args>(.*?)</command-args>)?`)
 
+// claudeShellInput and claudeShellOutput read a command the user ran in
+// shell mode, typed after a "!", and what it printed.
+var (
+	claudeShellInput  = regexp.MustCompile(`(?s)<bash-input>(.*?)</bash-input>`)
+	claudeShellOutput = regexp.MustCompile(`(?s)<bash-stdout>(.*?)</bash-stdout>(?:<bash-stderr>(.*?)</bash-stderr>)?`)
+)
+
 // claudeTaskSummary reads the summary of a notification Claude Code gets
 // when a background task ends.
 var claudeTaskSummary = regexp.MustCompile(`(?s)<summary>(.*?)</summary>`)
@@ -186,6 +193,12 @@ func readClaudeUser(builder *builder, line claudeLine) {
 					command := strings.TrimSpace(match[1] + " " + strings.TrimSpace(match[2]))
 					builder.add(RoleNotice, line.UUID, line.Timestamp, Part{Kind: PartText, Text: command})
 				}
+			case strings.HasPrefix(text, "<bash-input>"):
+				if match := claudeShellInput.FindStringSubmatch(text); match != nil {
+					builder.add(RoleUser, line.UUID, line.Timestamp, Part{Kind: PartText, Text: "!" + strings.TrimSpace(match[1])})
+				}
+			case strings.HasPrefix(text, "<bash-stdout>"):
+				readClaudeShellOutput(builder, line, text)
 			case strings.HasPrefix(text, "<task-notification>"):
 				if match := claudeTaskSummary.FindStringSubmatch(text); match != nil {
 					builder.add(RoleNotice, line.UUID, line.Timestamp, Part{Kind: PartText, Text: strings.TrimSpace(match[1])})
@@ -198,6 +211,22 @@ func readClaudeUser(builder *builder, line claudeLine) {
 			}
 		}
 	}
+}
+
+// readClaudeShellOutput shows what a command the user ran in shell mode
+// printed, as a call of the Bash tool for the command just before it.
+func readClaudeShellOutput(builder *builder, line claudeLine, text string) {
+	match := claudeShellOutput.FindStringSubmatch(text)
+	if match == nil {
+		return
+	}
+	command := ""
+	if last := len(builder.messages) - 1; last >= 0 && builder.messages[last].Role == RoleUser {
+		command = strings.TrimPrefix(builder.messages[last].Parts[0].Text, "!")
+	}
+	output := strings.TrimSpace(match[1] + "\n" + match[2])
+	tool := &ToolCall{Name: "Bash", Summary: firstLine(command), Input: command, Output: clip(output), Done: true, Failed: strings.TrimSpace(match[2]) != ""}
+	builder.add(RoleAssistant, line.UUID, line.Timestamp, Part{Kind: PartTool, Tool: tool})
 }
 
 // claudeBlocks reads content that is either a plain string or a list of blocks.
