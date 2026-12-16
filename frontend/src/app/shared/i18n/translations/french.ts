@@ -1397,6 +1397,7 @@ export const FRENCH: Record<string, string> = {
   'Leave out the Overdrive tools': 'Retirer les outils d’Overdrive',
   'Every message carries the definitions of the MCP tools of an agent. Without them, agents still reach the SSH connections through the Overdrive command line.':
     'Chaque message transporte les définitions des outils MCP d’un agent. Sans eux, les agents accèdent toujours aux connexions SSH par la ligne de commande d’Overdrive.',
+  '{offered} of {total} tools on': '{offered} outils sur {total} activés',
   'Overdrive tools': 'Outils d’Overdrive',
   'Turn off the tools your agents do not need: each one costs tokens in every message. Agents started earlier keep theirs until they start again.':
     'Désactivez les outils dont vos agents n’ont pas besoin : chacun coûte des jetons à chaque message. Les agents déjà lancés gardent les leurs jusqu’à leur prochain démarrage.',
