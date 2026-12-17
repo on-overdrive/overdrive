@@ -30,8 +30,9 @@ func TestFilesListsTheWorktreeWithItsFolders(t *testing.T) {
 	if output, err := exec.Command("git", "-C", worktree, "init", "-q").CombinedOutput(); err != nil {
 		t.Fatalf("git init: %v %s", err, output)
 	}
-	write(t, filepath.Join(worktree, ".gitignore"), "build/\n")
+	write(t, filepath.Join(worktree, ".gitignore"), "build/\napplication-local.yaml\n")
 	write(t, filepath.Join(worktree, "src", "app", "main.go"), "package main")
+	write(t, filepath.Join(worktree, "src", "app", "application-local.yaml"), "ignored, but listed")
 	write(t, filepath.Join(worktree, "my notes.md"), "notes")
 	write(t, filepath.Join(worktree, "build", "out.bin"), "ignored")
 
@@ -40,7 +41,7 @@ func TestFilesListsTheWorktreeWithItsFolders(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := []string{".gitignore", "my notes.md", "src/", "src/app/", "src/app/main.go"}
+	want := []string{".gitignore", "my notes.md", "src/", "src/app/", "src/app/application-local.yaml", "src/app/main.go"}
 	if !reflect.DeepEqual(files, want) {
 		t.Fatalf("files = %q, want %q", files, want)
 	}

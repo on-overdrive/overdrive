@@ -44,7 +44,9 @@ type cachedFiles struct {
 }
 
 // Files returns the files and folders of a task's worktree, relative to it
-// with forward slashes, folders ending with one, ignored files left out.
+// with forward slashes, folders ending with one. Files git ignores are among
+// them, such as a local configuration, but not the folders it ignores whole,
+// such as dependencies.
 func (service *Service) Files(taskID string) ([]string, error) {
 	worktree, err := service.worktrees.WorktreePath(taskID)
 	if err != nil {
@@ -62,12 +64,24 @@ func (service *Service) Files(taskID string) ([]string, error) {
 
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
-	output, err := gitcommand.NewRunner(worktree).Run(ctx,
+	runner := gitcommand.NewRunner(worktree)
+	output, err := runner.Run(ctx,
 		"-c", "core.quotePath=false", "ls-files", "--cached", "--others", "--exclude-standard", "-z")
 	if err != nil {
 		return nil, failures.Wrap(failures.KindGitFailed, "could not list the files of the worktree", err)
 	}
-	files := withFolders(strings.Split(output, "\x00"))
+	paths := strings.Split(output, "\x00")
+	ignored, err := runner.Run(ctx,
+		"-c", "core.quotePath=false", "ls-files", "--others", "--ignored", "--exclude-standard", "--directory", "-z")
+	if err != nil {
+		return nil, failures.Wrap(failures.KindGitFailed, "could not list the ignored files of the worktree", err)
+	}
+	for _, path := range strings.Split(ignored, "\x00") {
+		if !strings.HasSuffix(path, "/") {
+			paths = append(paths, path)
+		}
+	}
+	files := withFolders(paths)
 	service.mutex.Lock()
 	service.files[worktree] = cachedFiles{files: files, readAt: time.Now()}
 	service.mutex.Unlock()

@@ -69,7 +69,9 @@ export function DetachChat(taskID: string, terminalID: string): $CancellableProm
 
 /**
  * Files returns the files and folders of a task's worktree, relative to it
- * with forward slashes, folders ending with one, ignored files left out.
+ * with forward slashes, folders ending with one. Files git ignores are among
+ * them, such as a local configuration, but not the folders it ignores whole,
+ * such as dependencies.
  */
 export function Files(taskID: string): $CancellablePromise<string[] | null> {
     return $Call.ByID(1049116539, taskID);

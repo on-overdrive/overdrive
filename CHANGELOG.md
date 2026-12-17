@@ -37,6 +37,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The files git ignores, such as a local configuration, are found in the Files
+  tab of the command palette and after an @ in the chat. The folders it ignores
+  whole, such as dependencies, stay out.
 - The alerts of a limit that fills up and of a budget name the project of each
   task, as "main" may be the branch of any. In the window, they are larger,
   with one line for each conversation.
