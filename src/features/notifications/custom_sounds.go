@@ -93,7 +93,7 @@ func (notifier *Notifier) ImportSound(path string) (CustomSound, error) {
 	if err != nil {
 		return CustomSound{}, failures.Wrap(failures.KindNotFound, "could not open "+filepath.Base(path), err)
 	}
-	defer source.Close()
+	defer func() { _ = source.Close() }()
 	information, err := source.Stat()
 	if err != nil || information.IsDir() {
 		return CustomSound{}, failures.New(failures.KindInvalidInput, filepath.Base(path)+" is not a file")
@@ -122,7 +122,7 @@ func (notifier *Notifier) ImportSound(path string) (CustomSound, error) {
 		return CustomSound{}, fmt.Errorf("copying the sound: %w", err)
 	}
 	if _, err := io.Copy(destination, io.LimitReader(source, maximumCustomSoundSize)); err != nil {
-		destination.Close()
+		_ = destination.Close()
 		_ = os.Remove(destination.Name())
 		return CustomSound{}, fmt.Errorf("copying the sound: %w", err)
 	}

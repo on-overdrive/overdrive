@@ -111,7 +111,7 @@ func ReadOpenCodeConversation(databasePath string, sessionIdentifier string) (Co
 	if err != nil {
 		return Conversation{}, false
 	}
-	defer connection.Close()
+	defer func() { _ = connection.Close() }()
 	rows, err := connection.Query(`SELECT data FROM message WHERE session_id = ? ORDER BY time_created DESC LIMIT ?`, sessionIdentifier, openCodeRecentMessages)
 	if err != nil {
 		return Conversation{}, false
@@ -145,7 +145,7 @@ func OpenCodeDigestTexts(databasePath string, sessionIdentifier string) ([][2]st
 	if err != nil {
 		return nil, false
 	}
-	defer connection.Close()
+	defer func() { _ = connection.Close() }()
 	rows, err := connection.Query(`SELECT json_extract(m.data, '$.role'), json_extract(p.data, '$.text')
 		FROM part p JOIN message m ON m.id = p.message_id
 		WHERE p.session_id = ? AND json_extract(p.data, '$.type') = 'text'

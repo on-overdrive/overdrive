@@ -143,7 +143,7 @@ func replaceFile(path string, content []byte, mode os.FileMode) error {
 	if err != nil {
 		return err
 	}
-	defer os.Remove(temporary.Name())
+	defer func() { _ = os.Remove(temporary.Name()) }()
 	_, writeErr := temporary.Write(content)
 	closeErr := temporary.Close()
 	if err := errors.Join(writeErr, closeErr, os.Chmod(temporary.Name(), mode)); err != nil {

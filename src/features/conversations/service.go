@@ -171,7 +171,7 @@ func (service *Service) messagesOf(path string, revision string, read func(io.Re
 	if err != nil {
 		return nil, fmt.Errorf("reading the transcript: %w", err)
 	}
-	defer file.Close()
+	defer func() { _ = file.Close() }()
 	messages, err := read(file)
 	if err != nil {
 		return nil, fmt.Errorf("reading the transcript: %w", err)
@@ -292,7 +292,7 @@ func (service *Service) Image(taskID string, terminalID string, reference string
 	if err != nil {
 		return "", failures.Wrap(failures.KindNotFound, "could not open the conversation", err)
 	}
-	defer file.Close()
+	defer func() { _ = file.Close() }()
 	image, found, err := read(file, reference)
 	if err != nil {
 		return "", fmt.Errorf("could not read the conversation: %w", err)

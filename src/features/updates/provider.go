@@ -98,8 +98,8 @@ func (provider *GitHubProvider) Download(ctx context.Context, release *updater.R
 	if err != nil {
 		return fmt.Errorf("buffer the update: %w", err)
 	}
-	defer os.Remove(archive.Name())
-	defer archive.Close()
+	defer func() { _ = os.Remove(archive.Name()) }()
+	defer func() { _ = archive.Close() }()
 
 	downloaded := sha256.New()
 	if err := provider.provider.Download(ctx, release, io.MultiWriter(archive, downloaded), onProgress); err != nil {

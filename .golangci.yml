@@ -3,10 +3,18 @@ version: "2"
 linters:
   settings:
     errcheck:
-      # defer rows.Close() / tx.Rollback() : l'erreur n'apporte rien après coup.
       exclude-functions:
+        # defer rows.Close() / tx.Rollback() : l'erreur n'apporte rien après coup.
         - (*database/sql.Rows).Close
         - (*database/sql.Tx).Rollback
+        # Fermer une réponse ou une archive qu'on a seulement lue ne perd rien.
+        - (io.Closer).Close
+        - (io.ReadCloser).Close
+        - (*compress/gzip.Reader).Close
+        # Les messages écrits sur un terminal n'ont nulle part où signaler un échec.
+        - fmt.Fprint
+        - fmt.Fprintf
+        - fmt.Fprintln
     staticcheck:
       checks:
         - all
@@ -19,3 +27,9 @@ linters:
         - -ST1020
         - -ST1021
         - -ST1022
+  exclusions:
+    rules:
+      # Les tests ferment leurs ressources sans pouvoir rien faire d'un échec.
+      - path: _test\.go
+        linters:
+          - errcheck
