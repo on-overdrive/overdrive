@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A Markdown file opened in a tab shows as a preview or as its text, with a
   switch that remembers the choice. Links open the browser, another file of the
   workspace or a section of the page.
+- A button copies a block of code of the chat to the clipboard.
 
 ### Changed
 

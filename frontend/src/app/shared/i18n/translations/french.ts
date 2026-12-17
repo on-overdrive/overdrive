@@ -351,6 +351,7 @@ export const FRENCH: Record<string, string> = {
   'Open the settings': 'Ouvrir les réglages',
   'The project answers at': 'Le projet répond sur',
   'Copy the address': 'Copier l’adresse',
+  'Copy to the clipboard': 'Copier dans le presse-papiers',
   'Open {url}': 'Ouvrir {url}',
   'Opened pull request #{number}': 'Pull request #{number} ouverte',
   'Opening…': 'Ouverture…',

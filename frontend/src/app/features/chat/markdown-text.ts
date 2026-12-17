@@ -2,6 +2,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, input } from '@angular/core';
 import { Browser } from '@wailsio/runtime';
 import { parseInlineMarkdown, type InlineSegment } from '@shared/inline-markdown';
+import { ChatCodeBlock } from './chat-code-block';
 import { parseMarkdownBlocks, type ListItem } from './chat-markdown';
 
 const BULLETS = ['•', '◦', '▪'];
@@ -77,7 +78,7 @@ const BULLETS = ['•', '◦', '▪'];
           </div>
         }
         @case ('code') {
-          <pre><code>{{ block.text }}</code></pre>
+          <app-chat-code-block [text]="block.text" />
         }
         @case ('quote') {
           <blockquote>
@@ -98,7 +99,6 @@ const BULLETS = ['•', '◦', '▪'];
     }
     p,
     ul,
-    pre,
     blockquote {
       margin: 0 0 var(--space-4);
       white-space: pre-wrap;
@@ -168,18 +168,6 @@ const BULLETS = ['•', '◦', '▪'];
       font-family: var(--font-mono);
       font-size: 0.92em;
     }
-    pre {
-      padding: var(--space-4);
-      overflow-x: auto;
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-md);
-      background: var(--color-window);
-      white-space: pre;
-    }
-    pre code {
-      padding: 0;
-      background: none;
-    }
     blockquote {
       padding-left: var(--space-4);
       border-left: 3px solid var(--color-border-strong);
@@ -189,7 +177,7 @@ const BULLETS = ['•', '◦', '▪'];
       color: var(--color-accent);
     }
   `,
-  imports: [NgTemplateOutlet],
+  imports: [ChatCodeBlock, NgTemplateOutlet],
 })
 export class MarkdownText {
   readonly text = input.required<string>();

@@ -348,6 +348,7 @@ export const SPANISH: Record<string, string> = {
   'Open the settings': 'Abrir los ajustes',
   'The project answers at': 'El proyecto responde en',
   'Copy the address': 'Copiar la dirección',
+  'Copy to the clipboard': 'Copiar al portapapeles',
   'Open {url}': 'Abrir {url}',
   'Opened pull request #{number}': 'Pull request #{number} abierta',
   'Opening…': 'Abriendo…',
