@@ -107,6 +107,12 @@ export interface Description {
     "source": string;
 
     /**
+     * Verified tells that the plugin is, unchanged, what a repository of the
+     * organization of Overdrive holds.
+     */
+    "verified": boolean;
+
+    /**
      * RunsCode tells that the plugin has a background script or panels.
      */
     "runsCode": boolean;

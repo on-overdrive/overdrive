@@ -182,6 +182,12 @@ A plugin installed from a repository shows where it comes from and can be
 updated, which runs `git pull --ff-only` in its folder. Any plugin can be
 uninstalled, which deletes its folder.
 
+A plugin shows as **Verified** when overdrive installed or updated it from a
+repository of [github.com/on-overdrive](https://github.com/on-overdrive) and its
+files are still the ones of that repository. One installed before this mark
+existed gets it at its next update. The mark changes no permission: a verified
+plugin asks for them as any other.
+
 Plugins are listed in Settings → Plugins, where they can be disabled and
 their permissions changed. A plugin with an invalid manifest is listed with its
 error and stays disabled.

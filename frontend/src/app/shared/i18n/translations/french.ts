@@ -1130,6 +1130,9 @@ export const FRENCH: Record<string, string> = {
   'This deletes {folder}': 'Cela supprime {folder}',
   Uninstall: 'Désinstaller',
   'Update the plugin': 'Mettre à jour le plugin',
+  Verified: 'Vérifié',
+  'From the official repositories of Overdrive, unchanged':
+    'Vient des dépôts officiels d’Overdrive, sans modification',
   'Uninstall the plugin': 'Désinstaller le plugin',
   Issue: 'Ticket',
   'ABC-123 or a Jira or Linear link': 'ABC-123 ou un lien Jira ou Linear',

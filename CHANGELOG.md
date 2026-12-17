@@ -26,6 +26,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   switch that remembers the choice. Links open the browser, another file of the
   workspace or a section of the page.
 - A button copies a block of code of the chat to the clipboard.
+- A plugin installed from a repository of github.com/on-overdrive shows as
+  verified in the settings, as long as its files are unchanged.
 
 ### Changed
 

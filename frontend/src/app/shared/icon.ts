@@ -32,6 +32,7 @@ const ICON_GLYPHS = {
   search: '\u{e30c}', // magnifying-glass
   filter: '\u{e268}', // funnel-simple
   check: '\u{e182}', // check
+  verified: '\u{e606}', // seal-check
   question: '\u{e3e8}', // question
   push: '\u{e08e}', // arrow-up
   pull: '\u{e03e}', // arrow-down

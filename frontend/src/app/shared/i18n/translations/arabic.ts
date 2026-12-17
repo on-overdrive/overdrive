@@ -1030,6 +1030,9 @@ export const ARABIC: Record<string, string> = {
   'This deletes {folder}': 'سيؤدي هذا إلى حذف {folder}',
   Uninstall: 'إلغاء التثبيت',
   'Update the plugin': 'تحديث الإضافة',
+  Verified: 'موثّقة',
+  'From the official repositories of Overdrive, unchanged':
+    'من مستودعات Overdrive الرسمية، دون تعديل',
   'Uninstall the plugin': 'إلغاء تثبيت الإضافة',
   Issue: 'تذكرة',
   'ABC-123 or a Jira or Linear link': 'ABC-123 أو رابط Jira أو Linear',

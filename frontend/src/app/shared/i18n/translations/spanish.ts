@@ -1055,6 +1055,9 @@ export const SPANISH: Record<string, string> = {
   'This deletes {folder}': 'Esto elimina {folder}',
   Uninstall: 'Desinstalar',
   'Update the plugin': 'Actualizar el plugin',
+  Verified: 'Verificado',
+  'From the official repositories of Overdrive, unchanged':
+    'De los repositorios oficiales de Overdrive, sin cambios',
   'Uninstall the plugin': 'Desinstalar el plugin',
   Issue: 'Incidencia',
   'ABC-123 or a Jira or Linear link': 'ABC-123 o un enlace de Jira o Linear',

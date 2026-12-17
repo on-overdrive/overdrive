@@ -2,6 +2,7 @@ package plugins
 
 import (
 	"encoding/json"
+	"log/slog"
 	"os"
 	"path/filepath"
 	"slices"
@@ -88,6 +89,9 @@ type Description struct {
 	// Source is the git repository the plugin was installed from, empty for
 	// a folder copied by hand.
 	Source string `json:"source"`
+	// Verified tells that the plugin is, unchanged, what a repository of the
+	// organization of Overdrive holds.
+	Verified bool `json:"verified"`
 	// RunsCode tells that the plugin has a background script or panels.
 	RunsCode bool `json:"runsCode"`
 	// Permissions are the permissions the plugin needs, with what the user
@@ -140,6 +144,8 @@ type Service struct {
 	publisher eventbus.Publisher
 	workspace Workspace
 	gate      *permissionGate
+	// official tells the repositories whose plugins are verified.
+	official func(address string) bool
 
 	mutex          sync.Mutex
 	descriptions   []Description
@@ -159,6 +165,7 @@ func NewService(directory string, sinks Sinks, settings SettingsStore, publisher
 		publisher: publisher,
 		workspace: workspace,
 		gate:      newPermissionGate(publisher),
+		official:  isOfficialRepository,
 		plugins:   map[string]loadedPlugin{},
 	}
 }
@@ -260,6 +267,10 @@ func (service *Service) Reload() []Description {
 		// nothing is saved over them.
 		decided = true
 	}
+	verifiedCommits, err := service.verifiedCommits()
+	if err != nil {
+		slog.Warn("reading the verified plugins", "error", err)
+	}
 	entries, _ := os.ReadDir(service.directory)
 	for _, entry := range entries {
 		// Dot folders are hidden ones and plugins still being installed.
@@ -288,6 +299,7 @@ func (service *Service) Reload() []Description {
 			description.Identifier = entry.Name()
 			description.Name = entry.Name()
 		}
+		description.Verified = service.isVerified(directory, description.Source, verifiedCommits[description.Identifier])
 		description.Enabled = !disabled[description.Identifier]
 		if err != nil {
 			description.Error = err.Error()

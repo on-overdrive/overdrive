@@ -84,6 +84,7 @@ func (service *Service) Install(repositoryURL string, reference string) ([]Descr
 		return nil, fmt.Errorf("moving the plugin into place: %w", err)
 	}
 	keepStaging = true
+	service.recordVerification(manifest.Identifier, destination)
 	return service.Reload(), nil
 }
 
@@ -102,6 +103,7 @@ func (service *Service) Update(identifier string) ([]Description, error) {
 	if _, err := gitcommand.NewRunner(description.Directory).Run(ctx, "pull", "--ff-only", "--quiet"); err != nil {
 		return nil, failures.Wrap(failures.KindGitFailed, "the update failed: "+gitReason(err), err)
 	}
+	service.recordVerification(identifier, description.Directory)
 	return service.Reload(), nil
 }
 

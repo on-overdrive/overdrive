@@ -1,5 +1,6 @@
 import { Component, computed, input, linkedSignal, output } from '@angular/core';
 import { Access, type Description } from '@backend/features/plugins';
+import { Icon } from '@shared/icon';
 import { IconButton } from '@shared/icon-button';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { PluginPermissionList, type PermissionChange } from './plugin-permission-list';
@@ -13,13 +14,20 @@ export type PermissionAccesses = Record<string, Access>;
  */
 @Component({
   selector: 'app-plugin-list-item',
-  imports: [TranslatePipe, IconButton, PluginPermissionList],
+  imports: [TranslatePipe, Icon, IconButton, PluginPermissionList],
   template: `
     <div class="row">
       <div class="text">
         <span class="name"
-          >{{ plugin().name }} <span class="version">{{ plugin().version }}</span></span
-        >
+          >{{ plugin().name }} <span class="version">{{ plugin().version }}</span>
+          @if (plugin().verified) {
+            <span
+              class="verified"
+              [attr.title]="'From the official repositories of Overdrive, unchanged' | t"
+              ><app-icon name="verified" [size]="13" />{{ 'Verified' | t }}</span
+            >
+          }
+        </span>
         @if (plugin().error) {
           <span class="error">{{ plugin().error }}</span>
         } @else {
@@ -136,6 +144,16 @@ export type PermissionAccesses = Record<string, Access>;
     .name {
       color: var(--color-text-strong);
       font-weight: 600;
+    }
+    .verified {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-1);
+      margin-left: var(--space-2);
+      color: var(--color-info);
+      font-size: var(--text-xs);
+      font-weight: 500;
+      vertical-align: middle;
     }
     .version,
     .contributions,

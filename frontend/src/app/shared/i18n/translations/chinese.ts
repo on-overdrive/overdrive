@@ -1011,6 +1011,8 @@ export const CHINESE: Record<string, string> = {
   'This deletes {folder}': '这将删除 {folder}',
   Uninstall: '卸载',
   'Update the plugin': '更新插件',
+  Verified: '已验证',
+  'From the official repositories of Overdrive, unchanged': '来自 Overdrive 官方仓库，未经修改',
   'Uninstall the plugin': '卸载插件',
   Issue: '问题',
   'ABC-123 or a Jira or Linear link': 'ABC-123 或 Jira、Linear 链接',
