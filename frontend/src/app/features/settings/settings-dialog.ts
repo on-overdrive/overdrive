@@ -2,6 +2,7 @@ import {
   Component,
   type ElementRef,
   DestroyRef,
+  afterNextRender,
   computed,
   inject,
   signal,
@@ -83,6 +84,12 @@ export class SettingsDialog {
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.stopRevealing());
+    afterNextRender(() => {
+      const label = this.panels.settingsLabel();
+      if (label) {
+        this.reveal(label);
+      }
+    });
   }
 
   /** Opens a page and, when a setting was searched, shows where it is. */
@@ -90,12 +97,12 @@ export class SettingsDialog {
     this.stopRevealing();
     this.current.set(match.section.identifier);
     if (match.label) {
-      this.stopRevealing = revealSetting(
-        this.body().nativeElement,
-        this.i18n.t(match.label),
-        match.tab,
-      );
+      this.reveal(match.label, match.tab);
     }
+  }
+
+  private reveal(label: string, tab?: string): void {
+    this.stopRevealing = revealSetting(this.body().nativeElement, this.i18n.t(label), tab);
   }
 
   protected close(): void {

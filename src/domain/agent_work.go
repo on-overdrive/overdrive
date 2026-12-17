@@ -3,6 +3,13 @@ package domain
 // AgentWork tells what started an agent, which can choose its model.
 type AgentWork string
 
+// ModelChoice is the model and the effort chosen for one agent; an empty one
+// keeps what the settings give its kind of work.
+type ModelChoice struct {
+	Model  string
+	Effort string
+}
+
 // Kinds of work.
 const (
 	// AgentWorkUser is an agent the user started.

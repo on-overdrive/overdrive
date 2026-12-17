@@ -50,6 +50,8 @@ export class PanelsStore {
   readonly reviewOpen = signal(false);
   /** The settings section shown when the settings open. */
   readonly settingsSection = signal('general');
+  /** The setting of that section to scroll to, by its label; empty for none. */
+  readonly settingsLabel = signal('');
   readonly sidebarWidth = signal(readWidths().sidebar);
   readonly sidePanelWidth = signal(readWidths().sidePanel);
   readonly botConversationsWidth = signal(readWidths().botConversations);
@@ -195,8 +197,9 @@ export class PanelsStore {
     }
   }
 
-  openSettings(section = 'general'): void {
+  openSettings(section = 'general', label = ''): void {
     this.settingsSection.set(section);
+    this.settingsLabel.set(label);
     this.settingsOpen.set(true);
   }
 

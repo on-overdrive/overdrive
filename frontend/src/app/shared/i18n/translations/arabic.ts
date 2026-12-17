@@ -806,6 +806,8 @@ export const ARABIC: Record<string, string> = {
   'No project matches the filter': 'لا يوجد مشروع يطابق التصفية',
   'Review #{number}': 'مراجعة #{number}',
   'Review context': 'سياق المراجعة',
+  'Edit the default prompt': 'تعديل الموجّه الافتراضي',
+  'Default model': 'النموذج الافتراضي',
   'The branch is open in another workspace: the review starts from its pushed state, on a branch of its own':
     'الفرع مفتوح في مساحة عمل أخرى: تبدأ المراجعة من حالته المدفوعة، على فرع خاص بها',
   'Start the review right away': 'بدء المراجعة فورًا',

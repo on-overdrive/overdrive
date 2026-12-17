@@ -901,6 +901,8 @@ export const FRENCH: Record<string, string> = {
   'No project matches the filter': 'Aucun projet ne correspond au filtre',
   'Review #{number}': 'Revue #{number}',
   'Review context': 'Contexte de la revue',
+  'Edit the default prompt': 'Modifier le prompt par défaut',
+  'Default model': 'Modèle par défaut',
   'The branch is open in another workspace: the review starts from its pushed state, on a branch of its own':
     'La branche est ouverte dans un autre espace de travail : la revue part de son état poussé, sur sa propre branche',
   'Start the review right away': 'Démarrer la revue tout de suite',

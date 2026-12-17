@@ -70,7 +70,7 @@ func TestInterruptOpenSparesTheSessionsStillRunning(t *testing.T) {
 	}
 	repository := NewRepository(connection)
 	for _, id := range []string{"running", "cut short"} {
-		session := domain.AgentSession{ID: id, TaskID: "task", TerminalID: id, ProviderIdentifier: "claude-code", StartedAt: time.Now()}
+		session := domain.AgentSession{ID: id, TaskID: "task", TerminalID: id, ProviderIdentifier: "claude-code", StartedAt: time.Now(), Choice: domain.ModelChoice{Model: "haiku", Effort: "low"}}
 		if err := repository.Start(session); err != nil {
 			t.Fatal(err)
 		}
@@ -87,6 +87,9 @@ func TestInterruptOpenSparesTheSessionsStillRunning(t *testing.T) {
 	for _, session := range sessions {
 		if open := session.EndedAt == nil; open != (session.ID == "running") {
 			t.Errorf("session %q open = %v", session.ID, open)
+		}
+		if session.Choice != (domain.ModelChoice{Model: "haiku", Effort: "low"}) {
+			t.Errorf("session %q choice = %+v", session.ID, session.Choice)
 		}
 	}
 }

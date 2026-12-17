@@ -175,6 +175,8 @@ type AgentSpecification struct {
 	LeftOutOverdriveTools []string
 	// Work is what starts the agent, which can choose its model.
 	Work domain.AgentWork
+	// Choice is the model chosen for this agent, over the one of its work.
+	Choice domain.ModelChoice
 }
 
 // GeneratedFile is a file a provider needs before the agent starts.

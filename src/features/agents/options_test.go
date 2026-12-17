@@ -60,3 +60,32 @@ func TestCatalogArgumentsGiveAKindOfWorkItsOwnModelAndEffort(t *testing.T) {
 		})
 	}
 }
+
+func TestTheModelChosenForOneStartWinsOverTheOneOfItsWork(t *testing.T) {
+	catalog := Catalog{
+		ModelFlag: "--model", Efforts: []string{"low", "high"}, EffortArguments: []string{"--effort", EffortPlaceholder},
+	}
+	options := Options{Model: "opus", Work: map[domain.AgentWork]WorkOptions{domain.AgentWorkReview: {Model: "sonnet", Effort: "low"}}}
+	tests := []struct {
+		name   string
+		work   domain.AgentWork
+		chosen WorkOptions
+		want   []string
+	}{
+		{"nothing chosen", domain.AgentWorkReview, WorkOptions{}, []string{"--model", "sonnet", "--effort", "low"}},
+		{"a model", domain.AgentWorkReview, WorkOptions{Model: "haiku"}, []string{"--model", "haiku", "--effort", "low"}},
+		{"an effort", domain.AgentWorkReview, WorkOptions{Effort: "high"}, []string{"--model", "sonnet", "--effort", "high"}},
+		{"work without options", domain.AgentWorkUser, WorkOptions{Effort: "high"}, []string{"--model", "opus", "--effort", "high"}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			arguments, err := catalog.Arguments(options.choosing(test.work, test.chosen), test.work)
+			if err != nil || !reflect.DeepEqual(arguments, test.want) {
+				t.Fatalf("Arguments() = %q, %v, want %q", arguments, err, test.want)
+			}
+		})
+	}
+	if options.Work[domain.AgentWorkReview].Model != "sonnet" {
+		t.Fatal("the saved options changed")
+	}
+}

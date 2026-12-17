@@ -1,8 +1,12 @@
 import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
+import { AgentWork } from '@backend/domain';
+import type { WorkOptions } from '@backend/features/agents';
 import type { BoardPullRequest } from '@backend/features/reviews';
 import { ToastStore } from '@core/notifications/toast-store';
 import { AgentsStore } from '@core/workspace/agents-store';
+import { PanelsStore } from '@core/workspace/panels-store';
 import { AgentPicker } from '@features/tasks/agent-picker';
+import { ModelChoicePicker } from '@features/tasks/model-choice-picker';
 import { DialogFrame } from '@shared/dialog-frame';
 import { Icon } from '@shared/icon';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
@@ -10,14 +14,15 @@ import { PullRequestBoardStore } from './pull-request-board-store';
 import { reviewInstructions } from './review-instructions';
 
 /**
- * Prepares the review of a pull request by an agent: which agent, the brief
- * written in the context of its task, and whether it starts at once.
+ * Prepares the review of a pull request by an agent: which agent and model,
+ * the brief written in the context of its task, and whether it starts at once.
+ * It steps aside while the settings are open, and keeps what was chosen.
  */
 @Component({
   selector: 'app-review-dialog',
-  imports: [TranslatePipe, DialogFrame, AgentPicker, Icon],
+  imports: [TranslatePipe, DialogFrame, AgentPicker, ModelChoicePicker, Icon],
   template: `
-    @if (pullRequest(); as pullRequest) {
+    @if (!panels.settingsOpen() && pullRequest(); as pullRequest) {
       <app-dialog-frame
         [title]="'Review #{number}' | t: { number: pullRequest.number }"
         [width]="620"
@@ -25,15 +30,26 @@ import { reviewInstructions } from './review-instructions';
       >
         <p class="subject">{{ pullRequest.title }}</p>
         <app-agent-picker [providers]="providers()" [(value)]="providerIdentifier" />
-        <label class="brief">
-          <span class="field-label">{{ 'Review context' | t }}</span>
+        <app-model-choice-picker
+          [providerIdentifier]="providerIdentifier()"
+          [work]="work"
+          [(choice)]="choice"
+        />
+        <div class="brief">
+          <div class="brief-title">
+            <label class="field-label" for="review-context">{{ 'Review context' | t }}</label>
+            <button type="button" class="link" (click)="editDefaultPrompt()">
+              {{ 'Edit the default prompt' | t }}
+            </button>
+          </div>
           <textarea
+            id="review-context"
             class="input"
             rows="12"
             [value]="instructions()"
             (input)="instructions.set($any($event.target).value)"
           ></textarea>
-        </label>
+        </div>
         @if (openElsewhere()) {
           <p class="field-hint">
             {{
@@ -81,6 +97,22 @@ import { reviewInstructions } from './review-instructions';
       flex-direction: column;
       gap: var(--space-3);
     }
+    .brief-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .link {
+      padding: 0;
+      border: none;
+      background: none;
+      color: var(--color-accent);
+      font-size: var(--text-sm);
+      cursor: pointer;
+    }
+    .link:hover {
+      text-decoration: underline;
+    }
     textarea {
       font-family: var(--font-mono);
       font-size: var(--text-sm);
@@ -99,6 +131,8 @@ export class ReviewDialog {
   private readonly store = inject(PullRequestBoardStore);
   private readonly agents = inject(AgentsStore);
   private readonly toasts = inject(ToastStore);
+  protected readonly panels = inject(PanelsStore);
+  protected readonly work = AgentWork.AgentWorkReview;
 
   protected readonly pullRequest = this.store.reviewing;
   /** The agents that can be given a first instruction. */
@@ -106,6 +140,12 @@ export class ReviewDialog {
     this.agents.providers().filter((provider) => provider.supportsPrompt),
   );
   protected readonly providerIdentifier = linkedSignal(() => this.store.reviewAgent());
+  /** Chosen for one review: another agent has other models. */
+  protected readonly choice = linkedSignal<WorkOptions>(() => {
+    this.pullRequest();
+    this.providerIdentifier();
+    return { model: '', effort: '' };
+  });
   protected readonly instructions = linkedSignal(() => {
     const pullRequest = this.pullRequest();
     return pullRequest ? reviewInstructions(pullRequest, this.store.reviewPrompt().brief) : '';
@@ -122,6 +162,7 @@ export class ReviewDialog {
     try {
       await this.store.reviewWithAgent(pullRequest, {
         providerIdentifier: this.providerIdentifier(),
+        choice: this.choice(),
         instructions: this.instructions(),
         startNow: this.startNow(),
       });
@@ -130,6 +171,10 @@ export class ReviewDialog {
     } finally {
       this.starting.set(false);
     }
+  }
+
+  protected editDefaultPrompt(): void {
+    this.panels.openSettings('gitServer', 'Review prompt');
   }
 
   protected close(): void {

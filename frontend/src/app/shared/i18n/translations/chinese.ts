@@ -794,6 +794,8 @@ export const CHINESE: Record<string, string> = {
   'No project matches the filter': '没有项目符合筛选条件',
   'Review #{number}': '审查 #{number}',
   'Review context': '审查上下文',
+  'Edit the default prompt': '编辑默认提示词',
+  'Default model': '默认模型',
   'The branch is open in another workspace: the review starts from its pushed state, on a branch of its own':
     '该分支已在另一个工作区打开：审查将从其已推送的状态开始，使用单独的分支',
   'Start the review right away': '立即开始审查',

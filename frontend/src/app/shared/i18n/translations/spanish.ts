@@ -823,6 +823,8 @@ export const SPANISH: Record<string, string> = {
   'No project matches the filter': 'Ningún proyecto coincide con el filtro',
   'Review #{number}': 'Revisión #{number}',
   'Review context': 'Contexto de la revisión',
+  'Edit the default prompt': 'Editar el prompt predeterminado',
+  'Default model': 'Modelo predeterminado',
   'The branch is open in another workspace: the review starts from its pushed state, on a branch of its own':
     'La rama está abierta en otro espacio de trabajo: la revisión parte de su estado publicado, en una rama propia',
   'Start the review right away': 'Iniciar la revisión de inmediato',

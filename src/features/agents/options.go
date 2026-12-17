@@ -1,7 +1,9 @@
 package agents
 
 import (
+	"cmp"
 	"encoding/json"
+	"maps"
 	"slices"
 	"strings"
 
@@ -71,6 +73,19 @@ const EffortPlaceholder = "{effort}"
 type WorkOptions struct {
 	Model  string `json:"model"`
 	Effort string `json:"effort"`
+}
+
+// choosing returns the options with another model or effort for a kind of work.
+func (options Options) choosing(work domain.AgentWork, chosen WorkOptions) Options {
+	options.Work = maps.Clone(options.Work)
+	if options.Work == nil {
+		options.Work = map[domain.AgentWork]WorkOptions{}
+	}
+	options.Work[work] = WorkOptions{
+		Model:  cmp.Or(chosen.Model, options.Work[work].Model),
+		Effort: cmp.Or(chosen.Effort, options.Work[work].Effort),
+	}
+	return options
 }
 
 // EffortArgumentsFor are the arguments that set an effort; none for an effort

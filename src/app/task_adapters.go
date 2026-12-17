@@ -125,7 +125,7 @@ func (launcher agentLauncher) launchRequest(providerIdentifier string, specifica
 		HookExecutable:        specification.HookExecutable,
 		HookEnvironment:       specification.HookEnvironment,
 		Prompt:                specification.Prompt,
-		ExtraArguments:        launcher.options.LaunchArguments(providerIdentifier, specification.Work),
+		ExtraArguments:        launcher.options.LaunchArguments(providerIdentifier, specification.Work, agents.WorkOptions(specification.Choice)),
 		MCPServers:            launcher.mcpServersOf(specification),
 		AutoCompactPercentage: specification.AutoCompactPercentage,
 	}

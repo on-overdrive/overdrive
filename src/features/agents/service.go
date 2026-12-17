@@ -99,13 +99,14 @@ func (service *Service) SaveOptions(identifier string, options Options) error {
 }
 
 // LaunchArguments returns the arguments the options of an agent add to its
-// command, for a kind of work; none for an agent without options.
-func (service *Service) LaunchArguments(identifier string, work domain.AgentWork) []string {
+// command, for a kind of work; none for an agent without options. What is
+// chosen for this start wins over the options of the work.
+func (service *Service) LaunchArguments(identifier string, work domain.AgentWork, chosen WorkOptions) []string {
 	catalog, found := service.Catalogs()[identifier]
 	if !found {
 		return nil
 	}
-	arguments, err := catalog.Arguments(loadOptions(service.settings, identifier), work)
+	arguments, err := catalog.Arguments(loadOptions(service.settings, identifier).choosing(work, chosen), work)
 	if err != nil {
 		return nil
 	}

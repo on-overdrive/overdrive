@@ -44,6 +44,9 @@ type AgentStartRequest struct {
 	// Work is what starts the agent; a resumed session keeps its own. Only the
 	// backend sets it.
 	Work domain.AgentWork `json:"-"`
+	// Choice is the model chosen for the agent; a resumed session keeps its
+	// own. Only the backend sets it.
+	Choice domain.ModelChoice `json:"-"`
 }
 
 // stoppedExitCode is the exit code of a process the user or the application
@@ -133,7 +136,7 @@ func (orchestrator *Orchestrator) StartAgent(request AgentStartRequest) error {
 	if err != nil {
 		return err
 	}
-	work := orchestrator.workOf(request, terminalID, providerIdentifier)
+	work, choice := orchestrator.workOf(request, terminalID, providerIdentifier)
 	hookEnvironment := orchestrator.dependencies.Hooks.Environment(task.ID, terminalID)
 	savings := orchestrator.TokenSavings()
 	specification := AgentSpecification{
@@ -147,6 +150,7 @@ func (orchestrator *Orchestrator) StartAgent(request AgentStartRequest) error {
 		LeaveOutOverdriveTools: savings.LeaveOutOverdriveTools,
 		LeftOutOverdriveTools:  savings.LeftOutOverdriveTools,
 		Work:                   work,
+		Choice:                 choice,
 	}
 
 	command, resumed, err := orchestrator.agentCommand(task, terminalID, providerIdentifier, specification, request)
@@ -157,7 +161,7 @@ func (orchestrator *Orchestrator) StartAgent(request AgentStartRequest) error {
 		return err
 	}
 
-	session, err := orchestrator.recordSession(task.ID, terminalID, providerIdentifier, work, command, resumed)
+	session, err := orchestrator.recordSession(task.ID, terminalID, providerIdentifier, specification, command, resumed)
 	if err != nil {
 		return err
 	}
@@ -192,17 +196,17 @@ func (orchestrator *Orchestrator) StartAgent(request AgentStartRequest) error {
 	return nil
 }
 
-// workOf is what an agent starts for. A session resumed, or replaced by a new
+// workOf is what an agent starts for, and the model chosen for it. A session resumed, or replaced by a new
 // one, keeps its own: another model would send its conversation again.
-func (orchestrator *Orchestrator) workOf(request AgentStartRequest, terminalID string, providerIdentifier string) domain.AgentWork {
+func (orchestrator *Orchestrator) workOf(request AgentStartRequest, terminalID string, providerIdentifier string) (domain.AgentWork, domain.ModelChoice) {
 	if request.Work != domain.AgentWorkUser || !request.Resume {
-		return request.Work
+		return request.Work, request.Choice
 	}
 	session, err := orchestrator.sessionToResume(request.TaskID, terminalID, request.SessionID)
 	if err != nil || session.ProviderIdentifier != providerIdentifier {
-		return domain.AgentWorkUser
+		return domain.AgentWorkUser, domain.ModelChoice{}
 	}
-	return session.Work
+	return session.Work, session.Choice
 }
 
 // RunningConversation is an agent whose process runs, and the conversation it
@@ -270,7 +274,7 @@ func (orchestrator *Orchestrator) agentCommand(task domain.Task, terminalID stri
 
 // recordSession records the run: a new session, or the resumed one running
 // again, in the terminal it now runs in, so a conversation keeps one entry.
-func (orchestrator *Orchestrator) recordSession(taskID string, terminalID string, providerIdentifier string, work domain.AgentWork, command AgentCommand, resumed *domain.AgentSession) (domain.AgentSession, error) {
+func (orchestrator *Orchestrator) recordSession(taskID string, terminalID string, providerIdentifier string, specification AgentSpecification, command AgentCommand, resumed *domain.AgentSession) (domain.AgentSession, error) {
 	now := time.Now()
 	if resumed != nil && resumed.ProviderSessionIdentifier == command.SessionIdentifier {
 		session := *resumed
@@ -284,7 +288,8 @@ func (orchestrator *Orchestrator) recordSession(taskID string, terminalID string
 		ProviderIdentifier:        providerIdentifier,
 		ProviderSessionIdentifier: command.SessionIdentifier,
 		StartedAt:                 now,
-		Work:                      work,
+		Work:                      specification.Work,
+		Choice:                    specification.Choice,
 	}
 	return session, orchestrator.dependencies.Sessions.Start(session)
 }

@@ -63,6 +63,13 @@ export interface CreateRequest {
      * empty for the work of the user.
      */
     "work"?: domain$0.AgentWork;
+
+    /**
+     * Model and Effort are those chosen for this task alone; empty to keep
+     * those of the settings.
+     */
+    "model"?: string;
+    "effort"?: string;
 }
 
 /**

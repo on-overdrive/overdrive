@@ -183,6 +183,7 @@ func TestAResumedSessionKeepsItsKindOfWork(t *testing.T) {
 	environment := newTestEnvironment(t, domain.ProjectConfiguration{})
 	task, err := environment.orchestrator.Create(CreateRequest{
 		ProjectID: "project", Title: "Nightly", ProviderIdentifier: "claude-code", Work: domain.AgentWorkSchedule,
+		Model: " haiku ", Effort: "low",
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -198,10 +199,11 @@ func TestAResumedSessionKeepsItsKindOfWork(t *testing.T) {
 	}
 
 	resume := AgentStartRequest{TaskID: task.ID, TerminalID: terminalID, Resume: true}
-	if work := environment.orchestrator.workOf(resume, terminalID, "claude-code"); work != domain.AgentWorkSchedule {
-		t.Fatalf("work of the resumed session = %q", work)
+	chosen := domain.ModelChoice{Model: "haiku", Effort: "low"}
+	if work, choice := environment.orchestrator.workOf(resume, terminalID, "claude-code"); work != domain.AgentWorkSchedule || choice != chosen {
+		t.Fatalf("work of the resumed session = %q with %+v", work, choice)
 	}
-	if work := environment.orchestrator.workOf(resume, terminalID, "codex"); work != domain.AgentWorkUser {
-		t.Fatalf("work of another agent = %q", work)
+	if work, choice := environment.orchestrator.workOf(resume, terminalID, "codex"); work != domain.AgentWorkUser || choice != (domain.ModelChoice{}) {
+		t.Fatalf("work of another agent = %q with %+v", work, choice)
 	}
 }

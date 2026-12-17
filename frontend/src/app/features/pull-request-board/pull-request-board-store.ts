@@ -8,6 +8,7 @@ import {
   type PullRequestBoard,
   type ReviewPrompt,
 } from '@backend/features/reviews';
+import type { WorkOptions } from '@backend/features/agents';
 import { Service as WorktreesService } from '@backend/features/worktrees';
 import { ReviewsStore } from '@core/integrations/reviews-store';
 import { readFailure } from '@core/runtime/failure';
@@ -30,6 +31,8 @@ const REMOTE_PREFIX = 'origin/';
 /** How the user asked an agent to review a pull request. */
 export interface ReviewRequest {
   providerIdentifier: string;
+  /** The model and effort of this review alone; empty for those of the settings. */
+  choice: WorkOptions;
   /** The brief of the review, written in the context of the task. */
   instructions: string;
   /** Whether the agent starts the review without waiting for the user. */
@@ -215,6 +218,8 @@ export class PullRequestBoardStore {
       pinnedFiles: [],
       withoutAgent: false,
       work: AgentWork.AgentWorkReview,
+      model: review.choice.model,
+      effort: review.choice.effort,
       prompt: review.startNow ? this.reviewPrompt().firstInstruction.trim() || REVIEW_PROMPT : '',
     });
     this.reviewing.set(undefined);

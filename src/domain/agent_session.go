@@ -15,6 +15,8 @@ type AgentSession struct {
 	ExitCode                  *int       `json:"exitCode"`
 	// Work is what started the session; it resumes with the same model.
 	Work AgentWork `json:"work,omitempty"`
+	// Choice is the model chosen for this session, kept when it resumes.
+	Choice ModelChoice `json:"-"`
 }
 
 // Resumable reports whether the agent can resume this session.
