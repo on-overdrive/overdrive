@@ -18,7 +18,11 @@ jobs:
       - name: Prepare the embedded frontend folder
         run: mkdir -p frontend/dist && touch frontend/dist/index.html
       - run: go vet ./...
-      - run: go test ./src/...
+      - name: Lint
+        uses: golangci/golangci-lint-action@v9
+        with:
+          version: v2.16.0
+      - run: go test -race ./src/...
 
   frontend:
     name: Angular build and tests
