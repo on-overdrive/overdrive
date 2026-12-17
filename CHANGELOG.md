@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.24.0] - 2026-12-17
+
 ### Added
 
 - A Keyboard shortcuts page in the settings changes the shortcut of any
@@ -1301,7 +1303,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Installers for macOS, Linux and Windows, and updates from within the
   application that never interrupt a running session.
 
-[Unreleased]: https://github.com/on-overdrive/overdrive/compare/v0.23.1...HEAD
+[Unreleased]: https://github.com/on-overdrive/overdrive/compare/v0.24.0...HEAD
+[0.24.0]: https://github.com/on-overdrive/overdrive/compare/v0.23.1...v0.24.0
 [0.23.1]: https://github.com/on-overdrive/overdrive/compare/v0.23.0...v0.23.1
 [0.23.0]: https://github.com/on-overdrive/overdrive/compare/v0.22.0...v0.23.0
 [0.22.0]: https://github.com/on-overdrive/overdrive/compare/v0.21.0...v0.22.0
