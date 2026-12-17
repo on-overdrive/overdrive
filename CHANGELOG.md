@@ -448,6 +448,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   worktree with their first message; /rewind lists your messages, then asks
   whether the code goes back with the conversation, and puts the message back
   in the field.
+- Claude Code audits its configuration: "Audit the Claude configuration", in
+  the menu of a workspace or beside the configuration files of Claude Code in
+  the settings, opens a tab running /doctor prompt-audit. It checks the
+  installation and suggests improvements to CLAUDE.md, the settings, hooks,
+  skills and MCP servers. From the settings it runs in ~/.claude, kept as a
+  hidden project.
 
 ### Changed
 
