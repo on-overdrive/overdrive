@@ -203,7 +203,7 @@ function compactionEnded(previous: readonly Message[], messages: readonly Messag
         />
       }
       @if (running() && shells().length > 0) {
-        <app-chat-background-shells [shells]="shells()" />
+        <app-chat-background-shells [terminalId]="terminalId()" [shells]="shells()" />
       }
     </div>
     <app-chat-composer

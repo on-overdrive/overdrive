@@ -97,6 +97,14 @@ export function Image(taskID: string, terminalID: string, reference: string): $C
 }
 
 /**
+ * InspectBackgroundShell returns the command of a background shell of the
+ * agent of a terminal, with the latest of what it printed.
+ */
+export function InspectBackgroundShell(terminalID: string, shellID: string): $CancellablePromise<$models.BackgroundShellDetails> {
+    return $Call.ByID(1383476326, terminalID, shellID);
+}
+
+/**
  * Interrupt stops the current turn of the agent of a terminal.
  */
 export function Interrupt(taskID: string, terminalID: string): $CancellablePromise<void> {
@@ -168,6 +176,14 @@ export function Send(taskID: string, terminalID: string, text: string): $Cancell
  */
 export function SendNow(taskID: string, terminalID: string, text: string): $CancellablePromise<void> {
     return $Call.ByID(2135885522, taskID, terminalID, text);
+}
+
+/**
+ * StopBackgroundShell ends a background command of the agent of a terminal,
+ * with the processes it started. The agent goes on, and is told it ended.
+ */
+export function StopBackgroundShell(terminalID: string, shellID: string): $CancellablePromise<void> {
+    return $Call.ByID(1758671682, terminalID, shellID);
 }
 
 /**

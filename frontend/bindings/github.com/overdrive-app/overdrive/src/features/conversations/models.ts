@@ -24,6 +24,22 @@ export interface Answer {
 }
 
 /**
+ * BackgroundShellDetails is what a background command runs and printed.
+ */
+export interface BackgroundShellDetails {
+    /**
+     * Script is the whole command, as the shell runs it.
+     */
+    "script": string;
+    "startedAt": string;
+
+    /**
+     * Output is the end of what it printed, as plain text.
+     */
+    "output": string;
+}
+
+/**
  * Command is a slash command an agent accepts.
  */
 export interface Command {

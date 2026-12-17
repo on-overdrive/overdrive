@@ -27,7 +27,7 @@ func TestShellTrackingFollowsBackgroundCommands(t *testing.T) {
 		if err := tracking.readAdded(); err != nil {
 			t.Fatal(err)
 		}
-		return tracking.shells
+		return tracking.running()
 	}
 
 	write(`{"type":"assistant","uuid":"a0","timestamp":"2026-12-11T09:00:00Z","message":{"role":"assistant","content":[{"type":"tool_use","id":"old","name":"Bash","input":{"command":"npm run dev","run_in_background":true}}]}}
@@ -38,6 +38,10 @@ func TestShellTrackingFollowsBackgroundCommands(t *testing.T) {
 `)
 	if shells := read(); len(shells) != 2 || shells[0] != (domain.BackgroundShell{ID: "b1", Command: "Start the server"}) || shells[1].Command != "go build ./..." {
 		t.Fatalf("shells = %+v", shells)
+	}
+
+	if shell := tracking.shells[0]; shell.script != "npm run dev\nmore" || shell.outputPath != "/tmp/b1.output" || shell.startedAt != "2026-12-11T10:01:00Z" {
+		t.Fatalf("shell = %+v", shell)
 	}
 
 	// A line still being written waits for its end.

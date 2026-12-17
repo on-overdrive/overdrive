@@ -8,6 +8,7 @@ export {
 
 export type {
     Answer,
+    BackgroundShellDetails,
     Command,
     Conversation,
     Message,

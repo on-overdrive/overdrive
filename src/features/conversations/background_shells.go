@@ -10,6 +10,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/overdrive-app/overdrive/src/domain"
@@ -23,6 +24,8 @@ var (
 	// claudeBackgroundID reads the identifier Claude Code gives a command it
 	// runs in the background, in the result of the call.
 	claudeBackgroundID = regexp.MustCompile(`running in background with ID: ([A-Za-z0-9_-]+)`)
+	// claudeBackgroundOutput reads the file that takes what the command prints.
+	claudeBackgroundOutput = regexp.MustCompile(`Output is being written to: ([^\r\n]+?\.output)\b`)
 	// claudeNotifiedTask reads the task and the status of a notification
 	// Claude Code gets when a background task ends.
 	claudeNotifiedTask   = regexp.MustCompile(`<task-id>([A-Za-z0-9_-]+)</task-id>`)
@@ -33,9 +36,12 @@ var (
 var claudeStopTools = []string{"TaskStop", "KillShell", "KillBash"}
 
 // shellTracking follows the background commands of one agent through its
-// transcript, reading only what was added since the last look. Only the
-// watcher touches it; BackgroundShells reads the published copies.
+// transcript, reading only what was added since the last look.
+// BackgroundShells reads the published copies.
 type shellTracking struct {
+	// mutex guards what follows the transcript: the watcher reads it while
+	// the user inspects or stops a command.
+	mutex     sync.Mutex
 	taskID    string
 	sessionID string
 	path      string
@@ -44,12 +50,21 @@ type shellTracking struct {
 	// transcript a resumed session may continue: they ended with it.
 	since time.Time
 	// starting holds the background calls without a result yet, by call.
-	starting map[string]string
-	shells   []domain.BackgroundShell
+	starting map[string]trackedShell
+	shells   []trackedShell
+}
+
+// trackedShell is a background command with what inspecting it shows.
+type trackedShell struct {
+	domain.BackgroundShell
+	// script is the whole command, as the shell runs it.
+	script     string
+	outputPath string
+	startedAt  string
 }
 
 func newShellTracking(taskID string, session domain.AgentSession, path string) *shellTracking {
-	return &shellTracking{taskID: taskID, sessionID: session.ID, path: path, since: session.StartedAt, starting: map[string]string{}}
+	return &shellTracking{taskID: taskID, sessionID: session.ID, path: path, since: session.StartedAt, starting: map[string]trackedShell{}}
 }
 
 // readAdded reads the complete lines added to the transcript since the last
@@ -66,7 +81,7 @@ func (tracking *shellTracking) readAdded() error {
 	}
 	if information.Size() < tracking.offset {
 		tracking.offset = 0
-		tracking.starting = map[string]string{}
+		tracking.starting = map[string]trackedShell{}
 		tracking.shells = nil
 	}
 	if information.Size() == tracking.offset {
@@ -107,13 +122,18 @@ func (tracking *shellTracking) observe(raw []byte) {
 		case "tool_use":
 			tracking.observeCall(block, line.Timestamp)
 		case "tool_result":
-			command, found := tracking.starting[block.ToolUseID]
+			shell, found := tracking.starting[block.ToolUseID]
 			if !found {
 				continue
 			}
 			delete(tracking.starting, block.ToolUseID)
-			if match := claudeBackgroundID.FindStringSubmatch(claudeResultText(block.Content)); match != nil && !block.IsError {
-				tracking.shells = append(tracking.shells, domain.BackgroundShell{ID: match[1], Command: command})
+			result := claudeResultText(block.Content)
+			if match := claudeBackgroundID.FindStringSubmatch(result); match != nil && !block.IsError {
+				shell.ID = match[1]
+				if output := claudeBackgroundOutput.FindStringSubmatch(result); output != nil {
+					shell.outputPath = output[1]
+				}
+				tracking.shells = append(tracking.shells, shell)
 			}
 		}
 	}
@@ -137,7 +157,11 @@ func (tracking *shellTracking) observeCall(block claudeBlock, timestamp string) 
 		if command == "" {
 			command = firstLine(input.Command)
 		}
-		tracking.starting[block.ID] = command
+		tracking.starting[block.ID] = trackedShell{
+			BackgroundShell: domain.BackgroundShell{Command: command},
+			script:          strings.TrimSpace(input.Command),
+			startedAt:       timestamp,
+		}
 	case slices.Contains(claudeStopTools, block.Name):
 		tracking.end(input.TaskID)
 		tracking.end(input.ShellID)
@@ -148,9 +172,18 @@ func (tracking *shellTracking) end(shellID string) {
 	if shellID == "" {
 		return
 	}
-	tracking.shells = slices.DeleteFunc(tracking.shells, func(shell domain.BackgroundShell) bool {
+	tracking.shells = slices.DeleteFunc(tracking.shells, func(shell trackedShell) bool {
 		return shell.ID == shellID
 	})
+}
+
+// running returns the commands as the interface lists them.
+func (tracking *shellTracking) running() []domain.BackgroundShell {
+	shells := make([]domain.BackgroundShell, 0, len(tracking.shells))
+	for _, shell := range tracking.shells {
+		shells = append(shells, shell.BackgroundShell)
+	}
+	return shells
 }
 
 // BackgroundShells returns the commands the running agents run in the
@@ -199,7 +232,10 @@ func (service *Service) refreshBackgroundShells(agents RunningAgentSource) {
 	}
 	service.mutex.Unlock()
 	for index, tracking := range stopped {
-		if len(tracking.shells) > 0 {
+		tracking.mutex.Lock()
+		count := len(tracking.shells)
+		tracking.mutex.Unlock()
+		if count > 0 {
 			service.publishShells(tracking.taskID, stoppedTerminals[index], nil)
 		}
 	}
@@ -218,22 +254,23 @@ func (service *Service) refreshAgentShells(taskID string, terminalID string) {
 	tracking := service.shells[terminalID]
 	service.mutex.Unlock()
 	var before []domain.BackgroundShell
-	if tracking == nil || tracking.sessionID != session.ID || tracking.path != path {
-		if tracking != nil {
-			before = tracking.shells
-		}
-		tracking = newShellTracking(taskID, session, path)
-	} else {
-		before = slices.Clone(tracking.shells)
+	if tracking != nil {
+		tracking.mutex.Lock()
+		before = tracking.running()
+		tracking.mutex.Unlock()
 	}
+	if tracking == nil || tracking.sessionID != session.ID || tracking.path != path {
+		tracking = newShellTracking(taskID, session, path)
+	}
+	tracking.mutex.Lock()
+	defer tracking.mutex.Unlock()
 	if tracking.readAdded() != nil {
 		return
 	}
 	service.mutex.Lock()
 	service.shells[terminalID] = tracking
-	after := slices.Clone(tracking.shells)
 	service.mutex.Unlock()
-	if !slices.Equal(before, after) {
+	if after := tracking.running(); !slices.Equal(before, after) {
 		service.publishShells(taskID, terminalID, after)
 	}
 }

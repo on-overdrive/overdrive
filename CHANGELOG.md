@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Ctrl+F, or Cmd+F on macOS, searches the conversation of a chat: the matches
   are highlighted, and Enter and Shift+Enter go from one to the next.
+- The shells Claude Code runs in the background open from their pill in the
+  chat, to read their whole command and follow what they print, and each can be
+  stopped there. Stopping one needs macOS or Linux.
 
 ## [0.24.0] - 2026-12-17
 
