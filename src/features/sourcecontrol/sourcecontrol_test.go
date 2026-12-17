@@ -99,6 +99,46 @@ func TestDiscardFilesDeletesUntrackedAndRestoresTracked(t *testing.T) {
 	}
 }
 
+func TestDiscardFilesNeverDeletesOutsideAFileOfTheWorktree(t *testing.T) {
+	repository := gittest.NewRepository(t)
+	elsewhere := t.TempDir()
+	gittest.WriteFile(t, elsewhere, "kept.txt", "kept\n")
+	if err := os.Symlink(elsewhere, filepath.Join(repository, "link")); err != nil {
+		t.Fatal(err)
+	}
+
+	for _, path := range []string{"", ".", "./", "..", "../outside", "/etc", "link/kept.txt"} {
+		if err := NewService(nil).DiscardFiles(repository, []string{path}); err == nil {
+			t.Errorf("discarding %q should be refused", path)
+		}
+	}
+	if _, err := os.Stat(filepath.Join(repository, "README.md")); err != nil {
+		t.Fatalf("the worktree lost its files: %v", err)
+	}
+	if _, err := os.Stat(filepath.Join(elsewhere, "kept.txt")); err != nil {
+		t.Fatalf("a file behind a link was deleted: %v", err)
+	}
+}
+
+func TestDiscardFilesDeletesALinkNotWhatItLeadsTo(t *testing.T) {
+	repository := gittest.NewRepository(t)
+	elsewhere := t.TempDir()
+	gittest.WriteFile(t, elsewhere, "kept.txt", "kept\n")
+	if err := os.Symlink(elsewhere, filepath.Join(repository, "link")); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := NewService(nil).DiscardFiles(repository, []string{"link"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Lstat(filepath.Join(repository, "link")); !os.IsNotExist(err) {
+		t.Fatal("the link still exists")
+	}
+	if _, err := os.Stat(filepath.Join(elsewhere, "kept.txt")); err != nil {
+		t.Fatalf("the folder the link led to lost its files: %v", err)
+	}
+}
+
 func TestParseBranchStatus(t *testing.T) {
 	status := parseBranchStatus("# branch.oid abc\n# branch.head feature\n# branch.upstream origin/feature\n# branch.ab +2 -1\n")
 	if status != (Status{Branch: "feature", Upstream: "origin/feature", Ahead: 2, Behind: 1}) {
