@@ -277,6 +277,8 @@ export const ARABIC: Record<string, string> = {
   Never: 'أبدًا',
   'Never asks: edits and runs anything': 'لا يسأل أبدًا: يعدّل ويشغّل أي شيء',
   'New agent': 'وكيل جديد',
+  'Audit the Claude configuration': 'تدقيق إعدادات Claude',
+  'Claude audit': 'تدقيق Claude',
   'New agent in {task}': 'وكيل جديد في {task}',
   'New branch': 'فرع جديد',
   'New name': 'الاسم الجديد',

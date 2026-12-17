@@ -34,6 +34,18 @@ func (service *Service) StartAgent(request AgentStartRequest) error {
 	return service.orchestrator.StartAgent(request)
 }
 
+// AuditClaudeConfiguration runs Claude Code in the given agent terminal of the
+// task to check its installation and review the user's configuration
+// (CLAUDE.md, settings, hooks, skills, MCP servers), then suggest fixes.
+func (service *Service) AuditClaudeConfiguration(taskID string, terminalID string) error {
+	return service.orchestrator.StartAgent(AgentStartRequest{
+		TaskID:             taskID,
+		TerminalID:         terminalID,
+		ProviderIdentifier: "claude-code",
+		Prompt:             "/doctor prompt-audit",
+	})
+}
+
 // Transfer hands the work of a session over to another agent.
 func (service *Service) Transfer(request TransferRequest) error {
 	return service.orchestrator.Transfer(request)

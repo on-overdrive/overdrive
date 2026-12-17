@@ -106,6 +106,11 @@ export class TasksStore {
     });
   }
 
+  /** Runs Claude Code's /doctor prompt-audit in an agent terminal of the workspace. */
+  auditClaudeConfiguration(taskId: string, terminalId: string): Promise<void> {
+    return TasksService.AuditClaudeConfiguration(taskId, terminalId);
+  }
+
   /** The workspace of the project folder itself. */
   mainOf(projectId: string): Task | undefined {
     return this.tasks().find(

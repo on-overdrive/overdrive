@@ -26,6 +26,15 @@ export function AgentStatuses(taskID: string): $CancellablePromise<{ [_ in strin
 }
 
 /**
+ * AuditClaudeConfiguration runs Claude Code in the given agent terminal of the
+ * task to check its installation and review the user's configuration
+ * (CLAUDE.md, settings, hooks, skills, MCP servers), then suggest fixes.
+ */
+export function AuditClaudeConfiguration(taskID: string, terminalID: string): $CancellablePromise<void> {
+    return $Call.ByID(290688123, taskID, terminalID);
+}
+
+/**
  * AutoResume reports whether agents resume on launch.
  */
 export function AutoResume(): $CancellablePromise<boolean> {
