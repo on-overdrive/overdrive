@@ -370,6 +370,26 @@ export class WorkspaceActions {
     return this.agents.installed().some((provider) => provider.identifier === 'claude-code');
   }
 
+  /**
+   * Audits the configuration of the user from its folder, such as ~/.claude,
+   * opened as a hidden project so that Claude Code has a workspace to run in.
+   */
+  async auditUserClaudeConfiguration(folder: string): Promise<void> {
+    try {
+      const project = await this.projects.add(folder);
+      if (!project.hidden) {
+        await this.projects.setHidden(project.id, true);
+      }
+      await this.tasks.refresh();
+      const main = this.tasks.mainOf(project.id);
+      if (main) {
+        await this.auditClaudeConfiguration(main);
+      }
+    } catch (error) {
+      this.toasts.showFailure(error);
+    }
+  }
+
   /** Opens a Claude Code tab that runs /doctor prompt-audit on the user's configuration. */
   private async auditClaudeConfiguration(task: Task): Promise<void> {
     try {
