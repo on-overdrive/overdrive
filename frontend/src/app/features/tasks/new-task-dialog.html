@@ -23,51 +23,7 @@
         (summaryFound)="offerTitle($event)"
       />
 
-      <div class="field">
-        <span class="field-label">{{ 'Branch' | t }}</span>
-        @if (useExistingBranch()) {
-          <app-combobox
-            label="Existing branch"
-            placeholder="feature/login"
-            [monospace]="true"
-            [options]="localBranches()"
-            [(value)]="existingBranch"
-          />
-          <span class="field-hint">
-            {{ 'The worktree checks out this branch' | t }}
-            <button type="button" class="link" (click)="useExistingBranch.set(false)">
-              {{ 'Create a new branch instead' | t }}
-            </button>
-          </span>
-        } @else {
-          <div class="branch-row">
-            <input
-              class="text-input monospace branch-name"
-              [attr.aria-label]="'New branch' | t"
-              spellcheck="false"
-              [placeholder]="branchPrefix() + 'branch-name'"
-              [value]="branchName()"
-              (input)="editBranchName($any($event.target).value)"
-            />
-            <span class="from">{{ 'from' | t }}</span>
-            <app-combobox
-              class="start-point"
-              label="Start from"
-              placeholder="develop"
-              [monospace]="true"
-              [options]="startPoints()"
-              [value]="startPoint()"
-              (valueChange)="chosenStartPoint.set($event)"
-            />
-          </div>
-          <span class="field-hint">
-            {{ 'Named after the task until you edit it' | t }}
-            <button type="button" class="link" (click)="useExistingBranch.set(true)">
-              {{ 'Use an existing branch' | t }}
-            </button>
-          </span>
-        }
-      </div>
+      <app-new-task-branch-field [project]="project" [taskTitle]="taskTitle()" />
 
       @if (showNotes()) {
         <label class="field">

@@ -1,11 +1,8 @@
-import { Component, computed, effect, inject, signal, viewChild } from '@angular/core';
-import { Service as WorktreesService, type Branch } from '@backend/features/worktrees';
-import type { StartPoint } from '@backend/features/tasks';
+import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { ConfirmationStore } from '@core/dialogs/confirmation-store';
 import { ContextMenuStore } from '@core/dialogs/context-menu-store';
 import { IssueTrackersStore, type TrackerIssue } from '@core/integrations/issue-trackers-store';
 import { ToastStore } from '@core/notifications/toast-store';
-import { inDesktopHost } from '@core/runtime/desktop-host';
 import { matchesShortcut } from '@core/shortcuts/shortcut-format';
 import { AgentsStore } from '@core/workspace/agents-store';
 import { ContextProfilesStore } from '@core/workspace/context-profiles-store';
@@ -13,23 +10,16 @@ import { ProjectsStore } from '@core/workspace/projects-store';
 import { SelectionStore } from '@core/workspace/selection-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { AgentIcon } from '@shared/agent-icon';
-import { Combobox, type ComboboxOption } from '@shared/combobox';
 import { DialogFrame } from '@shared/dialog-frame';
 import { Icon } from '@shared/icon';
 import { KeyboardHint } from '@shared/keyboard-hint';
 import { IssueField, takenBy } from './issue-field';
-import { branchNameFor, branchPrefixOf, issueReferenceOf, replaceIssueLink } from './branch-naming';
-import {
-  rememberNewTask,
-  rememberedBranchPrefix,
-  rememberedStartPoint,
-} from './new-task-preferences';
+import { branchPrefixOf, issueReferenceOf, replaceIssueLink } from './branch-naming';
+import { NewTaskBranchField } from './new-task-branch-field';
+import { rememberNewTask } from './new-task-preferences';
 import { Autofocus } from '@shared/autofocus';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
-
-/** Branches a new task usually starts from, in order of preference. */
-const USUAL_START_POINTS = ['develop', 'origin/develop'];
 
 /**
  * Creates a task: what the agent should do, an optional tracker issue and the
@@ -41,12 +31,12 @@ const USUAL_START_POINTS = ['develop', 'origin/develop'];
   imports: [
     TranslatePipe,
     DialogFrame,
-    Combobox,
     AgentIcon,
     Icon,
     KeyboardHint,
     Autofocus,
     IssueField,
+    NewTaskBranchField,
   ],
   templateUrl: './new-task-dialog.html',
   styleUrl: './new-task-dialog.css',
@@ -88,53 +78,11 @@ export class NewTaskDialog {
   protected readonly showNotes = signal(false);
   protected readonly submitting = signal(false);
 
-  private readonly branches = signal<Branch[]>([]);
-  protected readonly useExistingBranch = signal(false);
-  protected readonly existingBranch = signal('');
-  /** The branch name typed by the user; until then it follows the title. */
-  private readonly editedBranchName = signal<string | undefined>(undefined);
-  protected readonly chosenStartPoint = signal<string | undefined>(undefined);
-
-  protected readonly branchPrefix = computed(() =>
-    rememberedBranchPrefix(this.project()?.id ?? ''),
-  );
+  private readonly branchField = viewChild(NewTaskBranchField);
   /** The title the task gets: the issue key first, when there is one. */
-  private readonly taskTitle = computed(() =>
+  protected readonly taskTitle = computed(() =>
     [this.issueKey(), this.title().trim()].filter(Boolean).join(' '),
   );
-  protected readonly branchName = computed(
-    () => this.editedBranchName() ?? branchNameFor(this.taskTitle(), this.branchPrefix()),
-  );
-
-  /** The last start point of the project, else develop, else the base branch. */
-  private readonly defaultStartPoint = computed(() => {
-    const project = this.project();
-    if (!project) {
-      return '';
-    }
-    const names = new Set(this.branches().map((branch) => branch.name));
-    const remembered = rememberedStartPoint(project.id);
-    if (remembered && (names.size === 0 || names.has(remembered))) {
-      return remembered;
-    }
-    return USUAL_START_POINTS.find((name) => names.has(name)) ?? project.baseBranch;
-  });
-  protected readonly startPoint = computed(
-    () => this.chosenStartPoint() ?? this.defaultStartPoint(),
-  );
-
-  protected readonly startPoints = computed<ComboboxOption[]>(() =>
-    this.branches().map((branch) => ({
-      value: branch.name,
-      detail: branch.remote ? 'remote' : undefined,
-    })),
-  );
-  protected readonly localBranches = computed<ComboboxOption[]>(() =>
-    this.branches()
-      .filter((branch) => !branch.remote)
-      .map((branch) => ({ value: branch.name })),
-  );
-
   protected readonly profileName = computed(
     () =>
       this.profiles.profiles().find((profile) => profile.identifier === this.profileIdentifier())
@@ -145,20 +93,9 @@ export class NewTaskDialog {
     () =>
       this.taskTitle() !== '' &&
       this.providerIdentifier() !== '' &&
-      (this.useExistingBranch()
-        ? this.existingBranch().trim() !== ''
-        : this.startPoint().trim() !== '') &&
+      !!this.branchField()?.complete() &&
       !this.submitting(),
   );
-
-  constructor() {
-    effect(() => {
-      const path = this.project()?.path;
-      if (inDesktopHost() && path) {
-        void WorktreesService.Branches(path).then((branches) => this.branches.set(branches ?? []));
-      }
-    });
-  }
 
   /** An issue link pasted in the title goes to the issue field. */
   protected changeTitle(field: HTMLInputElement): void {
@@ -179,10 +116,6 @@ export class NewTaskDialog {
       this.title.set(summary);
       this.offeredTitle = summary;
     }
-  }
-
-  protected editBranchName(name: string): void {
-    this.editedBranchName.set(name.trim() === '' ? undefined : name);
   }
 
   protected chooseAgent(event: MouseEvent): void {
@@ -225,7 +158,8 @@ export class NewTaskDialog {
 
   protected async submit(): Promise<void> {
     const project = this.project();
-    if (!project || !this.canSubmit()) {
+    const branchField = this.branchField();
+    if (!project || !branchField || !this.canSubmit()) {
       return;
     }
     this.submitting.set(true);
@@ -234,16 +168,14 @@ export class NewTaskDialog {
       if (!(await this.issueIsFree()) || this.project() !== project) {
         return;
       }
-      const existing = this.useExistingBranch();
-      const startPoint = this.startPoint().trim();
-      const branchName = existing ? '' : this.branchName().trim();
+      const branch = branchField.choice();
       await this.tasks.create({
         projectId: project.id,
         title: this.taskTitle(),
         providerIdentifier: this.providerIdentifier(),
         contextProfileIdentifier: this.profileIdentifier(),
-        startPoint: this.startPointRequest(startPoint, project.baseBranch),
-        branchName,
+        startPoint: branch.startPoint,
+        branchName: branch.branchName,
         notes: this.notes(),
         issueDescription: this.issueReference(),
         pinnedFiles: [],
@@ -251,8 +183,8 @@ export class NewTaskDialog {
         prompt: '',
       });
       this.agents.rememberDefault(this.providerIdentifier());
-      if (!existing) {
-        rememberNewTask(project.id, startPoint, branchPrefixOf(branchName));
+      if (branch.branchName) {
+        rememberNewTask(project.id, branch.startedFrom, branchPrefixOf(branch.branchName));
       }
       this.close();
     } catch (error) {
@@ -275,16 +207,6 @@ export class NewTaskDialog {
       confirmLabel: 'Create anyway',
       tone: 'primary',
     });
-  }
-
-  private startPointRequest(startPoint: string, baseBranch: string): StartPoint {
-    if (this.useExistingBranch()) {
-      return { kind: 'existingBranch', value: this.existingBranch().trim() };
-    }
-    // The base branch falls back to its remote when it has no local copy.
-    return startPoint === baseBranch
-      ? { kind: 'base', value: '' }
-      : { kind: 'revision', value: startPoint };
   }
 
   /**
