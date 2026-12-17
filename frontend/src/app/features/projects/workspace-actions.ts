@@ -17,6 +17,7 @@ import { panesOf } from '@features/layout/layout-operations';
 import { activeTab } from '@features/layout/tab-operations';
 import { LayoutsStore } from '@features/layout/layouts-store';
 import { AgentStarter } from '@features/tasks/agent-starter';
+import { TerminalStatesStore } from '@features/layout/terminal-states-store';
 import { issueKeyOf } from '@features/tasks/branch-naming';
 import { AgentsStore } from '@core/workspace/agents-store';
 import { ACCOUNT_PROVIDER, ClaudeAccountsStore } from '@core/workspace/claude-accounts-store';
@@ -55,6 +56,7 @@ export class WorkspaceActions {
   private readonly agents = inject(AgentsStore);
   private readonly agentStarter = inject(AgentStarter);
   private readonly claudeAccounts = inject(ClaudeAccountsStore);
+  private readonly terminalStates = inject(TerminalStatesStore);
 
   /** Opens a folder in each installed editor, or in the file manager. */
   private openInItems(folder: string): MenuItem[] {
@@ -115,6 +117,12 @@ export class WorkspaceActions {
         icon: 'agent',
         disabled: !workspace,
         run: () => workspace && this.newAgent(workspace),
+      },
+      {
+        label: 'Audit the Claude configuration',
+        icon: 'agent',
+        disabled: !workspace || !this.claudeInstalled(),
+        run: () => workspace && void this.auditClaudeConfiguration(workspace),
       },
       {},
       ...this.openInItems(workspace?.worktreePath || project.path),
@@ -373,6 +381,27 @@ export class WorkspaceActions {
     this.agentStarter
       .start(task, usable[0].identifier)
       .catch((error: unknown) => this.toasts.showFailure(error));
+  }
+
+  private claudeInstalled(): boolean {
+    return this.agents.usable().some((provider) => provider.identifier === 'claude-code');
+  }
+
+  /** Opens a Claude Code tab that runs /doctor prompt-audit on the user's configuration. */
+  private async auditClaudeConfiguration(task: Task): Promise<void> {
+    try {
+      this.selection.select(task.id);
+      const terminalId = await this.layouts.openAgentTab(
+        task.id,
+        this.i18n.t('Claude audit'),
+        'claude-code',
+      );
+      await this.terminalStates.whileStarting(terminalId, () =>
+        this.tasks.auditClaudeConfiguration(task.id, terminalId),
+      );
+    } catch (error) {
+      this.toasts.showFailure(error);
+    }
   }
 
   async openFolder(): Promise<void> {
