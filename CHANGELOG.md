@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- An update installs only once its archive matches the checksum the release
+  publishes; a release without one is not offered.
+- Links in a terminal, the chat, a Markdown file or a plugin open only when
+  they lead to a web page or an email: other schemes, which the system hands
+  to whatever application claims them, are ignored.
+- On Windows, dictation installs a pinned build of whisper.cpp, checked
+  against its SHA-256, instead of the newest pre-release of the project.
+
+### Fixed
+
+- Discarding the changes of a file can no longer discard every change of the
+  worktree, delete the worktree, or delete what a symbolic link leads to.
+- Saving a file from the review no longer writes through a symbolic link that
+  leaves the worktree, nor over a change an agent made since the review loaded
+  the file.
+- The search in the files of a workspace tells when git cannot list them,
+  instead of finding nothing.
+
 ## [0.25.0] - 2026-12-17
 
 ### Added
