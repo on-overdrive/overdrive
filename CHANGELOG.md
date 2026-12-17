@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Ctrl+F, or Cmd+F on macOS, searches the conversation of a chat: the matches
+  are highlighted, and Enter and Shift+Enter go from one to the next.
+
 ## [0.24.0] - 2026-12-17
 
 ### Added

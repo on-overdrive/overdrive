@@ -1196,6 +1196,9 @@ export const SPANISH: Record<string, string> = {
     'El dictado por voz necesita whisper.cpp. Instálalo en Ajustes → General.',
   'Voice dictation needs a model. Download one in Settings → General.':
     'El dictado por voz necesita un modelo. Descarga uno en Ajustes → General.',
+  'Search the conversation': 'Buscar en la conversación',
+  'Previous match': 'Coincidencia anterior',
+  'Next match': 'Coincidencia siguiente',
   'Send now': 'Enviar ahora',
   'Queued: the agent reads it when it can': 'En cola: el agente lo leerá cuando pueda',
   'Sending…': 'Enviando…',

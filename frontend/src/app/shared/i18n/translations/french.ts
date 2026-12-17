@@ -1269,6 +1269,9 @@ export const FRENCH: Record<string, string> = {
     'La dictée vocale a besoin de whisper.cpp. Installez-le dans Réglages → Général.',
   'Voice dictation needs a model. Download one in Settings → General.':
     'La dictée vocale a besoin d’un modèle. Téléchargez-en un dans Réglages → Général.',
+  'Search the conversation': 'Rechercher dans la conversation',
+  'Previous match': 'Résultat précédent',
+  'Next match': 'Résultat suivant',
   'Send now': 'Envoyer maintenant',
   'Queued: the agent reads it when it can': 'En attente : l’agent le lira dès qu’il pourra',
   'Sending…': 'Envoi…',

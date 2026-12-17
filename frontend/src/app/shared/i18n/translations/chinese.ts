@@ -1146,6 +1146,9 @@ export const CHINESE: Record<string, string> = {
     '语音听写需要 whisper.cpp。请在 设置 → 通用 中安装。',
   'Voice dictation needs a model. Download one in Settings → General.':
     '语音听写需要一个模型。请在 设置 → 通用 中下载。',
+  'Search the conversation': '搜索对话',
+  'Previous match': '上一个匹配项',
+  'Next match': '下一个匹配项',
   'Send now': '立即发送',
   'Queued: the agent reads it when it can': '排队中：智能体空闲时会读取',
   'Sending…': '发送中…',

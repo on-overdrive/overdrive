@@ -23,15 +23,17 @@ import {
 import { ToastStore } from '@core/notifications/toast-store';
 import { readFailure } from '@core/runtime/failure';
 import { onRuntimeEvent } from '@core/runtime/runtime-events';
-import { inDesktopHost } from '@core/runtime/desktop-host';
+import { inDesktopHost, onMacOS } from '@core/runtime/desktop-host';
 import { AgentStatusesStore } from '@core/workspace/agent-statuses-store';
 import { AgentsStore } from '@core/workspace/agents-store';
+import { matchesShortcut } from '@core/shortcuts/shortcut-format';
 import { Icon } from '@shared/icon';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { ChatComposer } from './chat-composer';
 import { ChatPreferenceStore } from './chat-preference-store';
 import { ChatMessage } from './chat-message';
 import { ChatRequest } from './chat-request';
+import { ChatSearchBar } from './chat-search-bar';
 import { ChatSubagents } from './chat-subagents';
 import { ChatBackgroundShells } from './chat-background-shells';
 import { BackgroundShellsStore } from '@core/workspace/background-shells-store';
@@ -114,11 +116,16 @@ function compactionEnded(previous: readonly Message[], messages: readonly Messag
     ChatComposer,
     ChatMessage,
     ChatRequest,
+    ChatSearchBar,
     ChatSubagents,
     ChatBackgroundShells,
     ChatPicker,
   ],
+  host: { '(document:keydown)': 'searchOnShortcut($event)' },
   template: `
+    @if (searching()) {
+      <app-chat-search-bar [list]="list" (closed)="closeSearch()" />
+    }
     <div class="messages" #list (scroll)="trackScroll()">
       @if (truncated()) {
         <p class="note">{{ 'Older messages are in the terminal' | t }}</p>
@@ -232,6 +239,7 @@ function compactionEnded(previous: readonly Message[], messages: readonly Messag
   `,
   styles: `
     :host {
+      position: relative;
       display: flex;
       flex-direction: column;
       background: var(--color-background);
@@ -340,6 +348,8 @@ export class ChatView {
   readonly focused = input(false);
   /** Each new value takes the focus again, even when the pane already has it. */
   readonly focusRequest = input(0);
+  /** The only chat on screen: it answers the keyboard when nothing else has the focus. */
+  readonly alone = input(false);
   /** Runs a stopped agent again with a message; without it, the chat only reads. */
   readonly resume = input<(message: string) => Promise<void>>();
   /** A message is starting the agent again: the next one waits for it. */
@@ -385,6 +395,10 @@ export class ChatView {
   protected readonly compacting = computed(() => this.compactions.isCompacting(this.terminalId()));
   private readonly list = viewChild.required<ElementRef<HTMLElement>>('list');
   private readonly composer = viewChild.required<ChatComposer>('composer');
+  private readonly searchBar = viewChild(ChatSearchBar);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  /** Whether the search of the conversation shows. */
+  protected readonly searching = signal(false);
 
   protected readonly messages = signal<Message[]>([]);
   /** The messages sent that the transcript does not hold yet. */
@@ -486,6 +500,7 @@ export class ChatView {
         this.asksForTrust.set(false);
         this.wasRunning = false;
         this.picker.set(undefined);
+        this.searching.set(false);
         this.rewound.set(new Set());
         this.stopExpectingWork();
         this.subagentRuns.clear();
@@ -529,12 +544,15 @@ export class ChatView {
       });
     });
     // Without this, the keyboard would stay in the terminal beside the chat.
-    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     afterRenderEffect(() => {
       this.focusRequest();
       this.running();
       // What the user clicks in the chat, such as a field or a text to select, keeps the focus.
-      if (this.focused() && !host.contains(document.activeElement) && !host.matches(':active')) {
+      if (
+        this.focused() &&
+        !this.host.contains(document.activeElement) &&
+        !this.host.matches(':active')
+      ) {
         untracked(() => this.composer().focus());
       }
     });
@@ -562,6 +580,38 @@ export class ChatView {
       clearTimeout(this.timer);
       clearTimeout(this.expectingWorkTimer);
     });
+  }
+
+  /** Ctrl+F or Cmd+F searches the conversation; pressed again, it selects the search. */
+  protected searchOnShortcut(event: KeyboardEvent): void {
+    const pressed =
+      matchesShortcut(event, 'Mod+F') || (onMacOS() && matchesShortcut(event, 'Control+F'));
+    if (!pressed || event.defaultPrevented || !this.answersKeyboard(event.target)) {
+      return;
+    }
+    event.preventDefault();
+    this.searching.set(true);
+    this.searchBar()?.focus();
+  }
+
+  /**
+   * Whether a key is for this chat. A click on a message leaves the focus on
+   * the page, so the chat also takes the keys that no field nor dialog does.
+   */
+  private answersKeyboard(target: EventTarget | null): boolean {
+    if (!(target instanceof Element) || this.host.contains(target)) {
+      return target !== null;
+    }
+    return (
+      (this.focused() || this.alone()) &&
+      !target.closest('input, textarea, select, [contenteditable]') &&
+      !document.querySelector('[aria-modal="true"]')
+    );
+  }
+
+  protected closeSearch(): void {
+    this.searching.set(false);
+    this.composer().focus();
   }
 
   protected trackScroll(): void {

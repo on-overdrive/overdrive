@@ -91,4 +91,45 @@ describe('ChatView', () => {
     expect(field()?.value).toBe('review this');
     expect(fixture.nativeElement.querySelector('.sending-label')).toBeNull();
   });
+
+  describe('search', () => {
+    const searchBar = () => fixture.nativeElement.querySelector('app-chat-search-bar');
+    const pressSearch = async (target: Element) => {
+      target.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'f', ctrlKey: true, bubbles: true, cancelable: true }),
+      );
+      await fixture.whenStable();
+    };
+
+    it('opens with Ctrl+F in the chat, and gives the keyboard back once closed', async () => {
+      await fixture.whenStable();
+      await pressSearch(field()!);
+      expect(searchBar()?.contains(document.activeElement)).toBe(true);
+
+      document.activeElement!.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+      );
+      await fixture.whenStable();
+      expect(searchBar()).toBeNull();
+      expect(document.activeElement).toBe(field());
+    });
+
+    it('opens when nothing has the focus, only in the focused pane', async () => {
+      await fixture.whenStable();
+      await pressSearch(document.body);
+      expect(searchBar()).toBeNull();
+
+      fixture.componentRef.setInput('focused', true);
+      await fixture.whenStable();
+      await pressSearch(document.body);
+      expect(searchBar()).not.toBeNull();
+    });
+
+    it('leaves Ctrl+F to the terminal beside it', async () => {
+      fixture.componentRef.setInput('focused', true);
+      await fixture.whenStable();
+      await pressSearch(terminal);
+      expect(searchBar()).toBeNull();
+    });
+  });
 });
