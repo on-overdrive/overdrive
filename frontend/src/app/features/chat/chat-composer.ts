@@ -29,6 +29,7 @@ import { ChatSuggestions, type Suggestion } from './chat-suggestions';
 import { findTrigger, opensInTerminal } from './completion';
 import { ComposerCompletion } from './composer-completion';
 import { fileMention } from './file-mention';
+import { fitHeight, insertAtCursor, putBefore, replaceBeforeCursor } from './composer-field';
 import { ChatDraftStore } from './chat-draft-store';
 import { PastedAttachments } from './pasted-attachments';
 import { SendNowShortcut } from './send-now-shortcut';
@@ -156,7 +157,9 @@ export class ChatComposer {
     this.completion.close();
     this.text.set(draft?.text ?? '');
     this.attachments.list.set(draft?.attachments ?? []);
-    afterNextRender(() => this.fitHeight(), { injector: this.injector });
+    afterNextRender(() => fitHeight(this.field().nativeElement), {
+      injector: this.injector,
+    });
   }
 
   private keepDraft(): void {
@@ -167,7 +170,7 @@ export class ChatComposer {
 
   protected change(): void {
     this.text.set(this.field().nativeElement.value);
-    this.fitHeight();
+    fitHeight(this.field().nativeElement);
     this.complete();
   }
 
@@ -192,7 +195,10 @@ export class ChatComposer {
       }
       return;
     }
-    if (this.completion.trigger() && this.completeWithKey(event)) {
+    if (
+      this.completion.trigger() &&
+      this.completion.handleKey(event, (chosen) => this.choose(chosen))
+    ) {
       return;
     }
     if (event.key === 'Tab' && !event.shiftKey && this.promptSuggestion() && field.value === '') {
@@ -227,31 +233,6 @@ export class ChatComposer {
     }
   }
 
-  /** Moves in or takes the open completions; returns whether the key served. */
-  private completeWithKey(event: KeyboardEvent): boolean {
-    switch (event.key) {
-      case 'ArrowDown':
-      case 'ArrowUp':
-        event.preventDefault();
-        this.completion.move(event.key === 'ArrowDown' ? 1 : -1);
-        return true;
-      case 'Enter':
-      case 'Tab':
-        if (this.completion.suggestions().length > 0 && !event.shiftKey) {
-          event.preventDefault();
-          this.choose(this.completion.chosen());
-          return true;
-        }
-        return false;
-      case 'Escape':
-        event.preventDefault();
-        event.stopPropagation();
-        this.completion.close();
-        return true;
-    }
-    return false;
-  }
-
   /** Writes the suggested message in the field, to change or send. */
   protected takeSuggestion(): void {
     this.restore(this.promptSuggestion());
@@ -274,16 +255,11 @@ export class ChatComposer {
       return;
     }
     const field = this.field().nativeElement;
-    const cursor = field.selectionStart ?? field.value.length;
-    const after = field.value.slice(cursor);
+    const after = field.value.slice(field.selectionStart ?? field.value.length);
     const insert =
       suggestion.continues || after.startsWith(' ') ? suggestion.insert : suggestion.insert + ' ';
-    field.value = field.value.slice(0, trigger.start) + insert + after;
-    const position = trigger.start + insert.length;
-    field.setSelectionRange(position, position);
-    field.focus();
-    this.text.set(field.value);
-    this.fitHeight();
+    replaceBeforeCursor(field, trigger.start, insert);
+    this.edited(field);
     if (suggestion.continues) {
       this.complete();
     } else {
@@ -320,7 +296,7 @@ export class ChatComposer {
     this.completion.close();
     this.text.set('');
     this.field().nativeElement.value = '';
-    this.fitHeight();
+    fitHeight(this.field().nativeElement);
   }
 
   /**
@@ -337,16 +313,8 @@ export class ChatComposer {
   /** Puts text where the cursor is, with a space on each side. */
   protected insertAtCursor(inserted: string): void {
     const field = this.field().nativeElement;
-    const start = field.selectionStart ?? field.value.length;
-    const before = field.value.slice(0, start);
-    const after = field.value.slice(field.selectionEnd ?? start);
-    const spacer = before === '' || /\s$/.test(before) ? '' : ' ';
-    field.value = `${before}${spacer}${inserted} ${after}`;
-    const position = before.length + spacer.length + inserted.length + 1;
-    field.setSelectionRange(position, position);
-    this.text.set(field.value);
-    field.focus();
-    this.fitHeight();
+    insertAtCursor(field, inserted);
+    this.edited(field);
   }
 
   /** Takes the keyboard, unless there is no one to write to. */
@@ -357,10 +325,8 @@ export class ChatComposer {
   /** Puts a message that could not be sent back in the field, before what was written since. */
   restore(message: string): void {
     const field = this.field().nativeElement;
-    field.value = field.value.trim() === '' ? message : `${message}\n${field.value}`;
-    this.text.set(field.value);
-    this.fitHeight();
-    field.focus();
+    putBefore(field, message);
+    this.edited(field);
   }
 
   /** Inserts an @ mention of each file or folder where the cursor is. */
@@ -390,10 +356,10 @@ export class ChatComposer {
     }
   }
 
-  /** The field grows with its text, up to its maximum height. */
-  private fitHeight(): void {
-    const field = this.field().nativeElement;
-    field.style.height = 'auto';
-    field.style.height = `${field.scrollHeight}px`;
+  /** Takes what the field holds after an edit, fits it to its text, and focuses it. */
+  private edited(field: HTMLTextAreaElement): void {
+    this.text.set(field.value);
+    fitHeight(field);
+    field.focus();
   }
 }
