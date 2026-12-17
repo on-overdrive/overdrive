@@ -21,6 +21,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   raised. The sidebar and the header of the agent show who leads and who is led,
   and a click goes from one to the other. See
   [Command line](docs/command-line.md).
+- The chat folds the messages another agent, a bot or Overdrive sends to the
+  agent into one line, apart from yours, that shows the whole message on a
+  click.
+- The review of a pull request can use another model and effort than the
+  default ones. A resumed review keeps them, and the dialog leads to the
+  default prompt of the reviews in the settings.
 
 ## [0.24.0] - 2026-12-17
 
