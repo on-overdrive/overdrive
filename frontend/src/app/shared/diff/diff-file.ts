@@ -2,6 +2,7 @@ import { Component, computed, effect, input, output, signal } from '@angular/cor
 import type { ImageVersions } from '@backend/features/diffs';
 import { FileChangeStatus, type FileChange } from '@backend/domain';
 import { Icon } from '@shared/icon';
+import type { ColoredText } from './diff-highlighting';
 import { DiffHunk } from './diff-hunk';
 import { ImageDiff } from './image-diff';
 import { isImage, type ImageLoader } from './image-preview';
@@ -56,7 +57,16 @@ export class DiffFile {
   protected readonly imageVersions = signal<ImageVersions | undefined>(undefined);
   protected readonly imageFailed = signal(false);
 
+  /** The colours of the lines of each hunk, empty until they are read. */
+  protected readonly colors = signal<ColoredText[][][]>([]);
+
   constructor() {
+    effect(() => {
+      const change = this.change();
+      if (!this.collapsed() && !change.binary && change.hunks?.length) {
+        void this.loadColors(change);
+      }
+    });
     // Reads the image again when it changes on disk while the file is open.
     effect(() => {
       const loader = this.imageLoader();
@@ -73,6 +83,18 @@ export class DiffFile {
 
   protected act(kind: HunkActionKind, index: number): void {
     this.hunkActed.emit({ kind, path: this.change().path, hunk: this.change().hunks![index] });
+  }
+
+  private async loadColors(change: FileChange): Promise<void> {
+    try {
+      const { colorHunks } = await import('./diff-highlighting');
+      const colors = await colorHunks(change.path, change.hunks ?? []);
+      if (this.change() === change) {
+        this.colors.set(colors);
+      }
+    } catch {
+      // The diff stays readable without colours.
+    }
   }
 
   private async loadImage(loader: ImageLoader, change: FileChange): Promise<void> {

@@ -1,6 +1,7 @@
 import { Component, input, output } from '@angular/core';
 import type { Hunk } from '@backend/domain';
 import { IconButton } from '@shared/icon-button';
+import type { ColoredText } from './diff-highlighting';
 import { DiffLine } from './diff-line';
 import { HUNK_ACTION_PRESENTATION, type HunkActionKind } from './hunk-action';
 
@@ -22,7 +23,7 @@ import { HUNK_ACTION_PRESENTATION, type HunkActionKind } from './hunk-action';
       }
     </header>
     @for (line of hunk().lines; track $index) {
-      <app-diff-line [line]="line" />
+      <app-diff-line [line]="line" [colors]="colors()?.[$index]" />
     }
   `,
   styles: `
@@ -46,6 +47,8 @@ import { HUNK_ACTION_PRESENTATION, type HunkActionKind } from './hunk-action';
 })
 export class DiffHunk {
   readonly hunk = input.required<Hunk>();
+  /** The colours of each line, once they are read. */
+  readonly colors = input<ColoredText[][]>();
   readonly actions = input<HunkActionKind[]>([]);
   readonly acted = output<HunkActionKind>();
   protected readonly presentation = HUNK_ACTION_PRESENTATION;

@@ -1,7 +1,6 @@
 // CodeMirror's merge view, loaded with the first review so the window opens faster.
 import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands';
 import {
-  HighlightStyle,
   LanguageDescription,
   bracketMatching,
   indentOnInput,
@@ -42,25 +41,12 @@ import {
   lineNumbers,
   type DecorationSet,
 } from '@codemirror/view';
-import { tags } from '@lezer/highlight';
-import { HIGHLIGHT_STYLE } from './code-editor-setup';
+import { HIGHLIGHT_STYLE, REVIEW_HIGHLIGHT_STYLE } from './code-editor-setup';
 import type { LineAnnotation, ChosenLines, InlineSlot, ReviewSide } from './merge-editor';
 
 /** Lines kept around a change when the unchanged ones fold away. */
 const UNCHANGED_MARGIN = 4;
 const UNCHANGED_MINIMUM_SIZE = 8;
-
-/** Tags the full grammars emit beyond the ones the script editor colours. */
-const REVIEW_HIGHLIGHT_STYLE = HighlightStyle.define([
-  { tag: [tags.typeName, tags.className, tags.namespace], color: 'var(--color-warning)' },
-  { tag: [tags.propertyName, tags.attributeName], color: 'var(--color-info)' },
-  { tag: [tags.tagName, tags.meta], color: 'var(--color-accent)' },
-  {
-    tag: [tags.function(tags.propertyName), tags.definition(tags.variableName)],
-    color: 'var(--color-text-strong)',
-    fontWeight: '600',
-  },
-]);
 
 const MERGE_THEME = EditorView.theme({
   '&': {

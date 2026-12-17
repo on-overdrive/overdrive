@@ -20,6 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   there, to change or send.
 - A click of the mouse wheel closes a tab of a workspace, or a run of the
   scripts panel that is not pinned.
+- The changes of a file show with syntax colors, in the review of a task and in
+  the changes to commit.
 
 ### Changed
 

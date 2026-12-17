@@ -50,6 +50,18 @@ export const HIGHLIGHT_STYLE = HighlightStyle.define([
   },
 ]);
 
+/** Tags the full grammars emit beyond the ones the script editor colours. */
+export const REVIEW_HIGHLIGHT_STYLE = HighlightStyle.define([
+  { tag: [tags.typeName, tags.className, tags.namespace], color: 'var(--color-warning)' },
+  { tag: [tags.propertyName, tags.attributeName], color: 'var(--color-info)' },
+  { tag: [tags.tagName, tags.meta], color: 'var(--color-accent)' },
+  {
+    tag: [tags.function(tags.propertyName), tags.definition(tags.variableName)],
+    color: 'var(--color-text-strong)',
+    fontWeight: '600',
+  },
+]);
+
 const EDITOR_THEME = EditorView.theme({
   '&': {
     height: '100%',
