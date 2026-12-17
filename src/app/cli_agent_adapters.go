@@ -1,6 +1,7 @@
 package app
 
 import (
+	"fmt"
 	"slices"
 	"strings"
 
@@ -126,6 +127,7 @@ func (adapter commandLineTaskAgents) Screen(agent cli.TaskAgent) (string, error)
 
 func (adapter commandLineTaskAgents) Send(from cli.Sender, agent cli.TaskAgent, message string, now bool) error {
 	// The agent must not take another one for the user, whose word weighs more.
+	// The chat recognises these words: see relayed-message.ts.
 	signed := "A message from " + adapter.nameOf(from) + ", not from the user, sent through Overdrive:\n\n" + message
 	return conversations.Guide(adapter.conversations, adapter.guided(agent), signed, now)
 }
@@ -153,7 +155,23 @@ func (adapter commandLineTaskAgents) nameOf(from cli.Sender) string {
 		return "the bot " + bot.Name
 	}
 	if from.AgentID != "" {
+		if task, found := adapter.taskOf(from); found {
+			return fmt.Sprintf("the agent of the task %q", task.Title)
+		}
 		return "an agent working in Overdrive"
 	}
 	return "the command line"
+}
+
+// taskOf returns the task a message comes from, so its receiver can answer.
+func (adapter commandLineTaskAgents) taskOf(from cli.Sender) (domain.Task, bool) {
+	listed, err := adapter.tasks.List()
+	if err != nil {
+		return domain.Task{}, false
+	}
+	position := slices.IndexFunc(listed, func(task domain.Task) bool { return task.ID == from.TaskID })
+	if position < 0 || listed[position].IsMain() {
+		return domain.Task{}, false
+	}
+	return listed[position], true
 }

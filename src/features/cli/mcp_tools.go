@@ -17,6 +17,10 @@ func integerProperty(description string) map[string]any {
 	return map[string]any{"type": "integer", "description": description}
 }
 
+func booleanProperty(description string) map[string]any {
+	return map[string]any{"type": "boolean", "description": description}
+}
+
 func objectSchema(properties map[string]any, required ...string) map[string]any {
 	if required == nil {
 		required = []string{}
@@ -27,6 +31,7 @@ func objectSchema(properties map[string]any, required ...string) map[string]any 
 var (
 	connectionProperty = stringProperty("Name of the connection, from ssh_list_connections.")
 	reasonProperty     = stringProperty("Why you need it, shown to the user who decides.")
+	signalProperty     = stringProperty("Name the team agreed on, such as client-generated.")
 	taskProperty       = stringProperty("Identifier, start of one, or title of a task; your own task when omitted.")
 )
 
@@ -70,7 +75,8 @@ var mcpTools = []MCPTool{
 	{
 		Name: "task_create",
 		Description: "Creates a task, with its worktree and branch, and starts an agent on the prompt. " +
-			"From your task, a task in another project works on your branch.",
+			"It joins your team: you lead it, and Overdrive writes to you each time its agent ends its turn. " +
+			"From a worktree, a task in another project works on your branch.",
 		InputSchema: objectSchema(map[string]any{
 			"title":   stringProperty("Title of the task."),
 			"prompt":  stringProperty("What the agent of the task should do."),
@@ -91,6 +97,31 @@ var mcpTools = []MCPTool{
 			"task":    stringProperty("Identifier, start of one, or title of the task."),
 			"message": stringProperty("The message."),
 		}, "task", "message"),
+	},
+	{
+		Name: "team_show",
+		Description: "Shows the team of your task: the lead, the tasks it started with their worktrees " +
+			"and statuses, who waits for what, and the signals raised.",
+		InputSchema: objectSchema(map[string]any{"task": taskProperty}),
+	},
+	{
+		Name: "team_signal",
+		Description: "Tells your team that something others may wait for is ready, such as a generated client, or failed. " +
+			"Overdrive writes to the agents that wait for it.",
+		InputSchema: objectSchema(map[string]any{
+			"signal":  signalProperty,
+			"message": stringProperty("What the others need to use it: the version, the path, what changed, or the error."),
+			"failed":  booleanProperty("True when it failed."),
+		}, "signal"),
+	},
+	{
+		Name: "team_wait",
+		Description: "Waits for a signal of your team. Returns at once: with the signal when it was already raised, else with " +
+			"willBeTold, and Overdrive writes to you once it is raised. Do what does not depend on it, then end your turn; do not poll.",
+		InputSchema: objectSchema(map[string]any{
+			"signal": signalProperty,
+			"next":   booleanProperty("True to wait for it to be raised again, when you already used the one raised before."),
+		}, "signal"),
 	},
 	{
 		Name: "app_run",

@@ -42,7 +42,48 @@ one change.
 
 Agents learn this by themselves: the context of each task in a worktree lists
 the other projects and this command. Turn it off with **Linked tasks across
-projects** in the general settings.
+projects** in the general settings. From the main workspace of a project, the
+new task gets a branch of its own instead; `--branch` gives several tasks the
+same one.
+
+## Teams: a lead and its tasks
+
+The agent that starts tasks leads them, from a worktree or the main workspace of
+a project, in its project or in others. Say a ticket opened in project A also
+changes B and C: describe the whole change to an agent of A. It starts a task in B and one in C, gives each its part, and
+follows them to the end. A task started by a member joins the same team, so a
+team has one lead.
+
+- Each time the agent of a member ends its turn or stops on an error, Overdrive
+  writes its last message to the lead, which needs no polling.
+- The agents wait for each other with signals. When the build of B has
+  generated the client that C needs:
+
+```sh
+"$OVERDRIVE_CLI" team signal client-generated --message "api-client 2.4.0-SNAPSHOT, in ../b/client"
+"$OVERDRIVE_CLI" team signal client-generated --failed --message "The build breaks on OrderResource"
+"$OVERDRIVE_CLI" team wait client-generated
+"$OVERDRIVE_CLI" team show
+```
+
+`team wait` returns at once. When the signal is not there yet, the agent ends
+its turn and Overdrive writes to it once the signal is raised, so waiting costs
+no token. `--next` ignores a signal raised before. `team show` lists the
+members, their worktrees, who waits for what and the signals.
+
+The messages are kept until the agent can take them: while it asks you for
+something, while it does not run, or while automatic work is paused by the token
+savings. Overdrive never starts an agent you stopped again. It does not write
+to Kimi Code and custom agents: they wait with `team wait NAME --timeout 90s`,
+and as leads they follow their members with `task wait`.
+
+The sidebar and the header of the agent show who leads and who is led; a click
+goes from one to the other. With several agents in a workspace, the one that
+started the tasks leads them, and gets the messages. Signals are shared by the
+tasks started from one workspace: give those of each change their own names.
+
+Bots lead no team, and neither does a task created with `--no-agent` join one.
+Deleting the lead leaves its members as tasks of their own.
 
 ## Following and guiding agents
 
@@ -118,7 +159,8 @@ builds.
 Claude Code, Codex and OpenCode start with the `overdrive` MCP server,
 `overdrive mcp`, which serves these commands as tools: `pull_requests_list`,
 `pull_request_status`, `project_list`, `task_list`, `task_show`,
-`task_create`, `task_read`, `task_send`, `app_run`, `app_logs`, `app_stop`,
+`task_create`, `task_read`, `task_send`, `team_show`, `team_signal`,
+`team_wait`, `app_run`, `app_logs`, `app_stop`,
 and the `ssh_` tools. Agents started earlier get them when they start again.
 Settings > Token savings turns each tool off, or all of them at once.
 

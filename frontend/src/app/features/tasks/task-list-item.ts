@@ -8,6 +8,9 @@ import { ReviewIndicator } from '@shared/review-indicator';
 import { StatusDot } from '@shared/status-dot';
 import { taskStatusLabel } from './task-status-label';
 import { TaskCardBadges } from './task-card-badges';
+import { LedByLabel } from './led-by-label';
+import { TeamLeadBadge } from './team-lead-badge';
+import { TeamsStore } from '@core/workspace/teams-store';
 import { TaskCardItemsStore } from './task-card-items-store';
 import { Autofocus } from '@shared/autofocus';
 import { StaleWorktreeBadge } from '@features/stale-worktrees/stale-worktree-badge';
@@ -24,6 +27,8 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
     BranchGroupBadge,
     ReviewIndicator,
     TaskCardBadges,
+    TeamLeadBadge,
+    LedByLabel,
     StaleWorktreeBadge,
   ],
   template: `
@@ -62,6 +67,12 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
                 [projectCount]="group.projectCount"
                 [otherProjects]="otherProjects()"
               />
+            }
+            @if (items.isShown('team') && members().length > 0) {
+              <app-team-lead-badge [task]="task()" [members]="members()" />
+            }
+            @if (items.isShown('team') && lead(); as lead) {
+              <app-led-by-label [lead]="lead" [task]="task()" />
             }
           </span>
           @if (details() || items.isShown('review')) {
@@ -170,6 +181,10 @@ export class TaskListItem {
     return branch || agent ? { branch, agent } : undefined;
   });
   protected readonly group = computed(() => this.groups.linkedGroupOf(this.task()));
+  private readonly teams = inject(TeamsStore);
+  /** The tasks its agents lead, and the task that leads it. */
+  protected readonly members = computed(() => this.teams.membersOf(this.task()));
+  protected readonly lead = computed(() => this.teams.leadOf(this.task()));
   protected readonly otherProjects = computed(() =>
     (this.group()?.members ?? [])
       .filter((member) => member.task.id !== this.task().id)

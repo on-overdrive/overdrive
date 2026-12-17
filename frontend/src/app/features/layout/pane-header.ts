@@ -1,5 +1,6 @@
 import { Component, input, output } from '@angular/core';
-import { TerminalRole } from '@backend/domain';
+import { TerminalRole, type Task } from '@backend/domain';
+import { TeamLink } from '@features/tasks/team-link';
 import { AgentIcon } from '@shared/agent-icon';
 import { Icon } from '@shared/icon';
 import { IconButton } from '@shared/icon-button';
@@ -17,7 +18,7 @@ const ROLE_LABELS: Record<string, string> = {
 /** The thin bar above a terminal pane: its role, running the project and split actions. */
 @Component({
   selector: 'app-pane-header',
-  imports: [AgentIcon, Icon, IconButton, PromptCacheBadge, TranslatePipe],
+  imports: [AgentIcon, Icon, IconButton, PromptCacheBadge, TeamLink, TranslatePipe],
   template: `
     @if (role() === 'agent') {
       <app-agent-icon [provider]="provider()" [size]="14" />
@@ -27,6 +28,13 @@ const ROLE_LABELS: Record<string, string> = {
     <span class="label">{{ roleLabel() }}</span>
     @if (detail()) {
       <span class="detail">{{ detail() }}</span>
+    }
+    @if (role() === 'agent' && task(); as task) {
+      <app-team-link
+        [task]="task"
+        [terminalId]="terminalId()"
+        (mousedown)="$event.stopPropagation()"
+      />
     }
     <span class="spacer"></span>
     @if (view()) {
@@ -151,6 +159,9 @@ export class PaneHeader {
   readonly detail = input('');
   /** The provider of the agent, for its icon. */
   readonly provider = input('');
+  /** The workspace of the pane and its terminal, to tell who leads whom. */
+  readonly task = input<Task | undefined>(undefined);
+  readonly terminalId = input('');
   readonly closable = input(true);
   /** Whether the tab shows several panes, so one can cover the others. */
   readonly split = input(false);

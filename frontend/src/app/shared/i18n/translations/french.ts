@@ -426,6 +426,18 @@ export const FRENCH: Record<string, string> = {
   'Restarting after the sessions': 'Redémarrage après les sessions',
   'Restarting…': 'Redémarrage…',
   'Resume agents on launch': 'Reprendre les agents au lancement',
+  'Lead · 1 task': 'Pilote · 1 tâche',
+  'Lead · {count} tasks': 'Pilote · {count} tâches',
+  'Led by {name}': 'Piloté par {name}',
+  'Go to the task that leads this one': 'Aller à la tâche qui pilote celle-ci',
+  'Tasks this agent leads': 'Les tâches que pilote cet agent',
+  Team: 'Équipe',
+  'Which task leads it, or how many tasks it leads':
+    'Quelle tâche la pilote, ou combien de tâches elle pilote',
+  'A message sent to the agent by another agent or by Overdrive, not by you':
+    'Un message envoyé à l’agent par un autre agent ou par Overdrive, pas par vous',
+  'Leads {names}': 'Pilote {names}',
+  'Leading {count}': 'Pilote {count}',
   'Linked tasks across projects': 'Tâches liées entre projets',
   'Agents can start a task in another project, on the same branch, when a change needs it':
     'Les agents peuvent lancer une tâche dans un autre projet, sur la même branche, quand un changement l’exige',

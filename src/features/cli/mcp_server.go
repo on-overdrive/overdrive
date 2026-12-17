@@ -29,7 +29,7 @@ const (
 	jsonRPCInvalidParams  = -32602
 )
 
-const mcpInstructions = `Overdrive runs this agent, in a task: a worktree and a branch of a project. Its tools read the pull requests of the user and the status of a branch, list and create tasks, talk to their agents, and run the project where the user sees it. The ssh tools use the SSH connections the user saved in Overdrive: list them, run a command on a host, copy files between the worktree and a host, or forward a remote port to a local one. The user is asked before each use, unless they already allowed the connection for this task or project, so a call may wait for their answer: say why in the reason. A denied request fails; do not retry it unless the user asks.`
+const mcpInstructions = `Overdrive runs this agent, in a task: a worktree and a branch of a project. Its tools read the pull requests of the user and the status of a branch, list and create tasks, talk to their agents, coordinate the agents of a change across projects, and run the project where the user sees it. The ssh tools use the SSH connections the user saved in Overdrive: list them, run a command on a host, copy files between the worktree and a host, or forward a remote port to a local one. The user is asked before each use, unless they already allowed the connection for this task or project, so a call may wait for their answer: say why in the reason. A denied request fails; do not retry it unless the user asks.`
 
 // mcpMessage is a JSON-RPC request, notification or response.
 type mcpMessage struct {
@@ -263,6 +263,9 @@ type toolArguments struct {
 	Agent          string `json:"agent"`
 	Message        string `json:"message"`
 	Lines          int    `json:"lines"`
+	Signal         string `json:"signal"`
+	Failed         bool   `json:"failed"`
+	Next           bool   `json:"next"`
 }
 
 // withOptional appends the flag and its value when the value is given.
@@ -271,6 +274,14 @@ func withOptional(command []string, flag string, value string) []string {
 		return command
 	}
 	return append(command, flag, value)
+}
+
+// withSwitch appends the flag when it is on.
+func withSwitch(command []string, flag string, on bool) []string {
+	if !on {
+		return command
+	}
+	return append(command, flag)
 }
 
 // withTask appends the task when one is named; the command takes the task of
@@ -310,6 +321,12 @@ func commandForTool(name string, raw json.RawMessage) ([]string, error) {
 		return withTask([]string{"task", "read"}, arguments.Task), nil
 	case "task_send":
 		return []string{"task", "send", arguments.Task, "--message", arguments.Message}, nil
+	case "team_show":
+		return withTask([]string{"team", "show"}, arguments.Task), nil
+	case "team_signal":
+		return withSwitch(withOptional([]string{"team", "signal", arguments.Signal}, "--message", arguments.Message), "--failed", arguments.Failed), nil
+	case "team_wait":
+		return withSwitch([]string{"team", "wait", arguments.Signal}, "--next", arguments.Next), nil
 	case "app_run":
 		return withOptional([]string{"app", "run"}, commandSeparator, arguments.Command), nil
 	case "app_logs":

@@ -20,7 +20,7 @@ func NewRepository(connection *sql.DB) *Repository {
 	return &Repository{database: connection}
 }
 
-const taskColumns = `id, project_id, kind, title, branch, worktree_path, start_point, provider_identifier, context_profile_identifier, status, created_at, updated_at`
+const taskColumns = `id, project_id, kind, title, branch, worktree_path, start_point, provider_identifier, context_profile_identifier, status, created_at, updated_at, lead_task_id, lead_terminal_id`
 
 // List returns every task, newest first.
 func (repository *Repository) List() ([]domain.Task, error) {
@@ -53,7 +53,7 @@ func (repository *Repository) Find(taskID string) (domain.Task, error) {
 // Save inserts or updates a task.
 func (repository *Repository) Save(task domain.Task) error {
 	_, err := repository.database.Exec(`
-		INSERT INTO tasks (`+taskColumns+`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+		INSERT INTO tasks (`+taskColumns+`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULLIF(?, ''), ?)
 		ON CONFLICT (id) DO UPDATE SET title = excluded.title, branch = excluded.branch,
 			worktree_path = excluded.worktree_path, start_point = excluded.start_point,
 			provider_identifier = excluded.provider_identifier,
@@ -61,7 +61,7 @@ func (repository *Repository) Save(task domain.Task) error {
 			status = excluded.status, updated_at = excluded.updated_at`,
 		task.ID, task.ProjectID, string(task.Kind), task.Title, task.Branch, task.WorktreePath, task.StartPoint,
 		task.ProviderIdentifier, task.ContextProfileIdentifier, string(task.Status),
-		database.FormatTime(task.CreatedAt), database.FormatTime(task.UpdatedAt))
+		database.FormatTime(task.CreatedAt), database.FormatTime(task.UpdatedAt), task.LeadTaskID, task.LeadTerminalID)
 	if err != nil {
 		return fmt.Errorf("saving task %s: %w", task.Title, err)
 	}
@@ -90,12 +90,14 @@ type scanner interface {
 func scanTask(row scanner) (domain.Task, error) {
 	var task domain.Task
 	var kind, status, createdAt, updatedAt string
+	var leadTaskID sql.NullString
 	err := row.Scan(&task.ID, &task.ProjectID, &kind, &task.Title, &task.Branch, &task.WorktreePath, &task.StartPoint,
-		&task.ProviderIdentifier, &task.ContextProfileIdentifier, &status, &createdAt, &updatedAt)
+		&task.ProviderIdentifier, &task.ContextProfileIdentifier, &status, &createdAt, &updatedAt, &leadTaskID, &task.LeadTerminalID)
 	if err != nil {
 		return domain.Task{}, err
 	}
 	task.Kind = domain.TaskKind(kind)
+	task.LeadTaskID = leadTaskID.String
 	task.Status = domain.TaskStatus(status)
 	task.CreatedAt = database.ParseTime(createdAt)
 	task.UpdatedAt = database.ParseTime(updatedAt)

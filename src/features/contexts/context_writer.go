@@ -25,6 +25,11 @@ type RenderRequest struct {
 	// OtherProjects are the names of the projects a change of this task may
 	// also need, where the agent can start linked tasks; empty to say nothing.
 	OtherProjects []string
+	// MainWorkspace tells that the task works in the project folder itself:
+	// the tasks it starts get branches of their own.
+	MainWorkspace bool
+	// Lead names the task that leads this one; empty without a lead.
+	Lead string
 	// SSHConnections are the names of the SSH connections the agent can ask
 	// to use; empty to say nothing.
 	SSHConnections []string
@@ -57,7 +62,12 @@ func Render(request RenderRequest) string {
 		sections = append(sections, runApplicationSection)
 	}
 	if len(request.OtherProjects) > 0 {
-		sections = append(sections, linkedTasksSection(request.Branch, request.OtherProjects))
+		sections = append(sections, linkedTasksSection(request))
+	}
+	if request.Lead != "" {
+		sections = append(sections, teamMemberSection(request.Lead))
+	} else if len(request.OtherProjects) > 0 {
+		sections = append(sections, teamLeadSection)
 	}
 	if len(request.SSHConnections) > 0 {
 		sections = append(sections, sshConnectionsSection(request.SSHConnections))
@@ -110,20 +120,56 @@ const runApplicationSection = "## Running the application\n\n" +
 
 // linkedTasksSection tells the agent how to change another project along
 // with this one, through the command line of Overdrive.
-func linkedTasksSection(branch string, projects []string) string {
-	names := make([]string, len(projects))
-	for index, project := range projects {
+func linkedTasksSection(request RenderRequest) string {
+	names := make([]string, len(request.OtherProjects))
+	for index, project := range request.OtherProjects {
 		names[index] = "`" + project + "`"
+	}
+	branchAdvice := "It works on this same branch, `" + request.Branch + "`, in its own worktree, and Overdrive shows both tasks as one change. " +
+		"The JSON it prints holds the `worktreePath` of that worktree: point this project's dependency at it while both change. " +
+		"If the branch already exists in that project, add `--existing-branch " + request.Branch + "`."
+	if request.MainWorkspace {
+		branchAdvice = "It works in its own worktree, on a new branch. " +
+			"You work in the project folder itself: to give the tasks of one change the same branch, add `--branch <name>` to each. " +
+			"The JSON it prints holds the `worktreePath` of that worktree."
 	}
 	return "## Other projects\n\n" +
 		"Overdrive also holds these projects: " + strings.Join(names, ", ") + ". " +
 		"When this change needs one of them changed too, such as a library this project uses, " +
 		"start a linked task there rather than editing its folder:\n\n" +
 		"```sh\n\"$OVERDRIVE_CLI\" task create --project <name> --prompt \"<what to change and why>\" --wait\n```\n\n" +
-		"It works on this same branch, `" + branch + "`, in its own worktree, and Overdrive shows both tasks as one change. " +
-		"The JSON it prints holds the `worktreePath` of that worktree: point this project's dependency at it while both change. " +
-		"If the branch already exists in that project, add `--existing-branch " + branch + "`."
+		branchAdvice
 }
+
+// teamLeadSection tells the agent how to lead the tasks it starts.
+const teamLeadSection = "## Leading the tasks you start\n\n" +
+	"You lead the tasks you start, in this project or another: split the change, tell each agent its part, and bring the parts together. " +
+	"The commands below are also tools of the `overdrive` MCP server, such as `team_show`.\n\n" +
+	"- Leave each worktree to its own task: do not edit the files of another one.\n" +
+	"- Overdrive writes to you each time one of these agents ends its turn. " +
+	"Do not poll them or wait in a loop: do your own part, then end your turn.\n" +
+	"- `task send <task> --message \"...\"` gives an agent its next instructions, and `task read <task>` shows what it did.\n" +
+	"- `team show` lists the tasks, their worktrees, who waits for what and the signals raised.\n" +
+	"- " + signalsAdvice + " Choose names this change alone uses, such as `orders-client-generated`, and give them in the prompts, " +
+	"to the agent that raises a signal and to those that wait for it."
+
+// teamMemberSection tells the agent of a linked task whom it works for.
+func teamMemberSection(lead string) string {
+	return "## Your team\n\n" +
+		"The agent of the task `" + lead + "` started this task and leads it, as one part of a larger change. " +
+		"The commands below are also tools of the `overdrive` MCP server, such as `team_show`.\n\n" +
+		"- Work in your own worktree only: the other parts have their own tasks.\n" +
+		"- End each turn with a short summary of what you did and what is missing: Overdrive passes it on to the lead.\n" +
+		"- `team show` lists the other tasks, their worktrees and the signals raised. " +
+		"`task send <task> --message \"...\"` writes to one of their agents, for what cannot wait for the end of your turn.\n" +
+		"- " + signalsAdvice
+}
+
+const signalsAdvice = "When one part needs another, such as a client generated by a build, use a signal. " +
+	"Once it is ready, its agent runs `team signal client-generated --message \"<what the others need to use it>\"`, " +
+	"or adds `--failed`. The agent that needs it runs `team wait client-generated`, which returns at once: " +
+	"if the signal is not there yet and the answer says `willBeTold`, it does what it can without it, then ends its turn, " +
+	"and Overdrive writes to it once the signal is raised. When `willBeTold` is false, add `--timeout 90s` to wait, and repeat."
 
 // sshConnectionsSection tells the agent which hosts it can reach through
 // Overdrive, and how.

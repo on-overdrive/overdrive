@@ -79,6 +79,30 @@ func TestRenderTellsHowToLinkATaskInAnotherProject(t *testing.T) {
 	}
 }
 
+func TestRenderGivesNoSharedBranchFromTheProjectFolder(t *testing.T) {
+	rendered := Render(RenderRequest{TaskTitle: "main", Branch: "main", BaseBranch: "main", OtherProjects: []string{"web"}, MainWorkspace: true})
+	if !strings.Contains(rendered, "on a new branch") || strings.Contains(rendered, "same branch, `main`") {
+		t.Fatalf("context of a project folder:\n%s", rendered)
+	}
+}
+
+func TestRenderBriefsTheLeadAndTheMembersOfATeam(t *testing.T) {
+	request := RenderRequest{TaskTitle: "Orders", Branch: "orders", BaseBranch: "main", OtherProjects: []string{"web"}}
+	if rendered := Render(request); !strings.Contains(rendered, "## Leading the tasks you start") || strings.Contains(rendered, "## Your team") {
+		t.Fatalf("context of a lead:\n%s", rendered)
+	}
+	request.Lead = "Ticket (project api)"
+	rendered := Render(request)
+	for _, expected := range []string{"## Your team", "`Ticket (project api)`", "team signal", "team wait"} {
+		if !strings.Contains(rendered, expected) {
+			t.Fatalf("context of a member misses %q:\n%s", expected, rendered)
+		}
+	}
+	if strings.Contains(rendered, "## Leading the tasks you start") {
+		t.Fatalf("a member is told to lead:\n%s", rendered)
+	}
+}
+
 func TestRenderTellsHowToRunTheApplication(t *testing.T) {
 	request := RenderRequest{TaskTitle: "Login", Branch: "login", BaseBranch: "main", RunsApplication: true}
 	rendered := Render(request)

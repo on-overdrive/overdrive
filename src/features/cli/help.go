@@ -24,6 +24,10 @@ Usage: overdrive <command> <action> [arguments]
   task rename TASK TITLE
   task delete TASK [--delete-branch] [--force]
 
+  team show [TASK]
+  team signal NAME [--message TEXT] [--failed]
+  team wait NAME [--next] [--timeout 90s]
+
   app run [--save] [-- COMMAND]
   app logs [--lines 200]
   app stop
@@ -83,6 +87,14 @@ something or stops; timedOut tells that it still works. "task send" writes to
 it, signed as you; --now makes Claude Code read it before its turn ends. It is
 refused while a permission or a question may be open: only the user answers
 those. "task interrupt" stops its turn.
+
+A task an agent creates, in any project, joins its team: that agent leads it,
+and Overdrive writes to it each time the agent of a member ends its turn. Bots
+lead no team. "team signal" tells the team that something is ready, such as a
+generated client, or failed. "team wait" returns the signal when it was already
+raised; else Overdrive writes to the agent once it is, so it can end its turn.
+--next ignores a signal raised before. --timeout blocks instead, for an agent
+Overdrive does not write to, which willBeTold tells.
 
 The app commands run the project of the current task in the Run tab of its
 workspace, where the user sees it too. "app run" returns at once and replaces

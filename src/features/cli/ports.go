@@ -48,6 +48,10 @@ type NewTask struct {
 	Notes                    string
 	Prompt                   string
 	WithoutAgent             bool
+	// LeadTaskID is the task whose agent leads the new one; empty for none.
+	LeadTaskID string
+	// LeadTerminalID is the terminal of that agent.
+	LeadTerminalID string
 }
 
 // AgentStart describes the agent to run in an existing task.
@@ -220,8 +224,19 @@ type Ports struct {
 	Application Application
 	TaskAgents  TaskAgents
 	Reviews     Reviews
+	Teams       Teams
 	// Activity, optional, learns of the commands run.
 	Activity ActivityObserver
+}
+
+// Teams lets an agent and those of the tasks it started work together.
+type Teams interface {
+	// Team returns the lead of a task, its other members and their signals.
+	Team(taskID string) (domain.Team, error)
+	Raise(taskID string, name string, message string, failed bool) (domain.TeamSignal, error)
+	// Wait returns a signal already raised or, without one, has the agent of
+	// the task told later. With next, only a signal raised from now on counts.
+	Wait(taskID string, agentID string, name string, next bool) (domain.TeamSignalWait, error)
 }
 
 // Reviews reads the pull requests on the connected forges.
@@ -279,6 +294,8 @@ type BotConversation struct {
 // Bots lists the bots and opens conversations with them.
 type Bots interface {
 	List() ([]Bot, error)
+	// IsBot reports whether the task is the folder of a bot.
+	IsBot(taskID string) bool
 	// ProjectOf returns the project of the folder of a bot, which a schedule
 	// targets to wake the bot.
 	ProjectOf(name string) (string, error)

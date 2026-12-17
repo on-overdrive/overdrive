@@ -10,6 +10,9 @@ import { ProjectRunStore } from '@features/project-run/project-run-store';
 import { WorkspaceActions } from '@features/projects/workspace-actions';
 import { issueKeyOf } from '@features/tasks/branch-naming';
 import { taskStatusLabel } from '@features/tasks/task-status-label';
+import { LedByLabel } from '@features/tasks/led-by-label';
+import { TeamLeadBadge } from '@features/tasks/team-lead-badge';
+import { TeamsStore } from '@core/workspace/teams-store';
 import { Icon } from '@shared/icon';
 import { ProjectAvatar } from '@shared/project-avatar';
 import { ReviewIndicator } from '@shared/review-indicator';
@@ -19,7 +22,15 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
 /** One change: a branch and its workspace in each project. */
 @Component({
   selector: 'app-branch-group-card',
-  imports: [TranslatePipe, Icon, ProjectAvatar, StatusDot, ReviewIndicator],
+  imports: [
+    TranslatePipe,
+    Icon,
+    ProjectAvatar,
+    StatusDot,
+    ReviewIndicator,
+    TeamLeadBadge,
+    LedByLabel,
+  ],
   host: { '[style.--group-color]': 'color()' },
   template: `
     <button
@@ -67,7 +78,17 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
                 [size]="18"
               />
               <span class="text">
-                <span class="project">{{ member.project.name }}</span>
+                <span class="project-line">
+                  <span class="project">{{ member.project.name }}</span>
+                  @if (teams.membersOf(member.task); as members) {
+                    @if (members.length > 0) {
+                      <app-team-lead-badge [task]="member.task" [members]="members" />
+                    }
+                  }
+                  @if (teams.leadOf(member.task); as lead) {
+                    <app-led-by-label [lead]="lead" [task]="member.task" />
+                  }
+                </span>
                 <span class="details">{{ detailOf(member.task) }}</span>
               </span>
               @if (projectRuns.running(member.task.id)) {
@@ -184,6 +205,12 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
       flex-direction: column;
       min-width: 0;
     }
+    .project-line {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      min-width: 0;
+    }
     .project {
       color: var(--color-text-strong);
       font-size: var(--text-sm);
@@ -201,6 +228,7 @@ export class BranchGroupCard {
   readonly group = input.required<BranchGroup>();
 
   protected readonly selection = inject(SelectionStore);
+  protected readonly teams = inject(TeamsStore);
   private readonly groups = inject(BranchGroupsStore);
   private readonly agentStatuses = inject(AgentStatusesStore);
   private readonly contextMenu = inject(ContextMenuStore);

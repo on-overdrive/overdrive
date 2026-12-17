@@ -18,6 +18,8 @@ function task(id: string, kind = TaskKind.TaskKindWorktree): Task {
     startPoint: '',
     providerIdentifier: 'claude',
     contextProfileIdentifier: '',
+    leadTaskId: '',
+    leadTerminalId: '',
     status: TaskStatus.TaskStatusIdle,
     createdAt: '2026-12-01T10:00:00Z',
     updatedAt: '2026-12-01T10:00:00Z',

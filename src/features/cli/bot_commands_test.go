@@ -9,6 +9,8 @@ type recordedBots struct {
 	from, name, message string
 }
 
+func (*recordedBots) IsBot(string) bool { return false }
+
 func (fake *recordedBots) List() ([]Bot, error) {
 	return []Bot{{Name: "Atlas", Agent: "claude-code"}}, nil
 }

@@ -24,10 +24,10 @@ func (orchestrator *Orchestrator) SetLinkedTasks(enabled bool) error {
 }
 
 // linkableProjects are the names of the projects other than the task's,
-// where its agent can start a linked task. A main workspace works on the
-// base branch, which links nothing, so it gets none.
+// where its agent can start a linked task. A folder outside git, such as the
+// home of a bot, gets none.
 func (orchestrator *Orchestrator) linkableProjects(task domain.Task) []string {
-	if task.IsMain() || task.Branch == "" || !orchestrator.LinkedTasks() {
+	if task.Branch == "" || !orchestrator.LinkedTasks() {
 		return nil
 	}
 	projects, err := orchestrator.dependencies.Projects.List()
@@ -41,4 +41,21 @@ func (orchestrator *Orchestrator) linkableProjects(task domain.Task) []string {
 		}
 	}
 	return names
+}
+
+// leadOf names the task that leads this one, with its project; empty without
+// a lead.
+func (orchestrator *Orchestrator) leadOf(task domain.Task) string {
+	if task.LeadTaskID == "" {
+		return ""
+	}
+	lead, err := orchestrator.dependencies.Repository.Find(task.LeadTaskID)
+	if err != nil {
+		return ""
+	}
+	project, err := orchestrator.dependencies.Projects.Find(lead.ProjectID)
+	if err != nil {
+		return ""
+	}
+	return lead.Title + " (project " + project.Name + ")"
 }

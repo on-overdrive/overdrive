@@ -8,6 +8,7 @@ import { BranchGroupsStore } from '@core/workspace/branch-groups-store';
 import { PromptCacheStore } from '@core/workspace/prompt-cache-store';
 import type { AgentCache } from '@core/workspace/prompt-caches';
 import { SubagentsStore } from '@core/workspace/subagents-store';
+import { TeamsStore } from '@core/workspace/teams-store';
 import { AgentTabsStore } from '@features/layout/agent-tabs-store';
 import { ProjectRunStore } from '@features/project-run/project-run-store';
 import { TaskListItem } from '@features/tasks/task-list-item';
@@ -25,6 +26,8 @@ const SAMPLE_TASK: Task = {
   startPoint: '',
   providerIdentifier: 'claude-code',
   contextProfileIdentifier: '',
+  leadTaskId: '',
+  leadTerminalId: '',
   status: TaskStatus.TaskStatusWaitingForInput,
   createdAt: '',
   updatedAt: '',
@@ -85,6 +88,18 @@ const SAMPLE_CACHE: AgentCache = {
       useValue: { ofTask: () => [{ id: 'preview', command: 'npm run dev' }] },
     },
     { provide: SubagentsStore, useValue: { countOf: () => 3 } },
+    {
+      provide: TeamsStore,
+      useValue: {
+        membersOf: () => [],
+        leadOf: () => ({ ...SAMPLE_TASK, id: 'lead' }),
+        isFirstAgent: () => true,
+        nameOf: () => 'api / main',
+        nameFrom: () => 'main',
+        goTo: () => undefined,
+        openMembers: () => undefined,
+      },
+    },
     { provide: ProjectRunStore, useValue: { running: () => true } },
     {
       provide: PromptCacheStore,

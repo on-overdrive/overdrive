@@ -27,15 +27,20 @@ func commandLinePorts(featureServices *services) cli.Ports {
 		Activity:    botActivity{service: featureServices.Bots},
 		Application: commandLineApplication{service: featureServices.ProjectRuns},
 		Reviews:     commandLineReviews{service: featureServices.Reviews},
-		TaskAgents: commandLineTaskAgents{
-			tasks:         featureServices.Tasks,
-			sessions:      featureServices.sessions,
-			terminals:     featureServices.terminalManager,
-			conversations: featureServices.Conversations,
-			openRequests:  featureServices.openRequests,
-			launcher:      agentLauncher{registry: featureServices.agentRegistry},
-			bots:          featureServices.Bots,
-		},
+		TaskAgents:  taskAgentsOf(featureServices),
+		Teams:       featureServices.teams,
+	}
+}
+
+func taskAgentsOf(featureServices *services) commandLineTaskAgents {
+	return commandLineTaskAgents{
+		tasks:         featureServices.Tasks,
+		sessions:      featureServices.sessions,
+		terminals:     featureServices.terminalManager,
+		conversations: featureServices.Conversations,
+		openRequests:  featureServices.openRequests,
+		launcher:      agentLauncher{registry: featureServices.agentRegistry},
+		bots:          featureServices.Bots,
 	}
 }
 
@@ -83,6 +88,8 @@ func (adapter commandLineTasks) Create(request cli.NewTask) (domain.Task, error)
 		Notes:                    request.Notes,
 		Prompt:                   request.Prompt,
 		WithoutAgent:             request.WithoutAgent,
+		LeadTaskID:               request.LeadTaskID,
+		LeadTerminalID:           request.LeadTerminalID,
 	})
 }
 

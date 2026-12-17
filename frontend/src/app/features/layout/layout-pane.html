@@ -9,6 +9,8 @@
   [role]="headerRole()"
   [detail]="isAgent() ? task().title : detectedAgent()"
   [provider]="provider()"
+  [task]="task()"
+  [terminalId]="paneId()"
   [closable]="!isAgent()"
   [transferable]="isAgent() && !preparing()"
   (transferred)="transfer()"

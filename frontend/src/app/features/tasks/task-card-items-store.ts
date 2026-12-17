@@ -26,6 +26,11 @@ export const TASK_CARD_ITEMS = [
     hint: 'When other projects work on the same branch',
   },
   {
+    identifier: 'team',
+    label: 'Team',
+    hint: 'Which task leads it, or how many tasks it leads',
+  },
+  {
     identifier: 'promptCache',
     label: 'Prompt cache',
     hint: 'The minutes left to write to Claude Code before its cache expires',

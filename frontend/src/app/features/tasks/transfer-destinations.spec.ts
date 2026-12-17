@@ -12,6 +12,8 @@ const task = (id: string, changes: Partial<Task> = {}): Task => ({
   startPoint: '',
   providerIdentifier: 'claude-code',
   contextProfileIdentifier: '',
+  leadTaskId: '',
+  leadTerminalId: '',
   status: TaskStatus.TaskStatusIdle,
   createdAt: '',
   updatedAt: '',

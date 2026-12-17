@@ -423,6 +423,17 @@ export const SPANISH: Record<string, string> = {
   'Restarting after the sessions': 'Reinicio tras las sesiones',
   'Restarting…': 'Reiniciando…',
   'Resume agents on launch': 'Reanudar los agentes al iniciar',
+  'Lead · 1 task': 'Dirige · 1 tarea',
+  'Lead · {count} tasks': 'Dirige · {count} tareas',
+  'Led by {name}': 'Dirigida por {name}',
+  'Go to the task that leads this one': 'Ir a la tarea que dirige esta',
+  'Tasks this agent leads': 'Las tareas que dirige este agente',
+  Team: 'Equipo',
+  'Which task leads it, or how many tasks it leads': 'Qué tarea la dirige, o cuántas tareas dirige',
+  'A message sent to the agent by another agent or by Overdrive, not by you':
+    'Un mensaje enviado al agente por otro agente o por Overdrive, no por ti',
+  'Leads {names}': 'Dirige {names}',
+  'Leading {count}': 'Dirige {count}',
   'Linked tasks across projects': 'Tareas vinculadas entre proyectos',
   'Agents can start a task in another project, on the same branch, when a change needs it':
     'Los agentes pueden iniciar una tarea en otro proyecto, en la misma rama, cuando un cambio lo requiere',

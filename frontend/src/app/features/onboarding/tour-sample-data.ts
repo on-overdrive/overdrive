@@ -56,6 +56,8 @@ const SAMPLE_MAIN: Task = {
   startPoint: '',
   providerIdentifier: '',
   contextProfileIdentifier: '',
+  leadTaskId: '',
+  leadTerminalId: '',
   status: TaskStatus.TaskStatusIdle,
   createdAt: '',
   updatedAt: '',

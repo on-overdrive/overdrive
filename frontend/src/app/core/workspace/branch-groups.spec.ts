@@ -31,6 +31,15 @@ describe('groupByBranch', () => {
     ]);
   });
 
+  it('puts the lead of a change first', () => {
+    const member = { ...task('1', 'api', 'feature/WEB-42'), leadTaskId: '2' };
+    const [group] = groupByBranch([member, task('2', 'lib-core', 'feature/WEB-42')], projects);
+    expect(group.members.map((each) => [each.task.id, each.leads])).toEqual([
+      ['2', true],
+      ['1', false],
+    ]);
+  });
+
   it('leaves out long-lived branches and the base branch of each project', () => {
     const groups = groupByBranch(
       [

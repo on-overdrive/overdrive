@@ -96,6 +96,11 @@ type ContextRendering struct {
 	// OtherProjects are the names of the projects where the agent can start
 	// linked tasks; empty to say nothing.
 	OtherProjects []string
+	// MainWorkspace tells that the task works in the project folder itself:
+	// the tasks it starts get branches of their own.
+	MainWorkspace bool
+	// Lead names the task that leads this one; empty without a lead.
+	Lead string
 	// SSHConnections are the names of the SSH connections the agent can ask
 	// to use; empty to say nothing.
 	SSHConnections []string

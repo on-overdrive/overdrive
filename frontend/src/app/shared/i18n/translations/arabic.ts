@@ -411,6 +411,17 @@ export const ARABIC: Record<string, string> = {
   'Restarting after the sessions': 'إعادة التشغيل بعد الجلسات',
   'Restarting…': 'جارٍ إعادة التشغيل…',
   'Resume agents on launch': 'استئناف الوكلاء عند التشغيل',
+  'Lead · 1 task': 'يقود · مهمة واحدة',
+  'Lead · {count} tasks': 'يقود · {count} مهام',
+  'Led by {name}': 'بقيادة {name}',
+  'Go to the task that leads this one': 'الانتقال إلى المهمة التي تقود هذه',
+  'Tasks this agent leads': 'المهام التي يقودها هذا الوكيل',
+  Team: 'الفريق',
+  'Which task leads it, or how many tasks it leads': 'أي مهمة تقودها، أو كم مهمة تقود',
+  'A message sent to the agent by another agent or by Overdrive, not by you':
+    'رسالة أرسلها إلى الوكيل وكيل آخر أو Overdrive، وليس أنت',
+  'Leads {names}': 'يقود {names}',
+  'Leading {count}': 'يقود {count}',
   'Linked tasks across projects': 'مهام مرتبطة بين المشاريع',
   'Agents can start a task in another project, on the same branch, when a change needs it':
     'يمكن للوكلاء بدء مهمة في مشروع آخر، على الفرع نفسه، عندما يتطلب التغيير ذلك',

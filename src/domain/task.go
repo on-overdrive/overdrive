@@ -31,8 +31,14 @@ type Task struct {
 	ProviderIdentifier       string     `json:"providerIdentifier"`
 	ContextProfileIdentifier string     `json:"contextProfileIdentifier"`
 	Status                   TaskStatus `json:"status"`
-	CreatedAt                time.Time  `json:"createdAt"`
-	UpdatedAt                time.Time  `json:"updatedAt"`
+	// LeadTaskID is the task whose agent started this one and leads it; empty
+	// for a task that answers to the user alone.
+	LeadTaskID string `json:"leadTaskId"`
+	// LeadTerminalID is the terminal of that agent, since a workspace can hold
+	// several; empty for the first one.
+	LeadTerminalID string    `json:"leadTerminalId"`
+	CreatedAt      time.Time `json:"createdAt"`
+	UpdatedAt      time.Time `json:"updatedAt"`
 }
 
 // Validate reports whether the task has the fields every feature relies on.
@@ -44,6 +50,15 @@ func (task Task) Validate() error {
 		return errEmptyField("task agent provider")
 	}
 	return nil
+}
+
+// TeamID identifies the team of the task by its lead: the task that leads
+// this one, or the task itself.
+func (task Task) TeamID() string {
+	if task.LeadTaskID != "" {
+		return task.LeadTaskID
+	}
+	return task.ID
 }
 
 // IsMain reports whether the task is the main workspace of its project.

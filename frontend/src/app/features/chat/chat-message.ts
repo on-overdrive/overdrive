@@ -3,35 +3,41 @@ import type { Message } from '@backend/features/conversations';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { ChatImage } from './chat-image';
+import { ChatRelayedMessage } from './chat-relayed-message';
 import { ChatToolCall } from './chat-tool-call';
 import { MarkdownText } from './markdown-text';
 import { extractPastedImages } from './pasted-images';
+import { relayedMessage } from './relayed-message';
 import { SEND_NOW_LABEL } from './send-now-shortcut';
 
 /** A message of the chat: the user's bubble, the agent's answer or a notice. */
 @Component({
   selector: 'app-chat-message',
   host: { '[attr.data-role]': 'message().role' },
-  imports: [TranslatePipe, ChatImage, ChatToolCall, MarkdownText],
+  imports: [TranslatePipe, ChatImage, ChatRelayedMessage, ChatToolCall, MarkdownText],
   template: `
     @switch (message().role) {
       @case ('user') {
-        @if (images().length > 0 || pasted().names.length > 0) {
-          <div class="images">
-            @for (reference of images(); track reference) {
-              <app-chat-image
-                [taskId]="taskId()"
-                [terminalId]="terminalId()"
-                [reference]="reference"
-              />
-            }
-            @for (name of pasted().names; track name) {
-              <app-chat-image [reference]="name" [pasted]="true" />
-            }
-          </div>
-        }
-        @if (pasted().text) {
-          <div class="bubble" [class.shell]="shell()">{{ pasted().text }}</div>
+        @if (relayed(); as relayed) {
+          <app-chat-relayed-message [message]="relayed" />
+        } @else {
+          @if (images().length > 0 || pasted().names.length > 0) {
+            <div class="images">
+              @for (reference of images(); track reference) {
+                <app-chat-image
+                  [taskId]="taskId()"
+                  [terminalId]="terminalId()"
+                  [reference]="reference"
+                />
+              }
+              @for (name of pasted().names; track name) {
+                <app-chat-image [reference]="name" [pasted]="true" />
+              }
+            </div>
+          }
+          @if (pasted().text) {
+            <div class="bubble" [class.shell]="shell()">{{ pasted().text }}</div>
+          }
         }
       }
       @case ('queued') {
@@ -288,6 +294,8 @@ export class ChatMessage {
   );
   /** The text of a user message without the paths of the images pasted in it. */
   protected readonly pasted = computed(() => extractPastedImages(this.text()));
+  /** The message another agent, a bot or Overdrive sent, shown apart. */
+  protected readonly relayed = computed(() => relayedMessage(this.text()));
   /** Whether the message is a command the agent ran in its shell mode. */
   protected readonly shell = computed(() => this.text().startsWith('!'));
   /** The references of the images of a user message. */

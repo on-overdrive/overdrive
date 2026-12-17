@@ -157,6 +157,11 @@ func (adapter commandLineBots) List() ([]cli.Bot, error) {
 	return listed, nil
 }
 
+func (adapter commandLineBots) IsBot(taskID string) bool {
+	_, found := bots.OfTask(adapter.service, taskID)
+	return found
+}
+
 func (adapter commandLineBots) ProjectOf(name string) (string, error) {
 	bot, err := bots.FindByName(adapter.service, name)
 	return bot.ProjectID, err

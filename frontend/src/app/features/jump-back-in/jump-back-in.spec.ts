@@ -18,6 +18,8 @@ function task(id: string, updatedAt: string, overrides: Partial<Task> = {}): Tas
     startPoint: '',
     providerIdentifier: 'claude',
     contextProfileIdentifier: '',
+    leadTaskId: '',
+    leadTerminalId: '',
     status: TaskStatus.TaskStatusIdle,
     createdAt: updatedAt,
     updatedAt,

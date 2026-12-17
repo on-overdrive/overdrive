@@ -14,6 +14,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The shells Claude Code runs in the background open from their pill in the
   chat, to read their whole command and follow what they print, and each can be
   stopped there. Stopping one needs macOS or Linux.
+- Teams of agents: the agent that starts tasks, in its project or in others,
+  leads them, and Overdrive writes to it each time one of them ends
+  its turn. The agents wait for each other with signals, such as a generated
+  client: the one that waits ends its turn and is written to once the signal is
+  raised. The sidebar and the header of the agent show who leads and who is led,
+  and a click goes from one to the other. See
+  [Command line](docs/command-line.md).
 
 ## [0.24.0] - 2026-12-17
 

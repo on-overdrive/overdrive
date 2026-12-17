@@ -49,6 +49,7 @@ import (
 	"github.com/overdrive-app/overdrive/src/features/sshconnections"
 	"github.com/overdrive-app/overdrive/src/features/stayawake"
 	"github.com/overdrive-app/overdrive/src/features/tasks"
+	"github.com/overdrive-app/overdrive/src/features/teams"
 	"github.com/overdrive-app/overdrive/src/features/terminals"
 	"github.com/overdrive-app/overdrive/src/features/themes"
 	"github.com/overdrive-app/overdrive/src/features/updates"
@@ -92,6 +93,7 @@ type services struct {
 	commandServer    *cli.Server
 	sshBroker        *sshconnections.Broker
 	sshTunnels       *sshconnections.Tunnels
+	teams            *teams.Coordinator
 
 	Terminals     *terminals.Service
 	Projects      *projects.Service
@@ -402,6 +404,16 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		settingsRepository,
 		bus,
 	)
+	featureServices.teams = teams.NewCoordinator(
+		teams.NewRepository(connection),
+		teamTasks{Repository: taskRepository, projects: projectRepository},
+		teamAgents{tasks: taskRepository, agents: taskAgentsOf(featureServices), gate: workGate},
+	)
+	bus.Subscribe(domain.EventAgentStatusChanged, func(event eventbus.Event) {
+		if change, ok := event.Payload.(domain.AgentStatusChangedEvent); ok {
+			featureServices.teams.ObserveAgentStatus(change)
+		}
+	})
 	terminalManager.AddObserver(featureServices.ProjectRuns)
 	// Questions and permission requests wait for an answer in the chat.
 	hookListener.SetRequestDesk(featureServices.Conversations.Requests())
@@ -445,6 +457,7 @@ func (featureServices *services) start(ctx context.Context) error {
 	// After the plugins, whose agents a schedule may use.
 	go schedules.Watch(ctx, featureServices.Schedules)
 	go babysitter.Run(ctx, featureServices.Babysitter)
+	go featureServices.teams.Run(ctx)
 	go automerge.Run(ctx, featureServices.Automerge)
 	go stayawake.Watch(ctx, featureServices.StayAwake)
 	go usage.WatchTokenHistory(ctx, featureServices.usageTracker)

@@ -110,6 +110,25 @@ func (operation *commands) linkedBranch(current *call, project domain.Project) s
 	return caller.Branch
 }
 
+// joinTeam has the agent running the command lead the new task. A team has
+// one lead: what a member starts answers to that lead too. A bot leads none,
+// or every turn of the tasks it starts would wake it.
+func (operation *commands) joinTeam(current *call, request *NewTask) error {
+	taskID := current.invocation.TaskID
+	if taskID == "" || request.WithoutAgent || (operation.ports.Bots != nil && operation.ports.Bots.IsBot(taskID)) {
+		return nil
+	}
+	caller, err := operation.findTask(current, taskID)
+	if err != nil {
+		return err
+	}
+	request.LeadTaskID, request.LeadTerminalID = caller.ID, current.invocation.AgentID
+	if caller.LeadTaskID != "" {
+		request.LeadTaskID, request.LeadTerminalID = caller.LeadTaskID, caller.LeadTerminalID
+	}
+	return nil
+}
+
 func (operation *commands) createTask(current *call) (any, error) {
 	flags := declareTaskFlags(current)
 	agent := current.flags.String("agent", "", "")
@@ -134,6 +153,9 @@ func (operation *commands) createTask(current *call) (any, error) {
 		return nil, err
 	}
 	if err := operation.checkPrompt(request.ProviderIdentifier, request.Prompt); err != nil {
+		return nil, err
+	}
+	if err := operation.joinTeam(current, &request); err != nil {
 		return nil, err
 	}
 	return operation.create(current, request, *wait)

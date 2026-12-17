@@ -70,6 +70,16 @@ export interface CreateRequest {
      */
     "model"?: string;
     "effort"?: string;
+
+    /**
+     * LeadTaskID is the task whose agent leads the new one; empty for none.
+     */
+    "leadTaskId"?: string;
+
+    /**
+     * LeadTerminalID is the terminal of that agent; empty for the first one.
+     */
+    "leadTerminalId"?: string;
 }
 
 /**

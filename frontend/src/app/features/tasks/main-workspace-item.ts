@@ -7,13 +7,15 @@ import { BranchGroupBadge } from '@shared/branch-group-badge';
 import { ReviewsStore } from '@core/integrations/reviews-store';
 import { ReviewIndicator } from '@shared/review-indicator';
 import { TaskCardBadges } from './task-card-badges';
+import { TeamLeadBadge } from './team-lead-badge';
+import { TeamsStore } from '@core/workspace/teams-store';
 import { TaskCardItemsStore } from './task-card-items-store';
 import { I18nStore } from '@shared/i18n/i18n-store';
 
 /** The project folder itself in the sidebar, named after the branch it has checked out. */
 @Component({
   selector: 'app-main-workspace-item',
-  imports: [Icon, BranchGroupBadge, ReviewIndicator, TaskCardBadges],
+  imports: [Icon, BranchGroupBadge, ReviewIndicator, TaskCardBadges, TeamLeadBadge],
   template: `
     <button type="button" [class.selected]="selected()" (click)="chosen.emit()">
       <app-icon [name]="project().gitRepository ? 'branch' : 'folder'" [size]="14" class="icon" />
@@ -28,6 +30,9 @@ import { I18nStore } from '@shared/i18n/i18n-store';
               [projectCount]="group.projectCount"
               [otherProjects]="otherProjects()"
             />
+          }
+          @if (items.isShown('team') && members().length > 0) {
+            <app-team-lead-badge [task]="task()" [members]="members()" />
           }
         </span>
         @if (detail() || items.isShown('review')) {
@@ -110,6 +115,9 @@ export class MainWorkspaceItem {
   protected readonly items = inject(TaskCardItemsStore);
   protected readonly groups = inject(BranchGroupsStore);
   protected readonly reviews = inject(ReviewsStore);
+  private readonly teams = inject(TeamsStore);
+  /** The tasks its agents lead. */
+  protected readonly members = computed(() => this.teams.membersOf(this.task()));
   protected readonly group = computed(() => this.groups.linkedGroupOf(this.task()));
   protected readonly otherProjects = computed(() =>
     (this.group()?.members ?? [])

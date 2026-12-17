@@ -724,6 +724,18 @@ export interface Task {
     "providerIdentifier": string;
     "contextProfileIdentifier": string;
     "status": TaskStatus;
+
+    /**
+     * LeadTaskID is the task whose agent started this one and leads it; empty
+     * for a task that answers to the user alone.
+     */
+    "leadTaskId": string;
+
+    /**
+     * LeadTerminalID is the terminal of that agent, since a workspace can hold
+     * several; empty for the first one.
+     */
+    "leadTerminalId": string;
     "createdAt": string;
     "updatedAt": string;
 }

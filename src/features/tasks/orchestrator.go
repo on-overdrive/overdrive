@@ -110,6 +110,10 @@ type CreateRequest struct {
 	// those of the settings.
 	Model  string `json:"model,omitempty"`
 	Effort string `json:"effort,omitempty"`
+	// LeadTaskID is the task whose agent leads the new one; empty for none.
+	LeadTaskID string `json:"leadTaskId,omitempty"`
+	// LeadTerminalID is the terminal of that agent; empty for the first one.
+	LeadTerminalID string `json:"leadTerminalId,omitempty"`
 }
 
 // Create records the task and prepares it in the background: worktree,
@@ -133,6 +137,8 @@ func (orchestrator *Orchestrator) Create(request CreateRequest) (domain.Task, er
 		ProviderIdentifier:       request.ProviderIdentifier,
 		ContextProfileIdentifier: request.ContextProfileIdentifier,
 		Status:                   domain.TaskStatusCreating,
+		LeadTaskID:               request.LeadTaskID,
+		LeadTerminalID:           request.LeadTerminalID,
 		CreatedAt:                now,
 		UpdatedAt:                now,
 	}

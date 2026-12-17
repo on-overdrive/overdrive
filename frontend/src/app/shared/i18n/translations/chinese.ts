@@ -408,6 +408,17 @@ export const CHINESE: Record<string, string> = {
   'Restarting after the sessions': '会话结束后重新启动',
   'Restarting…': '正在重新启动…',
   'Resume agents on launch': '启动时恢复智能体',
+  'Lead · 1 task': '主导 · 1 个任务',
+  'Lead · {count} tasks': '主导 · {count} 个任务',
+  'Led by {name}': '由 {name} 主导',
+  'Go to the task that leads this one': '转到主导此任务的任务',
+  'Tasks this agent leads': '此智能体主导的任务',
+  Team: '团队',
+  'Which task leads it, or how many tasks it leads': '哪个任务主导它，或它主导多少个任务',
+  'A message sent to the agent by another agent or by Overdrive, not by you':
+    '由另一个智能体或 Overdrive 发送给该智能体的消息，并非来自你',
+  'Leads {names}': '主导 {names}',
+  'Leading {count}': '主导 {count}',
   'Linked tasks across projects': '跨项目关联任务',
   'Agents can start a task in another project, on the same branch, when a change needs it':
     '当某个变更需要时，智能体可以在另一个项目中、同一分支上启动任务',

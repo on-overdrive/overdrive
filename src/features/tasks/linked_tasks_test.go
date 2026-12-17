@@ -28,8 +28,11 @@ func TestLinkableProjectsAreTheOthersOfAWorktreeTask(t *testing.T) {
 	if got := orchestrator.linkableProjects(worktreeTask); !slices.Equal(got, []string{"library", "web"}) {
 		t.Fatalf("linkableProjects() = %v, want the two other projects", got)
 	}
-	if got := orchestrator.linkableProjects(domain.Task{ProjectID: "api", Kind: domain.TaskKindMain, Branch: "main"}); got != nil {
-		t.Fatalf("a main workspace links %v, want nothing", got)
+	if got := orchestrator.linkableProjects(domain.Task{ProjectID: "api", Kind: domain.TaskKindMain, Branch: "main"}); !slices.Equal(got, []string{"library", "web"}) {
+		t.Fatalf("a main workspace links %v, want the two other projects", got)
+	}
+	if got := orchestrator.linkableProjects(domain.Task{ProjectID: "bot", Kind: domain.TaskKindMain}); got != nil {
+		t.Fatalf("a folder outside git links %v, want nothing", got)
 	}
 	if err := orchestrator.SetLinkedTasks(false); err != nil {
 		t.Fatal(err)

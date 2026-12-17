@@ -30,6 +30,8 @@ function task(projectId: string, kind: TaskKind, status: TaskStatus, updatedAt: 
     startPoint: '',
     providerIdentifier: '',
     contextProfileIdentifier: '',
+    leadTaskId: '',
+    leadTerminalId: '',
     status,
     createdAt: updatedAt,
     updatedAt,
