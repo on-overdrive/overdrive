@@ -1395,6 +1395,7 @@ export const SPANISH: Record<string, string> = {
   Awake: 'Despierto',
   'At work': 'Trabajando',
   'Waiting for you': 'Te espera',
+  Finished: 'Terminado',
   Asleep: 'Dormido',
   'Something went wrong': 'Algo salió mal',
   'No bot yet': 'Aún no hay bots',

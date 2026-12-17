@@ -1,6 +1,7 @@
 import { effect, inject, Injectable, signal, untracked } from '@angular/core';
 import { Service as NotificationsService } from '@backend/features/notifications';
 import { inDesktopHost } from '@core/runtime/desktop-host';
+import { BotsStore } from './bots-store';
 import { SelectionStore } from './selection-store';
 import { TasksStore } from './tasks-store';
 
@@ -12,6 +13,7 @@ import { TasksStore } from './tasks-store';
 export class AttentionReporter {
   private readonly selection = inject(SelectionStore);
   private readonly tasks = inject(TasksStore);
+  private readonly bots = inject(BotsStore);
   private readonly windowFocused = signal(document.hasFocus());
 
   constructor() {
@@ -30,6 +32,14 @@ export class AttentionReporter {
       const task = this.tasks.selectedTask();
       if (task && this.windowFocused()) {
         untracked(() => this.tasks.acknowledge(task.id, task.status));
+      }
+    });
+
+    effect(() => {
+      const bot = this.bots.find(this.selection.botId());
+      if (bot && this.windowFocused()) {
+        const status = this.bots.statusOf(bot);
+        untracked(() => this.tasks.acknowledge(bot.taskId, status));
       }
     });
 

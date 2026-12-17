@@ -16,6 +16,15 @@ export function tasksNeedingAttention(tasks: Task[], seen: SeenStatuses): Task[]
   );
 }
 
+/** The most pressing status of the tasks that call the user: a question, then a failure. */
+export function mostUrgentStatus(tasks: Task[]): TaskStatus | undefined {
+  return [
+    TaskStatus.TaskStatusWaitingForInput,
+    TaskStatus.TaskStatusFailed,
+    TaskStatus.TaskStatusCompleted,
+  ].find((status) => tasks.some((task) => task.status === status));
+}
+
 /** Forgets what was seen of a task once its status moved on. */
 export function forgetChanged(
   seen: SeenStatuses,

@@ -8,6 +8,7 @@ import {
 } from '@backend/features/bots';
 import { inDesktopHost } from '@core/runtime/desktop-host';
 import type { BotMood } from '@shared/bot-avatar-parts';
+import { mostUrgentStatus } from './attention';
 import { ProjectsStore } from './projects-store';
 import { TasksStore } from './tasks-store';
 
@@ -40,6 +41,12 @@ export class BotsStore {
   readonly enabled = signal(false);
   /** The hidden projects of the folders of the bots, left out of the projects. */
   readonly projectIds = computed(() => new Set(this.bots().map((bot) => bot.projectId)));
+  /** What the bots call the user for since they looked, the most urgent first. */
+  readonly call = computed(() =>
+    mostUrgentStatus(
+      this.tasks.needingAttention().filter((task) => this.botOfTask(task.id) !== undefined),
+    ),
+  );
 
   constructor() {
     void this.refresh();

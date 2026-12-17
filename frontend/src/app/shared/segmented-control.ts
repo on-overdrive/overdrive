@@ -9,7 +9,9 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import type { TaskStatus } from '@backend/domain';
 import { Icon, type IconName } from './icon';
+import { I18nStore } from './i18n/i18n-store';
 import { TranslatePipe } from './i18n/translate-pipe';
 
 /** An option of a segmented control. */
@@ -17,6 +19,8 @@ export interface SegmentOption<Value extends string> {
   value: Value;
   label: string;
   icon?: IconName;
+  /** A dot on the icon, for what calls the user there, told by its label. */
+  dot?: { status: TaskStatus; label: string };
 }
 
 /** Where the thumb sits, under the chosen option. */
@@ -48,12 +52,15 @@ interface ThumbPosition {
           type="button"
           role="radio"
           [attr.aria-checked]="option.value === value()"
-          [attr.aria-label]="option.label | t"
-          [title]="compact() && option.value !== value() ? (option.label | t) : ''"
+          [attr.aria-label]="name(option)"
+          [title]="compact() && option.value !== value() ? name(option) : ''"
           (click)="value.set(option.value)"
         >
           @if (option.icon) {
             <app-icon [name]="option.icon" [size]="14" />
+            @if (option.dot; as dot) {
+              <span class="dot" [attr.data-status]="dot.status"></span>
+            }
           }
           @if (!compact() || !option.icon || option.value === value()) {
             <span class="label" [class.unfolding]="compact() && !!option.icon">{{
@@ -105,6 +112,22 @@ interface ThumbPosition {
       cursor: pointer;
       transition: color var(--duration-medium, 200ms);
     }
+    .dot {
+      position: absolute;
+      top: 2px;
+      right: 4px;
+      width: 7px;
+      height: 7px;
+      border: 1px solid var(--color-background);
+      border-radius: 50%;
+      background: var(--color-status-completed);
+    }
+    .dot[data-status='waitingForInput'] {
+      background: var(--color-status-waiting);
+    }
+    .dot[data-status='failed'] {
+      background: var(--color-status-failed);
+    }
     button:hover {
       color: var(--color-text);
     }
@@ -136,6 +159,7 @@ export class SegmentedControl<Value extends string> {
   /** Only the chosen option shows its label; the others show their icon. */
   readonly compact = input(false);
 
+  private readonly i18n = inject(I18nStore);
   private readonly group = viewChild.required<ElementRef<HTMLElement>>('group');
   protected readonly thumb = signal<ThumbPosition | undefined>(undefined);
   /** Whether the thumb slides: not on its first placement. */
@@ -156,6 +180,11 @@ export class SegmentedControl<Value extends string> {
     const observer = new ResizeObserver(() => this.place());
     afterRenderEffect(() => observer.observe(this.group().nativeElement));
     inject(DestroyRef).onDestroy(() => observer.disconnect());
+  }
+
+  protected name(option: SegmentOption<Value>): string {
+    const label = this.i18n.t(option.label);
+    return option.dot ? `${label}: ${this.i18n.t(option.dot.label)}` : label;
   }
 
   private place(): void {

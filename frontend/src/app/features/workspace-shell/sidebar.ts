@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { TaskStatus } from '@backend/domain';
 import { ContextMenuStore } from '@core/dialogs/context-menu-store';
 import { BotsStore } from '@core/workspace/bots-store';
 import { PanelsStore } from '@core/workspace/panels-store';
@@ -24,6 +25,13 @@ const VIEW_OPTIONS: SegmentOption<SidebarView>[] = [
   { value: 'branches', label: 'Branches', icon: 'branch' },
   { value: 'bots', label: 'Bots', icon: 'bot' },
 ];
+
+/** What a bot calls the user for, in words. */
+const CALL_LABELS: Partial<Record<TaskStatus, string>> = {
+  [TaskStatus.TaskStatusWaitingForInput]: 'Waiting for you',
+  [TaskStatus.TaskStatusFailed]: 'Something went wrong',
+  [TaskStatus.TaskStatusCompleted]: 'Finished',
+};
 
 /**
  * The left column: every project with its workspaces, or every branch with
@@ -54,10 +62,19 @@ export class Sidebar {
   private readonly contextMenu = inject(ContextMenuStore);
   private readonly selection = inject(SelectionStore);
   private readonly bots = inject(BotsStore);
-  protected readonly viewOptions = computed(() =>
-    this.bots.enabled() ? VIEW_OPTIONS : VIEW_OPTIONS.filter((option) => option.value !== 'bots'),
-  );
   protected readonly view = injectSidebarView();
+  /** The bots tab tells, from the other views, that a bot calls the user. */
+  protected readonly viewOptions = computed(() => {
+    if (!this.bots.enabled()) {
+      return VIEW_OPTIONS.filter((option) => option.value !== 'bots');
+    }
+    const call = this.view() === 'bots' ? undefined : this.bots.call();
+    return VIEW_OPTIONS.map((option) =>
+      option.value === 'bots' && call
+        ? { ...option, dot: { status: call, label: CALL_LABELS[call] ?? '' } }
+        : option,
+    );
+  });
 
   protected readonly endDrop = signal(false);
 

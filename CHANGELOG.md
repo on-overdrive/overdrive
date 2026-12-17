@@ -12,6 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A Keyboard shortcuts page in the settings changes the shortcut of any
   command, or turns it off, such as to leave Ctrl+B to an agent in its
   terminal. The change stays on this computer and can be reset.
+- A dot on the Bots tab of the sidebar tells, from the projects or the
+  branches, that a bot asks something, finished or failed. Its color tells
+  which, and it goes once you look at the bot.
 
 ### Changed
 
