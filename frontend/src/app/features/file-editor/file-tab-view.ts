@@ -2,7 +2,9 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  Injector,
   afterNextRender,
+  computed,
   effect,
   inject,
   input,
@@ -18,17 +20,25 @@ import { matchesShortcut } from '@core/shortcuts/shortcut-format';
 import { LayoutsStore } from '@features/layout/layouts-store';
 import { EmptyState } from '@shared/empty-state';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
+import { SegmentedControl, type SegmentOption } from '@shared/segmented-control';
 import type { MountedEditor } from '@shared/code-editor-setup';
 import { FileEditorStore } from './file-editor-store';
 import { reactionToDiskVersion } from './disk-change';
 import { languageFor } from './file-language';
+import { MarkdownPreview } from './markdown-preview';
+import { MarkdownPreviewPreference, isMarkdown } from './markdown-preview-preference';
 
 const DISK_CHECK_INTERVAL_MILLISECONDS = 2000;
+
+const MODES: SegmentOption<'edit' | 'preview'>[] = [
+  { value: 'edit', label: 'Edit' },
+  { value: 'preview', label: 'Preview' },
+];
 
 /** A file of a workspace, shown in a tab and saved with Mod+S. */
 @Component({
   selector: 'app-file-tab-view',
-  imports: [EmptyState, TranslatePipe],
+  imports: [EmptyState, MarkdownPreview, SegmentedControl, TranslatePipe],
   host: { '(keydown)': 'saveOnShortcut($event)' },
   template: `
     @if (refusal(); as message) {
@@ -45,7 +55,27 @@ const DISK_CHECK_INTERVAL_MILLISECONDS = 2000;
           }
         </div>
       }
-      <div #editorHost class="editor"></div>
+      @if (markdown()) {
+        <div class="modes">
+          <app-segmented-control
+            [options]="modes"
+            [value]="previewing() ? 'preview' : 'edit'"
+            (valueChange)="showPreview($event === 'preview')"
+          />
+        </div>
+      }
+      <!-- Hidden rather than removed: the editor keeps its history and its place. -->
+      <div #editorHost class="editor" [hidden]="previewing()"></div>
+      @if (previewing()) {
+        @defer (on immediate) {
+          <app-markdown-preview
+            class="preview"
+            [text]="text()"
+            [filePath]="filePath()"
+            (fileRequested)="openLinked($event)"
+          />
+        }
+      }
     }
   `,
   styles: `
@@ -72,6 +102,16 @@ const DISK_CHECK_INTERVAL_MILLISECONDS = 2000;
     .banner span {
       flex: 1;
     }
+    .modes {
+      display: flex;
+      justify-content: flex-end;
+      padding: var(--space-2) var(--space-3);
+      border-bottom: 1px solid var(--color-border);
+    }
+    .preview {
+      flex: 1;
+      min-height: 0;
+    }
     .editor {
       flex: 1;
       min-width: 0;
@@ -96,8 +136,19 @@ export class FileTabView {
   /** What the user must decide about the file on disk, if anything. */
   protected readonly banner = signal<'changed' | 'deleted' | undefined>(undefined);
 
+  private readonly preference = inject(MarkdownPreviewPreference);
+  /** A line was asked for, which only the text shows, whatever the preference. */
+  private readonly lineRequested = signal(false);
+  protected readonly modes = MODES;
+  protected readonly markdown = computed(() => isMarkdown(this.filePath()));
+  protected readonly previewing = computed(
+    () => this.markdown() && this.preference.preview() && !this.lineRequested(),
+  );
+  protected readonly text = computed(() => this.store.text(this.task().id, this.filePath()) ?? '');
+
   constructor() {
     const destroyRef = inject(DestroyRef);
+    const injector = inject(Injector);
     afterNextRender(() => void this.open(destroyRef));
     effect(() => {
       const revealed = this.layouts.revealedLine();
@@ -105,11 +156,28 @@ export class FileTabView {
       const isForThisFile =
         revealed?.taskId === this.task().id && revealed.filePath === this.filePath();
       if (revealed && editor && isForThisFile) {
-        editor.scrollToLine(revealed.line);
-        untracked(() => this.layouts.revealedLine.set(undefined));
+        untracked(() => {
+          this.layouts.revealedLine.set(undefined);
+          // Opening a file without looking for a line asks for its first one.
+          if (this.previewing() && revealed.line > 1) {
+            this.lineRequested.set(true);
+            afterNextRender(() => editor.scrollToLine(revealed.line), { injector });
+          } else {
+            editor.scrollToLine(revealed.line);
+          }
+        });
       }
     });
     destroyRef.onDestroy(() => this.editor()?.destroy());
+  }
+
+  protected showPreview(preview: boolean): void {
+    this.lineRequested.set(false);
+    this.preference.set(preview);
+  }
+
+  protected openLinked(filePath: string): void {
+    void this.layouts.openFileTab(this.task().id, filePath, 1);
   }
 
   protected async saveOnShortcut(event: KeyboardEvent): Promise<void> {

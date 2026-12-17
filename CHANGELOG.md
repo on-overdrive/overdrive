@@ -22,6 +22,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   scripts panel that is not pinned.
 - The changes of a file show with syntax colors, in the review of a task and in
   the changes to commit.
+- A Markdown file opened in a tab shows as a preview or as its text, with a
+  switch that remembers the choice. Links open the browser, another file of the
+  workspace or a section of the page.
 
 ### Changed
 
