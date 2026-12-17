@@ -163,13 +163,14 @@ export class ReviewFilesStore {
   async save(path: string): Promise<void> {
     const task = this.tasks.selectedTask();
     const text = this.currentOf(path);
+    const loaded = this.loaded()[path]?.versions?.current ?? '';
     const saving = this.savingPaths();
     if (!task?.worktreePath || !this.isDirty(path) || saving.has(path) || !inDesktopHost()) {
       return;
     }
     this.savingPaths.set(new Set([...saving, path]));
     try {
-      await CodeReviewService.SaveFile(task.worktreePath, path, text);
+      await CodeReviewService.SaveFile(task.worktreePath, path, text, loaded);
       if (task.id === this.taskId()) {
         const versions = this.loaded()[path]?.versions;
         this.patch(path, {

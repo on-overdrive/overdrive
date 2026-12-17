@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/overdrive-app/overdrive/src/domain"
+	"github.com/overdrive-app/overdrive/src/shared/failures"
 	"github.com/overdrive-app/overdrive/src/shared/oneshot"
 )
 
@@ -125,7 +126,7 @@ func TestSaveFile(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			if err := SaveFile(worktree, "folder/file.txt", test.content); err != nil {
+			if err := SaveFile(worktree, "folder/file.txt", test.content, test.existing); err != nil {
 				t.Fatal(err)
 			}
 			saved, err := os.ReadFile(path)
@@ -142,9 +143,54 @@ func TestSaveFile(t *testing.T) {
 func TestSaveFileRefusesPathsOutsideTheWorktree(t *testing.T) {
 	worktree := t.TempDir()
 	for _, path := range []string{"../escape.txt", "folder/../../escape.txt", filepath.Join(worktree, "absolute.txt")} {
-		if err := SaveFile(worktree, path, "text"); err == nil {
+		if err := SaveFile(worktree, path, "text", ""); err == nil {
 			t.Fatalf("saved %s", path)
 		}
+	}
+}
+
+func TestSaveFileRefusesToWriteThroughALinkLeavingTheWorktree(t *testing.T) {
+	worktree := t.TempDir()
+	elsewhere := t.TempDir()
+	if err := os.Symlink(elsewhere, filepath.Join(worktree, "link")); err != nil {
+		t.Fatal(err)
+	}
+	if err := SaveFile(worktree, "link/escape.txt", "text", ""); err == nil {
+		t.Fatal("saved through a link leaving the worktree")
+	}
+	if _, err := os.Stat(filepath.Join(elsewhere, "escape.txt")); !os.IsNotExist(err) {
+		t.Fatal("a file was written outside the worktree")
+	}
+}
+
+func TestSaveFileRefusesAFileChangedSinceTheReviewLoadedIt(t *testing.T) {
+	tests := []struct {
+		name     string
+		existing string
+		loaded   string
+	}{
+		{"edited by an agent", "agent edit\n", "loaded\n"},
+		{"deleted", "", "loaded\n"},
+		{"created", "agent file\n", ""},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			worktree := t.TempDir()
+			path := filepath.Join(worktree, "file.txt")
+			if test.existing != "" {
+				if err := os.WriteFile(path, []byte(test.existing), 0o644); err != nil {
+					t.Fatal(err)
+				}
+			}
+			err := SaveFile(worktree, "file.txt", "review edit\n", test.loaded)
+			if !failures.Is(err, failures.KindConflict) {
+				t.Fatalf("error = %v, want a conflict", err)
+			}
+			saved, _ := os.ReadFile(path)
+			if string(saved) != test.existing {
+				t.Fatalf("the file holds %q, want it untouched", saved)
+			}
+		})
 	}
 }
 

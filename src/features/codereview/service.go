@@ -31,9 +31,10 @@ func NewService(agents Agents, changes Changes) *Service {
 	return &Service{agents: agents, changes: changes}
 }
 
-// SaveFile writes a file of the worktree as the user edited it.
-func (service *Service) SaveFile(worktreePath string, path string, content string) error {
-	return SaveFile(worktreePath, path, content)
+// SaveFile writes a file of the worktree as the user edited it, unless it
+// no longer holds the loaded text.
+func (service *Service) SaveFile(worktreePath string, path string, content string, loaded string) error {
+	return SaveFile(worktreePath, path, content, loaded)
 }
 
 // Triage asks the agent which changes deserve the reviewer's attention. The
