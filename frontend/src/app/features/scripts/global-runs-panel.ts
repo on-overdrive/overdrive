@@ -4,6 +4,7 @@ import { TerminalStatesStore } from '@features/layout/terminal-states-store';
 import { TerminalView } from '@features/terminal/terminal-view';
 import { Icon } from '@shared/icon';
 import { IconButton } from '@shared/icon-button';
+import { MiddleClick } from '@shared/middle-click';
 import { AgentsStore } from '@core/workspace/agents-store';
 import { GlobalRunsStore, type GlobalRun } from './global-runs-store';
 import { ScriptRepairStore } from './script-repair-store';
@@ -12,7 +13,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
 /** The panel under the workspace where global scripts run, whatever the workspace on screen. */
 @Component({
   selector: 'app-global-runs-panel',
-  imports: [TranslatePipe, Icon, IconButton, TerminalView],
+  imports: [TranslatePipe, Icon, IconButton, MiddleClick, TerminalView],
   template: `
     <header>
       <span class="title"><app-icon name="play" [size]="12" /> {{ 'Scripts' | t }}</span>
@@ -32,6 +33,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
             (drop)="drop($event)"
             (click)="store.activeTerminalId.set(run.terminalId)"
             (keydown.enter)="store.activeTerminalId.set(run.terminalId)"
+            (appMiddleClick)="closeUnpinned(run, $event)"
             (contextmenu)="openMenu($event, run)"
           >
             <span class="dot" [class.running]="running(run)"></span>
@@ -253,6 +255,13 @@ export class GlobalRunsPanel {
   protected close(run: GlobalRun, event: MouseEvent): void {
     event.stopPropagation();
     void this.store.remove(run);
+  }
+
+  /** A pinned run has no close button: the wheel leaves it too. */
+  protected closeUnpinned(run: GlobalRun, event: MouseEvent): void {
+    if (!run.pinned) {
+      this.close(run, event);
+    }
   }
 
   protected openMenu(event: MouseEvent, run: GlobalRun): void {

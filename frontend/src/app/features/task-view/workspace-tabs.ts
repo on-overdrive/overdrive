@@ -23,6 +23,7 @@ import { AgentIcon } from '@shared/agent-icon';
 import { Icon } from '@shared/icon';
 import { IconButton } from '@shared/icon-button';
 import { ProjectRunStore, RUN_TAB_TITLE } from '@features/project-run/project-run-store';
+import { MiddleClick } from '@shared/middle-click';
 import { StatusDot } from '@shared/status-dot';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
@@ -42,7 +43,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
     '(dragleave)': 'drag.indicator.set(undefined)',
     '(drop)': 'drag.dropOnBar($event)',
   },
-  imports: [TranslatePipe, AgentIcon, Icon, IconButton, StatusDot],
+  imports: [TranslatePipe, AgentIcon, Icon, IconButton, MiddleClick, StatusDot],
   templateUrl: './workspace-tabs.html',
   styleUrl: './workspace-tabs.css',
 })

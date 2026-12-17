@@ -15,6 +15,7 @@
       (drop)="drag.dropOnTab($event, tab)"
       [attr.title]="tab.filePath"
       (click)="select(tab)"
+      (appMiddleClick)="close(tab, $event)"
       (keydown.enter)="select(tab)"
     >
       @if (tab.filePath) {

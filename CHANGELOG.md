@@ -18,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The chat shows the next message Claude Code suggests once it answered, faint
   in the empty field as in its terminal. Tab, or a click on the key, writes it
   there, to change or send.
+- A click of the mouse wheel closes a tab of a workspace, or a run of the
+  scripts panel that is not pinned.
 
 ### Changed
 
