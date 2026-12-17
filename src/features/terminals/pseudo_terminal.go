@@ -182,7 +182,8 @@ func resolveCommand(command []string) (string, []string, error) {
 	if err != nil {
 		return "", nil, fmt.Errorf("%s: %w", command[0], err)
 	}
-	return program, command[1:], nil
+	program, leading := executablelookup.WithoutBatchWrapper(program)
+	return program, append(leading, command[1:]...), nil
 }
 
 func buildEnvironment(extra map[string]string) []string {

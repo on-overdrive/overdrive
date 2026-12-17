@@ -18,6 +18,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A quieter interface: section labels are in sentence case instead of
   spaced capitals, no text is heavier than semibold, spacing follows a 4px
   grid, and short hints and messages end without a period.
+## [0.23.1] - 2026-12-17
+
+### Fixed
+
+- On Windows, Claude Code installed with npm did not start: "'ExitPlanMode…' is
+  not recognized". The agents installed with npm are now started without the
+  command prompt, which read their settings as commands.
 
 ## [0.23.0] - 2026-12-16
 
@@ -1265,7 +1272,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Installers for macOS, Linux and Windows, and updates from within the
   application that never interrupt a running session.
 
-[Unreleased]: https://github.com/on-overdrive/overdrive/compare/v0.23.0...HEAD
+[Unreleased]: https://github.com/on-overdrive/overdrive/compare/v0.23.1...HEAD
+[0.23.1]: https://github.com/on-overdrive/overdrive/compare/v0.23.0...v0.23.1
 [0.23.0]: https://github.com/on-overdrive/overdrive/compare/v0.22.0...v0.23.0
 [0.22.0]: https://github.com/on-overdrive/overdrive/compare/v0.21.0...v0.22.0
 [0.21.0]: https://github.com/on-overdrive/overdrive/compare/v0.20.0...v0.21.0
