@@ -1,9 +1,9 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, input } from '@angular/core';
-import { Browser } from '@wailsio/runtime';
 import { parseInlineMarkdown, type InlineSegment } from '@shared/inline-markdown';
 import { ChatCodeBlock } from './chat-code-block';
 import { parseMarkdownBlocks, type ListItem } from './chat-markdown';
+import { openExternalUrl } from '@core/runtime/external-link';
 
 const BULLETS = ['•', '◦', '▪'];
 
@@ -195,7 +195,7 @@ export class MarkdownText {
   protected open(event: Event, segment: InlineSegment): void {
     event.preventDefault();
     if (segment.kind === 'link') {
-      void Browser.OpenURL(segment.href);
+      void openExternalUrl(segment.href);
     }
   }
 }

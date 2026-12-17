@@ -7,8 +7,8 @@ import {
   input,
   output,
 } from '@angular/core';
-import { Browser } from '@wailsio/runtime';
 import { linkTarget, markdownHtml, sectionName } from './markdown-html';
+import { openExternalUrl } from '@core/runtime/external-link';
 
 /** A Markdown file as it reads, its HTML sanitized by Angular. */
 @Component({
@@ -148,7 +148,7 @@ export class MarkdownPreview {
     event.preventDefault();
     const target = linkTarget(link.getAttribute('href') ?? '', this.filePath());
     if (target.kind === 'web') {
-      void Browser.OpenURL(target.url);
+      void openExternalUrl(target.url);
     } else if (target.kind === 'file') {
       this.fileRequested.emit(target.path);
     } else if (target.kind === 'section') {

@@ -1,9 +1,9 @@
 import { Component, computed, input, output } from '@angular/core';
-import { Browser } from '@wailsio/runtime';
 import type { Build } from '@backend/features/reviews';
 import { Icon } from '@shared/icon';
 import { IconButton } from '@shared/icon-button';
 import { buildLook } from '@shared/review-states';
+import { openExternalUrl } from '@core/runtime/external-link';
 
 const PROVIDER_NAMES: Record<string, string> = {
   github: 'GitHub checks',
@@ -80,6 +80,6 @@ export class BuildRow {
   );
 
   protected open(): void {
-    void Browser.OpenURL(this.build().url);
+    void openExternalUrl(this.build().url);
   }
 }

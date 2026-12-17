@@ -1,5 +1,4 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
-import { Browser } from '@wailsio/runtime';
 import type { Task } from '@backend/domain';
 import { AutomergeStore } from '@core/integrations/automerge-store';
 import { BabysitterStore } from '@core/integrations/babysitter-store';
@@ -13,6 +12,7 @@ import { BabysitterRow } from './babysitter-row';
 import { BuildRow } from './build-row';
 import { PullRequestForm } from './pull-request-form';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
+import { openExternalUrl } from '@core/runtime/external-link';
 
 /** Where the branch stands: its pull request, opened from here, and its builds. */
 @Component({
@@ -98,7 +98,7 @@ export class ReviewCard {
   protected openPullRequest(): void {
     const url = this.pullRequest()?.url;
     if (url) {
-      void Browser.OpenURL(url);
+      void openExternalUrl(url);
     }
   }
 

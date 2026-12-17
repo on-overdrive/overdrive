@@ -1,5 +1,4 @@
 import { Component, computed, inject } from '@angular/core';
-import { Browser } from '@wailsio/runtime';
 import type { Finding } from '@backend/features/codereview';
 import { WorktreeChangesStore } from '@core/workspace/worktree-changes-store';
 import { Icon } from '@shared/icon';
@@ -9,6 +8,7 @@ import { FindingList } from './finding-list';
 import { ReviewCommentsStore } from './review-comments-store';
 import { ReviewFilesStore } from './review-files-store';
 import { SonarIssuesStore } from './sonar-issues-store';
+import { openExternalUrl } from '@core/runtime/external-link';
 
 /** The issues Sonar found on the branch, to visit, comment on or send to the agent. */
 @Component({
@@ -125,7 +125,7 @@ export class SonarPanel {
   protected readonly canSend = computed(() => this.comments.agentTerminalId() !== '');
 
   protected open(address: string): void {
-    void Browser.OpenURL(address);
+    void openExternalUrl(address);
   }
 
   protected visit(finding: Finding): void {

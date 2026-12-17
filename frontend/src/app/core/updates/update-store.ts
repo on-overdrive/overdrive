@@ -1,11 +1,12 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { Browser, Events } from '@wailsio/runtime';
+import { Events } from '@wailsio/runtime';
 import { Service as UpdatesService, type Release, type Status } from '@backend/features/updates';
 import { ToastStore } from '@core/notifications/toast-store';
 import { inDesktopHost } from '@core/runtime/desktop-host';
 import { readFailure } from '@core/runtime/failure';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { formatVersion } from '@shared/version-label';
+import { openExternalUrl } from '@core/runtime/external-link';
 
 /** Where the update flow stands, as the dialog and the status bar show it. */
 export type UpdatePhase =
@@ -192,7 +193,7 @@ export class UpdateStore {
   openReleasePage(): void {
     const url = this.release()?.url;
     if (url) {
-      void Browser.OpenURL(url);
+      void openExternalUrl(url);
     }
   }
 

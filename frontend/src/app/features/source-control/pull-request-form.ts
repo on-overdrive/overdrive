@@ -8,7 +8,6 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { Browser } from '@wailsio/runtime';
 import type { Task } from '@backend/domain';
 import { Service as SourceControlService } from '@backend/features/sourcecontrol';
 import { Service as WorktreesService } from '@backend/features/worktrees';
@@ -23,6 +22,7 @@ import { Combobox, type ComboboxOption } from '@shared/combobox';
 import { baseBranchOf } from './base-branch';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { I18nStore } from '@shared/i18n/i18n-store';
+import { openExternalUrl } from '@core/runtime/external-link';
 
 /** Opens a pull request for the branch of a task, pushing it first if needed. */
 @Component({
@@ -115,7 +115,7 @@ export class PullRequestForm {
         'success',
         {
           label: 'View',
-          run: () => void Browser.OpenURL(pullRequest.url),
+          run: () => void openExternalUrl(pullRequest.url),
         },
       );
       this.opened.emit();
