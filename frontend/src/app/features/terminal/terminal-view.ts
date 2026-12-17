@@ -12,6 +12,7 @@ import {
 import { FontSizeStore } from '@core/theme/font-size-store';
 import { FontStore } from '@core/theme/font-store';
 import { ThemeStore } from '@core/theme/theme-store';
+import { PromptSuggestionsStore } from '@core/workspace/prompt-suggestions-store';
 import { TerminalOutputRouter } from './terminal-output-router';
 import { TerminalSession, type ShellToStart } from './terminal-session';
 
@@ -33,6 +34,7 @@ export class TerminalView {
 
   private readonly host = viewChild.required<ElementRef<HTMLElement>>('host');
   private readonly router = inject(TerminalOutputRouter);
+  private readonly suggestions = inject(PromptSuggestionsStore);
   private readonly themeStore = inject(ThemeStore);
   private readonly fontSize = inject(FontSizeStore);
   private readonly fontStore = inject(FontStore);
@@ -46,6 +48,7 @@ export class TerminalView {
         this.themeStore.terminalTheme(),
         this.fontSize.size(),
         (exitCode) => this.exited.emit(exitCode),
+        (suggestion) => this.suggestions.set(this.terminalId(), suggestion),
       );
       void this.session.attach(this.host().nativeElement, this.shell()).then(() => {
         if (this.focused()) {

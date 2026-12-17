@@ -1368,6 +1368,7 @@ export const ARABIC: Record<string, string> = {
   'At work': 'يعمل',
   'Waiting for you': 'ينتظرك',
   Finished: 'انتهى',
+  'Use the suggestion': 'استخدام الاقتراح',
   Asleep: 'نائم',
   'Something went wrong': 'حدث خطأ ما',
   'No bot yet': 'لا يوجد روبوت بعد',

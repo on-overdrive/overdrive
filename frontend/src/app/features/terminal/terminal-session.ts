@@ -9,6 +9,7 @@ import { inDesktopHost, onMacOS, onWindows } from '@core/runtime/desktop-host';
 import { droppedPathsText } from './dropped-paths';
 import { InputGate } from './input-gate';
 import { OutputSequencer } from './output-sequencer';
+import { readPromptSuggestion } from './prompt-suggestion';
 import type { TerminalOutputRouter } from './terminal-output-router';
 
 const SCROLLBACK_LINES = 10_000;
@@ -24,6 +25,8 @@ export interface ShellToStart {
   started: () => void;
 }
 const RESIZE_DEBOUNCE_MILLISECONDS = 50;
+/** How long the output rests before the prompt is read, drawn whole by then. */
+const SUGGESTION_DEBOUNCE_MILLISECONDS = 150;
 
 /**
  * Connects one xterm.js instance to one backend terminal: output, keyboard
@@ -36,6 +39,7 @@ export class TerminalSession {
   private readonly input: InputGate;
   private readonly disposers: (() => void)[] = [];
   private resizeTimer: ReturnType<typeof setTimeout> | undefined;
+  private suggestionTimer: ReturnType<typeof setTimeout> | undefined;
   /** Whether the process exists, so its size can be sent to it. */
   private processReady = false;
 
@@ -45,6 +49,7 @@ export class TerminalSession {
     theme: ITheme,
     fontSize: number,
     private readonly onExit: (exitCode: number) => void,
+    private readonly onSuggestion: (suggestion: string) => void,
   ) {
     this.terminal = new Terminal({
       allowProposedApi: true,
@@ -79,6 +84,14 @@ export class TerminalSession {
         },
       }),
     );
+    const parsed = this.terminal.onWriteParsed(() => {
+      clearTimeout(this.suggestionTimer);
+      this.suggestionTimer = setTimeout(
+        () => this.onSuggestion(readPromptSuggestion(this.terminal)),
+        SUGGESTION_DEBOUNCE_MILLISECONDS,
+      );
+    });
+    this.disposers.push(() => parsed.dispose());
     const input = this.terminal.onData(this.input.receive);
     this.disposers.push(() => input.dispose());
   }
@@ -165,6 +178,8 @@ export class TerminalSession {
 
   dispose(): void {
     clearTimeout(this.resizeTimer);
+    clearTimeout(this.suggestionTimer);
+    this.onSuggestion('');
     this.sequencer.dispose();
     this.disposers.forEach((dispose) => dispose());
     this.terminal.dispose();

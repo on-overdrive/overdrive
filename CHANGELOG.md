@@ -15,6 +15,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A dot on the Bots tab of the sidebar tells, from the projects or the
   branches, that a bot asks something, finished or failed. Its color tells
   which, and it goes once you look at the bot.
+- The chat shows the next message Claude Code suggests once it answered, faint
+  in the empty field as in its terminal. Tab, or a click on the key, writes it
+  there, to change or send.
 
 ### Changed
 

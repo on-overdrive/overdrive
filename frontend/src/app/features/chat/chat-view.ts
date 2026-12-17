@@ -35,6 +35,7 @@ import { ChatRequest } from './chat-request';
 import { ChatSubagents } from './chat-subagents';
 import { ChatBackgroundShells } from './chat-background-shells';
 import { BackgroundShellsStore } from '@core/workspace/background-shells-store';
+import { PromptSuggestionsStore } from '@core/workspace/prompt-suggestions-store';
 import { CompactionStore, isCompactCommand } from './compaction-store';
 import { SEND_NOW_PROVIDER } from './send-now-shortcut';
 import { subagentEntries } from './subagent-entries';
@@ -58,6 +59,9 @@ const EXPECTED_WORK_MILLISECONDS = 10_000;
 
 /** The agent whose /resume and /rewind the chat shows as pickers rather than in its terminal. */
 const PICKER_PROVIDER = 'claude-code';
+
+/** The agent whose suggestions are read in its terminal. */
+const SUGGESTION_PROVIDER = 'claude-code';
 
 /** A choice the chat waits on, with what to do once made. */
 interface Picker {
@@ -207,6 +211,7 @@ function compactionEnded(previous: readonly Message[], messages: readonly Messag
       [disabled]="!running() && !resume()"
       [held]="resuming()"
       [hurriable]="hurriable()"
+      [promptSuggestion]="promptSuggestion()"
       [queueEditable]="queueEditable()"
       [placeholder]="
         running() || resume()
@@ -371,6 +376,7 @@ export class ChatView {
     () => this.running() && this.subagents().some((entry) => entry.running),
   );
   private readonly toasts = inject(ToastStore);
+  private readonly promptSuggestions = inject(PromptSuggestionsStore);
   private readonly compactions = inject(CompactionStore);
   private readonly backgroundShells = inject(BackgroundShellsStore);
   /** The commands the agent left running in the background. */
@@ -416,6 +422,18 @@ export class ChatView {
   /** Whether the agent works and can take a message before its turn ends. */
   protected readonly hurriable = computed(
     () => this.working() && this.provider() === SEND_NOW_PROVIDER,
+  );
+  /** The next message the agent suggests in its terminal, once its turn ended. */
+  protected readonly promptSuggestion = computed(() =>
+    this.running() &&
+    this.provider() === SUGGESTION_PROVIDER &&
+    this.messages().length > 0 &&
+    this.pending().length === 0 &&
+    !this.working() &&
+    !this.expectingWork() &&
+    !this.waitingInTerminal()
+      ? this.promptSuggestions.ofTerminal(this.terminalId())
+      : '',
   );
   protected readonly waiting = computed(
     () => this.running() && this.status() === TaskStatus.TaskStatusWaitingForInput,

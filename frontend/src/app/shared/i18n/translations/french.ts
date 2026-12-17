@@ -1519,6 +1519,7 @@ export const FRENCH: Record<string, string> = {
   'At work': 'Au travail',
   'Waiting for you': 'Vous attend',
   Finished: 'Terminé',
+  'Use the suggestion': 'Utiliser la suggestion',
   Asleep: 'Endormi',
   'Something went wrong': "Quelque chose s'est mal passé",
   'No bot yet': "Aucun bot pour l'instant",

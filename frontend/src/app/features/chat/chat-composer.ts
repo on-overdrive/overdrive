@@ -138,8 +138,9 @@ const PARENT_FOLDER = '../';
           #field
           rows="2"
           [attr.aria-label]="'Message the agent' | t"
-          [placeholder]="placeholder() | t"
+          [placeholder]="promptSuggestion() || (placeholder() | t)"
           [value]="text()"
+          [class.suggested]="promptSuggestion()"
           [disabled]="disabled()"
           (input)="change()"
           (keydown)="keydown($event)"
@@ -147,6 +148,17 @@ const PARENT_FOLDER = '../';
           (paste)="pasteImage($event)"
           (blur)="closeSuggestions()"
         ></textarea>
+        @if (promptSuggestion() && text() === '' && !disabled()) {
+          <button
+            type="button"
+            class="take-suggestion"
+            [attr.title]="'Use the suggestion' | t"
+            [attr.aria-label]="'Use the suggestion' | t"
+            (click)="takeSuggestion()"
+          >
+            <kbd>Tab</kbd>
+          </button>
+        }
       </div>
       <div class="toolbar" (click)="$event.stopPropagation()">
         <button
@@ -354,6 +366,19 @@ const PARENT_FOLDER = '../';
       line-height: 1.5;
       resize: none;
     }
+    /* Leaves room for the key that takes the suggestion. */
+    textarea.suggested:placeholder-shown {
+      padding-right: 48px;
+    }
+    .take-suggestion {
+      position: absolute;
+      top: 0;
+      right: 0;
+      padding: 0;
+      border: none;
+      background: none;
+      cursor: pointer;
+    }
     textarea::placeholder {
       color: var(--color-text-subtle);
     }
@@ -455,6 +480,8 @@ export class ChatComposer {
   readonly queueEditable = input(false);
   /** The up arrow in an empty field asks for the queued messages, to edit them. */
   readonly queueEdited = output();
+  /** The next message the agent suggests, which Tab writes in the empty field. */
+  readonly promptSuggestion = input('');
   readonly sent = output<string>();
   /** A message to take now, with those that wait; empty for those alone. */
   readonly sentNow = output<string>();
@@ -677,6 +704,11 @@ export class ChatComposer {
           return;
       }
     }
+    if (event.key === 'Tab' && !event.shiftKey && this.promptSuggestion() && field.value === '') {
+      event.preventDefault();
+      this.takeSuggestion();
+      return;
+    }
     if (
       event.key === 'ArrowUp' &&
       this.queueEditable() &&
@@ -702,6 +734,11 @@ export class ChatComposer {
       // The cursor moves after the key: complete where it lands.
       setTimeout(() => this.complete());
     }
+  }
+
+  /** Writes the suggested message in the field, to change or send. */
+  protected takeSuggestion(): void {
+    this.restore(this.promptSuggestion());
   }
 
   /** Opens, updates or closes the completions for the text before the cursor. */

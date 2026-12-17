@@ -1341,6 +1341,7 @@ export const CHINESE: Record<string, string> = {
   'At work': '工作中',
   'Waiting for you': '等待你',
   Finished: '已完成',
+  'Use the suggestion': '使用建议',
   Asleep: '睡眠中',
   'Something went wrong': '出了点问题',
   'No bot yet': '还没有机器人',
