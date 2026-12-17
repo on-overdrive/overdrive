@@ -103,7 +103,7 @@ export class UsagePopover {
   protected readonly forecast = computed(() => {
     const projection = this.report()?.projection;
     if (!projection) {
-      return { warning: false, text: this.i18n.t('Not enough history yet to tell a pace.') };
+      return { warning: false, text: this.i18n.t('Not enough history yet to tell a pace') };
     }
     if (projection.limitAt) {
       return {

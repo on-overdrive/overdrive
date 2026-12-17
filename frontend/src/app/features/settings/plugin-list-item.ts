@@ -67,7 +67,7 @@ export type PermissionAccesses = Record<string, Access>;
         <span>{{
           (plugin().runsCode
             ? 'This plugin runs code. Review what it may do: nothing runs before you approve.'
-            : 'Review what this plugin may do: nothing applies before you approve.'
+            : 'Review what this plugin may do: nothing applies before you approve'
           ) | t
         }}</span>
         <button type="button" class="button small primary" [disabled]="busy()" (click)="approve()">

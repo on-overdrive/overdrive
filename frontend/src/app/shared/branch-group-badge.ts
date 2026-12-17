@@ -23,7 +23,7 @@ import { I18nStore } from './i18n/i18n-store';
       align-items: center;
       gap: 2px;
       height: 16px;
-      padding: 0 5px;
+      padding: 0 4px;
       border-radius: 8px;
       background: color-mix(in srgb, var(--group-color) 20%, transparent);
       color: var(--group-color);

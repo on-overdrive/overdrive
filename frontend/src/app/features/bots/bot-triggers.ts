@@ -46,11 +46,11 @@ interface Trigger {
         </div>
       </div>
     } @empty {
-      <p class="hint">{{ 'Nothing wakes the bot on its own yet.' | t }}</p>
+      <p class="hint">{{ 'Nothing wakes the bot on its own yet' | t }}</p>
     }
     <p class="hint">
       {{
-        'Ask the bot in a conversation to plan a task or to react when Overdrive opens or the computer wakes.'
+        'Ask the bot in a conversation to plan a task or to react when Overdrive opens or the computer wakes'
           | t
       }}
     </p>

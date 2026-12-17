@@ -24,7 +24,7 @@ const DEFAULT_INTERPRETERS = ['zsh', 'bash', 'pwsh', 'windows-powershell'];
       <label class="row">
         <span class="row-text">
           <span class="row-label">{{ 'Open the scripts panel when a script starts' | t }}</span>
-          <span class="row-hint">{{ 'Applies to the scripts that run on their own.' | t }}</span>
+          <span class="row-hint">{{ 'Applies to the scripts that run on their own' | t }}</span>
         </span>
         <input
           type="checkbox"
@@ -39,7 +39,7 @@ const DEFAULT_INTERPRETERS = ['zsh', 'bash', 'pwsh', 'windows-powershell'];
         <app-empty-state
           icon="terminal"
           title="No script yet"
-          description="Save the commands you run often, such as starting a project, and run them in one keystroke."
+          description="Save the commands you run often, such as starting a project, and run them in one keystroke"
         >
           <button type="button" class="button primary small" (click)="create()">
             <app-icon name="plus" [size]="12" />{{ 'New script' | t }}

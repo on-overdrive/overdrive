@@ -27,6 +27,6 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
 export class StaleWorktreeBadge {
   private readonly i18n = inject(I18nStore);
   protected readonly hint = computed(() =>
-    this.i18n.t('Merged more than a day ago: this worktree can be deleted.'),
+    this.i18n.t('Merged more than a day ago: this worktree can be deleted'),
   );
 }

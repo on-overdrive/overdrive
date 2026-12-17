@@ -38,7 +38,7 @@ const SAVE_DELAY_MILLISECONDS = 600;
     </header>
     @if (missingInterpreter()) {
       <p class="warning">
-        {{ '{name} is not installed on this computer.' | t: { name: interpreterName() } }}
+        {{ '{name} is not installed on this computer' | t: { name: interpreterName() } }}
       </p>
     }
     <app-code-editor

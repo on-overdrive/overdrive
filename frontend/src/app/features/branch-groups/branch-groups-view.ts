@@ -37,10 +37,8 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
       display: block;
       margin: var(--space-4) var(--space-6) var(--space-3);
       color: var(--color-text-subtle);
-      font-size: var(--text-xs);
-      font-weight: 600;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
+      font-size: var(--text-sm);
+      font-weight: 500;
     }
   `,
 })

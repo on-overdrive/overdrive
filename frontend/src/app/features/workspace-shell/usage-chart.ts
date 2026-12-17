@@ -106,14 +106,14 @@ export class UsageChart {
     const projection = this.projection();
     const used = Math.round(this.usedPercentage());
     if (!projection) {
-      return this.i18n.t('{used}% of the limit used.', { used });
+      return this.i18n.t('{used}% of the limit used', { used });
     }
     return projection.limitAt
-      ? this.i18n.t('{used}% of the limit used, on pace to reach it at {time}.', {
+      ? this.i18n.t('{used}% of the limit used, on pace to reach it at {time}', {
           used,
           time: this.formatTime(projection.limitAt),
         })
-      : this.i18n.t('{used}% of the limit used, on pace for {percentage}% at the reset.', {
+      : this.i18n.t('{used}% of the limit used, on pace for {percentage}% at the reset', {
           used,
           percentage: Math.round(projection.percentageAtReset),
         });

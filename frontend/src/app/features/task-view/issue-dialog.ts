@@ -78,10 +78,8 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
     h4 {
       margin: 0 0 var(--space-3);
       color: var(--color-text-muted);
-      font-size: var(--text-xs);
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
+      font-size: var(--text-sm);
+      font-weight: 500;
     }
     p {
       margin: 0;

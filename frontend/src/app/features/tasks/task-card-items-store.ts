@@ -8,47 +8,47 @@ export const TASK_CARD_ITEMS = [
   {
     identifier: 'branch',
     label: 'Branch or project folder',
-    hint: 'Under the title of the task.',
+    hint: 'Under the title of the task',
   },
   {
     identifier: 'agent',
     label: 'Agent name',
-    hint: 'The agent of the task, such as Claude Code.',
+    hint: 'The agent of the task, such as Claude Code',
   },
   {
     identifier: 'review',
     label: 'Pull request and builds',
-    hint: 'The number of the pull request and how its checks go.',
+    hint: 'The number of the pull request and how its checks go',
   },
   {
     identifier: 'linkedProjects',
     label: 'Linked projects',
-    hint: 'When other projects work on the same branch.',
+    hint: 'When other projects work on the same branch',
   },
   {
     identifier: 'promptCache',
     label: 'Prompt cache',
-    hint: 'The minutes left to write to Claude Code before its cache expires.',
+    hint: 'The minutes left to write to Claude Code before its cache expires',
   },
   {
     identifier: 'projectRun',
     label: 'Running project',
-    hint: 'While the project runs in the workspace of the task.',
+    hint: 'While the project runs in the workspace of the task',
   },
   {
     identifier: 'subagents',
     label: 'Subagents',
-    hint: 'How many subagents are at work.',
+    hint: 'How many subagents are at work',
   },
   {
     identifier: 'backgroundShells',
     label: 'Background shells',
-    hint: 'How many commands the agents run in the background.',
+    hint: 'How many commands the agents run in the background',
   },
   {
     identifier: 'status',
     label: 'Agent status',
-    hint: 'Working, waiting for you, finished, failed or idle.',
+    hint: 'Working, waiting for you, finished, failed or idle',
   },
   {
     identifier: 'everyAgent',

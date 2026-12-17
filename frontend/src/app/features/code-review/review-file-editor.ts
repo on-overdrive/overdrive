@@ -25,7 +25,7 @@ import { ReviewViewedStore } from './review-viewed-store';
       <app-empty-state
         icon="diff"
         title="Pick a file to review"
-        description="The base is on the left, the worktree on the right: edit it, or click a line number to comment."
+        description="The base is on the left, the worktree on the right: edit it, or click a line number to comment"
       />
     }
   `,

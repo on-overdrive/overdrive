@@ -27,25 +27,25 @@ const KIND_GROUPS: { title: string; kinds: Kind[] }[] = [
       {
         key: 'question',
         label: 'Questions',
-        hint: 'An agent waits for your answer.',
+        hint: 'An agent waits for your answer',
         sound: 'question',
       },
       {
         key: 'finished',
         label: 'Finished turns',
-        hint: 'An agent finished its turn.',
+        hint: 'An agent finished its turn',
         sound: 'finished',
       },
       {
         key: 'failure',
         label: 'Agent failures',
-        hint: 'An agent stopped with an error.',
+        hint: 'An agent stopped with an error',
         sound: 'failure',
       },
       {
         key: 'ssh',
         label: 'SSH requests',
-        hint: 'An agent asks to use an SSH connection.',
+        hint: 'An agent asks to use an SSH connection',
         sound: 'ssh',
       },
     ],
@@ -56,7 +56,7 @@ const KIND_GROUPS: { title: string; kinds: Kind[] }[] = [
       {
         key: 'build',
         label: 'Builds',
-        hint: 'A build of a branch ended.',
+        hint: 'A build of a branch ended',
         outcomes: [
           { sound: 'buildPassed', label: 'A passing build' },
           { sound: 'buildFailed', label: 'A failing build' },
@@ -65,19 +65,19 @@ const KIND_GROUPS: { title: string; kinds: Kind[] }[] = [
       {
         key: 'pullRequest',
         label: 'Pull requests',
-        hint: 'A pull request of the board changed.',
+        hint: 'A pull request of the board changed',
         sound: 'pullRequest',
       },
       {
         key: 'merged',
         label: 'Automatic merges',
-        hint: 'A pull request was merged for you.',
+        hint: 'A pull request was merged for you',
         sound: 'merged',
       },
       {
         key: 'script',
         label: 'Failed scripts',
-        hint: 'A script exited with an error.',
+        hint: 'A script exited with an error',
         sound: 'script',
       },
     ],

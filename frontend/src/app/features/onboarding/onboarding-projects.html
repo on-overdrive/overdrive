@@ -10,7 +10,7 @@
     {{ 'Looking for your projects…' | t }}
   </p>
 } @else if (store.candidates().length === 0) {
-  <p class="state">{{ 'No folder where an agent ran was found.' | t }}</p>
+  <p class="state">{{ 'No folder where an agent ran was found' | t }}</p>
 } @else {
   <ul class="candidates">
     @for (candidate of store.candidates(); track candidate.path) {
@@ -61,7 +61,7 @@
     <span class="text">
       <span class="name">{{ 'Import their sessions' | t }}</span>
       <span class="hint">{{
-        'They show in the history of each project, ready to resume.' | t
+        'They show in the history of each project, ready to resume' | t
       }}</span>
     </span>
   </label>

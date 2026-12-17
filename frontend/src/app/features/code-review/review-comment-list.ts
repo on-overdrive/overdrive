@@ -26,7 +26,7 @@ import type { ReviewComment } from './review-message';
           />
         </article>
       } @empty {
-        <p class="note">{{ 'Click a line number in the editor to comment on it.' | t }}</p>
+        <p class="note">{{ 'Click a line number in the editor to comment on it' | t }}</p>
       }
     </div>
   `,

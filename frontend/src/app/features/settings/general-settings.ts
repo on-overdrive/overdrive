@@ -48,7 +48,7 @@ const FETCH_INTERVALS: SegmentOption<string>[] = [
         <span class="row-text">
           <span class="row-label">{{ 'Resume agents on launch' | t }}</span>
           <span class="row-hint">{{
-            'Agents running at quit pick up their last session.' | t
+            'Agents running at quit pick up their last session' | t
           }}</span>
         </span>
         <input
@@ -62,7 +62,7 @@ const FETCH_INTERVALS: SegmentOption<string>[] = [
         <span class="row-text">
           <span class="row-label">{{ 'Jump back in' | t }}</span>
           <span class="row-hint">{{
-            'After six hours away, offers the latest tasks to resume.' | t
+            'After six hours away, offers the latest tasks to resume' | t
           }}</span>
         </span>
         <input
@@ -76,7 +76,7 @@ const FETCH_INTERVALS: SegmentOption<string>[] = [
         <span class="row-text">
           <span class="row-label">{{ 'Linked tasks across projects' | t }}</span>
           <span class="row-hint">{{
-            'Agents can start a task in another project, on the same branch, when a change needs it.'
+            'Agents can start a task in another project, on the same branch, when a change needs it'
               | t
           }}</span>
         </span>
@@ -110,7 +110,7 @@ const FETCH_INTERVALS: SegmentOption<string>[] = [
             >{{ 'Bots' | t }} <span class="experimental">{{ 'Experimental' | t }}</span></span
           >
           <span class="row-hint">{{
-            'Agents with a personality and a memory, that you talk to, that plan tasks and react when Overdrive opens or the computer wakes.'
+            'Agents with a personality and a memory, that you talk to, that plan tasks and react when Overdrive opens or the computer wakes'
               | t
           }}</span>
         </span>
@@ -125,7 +125,7 @@ const FETCH_INTERVALS: SegmentOption<string>[] = [
         <span class="row-text">
           <span class="row-label">{{ 'Color the usage bars by pace' | t }}</span>
           <span class="row-hint">{{
-            'Green while the Claude limits hold at this pace, orange when they get close, red when they would be reached before the reset.'
+            'Green while the Claude limits hold at this pace, orange when they get close, red when they would be reached before the reset'
               | t
           }}</span>
         </span>
@@ -139,7 +139,7 @@ const FETCH_INTERVALS: SegmentOption<string>[] = [
       <div class="row">
         <span class="row-text">
           <span class="row-label">{{ 'Fetch the remotes' | t }}</span>
-          <span class="row-hint">{{ 'Shows what each branch can pull.' | t }}</span>
+          <span class="row-hint">{{ 'Shows what each branch can pull' | t }}</span>
         </span>
         <app-segmented-control
           [options]="fetchIntervals"
@@ -150,7 +150,7 @@ const FETCH_INTERVALS: SegmentOption<string>[] = [
       <div class="row">
         <span class="row-text">
           <span class="row-label">{{ 'Language' | t }}</span>
-          <span class="row-hint">{{ 'Auto follows the language of the computer.' | t }}</span>
+          <span class="row-hint">{{ 'Auto follows the language of the computer' | t }}</span>
         </span>
         <app-segmented-control
           [options]="languages"

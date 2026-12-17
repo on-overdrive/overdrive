@@ -12,12 +12,12 @@ import { TourStore } from './tour-store';
     <app-dialog-frame [title]="'Take a quick tour?'" [width]="440" (closed)="tour.close()">
       <p>
         {{
-          'Five short steps show the basics: add a project, create a worktree, run the application, review the code and follow the pull requests.'
+          'Five short steps show the basics: add a project, create a worktree, run the application, review the code and follow the pull requests'
             | t
         }}
       </p>
       <p class="later">
-        {{ 'You can start it at any time from the command palette.' | t }}
+        {{ 'You can start it at any time from the command palette' | t }}
       </p>
       <ng-container dialog-footer>
         <button type="button" class="button" (click)="tour.close()">{{ 'Not now' | t }}</button>

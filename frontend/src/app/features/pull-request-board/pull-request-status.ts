@@ -77,7 +77,7 @@ import { DECISION_LOOKS } from './review-looks';
     .badge {
       display: inline-flex;
       align-items: center;
-      gap: 3px;
+      gap: 4px;
       padding: 1px 6px;
       border-radius: var(--radius-sm);
       background: color-mix(in srgb, var(--badge-color) 14%, transparent);

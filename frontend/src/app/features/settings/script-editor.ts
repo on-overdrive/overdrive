@@ -58,7 +58,7 @@ const SCOPE_OPTIONS: SegmentOption<Scope>[] = [
         <span class="section-label">{{ 'Script code' | t }}</span>
         @if (missingInterpreter()) {
           <span class="warning">
-            {{ '{name} is not installed on this computer.' | t: { name: interpreterName() } }}
+            {{ '{name} is not installed on this computer' | t: { name: interpreterName() } }}
           </span>
         }
         <button
@@ -105,7 +105,7 @@ const SCOPE_OPTIONS: SegmentOption<Scope>[] = [
         <div class="row">
           <span class="row-text">
             <span class="row-label">{{ 'Folder the script runs in' | t }}</span>
-            <span class="row-hint">{{ 'Empty runs it in the default folder.' | t }}</span>
+            <span class="row-hint">{{ 'Empty runs it in the default folder' | t }}</span>
           </span>
           <div class="folder">
             <input
@@ -122,7 +122,7 @@ const SCOPE_OPTIONS: SegmentOption<Scope>[] = [
         <label class="row">
           <span class="row-text">
             <span class="row-label">{{ 'Show its terminal while it runs' | t }}</span>
-            <span class="row-hint">{{ 'Otherwise it runs out of sight.' | t }}</span>
+            <span class="row-hint">{{ 'Otherwise it runs out of sight' | t }}</span>
           </span>
           <input
             type="checkbox"
@@ -247,8 +247,8 @@ export class ScriptEditor {
   );
   protected readonly scopeHint = computed(() =>
     this.scope() === Scope.ScopeGlobal
-      ? 'Runs in the scripts panel, seen from every workspace.'
-      : 'Opens a tab in the workspace on screen.',
+      ? 'Runs in the scripts panel, seen from every workspace'
+      : 'Opens a tab in the workspace on screen',
   );
   private readonly interpreter = computed(() =>
     this.store.interpreter(this.draft()?.interpreter ?? ''),

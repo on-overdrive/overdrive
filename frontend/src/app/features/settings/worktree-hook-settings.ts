@@ -29,7 +29,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
   template: `
     <p class="muted">
       {{
-        'They run in a Setup tab of the new worktree, before the agent starts, and stop at the first error.'
+        'They run in a Setup tab of the new worktree, before the agent starts, and stop at the first error'
           | t
       }}
       <span class="monospace">$OVERDRIVE_REPOSITORY_PATH</span>,

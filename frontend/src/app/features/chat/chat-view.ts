@@ -117,7 +117,7 @@ function compactionEnded(previous: readonly Message[], messages: readonly Messag
   template: `
     <div class="messages" #list (scroll)="trackScroll()">
       @if (truncated()) {
-        <p class="note">{{ 'Older messages are in the terminal.' | t }}</p>
+        <p class="note">{{ 'Older messages are in the terminal' | t }}</p>
       }
       @for (message of shownMessages(); track message.id + $index) {
         <app-chat-message
@@ -132,7 +132,7 @@ function compactionEnded(previous: readonly Message[], messages: readonly Messag
         />
       } @empty {
         <p class="note empty">
-          {{ (loaded() ? 'Write to the agent below to start.' : 'Reading the conversation…') | t }}
+          {{ (loaded() ? 'Write to the agent below to start' : 'Reading the conversation…') | t }}
         </p>
       }
       @if (failure()) {
@@ -177,7 +177,7 @@ function compactionEnded(previous: readonly Message[], messages: readonly Messag
     } @else if (waitingInTerminal()) {
       <div class="waiting">
         <app-icon name="question" [size]="14" />
-        <span>{{ 'The agent is asking you something in its terminal.' | t }}</span>
+        <span>{{ 'The agent is asking you something in its terminal' | t }}</span>
         <button type="button" class="button small primary" (click)="terminalRequested.emit()">
           {{ 'Answer in the terminal' | t }}
         </button>
@@ -615,7 +615,7 @@ export class ChatView {
       const language = this.i18n.language();
       this.picker.set({
         title: 'Resume a conversation',
-        emptyText: 'No other conversation to resume.',
+        emptyText: 'No other conversation to resume',
         options: conversations.map((conversation) => ({
           label: conversation.firstMessage || this.i18n.t('No message'),
           detail: timeSince(conversation.updatedAt, language),
@@ -649,7 +649,7 @@ export class ChatView {
     const language = this.i18n.language();
     this.picker.set({
       title: 'Go back to before a message',
-      emptyText: 'No message to go back to.',
+      emptyText: 'No message to go back to',
       options: sent.map((message) => ({
         label: textOf(message),
         detail: message.time ? timeSince(message.time, language) : undefined,
@@ -666,7 +666,7 @@ export class ChatView {
         { label: this.i18n.t('The conversation') },
         {
           label: this.i18n.t('The code and the conversation'),
-          detail: this.i18n.t('The files the agent changed since go back too.'),
+          detail: this.i18n.t('The files the agent changed since go back too'),
         },
       ],
       choose: (index) => void this.rewind(messagesBack, index === 1, message),

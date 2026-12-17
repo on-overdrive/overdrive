@@ -75,17 +75,17 @@ export class UpdateDialog {
   });
   protected readonly details = computed(() => {
     const release = this.updates.release();
-    const parts = [this.i18n.t('You are running {version}.', { version: this.currentLabel() })];
+    const parts = [this.i18n.t('You are running {version}', { version: this.currentLabel() })];
     if (release?.publishedAt) {
       const date = new Date(release.publishedAt).toLocaleDateString(this.i18n.language(), {
         dateStyle: 'medium',
       });
-      parts.push(this.i18n.t('Released {date}.', { date }));
+      parts.push(this.i18n.t('Released {date}', { date }));
     }
     if (release && release.size > 0 && !this.updates.installBlocker()) {
-      parts.push(this.i18n.t('{size} to download.', { size: formatBytes(release.size) }));
+      parts.push(this.i18n.t('{size} to download', { size: formatBytes(release.size) }));
     }
-    return parts.join(' ');
+    return parts.join(' · ');
   });
   protected readonly percent = computed(() => {
     const progress = this.updates.progress();

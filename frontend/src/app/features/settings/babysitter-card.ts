@@ -18,7 +18,7 @@ const INTERVAL_CHOICES = [1, 3, 5, 10, 15, 30, 60];
         <span class="row-text">
           <span class="row-label">{{ 'Babysat pull requests' | t }}</span>
           <span class="row-hint">{{
-            'Turned on from the review card of a task: Overdrive rebases the branch and has its agent fix conflicts, failing checks and review feedback.'
+            'Turned on from the review card of a task: Overdrive rebases the branch and has its agent fix conflicts, failing checks and review feedback'
               | t
           }}</span>
         </span>

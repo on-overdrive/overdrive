@@ -21,7 +21,7 @@ import { JumpBackInStore } from './jump-back-in-store';
   template: `
     @if (recent().length > 0) {
       <app-dialog-frame title="Jump back in" (closed)="store.close()">
-        <p class="hint">{{ 'Pick up where you left off.' | t }}</p>
+        <p class="hint">{{ 'Pick up where you left off' | t }}</p>
         <ul>
           @for (task of recent(); track task.id) {
             @if (projects.find(task.projectId); as project) {

@@ -59,7 +59,7 @@ import { SchedulesStore } from './schedules-store';
         <app-empty-state
           icon="clock"
           title="No scheduled task"
-          description="Have an agent start on its own, once or on a regular basis."
+          description="Have an agent start on its own, once or on a regular basis"
         />
       }
     }
@@ -146,7 +146,7 @@ export class ScheduleSettings {
   protected async remove(schedule: Schedule): Promise<void> {
     const confirmed = await this.confirmations.ask({
       title: 'Delete this scheduled task?',
-      message: 'The tasks it already created stay.',
+      message: 'The tasks it already created stay',
       confirmLabel: 'Delete',
       tone: 'danger',
     });
@@ -165,7 +165,7 @@ export class ScheduleSettings {
 
   protected open(taskId: string): void {
     if (!this.tasks.tasks().some((task) => task.id === taskId)) {
-      this.toasts.show('This task was deleted.');
+      this.toasts.show('This task was deleted');
       return;
     }
     this.panels.closeBoard();

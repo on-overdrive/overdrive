@@ -42,3 +42,24 @@ export function matchesShortcut(event: KeyboardEvent, shortcut: string): boolean
     event.altKey === parts.includes('Alt')
   );
 }
+
+const MODIFIER_KEYS = new Set(['Control', 'Shift', 'Alt', 'Meta']);
+
+/**
+ * Writes the shortcut a keyboard event presses, or nothing while only
+ * modifiers are down. A plus cannot be told from the separator: it is refused.
+ */
+export function shortcutOf(event: KeyboardEvent): string | undefined {
+  if (MODIFIER_KEYS.has(event.key) || event.key === '+') {
+    return undefined;
+  }
+  const macOS = onMacOS();
+  const modifiers = [
+    (macOS ? event.metaKey : event.ctrlKey) && 'Mod',
+    macOS && event.ctrlKey && 'Control',
+    event.altKey && 'Alt',
+    event.shiftKey && 'Shift',
+  ].filter((modifier): modifier is string => modifier !== false);
+  const key = event.key.length === 1 ? event.key.toUpperCase() : event.key;
+  return [...modifiers, key].join('+');
+}

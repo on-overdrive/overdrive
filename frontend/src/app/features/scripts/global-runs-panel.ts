@@ -120,10 +120,8 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
       align-items: center;
       gap: var(--space-2);
       color: var(--color-text-subtle);
-      font-size: var(--text-xs);
-      font-weight: 600;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
+      font-size: var(--text-sm);
+      font-weight: 500;
     }
     .runs {
       display: flex;

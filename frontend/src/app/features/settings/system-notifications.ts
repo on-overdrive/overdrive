@@ -15,7 +15,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
           <span class="row-text">
             <span class="row-label">{{ 'System permission' | t }}</span>
             @if (state.allowed) {
-              <span class="row-hint">{{ 'The system lets notifications through.' | t }}</span>
+              <span class="row-hint">{{ 'The system lets notifications through' | t }}</span>
             } @else {
               <span class="row-hint blocked" role="alert">
                 {{

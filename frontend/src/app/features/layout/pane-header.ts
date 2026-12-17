@@ -46,7 +46,7 @@ const ROLE_LABELS: Record<string, string> = {
         [lifetimeMinutes]="cache.lifetimeMinutes"
         [now]="now()"
         [title]="
-          'Warm prompt cache of this agent ({lifetime} min): its next request reads the conversation from the cache.'
+          'Warm prompt cache of this agent ({lifetime} min): its next request reads the conversation from the cache'
             | t: { lifetime: cache.lifetimeMinutes }
         "
       />
@@ -119,9 +119,7 @@ const ROLE_LABELS: Record<string, string> = {
       color: var(--color-text-strong);
     }
     .label {
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
+      font-weight: 500;
     }
     .detail {
       color: var(--color-text-subtle);

@@ -40,7 +40,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
         <span class="row-text">
           <span class="row-label">{{ 'First instruction' | t }}</span>
           <span class="row-hint">{{
-            'What the agent is told when the review starts right away.' | t
+            'What the agent is told when the review starts right away' | t
           }}</span>
         </span>
         <textarea

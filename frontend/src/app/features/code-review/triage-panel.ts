@@ -21,7 +21,7 @@ import { ReviewTriageStore } from './review-triage-store';
         </span>
         @if (triage.pending()) {
           <h3>{{ '{agent} reads the changes…' | t: { agent: triage.agentName() } }}</h3>
-          <p>{{ 'This takes a minute or two.' | t }}</p>
+          <p>{{ 'This takes a minute or two' | t }}</p>
           <button type="button" class="button ghost small" (click)="triage.cancel()">
             {{ 'Cancel' | t }}
           </button>
@@ -29,7 +29,7 @@ import { ReviewTriageStore } from './review-triage-store';
           <h3>{{ 'Where to look first' | t }}</h3>
           <p>
             {{
-              '{agent} sorts the files, sums the changes up and flags the risky lines.'
+              '{agent} sorts the files, sums the changes up and flags the risky lines'
                 | t: { agent: triage.agentName() }
             }}
           </p>
@@ -43,7 +43,7 @@ import { ReviewTriageStore } from './review-triage-store';
             {{ 'Analyse the changes' | t }}
           </button>
           @if (changes.againstBase().length === 0) {
-            <p class="hint">{{ 'No changes to analyse yet.' | t }}</p>
+            <p class="hint">{{ 'No changes to analyse yet' | t }}</p>
           }
         }
       </div>
@@ -84,8 +84,8 @@ import { ReviewTriageStore } from './review-triage-store';
           <span>
             {{
               (triage.changedPaths().size === 1
-                ? '1 file changed since this analysis: its findings may be outdated.'
-                : '{count} files changed since this analysis: their findings may be outdated.'
+                ? '1 file changed since this analysis: its findings may be outdated'
+                : '{count} files changed since this analysis: their findings may be outdated'
               ) | t: { count: triage.changedPaths().size }
             }}
           </span>

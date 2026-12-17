@@ -101,19 +101,19 @@ const ESTIMATED_CONTEXT_LINES = 10;
         <app-empty-state
           icon="check"
           title="Marked as viewed"
-          description="Its changes fold away until they change again."
+          description="Its changes fold away until they change again"
         />
       } @else {
         <app-empty-state
           icon="chevronRight"
           title="Collapsed"
-          description="Expand the file to see its changes."
+          description="Expand the file to see its changes"
         />
       }
     } @else {
       @if (file()?.changedOnDisk) {
         <p class="warning">
-          {{ 'The file changed on disk while you edited it.' | t }}
+          {{ 'The file changed on disk while you edited it' | t }}
           <button type="button" class="link" (click)="files.discard(path())">
             {{ 'Load the version on disk' | t }}
           </button>

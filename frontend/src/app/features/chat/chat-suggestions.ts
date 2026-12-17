@@ -65,8 +65,7 @@ export interface Suggestion {
       font-size: var(--text-xs);
     }
     .title {
-      font-weight: 600;
-      text-transform: uppercase;
+      font-weight: 500;
     }
     .item {
       display: flex;

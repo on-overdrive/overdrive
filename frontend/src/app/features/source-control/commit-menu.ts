@@ -139,7 +139,7 @@ export class CommitMenu {
   private async deleteTag(worktreePath: string, name: string, changed: () => void): Promise<void> {
     const confirmed = await this.confirmations.ask({
       title: this.i18n.t('Delete tag {name}?', { name }),
-      message: 'The tag is removed from this repository; a pushed tag stays on the remote.',
+      message: 'The tag is removed from this repository; a pushed tag stays on the remote',
       confirmLabel: 'Delete',
       tone: 'danger',
     });
@@ -159,7 +159,7 @@ export class CommitMenu {
   ): Promise<void> {
     const confirmed = await this.confirmations.ask({
       title: this.i18n.t('Revert {commit}?', { commit: short }),
-      message: 'A new commit undoes its changes on the branch of the worktree.',
+      message: 'A new commit undoes its changes on the branch of the worktree',
       confirmLabel: 'Revert',
       tone: 'primary',
     });

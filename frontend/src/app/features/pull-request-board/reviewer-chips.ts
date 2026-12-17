@@ -34,7 +34,7 @@ import { REVIEWER_LOOKS } from './review-looks';
     .chip {
       display: inline-flex;
       align-items: center;
-      gap: 3px;
+      gap: 4px;
       padding: 1px 6px;
       border: 1px solid color-mix(in srgb, var(--chip-color) 35%, transparent);
       border-radius: 999px;

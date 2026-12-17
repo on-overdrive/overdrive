@@ -24,10 +24,10 @@ const KIND_ICONS: Record<string, IconName> = {
 
 /** The text of the notifications of an agent, which the backend writes in English. */
 const AGENT_MESSAGES: Record<string, string> = {
-  question: 'The agent is waiting for you.',
-  finished: 'The agent finished its turn.',
-  failure: 'The agent stopped with an error.',
-  merged: 'The pull request was merged automatically.',
+  question: 'The agent is waiting for you',
+  finished: 'The agent finished its turn',
+  failure: 'The agent stopped with an error',
+  merged: 'The pull request was merged automatically',
 };
 
 /** The history of the notifications, above the bell of the status bar. */
@@ -78,7 +78,7 @@ const AGENT_MESSAGES: Record<string, string> = {
           }
         </ul>
       } @else {
-        <p class="empty">{{ 'No notification yet.' | t }}</p>
+        <p class="empty">{{ 'No notification yet' | t }}</p>
       }
     </section>
   `,

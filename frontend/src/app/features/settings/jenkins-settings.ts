@@ -38,7 +38,7 @@ export const JENKINS_FIELDS: ConnectionFields = {
       <div class="detected-server" role="status">
         <app-icon name="sparkle" [size]="14" />
         <span class="detected-text">
-          {{ 'Found {server} in your environment.' | t: { server: server } }}
+          {{ 'Found {server} in your environment' | t: { server: server } }}
         </span>
         <button type="button" class="button small" [disabled]="busy()" (click)="useDetected()">
           {{ 'Use it' | t }}
@@ -88,7 +88,7 @@ export const JENKINS_FIELDS: ConnectionFields = {
         </div>
         <p class="hint">
           {{
-            'Leave a job empty to use the one found on the server, named like the repository.' | t
+            'Leave a job empty to use the one found on the server, named like the repository' | t
           }}
         </p>
       </section>

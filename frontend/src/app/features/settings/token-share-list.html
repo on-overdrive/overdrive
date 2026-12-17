@@ -24,7 +24,7 @@
         </span>
       </div>
     } @empty {
-      <p class="empty">{{ 'No token in this range.' | t }}</p>
+      <p class="empty">{{ 'No token in this range' | t }}</p>
     }
     @if (hidden() > 0) {
       <button type="button" class="more" (click)="expanded.set(!expanded())">

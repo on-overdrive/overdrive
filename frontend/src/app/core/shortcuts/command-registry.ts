@@ -24,6 +24,7 @@ export interface Command {
 export class CommandRegistry {
   readonly commands = signal<Command[]>([]);
   private readonly overrides: Record<string, string> = readOverrides();
+  private readonly defaults = new Map<string, string | undefined>();
 
   constructor() {
     document.addEventListener('keydown', (event) => this.handleKey(event), { capture: true });
@@ -31,6 +32,7 @@ export class CommandRegistry {
 
   /** Registers commands and returns the function that removes them. */
   register(...commands: Command[]): () => void {
+    commands.forEach((command) => this.defaults.set(command.identifier, command.shortcut));
     const withOverrides = commands.map((command) => ({
       ...command,
       shortcut: this.overrides[command.identifier] ?? command.shortcut,
@@ -57,6 +59,30 @@ export class CommandRegistry {
     this.available()
       .find((command) => command.identifier === identifier)
       ?.run();
+  }
+
+  /** The shortcut a command comes with, before any change on this computer. */
+  defaultShortcut(identifier: string): string | undefined {
+    return this.defaults.get(identifier);
+  }
+
+  /**
+   * Changes the shortcut of a command on this computer: an empty text turns
+   * it off, undefined brings its default back.
+   */
+  changeShortcut(identifier: string, shortcut: string | undefined): void {
+    if (shortcut === undefined) {
+      delete this.overrides[identifier];
+    } else {
+      this.overrides[identifier] = shortcut;
+    }
+    localStorage.setItem(OVERRIDES_STORAGE_KEY, JSON.stringify(this.overrides));
+    const effectiveShortcut = shortcut ?? this.defaults.get(identifier);
+    this.commands.update((current) =>
+      current.map((command) =>
+        command.identifier === identifier ? { ...command, shortcut: effectiveShortcut } : command,
+      ),
+    );
   }
 
   private handleKey(event: KeyboardEvent): void {

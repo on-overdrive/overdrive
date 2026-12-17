@@ -16,7 +16,7 @@ import { SEVERITY_ICONS, SEVERITY_LABELS } from './review-looks';
         {{ severityLabel() | t }}
       </span>
       @if (stale()) {
-        <span class="stale-badge" [title]="'The file changed since this analysis.' | t">
+        <span class="stale-badge" [title]="'The file changed since this analysis' | t">
           {{ 'Stale' | t }}
         </span>
       }

@@ -52,7 +52,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
           class="panel"
           icon="terminal"
           title="No tab open"
-          description="Open a terminal, start an agent or run the project in this workspace."
+          description="Open a terminal, start an agent or run the project in this workspace"
         >
           <div class="actions">
             @if (task().worktreePath) {

@@ -46,7 +46,7 @@ import { PortsStore } from './ports-store';
           <app-empty-state
             icon="terminal"
             [title]="filter() ? 'No port matches' : 'No listening port'"
-            description="Processes listening on a TCP port show here."
+            description="Processes listening on a TCP port show here"
           />
         }
       }

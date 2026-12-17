@@ -29,7 +29,7 @@ const DEFAULT_SHELL = 'Default shell';
       >
         <p class="field-hint">
           {{
-            'The command runs in a Run tab of the workspace, in its folder, until you stop it.' | t
+            'The command runs in a Run tab of the workspace, in its folder, until you stop it' | t
           }}
         </p>
         <div class="toolbar">

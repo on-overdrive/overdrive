@@ -151,7 +151,7 @@ const MERGE_THEME = EditorView.theme({
   '.cm-search label': { display: 'inline-flex', alignItems: 'center', gap: '4px' },
   '.cm-textfield': {
     margin: '0',
-    padding: '3px var(--space-2)',
+    padding: 'var(--space-2)',
     border: '1px solid var(--color-border)',
     borderRadius: 'var(--radius-sm)',
     background: 'var(--color-field)',
@@ -161,7 +161,7 @@ const MERGE_THEME = EditorView.theme({
   '.cm-textfield:focus': { outline: 'none', borderColor: 'var(--color-accent)' },
   '.cm-button': {
     margin: '0',
-    padding: '3px var(--space-2)',
+    padding: 'var(--space-2)',
     border: '1px solid var(--color-border)',
     borderRadius: 'var(--radius-sm)',
     backgroundImage: 'none',

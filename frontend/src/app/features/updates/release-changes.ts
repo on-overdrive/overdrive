@@ -74,10 +74,8 @@ import { parseInlineMarkdown, type InlineSegment } from '@shared/inline-markdown
     h4 {
       margin: var(--space-4) 0 var(--space-2);
       color: var(--color-text-muted);
-      font-size: var(--text-xs);
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
+      font-size: var(--text-sm);
+      font-weight: 500;
     }
     ul {
       margin: 0;

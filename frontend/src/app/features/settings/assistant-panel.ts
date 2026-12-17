@@ -34,13 +34,13 @@ type AssistantKind = keyof typeof ASSISTANT_KINDS;
  * language of the interface.
  */
 const PREPROMPTS: Partial<Record<AssistantKind, string>> = {
-  runCommand: 'Find how this project starts for development and write the command that runs it.',
+  runCommand: 'Find how this project starts for development and write the command that runs it',
   worktreeHook:
-    'Write the hook that prepares a new worktree: copy the untracked files it needs, such as .env, from the main checkout, then install the dependencies.',
+    'Write the hook that prepares a new worktree: copy the untracked files it needs, such as .env, from the main checkout, then install the dependencies',
 };
 
 /** What the agent is asked when the script failed, along with what it printed. */
-const FIX_PREPROMPT = 'The script failed when I ran it: find why from its output and fix it.';
+const FIX_PREPROMPT = 'The script failed when I ran it: find why from its output and fix it';
 
 /**
  * Asks the default agent to write a script or a worktree hook. It only

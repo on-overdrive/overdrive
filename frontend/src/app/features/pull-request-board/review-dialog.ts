@@ -37,7 +37,7 @@ import { reviewInstructions } from './review-instructions';
         @if (openElsewhere()) {
           <p class="field-hint">
             {{
-              'The branch is open in another workspace: the review starts from its pushed state, on a branch of its own.'
+              'The branch is open in another workspace: the review starts from its pushed state, on a branch of its own'
                 | t
             }}
           </p>

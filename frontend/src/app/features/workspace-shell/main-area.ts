@@ -46,7 +46,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
           <app-empty-state
             icon="terminal"
             title="Pick a task or start one"
-            description="Each task runs an agent in its own worktree and branch."
+            description="Each task runs an agent in its own worktree and branch"
           >
             <button
               type="button"
@@ -60,7 +60,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
           <app-empty-state
             icon="folder"
             title="Welcome to overdrive"
-            description="Add a git repository from the sidebar, then start tasks: each one runs an agent in its own worktree."
+            description="Add a git repository from the sidebar, then start tasks: each one runs an agent in its own worktree"
           />
         }
       </div>

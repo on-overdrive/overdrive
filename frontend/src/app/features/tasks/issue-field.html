@@ -36,14 +36,14 @@
       <span>{{ 'Looking it up in {tracker}…' | t: { tracker: trackerName() } }}</span>
     } @else {
       <span>{{
-        'Connect Jira or Linear in the settings to bring its details to the agent.' | t
+        'Connect Jira or Linear in the settings to bring its details to the agent' | t
       }}</span>
     }
   </span>
 } @else if (text().trim()) {
-  <span class="field-hint failed">{{ 'Type a key such as ABC-123, or paste a link.' | t }}</span>
+  <span class="field-hint failed">{{ 'Type a key such as ABC-123, or paste a link' | t }}</span>
 } @else {
   <span class="field-hint">{{
-    'The branch is named after its key, and the agent reads it.' | t
+    'The branch is named after its key, and the agent reads it' | t
   }}</span>
 }

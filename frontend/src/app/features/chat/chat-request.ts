@@ -36,7 +36,7 @@ interface Choice {
                 {{ question.question }}
               </legend>
               @if (question.multiSelect) {
-                <p class="hint">{{ 'Choose any that apply.' | t }}</p>
+                <p class="hint">{{ 'Choose any that apply' | t }}</p>
               }
               <div class="options">
                 @for (option of question.options ?? []; track option.label) {

@@ -27,9 +27,7 @@ const USER_MESSAGES_KEY = '';
     />
     @if (firstDay()) {
       <p class="note">
-        {{
-          'Projects, conversations and tools are counted since {date}.' | t: { date: firstDay() }
-        }}
+        {{ 'Projects, conversations and tools are counted since {date}' | t: { date: firstDay() } }}
       </p>
     }
   `,
