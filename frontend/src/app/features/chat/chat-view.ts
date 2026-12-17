@@ -18,7 +18,6 @@ import {
   Service as ConversationsService,
   type Answer,
   type Message,
-  type TerminalMenu,
   type Request as AgentRequest,
 } from '@backend/features/conversations';
 import { ToastStore } from '@core/notifications/toast-store';
@@ -29,7 +28,6 @@ import { AgentStatusesStore } from '@core/workspace/agent-statuses-store';
 import { AgentsStore } from '@core/workspace/agents-store';
 import { matchesShortcut } from '@core/shortcuts/shortcut-format';
 import { Icon } from '@shared/icon';
-import { LoadingIndicator } from '@shared/loading-indicator';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { ChatComposer } from './chat-composer';
 import { ChatPreferenceStore } from './chat-preference-store';
@@ -44,12 +42,12 @@ import { CompactionStore, isCompactCommand } from './compaction-store';
 import { SEND_NOW_PROVIDER } from './send-now-shortcut';
 import { subagentEntries } from './subagent-entries';
 import { SubagentRuns } from './subagent-runs';
-import { ShellCommandRunner } from './shell-command-runner';
-import { ChatPicker, type PickerOption } from './chat-picker';
-import { UsageStore } from '@core/workspace/usage-store';
+import { ChatPicker } from './chat-picker';
+import { ChatPickers } from './chat-pickers';
+import { ChatRequests } from './chat-requests';
+import { compactionEnded, queuedText, ROLE_QUEUED, saysSomething } from './transcript-messages';
 import { I18nStore } from '@shared/i18n/i18n-store';
-import { timeSince } from '@shared/time-since';
-import { remainingPending, upcomingMessages, type PendingMessage } from './pending-messages';
+import { pendingAsMessage, remainingPending, type PendingMessage } from './pending-messages';
 
 /** How often the transcript is checked while the agent works, and while it rests. */
 const WORKING_POLL_MILLISECONDS = 700;
@@ -66,54 +64,8 @@ const EXPECTED_WORK_MILLISECONDS = 10_000;
 /** The agent whose /resume and /rewind the chat shows as pickers rather than in its terminal. */
 const PICKER_PROVIDER = 'claude-code';
 
-/** The agent whose shell mode keeps a command out of its transcript until it ends. */
-const SHELL_MODE_PROVIDER = 'claude-code';
-
 /** The agent whose suggestions are read in its terminal. */
 const SUGGESTION_PROVIDER = 'claude-code';
-
-/** A choice the chat waits on, with what to do once made. */
-interface Picker {
-  title: string;
-  emptyText: string;
-  options: PickerOption[];
-  choose: (index: number) => void;
-}
-
-/** The words of a message, without its images and tools. */
-function textOf(message: Message): string {
-  return (message.parts ?? [])
-    .filter((part) => part.kind === 'text')
-    .map((part) => part.text)
-    .join('\n');
-}
-
-/** Tells whether a message holds words, rather than only tools and reasoning. */
-/** Whether a message shows anything once its tool calls are hidden. */
-function showsWithoutTools(message: Message): boolean {
-  return message.role !== 'assistant' || (message.parts ?? []).some((part) => part.kind !== 'tool');
-}
-
-function saysSomething(message: Message): boolean {
-  return (
-    message.role !== 'assistant' ||
-    (message.parts ?? []).some((part) => part.kind === 'text' && part.text.trim() !== '')
-  );
-}
-
-/** The notice the transcript holds once the agent compacted its conversation. */
-const COMPACTED_NOTICE = 'Conversation compacted';
-
-/** Tells whether the transcript gained the notice of a compaction. */
-function compactionEnded(previous: readonly Message[], messages: readonly Message[]): boolean {
-  const known = new Set(previous.map((message) => message.id));
-  return messages.some(
-    (message) =>
-      !known.has(message.id) &&
-      message.role === 'notice' &&
-      message.parts?.[0]?.text === COMPACTED_NOTICE,
-  );
-}
 
 /**
  * The experimental chat of an agent: its transcript drawn as messages, and
@@ -121,10 +73,9 @@ function compactionEnded(previous: readonly Message[], messages: readonly Messag
  */
 @Component({
   selector: 'app-chat-view',
-  providers: [SubagentRuns, ShellCommandRunner],
+  providers: [SubagentRuns],
   imports: [
     Icon,
-    LoadingIndicator,
     TranslatePipe,
     ChatComposer,
     ChatMessage,
@@ -135,237 +86,8 @@ function compactionEnded(previous: readonly Message[], messages: readonly Messag
     ChatPicker,
   ],
   host: { '(document:keydown)': 'searchOnShortcut($event)' },
-  template: `
-    @if (searching()) {
-      <app-chat-search-bar [list]="list" (closed)="closeSearch()" />
-    }
-    <div class="messages" #list (scroll)="trackScroll()">
-      @if (truncated()) {
-        <p class="note">{{ 'Older messages are in the terminal' | t }}</p>
-      }
-      @for (message of shownMessages(); track message.id + $index) {
-        <app-chat-message
-          [message]="message"
-          [taskId]="taskId()"
-          [terminalId]="terminalId()"
-          [simple]="simple()"
-          [toolsHidden]="toolsHidden()"
-          [hurriable]="hurriable()"
-          [editable]="queueEditable()"
-          (hurried)="sendNow('')"
-          (edited)="takeBackQueued()"
-        />
-      } @empty {
-        @if (loaded()) {
-          <p class="note empty">{{ 'Write to the agent below to start' | t }}</p>
-        } @else {
-          <app-loading-indicator label="Reading the conversation…" />
-        }
-      }
-      @if (failure()) {
-        <p class="note failure">{{ failure() }}</p>
-      }
-      @if (compacting()) {
-        <p class="working"><span class="spinner"></span>{{ 'Compacting the conversation…' | t }}</p>
-      } @else if (working() || expectingWork()) {
-        <p class="working">
-          <span class="dot"></span>
-          @if (speakerName()) {
-            {{ '{name} is working…' | t: { name: speakerName() } }}
-          } @else {
-            {{ 'The agent is working…' | t }}
-          }
-          @if ((simple() || toolsHidden()) && currentActivity(); as activity) {
-            <span class="activity" [title]="activity">{{ activity }}</span>
-          }
-        </p>
-      }
-    </div>
-    @if (picker(); as shown) {
-      <div class="requests">
-        <app-chat-picker
-          [title]="shown.title"
-          [emptyText]="shown.emptyText"
-          [options]="shown.options"
-          (chosen)="shown.choose($event)"
-          (cancelled)="picker.set(undefined)"
-        />
-      </div>
-    } @else if (terminalMenuShown(); as menu) {
-      <div class="requests">
-        <app-chat-picker
-          [title]="menu.question || 'The agent is asking you something in its terminal'"
-          emptyText=""
-          cancelLabel="Answer in the terminal"
-          [options]="menu.options ?? []"
-          (chosen)="answerTerminalMenu($event)"
-          (cancelled)="terminalRequested.emit()"
-        />
-      </div>
-    } @else if (requests().length > 0) {
-      <div class="requests">
-        @for (request of requests(); track request.id) {
-          <app-chat-request
-            [request]="request"
-            (answered)="answer(request, $event)"
-            (released)="release(request)"
-          />
-        }
-      </div>
-    } @else if (waitingInTerminal()) {
-      <div class="waiting">
-        <app-icon name="question" [size]="14" />
-        <span>{{ 'The agent is asking you something in its terminal' | t }}</span>
-        <button type="button" class="button small primary" (click)="terminalRequested.emit()">
-          {{ 'Answer in the terminal' | t }}
-        </button>
-      </div>
-    }
-    <div class="dock">
-      @if (subagentsRunning()) {
-        <app-chat-subagents
-          [taskId]="taskId()"
-          [terminalId]="terminalId()"
-          [entries]="subagents()"
-        />
-      }
-      @if (running() && shells().length > 0) {
-        <app-chat-background-shells [terminalId]="terminalId()" [shells]="shells()" />
-      }
-    </div>
-    <app-chat-composer
-      #composer
-      [taskId]="taskId()"
-      [terminalId]="terminalId()"
-      [provider]="provider()"
-      [agentName]="agentName()"
-      [worktreePath]="worktreePath()"
-      [working]="working()"
-      [running]="running()"
-      [disabled]="!running() && !resume()"
-      [held]="resuming()"
-      [hurriable]="hurriable()"
-      [promptSuggestion]="promptSuggestion()"
-      [queueEditable]="queueEditable()"
-      [placeholder]="
-        running() || resume()
-          ? 'Message the agent, tag @files, or use /commands'
-          : 'Start the agent to write to it'
-      "
-      (sent)="send($event)"
-      (sentNow)="sendNow($event)"
-      (queueEdited)="takeBackQueued()"
-      (stopped)="interrupt()"
-      (terminalNeeded)="terminalRequested.emit()"
-    >
-      <!-- Tools of the page around, such as the context meter, for the toolbar. -->
-      <ng-container ngProjectAs="[chatComposerTool]">
-        <ng-content select="[chatComposerTool]" />
-      </ng-container>
-    </app-chat-composer>
-  `,
-  styles: `
-    :host {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      background: var(--color-background);
-    }
-    .messages {
-      display: flex;
-      flex: 1;
-      flex-direction: column;
-      gap: var(--space-6);
-      min-height: 0;
-      padding: var(--space-7) max(var(--space-6), calc((100% - 760px) / 2));
-      overflow-y: auto;
-    }
-    .note {
-      margin: 0;
-      color: var(--color-text-subtle);
-      font-size: var(--text-sm);
-      text-align: center;
-    }
-    .empty {
-      margin: auto 0;
-    }
-    .failure {
-      color: var(--color-danger);
-    }
-    .activity {
-      min-width: 0;
-      overflow: hidden;
-      color: var(--color-text-muted);
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .activity::before {
-      content: '· ';
-    }
-    .working {
-      display: flex;
-      align-items: center;
-      gap: var(--space-3);
-      margin: 0;
-      color: var(--color-text-subtle);
-      font-size: var(--text-sm);
-    }
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--color-info);
-      animation: pulse 1.2s ease-in-out infinite;
-    }
-    @keyframes pulse {
-      50% {
-        opacity: 0.3;
-      }
-    }
-    .spinner {
-      width: 12px;
-      height: 12px;
-      border: 1.5px solid var(--color-border-strong);
-      border-top-color: var(--color-info);
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-    }
-    @keyframes spin {
-      to {
-        transform: rotate(360deg);
-      }
-    }
-    .waiting {
-      display: flex;
-      align-items: center;
-      gap: var(--space-4);
-      padding: var(--space-4) var(--space-6);
-      border-top: 1px solid var(--color-border);
-      background: color-mix(in srgb, var(--color-status-waiting) 12%, transparent);
-      color: var(--color-text-strong);
-      font-size: var(--text-sm);
-    }
-    .waiting span {
-      flex: 1;
-    }
-    .requests {
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-4);
-      max-height: 60%;
-      padding: var(--space-4) max(var(--space-6), calc((100% - 760px) / 2)) 0;
-      overflow-y: auto;
-    }
-    .dock {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--space-3);
-      padding: var(--space-3) max(var(--space-6), calc((100% - 760px) / 2));
-    }
-    .dock:empty {
-      padding-bottom: 0;
-    }
-  `,
+  templateUrl: './chat-view.html',
+  styleUrl: './chat-view.css',
 })
 export class ChatView {
   readonly taskId = input.required<string>();
@@ -385,7 +107,6 @@ export class ChatView {
   readonly worktreePath = input('');
   /** Shows only what the user and the agent say, without the tools and the reasoning. */
   readonly simple = input(false);
-  private readonly chatPreferences = inject(ChatPreferenceStore);
   /** What the agent does now, shown where its tools are hidden. */
   protected readonly currentActivity = computed(() => {
     const tool = runningTool(this.messages());
@@ -429,20 +150,8 @@ export class ChatView {
   protected readonly searching = signal(false);
 
   protected readonly messages = signal<Message[]>([]);
-  /** The model the latest /model command switched to, as the transcript tells it. */
-  private readonly switchedModel = computed(() => {
-    for (const message of [...this.messages()].reverse()) {
-      const part = message.parts?.find((candidate) => candidate.model);
-      if (part?.model) {
-        return { model: part.model, modelId: part.modelId ?? '', time: message.time };
-      }
-    }
-    return undefined;
-  });
   /** The messages sent that the transcript does not hold yet. */
   private readonly pending = signal<PendingMessage[]>([]);
-  /** The command the user runs in the shell mode of the agent; empty for none. */
-  private readonly runningCommand = signal('');
   /**
    * The messages a rewind took back. Claude Code keeps them in its transcript,
    * where only its next messages leave them on a branch of their own.
@@ -453,25 +162,34 @@ export class ChatView {
   private readonly currentMessages = computed(() =>
     this.messages().filter((message) => !this.rewound().has(message.id)),
   );
-  /** The user chose to hide the tool calls, in the settings. */
-  protected readonly toolsHidden = computed(() => this.chatPreferences.toolsHidden());
   protected readonly shownMessages = computed(() => [
-    ...(this.simple()
-      ? this.currentMessages().filter(saysSomething)
-      : this.toolsHidden()
-        ? this.currentMessages().filter(showsWithoutTools)
-        : this.currentMessages()),
-    ...upcomingMessages(this.pending(), this.runningCommand()),
+    ...(this.simple() ? this.currentMessages().filter(saysSomething) : this.currentMessages()),
+    ...this.pending().map(pendingAsMessage),
   ]);
   /** A message was just sent: the agent is shown at work before its status tells. */
   protected readonly expectingWork = signal(false);
   private expectingWorkTimer: ReturnType<typeof setTimeout> | undefined;
   private pendingCount = 0;
   /** The questions and permission requests the agent waits on. */
-  protected readonly requests = signal<AgentRequest[]>([]);
-  /** The choice that /resume or /rewind opened, in place of the agent's menu. */
-  protected readonly picker = signal<Picker | undefined>(undefined);
-  private readonly i18n = inject(I18nStore);
+  protected readonly requests = new ChatRequests({
+    taskId: this.taskId,
+    terminalId: this.terminalId,
+    failed: (error) => this.toasts.showFailure(error),
+  });
+  /** The choices that /resume or /rewind open, in place of the agent's menus. */
+  protected readonly pickers = new ChatPickers(
+    {
+      taskId: this.taskId,
+      terminalId: this.terminalId,
+      currentMessages: this.currentMessages,
+      rewound: (messageIds) =>
+        this.rewound.update((rewound) => new Set([...rewound, ...messageIds])),
+      restore: (text) => this.composer().restore(text),
+      refresh: () => this.schedule(0),
+      failed: (error) => this.toasts.showFailure(error),
+    },
+    inject(I18nStore),
+  );
   protected readonly truncated = signal(false);
   protected readonly loaded = signal(false);
   protected readonly failure = signal('');
@@ -522,29 +240,8 @@ export class ChatView {
     const part = last?.role === 'assistant' ? last.parts?.at(-1) : undefined;
     return !!part?.tool && !part.tool.done;
   });
-  /** Whether the agent rests at its prompt, where a shell command runs at once. */
-  private readonly takesShellCommand = computed(
-    () =>
-      this.running() &&
-      this.provider() === SHELL_MODE_PROVIDER &&
-      !this.working() &&
-      !this.expectingWork() &&
-      !this.compacting() &&
-      !this.waitingInTerminal() &&
-      !this.terminalMenu() &&
-      !this.picker() &&
-      this.requests().length === 0 &&
-      this.pending().length === 0 &&
-      !this.runningCommand(),
-  );
   /** The agent asks whether to trust its folder, before it takes any message. */
   private readonly asksForTrust = signal(false);
-  /** The menu the agent waits on in its terminal, such as a plan to approve, that the chat answers. */
-  private readonly terminalMenu = signal<TerminalMenu | null>(null);
-  /** The menu, shown while the agent runs. */
-  protected readonly terminalMenuShown = computed(() =>
-    this.running() ? (this.terminalMenu() ?? undefined) : undefined,
-  );
   private wasRunning = false;
   private revision = '';
   private following = true;
@@ -552,16 +249,6 @@ export class ChatView {
 
   constructor() {
     const preferences = inject(ChatPreferenceStore);
-    const commandRunner = inject(ShellCommandRunner);
-    commandRunner.use((message) => void this.send(message));
-    effect(() => commandRunner.available.set(this.takesShellCommand()));
-    const usage = inject(UsageStore);
-    effect(() => {
-      const switched = this.switchedModel();
-      if (switched) {
-        untracked(() => usage.noteModelSwitch(this.terminalId(), switched));
-      }
-    });
     effect((onCleanup) => {
       const terminalId = this.terminalId();
       untracked(() => preferences.setShowsChat(terminalId, true));
@@ -574,11 +261,9 @@ export class ChatView {
         this.revision = '';
         this.following = true;
         this.pending.set([]);
-        this.runningCommand.set('');
         this.asksForTrust.set(false);
-        this.terminalMenu.set(null);
         this.wasRunning = false;
-        this.picker.set(undefined);
+        this.pickers.close();
         this.searching.set(false);
         this.rewound.set(new Set());
         this.stopExpectingWork();
@@ -597,13 +282,13 @@ export class ChatView {
         void ConversationsService.AttachChat(taskId, terminalId).catch(() => undefined);
       };
       attach();
-      void this.loadRequests();
+      void this.requests.load();
       const heartbeat = setInterval(attach, ATTACH_INTERVAL_MILLISECONDS);
       const stopListening = onRuntimeEvent<{ terminalId: string }>(
         'conversation:requests-changed',
         (event) => {
           if (event.terminalId === terminalId) {
-            void this.loadRequests();
+            void this.requests.load();
           }
         },
       );
@@ -619,7 +304,7 @@ export class ChatView {
         ) {
           void ConversationsService.DetachChat(taskId, terminalId).catch(() => undefined);
         }
-        this.requests.set([]);
+        this.requests.clear();
       });
     });
     // Without this, the keyboard would stay in the terminal beside the chat.
@@ -703,7 +388,7 @@ export class ChatView {
    * transcript replaces it once the agent wrote it there.
    */
   protected async send(text: string, now = false): Promise<void> {
-    if (this.openPicker(text)) {
+    if (this.running() && this.provider() === PICKER_PROVIDER && this.pickers.open(text)) {
       return;
     }
     this.following = true;
@@ -738,109 +423,6 @@ export class ChatView {
         }
         this.composer().restore(text);
       }
-      this.toasts.showFailure(error);
-    }
-  }
-
-  /** Opens the picker of /resume or /rewind sent alone, and tells whether it did. */
-  private openPicker(text: string): boolean {
-    if (!this.running() || this.provider() !== PICKER_PROVIDER) {
-      return false;
-    }
-    if (text === '/resume') {
-      void this.pickConversation();
-    } else if (text === '/rewind') {
-      this.pickMessage();
-    }
-    return text === '/resume' || text === '/rewind';
-  }
-
-  private async pickConversation(): Promise<void> {
-    try {
-      const conversations =
-        (await ConversationsService.PastConversations(this.taskId(), this.terminalId())) ?? [];
-      const language = this.i18n.language();
-      this.picker.set({
-        title: 'Resume a conversation',
-        emptyText: 'No other conversation to resume',
-        options: conversations.map((conversation) => ({
-          label: conversation.firstMessage || this.i18n.t('No message'),
-          detail: timeSince(conversation.updatedAt, language),
-        })),
-        choose: (index) => void this.resumeConversation(conversations[index].sessionIdentifier),
-      });
-    } catch (error) {
-      this.toasts.showFailure(error);
-    }
-  }
-
-  private async resumeConversation(sessionIdentifier: string): Promise<void> {
-    this.picker.set(undefined);
-    try {
-      await ConversationsService.Send(
-        this.taskId(),
-        this.terminalId(),
-        `/resume ${sessionIdentifier}`,
-      );
-      this.schedule(0);
-    } catch (error) {
-      this.toasts.showFailure(error);
-    }
-  }
-
-  /** Offers the user's messages, the latest first, to go back to before one. */
-  private pickMessage(): void {
-    const sent = this.currentMessages()
-      .filter((message) => message.role === 'user')
-      .reverse();
-    const language = this.i18n.language();
-    this.picker.set({
-      title: 'Go back to before a message',
-      emptyText: 'No message to go back to',
-      options: sent.map((message) => ({
-        label: textOf(message),
-        detail: message.time ? timeSince(message.time, language) : undefined,
-      })),
-      choose: (index) => this.pickRestore(index + 1, sent[index]),
-    });
-  }
-
-  private pickRestore(messagesBack: number, message: Message): void {
-    this.picker.set({
-      title: 'What goes back?',
-      emptyText: '',
-      options: [
-        { label: this.i18n.t('The conversation') },
-        {
-          label: this.i18n.t('The code and the conversation'),
-          detail: this.i18n.t('The files the agent changed since go back too'),
-        },
-      ],
-      choose: (index) => void this.rewind(messagesBack, index === 1, message),
-    });
-  }
-
-  /** Goes back to before a message, which returns to the field to be sent again. */
-  private async rewind(
-    messagesBack: number,
-    restoreCode: boolean,
-    message: Message,
-  ): Promise<void> {
-    this.picker.set(undefined);
-    try {
-      await ConversationsService.Rewind(
-        this.taskId(),
-        this.terminalId(),
-        messagesBack,
-        restoreCode,
-      );
-      const messages = this.currentMessages();
-      const start = messages.findIndex((current) => current.id === message.id);
-      const takenBack = start < 0 ? [] : messages.slice(start).map((taken) => taken.id);
-      this.rewound.update((rewound) => new Set([...rewound, ...takenBack]));
-      this.composer().restore(textOf(message));
-      this.schedule(0);
-    } catch (error) {
       this.toasts.showFailure(error);
     }
   }
@@ -942,16 +524,6 @@ export class ChatView {
     }
   }
 
-  /** Chooses an option of the menu the agent shows in its terminal. */
-  protected async answerTerminalMenu(option: number): Promise<void> {
-    this.terminalMenu.set(null);
-    try {
-      await ConversationsService.AnswerTerminalMenu(this.taskId(), this.terminalId(), option);
-    } catch (error) {
-      this.toasts.showFailure(error);
-    }
-  }
-
   protected async interrupt(): Promise<void> {
     try {
       await ConversationsService.Interrupt(this.taskId(), this.terminalId());
@@ -961,32 +533,14 @@ export class ChatView {
   }
 
   protected async answer(request: AgentRequest, answer: Answer): Promise<void> {
-    try {
-      await ConversationsService.AnswerRequest(request.id, answer);
+    if (await this.requests.answer(request, answer)) {
       this.following = true;
-    } catch (error) {
-      this.toasts.showFailure(error);
     }
-    await this.loadRequests();
   }
 
   protected async release(request: AgentRequest): Promise<void> {
-    await ConversationsService.ReleaseRequest(request.id);
-    await this.loadRequests();
+    await this.requests.release(request);
     this.terminalRequested.emit();
-  }
-
-  private async loadRequests(): Promise<void> {
-    const terminalId = this.terminalId();
-    try {
-      const requests =
-        (await ConversationsService.PendingRequests(this.taskId(), terminalId)) ?? [];
-      if (terminalId === this.terminalId()) {
-        this.requests.set(requests);
-      }
-    } catch {
-      // The requests show again at the next change.
-    }
   }
 
   private async poll(): Promise<void> {
@@ -996,8 +550,6 @@ export class ChatView {
     }
     const terminalId = this.terminalId();
     try {
-      // Read first: once the command ended, the transcript read next holds it.
-      const command = await this.readRunningCommand(terminalId);
       const conversation = await ConversationsService.Conversation(
         this.taskId(),
         terminalId,
@@ -1012,11 +564,6 @@ export class ChatView {
         return;
       }
       this.asksForTrust.set(conversation.asksForTrust);
-      this.terminalMenu.set(conversation.asksInTerminal ?? null);
-      if (command !== this.runningCommand()) {
-        this.runningCommand.set(command);
-        this.scrollToEndIfFollowing();
-      }
       if (conversation.changed) {
         const previous = this.messages();
         this.revision = conversation.revision;
@@ -1042,23 +589,6 @@ export class ChatView {
     this.schedule(busy ? WORKING_POLL_MILLISECONDS : RESTING_POLL_MILLISECONDS);
   }
 
-  /** The shell command of the user, as the agent itself runs its own only while at work. */
-  private async readRunningCommand(terminalId: string): Promise<string> {
-    if (
-      !this.running() ||
-      this.provider() !== SHELL_MODE_PROVIDER ||
-      this.working() ||
-      this.subagentsRunning()
-    ) {
-      return '';
-    }
-    try {
-      return await ConversationsService.RunningCommand(this.taskId(), terminalId);
-    } catch {
-      return '';
-    }
-  }
-
   private schedule(delay: number): void {
     clearTimeout(this.timer);
     this.timer = setTimeout(() => void this.poll(), delay);
@@ -1073,15 +603,4 @@ export class ChatView {
       list.scrollTop = list.scrollHeight;
     });
   }
-}
-
-/** The role the transcript gives the messages that wait in the agent's queue. */
-const ROLE_QUEUED = 'queued';
-
-/** The words of a queued message, as typed. */
-function queuedText(message: Message): string {
-  return (message.parts ?? [])
-    .filter((part) => part.kind !== 'image')
-    .map((part) => part.text)
-    .join('\n');
 }
