@@ -40,7 +40,8 @@ func Run(ctx context.Context, command Command, directory string, question string
 	}
 	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
-	child := exec.CommandContext(ctx, executable, command.Arguments[1:]...)
+	executable, leading := executablelookup.WithoutBatchWrapper(executable)
+	child := exec.CommandContext(ctx, executable, append(leading, command.Arguments[1:]...)...)
 	child.Dir = directory
 	child.Env = append(os.Environ(), "PATH="+executablelookup.SearchPath())
 	child.Stdin = strings.NewReader(question)

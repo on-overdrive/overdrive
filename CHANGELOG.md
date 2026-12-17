@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- On Windows, Claude Code installed with npm did not start: "'ExitPlanMode…' is
+  not recognized". The agents installed with npm are now started without the
+  command prompt, which read their settings as commands.
+
 ## [0.23.0] - 2026-12-16
 
 ### Added
