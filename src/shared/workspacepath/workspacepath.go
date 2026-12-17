@@ -1,4 +1,6 @@
-package files
+// Package workspacepath keeps the paths of files inside the folder of a
+// workspace.
+package workspacepath
 
 import (
 	"errors"
@@ -9,10 +11,11 @@ import (
 	"github.com/overdrive-app/overdrive/src/shared/failures"
 )
 
-// resolveInside returns the real path of a file of the folder. A saved layout
-// can carry any path, so this is the only guard keeping reads and writes in
-// the workspace: absolute paths, "..", and symbolic links leaving it are refused.
-func resolveInside(folder string, path string) (string, error) {
+// Resolve returns the real path of a file of the folder. A path from the
+// interface or a saved layout can be anything, so this guard keeps reads and
+// writes in the workspace: absolute paths, "..", and symbolic links leaving
+// it are refused.
+func Resolve(folder string, path string) (string, error) {
 	outside := failures.New(failures.KindInvalidInput, "the path is outside the workspace")
 	native := filepath.FromSlash(path)
 	if path == "" || filepath.IsAbs(native) || filepath.VolumeName(native) != "" || strings.HasPrefix(path, "/") || strings.HasPrefix(path, `\`) {
