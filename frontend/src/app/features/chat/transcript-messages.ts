@@ -22,6 +22,11 @@ export function queuedText(message: Message): string {
     .join('\n');
 }
 
+/** Whether a message shows anything once its tool calls are hidden. */
+export function showsWithoutTools(message: Message): boolean {
+  return message.role !== 'assistant' || (message.parts ?? []).some((part) => part.kind !== 'tool');
+}
+
 /** Tells whether a message holds words, rather than only tools and reasoning. */
 export function saysSomething(message: Message): boolean {
   return (

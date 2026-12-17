@@ -17,17 +17,15 @@ import { TaskStatus } from '@backend/domain';
 import {
   Service as ConversationsService,
   type Answer,
-  type Message,
   type Request as AgentRequest,
 } from '@backend/features/conversations';
 import { ToastStore } from '@core/notifications/toast-store';
-import { readFailure } from '@core/runtime/failure';
-import { onRuntimeEvent } from '@core/runtime/runtime-events';
-import { inDesktopHost, onMacOS } from '@core/runtime/desktop-host';
+import { onMacOS } from '@core/runtime/desktop-host';
 import { AgentStatusesStore } from '@core/workspace/agent-statuses-store';
 import { AgentsStore } from '@core/workspace/agents-store';
 import { matchesShortcut } from '@core/shortcuts/shortcut-format';
 import { Icon } from '@shared/icon';
+import { LoadingIndicator } from '@shared/loading-indicator';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { ChatComposer } from './chat-composer';
 import { ChatPreferenceStore } from './chat-preference-store';
@@ -42,27 +40,31 @@ import { CompactionStore, isCompactCommand } from './compaction-store';
 import { SEND_NOW_PROVIDER } from './send-now-shortcut';
 import { subagentEntries } from './subagent-entries';
 import { SubagentRuns } from './subagent-runs';
+import { ShellCommandRunner } from './shell-command-runner';
+import { UsageStore } from '@core/workspace/usage-store';
 import { ChatPicker } from './chat-picker';
 import { ChatPickers } from './chat-pickers';
 import { ChatRequests } from './chat-requests';
-import { compactionEnded, queuedText, ROLE_QUEUED, saysSomething } from './transcript-messages';
+import { keepChatAttached } from './chat-attachment';
+import { ChatTranscript } from './chat-transcript';
+import { ExpectedWork } from './expected-work';
+import {
+  compactionEnded,
+  queuedText,
+  ROLE_QUEUED,
+  saysSomething,
+  showsWithoutTools,
+} from './transcript-messages';
 import { I18nStore } from '@shared/i18n/i18n-store';
-import { pendingAsMessage, remainingPending, type PendingMessage } from './pending-messages';
+import { upcomingMessages } from './pending-messages';
 
-/** How often the transcript is checked while the agent works, and while it rests. */
-const WORKING_POLL_MILLISECONDS = 700;
-const RESTING_POLL_MILLISECONDS = 2500;
-/** How often the chat tells again that it shows the agent, should the backend have missed it. */
-const ATTACH_INTERVAL_MILLISECONDS = 15_000;
 /** How close to the bottom the list counts as following the latest message. */
 const FOLLOW_MARGIN_PIXELS = 80;
-/** How long a sent message shows before the transcript holds it, at most. */
-const PENDING_LIFETIME_MILLISECONDS = 30_000;
-/** How long the chat shows the agent at work after a message, before its status says so. */
-const EXPECTED_WORK_MILLISECONDS = 10_000;
-
 /** The agent whose /resume and /rewind the chat shows as pickers rather than in its terminal. */
 const PICKER_PROVIDER = 'claude-code';
+
+/** The agent whose shell mode keeps a command out of its transcript until it ends. */
+const SHELL_MODE_PROVIDER = 'claude-code';
 
 /** The agent whose suggestions are read in its terminal. */
 const SUGGESTION_PROVIDER = 'claude-code';
@@ -73,9 +75,10 @@ const SUGGESTION_PROVIDER = 'claude-code';
  */
 @Component({
   selector: 'app-chat-view',
-  providers: [SubagentRuns],
+  providers: [SubagentRuns, ShellCommandRunner],
   imports: [
     Icon,
+    LoadingIndicator,
     TranslatePipe,
     ChatComposer,
     ChatMessage,
@@ -107,6 +110,7 @@ export class ChatView {
   readonly worktreePath = input('');
   /** Shows only what the user and the agent say, without the tools and the reasoning. */
   readonly simple = input(false);
+  private readonly chatPreferences = inject(ChatPreferenceStore);
   /** What the agent does now, shown where its tools are hidden. */
   protected readonly currentActivity = computed(() => {
     const tool = runningTool(this.messages());
@@ -149,9 +153,43 @@ export class ChatView {
   /** Whether the search of the conversation shows. */
   protected readonly searching = signal(false);
 
-  protected readonly messages = signal<Message[]>([]);
-  /** The messages sent that the transcript does not hold yet. */
-  private readonly pending = signal<PendingMessage[]>([]);
+  protected readonly transcript: ChatTranscript = new ChatTranscript({
+    taskId: this.taskId,
+    terminalId: this.terminalId,
+    busy: () => this.working() || this.expectedWork.expected() || this.compacting(),
+    changed: (previous, messages, terminalId) => {
+      if (compactionEnded(previous, messages)) {
+        this.compactions.finish(terminalId);
+      }
+      this.scrollToEndIfFollowing();
+    },
+    read: (terminalId) => {
+      if (this.subagents().length > 0) {
+        void this.subagentRuns.read(this.taskId(), terminalId);
+      }
+    },
+    unsupported: () => this.unsupported.emit(),
+    readsRunningCommand: (): boolean =>
+      this.running() &&
+      this.provider() === SHELL_MODE_PROVIDER &&
+      !this.working() &&
+      !this.subagentsRunning(),
+    commandChanged: () => this.scrollToEndIfFollowing(),
+  });
+  protected readonly messages = this.transcript.messages;
+  private readonly pending = this.transcript.pending;
+  /** The command the user runs in the shell mode of the agent; empty for none. */
+  private readonly runningCommand = this.transcript.runningCommand;
+  /** The model the latest /model command switched to, as the transcript tells it. */
+  private readonly switchedModel = computed(() => {
+    for (const message of [...this.messages()].reverse()) {
+      const part = message.parts?.find((candidate) => candidate.model);
+      if (part?.model) {
+        return { model: part.model, modelId: part.modelId ?? '', time: message.time };
+      }
+    }
+    return undefined;
+  });
   /**
    * The messages a rewind took back. Claude Code keeps them in its transcript,
    * where only its next messages leave them on a branch of their own.
@@ -162,14 +200,19 @@ export class ChatView {
   private readonly currentMessages = computed(() =>
     this.messages().filter((message) => !this.rewound().has(message.id)),
   );
+  /** The user chose to hide the tool calls, in the settings. */
+  protected readonly toolsHidden = computed(() => this.chatPreferences.toolsHidden());
   protected readonly shownMessages = computed(() => [
-    ...(this.simple() ? this.currentMessages().filter(saysSomething) : this.currentMessages()),
-    ...this.pending().map(pendingAsMessage),
+    ...(this.simple()
+      ? this.currentMessages().filter(saysSomething)
+      : this.toolsHidden()
+        ? this.currentMessages().filter(showsWithoutTools)
+        : this.currentMessages()),
+    ...upcomingMessages(this.pending(), this.runningCommand()),
   ]);
   /** A message was just sent: the agent is shown at work before its status tells. */
-  protected readonly expectingWork = signal(false);
-  private expectingWorkTimer: ReturnType<typeof setTimeout> | undefined;
-  private pendingCount = 0;
+  private readonly expectedWork = new ExpectedWork();
+  protected readonly expectingWork = this.expectedWork.expected;
   /** The questions and permission requests the agent waits on. */
   protected readonly requests = new ChatRequests({
     taskId: this.taskId,
@@ -185,14 +228,14 @@ export class ChatView {
       rewound: (messageIds) =>
         this.rewound.update((rewound) => new Set([...rewound, ...messageIds])),
       restore: (text) => this.composer().restore(text),
-      refresh: () => this.schedule(0),
+      refresh: () => this.transcript.schedule(0),
       failed: (error) => this.toasts.showFailure(error),
     },
     inject(I18nStore),
   );
-  protected readonly truncated = signal(false);
-  protected readonly loaded = signal(false);
-  protected readonly failure = signal('');
+  protected readonly truncated = this.transcript.truncated;
+  protected readonly loaded = this.transcript.loaded;
+  protected readonly failure = this.transcript.failure;
   private readonly status = computed(() => this.statuses.statusOf(this.terminalId()));
   protected readonly working = computed(
     () => this.running() && this.status() === TaskStatus.TaskStatusRunning,
@@ -240,15 +283,43 @@ export class ChatView {
     const part = last?.role === 'assistant' ? last.parts?.at(-1) : undefined;
     return !!part?.tool && !part.tool.done;
   });
-  /** The agent asks whether to trust its folder, before it takes any message. */
-  private readonly asksForTrust = signal(false);
+  private readonly asksForTrust = this.transcript.asksForTrust;
+  /** Whether the agent rests at its prompt, where a shell command runs at once. */
+  private readonly takesShellCommand = computed(
+    () =>
+      this.running() &&
+      this.provider() === SHELL_MODE_PROVIDER &&
+      !this.working() &&
+      !this.expectingWork() &&
+      !this.compacting() &&
+      !this.waitingInTerminal() &&
+      !this.terminalMenu() &&
+      !this.pickers.shown() &&
+      this.requests.list().length === 0 &&
+      this.pending().length === 0 &&
+      !this.runningCommand(),
+  );
+  /** The menu the agent waits on in its terminal, such as a plan to approve, that the chat answers. */
+  private readonly terminalMenu = this.transcript.terminalMenu;
+  /** The menu, shown while the agent runs. */
+  protected readonly terminalMenuShown = computed(() =>
+    this.running() ? (this.terminalMenu() ?? undefined) : undefined,
+  );
   private wasRunning = false;
-  private revision = '';
   private following = true;
-  private timer: ReturnType<typeof setTimeout> | undefined;
 
   constructor() {
     const preferences = inject(ChatPreferenceStore);
+    const commandRunner = inject(ShellCommandRunner);
+    commandRunner.use((message) => void this.send(message));
+    effect(() => commandRunner.available.set(this.takesShellCommand()));
+    const usage = inject(UsageStore);
+    effect(() => {
+      const switched = this.switchedModel();
+      if (switched) {
+        untracked(() => usage.noteModelSwitch(this.terminalId(), switched));
+      }
+    });
     effect((onCleanup) => {
       const terminalId = this.terminalId();
       untracked(() => preferences.setShowsChat(terminalId, true));
@@ -258,55 +329,17 @@ export class ChatView {
       void this.statuses.load(this.taskId());
       this.terminalId();
       untracked(() => {
-        this.revision = '';
         this.following = true;
-        this.pending.set([]);
-        this.asksForTrust.set(false);
         this.wasRunning = false;
         this.pickers.close();
         this.searching.set(false);
         this.rewound.set(new Set());
-        this.stopExpectingWork();
+        this.expectedWork.stop();
         this.subagentRuns.clear();
-        void this.poll();
+        this.transcript.restart();
       });
     });
-    // While the chat shows the agent, its questions wait for an answer here,
-    // even while the window is hidden and its timers are stopped.
-    effect((onCleanup) => {
-      const [taskId, terminalId] = [this.taskId(), this.terminalId()];
-      if (!inDesktopHost()) {
-        return;
-      }
-      const attach = (): void => {
-        void ConversationsService.AttachChat(taskId, terminalId).catch(() => undefined);
-      };
-      attach();
-      void this.requests.load();
-      const heartbeat = setInterval(attach, ATTACH_INTERVAL_MILLISECONDS);
-      const stopListening = onRuntimeEvent<{ terminalId: string }>(
-        'conversation:requests-changed',
-        (event) => {
-          if (event.terminalId === terminalId) {
-            void this.requests.load();
-          }
-        },
-      );
-      onCleanup(() => {
-        clearInterval(heartbeat);
-        stopListening();
-        // Hidden with its task, the chat still takes the agent's questions;
-        // only switching the pane to its terminal hands them to it.
-        if (
-          !preferences.enabled() ||
-          !preferences.supports(terminalId) ||
-          preferences.showsTerminal(terminalId)
-        ) {
-          void ConversationsService.DetachChat(taskId, terminalId).catch(() => undefined);
-        }
-        this.requests.clear();
-      });
-    });
+    keepChatAttached(this.taskId, this.terminalId, this.requests);
     // Without this, the keyboard would stay in the terminal beside the chat.
     afterRenderEffect(() => {
       this.focusRequest();
@@ -323,7 +356,7 @@ export class ChatView {
     // The agent's own status takes over once it tells the turn started.
     effect(() => {
       if (this.working() || this.waiting() || !this.running()) {
-        untracked(() => this.stopExpectingWork());
+        untracked(() => this.expectedWork.stop());
       }
     });
     effect(() => {
@@ -341,8 +374,8 @@ export class ChatView {
       }
     });
     inject(DestroyRef).onDestroy(() => {
-      clearTimeout(this.timer);
-      clearTimeout(this.expectingWorkTimer);
+      this.transcript.stop();
+      this.expectedWork.stop();
     });
   }
 
@@ -393,31 +426,25 @@ export class ChatView {
     }
     this.following = true;
     const terminalId = this.terminalId();
-    const entry: PendingMessage = {
-      id: `pending-${++this.pendingCount}`,
-      text,
-      command: text.startsWith('/'),
-      revision: this.revision,
-      sentAt: Date.now(),
-    };
+    const entry = this.transcript.pendingFor(text);
     // A compaction shows as such until it ends, rather than as a sent command.
     const compacting = isCompactCommand(text);
     if (compacting) {
       this.compactions.start(terminalId);
     } else {
-      this.pending.update((pending) => [...pending, entry]);
+      this.transcript.addPending(entry);
     }
     if (!entry.command) {
-      this.startExpectingWork();
+      this.expectedWork.start();
     }
     this.scrollToEndIfFollowing();
     try {
       await this.deliver(terminalId, text, now);
-      this.schedule(0);
+      this.transcript.schedule(0);
     } catch (error) {
       if (terminalId === this.terminalId()) {
-        this.pending.update((pending) => pending.filter((current) => current !== entry));
-        this.stopExpectingWork();
+        this.transcript.removePending(entry);
+        this.expectedWork.stop();
         if (compacting) {
           this.compactions.finish(terminalId);
         }
@@ -435,7 +462,7 @@ export class ChatView {
     }
     try {
       await ConversationsService.SendNow(this.taskId(), this.terminalId(), '');
-      this.schedule(0);
+      this.transcript.schedule(0);
     } catch (error) {
       this.toasts.showFailure(error);
     }
@@ -460,7 +487,7 @@ export class ChatView {
     const taken = new Set(queued);
     this.messages.update((messages) => messages.filter((message) => !taken.has(message)));
     this.composer().restore(text);
-    this.schedule(0);
+    this.transcript.schedule(0);
   }
 
   /** Types the message into the agent, or starts a stopped agent again with it. */
@@ -481,39 +508,11 @@ export class ChatView {
     }
   }
 
-  private startExpectingWork(): void {
-    clearTimeout(this.expectingWorkTimer);
-    this.expectingWork.set(true);
-    this.expectingWorkTimer = setTimeout(
-      () => this.expectingWork.set(false),
-      EXPECTED_WORK_MILLISECONDS,
-    );
-  }
-
-  private stopExpectingWork(): void {
-    clearTimeout(this.expectingWorkTimer);
-    this.expectingWork.set(false);
-  }
-
-  /** Drops the sent messages the transcript now holds, or that waited too long. */
-  private settlePending(previous: readonly Message[], messages: readonly Message[]): void {
-    if (this.pending().length === 0) {
-      return;
-    }
-    const knownIds = new Set(previous.map((message) => message.id));
-    const now = Date.now();
-    this.pending.set(
-      remainingPending(this.pending(), messages, knownIds, this.revision).filter(
-        (entry) => now - entry.sentAt < PENDING_LIFETIME_MILLISECONDS,
-      ),
-    );
-  }
-
   /** Returns to the field the messages an agent stopped without reading. */
   private async takeBackPending(): Promise<void> {
     const terminalId = this.terminalId();
     // The agent may have written them to its transcript just before.
-    await this.poll();
+    await this.transcript.poll();
     if (terminalId !== this.terminalId() || this.running()) {
       return;
     }
@@ -521,6 +520,16 @@ export class ChatView {
     this.pending.set([]);
     if (unread.length > 0) {
       this.composer().restore(unread.map((entry) => entry.text).join('\n'));
+    }
+  }
+
+  /** Chooses an option of the menu the agent shows in its terminal. */
+  protected async answerTerminalMenu(option: number): Promise<void> {
+    this.terminalMenu.set(null);
+    try {
+      await ConversationsService.AnswerTerminalMenu(this.taskId(), this.terminalId(), option);
+    } catch (error) {
+      this.toasts.showFailure(error);
     }
   }
 
@@ -541,57 +550,6 @@ export class ChatView {
   protected async release(request: AgentRequest): Promise<void> {
     await this.requests.release(request);
     this.terminalRequested.emit();
-  }
-
-  private async poll(): Promise<void> {
-    clearTimeout(this.timer);
-    if (!inDesktopHost()) {
-      return;
-    }
-    const terminalId = this.terminalId();
-    try {
-      const conversation = await ConversationsService.Conversation(
-        this.taskId(),
-        terminalId,
-        this.revision,
-      );
-      if (terminalId !== this.terminalId()) {
-        return;
-      }
-      this.failure.set('');
-      if (!conversation.supported) {
-        this.unsupported.emit();
-        return;
-      }
-      this.asksForTrust.set(conversation.asksForTrust);
-      if (conversation.changed) {
-        const previous = this.messages();
-        this.revision = conversation.revision;
-        this.messages.set(conversation.messages ?? []);
-        this.settlePending(previous, this.messages());
-        if (compactionEnded(previous, this.messages())) {
-          this.compactions.finish(terminalId);
-        }
-        this.truncated.set(conversation.truncated);
-        this.scrollToEndIfFollowing();
-      } else {
-        this.settlePending(this.messages(), []);
-      }
-      this.loaded.set(true);
-      if (this.subagents().length > 0) {
-        void this.subagentRuns.read(this.taskId(), terminalId);
-      }
-    } catch (error) {
-      this.failure.set(readFailure(error).message);
-    }
-    const busy =
-      this.working() || this.expectingWork() || this.compacting() || this.pending().length > 0;
-    this.schedule(busy ? WORKING_POLL_MILLISECONDS : RESTING_POLL_MILLISECONDS);
-  }
-
-  private schedule(delay: number): void {
-    clearTimeout(this.timer);
-    this.timer = setTimeout(() => void this.poll(), delay);
   }
 
   private scrollToEndIfFollowing(): void {

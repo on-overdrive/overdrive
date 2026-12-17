@@ -11,15 +11,18 @@
       [taskId]="taskId()"
       [terminalId]="terminalId()"
       [simple]="simple()"
+      [toolsHidden]="toolsHidden()"
       [hurriable]="hurriable()"
       [editable]="queueEditable()"
       (hurried)="sendNow('')"
       (edited)="takeBackQueued()"
     />
   } @empty {
-    <p class="note empty">
-      {{ (loaded() ? 'Write to the agent below to start' : 'Reading the conversation…') | t }}
-    </p>
+    @if (loaded()) {
+      <p class="note empty">{{ 'Write to the agent below to start' | t }}</p>
+    } @else {
+      <app-loading-indicator label="Reading the conversation…" />
+    }
   }
   @if (failure()) {
     <p class="note failure">{{ failure() }}</p>
@@ -34,7 +37,7 @@
       } @else {
         {{ 'The agent is working…' | t }}
       }
-      @if (simple() && currentActivity(); as activity) {
+      @if ((simple() || toolsHidden()) && currentActivity(); as activity) {
         <span class="activity" [title]="activity">{{ activity }}</span>
       }
     </p>
@@ -48,6 +51,17 @@
       [options]="shown.options"
       (chosen)="shown.choose($event)"
       (cancelled)="pickers.close()"
+    />
+  </div>
+} @else if (terminalMenuShown(); as menu) {
+  <div class="requests">
+    <app-chat-picker
+      [title]="menu.question || 'The agent is asking you something in its terminal'"
+      emptyText=""
+      cancelLabel="Answer in the terminal"
+      [options]="menu.options ?? []"
+      (chosen)="answerTerminalMenu($event)"
+      (cancelled)="terminalRequested.emit()"
     />
   </div>
 } @else if (requests.list().length > 0) {
