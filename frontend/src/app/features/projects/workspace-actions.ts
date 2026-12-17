@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { Browser, Dialogs } from '@wailsio/runtime';
+import { Dialogs } from '@wailsio/runtime';
 import type { Project, ProjectGroup, Task } from '@backend/domain';
 import type { Shell } from '@backend/features/terminals';
 import { Service as SourceControlService } from '@backend/features/sourcecontrol';
@@ -28,6 +28,7 @@ import { I18nStore } from '@shared/i18n/i18n-store';
 import { WorktreeHookSetupStore } from '@features/worktree-hook-setup/worktree-hook-setup-store';
 import { ProjectFilterStore } from './project-filter-store';
 import { siblingStop, tabStops } from './tab-cycle';
+import { openExternalUrl } from '@core/runtime/external-link';
 
 /** How much each agent status needs the user, to pick the agent to show. */
 const ATTENTION_RANK: Partial<Record<TaskStatus, number>> = {
@@ -153,7 +154,7 @@ export class WorkspaceActions {
             tracker: this.trackers.nameOf(this.trackers.trackerOf(issueKey) ?? 'jira'),
           }),
           icon: 'external',
-          run: () => void Browser.OpenURL(this.trackers.issueUrl(issueKey)),
+          run: () => void openExternalUrl(this.trackers.issueUrl(issueKey)),
         },
         {},
       );

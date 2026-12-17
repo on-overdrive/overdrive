@@ -1,9 +1,10 @@
 import { Component, inject, input } from '@angular/core';
-import { Browser, Clipboard } from '@wailsio/runtime';
+import { Clipboard } from '@wailsio/runtime';
 import { ToastStore } from '@core/notifications/toast-store';
 import { Icon } from '@shared/icon';
 import { IconButton } from '@shared/icon-button';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
+import { openExternalUrl } from '@core/runtime/external-link';
 
 /** Where the running project answers, to open it in the browser or copy its address. */
 @Component({
@@ -78,7 +79,7 @@ export class RunAddressCard {
 
   protected async open(address: string): Promise<void> {
     try {
-      await Browser.OpenURL(address);
+      await openExternalUrl(address);
     } catch (error) {
       this.toasts.showFailure(error);
     }

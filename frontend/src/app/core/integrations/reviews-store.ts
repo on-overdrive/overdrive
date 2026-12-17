@@ -1,5 +1,4 @@
 import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
-import { Browser } from '@wailsio/runtime';
 import type { BuildFinishedEvent, Task } from '@backend/domain';
 import {
   Service as ReviewsService,
@@ -15,6 +14,7 @@ import { onRuntimeEvent } from '@core/runtime/runtime-events';
 import { ProjectsStore } from '@core/workspace/projects-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { I18nStore } from '@shared/i18n/i18n-store';
+import { openExternalUrl } from '@core/runtime/external-link';
 
 /** A service Overdrive reads pull requests or builds from. */
 export type ReviewService = 'github' | 'gitlab' | 'gitea' | 'jenkins' | 'sonar';
@@ -262,7 +262,7 @@ export class ReviewsStore {
         ? (GATE_RESULT_MESSAGES[event.status] ?? 'Quality gate of {task} changed')
         : (BUILD_RESULT_MESSAGES[event.status] ?? 'Build of {task} finished');
     const action = event.url
-      ? { label: 'Open', run: () => void Browser.OpenURL(event.url) }
+      ? { label: 'Open', run: () => void openExternalUrl(event.url) }
       : undefined;
     this.toasts.show(
       this.i18n.t(message, { task: task?.title ?? event.branch }),

@@ -1,5 +1,4 @@
 import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
-import { Browser } from '@wailsio/runtime';
 import { onMacOS } from '@core/runtime/desktop-host';
 import { readFailure } from '@core/runtime/failure';
 import { Icon, type IconName } from '@shared/icon';
@@ -7,6 +6,7 @@ import { IconButton } from '@shared/icon-button';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { isSaveShortcut } from '@shared/save-shortcut';
+import { openExternalUrl } from '@core/runtime/external-link';
 
 /** A permission to give a token, named as the page creating the token does. */
 export interface TokenPermission {
@@ -197,7 +197,7 @@ export class ConnectionCard {
       this.user().trim(),
     );
     if (page) {
-      void Browser.OpenURL(page);
+      void openExternalUrl(page);
     } else {
       this.failure.set(
         this.i18n.t('Enter the {field} first', {

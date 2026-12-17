@@ -1,5 +1,4 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { Browser } from '@wailsio/runtime';
 import {
   Service as PluginsService,
   type Action,
@@ -10,6 +9,7 @@ import { inDesktopHost } from '@core/runtime/desktop-host';
 import { onRuntimeEvent } from '@core/runtime/runtime-events';
 import { CommandRegistry } from '@core/shortcuts/command-registry';
 import { isIconName, type IconName } from '@shared/icon';
+import { openExternalUrl } from '@core/runtime/external-link';
 
 /** Prefix of the commands plugins add, which plugin actions cannot run. */
 export const PLUGIN_COMMAND_PREFIX = 'plugin.';
@@ -262,7 +262,7 @@ export class PluginInterfaceStore {
    */
   private run(pluginIdentifier: string, action: Action): void {
     if (action.url) {
-      void Browser.OpenURL(action.url);
+      void openExternalUrl(action.url);
     } else if (action.command) {
       if (!action.command.startsWith(PLUGIN_COMMAND_PREFIX)) {
         this.commands.run(action.command);

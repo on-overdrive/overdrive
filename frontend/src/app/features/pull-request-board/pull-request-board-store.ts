@@ -1,5 +1,4 @@
 import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
-import { Browser } from '@wailsio/runtime';
 import { AgentWork, type PullRequestBoardReadEvent } from '@backend/domain';
 import {
   Service as ReviewsService,
@@ -23,6 +22,7 @@ import { WorkspaceActions } from '@features/projects/workspace-actions';
 import { storeCloneFolder } from '@core/workspace/clone-folder';
 import { attentionCount } from './board-columns';
 import { DEFAULT_REVIEW_BRIEF, REVIEW_PROMPT } from './review-instructions';
+import { openExternalUrl } from '@core/runtime/external-link';
 
 /** The agent a review starts with when it is installed. */
 const PREFERRED_REVIEW_AGENT = 'claude';
@@ -166,12 +166,12 @@ export class PullRequestBoardStore {
   }
 
   openInBrowser(pullRequest: BoardPullRequest): void {
-    void Browser.OpenURL(pullRequest.url);
+    void openExternalUrl(pullRequest.url);
   }
 
   /** Opens the page of the checks, on the failing one when there is one. */
   openChecks(pullRequest: BoardPullRequest): void {
-    void Browser.OpenURL(pullRequest.checksUrl || pullRequest.url);
+    void openExternalUrl(pullRequest.checksUrl || pullRequest.url);
   }
 
   /**

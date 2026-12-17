@@ -1,5 +1,4 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { Browser } from '@wailsio/runtime';
 import { TaskStatus, TerminalRole } from '@backend/domain';
 import { ToastStore } from '@core/notifications/toast-store';
 import { AgentStatusesStore } from '@core/workspace/agent-statuses-store';
@@ -12,6 +11,7 @@ import { TerminalStatesStore } from '@features/layout/terminal-states-store';
 import { Icon } from '@shared/icon';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
+import { openExternalUrl } from '@core/runtime/external-link';
 
 /** The agent with a remote control. */
 const REMOTE_CONTROL_PROVIDER = 'claude-code';
@@ -119,7 +119,7 @@ export class RemoteControlButton {
       return;
     }
     if (this.page()) {
-      void Browser.OpenURL(this.page());
+      void openExternalUrl(this.page());
       return;
     }
     // The Enter that sends the command would answer the question instead.
