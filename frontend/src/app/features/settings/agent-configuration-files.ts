@@ -1,6 +1,8 @@
 import { Component, inject, input, output } from '@angular/core';
 import { Service as AgentsService, type ConfigurationFile } from '@backend/features/agents';
 import { ContextMenuStore, type MenuItem } from '@core/dialogs/context-menu-store';
+import { PanelsStore } from '@core/workspace/panels-store';
+import { WorkspaceActions } from '@features/projects/workspace-actions';
 import { ToastStore } from '@core/notifications/toast-store';
 import { EditorsStore } from '@core/workspace/editors-store';
 import { I18nStore } from '@shared/i18n/i18n-store';
@@ -14,7 +16,14 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
   selector: 'app-agent-configuration-files',
   imports: [TranslatePipe],
   template: `
-    <span class="field-label">{{ 'Configuration of the user' | t }}</span>
+    <div class="heading">
+      <span class="field-label">{{ 'Configuration of the user' | t }}</span>
+      @if (agent() === 'claude-code') {
+        <button type="button" class="button small" (click)="audit()">
+          {{ 'Audit the Claude configuration' | t }}
+        </button>
+      }
+    </div>
     <ul>
       @for (file of files(); track file.path) {
         <li>
@@ -35,6 +44,12 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
       display: flex;
       flex-direction: column;
       gap: var(--space-3);
+    }
+    .heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-5);
     }
     .field-label {
       color: var(--color-text-muted);
@@ -98,6 +113,15 @@ export class AgentConfigurationFiles {
   private readonly contextMenu = inject(ContextMenuStore);
   private readonly toasts = inject(ToastStore);
   private readonly i18n = inject(I18nStore);
+  private readonly panels = inject(PanelsStore);
+  private readonly workspaceActions = inject(WorkspaceActions);
+
+  /** Runs /doctor prompt-audit in the folder of these files, then shows its tab. */
+  protected audit(): void {
+    const folder = this.files()[0].path.replace(/[\\/][^\\/]+$/, '');
+    this.panels.settingsOpen.set(false);
+    void this.workspaceActions.auditUserClaudeConfiguration(folder);
+  }
 
   protected chooseEditor(event: MouseEvent, file: ConfigurationFile): void {
     const items: MenuItem[] = this.editors.editors().map((editor) => ({
