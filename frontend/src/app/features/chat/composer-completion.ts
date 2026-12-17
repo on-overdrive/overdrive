@@ -80,6 +80,34 @@ export class ComposerCompletion {
     }
   }
 
+  /**
+   * Moves in or takes the open completions with a key; returns whether the
+   * key served.
+   */
+  handleKey(event: KeyboardEvent, choose: (suggestion: Suggestion | undefined) => void): boolean {
+    switch (event.key) {
+      case 'ArrowDown':
+      case 'ArrowUp':
+        event.preventDefault();
+        this.move(event.key === 'ArrowDown' ? 1 : -1);
+        return true;
+      case 'Enter':
+      case 'Tab':
+        if (this.suggestions().length > 0 && !event.shiftKey) {
+          event.preventDefault();
+          choose(this.chosen());
+          return true;
+        }
+        return false;
+      case 'Escape':
+        event.preventDefault();
+        event.stopPropagation();
+        this.close();
+        return true;
+    }
+    return false;
+  }
+
   /** The highlighted completion. */
   chosen(): Suggestion | undefined {
     return this.suggestions()[this.active()];
