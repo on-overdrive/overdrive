@@ -11,12 +11,19 @@ export interface ToastAction {
   run: () => void;
 }
 
+/** What a toast tells under its message, such as an alert and its causes. */
+export interface ToastDetails {
+  summary?: string;
+  rows: { label: string; value: string }[];
+}
+
 /** A short message shown at the bottom of the window. */
 export interface Toast {
   identifier: number;
   message: string;
   tone: 'information' | 'success' | 'warning' | 'error';
   action?: ToastAction;
+  details?: ToastDetails;
 }
 
 /** Shows short messages that disappear on their own. */
@@ -31,8 +38,9 @@ export class ToastStore {
     tone: Toast['tone'] = 'information',
     action?: ToastAction,
     durationMilliseconds?: number,
+    details?: ToastDetails,
   ): void {
-    const toast: Toast = { identifier: this.nextIdentifier++, message, tone, action };
+    const toast: Toast = { identifier: this.nextIdentifier++, message, tone, action, details };
     this.toasts.update((toasts) => [...toasts, toast]);
     const duration =
       durationMilliseconds ??

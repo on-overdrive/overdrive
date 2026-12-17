@@ -161,6 +161,8 @@ type Service struct {
 // TaskTitles gives the title of a task, empty for an unknown one.
 type TaskTitles interface {
 	TaskTitle(taskID string) string
+	// TaskProject is the name of the project of a task; empty when unknown.
+	TaskProject(taskID string) string
 }
 
 // UseTaskTitles names the conversations Overdrive runs after their task,
@@ -230,6 +232,9 @@ func (service *Service) placeConsumers(consumers []Consumer) {
 		if service.taskTitles != nil {
 			if title := service.taskTitles.TaskTitle(session.TaskID); title != "" {
 				consumers[index].Title = title
+			}
+			if project := service.taskTitles.TaskProject(session.TaskID); project != "" {
+				consumers[index].Project = project
 			}
 		}
 	}

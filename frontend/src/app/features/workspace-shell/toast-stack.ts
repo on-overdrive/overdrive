@@ -18,12 +18,26 @@ const TONE_ICONS: Record<Toast['tone'], IconName> = {
     @for (toast of toasts.toasts(); track toast.identifier) {
       <div
         class="toast"
+        [class.detailed]="toast.details"
         [attr.data-tone]="toast.tone"
         role="status"
         (click)="toasts.dismiss(toast.identifier)"
       >
         <app-icon class="tone" [name]="toneIcons[toast.tone]" [size]="14" />
-        <span class="message">{{ toast.message | t }}</span>
+        <div class="message">
+          <span class="headline">{{ toast.message | t }}</span>
+          @if (toast.details; as details) {
+            @if (details.summary) {
+              <p class="summary">{{ details.summary }}</p>
+            }
+            @for (row of details.rows; track $index) {
+              <div class="row">
+                <span class="label">{{ row.label }}</span>
+                <span class="value">{{ row.value }}</span>
+              </div>
+            }
+          }
+        </div>
         @if (toast.action; as action) {
           <button
             type="button"
@@ -44,6 +58,7 @@ const TONE_ICONS: Record<Toast['tone'], IconName> = {
       z-index: 150;
       display: flex;
       flex-direction: column;
+      align-items: flex-end;
       gap: var(--space-3);
       max-width: 420px;
     }
@@ -61,6 +76,37 @@ const TONE_ICONS: Record<Toast['tone'], IconName> = {
     }
     .message {
       flex: 1;
+      min-width: 0;
+    }
+    .toast.detailed {
+      width: 420px;
+      max-width: 100%;
+      padding: var(--space-5) var(--space-6);
+    }
+    .detailed .headline {
+      color: var(--color-text-strong);
+      font-weight: 600;
+    }
+    .summary {
+      margin: var(--space-1) 0 var(--space-3);
+      color: var(--color-text-muted);
+      font-size: var(--text-sm);
+    }
+    .row {
+      display: flex;
+      gap: var(--space-5);
+      justify-content: space-between;
+      padding: var(--space-1) 0;
+    }
+    .label {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .value {
+      flex: none;
+      color: var(--color-text-strong);
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
     }
     .action {
       flex: none;

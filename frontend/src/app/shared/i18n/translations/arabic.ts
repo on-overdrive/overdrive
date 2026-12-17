@@ -1732,6 +1732,8 @@ export const ARABIC: Record<string, string> = {
   'The 5-hour limit fills up fast': 'حد الخمس ساعات يمتلئ بسرعة',
   'The weekly limit will be reached': 'سيتم بلوغ الحد الأسبوعي',
   'The weekly limit fills up fast': 'الحد الأسبوعي يمتلئ بسرعة',
+  'Around {time}, at the current pace': 'حوالي {time}، بالوتيرة الحالية',
+  '{share} expected at the reset': '{share} متوقعة عند إعادة الضبط',
   'Read from the cache': 'مقروء من الذاكرة المؤقتة',
   'The share of the tokens sent to Claude that its cache already held, at a fraction of the price.':
     'نسبة الرموز المرسلة إلى Claude الموجودة مسبقًا في ذاكرته المؤقتة، بجزء من السعر.',

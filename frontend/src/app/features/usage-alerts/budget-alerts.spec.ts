@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { BudgetReachedEvent } from '@backend/domain';
-import { budgetDetails, budgetTitle } from './budget-alerts';
+import { budgetRow, budgetTitle } from './budget-alerts';
 
 const reached: BudgetReachedEvent = {
   taskId: 'task',
   terminalId: 'terminal',
-  title: 'Fix the login',
+  title: 'main',
+  project: 'shop',
   spent: 5.2,
   budget: 5,
   stopped: false,
@@ -18,7 +19,6 @@ describe('budget alerts', () => {
   });
 
   it('names the task and the amounts', () => {
-    expect(budgetDetails(reached, 'en')).toBe('Fix the login · $5.20 / $5.00');
-    expect(budgetDetails({ ...reached, title: '' }, 'en')).toBe('$5.20 / $5.00');
+    expect(budgetRow(reached, 'en')).toEqual({ label: 'shop / main', value: '$5.20 / $5.00' });
   });
 });

@@ -6,8 +6,8 @@ import { inDesktopHost } from '@core/runtime/desktop-host';
 import { onRuntimeEvent } from '@core/runtime/runtime-events';
 import { NotificationTarget } from '@features/workspace-shell/notification-target';
 import { I18nStore } from '@shared/i18n/i18n-store';
-import { budgetDetails, budgetTitle } from './budget-alerts';
-import { alertDetails, alertTaskId, alertTitle } from './usage-alerts';
+import { budgetRow, budgetTitle } from './budget-alerts';
+import { alertRows, alertSummary, alertTaskId, alertTitle } from './usage-alerts';
 
 /** An alert stays long enough to read the conversations it names. */
 const TOAST_MILLISECONDS = 20_000;
@@ -37,13 +37,14 @@ export class UsageAlertsStore {
       return;
     }
     this.toasts.show(
-      `${this.i18n.t(budgetTitle(reached))} · ${budgetDetails(reached, this.i18n.language())}`,
+      this.i18n.t(budgetTitle(reached)),
       'warning',
       {
         label: this.i18n.t('Open'),
         run: () => this.target.open({ taskId: reached.taskId }),
       },
       TOAST_MILLISECONDS,
+      { rows: [budgetRow(reached, this.i18n.language())] },
     );
   }
 
@@ -52,12 +53,15 @@ export class UsageAlertsStore {
     if (!title || !(await wanted())) {
       return;
     }
-    const message = `${this.i18n.t(title)} · ${alertDetails(alert, this.i18n.language())}`;
+    const summary = alertSummary(alert, this.i18n.language());
     const taskId = alertTaskId(alert);
     const action = taskId
       ? { label: this.i18n.t('Open'), run: () => this.target.open({ taskId }) }
       : undefined;
-    this.toasts.show(message, 'warning', action, TOAST_MILLISECONDS);
+    this.toasts.show(this.i18n.t(title), 'warning', action, TOAST_MILLISECONDS, {
+      summary: this.i18n.t(summary.text, summary.values),
+      rows: alertRows(alert),
+    });
   }
 }
 

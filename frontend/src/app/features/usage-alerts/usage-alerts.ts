@@ -13,26 +13,34 @@ export function alertTitle(alert: UsageAlertEvent): string {
   return TITLES[`${alert.window}/${alert.level}`] ?? '';
 }
 
-/**
- * When the limit is reached, or the share expected at the reset, then the
- * conversations responsible with their part:
- * "≈ 15:40 · Refactor the login 62% · Fix the tests 25%".
- */
-export function alertDetails(alert: UsageAlertEvent, language: string): string {
-  const parts: string[] = [];
-  if (alert.limitAt) {
-    const options: Intl.DateTimeFormatOptions =
-      alert.window === 'sevenDay'
-        ? { weekday: 'short', hour: '2-digit', minute: '2-digit' }
-        : { hour: '2-digit', minute: '2-digit' };
-    parts.push(`≈ ${new Intl.DateTimeFormat(language, options).format(new Date(alert.limitAt))}`);
-  } else {
-    parts.push(`→ ${Math.round(alert.projectedPercentage)}%`);
+/** When the limit is reached, or the share expected at the reset, in English. */
+export function alertSummary(
+  alert: UsageAlertEvent,
+  language: string,
+): { text: string; values: Record<string, string> } {
+  if (!alert.limitAt) {
+    const share = `${Math.round(alert.projectedPercentage)}%`;
+    return { text: '{share} expected at the reset', values: { share } };
   }
-  for (const consumer of alert.consumers ?? []) {
-    parts.push(`${consumer.title} ${Math.round(consumer.share * 100)}%`);
-  }
-  return parts.join(' · ');
+  const options: Intl.DateTimeFormatOptions =
+    alert.window === 'sevenDay'
+      ? { weekday: 'long', hour: '2-digit', minute: '2-digit' }
+      : { hour: '2-digit', minute: '2-digit' };
+  const time = new Intl.DateTimeFormat(language, options).format(new Date(alert.limitAt));
+  return { text: 'Around {time}, at the current pace', values: { time } };
+}
+
+/** The conversations responsible, with their part of the recent usage. */
+export function alertRows(alert: UsageAlertEvent): { label: string; value: string }[] {
+  return (alert.consumers ?? []).map((consumer) => ({
+    label: withProject(consumer.project, consumer.title),
+    value: `${Math.round(consumer.share * 100)}%`,
+  }));
+}
+
+/** Names a task after its project too: tasks of several projects share a title such as "main". */
+export function withProject(project: string, title: string): string {
+  return project && project !== title ? `${project} / ${title}` : title;
 }
 
 /** The task of the conversation that spends the most, when Overdrive runs it. */

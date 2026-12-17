@@ -193,12 +193,13 @@ func (watch *budgetWatch) checkTask(service *Service, agent RunningAgent, subjec
 }
 
 func (service *Service) announceBudget(agent RunningAgent, spent float64, budget float64, stopped bool) {
-	title := ""
+	title, project := "", ""
 	if service.taskTitles != nil {
 		title = service.taskTitles.TaskTitle(agent.TaskID)
+		project = service.taskTitles.TaskProject(agent.TaskID)
 	}
 	service.tracker.publisher.Publish(domain.EventBudgetReached, domain.BudgetReachedEvent{
-		TaskID: agent.TaskID, TerminalID: agent.TerminalID, Title: title,
+		TaskID: agent.TaskID, TerminalID: agent.TerminalID, Title: title, Project: project,
 		Spent: spent, Budget: budget, Stopped: stopped,
 	})
 }

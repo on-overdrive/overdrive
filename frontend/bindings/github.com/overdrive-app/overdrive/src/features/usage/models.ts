@@ -66,6 +66,11 @@ export interface Consumer {
     "title": string;
 
     /**
+     * Project is the project of its task, or the name of its folder.
+     */
+    "project": string;
+
+    /**
      * Folder is where the conversation worked.
      */
     "folder": string;

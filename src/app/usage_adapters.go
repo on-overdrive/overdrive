@@ -12,6 +12,7 @@ import (
 	"github.com/overdrive-app/overdrive/src/features/agents/pi"
 	"github.com/overdrive-app/overdrive/src/features/bots"
 	"github.com/overdrive-app/overdrive/src/features/conversations"
+	"github.com/overdrive-app/overdrive/src/features/projects"
 	"github.com/overdrive-app/overdrive/src/features/reviews"
 	"github.com/overdrive-app/overdrive/src/features/sessions"
 	"github.com/overdrive-app/overdrive/src/features/tasks"
@@ -36,6 +37,7 @@ func (adapter claudeSessions) ClaudeSessionsSince(since time.Time) []domain.Agen
 // taskTitles names the tasks of the conversations the usage alerts point at.
 type taskTitles struct {
 	repository *tasks.Repository
+	projects   *projects.Repository
 }
 
 func (adapter taskTitles) TaskTitle(taskID string) string {
@@ -44,6 +46,18 @@ func (adapter taskTitles) TaskTitle(taskID string) string {
 		return ""
 	}
 	return task.Title
+}
+
+func (adapter taskTitles) TaskProject(taskID string) string {
+	task, err := adapter.repository.Find(taskID)
+	if err != nil {
+		return ""
+	}
+	project, err := adapter.projects.Find(task.ProjectID)
+	if err != nil {
+		return ""
+	}
+	return project.Name
 }
 
 // agentConversations reads the conversations of the agents from where each

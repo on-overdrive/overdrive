@@ -97,20 +97,22 @@ type fixedTitles map[string]string
 
 func (titles fixedTitles) TaskTitle(taskID string) string { return titles[taskID] }
 
+func (titles fixedTitles) TaskProject(taskID string) string { return titles[taskID+"/project"] }
+
 func TestConsumersRunInOverdriveTakeTheTitleOfTheirTask(t *testing.T) {
 	service := NewService(NewTracker(nil, nil, ""), fixedSessions{
 		{TaskID: "task", TerminalID: "task:agent", ProviderSessionIdentifier: "inside"},
 	})
-	UseTaskTitles(service, fixedTitles{"task": "Usage alerts"})
+	UseTaskTitles(service, fixedTitles{"task": "main", "task/project": "overdrive"})
 	consumers := []Consumer{
-		{Conversation: "inside", Title: "Jump back in"},
-		{Conversation: "outside", Title: "Elsewhere"},
+		{Conversation: "inside", Title: "Jump back in", Project: "worktree"},
+		{Conversation: "outside", Title: "Elsewhere", Project: "folder"},
 	}
 	service.placeConsumers(consumers)
-	if consumers[0].Title != "Usage alerts" || consumers[0].TaskID != "task" {
+	if consumers[0].Title != "main" || consumers[0].Project != "overdrive" || consumers[0].TaskID != "task" {
 		t.Fatalf("the conversation of a task = %+v", consumers[0])
 	}
-	if consumers[1].Title != "Elsewhere" || consumers[1].TaskID != "" {
+	if consumers[1].Title != "Elsewhere" || consumers[1].Project != "folder" || consumers[1].TaskID != "" {
 		t.Fatalf("a conversation outside Overdrive = %+v", consumers[1])
 	}
 }

@@ -35,6 +35,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The alerts of a limit that fills up and of a budget name the project of each
+  task, as "main" may be the branch of any. In the window, they are larger,
+  with one line for each conversation.
 - A message sent from the chat to a resumed Claude Code conversation, in a
   folder it does not trust yet, no longer answers "No, exit" to its question,
   which stopped the agent. The chat points to the question in the terminal.

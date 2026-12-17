@@ -334,6 +334,9 @@ type UsageConsumer struct {
 	TaskID     string `json:"taskId"`
 	TerminalID string `json:"terminalId"`
 	Title      string `json:"title"`
+	// Project is the project of its task, or the folder it works in: a title
+	// such as "main" names a branch of any of them.
+	Project string `json:"project"`
 	// Share is its part of the recent spending, from 0 to 1.
 	Share float64 `json:"share"`
 }
@@ -359,6 +362,7 @@ type BudgetReachedEvent struct {
 	TaskID     string  `json:"taskId"`
 	TerminalID string  `json:"terminalId"`
 	Title      string  `json:"title"`
+	Project    string  `json:"project"`
 	Spent      float64 `json:"spent"`
 	Budget     float64 `json:"budget"`
 	// Stopped tells that the agent was stopped.

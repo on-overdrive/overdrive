@@ -60,7 +60,7 @@ func (notifier *Notifier) announceUsageAlert(alert domain.UsageAlertEvent) {
 
 // usageAlertBody tells when the limit is reached, or the share expected at
 // the reset, then the conversations responsible with their part, in figures
-// that need no translation: "≈ 15:40 · Refactor the login 62% · Fix 25%".
+// that need no translation: "≈ 15:40 · shop / Refactor the login 62%".
 func usageAlertBody(alert domain.UsageAlertEvent, location *time.Location) string {
 	parts := []string{}
 	if alert.LimitAt != nil {
@@ -69,9 +69,18 @@ func usageAlertBody(alert domain.UsageAlertEvent, location *time.Location) strin
 		parts = append(parts, fmt.Sprintf("→ %d%%", int(math.Round(alert.ProjectedPercentage))))
 	}
 	for _, consumer := range alert.Consumers {
-		parts = append(parts, fmt.Sprintf("%s %d%%", consumer.Title, int(math.Round(consumer.Share*100))))
+		parts = append(parts, fmt.Sprintf("%s %d%%", withProject(consumer.Project, consumer.Title), int(math.Round(consumer.Share*100))))
 	}
 	return strings.Join(parts, " · ")
+}
+
+// withProject names a task after its project too, as tasks of several
+// projects share a title such as "main".
+func withProject(project string, title string) string {
+	if project == "" || project == title {
+		return title
+	}
+	return project + " / " + title
 }
 
 // clock writes a moment as an hour, with the day for the weekly window.

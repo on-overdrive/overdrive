@@ -1765,6 +1765,8 @@ export const SPANISH: Record<string, string> = {
   'The 5-hour limit fills up fast': 'El límite de 5 horas se llena rápido',
   'The weekly limit will be reached': 'Se alcanzará el límite semanal',
   'The weekly limit fills up fast': 'El límite semanal se llena rápido',
+  'Around {time}, at the current pace': 'Hacia {time}, al ritmo actual',
+  '{share} expected at the reset': '{share} previsto al restablecerse',
   'Read from the cache': 'Leído de la caché',
   'The share of the tokens sent to Claude that its cache already held, at a fraction of the price.':
     'La parte de los tokens enviados a Claude que su caché ya contenía, por una fracción del precio.',

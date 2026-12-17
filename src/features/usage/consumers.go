@@ -28,6 +28,8 @@ type Consumer struct {
 	Conversation string `json:"conversation"`
 	// Title is the title of the conversation, or the name of its folder.
 	Title string `json:"title"`
+	// Project is the project of its task, or the name of its folder.
+	Project string `json:"project"`
 	// Folder is where the conversation worked.
 	Folder string `json:"folder"`
 	// Share is its part of what every conversation spent lately, from 0 to 1.
@@ -68,8 +70,9 @@ func consumersOf(answers []answer, titles map[string]conversationTitle, from tim
 		}
 		consumer := Consumer{Conversation: conversation, Folder: folders[conversation], Share: share}
 		consumer.Title = titles[conversation].text
+		consumer.Project = filepath.Base(consumer.Folder)
 		if consumer.Title == "" {
-			consumer.Title = filepath.Base(consumer.Folder)
+			consumer.Title = consumer.Project
 		}
 		if dollarsPerPercent > 0 && hours > 0 {
 			consumer.PercentagePerHour = cost / dollarsPerPercent / hours

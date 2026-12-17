@@ -1696,6 +1696,8 @@ export const CHINESE: Record<string, string> = {
   'The 5-hour limit fills up fast': '5 小时限额消耗很快',
   'The weekly limit will be reached': '将达到每周限额',
   'The weekly limit fills up fast': '每周限额消耗很快',
+  'Around {time}, at the current pace': '按当前速度，约在 {time}',
+  '{share} expected at the reset': '预计重置时达到 {share}',
   'Read from the cache': '从缓存读取',
   'The share of the tokens sent to Claude that its cache already held, at a fraction of the price.':
     '发送给 Claude 的令牌中已在缓存里的比例，价格仅为一小部分。',

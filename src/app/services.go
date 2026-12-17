@@ -411,7 +411,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 	featureServices.commandServer = cli.NewServer(commandLinePorts(featureServices), paths.CommandLineConnectionFile())
 	// New usage from Claude Code may put a plan limit at risk.
 	usageService := featureServices.Usage
-	usage.UseTaskTitles(usageService, taskTitles{repository: taskRepository})
+	usage.UseTaskTitles(usageService, taskTitles{repository: taskRepository, projects: projectRepository})
 	usageLedger := usage.NewLedger(connection)
 	usage.UseLedger(usageService, usageLedger)
 	reviews.UseMergeRecorder(featureServices.Reviews, mergeRecorder{ledger: usageLedger})

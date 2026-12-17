@@ -189,6 +189,7 @@ export interface BudgetReachedEvent {
     "taskId": string;
     "terminalId": string;
     "title": string;
+    "project": string;
     "spent": number;
     "budget": number;
 
@@ -912,6 +913,12 @@ export interface UsageConsumer {
     "taskId": string;
     "terminalId": string;
     "title": string;
+
+    /**
+     * Project is the project of its task, or the folder it works in: a title
+     * such as "main" names a branch of any of them.
+     */
+    "project": string;
 
     /**
      * Share is its part of the recent spending, from 0 to 1.

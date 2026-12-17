@@ -41,11 +41,11 @@ func (notifier *Notifier) announceBudgetReached(reached domain.BudgetReachedEven
 }
 
 // budgetBody gives the task and the amounts, in figures that need no
-// translation: "Fix the login · $5.20 / $5.00".
+// translation: "shop / Fix the login · $5.20 / $5.00".
 func budgetBody(reached domain.BudgetReachedEvent) string {
 	amounts := fmt.Sprintf("$%.2f / $%.2f", reached.Spent, reached.Budget)
 	if reached.Title == "" {
 		return amounts
 	}
-	return reached.Title + " · " + amounts
+	return withProject(reached.Project, reached.Title) + " · " + amounts
 }

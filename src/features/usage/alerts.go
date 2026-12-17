@@ -182,6 +182,7 @@ func alertOf(report WindowReport, level string) domain.UsageAlertEvent {
 			TaskID:     consumer.TaskID,
 			TerminalID: consumer.TerminalID,
 			Title:      consumer.Title,
+			Project:    consumer.Project,
 			Share:      consumer.Share,
 		})
 	}
