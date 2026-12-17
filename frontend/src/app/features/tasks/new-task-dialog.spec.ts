@@ -109,4 +109,15 @@ describe('NewTaskDialog', () => {
     expect(question()).toBeUndefined();
     expect(create).toHaveBeenCalledOnce();
   });
+
+  it('creates the task on a new branch named after it, from the base branch', async () => {
+    await createFrom({ assignee: '', assignedToMe: false });
+
+    expect(create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        startPoint: { kind: 'base', value: '' },
+        branchName: expect.stringContaining('WEB-44'),
+      }),
+    );
+  });
 });
