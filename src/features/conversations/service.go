@@ -132,7 +132,7 @@ func (service *Service) Conversation(taskID string, terminalID string, knownRevi
 			Revision:     revision,
 			Changed:      revision != knownRevision,
 			Messages:     []Message{},
-			AsksForTrust: service.asksForTrust(terminalID),
+			AsksForTrust: service.asksForTrust(terminalID, session, path),
 		}, nil
 	}
 	information, err := os.Stat(path)
@@ -140,14 +140,15 @@ func (service *Service) Conversation(taskID string, terminalID string, knownRevi
 		return Conversation{}, fmt.Errorf("reading the transcript: %w", err)
 	}
 	revision := fmt.Sprintf("%s:%d:%d", session.ID, information.Size(), information.ModTime().UnixNano())
+	asksForTrust := service.asksForTrust(terminalID, session, path)
 	if revision == knownRevision {
-		return Conversation{Supported: true, Revision: revision, Changed: false}, nil
+		return Conversation{Supported: true, Revision: revision, Changed: false, AsksForTrust: asksForTrust}, nil
 	}
 	messages, err := service.messagesOf(path, revision, read)
 	if err != nil {
 		return Conversation{}, err
 	}
-	conversation := Conversation{Supported: true, Revision: revision, Changed: true, Messages: messages}
+	conversation := Conversation{Supported: true, Revision: revision, Changed: true, Messages: messages, AsksForTrust: asksForTrust}
 	if len(messages) > maximumMessages {
 		conversation.Messages = messages[len(messages)-maximumMessages:]
 		conversation.Truncated = true
@@ -194,8 +195,7 @@ func (service *Service) Send(taskID string, terminalID string, text string) erro
 	if err != nil {
 		return err
 	}
-	if found && service.transcripts.Transcript(session.ProviderIdentifier, session.ProviderSessionIdentifier) == "" &&
-		service.asksForTrust(terminalID) {
+	if found && service.asksForTrust(terminalID, session, service.transcripts.Transcript(session.ProviderIdentifier, session.ProviderSessionIdentifier)) {
 		return failures.New(failures.KindConflict, "the agent asks whether to trust this folder: answer it in its terminal first")
 	}
 	// A message is pasted, so its line breaks stay in it and the agent

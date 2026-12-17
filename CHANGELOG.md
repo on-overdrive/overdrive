@@ -18,6 +18,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A quieter interface: section labels are in sentence case instead of
   spaced capitals, no text is heavier than semibold, spacing follows a 4px
   grid, and short hints and messages end without a period.
+
+### Fixed
+
+- A message sent from the chat to a resumed Claude Code conversation, in a
+  folder it does not trust yet, no longer answers "No, exit" to its question,
+  which stopped the agent. The chat points to the question in the terminal.
+
 ## [0.23.1] - 2026-12-17
 
 ### Fixed

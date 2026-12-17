@@ -1,8 +1,11 @@
 package conversations
 
 import (
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/overdrive-app/overdrive/src/domain"
 )
@@ -41,6 +44,48 @@ func TestSendLeavesTheTrustQuestionToTheUser(t *testing.T) {
 			}
 			if testCase.asks && len(terminal.writes) != 0 {
 				t.Fatalf("typed %q into the question", terminal.writes)
+			}
+		})
+	}
+}
+
+func TestSendLeavesTheTrustQuestionOfAResumedConversation(t *testing.T) {
+	terminalID := domain.AgentTerminalID("task")
+	started := time.Now()
+	path := filepath.Join(t.TempDir(), "s1.jsonl")
+	if err := os.WriteFile(path, []byte(claudeTranscript), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	cases := map[string]struct {
+		written time.Time
+		asks    bool
+	}{
+		"transcript of the earlier run": {written: started.Add(-time.Hour), asks: true},
+		"question quoted since":         {written: started.Add(time.Minute), asks: false},
+	}
+	for name, testCase := range cases {
+		t.Run(name, func(t *testing.T) {
+			if err := os.Chtimes(path, testCase.written, testCase.written); err != nil {
+				t.Fatal(err)
+			}
+			terminal := &rewindTerminal{printed: trustQuestion}
+			sessions := fakeSessions{terminalID: {
+				ID: "1", ProviderIdentifier: "claude-code", ProviderSessionIdentifier: "s1", StartedAt: started,
+			}}
+			service := NewService(sessions, fakeTranscripts{"s1": path}, terminal, fakeWorktrees{}, nil)
+			conversation, err := service.Conversation("task", terminalID, "")
+			if err != nil {
+				t.Fatal(err)
+			}
+			again, err := service.Conversation("task", terminalID, conversation.Revision)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if conversation.AsksForTrust != testCase.asks || again.AsksForTrust != testCase.asks {
+				t.Fatalf("AsksForTrust = %v then %v, want %v", conversation.AsksForTrust, again.AsksForTrust, testCase.asks)
+			}
+			if err := service.Send("task", terminalID, "review this"); (err != nil) != testCase.asks {
+				t.Fatalf("Send() error = %v", err)
 			}
 		})
 	}
