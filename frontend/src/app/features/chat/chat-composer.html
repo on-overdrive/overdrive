@@ -1,0 +1,111 @@
+@if (completion.trigger(); as trigger) {
+  <app-chat-suggestions
+    class="suggestions"
+    [title]="trigger.kind === 'command' ? 'Commands' : 'Files'"
+    [suggestions]="completion.suggestions()"
+    [active]="completion.active()"
+    [loading]="completion.loading()"
+    (hovered)="completion.active.set($event)"
+    (chosen)="choose($event)"
+  />
+}
+@if (previewed(); as previewed) {
+  <app-image-preview [source]="previewed" (closed)="this.previewed.set('')" />
+}
+<!-- Files dropped here come back from the backend with their paths. -->
+<div
+  class="card"
+  data-file-drop-target
+  [attr.data-chat-terminal-id]="terminalId()"
+  [class.disabled]="disabled()"
+  [class.shell]="shellMode()"
+  (click)="field.focus()"
+>
+  @if (attachments.list().length > 0) {
+    <app-chat-attachments
+      [attachments]="attachments.list()"
+      (click)="$event.stopPropagation()"
+      (previewed)="previewed.set($event)"
+      (removed)="attachments.remove($event)"
+    />
+  }
+  <div class="field">
+    @if (argumentHint(); as argumentHint) {
+      <div class="argument-hint" aria-hidden="true">
+        <span class="typed">{{ text() }}</span>{{ argumentHint }}
+      </div>
+    }
+    <textarea
+      #field
+      rows="2"
+      [attr.aria-label]="'Message the agent' | t"
+      [placeholder]="promptSuggestion() || (placeholder() | t)"
+      [value]="text()"
+      [class.suggested]="promptSuggestion()"
+      [disabled]="disabled()"
+      (input)="change()"
+      (keydown)="keydown($event)"
+      (click)="complete()"
+      (paste)="pasteImage($event)"
+      (blur)="completion.close()"
+    ></textarea>
+    @if (promptSuggestion() && text() === '' && !disabled()) {
+      <button
+        type="button"
+        class="take-suggestion"
+        [attr.title]="'Use the suggestion' | t"
+        [attr.aria-label]="'Use the suggestion' | t"
+        (click)="takeSuggestion()"
+      >
+        <kbd>Tab</kbd>
+      </button>
+    }
+  </div>
+  <div class="toolbar" (click)="$event.stopPropagation()">
+    <button
+      type="button"
+      class="tool"
+      [disabled]="disabled()"
+      [attr.title]="'Mention files' | t"
+      [attr.aria-label]="'Mention files' | t"
+      (click)="mentionFiles()"
+    >
+      <app-icon name="plus" [size]="16" />
+    </button>
+    <app-chat-model-chip
+      [taskId]="taskId()"
+      [terminalId]="terminalId()"
+      [provider]="provider()"
+      [agentName]="agentName()"
+      [running]="running()"
+      (command)="sent.emit($event)"
+    />
+    @if (shellMode()) {
+      <span class="shell-badge">{{ 'Shell mode' | t }}</span>
+    }
+    <span class="spacer"></span>
+    <ng-content select="[chatComposerTool]" />
+    <app-chat-dictation-button [disabled]="disabled()" (transcribed)="insertAtCursor($event)" />
+    @if (working()) {
+      <button
+        type="button"
+        class="tool"
+        [attr.title]="'Stop the turn' | t"
+        [attr.aria-label]="'Stop the turn' | t"
+        (click)="stopped.emit()"
+      >
+        <app-icon name="stop" [size]="16" />
+      </button>
+    }
+    <button
+      type="button"
+      class="send"
+      [disabled]="!canSend()"
+      [attr.title]="'Send' | t"
+      [attr.aria-label]="'Send' | t"
+      (click)="send()"
+    >
+      <app-icon name="push" [size]="15" />
+    </button>
+  </div>
+</div>
