@@ -128,7 +128,7 @@ func validUserIdentifier(identifier string) bool {
 		return false
 	}
 	for _, character := range identifier {
-		if !(character == '-' || character >= 'a' && character <= 'z' || character >= '0' && character <= '9') {
+		if character != '-' && (character < 'a' || character > 'z') && (character < '0' || character > '9') {
 			return false
 		}
 	}

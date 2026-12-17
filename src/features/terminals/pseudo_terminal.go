@@ -24,9 +24,9 @@ type pseudoTerminal struct {
 	colors   func() Colors
 	answerer colorAnswerer
 
-	mutex            sync.Mutex
-	running          bool
-	exitCode         int
+	mutex    sync.Mutex
+	running  bool
+	exitCode int
 	// closing notes that Overdrive stopped the process: whatever code a
 	// killed process gets on the platform, its exit is a stop.
 	closing          bool

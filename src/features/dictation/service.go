@@ -260,7 +260,7 @@ func (service *Service) Transcribe(recording string, model string, language stri
 	if err != nil {
 		return "", fmt.Errorf("could not keep the recording: %w", err)
 	}
-	defer os.Remove(file.Name())
+	defer func() { _ = os.Remove(file.Name()) }()
 	_, writeErr := file.Write(audio)
 	if closeErr := file.Close(); writeErr == nil {
 		writeErr = closeErr

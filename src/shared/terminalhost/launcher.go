@@ -198,7 +198,7 @@ func linkExecutable(executable string, directory string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	defer source.Close()
+	defer func() { _ = source.Close() }()
 	digest := sha256.New()
 	if _, err := io.Copy(digest, source); err != nil {
 		return "", err

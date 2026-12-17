@@ -159,7 +159,7 @@ func (reading *transcriptReading) read(file string) {
 	if err != nil {
 		return
 	}
-	defer handle.Close()
+	defer func() { _ = handle.Close() }()
 	scanner := bufio.NewScanner(handle)
 	scanner.Buffer(make([]byte, 0, 64*1024), maximumTranscriptLine)
 	// toolNames names each call of a tool; pending are the tools whose

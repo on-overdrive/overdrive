@@ -269,14 +269,12 @@ func (manager *Manager) ExcludeFromGit(ctx context.Context, repositoryPath strin
 	if err != nil {
 		return fmt.Errorf("opening %s: %w", excludePath, err)
 	}
-	defer file.Close()
-
 	prefix := ""
 	if len(content) > 0 && !strings.HasSuffix(string(content), "\n") {
 		prefix = "\n"
 	}
 	_, err = file.WriteString(prefix + pattern + "\n")
-	return err
+	return errors.Join(err, file.Close())
 }
 
 // List returns the worktrees of a repository.

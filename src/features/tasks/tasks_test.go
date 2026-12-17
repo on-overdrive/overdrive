@@ -412,7 +412,7 @@ func TestWorktreeHooksRunGlobalThenProjectThenRepositoryScript(t *testing.T) {
 	setup := environment.terminals.startedTerminals()[0]
 	script := setup.Command[len(setup.Command)-1]
 	global, project, repository := strings.Index(script, "cp ../.env"), strings.Index(script, "npm install"), strings.Index(script, "make setup")
-	if global < 0 || !(global < project && project < repository) {
+	if global < 0 || global >= project || project >= repository {
 		t.Fatalf("setup script = %q, want the global hook, the project hook, then overdrive.yaml", script)
 	}
 	if setup.Environment["OVERDRIVE_BRANCH"] != "task-branch" || setup.Environment["OVERDRIVE_WORKTREE_PATH"] == "" {

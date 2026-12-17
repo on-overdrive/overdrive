@@ -94,7 +94,7 @@ func firstMessage(path string) string {
 	if err != nil {
 		return ""
 	}
-	defer file.Close()
+	defer func() { _ = file.Close() }()
 	messages, _ := readClaudeCode(io.LimitReader(file, firstMessageWindow))
 	for _, message := range messages {
 		if message.Role == RoleUser && len(message.Parts) > 0 && message.Parts[0].Kind == PartText {

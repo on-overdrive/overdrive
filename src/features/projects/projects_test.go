@@ -277,7 +277,7 @@ func TestReorderPlacesGroupsAndProjectsInOneOrder(t *testing.T) {
 	projects, _ := service.List()
 	groups, _ := service.Groups()
 	positions := map[string]int{projects[0].ID: projects[0].Position, projects[1].ID: projects[1].Position}
-	if !(positions[second.ID] < groups[0].Position && groups[0].Position < positions[first.ID]) {
+	if positions[second.ID] >= groups[0].Position || groups[0].Position >= positions[first.ID] {
 		t.Fatalf("positions = %v, group at %d", positions, groups[0].Position)
 	}
 	if len(groups) != 1 || !groups[0].Pinned {
