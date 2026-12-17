@@ -31,6 +31,9 @@ const transcriptionTimeout = 5 * time.Minute
 // progressInterval spaces the progress events of a download.
 const progressInterval = 200 * time.Millisecond
 
+// modelsFolderPermissions lets everyone read the folder of the models.
+const modelsFolderPermissions = 0o755
+
 // annotations are what Whisper writes for sounds that are not speech, such
 // as [BLANK_AUDIO] or (music).
 var annotations = regexp.MustCompile(`\[[^\]]*\]|\([^)]*\)|\*[^*]*\*`)
@@ -44,10 +47,10 @@ type Service struct {
 	findExecutable func() string
 	// modelAddress returns where a model downloads from; replaced in tests.
 	modelAddress func(identifier string) string
-	// findBrew finds Homebrew; releasesAddress lists whisper.cpp's releases,
-	// where the Windows build is found. Replaced in tests.
-	findBrew        func() string
-	releasesAddress string
+	// findBrew finds Homebrew; windowsBuild is the build of whisper.cpp
+	// installed on Windows. Replaced in tests.
+	findBrew     func() string
+	windowsBuild pinnedBuild
 
 	mutex    sync.Mutex
 	download *DownloadProgress
@@ -58,11 +61,11 @@ type Service struct {
 // NewService returns the dictation service, keeping models in directory.
 func NewService(directory string, publisher *eventbus.Bus) *Service {
 	service := &Service{
-		directory:       directory,
-		publisher:       publisher,
-		client:          &http.Client{},
-		modelAddress:    func(identifier string) string { return fmt.Sprintf(modelAddress, identifier) },
-		releasesAddress: releasesAddress,
+		directory:    directory,
+		publisher:    publisher,
+		client:       &http.Client{},
+		modelAddress: func(identifier string) string { return fmt.Sprintf(modelAddress, identifier) },
+		windowsBuild: windowsBuildFor(runtime.GOARCH),
 		findBrew: func() string {
 			path, _ := executablelookup.Find("brew")
 			return path
@@ -169,7 +172,7 @@ func (service *Service) fetch(ctx context.Context, identifier string) {
 }
 
 func (service *Service) save(ctx context.Context, identifier string) error {
-	if err := os.MkdirAll(service.directory, 0o755); err != nil {
+	if err := os.MkdirAll(service.directory, modelsFolderPermissions); err != nil {
 		return fmt.Errorf("could not create the models folder: %w", err)
 	}
 	request, err := http.NewRequestWithContext(ctx, http.MethodGet, service.modelAddress(identifier), nil)
