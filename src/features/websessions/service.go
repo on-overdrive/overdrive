@@ -153,7 +153,12 @@ func (service *Service) Fetch(ctx context.Context, request Request) (Response, e
 	if current == nil || !current.isConnected() {
 		return Response{SignedOut: true}, nil
 	}
-	return current.fetch(ctx, request)
+	response, err := current.fetch(ctx, request)
+	if err == nil && !response.SignedOut {
+		// The application may have renewed its cookies.
+		current.keepCookies()
+	}
+	return response, err
 }
 
 // Status tells whether the session of an origin is open.
@@ -320,6 +325,15 @@ func (current *session) windowClosed() {
 	current.notify()
 }
 
+func (current *session) keepCookies() {
+	current.mutex.Lock()
+	opened := current.page
+	current.mutex.Unlock()
+	if opened != nil {
+		opened.KeepCookies()
+	}
+}
+
 func (current *session) isConnected() bool {
 	current.mutex.Lock()
 	defer current.mutex.Unlock()
@@ -345,6 +359,7 @@ func (current *session) waitForSignIn(ctx context.Context) error {
 		}
 		if connected {
 			opened.Hide()
+			opened.KeepCookies()
 			current.waitForCapturedHeaders(ctx)
 			return nil
 		}

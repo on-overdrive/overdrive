@@ -81,3 +81,48 @@ func TestAWebView2WindowKeepsTheSessionAndSendsRequestsThroughIt(t *testing.T) {
 		t.Fatal("a closed window holds no session")
 	}
 }
+
+func TestTheSessionCookiesOutliveTheWindow(t *testing.T) {
+	if testing.Short() {
+		t.Skip("opens WebView2 windows")
+	}
+	server := signInApplication()
+	defer server.Close()
+	dataDirectory, err := os.MkdirTemp("", "overdrive-web-sessions-")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = os.RemoveAll(dataDirectory) }()
+	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
+	defer cancel()
+	echo := func(service *Service) string {
+		t.Helper()
+		response, err := service.Fetch(ctx, Request{URL: server.URL + "/rest/echo", Method: "POST"})
+		var echoed map[string]string
+		if err != nil || json.Unmarshal([]byte(response.Body), &echoed) != nil {
+			t.Fatalf("response = %+v, %v", response, err)
+		}
+		return echoed["cookie"]
+	}
+
+	first := NewService(dataDirectory)
+	if err := first.Connect(ctx, ConnectRequest{Title: "Test", URL: server.URL + "/login", ReadyURL: server.URL + "/app/"}); err != nil {
+		t.Fatal(err)
+	}
+	if cookie := echo(first); cookie != "cookie-1" {
+		t.Fatalf("cookie = %q", cookie)
+	}
+	time.Sleep(time.Second)
+	first.Shutdown()
+	// The browser process ends a while after its window.
+	time.Sleep(3 * time.Second)
+
+	second := NewService(dataDirectory)
+	defer second.Shutdown()
+	if err := second.Connect(ctx, ConnectRequest{Title: "Test", URL: server.URL + "/app/", ReadyURL: server.URL + "/app/"}); err != nil {
+		t.Fatal(err)
+	}
+	if cookie := echo(second); cookie != "cookie-1" {
+		t.Fatalf("the session cookie must outlive the window, got %q", cookie)
+	}
+}

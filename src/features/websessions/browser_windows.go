@@ -113,6 +113,12 @@ type windowsPage struct {
 	ended    atomic.Bool
 	mutex    sync.Mutex
 	queue    []func()
+	// cookies is created on the thread of the window, at the first use.
+	cookies *cookiesHandler
+}
+
+func (opened *windowsPage) KeepCookies() {
+	opened.post(opened.keepCookies)
 }
 
 func (opened *windowsPage) Show() {
@@ -219,6 +225,9 @@ func (opened *windowsPage) run(dataDirectory string, options pageOptions, starte
 	opened.drain()
 
 	defer func() {
+		if opened.cookies != nil {
+			opened.cookies.manager.Release()
+		}
 		// Its last reference gone, the WebView2 closes its browser process.
 		if controller := chromium.GetController(); controller != nil {
 			controller.Release()

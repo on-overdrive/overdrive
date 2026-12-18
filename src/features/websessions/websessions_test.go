@@ -40,6 +40,7 @@ type fakePage struct {
 	options pageOptions
 	mutex   sync.Mutex
 	shown   bool
+	kept    int
 	closed  bool
 	scripts []string
 	// answers are given to the requests whose script names the address.
@@ -56,6 +57,12 @@ func (opened *fakePage) Hide() {
 	opened.mutex.Lock()
 	defer opened.mutex.Unlock()
 	opened.shown = false
+}
+
+func (opened *fakePage) KeepCookies() {
+	opened.mutex.Lock()
+	defer opened.mutex.Unlock()
+	opened.kept++
 }
 
 func (opened *fakePage) Close() {

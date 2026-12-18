@@ -13,6 +13,8 @@ type page interface {
 	Hide()
 	// Evaluate runs a script in the page.
 	Evaluate(script string)
+	// KeepCookies makes the session cookies last after the window closes.
+	KeepCookies()
 	Close()
 }
 
