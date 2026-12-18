@@ -1983,4 +1983,11 @@ export const FRENCH: Record<string, string> = {
   'Press the keys…': 'Appuyez sur les touches…',
   'Turn the shortcut off': 'Désactiver le raccourci',
   'Restore the default shortcut': 'Rétablir le raccourci par défaut',
+  'Hide the tool calls': 'Masquer les appels d’outils',
+  'The chat shows what the agents say and what they do now, not each command they ran nor each file they changed':
+    'Le chat montre ce que disent les agents et ce qu’ils font en ce moment, pas chaque commande lancée ni chaque fichier modifié',
+  'Hide the tool calls?': 'Masquer les appels d’outils ?',
+  'You will no longer see the commands the agents run nor the files they read and change, only what they tell you. An agent can then do something you did not expect without you noticing: check its work in the review before you push it.':
+    'Vous ne verrez plus les commandes que lancent les agents ni les fichiers qu’ils lisent et modifient, seulement ce qu’ils vous disent. Un agent peut alors faire quelque chose d’inattendu sans que vous le remarquiez : vérifiez son travail dans la revue avant de le pousser.',
+  'Hide them': 'Les masquer',
 };

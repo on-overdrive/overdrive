@@ -1858,4 +1858,11 @@ export const SPANISH: Record<string, string> = {
   'Press the keys…': 'Pulsa las teclas…',
   'Turn the shortcut off': 'Desactivar el atajo',
   'Restore the default shortcut': 'Restablecer el atajo predeterminado',
+  'Hide the tool calls': 'Ocultar las llamadas a herramientas',
+  'The chat shows what the agents say and what they do now, not each command they ran nor each file they changed':
+    'El chat muestra lo que dicen los agentes y lo que hacen ahora, no cada comando que ejecutaron ni cada archivo que cambiaron',
+  'Hide the tool calls?': '¿Ocultar las llamadas a herramientas?',
+  'You will no longer see the commands the agents run nor the files they read and change, only what they tell you. An agent can then do something you did not expect without you noticing: check its work in the review before you push it.':
+    'Ya no verás los comandos que ejecutan los agentes ni los archivos que leen y cambian, solo lo que te dicen. Un agente podría hacer algo inesperado sin que lo notes: revisa su trabajo en la revisión antes de enviarlo.',
+  'Hide them': 'Ocultarlas',
 };

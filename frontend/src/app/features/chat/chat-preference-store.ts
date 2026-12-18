@@ -1,6 +1,7 @@
 import { Injectable, signal } from '@angular/core';
 
 const ENABLED_STORAGE_KEY = 'overdrive.experimental.chatView';
+const TOOLS_HIDDEN_STORAGE_KEY = 'overdrive.chat.toolsHidden';
 
 /**
  * The experimental chat view: whether agents show as a chat rather than a
@@ -9,7 +10,12 @@ const ENABLED_STORAGE_KEY = 'overdrive.experimental.chatView';
  */
 @Injectable({ providedIn: 'root' })
 export class ChatPreferenceStore {
-  readonly enabled = signal(readEnabled());
+  readonly enabled = signal(readFlag(ENABLED_STORAGE_KEY));
+  /**
+   * Whether the chat hides the tool calls of the agents, showing only what
+   * they say and what they do now.
+   */
+  readonly toolsHidden = signal(readFlag(TOOLS_HIDDEN_STORAGE_KEY));
   private readonly terminalPanes = signal<ReadonlySet<string>>(new Set());
   /** Panes whose agent writes no transcript the chat can read. */
   private readonly unsupportedPanes = signal<ReadonlySet<string>>(new Set());
@@ -33,11 +39,12 @@ export class ChatPreferenceStore {
 
   setEnabled(enabled: boolean): void {
     this.enabled.set(enabled);
-    try {
-      localStorage.setItem(ENABLED_STORAGE_KEY, String(enabled));
-    } catch {
-      // Without storage, the choice lasts until the window closes.
-    }
+    writeFlag(ENABLED_STORAGE_KEY, enabled);
+  }
+
+  setToolsHidden(hidden: boolean): void {
+    this.toolsHidden.set(hidden);
+    writeFlag(TOOLS_HIDDEN_STORAGE_KEY, hidden);
   }
 
   /** Whether a pane shows its terminal rather than the chat. */
@@ -72,10 +79,18 @@ export class ChatPreferenceStore {
   }
 }
 
-function readEnabled(): boolean {
+function readFlag(key: string): boolean {
   try {
-    return localStorage.getItem(ENABLED_STORAGE_KEY) === 'true';
+    return localStorage.getItem(key) === 'true';
   } catch {
     return false;
+  }
+}
+
+function writeFlag(key: string, value: boolean): void {
+  try {
+    localStorage.setItem(key, String(value));
+  } catch {
+    // Without storage, the choice lasts until the window closes.
   }
 }

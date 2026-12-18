@@ -33,6 +33,10 @@ export const SETTINGS_INDEX: Partial<Record<SettingsSection, IndexedSetting[]>> 
       hint: 'Claude Code and Codex show as a chat instead of a terminal. The agent keeps running in its terminal, a click away when it asks something.',
     },
     {
+      label: 'Hide the tool calls',
+      hint: 'The chat shows what the agents say and what they do now, not each command they ran nor each file they changed',
+    },
+    {
       label: 'Bots',
       hint: 'Agents with a personality and a memory, that you talk to, that plan tasks and react when Overdrive opens or the computer wakes',
     },

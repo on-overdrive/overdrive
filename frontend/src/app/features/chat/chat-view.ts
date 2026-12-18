@@ -83,6 +83,11 @@ function textOf(message: Message): string {
 }
 
 /** Tells whether a message holds words, rather than only tools and reasoning. */
+/** Whether a message shows anything once its tool calls are hidden. */
+function showsWithoutTools(message: Message): boolean {
+  return message.role !== 'assistant' || (message.parts ?? []).some((part) => part.kind !== 'tool');
+}
+
 function saysSomething(message: Message): boolean {
   return (
     message.role !== 'assistant' ||
@@ -138,6 +143,7 @@ function compactionEnded(previous: readonly Message[], messages: readonly Messag
           [taskId]="taskId()"
           [terminalId]="terminalId()"
           [simple]="simple()"
+          [toolsHidden]="toolsHidden()"
           [hurriable]="hurriable()"
           [editable]="queueEditable()"
           (hurried)="sendNow('')"
@@ -163,7 +169,7 @@ function compactionEnded(previous: readonly Message[], messages: readonly Messag
           } @else {
             {{ 'The agent is working…' | t }}
           }
-          @if (simple() && currentActivity(); as activity) {
+          @if ((simple() || toolsHidden()) && currentActivity(); as activity) {
             <span class="activity" [title]="activity">{{ activity }}</span>
           }
         </p>
@@ -362,6 +368,7 @@ export class ChatView {
   readonly worktreePath = input('');
   /** Shows only what the user and the agent say, without the tools and the reasoning. */
   readonly simple = input(false);
+  private readonly chatPreferences = inject(ChatPreferenceStore);
   /** What the agent does now, shown where its tools are hidden. */
   protected readonly currentActivity = computed(() => {
     const tool = runningTool(this.messages());
@@ -417,8 +424,14 @@ export class ChatView {
   private readonly currentMessages = computed(() =>
     this.messages().filter((message) => !this.rewound().has(message.id)),
   );
+  /** The user chose to hide the tool calls, in the settings. */
+  protected readonly toolsHidden = computed(() => this.chatPreferences.toolsHidden());
   protected readonly shownMessages = computed(() => [
-    ...(this.simple() ? this.currentMessages().filter(saysSomething) : this.currentMessages()),
+    ...(this.simple()
+      ? this.currentMessages().filter(saysSomething)
+      : this.toolsHidden()
+        ? this.currentMessages().filter(showsWithoutTools)
+        : this.currentMessages()),
     ...this.pending().map(pendingAsMessage),
   ]);
   /** A message was just sent: the agent is shown at work before its status tells. */

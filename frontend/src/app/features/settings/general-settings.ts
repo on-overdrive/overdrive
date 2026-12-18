@@ -4,6 +4,7 @@ import { Service as TasksService } from '@backend/features/tasks';
 import { inDesktopHost } from '@core/runtime/desktop-host';
 import { UsageStore } from '@core/workspace/usage-store';
 import { FetchStore } from '@core/workspace/fetch-store';
+import { ConfirmationStore } from '@core/dialogs/confirmation-store';
 import { I18nStore, type LanguageChoice } from '@shared/i18n/i18n-store';
 import { SegmentedControl, type SegmentOption } from '@shared/segmented-control';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
@@ -104,6 +105,23 @@ const FETCH_INTERVALS: SegmentOption<string>[] = [
           (change)="chat.setEnabled($any($event.target).checked)"
         />
       </label>
+      @if (chat.enabled()) {
+        <label class="row">
+          <span class="row-text">
+            <span class="row-label">{{ 'Hide the tool calls' | t }}</span>
+            <span class="row-hint">{{
+              'The chat shows what the agents say and what they do now, not each command they ran nor each file they changed'
+                | t
+            }}</span>
+          </span>
+          <input
+            type="checkbox"
+            class="switch"
+            [checked]="chat.toolsHidden()"
+            (change)="changeToolsHidden($any($event.target))"
+          />
+        </label>
+      }
       <label class="row">
         <span class="row-text">
           <span class="row-label"
@@ -182,12 +200,31 @@ export class GeneralSettings {
   protected readonly jumpBackIn = inject(JumpBackInStore);
   private readonly fetches = inject(FetchStore);
   protected readonly i18n = inject(I18nStore);
+  private readonly confirmations = inject(ConfirmationStore);
   protected readonly usage = inject(UsageStore);
   protected readonly languages = LANGUAGES;
   protected readonly autoResume = signal(false);
   protected readonly linkedTasks = signal(true);
   protected readonly fetchIntervals = FETCH_INTERVALS;
   protected readonly fetchInterval = computed(() => String(this.fetches.intervalMinutes()));
+
+  /** Hides the tool calls once the user read what they would miss. */
+  protected async changeToolsHidden(toggle: HTMLInputElement): Promise<void> {
+    if (!toggle.checked) {
+      this.chat.setToolsHidden(false);
+      return;
+    }
+    const confirmed = await this.confirmations.ask({
+      title: this.i18n.t('Hide the tool calls?'),
+      message: this.i18n.t(
+        'You will no longer see the commands the agents run nor the files they read and change, only what they tell you. An agent can then do something you did not expect without you noticing: check its work in the review before you push it.',
+      ),
+      confirmLabel: 'Hide them',
+      tone: 'danger',
+    });
+    toggle.checked = confirmed;
+    this.chat.setToolsHidden(confirmed);
+  }
 
   constructor() {
     if (inDesktopHost()) {

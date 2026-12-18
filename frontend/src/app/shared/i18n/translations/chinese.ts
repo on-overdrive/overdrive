@@ -1788,4 +1788,11 @@ export const CHINESE: Record<string, string> = {
   'Press the keys…': '请按下按键…',
   'Turn the shortcut off': '关闭快捷键',
   'Restore the default shortcut': '恢复默认快捷键',
+  'Hide the tool calls': '隐藏工具调用',
+  'The chat shows what the agents say and what they do now, not each command they ran nor each file they changed':
+    '聊天只显示智能体说了什么、正在做什么，不显示它们运行的每条命令或修改的每个文件',
+  'Hide the tool calls?': '隐藏工具调用？',
+  'You will no longer see the commands the agents run nor the files they read and change, only what they tell you. An agent can then do something you did not expect without you noticing: check its work in the review before you push it.':
+    '你将不再看到智能体运行的命令以及它们读取和修改的文件，只能看到它们告诉你的内容。智能体可能会做出意料之外的事而你不会察觉：推送之前请在审查中检查它的工作。',
+  'Hide them': '隐藏',
 };

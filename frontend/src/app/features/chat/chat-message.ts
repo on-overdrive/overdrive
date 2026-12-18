@@ -88,7 +88,7 @@ import { SEND_NOW_LABEL } from './send-now-shortcut';
           @for (part of message().parts ?? []; track $index) {
             @switch (part.kind) {
               @case ('tool') {
-                @if (part.tool && !simple()) {
+                @if (part.tool && !simple() && !toolsHidden()) {
                   <app-chat-tool-call [tool]="part.tool" />
                 }
               }
@@ -271,6 +271,8 @@ export class ChatMessage {
   readonly message = input.required<Message>();
   /** Only the words of the agent show, not its tools nor its reasoning. */
   readonly simple = input(false);
+  /** The tool calls of the agent do not show. */
+  readonly toolsHidden = input(false);
   /** Whether the agent can take a queued message before its turn ends. */
   readonly hurriable = input(false);
   /** Asks the agent to take the queued messages now. */

@@ -1825,4 +1825,11 @@ export const ARABIC: Record<string, string> = {
   'Press the keys…': 'اضغط على المفاتيح…',
   'Turn the shortcut off': 'تعطيل الاختصار',
   'Restore the default shortcut': 'استعادة الاختصار الافتراضي',
+  'Hide the tool calls': 'إخفاء استدعاءات الأدوات',
+  'The chat shows what the agents say and what they do now, not each command they ran nor each file they changed':
+    'تعرض المحادثة ما يقوله الوكلاء وما يفعلونه الآن، لا كل أمر شغّلوه ولا كل ملف غيّروه',
+  'Hide the tool calls?': 'إخفاء استدعاءات الأدوات؟',
+  'You will no longer see the commands the agents run nor the files they read and change, only what they tell you. An agent can then do something you did not expect without you noticing: check its work in the review before you push it.':
+    'لن ترى بعد الآن الأوامر التي يشغّلها الوكلاء ولا الملفات التي يقرؤونها ويغيّرونها، بل ما يخبرونك به فقط. قد يفعل وكيل شيئًا لم تتوقعه دون أن تلاحظ: راجع عمله في المراجعة قبل دفعه.',
+  'Hide them': 'إخفاؤها',
 };
