@@ -26,16 +26,20 @@ func fixedPermission(permission Permission) func(json.RawMessage) (Permission, s
 func noPermission(json.RawMessage) (Permission, string, error) { return "", "", nil }
 
 var apiMethods = map[string]apiMethod{
-	"storage.get":      {permission: noPermission, run: storageGet},
-	"storage.set":      {permission: noPermission, run: storageSet},
-	"storage.delete":   {permission: noPermission, run: storageDelete},
-	"storage.keys":     {permission: noPermission, run: storageKeys},
-	"projects.list":    {permission: fixedPermission(PermissionProjectsRead), run: listProjects},
-	"tasks.list":       {permission: fixedPermission(PermissionTasksRead), run: listTasks},
-	"tasks.create":     {permission: taskCreationPermission, run: createTask},
-	"tasks.startAgent": {permission: agentStartPermission, run: startAgent},
-	"process.run":      {permission: processPermission, run: runProcess},
-	"network.fetch":    {permission: fetchPermission, run: fetch},
+	"storage.get":         {permission: noPermission, run: storageGet},
+	"storage.set":         {permission: noPermission, run: storageSet},
+	"storage.delete":      {permission: noPermission, run: storageDelete},
+	"storage.keys":        {permission: noPermission, run: storageKeys},
+	"projects.list":       {permission: fixedPermission(PermissionProjectsRead), run: listProjects},
+	"tasks.list":          {permission: fixedPermission(PermissionTasksRead), run: listTasks},
+	"tasks.create":        {permission: taskCreationPermission, run: createTask},
+	"tasks.startAgent":    {permission: agentStartPermission, run: startAgent},
+	"process.run":         {permission: processPermission, run: runProcess},
+	"network.fetch":       {permission: fetchPermission, run: fetch},
+	"sessions.connect":    {permission: sessionConnectionPermission, run: connectSession},
+	"sessions.fetch":      {permission: sessionRequestPermission, run: sessionFetch},
+	"sessions.status":     {permission: noPermission, run: sessionStatus},
+	"sessions.disconnect": {permission: noPermission, run: disconnectSession},
 }
 
 // Call runs a method of the plugin API for the code of a plugin, once its

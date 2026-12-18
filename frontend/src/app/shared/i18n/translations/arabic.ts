@@ -1340,6 +1340,9 @@ export const ARABIC: Record<string, string> = {
   'Runs programs with your rights: it can read, change or delete your files':
     'يشغّل برامج بصلاحياتك: يمكنه قراءة ملفاتك أو تغييرها أو حذفها',
   'Reach {origin}': 'الوصول إلى {origin}',
+  'Use your session on {origin}': 'استخدام جلستك على {origin}',
+  'Opens a window where you sign in to {origin}, then sends requests there as you, which can read and change your data':
+    'يفتح نافذة تسجّل فيها الدخول إلى {origin}، ثم يرسل إليه طلبات باسمك يمكنها قراءة بياناتك وتعديلها',
   'Sends requests to {origin} and reads the answers, which can carry your data':
     'يرسل طلبات إلى {origin} ويقرأ الإجابات، وقد تحمل بياناتك',
   Viewed: 'تمت المشاهدة',

@@ -54,6 +54,7 @@ import (
 	"github.com/overdrive-app/overdrive/src/features/themes"
 	"github.com/overdrive-app/overdrive/src/features/updates"
 	"github.com/overdrive-app/overdrive/src/features/usage"
+	"github.com/overdrive-app/overdrive/src/features/websessions"
 	"github.com/overdrive-app/overdrive/src/features/windowchrome"
 	"github.com/overdrive-app/overdrive/src/features/worktrees"
 	"github.com/overdrive-app/overdrive/src/shared/applicationpaths"
@@ -74,6 +75,7 @@ type services struct {
 	// restartingForUpdate keeps the terminals running through the shutdown.
 	restartingForUpdate atomic.Bool
 	shutdownOnce        sync.Once
+	webSessions         *websessions.Service
 	paths               applicationpaths.Paths
 	database            *sql.DB
 	bus                 *eventbus.Bus
@@ -257,6 +259,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 	themeRegistry := themes.NewRegistry(paths.ThemesDirectory(), bus)
 	projectService := projects.NewService(projectRepository, bus)
 	taskService := tasks.NewService(orchestrator, taskRepository)
+	webSessions := websessions.NewService(paths.WebSessionsDirectory())
 	pluginService := plugins.NewService(paths.PluginsDirectory(), plugins.Sinks{
 		Themes:   themeRegistry,
 		Agents:   pluginAgents{registry: agentRegistry},
@@ -264,6 +267,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 	}, settingsRepository, bus, plugins.Workspace{
 		Projects: projectService,
 		Tasks:    pluginTasks{orchestrator: orchestrator, service: taskService},
+		Sessions: pluginSessions{service: webSessions},
 	})
 
 	sshGatekeeper := sshconnections.NewGatekeeper(sshRepository, bus)
@@ -324,6 +328,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		changeWatcher:    changeWatcher,
 		sshBroker:        sshconnections.NewBroker(sshRepository, sshGatekeeper, sshTunnels, sshTasks{repository: taskRepository}),
 		sshTunnels:       sshTunnels,
+		webSessions:      webSessions,
 
 		Terminals: terminals.NewService(terminalManager),
 		Projects:  projectService,
@@ -519,6 +524,7 @@ func (featureServices *services) stop() {
 	// Stops the terminals not left running.
 	featureServices.terminalManager.Shutdown()
 	featureServices.sshTunnels.CloseAll()
+	featureServices.webSessions.Shutdown()
 	featureServices.changeWatcher.Stop()
 	featureServices.activityDetector.Stop()
 	featureServices.hookListener.Stop()

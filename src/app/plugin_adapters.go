@@ -1,11 +1,13 @@
 package app
 
 import (
+	"context"
 	"strings"
 
 	"github.com/overdrive-app/overdrive/src/domain"
 	"github.com/overdrive-app/overdrive/src/features/plugins"
 	"github.com/overdrive-app/overdrive/src/features/tasks"
+	"github.com/overdrive-app/overdrive/src/features/websessions"
 )
 
 // pluginTaskTitleLength bounds the title taken from the prompt of a task a
@@ -46,4 +48,27 @@ func (adapter pluginTasks) StartAgent(request plugins.AgentStart) error {
 		ProviderIdentifier: request.ProviderIdentifier,
 		Prompt:             request.Prompt,
 	})
+}
+
+// pluginSessions lets plugins use the sessions the user opens in web
+// applications.
+type pluginSessions struct {
+	service *websessions.Service
+}
+
+func (adapter pluginSessions) Connect(ctx context.Context, connection plugins.SessionConnection) error {
+	return adapter.service.Connect(ctx, websessions.ConnectRequest(connection))
+}
+
+func (adapter pluginSessions) Fetch(ctx context.Context, request plugins.SessionRequest) (plugins.SessionResponse, error) {
+	response, err := adapter.service.Fetch(ctx, websessions.Request(request))
+	return plugins.SessionResponse(response), err
+}
+
+func (adapter pluginSessions) Status(origin string) plugins.SessionStatus {
+	return plugins.SessionStatus(adapter.service.Status(origin))
+}
+
+func (adapter pluginSessions) Disconnect(origin string) {
+	adapter.service.Disconnect(origin)
 }

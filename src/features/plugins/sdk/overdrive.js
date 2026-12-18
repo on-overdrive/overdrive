@@ -184,6 +184,26 @@
         );
       },
     }),
+    sessions: Object.freeze({
+      connect: function (url, options) {
+        return call(
+          "sessions.connect",
+          Object.assign({}, options || {}, { url: url }),
+        );
+      },
+      fetch: function (url, options) {
+        return call(
+          "sessions.fetch",
+          Object.assign({}, options || {}, { url: url }),
+        );
+      },
+      status: function (url) {
+        return call("sessions.status", { url: url });
+      },
+      disconnect: function (url) {
+        return call("sessions.disconnect", { url: url });
+      },
+    }),
     notifications: Object.freeze({
       show: function (message, options) {
         return call(

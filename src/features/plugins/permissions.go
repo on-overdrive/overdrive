@@ -13,7 +13,8 @@ type Permission string
 
 // The permissions of the catalogue. A network permission is written
 // "network:" followed by the origin it reaches, such as
-// "network:https://api.github.com".
+// "network:https://api.github.com"; a session permission "session:"
+// followed by the origin of the web application the user signs in to.
 const (
 	PermissionThemes          Permission = "themes"
 	PermissionAgents          Permission = "agents"
@@ -44,6 +45,10 @@ func detailPart(text string) string {
 
 // networkPermissionPrefix starts the permission reaching an origin.
 const networkPermissionPrefix = "network:"
+
+// sessionPermissionPrefix starts the permission using the session the user
+// opens in a web application.
+const sessionPermissionPrefix = "session:"
 
 // Risk tells how much harm a permission can do in the wrong hands.
 type Risk string
@@ -96,6 +101,9 @@ func (permission Permission) definition() (permissionDefinition, bool) {
 	if _, isNetwork := permission.networkOrigin(); isNetwork {
 		return permissionDefinition{risk: RiskHigh, askable: true}, true
 	}
+	if _, isSession := strings.CutPrefix(string(permission), sessionPermissionPrefix); isSession {
+		return permissionDefinition{risk: RiskHigh, askable: true}, true
+	}
 	definition, found := permissionCatalogue[permission]
 	return definition, found
 }
@@ -120,12 +128,14 @@ func (permission Permission) defaultAccess() Access {
 // origin of a network permission.
 func parsePermission(raw string) (Permission, error) {
 	raw = strings.TrimSpace(raw)
-	if address, isNetwork := strings.CutPrefix(raw, networkPermissionPrefix); isNetwork {
-		origin, err := originOf(address)
-		if err != nil {
-			return "", fmt.Errorf("permission %s: %w", raw, err)
+	for _, prefix := range []string{networkPermissionPrefix, sessionPermissionPrefix} {
+		if address, found := strings.CutPrefix(raw, prefix); found {
+			origin, err := originOf(address)
+			if err != nil {
+				return "", fmt.Errorf("permission %s: %w", raw, err)
+			}
+			return Permission(prefix + origin), nil
 		}
-		return Permission(networkPermissionPrefix + origin), nil
 	}
 	if _, found := permissionCatalogue[Permission(raw)]; !found {
 		return "", fmt.Errorf("unknown permission %q", raw)

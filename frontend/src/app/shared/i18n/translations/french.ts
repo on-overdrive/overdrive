@@ -1491,6 +1491,9 @@ export const FRENCH: Record<string, string> = {
   'Runs programs with your rights: it can read, change or delete your files':
     'Lance des programmes avec vos droits : il peut lire, modifier ou supprimer vos fichiers',
   'Reach {origin}': 'Accéder à {origin}',
+  'Use your session on {origin}': 'Utiliser votre session sur {origin}',
+  'Opens a window where you sign in to {origin}, then sends requests there as you, which can read and change your data':
+    'Ouvre une fenêtre où vous vous connectez à {origin}, puis y envoie des requêtes en votre nom, qui peuvent lire et modifier vos données',
   'Sends requests to {origin} and reads the answers, which can carry your data':
     'Envoie des requêtes à {origin} et lit les réponses ; elles peuvent transmettre vos données',
   Viewed: 'Vu',

@@ -2,6 +2,8 @@ import { Permission } from '@backend/features/plugins';
 
 /** Starts a permission reaching an origin, such as `network:https://api.github.com`. */
 const NETWORK_PERMISSION_PREFIX = 'network:';
+/** Starts a permission using the session of a web application, such as `session:https://erp.example.com`. */
+const SESSION_PERMISSION_PREFIX = 'session:';
 
 /** What a permission lets a plugin do, in words for the user. */
 export interface PermissionDescription {
@@ -68,13 +70,21 @@ const DESCRIPTIONS: Record<Permission, Omit<PermissionDescription, 'parameters'>
   },
 };
 
-/** Describes a permission, the network ones included. */
+/** Describes a permission, the network and session ones included. */
 export function describePermission(permission: string): PermissionDescription {
   if (permission.startsWith(NETWORK_PERMISSION_PREFIX)) {
     return {
       title: 'Reach {origin}',
       description: 'Sends requests to {origin} and reads the answers, which can carry your data',
       parameters: { origin: permission.slice(NETWORK_PERMISSION_PREFIX.length) },
+    };
+  }
+  if (permission.startsWith(SESSION_PERMISSION_PREFIX)) {
+    return {
+      title: 'Use your session on {origin}',
+      description:
+        'Opens a window where you sign in to {origin}, then sends requests there as you, which can read and change your data',
+      parameters: { origin: permission.slice(SESSION_PERMISSION_PREFIX.length) },
     };
   }
   return {

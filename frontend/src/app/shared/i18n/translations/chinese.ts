@@ -1312,6 +1312,9 @@ export const CHINESE: Record<string, string> = {
   'Runs programs with your rights: it can read, change or delete your files':
     '以您的权限运行程序：它可以读取、更改或删除您的文件',
   'Reach {origin}': '访问 {origin}',
+  'Use your session on {origin}': '使用您在 {origin} 上的会话',
+  'Opens a window where you sign in to {origin}, then sends requests there as you, which can read and change your data':
+    '打开一个窗口供您登录 {origin}，然后以您的身份向其发送请求，这些请求可以读取和修改您的数据',
   'Sends requests to {origin} and reads the answers, which can carry your data':
     '向 {origin} 发送请求并读取响应，这些请求可能携带您的数据',
   Viewed: '已查看',

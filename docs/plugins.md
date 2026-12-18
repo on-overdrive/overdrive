@@ -96,22 +96,23 @@ gives each undecided permission its default, and each permission can then be
 set to **Allow**, **Ask each time** or **Deny**. A denied contribution is not
 applied; a denied call fails with the kind `denied`.
 
-| Permission            | Implied by        | Risk   | Lets the plugin                                                       |
-| --------------------- | ----------------- | ------ | --------------------------------------------------------------------- |
-| `themes`              | `themes`          | low    | add themes                                                            |
-| `agents`              | `agentProviders`  | high   | add agents, whose command line runs when a task starts                |
-| `contextProfiles`     | `contextProfiles` | medium | add context profiles                                                  |
-| `interface.styles`    | `stylesheets`     | medium | restyle the window                                                    |
-| `interface.statusBar` | `statusBarItems`  | low    | add status bar items                                                  |
-| `interface.commands`  | `commands`        | low    | add commands to the palette                                           |
-| `interface.panels`    | `panels`          | low    | show its panels                                                       |
-| `background`          | `main`            | low    | run its main script                                                   |
-| `notifications`       |                   | low    | show messages at the bottom of the window                             |
-| `projects.read`       |                   | medium | read the projects                                                     |
-| `tasks.read`          |                   | medium | read the tasks and follow their state                                 |
-| `tasks.create`        |                   | high   | create tasks, or start agents in tasks, on a prompt                   |
-| `process.run`         |                   | high   | run programs on the computer with your rights                         |
-| `network:<origin>`    |                   | high   | send requests to one origin, such as `network:https://api.github.com` |
+| Permission            | Implied by        | Risk   | Lets the plugin                                                                        |
+| --------------------- | ----------------- | ------ | -------------------------------------------------------------------------------------- |
+| `themes`              | `themes`          | low    | add themes                                                                             |
+| `agents`              | `agentProviders`  | high   | add agents, whose command line runs when a task starts                                 |
+| `contextProfiles`     | `contextProfiles` | medium | add context profiles                                                                   |
+| `interface.styles`    | `stylesheets`     | medium | restyle the window                                                                     |
+| `interface.statusBar` | `statusBarItems`  | low    | add status bar items                                                                   |
+| `interface.commands`  | `commands`        | low    | add commands to the palette                                                            |
+| `interface.panels`    | `panels`          | low    | show its panels                                                                        |
+| `background`          | `main`            | low    | run its main script                                                                    |
+| `notifications`       |                   | low    | show messages at the bottom of the window                                              |
+| `projects.read`       |                   | medium | read the projects                                                                      |
+| `tasks.read`          |                   | medium | read the tasks and follow their state                                                  |
+| `tasks.create`        |                   | high   | create tasks, or start agents in tasks, on a prompt                                    |
+| `process.run`         |                   | high   | run programs on the computer with your rights                                          |
+| `network:<origin>`    |                   | high   | send requests to one origin, such as `network:https://api.github.com`                  |
+| `session:<origin>`    |                   | high   | sign in to a web application in a window of Overdrive, then send requests there as you |
 
 The last three are checked at each call and default to **Ask each time**: the
 plugin waits while a prompt shows what it wants to do — the exact command
@@ -140,27 +141,38 @@ out of the plugin are not served. Use classic scripts, not modules. Panels
 receive the theme of the application as custom properties, such as
 `var(--color-text)` or `var(--font-sans)`.
 
-| Call                                                                                           | Permission            | Result                                                               |
-| ---------------------------------------------------------------------------------------------- | --------------------- | -------------------------------------------------------------------- |
-| `overdrive.ready()`                                                                            |                       | `{ pluginIdentifier, panelIdentifier }` once connected               |
-| `overdrive.on(event, handler)`                                                                 |                       | a function that stops listening                                      |
-| `overdrive.storage.get(key)`, `set(key, value)`, `delete(key)`, `keys()`                       |                       | values kept for the plugin, 1 MiB in all                             |
-| `overdrive.statusBar.set(identifier, { title, tooltip, icon, onClick })`, `remove(identifier)` | `interface.statusBar` |                                                                      |
-| `overdrive.commands.register(identifier, handler, { title, icon, shortcut })`                  | `interface.commands`  | without a title, handles a command of the manifest                   |
-| `overdrive.commands.unregister(identifier)`                                                    | `interface.commands`  |                                                                      |
-| `overdrive.panels.open(identifier)`                                                            | `interface.panels`    | shows a panel of the plugin                                          |
-| `overdrive.notifications.show(message, { tone })`                                              | `notifications`       | `tone` is `information`, `success` or `error`                        |
-| `overdrive.projects.list()`                                                                    | `projects.read`       | the projects                                                         |
-| `overdrive.tasks.list()`, `selected()`                                                         | `tasks.read`          | the tasks, the task on screen                                        |
-| `overdrive.tasks.create({ projectId, providerIdentifier, prompt, title })`                     | `tasks.create`        | the task, whose agent starts on the prompt; `title` is optional      |
-| `overdrive.tasks.startAgent({ taskId, prompt, providerIdentifier })`                           | `tasks.create`        | `{ taskId, terminalId }`: a new agent tab of the task, same worktree |
-| `overdrive.process.run(command, arguments, { directory, input, timeoutSeconds })`              | `process.run`         | `{ exitCode, standardOutput, standardError, truncated, timedOut }`   |
-| `overdrive.network.fetch(url, { method, headers, body })`                                      | `network:<origin>`    | `{ status, headers, body }`; redirects stay on the origin            |
+| Call                                                                                           | Permission                  | Result                                                                          |
+| ---------------------------------------------------------------------------------------------- | --------------------------- | ------------------------------------------------------------------------------- |
+| `overdrive.ready()`                                                                            |                             | `{ pluginIdentifier, panelIdentifier }` once connected                          |
+| `overdrive.on(event, handler)`                                                                 |                             | a function that stops listening                                                 |
+| `overdrive.storage.get(key)`, `set(key, value)`, `delete(key)`, `keys()`                       |                             | values kept for the plugin, 1 MiB in all                                        |
+| `overdrive.statusBar.set(identifier, { title, tooltip, icon, onClick })`, `remove(identifier)` | `interface.statusBar`       |                                                                                 |
+| `overdrive.commands.register(identifier, handler, { title, icon, shortcut })`                  | `interface.commands`        | without a title, handles a command of the manifest                              |
+| `overdrive.commands.unregister(identifier)`                                                    | `interface.commands`        |                                                                                 |
+| `overdrive.panels.open(identifier)`                                                            | `interface.panels`          | shows a panel of the plugin                                                     |
+| `overdrive.notifications.show(message, { tone })`                                              | `notifications`             | `tone` is `information`, `success` or `error`                                   |
+| `overdrive.projects.list()`                                                                    | `projects.read`             | the projects                                                                    |
+| `overdrive.tasks.list()`, `selected()`                                                         | `tasks.read`                | the tasks, the task on screen                                                   |
+| `overdrive.tasks.create({ projectId, providerIdentifier, prompt, title })`                     | `tasks.create`              | the task, whose agent starts on the prompt; `title` is optional                 |
+| `overdrive.tasks.startAgent({ taskId, prompt, providerIdentifier })`                           | `tasks.create`              | `{ taskId, terminalId }`: a new agent tab of the task, same worktree            |
+| `overdrive.process.run(command, arguments, { directory, input, timeoutSeconds })`              | `process.run`               | `{ exitCode, standardOutput, standardError, truncated, timedOut }`              |
+| `overdrive.network.fetch(url, { method, headers, body })`                                      | `network:<origin>`          | `{ status, headers, body }`; redirects stay on the origin                       |
+| `overdrive.sessions.connect(url, { readyUrl, captureHeaders })`                                | `session:<origin>`          | once the user signed in; the window shows only when the sign-in page needs them |
+| `overdrive.sessions.fetch(url, { method, headers, body })`                                     | `session:<origin>`          | `{ status, headers, body, signedOut }`, sent from the page with its cookies     |
+| `overdrive.sessions.status(url)`, `disconnect(url)`                                            | `session:<origin>` declared | `{ connected, supported }`; closes the window                                   |
 
 Calls return promises, rejected with an error whose `kind` is `denied`,
 `notFound` or `invalidInput` when they fail. `process.run` runs the program
 without a shell, in the home folder unless `directory` gives an absolute
 path, for at most a minute unless `timeoutSeconds` (up to 600) says otherwise.
+
+A session keeps the cookies of a web application, such as one behind a
+single sign-on page, in a window of Overdrive: they never reach the plugin.
+`connect` opens it hidden and shows it when the user has to sign in; the user
+is signed in once the window reaches `readyUrl`. The request headers named in
+`captureHeaders`, such as a CSRF token the application's own page sends, are
+added to the requests of `fetch`. `signedOut` tells that the session ended:
+connect again. Sessions are available on Windows for now.
 
 Events: `task.statusChanged` and `task.selected` (with `tasks.read`),
 `command` and `statusBar.clicked` (with `{ identifier }`), and `theme`.

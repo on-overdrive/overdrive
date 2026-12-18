@@ -71,6 +71,7 @@ type AgentStart struct {
 type Workspace struct {
 	Projects ProjectLister
 	Tasks    TaskManager
+	Sessions WebSessions
 }
 
 // Sinks are the features plugins contribute to.

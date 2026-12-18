@@ -1367,6 +1367,9 @@ export const SPANISH: Record<string, string> = {
   'Runs programs with your rights: it can read, change or delete your files':
     'Ejecuta programas con sus permisos: puede leer, cambiar o borrar sus archivos',
   'Reach {origin}': 'Acceder a {origin}',
+  'Use your session on {origin}': 'Usar su sesión en {origin}',
+  'Opens a window where you sign in to {origin}, then sends requests there as you, which can read and change your data':
+    'Abre una ventana donde inicia sesión en {origin} y luego envía solicitudes en su nombre, que pueden leer y modificar sus datos',
   'Sends requests to {origin} and reads the answers, which can carry your data':
     'Envía solicitudes a {origin} y lee las respuestas, que pueden llevar sus datos',
   Viewed: 'Visto',

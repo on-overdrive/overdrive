@@ -53,6 +53,12 @@ func (paths Paths) DatabaseFile() string {
 	return filepath.Join(paths.Root, "overdrive.db")
 }
 
+// WebSessionsDirectory holds the cookies of the windows where the user
+// signs in to web applications for plugins.
+func (paths Paths) WebSessionsDirectory() string {
+	return filepath.Join(paths.Root, "web-sessions")
+}
+
 // ThemesDirectory holds user themes, one JSON file per theme.
 func (paths Paths) ThemesDirectory() string {
 	return filepath.Join(paths.Root, "themes")
