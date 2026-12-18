@@ -12,6 +12,8 @@ func TestPlain(t *testing.T) {
 		{"title", "\x1b]0;mvn\x07Building\r\n", "Building"},
 		{"title ended by a string terminator", "\x1b]2;mvn\x1b\\Building", "Building"},
 		{"progress bar", "10%\r50%\r100%\r\ndone", "100%\ndone"},
+		{"line ends the terminal doubled", "one\r\r\ntwo\r\r\n", "one\ntwo"},
+		{"progress bar before doubled line ends", "10%\r100%\r\r\ndone", "100%\ndone"},
 		{"backspace", "ab\bc", "ac"},
 		{"character set", "\x1b(Bplain", "plain"},
 		{"private mode", "\x1b[?25lhidden cursor\x1b[?25h", "hidden cursor"},

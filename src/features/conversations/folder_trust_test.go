@@ -16,6 +16,14 @@ const trustQuestion = "\x1b[1m\x1b[3;2HAccessing\x1b[1Cworkspace:\x1b[m\x1b[14;2
 	"\x1b[15;4HYes,\x1b[1CI\x1b[1Ctrust\x1b[1Cthis\x1b[1Cfolder" +
 	"\x1b[17;2Henter\x1b[1Cto\x1b[1Cconfirm\x1b[1C·\x1b[1Cesc\x1b[1Cto\x1b[1Ccancel\x1b[>0q\x1b[?u\x1b[m"
 
+// trustQuestionOnMacOS is what Claude Code prints on macOS: its "\r\n" reach
+// the terminal as "\r\r\n", which must not clear the lines they end.
+const trustQuestionOnMacOS = "\x1b[2G\x1b[1mAccessing\x1b[12Gworkspace:\x1b[22m\r\r\n\r\r\n" +
+	"\x1b[2G\x1b[38;2;76;76;238m❯\x1b[4GNo,\x1b[8Gexit\x1b[39m\r\r\n" +
+	"\x1b[4GYes,\x1b[9GI\x1b[11Gtrust\x1b[17Gthis\x1b[22Gfolder\r\r\n\r\r\n" +
+	"\x1b[2Genter\x1b[8Gto\x1b[11Gconfirm\x1b[19G·\x1b[21Gesc\x1b[25Gto\x1b[28Gcancel\x1b[39m\r\r\n" +
+	"\x1b[1C\x1b[4A\x1b[>0q\x1b[?u\x1b]7501;?\x07\x1b[c"
+
 func TestSendLeavesTheTrustQuestionToTheUser(t *testing.T) {
 	terminalID := domain.AgentTerminalID("task")
 	sessions := fakeSessions{terminalID: {ID: "1", ProviderIdentifier: "claude-code", ProviderSessionIdentifier: "s1"}}
@@ -24,6 +32,7 @@ func TestSendLeavesTheTrustQuestionToTheUser(t *testing.T) {
 		asks    bool
 	}{
 		"asked":             {printed: trustQuestion, asks: true},
+		"asked on macOS":    {printed: trustQuestionOnMacOS, asks: true},
 		"answered":          {printed: trustQuestion + strings.Repeat("Welcome to Claude Code ", 10), asks: false},
 		"no question asked": {printed: "Welcome to Claude Code", asks: false},
 	}

@@ -26,7 +26,9 @@ const stringSequences = "PX^_"
 
 // Plain removes the escape sequences and the control characters from the
 // output of a terminal. A carriage return starts its line again, as a
-// progress bar redraws it, so only the last state of such a line stays.
+// progress bar redraws it, so only the last state of such a line stays;
+// carriage returns before a line feed only end the line, as the terminal
+// turns the "\r\n" a program writes into "\r\r\n".
 func Plain(data []byte) string {
 	text := strings.ToValidUTF8(string(data), "")
 	var lines []string
@@ -41,7 +43,7 @@ func Plain(data []byte) string {
 			lines = append(lines, strings.TrimRight(string(line), " "))
 			line = line[:0]
 		case character == '\r':
-			if !strings.HasPrefix(text[index+size:], "\n") {
+			if !strings.HasPrefix(strings.TrimLeft(text[index+size:], "\r"), "\n") {
 				line = line[:0]
 			}
 		case character == backspace:
