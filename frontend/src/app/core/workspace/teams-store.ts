@@ -1,6 +1,7 @@
 import { Injectable, computed, inject } from '@angular/core';
 import { TaskKind, type Task } from '@backend/domain';
 import { ContextMenuStore } from '@core/dialogs/context-menu-store';
+import { BotsStore } from './bots-store';
 import { ProjectsStore } from './projects-store';
 import { SelectionStore } from './selection-store';
 import { TasksStore } from './tasks-store';
@@ -10,7 +11,7 @@ const FIRST_AGENT_SUFFIX = ':agent';
 
 /**
  * Who leads whom: an agent leads the tasks it started, which answer to it
- * until it is deleted.
+ * until it is deleted. A bot leads from its own workspace, named after it.
  */
 @Injectable({ providedIn: 'root' })
 export class TeamsStore {
@@ -18,6 +19,7 @@ export class TeamsStore {
   private readonly projects = inject(ProjectsStore);
   private readonly selection = inject(SelectionStore);
   private readonly contextMenu = inject(ContextMenuStore);
+  private readonly bots = inject(BotsStore);
 
   private readonly byId = computed(
     () => new Map(this.tasks.tasks().map((task) => [task.id, task])),
@@ -58,7 +60,12 @@ export class TeamsStore {
   /** Shows a task of the team, without choosing the row the click was in. */
   goTo(event: Event, task: Task): void {
     event.stopPropagation();
-    this.selection.select(task.id);
+    const bot = this.bots.botOfTask(task.id);
+    if (bot && this.bots.enabled()) {
+      this.selection.selectBot(bot.id);
+    } else {
+      this.selection.select(task.id);
+    }
   }
 
   /** Shows the only member, or a menu of the members to choose from. */
@@ -79,13 +86,19 @@ export class TeamsStore {
 
   /** A workspace named by its project and its title, such as "overdrive / main". */
   nameOf(task: Task): string {
+    const bot = this.bots.botOfTask(task.id);
+    if (bot) {
+      return bot.name;
+    }
     const project = this.projects.find(task.projectId);
     return project ? `${project.name} / ${this.titleOf(task)}` : this.titleOf(task);
   }
 
   /** A workspace named as seen from another: without the project they share. */
   nameFrom(task: Task, seenFrom: Task): string {
-    return task.projectId === seenFrom.projectId ? this.titleOf(task) : this.nameOf(task);
+    return task.projectId === seenFrom.projectId && !this.bots.botOfTask(task.id)
+      ? this.titleOf(task)
+      : this.nameOf(task);
   }
 
   private titleOf(task: Task): string {

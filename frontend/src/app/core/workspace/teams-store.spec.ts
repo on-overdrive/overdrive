@@ -2,7 +2,10 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import type { Project, Task } from '@backend/domain';
+import type { Bot } from '@backend/features/bots';
+import { BotsStore } from './bots-store';
 import { ProjectsStore } from './projects-store';
+import { SelectionStore } from './selection-store';
 import { TasksStore } from './tasks-store';
 import { TeamsStore } from './teams-store';
 
@@ -17,10 +20,18 @@ const task = (id: string, fields: Partial<Task> = {}) =>
     ...fields,
   }) as Task;
 
-function teams(tasks: Task[]): TeamsStore {
+function teams(tasks: Task[], bots: Bot[] = [], selection = {}): TeamsStore {
   TestBed.configureTestingModule({
     providers: [
       { provide: TasksStore, useValue: { tasks: signal(tasks) } },
+      {
+        provide: BotsStore,
+        useValue: {
+          enabled: signal(true),
+          botOfTask: (taskId: string) => bots.find((bot) => bot.taskId === taskId),
+        },
+      },
+      { provide: SelectionStore, useValue: selection },
       {
         provide: ProjectsStore,
         useValue: { find: () => ({ name: 'overdrive', baseBranch: 'main' }) as Project },
@@ -45,5 +56,24 @@ describe('TeamsStore', () => {
     expect(store.nameOf(lead)).toBe('overdrive / main');
     expect(store.nameOf(first)).toBe('overdrive / front');
     expect(store.nameFrom(lead, first)).toBe('main');
+  });
+
+  it('names a bot that leads a task after it, and goes to the bot', () => {
+    const workspace = task('bot-workspace', { kind: 'main' as Task['kind'], branch: '' });
+    const led = task('report', { leadTaskId: 'bot-workspace' });
+    const shown: string[] = [];
+    const store = teams(
+      [workspace, led],
+      [{ id: 'kim', name: 'Kim', taskId: 'bot-workspace' } as Bot],
+      {
+        selectBot: (botId: string) => shown.push(botId),
+        select: () => shown.push('a task'),
+      },
+    );
+    expect(store.leadOf(led)).toBe(workspace);
+    expect(store.nameOf(workspace)).toBe('Kim');
+    expect(store.nameFrom(workspace, led)).toBe('Kim');
+    store.goTo(new Event('click'), workspace);
+    expect(shown).toEqual(['kim']);
   });
 });
