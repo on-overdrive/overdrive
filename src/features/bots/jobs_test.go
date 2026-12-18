@@ -27,7 +27,7 @@ func reactingBot(t *testing.T) (*Service, Bot, *fakeWorkspaces, *fakeSessions) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := SetReaction(service, bot.ID, EventOverdriveStarted, "Report the CVE"); err != nil {
+	if _, err := SetReaction(service, bot.ID, EventComputerWoke, "Report the CVE"); err != nil {
 		t.Fatal(err)
 	}
 	return service, bot, workspaces, sessions
@@ -41,7 +41,7 @@ func openSession(sessions *fakeSessions, id string, terminalID string) {
 
 func TestAReactionContinuesTheConversationItToldTheUserSomethingIn(t *testing.T) {
 	service, bot, workspaces, sessions := reactingBot(t)
-	React(service, EventOverdriveStarted, "")
+	React(service, EventComputerWoke, "")
 	terminalID := workspaces.started[0].TerminalID
 	openSession(sessions, "report", terminalID)
 	if err := Tell(service, bot.ID, terminalID, "Two critical CVE"); err != nil {
@@ -49,7 +49,7 @@ func TestAReactionContinuesTheConversationItToldTheUserSomethingIn(t *testing.T)
 	}
 
 	service = restarted(service, workspaces, sessions)
-	React(service, EventOverdriveStarted, "")
+	React(service, EventComputerWoke, "")
 	continued := workspaces.started[1]
 	if continued.TerminalID != terminalID || continued.SessionID != "report" || !strings.HasSuffix(continued.Prompt, continuedNote) {
 		t.Fatalf("continued = %+v", continued)
@@ -67,7 +67,7 @@ func TestAReactionContinuesTheConversationItToldTheUserSomethingIn(t *testing.T)
 
 func TestAReactionInterruptedByTheEndOfTheApplicationStaysHiddenAndGoesOn(t *testing.T) {
 	service, bot, workspaces, sessions := reactingBot(t)
-	React(service, EventOverdriveStarted, "")
+	React(service, EventComputerWoke, "")
 	terminalID := workspaces.started[0].TerminalID
 	openSession(sessions, "report", terminalID)
 
@@ -75,7 +75,7 @@ func TestAReactionInterruptedByTheEndOfTheApplicationStaysHiddenAndGoesOn(t *tes
 	if conversations, _ := service.Conversations(bot.ID); len(conversations) != 0 {
 		t.Fatalf("conversations = %+v", conversations)
 	}
-	React(service, EventOverdriveStarted, "")
+	React(service, EventComputerWoke, "")
 	if continued := workspaces.started[1]; continued.SessionID != "report" || !strings.HasSuffix(continued.Prompt, backgroundNote) {
 		t.Fatalf("continued = %+v", continued)
 	}
@@ -89,7 +89,7 @@ func TestAReactionInterruptedByTheEndOfTheApplicationStaysHiddenAndGoesOn(t *tes
 
 func TestAnAgentAtItsPromptStartsAgainOnceItsSessionEnded(t *testing.T) {
 	service, _, workspaces, sessions := reactingBot(t)
-	React(service, EventOverdriveStarted, "")
+	React(service, EventComputerWoke, "")
 	terminalID := workspaces.started[0].TerminalID
 	openSession(sessions, "report", terminalID)
 	stopped := 0
@@ -98,7 +98,7 @@ func TestAnAgentAtItsPromptStartsAgainOnceItsSessionEnded(t *testing.T) {
 		ended := time.Now()
 		sessions.sessions[0].EndedAt = &ended
 	}
-	React(service, EventOverdriveStarted, "")
+	React(service, EventComputerWoke, "")
 	if stopped != 1 || len(workspaces.started) != 2 || workspaces.started[1].SessionID != "report" {
 		t.Fatalf("stopped %d times, started = %+v", stopped, workspaces.started)
 	}
@@ -116,10 +116,10 @@ func TestAJobOpensAConversationWhenItsLastOneCannotGoOn(t *testing.T) {
 	for name, change := range cases {
 		t.Run(name, func(t *testing.T) {
 			service, _, workspaces, sessions := reactingBot(t)
-			React(service, EventOverdriveStarted, "")
+			React(service, EventComputerWoke, "")
 			openSession(sessions, "report", workspaces.started[0].TerminalID)
 			change(workspaces, sessions)
-			React(service, EventOverdriveStarted, "")
+			React(service, EventComputerWoke, "")
 			if len(workspaces.started) != 2 || workspaces.started[1].SessionID != "" || workspaces.started[1].TerminalID == workspaces.started[0].TerminalID {
 				t.Fatalf("started = %+v", workspaces.started)
 			}
@@ -134,5 +134,41 @@ func TestEachJobHasItsOwnConversation(t *testing.T) {
 	second, _ := StartInBackground(service, bot.ID, ScheduleJob("disks"), "Check the disks", "Disks")
 	if first == second || workspaces.started[1].SessionID != "" {
 		t.Fatalf("started = %+v", workspaces.started)
+	}
+}
+
+func TestOverdriveOpeningAgainSoonIsARestartTheBotDoesNotReactTo(t *testing.T) {
+	service, _, workspaces, sessions := newTestService(t)
+	bot, _ := service.Create(Draft{Name: "Atlas", ProviderIdentifier: "claude-code"})
+	if _, err := SetReaction(service, bot.ID, EventOverdriveStarted, "Report the CVE"); err != nil {
+		t.Fatal(err)
+	}
+	React(service, EventOverdriveStarted, "")
+	if len(workspaces.started) != 1 || !strings.HasPrefix(workspaces.started[0].Prompt, jobHeader+"Overdrive just opened.") {
+		t.Fatalf("started = %+v", workspaces.started)
+	}
+	openSession(sessions, "report", workspaces.started[0].TerminalID)
+
+	service = restarted(service, workspaces, sessions)
+	React(service, EventOverdriveStarted, "")
+	if len(workspaces.started) != 1 {
+		t.Fatalf("reacted to a restart: %+v", workspaces.started)
+	}
+
+	longAgo := time.Now().Add(-2 * restartWindow)
+	service.changeJobs(bot.ID, func(jobs map[string]jobConversation) {
+		job := jobs[ReactionJob(EventOverdriveStarted)]
+		job.RanAt = &longAgo
+		jobs[ReactionJob(EventOverdriveStarted)] = job
+	})
+	React(service, EventOverdriveStarted, "")
+	if len(workspaces.started) != 2 || workspaces.started[1].SessionID != "report" {
+		t.Fatalf("started = %+v", workspaces.started)
+	}
+}
+
+func TestTheHeaderOfAMessageFromOverdriveIsNoTitle(t *testing.T) {
+	if title := titleOf(jobHeader + "Overdrive just opened.\n\nReport the CVE"); title != "Overdrive just opened." {
+		t.Fatalf("title = %q", title)
 	}
 }

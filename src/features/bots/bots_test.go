@@ -296,7 +296,7 @@ func TestReactionsOpenAConversationWhenTheirEventHappens(t *testing.T) {
 	}
 
 	React(service, EventComputerWoke, "It slept for 2h0m0s.")
-	if len(workspaces.started) != 1 || workspaces.started[0].Prompt != "The computer just woke from sleep. It slept for 2h0m0s.\n\nCheck the servers again"+backgroundNote {
+	if len(workspaces.started) != 1 || workspaces.started[0].Prompt != jobHeader+"The computer just woke from sleep. It slept for 2h0m0s.\n\nCheck the servers again"+backgroundNote {
 		t.Fatalf("started = %+v", workspaces.started)
 	}
 	activities, _ := service.Activity(bot.ID)

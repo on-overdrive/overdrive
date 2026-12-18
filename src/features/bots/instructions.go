@@ -73,7 +73,8 @@ func renderInstructions(bot Bot, soul string, peers []peer) string {
 			"`worktree restore <task>` brings back a missing one and `worktree delete <task>` removes it with its task.",
 		"- `schedule create` plans a task for later or repeatedly. With `--bot \""+bot.Name+"\"` instead of `--project`, it wakes you: each run continues the conversation of the previous one, or opens one the first time.",
 		"- `bot tell --message \"<text>\"` shows the user a message from you, with a notification. Use it when a conversation you opened on your own (on an event or a schedule) finds something they should know.",
-		"- `bot react --on overdrive-started|computer-woke --prompt \"<what to do then>\"` makes you react when Overdrive opens or the computer wakes: each time continues the conversation of the previous one, or opens one the first time. `--off` stops it.",
+		"- `bot react --on overdrive-started|computer-woke --prompt \"<what to do then>\"` makes you react when Overdrive opens or the computer wakes: each time continues the conversation of the previous one, or opens one the first time. `--off` stops it. "+
+			"Overdrive may open several times a day: for work to do once a day, a week or on any rhythm, create a schedule instead, whose run missed while Overdrive was closed happens once when it opens.",
 		"- `ssh list`, then the `ssh_*` tools of the `overdrive` MCP server or `ssh run`, reach the user's servers. Each use asks the user first: give the reason. Never run `ssh` yourself.",
 		"",
 		"When `asksUser` is true, an agent waits for a permission or an answer that only the user can give: tell them, with what it asks. Never try to get around it.",

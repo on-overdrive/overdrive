@@ -181,7 +181,7 @@ func (adapter commandLineBots) Send(fromTaskID string, name string, message stri
 		sender = "the bot " + from.Name
 		reply = "\n\nTo answer, run `\"$OVERDRIVE_CLI\" bot send --bot \"" + from.Name + "\" --message \"<your answer>\"`."
 	}
-	prompt := "A message from " + sender + ", sent through Overdrive:\n\n" + message + reply
+	prompt := "A message from " + sender + ", not from the user, sent through Overdrive:\n\n" + message + reply
 	terminalID, err := bots.StartTitled(adapter.service, bot.ID, prompt, sender+": "+message)
 	activity := bots.Activity{Kind: bots.ActivityMessage, Action: "message received", Detail: "From " + sender + ": " + message}
 	if err != nil {

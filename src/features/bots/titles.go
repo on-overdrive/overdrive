@@ -23,11 +23,12 @@ type FirstPrompts interface {
 	FirstPrompt(providerIdentifier string, providerSessionIdentifier string) string
 }
 
-// titleOf makes a title of a text: its first line, cut short.
+// titleOf makes a title of a text: its first line, cut short. The header
+// of a message Overdrive sent, not the user, is no title.
 func titleOf(text string) string {
 	for _, line := range strings.Split(text, "\n") {
 		line = strings.Join(strings.Fields(strings.TrimLeft(strings.TrimSpace(line), "#>*- ")), " ")
-		if line == "" {
+		if line == "" || isRelayHeader(line) {
 			continue
 		}
 		if utf8.RuneCountInString(line) > maximumTitle {
@@ -86,4 +87,10 @@ func (service *Service) RenameConversation(botID string, terminalID string, titl
 	}
 	service.setTitle(botID, terminalID, titleOf(title))
 	return nil
+}
+
+// isRelayHeader tells whether a line is the header of a message Overdrive
+// sent to an agent, such as jobHeader.
+func isRelayHeader(line string) bool {
+	return strings.HasPrefix(line, "A message from ") && strings.Contains(line, "not from the user") && strings.HasSuffix(line, ":")
 }

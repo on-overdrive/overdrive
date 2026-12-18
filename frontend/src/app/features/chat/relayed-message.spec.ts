@@ -8,7 +8,7 @@ describe('relayedMessage', () => {
     );
     expect(message).toEqual({
       sender: 'the agent of the task "Orders"',
-      fromTeam: false,
+      origin: 'someone',
       body: 'The client is ready.\nUse 2.4.0.',
     });
     expect(relayedSummary(message!)).toBe('The client is ready.');
@@ -18,8 +18,20 @@ describe('relayedMessage', () => {
     const message = relayedMessage(
       'A message from Overdrive about your team, not from the user:\n\nThe agent ended its turn.',
     );
-    expect(message?.fromTeam).toBe(true);
+    expect(message?.origin).toBe('team');
     expect(message?.body).toBe('The agent ended its turn.');
+  });
+
+  it('reads a message from Overdrive waking a bot', () => {
+    const message = relayedMessage(
+      'A message from Overdrive, not from the user:\n\nOverdrive just opened.\n\nReport the CVE.',
+    );
+    expect(message).toEqual({
+      sender: 'Overdrive',
+      origin: 'overdrive',
+      body: 'Overdrive just opened.\n\nReport the CVE.',
+    });
+    expect(relayedSummary(message!)).toBe('Overdrive just opened.');
   });
 
   it('leaves the messages of the user alone', () => {

@@ -1,8 +1,14 @@
 import { Component, computed, input, signal } from '@angular/core';
-import { Icon } from '@shared/icon';
+import { Icon, type IconName } from '@shared/icon';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { MarkdownText } from './markdown-text';
 import { relayedSummary, type RelayedMessage } from './relayed-message';
+
+const RELAYED_ICONS: Record<RelayedMessage['origin'], IconName> = {
+  someone: 'agent',
+  team: 'share',
+  overdrive: 'bell',
+};
 
 /**
  * A message another agent, a bot or Overdrive typed into the agent: one
@@ -19,7 +25,7 @@ import { relayedSummary, type RelayedMessage } from './relayed-message';
       [attr.aria-expanded]="open()"
       (click)="open.set(!open())"
     >
-      <app-icon [name]="message().fromTeam ? 'share' : 'agent'" [size]="12" />
+      <app-icon [name]="icon()" [size]="12" />
       <span class="sender">{{ sender() }}</span>
       @if (!open()) {
         <span class="summary">{{ summary() }}</span>
@@ -84,6 +90,7 @@ export class ChatRelayedMessage {
   readonly message = input.required<RelayedMessage>();
   protected readonly open = signal(false);
   protected readonly summary = computed(() => relayedSummary(this.message()));
+  protected readonly icon = computed(() => RELAYED_ICONS[this.message().origin]);
   /** The sender, without the article the header gives it. */
   protected readonly sender = computed(() => {
     const sender = this.message().sender.replace(/^(the|an|a) /, '');

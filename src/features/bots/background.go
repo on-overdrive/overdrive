@@ -14,8 +14,13 @@ const backgroundNote = "\n\n(This conversation runs in the background: the user 
 	"the conversation then shows to them with a notification, and they read what you answer in it. " +
 	"Otherwise just finish your turn without a word for them: the conversation is then deleted.)"
 
+// jobHeader starts the prompt of a run on an event or a schedule: the chat
+// shows it as a message from Overdrive rather than from the user. It is the
+// header the frontend reads in relayed-message.ts.
+const jobHeader = "A message from Overdrive, not from the user:\n\n"
+
 // continuedNote ends the prompt that continues a conversation the user sees.
-const continuedNote = "\n\n(Overdrive sent this message, not the user: it continues this conversation in the background, and they get no notification. " +
+const continuedNote = "\n\n(This continues the conversation in the background, and the user gets no notification. " +
 	"Only if something deserves their attention, run `\"$OVERDRIVE_CLI\" bot tell --message \"<what to tell them>\"`: " +
 	"they then get a notification, and read what you answer here. " +
 	"Otherwise just finish your turn without a word for them.)"

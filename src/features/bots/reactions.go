@@ -35,6 +35,10 @@ const (
 	sleepThreshold = 2 * time.Minute
 	// maximumReactionPrompt bounds the prompt of a reaction.
 	maximumReactionPrompt = 8 * 1024
+	// restartWindow is how soon after a reaction to Overdrive opening an
+	// opening is a restart, such as an update or a development build, which
+	// the bot does not react to again.
+	restartWindow = time.Hour
 )
 
 // Reaction is what a bot does when an event happens: its prompt
@@ -119,6 +123,11 @@ func React(service *Service, event string, detail string) {
 		for _, reaction := range reactions {
 			if reaction.Event != event {
 				continue
+			}
+			if event == EventOverdriveStarted {
+				if ranAt, ran := service.lastRun(bot.ID, ReactionJob(event)); ran && time.Since(ranAt) < restartWindow {
+					continue
+				}
 			}
 			sentence := eventSentences[event]
 			if detail != "" {

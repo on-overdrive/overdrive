@@ -28,6 +28,8 @@ type jobConversation struct {
 	// Shown tells that the user sees the conversation, as the bot told them
 	// something in it.
 	Shown bool `json:"shown"`
+	// RanAt is when the job last ran.
+	RanAt *time.Time `json:"ranAt,omitempty"`
 }
 
 // ReactionJob names what a bot does on an event, from one run to the next.
@@ -87,30 +89,45 @@ func (service *Service) hiddenJobs(botID string) map[string]bool {
 	return hidden
 }
 
+// lastRun returns when a job last ran, if it did.
+func (service *Service) lastRun(botID string, job string) (time.Time, bool) {
+	service.mutex.Lock()
+	defer service.mutex.Unlock()
+	last, found := service.store.jobs(botID)[job]
+	if !found || last.RanAt == nil {
+		return time.Time{}, false
+	}
+	return *last.RanAt, true
+}
+
 // runJob continues the conversation of the last run of a job with the prompt,
-// or opens one when there is none to continue.
+// or opens one when there is none to continue. The prompt reads as a message
+// from Overdrive, not from the user.
 func (service *Service) runJob(botID string, job string, prompt string, title string) (jobConversation, error) {
 	service.mutex.Lock()
 	last, found := service.store.jobs(botID)[job]
 	service.mutex.Unlock()
+	ranAt := time.Now()
 	if found {
 		note := backgroundNote
 		if last.Shown {
 			note = continuedNote
 		}
-		continued, err := service.continueJob(botID, last.TerminalID, strings.TrimSpace(prompt+note))
+		continued, err := service.continueJob(botID, last.TerminalID, jobHeader+strings.TrimSpace(prompt+note))
 		if err != nil {
 			slog.Warn("continuing the conversation of a bot, a new one opens", "error", err)
 		}
 		if continued {
+			last.RanAt = &ranAt
+			service.changeJobs(botID, func(jobs map[string]jobConversation) { jobs[job] = last })
 			return last, nil
 		}
 	}
-	terminalID, err := StartTitled(service, botID, prompt+backgroundNote, title)
+	terminalID, err := StartTitled(service, botID, jobHeader+strings.TrimSpace(prompt+backgroundNote), title)
 	if err != nil {
 		return jobConversation{}, err
 	}
-	opened := jobConversation{TerminalID: terminalID}
+	opened := jobConversation{TerminalID: terminalID, RanAt: &ranAt}
 	service.changeJobs(botID, func(jobs map[string]jobConversation) { jobs[job] = opened })
 	return opened, nil
 }
