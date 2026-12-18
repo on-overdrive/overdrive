@@ -16,6 +16,8 @@ import { AgentStatusesStore } from '@core/workspace/agent-statuses-store';
 import { panesOf } from '@features/layout/layout-operations';
 import { activeTab } from '@features/layout/tab-operations';
 import { LayoutsStore } from '@features/layout/layouts-store';
+import { TerminalStatesStore } from '@features/layout/terminal-states-store';
+import { AgentsStore } from '@core/workspace/agents-store';
 import { issueKeyOf } from '@features/tasks/branch-naming';
 import { BranchGroupsStore } from '@core/workspace/branch-groups-store';
 import { EditorsStore } from '@core/workspace/editors-store';
@@ -49,6 +51,8 @@ export class WorkspaceActions {
   private readonly i18n = inject(I18nStore);
   private readonly filters = inject(ProjectFilterStore);
   private readonly hookSetup = inject(WorktreeHookSetupStore);
+  private readonly agents = inject(AgentsStore);
+  private readonly terminalStates = inject(TerminalStatesStore);
 
   /** Opens a folder in each installed editor, or in the file manager. */
   private openInItems(folder: string): MenuItem[] {
@@ -109,6 +113,12 @@ export class WorkspaceActions {
         icon: 'agent',
         disabled: !workspace,
         run: () => workspace && this.newAgent(workspace),
+      },
+      {
+        label: 'Audit the Claude configuration',
+        icon: 'agent',
+        disabled: !workspace || !this.claudeInstalled(),
+        run: () => workspace && void this.auditClaudeConfiguration(workspace),
       },
       {},
       ...this.openInItems(workspace?.worktreePath || project.path),
@@ -354,6 +364,46 @@ export class WorkspaceActions {
 
   newAgent(task: Task): void {
     this.selection.openNewAgent(task.id);
+  }
+
+  private claudeInstalled(): boolean {
+    return this.agents.installed().some((provider) => provider.identifier === 'claude-code');
+  }
+
+  /**
+   * Audits the configuration of the user from its folder, such as ~/.claude,
+   * opened as a hidden project so that Claude Code has a workspace to run in.
+   */
+  async auditUserClaudeConfiguration(folder: string): Promise<void> {
+    try {
+      const project = await this.projects.add(folder);
+      if (!project.hidden) {
+        await this.projects.setHidden(project.id, true);
+      }
+      await this.tasks.refresh();
+      const main = this.tasks.mainOf(project.id);
+      if (main) {
+        await this.auditClaudeConfiguration(main);
+      }
+    } catch (error) {
+      this.toasts.showFailure(error);
+    }
+  }
+
+  /** Opens a Claude Code tab that runs /doctor prompt-audit on the user's configuration. */
+  private async auditClaudeConfiguration(task: Task): Promise<void> {
+    try {
+      this.selection.select(task.id);
+      const terminalId = await this.layouts.openAgentTab(
+        task.id,
+        this.i18n.t('Claude audit'),
+        'claude-code',
+      );
+      await this.tasks.auditClaudeConfiguration(task.id, terminalId);
+      await this.terminalStates.refresh(terminalId);
+    } catch (error) {
+      this.toasts.showFailure(error);
+    }
   }
 
   async openFolder(): Promise<void> {
