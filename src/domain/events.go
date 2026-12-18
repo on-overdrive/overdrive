@@ -26,6 +26,7 @@ const (
 	EventPluginsChanged            = "plugins:changed"
 	EventPluginPermissionRequested = "plugins:permission-requested"
 	EventPluginPermissionDecided   = "plugins:permission-decided"
+	EventPluginSettingsChanged     = "plugins:settings-changed"
 	EventScriptFailed              = "script:failed"
 	EventPullRequestBoardRead      = "pullrequests:board-read"
 	EventPullRequestChanged        = "pullrequests:changed"
@@ -159,6 +160,12 @@ type ThemesChangedEvent struct{}
 
 // PluginsChangedEvent tells that plugins were loaded, enabled or disabled.
 type PluginsChangedEvent struct{}
+
+// PluginSettingsChangedEvent tells that the user changed the settings of a
+// plugin.
+type PluginSettingsChangedEvent struct {
+	PluginIdentifier string `json:"pluginIdentifier"`
+}
 
 // PluginPermissionRequestedEvent tells that the code of a plugin waits for
 // the user to allow a call.

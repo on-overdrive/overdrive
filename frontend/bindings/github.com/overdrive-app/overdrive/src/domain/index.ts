@@ -43,6 +43,7 @@ export type {
     PlanShare,
     PluginPermissionDecidedEvent,
     PluginPermissionRequestedEvent,
+    PluginSettingsChangedEvent,
     PluginsChangedEvent,
     Project,
     ProjectConfiguration,

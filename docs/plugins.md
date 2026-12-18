@@ -157,6 +157,7 @@ receive the theme of the application as custom properties, such as
 | `overdrive.tasks.startAgent({ taskId, prompt, providerIdentifier })`                           | `tasks.create`              | `{ taskId, terminalId }`: a new agent tab of the task, same worktree            |
 | `overdrive.process.run(command, arguments, { directory, input, timeoutSeconds })`              | `process.run`               | `{ exitCode, standardOutput, standardError, truncated, timedOut }`              |
 | `overdrive.network.fetch(url, { method, headers, body })`                                      | `network:<origin>`          | `{ status, headers, body }`; redirects stay on the origin                       |
+| `overdrive.settings.get()`                                                                     |                             | the value of each setting of the plugin; `settings.changed` tells it changed    |
 | `overdrive.sessions.connect(url, { readyUrl, captureHeaders })`                                | `session:<origin>`          | once the user signed in; the window shows only when the sign-in page needs them |
 | `overdrive.sessions.fetch(url, { method, headers, body })`                                     | `session:<origin>`          | `{ status, headers, body, signedOut }`, sent from the page with its cookies     |
 | `overdrive.sessions.status(url)`, `disconnect(url)`                                            | `session:<origin>` declared | `{ connected, supported }`; closes the window                                   |
@@ -165,6 +166,11 @@ Calls return promises, rejected with an error whose `kind` is `denied`,
 `notFound` or `invalidInput` when they fail. `process.run` runs the program
 without a shell, in the home folder unless `directory` gives an absolute
 path, for at most a minute unless `timeoutSeconds` (up to 600) says otherwise.
+
+Settings are declared in `contributes.settings`, each with an `identifier`, a
+`title`, an optional `description`, a `type` (`text`, `number`, `boolean` or
+`choice` with `choices: [{ value, title }]`) and an optional `default`. The
+user changes them in Settings → Plugins.
 
 A session keeps the cookies of a web application, such as one behind a
 single sign-on page, in a window of Overdrive: they never reach the plugin.

@@ -10,7 +10,8 @@ export {
     Access,
     Decision,
     Permission,
-    Risk
+    Risk,
+    SettingType
 } from "./models.js";
 
 export type {
@@ -19,5 +20,7 @@ export type {
     PanelView,
     PermissionRequest,
     PermissionState,
+    SettingChoice,
+    SettingDefinition,
     UserInterface
 } from "./models.js";

@@ -108,6 +108,8 @@ type Description struct {
 	// Permissions are the permissions the plugin needs, with what the user
 	// decided for each.
 	Permissions []PermissionState `json:"permissions"`
+	// Settings are what the user can change for the plugin.
+	Settings []SettingDefinition `json:"settings"`
 	// NeedsReview tells that the user has not decided for every permission
 	// yet, for a new plugin or one whose update asks for more.
 	NeedsReview bool `json:"needsReview"`
@@ -323,6 +325,7 @@ func (service *Service) Reload() []Description {
 			description.InterfaceCount = len(contributions.styles) + len(contributions.StatusBarItems) +
 				len(contributions.Commands) + len(contributions.Panels)
 			description.RunsCode = manifest.Main != "" || len(contributions.Panels) > 0
+			description.Settings = contributions.Settings
 			description.Permissions = saved.permissionStates(manifest.Identifier, required)
 			for _, state := range description.Permissions {
 				description.NeedsReview = description.NeedsReview || !state.Reviewed

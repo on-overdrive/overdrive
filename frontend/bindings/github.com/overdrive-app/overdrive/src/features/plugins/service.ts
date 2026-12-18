@@ -71,6 +71,14 @@ export function Reload(): $CancellablePromise<$models.Description[] | null> {
 }
 
 /**
+ * SaveSettingValues keeps the values the user gave to the settings of a
+ * plugin, and tells its code.
+ */
+export function SaveSettingValues(pluginIdentifier: string, values: { [_ in string]?: any } | null): $CancellablePromise<void> {
+    return $Call.ByID(1905556585, pluginIdentifier, values);
+}
+
+/**
  * SetEnabled enables or disables a plugin, then reloads the plugins.
  */
 export function SetEnabled(identifier: string, enabled: boolean): $CancellablePromise<$models.Description[] | null> {
@@ -84,6 +92,14 @@ export function SetEnabled(identifier: string, enabled: boolean): $CancellablePr
  */
 export function SetPermissions(identifier: string, accesses: { [_ in $models.Permission]?: $models.Access } | null): $CancellablePromise<$models.Description[] | null> {
     return $Call.ByID(353311836, identifier, accesses);
+}
+
+/**
+ * SettingValues returns the value of each setting of a plugin: the one the
+ * user gave, else the default.
+ */
+export function SettingValues(pluginIdentifier: string): $CancellablePromise<{ [_ in string]?: any } | null> {
+    return $Call.ByID(2246497138, pluginIdentifier);
 }
 
 /**

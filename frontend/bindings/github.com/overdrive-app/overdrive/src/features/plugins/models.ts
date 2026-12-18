@@ -124,6 +124,11 @@ export interface Description {
     "permissions": PermissionState[] | null;
 
     /**
+     * Settings are what the user can change for the plugin.
+     */
+    "settings": SettingDefinition[] | null;
+
+    /**
      * NeedsReview tells that the user has not decided for every permission
      * yet, for a new plugin or one whose update asks for more.
      */
@@ -153,7 +158,8 @@ export enum Permission {
     /**
      * The permissions of the catalogue. A network permission is written
      * "network:" followed by the origin it reaches, such as
-     * "network:https://api.github.com".
+     * "network:https://api.github.com"; a session permission "session:"
+     * followed by the origin of the web application the user signs in to.
      */
     PermissionThemes = "themes",
     PermissionAgents = "agents",
@@ -225,6 +231,53 @@ export enum Risk {
     RiskLow = "low",
     RiskMedium = "medium",
     RiskHigh = "high",
+};
+
+/**
+ * SettingChoice is a value a choice setting may take.
+ */
+export interface SettingChoice {
+    "value": string;
+    "title": string;
+}
+
+/**
+ * SettingDefinition is a setting of a plugin, changed by the user in
+ * Settings → Plugins and read by the code of the plugin.
+ */
+export interface SettingDefinition {
+    "identifier": string;
+    "title": string;
+    "description": string;
+    "type": SettingType;
+
+    /**
+     * Default is the value until the user gives one.
+     */
+    "default": any;
+
+    /**
+     * Choices are the values a choice setting may take.
+     */
+    "choices": SettingChoice[] | null;
+}
+
+/**
+ * SettingType is the kind of value a setting of a plugin holds.
+ */
+export enum SettingType {
+    /**
+     * The Go zero value for the underlying type of the enum.
+     */
+    $zero = "",
+
+    /**
+     * The types of settings.
+     */
+    SettingTypeText = "text",
+    SettingTypeNumber = "number",
+    SettingTypeBoolean = "boolean",
+    SettingTypeChoice = "choice",
 };
 
 /**

@@ -1320,6 +1320,9 @@ export const SPANISH: Record<string, string> = {
   'Not reviewed': 'Sin revisar',
   'Ask each time': 'Preguntar cada vez',
   'Hide the permissions': 'Ocultar los permisos',
+  'Hide the settings': 'Ocultar los ajustes',
+  'Settings ({count})': 'Ajustes ({count})',
+  'This plugin has no setting': 'Este plugin no tiene ajustes',
   'Permissions ({count})': 'Permisos ({count})',
   'This plugin runs code. Review what it may do: nothing runs before you approve.':
     'Este plugin ejecuta código. Revise lo que podrá hacer: nada se ejecuta antes de que lo apruebe.',

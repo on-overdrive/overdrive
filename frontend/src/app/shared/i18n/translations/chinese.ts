@@ -1269,6 +1269,9 @@ export const CHINESE: Record<string, string> = {
   'Not reviewed': '未审核',
   'Ask each time': '每次询问',
   'Hide the permissions': '隐藏权限',
+  'Hide the settings': '隐藏设置',
+  'Settings ({count})': '设置 ({count})',
+  'This plugin has no setting': '此插件没有设置',
   'Permissions ({count})': '权限（{count}）',
   'This plugin runs code. Review what it may do: nothing runs before you approve.':
     '此插件会运行代码。请审核它可以做什么：在您批准之前不会运行任何内容。',

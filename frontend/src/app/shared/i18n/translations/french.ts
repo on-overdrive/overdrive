@@ -1444,6 +1444,9 @@ export const FRENCH: Record<string, string> = {
   'Not reviewed': 'Non examinée',
   'Ask each time': 'Demander à chaque fois',
   'Hide the permissions': 'Masquer les permissions',
+  'Hide the settings': 'Masquer les paramètres',
+  'Settings ({count})': 'Paramètres ({count})',
+  'This plugin has no setting': 'Ce plugin n’a aucun paramètre',
   'Permissions ({count})': 'Permissions ({count})',
   'This plugin runs code. Review what it may do: nothing runs before you approve.':
     'Ce plugin exécute du code. Examinez ce qu’il pourra faire : rien ne s’exécute avant votre approbation.',

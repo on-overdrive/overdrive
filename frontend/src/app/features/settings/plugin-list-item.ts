@@ -1,9 +1,10 @@
-import { Component, computed, input, linkedSignal, output } from '@angular/core';
+import { Component, computed, input, linkedSignal, output, signal } from '@angular/core';
 import { Access, type Description } from '@backend/features/plugins';
 import { Icon } from '@shared/icon';
 import { IconButton } from '@shared/icon-button';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { PluginPermissionList, type PermissionChange } from './plugin-permission-list';
+import { PluginSettingsForm } from './plugin-settings-form';
 
 /** Accesses the user chose for permissions of a plugin. */
 export type PermissionAccesses = Record<string, Access>;
@@ -14,7 +15,7 @@ export type PermissionAccesses = Record<string, Access>;
  */
 @Component({
   selector: 'app-plugin-list-item',
-  imports: [TranslatePipe, Icon, IconButton, PluginPermissionList],
+  imports: [TranslatePipe, Icon, IconButton, PluginPermissionList, PluginSettingsForm],
   template: `
     <div class="row">
       <div class="text">
@@ -42,6 +43,14 @@ export type PermissionAccesses = Record<string, Access>;
             {{
               (expanded() ? 'Hide the permissions' : 'Permissions ({count})')
                 | t: { count: permissionCount() }
+            }}
+          </button>
+        }
+        @if (settingCount() > 0 && !plugin().error) {
+          <button type="button" class="link" (click)="settingsShown.set(!settingsShown())">
+            {{
+              (settingsShown() ? 'Hide the settings' : 'Settings ({count})')
+                | t: { count: settingCount() }
             }}
           </button>
         }
@@ -82,6 +91,12 @@ export type PermissionAccesses = Record<string, Access>;
           {{ 'Approve' | t }}
         </button>
       </div>
+    }
+    @if (settingsShown() && settingCount() > 0) {
+      <app-plugin-settings-form
+        [pluginIdentifier]="plugin().identifier"
+        [settings]="plugin().settings ?? []"
+      />
     }
     @if (expanded() && permissionCount() > 0) {
       <app-plugin-permission-list
@@ -181,6 +196,8 @@ export class PluginListItem {
   readonly uninstallRequested = output();
   readonly permissionsChanged = output<PermissionAccesses>();
   protected readonly permissionCount = computed(() => this.plugin().permissions?.length ?? 0);
+  protected readonly settingCount = computed(() => this.plugin().settings?.length ?? 0);
+  protected readonly settingsShown = signal(false);
   /** The permissions show while some wait for a review, and on demand. */
   protected readonly expanded = linkedSignal(() => this.plugin().needsReview);
   protected readonly contributions = computed(() => {

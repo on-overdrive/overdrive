@@ -1294,6 +1294,9 @@ export const ARABIC: Record<string, string> = {
   'Not reviewed': 'لم تُراجَع',
   'Ask each time': 'السؤال في كل مرة',
   'Hide the permissions': 'إخفاء الأذونات',
+  'Hide the settings': 'إخفاء الإعدادات',
+  'Settings ({count})': 'الإعدادات ({count})',
+  'This plugin has no setting': 'لا توجد إعدادات لهذا الملحق',
   'Permissions ({count})': 'الأذونات ({count})',
   'This plugin runs code. Review what it may do: nothing runs before you approve.':
     'تشغّل هذه الإضافة شيفرة. راجع ما يمكنها فعله: لا يعمل شيء قبل موافقتك.',

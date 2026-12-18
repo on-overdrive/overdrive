@@ -1,4 +1,5 @@
 import { effect, inject, Injectable } from '@angular/core';
+import type { PluginSettingsChangedEvent } from '@backend/domain';
 import { Permission, Service as PluginsService } from '@backend/features/plugins';
 import { ToastStore, type Toast } from '@core/notifications/toast-store';
 import { readFailure } from '@core/runtime/failure';
@@ -142,6 +143,9 @@ export class PluginHost {
       this.send(pluginIdentifier, name, payload),
     );
     window.addEventListener('message', (event) => void this.receive(event));
+    onRuntimeEvent<PluginSettingsChangedEvent>('plugins:settings-changed', (event) =>
+      this.send(event.pluginIdentifier, 'settings.changed', null),
+    );
     onRuntimeEvent('task:status-changed', (payload) =>
       this.broadcast(Permission.PermissionTasksRead, 'task.statusChanged', payload),
     );

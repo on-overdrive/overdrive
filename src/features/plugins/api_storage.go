@@ -47,8 +47,8 @@ func (service *Service) saveStorage(pluginIdentifier string, values map[string]j
 	return service.settings.Set(storageSettingKeyPrefix+pluginIdentifier, string(encoded))
 }
 
-// forgetPlugin removes the decisions, the verification and the storage of a
-// plugin.
+// forgetPlugin removes the decisions, the verification, the settings and the
+// storage of a plugin.
 func (service *Service) forgetPlugin(identifier string) error {
 	service.mutex.Lock()
 	saved, _, err := service.loadDecisions()
@@ -61,6 +61,9 @@ func (service *Service) forgetPlugin(identifier string) error {
 		return err
 	}
 	if err := service.saveVerifiedCommit(identifier, ""); err != nil {
+		return err
+	}
+	if err := service.settings.Set(settingValuesKeyPrefix+identifier, "{}"); err != nil {
 		return err
 	}
 	service.storageMutex.Lock()

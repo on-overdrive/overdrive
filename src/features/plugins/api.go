@@ -30,6 +30,7 @@ var apiMethods = map[string]apiMethod{
 	"storage.set":         {permission: noPermission, run: storageSet},
 	"storage.delete":      {permission: noPermission, run: storageDelete},
 	"storage.keys":        {permission: noPermission, run: storageKeys},
+	"settings.get":        {permission: noPermission, run: getSettings},
 	"projects.list":       {permission: fixedPermission(PermissionProjectsRead), run: listProjects},
 	"tasks.list":          {permission: fixedPermission(PermissionTasksRead), run: listTasks},
 	"tasks.create":        {permission: taskCreationPermission, run: createTask},

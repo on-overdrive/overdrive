@@ -64,6 +64,8 @@ type Contributions struct {
 	Commands       []Action `json:"commands"`
 	// Panels are pages of the plugin shown in the side panel.
 	Panels []Panel `json:"panels"`
+	// Settings are changed by the user in Settings → Plugins.
+	Settings []SettingDefinition `json:"settings"`
 
 	// styles holds the content of the stylesheets, read with the manifest.
 	styles []string
@@ -177,6 +179,11 @@ func readManifest(directory string) (Manifest, error) {
 	}
 	for _, action := range manifest.Contributes.Commands {
 		if err := action.validate("command", runsCode); err != nil {
+			return manifest, err
+		}
+	}
+	for _, setting := range manifest.Contributes.Settings {
+		if err := setting.validate(); err != nil {
 			return manifest, err
 		}
 	}

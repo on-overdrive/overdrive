@@ -491,6 +491,14 @@ export interface PluginPermissionRequestedEvent {
 }
 
 /**
+ * PluginSettingsChangedEvent tells that the user changed the settings of a
+ * plugin.
+ */
+export interface PluginSettingsChangedEvent {
+    "pluginIdentifier": string;
+}
+
+/**
  * PluginsChangedEvent tells that plugins were loaded, enabled or disabled.
  */
 export interface PluginsChangedEvent {

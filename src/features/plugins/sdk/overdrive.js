@@ -184,6 +184,11 @@
         );
       },
     }),
+    settings: Object.freeze({
+      get: function () {
+        return call("settings.get");
+      },
+    }),
     sessions: Object.freeze({
       connect: function (url, options) {
         return call(
