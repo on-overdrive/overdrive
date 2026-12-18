@@ -290,9 +290,14 @@ func TestABranchHeldByAWorktreeWhoseFolderIsGoneOpensAgain(t *testing.T) {
 	if _, err := manager.Create(ctx, request); !failures.Is(err, failures.KindConflict) {
 		t.Fatalf("opening it twice: %v", err)
 	}
+	// Git names the folder by its real path: on macOS, /var is /private/var.
+	created, err := filepath.EvalSymlinks(worktree.Path)
+	if err != nil {
+		t.Fatal(err)
+	}
 	holder, err := manager.CheckedOutAt(ctx, repository, "feature")
-	if err != nil || !samePath(holder, worktree.Path) {
-		t.Fatalf("CheckedOutAt = %q, %v, want %q", holder, err, worktree.Path)
+	if err != nil || !samePath(holder, created) {
+		t.Fatalf("CheckedOutAt = %q, %v, want %q", holder, err, created)
 	}
 
 	if err := os.RemoveAll(worktree.Path); err != nil {
