@@ -118,13 +118,20 @@ type windowsPage struct {
 func (opened *windowsPage) Show() {
 	opened.post(func() {
 		procShowWindow.Call(opened.window, showNormal)
+		// Created in a hidden window, the WebView2 paints only once told it shows.
+		_ = opened.chromium.Show()
+		opened.chromium.Resize()
+		_ = opened.chromium.NotifyParentWindowPositionChanged()
 		procSetForegroundWindow.Call(opened.window)
 		opened.chromium.Focus()
 	})
 }
 
 func (opened *windowsPage) Hide() {
-	opened.post(func() { procShowWindow.Call(opened.window, showHide) })
+	opened.post(func() {
+		_ = opened.chromium.Hide()
+		procShowWindow.Call(opened.window, showHide)
+	})
 }
 
 func (opened *windowsPage) Evaluate(script string) {

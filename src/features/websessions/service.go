@@ -327,9 +327,11 @@ func (current *session) waitForSignIn(ctx context.Context) error {
 	defer cancel()
 	silent := time.NewTimer(silentSignInDelay)
 	defer silent.Stop()
+	shown := false
 	for {
 		current.mutex.Lock()
 		connected, closed, changed, opened := current.connected, current.closed, current.changed, current.page
+		elsewhere := current.location != "" && !strings.HasPrefix(current.location, current.origin+"/")
 		current.mutex.Unlock()
 		if closed {
 			return failures.New(failures.KindDenied, "the sign-in window was closed")
@@ -339,10 +341,18 @@ func (current *session) waitForSignIn(ctx context.Context) error {
 			current.waitForCapturedHeaders(ctx)
 			return nil
 		}
+		if elsewhere && !shown {
+			// A page of another site, such as the sign-on page, waits for the user.
+			opened.Show()
+			shown = true
+		}
 		select {
 		case <-changed:
 		case <-silent.C:
-			opened.Show()
+			if !shown {
+				opened.Show()
+				shown = true
+			}
 		case <-ctx.Done():
 			return failures.New(failures.KindDenied, "the sign-in did not finish in time")
 		}

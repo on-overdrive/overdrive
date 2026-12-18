@@ -180,3 +180,32 @@ func TestConnectRefusesAReadyPageOnAnotherOrigin(t *testing.T) {
 		t.Fatal("a session needs https away from this computer")
 	}
 }
+
+func TestTheWindowShowsAtOnceOnTheSignOnPage(t *testing.T) {
+	browser := &fakeBrowser{}
+	service := newService(browser)
+	result := connect(service, ConnectRequest{URL: "https://erp.example.com/app/"})
+	opened := waitForPage(t, browser)
+
+	opened.options.Events.Navigated("https://sso.example.com/login")
+	deadline := time.Now().Add(time.Second)
+	for {
+		opened.mutex.Lock()
+		shown := opened.shown
+		opened.mutex.Unlock()
+		if shown {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("the sign-on page must show without waiting")
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
+	opened.options.Events.Navigated("https://erp.example.com/app/")
+	if err := <-result; err != nil {
+		t.Fatal(err)
+	}
+	if opened.shown {
+		t.Fatal("the window hides once signed in")
+	}
+}
