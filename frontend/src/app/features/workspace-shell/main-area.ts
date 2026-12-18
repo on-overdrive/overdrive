@@ -12,6 +12,7 @@ import { BotView } from '@features/bots/bot-view';
 import { BotsStore } from '@core/workspace/bots-store';
 import { EmptyState } from '@shared/empty-state';
 import { KeyboardHint } from '@shared/keyboard-hint';
+import { LoadingIndicator } from '@shared/loading-indicator';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 /** The center of the window: the selected task, or what to do next. */
@@ -22,6 +23,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
     TaskView,
     EmptyState,
     KeyboardHint,
+    LoadingIndicator,
     PullRequestBoard,
     CodeReview,
     BotView,
@@ -30,8 +32,11 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
     @if (panels.boardOpen() && pullRequests.available()) {
       <app-pull-request-board />
     } @else if (bots.enabled() && bots.find(selection.botId())) {
-      @defer {
+      <!-- On idle, the bot waited for the busy window to rest before it showed. -->
+      @defer (on immediate) {
         <app-bot-view />
+      } @placeholder {
+        <app-loading-indicator />
       }
     } @else if (panels.reviewOpen() && tasks.selectedTask()?.worktreePath) {
       <app-code-review />

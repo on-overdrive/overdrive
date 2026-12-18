@@ -28,6 +28,7 @@ import { AgentStatusesStore } from '@core/workspace/agent-statuses-store';
 import { AgentsStore } from '@core/workspace/agents-store';
 import { matchesShortcut } from '@core/shortcuts/shortcut-format';
 import { Icon } from '@shared/icon';
+import { LoadingIndicator } from '@shared/loading-indicator';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { ChatComposer } from './chat-composer';
 import { ChatPreferenceStore } from './chat-preference-store';
@@ -112,6 +113,7 @@ function compactionEnded(previous: readonly Message[], messages: readonly Messag
   providers: [SubagentRuns],
   imports: [
     Icon,
+    LoadingIndicator,
     TranslatePipe,
     ChatComposer,
     ChatMessage,
@@ -142,9 +144,11 @@ function compactionEnded(previous: readonly Message[], messages: readonly Messag
           (edited)="takeBackQueued()"
         />
       } @empty {
-        <p class="note empty">
-          {{ (loaded() ? 'Write to the agent below to start' : 'Reading the conversation…') | t }}
-        </p>
+        @if (loaded()) {
+          <p class="note empty">{{ 'Write to the agent below to start' | t }}</p>
+        } @else {
+          <app-loading-indicator label="Reading the conversation…" />
+        }
       }
       @if (failure()) {
         <p class="note failure">{{ failure() }}</p>

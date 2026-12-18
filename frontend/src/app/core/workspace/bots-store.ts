@@ -35,6 +35,8 @@ export class BotsStore {
   private readonly tasks = inject(TasksStore);
   private readonly projects = inject(ProjectsStore);
 
+  private readonly knownConversations = new Map<string, Conversation[]>();
+
   readonly bots = signal<Bot[]>([]);
   readonly loaded = signal(false);
   /** Whether the experiment of the bots is on, in the settings. */
@@ -121,7 +123,14 @@ export class BotsStore {
   }
 
   async conversations(botId: string): Promise<Conversation[]> {
-    return (await BotsService.Conversations(botId)) ?? [];
+    const conversations = (await BotsService.Conversations(botId)) ?? [];
+    this.knownConversations.set(botId, conversations);
+    return conversations;
+  }
+
+  /** The conversations of a bot as last read, to show at once while they are read again. */
+  knownConversationsOf(botId: string): Conversation[] | undefined {
+    return this.knownConversations.get(botId);
   }
 
   renameConversation(botId: string, terminalId: string, title: string): Promise<void> {

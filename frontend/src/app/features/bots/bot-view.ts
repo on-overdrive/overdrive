@@ -12,6 +12,7 @@ import { SelectionStore } from '@core/workspace/selection-store';
 import { ChatView } from '@features/chat/chat-view';
 import { BotAvatar } from '@shared/bot-avatar';
 import { IconButton } from '@shared/icon-button';
+import { LoadingIndicator } from '@shared/loading-indicator';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { BotConversationList } from './bot-conversation-list';
@@ -26,7 +27,7 @@ const REFRESH_MILLISECONDS = 4000;
  */
 @Component({
   selector: 'app-bot-view',
-  imports: [TranslatePipe, BotAvatar, BotConversationList, ChatView, IconButton],
+  imports: [TranslatePipe, BotAvatar, BotConversationList, ChatView, IconButton, LoadingIndicator],
   template: `
     @if (bot(); as bot) {
       <header>
@@ -75,6 +76,8 @@ const REFRESH_MILLISECONDS = 4000;
                 [speakerName]="bot.name"
               />
             }
+          } @else if (loading()) {
+            <app-loading-indicator />
           } @else {
             <form class="start" (submit)="$event.preventDefault(); start(bot, draft())">
               <textarea
@@ -193,15 +196,20 @@ export class BotView {
   );
   protected readonly draft = signal('');
   protected readonly starting = signal(false);
+  /** The conversations of the bot shown are read for the first time. */
+  protected readonly loading = signal(false);
 
   constructor() {
-    // Another bot shows: its own conversations, its latest open one first.
+    // Another bot shows: its own conversations, its latest open one first,
+    // at once when they were read before, else once they are.
     effect(() => {
       const botId = this.selection.botId();
       untracked(() => {
-        this.conversations.set([]);
         this.selectedTerminalId.set('');
         this.draft.set('');
+        const known = this.store.knownConversationsOf(botId);
+        this.show(known ?? []);
+        this.loading.set(known === undefined);
         void this.load(botId);
       });
     });
@@ -311,25 +319,32 @@ export class BotView {
     }
     try {
       const conversations = await this.store.conversations(botId);
-      if (botId !== this.selection.botId()) {
-        return;
-      }
-      // A resumed conversation runs again in its own terminal: one entry each.
-      const seen = new Set<string>();
-      const unique = conversations.filter((conversation) => {
-        const fresh = !seen.has(conversation.terminalId);
-        seen.add(conversation.terminalId);
-        return fresh;
-      });
-      this.conversations.set(unique);
-      // A conversation always shows: the open one, else the latest.
-      const selected = this.selectedTerminalId();
-      if (!unique.some((conversation) => conversation.terminalId === selected)) {
-        const latest = unique.find((conversation) => conversation.running) ?? unique[0];
-        this.selectedTerminalId.set(latest?.terminalId ?? '');
+      if (botId === this.selection.botId()) {
+        this.show(conversations);
       }
     } catch {
       // The list shows again at the next refresh.
+    } finally {
+      if (botId === this.selection.botId()) {
+        this.loading.set(false);
+      }
+    }
+  }
+
+  private show(conversations: Conversation[]): void {
+    // A resumed conversation runs again in its own terminal: one entry each.
+    const seen = new Set<string>();
+    const unique = conversations.filter((conversation) => {
+      const fresh = !seen.has(conversation.terminalId);
+      seen.add(conversation.terminalId);
+      return fresh;
+    });
+    this.conversations.set(unique);
+    // A conversation always shows: the open one, else the latest.
+    const selected = this.selectedTerminalId();
+    if (!unique.some((conversation) => conversation.terminalId === selected)) {
+      const latest = unique.find((conversation) => conversation.running) ?? unique[0];
+      this.selectedTerminalId.set(latest?.terminalId ?? '');
     }
   }
 }
