@@ -34,10 +34,17 @@ type fakeWorktrees struct {
 	removed   []WorktreeRemoval
 	missing   bool
 	restored  []WorktreeRestoration
+	// checkedOut maps branches to the worktree holding them.
+	checkedOut map[string]string
+	// failure fails the creation of worktrees when set.
+	failure error
 }
 
 func (fake *fakeWorktrees) Create(_ context.Context, specification WorktreeSpecification) (PreparedWorktree, error) {
 	fake.created = append(fake.created, specification)
+	if fake.failure != nil {
+		return PreparedWorktree{}, fake.failure
+	}
 	return PreparedWorktree{Path: filepath.Join(fake.directory, "task"), Branch: "task-branch", StartPoint: specification.BaseBranch}, nil
 }
 func (fake *fakeWorktrees) Remove(_ context.Context, removal WorktreeRemoval) error {
@@ -54,6 +61,9 @@ func (fake *fakeWorktrees) Restore(_ context.Context, restoration WorktreeRestor
 	fake.restored = append(fake.restored, restoration)
 	fake.missing = false
 	return nil
+}
+func (fake *fakeWorktrees) CheckedOutAt(_ context.Context, _ string, branch string) (string, error) {
+	return fake.checkedOut[branch], nil
 }
 func (fake *fakeWorktrees) ExcludeFromGit(_ context.Context, _ string, pattern string) error {
 	fake.excluded = append(fake.excluded, pattern)

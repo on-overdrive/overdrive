@@ -75,6 +75,9 @@ type WorktreeManager interface {
 	// Missing reports whether the worktree lost its checkout.
 	Missing(worktreePath string) bool
 	Restore(ctx context.Context, restoration WorktreeRestoration) error
+	// CheckedOutAt returns the worktree where a local branch is checked out,
+	// empty when none is.
+	CheckedOutAt(ctx context.Context, repositoryPath string, branch string) (string, error)
 }
 
 // WorktreeRestoration describes a missing worktree to check out again.

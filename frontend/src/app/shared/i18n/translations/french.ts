@@ -824,6 +824,15 @@ export const FRENCH: Record<string, string> = {
   'Recreating…': 'Recréation…',
   'Recreate the worktree': 'Recréer le worktree',
   'Worktree recreated': 'Worktree recréé',
+  '{branch} is checked out in {path}': '{branch} est déjà extraite dans {path}',
+  'Reopen the worktree': 'Rouvrir le worktree',
+  'Open the task working there': 'Ouvrir la tâche qui y travaille',
+  'Remove the worktree': 'Supprimer le worktree',
+  'Remove the worktree?': 'Supprimer le worktree ?',
+  '{path} has {count} uncommitted files: they will be lost. The branch stays, and this task checks it out again.':
+    '{path} a {count} fichiers non commités : ils seront perdus. La branche reste, et cette tâche l’extrait à nouveau.',
+  '{path} goes. The branch stays, and this task checks it out again.':
+    '{path} sera supprimé. La branche reste, et cette tâche l’extrait à nouveau.',
   'Preview {key}': 'Aperçu de {key}',
   Unassigned: 'Non assigné',
   Description: 'Description',

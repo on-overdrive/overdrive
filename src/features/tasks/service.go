@@ -146,6 +146,24 @@ func (service *Service) RestoreWorktree(taskID string) error {
 	return service.orchestrator.RestoreWorktree(taskID)
 }
 
+// BlockingWorktree returns the worktree holding the branch of a task whose
+// own worktree could not be created; nothing when none holds it.
+func (service *Service) BlockingWorktree(taskID string) (*BlockingWorktree, error) {
+	return service.orchestrator.BlockingWorktreeOf(taskID)
+}
+
+// ReopenWorktree lets a task work in the worktree holding its branch, and
+// returns the task working there.
+func (service *Service) ReopenWorktree(taskID string) (string, error) {
+	return service.orchestrator.ReopenWorktree(taskID)
+}
+
+// RemoveBlockingWorktree removes the worktree holding the branch of a task
+// and creates the worktree of the task again.
+func (service *Service) RemoveBlockingWorktree(taskID string, force bool) error {
+	return service.orchestrator.RemoveBlockingWorktree(taskID, force)
+}
+
 // MarkSeen clears the attention status of a task once the user looked at
 // it: a completed turn or a failed agent becomes idle. A task that failed
 // before any agent ran, as when its worktree could not be created, stays

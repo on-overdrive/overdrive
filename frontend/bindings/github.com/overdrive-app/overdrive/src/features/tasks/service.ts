@@ -33,6 +33,14 @@ export function AutoResume(): $CancellablePromise<boolean> {
 }
 
 /**
+ * BlockingWorktree returns the worktree holding the branch of a task whose
+ * own worktree could not be created; nothing when none holds it.
+ */
+export function BlockingWorktree(taskID: string): $CancellablePromise<$models.BlockingWorktree | null> {
+    return $Call.ByID(982628936, taskID);
+}
+
+/**
  * Create starts preparing a new task and returns it right away.
  */
 export function Create(request: $models.CreateRequest): $CancellablePromise<domain$0.Task> {
@@ -88,10 +96,26 @@ export function OverdriveTools(): $CancellablePromise<$models.OverdriveTool[] | 
 }
 
 /**
+ * RemoveBlockingWorktree removes the worktree holding the branch of a task
+ * and creates the worktree of the task again.
+ */
+export function RemoveBlockingWorktree(taskID: string, force: boolean): $CancellablePromise<void> {
+    return $Call.ByID(334159020, taskID, force);
+}
+
+/**
  * Rename changes the title of a task.
  */
 export function Rename(taskID: string, title: string): $CancellablePromise<domain$0.Task> {
     return $Call.ByID(2012124496, taskID, title);
+}
+
+/**
+ * ReopenWorktree lets a task work in the worktree holding its branch, and
+ * returns the task working there.
+ */
+export function ReopenWorktree(taskID: string): $CancellablePromise<string> {
+    return $Call.ByID(2983165630, taskID);
 }
 
 /**

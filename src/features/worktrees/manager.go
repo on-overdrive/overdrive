@@ -80,6 +80,8 @@ func (manager *Manager) addWorktree(ctx context.Context, runner *gitcommand.Runn
 // such as origin/feature, gets a local branch tracking it, unless one of its
 // name exists already.
 func addExistingBranch(ctx context.Context, runner *gitcommand.Runner, branch string, worktreePath string) (Worktree, error) {
+	// A worktree whose folder is gone still holds its branch until pruned.
+	_, _ = runner.Run(ctx, "worktree", "prune")
 	if localBranchExists(ctx, runner, branch) {
 		if _, err := runner.Run(ctx, "worktree", "add", worktreePath, branch); err != nil {
 			return Worktree{}, explainCheckout(branch, err)
@@ -286,6 +288,21 @@ func (manager *Manager) List(ctx context.Context, repositoryPath string) ([]List
 		return nil, failures.Wrap(failures.KindGitFailed, "could not list the worktrees", err)
 	}
 	return parseWorktreeList(output), nil
+}
+
+// CheckedOutAt returns the worktree of a repository where a local branch is
+// checked out, empty when none is.
+func (manager *Manager) CheckedOutAt(ctx context.Context, repositoryPath string, branch string) (string, error) {
+	listed, err := manager.List(ctx, repositoryPath)
+	if err != nil {
+		return "", err
+	}
+	for _, worktree := range listed {
+		if worktree.Branch == branch && !worktree.Prunable && !worktree.Bare {
+			return filepath.FromSlash(worktree.Path), nil
+		}
+	}
+	return "", nil
 }
 
 // Branches returns the local and remote branches of a repository.

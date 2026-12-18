@@ -71,6 +71,10 @@ func (adapter worktreeManager) Restore(ctx context.Context, restoration tasks.Wo
 	return adapter.manager.Restore(ctx, worktrees.RestoreRequest(restoration))
 }
 
+func (adapter worktreeManager) CheckedOutAt(ctx context.Context, repositoryPath string, branch string) (string, error) {
+	return adapter.manager.CheckedOutAt(ctx, repositoryPath, branch)
+}
+
 func (adapter worktreeManager) ExcludeFromGit(ctx context.Context, repositoryPath string, pattern string) error {
 	return adapter.manager.ExcludeFromGit(ctx, repositoryPath, pattern)
 }

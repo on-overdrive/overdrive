@@ -274,6 +274,38 @@ func TestOpensARemoteBranchInAWorktreeTrackingIt(t *testing.T) {
 	}
 }
 
+func TestABranchHeldByAWorktreeWhoseFolderIsGoneOpensAgain(t *testing.T) {
+	repository := gittest.NewRepository(t)
+	gittest.Run(t, repository, "branch", "feature")
+	manager := NewManager()
+	ctx := context.Background()
+	request := CreateRequest{
+		RepositoryPath: repository, BaseBranch: "main", Directory: t.TempDir(), Title: "feature",
+		StartPoint: StartPoint{Kind: StartPointKindExistingBranch, Value: "feature"},
+	}
+	worktree, err := manager.Create(ctx, request)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := manager.Create(ctx, request); !failures.Is(err, failures.KindConflict) {
+		t.Fatalf("opening it twice: %v", err)
+	}
+	holder, err := manager.CheckedOutAt(ctx, repository, "feature")
+	if err != nil || !samePath(holder, worktree.Path) {
+		t.Fatalf("CheckedOutAt = %q, %v, want %q", holder, err, worktree.Path)
+	}
+
+	if err := os.RemoveAll(worktree.Path); err != nil {
+		t.Fatal(err)
+	}
+	if holder, err := manager.CheckedOutAt(ctx, repository, "feature"); err != nil || holder != "" {
+		t.Fatalf("a worktree whose folder is gone holds nothing: %q, %v", holder, err)
+	}
+	if _, err := manager.Create(ctx, request); err != nil {
+		t.Fatalf("the branch stays held by a worktree whose folder is gone: %v", err)
+	}
+}
+
 func TestRemovalRisksCountWhatWouldBeLost(t *testing.T) {
 	source := gittest.NewRepository(t)
 	origin := filepath.Join(t.TempDir(), "origin.git")

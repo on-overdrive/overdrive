@@ -716,6 +716,15 @@ export const CHINESE: Record<string, string> = {
   'Recreating…': '正在重新创建…',
   'Recreate the worktree': '重新创建 worktree',
   'Worktree recreated': 'worktree 已重新创建',
+  '{branch} is checked out in {path}': '{branch} 已在 {path} 中检出',
+  'Reopen the worktree': '重新打开 worktree',
+  'Open the task working there': '打开在其中工作的任务',
+  'Remove the worktree': '删除 worktree',
+  'Remove the worktree?': '删除 worktree？',
+  '{path} has {count} uncommitted files: they will be lost. The branch stays, and this task checks it out again.':
+    '{path} 有 {count} 个未提交的文件：它们将会丢失。分支会保留，此任务会重新检出它。',
+  '{path} goes. The branch stays, and this task checks it out again.':
+    '{path} 将被删除。分支会保留，此任务会重新检出它。',
   'Preview {key}': '预览 {key}',
   Unassigned: '未分配',
   Description: '描述',

@@ -185,6 +185,7 @@ func (orchestrator *Orchestrator) prepare(task domain.Task, project domain.Proje
 		TakenPaths:     orchestrator.worktreePathsBesides(task.ID),
 	})
 	if err != nil {
+		orchestrator.noteBlockedBranch(ctx, task, project, request.StartPoint, err)
 		fail("Could not create the worktree", err)
 		return
 	}

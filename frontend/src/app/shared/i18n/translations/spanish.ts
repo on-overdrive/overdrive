@@ -743,6 +743,15 @@ export const SPANISH: Record<string, string> = {
   'Recreating…': 'Recreando…',
   'Recreate the worktree': 'Recrear el worktree',
   'Worktree recreated': 'Worktree recreado',
+  '{branch} is checked out in {path}': '{branch} ya está extraída en {path}',
+  'Reopen the worktree': 'Reabrir el worktree',
+  'Open the task working there': 'Abrir la tarea que trabaja allí',
+  'Remove the worktree': 'Eliminar el worktree',
+  'Remove the worktree?': '¿Eliminar el worktree?',
+  '{path} has {count} uncommitted files: they will be lost. The branch stays, and this task checks it out again.':
+    '{path} tiene {count} archivos sin confirmar: se perderán. La rama se mantiene y esta tarea la extrae de nuevo.',
+  '{path} goes. The branch stays, and this task checks it out again.':
+    '{path} se eliminará. La rama se mantiene y esta tarea la extrae de nuevo.',
   'Preview {key}': 'Vista previa de {key}',
   Unassigned: 'Sin asignar',
   Description: 'Descripción',

@@ -9,6 +9,7 @@ import {
 } from '@backend/domain';
 import {
   Service as TasksService,
+  type BlockingWorktree,
   type CreateRequest,
   type DeleteRequest,
   type RemovalRisks,
@@ -162,6 +163,20 @@ export class TasksStore {
 
   restoreWorktree(taskId: string): Promise<void> {
     return TasksService.RestoreWorktree(taskId);
+  }
+
+  /** The worktree holding the branch of a task whose own worktree could not be created. */
+  async blockingWorktree(taskId: string): Promise<BlockingWorktree | null> {
+    return inDesktopHost() ? TasksService.BlockingWorktree(taskId) : null;
+  }
+
+  /** Works in the worktree holding the branch of the task, and shows the task working there. */
+  async reopenWorktree(taskId: string): Promise<void> {
+    this.selection.select(await TasksService.ReopenWorktree(taskId));
+  }
+
+  removeBlockingWorktree(taskId: string, force: boolean): Promise<void> {
+    return TasksService.RemoveBlockingWorktree(taskId, force);
   }
 
   /** The user looks at a task: it stops asking for them until it changes. */

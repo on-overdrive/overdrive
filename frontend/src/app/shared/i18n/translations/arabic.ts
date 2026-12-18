@@ -727,6 +727,15 @@ export const ARABIC: Record<string, string> = {
   'Recreating…': 'جارٍ إعادة الإنشاء…',
   'Recreate the worktree': 'إعادة إنشاء شجرة العمل',
   'Worktree recreated': 'تمت إعادة إنشاء شجرة العمل',
+  '{branch} is checked out in {path}': '{branch} مسحوب بالفعل في {path}',
+  'Reopen the worktree': 'إعادة فتح شجرة العمل',
+  'Open the task working there': 'فتح المهمة التي تعمل هناك',
+  'Remove the worktree': 'حذف شجرة العمل',
+  'Remove the worktree?': 'حذف شجرة العمل؟',
+  '{path} has {count} uncommitted files: they will be lost. The branch stays, and this task checks it out again.':
+    'يحتوي {path} على {count} ملفات غير مُودعة: ستُفقد. يبقى الفرع، وتسحبه هذه المهمة من جديد.',
+  '{path} goes. The branch stays, and this task checks it out again.':
+    'سيُحذف {path}. يبقى الفرع، وتسحبه هذه المهمة من جديد.',
   'Preview {key}': 'معاينة {key}',
   Unassigned: 'غير مُسنَد',
   Description: 'الوصف',

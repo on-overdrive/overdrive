@@ -10,6 +10,7 @@ import { ProjectRunStore } from '@features/project-run/project-run-store';
 import { FileTabView } from '@features/file-editor/file-tab-view';
 import { EmptyState } from '@shared/empty-state';
 import { KeyboardHint } from '@shared/keyboard-hint';
+import { BlockedWorktreeBanner } from './blocked-worktree-banner';
 import { CreationProgress } from './creation-progress';
 import { MissingWorktreeBanner } from './missing-worktree-banner';
 import { TaskActions } from './task-actions';
@@ -23,6 +24,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
     TranslatePipe,
     TaskActions,
     CreationProgress,
+    BlockedWorktreeBanner,
     MissingWorktreeBanner,
     WorkspaceTabs,
     LayoutTree,
@@ -36,6 +38,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
     } @else {
       <app-missing-worktree-banner [task]="task()" />
     }
+    <app-blocked-worktree-banner [task]="task()" />
     <app-workspace-tabs [task]="task()">
       <app-task-actions [task]="task()" />
     </app-workspace-tabs>

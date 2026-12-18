@@ -33,6 +33,24 @@ export interface AgentStartRequest {
 }
 
 /**
+ * BlockingWorktree is the worktree holding the branch of a task whose own
+ * worktree could not be created, as one left by another tool or a deleted task.
+ */
+export interface BlockingWorktree {
+    "path": string;
+
+    /**
+     * TaskID is the task already working there, empty when none does.
+     */
+    "taskId": string;
+
+    /**
+     * Risks are what removing it would lose.
+     */
+    "risks": RemovalRisks;
+}
+
+/**
  * CreateRequest describes a new task.
  */
 export interface CreateRequest {
