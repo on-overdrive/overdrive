@@ -10,6 +10,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"log/slog"
 	"net/url"
 	"strings"
 	"sync"
@@ -22,6 +23,10 @@ const (
 	// silentSignInDelay is how long a hidden window may sign in alone, as
 	// when the sign-on page remembers the user, before it is shown.
 	silentSignInDelay = 8 * time.Second
+	// settledPageDelay is how long a page other than the ready one stays
+	// before it is taken for a sign-in page waiting for the user, rather than
+	// a step of a sign-in going on alone.
+	settledPageDelay = 1500 * time.Millisecond
 	// signInTimeout bounds the wait for the user to sign in.
 	signInTimeout = 10 * time.Minute
 	// headerCaptureDelay is how long the page has, once signed in, to send
@@ -260,6 +265,7 @@ func (current *session) notify() {
 }
 
 func (current *session) navigated(address string) {
+	slog.Info("web session page", "origin", current.origin, "page", withoutQuery(address))
 	current.mutex.Lock()
 	defer current.mutex.Unlock()
 	current.location = address
@@ -328,10 +334,11 @@ func (current *session) waitForSignIn(ctx context.Context) error {
 	silent := time.NewTimer(silentSignInDelay)
 	defer silent.Stop()
 	shown := false
+	settledFor := ""
+	var settled <-chan time.Time
 	for {
 		current.mutex.Lock()
-		connected, closed, changed, opened := current.connected, current.closed, current.changed, current.page
-		elsewhere := current.location != "" && !strings.HasPrefix(current.location, current.origin+"/")
+		connected, closed, changed, opened, location := current.connected, current.closed, current.changed, current.page, current.location
 		current.mutex.Unlock()
 		if closed {
 			return failures.New(failures.KindDenied, "the sign-in window was closed")
@@ -341,13 +348,18 @@ func (current *session) waitForSignIn(ctx context.Context) error {
 			current.waitForCapturedHeaders(ctx)
 			return nil
 		}
-		if elsewhere && !shown {
-			// A page of another site, such as the sign-on page, waits for the user.
-			opened.Show()
-			shown = true
+		if location != settledFor && location != "" && !strings.HasPrefix(location, current.readyURL) {
+			settledFor = location
+			settled = time.After(settledPageDelay)
 		}
 		select {
 		case <-changed:
+		case <-settled:
+			settled = nil
+			if !shown {
+				opened.Show()
+				shown = true
+			}
 		case <-silent.C:
 			if !shown {
 				opened.Show()
@@ -486,4 +498,14 @@ func newIdentifier() (string, error) {
 		return "", err
 	}
 	return hex.EncodeToString(bytes), nil
+}
+
+// withoutQuery drops the query and fragment of an address, which may carry
+// sign-in codes.
+func withoutQuery(address string) string {
+	parsed, err := url.Parse(address)
+	if err != nil {
+		return ""
+	}
+	return parsed.Scheme + "://" + parsed.Host + parsed.Path
 }

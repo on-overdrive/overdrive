@@ -181,14 +181,14 @@ func TestConnectRefusesAReadyPageOnAnotherOrigin(t *testing.T) {
 	}
 }
 
-func TestTheWindowShowsAtOnceOnTheSignOnPage(t *testing.T) {
+func TestTheWindowShowsOnceTheSignInPageSettles(t *testing.T) {
 	browser := &fakeBrowser{}
 	service := newService(browser)
-	result := connect(service, ConnectRequest{URL: "https://erp.example.com/app/"})
+	result := connect(service, ConnectRequest{URL: "https://erp.example.com/app/", ReadyURL: "https://erp.example.com/app/"})
 	opened := waitForPage(t, browser)
 
-	opened.options.Events.Navigated("https://sso.example.com/login")
-	deadline := time.Now().Add(time.Second)
+	opened.options.Events.Navigated("https://erp.example.com/login.html")
+	deadline := time.Now().Add(3 * time.Second)
 	for {
 		opened.mutex.Lock()
 		shown := opened.shown
