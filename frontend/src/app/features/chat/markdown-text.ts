@@ -15,7 +15,9 @@ const BULLETS = ['•', '◦', '▪'];
       @for (segment of segments(text); track $index) {
         @switch (segment.kind) {
           @case ('code') {
-            <code>{{ segment.text }}</code>
+            <code [class.strong]="segment.strong" [class.emphasis]="segment.emphasis">{{
+              segment.text
+            }}</code>
           }
           @case ('strong') {
             <strong>{{ segment.text }}</strong>
@@ -24,7 +26,13 @@ const BULLETS = ['•', '◦', '▪'];
             <em>{{ segment.text }}</em>
           }
           @case ('link') {
-            <a href="" (click)="open($event, segment)">{{ segment.text }}</a>
+            <a
+              href=""
+              [class.strong]="segment.strong"
+              [class.emphasis]="segment.emphasis"
+              (click)="open($event, segment)"
+              >{{ segment.text }}</a
+            >
           }
           @default {
             <span>{{ segment.text }}</span>
@@ -140,6 +148,9 @@ const BULLETS = ['•', '◦', '▪'];
     }
     th,
     td {
+      /* Long words widen their column rather than squeeze the others to a
+         letter wide; the table scrolls when it overflows. */
+      overflow-wrap: break-word;
       padding: var(--space-2) var(--space-3);
       border-bottom: 1px solid var(--color-border);
       text-align: left;
@@ -153,6 +164,9 @@ const BULLETS = ['•', '◦', '▪'];
     td + td,
     th + th {
       border-left: 1px solid var(--color-border);
+    }
+    td a {
+      overflow-wrap: anywhere;
     }
     tbody tr:last-child td {
       border-bottom: none;
@@ -175,6 +189,12 @@ const BULLETS = ['•', '◦', '▪'];
     }
     a {
       color: var(--color-accent);
+    }
+    .strong {
+      font-weight: 600;
+    }
+    .emphasis {
+      font-style: italic;
     }
   `,
   imports: [ChatCodeBlock, NgTemplateOutlet],

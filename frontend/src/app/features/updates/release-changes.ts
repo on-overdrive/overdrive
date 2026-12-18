@@ -25,7 +25,9 @@ import { parseInlineMarkdown, type InlineSegment } from '@shared/inline-markdown
                 @for (segment of segments(item); track $index) {
                   @switch (segment.kind) {
                     @case ('code') {
-                      <code>{{ segment.text }}</code>
+                      <code [class.strong]="segment.strong" [class.emphasis]="segment.emphasis">{{
+                        segment.text
+                      }}</code>
                     }
                     @case ('strong') {
                       <strong>{{ segment.text }}</strong>
@@ -34,7 +36,13 @@ import { parseInlineMarkdown, type InlineSegment } from '@shared/inline-markdown
                       <em>{{ segment.text }}</em>
                     }
                     @case ('link') {
-                      <a href="" (click)="open($event, segment)">{{ segment.text }}</a>
+                      <a
+                        href=""
+                        [class.strong]="segment.strong"
+                        [class.emphasis]="segment.emphasis"
+                        (click)="open($event, segment)"
+                        >{{ segment.text }}</a
+                      >
                     }
                     @default {
                       <span>{{ segment.text }}</span>
@@ -89,6 +97,12 @@ import { parseInlineMarkdown, type InlineSegment } from '@shared/inline-markdown
     }
     a {
       color: var(--color-accent);
+    }
+    .strong {
+      font-weight: 600;
+    }
+    .emphasis {
+      font-style: italic;
     }
   `,
 })

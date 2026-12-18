@@ -1,10 +1,13 @@
-/** A run of text inside a line of Markdown, with the formatting it carries. */
+/**
+ * A run of text inside a line of Markdown, with the formatting it carries. A
+ * code span or a link inside bold or italic text carries that style too.
+ */
 export type InlineSegment =
   | { kind: 'text'; text: string }
-  | { kind: 'code'; text: string }
+  | { kind: 'code'; text: string; strong?: boolean; emphasis?: boolean }
   | { kind: 'strong'; text: string }
   | { kind: 'emphasis'; text: string }
-  | { kind: 'link'; text: string; href: string };
+  | { kind: 'link'; text: string; href: string; strong?: boolean; emphasis?: boolean };
 
 const INLINE_PATTERN =
   /`([^`]+)`|\*\*([^*]+)\*\*|__([^_]+)__|\*([^*\s](?:[^*]*[^*\s])?)\*|(?<![\w])_([^_\s](?:[^_]*[^_\s])?)_(?![\w])|\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s)<>]+[^\s)<>.,;:!?'"])/g;
@@ -30,9 +33,9 @@ export function parseInlineMarkdown(source: string): InlineSegment[] {
     if (code !== undefined) {
       segments.push({ kind: 'code', text: code });
     } else if (strong !== undefined || underlined !== undefined) {
-      segments.push({ kind: 'strong', text: strong ?? underlined });
+      segments.push(...styled(strong ?? underlined, 'strong'));
     } else if (starred !== undefined || underscored !== undefined) {
-      segments.push({ kind: 'emphasis', text: starred ?? underscored });
+      segments.push(...styled(starred ?? underscored, 'emphasis'));
     } else if (label !== undefined) {
       segments.push({ kind: 'link', text: label, href });
     } else {
@@ -42,6 +45,24 @@ export function parseInlineMarkdown(source: string): InlineSegment[] {
   }
   pushText(source.slice(cursor));
   return segments;
+}
+
+/**
+ * The segments of bold or italic text: its plain text takes the style, and
+ * the code spans and links inside it keep their kind and carry the style.
+ */
+function styled(text: string, style: 'strong' | 'emphasis'): InlineSegment[] {
+  return parseInlineMarkdown(text).map((segment) => {
+    switch (segment.kind) {
+      case 'text':
+        return { kind: style, text: segment.text };
+      case 'code':
+      case 'link':
+        return { ...segment, [style]: true };
+      default:
+        return segment;
+    }
+  });
 }
 
 const BYTE_UNITS = ['B', 'KB', 'MB', 'GB'];

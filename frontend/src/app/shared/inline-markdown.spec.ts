@@ -22,6 +22,22 @@ describe('parseInlineMarkdown', () => {
     ]);
   });
 
+  it('reads links and code spans inside bold and italic text', () => {
+    expect(
+      parseInlineMarkdown(
+        '**[Fence](https://github.com/fence/fence) on `main`** (*see [docs](https://example.test)*)',
+      ),
+    ).toEqual([
+      { kind: 'link', text: 'Fence', href: 'https://github.com/fence/fence', strong: true },
+      { kind: 'strong', text: ' on ' },
+      { kind: 'code', text: 'main', strong: true },
+      { kind: 'text', text: ' (' },
+      { kind: 'emphasis', text: 'see ' },
+      { kind: 'link', text: 'docs', href: 'https://example.test', emphasis: true },
+      { kind: 'text', text: ')' },
+    ]);
+  });
+
   it('reads italic text without splitting snake case words', () => {
     expect(parseInlineMarkdown('*once* per _user_ in user_id')).toEqual([
       { kind: 'emphasis', text: 'once' },
