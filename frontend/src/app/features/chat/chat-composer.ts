@@ -615,7 +615,14 @@ export class ChatComposer {
     try {
       await this.recorder.start((level) => this.level.set(level));
     } catch (error) {
-      this.toasts.showFailure(error);
+      if (error instanceof DOMException && error.name === 'NotAllowedError') {
+        this.toasts.show(
+          'The system does not let Overdrive use the microphone. Allow it in the privacy settings: on macOS, System Settings → Privacy & Security → Microphone.',
+          'error',
+        );
+      } else {
+        this.toasts.showFailure(error);
+      }
       return;
     }
     this.dictation.set('recording');

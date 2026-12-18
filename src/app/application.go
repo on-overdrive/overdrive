@@ -114,6 +114,14 @@ func Run(frontendAssets embed.FS) error {
 			TitleBar:           application.MacTitleBarHiddenInsetUnified,
 		},
 		URL: "/",
+		// Dictation records the microphone. Left to WebKit, every page load
+		// asks again, and a request it refuses or never shows stays refused
+		// until the application restarts. macOS still asks the user once.
+		// Plugin frames are sandboxed without allow="microphone", so this
+		// does not reach them.
+		Permissions: map[application.PermissionType]application.Permission{
+			application.PermissionMicrophone: application.PermissionAllow,
+		},
 		// Files dropped on a terminal are typed there as paths.
 		EnableFileDrop: true,
 	}
