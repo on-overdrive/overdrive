@@ -189,6 +189,11 @@
         return call("settings.get");
       },
     }),
+    issues: Object.freeze({
+      get: function (key) {
+        return call("issues.get", { key: key });
+      },
+    }),
     sessions: Object.freeze({
       connect: function (url, options) {
         return call(

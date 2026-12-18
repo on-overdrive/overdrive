@@ -27,6 +27,7 @@ const (
 	PermissionNotifications   Permission = "notifications"
 	PermissionProjectsRead    Permission = "projects.read"
 	PermissionTasksRead       Permission = "tasks.read"
+	PermissionIssuesRead      Permission = "issues.read"
 	PermissionTasksCreate     Permission = "tasks.create"
 	PermissionProcessRun      Permission = "process.run"
 )
@@ -91,6 +92,7 @@ var permissionCatalogue = map[Permission]permissionDefinition{
 	PermissionNotifications:   {risk: RiskLow},
 	PermissionProjectsRead:    {risk: RiskMedium},
 	PermissionTasksRead:       {risk: RiskMedium},
+	PermissionIssuesRead:      {risk: RiskMedium},
 	PermissionTasksCreate:     {risk: RiskHigh, askable: true},
 	PermissionProcessRun:      {risk: RiskHigh, askable: true},
 }

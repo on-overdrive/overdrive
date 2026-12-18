@@ -5,9 +5,11 @@ import (
 	"strings"
 
 	"github.com/overdrive-app/overdrive/src/domain"
+	"github.com/overdrive-app/overdrive/src/features/jira"
 	"github.com/overdrive-app/overdrive/src/features/plugins"
 	"github.com/overdrive-app/overdrive/src/features/tasks"
 	"github.com/overdrive-app/overdrive/src/features/websessions"
+	"github.com/overdrive-app/overdrive/src/shared/failures"
 )
 
 // pluginTaskTitleLength bounds the title taken from the prompt of a task a
@@ -71,4 +73,28 @@ func (adapter pluginSessions) Status(origin string) plugins.SessionStatus {
 
 func (adapter pluginSessions) Disconnect(origin string) {
 	adapter.service.Disconnect(origin)
+}
+
+// pluginIssues gives plugins the issues of Jira.
+type pluginIssues struct {
+	jira *jira.Service
+}
+
+func (adapter pluginIssues) Issue(key string) (plugins.Issue, error) {
+	configuration, err := adapter.jira.Configuration()
+	if err != nil {
+		return plugins.Issue{}, err
+	}
+	if !configuration.Connected() {
+		return plugins.Issue{}, failures.New(failures.KindNotFound, "Jira is not connected")
+	}
+	issue, err := adapter.jira.Issue(key)
+	if err != nil {
+		return plugins.Issue{}, err
+	}
+	read := plugins.Issue{Key: issue.Key, Summary: issue.Summary, Type: issue.Type, Status: issue.Status, URL: issue.URL}
+	if issue.Parent != nil {
+		read.Parent = &plugins.IssueParent{Key: issue.Parent.Key, Summary: issue.Parent.Summary, Type: issue.Parent.Type}
+	}
+	return read, nil
 }

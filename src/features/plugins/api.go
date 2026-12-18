@@ -33,6 +33,7 @@ var apiMethods = map[string]apiMethod{
 	"settings.get":        {permission: noPermission, run: getSettings},
 	"projects.list":       {permission: fixedPermission(PermissionProjectsRead), run: listProjects},
 	"tasks.list":          {permission: fixedPermission(PermissionTasksRead), run: listTasks},
+	"issues.get":          {permission: fixedPermission(PermissionIssuesRead), run: getIssue},
 	"tasks.create":        {permission: taskCreationPermission, run: createTask},
 	"tasks.startAgent":    {permission: agentStartPermission, run: startAgent},
 	"process.run":         {permission: processPermission, run: runProcess},

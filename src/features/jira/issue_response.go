@@ -41,7 +41,14 @@ type issueResponse struct {
 		Priority  *named   `json:"priority"`
 		Assignee  *user    `json:"assignee"`
 		Labels    []string `json:"labels"`
-		Comment   *struct {
+		Parent    *struct {
+			Key    string `json:"key"`
+			Fields struct {
+				Summary   string `json:"summary"`
+				IssueType *named `json:"issuetype"`
+			} `json:"fields"`
+		} `json:"parent"`
+		Comment *struct {
 			Comments []struct {
 				Author *struct {
 					DisplayName string `json:"displayName"`
@@ -73,6 +80,12 @@ func (response issueResponse) issue(siteURL string) Issue {
 	}
 	if fields.Assignee != nil {
 		issue.Assignee = fields.Assignee.DisplayName
+	}
+	if fields.Parent != nil && fields.Parent.Key != "" {
+		issue.Parent = &IssueParent{Key: fields.Parent.Key, Summary: fields.Parent.Fields.Summary}
+		if fields.Parent.Fields.IssueType != nil {
+			issue.Parent.Type = fields.Parent.Fields.IssueType.Name
+		}
 	}
 	if issue.Labels == nil {
 		issue.Labels = []string{}

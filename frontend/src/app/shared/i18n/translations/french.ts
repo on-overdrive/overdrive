@@ -1483,6 +1483,9 @@ export const FRENCH: Record<string, string> = {
   'Shows short messages at the bottom of the window':
     'Affiche de courts messages en bas de la fenêtre',
   'Read the projects': 'Lire les projets',
+  'Read the issues': 'Lire les tickets',
+  'Reads the issues of Jira, with their summary, state and parent':
+    'Lit les tickets de Jira, avec leur résumé, leur état et leur parent',
   'Reads the names and folders of your projects': 'Lit les noms et les dossiers de vos projets',
   'Read the tasks': 'Lire les tâches',
   'Reads the tasks, their branches and the state of their agents':

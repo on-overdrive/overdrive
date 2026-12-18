@@ -72,6 +72,7 @@ type Workspace struct {
 	Projects ProjectLister
 	Tasks    TaskManager
 	Sessions WebSessions
+	Issues   IssueReader
 }
 
 // Sinks are the features plugins contribute to.

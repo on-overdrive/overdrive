@@ -47,6 +47,7 @@ func newJiraServer(t *testing.T) *httptest.Server {
 			_, _ = writer.Write([]byte(`{"key":"WEB-42","fields":{"summary":"Fix the login redirect","description":"Safari loops on /login.",` +
 				`"status":{"name":"In Progress","statusCategory":{"key":"indeterminate"}},"issuetype":{"name":"Bug"},"priority":{"name":"High"},` +
 				`"assignee":{"accountId":"ada-1","displayName":"Ada Lovelace"},"labels":["safari"],` +
+				`"parent":{"key":"WEB-7","fields":{"summary":"Sign-in","issuetype":{"name":"Epic"}}},` +
 				`"comment":{"comments":[{"author":{"displayName":"Grace"},"body":"Only on Safari 18.","created":"2026-11-20T10:00:00.000+0000"}]}}}`))
 		case "/rest/api/2/issue/WEB-44":
 			_, _ = writer.Write([]byte(`{"key":"WEB-44","fields":{"summary":"Taken","assignee":{"accountId":"grace-1","displayName":"Grace"}}}`))
@@ -90,7 +91,8 @@ func TestReadsAnIssueWithTheSavedCredentials(t *testing.T) {
 	if issue.Key != "WEB-42" || issue.Summary != "Fix the login redirect" || issue.Description != "Safari loops on /login." ||
 		issue.URL != server.URL+"/browse/WEB-42" || issue.Type != "Bug" || issue.Status != "In Progress" ||
 		issue.StatusCategory != "indeterminate" || issue.Priority != "High" || issue.Assignee != "Ada Lovelace" ||
-		len(issue.Labels) != 1 || len(issue.Comments) != 1 || issue.Comments[0].Author != "Grace" {
+		len(issue.Labels) != 1 || len(issue.Comments) != 1 || issue.Comments[0].Author != "Grace" ||
+		issue.Parent == nil || *issue.Parent != (IssueParent{Key: "WEB-7", Summary: "Sign-in", Type: "Epic"}) {
 		t.Fatalf("issue = %+v", issue)
 	}
 	for _, part := range []string{"# WEB-42: Fix the login redirect", "- Status: In Progress", "## Description", "Safari loops on /login.", "**Grace**", "Only on Safari 18."} {
@@ -99,7 +101,7 @@ func TestReadsAnIssueWithTheSavedCredentials(t *testing.T) {
 		}
 	}
 	rich, err := service.Issue("WEB-43")
-	if err != nil || rich.Description != "First\nSecond" {
+	if err != nil || rich.Description != "First\nSecond" || rich.Parent != nil {
 		t.Fatalf("description = %q, %v", rich.Description, err)
 	}
 }

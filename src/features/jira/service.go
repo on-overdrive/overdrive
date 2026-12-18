@@ -91,7 +91,7 @@ func (service *Service) TestConnection() (Account, error) {
 }
 
 // issueFields are the fields read for a task brief.
-const issueFields = "summary,description,status,issuetype,priority,assignee,labels,comment"
+const issueFields = "summary,description,status,issuetype,priority,assignee,labels,comment,parent"
 
 // latestCommentCount is how many of the last comments the brief keeps.
 const latestCommentCount = 5

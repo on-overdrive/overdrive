@@ -1332,6 +1332,9 @@ export const ARABIC: Record<string, string> = {
   'Show notifications': 'عرض الإشعارات',
   'Shows short messages at the bottom of the window': 'يعرض رسائل قصيرة أسفل النافذة',
   'Read the projects': 'قراءة المشاريع',
+  'Read the issues': 'قراءة المهام',
+  'Reads the issues of Jira, with their summary, state and parent':
+    'يقرأ مهام Jira مع ملخصها وحالتها والمهمة الأم',
   'Reads the names and folders of your projects': 'يقرأ أسماء مشاريعك ومجلداتها',
   'Read the tasks': 'قراءة المهام',
   'Reads the tasks, their branches and the state of their agents':

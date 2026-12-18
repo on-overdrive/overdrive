@@ -44,8 +44,17 @@ type Issue struct {
 	AssignedToMe bool      `json:"assignedToMe"`
 	Labels       []string  `json:"labels"`
 	Comments     []Comment `json:"comments"`
+	// Parent is the issue this one belongs to, such as its epic; nil for none.
+	Parent *IssueParent `json:"parent,omitempty"`
 	// Brief is the issue written for the agent, in Markdown.
 	Brief string `json:"brief"`
+}
+
+// IssueParent is the issue another one belongs to.
+type IssueParent struct {
+	Key     string `json:"key"`
+	Summary string `json:"summary"`
+	Type    string `json:"type"`
 }
 
 // Comment is a comment of an issue.

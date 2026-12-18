@@ -11,6 +11,7 @@ export type {
     Comment,
     Configuration,
     Issue,
+    IssueParent,
     IssueSummary,
     SaveRequest
 } from "./models.js";

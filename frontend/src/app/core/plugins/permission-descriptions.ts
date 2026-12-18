@@ -60,6 +60,10 @@ const DESCRIPTIONS: Record<Permission, Omit<PermissionDescription, 'parameters'>
     title: 'Read the tasks',
     description: 'Reads the tasks, their branches and the state of their agents',
   },
+  [Permission.PermissionIssuesRead]: {
+    title: 'Read the issues',
+    description: 'Reads the issues of Jira, with their summary, state and parent',
+  },
   [Permission.PermissionTasksCreate]: {
     title: 'Create tasks',
     description: 'Creates tasks whose agent starts working on a prompt the plugin writes',

@@ -268,6 +268,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		Projects: projectService,
 		Tasks:    pluginTasks{orchestrator: orchestrator, service: taskService},
 		Sessions: pluginSessions{service: webSessions},
+		Issues:   pluginIssues{jira: jiraService},
 	})
 
 	sshGatekeeper := sshconnections.NewGatekeeper(sshRepository, bus)

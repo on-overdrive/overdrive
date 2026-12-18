@@ -1305,6 +1305,9 @@ export const CHINESE: Record<string, string> = {
   'Show notifications': '显示通知',
   'Shows short messages at the bottom of the window': '在窗口底部显示简短消息',
   'Read the projects': '读取项目',
+  'Read the issues': '读取问题',
+  'Reads the issues of Jira, with their summary, state and parent':
+    '读取 Jira 中的问题，包括其摘要、状态和父问题',
   'Reads the names and folders of your projects': '读取您项目的名称和文件夹',
   'Read the tasks': '读取任务',
   'Reads the tasks, their branches and the state of their agents': '读取任务、其分支及其代理的状态',

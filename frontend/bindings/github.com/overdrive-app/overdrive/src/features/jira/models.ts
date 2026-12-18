@@ -54,9 +54,23 @@ export interface Issue {
     "comments": Comment[] | null;
 
     /**
+     * Parent is the issue this one belongs to, such as its epic; nil for none.
+     */
+    "parent"?: IssueParent | null;
+
+    /**
      * Brief is the issue written for the agent, in Markdown.
      */
     "brief": string;
+}
+
+/**
+ * IssueParent is the issue another one belongs to.
+ */
+export interface IssueParent {
+    "key": string;
+    "summary": string;
+    "type": string;
 }
 
 /**

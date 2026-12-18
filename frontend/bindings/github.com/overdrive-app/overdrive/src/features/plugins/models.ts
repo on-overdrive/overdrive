@@ -177,6 +177,7 @@ export enum Permission {
     PermissionNotifications = "notifications",
     PermissionProjectsRead = "projects.read",
     PermissionTasksRead = "tasks.read",
+    PermissionIssuesRead = "issues.read",
     PermissionTasksCreate = "tasks.create",
     PermissionProcessRun = "process.run",
 };
