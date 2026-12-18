@@ -109,7 +109,7 @@ applied; a denied call fails with the kind `denied`.
 | `notifications`       |                   | low    | show messages at the bottom of the window                             |
 | `projects.read`       |                   | medium | read the projects                                                     |
 | `tasks.read`          |                   | medium | read the tasks and follow their state                                 |
-| `tasks.create`        |                   | high   | create tasks whose agent starts on a prompt                           |
+| `tasks.create`        |                   | high   | create tasks, or start agents in tasks, on a prompt                   |
 | `process.run`         |                   | high   | run programs on the computer with your rights                         |
 | `network:<origin>`    |                   | high   | send requests to one origin, such as `network:https://api.github.com` |
 
@@ -140,21 +140,22 @@ out of the plugin are not served. Use classic scripts, not modules. Panels
 receive the theme of the application as custom properties, such as
 `var(--color-text)` or `var(--font-sans)`.
 
-| Call                                                                                           | Permission            | Result                                                             |
-| ---------------------------------------------------------------------------------------------- | --------------------- | ------------------------------------------------------------------ |
-| `overdrive.ready()`                                                                            |                       | `{ pluginIdentifier, panelIdentifier }` once connected             |
-| `overdrive.on(event, handler)`                                                                 |                       | a function that stops listening                                    |
-| `overdrive.storage.get(key)`, `set(key, value)`, `delete(key)`, `keys()`                       |                       | values kept for the plugin, 1 MiB in all                           |
-| `overdrive.statusBar.set(identifier, { title, tooltip, icon, onClick })`, `remove(identifier)` | `interface.statusBar` |                                                                    |
-| `overdrive.commands.register(identifier, handler, { title, icon, shortcut })`                  | `interface.commands`  | without a title, handles a command of the manifest                 |
-| `overdrive.commands.unregister(identifier)`                                                    | `interface.commands`  |                                                                    |
-| `overdrive.panels.open(identifier)`                                                            | `interface.panels`    | shows a panel of the plugin                                        |
-| `overdrive.notifications.show(message, { tone })`                                              | `notifications`       | `tone` is `information`, `success` or `error`                      |
-| `overdrive.projects.list()`                                                                    | `projects.read`       | the projects                                                       |
-| `overdrive.tasks.list()`, `selected()`                                                         | `tasks.read`          | the tasks, the task on screen                                      |
-| `overdrive.tasks.create({ projectId, providerIdentifier, prompt, title })`                     | `tasks.create`        | the task, whose agent starts on the prompt; `title` is optional    |
-| `overdrive.process.run(command, arguments, { directory, input, timeoutSeconds })`              | `process.run`         | `{ exitCode, standardOutput, standardError, truncated, timedOut }` |
-| `overdrive.network.fetch(url, { method, headers, body })`                                      | `network:<origin>`    | `{ status, headers, body }`; redirects stay on the origin          |
+| Call                                                                                           | Permission            | Result                                                               |
+| ---------------------------------------------------------------------------------------------- | --------------------- | -------------------------------------------------------------------- |
+| `overdrive.ready()`                                                                            |                       | `{ pluginIdentifier, panelIdentifier }` once connected               |
+| `overdrive.on(event, handler)`                                                                 |                       | a function that stops listening                                      |
+| `overdrive.storage.get(key)`, `set(key, value)`, `delete(key)`, `keys()`                       |                       | values kept for the plugin, 1 MiB in all                             |
+| `overdrive.statusBar.set(identifier, { title, tooltip, icon, onClick })`, `remove(identifier)` | `interface.statusBar` |                                                                      |
+| `overdrive.commands.register(identifier, handler, { title, icon, shortcut })`                  | `interface.commands`  | without a title, handles a command of the manifest                   |
+| `overdrive.commands.unregister(identifier)`                                                    | `interface.commands`  |                                                                      |
+| `overdrive.panels.open(identifier)`                                                            | `interface.panels`    | shows a panel of the plugin                                          |
+| `overdrive.notifications.show(message, { tone })`                                              | `notifications`       | `tone` is `information`, `success` or `error`                        |
+| `overdrive.projects.list()`                                                                    | `projects.read`       | the projects                                                         |
+| `overdrive.tasks.list()`, `selected()`                                                         | `tasks.read`          | the tasks, the task on screen                                        |
+| `overdrive.tasks.create({ projectId, providerIdentifier, prompt, title })`                     | `tasks.create`        | the task, whose agent starts on the prompt; `title` is optional      |
+| `overdrive.tasks.startAgent({ taskId, prompt, providerIdentifier })`                           | `tasks.create`        | `{ taskId, terminalId }`: a new agent tab of the task, same worktree |
+| `overdrive.process.run(command, arguments, { directory, input, timeoutSeconds })`              | `process.run`         | `{ exitCode, standardOutput, standardError, truncated, timedOut }`   |
+| `overdrive.network.fetch(url, { method, headers, body })`                                      | `network:<origin>`    | `{ status, headers, body }`; redirects stay on the origin            |
 
 Calls return promises, rejected with an error whose `kind` is `denied`,
 `notFound` or `invalidInput` when they fail. `process.run` runs the program

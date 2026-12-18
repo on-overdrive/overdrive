@@ -47,12 +47,22 @@ type ProjectLister interface {
 type TaskManager interface {
 	List() ([]domain.Task, error)
 	Create(request TaskCreation) (domain.Task, error)
+	StartAgent(request AgentStart) error
 }
 
 // TaskCreation is a task a plugin creates: its agent starts on the prompt.
 type TaskCreation struct {
 	ProjectID          string `json:"projectId"`
 	Title              string `json:"title"`
+	Prompt             string `json:"prompt"`
+	ProviderIdentifier string `json:"providerIdentifier"`
+}
+
+// AgentStart is an agent a plugin starts on a prompt in a new tab of a task,
+// in the same worktree. The interface opens the tab and names its terminal.
+type AgentStart struct {
+	TaskID             string `json:"taskId"`
+	TerminalID         string `json:"terminalId"`
 	Prompt             string `json:"prompt"`
 	ProviderIdentifier string `json:"providerIdentifier"`
 }

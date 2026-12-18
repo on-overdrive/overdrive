@@ -1,6 +1,7 @@
 package tasks
 
 import (
+	"strings"
 	"time"
 
 	"github.com/overdrive-app/overdrive/src/domain"
@@ -124,4 +125,30 @@ func (orchestrator *Orchestrator) stopAndWait(terminalID string) error {
 	case <-time.After(transferStopTimeout):
 		return failures.New(failures.KindConflict, "the previous agent did not stop")
 	}
+}
+
+// StartPromptedAgent runs a new agent on a first instruction in a free agent
+// terminal of a task, in its worktree, as a plugin asks.
+func (orchestrator *Orchestrator) StartPromptedAgent(request AgentStartRequest) error {
+	if strings.TrimSpace(request.Prompt) == "" {
+		return failures.New(failures.KindInvalidInput, "the agent needs a first instruction")
+	}
+	if !domain.IsAgentTerminal(request.TaskID, request.TerminalID) || orchestrator.dependencies.Terminals.IsRunning(request.TerminalID) {
+		return failures.New(failures.KindInvalidInput, "the new agent needs a free agent terminal of its task")
+	}
+	task, err := orchestrator.dependencies.Repository.Find(request.TaskID)
+	if err != nil {
+		return err
+	}
+	if request.ProviderIdentifier == "" {
+		request.ProviderIdentifier = task.ProviderIdentifier
+	}
+	if !orchestrator.dependencies.Agents.SupportsPrompt(request.ProviderIdentifier) {
+		return failures.New(failures.KindInvalidInput, "this agent cannot be given a first instruction")
+	}
+	if _, err := orchestrator.transferDestination(task, task.ID); err != nil {
+		return err
+	}
+	request.Resume, request.SessionID, request.StartFresh = false, "", false
+	return orchestrator.StartAgent(request)
 }

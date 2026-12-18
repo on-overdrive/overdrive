@@ -436,6 +436,16 @@ func TestTheAskedCallShowsEverythingItSends(t *testing.T) {
 	}
 }
 
+func TestStartingAnAgentShowsItsPrompt(t *testing.T) {
+	if _, _, err := agentStartPermission(json.RawMessage(`{"taskId":"t","prompt":"Do it"}`)); err == nil {
+		t.Fatal("an agent without its terminal was going to ask the user")
+	}
+	permission, detail, err := agentStartPermission(json.RawMessage(`{"taskId":"t","terminalId":"t:agent:x","prompt":"Update Gradle"}`))
+	if err != nil || permission != PermissionTasksCreate || detail != "Update Gradle" {
+		t.Fatalf("agent permission = %s, %q, %v", permission, detail, err)
+	}
+}
+
 // failingSettings fails every read, as a busy database would.
 type failingSettings struct{ memorySettings }
 

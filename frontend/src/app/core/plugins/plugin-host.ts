@@ -5,7 +5,9 @@ import { readFailure } from '@core/runtime/failure';
 import { onRuntimeEvent } from '@core/runtime/runtime-events';
 import { ThemeStore } from '@core/theme/theme-store';
 import { PanelsStore, type SidePanelTab } from '@core/workspace/panels-store';
+import { AgentsStore } from '@core/workspace/agents-store';
 import { TasksStore } from '@core/workspace/tasks-store';
+import { PLUGIN_AGENT_TABS } from './plugin-agent-tabs';
 import {
   PLUGIN_PANEL_TAB_PREFIX,
   PluginInterfaceStore,
@@ -66,6 +68,8 @@ export class PluginHost {
   private readonly panels = inject(PanelsStore);
   private readonly tasks = inject(TasksStore);
   private readonly theme = inject(ThemeStore);
+  private readonly agents = inject(AgentsStore);
+  private readonly agentTabs = inject(PLUGIN_AGENT_TABS);
   private readonly frames = new Set<AttachedFrame>();
 
   private readonly localMethods: Record<string, LocalMethod> = {
@@ -245,6 +249,56 @@ export class PluginHost {
       }
       return local.run(frame, parameters) ?? null;
     }
+    if (method === 'tasks.startAgent') {
+      return this.startAgent(frame, parameters);
+    }
+    return this.callBackend(frame, method, parameters);
+  }
+
+  /**
+   * Starts an agent in a new tab of a task, in its worktree: the tab is opened
+   * here, the backend asks the user and starts the agent in its terminal.
+   */
+  private async startAgent(
+    frame: AttachedFrame,
+    parameters: Record<string, unknown>,
+  ): Promise<unknown> {
+    if (
+      !this.interfaceStore.allows(frame.source.pluginIdentifier, Permission.PermissionTasksCreate)
+    ) {
+      throw new PluginCallFailure(
+        `${frame.source.pluginName} may not use ${Permission.PermissionTasksCreate}.`,
+        'denied',
+      );
+    }
+    const task = this.tasks.tasks().find((candidate) => candidate.id === parameters['taskId']);
+    if (!task) {
+      throw new PluginCallFailure('There is no such task.', 'notFound');
+    }
+    const providerIdentifier =
+      optionalText(parameters['providerIdentifier']) ??
+      (task.providerIdentifier || this.agents.defaultProvider());
+    const terminalId = await this.agentTabs.open(task.id, providerIdentifier);
+    try {
+      await this.callBackend(frame, 'tasks.startAgent', {
+        taskId: task.id,
+        terminalId,
+        providerIdentifier,
+        prompt: text(parameters['prompt']),
+      });
+    } catch (error) {
+      this.agentTabs.close(task.id, terminalId);
+      throw error;
+    }
+    await this.agentTabs.started(terminalId);
+    return { taskId: task.id, terminalId };
+  }
+
+  private async callBackend(
+    frame: AttachedFrame,
+    method: string,
+    parameters: Record<string, unknown>,
+  ): Promise<unknown> {
     const result = await PluginsService.Call(
       frame.source.pluginIdentifier,
       method,

@@ -26,15 +26,16 @@ func fixedPermission(permission Permission) func(json.RawMessage) (Permission, s
 func noPermission(json.RawMessage) (Permission, string, error) { return "", "", nil }
 
 var apiMethods = map[string]apiMethod{
-	"storage.get":    {permission: noPermission, run: storageGet},
-	"storage.set":    {permission: noPermission, run: storageSet},
-	"storage.delete": {permission: noPermission, run: storageDelete},
-	"storage.keys":   {permission: noPermission, run: storageKeys},
-	"projects.list":  {permission: fixedPermission(PermissionProjectsRead), run: listProjects},
-	"tasks.list":     {permission: fixedPermission(PermissionTasksRead), run: listTasks},
-	"tasks.create":   {permission: taskCreationPermission, run: createTask},
-	"process.run":    {permission: processPermission, run: runProcess},
-	"network.fetch":  {permission: fetchPermission, run: fetch},
+	"storage.get":      {permission: noPermission, run: storageGet},
+	"storage.set":      {permission: noPermission, run: storageSet},
+	"storage.delete":   {permission: noPermission, run: storageDelete},
+	"storage.keys":     {permission: noPermission, run: storageKeys},
+	"projects.list":    {permission: fixedPermission(PermissionProjectsRead), run: listProjects},
+	"tasks.list":       {permission: fixedPermission(PermissionTasksRead), run: listTasks},
+	"tasks.create":     {permission: taskCreationPermission, run: createTask},
+	"tasks.startAgent": {permission: agentStartPermission, run: startAgent},
+	"process.run":      {permission: processPermission, run: runProcess},
+	"network.fetch":    {permission: fetchPermission, run: fetch},
 }
 
 // Call runs a method of the plugin API for the code of a plugin, once its
@@ -144,4 +145,27 @@ func createTask(_ context.Context, service *Service, _ loadedPlugin, raw json.Ra
 		return nil, err
 	}
 	return service.workspace.Tasks.Create(request)
+}
+
+func agentStartPermission(raw json.RawMessage) (Permission, string, error) {
+	request, err := decodeParameters[AgentStart](raw)
+	if err != nil {
+		return "", "", err
+	}
+	if strings.TrimSpace(request.TaskID) == "" || strings.TrimSpace(request.TerminalID) == "" ||
+		strings.TrimSpace(request.Prompt) == "" {
+		return "", "", fmt.Errorf("an agent needs a taskId, a terminalId and a prompt")
+	}
+	return PermissionTasksCreate, request.Prompt, nil
+}
+
+func startAgent(_ context.Context, service *Service, _ loadedPlugin, raw json.RawMessage) (any, error) {
+	if service.workspace.Tasks == nil {
+		return nil, failures.New(failures.KindNotFound, "tasks are not available")
+	}
+	request, err := decodeParameters[AgentStart](raw)
+	if err != nil {
+		return nil, err
+	}
+	return nil, service.workspace.Tasks.StartAgent(request)
 }

@@ -3,7 +3,9 @@ import { TestBed } from '@angular/core/testing';
 import { Permission, type UserInterface } from '@backend/features/plugins';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CommandRegistry } from '@core/shortcuts/command-registry';
+import { AgentsStore } from '@core/workspace/agents-store';
 import { TasksStore } from '@core/workspace/tasks-store';
+import { PLUGIN_AGENT_TABS, type PluginAgentTabs } from './plugin-agent-tabs';
 import { PluginHost } from './plugin-host';
 import { PluginInterfaceStore, type PluginFrameSource } from './plugin-interface-store';
 
@@ -37,12 +39,29 @@ async function settle(): Promise<void> {
 describe('PluginHost', () => {
   let element: HTMLIFrameElement;
   let posted: Record<string, unknown>[];
+  let agentTabs: { [Name in keyof PluginAgentTabs]: ReturnType<typeof vi.fn> };
 
   beforeEach(() => {
     TestBed.resetTestingModule();
+    agentTabs = {
+      open: vi.fn().mockResolvedValue('task:agent:new'),
+      started: vi.fn().mockResolvedValue(undefined),
+      close: vi.fn(),
+    };
     // The real store loads the tasks from the backend.
     TestBed.configureTestingModule({
-      providers: [{ provide: TasksStore, useValue: { selectedTask: signal(undefined) } }],
+      providers: [
+        {
+          provide: TasksStore,
+          useValue: {
+            selectedTask: signal(undefined),
+            tasks: signal([{ id: 'task', providerIdentifier: 'claude-code' }]),
+          },
+        },
+        { provide: PLUGIN_AGENT_TABS, useValue: agentTabs },
+        // The real store loads the agents from the backend.
+        { provide: AgentsStore, useValue: { defaultProvider: () => 'claude-code' } },
+      ],
     });
     // The real store loads the interface of the plugins from the backend.
     vi.spyOn(PluginInterfaceStore.prototype, 'refresh').mockResolvedValue();
@@ -173,5 +192,35 @@ describe('PluginHost', () => {
 
     detach();
     expect(store.statusBarItems()).toEqual([]);
+  });
+
+  it('opens no agent tab for a plugin that may not start agents', async () => {
+    const host = TestBed.inject(PluginHost);
+    TestBed.inject(PluginInterfaceStore).interfaces.set([
+      pluginInterface([Permission.PermissionTasksRead]),
+    ]);
+    host.attach(element, SOURCE);
+
+    call(element.contentWindow, 'tasks.startAgent', { taskId: 'task', prompt: 'Update' });
+    await settle();
+    expect(results()[0]['error']).toMatchObject({ kind: 'denied' });
+    expect(agentTabs.open).not.toHaveBeenCalled();
+  });
+
+  it('closes the agent tab when the agent does not start', async () => {
+    const host = TestBed.inject(PluginHost);
+    TestBed.inject(PluginInterfaceStore).interfaces.set([
+      pluginInterface([Permission.PermissionTasksCreate]),
+    ]);
+    vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('no backend'));
+    host.attach(element, SOURCE);
+
+    call(element.contentWindow, 'tasks.startAgent', { taskId: 'task', prompt: 'Update' });
+    await settle();
+    await settle();
+    expect(agentTabs.open).toHaveBeenCalledWith('task', 'claude-code');
+    expect(results()[0]['error']).toBeDefined();
+    expect(agentTabs.close).toHaveBeenCalledWith('task', 'task:agent:new');
+    expect(agentTabs.started).not.toHaveBeenCalled();
   });
 });

@@ -38,3 +38,12 @@ func (adapter pluginTasks) Create(request plugins.TaskCreation) (domain.Task, er
 		Prompt:             request.Prompt,
 	})
 }
+
+func (adapter pluginTasks) StartAgent(request plugins.AgentStart) error {
+	return adapter.orchestrator.StartPromptedAgent(tasks.AgentStartRequest{
+		TaskID:             request.TaskID,
+		TerminalID:         request.TerminalID,
+		ProviderIdentifier: request.ProviderIdentifier,
+		Prompt:             request.Prompt,
+	})
+}

@@ -163,6 +163,9 @@
       create: function (task) {
         return call("tasks.create", task);
       },
+      startAgent: function (agent) {
+        return call("tasks.startAgent", agent);
+      },
     }),
     process: Object.freeze({
       run: function (command, commandArguments, options) {

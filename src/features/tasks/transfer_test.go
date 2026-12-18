@@ -105,3 +105,37 @@ func TestTransferStaysInTheProject(t *testing.T) {
 		t.Fatal("a worktree of another project must be refused")
 	}
 }
+
+func TestAPromptedAgentStartsInANewTabOfTheSameWorktree(t *testing.T) {
+	environment := newTestEnvironment(t, domain.ProjectConfiguration{})
+	orchestrator := environment.orchestrator
+	task, err := orchestrator.Create(CreateRequest{ProjectID: "project", Title: "Deps", ProviderIdentifier: "claude-code"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	first := domain.AgentTerminalID(task.ID)
+	waitFor(t, func() bool { return len(orchestrator.runningAgentsOf(task.ID)) == 1 })
+	second := first + ":gradle"
+
+	for reason, request := range map[string]AgentStartRequest{
+		"a running terminal":         {TaskID: task.ID, TerminalID: first, Prompt: "Update"},
+		"a terminal of another task": {TaskID: task.ID, TerminalID: "other:agent:gradle", Prompt: "Update"},
+		"no prompt":                  {TaskID: task.ID, TerminalID: second},
+		"an agent without prompt":    {TaskID: task.ID, TerminalID: second, Prompt: "Update", ProviderIdentifier: "silent"},
+	} {
+		if err := orchestrator.StartPromptedAgent(request); err == nil || environment.terminals.IsRunning(second) {
+			t.Fatalf("%s must be refused, got %v", reason, err)
+		}
+	}
+
+	if err := orchestrator.StartPromptedAgent(AgentStartRequest{TaskID: task.ID, TerminalID: second, Prompt: "Update"}); err != nil {
+		t.Fatal(err)
+	}
+	if !environment.terminals.IsRunning(first) || !environment.terminals.IsRunning(second) {
+		t.Fatal("the new agent must run beside the first one")
+	}
+	started := environment.terminals.startedTerminals()
+	if last := started[len(started)-1]; last.TerminalID != second || last.WorkingDirectory != started[0].WorkingDirectory {
+		t.Fatalf("the new agent must work in the worktree of the task, got %+v", last)
+	}
+}
