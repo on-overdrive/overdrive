@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- A setting hides the tool calls in the chat, which then shows what the agents
+  say and what they do now. Turning it on warns first that the commands they
+  run and the files they change no longer show.
+
+### Changed
+
+- The messages Overdrive sends a bot on an event or a schedule show as a line
+  from Overdrive, not as yours.
+- A bot no longer reacts to Overdrive opening again within an hour, such as
+  after an update, and plans the work of every day as a schedule.
+
+### Fixed
+
+- Voice dictation no longer fails with "The request is not allowed" after
+  WebKit refused the microphone once.
+- Links and code inside bold or italic text show as such, and a long cell no
+  longer squeezes the other columns of a table to a letter wide.
+
 ## [0.26.0] - 2026-12-18
 
 ### Added
