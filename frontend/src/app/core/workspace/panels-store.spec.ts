@@ -51,3 +51,20 @@ describe('PanelsStore conversations of a bot', () => {
     expect(panels.botConversationsWidth()).toBe(BOT_CONVERSATIONS_WIDTH.default);
   });
 });
+
+describe('PanelsStore pages of plugins', () => {
+  beforeEach(() => localStorage.clear());
+
+  it('shows one page or the board at a time, and closes a page pressed again', () => {
+    const panels = new PanelsStore();
+    panels.openBoard();
+    panels.togglePluginPage('plugin-page:timesheets:week');
+    expect(panels.boardOpen()).toBe(false);
+    expect(panels.pluginPage()).toBe('plugin-page:timesheets:week');
+    panels.toggleBoard();
+    expect(panels.pluginPage()).toBe('');
+    panels.togglePluginPage('plugin-page:timesheets:week');
+    panels.togglePluginPage('plugin-page:timesheets:week');
+    expect(panels.pluginPage()).toBe('');
+  });
+});

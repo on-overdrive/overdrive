@@ -138,6 +138,8 @@ type PanelView struct {
 	Title      string `json:"title"`
 	Icon       string `json:"icon"`
 	URL        string `json:"url"`
+	// Location is "sidePanel" or "main".
+	Location string `json:"location"`
 }
 
 // loadedPlugin is a plugin read at the last load.
@@ -420,6 +422,7 @@ func userInterfaceOf(manifest Manifest, saved decisions) UserInterface {
 			Title:      panel.Title,
 			Icon:       panel.Icon,
 			URL:        fileAddress(manifest.Identifier, panel.Entry),
+			Location:   locationOf(panel),
 		})
 	}
 	return userInterface
@@ -437,4 +440,11 @@ func (service *Service) disabledPlugins() map[string]bool {
 		disabled[name] = true
 	}
 	return disabled
+}
+
+func locationOf(panel Panel) string {
+	if panel.Location == PanelLocationMain {
+		return PanelLocationMain
+	}
+	return PanelLocationSide
 }

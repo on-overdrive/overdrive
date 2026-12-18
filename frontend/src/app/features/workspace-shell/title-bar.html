@@ -15,6 +15,14 @@
   <app-keyboard-hint shortcut="Mod+K" />
 </button>
 <div class="actions">
+  @for (page of plugins.pages(); track page.key) {
+    <app-icon-button
+      [icon]="page.icon ?? 'tab'"
+      [label]="page.title"
+      [active]="panels.pluginPage() === page.key"
+      (pressed)="panels.togglePluginPage(page.key)"
+    />
+  }
   @if (pullRequests.available()) {
     <span class="with-badge" data-tour="pull-requests">
       <app-icon-button

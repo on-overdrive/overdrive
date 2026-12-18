@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { Window } from '@wailsio/runtime';
 import { PullRequestBoardStore } from '@features/pull-request-board/pull-request-board-store';
 import { PanelsStore } from '@core/workspace/panels-store';
+import { PluginInterfaceStore } from '@core/plugins/plugin-interface-store';
 import { SidePanelVisibility } from '@core/workspace/side-panel-visibility';
 import { IconButton } from '@shared/icon-button';
 import { KeyboardHint } from '@shared/keyboard-hint';
@@ -35,6 +36,7 @@ export class TitleBar {
   protected readonly panels = inject(PanelsStore);
   protected readonly sidePanel = inject(SidePanelVisibility);
   protected readonly pullRequests = inject(PullRequestBoardStore);
+  protected readonly plugins = inject(PluginInterfaceStore);
 
   /** Maximises or restores the window, as a double click on a native title bar does. */
   protected toggleMaximise(event: MouseEvent): void {

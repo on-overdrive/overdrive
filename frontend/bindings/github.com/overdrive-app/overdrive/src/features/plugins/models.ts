@@ -143,6 +143,11 @@ export interface PanelView {
     "title": string;
     "icon": string;
     "url": string;
+
+    /**
+     * Location is "sidePanel" or "main".
+     */
+    "location": string;
 }
 
 /**

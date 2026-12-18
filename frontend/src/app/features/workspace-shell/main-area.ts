@@ -1,4 +1,6 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, effect, inject, untracked } from '@angular/core';
+import { PluginInterfaceStore } from '@core/plugins/plugin-interface-store';
+import { PluginFrame } from '@features/plugins/plugin-frame';
 import { ProjectsStore } from '@core/workspace/projects-store';
 import { SelectionStore } from '@core/workspace/selection-store';
 import { TasksStore } from '@core/workspace/tasks-store';
@@ -27,9 +29,14 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
     PullRequestBoard,
     CodeReview,
     BotView,
+    PluginFrame,
   ],
   template: `
-    @if (panels.boardOpen() && pullRequests.available()) {
+    @if (pluginPage(); as page) {
+      @for (source of [page]; track source.key + source.url) {
+        <app-plugin-frame class="plugin-page" [source]="source" />
+      }
+    } @else if (panels.boardOpen() && pullRequests.available()) {
       <app-pull-request-board />
     } @else if (bots.enabled() && bots.find(selection.botId())) {
       <!-- On idle, the bot waited for the busy window to rest before it showed. -->
@@ -82,6 +89,13 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
       flex: 1;
       min-width: 0;
     }
+    .plugin-page {
+      margin: 0 var(--space-3) var(--space-3);
+      overflow: hidden;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      background: var(--color-background);
+    }
     /* Without a task, the message sits on a surface like the terminals. */
     .panel {
       display: flex;
@@ -100,4 +114,17 @@ export class MainArea {
   protected readonly panels = inject(PanelsStore);
   protected readonly pullRequests = inject(PullRequestBoardStore);
   protected readonly actions = inject(WorkspaceActions);
+  private readonly plugins = inject(PluginInterfaceStore);
+  /** The page of a plugin on screen, while one is open and its plugin enabled. */
+  protected readonly pluginPage = computed(() =>
+    this.plugins.pages().find((page) => page.key === this.panels.pluginPage()),
+  );
+
+  constructor() {
+    // Choosing a task in the sidebar shows it instead of the page.
+    effect(() => {
+      this.selection.taskId();
+      untracked(() => this.panels.closePluginPage());
+    });
+  }
 }

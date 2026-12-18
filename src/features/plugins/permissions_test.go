@@ -102,7 +102,8 @@ func TestANewPluginDoesNothingUntilItsPermissionsAreReviewed(t *testing.T) {
 	}
 	userInterface = service.UserInterface()[0]
 	if userInterface.Background != "/plugin-files/helper/@overdrive/background.html" || len(userInterface.Panels) != 1 ||
-		userInterface.Panels[0].URL != "/plugin-files/helper/panel/index.html" || len(userInterface.Commands) != 1 ||
+		userInterface.Panels[0].URL != "/plugin-files/helper/panel/index.html" || userInterface.Panels[0].Location != PanelLocationSide ||
+		len(userInterface.Commands) != 1 ||
 		len(userInterface.Styles) != 0 {
 		t.Fatalf("interface after the review = %+v", userInterface)
 	}
@@ -310,12 +311,13 @@ func TestReadManifestChecksTheCodeOfAPlugin(t *testing.T) {
 		"a missing main script":        `{"apiVersion":2,"identifier":"p","name":"P","main":"missing.js"}`,
 		"a main script outside":        `{"apiVersion":2,"identifier":"p","name":"P","main":"../main.js"}`,
 		"a panel that is not a page":   `{"apiVersion":2,"identifier":"p","name":"P","contributes":{"panels":[{"identifier":"x","title":"X","entry":"main.js"}]}}`,
+		"a panel in no known place":    `{"apiVersion":2,"identifier":"p","name":"P","contributes":{"panels":[{"identifier":"x","title":"X","entry":"panel.html","location":"footer"}]}}`,
 		"a code action without code":   `{"apiVersion":2,"identifier":"p","name":"P","contributes":{"commands":[{"identifier":"x","title":"X"}]}}`,
 	}
 	for name, manifest := range cases {
 		t.Run(name, func(t *testing.T) {
 			root := t.TempDir()
-			writePlugin(t, root, "p", map[string]string{ManifestFileName: manifest, "main.js": ``})
+			writePlugin(t, root, "p", map[string]string{ManifestFileName: manifest, "main.js": ``, "panel.html": ``})
 			if _, err := readManifest(filepath.Join(root, "p")); err == nil {
 				t.Fatal("the manifest was accepted")
 			}

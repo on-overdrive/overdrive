@@ -97,7 +97,16 @@ type Panel struct {
 	Icon string `json:"icon"`
 	// Entry is an HTML file relative to the plugin folder.
 	Entry string `json:"entry"`
+	// Location is where the panel shows: "sidePanel", the default, or
+	// "main", in the center of the window, opened from the title bar.
+	Location string `json:"location"`
 }
+
+// The places a panel shows.
+const (
+	PanelLocationSide = "sidePanel"
+	PanelLocationMain = "main"
+)
 
 // maximumStylesheetSize bounds the CSS a single stylesheet may hold.
 const maximumStylesheetSize = 512 * 1024
@@ -216,6 +225,9 @@ func readCode(directory string, manifest *Manifest) error {
 	for _, panel := range manifest.Contributes.Panels {
 		if !identifierPattern.MatchString(panel.Identifier) || strings.TrimSpace(panel.Title) == "" {
 			return fmt.Errorf("every panel needs an identifier made of letters, digits, dots, dashes and underscores, and a title")
+		}
+		if panel.Location != "" && panel.Location != PanelLocationSide && panel.Location != PanelLocationMain {
+			return fmt.Errorf("panel %s: the location must be sidePanel or main", panel.Identifier)
 		}
 		if err := checkPluginFile(directory, panel.Entry, ".html"); err != nil {
 			return fmt.Errorf("panel %s: %w", panel.Identifier, err)

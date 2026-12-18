@@ -46,6 +46,8 @@ export class PanelsStore {
   readonly searchFocusRequest = signal(0);
   /** The pull request board covers the task area while it is open. */
   readonly boardOpen = signal(false);
+  /** The page of a plugin covering the task area, by its key; empty for none. */
+  readonly pluginPage = signal('');
   /** The review of the task on screen covers the task area while it is open. */
   readonly reviewOpen = signal(false);
   /** The settings section shown when the settings open. */
@@ -160,10 +162,12 @@ export class PanelsStore {
   }
 
   toggleBoard(): void {
+    this.pluginPage.set('');
     this.boardOpen.update((open) => !open);
   }
 
   openBoard(): void {
+    this.pluginPage.set('');
     this.boardOpen.set(true);
   }
 
@@ -171,8 +175,23 @@ export class PanelsStore {
     this.boardOpen.set(false);
   }
 
+  togglePluginPage(key: string): void {
+    this.boardOpen.set(false);
+    this.pluginPage.update((open) => (open === key ? '' : key));
+  }
+
+  openPluginPage(key: string): void {
+    this.boardOpen.set(false);
+    this.pluginPage.set(key);
+  }
+
+  closePluginPage(): void {
+    this.pluginPage.set('');
+  }
+
   openReview(): void {
     this.boardOpen.set(false);
+    this.pluginPage.set('');
     if (!this.reviewOpen() && !this.sidebarCompact()) {
       // Not saved: the sidebar comes back as it was once the review closes.
       this.sidebarCompact.set(true);

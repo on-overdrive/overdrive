@@ -10,6 +10,7 @@ import { AgentsStore } from '@core/workspace/agents-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { PLUGIN_AGENT_TABS } from './plugin-agent-tabs';
 import {
+  PLUGIN_PAGE_PREFIX,
   PLUGIN_PANEL_TAB_PREFIX,
   PluginInterfaceStore,
   type PluginFrameSource,
@@ -125,7 +126,13 @@ export class PluginHost {
     'panels.open': {
       permission: Permission.PermissionPanels,
       run: (frame, parameters) => {
-        const key = `${PLUGIN_PANEL_TAB_PREFIX}${frame.source.pluginIdentifier}:${identifierOf(parameters)}`;
+        const identifier = `${frame.source.pluginIdentifier}:${identifierOf(parameters)}`;
+        const pageKey = `${PLUGIN_PAGE_PREFIX}${identifier}`;
+        if (this.interfaceStore.pages().some((page) => page.key === pageKey)) {
+          this.panels.openPluginPage(pageKey);
+          return;
+        }
+        const key = `${PLUGIN_PANEL_TAB_PREFIX}${identifier}`;
         if (!this.interfaceStore.panels().some((panel) => panel.key === key)) {
           throw new PluginCallFailure('The plugin has no such panel.', 'notFound');
         }

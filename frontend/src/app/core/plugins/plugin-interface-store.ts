@@ -17,6 +17,12 @@ export const PLUGIN_COMMAND_PREFIX = 'plugin.';
 /** Prefix of the side panel tabs showing a panel of a plugin. */
 export const PLUGIN_PANEL_TAB_PREFIX = 'plugin:';
 
+/** Prefix of the pages of plugins shown in the center of the window. */
+export const PLUGIN_PAGE_PREFIX = 'plugin-page:';
+
+/** The location of a panel shown in the center of the window. */
+const MAIN_LOCATION = 'main';
+
 /** The modifiers one of which a plugin shortcut needs. */
 const PLUGIN_SHORTCUT_MODIFIERS: ReadonlySet<string> = new Set(['Mod', 'Control']);
 
@@ -85,19 +91,26 @@ export class PluginInterfaceStore {
       })),
   );
 
-  readonly panels = computed<PluginFrameSource[]>(() =>
-    this.interfaces().flatMap((plugin) =>
-      (plugin.panels ?? []).map((panel) => ({
-        key: `${PLUGIN_PANEL_TAB_PREFIX}${plugin.pluginIdentifier}:${panel.identifier}`,
-        pluginIdentifier: plugin.pluginIdentifier,
-        pluginName: plugin.pluginName,
-        panelIdentifier: panel.identifier,
-        title: panel.title,
-        icon: isIconName(panel.icon) ? panel.icon : undefined,
-        url: panel.url,
-      })),
-    ),
-  );
+  readonly panels = computed<PluginFrameSource[]>(() => this.panelsAt(false));
+
+  /** The panels shown in the center of the window, opened from the title bar. */
+  readonly pages = computed<PluginFrameSource[]>(() => this.panelsAt(true));
+
+  private panelsAt(main: boolean): PluginFrameSource[] {
+    return this.interfaces().flatMap((plugin) =>
+      (plugin.panels ?? [])
+        .filter((panel) => (panel.location === MAIN_LOCATION) === main)
+        .map((panel) => ({
+          key: `${main ? PLUGIN_PAGE_PREFIX : PLUGIN_PANEL_TAB_PREFIX}${plugin.pluginIdentifier}:${panel.identifier}`,
+          pluginIdentifier: plugin.pluginIdentifier,
+          pluginName: plugin.pluginName,
+          panelIdentifier: panel.identifier,
+          title: panel.title,
+          icon: isIconName(panel.icon) ? panel.icon : undefined,
+          url: panel.url,
+        })),
+    );
+  }
 
   readonly statusBarItems = computed<PluginStatusBarItem[]>(() => [
     ...this.interfaces().flatMap((plugin) =>

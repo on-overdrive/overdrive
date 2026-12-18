@@ -28,6 +28,7 @@ export class SidePanelVisibility {
       this.available() &&
       this.panels.sidePanelOpen() &&
       !this.panels.boardOpen() &&
+      !this.panels.pluginPage() &&
       !this.panels.reviewOpen(),
   );
 }
