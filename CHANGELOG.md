@@ -7,6 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- A plugin can start an agent in a new tab of a task, in its worktree, on a
+  prompt, with `overdrive.tasks.startAgent` and the `tasks.create` permission.
+  See [Plugins](docs/plugins.md).
+- A task that could not check out its branch, because another worktree holds
+  it, such as one left by another tool or a deleted task, offers to reopen
+  that worktree, or the task working there, or to remove it, after telling what
+  removing it would lose.
+
+### Changed
+
+- A bot shows at once when you switch to it, with the conversations read last
+  time, and a spinner while they are read the first time. The chat shows one
+  too while it reads a conversation.
+
+### Fixed
+
+- On macOS, a message sent from the chat while Claude Code asked whether to
+  trust its folder answered "No, exit", which stopped the agent. The chat sees
+  the question again and points to it in the terminal.
+- A task a bot started showed as led by a nameless workspace: it names the
+  bot, and a click shows it.
+
 ## [0.25.0] - 2026-12-17
 
 ### Added
