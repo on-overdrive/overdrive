@@ -1,7 +1,7 @@
 import { Component, input, output } from '@angular/core';
 import type { Hunk } from '@backend/domain';
 import { IconButton } from '@shared/icon-button';
-import type { ColoredText } from './diff-highlighting';
+import type { ColoredText } from '../code-highlighting';
 import { DiffLine } from './diff-line';
 import { HUNK_ACTION_PRESENTATION, type HunkActionKind } from './hunk-action';
 

@@ -1,5 +1,5 @@
 import { Component, computed, input } from '@angular/core';
-import type { ColoredText } from './diff-highlighting';
+import type { ColoredText } from '../code-highlighting';
 import { DiffLineKind, type DiffLine as DiffLineModel } from '@backend/domain';
 
 const SIGNS: Record<string, string> = {

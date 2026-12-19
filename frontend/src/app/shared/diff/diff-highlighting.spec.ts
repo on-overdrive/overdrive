@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DiffLineKind, type Hunk } from '@backend/domain';
-import { colorHunks, type ColoredText } from './diff-highlighting';
+import type { ColoredText } from '../code-highlighting';
+import { colorHunks } from './diff-highlighting';
 
 const { DiffLineKindAddition, DiffLineKindContext, DiffLineKindDeletion } = DiffLineKind;
 

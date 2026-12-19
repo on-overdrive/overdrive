@@ -2,7 +2,7 @@ import { Component, computed, effect, input, output, signal } from '@angular/cor
 import type { ImageVersions } from '@backend/features/diffs';
 import { FileChangeStatus, type FileChange } from '@backend/domain';
 import { Icon } from '@shared/icon';
-import type { ColoredText } from './diff-highlighting';
+import type { ColoredText } from '../code-highlighting';
 import { DiffHunk } from './diff-hunk';
 import { ImageDiff } from './image-diff';
 import { isImage, type ImageLoader } from './image-preview';

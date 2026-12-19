@@ -20,3 +20,17 @@ it('copies the code of its own block, as it was written', async () => {
     JSON.stringify(code),
   );
 });
+
+it('colours the code in the language of its block, without adding blanks', async () => {
+  const fixture = TestBed.createComponent(MarkdownText);
+  fixture.componentRef.setInput('text', '```sh\necho "a"\n```');
+  fixture.detectChanges();
+  const code = (fixture.nativeElement as HTMLElement).querySelector('code')!;
+  expect(code.textContent).toBe('echo "a"');
+
+  await vi.waitFor(() => {
+    fixture.detectChanges();
+    expect([...code.querySelectorAll('span')].some((span) => span.className !== '')).toBe(true);
+  });
+  expect(code.textContent).toBe('echo "a"');
+});

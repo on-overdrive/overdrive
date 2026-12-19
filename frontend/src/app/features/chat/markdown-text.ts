@@ -86,7 +86,7 @@ const BULLETS = ['•', '◦', '▪'];
           </div>
         }
         @case ('code') {
-          <app-chat-code-block [text]="block.text" />
+          <app-chat-code-block [text]="block.text" [language]="block.language" />
         }
         @case ('quote') {
           <blockquote>
