@@ -1897,4 +1897,14 @@ export const CHINESE: Record<string, string> = {
   '{agent} takes no MCP server of the library.': '{agent} 不支持资料库中的任何 MCP 服务器。',
   'A name holds letters, digits, - and _ only': '名称只能包含字母、数字、- 和 _',
   'This name is the one of the tools of Overdrive': '此名称已用于 Overdrive 的工具',
+  'Upload an image': '上传图片',
+  'Replace the image': '更换图片',
+  'Create the bot first, then give it an image': '请先创建机器人，再为它设置图片',
+  'The image shows in place of the drawn face, which comes back once the image is removed.':
+    '图片会代替绘制的脸，移除图片后脸会恢复。',
+  'Image of the bot': '机器人的图片',
+  Images: '图片',
+  'soul.md': 'soul.md',
+  'Its temperament still rewrites the part between its marks, as long as the marks stay in the file. Remove them to write all of it yourself.':
+    '只要标记仍在文件中，性格仍会改写标记之间的部分。删除标记即可完全自行编写。',
 };

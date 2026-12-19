@@ -47,6 +47,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The soul.md of a bot is edited in the bot settings, with Save and Cancel, beside Open in…; its temperament still rewrites its part while the marks stay.
+- The drop-down lists open over their button when there is no room under it, and stay inside the window.
+
 - The bots have a rounder, glossier face: a jelly body with a highlight, a darker rim
   and a soft shadow on the ground, and they blink now and then. Every part,
   colour and motion saved in a bot draws as before.

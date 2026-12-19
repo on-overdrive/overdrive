@@ -2094,4 +2094,14 @@ export const FRENCH: Record<string, string> = {
   'A name holds letters, digits, - and _ only':
     'Un nom ne contient que des lettres, des chiffres, - et _',
   'This name is the one of the tools of Overdrive': 'Ce nom est celui des outils d’Overdrive',
+  'Upload an image': 'Téléverser une image',
+  'Replace the image': 'Remplacer l’image',
+  'Create the bot first, then give it an image': 'Créez d’abord le bot, puis donnez-lui une image',
+  'The image shows in place of the drawn face, which comes back once the image is removed.':
+    'L’image remplace le visage dessiné, qui revient dès qu’on la retire.',
+  'Image of the bot': 'Image du bot',
+  Images: 'Images',
+  'soul.md': 'soul.md',
+  'Its temperament still rewrites the part between its marks, as long as the marks stay in the file. Remove them to write all of it yourself.':
+    'Son tempérament réécrit toujours la partie entre ses repères, tant qu’ils restent dans le fichier. Retirez-les pour tout écrire vous-même.',
 };

@@ -1934,4 +1934,14 @@ export const ARABIC: Record<string, string> = {
   '{agent} takes no MCP server of the library.': '{agent} لا يقبل أي خادم MCP من المكتبة.',
   'A name holds letters, digits, - and _ only': 'يحتوي الاسم على أحرف وأرقام و - و _ فقط',
   'This name is the one of the tools of Overdrive': 'هذا الاسم مخصص لأدوات Overdrive',
+  'Upload an image': 'رفع صورة',
+  'Replace the image': 'استبدال الصورة',
+  'Create the bot first, then give it an image': 'أنشئ الروبوت أولًا ثم امنحه صورة',
+  'The image shows in place of the drawn face, which comes back once the image is removed.':
+    'تظهر الصورة بدل الوجه المرسوم، ويعود الوجه عند إزالتها.',
+  'Image of the bot': 'صورة الروبوت',
+  Images: 'الصور',
+  'soul.md': 'soul.md',
+  'Its temperament still rewrites the part between its marks, as long as the marks stay in the file. Remove them to write all of it yourself.':
+    'لا يزال طبعه يعيد كتابة الجزء بين علاماته ما دامت العلامات في الملف. أزلها لتكتب كل شيء بنفسك.',
 };

@@ -1970,4 +1970,14 @@ export const SPANISH: Record<string, string> = {
   'A name holds letters, digits, - and _ only': 'Un nombre solo admite letras, dígitos, - y _',
   'This name is the one of the tools of Overdrive':
     'Este nombre es el de las herramientas de Overdrive',
+  'Upload an image': 'Subir una imagen',
+  'Replace the image': 'Reemplazar la imagen',
+  'Create the bot first, then give it an image': 'Crea primero el bot y luego dale una imagen',
+  'The image shows in place of the drawn face, which comes back once the image is removed.':
+    'La imagen sustituye a la cara dibujada, que vuelve al quitarla.',
+  'Image of the bot': 'Imagen del bot',
+  Images: 'Imágenes',
+  'soul.md': 'soul.md',
+  'Its temperament still rewrites the part between its marks, as long as the marks stay in the file. Remove them to write all of it yourself.':
+    'Su temperamento sigue reescribiendo la parte entre sus marcas mientras estas permanezcan en el archivo. Quítalas para escribirlo todo tú.',
 };
