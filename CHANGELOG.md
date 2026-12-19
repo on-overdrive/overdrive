@@ -13,11 +13,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   its settings keeps the commands it runs from writing outside the worktree,
   its git repository, temporary folders and package caches, and from reading
   your credentials. The agent does not start if the sandbox cannot; on Linux it
-  needs `bubblewrap` and `socat`. Its Read, Edit and Write tools are not
+  needs `bubblewrap` and `socat`. Commands may listen on local ports, for
+  development servers and tests. Its Read, Edit and Write tools are not
   confined.
 - A lock in the header of a Claude Code pane tells whether its agent runs in
   the sandbox. A click restarts that agent in or out of it, resuming its
   conversation; a resumed conversation keeps its choice.
+- Reorder the worktrees of a project: drag one in the sidebar, or use Move up
+  and Move down in its menu. New worktrees come first.
+- The blocks of code in the chat are coloured in their language. One that names
+  none but starts with `!` or `$` is coloured as a shell command.
+- A new SSH connection can be filled from the hosts of your shell history, read
+  only when you ask.
+- An SSH connection can sign in with a password, typed each time it is used or
+  saved, in the Keychain on macOS and in a file only you can read elsewhere.
+  Saving it is dangerous, as the settings warn: programs running under your
+  account could read it. Agents never receive the password.
+
+### Fixed
+
+- What a bot may use without asking shows its name in the settings of an SSH
+  connection, rather than an identifier.
+- The Delete button of an SSH connection shows in the light theme.
 
 ## [0.29.0] - 2026-12-19
 
