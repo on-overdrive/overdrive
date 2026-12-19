@@ -96,6 +96,12 @@ const ROLE_LABELS: Record<string, string> = {
     }
     @if (transferable()) {
       <app-icon-button
+        icon="sparkle"
+        label="Change the model"
+        [size]="14"
+        (pressed)="modelChanged.emit()"
+      />
+      <app-icon-button
         icon="share"
         label="Transfer to another agent"
         [size]="14"
@@ -197,6 +203,8 @@ export class PaneHeader {
   readonly closed = output<void>();
   readonly fullScreenToggled = output<void>();
   readonly transferred = output<void>();
+  /** Asks for another model for the agent of the pane. */
+  readonly modelChanged = output<void>();
   readonly ran = output<void>();
   readonly runStopped = output<void>();
   /** The menu of the run button: run, stop, configure. */

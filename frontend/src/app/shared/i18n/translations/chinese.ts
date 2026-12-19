@@ -1933,4 +1933,14 @@ export const CHINESE: Record<string, string> = {
   'Creation date': '创建日期',
   'New folder': '新建文件夹',
   'No conversation matches': '没有匹配的对话',
+  'Change the model': '更换模型',
+  'Model of {agent}': '{agent} 的模型',
+  'The agent restarts on it at once and resumes its conversation; in the middle of its work, it goes on with it. The next message reads the whole conversation again, without the prompt cache.':
+    '智能体会立即用它重启并继续对话；如果正在工作，会接着完成。下一条消息会重新读取整个对话，不使用提示缓存。',
+  'The agent takes it when it starts again, resuming its conversation.':
+    '智能体下次启动时会使用它，并继续对话。',
+  'Restart on this model': '用此模型重启',
+  'The agent goes on with {model}': '智能体将使用 {model} 继续',
+  'The agent goes on with the model of the settings': '智能体将使用设置中的模型继续',
+  'This agent has no conversation yet': '此智能体还没有对话',
 };

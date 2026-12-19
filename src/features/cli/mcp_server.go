@@ -262,6 +262,8 @@ type toolArguments struct {
 	Title          string `json:"title"`
 	Prompt         string `json:"prompt"`
 	Agent          string `json:"agent"`
+	Model          string `json:"model"`
+	Effort         string `json:"effort"`
 	Message        string `json:"message"`
 	Lines          int    `json:"lines"`
 	Signal         string `json:"signal"`
@@ -317,7 +319,8 @@ func commandForTool(name string, raw json.RawMessage) ([]string, error) {
 		return withTask([]string{"task", "show"}, arguments.Task), nil
 	case "task_create":
 		command := []string{"task", "create", "--title", arguments.Title, "--prompt", arguments.Prompt}
-		return withOptional(withOptional(command, "--project", arguments.Project), "--agent", arguments.Agent), nil
+		command = withOptional(withOptional(command, "--project", arguments.Project), "--agent", arguments.Agent)
+		return withOptional(withOptional(command, "--model", arguments.Model), "--effort", arguments.Effort), nil
 	case "task_read":
 		return withOptional(withTask([]string{"task", "read"}, arguments.Task), "--terminal", arguments.Terminal), nil
 	case "task_send":

@@ -16,7 +16,7 @@ type AgentSession struct {
 	// Work is what started the session; it resumes with the same model.
 	Work AgentWork `json:"work,omitempty"`
 	// Choice is the model chosen for this session, kept when it resumes.
-	Choice ModelChoice `json:"-"`
+	Choice ModelChoice `json:"choice"`
 	// Account is the Claude account the session ran with, kept when it
 	// resumes; empty for the default one.
 	Account string `json:"account,omitempty"`

@@ -289,6 +289,8 @@ type SessionStore interface {
 	// Reopen runs a resumed session again, from startedAt, in a terminal.
 	Reopen(sessionID string, terminalID string, startedAt time.Time) error
 	SetProviderSessionIdentifier(sessionID string, identifier string) error
+	// SetChoice changes the model a session runs with from its next start.
+	SetChoice(sessionID string, choice domain.ModelChoice) error
 	End(sessionID string, endedAt time.Time, exitCode int) error
 	Interrupt(sessionID string, endedAt time.Time) error
 	// InterruptOpen ends the sessions left open, except those still running.

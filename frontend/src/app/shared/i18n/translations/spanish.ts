@@ -2006,4 +2006,15 @@ export const SPANISH: Record<string, string> = {
   'Creation date': 'Fecha de creación',
   'New folder': 'Nueva carpeta',
   'No conversation matches': 'Ninguna conversación coincide',
+  'Change the model': 'Cambiar el modelo',
+  'Model of {agent}': 'Modelo de {agent}',
+  'The agent restarts on it at once and resumes its conversation; in the middle of its work, it goes on with it. The next message reads the whole conversation again, without the prompt cache.':
+    'El agente se reinicia en él de inmediato y reanuda su conversación; si estaba trabajando, continúa. El siguiente mensaje vuelve a leer toda la conversación, sin la caché de prompt.',
+  'The agent takes it when it starts again, resuming its conversation.':
+    'El agente lo tomará al volver a iniciarse, reanudando su conversación.',
+  'Restart on this model': 'Reiniciar con este modelo',
+  'The agent goes on with {model}': 'El agente continúa con {model}',
+  'The agent goes on with the model of the settings':
+    'El agente continúa con el modelo de los ajustes',
+  'This agent has no conversation yet': 'Este agente aún no tiene conversación',
 };

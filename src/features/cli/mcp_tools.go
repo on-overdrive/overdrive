@@ -83,6 +83,8 @@ var mcpTools = []MCPTool{
 			"prompt":  stringProperty("What the agent of the task should do."),
 			"project": stringProperty("Project identifier or name; the project of your task when omitted."),
 			"agent":   stringProperty("Agent identifier, the default agent when omitted."),
+			"model":   stringProperty("Model of the agent, such as sonnet; the one of the settings when omitted."),
+			"effort":  stringProperty("Reasoning effort of the agent, such as low or high; the one of the settings when omitted."),
 		}, "title", "prompt"),
 	},
 	{

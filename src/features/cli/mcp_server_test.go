@@ -122,6 +122,7 @@ func TestOptionalToolArgumentsAreLeftOutOfTheCommand(t *testing.T) {
 		`{"name":"pull_request_status","arguments":{"task":"login"}}`:                     {"review", "show", "login"},
 		`{"name":"app_run","arguments":{"command":"npm start"}}`:                          {"app", "run", "--", "npm start"},
 		`{"name":"task_create","arguments":{"title":"T","prompt":"P"}}`:                   {"task", "create", "--title", "T", "--prompt", "P"},
+		`{"name":"task_create","arguments":{"title":"T","prompt":"P","model":"sonnet"}}`:  {"task", "create", "--title", "T", "--prompt", "P", "--model", "sonnet"},
 		`{"name":"task_read","arguments":{"task":"login"}}`:                               {"task", "read", "login"},
 		`{"name":"task_send","arguments":{"task":"login","message":"hi","terminal":"t"}}`: {"task", "send", "login", "--message", "hi", "--terminal", "t"},
 	}

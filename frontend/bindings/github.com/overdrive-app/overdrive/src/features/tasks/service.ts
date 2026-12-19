@@ -41,6 +41,13 @@ export function BlockingWorktree(taskID: string): $CancellablePromise<$models.Bl
 }
 
 /**
+ * ChangeModel has the conversation of an agent go on with another model.
+ */
+export function ChangeModel(change: $models.ModelChange): $CancellablePromise<void> {
+    return $Call.ByID(1666931007, change);
+}
+
+/**
  * Create starts preparing a new task and returns it right away.
  */
 export function Create(request: $models.CreateRequest): $CancellablePromise<domain$0.Task> {
