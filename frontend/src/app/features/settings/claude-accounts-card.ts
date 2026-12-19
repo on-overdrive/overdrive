@@ -8,6 +8,7 @@ import { TerminalStatesStore } from '@features/layout/terminal-states-store';
 import { GlobalRunsStore } from '@features/scripts/global-runs-store';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
+import { IconButton } from '@shared/icon-button';
 import { SelectMenu, type SelectMenuOption } from '@shared/select-menu';
 
 /**
@@ -16,7 +17,7 @@ import { SelectMenu, type SelectMenuOption } from '@shared/select-menu';
  */
 @Component({
   selector: 'app-claude-accounts-card',
-  imports: [TranslatePipe, SelectMenu],
+  imports: [TranslatePipe, SelectMenu, IconButton],
   template: `
     <section>
       <h3 class="card-title">{{ 'Claude accounts' | t }}</h3>
@@ -24,12 +25,21 @@ import { SelectMenu, type SelectMenuOption } from '@shared/select-menu';
         @for (account of store.accounts(); track account.identifier) {
           <div class="row">
             <span class="row-text">
-              <input
-                class="input name"
-                [attr.aria-label]="'Name of the account' | t"
-                [value]="account.name"
-                (change)="rename(account, $any($event.target))"
-              />
+              <span class="name-line">
+                <input
+                  class="input name"
+                  [attr.aria-label]="'Name of the account' | t"
+                  [value]="account.name"
+                  (change)="rename(account, $any($event.target))"
+                />
+                @if (store.configured() && account.default) {
+                  <span
+                    class="badge"
+                    [title]="'The account of the projects which chose none' | t"
+                    >{{ 'Default' | t }}</span
+                  >
+                }
+              </span>
               <span class="row-hint" [title]="account.directory">{{
                 statusOf(account) | t: { email: store.statuses()[account.identifier]?.email ?? '' }
               }}</span>
@@ -58,13 +68,7 @@ import { SelectMenu, type SelectMenuOption } from '@shared/select-menu';
                 }}
               </button>
               @if (store.configured()) {
-                @if (account.default) {
-                  <span
-                    class="badge"
-                    [title]="'The account of the projects which chose none' | t"
-                    >{{ 'Default' | t }}</span
-                  >
-                } @else {
+                @if (!account.default) {
                   <button
                     type="button"
                     class="button small"
@@ -74,9 +78,13 @@ import { SelectMenu, type SelectMenuOption } from '@shared/select-menu';
                     {{ 'Make default' | t }}
                   </button>
                 }
-                <button type="button" class="button small" (click)="remove(account)">
-                  {{ 'Remove' | t }}
-                </button>
+                <app-icon-button
+                  icon="trash"
+                  label="Remove"
+                  tone="danger"
+                  [size]="14"
+                  (pressed)="remove(account)"
+                />
               }
             </div>
           </div>
@@ -141,14 +149,29 @@ import { SelectMenu, type SelectMenuOption } from '@shared/select-menu';
        its name together when the card gets narrow. */
     .actions {
       display: flex;
-      flex: none;
+      flex: 0 1 auto;
+      flex-wrap: wrap;
       align-items: center;
+      justify-content: flex-end;
       gap: var(--space-3);
+      margin-left: auto;
     }
     .actions app-select-menu {
-      width: 180px;
+      width: 150px;
+    }
+    .name-line {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      min-width: 0;
+    }
+    .name-line .name {
+      flex: 1 1 auto;
+      min-width: 0;
     }
     .badge {
+      flex: none;
+      white-space: nowrap;
       padding: 0 var(--space-3);
       border-radius: var(--radius-sm);
       background: var(--color-accent-soft);
