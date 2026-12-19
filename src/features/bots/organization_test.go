@@ -3,6 +3,7 @@ package bots
 import (
 	"os"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -129,4 +130,56 @@ func TestTheLastActivityFollowsTheTranscript(t *testing.T) {
 
 func osChtimes(path string, moment time.Time) error {
 	return os.Chtimes(path, moment, moment)
+}
+
+func TestSearchFindsTheConversationsByTitleAndMessages(t *testing.T) {
+	service, _, _, sessions := newTestService(t)
+	bot, _ := service.Create(Draft{Name: "Atlas", ProviderIdentifier: "claude-code"})
+	directory := t.TempDir()
+	write := func(name string, lines ...string) string {
+		path := directory + "/" + name
+		if err := writeFile(path, strings.Join(lines, "\n")+"\n"); err != nil {
+			t.Fatal(err)
+		}
+		return path
+	}
+	backups := write("backups.jsonl",
+		`{"type":"user","message":{"role":"user","content":"Please check the nightly BACKUPS of the database server, they failed twice last week and nobody noticed"}}`,
+		`{"type":"assistant","message":{"content":[{"type":"text","text":"The backup job ran at 2am"},{"type":"tool_use","name":"Bash","input":{"command":"secretcommand"}}]}}`)
+	other := write("other.jsonl", `{"payload":{"content":"nothing about it, only the disks"}}`)
+	broken := write("broken.jsonl", `not json at all`)
+
+	terminal := func(suffix string) string { return domain.AgentTerminalID(bot.TaskID) + suffix }
+	now := time.Now()
+	sessions.sessions = []domain.AgentSession{
+		{ID: "s1", TerminalID: terminal("-a"), ProviderSessionIdentifier: "p1", StartedAt: now.Add(-time.Hour)},
+		{ID: "s2", TerminalID: terminal("-b"), ProviderSessionIdentifier: "p2", StartedAt: now},
+		{ID: "s3", TerminalID: terminal("-c"), ProviderSessionIdentifier: "p3", StartedAt: now.Add(-2 * time.Hour)},
+	}
+	UseTranscripts(service, fakeTranscripts{"p1": backups, "p2": other, "p3": broken})
+	service.RenameConversation(bot.ID, terminal("-b"), "Disk cleanup")
+
+	matches, err := service.SearchConversations(bot.ID, "  backups  server ")
+	if err != nil || len(matches) != 1 || matches[0].TerminalID != terminal("-a") || !matches[0].InMessages {
+		t.Fatalf("matches = %+v, %v", matches, err)
+	}
+	if !strings.Contains(matches[0].Excerpt, "BACKUPS") || len(matches[0].Excerpt) > 200 || !strings.HasSuffix(matches[0].Excerpt, "…") {
+		t.Fatalf("excerpt = %q", matches[0].Excerpt)
+	}
+	// A title is searched, and the words may be split between title and messages.
+	byTitle, _ := service.SearchConversations(bot.ID, "cleanup")
+	if len(byTitle) != 1 || byTitle[0].InMessages || byTitle[0].Excerpt != "Disk cleanup" {
+		t.Fatalf("by title = %+v", byTitle)
+	}
+	mixed, _ := service.SearchConversations(bot.ID, "disk disks")
+	if len(mixed) != 1 || !mixed[0].InMessages || mixed[0].TerminalID != terminal("-b") {
+		t.Fatalf("mixed = %+v", mixed)
+	}
+	// What is not a message, such as the input of a tool, is not searched.
+	if found, _ := service.SearchConversations(bot.ID, "secretcommand"); len(found) != 0 {
+		t.Fatalf("found = %+v", found)
+	}
+	if found, err := service.SearchConversations(bot.ID, "   "); err != nil || len(found) != 0 {
+		t.Fatalf("empty search = %+v, %v", found, err)
+	}
 }
