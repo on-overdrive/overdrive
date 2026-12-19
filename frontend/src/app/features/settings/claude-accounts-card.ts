@@ -34,47 +34,51 @@ import { SelectMenu, type SelectMenuOption } from '@shared/select-menu';
                 statusOf(account) | t: { email: store.statuses()[account.identifier]?.email ?? '' }
               }}</span>
             </span>
-            @if (browserOptions().length > 1) {
-              <app-select-menu
-                [label]="'Browser of the sign-in of {name}' | t: { name: account.name }"
-                [attr.title]="
-                  'The browser the sign-in opens in, such as the one signed in to this Claude account'
-                    | t
-                "
-                [options]="browserOptions()"
-                [value]="account.browser"
-                (valueChange)="chooseBrowser(account, $event)"
-              />
-            }
-            <button
-              type="button"
-              class="button small"
-              [disabled]="signingIn() === account.identifier"
-              (click)="signIn(account)"
-            >
-              {{
-                (store.statuses()[account.identifier]?.signedIn ? 'Sign in again' : 'Sign in') | t
-              }}
-            </button>
-            @if (store.configured()) {
-              @if (account.default) {
-                <span class="badge" [title]="'The account of the projects which chose none' | t">{{
-                  'Default' | t
-                }}</span>
-              } @else {
-                <button
-                  type="button"
-                  class="button small"
-                  [title]="'The account of the projects which chose none' | t"
-                  (click)="makeDefault(account)"
-                >
-                  {{ 'Make default' | t }}
+            <div class="actions">
+              @if (browserOptions().length > 1) {
+                <app-select-menu
+                  [label]="'Browser of the sign-in of {name}' | t: { name: account.name }"
+                  [attr.title]="
+                    'The browser the sign-in opens in, such as the one signed in to this Claude account'
+                      | t
+                  "
+                  [options]="browserOptions()"
+                  [value]="account.browser"
+                  (valueChange)="chooseBrowser(account, $event)"
+                />
+              }
+              <button
+                type="button"
+                class="button small"
+                [disabled]="signingIn() === account.identifier"
+                (click)="signIn(account)"
+              >
+                {{
+                  (store.statuses()[account.identifier]?.signedIn ? 'Sign in again' : 'Sign in') | t
+                }}
+              </button>
+              @if (store.configured()) {
+                @if (account.default) {
+                  <span
+                    class="badge"
+                    [title]="'The account of the projects which chose none' | t"
+                    >{{ 'Default' | t }}</span
+                  >
+                } @else {
+                  <button
+                    type="button"
+                    class="button small"
+                    [title]="'The account of the projects which chose none' | t"
+                    (click)="makeDefault(account)"
+                  >
+                    {{ 'Make default' | t }}
+                  </button>
+                }
+                <button type="button" class="button small" (click)="remove(account)">
+                  {{ 'Remove' | t }}
                 </button>
               }
-              <button type="button" class="button small" (click)="remove(account)">
-                {{ 'Remove' | t }}
-              </button>
-            }
+            </div>
           </div>
         }
         <form class="row" (submit)="add($event)">
@@ -132,6 +136,17 @@ import { SelectMenu, type SelectMenuOption } from '@shared/select-menu';
     .name {
       max-width: 240px;
       font-weight: 600;
+    }
+    /* The controls of an account stay together, on its right; they go under
+       its name together when the card gets narrow. */
+    .actions {
+      display: flex;
+      flex: none;
+      align-items: center;
+      gap: var(--space-3);
+    }
+    .actions app-select-menu {
+      width: 180px;
     }
     .badge {
       padding: 0 var(--space-3);
