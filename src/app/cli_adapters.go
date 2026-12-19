@@ -88,18 +88,40 @@ func (adapter commandLineTasks) Create(request cli.NewTask) (domain.Task, error)
 		Notes:                    request.Notes,
 		Prompt:                   request.Prompt,
 		WithoutAgent:             request.WithoutAgent,
+		Model:                    request.Model,
+		Effort:                   request.Effort,
 		LeadTaskID:               request.LeadTaskID,
 		LeadTerminalID:           request.LeadTerminalID,
 	})
 }
 
+// StartAgent starts the first agent of a task. A conversation resumed on
+// another model records it first, as it goes on with its own.
 func (adapter commandLineTasks) StartAgent(request cli.AgentStart) error {
-	return adapter.service.StartAgent(tasks.AgentStartRequest{
+	terminalID := domain.AgentTerminalID(request.TaskID)
+	choosesModel := request.Model != "" || request.Effort != ""
+	if request.Resume && choosesModel && !adapter.AgentRunning(request.TaskID) {
+		change := tasks.ModelChange{TaskID: request.TaskID, TerminalID: terminalID, Model: request.Model, Effort: request.Effort}
+		if err := adapter.service.ChangeModel(change); err != nil {
+			return err
+		}
+	}
+	start := tasks.AgentStartRequest{
 		TaskID:             request.TaskID,
-		TerminalID:         domain.AgentTerminalID(request.TaskID),
+		TerminalID:         terminalID,
 		ProviderIdentifier: request.ProviderIdentifier,
 		Prompt:             request.Prompt,
 		Resume:             request.Resume,
+	}
+	if !request.Resume {
+		start.Choice = domain.ModelChoice{Model: request.Model, Effort: request.Effort}
+	}
+	return adapter.service.StartAgent(start)
+}
+
+func (adapter commandLineTasks) ChangeModel(change cli.ModelChange) error {
+	return adapter.service.ChangeModel(tasks.ModelChange{
+		TaskID: change.TaskID, TerminalID: change.TerminalID, Model: change.Model, Effort: change.Effort,
 	})
 }
 

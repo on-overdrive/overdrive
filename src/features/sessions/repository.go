@@ -53,6 +53,13 @@ func (repository *Repository) SetProviderSessionIdentifier(sessionID string, ide
 	return err
 }
 
+// SetChoice changes the model and the effort a session runs with from its
+// next start.
+func (repository *Repository) SetChoice(sessionID string, choice domain.ModelChoice) error {
+	_, err := repository.database.Exec(`UPDATE agent_sessions SET model = ?, effort = ? WHERE id = ?`, choice.Model, choice.Effort, sessionID)
+	return err
+}
+
 // End records the end of a session.
 func (repository *Repository) End(sessionID string, endedAt time.Time, exitCode int) error {
 	_, err := repository.database.Exec(`UPDATE agent_sessions SET ended_at = ?, exit_code = ? WHERE id = ?`,
