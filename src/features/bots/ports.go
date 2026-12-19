@@ -18,6 +18,8 @@ type AgentStart struct {
 	Prompt             string
 	// SessionID is the session to resume, empty for a new conversation.
 	SessionID string
+	// Settings are the model, profile and MCP servers the agent starts with.
+	Settings AgentSettings
 }
 
 // Workspaces runs the agents of the bots in the workspace of their folder.
