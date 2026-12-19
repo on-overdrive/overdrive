@@ -67,3 +67,15 @@ func TestLaunchDeclaresTheMCPServersInlineConfiguration(t *testing.T) {
 		t.Fatalf("environment without servers = %v", without.Environment)
 	}
 }
+
+func TestLaunchDeclaresARemoteServerAndTurnsToolsOff(t *testing.T) {
+	launch, _ := New().Launch(agents.LaunchRequest{MCPServers: []agents.MCPServer{{
+		Name: "my docs", URL: "https://example.com/mcp", Headers: map[string]string{"Authorization": "Bearer token"},
+		LeftOutTools: []string{"delete.page"},
+	}}})
+
+	expected := `{"mcp":{"my docs":{"type":"remote","url":"https://example.com/mcp","headers":{"Authorization":"Bearer token"},"oauth":false,"enabled":true}},"tools":{"my_docs_delete_page":false}}`
+	if launch.Environment["OPENCODE_CONFIG_CONTENT"] != expected {
+		t.Fatalf("environment = %v", launch.Environment)
+	}
+}

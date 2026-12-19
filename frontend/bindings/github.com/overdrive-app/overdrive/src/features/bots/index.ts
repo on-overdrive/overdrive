@@ -13,6 +13,7 @@ export type {
     Conversation,
     Draft,
     Reaction,
+    ServerSelection,
     Tokens,
     Usage
 } from "./models.js";

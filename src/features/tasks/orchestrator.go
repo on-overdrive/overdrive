@@ -40,7 +40,10 @@ type Dependencies struct {
 	OverdriveTools OverdriveTools
 	// Conversations reads the cost of resuming a conversation, for the token
 	// savings; nil reads nothing and every resume is free.
-	Conversations  ConversationInspector
+	Conversations ConversationInspector
+	// Extras tells what a project asks of its agents, such as the MCP servers
+	// of a bot; nil asks for none.
+	Extras         AgentExtrasSource
 	Publisher      eventbus.Publisher
 	HookExecutable string
 }

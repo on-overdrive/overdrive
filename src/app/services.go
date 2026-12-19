@@ -35,6 +35,7 @@ import (
 	"github.com/overdrive-app/overdrive/src/features/jira"
 	"github.com/overdrive-app/overdrive/src/features/layouts"
 	"github.com/overdrive-app/overdrive/src/features/linear"
+	"github.com/overdrive-app/overdrive/src/features/mcpservers"
 	"github.com/overdrive-app/overdrive/src/features/notifications"
 	"github.com/overdrive-app/overdrive/src/features/onboarding"
 	"github.com/overdrive-app/overdrive/src/features/plugins"
@@ -136,6 +137,8 @@ type services struct {
 	StayAwake      *stayawake.Service
 	Onboarding     *onboarding.Service
 	Bots           *bots.Service
+	// MCPServers is the library of MCP servers the bots get.
+	MCPServers *mcpservers.Service
 
 	// mainWindow is set once the main window exists.
 	mainWindow *application.WebviewWindow
@@ -205,7 +208,12 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 	linearService := linear.NewService(settingsRepository, secretStore, linear.DefaultEndpoint)
 	sshRepository := sshconnections.NewRepository(connection)
 	taskRepository := tasks.NewRepository(connection)
+	// The agents of a bot start as its settings say: the extras join the bots
+	// and the library once both exist.
+	mcpLibrary := mcpservers.NewService(settingsRepository, claudeCodeFiles{accounts: claudeAccounts})
+	botExtras := &botAgentExtras{servers: mcpLibrary}
 	orchestrator := tasks.NewOrchestrator(tasks.Dependencies{
+		Extras:     botExtras,
 		Repository: taskRepository,
 		Projects:   projectSource{repository: projectRepository},
 		Worktrees:  worktreeManager{manager: gitWorktrees},
@@ -308,6 +316,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		botTokens{projectsDirectory: claudecode.ProjectsDirectory()},
 		bus,
 	)
+	botExtras.bots = botService
 	// A bot working on its own, in the background, stays silent.
 	bus.Subscribe(domain.EventAgentStatusChanged, func(event eventbus.Event) {
 		if change, ok := event.Payload.(domain.AgentStatusChangedEvent); ok {
@@ -353,6 +362,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		Tasks:          taskService,
 		Sessions:       sessions.NewService(sessionRepository),
 		Bots:           botService,
+		MCPServers:     mcpLibrary,
 		Dictation:      dictation.NewService(paths.DictationModelsDirectory(), bus),
 		Conversations: conversations.NewService(
 			conversationSessions{repository: sessionRepository, running: orchestrator},

@@ -121,7 +121,7 @@ export function StartConversation(botID: string, prompt: string): $CancellablePr
 }
 
 /**
- * Update changes the name, agent and face of a bot. Another temperament
+ * Update changes the name, agent, face and settings of a bot. Another temperament
  * changes its section of soul.md, and nothing else in it.
  */
 export function Update(botID: string, draft: $models.Draft): $CancellablePromise<$models.Bot> {

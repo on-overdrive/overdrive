@@ -68,7 +68,7 @@ func (service *Service) Create(draft Draft) (Bot, error) {
 	}
 	identifier := domain.NewIdentifier()
 	bot := Bot{
-		ID: identifier, Name: draft.Name, ProviderIdentifier: draft.ProviderIdentifier, Avatar: draft.Avatar,
+		ID: identifier, Name: draft.Name, ProviderIdentifier: draft.ProviderIdentifier, Avatar: draft.Avatar, AgentSettings: draft.AgentSettings,
 		Folder: service.store.folderOf(identifier), CreatedAt: time.Now(),
 	}
 	if err := service.store.write(bot); err != nil {
@@ -80,7 +80,7 @@ func (service *Service) Create(draft Draft) (Bot, error) {
 	return service.attach(bot)
 }
 
-// Update changes the name, agent and face of a bot. Another temperament
+// Update changes the name, agent, face and settings of a bot. Another temperament
 // changes its section of soul.md, and nothing else in it.
 func (service *Service) Update(botID string, draft Draft) (Bot, error) {
 	draft, err := draft.normalized()
@@ -97,7 +97,7 @@ func (service *Service) Update(botID string, draft Draft) (Bot, error) {
 		return Bot{}, err
 	}
 	previousTemperament := bot.Avatar.Temperament
-	bot.Name, bot.ProviderIdentifier, bot.Avatar = draft.Name, draft.ProviderIdentifier, draft.Avatar
+	bot.Name, bot.ProviderIdentifier, bot.Avatar, bot.AgentSettings = draft.Name, draft.ProviderIdentifier, draft.Avatar, draft.AgentSettings
 	if err := service.store.write(bot); err != nil {
 		return Bot{}, err
 	}
@@ -417,6 +417,13 @@ func OfTask(service *Service, taskID string) (Bot, bool) {
 		}
 	}
 	return Bot{}, false
+}
+
+// SettingsOfProject returns the settings of the bot whose folder is the
+// project, if any: the orchestrator starts its agents with them.
+func SettingsOfProject(service *Service, projectID string) (AgentSettings, bool) {
+	bot, found := OfProject(service, projectID)
+	return bot.AgentSettings, found
 }
 
 // OfProject returns the bot whose folder is the project, if any.

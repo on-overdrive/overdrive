@@ -27,6 +27,7 @@ type configuration struct {
 	ProjectID          string     `yaml:"projectId"`
 	CreatedAt          time.Time  `yaml:"createdAt"`
 	Reactions          []Reaction `yaml:"reactions,omitempty"`
+	AgentSettings      `yaml:",inline"`
 }
 
 // store reads and writes the folders of the bots, one per bot, named after
@@ -89,7 +90,7 @@ func (store store) read(botID string) (Bot, error) {
 	}
 	return Bot{
 		ID: botID, Name: saved.Name, ProviderIdentifier: saved.ProviderIdentifier, Avatar: saved.Avatar,
-		Folder: folder, ProjectID: saved.ProjectID, CreatedAt: saved.CreatedAt,
+		Folder: folder, ProjectID: saved.ProjectID, CreatedAt: saved.CreatedAt, AgentSettings: saved.AgentSettings.normalized(),
 	}, nil
 }
 
@@ -100,7 +101,7 @@ func (store store) write(bot Bot) error {
 	}
 	saved, _ := store.readConfiguration(bot.ID)
 	saved.Name, saved.ProviderIdentifier, saved.Avatar = bot.Name, bot.ProviderIdentifier, bot.Avatar
-	saved.ProjectID, saved.CreatedAt = bot.ProjectID, bot.CreatedAt
+	saved.ProjectID, saved.CreatedAt, saved.AgentSettings = bot.ProjectID, bot.CreatedAt, bot.AgentSettings
 	return store.writeConfiguration(bot.ID, saved)
 }
 

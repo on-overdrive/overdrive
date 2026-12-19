@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 
@@ -126,7 +127,11 @@ func (provider *Provider) Descriptor() agents.Descriptor {
 		SupportsResume: true,
 		SupportsHooks:  true,
 		SupportsPrompt: true,
-		Source:         agents.SourceBuiltIn,
+		// --mcp-config declares stdio and HTTP servers, --disallowedTools
+		// leaves a tool out.
+		SupportsMCPServers:    true,
+		SupportsMCPToolFilter: true,
+		Source:                agents.SourceBuiltIn,
 	}
 }
 
@@ -192,6 +197,11 @@ func commonArguments(request agents.LaunchRequest) []string {
 	arguments := []string{}
 	if len(request.MCPServers) > 0 {
 		arguments = append(arguments, "--mcp-config", mcpConfiguration(request.MCPServers))
+	}
+	if tools := disallowedTools(request.MCPServers); tools != "" {
+		// One value, comma separated: the option is variadic and would swallow
+		// the arguments after it.
+		arguments = append(arguments, "--disallowedTools", tools)
 	}
 	if request.HookExecutable != "" {
 		arguments = append(arguments, "--settings", hookSettings(request.HookExecutable, request.MCPServers))
@@ -283,9 +293,23 @@ func hookSettings(hookExecutable string, mcpServers []agents.MCPServer) string {
 
 type mcpServerSetting struct {
 	Type    string            `json:"type"`
-	Command string            `json:"command"`
-	Args    []string          `json:"args"`
+	Command string            `json:"command,omitempty"`
+	Args    []string          `json:"args,omitempty"`
 	Env     map[string]string `json:"env,omitempty"`
+	URL     string            `json:"url,omitempty"`
+	Headers map[string]string `json:"headers,omitempty"`
+}
+
+// disallowedTools lists the tools the servers leave out, as Claude Code names
+// them: mcp__<server>__<tool>.
+func disallowedTools(servers []agents.MCPServer) string {
+	names := []string{}
+	for _, server := range servers {
+		for _, tool := range server.LeftOutTools {
+			names = append(names, "mcp__"+server.Name+"__"+tool)
+		}
+	}
+	return strings.Join(names, ",")
 }
 
 // mcpConfiguration declares the MCP servers in the format of --mcp-config,
@@ -293,7 +317,15 @@ type mcpServerSetting struct {
 func mcpConfiguration(servers []agents.MCPServer) string {
 	settings := map[string]mcpServerSetting{}
 	for _, server := range servers {
-		settings[server.Name] = mcpServerSetting{Type: "stdio", Command: server.Command, Args: server.Arguments, Env: server.Environment}
+		if server.Remote() {
+			settings[server.Name] = mcpServerSetting{Type: "http", URL: server.URL, Headers: server.Headers}
+			continue
+		}
+		arguments := server.Arguments
+		if arguments == nil {
+			arguments = []string{}
+		}
+		settings[server.Name] = mcpServerSetting{Type: "stdio", Command: server.Command, Args: arguments, Env: server.Environment}
 	}
 	encoded, _ := json.Marshal(map[string]any{"mcpServers": settings})
 	return string(encoded)

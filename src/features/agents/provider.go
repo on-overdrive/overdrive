@@ -58,8 +58,14 @@ type Descriptor struct {
 	SupportsResume bool   `json:"supportsResume"`
 	SupportsHooks  bool   `json:"supportsHooks"`
 	// SupportsPrompt tells whether a first instruction can be given at launch.
-	SupportsPrompt bool   `json:"supportsPrompt"`
-	Source         string `json:"source"`
+	SupportsPrompt bool `json:"supportsPrompt"`
+	// SupportsMCPServers tells whether the agent can be given MCP servers at
+	// launch, over stdio and HTTP.
+	SupportsMCPServers bool `json:"supportsMcpServers"`
+	// SupportsMCPToolFilter tells whether the agent can leave out some tools
+	// of an MCP server. Without it, it gets all the tools of the server or none.
+	SupportsMCPToolFilter bool   `json:"supportsMcpToolFilter"`
+	Source                string `json:"source"`
 }
 
 // LaunchRequest gives a provider what it needs to build a command.
@@ -90,13 +96,27 @@ type LaunchRequest struct {
 	AccountDirectory string
 }
 
-// MCPServer is an MCP server an agent starts and talks to over its standard
-// streams.
+// MCPServer is an MCP server the agent talks to: a command it starts and
+// talks to over its standard streams, or, with a URL, a server it reaches
+// over HTTP.
 type MCPServer struct {
 	Name        string
 	Command     string
 	Arguments   []string
 	Environment map[string]string
+	// URL is the endpoint of an HTTP server; empty for a command.
+	URL string
+	// Headers are sent to an HTTP server, such as its authorization.
+	Headers map[string]string
+	// LeftOutTools are the tools of the server the agent does not get, by
+	// name. An agent that cannot leave a tool out (see
+	// Descriptor.SupportsMCPToolFilter) gets the whole server.
+	LeftOutTools []string
+}
+
+// Remote reports whether the server is reached over HTTP.
+func (server MCPServer) Remote() bool {
+	return server.URL != ""
 }
 
 // GeneratedFile is a file a provider needs written before the agent starts,
