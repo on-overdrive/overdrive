@@ -317,6 +317,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		bus,
 	)
 	botExtras.bots = botService
+	bots.UseTranscripts(botService, botFirstPrompts{launcher: agentLauncher{registry: agentRegistry}})
 	// A bot working on its own, in the background, stays silent.
 	bus.Subscribe(domain.EventAgentStatusChanged, func(event eventbus.Event) {
 		if change, ok := event.Payload.(domain.AgentStatusChangedEvent); ok {

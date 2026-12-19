@@ -107,6 +107,13 @@ type Conversation struct {
 	EndedAt    *time.Time `json:"endedAt"`
 	// Running tells that the agent of the conversation runs.
 	Running bool `json:"running"`
+	// LastActivityAt is when the conversation last changed: its transcript
+	// was last written, else it ended, else it started.
+	LastActivityAt time.Time `json:"lastActivityAt"`
+	// Pinned conversations show first, in the order they were pinned.
+	Pinned bool `json:"pinned"`
+	// FolderID is the folder the conversation sits in; empty outside any.
+	FolderID string `json:"folderId"`
 }
 
 func (draft Draft) normalized() (Draft, error) {

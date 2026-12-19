@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -16,18 +17,19 @@ import (
 
 // Service creates the bots and opens conversations with them.
 type Service struct {
-	store      store
-	projects   Projects
-	workspaces Workspaces
-	sessions   Sessions
-	trust      FolderTrust
-	schedules  Schedules
-	settings   Settings
-	prompts    FirstPrompts
-	tokens     TokenCounter
-	publisher  eventbus.Publisher
-	mutex      sync.Mutex
-	background background
+	store       store
+	projects    Projects
+	workspaces  Workspaces
+	sessions    Sessions
+	trust       FolderTrust
+	schedules   Schedules
+	settings    Settings
+	prompts     FirstPrompts
+	tokens      TokenCounter
+	transcripts Transcripts
+	publisher   eventbus.Publisher
+	mutex       sync.Mutex
+	background  background
 }
 
 // NewService returns the bots service, keeping the bots in the directory.
@@ -219,6 +221,15 @@ func (service *Service) Conversations(botID string) ([]Conversation, error) {
 	titles := service.store.titles(botID)
 	service.mutex.Unlock()
 	hidden := service.hiddenJobs(botID)
+	existing := map[string]bool{}
+	for _, session := range sessions {
+		existing[session.TerminalID] = true
+	}
+	// A conversation gone from disk leaves nothing in the folders or the pins.
+	service.forgetConversations(botID, existing)
+	service.mutex.Lock()
+	arrangement := service.store.organization(botID)
+	service.mutex.Unlock()
 	for _, session := range sessions {
 		if hidden[session.TerminalID] || service.background.hidden(session.TerminalID) {
 			continue
@@ -234,6 +245,8 @@ func (service *Service) Conversations(botID string) ([]Conversation, error) {
 		conversations = append(conversations, Conversation{
 			Title: title, SessionID: session.ID, TerminalID: session.TerminalID, StartedAt: session.StartedAt,
 			EndedAt: session.EndedAt, Running: session.EndedAt == nil && service.workspaces.Running(session.TerminalID),
+			LastActivityAt: service.lastActivity(session), Pinned: slices.Contains(arrangement.Pinned, session.TerminalID),
+			FolderID: arrangement.folderOf(session.TerminalID),
 		})
 	}
 	return conversations, nil
@@ -283,6 +296,7 @@ func (service *Service) DeleteConversation(botID string, terminalID string) (int
 		}
 	}
 	service.setTitle(botID, terminalID, "")
+	service.forgetConversations(botID, map[string]bool{})
 	activity := Activity{Kind: ActivityConversation, Action: "conversation deleted"}
 	if removed > 0 {
 		activity.Detail = fmt.Sprintf("%d scheduled tasks removed", removed)
