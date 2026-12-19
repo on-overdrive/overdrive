@@ -4,7 +4,7 @@ import { Icon } from './icon';
 
 /**
  * A small mark telling the status of a task at a glance: a spinner while the
- * agent works, a check once it finished, a pulsing badge with a question mark
+ * agent works, a check once it finished, a badge with a question mark
  * when it asks something, else a colored dot.
  */
 @Component({
@@ -58,9 +58,10 @@ import { Icon } from './icon';
       font-weight: 700;
       -webkit-text-stroke: 0.6px currentColor;
     }
-    /* A question calls for the user: a filled badge with a halo that breathes. */
+    /* A question calls for the user: a filled badge in a ring. It
+       stays still: it can wait for hours, and an animated shadow is painted
+       again at every frame. */
     :host([data-status='waitingForInput']) {
-      position: relative;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -69,14 +70,7 @@ import { Icon } from './icon';
       margin: -2px;
       background: var(--color-status-waiting);
       color: var(--color-background);
-    }
-    :host([data-status='waitingForInput'])::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      border-radius: 50%;
-      box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-status-waiting) 55%, transparent);
-      animation: call 1.8s ease-out infinite;
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-status-waiting) 20%, transparent);
     }
     .question {
       font-family: var(--font-sans);
@@ -91,12 +85,6 @@ import { Icon } from './icon';
     :host([data-status='failed']) {
       background: var(--color-status-failed);
     }
-    @keyframes call {
-      70%,
-      100% {
-        box-shadow: 0 0 0 4px transparent;
-      }
-    }
     @keyframes spin {
       to {
         transform: rotate(360deg);
@@ -106,9 +94,6 @@ import { Icon } from './icon';
       :host([data-status='running']),
       :host([data-status='creating']) {
         animation-duration: 3s;
-      }
-      :host([data-status='waitingForInput'])::after {
-        animation: none;
       }
     }
   `,
