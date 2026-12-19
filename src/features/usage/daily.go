@@ -74,7 +74,7 @@ func (tracker *Tracker) RefreshTokenHistory() TokenHistory {
 		if history.BreakdownVersion < breakdownVersion {
 			since = time.Time{}
 		}
-		reading := readTranscripts(tracker.projectsDirectory, since)
+		reading := tracker.transcripts.readTranscripts(tracker.projectsDirectory, since)
 		history.Days = mergeDays(history.Days, daysOf(reading.answers))
 		read := breakdownOf(reading)
 		history.Projects = mergeShares(history.Projects, read.projects)

@@ -125,7 +125,7 @@ func TestCountTokensAddsEachAnswerOnce(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(project, "session.jsonl"), []byte(content), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	tokens := tokensSince(readAnswers(directory, since), since)
+	tokens := tokensSince((&transcriptLogs{}).readAnswers(directory, since), since)
 	if tokens.Output != 120 || tokens.Input != 20 || tokens.Total != 20+120+200+2000 {
 		t.Fatalf("tokens = %+v", tokens)
 	}

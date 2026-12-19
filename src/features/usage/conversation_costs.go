@@ -1,27 +1,15 @@
 package usage
 
 import (
-	"os"
 	"path/filepath"
 	"time"
 )
 
-// transcriptStamp tells whether a transcript changed since it was read.
-type transcriptStamp struct {
-	modifiedAt time.Time
-	size       int64
-}
-
-type transcriptCost struct {
-	stamp   transcriptStamp
-	answers []answer
-}
-
-// conversationCosts adds up what conversations cost, reading again only the
-// transcripts that changed. One goroutine uses it at a time.
+// conversationCosts adds up what conversations cost, reading only what
+// was added to their transcripts. One goroutine uses it at a time.
 type conversationCosts struct {
 	projectsDirectory string
-	known             map[string]transcriptCost
+	known             map[string]*transcriptLog
 }
 
 // since is what conversations cost since a moment, at the API prices, the
@@ -54,20 +42,17 @@ func (costs *conversationCosts) transcriptsOf(conversation string) []string {
 }
 
 func (costs *conversationCosts) answersOf(file string) []answer {
-	information, err := os.Stat(file)
-	if err != nil {
-		return nil
+	log, found := costs.known[file]
+	if !found {
+		log = newTranscriptLog(file)
+		if costs.known == nil {
+			costs.known = map[string]*transcriptLog{}
+		}
+		costs.known[file] = log
 	}
-	stamp := transcriptStamp{modifiedAt: information.ModTime(), size: information.Size()}
-	if known, found := costs.known[file]; found && known.stamp == stamp {
-		return known.answers
-	}
+	log.refresh()
 	reading := newTranscriptReading(time.Time{})
-	reading.read(file)
-	if costs.known == nil {
-		costs.known = map[string]transcriptCost{}
-	}
-	costs.known[file] = transcriptCost{stamp: stamp, answers: reading.answers}
+	reading.add(log)
 	return reading.answers
 }
 

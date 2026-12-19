@@ -22,7 +22,7 @@ func TestReadAnswersCountsTheSubagents(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(subagents, "agent-1.jsonl"), []byte(line("sub", at, "tool_use")+"\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	answers := readAnswers(directory, at.Add(-time.Hour))
+	answers := (&transcriptLogs{}).readAnswers(directory, at.Add(-time.Hour))
 	if len(answers) != 2 {
 		t.Fatalf("answers = %+v, want those of the agent and its subagent", answers)
 	}

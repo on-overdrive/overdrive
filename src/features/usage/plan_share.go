@@ -99,7 +99,7 @@ func (tracker *Tracker) calibrate() map[string]float64 {
 	rates := map[string]float64{}
 	since := now.Add(-learningSpan)
 	if tracker.projectsDirectory != "" && len(samples) > 1 {
-		answers := readAnswers(tracker.projectsDirectory, since)
+		answers := tracker.transcripts.readAnswers(tracker.projectsDirectory, since)
 		for _, window := range []string{WindowFiveHour, WindowSevenDay} {
 			rates[window] = dollarsPerPercent(samples, answers, window, since)
 		}
