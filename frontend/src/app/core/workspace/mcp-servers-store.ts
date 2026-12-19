@@ -22,7 +22,11 @@ export interface McpServer {
   transport: 'stdio' | 'http';
   command: string;
   arguments: string[];
+  /** Variables given to a local command. */
+  environment: Record<string, string>;
   url: string;
+  /** Headers sent to an HTTP server. */
+  headers: Record<string, string>;
   /** When off, no bot gets the server. */
   enabled: boolean;
   check?: McpCheck;
@@ -53,7 +57,9 @@ export class McpServersStore {
       transport: 'stdio',
       command: 'npx',
       arguments: ['-y', '@modelcontextprotocol/server-github'],
+      environment: {},
       url: '',
+      headers: {},
       enabled: true,
       check: { tools: FAKE_TOOLS, checkedAt: new Date().toISOString(), error: '' },
     },
@@ -63,7 +69,9 @@ export class McpServersStore {
       transport: 'http',
       command: '',
       arguments: [],
+      environment: {},
       url: 'https://docs.example.com/mcp',
+      headers: {},
       enabled: true,
     },
   ]);

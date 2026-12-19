@@ -62,6 +62,14 @@ export const MOOD_LABELS: Record<BotMood, string> = {
         </app-empty-state>
       }
     }
+    <button
+      type="button"
+      class="skills"
+      [class.selected]="selection.skillsOpen()"
+      (click)="selection.openSkills()"
+    >
+      <app-icon name="toolbox" [size]="14" />{{ 'Skills & tools' | t }}
+    </button>
   `,
   styles: `
     :host {
@@ -109,6 +117,28 @@ export const MOOD_LABELS: Record<BotMood, string> = {
       font-size: var(--text-xs);
       text-overflow: ellipsis;
       white-space: nowrap;
+    }
+    .skills {
+      display: flex;
+      align-items: center;
+      gap: var(--space-4);
+      width: 100%;
+      margin-top: auto;
+      padding: var(--space-3) var(--space-4);
+      border: none;
+      border-radius: var(--radius-md);
+      background: none;
+      color: var(--color-text-muted);
+      text-align: left;
+      cursor: pointer;
+    }
+    .skills:hover {
+      background: var(--color-hover);
+      color: var(--color-text-strong);
+    }
+    .skills.selected {
+      background: var(--color-selection);
+      color: var(--color-text-strong);
     }
     app-empty-state .button {
       display: inline-flex;

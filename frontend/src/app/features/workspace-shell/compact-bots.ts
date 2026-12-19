@@ -5,12 +5,13 @@ import { SelectionStore } from '@core/workspace/selection-store';
 import { MOOD_LABELS } from '@features/bots/bot-list';
 import { BotAvatar } from '@shared/bot-avatar';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
+import { Icon } from '@shared/icon';
 import { StatusDot } from '@shared/status-dot';
 
 /** The bots in the compact sidebar, each as its face. */
 @Component({
   selector: 'app-compact-bots',
-  imports: [TranslatePipe, BotAvatar, StatusDot],
+  imports: [TranslatePipe, BotAvatar, Icon, StatusDot],
   template: `
     <nav class="column" [attr.aria-label]="'Bots' | t">
       @for (bot of store.bots(); track bot.id) {
@@ -38,6 +39,16 @@ import { StatusDot } from '@shared/status-dot';
           }
         </button>
       }
+      <button
+        type="button"
+        class="tile"
+        [class.selected]="selection.skillsOpen()"
+        [title]="'Skills & tools' | t"
+        [attr.aria-label]="'Skills & tools' | t"
+        (click)="selection.openSkills()"
+      >
+        <app-icon name="toolbox" [size]="18" />
+      </button>
     </nav>
   `,
   styleUrl: './compact-column.css',
