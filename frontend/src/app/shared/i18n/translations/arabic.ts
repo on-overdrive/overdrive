@@ -1970,14 +1970,4 @@ export const ARABIC: Record<string, string> = {
   'Creation date': 'تاريخ الإنشاء',
   'New folder': 'مجلد جديد',
   'No conversation matches': 'لا توجد محادثة مطابقة',
-  'Change the model': 'تغيير النموذج',
-  'Model of {agent}': 'نموذج {agent}',
-  'The agent restarts on it at once and resumes its conversation; in the middle of its work, it goes on with it. The next message reads the whole conversation again, without the prompt cache.':
-    'يُعاد تشغيل الوكيل عليه فورًا ويستأنف محادثته؛ وإن كان في منتصف عمله، يواصله. تعيد الرسالة التالية قراءة المحادثة كاملة، دون ذاكرة التخزين المؤقت للموجّه.',
-  'The agent takes it when it starts again, resuming its conversation.':
-    'سيأخذه الوكيل عند بدء تشغيله مجددًا، مستأنفًا محادثته.',
-  'Restart on this model': 'إعادة التشغيل على هذا النموذج',
-  'The agent goes on with {model}': 'يواصل الوكيل باستخدام {model}',
-  'The agent goes on with the model of the settings': 'يواصل الوكيل بنموذج الإعدادات',
-  'This agent has no conversation yet': 'لا توجد محادثة لهذا الوكيل بعد',
 };

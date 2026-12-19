@@ -34,7 +34,6 @@ var definitions = []definition{
 	{"task", "create", (*commands).createTask},
 	{"task", "start", (*commands).startTask},
 	{"task", "resume", (*commands).resumeTask},
-	{"task", "model", (*commands).changeModel},
 	{"task", "stop", (*commands).stopTask},
 	{"task", "agents", (*commands).listTaskAgents},
 	{"task", "read", (*commands).readTaskAgent},

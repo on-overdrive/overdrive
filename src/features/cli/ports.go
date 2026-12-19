@@ -64,18 +64,10 @@ type AgentStart struct {
 	ProviderIdentifier string
 	Prompt             string
 	Resume             bool
-	// Model and Effort are those the agent runs with; empty for those of its
-	// conversation, or of the settings for a new one.
+	// Model and Effort are those a new agent runs with; empty for those of
+	// the settings. A resumed agent keeps those of its conversation.
 	Model  string
 	Effort string
-}
-
-// ModelChange is the model a running or stopped agent goes on with.
-type ModelChange struct {
-	TaskID     string
-	TerminalID string
-	Model      string
-	Effort     string
 }
 
 // Tasks drives the tasks and their worktrees.
@@ -83,9 +75,6 @@ type Tasks interface {
 	List() ([]domain.Task, error)
 	Create(request NewTask) (domain.Task, error)
 	StartAgent(request AgentStart) error
-	// ChangeModel has the conversation of an agent go on with another model;
-	// a running agent restarts on it at once.
-	ChangeModel(change ModelChange) error
 	// AgentRunning reports whether the first agent of the task runs.
 	AgentRunning(taskID string) bool
 	Stop(taskID string) error

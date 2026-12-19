@@ -241,21 +241,6 @@ export class LayoutPane {
     }
   }
 
-  /** Offers another model to the latest session of this pane. */
-  protected async changeModel(): Promise<void> {
-    try {
-      const sessions = (await SessionsService.List(this.task().id)) ?? [];
-      const session = sessions.find((candidate) => candidate.terminalId === this.paneId());
-      if (session) {
-        this.selection.sessionForModel.set(session);
-      } else {
-        this.toasts.show(this.i18n.t('This agent has no conversation yet'));
-      }
-    } catch (error) {
-      this.toasts.showFailure(error);
-    }
-  }
-
   protected openRunMenu(event: MouseEvent): void {
     event.preventDefault();
     const task = this.task();

@@ -293,8 +293,6 @@ func (operation *commands) startTask(current *call) (any, error) {
 
 func (operation *commands) resumeTask(current *call) (any, error) {
 	prompt := current.flags.String("prompt", "", "")
-	model := current.flags.String("model", "", "")
-	effort := current.flags.String("effort", "", "")
 	if err := current.parse(1); err != nil {
 		return nil, err
 	}
@@ -302,7 +300,7 @@ func (operation *commands) resumeTask(current *call) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	request := AgentStart{TaskID: task.ID, Prompt: current.text(*prompt), Resume: true, Model: *model, Effort: *effort}
+	request := AgentStart{TaskID: task.ID, Prompt: current.text(*prompt), Resume: true}
 	if request.Prompt != "" {
 		if operation.ports.Tasks.AgentRunning(task.ID) {
 			return nil, failures.New(failures.KindConflict, "the agent of this task is already running: write to it with `task send`")
@@ -312,33 +310,6 @@ func (operation *commands) resumeTask(current *call) (any, error) {
 		}
 	}
 	return done{OK: true}, operation.ports.Tasks.StartAgent(request)
-}
-
-// changeModel has the agent of a task go on with another model: a running
-// agent restarts on it at once, resuming its conversation.
-func (operation *commands) changeModel(current *call) (any, error) {
-	model := current.flags.String("model", "", "")
-	effort := current.flags.String("effort", "", "")
-	terminal := current.flags.String("terminal", "", "")
-	if err := current.parse(1); err != nil {
-		return nil, err
-	}
-	if strings.TrimSpace(*model) == "" && strings.TrimSpace(*effort) == "" {
-		return nil, usage("task model: give --model or --effort")
-	}
-	task, err := operation.findTask(current, current.positional(0))
-	if err != nil {
-		return nil, err
-	}
-	change := ModelChange{TaskID: task.ID, Model: *model, Effort: *effort}
-	if *terminal != "" {
-		agent, err := operation.agentOf(current, task, *terminal, "")
-		if err != nil {
-			return nil, err
-		}
-		change.TerminalID = agent.TerminalID
-	}
-	return done{OK: true}, operation.ports.Tasks.ChangeModel(change)
 }
 
 func (operation *commands) stopTask(current *call) (any, error) {

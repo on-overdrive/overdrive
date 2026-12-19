@@ -62,11 +62,6 @@
     <app-transfer-dialog />
   }
 }
-@if (selection.sessionForModel()) {
-  @defer {
-    <app-model-change-dialog />
-  }
-}
 @if (selection.projectIdForBranch()) {
   @defer {
     <app-open-branch-dialog />

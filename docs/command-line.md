@@ -119,20 +119,15 @@ tasks:
 "$OVERDRIVE_CLI" task send "Fix the login" --message "Keep the old route too"
 "$OVERDRIVE_CLI" task interrupt "Fix the login"
 "$OVERDRIVE_CLI" task resume "Fix the login" --prompt "Now write the tests"
-"$OVERDRIVE_CLI" task model "Fix the login" --model sonnet --effort medium
 "$OVERDRIVE_CLI" worktree status "Fix the login"
 ```
-
-`task model` has the conversation of an agent go on with another model: a
-running agent restarts on it at once and resumes its conversation, going on
-with its work when it was working; a stopped one takes it when it starts
-again. `task create`, `task start` and `task resume` take `--model` and
-`--effort` too, and so does the `task_create` tool of the agents.
 
 `task agents` lists the running agents of every task with their status, and
 `task read` the latest messages of one. `task wait` returns when an agent ends
 its turn, asks you for something or stops. `worktree status` tells what
-deleting a worktree would lose.
+deleting a worktree would lose. `task create` and `task start` take `--model`
+and `--effort` for a new agent, and so does the `task_create` tool of the
+agents; a resumed agent goes on with the model of its conversation.
 
 `task send` types the message into the agent, which learns who sent it and that
 it is not you. Overdrive refuses when a permission or a question may be open
