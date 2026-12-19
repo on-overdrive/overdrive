@@ -73,6 +73,11 @@ type Bot struct {
 	// HasImage tells that the bot has an image of its own, drawn in place of
 	// its face, which stays saved underneath. Image returns it.
 	HasImage bool `json:"hasImage"`
+	// Pinned bots show first. Order is the place of the bot among the bots
+	// of the same kind, the list being sorted already: pinned bots first, each
+	// kind by order.
+	Pinned bool `json:"pinned"`
+	Order  int  `json:"order"`
 	AgentSettings
 	// Folder holds soul.md, the memory and the instructions of the bot.
 	Folder string `json:"folder"`

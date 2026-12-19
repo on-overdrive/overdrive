@@ -67,7 +67,16 @@ func (service *Service) Create(draft Draft) (Bot, error) {
 		return Bot{}, err
 	}
 	identifier := domain.NewIdentifier()
-	bot := Bot{
+	// A new bot goes at the end of the bots that are not pinned.
+	others, err := service.store.list()
+	if err != nil {
+		return Bot{}, err
+	}
+	order := 1
+	for _, other := range others {
+		order = max(order, other.Order+1)
+	}
+	bot := Bot{Order: order,
 		ID: identifier, Name: draft.Name, ProviderIdentifier: draft.ProviderIdentifier, Avatar: draft.Avatar, AgentSettings: draft.AgentSettings,
 		Folder: service.store.folderOf(identifier), CreatedAt: time.Now(),
 	}

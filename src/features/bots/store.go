@@ -33,6 +33,8 @@ type configuration struct {
 	// SoulOwned tells that the user removed the marks of the temperament from
 	// soul.md: Overdrive no longer writes in it.
 	SoulOwned bool `yaml:"soulOwned,omitempty"`
+	Pinned    bool `yaml:"pinned,omitempty"`
+	Order     int  `yaml:"order,omitempty"`
 }
 
 // store reads and writes the folders of the bots, one per bot, named after
@@ -63,7 +65,19 @@ func (store store) list() ([]Bot, error) {
 			bots = append(bots, bot)
 		}
 	}
-	sort.Slice(bots, func(first, second int) bool { return bots[first].CreatedAt.Before(bots[second].CreatedAt) })
+	// Pinned bots first, then the order the user set; bots saved before there
+	// was one go by their creation.
+	sort.SliceStable(bots, func(first, second int) bool {
+		a, b := bots[first], bots[second]
+		switch {
+		case a.Pinned != b.Pinned:
+			return a.Pinned
+		case a.Order != b.Order:
+			return a.Order < b.Order
+		default:
+			return a.CreatedAt.Before(b.CreatedAt)
+		}
+	})
 	return bots, nil
 }
 
@@ -96,7 +110,7 @@ func (store store) read(botID string) (Bot, error) {
 	return Bot{
 		ID: botID, Name: saved.Name, ProviderIdentifier: saved.ProviderIdentifier, Avatar: saved.Avatar,
 		Folder: folder, ProjectID: saved.ProjectID, CreatedAt: saved.CreatedAt, AgentSettings: saved.AgentSettings.normalized(),
-		HasImage: imageFile(folder) != "",
+		HasImage: imageFile(folder) != "", Pinned: saved.Pinned, Order: saved.Order,
 	}, nil
 }
 
@@ -108,6 +122,7 @@ func (store store) write(bot Bot) error {
 	saved, _ := store.readConfiguration(bot.ID)
 	saved.Name, saved.ProviderIdentifier, saved.Avatar = bot.Name, bot.ProviderIdentifier, bot.Avatar
 	saved.ProjectID, saved.CreatedAt, saved.AgentSettings = bot.ProjectID, bot.CreatedAt, bot.AgentSettings
+	saved.Pinned, saved.Order = bot.Pinned, bot.Order
 	return store.writeConfiguration(bot.ID, saved)
 }
 
