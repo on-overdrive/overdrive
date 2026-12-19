@@ -705,6 +705,11 @@ export const SPANISH: Record<string, string> = {
   'overdrive {version}': 'overdrive {version}',
   '{version} is available': '{version} está disponible',
   'Looks for a new version every few hours': 'Busca una nueva versión cada pocas horas',
+  'Update channel': 'Canal de actualización',
+  'Dev offers the next version early, less tested. Back on Stable, you keep your version until a newer stable one is out.':
+    'Dev ofrece la próxima versión antes, menos probada. Al volver a Estable, conservas tu versión hasta que salga una estable más reciente.',
+  Stable: 'Estable',
+  Dev: 'Dev',
   'Wait before offering a release': 'Esperar antes de ofrecer una versión',
   'A release gets time to prove itself before it is offered':
     'Una versión tiene tiempo de demostrar su valía antes de ofrecerse',

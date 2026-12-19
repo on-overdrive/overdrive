@@ -20,6 +20,27 @@ export interface ChangelogVersion {
 }
 
 /**
+ * Channel is the kind of releases the application updates to.
+ */
+export enum Channel {
+    /**
+     * The Go zero value for the underlying type of the enum.
+     */
+    $zero = "",
+
+    /**
+     * ChannelStable offers the releases published from the main branch.
+     */
+    ChannelStable = "stable",
+
+    /**
+     * ChannelDevelopment also offers the prereleases published from the
+     * develop branch, tagged such as v1.2.3-dev.
+     */
+    ChannelDevelopment = "dev",
+};
+
+/**
  * Release describes the update offered to the user.
  */
 export interface Release {

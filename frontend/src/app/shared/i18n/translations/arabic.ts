@@ -690,6 +690,11 @@ export const ARABIC: Record<string, string> = {
   'overdrive {version}': 'overdrive {version}',
   '{version} is available': '{version} متاح',
   'Looks for a new version every few hours': 'يبحث عن إصدار جديد كل بضع ساعات',
+  'Update channel': 'قناة التحديث',
+  'Dev offers the next version early, less tested. Back on Stable, you keep your version until a newer stable one is out.':
+    'تعرض قناة التطوير الإصدار القادم مبكرًا، وهو أقل اختبارًا. عند العودة إلى المستقرة، تحتفظ بإصدارك حتى يصدر إصدار مستقر أحدث.',
+  Stable: 'مستقرة',
+  Dev: 'تطوير',
   'Wait before offering a release': 'الانتظار قبل عرض إصدار',
   'A release gets time to prove itself before it is offered':
     'يُمنح الإصدار وقتًا لإثبات جدارته قبل عرضه',

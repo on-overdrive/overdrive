@@ -1,4 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
+import { Channel } from '@backend/features/updates';
 import { UpdateStore } from '@core/updates/update-store';
 import { SegmentedControl, type SegmentOption } from '@shared/segmented-control';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
@@ -12,7 +13,13 @@ const MINIMUM_AGES: SegmentOption<string>[] = [
   { value: '7', label: '1 week' },
 ];
 
-/** The version running, the check for a newer one, and when it is offered. */
+/** Where releases come from: the main branch, or the develop branch too. */
+const CHANNELS: SegmentOption<Channel>[] = [
+  { value: Channel.ChannelStable, label: 'Stable' },
+  { value: Channel.ChannelDevelopment, label: 'Dev' },
+];
+
+/** The version running, its channel, the check for a newer one, and when it is offered. */
 @Component({
   selector: 'app-update-settings-card',
   imports: [TranslatePipe, SegmentedControl],
@@ -56,6 +63,20 @@ const MINIMUM_AGES: SegmentOption<string>[] = [
         </label>
         <div class="row">
           <span class="row-text">
+            <span class="row-label">{{ 'Update channel' | t }}</span>
+            <span class="row-hint">{{
+              'Dev offers the next version early, less tested. Back on Stable, you keep your version until a newer stable one is out.'
+                | t
+            }}</span>
+          </span>
+          <app-segmented-control
+            [options]="channels"
+            [value]="updates.channel()"
+            (valueChange)="updates.setChannel($event)"
+          />
+        </div>
+        <div class="row">
+          <span class="row-text">
             <span class="row-label">{{ 'Wait before offering a release' | t }}</span>
             <span class="row-hint">{{
               'A release gets time to prove itself before it is offered' | t
@@ -80,6 +101,7 @@ const MINIMUM_AGES: SegmentOption<string>[] = [
 export class UpdateSettingsCard {
   protected readonly updates = inject(UpdateStore);
   protected readonly minimumAges = MINIMUM_AGES;
+  protected readonly channels = CHANNELS;
   protected readonly version = computed(() => formatVersion(this.updates.currentVersion()));
   protected readonly minimumAge = computed(() => String(this.updates.minimumReleaseAge()));
   protected readonly available = computed(() => this.updates.phase() === 'available');

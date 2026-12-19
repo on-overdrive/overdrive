@@ -1,6 +1,11 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Browser, Events } from '@wailsio/runtime';
-import { Service as UpdatesService, type Release, type Status } from '@backend/features/updates';
+import {
+  Channel,
+  Service as UpdatesService,
+  type Release,
+  type Status,
+} from '@backend/features/updates';
 import { ToastStore } from '@core/notifications/toast-store';
 import { inDesktopHost } from '@core/runtime/desktop-host';
 import { readFailure } from '@core/runtime/failure';
@@ -70,6 +75,8 @@ export class UpdateStore {
   readonly automaticChecks = signal(true);
   /** Days a release must have been published before it is offered. */
   readonly minimumReleaseAge = signal(0);
+  /** The kind of releases offered: stable only, or development versions too. */
+  readonly channel = signal<Channel>(Channel.ChannelStable);
   /** The restart waits until nothing would be cut. */
   readonly restartWhenIdle = signal(false);
   /** The running sessions keep running through the restart. */
@@ -111,6 +118,9 @@ export class UpdateStore {
     void UpdatesService.MinimumReleaseAge()
       .then((days) => this.minimumReleaseAge.set(days))
       .catch(() => undefined);
+    void UpdatesService.Channel()
+      .then((channel) => this.channel.set(channel))
+      .catch(() => undefined);
     setTimeout(() => void this.checkQuietly(), STARTUP_CHECK_DELAY_MILLISECONDS);
     setInterval(() => void this.checkQuietly(), CHECK_INTERVAL_MILLISECONDS);
   }
@@ -134,6 +144,23 @@ export class UpdateStore {
       this.minimumReleaseAge.set(previous);
       this.toasts.showFailure(error);
     }
+  }
+
+  /** Changes the channel and looks at once for what it offers. */
+  async setChannel(channel: Channel): Promise<void> {
+    const previous = this.channel();
+    if (channel === previous) {
+      return;
+    }
+    this.channel.set(channel);
+    try {
+      await UpdatesService.SetChannel(channel);
+    } catch (error) {
+      this.channel.set(previous);
+      this.toasts.showFailure(error);
+      return;
+    }
+    await this.checkChannel(channel);
   }
 
   /** Opens the dialog and looks for an update, unless one is under way. */
@@ -206,6 +233,36 @@ export class UpdateStore {
     const phase = this.phase();
     if (phase === 'checking' || phase === 'up-to-date' || phase === 'check-failed') {
       this.phase.set('idle');
+    }
+  }
+
+  /**
+   * Replaces the update on offer, which came from the previous channel, with
+   * that of the new one. An installation under way carries on.
+   */
+  private async checkChannel(channel: Channel): Promise<void> {
+    if (INSTALLING_PHASES.has(this.phase())) {
+      return;
+    }
+    this.release.set(null);
+    this.error.set(null);
+    this.phase.set('checking');
+    try {
+      const status = await UpdatesService.Check();
+      // The channel may have changed again meanwhile: its own check decides.
+      if (this.channel() !== channel) {
+        return;
+      }
+      this.apply(status);
+      // Periodic checks only run while idle.
+      if (this.phase() === 'up-to-date') {
+        this.phase.set('idle');
+      }
+    } catch (error) {
+      if (this.channel() === channel) {
+        this.phase.set('idle');
+        this.toasts.showFailure(error);
+      }
     }
   }
 

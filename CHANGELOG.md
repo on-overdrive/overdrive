@@ -16,6 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   account can be removed but the last. A conversation goes on with the account
   it began with, and the Transfer button hands it over to another account.
   Without a second account, nothing changes.
+- Settings → General chooses the update channel: Stable, as until now, or Dev,
+  which also offers the development versions published ahead of the next one.
 - A setting hides the tool calls in the chat, which then shows what the agents
   say and what they do now. Turning it on warns first that the commands they
   run and the files they change no longer show.

@@ -64,6 +64,10 @@ export const SETTINGS_INDEX: Partial<Record<SettingsSection, IndexedSetting[]>> 
     { label: 'Updates' },
     { label: 'Check for updates automatically', hint: 'Looks for a new version every few hours' },
     {
+      label: 'Update channel',
+      hint: 'Dev offers the next version early, less tested. Back on Stable, you keep your version until a newer stable one is out.',
+    },
+    {
       label: 'Wait before offering a release',
       hint: 'A release gets time to prove itself before it is offered',
     },

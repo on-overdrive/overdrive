@@ -23,6 +23,14 @@ export function AutomaticChecks(): $CancellablePromise<boolean> {
 }
 
 /**
+ * Channel returns the channel updates come from, stable until the user
+ * chooses otherwise.
+ */
+export function Channel(): $CancellablePromise<$models.Channel> {
+    return $Call.ByID(2116292465);
+}
+
+/**
  * Check asks GitHub for a newer release and returns it with its changes. It
  * installs nothing: Install does, once the user has confirmed. While an update
  * is being installed, it reports that update instead of checking again.
@@ -82,6 +90,14 @@ export function SessionsSurviveRestart(): $CancellablePromise<boolean> {
  */
 export function SetAutomaticChecks(enabled: boolean): $CancellablePromise<void> {
     return $Call.ByID(1011162192, enabled);
+}
+
+/**
+ * SetChannel sets the channel updates come from. The next check reads it; a
+ * newer version already running stays until the channel catches up with it.
+ */
+export function SetChannel(channel: $models.Channel): $CancellablePromise<void> {
+    return $Call.ByID(1155188569, channel);
 }
 
 /**

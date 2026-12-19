@@ -680,6 +680,11 @@ export const CHINESE: Record<string, string> = {
   'overdrive {version}': 'overdrive {version}',
   '{version} is available': '{version} 可用',
   'Looks for a new version every few hours': '每隔几小时检查一次新版本',
+  'Update channel': '更新渠道',
+  'Dev offers the next version early, less tested. Back on Stable, you keep your version until a newer stable one is out.':
+    '开发版会提前提供下一个版本，但测试较少。切回稳定版后，会保留当前版本，直到有更新的稳定版发布。',
+  Stable: '稳定版',
+  Dev: '开发版',
   'Wait before offering a release': '提供版本前等待',
   'A release gets time to prove itself before it is offered': '新版本先经过一段时间的检验再提供',
   'Right away': '立即',

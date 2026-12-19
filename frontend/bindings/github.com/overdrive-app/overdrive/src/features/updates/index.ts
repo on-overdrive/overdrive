@@ -6,6 +6,10 @@ export {
     Service
 };
 
+export {
+    Channel
+} from "./models.js";
+
 export type {
     ChangelogSection,
     ChangelogVersion,

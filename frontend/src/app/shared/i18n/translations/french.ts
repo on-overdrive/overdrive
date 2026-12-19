@@ -786,6 +786,11 @@ export const FRENCH: Record<string, string> = {
   '{version} is available': '{version} est disponible',
   'Looks for a new version every few hours':
     'Recherche une nouvelle version toutes les quelques heures',
+  'Update channel': 'Canal de mise à jour',
+  'Dev offers the next version early, less tested. Back on Stable, you keep your version until a newer stable one is out.':
+    'Dev propose la prochaine version en avance, moins testée. De retour sur Stable, vous gardez votre version jusqu’à la sortie d’une version stable plus récente.',
+  Stable: 'Stable',
+  Dev: 'Dev',
   'Wait before offering a release': 'Attendre avant de proposer une version',
   'A release gets time to prove itself before it is offered':
     'Une version a le temps de faire ses preuves avant d’être proposée',
