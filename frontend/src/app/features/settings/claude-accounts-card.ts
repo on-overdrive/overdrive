@@ -32,12 +32,23 @@ import { SelectMenu, type SelectMenuOption } from '@shared/select-menu';
                   [value]="account.name"
                   (change)="rename(account, $any($event.target))"
                 />
-                @if (store.configured() && account.default) {
-                  <span
-                    class="badge"
-                    [title]="'The account of the projects which chose none' | t"
-                    >{{ 'Default' | t }}</span
-                  >
+                @if (store.configured()) {
+                  @if (account.default) {
+                    <span
+                      class="badge"
+                      [title]="'The account of the projects which chose none' | t"
+                      >{{ 'Default' | t }}</span
+                    >
+                  } @else {
+                    <button
+                      type="button"
+                      class="button small ghost make-default"
+                      [title]="'The account of the projects which chose none' | t"
+                      (click)="makeDefault(account)"
+                    >
+                      {{ 'Make default' | t }}
+                    </button>
+                  }
                 }
               </span>
               <span class="row-hint" [title]="account.directory">{{
@@ -59,7 +70,7 @@ import { SelectMenu, type SelectMenuOption } from '@shared/select-menu';
               }
               <button
                 type="button"
-                class="button small"
+                class="button small sign-in"
                 [disabled]="signingIn() === account.identifier"
                 (click)="signIn(account)"
               >
@@ -68,16 +79,6 @@ import { SelectMenu, type SelectMenuOption } from '@shared/select-menu';
                 }}
               </button>
               @if (store.configured()) {
-                @if (!account.default) {
-                  <button
-                    type="button"
-                    class="button small"
-                    [title]="'The account of the projects which chose none' | t"
-                    (click)="makeDefault(account)"
-                  >
-                    {{ 'Make default' | t }}
-                  </button>
-                }
                 <app-icon-button
                   icon="trash"
                   label="Remove"
@@ -159,6 +160,10 @@ import { SelectMenu, type SelectMenuOption } from '@shared/select-menu';
     .actions app-select-menu {
       width: 150px;
     }
+    /* Signed in or not, the controls of the accounts line up. */
+    .sign-in {
+      min-width: 7.5rem;
+    }
     .name-line {
       display: flex;
       align-items: center;
@@ -168,6 +173,13 @@ import { SelectMenu, type SelectMenuOption } from '@shared/select-menu';
     .name-line .name {
       flex: 1 1 auto;
       min-width: 0;
+    }
+    .make-default {
+      flex: none;
+      color: var(--color-text-subtle);
+    }
+    .make-default:hover {
+      color: var(--color-accent);
     }
     .badge {
       flex: none;
