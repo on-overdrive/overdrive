@@ -30,6 +30,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A setting hides the tool calls in the chat, which then shows what the agents
   say and what they do now. Turning it on warns first that the commands they
   run and the files they change no longer show.
+- Plugins do more, each with its permission. They can declare settings, which
+  you change in Settings → Plugins, show a page in the center of the window,
+  opened from the title bar, and read a Jira issue with its parent. On Windows,
+  they can also sign you in to a web application in a window of Overdrive and
+  send requests there as you, without seeing its cookies. See
+  [Plugins](docs/plugins.md).
 
 ### Changed
 
@@ -38,7 +44,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Settings → Agents lists the built-in agents with their version and their
   update; a click opens the settings of one agent, such as its mode, its model
   and, for Claude Code, its Claude accounts. The search opens the agent of the
-  setting it finds.
+  setting it finds. The custom agents have a card of their own below.
 - The messages Overdrive sends a bot on an event or a schedule show as a line
   from Overdrive, not as yours.
 - A bot no longer reacts to Overdrive opening again within an hour, such as
