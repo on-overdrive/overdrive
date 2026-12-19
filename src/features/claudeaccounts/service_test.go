@@ -3,6 +3,8 @@ package claudeaccounts
 import (
 	"os"
 	"path/filepath"
+	"runtime"
+	"strings"
 	"testing"
 )
 
@@ -84,5 +86,42 @@ func TestAccountsAreRenamedAndRemoved(t *testing.T) {
 	again, _ := service.Add("Work")
 	if again.Directory != filepath.Join(service.home, ".claude-work-2") {
 		t.Fatalf("directory = %q", again.Directory)
+	}
+}
+
+func TestEachAccountSignsInFromItsBrowser(t *testing.T) {
+	service := newTestService(t)
+	work, _ := service.Add("Work")
+	if err := service.SetBrowser(work.Identifier, "Google Chrome"); err != nil {
+		t.Fatal(err)
+	}
+	if err := service.SetBrowser("", "Safari"); err != nil {
+		t.Fatal(err)
+	}
+	accounts, _ := service.List()
+	if accounts[0].Browser != "Safari" || accounts[1].Browser != "Google Chrome" {
+		t.Fatalf("accounts = %+v", accounts)
+	}
+}
+
+func TestTheSignInOpensItsLinksInTheBrowserChosen(t *testing.T) {
+	if runtime.GOOS != "darwin" && runtime.GOOS != "linux" {
+		t.Skip("the browser cannot be chosen here")
+	}
+	environment, err := browserEnvironment("Google Chrome")
+	if err != nil {
+		t.Fatal(err)
+	}
+	folder := strings.SplitN(environment["PATH"], string(os.PathListSeparator), 2)[0]
+	name := "open"
+	if runtime.GOOS == "linux" {
+		name = "xdg-open"
+	}
+	script, err := os.ReadFile(filepath.Join(folder, name))
+	if err != nil || !strings.Contains(string(script), "'Google Chrome'") {
+		t.Fatalf("script = %q, %v", script, err)
+	}
+	if environment, _ := browserEnvironment(""); environment != nil {
+		t.Fatalf("the default browser changed the environment: %v", environment)
 	}
 }

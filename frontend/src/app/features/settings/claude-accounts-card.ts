@@ -34,6 +34,18 @@ import { SelectMenu, type SelectMenuOption } from '@shared/select-menu';
                 statusOf(account) | t: { email: store.statuses()[account.identifier]?.email ?? '' }
               }}</span>
             </span>
+            @if (browserOptions().length > 1) {
+              <app-select-menu
+                [label]="'Browser of the sign-in of {name}' | t: { name: account.name }"
+                [attr.title]="
+                  'The browser the sign-in opens in, such as the one signed in to this Claude account'
+                    | t
+                "
+                [options]="browserOptions()"
+                [value]="account.browser"
+                (valueChange)="chooseBrowser(account, $event)"
+              />
+            }
             <button
               type="button"
               class="button small"
@@ -129,8 +141,21 @@ export class ClaudeAccountsCard {
     this.store.accounts().map((account) => ({ value: account.identifier, label: account.name })),
   );
 
+  /** The default browser, then those installed; nothing to choose without any. */
+  protected readonly browserOptions = computed<SelectMenuOption<string>[]>(() => {
+    const browsers = this.store.browsers();
+    if (browsers.length === 0) {
+      return [];
+    }
+    return [
+      { value: '', label: this.i18n.t('Default browser') },
+      ...browsers.map((browser) => ({ value: browser, label: browser })),
+    ];
+  });
+
   constructor() {
     void this.store.refresh().then(() => this.store.readStatuses());
+    void this.store.readBrowsers();
     // Once the sign-in ends, the account tells where it stands.
     effect(() => {
       if (this.signingIn() === undefined || !this.signInTerminal) {
@@ -219,6 +244,14 @@ export class ClaudeAccountsCard {
         return this.signInTerminal;
       },
     );
+  }
+
+  protected async chooseBrowser(account: Account, browser: string): Promise<void> {
+    try {
+      await this.store.setBrowser(account.identifier, browser);
+    } catch (error) {
+      this.toasts.showFailure(error);
+    }
   }
 
   protected async choose(projectId: string, account: string): Promise<void> {

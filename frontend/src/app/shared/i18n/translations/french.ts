@@ -2010,4 +2010,8 @@ export const FRENCH: Record<string, string> = {
     'Ses projets reviennent au compte par défaut. Son dossier reste, avec sa connexion et ses conversations : {folder}',
   'Sign in to Claude ({name})': 'Connexion à Claude ({name})',
   'Claude account': 'Compte Claude',
+  'Browser of the sign-in of {name}': 'Navigateur de connexion de {name}',
+  'The browser the sign-in opens in, such as the one signed in to this Claude account':
+    'Le navigateur dans lequel s’ouvre la connexion, par exemple celui connecté à ce compte Claude',
+  'Default browser': 'Navigateur par défaut',
 };

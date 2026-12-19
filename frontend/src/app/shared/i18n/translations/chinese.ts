@@ -1815,4 +1815,8 @@ export const CHINESE: Record<string, string> = {
     '其项目将回到默认账号。其文件夹会保留，包括登录信息和对话：{folder}',
   'Sign in to Claude ({name})': '登录 Claude（{name}）',
   'Claude account': 'Claude 账号',
+  'Browser of the sign-in of {name}': '{name} 登录所用的浏览器',
+  'The browser the sign-in opens in, such as the one signed in to this Claude account':
+    '登录时打开的浏览器，例如已登录此 Claude 账号的浏览器',
+  'Default browser': '默认浏览器',
 };

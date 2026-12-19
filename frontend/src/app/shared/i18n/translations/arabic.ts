@@ -1852,4 +1852,8 @@ export const ARABIC: Record<string, string> = {
     'تعود مشاريعه إلى الحساب الافتراضي. يبقى مجلده مع تسجيل دخوله ومحادثاته: {folder}',
   'Sign in to Claude ({name})': 'تسجيل الدخول إلى Claude ({name})',
   'Claude account': 'حساب Claude',
+  'Browser of the sign-in of {name}': 'متصفح تسجيل دخول {name}',
+  'The browser the sign-in opens in, such as the one signed in to this Claude account':
+    'المتصفح الذي يُفتح فيه تسجيل الدخول، مثل المتصفح المسجّل فيه حساب Claude هذا',
+  'Default browser': 'المتصفح الافتراضي',
 };

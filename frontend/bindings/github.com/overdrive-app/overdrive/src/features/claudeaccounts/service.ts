@@ -23,6 +23,15 @@ export function Add(name: string): $CancellablePromise<$models.Account> {
 }
 
 /**
+ * Browsers lists the browsers installed on this computer that a sign-in can
+ * open in. Empty where Overdrive cannot choose the browser of Claude Code,
+ * as on Windows: the default one opens.
+ */
+export function Browsers(): $CancellablePromise<string[] | null> {
+    return $Call.ByID(2418316529);
+}
+
+/**
  * Configured reports whether the user added an account besides the default
  * one: only then is there a choice to show.
  */
@@ -73,6 +82,14 @@ export function Remove(identifier: string): $CancellablePromise<void> {
  */
 export function Rename(identifier: string, name: string): $CancellablePromise<void> {
     return $Call.ByID(3529996754, identifier, name);
+}
+
+/**
+ * SetBrowser chooses the browser an account signs in from; empty for the
+ * default browser.
+ */
+export function SetBrowser(identifier: string, browser: string): $CancellablePromise<void> {
+    return $Call.ByID(4212485320, identifier, browser);
 }
 
 /**

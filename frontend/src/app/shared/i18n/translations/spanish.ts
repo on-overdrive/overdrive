@@ -1885,4 +1885,8 @@ export const SPANISH: Record<string, string> = {
     'Sus proyectos vuelven a la cuenta predeterminada. Su carpeta se queda, con su inicio de sesión y sus conversaciones: {folder}',
   'Sign in to Claude ({name})': 'Iniciar sesión en Claude ({name})',
   'Claude account': 'Cuenta de Claude',
+  'Browser of the sign-in of {name}': 'Navegador del inicio de sesión de {name}',
+  'The browser the sign-in opens in, such as the one signed in to this Claude account':
+    'El navegador en el que se abre el inicio de sesión, por ejemplo el que tiene iniciada esta cuenta de Claude',
+  'Default browser': 'Navegador predeterminado',
 };

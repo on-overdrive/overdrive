@@ -27,6 +27,9 @@ const (
 	accountsSettingKey = "claude.accounts"
 	// defaultNameSettingKey stores the name the user gave the default account.
 	defaultNameSettingKey = "claude.accounts.defaultName"
+	// defaultBrowserSettingKey stores the browser the default account signs
+	// in from.
+	defaultBrowserSettingKey = "claude.accounts.defaultBrowser"
 	// defaultName names the default account until the user renames it.
 	defaultName = "Default"
 	// configurationVariable points Claude Code to the folder of an account.
@@ -53,6 +56,9 @@ type Account struct {
 	Name       string `json:"name"`
 	// Directory is the configuration folder of Claude Code for the account.
 	Directory string `json:"directory"`
+	// Browser is the browser the account signs in from, such as the one
+	// signed in to its Claude account; empty for the default browser.
+	Browser string `json:"browser"`
 }
 
 // Status is where an account stands with Claude Code.
@@ -170,6 +176,27 @@ func (service *Service) Rename(identifier string, name string) error {
 	return service.save(added)
 }
 
+// SetBrowser chooses the browser an account signs in from; empty for the
+// default browser.
+func (service *Service) SetBrowser(identifier string, browser string) error {
+	browser = strings.TrimSpace(browser)
+	service.mutex.Lock()
+	defer service.mutex.Unlock()
+	if identifier == "" {
+		return service.settings.Set(defaultBrowserSettingKey, browser)
+	}
+	added, err := service.added()
+	if err != nil {
+		return err
+	}
+	position := slices.IndexFunc(added, func(account Account) bool { return account.Identifier == identifier })
+	if position < 0 {
+		return failures.New(failures.KindNotFound, "this account no longer exists")
+	}
+	added[position].Browser = browser
+	return service.save(added)
+}
+
 // Remove forgets an account. Its folder stays, with its sign-in and its
 // conversations; the projects that used it go back to the default account.
 func (service *Service) Remove(identifier string) error {
@@ -263,7 +290,13 @@ func (service *Service) Login(identifier string, terminalID string) error {
 	if terminals == nil {
 		return failures.New(failures.KindConflict, "sign-ins cannot run yet")
 	}
-	environment := map[string]string{}
+	environment, err := browserEnvironment(accounts[position].Browser)
+	if err != nil {
+		return err
+	}
+	if environment == nil {
+		environment = map[string]string{}
+	}
 	if directory := service.Directory(identifier); directory != "" {
 		environment[configurationVariable] = directory
 	}
@@ -285,7 +318,8 @@ func (service *Service) defaultAccount() Account {
 	if err != nil || !found || strings.TrimSpace(name) == "" {
 		name = defaultName
 	}
-	return Account{Name: name, Directory: service.defaultDirectory}
+	browser, _, _ := service.settings.Get(defaultBrowserSettingKey)
+	return Account{Name: name, Directory: service.defaultDirectory, Browser: browser}
 }
 
 func (service *Service) added() ([]Account, error) {

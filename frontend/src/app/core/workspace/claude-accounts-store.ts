@@ -15,6 +15,8 @@ export class ClaudeAccountsStore {
   readonly accounts = signal<Account[]>([]);
   /** Where each account stands with Claude Code, by identifier, once read. */
   readonly statuses = signal<Record<string, Status>>({});
+  /** The browsers a sign-in can open in; empty where it cannot be chosen. */
+  readonly browsers = signal<string[]>([]);
   /** Whether the user added an account: only then is there a choice to show. */
   readonly configured = computed(() => this.accounts().length > 1);
 
@@ -26,6 +28,18 @@ export class ClaudeAccountsStore {
     if (inDesktopHost()) {
       this.accounts.set((await ClaudeAccountsService.List()) ?? []);
     }
+  }
+
+  async readBrowsers(): Promise<void> {
+    if (inDesktopHost()) {
+      this.browsers.set((await ClaudeAccountsService.Browsers()) ?? []);
+    }
+  }
+
+  /** Chooses the browser an account signs in from; empty for the default browser. */
+  async setBrowser(identifier: string, browser: string): Promise<void> {
+    await ClaudeAccountsService.SetBrowser(identifier, browser);
+    await this.refresh();
   }
 
   /** Asks Claude Code whether each account is signed in. */

@@ -14,6 +14,12 @@ export interface Account {
      * Directory is the configuration folder of Claude Code for the account.
      */
     "directory": string;
+
+    /**
+     * Browser is the browser the account signs in from, such as the one
+     * signed in to its Claude account; empty for the default browser.
+     */
+    "browser": string;
 }
 
 /**
