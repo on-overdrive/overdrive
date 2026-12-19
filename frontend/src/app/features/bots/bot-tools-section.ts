@@ -20,7 +20,12 @@ import { BotSettingsDraft } from './bot-settings-draft';
   selector: 'app-bot-tools-section',
   imports: [TranslatePipe, Icon, BotServerRow, BotOverdriveTools],
   template: `
-    @if (!canLeaveOut()) {
+    @if (!takesServers()) {
+      <p class="limit" role="note">
+        <app-icon name="warning" [size]="14" />
+        {{ '{agent} takes no MCP server of the library.' | t: { agent: agentName() } }}
+      </p>
+    } @else if (!canLeaveOut()) {
       <p class="limit" role="note">
         <app-icon name="warning" [size]="14" />
         {{
@@ -37,6 +42,7 @@ import { BotSettingsDraft } from './bot-settings-draft';
           [given]="given(server.id)"
           [leftOut]="leftOut(server.id)"
           [canLeaveOut]="canLeaveOut()"
+          [available]="takesServers()"
           (givenChange)="give(server.id, $event)"
           (toolChange)="switchTool(server.id, $event)"
         />
@@ -110,6 +116,11 @@ export class BotToolsSection {
   private readonly agents = inject(AgentsStore);
   private readonly selection = inject(SelectionStore);
 
+  protected readonly takesServers = computed(
+    () =>
+      this.agents.providers().find((agent) => agent.identifier === this.draft.agent())
+        ?.supportsMcpServers ?? false,
+  );
   protected readonly canLeaveOut = computed(
     () =>
       this.agents.providers().find((agent) => agent.identifier === this.draft.agent())

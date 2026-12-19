@@ -39,7 +39,7 @@ export interface ToolSwitch {
         class="switch"
         [attr.aria-label]="'Give {name} to this bot' | t: { name: server().name }"
         [checked]="given() && server().enabled"
-        [disabled]="!server().enabled"
+        [disabled]="!server().enabled || !available()"
         (change)="givenChange.emit($any($event.target).checked)"
       />
     </div>
@@ -155,6 +155,8 @@ export class BotServerRow {
   readonly leftOut = input<string[]>([]);
   /** Whether the agent of the bot can take a server without some of its tools. */
   readonly canLeaveOut = input(true);
+  /** Whether the agent of the bot takes the servers of the library at all. */
+  readonly available = input(true);
   readonly givenChange = output<boolean>();
   readonly toolChange = output<ToolSwitch>();
 
