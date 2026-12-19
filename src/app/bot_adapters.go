@@ -11,6 +11,7 @@ import (
 	"github.com/overdrive-app/overdrive/src/features/bots"
 	"github.com/overdrive-app/overdrive/src/features/cli"
 	"github.com/overdrive-app/overdrive/src/features/conversations"
+	"github.com/overdrive-app/overdrive/src/features/mcpservers"
 	"github.com/overdrive-app/overdrive/src/features/projects"
 	"github.com/overdrive-app/overdrive/src/features/schedules"
 	"github.com/overdrive-app/overdrive/src/features/tasks"
@@ -268,4 +269,38 @@ func commandLine(arguments []string, standardInput string) string {
 		}
 	}
 	return strings.Join(words, " ")
+}
+
+// botAgentExtras gives the agents of a bot the model, the profile and the MCP
+// servers of its settings.
+type botAgentExtras struct {
+	bots    *bots.Service
+	servers *mcpservers.Service
+}
+
+func (adapter *botAgentExtras) ExtrasOf(projectID string) (tasks.AgentExtras, bool) {
+	if adapter.bots == nil {
+		return tasks.AgentExtras{}, false
+	}
+	settings, found := bots.SettingsOfProject(adapter.bots, projectID)
+	if !found {
+		return tasks.AgentExtras{}, false
+	}
+	extras := tasks.AgentExtras{
+		Choice:                settings.Choice,
+		ContextProfile:        settings.ProfileIdentifier,
+		LeftOutOverdriveTools: settings.LeftOutOverdriveTools,
+	}
+	for _, selection := range settings.Servers {
+		// A server since removed or turned off is not given.
+		server, enabled := adapter.servers.Find(selection.ServerID)
+		if !enabled {
+			continue
+		}
+		extras.MCPServers = append(extras.MCPServers, tasks.MCPServerSpecification{
+			Name: server.Name, Command: server.Command, Arguments: server.Arguments, Environment: server.Environment,
+			URL: server.URL, Headers: server.Headers, LeftOutTools: selection.LeftOutTools,
+		})
+	}
+	return extras, true
 }

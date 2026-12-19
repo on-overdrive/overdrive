@@ -300,7 +300,7 @@ func (service *Service) start(botID string, sessionID string, prompt string) (st
 	}
 	err = service.workspaces.StartAgent(AgentStart{
 		TaskID: bot.TaskID, TerminalID: terminalID, ProviderIdentifier: bot.ProviderIdentifier,
-		Prompt: prompt, SessionID: sessionID, Settings: bot.AgentSettings,
+		Prompt: prompt, SessionID: sessionID,
 	})
 	return terminalID, err
 }
@@ -417,6 +417,13 @@ func OfTask(service *Service, taskID string) (Bot, bool) {
 		}
 	}
 	return Bot{}, false
+}
+
+// SettingsOfProject returns the settings of the bot whose folder is the
+// project, if any: the orchestrator starts its agents with them.
+func SettingsOfProject(service *Service, projectID string) (AgentSettings, bool) {
+	bot, found := OfProject(service, projectID)
+	return bot.AgentSettings, found
 }
 
 // OfProject returns the bot whose folder is the project, if any.

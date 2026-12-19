@@ -146,11 +146,20 @@ func (launcher agentLauncher) accountDirectoryOf(account string) string {
 	return launcher.accountDirectory(account)
 }
 
+// mcpServersOf is the MCP server of Overdrive, unless the user turned it off,
+// then the servers the task asks for, such as those of a bot.
 func (launcher agentLauncher) mcpServersOf(specification tasks.AgentSpecification) []agents.MCPServer {
-	if launcher.mcpServers == nil || specification.LeaveOutOverdriveTools {
+	servers := []agents.MCPServer{}
+	if launcher.mcpServers != nil && !specification.LeaveOutOverdriveTools {
+		servers = launcher.mcpServers(specification.TaskID, specification.LeftOutOverdriveTools)
+	}
+	for _, server := range specification.MCPServers {
+		servers = append(servers, agents.MCPServer(server))
+	}
+	if len(servers) == 0 {
 		return nil
 	}
-	return launcher.mcpServers(specification.TaskID, specification.LeftOutOverdriveTools)
+	return servers
 }
 
 func (launcher agentLauncher) Launch(providerIdentifier string, specification tasks.AgentSpecification) (tasks.AgentCommand, error) {

@@ -435,7 +435,7 @@ func TestConversationsAreTitledFromHowTheyStarted(t *testing.T) {
 }
 
 func TestTheSettingsOfABotAreSavedAndGivenToItsAgent(t *testing.T) {
-	service, _, workspaces, _ := newTestService(t)
+	service, _, _, _ := newTestService(t)
 	bot, err := service.Create(Draft{Name: "Atlas", ProviderIdentifier: "claude-code"})
 	if err != nil {
 		t.Fatal(err)
@@ -476,26 +476,23 @@ func TestTheSettingsOfABotAreSavedAndGivenToItsAgent(t *testing.T) {
 	if !reflect.DeepEqual(listed[0].AgentSettings, expected) {
 		t.Fatalf("saved settings = %+v", listed[0].AgentSettings)
 	}
-	if _, err := service.StartConversation(bot.ID, "hello"); err != nil {
-		t.Fatal(err)
+	if settings, found := SettingsOfProject(service, updated.ProjectID); !found || !reflect.DeepEqual(settings, expected) {
+		t.Fatalf("the settings the agent starts with = %+v, %v", settings, found)
 	}
-	if started := workspaces.started[0]; !reflect.DeepEqual(started.Settings, expected) {
-		t.Fatalf("the agent started with %+v", started.Settings)
+	if _, found := SettingsOfProject(service, "another-project"); found {
+		t.Fatal("a project that is no bot has settings")
 	}
 }
 
 func TestABotSavedBeforeItsSettingsExistedStartsAsItAlwaysDid(t *testing.T) {
-	service, _, workspaces, _ := newTestService(t)
+	service, _, _, _ := newTestService(t)
 	bot, _ := service.Create(Draft{Name: "Atlas", ProviderIdentifier: "claude-code"})
 	old := "name: Atlas\nagent: claude-code\nprojectId: " + bot.ProjectID + "\ncreatedAt: 2026-01-01T00:00:00Z\n"
 	if err := os.WriteFile(filepath.Join(bot.Folder, configurationFileName), []byte(old), fileMode); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := service.StartConversation(bot.ID, "hello"); err != nil {
-		t.Fatal(err)
-	}
-	started := workspaces.started[0].Settings
-	if started.Choice != (domain.ModelChoice{}) || started.ProfileIdentifier != "" || len(started.Servers) != 0 || len(started.LeftOutOverdriveTools) != 0 {
+	started, found := SettingsOfProject(service, bot.ProjectID)
+	if !found || started.Choice != (domain.ModelChoice{}) || started.ProfileIdentifier != "" || len(started.Servers) != 0 || len(started.LeftOutOverdriveTools) != 0 || started.Servers == nil {
 		t.Fatalf("settings = %+v", started)
 	}
 }
