@@ -6,6 +6,7 @@ import (
 	"maps"
 	"os"
 	"path/filepath"
+	"slices"
 	"time"
 
 	"github.com/overdrive-app/overdrive/src/domain"
@@ -136,11 +137,20 @@ func (orchestrator *Orchestrator) StartAgent(request AgentStartRequest) error {
 		return err
 	}
 
-	contextFile, err := orchestrator.writeContext(task, project)
+	extras := orchestrator.extrasOf(project.ID)
+	contextFile, err := orchestrator.writeContext(task, project, extras.ContextProfile)
 	if err != nil {
 		return err
 	}
 	work, choice := orchestrator.workOf(request, terminalID, providerIdentifier)
+	if request.Work == domain.AgentWorkUser && extras.found && request.Choice == (domain.ModelChoice{}) {
+		// An agent of a bot, resumed with the application or from its folder,
+		// runs as the bot is set up now.
+		work, choice = domain.AgentWorkBot, extras.Choice
+	}
+	if request.Work == domain.AgentWorkBot && request.Choice == (domain.ModelChoice{}) {
+		choice = extras.Choice
+	}
 	hookEnvironment := orchestrator.dependencies.Hooks.Environment(task.ID, terminalID)
 	savings := orchestrator.TokenSavings()
 	specification := AgentSpecification{
@@ -152,7 +162,8 @@ func (orchestrator *Orchestrator) StartAgent(request AgentStartRequest) error {
 		Prompt:                 request.Prompt,
 		AutoCompactPercentage:  savings.AutoCompactPercentage,
 		LeaveOutOverdriveTools: savings.LeaveOutOverdriveTools,
-		LeftOutOverdriveTools:  savings.LeftOutOverdriveTools,
+		LeftOutOverdriveTools:  append(slices.Clone(savings.LeftOutOverdriveTools), extras.LeftOutOverdriveTools...),
+		MCPServers:             extras.MCPServers,
 		Work:                   work,
 		Choice:                 choice,
 		Account:                project.ClaudeAccount,
@@ -328,15 +339,34 @@ func (orchestrator *Orchestrator) sessionToResume(taskID string, terminalID stri
 	return session, nil
 }
 
-func (orchestrator *Orchestrator) writeContext(task domain.Task, project domain.Project) (string, error) {
+// startExtras are the extras of a project, and whether it asks for any.
+type startExtras struct {
+	AgentExtras
+	found bool
+}
+
+func (orchestrator *Orchestrator) extrasOf(projectID string) startExtras {
+	if orchestrator.dependencies.Extras == nil {
+		return startExtras{}
+	}
+	extras, found := orchestrator.dependencies.Extras.ExtrasOf(projectID)
+	return startExtras{AgentExtras: extras, found: found}
+}
+
+// writeContext writes the context of a task, with the profile given or else
+// the profile of the task.
+func (orchestrator *Orchestrator) writeContext(task domain.Task, project domain.Project, profileIdentifier string) (string, error) {
 	contexts := orchestrator.dependencies.Contexts
 	taskContext, err := contexts.TaskContext(task.ID)
 	if err != nil {
 		return "", err
 	}
 	var profile *domain.ContextProfile
-	if task.ContextProfileIdentifier != "" {
-		profile, _ = contexts.Profile(task.ContextProfileIdentifier)
+	if profileIdentifier == "" {
+		profileIdentifier = task.ContextProfileIdentifier
+	}
+	if profileIdentifier != "" {
+		profile, _ = contexts.Profile(profileIdentifier)
 	}
 	return contexts.WriteContext(task.WorktreePath, ContextRendering{
 		TaskTitle:      task.Title,

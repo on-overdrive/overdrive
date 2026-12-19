@@ -181,6 +181,8 @@ type AgentSpecification struct {
 	LeaveOutOverdriveTools bool
 	// LeftOutOverdriveTools are the MCP tools of Overdrive the server hides.
 	LeftOutOverdriveTools []string
+	// MCPServers are MCP servers to give the agent besides that of Overdrive.
+	MCPServers []MCPServerSpecification
 	// Work is what starts the agent, which can choose its model.
 	Work domain.AgentWork
 	// Choice is the model chosen for this agent, over the one of its work.
@@ -188,6 +190,40 @@ type AgentSpecification struct {
 	// Account is the Claude account the agent runs with; empty for the
 	// default one. Other agents than Claude Code ignore it.
 	Account string
+}
+
+// MCPServerSpecification is an MCP server to give an agent besides that of
+// Overdrive: a command, or with a URL a server reached over HTTP.
+type MCPServerSpecification struct {
+	Name        string
+	Command     string
+	Arguments   []string
+	Environment map[string]string
+	URL         string
+	Headers     map[string]string
+	// LeftOutTools are the tools of the server the agent does not get.
+	LeftOutTools []string
+}
+
+// AgentExtras are what a project asks of the agents started in it, besides
+// the choices of the user: those of a bot.
+type AgentExtras struct {
+	// Choice is the model and the effort; empty keeps those of the options.
+	Choice domain.ModelChoice
+	// ContextProfile is the profile of the context instead of that of the
+	// task; empty keeps it.
+	ContextProfile string
+	MCPServers     []MCPServerSpecification
+	// LeftOutOverdriveTools are tools of the MCP server of Overdrive to leave
+	// out, besides those turned off in Token savings.
+	LeftOutOverdriveTools []string
+}
+
+// AgentExtrasSource tells what a project asks of its agents.
+type AgentExtrasSource interface {
+	// ExtrasOf returns the extras of the agents of a project, false for a
+	// project that asks for none.
+	ExtrasOf(projectID string) (AgentExtras, bool)
 }
 
 // AccountResolver tells the Claude account a new session runs with.

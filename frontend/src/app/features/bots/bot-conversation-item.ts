@@ -1,15 +1,18 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { TaskStatus } from '@backend/domain';
 import type { Bot, Conversation } from '@backend/features/bots';
+import { ContextMenuStore } from '@core/dialogs/context-menu-store';
 import { moodOfStatus } from '@core/workspace/bots-store';
 import { Autofocus } from '@shared/autofocus';
-import { BotAvatar } from '@shared/bot-avatar';
+import { BotPortrait } from './bot-portrait';
+import { Icon } from '@shared/icon';
 import { IconButton } from '@shared/icon-button';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { timeSince } from '@shared/time-since';
 import { MOOD_LABELS } from './bot-list';
 import { dayLabelOf } from './conversation-days';
+import { ConversationOrganizerStore } from './conversation-organizer-store';
 
 /**
  * A conversation with a bot in its list: the face the bot makes in it, its
@@ -17,19 +20,18 @@ import { dayLabelOf } from './conversation-days';
  */
 @Component({
   selector: 'app-bot-conversation-item',
-  imports: [Autofocus, BotAvatar, IconButton, TranslatePipe],
+  imports: [Autofocus, BotPortrait, Icon, IconButton, TranslatePipe],
   host: {
+    draggable: 'true',
+    '(dragstart)': 'dragStarted($event)',
+    '(dragend)': 'organizer.dragging.set(undefined)',
+    '(contextmenu)': 'openMenu($event)',
     '[class.selected]': 'selected()',
     '[class.ended]': '!conversation().running',
+    '[class.dragged]': 'organizer.dragging() === conversation().terminalId',
   },
   template: `
-    <app-bot-avatar
-      [avatar]="bot().avatar"
-      [name]="bot().name"
-      [mood]="mood()"
-      [size]="30"
-      aria-hidden="true"
-    />
+    <app-bot-portrait [bot]="bot()" [mood]="mood()" [size]="30" aria-hidden="true" />
     @if (renaming()) {
       <input
         class="rename"
@@ -48,9 +50,15 @@ import { dayLabelOf } from './conversation-days';
         (click)="picked.emit()"
         (dblclick)="renaming.set(true)"
       >
-        <span class="title" [title]="conversation().title">{{
-          conversation().title || ('New conversation' | t)
-        }}</span>
+        <span class="title" [title]="conversation().title">
+          @if (pinned()) {
+            <app-icon class="pinned" name="pin" [size]="11" />
+          }
+          {{ conversation().title || ('New conversation' | t) }}</span
+        >
+        @if (excerpt()) {
+          <span class="excerpt">{{ excerpt() }}</span>
+        }
         <span class="details">
           @if (state(); as label) {
             <span class="state" [class]="mood()">{{ label | t }}</span> ·
@@ -59,6 +67,12 @@ import { dayLabelOf } from './conversation-days';
         </span>
       </button>
       <span class="actions">
+        <app-icon-button
+          [icon]="pinned() ? 'unpin' : 'pin'"
+          [label]="pinned() ? 'Unpin the conversation' : 'Pin the conversation'"
+          [size]="12"
+          (pressed)="pinToggled.emit()"
+        />
         <app-icon-button
           icon="edit"
           label="Rename the conversation"
@@ -90,7 +104,7 @@ import { dayLabelOf } from './conversation-days';
       background: color-mix(in srgb, var(--bot-color) 24%, transparent);
       box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bot-color) 60%, transparent);
     }
-    :host(.ended:not(.selected, :hover)) app-bot-avatar {
+    :host(.ended:not(.selected, :hover)) app-bot-portrait {
       opacity: 0.6;
     }
     .pick {
@@ -130,6 +144,20 @@ import { dayLabelOf } from './conversation-days';
     }
     :host(.selected) .title {
       font-weight: 600;
+    }
+    .pinned {
+      margin-inline-end: var(--space-2);
+      color: var(--color-accent);
+    }
+    .excerpt {
+      overflow: hidden;
+      color: var(--color-text-muted);
+      font-size: var(--text-xs);
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    :host(.dragged) {
+      opacity: 0.4;
     }
     .details {
       color: var(--color-text-subtle);
@@ -190,8 +218,20 @@ export class BotConversationItem {
   readonly picked = output<void>();
   readonly renamed = output<string>();
   readonly removed = output<void>();
+  readonly pinned = input(false);
+  /** The text around the match of a search. */
+  readonly excerpt = input('');
+  /** The folders to move the conversation into, and the one it is in. */
+  readonly folders = input<{ id: string; name: string }[]>([]);
+  readonly folderId = input<string | undefined>(undefined);
+  readonly pinToggled = output<void>();
+  /** The folder to move to; none takes the conversation out of its folder. */
+  readonly movedTo = output<string | undefined>();
+  readonly newFolderAsked = output<void>();
 
   private readonly i18n = inject(I18nStore);
+  protected readonly organizer = inject(ConversationOrganizerStore);
+  private readonly contextMenu = inject(ContextMenuStore);
   protected readonly renaming = signal(false);
 
   /** A conversation that ended sleeps; one at its prompt is awake. */
@@ -219,6 +259,53 @@ export class BotConversationItem {
       ? new Date(startedAt).toLocaleTimeString(language, { hour: 'numeric', minute: '2-digit' })
       : timeSince(startedAt, language);
   });
+
+  protected dragStarted(event: DragEvent): void {
+    this.organizer.dragging.set(this.conversation().terminalId);
+    event.dataTransfer?.setData('text/plain', this.conversation().terminalId);
+  }
+
+  /** The menu does what a drag does, and more, for the keyboard and the pointer alike. */
+  protected openMenu(event: MouseEvent): void {
+    const t = (text: string, values?: Record<string, string>) => this.i18n.t(text, values);
+    this.contextMenu.openAt(event, [
+      {
+        label: t(this.pinned() ? 'Unpin the conversation' : 'Pin the conversation'),
+        icon: this.pinned() ? 'unpin' : 'pin',
+        run: () => this.pinToggled.emit(),
+      },
+      {},
+      ...this.folders()
+        .filter((folder) => folder.id !== this.folderId())
+        .map((folder) => ({
+          label: t('Move to {name}', { name: folder.name }),
+          icon: 'folder' as const,
+          run: () => this.movedTo.emit(folder.id),
+        })),
+      {
+        label: t('Move to a new folder…'),
+        icon: 'folderPlus',
+        run: () => this.newFolderAsked.emit(),
+      },
+      ...(this.folderId()
+        ? [
+            {
+              label: t('Take out of the folder'),
+              icon: 'discard' as const,
+              run: () => this.movedTo.emit(undefined),
+            },
+          ]
+        : []),
+      {},
+      { label: t('Rename the conversation'), icon: 'edit', run: () => this.renaming.set(true) },
+      {
+        label: t('Delete the conversation'),
+        icon: 'trash',
+        tone: 'danger',
+        run: () => this.removed.emit(),
+      },
+    ]);
+  }
 
   /** Leaving the field saves the name; Escape closed it before. */
   protected rename(title: string): void {

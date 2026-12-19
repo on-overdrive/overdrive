@@ -11,8 +11,11 @@ export type {
     Avatar,
     Bot,
     Conversation,
+    ConversationMatch,
     Draft,
+    Folder,
     Reaction,
+    ServerSelection,
     Tokens,
     Usage
 } from "./models.js";

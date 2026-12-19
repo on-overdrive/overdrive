@@ -7,7 +7,7 @@ import { ProjectsStore } from '@core/workspace/projects-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { WorkspaceActions } from '@features/projects/workspace-actions';
 import { taskStatusLabel } from '@features/tasks/task-status-label';
-import { BotAvatar } from '@shared/bot-avatar';
+import { BotPortrait } from '@features/bots/bot-portrait';
 import { ProjectAvatar } from '@shared/project-avatar';
 import { StatusDot } from '@shared/status-dot';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
@@ -15,7 +15,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
 /** The tasks waiting for the user, above the status bar. */
 @Component({
   selector: 'app-attention-panel',
-  imports: [TranslatePipe, ProjectAvatar, StatusDot, BotAvatar],
+  imports: [TranslatePipe, ProjectAvatar, StatusDot, BotPortrait],
   host: { '(document:keydown.escape)': 'closed.emit()' },
   template: `
     <div class="backdrop" (click)="closed.emit()"></div>
@@ -26,12 +26,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
           @if (bots.botOfTask(task.id); as bot) {
             <li>
               <button type="button" (click)="openBot(bot.id)">
-                <app-bot-avatar
-                  [avatar]="bot.avatar"
-                  [name]="bot.name"
-                  [mood]="bots.moodOf(bot)"
-                  [size]="22"
-                />
+                <app-bot-portrait [bot]="bot" [mood]="bots.moodOf(bot)" [size]="22" />
                 <span class="text">
                   <span class="title">{{ bot.name }}</span>
                   <span class="details"

@@ -11,6 +11,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Bots can be pinned, under a Pinned label, and reordered by drag and drop in
+  the list and in the compact sidebar, or with Move up and Move down in their
+  menu.
+- The conversations of a bot can be searched, with an excerpt of the messages
+  that match, sorted by latest activity, creation date or title, pinned, and
+  put in folders that can be renamed, folded, reordered and deleted.
+- Bots can be put in the order you like and pinned to show first. Conversations
+  of a bot can be pinned and sorted into folders, which never delete them, and
+  searched by title and by what was said, with an excerpt of each match.
+- The settings of a bot are a screen with sections: Identity, Agent & model
+  (agent, model, effort, context profile), Skills & tools (the MCP servers of
+  the library with a switch per tool, and the tools of Overdrive), Triggers
+  and Activity. A new bot still asks only its name, face and agent first.
+- Skills & tools, reached from the bots list: the MCP servers of the library
+  (a local command or an HTTP address, or imported from Claude Code), each with
+  its connection, its tools, a test, and a switch for every bot. Where an agent
+  cannot leave a tool out, the screens say so.
+- A bot can have an image of its own, PNG, JPEG, WebP or GIF up to 2 MB, in
+  place of its drawn face, which comes back when the image is removed.
+- The soul.md of a bot can be written from the interface. While the marks of
+  its temperament stay, another temperament rewrites only that section.
+- A library of MCP servers, local commands or HTTP servers with their
+  headers, that can be turned off, tested to list their tools, and imported
+  from those already declared in Claude Code and its accounts.
+- A bot has its own model and effort, context profile, MCP servers of the
+  library, with the tools it leaves out of each, and Overdrive tools it leaves
+  out. Claude Code, Codex and OpenCode take HTTP servers and leave tools out;
+  other agents get no library server.
 - An agent can be turned off in its settings: it stays installed and its
   conversations still resume, but new tasks, new agents, transfers, reviews,
   bots and schedules no longer offer it, nor does Overdrive announce its
@@ -41,6 +69,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The soul.md of a bot is edited in the bot settings, with Save and Cancel, beside Open in…; its temperament still rewrites its part while the marks stay.
+- The drop-down lists open over their button when there is no room under it, and stay inside the window.
+
+- The bots have a rounder, glossier face: a jelly body with a highlight, a darker rim
+  and a soft shadow on the ground, and they blink now and then. Every part,
+  colour and motion saved in a bot draws as before.
 - With a single agent installed and turned on, New agent starts it at once,
   and the new task and transfer dialogs no longer ask which agent to use.
 - Settings → Agents lists the built-in agents with their version and their

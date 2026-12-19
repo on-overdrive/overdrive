@@ -17,9 +17,14 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
     <div class="header">
       <span class="section-title">{{ 'Personality' | t }}</span>
       @if (botId()) {
-        <button type="button" class="button small" (click)="chooseEditor($event)">
-          {{ 'Open in…' | t }}
-        </button>
+        <span class="actions">
+          @if (!editing()) {
+            <button type="button" class="button small" (click)="edit()">{{ 'Edit' | t }}</button>
+          }
+          <button type="button" class="button small" (click)="chooseEditor($event)">
+            {{ 'Open in…' | t }}
+          </button>
+        </span>
       }
     </div>
     @if (botId()) {
@@ -29,7 +34,36 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
             | t
         }}
       </p>
-      <pre class="soul" tabindex="0">{{ soul() }}</pre>
+      @if (editing()) {
+        <textarea
+          class="text-area source"
+          spellcheck="false"
+          [attr.aria-label]="'soul.md' | t"
+          [value]="draft()"
+          (input)="draft.set($any($event.target).value)"
+        ></textarea>
+        <p class="field-hint">
+          {{
+            'Its temperament still rewrites the part between its marks, as long as the marks stay in the file. Remove them to write all of it yourself.'
+              | t
+          }}
+        </p>
+        <div class="footer">
+          <button type="button" class="button" [disabled]="saving()" (click)="editing.set(false)">
+            {{ 'Cancel' | t }}
+          </button>
+          <button
+            type="button"
+            class="button primary"
+            [disabled]="saving() || draft() === source()"
+            (click)="save()"
+          >
+            {{ 'Save' | t }}
+          </button>
+        </div>
+      } @else {
+        <pre class="soul" tabindex="0">{{ soul() }}</pre>
+      }
     } @else {
       <p class="field-hint">
         {{
@@ -60,6 +94,20 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
     .field-hint {
       margin: 0;
     }
+    .actions {
+      display: flex;
+      gap: var(--space-3);
+    }
+    .source {
+      min-height: 240px;
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+    }
+    .footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: var(--space-4);
+    }
     .soul {
       flex: 1;
       max-height: 240px;
@@ -88,13 +136,45 @@ export class BotSoul {
   private readonly toasts = inject(ToastStore);
   private readonly i18n = inject(I18nStore);
   protected readonly soul = signal('');
+  protected readonly editing = signal(false);
+  protected readonly saving = signal(false);
+  /** The file as written, with the marks of the temperament, and the text being edited. */
+  protected readonly source = signal('');
+  protected readonly draft = signal('');
 
   constructor() {
     effect(() => void this.read(this.botId()));
     // The user comes back from the editor.
-    const readAgain = (): void => void this.read(this.botId());
+    const readAgain = (): void => {
+      if (!this.editing()) {
+        void this.read(this.botId());
+      }
+    };
     window.addEventListener('focus', readAgain);
     inject(DestroyRef).onDestroy(() => window.removeEventListener('focus', readAgain));
+  }
+
+  protected async edit(): Promise<void> {
+    try {
+      this.source.set(await this.store.soulSource(this.botId()));
+      this.draft.set(this.source());
+      this.editing.set(true);
+    } catch (error) {
+      this.toasts.showFailure(error);
+    }
+  }
+
+  protected async save(): Promise<void> {
+    this.saving.set(true);
+    try {
+      await this.store.setSoul(this.botId(), this.draft());
+      this.editing.set(false);
+      await this.read(this.botId());
+    } catch (error) {
+      this.toasts.showFailure(error);
+    } finally {
+      this.saving.set(false);
+    }
   }
 
   private async read(botId: string): Promise<void> {

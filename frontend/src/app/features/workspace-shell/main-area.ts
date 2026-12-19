@@ -10,7 +10,9 @@ import { CodeReview } from '@features/code-review/code-review';
 import { PullRequestBoard } from '@features/pull-request-board/pull-request-board';
 import { PullRequestBoardStore } from '@features/pull-request-board/pull-request-board-store';
 import { TaskView } from '@features/task-view/task-view';
+import { BotSettings } from '@features/bots/bot-settings';
 import { BotView } from '@features/bots/bot-view';
+import { SkillsView } from '@features/mcp-servers/skills-view';
 import { BotsStore } from '@core/workspace/bots-store';
 import { EmptyState } from '@shared/empty-state';
 import { KeyboardHint } from '@shared/keyboard-hint';
@@ -29,6 +31,8 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
     PullRequestBoard,
     CodeReview,
     BotView,
+    BotSettings,
+    SkillsView,
     PluginFrame,
   ],
   template: `
@@ -38,6 +42,13 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
       }
     } @else if (panels.boardOpen() && pullRequests.available()) {
       <app-pull-request-board />
+    } @else if (bots.enabled() && selection.botIdForEditing() !== undefined) {
+      <!-- One screen per bot: its draft starts again for another. -->
+      @for (botId of [selection.botIdForEditing()]; track botId) {
+        <app-bot-settings />
+      }
+    } @else if (bots.enabled() && selection.skillsOpen()) {
+      <app-skills-view />
     } @else if (bots.enabled() && bots.find(selection.botId())) {
       <!-- On idle, the bot waited for the busy window to rest before it showed. -->
       @defer (on immediate) {

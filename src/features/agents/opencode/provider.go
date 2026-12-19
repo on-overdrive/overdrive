@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"time"
 
 	"github.com/overdrive-app/overdrive/src/features/agents"
@@ -44,7 +45,11 @@ func (provider *Provider) Descriptor() agents.Descriptor {
 		SupportsResume: true,
 		SupportsHooks:  true,
 		SupportsPrompt: true,
-		Source:         agents.SourceBuiltIn,
+		// The inline configuration declares local and remote servers, and its
+		// tools map turns a tool off.
+		SupportsMCPServers:    true,
+		SupportsMCPToolFilter: true,
+		Source:                agents.SourceBuiltIn,
 	}
 }
 
@@ -134,27 +139,54 @@ const configurationContentVariable = "OPENCODE_CONFIG_CONTENT"
 
 type mcpServerSetting struct {
 	Type        string            `json:"type"`
-	Command     []string          `json:"command"`
+	Command     []string          `json:"command,omitempty"`
 	Environment map[string]string `json:"environment,omitempty"`
-	Enabled     bool              `json:"enabled"`
+	URL         string            `json:"url,omitempty"`
+	Headers     map[string]string `json:"headers,omitempty"`
+	// OAuth is false for a server that authenticates with its headers, which
+	// OpenCode would otherwise try to sign in to.
+	OAuth   *bool `json:"oauth,omitempty"`
+	Enabled bool  `json:"enabled"`
 }
 
-// mcpEnvironment declares the MCP servers as local servers of an inline
-// configuration.
+// toolNameCharacters are those OpenCode replaces by an underscore when it
+// names a tool after its server.
+var toolNameCharacters = regexp.MustCompile(`[^A-Za-z0-9_-]`)
+
+// mcpEnvironment declares the MCP servers, local or remote, in an inline
+// configuration, and turns off the tools they leave out through its tools
+// map, where OpenCode names a tool <server>_<tool>.
 func mcpEnvironment(request agents.LaunchRequest) map[string]string {
 	if len(request.MCPServers) == 0 {
 		return nil
 	}
 	servers := map[string]mcpServerSetting{}
+	tools := map[string]bool{}
 	for _, server := range request.MCPServers {
-		servers[server.Name] = mcpServerSetting{
-			Type:        "local",
-			Command:     append([]string{server.Command}, server.Arguments...),
-			Environment: server.Environment,
-			Enabled:     true,
+		if server.Remote() {
+			setting := mcpServerSetting{Type: "remote", URL: server.URL, Headers: server.Headers, Enabled: true}
+			if len(server.Headers) > 0 {
+				withoutOAuth := false
+				setting.OAuth = &withoutOAuth
+			}
+			servers[server.Name] = setting
+		} else {
+			servers[server.Name] = mcpServerSetting{
+				Type:        "local",
+				Command:     append([]string{server.Command}, server.Arguments...),
+				Environment: server.Environment,
+				Enabled:     true,
+			}
+		}
+		for _, tool := range server.LeftOutTools {
+			tools[toolNameCharacters.ReplaceAllString(server.Name+"_"+tool, "_")] = false
 		}
 	}
-	encoded, _ := json.Marshal(map[string]any{"mcp": servers})
+	configuration := map[string]any{"mcp": servers}
+	if len(tools) > 0 {
+		configuration["tools"] = tools
+	}
+	encoded, _ := json.Marshal(configuration)
 	return map[string]string{configurationContentVariable: string(encoded)}
 }
 

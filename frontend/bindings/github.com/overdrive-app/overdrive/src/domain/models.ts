@@ -455,6 +455,15 @@ export interface LimitShare {
 }
 
 /**
+ * ModelChoice is the model and the effort chosen for one agent; an empty one
+ * keeps what the settings give its kind of work.
+ */
+export interface ModelChoice {
+    "model": string;
+    "effort": string;
+}
+
+/**
  * NotificationOpenedEvent tells that the user clicked a notification: of a
  * task, or of a script run in TerminalID.
  */

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -16,18 +17,19 @@ import (
 
 // Service creates the bots and opens conversations with them.
 type Service struct {
-	store      store
-	projects   Projects
-	workspaces Workspaces
-	sessions   Sessions
-	trust      FolderTrust
-	schedules  Schedules
-	settings   Settings
-	prompts    FirstPrompts
-	tokens     TokenCounter
-	publisher  eventbus.Publisher
-	mutex      sync.Mutex
-	background background
+	store       store
+	projects    Projects
+	workspaces  Workspaces
+	sessions    Sessions
+	trust       FolderTrust
+	schedules   Schedules
+	settings    Settings
+	prompts     FirstPrompts
+	tokens      TokenCounter
+	transcripts Transcripts
+	publisher   eventbus.Publisher
+	mutex       sync.Mutex
+	background  background
 }
 
 // NewService returns the bots service, keeping the bots in the directory.
@@ -67,8 +69,17 @@ func (service *Service) Create(draft Draft) (Bot, error) {
 		return Bot{}, err
 	}
 	identifier := domain.NewIdentifier()
-	bot := Bot{
-		ID: identifier, Name: draft.Name, ProviderIdentifier: draft.ProviderIdentifier, Avatar: draft.Avatar,
+	// A new bot goes at the end of the bots that are not pinned.
+	others, err := service.store.list()
+	if err != nil {
+		return Bot{}, err
+	}
+	order := 1
+	for _, other := range others {
+		order = max(order, other.Order+1)
+	}
+	bot := Bot{Order: order,
+		ID: identifier, Name: draft.Name, ProviderIdentifier: draft.ProviderIdentifier, Avatar: draft.Avatar, AgentSettings: draft.AgentSettings,
 		Folder: service.store.folderOf(identifier), CreatedAt: time.Now(),
 	}
 	if err := service.store.write(bot); err != nil {
@@ -80,7 +91,7 @@ func (service *Service) Create(draft Draft) (Bot, error) {
 	return service.attach(bot)
 }
 
-// Update changes the name, agent and face of a bot. Another temperament
+// Update changes the name, agent, face and settings of a bot. Another temperament
 // changes its section of soul.md, and nothing else in it.
 func (service *Service) Update(botID string, draft Draft) (Bot, error) {
 	draft, err := draft.normalized()
@@ -97,7 +108,7 @@ func (service *Service) Update(botID string, draft Draft) (Bot, error) {
 		return Bot{}, err
 	}
 	previousTemperament := bot.Avatar.Temperament
-	bot.Name, bot.ProviderIdentifier, bot.Avatar = draft.Name, draft.ProviderIdentifier, draft.Avatar
+	bot.Name, bot.ProviderIdentifier, bot.Avatar, bot.AgentSettings = draft.Name, draft.ProviderIdentifier, draft.Avatar, draft.AgentSettings
 	if err := service.store.write(bot); err != nil {
 		return Bot{}, err
 	}
@@ -111,6 +122,10 @@ func (service *Service) Update(botID string, draft Draft) (Bot, error) {
 }
 
 func (service *Service) rewriteTemperament(botID string, temperament string) error {
+	// The user took the section out of soul.md: the file is theirs alone.
+	if saved, err := service.store.readConfiguration(botID); err == nil && saved.SoulOwned {
+		return nil
+	}
 	soul, err := service.store.soul(botID)
 	if err != nil {
 		return fmt.Errorf("reading the soul of the bot: %w", err)
@@ -122,6 +137,35 @@ func (service *Service) rewriteTemperament(botID string, temperament string) err
 func (service *Service) Soul(botID string) (string, error) {
 	soul, err := service.store.soul(botID)
 	return withoutMarks(soul), err
+}
+
+// SoulSource returns soul.md as it is written, with the marks of its
+// temperament, for an editor to show and give back to SetSoul.
+func (service *Service) SoulSource(botID string) (string, error) {
+	return service.store.soul(botID)
+}
+
+// SetSoul replaces soul.md with the text the user edited. While the marks of
+// the temperament stay in it, another temperament rewrites that section and
+// nothing else; once the user removed them, Overdrive no longer touches it.
+func (service *Service) SetSoul(botID string, soul string) error {
+	service.mutex.Lock()
+	defer service.mutex.Unlock()
+	if _, err := service.store.read(botID); err != nil {
+		return failures.Wrap(failures.KindNotFound, "this bot no longer exists", err)
+	}
+	if len(soul) > maximumSoulLength {
+		return failures.New(failures.KindInvalidInput, "the soul of a bot holds at most 200 kilobytes")
+	}
+	saved, err := service.store.readConfiguration(botID)
+	if err != nil {
+		return err
+	}
+	saved.SoulOwned = !temperamentSection.MatchString(soul)
+	if err := service.store.writeConfiguration(botID, saved); err != nil {
+		return err
+	}
+	return service.store.writeSoul(botID, soul)
 }
 
 // SoulFile returns the path of the soul.md of a bot, created when missing,
@@ -177,6 +221,15 @@ func (service *Service) Conversations(botID string) ([]Conversation, error) {
 	titles := service.store.titles(botID)
 	service.mutex.Unlock()
 	hidden := service.hiddenJobs(botID)
+	existing := map[string]bool{}
+	for _, session := range sessions {
+		existing[session.TerminalID] = true
+	}
+	// A conversation gone from disk leaves nothing in the folders or the pins.
+	service.forgetConversations(botID, existing)
+	service.mutex.Lock()
+	arrangement := service.store.organization(botID)
+	service.mutex.Unlock()
 	for _, session := range sessions {
 		if hidden[session.TerminalID] || service.background.hidden(session.TerminalID) {
 			continue
@@ -192,6 +245,8 @@ func (service *Service) Conversations(botID string) ([]Conversation, error) {
 		conversations = append(conversations, Conversation{
 			Title: title, SessionID: session.ID, TerminalID: session.TerminalID, StartedAt: session.StartedAt,
 			EndedAt: session.EndedAt, Running: session.EndedAt == nil && service.workspaces.Running(session.TerminalID),
+			LastActivityAt: service.lastActivity(session), Pinned: slices.Contains(arrangement.Pinned, session.TerminalID),
+			FolderID: arrangement.folderOf(session.TerminalID),
 		})
 	}
 	return conversations, nil
@@ -241,6 +296,7 @@ func (service *Service) DeleteConversation(botID string, terminalID string) (int
 		}
 	}
 	service.setTitle(botID, terminalID, "")
+	service.forgetConversations(botID, map[string]bool{})
 	activity := Activity{Kind: ActivityConversation, Action: "conversation deleted"}
 	if removed > 0 {
 		activity.Detail = fmt.Sprintf("%d scheduled tasks removed", removed)
@@ -417,6 +473,13 @@ func OfTask(service *Service, taskID string) (Bot, bool) {
 		}
 	}
 	return Bot{}, false
+}
+
+// SettingsOfProject returns the settings of the bot whose folder is the
+// project, if any: the orchestrator starts its agents with them.
+func SettingsOfProject(service *Service, projectID string) (AgentSettings, bool) {
+	bot, found := OfProject(service, projectID)
+	return bot.AgentSettings, found
 }
 
 // OfProject returns the bot whose folder is the project, if any.

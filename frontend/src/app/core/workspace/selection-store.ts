@@ -20,8 +20,10 @@ export class SelectionStore {
   readonly sidebarView = signal<SidebarView>(readView());
   /** The bot the bots view shows again, kept while another view is on screen. */
   private lastBotId = readStored(LAST_BOT_STORAGE_KEY) ?? '';
-  /** Whether the bot dialog is open, with the bot it changes, empty for a new one. */
+  /** Whether the screen of a bot shows, with the bot it changes, empty for a new one. */
   readonly botIdForEditing = signal<string | undefined>(undefined);
+  /** Whether the Skills & tools screen shows, in place of the bot. */
+  readonly skillsOpen = signal(false);
   /** The project a new task is created in. */
   readonly projectIdForNewTask = signal<string | undefined>(undefined);
   /** The workspace a new agent starts in. */
@@ -48,6 +50,7 @@ export class SelectionStore {
   /** Shows a task; from the bots view, the sidebar goes back to the projects. */
   select(taskId: string): void {
     this.botId.set('');
+    this.leaveBotScreens();
     this.taskId.set(taskId);
     if (this.sidebarView() === 'bots') {
       this.setSidebarView('projects');
@@ -57,6 +60,7 @@ export class SelectionStore {
   /** Shows a bot in place of the task, with the bots in the sidebar; empty shows none. */
   selectBot(botId: string): void {
     this.botId.set(botId);
+    this.leaveBotScreens();
     if (botId) {
       this.rememberBot(botId);
       this.setSidebarView('bots');
@@ -68,6 +72,9 @@ export class SelectionStore {
    * the last task back on screen.
    */
   changeSidebarView(view: SidebarView): void {
+    if (view !== 'bots') {
+      this.leaveBotScreens();
+    }
     if (view === 'bots') {
       this.botId.set(this.lastBotId);
     } else if (this.botId()) {
@@ -75,6 +82,13 @@ export class SelectionStore {
       this.botId.set('');
     }
     this.setSidebarView(view);
+  }
+
+  /** Shows the Skills & tools screen, over the screen of a bot. */
+  openSkills(): void {
+    this.botIdForEditing.set(undefined);
+    this.skillsOpen.set(true);
+    this.setSidebarView('bots');
   }
 
   openNewTask(projectId: string): void {
@@ -99,6 +113,11 @@ export class SelectionStore {
 
   closeNewAgent(): void {
     this.taskIdForNewAgent.set(undefined);
+  }
+
+  private leaveBotScreens(): void {
+    this.skillsOpen.set(false);
+    this.botIdForEditing.set(undefined);
   }
 
   private rememberBot(botId: string): void {

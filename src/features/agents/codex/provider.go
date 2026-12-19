@@ -38,7 +38,11 @@ func (provider *Provider) Descriptor() agents.Descriptor {
 		SupportsResume: true,
 		SupportsHooks:  true,
 		SupportsPrompt: true,
-		Source:         agents.SourceBuiltIn,
+		// mcp_servers declares stdio and HTTP servers, disabled_tools leaves
+		// a tool out.
+		SupportsMCPServers:    true,
+		SupportsMCPToolFilter: true,
+		Source:                agents.SourceBuiltIn,
 	}
 }
 
@@ -100,27 +104,46 @@ func mcpArguments(request agents.LaunchRequest) []string {
 	arguments := []string{}
 	for _, server := range request.MCPServers {
 		prefix := "mcp_servers." + server.Name + "."
-		quotedArguments := make([]string, len(server.Arguments))
-		for index, argument := range server.Arguments {
-			quotedArguments[index] = `"` + escapeTomlString(argument) + `"`
+		if server.Remote() {
+			arguments = append(arguments, "-c", prefix+`url="`+escapeTomlString(server.URL)+`"`)
+			if len(server.Headers) > 0 {
+				arguments = append(arguments, "-c", prefix+"http_headers="+tomlTable(server.Headers))
+			}
+		} else {
+			quotedArguments := make([]string, len(server.Arguments))
+			for index, argument := range server.Arguments {
+				quotedArguments[index] = `"` + escapeTomlString(argument) + `"`
+			}
+			arguments = append(arguments,
+				"-c", prefix+`command="`+escapeTomlString(server.Command)+`"`,
+				"-c", prefix+"args=["+strings.Join(quotedArguments, ",")+"]",
+				"-c", prefix+"env="+tomlTable(server.Environment),
+			)
 		}
-		names := make([]string, 0, len(server.Environment))
-		for name := range server.Environment {
-			names = append(names, name)
+		if len(server.LeftOutTools) > 0 {
+			quotedTools := make([]string, len(server.LeftOutTools))
+			for index, tool := range server.LeftOutTools {
+				quotedTools[index] = `"` + escapeTomlString(tool) + `"`
+			}
+			arguments = append(arguments, "-c", prefix+"disabled_tools=["+strings.Join(quotedTools, ",")+"]")
 		}
-		slices.Sort(names)
-		variables := make([]string, len(names))
-		for index, name := range names {
-			variables[index] = `"` + escapeTomlString(name) + `"="` + escapeTomlString(server.Environment[name]) + `"`
-		}
-		arguments = append(arguments,
-			"-c", prefix+`command="`+escapeTomlString(server.Command)+`"`,
-			"-c", prefix+"args=["+strings.Join(quotedArguments, ",")+"]",
-			"-c", prefix+"env={"+strings.Join(variables, ",")+"}",
-			"-c", prefix+"tool_timeout_sec="+mcpToolTimeoutSeconds,
-		)
+		arguments = append(arguments, "-c", prefix+"tool_timeout_sec="+mcpToolTimeoutSeconds)
 	}
 	return arguments
+}
+
+// tomlTable writes an inline table of strings, its names in order.
+func tomlTable(values map[string]string) string {
+	names := make([]string, 0, len(values))
+	for name := range values {
+		names = append(names, name)
+	}
+	slices.Sort(names)
+	entries := make([]string, len(names))
+	for index, name := range names {
+		entries[index] = `"` + escapeTomlString(name) + `"="` + escapeTomlString(values[name]) + `"`
+	}
+	return "{" + strings.Join(entries, ",") + "}"
 }
 
 func escapeTomlString(value string) string {

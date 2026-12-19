@@ -62,7 +62,7 @@ describe('CompactSidebar', () => {
   it('lists what the view of the sidebar lists', () => {
     expect(tilesOf('projects')).toEqual(['overdrive']);
     expect(tilesOf('branches')).toEqual(['feature/login · overdrive']);
-    expect(tilesOf('bots')).toEqual(['Marvin']);
+    expect(tilesOf('bots')).toEqual(['Marvin', 'Skills & tools']);
   });
 
   it('shows the projects in place of the bots while they are off', () => {

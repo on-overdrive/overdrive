@@ -70,11 +70,6 @@
 @if (selection.taskIdForDeletion()) {
   <app-delete-task-dialog />
 }
-@if (selection.botIdForEditing() !== undefined) {
-  @defer {
-    <app-bot-editor-dialog />
-  }
-}
 @if (selection.projectIdForAvatar()) {
   @defer {
     <app-project-avatar-dialog />

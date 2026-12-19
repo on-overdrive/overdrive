@@ -40,10 +40,12 @@ const FRAME_COLOR_ON_VISOR = '#e8ebf3';
               [attr.cx]="lens.x"
               [attr.cy]="lens.y"
               [attr.r]="lens.radius"
-              fill="none"
+              fill="#ffffff"
+              fill-opacity="0.14"
               [attr.stroke]="frame()"
               stroke-width="2.2"
             />
+            <svg:path [attr.d]="glintOf(lens)" class="glint" />
           }
           @case ('square') {
             <svg:rect
@@ -52,13 +54,16 @@ const FRAME_COLOR_ON_VISOR = '#e8ebf3';
               [attr.width]="lens.radius * 2"
               [attr.height]="lens.radius * 1.8"
               rx="2.5"
-              fill="none"
+              fill="#ffffff"
+              fill-opacity="0.14"
               [attr.stroke]="frame()"
               stroke-width="2.6"
             />
+            <svg:path [attr.d]="glintOf(lens)" class="glint" />
           }
           @case ('sunglasses') {
             <svg:path [attr.d]="shadeOf(lens)" fill="#1b1d2a" stroke="#4a4f69" stroke-width="1" />
+            <svg:path [attr.d]="shadeOf(lens)" [attr.fill]="gloss()" />
             <svg:path
               [attr.d]="glintOf(lens)"
               stroke="#ffffff"
@@ -71,12 +76,23 @@ const FRAME_COLOR_ON_VISOR = '#e8ebf3';
       }
     }
   `,
+  styles: `
+    .glint {
+      fill: none;
+      stroke: #ffffff;
+      stroke-opacity: 0.6;
+      stroke-width: 1.3;
+      stroke-linecap: round;
+    }
+  `,
 })
 export class BotEyewear {
   readonly part = input.required<BotEyewearPart>();
   readonly eyes = input.required<BotEyes>();
   /** Whether a magnifying glass covers the last eye. */
   readonly magnified = input(false);
+  /** The paint of the gloss laid over the lenses. */
+  readonly gloss = input.required<string>();
 
   protected readonly frame = computed(() =>
     this.eyes() === 'visor' ? FRAME_COLOR_ON_VISOR : FRAME_COLOR,

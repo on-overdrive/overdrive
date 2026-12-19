@@ -3,6 +3,7 @@ package bots
 import (
 	"os"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -430,5 +431,68 @@ func TestConversationsAreTitledFromHowTheyStarted(t *testing.T) {
 		if conversation.TerminalID == asked && conversation.Title != "CVE" {
 			t.Fatalf("title = %q", conversation.Title)
 		}
+	}
+}
+
+func TestTheSettingsOfABotAreSavedAndGivenToItsAgent(t *testing.T) {
+	service, _, _, _ := newTestService(t)
+	bot, err := service.Create(Draft{Name: "Atlas", ProviderIdentifier: "claude-code"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if bot.Servers == nil || bot.LeftOutOverdriveTools == nil || bot.Choice.Model != "" {
+		t.Fatalf("a bot with nothing set = %+v", bot.AgentSettings)
+	}
+
+	updated, err := service.Update(bot.ID, Draft{
+		Name: "Atlas", ProviderIdentifier: "claude-code",
+		AgentSettings: AgentSettings{
+			Choice:            domain.ModelChoice{Model: " opus ", Effort: "high"},
+			ProfileIdentifier: "reviewer",
+			Servers: []ServerSelection{
+				{ServerID: "docs", LeftOutTools: []string{"delete", " delete ", "write"}},
+				{ServerID: "docs"}, {ServerID: " "}, {ServerID: "search"},
+			},
+			LeftOutOverdriveTools: []string{"app_run", "app_run", ""},
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	expected := AgentSettings{
+		Choice:            domain.ModelChoice{Model: "opus", Effort: "high"},
+		ProfileIdentifier: "reviewer",
+		Servers: []ServerSelection{
+			{ServerID: "docs", LeftOutTools: []string{"delete", "write"}},
+			{ServerID: "search", LeftOutTools: []string{}},
+		},
+		LeftOutOverdriveTools: []string{"app_run"},
+	}
+	if !reflect.DeepEqual(updated.AgentSettings, expected) {
+		t.Fatalf("settings = %+v, want %+v", updated.AgentSettings, expected)
+	}
+
+	listed, _ := service.List()
+	if !reflect.DeepEqual(listed[0].AgentSettings, expected) {
+		t.Fatalf("saved settings = %+v", listed[0].AgentSettings)
+	}
+	if settings, found := SettingsOfProject(service, updated.ProjectID); !found || !reflect.DeepEqual(settings, expected) {
+		t.Fatalf("the settings the agent starts with = %+v, %v", settings, found)
+	}
+	if _, found := SettingsOfProject(service, "another-project"); found {
+		t.Fatal("a project that is no bot has settings")
+	}
+}
+
+func TestABotSavedBeforeItsSettingsExistedStartsAsItAlwaysDid(t *testing.T) {
+	service, _, _, _ := newTestService(t)
+	bot, _ := service.Create(Draft{Name: "Atlas", ProviderIdentifier: "claude-code"})
+	old := "name: Atlas\nagent: claude-code\nprojectId: " + bot.ProjectID + "\ncreatedAt: 2026-01-01T00:00:00Z\n"
+	if err := os.WriteFile(filepath.Join(bot.Folder, configurationFileName), []byte(old), fileMode); err != nil {
+		t.Fatal(err)
+	}
+	started, found := SettingsOfProject(service, bot.ProjectID)
+	if !found || started.Choice != (domain.ModelChoice{}) || started.ProfileIdentifier != "" || len(started.Servers) != 0 || len(started.LeftOutOverdriveTools) != 0 || started.Servers == nil {
+		t.Fatalf("settings = %+v", started)
 	}
 }

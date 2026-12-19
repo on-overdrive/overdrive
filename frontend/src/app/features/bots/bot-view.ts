@@ -10,7 +10,7 @@ import { BotsStore } from '@core/workspace/bots-store';
 import { PanelsStore } from '@core/workspace/panels-store';
 import { SelectionStore } from '@core/workspace/selection-store';
 import { ChatView } from '@features/chat/chat-view';
-import { BotAvatar } from '@shared/bot-avatar';
+import { BotPortrait } from './bot-portrait';
 import { IconButton } from '@shared/icon-button';
 import { LoadingIndicator } from '@shared/loading-indicator';
 import { I18nStore } from '@shared/i18n/i18n-store';
@@ -27,16 +27,18 @@ const REFRESH_MILLISECONDS = 4000;
  */
 @Component({
   selector: 'app-bot-view',
-  imports: [TranslatePipe, BotAvatar, BotConversationList, ChatView, IconButton, LoadingIndicator],
+  imports: [
+    TranslatePipe,
+    BotPortrait,
+    BotConversationList,
+    ChatView,
+    IconButton,
+    LoadingIndicator,
+  ],
   template: `
     @if (bot(); as bot) {
       <header>
-        <app-bot-avatar
-          [avatar]="bot.avatar"
-          [name]="bot.name"
-          [mood]="store.moodOf(bot)"
-          [size]="28"
-        />
+        <app-bot-portrait [bot]="bot" [mood]="store.moodOf(bot)" [size]="28" />
         <div class="identity">
           <h1>{{ bot.name }}</h1>
           <span class="details">
@@ -60,6 +62,7 @@ const REFRESH_MILLISECONDS = 4000;
           (picked)="selectedTerminalId.set($event.terminalId)"
           (renamed)="rename(bot, $event.conversation, $event.title)"
           (removed)="remove(bot, $event)"
+          (changed)="load(bot.id)"
         />
         <section class="conversation-pane">
           @if (selected(); as conversation) {
@@ -313,7 +316,7 @@ export class BotView {
     }
   }
 
-  private async load(botId: string): Promise<void> {
+  protected async load(botId: string): Promise<void> {
     if (!botId) {
       return;
     }

@@ -7,10 +7,12 @@
 package bots
 
 import (
+	"slices"
 	"strings"
 	"time"
 	"unicode/utf8"
 
+	"github.com/overdrive-app/overdrive/src/domain"
 	"github.com/overdrive-app/overdrive/src/shared/failures"
 )
 
@@ -36,12 +38,47 @@ type Avatar struct {
 	Temperament string `json:"temperament" yaml:"temperament,omitempty"`
 }
 
+// ServerSelection is an MCP server of the library a bot gets, with the tools
+// it leaves out.
+type ServerSelection struct {
+	// ServerID is the identifier of the server in the library of
+	// mcpservers; a server since removed or turned off is not given.
+	ServerID string `json:"serverId" yaml:"serverId"`
+	// LeftOutTools are the tools of the server the bot does not get, by name.
+	// An agent that cannot leave a tool out gets the whole server.
+	LeftOutTools []string `json:"leftOutTools" yaml:"leftOutTools,omitempty"`
+}
+
+// AgentSettings are how the agent of a bot starts, besides which agent it is.
+// A bot saved before they existed has none set, and starts as it always did.
+type AgentSettings struct {
+	// Choice is the model and effort of the bot; empty keeps the model the
+	// options of its agent give the work of bots.
+	Choice domain.ModelChoice `json:"choice" yaml:"choice,omitempty"`
+	// ProfileIdentifier is the context profile given to the agent; empty for none.
+	ProfileIdentifier string `json:"profileIdentifier" yaml:"profile,omitempty"`
+	// Servers are the MCP servers of the library the bot gets.
+	Servers []ServerSelection `json:"servers" yaml:"servers,omitempty"`
+	// LeftOutOverdriveTools are the tools of the MCP server of Overdrive the
+	// bot does not get, on top of those turned off in Token savings.
+	LeftOutOverdriveTools []string `json:"leftOutOverdriveTools" yaml:"leftOutOverdriveTools,omitempty"`
+}
+
 // Bot is a bot as the interface shows it.
 type Bot struct {
 	ID                 string `json:"id"`
 	Name               string `json:"name"`
 	ProviderIdentifier string `json:"providerIdentifier"`
 	Avatar             Avatar `json:"avatar"`
+	// HasImage tells that the bot has an image of its own, drawn in place of
+	// its face, which stays saved underneath. Image returns it.
+	HasImage bool `json:"hasImage"`
+	// Pinned bots show first. Order is the place of the bot among the bots
+	// of the same kind, the list being sorted already: pinned bots first, each
+	// kind by order.
+	Pinned bool `json:"pinned"`
+	Order  int  `json:"order"`
+	AgentSettings
 	// Folder holds soul.md, the memory and the instructions of the bot.
 	Folder string `json:"folder"`
 	// ProjectID and TaskID are the hidden project of the folder and its
@@ -57,6 +94,7 @@ type Draft struct {
 	Name               string `json:"name"`
 	ProviderIdentifier string `json:"providerIdentifier"`
 	Avatar             Avatar `json:"avatar"`
+	AgentSettings
 }
 
 // Conversation is a session of the agent of a bot.
@@ -69,6 +107,13 @@ type Conversation struct {
 	EndedAt    *time.Time `json:"endedAt"`
 	// Running tells that the agent of the conversation runs.
 	Running bool `json:"running"`
+	// LastActivityAt is when the conversation last changed: its transcript
+	// was last written, else it ended, else it started.
+	LastActivityAt time.Time `json:"lastActivityAt"`
+	// Pinned conversations show first, in the order they were pinned.
+	Pinned bool `json:"pinned"`
+	// FolderID is the folder the conversation sits in; empty outside any.
+	FolderID string `json:"folderId"`
 }
 
 func (draft Draft) normalized() (Draft, error) {
@@ -88,5 +133,36 @@ func (draft Draft) normalized() (Draft, error) {
 			return Draft{}, failures.New(failures.KindInvalidInput, "unknown part of a face")
 		}
 	}
+	draft.AgentSettings = draft.AgentSettings.normalized()
 	return draft, nil
+}
+
+// normalized trims the settings and drops what repeats; lists are never nil,
+// so the interface reads arrays.
+func (settings AgentSettings) normalized() AgentSettings {
+	settings.Choice = domain.ModelChoice{Model: strings.TrimSpace(settings.Choice.Model), Effort: strings.TrimSpace(settings.Choice.Effort)}
+	settings.ProfileIdentifier = strings.TrimSpace(settings.ProfileIdentifier)
+	settings.LeftOutOverdriveTools = uniqueNames(settings.LeftOutOverdriveTools)
+	servers := []ServerSelection{}
+	for _, selection := range settings.Servers {
+		selection.ServerID = strings.TrimSpace(selection.ServerID)
+		if selection.ServerID == "" || slices.ContainsFunc(servers, func(other ServerSelection) bool { return other.ServerID == selection.ServerID }) {
+			continue
+		}
+		selection.LeftOutTools = uniqueNames(selection.LeftOutTools)
+		servers = append(servers, selection)
+	}
+	settings.Servers = servers
+	return settings
+}
+
+// uniqueNames trims names and keeps each one once, in order.
+func uniqueNames(names []string) []string {
+	unique := []string{}
+	for _, name := range names {
+		if name = strings.TrimSpace(name); name != "" && !slices.Contains(unique, name) {
+			unique = append(unique, name)
+		}
+	}
+	return unique
 }

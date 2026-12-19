@@ -36,6 +36,13 @@ export function Create(draft: $models.Draft): $CancellablePromise<$models.Bot> {
 }
 
 /**
+ * CreateFolder adds a folder at the end of the folders of a bot.
+ */
+export function CreateFolder(botID: string, name: string): $CancellablePromise<$models.Folder> {
+    return $Call.ByID(3547425828, botID, name);
+}
+
+/**
  * Delete forgets a bot and removes its folder, with its memory.
  */
 export function Delete(botID: string): $CancellablePromise<void> {
@@ -52,11 +59,34 @@ export function DeleteConversation(botID: string, terminalID: string): $Cancella
 }
 
 /**
+ * DeleteFolder removes a folder. Its conversations go back out of it: none is
+ * deleted.
+ */
+export function DeleteFolder(botID: string, folderID: string): $CancellablePromise<void> {
+    return $Call.ByID(625779595, botID, folderID);
+}
+
+/**
  * Enabled reports whether the bots are on. Off, they show nowhere and nothing
  * wakes them.
  */
 export function Enabled(): $CancellablePromise<boolean> {
     return $Call.ByID(1780956245);
+}
+
+/**
+ * Folders returns the folders of the conversations of a bot, in the order
+ * the user gave them.
+ */
+export function Folders(botID: string): $CancellablePromise<$models.Folder[] | null> {
+    return $Call.ByID(1594813993, botID);
+}
+
+/**
+ * Image returns the image of a bot as a data URL; empty when it has none.
+ */
+export function Image(botID: string): $CancellablePromise<string> {
+    return $Call.ByID(1732207329, botID);
 }
 
 /**
@@ -67,10 +97,57 @@ export function List(): $CancellablePromise<$models.Bot[] | null> {
 }
 
 /**
+ * Move puts a bot at a position among the bots of its kind: pinned bots move
+ * among the pinned ones, the others among the rest. The position counts from
+ * zero in the whole list as it shows, and is held to the bots of its kind.
+ */
+export function Move(botID: string, position: number): $CancellablePromise<void> {
+    return $Call.ByID(3582056545, botID, position);
+}
+
+/**
+ * MoveBefore puts a bot just before another one; with no other bot, at the end
+ * of its kind. A bot cannot cross from the pinned bots to the others this way:
+ * it goes to the edge of its own kind.
+ */
+export function MoveBefore(botID: string, beforeID: string): $CancellablePromise<void> {
+    return $Call.ByID(1802579402, botID, beforeID);
+}
+
+/**
+ * MoveConversation puts a conversation in a folder; with no folder, it goes
+ * back out of the folder it was in.
+ */
+export function MoveConversation(botID: string, terminalID: string, folderID: string): $CancellablePromise<void> {
+    return $Call.ByID(1203092618, botID, terminalID, folderID);
+}
+
+/**
+ * MoveFolder puts a folder at a position among the folders, from zero.
+ */
+export function MoveFolder(botID: string, folderID: string, position: number): $CancellablePromise<void> {
+    return $Call.ByID(3686590337, botID, folderID, position);
+}
+
+/**
+ * PinConversation pins a conversation, which then shows first, or unpins it.
+ */
+export function PinConversation(botID: string, terminalID: string, pinned: boolean): $CancellablePromise<void> {
+    return $Call.ByID(334863132, botID, terminalID, pinned);
+}
+
+/**
  * Reactions returns the events a bot reacts to, with what it does then.
  */
 export function Reactions(botID: string): $CancellablePromise<$models.Reaction[] | null> {
     return $Call.ByID(978493748, botID);
+}
+
+/**
+ * RemoveImage takes the image of a bot away: its face is drawn again.
+ */
+export function RemoveImage(botID: string): $CancellablePromise<$models.Bot> {
+    return $Call.ByID(2337285457, botID);
 }
 
 /**
@@ -79,6 +156,13 @@ export function Reactions(botID: string): $CancellablePromise<$models.Reaction[]
  */
 export function RenameConversation(botID: string, terminalID: string, title: string): $CancellablePromise<void> {
     return $Call.ByID(2481658301, botID, terminalID, title);
+}
+
+/**
+ * RenameFolder names a folder.
+ */
+export function RenameFolder(botID: string, folderID: string, name: string): $CancellablePromise<void> {
+    return $Call.ByID(515072422, botID, folderID, name);
 }
 
 /**
@@ -91,10 +175,45 @@ export function ResumeConversation(botID: string, sessionID: string, prompt: str
 }
 
 /**
+ * SearchConversations finds the conversations of a bot whose title and
+ * messages together hold all the words of the query, the latest first. It
+ * reads the transcripts the agent keeps, within limits: the latest 200
+ * conversations, the first 8 MB of each, and 50 matches.
+ */
+export function SearchConversations(botID: string, query: string): $CancellablePromise<$models.ConversationMatch[] | null> {
+    return $Call.ByID(2680955556, botID, query);
+}
+
+/**
  * SetEnabled turns the bots on or off.
  */
 export function SetEnabled(enabled: boolean): $CancellablePromise<void> {
     return $Call.ByID(3602249677, enabled);
+}
+
+/**
+ * SetImage gives a bot the image of a file the user picked, drawn in place of
+ * its face. The face stays saved, and comes back with RemoveImage.
+ */
+export function SetImage(botID: string, path: string): $CancellablePromise<$models.Bot> {
+    return $Call.ByID(3087113945, botID, path);
+}
+
+/**
+ * SetPinned pins a bot, which then shows first at the end of the pinned ones,
+ * or unpins it, which puts it at the top of the others.
+ */
+export function SetPinned(botID: string, pinned: boolean): $CancellablePromise<void> {
+    return $Call.ByID(2978811534, botID, pinned);
+}
+
+/**
+ * SetSoul replaces soul.md with the text the user edited. While the marks of
+ * the temperament stay in it, another temperament rewrites that section and
+ * nothing else; once the user removed them, Overdrive no longer touches it.
+ */
+export function SetSoul(botID: string, soul: string): $CancellablePromise<void> {
+    return $Call.ByID(861756079, botID, soul);
 }
 
 /**
@@ -113,6 +232,14 @@ export function SoulFile(botID: string): $CancellablePromise<string> {
 }
 
 /**
+ * SoulSource returns soul.md as it is written, with the marks of its
+ * temperament, for an editor to show and give back to SetSoul.
+ */
+export function SoulSource(botID: string): $CancellablePromise<string> {
+    return $Call.ByID(3978716690, botID);
+}
+
+/**
  * StartConversation opens a new conversation with a bot, which starts from
  * the prompt when there is one, and returns its terminal.
  */
@@ -121,7 +248,7 @@ export function StartConversation(botID: string, prompt: string): $CancellablePr
 }
 
 /**
- * Update changes the name, agent and face of a bot. Another temperament
+ * Update changes the name, agent, face and settings of a bot. Another temperament
  * changes its section of soul.md, and nothing else in it.
  */
 export function Update(botID: string, draft: $models.Draft): $CancellablePromise<$models.Bot> {

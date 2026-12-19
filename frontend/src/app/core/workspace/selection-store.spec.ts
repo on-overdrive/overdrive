@@ -58,4 +58,29 @@ describe('SelectionStore', () => {
     expect(reopened.sidebarView()).toBe('bots');
     expect(reopened.botId()).toBe('bot');
   });
+
+  it('shows Skills & tools in the bots view, and leaves it for a bot, a task or another view', () => {
+    const selection = TestBed.inject(SelectionStore);
+    selection.openSkills();
+    expect(selection.skillsOpen()).toBe(true);
+    expect(selection.sidebarView()).toBe('bots');
+
+    selection.selectBot('bot');
+    expect(selection.skillsOpen()).toBe(false);
+
+    selection.openSkills();
+    selection.changeSidebarView('projects');
+    expect(selection.skillsOpen()).toBe(false);
+  });
+
+  it('closes the screen of a bot when another bot or a task is chosen', () => {
+    const selection = TestBed.inject(SelectionStore);
+    selection.botIdForEditing.set('bot');
+    selection.selectBot('other');
+    expect(selection.botIdForEditing()).toBeUndefined();
+
+    selection.botIdForEditing.set('');
+    selection.select('task');
+    expect(selection.botIdForEditing()).toBeUndefined();
+  });
 });
