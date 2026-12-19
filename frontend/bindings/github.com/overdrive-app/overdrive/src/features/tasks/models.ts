@@ -110,17 +110,6 @@ export interface DeleteRequest {
 }
 
 /**
- * ModelChange is the model and effort an agent goes on with; empty keeps
- * those of the settings.
- */
-export interface ModelChange {
-    "taskId": string;
-    "terminalId": string;
-    "model": string;
-    "effort": string;
-}
-
-/**
  * OverdriveTool is an MCP tool of Overdrive the user can turn off.
  */
 export interface OverdriveTool {

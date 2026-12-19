@@ -21,11 +21,6 @@ export interface AgentSession {
     "work"?: AgentWork;
 
     /**
-     * Choice is the model chosen for this session, kept when it resumes.
-     */
-    "choice": ModelChoice;
-
-    /**
      * Account is the Claude account the session ran with, kept when it
      * resumes; empty for the default one.
      */

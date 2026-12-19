@@ -15,7 +15,6 @@ export type {
     BlockingWorktree,
     CreateRequest,
     DeleteRequest,
-    ModelChange,
     OverdriveTool,
     RemovalRisks,
     ResumeCost,

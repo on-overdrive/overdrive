@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed
+
+- The model of a conversation no longer changes: the button with a sparkle in
+  the header of its pane, `task model` on the command line and the `--model`
+  and `--effort` of `task resume` are gone. `task create`, `task start` and
+  the `task_create` tool of the agents still take them for a new agent.
+
 ## [0.28.0] - 2026-12-19
 
 ### Added

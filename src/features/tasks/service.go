@@ -34,11 +34,6 @@ func (service *Service) StartAgent(request AgentStartRequest) error {
 	return service.orchestrator.StartAgent(request)
 }
 
-// ChangeModel has the conversation of an agent go on with another model.
-func (service *Service) ChangeModel(change ModelChange) error {
-	return service.orchestrator.ChangeModel(change)
-}
-
 // Transfer hands the work of a session over to another agent.
 func (service *Service) Transfer(request TransferRequest) error {
 	return service.orchestrator.Transfer(request)

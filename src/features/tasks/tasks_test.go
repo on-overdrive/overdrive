@@ -104,20 +104,12 @@ func (fakeAgents) Resume(_ string, specification AgentSpecification, identifier 
 	return AgentCommand{Arguments: []string{"agent", "--resume", identifier}, SessionIdentifier: identifier, Environment: accountEnvironment(specification)}, nil
 }
 
-// accountEnvironment shows the Claude account and the model an agent runs
-// with.
+// accountEnvironment shows the Claude account an agent runs with.
 func accountEnvironment(specification AgentSpecification) map[string]string {
-	environment := map[string]string{}
-	if specification.Account != "" {
-		environment["ACCOUNT"] = specification.Account
-	}
-	if specification.Choice.Model != "" {
-		environment["MODEL"] = specification.Choice.Model
-	}
-	if len(environment) == 0 {
+	if specification.Account == "" {
 		return nil
 	}
-	return environment
+	return map[string]string{"ACCOUNT": specification.Account}
 }
 func (fakeAgents) DiscoverSession(context.Context, string, string, time.Time) (string, error) {
 	return "", nil
@@ -130,9 +122,6 @@ func (fakeAgents) SupportsPrompt(identifier string) bool {
 func (fakeAgents) Transcript(string, string) string { return "" }
 
 type fakeTerminals struct {
-	// closed hears each terminal closed, as the terminals tell the end of
-	// a process.
-	closed  func(terminalID string)
 	mutex   sync.Mutex
 	started []TerminalStart
 	running map[string]bool
@@ -148,12 +137,8 @@ func (fake *fakeTerminals) Start(start TerminalStart) error {
 }
 func (fake *fakeTerminals) Close(terminalID string) error {
 	fake.mutex.Lock()
+	defer fake.mutex.Unlock()
 	delete(fake.running, terminalID)
-	closed := fake.closed
-	fake.mutex.Unlock()
-	if closed != nil {
-		closed(terminalID)
-	}
 	return nil
 }
 func (fake *fakeTerminals) CloseTask(string) {}
@@ -194,9 +179,6 @@ func (fake *fakeSessions) Start(session domain.AgentSession) error {
 	return nil
 }
 func (fake *fakeSessions) SetProviderSessionIdentifier(string, string) error { return nil }
-func (fake *fakeSessions) SetChoice(sessionID string, choice domain.ModelChoice) error {
-	return fake.update(sessionID, func(session *domain.AgentSession) { session.Choice = choice })
-}
 func (fake *fakeSessions) End(sessionID string, endedAt time.Time, exitCode int) error {
 	return fake.update(sessionID, func(session *domain.AgentSession) {
 		session.EndedAt, session.ExitCode = &endedAt, &exitCode
