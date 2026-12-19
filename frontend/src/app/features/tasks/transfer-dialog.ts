@@ -110,7 +110,7 @@ export class TransferDialog {
   protected readonly session = this.selection.sessionForTransfer;
   /** The agents that can be told to take over. */
   protected readonly providers = computed(() =>
-    this.agents.providers().filter((provider) => provider.supportsPrompt),
+    this.agents.usable().filter((provider) => provider.supportsPrompt),
   );
   /**
    * Starts on an installed agent other than the one of the session; with a
@@ -121,9 +121,11 @@ export class TransferDialog {
     if (current === ACCOUNT_PROVIDER && this.claudeAccounts.configured()) {
       return current;
     }
+    // With a single agent, the session goes on with it, in another worktree.
     return (
-      this.providers().find((provider) => provider.installed && provider.identifier !== current)
-        ?.identifier ?? ''
+      this.providers().find((provider) => provider.identifier !== current)?.identifier ??
+      this.providers()[0]?.identifier ??
+      ''
     );
   });
   protected readonly destinations = computed(() =>

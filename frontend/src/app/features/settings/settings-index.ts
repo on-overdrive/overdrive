@@ -145,6 +145,11 @@ export const SETTINGS_INDEX: Partial<Record<SettingsSection, IndexedSetting[]>> 
       hint: 'Each account keeps its own sign-in, settings and conversations, in a folder of its own. A conversation always goes on with the account it began with; the Transfer button hands one over to another account.',
     },
     { label: 'Account of each project', tab: 'Claude Code' },
+    {
+      label: 'Offer this agent',
+      hint: 'Turned off, it is no longer offered for new tasks, new agents or transfers. It stays installed, and its conversations still resume.',
+      tab: 'Claude Code',
+    },
     { label: 'Mode', tab: 'Claude Code' },
     { label: 'Model', tab: 'Claude Code' },
     { label: 'More flags', tab: 'Claude Code' },

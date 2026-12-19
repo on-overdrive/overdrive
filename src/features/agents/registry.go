@@ -59,6 +59,8 @@ type Available struct {
 	Descriptor
 	Installed      bool   `json:"installed"`
 	ExecutablePath string `json:"executablePath"`
+	// Disabled tells an agent the user turned off: kept, but not offered.
+	Disabled bool `json:"disabled"`
 }
 
 // List returns every provider, built-in ones first, with whether its

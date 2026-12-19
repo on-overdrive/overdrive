@@ -50,6 +50,7 @@ describe('BranchOpener', () => {
           useValue: {
             startsOnBranch,
             installed,
+            usable: installed,
             defaultProvider: () => 'claude-code',
             displayName: () => 'Claude Code',
           },

@@ -1866,4 +1866,9 @@ export const ARABIC: Record<string, string> = {
   'Built-in agents': 'الوكلاء المدمجون',
   'Give its command: each task runs it in its worktree, like the built-in agents.':
     'أدخل أمره: تشغّله كل مهمة في شجرة العمل الخاصة بها، مثل الوكلاء المدمجين.',
+  'Offer this agent': 'عرض هذا الوكيل',
+  'Turned off, it is no longer offered for new tasks, new agents or transfers. It stays installed, and its conversations still resume.':
+    'عند إيقافه، لا يُعرض بعد الآن للمهام الجديدة أو الوكلاء الجدد أو عمليات النقل. يبقى مثبتًا، وتستمر محادثاته في الاستئناف.',
+  'Turned off': 'متوقف',
+  'turned off': 'متوقف',
 };

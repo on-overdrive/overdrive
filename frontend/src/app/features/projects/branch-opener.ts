@@ -90,9 +90,9 @@ export class BranchOpener {
     );
   }
 
-  /** The agent the workspace used already, else the default one, if installed. */
+  /** The agent the workspace used already, else the default one, if usable. */
   private providerFor(main: Task): string {
-    const installed = this.agents.installed().map((agent) => agent.identifier);
+    const installed = this.agents.usable().map((agent) => agent.identifier);
     return (
       [main.providerIdentifier, this.agents.defaultProvider()].find((identifier) =>
         installed.includes(identifier),

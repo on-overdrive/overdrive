@@ -68,10 +68,15 @@ export class ScheduleForm {
       .filter((project) => project.gitRepository)
       .map((project) => ({ value: project.id, label: project.name })),
   );
+  /** The usable agents, and the one of the schedule even when turned off since. */
   protected readonly agentOptions = computed(() =>
     this.agents
       .installed()
-      .filter((provider) => provider.supportsPrompt)
+      .filter(
+        (provider) =>
+          provider.supportsPrompt &&
+          (!provider.disabled || provider.identifier === this.schedule().providerIdentifier),
+      )
       .map((provider) => ({ value: provider.identifier, label: provider.displayName })),
   );
   protected readonly profileOptions = computed(() => [

@@ -188,11 +188,9 @@ export class NewTaskDialog {
   protected chooseAgent(event: MouseEvent): void {
     this.contextMenu.openBelow(
       event,
-      this.agents.providers().map((provider) => ({
+      this.agents.usable().map((provider) => ({
         label: provider.displayName,
         icon: provider.identifier === this.providerIdentifier() ? 'check' : undefined,
-        hint: provider.installed ? undefined : 'not installed',
-        disabled: !provider.installed,
         run: () => this.providerIdentifier.set(provider.identifier),
       })),
     );

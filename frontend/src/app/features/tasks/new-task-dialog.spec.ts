@@ -37,6 +37,7 @@ describe('NewTaskDialog', () => {
             defaultProvider: () => 'claude-code',
             displayName: () => 'Claude Code',
             providers: signal([]),
+            usable: signal([]),
             rememberDefault: () => undefined,
           },
         },

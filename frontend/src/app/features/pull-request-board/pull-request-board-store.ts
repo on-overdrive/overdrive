@@ -226,10 +226,10 @@ export class PullRequestBoardStore {
     this.panels.closeBoard();
   }
 
-  /** The agent a review starts with: Claude when it is installed, else the default one. */
+  /** The agent a review starts with: Claude when it is usable, else the default one. */
   reviewAgent(): string {
     const preferred = this.agents
-      .installed()
+      .usable()
       .find((provider) => provider.identifier.includes(PREFERRED_REVIEW_AGENT));
     return preferred?.identifier ?? this.agents.defaultProvider();
   }

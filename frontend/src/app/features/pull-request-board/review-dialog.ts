@@ -137,7 +137,7 @@ export class ReviewDialog {
   protected readonly pullRequest = this.store.reviewing;
   /** The agents that can be given a first instruction. */
   protected readonly providers = computed(() =>
-    this.agents.providers().filter((provider) => provider.supportsPrompt),
+    this.agents.usable().filter((provider) => provider.supportsPrompt),
   );
   protected readonly providerIdentifier = linkedSignal(() => this.store.reviewAgent());
   /** Chosen for one review: another agent has other models. */

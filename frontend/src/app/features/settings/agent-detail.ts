@@ -8,6 +8,8 @@ import {
   output,
 } from '@angular/core';
 import type { Available, Catalog, ConfigurationFile, Options } from '@backend/features/agents';
+import { ToastStore } from '@core/notifications/toast-store';
+import { AgentsStore } from '@core/workspace/agents-store';
 import { AgentUpdatesStore } from '@features/agent-updates/agent-updates-store';
 import { Icon } from '@shared/icon';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
@@ -34,27 +36,44 @@ const CLAUDE_CODE = 'claude-code';
         ><span class="name">{{ agent().displayName }}</span></span
       >
     </nav>
-    @if (update(); as update) {
+    @if (agent().installed) {
       <div class="card">
-        <div class="row">
+        <label class="row">
           <span class="row-text">
-            <span class="version">{{ agent().displayName }} {{ update.installedVersion }}</span>
-            <span class="row-hint" [class.available]="update.updateAvailable">{{
-              status(update) | t: { version: update.latestVersion }
+            <span class="row-label">{{ 'Offer this agent' | t }}</span>
+            <span class="row-hint">{{
+              'Turned off, it is no longer offered for new tasks, new agents or transfers. It stays installed, and its conversations still resume.'
+                | t
             }}</span>
           </span>
-          @if (update.updateAvailable) {
-            <button
-              type="button"
-              class="button small primary"
-              [title]="update.updateCommand"
-              [disabled]="!!updates.updating()[update.identifier]"
-              (click)="updates.update(update)"
-            >
-              {{ (updates.updating()[update.identifier] ? 'Updating…' : 'Update') | t }}
-            </button>
-          }
-        </div>
+          <input
+            type="checkbox"
+            class="switch"
+            [checked]="!agent().disabled"
+            (change)="setEnabled($any($event.target).checked)"
+          />
+        </label>
+        @if (update(); as update) {
+          <div class="row">
+            <span class="row-text">
+              <span class="version">{{ agent().displayName }} {{ update.installedVersion }}</span>
+              <span class="row-hint" [class.available]="update.updateAvailable">{{
+                status(update) | t: { version: update.latestVersion }
+              }}</span>
+            </span>
+            @if (update.updateAvailable) {
+              <button
+                type="button"
+                class="button small primary"
+                [title]="update.updateCommand"
+                [disabled]="!!updates.updating()[update.identifier]"
+                (click)="updates.update(update)"
+              >
+                {{ (updates.updating()[update.identifier] ? 'Updating…' : 'Update') | t }}
+              </button>
+            }
+          </div>
+        }
       </div>
     }
     <app-agent-options-card
@@ -125,8 +144,20 @@ export class AgentDetail {
   protected readonly update = computed(() =>
     this.updates.updates().find((update) => update.identifier === this.agent().identifier),
   );
+  private readonly agents = inject(AgentsStore);
+  private readonly toasts = inject(ToastStore);
   protected readonly claudeCode = CLAUDE_CODE;
   protected readonly status = versionStatus;
+
+  protected async setEnabled(enabled: boolean): Promise<void> {
+    try {
+      await this.agents.setEnabled(this.agent().identifier, enabled);
+      // An agent turned on again has its version read; one turned off leaves the list.
+      await this.updates.check();
+    } catch (error) {
+      this.toasts.showFailure(error);
+    }
+  }
 
   constructor() {
     // The agent opens at its top, wherever the list was scrolled.

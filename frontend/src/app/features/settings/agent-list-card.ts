@@ -26,7 +26,11 @@ export function versionStatus(update: CLIUpdate): string {
       <div class="card">
         @for (agent of agents(); track agent.identifier) {
           <!-- A click anywhere on the row opens the agent, its update aside. -->
-          <div class="row agent" [class.missing]="!agent.installed" (click)="opened.emit(agent)">
+          <div
+            class="row agent"
+            [class.missing]="!agent.installed || agent.disabled"
+            (click)="opened.emit(agent)"
+          >
             <!-- The search opens an agent as it opens a tab, through its name. -->
             <button type="button" class="open" data-settings-tab>
               <app-agent-icon [provider]="agent.identifier" [size]="20" />
@@ -38,7 +42,9 @@ export function versionStatus(update: CLIUpdate): string {
                   }
                 </span>
                 <span class="row-hint" [class.available]="updateOf(agent)?.updateAvailable">
-                  @if (updateOf(agent); as update) {
+                  @if (agent.disabled) {
+                    {{ 'Turned off' | t }}
+                  } @else if (updateOf(agent); as update) {
                     {{ status(update) | t: { version: update.latestVersion } }}
                   } @else {
                     {{ (agent.installed ? 'Installed' : 'Not installed') | t }}

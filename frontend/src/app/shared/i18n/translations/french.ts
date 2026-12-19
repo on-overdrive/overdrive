@@ -2024,4 +2024,9 @@ export const FRENCH: Record<string, string> = {
   'Built-in agents': 'Agents intégrés',
   'Give its command: each task runs it in its worktree, like the built-in agents.':
     'Indiquez sa commande : chaque tâche la lance dans son worktree, comme les agents intégrés.',
+  'Offer this agent': 'Proposer cet agent',
+  'Turned off, it is no longer offered for new tasks, new agents or transfers. It stays installed, and its conversations still resume.':
+    'Désactivé, il n’est plus proposé pour les nouvelles tâches, les nouveaux agents ni les transferts. Il reste installé et ses conversations reprennent toujours.',
+  'Turned off': 'Désactivé',
+  'turned off': 'désactivé',
 };

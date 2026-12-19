@@ -34,3 +34,28 @@ func TestDefaultAgentIsKeptUntilCleared(t *testing.T) {
 		t.Fatalf("clearing the default: %v, %q", err, service.DefaultAgent())
 	}
 }
+
+func TestAnAgentTurnedOffIsKeptButMarked(t *testing.T) {
+	registry := NewRegistry(namedProvider{"claude-code", "claude"}, namedProvider{"opencode", "opencode"})
+	service := NewService(registry, memorySettings{}, nil)
+	disabledOf := func() map[string]bool {
+		disabled := map[string]bool{}
+		for _, provider := range service.Providers() {
+			disabled[provider.Identifier] = provider.Disabled
+		}
+		return disabled
+	}
+
+	if err := service.SetAgentEnabled("opencode", false); err != nil {
+		t.Fatal(err)
+	}
+	if disabled := disabledOf(); !disabled["opencode"] || disabled["claude-code"] || len(disabled) != 2 {
+		t.Fatalf("disabled = %v", disabled)
+	}
+	if err := service.SetAgentEnabled("opencode", true); err != nil || disabledOf()["opencode"] {
+		t.Fatalf("turning it on again: %v", err)
+	}
+	if err := service.SetAgentEnabled("unknown", false); err == nil {
+		t.Fatal("an unknown agent was turned off")
+	}
+}

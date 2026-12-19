@@ -22,6 +22,11 @@ export interface Available {
     "source": string;
     "installed": boolean;
     "executablePath": string;
+
+    /**
+     * Disabled tells an agent the user turned off: kept, but not offered.
+     */
+    "disabled": boolean;
 }
 
 /**

@@ -1829,4 +1829,9 @@ export const CHINESE: Record<string, string> = {
   'Built-in agents': '内置智能体',
   'Give its command: each task runs it in its worktree, like the built-in agents.':
     '填写它的命令：每个任务都会在自己的工作树中运行它，就像内置智能体一样。',
+  'Offer this agent': '提供此智能体',
+  'Turned off, it is no longer offered for new tasks, new agents or transfers. It stays installed, and its conversations still resume.':
+    '关闭后，新任务、新智能体和转交时都不再提供它。它仍保持安装，其对话仍可继续。',
+  'Turned off': '已关闭',
+  'turned off': '已关闭',
 };

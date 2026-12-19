@@ -213,8 +213,12 @@ export class BotEditorDialog {
   );
   protected readonly tab = signal<Tab>('profile');
 
+  /** The usable agents, and the one of the bot even when turned off since. */
   protected readonly agentOptions = computed<SelectMenuOption<string>[]>(() =>
-    this.agents.installed().map((agent) => ({ value: agent.identifier, label: agent.displayName })),
+    this.agents
+      .installed()
+      .filter((agent) => !agent.disabled || agent.identifier === this.editing()?.providerIdentifier)
+      .map((agent) => ({ value: agent.identifier, label: agent.displayName })),
   );
 
   protected async save(): Promise<void> {

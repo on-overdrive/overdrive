@@ -111,14 +111,14 @@ func (service *Service) UseUpdateTerminals(terminals UpdateTerminals) {
 }
 
 // CLIUpdates reads, for each installed agent whose updates are known, its
-// version and the latest one. An agent whose version cannot be read is
-// left out.
+// version and the latest one. An agent whose version cannot be read, or that
+// the user turned off, is left out.
 func (service *Service) CLIUpdates() []CLIUpdate {
 	home, _ := os.UserHomeDir()
 	updates := []CLIUpdate{}
-	for _, available := range service.registry.List() {
+	for _, available := range service.Providers() {
 		source, known := cliUpdateSources[available.Identifier]
-		if !known || !available.Installed || available.Source != SourceBuiltIn {
+		if !known || !available.Installed || available.Disabled || available.Source != SourceBuiltIn {
 			continue
 		}
 		installed := installedVersion(available.ExecutablePath)

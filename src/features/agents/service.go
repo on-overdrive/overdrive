@@ -2,6 +2,7 @@ package agents
 
 import (
 	"encoding/json"
+	"slices"
 	"strings"
 
 	"github.com/overdrive-app/overdrive/src/domain"
@@ -25,9 +26,15 @@ func NewService(registry *Registry, settings SettingsStore, factory CustomProvid
 	return &Service{registry: registry, settings: settings, factory: factory}
 }
 
-// Providers returns every agent with whether it is installed.
+// Providers returns every agent with whether it is installed, and whether
+// the user turned it off.
 func (service *Service) Providers() []Available {
-	return service.registry.List()
+	providers := service.registry.List()
+	disabled := service.disabledAgents()
+	for index := range providers {
+		providers[index].Disabled = slices.Contains(disabled, providers[index].Identifier)
+	}
+	return providers
 }
 
 // CustomAgents returns the custom agents the user declared.

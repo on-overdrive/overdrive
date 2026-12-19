@@ -9,6 +9,11 @@ const DEFAULT_PROVIDER_STORAGE_KEY = 'overdrive.default-provider';
 export class AgentsStore {
   readonly providers = signal<Available[]>([]);
   readonly installed = computed(() => this.providers().filter((provider) => provider.installed));
+  /**
+   * The agents new work can start with: installed and not turned off. With
+   * only one, the screens that start an agent skip the choice.
+   */
+  readonly usable = computed(() => this.installed().filter((provider) => !provider.disabled));
   /** The agent chosen in the settings for new tasks; empty keeps the last used. */
   readonly chosenDefault = signal('');
   /** Whether clicking the branch of a project starts an agent when none runs there. */
@@ -54,6 +59,22 @@ export class AgentsStore {
     }
   }
 
+  /** Turns an agent on or off; off, it is kept but no longer offered. */
+  async setEnabled(identifier: string, enabled: boolean): Promise<void> {
+    const previous = this.providers();
+    this.providers.update((providers) =>
+      providers.map((provider) =>
+        provider.identifier === identifier ? { ...provider, disabled: !enabled } : provider,
+      ),
+    );
+    try {
+      await AgentsService.SetAgentEnabled(identifier, enabled);
+    } catch (error) {
+      this.providers.set(previous);
+      throw error;
+    }
+  }
+
   displayName(identifier: string): string {
     return (
       this.providers().find((provider) => provider.identifier === identifier)?.displayName ??
@@ -61,10 +82,10 @@ export class AgentsStore {
     );
   }
 
-  /** The agent chosen in the settings, else the one picked last time, else the first installed. */
+  /** The agent chosen in the settings, else the one picked last time, else the first usable. */
   defaultProvider(): string {
     const chosen = this.chosenDefault();
-    if (this.installed().some((provider) => provider.identifier === chosen)) {
+    if (this.usable().some((provider) => provider.identifier === chosen)) {
       return chosen;
     }
     let remembered = '';
@@ -73,10 +94,15 @@ export class AgentsStore {
     } catch {
       // No remembered choice.
     }
-    if (this.installed().some((provider) => provider.identifier === remembered)) {
+    if (this.usable().some((provider) => provider.identifier === remembered)) {
       return remembered;
     }
-    return this.installed()[0]?.identifier ?? this.providers()[0]?.identifier ?? '';
+    return (
+      this.usable()[0]?.identifier ??
+      this.installed()[0]?.identifier ??
+      this.providers()[0]?.identifier ??
+      ''
+    );
   }
 
   rememberDefault(identifier: string): void {

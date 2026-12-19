@@ -54,10 +54,12 @@ export class DefaultAgentCard {
     { value: '', label: this.i18n.t('Last used') },
     ...this.agents.providers().map((agent) => ({
       value: agent.identifier,
-      label: agent.installed
-        ? agent.displayName
-        : `${agent.displayName} — ${this.i18n.t('not installed')}`,
-      disabled: !agent.installed,
+      label: !agent.installed
+        ? `${agent.displayName} — ${this.i18n.t('not installed')}`
+        : agent.disabled
+          ? `${agent.displayName} — ${this.i18n.t('turned off')}`
+          : agent.displayName,
+      disabled: !agent.installed || agent.disabled,
     })),
   ]);
 

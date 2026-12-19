@@ -21,8 +21,8 @@ import * as $models from "./models.js";
 
 /**
  * CLIUpdates reads, for each installed agent whose updates are known, its
- * version and the latest one. An agent whose version cannot be read is
- * left out.
+ * version and the latest one. An agent whose version cannot be read, or that
+ * the user turned off, is left out.
  */
 export function CLIUpdates(): $CancellablePromise<$models.CLIUpdate[] | null> {
     return $Call.ByID(2459145260);
@@ -84,7 +84,8 @@ export function PrepareConfigurationFile(identifier: string, path: string): $Can
 }
 
 /**
- * Providers returns every agent with whether it is installed.
+ * Providers returns every agent with whether it is installed, and whether
+ * the user turned it off.
  */
 export function Providers(): $CancellablePromise<$models.Available[] | null> {
     return $Call.ByID(3571309646);
@@ -103,6 +104,15 @@ export function SaveCustomAgents(definitions: domain$0.CustomAgentDefinition[] |
  */
 export function SaveOptions(identifier: string, options: $models.Options): $CancellablePromise<void> {
     return $Call.ByID(3696440001, identifier, options);
+}
+
+/**
+ * SetAgentEnabled turns an agent on or off. An agent turned off stays
+ * installed and its conversations still resume, but new tasks, new agents and
+ * transfers no longer offer it, nor does Overdrive announce its updates.
+ */
+export function SetAgentEnabled(identifier: string, enabled: boolean): $CancellablePromise<void> {
+    return $Call.ByID(1329466518, identifier, enabled);
 }
 
 /**
