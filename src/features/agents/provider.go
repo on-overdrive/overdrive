@@ -85,6 +85,9 @@ type LaunchRequest struct {
 	// compacts its conversation; zero keeps the agent's default. Agents that
 	// cannot be told ignore it.
 	AutoCompactPercentage int
+	// AccountDirectory is the configuration folder of the Claude account
+	// Claude Code runs with; empty for its default one. Other agents ignore it.
+	AccountDirectory string
 }
 
 // MCPServer is an MCP server an agent starts and talks to over its standard

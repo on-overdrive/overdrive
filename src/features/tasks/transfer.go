@@ -24,6 +24,10 @@ type TransferRequest struct {
 	ProviderIdentifier string `json:"providerIdentifier"`
 	// Notes tell the new agent what is left to do.
 	Notes string `json:"notes"`
+	// Account is the Claude account the new agent runs with, when the user
+	// chose one; nil keeps the one of the project. It lets a conversation go
+	// on with another subscription.
+	Account *string `json:"account,omitempty"`
 }
 
 // Transfer starts another agent on the work of a session. The agent of that
@@ -79,6 +83,7 @@ func (orchestrator *Orchestrator) Transfer(request TransferRequest) error {
 		TerminalID:         request.TerminalID,
 		ProviderIdentifier: request.ProviderIdentifier,
 		Prompt:             "Take over this task from another agent: read " + path + " first.",
+		Account:            request.Account,
 	})
 }
 

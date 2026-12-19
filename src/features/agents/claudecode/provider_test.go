@@ -134,3 +134,35 @@ func TestTheChosenAutoCompactShareIsGivenToClaudeCode(t *testing.T) {
 		t.Fatal("the default of Claude Code is kept")
 	}
 }
+
+func TestAnAgentRunsWithTheFolderOfItsClaudeAccount(t *testing.T) {
+	provider := &Provider{projectsDirectory: t.TempDir()}
+	launch, _ := provider.Launch(agents.LaunchRequest{AccountDirectory: "/Users/me/.claude-work"})
+	if got := launch.Environment[configurationVariable]; got != "/Users/me/.claude-work" {
+		t.Fatalf("%s = %q", configurationVariable, got)
+	}
+	launch, _ = provider.Launch(agents.LaunchRequest{})
+	if _, set := launch.Environment[configurationVariable]; set {
+		t.Fatal("the default account was given a folder")
+	}
+}
+
+func TestTheTranscriptOfASessionIsFoundInTheFolderOfAnyAccount(t *testing.T) {
+	work := t.TempDir()
+	folder := filepath.Join(work, "projects", "-work-task")
+	if err := os.MkdirAll(folder, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	transcript := filepath.Join(folder, "1234.jsonl")
+	if err := os.WriteFile(transcript, []byte("{}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	provider := &Provider{projectsDirectory: t.TempDir()}
+	if provider.Transcript("1234") != "" {
+		t.Fatal("found a transcript of an account the provider does not know")
+	}
+	provider.UseAccounts(func() []string { return []string{work} })
+	if found := provider.Transcript("1234"); found != transcript {
+		t.Fatalf("transcript = %q", found)
+	}
+}

@@ -12,7 +12,7 @@ import (
 )
 
 // projectColumns are the columns scanProject reads.
-const projectColumns = "id, name, path, base_branch, git_repository, position, pinned, hidden, avatar_color, avatar_letter, group_id, created_at"
+const projectColumns = "id, name, path, base_branch, git_repository, position, pinned, hidden, avatar_color, avatar_letter, group_id, claude_account, created_at"
 
 // Repository stores the registered projects.
 type Repository struct {
@@ -81,14 +81,15 @@ func (repository *Repository) findBySamePath(path string) (domain.Project, bool,
 // Save inserts or updates a project.
 func (repository *Repository) Save(project domain.Project) error {
 	_, err := repository.database.Exec(`
-		INSERT INTO projects (id, name, path, base_branch, git_repository, position, pinned, hidden, avatar_color, avatar_letter, group_id, created_at)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+		INSERT INTO projects (id, name, path, base_branch, git_repository, position, pinned, hidden, avatar_color, avatar_letter, group_id, claude_account, created_at)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 		ON CONFLICT (id) DO UPDATE SET name = excluded.name, base_branch = excluded.base_branch, git_repository = excluded.git_repository,
 			position = excluded.position, pinned = excluded.pinned, hidden = excluded.hidden,
-			avatar_color = excluded.avatar_color, avatar_letter = excluded.avatar_letter, group_id = excluded.group_id`,
+			avatar_color = excluded.avatar_color, avatar_letter = excluded.avatar_letter, group_id = excluded.group_id,
+			claude_account = excluded.claude_account`,
 		project.ID, project.Name, project.Path, project.BaseBranch, project.GitRepository,
 		project.Position, project.Pinned, project.Hidden, project.AvatarColor, project.AvatarLetter,
-		nullIfEmpty(project.GroupID), project.CreatedAt.UTC().Format(time.RFC3339Nano))
+		nullIfEmpty(project.GroupID), project.ClaudeAccount, project.CreatedAt.UTC().Format(time.RFC3339Nano))
 	if err != nil {
 		return fmt.Errorf("saving project %s: %w", project.Name, err)
 	}
@@ -137,7 +138,7 @@ func scanProject(row scanner) (domain.Project, error) {
 	var createdAt string
 	var groupID sql.NullString
 	if err := row.Scan(&project.ID, &project.Name, &project.Path, &project.BaseBranch, &project.GitRepository,
-		&project.Position, &project.Pinned, &project.Hidden, &project.AvatarColor, &project.AvatarLetter, &groupID, &createdAt); err != nil {
+		&project.Position, &project.Pinned, &project.Hidden, &project.AvatarColor, &project.AvatarLetter, &groupID, &project.ClaudeAccount, &createdAt); err != nil {
 		return domain.Project{}, err
 	}
 	project.GroupID = groupID.String

@@ -23,6 +23,7 @@ import (
 	"github.com/overdrive-app/overdrive/src/features/automerge"
 	"github.com/overdrive-app/overdrive/src/features/babysitter"
 	"github.com/overdrive-app/overdrive/src/features/bots"
+	"github.com/overdrive-app/overdrive/src/features/claudeaccounts"
 	"github.com/overdrive-app/overdrive/src/features/cli"
 	"github.com/overdrive-app/overdrive/src/features/codereview"
 	"github.com/overdrive-app/overdrive/src/features/contexts"
@@ -97,42 +98,44 @@ type services struct {
 	sshTunnels       *sshconnections.Tunnels
 	teams            *teams.Coordinator
 
-	Terminals     *terminals.Service
-	Projects      *projects.Service
-	Worktrees     *worktrees.Service
-	Agents        *agents.Service
-	Tasks         *tasks.Service
-	Sessions      *sessions.Service
-	Contexts      *contexts.Service
-	Layouts       *layouts.Service
-	Notifications *notifications.Service
-	Diffs         *diffs.Service
-	SourceControl *sourcecontrol.Service
-	Themes        *themes.Service
-	Plugins       *plugins.Service
-	WindowChrome  *windowchrome.Service
-	Usage         *usage.Service
-	Activity      *activity.Service
-	Jira          *jira.Service
-	Conversations *conversations.Service
-	Dictation     *dictation.Service
-	Linear        *linear.Service
-	Scripts       *scripts.Service
-	ProjectRuns   *projectruns.Service
-	Reviews       *reviews.Service
-	Editors       *editors.Service
-	Files         *files.Service
-	Ports         *ports.Service
-	Updates       *updates.Service
-	Schedules     *schedules.Service
-	Babysitter    *babysitter.Service
-	Automerge     *automerge.Service
-	Assistant     *assistant.Service
-	CodeReview    *codereview.Service
-	SSH           *sshconnections.Service
-	StayAwake     *stayawake.Service
-	Onboarding    *onboarding.Service
-	Bots          *bots.Service
+	Terminals *terminals.Service
+	Projects  *projects.Service
+	// ClaudeAccounts are the Claude accounts Claude Code signs in with.
+	ClaudeAccounts *claudeaccounts.Service
+	Worktrees      *worktrees.Service
+	Agents         *agents.Service
+	Tasks          *tasks.Service
+	Sessions       *sessions.Service
+	Contexts       *contexts.Service
+	Layouts        *layouts.Service
+	Notifications  *notifications.Service
+	Diffs          *diffs.Service
+	SourceControl  *sourcecontrol.Service
+	Themes         *themes.Service
+	Plugins        *plugins.Service
+	WindowChrome   *windowchrome.Service
+	Usage          *usage.Service
+	Activity       *activity.Service
+	Jira           *jira.Service
+	Conversations  *conversations.Service
+	Dictation      *dictation.Service
+	Linear         *linear.Service
+	Scripts        *scripts.Service
+	ProjectRuns    *projectruns.Service
+	Reviews        *reviews.Service
+	Editors        *editors.Service
+	Files          *files.Service
+	Ports          *ports.Service
+	Updates        *updates.Service
+	Schedules      *schedules.Service
+	Babysitter     *babysitter.Service
+	Automerge      *automerge.Service
+	Assistant      *assistant.Service
+	CodeReview     *codereview.Service
+	SSH            *sshconnections.Service
+	StayAwake      *stayawake.Service
+	Onboarding     *onboarding.Service
+	Bots           *bots.Service
 
 	// mainWindow is set once the main window exists.
 	mainWindow *application.WebviewWindow
@@ -169,11 +172,20 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 	profileRepository := contexts.NewProfileRepository(paths.ProfilesDirectory())
 	taskContextRepository := contexts.NewTaskContextRepository(connection)
 	settingsRepository := settings.NewRepository(connection)
-	agentRegistry := agents.NewRegistry(claudecode.New(), codex.New(), opencode.New(), pi.New(), kimi.New())
+	claudeAccounts := claudeaccounts.NewService(settingsRepository, claudecode.ConfigurationDirectory())
+	claudeAccounts.UseLoginTerminals(updateTerminals{manager: terminalManager})
+	claudeProvider := claudecode.New()
+	claudeProvider.UseAccounts(claudeAccounts.Directories)
+	agentRegistry := agents.NewRegistry(claudeProvider, codex.New(), opencode.New(), pi.New(), kimi.New())
 	agentsService := agents.NewService(agentRegistry, settingsRepository, newCustomProvider)
 	agentsService.UseUpdateTerminals(updateTerminals{manager: terminalManager})
 
 	usageTracker := usage.NewTracker(bus, settingsRepository, claudecode.ProjectsDirectory())
+	// The meters show the plan limits of the default Claude account.
+	usageTracker.UseAccounts(func(taskID string, agentID string) bool {
+		session, err := sessionRepository.LatestForAgent(taskID, agentID)
+		return err == nil && session.Account != ""
+	})
 
 	hookListener, err := notifications.NewHookListener(nil)
 	if err != nil {
@@ -199,9 +211,10 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		Worktrees:  worktreeManager{manager: gitWorktrees},
 		Contexts:   contextSource{profiles: profileRepository, taskContexts: taskContextRepository},
 		Agents: agentLauncher{
-			registry:   agentRegistry,
-			options:    agentsService,
-			mcpServers: overdriveMCPServers(hookExecutable()),
+			registry:         agentRegistry,
+			options:          agentsService,
+			mcpServers:       overdriveMCPServers(hookExecutable()),
+			accountDirectory: claudeAccounts.Directory,
 		},
 		Terminals:      terminalRunner{manager: terminalManager},
 		Sessions:       sessionRepository,
@@ -331,14 +344,15 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		sshTunnels:       sshTunnels,
 		webSessions:      webSessions,
 
-		Terminals: terminals.NewService(terminalManager),
-		Projects:  projectService,
-		Worktrees: worktrees.NewService(gitWorktrees),
-		Agents:    agentsService,
-		Tasks:     taskService,
-		Sessions:  sessions.NewService(sessionRepository),
-		Bots:      botService,
-		Dictation: dictation.NewService(paths.DictationModelsDirectory(), bus),
+		Terminals:      terminals.NewService(terminalManager),
+		Projects:       projectService,
+		Worktrees:      worktrees.NewService(gitWorktrees),
+		Agents:         agentsService,
+		ClaudeAccounts: claudeAccounts,
+		Tasks:          taskService,
+		Sessions:       sessions.NewService(sessionRepository),
+		Bots:           botService,
+		Dictation:      dictation.NewService(paths.DictationModelsDirectory(), bus),
 		Conversations: conversations.NewService(
 			conversationSessions{repository: sessionRepository, running: orchestrator},
 			agentLauncher{registry: agentRegistry},

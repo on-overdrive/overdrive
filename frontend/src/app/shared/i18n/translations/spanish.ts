@@ -1865,4 +1865,24 @@ export const SPANISH: Record<string, string> = {
   'You will no longer see the commands the agents run nor the files they read and change, only what they tell you. An agent can then do something you did not expect without you noticing: check its work in the review before you push it.':
     'Ya no verás los comandos que ejecutan los agentes ni los archivos que leen y cambian, solo lo que te dicen. Un agente podría hacer algo inesperado sin que lo notes: revisa su trabajo en la revisión antes de enviarlo.',
   'Hide them': 'Ocultarlas',
+  'Claude accounts': 'Cuentas de Claude',
+  'Name of the account': 'Nombre de la cuenta',
+  'Sign in again': 'Volver a iniciar sesión',
+  'Sign in': 'Iniciar sesión',
+  'A name, such as Work': 'Un nombre, por ejemplo Trabajo',
+  'Name of the new account': 'Nombre de la nueva cuenta',
+  'Add an account': 'Añadir una cuenta',
+  'Each account keeps its own sign-in, settings and conversations, in a folder of its own. A conversation always goes on with the account it began with; the Transfer button hands one over to another account.':
+    'Cada cuenta guarda su propio inicio de sesión, ajustes y conversaciones, en una carpeta propia. Una conversación siempre continúa con la cuenta con la que empezó; el botón Transferir la pasa a otra cuenta.',
+  'Account of each project': 'Cuenta de cada proyecto',
+  'Claude account of {project}': 'Cuenta de Claude de {project}',
+  'Reading the sign-in…': 'Leyendo el inicio de sesión…',
+  'Not signed in': 'Sin sesión iniciada',
+  'Signed in as {email}': 'Sesión iniciada como {email}',
+  'Signed in': 'Sesión iniciada',
+  'Remove the account {name}?': '¿Quitar la cuenta {name}?',
+  'Its projects go back to the default account. Its folder stays, with its sign-in and its conversations: {folder}':
+    'Sus proyectos vuelven a la cuenta predeterminada. Su carpeta se queda, con su inicio de sesión y sus conversaciones: {folder}',
+  'Sign in to Claude ({name})': 'Iniciar sesión en Claude ({name})',
+  'Claude account': 'Cuenta de Claude',
 };

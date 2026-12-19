@@ -270,6 +270,13 @@ export interface TransferRequest {
      * Notes tell the new agent what is left to do.
      */
     "notes": string;
+
+    /**
+     * Account is the Claude account the new agent runs with, when the user
+     * chose one; nil keeps the one of the project. It lets a conversation go
+     * on with another subscription.
+     */
+    "account"?: string | null;
 }
 
 /**

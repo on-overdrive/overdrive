@@ -47,6 +47,10 @@ type AgentStartRequest struct {
 	// Choice is the model chosen for the agent; a resumed session keeps its
 	// own. Only the backend sets it.
 	Choice domain.ModelChoice `json:"-"`
+	// Account is the Claude account of a new session, in place of the one of
+	// the project; empty for the default one. A resumed session keeps its own.
+	// Only the backend sets it.
+	Account *string `json:"-"`
 }
 
 // stoppedExitCode is the exit code of a process the user or the application
@@ -151,6 +155,10 @@ func (orchestrator *Orchestrator) StartAgent(request AgentStartRequest) error {
 		LeftOutOverdriveTools:  savings.LeftOutOverdriveTools,
 		Work:                   work,
 		Choice:                 choice,
+		Account:                project.ClaudeAccount,
+	}
+	if request.Account != nil {
+		specification.Account = *request.Account
 	}
 
 	command, resumed, err := orchestrator.agentCommand(task, terminalID, providerIdentifier, specification, request)
@@ -261,6 +269,9 @@ func (orchestrator *Orchestrator) agentCommand(task domain.Task, terminalID stri
 			return command, nil, err
 		}
 		if resumable {
+			// Claude Code continues a conversation only with the account that
+			// began it.
+			specification.Account = session.Account
 			command, err := launcher.Resume(providerIdentifier, specification, session.ProviderSessionIdentifier)
 			return command, &session, err
 		}
@@ -290,6 +301,7 @@ func (orchestrator *Orchestrator) recordSession(taskID string, terminalID string
 		StartedAt:                 now,
 		Work:                      specification.Work,
 		Choice:                    specification.Choice,
+		Account:                   specification.Account,
 	}
 	return session, orchestrator.dependencies.Sessions.Start(session)
 }

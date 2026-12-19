@@ -135,6 +135,11 @@ export const SETTINGS_INDEX: Partial<Record<SettingsSection, IndexedSetting[]>> 
       label: 'Check now',
       hint: 'Read at launch and every six hours, from what each agent notes of its releases.',
     },
+    {
+      label: 'Claude accounts',
+      hint: 'Each account keeps its own sign-in, settings and conversations, in a folder of its own. A conversation always goes on with the account it began with; the Transfer button hands one over to another account.',
+    },
+    { label: 'Account of each project' },
     { label: 'Mode' },
     { label: 'Model' },
     { label: 'More flags' },

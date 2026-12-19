@@ -1,0 +1,231 @@
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import type { Account } from '@backend/features/claudeaccounts';
+import { ConfirmationStore } from '@core/dialogs/confirmation-store';
+import { ToastStore } from '@core/notifications/toast-store';
+import { ClaudeAccountsStore } from '@core/workspace/claude-accounts-store';
+import { ProjectsStore } from '@core/workspace/projects-store';
+import { TerminalStatesStore } from '@features/layout/terminal-states-store';
+import { GlobalRunsStore } from '@features/scripts/global-runs-store';
+import { I18nStore } from '@shared/i18n/i18n-store';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
+import { SelectMenu, type SelectMenuOption } from '@shared/select-menu';
+
+/**
+ * The Claude accounts Claude Code signs in with, such as a personal and a
+ * work subscription, and the account each project works with.
+ */
+@Component({
+  selector: 'app-claude-accounts-card',
+  imports: [TranslatePipe, SelectMenu],
+  template: `
+    <section>
+      <h3 class="card-title">{{ 'Claude accounts' | t }}</h3>
+      <div class="card">
+        @for (account of store.accounts(); track account.identifier) {
+          <div class="row">
+            <span class="row-text">
+              <input
+                class="input name"
+                [attr.aria-label]="'Name of the account' | t"
+                [value]="account.name"
+                (change)="rename(account, $any($event.target))"
+              />
+              <span class="row-hint" [title]="account.directory">{{
+                statusOf(account) | t: { email: store.statuses()[account.identifier]?.email ?? '' }
+              }}</span>
+            </span>
+            <button
+              type="button"
+              class="button small"
+              [disabled]="signingIn() === account.identifier"
+              (click)="signIn(account)"
+            >
+              {{
+                (store.statuses()[account.identifier]?.signedIn ? 'Sign in again' : 'Sign in') | t
+              }}
+            </button>
+            @if (account.identifier) {
+              <button type="button" class="button small" (click)="remove(account)">
+                {{ 'Remove' | t }}
+              </button>
+            }
+          </div>
+        }
+        <form class="row" (submit)="add($event)">
+          <input
+            class="input"
+            [placeholder]="'A name, such as Work' | t"
+            [attr.aria-label]="'Name of the new account' | t"
+            [value]="newName()"
+            (input)="newName.set($any($event.target).value)"
+          />
+          <button type="submit" class="button small primary" [disabled]="!newName().trim()">
+            {{ 'Add an account' | t }}
+          </button>
+        </form>
+        <div class="row">
+          <span class="row-hint">{{
+            'Each account keeps its own sign-in, settings and conversations, in a folder of its own. A conversation always goes on with the account it began with; the Transfer button hands one over to another account.'
+              | t
+          }}</span>
+        </div>
+      </div>
+    </section>
+    @if (store.configured() && projects.projects().length > 0) {
+      <section>
+        <h3 class="card-title">{{ 'Account of each project' | t }}</h3>
+        <div class="card">
+          @for (project of projects.projects(); track project.id) {
+            <div class="row">
+              <span class="row-text">
+                <span class="row-label">{{ project.name }}</span>
+              </span>
+              <app-select-menu
+                [label]="'Claude account of {project}' | t: { project: project.name }"
+                [options]="options()"
+                [value]="store.known(project.claudeAccount)"
+                (valueChange)="choose(project.id, $event)"
+              />
+            </div>
+          }
+        </div>
+      </section>
+    }
+  `,
+  styleUrl: './settings-card.css',
+  styles: `
+    :host {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-6);
+    }
+    section {
+      display: flex;
+      flex-direction: column;
+    }
+    .name {
+      max-width: 240px;
+      font-weight: 600;
+    }
+    form input {
+      flex: 1;
+    }
+  `,
+})
+export class ClaudeAccountsCard {
+  protected readonly store = inject(ClaudeAccountsStore);
+  protected readonly projects = inject(ProjectsStore);
+  private readonly confirmations = inject(ConfirmationStore);
+  private readonly toasts = inject(ToastStore);
+  private readonly globalRuns = inject(GlobalRunsStore);
+  private readonly terminalStates = inject(TerminalStatesStore);
+  private readonly i18n = inject(I18nStore);
+
+  protected readonly newName = signal('');
+  /** The account signing in now, and the terminal it signs in from. */
+  protected readonly signingIn = signal<string | undefined>(undefined);
+  private signInTerminal = '';
+  protected readonly options = computed<SelectMenuOption<string>[]>(() =>
+    this.store.accounts().map((account) => ({ value: account.identifier, label: account.name })),
+  );
+
+  constructor() {
+    void this.store.refresh().then(() => this.store.readStatuses());
+    // Once the sign-in ends, the account tells where it stands.
+    effect(() => {
+      if (this.signingIn() === undefined || !this.signInTerminal) {
+        return;
+      }
+      if (!this.terminalStates.stateOf(this.signInTerminal).running) {
+        untracked(() => {
+          this.signingIn.set(undefined);
+          void this.store.readStatuses();
+        });
+      }
+    });
+  }
+
+  protected statusOf(account: Account): string {
+    const status = this.store.statuses()[account.identifier];
+    if (!status) {
+      return 'Reading the sign-in…';
+    }
+    if (!status.signedIn) {
+      return 'Not signed in';
+    }
+    return status.email ? 'Signed in as {email}' : 'Signed in';
+  }
+
+  protected async add(event: Event): Promise<void> {
+    event.preventDefault();
+    try {
+      const account = await this.store.add(this.newName());
+      this.newName.set('');
+      await this.signIn(account);
+    } catch (error) {
+      this.toasts.showFailure(error);
+    }
+  }
+
+  protected async rename(account: Account, field: HTMLInputElement): Promise<void> {
+    if (field.value.trim() === account.name) {
+      return;
+    }
+    try {
+      await this.store.rename(account.identifier, field.value);
+    } catch (error) {
+      field.value = account.name;
+      this.toasts.showFailure(error);
+    }
+  }
+
+  protected async remove(account: Account): Promise<void> {
+    const confirmed = await this.confirmations.ask({
+      title: this.i18n.t('Remove the account {name}?', { name: account.name }),
+      message: this.i18n.t(
+        'Its projects go back to the default account. Its folder stays, with its sign-in and its conversations: {folder}',
+        { folder: account.directory },
+      ),
+      confirmLabel: 'Remove',
+      tone: 'danger',
+    });
+    if (!confirmed) {
+      return;
+    }
+    try {
+      await this.store.remove(account.identifier);
+      await this.projects.refresh();
+    } catch (error) {
+      this.toasts.showFailure(error);
+    }
+  }
+
+  /** Signs an account in from a terminal of the scripts panel. */
+  protected async signIn(account: Account): Promise<void> {
+    const terminalId = crypto.randomUUID();
+    try {
+      await this.store.signIn(account.identifier, terminalId);
+    } catch (error) {
+      this.toasts.showFailure(error);
+      return;
+    }
+    this.signInTerminal = terminalId;
+    this.signingIn.set(account.identifier);
+    await this.globalRuns.adopt(
+      terminalId,
+      this.i18n.t('Sign in to Claude ({name})', { name: account.name }),
+      async () => {
+        await this.signIn(account);
+        return this.signInTerminal;
+      },
+    );
+  }
+
+  protected async choose(projectId: string, account: string): Promise<void> {
+    try {
+      await this.projects.setClaudeAccount(projectId, account);
+    } catch (error) {
+      this.toasts.showFailure(error);
+    }
+  }
+}

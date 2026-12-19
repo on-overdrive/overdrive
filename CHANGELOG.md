@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Claude accounts, such as a personal and a work subscription: add them in
+  Settings → Agents, sign each in, and choose the account of each project.
+  Each keeps its own sign-in, settings and conversations, in a folder of its
+  own. A conversation goes on with the account it began with, and the Transfer
+  button hands it over to another account. Without a second account, nothing
+  changes.
 - A setting hides the tool calls in the chat, which then shows what the agents
   say and what they do now. Turning it on warns first that the commands they
   run and the files they change no longer show.

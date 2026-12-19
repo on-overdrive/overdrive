@@ -25,9 +25,12 @@ func (provider *Provider) RemoteSessionURL(sessionIdentifier string) string {
 	if sessionIdentifier == "" {
 		return ""
 	}
-	paths, err := filepath.Glob(filepath.Join(provider.sessionsDirectory, "*.json"))
-	if err != nil {
-		return ""
+	paths := []string{}
+	for _, folder := range provider.folders(provider.sessionsDirectory, "sessions") {
+		matches, err := filepath.Glob(filepath.Join(folder, "*.json"))
+		if err == nil {
+			paths = append(paths, matches...)
+		}
 	}
 	// A process that crashed leaves its file behind: the latest one tells.
 	var latest runningSession

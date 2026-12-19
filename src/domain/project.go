@@ -23,9 +23,12 @@ type Project struct {
 	GroupID string `json:"groupId"`
 	// AvatarColor and AvatarLetter customise the square shown before the
 	// project name; empty values give a color and letter from the name.
-	AvatarColor  string    `json:"avatarColor"`
-	AvatarLetter string    `json:"avatarLetter"`
-	CreatedAt    time.Time `json:"createdAt"`
+	AvatarColor  string `json:"avatarColor"`
+	AvatarLetter string `json:"avatarLetter"`
+	// ClaudeAccount is the Claude account the agents of the project use; empty
+	// for the default one of Claude Code.
+	ClaudeAccount string    `json:"claudeAccount"`
+	CreatedAt     time.Time `json:"createdAt"`
 }
 
 // ProjectGroup gathers projects in the sidebar. Groups and ungrouped projects

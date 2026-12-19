@@ -19,6 +19,12 @@ export interface AgentSession {
      * Work is what started the session; it resumes with the same model.
      */
     "work"?: AgentWork;
+
+    /**
+     * Account is the Claude account the session ran with, kept when it
+     * resumes; empty for the default one.
+     */
+    "account"?: string;
 }
 
 /**
@@ -533,6 +539,12 @@ export interface Project {
      */
     "avatarColor": string;
     "avatarLetter": string;
+
+    /**
+     * ClaudeAccount is the Claude account the agents of the project use; empty
+     * for the default one of Claude Code.
+     */
+    "claudeAccount": string;
     "createdAt": string;
 }
 

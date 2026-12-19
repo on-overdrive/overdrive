@@ -43,6 +43,7 @@ export const SAMPLE_PROJECT: Project = {
   groupId: '',
   avatarColor: '',
   avatarLetter: '',
+  claudeAccount: '',
   createdAt: '',
 };
 

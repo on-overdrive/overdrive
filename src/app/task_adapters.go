@@ -118,6 +118,9 @@ type agentLauncher struct {
 	// mcpServers are the MCP servers of Overdrive given to the agent of a
 	// task; nil gives none.
 	mcpServers func(taskID string, leftOutTools []string) []agents.MCPServer
+	// accountDirectory gives the configuration folder of a Claude account;
+	// nil runs every agent with its default one.
+	accountDirectory func(account string) string
 }
 
 // launchRequest adds the options the user chose for the agent.
@@ -132,7 +135,15 @@ func (launcher agentLauncher) launchRequest(providerIdentifier string, specifica
 		ExtraArguments:        launcher.options.LaunchArguments(providerIdentifier, specification.Work, agents.WorkOptions(specification.Choice)),
 		MCPServers:            launcher.mcpServersOf(specification),
 		AutoCompactPercentage: specification.AutoCompactPercentage,
+		AccountDirectory:      launcher.accountDirectoryOf(specification.Account),
 	}
+}
+
+func (launcher agentLauncher) accountDirectoryOf(account string) string {
+	if launcher.accountDirectory == nil {
+		return ""
+	}
+	return launcher.accountDirectory(account)
 }
 
 func (launcher agentLauncher) mcpServersOf(specification tasks.AgentSpecification) []agents.MCPServer {

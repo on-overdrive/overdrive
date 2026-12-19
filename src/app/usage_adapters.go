@@ -3,6 +3,7 @@ package app
 import (
 	"fmt"
 	"math"
+	"path/filepath"
 	"time"
 
 	"github.com/overdrive-app/overdrive/src/domain"
@@ -75,7 +76,12 @@ func (adapter agentConversations) Conversation(providerIdentifier string, sessio
 	var found bool
 	switch providerIdentifier {
 	case claudecode.Identifier:
-		conversation, found = usage.ReadConversation(adapter.claudeProjects, sessionIdentifier)
+		// The folder of the Claude account that ran the session holds it.
+		projects := adapter.claudeProjects
+		if transcript := adapter.launcher.Transcript(providerIdentifier, sessionIdentifier); transcript != "" {
+			projects = filepath.Dir(filepath.Dir(transcript))
+		}
+		conversation, found = usage.ReadConversation(projects, sessionIdentifier)
 	case codex.Identifier:
 		conversation, found = usage.ReadCodexConversation(adapter.launcher.Transcript(providerIdentifier, sessionIdentifier))
 	case pi.Identifier:

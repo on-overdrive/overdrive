@@ -1795,4 +1795,24 @@ export const CHINESE: Record<string, string> = {
   'You will no longer see the commands the agents run nor the files they read and change, only what they tell you. An agent can then do something you did not expect without you noticing: check its work in the review before you push it.':
     '你将不再看到智能体运行的命令以及它们读取和修改的文件，只能看到它们告诉你的内容。智能体可能会做出意料之外的事而你不会察觉：推送之前请在审查中检查它的工作。',
   'Hide them': '隐藏',
+  'Claude accounts': 'Claude 账号',
+  'Name of the account': '账号名称',
+  'Sign in again': '重新登录',
+  'Sign in': '登录',
+  'A name, such as Work': '名称，例如 工作',
+  'Name of the new account': '新账号名称',
+  'Add an account': '添加账号',
+  'Each account keeps its own sign-in, settings and conversations, in a folder of its own. A conversation always goes on with the account it began with; the Transfer button hands one over to another account.':
+    '每个账号在自己的文件夹中保存各自的登录、设置和对话。对话始终使用开始它的账号继续；“转交”按钮可将其交给另一个账号。',
+  'Account of each project': '各项目的账号',
+  'Claude account of {project}': '{project} 的 Claude 账号',
+  'Reading the sign-in…': '正在读取登录状态…',
+  'Not signed in': '未登录',
+  'Signed in as {email}': '已登录为 {email}',
+  'Signed in': '已登录',
+  'Remove the account {name}?': '移除账号 {name}？',
+  'Its projects go back to the default account. Its folder stays, with its sign-in and its conversations: {folder}':
+    '其项目将回到默认账号。其文件夹会保留，包括登录信息和对话：{folder}',
+  'Sign in to Claude ({name})': '登录 Claude（{name}）',
+  'Claude account': 'Claude 账号',
 };

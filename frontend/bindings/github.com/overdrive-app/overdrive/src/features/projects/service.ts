@@ -97,6 +97,14 @@ export function SetBaseBranch(projectID: string, branch: string): $CancellablePr
 }
 
 /**
+ * SetClaudeAccount chooses the Claude account the new agents of the project
+ * use; empty for the default one. A session keeps the account it began with.
+ */
+export function SetClaudeAccount(projectID: string, account: string): $CancellablePromise<domain$0.Project> {
+    return $Call.ByID(3561101937, projectID, account);
+}
+
+/**
  * SetGroup moves a project into a group; an empty group identifier ungroups it.
  */
 export function SetGroup(projectID: string, groupID: string): $CancellablePromise<domain$0.Project> {

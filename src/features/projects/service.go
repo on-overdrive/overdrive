@@ -137,6 +137,12 @@ func (service *Service) SetAvatar(projectID string, color string, letter string)
 	})
 }
 
+// SetClaudeAccount chooses the Claude account the new agents of the project
+// use; empty for the default one. A session keeps the account it began with.
+func (service *Service) SetClaudeAccount(projectID string, account string) (domain.Project, error) {
+	return service.update(projectID, func(project *domain.Project) { project.ClaudeAccount = strings.TrimSpace(account) })
+}
+
 // Reorder places the projects and groups in the given order.
 func (service *Service) Reorder(identifiers []string) error {
 	return service.repository.Reorder(identifiers)

@@ -185,6 +185,20 @@ type updateTerminals struct {
 	manager *terminals.Manager
 }
 
+// StartLogin runs a sign-in of Claude Code, with the folder of its account.
+func (adapter updateTerminals) StartLogin(terminalID string, title string, command []string, environment map[string]string) error {
+	home, _ := os.UserHomeDir()
+	_, err := adapter.manager.Start(terminals.StartOptions{
+		TerminalID:       terminalID,
+		Role:             domain.TerminalRoleScript,
+		Title:            title,
+		Command:          command,
+		WorkingDirectory: home,
+		Environment:      environment,
+	})
+	return err
+}
+
 func (adapter updateTerminals) StartUpdate(terminalID string, title string, command []string) error {
 	home, _ := os.UserHomeDir()
 	_, err := adapter.manager.Start(terminals.StartOptions{

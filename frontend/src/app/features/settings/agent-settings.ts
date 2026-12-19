@@ -11,6 +11,7 @@ import { AgentOptionsCard } from './agent-options-card';
 import { BranchAgentCard } from './branch-agent-card';
 import { DefaultAgentCard } from './default-agent-card';
 import { AgentUpdatesCard } from './agent-updates-card';
+import { ClaudeAccountsCard } from './claude-accounts-card';
 import { CustomAgentSettings } from './custom-agent-settings';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
@@ -21,6 +22,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
     TranslatePipe,
     DefaultAgentCard,
     AgentUpdatesCard,
+    ClaudeAccountsCard,
     BranchAgentCard,
     AgentOptionsCard,
     CustomAgentSettings,
@@ -28,6 +30,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
   template: `
     <app-default-agent-card />
     <app-agent-updates-card />
+    <app-claude-accounts-card />
     <app-branch-agent-card />
     @for (agent of builtIn(); track agent.identifier) {
       <app-agent-options-card

@@ -4,8 +4,10 @@ package claudecode
 import (
 	"context"
 	"encoding/json"
+	"os"
 	"path/filepath"
 	"strconv"
+	"sync"
 	"time"
 
 	"github.com/overdrive-app/overdrive/src/domain"
@@ -21,6 +23,9 @@ const (
 	// autoCompactVariable sets the share of the context, in percent, at which
 	// Claude Code compacts the conversation.
 	autoCompactVariable = "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE"
+	// configurationVariable points Claude Code to the configuration folder of
+	// a Claude account.
+	configurationVariable = "CLAUDE_CONFIG_DIR"
 )
 
 // Provider launches Claude Code. The session identifier is chosen up front
@@ -32,6 +37,36 @@ type Provider struct {
 	projectsDirectory string
 	// sessionsDirectory holds one file per running Claude Code process.
 	sessionsDirectory string
+	mutex             sync.Mutex
+	// accounts returns the configuration folders of the Claude accounts,
+	// whose transcripts and processes are looked for too; nil for none.
+	accounts func() []string
+}
+
+// UseAccounts makes the provider look for transcripts and processes in the
+// configuration folders of every Claude account, besides the default one.
+func (provider *Provider) UseAccounts(directories func() []string) {
+	provider.mutex.Lock()
+	defer provider.mutex.Unlock()
+	provider.accounts = directories
+}
+
+// folders returns a folder of each Claude account, such as its "projects",
+// the default account first.
+func (provider *Provider) folders(defaultFolder string, name string) []string {
+	provider.mutex.Lock()
+	accounts := provider.accounts
+	provider.mutex.Unlock()
+	folders := []string{defaultFolder}
+	if accounts == nil {
+		return folders
+	}
+	for _, directory := range accounts() {
+		if folder := filepath.Join(directory, name); folder != defaultFolder {
+			folders = append(folders, folder)
+		}
+	}
+	return folders
 }
 
 // New returns the Claude Code provider reading transcripts from the Claude
@@ -56,16 +91,30 @@ func (provider *Provider) hasTranscript(sessionIdentifier string) bool {
 	return provider.Transcript(sessionIdentifier) != ""
 }
 
-// Transcript returns the file Claude Code records a session in.
+// Transcript returns the file Claude Code records a session in, in the
+// folder of whichever Claude account ran it. Should two hold it, the one
+// written last tells.
 func (provider *Provider) Transcript(sessionIdentifier string) string {
 	if sessionIdentifier == "" {
 		return ""
 	}
-	matches, err := filepath.Glob(filepath.Join(provider.projectsDirectory, "*", sessionIdentifier+".jsonl"))
-	if err != nil || len(matches) == 0 {
-		return ""
+	latest, latestTime := "", time.Time{}
+	for _, projects := range provider.folders(provider.projectsDirectory, "projects") {
+		matches, err := filepath.Glob(filepath.Join(projects, "*", sessionIdentifier+".jsonl"))
+		if err != nil {
+			continue
+		}
+		for _, match := range matches {
+			information, err := os.Stat(match)
+			if err != nil {
+				continue
+			}
+			if latest == "" || information.ModTime().After(latestTime) {
+				latest, latestTime = match, information.ModTime()
+			}
+		}
 	}
-	return matches[0]
+	return latest
 }
 
 // Descriptor describes Claude Code.
@@ -118,12 +167,20 @@ func (provider *Provider) Resume(request agents.LaunchRequest, sessionIdentifier
 	return agents.Launch{Arguments: withPrompt(arguments, request.Prompt), SessionIdentifier: sessionIdentifier, Environment: environment(request)}, nil
 }
 
-// environment tells Claude Code when to compact, when the user chose it.
+// environment tells Claude Code when to compact, when the user chose it, and
+// the folder of the Claude account it runs with, other than the default one.
 func environment(request agents.LaunchRequest) map[string]string {
-	if request.AutoCompactPercentage <= 0 {
+	variables := map[string]string{}
+	if request.AutoCompactPercentage > 0 {
+		variables[autoCompactVariable] = strconv.Itoa(request.AutoCompactPercentage)
+	}
+	if request.AccountDirectory != "" {
+		variables[configurationVariable] = request.AccountDirectory
+	}
+	if len(variables) == 0 {
 		return nil
 	}
-	return map[string]string{autoCompactVariable: strconv.Itoa(request.AutoCompactPercentage)}
+	return variables
 }
 
 // DiscoverSession is never needed: the identifier is chosen at launch.

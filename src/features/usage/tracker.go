@@ -28,6 +28,18 @@ type Tracker struct {
 	history []Sample
 	// calibration is the latest price of one percent of each limit.
 	calibration calibration
+	// otherAccount tells whether an agent runs with another Claude account
+	// than the default one, whose plan limits are not those shown; nil when
+	// every agent runs with the default one.
+	otherAccount func(taskID string, agentID string) bool
+}
+
+// UseAccounts tells the tracker which agents run with another Claude account
+// than the default one: the plan limits they report are left out.
+func (tracker *Tracker) UseAccounts(otherAccount func(taskID string, agentID string) bool) {
+	tracker.mutex.Lock()
+	defer tracker.mutex.Unlock()
+	tracker.otherAccount = otherAccount
 }
 
 // Account holds the plan limits shared by every Claude Code task.
@@ -59,6 +71,13 @@ func (tracker *Tracker) RecordStatusLine(taskID string, agentID string, payload 
 		return
 	}
 	usage.AgentID = agentID
+	tracker.mutex.RLock()
+	otherAccount := tracker.otherAccount
+	tracker.mutex.RUnlock()
+	if otherAccount != nil && otherAccount(taskID, agentID) {
+		// The limits of another subscription would mix with those shown.
+		usage.FiveHour, usage.SevenDay = nil, nil
+	}
 	tracker.mutex.Lock()
 	var history []Sample
 	if usage.FiveHour != nil || usage.SevenDay != nil {

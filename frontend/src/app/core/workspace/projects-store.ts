@@ -63,6 +63,12 @@ export class ProjectsStore {
     await this.refresh();
   }
 
+  /** Chooses the Claude account the new agents of a project use; empty for the default one. */
+  async setClaudeAccount(projectId: string, account: string): Promise<void> {
+    await ProjectsService.SetClaudeAccount(projectId, account);
+    await this.refresh();
+  }
+
   async setHidden(projectId: string, hidden: boolean): Promise<void> {
     await ProjectsService.SetHidden(projectId, hidden);
     await this.refresh();

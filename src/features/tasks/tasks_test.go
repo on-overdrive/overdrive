@@ -97,11 +97,19 @@ func (fake *fakeContexts) ContextDirectory() string { return ".overdrive" }
 
 type fakeAgents struct{}
 
-func (fakeAgents) Launch(string, AgentSpecification) (AgentCommand, error) {
-	return AgentCommand{Arguments: []string{"agent"}, SessionIdentifier: "session-1"}, nil
+func (fakeAgents) Launch(_ string, specification AgentSpecification) (AgentCommand, error) {
+	return AgentCommand{Arguments: []string{"agent"}, SessionIdentifier: "session-1", Environment: accountEnvironment(specification)}, nil
 }
-func (fakeAgents) Resume(_ string, _ AgentSpecification, identifier string) (AgentCommand, error) {
-	return AgentCommand{Arguments: []string{"agent", "--resume", identifier}, SessionIdentifier: identifier}, nil
+func (fakeAgents) Resume(_ string, specification AgentSpecification, identifier string) (AgentCommand, error) {
+	return AgentCommand{Arguments: []string{"agent", "--resume", identifier}, SessionIdentifier: identifier, Environment: accountEnvironment(specification)}, nil
+}
+
+// accountEnvironment shows the Claude account an agent runs with.
+func accountEnvironment(specification AgentSpecification) map[string]string {
+	if specification.Account == "" {
+		return nil
+	}
+	return map[string]string{"ACCOUNT": specification.Account}
 }
 func (fakeAgents) DiscoverSession(context.Context, string, string, time.Time) (string, error) {
 	return "", nil
@@ -910,5 +918,36 @@ func TestRestoreWorktreeChecksTheBranchOfTheTaskOutAgain(t *testing.T) {
 		restored.StartPoint != "main" || restored.RepositoryPath == "" ||
 		len(restored.SharedFiles) != 1 || restored.SharedFiles[0] != ".env" {
 		t.Fatalf("restored = %+v", restored)
+	}
+}
+
+func TestAnAgentRunsWithTheAccountOfItsProjectAndASessionKeepsItsOwn(t *testing.T) {
+	environment := newTestEnvironment(t, domain.ProjectConfiguration{})
+	project, _ := environment.orchestrator.dependencies.Projects.Find("project")
+	project.ClaudeAccount = "work"
+	environment.orchestrator.dependencies.Projects = fakeProjects{project: project}
+	task, _ := environment.orchestrator.Create(CreateRequest{ProjectID: "project", Title: "Accounts", ProviderIdentifier: "claude-code"})
+	agentTerminal := domain.AgentTerminalID(task.ID)
+	waitFor(t, func() bool { return environment.terminals.IsRunning(agentTerminal) })
+	started := environment.terminals.startedTerminals()
+	if account := started[len(started)-1].Environment["ACCOUNT"]; account != "work" {
+		t.Fatalf("account = %q, want work", account)
+	}
+	session, _ := environment.sessions.LatestForAgent(task.ID, agentTerminal)
+	if session.Account != "work" {
+		t.Fatalf("session account = %q", session.Account)
+	}
+
+	// The project moves to another account: the session goes on with its own.
+	project.ClaudeAccount = ""
+	environment.orchestrator.dependencies.Projects = fakeProjects{project: project}
+	_ = environment.terminals.Close(agentTerminal)
+	environment.orchestrator.ObserveExit(agentTerminal, task.ID, 0)
+	if err := environment.orchestrator.Resume(task.ID); err != nil {
+		t.Fatal(err)
+	}
+	started = environment.terminals.startedTerminals()
+	if account := started[len(started)-1].Environment["ACCOUNT"]; account != "work" {
+		t.Fatalf("resumed account = %q, want work", account)
 	}
 }

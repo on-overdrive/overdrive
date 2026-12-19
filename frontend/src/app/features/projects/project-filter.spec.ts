@@ -15,6 +15,7 @@ function project(id: string, name: string, position: number, pinned = false): Pr
     groupId: '',
     avatarColor: '',
     avatarLetter: '',
+    claudeAccount: '',
     createdAt: '2026-01-01T00:00:00Z',
   };
 }

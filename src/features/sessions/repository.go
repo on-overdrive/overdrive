@@ -23,12 +23,12 @@ func NewRepository(connection *sql.DB) *Repository {
 	return &Repository{database: connection}
 }
 
-const sessionColumns = `id, task_id, terminal_id, provider_identifier, provider_session_identifier, started_at, ended_at, exit_code, work, model, effort`
+const sessionColumns = `id, task_id, terminal_id, provider_identifier, provider_session_identifier, started_at, ended_at, exit_code, work, model, effort, account`
 
 // Start records a new session.
 func (repository *Repository) Start(session domain.AgentSession) error {
-	_, err := repository.database.Exec(`INSERT INTO agent_sessions (id, task_id, terminal_id, provider_identifier, provider_session_identifier, started_at, work, model, effort) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-		session.ID, session.TaskID, session.TerminalID, session.ProviderIdentifier, session.ProviderSessionIdentifier, database.FormatTime(session.StartedAt), string(session.Work), session.Choice.Model, session.Choice.Effort)
+	_, err := repository.database.Exec(`INSERT INTO agent_sessions (id, task_id, terminal_id, provider_identifier, provider_session_identifier, started_at, work, model, effort, account) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		session.ID, session.TaskID, session.TerminalID, session.ProviderIdentifier, session.ProviderSessionIdentifier, database.FormatTime(session.StartedAt), string(session.Work), session.Choice.Model, session.Choice.Effort, session.Account)
 	if err != nil {
 		return fmt.Errorf("recording the agent session: %w", err)
 	}
@@ -185,7 +185,7 @@ func scanSession(row scanner) (domain.AgentSession, error) {
 	var session domain.AgentSession
 	var startedAt, endedAt string
 	var exitCode sql.NullInt64
-	if err := row.Scan(&session.ID, &session.TaskID, &session.TerminalID, &session.ProviderIdentifier, &session.ProviderSessionIdentifier, &startedAt, &endedAt, &exitCode, &session.Work, &session.Choice.Model, &session.Choice.Effort); err != nil {
+	if err := row.Scan(&session.ID, &session.TaskID, &session.TerminalID, &session.ProviderIdentifier, &session.ProviderSessionIdentifier, &startedAt, &endedAt, &exitCode, &session.Work, &session.Choice.Model, &session.Choice.Effort, &session.Account); err != nil {
 		return domain.AgentSession{}, err
 	}
 	session.StartedAt = database.ParseTime(startedAt)

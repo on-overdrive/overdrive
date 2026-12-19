@@ -1832,4 +1832,24 @@ export const ARABIC: Record<string, string> = {
   'You will no longer see the commands the agents run nor the files they read and change, only what they tell you. An agent can then do something you did not expect without you noticing: check its work in the review before you push it.':
     'لن ترى بعد الآن الأوامر التي يشغّلها الوكلاء ولا الملفات التي يقرؤونها ويغيّرونها، بل ما يخبرونك به فقط. قد يفعل وكيل شيئًا لم تتوقعه دون أن تلاحظ: راجع عمله في المراجعة قبل دفعه.',
   'Hide them': 'إخفاؤها',
+  'Claude accounts': 'حسابات Claude',
+  'Name of the account': 'اسم الحساب',
+  'Sign in again': 'تسجيل الدخول مجددًا',
+  'Sign in': 'تسجيل الدخول',
+  'A name, such as Work': 'اسم، مثل العمل',
+  'Name of the new account': 'اسم الحساب الجديد',
+  'Add an account': 'إضافة حساب',
+  'Each account keeps its own sign-in, settings and conversations, in a folder of its own. A conversation always goes on with the account it began with; the Transfer button hands one over to another account.':
+    'يحتفظ كل حساب بتسجيل دخوله وإعداداته ومحادثاته في مجلد خاص به. تستمر المحادثة دائمًا بالحساب الذي بدأها؛ وزر النقل يسلّمها إلى حساب آخر.',
+  'Account of each project': 'حساب كل مشروع',
+  'Claude account of {project}': 'حساب Claude لـ {project}',
+  'Reading the sign-in…': 'جارٍ قراءة تسجيل الدخول…',
+  'Not signed in': 'غير مسجّل الدخول',
+  'Signed in as {email}': 'مسجّل الدخول باسم {email}',
+  'Signed in': 'مسجّل الدخول',
+  'Remove the account {name}?': 'إزالة الحساب {name}؟',
+  'Its projects go back to the default account. Its folder stays, with its sign-in and its conversations: {folder}':
+    'تعود مشاريعه إلى الحساب الافتراضي. يبقى مجلده مع تسجيل دخوله ومحادثاته: {folder}',
+  'Sign in to Claude ({name})': 'تسجيل الدخول إلى Claude ({name})',
+  'Claude account': 'حساب Claude',
 };

@@ -185,6 +185,9 @@ type AgentSpecification struct {
 	Work domain.AgentWork
 	// Choice is the model chosen for this agent, over the one of its work.
 	Choice domain.ModelChoice
+	// Account is the Claude account the agent runs with; empty for the
+	// default one. Other agents than Claude Code ignore it.
+	Account string
 }
 
 // GeneratedFile is a file a provider needs before the agent starts.

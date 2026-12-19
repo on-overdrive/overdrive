@@ -1990,4 +1990,24 @@ export const FRENCH: Record<string, string> = {
   'You will no longer see the commands the agents run nor the files they read and change, only what they tell you. An agent can then do something you did not expect without you noticing: check its work in the review before you push it.':
     'Vous ne verrez plus les commandes que lancent les agents ni les fichiers qu’ils lisent et modifient, seulement ce qu’ils vous disent. Un agent peut alors faire quelque chose d’inattendu sans que vous le remarquiez : vérifiez son travail dans la revue avant de le pousser.',
   'Hide them': 'Les masquer',
+  'Claude accounts': 'Comptes Claude',
+  'Name of the account': 'Nom du compte',
+  'Sign in again': 'Se reconnecter',
+  'Sign in': 'Se connecter',
+  'A name, such as Work': 'Un nom, par exemple Travail',
+  'Name of the new account': 'Nom du nouveau compte',
+  'Add an account': 'Ajouter un compte',
+  'Each account keeps its own sign-in, settings and conversations, in a folder of its own. A conversation always goes on with the account it began with; the Transfer button hands one over to another account.':
+    'Chaque compte garde sa propre connexion, ses réglages et ses conversations, dans un dossier à lui. Une conversation continue toujours avec le compte qui l’a commencée ; le bouton Transférer la confie à un autre compte.',
+  'Account of each project': 'Compte de chaque projet',
+  'Claude account of {project}': 'Compte Claude de {project}',
+  'Reading the sign-in…': 'Lecture de la connexion…',
+  'Not signed in': 'Non connecté',
+  'Signed in as {email}': 'Connecté en tant que {email}',
+  'Signed in': 'Connecté',
+  'Remove the account {name}?': 'Retirer le compte {name} ?',
+  'Its projects go back to the default account. Its folder stays, with its sign-in and its conversations: {folder}':
+    'Ses projets reviennent au compte par défaut. Son dossier reste, avec sa connexion et ses conversations : {folder}',
+  'Sign in to Claude ({name})': 'Connexion à Claude ({name})',
+  'Claude account': 'Compte Claude',
 };
