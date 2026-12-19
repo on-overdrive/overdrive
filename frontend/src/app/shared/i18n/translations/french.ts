@@ -287,6 +287,9 @@ export const FRENCH: Record<string, string> = {
   'Named after the task until you edit it':
     'Nommée d’après la tâche tant que vous ne la modifiez pas',
   Never: 'Jamais',
+  Sandbox: 'Bac à sable',
+  'The commands the agent runs can write only to the worktree, its git repository, temporary folders and package caches, and cannot read your credentials. The agent does not start if the sandbox cannot.':
+    'Les commandes que lance l’agent ne peuvent écrire que dans le worktree, son dépôt git, les dossiers temporaires et les caches de paquets, et ne peuvent pas lire vos identifiants. L’agent ne démarre pas si le bac à sable ne peut pas démarrer.',
   'Never asks: edits and runs anything': 'Ne demande jamais : modifie et lance tout',
   'New agent': 'Nouvel agent',
   'New agent in {task}': 'Nouvel agent dans {task}',

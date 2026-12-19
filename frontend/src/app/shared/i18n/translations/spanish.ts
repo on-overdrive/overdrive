@@ -284,6 +284,9 @@ export const SPANISH: Record<string, string> = {
   Name: 'Nombre',
   'Named after the task until you edit it': 'Toma el nombre de la tarea hasta que lo edites',
   Never: 'Nunca',
+  Sandbox: 'Sandbox',
+  'The commands the agent runs can write only to the worktree, its git repository, temporary folders and package caches, and cannot read your credentials. The agent does not start if the sandbox cannot.':
+    'Los comandos que ejecuta el agente solo pueden escribir en el worktree, su repositorio git, las carpetas temporales y las cachés de paquetes, y no pueden leer tus credenciales. El agente no se inicia si el sandbox no puede iniciarse.',
   'Never asks: edits and runs anything': 'Nunca pregunta: edita y ejecuta lo que sea',
   'New agent': 'Nuevo agente',
   'New agent in {task}': 'Nuevo agente en {task}',

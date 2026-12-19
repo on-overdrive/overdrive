@@ -19,6 +19,7 @@ import { ToastStore } from '@core/notifications/toast-store';
 import { AgentIcon } from '@shared/agent-icon';
 import { Combobox, type ComboboxOption } from '@shared/combobox';
 import { AgentConfigurationFiles } from './agent-configuration-files';
+import { AgentSandboxOption } from './agent-sandbox-option';
 import { AgentWorkOptions, type WorkChoices } from './agent-work-options';
 import { FlagInput } from './flag-input';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
@@ -33,6 +34,7 @@ const SAVE_DELAY_MILLISECONDS = 500;
     TranslatePipe,
     AgentIcon,
     AgentConfigurationFiles,
+    AgentSandboxOption,
     AgentWorkOptions,
     Combobox,
     FlagInput,
@@ -53,6 +55,7 @@ export class AgentOptionsCard {
   protected readonly mode = signal('');
   protected readonly model = signal('');
   protected readonly extraArguments = signal('');
+  protected readonly sandboxed = signal(false);
   protected readonly work = signal<WorkChoices>({});
   protected readonly saved = signal(false);
   private timer: ReturnType<typeof setTimeout> | undefined;
@@ -84,6 +87,7 @@ export class AgentOptionsCard {
         this.mode.set(options?.mode || this.modes()[0]?.identifier || '');
         this.model.set(options?.model ?? '');
         this.extraArguments.set(options?.extraArguments ?? '');
+        this.sandboxed.set(options?.sandboxed ?? false);
         this.work.set(options?.work ?? {});
       });
     });
@@ -104,6 +108,11 @@ export class AgentOptionsCard {
     this.scheduleSave();
   }
 
+  protected changeSandboxed(sandboxed: boolean): void {
+    this.sandboxed.set(sandboxed);
+    this.scheduleSave();
+  }
+
   protected changeWork(work: WorkChoices): void {
     this.work.set(work);
     this.scheduleSave();
@@ -121,6 +130,7 @@ export class AgentOptionsCard {
         mode: this.mode(),
         model: this.model(),
         extraArguments: this.extraArguments(),
+        sandboxed: this.sandboxed(),
         work: this.work(),
       });
       this.saved.set(true);

@@ -136,8 +136,8 @@ func commonArguments(request agents.LaunchRequest) []string {
 	if len(request.MCPServers) > 0 {
 		arguments = append(arguments, "--mcp-config", mcpConfiguration(request.MCPServers))
 	}
-	if request.HookExecutable != "" {
-		arguments = append(arguments, "--settings", hookSettings(request.HookExecutable, request.MCPServers))
+	if request.HookExecutable != "" || request.Sandbox != nil {
+		arguments = append(arguments, "--settings", launchSettings(request))
 	}
 	if instructions := agents.ReadContext(request.ContextFile); instructions != "" {
 		arguments = append(arguments, "--append-system-prompt", instructions)
@@ -176,9 +176,24 @@ type permissionsSetting struct {
 }
 
 type settingsDocument struct {
-	Hooks       map[string][]hookMatcher `json:"hooks"`
-	StatusLine  statusLineSetting        `json:"statusLine"`
+	Hooks       map[string][]hookMatcher `json:"hooks,omitempty"`
+	StatusLine  *statusLineSetting       `json:"statusLine,omitempty"`
 	Permissions *permissionsSetting      `json:"permissions,omitempty"`
+	Sandbox     *sandboxSetting          `json:"sandbox,omitempty"`
+}
+
+// launchSettings are the settings Overdrive gives Claude Code at launch: its
+// hooks, and its sandbox when the user asked for one.
+func launchSettings(request agents.LaunchRequest) string {
+	settings := settingsDocument{}
+	if request.HookExecutable != "" {
+		settings = hookSettings(request.HookExecutable, request.MCPServers)
+	}
+	if request.Sandbox != nil {
+		settings.Sandbox = sandboxSettings(*request.Sandbox)
+	}
+	encoded, _ := json.Marshal(settings)
+	return string(encoded)
 }
 
 // hookSettings declares the Claude Code hooks that report the state of the
@@ -187,7 +202,7 @@ type settingsDocument struct {
 // line command still shows the user's own status line. The tools of the MCP
 // servers of Overdrive need no permission from Claude Code: Overdrive asks
 // the user itself before they act.
-func hookSettings(hookExecutable string, mcpServers []agents.MCPServer) string {
+func hookSettings(hookExecutable string, mcpServers []agents.MCPServer) settingsDocument {
 	matcherFor := func(event string) []hookMatcher {
 		return []hookMatcher{{Hooks: []hookCommand{{Type: "command", Command: agents.HookShellCommand(hookExecutable, event)}}}}
 	}
@@ -212,7 +227,7 @@ func hookSettings(hookExecutable string, mcpServers []agents.MCPServer) string {
 			// the agent; otherwise these hooks decide nothing and the terminal asks.
 			"PermissionRequest": {{Hooks: []hookCommand{answerHook(hookExecutable, agents.HookEventPermission)}}},
 		},
-		StatusLine: statusLineSetting{Type: "command", Command: agents.HookShellCommand(hookExecutable, agents.HookEventStatusLine)},
+		StatusLine: &statusLineSetting{Type: "command", Command: agents.HookShellCommand(hookExecutable, agents.HookEventStatusLine)},
 	}
 	if len(mcpServers) > 0 {
 		settings.Permissions = &permissionsSetting{}
@@ -220,8 +235,7 @@ func hookSettings(hookExecutable string, mcpServers []agents.MCPServer) string {
 			settings.Permissions.Allow = append(settings.Permissions.Allow, "mcp__"+server.Name)
 		}
 	}
-	encoded, _ := json.Marshal(settings)
-	return string(encoded)
+	return settings
 }
 
 type mcpServerSetting struct {

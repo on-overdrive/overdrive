@@ -34,6 +34,13 @@
     </div>
   </div>
 
+  @if (catalog().sandboxable) {
+    <app-agent-sandbox-option
+      [sandboxed]="sandboxed()"
+      (sandboxedChange)="changeSandboxed($event)"
+    />
+  }
+
   <div class="row">
     <label class="section">
       <span class="field-label">{{ 'Model' | t }}</span>

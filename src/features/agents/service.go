@@ -2,6 +2,7 @@ package agents
 
 import (
 	"encoding/json"
+	"os"
 	"strings"
 
 	"github.com/overdrive-app/overdrive/src/domain"
@@ -111,4 +112,25 @@ func (service *Service) LaunchArguments(identifier string, work domain.AgentWork
 		return nil
 	}
 	return arguments
+}
+
+// Sandbox returns the sandbox of an agent working in a directory, nil when it
+// runs free: the choice for this agent wins over its options, and an agent
+// that cannot be confined always runs free.
+func (service *Service) Sandbox(identifier string, workingDirectory string, choice domain.SandboxChoice) *Sandbox {
+	catalog, found := service.Catalogs()[identifier]
+	if !found || !catalog.Sandboxable {
+		return nil
+	}
+	switch choice {
+	case domain.SandboxChoiceOff:
+		return nil
+	case domain.SandboxChoiceDefault:
+		if !loadOptions(service.settings, identifier).Sandboxed {
+			return nil
+		}
+	}
+	// Without a home folder, the sandbox only leaves out the package caches.
+	homeDirectory, _ := os.UserHomeDir()
+	return NewSandbox(workingDirectory, homeDirectory)
 }

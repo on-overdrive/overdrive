@@ -47,6 +47,9 @@ type Catalog struct {
 	// terminal, as the triage of changes asks; the service fills it.
 	AnswersQuestions bool   `json:"answersQuestions"`
 	Flags            []Flag `json:"flags"`
+	// Sandboxable tells an agent that Overdrive can confine to its worktree
+	// on this system.
+	Sandboxable bool `json:"sandboxable"`
 }
 
 // CatalogProvider is a provider with options the user can choose.
@@ -60,6 +63,9 @@ type Options struct {
 	Model string `json:"model"`
 	// ExtraArguments are more flags, written as on a command line.
 	ExtraArguments string `json:"extraArguments"`
+	// Sandboxed confines what the agent runs to its worktree, whatever the
+	// mode, when the agent can be.
+	Sandboxed bool `json:"sandboxed"`
 	// Work holds the model and effort of each kind of work the agent does
 	// apart from that of the user, such as a schedule.
 	Work map[domain.AgentWork]WorkOptions `json:"work,omitempty"`

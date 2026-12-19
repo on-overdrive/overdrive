@@ -132,6 +132,7 @@ func (launcher agentLauncher) launchRequest(providerIdentifier string, specifica
 		ExtraArguments:        launcher.options.LaunchArguments(providerIdentifier, specification.Work, agents.WorkOptions(specification.Choice)),
 		MCPServers:            launcher.mcpServersOf(specification),
 		AutoCompactPercentage: specification.AutoCompactPercentage,
+		Sandbox:               launcher.options.Sandbox(providerIdentifier, specification.WorkingDirectory, domain.SandboxChoiceDefault),
 	}
 }
 

@@ -85,6 +85,8 @@ type LaunchRequest struct {
 	// compacts its conversation; zero keeps the agent's default. Agents that
 	// cannot be told ignore it.
 	AutoCompactPercentage int
+	// Sandbox confines the agent; nil leaves it free.
+	Sandbox *Sandbox
 }
 
 // MCPServer is an MCP server an agent starts and talks to over its standard
