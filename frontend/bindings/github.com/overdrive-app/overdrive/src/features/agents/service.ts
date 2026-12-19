@@ -155,10 +155,3 @@ export function StartAgentOnBranch(): $CancellablePromise<boolean> {
 export function UpdateCLI(identifier: string, terminalID: string): $CancellablePromise<void> {
     return $Call.ByID(360303569, identifier, terminalID);
 }
-
-/**
- * UseUpdateTerminals gives the service the terminals updates run in.
- */
-export function UseUpdateTerminals(terminals: $models.UpdateTerminals): $CancellablePromise<void> {
-    return $Call.ByID(778454127, terminals);
-}

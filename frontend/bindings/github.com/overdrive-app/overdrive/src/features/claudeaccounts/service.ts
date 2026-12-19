@@ -135,10 +135,3 @@ export function SetDefault(identifier: string): $CancellablePromise<void> {
 export function Status(identifier: string): $CancellablePromise<$models.Status> {
     return $Call.ByID(394171058, identifier);
 }
-
-/**
- * UseLoginTerminals gives the service the terminals sign-ins run in.
- */
-export function UseLoginTerminals(terminals: $models.LoginTerminals): $CancellablePromise<void> {
-    return $Call.ByID(1068675521, terminals);
-}

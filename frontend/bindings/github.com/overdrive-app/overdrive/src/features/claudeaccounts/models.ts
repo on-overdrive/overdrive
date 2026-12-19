@@ -26,12 +26,6 @@ export interface Account {
 }
 
 /**
- * LoginTerminals start the terminal Claude Code signs an account in from,
- * which the user follows.
- */
-export type LoginTerminals = any;
-
-/**
  * Status is where an account stands with Claude Code.
  */
 export interface Status {

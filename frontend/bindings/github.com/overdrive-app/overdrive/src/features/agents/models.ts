@@ -182,11 +182,6 @@ export interface Sandbox {
 }
 
 /**
- * UpdateTerminals starts the terminal an update runs in, outside any task.
- */
-export type UpdateTerminals = any;
-
-/**
  * WorkOptions are the model and the effort of a kind of work; an empty one
  * keeps what the agent uses for the user.
  */

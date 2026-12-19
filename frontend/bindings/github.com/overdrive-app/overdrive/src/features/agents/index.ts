@@ -15,6 +15,5 @@ export type {
     Mode,
     Options,
     Sandbox,
-    UpdateTerminals,
     WorkOptions
 } from "./models.js";

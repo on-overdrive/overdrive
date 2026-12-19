@@ -8,6 +8,5 @@ export {
 
 export type {
     Account,
-    LoginTerminals,
     Status
 } from "./models.js";

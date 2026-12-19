@@ -104,6 +104,8 @@ type cliUpdateDependencies struct {
 }
 
 // UseUpdateTerminals gives the service the terminals updates run in.
+//
+//wails:ignore
 func (service *Service) UseUpdateTerminals(terminals UpdateTerminals) {
 	service.updates.mutex.Lock()
 	defer service.updates.mutex.Unlock()

@@ -109,6 +109,8 @@ func NewService(settings SettingsStore, homeDirectory string) *Service {
 }
 
 // UseLoginTerminals gives the service the terminals sign-ins run in.
+//
+//wails:ignore
 func (service *Service) UseLoginTerminals(terminals LoginTerminals) {
 	service.mutex.Lock()
 	defer service.mutex.Unlock()
