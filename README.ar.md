@@ -129,6 +129,10 @@ wails3 task build  # production build in bin/
 `wails3 task release VERSION=x.y.z`: يبني الوسم المثبّتات والأرشيفات وينشر
 الإصدار، مع ذلك القسم بوصفه ملاحظات الإصدار.
 
+تأتي إصدارات التطوير من الفرع `develop`: شغّل فيه
+`wails3 task release VERSION=x.y.z-dev`. ينشر الوسم إصدارًا أوليًا يُعرض فقط على من
+اختار قناة التطوير في الإعدادات، وتبقى التغييرات تحت `Unreleased` للإصدار المستقر.
+
 اطّلع على [docs/conventions.md](docs/conventions.md) قبل المساهمة.
 
 ## الرخصة

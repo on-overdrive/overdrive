@@ -6,6 +6,10 @@
 #
 #   build/release.sh 0.10.0            prepare, then ask before pushing
 #   build/release.sh 0.10.0 --dry-run  print the new section, change nothing
+#   build/release.sh 0.10.0-dev        a development version, from develop
+#
+# A development version only tags develop: its changes stay under Unreleased,
+# for the stable version that follows.
 #
 # The changelog is written before the tag on purpose: the application reads
 # the changelog of a release tag to show what an update brings.
@@ -28,6 +32,13 @@ VERSION="${VERSION#v}"
 printf '%s' "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$' ||
   die "usage: build/release.sh <version> [--dry-run], such as 0.10.0"
 TAG="v$VERSION"
+DEVELOPMENT=false
+case "$VERSION" in
+  *-dev)
+    DEVELOPMENT=true
+    BRANCH=develop
+    ;;
+esac
 TODAY=$(date -u +%Y-%m-%d)
 
 cd "$(git rev-parse --show-toplevel)"
@@ -61,35 +72,37 @@ git fetch -q "$REMOTE" "$BRANCH"
 git merge-base --is-ancestor "$REMOTE/$BRANCH" HEAD ||
   die "$BRANCH is behind or has diverged from $REMOTE/$BRANCH: pull first"
 
-PREVIOUS=$(git describe --tags --abbrev=0 --match 'v[0-9]*' 2>/dev/null || true)
-REPOSITORY=$(sed -n 's|^\[Unreleased\]: \(https://github.com/[^/]*/[^/]*\)/.*|\1|p' "$CHANGELOG")
-[ -n "$REPOSITORY" ] || REPOSITORY="https://github.com/on-overdrive/overdrive"
+if ! $DEVELOPMENT; then
+  PREVIOUS=$(git describe --tags --abbrev=0 --match 'v[0-9]*' --exclude '*-dev' 2>/dev/null || true)
+  REPOSITORY=$(sed -n 's|^\[Unreleased\]: \(https://github.com/[^/]*/[^/]*\)/.*|\1|p' "$CHANGELOG")
+  [ -n "$REPOSITORY" ] || REPOSITORY="https://github.com/on-overdrive/overdrive"
 
-# Opens an empty Unreleased section above the new version, and moves the
-# comparison links: Unreleased now starts at the new tag.
-awk -v version="$VERSION" -v today="$TODAY" -v tag="$TAG" \
-  -v previous="$PREVIOUS" -v repository="$REPOSITORY" '
-  /^## \[Unreleased\]/ {
-    print
-    print ""
-    printf "## [%s] - %s\n", version, today
-    next
-  }
-  /^\[Unreleased\]: / {
-    printf "[Unreleased]: %s/compare/%s...HEAD\n", repository, tag
-    if (previous != "") {
-      printf "[%s]: %s/compare/%s...%s\n", version, repository, previous, tag
-    } else {
-      printf "[%s]: %s/releases/tag/%s\n", version, repository, tag
+  # Opens an empty Unreleased section above the new version, and moves the
+  # comparison links: Unreleased now starts at the new tag.
+  awk -v version="$VERSION" -v today="$TODAY" -v tag="$TAG" \
+    -v previous="$PREVIOUS" -v repository="$REPOSITORY" '
+    /^## \[Unreleased\]/ {
+      print
+      print ""
+      printf "## [%s] - %s\n", version, today
+      next
     }
-    next
-  }
-  { print }
-' "$CHANGELOG" >"$CHANGELOG.tmp"
-mv "$CHANGELOG.tmp" "$CHANGELOG"
+    /^\[Unreleased\]: / {
+      printf "[Unreleased]: %s/compare/%s...HEAD\n", repository, tag
+      if (previous != "") {
+        printf "[%s]: %s/compare/%s...%s\n", version, repository, previous, tag
+      } else {
+        printf "[%s]: %s/releases/tag/%s\n", version, repository, tag
+      }
+      next
+    }
+    { print }
+  ' "$CHANGELOG" >"$CHANGELOG.tmp"
+  mv "$CHANGELOG.tmp" "$CHANGELOG"
 
-git add "$CHANGELOG"
-git commit -q -m "chore(release): $VERSION"
+  git add "$CHANGELOG"
+  git commit -q -m "chore(release): $VERSION"
+fi
 git tag -a "$TAG" -m "overdrive $VERSION"
 
 printf '\nPrepared %s:\n\n' "$TAG"
@@ -103,6 +116,10 @@ case "$answer" in
     ;;
   *)
     printf 'Not pushed. To publish later: git push --atomic %s %s %s\n' "$REMOTE" "$BRANCH" "$TAG"
-    printf 'To undo: git tag -d %s && git reset --hard HEAD~1\n' "$TAG"
+    if $DEVELOPMENT; then
+      printf 'To undo: git tag -d %s\n' "$TAG"
+    else
+      printf 'To undo: git tag -d %s && git reset --hard HEAD~1\n' "$TAG"
+    fi
     ;;
 esac

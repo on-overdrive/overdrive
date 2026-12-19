@@ -122,6 +122,11 @@ Pour publier une version, décrivez-la sous `Unreleased` dans `CHANGELOG.md`, pu
 lancez `wails3 task release VERSION=x.y.z` : le tag construit les installateurs et
 les archives et publie la version, avec cette section comme notes.
 
+Les versions de développement viennent de la branche `develop` : lancez-y
+`wails3 task release VERSION=x.y.z-dev`. Le tag publie une préversion, proposée
+seulement à ceux qui ont choisi le canal Dev dans les paramètres, et les
+changements restent sous `Unreleased` pour la version stable.
+
 Lisez [docs/conventions.md](docs/conventions.md) avant de contribuer.
 
 ## Licence

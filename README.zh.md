@@ -105,6 +105,10 @@ wails3 task build  # 生产构建，输出到 bin/
 `wails3 task release VERSION=x.y.z`：该标签会构建安装程序和压缩包并发布版本，
 以这一节作为发布说明。
 
+开发版来自 `develop` 分支：在该分支上运行 `wails3 task release VERSION=x.y.z-dev`。
+该标签会发布一个预发布版本，只提供给在设置中选择开发版渠道的用户，改动仍保留在
+`Unreleased` 下，留给稳定版。
+
 贡献代码前请阅读 [docs/conventions.md](docs/conventions.md)。
 
 ## 许可证

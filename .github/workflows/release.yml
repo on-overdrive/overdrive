@@ -2,7 +2,9 @@ name: release
 
 on:
   push:
-    tags: ['v*']
+    # x.y.z-dev tags, with or without the "v", publish a development version
+    # from the develop branch, as a prerelease.
+    tags: ['v*', '[0-9]+.[0-9]+.[0-9]+-dev']
   # A manual run builds every artifact without publishing anything, to try
   # the pipeline before tagging.
   workflow_dispatch:
@@ -22,6 +24,17 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          # Every branch with its history, to find the one of the tag.
+          fetch-depth: 0
+
+      - name: Check that a development version comes from develop
+        if: github.ref_type == 'tag' && endsWith(github.ref_name, '-dev')
+        run: |
+          if ! git merge-base --is-ancestor HEAD origin/develop; then
+            echo "::error::$GITHUB_REF_NAME is not on the develop branch"
+            exit 1
+          fi
 
       - uses: actions/setup-go@v7
         with:
@@ -294,7 +307,7 @@ jobs:
   publish:
     name: Publish release
     needs: build
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -306,15 +319,21 @@ jobs:
         run: |
           set -euo pipefail
           version="${TAG#v}"
-          # The section of the version, without its heading, up to the next one.
-          awk -v version="$version" '
-            index($0, "## [" version "]") == 1 { inside = 1; next }
+          # A development version has no section of its own: its changes wait
+          # under Unreleased for the stable version.
+          case "$version" in
+            *-dev) section="Unreleased" ;;
+            *) section="$version" ;;
+          esac
+          # The section, without its heading, up to the next one.
+          awk -v section="$section" '
+            index($0, "## [" section "]") == 1 { inside = 1; next }
             /^## \[/ && inside { exit }
             /^\[[^]]+\]: / { next }
             inside { print }
           ' CHANGELOG.md | sed -e '/./,$!d' > "$RUNNER_TEMP/notes.md"
           if [ ! -s "$RUNNER_TEMP/notes.md" ]; then
-            echo "::error::CHANGELOG.md has no section for $version: prepare releases with 'wails3 task release VERSION=$version'"
+            echo "::error::CHANGELOG.md has no changes under $section: prepare releases with 'wails3 task release VERSION=$version'"
             exit 1
           fi
 
@@ -340,11 +359,18 @@ jobs:
           set -euo pipefail
           version="${TAG#v}"
           notes="$RUNNER_TEMP/notes.md"
+          # A prerelease is never the latest release, which the stable channel
+          # and the install scripts read.
+          case "$version" in
+            *-dev) prerelease=true ;;
+            *) prerelease=false ;;
+          esac
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" dist/* --clobber
-            gh release edit "$TAG" --notes-file "$notes"
+            gh release edit "$TAG" --notes-file "$notes" --prerelease="$prerelease"
           else
             gh release create "$TAG" dist/* \
               --title "overdrive ${version}" \
-              --notes-file "$notes"
+              --notes-file "$notes" \
+              --prerelease="$prerelease"
           fi
