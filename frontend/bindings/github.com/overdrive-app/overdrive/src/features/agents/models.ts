@@ -19,6 +19,18 @@ export interface Available {
      * SupportsPrompt tells whether a first instruction can be given at launch.
      */
     "supportsPrompt": boolean;
+
+    /**
+     * SupportsMCPServers tells whether the agent can be given MCP servers at
+     * launch, over stdio and HTTP.
+     */
+    "supportsMcpServers": boolean;
+
+    /**
+     * SupportsMCPToolFilter tells whether the agent can leave out some tools
+     * of an MCP server. Without it, it gets all the tools of the server or none.
+     */
+    "supportsMcpToolFilter": boolean;
     "source": string;
     "installed": boolean;
     "executablePath": string;
