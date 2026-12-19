@@ -25,6 +25,16 @@ func (forge gitea) call(method string, path string, body any, target any) error 
 	}, target)
 }
 
+func (forge gitea) profile() (accountProfile, error) {
+	var user struct {
+		Login    string `json:"login"`
+		FullName string `json:"full_name"`
+		Email    string `json:"email"`
+	}
+	err := forge.call(http.MethodGet, "/user", nil, &user)
+	return accountProfile{name: user.FullName, email: user.Email}, err
+}
+
 func (forge gitea) account() (string, error) {
 	var user struct {
 		Login string `json:"login"`

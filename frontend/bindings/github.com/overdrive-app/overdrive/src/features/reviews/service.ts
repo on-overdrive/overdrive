@@ -56,6 +56,15 @@ export function Disconnect(serviceName: string): $CancellablePromise<void> {
 }
 
 /**
+ * IdentityChanges lists the values set in the repository of a project that
+ * choosing an account would replace, so that the user may keep them. Values
+ * Overdrive wrote itself are not listed.
+ */
+export function IdentityChanges(projectID: string, accountID: string): $CancellablePromise<$models.GitSettingChange[] | null> {
+    return $Call.ByID(910103034, projectID, accountID);
+}
+
+/**
  * LatestBoard returns the board of the latest reading, or reads it when
  * there is none yet.
  */
@@ -81,7 +90,8 @@ export function ProjectAccounts(): $CancellablePromise<$models.ProjectAccount[] 
 
 /**
  * RemoveAccount forgets an account and its token. The projects that chose it
- * go back to the account Overdrive finds.
+ * go back to the account Overdrive finds, and their repositories get back the
+ * git settings its identity replaced.
  */
 export function RemoveAccount(accountID: string): $CancellablePromise<void> {
     return $Call.ByID(705179122, accountID);
@@ -117,6 +127,14 @@ export function SaveAccount(request: $models.AccountRequest): $CancellablePromis
 }
 
 /**
+ * SaveAccountIdentity sets who the projects using an account commit as, and
+ * writes it in the repositories of the projects that chose the account.
+ */
+export function SaveAccountIdentity(accountID: string, identity: $models.CommitIdentity): $CancellablePromise<void> {
+    return $Call.ByID(795750311, accountID, identity);
+}
+
+/**
  * SetBoardSettings turns the board on or off and changes how it is checked.
  */
 export function SetBoardSettings(watch: $models.BoardSettings): $CancellablePromise<void> {
@@ -139,7 +157,9 @@ export function SetJenkinsJob(projectID: string, job: string): $CancellablePromi
 
 /**
  * SetProjectAccount chooses the account of a project; empty goes back to the
- * one Overdrive finds.
+ * one Overdrive finds. The identity of a chosen account is written in the
+ * repository of the project, and going back to automatic puts back the
+ * values it replaced.
  */
 export function SetProjectAccount(projectID: string, accountID: string): $CancellablePromise<void> {
     return $Call.ByID(325057981, projectID, accountID);
@@ -173,6 +193,14 @@ export function SonarIssues(request: $models.SonarIssuesRequest): $CancellablePr
  */
 export function StartBuild(request: $models.BuildRequest): $CancellablePromise<void> {
     return $Call.ByID(1638488727, request);
+}
+
+/**
+ * SuggestIdentity is the name and email the server gives for an account, to
+ * fill its identity.
+ */
+export function SuggestIdentity(accountID: string): $CancellablePromise<$models.CommitIdentity> {
+    return $Call.ByID(3370629849, accountID);
 }
 
 /**

@@ -2,6 +2,7 @@ package reviews
 
 import (
 	"context"
+	"errors"
 	"slices"
 	"strings"
 	"sync"
@@ -28,12 +29,16 @@ type ProjectAccount struct {
 	Used AccountOption `json:"used"`
 	// Options are the accounts the project may use.
 	Options []AccountOption `json:"options"`
+	// CommitEmail is the email git commits with in the project.
+	CommitEmail string `json:"commitEmail"`
 }
 
 // AccountOption is an account a project may use.
 type AccountOption struct {
 	ID    string `json:"id"`
 	Login string `json:"login"`
+	// Email is the email of its identity, empty when it has none.
+	Email string `json:"email"`
 }
 
 // accountChoice is the account used for a repository.
@@ -197,10 +202,10 @@ func (choice accountChoice) loginAmongSeveral() string {
 func (choice accountChoice) option() AccountOption {
 	for _, account := range choice.among {
 		if account.ID == choice.ID {
-			return AccountOption{ID: account.ID, Login: account.login}
+			return AccountOption{ID: account.ID, Login: account.login, Email: account.Identity.Email}
 		}
 	}
-	return AccountOption{ID: choice.ID, Login: choice.Login}
+	return AccountOption{ID: choice.ID, Login: choice.Login, Email: choice.Identity.Email}
 }
 
 // ProjectAccounts tells which account each project uses, for the projects
@@ -238,23 +243,31 @@ func (service *Service) projectAccount(projectID string, folder string) (Project
 		return ProjectAccount{}, false
 	}
 	repository.Provider = choice.Provider
-	account := ProjectAccount{ProjectID: projectID, Repository: repository, Used: choice.option(), Options: []AccountOption{}}
+	account := ProjectAccount{
+		ProjectID: projectID, Repository: repository, Used: choice.option(), Options: []AccountOption{},
+		CommitEmail: effectiveCommitEmail(context.Background(), folder),
+	}
 	if choice.chosen {
 		account.ChosenID = choice.ID
 	}
 	for _, option := range choice.among {
-		account.Options = append(account.Options, AccountOption{ID: option.ID, Login: option.login})
+		account.Options = append(account.Options, AccountOption{ID: option.ID, Login: option.login, Email: option.Identity.Email})
 	}
 	return account, true
 }
 
 // SetProjectAccount chooses the account of a project; empty goes back to the
-// one Overdrive finds.
+// one Overdrive finds. The identity of a chosen account is written in the
+// repository of the project, and going back to automatic puts back the
+// values it replaced.
 func (service *Service) SetProjectAccount(projectID string, accountID string) error {
 	if projectID == "" {
 		return failures.New(failures.KindInvalidInput, "choose a project")
 	}
-	return service.store.settings.Set(projectAccountKeyPrefix+projectID, accountID)
+	if err := service.store.settings.Set(projectAccountKeyPrefix+projectID, accountID); err != nil {
+		return err
+	}
+	return service.applyProjectIdentity(projectID)
 }
 
 // SaveAccount adds or changes an account on GitHub, GitLab or Gitea.
@@ -265,17 +278,26 @@ func (service *Service) SaveAccount(request AccountRequest) (GitAccount, error) 
 	}
 	service.accountsChanged()
 	hasToken := service.store.secret(accountTokenName(saved.ID)) != ""
-	return GitAccount{ID: saved.ID, Provider: saved.Provider, SiteURL: saved.SiteURL, Login: saved.Login, HasToken: hasToken}, nil
+	return GitAccount{
+		ID: saved.ID, Provider: saved.Provider, SiteURL: saved.SiteURL, Login: saved.Login,
+		HasToken: hasToken, Identity: saved.Identity,
+	}, nil
 }
 
 // RemoveAccount forgets an account and its token. The projects that chose it
-// go back to the account Overdrive finds.
+// go back to the account Overdrive finds, and their repositories get back the
+// git settings its identity replaced.
 func (service *Service) RemoveAccount(accountID string) error {
+	choosing := service.projectsChoosing(accountID)
 	if err := service.store.removeAccount(accountID); err != nil {
 		return err
 	}
 	service.accountsChanged()
-	return nil
+	var failed []error
+	for projectID := range choosing {
+		failed = append(failed, service.SetProjectAccount(projectID, ""))
+	}
+	return errors.Join(failed...)
 }
 
 // accountsChanged drops what was read with the previous accounts, and reads

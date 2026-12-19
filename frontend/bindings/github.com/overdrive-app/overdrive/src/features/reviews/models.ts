@@ -7,6 +7,11 @@
 export interface AccountOption {
     "id": string;
     "login": string;
+
+    /**
+     * Email is the email of its identity, empty when it has none.
+     */
+    "email": string;
 }
 
 /**
@@ -169,6 +174,21 @@ export interface CommandLineTools {
 }
 
 /**
+ * CommitIdentity is who the projects using an account commit as, and the
+ * SSH key they fetch and push with. Each part may be left empty, to keep the
+ * git configuration of the user for it.
+ */
+export interface CommitIdentity {
+    "name": string;
+    "email": string;
+
+    /**
+     * SSHKey is the path of a private key; empty uses the SSH configuration.
+     */
+    "sshKey": string;
+}
+
+/**
  * Configuration is the connection to each service, without the tokens.
  */
 export interface Configuration {
@@ -234,6 +254,21 @@ export interface GitAccount {
      * HasToken is false for an account whose token a command line tool lends.
      */
     "hasToken": boolean;
+
+    /**
+     * Identity is who the projects using the account commit as.
+     */
+    "identity": CommitIdentity;
+}
+
+/**
+ * GitSettingChange is a value set in the repository of a project that
+ * choosing an account would replace.
+ */
+export interface GitSettingChange {
+    "key": string;
+    "current": string;
+    "next": string;
 }
 
 /**
@@ -285,6 +320,11 @@ export interface ProjectAccount {
      * Options are the accounts the project may use.
      */
     "options": AccountOption[] | null;
+
+    /**
+     * CommitEmail is the email git commits with in the project.
+     */
+    "commitEmail": string;
 }
 
 /**

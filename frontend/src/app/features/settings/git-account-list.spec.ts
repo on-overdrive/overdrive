@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { GitAccount } from '@backend/features/reviews';
 import { ConnectionsStore } from '@core/integrations/connections-store';
 import { ReviewsStore } from '@core/integrations/reviews-store';
+import { SSHConnectionsStore } from '@core/integrations/ssh-connections-store';
 import { GitAccountList } from './git-account-list';
 import { GIT_SERVER_FIELDS } from './git-server-settings';
 
@@ -13,6 +14,7 @@ const account = (id: string, login: string): GitAccount => ({
   siteUrl: '',
   login,
   hasToken: true,
+  identity: { name: '', email: '', sshKey: '' },
 });
 
 describe('GitAccountList', () => {
@@ -21,6 +23,8 @@ describe('GitAccountList', () => {
   const saveAccount = vi.fn();
   const removeAccount = vi.fn();
   const testAccount = vi.fn();
+  const saveAccountIdentity = vi.fn();
+  const suggestIdentity = vi.fn();
   let fixture: ComponentFixture<GitAccountList>;
   let host: HTMLElement;
 
@@ -30,11 +34,15 @@ describe('GitAccountList', () => {
     saveAccount.mockReset().mockResolvedValue(undefined);
     testAccount.mockReset().mockResolvedValue('ada');
     removeAccount.mockReset().mockResolvedValue(undefined);
+    saveAccountIdentity.mockReset().mockResolvedValue(undefined);
+    suggestIdentity.mockReset().mockResolvedValue({ name: 'Ada Work', email: '', sshKey: '' });
     const reviews = {
       accountsOf: () => accounts(),
       lendsLogin: () => lends(),
       saveAccount,
       removeAccount,
+      saveAccountIdentity,
+      suggestIdentity,
     };
     const connections = {
       test: () => Promise.resolve('ada'),
@@ -44,6 +52,7 @@ describe('GitAccountList', () => {
       providers: [
         { provide: ReviewsStore, useValue: reviews },
         { provide: ConnectionsStore, useValue: connections },
+        { provide: SSHConnectionsStore, useValue: { keysDirectory: () => Promise.resolve('') } },
       ],
     });
     fixture = TestBed.createComponent(GitAccountList);
@@ -151,5 +160,30 @@ describe('GitAccountList', () => {
     button(cards()[0], 'Disconnect')!.click();
     await fixture.whenStable();
     expect(removeAccount).toHaveBeenCalledExactlyOnceWith('home');
+  });
+
+  it('fills the identity from the server, keeping what it does not give, and saves it', async () => {
+    accounts.set([
+      {
+        ...account('work', 'ada-at-work'),
+        identity: { name: '', email: 'ada@acme.example', sshKey: '' },
+      },
+    ]);
+    await fixture.whenStable();
+    button(rows()[0], 'Edit')!.click();
+    await fixture.whenStable();
+    const identity = host.querySelector('app-git-account-identity')!;
+    button(identity, 'Fill from GitHub')!.click();
+    await fixture.whenStable();
+    const [name, email] = [...identity.querySelectorAll<HTMLInputElement>('input')];
+    expect(name.value).toBe('Ada Work');
+    expect(email.value).toBe('ada@acme.example');
+    button(identity, 'Save')!.click();
+    await fixture.whenStable();
+    expect(saveAccountIdentity).toHaveBeenCalledExactlyOnceWith('work', {
+      name: 'Ada Work',
+      email: 'ada@acme.example',
+      sshKey: '',
+    });
   });
 });

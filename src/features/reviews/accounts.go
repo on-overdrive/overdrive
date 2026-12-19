@@ -38,6 +38,8 @@ type GitAccount struct {
 	Login string `json:"login"`
 	// HasToken is false for an account whose token a command line tool lends.
 	HasToken bool `json:"hasToken"`
+	// Identity is who the projects using the account commit as.
+	Identity CommitIdentity `json:"identity"`
 }
 
 // AccountRequest adds an account, or changes the one named by ID. An empty
@@ -51,10 +53,11 @@ type AccountRequest struct {
 
 // savedAccount is an account as the settings keep it.
 type savedAccount struct {
-	ID       string `json:"id"`
-	Provider string `json:"provider"`
-	SiteURL  string `json:"siteUrl"`
-	Login    string `json:"login"`
+	ID       string         `json:"id"`
+	Provider string         `json:"provider"`
+	SiteURL  string         `json:"siteUrl"`
+	Login    string         `json:"login"`
+	Identity CommitIdentity `json:"identity,omitzero"`
 }
 
 // connection is an account with the token that opens it.
@@ -183,6 +186,7 @@ func (store *credentialStore) saveAccount(request AccountRequest) (savedAccount,
 					saved.Login = previous.Login
 				}
 			}
+			saved.Identity = previous.Identity
 			accounts[position] = saved
 		}
 		if token != "" {
@@ -320,7 +324,7 @@ func (store *credentialStore) gitAccounts() []GitAccount {
 	for _, account := range saved {
 		accounts = append(accounts, GitAccount{
 			ID: account.ID, Provider: account.Provider, SiteURL: account.SiteURL, Login: account.Login,
-			HasToken: store.secret(accountTokenName(account.ID)) != "",
+			HasToken: store.secret(accountTokenName(account.ID)) != "", Identity: account.Identity,
 		})
 	}
 	return accounts

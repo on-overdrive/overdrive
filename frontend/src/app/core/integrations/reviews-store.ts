@@ -4,9 +4,11 @@ import type { BuildFinishedEvent, Task } from '@backend/domain';
 import {
   Service as ReviewsService,
   type AccountRequest,
+  type CommitIdentity,
   type Configuration,
   type ConnectionRequest,
   type GitAccount,
+  type GitSettingChange,
   type ProjectAccount,
   type PullRequest,
   type PullRequestRequest,
@@ -229,6 +231,24 @@ export class ReviewsStore {
   /** The account of each project whose server has several. */
   async projectAccounts(): Promise<ProjectAccount[]> {
     return inDesktopHost() ? ((await ReviewsService.ProjectAccounts()) ?? []) : [];
+  }
+
+  /** Sets who the projects using an account commit as, and the SSH key they push with. */
+  async saveAccountIdentity(accountId: string, identity: CommitIdentity): Promise<void> {
+    await ReviewsService.SaveAccountIdentity(accountId, identity);
+    await this.refreshConfiguration();
+  }
+
+  /** The name and email the server gives for an account. */
+  suggestIdentity(accountId: string): Promise<CommitIdentity> {
+    return ReviewsService.SuggestIdentity(accountId);
+  }
+
+  /** The git settings of a project that choosing an account would replace. */
+  async identityChanges(projectId: string, accountId: string): Promise<GitSettingChange[]> {
+    return inDesktopHost()
+      ? ((await ReviewsService.IdentityChanges(projectId, accountId)) ?? [])
+      : [];
   }
 
   /** Chooses the account of a project; empty goes back to the one found. */

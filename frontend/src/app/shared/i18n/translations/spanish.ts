@@ -2062,12 +2062,27 @@ export const SPANISH: Record<string, string> = {
   'Account used for this project': 'Cuenta usada para este proyecto',
   'Automatic ({account})': 'Automática ({account})',
   'Account that cannot be read': 'Cuenta que no se puede leer',
-  'Automatic uses the account owning the repository, else the one that may push to it. Commits and pushes still use your git configuration.':
-    'Automática usa la cuenta propietaria del repositorio o, si no, la que puede hacer push. Los commits y los pushes siguen usando tu configuración de git.',
+  'Automatic uses the account owning the repository, else the one that may push to it, and leaves your git configuration alone. A chosen account also writes its commit identity and SSH key in the repository.':
+    'Automática usa la cuenta propietaria del repositorio o, si no, la que puede hacer push, y no toca tu configuración de git. Una cuenta elegida también escribe su identidad de commit y su clave SSH en el repositorio.',
   Automatic: 'Automático',
   '{service} accounts': 'Cuentas de {service}',
   'Add as many as you need, such as a work and a personal one. Each project uses the account that matches its repository.':
     'Añade tantas como necesites, por ejemplo una de trabajo y otra personal. Cada proyecto usa la cuenta que corresponde a su repositorio.',
   'These settings apply to every server and account.':
     'Estos ajustes se aplican a todos los servidores y cuentas.',
+  'Commit identity': 'Identidad de commit',
+  'Written in the git configuration of the projects that choose this account, for you and the agents.':
+    'Se escribe en la configuración de git de los proyectos que eligen esta cuenta, para ti y para los agentes.',
+  'Fill from {service}': 'Rellenar desde {service}',
+  'SSH key': 'Clave SSH',
+  'Optional, your SSH configuration is used': 'Opcional, se usa tu configuración de SSH',
+  'With two accounts on the same server, give each its key: SSH would otherwise push with the first key the server accepts.':
+    'Con dos cuentas en el mismo servidor, da a cada una su clave: si no, SSH hace push con la primera clave que el servidor acepta.',
+  'Replace the git settings of this project?': '¿Reemplazar los ajustes de git de este proyecto?',
+  'The repository sets its own values. Overdrive puts them back when you choose Automatic again.':
+    'El repositorio define sus propios valores. Overdrive los restaura cuando vuelves a Automática.',
+  Replace: 'Reemplazar',
+  'Commits use {email}, not the email of {account}. Choose the account to use it.':
+    'Los commits usan {email}, no el correo de {account}. Elige esa cuenta para usarlo.',
+  'no email': 'ningún correo',
 };

@@ -2026,12 +2026,27 @@ export const ARABIC: Record<string, string> = {
   'Account used for this project': 'الحساب المستخدم لهذا المشروع',
   'Automatic ({account})': 'تلقائي ({account})',
   'Account that cannot be read': 'حساب تتعذر قراءته',
-  'Automatic uses the account owning the repository, else the one that may push to it. Commits and pushes still use your git configuration.':
-    'يستخدم الوضع التلقائي الحساب المالك للمستودع، وإلا فالحساب الذي يمكنه الدفع إليه. تظل عمليات الإيداع والدفع تستخدم إعدادات git لديك.',
+  'Automatic uses the account owning the repository, else the one that may push to it, and leaves your git configuration alone. A chosen account also writes its commit identity and SSH key in the repository.':
+    'يستخدم الوضع التلقائي الحساب المالك للمستودع، وإلا فالحساب الذي يمكنه الدفع إليه، ولا يغيّر إعدادات git لديك. ويكتب الحساب المختار أيضًا هوية الإيداع ومفتاح SSH الخاصين به في المستودع.',
   Automatic: 'تلقائي',
   '{service} accounts': 'حسابات {service}',
   'Add as many as you need, such as a work and a personal one. Each project uses the account that matches its repository.':
     'أضف ما تحتاجه من حسابات، مثل حساب للعمل وآخر شخصي. يستخدم كل مشروع الحساب المطابق لمستودعه.',
   'These settings apply to every server and account.':
     'تنطبق هذه الإعدادات على جميع الخوادم والحسابات.',
+  'Commit identity': 'هوية الإيداع',
+  'Written in the git configuration of the projects that choose this account, for you and the agents.':
+    'تُكتب في إعدادات git للمشاريع التي تختار هذا الحساب، لك وللوكلاء.',
+  'Fill from {service}': 'تعبئة من {service}',
+  'SSH key': 'مفتاح SSH',
+  'Optional, your SSH configuration is used': 'اختياري، تُستخدم إعدادات SSH لديك',
+  'With two accounts on the same server, give each its key: SSH would otherwise push with the first key the server accepts.':
+    'مع حسابين على الخادم نفسه، امنح كل حساب مفتاحه: وإلا فسيدفع SSH بأول مفتاح يقبله الخادم.',
+  'Replace the git settings of this project?': 'استبدال إعدادات git لهذا المشروع؟',
+  'The repository sets its own values. Overdrive puts them back when you choose Automatic again.':
+    'يحدد المستودع قيمه الخاصة. يعيدها Overdrive عند عودتك إلى الوضع التلقائي.',
+  Replace: 'استبدال',
+  'Commits use {email}, not the email of {account}. Choose the account to use it.':
+    'تستخدم الإيداعات {email}، وليس البريد الإلكتروني لـ {account}. اختر هذا الحساب لاستخدامه.',
+  'no email': 'لا يوجد بريد إلكتروني',
 };

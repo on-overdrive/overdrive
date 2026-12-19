@@ -15,6 +15,7 @@ import {
   type ConnectionState,
   type Connector,
 } from './connection-card';
+import { GitAccountIdentity } from './git-account-identity';
 import { GitAccountRow, type AccountStatus, type AccountView } from './git-account-row';
 
 /** The command line tool that lends its login, by server. */
@@ -41,7 +42,7 @@ interface AccountTest {
  */
 @Component({
   selector: 'app-git-account-list',
-  imports: [TranslatePipe, Icon, ConnectionCard, GitAccountRow],
+  imports: [TranslatePipe, Icon, ConnectionCard, GitAccountIdentity, GitAccountRow],
   template: `
     <header>
       <span class="heading">
@@ -89,6 +90,7 @@ interface AccountTest {
         [state]="account.state"
         [connector]="account.connector"
       />
+      <app-git-account-identity [account]="account.saved" [service]="fields().title" />
     }
   `,
   styleUrl: './settings-card.css',
@@ -173,7 +175,13 @@ export class GitAccountList {
 
   protected readonly edited = computed(() => {
     const account = this.saved().find((candidate) => candidate.id === this.editing());
-    return account && { state: this.stateOf(account), connector: this.connectorOf(account.id) };
+    return (
+      account && {
+        saved: account,
+        state: this.stateOf(account),
+        connector: this.connectorOf(account.id),
+      }
+    );
   });
 
   protected readonly newConnector: Connector = {

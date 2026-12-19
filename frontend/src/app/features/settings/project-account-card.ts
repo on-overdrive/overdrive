@@ -1,5 +1,6 @@
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import type { ProjectAccount } from '@backend/features/reviews';
+import { ConfirmationStore } from '@core/dialogs/confirmation-store';
 import { ReviewsStore } from '@core/integrations/reviews-store';
 import { ToastStore } from '@core/notifications/toast-store';
 import { ProjectsStore } from '@core/workspace/projects-store';
@@ -11,7 +12,10 @@ import { SelectMenu, type SelectMenuOption } from '@shared/select-menu';
 /** The choice that lets Overdrive find the account. */
 const AUTOMATIC = '';
 
-/** Tells which account each project uses, where its server has several. */
+/**
+ * Tells which account each project uses, where its server has several, and
+ * whether its commits use the email of that account.
+ */
 @Component({
   selector: 'app-project-account-card',
   imports: [TranslatePipe, ProjectAvatar, SelectMenu],
@@ -31,6 +35,9 @@ const AUTOMATIC = '';
             <span class="row-text">
               <span class="row-label">{{ row.project.name }}</span>
               <span class="row-hint">{{ row.repository }}</span>
+              @if (row.warning) {
+                <span class="warning">{{ row.warning }}</span>
+              }
             </span>
           </span>
           <app-select-menu
@@ -44,7 +51,7 @@ const AUTOMATIC = '';
     </div>
     <p class="hint">
       {{
-        'Automatic uses the account owning the repository, else the one that may push to it. Commits and pushes still use your git configuration.'
+        'Automatic uses the account owning the repository, else the one that may push to it, and leaves your git configuration alone. A chosen account also writes its commit identity and SSH key in the repository.'
           | t
       }}
     </p>
@@ -67,6 +74,10 @@ const AUTOMATIC = '';
     app-select-menu {
       width: 240px;
     }
+    .warning {
+      color: var(--color-warning);
+      font-size: var(--text-sm);
+    }
     .hint {
       margin: var(--space-3) 0 0 var(--space-2);
       color: var(--color-text-subtle);
@@ -79,6 +90,7 @@ export class ProjectAccountCard {
   private readonly projects = inject(ProjectsStore);
   private readonly toasts = inject(ToastStore);
   private readonly i18n = inject(I18nStore);
+  private readonly confirmations = inject(ConfirmationStore);
   private readonly accounts = signal<ProjectAccount[]>([]);
   /** Counts the readings: only the latest one is shown. */
   private reading = 0;
@@ -97,6 +109,7 @@ export class ProjectAccountCard {
           repository: `${host}/${owner}/${name}`,
           chosen: account.chosenId,
           options: this.optionsOf(account),
+          warning: this.warningOf(account),
         },
       ];
     });
@@ -117,11 +130,51 @@ export class ProjectAccountCard {
 
   protected async choose(projectId: string, accountId: string): Promise<void> {
     try {
-      await this.reviews.setProjectAccount(projectId, accountId);
+      if (await this.confirmChanges(projectId, accountId)) {
+        await this.reviews.setProjectAccount(projectId, accountId);
+      }
     } catch (error) {
       this.toasts.showFailure(error);
     }
     await this.read();
+  }
+
+  /** Asks before replacing git settings the user set in the repository. */
+  private async confirmChanges(projectId: string, accountId: string): Promise<boolean> {
+    if (accountId === AUTOMATIC) {
+      return true;
+    }
+    const changes = await this.reviews.identityChanges(projectId, accountId);
+    if (changes.length === 0) {
+      return true;
+    }
+    const lines = changes.map(({ key, current, next }) => `${key}: ${current} → ${next}`);
+    return this.confirmations.ask({
+      title: this.i18n.t('Replace the git settings of this project?'),
+      message: `${this.i18n.t('The repository sets its own values. Overdrive puts them back when you choose Automatic again.')} ${lines.join(' · ')}`,
+      confirmLabel: this.i18n.t('Replace'),
+      tone: 'primary',
+    });
+  }
+
+  /** Tells that an automatic project commits with another email than its account. */
+  private warningOf(account: ProjectAccount): string {
+    const accountEmail = account.used.email ?? '';
+    const commitEmail = account.commitEmail ?? '';
+    if (
+      account.chosenId !== AUTOMATIC ||
+      !accountEmail ||
+      accountEmail.toLowerCase() === commitEmail.toLowerCase()
+    ) {
+      return '';
+    }
+    return this.i18n.t(
+      'Commits use {email}, not the email of {account}. Choose the account to use it.',
+      {
+        email: commitEmail || this.i18n.t('no email'),
+        account: account.used.login || accountEmail,
+      },
+    );
   }
 
   private optionsOf(account: ProjectAccount): SelectMenuOption<string>[] {

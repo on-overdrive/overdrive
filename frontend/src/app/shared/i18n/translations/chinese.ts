@@ -1989,11 +1989,26 @@ export const CHINESE: Record<string, string> = {
   'Account used for this project': '此项目使用的账户',
   'Automatic ({account})': '自动（{account}）',
   'Account that cannot be read': '无法读取的账户',
-  'Automatic uses the account owning the repository, else the one that may push to it. Commits and pushes still use your git configuration.':
-    '自动模式使用拥有该仓库的账户，否则使用有推送权限的账户。提交和推送仍使用你的 git 配置。',
+  'Automatic uses the account owning the repository, else the one that may push to it, and leaves your git configuration alone. A chosen account also writes its commit identity and SSH key in the repository.':
+    '自动模式使用拥有该仓库的账户，否则使用有推送权限的账户，并且不改动你的 git 配置。选定的账户还会把它的提交身份和 SSH 密钥写入仓库。',
   Automatic: '自动',
   '{service} accounts': '{service} 账户',
   'Add as many as you need, such as a work and a personal one. Each project uses the account that matches its repository.':
     '可按需添加多个账户，例如工作账户和个人账户。每个项目使用与其仓库匹配的账户。',
   'These settings apply to every server and account.': '这些设置适用于所有服务器和账户。',
+  'Commit identity': '提交身份',
+  'Written in the git configuration of the projects that choose this account, for you and the agents.':
+    '写入选择此账户的项目的 git 配置，供你和代理使用。',
+  'Fill from {service}': '从 {service} 填写',
+  'SSH key': 'SSH 密钥',
+  'Optional, your SSH configuration is used': '可选，使用你的 SSH 配置',
+  'With two accounts on the same server, give each its key: SSH would otherwise push with the first key the server accepts.':
+    '同一服务器上有两个账户时，请为每个账户指定密钥：否则 SSH 会使用服务器接受的第一个密钥推送。',
+  'Replace the git settings of this project?': '替换此项目的 git 设置？',
+  'The repository sets its own values. Overdrive puts them back when you choose Automatic again.':
+    '该仓库设置了自己的值。切回自动时，Overdrive 会恢复它们。',
+  Replace: '替换',
+  'Commits use {email}, not the email of {account}. Choose the account to use it.':
+    '提交使用 {email}，而不是 {account} 的邮箱。选择该账户即可使用它。',
+  'no email': '无邮箱',
 };

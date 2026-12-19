@@ -12,6 +12,8 @@ import (
 type forgeClient interface {
 	// account returns the login the token belongs to.
 	account() (string, error)
+	// profile returns the name and email the account gives.
+	profile() (accountProfile, error)
 	// access tells what the account may do with a repository.
 	access(repository Repository) (repositoryAccess, error)
 	createPullRequest(repository Repository, request PullRequestRequest) (PullRequest, error)
@@ -19,6 +21,12 @@ type forgeClient interface {
 	mergeState(repository Repository, branch string) (MergeState, error)
 	merge(repository Repository, request MergeRequest) error
 	authored(since time.Time) ([]AuthoredPullRequest, error)
+}
+
+// accountProfile is the name and email of an account, either may be empty.
+type accountProfile struct {
+	name  string
+	email string
 }
 
 // repositoryAccess is what an account may do with a repository, least first.

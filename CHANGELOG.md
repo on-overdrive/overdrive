@@ -61,7 +61,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   different ones, in Settings → Source control. Each project uses the account that
   owns its repository, else the one that may push to it, or the one chosen for
   it in the settings. The pull request board reads every account and shows a
-  pull request once. Commits and pushes still use your git configuration.
+  pull request once.
+- A commit name, email and SSH key for each account. Choosing an account for a
+  project writes them in the git configuration of its repository, so that you
+  and the agents commit and push as that account, and choosing Automatic again
+  puts back the former values. Overdrive asks before replacing values the
+  repository sets itself, and warns when a project on Automatic commits with
+  another email than its account.
 
 ### Changed
 
