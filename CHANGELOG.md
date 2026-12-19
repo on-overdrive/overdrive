@@ -36,6 +36,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The bots have a rounder, glossier face: a jelly body with a highlight, a darker rim
+  and a soft shadow on the ground, and they blink now and then. Every part,
+  colour and motion saved in a bot draws as before.
 - With a single agent installed and turned on, New agent starts it at once,
   and the new task and transfer dialogs no longer ask which agent to use.
 - Settings → Agents lists the built-in agents with their version and their

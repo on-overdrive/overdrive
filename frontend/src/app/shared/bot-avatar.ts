@@ -9,6 +9,41 @@ import { BotHeld } from './bot-held';
 import { BotMouth } from './bot-mouth';
 import { BotWorkProp } from './bot-work-prop';
 
+let gradientCount = 0;
+
+/** A hexagon with rounded corners, in the same space as the other shapes. */
+const HEXAGON_PATH = roundedPolygon(
+  [
+    [32, 14],
+    [53, 26],
+    [53, 50],
+    [32, 62],
+    [11, 50],
+    [11, 26],
+  ],
+  5,
+);
+
+function roundedPolygon(points: number[][], radius: number): string {
+  const along = ([fromX, fromY]: number[], [toX, toY]: number[]): string => {
+    const length = Math.hypot(toX - fromX, toY - fromY);
+    const share = radius / length;
+    return `${(fromX + (toX - fromX) * share).toFixed(2)} ${(fromY + (toY - fromY) * share).toFixed(2)}`;
+  };
+  return (
+    points
+      .map((point, position) => {
+        const before = points[(position + points.length - 1) % points.length];
+        const after = points[(position + 1) % points.length];
+        return `${position === 0 ? 'M' : 'L'}${along(point, before)} Q${point[0]} ${point[1]} ${along(point, after)}`;
+      })
+      .join(' ') + ' Z'
+  );
+}
+
+/** How long a blink cycle lasts, in seconds, to space the blinks of bots apart. */
+const BLINK_CYCLE = 5.5;
+
 /**
  * The little face of a bot, drawn from its parts. Its temperament shows in its
  * lids, brows, gaze and posture, and its expression follows what it does: the
@@ -26,9 +61,22 @@ import { BotWorkProp } from './bot-work-prop';
   },
   template: `
     <svg viewBox="0 0 64 64" [class]="motionClass()" aria-hidden="true">
+      <defs>
+        <radialGradient [attr.id]="gradientId" cx="0.34" cy="0.26" r="0.9">
+          <stop offset="0" [style.stop-color]="tint()" />
+          <stop offset="0.5" [style.stop-color]="face().color" />
+          <stop offset="1" [style.stop-color]="deep()" />
+        </radialGradient>
+        <linearGradient [attr.id]="glossId" x1="0.1" y1="0" x2="0.5" y2="1">
+          <stop offset="0" stop-color="#ffffff" stop-opacity="0.5" />
+          <stop offset="0.5" stop-color="#ffffff" stop-opacity="0" />
+          <stop offset="1" stop-color="#1b1038" stop-opacity="0.2" />
+        </linearGradient>
+      </defs>
+      <ellipse class="ground" cx="32" cy="62" rx="19" ry="2.4" />
       <g class="figure">
         <g [attr.transform]="tilt()">
-          <g class="feet" [style.fill]="shade()">
+          <g class="feet" [style.fill]="deep()" [style.stroke]="rim()" stroke-width="1">
             <ellipse cx="23" cy="60" rx="6" ry="3.6" />
             <ellipse cx="41" cy="60" rx="6" ry="3.6" />
           </g>
@@ -45,10 +93,13 @@ import { BotWorkProp } from './bot-work-prop';
                   stroke-linecap="round"
                 />
                 <circle class="tip" cx="32" cy="6" r="3.5" fill="#ffd166" />
+                <circle cx="30.8" cy="4.8" r="1.1" fill="#ffffff" opacity="0.8" />
               }
               @case ('horns') {
                 <path d="M17 24 L12 8 L25 18 Z" [style.fill]="shade()" stroke-linejoin="round" />
                 <path d="M47 24 L52 8 L39 18 Z" [style.fill]="shade()" stroke-linejoin="round" />
+                <path d="M17 24 L12 8 L25 18 Z M47 24 L52 8 L39 18 Z" [attr.fill]="gloss()" />
+                <path d="M15.5 17 L13.5 11 M44.5 17.5 L50.5 11" class="shine" />
               }
               @case ('leaf') {
                 <path
@@ -59,6 +110,8 @@ import { BotWorkProp } from './bot-work-prop';
                   stroke-linecap="round"
                 />
                 <path d="M34 8 Q42 2 47 8 Q40 13 34 8 Z" fill="#30a46c" />
+                <path d="M34 8 Q42 2 47 8 Q40 13 34 8 Z" [attr.fill]="gloss()" />
+                <path d="M37 7 Q41 4.8 44 6.5" class="shine" />
               }
               @case ('headphones') {
                 <path
@@ -68,24 +121,28 @@ import { BotWorkProp } from './bot-work-prop';
                   stroke-width="3.5"
                   stroke-linecap="round"
                 />
+                <path d="M16 22 Q19 12 28 10.5" class="shine" />
               }
             }
           </g>
           <g
             class="body"
-            [attr.fill]="face().color"
-            stroke="rgba(0, 0, 0, 0.12)"
-            stroke-width="1.2"
+            [attr.fill]="'url(#' + gradientId + ')'"
+            [style.stroke]="rim()"
+            stroke-width="1.6"
+            stroke-linejoin="round"
           >
             @switch (face().shape) {
               @case ('square') {
-                <rect x="10" y="16" width="44" height="44" rx="12" />
+                <rect x="10" y="16" width="44" height="44" rx="17" />
               }
               @case ('drop') {
-                <path d="M32 11 C37 19 55 23 55 42 A23 19 0 0 1 9 42 C9 23 27 19 32 11 Z" />
+                <path
+                  d="M28.5 13.5 Q32 8 35.5 13.5 C41 21 55 25 55 42 A23 19 0 0 1 9 42 C9 25 23 21 28.5 13.5 Z"
+                />
               }
               @case ('hexagon') {
-                <path d="M32 14 L53 26 L53 50 L32 62 L11 50 L11 26 Z" stroke-linejoin="round" />
+                <path [attr.d]="hexagonPath" />
               }
               @case ('capsule') {
                 <rect x="8" y="20" width="48" height="38" rx="19" />
@@ -97,14 +154,15 @@ import { BotWorkProp } from './bot-work-prop';
           </g>
           <g class="details">
             <ellipse
-              cx="23"
-              cy="25"
-              rx="8"
-              ry="4"
+              cx="22.5"
+              cy="24.5"
+              rx="9"
+              ry="4.4"
               fill="#ffffff"
-              opacity="0.28"
-              transform="rotate(-24 23 25)"
+              opacity="0.5"
+              transform="rotate(-28 22.5 24.5)"
             />
+            <circle cx="33" cy="20.5" r="1.5" fill="#ffffff" opacity="0.6" />
             @if (mood() !== 'error' && expression().blush > 0) {
               <g fill="#ff5d8f" [attr.opacity]="expression().blush">
                 <ellipse cx="16.5" cy="46" rx="4.2" ry="2.6" />
@@ -112,27 +170,39 @@ import { BotWorkProp } from './bot-work-prop';
               </g>
             }
           </g>
-          <g appBotHat [hat]="face().accessory" [shade]="shade()" [ink]="ink()"></g>
+          <g
+            appBotHat
+            [hat]="face().accessory"
+            [shade]="shade()"
+            [ink]="ink()"
+            [gloss]="gloss()"
+          ></g>
           @if (face().accessory === 'headphones') {
             <rect x="5" y="30" width="8" height="14" rx="4" [style.fill]="shade()" />
             <rect x="51" y="30" width="8" height="14" rx="4" [style.fill]="shade()" />
+            <rect x="5" y="30" width="8" height="14" rx="4" [attr.fill]="gloss()" />
+            <rect x="51" y="30" width="8" height="14" rx="4" [attr.fill]="gloss()" />
+            <path d="M7.5 34 V38 M53.5 34 V38" class="shine" />
           }
-          <g
-            appBotEyes
-            class="eyes"
-            [part]="face().eyes"
-            [look]="eyes()"
-            [expression]="expression()"
-            [color]="face().color"
-            [ink]="ink()"
-            [magnified]="magnifying()"
-            [framed]="face().eyewear !== 'none'"
-          ></g>
+          <g class="blink" [style.animation-delay.s]="blinkDelay()">
+            <g
+              appBotEyes
+              class="eyes"
+              [part]="face().eyes"
+              [look]="eyes()"
+              [expression]="expression()"
+              [color]="face().color"
+              [ink]="ink()"
+              [magnified]="magnifying()"
+              [framed]="face().eyewear !== 'none'"
+            ></g>
+          </g>
           <g
             appBotEyewear
             [part]="face().eyewear"
             [eyes]="face().eyes"
             [magnified]="magnifying()"
+            [gloss]="gloss()"
           ></g>
           <g [attr.transform]="mouthTransform()">
             <g appBotMouth class="mouth" [part]="mouth()" [tongue]="tongue()" [ink]="ink()"></g>
@@ -144,6 +214,7 @@ import { BotWorkProp } from './bot-work-prop';
               [eyes]="face().eyes"
               [raised]="magnifying()"
               [color]="face().color"
+              [gloss]="gloss()"
             ></g>
           }
         </g>
@@ -171,9 +242,29 @@ import { BotWorkProp } from './bot-work-prop';
       height: 100%;
       overflow: visible;
     }
+    /* The small highlight of an accessory. */
+    .shine {
+      fill: none;
+      stroke: #ffffff;
+      stroke-opacity: 0.6;
+      stroke-width: 1.3;
+      stroke-linecap: round;
+    }
     .badge {
       fill: var(--color-text-muted);
       font-family: inherit;
+    }
+    /* A soft shadow on the ground, which stays put when the bot hops. */
+    .ground {
+      fill: #000000;
+      opacity: 0.16;
+    }
+    /* The bot blinks now and then, each at its own time. */
+    .idle .blink,
+    .waiting .blink,
+    .working .blink {
+      transform-origin: 32px 35px;
+      animation: blink-eyes 5.5s ease-in-out infinite;
     }
     .motion-look .eyes {
       animation: scan 2.4s ease-in-out infinite;
@@ -339,6 +430,16 @@ import { BotWorkProp } from './bot-work-prop';
         transform: rotate(8deg);
       }
     }
+    @keyframes blink-eyes {
+      0%,
+      94%,
+      100% {
+        transform: scaleY(1);
+      }
+      97% {
+        transform: scaleY(0.1);
+      }
+    }
     @keyframes blink {
       50% {
         opacity: 0.25;
@@ -357,6 +458,7 @@ import { BotWorkProp } from './bot-work-prop';
     @media (prefers-reduced-motion: reduce) {
       .working .figure,
       .working .eyes,
+      .blink,
       .working:not(.motion-none) .tip,
       .sleeping .body,
       .sleeping .badge,
@@ -368,6 +470,9 @@ import { BotWorkProp } from './bot-work-prop';
   `,
 })
 export class BotAvatar {
+  protected readonly gradientId = `bot-body-${gradientCount++}`;
+  protected readonly hexagonPath = HEXAGON_PATH;
+
   readonly avatar = input<Partial<Avatar> | undefined>(undefined);
   /** The name of the bot: it fills the parts not chosen, and labels the face. */
   readonly name = input.required<string>();
@@ -383,6 +488,16 @@ export class BotAvatar {
   );
   /** The color of the eyes and the mouth, readable on the body. */
   protected readonly ink = computed(() => inkFor(this.face().color));
+  /** The light of the jelly, near the highlight. */
+  protected readonly tint = computed(() => `color-mix(in srgb, ${this.face().color} 50%, #ffffff)`);
+  /** The deep side of the jelly, tinted with violet so that shades stay colorful. */
+  protected readonly deep = computed(() => `color-mix(in srgb, ${this.face().color} 74%, #3b2b78)`);
+  /** The darker rim around the body. */
+  protected readonly rim = computed(() => `color-mix(in srgb, ${this.face().color} 62%, #2a1f5c)`);
+  /** A soft light on top, shade below, laid over the accessories. */
+  protected readonly glossId = `${this.gradientId}-gloss`;
+  protected readonly gloss = computed(() => `url(#${this.glossId})`);
+  protected readonly blinkDelay = computed(() => -((this.name().length * 1.37) % BLINK_CYCLE));
   /** The color of the accessories, a darker shade of the body. */
   protected readonly shade = computed(
     () => `color-mix(in srgb, ${this.face().color} 60%, #111418)`,
