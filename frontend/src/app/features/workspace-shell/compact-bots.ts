@@ -3,6 +3,8 @@ import { TaskStatus } from '@backend/domain';
 import { BotsStore } from '@core/workspace/bots-store';
 import { SelectionStore } from '@core/workspace/selection-store';
 import { MOOD_LABELS } from '@features/bots/bot-list';
+import { BotReorder } from '@features/bots/bot-reorder';
+import { BotOrderStore } from '@core/workspace/bot-order-store';
 import { BotPortrait } from '@features/bots/bot-portrait';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { Icon } from '@shared/icon';
@@ -11,13 +13,17 @@ import { StatusDot } from '@shared/status-dot';
 /** The bots in the compact sidebar, each as its face. */
 @Component({
   selector: 'app-compact-bots',
-  imports: [TranslatePipe, BotPortrait, Icon, StatusDot],
+  imports: [TranslatePipe, BotReorder, BotPortrait, Icon, StatusDot],
   template: `
     <nav class="column" [attr.aria-label]="'Bots' | t">
-      @for (bot of store.bots(); track bot.id) {
+      @for (
+        bot of order.arranged(store.bots()).pinned.concat(order.arranged(store.bots()).others);
+        track bot.id
+      ) {
         <button
           type="button"
           class="tile"
+          [appBotReorder]="bot.id"
           [class.selected]="bot.id === selection.botId()"
           [title]="bot.name + ' · ' + (moodLabels[store.moodOf(bot)] | t)"
           [attr.aria-label]="bot.name"
@@ -50,6 +56,7 @@ import { StatusDot } from '@shared/status-dot';
 })
 export class CompactBots {
   protected readonly store = inject(BotsStore);
+  protected readonly order = inject(BotOrderStore);
   protected readonly selection = inject(SelectionStore);
   protected readonly moodLabels = MOOD_LABELS;
   protected readonly idle = TaskStatus.TaskStatusIdle;
