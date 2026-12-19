@@ -35,6 +35,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - What a bot may use without asking shows its name in the settings of an SSH
   connection, rather than an identifier.
 - The Delete button of an SSH connection shows in the light theme.
+- Overdrive uses less of the processor: the usage alerts read only what was
+  added to the transcripts of Claude Code, rather than all of them every few
+  minutes, and the badge of an agent that waits for you no longer pulses.
 
 ## [0.29.0] - 2026-12-19
 
