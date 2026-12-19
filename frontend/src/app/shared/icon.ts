@@ -87,6 +87,10 @@ const ICON_GLYPHS = {
   readAll: '\u{e53a}', // checks
   review: '\u{e238}', // file-magnifying-glass
   remoteControl: '\u{e1e0}', // device-mobile
+  toolbox: '\u{eca0}', // toolbox
+  wrench: '\u{e5d4}', // wrench
+  download: '\u{e20c}', // download-simple
+  globe: '\u{e288}', // globe
 } as const;
 
 /** Name of an available icon. */
