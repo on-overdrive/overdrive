@@ -61,7 +61,10 @@ describe('BranchOpener', () => {
         { provide: TasksStore, useValue: { startAgent } },
         {
           provide: TerminalStatesStore,
-          useValue: { refresh: (id: string) => Promise.resolve(states[id] ?? MISSING) },
+          useValue: {
+            refresh: (id: string) => Promise.resolve(states[id] ?? MISSING),
+            whileStarting: (_id: string, start: () => Promise<void>) => start(),
+          },
         },
         { provide: ToastStore, useValue: { showFailure } },
       ],

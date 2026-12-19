@@ -2,36 +2,44 @@ import { Component, input, output } from '@angular/core';
 import { Icon } from '@shared/icon';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
-/** Shown over the agent pane when no agent runs: start fresh or resume. */
+/**
+ * Shown over the agent pane when no agent runs: start fresh or resume; while
+ * one starts, only that it starts. It covers the chat as well as the terminal.
+ */
 @Component({
   selector: 'app-agent-launcher-overlay',
   imports: [TranslatePipe, Icon],
   template: `
     <div class="card">
-      <p class="title">{{ (exited() ? 'The agent stopped' : 'The agent is not running') | t }}</p>
-      @if (exited()) {
-        <p class="muted">Exit code {{ exitCode() }}. Its output stays above.</p>
-      }
-      <div class="actions">
-        @if (canResume()) {
-          <button type="button" class="button primary" (click)="resumed.emit()">
-            <app-icon name="resume" [size]="14" /> {{ 'Resume the last session' | t }}
-          </button>
+      @if (starting()) {
+        <p class="title">{{ 'Starting…' | t }}</p>
+      } @else {
+        <p class="title">{{ (exited() ? 'The agent stopped' : 'The agent is not running') | t }}</p>
+        @if (exited()) {
+          <p class="muted">Exit code {{ exitCode() }}. Its output stays above.</p>
         }
-        <button
-          type="button"
-          class="button"
-          [class.primary]="!canResume()"
-          (click)="started.emit()"
-        >
-          <app-icon name="play" [size]="14" /> {{ 'Start a new session' | t }}
-        </button>
-      </div>
+        <div class="actions">
+          @if (canResume()) {
+            <button type="button" class="button primary" (click)="resumed.emit()">
+              <app-icon name="resume" [size]="14" /> {{ 'Resume the last session' | t }}
+            </button>
+          }
+          <button
+            type="button"
+            class="button"
+            [class.primary]="!canResume()"
+            (click)="started.emit()"
+          >
+            <app-icon name="play" [size]="14" /> {{ 'Start a new session' | t }}
+          </button>
+        </div>
+      }
     </div>
   `,
   styles: `
     :host {
       position: absolute;
+      z-index: 2;
       inset: 0;
       display: flex;
       align-items: center;
@@ -69,6 +77,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
 })
 export class AgentLauncherOverlay {
   readonly canResume = input(true);
+  readonly starting = input(false);
   readonly exited = input(false);
   readonly exitCode = input(0);
   readonly started = output<void>();

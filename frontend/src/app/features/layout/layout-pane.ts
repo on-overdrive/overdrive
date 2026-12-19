@@ -85,6 +85,7 @@ export class LayoutPane {
   protected readonly role = computed(() => this.node().role ?? TerminalRole.TerminalRoleShell);
   protected readonly isAgent = computed(() => this.role() === TerminalRole.TerminalRoleAgent);
   protected readonly state = computed(() => this.terminalStates.stateOf(this.paneId()));
+  protected readonly starting = computed(() => this.terminalStates.starting(this.paneId()));
   protected readonly chat = inject(ChatPreferenceStore);
   /** Whether the agent of this pane may show as a chat, when the experiment is on. */
   protected readonly chatAvailable = computed(
@@ -289,13 +290,10 @@ export class LayoutPane {
 
   protected async runAgent(resume: boolean): Promise<void> {
     try {
-      await this.tasks.startAgent(
-        this.task().id,
-        this.paneId(),
-        this.node().providerIdentifier ?? '',
-        resume,
+      const paneId = this.paneId();
+      await this.terminalStates.whileStarting(paneId, () =>
+        this.tasks.startAgent(this.task().id, paneId, this.node().providerIdentifier ?? '', resume),
       );
-      await this.terminalStates.refresh(this.paneId());
     } catch (error) {
       this.toasts.showFailure(error);
     }

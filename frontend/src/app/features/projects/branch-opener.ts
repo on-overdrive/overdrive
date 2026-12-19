@@ -85,8 +85,9 @@ export class BranchOpener {
     provider: string,
     resume: boolean,
   ): Promise<void> {
-    await this.tasks.startAgent(main.id, terminalId, provider, resume);
-    await this.terminalStates.refresh(terminalId);
+    await this.terminalStates.whileStarting(terminalId, () =>
+      this.tasks.startAgent(main.id, terminalId, provider, resume),
+    );
   }
 
   /** The agent the workspace used already, else the default one, if installed. */

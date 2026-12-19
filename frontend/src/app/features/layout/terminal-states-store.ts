@@ -46,6 +46,11 @@ export function setupTerminalId(taskId: string): string {
 @Injectable({ providedIn: 'root' })
 export class TerminalStatesStore {
   readonly states = signal<Record<string, TerminalState>>({});
+  /**
+   * The terminals an agent is starting in: a resume first weighs its cost,
+   * then the agent takes a moment to come up.
+   */
+  private readonly startingTerminals = signal<ReadonlySet<string>>(new Set());
 
   constructor() {
     onRuntimeEvent<TerminalExitedEvent>('terminal:exited', (event) =>
@@ -97,6 +102,29 @@ export class TerminalStatesStore {
     };
     this.set(terminalId, state);
     return state;
+  }
+
+  /** Whether an agent is starting in the terminal. */
+  starting(terminalId: string): boolean {
+    return this.startingTerminals().has(terminalId);
+  }
+
+  /**
+   * Starts an agent in a terminal, which shows as starting until it runs,
+   * fails or the start is called off.
+   */
+  async whileStarting(terminalId: string, start: () => Promise<void>): Promise<void> {
+    this.startingTerminals.update((terminals) => new Set(terminals).add(terminalId));
+    try {
+      await start();
+      await this.refresh(terminalId);
+    } finally {
+      this.startingTerminals.update((terminals) => {
+        const remaining = new Set(terminals);
+        remaining.delete(terminalId);
+        return remaining;
+      });
+    }
   }
 
   /** Records a shell its view just started, keeping the same view. */

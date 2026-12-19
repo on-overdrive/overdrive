@@ -43,4 +43,23 @@ describe('TerminalStatesStore', () => {
     expect(store.stateOf('task:agent').running).toBe(true);
     expect(describeCalls).toBe(1);
   });
+
+  it('shows an agent as starting until its start ends, even when it fails', async () => {
+    const store = TestBed.inject(TerminalStatesStore);
+    let finish!: () => void;
+    const started = store.whileStarting(
+      'task:agent',
+      () => new Promise<void>((resolve) => (finish = resolve)),
+    );
+    expect(store.starting('task:agent')).toBe(true);
+    finish();
+    await started;
+    expect(store.starting('task:agent')).toBe(false);
+    expect(store.stateOf('task:agent').running).toBe(true);
+
+    await expect(
+      store.whileStarting('task:agent', () => Promise.reject(new Error('refused'))),
+    ).rejects.toThrow('refused');
+    expect(store.starting('task:agent')).toBe(false);
+  });
 });

@@ -66,6 +66,7 @@
   }
   @if (isAgent() && !state().running && task().worktreePath && !preparing()) {
     <app-agent-launcher-overlay
+      [starting]="starting()"
       [exited]="state().exists"
       [exitCode]="state().exitCode"
       (started)="runAgent(false)"

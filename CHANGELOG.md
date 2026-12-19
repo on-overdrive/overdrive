@@ -29,6 +29,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- While an agent starts, or resumes after weighing the cost, its pane says it
+  is starting instead of offering to start it, and an agent that stopped shows
+  its buttons over the chat as well as over the terminal.
 - OpenCode tells its latest version, read from its GitHub releases, and offers
   its update as the other agents do.
 - A new version of Claude Code is announced as soon as it is out, read from
