@@ -70,6 +70,9 @@ type Bot struct {
 	Name               string `json:"name"`
 	ProviderIdentifier string `json:"providerIdentifier"`
 	Avatar             Avatar `json:"avatar"`
+	// HasImage tells that the bot has an image of its own, drawn in place of
+	// its face, which stays saved underneath. Image returns it.
+	HasImage bool `json:"hasImage"`
 	AgentSettings
 	// Folder holds soul.md, the memory and the instructions of the bot.
 	Folder string `json:"folder"`
