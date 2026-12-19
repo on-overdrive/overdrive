@@ -10,6 +10,7 @@ import { SegmentedControl, type SegmentOption } from '@shared/segmented-control'
 import {
   formatKeyValues,
   isComplete,
+  nameProblem,
   joinCommandLine,
   parseKeyValues,
   splitCommandLine,
@@ -33,8 +34,12 @@ const TRANSPORTS: SegmentOption<'stdio' | 'http'>[] = [
           spellcheck="false"
           placeholder="github"
           [value]="name()"
+          [attr.aria-invalid]="problem() ? 'true' : null"
           (input)="name.set($any($event.target).value)"
         />
+        @if (problem(); as problem) {
+          <span class="field-error" role="alert">{{ problemMessages[problem] | t }}</span>
+        }
       </label>
       <div class="field">
         <span class="field-label">{{ 'Connection' | t }}</span>
@@ -104,6 +109,10 @@ const TRANSPORTS: SegmentOption<'stdio' | 'http'>[] = [
       gap: var(--space-5);
       padding: var(--space-6);
     }
+    .field-error {
+      color: var(--color-danger);
+      font-size: var(--text-xs);
+    }
     .monospace {
       font-family: var(--font-mono);
     }
@@ -147,6 +156,11 @@ export class McpServerForm {
       headers: parseKeyValues(this.headers(), ':'),
     };
   });
+  protected readonly problem = computed(() => nameProblem(this.name()));
+  protected readonly problemMessages = {
+    invalid: 'A name holds letters, digits, - and _ only',
+    reserved: 'This name is the one of the tools of Overdrive',
+  };
   protected readonly complete = computed(() => isComplete(this.draft()));
 
   constructor() {

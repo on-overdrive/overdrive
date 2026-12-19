@@ -1931,4 +1931,7 @@ export const ARABIC: Record<string, string> = {
   'No new server in Claude Code': 'لا يوجد خادم جديد في Claude Code',
   '1 server imported': 'تم استيراد خادم واحد',
   '{count} servers imported': 'تم استيراد {count} خوادم',
+  '{agent} takes no MCP server of the library.': '{agent} لا يقبل أي خادم MCP من المكتبة.',
+  'A name holds letters, digits, - and _ only': 'يحتوي الاسم على أحرف وأرقام و - و _ فقط',
+  'This name is the one of the tools of Overdrive': 'هذا الاسم مخصص لأدوات Overdrive',
 };

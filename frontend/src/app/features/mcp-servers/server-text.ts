@@ -62,9 +62,23 @@ export function formatKeyValues(pairs: Record<string, string>, separator: '=' | 
     .join('\n');
 }
 
+/** The name of a server: letters, digits, - and _, and not the name of Overdrive's own server. */
+export type NameProblem = 'invalid' | 'reserved';
+
+export function nameProblem(name: string): NameProblem | undefined {
+  const trimmed = name.trim();
+  if (trimmed === '') {
+    return undefined;
+  }
+  if (!/^[A-Za-z0-9_-]+$/.test(trimmed)) {
+    return 'invalid';
+  }
+  return trimmed.toLowerCase() === 'overdrive' ? 'reserved' : undefined;
+}
+
 /** Whether a draft can be saved: a name, and a command or an HTTP address. */
 export function isComplete(draft: McpServerDraft): boolean {
-  if (draft.name.trim() === '') {
+  if (draft.name.trim() === '' || nameProblem(draft.name)) {
     return false;
   }
   return draft.transport === 'stdio'

@@ -2089,4 +2089,9 @@ export const FRENCH: Record<string, string> = {
   'No new server in Claude Code': 'Aucun nouveau serveur dans Claude Code',
   '1 server imported': '1 serveur importé',
   '{count} servers imported': '{count} serveurs importés',
+  '{agent} takes no MCP server of the library.':
+    '{agent} n’accepte aucun serveur MCP de la bibliothèque.',
+  'A name holds letters, digits, - and _ only':
+    'Un nom ne contient que des lettres, des chiffres, - et _',
+  'This name is the one of the tools of Overdrive': 'Ce nom est celui des outils d’Overdrive',
 };

@@ -1894,4 +1894,7 @@ export const CHINESE: Record<string, string> = {
   'No new server in Claude Code': 'Claude Code 中没有新的服务器',
   '1 server imported': '已导入 1 个服务器',
   '{count} servers imported': '已导入 {count} 个服务器',
+  '{agent} takes no MCP server of the library.': '{agent} 不支持资料库中的任何 MCP 服务器。',
+  'A name holds letters, digits, - and _ only': '名称只能包含字母、数字、- 和 _',
+  'This name is the one of the tools of Overdrive': '此名称已用于 Overdrive 的工具',
 };

@@ -3,6 +3,7 @@ import {
   checkedJustNow,
   formatKeyValues,
   isComplete,
+  nameProblem,
   joinCommandLine,
   parseKeyValues,
   splitCommandLine,
@@ -54,5 +55,18 @@ describe('checkedJustNow', () => {
     const now = Date.parse('2026-01-01T00:01:00Z');
     expect(checkedJustNow('2026-01-01T00:00:30Z', now)).toBe(true);
     expect(checkedJustNow('2026-01-01T00:00:00Z', now)).toBe(false);
+  });
+});
+
+describe('nameProblem', () => {
+  it.each([
+    ['github', undefined],
+    ['my-server_2', undefined],
+    ['', undefined],
+    ['my server', 'invalid'],
+    ['é', 'invalid'],
+    ['Overdrive', 'reserved'],
+  ])('judges %j', (name, problem) => {
+    expect(nameProblem(name)).toBe(problem);
   });
 });
