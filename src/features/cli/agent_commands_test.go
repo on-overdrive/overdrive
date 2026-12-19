@@ -98,6 +98,7 @@ func TestTaskSendChoosesTheAgent(t *testing.T) {
 		{"the only one that runs", []TaskAgent{stopped, second}, []string{"login", "--message", "hi"}, "second"},
 		{"the one named", []TaskAgent{first, second}, []string{"login", "--message", "hi", "--terminal", "first"}, "first"},
 		{"several run", []TaskAgent{first, second}, []string{"login", "--message", "hi"}, ""},
+		{"the other one of its own task", []TaskAgent{first, agentState("bot", domain.TaskStatusRunning)}, []string{"login", "--message", "hi"}, "first"},
 		{"itself", []TaskAgent{agentState("bot", domain.TaskStatusRunning)}, []string{"login", "--message", "hi"}, ""},
 		{"no task named", []TaskAgent{first}, []string{"--message", "hi"}, ""},
 		{"nothing to say", []TaskAgent{first}, []string{"login"}, ""},

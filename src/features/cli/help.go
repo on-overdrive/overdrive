@@ -80,7 +80,8 @@ that would lose.
 
 "task agents" lists the agents of a task or, without TASK, those that run in
 every task. The commands about one agent take the only one that runs, else the
-first of the task; --terminal names another, by its terminalId. "task read"
+first of the task; --terminal names another, by its terminalId. An agent that
+writes to its own task means the other one that runs there. "task read"
 gives its latest messages, with the end of its terminal when it asks for
 something. "task wait" returns once it ends its turn, asks the user for
 something or stops; timedOut tells that it still works. "task send" writes to

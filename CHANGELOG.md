@@ -22,6 +22,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Without a second account, nothing changes.
 - Settings → General chooses the update channel: Stable, as until now, or Dev,
   which also offers the development versions published ahead of the next one.
+- Agents that work at the same time in the same folder are put in touch:
+  Overdrive tells each what you asked the other and how to write to it, so they
+  commit their own files only and warn each other. The header of each agent
+  shows it is in sync with the other, a click goes there, and their messages
+  show in the chat. See [Command line](docs/command-line.md).
 - A setting hides the tool calls in the chat, which then shows what the agents
   say and what they do now. Turning it on warns first that the commands they
   run and the files they change no longer show.

@@ -33,6 +33,7 @@ var (
 	reasonProperty     = stringProperty("Why you need it, shown to the user who decides.")
 	signalProperty     = stringProperty("Name the team agreed on, such as client-generated.")
 	taskProperty       = stringProperty("Identifier, start of one, or title of a task; your own task when omitted.")
+	terminalProperty   = stringProperty("Terminal of the agent, when several run in the task.")
 )
 
 // LeftOutToolsVariable names the environment variable that lists, separated
@@ -87,15 +88,16 @@ var mcpTools = []MCPTool{
 	{
 		Name:        "task_read",
 		Description: "Reads the latest messages of the agent of a task.",
-		InputSchema: objectSchema(map[string]any{"task": taskProperty}),
+		InputSchema: objectSchema(map[string]any{"task": taskProperty, "terminal": terminalProperty}),
 	},
 	{
 		Name: "task_send",
-		Description: "Writes a message to the agent of another task, signed as you. Refused while it asks the user " +
+		Description: "Writes a message to the agent of another task, or to another agent of yours, signed as you. Refused while it asks the user " +
 			"for a permission or an answer.",
 		InputSchema: objectSchema(map[string]any{
-			"task":    stringProperty("Identifier, start of one, or title of the task."),
-			"message": stringProperty("The message."),
+			"task":     stringProperty("Identifier, start of one, or title of the task."),
+			"message":  stringProperty("The message."),
+			"terminal": terminalProperty,
 		}, "task", "message"),
 	},
 	{

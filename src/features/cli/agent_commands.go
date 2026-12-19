@@ -85,7 +85,7 @@ func (operation *commands) readTaskAgent(current *call) (any, error) {
 	if *count < 1 {
 		return nil, usage(current.name + ": --messages takes a positive number")
 	}
-	_, agent, err := operation.namedAgent(current, *terminal)
+	_, agent, err := operation.namedAgent(current, *terminal, "")
 	if err != nil {
 		return nil, err
 	}
@@ -165,7 +165,7 @@ func (operation *commands) waitForTaskAgent(current *call) (any, error) {
 		if task, err = operation.findTask(current, task.ID); err != nil {
 			return nil, err
 		}
-		if agent, err = operation.agentOf(current, task, agent.TerminalID); err != nil {
+		if agent, err = operation.agentOf(current, task, agent.TerminalID, ""); err != nil {
 			return nil, err
 		}
 	}
@@ -221,25 +221,26 @@ func (operation *commands) otherAgent(current *call, terminalID string) (domain.
 	if current.positional(0) == "" {
 		return domain.Task{}, TaskAgent{}, usage(current.name + ": name the task")
 	}
-	task, agent, err := operation.namedAgent(current, terminalID)
+	task, agent, err := operation.namedAgent(current, terminalID, current.invocation.AgentID)
 	if err == nil && agent.TerminalID == current.invocation.AgentID {
 		return task, agent, failures.New(failures.KindInvalidInput, "this is the agent running the command: name another one")
 	}
 	return task, agent, err
 }
 
-func (operation *commands) namedAgent(current *call, terminalID string) (domain.Task, TaskAgent, error) {
+func (operation *commands) namedAgent(current *call, terminalID string, caller string) (domain.Task, TaskAgent, error) {
 	task, err := operation.findTask(current, current.positional(0))
 	if err != nil {
 		return task, TaskAgent{}, err
 	}
-	agent, err := operation.agentOf(current, task, terminalID)
+	agent, err := operation.agentOf(current, task, terminalID, caller)
 	return task, agent, err
 }
 
 // agentOf returns the agent of a terminal of the task or, without one, the
-// only agent that runs, else the first agent of the task.
-func (operation *commands) agentOf(current *call, task domain.Task, terminalID string) (TaskAgent, error) {
+// only agent that runs, else the first agent of the task. The caller, when
+// given, does not count: it looks for another agent.
+func (operation *commands) agentOf(current *call, task domain.Task, terminalID string, caller string) (TaskAgent, error) {
 	agents, err := operation.ports.TaskAgents.List(task)
 	if err != nil {
 		return TaskAgent{}, err
@@ -249,7 +250,7 @@ func (operation *commands) agentOf(current *call, task domain.Task, terminalID s
 		if terminalID != "" && agent.TerminalID == terminalID {
 			return agent, nil
 		}
-		if agent.Running {
+		if agent.Running && (caller == "" || agent.TerminalID != caller) {
 			running = append(running, agent)
 		}
 	}

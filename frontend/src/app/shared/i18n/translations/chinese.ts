@@ -412,6 +412,15 @@ export const CHINESE: Record<string, string> = {
   'Lead · {count} tasks': '主导 · {count} 个任务',
   'Led by {name}': '由 {name} 主导',
   'Go to the task that leads this one': '转到主导此任务的任务',
+  'In sync with {name}': '与 {name} 同步',
+  'In sync with {count} agents': '与 {count} 个智能体同步',
+  'In sync with another agent': '与另一个智能体同步',
+  'Shares the folder with {name}': '与 {name} 共用文件夹',
+  'Shares the folder with {count} agents': '与 {count} 个智能体共用文件夹',
+  'These agents work in the same folder. Overdrive tells each what you asked the other, and they write to each other: their messages show in the chat.':
+    '这些智能体在同一文件夹中工作。Overdrive 会告诉每个智能体你向另一个提出的要求，它们也会互相发消息：消息显示在聊天中。',
+  'These agents work in the same folder, and may change the same files.':
+    '这些智能体在同一文件夹中工作，可能会修改相同的文件。',
   'Tasks this agent leads': '此智能体主导的任务',
   Team: '团队',
   'Which task leads it, or how many tasks it leads': '哪个任务主导它，或它主导多少个任务',

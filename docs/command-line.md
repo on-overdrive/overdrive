@@ -85,6 +85,28 @@ tasks started from one workspace: give those of each change their own names.
 Bots lead no team, and neither does a task created with `--no-agent` join one.
 Deleting the lead leaves its members as tasks of their own.
 
+## Agents that share a folder
+
+Two agents can work in the same workspace, each in its tab: they share its
+folder, its branch and its uncommitted changes. When both are at work,
+Overdrive tells each one what you asked the other, how to read what it did and
+how to write to it. It also asks them to commit their own files only, to never
+undo the changes of the other, and to warn it before they change the same file.
+
+```sh
+"$OVERDRIVE_CLI" task send main --message "I renamed UpdateStore.check, pull it in"
+"$OVERDRIVE_CLI" task read main --terminal TERMINAL
+```
+
+`task send` to their own task reaches the other agent that runs there; with more
+than two, `--terminal` names one. The header of each agent shows who it is in
+sync with, and the chat shows every message they get. An agent hears about the
+other again when you ask that one something new, and is never woken for it.
+
+Overdrive cannot write to Kimi Code and custom agents: the header then only
+tells that the folder is shared. An agent you start by hand in a shell is not
+told either.
+
 ## Following and guiding agents
 
 A bot, or an agent you put in charge, can look after the agents of other

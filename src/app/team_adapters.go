@@ -1,6 +1,9 @@
 package app
 
 import (
+	"regexp"
+	"slices"
+
 	"github.com/overdrive-app/overdrive/src/domain"
 	"github.com/overdrive-app/overdrive/src/features/cli"
 	"github.com/overdrive-app/overdrive/src/features/conversations"
@@ -44,6 +47,52 @@ func (adapter teamAgents) LastMessage(taskID string) teams.SaidMessage {
 	for position := len(conversation.Messages) - 1; position >= 0; position-- {
 		message := conversation.Messages[position]
 		if text := commandLineMessage(message).Text; message.Role == conversations.RoleAssistant && text != "" {
+			return teams.SaidMessage{Text: text, Time: message.Time}
+		}
+	}
+	return teams.SaidMessage{}
+}
+
+// WorkingIn leaves out an agent the user started by hand in a shell, which
+// Overdrive cannot write to.
+func (adapter teamAgents) WorkingIn(task domain.Task) ([]teams.WorkingAgent, error) {
+	listed, err := adapter.agents.List(task)
+	if err != nil {
+		return nil, err
+	}
+	working := []teams.WorkingAgent{}
+	for _, agent := range listed {
+		if !agent.Running || agent.Status != domain.TaskStatusRunning {
+			continue
+		}
+		session, _, err := conversationSessions{repository: adapter.agents.sessions}.LatestSession(task.ID, agent.TerminalID)
+		if err != nil {
+			return nil, err
+		}
+		working = append(working, teams.WorkingAgent{
+			Recipient: teams.Recipient{TaskID: task.ID, TerminalID: agent.TerminalID},
+			Name:      adapter.agents.displayName(agent.Agent),
+			SessionID: session.ID,
+		})
+	}
+	return working, nil
+}
+
+func (adapter teamAgents) LastRequest(agent teams.Recipient) teams.SaidMessage {
+	conversation, err := adapter.agents.conversations.Conversation(agent.TaskID, agent.TerminalID, "")
+	if err != nil {
+		return teams.SaidMessage{}
+	}
+	return lastRequest(conversation.Messages)
+}
+
+// relayedMessage starts what Overdrive types into an agent for someone else
+// than the user.
+var relayedMessage = regexp.MustCompile(`^A message from .+?, not from the user[:,]`)
+
+func lastRequest(messages []conversations.Message) teams.SaidMessage {
+	for _, message := range slices.Backward(messages) {
+		if text := commandLineMessage(message).Text; message.Role == conversations.RoleUser && text != "" && !relayedMessage.MatchString(text) {
 			return teams.SaidMessage{Text: text, Time: message.Time}
 		}
 	}

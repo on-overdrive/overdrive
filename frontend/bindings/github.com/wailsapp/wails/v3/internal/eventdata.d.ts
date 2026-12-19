@@ -13,6 +13,7 @@ declare module "@wailsio/runtime" {
     namespace Events {
         interface CustomEvents {
             "agent:status-changed": domain$0.AgentStatusChangedEvent;
+            "agents:introduced": domain$0.AgentsIntroducedEvent;
             "automerge:changed": domain$0.AutomergeChangedEvent;
             "babysitter:changed": domain$0.BabysitterChangedEvent;
             "background-shells:changed": domain$0.BackgroundShellsChangedEvent;

@@ -427,6 +427,15 @@ export const SPANISH: Record<string, string> = {
   'Lead · {count} tasks': 'Dirige · {count} tareas',
   'Led by {name}': 'Dirigida por {name}',
   'Go to the task that leads this one': 'Ir a la tarea que dirige esta',
+  'In sync with {name}': 'Sincronizado con {name}',
+  'In sync with {count} agents': 'Sincronizado con {count} agentes',
+  'In sync with another agent': 'Sincronizado con otro agente',
+  'Shares the folder with {name}': 'Comparte la carpeta con {name}',
+  'Shares the folder with {count} agents': 'Comparte la carpeta con {count} agentes',
+  'These agents work in the same folder. Overdrive tells each what you asked the other, and they write to each other: their messages show in the chat.':
+    'Estos agentes trabajan en la misma carpeta. Overdrive le dice a cada uno lo que pediste al otro, y se escriben: sus mensajes aparecen en el chat.',
+  'These agents work in the same folder, and may change the same files.':
+    'Estos agentes trabajan en la misma carpeta y pueden modificar los mismos archivos.',
   'Tasks this agent leads': 'Las tareas que dirige este agente',
   Team: 'Equipo',
   'Which task leads it, or how many tasks it leads': 'Qué tarea la dirige, o cuántas tareas dirige',

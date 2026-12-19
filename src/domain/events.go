@@ -11,6 +11,7 @@ const (
 	EventTaskChanged               = "task:changed"
 	EventTaskStatusChanged         = "task:status-changed"
 	EventAgentStatusChanged        = "agent:status-changed"
+	EventAgentsIntroduced          = "agents:introduced"
 	EventTaskRemoved               = "task:removed"
 	EventWorktreeCreationProgress  = "worktree:creation-progress"
 	EventDiffChanged               = "diff:changed"
@@ -190,6 +191,15 @@ type AgentStatusChangedEvent struct {
 	TaskID     string     `json:"taskId"`
 	TerminalID string     `json:"terminalId"`
 	Status     TaskStatus `json:"status"`
+}
+
+// AgentsIntroducedEvent tells that Overdrive told an agent about others at
+// work in the same folder.
+type AgentsIntroducedEvent struct {
+	TaskID string `json:"taskId"`
+	// TerminalID is the terminal of the agent that was told.
+	TerminalID           string   `json:"terminalId"`
+	NeighbourTerminalIDs []string `json:"neighbourTerminalIds"`
 }
 
 // TerminalProgramChangedEvent tells that an agent started or ended in the

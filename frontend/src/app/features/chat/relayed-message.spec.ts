@@ -22,6 +22,14 @@ describe('relayedMessage', () => {
     expect(message?.body).toBe('The agent ended its turn.');
   });
 
+  it('reads what Overdrive tells about an agent sharing the folder', () => {
+    const message = relayedMessage(
+      'A message from Overdrive about the agents sharing your folder, not from the user:\n\nAnother agent, Codex, works in this folder.',
+    );
+    expect(message?.origin).toBe('neighbour');
+    expect(message?.body).toBe('Another agent, Codex, works in this folder.');
+  });
+
   it('reads a message from Overdrive waking a bot', () => {
     const message = relayedMessage(
       'A message from Overdrive, not from the user:\n\nOverdrive just opened.\n\nReport the CVE.',

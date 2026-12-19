@@ -14,6 +14,11 @@ import "../github.com/wailsapp/wails/v3/internal/eventcreate.js";
 export const AgentStatusChanged = "agent:status-changed";
 
 /**
+ * Name of the custom event "agents:introduced".
+ */
+export const AgentsIntroduced = "agents:introduced";
+
+/**
  * Name of the custom event "automerge:changed".
  */
 export const AutomergeChanged = "automerge:changed";

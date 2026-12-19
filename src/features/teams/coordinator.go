@@ -39,6 +39,7 @@ type Coordinator struct {
 	repository  *Repository
 	tasks       Tasks
 	agents      Agents
+	publisher   Publisher
 	now         func() time.Time
 	reportDelay time.Duration
 	woken       chan struct{}
@@ -51,18 +52,26 @@ type Coordinator struct {
 	mutex      sync.Mutex
 	// reported is the last thing told to the lead of each task.
 	reported map[string]string
+	// shared are the tasks whose agents may have to hear about each other.
+	shared map[string]bool
+	// introduced is the last request each agent knows of each neighbour. Only
+	// Run touches it.
+	introduced map[string]string
 }
 
 // NewCoordinator returns a coordinator; Run delivers its messages.
-func NewCoordinator(repository *Repository, tasks Tasks, agents Agents) *Coordinator {
+func NewCoordinator(repository *Repository, tasks Tasks, agents Agents, publisher Publisher) *Coordinator {
 	return &Coordinator{
 		repository:  repository,
 		tasks:       tasks,
 		agents:      agents,
+		publisher:   publisher,
 		now:         time.Now,
 		reportDelay: reportDelay,
 		woken:       make(chan struct{}, 1),
 		reported:    map[string]string{},
+		shared:      map[string]bool{},
+		introduced:  map[string]string{},
 	}
 }
 
@@ -196,8 +205,13 @@ func (coordinator *Coordinator) Wait(taskID string, terminalID string, name stri
 }
 
 // ObserveAgentStatus tells the lead of a task when the agent of the task ends
-// its turn or fails. It returns at once.
+// its turn or fails, and the agents of a folder about the one that starts
+// working there. It returns at once.
 func (coordinator *Coordinator) ObserveAgentStatus(change domain.AgentStatusChangedEvent) {
+	if change.Status == domain.TaskStatusRunning {
+		coordinator.observeNeighbours(change.TaskID)
+		return
+	}
 	if change.TerminalID != domain.AgentTerminalID(change.TaskID) ||
 		(change.Status != domain.TaskStatusCompleted && change.Status != domain.TaskStatusFailed) {
 		return
@@ -283,6 +297,7 @@ func (coordinator *Coordinator) Run(ctx context.Context) {
 		if err := coordinator.deliver(); err != nil && ctx.Err() == nil {
 			slog.Error("delivering the team messages", "error", err)
 		}
+		coordinator.introduce()
 		select {
 		case <-ctx.Done():
 			return

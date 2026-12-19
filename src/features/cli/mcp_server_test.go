@@ -118,10 +118,12 @@ func TestEveryToolTurnsIntoACommandTheCommandLineKnows(t *testing.T) {
 
 func TestOptionalToolArgumentsAreLeftOutOfTheCommand(t *testing.T) {
 	cases := map[string][]string{
-		`{"name":"pull_request_status","arguments":{}}`:                 {"review", "show"},
-		`{"name":"pull_request_status","arguments":{"task":"login"}}`:   {"review", "show", "login"},
-		`{"name":"app_run","arguments":{"command":"npm start"}}`:        {"app", "run", "--", "npm start"},
-		`{"name":"task_create","arguments":{"title":"T","prompt":"P"}}`: {"task", "create", "--title", "T", "--prompt", "P"},
+		`{"name":"pull_request_status","arguments":{}}`:                                   {"review", "show"},
+		`{"name":"pull_request_status","arguments":{"task":"login"}}`:                     {"review", "show", "login"},
+		`{"name":"app_run","arguments":{"command":"npm start"}}`:                          {"app", "run", "--", "npm start"},
+		`{"name":"task_create","arguments":{"title":"T","prompt":"P"}}`:                   {"task", "create", "--title", "T", "--prompt", "P"},
+		`{"name":"task_read","arguments":{"task":"login"}}`:                               {"task", "read", "login"},
+		`{"name":"task_send","arguments":{"task":"login","message":"hi","terminal":"t"}}`: {"task", "send", "login", "--message", "hi", "--terminal", "t"},
 	}
 	for raw, expected := range cases {
 		var call struct {

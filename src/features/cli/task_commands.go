@@ -317,7 +317,7 @@ func (operation *commands) stopTask(current *call) (any, error) {
 		return nil, err
 	}
 	if *terminal != "" {
-		agent, err := operation.agentOf(current, task, *terminal)
+		agent, err := operation.agentOf(current, task, *terminal, "")
 		if err != nil {
 			return nil, err
 		}

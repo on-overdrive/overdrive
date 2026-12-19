@@ -111,6 +111,20 @@ export enum AgentWork {
 };
 
 /**
+ * AgentsIntroducedEvent tells that Overdrive told an agent about others at
+ * work in the same folder.
+ */
+export interface AgentsIntroducedEvent {
+    "taskId": string;
+
+    /**
+     * TerminalID is the terminal of the agent that was told.
+     */
+    "terminalId": string;
+    "neighbourTerminalIds": string[] | null;
+}
+
+/**
  * Appearance tells whether a theme is light or dark.
  */
 export enum Appearance {

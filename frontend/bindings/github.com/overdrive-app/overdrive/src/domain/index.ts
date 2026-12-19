@@ -20,6 +20,7 @@ export type {
     AgentSessionChangedEvent,
     AgentStatusChangedEvent,
     AgentUsage,
+    AgentsIntroducedEvent,
     AutomergeChangedEvent,
     BabysitterChangedEvent,
     BackgroundShell,

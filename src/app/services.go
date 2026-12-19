@@ -429,6 +429,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		teams.NewRepository(connection),
 		teamTasks{Repository: taskRepository, projects: projectRepository},
 		teamAgents{tasks: taskRepository, agents: taskAgentsOf(featureServices), gate: workGate},
+		bus,
 	)
 	bus.Subscribe(domain.EventAgentStatusChanged, func(event eventbus.Event) {
 		if change, ok := event.Payload.(domain.AgentStatusChangedEvent); ok {

@@ -30,11 +30,25 @@ type fakeAgents struct {
 	// busy agents take no message yet.
 	busy map[string]bool
 	told map[string][]string
+	// active are the agents at work, and requests what each was asked.
+	active   []WorkingAgent
+	requests map[string]SaidMessage
+	// introductions are the events published.
+	introductions []domain.AgentsIntroducedEvent
 }
 
 func (fake *fakeAgents) Working(string) bool            { return fake.working }
 func (fake *fakeAgents) LastMessage(string) SaidMessage { return fake.said }
-func (fake *fakeAgents) CanBeTold(Recipient) bool       { return !fake.unwritten }
+func (fake *fakeAgents) WorkingIn(domain.Task) ([]WorkingAgent, error) {
+	return fake.active, nil
+}
+func (fake *fakeAgents) LastRequest(agent Recipient) SaidMessage {
+	return fake.requests[agent.TerminalID]
+}
+func (fake *fakeAgents) Publish(_ string, payload any) {
+	fake.introductions = append(fake.introductions, payload.(domain.AgentsIntroducedEvent))
+}
+func (fake *fakeAgents) CanBeTold(Recipient) bool { return !fake.unwritten }
 func (fake *fakeAgents) Tell(recipient Recipient, message string) (bool, error) {
 	taskID := recipient.TaskID + recipient.TerminalID
 	if fake.busy[taskID] {
@@ -56,7 +70,7 @@ func newTeam(t *testing.T) (*Coordinator, *fakeAgents) {
 		{ID: "back", ProjectID: "b", Title: "Back", LeadTaskID: "lead", CreatedAt: time.Unix(2, 0)},
 		{ID: "front", ProjectID: "c", Title: "Front", LeadTaskID: "lead", CreatedAt: time.Unix(3, 0)},
 		{ID: "lead", ProjectID: "a", Title: "Ticket", CreatedAt: time.Unix(1, 0)},
-		{ID: "alone", ProjectID: "a", Title: "Alone", CreatedAt: time.Unix(4, 0)},
+		{ID: "alone", ProjectID: "a", Title: "Alone", Branch: "main", CreatedAt: time.Unix(4, 0)},
 	}
 	if _, err := connection.Exec(`INSERT INTO projects (id, name, path, base_branch, created_at) VALUES ('p', 'p', '/p', 'main', '')`); err != nil {
 		t.Fatal(err)
@@ -67,8 +81,8 @@ func newTeam(t *testing.T) (*Coordinator, *fakeAgents) {
 			t.Fatal(err)
 		}
 	}
-	agents := &fakeAgents{busy: map[string]bool{}, told: map[string][]string{}}
-	return NewCoordinator(NewRepository(connection), fakeTasks{tasks: listed}, agents), agents
+	agents := &fakeAgents{busy: map[string]bool{}, told: map[string][]string{}, requests: map[string]SaidMessage{}}
+	return NewCoordinator(NewRepository(connection), fakeTasks{tasks: listed}, agents, agents), agents
 }
 
 func mustDeliver(t *testing.T, coordinator *Coordinator) {

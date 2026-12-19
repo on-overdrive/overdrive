@@ -128,7 +128,10 @@ func (adapter commandLineTaskAgents) Screen(agent cli.TaskAgent) (string, error)
 func (adapter commandLineTaskAgents) Send(from cli.Sender, agent cli.TaskAgent, message string, now bool) error {
 	// The agent must not take another one for the user, whose word weighs more.
 	// The chat recognises these words: see relayed-message.ts.
-	signed := "A message from " + adapter.nameOf(from) + ", not from the user, sent through Overdrive:\n\n" + message
+	signed := "A message from " + adapter.nameFor(agent, from) + ", not from the user, sent through Overdrive:\n\n" + message
+	if sharesFolder(agent, from) {
+		signed += fmt.Sprintf("\n\nTo answer it: `\"$OVERDRIVE_CLI\" task send %s --terminal %s --message \"...\"`", from.TaskID, from.AgentID)
+	}
 	return conversations.Guide(adapter.conversations, adapter.guided(agent), signed, now)
 }
 
@@ -148,6 +151,32 @@ func (adapter commandLineTaskAgents) guided(agent cli.TaskAgent) conversations.G
 		Asking:          agent.AsksUser,
 		ReportsRequests: adapter.launcher.ReportsRequests(agent.Agent),
 	}
+}
+
+// sharesFolder reports whether the sender is another agent of the same task.
+func sharesFolder(agent cli.TaskAgent, from cli.Sender) bool {
+	return from.AgentID != "" && from.TaskID == agent.TaskID
+}
+
+// nameFor names the sender as the agent that receives its message knows it.
+func (adapter commandLineTaskAgents) nameFor(agent cli.TaskAgent, from cli.Sender) string {
+	if _, isBot := bots.OfTask(adapter.bots, from.TaskID); isBot || !sharesFolder(agent, from) {
+		return adapter.nameOf(from)
+	}
+	session, found, err := conversationSessions{repository: adapter.sessions}.LatestSession(from.TaskID, from.AgentID)
+	if err != nil || !found {
+		return "the other agent of your folder"
+	}
+	return "the " + adapter.displayName(session.ProviderIdentifier) + " agent sharing your folder"
+}
+
+// displayName returns the name the user knows an agent by.
+func (adapter commandLineTaskAgents) displayName(providerIdentifier string) string {
+	provider, err := adapter.launcher.registry.Find(providerIdentifier)
+	if err != nil {
+		return providerIdentifier
+	}
+	return provider.Descriptor().DisplayName
 }
 
 func (adapter commandLineTaskAgents) nameOf(from cli.Sender) string {

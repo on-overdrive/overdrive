@@ -415,6 +415,15 @@ export const ARABIC: Record<string, string> = {
   'Lead · {count} tasks': 'يقود · {count} مهام',
   'Led by {name}': 'بقيادة {name}',
   'Go to the task that leads this one': 'الانتقال إلى المهمة التي تقود هذه',
+  'In sync with {name}': 'متزامن مع {name}',
+  'In sync with {count} agents': 'متزامن مع {count} وكلاء',
+  'In sync with another agent': 'متزامن مع وكيل آخر',
+  'Shares the folder with {name}': 'يشارك المجلد مع {name}',
+  'Shares the folder with {count} agents': 'يشارك المجلد مع {count} وكلاء',
+  'These agents work in the same folder. Overdrive tells each what you asked the other, and they write to each other: their messages show in the chat.':
+    'يعمل هؤلاء الوكلاء في المجلد نفسه. يخبر Overdrive كل وكيل بما طلبته من الآخر، ويتراسلون فيما بينهم: تظهر رسائلهم في المحادثة.',
+  'These agents work in the same folder, and may change the same files.':
+    'يعمل هؤلاء الوكلاء في المجلد نفسه، وقد يعدّلون الملفات نفسها.',
   'Tasks this agent leads': 'المهام التي يقودها هذا الوكيل',
   Team: 'الفريق',
   'Which task leads it, or how many tasks it leads': 'أي مهمة تقودها، أو كم مهمة تقود',

@@ -257,6 +257,7 @@ type toolArguments struct {
 	RemotePort     int    `json:"remote_port"`
 	TunnelID       string `json:"tunnel_id"`
 	Task           string `json:"task"`
+	Terminal       string `json:"terminal"`
 	Project        string `json:"project"`
 	Title          string `json:"title"`
 	Prompt         string `json:"prompt"`
@@ -318,9 +319,9 @@ func commandForTool(name string, raw json.RawMessage) ([]string, error) {
 		command := []string{"task", "create", "--title", arguments.Title, "--prompt", arguments.Prompt}
 		return withOptional(withOptional(command, "--project", arguments.Project), "--agent", arguments.Agent), nil
 	case "task_read":
-		return withTask([]string{"task", "read"}, arguments.Task), nil
+		return withOptional(withTask([]string{"task", "read"}, arguments.Task), "--terminal", arguments.Terminal), nil
 	case "task_send":
-		return []string{"task", "send", arguments.Task, "--message", arguments.Message}, nil
+		return withOptional([]string{"task", "send", arguments.Task, "--message", arguments.Message}, "--terminal", arguments.Terminal), nil
 	case "team_show":
 		return withTask([]string{"team", "show"}, arguments.Task), nil
 	case "team_signal":
