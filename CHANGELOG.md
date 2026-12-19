@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Bots can be pinned, under a Pinned label, and reordered by drag and drop in
+  the list and in the compact sidebar, or with Move up and Move down in their
+  menu.
+- The conversations of a bot can be searched, with an excerpt of the messages
+  that match, sorted by latest activity, creation date or title, pinned, and
+  put in folders that can be renamed, folded, reordered and deleted.
 - Bots can be put in the order you like and pinned to show first. Conversations
   of a bot can be pinned and sorted into folders, which never delete them, and
   searched by title and by what was said, with an excerpt of each match.

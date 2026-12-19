@@ -62,6 +62,7 @@ const REFRESH_MILLISECONDS = 4000;
           (picked)="selectedTerminalId.set($event.terminalId)"
           (renamed)="rename(bot, $event.conversation, $event.title)"
           (removed)="remove(bot, $event)"
+          (changed)="load(bot.id)"
         />
         <section class="conversation-pane">
           @if (selected(); as conversation) {
@@ -315,7 +316,7 @@ export class BotView {
     }
   }
 
-  private async load(botId: string): Promise<void> {
+  protected async load(botId: string): Promise<void> {
     if (!botId) {
       return;
     }

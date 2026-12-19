@@ -5,7 +5,7 @@ import { Autofocus } from '@shared/autofocus';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { Icon } from '@shared/icon';
-import type { ConversationFolder } from './conversation-arrangement';
+import type { Folder } from '@backend/features/bots';
 import { ConversationOrganizerStore } from './conversation-organizer-store';
 
 /**
@@ -41,17 +41,17 @@ import { ConversationOrganizerStore } from './conversation-organizer-store';
         <button
           type="button"
           class="toggle"
-          [attr.aria-expanded]="!folder().collapsed"
+          [attr.aria-expanded]="!collapsed()"
           (click)="toggled.emit()"
         >
-          <app-icon [name]="folder().collapsed ? 'chevronRight' : 'chevronDown'" [size]="12" />
-          <app-icon [name]="folder().collapsed ? 'folder' : 'folderOpen'" [size]="14" />
+          <app-icon [name]="collapsed() ? 'chevronRight' : 'chevronDown'" [size]="12" />
+          <app-icon [name]="collapsed() ? 'folder' : 'folderOpen'" [size]="14" />
           <span class="name">{{ folder().name }}</span>
           <span class="count">{{ count() }}</span>
         </button>
       }
     </div>
-    @if (!folder().collapsed) {
+    @if (!collapsed()) {
       <div class="members"><ng-content /></div>
     }
   `,
@@ -113,7 +113,8 @@ import { ConversationOrganizerStore } from './conversation-organizer-store';
   `,
 })
 export class ConversationFolderView {
-  readonly folder = input.required<ConversationFolder>();
+  readonly folder = input.required<Folder>();
+  readonly collapsed = input(false);
   readonly count = input(0);
   readonly toggled = output<void>();
   readonly renamed = output<string>();
@@ -168,8 +169,8 @@ export class ConversationFolderView {
     this.contextMenu.openAt(event, [
       { label: this.i18n.t('Rename the folder'), icon: 'edit', run: () => this.renaming.set(true) },
       {
-        label: this.i18n.t(this.folder().collapsed ? 'Unfold' : 'Fold'),
-        icon: this.folder().collapsed ? 'expandAll' : 'collapseAll',
+        label: this.i18n.t(this.collapsed() ? 'Unfold' : 'Fold'),
+        icon: this.collapsed() ? 'expandAll' : 'collapseAll',
         run: () => this.toggled.emit(),
       },
       {},

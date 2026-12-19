@@ -1,24 +1,34 @@
 import { describe, expect, it } from 'vitest';
-import type { Conversation } from '@backend/features/bots';
-import {
-  arrangeConversations,
-  matchesQuery,
-  moveToFolder,
-  sortConversations,
-  togglePinned,
-  type ConversationOrganization,
-} from './conversation-arrangement';
+import type { Conversation, Folder } from '@backend/features/bots';
+import { arrangeConversations, sortConversations } from './conversation-arrangement';
 
-function conversation(id: string, title: string, startedAt: string, endedAt?: string) {
-  return { terminalId: id, title, startedAt, endedAt: endedAt ?? null } as Conversation;
+function conversation(
+  id: string,
+  title: string,
+  startedAt: string,
+  lastActivityAt: string,
+  rest = {},
+) {
+  return {
+    terminalId: id,
+    title,
+    startedAt,
+    lastActivityAt,
+    pinned: false,
+    folderId: '',
+    ...rest,
+  } as Conversation;
 }
 
 const conversations = [
   conversation('a', 'Backups', '2026-01-01T10:00:00Z', '2026-01-05T10:00:00Z'),
-  conversation('b', 'Deploy', '2026-01-03T10:00:00Z'),
-  conversation('c', 'Alerts', '2026-01-02T10:00:00Z', '2026-01-02T12:00:00Z'),
+  conversation('b', 'Deploy', '2026-01-03T10:00:00Z', '2026-01-03T11:00:00Z', { folderId: 'f' }),
+  conversation('c', 'Alerts', '2026-01-02T10:00:00Z', '2026-01-02T12:00:00Z', {
+    pinned: true,
+    folderId: 'f',
+  }),
 ];
-const empty: ConversationOrganization = { pinned: [], folders: [] };
+const folders = [{ id: 'f', name: 'Servers' }] as Folder[];
 const ids = (items: Conversation[]) => items.map((item) => item.terminalId);
 
 describe('sortConversations', () => {
@@ -31,60 +41,26 @@ describe('sortConversations', () => {
   });
 });
 
-describe('matchesQuery', () => {
-  it('looks in the title and the excerpt, whatever the case', () => {
-    expect(matchesQuery(conversations[0], 'BACK')).toBe(true);
-    expect(matchesQuery(conversations[0], 'cron', 'ran the cron job')).toBe(true);
-    expect(matchesQuery(conversations[0], 'nothing')).toBe(false);
-  });
-});
-
 describe('arrangeConversations', () => {
-  const organization: ConversationOrganization = {
-    pinned: ['c'],
-    folders: [{ id: 'f', name: 'Servers', collapsed: false, members: ['b', 'c'] }],
-  };
-
   it('puts the pinned first, then the folders, then the rest', () => {
-    const arranged = arrangeConversations(conversations, organization, {
-      sort: 'activity',
-      query: '',
-    });
+    const arranged = arrangeConversations(conversations, folders, { sort: 'activity' });
     expect(ids(arranged.pinned)).toEqual(['c']);
     expect(ids(arranged.folders[0].conversations)).toEqual(['b']);
     expect(ids(arranged.others)).toEqual(['a']);
   });
 
   it('keeps the matches only, and hides the folders left empty', () => {
-    const arranged = arrangeConversations(conversations, organization, {
+    const arranged = arrangeConversations(conversations, folders, {
       sort: 'activity',
-      query: 'back',
+      matches: new Set(['a']),
     });
     expect(arranged.folders).toEqual([]);
     expect(ids(arranged.others)).toEqual(['a']);
+    expect(arranged.pinned).toEqual([]);
   });
 
-  it('finds a conversation by its excerpt', () => {
-    const arranged = arrangeConversations(conversations, empty, {
-      sort: 'title',
-      query: 'rsync',
-      excerpts: { b: 'used rsync to copy' },
-    });
-    expect(ids(arranged.others)).toEqual(['b']);
-  });
-});
-
-describe('organizing', () => {
-  it('moves a conversation into a folder and out again', () => {
-    const base = { ...empty, folders: [{ id: 'f', name: 'F', collapsed: false, members: [] }] };
-    const inside = moveToFolder(base, 'a', 'f');
-    expect(inside.folders[0].members).toEqual(['a']);
-    expect(moveToFolder(inside, 'a', undefined).folders[0].members).toEqual([]);
-  });
-
-  it('pins and unpins', () => {
-    const pinned = togglePinned(empty, 'a');
-    expect(pinned.pinned).toEqual(['a']);
-    expect(togglePinned(pinned, 'a').pinned).toEqual([]);
+  it('shows a conversation of a folder that is gone among the others', () => {
+    const arranged = arrangeConversations(conversations, [], { sort: 'activity' });
+    expect(ids(arranged.others)).toEqual(['a', 'b']);
   });
 });

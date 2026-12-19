@@ -1,96 +1,118 @@
-import { Injectable, signal } from '@angular/core';
-import type { DropPlace } from '@core/workspace/bot-order';
+import { Injectable, inject, signal } from '@angular/core';
 import {
-  moveToFolder,
-  togglePinned,
-  type ConversationOrganization,
-  type ConversationSort,
-} from './conversation-arrangement';
-import {
-  addFolder,
-  forgetConversations,
-  removeFolder,
-  renameFolder,
-  reorderFolder,
-  toggleCollapsed,
-} from './conversation-folders';
+  Service as BotsService,
+  type ConversationMatch,
+  type Folder,
+} from '@backend/features/bots';
+import { ToastStore } from '@core/notifications/toast-store';
+import { moveNextTo, type DropPlace } from '@core/workspace/bot-order';
+import type { ConversationSort } from './conversation-arrangement';
 
-const STORAGE_KEY = 'overdrive.bot-conversations';
-const NO_ORGANIZATION: ConversationOrganization = { pinned: [], folders: [] };
+const COLLAPSED_STORAGE_KEY = 'overdrive.bot-folders-collapsed';
 
-/**
- * How the conversations of each bot are pinned, put in folders and sorted.
- *
- * TEMPORARY: kept on this computer until the backend keeps it with the bots.
- */
+/** The folders of the conversations of each bot, and what the user is doing with them. */
 @Injectable({ providedIn: 'root' })
 export class ConversationOrganizerStore {
-  private readonly all = signal<Record<string, ConversationOrganization>>(read());
+  private readonly toasts = inject(ToastStore);
+  private readonly all = signal<Record<string, Folder[]>>({});
   readonly sort = signal<ConversationSort>('activity');
   /** The conversation being dragged into a folder, by its terminal id. */
   readonly dragging = signal<string | undefined>(undefined);
-  private nextFolder = 1;
+  /** The folders the user folded; the backend does not keep it. */
+  private readonly collapsed = signal<ReadonlySet<string>>(readCollapsed());
 
-  organizationOf(botId: string): ConversationOrganization {
-    return this.all()[botId] ?? NO_ORGANIZATION;
+  foldersOf(botId: string): Folder[] {
+    return this.all()[botId] ?? [];
   }
 
-  togglePin(botId: string, terminalId: string): void {
-    this.change(botId, togglePinned(this.organizationOf(botId), terminalId));
+  isCollapsed(folderId: string): boolean {
+    return this.collapsed().has(folderId);
   }
 
-  newFolder(botId: string, name: string): string {
-    const id = `folder-${Date.now()}-${this.nextFolder++}`;
-    this.change(botId, addFolder(this.organizationOf(botId), id, name));
-    return id;
-  }
-
-  renameFolder(botId: string, folderId: string, name: string): void {
-    this.change(botId, renameFolder(this.organizationOf(botId), folderId, name));
-  }
-
-  deleteFolder(botId: string, folderId: string): void {
-    this.change(botId, removeFolder(this.organizationOf(botId), folderId));
-  }
-
-  toggleCollapsed(botId: string, folderId: string): void {
-    this.change(botId, toggleCollapsed(this.organizationOf(botId), folderId));
-  }
-
-  move(botId: string, terminalId: string, folderId: string | undefined): void {
-    this.change(botId, moveToFolder(this.organizationOf(botId), terminalId, folderId));
-  }
-
-  reorderFolder(botId: string, folderId: string, target: string, place: DropPlace): void {
-    this.change(botId, reorderFolder(this.organizationOf(botId), folderId, target, place));
-  }
-
-  /** Forgets the pins and folder places of conversations that no longer exist. */
-  forget(botId: string, existing: ReadonlySet<string>): void {
-    const before = this.organizationOf(botId);
-    const after = forgetConversations(before, existing);
-    if (JSON.stringify(before) !== JSON.stringify(after)) {
-      this.change(botId, after);
+  toggleCollapsed(folderId: string): void {
+    const next = new Set(this.collapsed());
+    if (!next.delete(folderId)) {
+      next.add(folderId);
+    }
+    this.collapsed.set(next);
+    try {
+      localStorage.setItem(COLLAPSED_STORAGE_KEY, JSON.stringify([...next]));
+    } catch {
+      // The folding applies to this session only.
     }
   }
 
-  private change(botId: string, organization: ConversationOrganization): void {
-    this.all.update((all) => ({ ...all, [botId]: organization }));
+  async load(botId: string): Promise<void> {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(this.all()));
+      const folders = (await BotsService.Folders(botId)) ?? [];
+      this.all.update((all) => ({ ...all, [botId]: folders }));
     } catch {
-      // The organization applies to this session only.
+      // The folders show again at the next change.
+    }
+  }
+
+  /** The conversations of a bot that match a search, with an excerpt of each. */
+  search(botId: string, query: string): Promise<ConversationMatch[]> {
+    return BotsService.SearchConversations(botId, query).then((matches) => matches ?? []);
+  }
+
+  /** Creates a folder; returns its id, or nothing when it failed. */
+  async createFolder(botId: string, name: string): Promise<string | undefined> {
+    return this.run(botId, async () => (await BotsService.CreateFolder(botId, name)).id);
+  }
+
+  renameFolder(botId: string, folderId: string, name: string): Promise<unknown> {
+    return this.run(botId, () => BotsService.RenameFolder(botId, folderId, name));
+  }
+
+  deleteFolder(botId: string, folderId: string): Promise<unknown> {
+    return this.run(botId, () => BotsService.DeleteFolder(botId, folderId));
+  }
+
+  /** Drops a folder next to another. */
+  reorderFolder(
+    botId: string,
+    folderId: string,
+    target: string,
+    place: DropPlace,
+  ): Promise<unknown> {
+    const ids = this.foldersOf(botId).map((folder) => folder.id);
+    const position = moveNextTo(ids, folderId, target, place).indexOf(folderId);
+    return this.run(botId, () => BotsService.MoveFolder(botId, folderId, position));
+  }
+
+  /** Moves a conversation into a folder; no folder takes it out of any. */
+  moveConversation(
+    botId: string,
+    terminalId: string,
+    folderId: string | undefined,
+  ): Promise<unknown> {
+    return this.run(botId, () => BotsService.MoveConversation(botId, terminalId, folderId ?? ''));
+  }
+
+  pinConversation(botId: string, terminalId: string, pinned: boolean): Promise<unknown> {
+    return this.run(botId, () => BotsService.PinConversation(botId, terminalId, pinned));
+  }
+
+  private async run<Result>(
+    botId: string,
+    action: () => Promise<Result>,
+  ): Promise<Result | undefined> {
+    try {
+      const result = await action();
+      await this.load(botId);
+      return result;
+    } catch (error) {
+      this.toasts.showFailure(error);
+      return undefined;
     }
   }
 }
 
-function read(): Record<string, ConversationOrganization> {
+function readCollapsed(): ReadonlySet<string> {
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}') as Record<
-      string,
-      ConversationOrganization
-    >;
+    return new Set(JSON.parse(localStorage.getItem(COLLAPSED_STORAGE_KEY) ?? '[]') as string[]);
   } catch {
-    return {};
+    return new Set();
   }
 }
