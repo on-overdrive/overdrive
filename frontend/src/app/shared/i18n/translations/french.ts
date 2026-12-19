@@ -2006,12 +2006,15 @@ export const FRENCH: Record<string, string> = {
   'Signed in as {email}': 'Connecté en tant que {email}',
   'Signed in': 'Connecté',
   'Remove the account {name}?': 'Retirer le compte {name} ?',
-  'Its projects go back to the default account. Its folder stays, with its sign-in and its conversations: {folder}':
-    'Ses projets reviennent au compte par défaut. Son dossier reste, avec sa connexion et ses conversations : {folder}',
+  'Its projects go to the default account; its conversations still resume with it. Its folder stays, with its sign-in: {folder}':
+    'Ses projets passent au compte par défaut ; ses conversations reprennent toujours avec lui. Son dossier reste, avec sa connexion : {folder}',
   'Sign in to Claude ({name})': 'Connexion à Claude ({name})',
   'Claude account': 'Compte Claude',
   'Browser of the sign-in of {name}': 'Navigateur de connexion de {name}',
   'The browser the sign-in opens in, such as the one signed in to this Claude account':
     'Le navigateur dans lequel s’ouvre la connexion, par exemple celui connecté à ce compte Claude',
   'Default browser': 'Navigateur par défaut',
+  'Make default': 'Définir par défaut',
+  'The account of the projects which chose none': 'Le compte des projets qui n’en ont choisi aucun',
+  'Default account ({name})': 'Compte par défaut ({name})',
 };

@@ -184,7 +184,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 	// The meters show the plan limits of the default Claude account.
 	usageTracker.UseAccounts(func(taskID string, agentID string) bool {
 		session, err := sessionRepository.LatestForAgent(taskID, agentID)
-		return err == nil && session.Account != ""
+		return err == nil && !claudeAccounts.IsDefault(session.Account)
 	})
 
 	hookListener, err := notifications.NewHookListener(nil)
@@ -216,6 +216,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 			mcpServers:       overdriveMCPServers(hookExecutable()),
 			accountDirectory: claudeAccounts.Directory,
 		},
+		Accounts:       claudeAccounts,
 		Terminals:      terminalRunner{manager: terminalManager},
 		Sessions:       sessionRepository,
 		Layouts:        layoutRepository,

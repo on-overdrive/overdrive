@@ -6,9 +6,13 @@ import {
 } from '@backend/features/claudeaccounts';
 import { inDesktopHost } from '@core/runtime/desktop-host';
 
+/** The account of the folder Claude Code uses on its own, as the backend names it. */
+const HOME_ACCOUNT = 'home';
+
 /**
  * The Claude accounts Claude Code signs in with, such as a personal and a
- * work subscription. The default one, whose identifier is empty, comes first.
+ * work subscription. One is the default account, that of the projects which
+ * chose none.
  */
 @Injectable({ providedIn: 'root' })
 export class ClaudeAccountsStore {
@@ -17,8 +21,12 @@ export class ClaudeAccountsStore {
   readonly statuses = signal<Record<string, Status>>({});
   /** The browsers a sign-in can open in; empty where it cannot be chosen. */
   readonly browsers = signal<string[]>([]);
-  /** Whether the user added an account: only then is there a choice to show. */
+  /** Whether there is more than one account: only then is there a choice to show. */
   readonly configured = computed(() => this.accounts().length > 1);
+  /** The account of the projects which chose none. */
+  readonly defaultAccount = computed(
+    () => this.accounts().find((account) => account.default) ?? this.accounts()[0],
+  );
 
   constructor() {
     void this.refresh();
@@ -59,17 +67,24 @@ export class ClaudeAccountsStore {
     );
   }
 
-  /** The name of an account; the default one for an account that no longer exists. */
-  nameOf(identifier: string): string {
-    const accounts = this.accounts();
-    return (
-      accounts.find((account) => account.identifier === identifier)?.name ?? accounts[0]?.name ?? ''
-    );
+  /**
+   * The account a session recorded with the one given ran with: none was the
+   * home account, the folder of Claude Code itself.
+   */
+  ranWith(identifier: string): string {
+    return identifier || HOME_ACCOUNT;
   }
 
-  /** The account, or the default one when it no longer exists. */
-  known(identifier: string): string {
-    return this.accounts().some((account) => account.identifier === identifier) ? identifier : '';
+  /** The account given, or the default one in place of none, or of one that no longer exists. */
+  resolve(identifier: string): string {
+    return this.accounts().some((account) => account.identifier === identifier)
+      ? identifier
+      : (this.defaultAccount()?.identifier ?? HOME_ACCOUNT);
+  }
+
+  async setDefault(identifier: string): Promise<void> {
+    await ClaudeAccountsService.SetDefault(identifier);
+    await this.refresh();
   }
 
   async add(name: string): Promise<Account> {

@@ -32,31 +32,50 @@ export function Browsers(): $CancellablePromise<string[] | null> {
 }
 
 /**
- * Configured reports whether the user added an account besides the default
- * one: only then is there a choice to show.
+ * Configured reports whether there is more than one account: only then is
+ * there a choice to show.
  */
 export function Configured(): $CancellablePromise<boolean> {
     return $Call.ByID(1423306576);
 }
 
 /**
- * Directories returns the folders of every account, the default one first.
+ * Default returns the account of the projects which chose none.
+ */
+export function Default(): $CancellablePromise<string> {
+    return $Call.ByID(1181820045);
+}
+
+/**
+ * Directories returns the folders of every account, the home one first,
+ * even removed: its conversations still resume.
  */
 export function Directories(): $CancellablePromise<string[] | null> {
     return $Call.ByID(1955890675);
 }
 
 /**
- * Directory returns the folder of an account; empty for the default one and
- * for an account that no longer exists, which Claude Code then replaces with
- * its default folder.
+ * Directory returns the folder Claude Code runs with for an account; empty
+ * for the home account, for a session recorded with none, and for an
+ * account that no longer exists, which Claude Code then replaces with its
+ * own folder.
  */
 export function Directory(identifier: string): $CancellablePromise<string> {
     return $Call.ByID(2260820627, identifier);
 }
 
 /**
- * List returns the default account first, then those the user added.
+ * IsDefault reports whether a session recorded with the account given runs
+ * with the default account. A session recorded with none ran with the home
+ * account.
+ */
+export function IsDefault(sessionAccount: string): $CancellablePromise<boolean> {
+    return $Call.ByID(2438254709, sessionAccount);
+}
+
+/**
+ * List returns the accounts, the home one first unless removed, with the
+ * default one marked.
  */
 export function List(): $CancellablePromise<$models.Account[] | null> {
     return $Call.ByID(1325398968);
@@ -70,18 +89,28 @@ export function Login(identifier: string, terminalID: string): $CancellablePromi
 }
 
 /**
- * Remove forgets an account. Its folder stays, with its sign-in and its
- * conversations; the projects that used it go back to the default account.
+ * Remove forgets an account; the last one stays. Its folder stays, with its
+ * sign-in and its conversations, which resume with it. The projects that
+ * used it go to the default account.
  */
 export function Remove(identifier: string): $CancellablePromise<void> {
     return $Call.ByID(3180757176, identifier);
 }
 
 /**
- * Rename names an account; the default one too.
+ * Rename names an account.
  */
 export function Rename(identifier: string, name: string): $CancellablePromise<void> {
     return $Call.ByID(3529996754, identifier, name);
+}
+
+/**
+ * Resolve returns the account a new session runs with when the given one is
+ * asked for: the default account in place of none, or of one that no longer
+ * exists.
+ */
+export function Resolve(identifier: string): $CancellablePromise<string> {
+    return $Call.ByID(1457997788, identifier);
 }
 
 /**
@@ -90,6 +119,13 @@ export function Rename(identifier: string, name: string): $CancellablePromise<vo
  */
 export function SetBrowser(identifier: string, browser: string): $CancellablePromise<void> {
     return $Call.ByID(4212485320, identifier, browser);
+}
+
+/**
+ * SetDefault makes an account that of the projects which chose none.
+ */
+export function SetDefault(identifier: string): $CancellablePromise<void> {
+    return $Call.ByID(3702214333, identifier);
 }
 
 /**

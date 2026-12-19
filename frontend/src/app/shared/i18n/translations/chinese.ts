@@ -1811,12 +1811,15 @@ export const CHINESE: Record<string, string> = {
   'Signed in as {email}': '已登录为 {email}',
   'Signed in': '已登录',
   'Remove the account {name}?': '移除账号 {name}？',
-  'Its projects go back to the default account. Its folder stays, with its sign-in and its conversations: {folder}':
-    '其项目将回到默认账号。其文件夹会保留，包括登录信息和对话：{folder}',
+  'Its projects go to the default account; its conversations still resume with it. Its folder stays, with its sign-in: {folder}':
+    '其项目将改用默认账号；其对话仍会使用它继续。其文件夹会保留，包括登录信息：{folder}',
   'Sign in to Claude ({name})': '登录 Claude（{name}）',
   'Claude account': 'Claude 账号',
   'Browser of the sign-in of {name}': '{name} 登录所用的浏览器',
   'The browser the sign-in opens in, such as the one signed in to this Claude account':
     '登录时打开的浏览器，例如已登录此 Claude 账号的浏览器',
   'Default browser': '默认浏览器',
+  'Make default': '设为默认',
+  'The account of the projects which chose none': '未选择账号的项目所用的账号',
+  'Default account ({name})': '默认账号（{name}）',
 };

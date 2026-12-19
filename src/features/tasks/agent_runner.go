@@ -160,6 +160,11 @@ func (orchestrator *Orchestrator) StartAgent(request AgentStartRequest) error {
 	if request.Account != nil {
 		specification.Account = *request.Account
 	}
+	// The session records the account it runs with, so that it resumes with it
+	// whatever becomes the default.
+	if accounts := orchestrator.dependencies.Accounts; accounts != nil {
+		specification.Account = accounts.Resolve(specification.Account)
+	}
 
 	command, resumed, err := orchestrator.agentCommand(task, terminalID, providerIdentifier, specification, request)
 	if err != nil {

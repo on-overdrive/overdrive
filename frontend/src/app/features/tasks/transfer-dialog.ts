@@ -154,7 +154,7 @@ export class TransferDialog {
       return '';
     }
     if (session.providerIdentifier === ACCOUNT_PROVIDER) {
-      const current = this.claudeAccounts.known(session.account ?? '');
+      const current = this.claudeAccounts.ranWith(session.account ?? '');
       const other = this.claudeAccounts
         .accounts()
         .find((account) => account.identifier !== current);
@@ -162,7 +162,7 @@ export class TransferDialog {
     }
     const projectId = this.tasks.tasks().find((task) => task.id === session.taskId)?.projectId;
     const project = this.projects.projects().find((candidate) => candidate.id === projectId);
-    return this.claudeAccounts.known(project?.claudeAccount ?? '');
+    return this.claudeAccounts.resolve(project?.claudeAccount ?? '');
   });
   protected readonly notes = signal('');
   protected readonly transferring = signal(false);

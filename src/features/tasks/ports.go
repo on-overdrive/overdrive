@@ -190,6 +190,13 @@ type AgentSpecification struct {
 	Account string
 }
 
+// AccountResolver tells the Claude account a new session runs with.
+type AccountResolver interface {
+	// Resolve returns the account asked for, or the default one in place of
+	// none, or of one that no longer exists.
+	Resolve(account string) string
+}
+
 // GeneratedFile is a file a provider needs before the agent starts.
 type GeneratedFile struct {
 	Path    string

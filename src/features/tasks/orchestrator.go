@@ -27,6 +27,9 @@ type Dependencies struct {
 	Interpreters HookInterpreters
 	Settings     SettingsStore
 	Branches     BranchReader
+	// Accounts tell the Claude account a new session runs with; nil runs it
+	// with the one asked for.
+	Accounts AccountResolver
 	// Issues briefs the agent of a task about a tracker issue; nil without a
 	// tracker.
 	Issues IssueBriefs

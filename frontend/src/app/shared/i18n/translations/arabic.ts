@@ -1848,12 +1848,15 @@ export const ARABIC: Record<string, string> = {
   'Signed in as {email}': 'مسجّل الدخول باسم {email}',
   'Signed in': 'مسجّل الدخول',
   'Remove the account {name}?': 'إزالة الحساب {name}؟',
-  'Its projects go back to the default account. Its folder stays, with its sign-in and its conversations: {folder}':
-    'تعود مشاريعه إلى الحساب الافتراضي. يبقى مجلده مع تسجيل دخوله ومحادثاته: {folder}',
+  'Its projects go to the default account; its conversations still resume with it. Its folder stays, with its sign-in: {folder}':
+    'تنتقل مشاريعه إلى الحساب الافتراضي؛ وتستمر محادثاته في الاستئناف به. يبقى مجلده مع تسجيل دخوله: {folder}',
   'Sign in to Claude ({name})': 'تسجيل الدخول إلى Claude ({name})',
   'Claude account': 'حساب Claude',
   'Browser of the sign-in of {name}': 'متصفح تسجيل دخول {name}',
   'The browser the sign-in opens in, such as the one signed in to this Claude account':
     'المتصفح الذي يُفتح فيه تسجيل الدخول، مثل المتصفح المسجّل فيه حساب Claude هذا',
   'Default browser': 'المتصفح الافتراضي',
+  'Make default': 'تعيين كافتراضي',
+  'The account of the projects which chose none': 'حساب المشاريع التي لم تختر أي حساب',
+  'Default account ({name})': 'الحساب الافتراضي ({name})',
 };

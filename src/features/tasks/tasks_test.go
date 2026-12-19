@@ -951,3 +951,24 @@ func TestAnAgentRunsWithTheAccountOfItsProjectAndASessionKeepsItsOwn(t *testing.
 		t.Fatalf("resumed account = %q, want work", account)
 	}
 }
+
+type defaultAccount string
+
+func (account defaultAccount) Resolve(asked string) string {
+	if asked == "" {
+		return string(account)
+	}
+	return asked
+}
+
+func TestAProjectWithoutAnAccountRunsWithTheDefaultOneAndKeepsIt(t *testing.T) {
+	environment := newTestEnvironment(t, domain.ProjectConfiguration{})
+	environment.orchestrator.dependencies.Accounts = defaultAccount("work")
+	task, _ := environment.orchestrator.Create(CreateRequest{ProjectID: "project", Title: "Default", ProviderIdentifier: "claude-code"})
+	agentTerminal := domain.AgentTerminalID(task.ID)
+	waitFor(t, func() bool { return environment.terminals.IsRunning(agentTerminal) })
+	session, _ := environment.sessions.LatestForAgent(task.ID, agentTerminal)
+	if session.Account != "work" {
+		t.Fatalf("session account = %q, want the default one", session.Account)
+	}
+}

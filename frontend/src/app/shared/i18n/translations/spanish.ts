@@ -1881,12 +1881,16 @@ export const SPANISH: Record<string, string> = {
   'Signed in as {email}': 'Sesión iniciada como {email}',
   'Signed in': 'Sesión iniciada',
   'Remove the account {name}?': '¿Quitar la cuenta {name}?',
-  'Its projects go back to the default account. Its folder stays, with its sign-in and its conversations: {folder}':
-    'Sus proyectos vuelven a la cuenta predeterminada. Su carpeta se queda, con su inicio de sesión y sus conversaciones: {folder}',
+  'Its projects go to the default account; its conversations still resume with it. Its folder stays, with its sign-in: {folder}':
+    'Sus proyectos pasan a la cuenta predeterminada; sus conversaciones siguen reanudándose con ella. Su carpeta se queda, con su inicio de sesión: {folder}',
   'Sign in to Claude ({name})': 'Iniciar sesión en Claude ({name})',
   'Claude account': 'Cuenta de Claude',
   'Browser of the sign-in of {name}': 'Navegador del inicio de sesión de {name}',
   'The browser the sign-in opens in, such as the one signed in to this Claude account':
     'El navegador en el que se abre el inicio de sesión, por ejemplo el que tiene iniciada esta cuenta de Claude',
   'Default browser': 'Navegador predeterminado',
+  'Make default': 'Hacer predeterminada',
+  'The account of the projects which chose none':
+    'La cuenta de los proyectos que no eligieron ninguna',
+  'Default account ({name})': 'Cuenta predeterminada ({name})',
 };

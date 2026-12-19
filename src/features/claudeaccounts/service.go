@@ -1,7 +1,8 @@
 // Package claudeaccounts keeps the Claude accounts the user signs Claude Code
 // in with, such as a personal and a work subscription. Each account is a
 // configuration folder of Claude Code, which it reads from CLAUDE_CONFIG_DIR:
-// its sign-in, settings and transcripts stay apart from the others.
+// its sign-in, settings and transcripts stay apart from the others. One of
+// them is the default account, that of the projects which chose none.
 package claudeaccounts
 
 import (
@@ -22,16 +23,24 @@ import (
 	"github.com/overdrive-app/overdrive/src/shared/failures"
 )
 
+// HomeAccount is the account of the folder Claude Code uses on its own,
+// without CLAUDE_CONFIG_DIR, such as ~/.claude. A session recorded with no
+// account ran with it.
+const HomeAccount = "home"
+
 const (
 	// accountsSettingKey stores the accounts the user added.
 	accountsSettingKey = "claude.accounts"
-	// defaultNameSettingKey stores the name the user gave the default account.
-	defaultNameSettingKey = "claude.accounts.defaultName"
-	// defaultBrowserSettingKey stores the browser the default account signs
-	// in from.
-	defaultBrowserSettingKey = "claude.accounts.defaultBrowser"
-	// defaultName names the default account until the user renames it.
-	defaultName = "Default"
+	// homeNameSettingKey stores the name the user gave the home account.
+	homeNameSettingKey = "claude.accounts.defaultName"
+	// homeBrowserSettingKey stores the browser the home account signs in from.
+	homeBrowserSettingKey = "claude.accounts.defaultBrowser"
+	// homeRemovedSettingKey tells that the user removed the home account.
+	homeRemovedSettingKey = "claude.accounts.homeRemoved"
+	// defaultSettingKey stores the default account.
+	defaultSettingKey = "claude.accounts.default"
+	// homeName names the home account until the user renames it.
+	homeName = "Default"
 	// configurationVariable points Claude Code to the folder of an account.
 	configurationVariable = "CLAUDE_CONFIG_DIR"
 	// claudeExecutable is the command line of Claude Code.
@@ -48,9 +57,7 @@ const (
 // its folder.
 var folderNameCharacters = regexp.MustCompile(`[^a-z0-9]+`)
 
-// Account is a Claude account: a configuration folder of Claude Code. The
-// default one, whose identifier is empty, is the folder Claude Code uses
-// when no account is chosen.
+// Account is a Claude account: a configuration folder of Claude Code.
 type Account struct {
 	Identifier string `json:"identifier"`
 	Name       string `json:"name"`
@@ -59,6 +66,8 @@ type Account struct {
 	// Browser is the browser the account signs in from, such as the one
 	// signed in to its Claude account; empty for the default browser.
 	Browser string `json:"browser"`
+	// Default tells the account of the projects which chose none.
+	Default bool `json:"default"`
 }
 
 // Status is where an account stands with Claude Code.
@@ -85,18 +94,18 @@ type LoginTerminals interface {
 type Service struct {
 	mutex    sync.Mutex
 	settings SettingsStore
-	// defaultDirectory is the folder Claude Code uses with no account chosen.
-	defaultDirectory string
+	// homeDirectory is the folder Claude Code uses without CLAUDE_CONFIG_DIR.
+	homeDirectory string
 	// home is where the folders of new accounts are made.
 	home      string
 	terminals LoginTerminals
 }
 
-// NewService keeps the accounts in the settings. The default account is the
+// NewService keeps the accounts in the settings. The home account is the
 // folder given, the one Claude Code reads without CLAUDE_CONFIG_DIR.
-func NewService(settings SettingsStore, defaultDirectory string) *Service {
+func NewService(settings SettingsStore, homeDirectory string) *Service {
 	home, _ := os.UserHomeDir()
-	return &Service{settings: settings, defaultDirectory: defaultDirectory, home: home}
+	return &Service{settings: settings, homeDirectory: homeDirectory, home: home}
 }
 
 // UseLoginTerminals gives the service the terminals sign-ins run in.
@@ -106,24 +115,58 @@ func (service *Service) UseLoginTerminals(terminals LoginTerminals) {
 	service.terminals = terminals
 }
 
-// List returns the default account first, then those the user added.
+// List returns the accounts, the home one first unless removed, with the
+// default one marked.
 func (service *Service) List() ([]Account, error) {
 	service.mutex.Lock()
 	defer service.mutex.Unlock()
-	added, err := service.added()
-	if err != nil {
-		return nil, err
-	}
-	return append([]Account{service.defaultAccount()}, added...), nil
+	return service.list()
 }
 
-// Configured reports whether the user added an account besides the default
-// one: only then is there a choice to show.
+// Configured reports whether there is more than one account: only then is
+// there a choice to show.
 func (service *Service) Configured() bool {
+	accounts, err := service.List()
+	return err == nil && len(accounts) > 1
+}
+
+// Default returns the account of the projects which chose none.
+func (service *Service) Default() string {
 	service.mutex.Lock()
 	defer service.mutex.Unlock()
-	added, err := service.added()
-	return err == nil && len(added) > 0
+	return service.defaultIdentifier()
+}
+
+// SetDefault makes an account that of the projects which chose none.
+func (service *Service) SetDefault(identifier string) error {
+	service.mutex.Lock()
+	defer service.mutex.Unlock()
+	if _, found := service.find(identifier); !found {
+		return failures.New(failures.KindNotFound, "this account no longer exists")
+	}
+	return service.settings.Set(defaultSettingKey, identifier)
+}
+
+// Resolve returns the account a new session runs with when the given one is
+// asked for: the default account in place of none, or of one that no longer
+// exists.
+func (service *Service) Resolve(identifier string) string {
+	service.mutex.Lock()
+	defer service.mutex.Unlock()
+	if _, found := service.find(identifier); found {
+		return identifier
+	}
+	return service.defaultIdentifier()
+}
+
+// IsDefault reports whether a session recorded with the account given runs
+// with the default account. A session recorded with none ran with the home
+// account.
+func (service *Service) IsDefault(sessionAccount string) bool {
+	if sessionAccount == "" {
+		sessionAccount = HomeAccount
+	}
+	return sessionAccount == service.Default()
 }
 
 // Add makes an account with its own folder, named after it, in the home
@@ -135,12 +178,12 @@ func (service *Service) Add(name string) (Account, error) {
 	}
 	service.mutex.Lock()
 	defer service.mutex.Unlock()
+	if service.nameTaken(name, "") {
+		return Account{}, failures.New(failures.KindConflict, "an account already has this name")
+	}
 	added, err := service.added()
 	if err != nil {
 		return Account{}, err
-	}
-	if service.nameTaken(added, name, "") {
-		return Account{}, failures.New(failures.KindConflict, "an account already has this name")
 	}
 	directory := service.freeDirectory(added, name)
 	if err := os.MkdirAll(directory, folderMode); err != nil {
@@ -150,7 +193,7 @@ func (service *Service) Add(name string) (Account, error) {
 	return account, service.save(append(added, account))
 }
 
-// Rename names an account; the default one too.
+// Rename names an account.
 func (service *Service) Rename(identifier string, name string) error {
 	name, err := validName(name)
 	if err != nil {
@@ -158,22 +201,10 @@ func (service *Service) Rename(identifier string, name string) error {
 	}
 	service.mutex.Lock()
 	defer service.mutex.Unlock()
-	added, err := service.added()
-	if err != nil {
-		return err
-	}
-	if service.nameTaken(added, name, identifier) {
+	if service.nameTaken(name, identifier) {
 		return failures.New(failures.KindConflict, "an account already has this name")
 	}
-	if identifier == "" {
-		return service.settings.Set(defaultNameSettingKey, name)
-	}
-	position := slices.IndexFunc(added, func(account Account) bool { return account.Identifier == identifier })
-	if position < 0 {
-		return failures.New(failures.KindNotFound, "this account no longer exists")
-	}
-	added[position].Name = name
-	return service.save(added)
+	return service.change(identifier, homeNameSettingKey, name, func(account *Account) { account.Name = name })
 }
 
 // SetBrowser chooses the browser an account signs in from; empty for the
@@ -182,29 +213,25 @@ func (service *Service) SetBrowser(identifier string, browser string) error {
 	browser = strings.TrimSpace(browser)
 	service.mutex.Lock()
 	defer service.mutex.Unlock()
-	if identifier == "" {
-		return service.settings.Set(defaultBrowserSettingKey, browser)
-	}
-	added, err := service.added()
+	return service.change(identifier, homeBrowserSettingKey, browser, func(account *Account) { account.Browser = browser })
+}
+
+// Remove forgets an account; the last one stays. Its folder stays, with its
+// sign-in and its conversations, which resume with it. The projects that
+// used it go to the default account.
+func (service *Service) Remove(identifier string) error {
+	service.mutex.Lock()
+	defer service.mutex.Unlock()
+	accounts, err := service.list()
 	if err != nil {
 		return err
 	}
-	position := slices.IndexFunc(added, func(account Account) bool { return account.Identifier == identifier })
-	if position < 0 {
-		return failures.New(failures.KindNotFound, "this account no longer exists")
+	if len(accounts) <= 1 {
+		return failures.New(failures.KindInvalidInput, "the last account cannot be removed")
 	}
-	added[position].Browser = browser
-	return service.save(added)
-}
-
-// Remove forgets an account. Its folder stays, with its sign-in and its
-// conversations; the projects that used it go back to the default account.
-func (service *Service) Remove(identifier string) error {
-	if identifier == "" {
-		return failures.New(failures.KindInvalidInput, "the default account cannot be removed")
+	if identifier == HomeAccount {
+		return service.settings.Set(homeRemovedSettingKey, "true")
 	}
-	service.mutex.Lock()
-	defer service.mutex.Unlock()
 	added, err := service.added()
 	if err != nil {
 		return err
@@ -212,11 +239,12 @@ func (service *Service) Remove(identifier string) error {
 	return service.save(slices.DeleteFunc(added, func(account Account) bool { return account.Identifier == identifier }))
 }
 
-// Directory returns the folder of an account; empty for the default one and
-// for an account that no longer exists, which Claude Code then replaces with
-// its default folder.
+// Directory returns the folder Claude Code runs with for an account; empty
+// for the home account, for a session recorded with none, and for an
+// account that no longer exists, which Claude Code then replaces with its
+// own folder.
 func (service *Service) Directory(identifier string) string {
-	if identifier == "" {
+	if identifier == "" || identifier == HomeAccount {
 		return ""
 	}
 	service.mutex.Lock()
@@ -233,14 +261,17 @@ func (service *Service) Directory(identifier string) string {
 	return ""
 }
 
-// Directories returns the folders of every account, the default one first.
+// Directories returns the folders of every account, the home one first,
+// even removed: its conversations still resume.
 func (service *Service) Directories() []string {
-	accounts, err := service.List()
+	service.mutex.Lock()
+	defer service.mutex.Unlock()
+	directories := []string{service.homeDirectory}
+	added, err := service.added()
 	if err != nil {
-		return []string{service.defaultDirectory}
+		return directories
 	}
-	directories := make([]string, 0, len(accounts))
-	for _, account := range accounts {
+	for _, account := range added {
 		directories = append(directories, account.Directory)
 	}
 	return directories
@@ -256,7 +287,10 @@ func (service *Service) Status(identifier string) (Status, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), statusTimeout)
 	defer cancel()
 	command := exec.CommandContext(ctx, executable, "auth", "status", "--json")
-	command.Env = append(os.Environ(), service.environment(identifier)...)
+	command.Env = os.Environ()
+	if directory := service.Directory(identifier); directory != "" {
+		command.Env = append(command.Env, configurationVariable+"="+directory)
+	}
 	// Claude Code exits with an error when the account is not signed in, yet
 	// still tells it.
 	output, _ := command.Output()
@@ -276,21 +310,17 @@ func (service *Service) Login(identifier string, terminalID string) error {
 	if err != nil {
 		return failures.New(failures.KindExecutableMissing, "Claude Code is not installed on this computer")
 	}
-	accounts, err := service.List()
-	if err != nil {
-		return err
-	}
-	position := slices.IndexFunc(accounts, func(account Account) bool { return account.Identifier == identifier })
-	if position < 0 {
-		return failures.New(failures.KindNotFound, "this account no longer exists")
-	}
 	service.mutex.Lock()
+	account, found := service.find(identifier)
 	terminals := service.terminals
 	service.mutex.Unlock()
+	if !found {
+		return failures.New(failures.KindNotFound, "this account no longer exists")
+	}
 	if terminals == nil {
 		return failures.New(failures.KindConflict, "sign-ins cannot run yet")
 	}
-	environment, err := browserEnvironment(accounts[position].Browser)
+	environment, err := browserEnvironment(account.Browser)
 	if err != nil {
 		return err
 	}
@@ -300,26 +330,106 @@ func (service *Service) Login(identifier string, terminalID string) error {
 	if directory := service.Directory(identifier); directory != "" {
 		environment[configurationVariable] = directory
 	}
-	return terminals.StartLogin(terminalID, "Sign in to Claude ("+accounts[position].Name+")",
+	return terminals.StartLogin(terminalID, "Sign in to Claude ("+account.Name+")",
 		[]string{executable, "auth", "login"}, environment)
 }
 
-// environment points Claude Code to the folder of an account; nothing for
-// the default one.
-func (service *Service) environment(identifier string) []string {
-	if directory := service.Directory(identifier); directory != "" {
-		return []string{configurationVariable + "=" + directory}
+// list returns the accounts with the default one marked; the mutex is held.
+func (service *Service) list() ([]Account, error) {
+	added, err := service.added()
+	if err != nil {
+		return nil, err
 	}
-	return nil
+	accounts := []Account{}
+	if !service.homeRemoved() {
+		accounts = append(accounts, service.homeAccount())
+	}
+	accounts = append(accounts, added...)
+	defaultIdentifier := defaultOf(accounts, service.storedDefault())
+	for index := range accounts {
+		accounts[index].Default = accounts[index].Identifier == defaultIdentifier
+	}
+	return accounts, nil
 }
 
-func (service *Service) defaultAccount() Account {
-	name, found, err := service.settings.Get(defaultNameSettingKey)
-	if err != nil || !found || strings.TrimSpace(name) == "" {
-		name = defaultName
+// defaultIdentifier returns the default account; the mutex is held.
+func (service *Service) defaultIdentifier() string {
+	accounts, err := service.list()
+	if err != nil {
+		return HomeAccount
 	}
-	browser, _, _ := service.settings.Get(defaultBrowserSettingKey)
-	return Account{Name: name, Directory: service.defaultDirectory, Browser: browser}
+	return defaultOf(accounts, service.storedDefault())
+}
+
+// defaultOf is the account stored as the default when it still exists, else
+// the first one.
+func defaultOf(accounts []Account, stored string) string {
+	for _, account := range accounts {
+		if account.Identifier == stored {
+			return stored
+		}
+	}
+	if len(accounts) == 0 {
+		return HomeAccount
+	}
+	return accounts[0].Identifier
+}
+
+func (service *Service) storedDefault() string {
+	stored, found, err := service.settings.Get(defaultSettingKey)
+	if err != nil || !found || stored == "" {
+		return HomeAccount
+	}
+	return stored
+}
+
+// find returns an account that exists; the mutex is held.
+func (service *Service) find(identifier string) (Account, bool) {
+	accounts, err := service.list()
+	if err != nil {
+		return Account{}, false
+	}
+	for _, account := range accounts {
+		if account.Identifier == identifier {
+			return account, true
+		}
+	}
+	return Account{}, false
+}
+
+// change changes an account: the home one through its setting, the others
+// in the list. The mutex is held.
+func (service *Service) change(identifier string, homeKey string, homeValue string, change func(*Account)) error {
+	if _, found := service.find(identifier); !found {
+		return failures.New(failures.KindNotFound, "this account no longer exists")
+	}
+	if identifier == HomeAccount {
+		return service.settings.Set(homeKey, homeValue)
+	}
+	added, err := service.added()
+	if err != nil {
+		return err
+	}
+	for index := range added {
+		if added[index].Identifier == identifier {
+			change(&added[index])
+		}
+	}
+	return service.save(added)
+}
+
+func (service *Service) homeRemoved() bool {
+	removed, _, _ := service.settings.Get(homeRemovedSettingKey)
+	return removed == "true"
+}
+
+func (service *Service) homeAccount() Account {
+	name, found, err := service.settings.Get(homeNameSettingKey)
+	if err != nil || !found || strings.TrimSpace(name) == "" {
+		name = homeName
+	}
+	browser, _, _ := service.settings.Get(homeBrowserSettingKey)
+	return Account{Identifier: HomeAccount, Name: name, Directory: service.homeDirectory, Browser: browser}
 }
 
 func (service *Service) added() ([]Account, error) {
@@ -335,6 +445,10 @@ func (service *Service) added() ([]Account, error) {
 }
 
 func (service *Service) save(accounts []Account) error {
+	for index := range accounts {
+		// Default is worked out on each reading, never stored.
+		accounts[index].Default = false
+	}
 	encoded, err := json.Marshal(accounts)
 	if err != nil {
 		return err
@@ -342,9 +456,14 @@ func (service *Service) save(accounts []Account) error {
 	return service.settings.Set(accountsSettingKey, string(encoded))
 }
 
-// nameTaken reports whether another account than the one given has the name.
-func (service *Service) nameTaken(added []Account, name string, except string) bool {
-	for _, account := range append([]Account{service.defaultAccount()}, added...) {
+// nameTaken reports whether another account than the one given has the
+// name; the mutex is held.
+func (service *Service) nameTaken(name string, except string) bool {
+	accounts, err := service.list()
+	if err != nil {
+		return false
+	}
+	for _, account := range accounts {
 		if account.Identifier != except && strings.EqualFold(account.Name, name) {
 			return true
 		}
@@ -360,7 +479,7 @@ func (service *Service) freeDirectory(added []Account, name string) string {
 		slug = "account"
 	}
 	taken := func(directory string) bool {
-		if directory == service.defaultDirectory {
+		if directory == service.homeDirectory {
 			return true
 		}
 		for _, account := range added {

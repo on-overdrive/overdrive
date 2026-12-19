@@ -30,7 +30,7 @@ func newTestService(t *testing.T) *Service {
 func TestAnAddedAccountGetsAFolderOfItsOwn(t *testing.T) {
 	service := newTestService(t)
 	if service.Configured() {
-		t.Fatal("configured without an account")
+		t.Fatal("configured with one account")
 	}
 	work, err := service.Add("  Work  ")
 	if err != nil {
@@ -42,14 +42,15 @@ func TestAnAddedAccountGetsAFolderOfItsOwn(t *testing.T) {
 	if information, err := os.Stat(work.Directory); err != nil || !information.IsDir() {
 		t.Fatalf("folder: %v", err)
 	}
-	if !service.Configured() || service.Directory(work.Identifier) != work.Directory || service.Directory("") != "" {
-		t.Fatal("the account is not known")
+	if !service.Configured() || service.Directory(work.Identifier) != work.Directory ||
+		service.Directory(HomeAccount) != "" || service.Directory("") != "" {
+		t.Fatal("the folders of the accounts are wrong")
 	}
 	if _, err := service.Add("work"); err == nil {
 		t.Fatal("two accounts share a name")
 	}
 	accounts, _ := service.List()
-	if len(accounts) != 2 || accounts[0].Identifier != "" || accounts[0].Name != "Default" {
+	if len(accounts) != 2 || accounts[0].Identifier != HomeAccount || accounts[0].Name != "Default" || !accounts[0].Default {
 		t.Fatalf("accounts = %+v", accounts)
 	}
 	if directories := service.Directories(); len(directories) != 2 || directories[1] != work.Directory {
@@ -57,34 +58,64 @@ func TestAnAddedAccountGetsAFolderOfItsOwn(t *testing.T) {
 	}
 }
 
-func TestAccountsAreRenamedAndRemoved(t *testing.T) {
+func TestTheDefaultAccountRunsTheProjectsThatChoseNone(t *testing.T) {
 	service := newTestService(t)
 	work, _ := service.Add("Work")
-	if err := service.Rename("", "Personal"); err != nil {
+	if service.Resolve("") != HomeAccount || !service.IsDefault("") {
+		t.Fatal("the home account is not the default at first")
+	}
+	if err := service.SetDefault(work.Identifier); err != nil {
+		t.Fatal(err)
+	}
+	if service.Resolve("") != work.Identifier || service.Resolve("gone") != work.Identifier {
+		t.Fatal("a project without an account does not run with the default one")
+	}
+	if service.Resolve(HomeAccount) != HomeAccount {
+		t.Fatal("a project that chose the home account left it")
+	}
+	if service.IsDefault("") || !service.IsDefault(work.Identifier) {
+		t.Fatal("the sessions of the default account are not told")
+	}
+	accounts, _ := service.List()
+	if accounts[0].Default || !accounts[1].Default {
+		t.Fatalf("accounts = %+v", accounts)
+	}
+	if err := service.SetDefault("gone"); err == nil {
+		t.Fatal("an account that does not exist became the default")
+	}
+}
+
+func TestEveryAccountButTheLastIsRemoved(t *testing.T) {
+	service := newTestService(t)
+	work, _ := service.Add("Work")
+	if err := service.Rename(HomeAccount, "Personal"); err != nil {
 		t.Fatal(err)
 	}
 	if err := service.Rename(work.Identifier, "Personal"); err == nil {
 		t.Fatal("two accounts share a name")
 	}
-	if err := service.Rename(work.Identifier, "Company"); err != nil {
+	if err := service.Remove(HomeAccount); err != nil {
 		t.Fatal(err)
 	}
 	accounts, _ := service.List()
-	if accounts[0].Name != "Personal" || accounts[1].Name != "Company" {
+	if len(accounts) != 1 || accounts[0].Identifier != work.Identifier || !accounts[0].Default {
 		t.Fatalf("accounts = %+v", accounts)
 	}
-	if err := service.Remove(""); err == nil {
-		t.Fatal("the default account was removed")
+	// Its conversations still resume.
+	if directories := service.Directories(); directories[0] != service.homeDirectory {
+		t.Fatalf("directories = %v", directories)
 	}
-	if err := service.Remove(work.Identifier); err != nil {
-		t.Fatal(err)
+	if service.Resolve("") != work.Identifier {
+		t.Fatal("the remaining account is not the default")
 	}
-	if service.Configured() || service.Directory(work.Identifier) != "" {
-		t.Fatal("the account was not removed")
+	if err := service.Remove(work.Identifier); err == nil {
+		t.Fatal("the last account was removed")
 	}
-	// Its folder stays, with its sign-in: a new account gets another one.
+	// The folder of a removed account stays: a new one gets another.
+	other, _ := service.Add("Other")
+	_ = service.Remove(work.Identifier)
 	again, _ := service.Add("Work")
-	if again.Directory != filepath.Join(service.home, ".claude-work-2") {
+	if again.Directory != filepath.Join(service.home, ".claude-work-2") || other.Directory == again.Directory {
 		t.Fatalf("directory = %q", again.Directory)
 	}
 }
@@ -95,7 +126,7 @@ func TestEachAccountSignsInFromItsBrowser(t *testing.T) {
 	if err := service.SetBrowser(work.Identifier, "Google Chrome"); err != nil {
 		t.Fatal(err)
 	}
-	if err := service.SetBrowser("", "Safari"); err != nil {
+	if err := service.SetBrowser(HomeAccount, "Safari"); err != nil {
 		t.Fatal(err)
 	}
 	accounts, _ := service.List()

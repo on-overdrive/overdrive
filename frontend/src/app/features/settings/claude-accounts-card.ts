@@ -56,7 +56,21 @@ import { SelectMenu, type SelectMenuOption } from '@shared/select-menu';
                 (store.statuses()[account.identifier]?.signedIn ? 'Sign in again' : 'Sign in') | t
               }}
             </button>
-            @if (account.identifier) {
+            @if (store.configured()) {
+              @if (account.default) {
+                <span class="badge" [title]="'The account of the projects which chose none' | t">{{
+                  'Default' | t
+                }}</span>
+              } @else {
+                <button
+                  type="button"
+                  class="button small"
+                  [title]="'The account of the projects which chose none' | t"
+                  (click)="makeDefault(account)"
+                >
+                  {{ 'Make default' | t }}
+                </button>
+              }
               <button type="button" class="button small" (click)="remove(account)">
                 {{ 'Remove' | t }}
               </button>
@@ -95,7 +109,7 @@ import { SelectMenu, type SelectMenuOption } from '@shared/select-menu';
               <app-select-menu
                 [label]="'Claude account of {project}' | t: { project: project.name }"
                 [options]="options()"
-                [value]="store.known(project.claudeAccount)"
+                [value]="chosenAccount(project.claudeAccount)"
                 (valueChange)="choose(project.id, $event)"
               />
             </div>
@@ -119,6 +133,14 @@ import { SelectMenu, type SelectMenuOption } from '@shared/select-menu';
       max-width: 240px;
       font-weight: 600;
     }
+    .badge {
+      padding: 0 var(--space-3);
+      border-radius: var(--radius-sm);
+      background: var(--color-accent-soft);
+      color: var(--color-accent);
+      font-size: var(--text-xs);
+      font-weight: 600;
+    }
     form input {
       flex: 1;
     }
@@ -137,9 +159,16 @@ export class ClaudeAccountsCard {
   /** The account signing in now, and the terminal it signs in from. */
   protected readonly signingIn = signal<string | undefined>(undefined);
   private signInTerminal = '';
-  protected readonly options = computed<SelectMenuOption<string>[]>(() =>
-    this.store.accounts().map((account) => ({ value: account.identifier, label: account.name })),
-  );
+  /** The default account first, which follows the one marked, then each account. */
+  protected readonly options = computed<SelectMenuOption<string>[]>(() => [
+    {
+      value: '',
+      label: this.i18n.t('Default account ({name})', {
+        name: this.store.defaultAccount()?.name ?? '',
+      }),
+    },
+    ...this.store.accounts().map((account) => ({ value: account.identifier, label: account.name })),
+  ]);
 
   /** The default browser, then those installed; nothing to choose without any. */
   protected readonly browserOptions = computed<SelectMenuOption<string>[]>(() => {
@@ -208,7 +237,7 @@ export class ClaudeAccountsCard {
     const confirmed = await this.confirmations.ask({
       title: this.i18n.t('Remove the account {name}?', { name: account.name }),
       message: this.i18n.t(
-        'Its projects go back to the default account. Its folder stays, with its sign-in and its conversations: {folder}',
+        'Its projects go to the default account; its conversations still resume with it. Its folder stays, with its sign-in: {folder}',
         { folder: account.directory },
       ),
       confirmLabel: 'Remove',
@@ -249,6 +278,21 @@ export class ClaudeAccountsCard {
   protected async chooseBrowser(account: Account, browser: string): Promise<void> {
     try {
       await this.store.setBrowser(account.identifier, browser);
+    } catch (error) {
+      this.toasts.showFailure(error);
+    }
+  }
+
+  /** The account a project chose, or none when it no longer exists. */
+  protected chosenAccount(account: string): string {
+    return this.store.accounts().some((candidate) => candidate.identifier === account)
+      ? account
+      : '';
+  }
+
+  protected async makeDefault(account: Account): Promise<void> {
+    try {
+      await this.store.setDefault(account.identifier);
     } catch (error) {
       this.toasts.showFailure(error);
     }
