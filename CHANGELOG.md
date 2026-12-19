@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- A library of MCP servers, local commands or HTTP servers with their
+  headers, that can be turned off, tested to list their tools, and imported
+  from those already declared in Claude Code and its accounts.
+- A bot has its own model and effort, context profile, MCP servers of the
+  library, with the tools it leaves out of each, and Overdrive tools it leaves
+  out. Claude Code, Codex and OpenCode take HTTP servers and leave tools out;
+  other agents get no library server.
 - An agent can be turned off in its settings: it stays installed and its
   conversations still resume, but new tasks, new agents, transfers, reviews,
   bots and schedules no longer offer it, nor does Overdrive announce its
