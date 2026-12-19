@@ -91,6 +91,8 @@ const ICON_GLYPHS = {
   wrench: '\u{e5d4}', // wrench
   download: '\u{e20c}', // download-simple
   globe: '\u{e288}', // globe
+  lock: '\u{e2fa}', // lock
+  unlock: '\u{e306}', // lock-open
 } as const;
 
 /** Name of an available icon. */

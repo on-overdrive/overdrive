@@ -1,5 +1,6 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import {
+  SandboxChoice,
   TaskKind,
   type TaskStatus,
   type Task,
@@ -107,6 +108,7 @@ export class TasksStore {
       sessionId,
       startFresh: decision === 'startFresh',
       account,
+      sandbox: SandboxChoice.SandboxChoiceDefault,
     });
   }
 
@@ -134,6 +136,7 @@ export class TasksStore {
         resume: true,
         sessionId: '',
         startFresh: true,
+        sandbox: SandboxChoice.SandboxChoiceDefault,
       });
     }
     if (decision === 'resume') {

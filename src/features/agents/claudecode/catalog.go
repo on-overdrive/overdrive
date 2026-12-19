@@ -1,6 +1,13 @@
 package claudecode
 
-import "github.com/overdrive-app/overdrive/src/features/agents"
+import (
+	"runtime"
+
+	"github.com/overdrive-app/overdrive/src/features/agents"
+)
+
+// sandboxUnsupportedSystem is the system where Claude Code has no sandbox.
+const sandboxUnsupportedSystem = "windows"
 
 // Catalog lists the permission modes, models and flags of Claude Code.
 func (provider *Provider) Catalog() agents.Catalog {
@@ -28,5 +35,6 @@ func (provider *Provider) Catalog() agents.Catalog {
 			{Name: "--verbose", Description: "Shows every step in full"},
 			{Name: "--debug", Description: "Prints debugging output"},
 		},
+		Sandboxable: runtime.GOOS != sandboxUnsupportedSystem,
 	}
 }

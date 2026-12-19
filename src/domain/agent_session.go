@@ -20,6 +20,8 @@ type AgentSession struct {
 	// Account is the Claude account the session ran with, kept when it
 	// resumes; empty for the default one.
 	Account string `json:"account,omitempty"`
+	// Sandbox tells whether the agent ran in a sandbox, kept when it resumes.
+	Sandbox SandboxChoice `json:"sandbox"`
 }
 
 // Resumable reports whether the agent can resume this session.

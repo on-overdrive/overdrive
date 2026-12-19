@@ -85,6 +85,12 @@ export interface Catalog {
      */
     "answersQuestions": boolean;
     "flags": Flag[] | null;
+
+    /**
+     * Sandboxable tells an agent that Overdrive can confine to its worktree
+     * on this system.
+     */
+    "sandboxable": boolean;
 }
 
 /**
@@ -151,10 +157,28 @@ export interface Options {
     "extraArguments": string;
 
     /**
+     * Sandboxed confines what the agent runs to its worktree, whatever the
+     * mode, when the agent can be.
+     */
+    "sandboxed": boolean;
+
+    /**
      * Work holds the model and effort of each kind of work the agent does
      * apart from that of the user, such as a schedule.
      */
     "work"?: { [_ in domain$0.AgentWork]?: WorkOptions } | null;
+}
+
+/**
+ * Sandbox confines an agent: what it runs may write only to its working
+ * directory, the temporary folders and the folders listed here.
+ */
+export interface Sandbox {
+    /**
+     * WritableFolders are the absolute folders the agent may write to besides
+     * its working directory.
+     */
+    "WritableFolders": string[] | null;
 }
 
 /**

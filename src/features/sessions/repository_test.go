@@ -93,3 +93,34 @@ func TestInterruptOpenSparesTheSessionsStillRunning(t *testing.T) {
 		}
 	}
 }
+
+func TestASessionKeepsWhetherItRanInASandbox(t *testing.T) {
+	connection, err := database.Open(filepath.Join(t.TempDir(), "overdrive.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer connection.Close()
+	_, err = connection.Exec(`INSERT INTO projects (id, name, path, base_branch, created_at) VALUES ('project', 'api', '/work/api', 'main', '')`)
+	if err == nil {
+		_, err = connection.Exec(`INSERT INTO tasks (id, project_id, title, branch, worktree_path, start_point, provider_identifier, status, created_at, updated_at)
+			VALUES ('task', 'project', 'Task', 'feature', '/work/api', 'main', 'claude-code', 'idle', '', '')`)
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	repository := NewRepository(connection)
+	session := domain.AgentSession{ID: "session", TaskID: "task", TerminalID: "task:agent", ProviderIdentifier: "claude-code", StartedAt: time.Now(), Sandbox: domain.SandboxChoiceOff}
+	if err := repository.Start(session); err != nil {
+		t.Fatal(err)
+	}
+	if found, _ := repository.Find("session"); found.Sandbox != domain.SandboxChoiceOff {
+		t.Fatalf("sandbox = %q, want off", found.Sandbox)
+	}
+
+	if err := repository.Reopen("session", "task:agent", time.Now(), domain.SandboxChoiceOn); err != nil {
+		t.Fatal(err)
+	}
+	if found, _ := repository.Find("session"); found.Sandbox != domain.SandboxChoiceOn {
+		t.Fatalf("sandbox = %q, want on once resumed in the sandbox", found.Sandbox)
+	}
+}

@@ -119,6 +119,14 @@ export function ReopenWorktree(taskID: string): $CancellablePromise<string> {
 }
 
 /**
+ * RestartAgent stops the agent of a terminal and resumes its session, such
+ * as in or out of a sandbox.
+ */
+export function RestartAgent(request: $models.AgentStartRequest): $CancellablePromise<void> {
+    return $Call.ByID(207457218, request);
+}
+
+/**
  * RestoreWorktree checks the branch of a task out again where its worktree was.
  */
 export function RestoreWorktree(taskID: string): $CancellablePromise<void> {

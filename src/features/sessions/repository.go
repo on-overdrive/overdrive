@@ -23,12 +23,12 @@ func NewRepository(connection *sql.DB) *Repository {
 	return &Repository{database: connection}
 }
 
-const sessionColumns = `id, task_id, terminal_id, provider_identifier, provider_session_identifier, started_at, ended_at, exit_code, work, model, effort, account`
+const sessionColumns = `id, task_id, terminal_id, provider_identifier, provider_session_identifier, started_at, ended_at, exit_code, work, model, effort, account, sandbox`
 
 // Start records a new session.
 func (repository *Repository) Start(session domain.AgentSession) error {
-	_, err := repository.database.Exec(`INSERT INTO agent_sessions (id, task_id, terminal_id, provider_identifier, provider_session_identifier, started_at, work, model, effort, account) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-		session.ID, session.TaskID, session.TerminalID, session.ProviderIdentifier, session.ProviderSessionIdentifier, database.FormatTime(session.StartedAt), string(session.Work), session.Choice.Model, session.Choice.Effort, session.Account)
+	_, err := repository.database.Exec(`INSERT INTO agent_sessions (id, task_id, terminal_id, provider_identifier, provider_session_identifier, started_at, work, model, effort, account, sandbox) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		session.ID, session.TaskID, session.TerminalID, session.ProviderIdentifier, session.ProviderSessionIdentifier, database.FormatTime(session.StartedAt), string(session.Work), session.Choice.Model, session.Choice.Effort, session.Account, string(session.Sandbox))
 	if err != nil {
 		return fmt.Errorf("recording the agent session: %w", err)
 	}
@@ -36,10 +36,10 @@ func (repository *Repository) Start(session domain.AgentSession) error {
 }
 
 // Reopen records that a resumed session runs again: its latest run starts
-// now, in the terminal it runs in, and has not ended.
-func (repository *Repository) Reopen(sessionID string, terminalID string, startedAt time.Time) error {
-	_, err := repository.database.Exec(`UPDATE agent_sessions SET terminal_id = ?, started_at = ?, ended_at = '', exit_code = NULL WHERE id = ?`,
-		terminalID, database.FormatTime(startedAt), sessionID)
+// now, in the terminal it runs in, in or out of a sandbox, and has not ended.
+func (repository *Repository) Reopen(sessionID string, terminalID string, startedAt time.Time, sandbox domain.SandboxChoice) error {
+	_, err := repository.database.Exec(`UPDATE agent_sessions SET terminal_id = ?, started_at = ?, ended_at = '', exit_code = NULL, sandbox = ? WHERE id = ?`,
+		terminalID, database.FormatTime(startedAt), string(sandbox), sessionID)
 	if err != nil {
 		return fmt.Errorf("reopening the agent session: %w", err)
 	}
@@ -185,7 +185,7 @@ func scanSession(row scanner) (domain.AgentSession, error) {
 	var session domain.AgentSession
 	var startedAt, endedAt string
 	var exitCode sql.NullInt64
-	if err := row.Scan(&session.ID, &session.TaskID, &session.TerminalID, &session.ProviderIdentifier, &session.ProviderSessionIdentifier, &startedAt, &endedAt, &exitCode, &session.Work, &session.Choice.Model, &session.Choice.Effort, &session.Account); err != nil {
+	if err := row.Scan(&session.ID, &session.TaskID, &session.TerminalID, &session.ProviderIdentifier, &session.ProviderSessionIdentifier, &startedAt, &endedAt, &exitCode, &session.Work, &session.Choice.Model, &session.Choice.Effort, &session.Account, &session.Sandbox); err != nil {
 		return domain.AgentSession{}, err
 	}
 	session.StartedAt = database.ParseTime(startedAt)

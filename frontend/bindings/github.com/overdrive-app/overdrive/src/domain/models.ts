@@ -25,6 +25,11 @@ export interface AgentSession {
      * resumes; empty for the default one.
      */
     "account"?: string;
+
+    /**
+     * Sandbox tells whether the agent ran in a sandbox, kept when it resumes.
+     */
+    "sandbox": SandboxChoice;
 }
 
 /**
@@ -699,6 +704,32 @@ export interface SSHAccessRequestedEvent {
  */
 export interface SSHTunnelsChangedEvent {
 }
+
+/**
+ * SandboxChoice tells whether one agent runs in a sandbox: as the options of
+ * its agent say, or on or off for it alone.
+ */
+export enum SandboxChoice {
+    /**
+     * The Go zero value for the underlying type of the enum.
+     */
+    $zero = "",
+
+    /**
+     * SandboxChoiceDefault follows the options of the agent.
+     */
+    SandboxChoiceDefault = "",
+
+    /**
+     * SandboxChoiceOn confines the agent, when it can be.
+     */
+    SandboxChoiceOn = "on",
+
+    /**
+     * SandboxChoiceOff leaves the agent free.
+     */
+    SandboxChoiceOff = "off",
+};
 
 /**
  * SchedulesChangedEvent tells that a scheduled task was saved, deleted or

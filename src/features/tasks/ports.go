@@ -190,6 +190,9 @@ type AgentSpecification struct {
 	// Account is the Claude account the agent runs with; empty for the
 	// default one. Other agents than Claude Code ignore it.
 	Account string
+	// Sandbox is whether this agent runs in a sandbox, over the options of
+	// its agent.
+	Sandbox domain.SandboxChoice
 }
 
 // MCPServerSpecification is an MCP server to give an agent besides that of
@@ -246,6 +249,8 @@ type AgentCommand struct {
 	Files             []GeneratedFile
 	// Environment is added to the environment of the agent.
 	Environment map[string]string
+	// Sandboxed tells that the agent runs in a sandbox.
+	Sandboxed bool
 }
 
 // AgentLauncher builds agent commands through the provider registry.
@@ -286,8 +291,9 @@ type TerminalRunner interface {
 // SessionStore records agent sessions; the sessions repository implements it.
 type SessionStore interface {
 	Start(session domain.AgentSession) error
-	// Reopen runs a resumed session again, from startedAt, in a terminal.
-	Reopen(sessionID string, terminalID string, startedAt time.Time) error
+	// Reopen runs a resumed session again, from startedAt, in a terminal, in
+	// or out of a sandbox.
+	Reopen(sessionID string, terminalID string, startedAt time.Time, sandbox domain.SandboxChoice) error
 	SetProviderSessionIdentifier(sessionID string, identifier string) error
 	End(sessionID string, endedAt time.Time, exitCode int) error
 	Interrupt(sessionID string, endedAt time.Time) error

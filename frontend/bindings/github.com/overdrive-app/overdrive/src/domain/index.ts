@@ -8,6 +8,7 @@ export {
     DiffLineKind,
     FileChangeStatus,
     LayoutNodeKind,
+    SandboxChoice,
     SplitDirection,
     TaskKind,
     TaskStatus,

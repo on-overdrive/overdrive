@@ -275,6 +275,13 @@ export const ARABIC: Record<string, string> = {
   Name: 'الاسم',
   'Named after the task until you edit it': 'يُسمّى باسم المهمة إلى أن تعدّله',
   Never: 'أبدًا',
+  'Sandboxed: its commands write only to the worktree. Restart the agent without the sandbox':
+    'في بيئة معزولة: لا تكتب أوامره إلا في شجرة العمل. أعد تشغيل الوكيل دون البيئة المعزولة',
+  'Not sandboxed. Restart the agent in a sandbox, where its commands write only to the worktree':
+    'خارج البيئة المعزولة. أعد تشغيل الوكيل في بيئة معزولة، حيث لا تكتب أوامره إلا في شجرة العمل',
+  Sandbox: 'بيئة معزولة',
+  'The commands the agent runs can write only to the worktree, its git repository, temporary folders and package caches, and cannot read your credentials. The agent does not start if the sandbox cannot.':
+    'لا يمكن للأوامر التي يشغّلها الوكيل الكتابة إلا في شجرة العمل ومستودع git الخاص بها والمجلدات المؤقتة وذاكرات التخزين المؤقت للحزم، ولا يمكنها قراءة بيانات اعتمادك. لا يبدأ الوكيل إذا تعذّر بدء البيئة المعزولة.',
   'Never asks: edits and runs anything': 'لا يسأل أبدًا: يعدّل ويشغّل أي شيء',
   'New agent': 'وكيل جديد',
   'New agent in {task}': 'وكيل جديد في {task}',

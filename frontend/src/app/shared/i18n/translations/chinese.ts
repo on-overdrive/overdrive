@@ -271,6 +271,13 @@ export const CHINESE: Record<string, string> = {
   Name: '名称',
   'Named after the task until you edit it': '在你编辑之前以任务命名',
   Never: '从不',
+  'Sandboxed: its commands write only to the worktree. Restart the agent without the sandbox':
+    '已在沙箱中：其命令只能写入工作树。重启智能体并关闭沙箱',
+  'Not sandboxed. Restart the agent in a sandbox, where its commands write only to the worktree':
+    '未在沙箱中。在沙箱中重启智能体，其命令将只能写入工作树',
+  Sandbox: '沙箱',
+  'The commands the agent runs can write only to the worktree, its git repository, temporary folders and package caches, and cannot read your credentials. The agent does not start if the sandbox cannot.':
+    '智能体运行的命令只能写入工作树、其 git 仓库、临时文件夹和软件包缓存，且无法读取你的凭据。如果沙箱无法启动，智能体也不会启动。',
   'Never asks: edits and runs anything': '从不询问：可编辑和运行任何内容',
   'New agent': '新建智能体',
   'New agent in {task}': '在 {task} 中新建智能体',

@@ -94,6 +94,8 @@ type LaunchRequest struct {
 	// AccountDirectory is the configuration folder of the Claude account
 	// Claude Code runs with; empty for its default one. Other agents ignore it.
 	AccountDirectory string
+	// Sandbox confines the agent; nil leaves it free.
+	Sandbox *Sandbox
 }
 
 // MCPServer is an MCP server the agent talks to: a command it starts and
