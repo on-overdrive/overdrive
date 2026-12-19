@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Claude Code can run in its sandbox, on macOS and Linux: a Sandbox switch in
+  its settings keeps the commands it runs from writing outside the worktree,
+  its git repository, temporary folders and package caches, and from reading
+  your credentials. The agent does not start if the sandbox cannot; on Linux it
+  needs `bubblewrap` and `socat`. Its Read, Edit and Write tools are not
+  confined.
+- A lock in the header of a Claude Code pane tells whether its agent runs in
+  the sandbox. A click restarts that agent in or out of it, resuming its
+  conversation; a resumed conversation keeps its choice.
+
 ## [0.29.0] - 2026-12-19
 
 ### Added
