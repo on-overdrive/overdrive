@@ -1822,4 +1822,6 @@ export const CHINESE: Record<string, string> = {
   'The account of the projects which chose none': '未选择账号的项目所用的账号',
   'Default account ({name})': '默认账号（{name}）',
   'Built-in agents': '内置智能体',
+  'Give its command: each task runs it in its worktree, like the built-in agents.':
+    '填写它的命令：每个任务都会在自己的工作树中运行它，就像内置智能体一样。',
 };

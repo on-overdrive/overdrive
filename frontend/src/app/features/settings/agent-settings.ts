@@ -12,7 +12,6 @@ import { AgentListCard } from './agent-list-card';
 import { BranchAgentCard } from './branch-agent-card';
 import { DefaultAgentCard } from './default-agent-card';
 import { CustomAgentSettings } from './custom-agent-settings';
-import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 /**
  * What all agents share, the list of the built-in agents and the agents the
@@ -20,14 +19,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
  */
 @Component({
   selector: 'app-agent-settings',
-  imports: [
-    TranslatePipe,
-    DefaultAgentCard,
-    BranchAgentCard,
-    AgentListCard,
-    AgentDetail,
-    CustomAgentSettings,
-  ],
+  imports: [DefaultAgentCard, BranchAgentCard, AgentListCard, AgentDetail, CustomAgentSettings],
   template: `
     @if (opened(); as agent) {
       <app-agent-detail
@@ -45,23 +37,13 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
         [agents]="builtIn()"
         (opened)="openedIdentifier.set($event.identifier)"
       />
-      <section>
-        <h3>{{ 'Custom agents' | t }}</h3>
-        <p class="muted">{{ 'Any other command line agent, run in a terminal' | t }}</p>
-        <app-custom-agent-settings />
-      </section>
+      <app-custom-agent-settings />
     }
   `,
   styleUrl: './settings-section.css',
   styles: `
     :host {
       gap: var(--space-6);
-    }
-    section {
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-4);
-      margin-top: var(--space-4);
     }
   `,
 })

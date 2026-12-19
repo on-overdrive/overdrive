@@ -4,6 +4,7 @@ import { Service as AgentsService } from '@backend/features/agents';
 import { ToastStore } from '@core/notifications/toast-store';
 import { inDesktopHost } from '@core/runtime/desktop-host';
 import { AgentsStore } from '@core/workspace/agents-store';
+import { Icon } from '@shared/icon';
 import { IconButton } from '@shared/icon-button';
 import { CustomAgentEditor } from './custom-agent-editor';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
@@ -11,61 +12,130 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
 /** Declares command line agents without built-in support. */
 @Component({
   selector: 'app-custom-agent-settings',
-  imports: [TranslatePipe, IconButton, CustomAgentEditor],
+  imports: [TranslatePipe, Icon, IconButton, CustomAgentEditor],
   template: `
-    <ul>
-      @for (definition of definitions(); track definition.identifier; let index = $index) {
-        <li>
+    <section>
+      <h3 class="card-title">{{ 'Custom agents' | t }}</h3>
+      <div class="card">
+        @for (definition of definitions(); track definition.identifier; let index = $index) {
           @if (editingIndex() === index) {
-            <app-custom-agent-editor
-              [definition]="definition"
-              (saved)="save($event, index)"
-              (cancelled)="editingIndex.set(-1)"
-            />
+            <div class="editor">
+              <app-custom-agent-editor
+                [definition]="definition"
+                (saved)="save($event, index)"
+                (cancelled)="editingIndex.set(-1)"
+              />
+            </div>
           } @else {
-            <span class="name">{{ definition.displayName }}</span>
-            <span class="command monospace">{{ definition.command?.join(' ') }}</span>
-            <app-icon-button icon="edit" label="Edit" (pressed)="editingIndex.set(index)" />
-            <app-icon-button icon="trash" label="Remove" tone="danger" (pressed)="remove(index)" />
+            <div class="row">
+              <span class="tile" aria-hidden="true"><app-icon name="terminal" [size]="16" /></span>
+              <span class="row-text">
+                <span class="row-label">{{ definition.displayName }}</span>
+                <span class="row-hint monospace command">{{ definition.command?.join(' ') }}</span>
+              </span>
+              <span class="tools">
+                <app-icon-button icon="edit" label="Edit" (pressed)="editingIndex.set(index)" />
+                <app-icon-button
+                  icon="trash"
+                  label="Remove"
+                  tone="danger"
+                  (pressed)="remove(index)"
+                />
+              </span>
+            </div>
           }
-        </li>
-      }
-    </ul>
-    @if (adding()) {
-      <app-custom-agent-editor (saved)="save($event, -1)" (cancelled)="adding.set(false)" />
-    } @else {
-      <button type="button" class="button" (click)="adding.set(true)">
-        {{ 'Add a custom agent' | t }}
-      </button>
-    }
+        }
+        @if (adding()) {
+          <div class="editor">
+            <app-custom-agent-editor (saved)="save($event, -1)" (cancelled)="adding.set(false)" />
+          </div>
+        } @else if (definitions().length === 0) {
+          <!-- Without any, the card tells what they are for. -->
+          <div class="row empty">
+            <span class="tile" aria-hidden="true"><app-icon name="terminal" [size]="18" /></span>
+            <span class="row-text">
+              <span class="empty-title">{{
+                'Any other command line agent, run in a terminal' | t
+              }}</span>
+              <span class="row-hint">{{
+                'Give its command: each task runs it in its worktree, like the built-in agents.' | t
+              }}</span>
+            </span>
+            <button type="button" class="button small primary" (click)="adding.set(true)">
+              <app-icon name="plus" [size]="12" /> {{ 'Add a custom agent' | t }}
+            </button>
+          </div>
+        } @else {
+          <div class="row add">
+            <span class="row-hint">{{
+              'Any other command line agent, run in a terminal' | t
+            }}</span>
+            <button type="button" class="button small" (click)="adding.set(true)">
+              <app-icon name="plus" [size]="12" /> {{ 'Add a custom agent' | t }}
+            </button>
+          </div>
+        }
+      </div>
+    </section>
   `,
-  styleUrl: './settings-section.css',
+  styleUrl: './settings-card.css',
   styles: `
-    ul {
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-3);
-      margin: 0;
-      padding: 0;
-      list-style: none;
+    .row {
+      flex-wrap: nowrap;
+      gap: var(--space-5);
     }
-    li {
-      display: flex;
+    /* An agent of its own shows as a terminal, in the place of the icon of
+       a built-in agent. */
+    .tile {
+      display: inline-flex;
+      flex: none;
       align-items: center;
-      gap: var(--space-4);
-    }
-    li:has(app-custom-agent-editor) {
-      display: block;
-    }
-    .name {
-      font-weight: 600;
-    }
-    .command {
-      flex: 1;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-md);
+      background: var(--color-hover);
       color: var(--color-text-muted);
     }
-    button.button {
-      align-self: flex-start;
+    .empty .tile {
+      width: 40px;
+      height: 40px;
+      background: var(--color-accent-soft);
+      color: var(--color-accent);
+    }
+    .empty {
+      padding-block: var(--space-6);
+    }
+    .empty-title {
+      color: var(--color-text-strong);
+      font-weight: 500;
+    }
+    .command {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .tools {
+      display: flex;
+      flex: none;
+      gap: var(--space-1);
+    }
+    .add {
+      justify-content: space-between;
+    }
+    .button {
+      display: inline-flex;
+      flex: none;
+      align-items: center;
+      gap: var(--space-2);
+    }
+    .editor {
+      padding: var(--space-5) var(--space-6);
+    }
+    .editor + .row,
+    .row + .editor,
+    .editor + .editor {
+      border-top: 1px solid var(--color-border);
     }
   `,
 })

@@ -144,7 +144,7 @@ export const SETTINGS_INDEX: Partial<Record<SettingsSection, IndexedSetting[]>> 
     { label: 'Mode', tab: 'Claude Code' },
     { label: 'Model', tab: 'Claude Code' },
     { label: 'More flags', tab: 'Claude Code' },
-    { label: 'Custom agents' },
+    { label: 'Custom agents', hint: 'Any other command line agent, run in a terminal' },
   ],
   tokenSavings: [
     { label: 'Resuming a conversation' },

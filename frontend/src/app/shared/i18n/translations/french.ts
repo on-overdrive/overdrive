@@ -2017,4 +2017,6 @@ export const FRENCH: Record<string, string> = {
   'The account of the projects which chose none': 'Le compte des projets qui n’en ont choisi aucun',
   'Default account ({name})': 'Compte par défaut ({name})',
   'Built-in agents': 'Agents intégrés',
+  'Give its command: each task runs it in its worktree, like the built-in agents.':
+    'Indiquez sa commande : chaque tâche la lance dans son worktree, comme les agents intégrés.',
 };

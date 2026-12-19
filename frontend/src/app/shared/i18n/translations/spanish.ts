@@ -1893,4 +1893,6 @@ export const SPANISH: Record<string, string> = {
     'La cuenta de los proyectos que no eligieron ninguna',
   'Default account ({name})': 'Cuenta predeterminada ({name})',
   'Built-in agents': 'Agentes integrados',
+  'Give its command: each task runs it in its worktree, like the built-in agents.':
+    'Indica su comando: cada tarea lo ejecuta en su worktree, como los agentes integrados.',
 };

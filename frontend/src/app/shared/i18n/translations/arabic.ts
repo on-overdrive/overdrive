@@ -1859,4 +1859,6 @@ export const ARABIC: Record<string, string> = {
   'The account of the projects which chose none': 'حساب المشاريع التي لم تختر أي حساب',
   'Default account ({name})': 'الحساب الافتراضي ({name})',
   'Built-in agents': 'الوكلاء المدمجون',
+  'Give its command: each task runs it in its worktree, like the built-in agents.':
+    'أدخل أمره: تشغّله كل مهمة في شجرة العمل الخاصة بها، مثل الوكلاء المدمجين.',
 };
