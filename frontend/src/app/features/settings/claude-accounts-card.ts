@@ -170,8 +170,11 @@ import { SelectMenu, type SelectMenuOption } from '@shared/select-menu';
       gap: var(--space-3);
       min-width: 0;
     }
+    /* Every name has the same width, whatever stands beside it; they only
+       shrink together when the window gets narrow. */
     .name-line .name {
-      flex: 1 1 auto;
+      flex: 0 1 240px;
+      width: 240px;
       min-width: 0;
     }
     .make-default {
