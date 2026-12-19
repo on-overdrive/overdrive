@@ -14,6 +14,7 @@ type launchedSandbox struct {
 	AllowUnsandboxedCommands *bool
 	ExcludedCommands         []string
 	Filesystem               struct{ AllowWrite []string }
+	Network                  struct{ AllowLocalBinding bool }
 	Credentials              struct{ Preset string }
 }
 
@@ -52,6 +53,9 @@ func TestASandboxedLaunchConfinesTheCommandsOfClaudeCode(t *testing.T) {
 	}
 	if !slices.Equal(sandbox.Filesystem.AllowWrite, []string{"/work/repository/.git", "/home/user/.npm"}) {
 		t.Fatalf("allowWrite = %q", sandbox.Filesystem.AllowWrite)
+	}
+	if !sandbox.Network.AllowLocalBinding {
+		t.Fatalf("sandbox = %s, want commands to listen on local ports", settings["sandbox"])
 	}
 	if sandbox.Credentials.Preset != "standard" {
 		t.Fatalf("credentials = %+v, want the standard preset", sandbox.Credentials)

@@ -18,6 +18,12 @@ type sandboxFilesystemSetting struct {
 	AllowWrite []string `json:"allowWrite,omitempty"`
 }
 
+type sandboxNetworkSetting struct {
+	// AllowLocalBinding lets commands listen on local ports, as development
+	// servers and many tests do. Only macOS needs it.
+	AllowLocalBinding bool `json:"allowLocalBinding"`
+}
+
 type sandboxCredentialsSetting struct {
 	Preset string `json:"preset"`
 }
@@ -33,11 +39,13 @@ type sandboxSetting struct {
 	AllowUnsandboxedCommands bool                      `json:"allowUnsandboxedCommands"`
 	ExcludedCommands         []string                  `json:"excludedCommands,omitempty"`
 	Filesystem               sandboxFilesystemSetting  `json:"filesystem"`
+	Network                  sandboxNetworkSetting     `json:"network"`
 	Credentials              sandboxCredentialsSetting `json:"credentials"`
 }
 
 // sandboxSettings confine the commands Claude Code runs to the working
 // directory, the temporary folders and the writable folders of the sandbox.
+// They may listen on local ports, to run and test what the agent works on.
 // The Overdrive command line stays usable.
 func sandboxSettings(sandbox agents.Sandbox) *sandboxSetting {
 	return &sandboxSetting{
@@ -45,6 +53,7 @@ func sandboxSettings(sandbox agents.Sandbox) *sandboxSetting {
 		FailIfUnavailable:        true,
 		AllowUnsandboxedCommands: false,
 		Filesystem:               sandboxFilesystemSetting{AllowWrite: sandbox.WritableFolders},
+		Network:                  sandboxNetworkSetting{AllowLocalBinding: true},
 		ExcludedCommands:         []string{commandLineCommand},
 		Credentials:              sandboxCredentialsSetting{Preset: credentialsPreset},
 	}
