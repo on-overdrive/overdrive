@@ -19,6 +19,11 @@ export interface AgentSession {
      * Work is what started the session; it resumes with the same model.
      */
     "work"?: AgentWork;
+
+    /**
+     * Sandbox tells whether the agent ran in a sandbox, kept when it resumes.
+     */
+    "sandbox": SandboxChoice;
 }
 
 /**

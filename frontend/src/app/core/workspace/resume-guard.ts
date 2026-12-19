@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import type { LimitShare, PlanShare } from '@backend/domain';
+import { SandboxChoice, type LimitShare, type PlanShare } from '@backend/domain';
 import {
   ResumePolicy,
   Service as TasksService,
@@ -26,10 +26,17 @@ export class ResumeGuard {
   private readonly toasts = inject(ToastStore);
   private readonly i18n = inject(I18nStore);
 
-  async decide(request: Omit<AgentStartRequest, 'resume' | 'startFresh'>): Promise<ResumeDecision> {
+  async decide(
+    request: Omit<AgentStartRequest, 'resume' | 'startFresh' | 'sandbox'>,
+  ): Promise<ResumeDecision> {
     let cost: ResumeCost;
     try {
-      cost = await TasksService.ResumeCost({ ...request, resume: true, startFresh: false });
+      cost = await TasksService.ResumeCost({
+        ...request,
+        resume: true,
+        startFresh: false,
+        sandbox: SandboxChoice.SandboxChoiceDefault,
+      });
     } catch {
       return 'resume';
     }

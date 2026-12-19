@@ -30,6 +30,12 @@ export interface AgentStartRequest {
      * Resume would continue, given a digest of it when the user wants one.
      */
     "startFresh": boolean;
+
+    /**
+     * Sandbox runs the agent in a sandbox or out of it; the default keeps a
+     * resumed session as it ran, and a new one as the options of its agent say.
+     */
+    "sandbox": domain$0.SandboxChoice;
 }
 
 /**

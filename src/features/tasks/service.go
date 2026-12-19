@@ -34,6 +34,12 @@ func (service *Service) StartAgent(request AgentStartRequest) error {
 	return service.orchestrator.StartAgent(request)
 }
 
+// RestartAgent stops the agent of a terminal and resumes its session, such
+// as in or out of a sandbox.
+func (service *Service) RestartAgent(request AgentStartRequest) error {
+	return service.orchestrator.RestartAgent(request)
+}
+
 // Transfer hands the work of a session over to another agent.
 func (service *Service) Transfer(request TransferRequest) error {
 	return service.orchestrator.Transfer(request)

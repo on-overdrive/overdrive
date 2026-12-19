@@ -87,6 +87,8 @@ const ICON_GLYPHS = {
   readAll: '\u{e53a}', // checks
   review: '\u{e238}', // file-magnifying-glass
   remoteControl: '\u{e1e0}', // device-mobile
+  lock: '\u{e2fa}', // lock
+  unlock: '\u{e306}', // lock-open
 } as const;
 
 /** Name of an available icon. */

@@ -132,7 +132,7 @@ func (launcher agentLauncher) launchRequest(providerIdentifier string, specifica
 		ExtraArguments:        launcher.options.LaunchArguments(providerIdentifier, specification.Work, agents.WorkOptions(specification.Choice)),
 		MCPServers:            launcher.mcpServersOf(specification),
 		AutoCompactPercentage: specification.AutoCompactPercentage,
-		Sandbox:               launcher.options.Sandbox(providerIdentifier, specification.WorkingDirectory, domain.SandboxChoiceDefault),
+		Sandbox:               launcher.options.Sandbox(providerIdentifier, specification.WorkingDirectory, specification.Sandbox),
 	}
 }
 
@@ -148,8 +148,9 @@ func (launcher agentLauncher) Launch(providerIdentifier string, specification ta
 	if err != nil {
 		return tasks.AgentCommand{}, err
 	}
-	launch, err := provider.Launch(launcher.launchRequest(providerIdentifier, specification))
-	return agentCommandOf(launch), err
+	request := launcher.launchRequest(providerIdentifier, specification)
+	launch, err := provider.Launch(request)
+	return agentCommandOf(launch, request.Sandbox != nil), err
 }
 
 func (launcher agentLauncher) Resume(providerIdentifier string, specification tasks.AgentSpecification, sessionIdentifier string) (tasks.AgentCommand, error) {
@@ -157,8 +158,9 @@ func (launcher agentLauncher) Resume(providerIdentifier string, specification ta
 	if err != nil {
 		return tasks.AgentCommand{}, err
 	}
-	launch, err := provider.Resume(launcher.launchRequest(providerIdentifier, specification), sessionIdentifier)
-	return agentCommandOf(launch), err
+	request := launcher.launchRequest(providerIdentifier, specification)
+	launch, err := provider.Resume(request, sessionIdentifier)
+	return agentCommandOf(launch, request.Sandbox != nil), err
 }
 
 func (launcher agentLauncher) DiscoverSession(ctx context.Context, providerIdentifier string, workingDirectory string, startedAfter time.Time) (string, error) {
@@ -215,7 +217,9 @@ func (launcher agentLauncher) RemoteSessionURL(providerIdentifier string, sessio
 	return ""
 }
 
-func agentCommandOf(launch agents.Launch) tasks.AgentCommand {
+// agentCommandOf turns a launch into a task command, telling whether it runs
+// in a sandbox.
+func agentCommandOf(launch agents.Launch, sandboxed bool) tasks.AgentCommand {
 	files := make([]tasks.GeneratedFile, len(launch.Files))
 	for index, file := range launch.Files {
 		files[index] = tasks.GeneratedFile(file)
@@ -225,6 +229,7 @@ func agentCommandOf(launch agents.Launch) tasks.AgentCommand {
 		SessionIdentifier: launch.SessionIdentifier,
 		Files:             files,
 		Environment:       launch.Environment,
+		Sandboxed:         sandboxed,
 	}
 }
 

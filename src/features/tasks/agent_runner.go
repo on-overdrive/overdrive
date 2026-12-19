@@ -47,6 +47,9 @@ type AgentStartRequest struct {
 	// Choice is the model chosen for the agent; a resumed session keeps its
 	// own. Only the backend sets it.
 	Choice domain.ModelChoice `json:"-"`
+	// Sandbox runs the agent in a sandbox or out of it; the default keeps a
+	// resumed session as it ran, and a new one as the options of its agent say.
+	Sandbox domain.SandboxChoice `json:"sandbox"`
 }
 
 // stoppedExitCode is the exit code of a process the user or the application
@@ -137,6 +140,7 @@ func (orchestrator *Orchestrator) StartAgent(request AgentStartRequest) error {
 		return err
 	}
 	work, choice := orchestrator.workOf(request, terminalID, providerIdentifier)
+	sandbox := orchestrator.sandboxOf(request, terminalID, providerIdentifier)
 	hookEnvironment := orchestrator.dependencies.Hooks.Environment(task.ID, terminalID)
 	savings := orchestrator.TokenSavings()
 	specification := AgentSpecification{
@@ -151,6 +155,7 @@ func (orchestrator *Orchestrator) StartAgent(request AgentStartRequest) error {
 		LeftOutOverdriveTools:  savings.LeftOutOverdriveTools,
 		Work:                   work,
 		Choice:                 choice,
+		Sandbox:                sandbox,
 	}
 
 	command, resumed, err := orchestrator.agentCommand(task, terminalID, providerIdentifier, specification, request)
@@ -207,6 +212,19 @@ func (orchestrator *Orchestrator) workOf(request AgentStartRequest, terminalID s
 		return domain.AgentWorkUser, domain.ModelChoice{}
 	}
 	return session.Work, session.Choice
+}
+
+// sandboxOf is whether the agent runs in a sandbox: as asked, or else as the
+// session it resumes ran.
+func (orchestrator *Orchestrator) sandboxOf(request AgentStartRequest, terminalID string, providerIdentifier string) domain.SandboxChoice {
+	if request.Sandbox != domain.SandboxChoiceDefault || !request.Resume {
+		return request.Sandbox
+	}
+	session, err := orchestrator.sessionToResume(request.TaskID, terminalID, request.SessionID)
+	if err != nil || session.ProviderIdentifier != providerIdentifier {
+		return domain.SandboxChoiceDefault
+	}
+	return session.Sandbox
 }
 
 // RunningConversation is an agent whose process runs, and the conversation it
@@ -279,7 +297,8 @@ func (orchestrator *Orchestrator) recordSession(taskID string, terminalID string
 	if resumed != nil && resumed.ProviderSessionIdentifier == command.SessionIdentifier {
 		session := *resumed
 		session.TerminalID, session.StartedAt, session.EndedAt, session.ExitCode = terminalID, now, nil, nil
-		return session, orchestrator.dependencies.Sessions.Reopen(session.ID, terminalID, now)
+		session.Sandbox = domain.SandboxChoiceOf(command.Sandboxed)
+		return session, orchestrator.dependencies.Sessions.Reopen(session.ID, terminalID, now, session.Sandbox)
 	}
 	session := domain.AgentSession{
 		ID:                        domain.NewIdentifier(),
@@ -290,6 +309,7 @@ func (orchestrator *Orchestrator) recordSession(taskID string, terminalID string
 		StartedAt:                 now,
 		Work:                      specification.Work,
 		Choice:                    specification.Choice,
+		Sandbox:                   domain.SandboxChoiceOf(command.Sandboxed),
 	}
 	return session, orchestrator.dependencies.Sessions.Start(session)
 }

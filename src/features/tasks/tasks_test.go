@@ -97,11 +97,12 @@ func (fake *fakeContexts) ContextDirectory() string { return ".overdrive" }
 
 type fakeAgents struct{}
 
-func (fakeAgents) Launch(string, AgentSpecification) (AgentCommand, error) {
-	return AgentCommand{Arguments: []string{"agent"}, SessionIdentifier: "session-1"}, nil
+// The options of the fake agents leave the sandbox off.
+func (fakeAgents) Launch(_ string, specification AgentSpecification) (AgentCommand, error) {
+	return AgentCommand{Arguments: []string{"agent"}, SessionIdentifier: "session-1", Sandboxed: specification.Sandbox == domain.SandboxChoiceOn}, nil
 }
-func (fakeAgents) Resume(_ string, _ AgentSpecification, identifier string) (AgentCommand, error) {
-	return AgentCommand{Arguments: []string{"agent", "--resume", identifier}, SessionIdentifier: identifier}, nil
+func (fakeAgents) Resume(_ string, specification AgentSpecification, identifier string) (AgentCommand, error) {
+	return AgentCommand{Arguments: []string{"agent", "--resume", identifier}, SessionIdentifier: identifier, Sandboxed: specification.Sandbox == domain.SandboxChoiceOn}, nil
 }
 func (fakeAgents) DiscoverSession(context.Context, string, string, time.Time) (string, error) {
 	return "", nil
@@ -176,9 +177,10 @@ func (fake *fakeSessions) End(sessionID string, endedAt time.Time, exitCode int)
 		session.EndedAt, session.ExitCode = &endedAt, &exitCode
 	})
 }
-func (fake *fakeSessions) Reopen(sessionID string, terminalID string, startedAt time.Time) error {
+func (fake *fakeSessions) Reopen(sessionID string, terminalID string, startedAt time.Time, sandbox domain.SandboxChoice) error {
 	return fake.update(sessionID, func(session *domain.AgentSession) {
 		session.TerminalID, session.StartedAt, session.EndedAt, session.ExitCode = terminalID, startedAt, nil, nil
+		session.Sandbox = sandbox
 	})
 }
 func (fake *fakeSessions) Interrupt(sessionID string, endedAt time.Time) error {

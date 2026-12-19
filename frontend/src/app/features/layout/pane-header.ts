@@ -1,6 +1,7 @@
 import { Component, input, output } from '@angular/core';
 import { TerminalRole, type Task } from '@backend/domain';
 import { TeamLink } from '@features/tasks/team-link';
+import { AgentSandboxButton } from './agent-sandbox-button';
 import { AgentIcon } from '@shared/agent-icon';
 import { Icon } from '@shared/icon';
 import { IconButton } from '@shared/icon-button';
@@ -18,7 +19,15 @@ const ROLE_LABELS: Record<string, string> = {
 /** The thin bar above a terminal pane: its role, running the project and split actions. */
 @Component({
   selector: 'app-pane-header',
-  imports: [AgentIcon, Icon, IconButton, PromptCacheBadge, TeamLink, TranslatePipe],
+  imports: [
+    AgentIcon,
+    AgentSandboxButton,
+    Icon,
+    IconButton,
+    PromptCacheBadge,
+    TeamLink,
+    TranslatePipe,
+  ],
   template: `
     @if (role() === 'agent') {
       <app-agent-icon [provider]="provider()" [size]="14" />
@@ -86,6 +95,13 @@ const ROLE_LABELS: Record<string, string> = {
         label="Transfer to another agent"
         [size]="14"
         (pressed)="transferred.emit()"
+      />
+    }
+    @if (role() === 'agent' && task(); as task) {
+      <app-agent-sandbox-button
+        [taskId]="task.id"
+        [terminalId]="terminalId()"
+        [provider]="provider()"
       />
     }
     <app-icon-button

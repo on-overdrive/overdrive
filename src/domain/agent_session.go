@@ -17,6 +17,8 @@ type AgentSession struct {
 	Work AgentWork `json:"work,omitempty"`
 	// Choice is the model chosen for this session, kept when it resumes.
 	Choice ModelChoice `json:"-"`
+	// Sandbox tells whether the agent ran in a sandbox, kept when it resumes.
+	Sandbox SandboxChoice `json:"sandbox"`
 }
 
 // Resumable reports whether the agent can resume this session.

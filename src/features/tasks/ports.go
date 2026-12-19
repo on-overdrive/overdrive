@@ -185,6 +185,9 @@ type AgentSpecification struct {
 	Work domain.AgentWork
 	// Choice is the model chosen for this agent, over the one of its work.
 	Choice domain.ModelChoice
+	// Sandbox is whether this agent runs in a sandbox, over the options of
+	// its agent.
+	Sandbox domain.SandboxChoice
 }
 
 // GeneratedFile is a file a provider needs before the agent starts.
@@ -200,6 +203,8 @@ type AgentCommand struct {
 	Files             []GeneratedFile
 	// Environment is added to the environment of the agent.
 	Environment map[string]string
+	// Sandboxed tells that the agent runs in a sandbox.
+	Sandboxed bool
 }
 
 // AgentLauncher builds agent commands through the provider registry.
@@ -240,8 +245,9 @@ type TerminalRunner interface {
 // SessionStore records agent sessions; the sessions repository implements it.
 type SessionStore interface {
 	Start(session domain.AgentSession) error
-	// Reopen runs a resumed session again, from startedAt, in a terminal.
-	Reopen(sessionID string, terminalID string, startedAt time.Time) error
+	// Reopen runs a resumed session again, from startedAt, in a terminal, in
+	// or out of a sandbox.
+	Reopen(sessionID string, terminalID string, startedAt time.Time, sandbox domain.SandboxChoice) error
 	SetProviderSessionIdentifier(sessionID string, identifier string) error
 	End(sessionID string, endedAt time.Time, exitCode int) error
 	Interrupt(sessionID string, endedAt time.Time) error
