@@ -25,13 +25,17 @@ import { SelectMenu, type SelectMenuOption } from '@shared/select-menu';
         @for (account of store.accounts(); track account.identifier) {
           <div class="row">
             <span class="row-text">
-              <span class="name-line">
-                <input
-                  class="input name"
-                  [attr.aria-label]="'Name of the account' | t"
-                  [value]="account.name"
-                  (change)="rename(account, $any($event.target))"
-                />
+              <input
+                class="input name"
+                [attr.aria-label]="'Name of the account' | t"
+                [value]="account.name"
+                (change)="rename(account, $any($event.target))"
+              />
+              <span class="status-line">
+                <span class="row-hint" [title]="account.directory">{{
+                  statusOf(account)
+                    | t: { email: store.statuses()[account.identifier]?.email ?? '' }
+                }}</span>
                 @if (store.configured()) {
                   @if (account.default) {
                     <span
@@ -42,7 +46,7 @@ import { SelectMenu, type SelectMenuOption } from '@shared/select-menu';
                   } @else {
                     <button
                       type="button"
-                      class="button small ghost make-default"
+                      class="make-default"
                       [title]="'The account of the projects which chose none' | t"
                       (click)="makeDefault(account)"
                     >
@@ -51,9 +55,6 @@ import { SelectMenu, type SelectMenuOption } from '@shared/select-menu';
                   }
                 }
               </span>
-              <span class="row-hint" [title]="account.directory">{{
-                statusOf(account) | t: { email: store.statuses()[account.identifier]?.email ?? '' }
-              }}</span>
             </span>
             <div class="actions">
               @if (browserOptions().length > 1) {
@@ -143,6 +144,7 @@ import { SelectMenu, type SelectMenuOption } from '@shared/select-menu';
       flex-direction: column;
     }
     .name {
+      width: 100%;
       max-width: 240px;
       font-weight: 600;
     }
@@ -164,22 +166,24 @@ import { SelectMenu, type SelectMenuOption } from '@shared/select-menu';
     .sign-in {
       min-width: 7.5rem;
     }
-    .name-line {
+    /* The status of an account, with its default marker after it: beside
+       the name, the marker would make the names of different widths. */
+    .status-line {
       display: flex;
-      align-items: center;
-      gap: var(--space-3);
-      min-width: 0;
-    }
-    /* Every name has the same width, whatever stands beside it; they only
-       shrink together when the window gets narrow. */
-    .name-line .name {
-      flex: 0 1 240px;
-      width: 240px;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--space-1) var(--space-3);
       min-width: 0;
     }
     .make-default {
-      flex: none;
+      padding: 0;
+      border: 0;
+      background: none;
       color: var(--color-text-subtle);
+      font: inherit;
+      font-size: var(--text-sm);
+      text-decoration: underline;
+      cursor: pointer;
     }
     .make-default:hover {
       color: var(--color-accent);
