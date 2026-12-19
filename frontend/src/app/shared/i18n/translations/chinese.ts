@@ -805,6 +805,22 @@ export const CHINESE: Record<string, string> = {
   '{count} SSH tunnels': '{count} 个 SSH 隧道',
   'Paste an ssh command, such as ssh -p 2222 deploy@api.example.com, to fill the fields':
     '粘贴一条 ssh 命令（如 ssh -p 2222 deploy@api.example.com）即可填写这些字段',
+  'Suggest from my shell history': '从我的 shell 历史记录中推荐',
+  'No other host in your shell history': '你的 shell 历史记录中没有其他主机',
+  'Every conversation of the bot': '该机器人的所有对话',
+  'Sign in with': '登录方式',
+  Password: '密码',
+  Key: '密钥',
+  'Password, asked each time': '密码，每次询问',
+  'Saved password': '已保存的密码',
+  'Only to test the connection, never saved': '仅用于测试连接，绝不保存',
+  'Saved: type to replace it': '已保存：输入即可替换',
+  'Password of the user on the host': '主机上该用户的密码',
+  'Dangerous: a program running under your account, agents included, could read a saved password and use the host without asking you. Prefer a key, or be asked each time.':
+    '危险：以你的账户运行的程序（包括代理）可能读取已保存的密码，并在不询问你的情况下使用该主机。建议使用密钥，或每次询问。',
+  'You type the password each time an agent uses the host, even when allowed':
+    '每次代理使用该主机时你都需要输入密码，即使已获允许',
+  'Password of {connection}, not saved': '{connection} 的密码，不会保存',
   'Open a terminal connected to the host': '打开连接到该主机的终端',
   Connect: '连接',
   'Filled from the ssh command': '已根据 ssh 命令填写',

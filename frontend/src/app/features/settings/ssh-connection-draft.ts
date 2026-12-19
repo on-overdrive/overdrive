@@ -1,3 +1,4 @@
+import { Authentication } from '@backend/features/sshconnections';
 import type { ConnectionDraft } from '@core/integrations/ssh-connections-store';
 
 /** The fields of a connection the editor changes. */
@@ -8,6 +9,7 @@ const DRAFT_FIELDS: (keyof ConnectionDraft)[] = [
   'user',
   'port',
   'identityFile',
+  'authentication',
   'description',
 ];
 
@@ -19,6 +21,7 @@ export const EMPTY_DRAFT: ConnectionDraft = {
   user: '',
   port: 0,
   identityFile: '',
+  authentication: Authentication.AuthenticationKey,
   description: '',
 };
 

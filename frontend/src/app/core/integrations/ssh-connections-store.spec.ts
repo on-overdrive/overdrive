@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { Authentication } from '@backend/features/sshconnections';
 import { connectionToSave } from './ssh-connections-store';
 
 describe('connectionToSave', () => {
@@ -10,6 +11,7 @@ describe('connectionToSave', () => {
       user: 'pi',
       port: 22,
       identityFile: '',
+      authentication: Authentication.AuthenticationKey,
       description: 'Raspberry',
     });
     // Go decodes RFC 3339 times only: an empty text failed every save.

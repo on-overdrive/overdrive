@@ -20,7 +20,7 @@ func NewRepository(connection *sql.DB) *Repository {
 	return &Repository{database: connection}
 }
 
-const connectionColumns = `id, name, host, user_name, port, identity_file, description, created_at`
+const connectionColumns = `id, name, host, user_name, port, identity_file, authentication, description, created_at`
 
 // List returns every connection, ordered by name.
 func (repository *Repository) List() ([]Connection, error) {
@@ -62,12 +62,12 @@ func (repository *Repository) findWhere(condition string, value string) (Connect
 // Save inserts or updates the connection.
 func (repository *Repository) Save(connection Connection) error {
 	_, err := repository.database.Exec(`INSERT INTO ssh_connections (`+connectionColumns+`)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
 		ON CONFLICT (id) DO UPDATE SET name = excluded.name, host = excluded.host,
 			user_name = excluded.user_name, port = excluded.port,
-			identity_file = excluded.identity_file, description = excluded.description`,
+			identity_file = excluded.identity_file, authentication = excluded.authentication, description = excluded.description`,
 		connection.ID, connection.Name, connection.Host, connection.User, connection.Port,
-		connection.IdentityFile, connection.Description, database.FormatTime(connection.CreatedAt))
+		connection.IdentityFile, string(connection.Authentication), connection.Description, database.FormatTime(connection.CreatedAt))
 	if err != nil {
 		if strings.Contains(err.Error(), "UNIQUE") {
 			return failures.New(failures.KindConflict, "another SSH connection is named "+connection.Name)
@@ -144,7 +144,7 @@ func scanConnection(row scanner) (Connection, error) {
 	var connection Connection
 	var createdAt string
 	err := row.Scan(&connection.ID, &connection.Name, &connection.Host, &connection.User, &connection.Port,
-		&connection.IdentityFile, &connection.Description, &createdAt)
+		&connection.IdentityFile, &connection.Authentication, &connection.Description, &createdAt)
 	if err != nil {
 		return Connection{}, err
 	}

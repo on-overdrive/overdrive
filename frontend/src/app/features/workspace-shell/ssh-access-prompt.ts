@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { Action, Decision } from '@backend/features/sshconnections';
 import { SSHConnectionsStore } from '@core/integrations/ssh-connections-store';
 import { ToastStore } from '@core/notifications/toast-store';
@@ -44,6 +44,20 @@ const ACTION_QUESTIONS: Record<Action, string> = {
         @if (request.reason) {
           <p class="reason">“{{ request.reason }}”</p>
         }
+        @if (request.needsPassword) {
+          <input
+            class="text-input"
+            type="password"
+            autocomplete="off"
+            [placeholder]="
+              'Password of {connection}, not saved' | t: { connection: request.connectionName }
+            "
+            [attr.aria-label]="'Password' | t"
+            [value]="password()"
+            (input)="password.set($any($event.target).value)"
+            (keydown.enter)="answerable() && decide(once)"
+          />
+        }
         <div class="answers">
           <button
             type="button"
@@ -54,19 +68,31 @@ const ACTION_QUESTIONS: Record<Action, string> = {
             {{ 'Deny' | t }}
           </button>
           <span class="spacer"></span>
-          <button type="button" class="button small" [disabled]="busy()" (click)="decide(project)">
-            {{ 'Always for this project' | t }}
-          </button>
-          <button type="button" class="button small" [disabled]="busy()" (click)="decide(task)">
-            {{ 'For this task' | t }}
-          </button>
+          @if (!request.granted) {
+            <button
+              type="button"
+              class="button small"
+              [disabled]="!answerable()"
+              (click)="decide(project)"
+            >
+              {{ 'Always for this project' | t }}
+            </button>
+            <button
+              type="button"
+              class="button small"
+              [disabled]="!answerable()"
+              (click)="decide(task)"
+            >
+              {{ 'For this task' | t }}
+            </button>
+          }
           <button
             type="button"
             class="button small primary"
-            [disabled]="busy()"
+            [disabled]="!answerable()"
             (click)="decide(once)"
           >
-            {{ 'Allow once' | t }}
+            {{ (request.granted ? 'Connect' : 'Allow once') | t }}
           </button>
         </div>
       </section>
@@ -165,6 +191,14 @@ export class SSHAccessPrompt {
   protected readonly project = Decision.DecisionProject;
   protected readonly busy = signal(false);
   protected readonly request = computed(() => this.store.requests()[0]);
+  /** The password typed for the request on screen. */
+  protected readonly password = linkedSignal({
+    source: () => this.request()?.id,
+    computation: () => '',
+  });
+  protected readonly answerable = computed(
+    () => !this.busy() && (!this.request()?.needsPassword || this.password() !== ''),
+  );
   protected readonly count = computed(() => this.store.requests().length);
 
   protected async decide(decision: Decision): Promise<void> {
@@ -174,7 +208,7 @@ export class SSHAccessPrompt {
     }
     this.busy.set(true);
     try {
-      await this.store.decide(request.id, decision);
+      await this.store.decide(request.id, decision, decision === this.deny ? '' : this.password());
     } catch (error) {
       this.toasts.showFailure(error);
     } finally {

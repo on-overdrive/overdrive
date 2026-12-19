@@ -913,6 +913,23 @@ export const FRENCH: Record<string, string> = {
   '{count} SSH tunnels': '{count} tunnels SSH',
   'Paste an ssh command, such as ssh -p 2222 deploy@api.example.com, to fill the fields':
     'Collez une commande ssh, comme ssh -p 2222 deploy@api.example.com, pour remplir les champs',
+  'Suggest from my shell history': 'Suggérer depuis l’historique de mon shell',
+  'No other host in your shell history': 'Aucun autre hôte dans l’historique de votre shell',
+  'Every conversation of the bot': 'Toutes les conversations du bot',
+  'Sign in with': 'Se connecter avec',
+  Password: 'Mot de passe',
+  Key: 'Clé',
+  'Password, asked each time': 'Mot de passe, demandé à chaque fois',
+  'Saved password': 'Mot de passe enregistré',
+  'Only to test the connection, never saved':
+    'Seulement pour tester la connexion, jamais enregistré',
+  'Saved: type to replace it': 'Enregistré : saisissez-en un pour le remplacer',
+  'Password of the user on the host': 'Mot de passe de l’utilisateur sur l’hôte',
+  'Dangerous: a program running under your account, agents included, could read a saved password and use the host without asking you. Prefer a key, or be asked each time.':
+    'Dangereux : un programme lancé sous votre compte, agents compris, pourrait lire un mot de passe enregistré et utiliser l’hôte sans vous demander. Préférez une clé, ou la saisie à chaque fois.',
+  'You type the password each time an agent uses the host, even when allowed':
+    'Vous saisissez le mot de passe chaque fois qu’un agent utilise l’hôte, même s’il y est autorisé',
+  'Password of {connection}, not saved': 'Mot de passe de {connection}, non enregistré',
   'Open a terminal connected to the host': 'Ouvrir un terminal connecté à l’hôte',
   Connect: 'Se connecter',
   'Filled from the ssh command': 'Rempli depuis la commande ssh',

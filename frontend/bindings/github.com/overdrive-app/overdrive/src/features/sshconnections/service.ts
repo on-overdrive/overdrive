@@ -30,14 +30,14 @@ export function Connections(): $CancellablePromise<$models.Connection[] | null> 
 }
 
 /**
- * Decide answers the request of an agent.
+ * Decide answers the request of an agent, with the password when it needs one.
  */
-export function Decide(requestID: string, decision: $models.Decision): $CancellablePromise<void> {
-    return $Call.ByID(3852817399, requestID, decision);
+export function Decide(requestID: string, decision: $models.Decision, password: string): $CancellablePromise<void> {
+    return $Call.ByID(3852817399, requestID, decision, password);
 }
 
 /**
- * DeleteConnection removes the connection and its grants.
+ * DeleteConnection removes the connection, its grants and its password.
  */
 export function DeleteConnection(connectionID: string): $CancellablePromise<void> {
     return $Call.ByID(38192428, connectionID);
@@ -60,7 +60,7 @@ export function KeysDirectory(): $CancellablePromise<string> {
 
 /**
  * OpenSession connects the user to the host in a new terminal, where they
- * can type a password or a passphrase.
+ * can type a password or a passphrase. A saved password is typed for them.
  */
 export function OpenSession(connectionID: string, terminalID: string): $CancellablePromise<void> {
     return $Call.ByID(771490701, connectionID, terminalID);
@@ -82,26 +82,37 @@ export function RevokeGrant(grantID: string): $CancellablePromise<void> {
 
 /**
  * SaveConnection creates the connection, or updates it when it has an
- * identifier.
+ * identifier. The password is kept only when the connection saves it; empty
+ * keeps the one saved before for the same host.
  */
-export function SaveConnection(connection: $models.Connection): $CancellablePromise<$models.Connection> {
-    return $Call.ByID(806065998, connection);
+export function SaveConnection(connection: $models.Connection, password: string): $CancellablePromise<$models.Connection> {
+    return $Call.ByID(806065998, connection, password);
+}
+
+/**
+ * ShellHistoryCommands returns the ssh commands the user typed in their
+ * shells, the latest of each shell first. Nothing else of the histories
+ * leaves this function, and nothing is kept.
+ */
+export function ShellHistoryCommands(): $CancellablePromise<string[] | null> {
+    return $Call.ByID(3385931899);
 }
 
 /**
  * TestConnection connects to the host and runs nothing, to check the saved
- * settings and the keys.
+ * settings and the keys. The password is needed when the connection asks for
+ * it each time.
  */
-export function TestConnection(connectionID: string): $CancellablePromise<$models.CommandResult> {
-    return $Call.ByID(1181559931, connectionID);
+export function TestConnection(connectionID: string, password: string): $CancellablePromise<$models.CommandResult> {
+    return $Call.ByID(1181559931, connectionID, password);
 }
 
 /**
  * TestSettings checks settings not saved yet, as TestConnection checks saved
  * ones: the user tries them before saving. The name is not needed.
  */
-export function TestSettings(connection: $models.Connection): $CancellablePromise<$models.CommandResult> {
-    return $Call.ByID(1889731574, connection);
+export function TestSettings(connection: $models.Connection, password: string): $CancellablePromise<$models.CommandResult> {
+    return $Call.ByID(1889731574, connection, password);
 }
 
 /**

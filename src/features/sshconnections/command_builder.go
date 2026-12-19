@@ -8,16 +8,29 @@ import (
 // connectTimeoutSeconds keeps an unreachable host from holding an agent.
 const connectTimeoutSeconds = "10"
 
-// connectionOptions are the options of ssh and scp for a connection. Batch
-// mode makes ssh fail rather than ask for a password or a passphrase nobody
-// would type.
+// connectionOptions are the options of ssh and scp for a connection. With a
+// key, batch mode makes ssh fail rather than ask for a password or a
+// passphrase nobody would type.
 func connectionOptions(connection Connection) []string {
-	options := []string{"-o", "BatchMode=yes", "-o", "ConnectTimeout=" + connectTimeoutSeconds}
+	options := []string{"-o", "BatchMode=yes"}
+	if connection.usesPassword() {
+		options = []string{"-o", "BatchMode=no"}
+	}
+	return append(options, settingOptions(connection)...)
+}
+
+// settingOptions are the options of the settings the user saved.
+func settingOptions(connection Connection) []string {
+	options := []string{"-o", "ConnectTimeout=" + connectTimeoutSeconds}
 	if connection.User != "" {
 		options = append(options, "-o", "User="+connection.User)
 	}
 	if connection.Port > 0 {
 		options = append(options, "-o", "Port="+strconv.Itoa(connection.Port))
+	}
+	if connection.usesPassword() {
+		// Keys are left out: a host counts each one it refuses as an attempt.
+		return append(options, "-o", "PreferredAuthentications=password,keyboard-interactive", "-o", "NumberOfPasswordPrompts=1")
 	}
 	if connection.IdentityFile != "" {
 		options = append(options, "-i", connection.IdentityFile, "-o", "IdentitiesOnly=yes")
@@ -25,19 +38,16 @@ func connectionOptions(connection Connection) []string {
 	return options
 }
 
+// configurationArguments print the configuration ssh applies to the host.
+func configurationArguments(connection Connection) []string {
+	arguments := append([]string{"ssh", "-G"}, settingOptions(connection)...)
+	return append(arguments, "--", connection.Host)
+}
+
 // sessionArguments open an interactive session for the user, who may type a
 // password or a passphrase: no batch mode.
 func sessionArguments(connection Connection) []string {
-	arguments := []string{"ssh", "-o", "ConnectTimeout=" + connectTimeoutSeconds}
-	if connection.User != "" {
-		arguments = append(arguments, "-o", "User="+connection.User)
-	}
-	if connection.Port > 0 {
-		arguments = append(arguments, "-o", "Port="+strconv.Itoa(connection.Port))
-	}
-	if connection.IdentityFile != "" {
-		arguments = append(arguments, "-i", connection.IdentityFile, "-o", "IdentitiesOnly=yes")
-	}
+	arguments := append([]string{"ssh"}, settingOptions(connection)...)
 	return append(arguments, "--", connection.Host)
 }
 
@@ -59,7 +69,11 @@ func downloadArguments(connection Connection, remotePath string, localPath strin
 }
 
 func copyArguments(connection Connection, source string, target string) []string {
-	arguments := append([]string{"scp", "-B", "-r"}, connectionOptions(connection)...)
+	arguments := []string{"scp", "-r"}
+	if !connection.usesPassword() {
+		arguments = []string{"scp", "-B", "-r"}
+	}
+	arguments = append(arguments, connectionOptions(connection)...)
 	return append(arguments, "--", source, target)
 }
 

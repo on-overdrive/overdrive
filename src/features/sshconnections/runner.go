@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"os"
 	"os/exec"
 	"time"
 
@@ -29,13 +30,15 @@ func boundedTimeout(requested time.Duration, fallback time.Duration) time.Durati
 	return min(requested, maximumTimeout)
 }
 
-// execute runs ssh or scp without input and returns what it printed and how
+// execute runs ssh or scp without input, with variables added to the
+// environment, and returns what it printed and how
 // it ended. A command that ran and failed is a result, not an error.
-func execute(ctx context.Context, arguments []string, timeout time.Duration) (CommandResult, error) {
+func execute(ctx context.Context, arguments []string, environment map[string]string, timeout time.Duration) (CommandResult, error) {
 	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 	command := exec.CommandContext(ctx, arguments[0], arguments[1:]...)
 	process.HideConsoleWindow(command)
+	command.Env = extendedEnvironment(environment)
 	output := &boundedBuffer{limit: maximumStreamSize}
 	errorOutput := &boundedBuffer{limit: maximumStreamSize}
 	command.Stdout = output
@@ -63,6 +66,15 @@ func execute(ctx context.Context, arguments []string, timeout time.Duration) (Co
 	default:
 		return CommandResult{}, failures.Wrap(failures.KindExecutableMissing, "could not run "+arguments[0], err)
 	}
+}
+
+// extendedEnvironment adds variables to those of the application.
+func extendedEnvironment(added map[string]string) []string {
+	environment := os.Environ()
+	for name, value := range added {
+		environment = append(environment, name+"="+value)
+	}
+	return environment
 }
 
 // boundedBuffer keeps the first bytes written to it, up to its limit.

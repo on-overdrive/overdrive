@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log/slog"
 	"os"
+	"path/filepath"
 	"sync"
 	"sync/atomic"
 	"unsafe"
@@ -293,6 +294,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		Issues:   pluginIssues{jira: jiraService},
 	})
 
+	sshPasswords := sshconnections.NewPasswords(secretStore, hookExecutable(), filepath.Join(paths.Root, "ssh-passwords"))
 	sshGatekeeper := sshconnections.NewGatekeeper(sshRepository, bus)
 	sshTunnels := sshconnections.NewTunnels(bus)
 	bus.Subscribe(domain.EventTaskRemoved, func(event eventbus.Event) {
@@ -351,7 +353,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		agentRegistry:    agentRegistry,
 		profiles:         profileRepository,
 		changeWatcher:    changeWatcher,
-		sshBroker:        sshconnections.NewBroker(sshRepository, sshGatekeeper, sshTunnels, sshTasks{repository: taskRepository}),
+		sshBroker:        sshconnections.NewBroker(sshRepository, sshGatekeeper, sshTunnels, sshTasks{repository: taskRepository}, sshPasswords),
 		sshTunnels:       sshTunnels,
 		webSessions:      webSessions,
 
@@ -406,7 +408,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		Schedules: schedulesService,
 		SSH: sshconnections.NewService(sshRepository, sshGatekeeper, sshTunnels,
 			sshTasks{repository: taskRepository}, sshProjects{repository: projectRepository},
-			sshTerminals{manager: terminalManager}),
+			sshTerminals{manager: terminalManager}, sshPasswords),
 		Reviews:   reviews.NewService(settingsRepository, secrets.NewStore(paths.Root), projectIdentifiers{repository: projectRepository}, bus),
 		StayAwake: stayawake.NewService(systemPower{}, workingAgents{orchestrator: orchestrator}, settingsRepository, bus),
 	}

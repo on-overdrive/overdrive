@@ -1,5 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 import {
+  Authentication,
   Service as SSHService,
   type AccessRequest,
   type Connection,
@@ -20,7 +21,7 @@ const UNSET_TIME = '0001-01-01T00:00:00Z';
 /** A connection as the editor fills it, before it is saved. */
 export type ConnectionDraft = Pick<
   Connection,
-  'id' | 'name' | 'host' | 'user' | 'port' | 'identityFile' | 'description'
+  'id' | 'name' | 'host' | 'user' | 'port' | 'identityFile' | 'authentication' | 'description'
 >;
 
 /** The last test of a saved connection, since launch. */
@@ -59,8 +60,8 @@ export class SSHConnectionsStore {
     ]);
   }
 
-  async save(draft: ConnectionDraft): Promise<Connection> {
-    const saved = await SSHService.SaveConnection(connectionToSave(draft));
+  async save(draft: ConnectionDraft, password = ''): Promise<Connection> {
+    const saved = await SSHService.SaveConnection(connectionToSave(draft), password);
     await this.refreshConnections();
     return saved;
   }
@@ -71,10 +72,10 @@ export class SSHConnectionsStore {
   }
 
   /** Connects to the host; rejects with what ssh said when it fails. */
-  async test(connectionId: string): Promise<void> {
+  async test(connectionId: string, password = ''): Promise<void> {
     this.note(connectionId, { state: 'checking', message: '' });
     try {
-      await SSHService.TestConnection(connectionId);
+      await SSHService.TestConnection(connectionId, password);
       this.note(connectionId, { state: 'passed', message: '' });
     } catch (error) {
       this.note(connectionId, { state: 'failed', message: readFailure(error).message });
@@ -83,14 +84,19 @@ export class SSHConnectionsStore {
   }
 
   /** Tries settings not saved yet; rejects with what to do when it fails. */
-  async testSettings(draft: ConnectionDraft): Promise<void> {
-    await SSHService.TestSettings(connectionToSave(draft));
+  async testSettings(draft: ConnectionDraft, password = ''): Promise<void> {
+    await SSHService.TestSettings(connectionToSave(draft), password);
   }
 
-  /** Tests every saved connection at once; each test notes its own result. */
+  /**
+   * Tests every saved connection at once; each test notes its own result.
+   * Those whose password the user types each time are left out.
+   */
   async testAll(): Promise<void> {
     await Promise.all(
-      this.connections().map((connection) => this.test(connection.id).catch(() => undefined)),
+      this.connections()
+        .filter((connection) => connection.authentication !== Authentication.AuthenticationAsk)
+        .map((connection) => this.test(connection.id).catch(() => undefined)),
     );
   }
 
@@ -108,10 +114,16 @@ export class SSHConnectionsStore {
     return inDesktopHost() ? SSHService.KeysDirectory() : Promise.resolve('');
   }
 
-  async decide(requestId: string, decision: Decision): Promise<void> {
+  /** The ssh commands of the shell history, the latest first. */
+  async shellHistoryCommands(): Promise<string[]> {
+    return inDesktopHost() ? ((await SSHService.ShellHistoryCommands()) ?? []) : [];
+  }
+
+  /** Answers a request, with the password when it needs one. */
+  async decide(requestId: string, decision: Decision, password = ''): Promise<void> {
     // The request leaves the list at once; the event confirms it.
     this.requests.update((requests) => requests.filter((request) => request.id !== requestId));
-    await SSHService.Decide(requestId, decision);
+    await SSHService.Decide(requestId, decision, password);
     await this.refreshGrants();
   }
 

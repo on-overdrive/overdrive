@@ -817,6 +817,22 @@ export const ARABIC: Record<string, string> = {
   '{count} SSH tunnels': '{count} أنفاق SSH',
   'Paste an ssh command, such as ssh -p 2222 deploy@api.example.com, to fill the fields':
     'الصق أمر ssh، مثل ssh -p 2222 deploy@api.example.com، لملء الحقول',
+  'Suggest from my shell history': 'اقتراح من سجل الصدفة لدي',
+  'No other host in your shell history': 'لا توجد مضيفات أخرى في سجل الصدفة لديك',
+  'Every conversation of the bot': 'كل محادثات الروبوت',
+  'Sign in with': 'تسجيل الدخول باستخدام',
+  Password: 'كلمة المرور',
+  Key: 'مفتاح',
+  'Password, asked each time': 'كلمة مرور، تُطلب في كل مرة',
+  'Saved password': 'كلمة مرور محفوظة',
+  'Only to test the connection, never saved': 'لاختبار الاتصال فقط، ولا تُحفظ أبدًا',
+  'Saved: type to replace it': 'محفوظة: اكتب لاستبدالها',
+  'Password of the user on the host': 'كلمة مرور المستخدم على المضيف',
+  'Dangerous: a program running under your account, agents included, could read a saved password and use the host without asking you. Prefer a key, or be asked each time.':
+    'خطير: قد يقرأ برنامج يعمل بحسابك، بما في ذلك الوكلاء، كلمة مرور محفوظة ويستخدم المضيف دون سؤالك. يُفضَّل استخدام مفتاح أو طلبها في كل مرة.',
+  'You type the password each time an agent uses the host, even when allowed':
+    'تكتب كلمة المرور في كل مرة يستخدم فيها وكيل المضيف، حتى لو كان مسموحًا له',
+  'Password of {connection}, not saved': 'كلمة مرور {connection}، لا تُحفظ',
   'Open a terminal connected to the host': 'فتح طرفية متصلة بالمضيف',
   Connect: 'اتصال',
   'Filled from the ssh command': 'تم الملء من أمر ssh',

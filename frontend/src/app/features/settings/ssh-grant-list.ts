@@ -1,6 +1,9 @@
 import { Component, computed, inject, input } from '@angular/core';
+import type { Bot } from '@backend/features/bots';
+import type { Grant } from '@backend/features/sshconnections';
 import { SSHConnectionsStore } from '@core/integrations/ssh-connections-store';
 import { ToastStore } from '@core/notifications/toast-store';
+import { BotsStore } from '@core/workspace/bots-store';
 import { IconButton } from '@shared/icon-button';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
@@ -14,9 +17,14 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
       @for (grant of grants(); track grant.id) {
         <div class="row">
           <span class="row-text">
-            <span class="row-label">{{ grant.subject }}</span>
+            <span class="row-label">{{ grant.bot?.name ?? grant.subject }}</span>
             <span class="row-hint">{{
-              (grant.taskId ? 'Task' : 'Every task of the project') | t
+              (grant.bot
+                ? 'Every conversation of the bot'
+                : grant.taskId
+                  ? 'Task'
+                  : 'Every task of the project'
+              ) | t
             }}</span>
           </span>
           <app-icon-button
@@ -35,8 +43,6 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
   styles: `
     :host {
       display: block;
-    }
-    h4 {
       margin-top: var(--space-6);
     }
     p {
@@ -47,10 +53,23 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
 export class SSHGrantList {
   readonly connectionId = input.required<string>();
   private readonly store = inject(SSHConnectionsStore);
+  private readonly bots = inject(BotsStore);
   private readonly toasts = inject(ToastStore);
   protected readonly grants = computed(() =>
-    this.store.grants().filter((grant) => grant.connectionId === this.connectionId()),
+    this.store
+      .grants()
+      .filter((grant) => grant.connectionId === this.connectionId())
+      .map((grant) => ({ ...grant, bot: this.botOf(grant) })),
   );
+
+  /** The bot a grant is for: it works in a hidden project named after its identifier. */
+  private botOf(grant: Grant): Bot | undefined {
+    return this.bots
+      .bots()
+      .find((bot) =>
+        grant.taskId ? bot.taskId === grant.taskId : bot.projectId === grant.projectId,
+      );
+  }
 
   protected async revoke(grantId: string): Promise<void> {
     try {

@@ -167,7 +167,7 @@ type sshTerminals struct {
 	manager *terminals.Manager
 }
 
-func (adapter sshTerminals) StartSession(terminalID string, title string, command []string) error {
+func (adapter sshTerminals) StartSession(terminalID string, title string, command []string, environment map[string]string) error {
 	home, _ := os.UserHomeDir()
 	_, err := adapter.manager.Start(terminals.StartOptions{
 		TerminalID:       terminalID,
@@ -175,6 +175,7 @@ func (adapter sshTerminals) StartSession(terminalID string, title string, comman
 		Title:            title,
 		Command:          command,
 		WorkingDirectory: home,
+		Environment:      environment,
 	})
 	return err
 }

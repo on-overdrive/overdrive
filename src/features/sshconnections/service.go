@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 
@@ -30,21 +31,39 @@ type Service struct {
 	tasks       Tasks
 	projects    Projects
 	terminals   Terminals
+	passwords   *Passwords
 }
 
 // NewService returns the service of the SSH connections.
-func NewService(connections *Repository, gatekeeper *Gatekeeper, tunnels *Tunnels, tasks Tasks, projects Projects, terminals Terminals) *Service {
-	return &Service{connections: connections, gatekeeper: gatekeeper, tunnels: tunnels, tasks: tasks, projects: projects, terminals: terminals}
+func NewService(connections *Repository, gatekeeper *Gatekeeper, tunnels *Tunnels, tasks Tasks, projects Projects, terminals Terminals, passwords *Passwords) *Service {
+	return &Service{connections: connections, gatekeeper: gatekeeper, tunnels: tunnels, tasks: tasks, projects: projects, terminals: terminals, passwords: passwords}
 }
 
 // OpenSession connects the user to the host in a new terminal, where they
-// can type a password or a passphrase.
+// can type a password or a passphrase. A saved password is typed for them.
 func (service *Service) OpenSession(connectionID string, terminalID string) error {
 	connection, err := service.connections.Find(connectionID)
 	if err != nil {
 		return err
 	}
-	return service.terminals.StartSession(terminalID, connection.Name, sessionArguments(connection))
+	if connection.Authentication != AuthenticationSaved {
+		return service.terminals.StartSession(terminalID, connection.Name, sessionArguments(connection), nil)
+	}
+	password, err := service.passwords.saved(connection)
+	if err != nil {
+		return err
+	}
+	environment, release, err := service.passwords.handOver(context.Background(), connection, password)
+	if err != nil {
+		return err
+	}
+	environment[terminalVariable] = "1"
+	if err := service.terminals.StartSession(terminalID, connection.Name, sessionArguments(connection), environment); err != nil {
+		release()
+		return err
+	}
+	time.AfterFunc(sessionPasswordLifetime, release)
+	return nil
 }
 
 // Connections returns every connection.
@@ -53,10 +72,14 @@ func (service *Service) Connections() ([]Connection, error) {
 }
 
 // SaveConnection creates the connection, or updates it when it has an
-// identifier.
-func (service *Service) SaveConnection(connection Connection) (Connection, error) {
+// identifier. The password is kept only when the connection saves it; empty
+// keeps the one saved before for the same host.
+func (service *Service) SaveConnection(connection Connection, password string) (Connection, error) {
 	connection = normalized(connection)
 	if err := validate(connection); err != nil {
+		return Connection{}, err
+	}
+	if err := service.checkPassword(connection, password); err != nil {
 		return Connection{}, err
 	}
 	if connection.ID == "" {
@@ -72,27 +95,76 @@ func (service *Service) SaveConnection(connection Connection) (Connection, error
 	if err := service.connections.Save(connection); err != nil {
 		return Connection{}, err
 	}
-	return connection, nil
+	return connection, service.keepPassword(connection, password)
 }
 
-// DeleteConnection removes the connection and its grants.
+// checkPassword refuses to save a connection whose password is missing.
+func (service *Service) checkPassword(connection Connection, password string) error {
+	if connection.Authentication != AuthenticationSaved {
+		return nil
+	}
+	if password != "" {
+		return validatePassword(password)
+	}
+	_, err := service.passwordFor(connection, "")
+	return err
+}
+
+func (service *Service) keepPassword(connection Connection, password string) error {
+	if connection.Authentication != AuthenticationSaved {
+		return service.passwords.forget(connection.ID)
+	}
+	if password == "" {
+		return nil
+	}
+	return service.passwords.save(connection.ID, password)
+}
+
+// passwordFor returns the password typed or, without one, the one saved. The
+// saved one goes only to the host it was saved for.
+func (service *Service) passwordFor(connection Connection, typed string) (string, error) {
+	if !connection.usesPassword() {
+		return "", nil
+	}
+	if typed != "" {
+		return typed, validatePassword(typed)
+	}
+	missing := failures.New(failures.KindInvalidInput, "type the password")
+	if connection.Authentication != AuthenticationSaved || connection.ID == "" {
+		return "", missing
+	}
+	existing, err := service.connections.Find(connection.ID)
+	if err != nil {
+		return "", err
+	}
+	if existing.Authentication != AuthenticationSaved || existing.Host != connection.Host {
+		return "", missing
+	}
+	return service.passwords.saved(existing)
+}
+
+// DeleteConnection removes the connection, its grants and its password.
 func (service *Service) DeleteConnection(connectionID string) error {
-	return service.connections.Delete(connectionID)
+	if err := service.connections.Delete(connectionID); err != nil {
+		return err
+	}
+	return service.passwords.forget(connectionID)
 }
 
 // TestConnection connects to the host and runs nothing, to check the saved
-// settings and the keys.
-func (service *Service) TestConnection(connectionID string) (CommandResult, error) {
+// settings and the keys. The password is needed when the connection asks for
+// it each time.
+func (service *Service) TestConnection(connectionID string, password string) (CommandResult, error) {
 	connection, err := service.connections.Find(connectionID)
 	if err != nil {
 		return CommandResult{}, err
 	}
-	return testConnection(connection)
+	return service.testConnection(connection, password)
 }
 
 // TestSettings checks settings not saved yet, as TestConnection checks saved
 // ones: the user tries them before saving. The name is not needed.
-func (service *Service) TestSettings(connection Connection) (CommandResult, error) {
+func (service *Service) TestSettings(connection Connection, password string) (CommandResult, error) {
 	connection = normalized(connection)
 	if connection.Name == "" {
 		connection.Name = "draft"
@@ -100,16 +172,28 @@ func (service *Service) TestSettings(connection Connection) (CommandResult, erro
 	if err := validate(connection); err != nil {
 		return CommandResult{}, err
 	}
-	return testConnection(connection)
+	return service.testConnection(connection, password)
 }
 
-func testConnection(connection Connection) (CommandResult, error) {
-	result, err := execute(context.Background(), runArguments(connection, "true"), testTimeout)
+func (service *Service) testConnection(connection Connection, typed string) (CommandResult, error) {
+	password, err := service.passwordFor(connection, typed)
+	if err != nil {
+		return CommandResult{}, err
+	}
+	environment, release, err := service.passwords.handOver(context.Background(), connection, password)
+	if err != nil {
+		return CommandResult{}, err
+	}
+	defer release()
+	result, err := execute(context.Background(), runArguments(connection, "true"), environment, testTimeout)
 	if err != nil {
 		return CommandResult{}, err
 	}
 	if result.TimedOut {
 		return result, failures.New(failures.KindInvalidInput, "the host did not answer in time")
+	}
+	if result.ExitCode != 0 && connection.usesPassword() && strings.Contains(result.Errors, "Permission denied") {
+		return result, failures.New(failures.KindInvalidInput, "the host refused the password, or does not accept passwords")
 	}
 	if result.ExitCode != 0 {
 		return result, failures.New(failures.KindInvalidInput, explainSSHFailure(result.Errors))
@@ -168,9 +252,9 @@ func (service *Service) PendingRequests() []AccessRequest {
 	return service.gatekeeper.Pending()
 }
 
-// Decide answers the request of an agent.
-func (service *Service) Decide(requestID string, decision Decision) error {
-	return service.gatekeeper.Decide(requestID, decision)
+// Decide answers the request of an agent, with the password when it needs one.
+func (service *Service) Decide(requestID string, decision Decision, password string) error {
+	return service.gatekeeper.Decide(requestID, decision, password)
 }
 
 // Grants returns every grant, named after its task or project.
@@ -225,6 +309,8 @@ func validate(connection Connection) error {
 		return failures.New(failures.KindInvalidInput, connection.User+" is not a user name")
 	case connection.Port < 0 || connection.Port > maximumPort:
 		return failures.New(failures.KindInvalidInput, "the port goes from 1 to 65535")
+	case !slices.Contains([]Authentication{AuthenticationKey, AuthenticationAsk, AuthenticationSaved}, connection.Authentication):
+		return failures.New(failures.KindInvalidInput, "unknown authentication "+string(connection.Authentication))
 	}
 	return nil
 }
@@ -235,6 +321,9 @@ func normalized(connection Connection) Connection {
 	connection.Host = strings.TrimSpace(connection.Host)
 	connection.User = strings.TrimSpace(connection.User)
 	connection.IdentityFile = strings.TrimSpace(connection.IdentityFile)
+	if connection.Authentication == "" {
+		connection.Authentication = AuthenticationKey
+	}
 	connection.Description = strings.TrimSpace(connection.Description)
 	return connection
 }

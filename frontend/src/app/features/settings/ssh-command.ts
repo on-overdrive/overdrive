@@ -9,7 +9,8 @@ export type ParsedSSHCommand = Pick<ConnectionDraft, 'host' | 'user' | 'port' | 
 /**
  * Reads the host, user, port and key of a command such as
  * `ssh -p 2222 -i ~/.ssh/key deploy@api.example.com`, or undefined when the
- * text is not an ssh command. A remote command after the host is ignored.
+ * text is not an ssh command. Options may follow the host, as ssh reads them;
+ * the remote command after them is ignored.
  */
 export function parseSSHCommand(text: string): ParsedSSHCommand | undefined {
   const words = splitWords(text.trim());
@@ -21,14 +22,17 @@ export function parseSSHCommand(text: string): ParsedSSHCommand | undefined {
     const word = words[position];
     if (word === '--') {
       position++;
-      if (position < words.length) {
+      if (!parsed.host && position < words.length) {
         applyDestination(parsed, words[position]);
       }
       break;
     }
     if (!word.startsWith('-') || word.length < 2) {
+      if (parsed.host) {
+        break;
+      }
       applyDestination(parsed, word);
-      break;
+      continue;
     }
     // Flags may be grouped, as in -vp 22; the first one taking a value ends the group.
     for (let index = 1; index < word.length; index++) {

@@ -22,11 +22,12 @@ type Broker struct {
 	gatekeeper  *Gatekeeper
 	tunnels     *Tunnels
 	tasks       Tasks
+	passwords   *Passwords
 }
 
 // NewBroker returns the broker of the agents' requests.
-func NewBroker(connections *Repository, gatekeeper *Gatekeeper, tunnels *Tunnels, tasks Tasks) *Broker {
-	return &Broker{connections: connections, gatekeeper: gatekeeper, tunnels: tunnels, tasks: tasks}
+func NewBroker(connections *Repository, gatekeeper *Gatekeeper, tunnels *Tunnels, tasks Tasks, passwords *Passwords) *Broker {
+	return &Broker{connections: connections, gatekeeper: gatekeeper, tunnels: tunnels, tasks: tasks, passwords: passwords}
 }
 
 // Connections lists the connections an agent can ask for.
@@ -47,11 +48,12 @@ func (broker *Broker) Run(ctx context.Context, taskID string, name string, comma
 	if strings.TrimSpace(command) == "" {
 		return CommandResult{}, failures.New(failures.KindInvalidInput, "give the command to run")
 	}
-	connection, _, err := broker.authorize(ctx, taskID, name, ActionRun, command, reason)
+	access, err := broker.authorize(ctx, taskID, name, ActionRun, command, reason)
 	if err != nil {
 		return CommandResult{}, err
 	}
-	return execute(ctx, runArguments(connection, command), boundedTimeout(timeout, defaultCommandTimeout))
+	defer access.release()
+	return execute(ctx, runArguments(access.connection, command), access.environment, boundedTimeout(timeout, defaultCommandTimeout))
 }
 
 // Upload copies a file or folder of the worktree of the task to the host.
@@ -67,11 +69,12 @@ func (broker *Broker) Upload(ctx context.Context, taskID string, name string, lo
 	if err != nil {
 		return CommandResult{}, err
 	}
-	connection, _, err := broker.authorize(ctx, taskID, name, ActionUpload, localPath+" → "+remotePath, reason)
+	access, err := broker.authorize(ctx, taskID, name, ActionUpload, localPath+" → "+remotePath, reason)
 	if err != nil {
 		return CommandResult{}, err
 	}
-	return execute(ctx, uploadArguments(connection, source, remotePath), defaultCopyTimeout)
+	defer access.release()
+	return execute(ctx, uploadArguments(access.connection, source, remotePath), access.environment, defaultCopyTimeout)
 }
 
 // Download copies a file or folder of the host into the worktree of the task.
@@ -87,15 +90,16 @@ func (broker *Broker) Download(ctx context.Context, taskID string, name string, 
 	if err != nil {
 		return CommandResult{}, err
 	}
-	connection, _, err := broker.authorize(ctx, taskID, name, ActionDownload, remotePath+" → "+localPath, reason)
+	access, err := broker.authorize(ctx, taskID, name, ActionDownload, remotePath+" → "+localPath, reason)
 	if err != nil {
 		return CommandResult{}, err
 	}
+	defer access.release()
 	// scp creates the file, not the folders above it.
 	if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
 		return CommandResult{}, failures.Wrap(failures.KindInvalidInput, "could not create the folder of "+localPath, err)
 	}
-	return execute(ctx, downloadArguments(connection, remotePath, target), defaultCopyTimeout)
+	return execute(ctx, downloadArguments(access.connection, remotePath, target), access.environment, defaultCopyTimeout)
 }
 
 // Forward forwards a port the host reaches to a local port, until the task
@@ -112,11 +116,12 @@ func (broker *Broker) Forward(ctx context.Context, taskID string, name string, r
 		return Tunnel{}, failures.New(failures.KindInvalidInput, remoteHost+" is not a host name")
 	}
 	detail := remoteHost + ":" + strconv.Itoa(remotePort)
-	connection, task, err := broker.authorize(ctx, taskID, name, ActionForward, detail, reason)
+	access, err := broker.authorize(ctx, taskID, name, ActionForward, detail, reason)
 	if err != nil {
 		return Tunnel{}, err
 	}
-	return broker.tunnels.Open(connection, task.ID, remoteHost, remotePort)
+	defer access.release()
+	return broker.tunnels.Open(access.connection, access.environment, access.task.ID, remoteHost, remotePort)
 }
 
 // Tunnels lists the tunnels the task opened.
@@ -140,19 +145,29 @@ func (broker *Broker) CloseTunnel(taskID string, tunnelID string) error {
 	return nil
 }
 
-func (broker *Broker) authorize(ctx context.Context, taskID string, name string, action Action, detail string, reason string) (Connection, Task, error) {
+// access is an action the user allowed, ready to run.
+type access struct {
+	connection Connection
+	task       Task
+	// environment lets ssh ask for the password, when there is one.
+	environment map[string]string
+	// release removes the password handed to ssh.
+	release func()
+}
+
+func (broker *Broker) authorize(ctx context.Context, taskID string, name string, action Action, detail string, reason string) (access, error) {
 	if taskID == "" {
-		return Connection{}, Task{}, failures.New(failures.KindInvalidInput, "only the agent of a task can use an SSH connection")
+		return access{}, failures.New(failures.KindInvalidInput, "only the agent of a task can use an SSH connection")
 	}
 	task, err := broker.tasks.Find(taskID)
 	if err != nil {
-		return Connection{}, Task{}, err
+		return access{}, err
 	}
 	connection, err := broker.connections.FindByName(name)
 	if err != nil {
-		return Connection{}, Task{}, err
+		return access{}, err
 	}
-	err = broker.gatekeeper.Authorize(ctx, AccessRequest{
+	password, err := broker.gatekeeper.Authorize(ctx, AccessRequest{
 		ConnectionID:   connection.ID,
 		ConnectionName: connection.Name,
 		TaskID:         task.ID,
@@ -161,6 +176,19 @@ func (broker *Broker) authorize(ctx context.Context, taskID string, name string,
 		Action:         action,
 		Detail:         detail,
 		Reason:         strings.TrimSpace(reason),
+		NeedsPassword:  connection.Authentication == AuthenticationAsk,
 	})
-	return connection, task, err
+	if err != nil {
+		return access{}, err
+	}
+	if connection.Authentication == AuthenticationSaved {
+		if password, err = broker.passwords.saved(connection); err != nil {
+			return access{}, err
+		}
+	}
+	environment, release, err := broker.passwords.handOver(ctx, connection, password)
+	if err != nil {
+		return access{}, err
+	}
+	return access{connection: connection, task: task, environment: environment, release: release}, nil
 }

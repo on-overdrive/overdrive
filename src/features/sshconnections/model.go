@@ -7,6 +7,19 @@ package sshconnections
 
 import "time"
 
+// Authentication is how a connection signs in.
+type Authentication string
+
+// Ways to sign in.
+const (
+	// AuthenticationKey uses the keys and the ssh agent of the user.
+	AuthenticationKey Authentication = "key"
+	// AuthenticationAsk asks the user for the password at each use.
+	AuthenticationAsk Authentication = "ask"
+	// AuthenticationSaved uses a password kept in the secret store.
+	AuthenticationSaved Authentication = "saved"
+)
+
 // Connection is a host the user saved. Empty fields leave the choice to the
 // ssh configuration of the user, so Host may be a Host alias of it.
 type Connection struct {
@@ -15,10 +28,16 @@ type Connection struct {
 	Host string `json:"host"`
 	User string `json:"user"`
 	// Port is 0 for the port of the ssh configuration.
-	Port         int       `json:"port"`
-	IdentityFile string    `json:"identityFile"`
-	Description  string    `json:"description"`
-	CreatedAt    time.Time `json:"createdAt"`
+	Port           int            `json:"port"`
+	IdentityFile   string         `json:"identityFile"`
+	Authentication Authentication `json:"authentication"`
+	Description    string         `json:"description"`
+	CreatedAt      time.Time      `json:"createdAt"`
+}
+
+// usesPassword reports whether the connection signs in with a password.
+func (connection Connection) usesPassword() bool {
+	return connection.Authentication == AuthenticationAsk || connection.Authentication == AuthenticationSaved
 }
 
 // ConnectionSummary is what agents learn about a connection: nothing that
@@ -41,16 +60,21 @@ const (
 
 // AccessRequest is an agent waiting for the user to allow an action.
 type AccessRequest struct {
-	ID             string    `json:"id"`
-	ConnectionID   string    `json:"connectionId"`
-	ConnectionName string    `json:"connectionName"`
-	TaskID         string    `json:"taskId"`
-	TaskTitle      string    `json:"taskTitle"`
-	ProjectID      string    `json:"projectId"`
-	Action         Action    `json:"action"`
-	Detail         string    `json:"detail"`
-	Reason         string    `json:"reason"`
-	RequestedAt    time.Time `json:"requestedAt"`
+	ID             string `json:"id"`
+	ConnectionID   string `json:"connectionId"`
+	ConnectionName string `json:"connectionName"`
+	TaskID         string `json:"taskId"`
+	TaskTitle      string `json:"taskTitle"`
+	ProjectID      string `json:"projectId"`
+	Action         Action `json:"action"`
+	Detail         string `json:"detail"`
+	Reason         string `json:"reason"`
+	// NeedsPassword asks the user for the password too, for this use alone.
+	NeedsPassword bool `json:"needsPassword"`
+	// Granted tells that the action is allowed already: only the password is
+	// missing.
+	Granted     bool      `json:"granted"`
+	RequestedAt time.Time `json:"requestedAt"`
 }
 
 // Decision is the answer of the user to a request.

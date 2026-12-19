@@ -15,6 +15,12 @@ import (
 var frontendAssets embed.FS
 
 func main() {
+	// ssh runs the executable with its question as argument, to get the
+	// password of a connection.
+	if app.IsSSHPasswordPrompt() {
+		os.Exit(app.RunSSHPasswordPrompt(os.Args[1:]))
+	}
+
 	// `overdrive hook <event>` is called by agent hooks to report their
 	// state to the running application, without opening a window.
 	if len(os.Args) > 1 && os.Args[1] == "hook" {

@@ -1,3 +1,4 @@
+import { Authentication } from '@backend/features/sshconnections';
 import { EMPTY_DRAFT, draftChanged, draftOf } from './ssh-connection-draft';
 
 const SAVED = {
@@ -7,6 +8,7 @@ const SAVED = {
   user: 'deploy',
   port: 2222,
   identityFile: '~/.ssh/deploy',
+  authentication: Authentication.AuthenticationKey,
   description: 'The API servers',
 };
 

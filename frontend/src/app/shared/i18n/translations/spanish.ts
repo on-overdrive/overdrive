@@ -833,6 +833,22 @@ export const SPANISH: Record<string, string> = {
   '{count} SSH tunnels': '{count} túneles SSH',
   'Paste an ssh command, such as ssh -p 2222 deploy@api.example.com, to fill the fields':
     'Pega un comando ssh, como ssh -p 2222 deploy@api.example.com, para rellenar los campos',
+  'Suggest from my shell history': 'Sugerir desde el historial de mi shell',
+  'No other host in your shell history': 'No hay otros hosts en el historial de tu shell',
+  'Every conversation of the bot': 'Todas las conversaciones del bot',
+  'Sign in with': 'Iniciar sesión con',
+  Password: 'Contraseña',
+  Key: 'Clave',
+  'Password, asked each time': 'Contraseña, pedida cada vez',
+  'Saved password': 'Contraseña guardada',
+  'Only to test the connection, never saved': 'Solo para probar la conexión, nunca se guarda',
+  'Saved: type to replace it': 'Guardada: escribe para reemplazarla',
+  'Password of the user on the host': 'Contraseña del usuario en el host',
+  'Dangerous: a program running under your account, agents included, could read a saved password and use the host without asking you. Prefer a key, or be asked each time.':
+    'Peligroso: un programa que se ejecute con tu cuenta, incluidos los agentes, podría leer una contraseña guardada y usar el host sin preguntarte. Es preferible una clave, o que se pida cada vez.',
+  'You type the password each time an agent uses the host, even when allowed':
+    'Escribes la contraseña cada vez que un agente usa el host, aunque esté permitido',
+  'Password of {connection}, not saved': 'Contraseña de {connection}, no se guarda',
   'Open a terminal connected to the host': 'Abrir un terminal conectado al host',
   Connect: 'Conectar',
   'Filled from the ssh command': 'Rellenado desde el comando ssh',

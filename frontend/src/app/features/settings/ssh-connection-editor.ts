@@ -1,4 +1,5 @@
 import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
+import { Authentication } from '@backend/features/sshconnections';
 import { ConfirmationStore } from '@core/dialogs/confirmation-store';
 import { ToastStore } from '@core/notifications/toast-store';
 import { readFailure } from '@core/runtime/failure';
@@ -11,8 +12,10 @@ import { PanelsStore } from '@core/workspace/panels-store';
 import { SSHSessionLauncher } from '@features/scripts/ssh-session-launcher';
 import { Icon } from '@shared/icon';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
-import { nameOfHost, parseSSHCommand } from './ssh-command';
+import { nameOfHost, parseSSHCommand, type ParsedSSHCommand } from './ssh-command';
 import { EMPTY_DRAFT, draftChanged, draftOf } from './ssh-connection-draft';
+import { SSHAuthenticationField } from './ssh-authentication-field';
+import { SSHSuggestionList } from './ssh-suggestion-list';
 
 /** What the editor last learned: a test result or a failure to save. */
 interface EditorStatus {
@@ -23,14 +26,20 @@ interface EditorStatus {
 /** Edits one SSH connection: where it goes, and what agents read about it. */
 @Component({
   selector: 'app-ssh-connection-editor',
-  imports: [TranslatePipe, Icon],
+  imports: [TranslatePipe, Icon, SSHSuggestionList, SSHAuthenticationField],
   template: `
     <form class="card" (submit)="$event.preventDefault(); save()" (paste)="fillFromCommand($event)">
-      <p class="hint">
-        {{
-          'Paste an ssh command, such as ssh -p 2222 deploy@api.example.com, to fill the fields' | t
-        }}
-      </p>
+      <div class="shortcuts">
+        <p class="hint">
+          {{
+            'Paste an ssh command, such as ssh -p 2222 deploy@api.example.com, to fill the fields'
+              | t
+          }}
+        </p>
+        @if (!connection()) {
+          <app-ssh-suggestion-list (chosen)="fill($event, nameOfHost($event.host))" />
+        }
+      </div>
       <label class="field-row">
         <span class="field-label">{{ 'Name' | t }}</span>
         <input
@@ -71,21 +80,30 @@ interface EditorStatus {
           (input)="change({ port: +$any($event.target).value || 0 })"
         />
       </label>
-      <label class="field-row">
-        <span class="field-label">{{ 'Key file' | t }}</span>
-        <span class="with-button">
-          <input
-            class="text-input monospace"
-            spellcheck="false"
-            [placeholder]="'~/.ssh/id_ed25519, or your ssh agent' | t"
-            [value]="draft().identityFile"
-            (input)="change({ identityFile: $any($event.target).value })"
-          />
-          <button type="button" class="button small ghost" (click)="chooseKeyFile()">
-            {{ 'Choose…' | t }}
-          </button>
-        </span>
-      </label>
+      <app-ssh-authentication-field
+        [authentication]="draft().authentication"
+        (authenticationChange)="change({ authentication: $event })"
+        [password]="password()"
+        (passwordChange)="typePassword($event)"
+        [stored]="passwordStored()"
+      />
+      @if (draft().authentication === key) {
+        <label class="field-row">
+          <span class="field-label">{{ 'Key file' | t }}</span>
+          <span class="with-button">
+            <input
+              class="text-input monospace"
+              spellcheck="false"
+              [placeholder]="'~/.ssh/id_ed25519, or your ssh agent' | t"
+              [value]="draft().identityFile"
+              (input)="change({ identityFile: $any($event.target).value })"
+            />
+            <button type="button" class="button small ghost" (click)="chooseKeyFile()">
+              {{ 'Choose…' | t }}
+            </button>
+          </span>
+        </label>
+      }
       <label class="field-row">
         <span class="field-label">{{ 'Description' | t }}</span>
         <input
@@ -135,7 +153,14 @@ interface EditorStatus {
   `,
   styleUrls: ['./settings-card.css', './connection-card.css'],
   styles: `
+    .shortcuts {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-3) var(--space-5);
+    }
     .hint {
+      flex: 1 1 16rem;
       margin: 0;
       color: var(--color-text-subtle);
       font-size: var(--text-sm);
@@ -147,9 +172,6 @@ interface EditorStatus {
     .with-button .text-input {
       flex: 1;
       min-width: 0;
-    }
-    .button app-icon {
-      margin-right: var(--space-2);
     }
     .field-label {
       color: var(--color-text-muted);
@@ -182,22 +204,45 @@ export class SSHConnectionEditor {
   private readonly toasts = inject(ToastStore);
   private readonly sessions = inject(SSHSessionLauncher);
   private readonly panels = inject(PanelsStore);
+  protected readonly nameOfHost = nameOfHost;
   protected readonly draft = signal<ConnectionDraft>(EMPTY_DRAFT);
+  protected readonly key = Authentication.AuthenticationKey;
+  /** The password typed, kept only until it is saved or another connection shows. */
+  protected readonly password = signal('');
+  /** The saved password goes only to the host it was saved for. */
+  protected readonly passwordStored = computed(() => {
+    const connection = this.connection();
+    return (
+      connection?.authentication === Authentication.AuthenticationSaved &&
+      connection.host === this.draft().host.trim()
+    );
+  });
   protected readonly busy = signal(false);
   protected readonly status = signal<EditorStatus | undefined>(undefined);
-  protected readonly dirty = computed(() => draftChanged(this.connection(), this.draft()));
+  protected readonly dirty = computed(
+    () =>
+      draftChanged(this.connection(), this.draft()) ||
+      (this.draft().authentication === Authentication.AuthenticationSaved &&
+        this.password() !== ''),
+  );
 
   constructor() {
     // Another connection on screen starts from its saved values.
     effect(() => {
       const connection = this.connection();
       this.draft.set(draftOf(connection));
+      this.password.set('');
       this.status.set(undefined);
     });
   }
 
   protected change(fields: Partial<ConnectionDraft>): void {
     this.draft.update((draft) => ({ ...draft, ...fields }));
+    this.status.set(undefined);
+  }
+
+  protected typePassword(password: string): void {
+    this.password.set(password);
     this.status.set(undefined);
   }
 
@@ -208,8 +253,12 @@ export class SSHConnectionEditor {
       return;
     }
     event.preventDefault();
-    this.change({ ...parsed, name: this.draft().name || nameOfHost(parsed.host) });
+    this.fill(parsed, this.draft().name || nameOfHost(parsed.host));
     this.status.set({ text: 'Filled from the ssh command', tone: 'passed' });
+  }
+
+  protected fill(parsed: ParsedSSHCommand, name: string): void {
+    this.change({ ...parsed, name });
   }
 
   protected async chooseKeyFile(): Promise<void> {
@@ -238,7 +287,8 @@ export class SSHConnectionEditor {
   protected async save(): Promise<void> {
     this.busy.set(true);
     try {
-      const saved = await this.store.save(this.draft());
+      const saved = await this.store.save(this.draft(), this.password());
+      this.password.set('');
       this.saved.emit(saved.id);
     } catch (error) {
       this.status.set({ text: readFailure(error).message, tone: 'failed' });
@@ -252,9 +302,9 @@ export class SSHConnectionEditor {
     this.status.set({ text: 'Connecting…', tone: 'checking' });
     try {
       if (this.draft().id && !this.dirty()) {
-        await this.store.test(this.draft().id);
+        await this.store.test(this.draft().id, this.password());
       } else {
-        await this.store.testSettings(this.draft());
+        await this.store.testSettings(this.draft(), this.password());
       }
       this.status.set({ text: 'Connected', tone: 'passed' });
     } catch (error) {

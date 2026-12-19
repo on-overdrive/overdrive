@@ -14,6 +14,17 @@ export interface AccessRequest {
     "action": Action;
     "detail": string;
     "reason": string;
+
+    /**
+     * NeedsPassword asks the user for the password too, for this use alone.
+     */
+    "needsPassword": boolean;
+
+    /**
+     * Granted tells that the action is allowed already: only the password is
+     * missing.
+     */
+    "granted": boolean;
     "requestedAt": string;
 }
 
@@ -33,6 +44,33 @@ export enum Action {
     ActionUpload = "upload",
     ActionDownload = "download",
     ActionForward = "forward",
+};
+
+/**
+ * Authentication is how a connection signs in.
+ */
+export enum Authentication {
+    /**
+     * The Go zero value for the underlying type of the enum.
+     */
+    $zero = "",
+
+    /**
+     * Ways to sign in.
+     *
+     * AuthenticationKey uses the keys and the ssh agent of the user.
+     */
+    AuthenticationKey = "key",
+
+    /**
+     * AuthenticationAsk asks the user for the password at each use.
+     */
+    AuthenticationAsk = "ask",
+
+    /**
+     * AuthenticationSaved uses a password kept in the secret store.
+     */
+    AuthenticationSaved = "saved",
 };
 
 /**
@@ -65,6 +103,7 @@ export interface Connection {
      */
     "port": number;
     "identityFile": string;
+    "authentication": Authentication;
     "description": string;
     "createdAt": string;
 }
