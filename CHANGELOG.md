@@ -28,6 +28,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- With a single agent installed and turned on, New agent starts it at once,
+  and the new task and transfer dialogs no longer ask which agent to use.
 - Settings → Agents lists the built-in agents with their version and their
   update; a click opens the settings of one agent, such as its mode, its model
   and, for Claude Code, its Claude accounts. The search opens the agent of the

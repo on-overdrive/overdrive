@@ -26,7 +26,9 @@ const ACCOUNT_PROVIDER = 'claude-code';
   template: `
     @if (session(); as session) {
       <app-dialog-frame [title]="'Transfer to another agent' | t" [width]="520" (closed)="close()">
-        <app-agent-picker [providers]="providers()" [(value)]="providerIdentifier" />
+        @if (providers().length > 1) {
+          <app-agent-picker [providers]="providers()" [(value)]="providerIdentifier" />
+        }
         @if (choosesAccount()) {
           <div class="field">
             <span class="field-label">{{ 'Claude account' | t }}</span>

@@ -16,7 +16,9 @@ import { AgentStatusesStore } from '@core/workspace/agent-statuses-store';
 import { panesOf } from '@features/layout/layout-operations';
 import { activeTab } from '@features/layout/tab-operations';
 import { LayoutsStore } from '@features/layout/layouts-store';
+import { AgentStarter } from '@features/tasks/agent-starter';
 import { issueKeyOf } from '@features/tasks/branch-naming';
+import { AgentsStore } from '@core/workspace/agents-store';
 import { BranchGroupsStore } from '@core/workspace/branch-groups-store';
 import { EditorsStore } from '@core/workspace/editors-store';
 import { onMacOS } from '@core/runtime/desktop-host';
@@ -49,6 +51,8 @@ export class WorkspaceActions {
   private readonly i18n = inject(I18nStore);
   private readonly filters = inject(ProjectFilterStore);
   private readonly hookSetup = inject(WorktreeHookSetupStore);
+  private readonly agents = inject(AgentsStore);
+  private readonly agentStarter = inject(AgentStarter);
 
   /** Opens a folder in each installed editor, or in the file manager. */
   private openInItems(folder: string): MenuItem[] {
@@ -352,8 +356,16 @@ export class WorkspaceActions {
     await this.layouts.openTerminalTab(task.id, shell);
   }
 
+  /** Starts an agent in the workspace; asks which one only when there is a choice. */
   newAgent(task: Task): void {
-    this.selection.openNewAgent(task.id);
+    const usable = this.agents.usable();
+    if (usable.length !== 1) {
+      this.selection.openNewAgent(task.id);
+      return;
+    }
+    this.agentStarter
+      .start(task, usable[0].identifier)
+      .catch((error: unknown) => this.toasts.showFailure(error));
   }
 
   async openFolder(): Promise<void> {
