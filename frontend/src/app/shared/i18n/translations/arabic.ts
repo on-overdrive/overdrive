@@ -1679,7 +1679,6 @@ export const ARABIC: Record<string, string> = {
     'افتح طرفية أو ابدأ وكيلًا أو شغّل المشروع في مساحة العمل هذه',
   '{agent} {version} is available': '{agent} {version} متاح',
   'Update {agent}': 'تحديث {agent}',
-  Versions: 'الإصدارات',
   'Latest version unknown': 'آخر إصدار غير معروف',
   'Read at launch and every six hours, from where each agent publishes its releases.':
     'تُقرأ عند التشغيل وكل ست ساعات، من حيث ينشر كل وكيل إصداراته.',
@@ -1859,4 +1858,5 @@ export const ARABIC: Record<string, string> = {
   'Make default': 'تعيين كافتراضي',
   'The account of the projects which chose none': 'حساب المشاريع التي لم تختر أي حساب',
   'Default account ({name})': 'الحساب الافتراضي ({name})',
+  'Built-in agents': 'الوكلاء المدمجون',
 };

@@ -1710,7 +1710,6 @@ export const SPANISH: Record<string, string> = {
     'Abre una terminal, inicia un agente o ejecuta el proyecto en este espacio de trabajo',
   '{agent} {version} is available': '{agent} {version} está disponible',
   'Update {agent}': 'Actualizar {agent}',
-  Versions: 'Versiones',
   'Latest version unknown': 'Última versión desconocida',
   'Read at launch and every six hours, from where each agent publishes its releases.':
     'Se leen al iniciar y cada seis horas, de donde cada agente publica sus versiones.',
@@ -1893,4 +1892,5 @@ export const SPANISH: Record<string, string> = {
   'The account of the projects which chose none':
     'La cuenta de los proyectos que no eligieron ninguna',
   'Default account ({name})': 'Cuenta predeterminada ({name})',
+  'Built-in agents': 'Agentes integrados',
 };

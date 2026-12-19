@@ -7,45 +7,50 @@ import {
 } from '@backend/features/agents';
 import { inDesktopHost } from '@core/runtime/desktop-host';
 import { AgentsStore } from '@core/workspace/agents-store';
-import { AgentOptionsCard } from './agent-options-card';
+import { AgentDetail } from './agent-detail';
+import { AgentListCard } from './agent-list-card';
 import { BranchAgentCard } from './branch-agent-card';
 import { DefaultAgentCard } from './default-agent-card';
-import { AgentUpdatesCard } from './agent-updates-card';
-import { ClaudeAccountsCard } from './claude-accounts-card';
 import { CustomAgentSettings } from './custom-agent-settings';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
-/** How each built-in agent starts, then the agents the user declares. */
+/**
+ * What all agents share, the list of the built-in agents and the agents the
+ * user declares; a built-in agent opens its own settings in the page.
+ */
 @Component({
   selector: 'app-agent-settings',
   imports: [
     TranslatePipe,
     DefaultAgentCard,
-    AgentUpdatesCard,
-    ClaudeAccountsCard,
     BranchAgentCard,
-    AgentOptionsCard,
+    AgentListCard,
+    AgentDetail,
     CustomAgentSettings,
   ],
   template: `
-    <app-default-agent-card />
-    <app-agent-updates-card />
-    <app-claude-accounts-card />
-    <app-branch-agent-card />
-    @for (agent of builtIn(); track agent.identifier) {
-      <app-agent-options-card
+    @if (opened(); as agent) {
+      <app-agent-detail
         [agent]="agent"
         [catalog]="catalogs()[agent.identifier]!"
         [options]="options()[agent.identifier]"
         [configurationFiles]="configurationFiles()[agent.identifier] ?? []"
+        (closed)="openedIdentifier.set('')"
         (configurationCreated)="loadConfigurationFiles()"
       />
+    } @else {
+      <app-default-agent-card />
+      <app-branch-agent-card />
+      <app-agent-list-card
+        [agents]="builtIn()"
+        (opened)="openedIdentifier.set($event.identifier)"
+      />
+      <section>
+        <h3>{{ 'Custom agents' | t }}</h3>
+        <p class="muted">{{ 'Any other command line agent, run in a terminal' | t }}</p>
+        <app-custom-agent-settings />
+      </section>
     }
-    <section>
-      <h3>{{ 'Custom agents' | t }}</h3>
-      <p class="muted">{{ 'Any other command line agent, run in a terminal' | t }}</p>
-      <app-custom-agent-settings />
-    </section>
   `,
   styleUrl: './settings-section.css',
   styles: `
@@ -69,6 +74,11 @@ export class AgentSettings {
   >({});
   protected readonly builtIn = computed(() =>
     this.agents.providers().filter((agent) => this.catalogs()[agent.identifier] !== undefined),
+  );
+  /** The built-in agent whose settings are open; empty for the list. */
+  protected readonly openedIdentifier = signal('');
+  protected readonly opened = computed(() =>
+    this.builtIn().find((agent) => agent.identifier === this.openedIdentifier()),
   );
 
   constructor() {

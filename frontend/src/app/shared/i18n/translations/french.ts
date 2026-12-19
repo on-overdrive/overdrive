@@ -1835,7 +1835,6 @@ export const FRENCH: Record<string, string> = {
     'Ouvrez un terminal, lancez un agent ou lancez le projet dans ce workspace',
   '{agent} {version} is available': '{agent} {version} est disponible',
   'Update {agent}': 'Mettre à jour {agent}',
-  Versions: 'Versions',
   'Latest version unknown': 'Dernière version inconnue',
   'Read at launch and every six hours, from where each agent publishes its releases.':
     'Lues au lancement et toutes les six heures, là où chaque agent publie ses versions.',
@@ -2017,4 +2016,5 @@ export const FRENCH: Record<string, string> = {
   'Make default': 'Définir par défaut',
   'The account of the projects which chose none': 'Le compte des projets qui n’en ont choisi aucun',
   'Default account ({name})': 'Compte par défaut ({name})',
+  'Built-in agents': 'Agents intégrés',
 };

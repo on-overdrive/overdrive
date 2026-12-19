@@ -22,6 +22,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Settings → Agents lists the built-in agents with their version and their
+  update; a click opens the settings of one agent, such as its mode, its model
+  and, for Claude Code, its Claude accounts. The search opens the agent of the
+  setting it finds.
 - The messages Overdrive sends a bot on an event or a schedule show as a line
   from Overdrive, not as yours.
 - A bot no longer reacts to Overdrive opening again within an hour, such as

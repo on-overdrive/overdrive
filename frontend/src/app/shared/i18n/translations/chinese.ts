@@ -1646,7 +1646,6 @@ export const CHINESE: Record<string, string> = {
     '在此工作区中打开终端、启动智能体或运行项目',
   '{agent} {version} is available': '{agent} {version} 可用',
   'Update {agent}': '更新 {agent}',
-  Versions: '版本',
   'Latest version unknown': '最新版本未知',
   'Read at launch and every six hours, from where each agent publishes its releases.':
     '在启动时和每六小时读取，来自各智能体发布版本的地方。',
@@ -1822,4 +1821,5 @@ export const CHINESE: Record<string, string> = {
   'Make default': '设为默认',
   'The account of the projects which chose none': '未选择账号的项目所用的账号',
   'Default account ({name})': '默认账号（{name}）',
+  'Built-in agents': '内置智能体',
 };

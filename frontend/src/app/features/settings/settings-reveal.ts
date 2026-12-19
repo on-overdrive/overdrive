@@ -13,7 +13,7 @@ export function revealSetting(page: HTMLElement, label: string, tab?: string): (
   const deadline = performance.now() + LOADING_MILLISECONDS;
   let frame = requestAnimationFrame(function look() {
     // The content of the tab shows by the next look at the latest.
-    const shown = !tab || showTab(page, tab);
+    const shown = tab ? showTab(page, tab) : leaveDetail(page);
     const setting = shown ? findSetting(page, label) : undefined;
     if (setting) {
       setting.scrollIntoView({ block: 'center' });
@@ -28,17 +28,33 @@ export function revealSetting(page: HTMLElement, label: string, tab?: string): (
   return () => cancelAnimationFrame(frame);
 }
 
-/** Whether a tab is on screen; it is chosen when it is not. */
+/**
+ * Whether a tab is on screen; it is chosen when it is not. A page that opens
+ * an item in its place, such as an agent, marks the items as tabs with
+ * data-settings-tab, the open one with the value "shown", and the way back to
+ * them with data-settings-back.
+ */
 export function showTab(page: HTMLElement, name: string): boolean {
-  const tab = [...page.querySelectorAll<HTMLElement>('[role="tab"]')].find(
+  const tab = [...page.querySelectorAll<HTMLElement>('[role="tab"], [data-settings-tab]')].find(
     // Its icon is a character of a font, part of the text of the whole tab.
     (candidate) => candidate.querySelector('.name')?.textContent.trim() === name,
   );
-  if (tab?.getAttribute('aria-selected') === 'true') {
+  if (tab?.getAttribute('aria-selected') === 'true' || tab?.dataset['settingsTab'] === 'shown') {
     return true;
   }
-  tab?.click();
+  if (tab) {
+    tab.click();
+  } else {
+    page.querySelector<HTMLElement>('[data-settings-back]')?.click();
+  }
   return false;
+}
+
+/** Whether the page shows its own settings, leaving the item it opened. */
+function leaveDetail(page: HTMLElement): boolean {
+  const back = page.querySelector<HTMLElement>('[data-settings-back]');
+  back?.click();
+  return !back;
 }
 
 /** The row of a setting, or its title when it heads a group. */

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { FRENCH } from '@shared/i18n/translations/french';
 import { SETTINGS_INDEX } from './settings-index';
-import { findSetting } from './settings-reveal';
+import { findSetting, showTab } from './settings-reveal';
 import { searchSettings } from './settings-search';
 import { SETTINGS_SECTIONS } from './settings-sections';
 
@@ -85,5 +85,29 @@ describe('findSetting', () => {
     expect(findSetting(page, 'Chat')?.id).toBe('b');
     expect(findSetting(page, 'Updates')?.className).toBe('card-title');
     expect(findSetting(page, 'Missing')).toBeUndefined();
+  });
+});
+
+describe('showTab', () => {
+  it('opens an item of a page, leaving the item open for another one', () => {
+    const page = document.createElement('div');
+    const clicked: string[] = [];
+    const listen = (element: Element | null, name: string) =>
+      element?.addEventListener('click', () => clicked.push(name));
+
+    page.innerHTML = `
+      <button data-settings-tab id="codex"><span class="name">Codex</span></button>
+      <button data-settings-tab id="claude"><span class="name">Claude Code</span></button>`;
+    listen(page.querySelector('#claude'), 'claude');
+    expect(showTab(page, 'Claude Code')).toBe(false);
+    expect(clicked).toEqual(['claude']);
+
+    page.innerHTML = `
+      <button data-settings-back id="back">Agents</button>
+      <span data-settings-tab="shown"><span class="name">Codex</span></span>`;
+    listen(page.querySelector('#back'), 'back');
+    expect(showTab(page, 'Codex')).toBe(true);
+    expect(showTab(page, 'Claude Code')).toBe(false);
+    expect(clicked).toEqual(['claude', 'back']);
   });
 });
