@@ -3,7 +3,7 @@ import type { AgentSession } from '@backend/domain';
 import { Service as TasksService } from '@backend/features/tasks';
 import { ToastStore } from '@core/notifications/toast-store';
 import { AgentsStore } from '@core/workspace/agents-store';
-import { ClaudeAccountsStore } from '@core/workspace/claude-accounts-store';
+import { ACCOUNT_PROVIDER, ClaudeAccountsStore } from '@core/workspace/claude-accounts-store';
 import { ProjectsStore } from '@core/workspace/projects-store';
 import { SelectionStore } from '@core/workspace/selection-store';
 import { TasksStore } from '@core/workspace/tasks-store';
@@ -15,9 +15,6 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { SelectMenu, type SelectMenuOption } from '@shared/select-menu';
 import { AgentPicker } from './agent-picker';
 import { transferDestinations } from './transfer-destinations';
-
-/** The agent whose Claude account can be chosen. */
-const ACCOUNT_PROVIDER = 'claude-code';
 
 /** Hands the work of a session over to another agent, in its worktree or another one. */
 @Component({

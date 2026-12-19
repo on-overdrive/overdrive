@@ -76,7 +76,8 @@ export class TasksStore {
 
   /**
    * Runs an agent in a terminal of a workspace, new or resumed. A resume
-   * follows the token savings, which may ask the user first.
+   * follows the token savings, which may ask the user first. The account is
+   * the Claude account of a new session, null for that of the project.
    */
   async startAgent(
     taskId: string,
@@ -84,6 +85,7 @@ export class TasksStore {
     providerIdentifier: string,
     resume: boolean,
     sessionId = '',
+    account: string | null = null,
   ): Promise<void> {
     let decision: ResumeDecision = 'resume';
     if (resume) {
@@ -104,6 +106,7 @@ export class TasksStore {
       resume,
       sessionId,
       startFresh: decision === 'startFresh',
+      account,
     });
   }
 

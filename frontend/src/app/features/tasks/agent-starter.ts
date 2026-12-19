@@ -15,7 +15,11 @@ export class AgentStarter {
   private readonly terminalStates = inject(TerminalStatesStore);
   private readonly agents = inject(AgentsStore);
 
-  async start(task: Task, provider: string): Promise<void> {
+  /**
+   * Starts the agent given; account is the Claude account it runs with, null
+   * for that of the project.
+   */
+  async start(task: Task, provider: string, account: string | null = null): Promise<void> {
     this.selection.select(task.id);
     const terminalId = await this.layouts.openAgentTab(
       task.id,
@@ -23,7 +27,7 @@ export class AgentStarter {
       provider,
     );
     await this.terminalStates.whileStarting(terminalId, () =>
-      this.tasks.startAgent(task.id, terminalId, provider, false),
+      this.tasks.startAgent(task.id, terminalId, provider, false, '', account),
     );
     this.agents.rememberDefault(provider);
   }

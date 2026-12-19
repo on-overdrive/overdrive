@@ -30,6 +30,13 @@ export interface AgentStartRequest {
      * Resume would continue, given a digest of it when the user wants one.
      */
     "startFresh": boolean;
+
+    /**
+     * Account is the Claude account of a new session, when the user chose
+     * one; nil keeps the one of the project, empty runs the default one. A
+     * resumed session keeps its own.
+     */
+    "account"?: string | null;
 }
 
 /**

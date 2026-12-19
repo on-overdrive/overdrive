@@ -1,6 +1,7 @@
 import { Component, input, output } from '@angular/core';
 import { TerminalRole, type Task } from '@backend/domain';
 import { TeamLink } from '@features/tasks/team-link';
+import { PaneAccount } from './pane-account';
 import { SharedFolderLink } from './shared-folder-link';
 import { AgentIcon } from '@shared/agent-icon';
 import { Icon } from '@shared/icon';
@@ -23,6 +24,7 @@ const ROLE_LABELS: Record<string, string> = {
     AgentIcon,
     Icon,
     IconButton,
+    PaneAccount,
     PromptCacheBadge,
     SharedFolderLink,
     TeamLink,
@@ -39,6 +41,7 @@ const ROLE_LABELS: Record<string, string> = {
       <span class="detail">{{ detail() }}</span>
     }
     @if (role() === 'agent' && task(); as task) {
+      <app-pane-account [task]="task" [terminalId]="terminalId()" [provider]="provider()" />
       <app-team-link
         [task]="task"
         [terminalId]="terminalId()"

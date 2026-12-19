@@ -19,6 +19,7 @@ import { LayoutsStore } from '@features/layout/layouts-store';
 import { AgentStarter } from '@features/tasks/agent-starter';
 import { issueKeyOf } from '@features/tasks/branch-naming';
 import { AgentsStore } from '@core/workspace/agents-store';
+import { ACCOUNT_PROVIDER, ClaudeAccountsStore } from '@core/workspace/claude-accounts-store';
 import { BranchGroupsStore } from '@core/workspace/branch-groups-store';
 import { EditorsStore } from '@core/workspace/editors-store';
 import { onMacOS } from '@core/runtime/desktop-host';
@@ -53,6 +54,7 @@ export class WorkspaceActions {
   private readonly hookSetup = inject(WorktreeHookSetupStore);
   private readonly agents = inject(AgentsStore);
   private readonly agentStarter = inject(AgentStarter);
+  private readonly claudeAccounts = inject(ClaudeAccountsStore);
 
   /** Opens a folder in each installed editor, or in the file manager. */
   private openInItems(folder: string): MenuItem[] {
@@ -356,10 +358,15 @@ export class WorkspaceActions {
     await this.layouts.openTerminalTab(task.id, shell);
   }
 
-  /** Starts an agent in the workspace; asks which one only when there is a choice. */
+  /**
+   * Starts an agent in the workspace; asks which one only when there is a
+   * choice, of agent or of Claude account.
+   */
   newAgent(task: Task): void {
     const usable = this.agents.usable();
-    if (usable.length !== 1) {
+    const choosesAccount =
+      usable[0]?.identifier === ACCOUNT_PROVIDER && this.claudeAccounts.configured();
+    if (usable.length !== 1 || choosesAccount) {
       this.selection.openNewAgent(task.id);
       return;
     }

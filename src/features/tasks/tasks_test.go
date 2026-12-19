@@ -952,6 +952,29 @@ func TestAnAgentRunsWithTheAccountOfItsProjectAndASessionKeepsItsOwn(t *testing.
 	}
 }
 
+func TestANewAgentRunsWithTheAccountTheUserChose(t *testing.T) {
+	environment := newTestEnvironment(t, domain.ProjectConfiguration{})
+	project, _ := environment.orchestrator.dependencies.Projects.Find("project")
+	project.ClaudeAccount = "work"
+	environment.orchestrator.dependencies.Projects = fakeProjects{project: project}
+	task, _ := environment.orchestrator.Create(CreateRequest{ProjectID: "project", Title: "Accounts", ProviderIdentifier: "claude-code"})
+	waitFor(t, func() bool { return environment.terminals.IsRunning(domain.AgentTerminalID(task.ID)) })
+
+	second := domain.NewAgentTerminalID(task.ID)
+	personal := "personal"
+	if err := environment.orchestrator.StartAgent(AgentStartRequest{TaskID: task.ID, TerminalID: second, ProviderIdentifier: "claude-code", Account: &personal}); err != nil {
+		t.Fatal(err)
+	}
+	started := environment.terminals.startedTerminals()
+	if account := started[len(started)-1].Environment["ACCOUNT"]; account != "personal" {
+		t.Fatalf("account = %q, want personal", account)
+	}
+	session, _ := environment.sessions.LatestForAgent(task.ID, second)
+	if session.Account != "personal" {
+		t.Fatalf("session account = %q", session.Account)
+	}
+}
+
 type defaultAccount string
 
 func (account defaultAccount) Resolve(asked string) string {

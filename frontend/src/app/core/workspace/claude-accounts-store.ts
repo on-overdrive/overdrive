@@ -9,6 +9,9 @@ import { inDesktopHost } from '@core/runtime/desktop-host';
 /** The account of the folder Claude Code uses on its own, as the backend names it. */
 const HOME_ACCOUNT = 'home';
 
+/** The agent whose Claude account can be chosen. */
+export const ACCOUNT_PROVIDER = 'claude-code';
+
 /**
  * The Claude accounts Claude Code signs in with, such as a personal and a
  * work subscription. One is the default account, that of the projects which

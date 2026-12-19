@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- New agent chooses the Claude account Claude Code runs with when several are
+  configured, starting on that of the project. With Claude Code as the only
+  agent, it now opens to choose the account.
+- The header of a Claude Code agent names the Claude account its session runs
+  with, once a second account is configured.
+
 ### Removed
 
 - The model of a conversation no longer changes: the button with a sparkle in

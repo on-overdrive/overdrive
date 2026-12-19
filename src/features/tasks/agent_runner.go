@@ -48,10 +48,10 @@ type AgentStartRequest struct {
 	// Choice is the model chosen for the agent; a resumed session keeps its
 	// own. Only the backend sets it.
 	Choice domain.ModelChoice `json:"-"`
-	// Account is the Claude account of a new session, in place of the one of
-	// the project; empty for the default one. A resumed session keeps its own.
-	// Only the backend sets it.
-	Account *string `json:"-"`
+	// Account is the Claude account of a new session, when the user chose
+	// one; nil keeps the one of the project, empty runs the default one. A
+	// resumed session keeps its own.
+	Account *string `json:"account,omitempty"`
 }
 
 // stoppedExitCode is the exit code of a process the user or the application
