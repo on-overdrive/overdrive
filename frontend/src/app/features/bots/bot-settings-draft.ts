@@ -1,5 +1,5 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { BotToolsStore, type BotCapabilities } from '@core/workspace/bot-tools-store';
+import { capabilitiesOf, draftWith, type BotCapabilities } from '@core/workspace/bot-capabilities';
 import { ToastStore } from '@core/notifications/toast-store';
 import { AgentsStore } from '@core/workspace/agents-store';
 import { BotsStore } from '@core/workspace/bots-store';
@@ -15,7 +15,6 @@ export class BotSettingsDraft {
   private readonly bots = inject(BotsStore);
   private readonly selection = inject(SelectionStore);
   private readonly agents = inject(AgentsStore);
-  private readonly tools = inject(BotToolsStore);
   private readonly toasts = inject(ToastStore);
 
   /** The bot being changed; none for a new one. */
@@ -25,7 +24,7 @@ export class BotSettingsDraft {
   readonly face = signal<BotFace>(
     this.bot() ? faceOf(this.bot()!.avatar, this.bot()!.name) : randomFace(),
   );
-  readonly capabilities = signal<BotCapabilities>(this.tools.capabilitiesOf(this.bot()?.id ?? ''));
+  readonly capabilities = signal<BotCapabilities>(capabilitiesOf(this.bot()));
   readonly saving = signal(false);
 
   readonly valid = computed(() => this.name().trim() !== '' && this.agent() !== '');
@@ -38,7 +37,7 @@ export class BotSettingsDraft {
       this.name().trim() !== bot.name ||
       this.agent() !== bot.providerIdentifier ||
       JSON.stringify(this.face()) !== JSON.stringify(faceOf(bot.avatar, bot.name)) ||
-      JSON.stringify(this.capabilities()) !== JSON.stringify(this.tools.capabilitiesOf(bot.id))
+      JSON.stringify(this.capabilities()) !== JSON.stringify(capabilitiesOf(bot))
     );
   });
 
@@ -49,15 +48,13 @@ export class BotSettingsDraft {
   /** Saves the bot and what it is given; false when it failed. */
   async save(): Promise<boolean> {
     this.saving.set(true);
-    const draft = {
-      name: this.name().trim(),
-      providerIdentifier: this.agent(),
-      avatar: this.face(),
-    };
+    const draft = draftWith(
+      { name: this.name().trim(), providerIdentifier: this.agent(), avatar: this.face() },
+      this.capabilities(),
+    );
     try {
       const bot = this.bot();
       const saved = bot ? await this.bots.update(bot.id, draft) : await this.bots.create(draft);
-      await this.tools.save(saved.id, this.capabilities());
       if (!bot) {
         this.selection.selectBot(saved.id);
       }

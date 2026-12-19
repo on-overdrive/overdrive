@@ -7,7 +7,6 @@ import {
   withTool,
 } from '@core/workspace/bot-server-choices';
 import { AgentsStore } from '@core/workspace/agents-store';
-import { BotToolsStore } from '@core/workspace/bot-tools-store';
 import { McpServersStore } from '@core/workspace/mcp-servers-store';
 import { SelectionStore } from '@core/workspace/selection-store';
 import { Icon } from '@shared/icon';
@@ -108,11 +107,14 @@ import { BotSettingsDraft } from './bot-settings-draft';
 export class BotToolsSection {
   protected readonly draft = inject(BotSettingsDraft);
   protected readonly servers = inject(McpServersStore);
-  private readonly tools = inject(BotToolsStore);
   private readonly agents = inject(AgentsStore);
   private readonly selection = inject(SelectionStore);
 
-  protected readonly canLeaveOut = computed(() => this.tools.canLeaveToolOut(this.draft.agent()));
+  protected readonly canLeaveOut = computed(
+    () =>
+      this.agents.providers().find((agent) => agent.identifier === this.draft.agent())
+        ?.supportsMcpToolFilter ?? false,
+  );
   protected readonly agentName = computed(() => this.agents.displayName(this.draft.agent()));
 
   protected given(serverId: string): boolean {

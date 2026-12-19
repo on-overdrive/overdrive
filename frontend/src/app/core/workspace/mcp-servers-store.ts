@@ -1,4 +1,6 @@
 import { Injectable, signal } from '@angular/core';
+import { Service as McpService, Transport, type Server } from '@backend/features/mcpservers';
+import { inDesktopHost } from '@core/runtime/desktop-host';
 
 /** A tool an MCP server offers. */
 export interface McpTool {
@@ -35,46 +37,41 @@ export interface McpServer {
 /** What the user fills in to add or change a server. */
 export type McpServerDraft = Omit<McpServer, 'id' | 'enabled' | 'check'> & { id?: string };
 
-const FAKE_TOOLS: McpTool[] = [
-  { name: 'search', description: 'Searches what the server knows' },
-  { name: 'read', description: 'Reads one item by its identifier' },
-  { name: 'create', description: 'Creates an item' },
-  { name: 'delete', description: 'Deletes an item' },
-];
+function fromBackend(server: Server): McpServer {
+  return {
+    id: server.id,
+    name: server.name,
+    transport: server.transport === Transport.TransportHTTP ? 'http' : 'stdio',
+    command: server.command,
+    arguments: server.arguments ?? [],
+    environment: (server.environment ?? {}) as Record<string, string>,
+    url: server.url,
+    headers: (server.headers ?? {}) as Record<string, string>,
+    enabled: server.enabled,
+    check: server.check
+      ? {
+          tools: server.check.tools ?? [],
+          checkedAt: server.check.checkedAt,
+          error: server.check.error,
+        }
+      : undefined,
+  };
+}
 
-/**
- * The MCP servers of the library.
- *
- * TEMPORARY: kept in memory until the backend of Bots v2 is ready, whose API
- * replaces every method below.
- */
+/** The MCP servers of the library. */
 @Injectable({ providedIn: 'root' })
 export class McpServersStore {
-  readonly servers = signal<McpServer[]>([
-    {
-      id: 'github',
-      name: 'github',
-      transport: 'stdio',
-      command: 'npx',
-      arguments: ['-y', '@modelcontextprotocol/server-github'],
-      environment: {},
-      url: '',
-      headers: {},
-      enabled: true,
-      check: { tools: FAKE_TOOLS, checkedAt: new Date().toISOString(), error: '' },
-    },
-    {
-      id: 'docs',
-      name: 'docs',
-      transport: 'http',
-      command: '',
-      arguments: [],
-      environment: {},
-      url: 'https://docs.example.com/mcp',
-      headers: {},
-      enabled: true,
-    },
-  ]);
+  readonly servers = signal<McpServer[]>([]);
+
+  constructor() {
+    void this.refresh();
+  }
+
+  async refresh(): Promise<void> {
+    if (inDesktopHost()) {
+      this.servers.set(((await McpService.List()) ?? []).map(fromBackend));
+    }
+  }
 
   find(serverId: string): McpServer | undefined {
     return this.servers().find((server) => server.id === serverId);
@@ -82,41 +79,42 @@ export class McpServersStore {
 
   async save(draft: McpServerDraft): Promise<McpServer> {
     const existing = draft.id ? this.find(draft.id) : undefined;
-    const saved: McpServer = {
-      ...draft,
-      id: existing?.id ?? `${draft.name}-${Date.now()}`,
+    const saved = await McpService.Save({
+      id: existing?.id ?? '',
+      name: draft.name,
+      transport: draft.transport === 'http' ? Transport.TransportHTTP : Transport.TransportStdio,
+      command: draft.command,
+      arguments: draft.arguments,
+      environment: draft.environment,
+      url: draft.url,
+      headers: draft.headers,
       enabled: existing?.enabled ?? true,
-      check: existing?.check,
-    };
-    this.servers.update((servers) =>
-      existing
-        ? servers.map((server) => (server.id === saved.id ? saved : server))
-        : [...servers, saved],
-    );
-    return saved;
+      check: null,
+    });
+    await this.refresh();
+    return fromBackend(saved);
   }
 
   async remove(serverId: string): Promise<void> {
-    this.servers.update((servers) => servers.filter((server) => server.id !== serverId));
+    await McpService.Delete(serverId);
+    await this.refresh();
   }
 
   async setEnabled(serverId: string, enabled: boolean): Promise<void> {
-    this.servers.update((servers) =>
-      servers.map((server) => (server.id === serverId ? { ...server, enabled } : server)),
-    );
+    await McpService.SetEnabled(serverId, enabled);
+    await this.refresh();
   }
 
   /** Connects to the server and keeps the tools it lists. */
   async test(serverId: string): Promise<void> {
-    await new Promise((resolve) => setTimeout(resolve, 600));
-    const check: McpCheck = { tools: FAKE_TOOLS, checkedAt: new Date().toISOString(), error: '' };
-    this.servers.update((servers) =>
-      servers.map((server) => (server.id === serverId ? { ...server, check } : server)),
-    );
+    await McpService.Test(serverId);
+    await this.refresh();
   }
 
   /** Adds the servers declared in Claude Code; returns how many are new. */
   async importFromClaudeCode(): Promise<number> {
-    return 0;
+    const added = (await McpService.ImportFromClaudeCode()) ?? [];
+    await this.refresh();
+    return added.length;
   }
 }

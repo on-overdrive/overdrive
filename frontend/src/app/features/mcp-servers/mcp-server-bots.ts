@@ -1,6 +1,8 @@
 import { Component, inject, input } from '@angular/core';
+import type { Bot } from '@backend/features/bots';
 import { ToastStore } from '@core/notifications/toast-store';
-import { BotToolsStore } from '@core/workspace/bot-tools-store';
+import { capabilitiesOf, draftWith } from '@core/workspace/bot-capabilities';
+import { givesServer, withServer } from '@core/workspace/bot-server-choices';
 import { BotsStore } from '@core/workspace/bots-store';
 import type { McpServer } from '@core/workspace/mcp-servers-store';
 import { BotAvatar } from '@shared/bot-avatar';
@@ -25,9 +27,9 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
             [attr.aria-label]="
               'Give {server} to {bot}' | t: { server: server().name, bot: bot.name }
             "
-            [checked]="tools.gets(bot.id, server().id)"
+            [checked]="gets(bot, server().id)"
             [disabled]="!server().enabled"
-            (change)="give(bot.id, $any($event.target).checked)"
+            (change)="give(bot, $any($event.target).checked)"
           />
         </label>
       } @empty {
@@ -67,12 +69,22 @@ export class McpServerBots {
   readonly server = input.required<McpServer>();
 
   protected readonly bots = inject(BotsStore);
-  protected readonly tools = inject(BotToolsStore);
   private readonly toasts = inject(ToastStore);
 
-  protected async give(botId: string, given: boolean): Promise<void> {
+  protected gets(bot: Bot, serverId: string): boolean {
+    return givesServer(capabilitiesOf(bot).servers, serverId);
+  }
+
+  protected async give(bot: Bot, given: boolean): Promise<void> {
+    const capabilities = capabilitiesOf(bot);
     try {
-      await this.tools.setServer(botId, this.server().id, given);
+      await this.bots.update(
+        bot.id,
+        draftWith(bot, {
+          ...capabilities,
+          servers: withServer(capabilities.servers, this.server().id, given),
+        }),
+      );
     } catch (error) {
       this.toasts.showFailure(error);
     }
