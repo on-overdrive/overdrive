@@ -1,6 +1,8 @@
 package agents
 
 import (
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"testing"
@@ -68,5 +70,48 @@ func TestCodexUpdatesThroughThePackageManagerThatInstalledIt(t *testing.T) {
 		if got := codexUpdateCommand(test.executable)[0]; got != test.want {
 			t.Errorf("%s: updates with %s, want %s", test.executable, got, test.want)
 		}
+	}
+}
+
+func TestClaudeCodeRemoteLatestFollowsTheChannelOfTheUser(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
+		if request.URL.Path != "/-/package/@anthropic-ai/claude-code/dist-tags" {
+			http.NotFound(writer, request)
+			return
+		}
+		_, _ = writer.Write([]byte(`{"latest":"2.1.353","stable":"2.1.352"}`))
+	}))
+	defer server.Close()
+	previous := registryAddress
+	registryAddress = server.URL
+	defer func() { registryAddress = previous }()
+	t.Setenv("CLAUDE_CONFIG_DIR", "")
+
+	home := t.TempDir()
+	if latest := claudeCodeRemoteLatest(home); latest != "2.1.353" {
+		t.Fatalf("latest = %q", latest)
+	}
+	if err := os.MkdirAll(filepath.Join(home, ".claude"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(home, ".claude", "settings.json"), []byte(`{"autoUpdatesChannel":"stable"}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if latest := claudeCodeRemoteLatest(home); latest != "2.1.352" {
+		t.Fatalf("stable = %q", latest)
+	}
+}
+
+func TestRegistryTagIsEmptyWhenTheRegistryFails(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, _ *http.Request) {
+		writer.WriteHeader(http.StatusInternalServerError)
+	}))
+	defer server.Close()
+	previous := registryAddress
+	registryAddress = server.URL
+	defer func() { registryAddress = previous }()
+
+	if latest := registryTag(claudeCodePackage, "latest"); latest != "" {
+		t.Fatalf("latest = %q", latest)
 	}
 }

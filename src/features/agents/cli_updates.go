@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"net/http"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -22,7 +23,16 @@ const (
 	versionCommandTimeout = 10 * time.Second
 	// cliUpdateTerminalTitle names the terminal an update runs in.
 	cliUpdateTerminalTitle = "Update %s"
+	// registryTimeout bounds how long the package registry may take.
+	registryTimeout = 10 * time.Second
+	// claudeCodePackage is the npm package of Claude Code, whose release tags
+	// also name the versions its native installs update to.
+	claudeCodePackage = "@anthropic-ai/claude-code"
 )
+
+// registryAddress serves the release tags of npm packages; a variable so
+// that tests serve their own.
+var registryAddress = "https://registry.npmjs.org"
 
 // versionPattern finds a version such as 2.1.348 in what a command prints.
 var versionPattern = regexp.MustCompile(`\d+\.\d+\.\d+`)
@@ -30,6 +40,9 @@ var versionPattern = regexp.MustCompile(`\d+\.\d+\.\d+`)
 // cliUpdateSource tells where the latest version of an agent command line
 // is read, and how it updates.
 type cliUpdateSource struct {
+	// remoteLatest asks the network for the latest version; nil when there is
+	// no known place to ask, empty when the answer did not come.
+	remoteLatest func(home string) string
 	// localLatest reads the latest version the command line itself noted,
 	// without the network; nil when it notes none, so its updates are not
 	// told.
@@ -44,6 +57,7 @@ type cliUpdateSource struct {
 // source yet.
 var cliUpdateSources = map[string]cliUpdateSource{
 	"claude-code": {
+		remoteLatest:  claudeCodeRemoteLatest,
 		localLatest:   claudeCodeLatest,
 		updateCommand: func(executable string) []string { return []string{executable, "update"} },
 	},
@@ -103,8 +117,15 @@ func (service *Service) CLIUpdates() []CLIUpdate {
 			continue
 		}
 		latest := ""
+		if source.remoteLatest != nil {
+			latest = source.remoteLatest(home)
+		}
+		// The note of the command line stands in when the network does not
+		// answer; it may lag behind, never run ahead.
 		if source.localLatest != nil {
-			latest = source.localLatest(home)
+			if noted := source.localLatest(home); latest == "" || compareVersions(noted, latest) > 0 {
+				latest = noted
+			}
 		}
 		updates = append(updates, CLIUpdate{
 			Identifier:       available.Identifier,
@@ -153,6 +174,61 @@ func installedVersion(executable string) string {
 		return ""
 	}
 	return versionPattern.FindString(string(output))
+}
+
+// claudeCodeRemoteLatest asks the npm registry for the version Claude Code
+// updates to on the channel the user chose, latest unless set to stable.
+// The changelog Claude Code keeps can lag behind by days.
+func claudeCodeRemoteLatest(home string) string {
+	tag := "latest"
+	if claudeCodeChannel(home) == "stable" {
+		tag = "stable"
+	}
+	return registryTag(claudeCodePackage, tag)
+}
+
+// claudeCodeChannel reads the update channel in the settings of Claude Code,
+// in CLAUDE_CONFIG_DIR or ~/.claude; empty when none is set.
+func claudeCodeChannel(home string) string {
+	directory := os.Getenv("CLAUDE_CONFIG_DIR")
+	if directory == "" {
+		directory = filepath.Join(home, ".claude")
+	}
+	content, err := os.ReadFile(filepath.Join(directory, "settings.json"))
+	if err != nil {
+		return ""
+	}
+	var settings struct {
+		AutoUpdatesChannel string `json:"autoUpdatesChannel"`
+	}
+	if json.Unmarshal(content, &settings) != nil {
+		return ""
+	}
+	return settings.AutoUpdatesChannel
+}
+
+// registryTag reads the version a release tag of an npm package names;
+// empty when the registry does not answer.
+func registryTag(packageName string, tag string) string {
+	ctx, cancel := context.WithTimeout(context.Background(), registryTimeout)
+	defer cancel()
+	request, err := http.NewRequestWithContext(ctx, http.MethodGet, registryAddress+"/-/package/"+packageName+"/dist-tags", nil)
+	if err != nil {
+		return ""
+	}
+	response, err := http.DefaultClient.Do(request)
+	if err != nil {
+		return ""
+	}
+	defer func() { _ = response.Body.Close() }()
+	if response.StatusCode != http.StatusOK {
+		return ""
+	}
+	var tags map[string]string
+	if json.NewDecoder(response.Body).Decode(&tags) != nil {
+		return ""
+	}
+	return versionPattern.FindString(tags[tag])
 }
 
 // claudeCodeLatest reads the newest version in the changelog Claude Code

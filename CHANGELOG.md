@@ -22,6 +22,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A new version of Claude Code is announced as soon as it is out, read from
+  the npm registry on the update channel set in Claude Code, rather than days
+  later, once Claude Code noted it.
 - Voice dictation no longer fails with "The request is not allowed" after
   WebKit refused the microphone once.
 - Links and code inside bold or italic text show as such, and a long cell no
