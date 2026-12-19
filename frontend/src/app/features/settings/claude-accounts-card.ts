@@ -148,10 +148,12 @@ import { SelectMenu, type SelectMenuOption } from '@shared/select-menu';
       max-width: 240px;
       font-weight: 600;
     }
-    /* The controls of an account stay together, on its right; they go under
-       its name together when the card gets narrow. */
+    /* The controls of an account stay together, on its right, level with its
+       name rather than with its status under it; they go under its name
+       together when the card gets narrow. */
     .actions {
       display: flex;
+      align-self: flex-start;
       flex: 0 1 auto;
       flex-wrap: wrap;
       align-items: center;
