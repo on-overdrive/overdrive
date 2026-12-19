@@ -73,7 +73,6 @@ const SORT_LABELS: Record<ConversationSort, string> = {
         [size]="14"
         (pressed)="openSortMenu($event)"
       />
-      <app-icon-button icon="folderPlus" label="New folder" [size]="14" (pressed)="newFolder()" />
     </div>
     <div class="days">
       @if (arranged().pinned.length > 0) {
