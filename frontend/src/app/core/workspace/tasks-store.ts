@@ -20,6 +20,7 @@ import { onRuntimeEvent } from '@core/runtime/runtime-events';
 import { forgetChanged, tasksNeedingAttention, type SeenStatuses } from './attention';
 import { ResumeGuard, type ResumeDecision } from './resume-guard';
 import { SelectionStore } from './selection-store';
+import { arrangeTasks } from './task-order';
 
 /**
  * Every task, kept in sync with the backend events, and the actions on them.
@@ -150,6 +151,12 @@ export class TasksStore {
 
   async rename(taskId: string, title: string): Promise<void> {
     this.upsert(await TasksService.Rename(taskId, title));
+  }
+
+  /** Places the worktrees of a project in the given order. */
+  async reorder(taskIds: string[]): Promise<void> {
+    this.tasks.update((tasks) => arrangeTasks(tasks, taskIds));
+    await TasksService.Reorder(taskIds);
   }
 
   async remove(request: DeleteRequest): Promise<void> {

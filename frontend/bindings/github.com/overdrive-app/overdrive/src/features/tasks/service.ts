@@ -71,7 +71,7 @@ export function LinkedTasks(): $CancellablePromise<boolean> {
 }
 
 /**
- * List returns every task, newest first.
+ * List returns every task, in the order of the user, new ones first.
  */
 export function List(): $CancellablePromise<domain$0.Task[] | null> {
     return $Call.ByID(1473431202);
@@ -116,6 +116,13 @@ export function Rename(taskID: string, title: string): $CancellablePromise<domai
  */
 export function ReopenWorktree(taskID: string): $CancellablePromise<string> {
     return $Call.ByID(2983165630, taskID);
+}
+
+/**
+ * Reorder places the worktrees of a project in the given order.
+ */
+export function Reorder(taskIDs: string[] | null): $CancellablePromise<void> {
+    return $Call.ByID(2946344909, taskIDs);
 }
 
 /**

@@ -12,6 +12,7 @@ import { BranchOpener } from './branch-opener';
 import { CollapsedProjectsStore } from './collapsed-projects-store';
 import { ProjectHeader } from './project-header';
 import { WorkspaceActions } from './workspace-actions';
+import { WorktreeReorder } from './worktree-reorder';
 
 /**
  * A project card in the sidebar: its header, its main branch first, its
@@ -21,7 +22,7 @@ import { ProjectFilterStore } from './project-filter-store';
 
 @Component({
   selector: 'app-project-group',
-  imports: [ProjectHeader, MainWorkspaceItem, TaskListItem],
+  imports: [ProjectHeader, MainWorkspaceItem, TaskListItem, WorktreeReorder],
   templateUrl: './project-group.html',
   styleUrl: './project-group.css',
   host: {

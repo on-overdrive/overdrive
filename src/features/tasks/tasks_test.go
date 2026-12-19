@@ -997,3 +997,46 @@ func TestAProjectWithoutAnAccountRunsWithTheDefaultOneAndKeepsIt(t *testing.T) {
 		t.Fatalf("session account = %q, want the default one", session.Account)
 	}
 }
+
+func TestWorktreesKeepTheOrderOfTheUserAfterTheNewOnes(t *testing.T) {
+	environment := newTestEnvironment(t, domain.ProjectConfiguration{})
+	created := time.Now()
+	save := func(taskID string, age time.Duration) {
+		t.Helper()
+		task := domain.Task{
+			ID: taskID, ProjectID: "project", Kind: domain.TaskKindWorktree, Title: taskID,
+			ProviderIdentifier: "claude", Status: domain.TaskStatusIdle, CreatedAt: created.Add(-age), UpdatedAt: created,
+		}
+		if err := environment.repository.Save(task); err != nil {
+			t.Fatal(err)
+		}
+	}
+	expectOrder := func(expected ...string) {
+		t.Helper()
+		listed, err := environment.repository.List()
+		if err != nil {
+			t.Fatal(err)
+		}
+		taskIDs := []string{}
+		for _, task := range listed {
+			taskIDs = append(taskIDs, task.ID)
+		}
+		if !slices.Equal(taskIDs, expected) {
+			t.Fatalf("order = %v, want %v", taskIDs, expected)
+		}
+	}
+	save("first", 3*time.Hour)
+	save("second", 2*time.Hour)
+	save("third", time.Hour)
+	expectOrder("third", "second", "first")
+
+	if err := environment.repository.Reorder([]string{"first", "third", "second"}); err != nil {
+		t.Fatal(err)
+	}
+	expectOrder("first", "third", "second")
+
+	// Saving a task again, as when its status changes, keeps its place.
+	save("second", 2*time.Hour)
+	save("new", 0)
+	expectOrder("new", "first", "third", "second")
+}

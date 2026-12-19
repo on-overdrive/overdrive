@@ -11,6 +11,7 @@ import { ToastStore } from '@core/notifications/toast-store';
 import { ProjectsStore } from '@core/workspace/projects-store';
 import { SelectionStore } from '@core/workspace/selection-store';
 import { TasksStore } from '@core/workspace/tasks-store';
+import { WorktreeOrderStore } from '@core/workspace/worktree-order-store';
 import { TaskStatus } from '@backend/domain';
 import { AgentStatusesStore } from '@core/workspace/agent-statuses-store';
 import { panesOf } from '@features/layout/layout-operations';
@@ -40,6 +41,7 @@ const ATTENTION_RANK: Partial<Record<TaskStatus, number>> = {
 export class WorkspaceActions {
   private readonly projects = inject(ProjectsStore);
   private readonly tasks = inject(TasksStore);
+  private readonly worktreeOrder = inject(WorktreeOrderStore);
   private readonly selection = inject(SelectionStore);
   private readonly layouts = inject(LayoutsStore);
   private readonly confirmations = inject(ConfirmationStore);
@@ -157,12 +159,16 @@ export class WorkspaceActions {
       );
     }
     if (task && task.kind !== 'main') {
-      items.push({
-        label: 'Delete the worktree…',
-        icon: 'trash',
-        tone: 'danger',
-        run: () => this.selection.openDeletion(task.id),
-      });
+      items.push(
+        ...this.orderItems(task),
+        {},
+        {
+          label: 'Delete the worktree…',
+          icon: 'trash',
+          tone: 'danger',
+          run: () => this.selection.openDeletion(task.id),
+        },
+      );
     } else {
       items.push(
         project.pinned
@@ -193,6 +199,26 @@ export class WorkspaceActions {
       );
     }
     return items;
+  }
+
+  /** The entries that move a worktree among those of its project, for those who do not drag. */
+  private orderItems(task: Task): MenuItem[] {
+    const previous = this.worktreeOrder.neighbor(task, -1);
+    const next = this.worktreeOrder.neighbor(task, 1);
+    return [
+      {
+        label: 'Move up',
+        icon: 'push',
+        disabled: !previous,
+        run: () => previous && void this.worktreeOrder.drop(task, previous, 'before'),
+      },
+      {
+        label: 'Move down',
+        icon: 'pull',
+        disabled: !next,
+        run: () => next && void this.worktreeOrder.drop(task, next, 'after'),
+      },
+    ];
   }
 
   /** The context menu of a group card. */

@@ -7,6 +7,7 @@ import { TasksStore } from '@core/workspace/tasks-store';
 import { ProjectFilterStore } from '@features/projects/project-filter-store';
 import { BranchOpener } from '@features/projects/branch-opener';
 import { WorkspaceActions } from '@features/projects/workspace-actions';
+import { WorktreeReorder } from '@features/projects/worktree-reorder';
 import { MainWorkspaceItem } from '@features/tasks/main-workspace-item';
 import { TaskListItem } from '@features/tasks/task-list-item';
 import { taskStatusLabel } from '@features/tasks/task-status-label';
@@ -43,7 +44,15 @@ interface CompactProject {
  */
 @Component({
   selector: 'app-compact-projects',
-  imports: [TranslatePipe, IconButton, ProjectAvatar, StatusDot, MainWorkspaceItem, TaskListItem],
+  imports: [
+    TranslatePipe,
+    IconButton,
+    ProjectAvatar,
+    StatusDot,
+    MainWorkspaceItem,
+    TaskListItem,
+    WorktreeReorder,
+  ],
   host: { '(keydown.escape)': 'closePeek()' },
   template: `
     <nav class="column" [attr.aria-label]="'Projects' | t">
@@ -155,7 +164,7 @@ interface CompactProject {
             </li>
           }
           @for (task of peeked.entry.worktrees; track task.id) {
-            <li class="worktree">
+            <li class="worktree" [appWorktreeReorder]="task">
               <app-task-list-item
                 [task]="task"
                 [selected]="task.id === selection.taskId()"

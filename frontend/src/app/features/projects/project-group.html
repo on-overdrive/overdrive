@@ -23,7 +23,7 @@
       </li>
     }
     @for (task of worktrees(); track task.id) {
-      <li class="worktree">
+      <li class="worktree" [appWorktreeReorder]="task">
         <app-task-list-item
           [task]="task"
           [selected]="task.id === selection.taskId()"
