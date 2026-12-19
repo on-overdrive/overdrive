@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Bots can be put in the order you like and pinned to show first. Conversations
+  of a bot can be pinned and sorted into folders, which never delete them, and
+  searched by title and by what was said, with an excerpt of each match.
 - The settings of a bot are a screen with sections: Identity, Agent & model
   (agent, model, effort, context profile), Skills & tools (the MCP servers of
   the library with a switch per tool, and the tools of Overdrive), Triggers

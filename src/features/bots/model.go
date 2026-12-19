@@ -73,6 +73,11 @@ type Bot struct {
 	// HasImage tells that the bot has an image of its own, drawn in place of
 	// its face, which stays saved underneath. Image returns it.
 	HasImage bool `json:"hasImage"`
+	// Pinned bots show first. Order is the place of the bot among the bots
+	// of the same kind, the list being sorted already: pinned bots first, each
+	// kind by order.
+	Pinned bool `json:"pinned"`
+	Order  int  `json:"order"`
 	AgentSettings
 	// Folder holds soul.md, the memory and the instructions of the bot.
 	Folder string `json:"folder"`
@@ -102,6 +107,13 @@ type Conversation struct {
 	EndedAt    *time.Time `json:"endedAt"`
 	// Running tells that the agent of the conversation runs.
 	Running bool `json:"running"`
+	// LastActivityAt is when the conversation last changed: its transcript
+	// was last written, else it ended, else it started.
+	LastActivityAt time.Time `json:"lastActivityAt"`
+	// Pinned conversations show first, in the order they were pinned.
+	Pinned bool `json:"pinned"`
+	// FolderID is the folder the conversation sits in; empty outside any.
+	FolderID string `json:"folderId"`
 }
 
 func (draft Draft) normalized() (Draft, error) {

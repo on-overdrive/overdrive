@@ -77,6 +77,14 @@ export interface Bot {
     "hasImage": boolean;
 
     /**
+     * Pinned bots show first. Order is the place of the bot among the bots
+     * of the same kind, the list being sorted already: pinned bots first, each
+     * kind by order.
+     */
+    "pinned": boolean;
+    "order": number;
+
+    /**
      * Choice is the model and effort of the bot; empty keeps the model the
      * options of its agent give the work of bots.
      */
@@ -129,6 +137,42 @@ export interface Conversation {
      * Running tells that the agent of the conversation runs.
      */
     "running": boolean;
+
+    /**
+     * LastActivityAt is when the conversation last changed: its transcript
+     * was last written, else it ended, else it started.
+     */
+    "lastActivityAt": string;
+
+    /**
+     * Pinned conversations show first, in the order they were pinned.
+     */
+    "pinned": boolean;
+
+    /**
+     * FolderID is the folder the conversation sits in; empty outside any.
+     */
+    "folderId": string;
+}
+
+/**
+ * ConversationMatch is a conversation whose title or messages hold the words
+ * searched for.
+ */
+export interface ConversationMatch {
+    "terminalId": string;
+    "title": string;
+
+    /**
+     * Excerpt is a short piece of the text around the first word found.
+     */
+    "excerpt": string;
+
+    /**
+     * InMessages tells that the messages hold the words, not only the title.
+     */
+    "inMessages": boolean;
+    "lastActivityAt": string;
 }
 
 /**
@@ -161,6 +205,14 @@ export interface Draft {
      * bot does not get, on top of those turned off in Token savings.
      */
     "leftOutOverdriveTools": string[] | null;
+}
+
+/**
+ * Folder groups conversations of a bot. Deleting it never deletes them.
+ */
+export interface Folder {
+    "id": string;
+    "name": string;
 }
 
 /**

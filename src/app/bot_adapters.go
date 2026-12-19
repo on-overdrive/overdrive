@@ -101,6 +101,10 @@ func (adapter botFirstPrompts) FirstPrompt(providerIdentifier string, providerSe
 	return prompt
 }
 
+func (adapter botFirstPrompts) Transcript(providerIdentifier string, providerSessionIdentifier string) string {
+	return adapter.launcher.Transcript(providerIdentifier, providerSessionIdentifier)
+}
+
 // botTokens reads the tokens a bot used, from the transcripts of Claude Code.
 type botTokens struct {
 	projectsDirectory string

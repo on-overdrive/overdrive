@@ -36,6 +36,13 @@ export function Create(draft: $models.Draft): $CancellablePromise<$models.Bot> {
 }
 
 /**
+ * CreateFolder adds a folder at the end of the folders of a bot.
+ */
+export function CreateFolder(botID: string, name: string): $CancellablePromise<$models.Folder> {
+    return $Call.ByID(3547425828, botID, name);
+}
+
+/**
  * Delete forgets a bot and removes its folder, with its memory.
  */
 export function Delete(botID: string): $CancellablePromise<void> {
@@ -52,11 +59,27 @@ export function DeleteConversation(botID: string, terminalID: string): $Cancella
 }
 
 /**
+ * DeleteFolder removes a folder. Its conversations go back out of it: none is
+ * deleted.
+ */
+export function DeleteFolder(botID: string, folderID: string): $CancellablePromise<void> {
+    return $Call.ByID(625779595, botID, folderID);
+}
+
+/**
  * Enabled reports whether the bots are on. Off, they show nowhere and nothing
  * wakes them.
  */
 export function Enabled(): $CancellablePromise<boolean> {
     return $Call.ByID(1780956245);
+}
+
+/**
+ * Folders returns the folders of the conversations of a bot, in the order
+ * the user gave them.
+ */
+export function Folders(botID: string): $CancellablePromise<$models.Folder[] | null> {
+    return $Call.ByID(1594813993, botID);
 }
 
 /**
@@ -71,6 +94,46 @@ export function Image(botID: string): $CancellablePromise<string> {
  */
 export function List(): $CancellablePromise<$models.Bot[] | null> {
     return $Call.ByID(4122257628);
+}
+
+/**
+ * Move puts a bot at a position among the bots of its kind: pinned bots move
+ * among the pinned ones, the others among the rest. The position counts from
+ * zero in the whole list as it shows, and is held to the bots of its kind.
+ */
+export function Move(botID: string, position: number): $CancellablePromise<void> {
+    return $Call.ByID(3582056545, botID, position);
+}
+
+/**
+ * MoveBefore puts a bot just before another one; with no other bot, at the end
+ * of its kind. A bot cannot cross from the pinned bots to the others this way:
+ * it goes to the edge of its own kind.
+ */
+export function MoveBefore(botID: string, beforeID: string): $CancellablePromise<void> {
+    return $Call.ByID(1802579402, botID, beforeID);
+}
+
+/**
+ * MoveConversation puts a conversation in a folder; with no folder, it goes
+ * back out of the folder it was in.
+ */
+export function MoveConversation(botID: string, terminalID: string, folderID: string): $CancellablePromise<void> {
+    return $Call.ByID(1203092618, botID, terminalID, folderID);
+}
+
+/**
+ * MoveFolder puts a folder at a position among the folders, from zero.
+ */
+export function MoveFolder(botID: string, folderID: string, position: number): $CancellablePromise<void> {
+    return $Call.ByID(3686590337, botID, folderID, position);
+}
+
+/**
+ * PinConversation pins a conversation, which then shows first, or unpins it.
+ */
+export function PinConversation(botID: string, terminalID: string, pinned: boolean): $CancellablePromise<void> {
+    return $Call.ByID(334863132, botID, terminalID, pinned);
 }
 
 /**
@@ -96,12 +159,29 @@ export function RenameConversation(botID: string, terminalID: string, title: str
 }
 
 /**
+ * RenameFolder names a folder.
+ */
+export function RenameFolder(botID: string, folderID: string, name: string): $CancellablePromise<void> {
+    return $Call.ByID(515072422, botID, folderID, name);
+}
+
+/**
  * ResumeConversation runs the agent of an earlier conversation again, in
  * its own terminal, and returns that terminal. The agent goes on with the
  * prompt when there is one.
  */
 export function ResumeConversation(botID: string, sessionID: string, prompt: string): $CancellablePromise<string> {
     return $Call.ByID(2211174568, botID, sessionID, prompt);
+}
+
+/**
+ * SearchConversations finds the conversations of a bot whose title and
+ * messages together hold all the words of the query, the latest first. It
+ * reads the transcripts the agent keeps, within limits: the latest 200
+ * conversations, the first 8 MB of each, and 50 matches.
+ */
+export function SearchConversations(botID: string, query: string): $CancellablePromise<$models.ConversationMatch[] | null> {
+    return $Call.ByID(2680955556, botID, query);
 }
 
 /**
@@ -117,6 +197,14 @@ export function SetEnabled(enabled: boolean): $CancellablePromise<void> {
  */
 export function SetImage(botID: string, path: string): $CancellablePromise<$models.Bot> {
     return $Call.ByID(3087113945, botID, path);
+}
+
+/**
+ * SetPinned pins a bot, which then shows first at the end of the pinned ones,
+ * or unpins it, which puts it at the top of the others.
+ */
+export function SetPinned(botID: string, pinned: boolean): $CancellablePromise<void> {
+    return $Call.ByID(2978811534, botID, pinned);
 }
 
 /**
