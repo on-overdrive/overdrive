@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- The settings of a bot are a screen with sections: Identity, Agent & model
+  (agent, model, effort, context profile), Skills & tools (the MCP servers of
+  the library with a switch per tool, and the tools of Overdrive), Triggers
+  and Activity. A new bot still asks only its name, face and agent first.
+- Skills & tools, reached from the bots list: the MCP servers of the library
+  (a local command or an HTTP address, or imported from Claude Code), each with
+  its connection, its tools, a test, and a switch for every bot. Where an agent
+  cannot leave a tool out, the screens say so.
 - An agent can be turned off in its settings: it stays installed and its
   conversations still resume, but new tasks, new agents, transfers, reviews,
   bots and schedules no longer offer it, nor does Overdrive announce its
