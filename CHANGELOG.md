@@ -11,6 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- The conversation of an agent can go on with another model: the button with
+  a sparkle in the header of its pane, or `task model` on the command line. A
+  running agent restarts on it at once and resumes its conversation. `task
+  create`, `task start`, `task resume` and the `task_create` tool of the agents
+  take `--model` and `--effort` too.
 - An agent can be turned off in its settings: it stays installed and its
   conversations still resume, but new tasks, new agents, transfers, reviews,
   bots and schedules no longer offer it, nor does Overdrive announce its

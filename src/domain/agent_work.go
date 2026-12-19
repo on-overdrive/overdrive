@@ -6,8 +6,8 @@ type AgentWork string
 // ModelChoice is the model and the effort chosen for one agent; an empty one
 // keeps what the settings give its kind of work.
 type ModelChoice struct {
-	Model  string
-	Effort string
+	Model  string `json:"model"`
+	Effort string `json:"effort"`
 }
 
 // Kinds of work.

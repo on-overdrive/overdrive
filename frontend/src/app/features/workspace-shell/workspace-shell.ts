@@ -17,6 +17,7 @@ import { SidePanel } from '@features/side-panel/side-panel';
 import { NewTaskDialog } from '@features/tasks/new-task-dialog';
 import { OpenBranchDialog } from '@features/tasks/open-branch-dialog';
 import { NewAgentDialog } from '@features/tasks/new-agent-dialog';
+import { ModelChangeDialog } from '@features/tasks/model-change-dialog';
 import { TransferDialog } from '@features/tasks/transfer-dialog';
 import { ProjectRunStore } from '@features/project-run/project-run-store';
 import { RunConfigurationDialog } from '@features/project-run/run-configuration-dialog';
@@ -91,6 +92,7 @@ import { MotionStore } from '@core/theme/motion-store';
     ResizeHandle,
     NewAgentDialog,
     TransferDialog,
+    ModelChangeDialog,
     CloneRepositoryDialog,
     ContextMenu,
     DeleteTaskDialog,

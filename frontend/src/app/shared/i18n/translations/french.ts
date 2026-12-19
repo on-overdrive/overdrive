@@ -2038,4 +2038,15 @@ export const FRENCH: Record<string, string> = {
     'Désactivé, il n’est plus proposé pour les nouvelles tâches, les nouveaux agents ni les transferts. Il reste installé et ses conversations reprennent toujours.',
   'Turned off': 'Désactivé',
   'turned off': 'désactivé',
+  'Change the model': 'Changer le modèle',
+  'Model of {agent}': 'Modèle de {agent}',
+  'The agent restarts on it at once and resumes its conversation; in the middle of its work, it goes on with it. The next message reads the whole conversation again, without the prompt cache.':
+    'L’agent redémarre aussitôt dessus et reprend sa conversation ; s’il était en plein travail, il le poursuit. Le message suivant relit toute la conversation, sans le cache de prompt.',
+  'The agent takes it when it starts again, resuming its conversation.':
+    'L’agent le prendra à sa prochaine reprise, en reprenant sa conversation.',
+  'Restart on this model': 'Redémarrer sur ce modèle',
+  'The agent goes on with {model}': 'L’agent continue avec {model}',
+  'The agent goes on with the model of the settings':
+    'L’agent continue avec le modèle des réglages',
+  'This agent has no conversation yet': 'Cet agent n’a pas encore de conversation',
 };

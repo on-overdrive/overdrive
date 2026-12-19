@@ -28,6 +28,8 @@ export class SelectionStore {
   readonly taskIdForNewAgent = signal<string | undefined>(undefined);
   /** The session whose work goes to another agent. */
   readonly sessionForTransfer = signal<AgentSession | undefined>(undefined);
+  /** The session whose agent goes on with another model. */
+  readonly sessionForModel = signal<AgentSession | undefined>(undefined);
   readonly cloneOpen = signal(false);
   /** The project whose icon the user customises. */
   readonly projectIdForAvatar = signal<string | undefined>(undefined);

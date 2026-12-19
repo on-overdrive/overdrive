@@ -21,6 +21,11 @@ export interface AgentSession {
     "work"?: AgentWork;
 
     /**
+     * Choice is the model chosen for this session, kept when it resumes.
+     */
+    "choice": ModelChoice;
+
+    /**
      * Account is the Claude account the session ran with, kept when it
      * resumes; empty for the default one.
      */
@@ -452,6 +457,15 @@ export interface LimitShare {
      * UsedPercentage is the share of the limit used now.
      */
     "usedPercentage": number;
+}
+
+/**
+ * ModelChoice is the model and the effort chosen for one agent; an empty one
+ * keeps what the settings give its kind of work.
+ */
+export interface ModelChoice {
+    "model": string;
+    "effort": string;
 }
 
 /**

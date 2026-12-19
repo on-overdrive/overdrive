@@ -14,6 +14,7 @@
   [closable]="!isAgent()"
   [transferable]="isAgent() && !preparing()"
   (transferred)="transfer()"
+  (modelChanged)="changeModel()"
   [runnable]="!!task().worktreePath && !preparing()"
   [projectRunning]="projectRuns.running(task().id)"
   (ran)="projectRuns.run(task())"
