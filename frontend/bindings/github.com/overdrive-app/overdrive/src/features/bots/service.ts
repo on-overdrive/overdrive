@@ -60,6 +60,13 @@ export function Enabled(): $CancellablePromise<boolean> {
 }
 
 /**
+ * Image returns the image of a bot as a data URL; empty when it has none.
+ */
+export function Image(botID: string): $CancellablePromise<string> {
+    return $Call.ByID(1732207329, botID);
+}
+
+/**
  * List returns the bots, the oldest first.
  */
 export function List(): $CancellablePromise<$models.Bot[] | null> {
@@ -71,6 +78,13 @@ export function List(): $CancellablePromise<$models.Bot[] | null> {
  */
 export function Reactions(botID: string): $CancellablePromise<$models.Reaction[] | null> {
     return $Call.ByID(978493748, botID);
+}
+
+/**
+ * RemoveImage takes the image of a bot away: its face is drawn again.
+ */
+export function RemoveImage(botID: string): $CancellablePromise<$models.Bot> {
+    return $Call.ByID(2337285457, botID);
 }
 
 /**
@@ -98,6 +112,23 @@ export function SetEnabled(enabled: boolean): $CancellablePromise<void> {
 }
 
 /**
+ * SetImage gives a bot the image of a file the user picked, drawn in place of
+ * its face. The face stays saved, and comes back with RemoveImage.
+ */
+export function SetImage(botID: string, path: string): $CancellablePromise<$models.Bot> {
+    return $Call.ByID(3087113945, botID, path);
+}
+
+/**
+ * SetSoul replaces soul.md with the text the user edited. While the marks of
+ * the temperament stay in it, another temperament rewrites that section and
+ * nothing else; once the user removed them, Overdrive no longer touches it.
+ */
+export function SetSoul(botID: string, soul: string): $CancellablePromise<void> {
+    return $Call.ByID(861756079, botID, soul);
+}
+
+/**
  * Soul returns the soul.md of a bot, to show it.
  */
 export function Soul(botID: string): $CancellablePromise<string> {
@@ -110,6 +141,14 @@ export function Soul(botID: string): $CancellablePromise<string> {
  */
 export function SoulFile(botID: string): $CancellablePromise<string> {
     return $Call.ByID(755385785, botID);
+}
+
+/**
+ * SoulSource returns soul.md as it is written, with the marks of its
+ * temperament, for an editor to show and give back to SetSoul.
+ */
+export function SoulSource(botID: string): $CancellablePromise<string> {
+    return $Call.ByID(3978716690, botID);
 }
 
 /**

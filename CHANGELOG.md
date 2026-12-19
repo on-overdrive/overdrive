@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- A bot can have an image of its own, PNG, JPEG, WebP or GIF up to 2 MB, in
+  place of its drawn face, which comes back when the image is removed.
+- The soul.md of a bot can be written from the interface. While the marks of
+  its temperament stay, another temperament rewrites only that section.
 - A library of MCP servers, local commands or HTTP servers with their
   headers, that can be turned off, tested to list their tools, and imported
   from those already declared in Claude Code and its accounts.
