@@ -166,3 +166,23 @@ func TestTheTranscriptOfASessionIsFoundInTheFolderOfAnyAccount(t *testing.T) {
 		t.Fatalf("transcript = %q", found)
 	}
 }
+
+func TestLaunchDeclaresAnHTTPServerAndLeavesToolsOut(t *testing.T) {
+	launch, _ := New().Launch(agents.LaunchRequest{MCPServers: []agents.MCPServer{{
+		Name: "docs", URL: "https://example.com/mcp", Headers: map[string]string{"Authorization": "Bearer token"},
+		LeftOutTools: []string{"delete_page", "write_page"},
+	}}})
+
+	configuration := launch.Arguments[slices.Index(launch.Arguments, "--mcp-config")+1]
+	expected := `{"mcpServers":{"docs":{"type":"http","url":"https://example.com/mcp","headers":{"Authorization":"Bearer token"}}}}`
+	if configuration != expected {
+		t.Fatalf("--mcp-config = %s", configuration)
+	}
+	if tools := launch.Arguments[slices.Index(launch.Arguments, "--disallowedTools")+1]; tools != "mcp__docs__delete_page,mcp__docs__write_page" {
+		t.Fatalf("--disallowedTools = %s", tools)
+	}
+	without, _ := New().Launch(agents.LaunchRequest{MCPServers: []agents.MCPServer{{Name: "docs", URL: "https://example.com/mcp"}}})
+	if slices.Contains(without.Arguments, "--disallowedTools") {
+		t.Fatalf("arguments = %q, want no tool left out", without.Arguments)
+	}
+}

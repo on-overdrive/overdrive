@@ -71,3 +71,20 @@ func TestLaunchDeclaresTheMCPServers(t *testing.T) {
 		t.Fatalf("arguments = %q, want %q", launch.Arguments, expected)
 	}
 }
+
+func TestLaunchDeclaresAnHTTPServerAndLeavesToolsOut(t *testing.T) {
+	launch, _ := New().Launch(agents.LaunchRequest{MCPServers: []agents.MCPServer{{
+		Name: "docs", URL: "https://example.com/mcp", Headers: map[string]string{"Authorization": "Bearer token"},
+		LeftOutTools: []string{"delete_page", "write_page"},
+	}}})
+
+	expected := []string{"codex",
+		"-c", `mcp_servers.docs.url="https://example.com/mcp"`,
+		"-c", `mcp_servers.docs.http_headers={"Authorization"="Bearer token"}`,
+		"-c", `mcp_servers.docs.disabled_tools=["delete_page","write_page"]`,
+		"-c", `mcp_servers.docs.tool_timeout_sec=900`,
+	}
+	if strings.Join(launch.Arguments, "\n") != strings.Join(expected, "\n") {
+		t.Fatalf("arguments = %q, want %q", launch.Arguments, expected)
+	}
+}
