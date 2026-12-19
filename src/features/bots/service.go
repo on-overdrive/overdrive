@@ -111,6 +111,10 @@ func (service *Service) Update(botID string, draft Draft) (Bot, error) {
 }
 
 func (service *Service) rewriteTemperament(botID string, temperament string) error {
+	// The user took the section out of soul.md: the file is theirs alone.
+	if saved, err := service.store.readConfiguration(botID); err == nil && saved.SoulOwned {
+		return nil
+	}
 	soul, err := service.store.soul(botID)
 	if err != nil {
 		return fmt.Errorf("reading the soul of the bot: %w", err)
@@ -122,6 +126,35 @@ func (service *Service) rewriteTemperament(botID string, temperament string) err
 func (service *Service) Soul(botID string) (string, error) {
 	soul, err := service.store.soul(botID)
 	return withoutMarks(soul), err
+}
+
+// SoulSource returns soul.md as it is written, with the marks of its
+// temperament, for an editor to show and give back to SetSoul.
+func (service *Service) SoulSource(botID string) (string, error) {
+	return service.store.soul(botID)
+}
+
+// SetSoul replaces soul.md with the text the user edited. While the marks of
+// the temperament stay in it, another temperament rewrites that section and
+// nothing else; once the user removed them, Overdrive no longer touches it.
+func (service *Service) SetSoul(botID string, soul string) error {
+	service.mutex.Lock()
+	defer service.mutex.Unlock()
+	if _, err := service.store.read(botID); err != nil {
+		return failures.Wrap(failures.KindNotFound, "this bot no longer exists", err)
+	}
+	if len(soul) > maximumSoulLength {
+		return failures.New(failures.KindInvalidInput, "the soul of a bot holds at most 200 kilobytes")
+	}
+	saved, err := service.store.readConfiguration(botID)
+	if err != nil {
+		return err
+	}
+	saved.SoulOwned = !temperamentSection.MatchString(soul)
+	if err := service.store.writeConfiguration(botID, saved); err != nil {
+		return err
+	}
+	return service.store.writeSoul(botID, soul)
 }
 
 // SoulFile returns the path of the soul.md of a bot, created when missing,

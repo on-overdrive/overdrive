@@ -17,6 +17,8 @@ const (
 	memoryDirectoryName   = "memory"
 	folderMode            = 0o700
 	fileMode              = 0o600
+	// maximumSoulLength bounds the soul.md written from the interface.
+	maximumSoulLength = 200 * 1024
 )
 
 // configuration is the bot.yaml file of a bot.
@@ -28,6 +30,9 @@ type configuration struct {
 	CreatedAt          time.Time  `yaml:"createdAt"`
 	Reactions          []Reaction `yaml:"reactions,omitempty"`
 	AgentSettings      `yaml:",inline"`
+	// SoulOwned tells that the user removed the marks of the temperament from
+	// soul.md: Overdrive no longer writes in it.
+	SoulOwned bool `yaml:"soulOwned,omitempty"`
 }
 
 // store reads and writes the folders of the bots, one per bot, named after
@@ -91,6 +96,7 @@ func (store store) read(botID string) (Bot, error) {
 	return Bot{
 		ID: botID, Name: saved.Name, ProviderIdentifier: saved.ProviderIdentifier, Avatar: saved.Avatar,
 		Folder: folder, ProjectID: saved.ProjectID, CreatedAt: saved.CreatedAt, AgentSettings: saved.AgentSettings.normalized(),
+		HasImage: imageFile(folder) != "",
 	}, nil
 }
 
