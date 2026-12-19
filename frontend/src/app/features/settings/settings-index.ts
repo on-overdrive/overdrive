@@ -133,7 +133,7 @@ export const SETTINGS_INDEX: Partial<Record<SettingsSection, IndexedSetting[]>> 
     { label: 'Versions' },
     {
       label: 'Check now',
-      hint: 'Read at launch and every six hours, from what each agent notes of its releases.',
+      hint: 'Read at launch and every six hours, from where each agent publishes its releases.',
     },
     {
       label: 'Claude accounts',

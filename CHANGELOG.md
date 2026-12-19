@@ -28,6 +28,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- OpenCode tells its latest version, read from its GitHub releases, and offers
+  its update as the other agents do.
 - A new version of Claude Code is announced as soon as it is out, read from
   the npm registry on the update channel set in Claude Code, rather than days
   later, once Claude Code noted it.

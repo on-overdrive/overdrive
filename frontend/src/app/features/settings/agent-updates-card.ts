@@ -38,7 +38,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
           <div class="row">
             <span class="row-text">
               <span class="row-hint">{{
-                'Read at launch and every six hours, from what each agent notes of its releases.'
+                'Read at launch and every six hours, from where each agent publishes its releases.'
                   | t
               }}</span>
             </span>

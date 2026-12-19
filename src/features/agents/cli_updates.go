@@ -34,6 +34,14 @@ const (
 // that tests serve their own.
 var registryAddress = "https://registry.npmjs.org"
 
+// githubAddress serves the releases of GitHub repositories; a variable so
+// that tests serve their own.
+var githubAddress = "https://api.github.com"
+
+// openCodeRepository publishes the releases of OpenCode, whose npm package
+// stopped at 1.x.
+const openCodeRepository = "anomalyco/opencode"
+
 // versionPattern finds a version such as 2.1.348 in what a command prints.
 var versionPattern = regexp.MustCompile(`\d+\.\d+\.\d+`)
 
@@ -53,7 +61,7 @@ type cliUpdateSource struct {
 
 // cliUpdateSources are the agents whose version Overdrive reads, by
 // provider identifier. OpenCode notes no latest version, and its npm package
-// stopped at 1.x: only its version shows. Pi and Kimi Code have no known
+// stopped at 1.x: its GitHub releases tell. Pi and Kimi Code have no known
 // source yet.
 var cliUpdateSources = map[string]cliUpdateSource{
 	"claude-code": {
@@ -66,6 +74,7 @@ var cliUpdateSources = map[string]cliUpdateSource{
 		updateCommand: codexUpdateCommand,
 	},
 	"opencode": {
+		remoteLatest:  func(string) string { return githubLatestRelease(openCodeRepository) },
 		updateCommand: func(executable string) []string { return []string{executable, "upgrade"} },
 	},
 }
@@ -229,6 +238,33 @@ func registryTag(packageName string, tag string) string {
 		return ""
 	}
 	return versionPattern.FindString(tags[tag])
+}
+
+// githubLatestRelease reads the version of the latest release of a GitHub
+// repository; empty when GitHub does not answer.
+func githubLatestRelease(repository string) string {
+	ctx, cancel := context.WithTimeout(context.Background(), registryTimeout)
+	defer cancel()
+	request, err := http.NewRequestWithContext(ctx, http.MethodGet, githubAddress+"/repos/"+repository+"/releases/latest", nil)
+	if err != nil {
+		return ""
+	}
+	request.Header.Set("Accept", "application/vnd.github+json")
+	response, err := http.DefaultClient.Do(request)
+	if err != nil {
+		return ""
+	}
+	defer func() { _ = response.Body.Close() }()
+	if response.StatusCode != http.StatusOK {
+		return ""
+	}
+	var release struct {
+		TagName string `json:"tag_name"`
+	}
+	if json.NewDecoder(response.Body).Decode(&release) != nil {
+		return ""
+	}
+	return versionPattern.FindString(release.TagName)
 }
 
 // claudeCodeLatest reads the newest version in the changelog Claude Code

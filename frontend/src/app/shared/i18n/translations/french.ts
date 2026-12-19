@@ -1837,8 +1837,8 @@ export const FRENCH: Record<string, string> = {
   'Update {agent}': 'Mettre à jour {agent}',
   Versions: 'Versions',
   'Latest version unknown': 'Dernière version inconnue',
-  'Read at launch and every six hours, from what each agent notes of its releases.':
-    'Lues au lancement et toutes les six heures, d’après ce que chaque agent note de ses versions.',
+  'Read at launch and every six hours, from where each agent publishes its releases.':
+    'Lues au lancement et toutes les six heures, là où chaque agent publie ses versions.',
   Update: 'Mettre à jour',
   'Prepare the worktrees of {project}': 'Préparer les worktrees de {project}',
   'A hook runs in each new worktree before the agent starts: it copies the files git does not track, such as .env, and installs the dependencies.':

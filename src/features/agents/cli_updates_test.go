@@ -115,3 +115,21 @@ func TestRegistryTagIsEmptyWhenTheRegistryFails(t *testing.T) {
 		t.Fatalf("latest = %q", latest)
 	}
 }
+
+func TestOpenCodeLatestIsItsLatestGitHubRelease(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
+		if request.URL.Path != "/repos/anomalyco/opencode/releases/latest" {
+			http.NotFound(writer, request)
+			return
+		}
+		_, _ = writer.Write([]byte(`{"tag_name":"v2.6.4"}`))
+	}))
+	defer server.Close()
+	previous := githubAddress
+	githubAddress = server.URL
+	defer func() { githubAddress = previous }()
+
+	if latest := cliUpdateSources["opencode"].remoteLatest(""); latest != "2.6.4" {
+		t.Fatalf("latest = %q", latest)
+	}
+}

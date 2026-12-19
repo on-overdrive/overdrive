@@ -1681,8 +1681,8 @@ export const ARABIC: Record<string, string> = {
   'Update {agent}': 'تحديث {agent}',
   Versions: 'الإصدارات',
   'Latest version unknown': 'آخر إصدار غير معروف',
-  'Read at launch and every six hours, from what each agent notes of its releases.':
-    'تُقرأ عند التشغيل وكل ست ساعات، مما يسجله كل وكيل عن إصداراته.',
+  'Read at launch and every six hours, from where each agent publishes its releases.':
+    'تُقرأ عند التشغيل وكل ست ساعات، من حيث ينشر كل وكيل إصداراته.',
   Update: 'تحديث',
   'Prepare the worktrees of {project}': 'تجهيز أشجار العمل لـ {project}',
   'A hook runs in each new worktree before the agent starts: it copies the files git does not track, such as .env, and installs the dependencies.':

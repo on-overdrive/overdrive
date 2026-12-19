@@ -1648,8 +1648,8 @@ export const CHINESE: Record<string, string> = {
   'Update {agent}': '更新 {agent}',
   Versions: '版本',
   'Latest version unknown': '最新版本未知',
-  'Read at launch and every six hours, from what each agent notes of its releases.':
-    '在启动时和每六小时读取，依据各智能体记录的版本信息。',
+  'Read at launch and every six hours, from where each agent publishes its releases.':
+    '在启动时和每六小时读取，来自各智能体发布版本的地方。',
   Update: '更新',
   'Prepare the worktrees of {project}': '准备 {project} 的工作树',
   'A hook runs in each new worktree before the agent starts: it copies the files git does not track, such as .env, and installs the dependencies.':
