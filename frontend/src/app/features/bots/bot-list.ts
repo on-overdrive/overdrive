@@ -3,7 +3,7 @@ import type { Bot } from '@backend/features/bots';
 import { AgentsStore } from '@core/workspace/agents-store';
 import { BotsStore } from '@core/workspace/bots-store';
 import { SelectionStore } from '@core/workspace/selection-store';
-import { BotAvatar } from '@shared/bot-avatar';
+import { BotPortrait } from './bot-portrait';
 import type { BotMood } from '@shared/bot-avatar-parts';
 import { EmptyState } from '@shared/empty-state';
 import { Icon } from '@shared/icon';
@@ -22,7 +22,7 @@ export const MOOD_LABELS: Record<BotMood, string> = {
 /** The bots in the sidebar, each with its face and what it does. */
 @Component({
   selector: 'app-bot-list',
-  imports: [TranslatePipe, BotAvatar, EmptyState, Icon, StatusDot],
+  imports: [TranslatePipe, BotPortrait, EmptyState, Icon, StatusDot],
   template: `
     @for (bot of store.bots(); track bot.id) {
       <button
@@ -31,12 +31,7 @@ export const MOOD_LABELS: Record<BotMood, string> = {
         [class.selected]="selection.botId() === bot.id"
         (click)="selection.selectBot(bot.id)"
       >
-        <app-bot-avatar
-          [avatar]="bot.avatar"
-          [name]="bot.name"
-          [mood]="store.moodOf(bot)"
-          [size]="30"
-        />
+        <app-bot-portrait [bot]="bot" [mood]="store.moodOf(bot)" [size]="30" />
         <span class="text">
           <span class="name">{{ bot.name }}</span>
           <span class="details">

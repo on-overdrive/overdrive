@@ -4,6 +4,7 @@ import { ToastStore } from '@core/notifications/toast-store';
 import { BotsStore } from '@core/workspace/bots-store';
 import { SelectionStore } from '@core/workspace/selection-store';
 import { BotAvatar } from '@shared/bot-avatar';
+import { BotPortrait } from './bot-portrait';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { IconButton } from '@shared/icon-button';
@@ -29,6 +30,7 @@ import { BotTriggers } from './bot-triggers';
   imports: [
     TranslatePipe,
     BotAvatar,
+    BotPortrait,
     IconButton,
     BotSettingsNavigation,
     BotIdentitySection,
@@ -42,7 +44,11 @@ import { BotTriggers } from './bot-triggers';
   template: `
     <header>
       <app-icon-button icon="chevronLeft" label="Back" (pressed)="close()" />
-      <app-bot-avatar [avatar]="draft.face()" [name]="draft.name() || 'Bot'" [size]="28" />
+      @if (draft.bot(); as bot) {
+        <app-bot-portrait [bot]="bot" [size]="28" />
+      } @else {
+        <app-bot-avatar [avatar]="draft.face()" [name]="draft.name() || 'Bot'" [size]="28" />
+      }
       <h1>{{ (draft.bot() ? 'Bot settings' : 'New bot') | t }}</h1>
       @if (draft.bot(); as bot) {
         <span class="name">{{ bot.name }}</span>

@@ -3,7 +3,7 @@ import { TaskStatus } from '@backend/domain';
 import { BotsStore } from '@core/workspace/bots-store';
 import { SelectionStore } from '@core/workspace/selection-store';
 import { MOOD_LABELS } from '@features/bots/bot-list';
-import { BotAvatar } from '@shared/bot-avatar';
+import { BotPortrait } from '@features/bots/bot-portrait';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { Icon } from '@shared/icon';
 import { StatusDot } from '@shared/status-dot';
@@ -11,7 +11,7 @@ import { StatusDot } from '@shared/status-dot';
 /** The bots in the compact sidebar, each as its face. */
 @Component({
   selector: 'app-compact-bots',
-  imports: [TranslatePipe, BotAvatar, Icon, StatusDot],
+  imports: [TranslatePipe, BotPortrait, Icon, StatusDot],
   template: `
     <nav class="column" [attr.aria-label]="'Bots' | t">
       @for (bot of store.bots(); track bot.id) {
@@ -23,12 +23,7 @@ import { StatusDot } from '@shared/status-dot';
           [attr.aria-label]="bot.name"
           (click)="selection.selectBot(bot.id)"
         >
-          <app-bot-avatar
-            [avatar]="bot.avatar"
-            [name]="bot.name"
-            [mood]="store.moodOf(bot)"
-            [size]="28"
-          />
+          <app-bot-portrait [bot]="bot" [mood]="store.moodOf(bot)" [size]="28" />
           @if (store.statusOf(bot) !== idle) {
             <span class="badge">
               <app-status-dot

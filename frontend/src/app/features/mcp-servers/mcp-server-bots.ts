@@ -5,19 +5,19 @@ import { capabilitiesOf, draftWith } from '@core/workspace/bot-capabilities';
 import { givesServer, withServer } from '@core/workspace/bot-server-choices';
 import { BotsStore } from '@core/workspace/bots-store';
 import type { McpServer } from '@core/workspace/mcp-servers-store';
-import { BotAvatar } from '@shared/bot-avatar';
+import { BotPortrait } from '@features/bots/bot-portrait';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 /** The bots, each with a switch to give them an MCP server. */
 @Component({
   selector: 'app-mcp-server-bots',
-  imports: [TranslatePipe, BotAvatar],
+  imports: [TranslatePipe, BotPortrait],
   template: `
     <h3 class="card-title">{{ 'Bots' | t }}</h3>
     <div class="card">
       @for (bot of bots.bots(); track bot.id) {
         <label class="row">
-          <app-bot-avatar [avatar]="bot.avatar" [name]="bot.name" [size]="28" />
+          <app-bot-portrait [bot]="bot" [size]="28" />
           <span class="row-text">
             <span class="row-label">{{ bot.name }}</span>
           </span>

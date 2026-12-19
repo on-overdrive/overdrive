@@ -38,6 +38,9 @@ export class BotsStore {
   private readonly knownConversations = new Map<string, Conversation[]>();
 
   readonly bots = signal<Bot[]>([]);
+  /** The images of the bots that have one, as data URLs, read when first shown. */
+  private readonly images = signal<Record<string, string>>({});
+  private readonly requestedImages = new Set<string>();
   readonly loaded = signal(false);
   /** Whether the experiment of the bots is on, in the settings. */
   readonly enabled = signal(false);
@@ -108,8 +111,44 @@ export class BotsStore {
     return bot;
   }
 
+  /** The image of a bot, once read; empty before, or without one. */
+  imageOf(botId: string): string {
+    return this.images()[botId] ?? '';
+  }
+
+  async loadImage(botId: string, force = false): Promise<void> {
+    if (this.requestedImages.has(botId) && !force) {
+      return;
+    }
+    this.requestedImages.add(botId);
+    const image = await BotsService.Image(botId);
+    this.images.update((images) => ({ ...images, [botId]: image }));
+  }
+
+  /** Gives a bot the image of a file, which shows in place of its drawn face. */
+  async setImage(botId: string, path: string): Promise<void> {
+    await BotsService.SetImage(botId, path);
+    await Promise.all([this.refresh(), this.loadImage(botId, true)]);
+  }
+
+  async removeImage(botId: string): Promise<void> {
+    await BotsService.RemoveImage(botId);
+    this.images.update(({ [botId]: _removed, ...others }) => others);
+    this.requestedImages.delete(botId);
+    await this.refresh();
+  }
+
   soul(botId: string): Promise<string> {
     return BotsService.Soul(botId);
+  }
+
+  /** The soul.md as written, with the marks of its temperament, for an editor. */
+  soulSource(botId: string): Promise<string> {
+    return BotsService.SoulSource(botId);
+  }
+
+  setSoul(botId: string, text: string): Promise<void> {
+    return BotsService.SetSoul(botId, text);
   }
 
   /** The path of the soul.md of a bot, to open in an editor. */

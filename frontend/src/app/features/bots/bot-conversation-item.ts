@@ -3,7 +3,7 @@ import { TaskStatus } from '@backend/domain';
 import type { Bot, Conversation } from '@backend/features/bots';
 import { moodOfStatus } from '@core/workspace/bots-store';
 import { Autofocus } from '@shared/autofocus';
-import { BotAvatar } from '@shared/bot-avatar';
+import { BotPortrait } from './bot-portrait';
 import { IconButton } from '@shared/icon-button';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
@@ -17,19 +17,13 @@ import { dayLabelOf } from './conversation-days';
  */
 @Component({
   selector: 'app-bot-conversation-item',
-  imports: [Autofocus, BotAvatar, IconButton, TranslatePipe],
+  imports: [Autofocus, BotPortrait, IconButton, TranslatePipe],
   host: {
     '[class.selected]': 'selected()',
     '[class.ended]': '!conversation().running',
   },
   template: `
-    <app-bot-avatar
-      [avatar]="bot().avatar"
-      [name]="bot().name"
-      [mood]="mood()"
-      [size]="30"
-      aria-hidden="true"
-    />
+    <app-bot-portrait [bot]="bot()" [mood]="mood()" [size]="30" aria-hidden="true" />
     @if (renaming()) {
       <input
         class="rename"
@@ -90,7 +84,7 @@ import { dayLabelOf } from './conversation-days';
       background: color-mix(in srgb, var(--bot-color) 24%, transparent);
       box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bot-color) 60%, transparent);
     }
-    :host(.ended:not(.selected, :hover)) app-bot-avatar {
+    :host(.ended:not(.selected, :hover)) app-bot-portrait {
       opacity: 0.6;
     }
     .pick {
