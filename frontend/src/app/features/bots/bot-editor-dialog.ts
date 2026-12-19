@@ -223,10 +223,16 @@ export class BotEditorDialog {
 
   protected async save(): Promise<void> {
     this.saving.set(true);
+    // The settings of the bot stay as they are: another screen changes them.
+    const existing = this.editing();
     const draft = {
       name: this.name().trim(),
       providerIdentifier: this.agent(),
       avatar: this.face(),
+      choice: existing?.choice ?? { model: '', effort: '' },
+      profileIdentifier: existing?.profileIdentifier ?? '',
+      servers: existing?.servers ?? [],
+      leftOutOverdriveTools: existing?.leftOutOverdriveTools ?? [],
     };
     try {
       const bot = this.editing();
