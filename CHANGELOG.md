@@ -17,6 +17,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (a local command or an HTTP address, or imported from Claude Code), each with
   its connection, its tools, a test, and a switch for every bot. Where an agent
   cannot leave a tool out, the screens say so.
+- A bot can have an image of its own, PNG, JPEG, WebP or GIF up to 2 MB, in
+  place of its drawn face, which comes back when the image is removed.
+- The soul.md of a bot can be written from the interface. While the marks of
+  its temperament stay, another temperament rewrites only that section.
+- A library of MCP servers, local commands or HTTP servers with their
+  headers, that can be turned off, tested to list their tools, and imported
+  from those already declared in Claude Code and its accounts.
+- A bot has its own model and effort, context profile, MCP servers of the
+  library, with the tools it leaves out of each, and Overdrive tools it leaves
+  out. Claude Code, Codex and OpenCode take HTTP servers and leave tools out;
+  other agents get no library server.
 - An agent can be turned off in its settings: it stays installed and its
   conversations still resume, but new tasks, new agents, transfers, reviews,
   bots and schedules no longer offer it, nor does Overdrive announce its

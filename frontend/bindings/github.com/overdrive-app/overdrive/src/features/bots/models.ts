@@ -71,6 +71,12 @@ export interface Bot {
     "avatar": Avatar;
 
     /**
+     * HasImage tells that the bot has an image of its own, drawn in place of
+     * its face, which stays saved underneath. Image returns it.
+     */
+    "hasImage": boolean;
+
+    /**
      * Choice is the model and effort of the bot; empty keeps the model the
      * options of its agent give the work of bots.
      */
