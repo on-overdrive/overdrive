@@ -67,6 +67,11 @@ const BLINK_CYCLE = 5.5;
           <stop offset="0.5" [style.stop-color]="face().color" />
           <stop offset="1" [style.stop-color]="deep()" />
         </radialGradient>
+        <linearGradient [attr.id]="glossId" x1="0.1" y1="0" x2="0.5" y2="1">
+          <stop offset="0" stop-color="#ffffff" stop-opacity="0.5" />
+          <stop offset="0.5" stop-color="#ffffff" stop-opacity="0" />
+          <stop offset="1" stop-color="#1b1038" stop-opacity="0.2" />
+        </linearGradient>
       </defs>
       <ellipse class="ground" cx="32" cy="62" rx="19" ry="2.4" />
       <g class="figure">
@@ -88,10 +93,13 @@ const BLINK_CYCLE = 5.5;
                   stroke-linecap="round"
                 />
                 <circle class="tip" cx="32" cy="6" r="3.5" fill="#ffd166" />
+                <circle cx="30.8" cy="4.8" r="1.1" fill="#ffffff" opacity="0.8" />
               }
               @case ('horns') {
                 <path d="M17 24 L12 8 L25 18 Z" [style.fill]="shade()" stroke-linejoin="round" />
                 <path d="M47 24 L52 8 L39 18 Z" [style.fill]="shade()" stroke-linejoin="round" />
+                <path d="M17 24 L12 8 L25 18 Z M47 24 L52 8 L39 18 Z" [attr.fill]="gloss()" />
+                <path d="M15.5 17 L13.5 11 M44.5 17.5 L50.5 11" class="shine" />
               }
               @case ('leaf') {
                 <path
@@ -102,6 +110,8 @@ const BLINK_CYCLE = 5.5;
                   stroke-linecap="round"
                 />
                 <path d="M34 8 Q42 2 47 8 Q40 13 34 8 Z" fill="#30a46c" />
+                <path d="M34 8 Q42 2 47 8 Q40 13 34 8 Z" [attr.fill]="gloss()" />
+                <path d="M37 7 Q41 4.8 44 6.5" class="shine" />
               }
               @case ('headphones') {
                 <path
@@ -111,6 +121,7 @@ const BLINK_CYCLE = 5.5;
                   stroke-width="3.5"
                   stroke-linecap="round"
                 />
+                <path d="M16 22 Q19 12 28 10.5" class="shine" />
               }
             }
           </g>
@@ -159,10 +170,19 @@ const BLINK_CYCLE = 5.5;
               </g>
             }
           </g>
-          <g appBotHat [hat]="face().accessory" [shade]="shade()" [ink]="ink()"></g>
+          <g
+            appBotHat
+            [hat]="face().accessory"
+            [shade]="shade()"
+            [ink]="ink()"
+            [gloss]="gloss()"
+          ></g>
           @if (face().accessory === 'headphones') {
             <rect x="5" y="30" width="8" height="14" rx="4" [style.fill]="shade()" />
             <rect x="51" y="30" width="8" height="14" rx="4" [style.fill]="shade()" />
+            <rect x="5" y="30" width="8" height="14" rx="4" [attr.fill]="gloss()" />
+            <rect x="51" y="30" width="8" height="14" rx="4" [attr.fill]="gloss()" />
+            <path d="M7.5 34 V38 M53.5 34 V38" class="shine" />
           }
           <g class="blink" [style.animation-delay.s]="blinkDelay()">
             <g
@@ -182,6 +202,7 @@ const BLINK_CYCLE = 5.5;
             [part]="face().eyewear"
             [eyes]="face().eyes"
             [magnified]="magnifying()"
+            [gloss]="gloss()"
           ></g>
           <g [attr.transform]="mouthTransform()">
             <g appBotMouth class="mouth" [part]="mouth()" [tongue]="tongue()" [ink]="ink()"></g>
@@ -193,6 +214,7 @@ const BLINK_CYCLE = 5.5;
               [eyes]="face().eyes"
               [raised]="magnifying()"
               [color]="face().color"
+              [gloss]="gloss()"
             ></g>
           }
         </g>
@@ -219,6 +241,14 @@ const BLINK_CYCLE = 5.5;
       width: 100%;
       height: 100%;
       overflow: visible;
+    }
+    /* The small highlight of an accessory. */
+    .shine {
+      fill: none;
+      stroke: #ffffff;
+      stroke-opacity: 0.6;
+      stroke-width: 1.3;
+      stroke-linecap: round;
     }
     .badge {
       fill: var(--color-text-muted);
@@ -464,6 +494,9 @@ export class BotAvatar {
   protected readonly deep = computed(() => `color-mix(in srgb, ${this.face().color} 74%, #3b2b78)`);
   /** The darker rim around the body. */
   protected readonly rim = computed(() => `color-mix(in srgb, ${this.face().color} 62%, #2a1f5c)`);
+  /** A soft light on top, shade below, laid over the accessories. */
+  protected readonly glossId = `${this.gradientId}-gloss`;
+  protected readonly gloss = computed(() => `url(#${this.glossId})`);
   protected readonly blinkDelay = computed(() => -((this.name().length * 1.37) % BLINK_CYCLE));
   /** The color of the accessories, a darker shade of the body. */
   protected readonly shade = computed(
