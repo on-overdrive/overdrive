@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -312,7 +313,11 @@ func TestGitAndItsBashRunInTheSandboxBesideAnotherOne(t *testing.T) {
 
 	_, copied, _ := folders.confinement.gitCopy()
 	folders.mustRun(t, filepath.Join(copied, "bin", "bash.exe"), "-c", "echo text | cat | cat > piped.txt && test -s piped.txt")
-	folders.mustRun(t, "cmd", "/c", `"%SANDBOX_BASH%" -l -c "git --version | cat"`)
+	told := "SANDBOX_BASH=" + filepath.Join(copied, "bin", "bash.exe")
+	if environment := folders.confinement.Environment(os.Environ()); !slices.Contains(environment, told) {
+		t.Errorf("the environment lacks %s", told)
+	}
+	folders.mustRun(t, filepath.Join(copied, "bin", "bash.exe"), "-l", "-c", "git --version | cat")
 	folders.mustRun(t, "cmd", "/c", "git -c user.name=Test -c user.email=test@example.com commit --quiet --allow-empty --message first")
 	if got := textOf(t, filepath.Join(folders.worktree, "hook.txt")); got != "hook" {
 		t.Errorf("hook.txt = %q", got)
