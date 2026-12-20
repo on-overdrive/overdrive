@@ -30,16 +30,16 @@ import { TranslatePipe } from './i18n/translate-pipe';
       border: none;
       border-radius: var(--radius-sm);
       background: transparent;
-      color: var(--color-text-muted);
+      color: var(--icon-button-color, var(--color-text-muted));
       cursor: pointer;
     }
     button:hover:not(:disabled) {
       background: var(--color-hover);
-      color: var(--color-text-strong);
+      color: var(--icon-button-color, var(--color-text-strong));
     }
     button.active {
       background: var(--color-active);
-      color: var(--color-text-strong);
+      color: var(--icon-button-color, var(--color-text-strong));
     }
     button.danger:hover:not(:disabled) {
       color: var(--color-danger);

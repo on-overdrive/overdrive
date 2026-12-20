@@ -5,12 +5,13 @@ import { TerminalStatesStore } from './terminal-states-store';
 import { AgentSandboxStore } from './agent-sandbox-store';
 
 /**
- * The lock of an agent pane: closed while the agent runs in a sandbox. A
- * click restarts the agent out of it or into it, resuming its conversation.
+ * The lock of an agent pane: closed and green while the agent runs in a
+ * sandbox, open and red otherwise. A click restarts the agent out of it or into it, resuming its conversation.
  */
 @Component({
   selector: 'app-agent-sandbox-button',
   imports: [IconButton],
+  host: { '[class.sandboxed]': 'sandboxed()' },
   template: `
     @if (shown()) {
       <app-icon-button
@@ -26,6 +27,10 @@ import { AgentSandboxStore } from './agent-sandbox-store';
   styles: `
     :host {
       display: contents;
+      --icon-button-color: var(--color-danger);
+    }
+    :host(.sandboxed) {
+      --icon-button-color: var(--color-success);
     }
   `,
 })
