@@ -1339,6 +1339,7 @@ export const FRENCH: Record<string, string> = {
   'Next match': 'Résultat suivant',
   'Send now': 'Envoyer maintenant',
   'Queued: the agent reads it when it can': 'En attente : l’agent le lira dès qu’il pourra',
+  'Running…': 'En cours…',
   'Sending…': 'Envoi…',
   'Collapse the sidebar': 'Réduire la barre latérale',
   'Expand the sidebar': 'Déplier la barre latérale',

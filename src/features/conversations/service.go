@@ -64,8 +64,10 @@ type Service struct {
 	publisher *eventbus.Bus
 
 	mutex sync.Mutex
-	cache map[string]cachedConversation
-	files map[string]cachedFiles
+	// runningCommands is nil until UseRunningCommands.
+	runningCommands RunningCommandSource
+	cache           map[string]cachedConversation
+	files           map[string]cachedFiles
 	// skills holds those listed in the transcripts, by path.
 	skills map[string]cachedSkills
 	// subagentModels holds what each subagent runs with, by transcript.

@@ -160,6 +160,12 @@ type RemoteControlProvider interface {
 	RemoteSessionURL(sessionIdentifier string) string
 }
 
+// ShellCommandProvider is a provider that tells the commands its sessions run.
+type ShellCommandProvider interface {
+	// RunningShellCommands returns the commands a session runs in a shell now.
+	RunningShellCommands(sessionIdentifier string) []string
+}
+
 // RequestReportingProvider is a provider whose hooks tell when the agent asks
 // the user for a permission or an answer, or whose agent never does.
 type RequestReportingProvider interface {

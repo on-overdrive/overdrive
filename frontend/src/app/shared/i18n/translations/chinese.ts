@@ -1214,6 +1214,7 @@ export const CHINESE: Record<string, string> = {
   'Next match': '下一个匹配项',
   'Send now': '立即发送',
   'Queued: the agent reads it when it can': '排队中：智能体空闲时会读取',
+  'Running…': '运行中…',
   'Sending…': '发送中…',
   'Collapse the sidebar': '收起侧边栏',
   'Expand the sidebar': '展开侧边栏',

@@ -80,6 +80,10 @@ import { SEND_NOW_LABEL } from './send-now-shortcut';
           <span class="sending-label"><span class="spinner"></span>{{ 'Sending…' | t }}</span>
         }
       }
+      @case ('running') {
+        <div class="bubble shell">{{ text() }}</div>
+        <span class="sending-label"><span class="spinner"></span>{{ 'Running…' | t }}</span>
+      }
       @case ('notice') {
         <div class="notice">{{ text() | t }}</div>
       }

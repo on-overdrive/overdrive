@@ -46,7 +46,7 @@ import { SubagentRuns } from './subagent-runs';
 import { ChatPicker, type PickerOption } from './chat-picker';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { timeSince } from '@shared/time-since';
-import { pendingAsMessage, remainingPending, type PendingMessage } from './pending-messages';
+import { remainingPending, upcomingMessages, type PendingMessage } from './pending-messages';
 
 /** How often the transcript is checked while the agent works, and while it rests. */
 const WORKING_POLL_MILLISECONDS = 700;
@@ -62,6 +62,9 @@ const EXPECTED_WORK_MILLISECONDS = 10_000;
 
 /** The agent whose /resume and /rewind the chat shows as pickers rather than in its terminal. */
 const PICKER_PROVIDER = 'claude-code';
+
+/** The agent whose shell mode keeps a command out of its transcript until it ends. */
+const SHELL_MODE_PROVIDER = 'claude-code';
 
 /** The agent whose suggestions are read in its terminal. */
 const SUGGESTION_PROVIDER = 'claude-code';
@@ -414,6 +417,8 @@ export class ChatView {
   protected readonly messages = signal<Message[]>([]);
   /** The messages sent that the transcript does not hold yet. */
   private readonly pending = signal<PendingMessage[]>([]);
+  /** The command the user runs in the shell mode of the agent; empty for none. */
+  private readonly runningCommand = signal('');
   /**
    * The messages a rewind took back. Claude Code keeps them in its transcript,
    * where only its next messages leave them on a branch of their own.
@@ -432,7 +437,7 @@ export class ChatView {
       : this.toolsHidden()
         ? this.currentMessages().filter(showsWithoutTools)
         : this.currentMessages()),
-    ...this.pending().map(pendingAsMessage),
+    ...upcomingMessages(this.pending(), this.runningCommand()),
   ]);
   /** A message was just sent: the agent is shown at work before its status tells. */
   protected readonly expectingWork = signal(false);
@@ -514,6 +519,7 @@ export class ChatView {
         this.revision = '';
         this.following = true;
         this.pending.set([]);
+        this.runningCommand.set('');
         this.asksForTrust.set(false);
         this.wasRunning = false;
         this.picker.set(undefined);
@@ -924,6 +930,8 @@ export class ChatView {
     }
     const terminalId = this.terminalId();
     try {
+      // Read first: once the command ended, the transcript read next holds it.
+      const command = await this.readRunningCommand(terminalId);
       const conversation = await ConversationsService.Conversation(
         this.taskId(),
         terminalId,
@@ -938,6 +946,10 @@ export class ChatView {
         return;
       }
       this.asksForTrust.set(conversation.asksForTrust);
+      if (command !== this.runningCommand()) {
+        this.runningCommand.set(command);
+        this.scrollToEndIfFollowing();
+      }
       if (conversation.changed) {
         const previous = this.messages();
         this.revision = conversation.revision;
@@ -961,6 +973,23 @@ export class ChatView {
     const busy =
       this.working() || this.expectingWork() || this.compacting() || this.pending().length > 0;
     this.schedule(busy ? WORKING_POLL_MILLISECONDS : RESTING_POLL_MILLISECONDS);
+  }
+
+  /** The shell command of the user, as the agent itself runs its own only while at work. */
+  private async readRunningCommand(terminalId: string): Promise<string> {
+    if (
+      !this.running() ||
+      this.provider() !== SHELL_MODE_PROVIDER ||
+      this.working() ||
+      this.subagentsRunning()
+    ) {
+      return '';
+    }
+    try {
+      return await ConversationsService.RunningCommand(this.taskId(), terminalId);
+    } catch {
+      return '';
+    }
   }
 
   private schedule(delay: number): void {

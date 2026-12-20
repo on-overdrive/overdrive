@@ -454,6 +454,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 	terminalManager.AddObserver(featureServices.ProjectRuns)
 	// Questions and permission requests wait for an answer in the chat.
 	hookListener.SetRequestDesk(featureServices.Conversations.Requests())
+	conversations.UseRunningCommands(featureServices.Conversations, agentLauncher{registry: agentRegistry})
 	updates.OnRestart(featureServices.Updates, featureServices.restartingForUpdate.Store)
 	updates.UseSessionSurvival(featureServices.Updates, terminalManager.SurvivesRestart)
 	featureServices.WindowChrome = windowchrome.NewService(featureServices.nativeWindow)

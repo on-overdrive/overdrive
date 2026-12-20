@@ -237,6 +237,17 @@ func (launcher agentLauncher) RemoteSessionURL(providerIdentifier string, sessio
 	return ""
 }
 
+func (launcher agentLauncher) RunningShellCommands(providerIdentifier string, sessionIdentifier string) []string {
+	provider, err := launcher.registry.Find(providerIdentifier)
+	if err != nil {
+		return nil
+	}
+	if withShellCommands, ok := provider.(agents.ShellCommandProvider); ok {
+		return withShellCommands.RunningShellCommands(sessionIdentifier)
+	}
+	return nil
+}
+
 func (launcher agentLauncher) ReportedMode(providerIdentifier string, reported string) string {
 	provider, err := launcher.registry.Find(providerIdentifier)
 	if err != nil {

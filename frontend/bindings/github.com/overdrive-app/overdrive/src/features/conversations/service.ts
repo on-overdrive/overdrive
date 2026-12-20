@@ -161,6 +161,15 @@ export function Rewind(taskID: string, terminalID: string, messagesBack: number,
 }
 
 /**
+ * RunningCommand returns the command the agent of a terminal runs in the
+ * foreground, empty for none. While the agent is not at work, the user ran it
+ * in its shell mode; the transcript holds it only once it ends.
+ */
+export function RunningCommand(taskID: string, terminalID: string): $CancellablePromise<string> {
+    return $Call.ByID(2065788168, taskID, terminalID);
+}
+
+/**
  * Send types a message into the agent of a terminal and submits it. A
  * message of several lines is pasted, so its line breaks stay in it.
  */

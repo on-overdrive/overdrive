@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Message } from '@backend/features/conversations';
-import { remainingPending, type PendingMessage } from './pending-messages';
+import { remainingPending, upcomingMessages, type PendingMessage } from './pending-messages';
 
 function pending(id: string, text: string, revision = 'r1'): PendingMessage {
   return { id, text, command: text.startsWith('/'), revision, sentAt: 0 };
@@ -67,5 +67,23 @@ describe('remainingPending', () => {
     const sent = [pending('p1', '/clear')];
     expect(remainingPending(sent, [], new Set(), 'r1')).toEqual(sent);
     expect(remainingPending(sent, [], new Set(), 'r2')).toEqual([]);
+  });
+});
+
+describe('upcomingMessages', () => {
+  const shown = (messages: Message[]) =>
+    messages.map((each) => `${each.role} ${each.parts?.[0]?.text}`);
+
+  it('shows the command that runs, typed in the terminal', () => {
+    expect(shown(upcomingMessages([], 'bash snap.sh'))).toEqual(['running !bash snap.sh']);
+    expect(upcomingMessages([], '')).toEqual([]);
+  });
+
+  it('shows a command sent from the chat once', () => {
+    const sent = [pending('p1', '! bash snap.sh'), pending('p2', 'then look at it')];
+    expect(shown(upcomingMessages(sent, 'bash snap.sh'))).toEqual([
+      'sending then look at it',
+      'running !bash snap.sh',
+    ]);
   });
 });

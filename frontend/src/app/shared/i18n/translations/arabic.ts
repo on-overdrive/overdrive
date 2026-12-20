@@ -1238,6 +1238,7 @@ export const ARABIC: Record<string, string> = {
   'Next match': 'النتيجة التالية',
   'Send now': 'أرسل الآن',
   'Queued: the agent reads it when it can': 'في الانتظار: سيقرؤها الوكيل حين يستطيع',
+  'Running…': 'قيد التشغيل…',
   'Sending…': 'جارٍ الإرسال…',
   'Collapse the sidebar': 'طي الشريط الجانبي',
   'Expand the sidebar': 'توسيع الشريط الجانبي',

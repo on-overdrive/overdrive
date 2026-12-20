@@ -1264,6 +1264,7 @@ export const SPANISH: Record<string, string> = {
   'Next match': 'Coincidencia siguiente',
   'Send now': 'Enviar ahora',
   'Queued: the agent reads it when it can': 'En cola: el agente lo leerá cuando pueda',
+  'Running…': 'En ejecución…',
   'Sending…': 'Enviando…',
   'Collapse the sidebar': 'Contraer la barra lateral',
   'Expand the sidebar': 'Expandir la barra lateral',
