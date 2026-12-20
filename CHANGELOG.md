@@ -47,6 +47,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   minutes, and the badge of an agent that waits for you no longer pulses.
 - Notifications that arrive within the same moment keep their order in the
   history.
+- On macOS and Linux, the notifications of the system leave once they are of no
+  more use: when Overdrive comes to the front, when the agent has its answer,
+  or after five seconds while Overdrive is in front.
+- The meters of the limits keep the colour of their pace: it no longer falls
+  back to that of the share used until the option is switched off and on.
+- The changes of an update leave out those the development version you run
+  already listed.
 
 ## [0.29.0] - 2026-12-19
 
