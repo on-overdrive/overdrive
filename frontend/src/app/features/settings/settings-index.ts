@@ -153,7 +153,7 @@ export const SETTINGS_INDEX: Partial<Record<SettingsSection, IndexedSetting[]>> 
     { label: 'Mode', tab: 'Claude Code' },
     {
       label: 'Sandbox',
-      hint: 'The commands the agent runs can write only to the worktree, its git repository, temporary folders and package caches, and cannot read your credentials. The agent does not start if the sandbox cannot.',
+      hint: 'Experimental, for Claude Code only. The commands it runs can write only to the worktree, its git repository, temporary folders and package caches, and cannot read your credentials. The agent does not start if the sandbox cannot.',
       tab: 'Claude Code',
     },
     { label: 'Model', tab: 'Claude Code' },

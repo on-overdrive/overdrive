@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/overdrive-app/overdrive/src/domain"
+	"github.com/overdrive-app/overdrive/src/shared/confinement"
 )
 
 // ProjectSource finds projects and their configuration.
@@ -252,6 +253,8 @@ type AgentCommand struct {
 	Files             []GeneratedFile
 	// Environment is added to the environment of the agent.
 	Environment map[string]string
+	// Confinement limits where the process may write; nil leaves it free.
+	Confinement *confinement.Confinement
 	// Sandboxed tells that the agent runs in a sandbox.
 	Sandboxed bool
 	// Mode is the mode the agent starts in, empty for one without modes.
@@ -283,6 +286,8 @@ type TerminalStart struct {
 	Command          []string
 	WorkingDirectory string
 	Environment      map[string]string
+	// Confinement limits where the process may write; nil leaves it free.
+	Confinement *confinement.Confinement
 }
 
 // TerminalRunner runs the agent and setup processes.

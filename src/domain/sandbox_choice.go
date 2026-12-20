@@ -7,7 +7,8 @@ type SandboxChoice string
 const (
 	// SandboxChoiceDefault follows the options of the agent.
 	SandboxChoiceDefault SandboxChoice = ""
-	// SandboxChoiceOn confines the agent, when it can be.
+	// SandboxChoiceOn confines the agent, when it can be and the options of
+	// its agent allow it.
 	SandboxChoiceOn SandboxChoice = "on"
 	// SandboxChoiceOff leaves the agent free.
 	SandboxChoiceOff SandboxChoice = "off"

@@ -727,7 +727,8 @@ export enum SandboxChoice {
     SandboxChoiceDefault = "",
 
     /**
-     * SandboxChoiceOn confines the agent, when it can be.
+     * SandboxChoiceOn confines the agent, when it can be and the options of
+     * its agent allow it.
      */
     SandboxChoiceOn = "on",
 

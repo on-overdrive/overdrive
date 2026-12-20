@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"sync"
@@ -38,7 +39,11 @@ type Provider struct {
 	projectsDirectory string
 	// sessionsDirectory holds one file per running Claude Code process.
 	sessionsDirectory string
-	mutex             sync.Mutex
+	// system is the one Claude Code runs on, as Go names it.
+	system string
+	// gitCopiesFolder keeps the copies of Git the sandboxes use.
+	gitCopiesFolder string
+	mutex           sync.Mutex
 	// accounts returns the configuration folders of the Claude accounts,
 	// whose transcripts and processes are looked for too; nil for none.
 	accounts func() []string
@@ -76,6 +81,7 @@ func New() *Provider {
 	return &Provider{
 		projectsDirectory: ProjectsDirectory(),
 		sessionsDirectory: filepath.Join(ConfigurationDirectory(), "sessions"),
+		system:            runtime.GOOS,
 	}
 }
 
@@ -142,9 +148,10 @@ func (provider *Provider) ReportsRequests() bool {
 
 // Launch starts a new Claude Code session with a known identifier.
 func (provider *Provider) Launch(request agents.LaunchRequest) (agents.Launch, error) {
+	request, confined := provider.confine(request)
 	sessionIdentifier := domain.NewIdentifier()
 	arguments := append([]string{executable, "--session-id", sessionIdentifier}, commonArguments(request)...)
-	return agents.Launch{Arguments: withPrompt(arguments, request.Prompt), SessionIdentifier: sessionIdentifier, Environment: environment(request)}, nil
+	return agents.Launch{Arguments: withPrompt(arguments, request.Prompt), SessionIdentifier: sessionIdentifier, Environment: confinedEnvironment(environment(request), confined), Confinement: confined}, nil
 }
 
 // withPrompt ends the arguments with the prompt, if any: after "--", so a
@@ -164,12 +171,13 @@ func (provider *Provider) Resume(request agents.LaunchRequest, sessionIdentifier
 	if sessionIdentifier != "" && !provider.hasTranscript(sessionIdentifier) {
 		return provider.Launch(request)
 	}
+	request, confined := provider.confine(request)
 	if sessionIdentifier == "" {
 		arguments := append([]string{executable, "--continue"}, commonArguments(request)...)
-		return agents.Launch{Arguments: withPrompt(arguments, request.Prompt), Environment: environment(request)}, nil
+		return agents.Launch{Arguments: withPrompt(arguments, request.Prompt), Environment: confinedEnvironment(environment(request), confined), Confinement: confined}, nil
 	}
 	arguments := append([]string{executable, "--resume", sessionIdentifier}, commonArguments(request)...)
-	return agents.Launch{Arguments: withPrompt(arguments, request.Prompt), SessionIdentifier: sessionIdentifier, Environment: environment(request)}, nil
+	return agents.Launch{Arguments: withPrompt(arguments, request.Prompt), SessionIdentifier: sessionIdentifier, Environment: confinedEnvironment(environment(request), confined), Confinement: confined}, nil
 }
 
 // environment tells Claude Code when to compact, when the user chose it, and

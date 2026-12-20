@@ -289,8 +289,10 @@ export const SPANISH: Record<string, string> = {
   'Not sandboxed. Restart the agent in a sandbox, where its commands write only to the worktree':
     'Sin sandbox. Reiniciar el agente en un sandbox, donde sus comandos solo escriben en el worktree',
   Sandbox: 'Sandbox',
-  'The commands the agent runs can write only to the worktree, its git repository, temporary folders and package caches, and cannot read your credentials. The agent does not start if the sandbox cannot.':
-    'Los comandos que ejecuta el agente solo pueden escribir en el worktree, su repositorio git, las carpetas temporales y las cachés de paquetes, y no pueden leer tus credenciales. El agente no se inicia si el sandbox no puede iniciarse.',
+  'Experimental, for Claude Code only. The agent and its commands can write only to the worktree, its git repository, the configuration of the agent, a temporary folder and package caches. They can still read your files, credentials included, and use the network. The agent does not start if the sandbox cannot; the first start can take a minute.':
+    'Experimental, solo para Claude Code. El agente y sus comandos solo pueden escribir en el worktree, su repositorio git, la configuración del agente, una carpeta temporal y las cachés de paquetes. Todavía pueden leer tus archivos, incluidas las credenciales, y usar la red. El agente no se inicia si el sandbox no puede iniciarse; el primer inicio puede tardar un minuto.',
+  'Experimental, for Claude Code only. The commands it runs can write only to the worktree, its git repository, temporary folders and package caches, and cannot read your credentials. The agent does not start if the sandbox cannot.':
+    'Experimental, solo para Claude Code. Los comandos que ejecuta solo pueden escribir en el worktree, su repositorio git, las carpetas temporales y las cachés de paquetes, y no pueden leer tus credenciales. El agente no se inicia si el sandbox no puede iniciarse.',
   'Never asks: edits and runs anything': 'Nunca pregunta: edita y ejecuta lo que sea',
   'New agent': 'Nuevo agente',
   'New agent in {task}': 'Nuevo agente en {task}',

@@ -9,15 +9,17 @@ import (
 	"path/filepath"
 )
 
+const globalConfigurationName = ".claude.json"
+
 // globalConfigurationFile is the file where Claude Code keeps, among other
 // things, the folders the user trusts: .claude.json in CLAUDE_CONFIG_DIR, or
 // in the home folder.
 func globalConfigurationFile() string {
 	if configurationDirectory := os.Getenv("CLAUDE_CONFIG_DIR"); configurationDirectory != "" {
-		return filepath.Join(configurationDirectory, ".claude.json")
+		return filepath.Join(configurationDirectory, globalConfigurationName)
 	}
 	homeDirectory, _ := os.UserHomeDir()
-	return filepath.Join(homeDirectory, ".claude.json")
+	return filepath.Join(homeDirectory, globalConfigurationName)
 }
 
 // TrustFolder records that the user trusts a folder, so Claude Code starts

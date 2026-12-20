@@ -16,6 +16,7 @@ import {
   type Options,
 } from '@backend/features/agents';
 import { ToastStore } from '@core/notifications/toast-store';
+import { SandboxSettingStore } from '@core/workspace/sandbox-setting-store';
 import { AgentIcon } from '@shared/agent-icon';
 import { Combobox, type ComboboxOption } from '@shared/combobox';
 import { AgentConfigurationFiles } from './agent-configuration-files';
@@ -52,6 +53,7 @@ export class AgentOptionsCard {
   readonly configurationCreated = output<void>();
 
   private readonly toasts = inject(ToastStore);
+  private readonly sandboxSetting = inject(SandboxSettingStore);
   protected readonly mode = signal('');
   protected readonly model = signal('');
   protected readonly extraArguments = signal('');
@@ -125,14 +127,16 @@ export class AgentOptionsCard {
   }
 
   private async save(): Promise<void> {
+    const sandboxed = this.sandboxed();
     try {
       await AgentsService.SaveOptions(this.agent().identifier, {
         mode: this.mode(),
         model: this.model(),
         extraArguments: this.extraArguments(),
-        sandboxed: this.sandboxed(),
+        sandboxed,
         work: this.work(),
       });
+      this.sandboxSetting.record(this.agent().identifier, sandboxed);
       this.saved.set(true);
     } catch (error) {
       this.toasts.showFailure(error);

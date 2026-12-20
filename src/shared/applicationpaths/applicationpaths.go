@@ -128,3 +128,9 @@ func (paths Paths) ScriptsFile() string {
 func (paths Paths) KeybindingsFile() string {
 	return filepath.Join(paths.Root, "keybindings.json")
 }
+
+// SandboxProgramsDirectory holds the programs copied for the sandboxes of
+// Windows, such as Git.
+func (paths Paths) SandboxProgramsDirectory() string {
+	return filepath.Join(paths.Root, "sandbox-programs")
+}

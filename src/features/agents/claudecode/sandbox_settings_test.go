@@ -20,7 +20,10 @@ type launchedSandbox struct {
 
 func launchedSettings(t *testing.T, request agents.LaunchRequest) map[string]json.RawMessage {
 	t.Helper()
-	launch, err := New().Launch(request)
+	// Where Claude Code has a sandbox, whatever runs the test.
+	provider := New()
+	provider.system = "linux"
+	launch, err := provider.Launch(request)
 	if err != nil {
 		t.Fatal(err)
 	}

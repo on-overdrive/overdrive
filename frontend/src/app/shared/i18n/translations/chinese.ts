@@ -276,8 +276,10 @@ export const CHINESE: Record<string, string> = {
   'Not sandboxed. Restart the agent in a sandbox, where its commands write only to the worktree':
     '未在沙箱中。在沙箱中重启智能体，其命令将只能写入工作树',
   Sandbox: '沙箱',
-  'The commands the agent runs can write only to the worktree, its git repository, temporary folders and package caches, and cannot read your credentials. The agent does not start if the sandbox cannot.':
-    '智能体运行的命令只能写入工作树、其 git 仓库、临时文件夹和软件包缓存，且无法读取你的凭据。如果沙箱无法启动，智能体也不会启动。',
+  'Experimental, for Claude Code only. The agent and its commands can write only to the worktree, its git repository, the configuration of the agent, a temporary folder and package caches. They can still read your files, credentials included, and use the network. The agent does not start if the sandbox cannot; the first start can take a minute.':
+    '实验性功能，仅适用于 Claude Code。智能体及其命令只能写入工作树、其 git 仓库、智能体的配置、一个临时文件夹和软件包缓存。它们仍可读取你的文件（包括凭据）并使用网络。如果沙箱无法启动，智能体也不会启动；首次启动可能需要一分钟。',
+  'Experimental, for Claude Code only. The commands it runs can write only to the worktree, its git repository, temporary folders and package caches, and cannot read your credentials. The agent does not start if the sandbox cannot.':
+    '实验性功能，仅适用于 Claude Code。其运行的命令只能写入工作树、其 git 仓库、临时文件夹和软件包缓存，且无法读取你的凭据。如果沙箱无法启动，智能体也不会启动。',
   'Never asks: edits and runs anything': '从不询问：可编辑和运行任何内容',
   'New agent': '新建智能体',
   'New agent in {task}': '在 {task} 中新建智能体',

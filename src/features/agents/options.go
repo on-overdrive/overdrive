@@ -50,6 +50,10 @@ type Catalog struct {
 	// Sandboxable tells an agent that Overdrive can confine to its worktree
 	// on this system.
 	Sandboxable bool `json:"sandboxable"`
+	// SandboxConfinesAgent tells that the sandbox holds the whole agent, not
+	// only its commands, but limits only where it writes: neither what it
+	// reads nor the network.
+	SandboxConfinesAgent bool `json:"sandboxConfinesAgent"`
 }
 
 // CatalogProvider is a provider with options the user can choose.

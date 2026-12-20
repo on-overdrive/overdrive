@@ -271,6 +271,7 @@ func agentCommandOf(launch agents.Launch, sandboxed bool, mode string) tasks.Age
 		SessionIdentifier: launch.SessionIdentifier,
 		Files:             files,
 		Environment:       launch.Environment,
+		Confinement:       launch.Confinement,
 		Sandboxed:         sandboxed,
 		Mode:              mode,
 	}
@@ -289,6 +290,7 @@ func (runner terminalRunner) Start(start tasks.TerminalStart) error {
 		Command:          start.Command,
 		WorkingDirectory: start.WorkingDirectory,
 		Environment:      start.Environment,
+		Confinement:      start.Confinement,
 	})
 	return err
 }

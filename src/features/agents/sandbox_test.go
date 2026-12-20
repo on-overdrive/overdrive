@@ -118,7 +118,8 @@ func TestTheServiceSandboxesAnAgentAsChosenWhenItCanBe(t *testing.T) {
 	}{
 		{"asked for in the options", true, true, domain.SandboxChoiceDefault, true},
 		{"not asked for in the options", true, false, domain.SandboxChoiceDefault, false},
-		{"asked for this agent alone", true, false, domain.SandboxChoiceOn, true},
+		{"asked for this agent alone, with the setting off", true, false, domain.SandboxChoiceOn, false},
+		{"asked for this agent, with the setting on", true, true, domain.SandboxChoiceOn, true},
 		{"left out for this agent alone", true, true, domain.SandboxChoiceOff, false},
 		{"asked for on a system without a sandbox", false, true, domain.SandboxChoiceOn, false},
 	}

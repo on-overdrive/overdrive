@@ -37,6 +37,7 @@
   @if (catalog().sandboxable) {
     <app-agent-sandbox-option
       [sandboxed]="sandboxed()"
+      [confinesAgent]="catalog().sandboxConfinesAgent"
       (sandboxedChange)="changeSandboxed($event)"
     />
   }

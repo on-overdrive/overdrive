@@ -11,6 +11,7 @@ import (
 	"sync"
 
 	"github.com/aymanbagabas/go-pty"
+	"github.com/overdrive-app/overdrive/src/shared/confinement"
 )
 
 // Specification describes a process to run in a pseudo-terminal, with nothing
@@ -22,6 +23,8 @@ type Specification struct {
 	Environment []string `json:"environment"`
 	Columns     int      `json:"columns"`
 	Rows        int      `json:"rows"`
+	// Confinement limits where the process may write; nil leaves it free.
+	Confinement *confinement.Confinement `json:"confinement,omitempty"`
 	// Label is what the application needs to recognise the process when it
 	// reattaches to it; the host only keeps it.
 	Label []byte `json:"label,omitempty"`
@@ -82,6 +85,16 @@ func (Local) Spawn(specification Specification) (Process, error) {
 	command := terminal.Command(specification.Program, specification.Arguments...)
 	command.Dir = specification.Directory
 	command.Env = specification.Environment
+	if specification.Confinement != nil {
+		attributes, release, err := specification.Confinement.Prepare()
+		if err != nil {
+			terminal.Close()
+			return nil, fmt.Errorf("preparing the sandbox: %w", err)
+		}
+		defer release()
+		command.SysProcAttr = attributes
+		command.Env = specification.Confinement.Environment(specification.Environment)
+	}
 	if err := command.Start(); err != nil {
 		terminal.Close()
 		return nil, fmt.Errorf("starting %s: %w", specification.Program, err)

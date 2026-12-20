@@ -101,8 +101,8 @@ export function Providers(): $CancellablePromise<$models.Available[] | null> {
 
 /**
  * Sandbox returns the sandbox of an agent working in a directory, nil when it
- * runs free: the choice for this agent wins over its options, and an agent
- * that cannot be confined always runs free.
+ * runs free. Nothing is confined unless the options of the agent ask for it;
+ * the choice for one agent may only leave it out.
  */
 export function Sandbox(identifier: string, workingDirectory: string, choice: domain$0.SandboxChoice): $CancellablePromise<$models.Sandbox | null> {
     return $Call.ByID(4190243387, identifier, workingDirectory, choice);
