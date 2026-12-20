@@ -12,7 +12,7 @@ import (
 const forgottenRunPollInterval = 20 * time.Millisecond
 
 // RestartAgent stops the agent of a terminal, then resumes its session with
-// what the request changes, such as its sandbox. An agent that does not run
+// what the request changes, such as its sandbox or its mode. An agent that does not run
 // is resumed.
 func (orchestrator *Orchestrator) RestartAgent(request AgentStartRequest) error {
 	if request.TerminalID == "" {

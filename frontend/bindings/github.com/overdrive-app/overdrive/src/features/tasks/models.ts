@@ -43,6 +43,12 @@ export interface AgentStartRequest {
      * resumed session as it ran, and a new one as the options of its agent say.
      */
     "sandbox": domain$0.SandboxChoice;
+
+    /**
+     * Mode is the permission mode chosen for the agent; empty keeps the one
+     * chosen for a resumed session, or else the one of the options.
+     */
+    "mode"?: string;
 }
 
 /**

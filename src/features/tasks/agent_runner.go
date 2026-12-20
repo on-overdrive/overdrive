@@ -55,6 +55,9 @@ type AgentStartRequest struct {
 	// Sandbox runs the agent in a sandbox or out of it; the default keeps a
 	// resumed session as it ran, and a new one as the options of its agent say.
 	Sandbox domain.SandboxChoice `json:"sandbox"`
+	// Mode is the permission mode chosen for the agent; empty keeps the one
+	// chosen for a resumed session, or else the one of the options.
+	Mode string `json:"mode,omitempty"`
 }
 
 // stoppedExitCode is the exit code of a process the user or the application
@@ -172,6 +175,7 @@ func (orchestrator *Orchestrator) StartAgent(request AgentStartRequest) error {
 		Choice:                 choice,
 		Account:                project.ClaudeAccount,
 		Sandbox:                sandbox,
+		Mode:                   orchestrator.modeOf(request, terminalID, providerIdentifier),
 	}
 	if request.Account != nil {
 		specification.Account = *request.Account
@@ -325,7 +329,8 @@ func (orchestrator *Orchestrator) recordSession(taskID string, terminalID string
 		session := *resumed
 		session.TerminalID, session.StartedAt, session.EndedAt, session.ExitCode = terminalID, now, nil, nil
 		session.Sandbox = domain.SandboxChoiceOf(command.Sandboxed)
-		return session, orchestrator.dependencies.Sessions.Reopen(session.ID, terminalID, now, session.Sandbox)
+		session.Mode, session.ModeChosen = command.Mode, specification.Mode != ""
+		return session, orchestrator.dependencies.Sessions.Reopen(session)
 	}
 	session := domain.AgentSession{
 		ID:                        domain.NewIdentifier(),
@@ -338,6 +343,8 @@ func (orchestrator *Orchestrator) recordSession(taskID string, terminalID string
 		Choice:                    specification.Choice,
 		Account:                   specification.Account,
 		Sandbox:                   domain.SandboxChoiceOf(command.Sandboxed),
+		Mode:                      command.Mode,
+		ModeChosen:                specification.Mode != "",
 	}
 	return session, orchestrator.dependencies.Sessions.Start(session)
 }

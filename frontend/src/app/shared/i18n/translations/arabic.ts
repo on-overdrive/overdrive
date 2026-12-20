@@ -1164,6 +1164,12 @@ export const ARABIC: Record<string, string> = {
   'Mention files': 'الإشارة إلى ملفات',
   'Shell mode': 'وضع Shell',
   'Stop the turn': 'إيقاف الدور',
+  'Switch the mode: restarts the agent and resumes the conversation':
+    'تبديل الوضع: يعيد تشغيل الوكيل ويستأنف المحادثة',
+  'Switch the mode now?': 'تبديل الوضع الآن؟',
+  'The agent is working: switching the mode restarts it and stops its turn. The conversation is kept.':
+    'الوكيل يعمل: تبديل الوضع يعيد تشغيله ويوقف دوره. تبقى المحادثة محفوظة.',
+  Switch: 'تبديل',
   'Switch the model': 'تبديل النموذج',
   'The model of the agent': 'نموذج الوكيل',
   'Reasoning effort': 'جهد الاستدلال',

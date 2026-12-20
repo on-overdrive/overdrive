@@ -1264,6 +1264,12 @@ export const FRENCH: Record<string, string> = {
   'Mention files': 'Mentionner des fichiers',
   'Shell mode': 'Mode shell',
   'Stop the turn': 'Arrêter le tour',
+  'Switch the mode: restarts the agent and resumes the conversation':
+    'Changer de mode : relance l’agent et reprend la conversation',
+  'Switch the mode now?': 'Changer de mode maintenant ?',
+  'The agent is working: switching the mode restarts it and stops its turn. The conversation is kept.':
+    'L’agent travaille : changer de mode le relance et arrête son tour. La conversation est conservée.',
+  Switch: 'Changer',
   'Switch the model': 'Changer de modèle',
   'The model of the agent': 'Le modèle de l’agent',
   'Reasoning effort': 'Effort de raisonnement',

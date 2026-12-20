@@ -30,6 +30,12 @@ export interface AgentSession {
      * Sandbox tells whether the agent ran in a sandbox, kept when it resumes.
      */
     "sandbox": SandboxChoice;
+
+    /**
+     * Mode is the permission mode the agent runs in, such as plan; empty for
+     * an agent without modes.
+     */
+    "mode": string;
 }
 
 /**

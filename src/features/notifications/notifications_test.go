@@ -15,6 +15,7 @@ import (
 )
 
 type recordingSink struct {
+	modes    []string
 	mutex    sync.Mutex
 	statuses []domain.TaskStatus
 	sessions []string
@@ -33,6 +34,9 @@ func (sink *recordingSink) RecordProviderSession(_ string, _ string, identifier 
 }
 func (sink *recordingSink) AgentUsesHooks(string, string) bool { return sink.hooks }
 func (sink *recordingSink) IsDetectedAgent(string) bool        { return false }
+func (sink *recordingSink) RecordAgentMode(_ string, _ string, mode string) {
+	sink.modes = append(sink.modes, mode)
+}
 func (sink *recordingSink) last() domain.TaskStatus {
 	sink.mutex.Lock()
 	defer sink.mutex.Unlock()
@@ -65,6 +69,20 @@ func TestHookListenerRejectsAWrongTokenAndDispatchesReports(t *testing.T) {
 	}
 	if sink.last() != domain.TaskStatusWaitingForInput || len(sink.sessions) != 1 || sink.sessions[0] != "abc" {
 		t.Fatalf("sink = %+v", sink)
+	}
+}
+
+func TestHookListenerReportsTheModeOfTheAgentAlone(t *testing.T) {
+	sink := &recordingSink{}
+	listener, err := NewHookListener(sink)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, payload := range []string{`{"permission_mode":"plan"}`, `{"permission_mode":"auto","agent_id":"subagent"}`, `{}`} {
+		listener.dispatch(HookReport{TaskID: "task", Event: hookEventToolStarted, Payload: []byte(payload)})
+	}
+	if len(sink.modes) != 1 || sink.modes[0] != "plan" {
+		t.Fatalf("modes = %q, want the one of the agent", sink.modes)
 	}
 }
 

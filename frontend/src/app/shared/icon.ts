@@ -93,6 +93,7 @@ const ICON_GLYPHS = {
   globe: '\u{e288}', // globe
   lock: '\u{e2fa}', // lock
   unlock: '\u{e306}', // lock-open
+  shield: '\u{e40a}', // shield
 } as const;
 
 /** Name of an available icon. */

@@ -193,6 +193,9 @@ type AgentSpecification struct {
 	// Sandbox is whether this agent runs in a sandbox, over the options of
 	// its agent.
 	Sandbox domain.SandboxChoice
+	// Mode is the permission mode chosen for this agent, over the options of
+	// its agent; empty follows them.
+	Mode string
 }
 
 // MCPServerSpecification is an MCP server to give an agent besides that of
@@ -251,6 +254,8 @@ type AgentCommand struct {
 	Environment map[string]string
 	// Sandboxed tells that the agent runs in a sandbox.
 	Sandboxed bool
+	// Mode is the mode the agent starts in, empty for one without modes.
+	Mode string
 }
 
 // AgentLauncher builds agent commands through the provider registry.
@@ -264,6 +269,9 @@ type AgentLauncher interface {
 	SupportsPrompt(providerIdentifier string) bool
 	// Transcript is the file recording a session, empty when there is none.
 	Transcript(providerIdentifier string, sessionIdentifier string) string
+	// ReportedMode turns the mode an agent reports into the one to start it
+	// with, empty when unknown.
+	ReportedMode(providerIdentifier string, reported string) string
 }
 
 // TerminalStart describes a process to run in a terminal of the task.
@@ -291,9 +299,10 @@ type TerminalRunner interface {
 // SessionStore records agent sessions; the sessions repository implements it.
 type SessionStore interface {
 	Start(session domain.AgentSession) error
-	// Reopen runs a resumed session again, from startedAt, in a terminal, in
-	// or out of a sandbox.
-	Reopen(sessionID string, terminalID string, startedAt time.Time, sandbox domain.SandboxChoice) error
+	// Reopen runs a resumed session again, as it now starts.
+	Reopen(session domain.AgentSession) error
+	// SetMode notes the mode the agent of a session went on in.
+	SetMode(sessionID string, mode string) error
 	SetProviderSessionIdentifier(sessionID string, identifier string) error
 	End(sessionID string, endedAt time.Time, exitCode int) error
 	Interrupt(sessionID string, endedAt time.Time) error

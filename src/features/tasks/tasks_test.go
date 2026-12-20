@@ -1,6 +1,7 @@
 package tasks
 
 import (
+	"cmp"
 	"context"
 	"path/filepath"
 	"slices"
@@ -97,12 +98,12 @@ func (fake *fakeContexts) ContextDirectory() string { return ".overdrive" }
 
 type fakeAgents struct{}
 
-// The options of the fake agents leave the sandbox off.
+// The options of the fake agents leave the sandbox off, in the default mode.
 func (fakeAgents) Launch(_ string, specification AgentSpecification) (AgentCommand, error) {
-	return AgentCommand{Arguments: []string{"agent"}, SessionIdentifier: "session-1", Environment: accountEnvironment(specification), Sandboxed: specification.Sandbox == domain.SandboxChoiceOn}, nil
+	return AgentCommand{Arguments: []string{"agent"}, SessionIdentifier: "session-1", Environment: accountEnvironment(specification), Sandboxed: specification.Sandbox == domain.SandboxChoiceOn, Mode: cmp.Or(specification.Mode, "default")}, nil
 }
 func (fakeAgents) Resume(_ string, specification AgentSpecification, identifier string) (AgentCommand, error) {
-	return AgentCommand{Arguments: []string{"agent", "--resume", identifier}, SessionIdentifier: identifier, Environment: accountEnvironment(specification), Sandboxed: specification.Sandbox == domain.SandboxChoiceOn}, nil
+	return AgentCommand{Arguments: []string{"agent", "--resume", identifier}, SessionIdentifier: identifier, Environment: accountEnvironment(specification), Sandboxed: specification.Sandbox == domain.SandboxChoiceOn, Mode: cmp.Or(specification.Mode, "default")}, nil
 }
 
 // accountEnvironment shows the Claude account an agent runs with.
@@ -121,6 +122,12 @@ func (fakeAgents) SupportsPrompt(identifier string) bool {
 	return identifier != "silent"
 }
 func (fakeAgents) Transcript(string, string) string { return "" }
+func (fakeAgents) ReportedMode(_ string, reported string) string {
+	if reported == "unknown" {
+		return ""
+	}
+	return reported
+}
 
 type fakeTerminals struct {
 	mutex   sync.Mutex
@@ -185,11 +192,11 @@ func (fake *fakeSessions) End(sessionID string, endedAt time.Time, exitCode int)
 		session.EndedAt, session.ExitCode = &endedAt, &exitCode
 	})
 }
-func (fake *fakeSessions) Reopen(sessionID string, terminalID string, startedAt time.Time, sandbox domain.SandboxChoice) error {
-	return fake.update(sessionID, func(session *domain.AgentSession) {
-		session.TerminalID, session.StartedAt, session.EndedAt, session.ExitCode = terminalID, startedAt, nil, nil
-		session.Sandbox = sandbox
-	})
+func (fake *fakeSessions) Reopen(reopened domain.AgentSession) error {
+	return fake.update(reopened.ID, func(session *domain.AgentSession) { *session = reopened })
+}
+func (fake *fakeSessions) SetMode(sessionID string, mode string) error {
+	return fake.update(sessionID, func(session *domain.AgentSession) { session.Mode = mode })
 }
 func (fake *fakeSessions) Interrupt(sessionID string, endedAt time.Time) error {
 	return fake.update(sessionID, func(session *domain.AgentSession) {

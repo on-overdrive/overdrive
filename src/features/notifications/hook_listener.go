@@ -233,6 +233,9 @@ func (listener *HookListener) dispatch(report HookReport) {
 	if identifier := sessionIdentifierOf(report.Payload); identifier != "" {
 		listener.sink.RecordProviderSession(report.TaskID, report.AgentID, identifier)
 	}
+	if mode := permissionModeOf(report.Payload); mode != "" {
+		listener.sink.RecordAgentMode(report.TaskID, report.AgentID, mode)
+	}
 	// A subagent at work does not hide that the agent itself waits for the user.
 	if listener.openRequests != nil && subagentIdentifierOf(report.Payload) != "" && listener.openRequests.AgentAsks(report.AgentID) {
 		return
@@ -240,6 +243,18 @@ func (listener *HookListener) dispatch(report HookReport) {
 	if status, known := statusOfHook(report.Event, report.Payload); known {
 		listener.sink.SetAgentStatus(report.TaskID, report.AgentID, status)
 	}
+}
+
+// permissionModeOf reads the mode Claude Code gives its hooks; empty for a
+// subagent, which may run in another mode than its agent.
+func permissionModeOf(payload json.RawMessage) string {
+	var fields struct {
+		PermissionMode string `json:"permission_mode"`
+	}
+	if len(payload) == 0 || json.Unmarshal(payload, &fields) != nil || subagentIdentifierOf(payload) != "" {
+		return ""
+	}
+	return fields.PermissionMode
 }
 
 // sessionIdentifierOf reads the session identifier Claude Code gives every

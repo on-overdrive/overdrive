@@ -17,6 +17,8 @@ type StatusSink interface {
 	RecordProviderSession(taskID string, agentID string, identifier string)
 	AgentUsesHooks(taskID string, agentID string) bool
 	IsDetectedAgent(terminalID string) bool
+	// RecordAgentMode receives the permission mode an agent reports.
+	RecordAgentMode(taskID string, agentID string, mode string)
 }
 
 // UsageSink receives the status line reports of Claude Code.

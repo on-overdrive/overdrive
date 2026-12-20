@@ -94,6 +94,20 @@ func (options Options) choosing(work domain.AgentWork, chosen WorkOptions) Optio
 	return options
 }
 
+// modeOf is the mode an agent starts in: the one chosen for it, else the one
+// of its options, else the default one; empty for an agent without modes.
+func (catalog Catalog) modeOf(options Options, chosen string) string {
+	for _, identifier := range []string{chosen, options.Mode} {
+		if slices.ContainsFunc(catalog.Modes, func(mode Mode) bool { return mode.Identifier == identifier }) {
+			return identifier
+		}
+	}
+	if len(catalog.Modes) == 0 {
+		return ""
+	}
+	return catalog.Modes[0].Identifier
+}
+
 // EffortArgumentsFor are the arguments that set an effort; none for an effort
 // the agent does not know.
 func (catalog Catalog) EffortArgumentsFor(effort string) []string {

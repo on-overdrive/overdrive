@@ -26,6 +26,7 @@ import { ToastStore } from '@core/notifications/toast-store';
 import { Icon } from '@shared/icon';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { attachedPath } from './attached-path';
+import { ChatModeChip } from './chat-mode-chip';
 import { ChatModelChip } from './chat-model-chip';
 import { ImagePreview } from './image-preview';
 import { VoiceRecorder } from './voice-recorder';
@@ -72,13 +73,13 @@ const PARENT_FOLDER = '../';
 
 /**
  * The card the user writes to the agent in: the text, then a toolbar to
- * mention files, see or switch the model, and send or stop. Enter sends,
+ * mention files, see or switch the model and the mode, and send or stop. Enter sends,
  * Shift+Enter breaks the line, and Control+X then S sends without waiting for
  * the agent to end its turn.
  */
 @Component({
   selector: 'app-chat-composer',
-  imports: [Icon, TranslatePipe, ChatModelChip, ChatSuggestions, ImagePreview],
+  imports: [Icon, TranslatePipe, ChatModeChip, ChatModelChip, ChatSuggestions, ImagePreview],
   template: `
     @if (trigger(); as trigger) {
       <app-chat-suggestions
@@ -178,6 +179,13 @@ const PARENT_FOLDER = '../';
           [agentName]="agentName()"
           [running]="running()"
           (command)="sent.emit($event)"
+        />
+        <app-chat-mode-chip
+          [taskId]="taskId()"
+          [terminalId]="terminalId()"
+          [provider]="provider()"
+          [running]="running()"
+          [working]="working()"
         />
         @if (shellMode()) {
           <span class="shell-badge">{{ 'Shell mode' | t }}</span>

@@ -61,10 +61,18 @@ export function DefaultAgent(): $CancellablePromise<string> {
 /**
  * LaunchArguments returns the arguments the options of an agent add to its
  * command, for a kind of work; none for an agent without options. What is
- * chosen for this start wins over the options of the work.
+ * chosen for this start wins over the options of the work, as does a mode.
  */
-export function LaunchArguments(identifier: string, work: domain$0.AgentWork, chosen: $models.WorkOptions): $CancellablePromise<string[] | null> {
-    return $Call.ByID(1671846917, identifier, work, chosen);
+export function LaunchArguments(identifier: string, work: domain$0.AgentWork, chosen: $models.WorkOptions, mode: string): $CancellablePromise<string[] | null> {
+    return $Call.ByID(1671846917, identifier, work, chosen, mode);
+}
+
+/**
+ * Mode is the mode an agent starts in when one is chosen for it, or none;
+ * empty for an agent without modes.
+ */
+export function Mode(identifier: string, chosen: string): $CancellablePromise<string> {
+    return $Call.ByID(3520809087, identifier, chosen);
 }
 
 /**

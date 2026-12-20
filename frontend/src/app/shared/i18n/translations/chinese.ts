@@ -1141,6 +1141,12 @@ export const CHINESE: Record<string, string> = {
   'Mention files': '提及文件',
   'Shell mode': 'Shell 模式',
   'Stop the turn': '停止本回合',
+  'Switch the mode: restarts the agent and resumes the conversation':
+    '切换模式：重启代理并继续对话',
+  'Switch the mode now?': '现在切换模式？',
+  'The agent is working: switching the mode restarts it and stops its turn. The conversation is kept.':
+    '代理正在工作：切换模式会重启代理并停止当前轮次。对话会保留。',
+  Switch: '切换',
   'Switch the model': '切换模型',
   'The model of the agent': '智能体的模型',
   'Reasoning effort': '推理强度',

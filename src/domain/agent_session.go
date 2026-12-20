@@ -22,6 +22,12 @@ type AgentSession struct {
 	Account string `json:"account,omitempty"`
 	// Sandbox tells whether the agent ran in a sandbox, kept when it resumes.
 	Sandbox SandboxChoice `json:"sandbox"`
+	// Mode is the permission mode the agent runs in, such as plan; empty for
+	// an agent without modes.
+	Mode string `json:"mode"`
+	// ModeChosen tells that the user chose a mode for this conversation, which
+	// then keeps its own when it resumes.
+	ModeChosen bool `json:"-"`
 }
 
 // Resumable reports whether the agent can resume this session.

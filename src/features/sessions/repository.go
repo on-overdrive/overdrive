@@ -23,27 +23,33 @@ func NewRepository(connection *sql.DB) *Repository {
 	return &Repository{database: connection}
 }
 
-const sessionColumns = `id, task_id, terminal_id, provider_identifier, provider_session_identifier, started_at, ended_at, exit_code, work, model, effort, account, sandbox`
+const sessionColumns = `id, task_id, terminal_id, provider_identifier, provider_session_identifier, started_at, ended_at, exit_code, work, model, effort, account, sandbox, mode, mode_chosen`
 
 // Start records a new session.
 func (repository *Repository) Start(session domain.AgentSession) error {
-	_, err := repository.database.Exec(`INSERT INTO agent_sessions (id, task_id, terminal_id, provider_identifier, provider_session_identifier, started_at, work, model, effort, account, sandbox) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-		session.ID, session.TaskID, session.TerminalID, session.ProviderIdentifier, session.ProviderSessionIdentifier, database.FormatTime(session.StartedAt), string(session.Work), session.Choice.Model, session.Choice.Effort, session.Account, string(session.Sandbox))
+	_, err := repository.database.Exec(`INSERT INTO agent_sessions (id, task_id, terminal_id, provider_identifier, provider_session_identifier, started_at, work, model, effort, account, sandbox, mode, mode_chosen) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		session.ID, session.TaskID, session.TerminalID, session.ProviderIdentifier, session.ProviderSessionIdentifier, database.FormatTime(session.StartedAt), string(session.Work), session.Choice.Model, session.Choice.Effort, session.Account, string(session.Sandbox), session.Mode, session.ModeChosen)
 	if err != nil {
 		return fmt.Errorf("recording the agent session: %w", err)
 	}
 	return nil
 }
 
-// Reopen records that a resumed session runs again: its latest run starts
-// now, in the terminal it runs in, in or out of a sandbox, and has not ended.
-func (repository *Repository) Reopen(sessionID string, terminalID string, startedAt time.Time, sandbox domain.SandboxChoice) error {
-	_, err := repository.database.Exec(`UPDATE agent_sessions SET terminal_id = ?, started_at = ?, ended_at = '', exit_code = NULL, sandbox = ? WHERE id = ?`,
-		terminalID, database.FormatTime(startedAt), string(sandbox), sessionID)
+// Reopen records that a resumed session runs again, and has not ended: when
+// its latest run started, in which terminal, sandbox and mode.
+func (repository *Repository) Reopen(session domain.AgentSession) error {
+	_, err := repository.database.Exec(`UPDATE agent_sessions SET terminal_id = ?, started_at = ?, ended_at = '', exit_code = NULL, sandbox = ?, mode = ?, mode_chosen = ? WHERE id = ?`,
+		session.TerminalID, database.FormatTime(session.StartedAt), string(session.Sandbox), session.Mode, session.ModeChosen, session.ID)
 	if err != nil {
 		return fmt.Errorf("reopening the agent session: %w", err)
 	}
 	return nil
+}
+
+// SetMode stores the mode the agent of a session went on in.
+func (repository *Repository) SetMode(sessionID string, mode string) error {
+	_, err := repository.database.Exec(`UPDATE agent_sessions SET mode = ? WHERE id = ?`, mode, sessionID)
+	return err
 }
 
 // SetProviderSessionIdentifier stores the identifier the agent gave its
@@ -185,7 +191,7 @@ func scanSession(row scanner) (domain.AgentSession, error) {
 	var session domain.AgentSession
 	var startedAt, endedAt string
 	var exitCode sql.NullInt64
-	if err := row.Scan(&session.ID, &session.TaskID, &session.TerminalID, &session.ProviderIdentifier, &session.ProviderSessionIdentifier, &startedAt, &endedAt, &exitCode, &session.Work, &session.Choice.Model, &session.Choice.Effort, &session.Account, &session.Sandbox); err != nil {
+	if err := row.Scan(&session.ID, &session.TaskID, &session.TerminalID, &session.ProviderIdentifier, &session.ProviderSessionIdentifier, &startedAt, &endedAt, &exitCode, &session.Work, &session.Choice.Model, &session.Choice.Effort, &session.Account, &session.Sandbox, &session.Mode, &session.ModeChosen); err != nil {
 		return domain.AgentSession{}, err
 	}
 	session.StartedAt = database.ParseTime(startedAt)

@@ -145,6 +145,13 @@ type TranscriptProvider interface {
 	Transcript(sessionIdentifier string) string
 }
 
+// ModeReportingProvider is a provider whose hooks tell the mode it runs in.
+type ModeReportingProvider interface {
+	// ReportedMode returns the mode of the catalog a hook tells, empty when
+	// the catalog does not offer it.
+	ReportedMode(reported string) string
+}
+
 // RemoteControlProvider is a provider whose sessions can be followed and
 // driven from another device.
 type RemoteControlProvider interface {

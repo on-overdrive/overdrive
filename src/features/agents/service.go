@@ -108,17 +108,25 @@ func (service *Service) SaveOptions(identifier string, options Options) error {
 
 // LaunchArguments returns the arguments the options of an agent add to its
 // command, for a kind of work; none for an agent without options. What is
-// chosen for this start wins over the options of the work.
-func (service *Service) LaunchArguments(identifier string, work domain.AgentWork, chosen WorkOptions) []string {
+// chosen for this start wins over the options of the work, as does a mode.
+func (service *Service) LaunchArguments(identifier string, work domain.AgentWork, chosen WorkOptions, mode string) []string {
 	catalog, found := service.Catalogs()[identifier]
 	if !found {
 		return nil
 	}
-	arguments, err := catalog.Arguments(loadOptions(service.settings, identifier).choosing(work, chosen), work)
+	options := loadOptions(service.settings, identifier).choosing(work, chosen)
+	options.Mode = catalog.modeOf(options, mode)
+	arguments, err := catalog.Arguments(options, work)
 	if err != nil {
 		return nil
 	}
 	return arguments
+}
+
+// Mode is the mode an agent starts in when one is chosen for it, or none;
+// empty for an agent without modes.
+func (service *Service) Mode(identifier string, chosen string) string {
+	return service.Catalogs()[identifier].modeOf(loadOptions(service.settings, identifier), chosen)
 }
 
 // Sandbox returns the sandbox of an agent working in a directory, nil when it
