@@ -151,7 +151,7 @@ func (host *server) welcome(encoder *json.Encoder) {
 	}
 	host.mutex.Unlock()
 	host.encoder = encoder
-	host.sendLocked(message{Kind: kindWelcome, Version: protocolVersion, Processes: kept})
+	host.sendLocked(message{Kind: kindWelcome, Version: protocolVersion, Confines: true, Processes: kept})
 }
 
 func (host *server) stopSending() {

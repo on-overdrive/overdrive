@@ -19,7 +19,11 @@ const (
 	lostExitCode = -1
 )
 
-var errHostGone = errors.New("the terminal host stopped")
+var (
+	errHostGone = errors.New("the terminal host stopped")
+	// errHostCannotConfine is told to the user, as the agent does not start.
+	errHostCannotConfine = errors.New("the terminals still run in an earlier version of Overdrive, which has no sandbox: quit Overdrive and open it again")
+)
 
 // client spawns processes in a host, over one connection.
 type client struct {
@@ -34,6 +38,8 @@ type client struct {
 	processes map[uint64]*remoteProcess
 	replies   map[uint64]chan message
 	gone      chan struct{}
+	// confines tells that the host confines the processes asked to be.
+	confines bool
 	// detaching keeps the processes alive when the connection closes.
 	detaching bool
 	// attached are the processes the host already had.
@@ -66,6 +72,7 @@ func connect(connection net.Conn) (*client, error) {
 	if err := connection.SetDeadline(time.Time{}); err != nil {
 		return nil, err
 	}
+	host.confines = welcome.Confines
 	for _, kept := range welcome.Processes {
 		host.adopt(kept)
 	}
@@ -211,6 +218,9 @@ func (host *client) request(sent message) (message, error) {
 
 // Spawn implements Spawner.
 func (host *client) Spawn(specification Specification) (Process, error) {
+	if specification.Confinement != nil && !host.confines {
+		return nil, errHostCannotConfine
+	}
 	host.mutex.Lock()
 	if !host.alive() {
 		host.mutex.Unlock()
