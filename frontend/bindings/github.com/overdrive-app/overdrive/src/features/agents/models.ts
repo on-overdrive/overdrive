@@ -91,6 +91,13 @@ export interface Catalog {
      * on this system.
      */
     "sandboxable": boolean;
+
+    /**
+     * SandboxConfinesAgent tells that the sandbox holds the whole agent, not
+     * only its commands, but limits only where it writes: neither what it
+     * reads nor the network.
+     */
+    "sandboxConfinesAgent": boolean;
 }
 
 /**

@@ -16,6 +16,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   needs `bubblewrap` and `socat`. Commands may listen on local ports, for
   development servers and tests. Its Read, Edit and Write tools are not
   confined.
+- On Windows, where Claude Code has no sandbox, Overdrive confines the agent
+  itself, as an experiment: its tools and its commands write only to the
+  worktree, its git repository, the configuration of Claude Code, a temporary
+  folder and package caches. It limits neither what they read, your credentials
+  included, nor the network, and every sandboxed agent may write to the folders
+  of the others. The first start copies Git for Windows and can take a minute.
 - A lock in the header of a Claude Code pane tells whether its agent runs in
   the sandbox. A click restarts that agent in or out of it, resuming its
   conversation; a resumed conversation keeps its choice.

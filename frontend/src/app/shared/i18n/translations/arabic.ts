@@ -280,6 +280,8 @@ export const ARABIC: Record<string, string> = {
   'Not sandboxed. Restart the agent in a sandbox, where its commands write only to the worktree':
     'خارج البيئة المعزولة. أعد تشغيل الوكيل في بيئة معزولة، حيث لا تكتب أوامره إلا في شجرة العمل',
   Sandbox: 'بيئة معزولة',
+  'Experimental on Windows. The agent and its commands can write only to the worktree, its git repository, the configuration of the agent, a temporary folder and package caches. They can still read your files, credentials included, and use the network. The agent does not start if the sandbox cannot; the first start can take a minute.':
+    'ميزة تجريبية على Windows. لا يمكن للوكيل وأوامره الكتابة إلا في شجرة العمل ومستودع git الخاص بها وإعدادات الوكيل ومجلد مؤقت وذاكرات التخزين المؤقت للحزم. لا يزال بإمكانها قراءة ملفاتك، بما فيها بيانات الاعتماد، واستخدام الشبكة. لا يبدأ الوكيل إذا تعذّر بدء البيئة المعزولة، وقد يستغرق البدء الأول دقيقة.',
   'The commands the agent runs can write only to the worktree, its git repository, temporary folders and package caches, and cannot read your credentials. The agent does not start if the sandbox cannot.':
     'لا يمكن للأوامر التي يشغّلها الوكيل الكتابة إلا في شجرة العمل ومستودع git الخاص بها والمجلدات المؤقتة وذاكرات التخزين المؤقت للحزم، ولا يمكنها قراءة بيانات اعتمادك. لا يبدأ الوكيل إذا تعذّر بدء البيئة المعزولة.',
   'Never asks: edits and runs anything': 'لا يسأل أبدًا: يعدّل ويشغّل أي شيء',
