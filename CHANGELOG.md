@@ -19,11 +19,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A lock in the header of a Claude Code pane tells whether its agent runs in
   the sandbox. A click restarts that agent in or out of it, resuming its
   conversation; a resumed conversation keeps its choice.
+- That lock is green when closed and red when open.
 - The chat of an agent with permission modes, Claude Code or Codex, shows the
   one it runs in beside its model, and switches it: Auto, Plan, YOLO and so on.
   The agent restarts and resumes its conversation, which keeps the mode.
 - On macOS, the icon in the Dock shows how many agents wait for your answer. It
   follows the Questions switch of the notification settings.
+- A command starting with `!` that Claude Code proposes in the chat has a button
+  that runs it, once the agent rests.
 - Reorder the worktrees of a project: drag one in the sidebar, or use Move up
   and Move down in its menu. New worktrees come first.
 - The blocks of code in the chat are coloured in their language. One that names
