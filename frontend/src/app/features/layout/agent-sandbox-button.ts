@@ -1,12 +1,13 @@
 import { Component, computed, effect, inject, input } from '@angular/core';
 import { ToastStore } from '@core/notifications/toast-store';
+import { SandboxSettingStore } from '@core/workspace/sandbox-setting-store';
 import { IconButton } from '@shared/icon-button';
 import { TerminalStatesStore } from './terminal-states-store';
 import { AgentSandboxStore } from './agent-sandbox-store';
 
 /**
  * The lock of an agent pane: closed and green while the agent runs in a
- * sandbox, open and red otherwise. A click restarts the agent out of it or into it, resuming its conversation.
+ * sandbox, open and red otherwise. It shows once the Sandbox setting of the agent is on. A click restarts the agent out of it or into it, resuming its conversation.
  */
 @Component({
   selector: 'app-agent-sandbox-button',
@@ -40,6 +41,7 @@ export class AgentSandboxButton {
   readonly provider = input.required<string>();
 
   protected readonly store = inject(AgentSandboxStore);
+  private readonly setting = inject(SandboxSettingStore);
   private readonly terminalStates = inject(TerminalStatesStore);
   private readonly toasts = inject(ToastStore);
 
@@ -47,6 +49,7 @@ export class AgentSandboxButton {
   protected readonly shown = computed(
     () =>
       this.store.canSandbox(this.provider()) &&
+      (this.setting.isEnabled(this.provider()) || this.sandboxed()) &&
       this.terminalStates.stateOf(this.terminalId()).running &&
       this.store.sandboxOf(this.terminalId()) !== '',
   );

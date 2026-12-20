@@ -292,10 +292,10 @@ export const FRENCH: Record<string, string> = {
   'Not sandboxed. Restart the agent in a sandbox, where its commands write only to the worktree':
     'Hors bac à sable. Redémarrer l’agent dans un bac à sable, où ses commandes n’écrivent que dans le worktree',
   Sandbox: 'Bac à sable',
-  'Experimental on Windows. The agent and its commands can write only to the worktree, its git repository, the configuration of the agent, a temporary folder and package caches. They can still read your files, credentials included, and use the network. The agent does not start if the sandbox cannot; the first start can take a minute.':
-    'Expérimental sur Windows. L’agent et ses commandes ne peuvent écrire que dans le worktree, son dépôt git, la configuration de l’agent, un dossier temporaire et les caches de paquets. Ils peuvent toujours lire vos fichiers, identifiants compris, et utiliser le réseau. L’agent ne démarre pas si le bac à sable ne peut pas démarrer ; le premier démarrage peut prendre une minute.',
-  'The commands the agent runs can write only to the worktree, its git repository, temporary folders and package caches, and cannot read your credentials. The agent does not start if the sandbox cannot.':
-    'Les commandes que lance l’agent ne peuvent écrire que dans le worktree, son dépôt git, les dossiers temporaires et les caches de paquets, et ne peuvent pas lire vos identifiants. L’agent ne démarre pas si le bac à sable ne peut pas démarrer.',
+  'Experimental, for Claude Code only. The agent and its commands can write only to the worktree, its git repository, the configuration of the agent, a temporary folder and package caches. They can still read your files, credentials included, and use the network. The agent does not start if the sandbox cannot; the first start can take a minute.':
+    'Expérimental, pour Claude Code uniquement. L’agent et ses commandes ne peuvent écrire que dans le worktree, son dépôt git, la configuration de l’agent, un dossier temporaire et les caches de paquets. Ils peuvent toujours lire vos fichiers, identifiants compris, et utiliser le réseau. L’agent ne démarre pas si le bac à sable ne peut pas démarrer ; le premier démarrage peut prendre une minute.',
+  'Experimental, for Claude Code only. The commands it runs can write only to the worktree, its git repository, temporary folders and package caches, and cannot read your credentials. The agent does not start if the sandbox cannot.':
+    'Expérimental, pour Claude Code uniquement. Les commandes qu’il lance ne peuvent écrire que dans le worktree, son dépôt git, les dossiers temporaires et les caches de paquets, et ne peuvent pas lire vos identifiants. L’agent ne démarre pas si le bac à sable ne peut pas démarrer.',
   'Never asks: edits and runs anything': 'Ne demande jamais : modifie et lance tout',
   'New agent': 'Nouvel agent',
   'New agent in {task}': 'Nouvel agent dans {task}',
