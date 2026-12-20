@@ -114,6 +114,30 @@ func (orchestrator *Orchestrator) IsDetectedAgent(terminalID string) bool {
 	return detected
 }
 
+// WaitingAgents counts the agents that wait for the user, in each task that
+// has some.
+func (orchestrator *Orchestrator) WaitingAgents() map[string]int {
+	orchestrator.mutex.Lock()
+	defer orchestrator.mutex.Unlock()
+	waiting := map[string]int{}
+	for taskID, statuses := range orchestrator.agentStatuses {
+		for _, status := range statuses {
+			if status == domain.TaskStatusWaitingForInput {
+				waiting[taskID]++
+			}
+		}
+	}
+	return waiting
+}
+
+// forgetStatuses drops the statuses of the agents of a deleted task.
+func (orchestrator *Orchestrator) forgetStatuses(taskID string) {
+	orchestrator.mutex.Lock()
+	defer orchestrator.mutex.Unlock()
+	delete(orchestrator.agentStatuses, taskID)
+	delete(orchestrator.agentStatusSince, taskID)
+}
+
 // WorkingAgents counts the agents of every task that are being prepared or
 // at work; one waiting for the user does not count.
 func (orchestrator *Orchestrator) WorkingAgents() int {

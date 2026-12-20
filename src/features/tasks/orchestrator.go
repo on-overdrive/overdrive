@@ -326,6 +326,7 @@ func (orchestrator *Orchestrator) Delete(request DeleteRequest) error {
 	if err := orchestrator.dependencies.Repository.Delete(task.ID); err != nil {
 		return err
 	}
+	orchestrator.forgetStatuses(task.ID)
 	orchestrator.dependencies.Publisher.Publish(domain.EventTaskRemoved, domain.TaskRemovedEvent{TaskID: task.ID})
 	return nil
 }

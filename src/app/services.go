@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"os"
 	"path/filepath"
+	"runtime"
 	"sync"
 	"sync/atomic"
 	"unsafe"
@@ -67,6 +68,7 @@ import (
 	"github.com/overdrive-app/overdrive/src/shared/secrets"
 	"github.com/overdrive-app/overdrive/src/shared/terminalhost"
 	"github.com/wailsapp/wails/v3/pkg/application"
+	"github.com/wailsapp/wails/v3/pkg/services/dock"
 )
 
 // services holds the feature services exposed to the frontend and the
@@ -476,6 +478,9 @@ func (featureServices *services) start(ctx context.Context) error {
 	featureServices.terminalManager.StartProgramWatch(featureServices.agentRegistry)
 	// Notifications are optional: a failure leaves the rest working.
 	_ = featureServices.notifier.Start(ctx)
+	if runtime.GOOS == badgeSystem {
+		go notifications.WatchBadge(ctx, featureServices.notifier, featureServices.bus, featureServices.orchestrator, dockBadge{dock: dock.New()})
+	}
 	// The command line is optional: a failure leaves the rest working.
 	if err := featureServices.commandServer.Start(); err != nil {
 		slog.Error("starting the command line server", "error", err)

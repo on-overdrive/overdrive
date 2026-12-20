@@ -35,6 +35,8 @@ type Notifier struct {
 	soundsDirectory string
 	// silent tells the tasks whose change of status must not be announced.
 	silent func(taskID string) bool
+	// badgeStale asks for the badge to be counted again.
+	badgeStale chan struct{}
 }
 
 // SetSilence names the tasks whose change of status is not announced, such
@@ -48,7 +50,7 @@ func (notifier *Notifier) SetSilence(silent func(taskID string) bool) {
 // NewNotifier returns a notifier; Start connects it to the system. A nil
 // history keeps no history.
 func NewNotifier(settings SettingsStore, publisher eventbus.Publisher, history HistoryStore) *Notifier {
-	return &Notifier{settings: settings, publisher: publisher, history: history}
+	return &Notifier{settings: settings, publisher: publisher, history: history, badgeStale: make(chan struct{}, 1)}
 }
 
 // Start initialises the native notifications. It is started by hand rather
@@ -160,6 +162,7 @@ func (notifier *Notifier) SetEnabled(enabled bool) error {
 	if err := notifier.settings.Set(enabledSettingKey, value); err != nil {
 		return err
 	}
+	notifier.refreshBadge()
 	notifier.mutex.Lock()
 	native := notifier.native
 	notifier.mutex.Unlock()
