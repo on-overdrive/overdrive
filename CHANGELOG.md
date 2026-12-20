@@ -19,6 +19,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A lock in the header of a Claude Code pane tells whether its agent runs in
   the sandbox. A click restarts that agent in or out of it, resuming its
   conversation; a resumed conversation keeps its choice.
+- The chat of an agent with permission modes, Claude Code or Codex, shows the
+  one it runs in beside its model, and switches it: Auto, Plan, YOLO and so on.
+  The agent restarts and resumes its conversation, which keeps the mode.
 - Reorder the worktrees of a project: drag one in the sidebar, or use Move up
   and Move down in its menu. New worktrees come first.
 - The blocks of code in the chat are coloured in their language. One that names
@@ -35,6 +38,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - What a bot may use without asking shows its name in the settings of an SSH
   connection, rather than an identifier.
 - The Delete button of an SSH connection shows in the light theme.
+- The conversations of a bot show when their last message was written; resuming
+  them, as when Overdrive opens, no longer dates them all from that moment.
 - Overdrive uses less of the processor: the usage alerts read only what was
   added to the transcripts of Claude Code, rather than all of them every few
   minutes, and the badge of an agent that waits for you no longer pulses.
