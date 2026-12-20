@@ -343,6 +343,7 @@ export const ARABIC: Record<string, string> = {
   'Open the settings': 'فتح الإعدادات',
   'The project answers at': 'المشروع متاح على',
   'Copy the address': 'نسخ العنوان',
+  'Run this command': 'تشغيل هذا الأمر',
   'Copy to the clipboard': 'نسخ إلى الحافظة',
   'Open {url}': 'فتح {url}',
   'Opened pull request #{number}': 'تم فتح طلب الدمج #{number}',

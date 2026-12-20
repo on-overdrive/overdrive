@@ -340,6 +340,7 @@ export const CHINESE: Record<string, string> = {
   'Open the settings': '打开设置',
   'The project answers at': '项目访问地址',
   'Copy the address': '复制地址',
+  'Run this command': '运行此命令',
   'Copy to the clipboard': '复制到剪贴板',
   'Open {url}': '打开 {url}',
   'Opened pull request #{number}': '已创建拉取请求 #{number}',

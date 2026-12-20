@@ -3,20 +3,36 @@ import { Clipboard } from '@wailsio/runtime';
 import { ToastStore } from '@core/notifications/toast-store';
 import type { ColoredText } from '@shared/code-highlighting';
 import { IconButton } from '@shared/icon-button';
+import { shellModeMessage, ShellCommandRunner } from './shell-command-runner';
 
-/** A block of code of a message, coloured in its language, with a button that copies it whole. */
+/**
+ * A block of code of a message, coloured in its language, with a button that
+ * copies it whole and, for a command starting with "!", one that runs it.
+ */
 @Component({
   selector: 'app-chat-code-block',
   imports: [IconButton],
   template: `
     <pre><code>@for (part of parts(); track $index) {<span [class]="part.classes">{{ part.text }}</span>}</code></pre>
-    <app-icon-button
-      class="copy"
-      icon="copy"
-      label="Copy to the clipboard"
-      [size]="14"
-      (pressed)="copy()"
-    />
+    <div class="actions">
+      <app-icon-button
+        class="copy"
+        icon="copy"
+        label="Copy to the clipboard"
+        [size]="14"
+        (pressed)="copy()"
+      />
+      @if (runner && command()) {
+        <app-icon-button
+          class="run"
+          icon="play"
+          label="Run this command"
+          [size]="14"
+          [disabled]="!runner.available()"
+          (pressed)="runner.run(command())"
+        />
+      }
+    </div>
   `,
   styles: `
     :host {
@@ -38,13 +54,19 @@ import { IconButton } from '@shared/icon-button';
       font-size: 0.92em;
     }
     /* Over the code, which a long first line would otherwise show through. */
-    .copy {
+    .actions {
       position: absolute;
       top: 4px;
       right: 4px;
       display: flex;
+    }
+    .copy,
+    .run {
+      display: flex;
       border-radius: var(--radius-sm);
       background: var(--color-window);
+    }
+    .copy {
       opacity: 0;
     }
     :host(:hover) .copy,
@@ -58,6 +80,9 @@ export class ChatCodeBlock {
   /** The language the Markdown names, empty when it names none. */
   readonly language = input('');
   private readonly toasts = inject(ToastStore);
+  /** Absent outside the chat of an agent with a shell mode. */
+  protected readonly runner = inject(ShellCommandRunner, { optional: true });
+  protected readonly command = computed(() => shellModeMessage(this.language(), this.text()));
   private readonly colored = signal<{ text: string; parts: ColoredText[] }>({
     text: '',
     parts: [],

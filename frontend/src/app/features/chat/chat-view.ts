@@ -43,6 +43,7 @@ import { CompactionStore, isCompactCommand } from './compaction-store';
 import { SEND_NOW_PROVIDER } from './send-now-shortcut';
 import { subagentEntries } from './subagent-entries';
 import { SubagentRuns } from './subagent-runs';
+import { ShellCommandRunner } from './shell-command-runner';
 import { ChatPicker, type PickerOption } from './chat-picker';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { timeSince } from '@shared/time-since';
@@ -118,7 +119,7 @@ function compactionEnded(previous: readonly Message[], messages: readonly Messag
  */
 @Component({
   selector: 'app-chat-view',
-  providers: [SubagentRuns],
+  providers: [SubagentRuns, ShellCommandRunner],
   imports: [
     Icon,
     LoadingIndicator,
@@ -498,6 +499,20 @@ export class ChatView {
     const part = last?.role === 'assistant' ? last.parts?.at(-1) : undefined;
     return !!part?.tool && !part.tool.done;
   });
+  /** Whether the agent rests at its prompt, where a shell command runs at once. */
+  private readonly takesShellCommand = computed(
+    () =>
+      this.running() &&
+      this.provider() === SHELL_MODE_PROVIDER &&
+      !this.working() &&
+      !this.expectingWork() &&
+      !this.compacting() &&
+      !this.waitingInTerminal() &&
+      !this.picker() &&
+      this.requests().length === 0 &&
+      this.pending().length === 0 &&
+      !this.runningCommand(),
+  );
   /** The agent asks whether to trust its folder, before it takes any message. */
   private readonly asksForTrust = signal(false);
   private wasRunning = false;
@@ -507,6 +522,9 @@ export class ChatView {
 
   constructor() {
     const preferences = inject(ChatPreferenceStore);
+    const commandRunner = inject(ShellCommandRunner);
+    commandRunner.use((message) => void this.send(message));
+    effect(() => commandRunner.available.set(this.takesShellCommand()));
     effect((onCleanup) => {
       const terminalId = this.terminalId();
       untracked(() => preferences.setShowsChat(terminalId, true));
