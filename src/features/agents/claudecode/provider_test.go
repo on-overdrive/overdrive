@@ -49,7 +49,7 @@ func TestLaunchChoosesTheSessionAndDeclaresHooks(t *testing.T) {
 		StatusLine struct{ Type, Command string } `json:"statusLine"`
 	}
 	_ = json.Unmarshal([]byte(arguments[settingsIndex+1]), &statusLine)
-	if statusLine.StatusLine.Command != "'/Applications/over drive' hook statusLine" {
+	if statusLine.StatusLine.Command != agents.HookShellCommand("/Applications/over drive", "statusLine") {
 		t.Fatalf("status line = %+v", statusLine)
 	}
 	promptIndex := slices.Index(arguments, "--append-system-prompt")

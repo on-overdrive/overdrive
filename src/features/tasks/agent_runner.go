@@ -207,6 +207,7 @@ func (orchestrator *Orchestrator) StartAgent(request AgentStartRequest) error {
 		Command:          command.Arguments,
 		WorkingDirectory: task.WorktreePath,
 		Environment:      withEnvironment(hookEnvironment, command.Environment),
+		Confinement:      command.Confinement,
 	})
 	if err != nil {
 		_ = orchestrator.dependencies.Sessions.End(session.ID, time.Now(), -1)

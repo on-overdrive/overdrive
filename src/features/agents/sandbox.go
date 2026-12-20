@@ -35,6 +35,13 @@ var packageCaches = []string{
 	".cargo/git",
 	".gradle/caches",
 	".m2/repository",
+	".nuget/packages",
+	"AppData/Local/go-build",
+	"AppData/Local/npm-cache",
+	"AppData/Local/pip/Cache",
+	"AppData/Local/pnpm/store",
+	"AppData/Local/pnpm-cache",
+	"AppData/Local/Yarn/Cache",
 }
 
 // NewSandbox returns the sandbox of an agent working in a directory: it may

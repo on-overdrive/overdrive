@@ -7,6 +7,8 @@ import (
 	"context"
 	"errors"
 	"time"
+
+	"github.com/overdrive-app/overdrive/src/shared/confinement"
 )
 
 // ErrSessionUnknown is returned while the session of an agent cannot be
@@ -137,6 +139,8 @@ type Launch struct {
 	Files             []GeneratedFile
 	// Environment is added to the environment of the agent.
 	Environment map[string]string
+	// Confinement limits where the process may write; nil leaves it free.
+	Confinement *confinement.Confinement
 }
 
 // TranscriptProvider is a provider keeping each conversation in a file.

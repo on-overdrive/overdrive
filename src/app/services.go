@@ -182,6 +182,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 	claudeAccounts.UseLoginTerminals(updateTerminals{manager: terminalManager})
 	claudeProvider := claudecode.New()
 	claudeProvider.UseAccounts(claudeAccounts.Directories)
+	claudeProvider.UseGitCopiesFolder(paths.SandboxProgramsDirectory())
 	agentRegistry := agents.NewRegistry(claudeProvider, codex.New(), opencode.New(), pi.New(), kimi.New())
 	agentsService := agents.NewService(agentRegistry, settingsRepository, newCustomProvider)
 	agentsService.UseUpdateTerminals(updateTerminals{manager: terminalManager})
