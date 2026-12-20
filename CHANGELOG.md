@@ -19,7 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A lock in the header of a Claude Code pane tells whether its agent runs in
   the sandbox. A click restarts that agent in or out of it, resuming its
   conversation; a resumed conversation keeps its choice.
-- That lock is green when closed and red when open.
+- The lock of the sandbox, in the header of a pane, is green when closed and red
+  when open.
 - The chat of an agent with permission modes, Claude Code or Codex, shows the
   one it runs in beside its model, and switches it: Auto, Plan, YOLO and so on.
   The agent restarts and resumes its conversation, which keeps the mode.
