@@ -22,6 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The chat of an agent with permission modes, Claude Code or Codex, shows the
   one it runs in beside its model, and switches it: Auto, Plan, YOLO and so on.
   The agent restarts and resumes its conversation, which keeps the mode.
+- On macOS, the icon in the Dock shows how many agents wait for your answer. It
+  follows the Questions switch of the notification settings.
 - Reorder the worktrees of a project: drag one in the sidebar, or use Move up
   and Move down in its menu. New worktrees come first.
 - The blocks of code in the chat are coloured in their language. One that names
@@ -43,6 +45,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Overdrive uses less of the processor: the usage alerts read only what was
   added to the transcripts of Claude Code, rather than all of them every few
   minutes, and the badge of an agent that waits for you no longer pulses.
+- Notifications that arrive within the same moment keep their order in the
+  history.
 
 ## [0.29.0] - 2026-12-19
 
