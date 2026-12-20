@@ -39,9 +39,11 @@ jobs:
         run: npm install --global @anthropic-ai/claude-code
       - run: go vet ./src/shared/confinement ./src/shared/terminalhost ./src/features/agents/...
       - run: go test -v ./src/shared/confinement ./src/shared/terminalhost
-      - run: go test ./src/features/agents/...
-      - name: Time the first grant of a large folder
-        run: go test -run '^$' -bench GrantingALargeFolder -benchtime 1x ./src/shared/confinement
+      - if: ${{ !cancelled() }}
+        run: go test ./src/features/agents/...
+      - name: Time the first opening of a large folder
+        if: ${{ !cancelled() }}
+        run: go test -run '^$' -bench OpeningALargeFolder -benchtime 1x ./src/shared/confinement
 
   frontend:
     name: Angular build and tests

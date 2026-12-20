@@ -6,17 +6,17 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"path/filepath"
 	"syscall"
 
 	"github.com/overdrive-app/overdrive/src/shared/pathidentity"
-	"golang.org/x/sys/windows"
 )
 
 const temporaryFolderMode = 0o700
 
-// Prepare grants the paths, then returns the attributes that start a process
-// confined to them, and a function to call once it started. It fails rather
-// than confine less than asked.
+// Prepare opens the paths to the sandbox, then returns the attributes that
+// start a process confined to them, and a function to call once it started.
+// It fails rather than confine less than asked.
 func (confinement Confinement) Prepare() (*syscall.SysProcAttr, func(), error) {
 	if err := confinement.validate(); err != nil {
 		return nil, nil, err
@@ -24,67 +24,72 @@ func (confinement Confinement) Prepare() (*syscall.SysProcAttr, func(), error) {
 	if err := os.MkdirAll(confinement.TemporaryFolder, temporaryFolderMode); err != nil {
 		return nil, nil, fmt.Errorf("creating the temporary folder of the sandbox: %w", err)
 	}
-	identities, err := confinement.grant()
+	protected, err := confinement.open()
 	if err != nil {
 		return nil, nil, err
 	}
-	token, err := restrictedToken(identities)
+	token, err := lowToken(protected)
 	if err != nil {
 		return nil, nil, err
 	}
 	return &syscall.SysProcAttr{Token: syscall.Token(token)}, func() { _ = token.Close() }, nil
 }
 
-// grant opens the writable paths and closes the protected ones, and returns
-// the identities a process needs to write there.
-func (confinement Confinement) grant() ([]*windows.SID, error) {
-	identities := []*windows.SID{}
-	for _, folder := range confinement.folders() {
-		identity, err := windows.StringToSid(identityOf(folder))
-		if err != nil {
-			return nil, err
-		}
-		if err := addEntry(folder, folderEntry(identity)); err != nil {
-			return nil, fmt.Errorf("letting the sandbox write to %s: %w", folder, err)
-		}
-		if err := confinement.protect(folder, identity); err != nil {
-			return nil, err
-		}
-		identities = append(identities, identity)
+// open lets the sandbox write to its paths but the protected ones, and
+// reports whether there are any.
+func (confinement Confinement) open() (bool, error) {
+	protected, err := resolvedPaths(confinement.ProtectedPaths)
+	if err != nil {
+		return false, err
 	}
-	for _, file := range confinement.WritableFiles {
-		if !exists(file) {
-			continue
+	// The protected paths go first: they are never open, even for a moment.
+	for _, path := range protected {
+		if err := protect(path); err != nil {
+			return false, fmt.Errorf("protecting %s from the sandbox: %w", path, err)
 		}
-		identity, err := windows.StringToSid(identityOf(file))
-		if err != nil {
-			return nil, err
-		}
-		if err := addEntry(file, fileEntry(identity)); err != nil {
-			return nil, fmt.Errorf("letting the sandbox write to %s: %w", file, err)
-		}
-		identities = append(identities, identity)
 	}
-	return identities, nil
+	for _, folder := range append([]string{confinement.TemporaryFolder}, confinement.WritableFolders...) {
+		resolved, err := filepath.EvalSymlinks(folder)
+		if err != nil {
+			return false, fmt.Errorf("finding a folder of the sandbox: %w", err)
+		}
+		if err := openFolder(resolved, protected); err != nil {
+			return false, fmt.Errorf("letting the sandbox write to %s: %w", folder, err)
+		}
+	}
+	files, err := resolvedPaths(confinement.WritableFiles)
+	if err != nil {
+		return false, err
+	}
+	for _, file := range files {
+		if err := openFile(file); err != nil {
+			return false, fmt.Errorf("letting the sandbox write to %s: %w", file, err)
+		}
+	}
+	return len(protected) > 0, nil
 }
 
-// protect keeps the protected paths of a writable folder from the processes
-// that may write to it.
-func (confinement Confinement) protect(folder string, identity *windows.SID) error {
-	for _, path := range confinement.ProtectedPaths {
-		if !pathidentity.Contains(folder, path) || !exists(path) {
+// resolvedPaths follows the links of the paths that exist.
+func resolvedPaths(paths []string) ([]string, error) {
+	resolved := []string{}
+	for _, path := range paths {
+		target, err := filepath.EvalSymlinks(path)
+		if errors.Is(err, os.ErrNotExist) {
 			continue
 		}
-		if err := addEntry(path, protectionEntry(identity)); err != nil {
-			return fmt.Errorf("protecting %s from the sandbox: %w", path, err)
+		if err != nil {
+			return nil, fmt.Errorf("finding a path of the sandbox: %w", err)
 		}
+		resolved = append(resolved, target)
 	}
-	return nil
+	return resolved, nil
 }
 
-// exists takes a path it cannot look at for one that exists, so that granting
-// it tells what is wrong.
-func exists(path string) bool {
-	_, err := os.Stat(path)
-	return !errors.Is(err, os.ErrNotExist)
+func isOneOf(path string, paths []string) bool {
+	for _, other := range paths {
+		if pathidentity.Same(path, other) {
+			return true
+		}
+	}
+	return false
 }

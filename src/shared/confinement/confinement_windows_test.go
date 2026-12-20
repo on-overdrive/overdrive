@@ -149,32 +149,74 @@ func TestASandboxedProcessWritesOnlyToItsFolders(t *testing.T) {
 	}
 }
 
-func TestASandboxedProcessCannotRenameNorOpenWhatItMayNotWrite(t *testing.T) {
+func TestASandboxedProcessCannotDeleteNorOpenWhatItMayNotWrite(t *testing.T) {
 	folders := newSandboxFolders(t)
 	existing := filepath.Join(folders.others, "existing.txt")
 	writeText(t, existing, "untouched")
 
-	// Renaming takes the same right as deleting.
+	// One file this test made; del succeeds whatever happens to it.
+	_, _ = folders.run(t, "cmd", "/c", "del ..\\others\\existing.txt")
+	if _, err := os.Stat(existing); err != nil {
+		t.Fatalf("the sandbox deleted a file outside its folders: %v", err)
+	}
 	folders.mustFail(t, "cmd", "/c", "ren ..\\others\\existing.txt renamed.txt")
 	// The user owns the file, yet the sandbox may not change its rights.
 	folders.mustFail(t, "icacls", existing, "/grant", "*S-1-1-0:(M)")
+	folders.mustFail(t, "icacls", existing, "/setintegritylevel", "L")
 
 	if got := textOf(t, existing); got != "untouched" {
 		t.Errorf("existing.txt = %q", got)
 	}
 }
 
-func TestASandboxDoesNotReachTheFolderOfAnother(t *testing.T) {
-	first, second := newSandboxFolders(t), newSandboxFolders(t)
-	second.mustRun(t, "cmd", "/c", "echo second> own.txt")
+// What a folder held before it was open, at any depth, is open too; what a
+// link leads to is not.
+func TestAFolderOpensWithWhatItHeldButNotWhatItLinksTo(t *testing.T) {
+	folders := newSandboxFolders(t)
+	nested := filepath.Join(folders.worktree, "nested", "deeper")
+	makeFolder(t, nested)
+	writeText(t, filepath.Join(nested, "existing.txt"), "before")
+	outside := filepath.Join(folders.others, "outside.txt")
+	writeText(t, outside, "untouched")
+	link(t, filepath.Join(folders.worktree, "junction"), folders.others)
 
-	first.mustFail(t, "cmd", "/c", "echo first> "+filepath.Join(second.worktree, "own.txt"))
+	folders.mustRun(t, "cmd", "/c", "echo after> nested\\deeper\\existing.txt")
+	folders.mustRun(t, "cmd", "/c", "echo added> nested\\deeper\\new.txt")
+	folders.mustRun(t, "cmd", "/c", "ren nested\\deeper\\existing.txt renamed.txt")
+	folders.mustFail(t, "cmd", "/c", "echo changed> junction\\outside.txt")
 
-	if got := textOf(t, filepath.Join(second.worktree, "own.txt")); got != "second" {
-		t.Errorf("own.txt = %q", got)
+	if got := textOf(t, filepath.Join(nested, "renamed.txt")); got != "after" {
+		t.Errorf("renamed.txt = %q", got)
+	}
+	if got := textOf(t, outside); got != "untouched" {
+		t.Errorf("outside.txt = %q", got)
 	}
 }
 
+// link makes a junction, which needs no right, unlike a symbolic link.
+func link(t *testing.T, name string, target string) {
+	t.Helper()
+	if output, err := exec.Command("cmd", "/c", "mklink", "/J", name, target).CombinedOutput(); err != nil {
+		t.Fatalf("linking %s: %v\n%s", name, err, output)
+	}
+}
+
+// A folder made at the root of a drive lets its owner change the files, but
+// not label them.
+func TestAFolderTheUserMayOnlyChangeOpensToo(t *testing.T) {
+	folders := newSandboxFolders(t)
+	user, err := windows.GetCurrentProcessToken().GetTokenUser()
+	if err != nil {
+		t.Fatal(err)
+	}
+	rights := "*" + user.User.Sid.String() + ":(OI)(CI)M"
+	if output, err := exec.Command("icacls", folders.worktree, "/inheritance:r", "/grant:r", rights).CombinedOutput(); err != nil {
+		t.Fatalf("icacls: %v\n%s", err, output)
+	}
+	writeText(t, filepath.Join(folders.worktree, "existing.txt"), "before")
+
+	folders.mustRun(t, "cmd", "/c", "echo after> existing.txt")
+}
 func TestProtectedPathsStayReadOnly(t *testing.T) {
 	folders := newSandboxFolders(t)
 	settings, hooks := filepath.Join(folders.worktree, "settings.json"), filepath.Join(folders.worktree, "hooks")
@@ -194,65 +236,83 @@ func TestProtectedPathsStayReadOnly(t *testing.T) {
 	}
 }
 
-func TestGrantingTwiceAddsNothing(t *testing.T) {
+func TestOpeningTwiceAddsNothing(t *testing.T) {
 	folders := newSandboxFolders(t)
+	makeFolder(t, folders.confinement.TemporaryFolder)
 	settings := filepath.Join(folders.worktree, "settings.json")
 	writeText(t, settings, "original")
 	folders.confinement.ProtectedPaths = []string{settings}
-	counts := func() [2]uint16 {
-		var result [2]uint16
-		for index, path := range []string{folders.worktree, settings} {
-			descriptor, err := windows.GetNamedSecurityInfo(path, windows.SE_FILE_OBJECT, windows.DACL_SECURITY_INFORMATION)
-			if err != nil {
-				t.Fatal(err)
-			}
-			list, _, err := descriptor.DACL()
-			if err != nil {
-				t.Fatal(err)
-			}
-			result[index] = list.AceCount
+	rights := func() string {
+		descriptor, err := windows.GetNamedSecurityInfo(folders.worktree, windows.SE_FILE_OBJECT,
+			windows.DACL_SECURITY_INFORMATION|windows.LABEL_SECURITY_INFORMATION)
+		if err != nil {
+			t.Fatal(err)
 		}
-		return result
+		return descriptor.String()
 	}
 
-	before := counts()
-	if _, err := folders.confinement.grant(); err != nil {
-		t.Fatal(err)
-	}
-	once := counts()
-	if _, err := folders.confinement.grant(); err != nil {
-		t.Fatal(err)
-	}
-
-	if once == before {
-		t.Fatal("granting added no entry")
-	}
-	if twice := counts(); twice != once {
-		t.Fatalf("entries = %v after a second grant, want %v", twice, once)
+	before := rights()
+	for _, wanted := range []func(string) bool{
+		func(once string) bool { return once != before },
+		func(twice string) bool { return twice == before },
+	} {
+		if _, err := folders.confinement.open(); err != nil {
+			t.Fatal(err)
+		}
+		after := rights()
+		if !wanted(after) {
+			t.Fatalf("access rights went from %s to %s", before, after)
+		}
+		before = after
 	}
 }
-
 func TestGitBashRunsInTheSandbox(t *testing.T) {
-	folders := newSandboxFolders(t)
 	bash := gitBash(t)
+	for _, protecting := range []bool{false, true} {
+		t.Run(fmt.Sprintf("protecting a path %t", protecting), func(t *testing.T) {
+			folders := newSandboxFolders(t)
+			if protecting {
+				settings := filepath.Join(folders.worktree, "settings.json")
+				writeText(t, settings, "original")
+				folders.confinement.ProtectedPaths = []string{settings}
+			}
 
-	output := folders.mustRun(t, bash, "-c", `printf 'b\na\n' | sort | tr -d '\r' > sorted.txt && cat sorted.txt | wc -l && value=$(echo nested | sed s/nested/substituted/) && echo "$value" > /dev/null && echo "$value"`)
-	if !strings.Contains(output, "substituted") {
-		t.Errorf("output = %q, want the one of the pipes", output)
+			output := folders.mustRun(t, bash, "-c", `printf 'b\na\n' | sort | tr -d '\r' > sorted.txt && cat sorted.txt | wc -l && value=$(echo nested | sed s/nested/substituted/) && echo "$value" > /dev/null && echo "$value"`)
+			if !strings.Contains(output, "substituted") {
+				t.Errorf("output = %q, want the one of the pipes", output)
+			}
+			if got := textOf(t, filepath.Join(folders.worktree, "sorted.txt")); got != "a\nb" {
+				t.Errorf("sorted.txt = %q", got)
+			}
+			// What Claude Code does for each command: a login shell and a here document.
+			folders.mustRun(t, bash, "-l", "-c", "cat > document.txt <<'END'\ntext\nEND\ntest -s document.txt")
+			folders.mustFail(t, bash, "-c", "echo written > ../others/new.txt")
+		})
 	}
-	if got := textOf(t, filepath.Join(folders.worktree, "sorted.txt")); got != "a\nb" {
-		t.Errorf("sorted.txt = %q", got)
-	}
-	// What Claude Code does for each command: a login shell and a here document.
-	folders.mustRun(t, bash, "-l", "-c", "cat > document.txt <<'END'\ntext\nEND\ntest -s document.txt")
-	folders.mustFail(t, bash, "-c", "echo written > ../others/new.txt")
 }
 
-// The programs of Git Bash share memory for the whole session of the user:
-// one started before, outside the sandbox, must not get in the way.
+// The programs of Git Bash share memory for the whole session of the user: one
+// started before, outside the sandbox, must not get in the way. They find it
+// by the path of their installation, so a link to it may set them apart.
 func TestGitBashRunsInTheSandboxBesideAnotherOne(t *testing.T) {
-	folders := newSandboxFolders(t)
 	bash := gitBash(t)
+	startFreeBash(t, bash)
+	const script = "echo text | cat | cat > piped.txt && test -s piped.txt"
+
+	t.Run("from the same installation", func(t *testing.T) {
+		newSandboxFolders(t).mustRun(t, bash, "-c", script)
+	})
+	t.Run("through a link to the installation", func(t *testing.T) {
+		folders := newSandboxFolders(t)
+		installation := filepath.Join(filepath.Dir(folders.others), "git")
+		link(t, installation, filepath.Dir(filepath.Dir(bash)))
+		folders.mustRun(t, filepath.Join(installation, "bin", "bash.exe"), "-c", script)
+	})
+}
+
+// startFreeBash keeps a Git Bash running outside the sandbox.
+func startFreeBash(t *testing.T, bash string) {
+	t.Helper()
 	free := exec.Command(bash, "-c", "echo ready; read line")
 	input, err := free.StdinPipe()
 	if err != nil {
@@ -272,10 +332,7 @@ func TestGitBashRunsInTheSandboxBesideAnotherOne(t *testing.T) {
 	if _, err := output.Read(make([]byte, 1)); err != nil {
 		t.Fatal(err)
 	}
-
-	folders.mustRun(t, bash, "-c", "echo text | cat | cat > piped.txt && test -s piped.txt")
 }
-
 func TestGitCommitsInALinkedWorktree(t *testing.T) {
 	folders := newSandboxFolders(t)
 	git := program(t, "git")
@@ -342,7 +399,7 @@ func TestClaudeCodeStartsInTheSandbox(t *testing.T) {
 	}
 }
 
-func BenchmarkGrantingALargeFolder(b *testing.B) {
+func BenchmarkOpeningALargeFolder(b *testing.B) {
 	const folderCount, filesPerFolder = 500, 100
 	for b.Loop() {
 		b.StopTimer()
@@ -354,8 +411,9 @@ func BenchmarkGrantingALargeFolder(b *testing.B) {
 				writeText(b, filepath.Join(directory, fmt.Sprintf("file-%d", file)), "")
 			}
 		}
+		makeFolder(b, folders.confinement.TemporaryFolder)
 		b.StartTimer()
-		if _, err := folders.confinement.grant(); err != nil {
+		if _, err := folders.confinement.open(); err != nil {
 			b.Fatal(err)
 		}
 	}

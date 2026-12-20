@@ -12,17 +12,18 @@ import (
 )
 
 const (
-	// changeRights read, write, run and delete. They leave out deleting what a
-	// folder holds whatever its own rights, which would defeat the protected
-	// paths, and changing the rights themselves.
-	changeRights = windows.FILE_GENERIC_READ | windows.FILE_GENERIC_WRITE | windows.FILE_GENERIC_EXECUTE | windows.DELETE
-	// protectedRights are those a protected path refuses.
-	protectedRights = windows.FILE_WRITE_DATA | windows.FILE_APPEND_DATA | windows.FILE_WRITE_EA |
-		windows.FILE_WRITE_ATTRIBUTES | fileDeleteChild | windows.DELETE | windows.WRITE_DAC | windows.WRITE_OWNER
 	fileDeleteChild = 0x40
 
 	inheritedByAll = windows.OBJECT_INHERIT_ACE | windows.CONTAINER_INHERIT_ACE
 )
+
+// sandboxIdentityText is the security identifier only the sandboxes carry, to
+// refuse them what the user may do. Windows knows no account by that name.
+const sandboxIdentityText = "S-1-5-21-1870293215-3106745882-2449381067-741852963"
+
+func sandboxIdentity() (*windows.SID, error) {
+	return windows.StringToSid(sandboxIdentityText)
+}
 
 var errNoAccessRights = errors.New("this drive does not keep access rights, which the sandbox needs")
 
@@ -32,18 +33,6 @@ type accessEntry struct {
 	mode        windows.ACCESS_MODE
 	rights      windows.ACCESS_MASK
 	inheritance uint32
-}
-
-func folderEntry(identity *windows.SID) accessEntry {
-	return accessEntry{identity, windows.GRANT_ACCESS, changeRights, inheritedByAll}
-}
-
-func fileEntry(identity *windows.SID) accessEntry {
-	return accessEntry{identity, windows.GRANT_ACCESS, changeRights, windows.NO_INHERITANCE}
-}
-
-func protectionEntry(identity *windows.SID) accessEntry {
-	return accessEntry{identity, windows.DENY_ACCESS, protectedRights, inheritedByAll}
 }
 
 // mergedList returns an access list with more entries; a nil one is empty.
@@ -70,8 +59,8 @@ func mergedList(current *windows.ACL, added ...accessEntry) (*windows.ACL, error
 	return merged, nil
 }
 
-// addEntry adds an entry to the access rights of a path, and of all it holds,
-// unless it is there: going through a large folder takes a while.
+// addEntry adds an entry to the access rights of a path, unless it is there:
+// Windows goes through all that a folder holds, which takes a while.
 func addEntry(path string, added accessEntry) error {
 	if err := requireAccessRights(path); err != nil {
 		return err

@@ -5,6 +5,7 @@ package confinement
 import (
 	"errors"
 	"fmt"
+	"runtime"
 	"unsafe"
 
 	"golang.org/x/sys/windows"
@@ -15,16 +16,13 @@ const (
 	disableMaximumPrivilege = 0x1
 	// withoutAdministrator drops the rights of an administrator.
 	withoutAdministrator = 0x4
-	// writeRestricted checks the restricting identities for writing only.
-	writeRestricted = 0x8
 )
 
 var createRestrictedToken = windows.NewLazySystemDLL("advapi32.dll").NewProc("CreateRestrictedToken")
 
-// restrictedToken returns the token of this process, which writes only where
-// both the user and one of the identities may. Everyone and the logon session
-// are among them, for the pipes, the console and the null device.
-func restrictedToken(identities []*windows.SID) (windows.Token, error) {
+// lowToken returns the token of this process at the low integrity level. With
+// a refusal, it also obeys what is refused to the sandboxes.
+func lowToken(refusal bool) (windows.Token, error) {
 	var own windows.Token
 	err := windows.OpenProcessToken(windows.CurrentProcess(),
 		windows.TOKEN_DUPLICATE|windows.TOKEN_QUERY|windows.TOKEN_ASSIGN_PRIMARY|windows.TOKEN_ADJUST_DEFAULT, &own)
@@ -33,69 +31,87 @@ func restrictedToken(identities []*windows.SID) (windows.Token, error) {
 	}
 	defer own.Close()
 
-	everyone, err := windows.CreateWellKnownSid(windows.WinWorldSid)
+	user, err := own.GetTokenUser()
 	if err != nil {
-		return 0, err
+		return 0, fmt.Errorf("reading the user: %w", err)
 	}
-	session, err := logonSession(own)
-	if err != nil {
-		return 0, err
+	restricting := []windows.SIDAndAttributes{}
+	if refusal {
+		if restricting, err = refusable(own, user.User.Sid); err != nil {
+			return 0, err
+		}
 	}
-	restricting := []windows.SIDAndAttributes{{Sid: everyone}, {Sid: session}}
-	for _, identity := range identities {
-		restricting = append(restricting, windows.SIDAndAttributes{Sid: identity})
+	var first uintptr
+	if len(restricting) > 0 {
+		first = uintptr(unsafe.Pointer(&restricting[0]))
 	}
-
 	var token windows.Token
 	result, _, err := createRestrictedToken.Call(uintptr(own),
-		disableMaximumPrivilege|withoutAdministrator|writeRestricted,
+		disableMaximumPrivilege|withoutAdministrator,
 		0, 0, 0, 0,
-		uintptr(len(restricting)), uintptr(unsafe.Pointer(&restricting[0])),
+		uintptr(len(restricting)), first,
 		uintptr(unsafe.Pointer(&token)))
+	runtime.KeepAlive(restricting)
 	if result == 0 {
 		return 0, fmt.Errorf("restricting the token of the sandbox: %w", err)
 	}
-	// The processes of the sandbox share the first identity, and no other
-	// process has it.
-	if err := shareObjects(token, own, identities[0]); err != nil {
+	if err := errors.Join(lowerIntegrity(token), ownObjects(token, user.User.Sid)); err != nil {
 		_ = token.Close()
 		return 0, err
 	}
 	return token, nil
 }
 
-// logonSession is the identity of the session the user opened, which the
-// console and the desktop belong to.
-func logonSession(token windows.Token) (*windows.SID, error) {
-	groups, err := token.GetTokenGroups()
+// refusable are the identities Windows checks a second time: all those of the
+// user, which changes nothing, and the one of the sandboxes, so that what is
+// refused to it is refused to the process.
+func refusable(own windows.Token, user *windows.SID) ([]windows.SIDAndAttributes, error) {
+	groups, err := own.GetTokenGroups()
 	if err != nil {
 		return nil, fmt.Errorf("reading the groups of the user: %w", err)
 	}
-	for _, group := range groups.AllGroups() {
-		if group.Attributes&windows.SE_GROUP_LOGON_ID == windows.SE_GROUP_LOGON_ID {
-			return group.Sid.Copy()
-		}
+	sandbox, err := sandboxIdentity()
+	if err != nil {
+		return nil, err
 	}
-	return nil, errors.New("the user has no logon session")
+	identities := []windows.SIDAndAttributes{{Sid: user}, {Sid: sandbox}}
+	for _, group := range groups.AllGroups() {
+		if group.Attributes&windows.SE_GROUP_ENABLED == 0 || group.Attributes&windows.SE_GROUP_INTEGRITY != 0 {
+			continue
+		}
+		identity, err := group.Sid.Copy()
+		if err != nil {
+			return nil, err
+		}
+		identities = append(identities, windows.SIDAndAttributes{Sid: identity})
+	}
+	return identities, nil
 }
 
-// shareObjects lets the processes of the sandbox write to the pipes and the
-// processes they create for each other: by default only the user may, which
-// the restriction refuses.
-func shareObjects(token windows.Token, own windows.Token, identity *windows.SID) error {
-	user, err := own.GetTokenUser()
+func lowerIntegrity(token windows.Token) error {
+	low, err := windows.CreateWellKnownSid(windows.WinLowLabelSid)
 	if err != nil {
-		return fmt.Errorf("reading the user: %w", err)
+		return err
 	}
+	label := windows.Tokenmandatorylabel{Label: windows.SIDAndAttributes{Sid: low, Attributes: windows.SE_GROUP_INTEGRITY}}
+	err = windows.SetTokenInformation(token, windows.TokenIntegrityLevel, (*byte)(unsafe.Pointer(&label)), label.Size())
+	if err != nil {
+		return fmt.Errorf("lowering the integrity level of the sandbox: %w", err)
+	}
+	return nil
+}
+
+// ownObjects gives the user the pipes and the processes the sandbox creates:
+// started as an administrator, the application would give them to the
+// administrators, whom the sandbox leaves.
+func ownObjects(token windows.Token, user *windows.SID) error {
 	system, err := windows.CreateWellKnownSid(windows.WinLocalSystemSid)
 	if err != nil {
 		return err
 	}
-	entries := []accessEntry{}
-	for _, allowed := range []*windows.SID{user.User.Sid, system, identity} {
-		entries = append(entries, accessEntry{allowed, windows.GRANT_ACCESS, windows.GENERIC_ALL, windows.NO_INHERITANCE})
-	}
-	list, err := mergedList(nil, entries...)
+	list, err := mergedList(nil,
+		accessEntry{user, windows.GRANT_ACCESS, windows.GENERIC_ALL, windows.NO_INHERITANCE},
+		accessEntry{system, windows.GRANT_ACCESS, windows.GENERIC_ALL, windows.NO_INHERITANCE})
 	if err != nil {
 		return err
 	}
