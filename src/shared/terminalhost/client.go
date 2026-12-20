@@ -221,6 +221,12 @@ func (host *client) Spawn(specification Specification) (Process, error) {
 	if specification.Confinement != nil && !host.confines {
 		return nil, errHostCannotConfine
 	}
+	if specification.Confinement != nil {
+		// Here rather than in the host, which answers one message at a time.
+		if err := specification.Confinement.Open(); err != nil {
+			return nil, fmt.Errorf("preparing the sandbox: %w", err)
+		}
+	}
 	host.mutex.Lock()
 	if !host.alive() {
 		host.mutex.Unlock()

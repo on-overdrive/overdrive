@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/overdrive-app/overdrive/src/shared/executablelookup"
 	"github.com/overdrive-app/overdrive/src/shared/gittest"
@@ -292,32 +293,38 @@ func TestGitBashRunsInTheSandbox(t *testing.T) {
 }
 
 // The programs of Git Bash share memory for the whole session of the user,
-// which one started outside the sandbox keeps from those inside. They find it
-// by the path of their installation: another path to it may set them apart.
-func TestGitBashRunsInTheSandboxBesideAnotherOne(t *testing.T) {
+// which one started outside the sandbox keeps from those inside: they run from
+// a copy, as do the hooks of git.
+func TestGitAndItsBashRunInTheSandboxBesideAnotherOne(t *testing.T) {
 	bash := gitBash(t)
 	startFreeBash(t, bash)
-	programs := filepath.Join(filepath.Dir(filepath.Dir(bash)), "usr")
+	folders := newSandboxFolders(t)
+	folders.confinement.GitCopiesFolder = filepath.Join(filepath.Dir(folders.others), "copies")
+	folders.confinement.GitBashVariable = "SANDBOX_BASH"
+	gittest.Run(t, folders.worktree, "init", "--quiet")
+	gittest.WriteFile(t, folders.worktree, ".git/hooks/pre-commit", "#!/bin/sh\necho hook | cat > hook.txt\n")
+	folders.confinement.ProtectedPaths = []string{filepath.Join(folders.worktree, ".git", "hooks")}
+	started := time.Now()
+	if err := folders.confinement.Open(); err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("copying Git took %s", time.Since(started))
 
-	for name, prepare := range map[string]func(t *testing.T, programs string, target string){
-		"through a link": func(t *testing.T, programs string, target string) { link(t, target, programs) },
-		"from a copy": func(t *testing.T, programs string, target string) {
-			if err := os.CopyFS(filepath.Join(target, "bin"), os.DirFS(filepath.Join(programs, "bin"))); err != nil {
-				t.Fatal(err)
-			}
-		},
-	} {
-		t.Run(name, func(t *testing.T) {
-			folders := newSandboxFolders(t)
-			installation := filepath.Join(filepath.Dir(folders.others), "git")
-			makeFolder(t, installation)
-			prepare(t, programs, filepath.Join(installation, "usr"))
+	_, copied, _ := folders.confinement.gitCopy()
+	folders.mustRun(t, filepath.Join(copied, "bin", "bash.exe"), "-c", "echo text | cat | cat > piped.txt && test -s piped.txt")
+	folders.mustRun(t, "cmd", "/c", `"%SANDBOX_BASH%" -l -c "git --version | cat"`)
+	folders.mustRun(t, "cmd", "/c", "git -c user.name=Test -c user.email=test@example.com commit --quiet --allow-empty --message first")
+	if got := textOf(t, filepath.Join(folders.worktree, "hook.txt")); got != "hook" {
+		t.Errorf("hook.txt = %q", got)
+	}
+	folders.mustFail(t, "cmd", "/c", "echo changed> "+filepath.Join(copied, "cmd", "new.txt"))
 
-			// The programs of the same installation come first; bin\bash.exe
-			// would start the one of the installation it comes from.
-			folders.mustRun(t, filepath.Join(installation, "usr", "bin", "bash.exe"), "-c",
-				"export PATH=/usr/bin:$PATH; echo text | cat | cat > piped.txt && test -s piped.txt")
-		})
+	started = time.Now()
+	if err := folders.confinement.Open(); err != nil {
+		t.Fatal(err)
+	}
+	if again := time.Since(started); again > time.Second {
+		t.Errorf("opening again took %s, want the copy used again", again)
 	}
 }
 

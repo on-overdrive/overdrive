@@ -19,7 +19,8 @@ import (
 
 // Confinement is what a confined process may write to. Every path is absolute.
 type Confinement struct {
-	// WritableFolders exist already, and are writable with all they hold.
+	// WritableFolders are writable with all they hold; those that are missing
+	// are created.
 	WritableFolders []string `json:"writableFolders"`
 	// WritableFiles are files writable in place, outside the folders. Those
 	// that do not exist are left out.
@@ -30,6 +31,12 @@ type Confinement struct {
 	// TemporaryFolder replaces the temporary folder of the user; it is created
 	// when missing.
 	TemporaryFolder string `json:"temporaryFolder"`
+	// GitCopiesFolder keeps the copy of Git for Windows the sandboxes use, out
+	// of their reach; empty leaves them the installed one.
+	GitCopiesFolder string `json:"gitCopiesFolder,omitempty"`
+	// GitBashVariable is the variable that tells the process where the Git
+	// Bash of that copy is; empty for none.
+	GitBashVariable string `json:"gitBashVariable,omitempty"`
 }
 
 var errNothingWritable = errors.New("a confined process needs a writable folder and a temporary one")
@@ -38,8 +45,8 @@ var errNothingWritable = errors.New("a confined process needs a writable folder 
 // and for those that come from Unix.
 var temporaryVariables = []string{"TEMP", "TMP", "TMPDIR"}
 
-// Environment returns the variables of a process with its temporary folder in
-// place of that of the user.
+// Environment returns the variables of a process, with its temporary folder in
+// place of that of the user and its copy of Git before the installed one.
 func (confinement Confinement) Environment(variables []string) []string {
 	replaced := make([]string, 0, len(variables)+len(temporaryVariables))
 	for _, variable := range variables {
@@ -50,7 +57,7 @@ func (confinement Confinement) Environment(variables []string) []string {
 	for _, name := range temporaryVariables {
 		replaced = append(replaced, name+"="+confinement.TemporaryFolder)
 	}
-	return replaced
+	return confinement.gitEnvironment(replaced)
 }
 
 func isTemporaryVariable(name string) bool {

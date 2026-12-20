@@ -12,18 +12,19 @@ import (
 	"github.com/overdrive-app/overdrive/src/shared/pathidentity"
 )
 
-const temporaryFolderMode = 0o700
+const createdFolderMode = 0o700
+
+// Open does what takes long the first time: it opens the folders to the
+// sandbox and copies Git. Prepare does it too, at once when it is done.
+func (confinement Confinement) Open() error {
+	_, err := confinement.open()
+	return err
+}
 
 // Prepare opens the paths to the sandbox, then returns the attributes that
 // start a process confined to them, and a function to call once it started.
 // It fails rather than confine less than asked.
 func (confinement Confinement) Prepare() (*syscall.SysProcAttr, func(), error) {
-	if err := confinement.validate(); err != nil {
-		return nil, nil, err
-	}
-	if err := os.MkdirAll(confinement.TemporaryFolder, temporaryFolderMode); err != nil {
-		return nil, nil, fmt.Errorf("creating the temporary folder of the sandbox: %w", err)
-	}
 	protected, err := confinement.open()
 	if err != nil {
 		return nil, nil, err
@@ -38,6 +39,18 @@ func (confinement Confinement) Prepare() (*syscall.SysProcAttr, func(), error) {
 // open lets the sandbox write to its paths but the protected ones, and
 // reports whether there are any.
 func (confinement Confinement) open() (bool, error) {
+	if err := confinement.validate(); err != nil {
+		return false, err
+	}
+	folders := append([]string{confinement.TemporaryFolder}, confinement.WritableFolders...)
+	for _, folder := range folders {
+		if err := os.MkdirAll(folder, createdFolderMode); err != nil {
+			return false, fmt.Errorf("creating a folder of the sandbox: %w", err)
+		}
+	}
+	if err := confinement.prepareGitCopy(); err != nil {
+		return false, err
+	}
 	protected, err := resolvedPaths(confinement.ProtectedPaths)
 	if err != nil {
 		return false, err
@@ -48,7 +61,7 @@ func (confinement Confinement) open() (bool, error) {
 			return false, fmt.Errorf("protecting %s from the sandbox: %w", path, err)
 		}
 	}
-	for _, folder := range append([]string{confinement.TemporaryFolder}, confinement.WritableFolders...) {
+	for _, folder := range folders {
 		resolved, err := filepath.EvalSymlinks(folder)
 		if err != nil {
 			return false, fmt.Errorf("finding a folder of the sandbox: %w", err)
