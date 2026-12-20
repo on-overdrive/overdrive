@@ -1,6 +1,7 @@
 package opencode
 
 import (
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -15,7 +16,7 @@ func TestLaunchWritesThePluginAndResumeUsesTheSession(t *testing.T) {
 		HookExecutable:   "/opt/overdrive",
 		HookEnvironment:  map[string]string{"OVERDRIVE_TASK_ID": "task-1"},
 	})
-	if len(launch.Files) != 1 || launch.Files[0].Path != "/work/"+PluginRelativePath {
+	if len(launch.Files) != 1 || launch.Files[0].Path != filepath.Join("/work", PluginRelativePath) {
 		t.Fatalf("files = %+v, want the plugin in the worktree", launch.Files)
 	}
 	if !strings.Contains(launch.Files[0].Content, `"/opt/overdrive"`) {

@@ -39,10 +39,10 @@ func TestLaunchChoosesTheSessionAndDeclaresHooks(t *testing.T) {
 		t.Fatalf("settings are not JSON: %v", err)
 	}
 	stopCommand := settings.Hooks["Stop"][0].Hooks[0].Command
-	if stopCommand != "'/Applications/over drive' hook turnCompleted" {
+	if stopCommand != agents.HookShellCommand("/Applications/over drive", "turnCompleted") {
 		t.Fatalf("Stop hook = %q", stopCommand)
 	}
-	if failure := settings.Hooks["StopFailure"]; len(failure) != 1 || failure[0].Hooks[0].Command != "'/Applications/over drive' hook turnFailed" {
+	if failure := settings.Hooks["StopFailure"]; len(failure) != 1 || failure[0].Hooks[0].Command != agents.HookShellCommand("/Applications/over drive", "turnFailed") {
 		t.Fatalf("StopFailure hook = %+v", failure)
 	}
 	var statusLine struct {

@@ -291,23 +291,34 @@ func TestGitBashRunsInTheSandbox(t *testing.T) {
 	}
 }
 
-// The programs of Git Bash share memory for the whole session of the user: one
-// started before, outside the sandbox, must not get in the way. They find it
-// by the path of their installation, so a link to it may set them apart.
+// The programs of Git Bash share memory for the whole session of the user,
+// which one started outside the sandbox keeps from those inside. They find it
+// by the path of their installation: another path to it may set them apart.
 func TestGitBashRunsInTheSandboxBesideAnotherOne(t *testing.T) {
 	bash := gitBash(t)
 	startFreeBash(t, bash)
-	const script = "echo text | cat | cat > piped.txt && test -s piped.txt"
+	programs := filepath.Join(filepath.Dir(filepath.Dir(bash)), "usr")
 
-	t.Run("from the same installation", func(t *testing.T) {
-		newSandboxFolders(t).mustRun(t, bash, "-c", script)
-	})
-	t.Run("through a link to the installation", func(t *testing.T) {
-		folders := newSandboxFolders(t)
-		installation := filepath.Join(filepath.Dir(folders.others), "git")
-		link(t, installation, filepath.Dir(filepath.Dir(bash)))
-		folders.mustRun(t, filepath.Join(installation, "bin", "bash.exe"), "-c", script)
-	})
+	for name, prepare := range map[string]func(t *testing.T, programs string, target string){
+		"through a link": func(t *testing.T, programs string, target string) { link(t, target, programs) },
+		"from a copy": func(t *testing.T, programs string, target string) {
+			if err := os.CopyFS(filepath.Join(target, "bin"), os.DirFS(filepath.Join(programs, "bin"))); err != nil {
+				t.Fatal(err)
+			}
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			folders := newSandboxFolders(t)
+			installation := filepath.Join(filepath.Dir(folders.others), "git")
+			makeFolder(t, installation)
+			prepare(t, programs, filepath.Join(installation, "usr"))
+
+			// The programs of the same installation come first; bin\bash.exe
+			// would start the one of the installation it comes from.
+			folders.mustRun(t, filepath.Join(installation, "usr", "bin", "bash.exe"), "-c",
+				"export PATH=/usr/bin:$PATH; echo text | cat | cat > piped.txt && test -s piped.txt")
+		})
+	}
 }
 
 // startFreeBash keeps a Git Bash running outside the sandbox.
