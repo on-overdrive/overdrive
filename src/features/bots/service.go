@@ -17,19 +17,20 @@ import (
 
 // Service creates the bots and opens conversations with them.
 type Service struct {
-	store       store
-	projects    Projects
-	workspaces  Workspaces
-	sessions    Sessions
-	trust       FolderTrust
-	schedules   Schedules
-	settings    Settings
-	prompts     FirstPrompts
-	tokens      TokenCounter
-	transcripts Transcripts
-	publisher   eventbus.Publisher
-	mutex       sync.Mutex
-	background  background
+	store        store
+	projects     Projects
+	workspaces   Workspaces
+	sessions     Sessions
+	trust        FolderTrust
+	schedules    Schedules
+	settings     Settings
+	prompts      FirstPrompts
+	tokens       TokenCounter
+	transcripts  Transcripts
+	messageTimes messageTimes
+	publisher    eventbus.Publisher
+	mutex        sync.Mutex
+	background   background
 }
 
 // NewService returns the bots service, keeping the bots in the directory.

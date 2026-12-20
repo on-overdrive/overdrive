@@ -139,8 +139,8 @@ export interface Conversation {
     "running": boolean;
 
     /**
-     * LastActivityAt is when the conversation last changed: its transcript
-     * was last written, else it ended, else it started.
+     * LastActivityAt is when the last message of the conversation was written,
+     * else when it ended, else when it started.
      */
     "lastActivityAt": string;
 
