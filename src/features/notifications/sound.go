@@ -2,6 +2,7 @@ package notifications
 
 import (
 	"slices"
+	"time"
 
 	"github.com/overdrive-app/overdrive/src/domain"
 	"github.com/overdrive-app/overdrive/src/shared/failures"
@@ -111,6 +112,12 @@ func (notifier *Notifier) sendWithSound(native *notifications.NotificationServic
 		options.Sound = &notifications.NotificationSound{Silent: true}
 	}
 	send(native, options)
+	lifetime := time.Duration(0)
+	if notifier.inFront() {
+		lifetime = inFrontDelay
+	}
+	taskID, _ := options.Data[notificationTaskData].(string)
+	notifier.shown.add(native, options.ID, taskID, lifetime)
 	if slices.Contains(bundledSounds, sound) || notifier.isCustomSound(sound) {
 		notifier.publisher.Publish(domain.EventNotificationSound, domain.NotificationSoundEvent{Sound: sound})
 	}

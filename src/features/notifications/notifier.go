@@ -37,6 +37,8 @@ type Notifier struct {
 	silent func(taskID string) bool
 	// badgeStale asks for the badge to be counted again.
 	badgeStale chan struct{}
+	// shown follows the notifications the system shows.
+	shown shownNotifications
 }
 
 // SetSilence names the tasks whose change of status is not announced, such
@@ -173,12 +175,21 @@ func (notifier *Notifier) SetEnabled(enabled bool) error {
 }
 
 // SetAttention records which task the user looks at and whether the window
-// has the focus. The notifications of the task on screen are read.
+// has the focus. The notifications of the task on screen are read, and those
+// the system shows leave: all of them when the window comes to the front, then
+// those of each task the user opens.
 func (notifier *Notifier) SetAttention(viewedTaskID string, windowFocused bool) {
 	notifier.mutex.Lock()
+	cameToFront := windowFocused && !notifier.windowFocused
 	notifier.viewedTaskID = viewedTaskID
 	notifier.windowFocused = windowFocused
+	native := notifier.native
 	notifier.mutex.Unlock()
+	if native != nil && cameToFront {
+		notifier.shown.removeAll(native)
+	} else if native != nil && windowFocused && viewedTaskID != "" {
+		notifier.shown.removeTask(native, viewedTaskID)
+	}
 	if notifier.history == nil || !windowFocused || viewedTaskID == "" {
 		return
 	}
@@ -228,6 +239,10 @@ func (notifier *Notifier) ClearHistory() error {
 
 func (notifier *Notifier) announce(change domain.TaskStatusChangedEvent) {
 	if !change.Status.NeedsAttention() {
+		// Answered, or back at work: what was said no longer holds.
+		if native := notifier.connection(); native != nil {
+			notifier.shown.remove(native, taskNotificationID(change.TaskID))
+		}
 		return
 	}
 	notifier.mutex.Lock()
@@ -251,12 +266,15 @@ func (notifier *Notifier) announce(change domain.TaskStatusChangedEvent) {
 		return
 	}
 	notifier.sendWithSound(native, momentOf(change.Status), notifications.NotificationOptions{
-		ID:    "task-" + change.TaskID,
+		ID:    taskNotificationID(change.TaskID),
 		Title: change.Title,
 		Body:  messageFor(change.Status),
 		Data:  map[string]interface{}{notificationTaskData: change.TaskID},
 	})
 }
+
+// taskNotificationID names the notification of the status of a task.
+func taskNotificationID(taskID string) string { return "task-" + taskID }
 
 // prepare returns the native notifications when the system may show one,
 // and whether the user looks at the task in the window in front. It reports
