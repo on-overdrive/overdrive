@@ -8,6 +8,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strings"
 	"sync"
 	"time"
 
@@ -292,7 +293,8 @@ func isInstalling(state updater.State) bool {
 // describeRelease turns the release found by the updater into the one shown
 // to the user. The changes come from the changelog of the release tag, which
 // covers every version skipped since the running one; the release notes are
-// the fallback when it cannot be read.
+// the fallback when it cannot be read. What the running version already
+// listed is left out.
 func describeRelease(
 	operationContext context.Context,
 	found *updater.Release,
@@ -316,12 +318,32 @@ func describeRelease(
 		}
 		if content, err := changelog.Changelog(operationContext, tag); err == nil {
 			release.Changes = changesBetween(parseChangelog(content), currentVersion, found.Version)
+			if len(release.Changes) > 0 && isPrerelease(currentVersion) {
+				release.Changes = withoutKnownChanges(operationContext, release.Changes, currentVersion, changelog)
+				return release
+			}
 		}
 	}
 	if len(release.Changes) == 0 {
 		release.Changes = parseReleaseNotes(found.Version, found.Notes)
 	}
 	return release
+}
+
+// withoutKnownChanges leaves out the changes the running development version
+// already listed: such versions keep theirs under Unreleased until the stable
+// one. Every change is kept when its changelog cannot be read.
+func withoutKnownChanges(
+	operationContext context.Context,
+	changes []ChangelogVersion,
+	currentVersion string,
+	changelog ChangelogSource,
+) []ChangelogVersion {
+	content, err := changelog.Changelog(operationContext, releaseTagStart+strings.TrimPrefix(currentVersion, releaseTagStart))
+	if err != nil {
+		return changes
+	}
+	return changesMissingFrom(changes, parseChangelog(content))
 }
 
 func metadataString(metadata map[string]any, key string) string {

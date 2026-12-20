@@ -128,6 +128,45 @@ func releasedBetween(versions []ChangelogVersion, current, latest string) []Chan
 	return kept
 }
 
+// changesMissingFrom keeps the changes that known does not list, and drops the
+// sections and versions this leaves empty.
+func changesMissingFrom(versions []ChangelogVersion, known []ChangelogVersion) []ChangelogVersion {
+	listed := map[string]bool{}
+	for _, version := range known {
+		for _, section := range version.Sections {
+			for _, item := range section.Items {
+				listed[item] = true
+			}
+		}
+	}
+	kept := []ChangelogVersion{}
+	for _, version := range versions {
+		sections := []ChangelogSection{}
+		for _, section := range version.Sections {
+			items := []string{}
+			for _, item := range section.Items {
+				if !listed[item] {
+					items = append(items, item)
+				}
+			}
+			if len(items) > 0 {
+				sections = append(sections, ChangelogSection{Title: section.Title, Items: items})
+			}
+		}
+		if len(sections) > 0 {
+			version.Sections = sections
+			kept = append(kept, version)
+		}
+	}
+	return kept
+}
+
+// isPrerelease reports whether version is one such as 1.2.0-dev.
+func isPrerelease(version string) bool {
+	match := versionNumber.FindStringSubmatch(strings.TrimSpace(version))
+	return match != nil && match[2] != ""
+}
+
 // isReleaseVersion reports whether version reads as a semantic version rather
 // than a development label such as "dev".
 func isReleaseVersion(version string) bool {
