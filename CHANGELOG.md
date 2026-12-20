@@ -50,6 +50,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - On macOS and Linux, the notifications of the system leave once they are of no
   more use: when Overdrive comes to the front, when the agent has its answer,
   or after five seconds while Overdrive is in front.
+- The chat of Claude Code shows a command run with `!` as soon as it starts,
+  typed in the chat or in the terminal, rather than once it ends. Not on
+  Windows.
 - The meters of the limits keep the colour of their pace: it no longer falls
   back to that of the share used until the option is switched off and on.
 - The changes of an update leave out those the development version you run
