@@ -13,6 +13,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -44,6 +45,14 @@ type Launcher struct {
 	mutex  sync.Mutex
 	host   *client
 	socket string
+	// earlier are the hosts another one replaced, kept for their processes.
+	earlier []replacedHost
+}
+
+// replacedHost is a host that starts no more processes.
+type replacedHost struct {
+	host   *client
+	socket string
 }
 
 // NewSpawner returns how the application runs its terminals: in a host
@@ -58,24 +67,35 @@ func NewSpawner(executable string, directory string, arguments ...string) Spawne
 
 // Spawn implements Spawner.
 func (launcher *Launcher) Spawn(specification Specification) (Process, error) {
-	host, err := launcher.connected()
+	host, err := launcher.connected(specification.Confinement != nil)
 	if err != nil {
 		slog.Error("starting the terminal host", "error", err)
+		if specification.Confinement != nil {
+			if err := specification.Confinement.Open(); err != nil {
+				return nil, fmt.Errorf("preparing the sandbox: %w", err)
+			}
+		}
 		return Local{}.Spawn(specification)
 	}
 	return host.Spawn(specification)
 }
 
-// connected returns the running host, starting one when there is none.
-func (launcher *Launcher) connected() (*client, error) {
+// connected returns the running host, starting one when there is none. A host
+// left running by an earlier version may not confine: when that is needed,
+// another one replaces it, and it keeps the processes it has.
+func (launcher *Launcher) connected(confining bool) (*client, error) {
 	launcher.mutex.Lock()
 	defer launcher.mutex.Unlock()
-	if launcher.host != nil && launcher.host.alive() {
+	running := launcher.host != nil && launcher.host.alive()
+	if running && (launcher.host.confines || !confining) {
 		return launcher.host, nil
 	}
 	host, socket, err := launcher.start()
 	if err != nil {
 		return nil, err
+	}
+	if running {
+		launcher.earlier = append(launcher.earlier, replacedHost{launcher.host, launcher.socket})
 	}
 	launcher.host, launcher.socket = host, socket
 	return host, nil
@@ -83,7 +103,10 @@ func (launcher *Launcher) connected() (*client, error) {
 
 // detachment is the content of the detached file.
 type detachment struct {
+	// Socket is the latest host, the only one earlier versions read.
 	Socket string `json:"socket"`
+	// Earlier are the hosts it replaced, the oldest first.
+	Earlier []string `json:"earlier,omitempty"`
 }
 
 // Detach implements Keeper. Processes spawned in the application are not
@@ -92,10 +115,18 @@ func (launcher *Launcher) Detach() ([]Process, error) {
 	launcher.mutex.Lock()
 	defer launcher.mutex.Unlock()
 	// A host with nothing to keep stops with the application.
-	if launcher.host == nil || !launcher.host.alive() || !launcher.host.running() {
+	hosts := slices.DeleteFunc(append(slices.Clone(launcher.earlier), replacedHost{launcher.host, launcher.socket}),
+		func(left replacedHost) bool {
+			return left.host == nil || !left.host.alive() || !left.host.running()
+		})
+	if len(hosts) == 0 {
 		return nil, nil
 	}
-	content, err := json.Marshal(detachment{Socket: launcher.socket})
+	left := detachment{Socket: hosts[len(hosts)-1].socket}
+	for _, earlier := range hosts[:len(hosts)-1] {
+		left.Earlier = append(left.Earlier, earlier.socket)
+	}
+	content, err := json.Marshal(left)
 	if err != nil {
 		return nil, err
 	}
@@ -103,7 +134,20 @@ func (launcher *Launcher) Detach() ([]Process, error) {
 	if err := os.WriteFile(filepath.Join(launcher.directory, detachedFileName), content, privateFileMode); err != nil {
 		return nil, err
 	}
-	return launcher.host.detach()
+	kept := []Process{}
+	var failed error
+	for _, left := range hosts {
+		processes, err := left.host.detach()
+		if err != nil {
+			slog.Error("leaving a terminal host", "error", err)
+			failed = errors.Join(failed, err)
+		}
+		kept = append(kept, processes...)
+	}
+	if len(kept) == 0 {
+		return nil, failed
+	}
+	return kept, nil
 }
 
 // Reattach implements Keeper; without a host left running it returns none.
@@ -125,7 +169,30 @@ func (launcher *Launcher) Reattach() ([]Attached, error) {
 	if err := json.Unmarshal(content, &left); err != nil {
 		return nil, err
 	}
-	connection, err := net.Dial("unix", left.Socket)
+	var attached []Attached
+	var failed error
+	for _, socket := range append(left.Earlier, left.Socket) {
+		host, err := reach(socket)
+		if err != nil {
+			slog.Error("reaching a terminal host", "error", err)
+			failed = errors.Join(failed, err)
+			continue
+		}
+		if launcher.host != nil {
+			launcher.earlier = append(launcher.earlier, replacedHost{launcher.host, launcher.socket})
+		}
+		launcher.host, launcher.socket = host, socket
+		attached = append(attached, host.attached...)
+	}
+	if launcher.host == nil {
+		return nil, failed
+	}
+	return attached, nil
+}
+
+// reach connects to a host left running.
+func reach(socket string) (*client, error) {
+	connection, err := net.Dial("unix", socket)
 	if err != nil {
 		return nil, fmt.Errorf("reaching the host left running: %w", err)
 	}
@@ -134,8 +201,7 @@ func (launcher *Launcher) Reattach() ([]Attached, error) {
 		_ = connection.Close()
 		return nil, err
 	}
-	launcher.host, launcher.socket = host, left.Socket
-	return host.attached, nil
+	return host, nil
 }
 
 func (launcher *Launcher) start() (*client, string, error) {
