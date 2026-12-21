@@ -1,0 +1,12 @@
+@for (session of sessions(); track session.id) {
+  <app-session-history-item
+    [session]="session"
+    [canShow]="actions.canShow(session)"
+    (shown)="actions.show(session)"
+    (stopped)="actions.stop(session)"
+    (resumed)="actions.resume(session)"
+    (transferred)="selection.sessionForTransfer.set(session)"
+  />
+} @empty {
+  <app-empty-state icon="history" title="No session yet" />
+}

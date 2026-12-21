@@ -1,0 +1,59 @@
+@switch (part()) {
+  @case ('magnifier') {
+    <svg:g [attr.transform]="lensPlace()">
+      <svg:path
+        d="M0.7 0.7 L1.45 1.45"
+        stroke="#8a5a34"
+        stroke-width="0.4"
+        stroke-linecap="round"
+      />
+      <svg:circle
+        r="1"
+        fill="#dff3ff"
+        [attr.fill-opacity]="raised() ? 0.2 : 0.75"
+        stroke="#59627d"
+        stroke-width="0.24"
+      />
+      <svg:path
+        d="M-0.62 -0.2 A0.65 0.65 0 0 1 -0.2 -0.62"
+        fill="none"
+        stroke="#ffffff"
+        stroke-width="0.14"
+        stroke-linecap="round"
+      />
+      <svg:circle class="hand" cx="1.3" cy="1.3" r="0.42" [style.fill]="hand()" />
+    </svg:g>
+  }
+  @case ('mug') {
+    <svg:path d="M60 46 h2 a3.5 3.5 0 0 1 0 8 h-2" fill="none" stroke="#e8ebf3" stroke-width="2" />
+    <svg:path d="M48 43 H61 V54 A3 3 0 0 1 58 57 H51 A3 3 0 0 1 48 54 Z" fill="#f5f7fb" />
+    <svg:path d="M48 43 H61 V54 A3 3 0 0 1 58 57 H51 A3 3 0 0 1 48 54 Z" [attr.fill]="gloss()" />
+    <svg:path d="M50.5 48 V53" class="shine" />
+    <svg:rect x="48" y="43" width="13" height="2.6" fill="#7a4b2a" />
+    <svg:path
+      d="M52 40 q-2 -2.5 0 -5 M57 40 q-2 -2.5 0 -5"
+      fill="none"
+      stroke="#aab1c5"
+      stroke-width="1.4"
+      stroke-linecap="round"
+    />
+    <svg:circle class="hand" cx="48.5" cy="51" r="4" [style.fill]="hand()" />
+  }
+  @case ('wrench') {
+    <svg:g transform="rotate(24 54 50)">
+      <svg:path
+        d="M51.8 58 V42.5 A6 6 0 0 1 50.5 32.5 V37.5 L54 39.5 L57.5 37.5 V32.5 A6 6 0 0 1 56.2 42.5 V58 A2.2 2.2 0 0 1 51.8 58 Z"
+        fill="#aeb7c9"
+        stroke="#59627d"
+        stroke-width="1"
+        stroke-linejoin="round"
+      />
+      <svg:path
+        d="M51.8 58 V42.5 A6 6 0 0 1 50.5 32.5 V37.5 L54 39.5 L57.5 37.5 V32.5 A6 6 0 0 1 56.2 42.5 V58 A2.2 2.2 0 0 1 51.8 58 Z"
+        [attr.fill]="gloss()"
+      />
+      <svg:path d="M53 44 V54" class="shine" />
+    </svg:g>
+    <svg:circle class="hand" cx="53" cy="52" r="4.2" [style.fill]="hand()" />
+  }
+}

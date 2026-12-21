@@ -1,0 +1,47 @@
+@for (setting of settings(); track setting.identifier) {
+  <label class="setting">
+    <span class="title">{{ setting.title }}</span>
+    @switch (setting.type) {
+      @case (types.SettingTypeBoolean) {
+        <input
+          type="checkbox"
+          class="switch"
+          [checked]="values()[setting.identifier] === true"
+          (change)="save(setting, $any($event.target).checked)"
+        />
+      }
+      @case (types.SettingTypeChoice) {
+        <select
+          class="input"
+          [value]="values()[setting.identifier]"
+          (change)="save(setting, $any($event.target).value)"
+        >
+          @for (choice of setting.choices ?? []; track choice.value) {
+            <option [value]="choice.value">{{ choice.title }}</option>
+          }
+        </select>
+      }
+      @case (types.SettingTypeNumber) {
+        <input
+          type="number"
+          class="input"
+          [value]="values()[setting.identifier]"
+          (change)="save(setting, $any($event.target).valueAsNumber)"
+        />
+      }
+      @default {
+        <input
+          type="text"
+          class="input"
+          [value]="values()[setting.identifier] ?? ''"
+          (change)="save(setting, $any($event.target).value)"
+        />
+      }
+    }
+    @if (setting.description) {
+      <span class="field-hint">{{ setting.description }}</span>
+    }
+  </label>
+} @empty {
+  <p class="muted">{{ 'This plugin has no setting' | t }}</p>
+}

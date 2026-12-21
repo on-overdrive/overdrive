@@ -1,0 +1,11 @@
+<button
+  type="button"
+  [class.active]="active()"
+  [class.danger]="tone() === 'danger'"
+  [disabled]="disabled()"
+  [attr.title]="label() | t"
+  [attr.aria-label]="label() | t"
+  (click)="pressed.emit($event)"
+>
+  <app-icon [name]="icon()" [size]="size()" />
+</button>

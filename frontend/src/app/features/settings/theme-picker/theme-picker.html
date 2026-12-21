@@ -1,0 +1,37 @@
+@if (!compact()) {
+  <div class="heading">
+    <span class="field-label">{{ 'Themes' | t }}</span>
+    <app-icon-button icon="refresh" label="Reload the themes" (pressed)="loader.refresh()" />
+  </div>
+}
+@for (group of groups(); track group.appearance) {
+  <div class="group">
+    <span class="group-label">
+      <app-icon [name]="group.appearance === 'dark' ? 'moon' : 'sun'" [size]="12" />
+      {{ group.label | t }}
+    </span>
+    <div class="themes">
+      @for (theme of group.themes; track theme.identifier) {
+        <button
+          type="button"
+          [attr.aria-pressed]="themeStore.chosenThemes()[group.appearance] === theme.identifier"
+          (click)="themeStore.chooseTheme(group.appearance, theme.identifier)"
+        >
+          <span class="swatch" [style.background]="theme.background">
+            <span [style.background]="theme.accent"></span>
+          </span>
+          {{ theme.name | t }}
+        </button>
+      }
+    </div>
+  </div>
+}
+@if (!compact()) {
+  <p class="field-hint">
+    {{
+      'One theme for each appearance: switching between light and dark brings back the one chosen. Drop a theme JSON file in'
+        | t
+    }}
+    <span class="monospace">{{ directory() }}</span>{{ ', then reload.' | t }}
+  </p>
+}

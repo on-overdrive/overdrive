@@ -1,0 +1,26 @@
+@switch (motion()) {
+  @case ('type') {
+    <!-- The hands come first: they type behind the screen, seen from its back. -->
+    <svg:circle class="hand" cx="22" cy="51.5" r="4.5" [style.fill]="hand()" />
+    <svg:circle class="hand second" cx="42" cy="51.5" r="4.5" [style.fill]="hand()" />
+    <svg:rect class="laptop" x="14" y="53" width="36" height="12" rx="2.5" />
+    <svg:circle cx="32" cy="59" r="1.8" fill="#ffffff" opacity="0.7" />
+  }
+  @case ('think') {
+    @for (dot of thoughtDots; track dot.x) {
+      <svg:circle
+        class="thought"
+        [attr.cx]="dot.x"
+        cy="5"
+        r="3"
+        [style.animation-delay.s]="dot.delay"
+      />
+    }
+  }
+  @case ('gear') {
+    <svg:g class="gear">
+      <svg:circle class="teeth" cx="53" cy="12" r="7" />
+      <svg:circle class="wheel" cx="53" cy="12" r="4.5" />
+    </svg:g>
+  }
+}

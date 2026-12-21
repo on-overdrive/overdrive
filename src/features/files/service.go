@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"github.com/overdrive-app/overdrive/src/shared/failures"
+	"github.com/overdrive-app/overdrive/src/shared/workspacepath"
 )
 
 const (
@@ -102,7 +103,7 @@ func (service *Service) resolve(taskID string, path string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return resolveInside(folder, path)
+	return workspacepath.Resolve(folder, path)
 }
 
 func (service *Service) worktree(taskID string) (string, error) {
@@ -142,7 +143,7 @@ func replaceFile(path string, content []byte, mode os.FileMode) error {
 	if err != nil {
 		return err
 	}
-	defer os.Remove(temporary.Name())
+	defer func() { _ = os.Remove(temporary.Name()) }()
 	_, writeErr := temporary.Write(content)
 	closeErr := temporary.Close()
 	if err := errors.Join(writeErr, closeErr, os.Chmod(temporary.Name(), mode)); err != nil {

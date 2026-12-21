@@ -1,0 +1,14 @@
+@if (mode(); as mode) {
+  <button
+    type="button"
+    class="chip"
+    [class.dangerous]="mode.dangerous"
+    [disabled]="store.isRestarting(terminalId())"
+    [attr.title]="'Switch the mode: restarts the agent and resumes the conversation' | t"
+    (click)="openMenu($event)"
+  >
+    <app-icon name="shield" [size]="14" />
+    <span>{{ mode.label | t }}</span>
+    <app-icon name="chevronDown" [size]="11" />
+  </button>
+}

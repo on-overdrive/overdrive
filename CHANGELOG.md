@@ -60,6 +60,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Deleting an old remote branch the remote already deleted, as GitHub does
+  once a pull request is merged, no longer fails with "remote ref does not
+  exist": the copy left by the last fetch goes instead.
 - On Windows, no terminal window opens any more while Overdrive looks for the
   updates of the agents, as it does after its own update, or reads the sign-in
   of a Claude account.
@@ -104,6 +107,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   back to that of the share used until the option is switched off and on.
 - The changes of an update leave out those the development version you run
   already listed.
+- Discarding the changes of a file can no longer discard every change of the
+  worktree, delete the worktree, or delete what a symbolic link leads to.
+- Saving a file from the review no longer writes through a symbolic link that
+  leaves the worktree, nor over a change an agent made since the review loaded
+  the file.
+- The search in the files of a workspace tells when git cannot list them,
+  instead of finding nothing.
+
+### Security
+
+- An update installs only once its archive matches the checksum the release
+  publishes; a release without one is not offered.
+- Links in a terminal, the chat, a Markdown file or a plugin open only when
+  they lead to a web page or an email: other schemes, which the system hands
+  to whatever application claims them, are ignored.
+- On Windows, dictation installs a pinned build of whisper.cpp, checked
+  against its SHA-256, instead of the newest pre-release of the project.
+- An agent in the sandbox can no longer open another folder to its next start
+  by rewriting the git files of its worktree: the git folder it may write is
+  the one git laid out for the worktree, which names it back.
 
 ## [0.29.0] - 2026-12-19
 

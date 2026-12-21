@@ -1,0 +1,56 @@
+<p class="intro">
+  {{
+    'Agents ask to run a command, copy files or forward a port on these hosts, and wait for your answer. Overdrive runs your own ssh, with your configuration and keys, which agents never see.'
+      | t
+  }}
+</p>
+<div class="layout">
+  <nav [attr.aria-label]="'SSH connections' | t">
+    @for (connection of store.connections(); track connection.id) {
+      <button
+        type="button"
+        [attr.aria-current]="connection.id === selected()?.id ? 'true' : null"
+        (click)="selectedId.set(connection.id)"
+      >
+        @if (store.checks()[connection.id]; as check) {
+          <span
+            class="dot"
+            [attr.data-state]="check.state"
+            [title]="
+              (check.state === 'passed'
+                ? 'Connected'
+                : check.state === 'checking'
+                  ? 'Connecting…'
+                  : check.message
+              ) | t
+            "
+          ></span>
+        }
+        <span class="label">{{ connection.name }}</span>
+      </button>
+    }
+    <button
+      type="button"
+      class="new"
+      [attr.aria-current]="creating() ? 'true' : null"
+      (click)="selectedId.set(newConnection)"
+    >
+      <app-icon name="plus" [size]="12" /> {{ 'New connection' | t }}
+    </button>
+    @if (store.connections().length > 1) {
+      <button type="button" class="new" [disabled]="testing()" (click)="testAll()">
+        <app-icon name="passed" [size]="12" /> {{ 'Test all' | t }}
+      </button>
+    }
+  </nav>
+  <div class="detail">
+    <app-ssh-connection-editor
+      [connection]="selected()"
+      (saved)="selectedId.set($event)"
+      (deleted)="selectedId.set('')"
+    />
+    @if (selected(); as connection) {
+      <app-ssh-grant-list [connectionId]="connection.id" />
+    }
+  </div>
+</div>

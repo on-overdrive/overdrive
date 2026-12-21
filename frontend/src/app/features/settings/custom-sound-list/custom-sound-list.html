@@ -1,0 +1,28 @@
+@if (player.customSounds().length > 0) {
+  <div class="row stacked">
+    <span class="row-text">
+      <span class="row-label">{{ 'Imported sounds' | t }}</span>
+      <span class="row-hint">{{ 'Choose them in the menus above' | t }}</span>
+    </span>
+    <ul>
+      @for (sound of player.customSounds(); track sound.value) {
+        <li>
+          <span class="name">{{ sound.label }}</span>
+          <app-icon-button
+            icon="play"
+            label="Play the sound"
+            [size]="14"
+            (pressed)="player.play(sound.value)"
+          />
+          <app-icon-button
+            icon="trash"
+            label="Delete the sound"
+            tone="danger"
+            [size]="14"
+            (pressed)="remove(sound)"
+          />
+        </li>
+      }
+    </ul>
+  </div>
+}

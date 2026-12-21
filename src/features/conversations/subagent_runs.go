@@ -115,7 +115,7 @@ func (service *Service) subagentModelOf(path string) subagentModel {
 	if err != nil {
 		return subagentModel{}
 	}
-	defer file.Close()
+	defer func() { _ = file.Close() }()
 	answered := readSubagentModel(file)
 	if answered.model != "" {
 		service.mutex.Lock()

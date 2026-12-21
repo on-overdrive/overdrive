@@ -68,15 +68,18 @@ func (service *Service) Search(ctx context.Context, taskID string, query Query) 
 	ctx, cancel := context.WithTimeout(ctx, searchLimit)
 	defer cancel()
 	runner := gitcommand.NewRunner(folder)
+	var searchErr error
 	if _, err := runner.Run(ctx, "rev-parse", "--is-inside-work-tree"); err == nil {
-		err = searchGit(ctx, runner, folder, collector)
+		searchErr = searchGit(ctx, runner, folder, collector)
 	} else {
-		err = searchFolder(ctx, folder, collector)
+		searchErr = searchFolder(ctx, folder, collector)
 	}
+	// A search that ran out of time returns what it found so far.
 	if errors.Is(ctx.Err(), context.DeadlineExceeded) {
 		collector.result.Truncated = true
+		return collector.result, nil
 	}
-	return collector.result, err
+	return collector.result, searchErr
 }
 
 func compileQuery(query Query) (*regexp.Regexp, error) {
@@ -145,7 +148,7 @@ func scanFile(ctx context.Context, path string, relative string, collector *coll
 	if err != nil {
 		return
 	}
-	defer file.Close()
+	defer func() { _ = file.Close() }()
 	probe := make([]byte, binaryProbeSize)
 	read, _ := file.Read(probe)
 	if isBinary(probe[:read]) {

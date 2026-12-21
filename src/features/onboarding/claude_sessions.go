@@ -56,7 +56,7 @@ func readTranscriptStart(path string) (string, time.Time) {
 	if err != nil {
 		return "", time.Time{}
 	}
-	defer file.Close()
+	defer func() { _ = file.Close() }()
 	scanner := bufio.NewScanner(file)
 	scanner.Buffer(make([]byte, 0, 64*1024), maximumTranscriptLine)
 	for line := 0; line < transcriptLinesRead && scanner.Scan(); line++ {

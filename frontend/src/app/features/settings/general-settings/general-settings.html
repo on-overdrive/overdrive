@@ -1,0 +1,133 @@
+<div class="card">
+  <label class="row">
+    <span class="row-text">
+      <span class="row-label">{{ 'Resume agents on launch' | t }}</span>
+      <span class="row-hint">{{ 'Agents running at quit pick up their last session' | t }}</span>
+    </span>
+    <input
+      type="checkbox"
+      class="switch"
+      [checked]="autoResume()"
+      (change)="changeAutoResume($any($event.target).checked)"
+    />
+  </label>
+  <label class="row">
+    <span class="row-text">
+      <span class="row-label">{{ 'Jump back in' | t }}</span>
+      <span class="row-hint">{{
+        'After six hours away, offers the latest tasks to resume' | t
+      }}</span>
+    </span>
+    <input
+      type="checkbox"
+      class="switch"
+      [checked]="jumpBackIn.enabled()"
+      (change)="jumpBackIn.setEnabled($any($event.target).checked)"
+    />
+  </label>
+  <label class="row">
+    <span class="row-text">
+      <span class="row-label">{{ 'Linked tasks across projects' | t }}</span>
+      <span class="row-hint">{{
+        'Agents can start a task in another project, on the same branch, when a change needs it' | t
+      }}</span>
+    </span>
+    <input
+      type="checkbox"
+      class="switch"
+      [checked]="linkedTasks()"
+      (change)="changeLinkedTasks($any($event.target).checked)"
+    />
+  </label>
+  <label class="row">
+    <span class="row-text">
+      <span class="row-label"
+        >{{ 'Chat view' | t }} <span class="experimental">{{ 'Experimental' | t }}</span></span
+      >
+      <span class="row-hint">{{
+        'Claude Code and Codex show as a chat instead of a terminal. The agent keeps running in its terminal, a click away when it asks something.'
+          | t
+      }}</span>
+    </span>
+    <input
+      type="checkbox"
+      class="switch"
+      [checked]="chat.enabled()"
+      (change)="chat.setEnabled($any($event.target).checked)"
+    />
+  </label>
+  @if (chat.enabled()) {
+    <label class="row">
+      <span class="row-text">
+        <span class="row-label">{{ 'Hide the tool calls' | t }}</span>
+        <span class="row-hint">{{
+          'The chat shows what the agents say and what they do now, not each command they ran nor each file they changed'
+            | t
+        }}</span>
+      </span>
+      <input
+        type="checkbox"
+        class="switch"
+        [checked]="chat.toolsHidden()"
+        (change)="changeToolsHidden($any($event.target))"
+      />
+    </label>
+  }
+  <label class="row">
+    <span class="row-text">
+      <span class="row-label"
+        >{{ 'Bots' | t }} <span class="experimental">{{ 'Experimental' | t }}</span></span
+      >
+      <span class="row-hint">{{
+        'Agents with a personality and a memory, that you talk to, that plan tasks and react when Overdrive opens or the computer wakes'
+          | t
+      }}</span>
+    </span>
+    <input
+      type="checkbox"
+      class="switch"
+      [checked]="bots.enabled()"
+      (change)="bots.setEnabled($any($event.target).checked)"
+    />
+  </label>
+  <label class="row">
+    <span class="row-text">
+      <span class="row-label">{{ 'Color the usage bars by pace' | t }}</span>
+      <span class="row-hint">{{
+        'Green while the Claude limits hold at this pace, orange when they get close, red when they would be reached before the reset'
+          | t
+      }}</span>
+    </span>
+    <input
+      type="checkbox"
+      class="switch"
+      [checked]="usage.paceColors()"
+      (change)="usage.setPaceColors($any($event.target).checked)"
+    />
+  </label>
+  <div class="row">
+    <span class="row-text">
+      <span class="row-label">{{ 'Fetch the remotes' | t }}</span>
+      <span class="row-hint">{{ 'Shows what each branch can pull' | t }}</span>
+    </span>
+    <app-segmented-control
+      [options]="fetchIntervals"
+      [value]="fetchInterval()"
+      (valueChange)="changeFetchInterval($event)"
+    />
+  </div>
+  <div class="row">
+    <span class="row-text">
+      <span class="row-label">{{ 'Language' | t }}</span>
+      <span class="row-hint">{{ 'Auto follows the language of the computer' | t }}</span>
+    </span>
+    <app-segmented-control
+      [options]="languages"
+      [value]="i18n.choice()"
+      (valueChange)="i18n.choose($event)"
+    />
+  </div>
+</div>
+<app-stale-branches-settings-card />
+<app-dictation-settings-card />
+<app-update-settings-card />

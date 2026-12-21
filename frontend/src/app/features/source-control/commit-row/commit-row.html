@@ -1,0 +1,31 @@
+<svg
+  class="graph"
+  aria-hidden="true"
+  [attr.width]="lanes() * laneWidth"
+  [attr.height]="rowHeight"
+  [attr.viewBox]="'0 0 ' + lanes() * laneWidth + ' ' + rowHeight"
+>
+  @for (edge of row().edges; track $index) {
+    <path [attr.d]="pathOf(edge)" [attr.stroke]="colorOf(edge.color)" />
+  }
+  <circle
+    [attr.cx]="centerOf(row().lane)"
+    [attr.cy]="rowHeight / 2"
+    [attr.r]="dotRadius"
+    [attr.fill]="
+      (commit().parents?.length ?? 0) > 1 ? 'var(--color-background)' : colorOf(row().lane)
+    "
+    [attr.stroke]="colorOf(row().lane)"
+  />
+</svg>
+<div class="text">
+  <div class="subject-line">
+    @for (reference of references(); track reference.name) {
+      <span class="reference" [attr.data-kind]="reference.kind">{{ reference.name }}</span>
+    }
+    <span class="subject" [title]="commit().subject">{{ commit().subject }}</span>
+  </div>
+  <span class="meta">
+    <span class="monospace">{{ shortHash() }}</span> · {{ commit().author }} · {{ when() }}
+  </span>
+</div>

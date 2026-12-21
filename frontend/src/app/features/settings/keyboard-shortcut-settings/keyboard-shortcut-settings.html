@@ -1,0 +1,45 @@
+@for (group of groups(); track group.label) {
+  <h3 class="card-title">{{ group.label | t }}</h3>
+  <div class="card">
+    @for (command of group.commands; track command.identifier) {
+      <div class="row">
+        <span class="row-text">
+          <span class="row-label">{{ command.title | t }}</span>
+        </span>
+        <span class="controls">
+          <button
+            type="button"
+            class="button small"
+            [attr.aria-label]="'Change the shortcut' | t"
+            (click)="recording.set(command.identifier)"
+            (blur)="recording.set(undefined)"
+          >
+            @if (recording() === command.identifier) {
+              {{ 'Press the keys…' | t }}
+            } @else if (command.shortcut) {
+              <app-keyboard-hint [shortcut]="command.shortcut" />
+            } @else {
+              {{ 'None' | t }}
+            }
+          </button>
+          @if (command.shortcut) {
+            <app-icon-button
+              icon="close"
+              label="Turn the shortcut off"
+              [size]="14"
+              (pressed)="registry.changeShortcut(command.identifier, '')"
+            />
+          }
+          @if (command.shortcut !== registry.defaultShortcut(command.identifier)) {
+            <app-icon-button
+              icon="refresh"
+              label="Restore the default shortcut"
+              [size]="14"
+              (pressed)="registry.changeShortcut(command.identifier, undefined)"
+            />
+          }
+        </span>
+      </div>
+    }
+  </div>
+}

@@ -1,0 +1,22 @@
+<app-context-usage [taskId]="task().id" />
+@if (issueKey(); as key) {
+  <button
+    type="button"
+    class="issue"
+    [title]="'Preview {key}' | t: { key }"
+    (click)="previewedIssue.set(key)"
+  >
+    {{ key }}
+  </button>
+}
+@if (previewedIssue(); as key) {
+  <app-issue-dialog [key]="key" (closed)="previewedIssue.set(undefined)" />
+}
+@if (task().kind !== 'main') {
+  <app-icon-button
+    icon="trash"
+    label="Delete the worktree"
+    tone="danger"
+    (pressed)="selection.openDeletion(task().id)"
+  />
+}

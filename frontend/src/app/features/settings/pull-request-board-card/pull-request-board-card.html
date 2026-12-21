@@ -1,0 +1,49 @@
+@let settings = board.settings();
+<div class="card">
+  <label class="row">
+    <span class="row-text">
+      <span class="row-label">{{ 'Pull request board' | t }}</span>
+      <span class="row-hint">{{
+        'The pull requests you wrote and the ones you review, from the title bar' | t
+      }}</span>
+    </span>
+    <input
+      type="checkbox"
+      class="switch"
+      [checked]="settings.enabled"
+      (change)="save({ enabled: $any($event.target).checked })"
+    />
+  </label>
+  <div class="row" [class.off]="!settings.enabled">
+    <span class="row-text">
+      <span class="row-label">{{ 'Check the pull requests' | t }}</span>
+      <span class="row-hint">{{
+        'Overdrive reads your GitHub, GitLab and Gitea pull requests in the background, even when the window is not in front'
+          | t
+      }}</span>
+    </span>
+    <app-select-menu
+      [label]="'Check the pull requests' | t"
+      [options]="intervalOptions()"
+      [value]="settings.intervalMinutes"
+      [disabled]="!settings.enabled"
+      (valueChange)="save({ intervalMinutes: $event })"
+    />
+  </div>
+  <label class="row" [class.off]="!settings.enabled">
+    <span class="row-text">
+      <span class="row-label">{{ 'Pull request notifications' | t }}</span>
+      <span class="row-hint">{{
+        'A review requested, new feedback, commits after your review, checks failing or passing, or conflicts'
+          | t
+      }}</span>
+    </span>
+    <input
+      type="checkbox"
+      class="switch"
+      [checked]="settings.notify"
+      [disabled]="!settings.enabled || settings.intervalMinutes === 0"
+      (change)="save({ notify: $any($event.target).checked })"
+    />
+  </label>
+</div>

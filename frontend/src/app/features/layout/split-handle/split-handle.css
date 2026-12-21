@@ -1,0 +1,17 @@
+:host {
+  position: relative;
+  flex: none;
+}
+/* Panes are set apart by a gap, not a line. */
+:host(.horizontal) {
+  width: var(--space-3);
+}
+:host(:not(.horizontal)) {
+  height: var(--space-3);
+}
+:host(.horizontal) app-resize-handle {
+  left: -2px;
+}
+:host(:not(.horizontal)) app-resize-handle {
+  top: -2px;
+}

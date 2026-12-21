@@ -335,7 +335,7 @@ func TestMiddlewareServesTheFilesOfAnAllowedPluginInASandbox(t *testing.T) {
 	}
 	plugin := service.plugins["helper"]
 	if err := os.Symlink(outside, filepath.Join(plugin.directory, "link.txt")); err != nil {
-		t.Fatal(err)
+		t.Skip("symbolic links unavailable")
 	}
 	handler := Middleware(service, http.NotFoundHandler())
 	get := func(path string) *httptest.ResponseRecorder {

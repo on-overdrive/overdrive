@@ -1,0 +1,31 @@
+<div class="grid" role="group" [attr.aria-label]="'Activity' | t">
+  @for (month of months(); track month.week) {
+    <span class="month" aria-hidden="true" [style.grid-column]="month.week + 2">{{
+      month.name
+    }}</span>
+  }
+  @for (weekday of weekdays(); track weekday.row) {
+    <span class="weekday" aria-hidden="true" [style.grid-row]="weekday.row + 2">{{
+      weekday.name
+    }}</span>
+  }
+  @for (square of squares(); track square.cell.day.day) {
+    <span
+      class="cell"
+      role="img"
+      [attr.data-level]="square.level"
+      [class.outside]="square.cell.day.day < since()"
+      [attr.aria-label]="describe()(square.cell)"
+      [style.grid-column]="square.column"
+      [style.grid-row]="square.row"
+      (mouseenter)="hovered.emit(square.cell)"
+    ></span>
+  }
+</div>
+<div class="legend" aria-hidden="true">
+  {{ 'Less' | t }}
+  @for (level of legend; track level) {
+    <span class="swatch" [attr.data-level]="level"></span>
+  }
+  {{ 'More' | t }}
+</div>

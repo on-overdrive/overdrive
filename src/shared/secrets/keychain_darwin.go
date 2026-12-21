@@ -11,6 +11,9 @@ import (
 	"time"
 )
 
+// serviceName groups the secrets of the application in the Keychain.
+const serviceName = "overdrive"
+
 // itemNotFoundExitCode is the exit code of the security tool when the
 // Keychain has no such item.
 const itemNotFoundExitCode = 44

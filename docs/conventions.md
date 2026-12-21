@@ -69,6 +69,10 @@ standard library and every linter expect.
 - A component does one thing. If a template needs a comment to separate two
   parts, split it into two components.
 - Aim for at most about 150 lines of template plus TypeScript.
+- A template or styles of more than 10 lines go in their own file, never
+  inline in the TypeScript. Such a component lives in a folder named after it:
+  `task-list-item/task-list-item.ts`, `.html`, `.css` and `.spec.ts`.
+  `component-structure.spec.ts` checks both.
 - Components read state from stores and emit outputs; stores call the backend.
 - Presentational components in `shared/` take inputs and emit outputs only.
 

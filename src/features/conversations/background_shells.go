@@ -74,7 +74,7 @@ func (tracking *shellTracking) readAdded() error {
 	if err != nil {
 		return err
 	}
-	defer file.Close()
+	defer func() { _ = file.Close() }()
 	information, err := file.Stat()
 	if err != nil {
 		return err

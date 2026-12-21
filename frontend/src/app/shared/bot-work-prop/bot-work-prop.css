@@ -1,0 +1,62 @@
+.laptop {
+  fill: #3b4252;
+  stroke: #7b869c;
+  stroke-width: 1;
+}
+.hand {
+  stroke: rgba(0, 0, 0, 0.45);
+  stroke-width: 1;
+  animation: tap 0.4s ease-in-out infinite;
+}
+.hand.second {
+  animation-delay: -0.2s;
+}
+.thought {
+  fill: var(--color-text-muted);
+  animation: think 1.2s ease-in-out infinite both;
+}
+.teeth,
+.wheel {
+  fill: none;
+  stroke: var(--color-text-muted);
+}
+/* Eight teeth: the circumference, 2π × 7, in sixteen dashes. */
+.teeth {
+  stroke-width: 3;
+  stroke-dasharray: 2.749;
+}
+.wheel {
+  stroke-width: 3;
+}
+.gear {
+  transform-origin: 53px 12px;
+  animation: turn 3s linear infinite;
+}
+@keyframes tap {
+  50% {
+    transform: translateY(-3px);
+  }
+}
+@keyframes think {
+  0%,
+  60%,
+  100% {
+    opacity: 0.3;
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hand,
+  .thought,
+  .gear {
+    animation: none;
+  }
+}

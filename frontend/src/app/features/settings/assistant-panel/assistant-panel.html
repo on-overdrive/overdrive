@@ -1,0 +1,82 @@
+<header>
+  <app-agent-icon [provider]="provider()" [size]="16" />
+  <span class="title">
+    {{ 'Ask {agent}' | t: { agent: agents.displayName(provider()) } }}
+  </span>
+  <ng-content />
+  @if (preprompt() && !expanded()) {
+    @if (pending()) {
+      <ng-container [ngTemplateOutlet]="working" />
+    } @else {
+      <button
+        type="button"
+        class="button"
+        [title]="'Ask: {question}' | t: { question: question() }"
+        (click)="ask()"
+      >
+        <app-icon name="sparkle" [size]="12" /> {{ 'Ask' | t }}
+      </button>
+    }
+  }
+  @if (preprompt()) {
+    <button
+      type="button"
+      class="unfold"
+      [attr.aria-expanded]="expanded()"
+      [title]="(expanded() ? 'Hide the request' : 'Ask something specific') | t"
+      (click)="expanded.set(!expanded())"
+    >
+      <app-icon [name]="expanded() ? 'chevronDown' : 'chevronRight'" [size]="12" />
+    </button>
+  }
+</header>
+@if (expanded()) {
+  <textarea
+    class="text-input"
+    [rows]="preprompt() ? 3 : 2"
+    [attr.aria-label]="'What should it do?' | t"
+    [placeholder]="'What should it do?' | t"
+    [value]="question()"
+    (input)="question.set($any($event.target).value)"
+    (keydown.meta.enter)="ask()"
+    (keydown.control.enter)="ask()"
+  ></textarea>
+  <div class="actions">
+    @if (preprompt() && question() !== preprompt() && !pending()) {
+      <button type="button" class="link" (click)="question.set(preprompt())">
+        {{ 'Restore the default request' | t }}
+      </button>
+      <span class="spacer"></span>
+    }
+    @if (pending()) {
+      <ng-container [ngTemplateOutlet]="working" />
+    } @else {
+      <button type="button" class="button" [disabled]="!question().trim()" (click)="ask()">
+        <app-icon name="sparkle" [size]="12" /> {{ 'Ask' | t }}
+      </button>
+    }
+  </div>
+}
+<ng-template #working>
+  <span class="status" role="status">
+    <app-icon class="spinning" name="refresh" [size]="12" />
+    {{ 'Writing…' | t }}
+  </span>
+  <button type="button" class="button" (click)="cancel()">{{ 'Cancel' | t }}</button>
+</ng-template>
+@if (failure()) {
+  <p class="failure" role="alert">{{ failure() }}</p>
+}
+@if (answer(); as answer) {
+  @if (answer.explanation) {
+    <p class="explanation">{{ answer.explanation }}</p>
+  }
+  @if (answer.script) {
+    <pre><code>{{ answer.script }}</code></pre>
+    <div class="actions">
+      <button type="button" class="button" (click)="use(answer.script)">
+        <app-icon name="check" [size]="12" /> {{ 'Use this script' | t }}
+      </button>
+    </div>
+  }
+}

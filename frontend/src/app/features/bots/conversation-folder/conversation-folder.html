@@ -1,0 +1,28 @@
+<div class="head">
+  @if (renaming()) {
+    <input
+      class="rename"
+      autofocus
+      [attr.aria-label]="'Name of the folder' | t"
+      [value]="folder().name"
+      (keydown.enter)="$any($event.target).blur()"
+      (keydown.escape)="renaming.set(false)"
+      (blur)="finishRename($any($event.target).value)"
+    />
+  } @else {
+    <button
+      type="button"
+      class="toggle"
+      [attr.aria-expanded]="!collapsed()"
+      (click)="toggled.emit()"
+    >
+      <app-icon [name]="collapsed() ? 'chevronRight' : 'chevronDown'" [size]="12" />
+      <app-icon [name]="collapsed() ? 'folder' : 'folderOpen'" [size]="14" />
+      <span class="name">{{ folder().name }}</span>
+      <span class="count">{{ count() }}</span>
+    </button>
+  }
+</div>
+@if (!collapsed()) {
+  <div class="members"><ng-content /></div>
+}

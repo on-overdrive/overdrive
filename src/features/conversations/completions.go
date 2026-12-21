@@ -313,7 +313,7 @@ func readHeader(path string) markdownHeader {
 	if err != nil {
 		return markdownHeader{}
 	}
-	defer file.Close()
+	defer func() { _ = file.Close() }()
 	header := markdownHeader{}
 	scanner := bufio.NewScanner(file)
 	scanner.Buffer(make([]byte, 0, 64*1024), 1024*1024)

@@ -1,0 +1,24 @@
+@if (merged(); as merged) {
+  <section>
+    <h3 class="card-title">{{ 'Merged pull requests' | t }}</h3>
+    <div class="card">
+      <div class="row">
+        <span class="row-text">
+          <span class="row-label">{{ 'Average cost of a merged pull request' | t }}</span>
+          <span class="row-hint">{{
+            'Merged in this range: {count}. Everything spent on their tasks counts, at the API prices.'
+              | t: { count: merged.count }
+          }}</span>
+        </span>
+        <span class="value">{{ merged.average }}</span>
+      </div>
+    </div>
+  </section>
+}
+@if (tasks().length > 0) {
+  <app-token-share-list
+    title="Tasks"
+    [rows]="tasks()"
+    hint="The conversations Overdrive ran, those of removed tasks included when it still knew them. Merges are noted from this version on."
+  />
+}

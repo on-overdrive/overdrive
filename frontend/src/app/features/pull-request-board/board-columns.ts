@@ -1,5 +1,5 @@
 import type { BoardPullRequest } from '@backend/features/reviews';
-import type { IconName } from '@shared/icon';
+import type { IconName } from '@shared/icon/icon';
 
 /** The two halves of the board. */
 export type BoardSide = 'authored' | 'toReview';

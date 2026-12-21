@@ -1,0 +1,19 @@
+<h3 class="card-title">{{ 'Task cards' | t }}</h3>
+<div class="card">
+  <app-task-card-preview class="preview" />
+  @for (item of options; track item.identifier) {
+    <label class="row">
+      <span class="row-text">
+        <span class="row-label">{{ item.label | t }}</span>
+        <span class="row-hint">{{ item.hint | t }}</span>
+      </span>
+      <input
+        type="checkbox"
+        class="switch"
+        [checked]="items.isShown(item.identifier)"
+        [disabled]="dependsOnHidden(item.identifier)"
+        (change)="items.toggle(item.identifier)"
+      />
+    </label>
+  }
+</div>

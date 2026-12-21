@@ -6,7 +6,7 @@ import { PanelsStore } from '@core/workspace/panels-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { LayoutsStore } from '@features/layout/layouts-store';
 import { activePanes, allPanes } from '@features/layout/tab-operations';
-import type { ChosenLines } from '@shared/merge-editor';
+import type { ChosenLines } from '@shared/merge-editor/merge-editor';
 import { composeReviewMessage, type ReviewComment } from './review-message';
 
 /** Lines the user is commenting on, with the comment written so far. */

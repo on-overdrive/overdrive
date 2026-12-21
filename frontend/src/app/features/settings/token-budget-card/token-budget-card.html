@@ -1,0 +1,48 @@
+<h3 class="card-title">{{ 'Budgets' | t }}</h3>
+<div class="card">
+  <div class="row">
+    <span class="row-text">
+      <span class="row-label">{{ 'Budget of an automatic run' | t }}</span>
+      <span class="row-hint">{{
+        'For each run of a scheduled task, or of a bot working in the background, at the API prices. Only Claude Code tells what it spends.'
+          | t
+      }}</span>
+    </span>
+    <app-segmented-control
+      [options]="unattendedAmounts"
+      [value]="'' + settings().unattended"
+      (valueChange)="save({ unattended: +$event })"
+    />
+  </div>
+  @if (settings().unattended > 0) {
+    <label class="row">
+      <span class="row-text">
+        <span class="row-label">{{ 'Stop the agent at its budget' | t }}</span>
+        <span class="row-hint">{{
+          'Its work so far stays, and its conversation can be resumed. Otherwise, a notification only warns. Checked every 30 seconds, so a run can go a little over.'
+            | t
+        }}</span>
+      </span>
+      <input
+        type="checkbox"
+        class="switch"
+        [checked]="settings().stopUnattended"
+        (change)="save({ stopUnattended: $any($event.target).checked })"
+      />
+    </label>
+  }
+  <div class="row">
+    <span class="row-text">
+      <span class="row-label">{{ 'Budget of a task' | t }}</span>
+      <span class="row-hint">{{
+        'Warns each time a task you work on spends this much more, all its conversations together. It never stops an agent.'
+          | t
+      }}</span>
+    </span>
+    <app-segmented-control
+      [options]="taskAmounts"
+      [value]="'' + settings().task"
+      (valueChange)="save({ task: +$event })"
+    />
+  </div>
+</div>

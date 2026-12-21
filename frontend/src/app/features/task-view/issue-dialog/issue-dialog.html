@@ -1,0 +1,54 @@
+<app-dialog-frame [title]="key()" [width]="720" (closed)="closed.emit()">
+  @if (issue(); as issue) {
+    <h3>{{ issue.summary }}</h3>
+    <div class="facts">
+      @if (issue.status) {
+        <span class="status" [attr.data-category]="issue.statusCategory">{{ issue.status }}</span>
+      }
+      @for (fact of [issue.type, issue.priority]; track $index) {
+        @if (fact) {
+          <span class="fact">{{ fact }}</span>
+        }
+      }
+      <span class="fact">{{ issue.assignee || ('Unassigned' | t) }}</span>
+      @for (label of issue.labels ?? []; track label) {
+        <span class="label">{{ label }}</span>
+      }
+    </div>
+
+    <section>
+      <h4>{{ 'Description' | t }}</h4>
+      @if (issue.description.trim()) {
+        <p class="text">{{ issue.description.trim() }}</p>
+      } @else {
+        <p class="muted">{{ 'No description' | t }}</p>
+      }
+    </section>
+
+    <section>
+      <h4>{{ 'Comments' | t }} ({{ (issue.comments ?? []).length }})</h4>
+      @for (comment of issue.comments ?? []; track $index) {
+        <article class="comment">
+          <header>
+            <strong>{{ comment.author }}</strong>
+            <span class="muted">{{ momentOf(comment.created) }}</span>
+          </header>
+          <p class="text">{{ comment.body.trim() }}</p>
+        </article>
+      } @empty {
+        <p class="muted">{{ 'No comments' | t }}</p>
+      }
+    </section>
+  } @else if (failure()) {
+    <p class="failure">{{ failure() }}</p>
+  } @else {
+    <p class="muted">{{ 'Loading {key}…' | t: { key: key() } }}</p>
+  }
+
+  <ng-container dialog-footer>
+    <button type="button" class="button" (click)="closed.emit()">{{ 'Close' | t }}</button>
+    <button type="button" class="button primary" (click)="openInTracker()">
+      {{ 'Open in {tracker}' | t: { tracker: trackerName() } }}
+    </button>
+  </ng-container>
+</app-dialog-frame>

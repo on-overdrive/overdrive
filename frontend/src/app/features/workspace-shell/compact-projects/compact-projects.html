@@ -1,0 +1,84 @@
+<nav class="column" [attr.aria-label]="'Projects' | t">
+  @for (row of rows(); track row.id) {
+    <div class="entry">
+      @if (row.group; as group) {
+        <div
+          class="group-divider"
+          role="separator"
+          [title]="group.name"
+          [attr.aria-label]="group.name"
+        >
+          <span class="mark" [style.background]="row.color"></span>
+        </div>
+      }
+      @for (entry of row.members; track entry.project.id) {
+        <section
+          (mouseenter)="peek.open(entry.project.id, $event)"
+          (mouseleave)="peek.scheduleClose()"
+          (focusin)="peek.open(entry.project.id, $event)"
+          (focusout)="peek.scheduleClose()"
+        >
+          <button
+            type="button"
+            class="tile project"
+            [class.selected]="entry.main?.id === selection.taskId()"
+            [title]="entry.project.name"
+            [attr.aria-label]="entry.project.name"
+            (click)="openMain(entry)"
+            (contextmenu)="openMenu($event, entry.project, entry.main)"
+          >
+            <app-project-avatar
+              [name]="entry.project.name"
+              [color]="entry.project.avatarColor"
+              [letter]="entry.project.avatarLetter"
+              [size]="24"
+            />
+            @if (entry.main && entry.main.status !== idle) {
+              <span class="badge">
+                <app-status-dot
+                  [status]="entry.main.status"
+                  [label]="statusLabel(entry.main) | t"
+                />
+              </span>
+            }
+          </button>
+          @for (task of entry.worktrees; track task.id) {
+            <button
+              type="button"
+              class="tile task"
+              [class.selected]="task.id === selection.taskId()"
+              [class.attention]="needsAttention(task)"
+              [title]="describe(task)"
+              [attr.aria-label]="describe(task)"
+              (click)="selection.select(task.id)"
+              (contextmenu)="openMenu($event, entry.project, task)"
+            >
+              <span class="initials" aria-hidden="true">{{ initials(task.title) }}</span>
+              @if (task.status !== idle) {
+                <span class="badge">
+                  <app-status-dot [status]="task.status" [label]="statusLabel(task) | t" />
+                </span>
+              }
+            </button>
+          }
+        </section>
+      }
+    </div>
+  }
+</nav>
+@if (peek.peeked(); as peeked) {
+  <app-compact-project-card
+    [entry]="peeked.entry"
+    [style.top.px]="peeked.top"
+    [style.left.px]="peeked.left"
+    [style.max-height.px]="peeked.maximumHeight"
+    (mouseenter)="peek.cancelClose()"
+    (mouseleave)="peek.scheduleClose()"
+    (focusin)="peek.cancelClose()"
+    (focusout)="peek.scheduleClose()"
+    (chosen)="choose($event)"
+    (mainChosen)="chooseMain($event)"
+    (newTask)="newTask($event)"
+    (menuRequested)="openCardMenu($event)"
+  />
+}

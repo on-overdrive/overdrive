@@ -1,0 +1,52 @@
+<div class="head">
+  <button
+    type="button"
+    class="unfold"
+    [disabled]="tools().length === 0"
+    [attr.aria-expanded]="expanded()"
+    [attr.aria-label]="'Tools of {name}' | t: { name: server().name }"
+    (click)="expanded.set(!expanded())"
+  >
+    <app-icon [name]="expanded() ? 'chevronDown' : 'chevronRight'" [size]="12" />
+  </button>
+  <span class="row-text">
+    <span class="row-label">{{ server().name }}</span>
+    <span class="row-hint">{{ hint() | t: { count: tools().length, offered: offered() } }}</span>
+  </span>
+  <input
+    type="checkbox"
+    class="switch"
+    [attr.aria-label]="'Give {name} to this bot' | t: { name: server().name }"
+    [checked]="given() && server().enabled"
+    [disabled]="!server().enabled || !available()"
+    (change)="givenChange.emit($any($event.target).checked)"
+  />
+</div>
+@if (expanded()) {
+  <ul>
+    @if (!canLeaveOut()) {
+      <li class="note">
+        {{ 'This agent cannot leave a tool out: it gets all the tools of the server.' | t }}
+      </li>
+    }
+    @for (tool of tools(); track tool.name) {
+      <li>
+        <label>
+          <span class="row-text">
+            <span class="tool-name">{{ tool.name }}</span>
+            @if (tool.description) {
+              <span class="row-hint">{{ tool.description }}</span>
+            }
+          </span>
+          <input
+            type="checkbox"
+            class="switch"
+            [checked]="!leftOut().includes(tool.name) || !canLeaveOut()"
+            [disabled]="!given() || !canLeaveOut()"
+            (change)="toolChange.emit({ name: tool.name, offered: $any($event.target).checked })"
+          />
+        </label>
+      </li>
+    }
+  </ul>
+}

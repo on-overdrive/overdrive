@@ -1,0 +1,24 @@
+<header>
+  <app-icon-button
+    icon="sidebar"
+    label="Expand the sidebar"
+    (pressed)="panels.toggleCompactSidebar()"
+  />
+  <app-icon-button
+    [attr.data-tour]="view() === 'bots' ? null : 'add-project'"
+    icon="plus"
+    [label]="view() === 'bots' ? 'New bot' : 'Add a project'"
+    (pressed)="add($event)"
+  />
+</header>
+@switch (view()) {
+  @case ('branches') {
+    <app-compact-branches />
+  }
+  @case ('bots') {
+    <app-compact-bots />
+  }
+  @default {
+    <app-compact-projects />
+  }
+}

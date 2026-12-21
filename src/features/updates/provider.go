@@ -4,6 +4,8 @@ import (
 	"archive/tar"
 	"compress/gzip"
 	"context"
+	"crypto/sha256"
+	"crypto/subtle"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -32,8 +34,9 @@ func NewGitHubProvider(
 	chosenVersion func() string,
 ) (*GitHubProvider, error) {
 	provider, err := github.New(github.Config{
-		Repository:   repository,
-		AssetMatcher: matchReleaseAsset,
+		Repository:    repository,
+		AssetMatcher:  matchReleaseAsset,
+		ChecksumAsset: checksumAssetName,
 		HTTPClient: &http.Client{
 			Timeout: providerTimeout,
 			Transport: releaseChoiceTransport{
@@ -55,6 +58,13 @@ func NewGitHubProvider(
 		client:        &http.Client{Timeout: providerTimeout},
 	}, nil
 }
+
+// checksumAssetName is the asset of every release listing the SHA-256 of
+// the others, as the release workflow writes it.
+const checksumAssetName = "SHA256SUMS"
+
+// checksumAlgorithm is the digest the checksum asset lists.
+const checksumAlgorithm = "sha256"
 
 // providerTimeout bounds each request of the provider, as its own client does.
 const providerTimeout = 30 * time.Second
@@ -83,7 +93,16 @@ func (provider *GitHubProvider) Check(ctx context.Context, request updater.Check
 	if err != nil {
 		return nil, readableProviderError(err)
 	}
+	if release != nil && !carriesDigest(release) {
+		return nil, fmt.Errorf("version %s publishes no checksum for %s: it cannot be installed unverified", release.Version, release.Artifact.Filename)
+	}
 	return release, nil
+}
+
+// carriesDigest reports whether the release says what its archive must hash
+// to. Without it the updater would install whatever it downloads.
+func carriesDigest(release *updater.Release) bool {
+	return release.Verification != nil && release.Verification.DigestAlgo == checksumAlgorithm && len(release.Verification.Digest) == sha256.Size
 }
 
 // Versions lists the published releases, drafts left out, newest first.
@@ -130,8 +149,8 @@ const maximumReleaseListSize = 16 << 20
 
 // Download streams the release archive. A tarball, which is how Linux
 // releases ship, also carries the icon and desktop entry install.sh uses; the
-// updater only swaps a single entry, so the tarball is rewritten with the
-// binary alone.
+// updater only swaps a single entry, so the tarball is checked against its
+// published checksum, then rewritten with the binary alone.
 func (provider *GitHubProvider) Download(ctx context.Context, release *updater.Release, dst io.Writer, onProgress func(written, total int64)) error {
 	if !strings.HasSuffix(strings.ToLower(release.Artifact.Filename), ".tar.gz") {
 		return provider.provider.Download(ctx, release, dst, onProgress)
@@ -141,16 +160,36 @@ func (provider *GitHubProvider) Download(ctx context.Context, release *updater.R
 	if err != nil {
 		return fmt.Errorf("buffer the update: %w", err)
 	}
-	defer os.Remove(archive.Name())
-	defer archive.Close()
+	defer func() { _ = os.Remove(archive.Name()) }()
+	defer func() { _ = archive.Close() }()
 
-	if err := provider.provider.Download(ctx, release, archive, onProgress); err != nil {
+	downloaded := sha256.New()
+	if err := provider.provider.Download(ctx, release, io.MultiWriter(archive, downloaded), onProgress); err != nil {
 		return err
 	}
 	if _, err := archive.Seek(0, io.SeekStart); err != nil {
 		return fmt.Errorf("read the update: %w", err)
 	}
-	return keepArchiveEntry(archive, dst, releaseBinaryName)
+	return repackVerified(release, downloaded.Sum(nil), archive, dst)
+}
+
+// repackVerified checks the downloaded tarball against the digest the release
+// publishes, then writes its binary alone to destination. The updater hashes
+// what it receives, the rewritten tarball, so the release then carries the
+// digest of that tarball: the published one was checked here.
+func repackVerified(release *updater.Release, downloadedDigest []byte, archive io.Reader, destination io.Writer) error {
+	if !carriesDigest(release) {
+		return errors.New("the update publishes no checksum: it cannot be installed unverified")
+	}
+	if subtle.ConstantTimeCompare(downloadedDigest, release.Verification.Digest) != 1 {
+		return errors.New("the downloaded update does not match its published checksum")
+	}
+	repacked := sha256.New()
+	if err := keepArchiveEntry(archive, io.MultiWriter(destination, repacked), releaseBinaryName); err != nil {
+		return err
+	}
+	release.Verification = &updater.Verification{DigestAlgo: checksumAlgorithm, Digest: repacked.Sum(nil)}
+	return nil
 }
 
 // releaseBinaryName is the name of the executable inside a release archive.

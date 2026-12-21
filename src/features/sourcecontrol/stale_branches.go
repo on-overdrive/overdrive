@@ -1,12 +1,14 @@
 package sourcecontrol
 
 import (
+	"errors"
 	"regexp"
 	"sort"
 	"strings"
 	"time"
 
 	"github.com/overdrive-app/overdrive/src/shared/failures"
+	"github.com/overdrive-app/overdrive/src/shared/gitcommand"
 )
 
 // protectedBranches are long-lived branches, never offered for deletion.
@@ -243,7 +245,24 @@ func (service *Service) DeleteBranch(request DeleteBranchRequest) error {
 		arguments = append(arguments, "--force-with-lease=refs/heads/"+request.Name+":"+request.Commit)
 	}
 	arguments = append(arguments, request.Remote, "--delete", request.Name)
-	return runOnNetwork(request.RepositoryPath, "could not delete "+request.Name+" from "+request.Remote, arguments...)
+	err := runOnNetwork(request.RepositoryPath, "could not delete "+request.Name+" from "+request.Remote, arguments...)
+	if err != nil && remoteBranchMissing(err) {
+		// Gone from the remote already, as when it deletes merged branches:
+		// only the copy of the last fetch was left.
+		return explain(run(request.RepositoryPath, "update-ref", "-d", "refs/remotes/"+request.Remote+"/"+request.Name))
+	}
+	return err
+}
+
+// missingRemoteBranch is what git says when it is asked to delete a branch
+// the remote no longer has.
+const missingRemoteBranch = "remote ref does not exist"
+
+// remoteBranchMissing tells whether a push deleting a branch failed because
+// the remote no longer had it.
+func remoteBranchMissing(err error) bool {
+	var commandError *gitcommand.CommandError
+	return errors.As(err, &commandError) && strings.Contains(commandError.Output, missingRemoteBranch)
 }
 
 // RestoreBranchRequest names a branch deleted a moment ago, to create again

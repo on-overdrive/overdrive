@@ -1,0 +1,59 @@
+<div class="backdrop" (click)="closed.emit()"></div>
+<section class="panel" role="dialog" [attr.aria-label]="'Stay awake' | t">
+  <header>{{ 'Stay awake' | t }}</header>
+  @if (!state().supported) {
+    <p class="summary">{{ 'This system cannot keep the computer awake' | t }}</p>
+  } @else {
+    <p class="summary" [class.countdown]="state().sleepsAt > 0">
+      {{ summary() | t: { count: state().workingAgents, time: countdown() } }}
+    </p>
+    <label class="row">
+      <span class="text">
+        <span class="title">{{ 'Keep the computer awake' | t }}</span>
+        <span class="details">{{
+          'The screen can turn off and lock; closing the lid of a laptop still puts it to sleep' | t
+        }}</span>
+      </span>
+      <input type="checkbox" class="switch" [checked]="state().active" (change)="store.toggle()" />
+    </label>
+    <label class="row">
+      <span class="text">
+        <span class="title">{{ 'Sleep once every agent is done' | t }}</span>
+        <span class="details">{{ 'After two minutes without an agent at work' | t }}</span>
+      </span>
+      <input
+        type="checkbox"
+        class="switch"
+        [checked]="state().options.sleepWhenDone"
+        (change)="change({ sleepWhenDone: $any($event.target).checked })"
+      />
+    </label>
+    <label class="row">
+      <span class="text">
+        <span class="title">{{ 'Low power' | t }}</span>
+        <span class="details">{{
+          'Turns the screen off and locks the computer as it stays awake, and calms the interface'
+            | t
+        }}</span>
+      </span>
+      <input
+        type="checkbox"
+        class="switch"
+        [checked]="state().options.lowPower"
+        (change)="change({ lowPower: $any($event.target).checked })"
+      />
+    </label>
+    <div class="actions">
+      @if (state().sleepsAt > 0) {
+        <button type="button" (click)="change({ sleepWhenDone: false })">
+          <app-icon name="close" [size]="14" />
+          {{ 'Do not sleep' | t }}
+        </button>
+      }
+      <button type="button" (click)="rest()">
+        <app-icon name="moon" [size]="14" />
+        {{ 'Turn the screen off now' | t }}
+      </button>
+    </div>
+  }
+</section>

@@ -1,0 +1,33 @@
+<button
+  type="button"
+  class="line"
+  [class.failed]="tool().failed"
+  [attr.aria-expanded]="open()"
+  (click)="open.set(!open())"
+>
+  <app-icon [name]="open() ? 'chevronDown' : 'chevronRight'" [size]="11" />
+  @if (!tool().done) {
+    <span class="state running" [attr.title]="'Running' | t"></span>
+  } @else if (tool().failed) {
+    <app-icon class="state" name="failed" [size]="12" />
+  } @else {
+    <app-icon class="state" name="check" [size]="12" />
+  }
+  <span class="name">{{ tool().name }}</span>
+  <span class="summary monospace">{{ tool().summary }}</span>
+</button>
+@if (open()) {
+  <div class="details">
+    @if (diffLines().length > 0) {
+      <pre
+        class="diff"
+      >@for (line of diffLines(); track $index) {<span [class]="line.kind">{{ line.text }}</span>
+}</pre>
+    } @else if (tool().input) {
+      <pre>{{ tool().input }}</pre>
+    }
+    @if (tool().output) {
+      <pre class="output">{{ tool().output }}</pre>
+    }
+  </div>
+}

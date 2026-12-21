@@ -1,0 +1,19 @@
+<textarea
+  class="text-area"
+  [placeholder]="'Commit message' | t"
+  rows="3"
+  [value]="message()"
+  (input)="message.set($any($event.target).value)"
+  (keydown.meta.enter)="commit()"
+  (keydown.control.enter)="commit()"
+></textarea>
+<button
+  type="button"
+  class="button primary"
+  [disabled]="!canCommit() || committing()"
+  (click)="commit()"
+>
+  {{
+    (stagedCount() === 1 ? 'Commit 1 file' : 'Commit {count} files') | t: { count: stagedCount() }
+  }}
+</button>

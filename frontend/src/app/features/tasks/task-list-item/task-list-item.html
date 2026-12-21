@@ -1,0 +1,65 @@
+@if (editing()) {
+  <div class="row">
+    <input
+      class="text-input"
+      [attr.aria-label]="'Task title' | t"
+      autofocus
+      [value]="task().title"
+      (keydown.enter)="commit($any($event.target).value)"
+      (keydown.escape)="editing.set(false)"
+      (blur)="commit($any($event.target).value)"
+    />
+    <app-status-dot [status]="task().status" [label]="statusLabel()" />
+  </div>
+} @else {
+  <button
+    type="button"
+    class="row"
+    [title]="'Double click to rename' | t"
+    [class.selected]="selected()"
+    [class.attention]="needsAttention()"
+    (click)="chosen.emit()"
+    (dblclick)="editing.set(true)"
+  >
+    <span class="text">
+      <span class="title-line">
+        <span class="title">{{ task().title }}</span>
+        @if (staleWorktrees.isStale(task().id)) {
+          <app-stale-worktree-badge />
+        }
+        @if (items.isShown('linkedProjects') && group(); as group) {
+          <app-branch-group-badge
+            [color]="groups.colorOf(group.branch)"
+            [projectCount]="group.projectCount"
+            [otherProjects]="otherProjects()"
+          />
+        }
+        @if (items.isShown('team') && members().length > 0) {
+          <app-team-lead-badge [task]="task()" [members]="members()" />
+        }
+        @if (items.isShown('team') && lead(); as lead) {
+          <app-led-by-label [lead]="lead" [task]="task()" />
+        }
+      </span>
+      @if (details() || items.isShown('review')) {
+        <span class="details-line">
+          @if (details(); as details) {
+            <span class="details">
+              @if (details.branch) {
+                <span class="monospace">{{ details.branch }}</span>
+              }
+              @if (details.branch && details.agent) {
+                ·
+              }
+              {{ details.agent }}
+            </span>
+          }
+          @if (items.isShown('review')) {
+            <app-review-indicator [review]="reviews.reviewOf(task().id)" />
+          }
+        </span>
+      }
+    </span>
+    <app-task-card-badges [task]="task()" />
+  </button>
+}

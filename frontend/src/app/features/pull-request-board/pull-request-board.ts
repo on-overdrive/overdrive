@@ -2,15 +2,15 @@ import { Component, computed, inject, signal } from '@angular/core';
 import type { BoardPullRequest } from '@backend/features/reviews';
 import { PanelsStore } from '@core/workspace/panels-store';
 import { ProjectsStore } from '@core/workspace/projects-store';
-import { EmptyState } from '@shared/empty-state';
+import { EmptyState } from '@shared/empty-state/empty-state';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
-import { IconButton } from '@shared/icon-button';
+import { IconButton } from '@shared/icon-button/icon-button';
 import { forgeLook } from '@shared/review-states';
-import { SegmentedControl, type SegmentOption } from '@shared/segmented-control';
-import { SelectMenu, type SelectMenuOption } from '@shared/select-menu';
+import { SegmentedControl, type SegmentOption } from '@shared/segmented-control/segmented-control';
+import { SelectMenu, type SelectMenuOption } from '@shared/select-menu/select-menu';
 import { timeSince } from '@shared/time-since';
-import { BoardColumnView } from './board-column';
+import { BoardColumnView } from './board-column/board-column';
 import { attentionCount, boardColumns, type BoardSide } from './board-columns';
 import { PullRequestBoardStore } from './pull-request-board-store';
 
@@ -21,8 +21,8 @@ const ALL_PROJECTS = '';
 const ALL_FORGES = '';
 
 /** The open pull requests of the user on GitHub, GitLab and Gitea, sorted in columns by what they need. */
-import { OpenPullRequestDialog } from './open-pull-request-dialog';
-import { ReviewDialog } from './review-dialog';
+import { OpenPullRequestDialog } from './open-pull-request-dialog/open-pull-request-dialog';
+import { ReviewDialog } from './review-dialog/review-dialog';
 
 @Component({
   selector: 'app-pull-request-board',

@@ -1,0 +1,34 @@
+@switch (provider()) {
+  @case ('claude-code') {
+    <svg viewBox="0 0 24 24" [attr.width]="size()" [attr.height]="size()" aria-hidden="true">
+      <path class="claude" [attr.d]="claudePath" />
+    </svg>
+  }
+  @case ('codex') {
+    <svg viewBox="0 0 24 24" [attr.width]="size()" [attr.height]="size()" aria-hidden="true">
+      <path [attr.d]="openaiPath" />
+    </svg>
+  }
+  @case ('opencode') {
+    <svg viewBox="96 96 320 320" [attr.width]="size()" [attr.height]="size()" aria-hidden="true">
+      <path class="faded" [attr.d]="opencodeBasePath" />
+      <path fill-rule="evenodd" [attr.d]="opencodeFramePath" />
+    </svg>
+  }
+  @case ('pi') {
+    <svg viewBox="165 165 470 470" [attr.width]="size()" [attr.height]="size()" aria-hidden="true">
+      @for (block of piBlocks; track block.color) {
+        <path [attr.fill]="block.color" [attr.d]="block.path" />
+      }
+    </svg>
+  }
+  @case ('kimi') {
+    <svg viewBox="0 0 24 24" [attr.width]="size()" [attr.height]="size()" aria-hidden="true">
+      <path [attr.d]="kimiLetterPath" />
+      <path class="kimi-dot" [attr.d]="kimiDotPath" />
+    </svg>
+  }
+  @default {
+    <app-icon name="agent" [size]="size()" />
+  }
+}

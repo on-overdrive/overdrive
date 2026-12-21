@@ -1,0 +1,17 @@
+@for (id of [projectId()]; track id) {
+  <app-assistant-panel
+    kind="worktreeHook"
+    [current]="current()"
+    [interpreter]="interpreter()"
+    [projectId]="id"
+    [failedTerminalId]="failed()?.projectId === id ? failed()!.terminalId : ''"
+    (accepted)="accepted.emit({ projectId: id, script: $event })"
+  >
+    <app-select-menu
+      [label]="'Hook to write' | t"
+      [options]="options()"
+      [value]="projectId()"
+      (valueChange)="projectId.set($event)"
+    />
+  </app-assistant-panel>
+}

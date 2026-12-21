@@ -1,4 +1,4 @@
-import type { IconName } from '@shared/icon';
+import type { IconName } from '@shared/icon/icon';
 
 /** Names a page of the settings. */
 export type SettingsSection =

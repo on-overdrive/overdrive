@@ -2,7 +2,7 @@ import { FitAddon } from '@xterm/addon-fit';
 import { WebLinksAddon } from '@xterm/addon-web-links';
 import { WebglAddon } from '@xterm/addon-webgl';
 import { Terminal, type ITheme } from '@xterm/xterm';
-import { Browser, Clipboard } from '@wailsio/runtime';
+import { Clipboard } from '@wailsio/runtime';
 import { Service as TerminalService } from '@backend/features/terminals';
 import { decodeBase64, encodeBase64 } from '@core/runtime/base64';
 import { inDesktopHost, onMacOS, onWindows } from '@core/runtime/desktop-host';
@@ -11,6 +11,7 @@ import { InputGate } from './input-gate';
 import { OutputSequencer } from './output-sequencer';
 import { readPromptSuggestion } from './prompt-suggestion';
 import type { TerminalOutputRouter } from './terminal-output-router';
+import { openExternalUrl } from '@core/runtime/external-link';
 
 const SCROLLBACK_LINES = 10_000;
 /** OSC 10 and 11, the questions about the foreground and background colors. */
@@ -60,7 +61,7 @@ export class TerminalSession {
       scrollback: SCROLLBACK_LINES,
       theme,
       // Links an agent writes as OSC 8 hyperlinks open in the browser, not in the window.
-      linkHandler: { activate: (_event, url) => void Browser.OpenURL(url) },
+      linkHandler: { activate: (_event, url) => void openExternalUrl(url) },
     });
     this.terminal.attachCustomKeyEventHandler((event) => this.handleClipboardKeys(event));
     // The backend answers the questions about the colors as the output
@@ -103,7 +104,7 @@ export class TerminalSession {
    */
   async attach(element: HTMLElement, shell?: ShellToStart): Promise<void> {
     this.terminal.loadAddon(this.fitAddon);
-    this.terminal.loadAddon(new WebLinksAddon((_event, url) => void Browser.OpenURL(url)));
+    this.terminal.loadAddon(new WebLinksAddon((_event, url) => void openExternalUrl(url)));
     this.terminal.open(element);
     this.loadRenderer();
     this.fit();

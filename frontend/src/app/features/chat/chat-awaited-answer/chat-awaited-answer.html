@@ -1,0 +1,40 @@
+@if (picker(); as shown) {
+  <div class="requests">
+    <app-chat-picker
+      [title]="shown.title"
+      [emptyText]="shown.emptyText"
+      [options]="shown.options"
+      (chosen)="shown.choose($event)"
+      (cancelled)="pickerClosed.emit()"
+    />
+  </div>
+} @else if (terminalMenu(); as menu) {
+  <div class="requests">
+    <app-chat-picker
+      [title]="menu.question || 'The agent is asking you something in its terminal'"
+      emptyText=""
+      cancelLabel="Answer in the terminal"
+      [options]="menu.options ?? []"
+      (chosen)="terminalMenuAnswered.emit($event)"
+      (cancelled)="terminalRequested.emit()"
+    />
+  </div>
+} @else if (requests().length > 0) {
+  <div class="requests">
+    @for (request of requests(); track request.id) {
+      <app-chat-request
+        [request]="request"
+        (answered)="answered.emit({ request, answer: $event })"
+        (released)="released.emit(request)"
+      />
+    }
+  </div>
+} @else if (waitingInTerminal()) {
+  <div class="waiting">
+    <app-icon name="question" [size]="14" />
+    <span>{{ 'The agent is asking you something in its terminal' | t }}</span>
+    <button type="button" class="button small primary" (click)="terminalRequested.emit()">
+      {{ 'Answer in the terminal' | t }}
+    </button>
+  </div>
+}

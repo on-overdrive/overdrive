@@ -1,0 +1,28 @@
+<div class="heading">
+  <p class="muted">
+    {{ 'Folders with a' | t }} <span class="monospace">plugin.json</span>
+    {{
+      'manifest. Plugins add themes, agents, profiles, styles, commands, status bar items and panels, and can run code in a sandbox. They may only do what you allow.'
+        | t
+    }}
+  </p>
+  <app-icon-button icon="refresh" label="Reload the plugins" (pressed)="reload()" />
+</div>
+<app-plugin-install-form (installed)="installed($event)" />
+<div>
+  @for (plugin of plugins(); track plugin.identifier) {
+    <app-plugin-list-item
+      [plugin]="plugin"
+      [busy]="busy() === plugin.identifier"
+      (toggled)="setEnabled(plugin, $event)"
+      (updateRequested)="update(plugin)"
+      (uninstallRequested)="uninstall(plugin)"
+      (permissionsChanged)="setPermissions(plugin, $event)"
+    />
+  } @empty {
+    <p class="muted">{{ 'No plugin installed' | t }}</p>
+  }
+</div>
+<p class="field-hint">
+  {{ 'Plugins folder:' | t }} <span class="monospace">{{ directory() }}</span>
+</p>

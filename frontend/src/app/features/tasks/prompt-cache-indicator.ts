@@ -1,7 +1,7 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { PromptCacheStore } from '@core/workspace/prompt-cache-store';
 import { I18nStore } from '@shared/i18n/i18n-store';
-import { PromptCacheBadge } from '@shared/prompt-cache-badge';
+import { PromptCacheBadge } from '@shared/prompt-cache-badge/prompt-cache-badge';
 
 const MINUTE = 60_000;
 

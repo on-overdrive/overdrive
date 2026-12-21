@@ -1,0 +1,31 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  height: 32px;
+  padding: 0 var(--space-4);
+  border: none;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-text-muted);
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+button:hover {
+  background: var(--color-hover);
+  color: var(--color-text-strong);
+}
+button[aria-current='page'] {
+  background: var(--color-selection);
+  color: var(--color-text-strong);
+  font-weight: 500;
+}
+button[aria-current='page'] app-icon {
+  color: var(--color-accent);
+}

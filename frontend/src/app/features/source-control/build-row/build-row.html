@@ -1,0 +1,17 @@
+<app-icon [name]="look().icon" [size]="16" [style.color]="look().color" />
+<span class="text">
+  <span class="name">{{ build().name || providerName() }}</span>
+  <span class="summary">{{ look().label }} · {{ build().summary }}</span>
+</span>
+@if (build().canRestart) {
+  <app-icon-button
+    icon="play"
+    label="Build again"
+    [size]="14"
+    [disabled]="starting()"
+    (pressed)="restarted.emit()"
+  />
+}
+@if (build().url) {
+  <app-icon-button icon="external" label="Open the build" [size]="14" (pressed)="open()" />
+}

@@ -1,0 +1,12 @@
+:host:has(.message) {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  padding: var(--space-3) var(--space-6);
+  border-bottom: 1px solid var(--color-border);
+  font-size: var(--text-sm);
+}
+.message {
+  flex: 1;
+  overflow-wrap: anywhere;
+}

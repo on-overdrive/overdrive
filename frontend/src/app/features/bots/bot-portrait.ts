@@ -1,7 +1,7 @@
 import { Component, computed, effect, inject, input } from '@angular/core';
 import type { Bot } from '@backend/features/bots';
 import { BotsStore } from '@core/workspace/bots-store';
-import { BotAvatar } from '@shared/bot-avatar';
+import { BotAvatar } from '@shared/bot-avatar/bot-avatar';
 import type { BotMood } from '@shared/bot-avatar-parts';
 
 /**

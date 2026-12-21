@@ -1,0 +1,21 @@
+:host {
+  display: flex;
+  align-self: stretch;
+  --wails-draggable: no-drag;
+}
+button {
+  width: 46px;
+  border: none;
+  background: none;
+  color: var(--color-text-strong);
+  font-family: 'Segoe Fluent Icons', 'Segoe MDL2 Assets';
+  font-size: 10px;
+  cursor: default;
+}
+button:hover {
+  background: var(--color-selection);
+}
+button.close:hover {
+  background: #c42b1c;
+  color: #fff;
+}

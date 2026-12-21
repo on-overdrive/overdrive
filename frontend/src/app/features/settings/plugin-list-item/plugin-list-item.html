@@ -1,0 +1,89 @@
+<div class="row">
+  <div class="text">
+    <span class="name"
+      >{{ plugin().name }} <span class="version">{{ plugin().version }}</span>
+      @if (plugin().verified) {
+        <span
+          class="verified"
+          [attr.title]="'From the official repositories of Overdrive, unchanged' | t"
+          ><app-icon name="verified" [size]="13" />{{ 'Verified' | t }}</span
+        >
+      }
+    </span>
+    @if (plugin().error) {
+      <span class="error">{{ plugin().error }}</span>
+    } @else {
+      <span class="muted">{{ plugin().description }}</span>
+      <span class="contributions">{{ contributions() }}</span>
+    }
+    @if (plugin().source) {
+      <span class="source monospace" [attr.title]="plugin().source">{{ plugin().source }}</span>
+    }
+    @if (permissionCount() > 0) {
+      <button type="button" class="link" (click)="expanded.set(!expanded())">
+        {{
+          (expanded() ? 'Hide the permissions' : 'Permissions ({count})')
+            | t: { count: permissionCount() }
+        }}
+      </button>
+    }
+    @if (settingCount() > 0 && !plugin().error) {
+      <button type="button" class="link" (click)="settingsShown.set(!settingsShown())">
+        {{
+          (settingsShown() ? 'Hide the settings' : 'Settings ({count})')
+            | t: { count: settingCount() }
+        }}
+      </button>
+    }
+  </div>
+  @if (plugin().source) {
+    <app-icon-button
+      icon="pull"
+      label="Update the plugin"
+      [disabled]="busy()"
+      (pressed)="updateRequested.emit()"
+    />
+  }
+  <app-icon-button
+    icon="trash"
+    label="Uninstall the plugin"
+    tone="danger"
+    [disabled]="busy()"
+    (pressed)="uninstallRequested.emit()"
+  />
+  <input
+    type="checkbox"
+    class="switch"
+    [attr.aria-label]="'Enable {name}' | t: { name: plugin().name }"
+    [checked]="plugin().enabled"
+    [disabled]="!!plugin().error || busy()"
+    (change)="toggled.emit($any($event.target).checked)"
+  />
+</div>
+@if (plugin().needsReview && !plugin().error) {
+  <div class="review">
+    <span>{{
+      (plugin().runsCode
+        ? 'This plugin runs code. Review what it may do: nothing runs before you approve.'
+        : 'Review what this plugin may do: nothing applies before you approve'
+      ) | t
+    }}</span>
+    <button type="button" class="button small primary" [disabled]="busy()" (click)="approve()">
+      {{ 'Approve' | t }}
+    </button>
+  </div>
+}
+@if (settingsShown() && settingCount() > 0) {
+  <app-plugin-settings-form
+    [pluginIdentifier]="plugin().identifier"
+    [settings]="plugin().settings ?? []"
+  />
+}
+@if (expanded() && permissionCount() > 0) {
+  <app-plugin-permission-list
+    class="permissions"
+    [permissions]="plugin().permissions ?? []"
+    [disabled]="busy()"
+    (changed)="change($event)"
+  />
+}

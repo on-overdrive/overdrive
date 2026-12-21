@@ -1,0 +1,95 @@
+<header>
+  <button
+    type="button"
+    class="fold"
+    [attr.aria-expanded]="!collapsed()"
+    [attr.aria-label]="(collapsed() ? 'Expand the file' : 'Collapse the file') | t"
+    [title]="(collapsed() ? 'Expand the file' : 'Collapse the file') | t"
+    (click)="toggleCollapsed()"
+  >
+    <app-icon [name]="collapsed() ? 'chevronRight' : 'chevronDown'" [size]="12" />
+  </button>
+  <span class="path monospace" [title]="path()">
+    @if (directory()) {
+      <span class="directory">{{ directory() }}/</span>
+    }
+    {{ name() }}
+  </span>
+  @if (change(); as change) {
+    <span class="additions">+{{ change.additions }}</span>
+    <span class="deletions">−{{ change.deletions }}</span>
+  }
+  <span class="spacer"></span>
+  @if (files.isDirty(path())) {
+    <span class="unsaved">{{ 'Unsaved' | t }}</span>
+    <button type="button" class="button small" (click)="files.discard(path())">
+      {{ 'Discard' | t }}
+    </button>
+    <button
+      type="button"
+      class="button small primary"
+      [disabled]="files.savingPaths().has(path())"
+      (click)="files.save(path())"
+    >
+      {{ 'Save' | t }}
+    </button>
+  } @else if (!continuous() && !collapsed()) {
+    <span class="hint">{{ 'Click a line number to comment' | t }}</span>
+  }
+  <label class="viewed" [class.checked]="viewed()">
+    <input type="checkbox" [checked]="viewed()" (change)="toggleViewed()" />
+    {{ 'Viewed' | t }}
+  </label>
+</header>
+@if (collapsed()) {
+  @if (continuous()) {
+    <!-- The header alone stands for a folded file of the continuous review. -->
+  } @else if (viewed()) {
+    <app-empty-state
+      icon="check"
+      title="Marked as viewed"
+      description="Its changes fold away until they change again"
+    />
+  } @else {
+    <app-empty-state
+      icon="chevronRight"
+      title="Collapsed"
+      description="Expand the file to see its changes"
+    />
+  }
+} @else {
+  @if (file()?.changedOnDisk) {
+    <p class="warning">
+      {{ 'The file changed on disk while you edited it' | t }}
+      <button type="button" class="link" (click)="files.discard(path())">
+        {{ 'Load the version on disk' | t }}
+      </button>
+    </p>
+  }
+  @if (file()?.error; as error) {
+    <p class="warning">{{ error }}</p>
+  } @else if (change()?.binary || file()?.versions?.unreadable) {
+    <app-empty-state icon="file" title="This file cannot be shown as text" />
+  } @else if (near() && file()?.versions; as versions) {
+    <app-merge-editor
+      [path]="path()"
+      [base]="versions.base"
+      [current]="files.currentOf(path())"
+      [annotations]="annotations()"
+      [inlineSlot]="inlineSlot()"
+      [revealed]="revealed()"
+      [fit]="continuous()"
+      [unified]="files.diffStyle() === 'unified'"
+      [searchRequest]="searchRequest()"
+      (currentChange)="files.edit(path(), $event)"
+      (linesChosen)="comment($event)"
+      (saveRequested)="files.save(path())"
+    />
+  } @else {
+    <div class="placeholder" [style.height.px]="continuous() ? estimatedHeight() : null"></div>
+  }
+}
+<!-- Drawn here, then shown by the editor under the lines it is about. -->
+@if (draftHere()) {
+  <app-comment-composer #composer class="inline" />
+}

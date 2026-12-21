@@ -1,0 +1,56 @@
+<app-bot-portrait [bot]="bot()" [mood]="mood()" [size]="30" aria-hidden="true" />
+@if (renaming()) {
+  <input
+    class="rename"
+    autofocus
+    [attr.aria-label]="'Name of the conversation' | t"
+    [value]="conversation().title"
+    (keydown.enter)="$any($event.target).blur()"
+    (keydown.escape)="renaming.set(false)"
+    (blur)="rename($any($event.target).value)"
+  />
+} @else {
+  <button
+    type="button"
+    class="pick"
+    [attr.aria-current]="selected()"
+    (click)="picked.emit()"
+    (dblclick)="renaming.set(true)"
+  >
+    <span class="title" [title]="conversation().title">
+      @if (pinned()) {
+        <app-icon class="pinned" name="pin" [size]="11" />
+      }
+      {{ conversation().title || ('New conversation' | t) }}</span
+    >
+    @if (excerpt()) {
+      <span class="excerpt">{{ excerpt() }}</span>
+    }
+    <span class="details">
+      @if (state(); as label) {
+        <span class="state" [class]="mood()">{{ label | t }}</span> ·
+      }
+      {{ when() }}
+    </span>
+  </button>
+  <span class="actions">
+    <app-icon-button
+      [icon]="pinned() ? 'unpin' : 'pin'"
+      [label]="pinned() ? 'Unpin the conversation' : 'Pin the conversation'"
+      [size]="12"
+      (pressed)="pinToggled.emit()"
+    />
+    <app-icon-button
+      icon="edit"
+      label="Rename the conversation"
+      [size]="12"
+      (pressed)="renaming.set(true)"
+    />
+    <app-icon-button
+      icon="trash"
+      label="Delete the conversation"
+      [size]="12"
+      (pressed)="removed.emit()"
+    />
+  </span>
+}

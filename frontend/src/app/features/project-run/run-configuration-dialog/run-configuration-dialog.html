@@ -1,0 +1,63 @@
+@if (task(); as task) {
+  <app-dialog-frame
+    [title]="'Run {project}' | t: { project: projectName() }"
+    [width]="640"
+    (closed)="close()"
+  >
+    <p class="field-hint">
+      {{ 'The command runs in a Run tab of the workspace, in its folder, until you stop it' | t }}
+    </p>
+    <div class="toolbar">
+      <span class="field-label">{{ 'Run command' | t }}</span>
+      @if (suggestion(); as suggestion) {
+        @if (suggestion.command && suggestion.command !== command()) {
+          <button type="button" class="link" (click)="command.set(suggestion.command)">
+            {{
+              'Use {command} ({framework})'
+                | t: { command: suggestion.command, framework: suggestion.framework }
+            }}
+          </button>
+        }
+      }
+      <span class="spacer"></span>
+      <button
+        type="button"
+        class="chip"
+        [title]="'Interpreter of the command' | t"
+        (click)="chooseInterpreter($event)"
+      >
+        <app-icon name="terminal" [size]="14" />
+        {{ interpreterName() | t }}
+        <app-icon name="chevronDown" [size]="10" />
+      </button>
+    </div>
+    <app-code-editor
+      [label]="'Run command' | t"
+      [language]="language()"
+      [value]="command()"
+      (valueChange)="command.set($event)"
+    />
+    <app-assistant-panel
+      kind="runCommand"
+      [current]="command()"
+      [interpreter]="interpreterName() === defaultShell ? '' : interpreterName()"
+      [projectId]="task.projectId"
+      [failedTerminalId]="loaded() ? runs.repairing() : ''"
+      (accepted)="command.set($event)"
+    />
+    <ng-container dialog-footer>
+      <button type="button" class="button" (click)="close()">{{ 'Cancel' | t }}</button>
+      <button type="button" class="button" [disabled]="saving()" (click)="save(task, false)">
+        {{ 'Save' | t }}
+      </button>
+      <button
+        type="button"
+        class="button primary"
+        [disabled]="saving() || !command().trim()"
+        (click)="save(task, true)"
+      >
+        <app-icon name="play" [size]="12" /> {{ 'Save and run' | t }}
+      </button>
+    </ng-container>
+  </app-dialog-frame>
+}

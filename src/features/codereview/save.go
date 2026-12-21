@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/overdrive-app/overdrive/src/shared/failures"
+	"github.com/overdrive-app/overdrive/src/shared/workspacepath"
 )
 
 const (
@@ -17,24 +18,34 @@ const (
 )
 
 // SaveFile writes the text of a file of the worktree, as the user edited it
-// in the review. A file written with Windows line endings keeps them.
-func SaveFile(worktreePath string, path string, content string) error {
-	if !filepath.IsLocal(filepath.FromSlash(path)) {
-		return failures.New(failures.KindInvalidInput, path+" is not a file of the worktree")
+// in the review, when the file still holds the text the review loaded: an
+// agent may have changed it since. A file written with Windows line endings
+// keeps them.
+func SaveFile(worktreePath string, path string, content string, loaded string) error {
+	location, err := workspacepath.Resolve(worktreePath, path)
+	if err != nil {
+		return err
 	}
-	location := filepath.Join(worktreePath, filepath.FromSlash(path))
+	changed := failures.New(failures.KindConflict, path+" changed on disk since the review loaded it")
 	permissions := fs.FileMode(newFilePermissions)
 	existing, err := os.ReadFile(location)
 	switch {
 	case err == nil:
+		if unixLineEndings(string(existing)) != unixLineEndings(loaded) {
+			return changed
+		}
 		information, statError := os.Stat(location)
 		if statError == nil {
 			permissions = information.Mode().Perm()
 		}
 		if strings.Contains(string(existing), "\r\n") {
-			content = strings.ReplaceAll(strings.ReplaceAll(content, "\r\n", "\n"), "\n", "\r\n")
+			content = strings.ReplaceAll(unixLineEndings(content), "\n", "\r\n")
 		}
-	case !errors.Is(err, fs.ErrNotExist):
+	case errors.Is(err, fs.ErrNotExist):
+		if loaded != "" {
+			return changed
+		}
+	default:
 		return failures.Wrap(failures.KindNotFound, "could not read "+path, err)
 	}
 	if err := os.MkdirAll(filepath.Dir(location), newFolderPermissions); err != nil {
@@ -44,4 +55,8 @@ func SaveFile(worktreePath string, path string, content string) error {
 		return fmt.Errorf("saving %s: %w", path, err)
 	}
 	return nil
+}
+
+func unixLineEndings(text string) string {
+	return strings.ReplaceAll(text, "\r\n", "\n")
 }

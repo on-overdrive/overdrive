@@ -1,0 +1,234 @@
+:host {
+  display: inline-flex;
+  flex: none;
+}
+svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+/* The small highlight of an accessory. */
+.shine {
+  fill: none;
+  stroke: #ffffff;
+  stroke-opacity: 0.6;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+}
+.badge {
+  fill: var(--color-text-muted);
+  font-family: inherit;
+}
+/* A soft shadow on the ground, which stays put when the bot hops. */
+.ground {
+  fill: #000000;
+  opacity: 0.16;
+}
+/* The bot blinks now and then, each at its own time. */
+.idle .blink,
+.waiting .blink,
+.working .blink {
+  transform-origin: 32px 35px;
+  animation: blink-eyes 5.5s ease-in-out infinite;
+}
+.motion-look .eyes {
+  animation: scan 2.4s ease-in-out infinite;
+}
+.motion-type .eyes {
+  animation: read 1.6s ease-in-out infinite;
+}
+.motion-think .eyes {
+  transform: translate(1.5px, -2px);
+}
+.motion-hop .figure {
+  transform-origin: 32px 60px;
+  animation: hop 0.9s ease-in-out infinite;
+}
+.motion-dance .figure {
+  transform-origin: 32px 60px;
+  animation: dance 1.2s ease-in-out infinite;
+}
+.working:not(.motion-none) .tip {
+  animation: blink 1s steps(2) infinite;
+}
+.sleeping .body {
+  animation: breathe 3.2s ease-in-out infinite;
+  transform-origin: 32px 60px;
+}
+.sleeping .badge {
+  animation: float 2.4s ease-in-out infinite;
+}
+/* A gesture of its own, once, as the pointer reaches it: a bot at rest
+   stays still, as it is always on screen. */
+:host(:hover) .idle .figure {
+  transform-origin: 32px 60px;
+  animation-duration: 0.9s;
+  animation-timing-function: ease-in-out;
+}
+:host(:hover) .temperament-cheerful .figure {
+  animation-name: bounce;
+}
+:host(:hover) .temperament-curious .figure {
+  animation-name: peek;
+}
+:host(:hover) .temperament-grumpy .figure {
+  animation-name: stomp;
+}
+:host(:hover) .temperament-smug .figure {
+  animation-name: nod;
+}
+:host(:hover) .temperament-shy .figure {
+  animation-name: hide;
+}
+:host(:hover) .temperament-dreamy .figure {
+  animation-name: sway;
+}
+:host(:hover) .temperament-zany .figure {
+  animation-name: wobble;
+}
+/* The deadpan one only blinks. */
+:host(:hover) .idle.temperament-deadpan .eyes {
+  transform-origin: 32px 35px;
+  animation: slow-blink 0.9s ease-in-out;
+}
+@keyframes bounce {
+  25%,
+  75% {
+    transform: translateY(-6px);
+  }
+  50% {
+    transform: scale(1.06, 0.9);
+  }
+}
+@keyframes peek {
+  40%,
+  70% {
+    transform: translate(3px, -2px) rotate(8deg);
+  }
+}
+@keyframes stomp {
+  20%,
+  60% {
+    transform: translateY(-3px) rotate(-3deg);
+  }
+  40%,
+  80% {
+    transform: scale(1.06, 0.92);
+  }
+}
+@keyframes nod {
+  50% {
+    transform: rotate(-9deg) translateY(-1px);
+  }
+}
+@keyframes hide {
+  40%,
+  70% {
+    transform: scale(0.92, 0.78);
+  }
+}
+@keyframes sway {
+  30% {
+    transform: rotate(5deg);
+  }
+  70% {
+    transform: rotate(-5deg);
+  }
+}
+@keyframes wobble {
+  20% {
+    transform: rotate(-16deg) scale(1.05);
+  }
+  50% {
+    transform: rotate(16deg) translateY(-4px);
+  }
+  80% {
+    transform: rotate(-8deg);
+  }
+}
+@keyframes slow-blink {
+  40%,
+  60% {
+    transform: scaleY(0.08);
+  }
+}
+@keyframes scan {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  30% {
+    transform: translateX(-2px);
+  }
+  70% {
+    transform: translateX(2px);
+  }
+}
+@keyframes read {
+  0%,
+  100% {
+    transform: translate(-2px, 2px);
+  }
+  50% {
+    transform: translate(2px, 2px);
+  }
+}
+@keyframes hop {
+  0%,
+  100% {
+    transform: scale(1.05, 0.92);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+@keyframes dance {
+  0%,
+  100% {
+    transform: rotate(-8deg);
+  }
+  25%,
+  75% {
+    transform: translateY(-2px);
+  }
+  50% {
+    transform: rotate(8deg);
+  }
+}
+@keyframes blink-eyes {
+  0%,
+  94%,
+  100% {
+    transform: scaleY(1);
+  }
+  97% {
+    transform: scaleY(0.1);
+  }
+}
+@keyframes blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+@keyframes breathe {
+  50% {
+    transform: scaleY(0.97);
+  }
+}
+@keyframes float {
+  50% {
+    transform: translateY(-2px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .working .figure,
+  .working .eyes,
+  .blink,
+  .working:not(.motion-none) .tip,
+  .sleeping .body,
+  .sleeping .badge,
+  :host(:hover) .idle .figure,
+  :host(:hover) .idle .eyes {
+    animation: none !important;
+  }
+}

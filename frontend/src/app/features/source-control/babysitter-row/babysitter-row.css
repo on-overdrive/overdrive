@@ -1,0 +1,74 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 32px;
+}
+.row > app-icon {
+  color: var(--color-text-subtle);
+}
+.row > app-icon.on {
+  color: var(--color-accent);
+}
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  cursor: pointer;
+}
+.name,
+.summary {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.name {
+  color: var(--color-text-strong);
+}
+.summary {
+  color: var(--color-text-subtle);
+  font-size: var(--text-xs);
+}
+.spinning {
+  animation: spin 1s linear infinite;
+}
+.history {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0 0 0 calc(16px + var(--space-4));
+  list-style: none;
+  font-size: var(--text-xs);
+}
+.history li {
+  display: flex;
+  gap: var(--space-3);
+  color: var(--color-text-muted);
+}
+.history li[data-kind='action'] {
+  color: var(--color-text-strong);
+}
+.history li[data-kind='problem'] {
+  color: var(--color-warning);
+}
+.message {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.when {
+  flex: none;
+  color: var(--color-text-subtle);
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

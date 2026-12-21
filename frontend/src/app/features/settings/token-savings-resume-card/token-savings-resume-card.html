@@ -1,0 +1,58 @@
+<h3 class="card-title">{{ 'Resuming a conversation' | t }}</h3>
+<div class="card">
+  <div class="row">
+    <span class="row-text">
+      <span class="row-label">{{ 'Conversation with an expired cache' | t }}</span>
+      <span class="row-hint">{{
+        'Agents cache a conversation for a few minutes, up to an hour. Once the cache expires, resuming reads the whole conversation again at the full price.'
+          | t
+      }}</span>
+    </span>
+    <app-segmented-control
+      [options]="policies"
+      [value]="savings().expiredCache"
+      (valueChange)="store.change({ expiredCache: $event })"
+    />
+  </div>
+  <div class="row">
+    <span class="row-text">
+      <span class="row-label">{{ 'Large conversation' | t }}</span>
+      <span class="row-hint">{{
+        'Every message of a large conversation reads its whole context again' | t
+      }}</span>
+    </span>
+    <app-segmented-control
+      [options]="policies"
+      [value]="savings().largeConversation"
+      (valueChange)="store.change({ largeConversation: $event })"
+    />
+  </div>
+  @if (savings().largeConversation !== allow) {
+    <div class="row">
+      <span class="row-text">
+        <span class="row-label">{{ 'Large from' | t }}</span>
+        <span class="row-hint">{{ 'Tokens in the context of the conversation' | t }}</span>
+      </span>
+      <app-segmented-control
+        [options]="sizes"
+        [value]="'' + savings().largeConversationTokens"
+        (valueChange)="store.change({ largeConversationTokens: +$event })"
+      />
+    </div>
+  }
+  <label class="row">
+    <span class="row-text">
+      <span class="row-label">{{ 'Summary in the new session' | t }}</span>
+      <span class="row-hint">{{
+        'A new session started instead of a resume reads the end of the previous conversation, taken from its transcript without asking any model'
+          | t
+      }}</span>
+    </span>
+    <input
+      type="checkbox"
+      class="switch"
+      [checked]="savings().summarizeNewSession"
+      (change)="store.change({ summarizeNewSession: $any($event.target).checked })"
+    />
+  </label>
+</div>

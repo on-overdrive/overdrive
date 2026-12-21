@@ -1,0 +1,25 @@
+<fieldset>
+  <legend class="field-label">{{ 'Agent' | t }}</legend>
+  <div class="options">
+    @for (provider of providers(); track provider.identifier) {
+      <label
+        [class.selected]="provider.identifier === value()"
+        [class.missing]="!provider.installed"
+      >
+        <input
+          type="radio"
+          name="agent"
+          [value]="provider.identifier"
+          [checked]="provider.identifier === value()"
+          [disabled]="!provider.installed"
+          (change)="value.set(provider.identifier)"
+        />
+        <span class="name">
+          <app-agent-icon [provider]="provider.identifier" [size]="14" />
+          {{ provider.displayName }}
+        </span>
+        <span class="detail">{{ provider.installed ? provider.executable : 'not installed' }}</span>
+      </label>
+    }
+  </div>
+</fieldset>

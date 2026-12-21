@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it, vi } from 'vitest';
-import { MarkdownText } from './markdown-text';
+import { MarkdownText } from './markdown-text/markdown-text';
 import { shellModeMessage, ShellCommandRunner } from './shell-command-runner';
 
 describe('shellModeMessage', () => {

@@ -1,0 +1,18 @@
+<div class="card">
+  <p class="title">{{ title() | t }}</p>
+  <div class="options">
+    @for (option of options(); track $index) {
+      <button type="button" class="option" (click)="chosen.emit($index)">
+        <span class="label">{{ option.label }}</span>
+        @if (option.detail) {
+          <span class="detail">{{ option.detail }}</span>
+        }
+      </button>
+    } @empty {
+      <p class="empty">{{ emptyText() | t }}</p>
+    }
+  </div>
+  <button type="button" class="button small cancel" (click)="cancelled.emit()">
+    {{ cancelLabel() | t }}
+  </button>
+</div>

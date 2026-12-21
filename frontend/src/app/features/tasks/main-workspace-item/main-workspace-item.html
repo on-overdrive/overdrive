@@ -1,0 +1,31 @@
+<button type="button" [class.selected]="selected()" (click)="chosen.emit()">
+  <app-icon [name]="project().gitRepository ? 'branch' : 'folder'" [size]="14" class="icon" />
+  <span class="text">
+    <span class="title-line">
+      <span class="title monospace">{{
+        project().gitRepository ? task().branch || project().baseBranch : 'Folder'
+      }}</span>
+      @if (items.isShown('linkedProjects') && group(); as group) {
+        <app-branch-group-badge
+          [color]="groups.colorOf(group.branch)"
+          [projectCount]="group.projectCount"
+          [otherProjects]="otherProjects()"
+        />
+      }
+      @if (items.isShown('team') && members().length > 0) {
+        <app-team-lead-badge [task]="task()" [members]="members()" />
+      }
+    </span>
+    @if (detail() || items.isShown('review')) {
+      <span class="details-line">
+        @if (detail()) {
+          <span class="details">{{ detail() }}</span>
+        }
+        @if (items.isShown('review')) {
+          <app-review-indicator [review]="reviews.reviewOf(task().id)" />
+        }
+      </span>
+    }
+  </span>
+  <app-task-card-badges [task]="task()" [withStatus]="showsStatus()" />
+</button>

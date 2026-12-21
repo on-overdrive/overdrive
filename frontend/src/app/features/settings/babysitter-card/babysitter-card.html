@@ -1,0 +1,17 @@
+<div class="card">
+  <div class="row">
+    <span class="row-text">
+      <span class="row-label">{{ 'Babysat pull requests' | t }}</span>
+      <span class="row-hint">{{
+        'Turned on from the review card of a task: Overdrive rebases the branch and has its agent fix conflicts, failing checks and review feedback'
+          | t
+      }}</span>
+    </span>
+    <app-select-menu
+      [label]="'Check the babysat pull requests' | t"
+      [options]="intervalOptions()"
+      [value]="babysitter.settings().intervalMinutes"
+      (valueChange)="save($event)"
+    />
+  </div>
+</div>

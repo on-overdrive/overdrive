@@ -1,0 +1,36 @@
+<button type="button" class="title" [attr.aria-expanded]="expanded()" (click)="toggled.emit()">
+  <app-icon [name]="expanded() ? 'chevronDown' : 'chevronRight'" [size]="12" />
+  <app-project-avatar
+    class="avatar"
+    [name]="project().name"
+    [color]="project().avatarColor"
+    [letter]="project().avatarLetter"
+    [size]="20"
+    [title]="'Customize the icon' | t"
+    (click)="$event.stopPropagation(); avatarRequested.emit()"
+  />
+  <span class="name">{{ project().name }}</span>
+  @if (!project().gitRepository) {
+    <span class="badge" [title]="'Not a git repository: no worktrees' | t">{{ 'no git' | t }}</span>
+  }
+  @if (shells().length > 0) {
+    <app-background-shells-badge [shells]="shells()" />
+  }
+</button>
+@if (project().pinned) {
+  <app-icon-button
+    class="pinned"
+    icon="pin"
+    label="Pinned: click to unpin"
+    [size]="14"
+    (pressed)="unpinned.emit()"
+  />
+}
+<app-icon-button
+  class="new-task"
+  [attr.data-tour]="project().gitRepository ? 'new-worktree' : null"
+  icon="plus"
+  label="New task"
+  [size]="14"
+  (pressed)="newTaskRequested.emit()"
+/>

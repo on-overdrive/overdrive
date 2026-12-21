@@ -1,0 +1,56 @@
+<button
+  type="button"
+  class="button ghost small trigger"
+  [attr.aria-expanded]="open()"
+  (click)="toggle($event)"
+>
+  <app-icon name="search" [size]="12" />
+  {{ 'Pick a {tracker} issue' | t: { tracker: trackerName() } }}
+</button>
+@if (open()) {
+  <div class="backdrop" (click)="close()"></div>
+  <div
+    class="popover"
+    role="dialog"
+    [attr.aria-label]="'Pick a {tracker} issue' | t: { tracker: trackerName() }"
+    [style.left.px]="position().left"
+    [style.top.px]="position().top"
+    [style.width.px]="popoverWidth"
+  >
+    <input
+      class="text-input"
+      autofocus
+      role="combobox"
+      aria-expanded="true"
+      [placeholder]="'Search by key or words — empty lists your open issues' | t"
+      [value]="query()"
+      (input)="search($any($event.target).value)"
+      (keydown)="navigate($event)"
+    />
+    <ul role="listbox">
+      @for (issue of results(); track issue.key; let index = $index) {
+        <li
+          role="option"
+          [attr.aria-selected]="index === highlighted()"
+          (mousedown)="$event.preventDefault(); pick(issue)"
+          (mouseenter)="highlighted.set(index)"
+        >
+          <span class="key">{{ issue.key }}</span>
+          <span class="summary">{{ issue.summary }}</span>
+          <span class="status" [attr.data-category]="issue.statusCategory">{{ issue.status }}</span>
+        </li>
+      } @empty {
+        <li class="note">
+          {{
+            failure() ||
+              (searching()
+                ? 'Searching…'
+                : query()
+                  ? 'No issue matches'
+                  : 'No open issue assigned to you')
+          }}
+        </li>
+      }
+    </ul>
+  </div>
+}

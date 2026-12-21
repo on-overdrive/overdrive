@@ -1,5 +1,5 @@
 import type { PullRequest } from '@backend/features/reviews';
-import type { IconName } from './icon';
+import type { IconName } from './icon/icon';
 
 /** How a state looks: an icon, a colour and a word. */
 export interface StateLook {

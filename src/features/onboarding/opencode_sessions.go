@@ -22,7 +22,7 @@ func OpenCodeSessions(databasePath string) Source {
 		if err != nil {
 			return nil, fmt.Errorf("opening the OpenCode database: %w", err)
 		}
-		defer connection.Close()
+		defer func() { _ = connection.Close() }()
 		rows, err := connection.Query(`SELECT id, directory, time_created, time_updated FROM session
 			WHERE parent_id IS NULL AND time_archived IS NULL`)
 		if err != nil {

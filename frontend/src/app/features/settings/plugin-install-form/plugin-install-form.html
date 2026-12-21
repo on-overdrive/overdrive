@@ -1,0 +1,32 @@
+<form (submit)="$event.preventDefault(); install()">
+  <label class="field address">
+    <span class="field-label">{{ 'Install from a git repository' | t }}</span>
+    <input
+      class="text-input monospace"
+      placeholder="https://github.com/owner/plugin.git"
+      spellcheck="false"
+      [value]="url()"
+      [disabled]="installing()"
+      (input)="url.set($any($event.target).value)"
+    />
+  </label>
+  <label class="field reference">
+    <span class="field-label">{{ 'Branch or tag' | t }}</span>
+    <input
+      class="text-input monospace"
+      [placeholder]="'default' | t"
+      spellcheck="false"
+      [value]="reference()"
+      [disabled]="installing()"
+      (input)="reference.set($any($event.target).value)"
+    />
+  </label>
+  <button type="submit" class="button primary" [disabled]="!canInstall()">
+    {{ (installing() ? 'Installing…' : 'Install') | t }}
+  </button>
+</form>
+<p class="field-hint">
+  {{
+    'The repository holds a plugin.json at its root. git uses your credentials and SSH keys.' | t
+  }}
+</p>

@@ -1,0 +1,79 @@
+[role='radiogroup'] {
+  position: relative;
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-background);
+}
+.thumb {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-raised);
+  pointer-events: none;
+}
+/* Only once in place: the first position appears without sliding in. */
+.thumb.moving {
+  transition:
+    transform var(--duration-slow, 320ms) var(--ease-spring, ease-out),
+    width var(--duration-slow, 320ms) var(--ease-spring, ease-out);
+}
+button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: 24px;
+  padding: 0 var(--space-4);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--duration-medium, 200ms);
+}
+.dot {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--color-background);
+  border-radius: 50%;
+  background: var(--color-status-completed);
+}
+.dot[data-status='waitingForInput'] {
+  background: var(--color-status-waiting);
+}
+.dot[data-status='failed'] {
+  background: var(--color-status-failed);
+}
+button:hover {
+  color: var(--color-text);
+}
+button[aria-checked='true'] {
+  background: var(--color-surface);
+  box-shadow: var(--shadow-raised);
+  color: var(--color-text-strong);
+}
+/* The thumb draws the chosen option once it is measured. */
+.sliding button[aria-checked='true'] {
+  background: none;
+  box-shadow: none;
+}
+/* In a compact control, the label of the chosen option unfolds. */
+.label.unfolding {
+  animation: unfold var(--duration-slow, 320ms) var(--ease-out-soft, ease-out);
+}
+@keyframes unfold {
+  from {
+    opacity: 0;
+    transform: translateX(-4px);
+  }
+}

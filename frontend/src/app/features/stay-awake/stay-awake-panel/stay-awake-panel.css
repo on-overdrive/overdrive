@@ -1,0 +1,38 @@
+.panel {
+  width: 340px;
+}
+.summary {
+  margin: 0;
+  padding: 0 var(--space-5) var(--space-4);
+  color: var(--color-text-muted);
+}
+.summary.countdown {
+  color: var(--color-status-waiting);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  padding: var(--space-4) var(--space-5);
+  cursor: pointer;
+}
+.row .details {
+  white-space: normal;
+}
+.actions {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-3) var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+.actions button {
+  width: auto;
+  padding: var(--space-3) var(--space-4);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+.actions button:hover {
+  color: var(--color-text-strong);
+}

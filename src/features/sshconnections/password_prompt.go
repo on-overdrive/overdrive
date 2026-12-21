@@ -101,12 +101,12 @@ func answerOnTerminal(prompt string, output io.Writer) int {
 	if err != nil {
 		return 1
 	}
-	defer input.Close()
+	defer func() { _ = input.Close() }()
 	screen, err := os.OpenFile(outputPath, os.O_RDWR, 0)
 	if err != nil {
 		return 1
 	}
-	defer screen.Close()
+	defer func() { _ = screen.Close() }()
 	fmt.Fprint(screen, prompt)
 	answer, err := bufio.NewReader(input).ReadString('\n')
 	if err != nil {

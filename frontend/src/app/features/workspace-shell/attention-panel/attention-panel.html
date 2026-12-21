@@ -1,0 +1,46 @@
+<div class="backdrop" (click)="closed.emit()"></div>
+<section class="panel" role="dialog" [attr.aria-label]="'Tasks that need you' | t">
+  <header>{{ 'Tasks that need you' | t }}</header>
+  <ul>
+    @for (task of tasks.needingAttention(); track task.id) {
+      @if (bots.botOfTask(task.id); as bot) {
+        <li>
+          <button type="button" (click)="openBot(bot.id)">
+            <app-bot-portrait [bot]="bot" [mood]="bots.moodOf(bot)" [size]="22" />
+            <span class="text">
+              <span class="title">{{ bot.name }}</span>
+              <span class="details"
+                >{{ 'Bot' | t }} · {{ agents.displayName(bot.providerIdentifier) }}</span
+              >
+            </span>
+            <span class="status" [attr.data-status]="task.status">
+              <app-status-dot [status]="task.status" />
+              {{ label(task) | t }}
+            </span>
+          </button>
+        </li>
+      } @else if (projects.find(task.projectId); as project) {
+        <li>
+          <button type="button" (click)="jump(task)">
+            <app-project-avatar
+              [name]="project.name"
+              [color]="project.avatarColor"
+              [letter]="project.avatarLetter"
+              [size]="22"
+            />
+            <span class="text">
+              <span class="title">{{ task.title }}</span>
+              <span class="details"
+                >{{ project.name }} · {{ agents.displayName(task.providerIdentifier) }}</span
+              >
+            </span>
+            <span class="status" [attr.data-status]="task.status">
+              <app-status-dot [status]="task.status" />
+              {{ label(task) | t }}
+            </span>
+          </button>
+        </li>
+      }
+    }
+  </ul>
+</section>

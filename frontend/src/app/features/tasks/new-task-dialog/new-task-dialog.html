@@ -1,0 +1,43 @@
+@if (project(); as project) {
+  <app-dialog-frame
+    [title]="'New task in {project}' | t: { project: project.name }"
+    [width]="600"
+    (closed)="close()"
+  >
+    <form id="new-task" (submit)="$event.preventDefault(); submit()">
+      <div class="field">
+        <input
+          class="text-input title"
+          autofocus
+          [attr.aria-label]="'What should the agent do?' | t"
+          [placeholder]="'What should the agent do?' | t"
+          [value]="title()"
+          (input)="changeTitle($any($event.target))"
+        />
+      </div>
+
+      <app-issue-field
+        [(key)]="issueKey"
+        [(link)]="issueLink"
+        [(issue)]="trackerIssue"
+        (summaryFound)="offerTitle($event)"
+      />
+
+      <app-new-task-branch-field [project]="project" [taskTitle]="taskTitle()" />
+
+      <app-new-task-notes [(notes)]="notes" />
+    </form>
+
+    <ng-container dialog-footer>
+      <app-new-task-choices
+        [(providerIdentifier)]="providerIdentifier"
+        [(profileIdentifier)]="profileIdentifier"
+      />
+      <button type="button" class="button" (click)="close()">{{ 'Cancel' | t }}</button>
+      <button type="submit" form="new-task" class="button primary" [disabled]="!canSubmit()">
+        {{ (submitting() ? 'Creating…' : 'Create task') | t }}
+        <app-keyboard-hint shortcut="Mod+Enter" />
+      </button>
+    </ng-container>
+  </app-dialog-frame>
+}

@@ -1,0 +1,43 @@
+<div class="row">
+  <app-icon name="agent" [size]="16" [class.on]="status()" />
+  <label class="text" [for]="switchId()">
+    <span class="name">{{ 'Babysit' | t }}</span>
+    <span class="summary">{{ summary() }}</span>
+  </label>
+  @if (status(); as status) {
+    <app-icon-button
+      icon="refresh"
+      label="Check now"
+      [size]="14"
+      [class.spinning]="status.checking"
+      [disabled]="status.checking"
+      (pressed)="checkNow()"
+    />
+    <app-icon-button
+      [icon]="showHistory() ? 'chevronDown' : 'chevronRight'"
+      label="What the babysitter did"
+      [size]="14"
+      (pressed)="showHistory.set(!showHistory())"
+    />
+  }
+  <input
+    type="checkbox"
+    class="switch"
+    [id]="switchId()"
+    [checked]="status() !== undefined"
+    [disabled]="saving()"
+    (change)="toggle($any($event.target).checked)"
+  />
+</div>
+@if (showHistory() && status()) {
+  <ol class="history">
+    @for (entry of entries(); track $index) {
+      <li [attr.data-kind]="entry.kind">
+        <span class="message">{{ entry.message }}</span>
+        <span class="when">{{ entry.when }}</span>
+      </li>
+    } @empty {
+      <li class="when">{{ 'Nothing yet' | t }}</li>
+    }
+  </ol>
+}

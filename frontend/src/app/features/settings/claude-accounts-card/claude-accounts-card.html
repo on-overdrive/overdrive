@@ -1,0 +1,107 @@
+<section>
+  <h3 class="card-title">{{ 'Claude accounts' | t }}</h3>
+  <div class="card">
+    @for (account of store.accounts(); track account.identifier) {
+      <div class="row">
+        <span class="row-text">
+          <input
+            class="input name"
+            [attr.aria-label]="'Name of the account' | t"
+            [value]="account.name"
+            (change)="rename(account, $any($event.target))"
+          />
+          <span class="status-line">
+            <span class="row-hint" [title]="account.directory">{{
+              statusOf(account) | t: { email: store.statuses()[account.identifier]?.email ?? '' }
+            }}</span>
+            @if (store.configured()) {
+              @if (account.default) {
+                <span class="badge" [title]="'The account of the projects which chose none' | t">{{
+                  'Default' | t
+                }}</span>
+              } @else {
+                <button
+                  type="button"
+                  class="make-default"
+                  [title]="'The account of the projects which chose none' | t"
+                  (click)="makeDefault(account)"
+                >
+                  {{ 'Make default' | t }}
+                </button>
+              }
+            }
+          </span>
+        </span>
+        <div class="actions">
+          @if (browserOptions().length > 1) {
+            <app-select-menu
+              [label]="'Browser of the sign-in of {name}' | t: { name: account.name }"
+              [attr.title]="
+                'The browser the sign-in opens in, such as the one signed in to this Claude account'
+                  | t
+              "
+              [options]="browserOptions()"
+              [value]="account.browser"
+              (valueChange)="chooseBrowser(account, $event)"
+            />
+          }
+          <button
+            type="button"
+            class="button small sign-in"
+            [disabled]="signingIn() === account.identifier"
+            (click)="signIn(account)"
+          >
+            {{ (store.statuses()[account.identifier]?.signedIn ? 'Sign in again' : 'Sign in') | t }}
+          </button>
+          @if (store.configured()) {
+            <app-icon-button
+              icon="trash"
+              label="Remove"
+              tone="danger"
+              [size]="14"
+              (pressed)="remove(account)"
+            />
+          }
+        </div>
+      </div>
+    }
+    <form class="row" (submit)="add($event)">
+      <input
+        class="input"
+        [placeholder]="'A name, such as Work' | t"
+        [attr.aria-label]="'Name of the new account' | t"
+        [value]="newName()"
+        (input)="newName.set($any($event.target).value)"
+      />
+      <button type="submit" class="button small primary" [disabled]="!newName().trim()">
+        {{ 'Add an account' | t }}
+      </button>
+    </form>
+    <div class="row">
+      <span class="row-hint">{{
+        'Each account keeps its own sign-in, settings and conversations, in a folder of its own. A conversation always goes on with the account it began with; the Transfer button hands one over to another account.'
+          | t
+      }}</span>
+    </div>
+  </div>
+</section>
+@if (store.configured() && projects.projects().length > 0) {
+  <section>
+    <h3 class="card-title">{{ 'Account of each project' | t }}</h3>
+    <div class="card">
+      @for (project of projects.projects(); track project.id) {
+        <div class="row">
+          <span class="row-text">
+            <span class="row-label">{{ project.name }}</span>
+          </span>
+          <app-select-menu
+            [label]="'Claude account of {project}' | t: { project: project.name }"
+            [options]="options()"
+            [value]="chosenAccount(project.claudeAccount)"
+            (valueChange)="choose(project.id, $event)"
+          />
+        </div>
+      }
+    </div>
+  </section>
+}

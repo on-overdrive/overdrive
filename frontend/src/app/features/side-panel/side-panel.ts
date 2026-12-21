@@ -3,14 +3,14 @@ import { PanelsStore, type SidePanelTab } from '@core/workspace/panels-store';
 import { ProjectsStore } from '@core/workspace/projects-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { WorktreeChangesStore } from '@core/workspace/worktree-changes-store';
-import { DiffPanel } from '@features/diff-viewer/diff-panel';
-import { ProjectSearchPanel } from '@features/project-search/project-search-panel';
-import { SessionHistory } from '@features/sessions/session-history';
-import { HistoryPanel } from '@features/source-control/history-panel';
-import { SourceControlPanel } from '@features/source-control/source-control-panel';
+import { DiffPanel } from '@features/diff-viewer/diff-panel/diff-panel';
+import { ProjectSearchPanel } from '@features/project-search/project-search-panel/project-search-panel';
+import { SessionHistory } from '@features/sessions/session-history/session-history';
+import { HistoryPanel } from '@features/source-control/history-panel/history-panel';
+import { SourceControlPanel } from '@features/source-control/source-control-panel/source-control-panel';
 import { ContextMenuStore, type MenuItem } from '@core/dialogs/context-menu-store';
-import { IconButton } from '@shared/icon-button';
-import { TabStrip, type TabDefinition } from '@shared/tab-strip';
+import { IconButton } from '@shared/icon-button/icon-button';
+import { TabStrip, type TabDefinition } from '@shared/tab-strip/tab-strip';
 import { PluginInterfaceStore } from '@core/plugins/plugin-interface-store';
 import { PluginFrame } from '@features/plugins/plugin-frame';
 import { arrangeTabs } from './side-panel-tabs';
@@ -35,66 +35,8 @@ const ALL_TABS = ['changes', 'commit', 'graph', 'sessions', 'search'];
     ProjectSearchPanel,
     PluginFrame,
   ],
-  template: `
-    <app-tab-strip
-      [tabs]="tabs()"
-      [selected]="panels.sidePanelTab()"
-      [reorderable]="true"
-      (selectedChange)="select($event)"
-      (reordered)="arrangement.reorder($event, allTabs())"
-      (menuRequested)="openMenu($event.event, $event.identifier, false)"
-    >
-      <app-icon-button
-        icon="more"
-        label="Arrange the tabs"
-        (pressed)="openMenu($event, '', true)"
-      />
-    </app-tab-strip>
-    <div class="content">
-      @switch (panels.sidePanelTab()) {
-        @case ('changes') {
-          <app-diff-panel />
-        }
-        @case ('commit') {
-          <app-source-control-panel />
-        }
-        @case ('graph') {
-          <app-history-panel />
-        }
-        @case ('sessions') {
-          <app-session-history />
-        }
-        @case ('search') {
-          <app-project-search-panel />
-        }
-        @default {
-          @if (pluginPanel(); as panel) {
-            @for (source of [panel]; track source.key + source.url) {
-              <app-plugin-frame class="plugin-panel" [source]="source" />
-            }
-          }
-        }
-      }
-    </div>
-  `,
-  styles: `
-    :host {
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-      overflow: hidden;
-      min-height: 0;
-      border-radius: var(--radius-lg);
-      background: var(--color-background);
-    }
-    .content {
-      flex: 1;
-      min-height: 0;
-    }
-    .plugin-panel {
-      height: 100%;
-    }
-  `,
+  templateUrl: './side-panel.html',
+  styleUrl: './side-panel.css',
 })
 export class SidePanel {
   protected readonly panels = inject(PanelsStore);

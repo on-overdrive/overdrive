@@ -1,0 +1,83 @@
+@if (store.count() > 0 || step() === 'review') {
+  <app-dialog-frame title="Clean up old branches" [width]="720" (closed)="close()">
+    @if (step() === 'choose') {
+      <p class="hint">
+        {{
+          '{count} branches have had no commit for {days} days. Merged ones are ticked: deleting them loses nothing, and every deletion can be undone right after.'
+            | t: { count: store.count(), days: store.days() }
+        }}
+      </p>
+      <app-stale-branches-filters [(filter)]="filter" [projectOptions]="projectOptions()" />
+      <div class="list">
+        @for (project of shown(); track project.projectId) {
+          <app-stale-branches-project [project]="project" [selection]="selection" />
+        } @empty {
+          <div class="empty">
+            <span>{{ 'No branch matches these filters.' | t }}</span>
+            <button type="button" class="link" (click)="filter.set(noFilter)">
+              {{ 'Show them all' | t }}
+            </button>
+          </div>
+        }
+      </div>
+      <p class="kept">
+        <app-icon name="pin" [size]="12" />
+        {{
+          'Never offered: main, master, develop, the base branch and {patterns}.'
+            | t: { patterns: keptPatterns() }
+        }}
+      </p>
+    } @else {
+      <app-stale-branches-review
+        [summary]="summary()"
+        [count]="selected().length"
+        [(acknowledged)]="acknowledged"
+      />
+    }
+    <ng-container dialog-footer>
+      @if (step() === 'choose') {
+        <button type="button" class="button" [disabled]="store.deleting()" (click)="close()">
+          {{ 'Remind me later' | t }}
+        </button>
+        <span class="spacer"></span>
+        @if (selection.hiddenCount() > 0) {
+          <span class="muted">{{
+            '{count} selected out of view' | t: { count: selection.hiddenCount() }
+          }}</span>
+        }
+        <button
+          type="button"
+          class="button primary"
+          [disabled]="selected().length === 0 || store.deleting()"
+          (click)="next()"
+        >
+          {{
+            (reviewNeeded() ? 'Review {count} branches…' : 'Delete {count} branches')
+              | t: { count: selected().length }
+          }}
+        </button>
+      } @else {
+        <button
+          type="button"
+          class="button"
+          [disabled]="store.deleting()"
+          (click)="step.set('choose')"
+        >
+          {{ 'Back' | t }}
+        </button>
+        <span class="spacer"></span>
+        <button
+          type="button"
+          class="button danger"
+          [disabled]="store.deleting() || (summary().onlyCopy.length > 0 && !acknowledged())"
+          (click)="deleteSelected()"
+        >
+          {{
+            (store.deleting() ? 'Deleting…' : 'Delete {count} branches')
+              | t: { count: selected().length }
+          }}
+        </button>
+      }
+    </ng-container>
+  </app-dialog-frame>
+}

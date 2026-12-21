@@ -1,0 +1,36 @@
+<nav class="column" [attr.aria-label]="'Bots' | t">
+  @for (
+    bot of order.arranged(store.bots()).pinned.concat(order.arranged(store.bots()).others);
+    track bot.id
+  ) {
+    <button
+      type="button"
+      class="tile"
+      [appBotReorder]="bot.id"
+      [class.selected]="bot.id === selection.botId()"
+      [title]="bot.name + ' · ' + (moodLabels[store.moodOf(bot)] | t)"
+      [attr.aria-label]="bot.name"
+      (click)="selection.selectBot(bot.id)"
+    >
+      <app-bot-portrait [bot]="bot" [mood]="store.moodOf(bot)" [size]="28" />
+      @if (store.statusOf(bot) !== idle) {
+        <span class="badge">
+          <app-status-dot
+            [status]="store.statusOf(bot)"
+            [label]="moodLabels[store.moodOf(bot)] | t"
+          />
+        </span>
+      }
+    </button>
+  }
+  <button
+    type="button"
+    class="tile"
+    [class.selected]="selection.skillsOpen()"
+    [title]="'Skills & tools' | t"
+    [attr.aria-label]="'Skills & tools' | t"
+    (click)="selection.openSkills()"
+  >
+    <app-icon name="toolbox" [size]="18" />
+  </button>
+</nav>

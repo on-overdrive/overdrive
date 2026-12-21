@@ -1,0 +1,18 @@
+@if (suggestions(); as suggestions) {
+  @for (suggestion of suggestions; track $index) {
+    <button
+      type="button"
+      class="button small monospace"
+      [title]="suggestion.identityFile"
+      (click)="chosen.emit(suggestion)"
+    >
+      {{ destinationOf(suggestion) }}
+    </button>
+  } @empty {
+    <p>{{ 'No other host in your shell history' | t }}</p>
+  }
+} @else {
+  <button type="button" class="button small ghost" [disabled]="searching()" (click)="search()">
+    <app-icon name="search" [size]="12" /> {{ 'Suggest from my shell history' | t }}
+  </button>
+}

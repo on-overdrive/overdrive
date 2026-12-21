@@ -2,9 +2,6 @@
 // in the macOS Keychain, or elsewhere in a file only the user can read.
 package secrets
 
-// serviceName groups the secrets of the application in the Keychain.
-const serviceName = "overdrive"
-
 // Store reads and writes secrets by name.
 type Store interface {
 	// Get returns the secret and whether it exists.

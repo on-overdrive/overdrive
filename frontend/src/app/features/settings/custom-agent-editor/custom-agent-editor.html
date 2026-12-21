@@ -1,0 +1,39 @@
+<form (submit)="$event.preventDefault(); submit()" (keydown)="saveOnShortcut($event)">
+  <label class="field">
+    <span class="field-label">{{ 'Name' | t }}</span>
+    <input
+      class="text-input"
+      [placeholder]="'Aider' | t"
+      [value]="name()"
+      (input)="name.set($any($event.target).value)"
+    />
+  </label>
+  <label class="field">
+    <span class="field-label">{{ 'Command' | t }}</span>
+    <input
+      class="text-input monospace"
+      placeholder="aider --read {contextFile} --message {prompt}"
+      [value]="command()"
+      (input)="command.set($any($event.target).value)"
+    />
+    <span class="field-hint"
+      >{{ '{contextFile}' }} is replaced by the context of the task, and {{ '{prompt}' }} by the
+      prompt of a scheduled task.</span
+    >
+  </label>
+  <label class="field">
+    <span class="field-label">{{ 'Resume the last session (optional)' | t }}</span>
+    <input
+      class="text-input monospace"
+      [placeholder]="'aider --restore-chat-history' | t"
+      [value]="resumeLast()"
+      (input)="resumeLast.set($any($event.target).value)"
+    />
+  </label>
+  <div class="actions">
+    <button type="button" class="button" (click)="cancelled.emit()">{{ 'Cancel' | t }}</button>
+    <button type="submit" class="button primary" [disabled]="!name().trim() || !command().trim()">
+      {{ 'Save' | t }}
+    </button>
+  </div>
+</form>

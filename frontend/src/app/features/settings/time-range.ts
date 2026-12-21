@@ -1,4 +1,4 @@
-import type { SegmentOption } from '@shared/segmented-control';
+import type { SegmentOption } from '@shared/segmented-control/segmented-control';
 
 /** How far back the token usage page looks, today included. */
 export type TimeRange = 'week' | 'month' | 'quarter' | 'year' | 'all';

@@ -51,10 +51,10 @@ describe('SETTINGS_INDEX', () => {
     // Pages are read as text: most need the backend to render.
     const { readFileSync, readdirSync } = await import('node:fs' as string);
     const folder = 'src/app/features/settings';
-    // These rows show only while a script is edited.
-    const files = (readdirSync(folder) as string[]).filter(
-      (file) => /(?<!\.spec)\.(ts|html)$/.test(file) && file !== 'script-editor.ts',
-    );
+    // Each component has a folder of its own. These rows show only while a script is edited.
+    const files = (readdirSync(folder, { recursive: true }) as string[])
+      .map((file) => file.replaceAll('\\', '/'))
+      .filter((file) => /(?<!\.spec)\.(ts|html)$/.test(file) && !file.startsWith('script-editor/'));
     const labels = files.flatMap((file) =>
       [
         ...(readFileSync(`${folder}/${file}`, 'utf8') as string).matchAll(

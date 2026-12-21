@@ -1,0 +1,74 @@
+<header>
+  <span class="title"><app-icon name="play" [size]="12" /> {{ 'Scripts' | t }}</span>
+  <div class="runs" role="tablist">
+    @for (run of store.visibleRuns(); track run.terminalId) {
+      <div
+        class="run"
+        role="tab"
+        tabindex="0"
+        [attr.aria-selected]="run.terminalId === store.active()?.terminalId"
+        draggable="true"
+        [class.drop-before]="isIndicated(run, false)"
+        [class.drop-after]="isIndicated(run, true)"
+        (dragstart)="startDrag($event, run)"
+        (dragend)="endDrag()"
+        (dragover)="hover($event, run)"
+        (drop)="drop($event)"
+        (click)="store.activeTerminalId.set(run.terminalId)"
+        (keydown.enter)="store.activeTerminalId.set(run.terminalId)"
+        (appMiddleClick)="closeUnpinned(run, $event)"
+        (contextmenu)="openMenu($event, run)"
+      >
+        <span class="dot" [class.running]="running(run)"></span>
+        <span class="name">{{ run.script.name }}</span>
+        @if (run.pinned) {
+          <app-icon class="pin" name="pin" [size]="12" [title]="'Pinned' | t" />
+        } @else {
+          <button
+            type="button"
+            class="close"
+            [attr.aria-label]="'Close this run' | t"
+            (click)="close(run, $event)"
+          >
+            <app-icon name="close" [size]="12" />
+          </button>
+        }
+      </div>
+    }
+  </div>
+  @if (store.active(); as run) {
+    @if (running(run)) {
+      <app-icon-button icon="stop" label="Stop" [size]="14" (pressed)="store.stop(run)" />
+    } @else {
+      <app-icon-button icon="refresh" label="Run again" [size]="14" (pressed)="store.again(run)" />
+    }
+    <app-icon-button
+      icon="trash"
+      label="Close this run"
+      [size]="14"
+      (pressed)="store.remove(run)"
+    />
+  }
+  <app-icon-button
+    icon="chevronDown"
+    label="Hide the scripts panel"
+    [size]="14"
+    (pressed)="store.open.set(false)"
+  />
+</header>
+@if (store.active(); as run) {
+  @for (view of [viewKey()]; track view) {
+    <app-terminal-view class="terminal" [terminalId]="run.terminalId" [focused]="true" />
+  }
+  @if (!running(run) && exitCode(run) !== null) {
+    <div class="exited">
+      <span>Exited with code {{ exitCode(run) }}</span>
+      @if (exitCode(run) !== 0 && repairs.scriptFailed(run.terminalId)) {
+        <button type="button" class="button small" (click)="repairs.repairScript(run.terminalId)">
+          <app-icon name="sparkle" [size]="12" />
+          {{ 'Ask {agent} to fix it' | t: { agent: defaultAgent() } }}
+        </button>
+      }
+    </div>
+  }
+}

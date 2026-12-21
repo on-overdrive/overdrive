@@ -1,0 +1,88 @@
+:host {
+  position: relative;
+  display: block;
+  padding: 0 max(var(--space-6), calc((100% - 760px) / 2)) var(--space-6);
+}
+.suggestions {
+  position: absolute;
+  right: max(var(--space-6), calc((100% - 760px) / 2));
+  bottom: calc(100% - var(--space-2));
+  left: max(var(--space-6), calc((100% - 760px) / 2));
+  z-index: 5;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-5) var(--space-4) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-surface);
+  cursor: text;
+  transition: border-color 120ms ease;
+}
+.card:focus-within {
+  border-color: var(--color-border-strong);
+}
+.card.file-drop-target-active {
+  border-color: var(--color-accent);
+  border-style: dashed;
+  background: color-mix(in srgb, var(--color-accent) 6%, var(--color-surface));
+}
+.card.disabled {
+  opacity: 0.7;
+}
+.card.shell {
+  border-color: var(--color-warning);
+}
+.card.shell textarea {
+  font-family: var(--font-mono);
+}
+.field {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+.argument-hint {
+  position: absolute;
+  inset: 0;
+  padding: 0 var(--space-3);
+  overflow: hidden;
+  color: var(--color-text-subtle);
+  font-size: var(--text-md);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  pointer-events: none;
+}
+.argument-hint .typed {
+  visibility: hidden;
+}
+textarea {
+  min-height: 44px;
+  max-height: 240px;
+  padding: 0 var(--space-3);
+  border: none;
+  outline: none;
+  background: none;
+  color: var(--color-text-strong);
+  font: inherit;
+  font-size: var(--text-md);
+  line-height: 1.5;
+  resize: none;
+}
+/* Leaves room for the key that takes the suggestion. */
+textarea.suggested:placeholder-shown {
+  padding-right: 48px;
+}
+.take-suggestion {
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+textarea::placeholder {
+  color: var(--color-text-subtle);
+}

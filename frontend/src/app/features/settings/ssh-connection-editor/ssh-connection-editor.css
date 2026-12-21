@@ -1,0 +1,38 @@
+.shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+}
+.hint {
+  flex: 1 1 16rem;
+  margin: 0;
+  color: var(--color-text-subtle);
+  font-size: var(--text-sm);
+}
+.with-button {
+  display: flex;
+  gap: var(--space-3);
+}
+.with-button .text-input {
+  flex: 1;
+  min-width: 0;
+}
+.field-label {
+  color: var(--color-text-muted);
+}
+.status {
+  flex: 1;
+  overflow: hidden;
+  color: var(--color-text-subtle);
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.status[data-tone='failed'] {
+  color: var(--color-danger);
+  white-space: normal;
+}
+.status[data-tone='passed'] {
+  color: var(--color-success);
+}

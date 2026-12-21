@@ -1,0 +1,90 @@
+<section>
+  <h3 class="card-title">{{ 'Updates' | t }}</h3>
+  <div class="card">
+    <div class="row">
+      <span class="row-text">
+        <span class="row-label">{{ 'overdrive {version}' | t: { version: version() } }}</span>
+        <span class="row-hint" [class.available]="available()">{{
+          status() | t: { version: latest() }
+        }}</span>
+      </span>
+      @if (available()) {
+        <button type="button" class="button small primary" (click)="updates.openDialog()">
+          {{ "See what's new" | t }}
+        </button>
+      } @else {
+        <button
+          type="button"
+          class="button small"
+          [disabled]="updates.phase() === 'checking'"
+          (click)="updates.check()"
+        >
+          {{ 'Check now' | t }}
+        </button>
+      }
+    </div>
+    <label class="row">
+      <span class="row-text">
+        <span class="row-label">{{ 'Check for updates automatically' | t }}</span>
+        <span class="row-hint">{{ 'Looks for a new version every few hours' | t }}</span>
+      </span>
+      <input
+        type="checkbox"
+        class="switch"
+        [checked]="updates.automaticChecks()"
+        (change)="updates.setAutomaticChecks($any($event.target).checked)"
+      />
+    </label>
+    <div class="row">
+      <span class="row-text">
+        <span class="row-label">{{ 'Update channel' | t }}</span>
+        <span class="row-hint">{{
+          'Dev offers the next version early, less tested. Back on Stable, you keep your version until a newer stable one is out.'
+            | t
+        }}</span>
+      </span>
+      <app-segmented-control
+        [options]="channels"
+        [value]="updates.channel()"
+        (valueChange)="updates.setChannel($event)"
+      />
+    </div>
+    <div class="row">
+      <span class="row-text">
+        <span class="row-label">{{ 'Wait before offering a release' | t }}</span>
+        <span class="row-hint">{{
+          'A release gets time to prove itself before it is offered' | t
+        }}</span>
+      </span>
+      <app-segmented-control
+        [options]="minimumAges"
+        [value]="minimumAge()"
+        (valueChange)="updates.setMinimumReleaseAge(+$event)"
+      />
+    </div>
+    <div class="row">
+      <span class="row-text">
+        <span class="row-label">{{ 'Install a specific version' | t }}</span>
+        <span class="row-hint">{{
+          'Go back to an earlier version, or pick one of the channel' | t
+        }}</span>
+      </span>
+      <span class="version-choice">
+        <app-select-menu
+          [label]="'Version' | t"
+          [options]="versionOptions()"
+          [disabled]="updates.versionsLoading() || versionOptions().length <= 1"
+          [(value)]="chosenVersion"
+        />
+        <button
+          type="button"
+          class="button small"
+          [disabled]="!chosenVersion() || updates.phase() === 'checking'"
+          (click)="updates.chooseVersion(chosenVersion())"
+        >
+          {{ 'Install…' | t }}
+        </button>
+      </span>
+    </div>
+  </div>
+</section>

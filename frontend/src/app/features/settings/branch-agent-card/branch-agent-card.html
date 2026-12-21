@@ -1,0 +1,17 @@
+<div class="card">
+  <label class="row">
+    <span class="row-text">
+      <span class="row-label">{{ 'Start an agent from the branch of a project' | t }}</span>
+      <span class="row-hint">{{
+        'Clicking the branch in the sidebar opens an agent when none runs there, instead of a terminal'
+          | t
+      }}</span>
+    </span>
+    <input
+      type="checkbox"
+      class="switch"
+      [checked]="agents.startsOnBranch()"
+      (change)="change($any($event.target).checked)"
+    />
+  </label>
+</div>

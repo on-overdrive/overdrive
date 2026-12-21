@@ -1,0 +1,165 @@
+<svg viewBox="0 0 64 64" [class]="motionClass()" aria-hidden="true">
+  <defs>
+    <radialGradient [attr.id]="gradientId" cx="0.34" cy="0.26" r="0.9">
+      <stop offset="0" [style.stop-color]="tint()" />
+      <stop offset="0.5" [style.stop-color]="face().color" />
+      <stop offset="1" [style.stop-color]="deep()" />
+    </radialGradient>
+    <linearGradient [attr.id]="glossId" x1="0.1" y1="0" x2="0.5" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.5" />
+      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0" />
+      <stop offset="1" stop-color="#1b1038" stop-opacity="0.2" />
+    </linearGradient>
+  </defs>
+  <ellipse class="ground" cx="32" cy="62" rx="19" ry="2.4" />
+  <g class="figure">
+    <g [attr.transform]="tilt()">
+      <g class="feet" [style.fill]="deep()" [style.stroke]="rim()" stroke-width="1">
+        <ellipse cx="23" cy="60" rx="6" ry="3.6" />
+        <ellipse cx="41" cy="60" rx="6" ry="3.6" />
+      </g>
+      <g class="accessory">
+        @switch (face().accessory) {
+          @case ('antenna') {
+            <line
+              x1="32"
+              y1="26"
+              x2="32"
+              y2="7"
+              [attr.stroke]="ink()"
+              stroke-width="2.5"
+              stroke-linecap="round"
+            />
+            <circle class="tip" cx="32" cy="6" r="3.5" fill="#ffd166" />
+            <circle cx="30.8" cy="4.8" r="1.1" fill="#ffffff" opacity="0.8" />
+          }
+          @case ('horns') {
+            <path d="M17 24 L12 8 L25 18 Z" [style.fill]="shade()" stroke-linejoin="round" />
+            <path d="M47 24 L52 8 L39 18 Z" [style.fill]="shade()" stroke-linejoin="round" />
+            <path d="M17 24 L12 8 L25 18 Z M47 24 L52 8 L39 18 Z" [attr.fill]="gloss()" />
+            <path d="M15.5 17 L13.5 11 M44.5 17.5 L50.5 11" class="shine" />
+          }
+          @case ('leaf') {
+            <path
+              d="M32 24 Q31 12 34 7"
+              [style.stroke]="shade()"
+              stroke-width="2"
+              fill="none"
+              stroke-linecap="round"
+            />
+            <path d="M34 8 Q42 2 47 8 Q40 13 34 8 Z" fill="#30a46c" />
+            <path d="M34 8 Q42 2 47 8 Q40 13 34 8 Z" [attr.fill]="gloss()" />
+            <path d="M37 7 Q41 4.8 44 6.5" class="shine" />
+          }
+          @case ('headphones') {
+            <path
+              d="M9 36 Q9 9 32 9 Q55 9 55 36"
+              fill="none"
+              [style.stroke]="shade()"
+              stroke-width="3.5"
+              stroke-linecap="round"
+            />
+            <path d="M16 22 Q19 12 28 10.5" class="shine" />
+          }
+        }
+      </g>
+      <g
+        class="body"
+        [attr.fill]="'url(#' + gradientId + ')'"
+        [style.stroke]="rim()"
+        stroke-width="1.6"
+        stroke-linejoin="round"
+      >
+        @switch (face().shape) {
+          @case ('square') {
+            <rect x="10" y="16" width="44" height="44" rx="17" />
+          }
+          @case ('drop') {
+            <path
+              d="M28.5 13.5 Q32 8 35.5 13.5 C41 21 55 25 55 42 A23 19 0 0 1 9 42 C9 25 23 21 28.5 13.5 Z"
+            />
+          }
+          @case ('hexagon') {
+            <path [attr.d]="hexagonPath" />
+          }
+          @case ('capsule') {
+            <rect x="8" y="20" width="48" height="38" rx="19" />
+          }
+          @default {
+            <circle cx="32" cy="38" r="22" />
+          }
+        }
+      </g>
+      <g class="details">
+        <ellipse
+          cx="22.5"
+          cy="24.5"
+          rx="9"
+          ry="4.4"
+          fill="#ffffff"
+          opacity="0.5"
+          transform="rotate(-28 22.5 24.5)"
+        />
+        <circle cx="33" cy="20.5" r="1.5" fill="#ffffff" opacity="0.6" />
+        @if (mood() !== 'error' && expression().blush > 0) {
+          <g fill="#ff5d8f" [attr.opacity]="expression().blush">
+            <ellipse cx="16.5" cy="46" rx="4.2" ry="2.6" />
+            <ellipse cx="47.5" cy="46" rx="4.2" ry="2.6" />
+          </g>
+        }
+      </g>
+      <g appBotHat [hat]="face().accessory" [shade]="shade()" [ink]="ink()" [gloss]="gloss()"></g>
+      @if (face().accessory === 'headphones') {
+        <rect x="5" y="30" width="8" height="14" rx="4" [style.fill]="shade()" />
+        <rect x="51" y="30" width="8" height="14" rx="4" [style.fill]="shade()" />
+        <rect x="5" y="30" width="8" height="14" rx="4" [attr.fill]="gloss()" />
+        <rect x="51" y="30" width="8" height="14" rx="4" [attr.fill]="gloss()" />
+        <path d="M7.5 34 V38 M53.5 34 V38" class="shine" />
+      }
+      <g class="blink" [style.animation-delay.s]="blinkDelay()">
+        <g
+          appBotEyes
+          class="eyes"
+          [part]="face().eyes"
+          [look]="eyes()"
+          [expression]="expression()"
+          [color]="face().color"
+          [ink]="ink()"
+          [magnified]="magnifying()"
+          [framed]="face().eyewear !== 'none'"
+        ></g>
+      </g>
+      <g
+        appBotEyewear
+        [part]="face().eyewear"
+        [eyes]="face().eyes"
+        [magnified]="magnifying()"
+        [gloss]="gloss()"
+      ></g>
+      <g [attr.transform]="mouthTransform()">
+        <g appBotMouth class="mouth" [part]="mouth()" [tongue]="tongue()" [ink]="ink()"></g>
+      </g>
+      @if (!handsBusy()) {
+        <g
+          appBotHeld
+          [part]="face().held"
+          [eyes]="face().eyes"
+          [raised]="magnifying()"
+          [color]="face().color"
+          [gloss]="gloss()"
+        ></g>
+      }
+    </g>
+  </g>
+  @if (mood() === 'working') {
+    <g appBotWorkProp [motion]="face().motion" [color]="face().color"></g>
+  }
+  @switch (mood()) {
+    @case ('sleeping') {
+      <text class="badge" x="57" y="14" font-size="11" font-weight="700">z</text>
+    }
+    @case ('waiting') {
+      <text class="badge" x="57" y="14" font-size="12" font-weight="800">?</text>
+    }
+  }
+</svg>
