@@ -527,11 +527,13 @@ func TestACopyOfGitFinishedTwiceKeepsTheFirst(t *testing.T) {
 }
 
 // A program of an open folder, such as the Go toolchain in the cache of
-// modules, keeps running at the level of whoever starts it.
+// modules, keeps running at the level of whoever starts it: medium for a
+// user, high for an administrator.
 func TestAProgramOfAnOpenFolderRunsAtTheLevelOfTheUser(t *testing.T) {
 	folder := t.TempDir()
+	original := filepath.Join(os.Getenv("SystemRoot"), "System32", "whoami.exe")
 	program := filepath.Join(folder, "whoami.exe")
-	if err := copyFile(filepath.Join(os.Getenv("SystemRoot"), "System32", "whoami.exe"), program); err != nil {
+	if err := copyFile(original, program); err != nil {
 		t.Fatal(err)
 	}
 	writeText(t, filepath.Join(folder, "data.txt"), "data")
@@ -541,12 +543,26 @@ func TestAProgramOfAnOpenFolderRunsAtTheLevelOfTheUser(t *testing.T) {
 	if labelled, err := hasLabel(filepath.Join(folder, "data.txt"), openFileLabel); err != nil || !labelled {
 		t.Fatalf("data.txt is not open: %v", err)
 	}
-	output, err := exec.Command(program, "/groups").CombinedOutput()
+	if expected, level := integrityLevelOf(t, original), integrityLevelOf(t, program); level != expected {
+		t.Fatalf("the program runs at %s, not at %s", level, expected)
+	}
+}
+
+// integrityLevelOf runs a copy of whoami and returns the level it runs at.
+func integrityLevelOf(t *testing.T, whoami string) string {
+	t.Helper()
+	output, err := exec.Command(whoami, "/groups", "/fo", "csv", "/nh").CombinedOutput()
 	if err != nil {
-		t.Fatalf("running the program: %v\n%s", err, output)
+		t.Fatalf("running %s: %v\n%s", whoami, err, output)
 	}
-	const mediumLevel = "S-1-16-8192"
-	if !strings.Contains(string(output), mediumLevel) {
-		t.Fatalf("the program runs below the level of the user:\n%s", output)
+	const levelPrefix = "S-1-16-"
+	for line := range strings.Lines(string(output)) {
+		for field := range strings.SplitSeq(line, ",") {
+			if level := strings.Trim(strings.TrimSpace(field), "\""); strings.HasPrefix(level, levelPrefix) {
+				return level
+			}
+		}
 	}
+	t.Fatalf("%s tells no level:\n%s", whoami, output)
+	return ""
 }
