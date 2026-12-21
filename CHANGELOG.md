@@ -121,6 +121,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   to whatever application claims them, are ignored.
 - On Windows, dictation installs a pinned build of whisper.cpp, checked
   against its SHA-256, instead of the newest pre-release of the project.
+- An agent in the sandbox can no longer open another folder to its next start
+  by rewriting the git files of its worktree: the git folder it may write is
+  the one git laid out for the worktree, which names it back.
 
 ## [0.29.0] - 2026-12-19
 

@@ -19,21 +19,25 @@ func writeFile(t *testing.T, path string, content string) {
 	}
 }
 
+// linkWorktree lays out a linked worktree as git does: its .git file names
+// its folder in the repository, which names it back.
+func linkWorktree(t *testing.T, repository string, name string, worktree string, gitFile string) {
+	t.Helper()
+	folder := filepath.Join(repository, ".git", "worktrees", name)
+	writeFile(t, filepath.Join(folder, "commondir"), "../..\n")
+	writeFile(t, filepath.Join(folder, "gitdir"), filepath.Join(worktree, ".git")+"\n")
+	writeFile(t, filepath.Join(worktree, ".git"), "gitdir: "+gitFile+"\n")
+}
+
 func TestCommonGitDirectory(t *testing.T) {
 	root := t.TempDir()
 	repository := filepath.Join(root, "repository")
-	if err := os.MkdirAll(filepath.Join(repository, ".git", "worktrees", "feature"), 0o755); err != nil {
-		t.Fatal(err)
-	}
-	writeFile(t, filepath.Join(repository, ".git", "worktrees", "feature", "commondir"), "../..\n")
 	absoluteWorktree := filepath.Join(root, "absolute")
-	writeFile(t, filepath.Join(absoluteWorktree, ".git"), "gitdir: "+filepath.Join(repository, ".git", "worktrees", "feature")+"\n")
+	linkWorktree(t, repository, "absolute", absoluteWorktree, filepath.Join(repository, ".git", "worktrees", "absolute"))
 	relativeWorktree := filepath.Join(root, "relative")
-	writeFile(t, filepath.Join(relativeWorktree, ".git"), "gitdir: ../repository/.git/worktrees/feature\n")
+	linkWorktree(t, repository, "relative", relativeWorktree, "../repository/.git/worktrees/relative")
 	submodule := filepath.Join(root, "submodule")
-	if err := os.MkdirAll(filepath.Join(repository, ".git", "modules", "library"), 0o755); err != nil {
-		t.Fatal(err)
-	}
+	writeFile(t, filepath.Join(repository, ".git", "modules", "library", "config"), "[core]\n\tworktree = ../../../../submodule\n")
 	writeFile(t, filepath.Join(submodule, ".git"), "gitdir: "+filepath.Join(repository, ".git", "modules", "library"))
 
 	cases := []struct {
@@ -56,15 +60,60 @@ func TestCommonGitDirectory(t *testing.T) {
 	}
 }
 
+// An agent writes its worktree and the git folder of its repository: what it
+// writes there must not open another folder to its next start.
+func TestTheGitFilesAnAgentWritesCannotWidenItsSandbox(t *testing.T) {
+	root := t.TempDir()
+	repository := filepath.Join(root, "repository")
+	worktree := filepath.Join(root, "worktree")
+	linkWorktree(t, repository, "feature", worktree, filepath.Join(repository, ".git", "worktrees", "feature"))
+	home := filepath.Join(root, "home")
+	other := filepath.Join(root, "other")
+	writeFile(t, filepath.Join(other, ".git", "HEAD"), "ref: refs/heads/main\n")
+	writeFile(t, filepath.Join(other, ".git", "worktrees", "theirs", "gitdir"), filepath.Join(root, "theirs", ".git")+"\n")
+	writeFile(t, filepath.Join(other, ".git", "modules", "library", "config"), "[core]\n\tworktree = ../../../../library\n")
+
+	attacks := []struct {
+		name  string
+		write func()
+	}{
+		{"a commondir leading to the home folder", func() {
+			writeFile(t, filepath.Join(repository, ".git", "worktrees", "feature", "commondir"), home+"\n")
+		}},
+		{"a .git file leading to the worktree of another repository", func() {
+			writeFile(t, filepath.Join(worktree, ".git"), "gitdir: "+filepath.Join(other, ".git", "worktrees", "theirs")+"\n")
+		}},
+		{"a .git file leading to the git folder of another repository", func() {
+			writeFile(t, filepath.Join(worktree, ".git"), "gitdir: "+filepath.Join(other, ".git")+"\n")
+		}},
+		{"a .git file leading to a submodule of another repository", func() {
+			writeFile(t, filepath.Join(worktree, ".git"), "gitdir: "+filepath.Join(other, ".git", "modules", "library")+"\n")
+		}},
+		{"a folder of its own, out of the layout of git, naming the worktree back", func() {
+			forged := filepath.Join(repository, ".git", "forged")
+			writeFile(t, filepath.Join(forged, "gitdir"), filepath.Join(worktree, ".git")+"\n")
+			writeFile(t, filepath.Join(forged, "commondir"), other+"\n")
+			writeFile(t, filepath.Join(worktree, ".git"), "gitdir: "+forged+"\n")
+		}},
+	}
+	for _, attack := range attacks {
+		t.Run(attack.name, func(t *testing.T) {
+			linkWorktree(t, repository, "feature", worktree, filepath.Join(repository, ".git", "worktrees", "feature"))
+			attack.write()
+			for _, folder := range NewSandbox(worktree, "").WritableFolders {
+				if folder != filepath.Join(repository, ".git") {
+					t.Fatalf("writable folders = %q: the agent opened %q", NewSandbox(worktree, "").WritableFolders, folder)
+				}
+			}
+		})
+	}
+}
+
 func TestTheSandboxOfAWorktreeAllowsItsRepositoryAndTheExistingCaches(t *testing.T) {
 	root := t.TempDir()
 	repository := filepath.Join(root, "repository")
-	if err := os.MkdirAll(filepath.Join(repository, ".git", "worktrees", "feature"), 0o755); err != nil {
-		t.Fatal(err)
-	}
-	writeFile(t, filepath.Join(repository, ".git", "worktrees", "feature", "commondir"), "../..")
 	worktree := filepath.Join(root, "worktree")
-	writeFile(t, filepath.Join(worktree, ".git"), "gitdir: "+filepath.Join(repository, ".git", "worktrees", "feature"))
+	linkWorktree(t, repository, "feature", worktree, filepath.Join(repository, ".git", "worktrees", "feature"))
 	home := filepath.Join(root, "home")
 	if err := os.MkdirAll(filepath.Join(home, ".npm"), 0o755); err != nil {
 		t.Fatal(err)
