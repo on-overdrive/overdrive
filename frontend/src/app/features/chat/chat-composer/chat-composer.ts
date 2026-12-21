@@ -1,5 +1,4 @@
 import {
-  afterNextRender,
   Component,
   computed,
   DestroyRef,
@@ -18,13 +17,10 @@ import { onRuntimeEvent } from '@core/runtime/runtime-events';
 import type { TerminalFilesDroppedEvent } from '@backend/domain';
 import { Dialogs } from '@wailsio/runtime';
 import { ToastStore } from '@core/notifications/toast-store';
-import { Icon } from '@shared/icon/icon';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { attachedPath } from '../attached-path';
 import { ChatAttachments } from '../chat-attachments/chat-attachments';
-import { ChatDictationButton } from '../chat-dictation-button/chat-dictation-button';
-import { ChatModeChip } from '../chat-mode-chip/chat-mode-chip';
-import { ChatModelChip } from '../chat-model-chip/chat-model-chip';
+import { ChatComposerToolbar } from '../chat-composer-toolbar/chat-composer-toolbar';
 import { ImagePreview } from '../image-preview/image-preview';
 import { ChatSuggestions, type Suggestion } from '../chat-suggestions/chat-suggestions';
 import { findTrigger, opensInTerminal } from '../completion';
@@ -32,6 +28,7 @@ import { ComposerCompletion } from '../composer-completion';
 import { fileMention } from '../file-mention';
 import { fitHeight, insertAtCursor, putBefore, replaceBeforeCursor } from '../composer-field';
 import { ChatDraftStore } from '../chat-draft-store';
+import { ComposerDraft } from '../composer-draft';
 import { PastedAttachments } from '../pasted-attachments';
 import { SendNowShortcut } from '../send-now-shortcut';
 
@@ -46,16 +43,7 @@ const SHELL_MODE_PROVIDER = 'claude-code';
  */
 @Component({
   selector: 'app-chat-composer',
-  imports: [
-    Icon,
-    TranslatePipe,
-    ChatAttachments,
-    ChatDictationButton,
-    ChatModeChip,
-    ChatModelChip,
-    ChatSuggestions,
-    ImagePreview,
-  ],
+  imports: [TranslatePipe, ChatAttachments, ChatComposerToolbar, ChatSuggestions, ImagePreview],
   templateUrl: './chat-composer.html',
   styleUrl: './chat-composer.css',
 })
@@ -92,10 +80,8 @@ export class ChatComposer {
   private readonly drafts = inject(ChatDraftStore);
   private readonly injector = inject(Injector);
   private readonly sendNowShortcut = new SendNowShortcut();
-  /** The agent the message being written is for. */
-  private draftKey = '';
   protected readonly field = viewChild.required<ElementRef<HTMLTextAreaElement>>('field');
-  private readonly dictation = viewChild(ChatDictationButton);
+  private readonly toolbar = viewChild.required(ChatComposerToolbar);
   protected readonly text = signal('');
   /** Whether the message will run as a shell command, as it starts with "!". */
   protected readonly shellMode = computed(
@@ -129,11 +115,23 @@ export class ChatComposer {
       this.attachments.allSaved(),
   );
 
+  private readonly draft = new ComposerDraft({
+    drafts: this.drafts,
+    text: this.text,
+    attachments: this.attachments,
+    refit: () => fitHeight(this.field().nativeElement),
+    injector: this.injector,
+  });
+
   constructor() {
     // The message being written stays with its agent when another one shows.
     effect(() => {
       const key = `${this.taskId()}/${this.terminalId()}`;
-      untracked(() => this.switchDraft(key));
+      untracked(() => {
+        if (this.draft.switchTo(key)) {
+          this.completion.close();
+        }
+      });
     });
     const stopListening = onRuntimeEvent<TerminalFilesDroppedEvent>(
       'chat:files-dropped',
@@ -145,29 +143,8 @@ export class ChatComposer {
     );
     inject(DestroyRef).onDestroy(() => {
       stopListening();
-      this.keepDraft();
+      this.draft.keep();
     });
-  }
-
-  private switchDraft(key: string): void {
-    if (key === this.draftKey) {
-      return;
-    }
-    this.keepDraft();
-    this.draftKey = key;
-    const draft = this.drafts.take(key);
-    this.completion.close();
-    this.text.set(draft?.text ?? '');
-    this.attachments.list.set(draft?.attachments ?? []);
-    afterNextRender(() => fitHeight(this.field().nativeElement), {
-      injector: this.injector,
-    });
-  }
-
-  private keepDraft(): void {
-    if (this.draftKey) {
-      this.drafts.keep(this.draftKey, { text: this.text(), attachments: this.attachments.list() });
-    }
   }
 
   protected change(): void {
@@ -180,7 +157,7 @@ export class ChatComposer {
     if (event.isComposing) {
       return;
     }
-    const dictation = this.dictation();
+    const dictation = this.toolbar().dictation();
     if (event.key === 'Escape' && dictation?.recording()) {
       event.preventDefault();
       event.stopPropagation();

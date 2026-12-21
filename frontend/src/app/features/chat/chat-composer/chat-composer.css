@@ -38,13 +38,6 @@
 .card.shell textarea {
   font-family: var(--font-mono);
 }
-.shell-badge {
-  padding: 2px var(--space-3);
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--color-warning) 14%, transparent);
-  color: var(--color-warning);
-  font-size: var(--text-sm);
-}
 .field {
   position: relative;
   display: flex;
@@ -92,48 +85,4 @@ textarea.suggested:placeholder-shown {
 }
 textarea::placeholder {
   color: var(--color-text-subtle);
-}
-.toolbar {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  cursor: default;
-}
-.spacer {
-  flex: 1;
-}
-.tool {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  border: none;
-  border-radius: var(--radius-md);
-  background: none;
-  color: var(--color-text-muted);
-  cursor: pointer;
-}
-.tool:hover:not(:disabled) {
-  background: var(--color-hover);
-  color: var(--color-text-strong);
-}
-.send {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 30px;
-  padding: 0;
-  border: none;
-  border-radius: 50%;
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-  cursor: pointer;
-}
-.send:disabled {
-  background: var(--color-hover);
-  color: var(--color-text-subtle);
-  cursor: default;
 }

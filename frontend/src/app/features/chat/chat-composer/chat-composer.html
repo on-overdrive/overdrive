@@ -61,58 +61,25 @@
       </button>
     }
   </div>
-  <div class="toolbar" (click)="$event.stopPropagation()">
-    <button
-      type="button"
-      class="tool"
-      [disabled]="disabled()"
-      [attr.title]="'Mention files' | t"
-      [attr.aria-label]="'Mention files' | t"
-      (click)="mentionFiles()"
-    >
-      <app-icon name="plus" [size]="16" />
-    </button>
-    <app-chat-model-chip
-      [taskId]="taskId()"
-      [terminalId]="terminalId()"
-      [provider]="provider()"
-      [agentName]="agentName()"
-      [running]="running()"
-      (command)="sent.emit($event)"
-    />
-    <app-chat-mode-chip
-      [taskId]="taskId()"
-      [terminalId]="terminalId()"
-      [provider]="provider()"
-      [running]="running()"
-      [working]="working()"
-    />
-    @if (shellMode()) {
-      <span class="shell-badge">{{ 'Shell mode' | t }}</span>
-    }
-    <span class="spacer"></span>
-    <ng-content select="[chatComposerTool]" />
-    <app-chat-dictation-button [disabled]="disabled()" (transcribed)="insertAtCursor($event)" />
-    @if (working()) {
-      <button
-        type="button"
-        class="tool"
-        [attr.title]="'Stop the turn' | t"
-        [attr.aria-label]="'Stop the turn' | t"
-        (click)="stopped.emit()"
-      >
-        <app-icon name="stop" [size]="16" />
-      </button>
-    }
-    <button
-      type="button"
-      class="send"
-      [disabled]="!canSend()"
-      [attr.title]="'Send' | t"
-      [attr.aria-label]="'Send' | t"
-      (click)="send()"
-    >
-      <app-icon name="push" [size]="15" />
-    </button>
-  </div>
+  <app-chat-composer-toolbar
+    [taskId]="taskId()"
+    [terminalId]="terminalId()"
+    [provider]="provider()"
+    [agentName]="agentName()"
+    [running]="running()"
+    [working]="working()"
+    [disabled]="disabled()"
+    [shellMode]="shellMode()"
+    [canSend]="canSend()"
+    (click)="$event.stopPropagation()"
+    (mentionRequested)="mentionFiles()"
+    (command)="sent.emit($event)"
+    (transcribed)="insertAtCursor($event)"
+    (stopped)="stopped.emit()"
+    (sendRequested)="send()"
+  >
+    <ng-container ngProjectAs="[chatComposerTool]">
+      <ng-content select="[chatComposerTool]" />
+    </ng-container>
+  </app-chat-composer-toolbar>
 </div>
