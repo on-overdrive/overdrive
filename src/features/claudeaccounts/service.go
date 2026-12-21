@@ -21,6 +21,7 @@ import (
 	"github.com/overdrive-app/overdrive/src/domain"
 	"github.com/overdrive-app/overdrive/src/shared/executablelookup"
 	"github.com/overdrive-app/overdrive/src/shared/failures"
+	"github.com/overdrive-app/overdrive/src/shared/process"
 )
 
 // HomeAccount is the account of the folder Claude Code uses on its own,
@@ -289,6 +290,7 @@ func (service *Service) Status(identifier string) (Status, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), statusTimeout)
 	defer cancel()
 	command := exec.CommandContext(ctx, executable, "auth", "status", "--json")
+	process.HideConsoleWindow(command)
 	command.Env = os.Environ()
 	if directory := service.Directory(identifier); directory != "" {
 		command.Env = append(command.Env, configurationVariable+"="+directory)

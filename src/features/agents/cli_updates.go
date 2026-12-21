@@ -16,6 +16,7 @@ import (
 
 	"github.com/overdrive-app/overdrive/src/shared/executablelookup"
 	"github.com/overdrive-app/overdrive/src/shared/failures"
+	"github.com/overdrive-app/overdrive/src/shared/process"
 )
 
 const (
@@ -180,7 +181,9 @@ func (service *Service) UpdateCLI(identifier string, terminalID string) error {
 func installedVersion(executable string) string {
 	ctx, cancel := context.WithTimeout(context.Background(), versionCommandTimeout)
 	defer cancel()
-	output, err := exec.CommandContext(ctx, executable, "--version").Output()
+	command := exec.CommandContext(ctx, executable, "--version")
+	process.HideConsoleWindow(command)
+	output, err := command.Output()
 	if err != nil {
 		return ""
 	}
