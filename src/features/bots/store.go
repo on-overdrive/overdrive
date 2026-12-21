@@ -109,7 +109,7 @@ func (store store) read(botID string) (Bot, error) {
 	}
 	return Bot{
 		ID: botID, Name: saved.Name, ProviderIdentifier: saved.ProviderIdentifier, Avatar: saved.Avatar,
-		Folder: folder, ProjectID: saved.ProjectID, CreatedAt: saved.CreatedAt, AgentSettings: saved.AgentSettings.normalized(),
+		Folder: folder, ProjectID: saved.ProjectID, CreatedAt: saved.CreatedAt, AgentSettings: saved.normalized(),
 		HasImage: imageFile(folder) != "", Pinned: saved.Pinned, Order: saved.Order,
 	}, nil
 }

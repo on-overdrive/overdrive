@@ -204,7 +204,7 @@ func (service *Service) forget(forgotten *session) {
 // http one on this computer.
 func OriginOf(address string) (string, error) {
 	parsed, err := url.Parse(strings.TrimSpace(address))
-	if err != nil || parsed.Host == "" || (parsed.Scheme != "https" && !(parsed.Scheme == "http" && isLoopback(parsed.Hostname()))) {
+	if err != nil || parsed.Host == "" || (parsed.Scheme != "https" && (parsed.Scheme != "http" || !isLoopback(parsed.Hostname()))) {
 		return "", failures.New(failures.KindInvalidInput, fmt.Sprintf("%q is not an https address", address))
 	}
 	return strings.ToLower(parsed.Scheme + "://" + parsed.Host), nil

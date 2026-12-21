@@ -142,3 +142,12 @@ func isOneOf(path string, paths []string) bool {
 	}
 	return false
 }
+
+var errNothingWritable = errors.New("a confined process needs a writable folder and a temporary one")
+
+func (confinement Confinement) validate() error {
+	if len(confinement.WritableFolders) == 0 || confinement.TemporaryFolder == "" {
+		return errNothingWritable
+	}
+	return nil
+}

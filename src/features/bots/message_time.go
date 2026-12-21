@@ -74,7 +74,7 @@ func lastMessageTime(path string, size int64) time.Time {
 	if err != nil {
 		return time.Time{}
 	}
-	defer file.Close()
+	defer func() { _ = file.Close() }()
 	for length := int64(firstTailSize); ; length *= 2 {
 		start := max(size-length, 0)
 		content, err := io.ReadAll(io.NewSectionReader(file, start, size-start))

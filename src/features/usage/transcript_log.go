@@ -78,7 +78,7 @@ func (log *transcriptLog) refresh() {
 	if err != nil {
 		return
 	}
-	defer handle.Close()
+	defer func() { _ = handle.Close() }()
 	information, err := handle.Stat()
 	if err != nil {
 		return

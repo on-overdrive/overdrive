@@ -13,7 +13,6 @@
 package confinement
 
 import (
-	"errors"
 	"strings"
 )
 
@@ -42,8 +41,6 @@ type Confinement struct {
 	GitBashVariable string `json:"gitBashVariable,omitempty"`
 }
 
-var errNothingWritable = errors.New("a confined process needs a writable folder and a temporary one")
-
 // temporaryVariables name the temporary folder for the programs of Windows
 // and for those that come from Unix.
 var temporaryVariables = []string{"TEMP", "TMP", "TMPDIR"}
@@ -70,11 +67,4 @@ func isTemporaryVariable(name string) bool {
 		}
 	}
 	return false
-}
-
-func (confinement Confinement) validate() error {
-	if len(confinement.WritableFolders) == 0 || confinement.TemporaryFolder == "" {
-		return errNothingWritable
-	}
-	return nil
 }
