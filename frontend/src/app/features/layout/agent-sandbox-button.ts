@@ -39,6 +39,8 @@ export class AgentSandboxButton {
   readonly taskId = input.required<string>();
   readonly terminalId = input.required<string>();
   readonly provider = input.required<string>();
+  /** Whether the agent runs, for a view that knows it; else read from its terminal. */
+  readonly running = input<boolean | undefined>(undefined);
 
   protected readonly store = inject(AgentSandboxStore);
   private readonly setting = inject(SandboxSettingStore);
@@ -50,7 +52,7 @@ export class AgentSandboxButton {
     () =>
       this.store.canSandbox(this.provider()) &&
       (this.setting.isEnabled(this.provider()) || this.sandboxed()) &&
-      this.terminalStates.stateOf(this.terminalId()).running &&
+      (this.running() ?? this.terminalStates.stateOf(this.terminalId()).running) &&
       this.store.sandboxOf(this.terminalId()) !== '',
   );
   protected readonly label = computed(() =>

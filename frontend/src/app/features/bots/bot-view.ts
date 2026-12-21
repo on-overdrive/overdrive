@@ -10,6 +10,7 @@ import { BotsStore } from '@core/workspace/bots-store';
 import { PanelsStore } from '@core/workspace/panels-store';
 import { SelectionStore } from '@core/workspace/selection-store';
 import { ChatView } from '@features/chat/chat-view';
+import { AgentSandboxButton } from '@features/layout/agent-sandbox-button';
 import { BotPortrait } from './bot-portrait';
 import { IconButton } from '@shared/icon-button';
 import { LoadingIndicator } from '@shared/loading-indicator';
@@ -32,6 +33,7 @@ const REFRESH_MILLISECONDS = 4000;
     BotPortrait,
     BotConversationList,
     ChatView,
+    AgentSandboxButton,
     IconButton,
     LoadingIndicator,
   ],
@@ -46,6 +48,14 @@ const REFRESH_MILLISECONDS = 4000;
           </span>
         </div>
         <span class="spacer"></span>
+        @if (selected(); as conversation) {
+          <app-agent-sandbox-button
+            [taskId]="bot.taskId"
+            [terminalId]="conversation.terminalId"
+            [provider]="bot.providerIdentifier"
+            [running]="conversation.running"
+          />
+        }
         <app-icon-button
           icon="settings"
           label="Bot settings"
