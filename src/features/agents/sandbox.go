@@ -12,6 +12,8 @@ type Sandbox struct {
 	// WritableFolders are the absolute folders the agent may write to besides
 	// its working directory.
 	WritableFolders []string
+	// CacheFolders are the caches of package managers, writable too.
+	CacheFolders []string
 }
 
 const (
@@ -58,7 +60,7 @@ func NewSandbox(workingDirectory string, homeDirectory string) *Sandbox {
 	for _, cache := range packageCaches {
 		folder := filepath.Join(homeDirectory, filepath.FromSlash(cache))
 		if information, err := os.Stat(folder); err == nil && information.IsDir() {
-			sandbox.WritableFolders = append(sandbox.WritableFolders, folder)
+			sandbox.CacheFolders = append(sandbox.CacheFolders, folder)
 		}
 	}
 	return sandbox

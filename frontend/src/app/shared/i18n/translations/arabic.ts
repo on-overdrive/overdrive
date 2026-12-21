@@ -835,6 +835,22 @@ export const ARABIC: Record<string, string> = {
     'خطير: قد يقرأ برنامج يعمل بحسابك، بما في ذلك الوكلاء، كلمة مرور محفوظة ويستخدم المضيف دون سؤالك. يُفضَّل استخدام مفتاح أو طلبها في كل مرة.',
   'You type the password each time an agent uses the host, even when allowed':
     'تكتب كلمة المرور في كل مرة يستخدم فيها وكيل المضيف، حتى لو كان مسموحًا له',
+  Passphrase: 'عبارة المرور',
+  'No passphrase': 'بدون عبارة مرور',
+  'Asked each time': 'تُطلب في كل مرة',
+  'Saved passphrase': 'عبارة مرور محفوظة',
+  'Passphrase that opens the key': 'عبارة المرور التي تفتح المفتاح',
+  'For a key without a passphrase, or one your ssh agent holds':
+    'لمفتاح بدون عبارة مرور، أو يحتفظ به وكيل ssh لديك',
+  'You type the passphrase each time an agent uses the host, even when allowed':
+    'تكتب عبارة المرور في كل مرة يستخدم فيها وكيل المضيف، حتى لو كان مسموحًا له',
+  'Dangerous: a program running under your account, agents included, could read a saved passphrase and use the key on every host that accepts it, without asking you. Prefer your ssh agent, or be asked each time.':
+    'خطر: قد يقرأ برنامج يعمل بحسابك، بما في ذلك الوكلاء، عبارة مرور محفوظة ويستخدم المفتاح على كل مضيف يقبله دون سؤالك. يُفضَّل استخدام وكيل ssh، أو أن تُطلب منك في كل مرة.',
+  'The first start in the sandbox prepares it, which can take a minute':
+    'يُجهَّز صندوق العزل عند أول تشغيل فيه، وقد يستغرق ذلك دقيقة',
+  'Passphrase of the key': 'عبارة مرور المفتاح',
+  'Passphrase of the key {key}, not saved': 'عبارة مرور المفتاح {key}، لا تُحفظ',
+  'This passphrase does not open the key': 'عبارة المرور هذه لا تفتح المفتاح',
   'Password of {connection}, not saved': 'كلمة مرور {connection}، لا تُحفظ',
   'Open a terminal connected to the host': 'فتح طرفية متصلة بالمضيف',
   Connect: 'اتصال',

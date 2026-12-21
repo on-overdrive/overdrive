@@ -22,6 +22,9 @@ type Confinement struct {
 	// WritableFolders are writable with all they hold; those that are missing
 	// are created.
 	WritableFolders []string `json:"writableFolders"`
+	// CacheFolders are writable too, but may hold so many files that Open does
+	// not wait for them: until it went through one, the process only reads it.
+	CacheFolders []string `json:"cacheFolders,omitempty"`
 	// WritableFiles are files writable in place, outside the folders. Those
 	// that do not exist are left out.
 	WritableFiles []string `json:"writableFiles,omitempty"`

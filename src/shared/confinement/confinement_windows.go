@@ -5,8 +5,10 @@ package confinement
 import (
 	"errors"
 	"fmt"
+	"log/slog"
 	"os"
 	"path/filepath"
+	"sync"
 	"syscall"
 
 	"github.com/overdrive-app/overdrive/src/shared/pathidentity"
@@ -14,11 +16,45 @@ import (
 
 const createdFolderMode = 0o700
 
+// openingCaches keeps two agents that start together from going through the
+// same caches twice.
+var openingCaches sync.Mutex
+
 // Open does what takes long the first time: it opens the folders to the
-// sandbox and copies Git. Prepare does it too, at once when it is done.
+// sandbox and copies Git. Prepare does it too, at once when it is done. Open
+// alone opens the caches, and returns before that ends.
 func (confinement Confinement) Open() error {
-	_, err := confinement.open()
-	return err
+	if _, err := confinement.open(); err != nil {
+		return err
+	}
+	if len(confinement.CacheFolders) > 0 {
+		go confinement.openCaches()
+	}
+	return nil
+}
+
+// openCaches opens the caches that exist. One that cannot be stays read only:
+// the sandbox only allows less.
+func (confinement Confinement) openCaches() {
+	openingCaches.Lock()
+	defer openingCaches.Unlock()
+	protected, err := resolvedPaths(confinement.ProtectedPaths)
+	if err != nil {
+		slog.Warn("opening the caches to the sandbox", "error", err)
+		return
+	}
+	for _, cache := range confinement.CacheFolders {
+		resolved, err := filepath.EvalSymlinks(cache)
+		if errors.Is(err, os.ErrNotExist) {
+			continue
+		}
+		if err == nil {
+			err = openFolder(resolved, protected)
+		}
+		if err != nil {
+			slog.Warn("opening a cache to the sandbox", "folder", cache, "error", err)
+		}
+	}
 }
 
 // Prepare opens the paths to the sandbox, then returns the attributes that

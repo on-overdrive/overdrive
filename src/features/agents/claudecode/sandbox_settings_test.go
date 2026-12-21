@@ -41,7 +41,7 @@ func launchedSettings(t *testing.T, request agents.LaunchRequest) map[string]jso
 func TestASandboxedLaunchConfinesTheCommandsOfClaudeCode(t *testing.T) {
 	settings := launchedSettings(t, agents.LaunchRequest{
 		HookExecutable: "/opt/overdrive",
-		Sandbox:        &agents.Sandbox{WritableFolders: []string{"/work/repository/.git", "/home/user/.npm"}},
+		Sandbox:        &agents.Sandbox{WritableFolders: []string{"/work/repository/.git"}, CacheFolders: []string{"/home/user/.npm"}},
 	})
 
 	var sandbox launchedSandbox

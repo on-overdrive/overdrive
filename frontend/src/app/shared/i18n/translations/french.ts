@@ -932,6 +932,22 @@ export const FRENCH: Record<string, string> = {
     'Dangereux : un programme lancé sous votre compte, agents compris, pourrait lire un mot de passe enregistré et utiliser l’hôte sans vous demander. Préférez une clé, ou la saisie à chaque fois.',
   'You type the password each time an agent uses the host, even when allowed':
     'Vous saisissez le mot de passe chaque fois qu’un agent utilise l’hôte, même s’il y est autorisé',
+  Passphrase: 'Phrase secrète',
+  'No passphrase': 'Sans phrase secrète',
+  'Asked each time': 'Demandée à chaque fois',
+  'Saved passphrase': 'Phrase secrète enregistrée',
+  'Passphrase that opens the key': 'Phrase secrète qui ouvre la clé',
+  'For a key without a passphrase, or one your ssh agent holds':
+    'Pour une clé sans phrase secrète, ou que votre agent ssh détient',
+  'You type the passphrase each time an agent uses the host, even when allowed':
+    'Vous saisissez la phrase secrète chaque fois qu’un agent utilise l’hôte, même s’il y est autorisé',
+  'Dangerous: a program running under your account, agents included, could read a saved passphrase and use the key on every host that accepts it, without asking you. Prefer your ssh agent, or be asked each time.':
+    'Dangereux : un programme lancé sous votre compte, agents compris, pourrait lire une phrase secrète enregistrée et utiliser la clé sur tous les hôtes qui l’acceptent, sans vous demander. Préférez votre agent ssh, ou la saisie à chaque fois.',
+  'The first start in the sandbox prepares it, which can take a minute':
+    'Le premier démarrage dans le bac à sable le prépare, ce qui peut prendre une minute',
+  'Passphrase of the key': 'Phrase secrète de la clé',
+  'Passphrase of the key {key}, not saved': 'Phrase secrète de la clé {key}, non enregistrée',
+  'This passphrase does not open the key': 'Cette phrase secrète n’ouvre pas la clé',
   'Password of {connection}, not saved': 'Mot de passe de {connection}, non enregistré',
   'Open a terminal connected to the host': 'Ouvrir un terminal connecté à l’hôte',
   Connect: 'Se connecter',

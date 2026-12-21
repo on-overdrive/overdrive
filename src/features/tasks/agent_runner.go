@@ -211,7 +211,7 @@ func (orchestrator *Orchestrator) StartAgent(request AgentStartRequest) error {
 	})
 	if err != nil {
 		_ = orchestrator.dependencies.Sessions.End(session.ID, time.Now(), -1)
-		return failures.Wrap(failures.KindExecutableMissing, "could not start the agent", err)
+		return failures.Wrap(failures.KindExecutableMissing, "could not start the agent: "+readableError(err), err)
 	}
 
 	orchestrator.mutex.Lock()

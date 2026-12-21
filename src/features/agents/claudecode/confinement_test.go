@@ -28,7 +28,7 @@ func TestOverdriveConfinesClaudeCodeWhereItHasNoSandbox(t *testing.T) {
 		WorkingDirectory: repository,
 		HookExecutable:   "/opt/overdrive",
 		AccountDirectory: account,
-		Sandbox:          &agents.Sandbox{WritableFolders: []string{"/home/user/.npm"}},
+		Sandbox:          &agents.Sandbox{WritableFolders: []string{"/work/shared/.git"}, CacheFolders: []string{"/home/user/.npm"}},
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -41,8 +41,11 @@ func TestOverdriveConfinesClaudeCodeWhereItHasNoSandbox(t *testing.T) {
 	if confined == nil {
 		t.Fatal("the agent is not confined")
 	}
-	if want := []string{repository, account, "/home/user/.npm"}; !slices.Equal(confined.WritableFolders, want) {
+	if want := []string{repository, account, "/work/shared/.git"}; !slices.Equal(confined.WritableFolders, want) {
 		t.Errorf("writable folders = %q, want %q", confined.WritableFolders, want)
+	}
+	if want := []string{"/home/user/.npm"}; !slices.Equal(confined.CacheFolders, want) {
+		t.Errorf("cache folders = %q, want %q", confined.CacheFolders, want)
 	}
 	if want := []string{filepath.Join(account, ".claude.json")}; !slices.Equal(confined.WritableFiles, want) {
 		t.Errorf("writable files = %q, want %q", confined.WritableFiles, want)

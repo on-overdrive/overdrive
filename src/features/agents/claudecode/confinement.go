@@ -65,6 +65,7 @@ func (provider *Provider) confine(request agents.LaunchRequest) (agents.LaunchRe
 	}
 	confined := &confinement.Confinement{
 		WritableFolders: append([]string{request.WorkingDirectory, configuration}, request.Sandbox.WritableFolders...),
+		CacheFolders:    request.Sandbox.CacheFolders,
 		WritableFiles:   []string{state},
 		ProtectedPaths:  protected,
 		TemporaryFolder: temporaryFolderOf(request.WorkingDirectory),

@@ -1,6 +1,8 @@
 package claudecode
 
 import (
+	"slices"
+
 	"github.com/overdrive-app/overdrive/src/features/agents"
 )
 
@@ -52,7 +54,7 @@ func sandboxSettings(sandbox agents.Sandbox) *sandboxSetting {
 		Enabled:                  true,
 		FailIfUnavailable:        true,
 		AllowUnsandboxedCommands: false,
-		Filesystem:               sandboxFilesystemSetting{AllowWrite: sandbox.WritableFolders},
+		Filesystem:               sandboxFilesystemSetting{AllowWrite: slices.Concat(sandbox.WritableFolders, sandbox.CacheFolders)},
 		Network:                  sandboxNetworkSetting{AllowLocalBinding: true},
 		ExcludedCommands:         []string{commandLineCommand},
 		Credentials:              sandboxCredentialsSetting{Preset: credentialsPreset},

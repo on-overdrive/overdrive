@@ -8,6 +8,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"unsafe"
 
@@ -43,6 +44,7 @@ func openFolder(folder string, protected []string) error {
 	if err := allowLabelling(folder); err != nil {
 		return err
 	}
+	labels := startWorkers()
 	err := filepath.WalkDir(folder, func(path string, entry fs.DirEntry, err error) error {
 		if err != nil {
 			return skipUnreadable(entry)
@@ -60,19 +62,33 @@ func openFolder(folder string, protected []string) error {
 		if entry.Type()&(fs.ModeSymlink|fs.ModeIrregular) != 0 {
 			return nil
 		}
+		if !entry.IsDir() && isProgram(path) {
+			return nil
+		}
 		label := openFileLabel
 		if entry.IsDir() {
 			label = openFolderLabel
 		}
 		// What the user may not label, or what is gone, stays read only: the
 		// sandbox only allows less.
-		_ = setLabel(path, label)
+		labels.do(func() { _ = setLabel(path, label) })
 		return nil
 	})
+	labels.wait()
 	if err != nil {
 		return err
 	}
 	return setLabel(folder, openFolderLabel)
+}
+
+// programExtensions are those Windows starts a program from at the level of
+// its file, when lower than the one of whoever starts it: a program of a
+// cache, such as the Go toolchain, would no longer write outside the sandbox.
+// The sandbox still runs them, without replacing them.
+var programExtensions = []string{".exe", ".com", ".scr"}
+
+func isProgram(path string) bool {
+	return slices.Contains(programExtensions, strings.ToLower(filepath.Ext(path)))
 }
 
 // skipUnreadable goes on with the rest of a folder that cannot be listed.

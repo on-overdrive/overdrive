@@ -75,11 +75,13 @@ func TestTheSandboxOfAWorktreeAllowsItsRepositoryAndTheExistingCaches(t *testing
 
 	sandbox := NewSandbox(worktree, home)
 
-	expected := []string{filepath.Join(repository, ".git"), filepath.Join(home, ".npm"), filepath.Join(home, "go", "pkg", "mod")}
-	if !slices.Equal(sandbox.WritableFolders, expected) {
+	if expected := []string{filepath.Join(repository, ".git")}; !slices.Equal(sandbox.WritableFolders, expected) {
 		t.Fatalf("writable folders = %q, want %q", sandbox.WritableFolders, expected)
 	}
-	for _, folder := range sandbox.WritableFolders {
+	if expected := []string{filepath.Join(home, ".npm"), filepath.Join(home, "go", "pkg", "mod")}; !slices.Equal(sandbox.CacheFolders, expected) {
+		t.Fatalf("cache folders = %q, want %q", sandbox.CacheFolders, expected)
+	}
+	for _, folder := range slices.Concat(sandbox.WritableFolders, sandbox.CacheFolders) {
 		if folder == home {
 			t.Fatal("the home folder itself is never writable")
 		}

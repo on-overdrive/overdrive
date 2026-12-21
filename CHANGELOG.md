@@ -46,9 +46,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   saved, in the Keychain on macOS and in a file only you can read elsewhere.
   Saving it is dangerous, as the settings warn: programs running under your
   account could read it. Agents never receive the password.
+- An SSH connection can use a key with a passphrase, typed each time it is used
+  or saved, in the Keychain on macOS and in a file only you can read elsewhere.
+  Saving it is dangerous, as the settings warn. Agents never receive it.
 
 ### Fixed
 
+- On Windows, no terminal window opens any more while Overdrive looks for the
+  updates of the agents, as it does after its own update, or reads the sign-in
+  of a Claude account.
+- On Windows, an agent starts in the sandbox even when terminals left running by
+  an update still belong to a version of Overdrive without it.
+- On Windows, the first agent in the sandbox no longer stays on Starting for
+  minutes: the package caches open while it runs, and may refuse downloads until
+  then. The pane tells that the sandbox is being prepared.
+- On Windows, opening a folder to the sandbox no longer lowers the programs it
+  holds, such as the Go toolchain of the module cache, which then could not write
+  outside the sandbox even when you ran them yourself. Programs lowered by
+  0.34.0-dev stay so: `icacls <program> /setintegritylevel medium` restores one.
+- On Windows, two Overdrive applications, such as an installed one and one in
+  development, can prepare the sandbox at the same time.
+- When an agent cannot start, the message tells why.
 - What a bot may use without asking shows its name in the settings of an SSH
   connection, rather than an identifier.
 - The Delete button of an SSH connection shows in the light theme.

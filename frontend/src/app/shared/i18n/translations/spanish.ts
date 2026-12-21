@@ -851,6 +851,22 @@ export const SPANISH: Record<string, string> = {
     'Peligroso: un programa que se ejecute con tu cuenta, incluidos los agentes, podría leer una contraseña guardada y usar el host sin preguntarte. Es preferible una clave, o que se pida cada vez.',
   'You type the password each time an agent uses the host, even when allowed':
     'Escribes la contraseña cada vez que un agente usa el host, aunque esté permitido',
+  Passphrase: 'Frase de contraseña',
+  'No passphrase': 'Sin frase de contraseña',
+  'Asked each time': 'Pedida cada vez',
+  'Saved passphrase': 'Frase de contraseña guardada',
+  'Passphrase that opens the key': 'Frase de contraseña que abre la clave',
+  'For a key without a passphrase, or one your ssh agent holds':
+    'Para una clave sin frase de contraseña, o que guarda su agente ssh',
+  'You type the passphrase each time an agent uses the host, even when allowed':
+    'Escribe la frase de contraseña cada vez que un agente usa el host, aunque esté permitido',
+  'Dangerous: a program running under your account, agents included, could read a saved passphrase and use the key on every host that accepts it, without asking you. Prefer your ssh agent, or be asked each time.':
+    'Peligroso: un programa que se ejecute con su cuenta, agentes incluidos, podría leer una frase de contraseña guardada y usar la clave en todos los hosts que la aceptan, sin preguntarle. Prefiera su agente ssh, o que se le pida cada vez.',
+  'The first start in the sandbox prepares it, which can take a minute':
+    'El primer inicio en el entorno aislado lo prepara, lo que puede tardar un minuto',
+  'Passphrase of the key': 'Frase de contraseña de la clave',
+  'Passphrase of the key {key}, not saved': 'Frase de contraseña de la clave {key}, no se guarda',
+  'This passphrase does not open the key': 'Esta frase de contraseña no abre la clave',
   'Password of {connection}, not saved': 'Contraseña de {connection}, no se guarda',
   'Open a terminal connected to the host': 'Abrir un terminal conectado al host',
   Connect: 'Conectar',

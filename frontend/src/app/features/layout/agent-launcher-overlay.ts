@@ -13,6 +13,11 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
     <div class="card">
       @if (starting()) {
         <p class="title">{{ 'Starting…' | t }}</p>
+        @if (sandboxed()) {
+          <p class="muted">
+            {{ 'The first start in the sandbox prepares it, which can take a minute' | t }}
+          </p>
+        }
       } @else {
         <p class="title">{{ (exited() ? 'The agent stopped' : 'The agent is not running') | t }}</p>
         @if (exited()) {
@@ -78,6 +83,8 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
 export class AgentLauncherOverlay {
   readonly canResume = input(true);
   readonly starting = input(false);
+  /** Whether agents may start in the sandbox Overdrive prepares. */
+  readonly sandboxed = input(false);
   readonly exited = input(false);
   readonly exitCode = input(0);
   readonly started = output<void>();

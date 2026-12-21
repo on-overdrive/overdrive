@@ -298,8 +298,10 @@ func TestGitBashRunsInTheSandbox(t *testing.T) {
 // a copy, as do the hooks of git.
 func TestGitAndItsBashRunInTheSandboxBesideAnotherOne(t *testing.T) {
 	bash := gitBash(t)
-	startFreeBash(t, bash)
 	folders := newSandboxFolders(t)
+	// After the folders, to stop before they go: Windows deletes no link to a
+	// program that runs.
+	startFreeBash(t, bash)
 	folders.confinement.GitCopiesFolder = filepath.Join(filepath.Dir(folders.others), "copies")
 	folders.confinement.GitBashVariable = "SANDBOX_BASH"
 	gittest.Run(t, folders.worktree, "init", "--quiet")
@@ -439,5 +441,112 @@ func BenchmarkOpeningALargeFolder(b *testing.B) {
 		if _, err := folders.confinement.open(); err != nil {
 			b.Fatal(err)
 		}
+	}
+}
+
+func TestTheCachesOpenWithoutHoldingUpTheAgent(t *testing.T) {
+	folders := newSandboxFolders(t)
+	cache := filepath.Join(filepath.Dir(folders.worktree), "cache")
+	makeFolder(t, filepath.Join(cache, "nested"))
+	writeText(t, filepath.Join(cache, "nested", "existing.txt"), "before")
+	folders.confinement.CacheFolders = []string{cache, filepath.Join(cache, "missing")}
+
+	openingCaches.Lock()
+	err := folders.confinement.Open()
+	if err == nil {
+		folders.mustFail(t, "cmd", "/c", "echo early> ..\\cache\\new.txt")
+	}
+	openingCaches.Unlock()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for deadline := time.Now().Add(10 * time.Second); ; time.Sleep(20 * time.Millisecond) {
+		opened, err := hasLabel(cache, openFolderLabel)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if opened {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("the cache stays closed")
+		}
+	}
+	folders.mustRun(t, "cmd", "/c", "echo after> ..\\cache\\nested\\existing.txt")
+}
+
+func TestATreeIsLinkedWithoutOpeningItToTheSandbox(t *testing.T) {
+	folders := newSandboxFolders(t)
+	original := filepath.Join(folders.others, "bin", "program.txt")
+	makeFolder(t, filepath.Dir(original))
+	writeText(t, original, "untouched")
+	linked := filepath.Join(filepath.Dir(folders.others), "linked")
+
+	if err := linkTree(folders.others, linked); err != nil {
+		t.Fatal(err)
+	}
+
+	first, _ := os.Stat(original)
+	second, err := os.Stat(filepath.Join(linked, "bin", "program.txt"))
+	if err != nil || !os.SameFile(first, second) {
+		t.Fatalf("the file is not a link: %v", err)
+	}
+	folders.mustFail(t, "cmd", "/c", "echo changed> ..\\linked\\bin\\program.txt")
+	copied := filepath.Join(linked, "copy.txt")
+	if err := copyFile(original, copied); err != nil || textOf(t, copied) != "untouched" {
+		t.Fatalf("copyFile() error = %v", err)
+	}
+}
+
+// Two applications, the installed one and one in development, may copy Git at
+// the same time: the second finds the copy of the first.
+func TestACopyOfGitFinishedTwiceKeepsTheFirst(t *testing.T) {
+	folder := t.TempDir()
+	copied := filepath.Join(folder, "git-copy")
+	for _, copy := range []string{copied, filepath.Join(folder, "partial-1")} {
+		if err := os.MkdirAll(filepath.Join(copy, "cmd"), 0o700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(copy, "cmd", "git.exe"), []byte(copy), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := settleCopy(filepath.Join(folder, "partial-1"), copied); err != nil {
+		t.Fatalf("settleCopy() = %v", err)
+	}
+	if content, _ := os.ReadFile(filepath.Join(copied, "cmd", "git.exe")); string(content) != copied {
+		t.Fatalf("the copy holds %q", content)
+	}
+	if _, err := os.Stat(filepath.Join(folder, "partial-1")); !os.IsNotExist(err) {
+		t.Fatalf("the second copy stays: %v", err)
+	}
+	if err := settleCopy(filepath.Join(folder, "partial-2"), filepath.Join(folder, "git-other")); err == nil {
+		t.Fatal("settleCopy() of a missing copy succeeded")
+	}
+}
+
+// A program of an open folder, such as the Go toolchain in the cache of
+// modules, keeps running at the level of whoever starts it.
+func TestAProgramOfAnOpenFolderRunsAtTheLevelOfTheUser(t *testing.T) {
+	folder := t.TempDir()
+	program := filepath.Join(folder, "whoami.exe")
+	if err := copyFile(filepath.Join(os.Getenv("SystemRoot"), "System32", "whoami.exe"), program); err != nil {
+		t.Fatal(err)
+	}
+	writeText(t, filepath.Join(folder, "data.txt"), "data")
+	if err := openFolder(folder, nil); err != nil {
+		t.Fatalf("openFolder() = %v", err)
+	}
+	if labelled, err := hasLabel(filepath.Join(folder, "data.txt"), openFileLabel); err != nil || !labelled {
+		t.Fatalf("data.txt is not open: %v", err)
+	}
+	output, err := exec.Command(program, "/groups").CombinedOutput()
+	if err != nil {
+		t.Fatalf("running the program: %v\n%s", err, output)
+	}
+	const mediumLevel = "S-1-16-8192"
+	if !strings.Contains(string(output), mediumLevel) {
+		t.Fatalf("the program runs below the level of the user:\n%s", output)
 	}
 }

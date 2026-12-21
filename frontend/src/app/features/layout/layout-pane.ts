@@ -9,6 +9,7 @@ import {
 } from '@backend/domain';
 import { Service as SessionsService } from '@backend/features/sessions';
 import { ContextMenuStore } from '@core/dialogs/context-menu-store';
+import { SandboxSettingStore } from '@core/workspace/sandbox-setting-store';
 import { ToastStore } from '@core/notifications/toast-store';
 import { PromptCacheStore } from '@core/workspace/prompt-cache-store';
 import { SelectionStore } from '@core/workspace/selection-store';
@@ -70,6 +71,7 @@ export class LayoutPane {
   readonly node = input.required<LayoutNode>();
 
   protected readonly layouts = inject(LayoutsStore);
+  protected readonly sandboxes = inject(SandboxSettingStore);
   private readonly terminalStates = inject(TerminalStatesStore);
   private readonly tasks = inject(TasksStore);
   private readonly toasts = inject(ToastStore);

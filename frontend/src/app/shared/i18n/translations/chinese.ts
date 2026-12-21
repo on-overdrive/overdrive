@@ -823,6 +823,22 @@ export const CHINESE: Record<string, string> = {
     '危险：以你的账户运行的程序（包括代理）可能读取已保存的密码，并在不询问你的情况下使用该主机。建议使用密钥，或每次询问。',
   'You type the password each time an agent uses the host, even when allowed':
     '每次代理使用该主机时你都需要输入密码，即使已获允许',
+  Passphrase: '密码短语',
+  'No passphrase': '无密码短语',
+  'Asked each time': '每次询问',
+  'Saved passphrase': '已保存的密码短语',
+  'Passphrase that opens the key': '用于解锁密钥的密码短语',
+  'For a key without a passphrase, or one your ssh agent holds':
+    '适用于没有密码短语的密钥，或由 ssh 代理保管的密钥',
+  'You type the passphrase each time an agent uses the host, even when allowed':
+    '每次代理使用该主机时，即使已获允许，您也需要输入密码短语',
+  'Dangerous: a program running under your account, agents included, could read a saved passphrase and use the key on every host that accepts it, without asking you. Prefer your ssh agent, or be asked each time.':
+    '危险：在您账户下运行的程序（包括代理）可能读取已保存的密码短语，并在未询问您的情况下在所有接受该密钥的主机上使用它。建议使用 ssh 代理，或每次询问。',
+  'The first start in the sandbox prepares it, which can take a minute':
+    '首次在沙盒中启动时需要进行准备，可能需要一分钟',
+  'Passphrase of the key': '密钥的密码短语',
+  'Passphrase of the key {key}, not saved': '密钥 {key} 的密码短语，不会保存',
+  'This passphrase does not open the key': '此密码短语无法解锁该密钥',
   'Password of {connection}, not saved': '{connection} 的密码，不会保存',
   'Open a terminal connected to the host': '打开连接到该主机的终端',
   Connect: '连接',

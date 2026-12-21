@@ -186,6 +186,11 @@ export interface Sandbox {
      * its working directory.
      */
     "WritableFolders": string[] | null;
+
+    /**
+     * CacheFolders are the caches of package managers, writable too.
+     */
+    "CacheFolders": string[] | null;
 }
 
 /**
