@@ -1,67 +1,19 @@
 import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { onMacOS } from '@core/runtime/desktop-host';
 import { readFailure } from '@core/runtime/failure';
-import { Icon, type IconName } from '@shared/icon/icon';
-import { IconButton } from '@shared/icon-button/icon-button';
+import { Icon } from '@shared/icon/icon';
+import { ConnectionCardHeader } from '../connection-card-header/connection-card-header';
+import { TokenPermissions } from '../token-permissions/token-permissions';
+import type { ConnectionFields, ConnectionState, ConnectionStatus, Connector } from '../connection';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { isSaveShortcut } from '@shared/save-shortcut';
 import { openExternalUrl } from '@core/runtime/external-link';
 
-/** A permission to give a token, named as the page creating the token does. */
-export interface TokenPermission {
-  name: string;
-  access: 'Read' | 'Read and write';
-}
-
-/** What a service is, and what its connection asks for besides a token. */
-export interface ConnectionFields {
-  icon: IconName;
-  title: string;
-  /** A few words on what the connection brings. */
-  summary: string;
-  /** The label of the site field, for services that ask for one. */
-  siteLabel?: string;
-  sitePlaceholder?: string;
-  /** Whether the site may be left empty, as github.com needs none. */
-  siteOptional: boolean;
-  /** The label of the user field, for services that ask for one. */
-  userLabel?: string;
-  userPlaceholder?: string;
-  userOptional?: boolean;
-  /** The page of the service where a token is created, empty without a site. */
-  tokenPage: (siteUrl: string, user: string) => string;
-  /** What the token needs, for a page that cannot be opened with it chosen already. */
-  tokenPermissions?: TokenPermission[];
-  /** What else to choose on that page. */
-  tokenAdvice?: string;
-}
-
-/** The saved connection of a service, without its token. */
-export interface ConnectionState {
-  siteUrl: string;
-  user: string;
-  hasToken: boolean;
-  /** Whether something is saved, to test and to forget. */
-  saved: boolean;
-  /** A login used when no token is saved, such as the GitHub CLI's. */
-  borrowedFrom?: string;
-}
-
-/** Saves, tests and forgets the connection of a service. */
-export interface Connector {
-  save(request: { siteUrl: string; user: string; token: string }): Promise<void>;
-  /** Returns the name of the account the connection uses. */
-  test(): Promise<string>;
-  disconnect(): Promise<void>;
-}
-
-type StatusKind = 'idle' | 'checking' | 'connected' | 'failed';
-
 /** A service in the settings: its connection state, and the form to change it. */
 @Component({
   selector: 'app-connection-card',
-  imports: [TranslatePipe, Icon, IconButton],
+  imports: [TranslatePipe, Icon, ConnectionCardHeader, TokenPermissions],
   templateUrl: './connection-card.html',
   styleUrl: '../connection-card.css',
 })
@@ -75,7 +27,7 @@ export class ConnectionCard {
   protected readonly user = signal('');
   protected readonly token = signal('');
   protected readonly busy = signal(false);
-  protected readonly statusKind = signal<StatusKind>('idle');
+  protected readonly statusKind = signal<ConnectionStatus>('idle');
   protected readonly account = signal('');
   protected readonly failure = signal('');
   protected readonly tokenStorage = onMacOS()
@@ -99,25 +51,6 @@ export class ConnectionCard {
       (fields.siteOptional || !fields.siteLabel || this.siteUrl().trim() !== '') &&
       (!fields.userLabel || fields.userOptional || this.user().trim() !== '')
     );
-  });
-  protected readonly statusText = computed(() => {
-    switch (this.statusKind()) {
-      case 'checking':
-        return this.i18n.t('Checking…');
-      case 'connected':
-        return this.i18n.t('Connected as {account}', { account: this.account() });
-      case 'failed':
-        return this.i18n.t('Connection failed');
-      default:
-        return this.i18n.t('Not connected');
-    }
-  });
-  /** Where the connection comes from, when it is not a saved token. */
-  protected readonly statusDetail = computed(() => {
-    const state = this.state();
-    return this.statusKind() === 'connected' && !state.hasToken && state.borrowedFrom
-      ? this.i18n.t('Through the {source} login', { source: state.borrowedFrom })
-      : '';
   });
   protected readonly tokenPlaceholder = computed(() => {
     const state = this.state();

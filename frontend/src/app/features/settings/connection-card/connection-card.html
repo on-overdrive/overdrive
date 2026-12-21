@@ -1,25 +1,12 @@
-<header>
-  <span class="logo"><app-icon [name]="fields().icon" [size]="18" /></span>
-  <span class="heading">
-    <span class="title">{{ fields().title }}</span>
-    <span class="summary">{{ fields().summary | t }}</span>
-  </span>
-  <span class="status" [attr.data-kind]="statusKind()" [title]="statusDetail()">
-    <span class="dot"></span>{{ statusText() }}
-    @if (statusDetail()) {
-      <app-icon name="terminal" [size]="12" />
-    }
-  </span>
-  @if (testable()) {
-    <app-icon-button
-      icon="refresh"
-      label="Test the connection"
-      [size]="14"
-      [disabled]="busy() || statusKind() === 'checking'"
-      (pressed)="test()"
-    />
-  }
-</header>
+<app-connection-card-header
+  [fields]="fields()"
+  [status]="statusKind()"
+  [account]="account()"
+  [borrowedFrom]="state().hasToken ? '' : (state().borrowedFrom ?? '')"
+  [testable]="testable()"
+  [busy]="busy()"
+  (tested)="test()"
+/>
 
 <form (submit)="$event.preventDefault(); save()" (keydown)="saveOnShortcut($event)">
   @if (fields().siteLabel; as siteLabel) {
@@ -65,19 +52,7 @@
     </span>
   </label>
   @if (fields().tokenPermissions; as permissions) {
-    <div class="permissions">
-      <span>{{ 'Permissions the token needs:' | t }}</span>
-      <ul>
-        @for (permission of permissions; track permission.name) {
-          <li>
-            <span class="monospace">{{ permission.name }}</span> {{ permission.access | t }}
-          </li>
-        }
-      </ul>
-      @if (fields().tokenAdvice; as advice) {
-        <span>{{ advice | t }}</span>
-      }
-    </div>
+    <app-token-permissions [permissions]="permissions" [advice]="fields().tokenAdvice ?? ''" />
   }
   <div class="actions">
     @if (failure()) {

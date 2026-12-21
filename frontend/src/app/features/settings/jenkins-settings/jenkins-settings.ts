@@ -5,12 +5,8 @@ import { ToastStore } from '@core/notifications/toast-store';
 import { ProjectsStore } from '@core/workspace/projects-store';
 import { Icon } from '@shared/icon/icon';
 import { ProjectAvatar } from '@shared/project-avatar/project-avatar';
-import {
-  ConnectionCard,
-  type ConnectionFields,
-  type ConnectionState,
-  type Connector,
-} from '../connection-card/connection-card';
+import { ConnectionCard } from '../connection-card/connection-card';
+import type { ConnectionFields, ConnectionState, Connector } from '../connection';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { jenkinsTokenPage } from '../jenkins-token-page';
 

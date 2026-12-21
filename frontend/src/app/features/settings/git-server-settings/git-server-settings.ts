@@ -7,12 +7,8 @@ import { BabysitterCard } from '../babysitter-card/babysitter-card';
 import { PullRequestBoardCard } from '../pull-request-board-card/pull-request-board-card';
 import { ReviewPromptCard } from '../review-prompt-card/review-prompt-card';
 import { ServiceTabs, type ServiceTab } from '../service-tabs/service-tabs';
-import {
-  ConnectionCard,
-  type ConnectionFields,
-  type ConnectionState,
-  type Connector,
-} from '../connection-card/connection-card';
+import { ConnectionCard } from '../connection-card/connection-card';
+import type { ConnectionFields, ConnectionState, Connector } from '../connection';
 
 const GITHUB_FIELDS: ConnectionFields = {
   icon: 'github',

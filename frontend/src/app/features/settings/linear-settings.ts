@@ -1,12 +1,8 @@
 import { Component, computed, inject } from '@angular/core';
 import { ConnectionsStore } from '@core/integrations/connections-store';
 import { LinearStore } from '@core/integrations/linear-store';
-import {
-  ConnectionCard,
-  type ConnectionFields,
-  type ConnectionState,
-  type Connector,
-} from './connection-card/connection-card';
+import { ConnectionCard } from './connection-card/connection-card';
+import type { ConnectionFields, ConnectionState, Connector } from './connection';
 
 const API_KEYS_PAGE = 'https://linear.app/settings/account/security';
 

@@ -1,12 +1,8 @@
 import { Component, computed, inject } from '@angular/core';
 import { ConnectionsStore } from '@core/integrations/connections-store';
 import { JiraStore } from '@core/integrations/jira-store';
-import {
-  ConnectionCard,
-  type ConnectionFields,
-  type ConnectionState,
-  type Connector,
-} from './connection-card/connection-card';
+import { ConnectionCard } from './connection-card/connection-card';
+import type { ConnectionFields, ConnectionState, Connector } from './connection';
 
 const API_TOKENS_PAGE = 'https://id.atlassian.com/manage-profile/security/api-tokens';
 
