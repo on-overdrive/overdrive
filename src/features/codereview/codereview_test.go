@@ -153,7 +153,7 @@ func TestSaveFileRefusesToWriteThroughALinkLeavingTheWorktree(t *testing.T) {
 	worktree := t.TempDir()
 	elsewhere := t.TempDir()
 	if err := os.Symlink(elsewhere, filepath.Join(worktree, "link")); err != nil {
-		t.Fatal(err)
+		t.Skip("symbolic links unavailable")
 	}
 	if err := SaveFile(worktree, "link/escape.txt", "text", ""); err == nil {
 		t.Fatal("saved through a link leaving the worktree")

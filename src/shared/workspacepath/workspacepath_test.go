@@ -13,7 +13,7 @@ func TestResolveKeepsPathsInTheFolder(t *testing.T) {
 		t.Fatal(err)
 	}
 	if err := os.Symlink(elsewhere, filepath.Join(folder, "link")); err != nil {
-		t.Fatal(err)
+		t.Skip("symbolic links unavailable")
 	}
 
 	cases := []struct {

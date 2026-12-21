@@ -71,7 +71,7 @@ func TestLocalPathsStayInsideTheWorktree(t *testing.T) {
 		t.Fatal(err)
 	}
 	if err := os.Symlink(outside, filepath.Join(worktree, "escape")); err != nil {
-		t.Fatal(err)
+		t.Skip("symbolic links unavailable")
 	}
 	cases := []struct {
 		path    string

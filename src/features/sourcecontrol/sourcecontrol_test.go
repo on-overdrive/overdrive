@@ -104,7 +104,7 @@ func TestDiscardFilesNeverDeletesOutsideAFileOfTheWorktree(t *testing.T) {
 	elsewhere := t.TempDir()
 	gittest.WriteFile(t, elsewhere, "kept.txt", "kept\n")
 	if err := os.Symlink(elsewhere, filepath.Join(repository, "link")); err != nil {
-		t.Fatal(err)
+		t.Skip("symbolic links unavailable")
 	}
 
 	for _, path := range []string{"", ".", "./", "..", "../outside", "/etc", "link/kept.txt"} {
@@ -125,7 +125,7 @@ func TestDiscardFilesDeletesALinkNotWhatItLeadsTo(t *testing.T) {
 	elsewhere := t.TempDir()
 	gittest.WriteFile(t, elsewhere, "kept.txt", "kept\n")
 	if err := os.Symlink(elsewhere, filepath.Join(repository, "link")); err != nil {
-		t.Fatal(err)
+		t.Skip("symbolic links unavailable")
 	}
 
 	if err := NewService(nil).DiscardFiles(repository, []string{"link"}); err != nil {
