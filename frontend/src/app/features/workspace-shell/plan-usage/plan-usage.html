@@ -1,0 +1,41 @@
+@if (usage.currentFiveHour(); as window) {
+  <button
+    type="button"
+    class="meter"
+    [attr.aria-expanded]="openWindow() === 'fiveHour'"
+    (click)="toggle('fiveHour')"
+  >
+    <app-usage-meter
+      label="5h"
+      [percentage]="window.usedPercentage"
+      [pace]="usage.paceOf(window, 'fiveHour')"
+      [detail]="
+        'Claude five hour limit, resets in {duration}' | t: { duration: resetIn(window.resetsAt) }
+      "
+    />
+  </button>
+}
+@if (usage.currentSevenDay(); as window) {
+  <button
+    type="button"
+    class="meter"
+    [attr.aria-expanded]="openWindow() === 'sevenDay'"
+    (click)="toggle('sevenDay')"
+  >
+    <app-usage-meter
+      label="7d"
+      [percentage]="window.usedPercentage"
+      [pace]="usage.paceOf(window, 'sevenDay')"
+      [detail]="
+        'Claude weekly limit, resets in {duration}' | t: { duration: resetIn(window.resetsAt) }
+      "
+    />
+  </button>
+}
+@if (openWindow(); as window) {
+  <app-usage-popover
+    [window]="window"
+    (windowChange)="openWindow.set($event)"
+    (closed)="openWindow.set(undefined)"
+  />
+}

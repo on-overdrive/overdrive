@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import { Service as ConversationsService, type Command } from '@backend/features/conversations';
-import type { Suggestion } from './chat-suggestions';
+import type { Suggestion } from './chat-suggestions/chat-suggestions';
 import {
   baseName,
   folderOf,

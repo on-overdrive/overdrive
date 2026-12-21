@@ -1,0 +1,18 @@
+<label class="search">
+  <app-icon name="search" [size]="12" />
+  <input
+    type="search"
+    [attr.aria-label]="'Filter the projects' | t"
+    [placeholder]="'Filter the projects' | t"
+    [value]="store.filter().text"
+    (input)="store.change({ text: $any($event.target).value })"
+    (keydown.escape)="store.change({ text: '' })"
+  />
+</label>
+<app-icon-button
+  icon="filter"
+  label="Show and sort the projects"
+  [size]="14"
+  [active]="store.filtering() || store.filter().sort !== 'custom'"
+  (pressed)="openMenu($event)"
+/>

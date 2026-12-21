@@ -1,0 +1,35 @@
+@if (task(); as task) {
+  <app-dialog-frame
+    [title]="'New agent in {task}' | t: { task: task.title }"
+    [width]="520"
+    (closed)="close()"
+  >
+    @if (agents.usable().length > 1) {
+      <app-agent-picker [providers]="agents.usable()" [(value)]="providerIdentifier" />
+    }
+    @if (choosesAccount()) {
+      <div class="field">
+        <span class="field-label">{{ 'Claude account' | t }}</span>
+        <app-select-menu
+          [label]="'Claude account' | t"
+          [options]="accountOptions()"
+          [(value)]="account"
+        />
+      </div>
+    }
+    <p class="field-hint">
+      {{ 'The agent works in' | t }} <span class="monospace">{{ task.worktreePath }}</span>.
+    </p>
+    <ng-container dialog-footer>
+      <button type="button" class="button" (click)="close()">{{ 'Cancel' | t }}</button>
+      <button
+        type="button"
+        class="button primary"
+        [disabled]="!providerIdentifier() || starting()"
+        (click)="start()"
+      >
+        {{ (starting() ? 'Starting…' : 'Start the agent') | t }}
+      </button>
+    </ng-container>
+  </app-dialog-frame>
+}

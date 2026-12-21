@@ -1,0 +1,75 @@
+<form (submit)="$event.preventDefault(); save()">
+  <label class="field">
+    <span class="field-label">{{ 'Name' | t }}</span>
+    <input
+      class="text-input"
+      spellcheck="false"
+      placeholder="github"
+      [value]="name()"
+      [attr.aria-invalid]="problem() ? 'true' : null"
+      (input)="name.set($any($event.target).value)"
+    />
+    @if (problem(); as problem) {
+      <span class="field-error" role="alert">{{ problemMessages[problem] | t }}</span>
+    }
+  </label>
+  <div class="field">
+    <span class="field-label">{{ 'Connection' | t }}</span>
+    <app-segmented-control [options]="transports" [(value)]="transport" />
+  </div>
+  @if (transport() === 'stdio') {
+    <label class="field">
+      <span class="field-label">{{ 'Command' | t }}</span>
+      <input
+        class="text-input monospace"
+        spellcheck="false"
+        placeholder="npx -y @modelcontextprotocol/server-github"
+        [value]="commandLine()"
+        (input)="commandLine.set($any($event.target).value)"
+      />
+    </label>
+    <label class="field">
+      <span class="field-label">{{ 'Environment variables' | t }}</span>
+      <textarea
+        class="text-area monospace"
+        rows="3"
+        spellcheck="false"
+        placeholder="GITHUB_TOKEN=…"
+        [value]="environment()"
+        (input)="environment.set($any($event.target).value)"
+      ></textarea>
+      <span class="field-hint">{{ 'One NAME=value per line' | t }}</span>
+    </label>
+  } @else {
+    <label class="field">
+      <span class="field-label">{{ 'Address' | t }}</span>
+      <input
+        class="text-input monospace"
+        spellcheck="false"
+        placeholder="https://example.com/mcp"
+        [value]="url()"
+        (input)="url.set($any($event.target).value)"
+      />
+    </label>
+    <label class="field">
+      <span class="field-label">{{ 'Headers' | t }}</span>
+      <textarea
+        class="text-area monospace"
+        rows="3"
+        spellcheck="false"
+        placeholder="Authorization: Bearer …"
+        [value]="headers()"
+        (input)="headers.set($any($event.target).value)"
+      ></textarea>
+      <span class="field-hint">{{ 'One Name: value per line' | t }}</span>
+    </label>
+  }
+  <div class="actions">
+    <button type="button" class="button" (click)="cancelled.emit()">
+      {{ 'Cancel' | t }}
+    </button>
+    <button type="submit" class="button primary" [disabled]="!complete() || saving()">
+      {{ (server() ? 'Save' : 'Add the server') | t }}
+    </button>
+  </div>
+</form>

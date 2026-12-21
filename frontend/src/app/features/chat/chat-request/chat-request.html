@@ -1,0 +1,154 @@
+<div class="card">
+  @switch (request().kind) {
+    @case ('question') {
+      @for (question of request().questions ?? []; track question.question; let index = $index) {
+        <fieldset class="question">
+          <legend>
+            @if (question.header) {
+              <span class="header">{{ question.header }}</span>
+            }
+            {{ question.question }}
+          </legend>
+          @if (question.multiSelect) {
+            <p class="hint">{{ 'Choose any that apply' | t }}</p>
+          }
+          <div class="options">
+            @for (option of question.options ?? []; track option.label) {
+              <button
+                type="button"
+                class="option"
+                [class.chosen]="isChosen(index, option.label)"
+                [attr.aria-pressed]="isChosen(index, option.label)"
+                (click)="choose(index, question, option.label)"
+              >
+                <span class="mark" [class.square]="question.multiSelect">
+                  @if (isChosen(index, option.label)) {
+                    <app-icon name="check" [size]="11" />
+                  }
+                </span>
+                <span class="option-text">
+                  <span class="label">{{ option.label }}</span>
+                  @if (option.description) {
+                    <span class="description">{{ option.description }}</span>
+                  }
+                </span>
+              </button>
+            }
+          </div>
+          <textarea
+            rows="1"
+            class="other"
+            [class.filled]="!!choices()[index]?.other"
+            [placeholder]="'Or write your own answer' | t"
+            [value]="choices()[index]?.other ?? ''"
+            (input)="writeOther(index, $any($event.target).value)"
+            (keydown.enter)="submitOnEnter($event)"
+          ></textarea>
+        </fieldset>
+      }
+      <div class="actions">
+        <button type="button" class="link" (click)="released.emit()">
+          {{ 'Answer in the terminal' | t }}
+        </button>
+        <button
+          type="button"
+          class="button small primary"
+          [disabled]="!complete()"
+          (click)="submitQuestions()"
+        >
+          {{ 'Answer' | t }}
+        </button>
+      </div>
+    }
+    @case ('plan') {
+      <p class="title">
+        <app-icon name="question" [size]="14" />{{ 'The agent proposes a plan' | t }}
+      </p>
+      <app-markdown-text class="plan" [text]="request().plan || '—'" />
+      <fieldset class="question">
+        <legend>{{ 'Would you like to proceed?' | t }}</legend>
+        <div class="options">
+          @for (choice of planChoices; track choice.mode; let index = $index) {
+            <button type="button" class="option" (click)="approvePlan(choice.mode)">
+              <span class="mark number">{{ index + 1 }}</span>
+              <span class="option-text">
+                <span class="label">{{ choice.label | t }}</span>
+                <span class="description">{{ choice.description | t }}</span>
+              </span>
+            </button>
+          }
+        </div>
+        <textarea
+          rows="1"
+          class="other"
+          [class.filled]="!!message()"
+          [placeholder]="'Tell the agent what to change' | t"
+          [value]="message()"
+          (input)="message.set($any($event.target).value)"
+          (keydown.enter)="keepPlanningOnEnter($event)"
+        ></textarea>
+      </fieldset>
+      <div class="actions">
+        <button type="button" class="link" (click)="released.emit()">
+          {{ 'Answer in the terminal' | t }}
+        </button>
+        <button
+          type="button"
+          class="button small"
+          [class.primary]="!!message().trim()"
+          (click)="keepPlanning()"
+        >
+          {{ 'Keep planning' | t }}
+        </button>
+      </div>
+    }
+    @default {
+      @if (request().tool; as tool) {
+        <p class="title">
+          <app-icon name="question" [size]="14" />
+          {{ 'Allow {tool}?' | t: { tool: tool.name } }}
+        </p>
+        @if (tool.summary) {
+          <code class="summary">{{ tool.summary }}</code>
+        }
+        @if (tool.diff || tool.input) {
+          <pre class="details">{{ tool.diff || tool.input }}</pre>
+        }
+      }
+      <div class="actions">
+        <button type="button" class="link" (click)="released.emit()">
+          {{ 'Answer in the terminal' | t }}
+        </button>
+        <button
+          type="button"
+          class="button small"
+          (click)="
+            answered.emit({ answers: {}, allow: false, always: false, message: '', mode: '' })
+          "
+        >
+          {{ 'Deny' | t }}
+        </button>
+        @if (request().canAlwaysAllow) {
+          <button
+            type="button"
+            class="button small"
+            (click)="
+              answered.emit({ answers: {}, allow: true, always: true, message: '', mode: '' })
+            "
+          >
+            {{ "Allow and don't ask again" | t }}
+          </button>
+        }
+        <button
+          type="button"
+          class="button small primary"
+          (click)="
+            answered.emit({ answers: {}, allow: true, always: false, message: '', mode: '' })
+          "
+        >
+          {{ 'Allow' | t }}
+        </button>
+      </div>
+    }
+  }
+</div>

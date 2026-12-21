@@ -1,0 +1,20 @@
+<pre><code>@for (part of parts(); track $index) {<span [class]="part.classes">{{ part.text }}</span>}</code></pre>
+<div class="actions">
+  <app-icon-button
+    class="copy"
+    icon="copy"
+    label="Copy to the clipboard"
+    [size]="14"
+    (pressed)="copy()"
+  />
+  @if (runner && command()) {
+    <app-icon-button
+      class="run"
+      icon="play"
+      label="Run this command"
+      [size]="14"
+      [disabled]="!runner.available()"
+      (pressed)="runner.run(command())"
+    />
+  }
+</div>

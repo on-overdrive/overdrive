@@ -1,0 +1,43 @@
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 32px;
+}
+.row > app-icon {
+  color: var(--color-text-subtle);
+}
+.row > app-icon.on {
+  color: var(--color-accent);
+}
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  cursor: pointer;
+}
+.name,
+.summary {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.name {
+  color: var(--color-text-strong);
+}
+.summary {
+  color: var(--color-text-subtle);
+  font-size: var(--text-xs);
+}
+.summary.problem {
+  color: var(--color-warning);
+}
+.spinning {
+  animation: spin 1s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

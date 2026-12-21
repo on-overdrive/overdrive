@@ -1,0 +1,40 @@
+/* Without a script, the invitation takes the place of the list and the editor. */
+.card.empty {
+  padding: var(--space-6) 0;
+}
+.layout {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: var(--space-5);
+  min-height: 400px;
+}
+nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+nav button {
+  overflow: hidden;
+  padding: var(--space-3) var(--space-4);
+  border: none;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-text-muted);
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+nav button:hover {
+  background: var(--color-hover);
+}
+nav button[aria-current='true'] {
+  background: var(--color-selection);
+  color: var(--color-text-strong);
+}
+.new {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+}

@@ -1,0 +1,21 @@
+<button
+  type="button"
+  class="cup"
+  [class.active]="store.active()"
+  [attr.aria-expanded]="open()"
+  [attr.aria-label]="'Stay awake' | t"
+  [title]="title()"
+  (click)="open.set(!open())"
+  (contextmenu)="toggle($event)"
+>
+  @if (store.countingDown()) {
+    <span class="countdown">{{ countdown() }}</span>
+  }
+  <app-coffee-cup [hot]="store.active()" [slow]="store.lowPower()" />
+</button>
+<!-- The panel loads on first use: it is not needed to start. -->
+@if (open()) {
+  @defer {
+    <app-stay-awake-panel [now]="now()" (closed)="open.set(false)" />
+  }
+}

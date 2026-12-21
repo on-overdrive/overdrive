@@ -1,0 +1,26 @@
+<header>
+  <h2>{{ 'MCP servers' | t }}</h2>
+  <app-icon-button icon="plus" label="Add a server" (pressed)="openMenu($event)" />
+</header>
+<ul>
+  @for (server of servers(); track server.id) {
+    <li>
+      <button
+        type="button"
+        [class.off]="!server.enabled"
+        [attr.aria-current]="server.id === selectedId() ? 'true' : null"
+        (click)="picked.emit(server.id)"
+      >
+        <span class="state" [attr.data-state]="stateOf(server)"></span>
+        <span class="name">{{ server.name }}</span>
+        <app-icon [name]="server.transport === 'http' ? 'globe' : 'terminal'" [size]="12" />
+      </button>
+    </li>
+  }
+</ul>
+@if (servers().length === 0) {
+  <p class="empty">{{ 'No MCP server yet' | t }}</p>
+}
+<button type="button" class="import" (click)="imported.emit()">
+  <app-icon name="download" [size]="14" />{{ 'Import from Claude Code' | t }}
+</button>

@@ -8,7 +8,7 @@ import { readFailure } from '@core/runtime/failure';
 import { ProjectsStore } from '@core/workspace/projects-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { WorktreeChangesStore } from '@core/workspace/worktree-changes-store';
-import type { RevealedLine, ReviewSide } from '@shared/merge-editor';
+import type { RevealedLine, ReviewSide } from '@shared/merge-editor/merge-editor';
 import { ReviewViewedStore } from './review-viewed-store';
 
 const LAYOUT_STORAGE_KEY = 'overdrive.review.layout';

@@ -1,0 +1,32 @@
+<div class="field-row">
+  <span class="field-label">{{ 'Sign in with' | t }}</span>
+  <app-segmented-control
+    [options]="methods"
+    [value]="withKey() ? key : authentication()"
+    (valueChange)="authentication.set($event)"
+  />
+</div>
+@if (withKey()) {
+  <div class="field-row">
+    <span class="field-label">{{ 'Passphrase' | t }}</span>
+    <app-segmented-control [options]="passphrases" [(value)]="authentication" />
+  </div>
+}
+@if (authentication() !== key) {
+  <label class="field-row">
+    <span class="field-label">{{ (withKey() ? 'Passphrase of the key' : 'Password') | t }}</span>
+    <input
+      class="text-input"
+      type="password"
+      autocomplete="off"
+      [placeholder]="placeholder() | t"
+      [value]="password()"
+      (input)="password.set($any($event.target).value)"
+    />
+  </label>
+}
+@if (saved()) {
+  <p class="warning" role="note">{{ warning() | t }}</p>
+} @else {
+  <p class="hint">{{ hint() | t }}</p>
+}

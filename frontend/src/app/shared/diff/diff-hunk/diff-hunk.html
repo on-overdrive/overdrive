@@ -1,0 +1,15 @@
+<header>
+  <span class="range monospace">{{ hunk().header }}</span>
+  @for (action of actions(); track action) {
+    <app-icon-button
+      [icon]="presentation[action].icon"
+      [label]="presentation[action].label"
+      [size]="14"
+      [tone]="action === 'discard' ? 'danger' : 'neutral'"
+      (pressed)="acted.emit(action)"
+    />
+  }
+</header>
+@for (line of hunk().lines; track $index) {
+  <app-diff-line [line]="line" [colors]="colors()?.[$index]" />
+}

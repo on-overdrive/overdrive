@@ -1,0 +1,16 @@
+<div class="backdrop"></div>
+<div class="window-handle"></div>
+<section
+  class="panel"
+  role="dialog"
+  aria-modal="true"
+  [attr.aria-label]="title() | t"
+  [style.width.px]="width()"
+>
+  <header>
+    <h2>{{ title() | t }}</h2>
+    <app-icon-button icon="close" label="Close" (pressed)="closed.emit()" />
+  </header>
+  <div class="content"><ng-content /></div>
+  <footer><ng-content select="[dialog-footer]" /></footer>
+</section>

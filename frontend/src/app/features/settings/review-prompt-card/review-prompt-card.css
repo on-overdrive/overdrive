@@ -1,0 +1,25 @@
+:host {
+  display: block;
+}
+textarea {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  resize: vertical;
+}
+.placeholders {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+code {
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-hover);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+.actions {
+  justify-content: flex-end;
+  gap: var(--space-3);
+}

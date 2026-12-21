@@ -1,0 +1,64 @@
+@if (pullRequest(); as pull) {
+  <app-dialog-frame
+    [title]="'Open #{number}' | t: { number: pull.number }"
+    [width]="540"
+    (closed)="close()"
+  >
+    <p class="subject">{{ pull.title }}</p>
+    @if (project(); as project) {
+      <p>
+        {{
+          'No worktree of {project} has the branch {branch} yet. Create one?'
+            | t: { project: project.name, branch: pull.branch }
+        }}
+      </p>
+    } @else {
+      <p>
+        {{
+          'No project has the repository {repository}. Clone it to open the branch {branch}.'
+            | t: { repository: repositoryName(), branch: pull.branch }
+        }}
+      </p>
+      <form id="clone-pull-request" (submit)="$event.preventDefault(); confirm(pull)">
+        <label class="field">
+          <span class="field-label">{{ 'Repository address' | t }}</span>
+          <input
+            class="text-input monospace"
+            [value]="url()"
+            (input)="url.set($any($event.target).value)"
+          />
+        </label>
+        <div class="field">
+          <span class="field-label">{{ 'Clone into' | t }}</span>
+          <div class="folder">
+            <span class="monospace path">{{ parentFolder() || ('Choose a folder' | t) }}</span>
+            <button type="button" class="button small" (click)="chooseParentFolder()">
+              {{ 'Choose…' | t }}
+            </button>
+          </div>
+          @if (parentFolder()) {
+            <span class="field-hint"
+              >{{ 'Creates' | t }}
+              <span class="monospace">{{ parentFolder() }}/{{ pull.repository.name }}</span></span
+            >
+          }
+        </div>
+      </form>
+      <button type="button" class="link" [disabled]="working()" (click)="addExisting(pull)">
+        {{ 'I already have a clone: choose its folder' | t }}
+      </button>
+    }
+    <ng-container dialog-footer>
+      <button type="button" class="button" (click)="close()">{{ 'Cancel' | t }}</button>
+      <button
+        type="button"
+        class="button primary"
+        [disabled]="!canConfirm()"
+        (click)="confirm(pull)"
+      >
+        <app-icon name="branch" [size]="12" />
+        {{ confirmLabel() | t }}
+      </button>
+    </ng-container>
+  </app-dialog-frame>
+}

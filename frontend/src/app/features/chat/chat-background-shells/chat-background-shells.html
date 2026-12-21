@@ -1,0 +1,20 @@
+@if (open()) {
+  <ul class="panel" [attr.aria-label]="'Background shells' | t">
+    @for (shell of shells(); track shell.id) {
+      <li><app-chat-background-shell [terminalId]="terminalId()" [shell]="shell" /></li>
+    }
+  </ul>
+}
+<button
+  type="button"
+  class="pill"
+  [class.active]="open()"
+  [attr.aria-expanded]="open()"
+  (click)="open.set(!open())"
+>
+  <app-icon name="terminal" [size]="13" />
+  {{
+    (shells().length === 1 ? '1 shell in the background' : '{count} shells in the background')
+      | t: { count: shells().length }
+  }}
+</button>

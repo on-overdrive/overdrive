@@ -1,0 +1,28 @@
+<div class="card">
+  <div class="row">
+    <span class="row-text">
+      <span class="row-label">{{ 'Font size' | t }}</span>
+      <span class="row-hint">{{ 'For the interface and the terminals' | t }}</span>
+    </span>
+    <span class="control">
+      @if (!fontSize.isDefault()) {
+        <button type="button" class="button small ghost" (click)="fontSize.reset()">
+          {{ 'Reset' | t }}
+        </button>
+      }
+      <app-icon-button
+        icon="minus"
+        label="Decrease the font size"
+        [disabled]="fontSize.smallest()"
+        (pressed)="fontSize.decrease()"
+      />
+      <output>{{ fontSize.size() }}</output>
+      <app-icon-button
+        icon="plus"
+        label="Increase the font size"
+        [disabled]="fontSize.largest()"
+        (pressed)="fontSize.increase()"
+      />
+    </span>
+  </div>
+</div>

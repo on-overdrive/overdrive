@@ -1,0 +1,73 @@
+@if (request(); as request) {
+  <section class="prompt" role="alertdialog" [attr.aria-label]="'SSH access request' | t">
+    <header>
+      <app-icon name="terminal" [size]="14" />
+      <span class="title">{{ 'SSH access' | t }}</span>
+      @if (count() > 1) {
+        <span class="count">{{ '1 of {count}' | t: { count: count() } }}</span>
+      }
+    </header>
+    <p class="question">
+      <button type="button" class="task" (click)="openTask(request.taskId)">
+        {{ request.taskTitle }}
+      </button>
+      {{ questions[request.action] | t: { connection: request.connectionName } }}
+    </p>
+    <pre class="detail monospace">{{ request.detail }}</pre>
+    @if (request.reason) {
+      <p class="reason">“{{ request.reason }}”</p>
+    }
+    @if (request.passphraseRefused) {
+      <p class="refused" role="alert">{{ 'This passphrase does not open the key' | t }}</p>
+    }
+    @if (needsSecret()) {
+      <input
+        class="text-input"
+        type="password"
+        autocomplete="off"
+        [placeholder]="
+          request.needsPassphrase
+            ? ('Passphrase of the key {key}, not saved'
+              | t: { key: request.lockedKey || request.connectionName })
+            : ('Password of {connection}, not saved' | t: { connection: request.connectionName })
+        "
+        [attr.aria-label]="(request.needsPassphrase ? 'Passphrase of the key' : 'Password') | t"
+        [value]="password()"
+        (input)="password.set($any($event.target).value)"
+        (keydown.enter)="answerable() && decide(once)"
+      />
+    }
+    <div class="answers">
+      <button type="button" class="button small ghost" [disabled]="busy()" (click)="decide(deny)">
+        {{ 'Deny' | t }}
+      </button>
+      <span class="spacer"></span>
+      @if (!request.granted) {
+        <button
+          type="button"
+          class="button small"
+          [disabled]="!answerable()"
+          (click)="decide(project)"
+        >
+          {{ 'Always for this project' | t }}
+        </button>
+        <button
+          type="button"
+          class="button small"
+          [disabled]="!answerable()"
+          (click)="decide(task)"
+        >
+          {{ 'For this task' | t }}
+        </button>
+      }
+      <button
+        type="button"
+        class="button small primary"
+        [disabled]="!answerable()"
+        (click)="decide(once)"
+      >
+        {{ (request.granted ? 'Connect' : 'Allow once') | t }}
+      </button>
+    </div>
+  </section>
+}

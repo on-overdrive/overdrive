@@ -1,0 +1,31 @@
+:host {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+.port {
+  flex: none;
+  width: 64px;
+  color: var(--color-text-strong);
+  font-weight: 600;
+}
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+strong {
+  overflow: hidden;
+  color: var(--color-text-strong);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.own {
+  color: var(--color-text-subtle);
+  font-size: var(--text-xs);
+}

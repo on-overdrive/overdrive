@@ -1,0 +1,87 @@
+<ng-template #inline let-text>
+  @for (segment of segments(text); track $index) {
+    @switch (segment.kind) {
+      @case ('code') {
+        <code [class.strong]="segment.strong" [class.emphasis]="segment.emphasis">{{
+          segment.text
+        }}</code>
+      }
+      @case ('strong') {
+        <strong>{{ segment.text }}</strong>
+      }
+      @case ('emphasis') {
+        <em>{{ segment.text }}</em>
+      }
+      @case ('link') {
+        <a
+          href=""
+          [class.strong]="segment.strong"
+          [class.emphasis]="segment.emphasis"
+          (click)="open($event, segment)"
+          >{{ segment.text }}</a
+        >
+      }
+      @default {
+        <span>{{ segment.text }}</span>
+      }
+    }
+  }
+</ng-template>
+@for (block of blocks(); track $index) {
+  @switch (block.kind) {
+    @case ('heading') {
+      <p class="heading">
+        <ng-container *ngTemplateOutlet="inline; context: { $implicit: block.text }" />
+      </p>
+    }
+    @case ('list') {
+      <ul class="list">
+        @for (item of block.items; track $index) {
+          <li [style.margin-left.em]="item.depth * 1.4">
+            <span class="marker" [class.number]="item.ordered">{{ markerOf(item) }}</span>
+            <span
+              ><ng-container *ngTemplateOutlet="inline; context: { $implicit: item.text }"
+            /></span>
+          </li>
+        }
+      </ul>
+    }
+    @case ('table') {
+      <div class="table">
+        <table>
+          <thead>
+            <tr>
+              @for (cell of block.header; track $index; let column = $index) {
+                <th [style.text-align]="block.alignments[column] || null">
+                  <ng-container *ngTemplateOutlet="inline; context: { $implicit: cell }" />
+                </th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of block.rows; track $index) {
+              <tr>
+                @for (cell of row; track $index; let column = $index) {
+                  <td [style.text-align]="block.alignments[column] || null">
+                    <ng-container *ngTemplateOutlet="inline; context: { $implicit: cell }" />
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+    @case ('code') {
+      <app-chat-code-block [text]="block.text" [language]="block.language" />
+    }
+    @case ('quote') {
+      <blockquote>
+        <ng-container *ngTemplateOutlet="inline; context: { $implicit: block.text }" />
+      </blockquote>
+    }
+    @default {
+      <p><ng-container *ngTemplateOutlet="inline; context: { $implicit: block.text }" /></p>
+    }
+  }
+}

@@ -1,0 +1,111 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  overflow-y: auto;
+}
+.entry {
+  position: relative;
+  border-radius: var(--radius-md);
+}
+.entry.dragged {
+  opacity: 0.4;
+}
+.label {
+  margin: var(--space-3) var(--space-4) var(--space-1);
+  color: var(--color-text-subtle);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+.pin {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: var(--space-3);
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-raised);
+  box-shadow: 0 0 0 1px var(--color-border);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(-50%);
+}
+.entry:hover .pin,
+.pin:focus-visible {
+  opacity: 1;
+}
+.pin.pinned {
+  color: var(--color-accent);
+}
+.bot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border: none;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+}
+.bot:hover {
+  background: var(--color-hover);
+}
+.bot.selected {
+  background: var(--color-selection);
+}
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.name {
+  overflow: hidden;
+  color: var(--color-text-strong);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.details {
+  overflow: hidden;
+  color: var(--color-text-subtle);
+  font-size: var(--text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.skills {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  width: 100%;
+  margin-top: auto;
+  padding: var(--space-3) var(--space-4);
+  border: none;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-text-muted);
+  text-align: left;
+  cursor: pointer;
+}
+.skills:hover {
+  background: var(--color-hover);
+  color: var(--color-text-strong);
+}
+.skills.selected {
+  background: var(--color-selection);
+  color: var(--color-text-strong);
+}
+app-empty-state .button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}

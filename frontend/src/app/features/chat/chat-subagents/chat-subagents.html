@@ -1,0 +1,74 @@
+@if (open()) {
+  <div class="panel" role="dialog" [attr.aria-label]="'Subagents' | t">
+    @for (entry of entries(); track entry.key) {
+      <div class="entry" [class.expanded]="expanded() === entry.key">
+        <div class="line">
+          <button type="button" class="row" (click)="toggle(entry.key)">
+            <span
+              class="state"
+              [class.running]="entry.running"
+              [class.failed]="entry.call.failed && !entry.running"
+            ></span>
+            <span class="text">
+              <span class="title">{{ entry.description }}</span>
+              <span class="details">{{ detailsOf(entry) }}</span>
+            </span>
+            <app-icon
+              [name]="expanded() === entry.key ? 'chevronDown' : 'chevronRight'"
+              [size]="12"
+            />
+          </button>
+          @if (entry.running && entry.subagentId) {
+            @if (stopping().has(entry.subagentId)) {
+              <span class="stopping">{{ 'Stopping before its next action…' | t }}</span>
+            } @else {
+              <app-icon-button
+                icon="stop"
+                label="Stop this subagent"
+                tone="danger"
+                [size]="13"
+                (pressed)="stop(entry)"
+              />
+            }
+          }
+        </div>
+        @if (expanded() === entry.key) {
+          <div class="body">
+            @if (entry.call.subagent?.prompt; as prompt) {
+              <p class="label">{{ 'Prompt' | t }}</p>
+              <pre>{{ prompt }}</pre>
+            }
+            <p class="label">{{ 'Result' | t }}</p>
+            @if (!entry.running) {
+              <app-markdown-text class="result" [text]="entry.call.output || '—'" />
+            } @else {
+              <p class="pending">{{ 'Still working…' | t }}</p>
+            }
+          </div>
+        }
+      </div>
+    }
+  </div>
+}
+<button
+  type="button"
+  class="pill"
+  [class.active]="open()"
+  [attr.aria-expanded]="open()"
+  (click)="open.set(!open())"
+>
+  <span class="ring" [class.running]="running().length > 0"></span>
+  {{
+    (running().length > 0
+      ? running().length === 1
+        ? '1 subagent running'
+        : '{count} subagents running'
+      : entries().length === 1
+        ? '1 subagent'
+        : '{count} subagents'
+    ) | t: { count: running().length || entries().length }
+  }}
+  @if (runsWith(); as runsWith) {
+    <span class="runs-with">{{ runsWith }}</span>
+  }
+</button>

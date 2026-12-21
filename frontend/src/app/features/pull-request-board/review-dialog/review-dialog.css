@@ -1,0 +1,40 @@
+p {
+  margin: 0;
+}
+.subject {
+  color: var(--color-text-strong);
+  font-weight: 600;
+}
+.brief {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.brief-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-accent);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.link:hover {
+  text-decoration: underline;
+}
+textarea {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  resize: vertical;
+}
+.start {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-text-strong);
+  cursor: pointer;
+}

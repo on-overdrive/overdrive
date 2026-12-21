@@ -1,0 +1,42 @@
+<button
+  type="button"
+  class="trigger"
+  aria-haspopup="listbox"
+  [attr.aria-expanded]="open()"
+  [attr.aria-label]="label()"
+  [disabled]="disabled()"
+  (click)="toggle()"
+>
+  <span class="current">{{ selected()?.label ?? '' }}</span>
+  <app-icon name="chevronDown" [size]="12" />
+</button>
+@if (open()) {
+  <ul
+    class="options"
+    role="listbox"
+    [attr.aria-label]="label()"
+    [style.left.px]="placement().left"
+    [style.width.px]="placement().width"
+    [style.top.px]="placement().top ?? null"
+    [style.bottom.px]="placement().bottom ?? null"
+    [style.max-height.px]="placement().maxHeight"
+  >
+    @for (option of options(); track option.value; let position = $index) {
+      <li
+        role="option"
+        [attr.aria-selected]="option.value === value()"
+        [attr.aria-disabled]="option.disabled ? true : null"
+        [class.highlighted]="position === highlighted()"
+        (mouseenter)="highlight(position)"
+        (click)="choose(option)"
+      >
+        <span class="check">
+          @if (option.value === value()) {
+            <app-icon name="check" [size]="12" />
+          }
+        </span>
+        {{ option.label }}
+      </li>
+    }
+  </ul>
+}

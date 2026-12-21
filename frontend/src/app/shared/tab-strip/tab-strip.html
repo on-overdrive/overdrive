@@ -1,0 +1,46 @@
+<!-- The tabs with all their labels, unseen, tell the width they need. -->
+<div class="measure" aria-hidden="true">
+  <div class="row" #measure>
+    @for (tab of tabs(); track tab.identifier) {
+      <span class="tab">
+        @if (tab.icon) {
+          <app-icon [name]="tab.icon" [size]="14" />
+        }
+        <span>{{ tab.label }}</span>
+        @if (tab.count) {
+          <span class="count">{{ tab.count }}</span>
+        }
+      </span>
+    }
+  </div>
+</div>
+<div role="tablist" #list (contextmenu)="menuRequested.emit({ event: $event, identifier: '' })">
+  @for (tab of tabs(); track tab.identifier) {
+    <button
+      type="button"
+      role="tab"
+      [attr.aria-selected]="tab.identifier === selected()"
+      [attr.draggable]="reorderable()"
+      [class.dragged]="dragged() === tab.identifier"
+      [class.drop-before]="dropTarget()?.identifier === tab.identifier && dropTarget()?.before"
+      [class.drop-after]="dropTarget()?.identifier === tab.identifier && !dropTarget()?.before"
+      (dragstart)="startDrag($event, tab.identifier)"
+      (dragover)="dragOver($event, tab.identifier)"
+      (drop)="drop($event)"
+      (dragend)="endDrag()"
+      (contextmenu)="requestMenu($event, tab.identifier)"
+      [attr.aria-label]="tab.label"
+      [title]="tab.label"
+      (click)="selected.set(tab.identifier)"
+    >
+      @if (tab.icon) {
+        <app-icon [name]="tab.icon" [size]="14" />
+      }
+      <span class="label" [class.optional]="tab.icon">{{ tab.label }}</span>
+      @if (tab.count) {
+        <span class="count">{{ tab.count }}</span>
+      }
+    </button>
+  }
+  <span class="trailing" #trailing><ng-content /></span>
+</div>

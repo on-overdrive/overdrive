@@ -1,0 +1,21 @@
+<h4 class="card-title">{{ 'Allowed without asking' | t }}</h4>
+<div class="card">
+  @for (grant of grants(); track grant.id) {
+    <div class="row">
+      <span class="row-text">
+        <span class="row-label">{{ grant.bot?.name ?? grant.subject }}</span>
+        <span class="row-hint">{{
+          (grant.bot
+            ? 'Every conversation of the bot'
+            : grant.taskId
+              ? 'Task'
+              : 'Every task of the project'
+          ) | t
+        }}</span>
+      </span>
+      <app-icon-button icon="close" label="Ask again" [size]="14" (pressed)="revoke(grant.id)" />
+    </div>
+  } @empty {
+    <p class="row row-hint">{{ 'Agents ask before each use' | t }}</p>
+  }
+</div>

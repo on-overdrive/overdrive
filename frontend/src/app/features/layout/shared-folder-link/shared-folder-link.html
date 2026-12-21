@@ -1,0 +1,16 @@
+@if (neighbours().length > 0) {
+  <button
+    type="button"
+    [class.in-sync]="inSync()"
+    [title]="
+      (inSync()
+        ? 'These agents work in the same folder. Overdrive tells each what you asked the other, and they write to each other: their messages show in the chat.'
+        : 'These agents work in the same folder, and may change the same files.'
+      ) | t
+    "
+    (click)="open($event)"
+  >
+    <app-icon [name]="inSync() ? 'refresh' : 'folder'" [size]="11" />
+    {{ label() | t: { name: names()[0], count: neighbours().length } }}
+  </button>
+}

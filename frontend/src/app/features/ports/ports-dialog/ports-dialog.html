@@ -1,0 +1,34 @@
+<app-dialog-frame title="Listening ports" [width]="560" (closed)="panels.portsOpen.set(false)">
+  <div class="toolbar">
+    <input
+      class="text-input"
+      type="search"
+      autofocus
+      [placeholder]="'Port or process' | t"
+      [attr.aria-label]="'Port or process' | t"
+      [value]="filter()"
+      (input)="filter.set($any($event.target).value)"
+    />
+    <app-icon-button
+      icon="refresh"
+      label="Refresh"
+      [disabled]="store.loading()"
+      (pressed)="refresh()"
+    />
+  </div>
+  @for (listener of visibleListeners(); track listener.port + ':' + listener.processId) {
+    <app-listener-row
+      [listener]="listener"
+      [busy]="stopping() === listener.processId"
+      (stopped)="stop(listener)"
+    />
+  } @empty {
+    @if (!store.loading()) {
+      <app-empty-state
+        icon="terminal"
+        [title]="filter() ? 'No port matches' : 'No listening port'"
+        description="Processes listening on a TCP port show here"
+      />
+    }
+  }
+</app-dialog-frame>

@@ -1,0 +1,45 @@
+<div class="backdrop" (click)="closed.emit()"></div>
+<section class="panel" role="dialog" [attr.aria-label]="'Notifications' | t">
+  <header>
+    <span class="heading">{{ 'Notifications' | t }}</span>
+    @if (history.unread() > 0) {
+      <app-icon-button
+        icon="readAll"
+        label="Mark all as read"
+        [size]="14"
+        (pressed)="run(history.markRead())"
+      />
+    }
+    @if (history.hasEntries()) {
+      <app-icon-button
+        icon="trash"
+        label="Clear the notifications"
+        [size]="14"
+        (pressed)="run(history.clear())"
+      />
+    }
+  </header>
+  @if (history.hasEntries()) {
+    <ul>
+      @for (entry of history.entries(); track entry.id) {
+        <li>
+          <button
+            type="button"
+            [class.unread]="!entry.read"
+            [attr.data-kind]="entry.kind"
+            (click)="open(entry)"
+          >
+            <app-icon class="kind" [name]="iconOf(entry)" [size]="16" />
+            <span class="text">
+              <span class="title">{{ entry.title | t }}</span>
+              <span class="body">{{ bodyOf(entry) | t }}</span>
+            </span>
+            <span class="when">{{ when(entry) }}</span>
+          </button>
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="empty">{{ 'No notification yet' | t }}</p>
+  }
+</section>

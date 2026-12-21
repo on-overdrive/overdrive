@@ -1,0 +1,54 @@
+@if (look() === 'closed') {
+  @for (eye of eyes(); track $index) {
+    <svg:path [attr.d]="closed(eye)" fill="none" [attr.stroke]="ink()" class="line" />
+  }
+} @else if (look() === 'crossed') {
+  @for (eye of eyes(); track $index) {
+    <svg:path [attr.d]="crossed(eye)" fill="none" [attr.stroke]="ink()" class="line" />
+  }
+} @else {
+  @if (part() === 'visor') {
+    <svg:rect x="12" y="27" width="40" height="16" rx="8" [attr.fill]="visorColor" />
+  }
+  @for (drawn of drawnEyes(); track $index) {
+    <svg:g class="eye">
+      <svg:ellipse
+        [attr.cx]="drawn.eye.x"
+        [attr.cy]="drawn.eye.y"
+        [attr.rx]="drawn.eye.radiusX"
+        [attr.ry]="drawn.eye.radiusY"
+        [attr.fill]="part() === 'visor' ? color() : '#ffffff'"
+      />
+      @if (part() !== 'visor') {
+        <svg:g class="gaze">
+          <svg:circle
+            [attr.cx]="drawn.pupilX"
+            [attr.cy]="drawn.pupilY"
+            [attr.r]="drawn.pupil"
+            [attr.fill]="pupilColor"
+          />
+          <svg:circle
+            [attr.cx]="drawn.pupilX + drawn.shine"
+            [attr.cy]="drawn.pupilY - drawn.shine"
+            [attr.r]="drawn.shine"
+            fill="#ffffff"
+          />
+        </svg:g>
+      }
+      @for (lid of drawn.lids; track $index) {
+        <svg:path [attr.d]="lid.cover" [style.fill]="lid.line ? lidColor() : cheekColor()" />
+        @if (lid.line && part() !== 'visor') {
+          <svg:path
+            [attr.d]="lid.line"
+            [attr.stroke]="pupilColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+          />
+        }
+      }
+    </svg:g>
+    @if (drawn.brow; as brow) {
+      <svg:path class="brow line" [attr.d]="brow" [attr.stroke]="ink()" />
+    }
+  }
+}

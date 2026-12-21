@@ -1,0 +1,26 @@
+@if (items.isShown('promptCache')) {
+  <app-prompt-cache-indicator [taskId]="task().id" />
+}
+@if (items.isShown('projectRun') && projectRunning()) {
+  <app-icon
+    class="project-running"
+    name="play"
+    [size]="12"
+    [title]="'The project is running' | t"
+  />
+}
+@if (items.isShown('subagents') && subagents() > 0) {
+  <span
+    class="subagents"
+    [title]="'{count} subagents at work' | t: { count: subagents() }"
+    [attr.aria-label]="'{count} subagents at work' | t: { count: subagents() }"
+  >
+    <app-icon name="agent" [size]="10" />{{ subagents() }}
+  </span>
+}
+@if (items.isShown('backgroundShells') && shells().length > 0) {
+  <app-background-shells-badge [shells]="shells()" />
+}
+@if (items.isShown('status') && withStatus()) {
+  <app-agent-status-marks [task]="task()" />
+}

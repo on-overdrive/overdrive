@@ -1,0 +1,39 @@
+:host {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+.label {
+  font-weight: 600;
+}
+.track {
+  width: 44px;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--color-border);
+}
+.fill {
+  display: block;
+  height: 100%;
+  background: var(--color-accent);
+}
+:host([data-level='safe']) .fill {
+  background: var(--color-success);
+}
+:host([data-level='warning']) .fill {
+  background: var(--color-warning);
+}
+:host([data-level='danger']) .fill {
+  background: var(--color-danger);
+}
+:host([data-level='danger']) .value {
+  color: var(--color-danger);
+  font-weight: 600;
+}
+.value {
+  font-variant-numeric: tabular-nums;
+}

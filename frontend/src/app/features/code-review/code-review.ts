@@ -1,20 +1,20 @@
 import { Component, computed, effect, inject, viewChild } from '@angular/core';
 import { ChangeTreePreference } from '@shared/diff/change-tree-preference';
-import { Icon } from '@shared/icon';
+import { Icon } from '@shared/icon/icon';
 import { PanelsStore } from '@core/workspace/panels-store';
 import { ProjectsStore } from '@core/workspace/projects-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { WorktreeChangesStore } from '@core/workspace/worktree-changes-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
-import { IconButton } from '@shared/icon-button';
-import { ResizeHandle } from '@shared/resize-handle';
-import { SegmentedControl, type SegmentOption } from '@shared/segmented-control';
+import { IconButton } from '@shared/icon-button/icon-button';
+import { ResizeHandle } from '@shared/resize-handle/resize-handle';
+import { SegmentedControl, type SegmentOption } from '@shared/segmented-control/segmented-control';
 import { matchesShortcut } from '@core/shortcuts/shortcut-format';
 import { ReviewCommentsStore } from './review-comments-store';
-import { ReviewFileEditor } from './review-file-editor';
-import { ReviewFileList } from './review-file-list';
+import { ReviewFileEditor } from './review-file-editor/review-file-editor';
+import { ReviewFileList } from './review-file-list/review-file-list';
 import { ReviewFilesStore, type DiffStyle, type ReviewLayout } from './review-files-store';
-import { ReviewSidePanel } from './review-side-panel';
+import { ReviewSidePanel } from './review-side-panel/review-side-panel';
 import { orderForReview } from './review-order';
 import { ReviewTriageStore } from './review-triage-store';
 import { ReviewViewedStore } from './review-viewed-store';
@@ -40,116 +40,7 @@ import { ReviewWidthsStore } from './review-widths-store';
     '(keydown.escape)': 'closeOnEscape($event)',
     '(keydown)': 'searchOnShortcut($event)',
   },
-  template: `
-    <header>
-      <h2>{{ 'Review' | t }}</h2>
-      <span class="subtitle">
-        {{ task()?.branch }} → <span class="monospace">{{ baseBranch() }}</span> ·
-        {{ '{count} files' | t: { count: changes.againstBase().length } }}
-        @if (viewed.viewedPaths().size > 0) {
-          ·
-          {{
-            '{viewed} of {count} viewed'
-              | t: { viewed: viewed.viewedPaths().size, count: changes.againstBase().length }
-          }}
-        }
-      </span>
-      <span class="spacer"></span>
-      @if (widths.fileListHidden() && files.layout() === 'file') {
-        <span class="stepper">
-          <app-icon-button
-            icon="chevronLeft"
-            label="Previous file"
-            [disabled]="orderedPaths().length < 2"
-            (pressed)="step(-1)"
-          />
-          <span class="position">{{ position() }}</span>
-          <app-icon-button
-            icon="chevronRight"
-            label="Next file"
-            [disabled]="orderedPaths().length < 2"
-            (pressed)="step(1)"
-          />
-        </span>
-      }
-      <app-segmented-control [options]="diffStyles" [(value)]="files.diffStyle" />
-      <app-segmented-control [options]="layouts" [(value)]="files.layout" />
-      <button
-        type="button"
-        class="button primary"
-        [disabled]="!canSend()"
-        [title]="(comments.agentTerminalId() ? '' : 'No agent runs in this task') | t"
-        (click)="comments.send()"
-      >
-        <app-icon name="push" [size]="14" />
-        {{ 'Send the review ({count})' | t: { count: comments.comments().length } }}
-      </button>
-      <app-icon-button icon="refresh" label="Refresh" (pressed)="changes.refresh()" />
-      <app-icon-button icon="close" label="Close the review" (pressed)="panels.closeReview()" />
-    </header>
-    @if (changes.error()) {
-      <p class="error">{{ changes.error() }}</p>
-    }
-    <div
-      class="columns"
-      [class.without-list]="widths.fileListHidden()"
-      [style.--review-file-list-width.px]="widths.fileList()"
-      [style.--review-side-width.px]="widths.sidePanel()"
-    >
-      @if (widths.fileListHidden()) {
-        <div class="file-list-rail">
-          <button
-            type="button"
-            [attr.title]="'Show the list of files' | t"
-            [attr.aria-label]="'Show the list of files' | t"
-            (click)="widths.toggleFileList()"
-          >
-            <app-icon name="chevronRight" [size]="14" />
-          </button>
-        </div>
-      } @else {
-        <div class="file-list-column">
-          <div class="file-list-header">
-            <span class="file-count">{{
-              '{count} files' | t: { count: changes.againstBase().length }
-            }}</span>
-            <app-icon-button
-              [icon]="treePreference.tree() ? 'listView' : 'treeView'"
-              [label]="treePreference.tree() ? 'Show as a list' : 'Show as a tree'"
-              [active]="treePreference.tree()"
-              [size]="14"
-              (pressed)="treePreference.toggle()"
-            />
-            @if (treePreference.tree() && fileList()?.folderPaths()?.length) {
-              <app-icon-button
-                [icon]="fileList()?.allFoldersCollapsed() ? 'folderOpen' : 'folder'"
-                [label]="
-                  fileList()?.allFoldersCollapsed() ? 'Expand all folders' : 'Collapse all folders'
-                "
-                [size]="14"
-                (pressed)="fileList()?.toggleAllFolders()"
-              />
-            }
-            <app-icon-button
-              icon="chevronLeft"
-              label="Hide the list of files"
-              [size]="14"
-              (pressed)="widths.toggleFileList()"
-            />
-          </div>
-          <app-review-file-list />
-          <app-resize-handle
-            class="file-list-handle"
-            [label]="'Resize the list of files' | t"
-            (moved)="widths.resizeFileList($event)"
-            (reset)="widths.resetFileList()"
-          />
-        </div>
-      }
-      <app-review-file-editor />
-      <app-review-side-panel />
-    </div>
-  `,
+  templateUrl: './code-review.html',
   styleUrl: './code-review.css',
 })
 export class CodeReview {

@@ -1,5 +1,5 @@
 import { Injectable, signal } from '@angular/core';
-import type { IconName } from '@shared/icon';
+import type { IconName } from '@shared/icon/icon';
 
 /** An entry of a context menu; a separator has no label. */
 export interface MenuItem {

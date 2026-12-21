@@ -1,0 +1,27 @@
+@if (confirmations.pending(); as pending) {
+  <app-dialog-frame [title]="pending.title" [width]="440" (closed)="confirmations.answer(false)">
+    <p>{{ pending.message | t }}</p>
+    <ng-container dialog-footer>
+      @if (!pending.acknowledgeOnly) {
+        <button type="button" class="button" (click)="confirmations.answer(false)">
+          {{ 'Cancel' | t }}
+        </button>
+      }
+      @if (pending.alternativeLabel) {
+        <button type="button" class="button" (click)="confirmations.settle('alternative')">
+          {{ pending.alternativeLabel | t }}
+        </button>
+      }
+      <button
+        type="button"
+        class="button"
+        autofocus
+        [class.danger]="pending.tone === 'danger'"
+        [class.primary]="pending.tone === 'primary'"
+        (click)="confirmations.answer(true)"
+      >
+        {{ pending.confirmLabel | t }}
+      </button>
+    </ng-container>
+  </app-dialog-frame>
+}

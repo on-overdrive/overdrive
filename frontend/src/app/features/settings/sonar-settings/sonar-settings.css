@@ -1,0 +1,21 @@
+.project {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.row-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.text-input {
+  flex: 0 1 280px;
+  min-width: 0;
+}
+.hint {
+  margin: var(--space-3) 0 0 var(--space-2);
+  color: var(--color-text-subtle);
+  font-size: var(--text-xs);
+}

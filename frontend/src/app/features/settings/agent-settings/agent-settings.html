@@ -1,0 +1,15 @@
+@if (opened(); as agent) {
+  <app-agent-detail
+    [agent]="agent"
+    [catalog]="catalogs()[agent.identifier]!"
+    [options]="options()[agent.identifier]"
+    [configurationFiles]="configurationFiles()[agent.identifier] ?? []"
+    (closed)="openedIdentifier.set('')"
+    (configurationCreated)="loadConfigurationFiles()"
+  />
+} @else {
+  <app-default-agent-card />
+  <app-branch-agent-card />
+  <app-agent-list-card [agents]="builtIn()" (opened)="openedIdentifier.set($event.identifier)" />
+  <app-custom-agent-settings />
+}

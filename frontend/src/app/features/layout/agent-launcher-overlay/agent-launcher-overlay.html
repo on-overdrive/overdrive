@@ -1,0 +1,25 @@
+<div class="card">
+  @if (starting()) {
+    <p class="title">{{ 'Starting…' | t }}</p>
+    @if (sandboxed()) {
+      <p class="muted">
+        {{ 'The first start in the sandbox prepares it, which can take a minute' | t }}
+      </p>
+    }
+  } @else {
+    <p class="title">{{ (exited() ? 'The agent stopped' : 'The agent is not running') | t }}</p>
+    @if (exited()) {
+      <p class="muted">Exit code {{ exitCode() }}. Its output stays above.</p>
+    }
+    <div class="actions">
+      @if (canResume()) {
+        <button type="button" class="button primary" (click)="resumed.emit()">
+          <app-icon name="resume" [size]="14" /> {{ 'Resume the last session' | t }}
+        </button>
+      }
+      <button type="button" class="button" [class.primary]="!canResume()" (click)="started.emit()">
+        <app-icon name="play" [size]="14" /> {{ 'Start a new session' | t }}
+      </button>
+    </div>
+  }
+</div>

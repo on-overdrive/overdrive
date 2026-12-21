@@ -1,0 +1,29 @@
+@if (usage(); as usage) {
+  @if (usage.supported) {
+    <div class="usage">
+      <div class="figure">
+        <span class="value">{{ compact(usage.week.total) }}</span>
+        <span class="caption">{{ 'Tokens these 7 days' | t }}</span>
+      </div>
+      <div class="figure">
+        <span class="value">{{ compact(usage.all.total) }}</span>
+        <span class="caption">{{ 'Tokens in all' | t }}</span>
+      </div>
+      <div class="figure">
+        <span class="value">{{ money(usage.all.cost) }}</span>
+        <span class="caption">{{ 'At the API prices' | t }}</span>
+      </div>
+    </div>
+  }
+}
+<ol>
+  @for (activity of activities(); track $index) {
+    <li [class.failed]="activity.failed" [title]="tooltip(activity)">
+      <app-icon [name]="lookOf(activity).icon" [size]="13" />
+      <span class="label">{{ lookOf(activity).label | t: { action: activity.action } }}</span>
+      <span class="when">{{ when(activity) }}</span>
+    </li>
+  } @empty {
+    <li class="empty">{{ 'What the bot does in Overdrive shows here' | t }}</li>
+  }
+</ol>

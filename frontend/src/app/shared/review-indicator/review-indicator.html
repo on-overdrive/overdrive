@@ -1,0 +1,24 @@
+@if (pullRequest(); as pullRequest) {
+  <span
+    class="mark"
+    [style.color]="pullRequest.look.color"
+    [title]="
+      '{state} pull request #{number}'
+        | t: { state: (pullRequest.look.label | t), number: pullRequest.number }
+    "
+  >
+    <app-icon [name]="pullRequest.look.icon" [size]="12" />
+    <span class="number">#{{ pullRequest.number }}</span>
+  </span>
+}
+@for (build of builds(); track build.key) {
+  <span
+    class="mark"
+    [class.running]="build.running"
+    [style.color]="build.color"
+    [title]="build.title"
+    [attr.aria-label]="build.title"
+  >
+    <app-icon [name]="build.icon" [size]="12" />
+  </span>
+}

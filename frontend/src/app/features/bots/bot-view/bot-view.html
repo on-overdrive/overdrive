@@ -1,0 +1,74 @@
+@if (bot(); as bot) {
+  <header>
+    <app-bot-portrait [bot]="bot" [mood]="store.moodOf(bot)" [size]="28" />
+    <div class="identity">
+      <h1>{{ bot.name }}</h1>
+      <span class="details">
+        {{ moodLabel(bot) | t }} · {{ agents.displayName(bot.providerIdentifier) }}
+      </span>
+    </div>
+    <span class="spacer"></span>
+    @if (selected(); as conversation) {
+      <app-agent-sandbox-button
+        [taskId]="bot.taskId"
+        [terminalId]="conversation.terminalId"
+        [provider]="bot.providerIdentifier"
+        [running]="conversation.running"
+      />
+    }
+    <app-icon-button
+      icon="settings"
+      label="Bot settings"
+      (pressed)="selection.botIdForEditing.set(bot.id)"
+    />
+  </header>
+  <div class="body" [style.--conversations-width.px]="panels.botConversationsWidth()">
+    <app-bot-conversation-list
+      [bot]="bot"
+      [conversations]="conversations()"
+      [selectedTerminalId]="selectedTerminalId()"
+      [starting]="starting()"
+      (started)="start(bot, '')"
+      (picked)="selectedTerminalId.set($event.terminalId)"
+      (renamed)="rename(bot, $event.conversation, $event.title)"
+      (removed)="remove(bot, $event)"
+      (changed)="load(bot.id)"
+    />
+    <section class="conversation-pane">
+      @if (selected(); as conversation) {
+        @for (terminalId of [conversation.terminalId]; track terminalId) {
+          <app-chat-view
+            [taskId]="bot.taskId"
+            [terminalId]="terminalId"
+            [running]="conversation.running"
+            [resume]="resume"
+            [provider]="bot.providerIdentifier"
+            [worktreePath]="bot.folder"
+            [simple]="true"
+            [alone]="true"
+            [speakerName]="bot.name"
+          />
+        }
+      } @else if (loading()) {
+        <app-loading-indicator />
+      } @else {
+        <form class="start" (submit)="$event.preventDefault(); start(bot, draft())">
+          <textarea
+            class="composer"
+            rows="2"
+            [placeholder]="i18n.t('Message {name}', { name: bot.name })"
+            [value]="draft()"
+            (input)="draft.set($any($event.target).value)"
+            (keydown.enter)="sendOnEnter($event, bot)"
+          ></textarea>
+          <app-icon-button
+            icon="push"
+            label="Send"
+            [disabled]="starting() || !draft().trim()"
+            (pressed)="start(bot, draft())"
+          />
+        </form>
+      }
+    </section>
+  </div>
+}

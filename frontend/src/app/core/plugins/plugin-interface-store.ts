@@ -8,7 +8,7 @@ import {
 import { inDesktopHost } from '@core/runtime/desktop-host';
 import { onRuntimeEvent } from '@core/runtime/runtime-events';
 import { CommandRegistry } from '@core/shortcuts/command-registry';
-import { isIconName, type IconName } from '@shared/icon';
+import { isIconName, type IconName } from '@shared/icon/icon';
 import { openExternalUrl } from '@core/runtime/external-link';
 
 /** Prefix of the commands plugins add, which plugin actions cannot run. */

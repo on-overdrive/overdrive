@@ -20,7 +20,7 @@ import { ScriptRunner } from '@features/scripts/script-runner';
 import { SSHSessionLauncher } from '@features/scripts/ssh-session-launcher';
 import { taskStatusLabel } from '@features/tasks/task-status-label';
 import { filterEntries, neighbourTab, PALETTE_TABS, type PaletteEntry } from './palette-entries';
-import { PaletteResult } from './palette-result';
+import { PaletteResult } from './palette-result/palette-result';
 import { Autofocus } from '@shared/autofocus';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 

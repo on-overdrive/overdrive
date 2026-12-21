@@ -1,5 +1,5 @@
 import { Injectable, signal } from '@angular/core';
-import type { IconName } from '@shared/icon';
+import type { IconName } from '@shared/icon/icon';
 import { matchesShortcut } from './shortcut-format';
 
 const OVERRIDES_STORAGE_KEY = 'overdrive.keybindings';

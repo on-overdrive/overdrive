@@ -1,0 +1,90 @@
+@if (role() === 'agent') {
+  <app-agent-icon [provider]="provider()" [size]="14" />
+} @else {
+  <app-icon name="terminal" [size]="14" />
+}
+<span class="label">{{ roleLabel() }}</span>
+@if (detail()) {
+  <span class="detail">{{ detail() }}</span>
+}
+@if (role() === 'agent' && task(); as task) {
+  <app-pane-account [task]="task" [terminalId]="terminalId()" [provider]="provider()" />
+  <app-team-link [task]="task" [terminalId]="terminalId()" (mousedown)="$event.stopPropagation()" />
+  <app-shared-folder-link
+    [task]="task"
+    [terminalId]="terminalId()"
+    (mousedown)="$event.stopPropagation()"
+  />
+}
+<span class="spacer"></span>
+@if (view()) {
+  <button
+    type="button"
+    class="view-switch"
+    [title]="(view() === 'chat' ? 'Show the terminal of the agent' : 'Show the chat') | t"
+    (click)="viewToggled.emit()"
+  >
+    <app-icon [name]="view() === 'chat' ? 'terminal' : 'comment'" [size]="12" />
+    {{ (view() === 'chat' ? 'Terminal' : 'Chat') | t }}
+  </button>
+}
+@if (promptCache(); as cache) {
+  <app-prompt-cache-badge
+    [expiresAt]="cache.expiresAt"
+    [lifetimeMinutes]="cache.lifetimeMinutes"
+    [now]="now()"
+    [title]="
+      'Warm prompt cache of this agent ({lifetime} min): its next request reads the conversation from the cache'
+        | t: { lifetime: cache.lifetimeMinutes }
+    "
+  />
+}
+@if (runnable()) {
+  @if (projectRunning()) {
+    <app-icon-button
+      data-tour="run"
+      icon="stop"
+      label="Stop the project"
+      [size]="14"
+      (pressed)="runStopped.emit()"
+      (contextmenu)="runMenu.emit($event)"
+    />
+  } @else {
+    <app-icon-button
+      data-tour="run"
+      icon="play"
+      label="Run the project (right-click to configure)"
+      [size]="14"
+      (pressed)="ran.emit()"
+      (contextmenu)="runMenu.emit($event)"
+    />
+  }
+}
+@if (transferable()) {
+  <app-icon-button
+    icon="share"
+    label="Transfer to another agent"
+    [size]="14"
+    (pressed)="transferred.emit()"
+  />
+}
+@if (role() === 'agent' && task(); as task) {
+  <app-agent-sandbox-button
+    [taskId]="task.id"
+    [terminalId]="terminalId()"
+    [provider]="provider()"
+  />
+}
+<app-icon-button icon="splitRight" label="Split right" [size]="14" (pressed)="splitRight.emit()" />
+<app-icon-button icon="splitDown" label="Split down" [size]="14" (pressed)="splitDown.emit()" />
+@if (split()) {
+  <app-icon-button
+    [icon]="fullScreen() ? 'leaveFullScreen' : 'fullScreen'"
+    [label]="fullScreen() ? 'Leave full screen' : 'Full screen'"
+    [size]="14"
+    (pressed)="fullScreenToggled.emit()"
+  />
+}
+@if (closable()) {
+  <app-icon-button icon="close" label="Close the pane" [size]="14" (pressed)="closed.emit()" />
+}

@@ -1,0 +1,18 @@
+@if (!only()) {
+  <app-service-tabs [services]="servers" [(chosen)]="chosen" />
+}
+@if (shows('github')) {
+  <app-connection-card [fields]="fields.github" [state]="github()" [connector]="githubConnector" />
+}
+@if (shows('gitlab')) {
+  <app-connection-card [fields]="fields.gitlab" [state]="gitlab()" [connector]="gitlabConnector" />
+}
+@if (shows('gitea')) {
+  <app-connection-card [fields]="fields.gitea" [state]="gitea()" [connector]="giteaConnector" />
+}
+@if (board.connected() && !only()) {
+  <app-pull-request-board-card />
+  <app-review-prompt-card />
+  <app-babysitter-card />
+  <app-automerge-card />
+}

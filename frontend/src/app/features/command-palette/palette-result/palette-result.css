@@ -1,0 +1,28 @@
+button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  width: 100%;
+  padding: var(--space-4) var(--space-5);
+  border: none;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+}
+button[aria-selected='true'] {
+  background: var(--color-selection);
+  color: var(--color-text-strong);
+}
+.title {
+  white-space: nowrap;
+}
+.detail {
+  flex: 1;
+  overflow: hidden;
+  color: var(--color-text-subtle);
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

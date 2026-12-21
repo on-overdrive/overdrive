@@ -1,0 +1,14 @@
+@for (item of plugins.statusBarItems(); track item.key) {
+  <button
+    type="button"
+    class="item"
+    [attr.data-plugin-item]="item.key"
+    [attr.title]="item.tooltip"
+    (click)="item.run()"
+  >
+    @if (item.icon) {
+      <app-icon [name]="item.icon" [size]="13" />
+    }
+    {{ item.title }}
+  </button>
+}

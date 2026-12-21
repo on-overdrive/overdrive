@@ -1,0 +1,63 @@
+@if (expanded()) {
+  <app-resize-handle
+    class="handle"
+    [label]="'Resize the analysis and the comments' | t"
+    (moved)="widths.resizeSidePanel($event)"
+    (reset)="widths.resetSidePanel()"
+  />
+  <header>
+    <app-segmented-control [options]="options()" [compact]="compact()" [(value)]="view" />
+    <app-icon-button
+      icon="chevronRight"
+      label="Fold the analysis and the comments"
+      [size]="14"
+      (pressed)="expanded.set(false)"
+    />
+  </header>
+  @switch (view()) {
+    @case ('analysis') {
+      <app-triage-panel />
+    }
+    @case ('comments') {
+      <app-review-comment-list />
+    }
+    @case ('sonar') {
+      <app-sonar-panel />
+    }
+  }
+} @else {
+  <div class="rail">
+    <button
+      type="button"
+      [attr.title]="'Analysis' | t"
+      [attr.aria-label]="'Analysis' | t"
+      (click)="open('analysis')"
+    >
+      <app-icon name="sparkle" [size]="16" />
+    </button>
+    <button
+      type="button"
+      [attr.title]="'Comments ({count})' | t: { count: commentCount() }"
+      [attr.aria-label]="'Comments ({count})' | t: { count: commentCount() }"
+      (click)="open('comments')"
+    >
+      <app-icon name="comment" [size]="16" />
+      @if (commentCount() > 0) {
+        <span class="badge" aria-hidden="true">{{ commentCount() }}</span>
+      }
+    </button>
+    @if (sonar.connected()) {
+      <button
+        type="button"
+        [attr.title]="'Sonar ({count})' | t: { count: sonar.count() }"
+        [attr.aria-label]="'Sonar ({count})' | t: { count: sonar.count() }"
+        (click)="open('sonar')"
+      >
+        <app-icon name="gauge" [size]="16" />
+        @if (sonar.count() > 0) {
+          <span class="badge" aria-hidden="true">{{ sonar.count() }}</span>
+        }
+      </button>
+    }
+  </div>
+}

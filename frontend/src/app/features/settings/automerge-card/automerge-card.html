@@ -1,0 +1,87 @@
+<div class="card">
+  <div class="row">
+    <span class="row-text">
+      <span class="row-label">{{ 'Automatic merge' | t }}</span>
+      <span class="row-hint">{{
+        'Turned on from the review card of a task: Overdrive merges the pull request once it meets these rules'
+          | t
+      }}</span>
+    </span>
+  </div>
+  <div class="row">
+    <span class="row-text">
+      <span class="row-label">{{ 'Approvals required' | t }}</span>
+      <span class="row-hint">{{
+        'Reviewers who approved the latest commit, the author left out' | t
+      }}</span>
+    </span>
+    <app-select-menu
+      [label]="'Approvals required' | t"
+      [options]="approvalOptions()"
+      [value]="rules().minimumApprovals"
+      (valueChange)="save({ minimumApprovals: $event })"
+    />
+  </div>
+  <label class="row">
+    <span class="row-text">
+      <span class="row-label">{{ 'Wait for passing checks' | t }}</span>
+      <span class="row-hint">{{
+        'Every check of the latest commit passed: none failing, none running' | t
+      }}</span>
+    </span>
+    <input
+      type="checkbox"
+      class="switch"
+      [checked]="rules().requirePassingChecks"
+      (change)="save({ requirePassingChecks: $any($event.target).checked })"
+    />
+  </label>
+  @if (rules().requirePassingChecks) {
+    <label class="row">
+      <span class="row-text">
+        <span class="row-label">{{ 'Merge without any check' | t }}</span>
+        <span class="row-hint">{{ 'A repository without a pipeline still merges' | t }}</span>
+      </span>
+      <input
+        type="checkbox"
+        class="switch"
+        [checked]="rules().allowWithoutChecks"
+        (change)="save({ allowWithoutChecks: $any($event.target).checked })"
+      />
+    </label>
+  }
+  <label class="row">
+    <span class="row-text">
+      <span class="row-label">{{ 'Wait while changes are requested' | t }}</span>
+      <span class="row-hint">{{ 'A reviewer asking for changes holds the merge' | t }}</span>
+    </span>
+    <input
+      type="checkbox"
+      class="switch"
+      [checked]="rules().blockOnChangesRequested"
+      (change)="save({ blockOnChangesRequested: $any($event.target).checked })"
+    />
+  </label>
+  <div class="row">
+    <span class="row-text">
+      <span class="row-label">{{ 'Merge method' | t }}</span>
+    </span>
+    <app-select-menu
+      [label]="'Merge method' | t"
+      [options]="methodOptions()"
+      [value]="rules().method"
+      (valueChange)="save({ method: $event })"
+    />
+  </div>
+  <label class="row">
+    <span class="row-text">
+      <span class="row-label">{{ 'Delete the branch after the merge' | t }}</span>
+    </span>
+    <input
+      type="checkbox"
+      class="switch"
+      [checked]="rules().deleteBranch"
+      (change)="save({ deleteBranch: $any($event.target).checked })"
+    />
+  </label>
+</div>

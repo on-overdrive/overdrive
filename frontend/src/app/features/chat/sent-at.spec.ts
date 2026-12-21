@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { sentAtLabel } from './chat-message';
+import { sentAtLabel } from './chat-message/chat-message';
 
 describe('sentAtLabel', () => {
   it('writes the date and the hour of a message', () => {

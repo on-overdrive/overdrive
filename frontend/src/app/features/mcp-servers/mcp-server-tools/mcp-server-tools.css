@@ -1,0 +1,16 @@
+:host {
+  display: block;
+}
+.name {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+.tool {
+  min-height: 0;
+}
+.failed {
+  color: var(--color-danger);
+}
+.button app-icon {
+  margin-right: var(--space-2);
+}

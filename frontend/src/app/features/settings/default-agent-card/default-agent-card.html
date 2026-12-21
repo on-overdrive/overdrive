@@ -1,0 +1,21 @@
+<div class="card">
+  <div class="row">
+    <span class="row-text">
+      <span class="row-label">{{ 'Default agent' | t }}</span>
+      <span class="row-hint">{{
+        'New tasks start with it; the new task dialog can still pick another' | t
+      }}</span>
+    </span>
+    <span class="control">
+      @if (agents.chosenDefault(); as chosen) {
+        <app-agent-icon [provider]="chosen" [size]="16" />
+      }
+      <app-select-menu
+        [label]="'Default agent' | t"
+        [options]="options()"
+        [value]="agents.chosenDefault()"
+        (valueChange)="choose($event)"
+      />
+    </span>
+  </div>
+</div>

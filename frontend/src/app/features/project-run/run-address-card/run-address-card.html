@@ -1,0 +1,15 @@
+<span class="label">{{ 'The project answers at' | t }}</span>
+@for (address of addresses(); track address) {
+  <span class="address">
+    <button
+      type="button"
+      class="link"
+      [title]="'Open {url}' | t: { url: address }"
+      (click)="open(address)"
+    >
+      {{ address }}
+      <app-icon name="external" [size]="12" />
+    </button>
+    <app-icon-button icon="copy" label="Copy the address" [size]="14" (pressed)="copy(address)" />
+  </span>
+}

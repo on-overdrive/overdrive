@@ -1,0 +1,99 @@
+<div class="heading">
+  <input
+    class="text-input name"
+    [attr.aria-label]="'Script name' | t"
+    [placeholder]="'Start the API' | t"
+    [value]="name()"
+    (input)="change({ name: $any($event.target).value })"
+  />
+  <button
+    type="button"
+    class="button primary"
+    [title]="'Run in the workspace on screen' | t"
+    (click)="run()"
+  >
+    <app-icon name="play" [size]="12" /> {{ 'Run' | t }}
+  </button>
+  <app-icon-button icon="trash" label="Delete the script" tone="danger" (pressed)="remove()" />
+</div>
+
+<section class="code-section">
+  <div class="code-toolbar">
+    <span class="section-label">{{ 'Script code' | t }}</span>
+    @if (missingInterpreter()) {
+      <span class="warning">
+        {{ '{name} is not installed on this computer' | t: { name: interpreterName() } }}
+      </span>
+    }
+    <button
+      type="button"
+      class="chip"
+      [title]="'Interpreter of the script' | t"
+      (click)="chooseInterpreter($event)"
+    >
+      <app-icon name="terminal" [size]="14" />
+      {{ interpreterName() | t }}
+      <app-icon name="chevronDown" [size]="10" />
+    </button>
+  </div>
+  <app-code-editor
+    class="code"
+    [label]="'Script code' | t"
+    [value]="content()"
+    [language]="language()"
+    (valueChange)="change({ content: $event })"
+  />
+  <p class="hint">
+    {{ 'Run it from the scripts menu, or with' | t }} <kbd>&gt;</kbd>
+    {{ 'in the command palette.' | t }}
+  </p>
+</section>
+
+<!-- The assistant, which writes the code above. -->
+<ng-content />
+
+<section>
+  <h4 class="card-title">{{ 'How it runs' | t }}</h4>
+  <div class="card">
+    <div class="row">
+      <span class="row-text">
+        <span class="row-label">{{ 'Where it runs' | t }}</span>
+        <span class="row-hint">{{ scopeHint() | t }}</span>
+      </span>
+      <app-segmented-control
+        [options]="scopeOptions"
+        [value]="scope()"
+        (valueChange)="change({ scope: $event })"
+      />
+    </div>
+    <div class="row">
+      <span class="row-text">
+        <span class="row-label">{{ 'Folder the script runs in' | t }}</span>
+        <span class="row-hint">{{ 'Empty runs it in the default folder' | t }}</span>
+      </span>
+      <div class="folder">
+        <input
+          class="text-input monospace"
+          [attr.aria-label]="'Folder the script runs in' | t"
+          spellcheck="false"
+          [placeholder]="directoryPlaceholder() | t"
+          [value]="workingDirectory()"
+          (input)="change({ workingDirectory: $any($event.target).value })"
+        />
+        <app-icon-button icon="folder" label="Choose a folder" (pressed)="chooseFolder()" />
+      </div>
+    </div>
+    <label class="row">
+      <span class="row-text">
+        <span class="row-label">{{ 'Show its terminal while it runs' | t }}</span>
+        <span class="row-hint">{{ 'Otherwise it runs out of sight' | t }}</span>
+      </span>
+      <input
+        type="checkbox"
+        class="switch"
+        [checked]="!hideTerminal()"
+        (change)="change({ hideTerminal: !$any($event.target).checked })"
+      />
+    </label>
+  </div>
+</section>

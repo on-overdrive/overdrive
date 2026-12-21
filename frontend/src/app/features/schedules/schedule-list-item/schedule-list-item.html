@@ -1,0 +1,27 @@
+<app-agent-icon [provider]="schedule().providerIdentifier" [size]="16" />
+<div class="text">
+  <strong>{{ schedule().title }}</strong>
+  <span>{{ projectName() }} · {{ recurrence().text | t: recurrence().values }}</span>
+  <span>
+    @if (schedule().nextRunAt; as next) {
+      {{ 'Next run: {date}' | t: { date: moment(next) } }}
+    } @else {
+      {{ 'Paused' | t }}
+    }
+  </span>
+  @if (schedule().lastError) {
+    <span class="error">{{ 'Last run failed: {error}' | t: { error: failure() } }}</span>
+  } @else if (schedule().lastRunAt; as last) {
+    <button type="button" class="link" (click)="opened.emit()">
+      {{ 'Last run: {date}' | t: { date: moment(last) } }}
+    </button>
+  }
+</div>
+<app-icon-button icon="play" label="Run now" (pressed)="ran.emit()" />
+<app-icon-button
+  [icon]="schedule().enabled ? 'stop' : 'resume'"
+  [label]="schedule().enabled ? 'Pause' : 'Resume'"
+  (pressed)="toggled.emit()"
+/>
+<app-icon-button icon="edit" label="Edit" (pressed)="edited.emit()" />
+<app-icon-button icon="trash" label="Delete" (pressed)="removed.emit()" />

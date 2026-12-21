@@ -1,0 +1,55 @@
+@if (session(); as session) {
+  <app-dialog-frame [title]="'Transfer to another agent' | t" [width]="520" (closed)="close()">
+    @if (providers().length > 1) {
+      <app-agent-picker [providers]="providers()" [(value)]="providerIdentifier" />
+    }
+    @if (choosesAccount()) {
+      <div class="field">
+        <span class="field-label">{{ 'Claude account' | t }}</span>
+        <app-select-menu
+          [label]="'Claude account' | t"
+          [options]="accountOptions()"
+          [(value)]="account"
+        />
+      </div>
+    }
+    @if (destinations().length > 1) {
+      <div class="field">
+        <span class="field-label">{{ 'Worktree' | t }}</span>
+        <app-select-menu
+          [label]="'Worktree' | t"
+          [options]="destinations()"
+          [(value)]="destinationId"
+        />
+      </div>
+    }
+    <label>
+      <span class="field-label">{{ 'What is left to do (optional)' | t }}</span>
+      <textarea
+        class="input"
+        rows="4"
+        [value]="notes()"
+        (input)="notes.set($any($event.target).value)"
+      ></textarea>
+    </label>
+    <p class="field-hint">
+      {{
+        (elsewhere()
+          ? 'The current agent stops if it is running. The new one starts in the other worktree and is told where the changes are: those not committed stay in this one. It also reads the previous conversation, when available.'
+          : 'The current agent stops if it is running. The new one starts in a new tab and reads the changes and, when available, the previous conversation.'
+        ) | t
+      }}
+    </p>
+    <ng-container dialog-footer>
+      <button type="button" class="button" (click)="close()">{{ 'Cancel' | t }}</button>
+      <button
+        type="button"
+        class="button primary"
+        [disabled]="!providerIdentifier() || transferring()"
+        (click)="transfer(session)"
+      >
+        {{ (transferring() ? 'Starting…' : 'Transfer') | t }}
+      </button>
+    </ng-container>
+  </app-dialog-frame>
+}

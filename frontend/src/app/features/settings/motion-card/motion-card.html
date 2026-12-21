@@ -1,0 +1,20 @@
+<div class="card">
+  <div class="row">
+    <span class="row-text">
+      <span class="row-label">{{ 'Animations' | t }}</span>
+      <span class="row-hint">{{
+        (motion.preference() === 'system'
+          ? motion.systemReduces()
+            ? 'The system asks for less motion: the interface holds still.'
+            : 'Dialogs, menus and messages move in as they appear, unless the system asks for less motion.'
+          : 'Dialogs, menus and messages move in as they appear, unless the system asks for less motion.'
+        ) | t
+      }}</span>
+    </span>
+    <app-segmented-control
+      [options]="options"
+      [value]="motion.preference()"
+      (valueChange)="motion.setPreference($event)"
+    />
+  </div>
+</div>

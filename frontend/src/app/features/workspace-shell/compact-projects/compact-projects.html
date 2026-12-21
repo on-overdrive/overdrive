@@ -1,0 +1,122 @@
+<nav class="column" [attr.aria-label]="'Projects' | t">
+  @for (row of rows(); track row.id) {
+    <div class="entry">
+      @if (row.group; as group) {
+        <div
+          class="group-divider"
+          role="separator"
+          [title]="group.name"
+          [attr.aria-label]="group.name"
+        >
+          <span class="mark" [style.background]="row.color"></span>
+        </div>
+      }
+      @for (entry of row.members; track entry.project.id) {
+        <section
+          (mouseenter)="peek(entry.project.id, $event)"
+          (mouseleave)="schedulePeekClose()"
+          (focusin)="peek(entry.project.id, $event)"
+          (focusout)="schedulePeekClose()"
+        >
+          <button
+            type="button"
+            class="tile project"
+            [class.selected]="entry.main?.id === selection.taskId()"
+            [title]="entry.project.name"
+            [attr.aria-label]="entry.project.name"
+            (click)="openMain(entry)"
+            (contextmenu)="openMenu($event, entry.project, entry.main)"
+          >
+            <app-project-avatar
+              [name]="entry.project.name"
+              [color]="entry.project.avatarColor"
+              [letter]="entry.project.avatarLetter"
+              [size]="24"
+            />
+            @if (entry.main && entry.main.status !== idle) {
+              <span class="badge">
+                <app-status-dot
+                  [status]="entry.main.status"
+                  [label]="statusLabel(entry.main) | t"
+                />
+              </span>
+            }
+          </button>
+          @for (task of entry.worktrees; track task.id) {
+            <button
+              type="button"
+              class="tile task"
+              [class.selected]="task.id === selection.taskId()"
+              [class.attention]="needsAttention(task)"
+              [title]="describe(task)"
+              [attr.aria-label]="describe(task)"
+              (click)="selection.select(task.id)"
+              (contextmenu)="openMenu($event, entry.project, task)"
+            >
+              <span class="initials" aria-hidden="true">{{ initials(task.title) }}</span>
+              @if (task.status !== idle) {
+                <span class="badge">
+                  <app-status-dot [status]="task.status" [label]="statusLabel(task) | t" />
+                </span>
+              }
+            </button>
+          }
+        </section>
+      }
+    </div>
+  }
+</nav>
+@if (peeked(); as peeked) {
+  <div
+    class="flyout"
+    role="dialog"
+    [attr.aria-label]="peeked.entry.project.name"
+    [style.top.px]="peeked.top"
+    [style.left.px]="peeked.left"
+    [style.max-height.px]="peeked.maximumHeight"
+    (mouseenter)="cancelPeekClose()"
+    (mouseleave)="schedulePeekClose()"
+    (focusin)="cancelPeekClose()"
+    (focusout)="schedulePeekClose()"
+  >
+    <header class="flyout-header">
+      <app-project-avatar
+        [name]="peeked.entry.project.name"
+        [color]="peeked.entry.project.avatarColor"
+        [letter]="peeked.entry.project.avatarLetter"
+        [size]="18"
+      />
+      <span class="name">{{ peeked.entry.project.name }}</span>
+      <app-icon-button
+        icon="plus"
+        label="New task"
+        [size]="14"
+        (pressed)="newTask(peeked.entry.project)"
+      />
+    </header>
+    <ul>
+      @if (peeked.entry.main; as main) {
+        <li>
+          <app-main-workspace-item
+            [task]="main"
+            [project]="peeked.entry.project"
+            [selected]="main.id === selection.taskId()"
+            (chosen)="chooseMain(main)"
+            (contextmenu)="openMenu($event, peeked.entry.project, main)"
+          />
+        </li>
+      }
+      @for (task of peeked.entry.worktrees; track task.id) {
+        <li class="worktree" [appWorktreeReorder]="task">
+          <app-task-list-item
+            [task]="task"
+            [selected]="task.id === selection.taskId()"
+            (chosen)="choose(task.id)"
+            (renamed)="rename(task.id, $event)"
+            (contextmenu)="openMenu($event, peeked.entry.project, task)"
+          />
+        </li>
+      }
+    </ul>
+  </div>
+}

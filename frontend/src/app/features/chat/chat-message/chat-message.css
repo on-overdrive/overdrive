@@ -1,0 +1,148 @@
+:host {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+/* The date shows on hover, in the gap below the message, on its side. */
+.sent-at {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  padding-top: 2px;
+  color: var(--color-text-subtle);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms ease;
+}
+:host(:hover) .sent-at {
+  opacity: 1;
+}
+:host([data-role='user']) .sent-at,
+:host([data-role='queued']) .sent-at,
+:host([data-role='sending']) .sent-at {
+  right: 0;
+  left: auto;
+}
+/* The window turns selection off; the messages are there to be copied. */
+.bubble,
+.answer,
+.notice {
+  user-select: text;
+}
+.bubble.queued {
+  border: 1px dashed var(--color-border-strong);
+  background: transparent;
+  color: var(--color-text-muted);
+}
+.queued-label {
+  align-self: flex-end;
+  margin-top: var(--space-2);
+  color: var(--color-text-subtle);
+  font-size: var(--text-xs);
+}
+.send-now {
+  margin-left: var(--space-2);
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-accent);
+  font: inherit;
+  cursor: pointer;
+}
+.send-now:hover {
+  text-decoration: underline;
+}
+.send-now kbd {
+  margin-left: var(--space-2);
+  color: var(--color-text-subtle);
+  font-family: var(--font-mono);
+}
+.bubble.sending {
+  opacity: 0.65;
+}
+.sending-label,
+.notice.sending {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.sending-label {
+  align-self: flex-end;
+  margin-top: var(--space-2);
+  color: var(--color-text-subtle);
+  font-size: var(--text-xs);
+}
+.spinner {
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid var(--color-border-strong);
+  border-top-color: var(--color-text-muted);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.images {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+.bubble {
+  align-self: flex-end;
+  max-width: 80%;
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-lg) var(--radius-lg) var(--radius-sm) var(--radius-lg);
+  background: var(--color-accent-soft);
+  color: var(--color-text-strong);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* A command run in the shell mode of the agent, as the composer shows it. */
+.bubble.shell {
+  border: 1px solid var(--color-warning);
+  background: color-mix(in srgb, var(--color-warning) 10%, transparent);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+.bubble.queued.shell {
+  border-style: dashed;
+}
+.notice {
+  align-self: center;
+  color: var(--color-text-subtle);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+.answer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  color: var(--color-text);
+}
+.thinking {
+  align-self: flex-start;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-text-subtle);
+  font-size: var(--text-sm);
+  font-style: italic;
+  cursor: pointer;
+}
+.thinking:hover {
+  color: var(--color-text-muted);
+}
+.thought {
+  padding-left: var(--space-4);
+  border-left: 2px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}

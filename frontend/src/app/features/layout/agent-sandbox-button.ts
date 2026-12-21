@@ -1,7 +1,7 @@
 import { Component, computed, effect, inject, input } from '@angular/core';
 import { ToastStore } from '@core/notifications/toast-store';
 import { SandboxSettingStore } from '@core/workspace/sandbox-setting-store';
-import { IconButton } from '@shared/icon-button';
+import { IconButton } from '@shared/icon-button/icon-button';
 import { TerminalStatesStore } from './terminal-states-store';
 import { AgentSandboxStore } from './agent-sandbox-store';
 

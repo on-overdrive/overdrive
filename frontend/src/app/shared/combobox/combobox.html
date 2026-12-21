@@ -1,0 +1,42 @@
+<input
+  #field
+  class="text-input"
+  role="combobox"
+  autocomplete="off"
+  spellcheck="false"
+  aria-autocomplete="list"
+  [class.monospace]="monospace()"
+  [attr.aria-label]="label() | t"
+  [attr.aria-expanded]="open()"
+  [placeholder]="placeholder() | t"
+  [value]="value()"
+  (focus)="show()"
+  (click)="show()"
+  (blur)="open.set(false)"
+  (input)="type($any($event.target).value)"
+  (keydown)="navigate($event)"
+/>
+<span class="caret" aria-hidden="true"></span>
+@if (open() && visible().length > 0) {
+  <ul
+    role="listbox"
+    [style.left.px]="position().left"
+    [style.top.px]="position().top"
+    [style.width.px]="position().width"
+  >
+    @for (option of visible(); track option.value; let index = $index) {
+      <li
+        role="option"
+        [attr.aria-selected]="index === highlighted()"
+        [class.current]="option.value === value()"
+        (mousedown)="$event.preventDefault(); choose(option)"
+        (mouseenter)="highlighted.set(index)"
+      >
+        <span class="value" [class.monospace]="monospace()">{{ option.value }}</span>
+        @if (option.detail) {
+          <span class="detail">{{ option.detail | t }}</span>
+        }
+      </li>
+    }
+  </ul>
+}

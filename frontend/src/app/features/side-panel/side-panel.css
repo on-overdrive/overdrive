@@ -1,0 +1,16 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  min-height: 0;
+  border-radius: var(--radius-lg);
+  background: var(--color-background);
+}
+.content {
+  flex: 1;
+  min-height: 0;
+}
+.plugin-panel {
+  height: 100%;
+}

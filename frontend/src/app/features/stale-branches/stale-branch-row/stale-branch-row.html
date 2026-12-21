@@ -1,0 +1,46 @@
+<label>
+  <input
+    type="checkbox"
+    [checked]="selected()"
+    [disabled]="disabled()"
+    (change)="toggled.emit($any($event.target).checked)"
+  />
+  <span class="text">
+    <span class="line">
+      <span class="name monospace" [title]="label()">{{ branch().name }}</span>
+      <span class="chip">{{ branch().remote || ('local' | t) }}</span>
+      @switch (risk()) {
+        @case ('merged') {
+          <span class="badge merged">
+            <app-icon name="merged" [size]="11" /> {{ 'Merged' | t }}
+          </span>
+        }
+        @case ('keptElsewhere') {
+          <span class="badge" [title]="'Not merged, but its commits are on another branch' | t">{{
+            'Copy elsewhere' | t
+          }}</span>
+        }
+        @case ('onlyCopy') {
+          <span class="badge risky" [title]="'Not merged, and no other branch has its commits' | t">
+            <app-icon name="warning" [size]="11" /> {{ 'Only copy' | t }}
+          </span>
+        }
+      }
+    </span>
+    <span class="details">
+      @if (branch().subject) {
+        <span class="subject">{{ branch().subject }}</span> ·
+      }
+      {{ branch().author }} · {{ since() }}
+    </span>
+  </span>
+</label>
+<button
+  type="button"
+  class="keep"
+  [title]="'Always keep {branch}' | t: { branch: branch().name }"
+  [disabled]="disabled()"
+  (click)="kept.emit()"
+>
+  <app-icon name="pin" [size]="12" /> {{ 'Keep' | t }}
+</button>

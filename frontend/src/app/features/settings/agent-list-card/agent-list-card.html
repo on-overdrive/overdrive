@@ -1,0 +1,64 @@
+<section>
+  <h3 class="card-title">{{ 'Built-in agents' | t }}</h3>
+  <div class="card">
+    @for (agent of agents(); track agent.identifier) {
+      <!-- A click anywhere on the row opens the agent, its update aside. -->
+      <div
+        class="row agent"
+        [class.missing]="!agent.installed || agent.disabled"
+        (click)="opened.emit(agent)"
+      >
+        <!-- The search opens an agent as it opens a tab, through its name. -->
+        <button type="button" class="open" data-settings-tab>
+          <app-agent-icon [provider]="agent.identifier" [size]="20" />
+          <span class="row-text">
+            <span class="row-label"
+              ><span class="name">{{ agent.displayName }}</span>
+              @if (updateOf(agent); as update) {
+                <span class="version">{{ update.installedVersion }}</span>
+              }
+            </span>
+            <span class="row-hint" [class.available]="updateOf(agent)?.updateAvailable">
+              @if (agent.disabled) {
+                {{ 'Turned off' | t }}
+              } @else if (updateOf(agent); as update) {
+                {{ status(update) | t: { version: update.latestVersion } }}
+              } @else {
+                {{ (agent.installed ? 'Installed' : 'Not installed') | t }}
+              }
+            </span>
+          </span>
+        </button>
+        @if (updateOf(agent); as update) {
+          @if (update.updateAvailable) {
+            <button
+              type="button"
+              class="button small primary"
+              [title]="update.updateCommand"
+              [disabled]="!!updates.updating()[update.identifier]"
+              (click)="$event.stopPropagation(); updates.update(update)"
+            >
+              {{ (updates.updating()[update.identifier] ? 'Updating…' : 'Update') | t }}
+            </button>
+          }
+        }
+        <app-icon class="chevron" name="chevronRight" [size]="14" />
+      </div>
+    }
+    <div class="row">
+      <span class="row-text">
+        <span class="row-hint">{{
+          'Read at launch and every six hours, from where each agent publishes its releases.' | t
+        }}</span>
+      </span>
+      <button
+        type="button"
+        class="button small"
+        [disabled]="updates.checking()"
+        (click)="updates.check()"
+      >
+        {{ 'Check now' | t }}
+      </button>
+    </div>
+  </div>
+</section>

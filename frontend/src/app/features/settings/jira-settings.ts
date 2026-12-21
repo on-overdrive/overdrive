@@ -6,7 +6,7 @@ import {
   type ConnectionFields,
   type ConnectionState,
   type Connector,
-} from './connection-card';
+} from './connection-card/connection-card';
 
 const API_TOKENS_PAGE = 'https://id.atlassian.com/manage-profile/security/api-tokens';
 

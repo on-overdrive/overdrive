@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { Service as ConversationsService, type Message } from '@backend/features/conversations';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { timeSince } from '@shared/time-since';
-import type { PickerOption } from './chat-picker';
+import type { PickerOption } from './chat-picker/chat-picker';
 import { textOf } from './transcript-messages';
 
 /** A choice the chat waits on, with what to do once made. */
