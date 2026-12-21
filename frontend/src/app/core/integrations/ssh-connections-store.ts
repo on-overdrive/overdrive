@@ -71,7 +71,10 @@ export class SSHConnectionsStore {
     await Promise.all([this.refreshConnections(), this.refreshGrants()]);
   }
 
-  /** Connects to the host; rejects with what ssh said when it fails. */
+  /**
+   * Connects to the host; rejects with what ssh said when it fails. With a key,
+   * the password is its passphrase.
+   */
   async test(connectionId: string, password = ''): Promise<void> {
     this.note(connectionId, { state: 'checking', message: '' });
     try {
@@ -90,12 +93,16 @@ export class SSHConnectionsStore {
 
   /**
    * Tests every saved connection at once; each test notes its own result.
-   * Those whose password the user types each time are left out.
+   * Those whose password or passphrase the user types each time are left out.
    */
   async testAll(): Promise<void> {
     await Promise.all(
       this.connections()
-        .filter((connection) => connection.authentication !== Authentication.AuthenticationAsk)
+        .filter(
+          ({ authentication }) =>
+            authentication !== Authentication.AuthenticationAsk &&
+            authentication !== Authentication.AuthenticationKeyAsk,
+        )
         .map((connection) => this.test(connection.id).catch(() => undefined)),
     );
   }
@@ -119,7 +126,7 @@ export class SSHConnectionsStore {
     return inDesktopHost() ? ((await SSHService.ShellHistoryCommands()) ?? []) : [];
   }
 
-  /** Answers a request, with the password when it needs one. */
+  /** Answers a request, with the password or the passphrase when it needs one. */
   async decide(requestId: string, decision: Decision, password = ''): Promise<void> {
     // The request leaves the list at once; the event confirms it.
     this.requests.update((requests) => requests.filter((request) => request.id !== requestId));

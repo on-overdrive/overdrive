@@ -1,5 +1,5 @@
 import { Authentication } from '@backend/features/sshconnections';
-import { EMPTY_DRAFT, draftChanged, draftOf } from './ssh-connection-draft';
+import { EMPTY_DRAFT, draftChanged, draftOf, secretStored } from './ssh-connection-draft';
 
 const SAVED = {
   id: 'connection',
@@ -34,5 +34,18 @@ describe('draftChanged', () => {
   it('sees a new connection as changed once a field is filled', () => {
     expect(draftChanged(undefined, EMPTY_DRAFT)).toBe(false);
     expect(draftChanged(undefined, { ...EMPTY_DRAFT, name: 'prod' })).toBe(true);
+  });
+});
+
+describe('secretStored', () => {
+  const key = { ...SAVED, authentication: Authentication.AuthenticationKeySaved };
+  const password = { ...SAVED, authentication: Authentication.AuthenticationSaved };
+
+  it('keeps a passphrase for its key and a password for its host', () => {
+    expect(secretStored(key, { ...key, host: 'elsewhere' })).toBe(true);
+    expect(secretStored(key, { ...key, identityFile: '~/.ssh/other' })).toBe(false);
+    expect(secretStored(password, { ...password, host: 'elsewhere' })).toBe(false);
+    expect(secretStored(password, key)).toBe(false);
+    expect(secretStored(SAVED, SAVED)).toBe(false);
   });
 });

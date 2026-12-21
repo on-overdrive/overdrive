@@ -30,7 +30,8 @@ export function Connections(): $CancellablePromise<$models.Connection[] | null> 
 }
 
 /**
- * Decide answers the request of an agent, with the password when it needs one.
+ * Decide answers the request of an agent, with the password or the passphrase
+ * when it needs one.
  */
 export function Decide(requestID: string, decision: $models.Decision, password: string): $CancellablePromise<void> {
     return $Call.ByID(3852817399, requestID, decision, password);
@@ -101,7 +102,8 @@ export function ShellHistoryCommands(): $CancellablePromise<string[] | null> {
 /**
  * TestConnection connects to the host and runs nothing, to check the saved
  * settings and the keys. The password is needed when the connection asks for
- * it each time.
+ * it each time. With a key, it is the passphrase: the test fails with
+ * KindPassphraseNeeded when the key needs one.
  */
 export function TestConnection(connectionID: string, password: string): $CancellablePromise<$models.CommandResult> {
     return $Call.ByID(1181559931, connectionID, password);

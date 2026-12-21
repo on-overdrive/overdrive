@@ -5,6 +5,7 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"testing"
@@ -67,7 +68,8 @@ func TestSSHGetsThePasswordOnceThroughAPrivateFile(t *testing.T) {
 	}
 	path := environment[passwordFileVariable]
 	information, err := os.Stat(path)
-	if err != nil || information.Mode().Perm()&0o077 != 0 {
+	// Windows keeps the temporary folder of the user private by itself.
+	if err != nil || (runtime.GOOS != "windows" && information.Mode().Perm()&0o077 != 0) {
 		t.Fatalf("file = %v, %v, want it private", information, err)
 	}
 	t.Setenv(passwordFileVariable, path)

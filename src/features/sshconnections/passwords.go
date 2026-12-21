@@ -31,6 +31,9 @@ const sessionPasswordLifetime = 2 * time.Minute
 // privateDirectoryMode keeps other users out.
 const privateDirectoryMode = 0o700
 
+// privateFileMode keeps other users out of a file.
+const privateFileMode = 0o600
+
 // Passwords keeps the passwords the user saved, and hands a password to one
 // run of ssh. ssh asks the Overdrive executable for it, which reads it from a
 // private file, once: it never shows in arguments or variables, which other
@@ -65,11 +68,11 @@ func (passwords *Passwords) saved(connection Connection) (string, error) {
 		return "", err
 	}
 	if !found {
-		return "", failures.New(failures.KindInvalidInput, "no password is saved for "+connection.Name+": type it in the settings of the connection")
+		return "", failures.New(failures.KindInvalidInput, "no "+connection.secretName()+" is saved for "+connection.Name+": type it in the settings of the connection")
 	}
 	password, err := base64.StdEncoding.DecodeString(encoded)
 	if err != nil {
-		return "", fmt.Errorf("reading the password of %s: %w", connection.Name, err)
+		return "", fmt.Errorf("reading the %s of %s: %w", connection.secretName(), connection.Name, err)
 	}
 	return string(password), nil
 }
@@ -79,22 +82,28 @@ type handedPassword struct {
 	// Host is the only host the password is for, as ssh names it when it asks.
 	Host     string `json:"host"`
 	Password string `json:"password"`
+	// Passphrase opens the keys of a connection that signs in with one; empty
+	// until the user typed it.
+	Passphrase string `json:"passphrase"`
 }
 
 // handOver prepares the environment of one run of ssh or scp, and what
-// removes the password once it ended. A connection with a key needs neither.
-func (passwords *Passwords) handOver(ctx context.Context, connection Connection, password string) (map[string]string, func(), error) {
-	if !connection.usesPassword() {
-		return nil, func() {}, nil
-	}
+// removes the secret once it ended. The secret is the password or, for a
+// connection with a key, the passphrase: without one, ssh only notes the key
+// that needs it, which lockedKeyOf reads.
+func (passwords *Passwords) handOver(ctx context.Context, connection Connection, secret string) (map[string]string, func(), error) {
 	if passwords.executable == "" {
 		return nil, nil, failures.New(failures.KindExecutableMissing, "the Overdrive executable was not found, which hands the password to ssh")
 	}
-	host, err := promptHost(ctx, connection)
-	if err != nil {
-		return nil, nil, err
+	handed := handedPassword{Passphrase: secret}
+	if connection.usesPassword() {
+		host, err := promptHost(ctx, connection)
+		if err != nil {
+			return nil, nil, err
+		}
+		handed = handedPassword{Host: host, Password: secret}
 	}
-	path, err := passwords.write(handedPassword{Host: host, Password: password})
+	path, err := passwords.write(handed)
 	if err != nil {
 		return nil, nil, fmt.Errorf("handing the password to ssh: %w", err)
 	}
@@ -103,7 +112,10 @@ func (passwords *Passwords) handOver(ctx context.Context, connection Connection,
 		"SSH_ASKPASS_REQUIRE": "force",
 		passwordFileVariable:  path,
 	}
-	return environment, func() { _ = os.Remove(path) }, nil
+	return environment, func() {
+		_ = os.Remove(path)
+		_ = os.Remove(path + askedKeysSuffix)
+	}, nil
 }
 
 func (passwords *Passwords) write(handed handedPassword) (string, error) {
@@ -161,10 +173,10 @@ func hostOfConfiguration(configuration string) string {
 // validatePassword refuses what cannot be typed at a prompt.
 func validatePassword(password string) error {
 	if len(password) > maximumPasswordSize {
-		return failures.New(failures.KindInvalidInput, "the password is too long")
+		return failures.New(failures.KindInvalidInput, "the password or the passphrase is too long")
 	}
 	if strings.ContainsFunc(password, unicode.IsControl) {
-		return failures.New(failures.KindInvalidInput, "the password holds a line break or another control character")
+		return failures.New(failures.KindInvalidInput, "the password or the passphrase holds a line break or another control character")
 	}
 	return nil
 }

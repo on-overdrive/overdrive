@@ -13,7 +13,14 @@ import { SSHSessionLauncher } from '@features/scripts/ssh-session-launcher';
 import { Icon } from '@shared/icon';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { nameOfHost, parseSSHCommand, type ParsedSSHCommand } from './ssh-command';
-import { EMPTY_DRAFT, draftChanged, draftOf } from './ssh-connection-draft';
+import {
+  EMPTY_DRAFT,
+  draftChanged,
+  draftOf,
+  savesSecret,
+  secretStored,
+  signsInWithKey,
+} from './ssh-connection-draft';
 import { SSHAuthenticationField } from './ssh-authentication-field';
 import { SSHSuggestionList } from './ssh-suggestion-list';
 
@@ -82,12 +89,12 @@ interface EditorStatus {
       </label>
       <app-ssh-authentication-field
         [authentication]="draft().authentication"
-        (authenticationChange)="change({ authentication: $event })"
+        (authenticationChange)="chooseAuthentication($event)"
         [password]="password()"
         (passwordChange)="typePassword($event)"
         [stored]="passwordStored()"
       />
-      @if (draft().authentication === key) {
+      @if (signsInWithKey(draft().authentication)) {
         <label class="field-row">
           <span class="field-label">{{ 'Key file' | t }}</span>
           <span class="with-button">
@@ -206,24 +213,16 @@ export class SSHConnectionEditor {
   private readonly panels = inject(PanelsStore);
   protected readonly nameOfHost = nameOfHost;
   protected readonly draft = signal<ConnectionDraft>(EMPTY_DRAFT);
-  protected readonly key = Authentication.AuthenticationKey;
-  /** The password typed, kept only until it is saved or another connection shows. */
+  protected readonly signsInWithKey = signsInWithKey;
+  /** The password or the passphrase typed, kept only until it is saved or another connection shows. */
   protected readonly password = signal('');
-  /** The saved password goes only to the host it was saved for. */
-  protected readonly passwordStored = computed(() => {
-    const connection = this.connection();
-    return (
-      connection?.authentication === Authentication.AuthenticationSaved &&
-      connection.host === this.draft().host.trim()
-    );
-  });
+  protected readonly passwordStored = computed(() => secretStored(this.connection(), this.draft()));
   protected readonly busy = signal(false);
   protected readonly status = signal<EditorStatus | undefined>(undefined);
   protected readonly dirty = computed(
     () =>
       draftChanged(this.connection(), this.draft()) ||
-      (this.draft().authentication === Authentication.AuthenticationSaved &&
-        this.password() !== ''),
+      (savesSecret(this.draft().authentication) && this.password() !== ''),
   );
 
   constructor() {
@@ -239,6 +238,14 @@ export class SSHConnectionEditor {
   protected change(fields: Partial<ConnectionDraft>): void {
     this.draft.update((draft) => ({ ...draft, ...fields }));
     this.status.set(undefined);
+  }
+
+  protected chooseAuthentication(authentication: Authentication): void {
+    if (signsInWithKey(authentication) !== signsInWithKey(this.draft().authentication)) {
+      // A password is no passphrase.
+      this.password.set('');
+    }
+    this.change({ authentication });
   }
 
   protected typePassword(password: string): void {
@@ -308,7 +315,15 @@ export class SSHConnectionEditor {
       }
       this.status.set({ text: 'Connected', tone: 'passed' });
     } catch (error) {
-      this.status.set({ text: readFailure(error).message, tone: 'failed' });
+      const failure = readFailure(error);
+      if (
+        failure.kind === 'passphraseNeeded' &&
+        this.draft().authentication === Authentication.AuthenticationKey
+      ) {
+        // Shows where to type the passphrase, and whether to save it.
+        this.change({ authentication: Authentication.AuthenticationKeyAsk });
+      }
+      this.status.set({ text: failure.message, tone: 'failed' });
     } finally {
       this.busy.set(false);
     }

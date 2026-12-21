@@ -12,8 +12,14 @@ type Authentication string
 
 // Ways to sign in.
 const (
-	// AuthenticationKey uses the keys and the ssh agent of the user.
+	// AuthenticationKey uses the keys and the ssh agent of the user. The key has
+	// no passphrase, or the agent holds it.
 	AuthenticationKey Authentication = "key"
+	// AuthenticationKeyAsk asks the user for the passphrase of the key at each
+	// use.
+	AuthenticationKeyAsk Authentication = "key-ask"
+	// AuthenticationKeySaved uses a passphrase kept in the secret store.
+	AuthenticationKeySaved Authentication = "key-saved"
 	// AuthenticationAsk asks the user for the password at each use.
 	AuthenticationAsk Authentication = "ask"
 	// AuthenticationSaved uses a password kept in the secret store.
@@ -38,6 +44,32 @@ type Connection struct {
 // usesPassword reports whether the connection signs in with a password.
 func (connection Connection) usesPassword() bool {
 	return connection.Authentication == AuthenticationAsk || connection.Authentication == AuthenticationSaved
+}
+
+// savesSecret reports whether the password or the passphrase is kept.
+func (connection Connection) savesSecret() bool {
+	return connection.Authentication == AuthenticationSaved || connection.Authentication == AuthenticationKeySaved
+}
+
+// sharesSecretWith reports whether the secret saved for a connection still
+// serves its changed settings: a password goes to one host only, a passphrase
+// opens one key.
+func (connection Connection) sharesSecretWith(changed Connection) bool {
+	if !connection.savesSecret() || connection.Authentication != changed.Authentication {
+		return false
+	}
+	if connection.usesPassword() {
+		return connection.Host == changed.Host
+	}
+	return connection.IdentityFile == changed.IdentityFile
+}
+
+// secretName is what the user is asked to type.
+func (connection Connection) secretName() string {
+	if connection.usesPassword() {
+		return "password"
+	}
+	return "passphrase"
 }
 
 // ConnectionSummary is what agents learn about a connection: nothing that
@@ -71,8 +103,16 @@ type AccessRequest struct {
 	Reason         string `json:"reason"`
 	// NeedsPassword asks the user for the password too, for this use alone.
 	NeedsPassword bool `json:"needsPassword"`
-	// Granted tells that the action is allowed already: only the password is
-	// missing.
+	// NeedsPassphrase asks for the passphrase of the key, for this use alone.
+	NeedsPassphrase bool `json:"needsPassphrase"`
+	// LockedKey is the file of that key; empty when only the ssh configuration
+	// of the user tells it.
+	LockedKey string `json:"lockedKey"`
+	// PassphraseRefused tells that the passphrase typed before does not open
+	// the key.
+	PassphraseRefused bool `json:"passphraseRefused"`
+	// Granted tells that the action is allowed already: only the password or
+	// the passphrase is missing.
 	Granted     bool      `json:"granted"`
 	RequestedAt time.Time `json:"requestedAt"`
 }

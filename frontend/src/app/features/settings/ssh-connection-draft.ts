@@ -41,3 +41,37 @@ export function draftChanged(saved: ConnectionDraft | undefined, draft: Connecti
   const original = draftOf(saved);
   return DRAFT_FIELDS.some((field) => draft[field] !== original[field]);
 }
+
+/** Whether a connection signs in with a key, whatever opens it. */
+export function signsInWithKey(authentication: Authentication): boolean {
+  return (
+    authentication === Authentication.AuthenticationKey ||
+    authentication === Authentication.AuthenticationKeyAsk ||
+    authentication === Authentication.AuthenticationKeySaved
+  );
+}
+
+/** Whether the password or the passphrase is saved. */
+export function savesSecret(authentication: Authentication): boolean {
+  return (
+    authentication === Authentication.AuthenticationSaved ||
+    authentication === Authentication.AuthenticationKeySaved
+  );
+}
+
+/**
+ * Whether the secret saved before still serves the draft: a password goes only
+ * to its host, a passphrase opens only its key.
+ */
+export function secretStored(saved: ConnectionDraft | undefined, draft: ConnectionDraft): boolean {
+  if (
+    !saved ||
+    !savesSecret(draft.authentication) ||
+    saved.authentication !== draft.authentication
+  ) {
+    return false;
+  }
+  return signsInWithKey(draft.authentication)
+    ? saved.identityFile === draft.identityFile.trim()
+    : saved.host === draft.host.trim();
+}

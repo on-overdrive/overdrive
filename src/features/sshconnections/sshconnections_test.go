@@ -24,13 +24,13 @@ func TestArgumentsCarryTheSettingsOfTheConnection(t *testing.T) {
 		{
 			"run with every setting",
 			runArguments(full, "uptime"),
-			[]string{"ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "-o", "User=ops", "-o", "Port=2222",
+			[]string{"ssh", "-o", "BatchMode=no", "-o", "PasswordAuthentication=no", "-o", "KbdInteractiveAuthentication=no", "-o", "NumberOfPasswordPrompts=3", "-o", "ConnectTimeout=10", "-o", "User=ops", "-o", "Port=2222",
 				"-i", "~/.ssh/deploy", "-o", "IdentitiesOnly=yes", "-T", "--", "deploy.example.com", "uptime"},
 		},
 		{
 			"run on an alias of the ssh configuration",
 			runArguments(alias, "ls -la"),
-			[]string{"ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "-T", "--", "prod", "ls -la"},
+			[]string{"ssh", "-o", "BatchMode=no", "-o", "PasswordAuthentication=no", "-o", "KbdInteractiveAuthentication=no", "-o", "NumberOfPasswordPrompts=3", "-o", "ConnectTimeout=10", "-T", "--", "prod", "ls -la"},
 		},
 		{
 			"interactive session, without batch mode",
@@ -41,17 +41,17 @@ func TestArgumentsCarryTheSettingsOfTheConnection(t *testing.T) {
 		{
 			"upload",
 			uploadArguments(alias, "/work/build", "/srv/app"),
-			[]string{"scp", "-B", "-r", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "--", "/work/build", "prod:/srv/app"},
+			[]string{"scp", "-r", "-o", "BatchMode=no", "-o", "PasswordAuthentication=no", "-o", "KbdInteractiveAuthentication=no", "-o", "NumberOfPasswordPrompts=3", "-o", "ConnectTimeout=10", "--", "/work/build", "prod:/srv/app"},
 		},
 		{
 			"download from an IPv6 address",
 			downloadArguments(ipv6, "/var/log/app.log", "/work/app.log"),
-			[]string{"scp", "-B", "-r", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "--", "[fe80::1]:/var/log/app.log", "/work/app.log"},
+			[]string{"scp", "-r", "-o", "BatchMode=no", "-o", "PasswordAuthentication=no", "-o", "KbdInteractiveAuthentication=no", "-o", "NumberOfPasswordPrompts=3", "-o", "ConnectTimeout=10", "--", "[fe80::1]:/var/log/app.log", "/work/app.log"},
 		},
 		{
 			"forward",
 			forwardArguments(alias, 50123, "db.internal", 5432),
-			[]string{"ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "-N", "-o", "ExitOnForwardFailure=yes",
+			[]string{"ssh", "-o", "BatchMode=no", "-o", "PasswordAuthentication=no", "-o", "KbdInteractiveAuthentication=no", "-o", "NumberOfPasswordPrompts=3", "-o", "ConnectTimeout=10", "-N", "-o", "ExitOnForwardFailure=yes",
 				"-L", "127.0.0.1:50123:db.internal:5432", "--", "prod"},
 		},
 	}

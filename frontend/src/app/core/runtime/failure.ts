@@ -9,6 +9,7 @@ export type FailureKind =
   | 'inUse'
   | 'needsAdministrator'
   | 'denied'
+  | 'passphraseNeeded'
   | 'unknown';
 
 /** A failure readable by the interface. */

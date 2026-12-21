@@ -8,13 +8,14 @@ import (
 // connectTimeoutSeconds keeps an unreachable host from holding an agent.
 const connectTimeoutSeconds = "10"
 
-// connectionOptions are the options of ssh and scp for a connection. With a
-// key, batch mode makes ssh fail rather than ask for a password or a
-// passphrase nobody would type.
+// connectionOptions are the options of ssh and scp for a connection. ssh asks
+// the Overdrive executable for the password or, with a key, for its
+// passphrase; batch mode would keep it from asking.
 func connectionOptions(connection Connection) []string {
-	options := []string{"-o", "BatchMode=yes"}
-	if connection.usesPassword() {
-		options = []string{"-o", "BatchMode=no"}
+	options := []string{"-o", "BatchMode=no"}
+	if !connection.usesPassword() {
+		options = append(options, "-o", "PasswordAuthentication=no", "-o", "KbdInteractiveAuthentication=no",
+			"-o", "NumberOfPasswordPrompts="+strconv.Itoa(passphrasePrompts))
 	}
 	return append(options, settingOptions(connection)...)
 }
@@ -69,11 +70,7 @@ func downloadArguments(connection Connection, remotePath string, localPath strin
 }
 
 func copyArguments(connection Connection, source string, target string) []string {
-	arguments := []string{"scp", "-r"}
-	if !connection.usesPassword() {
-		arguments = []string{"scp", "-B", "-r"}
-	}
-	arguments = append(arguments, connectionOptions(connection)...)
+	arguments := append([]string{"scp", "-r"}, connectionOptions(connection)...)
 	return append(arguments, "--", source, target)
 }
 

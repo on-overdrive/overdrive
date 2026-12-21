@@ -16,9 +16,18 @@ Open **Settings → SSH connections** and add a connection:
   to your ssh configuration and your ssh agent.
 - **Description**: what agents read to choose a connection.
 
-**Test** connects to the host and runs nothing. Overdrive runs ssh in batch
-mode: it never asks for a password or a passphrase, so use a key your ssh
-agent holds, or one without a passphrase.
+**Test** connects to the host and runs nothing.
+
+For a connection that signs in with a key, choose its **Passphrase**:
+
+- **No passphrase**: the key has none, or your ssh agent holds it. Should the key
+  turn out to need one, Test shows where to type it, and Overdrive asks you when
+  an agent uses the host.
+- **Asked each time**: you type it each time an agent uses the host, even when
+  you allowed it. It is never saved.
+- **Saved passphrase**: kept in the Keychain on macOS and in a file only you can
+  read elsewhere. This is dangerous: a program running under your account could
+  read it, and use the key on every host that accepts it.
 
 ## Approvals
 

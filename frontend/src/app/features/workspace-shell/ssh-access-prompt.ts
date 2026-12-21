@@ -44,15 +44,22 @@ const ACTION_QUESTIONS: Record<Action, string> = {
         @if (request.reason) {
           <p class="reason">“{{ request.reason }}”</p>
         }
-        @if (request.needsPassword) {
+        @if (request.passphraseRefused) {
+          <p class="refused" role="alert">{{ 'This passphrase does not open the key' | t }}</p>
+        }
+        @if (needsSecret()) {
           <input
             class="text-input"
             type="password"
             autocomplete="off"
             [placeholder]="
-              'Password of {connection}, not saved' | t: { connection: request.connectionName }
+              request.needsPassphrase
+                ? ('Passphrase of the key {key}, not saved'
+                  | t: { key: request.lockedKey || request.connectionName })
+                : ('Password of {connection}, not saved'
+                  | t: { connection: request.connectionName })
             "
-            [attr.aria-label]="'Password' | t"
+            [attr.aria-label]="(request.needsPassphrase ? 'Passphrase of the key' : 'Password') | t"
             [value]="password()"
             (input)="password.set($any($event.target).value)"
             (keydown.enter)="answerable() && decide(once)"
@@ -163,6 +170,10 @@ const ACTION_QUESTIONS: Record<Action, string> = {
       color: var(--color-text-muted);
       font-size: var(--text-sm);
     }
+    .refused {
+      color: var(--color-danger);
+      font-size: var(--text-sm);
+    }
     .answers {
       display: flex;
       flex-wrap: wrap;
@@ -191,13 +202,18 @@ export class SSHAccessPrompt {
   protected readonly project = Decision.DecisionProject;
   protected readonly busy = signal(false);
   protected readonly request = computed(() => this.store.requests()[0]);
-  /** The password typed for the request on screen. */
+  /** Whether the request on screen waits for a password or a passphrase. */
+  protected readonly needsSecret = computed(() => {
+    const request = this.request();
+    return !!request && (request.needsPassword || request.needsPassphrase);
+  });
+  /** The password or the passphrase typed for the request on screen. */
   protected readonly password = linkedSignal({
     source: () => this.request()?.id,
     computation: () => '',
   });
   protected readonly answerable = computed(
-    () => !this.busy() && (!this.request()?.needsPassword || this.password() !== ''),
+    () => !this.busy() && (!this.needsSecret() || this.password() !== ''),
   );
   protected readonly count = computed(() => this.store.requests().length);
 

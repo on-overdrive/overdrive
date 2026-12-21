@@ -24,15 +24,22 @@ func IsPasswordPrompt() bool {
 	return os.Getenv(passwordFileVariable) != ""
 }
 
-// AnswerPasswordPrompt prints the password ssh asks for, and returns the exit
-// code. It answers no other question, nor the prompt of another host, such
+// AnswerPasswordPrompt prints the password or the passphrase ssh asks for, and
+// returns the exit code. It answers no other question, nor the prompt of another host, such
 // as the one ssh jumps through.
 func AnswerPasswordPrompt(arguments []string, output io.Writer) int {
 	prompt := strings.Join(arguments, " ")
 	if strings.Contains(prompt, "(yes/no") {
 		return answerOnTerminal(prompt, output)
 	}
-	password, err := takePassword(os.Getenv(passwordFileVariable), prompt)
+	path := os.Getenv(passwordFileVariable)
+	var password string
+	var err error
+	if key, asked := keyOfPrompt(prompt); asked {
+		password, err = passphraseFor(path, key)
+	} else {
+		password, err = takePassword(path, prompt)
+	}
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "overdrive: "+err.Error())
 		return 1
