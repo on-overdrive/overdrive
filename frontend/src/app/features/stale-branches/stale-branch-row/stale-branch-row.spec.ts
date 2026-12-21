@@ -1,62 +1,67 @@
-import { Component, signal } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
-import { describe, expect, it } from 'vitest';
+import { TestBed, type ComponentFixture } from '@angular/core/testing';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { StaleBranch } from '@backend/features/sourcecontrol';
+import { StaleBranchesSelection } from '../stale-branches-selection';
+import { StaleBranchesStore } from '../stale-branches-store';
 import { StaleBranchRow } from './stale-branch-row';
 
-@Component({
-  imports: [StaleBranchRow],
-  template: `<ul>
-    <li
-      appStaleBranchRow
-      [branch]="branch()"
-      [selected]="selected()"
-      (toggled)="toggles.push($event)"
-      (kept)="kept = kept + 1"
-    ></li>
-  </ul>`,
-})
-class Host {
-  readonly branch = signal<StaleBranch>({
+function branch(remote: string): StaleBranch {
+  return {
     name: 'feature/login',
-    remote: '',
+    remote,
     lastCommitAt: '2026-09-01T10:00:00Z',
     commit: 'abc1234',
     author: 'Ada',
     subject: 'Fix the build',
     merged: false,
-    onlyHere: true,
-  });
-  readonly selected = signal(true);
-  readonly toggles: boolean[] = [];
-  kept = 0;
+    onlyHere: false,
+  };
 }
 
 describe('StaleBranchRow', () => {
-  async function render() {
-    const fixture = TestBed.createComponent(Host);
+  let fixture: ComponentFixture<StaleBranchRow>;
+  let selection: StaleBranchesSelection;
+  const local = branch('');
+  const remote = branch('origin');
+  const row = () => fixture.nativeElement as HTMLElement;
+
+  beforeEach(async () => {
+    TestBed.configureTestingModule({ providers: [StaleBranchesSelection] });
+    selection = TestBed.inject(StaleBranchesSelection);
+    fixture = TestBed.createComponent(StaleBranchRow);
+    fixture.componentRef.setInput('projectId', 'project');
+    fixture.componentRef.setInput('group', { name: local.name, copies: [local, remote] });
     await fixture.whenStable();
-    const row = (fixture.nativeElement as HTMLElement).querySelector('li')!;
-    return { fixture, row };
-  }
-
-  it('warns of a branch that holds the only copy of its commits', async () => {
-    const { row } = await render();
-
-    expect(row.classList).toContain('selected');
-    expect(row.querySelector('.badge.risky')).not.toBeNull();
-    expect(row.querySelector('.details')?.textContent).toContain('Fix the build');
   });
 
-  it('tells when its box changes and when it is kept', async () => {
-    const { fixture, row } = await render();
-    const box = row.querySelector<HTMLInputElement>('input[type="checkbox"]')!;
+  afterEach(() => fixture.destroy());
 
-    box.checked = false;
+  it('shows a branch once, warning that deleting both copies loses its commits', () => {
+    expect(row().querySelector('.badge.risky')).not.toBeNull();
+    expect(row().querySelector('.details')?.textContent).toContain('Fix the build');
+    expect(row().querySelectorAll('button.copy')).toHaveLength(2);
+  });
+
+  it('ticks every copy with its box, and one copy with its chip', async () => {
+    const box = row().querySelector<HTMLInputElement>('input[type="checkbox"]')!;
+    box.checked = true;
     box.dispatchEvent(new Event('change'));
-    row.querySelector<HTMLButtonElement>('.keep')!.click();
+    await fixture.whenStable();
+    expect(selection.isSelected('project', local)).toBe(true);
+    expect(selection.isSelected('project', remote)).toBe(true);
 
-    expect(fixture.componentInstance.toggles).toEqual([false]);
-    expect(fixture.componentInstance.kept).toBe(1);
+    row().querySelectorAll<HTMLButtonElement>('button.copy')[1]!.click();
+    await fixture.whenStable();
+    expect(selection.isSelected('project', remote)).toBe(false);
+    expect(box.indeterminate).toBe(true);
+  });
+
+  it('keeps every copy', () => {
+    const keep = vi.spyOn(TestBed.inject(StaleBranchesStore), 'keep').mockImplementation(() => {});
+    row().querySelector<HTMLButtonElement>('.keep')!.click();
+    expect(keep.mock.calls).toEqual([
+      ['project', local],
+      ['project', remote],
+    ]);
   });
 });

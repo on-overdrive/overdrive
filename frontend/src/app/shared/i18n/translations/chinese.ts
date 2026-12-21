@@ -1737,6 +1737,16 @@ export const CHINESE: Record<string, string> = {
   'Have the default agent write it, or copy the hook of another project.':
     '由默认智能体编写，或复制其他项目的钩子。',
   Copy: '复制',
+  'Tick merged': '勾选已合并',
+  'Untick all': '全部取消勾选',
+  'Any status': '任意状态',
+  'Local and remote': '本地和远程',
+  'Delete {branch}': '删除 {branch}',
+  'Do not delete {branch}': '不删除 {branch}',
+  'Expand {project}': '展开 {project}',
+  'Collapse {project}': '折叠 {project}',
+  '{selected} of {count} ticked': '已勾选 {selected}/{count}',
+  'Not merged: deleting every copy loses its commits': '未合并：删除所有副本会丢失其提交',
   'Clean up old branches': '清理旧分支',
   '{count} branches have had no commit for {days} days. Merged ones are ticked: deleting them loses nothing, and every deletion can be undone right after.':
     '{count} 个分支已 {days} 天没有提交。已合并的分支已勾选：删除它们不会丢失任何内容，且每次删除后都可以立即撤销。',

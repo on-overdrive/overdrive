@@ -1,12 +1,12 @@
-import { Component, input, model } from '@angular/core';
+import { Component, inject, model } from '@angular/core';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { Icon } from '@shared/icon/icon';
-import { branchLabel, type DeletionSummary, type ProjectBranch } from '../stale-branches';
+import { branchLabel, type ProjectBranch } from '../stale-branches';
+import { StaleBranchesSelection } from '../stale-branches-selection';
 
 /**
- * What deleting the chosen branches means, before they go: the safe ones,
- * those on a remote, and those whose commits nothing else holds, which the
- * user acknowledges.
+ * What deleting the ticked branches loses, read before they go. Losing
+ * commits found nowhere else has to be acknowledged.
  */
 @Component({
   selector: 'app-stale-branches-review',
@@ -15,10 +15,9 @@ import { branchLabel, type DeletionSummary, type ProjectBranch } from '../stale-
   styleUrl: './stale-branches-review.css',
 })
 export class StaleBranchesReview {
-  readonly summary = input.required<DeletionSummary>();
-  /** How many branches go. */
-  readonly count = input.required<number>();
-  /** Whether the user accepts to lose the commits found nowhere else. */
+  protected readonly selection = inject(StaleBranchesSelection);
+  protected readonly summary = this.selection.summary;
+  /** Whether the user accepted to lose commits found nowhere else. */
   readonly acknowledged = model(false);
 
   protected names(branches: ProjectBranch[]): string {

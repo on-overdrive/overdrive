@@ -1,5 +1,5 @@
 @if (store.count() > 0 || step() === 'review') {
-  <app-dialog-frame title="Clean up old branches" [width]="720" (closed)="close()">
+  <app-dialog-frame title="Clean up old branches" [width]="760" (closed)="close()">
     @if (step() === 'choose') {
       <p class="hint">
         {{
@@ -7,14 +7,17 @@
             | t: { count: store.count(), days: store.days() }
         }}
       </p>
-      <app-stale-branches-filters [(filter)]="filter" [projectOptions]="projectOptions()" />
+      <app-stale-branches-filters />
       <div class="list">
-        @for (project of shown(); track project.projectId) {
-          <app-stale-branches-project [project]="project" [selection]="selection" />
+        @for (project of selection.shown(); track project.projectId) {
+          <app-stale-branches-project
+            [projectId]="project.projectId"
+            [branches]="project.branches"
+          />
         } @empty {
           <div class="empty">
             <span>{{ 'No branch matches these filters.' | t }}</span>
-            <button type="button" class="link" (click)="filter.set(noFilter)">
+            <button type="button" class="link" (click)="selection.filter.set(noFilter)">
               {{ 'Show them all' | t }}
             </button>
           </div>
@@ -24,15 +27,11 @@
         <app-icon name="pin" [size]="12" />
         {{
           'Never offered: main, master, develop, the base branch and {patterns}.'
-            | t: { patterns: keptPatterns() }
+            | t: { patterns: store.kept().join(', ') || '—' }
         }}
       </p>
     } @else {
-      <app-stale-branches-review
-        [summary]="summary()"
-        [count]="selected().length"
-        [(acknowledged)]="acknowledged"
-      />
+      <app-stale-branches-review [(acknowledged)]="acknowledged" />
     }
     <ng-container dialog-footer>
       @if (step() === 'choose') {
@@ -40,20 +39,20 @@
           {{ 'Remind me later' | t }}
         </button>
         <span class="spacer"></span>
-        @if (selection.hiddenCount() > 0) {
+        @if (selection.hiddenSelected() > 0) {
           <span class="muted">{{
-            '{count} selected out of view' | t: { count: selection.hiddenCount() }
+            '{count} selected out of view' | t: { count: selection.hiddenSelected() }
           }}</span>
         }
         <button
           type="button"
           class="button primary"
-          [disabled]="selected().length === 0 || store.deleting()"
+          [disabled]="selection.selected().length === 0 || store.deleting()"
           (click)="next()"
         >
           {{
-            (reviewNeeded() ? 'Review {count} branches…' : 'Delete {count} branches')
-              | t: { count: selected().length }
+            (selection.reviewNeeded() ? 'Review {count} branches…' : 'Delete {count} branches')
+              | t: { count: selection.selected().length }
           }}
         </button>
       } @else {
@@ -69,12 +68,14 @@
         <button
           type="button"
           class="button danger"
-          [disabled]="store.deleting() || (summary().onlyCopy.length > 0 && !acknowledged())"
+          [disabled]="
+            store.deleting() || (selection.summary().onlyCopy.length > 0 && !acknowledged())
+          "
           (click)="deleteSelected()"
         >
           {{
             (store.deleting() ? 'Deleting…' : 'Delete {count} branches')
-              | t: { count: selected().length }
+              | t: { count: selection.selected().length }
           }}
         </button>
       }

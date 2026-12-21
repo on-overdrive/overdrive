@@ -1936,6 +1936,17 @@ export const FRENCH: Record<string, string> = {
   'Have the default agent write it, or copy the hook of another project.':
     'L’agent par défaut l’écrit, ou le hook d’un autre projet est copié.',
   Copy: 'Copier',
+  'Tick merged': 'Cocher les mergées',
+  'Untick all': 'Tout décocher',
+  'Any status': 'Tous les états',
+  'Local and remote': 'Locales et distantes',
+  'Delete {branch}': 'Supprimer {branch}',
+  'Do not delete {branch}': 'Ne pas supprimer {branch}',
+  'Expand {project}': 'Déplier {project}',
+  'Collapse {project}': 'Replier {project}',
+  '{selected} of {count} ticked': '{selected} sur {count} cochées',
+  'Not merged: deleting every copy loses its commits':
+    'Non mergée : supprimer toutes ses copies perd ses commits',
   'Clean up old branches': 'Nettoyer les vieilles branches',
   '{count} branches have had no commit for {days} days. Merged ones are ticked: deleting them loses nothing, and every deletion can be undone right after.':
     '{count} branches n’ont reçu aucun commit depuis {days} jours. Les branches mergées sont cochées : les supprimer ne perd rien, et chaque suppression peut être annulée juste après.',

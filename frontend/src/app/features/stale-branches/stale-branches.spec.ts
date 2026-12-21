@@ -4,9 +4,12 @@ import {
   branchKey,
   branchLabel,
   cleanPattern,
+  copiesRisk,
   DEFAULT_STALE_DAYS,
   filterBranches,
+  groupCopies,
   hasNewStaleBranch,
+  latestCopy,
   matchesPattern,
   needsReview,
   NO_FILTER,
@@ -133,5 +136,43 @@ describe('needsReview and summarize', () => {
     expect(summary.keptElsewhere).toBe(1);
     expect(summary.onlyCopy.map(({ branch }) => branch.name)).toEqual(['c']);
     expect(summary.remote.map(({ branch }) => branch.name)).toEqual(['c']);
+  });
+
+  it('counts a pushed branch as lost when its remote copy goes too', () => {
+    const local = { projectId: 'p', branch: branch('a', '', { merged: false }) };
+    const remote = { projectId: 'p', branch: branch('a', 'origin', { merged: false }) };
+    expect(summarize([local]).onlyCopy).toEqual([]);
+    expect(summarize([local, remote]).onlyCopy).toEqual([local, remote]);
+    expect(summarize([local, { ...remote, projectId: 'q' }]).onlyCopy).toEqual([]);
+  });
+});
+
+describe('groupCopies', () => {
+  it('gathers the local and remote copies of a name, local first', () => {
+    const groups = groupCopies([branch('a', 'origin'), branch('b'), branch('a')]);
+    expect(groups.map(({ name }) => name)).toEqual(['a', 'b']);
+    expect(groups[0]!.copies.map(({ remote }) => remote)).toEqual(['', 'origin']);
+  });
+
+  it('shows the latest commit of the copies', () => {
+    const latest = branch('a', 'origin', {
+      lastCommitAt: '2026-10-01T10:00:00Z',
+      subject: 'Later',
+    });
+    expect(latestCopy({ name: 'a', copies: [branch('a'), latest] }).subject).toBe('Later');
+  });
+});
+
+describe('copiesRisk', () => {
+  it('tells what deleting every copy loses', () => {
+    const unmerged = { merged: false };
+    expect(copiesRisk({ name: 'a', copies: [branch('a'), branch('a', 'origin')] })).toBe('merged');
+    expect(copiesRisk({ name: 'a', copies: [branch('a', '', unmerged)] })).toBe('keptElsewhere');
+    expect(
+      copiesRisk({
+        name: 'a',
+        copies: [branch('a', '', unmerged), branch('a', 'origin', unmerged)],
+      }),
+    ).toBe('onlyCopy');
   });
 });

@@ -5,7 +5,7 @@
   margin: 0 0 var(--space-4);
   color: var(--color-text-subtle);
 }
-.consequences {
+ul {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
@@ -13,7 +13,7 @@
   padding: 0;
   list-style: none;
 }
-.consequences li {
+li {
   display: flex;
   align-items: flex-start;
   gap: var(--space-3);

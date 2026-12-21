@@ -1802,6 +1802,17 @@ export const SPANISH: Record<string, string> = {
   'Have the default agent write it, or copy the hook of another project.':
     'El agente predeterminado lo escribe, o se copia el hook de otro proyecto.',
   Copy: 'Copiar',
+  'Tick merged': 'Marcar las fusionadas',
+  'Untick all': 'Desmarcar todo',
+  'Any status': 'Cualquier estado',
+  'Local and remote': 'Locales y remotas',
+  'Delete {branch}': 'Eliminar {branch}',
+  'Do not delete {branch}': 'No eliminar {branch}',
+  'Expand {project}': 'Desplegar {project}',
+  'Collapse {project}': 'Plegar {project}',
+  '{selected} of {count} ticked': '{selected} de {count} marcadas',
+  'Not merged: deleting every copy loses its commits':
+    'Sin fusionar: eliminar todas sus copias pierde sus commits',
   'Clean up old branches': 'Limpiar ramas antiguas',
   '{count} branches have had no commit for {days} days. Merged ones are ticked: deleting them loses nothing, and every deletion can be undone right after.':
     '{count} ramas no tienen commits desde hace {days} días. Las fusionadas están marcadas: borrarlas no pierde nada, y cada borrado se puede deshacer justo después.',

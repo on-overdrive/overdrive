@@ -1,5 +1,7 @@
-<p class="hint">{{ 'Before deleting {count} branches:' | t: { count: count() } }}</p>
-<ul class="consequences">
+<p class="hint">
+  {{ 'Before deleting {count} branches:' | t: { count: selection.selected().length } }}
+</p>
+<ul>
   @if (summary().merged > 0) {
     <li class="safe">
       <app-icon name="check" [size]="14" />

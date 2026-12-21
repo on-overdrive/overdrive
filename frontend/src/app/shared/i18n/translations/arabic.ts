@@ -1771,6 +1771,16 @@ export const ARABIC: Record<string, string> = {
   'Have the default agent write it, or copy the hook of another project.':
     'يكتبه الوكيل الافتراضي، أو يُنسخ خطاف مشروع آخر.',
   Copy: 'نسخ',
+  'Tick merged': 'تحديد المدمجة',
+  'Untick all': 'إلغاء تحديد الكل',
+  'Any status': 'أي حالة',
+  'Local and remote': 'المحلية والبعيدة',
+  'Delete {branch}': 'حذف {branch}',
+  'Do not delete {branch}': 'عدم حذف {branch}',
+  'Expand {project}': 'توسيع {project}',
+  'Collapse {project}': 'طي {project}',
+  '{selected} of {count} ticked': '{selected} من {count} محددة',
+  'Not merged: deleting every copy loses its commits': 'غير مدمج: حذف كل النسخ يفقد التزاماته',
   'Clean up old branches': 'تنظيف الفروع القديمة',
   '{count} branches have had no commit for {days} days. Merged ones are ticked: deleting them loses nothing, and every deletion can be undone right after.':
     '{count} فرعًا بلا أي إيداع منذ {days} يومًا. الفروع المدمجة محددة: حذفها لا يفقد شيئًا، ويمكن التراجع عن كل حذف بعده مباشرة.',

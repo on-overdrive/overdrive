@@ -58,6 +58,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   or saved, in the Keychain on macOS and in a file only you can read elsewhere.
   Saving it is dangerous, as the settings warn. Agents never receive it.
 
+### Changed
+
+- The dialog that cleans up old branches is easier to use. A branch shows once,
+  whatever its copies: its box ticks them all, and the chip of each copy, local
+  or on a remote, ticks that copy alone. Each project folds, and its header
+  stays in view and counts the ticked branches. The filters tell how many
+  branches they hold, and two links tick the merged branches or untick them
+  all.
+
 ### Fixed
 
 - Deleting an old remote branch the remote already deleted, as GitHub does
@@ -87,6 +96,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   conversation, the chat shows its choices and answers in its place.
 - Switching the mode of an agent, or its sandbox, keeps the model and effort
   it runs with, even right after a `/model` switch.
+- An image opened from the chat shows whole, no longer cut by the pane around
+  it.
+- Deleting a branch together with its copy on a remote is reviewed as losing
+  its commits, no longer as keeping them on another branch.
 - What a bot may use without asking shows its name in the settings of an SSH
   connection, rather than an identifier.
 - The Delete button of an SSH connection shows in the light theme.

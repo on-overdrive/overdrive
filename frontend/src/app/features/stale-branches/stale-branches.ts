@@ -126,13 +126,73 @@ export interface DeletionSummary {
   remote: ProjectBranch[];
 }
 
+/**
+ * What deleting a branch loses once the rest of the selection goes too. A
+ * local branch is safe because it is pushed, and a remote one because a local
+ * branch holds it: deleting both copies of a name loses their commits.
+ */
+export function riskInSelection(
+  selected: ProjectBranch[],
+  { projectId, branch }: ProjectBranch,
+): BranchRisk {
+  const risk = riskOf(branch);
+  if (risk !== 'keptElsewhere') {
+    return risk;
+  }
+  const twinGoes = selected.some(
+    (other) =>
+      other.projectId === projectId &&
+      other.branch.name === branch.name &&
+      other.branch.remote !== branch.remote &&
+      !other.branch.merged,
+  );
+  return twinGoes ? 'onlyCopy' : 'keptElsewhere';
+}
+
 export function summarize(selected: ProjectBranch[]): DeletionSummary {
+  const risks = selected.map((item) => ({ item, risk: riskInSelection(selected, item) }));
   return {
-    merged: selected.filter(({ branch }) => riskOf(branch) === 'merged').length,
-    keptElsewhere: selected.filter(({ branch }) => riskOf(branch) === 'keptElsewhere').length,
-    onlyCopy: selected.filter(({ branch }) => riskOf(branch) === 'onlyCopy'),
+    merged: risks.filter(({ risk }) => risk === 'merged').length,
+    keptElsewhere: risks.filter(({ risk }) => risk === 'keptElsewhere').length,
+    onlyCopy: risks.filter(({ risk }) => risk === 'onlyCopy').map(({ item }) => item),
     remote: selected.filter(({ branch }) => !!branch.remote),
   };
+}
+
+/** The copies of a branch in a project, under one name: local first, then each remote. */
+export interface BranchCopies {
+  name: string;
+  copies: StaleBranch[];
+}
+
+/** Gathers the local and remote copies of each branch, in the order first met. */
+export function groupCopies(branches: StaleBranch[]): BranchCopies[] {
+  const groups = new Map<string, StaleBranch[]>();
+  for (const branch of branches) {
+    groups.set(branch.name, [...(groups.get(branch.name) ?? []), branch]);
+  }
+  return [...groups].map(([name, copies]) => ({
+    name,
+    copies: copies.sort((left, right) => left.remote.localeCompare(right.remote)),
+  }));
+}
+
+/** What deleting every copy of a branch loses. */
+export function copiesRisk({ copies }: BranchCopies): BranchRisk {
+  const risks = copies.map(riskOf);
+  if (risks.every((risk) => risk === 'merged')) {
+    return 'merged';
+  }
+  if (risks.includes('onlyCopy')) {
+    return 'onlyCopy';
+  }
+  // Two unmerged copies each count the other as the copy elsewhere.
+  return risks.filter((risk) => risk === 'keptElsewhere').length > 1 ? 'onlyCopy' : 'keptElsewhere';
+}
+
+/** The copy with the latest commit, whose message and author the list shows. */
+export function latestCopy({ copies }: BranchCopies): StaleBranch {
+  return copies.reduce((latest, copy) => (copy.lastCommitAt > latest.lastCommitAt ? copy : latest));
 }
 
 /**
