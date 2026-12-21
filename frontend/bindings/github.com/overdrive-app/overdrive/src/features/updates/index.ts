@@ -13,6 +13,7 @@ export {
 export type {
     ChangelogSection,
     ChangelogVersion,
+    PublishedVersion,
     Release,
     Status
 } from "./models.js";

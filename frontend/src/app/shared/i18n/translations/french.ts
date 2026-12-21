@@ -825,6 +825,16 @@ export const FRENCH: Record<string, string> = {
   '1 day': '1 jour',
   '3 days': '3 jours',
   '1 week': '1 semaine',
+  'Install a specific version': 'Installer une version précise',
+  'Go back to an earlier version, or pick one of the channel':
+    'Revenir à une version antérieure, ou en choisir une du canal',
+  Version: 'Version',
+  'Choose a version': 'Choisir une version',
+  'Install…': 'Installer…',
+  'Go back to overdrive {version}?': 'Revenir à overdrive {version} ?',
+  'This version is older than yours.': 'Cette version est plus ancienne que la vôtre.',
+  'This version is older than yours. Turn off automatic checks to keep it: they offer the newest one again.':
+    'Cette version est plus ancienne que la vôtre. Désactivez la recherche automatique pour la garder : elle proposerait de nouveau la plus récente.',
   'Up to date': 'À jour',
   'An update never interrupts a session': 'Une mise à jour n’interrompt jamais une session',
   'Search a branch': 'Chercher une branche',

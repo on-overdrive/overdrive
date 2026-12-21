@@ -736,6 +736,16 @@ export const SPANISH: Record<string, string> = {
   '1 day': '1 día',
   '3 days': '3 días',
   '1 week': '1 semana',
+  'Install a specific version': 'Instalar una versión concreta',
+  'Go back to an earlier version, or pick one of the channel':
+    'Volver a una versión anterior, o elegir una del canal',
+  Version: 'Versión',
+  'Choose a version': 'Elegir una versión',
+  'Install…': 'Instalar…',
+  'Go back to overdrive {version}?': '¿Volver a overdrive {version}?',
+  'This version is older than yours.': 'Esta versión es más antigua que la tuya.',
+  'This version is older than yours. Turn off automatic checks to keep it: they offer the newest one again.':
+    'Esta versión es más antigua que la tuya. Desactiva la búsqueda automática para conservarla: volvería a ofrecer la más reciente.',
   'Up to date': 'Actualizado',
   'An update never interrupts a session': 'Una actualización nunca interrumpe una sesión',
   'Search a branch': 'Buscar una rama',

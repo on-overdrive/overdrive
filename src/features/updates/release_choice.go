@@ -19,13 +19,15 @@ const releasesPageSize = 100
 
 // releaseChoiceTransport answers the request for the latest release with the
 // newest release of the channel published long enough ago, so the GitHub
-// provider of the updater offers it instead. On the stable channel without a
-// minimum age, requests pass unchanged.
+// provider of the updater offers it instead. When the user chose a version,
+// it answers with that one, whatever its channel and its age. On the stable
+// channel without a minimum age, requests pass unchanged.
 type releaseChoiceTransport struct {
-	base       http.RoundTripper
-	minimumAge func() time.Duration
-	channel    func() Channel
-	now        func() time.Time
+	base          http.RoundTripper
+	minimumAge    func() time.Duration
+	channel       func() Channel
+	chosenVersion func() string
+	now           func() time.Time
 }
 
 func (transport releaseChoiceTransport) RoundTrip(request *http.Request) (*http.Response, error) {
@@ -33,7 +35,18 @@ func (transport releaseChoiceTransport) RoundTrip(request *http.Request) (*http.
 		return transport.base.RoundTrip(request)
 	}
 	minimumAge, channel := transport.minimumAge(), transport.channel()
-	if minimumAge <= 0 && channel == ChannelStable {
+	chosen := ""
+	if transport.chosenVersion != nil {
+		chosen = transport.chosenVersion()
+	}
+	isOffered := func(release listedRelease) bool {
+		return release.isOffered(channel, minimumAge, transport.now())
+	}
+	if chosen != "" {
+		isOffered = func(release listedRelease) bool {
+			return !release.Draft && compareVersions(release.TagName, chosen) == 0
+		}
+	} else if minimumAge <= 0 && channel == ChannelStable {
 		return transport.base.RoundTrip(request)
 	}
 
@@ -47,9 +60,7 @@ func (transport releaseChoiceTransport) RoundTrip(request *http.Request) (*http.
 	}
 	defer func() { _ = response.Body.Close() }()
 
-	release, err := newestRelease(response.Body, func(release listedRelease) bool {
-		return release.isOffered(channel, minimumAge, transport.now())
-	})
+	release, err := newestRelease(response.Body, isOffered)
 	if err != nil {
 		return nil, err
 	}

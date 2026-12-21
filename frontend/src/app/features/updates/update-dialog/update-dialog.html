@@ -46,6 +46,18 @@
       </div>
     }
 
+    @if (phase === 'available' && updates.release()?.older) {
+      <p class="notice">
+        <app-icon name="warning" [size]="14" />
+        <span>{{
+          updates.automaticChecks()
+            ? ('This version is older than yours. Turn off automatic checks to keep it: they offer the newest one again.'
+              | t)
+            : ('This version is older than yours.' | t)
+        }}</span>
+      </p>
+    }
+
     @if (phase === 'available' && updates.installBlocker(); as blocker) {
       <p class="notice">
         <app-icon name="warning" [size]="14" />

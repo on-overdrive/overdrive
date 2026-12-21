@@ -71,6 +71,10 @@ export const SETTINGS_INDEX: Partial<Record<SettingsSection, IndexedSetting[]>> 
       label: 'Wait before offering a release',
       hint: 'A release gets time to prove itself before it is offered',
     },
+    {
+      label: 'Install a specific version',
+      hint: 'Go back to an earlier version, or pick one of the channel',
+    },
   ],
   appearance: [
     { label: 'Font size', hint: 'For the interface and the terminals' },

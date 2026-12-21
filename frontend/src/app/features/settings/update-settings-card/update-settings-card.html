@@ -62,5 +62,29 @@
         (valueChange)="updates.setMinimumReleaseAge(+$event)"
       />
     </div>
+    <div class="row">
+      <span class="row-text">
+        <span class="row-label">{{ 'Install a specific version' | t }}</span>
+        <span class="row-hint">{{
+          'Go back to an earlier version, or pick one of the channel' | t
+        }}</span>
+      </span>
+      <span class="version-choice">
+        <app-select-menu
+          [label]="'Version' | t"
+          [options]="versionOptions()"
+          [disabled]="updates.versionsLoading() || versionOptions().length <= 1"
+          [(value)]="chosenVersion"
+        />
+        <button
+          type="button"
+          class="button small"
+          [disabled]="!chosenVersion() || updates.phase() === 'checking'"
+          (click)="updates.chooseVersion(chosenVersion())"
+        >
+          {{ 'Install…' | t }}
+        </button>
+      </span>
+    </div>
   </div>
 </section>
