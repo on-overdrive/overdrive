@@ -2,9 +2,9 @@ name: release
 
 on:
   push:
-    # x.y.z-dev tags, with or without the "v", publish a development version
-    # from the develop branch, as a prerelease.
-    tags: ['v*', '[0-9]+.[0-9]+.[0-9]+-dev']
+    # x.y.z-dev tags, and x.y.z-dev2 and so on, with or without the "v",
+    # publish a development version from the develop branch, as a prerelease.
+    tags: ['v*', '[0-9]+.[0-9]+.[0-9]+-dev*']
   # A manual run builds every artifact without publishing anything, to try
   # the pipeline before tagging.
   workflow_dispatch:
@@ -29,7 +29,7 @@ jobs:
           fetch-depth: 0
 
       - name: Check that a development version comes from develop
-        if: github.ref_type == 'tag' && endsWith(github.ref_name, '-dev')
+        if: github.ref_type == 'tag' && contains(github.ref_name, '-dev')
         run: |
           if ! git merge-base --is-ancestor HEAD origin/develop; then
             echo "::error::$GITHUB_REF_NAME is not on the develop branch"
@@ -324,7 +324,7 @@ jobs:
           # A development version has no section of its own: its changes wait
           # under Unreleased for the stable version.
           case "$version" in
-            *-dev) section="Unreleased" ;;
+            *-dev | *-dev[0-9]*) section="Unreleased" ;;
             *) section="$version" ;;
           esac
           # The section, without its heading, up to the next one.
@@ -383,7 +383,7 @@ jobs:
           # A prerelease is never the latest release, which the stable channel
           # and the install scripts read.
           case "$version" in
-            *-dev) prerelease=true ;;
+            *-dev | *-dev[0-9]*) prerelease=true ;;
             *) prerelease=false ;;
           esac
           if gh release view "$TAG" >/dev/null 2>&1; then

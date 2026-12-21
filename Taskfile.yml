@@ -55,7 +55,7 @@ tasks:
 
   release:
     summary: Prepares a release from the Unreleased changelog section, tags it and asks before pushing
-    desc: 'Usage: wails3 task release VERSION=0.1.0 (add DRY_RUN=true to preview the changelog section), or VERSION=0.1.0-dev from develop for the dev channel'
+    desc: 'Usage: wails3 task release VERSION=0.1.0 (add DRY_RUN=true to preview the changelog section), or VERSION=0.1.0-dev (then 0.1.0-dev2 and so on) from develop for the dev channel'
     interactive: true
     requires:
       vars: [VERSION]

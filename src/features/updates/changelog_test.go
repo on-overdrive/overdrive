@@ -99,6 +99,10 @@ func TestCompareVersions(t *testing.T) {
 		{"1.2", "1.2.1", -1},
 		{"1.0.0-rc.1", "1.0.0", -1},
 		{"dev", "0.0.1", -1},
+		{"0.34.0-dev", "0.34.0-dev1", -1},
+		{"0.34.0-dev2", "0.34.0-dev10", -1},
+		{"0.34.0-dev2", "0.34.0-dev2", 0},
+		{"0.34.0-dev3", "0.34.0", -1},
 	}
 	for _, test := range cases {
 		if got := compareVersions(test.left, test.right); got != test.want {

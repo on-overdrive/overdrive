@@ -7,6 +7,7 @@
 #   build/release.sh 0.10.0            prepare, then ask before pushing
 #   build/release.sh 0.10.0 --dry-run  print the new section, change nothing
 #   build/release.sh 0.10.0-dev        a development version, from develop
+#   build/release.sh 0.10.0-dev2       the next one of the same version
 #
 # A development version only tags develop: its changes stay under Unreleased,
 # for the stable version that follows.
@@ -34,7 +35,7 @@ printf '%s' "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$' |
 TAG="v$VERSION"
 DEVELOPMENT=false
 case "$VERSION" in
-  *-dev)
+  *-dev | *-dev[0-9]*)
     DEVELOPMENT=true
     BRANCH=develop
     ;;
@@ -73,7 +74,7 @@ git merge-base --is-ancestor "$REMOTE/$BRANCH" HEAD ||
   die "$BRANCH is behind or has diverged from $REMOTE/$BRANCH: pull first"
 
 if ! $DEVELOPMENT; then
-  PREVIOUS=$(git describe --tags --abbrev=0 --match 'v[0-9]*' --exclude '*-dev' 2>/dev/null || true)
+  PREVIOUS=$(git describe --tags --abbrev=0 --match 'v[0-9]*' --exclude '*-dev*' 2>/dev/null || true)
   REPOSITORY=$(sed -n 's|^\[Unreleased\]: \(https://github.com/[^/]*/[^/]*\)/.*|\1|p' "$CHANGELOG")
   [ -n "$REPOSITORY" ] || REPOSITORY="https://github.com/on-overdrive/overdrive"
 

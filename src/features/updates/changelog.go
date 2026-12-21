@@ -1,6 +1,7 @@
 package updates
 
 import (
+	"cmp"
 	"regexp"
 	"strconv"
 	"strings"
@@ -161,7 +162,7 @@ func changesMissingFrom(versions []ChangelogVersion, known []ChangelogVersion) [
 	return kept
 }
 
-// isPrerelease reports whether version is one such as 1.2.0-dev.
+// isPrerelease reports whether version is one such as 1.2.0-dev or 1.2.0-dev2.
 func isPrerelease(version string) bool {
 	match := versionNumber.FindStringSubmatch(strings.TrimSpace(version))
 	return match != nil && match[2] != ""
@@ -199,7 +200,34 @@ func compareVersions(left, right string) int {
 	case rightPrerelease == "":
 		return -1
 	}
-	return strings.Compare(leftPrerelease, rightPrerelease)
+	return comparePrereleases(leftPrerelease, rightPrerelease)
+}
+
+// prereleaseNumber is the number that ends a prerelease, such as the 2 of dev2.
+var prereleaseNumber = regexp.MustCompile(`^(.*?)(\d+)$`)
+
+// comparePrereleases orders dev, dev1, dev2 and dev10 as their numbers do,
+// rather than as text.
+func comparePrereleases(left, right string) int {
+	leftName, leftNumber := splitPrerelease(left)
+	rightName, rightNumber := splitPrerelease(right)
+	if leftName != rightName {
+		return strings.Compare(left, right)
+	}
+	return cmp.Compare(leftNumber, rightNumber)
+}
+
+// splitPrerelease returns the name of a prerelease and its number, -1 for none.
+func splitPrerelease(prerelease string) (string, int) {
+	match := prereleaseNumber.FindStringSubmatch(prerelease)
+	if match == nil {
+		return prerelease, -1
+	}
+	number, err := strconv.Atoi(match[2])
+	if err != nil {
+		return prerelease, -1
+	}
+	return match[1], number
 }
 
 func compareNumbers(left, right string) int {
