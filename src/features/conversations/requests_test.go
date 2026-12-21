@@ -209,3 +209,28 @@ func TestRequestsTheChatCannotShowAreLeftToTheTerminal(t *testing.T) {
 		}
 	}
 }
+
+func TestAnApprovedPlanGoesOnInTheChosenMode(t *testing.T) {
+	requests := NewRequests(nil)
+	requests.Attach("agent")
+	results, request := ask(t, requests, permissionEvent, `{"tool_name":"ExitPlanMode","tool_input":{"plan":"1. Do it"}}`)
+	if err := requests.Answer(request.ID, Answer{Allow: true, Mode: "plan"}); err == nil {
+		t.Fatal("a plan approved in plan mode was accepted")
+	}
+	if err := requests.Answer(request.ID, Answer{Allow: true, Mode: "auto"}); err != nil {
+		t.Fatal(err)
+	}
+	decision, _ := decode(t, receive(t, results).output)["decision"].(map[string]any)
+	updates, _ := decision["updatedPermissions"].([]any)
+	if decision["behavior"] != "allow" || len(updates) != 1 {
+		t.Fatalf("decision = %v", decision)
+	}
+	input, _ := decision["updatedInput"].(map[string]any)
+	if input["plan"] != "1. Do it" {
+		t.Fatalf("updatedInput = %v", decision["updatedInput"])
+	}
+	update, _ := updates[0].(map[string]any)
+	if update["type"] != "setMode" || update["mode"] != "auto" || update["destination"] != "session" {
+		t.Fatalf("update = %v", update)
+	}
+}

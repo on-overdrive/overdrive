@@ -65,3 +65,22 @@ func TestAResumedSessionKeepsItsSandbox(t *testing.T) {
 		t.Fatalf("sessions = %+v, want the sandbox kept", sessions)
 	}
 }
+
+func TestRestartingAnAgentInAnotherModeKeepsTheModelItRunsWith(t *testing.T) {
+	environment := newTestEnvironment(t, domain.ProjectConfiguration{})
+	agents := &recordingAgents{}
+	environment.orchestrator.dependencies.Agents = agents
+	task, _ := environment.orchestrator.Create(CreateRequest{ProjectID: "project", Title: "Switch mode", ProviderIdentifier: "claude-code", Model: "opus"})
+	agent := domain.AgentTerminalID(task.ID)
+	waitFor(t, func() bool { return environment.terminals.IsRunning(agent) })
+
+	exitWhenClosed(environment, task.ID, agent)
+	request := AgentStartRequest{TaskID: task.ID, TerminalID: agent, Mode: "auto", Model: "claude-haiku-5-5", Effort: "low"}
+	if err := environment.orchestrator.RestartAgent(request); err != nil {
+		t.Fatal(err)
+	}
+	last := agents.specifications[len(agents.specifications)-1]
+	if last.Choice != (domain.ModelChoice{Model: "claude-haiku-5-5", Effort: "low"}) || last.Mode != "auto" {
+		t.Fatalf("specification = %+v, want the model the agent ran with, in auto mode", last)
+	}
+}

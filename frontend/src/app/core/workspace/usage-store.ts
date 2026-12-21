@@ -3,6 +3,7 @@ import type { AgentUsage, UsageWindow } from '@backend/domain';
 import { Service as UsageService } from '@backend/features/usage';
 import { inDesktopHost } from '@core/runtime/desktop-host';
 import { onRuntimeEvent } from '@core/runtime/runtime-events';
+import { friendlyModelName } from '@shared/model-names';
 import { usagePace, type UsagePace } from '@shared/usage-pace';
 import { PaceProjections, type PlanWindow } from './pace-projections';
 
@@ -12,6 +13,13 @@ const PROJECTION_REFRESH_MILLISECONDS = 60_000;
 /** Whether the meters of the limits show the pace; kept on this computer. */
 const PACE_COLORS_STORAGE_KEY = 'overdrive.usage.paceColors';
 
+/** A switch of model the user made with /model: the name shown, the identifier and when. */
+export interface ModelSwitch {
+  model: string;
+  modelId: string;
+  time: string;
+}
+
 /**
  * What Claude Code reports through its status line: the context window of
  * each agent and the five hour and seven day limits of the account.
@@ -19,6 +27,8 @@ const PACE_COLORS_STORAGE_KEY = 'overdrive.usage.paceColors';
 @Injectable({ providedIn: 'root' })
 export class UsageStore {
   readonly byAgent = signal<Record<string, AgentUsage>>({});
+  /** The latest /model switch of each agent, as its transcript tells it. */
+  private readonly switches = signal<Record<string, ModelSwitch>>({});
   readonly fiveHour = signal<UsageWindow | undefined>(undefined);
   readonly sevenDay = signal<UsageWindow | undefined>(undefined);
   private readonly now = signal(Date.now());
@@ -86,6 +96,38 @@ export class UsageStore {
         (first, second) =>
           new Date(second.updatedAt).getTime() - new Date(first.updatedAt).getTime(),
       )[0];
+  }
+
+  /** Records a /model switch of an agent, which its status line reports at its next turn only. */
+  noteModelSwitch(agentId: string, modelSwitch: ModelSwitch): void {
+    this.switches.update((switches) => ({ ...switches, [agentId]: modelSwitch }));
+  }
+
+  /** The name of the model an agent runs with: a switch newer than its report shows at once. */
+  modelNameOf(agentId: string): string {
+    return (
+      this.newerSwitch(agentId)?.model ?? friendlyModelName(this.byAgent()[agentId]?.model ?? '')
+    );
+  }
+
+  /**
+   * The model and effort an agent runs with now, for a restart to keep: the
+   * user may have switched them since it started.
+   */
+  runningChoice(agentId: string): { model: string; effort: string } {
+    const usage = this.byAgent()[agentId];
+    const model = this.newerSwitch(agentId)?.modelId || usage?.modelId || '';
+    return { model, effort: usage?.effort ?? '' };
+  }
+
+  /** The /model switch of an agent its status line has not reported yet. */
+  private newerSwitch(agentId: string): ModelSwitch | undefined {
+    const switched = this.switches()[agentId];
+    const usage = this.byAgent()[agentId];
+    if (switched && (!usage || Date.parse(switched.time) > Date.parse(usage.updatedAt))) {
+      return switched;
+    }
+    return undefined;
   }
 
   private async load(): Promise<void> {

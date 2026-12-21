@@ -21,9 +21,7 @@
   <span class="updated" [title]="pull.updatedAt">{{ updated() }}</span>
 </header>
 
-<button type="button" class="title" [title]="openLabel()" (click)="store.openInBrowser(pull)">
-  {{ pull.title }}
-</button>
+<h3 class="title">{{ pull.title }}</h3>
 
 <div class="meta">
   @if (showAuthor()) {
@@ -56,15 +54,6 @@
     (pressed)="store.openInBrowser(pull)"
   />
   @if (pull.projectId && pull.branch) {
-    <app-icon-button
-      icon="branch"
-      [label]="
-        hasWorkspace() ? 'Show the workspace of the branch' : 'Open the branch in a worktree'
-      "
-      [size]="14"
-      [disabled]="busy()"
-      (pressed)="run(openBranch)"
-    />
     <button type="button" class="button small" [disabled]="busy()" (click)="review(pull)">
       <app-icon name="sparkle" [size]="12" /> {{ 'Review with Claude' | t }}
     </button>

@@ -20,6 +20,14 @@ import { ReviewerChips } from './reviewer-chips';
   imports: [TranslatePipe, Icon, IconButton, ProjectAvatar, PullRequestStatus, ReviewerChips],
   templateUrl: './pull-request-card.html',
   styleUrl: './pull-request-card.css',
+  host: {
+    role: 'button',
+    tabindex: '0',
+    '[attr.aria-label]': 'openTitle()',
+    '[title]': 'openTitle()',
+    '(click)': 'openOnClick($event)',
+    '(keydown.enter)': 'openOnClick($event)',
+  },
 })
 export class PullRequestCard {
   readonly pullRequest = input.required<BoardPullRequest>();
@@ -41,9 +49,19 @@ export class PullRequestCard {
   protected readonly updated = computed(() =>
     timeSince(this.pullRequest().updatedAt, this.i18n.language()),
   );
-  protected readonly hasWorkspace = computed(
-    () => this.store.workspaceOf(this.pullRequest()) !== undefined,
-  );
+  /** What a click on the card does. */
+  protected readonly openTitle = computed(() => {
+    const pull = this.pullRequest();
+    if (!pull.branch) {
+      return this.openLabel();
+    }
+    if (this.store.workspaceOf(pull)) {
+      return this.i18n.t('Show the workspace of the branch');
+    }
+    return this.i18n.t(
+      pull.projectId ? 'Open the branch in a worktree' : 'Clone the repository and open the branch',
+    );
+  });
 
   protected readonly feedback = computed(() => {
     const feedback = this.pullRequest().latestFeedback;
@@ -68,8 +86,14 @@ export class PullRequestCard {
     }
   }
 
-  protected readonly openBranch = (pullRequest: BoardPullRequest) =>
-    this.store.openBranch(pullRequest);
+  /** Opens the pull request in Overdrive, unless the click was on a button of the card. */
+  protected openOnClick(event: Event): void {
+    const target = event.target as Element | null;
+    if (this.busy() || target?.closest('button, a, input')) {
+      return;
+    }
+    void this.run((pullRequest) => this.store.open(pullRequest));
+  }
   /** Asks how the agent reviews the pull request before starting it. */
   protected review(pullRequest: BoardPullRequest): void {
     this.store.reviewing.set(pullRequest);

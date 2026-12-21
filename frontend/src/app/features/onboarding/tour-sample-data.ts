@@ -299,6 +299,8 @@ export const SAMPLE_PROVIDERS: Provider[] = [
       failure: signal(''),
       readAt: signal(new Date()),
       reviewing: signal(undefined),
+      opening: signal(undefined),
+      open: async () => undefined,
       workspaceOf: () => undefined,
     }),
   },

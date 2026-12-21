@@ -109,7 +109,8 @@ export class ChatModelChip {
   /** What this very agent reports, never another agent of the task. */
   protected readonly usage = computed(() => this.usageStore.byAgent()[this.terminalId()]);
   protected readonly model = computed(() => this.usage()?.model ?? '');
-  protected readonly modelName = computed(() => friendlyModelName(this.model()));
+  /** A /model switch shows at once, before the status line reports it at the next turn. */
+  protected readonly modelName = computed(() => this.usageStore.modelNameOf(this.terminalId()));
   /** The effort, reported only by a model that has one. */
   protected readonly effort = computed(() => this.usage()?.effort ?? '');
   protected readonly effortSwitchable = computed(

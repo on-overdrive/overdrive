@@ -31,7 +31,7 @@ export interface PickerOption {
         }
       </div>
       <button type="button" class="button small cancel" (click)="cancelled.emit()">
-        {{ 'Cancel' | t }}
+        {{ cancelLabel() | t }}
       </button>
     </div>
   `,
@@ -95,6 +95,7 @@ export class ChatPicker {
   readonly title = input.required<string>();
   readonly options = input.required<readonly PickerOption[]>();
   readonly emptyText = input.required<string>();
+  readonly cancelLabel = input('Cancel');
   readonly chosen = output<number>();
   readonly cancelled = output();
 }

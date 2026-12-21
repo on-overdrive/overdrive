@@ -1,14 +1,16 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { SandboxChoice, type AgentSessionChangedEvent } from '@backend/domain';
 import { Service as AgentsService, type Mode } from '@backend/features/agents';
 import { Service as SessionsService } from '@backend/features/sessions';
 import { Service as TasksService } from '@backend/features/tasks';
 import { inDesktopHost } from '@core/runtime/desktop-host';
 import { onRuntimeEvent } from '@core/runtime/runtime-events';
+import { UsageStore } from '@core/workspace/usage-store';
 
 /** The permission mode of each running agent, and the switch that restarts it in another. */
 @Injectable({ providedIn: 'root' })
 export class AgentModeStore {
+  private readonly usage = inject(UsageStore);
   /** The modes to choose from, by agent. */
   private readonly catalogs = signal<Record<string, Mode[]>>({});
   /** The mode of the running session of each agent terminal. */
@@ -70,6 +72,7 @@ export class AgentModeStore {
     this.restarting.update((terminals) => new Set(terminals).add(terminalId));
     try {
       await TasksService.RestartAgent({
+        ...this.usage.runningChoice(terminalId),
         taskId,
         terminalId,
         providerIdentifier,

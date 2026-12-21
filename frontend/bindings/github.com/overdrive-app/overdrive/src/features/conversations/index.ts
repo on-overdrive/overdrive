@@ -20,5 +20,7 @@ export type {
     Requests,
     Subagent,
     SubagentRun,
+    TerminalMenu,
+    TerminalMenuOption,
     ToolCall
 } from "./models.js";

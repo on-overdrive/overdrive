@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- A click on a card of the pull request board opens its branch in Overdrive.
+  When no worktree has it, a dialog offers to create one; when no project has
+  the repository, it offers to clone it into a folder you choose, or to add a
+  clone you already have, then takes you there. The button that opens the
+  forge stays.
+- The chat answers the plan of Claude Code as the terminal does: approve it
+  and go on in auto mode, accepting edits, or approving them by hand, or tell
+  the agent what to change.
 - Experimental: Claude Code can run in its sandbox, on macOS and Linux. A
   Sandbox switch in its settings, off by default, keeps the commands it runs
   from writing outside the worktree, its git repository, temporary folders and
@@ -67,6 +75,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - On Windows, two Overdrive applications, such as an installed one and one in
   development, can prepare the sandbox at the same time.
 - When an agent cannot start, the message tells why.
+- Approving a plan from the chat goes on with it: the terminal no longer keeps
+  asking.
+- The chat shows the model a `/model` command switched to at once, not at the
+  next turn.
+- When the agent waits on a menu in its terminal, such as a plan to approve
+  after a visit to the terminal or the switch of the model of a cached
+  conversation, the chat shows its choices and answers in its place.
+- Switching the mode of an agent, or its sandbox, keeps the model and effort
+  it runs with, even right after a `/model` switch.
 - What a bot may use without asking shows its name in the settings of an SSH
   connection, rather than an identifier.
 - The Delete button of an SSH connection shows in the light theme.

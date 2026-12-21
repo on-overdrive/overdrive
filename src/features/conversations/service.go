@@ -130,11 +130,12 @@ func (service *Service) Conversation(taskID string, terminalID string, knownRevi
 		// The agent saves its transcript once it receives a first message.
 		revision := "empty:" + session.ID
 		return Conversation{
-			Supported:    true,
-			Revision:     revision,
-			Changed:      revision != knownRevision,
-			Messages:     []Message{},
-			AsksForTrust: service.asksForTrust(terminalID, session, path),
+			Supported:      true,
+			Revision:       revision,
+			Changed:        revision != knownRevision,
+			Messages:       []Message{},
+			AsksForTrust:   service.asksForTrust(terminalID, session, path),
+			AsksInTerminal: service.asksInTerminal(terminalID),
 		}, nil
 	}
 	information, err := os.Stat(path)
@@ -143,14 +144,15 @@ func (service *Service) Conversation(taskID string, terminalID string, knownRevi
 	}
 	revision := fmt.Sprintf("%s:%d:%d", session.ID, information.Size(), information.ModTime().UnixNano())
 	asksForTrust := service.asksForTrust(terminalID, session, path)
+	asksInTerminal := service.asksInTerminal(terminalID)
 	if revision == knownRevision {
-		return Conversation{Supported: true, Revision: revision, Changed: false, AsksForTrust: asksForTrust}, nil
+		return Conversation{Supported: true, Revision: revision, Changed: false, AsksForTrust: asksForTrust, AsksInTerminal: asksInTerminal}, nil
 	}
 	messages, err := service.messagesOf(path, revision, read)
 	if err != nil {
 		return Conversation{}, err
 	}
-	conversation := Conversation{Supported: true, Revision: revision, Changed: true, Messages: messages, AsksForTrust: asksForTrust}
+	conversation := Conversation{Supported: true, Revision: revision, Changed: true, Messages: messages, AsksForTrust: asksForTrust, AsksInTerminal: asksInTerminal}
 	if len(messages) > maximumMessages {
 		conversation.Messages = messages[len(messages)-maximumMessages:]
 		conversation.Truncated = true

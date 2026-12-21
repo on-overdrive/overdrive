@@ -66,6 +66,12 @@ export interface AgentUsage {
     "model": string;
 
     /**
+     * ModelID is the identifier of the model, as the agent takes it on its
+     * command line.
+     */
+    "modelId": string;
+
+    /**
      * Effort is the reasoning effort level; empty when the model has none.
      */
     "effort": string;

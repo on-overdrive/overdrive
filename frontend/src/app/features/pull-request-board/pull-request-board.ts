@@ -21,6 +21,7 @@ const ALL_PROJECTS = '';
 const ALL_FORGES = '';
 
 /** The open pull requests of the user on GitHub, GitLab and Gitea, sorted in columns by what they need. */
+import { OpenPullRequestDialog } from './open-pull-request-dialog';
 import { ReviewDialog } from './review-dialog';
 
 @Component({
@@ -33,6 +34,7 @@ import { ReviewDialog } from './review-dialog';
     SelectMenu,
     BoardColumnView,
     ReviewDialog,
+    OpenPullRequestDialog,
   ],
   templateUrl: './pull-request-board.html',
   styleUrl: './pull-request-board.css',

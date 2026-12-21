@@ -1,10 +1,11 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { SandboxChoice, type AgentSessionChangedEvent } from '@backend/domain';
 import { Service as AgentsService } from '@backend/features/agents';
 import { Service as SessionsService } from '@backend/features/sessions';
 import { Service as TasksService } from '@backend/features/tasks';
 import { inDesktopHost } from '@core/runtime/desktop-host';
 import { onRuntimeEvent } from '@core/runtime/runtime-events';
+import { UsageStore } from '@core/workspace/usage-store';
 
 /** Whether the agent of a terminal runs in a sandbox; empty while unknown. */
 export type AgentSandbox = '' | 'on' | 'off';
@@ -12,6 +13,7 @@ export type AgentSandbox = '' | 'on' | 'off';
 /** Whether each running agent is sandboxed, and the switch that restarts it in or out. */
 @Injectable({ providedIn: 'root' })
 export class AgentSandboxStore {
+  private readonly usage = inject(UsageStore);
   /** The agents that can run in a sandbox on this system. */
   private readonly sandboxable = signal<ReadonlySet<string>>(new Set());
   /** The sandbox of the running session of each agent terminal. */
@@ -70,6 +72,7 @@ export class AgentSandboxStore {
     this.restarting.update((terminals) => new Set(terminals).add(terminalId));
     try {
       await TasksService.RestartAgent({
+        ...this.usage.runningChoice(terminalId),
         taskId,
         terminalId,
         providerIdentifier: '',

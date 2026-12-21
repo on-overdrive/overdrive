@@ -49,6 +49,13 @@ export interface AgentStartRequest {
      * chosen for a resumed session, or else the one of the options.
      */
     "mode"?: string;
+
+    /**
+     * Model and Effort are those the agent runs with now, which a restart
+     * keeps; empty keeps those the resumed session started with.
+     */
+    "model"?: string;
+    "effort"?: string;
 }
 
 /**

@@ -27,6 +27,14 @@ export function AnswerRequest(requestID: string, answer: $models.Answer): $Cance
 }
 
 /**
+ * AnswerTerminalMenu chooses an option of the menu the agent shows in its
+ * terminal: the arrows move to it, and Enter answers.
+ */
+export function AnswerTerminalMenu(taskID: string, terminalID: string, option: number): $CancellablePromise<void> {
+    return $Call.ByID(2860890833, taskID, terminalID, option);
+}
+
+/**
  * AttachChat tells that a chat shows the agent of a terminal: its questions
  * and permission requests wait for an answer there, until DetachChat.
  */

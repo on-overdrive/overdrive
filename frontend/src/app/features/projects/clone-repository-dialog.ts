@@ -1,14 +1,13 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { Dialogs } from '@wailsio/runtime';
 import { ToastStore } from '@core/notifications/toast-store';
+import { readCloneFolder, storeCloneFolder } from '@core/workspace/clone-folder';
 import { ProjectsStore } from '@core/workspace/projects-store';
 import { SelectionStore } from '@core/workspace/selection-store';
 import { DialogFrame } from '@shared/dialog-frame';
 import { WorkspaceActions } from './workspace-actions';
 import { Autofocus } from '@shared/autofocus';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
-
-const PARENT_FOLDER_STORAGE_KEY = 'overdrive.clone-folder';
 
 /** Clones a repository into a folder and adds it as a project. */
 @Component({
@@ -82,7 +81,7 @@ export class CloneRepositoryDialog {
   private readonly toasts = inject(ToastStore);
 
   protected readonly url = signal('');
-  protected readonly parentFolder = signal(readParentFolder());
+  protected readonly parentFolder = signal(readCloneFolder());
   protected readonly cloning = signal(false);
   protected readonly destination = computed(() => {
     const name = repositoryNameOf(this.url());
@@ -109,7 +108,7 @@ export class CloneRepositoryDialog {
     this.cloning.set(true);
     try {
       const project = await this.projects.clone(this.url(), this.parentFolder());
-      storeParentFolder(this.parentFolder());
+      storeCloneFolder(this.parentFolder());
       this.close();
       await this.actions.welcome(project);
     } catch (error) {
@@ -131,20 +130,4 @@ export function repositoryNameOf(url: string): string {
     .replace(/\/+$/, '')
     .replace(/\.git$/, '');
   return trimmed.split(/[/:]/).pop() ?? '';
-}
-
-function readParentFolder(): string {
-  try {
-    return localStorage.getItem(PARENT_FOLDER_STORAGE_KEY) ?? '';
-  } catch {
-    return '';
-  }
-}
-
-function storeParentFolder(folder: string): void {
-  try {
-    localStorage.setItem(PARENT_FOLDER_STORAGE_KEY, folder);
-  } catch {
-    // The folder is asked again next time.
-  }
 }

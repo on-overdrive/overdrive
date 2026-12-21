@@ -14,6 +14,9 @@ type AgentUsage struct {
 	TaskID  string `json:"taskId"`
 	AgentID string `json:"agentId"`
 	Model   string `json:"model"`
+	// ModelID is the identifier of the model, as the agent takes it on its
+	// command line.
+	ModelID string `json:"modelId"`
 	// Effort is the reasoning effort level; empty when the model has none.
 	Effort                string   `json:"effort"`
 	ContextUsedPercentage *float64 `json:"contextUsedPercentage"`

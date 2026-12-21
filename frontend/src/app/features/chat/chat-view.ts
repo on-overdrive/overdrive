@@ -18,6 +18,7 @@ import {
   Service as ConversationsService,
   type Answer,
   type Message,
+  type TerminalMenu,
   type Request as AgentRequest,
 } from '@backend/features/conversations';
 import { ToastStore } from '@core/notifications/toast-store';
@@ -45,6 +46,7 @@ import { subagentEntries } from './subagent-entries';
 import { SubagentRuns } from './subagent-runs';
 import { ShellCommandRunner } from './shell-command-runner';
 import { ChatPicker, type PickerOption } from './chat-picker';
+import { UsageStore } from '@core/workspace/usage-store';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { timeSince } from '@shared/time-since';
 import { remainingPending, upcomingMessages, type PendingMessage } from './pending-messages';
@@ -187,6 +189,17 @@ function compactionEnded(previous: readonly Message[], messages: readonly Messag
           [options]="shown.options"
           (chosen)="shown.choose($event)"
           (cancelled)="picker.set(undefined)"
+        />
+      </div>
+    } @else if (terminalMenuShown(); as menu) {
+      <div class="requests">
+        <app-chat-picker
+          [title]="menu.question || 'The agent is asking you something in its terminal'"
+          emptyText=""
+          cancelLabel="Answer in the terminal"
+          [options]="menu.options ?? []"
+          (chosen)="answerTerminalMenu($event)"
+          (cancelled)="terminalRequested.emit()"
         />
       </div>
     } @else if (requests().length > 0) {
@@ -416,6 +429,16 @@ export class ChatView {
   protected readonly searching = signal(false);
 
   protected readonly messages = signal<Message[]>([]);
+  /** The model the latest /model command switched to, as the transcript tells it. */
+  private readonly switchedModel = computed(() => {
+    for (const message of [...this.messages()].reverse()) {
+      const part = message.parts?.find((candidate) => candidate.model);
+      if (part?.model) {
+        return { model: part.model, modelId: part.modelId ?? '', time: message.time };
+      }
+    }
+    return undefined;
+  });
   /** The messages sent that the transcript does not hold yet. */
   private readonly pending = signal<PendingMessage[]>([]);
   /** The command the user runs in the shell mode of the agent; empty for none. */
@@ -508,6 +531,7 @@ export class ChatView {
       !this.expectingWork() &&
       !this.compacting() &&
       !this.waitingInTerminal() &&
+      !this.terminalMenu() &&
       !this.picker() &&
       this.requests().length === 0 &&
       this.pending().length === 0 &&
@@ -515,6 +539,12 @@ export class ChatView {
   );
   /** The agent asks whether to trust its folder, before it takes any message. */
   private readonly asksForTrust = signal(false);
+  /** The menu the agent waits on in its terminal, such as a plan to approve, that the chat answers. */
+  private readonly terminalMenu = signal<TerminalMenu | null>(null);
+  /** The menu, shown while the agent runs. */
+  protected readonly terminalMenuShown = computed(() =>
+    this.running() ? (this.terminalMenu() ?? undefined) : undefined,
+  );
   private wasRunning = false;
   private revision = '';
   private following = true;
@@ -525,6 +555,13 @@ export class ChatView {
     const commandRunner = inject(ShellCommandRunner);
     commandRunner.use((message) => void this.send(message));
     effect(() => commandRunner.available.set(this.takesShellCommand()));
+    const usage = inject(UsageStore);
+    effect(() => {
+      const switched = this.switchedModel();
+      if (switched) {
+        untracked(() => usage.noteModelSwitch(this.terminalId(), switched));
+      }
+    });
     effect((onCleanup) => {
       const terminalId = this.terminalId();
       untracked(() => preferences.setShowsChat(terminalId, true));
@@ -539,6 +576,7 @@ export class ChatView {
         this.pending.set([]);
         this.runningCommand.set('');
         this.asksForTrust.set(false);
+        this.terminalMenu.set(null);
         this.wasRunning = false;
         this.picker.set(undefined);
         this.searching.set(false);
@@ -904,6 +942,16 @@ export class ChatView {
     }
   }
 
+  /** Chooses an option of the menu the agent shows in its terminal. */
+  protected async answerTerminalMenu(option: number): Promise<void> {
+    this.terminalMenu.set(null);
+    try {
+      await ConversationsService.AnswerTerminalMenu(this.taskId(), this.terminalId(), option);
+    } catch (error) {
+      this.toasts.showFailure(error);
+    }
+  }
+
   protected async interrupt(): Promise<void> {
     try {
       await ConversationsService.Interrupt(this.taskId(), this.terminalId());
@@ -964,6 +1012,7 @@ export class ChatView {
         return;
       }
       this.asksForTrust.set(conversation.asksForTrust);
+      this.terminalMenu.set(conversation.asksInTerminal ?? null);
       if (command !== this.runningCommand()) {
         this.runningCommand.set(command);
         this.scrollToEndIfFollowing();

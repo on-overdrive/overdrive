@@ -73,7 +73,13 @@ type Answer struct {
 	Always bool `json:"always"`
 	// Message tells the agent why a request was declined.
 	Message string `json:"message"`
+	// Mode is the permission mode an approved plan goes on in, such as auto
+	// or default; empty keeps the mode the agent was in before planning.
+	Mode string `json:"mode"`
 }
+
+// planModes are the permission modes an approved plan can go on in.
+var planModes = map[string]bool{"default": true, "acceptEdits": true, "auto": true}
 
 type pendingRequest struct {
 	request Request
@@ -296,6 +302,19 @@ func hookOutput(pending *pendingRequest, answer Answer) (json.RawMessage, error)
 			decision["behavior"] = "allow"
 			if answer.Always && request.CanAlwaysAllow {
 				decision["updatedPermissions"] = pending.payload.PermissionSuggestions
+			}
+			if request.Kind == RequestPlan {
+				// Claude Code keeps its own menu for a tool that asks the user,
+				// such as ExitPlanMode, unless the hook hands its input back.
+				decision["updatedInput"] = pending.payload.ToolInput
+			}
+			if request.Kind == RequestPlan && answer.Mode != "" {
+				if !planModes[answer.Mode] {
+					return nil, failures.New(failures.KindInvalidInput, "unknown permission mode "+answer.Mode)
+				}
+				decision["updatedPermissions"] = []map[string]string{
+					{"type": "setMode", "mode": answer.Mode, "destination": "session"},
+				}
 			}
 		} else {
 			message := strings.TrimSpace(answer.Message)

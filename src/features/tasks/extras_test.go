@@ -18,6 +18,11 @@ func (agents *recordingAgents) Launch(identifier string, specification AgentSpec
 	return agents.fakeAgents.Launch(identifier, specification)
 }
 
+func (agents *recordingAgents) Resume(identifier string, specification AgentSpecification, session string) (AgentCommand, error) {
+	agents.specifications = append(agents.specifications, specification)
+	return agents.fakeAgents.Resume(identifier, specification, session)
+}
+
 // profileContexts names the profile of the context it writes.
 type profileContexts struct {
 	*fakeContexts

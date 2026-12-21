@@ -11,6 +11,25 @@ interface Choice {
   other: string;
 }
 
+/** How an approved plan goes on, as Claude Code offers it in the terminal. */
+const PLAN_CHOICES = [
+  {
+    mode: 'auto',
+    label: 'Yes, and use auto mode',
+    description: 'A classifier approves the safe actions and asks for the rest',
+  },
+  {
+    mode: 'acceptEdits',
+    label: 'Yes, and accept edits',
+    description: 'Edits files freely, asks before commands',
+  },
+  {
+    mode: 'default',
+    label: 'Yes, manually approve edits',
+    description: 'Asks before editing files and running commands',
+  },
+];
+
 /**
  * A question or a permission request of the agent, answered in the chat:
  * the agent waits until then. "Answer in the terminal" lets the agent ask
@@ -91,14 +110,29 @@ interface Choice {
             <app-icon name="question" [size]="14" />{{ 'The agent proposes a plan' | t }}
           </p>
           <app-markdown-text class="plan" [text]="request().plan || '—'" />
-          <textarea
-            rows="1"
-            class="other"
-            [class.filled]="!!message()"
-            [placeholder]="'What to change, if you keep planning' | t"
-            [value]="message()"
-            (input)="message.set($any($event.target).value)"
-          ></textarea>
+          <fieldset class="question">
+            <legend>{{ 'Would you like to proceed?' | t }}</legend>
+            <div class="options">
+              @for (choice of planChoices; track choice.mode; let index = $index) {
+                <button type="button" class="option" (click)="approvePlan(choice.mode)">
+                  <span class="mark number">{{ index + 1 }}</span>
+                  <span class="option-text">
+                    <span class="label">{{ choice.label | t }}</span>
+                    <span class="description">{{ choice.description | t }}</span>
+                  </span>
+                </button>
+              }
+            </div>
+            <textarea
+              rows="1"
+              class="other"
+              [class.filled]="!!message()"
+              [placeholder]="'Tell the agent what to change' | t"
+              [value]="message()"
+              (input)="message.set($any($event.target).value)"
+              (keydown.enter)="keepPlanningOnEnter($event)"
+            ></textarea>
+          </fieldset>
           <div class="actions">
             <button type="button" class="link" (click)="released.emit()">
               {{ 'Answer in the terminal' | t }}
@@ -106,18 +140,10 @@ interface Choice {
             <button
               type="button"
               class="button small"
-              (click)="
-                answered.emit({ answers: {}, allow: false, always: false, message: message() })
-              "
+              [class.primary]="!!message().trim()"
+              (click)="keepPlanning()"
             >
               {{ 'Keep planning' | t }}
-            </button>
-            <button
-              type="button"
-              class="button small primary"
-              (click)="answered.emit({ answers: {}, allow: true, always: false, message: '' })"
-            >
-              {{ 'Approve the plan' | t }}
             </button>
           </div>
         }
@@ -141,7 +167,9 @@ interface Choice {
             <button
               type="button"
               class="button small"
-              (click)="answered.emit({ answers: {}, allow: false, always: false, message: '' })"
+              (click)="
+                answered.emit({ answers: {}, allow: false, always: false, message: '', mode: '' })
+              "
             >
               {{ 'Deny' | t }}
             </button>
@@ -149,7 +177,9 @@ interface Choice {
               <button
                 type="button"
                 class="button small"
-                (click)="answered.emit({ answers: {}, allow: true, always: true, message: '' })"
+                (click)="
+                  answered.emit({ answers: {}, allow: true, always: true, message: '', mode: '' })
+                "
               >
                 {{ "Allow and don't ask again" | t }}
               </button>
@@ -157,7 +187,9 @@ interface Choice {
             <button
               type="button"
               class="button small primary"
-              (click)="answered.emit({ answers: {}, allow: true, always: false, message: '' })"
+              (click)="
+                answered.emit({ answers: {}, allow: true, always: false, message: '', mode: '' })
+              "
             >
               {{ 'Allow' | t }}
             </button>
@@ -240,6 +272,11 @@ interface Choice {
       border: 1.5px solid var(--color-border-strong);
       border-radius: 50%;
       color: var(--color-on-accent);
+    }
+    .mark.number {
+      color: var(--color-text-muted);
+      font-size: var(--text-xs);
+      font-weight: 600;
     }
     .mark.square {
       border-radius: 4px;
@@ -350,12 +387,39 @@ export class ChatRequest {
   readonly answered = output<Answer>();
   readonly released = output();
 
+  protected readonly planChoices = PLAN_CHOICES;
   protected readonly choices = signal<Choice[]>([]);
   protected readonly message = signal('');
   /** Whether every question has an answer. */
   protected readonly complete = computed(() =>
     (this.request().questions ?? []).every((_, index) => this.answerOf(index) !== ''),
   );
+
+  /** Approves the plan, and goes on in the chosen permission mode. */
+  protected approvePlan(mode: string): void {
+    this.answered.emit({ answers: {}, allow: true, always: false, message: '', mode });
+  }
+
+  /** Declines the plan, telling the agent what to change, if anything. */
+  protected keepPlanning(): void {
+    this.answered.emit({
+      answers: {},
+      allow: false,
+      always: false,
+      message: this.message(),
+      mode: '',
+    });
+  }
+
+  /** Enter sends what to change; Shift+Enter starts a new line. */
+  protected keepPlanningOnEnter(event: Event): void {
+    const key = event as KeyboardEvent;
+    if (key.shiftKey || key.isComposing || !this.message().trim()) {
+      return;
+    }
+    event.preventDefault();
+    this.keepPlanning();
+  }
 
   protected isChosen(index: number, label: string): boolean {
     return this.choices()[index]?.labels.includes(label) ?? false;
@@ -401,7 +465,7 @@ export class ChatRequest {
     (this.request().questions ?? []).forEach((question, index) => {
       answers[question.question] = this.answerOf(index);
     });
-    this.answered.emit({ answers, allow: false, always: false, message: '' });
+    this.answered.emit({ answers, allow: false, always: false, message: '', mode: '' });
   }
 
   /** The answer to a question: the chosen labels, then the user's own words. */

@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/overdrive-app/overdrive/src/domain"
@@ -58,6 +59,10 @@ type AgentStartRequest struct {
 	// Mode is the permission mode chosen for the agent; empty keeps the one
 	// chosen for a resumed session, or else the one of the options.
 	Mode string `json:"mode,omitempty"`
+	// Model and Effort are those the agent runs with now, which a restart
+	// keeps; empty keeps those the resumed session started with.
+	Model  string `json:"model,omitempty"`
+	Effort string `json:"effort,omitempty"`
 }
 
 // stoppedExitCode is the exit code of a process the user or the application
@@ -149,6 +154,10 @@ func (orchestrator *Orchestrator) StartAgent(request AgentStartRequest) error {
 		return err
 	}
 	work, choice := orchestrator.workOf(request, terminalID, providerIdentifier)
+	if model := strings.TrimSpace(request.Model); model != "" {
+		// The user may have switched the model since the session started.
+		choice = domain.ModelChoice{Model: model, Effort: request.Effort}
+	}
 	if request.Work == domain.AgentWorkUser && extras.found && request.Choice == (domain.ModelChoice{}) {
 		// An agent of a bot, resumed with the application or from its folder,
 		// runs as the bot is set up now.
