@@ -1,6 +1,5 @@
 import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { ConfirmationStore } from '@core/dialogs/confirmation-store';
-import { ContextMenuStore } from '@core/dialogs/context-menu-store';
 import { IssueTrackersStore, type TrackerIssue } from '@core/integrations/issue-trackers-store';
 import { ToastStore } from '@core/notifications/toast-store';
 import { matchesShortcut } from '@core/shortcuts/shortcut-format';
@@ -9,13 +8,14 @@ import { ContextProfilesStore } from '@core/workspace/context-profiles-store';
 import { ProjectsStore } from '@core/workspace/projects-store';
 import { SelectionStore } from '@core/workspace/selection-store';
 import { TasksStore } from '@core/workspace/tasks-store';
-import { AgentIcon } from '@shared/agent-icon/agent-icon';
 import { DialogFrame } from '@shared/dialog-frame/dialog-frame';
-import { Icon } from '@shared/icon/icon';
 import { KeyboardHint } from '@shared/keyboard-hint/keyboard-hint';
 import { IssueField, takenBy } from '../issue-field/issue-field';
 import { branchPrefixOf, issueReferenceOf, replaceIssueLink } from '../branch-naming';
 import { NewTaskBranchField } from '../new-task-branch-field/new-task-branch-field';
+import { NewTaskChoices } from '../new-task-choices/new-task-choices';
+import { NewTaskNotes } from '../new-task-notes/new-task-notes';
+import { issueDescription } from '../issue-description';
 import { rememberNewTask } from '../new-task-preferences';
 import { Autofocus } from '@shared/autofocus';
 import { I18nStore } from '@shared/i18n/i18n-store';
@@ -31,12 +31,12 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
   imports: [
     TranslatePipe,
     DialogFrame,
-    AgentIcon,
-    Icon,
     KeyboardHint,
     Autofocus,
     IssueField,
     NewTaskBranchField,
+    NewTaskChoices,
+    NewTaskNotes,
   ],
   templateUrl: './new-task-dialog.html',
   styleUrl: './new-task-dialog.css',
@@ -46,9 +46,8 @@ export class NewTaskDialog {
   private readonly selection = inject(SelectionStore);
   private readonly tasks = inject(TasksStore);
   private readonly toasts = inject(ToastStore);
-  private readonly contextMenu = inject(ContextMenuStore);
-  protected readonly agents = inject(AgentsStore);
-  protected readonly profiles = inject(ContextProfilesStore);
+  private readonly agents = inject(AgentsStore);
+  private readonly profiles = inject(ContextProfilesStore);
   private readonly projects = inject(ProjectsStore);
   private readonly trackers = inject(IssueTrackersStore);
   private readonly confirmations = inject(ConfirmationStore);
@@ -75,7 +74,6 @@ export class NewTaskDialog {
       : '',
   );
   protected readonly notes = signal('');
-  protected readonly showNotes = signal(false);
   protected readonly submitting = signal(false);
 
   private readonly branchField = viewChild(NewTaskBranchField);
@@ -83,12 +81,6 @@ export class NewTaskDialog {
   protected readonly taskTitle = computed(() =>
     [this.issueKey(), this.title().trim()].filter(Boolean).join(' '),
   );
-  protected readonly profileName = computed(
-    () =>
-      this.profiles.profiles().find((profile) => profile.identifier === this.profileIdentifier())
-        ?.name ?? 'No profile',
-  );
-
   protected readonly canSubmit = computed(
     () =>
       this.taskTitle() !== '' &&
@@ -116,33 +108,6 @@ export class NewTaskDialog {
       this.title.set(summary);
       this.offeredTitle = summary;
     }
-  }
-
-  protected chooseAgent(event: MouseEvent): void {
-    this.contextMenu.openBelow(
-      event,
-      this.agents.usable().map((provider) => ({
-        label: provider.displayName,
-        icon: provider.identifier === this.providerIdentifier() ? 'check' : undefined,
-        run: () => this.providerIdentifier.set(provider.identifier),
-      })),
-    );
-  }
-
-  protected chooseProfile(event: MouseEvent): void {
-    const choose = (identifier: string) => () => this.profileIdentifier.set(identifier);
-    this.contextMenu.openBelow(event, [
-      {
-        label: 'No profile',
-        icon: this.profileIdentifier() === '' ? 'check' : undefined,
-        run: choose(''),
-      },
-      ...this.profiles.profiles().map((profile) => ({
-        label: profile.name,
-        icon: profile.identifier === this.profileIdentifier() ? ('check' as const) : undefined,
-        run: choose(profile.identifier),
-      })),
-    ]);
   }
 
   protected submitOnShortcut(event: KeyboardEvent): void {
@@ -177,7 +142,12 @@ export class NewTaskDialog {
         startPoint: branch.startPoint,
         branchName: branch.branchName,
         notes: this.notes(),
-        issueDescription: this.issueReference(),
+        issueDescription: issueDescription({
+          key: this.issueKey(),
+          link: this.issueLink(),
+          issue: this.trackerIssue(),
+          trackerConnected: this.trackers.connected(),
+        }),
         pinnedFiles: [],
         withoutAgent: false,
         prompt: '',
@@ -207,27 +177,5 @@ export class NewTaskDialog {
       confirmLabel: 'Create anyway',
       tone: 'primary',
     });
-  }
-
-  /**
-   * The agent learns which tracker issue the task is about, and what it says;
-   * without a connected tracker, at least its key and link.
-   */
-  private issueReference(): string {
-    const key = this.issueKey();
-    if (!key) {
-      return '';
-    }
-    const brief = this.trackerIssue()?.brief;
-    if (brief) {
-      return brief;
-    }
-    // A brief still on its way is read by the backend, from the key in the
-    // title, while it prepares the worktree.
-    if (this.trackers.connected()) {
-      return '';
-    }
-    const link = this.issueLink();
-    return `Issue ${key}${link ? ': ' + link : ''}`;
   }
 }

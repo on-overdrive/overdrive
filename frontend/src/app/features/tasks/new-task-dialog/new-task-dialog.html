@@ -25,52 +25,14 @@
 
       <app-new-task-branch-field [project]="project" [taskTitle]="taskTitle()" />
 
-      @if (showNotes()) {
-        <label class="field">
-          <span class="field-label">{{ 'Notes for the agent' | t }}</span>
-          <textarea
-            class="text-area"
-            [placeholder]="'Constraints, hints, files to look at' | t"
-            [value]="notes()"
-            (input)="notes.set($any($event.target).value)"
-          ></textarea>
-        </label>
-      } @else {
-        <button type="button" class="button ghost small add-notes" (click)="showNotes.set(true)">
-          <app-icon name="plus" [size]="12" />
-          {{ 'Notes for the agent' | t }}
-        </button>
-      }
+      <app-new-task-notes [(notes)]="notes" />
     </form>
 
     <ng-container dialog-footer>
-      <div class="choices">
-        <!-- With a single usable agent, there is nothing to choose. -->
-        @if (agents.usable().length > 1) {
-          <button
-            type="button"
-            class="chip"
-            [title]="'Agent of the task' | t"
-            (click)="chooseAgent($event)"
-          >
-            <app-agent-icon [provider]="providerIdentifier()" [size]="14" />
-            {{ agents.displayName(providerIdentifier()) || 'Choose an agent' }}
-            <app-icon name="chevronDown" [size]="10" />
-          </button>
-        }
-        @if (profiles.profiles().length > 0) {
-          <button
-            type="button"
-            class="chip"
-            [title]="'Context profile' | t"
-            (click)="chooseProfile($event)"
-          >
-            <app-icon name="context" [size]="14" />
-            {{ profileName() }}
-            <app-icon name="chevronDown" [size]="10" />
-          </button>
-        }
-      </div>
+      <app-new-task-choices
+        [(providerIdentifier)]="providerIdentifier"
+        [(profileIdentifier)]="profileIdentifier"
+      />
       <button type="button" class="button" (click)="close()">{{ 'Cancel' | t }}</button>
       <button type="submit" form="new-task" class="button primary" [disabled]="!canSubmit()">
         {{ (submitting() ? 'Creating…' : 'Create task') | t }}

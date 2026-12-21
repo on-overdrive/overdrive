@@ -1,0 +1,9 @@
+:host {
+  display: flex;
+  flex-direction: column;
+}
+
+.add-notes {
+  align-self: flex-start;
+  color: var(--color-text-muted);
+}
