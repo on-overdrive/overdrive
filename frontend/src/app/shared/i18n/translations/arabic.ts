@@ -721,6 +721,16 @@ export const ARABIC: Record<string, string> = {
   '1 day': 'يوم واحد',
   '3 days': '3 أيام',
   '1 week': 'أسبوع واحد',
+  'Install a specific version': 'تثبيت إصدار محدد',
+  'Go back to an earlier version, or pick one of the channel':
+    'الرجوع إلى إصدار سابق، أو اختيار إصدار من القناة',
+  Version: 'الإصدار',
+  'Choose a version': 'اختر إصدارًا',
+  'Install…': 'تثبيت…',
+  'Go back to overdrive {version}?': 'الرجوع إلى overdrive {version}؟',
+  'This version is older than yours.': 'هذا الإصدار أقدم من إصدارك.',
+  'This version is older than yours. Turn off automatic checks to keep it: they offer the newest one again.':
+    'هذا الإصدار أقدم من إصدارك. أوقف التحقق التلقائي للاحتفاظ به: فهو يعرض أحدث إصدار من جديد.',
   'Up to date': 'محدّث',
   'An update never interrupts a session': 'التحديث لا يقاطع أي جلسة أبدًا',
   'Search a branch': 'البحث عن فرع',

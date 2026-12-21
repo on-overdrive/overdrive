@@ -40,6 +40,14 @@ export function Check(): $CancellablePromise<$models.Status> {
 }
 
 /**
+ * CheckVersion offers the chosen version, older than the running one or not,
+ * as Check offers the newest: Install then installs it.
+ */
+export function CheckVersion(version: string): $CancellablePromise<$models.Status> {
+    return $Call.ByID(429788474, version);
+}
+
+/**
  * CurrentVersion returns the running version.
  */
 export function CurrentVersion(): $CancellablePromise<string> {
@@ -120,4 +128,13 @@ export function State(): $CancellablePromise<string> {
  */
 export function Status(): $CancellablePromise<$models.Status> {
     return $Call.ByID(1177793592);
+}
+
+/**
+ * Versions lists the versions that can be installed instead of the running
+ * one, newest first: the releases of the channel, older ones included,
+ * whatever their age.
+ */
+export function Versions(): $CancellablePromise<$models.PublishedVersion[] | null> {
+    return $Call.ByID(3321736395);
 }

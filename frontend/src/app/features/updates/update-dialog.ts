@@ -69,6 +69,10 @@ export class UpdateDialog {
         return this.i18n.t('Restarting…');
       case 'install-failed':
         return this.i18n.t('The update could not be installed');
+      case 'available':
+        return this.updates.release()?.older
+          ? this.i18n.t('Go back to overdrive {version}?', values)
+          : this.i18n.t('overdrive {version} is available', values);
       default:
         return this.i18n.t('overdrive {version} is available', values);
     }

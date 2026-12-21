@@ -710,6 +710,16 @@ export const CHINESE: Record<string, string> = {
   '1 day': '1 天',
   '3 days': '3 天',
   '1 week': '1 周',
+  'Install a specific version': '安装指定版本',
+  'Go back to an earlier version, or pick one of the channel':
+    '回退到较早的版本，或选择该渠道的某个版本',
+  Version: '版本',
+  'Choose a version': '选择版本',
+  'Install…': '安装…',
+  'Go back to overdrive {version}?': '回退到 overdrive {version}？',
+  'This version is older than yours.': '此版本比你当前的版本更旧。',
+  'This version is older than yours. Turn off automatic checks to keep it: they offer the newest one again.':
+    '此版本比你当前的版本更旧。要保留它，请关闭自动检查：自动检查会再次提供最新版本。',
   'Up to date': '已是最新',
   'An update never interrupts a session': '更新从不中断会话',
   'Search a branch': '搜索分支',

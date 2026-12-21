@@ -8,7 +8,7 @@ function status(state: string, withRelease: boolean): Status {
     state,
     installBlocker: '',
     release: withRelease
-      ? { version: '0.9.0', name: '', publishedAt: '', url: '', size: 0, changes: [] }
+      ? { version: '0.9.0', name: '', publishedAt: '', url: '', size: 0, changes: [], older: false }
       : null,
   };
 }

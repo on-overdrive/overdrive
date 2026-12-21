@@ -65,6 +65,9 @@ type Release struct {
 	// Changes lists every version between the running one and this release,
 	// newest first.
 	Changes []ChangelogVersion `json:"changes"`
+	// Older tells that this release is older than the running version: the
+	// user chose to go back to it.
+	Older bool `json:"older"`
 }
 
 // Status is the update state the frontend renders.
@@ -81,8 +84,15 @@ type Status struct {
 
 // Service exposes update checks to the application layer.
 type Service struct {
-	mutex             sync.RWMutex
-	controller        Controller
+	mutex      sync.RWMutex
+	controller Controller
+	// checking lets one check run at a time, so that a periodic check never
+	// looks for the version another one chose.
+	checking sync.Mutex
+	versions VersionSource
+	// chosenVersion is the version the check under way looks for, empty
+	// when it looks for the newest one.
+	chosenVersion     string
 	changelog         ChangelogSource
 	checkInstallation func() error
 	release           *Release
@@ -180,11 +190,26 @@ func (service *Service) Status() Status {
 // installs nothing: Install does, once the user has confirmed. While an update
 // is being installed, it reports that update instead of checking again.
 func (service *Service) Check() (Status, error) {
-	service.mutex.RLock()
+	return service.check("")
+}
+
+// check looks for the chosen version, or for the newest one when chosen is
+// empty.
+func (service *Service) check(chosen string) (Status, error) {
+	service.checking.Lock()
+	defer service.checking.Unlock()
+
+	service.mutex.Lock()
 	controller := service.controller
 	changelog := service.changelog
 	release := service.release
-	service.mutex.RUnlock()
+	service.chosenVersion = chosen
+	service.mutex.Unlock()
+	defer func() {
+		service.mutex.Lock()
+		service.chosenVersion = ""
+		service.mutex.Unlock()
+	}()
 
 	if controller == nil {
 		return Status{}, ErrNotConfigured
@@ -309,6 +334,12 @@ func describeRelease(
 	}
 	if !found.PublishedAt.IsZero() {
 		release.PublishedAt = found.PublishedAt.Format(time.RFC3339)
+	}
+	if isReleaseVersion(currentVersion) && compareVersions(found.Version, currentVersion) < 0 {
+		// Going back: the notes of that version are all there is to show.
+		release.Older = true
+		release.Changes = parseReleaseNotes(found.Version, found.Notes)
+		return release
 	}
 
 	if changelog != nil {

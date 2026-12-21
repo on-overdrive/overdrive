@@ -20,7 +20,9 @@ const updateRepository = "on-overdrive/overdrive"
 func configureUpdates(instance *application.App, service *updates.Service) error {
 	provider, err := updates.NewGitHubProvider(updateRepository, func() time.Duration {
 		return updates.MinimumAgeOf(service)
-	}, service.Channel)
+	}, service.Channel, func() string {
+		return updates.ChosenVersionOf(service)
+	})
 	if err != nil {
 		return fmt.Errorf("configure update provider: %w", err)
 	}
@@ -34,5 +36,6 @@ func configureUpdates(instance *application.App, service *updates.Service) error
 	}
 
 	updates.Use(service, instance.Updater, updates.GitHubChangelog{Repository: updateRepository})
+	updates.UseVersions(service, provider)
 	return nil
 }

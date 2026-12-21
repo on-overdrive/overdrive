@@ -4,6 +4,7 @@ import (
 	"archive/tar"
 	"compress/gzip"
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -11,6 +12,7 @@ import (
 	"os"
 	"path"
 	"regexp"
+	"strconv"
 	"strings"
 	"time"
 
@@ -21,11 +23,13 @@ import (
 // NewGitHubProvider returns the GitHub releases provider of the updater. It
 // recognizes the asset names this project publishes and reports an outage
 // GitHub answers with an HTML page as a readable error. It offers the newest
-// release of the channel published at least minimumAge ago.
+// release of the channel published at least minimumAge ago, or the version
+// chosenVersion names when it names one, older than the running one or not.
 func NewGitHubProvider(
 	repository string,
 	minimumAge func() time.Duration,
 	channel func() Channel,
+	chosenVersion func() string,
 ) (*GitHubProvider, error) {
 	provider, err := github.New(github.Config{
 		Repository:   repository,
@@ -33,17 +37,23 @@ func NewGitHubProvider(
 		HTTPClient: &http.Client{
 			Timeout: providerTimeout,
 			Transport: releaseChoiceTransport{
-				base:       http.DefaultTransport,
-				minimumAge: minimumAge,
-				channel:    channel,
-				now:        time.Now,
+				base:          http.DefaultTransport,
+				minimumAge:    minimumAge,
+				channel:       channel,
+				chosenVersion: chosenVersion,
+				now:           time.Now,
 			},
 		},
 	})
 	if err != nil {
 		return nil, err
 	}
-	return &GitHubProvider{provider: provider}, nil
+	return &GitHubProvider{
+		provider:      provider,
+		repository:    repository,
+		chosenVersion: chosenVersion,
+		client:        &http.Client{Timeout: providerTimeout},
+	}, nil
 }
 
 // providerTimeout bounds each request of the provider, as its own client does.
@@ -51,7 +61,12 @@ const providerTimeout = 30 * time.Second
 
 // GitHubProvider adapts the Wails GitHub provider to this project.
 type GitHubProvider struct {
-	provider *github.Provider
+	provider      *github.Provider
+	repository    string
+	chosenVersion func() string
+	client        *http.Client
+	// baseURL serves the GitHub API; empty means GitHub.
+	baseURL string
 }
 
 func (provider *GitHubProvider) Name() string {
@@ -59,12 +74,59 @@ func (provider *GitHubProvider) Name() string {
 }
 
 func (provider *GitHubProvider) Check(ctx context.Context, request updater.CheckRequest) (*updater.Release, error) {
+	if provider.chosenVersion != nil && provider.chosenVersion() != "" {
+		// The provider only offers a version newer than the running one:
+		// without one, it offers the chosen version, even an older one.
+		request.CurrentVersion = ""
+	}
 	release, err := provider.provider.Check(ctx, request)
 	if err != nil {
 		return nil, readableProviderError(err)
 	}
 	return release, nil
 }
+
+// Versions lists the published releases, drafts left out, newest first.
+func (provider *GitHubProvider) Versions(ctx context.Context) ([]PublishedVersion, error) {
+	baseURL := provider.baseURL
+	if baseURL == "" {
+		baseURL = "https://api.github.com"
+	}
+	address := strings.TrimRight(baseURL, "/") + "/repos/" + provider.repository +
+		"/releases?per_page=" + strconv.Itoa(releasesPageSize)
+	request, err := http.NewRequestWithContext(ctx, http.MethodGet, address, nil)
+	if err != nil {
+		return nil, err
+	}
+	request.Header.Set("Accept", "application/vnd.github+json")
+	response, err := provider.client.Do(request)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = response.Body.Close() }()
+	if response.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("github: the release API answered HTTP %d", response.StatusCode)
+	}
+	var releases []listedRelease
+	if err := json.NewDecoder(io.LimitReader(response.Body, maximumReleaseListSize)).Decode(&releases); err != nil {
+		return nil, fmt.Errorf("github: decode releases list: %w", err)
+	}
+	versions := make([]PublishedVersion, 0, len(releases))
+	for _, release := range releases {
+		if release.Draft || release.PublishedAt.IsZero() || !isReleaseVersion(release.TagName) {
+			continue
+		}
+		versions = append(versions, PublishedVersion{
+			Version:     strings.TrimPrefix(release.TagName, releaseTagStart),
+			PublishedAt: release.PublishedAt.Format(time.RFC3339),
+			Prerelease:  release.Prerelease,
+		})
+	}
+	return sortedNewestFirst(versions), nil
+}
+
+// maximumReleaseListSize bounds the list of releases read, notes included.
+const maximumReleaseListSize = 16 << 20
 
 // Download streams the release archive. A tarball, which is how Linux
 // releases ship, also carries the icon and desktop entry install.sh uses; the

@@ -3,6 +3,7 @@ import { Browser, Events } from '@wailsio/runtime';
 import {
   Channel,
   Service as UpdatesService,
+  type PublishedVersion,
   type Release,
   type Status,
 } from '@backend/features/updates';
@@ -81,6 +82,9 @@ export class UpdateStore {
   readonly restartWhenIdle = signal(false);
   /** The running sessions keep running through the restart. */
   readonly sessionsSurvive = signal(false);
+  /** The versions the user can install instead of the running one, newest first. */
+  readonly versions = signal<PublishedVersion[]>([]);
+  readonly versionsLoading = signal(false);
 
   /** A short label for the status bar while an update waits for the user. */
   readonly hint = computed(() => {
@@ -160,6 +164,9 @@ export class UpdateStore {
       this.toasts.showFailure(error);
       return;
     }
+    if (this.versions().length > 0) {
+      void this.loadVersions();
+    }
     await this.checkChannel(channel);
   }
 
@@ -173,6 +180,41 @@ export class UpdateStore {
     this.error.set(null);
     try {
       this.apply(await UpdatesService.Check());
+    } catch (error) {
+      this.error.set(readFailure(error).message);
+      this.phase.set('check-failed');
+    }
+  }
+
+  /** Reads the published versions of the channel, for the user to pick one. */
+  async loadVersions(): Promise<void> {
+    if (this.versionsLoading()) {
+      return;
+    }
+    this.versionsLoading.set(true);
+    try {
+      this.versions.set((await UpdatesService.Versions()) ?? []);
+    } catch (error) {
+      this.toasts.showFailure(error);
+    } finally {
+      this.versionsLoading.set(false);
+    }
+  }
+
+  /**
+   * Opens the dialog on the version the user picked, older than the running
+   * one or not, so they confirm before it is installed.
+   */
+  async chooseVersion(version: string): Promise<void> {
+    this.dialogOpen.set(true);
+    if (INSTALLING_PHASES.has(this.phase())) {
+      return;
+    }
+    this.phase.set('checking');
+    this.release.set(null);
+    this.error.set(null);
+    try {
+      this.apply(await UpdatesService.CheckVersion(version));
     } catch (error) {
       this.error.set(readFailure(error).message);
       this.phase.set('check-failed');
