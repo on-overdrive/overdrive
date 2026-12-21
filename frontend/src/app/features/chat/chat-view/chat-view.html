@@ -14,8 +14,8 @@
       [toolsHidden]="toolsHidden()"
       [hurriable]="hurriable()"
       [editable]="queueEditable()"
-      (hurried)="sendNow('')"
-      (edited)="takeBackQueued()"
+      (hurried)="sending.sendNow('')"
+      (edited)="sending.takeBackQueued()"
     />
   } @empty {
     @if (loaded()) {
@@ -27,62 +27,25 @@
   @if (failure()) {
     <p class="note failure">{{ failure() }}</p>
   }
-  @if (compacting()) {
-    <p class="working"><span class="spinner"></span>{{ 'Compacting the conversation…' | t }}</p>
-  } @else if (working() || expectingWork()) {
-    <p class="working">
-      <span class="dot"></span>
-      @if (speakerName()) {
-        {{ '{name} is working…' | t: { name: speakerName() } }}
-      } @else {
-        {{ 'The agent is working…' | t }}
-      }
-      @if ((simple() || toolsHidden()) && currentActivity(); as activity) {
-        <span class="activity" [title]="activity">{{ activity }}</span>
-      }
-    </p>
+  @if (compacting() || working() || expectingWork()) {
+    <app-chat-working-line
+      [compacting]="compacting()"
+      [speakerName]="speakerName()"
+      [activity]="simple() || toolsHidden() ? currentActivity() : ''"
+    />
   }
 </div>
-@if (pickers.shown(); as shown) {
-  <div class="requests">
-    <app-chat-picker
-      [title]="shown.title"
-      [emptyText]="shown.emptyText"
-      [options]="shown.options"
-      (chosen)="shown.choose($event)"
-      (cancelled)="pickers.close()"
-    />
-  </div>
-} @else if (terminalMenuShown(); as menu) {
-  <div class="requests">
-    <app-chat-picker
-      [title]="menu.question || 'The agent is asking you something in its terminal'"
-      emptyText=""
-      cancelLabel="Answer in the terminal"
-      [options]="menu.options ?? []"
-      (chosen)="answerTerminalMenu($event)"
-      (cancelled)="terminalRequested.emit()"
-    />
-  </div>
-} @else if (requests.list().length > 0) {
-  <div class="requests">
-    @for (request of requests.list(); track request.id) {
-      <app-chat-request
-        [request]="request"
-        (answered)="answer(request, $event)"
-        (released)="release(request)"
-      />
-    }
-  </div>
-} @else if (waitingInTerminal()) {
-  <div class="waiting">
-    <app-icon name="question" [size]="14" />
-    <span>{{ 'The agent is asking you something in its terminal' | t }}</span>
-    <button type="button" class="button small primary" (click)="terminalRequested.emit()">
-      {{ 'Answer in the terminal' | t }}
-    </button>
-  </div>
-}
+<app-chat-awaited-answer
+  [picker]="pickers.shown()"
+  [terminalMenu]="terminalMenuShown()"
+  [requests]="requests.list()"
+  [waitingInTerminal]="waitingInTerminal()"
+  (pickerClosed)="pickers.close()"
+  (terminalMenuAnswered)="answerTerminalMenu($event)"
+  (answered)="answer($event.request, $event.answer)"
+  (released)="release($event)"
+  (terminalRequested)="terminalRequested.emit()"
+/>
 <div class="dock">
   @if (subagentsRunning()) {
     <app-chat-subagents [taskId]="taskId()" [terminalId]="terminalId()" [entries]="subagents()" />
@@ -101,7 +64,7 @@
   [working]="working()"
   [running]="running()"
   [disabled]="!running() && !resume()"
-  [held]="resuming()"
+  [held]="sending.resuming()"
   [hurriable]="hurriable()"
   [promptSuggestion]="promptSuggestion()"
   [queueEditable]="queueEditable()"
@@ -110,9 +73,9 @@
       ? 'Message the agent, tag @files, or use /commands'
       : 'Start the agent to write to it'
   "
-  (sent)="send($event)"
-  (sentNow)="sendNow($event)"
-  (queueEdited)="takeBackQueued()"
+  (sent)="sending.send($event)"
+  (sentNow)="sending.sendNow($event)"
+  (queueEdited)="sending.takeBackQueued()"
   (stopped)="interrupt()"
   (terminalNeeded)="terminalRequested.emit()"
 >

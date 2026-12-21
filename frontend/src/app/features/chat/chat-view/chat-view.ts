@@ -13,7 +13,6 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { TaskStatus } from '@backend/domain';
 import {
   Service as ConversationsService,
   type Answer,
@@ -24,37 +23,30 @@ import { onMacOS } from '@core/runtime/desktop-host';
 import { AgentStatusesStore } from '@core/workspace/agent-statuses-store';
 import { AgentsStore } from '@core/workspace/agents-store';
 import { matchesShortcut } from '@core/shortcuts/shortcut-format';
-import { Icon } from '@shared/icon/icon';
 import { LoadingIndicator } from '@shared/loading-indicator/loading-indicator';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { ChatComposer } from '../chat-composer/chat-composer';
 import { ChatPreferenceStore } from '../chat-preference-store';
 import { ChatMessage } from '../chat-message/chat-message';
-import { ChatRequest } from '../chat-request/chat-request';
 import { ChatSearchBar } from '../chat-search-bar/chat-search-bar';
 import { ChatSubagents } from '../chat-subagents/chat-subagents';
 import { ChatBackgroundShells } from '../chat-background-shells/chat-background-shells';
 import { BackgroundShellsStore } from '@core/workspace/background-shells-store';
-import { PromptSuggestionsStore } from '@core/workspace/prompt-suggestions-store';
-import { CompactionStore, isCompactCommand } from '../compaction-store';
-import { SEND_NOW_PROVIDER } from '../send-now-shortcut';
+import { CompactionStore } from '../compaction-store';
 import { subagentEntries } from '../subagent-entries';
 import { SubagentRuns } from '../subagent-runs';
 import { ShellCommandRunner } from '../shell-command-runner';
 import { UsageStore } from '@core/workspace/usage-store';
-import { ChatPicker } from '../chat-picker/chat-picker';
 import { ChatPickers } from '../chat-pickers';
 import { ChatRequests } from '../chat-requests';
 import { keepChatAttached } from '../chat-attachment';
 import { ChatTranscript } from '../chat-transcript';
+import { ChatSending } from '../chat-sending';
+import { ChatAgentState, SHELL_MODE_PROVIDER } from '../chat-agent-state';
+import { ChatAwaitedAnswer } from '../chat-awaited-answer/chat-awaited-answer';
+import { ChatWorkingLine } from '../chat-working-line/chat-working-line';
 import { ExpectedWork } from '../expected-work';
-import {
-  compactionEnded,
-  queuedText,
-  ROLE_QUEUED,
-  saysSomething,
-  showsWithoutTools,
-} from '../transcript-messages';
+import { compactionEnded, saysSomething, showsWithoutTools } from '../transcript-messages';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { upcomingMessages } from '../pending-messages';
 
@@ -62,12 +54,6 @@ import { upcomingMessages } from '../pending-messages';
 const FOLLOW_MARGIN_PIXELS = 80;
 /** The agent whose /resume and /rewind the chat shows as pickers rather than in its terminal. */
 const PICKER_PROVIDER = 'claude-code';
-
-/** The agent whose shell mode keeps a command out of its transcript until it ends. */
-const SHELL_MODE_PROVIDER = 'claude-code';
-
-/** The agent whose suggestions are read in its terminal. */
-const SUGGESTION_PROVIDER = 'claude-code';
 
 /**
  * The experimental chat of an agent: its transcript drawn as messages, and
@@ -77,16 +63,15 @@ const SUGGESTION_PROVIDER = 'claude-code';
   selector: 'app-chat-view',
   providers: [SubagentRuns, ShellCommandRunner],
   imports: [
-    Icon,
     LoadingIndicator,
     TranslatePipe,
+    ChatAwaitedAnswer,
     ChatComposer,
     ChatMessage,
-    ChatRequest,
     ChatSearchBar,
     ChatSubagents,
     ChatBackgroundShells,
-    ChatPicker,
+    ChatWorkingLine,
   ],
   host: { '(document:keydown)': 'searchOnShortcut($event)' },
   templateUrl: './chat-view.html',
@@ -104,8 +89,6 @@ export class ChatView {
   readonly alone = input(false);
   /** Runs a stopped agent again with a message; without it, the chat only reads. */
   readonly resume = input<(message: string) => Promise<void>>();
-  /** A message is starting the agent again: the next one waits for it. */
-  protected readonly resuming = signal(false);
   readonly provider = input('');
   readonly worktreePath = input('');
   /** Shows only what the user and the agent say, without the tools and the reasoning. */
@@ -139,7 +122,6 @@ export class ChatView {
     () => this.running() && this.subagents().some((entry) => entry.running),
   );
   private readonly toasts = inject(ToastStore);
-  private readonly promptSuggestions = inject(PromptSuggestionsStore);
   private readonly compactions = inject(CompactionStore);
   private readonly backgroundShells = inject(BackgroundShellsStore);
   /** The commands the agent left running in the background. */
@@ -236,83 +218,51 @@ export class ChatView {
   protected readonly truncated = this.transcript.truncated;
   protected readonly loaded = this.transcript.loaded;
   protected readonly failure = this.transcript.failure;
-  private readonly status = computed(() => this.statuses.statusOf(this.terminalId()));
-  protected readonly working = computed(
-    () => this.running() && this.status() === TaskStatus.TaskStatusRunning,
-  );
-  /** Whether the agent works and can take a message before its turn ends. */
-  protected readonly hurriable = computed(
-    () => this.working() && this.provider() === SEND_NOW_PROVIDER,
-  );
-  /** The next message the agent suggests in its terminal, once its turn ended. */
-  protected readonly promptSuggestion = computed(() =>
-    this.running() &&
-    this.provider() === SUGGESTION_PROVIDER &&
-    this.messages().length > 0 &&
-    this.pending().length === 0 &&
-    !this.working() &&
-    !this.expectingWork() &&
-    !this.waitingInTerminal()
-      ? this.promptSuggestions.ofTerminal(this.terminalId())
-      : '',
-  );
-  protected readonly waiting = computed(
-    () => this.running() && this.status() === TaskStatus.TaskStatusWaitingForInput,
-  );
-  /** The messages that wait in the queue of the agent, not sent to it yet. */
-  private readonly queued = computed(() =>
-    this.messages().filter((message) => message.role === ROLE_QUEUED),
-  );
-  /** Whether the queued messages can come back to the field, to be edited. */
-  protected readonly queueEditable = computed(
-    () => this.running() && this.provider() === SEND_NOW_PROVIDER && this.queued().length > 0,
-  );
-  /**
-   * Whether the agent waits on something only its terminal shows, such as a
-   * permission: a tool it started and did not finish. A turn that ends on a
-   * question in words is answered from the chat.
-   */
-  protected readonly waitingInTerminal = computed(() => {
-    if (this.running() && this.asksForTrust()) {
-      return true;
-    }
-    if (!this.waiting()) {
-      return false;
-    }
-    const last = this.messages().at(-1);
-    const part = last?.role === 'assistant' ? last.parts?.at(-1) : undefined;
-    return !!part?.tool && !part.tool.done;
+  /** Where the agent stands, and what it takes from the chat. */
+  private readonly state = new ChatAgentState({
+    terminalId: this.terminalId,
+    running: this.running,
+    provider: this.provider,
+    transcript: this.transcript,
+    expectingWork: this.expectedWork.expected,
+    compacting: this.compacting,
+    pickerShown: () => !!this.pickers.shown(),
+    requestCount: () => this.requests.list().length,
   });
-  private readonly asksForTrust = this.transcript.asksForTrust;
-  /** Whether the agent rests at its prompt, where a shell command runs at once. */
-  private readonly takesShellCommand = computed(
-    () =>
-      this.running() &&
-      this.provider() === SHELL_MODE_PROVIDER &&
-      !this.working() &&
-      !this.expectingWork() &&
-      !this.compacting() &&
-      !this.waitingInTerminal() &&
-      !this.terminalMenu() &&
-      !this.pickers.shown() &&
-      this.requests.list().length === 0 &&
-      this.pending().length === 0 &&
-      !this.runningCommand(),
-  );
-  /** The menu the agent waits on in its terminal, such as a plan to approve, that the chat answers. */
-  private readonly terminalMenu = this.transcript.terminalMenu;
-  /** The menu, shown while the agent runs. */
-  protected readonly terminalMenuShown = computed(() =>
-    this.running() ? (this.terminalMenu() ?? undefined) : undefined,
-  );
+  protected readonly working = this.state.working;
+  protected readonly waiting = this.state.waiting;
+  protected readonly hurriable = this.state.hurriable;
+  protected readonly queueEditable = this.state.queueEditable;
+  protected readonly waitingInTerminal = this.state.waitingInTerminal;
+  protected readonly terminalMenuShown = this.state.terminalMenuShown;
+  protected readonly promptSuggestion = this.state.promptSuggestion;
+  /** The messages the user sends to the agent. */
+  protected readonly sending = new ChatSending({
+    taskId: this.taskId,
+    terminalId: this.terminalId,
+    running: this.running,
+    resume: this.resume,
+    transcript: this.transcript,
+    expectedWork: this.expectedWork,
+    compactions: this.compactions,
+    queued: this.state.queued,
+    queueEditable: this.queueEditable,
+    openPicker: (text) => this.provider() === PICKER_PROVIDER && this.pickers.open(text),
+    restore: (text) => this.composer().restore(text),
+    sent: () => {
+      this.following = true;
+      this.scrollToEndIfFollowing();
+    },
+    failed: (error) => this.toasts.showFailure(error),
+  });
   private wasRunning = false;
   private following = true;
 
   constructor() {
     const preferences = inject(ChatPreferenceStore);
     const commandRunner = inject(ShellCommandRunner);
-    commandRunner.use((message) => void this.send(message));
-    effect(() => commandRunner.available.set(this.takesShellCommand()));
+    commandRunner.use((message) => void this.sending.send(message));
+    effect(() => commandRunner.available.set(this.state.takesShellCommand()));
     const usage = inject(UsageStore);
     effect(() => {
       const switched = this.switchedModel();
@@ -370,7 +320,7 @@ export class ChatView {
       const stopped = this.wasRunning && !running;
       this.wasRunning = running;
       if (stopped) {
-        untracked(() => void this.takeBackPending());
+        untracked(() => void this.sending.takeBackPending());
       }
     });
     inject(DestroyRef).onDestroy(() => {
@@ -416,116 +366,9 @@ export class ChatView {
     this.following = list.scrollHeight - list.scrollTop - list.clientHeight < FOLLOW_MARGIN_PIXELS;
   }
 
-  /**
-   * Shows the message at once, then types it into the agent's terminal; the
-   * transcript replaces it once the agent wrote it there.
-   */
-  protected async send(text: string, now = false): Promise<void> {
-    if (this.running() && this.provider() === PICKER_PROVIDER && this.pickers.open(text)) {
-      return;
-    }
-    this.following = true;
-    const terminalId = this.terminalId();
-    const entry = this.transcript.pendingFor(text);
-    // A compaction shows as such until it ends, rather than as a sent command.
-    const compacting = isCompactCommand(text);
-    if (compacting) {
-      this.compactions.start(terminalId);
-    } else {
-      this.transcript.addPending(entry);
-    }
-    if (!entry.command) {
-      this.expectedWork.start();
-    }
-    this.scrollToEndIfFollowing();
-    try {
-      await this.deliver(terminalId, text, now);
-      this.transcript.schedule(0);
-    } catch (error) {
-      if (terminalId === this.terminalId()) {
-        this.transcript.removePending(entry);
-        this.expectedWork.stop();
-        if (compacting) {
-          this.compactions.finish(terminalId);
-        }
-        this.composer().restore(text);
-      }
-      this.toasts.showFailure(error);
-    }
-  }
-
-  /** Has the agent take the waiting messages now, and the given one if any. */
-  protected async sendNow(text: string): Promise<void> {
-    if (text) {
-      await this.send(text, true);
-      return;
-    }
-    try {
-      await ConversationsService.SendNow(this.taskId(), this.terminalId(), '');
-      this.transcript.schedule(0);
-    } catch (error) {
-      this.toasts.showFailure(error);
-    }
-  }
-
-  /**
-   * Takes the queued messages back from the agent to the field, where they
-   * are edited and sent again, as the up arrow does in Claude Code.
-   */
-  protected async takeBackQueued(): Promise<void> {
-    const queued = this.queued();
-    if (!this.queueEditable()) {
-      return;
-    }
-    const text = queued.map(queuedText).join('\n');
-    try {
-      await ConversationsService.TakeBackQueued(this.taskId(), this.terminalId(), text);
-    } catch (error) {
-      this.toasts.showFailure(error);
-      return;
-    }
-    const taken = new Set(queued);
-    this.messages.update((messages) => messages.filter((message) => !taken.has(message)));
-    this.composer().restore(text);
-    this.transcript.schedule(0);
-  }
-
-  /** Types the message into the agent, or starts a stopped agent again with it. */
-  private async deliver(terminalId: string, text: string, now: boolean): Promise<void> {
-    const resume = this.resume();
-    if (this.running() || !resume) {
-      const taskId = this.taskId();
-      await (now
-        ? ConversationsService.SendNow(taskId, terminalId, text)
-        : ConversationsService.Send(taskId, terminalId, text));
-      return;
-    }
-    this.resuming.set(true);
-    try {
-      await resume(text);
-    } finally {
-      this.resuming.set(false);
-    }
-  }
-
-  /** Returns to the field the messages an agent stopped without reading. */
-  private async takeBackPending(): Promise<void> {
-    const terminalId = this.terminalId();
-    // The agent may have written them to its transcript just before.
-    await this.transcript.poll();
-    if (terminalId !== this.terminalId() || this.running()) {
-      return;
-    }
-    const unread = this.pending().filter((entry) => !entry.command);
-    this.pending.set([]);
-    if (unread.length > 0) {
-      this.composer().restore(unread.map((entry) => entry.text).join('\n'));
-    }
-  }
-
   /** Chooses an option of the menu the agent shows in its terminal. */
   protected async answerTerminalMenu(option: number): Promise<void> {
-    this.terminalMenu.set(null);
+    this.transcript.terminalMenu.set(null);
     try {
       await ConversationsService.AnswerTerminalMenu(this.taskId(), this.terminalId(), option);
     } catch (error) {
