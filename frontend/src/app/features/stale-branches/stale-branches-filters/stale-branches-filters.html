@@ -1,0 +1,29 @@
+<label class="search">
+  <app-icon name="search" [size]="14" />
+  <input
+    type="search"
+    class="text-input"
+    autocomplete="off"
+    spellcheck="false"
+    [placeholder]="'Filter by name, message or author' | t"
+    [value]="filter().query"
+    (input)="change({ query: $any($event.target).value })"
+  />
+</label>
+<app-segmented-control
+  [options]="statusOptions"
+  [value]="filter().status"
+  (valueChange)="change({ status: $event })"
+/>
+<app-segmented-control
+  [options]="locationOptions"
+  [value]="filter().location"
+  (valueChange)="change({ location: $event })"
+/>
+@if (projectOptions().length > 2) {
+  <app-select-menu
+    [options]="projectOptions()"
+    [value]="filter().projectId"
+    (valueChange)="change({ projectId: $event })"
+  />
+}

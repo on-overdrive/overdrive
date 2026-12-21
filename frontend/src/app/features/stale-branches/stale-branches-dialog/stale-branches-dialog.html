@@ -7,74 +7,10 @@
             | t: { count: store.count(), days: store.days() }
         }}
       </p>
-      <div class="toolbar">
-        <label class="search">
-          <app-icon name="search" [size]="14" />
-          <input
-            type="search"
-            class="text-input"
-            autocomplete="off"
-            spellcheck="false"
-            [placeholder]="'Filter by name, message or author' | t"
-            [value]="filter().query"
-            (input)="setFilter({ query: $any($event.target).value })"
-          />
-        </label>
-        <app-segmented-control
-          [options]="statusOptions"
-          [value]="filter().status"
-          (valueChange)="setFilter({ status: $event })"
-        />
-        <app-segmented-control
-          [options]="locationOptions"
-          [value]="filter().location"
-          (valueChange)="setFilter({ location: $event })"
-        />
-        @if (projectOptions().length > 2) {
-          <app-select-menu
-            [options]="projectOptions()"
-            [value]="filter().projectId"
-            (valueChange)="setFilter({ projectId: $event })"
-          />
-        }
-      </div>
+      <app-stale-branches-filters [(filter)]="filter" [projectOptions]="projectOptions()" />
       <div class="list">
         @for (project of shown(); track project.projectId) {
-          <section>
-            <label class="project">
-              <input
-                type="checkbox"
-                [checked]="allSelected(project.projectId, project.branches)"
-                [indeterminate]="someSelected(project.projectId, project.branches)"
-                [disabled]="store.deleting()"
-                (change)="
-                  selectAll(project.projectId, project.branches, $any($event.target).checked)
-                "
-              />
-              @if (projects.find(project.projectId); as found) {
-                <app-project-avatar
-                  [name]="found.name"
-                  [color]="found.avatarColor"
-                  [letter]="found.avatarLetter"
-                  [size]="18"
-                />
-                <span>{{ found.name }}</span>
-              }
-              <span class="count">{{ project.branches.length }}</span>
-            </label>
-            <ul>
-              @for (branch of project.branches; track label(branch)) {
-                <li
-                  appStaleBranchRow
-                  [branch]="branch"
-                  [selected]="isSelected(project.projectId, branch)"
-                  [disabled]="store.deleting()"
-                  (toggled)="toggle(project.projectId, branch, $event)"
-                  (kept)="store.keep(project.projectId, branch)"
-                ></li>
-              }
-            </ul>
-          </section>
+          <app-stale-branches-project [project]="project" [selection]="selection" />
         } @empty {
           <div class="empty">
             <span>{{ 'No branch matches these filters.' | t }}</span>
@@ -104,9 +40,9 @@
           {{ 'Remind me later' | t }}
         </button>
         <span class="spacer"></span>
-        @if (hiddenSelected() > 0) {
+        @if (selection.hiddenCount() > 0) {
           <span class="muted">{{
-            '{count} selected out of view' | t: { count: hiddenSelected() }
+            '{count} selected out of view' | t: { count: selection.hiddenCount() }
           }}</span>
         }
         <button
