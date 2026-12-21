@@ -1,5 +1,4 @@
-/* The rows of the full sidebar, on a card beside the column. */
-.flyout {
+:host {
   position: fixed;
   z-index: 105;
   display: flex;
@@ -19,11 +18,11 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .flyout {
+  :host {
     animation: none;
   }
 }
-.flyout-header {
+header {
   display: flex;
   flex: none;
   align-items: center;
@@ -41,7 +40,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.flyout ul {
+ul {
   margin: 0;
   padding: var(--space-2) var(--space-3) var(--space-3);
   overflow-y: auto;

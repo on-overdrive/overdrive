@@ -13,10 +13,10 @@
       }
       @for (entry of row.members; track entry.project.id) {
         <section
-          (mouseenter)="peek(entry.project.id, $event)"
-          (mouseleave)="schedulePeekClose()"
-          (focusin)="peek(entry.project.id, $event)"
-          (focusout)="schedulePeekClose()"
+          (mouseenter)="peek.open(entry.project.id, $event)"
+          (mouseleave)="peek.scheduleClose()"
+          (focusin)="peek.open(entry.project.id, $event)"
+          (focusout)="peek.scheduleClose()"
         >
           <button
             type="button"
@@ -66,57 +66,19 @@
     </div>
   }
 </nav>
-@if (peeked(); as peeked) {
-  <div
-    class="flyout"
-    role="dialog"
-    [attr.aria-label]="peeked.entry.project.name"
+@if (peek.peeked(); as peeked) {
+  <app-compact-project-card
+    [entry]="peeked.entry"
     [style.top.px]="peeked.top"
     [style.left.px]="peeked.left"
     [style.max-height.px]="peeked.maximumHeight"
-    (mouseenter)="cancelPeekClose()"
-    (mouseleave)="schedulePeekClose()"
-    (focusin)="cancelPeekClose()"
-    (focusout)="schedulePeekClose()"
-  >
-    <header class="flyout-header">
-      <app-project-avatar
-        [name]="peeked.entry.project.name"
-        [color]="peeked.entry.project.avatarColor"
-        [letter]="peeked.entry.project.avatarLetter"
-        [size]="18"
-      />
-      <span class="name">{{ peeked.entry.project.name }}</span>
-      <app-icon-button
-        icon="plus"
-        label="New task"
-        [size]="14"
-        (pressed)="newTask(peeked.entry.project)"
-      />
-    </header>
-    <ul>
-      @if (peeked.entry.main; as main) {
-        <li>
-          <app-main-workspace-item
-            [task]="main"
-            [project]="peeked.entry.project"
-            [selected]="main.id === selection.taskId()"
-            (chosen)="chooseMain(main)"
-            (contextmenu)="openMenu($event, peeked.entry.project, main)"
-          />
-        </li>
-      }
-      @for (task of peeked.entry.worktrees; track task.id) {
-        <li class="worktree" [appWorktreeReorder]="task">
-          <app-task-list-item
-            [task]="task"
-            [selected]="task.id === selection.taskId()"
-            (chosen)="choose(task.id)"
-            (renamed)="rename(task.id, $event)"
-            (contextmenu)="openMenu($event, peeked.entry.project, task)"
-          />
-        </li>
-      }
-    </ul>
-  </div>
+    (mouseenter)="peek.cancelClose()"
+    (mouseleave)="peek.scheduleClose()"
+    (focusin)="peek.cancelClose()"
+    (focusout)="peek.scheduleClose()"
+    (chosen)="choose($event)"
+    (mainChosen)="chooseMain($event)"
+    (newTask)="newTask($event)"
+    (menuRequested)="openCardMenu($event)"
+  />
 }
