@@ -5,6 +5,7 @@ import "time"
 // Task is what the babysitter needs of a task.
 type Task struct {
 	ID           string
+	ProjectID    string
 	Title        string
 	WorktreePath string
 	Branch       string
@@ -59,7 +60,7 @@ type Feedback struct {
 
 // Forge reads the pull request of a branch on GitHub, GitLab or Gitea.
 type Forge interface {
-	Activity(worktreePath string, branch string) (Activity, error)
+	Activity(projectID string, worktreePath string, branch string) (Activity, error)
 }
 
 // Agents reaches the agent of a task.

@@ -57,6 +57,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - An SSH connection can use a key with a passphrase, typed each time it is used
   or saved, in the Keychain on macOS and in a file only you can read elsewhere.
   Saving it is dangerous, as the settings warn. Agents never receive it.
+- Several accounts on GitHub, GitLab and Gitea, on the same server or on
+  different ones, in Settings → Source control. Each project uses the account that
+  owns its repository, else the one that may push to it, or the one chosen for
+  it in the settings. The pull request board reads every account and shows a
+  pull request once.
+- A commit name, email and SSH key for each account. Choosing an account for a
+  project writes them in the git configuration of its repository, so that you
+  and the agents commit and push as that account, and choosing Automatic again
+  puts back the former values. Overdrive asks before replacing values the
+  repository sets itself, and warns when a project on Automatic commits with
+  another email than its account.
+
+### Changed
+
+- The login of the GitHub or GitLab command line tool is used next to the saved
+  accounts, rather than only when no token is saved.
 
 ### Fixed
 
@@ -104,6 +120,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   back to that of the share used until the option is switched off and on.
 - The changes of an update leave out those the development version you run
   already listed.
+
+- The token of a GitHub Enterprise server is no longer sent to github.com, and
+  the pull request board reads both.
 
 ## [0.29.0] - 2026-12-19
 

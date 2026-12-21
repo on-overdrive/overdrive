@@ -44,11 +44,11 @@ func TestReadsWhatAPullRequestAsksOnGitHub(t *testing.T) {
 	}))
 	t.Cleanup(server.Close)
 	service := newTestService(newMemoryStore(), newMemoryStore(), projects{}, eventbus.New())
-	if err := service.Save(ConnectionRequest{Service: ProviderGitHub, SiteURL: server.URL, Token: "secret"}); err != nil {
+	if _, err := service.SaveAccount(AccountRequest{Provider: ProviderGitHub, SiteURL: server.URL, Token: "secret"}); err != nil {
 		t.Fatal(err)
 	}
 
-	activity, err := ReadActivity(service, newWorkspace(t, server.URL), "feature")
+	activity, err := ReadActivity(service, "", newWorkspace(t, server.URL), "feature")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -96,11 +96,11 @@ func TestReadsWhatAPullRequestAsksOnGitea(t *testing.T) {
 	}))
 	t.Cleanup(server.Close)
 	service := newTestService(newMemoryStore(), newMemoryStore(), projects{}, eventbus.New())
-	if err := service.Save(ConnectionRequest{Service: ProviderGitea, SiteURL: server.URL, Token: "secret"}); err != nil {
+	if _, err := service.SaveAccount(AccountRequest{Provider: ProviderGitea, SiteURL: server.URL, Token: "secret"}); err != nil {
 		t.Fatal(err)
 	}
 
-	activity, err := ReadActivity(service, newWorkspace(t, server.URL), "feature")
+	activity, err := ReadActivity(service, "", newWorkspace(t, server.URL), "feature")
 	if err != nil {
 		t.Fatal(err)
 	}

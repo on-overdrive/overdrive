@@ -2,10 +2,12 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import type { IssueTracker } from './issue-trackers-store';
 import { JiraStore } from './jira-store';
 import { LinearStore } from './linear-store';
-import { ReviewsStore, type ReviewService } from './reviews-store';
+import { ReviewsStore, type GitServer, type ReviewService } from './reviews-store';
 
 /** A service the settings connect with a token, or with the login of its command line. */
 export type ConnectedService = ReviewService | IssueTracker;
+
+const GIT_SERVERS: readonly GitServer[] = ['github', 'gitlab', 'gitea'];
 
 type Verdict = 'connected' | 'failed';
 
@@ -26,11 +28,13 @@ export class ConnectionsStore {
 
   /** The services with a saved token. */
   private readonly withToken = computed<ConnectedService[]>(() => {
-    const { github, gitlab, gitea, jenkins, sonar } = this.reviews.configuration();
+    const { accounts, jenkins, sonar } = this.reviews.configuration();
+    const hasAccount = (server: GitServer) =>
+      (accounts ?? []).some((account) => account.provider === server && account.hasToken);
     const saved: Record<ConnectedService, boolean> = {
-      github: github.hasToken,
-      gitlab: gitlab.hasToken,
-      gitea: gitea.siteUrl !== '' && gitea.hasToken,
+      github: hasAccount('github'),
+      gitlab: hasAccount('gitlab'),
+      gitea: hasAccount('gitea'),
       jenkins: jenkins.siteUrl !== '' && jenkins.hasToken,
       sonar: sonar.hasToken,
       jira: this.jira.connected(),
@@ -42,12 +46,12 @@ export class ConnectionsStore {
   /** The services worth a test: those with a token, or a command line to borrow a login from. */
   readonly testable = computed<ConnectedService[]>(
     () => {
-      const { github, gitlab } = this.reviews.configuration();
+      const { github, gitlab } = this.reviews.configuration().commandLineTools;
       return [
         ...new Set<ConnectedService>([
           ...this.withToken(),
-          ...(github.cliInstalled ? (['github'] as const) : []),
-          ...(gitlab.cliInstalled ? (['gitlab'] as const) : []),
+          ...(github ? (['github'] as const) : []),
+          ...(gitlab ? (['gitlab'] as const) : []),
         ]),
       ];
     },
@@ -72,20 +76,35 @@ export class ConnectionsStore {
   }
 
   /** Tests a service and returns the name of the account it is connected with. */
-  async test(service: ConnectedService): Promise<string> {
+  test(service: ConnectedService): Promise<string> {
+    return this.conclude(service, () => this.accountOf(service));
+  }
+
+  /**
+   * Tests one account of a server and returns its login. The server stays
+   * connected while another of its accounts may work.
+   */
+  async testAccount(server: GitServer, accountId: string): Promise<string> {
+    const others = this.reviews.accountsOf(server).some((account) => account.id !== accountId);
+    return others
+      ? this.reviews.testAccount(accountId)
+      : this.conclude(server, () => this.reviews.testAccount(accountId));
+  }
+
+  private async conclude(service: ConnectedService, read: () => Promise<string>): Promise<string> {
     const test = (this.tests.get(service) ?? 0) + 1;
     this.tests.set(service, test);
-    const conclude = (verdict: Verdict): void => {
+    const settle = (verdict: Verdict): void => {
       if (this.tests.get(service) === test) {
         this.verdicts.update((verdicts) => ({ ...verdicts, [service]: verdict }));
       }
     };
     try {
-      const account = await this.accountOf(service);
-      conclude('connected');
+      const account = await read();
+      settle('connected');
       return account;
     } catch (error) {
-      conclude('failed');
+      settle('failed');
       throw error;
     }
   }
@@ -98,6 +117,7 @@ export class ConnectionsStore {
       const { displayName, organization } = await this.linear.testConnection();
       return organization ? `${displayName} (${organization})` : displayName;
     }
-    return this.reviews.testConnection(service);
+    const server = GIT_SERVERS.find((candidate) => candidate === service);
+    return server ? this.reviews.testServer(server) : this.reviews.testConnection(service);
   }
 }

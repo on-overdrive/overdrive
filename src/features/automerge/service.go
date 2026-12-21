@@ -216,7 +216,7 @@ func (service *Service) check(taskID string) {
 // examine reads the pull request and merges it when nothing holds it back.
 // It reports whether it merged.
 func (service *Service) examine(current *Status, task Task) bool {
-	pull, err := service.forge.PullRequest(task.WorktreePath, task.Branch)
+	pull, err := service.forge.PullRequest(task.ProjectID, task.WorktreePath, task.Branch)
 	if err != nil {
 		current.State, current.Problem = StateFailed, err.Error()
 		return false
@@ -238,6 +238,7 @@ func (service *Service) examine(current *Status, task Task) bool {
 		return false
 	}
 	err = service.forge.Merge(MergeRequest{
+		ProjectID:    task.ProjectID,
 		WorktreePath: task.WorktreePath,
 		Branch:       task.Branch,
 		Number:       pull.Number,

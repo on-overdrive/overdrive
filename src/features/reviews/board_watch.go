@@ -2,7 +2,6 @@ package reviews
 
 import (
 	"context"
-	"maps"
 	"slices"
 	"strconv"
 	"sync"
@@ -46,11 +45,9 @@ type boardWatcher struct {
 	// baseline is the latest reading without problems: a reading missing
 	// pull requests because a search failed must not announce them again.
 	baseline *PullRequestBoard
-	// accounts and pulls spare requests from one reading to the next: the
-	// login of each forge, keyed by provider and host, and the review state
-	// of each Gitea pull request.
-	accounts map[string]string
-	pulls    boardCache
+	// pulls spares requests from one reading to the next: the review state of
+	// each pull request of each Gitea account, by the ID of the account.
+	pulls map[string]boardCache
 	// generation changes when the connection changes, so that a reading
 	// under way does not bring back the cache of the previous connection.
 	generation int
@@ -74,23 +71,23 @@ func (watcher *boardWatcher) forget() {
 	watcher.mutex.Lock()
 	defer watcher.mutex.Unlock()
 	watcher.latest, watcher.baseline = nil, nil
-	watcher.accounts, watcher.pulls = nil, nil
+	watcher.pulls = nil
 	watcher.generation++
 }
 
-func (watcher *boardWatcher) cached() (map[string]string, boardCache, int) {
+func (watcher *boardWatcher) cached() (map[string]boardCache, int) {
 	watcher.mutex.Lock()
 	defer watcher.mutex.Unlock()
-	return maps.Clone(watcher.accounts), watcher.pulls, watcher.generation
+	return watcher.pulls, watcher.generation
 }
 
 // keep stores the cache of a reading, unless the connection changed since
 // the reading started.
-func (watcher *boardWatcher) keep(generation int, accounts map[string]string, pulls boardCache) {
+func (watcher *boardWatcher) keep(generation int, pulls map[string]boardCache) {
 	watcher.mutex.Lock()
 	defer watcher.mutex.Unlock()
 	if watcher.generation == generation {
-		watcher.accounts, watcher.pulls = accounts, pulls
+		watcher.pulls = pulls
 	}
 }
 
@@ -205,17 +202,8 @@ func sameAccounts(left []BoardAccount, right []BoardAccount) bool {
 	return slices.Equal(left, right)
 }
 
-// boardConnected tells that a forge can be read: Gitea, or GitHub or GitLab
-// with a token.
+// boardConnected tells that an account can be read.
 func (service *Service) boardConnected() bool {
-	return service.giteaConnected() || len(service.gitHubBoardHosts()) > 0 || service.gitLabConnected()
-}
-
-// gitLabConnected tells that GitLab has a token, saved or lent by its CLI.
-func (service *Service) gitLabConnected() bool {
-	return service.store.gitLabToken() != ""
-}
-
-func (service *Service) giteaConnected() bool {
-	return service.store.setting(giteaSiteKey) != "" && service.store.secret(giteaTokenName) != ""
+	accounts, err := service.store.connections("")
+	return err == nil && slices.ContainsFunc(accounts, func(account connection) bool { return account.token != "" })
 }

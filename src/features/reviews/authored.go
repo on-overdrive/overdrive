@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"strings"
 	"time"
 
 	"github.com/overdrive-app/overdrive/src/shared/failures"
@@ -16,6 +17,8 @@ const (
 	// authoredMaximumPages bounds a reading; GitHub gives no more than a
 	// thousand results to a search anyway.
 	authoredMaximumPages = 10
+	// authoredFirstAccountKeyPrefix keeps the first account read on a forge.
+	authoredFirstAccountKeyPrefix = "reviews.authored.firstAccount."
 )
 
 // gitHubAuthoredQuery reads only when pull requests were opened and merged.
@@ -45,7 +48,8 @@ type AuthoredPullRequest struct {
 
 // AuthoredReading is what one forge told of the pull requests of the account.
 type AuthoredReading struct {
-	// Forge names the forge, such as github:github.com.
+	// Forge names the forge, such as github:github.com, followed by the login
+	// when another account was read there first.
 	Forge        string
 	PullRequests []AuthoredPullRequest
 	// Err is set when the forge could not be read whole.
@@ -62,36 +66,43 @@ type authoredPage struct {
 	Nodes []*AuthoredPullRequest `json:"nodes"`
 }
 
-// ReadAuthored reads the pull requests the account wrote on each connected
-// forge, in any state, updated since a moment that depends on the forge.
+// ReadAuthored reads the pull requests each account wrote on its forge, in any
+// state, updated since a moment that depends on the forge and the account.
 func ReadAuthored(service *Service, since func(forge string) time.Time) []AuthoredReading {
+	accounts, err := service.store.connections("")
+	if err != nil {
+		return []AuthoredReading{{Err: err}}
+	}
 	readings := []AuthoredReading{}
-	read := func(forge string, pulls func(since time.Time) ([]AuthoredPullRequest, error)) {
-		found, err := pulls(since(forge))
-		readings = append(readings, AuthoredReading{Forge: forge, PullRequests: found, Err: err})
-	}
-	if service.giteaConnected() {
-		if forge, err := service.gitea(); err == nil {
-			read(ProviderGitea+":"+forge.host(), forge.authored)
-		} else {
-			readings = append(readings, AuthoredReading{Forge: ProviderGitea, Err: err})
+	for _, account := range service.signIn(accounts) {
+		reading := AuthoredReading{Forge: account.Provider + ":" + account.host(), Err: account.err}
+		if account.err == nil {
+			reading.Forge, reading.Err = service.authoredName(reading.Forge, account.login)
 		}
-	}
-	for _, host := range service.gitHubBoardHosts() {
-		if hub, err := service.gitHub(host); err == nil {
-			read(ProviderGitHub+":"+host, hub.authored)
-		} else {
-			readings = append(readings, AuthoredReading{Forge: ProviderGitHub + ":" + host, Err: err})
+		if reading.Err == nil {
+			var client forgeClient
+			if client, reading.Err = service.clientOf(account.connection); reading.Err == nil {
+				reading.PullRequests, reading.Err = client.authored(since(reading.Forge))
+			}
 		}
-	}
-	if service.gitLabConnected() {
-		if lab, err := service.gitLab(); err == nil {
-			read(ProviderGitLab+":"+hostNameOf(lab.siteURL), lab.authored)
-		} else {
-			readings = append(readings, AuthoredReading{Forge: ProviderGitLab, Err: err})
-		}
+		readings = append(readings, reading)
 	}
 	return readings
+}
+
+// authoredName names an account for what is counted from it. The first
+// account read on a forge keeps the name of the forge alone, under which its
+// pull requests were counted when a forge had only one; the others add their
+// login, so that each account is counted once and apart.
+func (service *Service) authoredName(forge string, login string) (string, error) {
+	first := service.store.setting(authoredFirstAccountKeyPrefix + forge)
+	if first == "" {
+		return forge, service.store.settings.Set(authoredFirstAccountKeyPrefix+forge, login)
+	}
+	if strings.EqualFold(first, login) {
+		return forge, nil
+	}
+	return forge + ":" + strings.ToLower(login), nil
 }
 
 func (hub gitHub) authored(since time.Time) ([]AuthoredPullRequest, error) {

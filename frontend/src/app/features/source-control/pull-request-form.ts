@@ -103,6 +103,7 @@ export class PullRequestForm {
         await SourceControlService.Push(task.worktreePath);
       }
       const pullRequest = await this.reviews.openPullRequest(task, {
+        projectId: task.projectId,
         worktreePath: task.worktreePath,
         branch: task.branch,
         baseBranch: this.baseBranch().trim(),

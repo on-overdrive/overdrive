@@ -1,6 +1,7 @@
 package reviews
 
 import (
+	"cmp"
 	"context"
 	"net/http"
 	"net/url"
@@ -47,6 +48,16 @@ func (lab gitLab) call(method string, path string, body any, target any) error {
 
 func (lab gitLab) graphQL(query string, variables map[string]any, target any) ([]error, error) {
 	return callGraphQL(lab.client, lab.request(http.MethodPost, "/graphql", nil), query, variables, target)
+}
+
+func (lab gitLab) profile() (accountProfile, error) {
+	var user struct {
+		Name        string `json:"name"`
+		Email       string `json:"email"`
+		CommitEmail string `json:"commit_email"`
+	}
+	err := lab.call(http.MethodGet, "/user", nil, &user)
+	return accountProfile{name: user.Name, email: cmp.Or(user.CommitEmail, user.Email)}, err
 }
 
 func (lab gitLab) account() (string, error) {

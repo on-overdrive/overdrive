@@ -2191,4 +2191,31 @@ export const FRENCH: Record<string, string> = {
   'Creation date': 'Date de création',
   'New folder': 'Nouveau dossier',
   'No conversation matches': 'Aucune conversation ne correspond',
+  'Account of {project}': 'Compte de {project}',
+  'Account used for this project': 'Compte utilisé pour ce projet',
+  'Automatic ({account})': 'Automatique ({account})',
+  'Account that cannot be read': 'Compte illisible',
+  'Automatic uses the account owning the repository, else the one that may push to it, and leaves your git configuration alone. A chosen account also writes its commit identity and SSH key in the repository.':
+    'Automatique utilise le compte propriétaire du dépôt, sinon celui qui peut y pousser, et ne touche pas à votre configuration git. Un compte choisi écrit aussi son identité de commit et sa clé SSH dans le dépôt.',
+  Automatic: 'Automatique',
+  '{service} accounts': 'Comptes {service}',
+  'Add as many as you need, such as a work and a personal one. Each project uses the account that matches its repository.':
+    'Ajoutez-en autant que nécessaire, par exemple un professionnel et un personnel. Chaque projet utilise le compte qui correspond à son dépôt.',
+  'These settings apply to every server and account.':
+    'Ces réglages s’appliquent à tous les serveurs et à tous les comptes.',
+  'Commit identity': 'Identité de commit',
+  'Written in the git configuration of the projects that choose this account, for you and the agents.':
+    'Écrite dans la configuration git des projets qui choisissent ce compte, pour vous et pour les agents.',
+  'Fill from {service}': 'Remplir depuis {service}',
+  'SSH key': 'Clé SSH',
+  'Optional, your SSH configuration is used': 'Facultative, votre configuration SSH est utilisée',
+  'With two accounts on the same server, give each its key: SSH would otherwise push with the first key the server accepts.':
+    'Avec deux comptes sur le même serveur, donnez une clé à chacun : sinon SSH pousse avec la première clé que le serveur accepte.',
+  'Replace the git settings of this project?': 'Remplacer les réglages git de ce projet ?',
+  'The repository sets its own values. Overdrive puts them back when you choose Automatic again.':
+    'Le dépôt définit ses propres valeurs. Overdrive les remet quand vous revenez à Automatique.',
+  Replace: 'Remplacer',
+  'Commits use {email}, not the email of {account}. Choose the account to use it.':
+    'Les commits utilisent {email}, pas l’e-mail de {account}. Choisissez ce compte pour l’utiliser.',
+  'no email': 'aucun e-mail',
 };

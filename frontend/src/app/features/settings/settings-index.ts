@@ -211,6 +211,10 @@ export const SETTINGS_INDEX: Partial<Record<SettingsSection, IndexedSetting[]>> 
   ],
   gitServer: [
     {
+      label: 'Account of each project',
+      hint: 'Automatic uses the account owning the repository, else the one that may push to it, and leaves your git configuration alone. A chosen account also writes its commit identity and SSH key in the repository.',
+    },
+    {
       label: 'Pull request board',
       hint: 'The pull requests you wrote and the ones you review, from the title bar',
     },

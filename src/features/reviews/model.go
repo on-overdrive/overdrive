@@ -71,7 +71,10 @@ type Build struct {
 // has one, and its builds. Problems are what could not be read, such as a
 // refused token, without hiding the rest.
 type Review struct {
-	Repository  Repository   `json:"repository"`
+	Repository Repository `json:"repository"`
+	// Account is the login the forge was read with, empty when its server has
+	// no other account.
+	Account     string       `json:"account"`
 	PullRequest *PullRequest `json:"pullRequest"`
 	Builds      []Build      `json:"builds"`
 	// CanOpenPullRequest tells that the forge is known and connected.
@@ -91,6 +94,7 @@ type ReviewRequest struct {
 
 // PullRequestRequest opens a pull request for the branch of a workspace.
 type PullRequestRequest struct {
+	ProjectID    string `json:"projectId"`
 	WorktreePath string `json:"worktreePath"`
 	Branch       string `json:"branch"`
 	BaseBranch   string `json:"baseBranch"`

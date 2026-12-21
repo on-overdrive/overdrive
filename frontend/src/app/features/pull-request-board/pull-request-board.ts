@@ -50,12 +50,15 @@ export class PullRequestBoard {
   protected readonly forgeFilter = signal(ALL_FORGES);
 
   /** The forges the board was read from, offered as a filter when there are several. */
-  protected readonly forgeOptions = computed(() =>
-    (this.store.board()?.accounts ?? []).map((account) => ({
-      provider: account.provider,
-      name: forgeLook(account.provider)?.name ?? account.host,
-    })),
-  );
+  protected readonly forgeOptions = computed(() => {
+    const accounts = this.store.board()?.accounts ?? [];
+    // Several accounts of a forge make one choice.
+    const hosts = new Map(accounts.map((account) => [account.provider, account.host]));
+    return [...hosts].map(([provider, host]) => ({
+      provider,
+      name: forgeLook(provider)?.name ?? host,
+    }));
+  });
 
   protected readonly forgeChoices = computed<SelectMenuOption<string>[]>(() => [
     { value: ALL_FORGES, label: this.i18n.t('Every forge') },

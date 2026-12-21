@@ -6,6 +6,7 @@ import (
 	"net/http/httptest"
 	"reflect"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/overdrive-app/overdrive/src/shared/eventbus"
@@ -13,16 +14,33 @@ import (
 	"github.com/overdrive-app/overdrive/src/shared/gittest"
 )
 
-type memoryStore struct{ values map[string]string }
+type memoryStore struct {
+	mutex  sync.Mutex
+	values map[string]string
+}
 
 func newMemoryStore() *memoryStore { return &memoryStore{values: map[string]string{}} }
 
 func (store *memoryStore) Get(key string) (string, bool, error) {
+	store.mutex.Lock()
+	defer store.mutex.Unlock()
 	value, found := store.values[key]
 	return value, found, nil
 }
-func (store *memoryStore) Set(key string, value string) error { store.values[key] = value; return nil }
-func (store *memoryStore) Delete(key string) error            { delete(store.values, key); return nil }
+
+func (store *memoryStore) Set(key string, value string) error {
+	store.mutex.Lock()
+	defer store.mutex.Unlock()
+	store.values[key] = value
+	return nil
+}
+
+func (store *memoryStore) Delete(key string) error {
+	store.mutex.Lock()
+	defer store.mutex.Unlock()
+	delete(store.values, key)
+	return nil
+}
 
 // newTestService is the service without the GitHub and GitLab CLIs of the machine
 // running the tests, which would lend its real login.
@@ -121,7 +139,7 @@ func TestReviewsABranchOnGitHubEnterprise(t *testing.T) {
 	}))
 	t.Cleanup(server.Close)
 	service := newTestService(newMemoryStore(), newMemoryStore(), projects{}, eventbus.New())
-	if err := service.Save(ConnectionRequest{Service: ProviderGitHub, SiteURL: server.URL, Token: "secret"}); err != nil {
+	if _, err := service.SaveAccount(AccountRequest{Provider: ProviderGitHub, SiteURL: server.URL, Token: "secret"}); err != nil {
 		t.Fatal(err)
 	}
 	workspace := newWorkspace(t, server.URL)
@@ -175,7 +193,7 @@ func TestReviewsABranchOnGitea(t *testing.T) {
 	}))
 	t.Cleanup(server.Close)
 	service := newTestService(newMemoryStore(), newMemoryStore(), projects{}, eventbus.New())
-	if err := service.Save(ConnectionRequest{Service: ProviderGitea, SiteURL: server.URL, Token: "secret"}); err != nil {
+	if _, err := service.SaveAccount(AccountRequest{Provider: ProviderGitea, SiteURL: server.URL, Token: "secret"}); err != nil {
 		t.Fatal(err)
 	}
 

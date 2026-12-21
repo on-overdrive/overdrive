@@ -1,10 +1,7 @@
 import { Component, computed, inject, model } from '@angular/core';
 import { ConnectionsStore } from '@core/integrations/connections-store';
-import {
-  GIT_SERVER_FIELDS,
-  GitServerSettings,
-  type GitServer,
-} from '@features/settings/git-server-settings';
+import type { GitServer } from '@core/integrations/reviews-store';
+import { GIT_SERVER_FIELDS, GitServerSettings } from '@features/settings/git-server-settings';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { ServicePicker, type ServiceChoice } from './service-picker';
 

@@ -4,6 +4,9 @@
   @if (forgeName(); as forge) {
     <span class="forge">{{ 'on {forge}' | t: { forge } }}</span>
   }
+  @if (review()?.account; as account) {
+    <span class="forge" [title]="'Account used for this project' | t">{{ account }}</span>
+  }
   <span class="spacer"></span>
   <app-icon-button
     icon="refresh"

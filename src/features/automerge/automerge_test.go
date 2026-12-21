@@ -89,7 +89,9 @@ type fakeForge struct {
 	merged []MergeRequest
 }
 
-func (forge *fakeForge) PullRequest(string, string) (PullRequest, error) { return forge.pull, nil }
+func (forge *fakeForge) PullRequest(string, string, string) (PullRequest, error) {
+	return forge.pull, nil
+}
 func (forge *fakeForge) Merge(request MergeRequest) error {
 	forge.merged = append(forge.merged, request)
 	forge.pull.State = PullRequestMerged

@@ -7,24 +7,37 @@ import { LinearStore } from './linear-store';
 import { ReviewsStore } from './reviews-store';
 
 const nothing = () => ({
-  github: { hasToken: false, cliInstalled: false },
-  gitlab: { hasToken: false, cliInstalled: false },
-  gitea: { siteUrl: '', hasToken: false },
+  accounts: [] as { id: string; provider: string; hasToken: boolean }[],
+  commandLineTools: { github: false, gitlab: false },
   jenkins: { siteUrl: '', hasToken: false },
   sonar: { hasToken: false },
 });
 
 describe('ConnectionsStore', () => {
   const testConnection = vi.fn();
+  const testServer = vi.fn();
+  const testAccount = vi.fn();
   const configuration = signal(nothing());
   let store: ConnectionsStore;
 
   beforeEach(() => {
     testConnection.mockReset();
+    testServer.mockReset();
+    testAccount.mockReset();
     configuration.set(nothing());
     TestBed.configureTestingModule({
       providers: [
-        { provide: ReviewsStore, useValue: { configuration, testConnection } },
+        {
+          provide: ReviewsStore,
+          useValue: {
+            configuration,
+            testConnection,
+            testServer,
+            testAccount,
+            accountsOf: (server: string) =>
+              configuration().accounts.filter((account) => account.provider === server),
+          },
+        },
         { provide: JiraStore, useValue: { connected: signal(false) } },
         {
           provide: LinearStore,
@@ -47,9 +60,9 @@ describe('ConnectionsStore', () => {
   });
 
   it('counts the login of a command line only once it works', async () => {
-    configuration.set({ ...nothing(), github: { hasToken: false, cliInstalled: true } });
+    configuration.set({ ...nothing(), commandLineTools: { github: true, gitlab: false } });
     expect(store.connected().has('github')).toBe(false);
-    testConnection.mockResolvedValue('ada');
+    testServer.mockResolvedValue('ada');
     await store.testAll();
     expect(store.connected().has('github')).toBe(true);
   });
@@ -64,6 +77,17 @@ describe('ConnectionsStore', () => {
     failFirst(new Error('old token'));
     await first;
     expect(store.connected().has('sonar')).toBe(true);
+  });
+
+  it('keeps a server connected while another of its accounts may work', async () => {
+    const account = (id: string) => ({ id, provider: 'github', hasToken: true });
+    testAccount.mockRejectedValue(new Error('expired'));
+    configuration.set({ ...nothing(), accounts: [account('work'), account('home')] });
+    await expect(store.testAccount('github', 'work')).rejects.toThrow('expired');
+    expect(store.connected().has('github')).toBe(true);
+    configuration.set({ ...nothing(), accounts: [account('work')] });
+    await expect(store.testAccount('github', 'work')).rejects.toThrow('expired');
+    expect(store.connected().has('github')).toBe(false);
   });
 
   it('names the account, with its organization on Linear', async () => {

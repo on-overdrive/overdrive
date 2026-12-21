@@ -39,6 +39,24 @@ func (hub gitHub) call(method string, path string, body any, target any) error {
 	}, target)
 }
 
+func (hub gitHub) profile() (accountProfile, error) {
+	var user struct {
+		ID    int64  `json:"id"`
+		Login string `json:"login"`
+		Name  string `json:"name"`
+		Email string `json:"email"`
+	}
+	if err := hub.call(http.MethodGet, "/user", nil, &user); err != nil {
+		return accountProfile{}, err
+	}
+	email := user.Email
+	// A private address is not given; GitHub links its no-reply one to the account.
+	if email == "" && hub.apiBase == gitHubAPIBase(gitHubPublicHost) {
+		email = fmt.Sprintf("%d+%s@users.noreply.%s", user.ID, user.Login, gitHubPublicHost)
+	}
+	return accountProfile{name: user.Name, email: email}, nil
+}
+
 func (hub gitHub) account() (string, error) {
 	var user struct {
 		Login string `json:"login"`
