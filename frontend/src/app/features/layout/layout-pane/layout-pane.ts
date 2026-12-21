@@ -8,15 +8,12 @@ import {
   type Task,
 } from '@backend/domain';
 import { Service as SessionsService } from '@backend/features/sessions';
-import { ContextMenuStore } from '@core/dialogs/context-menu-store';
 import { SandboxSettingStore } from '@core/workspace/sandbox-setting-store';
 import { ToastStore } from '@core/notifications/toast-store';
 import { PromptCacheStore } from '@core/workspace/prompt-cache-store';
 import { SelectionStore } from '@core/workspace/selection-store';
 import { TasksStore } from '@core/workspace/tasks-store';
-import { ProjectRunStore } from '@features/project-run/project-run-store';
 import { RunAddressCard } from '@features/project-run/run-address-card/run-address-card';
-import { ScriptRepairStore } from '@features/scripts/script-repair-store';
 import type { ShellToStart } from '@features/terminal/terminal-session';
 import { TerminalView } from '@features/terminal/terminal-view/terminal-view';
 import { ChatPreferenceStore } from '@features/chat/chat-preference-store';
@@ -27,12 +24,12 @@ import { AgentLauncherOverlay } from '../agent-launcher-overlay/agent-launcher-o
 import { LayoutsStore } from '../layouts-store';
 import { PaneHeader } from '../pane-header/pane-header';
 import { PaneDropZone } from '../pane-drop-zone/pane-drop-zone';
-import { LayoutDragStore } from '../layout-drag-store';
-import type { DropEdge } from '../drag-operations';
+import { PaneExitBar } from '../pane-exit-bar/pane-exit-bar';
+import { PaneDrag } from '../pane-drag';
+import { PaneRun } from '../pane-run';
 import { TerminalStatesStore } from '../terminal-states-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { I18nStore } from '@shared/i18n/i18n-store';
-import { Icon } from '@shared/icon/icon';
 
 /** A ring that fades out, drawn over the terminal, around a pane the user asked to see. */
 const REVEAL_FLASH: Keyframe[] = [
@@ -52,8 +49,8 @@ const REVEAL_FLASH_MILLISECONDS = 900;
     ContextUsage,
     AgentLauncherOverlay,
     PaneDropZone,
+    PaneExitBar,
     RunAddressCard,
-    Icon,
   ],
   templateUrl: './layout-pane.html',
   styleUrl: './layout-pane.css',
@@ -78,10 +75,6 @@ export class LayoutPane {
   private readonly selection = inject(SelectionStore);
   private readonly i18n = inject(I18nStore);
   private readonly agents = inject(AgentsStore);
-  protected readonly drags = inject(LayoutDragStore);
-  protected readonly projectRuns = inject(ProjectRunStore);
-  private readonly contextMenu = inject(ContextMenuStore);
-  private readonly scriptRepairs = inject(ScriptRepairStore);
 
   protected readonly paneId = computed(() => this.node().paneId ?? '');
   protected readonly role = computed(() => this.node().role ?? TerminalRole.TerminalRoleShell);
@@ -141,28 +134,20 @@ export class LayoutPane {
       ? this.node().providerIdentifier || this.task().providerIdentifier
       : this.state().detectedProvider,
   );
-  /** Where the project running in this pane answers. */
-  protected readonly runAddresses = computed(() =>
-    this.projectRuns.addressesOf(this.task().id, this.paneId()),
-  );
-  /** Whether the pane holds a run of the project, a setup or a saved script that failed. */
-  protected readonly repairable = computed(() => {
-    const paneId = this.paneId();
-    const failed = !this.state().running && this.state().exitCode !== 0;
-    return (
-      this.projectRuns.failed(this.task().id, paneId) ||
-      (failed && this.role() === TerminalRole.TerminalRoleSetup) ||
-      (failed && this.scriptRepairs.scriptFailed(paneId))
-    );
-  });
-  /** The agent asked to fix a failed run. */
-  protected readonly defaultAgent = computed(() =>
-    this.agents.displayName(this.agents.defaultProvider()),
-  );
   protected readonly detectedAgent = computed(() => {
     const provider = this.state().detectedProvider;
     return provider ? this.agents.displayName(provider) : '';
   });
+
+  /** The run of the project in this pane, and the repair of what failed in it. */
+  protected readonly run = new PaneRun({
+    task: this.task,
+    paneId: this.paneId,
+    role: this.role,
+    state: this.state,
+  });
+  /** Moving this pane, and taking a pane or a tab dropped on it. */
+  protected readonly drag = new PaneDrag({ taskId: () => this.task().id, paneId: this.paneId });
 
   constructor() {
     effect(() => {
@@ -184,35 +169,6 @@ export class LayoutPane {
         });
       }
     });
-  }
-
-  /** What a drag over this pane would do: move a pane here, or merge a tab. */
-  protected readonly dropTarget = computed<'pane' | 'tab' | undefined>(() => {
-    const drag = this.drags.dragging();
-    if (!drag || drag.taskId !== this.task().id) {
-      return undefined;
-    }
-    if (drag.kind === 'pane') {
-      return drag.id === this.paneId() ? undefined : 'pane';
-    }
-    return drag.id === this.layouts.tabOf(this.task().id, this.paneId()) ? undefined : 'tab';
-  });
-
-  protected startDrag(event: DragEvent): void {
-    this.drags.start(event, { kind: 'pane', taskId: this.task().id, id: this.paneId() });
-  }
-
-  protected drop(edge: DropEdge): void {
-    const drag = this.drags.dragging();
-    this.drags.end();
-    if (!drag) {
-      return;
-    }
-    if (drag.kind === 'pane') {
-      this.layouts.movePane(this.task().id, drag.id, this.paneId(), edge);
-    } else if (edge !== 'center') {
-      this.layouts.mergeTab(this.task().id, drag.id, this.paneId(), edge);
-    }
   }
 
   protected focus(): void {
@@ -240,48 +196,6 @@ export class LayoutPane {
       }
     } catch (error) {
       this.toasts.showFailure(error);
-    }
-  }
-
-  protected openRunMenu(event: MouseEvent): void {
-    event.preventDefault();
-    const task = this.task();
-    const running = this.projectRuns.running(task.id);
-    this.contextMenu.openAt(event, [
-      running
-        ? {
-            label: 'Stop the project',
-            icon: 'stop',
-            run: () => void this.projectRuns.stop(task.id),
-          }
-        : { label: 'Run the project', icon: 'play', run: () => void this.projectRuns.run(task) },
-      ...(running
-        ? [
-            {
-              label: 'Run again',
-              icon: 'refresh' as const,
-              run: () => void this.projectRuns.start(task),
-            },
-          ]
-        : []),
-      {
-        label: 'Configure the run command…',
-        icon: 'settings',
-        run: () => this.projectRuns.configure(task),
-      },
-    ]);
-  }
-
-  /** Asks the default agent to fix what failed in this pane, from what it printed. */
-  protected repair(): void {
-    const task = this.task();
-    const paneId = this.paneId();
-    if (this.projectRuns.failed(task.id, paneId)) {
-      this.projectRuns.repair(task);
-    } else if (this.role() === TerminalRole.TerminalRoleSetup) {
-      this.scriptRepairs.repairWorktreeHook(task, paneId);
-    } else {
-      this.scriptRepairs.repairScript(paneId);
     }
   }
 
