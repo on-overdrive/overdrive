@@ -273,6 +273,8 @@ export const CHINESE: Record<string, string> = {
   Never: '从不',
   'Never asks: edits and runs anything': '从不询问：可编辑和运行任何内容',
   'New agent': '新建智能体',
+  'Audit the Claude configuration': '审核 Claude 配置',
+  'Claude audit': 'Claude 审核',
   'New agent in {task}': '在 {task} 中新建智能体',
   'New branch': '新分支',
   'New name': '新名称',

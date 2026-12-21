@@ -286,6 +286,8 @@ export const SPANISH: Record<string, string> = {
   Never: 'Nunca',
   'Never asks: edits and runs anything': 'Nunca pregunta: edita y ejecuta lo que sea',
   'New agent': 'Nuevo agente',
+  'Audit the Claude configuration': 'Auditar la configuración de Claude',
+  'Claude audit': 'Auditoría de Claude',
   'New agent in {task}': 'Nuevo agente en {task}',
   'New branch': 'Nueva rama',
   'New name': 'Nuevo nombre',
