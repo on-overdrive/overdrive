@@ -60,6 +60,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Deleting an old remote branch the remote already deleted, as GitHub does
+  once a pull request is merged, no longer fails with "remote ref does not
+  exist": the copy left by the last fetch goes instead.
 - On Windows, no terminal window opens any more while Overdrive looks for the
   updates of the agents, as it does after its own update, or reads the sign-in
   of a Claude account.
