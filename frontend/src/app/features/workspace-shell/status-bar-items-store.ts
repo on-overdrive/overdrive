@@ -5,6 +5,7 @@ const HIDDEN_STORAGE_KEY = 'overdrive.status-bar.hidden';
 
 /** The items of the status bar the user can hide, from left to right. */
 export const STATUS_BAR_ITEMS = [
+  { identifier: 'task', label: 'Task' },
   { identifier: 'branch', label: 'Branch' },
   { identifier: 'scripts', label: 'Scripts' },
   { identifier: 'tunnels', label: 'SSH tunnels' },

@@ -1,6 +1,9 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { TaskKind } from '@backend/domain';
 import { ContextMenuStore, type MenuItem } from '@core/dialogs/context-menu-store';
 import { AgentsStore } from '@core/workspace/agents-store';
+import { ProjectsStore } from '@core/workspace/projects-store';
+import { SelectionStore } from '@core/workspace/selection-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { UpdateStore } from '@core/updates/update-store';
 import { PanelsStore } from '@core/workspace/panels-store';
@@ -38,7 +41,10 @@ import { Icon } from '@shared/icon';
   ],
   host: { '(contextmenu)': 'openMenu($event)' },
   template: `
-    @if (branchTask(); as task) {
+    @if (items.isShown('task') && taskName(); as name) {
+      <span class="item task" [title]="name">{{ name }}</span>
+    }
+    @if (items.isShown('branch') && task(); as task) {
       <span class="item branch monospace"
         ><app-icon name="branch" [size]="13" />{{ task.branch || ('preparing…' | t) }}</span
       >
@@ -142,6 +148,15 @@ import { Icon } from '@shared/icon';
     .update {
       padding: 0 var(--space-4);
     }
+    .task {
+      display: block;
+      min-width: 0;
+      overflow: hidden;
+      color: var(--color-text-strong);
+      font-weight: 600;
+      line-height: var(--status-item-height);
+      text-overflow: ellipsis;
+    }
     .branch,
     .ports {
       gap: var(--space-2);
@@ -197,9 +212,19 @@ export class StatusBar {
   protected readonly ssh = inject(SSHConnectionsStore);
   protected readonly tunnelsOpen = signal(false);
   protected readonly items = inject(StatusBarItemsStore);
-  protected readonly branchTask = computed(() =>
-    this.items.isShown('branch') ? this.tasks.selectedTask() : undefined,
+  private readonly selection = inject(SelectionStore);
+  private readonly projects = inject(ProjectsStore);
+  /** The task on screen: none while a bot takes its place. */
+  protected readonly task = computed(() =>
+    this.selection.botId() ? undefined : this.tasks.selectedTask(),
   );
+  /** The project and the title of the task; the project alone for its own folder. */
+  protected readonly taskName = computed(() => {
+    const task = this.task();
+    const project = task && this.projects.find(task.projectId)?.name;
+    const title = task?.kind === TaskKind.TaskKindMain ? '' : task?.title;
+    return [project, title].filter(Boolean).join(' · ');
+  });
   private readonly actions = inject(WorkspaceActions);
   private readonly contextMenu = inject(ContextMenuStore);
 

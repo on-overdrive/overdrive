@@ -1,4 +1,5 @@
 import { signal } from '@angular/core';
+import { TaskKind } from '@backend/domain';
 import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ContextMenuStore, type MenuItem } from '@core/dialogs/context-menu-store';
@@ -6,6 +7,8 @@ import { SSHConnectionsStore } from '@core/integrations/ssh-connections-store';
 import { UpdateStore } from '@core/updates/update-store';
 import { AgentsStore } from '@core/workspace/agents-store';
 import { PanelsStore } from '@core/workspace/panels-store';
+import { ProjectsStore } from '@core/workspace/projects-store';
+import { SelectionStore } from '@core/workspace/selection-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { WorkspaceActions } from '@features/projects/workspace-actions';
 import { GlobalRunsStore } from '@features/scripts/global-runs-store';
@@ -13,14 +16,18 @@ import { StatusBar } from './status-bar';
 import { StatusBarItemsStore } from './status-bar-items-store';
 
 describe('StatusBar', () => {
+  const selectedTask = signal<object>({});
+
   beforeEach(() => {
     localStorage.clear();
+    selectedTask.set({ branch: 'topic', title: 'Fix login', projectId: 'project' });
     TestBed.configureTestingModule({
       providers: [
         {
           provide: TasksStore,
-          useValue: { selectedTask: signal({ branch: 'topic' }), needingAttention: signal([]) },
+          useValue: { selectedTask, needingAttention: signal([]) },
         },
+        { provide: ProjectsStore, useValue: { find: () => ({ name: 'api' }) } },
         { provide: AgentsStore, useValue: {} },
         { provide: GlobalRunsStore, useValue: { visibleRuns: signal([]) } },
         { provide: UpdateStore, useValue: { hint: signal('') } },
@@ -66,6 +73,22 @@ describe('StatusBar', () => {
     expect(bar.querySelector('button')).toBeNull();
     choose('Branch');
     expect(bar.textContent).toContain('topic');
+  });
+
+  it('names the task on screen, by its project alone in the project folder', () => {
+    const fixture = TestBed.createComponent(StatusBar);
+    fixture.detectChanges();
+    const name = () =>
+      (fixture.nativeElement as HTMLElement).querySelector('.task')?.textContent.trim();
+    expect(name()).toBe('api · Fix login');
+
+    selectedTask.set({ kind: TaskKind.TaskKindMain, title: 'main', projectId: 'project' });
+    fixture.detectChanges();
+    expect(name()).toBe('api');
+
+    TestBed.inject(SelectionStore).botId.set('bot');
+    fixture.detectChanges();
+    expect(name()).toBeUndefined();
   });
 
   it('leaves alone a right click an item already took', () => {

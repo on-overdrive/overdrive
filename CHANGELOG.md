@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The status bar names the project and the task on screen, before its branch.
+  Right-click the bar to hide it.
+
+### Fixed
+
+- Going to a task that waits for you, from the status bar or a notification,
+  shows it in the sidebar: its project, group or branch unfolds, a filter that
+  hides it is lifted, and the list scrolls to it. The branches you fold in the
+  sidebar now stay folded between sessions.
+
 ## [0.29.0] - 2026-12-19
 
 ### Added
