@@ -12,8 +12,16 @@ func (provider *Provider) Catalog() agents.Catalog {
 			{Identifier: "plan", Label: "Plan", Description: "Explores and proposes a plan without changing anything", Arguments: []string{"--permission-mode", "plan"}},
 			{Identifier: "yolo", Label: "YOLO", Description: "Never asks: edits and runs anything", Arguments: []string{"--dangerously-skip-permissions"}, Dangerous: true},
 		},
-		ModelFlag:       "--model",
-		Models:          []string{"opus", "sonnet", "haiku", "claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5", "claude-fable-5-2"},
+		ModelFlag: "--model",
+		// By family, then the newest generation first; an alias, which follows
+		// the latest version, opens its family.
+		Models: []string{
+			"claude-fable-5-2", "claude-fable-5-1", "claude-fable-5",
+			"opus", "claude-opus-5-6", "claude-opus-5-5", "claude-opus-5",
+			"claude-opus-4-8", "claude-opus-4-7", "claude-opus-4-6",
+			"sonnet", "claude-sonnet-5-6", "claude-sonnet-5-5", "claude-sonnet-5", "claude-sonnet-4-6",
+			"haiku", "claude-haiku-5-5", "claude-haiku-4-5",
+		},
 		Efforts:         []string{"low", "medium", "high", "xhigh", "max"},
 		EffortArguments: []string{"--effort", agents.EffortPlaceholder},
 		Flags: []agents.Flag{

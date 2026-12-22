@@ -3,6 +3,8 @@ import { friendlyModelName } from './model-names';
 
 describe('friendlyModelName', () => {
   it.each([
+    ['claude-opus-5-6', 'Opus 5.6'],
+    ['claude-opus-4-8', 'Opus 4.8'],
     ['claude-opus-5-5', 'Opus 5.5'],
     ['claude-sonnet-5-5', 'Sonnet 5.5'],
     ['claude-haiku-5-5', 'Haiku 5.5'],

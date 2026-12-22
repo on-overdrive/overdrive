@@ -877,6 +877,7 @@ export const ARABIC: Record<string, string> = {
   'Use {command} ({framework})': 'استخدام {command} ({framework})',
   'Interpreter of the command': 'مفسّر الأمر',
   'Save and run': 'حفظ وتشغيل',
+  'Filter the models': 'تصفية النماذج',
   'Filter the projects': 'تصفية المشاريع',
   'Show and sort the projects': 'عرض المشاريع وترتيبها',
   'Active projects': 'المشاريع النشطة',

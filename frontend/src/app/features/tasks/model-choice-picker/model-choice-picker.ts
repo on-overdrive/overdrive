@@ -7,7 +7,8 @@ import {
   type WorkOptions,
 } from '@backend/features/agents';
 import { inDesktopHost } from '@core/runtime/desktop-host';
-import { Combobox, type ComboboxOption } from '@shared/combobox/combobox';
+import { Combobox } from '@shared/combobox/combobox';
+import { modelOptions } from '@shared/combobox/model-options';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { SelectMenu, type SelectMenuOption } from '@shared/select-menu/select-menu';
@@ -40,9 +41,7 @@ export class ModelChoicePicker {
   protected readonly defaults = computed(() =>
     defaultChoice(this.options()[this.providerIdentifier()], this.work()),
   );
-  protected readonly models = computed<ComboboxOption[]>(() =>
-    (this.catalog()?.models ?? []).map((value) => ({ value })),
-  );
+  protected readonly models = computed(() => modelOptions(this.catalog()?.models));
   protected readonly efforts = computed<SelectMenuOption<string>[]>(() => {
     const standard = this.i18n.t('Default effort');
     const { effort } = this.defaults();

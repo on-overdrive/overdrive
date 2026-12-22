@@ -6,10 +6,21 @@ export interface ComboboxOption {
   value: string;
   /** A short note shown after the value, such as "remote". */
   detail?: string;
+  /** Other words that find the option, such as the name people give it. */
+  keywords?: string;
 }
 
 const MAXIMUM_VISIBLE_OPTIONS = 50;
 const LIST_GAP_PIXELS = 4;
+
+/** The options whose value or keywords hold every word typed. */
+export function matchingOptions(options: ComboboxOption[], query: string): ComboboxOption[] {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  return options.filter((option) => {
+    const text = `${option.value} ${option.keywords ?? ''}`.toLowerCase();
+    return words.every((word) => text.includes(word));
+  });
+}
 
 /**
  * A text field with a list of suggestions, filtered as the user types; any
@@ -36,12 +47,9 @@ export class Combobox {
   protected readonly highlighted = signal(-1);
   protected readonly position = signal({ left: 0, top: 0, width: 0 });
 
-  protected readonly visible = computed(() => {
-    const query = this.query().trim().toLowerCase();
-    return this.options()
-      .filter((option) => option.value.toLowerCase().includes(query))
-      .slice(0, MAXIMUM_VISIBLE_OPTIONS);
-  });
+  protected readonly visible = computed(() =>
+    matchingOptions(this.options(), this.query()).slice(0, MAXIMUM_VISIBLE_OPTIONS),
+  );
 
   /** Sets the focus on the field. */
   focus(): void {
@@ -67,7 +75,9 @@ export class Combobox {
       this.show();
     }
     this.query.set(text);
-    this.highlighted.set(this.visible().length > 0 ? 0 : -1);
+    // A value typed in full wins over a longer one listed before it.
+    const exact = this.visible().findIndex((option) => option.value === text.trim());
+    this.highlighted.set(exact >= 0 ? exact : this.visible().length > 0 ? 0 : -1);
   }
 
   protected choose(option: ComboboxOption): void {

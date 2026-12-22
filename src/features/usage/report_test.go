@@ -271,6 +271,9 @@ func TestCostOfPricesTheCacheByItsLifetime(t *testing.T) {
 	}{
 		// 4 + 20 + 4×1.25 + 4×2 + 0.20
 		{"opus five five, half the writes for an hour", "claude-opus-5-5", "standard", 1_000_000, 37.2, true},
+		{"opus five six, priced as five five", "claude-opus-5-6", "standard", 1_000_000, 37.2, true},
+		// 2 + 10 + 2×1.25×2 + 0.10
+		{"sonnet five six, a cheaper cache read", "claude-sonnet-5-6", "standard", 0, 17.1, true},
 		// 2 + 10 + 2×1.25×2 + 0.2
 		{"sonnet five, the usual cache read", "claude-sonnet-5-20260101", "", 0, 17.2, true},
 		{"fast mode costs twice", "claude-opus-5-5", "fast", 1_000_000, 74.4, true},

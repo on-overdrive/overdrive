@@ -982,6 +982,7 @@ export const FRENCH: Record<string, string> = {
   'Use {command} ({framework})': 'Utiliser {command} ({framework})',
   'Interpreter of the command': 'Interpréteur de la commande',
   'Save and run': 'Enregistrer et lancer',
+  'Filter the models': 'Filtrer les modèles',
   'Filter the projects': 'Filtrer les projets',
   'Show and sort the projects': 'Afficher et trier les projets',
   'Active projects': 'Projets actifs',

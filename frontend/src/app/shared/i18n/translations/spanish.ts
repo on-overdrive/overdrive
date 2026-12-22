@@ -894,6 +894,7 @@ export const SPANISH: Record<string, string> = {
   'Use {command} ({framework})': 'Usar {command} ({framework})',
   'Interpreter of the command': 'Intérprete del comando',
   'Save and run': 'Guardar y ejecutar',
+  'Filter the models': 'Filtrar los modelos',
   'Filter the projects': 'Filtrar los proyectos',
   'Show and sort the projects': 'Mostrar y ordenar los proyectos',
   'Active projects': 'Proyectos activos',

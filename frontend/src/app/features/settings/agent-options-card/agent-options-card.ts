@@ -18,7 +18,8 @@ import {
 import { ToastStore } from '@core/notifications/toast-store';
 import { SandboxSettingStore } from '@core/workspace/sandbox-setting-store';
 import { AgentIcon } from '@shared/agent-icon/agent-icon';
-import { Combobox, type ComboboxOption } from '@shared/combobox/combobox';
+import { Combobox } from '@shared/combobox/combobox';
+import { modelOptions } from '@shared/combobox/model-options';
 import { AgentConfigurationFiles } from '../agent-configuration-files/agent-configuration-files';
 import { AgentSandboxOption } from '../agent-sandbox-option/agent-sandbox-option';
 import { AgentWorkOptions, type WorkChoices } from '../agent-work-options/agent-work-options';
@@ -63,9 +64,7 @@ export class AgentOptionsCard {
   private timer: ReturnType<typeof setTimeout> | undefined;
 
   protected readonly modes = computed(() => this.catalog().modes ?? []);
-  protected readonly models = computed<ComboboxOption[]>(() =>
-    (this.catalog().models ?? []).map((value) => ({ value })),
-  );
+  protected readonly models = computed(() => modelOptions(this.catalog().models));
   /** The command the agent starts with, as the user would type it. */
   protected readonly preview = computed(() => {
     const catalog = this.catalog();

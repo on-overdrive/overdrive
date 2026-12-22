@@ -1,7 +1,8 @@
 import { Component, computed, inject, input, output } from '@angular/core';
 import { AgentWork } from '@backend/domain';
 import type { Catalog, WorkOptions } from '@backend/features/agents';
-import { Combobox, type ComboboxOption } from '@shared/combobox/combobox';
+import { Combobox } from '@shared/combobox/combobox';
+import { modelOptions } from '@shared/combobox/model-options';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { SelectMenu, type SelectMenuOption } from '@shared/select-menu/select-menu';
@@ -51,9 +52,7 @@ export class AgentWorkOptions {
       ({ work }) => work !== AgentWork.AgentWorkTriage || this.catalog().answersQuestions,
     ),
   );
-  protected readonly models = computed<ComboboxOption[]>(() =>
-    (this.catalog().models ?? []).map((value) => ({ value })),
-  );
+  protected readonly models = computed(() => modelOptions(this.catalog().models));
   protected readonly efforts = computed<SelectMenuOption<string>[]>(() => [
     { value: '', label: this.i18n.t('Default effort') },
     ...(this.catalog().efforts ?? []).map((value) => ({ value, label: value })),

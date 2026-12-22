@@ -83,6 +83,7 @@ export class ChatModelChip {
         hint: model,
         run: () => this.command.emit(`/model ${model}`),
       })),
+      { searchPlaceholder: 'Filter the models' },
     );
   }
 

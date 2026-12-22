@@ -865,6 +865,7 @@ export const CHINESE: Record<string, string> = {
   'Use {command} ({framework})': '使用 {command}（{framework}）',
   'Interpreter of the command': '命令的解释器',
   'Save and run': '保存并运行',
+  'Filter the models': '筛选模型',
   'Filter the projects': '筛选项目',
   'Show and sort the projects': '显示并排序项目',
   'Active projects': '活跃项目',

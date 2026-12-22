@@ -11,6 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The cards of the sidebar show what each workspace weighs on disk, in MB or
   GB, dependencies included. Hide it in the settings, under Task cards.
+- Opus 5.6 and Sonnet 5.6 are in the models to choose from, along with earlier
+  ones still served, such as Opus 4.8, and their tokens are priced. The list
+  goes by family, then from the newest generation to the oldest.
+- Type to filter the models in the chat, and find one by its name, such as
+  "opus 5.6", wherever a model is chosen.
 - A click on a card of the pull request board opens its branch in Overdrive.
   When no worktree has it, a dialog offers to create one; when no project has
   the repository, it offers to clone it into a folder you choose, or to add a
