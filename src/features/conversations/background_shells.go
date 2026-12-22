@@ -22,8 +22,11 @@ const backgroundShellInterval = 3 * time.Second
 
 var (
 	// claudeBackgroundID reads the identifier Claude Code gives a command it
-	// runs in the background, in the result of the call.
-	claudeBackgroundID = regexp.MustCompile(`running in background with ID: ([A-Za-z0-9_-]+)`)
+	// runs in the background, in the result of the call: "running in
+	// background with ID: b1" when started there, "moved to the background
+	// (ID: b1)" when a message arrived while it ran in the foreground, and
+	// "backgrounded by user with ID: b1" when the user moved it.
+	claudeBackgroundID = regexp.MustCompile(`background(?:ed by user)? (?:with ID: |\(ID: )([A-Za-z0-9_-]+)`)
 	// claudeBackgroundOutput reads the file that takes what the command prints.
 	claudeBackgroundOutput = regexp.MustCompile(`Output is being written to: ([^\r\n]+?\.output)\b`)
 	// claudeNotifiedTask reads the task and the status of a notification
@@ -141,15 +144,16 @@ func (tracking *shellTracking) observe(raw []byte) {
 
 func (tracking *shellTracking) observeCall(block claudeBlock, timestamp string) {
 	var input struct {
-		Command         string `json:"command"`
-		Description     string `json:"description"`
-		RunInBackground bool   `json:"run_in_background"`
-		TaskID          string `json:"task_id"`
-		ShellID         string `json:"shell_id"`
+		Command     string `json:"command"`
+		Description string `json:"description"`
+		TaskID      string `json:"task_id"`
+		ShellID     string `json:"shell_id"`
 	}
 	_ = json.Unmarshal(block.Input, &input)
 	switch {
-	case block.Name == "Bash" && input.RunInBackground:
+	// A command started in the foreground may be moved to the background
+	// later, so every call is followed until its result tells.
+	case block.Name == "Bash":
 		if at, err := time.Parse(time.RFC3339Nano, timestamp); err == nil && at.Before(tracking.since) {
 			return
 		}
