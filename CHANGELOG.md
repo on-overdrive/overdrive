@@ -69,6 +69,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A menu opened from a button low in the window, such as the model of the
+  chat, stays against it while you filter its items.
 - Deleting an old remote branch the remote already deleted, as GitHub does
   once a pull request is merged, no longer fails with "remote ref does not
   exist": the copy left by the last fetch goes instead.

@@ -10,8 +10,8 @@ import {
 import { ContextMenuStore, type MenuItem, type OpenMenu } from '@core/dialogs/context-menu-store';
 import { Icon } from '@shared/icon/icon';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
+import { placeMenu } from './menu-placement';
 
-const WINDOW_MARGIN_PIXELS = 8;
 const ITEM_HEIGHT_PIXELS = 30;
 const SEARCH_HEIGHT_PIXELS = 40;
 const FILTERS_HEIGHT_PIXELS = 34;
@@ -78,23 +78,17 @@ export class ContextMenu {
     this.store.menu()?.searchPlaceholder ? this.choices()[this.activeIndex()] : undefined,
   );
 
-  /** Keeps the menu inside the window. */
-  protected readonly position = computed(() => {
+  /** Keeps the menu inside the window, and against the button it opened from. */
+  protected readonly placement = computed(() => {
     const menu = this.store.menu();
     if (!menu) {
-      return { x: 0, y: 0 };
+      return undefined;
     }
     const estimatedHeight =
       menu.items.length * ITEM_HEIGHT_PIXELS +
       (menu.searchPlaceholder ? SEARCH_HEIGHT_PIXELS : 0) +
       (menu.filters?.length ? FILTERS_HEIGHT_PIXELS : 0);
-    return {
-      x: menu.x,
-      y: Math.max(
-        WINDOW_MARGIN_PIXELS,
-        Math.min(menu.y, window.innerHeight - estimatedHeight - WINDOW_MARGIN_PIXELS),
-      ),
-    };
+    return placeMenu(menu, estimatedHeight, window.innerHeight);
   });
 
   constructor() {

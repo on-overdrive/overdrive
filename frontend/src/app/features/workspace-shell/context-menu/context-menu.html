@@ -8,9 +8,12 @@
     class="menu"
     role="menu"
     [class.fixed]="menu.searchPlaceholder"
-    [style.left.px]="position().x"
-    [style.--menu-x]="position().x + 'px'"
-    [style.top.px]="position().y"
+    [class.above]="placement()?.bottom !== undefined"
+    [style.left.px]="menu.x"
+    [style.--menu-x]="menu.x + 'px'"
+    [style.top.px]="placement()?.top"
+    [style.bottom.px]="placement()?.bottom"
+    [style.max-height.px]="placement()?.maxHeight"
   >
     @if (menu.searchPlaceholder) {
       <div class="search">
