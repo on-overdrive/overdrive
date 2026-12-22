@@ -1642,6 +1642,9 @@ export const SPANISH: Record<string, string> = {
   'While the project runs in the workspace of the task':
     'Mientras el proyecto se ejecuta en el espacio de trabajo de la tarea',
   'How many subagents are at work': 'Cuántos subagentes están trabajando',
+  'Size on disk': 'Tamaño en disco',
+  'What the files of the workspace weigh, dependencies included':
+    'Lo que ocupan los archivos del espacio de trabajo, dependencias incluidas',
   'How many commands the agents run in the background':
     'Cuántos comandos ejecutan los agentes en segundo plano',
   'Agent status': 'Estado del agente',

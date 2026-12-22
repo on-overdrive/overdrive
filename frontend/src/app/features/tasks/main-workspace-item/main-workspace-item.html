@@ -16,13 +16,16 @@
         <app-team-lead-badge [task]="task()" [members]="members()" />
       }
     </span>
-    @if (detail() || items.isShown('review')) {
+    @if (detail() || items.isShown('review') || items.isShown('size')) {
       <span class="details-line">
         @if (detail()) {
           <span class="details">{{ detail() }}</span>
         }
         @if (items.isShown('review')) {
           <app-review-indicator [review]="reviews.reviewOf(task().id)" />
+        }
+        @if (items.isShown('size')) {
+          <app-worktree-size [path]="task().worktreePath" />
         }
       </span>
     }

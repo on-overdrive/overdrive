@@ -12,9 +12,11 @@ import { TeamsStore } from '@core/workspace/teams-store';
 import { AgentTabsStore } from '@features/layout/agent-tabs-store';
 import { ProjectRunStore } from '@features/project-run/project-run-store';
 import { TaskListItem } from '@features/tasks/task-list-item/task-list-item';
+import { WorktreeSizesStore } from '@features/tasks/worktree-sizes-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 const MINUTE = 60_000;
+const SAMPLE_SIZE = 1.2 * 1024 ** 3;
 
 const SAMPLE_TASK: Task = {
   id: 'preview',
@@ -100,6 +102,7 @@ const SAMPLE_CACHE: AgentCache = {
         openMembers: () => undefined,
       },
     },
+    { provide: WorktreeSizesStore, useValue: { ofPath: () => SAMPLE_SIZE } },
     { provide: ProjectRunStore, useValue: { running: () => true } },
     {
       provide: PromptCacheStore,

@@ -1612,6 +1612,9 @@ export const ARABIC: Record<string, string> = {
   'Running project': 'المشروع قيد التشغيل',
   'While the project runs in the workspace of the task': 'أثناء تشغيل المشروع في مساحة عمل المهمة',
   'How many subagents are at work': 'عدد الوكلاء الفرعيين الذين يعملون',
+  'Size on disk': 'الحجم على القرص',
+  'What the files of the workspace weigh, dependencies included':
+    'حجم ملفات مساحة العمل، بما فيها الاعتماديات',
   'How many commands the agents run in the background':
     'عدد الأوامر التي يشغّلها الوكلاء في الخلفية',
   'Agent status': 'حالة الوكيل',

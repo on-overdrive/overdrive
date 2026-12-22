@@ -21,6 +21,11 @@ export const TASK_CARD_ITEMS = [
     hint: 'The number of the pull request and how its checks go',
   },
   {
+    identifier: 'size',
+    label: 'Size on disk',
+    hint: 'What the files of the workspace weigh, dependencies included',
+  },
+  {
     identifier: 'linkedProjects',
     label: 'Linked projects',
     hint: 'When other projects work on the same branch',

@@ -9,13 +9,14 @@ import { ReviewIndicator } from '@shared/review-indicator/review-indicator';
 import { TaskCardBadges } from '../task-card-badges/task-card-badges';
 import { TeamLeadBadge } from '../team-lead-badge/team-lead-badge';
 import { TeamsStore } from '@core/workspace/teams-store';
+import { WorktreeSize } from '../worktree-size';
 import { TaskCardItemsStore } from '../task-card-items-store';
 import { I18nStore } from '@shared/i18n/i18n-store';
 
 /** The project folder itself in the sidebar, named after the branch it has checked out. */
 @Component({
   selector: 'app-main-workspace-item',
-  imports: [Icon, BranchGroupBadge, ReviewIndicator, TaskCardBadges, TeamLeadBadge],
+  imports: [Icon, BranchGroupBadge, ReviewIndicator, TaskCardBadges, TeamLeadBadge, WorktreeSize],
   templateUrl: './main-workspace-item.html',
   styleUrl: './main-workspace-item.css',
 })

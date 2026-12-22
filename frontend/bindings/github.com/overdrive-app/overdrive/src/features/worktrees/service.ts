@@ -28,3 +28,10 @@ export function Branches(repositoryPath: string): $CancellablePromise<$models.Br
 export function List(repositoryPath: string): $CancellablePromise<$models.ListedWorktree[] | null> {
     return $Call.ByID(3241182790, repositoryPath);
 }
+
+/**
+ * Size returns how many bytes the files of a worktree or project folder hold.
+ */
+export function Size(path: string): $CancellablePromise<number> {
+    return $Call.ByID(693628659, path);
+}

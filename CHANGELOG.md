@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- The cards of the sidebar show what each workspace weighs on disk, in MB or
+  GB, dependencies included. Hide it in the settings, under Task cards.
 - A click on a card of the pull request board opens its branch in Overdrive.
   When no worktree has it, a dialog offers to create one; when no project has
   the repository, it offers to clone it into a folder you choose, or to add a

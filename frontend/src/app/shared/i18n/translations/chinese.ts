@@ -1584,6 +1584,8 @@ export const CHINESE: Record<string, string> = {
   'Running project': '正在运行的项目',
   'While the project runs in the workspace of the task': '当项目在该任务的工作区中运行时显示',
   'How many subagents are at work': '正在工作的子智能体数量',
+  'Size on disk': '磁盘占用',
+  'What the files of the workspace weigh, dependencies included': '工作区文件的大小，包括依赖项',
   'How many commands the agents run in the background': '代理在后台运行的命令数量',
   'Agent status': '代理状态',
   'Working, waiting for you, finished, failed or idle': '工作中、等待你、已完成、失败或空闲',

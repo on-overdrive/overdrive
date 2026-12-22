@@ -1776,6 +1776,9 @@ export const FRENCH: Record<string, string> = {
   'While the project runs in the workspace of the task':
     'Pendant que le projet tourne dans l’espace de travail de la tâche',
   'How many subagents are at work': 'Combien de sous-agents sont au travail',
+  'Size on disk': 'Taille sur le disque',
+  'What the files of the workspace weigh, dependencies included':
+    'Ce que pèsent les fichiers de l’espace de travail, dépendances comprises',
   'How many commands the agents run in the background':
     'Combien de commandes les agents exécutent en arrière-plan',
   'Agent status': 'Statut de l’agent',

@@ -11,6 +11,7 @@ import { TaskCardBadges } from '../task-card-badges/task-card-badges';
 import { LedByLabel } from '../led-by-label/led-by-label';
 import { TeamLeadBadge } from '../team-lead-badge/team-lead-badge';
 import { TeamsStore } from '@core/workspace/teams-store';
+import { WorktreeSize } from '../worktree-size';
 import { TaskCardItemsStore } from '../task-card-items-store';
 import { Autofocus } from '@shared/autofocus';
 import { StaleWorktreeBadge } from '@features/stale-worktrees/stale-worktree-badge/stale-worktree-badge';
@@ -30,6 +31,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
     TeamLeadBadge,
     LedByLabel,
     StaleWorktreeBadge,
+    WorktreeSize,
   ],
   templateUrl: './task-list-item.html',
   styleUrl: './task-list-item.css',
