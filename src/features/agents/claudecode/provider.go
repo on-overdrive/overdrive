@@ -47,6 +47,9 @@ type Provider struct {
 	// accounts returns the configuration folders of the Claude accounts,
 	// whose transcripts and processes are looked for too; nil for none.
 	accounts func() []string
+	// defaultAccount returns the configuration folder of the default Claude
+	// account, empty for the one Claude Code uses on its own; nil for none.
+	defaultAccount func() string
 }
 
 // UseAccounts makes the provider look for transcripts and processes in the
@@ -55,6 +58,28 @@ func (provider *Provider) UseAccounts(directories func() []string) {
 	provider.mutex.Lock()
 	defer provider.mutex.Unlock()
 	provider.accounts = directories
+}
+
+// UseDefaultAccount makes the provider open the configuration files of the
+// default Claude account, whose folder is asked for each time.
+func (provider *Provider) UseDefaultAccount(directory func() string) {
+	provider.mutex.Lock()
+	defer provider.mutex.Unlock()
+	provider.defaultAccount = directory
+}
+
+// defaultAccountDirectory returns the configuration folder of the default
+// Claude account.
+func (provider *Provider) defaultAccountDirectory() string {
+	provider.mutex.Lock()
+	defaultAccount := provider.defaultAccount
+	provider.mutex.Unlock()
+	if defaultAccount != nil {
+		if directory := defaultAccount(); directory != "" {
+			return directory
+		}
+	}
+	return ConfigurationDirectory()
 }
 
 // folders returns a folder of each Claude account, such as its "projects",

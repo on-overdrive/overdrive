@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import {
   Service as AgentsService,
   type Catalog,
@@ -7,6 +7,7 @@ import {
 } from '@backend/features/agents';
 import { inDesktopHost } from '@core/runtime/desktop-host';
 import { AgentsStore } from '@core/workspace/agents-store';
+import { ClaudeAccountsStore } from '@core/workspace/claude-accounts-store';
 import { AgentDetail } from '../agent-detail/agent-detail';
 import { AgentListCard } from '../agent-list-card/agent-list-card';
 import { BranchAgentCard } from '../branch-agent-card/branch-agent-card';
@@ -30,6 +31,11 @@ import { CustomAgentSettings } from '../custom-agent-settings/custom-agent-setti
 })
 export class AgentSettings {
   private readonly agents = inject(AgentsStore);
+  private readonly claudeAccounts = inject(ClaudeAccountsStore);
+  /** The folder the configuration files of Claude Code are in. */
+  private readonly claudeDirectory = computed(
+    () => this.claudeAccounts.defaultAccount()?.directory,
+  );
   protected readonly catalogs = signal<Record<string, Catalog | undefined>>({});
   protected readonly options = signal<Record<string, Options | undefined>>({});
   protected readonly configurationFiles = signal<
@@ -48,7 +54,11 @@ export class AgentSettings {
     if (inDesktopHost()) {
       void AgentsService.Catalogs().then((catalogs) => this.catalogs.set(catalogs ?? {}));
       void AgentsService.Options().then((options) => this.options.set(options ?? {}));
-      this.loadConfigurationFiles();
+      // Another default Claude account has its own configuration files.
+      effect(() => {
+        this.claudeDirectory();
+        this.loadConfigurationFiles();
+      });
     }
   }
 
