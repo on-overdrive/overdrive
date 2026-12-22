@@ -29,8 +29,9 @@ type Account struct {
 
 // Issue is a Jira issue, as much as a task needs.
 type Issue struct {
-	Key         string `json:"key"`
-	Summary     string `json:"summary"`
+	Key     string `json:"key"`
+	Summary string `json:"summary"`
+	// Description is in Markdown, as are the comments.
 	Description string `json:"description"`
 	URL         string `json:"url"`
 	Type        string `json:"type"`

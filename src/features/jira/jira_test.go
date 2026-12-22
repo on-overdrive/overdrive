@@ -101,7 +101,7 @@ func TestReadsAnIssueWithTheSavedCredentials(t *testing.T) {
 		}
 	}
 	rich, err := service.Issue("WEB-43")
-	if err != nil || rich.Description != "First\nSecond" || rich.Parent != nil {
+	if err != nil || rich.Description != "First\n\nSecond" || rich.Parent != nil {
 		t.Fatalf("description = %q, %v", rich.Description, err)
 	}
 }

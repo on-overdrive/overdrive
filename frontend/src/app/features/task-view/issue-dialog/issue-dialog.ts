@@ -1,6 +1,7 @@
 import { Component, effect, inject, input, output, signal } from '@angular/core';
 import { IssueTrackersStore, type TrackerIssue } from '@core/integrations/issue-trackers-store';
 import { readFailure } from '@core/runtime/failure';
+import { MarkdownText } from '@features/chat/markdown-text/markdown-text';
 import { DialogFrame } from '@shared/dialog-frame/dialog-frame';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
@@ -9,7 +10,7 @@ import { openExternalUrl } from '@core/runtime/external-link';
 /** A tracker issue read in place: its facts, its description and its comments. */
 @Component({
   selector: 'app-issue-dialog',
-  imports: [DialogFrame, TranslatePipe],
+  imports: [DialogFrame, MarkdownText, TranslatePipe],
   templateUrl: './issue-dialog.html',
   styleUrl: './issue-dialog.css',
 })

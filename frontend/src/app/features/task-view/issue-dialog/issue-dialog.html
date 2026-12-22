@@ -19,7 +19,7 @@
     <section>
       <h4>{{ 'Description' | t }}</h4>
       @if (issue.description.trim()) {
-        <p class="text">{{ issue.description.trim() }}</p>
+        <app-markdown-text class="text" [text]="issue.description.trim()" />
       } @else {
         <p class="muted">{{ 'No description' | t }}</p>
       }
@@ -33,7 +33,7 @@
             <strong>{{ comment.author }}</strong>
             <span class="muted">{{ momentOf(comment.created) }}</span>
           </header>
-          <p class="text">{{ comment.body.trim() }}</p>
+          <app-markdown-text class="text" [text]="comment.body.trim()" />
         </article>
       } @empty {
         <p class="muted">{{ 'No comments' | t }}</p>

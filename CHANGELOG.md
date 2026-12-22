@@ -76,6 +76,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The description and comments of an issue show their headings, lists, tables,
+  code and links, rather than the markup of Jira. The agent of the task reads
+  them in Markdown too.
 - A menu opened from a button low in the window, such as the model of the
   chat, stays against it while you filter its items.
 - Deleting an old remote branch the remote already deleted, as GitHub does

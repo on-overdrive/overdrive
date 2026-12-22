@@ -33,6 +33,10 @@ export interface Configuration {
 export interface Issue {
     "key": string;
     "summary": string;
+
+    /**
+     * Description is in Markdown, as are the comments.
+     */
     "description": string;
     "url": string;
     "type": string;

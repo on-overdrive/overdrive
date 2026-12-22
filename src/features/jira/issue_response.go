@@ -65,7 +65,7 @@ func (response issueResponse) issue(siteURL string) Issue {
 	issue := Issue{
 		Key:         response.Key,
 		Summary:     fields.Summary,
-		Description: plainText(fields.Description),
+		Description: markdownOf(fields.Description),
 		URL:         siteURL + "/browse/" + response.Key,
 		Labels:      fields.Labels,
 	}
@@ -97,7 +97,7 @@ func (response issueResponse) issue(siteURL string) Issue {
 			if comment.Author != nil {
 				author = comment.Author.DisplayName
 			}
-			issue.Comments = append(issue.Comments, Comment{Author: author, Body: plainText(comment.Body), Created: comment.Created})
+			issue.Comments = append(issue.Comments, Comment{Author: author, Body: markdownOf(comment.Body), Created: comment.Created})
 		}
 	}
 	return issue
