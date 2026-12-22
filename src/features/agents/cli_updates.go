@@ -29,6 +29,10 @@ const (
 	// claudeCodePackage is the npm package of Claude Code, whose release tags
 	// also name the versions its native installs update to.
 	claudeCodePackage = "@anthropic-ai/claude-code"
+	// claudeCodeIdentifier names Claude Code among the agents.
+	claudeCodeIdentifier = "claude-code"
+	// claudeDirectoryVariable points Claude Code to its configuration folder.
+	claudeDirectoryVariable = "CLAUDE_CONFIG_DIR"
 )
 
 // registryAddress serves the release tags of npm packages; a variable so
@@ -51,7 +55,8 @@ var versionPattern = regexp.MustCompile(`\d+\.\d+\.\d+`)
 type cliUpdateSource struct {
 	// remoteLatest asks the network for the latest version; nil when there is
 	// no known place to ask, empty when the answer did not come.
-	remoteLatest func(home string) string
+	// Claude Code reads its update channel in the configuration folder given.
+	remoteLatest func(claudeDirectory string) string
 	// localLatest reads the latest version the command line itself noted,
 	// without the network; nil when it notes none, so its updates are not
 	// told.
@@ -65,7 +70,7 @@ type cliUpdateSource struct {
 // stopped at 1.x: its GitHub releases tell. Pi and Kimi Code have no known
 // source yet.
 var cliUpdateSources = map[string]cliUpdateSource{
-	"claude-code": {
+	claudeCodeIdentifier: {
 		remoteLatest:  claudeCodeRemoteLatest,
 		localLatest:   claudeCodeLatest,
 		updateCommand: func(executable string) []string { return []string{executable, "update"} },
@@ -95,13 +100,51 @@ type CLIUpdate struct {
 
 // UpdateTerminals starts the terminal an update runs in, outside any task.
 type UpdateTerminals interface {
-	StartUpdate(terminalID string, title string, command []string) error
+	StartUpdate(terminalID string, title string, command []string, environment map[string]string) error
 }
 
 // cliUpdateDependencies are what the updates need from outside.
 type cliUpdateDependencies struct {
 	mutex     sync.Mutex
 	terminals UpdateTerminals
+	// claudeAccount returns the configuration folder of the default Claude
+	// account, empty for the one Claude Code uses on its own; nil for none.
+	claudeAccount func() string
+}
+
+// UseClaudeAccount makes the updates of Claude Code follow the channel of the
+// default Claude account, whose folder is asked for each time.
+//
+//wails:ignore
+func (service *Service) UseClaudeAccount(directory func() string) {
+	service.updates.mutex.Lock()
+	defer service.updates.mutex.Unlock()
+	service.updates.claudeAccount = directory
+}
+
+// claudeAccountDirectory returns the configuration folder of the default
+// Claude account; empty for the one Claude Code uses on its own.
+func (service *Service) claudeAccountDirectory() string {
+	service.updates.mutex.Lock()
+	claudeAccount := service.updates.claudeAccount
+	service.updates.mutex.Unlock()
+	if claudeAccount == nil {
+		return ""
+	}
+	return claudeAccount()
+}
+
+// updateEnvironment makes Claude Code update on the channel of the default
+// Claude account; nil for the other agents.
+func (service *Service) updateEnvironment(identifier string) map[string]string {
+	if identifier != claudeCodeIdentifier {
+		return nil
+	}
+	directory := service.claudeAccountDirectory()
+	if directory == "" {
+		return nil
+	}
+	return map[string]string{claudeDirectoryVariable: directory}
 }
 
 // UseUpdateTerminals gives the service the terminals updates run in.
@@ -118,6 +161,10 @@ func (service *Service) UseUpdateTerminals(terminals UpdateTerminals) {
 // the user turned off, is left out.
 func (service *Service) CLIUpdates() []CLIUpdate {
 	home, _ := os.UserHomeDir()
+	claudeDirectory := service.claudeAccountDirectory()
+	if claudeDirectory == "" {
+		claudeDirectory = ownClaudeDirectory(home)
+	}
 	updates := []CLIUpdate{}
 	for _, available := range service.Providers() {
 		source, known := cliUpdateSources[available.Identifier]
@@ -130,7 +177,7 @@ func (service *Service) CLIUpdates() []CLIUpdate {
 		}
 		latest := ""
 		if source.remoteLatest != nil {
-			latest = source.remoteLatest(home)
+			latest = source.remoteLatest(claudeDirectory)
 		}
 		// The note of the command line stands in when the network does not
 		// answer; it may lag behind, never run ahead.
@@ -173,7 +220,7 @@ func (service *Service) UpdateCLI(identifier string, terminalID string) error {
 	if terminals == nil {
 		return failures.New(failures.KindConflict, "updates cannot run yet")
 	}
-	return terminals.StartUpdate(terminalID, fmt.Sprintf(cliUpdateTerminalTitle, descriptor.DisplayName), source.updateCommand(executable))
+	return terminals.StartUpdate(terminalID, fmt.Sprintf(cliUpdateTerminalTitle, descriptor.DisplayName), source.updateCommand(executable), service.updateEnvironment(identifier))
 }
 
 // installedVersion runs the command line with --version and reads the
@@ -193,22 +240,27 @@ func installedVersion(executable string) string {
 // claudeCodeRemoteLatest asks the npm registry for the version Claude Code
 // updates to on the channel the user chose, latest unless set to stable.
 // The changelog Claude Code keeps can lag behind by days.
-func claudeCodeRemoteLatest(home string) string {
+func claudeCodeRemoteLatest(claudeDirectory string) string {
 	tag := "latest"
-	if claudeCodeChannel(home) == "stable" {
+	if claudeCodeChannel(claudeDirectory) == "stable" {
 		tag = "stable"
 	}
 	return registryTag(claudeCodePackage, tag)
 }
 
-// claudeCodeChannel reads the update channel in the settings of Claude Code,
-// in CLAUDE_CONFIG_DIR or ~/.claude; empty when none is set.
-func claudeCodeChannel(home string) string {
-	directory := os.Getenv("CLAUDE_CONFIG_DIR")
-	if directory == "" {
-		directory = filepath.Join(home, ".claude")
+// ownClaudeDirectory is the configuration folder Claude Code uses on its
+// own: CLAUDE_CONFIG_DIR, or ~/.claude.
+func ownClaudeDirectory(home string) string {
+	if directory := os.Getenv(claudeDirectoryVariable); directory != "" {
+		return directory
 	}
-	content, err := os.ReadFile(filepath.Join(directory, "settings.json"))
+	return filepath.Join(home, ".claude")
+}
+
+// claudeCodeChannel reads the update channel in the settings of Claude Code,
+// in the configuration folder given; empty when none is set.
+func claudeCodeChannel(claudeDirectory string) string {
+	content, err := os.ReadFile(filepath.Join(claudeDirectory, "settings.json"))
 	if err != nil {
 		return ""
 	}

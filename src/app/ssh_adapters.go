@@ -200,7 +200,7 @@ func (adapter updateTerminals) StartLogin(terminalID string, title string, comma
 	return err
 }
 
-func (adapter updateTerminals) StartUpdate(terminalID string, title string, command []string) error {
+func (adapter updateTerminals) StartUpdate(terminalID string, title string, command []string, environment map[string]string) error {
 	home, _ := os.UserHomeDir()
 	_, err := adapter.manager.Start(terminals.StartOptions{
 		TerminalID:       terminalID,
@@ -208,6 +208,7 @@ func (adapter updateTerminals) StartUpdate(terminalID string, title string, comm
 		Title:            title,
 		Command:          command,
 		WorkingDirectory: home,
+		Environment:      environment,
 	})
 	return err
 }
