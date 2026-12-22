@@ -30,9 +30,45 @@ func NewService(repository *Repository, publisher eventbus.Publisher) *Service {
 	return &Service{repository: repository, publisher: publisher}
 }
 
-// List returns every project.
+// List returns every project. A plain folder that has become the root of a
+// git repository since it was added, by git init or a clone, is recorded as
+// a repository from then on.
 func (service *Service) List() ([]domain.Project, error) {
-	return service.repository.List()
+	projects, err := service.repository.List()
+	if err != nil {
+		return nil, err
+	}
+	for index := range projects {
+		if projects[index].GitRepository {
+			continue
+		}
+		if detected, changed := detectRepository(projects[index]); changed {
+			if err := service.repository.Save(detected); err != nil {
+				return nil, err
+			}
+			projects[index] = detected
+		}
+	}
+	return projects, nil
+}
+
+// detectRepository tells whether the folder of a plain project is now the
+// root of a git repository. It asks git only when the folder holds a .git
+// entry, so listing plain folders stays cheap.
+func detectRepository(project domain.Project) (domain.Project, bool) {
+	if _, err := os.Stat(filepath.Join(project.Path, ".git")); err != nil {
+		return project, false
+	}
+	ctx := context.Background()
+	root, err := repositoryRoot(ctx, project.Path)
+	if err != nil || resolveLinks(root) != resolveLinks(project.Path) {
+		return project, false
+	}
+	project.GitRepository = true
+	if project.BaseBranch == "" {
+		project.BaseBranch = detectBaseBranch(ctx, project.Path)
+	}
+	return project, true
 }
 
 // Add registers a folder. Inside a git repository, the repository root is

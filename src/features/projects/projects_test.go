@@ -5,7 +5,9 @@ import (
 	"runtime"
 	"strings"
 	"testing"
+	"time"
 
+	"github.com/overdrive-app/overdrive/src/domain"
 	"github.com/overdrive-app/overdrive/src/shared/database"
 	"github.com/overdrive-app/overdrive/src/shared/failures"
 	"github.com/overdrive-app/overdrive/src/shared/gittest"
@@ -60,6 +62,47 @@ func TestAddRegistersAFolderOutsideGitWithoutWorktrees(t *testing.T) {
 	}
 	if _, err := service.Add(project.Path + "/missing"); !failures.Is(err, failures.KindNotFound) {
 		t.Fatalf("Add() of a missing folder = %v, want not found", err)
+	}
+}
+
+func TestListRecordsAFolderThatBecameARepository(t *testing.T) {
+	service := newTestService(t)
+	folder := t.TempDir()
+	project, err := service.Add(folder)
+	if err != nil || project.GitRepository {
+		t.Fatalf("Add() = %+v, %v, want a plain folder", project, err)
+	}
+
+	gittest.Run(t, project.Path, "init", "--initial-branch=main")
+	gittest.WriteFile(t, project.Path, "README.md", "# test\n")
+	gittest.Run(t, project.Path, "add", "README.md")
+	gittest.Run(t, project.Path, "commit", "--message", "initial commit")
+
+	projects, err := service.List()
+	if err != nil || len(projects) != 1 {
+		t.Fatalf("List() = %+v, %v", projects, err)
+	}
+	if !projects[0].GitRepository || projects[0].BaseBranch != "main" {
+		t.Fatalf("List() = %+v, want a repository on main", projects[0])
+	}
+	stored, err := service.repository.Find(project.ID)
+	if err != nil || !stored.GitRepository {
+		t.Fatalf("stored project = %+v, %v, want it recorded as a repository", stored, err)
+	}
+}
+
+func TestListKeepsAFolderInsideAnotherRepositoryPlain(t *testing.T) {
+	service := newTestService(t)
+	repository := gittest.NewRepository(t)
+	gittest.WriteFile(t, repository, "nested/.git/HEAD", "not a repository")
+	project := domain.Project{ID: domain.NewIdentifier(), Name: "nested", Path: repository + "/nested", CreatedAt: time.Now()}
+	if err := service.repository.Save(project); err != nil {
+		t.Fatal(err)
+	}
+
+	projects, err := service.List()
+	if err != nil || len(projects) != 1 || projects[0].GitRepository {
+		t.Fatalf("List() = %+v, %v, want %s to stay plain", projects, err, project.Path)
 	}
 }
 
