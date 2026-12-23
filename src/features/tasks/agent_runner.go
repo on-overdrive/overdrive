@@ -64,6 +64,9 @@ type AgentStartRequest struct {
 	// keeps; empty keeps those the resumed session started with.
 	Model  string `json:"model,omitempty"`
 	Effort string `json:"effort,omitempty"`
+	// Configured takes Choice and Mode as they are, even empty, in place of
+	// those of the resumed session. Only the backend sets it.
+	Configured bool `json:"-"`
 }
 
 // stoppedExitCode is the exit code of a process the user or the application
@@ -204,6 +207,9 @@ func (orchestrator *Orchestrator) StartAgent(request AgentStartRequest) error {
 		return err
 	}
 
+	if resumed != nil && request.Configured {
+		resumed.Choice = choice
+	}
 	session, err := orchestrator.recordSession(task.ID, terminalID, providerIdentifier, specification, command, resumed)
 	if err != nil {
 		return err
@@ -248,7 +254,10 @@ func (orchestrator *Orchestrator) workOf(request AgentStartRequest, terminalID s
 	}
 	session, err := orchestrator.sessionToResume(request.TaskID, terminalID, request.SessionID)
 	if err != nil || session.ProviderIdentifier != providerIdentifier {
-		return domain.AgentWorkUser, domain.ModelChoice{}
+		return domain.AgentWorkUser, request.Choice
+	}
+	if request.Configured {
+		return session.Work, request.Choice
 	}
 	return session.Work, session.Choice
 }

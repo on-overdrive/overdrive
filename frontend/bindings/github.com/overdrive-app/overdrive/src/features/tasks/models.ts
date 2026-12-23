@@ -116,6 +116,12 @@ export interface CreateRequest {
     "effort"?: string;
 
     /**
+     * Mode is the permission mode chosen for this task; empty for that of the
+     * settings.
+     */
+    "mode"?: string;
+
+    /**
      * LeadTaskID is the task whose agent leads the new one; empty for none.
      */
     "leadTaskId"?: string;

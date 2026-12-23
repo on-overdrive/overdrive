@@ -119,6 +119,9 @@ type CreateRequest struct {
 	// those of the settings.
 	Model  string `json:"model,omitempty"`
 	Effort string `json:"effort,omitempty"`
+	// Mode is the permission mode chosen for this task; empty for that of the
+	// settings.
+	Mode string `json:"mode,omitempty"`
 	// LeadTaskID is the task whose agent leads the new one; empty for none.
 	LeadTaskID string `json:"leadTaskId,omitempty"`
 	// LeadTerminalID is the terminal of that agent; empty for the first one.
@@ -239,6 +242,7 @@ func (orchestrator *Orchestrator) prepare(task domain.Task, project domain.Proje
 	start := AgentStartRequest{
 		TaskID: task.ID, TerminalID: domain.AgentTerminalID(task.ID), Prompt: request.Prompt, Work: request.Work,
 		Choice: domain.ModelChoice{Model: strings.TrimSpace(request.Model), Effort: request.Effort},
+		Mode:   request.Mode,
 	}
 	if err := orchestrator.StartAgent(start); err != nil {
 		fail("Could not start the agent", err)

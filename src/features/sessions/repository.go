@@ -36,10 +36,10 @@ func (repository *Repository) Start(session domain.AgentSession) error {
 }
 
 // Reopen records that a resumed session runs again, and has not ended: when
-// its latest run started, in which terminal, sandbox and mode.
+// its latest run started, in which terminal, sandbox and mode, with which model.
 func (repository *Repository) Reopen(session domain.AgentSession) error {
-	_, err := repository.database.Exec(`UPDATE agent_sessions SET terminal_id = ?, started_at = ?, ended_at = '', exit_code = NULL, sandbox = ?, mode = ?, mode_chosen = ? WHERE id = ?`,
-		session.TerminalID, database.FormatTime(session.StartedAt), string(session.Sandbox), session.Mode, session.ModeChosen, session.ID)
+	_, err := repository.database.Exec(`UPDATE agent_sessions SET terminal_id = ?, started_at = ?, ended_at = '', exit_code = NULL, sandbox = ?, mode = ?, mode_chosen = ?, model = ?, effort = ? WHERE id = ?`,
+		session.TerminalID, database.FormatTime(session.StartedAt), string(session.Sandbox), session.Mode, session.ModeChosen, session.Choice.Model, session.Choice.Effort, session.ID)
 	if err != nil {
 		return fmt.Errorf("reopening the agent session: %w", err)
 	}

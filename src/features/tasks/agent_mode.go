@@ -9,7 +9,7 @@ import (
 // modeOf is the mode chosen for an agent: as asked, or else the one chosen for
 // the session it resumes; empty to follow the options of the agent.
 func (orchestrator *Orchestrator) modeOf(request AgentStartRequest, terminalID string, providerIdentifier string) string {
-	if request.Mode != "" || !request.Resume {
+	if request.Mode != "" || request.Configured || !request.Resume {
 		return request.Mode
 	}
 	session, err := orchestrator.sessionToResume(request.TaskID, terminalID, request.SessionID)

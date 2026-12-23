@@ -235,6 +235,11 @@ func (fake *fakeSessions) LatestForAgent(string, string) (domain.AgentSession, e
 	return fake.sessions[len(fake.sessions)-1], nil
 }
 
+func (fake *fakeSessions) List(string) ([]domain.AgentSession, error) {
+	listed := fake.all()
+	slices.Reverse(listed)
+	return listed, nil
+}
 func (fake *fakeSessions) Find(sessionID string) (domain.AgentSession, error) {
 	fake.mutex.Lock()
 	defer fake.mutex.Unlock()

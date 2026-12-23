@@ -324,6 +324,8 @@ type SessionStore interface {
 	InterruptOpen(running []string) error
 	LatestForAgent(taskID string, terminalID string) (domain.AgentSession, error)
 	Find(sessionID string) (domain.AgentSession, error)
+	// List returns the sessions of a task, newest first.
+	List(taskID string) ([]domain.AgentSession, error)
 }
 
 // BranchReader tells which branch a worktree has checked out.
