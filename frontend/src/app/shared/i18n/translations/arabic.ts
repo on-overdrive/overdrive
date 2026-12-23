@@ -2194,4 +2194,6 @@ export const ARABIC: Record<string, string> = {
     'لا يوجد رابط يؤدي إلى {stage}: لا يمكن للوكيل إرسال مهمة إليها',
   'Add the link': 'إضافة الرابط',
   Stages: 'المراحل',
+  'Shows the tasks of every project in the stages of a workflow. Agents move their tasks on by themselves, and start on the instruction of each stage':
+    'يعرض مهام كل المشاريع ضمن مراحل سير عمل. يدفع الوكلاء مهامهم إلى الأمام بأنفسهم ويبدؤون بتعليمات كل مرحلة',
 };

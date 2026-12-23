@@ -6,6 +6,7 @@ import { Owner } from '@backend/features/workflows';
 import { ReviewsStore } from '@core/integrations/reviews-store';
 import { ToastStore } from '@core/notifications/toast-store';
 import { BotsStore } from '@core/workspace/bots-store';
+import { PanelsStore } from '@core/workspace/panels-store';
 import { ProjectsStore } from '@core/workspace/projects-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { FactoryStore } from './factory-store';
@@ -75,6 +76,7 @@ describe('FactoryStore', () => {
         { provide: ToastStore, useValue: { showFailure } },
       ],
     });
+    TestBed.inject(PanelsStore).factoryEnabled.set(true);
     store = TestBed.inject(FactoryStore);
     store.workflows.set([workflow(0, 'simple'), workflow(2, 'bugs')]);
   });
@@ -106,6 +108,12 @@ describe('FactoryStore', () => {
     });
     expect(places()['new']).toBe('done');
     expect(store.selected()?.owner).toBe(Owner.OwnerAgent);
+  });
+
+  it('holds no task while the factory is off', () => {
+    expect(store.entryOf('new')).toBeDefined();
+    TestBed.inject(PanelsStore).factoryEnabled.set(false);
+    expect(store.entryOf('new')).toBeUndefined();
   });
 
   it('offers the instruction of the stage a task moves to, not when it only changes hands', async () => {

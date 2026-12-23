@@ -23,6 +23,7 @@ describe('PanelsStore review', () => {
 
   it('goes back to the factory it was opened from, unless the user went elsewhere', () => {
     const panels = new PanelsStore();
+    panels.factoryEnabled.set(true);
     panels.toggleFactory();
     panels.openReview();
     expect([panels.factoryOpen(), panels.reviewOpen()]).toEqual([false, true]);
@@ -69,8 +70,21 @@ describe('PanelsStore conversations of a bot', () => {
 });
 
 describe('PanelsStore factory', () => {
+  it('shows nothing of the factory while its experiment is off', () => {
+    const panels = new PanelsStore();
+    panels.toggleFactory();
+    expect(panels.factoryOpen()).toBe(false);
+    panels.closeFactory();
+    panels.factoryEnabled.set(true);
+    panels.toggleFactory();
+    expect(panels.factoryOpen()).toBe(true);
+    panels.factoryEnabled.set(false);
+    expect(panels.factoryOpen()).toBe(false);
+  });
+
   it('shows the factory, the board or a page, one at a time', () => {
     const panels = new PanelsStore();
+    panels.factoryEnabled.set(true);
     panels.openBoard();
     panels.toggleFactory();
     expect([panels.factoryOpen(), panels.boardOpen()]).toEqual([true, false]);

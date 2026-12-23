@@ -40,6 +40,7 @@ describe('ApproveButton', () => {
       ],
     });
     panels = TestBed.inject(PanelsStore);
+    panels.factoryEnabled.set(true);
     panels.toggleFactory();
     panels.openReview();
     const fixture = TestBed.createComponent(ApproveButton);

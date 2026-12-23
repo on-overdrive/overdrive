@@ -12,6 +12,7 @@ import { ToastStore } from '@core/notifications/toast-store';
 import { inDesktopHost } from '@core/runtime/desktop-host';
 import { onRuntimeEvent } from '@core/runtime/runtime-events';
 import { BotsStore } from '@core/workspace/bots-store';
+import { PanelsStore } from '@core/workspace/panels-store';
 import { ProjectsStore } from '@core/workspace/projects-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { I18nStore } from '@shared/i18n/i18n-store';
@@ -32,6 +33,7 @@ export const ALL_PROJECTS = '';
 export class FactoryStore {
   private readonly tasksStore = inject(TasksStore);
   private readonly projects = inject(ProjectsStore);
+  private readonly panels = inject(PanelsStore);
   private readonly bots = inject(BotsStore);
   private readonly reviews = inject(ReviewsStore);
   private readonly toasts = inject(ToastStore);
@@ -69,8 +71,14 @@ export class FactoryStore {
     this.inWorkflow().find((entry) => entry.task.id === this.chosenTaskId()),
   );
 
-  /** The worktrees of the projects of the sidebar, but those of the bots. */
+  /**
+   * The worktrees of the projects of the sidebar, but those of the bots. None
+   * while the factory is off: a review then goes through no stage.
+   */
   private readonly entries = computed<FactoryTask[]>(() => {
+    if (!this.panels.factoryEnabled()) {
+      return [];
+    }
     const visible = new Set(this.projects.visible().map((project) => project.id));
     const placements = new Map(this.placements().map((place) => [place.taskId, place]));
     return this.tasksStore

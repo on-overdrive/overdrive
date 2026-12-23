@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { Window } from '@wailsio/runtime';
 import { PullRequestBoardStore } from '@features/pull-request-board/pull-request-board-store';
+import { FactoryExperiment } from '@core/workspace/factory-experiment';
 import { PanelsStore } from '@core/workspace/panels-store';
 import { PluginInterfaceStore } from '@core/plugins/plugin-interface-store';
 import { SidePanelVisibility } from '@core/workspace/side-panel-visibility';
@@ -34,6 +35,7 @@ export class TitleBar {
   /** The window of Windows has no frame: the title bar draws its buttons. */
   protected readonly withWindowControls = inDesktopHost() && onWindows();
   protected readonly panels = inject(PanelsStore);
+  protected readonly factory = inject(FactoryExperiment);
   protected readonly sidePanel = inject(SidePanelVisibility);
   protected readonly pullRequests = inject(PullRequestBoardStore);
   protected readonly plugins = inject(PluginInterfaceStore);

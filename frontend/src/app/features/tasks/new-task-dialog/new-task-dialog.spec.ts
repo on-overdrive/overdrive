@@ -116,7 +116,9 @@ describe('NewTaskDialog', () => {
     await createFrom({ assignee: '', assignedToMe: false });
     expect(create).toHaveBeenLastCalledWith(expect.objectContaining({ prompt: '' }));
     TestBed.inject(SelectionStore).openNewTask('web');
-    TestBed.inject(PanelsStore).toggleFactory();
+    const panels = TestBed.inject(PanelsStore);
+    panels.factoryEnabled.set(true);
+    panels.toggleFactory();
     await createFrom({ assignee: '', assignedToMe: false });
     expect(create).toHaveBeenLastCalledWith(
       expect.objectContaining({ prompt: expect.stringContaining('WEB-44') }),

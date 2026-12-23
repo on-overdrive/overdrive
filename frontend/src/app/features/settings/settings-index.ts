@@ -41,6 +41,10 @@ export const SETTINGS_INDEX: Partial<Record<SettingsSection, IndexedSetting[]>> 
       hint: 'Agents with a personality and a memory, that you talk to, that plan tasks and react when Overdrive opens or the computer wakes',
     },
     {
+      label: 'Factory',
+      hint: 'Shows the tasks of every project in the stages of a workflow. Agents move their tasks on by themselves, and start on the instruction of each stage',
+    },
+    {
       label: 'Color the usage bars by pace',
       hint: 'Green while the Claude limits hold at this pace, orange when they get close, red when they would be reached before the reset',
     },

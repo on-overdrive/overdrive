@@ -194,6 +194,7 @@ export class WorkspaceCommands {
         title: 'Show the factory',
         group: 'General',
         icon: 'factory',
+        available: () => this.panels.factoryEnabled(),
         run: () => this.panels.toggleFactory(),
       },
       {

@@ -2156,4 +2156,6 @@ export const CHINESE: Record<string, string> = {
     '没有连接通向 {stage}：代理无法将任务发送到那里',
   'Add the link': '添加连接',
   Stages: '阶段',
+  'Shows the tasks of every project in the stages of a workflow. Agents move their tasks on by themselves, and start on the instruction of each stage':
+    '在工作流的各个阶段中显示所有项目的任务。代理会自行推进任务，并从每个阶段的指令开始',
 };

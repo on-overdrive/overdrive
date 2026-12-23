@@ -1,4 +1,4 @@
-import { Injectable, signal } from '@angular/core';
+import { computed, Injectable, signal } from '@angular/core';
 
 const SIDE_PANEL_STORAGE_KEY = 'overdrive.side-panel';
 const COMPACT_SIDEBAR_STORAGE_KEY = 'overdrive.compact-sidebar';
@@ -46,8 +46,11 @@ export class PanelsStore {
   readonly searchFocusRequest = signal(0);
   /** The pull request board covers the task area while it is open. */
   readonly boardOpen = signal(false);
+  /** Whether the experiment of the factory is on; `FactoryExperiment` keeps it. */
+  readonly factoryEnabled = signal(false);
+  private readonly factoryWanted = signal(false);
   /** The factory covers the whole window but its bars while it is open. */
-  readonly factoryOpen = signal(false);
+  readonly factoryOpen = computed(() => this.factoryEnabled() && this.factoryWanted());
   /** The page of a plugin covering the task area, by its key; empty for none. */
   readonly pluginPage = signal('');
   /** The review of the task on screen covers the task area while it is open. */
@@ -184,11 +187,11 @@ export class PanelsStore {
   toggleFactory(): void {
     this.boardOpen.set(false);
     this.pluginPage.set('');
-    this.factoryOpen.update((open) => !open);
+    this.factoryWanted.set(this.factoryEnabled() && !this.factoryOpen());
   }
 
   closeFactory(): void {
-    this.factoryOpen.set(false);
+    this.factoryWanted.set(false);
   }
 
   togglePluginPage(key: string): void {
@@ -227,7 +230,7 @@ export class PanelsStore {
     if (fromFactory) {
       this.boardOpen.set(false);
       this.pluginPage.set('');
-      this.factoryOpen.set(true);
+      this.factoryWanted.set(true);
     }
   }
 

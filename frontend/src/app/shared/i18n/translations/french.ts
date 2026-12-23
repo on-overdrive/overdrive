@@ -2365,4 +2365,6 @@ export const FRENCH: Record<string, string> = {
     'Aucun lien ne mène à {stage} : l’agent ne peut pas y envoyer de tâche',
   'Add the link': 'Ajouter le lien',
   Stages: 'Étapes',
+  'Shows the tasks of every project in the stages of a workflow. Agents move their tasks on by themselves, and start on the instruction of each stage':
+    'Montre les tâches de tous les projets dans les étapes d’un workflow. Les agents font avancer leurs tâches eux-mêmes, et commencent par l’instruction de chaque étape',
 };

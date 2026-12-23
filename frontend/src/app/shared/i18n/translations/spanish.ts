@@ -2235,4 +2235,6 @@ export const SPANISH: Record<string, string> = {
     'Ningún enlace lleva a {stage}: el agente no puede enviar tareas allí',
   'Add the link': 'Añadir el enlace',
   Stages: 'Etapas',
+  'Shows the tasks of every project in the stages of a workflow. Agents move their tasks on by themselves, and start on the instruction of each stage':
+    'Muestra las tareas de todos los proyectos en las etapas de un flujo de trabajo. Los agentes hacen avanzar sus tareas por sí mismos y empiezan por la instrucción de cada etapa',
 };

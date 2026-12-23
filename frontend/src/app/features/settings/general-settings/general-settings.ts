@@ -2,6 +2,7 @@ import { BotsStore } from '@core/workspace/bots-store';
 import { Component, computed, inject, signal } from '@angular/core';
 import { Service as TasksService } from '@backend/features/tasks';
 import { inDesktopHost } from '@core/runtime/desktop-host';
+import { FactoryExperiment } from '@core/workspace/factory-experiment';
 import { UsageStore } from '@core/workspace/usage-store';
 import { FetchStore } from '@core/workspace/fetch-store';
 import { ConfirmationStore } from '@core/dialogs/confirmation-store';
@@ -60,6 +61,7 @@ const FETCH_INTERVALS: SegmentOption<string>[] = [
 export class GeneralSettings {
   protected readonly chat = inject(ChatPreferenceStore);
   protected readonly bots = inject(BotsStore);
+  protected readonly factory = inject(FactoryExperiment);
   protected readonly jumpBackIn = inject(JumpBackInStore);
   private readonly fetches = inject(FetchStore);
   protected readonly i18n = inject(I18nStore);
