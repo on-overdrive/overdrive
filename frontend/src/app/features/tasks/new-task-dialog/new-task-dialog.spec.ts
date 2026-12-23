@@ -123,6 +123,20 @@ describe('NewTaskDialog', () => {
     );
   });
 
+  it('starts with the agent it is offered, unless it cannot', async () => {
+    const chosen = { model: 'opus', effort: 'max', mode: 'plan' };
+    const offer = (providerIdentifier: string) =>
+      TestBed.inject(SelectionStore).openNewTask('web', { providerIdentifier, ...chosen });
+    offer('claude-code');
+    await createFrom({ assignee: '', assignedToMe: false });
+    expect(create).toHaveBeenLastCalledWith(expect.objectContaining(chosen));
+    offer('removed');
+    await createFrom({ assignee: '', assignedToMe: false });
+    expect(create).toHaveBeenLastCalledWith(
+      expect.objectContaining({ providerIdentifier: 'claude-code', model: undefined }),
+    );
+  });
+
   it('creates the task on a new branch named after it, from the base branch', async () => {
     await createFrom({ assignee: '', assignedToMe: false });
 

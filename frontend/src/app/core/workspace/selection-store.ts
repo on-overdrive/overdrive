@@ -7,6 +7,14 @@ export type SidebarView = 'projects' | 'branches' | 'bots';
 const VIEW_STORAGE_KEY = 'overdrive.sidebar-view';
 const LAST_BOT_STORAGE_KEY = 'overdrive.last-bot';
 
+/** The agent offered for a new task, and how it runs; empty for the defaults. */
+export interface NewTaskAgent {
+  providerIdentifier: string;
+  model: string;
+  effort: string;
+  mode: string;
+}
+
 /**
  * The task on screen, or the bot in its place, and the view of the sidebar,
  * kept in step: the bots view shows the last bot, the others the last task.
@@ -28,6 +36,8 @@ export class SelectionStore {
   readonly skillsOpen = signal(false);
   /** The project a new task is created in. */
   readonly projectIdForNewTask = signal<string | undefined>(undefined);
+  /** The agent the new task is offered; undefined for the usual one. */
+  readonly agentForNewTask = signal<NewTaskAgent | undefined>(undefined);
   /** The workspace a new agent starts in. */
   readonly taskIdForNewAgent = signal<string | undefined>(undefined);
   /** The session whose work goes to another agent. */
@@ -100,7 +110,8 @@ export class SelectionStore {
     this.setSidebarView('bots');
   }
 
-  openNewTask(projectId: string): void {
+  openNewTask(projectId: string, agent?: NewTaskAgent): void {
+    this.agentForNewTask.set(agent);
     this.projectIdForNewTask.set(projectId);
   }
 

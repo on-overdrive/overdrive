@@ -66,7 +66,7 @@ export class NewTaskDialog {
   /** The issue read from its tracker, when one is connected. */
   protected readonly trackerIssue = signal<TrackerIssue | undefined>(undefined);
   private readonly issueField = viewChild(IssueField);
-  protected readonly providerIdentifier = signal(this.agents.defaultProvider());
+  protected readonly providerIdentifier = signal(this.offeredProvider());
   /** The default profile, unless it disappeared since it was chosen. */
   protected readonly profileIdentifier = signal(
     this.profiles
@@ -90,6 +90,14 @@ export class NewTaskDialog {
       !!this.branchField()?.complete() &&
       !this.submitting(),
   );
+
+  /** The agent the task is offered, such as that of its stage in the factory, when it can start. */
+  private offeredProvider(): string {
+    const offered = this.selection.agentForNewTask()?.providerIdentifier;
+    return this.agents.usable().some((provider) => provider.identifier === offered)
+      ? offered!
+      : this.agents.defaultProvider();
+  }
 
   /** An issue link pasted in the title goes to the issue field. */
   protected changeTitle(field: HTMLInputElement): void {
@@ -130,6 +138,9 @@ export class NewTaskDialog {
       return;
     }
     this.submitting.set(true);
+    // The model and the mode of an agent mean nothing to another the user chose instead.
+    const offered = this.selection.agentForNewTask();
+    const agent = offered?.providerIdentifier === this.providerIdentifier() ? offered : undefined;
     try {
       // The dialog may be closed while the tracker or the user answers.
       if (!(await this.issueIsFree()) || this.project() !== project) {
@@ -153,8 +164,13 @@ export class NewTaskDialog {
         pinnedFiles: [],
         withoutAgent: false,
         prompt: this.firstInstruction(),
+        model: agent?.model,
+        effort: agent?.effort,
+        mode: agent?.mode,
       });
-      this.agents.rememberDefault(this.providerIdentifier());
+      if (!agent) {
+        this.agents.rememberDefault(this.providerIdentifier());
+      }
       if (branch.branchName) {
         rememberNewTask(project.id, branch.startedFrom, branchPrefixOf(branch.branchName));
       }
