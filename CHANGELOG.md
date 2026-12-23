@@ -30,7 +30,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   it to the agent, leads back to the factory. Approve them there to move the
   task to the next stage; sending comments moves it back to its agent, and a
   message that asks for changes has the agent take it back. Double click a
-  workflow to rename it.
+  workflow to rename it. In the advanced settings of a stage, choose the agent
+  that works there, with its model, effort and permission mode: it takes over
+  when a task arrives, once the previous agent ends its turn. Type @ in the
+  instruction of a stage to mention another one.
 - In the history, an expanded commit shows its whole message, author and
   hash, without cutting them. A click on one of its files shows what the
   commit changed in it.
