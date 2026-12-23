@@ -9,7 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- A Factory button, next to the pull requests, shows the tasks of every
+- The factory, an experiment to turn on in the settings, under General: its
+  button, next to the pull requests, shows the tasks of every
   project in the stages of a workflow, over the whole window. Start from one of
   three workflows or from a custom one, add others beside it, and edit their
   stages and the links between them. Tasks take their stage from their
