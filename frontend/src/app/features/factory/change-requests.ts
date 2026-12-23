@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { Owner } from '@backend/features/workflows';
-import { changesReturn } from './factory-task';
+import { changesReturn } from './stage-paths';
 import { FactoryStore } from './factory-store';
 
 /** What asking an agent for changes does to its task. */

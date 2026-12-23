@@ -5,7 +5,8 @@ import { PanelsStore } from '@core/workspace/panels-store';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { Icon } from '@shared/icon/icon';
-import { approvedStages, type FactoryTask, type NextStage } from '../factory-task';
+import { type FactoryTask } from '../factory-task';
+import { approvedStages, type NextStage } from '../stage-paths';
 import { FactoryStore } from '../factory-store';
 
 /**

@@ -12,7 +12,8 @@ import { pullRequestLook } from '@shared/review-states';
 import { SegmentedControl, type SegmentOption } from '@shared/segmented-control/segmented-control';
 import { FactoryMenus } from '../factory-menus';
 import { FactoryStore } from '../factory-store';
-import { nextStages, type FactoryTask } from '../factory-task';
+import { type FactoryTask } from '../factory-task';
+import { nextStages } from '../stage-paths';
 import { stageIcon } from '../stage-icon';
 
 /** A task of the factory: where it works, who it is for, and where it can go. */
