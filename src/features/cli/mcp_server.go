@@ -332,12 +332,12 @@ func commandForTool(name string, raw json.RawMessage) ([]string, error) {
 		return withSwitch(withOptional([]string{"team", "signal", arguments.Signal}, "--message", arguments.Message), "--failed", arguments.Failed), nil
 	case "team_wait":
 		return withSwitch([]string{"team", "wait", arguments.Signal}, "--next", arguments.Next == true), nil
-	case "stage_show":
+	case toolStageShow:
 		return withTask([]string{"stage", "show"}, arguments.Task), nil
-	case "stage_finish":
+	case toolStageFinish:
 		next, _ := arguments.Next.(string)
 		return withOptional([]string{"stage", "finish", arguments.Stage}, "--next", next), nil
-	case "stage_move":
+	case toolStageMove:
 		return append(withTask([]string{"stage", "move"}, arguments.Task), "--to", arguments.Stage), nil
 	case "app_run":
 		return withOptional([]string{"app", "run"}, commandSeparator, arguments.Command), nil

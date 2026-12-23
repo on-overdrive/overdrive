@@ -95,7 +95,7 @@ func ObservePullRequest(service *Service, taskID string, state string) error {
 	if err != nil || (seen && (state == known || state == "")) {
 		return err
 	}
-	current, found, err := locate(service.repository, taskID)
+	current, found, err := service.locate(taskID)
 	if err != nil {
 		return err
 	}

@@ -87,6 +87,9 @@ Deleting the lead leaves its members as tasks of their own.
 
 ## Stages
 
+The stages are those of the factory, an experiment to turn on in the settings,
+under General. While it is off, agents hear nothing of them.
+
 Each agent is told the stage of its task in the workflow of the factory, the
 instruction of that stage and the stages that may follow. It moves the task on
 itself once the work of the stage is done:

@@ -14,7 +14,7 @@ func newTestService(t *testing.T) (*Service, *sql.DB) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = connection.Close() })
-	return NewService(NewRepository(connection), &toldAgents{}, nil), connection
+	return NewService(NewRepository(connection), &toldAgents{}, memorySettings{enabledSettingKey: "true"}, nil), connection
 }
 
 func sample() Workflow {

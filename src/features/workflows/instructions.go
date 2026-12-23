@@ -49,7 +49,7 @@ func (service *Service) Instruct(instruction Instruction) error {
 	}
 	service.moving.Lock()
 	defer service.moving.Unlock()
-	current, found, err := locate(service.repository, instruction.TaskID)
+	current, found, err := service.locate(instruction.TaskID)
 	if err != nil {
 		return err
 	}

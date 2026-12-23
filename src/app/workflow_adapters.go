@@ -2,8 +2,11 @@ package app
 
 import (
 	"log/slog"
+	"slices"
 
 	"github.com/overdrive-app/overdrive/src/domain"
+	"github.com/overdrive-app/overdrive/src/features/agents"
+	"github.com/overdrive-app/overdrive/src/features/cli"
 	"github.com/overdrive-app/overdrive/src/features/conversations"
 	"github.com/overdrive-app/overdrive/src/features/tasks"
 	"github.com/overdrive-app/overdrive/src/features/teams"
@@ -114,10 +117,11 @@ func (adapter workflowAgents) Switch(instruction workflows.Instruction, choice w
 // workflowStandings tells the agents the stage of their task.
 type workflowStandings struct {
 	repository *workflows.Repository
+	settings   workflows.Settings
 }
 
 func (adapter workflowStandings) Standing(taskID string) (*domain.WorkflowStanding, error) {
-	return workflows.StandingOf(adapter.repository, taskID)
+	return workflows.StandingOf(adapter.repository, adapter.settings, taskID)
 }
 
 // commandLineStages lets the agents move the tasks through their workflow.
@@ -149,4 +153,15 @@ func (adapter workflowPullRequests) ObservePullRequest(taskID string, state stri
 			slog.Error("following the pull request of a task", "task", taskID, "error", err)
 		}
 	}()
+}
+
+// withoutStages hides the tools of the stages from the agents that start
+// while the factory is off.
+func withoutStages(servers func(string, []string) []agents.MCPServer, settings workflows.Settings) func(string, []string) []agents.MCPServer {
+	return func(taskID string, leftOutTools []string) []agents.MCPServer {
+		if !workflows.IsEnabled(settings) {
+			leftOutTools = append(slices.Clone(leftOutTools), cli.StageTools()...)
+		}
+		return servers(taskID, leftOutTools)
+	}
 }

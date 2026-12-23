@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 	"os"
+	"slices"
 	"strings"
 	"time"
 
@@ -13,6 +14,7 @@ import (
 	"github.com/overdrive-app/overdrive/src/features/sshconnections"
 	"github.com/overdrive-app/overdrive/src/features/tasks"
 	"github.com/overdrive-app/overdrive/src/features/terminals"
+	"github.com/overdrive-app/overdrive/src/features/workflows"
 )
 
 // sshTasks gives the SSH connections the task of an agent.
@@ -133,10 +135,15 @@ func overdriveMCPServers(executable string) func(taskID string, leftOutTools []s
 }
 
 // overdriveTools lists the MCP tools of Overdrive for the settings.
-type overdriveTools struct{}
+type overdriveTools struct {
+	settings workflows.Settings
+}
 
-func (overdriveTools) List() []tasks.OverdriveTool {
+func (adapter overdriveTools) List() []tasks.OverdriveTool {
 	offered := cli.MCPTools()
+	if !workflows.IsEnabled(adapter.settings) {
+		offered = slices.DeleteFunc(offered, func(tool cli.MCPTool) bool { return slices.Contains(cli.StageTools(), tool.Name) })
+	}
 	listed := make([]tasks.OverdriveTool, len(offered))
 	for index, tool := range offered {
 		listed[index] = tasks.OverdriveTool{Name: tool.Name, Description: tool.Description}

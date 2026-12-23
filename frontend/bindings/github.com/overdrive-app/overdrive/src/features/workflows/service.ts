@@ -31,6 +31,13 @@ export function Delete(id: string): $CancellablePromise<void> {
 }
 
 /**
+ * Enabled reports whether the factory is on.
+ */
+export function Enabled(): $CancellablePromise<boolean> {
+    return $Call.ByID(715780527);
+}
+
+/**
  * Instruct sends a message of the user to the agent of a task: the one of
  * its stage, when it has its own.
  */
@@ -64,6 +71,14 @@ export function Placements(): $CancellablePromise<$models.Placement[] | null> {
  */
 export function Save(workflow: $models.Workflow): $CancellablePromise<$models.Workflow> {
     return $Call.ByID(309247119, workflow);
+}
+
+/**
+ * SetEnabled turns the factory on or off. The workflows and the stages of the
+ * tasks are kept.
+ */
+export function SetEnabled(enabled: boolean): $CancellablePromise<void> {
+    return $Call.ByID(888740831, enabled);
 }
 
 /**

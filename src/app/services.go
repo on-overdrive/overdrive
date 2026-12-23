@@ -231,7 +231,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		Agents: agentLauncher{
 			registry:         agentRegistry,
 			options:          agentsService,
-			mcpServers:       overdriveMCPServers(hookExecutable()),
+			mcpServers:       withoutStages(overdriveMCPServers(hookExecutable()), settingsRepository),
 			accountDirectory: claudeAccounts.Directory,
 		},
 		Accounts:       claudeAccounts,
@@ -244,8 +244,8 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		Branches:       branchReader{},
 		Issues:         trackerIssues{jira: jiraService, linear: linearService},
 		SSHConnections: sshConnectionNames{repository: sshRepository},
-		Workflows:      workflowStandings{repository: workflowRepository},
-		OverdriveTools: overdriveTools{},
+		Workflows:      workflowStandings{repository: workflowRepository, settings: settingsRepository},
+		OverdriveTools: overdriveTools{settings: settingsRepository},
 		Conversations: agentConversations{
 			launcher:         agentLauncher{registry: agentRegistry},
 			claudeProjects:   claudecode.ProjectsDirectory(),
@@ -432,7 +432,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 	featureServices.Workflows = workflows.NewService(workflowRepository, workflowAgents{
 		agents: teamAgents{tasks: taskRepository, agents: taskAgentsOf(featureServices), gate: workGate},
 		tasks:  featureServices.Tasks,
-	}, bus)
+	}, settingsRepository, bus)
 	bus.Subscribe(domain.EventAgentStatusChanged, func(event eventbus.Event) {
 		if change, ok := event.Payload.(domain.AgentStatusChangedEvent); ok {
 			// Restarting an agent takes time, and reports statuses itself.

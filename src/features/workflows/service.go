@@ -13,6 +13,7 @@ import (
 type Service struct {
 	repository *Repository
 	agents     Agents
+	settings   Settings
 	publisher  eventbus.Publisher
 	now        func() time.Time
 	// moving orders the moves, each of which reads where the task is first.
@@ -23,8 +24,8 @@ type Service struct {
 }
 
 // NewService returns the workflows service.
-func NewService(repository *Repository, agents Agents, publisher eventbus.Publisher) *Service {
-	return &Service{repository: repository, agents: agents, publisher: publisher, now: time.Now, waiting: map[string]handOver{}}
+func NewService(repository *Repository, agents Agents, settings Settings, publisher eventbus.Publisher) *Service {
+	return &Service{repository: repository, agents: agents, settings: settings, publisher: publisher, now: time.Now, waiting: map[string]handOver{}}
 }
 
 // List returns every workflow, oldest first.

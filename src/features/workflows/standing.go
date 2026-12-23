@@ -147,8 +147,12 @@ func (workflow Workflow) described(stage Stage, condition string) domain.Workflo
 	}
 }
 
-// StandingOf tells where a task is in its workflow; nil without a workflow.
-func StandingOf(repository *Repository, taskID string) (*domain.WorkflowStanding, error) {
+// StandingOf tells where a task is in its workflow; nil without a workflow,
+// or while the factory is off.
+func StandingOf(repository *Repository, settings Settings, taskID string) (*domain.WorkflowStanding, error) {
+	if !IsEnabled(settings) {
+		return nil, nil
+	}
 	current, found, err := locate(repository, taskID)
 	if err != nil || !found {
 		return nil, err
@@ -167,7 +171,18 @@ func Standing(service *Service, taskID string) (domain.WorkflowStanding, error) 
 	return current.standing(), nil
 }
 
+// locate is the function of this name, for a factory that may be off.
+func (service *Service) locate(taskID string) (place, bool, error) {
+	if !service.Enabled() {
+		return place{}, false, nil
+	}
+	return locate(service.repository, taskID)
+}
+
 func (service *Service) located(taskID string) (place, error) {
+	if !service.Enabled() {
+		return place{}, conflict("the user turned the factory off: tasks have no stage")
+	}
 	current, found, err := locate(service.repository, taskID)
 	if err == nil && !found {
 		err = failures.New(failures.KindNotFound, "the user has no workflow: tasks have no stage")
