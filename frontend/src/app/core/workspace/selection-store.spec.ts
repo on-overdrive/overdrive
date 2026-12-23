@@ -8,6 +8,15 @@ describe('SelectionStore', () => {
     TestBed.resetTestingModule();
   });
 
+  it('tells a choice even of the same task, but not a task selected behind the factory', () => {
+    const selection = TestBed.inject(SelectionStore);
+    selection.select('task');
+    selection.select('task');
+    expect(selection.choices()).toBe(2);
+    selection.selectBehind('created');
+    expect([selection.taskId(), selection.choices()]).toEqual(['created', 2]);
+  });
+
   it('hides the bot on the projects view and shows the last task again', () => {
     const selection = TestBed.inject(SelectionStore);
     selection.select('task');

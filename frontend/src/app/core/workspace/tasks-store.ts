@@ -18,6 +18,7 @@ import {
 import { inDesktopHost } from '@core/runtime/desktop-host';
 import { onRuntimeEvent } from '@core/runtime/runtime-events';
 import { forgetChanged, tasksNeedingAttention, type SeenStatuses } from './attention';
+import { PanelsStore } from './panels-store';
 import { ResumeGuard, type ResumeDecision } from './resume-guard';
 import { SelectionStore } from './selection-store';
 import { arrangeTasks } from './task-order';
@@ -28,6 +29,7 @@ import { arrangeTasks } from './task-order';
 @Injectable({ providedIn: 'root' })
 export class TasksStore {
   private readonly selection = inject(SelectionStore);
+  private readonly panels = inject(PanelsStore);
   private readonly resumeGuard = inject(ResumeGuard);
 
   readonly tasks = signal<Task[]>([]);
@@ -68,7 +70,11 @@ export class TasksStore {
   async create(request: CreateRequest): Promise<Task> {
     const task = await TasksService.Create(request);
     this.upsert(task);
-    this.selection.select(task.id);
+    if (this.panels.factoryOpen()) {
+      this.selection.selectBehind(task.id);
+    } else {
+      this.selection.select(task.id);
+    }
     return task;
   }
 

@@ -21,6 +21,7 @@ export class TourStore {
   /** Shows a workspace first, so the tour has its buttons to point at. */
   start(): void {
     this.panels.closeBoard();
+    this.panels.closeFactory();
     this.panels.closeReview();
     const firstProject = this.projects.projects()[0];
     const main = firstProject && this.tasks.mainOf(firstProject.id);

@@ -46,6 +46,8 @@ export class PanelsStore {
   readonly searchFocusRequest = signal(0);
   /** The pull request board covers the task area while it is open. */
   readonly boardOpen = signal(false);
+  /** The factory covers the whole window but its bars while it is open. */
+  readonly factoryOpen = signal(false);
   /** The page of a plugin covering the task area, by its key; empty for none. */
   readonly pluginPage = signal('');
   /** The review of the task on screen covers the task area while it is open. */
@@ -63,6 +65,8 @@ export class PanelsStore {
    * puts it back once closed. Choosing a sidebar meanwhile keeps that choice.
    */
   private sidebarCompactedForReview = false;
+  /** Whether the review was opened from the factory, which shows again once it closes. */
+  private reviewFromFactory = false;
 
   resizeSidebar(delta: number): void {
     this.sidebarWidth.set(clamp(this.sidebarWidth() + delta, SIDEBAR_WIDTH));
@@ -162,11 +166,13 @@ export class PanelsStore {
   }
 
   toggleBoard(): void {
+    this.closeFactory();
     this.pluginPage.set('');
     this.boardOpen.update((open) => !open);
   }
 
   openBoard(): void {
+    this.closeFactory();
     this.pluginPage.set('');
     this.boardOpen.set(true);
   }
@@ -175,12 +181,24 @@ export class PanelsStore {
     this.boardOpen.set(false);
   }
 
+  toggleFactory(): void {
+    this.boardOpen.set(false);
+    this.pluginPage.set('');
+    this.factoryOpen.update((open) => !open);
+  }
+
+  closeFactory(): void {
+    this.factoryOpen.set(false);
+  }
+
   togglePluginPage(key: string): void {
+    this.closeFactory();
     this.boardOpen.set(false);
     this.pluginPage.update((open) => (open === key ? '' : key));
   }
 
   openPluginPage(key: string): void {
+    this.closeFactory();
     this.boardOpen.set(false);
     this.pluginPage.set(key);
   }
@@ -190,6 +208,8 @@ export class PanelsStore {
   }
 
   openReview(): void {
+    this.reviewFromFactory = this.factoryOpen();
+    this.closeFactory();
     this.boardOpen.set(false);
     this.pluginPage.set('');
     if (!this.reviewOpen() && !this.sidebarCompact()) {
@@ -200,7 +220,20 @@ export class PanelsStore {
     this.reviewOpen.set(true);
   }
 
+  /** Closes the review, and goes back to the factory when it was opened from there. */
   closeReview(): void {
+    const fromFactory = this.reviewOpen() && this.reviewFromFactory;
+    this.leaveReview();
+    if (fromFactory) {
+      this.boardOpen.set(false);
+      this.pluginPage.set('');
+      this.factoryOpen.set(true);
+    }
+  }
+
+  /** Closes the review for what the user went to instead. */
+  leaveReview(): void {
+    this.reviewFromFactory = false;
     if (this.reviewOpen() && this.sidebarCompactedForReview) {
       this.sidebarCompact.set(false);
     }

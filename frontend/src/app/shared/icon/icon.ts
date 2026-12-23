@@ -94,6 +94,15 @@ const ICON_GLYPHS = {
   lock: '\u{e2fa}', // lock
   unlock: '\u{e306}', // lock-open
   shield: '\u{e40a}', // shield
+  factory: '\u{e760}', // factory
+  stage: '\u{e1da}', // cube
+  plan: '\u{e198}', // clipboard-text
+  approval: '\u{e40c}', // shield-check
+  code: '\u{e1bc}', // code
+  test: '\u{e79e}', // flask
+  flag: '\u{e244}', // flag
+  pause: '\u{e39e}', // pause
+  next: '\u{e06c}', // arrow-right
 } as const;
 
 /** Name of an available icon. */

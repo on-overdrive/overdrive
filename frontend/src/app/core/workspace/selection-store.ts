@@ -14,6 +14,8 @@ const LAST_BOT_STORAGE_KEY = 'overdrive.last-bot';
 @Injectable({ providedIn: 'root' })
 export class SelectionStore {
   readonly taskId = signal('');
+  /** Bumped each time a task or a bot is chosen, even the one already on screen. */
+  readonly choices = signal(0);
   /** The bot on screen, in place of a task; empty when none is. */
   readonly botId = signal('');
   /** The view of the sidebar, kept on this computer. */
@@ -49,6 +51,12 @@ export class SelectionStore {
 
   /** Shows a task; from the bots view, the sidebar goes back to the projects. */
   select(taskId: string): void {
+    this.choices.update((count) => count + 1);
+    this.selectBehind(taskId);
+  }
+
+  /** Selects a task without bringing it forward from behind the factory. */
+  selectBehind(taskId: string): void {
     this.botId.set('');
     this.leaveBotScreens();
     this.taskId.set(taskId);
@@ -59,6 +67,7 @@ export class SelectionStore {
 
   /** Shows a bot in place of the task, with the bots in the sidebar; empty shows none. */
   selectBot(botId: string): void {
+    this.choices.update((count) => count + 1);
     this.botId.set(botId);
     this.leaveBotScreens();
     if (botId) {

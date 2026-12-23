@@ -60,6 +60,12 @@ describe('SidePanelVisibility', () => {
     expect(TestBed.inject(SidePanelVisibility).available()).toBe(false);
   });
 
+  it('stays hidden behind the factory', () => {
+    const visibility = TestBed.inject(SidePanelVisibility);
+    TestBed.inject(PanelsStore).toggleFactory();
+    expect(visibility.shown()).toBe(false);
+  });
+
   it('stays hidden behind the board', () => {
     const visibility = TestBed.inject(SidePanelVisibility);
     TestBed.inject(PanelsStore).openBoard();
