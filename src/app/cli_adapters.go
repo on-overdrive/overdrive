@@ -29,6 +29,7 @@ func commandLinePorts(featureServices *services) cli.Ports {
 		Reviews:     commandLineReviews{service: featureServices.Reviews},
 		TaskAgents:  taskAgentsOf(featureServices),
 		Teams:       featureServices.teams,
+		Stages:      commandLineStages{service: featureServices.Workflows},
 	}
 }
 

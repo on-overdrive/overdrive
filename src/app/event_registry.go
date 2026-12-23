@@ -51,5 +51,6 @@ func init() {
 	application.RegisterEvent[domain.BotActivityEvent](domain.EventBotActivity)
 	application.RegisterEvent[domain.BotMessageEvent](domain.EventBotMessage)
 	application.RegisterEvent[domain.NotificationsChangedEvent](domain.EventNotificationsChanged)
+	application.RegisterEvent[domain.WorkflowTaskMovedEvent](domain.EventWorkflowTaskMoved)
 	application.RegisterEvent[domain.AutomergeChangedEvent](domain.EventAutomergeChanged)
 }

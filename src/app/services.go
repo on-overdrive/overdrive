@@ -60,6 +60,7 @@ import (
 	"github.com/overdrive-app/overdrive/src/features/usage"
 	"github.com/overdrive-app/overdrive/src/features/websessions"
 	"github.com/overdrive-app/overdrive/src/features/windowchrome"
+	"github.com/overdrive-app/overdrive/src/features/workflows"
 	"github.com/overdrive-app/overdrive/src/features/worktrees"
 	"github.com/overdrive-app/overdrive/src/shared/applicationpaths"
 	"github.com/overdrive-app/overdrive/src/shared/database"
@@ -132,6 +133,7 @@ type services struct {
 	Ports          *ports.Service
 	Updates        *updates.Service
 	Schedules      *schedules.Service
+	Workflows      *workflows.Service
 	Babysitter     *babysitter.Service
 	Automerge      *automerge.Service
 	Assistant      *assistant.Service
@@ -215,6 +217,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 	linearService := linear.NewService(settingsRepository, secretStore, linear.DefaultEndpoint)
 	sshRepository := sshconnections.NewRepository(connection)
 	taskRepository := tasks.NewRepository(connection)
+	workflowRepository := workflows.NewRepository(connection)
 	// The agents of a bot start as its settings say: the extras join the bots
 	// and the library once both exist.
 	mcpLibrary := mcpservers.NewService(settingsRepository, claudeCodeFiles{accounts: claudeAccounts})
@@ -241,6 +244,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		Branches:       branchReader{},
 		Issues:         trackerIssues{jira: jiraService, linear: linearService},
 		SSHConnections: sshConnectionNames{repository: sshRepository},
+		Workflows:      workflowStandings{repository: workflowRepository},
 		OverdriveTools: overdriveTools{},
 		Conversations: agentConversations{
 			launcher:         agentLauncher{registry: agentRegistry},
@@ -425,6 +429,11 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		onboardingPlaces(),
 		sessionSources()...,
 	)
+	featureServices.Workflows = workflows.NewService(workflowRepository, workflowAgents{
+		agents: teamAgents{tasks: taskRepository, agents: taskAgentsOf(featureServices), gate: workGate},
+		tasks:  featureServices.Tasks,
+	}, bus)
+	reviews.UsePullRequestObserver(featureServices.Reviews, workflowPullRequests{service: featureServices.Workflows})
 	featureServices.Activity = activity.NewService(
 		activity.NewRepository(connection),
 		projectIdentifiers{repository: projectRepository},
@@ -458,6 +467,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 	terminalManager.AddObserver(featureServices.ProjectRuns)
 	// Questions and permission requests wait for an answer in the chat.
 	hookListener.SetRequestDesk(featureServices.Conversations.Requests())
+	conversations.UseRunningAgents(featureServices.Conversations, orchestrator)
 	conversations.UseRunningCommands(featureServices.Conversations, agentLauncher{registry: agentRegistry})
 	updates.OnRestart(featureServices.Updates, featureServices.restartingForUpdate.Store)
 	updates.UseSessionSurvival(featureServices.Updates, terminalManager.SurvivesRestart)
