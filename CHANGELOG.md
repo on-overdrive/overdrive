@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- A Files tab in the side panel shows the files of the worktree as a tree, with
+  the letter of those changed and a filter. A click opens a file in a tab of
+  the workspace, as the search does.
+
 ## [0.29.0] - 2026-12-19
 
 ### Added

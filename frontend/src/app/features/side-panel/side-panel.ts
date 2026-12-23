@@ -4,6 +4,7 @@ import { ProjectsStore } from '@core/workspace/projects-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { WorktreeChangesStore } from '@core/workspace/worktree-changes-store';
 import { DiffPanel } from '@features/diff-viewer/diff-panel';
+import { FileTreePanel } from '@features/file-tree/file-tree-panel';
 import { ProjectSearchPanel } from '@features/project-search/project-search-panel';
 import { SessionHistory } from '@features/sessions/session-history';
 import { HistoryPanel } from '@features/source-control/history-panel';
@@ -17,11 +18,11 @@ import { arrangeTabs } from './side-panel-tabs';
 import { SidePanelTabsStore } from './side-panel-tabs-store';
 
 /** Every tab of the panel, in its first order; the panels of plugins follow. */
-const ALL_TABS = ['changes', 'commit', 'graph', 'sessions', 'search'];
+const ALL_TABS = ['changes', 'commit', 'graph', 'sessions', 'search', 'files'];
 
 /**
- * The right column: review, commit, history and sessions of the task, and the
- * panels of plugins.
+ * The right column: review, commit, history, sessions, search and files of the
+ * task, and the panels of plugins.
  */
 @Component({
   selector: 'app-side-panel',
@@ -33,6 +34,7 @@ const ALL_TABS = ['changes', 'commit', 'graph', 'sessions', 'search'];
     HistoryPanel,
     SessionHistory,
     ProjectSearchPanel,
+    FileTreePanel,
     PluginFrame,
   ],
   template: `
@@ -66,6 +68,9 @@ const ALL_TABS = ['changes', 'commit', 'graph', 'sessions', 'search'];
         }
         @case ('search') {
           <app-project-search-panel />
+        }
+        @case ('files') {
+          <app-file-tree-panel />
         }
         @default {
           @if (pluginPanel(); as panel) {
@@ -109,7 +114,7 @@ export class SidePanel {
     this.plugins.panels().find((panel) => panel.key === this.panels.sidePanelTab()),
   );
 
-  /** Review, commit and history need git; a plain folder keeps the sessions. */
+  /** Review, commit, history and files need git; a plain folder keeps the others. */
   private readonly gitRepository = computed(() => {
     const task = this.tasks.selectedTask();
     return task ? (this.projects.find(task.projectId)?.gitRepository ?? false) : false;
@@ -144,6 +149,9 @@ export class SidePanel {
       : []),
     { identifier: 'sessions', label: 'Sessions', icon: 'history' },
     { identifier: 'search', label: 'Search', icon: 'search' },
+    ...(this.gitRepository()
+      ? [{ identifier: 'files', label: 'Files', icon: 'folder' as const }]
+      : []),
     ...this.plugins.panels().map((panel) => ({
       identifier: panel.key,
       label: panel.title,

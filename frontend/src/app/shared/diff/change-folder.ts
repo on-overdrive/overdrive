@@ -1,8 +1,15 @@
 import { Component, input, output } from '@angular/core';
 import { Icon } from '@shared/icon';
-import type { ChangeRow } from './change-tree';
 
-/** A folder of the changes shown as a tree, with the actions given inside it. */
+/** What a folder shows; the files of a worktree have no counts of lines. */
+interface FolderSummary {
+  path: string;
+  name: string;
+  additions?: number;
+  deletions?: number;
+}
+
+/** A folder of files shown as a tree, with the actions given inside it. */
 @Component({
   selector: 'app-change-folder',
   imports: [Icon],
@@ -17,10 +24,12 @@ import type { ChangeRow } from './change-tree';
       <app-icon [name]="collapsed() ? 'chevronRight' : 'chevronDown'" [size]="12" />
       <app-icon [name]="collapsed() ? 'folder' : 'folderOpen'" [size]="14" />
       <span class="folder-name">{{ folder().name }}</span>
-      <span class="folder-counts">
-        <span class="additions">+{{ folder().additions }}</span>
-        <span class="deletions">−{{ folder().deletions }}</span>
-      </span>
+      @if (folder().additions !== undefined) {
+        <span class="folder-counts">
+          <span class="additions">+{{ folder().additions }}</span>
+          <span class="deletions">−{{ folder().deletions }}</span>
+        </span>
+      }
     </button>
     <ng-content />
   `,
@@ -78,7 +87,7 @@ import type { ChangeRow } from './change-tree';
   `,
 })
 export class ChangeFolder {
-  readonly folder = input.required<Extract<ChangeRow, { kind: 'folder' }>>();
+  readonly folder = input.required<FolderSummary>();
   readonly collapsed = input(false);
   readonly toggled = output();
 }

@@ -28,7 +28,7 @@ export type PaletteTab = 'all' | 'tasks' | 'commands' | 'scripts' | 'ssh' | 'fil
 
 /** Side panel tabs; a plugin panel is `plugin:<plugin>:<panel>`. */
 export type SidePanelTab =
-  'changes' | 'commit' | 'graph' | 'sessions' | 'search' | `plugin:${string}`;
+  'changes' | 'commit' | 'graph' | 'sessions' | 'search' | 'files' | `plugin:${string}`;
 
 /** Which panels and overlays are open. */
 @Injectable({ providedIn: 'root' })
