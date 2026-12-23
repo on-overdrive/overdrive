@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { placeMenu } from './menu-placement';
+import { placeMenu, placeSubmenu } from './menu-placement';
 
 const WINDOW_HEIGHT = 800;
 
@@ -28,5 +28,32 @@ describe('placeMenu', () => {
   it('moves up from the pointer to stay inside the window', () => {
     expect(placeMenu({ y: 700 }, 300, WINDOW_HEIGHT).top).toBe(492);
     expect(placeMenu({ y: 700 }, 2000, WINDOW_HEIGHT).top).toBe(8);
+  });
+});
+
+describe('placeSubmenu', () => {
+  const window = { width: 1200, height: WINDOW_HEIGHT };
+  const size = { width: 240, height: 200 };
+
+  it('opens on the right of its item, its first item level with it', () => {
+    expect(placeSubmenu({ left: 100, right: 340, top: 300 }, size, window, 4)).toEqual({
+      left: 344,
+      top: 296,
+      maxHeight: 784,
+    });
+  });
+
+  it('opens on the left when the window ends on the right', () => {
+    const placement = placeSubmenu({ left: 900, right: 1140, top: 300 }, size, window, 4);
+    expect(placement.left).toBeUndefined();
+    expect(placement.right).toBe(304);
+  });
+
+  it('moves up to stay inside the window', () => {
+    expect(placeSubmenu({ left: 100, right: 340, top: 750 }, size, window, 4).top).toBe(592);
+    expect(
+      placeSubmenu({ left: 100, right: 340, top: 750 }, { width: 240, height: 2000 }, window, 4)
+        .top,
+    ).toBe(8);
   });
 });

@@ -23,6 +23,12 @@
   animation: appear var(--duration-fast) ease-out;
 }
 
+/* A submenu shows beside its item, where it was placed. */
+.menu.submenu {
+  z-index: 132;
+  translate: none;
+}
+
 /* A menu that filters its items keeps its width as they change: the label
    and the hint of a long item are cut instead. */
 .menu.fixed {
@@ -171,6 +177,10 @@ button.danger {
   white-space: nowrap;
   color: var(--color-text-subtle);
   font-size: var(--text-xs);
+}
+
+.opens {
+  color: var(--color-text-subtle);
 }
 
 hr {

@@ -32,3 +32,34 @@ export function placeMenu(
   }
   return { bottom: windowHeight - menu.anchorTop + MENU_GAP_PIXELS, maxHeight: above };
 }
+
+/** Where a submenu shows: beside its item, on the right unless it lacks room. */
+export interface SubmenuPlacement {
+  left?: number;
+  right?: number;
+  top: number;
+  maxHeight: number;
+}
+
+/**
+ * Places a submenu of an estimated size beside the item that opens it: its
+ * first item level with it, on the right, or on the left when the window ends
+ * first; moved up as much as it needs to fit.
+ */
+export function placeSubmenu(
+  item: Pick<DOMRect, 'left' | 'right' | 'top'>,
+  size: { width: number; height: number },
+  window: { width: number; height: number },
+  padding: number,
+): SubmenuPlacement {
+  const horizontal =
+    item.right + padding + size.width + WINDOW_MARGIN_PIXELS <= window.width
+      ? { left: item.right + padding }
+      : { right: window.width - item.left + padding };
+  const lowest = window.height - WINDOW_MARGIN_PIXELS - size.height;
+  return {
+    ...horizontal,
+    top: Math.max(WINDOW_MARGIN_PIXELS, Math.min(item.top - padding, lowest)),
+    maxHeight: window.height - 2 * WINDOW_MARGIN_PIXELS,
+  };
+}

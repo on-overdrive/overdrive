@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   Component,
   type ElementRef,
@@ -10,20 +11,31 @@ import {
 import { ContextMenuStore, type MenuItem, type OpenMenu } from '@core/dialogs/context-menu-store';
 import { Icon } from '@shared/icon/icon';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
-import { placeMenu } from './menu-placement';
+import { placeMenu, placeSubmenu, type SubmenuPlacement } from './menu-placement';
 
 const ITEM_HEIGHT_PIXELS = 30;
 const SEARCH_HEIGHT_PIXELS = 40;
 const FILTERS_HEIGHT_PIXELS = 34;
+/** The width a submenu is expected to take, to choose its side. */
+const SUBMENU_WIDTH_PIXELS = 240;
+/** The padding of a menu, which a submenu overlaps to line its items up. */
+const MENU_PADDING_PIXELS = 4;
+
+/** The open submenu: its item and where it shows. */
+interface OpenSubmenu {
+  item: MenuItem;
+  placement: SubmenuPlacement;
+}
 
 /**
  * The open context menu; a click outside or Escape closes it. A menu with a
  * search field filters its items as the user types, and the arrows and Enter
- * choose among them.
+ * choose among them. An item with items of its own opens them beside it, on
+ * hover or click.
  */
 @Component({
   selector: 'app-context-menu',
-  imports: [TranslatePipe, Icon],
+  imports: [TranslatePipe, Icon, NgTemplateOutlet],
   templateUrl: './context-menu.html',
   host: { '(document:keydown.escape)': 'closeOnEscape($event)' },
   styleUrl: './context-menu.css',
@@ -36,6 +48,12 @@ export class ContextMenu {
   protected readonly query = linkedSignal({ source: this.store.menu, computation: () => '' });
   /** The group the filters keep, undefined for every item; reset for each new menu. */
   protected readonly group = linkedSignal<OpenMenu | undefined, string | undefined>({
+    source: this.store.menu,
+    computation: () => undefined,
+  });
+
+  /** The submenu shown beside its item; none for each new menu. */
+  protected readonly submenu = linkedSignal<OpenMenu | undefined, OpenSubmenu | undefined>({
     source: this.store.menu,
     computation: () => undefined,
   });
@@ -130,8 +148,47 @@ export class ContextMenu {
     }
   }
 
-  protected choose(item: MenuItem): void {
+  /** Hovering an item opens its submenu, and closes that of another. */
+  protected hover(item: MenuItem, event: MouseEvent, nested: boolean): void {
+    if (nested) {
+      return;
+    }
+    if (item.items?.length && !item.disabled) {
+      this.openSubmenu(item, event.currentTarget as HTMLElement);
+    } else {
+      this.submenu.set(undefined);
+    }
+  }
+
+  /** Runs an item; one with a submenu opens it instead, for the keyboard and touch. */
+  protected choose(item: MenuItem, event?: Event): void {
+    if (item.items?.length) {
+      const element = (event?.currentTarget as HTMLElement | null) ?? undefined;
+      if (element) {
+        this.openSubmenu(item, element);
+      }
+      return;
+    }
     this.store.close();
     item.run?.();
+  }
+
+  private openSubmenu(item: MenuItem, element: HTMLElement): void {
+    if (this.submenu()?.item === item) {
+      return;
+    }
+    const count = item.items?.length ?? 0;
+    this.submenu.set({
+      item,
+      placement: placeSubmenu(
+        element.getBoundingClientRect(),
+        {
+          width: SUBMENU_WIDTH_PIXELS,
+          height: count * ITEM_HEIGHT_PIXELS + 2 * MENU_PADDING_PIXELS,
+        },
+        { width: window.innerWidth, height: window.innerHeight },
+        MENU_PADDING_PIXELS,
+      ),
+    });
   }
 }

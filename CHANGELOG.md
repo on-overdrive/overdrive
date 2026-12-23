@@ -73,6 +73,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The menus of a project and of a bot conversation gather the groups and
+  folders to move it to in a submenu, Move to group or Move to folder, instead
+  of one entry for each.
 - The dialog that cleans up old branches is easier to use. A branch shows once,
   whatever its copies: its box ticks them all, and the chip of each copy, local
   or on a remote, ticks that copy alone. Each project folds, and its header

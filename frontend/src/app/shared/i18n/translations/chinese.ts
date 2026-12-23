@@ -2021,4 +2021,7 @@ export const CHINESE: Record<string, string> = {
   Rebase: '变基',
   'Merged {target}': '已合并 {target}',
   'Rebased onto {target}': '已变基到 {target}',
+  'Move to group': '移到分组',
+  'Move to folder': '移到文件夹',
+  'New folder…': '新建文件夹…',
 };

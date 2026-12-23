@@ -2229,4 +2229,7 @@ export const FRENCH: Record<string, string> = {
   Rebase: 'Rebaser',
   'Merged {target}': '{target} fusionné',
   'Rebased onto {target}': 'Rebasé sur {target}',
+  'Move to group': 'Déplacer vers un groupe',
+  'Move to folder': 'Déplacer vers un dossier',
+  'New folder…': 'Nouveau dossier…',
 };

@@ -57,31 +57,64 @@
     }
     <div class="items">
       @for (item of visibleItems(); track $index) {
-        @if (item.label) {
-          <button
-            type="button"
-            role="menuitem"
-            [disabled]="item.disabled"
-            [class.danger]="item.tone === 'danger'"
-            [class.active]="item === activeItem()"
-            (click)="choose(item)"
-          >
-            <span class="icon">
-              @if (item.icon) {
-                <app-icon [name]="item.icon" [size]="15" />
-              }
-            </span>
-            <span class="label" [title]="item.label | t">{{ item.label | t }}</span>
-            @if (item.hint) {
-              <span class="hint" [title]="item.hint | t">{{ item.hint | t }}</span>
-            }
-          </button>
-        } @else {
-          <hr />
-        }
+        <ng-container
+          [ngTemplateOutlet]="entry"
+          [ngTemplateOutletContext]="{ $implicit: item, nested: false }"
+        />
       } @empty {
         <p class="empty">{{ 'Nothing matches' | t }}</p>
       }
     </div>
   </div>
+  @if (submenu(); as submenu) {
+    <div
+      class="menu submenu"
+      role="menu"
+      [attr.aria-label]="submenu.item.label ?? '' | t"
+      [style.left.px]="submenu.placement.left"
+      [style.right.px]="submenu.placement.right"
+      [style.top.px]="submenu.placement.top"
+      [style.max-height.px]="submenu.placement.maxHeight"
+    >
+      <div class="items">
+        @for (item of submenu.item.items; track $index) {
+          <ng-container
+            [ngTemplateOutlet]="entry"
+            [ngTemplateOutletContext]="{ $implicit: item, nested: true }"
+          />
+        }
+      </div>
+    </div>
+  }
 }
+
+<ng-template #entry let-item let-nested="nested">
+  @if (item.label) {
+    <button
+      type="button"
+      role="menuitem"
+      [disabled]="item.disabled"
+      [class.danger]="item.tone === 'danger'"
+      [class.active]="item === activeItem() || item === submenu()?.item"
+      [attr.aria-haspopup]="item.items?.length ? 'menu' : null"
+      [attr.aria-expanded]="item.items?.length ? item === submenu()?.item : null"
+      (mouseenter)="hover(item, $event, nested)"
+      (click)="choose(item, $event)"
+    >
+      <span class="icon">
+        @if (item.icon) {
+          <app-icon [name]="item.icon" [size]="15" />
+        }
+      </span>
+      <span class="label" [title]="item.label | t">{{ item.label | t }}</span>
+      @if (item.hint) {
+        <span class="hint" [title]="item.hint | t">{{ item.hint | t }}</span>
+      }
+      @if (item.items?.length) {
+        <app-icon class="opens" name="chevronRight" [size]="12" />
+      }
+    </button>
+  } @else {
+    <hr />
+  }
+</ng-template>

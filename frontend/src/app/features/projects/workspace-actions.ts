@@ -250,19 +250,35 @@ export class WorkspaceActions {
     ];
   }
 
-  /** The group entries of the project menu: move, create, leave. */
+  /**
+   * The group entries of the project menu: a submenu that moves it to another
+   * group or a new one, and leaving its group.
+   */
   private groupItems(project: Project): MenuItem[] {
     const others = this.projects.groups().filter((group) => group.id !== project.groupId);
-    const items: MenuItem[] = others.map((group) => ({
-      label: this.i18n.t('Move to {name}', { name: group.name }),
-      icon: 'folder' as const,
-      run: () => void this.projects.place(project.id, group.id, 'into'),
-    }));
-    items.push({
+    const newGroup: MenuItem = {
       label: 'New group…',
       icon: 'folderPlus',
       run: () => this.selection.groupDialog.set({ projectId: project.id }),
-    });
+    };
+    const items: MenuItem[] =
+      others.length === 0
+        ? [newGroup]
+        : [
+            {
+              label: 'Move to group',
+              icon: 'folder',
+              items: [
+                ...others.map((group) => ({
+                  label: group.name,
+                  icon: 'folder' as const,
+                  run: () => void this.projects.place(project.id, group.id, 'into'),
+                })),
+                {},
+                newGroup,
+              ],
+            },
+          ];
     if (project.groupId) {
       items.push({
         label: 'Remove from the group',

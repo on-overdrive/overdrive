@@ -2096,4 +2096,7 @@ export const SPANISH: Record<string, string> = {
   Rebase: 'Hacer rebase',
   'Merged {target}': '{target} fusionado',
   'Rebased onto {target}': 'Rebase sobre {target} hecho',
+  'Move to group': 'Mover a un grupo',
+  'Move to folder': 'Mover a una carpeta',
+  'New folder…': 'Nueva carpeta…',
 };

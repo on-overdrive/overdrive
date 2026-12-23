@@ -2059,4 +2059,7 @@ export const ARABIC: Record<string, string> = {
   Rebase: 'إعادة التأسيس',
   'Merged {target}': 'تم دمج {target}',
   'Rebased onto {target}': 'تمت إعادة التأسيس على {target}',
+  'Move to group': 'نقل إلى مجموعة',
+  'Move to folder': 'نقل إلى مجلد',
+  'New folder…': 'مجلد جديد…',
 };

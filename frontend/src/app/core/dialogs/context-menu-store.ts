@@ -14,6 +14,8 @@ export interface MenuItem {
   /** The filter the item belongs to; an item without one shows under every filter. */
   group?: string;
   run?: () => void;
+  /** A submenu, shown beside the item on hover or click, instead of running it. */
+  items?: MenuItem[];
 }
 
 /** A filter of a menu, keeping the items of one group. */

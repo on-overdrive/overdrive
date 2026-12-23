@@ -1,7 +1,7 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { TaskStatus } from '@backend/domain';
 import type { Bot, Conversation } from '@backend/features/bots';
-import { ContextMenuStore } from '@core/dialogs/context-menu-store';
+import { ContextMenuStore, type MenuItem } from '@core/dialogs/context-menu-store';
 import { moodOfStatus } from '@core/workspace/bots-store';
 import { Autofocus } from '@shared/autofocus';
 import { BotPortrait } from '../bot-portrait';
@@ -99,18 +99,7 @@ export class BotConversationItem {
         run: () => this.pinToggled.emit(),
       },
       {},
-      ...this.folders()
-        .filter((folder) => folder.id !== this.folderId())
-        .map((folder) => ({
-          label: t('Move to {name}', { name: folder.name }),
-          icon: 'folder' as const,
-          run: () => this.movedTo.emit(folder.id),
-        })),
-      {
-        label: t('Move to a new folder…'),
-        icon: 'folderPlus',
-        run: () => this.newFolderAsked.emit(),
-      },
+      ...this.folderItems(t),
       ...(this.folderId()
         ? [
             {
@@ -129,6 +118,37 @@ export class BotConversationItem {
         run: () => this.removed.emit(),
       },
     ]);
+  }
+
+  /**
+   * The folder entries of the menu: a submenu that moves the conversation to
+   * another folder or a new one, or that entry alone without other folders.
+   */
+  private folderItems(t: (text: string) => string): MenuItem[] {
+    const others = this.folders().filter((folder) => folder.id !== this.folderId());
+    const newFolder: MenuItem = {
+      label: t(others.length === 0 ? 'Move to a new folder…' : 'New folder…'),
+      icon: 'folderPlus',
+      run: () => this.newFolderAsked.emit(),
+    };
+    if (others.length === 0) {
+      return [newFolder];
+    }
+    return [
+      {
+        label: t('Move to folder'),
+        icon: 'folder',
+        items: [
+          ...others.map((folder) => ({
+            label: folder.name,
+            icon: 'folder' as const,
+            run: () => this.movedTo.emit(folder.id),
+          })),
+          {},
+          newFolder,
+        ],
+      },
+    ];
   }
 
   /** Leaving the field saves the name; Escape closed it before. */
