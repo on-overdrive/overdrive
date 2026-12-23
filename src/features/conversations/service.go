@@ -64,6 +64,8 @@ type Service struct {
 	publisher *eventbus.Bus
 
 	mutex sync.Mutex
+	// agents is nil until UseRunningAgents.
+	agents RunningAgentSource
 	// runningCommands is nil until UseRunningCommands.
 	runningCommands RunningCommandSource
 	cache           map[string]cachedConversation

@@ -20,7 +20,7 @@ type rewindTerminal struct {
 
 func (terminal *rewindTerminal) Write(terminalID string, data string) error {
 	switch {
-	case data == enterKey && terminal.writes[len(terminal.writes)-1] == "/rewind":
+	case data == enterKey && len(terminal.writes) > 0 && terminal.writes[len(terminal.writes)-1] == "/rewind":
 		terminal.printed += "\x1b[2m↑/↓ to\x1b[1Cnavigate\x1b[0m"
 	case strings.HasPrefix(data, upKey):
 		if terminal.codeRestorable {

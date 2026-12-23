@@ -234,3 +234,25 @@ func TestAnApprovedPlanGoesOnInTheChosenMode(t *testing.T) {
 		t.Fatalf("update = %v", update)
 	}
 }
+
+func TestTheFactoryHoldsTheRequestsOfItsTasks(t *testing.T) {
+	requests := NewRequests(nil)
+	requests.Watch([]string{"task"})
+	results, _ := ask(t, requests, questionEvent, questionPayload)
+
+	// A chat shows the agent too: closing either leaves the request to the other.
+	requests.Attach("agent")
+	requests.Watch(nil)
+	if len(requests.Pending("agent")) != 1 {
+		t.Fatal("the request left the chat with the factory")
+	}
+	requests.Watch([]string{"task"})
+	requests.Detach("agent")
+	if len(requests.Pending("agent")) != 1 {
+		t.Fatal("the request left the factory with the chat")
+	}
+	requests.Watch([]string{"other"})
+	if result := receive(t, results); result.ok || len(requests.Pending("agent")) != 0 {
+		t.Fatal("the request stayed in a factory that no longer shows its task")
+	}
+}

@@ -30,6 +30,29 @@ export interface Answer {
 }
 
 /**
+ * AwaitedAnswer is what an agent waits on the user for, whichever way it asks.
+ */
+export interface AwaitedAnswer {
+    "taskId": string;
+    "terminalId": string;
+
+    /**
+     * Requests are its questions and permission requests held for an answer.
+     */
+    "requests": Request[] | null;
+
+    /**
+     * Menu is the menu it shows in its terminal, if any.
+     */
+    "menu": TerminalMenu | null;
+
+    /**
+     * AsksForTrust tells that it asks whether to trust its folder.
+     */
+    "asksForTrust": boolean;
+}
+
+/**
  * BackgroundShellDetails is what a background command runs and printed.
  */
 export interface BackgroundShellDetails {

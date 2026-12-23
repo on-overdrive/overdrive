@@ -43,6 +43,13 @@ export function AttachChat(taskID: string, terminalID: string): $CancellableProm
 }
 
 /**
+ * AwaitedAnswers returns what the running agents wait on the user for.
+ */
+export function AwaitedAnswers(): $CancellablePromise<$models.AwaitedAnswer[] | null> {
+    return $Call.ByID(2221679502);
+}
+
+/**
  * BackgroundShells returns the commands the running agents run in the
  * background, leaving out the agents without any.
  */
@@ -226,4 +233,21 @@ export function Supported(providerIdentifier: string): $CancellablePromise<boole
  */
 export function TakeBackQueued(taskID: string, terminalID: string, text: string): $CancellablePromise<void> {
     return $Call.ByID(2480328441, taskID, terminalID, text);
+}
+
+/**
+ * TrustFolder answers the question of an agent about its folder: yes. It types
+ * only when the arrow is seen on one of the two answers, as Enter would stop
+ * the agent on the other one.
+ */
+export function TrustFolder(taskID: string, terminalID: string): $CancellablePromise<void> {
+    return $Call.ByID(1748587718, taskID, terminalID);
+}
+
+/**
+ * WatchTasks tells which tasks the factory shows, none once it closes: their
+ * agents wait there for the answers of the user.
+ */
+export function WatchTasks(taskIDs: string[] | null): $CancellablePromise<void> {
+    return $Call.ByID(338469391, taskIDs);
 }

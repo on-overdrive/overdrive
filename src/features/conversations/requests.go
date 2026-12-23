@@ -105,7 +105,9 @@ type Requests struct {
 	// expire: the timers of a hidden window stop, so its chats could not say
 	// they are still there.
 	attached map[string]bool
-	pending  map[string]*pendingRequest
+	// watched holds the tasks whose agents the factory shows, all at once.
+	watched map[string]bool
+	pending map[string]*pendingRequest
 }
 
 // NewRequests returns the requests desk.
@@ -120,6 +122,44 @@ func (requests *Requests) Attach(terminalID string) {
 	requests.attached[terminalID] = true
 }
 
+// Watch tells which tasks the factory shows, in place of those it showed: the
+// requests of their agents wait for an answer there. Those of the others go
+// back to their terminal, unless a chat shows them.
+func (requests *Requests) Watch(taskIDs []string) {
+	requests.mutex.Lock()
+	requests.watched = map[string]bool{}
+	for _, taskID := range taskIDs {
+		requests.watched[taskID] = true
+	}
+	released := requests.takeUnseen()
+	requests.mutex.Unlock()
+	requests.giveBack(released)
+}
+
+// takeUnseen removes the requests that neither a chat nor the factory shows.
+// The mutex must be held.
+func (requests *Requests) takeUnseen() []*pendingRequest {
+	unseen := []*pendingRequest{}
+	for id, pending := range requests.pending {
+		if !requests.seen(pending.request.TaskID, pending.request.TerminalID) {
+			unseen = append(unseen, pending)
+			delete(requests.pending, id)
+		}
+	}
+	return unseen
+}
+
+func (requests *Requests) seen(taskID string, terminalID string) bool {
+	return requests.attached[terminalID] || requests.watched[taskID]
+}
+
+func (requests *Requests) giveBack(released []*pendingRequest) {
+	for _, pending := range released {
+		pending.answered <- nil
+		requests.changed(pending.request)
+	}
+}
+
 // Detach tells that no chat shows the agent any more: its requests go back
 // to its terminal.
 func (requests *Requests) Detach(terminalID string) {
@@ -127,8 +167,11 @@ func (requests *Requests) Detach(terminalID string) {
 }
 
 // DetachAll forgets every chat, as when the page that showed them loads
-// again without having closed them.
+// again without having closed them, and the factory.
 func (requests *Requests) DetachAll() {
+	requests.mutex.Lock()
+	requests.watched = nil
+	requests.mutex.Unlock()
 	requests.detach(func(string) bool { return true })
 }
 
@@ -139,18 +182,9 @@ func (requests *Requests) detach(matches func(terminalID string) bool) {
 			delete(requests.attached, terminalID)
 		}
 	}
-	released := []*pendingRequest{}
-	for id, pending := range requests.pending {
-		if matches(pending.request.TerminalID) {
-			released = append(released, pending)
-			delete(requests.pending, id)
-		}
-	}
+	released := requests.takeUnseen()
 	requests.mutex.Unlock()
-	for _, pending := range released {
-		pending.answered <- nil
-		requests.changed(pending.request)
-	}
+	requests.giveBack(released)
 }
 
 // Pending returns the requests of the agent of a terminal, the oldest first.
@@ -205,7 +239,8 @@ func (requests *Requests) settle(requestID string, output json.RawMessage) bool 
 
 // Ask holds a question or a permission request until the user answers it in
 // the chat, and returns the output of the hook. It returns false at once
-// when no chat shows the agent, and once the chat stops showing it.
+// when neither a chat nor the factory shows the agent, and once they stop
+// showing it.
 func (requests *Requests) Ask(ctx context.Context, taskID string, terminalID string, event string, raw json.RawMessage) (json.RawMessage, bool) {
 	var payload hookPayload
 	if json.Unmarshal(raw, &payload) != nil {
@@ -222,7 +257,7 @@ func (requests *Requests) Ask(ctx context.Context, taskID string, terminalID str
 	pending := &pendingRequest{request: request, payload: payload, answered: make(chan json.RawMessage, 1)}
 
 	requests.mutex.Lock()
-	if !requests.attached[terminalID] {
+	if !requests.seen(taskID, terminalID) {
 		requests.mutex.Unlock()
 		return nil, false
 	}

@@ -42,6 +42,25 @@ func Guide(service *Service, agent GuidedAgent, text string, now bool) error {
 	return service.Send(agent.TaskID, agent.TerminalID, text)
 }
 
+// TellForUser types a message the user wrote away from the agent, as in the
+// factory. It follows Guide, and also reaches an agent that waits for its
+// first instruction, unless its terminal shows something to confirm.
+func TellForUser(service *Service, agent GuidedAgent, text string) error {
+	if agent.Running && !agent.Asking && !agent.Waiting {
+		conversation, err := service.Conversation(agent.TaskID, agent.TerminalID, "")
+		if err != nil {
+			return err
+		}
+		if conversation.Supported && len(conversation.Messages) == 0 {
+			if conversation.AsksForTrust || conversation.AsksInTerminal != nil || service.asksToConfirm(agent.TerminalID) {
+				return failures.New(failures.KindConflict, "this agent asks something before it starts: answer it first")
+			}
+			return service.Send(agent.TaskID, agent.TerminalID, typeable(text))
+		}
+	}
+	return Guide(service, agent, text, false)
+}
+
 // InterruptGuided stops the turn of an agent at work. At its prompt, or in
 // front of a request, the same key would do something else.
 func InterruptGuided(service *Service, agent GuidedAgent) error {
