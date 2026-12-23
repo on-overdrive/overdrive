@@ -28,6 +28,10 @@ Usage: overdrive <command> <action> [arguments]
   team signal NAME [--message TEXT] [--failed]
   team wait NAME [--next] [--timeout 90s]
 
+  stage show [TASK]
+  stage finish STAGE [--next STAGE]
+  stage move [TASK] --to STAGE
+
   app run [--save] [-- COMMAND]
   app logs [--lines 200]
   app stop
@@ -96,6 +100,15 @@ generated client, or failed. "team wait" returns the signal when it was already
 raised; else Overdrive writes to the agent once it is, so it can end its turn.
 --next ignores a signal raised before. --timeout blocks instead, for an agent
 Overdrive does not write to, which willBeTold tells.
+
+The stage commands follow the workflow of the user, whose stages are for an
+agent or for the user. "stage show" tells the stage of a task, what to do there
+and the stages that may follow. "stage finish" tells that the work of a stage of
+the current task is done, and moves it on; --next is needed when several stages
+may follow. Its result holds the instruction of the new stage. "stage move" puts
+a task in another stage and gives the instruction to its agent. An agent follows
+the links between the stages, and does not end those of the user, but takes its
+task back from them when the user asks for changes.
 
 The app commands run the project of the current task in the Run tab of its
 workspace, where the user sees it too. "app run" returns at once and replaces

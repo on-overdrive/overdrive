@@ -128,6 +128,31 @@ var mcpTools = []MCPTool{
 		}, "signal"),
 	},
 	{
+		Name: "stage_show",
+		Description: "Tells the stage of a task in the workflow of the user, what its agent has to do there, and the stages " +
+			"that may follow with their conditions.",
+		InputSchema: objectSchema(map[string]any{"task": taskProperty}),
+	},
+	{
+		Name: "stage_finish",
+		Description: "Tells that the work of the current stage of your task is done, and moves the task on. Call it before you end " +
+			"your turn, only when the work is really done. The result holds the new stage and what to do now.",
+		InputSchema: objectSchema(map[string]any{
+			"stage": stringProperty("Name of the stage whose work is done."),
+			"next":  stringProperty("Name of the stage that follows; needed when several may."),
+		}, "stage"),
+	},
+	{
+		Name: "stage_move",
+		Description: "Moves another task to a stage that follows its own, such as one you lead, and gives its agent the " +
+			"instruction of that stage. Without a task, takes yours back from a stage of the user to one of yours, when they " +
+			"ask for changes. To move your own task on, use stage_finish.",
+		InputSchema: objectSchema(map[string]any{
+			"task":  stringProperty("Identifier, start of one, or title of the task; your own when omitted."),
+			"stage": stringProperty("Name of the stage."),
+		}, "stage"),
+	},
+	{
 		Name: "app_run",
 		Description: "Runs the project of your task in its Run tab, where the user sees it, in place of its previous " +
 			"run, and returns at once.",

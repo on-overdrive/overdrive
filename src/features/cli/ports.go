@@ -233,6 +233,7 @@ type Ports struct {
 	TaskAgents  TaskAgents
 	Reviews     Reviews
 	Teams       Teams
+	Stages      Stages
 	// Activity, optional, learns of the commands run.
 	Activity ActivityObserver
 }
@@ -245,6 +246,18 @@ type Teams interface {
 	// Wait returns a signal already raised or, without one, has the agent of
 	// the task told later. With next, only a signal raised from now on counts.
 	Wait(taskID string, agentID string, name string, next bool) (domain.TeamSignalWait, error)
+}
+
+// Stages moves the tasks through the workflow of the user.
+type Stages interface {
+	// Standing tells where a task is.
+	Standing(taskID string) (domain.WorkflowStanding, error)
+	// Finish ends the work of a stage; next names the one that follows, and
+	// may be empty when there is only one.
+	Finish(taskID string, finished string, next string) (domain.WorkflowStanding, error)
+	// Move puts a task in a stage and tells its agent. An agent only follows
+	// the links of the workflow.
+	Move(taskID string, stage string, byAgent bool) (domain.WorkflowStanding, error)
 }
 
 // Reviews reads the pull requests on the connected forges.

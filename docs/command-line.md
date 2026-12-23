@@ -85,6 +85,27 @@ tasks started from one workspace: give those of each change their own names.
 Bots lead no team, and neither does a task created with `--no-agent` join one.
 Deleting the lead leaves its members as tasks of their own.
 
+## Stages
+
+Each agent is told the stage of its task in the workflow of the factory, the
+instruction of that stage and the stages that may follow. It moves the task on
+itself once the work of the stage is done:
+
+```sh
+"$OVERDRIVE_CLI" stage show
+"$OVERDRIVE_CLI" stage finish "Implementation"
+"$OVERDRIVE_CLI" stage finish "Review" --next "Implementation"
+"$OVERDRIVE_CLI" stage move login --to "Review"
+```
+
+`stage finish` answers with the new stage and its instruction, which the agent
+goes on with in the same turn. An agent only follows the links of the workflow,
+and does not end a stage that is for you. When you ask for changes, in the
+factory or in its chat, it takes the task back to its stage with
+`stage move --to "Implementation"`, then finishes that stage again. A task also
+moves when its pull request opens or is merged, to the stage that takes those;
+its agent then gets the instruction of that stage, unless it is stopped.
+
 ## Agents that share a folder
 
 Two agents can work in the same workspace, each in its tab: they share its
@@ -184,7 +205,8 @@ Claude Code, Codex and OpenCode start with the `overdrive` MCP server,
 `overdrive mcp`, which serves these commands as tools: `pull_requests_list`,
 `pull_request_status`, `project_list`, `task_list`, `task_show`,
 `task_create`, `task_read`, `task_send`, `team_show`, `team_signal`,
-`team_wait`, `app_run`, `app_logs`, `app_stop`,
+`team_wait`, `stage_show`, `stage_finish`, `stage_move`, `app_run`, `app_logs`,
+`app_stop`,
 and the `ssh_` tools. Agents started earlier get them when they start again.
 Settings > Token savings turns each tool off, or all of them at once.
 
