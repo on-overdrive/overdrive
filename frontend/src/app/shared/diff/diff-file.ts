@@ -9,7 +9,8 @@ import { isImage, type ImageLoader } from './image-preview';
 import type { HunkAction, HunkActionKind } from './hunk-action';
 import { TranslatePipe } from '../i18n/translate-pipe';
 
-const STATUS_LETTERS: Record<string, string> = {
+/** The letter of each status of a file, as git writes it. */
+export const STATUS_LETTERS: Record<string, string> = {
   [FileChangeStatus.FileChangeStatusAdded]: 'A',
   [FileChangeStatus.FileChangeStatusModified]: 'M',
   [FileChangeStatus.FileChangeStatusDeleted]: 'D',
