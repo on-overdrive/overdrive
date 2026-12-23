@@ -8,9 +8,12 @@
 </div>
 <div class="card">
   @if (details(); as details) {
-    @if (body()) {
-      <p class="body">{{ body() }}</p>
-    }
+    <p class="message">
+      <span class="subject">{{ subject() }}</span>
+      @if (body()) {
+        <span class="body">{{ body() }}</span>
+      }
+    </p>
     <dl>
       <dt>{{ 'Author' | t }}</dt>
       <dd>
@@ -44,18 +47,29 @@
     </div>
     <ul class="files">
       @for (file of details.files; track file.path) {
-        <li [title]="file.previousPath ? file.previousPath + ' → ' + file.path : file.path">
-          <span class="status" [attr.data-status]="file.status">{{ file.status }}</span>
-          <span class="name">{{ nameOf(file.path) }}</span>
-          <span class="directory">{{ directoryOf(file.path) }}</span>
-          @if (file.binary) {
-            <span class="counts muted">{{ 'binary' | t }}</span>
-          } @else {
-            <span class="counts">
-              <span class="additions">+{{ file.additions }}</span>
-              <span class="deletions">−{{ file.deletions }}</span>
-            </span>
-          }
+        <li>
+          <button
+            type="button"
+            class="file"
+            [title]="
+              (file.previousPath ? file.previousPath + ' → ' + file.path : file.path) +
+              ' · ' +
+              ('Show the changes' | t)
+            "
+            (click)="openedFile.set(file)"
+          >
+            <span class="status" [attr.data-status]="file.status">{{ file.status }}</span>
+            <span class="name">{{ nameOf(file.path) }}</span>
+            <span class="directory">{{ directoryOf(file.path) }}</span>
+            @if (file.binary) {
+              <span class="counts muted">{{ 'binary' | t }}</span>
+            } @else {
+              <span class="counts">
+                <span class="additions">+{{ file.additions }}</span>
+                <span class="deletions">−{{ file.deletions }}</span>
+              </span>
+            }
+          </button>
         </li>
       }
     </ul>
@@ -65,3 +79,11 @@
     <p class="muted">{{ 'Loading…' | t }}</p>
   }
 </div>
+@if (openedFile(); as file) {
+  <app-commit-file-dialog
+    [worktreePath]="worktreePath()"
+    [hash]="hash()"
+    [file]="file"
+    (closed)="openedFile.set(undefined)"
+  />
+}

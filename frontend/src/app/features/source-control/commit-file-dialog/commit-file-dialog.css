@@ -1,0 +1,11 @@
+p {
+  margin: 0;
+}
+
+.muted {
+  color: var(--color-text-subtle);
+}
+
+.failure {
+  color: var(--color-danger);
+}

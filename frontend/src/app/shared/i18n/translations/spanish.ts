@@ -2083,4 +2083,17 @@ export const SPANISH: Record<string, string> = {
   'Creation date': 'Fecha de creación',
   'New folder': 'Nueva carpeta',
   'No conversation matches': 'Ninguna conversación coincide',
+  '{file} in {commit}': '{file} en {commit}',
+  'Merge {target} into this branch…': 'Fusionar {target} en esta rama…',
+  'Rebase this branch onto {target}…': 'Hacer rebase de esta rama sobre {target}…',
+  'Merge {target}?': '¿Fusionar {target}?',
+  'Rebase onto {target}?': '¿Hacer rebase sobre {target}?',
+  'Its commits join the branch of the worktree, with a merge commit unless the branch can simply move forward. On a conflict, the merge is undone.':
+    'Sus commits se unen a la rama del worktree, con un commit de fusión salvo que la rama pueda simplemente avanzar. Si hay un conflicto, la fusión se deshace.',
+  'The commits of the branch of the worktree are replayed on top of it, which rewrites them: a pushed branch then needs a force push. On a conflict, the rebase is undone.':
+    'Los commits de la rama del worktree se vuelven a aplicar encima, lo que los reescribe: una rama ya publicada necesitará un push forzado. Si hay un conflicto, el rebase se deshace.',
+  Merge: 'Fusionar',
+  Rebase: 'Hacer rebase',
+  'Merged {target}': '{target} fusionado',
+  'Rebased onto {target}': 'Rebase sobre {target} hecho',
 };

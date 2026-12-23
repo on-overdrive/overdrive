@@ -42,6 +42,14 @@ export function ImageVersionsAgainstBase(worktreePath: string, baseRevision: str
 }
 
 /**
+ * OfCommit returns the changes a commit made to one file, to review it from
+ * the history.
+ */
+export function OfCommit(worktreePath: string, hash: string, path: string, previousPath: string): $CancellablePromise<domain$0.FileChange[] | null> {
+    return $Call.ByID(2268796432, worktreePath, hash, path, previousPath);
+}
+
+/**
  * Staged returns the staged changes.
  */
 export function Staged(worktreePath: string): $CancellablePromise<domain$0.FileChange[] | null> {

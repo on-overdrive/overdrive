@@ -5,6 +5,7 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strconv"
 	"strings"
 
@@ -107,4 +108,27 @@ func untrackedChange(worktreePath string, path string) domain.FileChange {
 	change.Hunks = []domain.Hunk{hunk}
 	change.CountLines()
 	return change
+}
+
+// commitPattern accepts an abbreviated or full commit hash, and nothing git
+// could read as an option.
+var commitPattern = regexp.MustCompile(`^[0-9a-f]{4,64}$`)
+
+// OfCommit returns the changes a commit made to a file, against its first
+// parent, or against nothing for the first commit. A renamed file gives its
+// previous path, so git pairs both.
+func OfCommit(ctx context.Context, worktreePath string, hash string, path string, previousPath string) ([]domain.FileChange, error) {
+	if !commitPattern.MatchString(hash) {
+		return nil, failures.New(failures.KindInvalidInput, hash+" is not a commit")
+	}
+	paths := []string{path}
+	if previousPath != "" && previousPath != path {
+		paths = append(paths, previousPath)
+	}
+	arguments := []string{"-c", "core.quotePath=false", "show", "--format=", "--diff-merges=first-parent", "--no-color", "--no-ext-diff", "--find-renames", "--unified=3", hash, "--"}
+	output, err := gitcommand.NewRunner(worktreePath).Run(ctx, append(arguments, paths...)...)
+	if err != nil {
+		return nil, failures.Wrap(failures.KindGitFailed, "could not read the changes of "+hash, err)
+	}
+	return ParseUnifiedDiff(output), nil
 }

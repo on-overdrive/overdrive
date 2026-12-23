@@ -128,6 +128,16 @@ export function History(request: $models.HistoryRequest): $CancellablePromise<$m
 }
 
 /**
+ * Merge merges a commit into the branch of the worktree. Name, when given,
+ * names the branch to merge, so the merge commit tells it; otherwise the
+ * commit is merged by its hash. Uncommitted changes are set aside meanwhile.
+ * A merge stopped by conflicts is undone, leaving the branch as it was.
+ */
+export function Merge(request: $models.CommitActionRequest): $CancellablePromise<void> {
+    return $Call.ByID(3070386126, request);
+}
+
+/**
  * Pull brings the commits of the upstream into the branch by fast-forward;
  * a branch that diverged from its upstream is refused, to be rebased with
  * PullRebase.
@@ -151,6 +161,16 @@ export function PullRebase(worktreePath: string): $CancellablePromise<void> {
  */
 export function Push(worktreePath: string): $CancellablePromise<void> {
     return $Call.ByID(1746320214, worktreePath);
+}
+
+/**
+ * Rebase replays the commits of the branch of the worktree on top of a
+ * commit, or of the branch Name names. Uncommitted changes are set aside
+ * meanwhile. A rebase stopped by conflicts is undone, leaving the branch as
+ * it was.
+ */
+export function Rebase(request: $models.CommitActionRequest): $CancellablePromise<void> {
+    return $Call.ByID(1413809886, request);
 }
 
 /**

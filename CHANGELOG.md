@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- In the history, an expanded commit shows its whole message, author and
+  hash, without cutting them. A click on one of its files shows what the
+  commit changed in it.
+- The right click menu of a commit merges it, or its branch, into the branch
+  of the worktree, or rebases the branch onto it. Uncommitted changes are set
+  aside meanwhile, and a merge or rebase that meets conflicts is undone.
 - The cards of the sidebar show what each workspace weighs on disk, in MB or
   GB, dependencies included. Hide it in the settings, under Task cards.
 - Opus 5.6 and Sonnet 5.6 are in the models to choose from, along with earlier

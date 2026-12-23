@@ -35,10 +35,21 @@ p {
   margin: 0;
 }
 
+.message {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  overflow-wrap: anywhere;
+}
+
+.subject {
+  color: var(--color-text-strong);
+  font-weight: 600;
+}
+
 .body {
   color: var(--color-text);
   white-space: pre-wrap;
-  overflow-wrap: anywhere;
 }
 
 dl {
@@ -57,11 +68,9 @@ dt {
 dd {
   min-width: 0;
   margin: 0;
-  overflow: hidden;
   color: var(--color-text-strong);
   line-height: 20px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .references {
@@ -106,12 +115,26 @@ dd {
   list-style: none;
 }
 
-.files li {
+/* A file opens its changes; it reaches past the card's padding on hover. */
+.file {
   display: flex;
   align-items: baseline;
   gap: var(--space-3);
+  width: calc(100% + 2 * var(--space-2));
   min-width: 0;
-  padding: var(--space-1) 0;
+  margin: 0 calc(-1 * var(--space-2));
+  padding: var(--space-1) var(--space-2);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.file:hover {
+  background: var(--color-hover);
 }
 
 .status {

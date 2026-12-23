@@ -2008,4 +2008,17 @@ export const CHINESE: Record<string, string> = {
   'Creation date': '创建日期',
   'New folder': '新建文件夹',
   'No conversation matches': '没有匹配的对话',
+  '{file} in {commit}': '{commit} 中的 {file}',
+  'Merge {target} into this branch…': '将 {target} 合并到此分支…',
+  'Rebase this branch onto {target}…': '将此分支变基到 {target}…',
+  'Merge {target}?': '合并 {target}？',
+  'Rebase onto {target}?': '变基到 {target}？',
+  'Its commits join the branch of the worktree, with a merge commit unless the branch can simply move forward. On a conflict, the merge is undone.':
+    '它的提交会并入工作树的分支；除非分支可以直接快进，否则会生成一个合并提交。遇到冲突时，合并会被撤销。',
+  'The commits of the branch of the worktree are replayed on top of it, which rewrites them: a pushed branch then needs a force push. On a conflict, the rebase is undone.':
+    '工作树分支的提交会在其之上重放，从而被改写：已推送的分支之后需要强制推送。遇到冲突时，变基会被撤销。',
+  Merge: '合并',
+  Rebase: '变基',
+  'Merged {target}': '已合并 {target}',
+  'Rebased onto {target}': '已变基到 {target}',
 };

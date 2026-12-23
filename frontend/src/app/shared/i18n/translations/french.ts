@@ -2216,4 +2216,17 @@ export const FRENCH: Record<string, string> = {
   'Creation date': 'Date de création',
   'New folder': 'Nouveau dossier',
   'No conversation matches': 'Aucune conversation ne correspond',
+  '{file} in {commit}': '{file} dans {commit}',
+  'Merge {target} into this branch…': 'Fusionner {target} dans cette branche…',
+  'Rebase this branch onto {target}…': 'Rebaser cette branche sur {target}…',
+  'Merge {target}?': 'Fusionner {target} ?',
+  'Rebase onto {target}?': 'Rebaser sur {target} ?',
+  'Its commits join the branch of the worktree, with a merge commit unless the branch can simply move forward. On a conflict, the merge is undone.':
+    'Ses commits rejoignent la branche du worktree, avec un commit de fusion sauf si la branche peut simplement avancer. En cas de conflit, la fusion est annulée.',
+  'The commits of the branch of the worktree are replayed on top of it, which rewrites them: a pushed branch then needs a force push. On a conflict, the rebase is undone.':
+    'Les commits de la branche du worktree sont rejoués par-dessus, ce qui les réécrit : une branche déjà poussée demandera un push forcé. En cas de conflit, le rebase est annulé.',
+  Merge: 'Fusionner',
+  Rebase: 'Rebaser',
+  'Merged {target}': '{target} fusionné',
+  'Rebased onto {target}': 'Rebasé sur {target}',
 };

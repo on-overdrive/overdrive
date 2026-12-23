@@ -21,6 +21,12 @@ func (service *Service) AgainstBase(worktreePath string, baseRevision string) ([
 	return AgainstBase(context.Background(), worktreePath, baseRevision)
 }
 
+// OfCommit returns the changes a commit made to one file, to review it from
+// the history.
+func (service *Service) OfCommit(worktreePath string, hash string, path string, previousPath string) ([]domain.FileChange, error) {
+	return OfCommit(context.Background(), worktreePath, hash, path, previousPath)
+}
+
 // Unstaged returns the changes not yet staged, untracked files included.
 func (service *Service) Unstaged(worktreePath string) ([]domain.FileChange, error) {
 	return Unstaged(context.Background(), worktreePath)

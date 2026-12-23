@@ -2046,4 +2046,17 @@ export const ARABIC: Record<string, string> = {
   'Creation date': 'تاريخ الإنشاء',
   'New folder': 'مجلد جديد',
   'No conversation matches': 'لا توجد محادثة مطابقة',
+  '{file} in {commit}': '{file} في {commit}',
+  'Merge {target} into this branch…': 'دمج {target} في هذا الفرع…',
+  'Rebase this branch onto {target}…': 'إعادة تأسيس هذا الفرع على {target}…',
+  'Merge {target}?': 'دمج {target}؟',
+  'Rebase onto {target}?': 'إعادة التأسيس على {target}؟',
+  'Its commits join the branch of the worktree, with a merge commit unless the branch can simply move forward. On a conflict, the merge is undone.':
+    'تنضم إيداعاته إلى فرع مساحة العمل، بإيداع دمج ما لم يكن بالإمكان تقديم الفرع مباشرة. عند حدوث تعارض، يُلغى الدمج.',
+  'The commits of the branch of the worktree are replayed on top of it, which rewrites them: a pushed branch then needs a force push. On a conflict, the rebase is undone.':
+    'يُعاد تطبيق إيداعات فرع مساحة العمل فوقه، مما يعيد كتابتها: سيحتاج الفرع المدفوع مسبقًا إلى دفع قسري. عند حدوث تعارض، تُلغى إعادة التأسيس.',
+  Merge: 'دمج',
+  Rebase: 'إعادة التأسيس',
+  'Merged {target}': 'تم دمج {target}',
+  'Rebased onto {target}': 'تمت إعادة التأسيس على {target}',
 };

@@ -60,7 +60,9 @@ export function Groups(): $CancellablePromise<domain$0.ProjectGroup[] | null> {
 }
 
 /**
- * List returns every project.
+ * List returns every project. A plain folder that has become the root of a
+ * git repository since it was added, by git init or a clone, is recorded as
+ * a repository from then on.
  */
 export function List(): $CancellablePromise<domain$0.Project[] | null> {
     return $Call.ByID(1291171428);
