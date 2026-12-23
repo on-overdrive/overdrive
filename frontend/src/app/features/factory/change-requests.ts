@@ -7,7 +7,9 @@ import { FactoryStore } from './factory-store';
 export interface ChangeRequest {
   /** What the agent is told after the request. */
   note: string;
-  /** Moves the task, once its agent has the request. */
+  /** The stage whose agent makes the changes. */
+  stageId: string;
+  /** Shows the task there, once its agent has the request. */
   sent: () => void;
 }
 
@@ -34,6 +36,7 @@ export class ChangeRequests {
         `Once the changes are done, finish that stage with the \`stage_finish\` tool ` +
         `(or run \`"$OVERDRIVE_CLI" stage finish "${stage.name}" --next "${next.name}"\`), ` +
         `with “${next.name}” as the next stage.`,
+      stageId: stage.id,
       sent: () => void this.store.putIn(entry, entry.workflowId, stage.id),
     };
   }

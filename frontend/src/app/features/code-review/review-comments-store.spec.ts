@@ -62,17 +62,26 @@ describe('ReviewCommentsStore', () => {
     running = false;
     await store.send();
     expect(calls.at(-1)).toEqual([
-      { taskId: 'task', message: expect.stringContaining('In JavaScript'), startFresh: false },
+      {
+        taskId: 'task',
+        message: expect.stringContaining('In JavaScript'),
+        startFresh: false,
+        stageId: '',
+      },
     ]);
   });
 
   it.each([true, false])('sends the task back once its agent has it, running: %s', async (runs) => {
     running = runs;
     const sent = vi.fn();
-    store.changeRequest.set({ note: 'Back to work', sent });
+    store.changeRequest.set({ note: 'Back to work', stageId: 'build', sent });
     await store.send();
-    // The backend tells a stopped agent itself.
-    expect(JSON.stringify(calls.at(-1)).includes('Back to work')).toBe(runs);
+    expect(calls.at(-1)).toEqual([
+      expect.objectContaining({
+        message: expect.stringContaining('Back to work'),
+        stageId: 'build',
+      }),
+    ]);
     expect(sent).toHaveBeenCalledOnce();
   });
 
@@ -80,7 +89,7 @@ describe('ReviewCommentsStore', () => {
     running = false;
     decide.mockResolvedValue('cancel');
     const sent = vi.fn();
-    store.changeRequest.set({ note: '', sent });
+    store.changeRequest.set({ note: '', stageId: 'build', sent });
     await store.send();
     expect(calls).toHaveLength(1);
     expect(sent).not.toHaveBeenCalled();

@@ -35,6 +35,7 @@ describe('ChangeRequests', () => {
   ])('sends a task of %s back to its agent', (_name, template, from, to) => {
     const { request, putIn, entry } = requestFrom(template, from);
     expect(request!.note).toContain('stage_finish');
+    expect(request!.stageId).toBe(to);
     request!.sent();
     expect(putIn).toHaveBeenCalledExactlyOnceWith(entry, 'workflow', to);
   });

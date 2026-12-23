@@ -16,6 +16,8 @@ import { composeReviewMessage, type ReviewComment } from './review-message';
 export interface ChangeRequest {
   /** What the agent is told after the request. */
   note: string;
+  /** The stage of the workflow the task goes back to. */
+  stageId: string;
   /** Called once the agent has it. */
   sent: () => void;
 }
@@ -121,25 +123,30 @@ export class ReviewCommentsStore {
   async deliver(taskId: string, terminalId: string, text: string): Promise<boolean> {
     const request = this.changeRequest();
     const message = request ? `${text}\n\n${request.note}` : text;
-    if (terminalId !== agentTerminalId(taskId) || (await WorkflowsService.AgentRuns(taskId))) {
+    const first = terminalId === agentTerminalId(taskId);
+    const running = !first || (await WorkflowsService.AgentRuns(taskId));
+    if (!first || (running && !request)) {
       await ConversationsService.Send(taskId, terminalId, message);
       request?.sent();
       return true;
     }
-    const decision = await this.resumeGuard.decide({
-      taskId,
-      terminalId: '',
-      providerIdentifier: '',
-      sessionId: '',
-    });
+    const decision = running
+      ? undefined
+      : await this.resumeGuard.decide({
+          taskId,
+          terminalId: '',
+          providerIdentifier: '',
+          sessionId: '',
+        });
     if (decision === 'cancel') {
       return false;
     }
-    // The backend itself tells the agent how to take its task back.
+    // The stage the task goes back to may have its own agent, which then takes over.
     await WorkflowsService.Instruct({
       taskId,
-      message: text,
+      message,
       startFresh: decision === 'startFresh',
+      stageId: request?.stageId ?? '',
     });
     request?.sent();
     return true;
