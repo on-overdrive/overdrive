@@ -52,6 +52,10 @@ export class ChatComposer {
   readonly terminalId = input.required<string>();
   readonly provider = input('');
   readonly agentName = input('');
+  /** Keeps the message being written apart; that of the agent by default. */
+  readonly draftKey = input('');
+  /** What @ mentions before the files, such as other agents. */
+  readonly mentions = input<(query: string) => Suggestion[]>();
   /** The folder file mentions are relative to. */
   readonly worktreePath = input('');
   readonly working = input(false);
@@ -82,7 +86,8 @@ export class ChatComposer {
   private readonly sendNowShortcut = new SendNowShortcut();
   protected readonly field = viewChild.required<ElementRef<HTMLTextAreaElement>>('field');
   private readonly toolbar = viewChild.required(ChatComposerToolbar);
-  protected readonly text = signal('');
+  /** The message being written. */
+  readonly text = signal('');
   /** Whether the message will run as a shell command, as it starts with "!". */
   protected readonly shellMode = computed(
     () => this.provider() === SHELL_MODE_PROVIDER && this.text().startsWith('!'),
@@ -95,7 +100,12 @@ export class ChatComposer {
   /** The image shown whole, if any. */
   protected readonly previewed = signal('');
   protected readonly completion = new ComposerCompletion(
-    { taskId: this.taskId, terminalId: this.terminalId, provider: this.provider },
+    {
+      taskId: this.taskId,
+      terminalId: this.terminalId,
+      provider: this.provider,
+      mentions: (query) => this.mentions()?.(query) ?? [],
+    },
     (error) => this.toasts.showFailure(error),
   );
   /** The argument of the command just completed, shown faint until something is typed after it. */
@@ -126,7 +136,7 @@ export class ChatComposer {
   constructor() {
     // The message being written stays with its agent when another one shows.
     effect(() => {
-      const key = `${this.taskId()}/${this.terminalId()}`;
+      const key = this.draftKey() || `${this.taskId()}/${this.terminalId()}`;
       untracked(() => {
         if (this.draft.switchTo(key)) {
           this.completion.close();

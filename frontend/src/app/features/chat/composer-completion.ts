@@ -29,6 +29,8 @@ export interface CompletionSource {
   taskId: () => string;
   terminalId: () => string;
   provider: () => string;
+  /** What a query mentions besides the files, shown before them. */
+  mentions?: (query: string) => Suggestion[];
 }
 
 /**
@@ -131,6 +133,10 @@ export class ComposerCompletion {
         continues: false,
       }));
     }
+    const mentions = this.source.mentions?.(trigger.query) ?? [];
+    if (!this.source.taskId()) {
+      return mentions;
+    }
     const outside = outsideQuery(trigger.query);
     if (outside) {
       const entries = this.folders.get(this.folderKey(outside.folder))?.list ?? [];
@@ -145,7 +151,10 @@ export class ComposerCompletion {
     );
     // At the top of the worktree, the folder above shows the way out of it.
     const paths = trigger.query === '' ? [PARENT_FOLDER, ...files] : files;
-    return paths.map((path) => fileSuggestion(path, baseName(path), folderOf(path)));
+    return [
+      ...mentions,
+      ...paths.map((path) => fileSuggestion(path, baseName(path), folderOf(path))),
+    ];
   }
 
   private folderKey(folder: string): string {
@@ -166,6 +175,9 @@ export class ComposerCompletion {
     const kind = trigger.kind;
     const commandsOf = this.commandsKey();
     const taskId = this.source.taskId();
+    if (!taskId) {
+      return;
+    }
     const outside = kind === 'file' ? outsideQuery(trigger.query) : undefined;
     if (outside) {
       await this.loadFolder(outside.folder);

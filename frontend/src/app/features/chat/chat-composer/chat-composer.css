@@ -3,6 +3,12 @@
   display: block;
   padding: 0 max(var(--space-6), calc((100% - 760px) / 2)) var(--space-6);
 }
+/* Taken again from a page that lets the pointer through around the card. */
+.card,
+.suggestions,
+app-image-preview {
+  pointer-events: auto;
+}
 .suggestions {
   position: absolute;
   right: max(var(--space-6), calc((100% - 760px) / 2));

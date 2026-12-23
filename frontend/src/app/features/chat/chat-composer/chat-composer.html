@@ -1,7 +1,7 @@
 @if (completion.trigger(); as trigger) {
   <app-chat-suggestions
     class="suggestions"
-    [title]="trigger.kind === 'command' ? 'Commands' : 'Files'"
+    [title]="trigger.kind === 'command' ? 'Commands' : mentions() ? 'Agents and files' : 'Files'"
     [suggestions]="completion.suggestions()"
     [active]="completion.active()"
     [loading]="completion.loading()"

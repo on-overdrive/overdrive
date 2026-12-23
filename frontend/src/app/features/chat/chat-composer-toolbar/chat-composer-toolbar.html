@@ -8,21 +8,23 @@
 >
   <app-icon name="plus" [size]="16" />
 </button>
-<app-chat-model-chip
-  [taskId]="taskId()"
-  [terminalId]="terminalId()"
-  [provider]="provider()"
-  [agentName]="agentName()"
-  [running]="running()"
-  (command)="command.emit($event)"
-/>
-<app-chat-mode-chip
-  [taskId]="taskId()"
-  [terminalId]="terminalId()"
-  [provider]="provider()"
-  [running]="running()"
-  [working]="working()"
-/>
+@if (terminalId()) {
+  <app-chat-model-chip
+    [taskId]="taskId()"
+    [terminalId]="terminalId()"
+    [provider]="provider()"
+    [agentName]="agentName()"
+    [running]="running()"
+    (command)="command.emit($event)"
+  />
+  <app-chat-mode-chip
+    [taskId]="taskId()"
+    [terminalId]="terminalId()"
+    [provider]="provider()"
+    [running]="running()"
+    [working]="working()"
+  />
+}
 @if (shellMode()) {
   <span class="shell-badge">{{ 'Shell mode' | t }}</span>
 }
