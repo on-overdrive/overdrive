@@ -9,6 +9,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- A Factory button, next to the pull requests, shows the tasks of every
+  project in the stages of a workflow, over the whole window. Start from one of
+  three workflows or from a custom one, add others beside it, and edit their
+  stages and the links between them. Tasks take their stage from their
+  pull request until you drag them to another; stages are for an agent or for
+  you, and each task can be given to the other. Drag the stages to arrange the
+  graph, drag its background or scroll to move around it, and zoom or center it
+  again with its buttons. Drag a dot on the
+  edge of a stage to another to link them, and click a link to change it. Write to the agents from the box over the graph,
+  the same as in the chats, mentioning one or several with @, and give a stage
+  the instruction its agent is offered when you move a task there. The questions of the agents, their
+  permission requests and the trust of a new project are answered there too.
+  Tasks move on by themselves: agents know the stage of their task and finish it
+  with a tool, `stage_finish`, and a pull request that opens or is merged moves
+  its task. Right click a task, a stage or the graph for what can be done there.
+  Read the Jira or Linear issue of a task from its details, and give it a
+  description, which its agent reads when it starts.
+  Review the changes of a task from there too: closing the review, or sending
+  it to the agent, leads back to the factory. Approve them there to move the
+  task to the next stage; sending comments moves it back to its agent, and a
+  message that asks for changes has the agent take it back. Double click a
+  workflow to rename it.
 - In the history, an expanded commit shows its whole message, author and
   hash, without cutting them. A click on one of its files shows what the
   commit changed in it.
@@ -85,6 +107,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A code review can be sent to the agent of a task that was not opened since
+  Overdrive started, and starts the agent again when it stopped.
+- Overdrive sees again that Claude Code asks whether to trust a repository, now
+  that it words the question differently: a message sent then no longer stops
+  the agent.
 - A folder added as a project before it became a git repository, by git init
   or a clone, loses its "no git" badge and gets worktrees.
 - A command the agent started, then moved to the background when a message
