@@ -1,0 +1,100 @@
+import { Component, signal } from '@angular/core';
+import { TestBed, type ComponentFixture } from '@angular/core/testing';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { TaskStatus } from '@backend/domain';
+import type { AwaitedAnswer } from '@backend/features/conversations';
+import { ToastStore } from '@core/notifications/toast-store';
+import { SelectionStore } from '@core/workspace/selection-store';
+import type { FactoryTask } from '../factory-task';
+import { QuestionsStore } from '../questions-store';
+import { TaskQuestions } from './task-questions';
+
+@Component({
+  imports: [TaskQuestions],
+  template: `
+    <app-task-questions [entry]="entry()" [requestTemplate]="request" />
+    <ng-template #request let-request let-answer="answer">
+      <button class="allow" (click)="answer({ allow: true })">{{ request.tool.name }}</button>
+    </ng-template>
+  `,
+})
+class Host {
+  readonly entry = signal({
+    task: { id: 'task', status: TaskStatus.TaskStatusIdle, worktreePath: '/work' },
+  } as FactoryTask);
+}
+
+describe('TaskQuestions', () => {
+  let awaited: Partial<AwaitedAnswer>[] = [];
+  const calls: unknown[][] = [];
+  let fixture: ComponentFixture<Host>;
+  let store: QuestionsStore;
+
+  beforeEach(() => {
+    calls.length = 0;
+    vi.stubGlobal('_wails', {});
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (_, options) => {
+      const values = JSON.parse(String(options?.body)).args.args as unknown[];
+      if (values.length > 0) {
+        calls.push(values);
+        return Response.json(null);
+      }
+      return Response.json(awaited);
+    });
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: ToastStore, useValue: { showFailure: vi.fn() } },
+        { provide: SelectionStore, useValue: { select: vi.fn() } },
+      ],
+    });
+    store = TestBed.inject(QuestionsStore);
+    fixture = TestBed.createComponent(Host);
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  async function show(...answers: Partial<AwaitedAnswer>[]): Promise<HTMLElement> {
+    awaited = answers.map((answer) => ({ taskId: 'task', terminalId: 'agent', ...answer }));
+    await store.check();
+    fixture.detectChanges();
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  it('trusts the project at a click, once', async () => {
+    const host = await show({ asksForTrust: true });
+    host.querySelector<HTMLElement>('.primary')!.click();
+    fixture.detectChanges();
+    expect(host.querySelector('.card')).toBeNull();
+    await vi.waitFor(() => expect(calls).toEqual([['task', 'agent']]));
+  });
+
+  it('answers a menu of the terminal', async () => {
+    const options = [
+      { label: 'Yes', detail: '' },
+      { label: 'No', detail: '' },
+    ];
+    const host = await show({ menu: { question: 'Go on?', options, selected: 0 } });
+    host.querySelectorAll<HTMLElement>('.option')[1].click();
+    await vi.waitFor(() => expect(calls).toEqual([['task', 'agent', 1]]));
+  });
+
+  it('answers a request through the template of the chat', async () => {
+    const request = { id: 'request', terminalId: 'agent', tool: { name: 'Bash' } };
+    const host = await show({ requests: [request] as AwaitedAnswer['requests'] });
+    host.querySelector<HTMLElement>('.allow')!.click();
+    await vi.waitFor(() => expect(calls).toEqual([['request', { allow: true }]]));
+  });
+
+  it('shows nothing of another task, and sends to the terminal for the rest', async () => {
+    const host = await show({ taskId: 'other', asksForTrust: true });
+    expect(host.querySelector('.card')).toBeNull();
+    fixture.componentInstance.entry.update((entry) => ({
+      ...entry,
+      task: { ...entry.task, status: TaskStatus.TaskStatusWaitingForInput },
+    }));
+    fixture.detectChanges();
+    expect(host.querySelectorAll('.card')).toHaveLength(1);
+  });
+});

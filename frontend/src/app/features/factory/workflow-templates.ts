@@ -1,0 +1,233 @@
+import { Entry, Owner, type Stage, type Workflow } from '@backend/features/workflows';
+import type { IconName } from '@shared/icon/icon';
+
+/** Space from one column or row of a template to the next, in pixels. */
+export const COLUMN_STEP = 310;
+export const ROW_STEP = 180;
+/** Where the first stage of a template sits, in pixels. */
+const FIRST_COLUMN_X = 30;
+const FIRST_ROW_Y = 40;
+
+/** A stage of a template; its place is a column and a row, from 0. */
+interface TemplateStage {
+  identifier: string;
+  name: string;
+  icon: IconName;
+  owner: Owner;
+  entry: Entry;
+  final?: boolean;
+  /** What its agent is told when a task arrives. */
+  instruction?: string;
+  column: number;
+  row: number;
+}
+
+/** A workflow offered as a start. */
+export interface WorkflowTemplate {
+  name: string;
+  description: string;
+  icon: IconName;
+  stages: TemplateStage[];
+  /** From a stage, to a stage, and the condition to go there. */
+  links: [from: string, to: string, condition: string][];
+  /** Whether it is only a start, for the user to edit at once. */
+  custom?: boolean;
+}
+
+const BUILD_INSTRUCTION =
+  'Do what was asked, or the changes the review asks for. Run the tests, then push and open the pull request if there is none.';
+
+const DONE = {
+  identifier: 'done',
+  name: 'Done',
+  icon: 'flag',
+  owner: Owner.OwnerAgent,
+  entry: Entry.EntryPullRequestMerged,
+  final: true,
+} as const;
+
+export const WORKFLOW_TEMPLATES: readonly WorkflowTemplate[] = [
+  {
+    name: 'Simple',
+    description: 'An agent writes the code, you review it',
+    icon: 'code',
+    stages: [
+      {
+        identifier: 'build',
+        name: 'Implementation',
+        icon: 'code',
+        owner: Owner.OwnerAgent,
+        instruction: BUILD_INSTRUCTION,
+        entry: Entry.EntryCreated,
+        column: 0,
+        row: 0,
+      },
+      {
+        identifier: 'review',
+        name: 'Review',
+        icon: 'show',
+        owner: Owner.OwnerHuman,
+        entry: Entry.EntryPullRequestOpened,
+        column: 0,
+        row: 1,
+      },
+      { ...DONE, column: 0, row: 2 },
+    ],
+    links: [
+      ['build', 'review', ''],
+      ['review', 'build', 'changes'],
+      ['review', 'done', ''],
+    ],
+  },
+  {
+    name: 'Plan first',
+    description: 'You approve the plan before the code',
+    icon: 'plan',
+    stages: [
+      {
+        identifier: 'plan',
+        name: 'Plan',
+        icon: 'plan',
+        owner: Owner.OwnerAgent,
+        instruction: 'Write the plan of this task and stop there: change no file.',
+        entry: Entry.EntryManual,
+        column: 0,
+        row: 0,
+      },
+      {
+        identifier: 'approval',
+        name: 'Plan approval',
+        icon: 'approval',
+        owner: Owner.OwnerHuman,
+        entry: Entry.EntryManual,
+        column: 1,
+        row: 0,
+      },
+      {
+        identifier: 'build',
+        name: 'Implementation',
+        icon: 'code',
+        owner: Owner.OwnerAgent,
+        instruction: BUILD_INSTRUCTION,
+        // Nothing tells that a task only plans: it starts here until moved.
+        entry: Entry.EntryCreated,
+        column: 1,
+        row: 1,
+      },
+      {
+        identifier: 'review',
+        name: 'Review',
+        icon: 'show',
+        owner: Owner.OwnerAgent,
+        instruction:
+          'Review the changes of this branch: look for bugs and missing tests, and report what you find without changing anything.',
+        entry: Entry.EntryPullRequestOpened,
+        column: 1,
+        row: 2,
+      },
+      { ...DONE, column: 2, row: 2 },
+    ],
+    links: [
+      ['plan', 'approval', ''],
+      ['approval', 'plan', 'to rework'],
+      ['approval', 'build', 'approved'],
+      ['build', 'review', ''],
+      ['review', 'build', 'changes'],
+      ['review', 'done', ''],
+    ],
+  },
+  {
+    name: 'Bug fix',
+    description: 'The agent reproduces and fixes it, you check',
+    icon: 'bug',
+    stages: [
+      {
+        identifier: 'reproduce',
+        name: 'Reproduce',
+        icon: 'bug',
+        owner: Owner.OwnerAgent,
+        instruction:
+          'Reproduce the bug with a test that fails and explain its cause. Do not fix it yet.',
+        entry: Entry.EntryManual,
+        column: 0,
+        row: 0,
+      },
+      {
+        identifier: 'fix',
+        name: 'Fix',
+        icon: 'wrench',
+        owner: Owner.OwnerAgent,
+        instruction:
+          'Fix the cause of the bug and run the tests, then push and open the pull request if there is none.',
+        entry: Entry.EntryCreated,
+        column: 1,
+        row: 0,
+      },
+      {
+        identifier: 'check',
+        name: 'Check',
+        icon: 'test',
+        owner: Owner.OwnerHuman,
+        entry: Entry.EntryPullRequestOpened,
+        column: 1,
+        row: 1,
+      },
+      { ...DONE, column: 1, row: 2 },
+    ],
+    links: [
+      ['reproduce', 'fix', ''],
+      ['fix', 'check', ''],
+      ['check', 'fix', 'not fixed'],
+      ['check', 'done', ''],
+    ],
+  },
+  {
+    name: 'Custom',
+    description: 'Start from one stage and add your own',
+    icon: 'edit',
+    stages: [
+      {
+        identifier: 'first',
+        name: 'First stage',
+        icon: 'stage',
+        owner: Owner.OwnerAgent,
+        entry: Entry.EntryCreated,
+        column: 0,
+        row: 0,
+      },
+    ],
+    links: [],
+    custom: true,
+  },
+];
+
+/** The workflow a template makes, named in the language of the interface. */
+export function workflowFrom(
+  template: WorkflowTemplate,
+  translate: (text: string) => string,
+): Workflow {
+  return {
+    id: '',
+    name: translate(template.name),
+    icon: template.icon,
+    stages: template.stages.map(
+      ({ identifier, name, icon, owner, entry, final, instruction, column, row }): Stage => ({
+        id: identifier,
+        name: translate(name),
+        icon,
+        owner,
+        entry,
+        final: final ?? false,
+        instruction: instruction ? translate(instruction) : '',
+        x: FIRST_COLUMN_X + column * COLUMN_STEP,
+        y: FIRST_ROW_Y + row * ROW_STEP,
+      }),
+    ),
+    links: template.links.map(([fromStageId, toStageId, condition]) => ({
+      fromStageId,
+      toStageId,
+      condition: condition && translate(condition),
+    })),
+    createdAt: new Date().toISOString(),
+  };
+}

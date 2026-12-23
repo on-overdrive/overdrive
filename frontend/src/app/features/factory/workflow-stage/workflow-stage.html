@@ -1,0 +1,44 @@
+<button
+  type="button"
+  class="header"
+  [title]="'Drag to move the stage, or use the arrow keys' | t"
+  (keydown)="nudge($event)"
+>
+  <span class="icon"><app-icon [name]="icon()" [size]="18" /></span>
+  <span class="words">
+    <span class="name">{{ stage().name }}</span>
+    <span class="owner">{{ ownerLabel() | t }}</span>
+  </span>
+</button>
+<div class="tasks">
+  @for (entry of tasks(); track entry.task.id) {
+    <button
+      type="button"
+      class="task"
+      [class.human]="entry.owner === human"
+      [class.selected]="entry.task.id === selectedTaskId()"
+      [title]="describe(entry)"
+      [attr.aria-label]="describe(entry)"
+      (pointerdown)="taskGrabbed.emit({ event: $event, entry })"
+      (contextmenu)="$event.stopPropagation(); taskMenuWanted.emit({ event: $event, entry })"
+      (click)="taskChosen.emit(entry)"
+    >
+      <app-task-mark [icon]="entry.look.icon" [color]="entry.look.color" [owner]="entry.owner" />
+    </button>
+  } @empty {
+    <span class="empty">{{ 'No task' | t }}</span>
+  }
+</div>
+@if (!stage().final) {
+  @for (side of sides; track side) {
+    <button
+      type="button"
+      class="handle"
+      tabindex="-1"
+      [attr.data-side]="side"
+      [title]="'Drag to another stage to link them' | t"
+      [attr.aria-label]="'Drag to another stage to link them' | t"
+      (pointerdown)="$event.stopPropagation(); linkGrabbed.emit($event)"
+    ></button>
+  }
+}

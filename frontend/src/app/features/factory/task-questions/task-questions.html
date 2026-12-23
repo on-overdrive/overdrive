@@ -1,0 +1,46 @@
+@for (asked of asked(); track asked.terminalId) {
+  @if (asked.asksForTrust) {
+    <div class="card">
+      <p class="question">{{ 'Do you trust this project?' | t }}</p>
+      <p class="path">{{ entry().task.worktreePath }}</p>
+      <p>
+        {{ 'Its files can run code without asking. The agent waits for your answer to start.' | t }}
+      </p>
+      <div class="options">
+        <button type="button" class="button primary" (click)="questions.trustFolder(asked)">
+          {{ 'Yes, I trust it' | t }}
+        </button>
+        <button type="button" class="button" (click)="open()">
+          {{ 'Answer in the terminal' | t }}
+        </button>
+      </div>
+    </div>
+  } @else if (asked.contexts.length > 0) {
+    @for (context of asked.contexts; track context.$implicit.id) {
+      <ng-container [ngTemplateOutlet]="requestTemplate()" [ngTemplateOutletContext]="context" />
+    }
+  } @else if (asked.menu; as menu) {
+    <div class="card">
+      <p class="question">{{ menu.question || ('The agent is asking you something' | t) }}</p>
+      @for (option of menu.options; track $index) {
+        <button type="button" class="option" (click)="questions.answerMenu(asked, $index)">
+          <span class="label">{{ option.label }}</span>
+          @if (option.detail) {
+            <span>{{ option.detail }}</span>
+          }
+        </button>
+      }
+      <button type="button" class="button" (click)="open()">
+        {{ 'Answer in the terminal' | t }}
+      </button>
+    </div>
+  }
+}
+@if (inTerminal()) {
+  <div class="card">
+    <p class="question">{{ 'The agent is asking you something in its terminal' | t }}</p>
+    <button type="button" class="button primary" (click)="open()">
+      {{ 'Answer in the terminal' | t }}
+    </button>
+  </div>
+}

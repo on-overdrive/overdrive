@@ -1,0 +1,68 @@
+<div class="top">
+  <button type="button" class="back" (click)="store.showStage(entry().stage.id)">
+    <app-icon name="chevronLeft" [size]="12" />{{ entry().stage.name }}
+  </button>
+  <span class="status" [style.color]="entry().look.color">
+    <app-icon [name]="entry().look.icon" [size]="14" />{{ entry().look.label | t }}
+  </span>
+</div>
+<h3>{{ entry().task.title }}</h3>
+<ng-content />
+<app-segmented-control [options]="owners" [value]="entry().owner" (valueChange)="assign($event)" />
+<dl>
+  <dt><app-icon name="folder" [size]="14" />{{ 'Project' | t }}</dt>
+  <dd>{{ project() }}</dd>
+  <dt><app-icon name="branch" [size]="14" />{{ 'Branch' | t }}</dt>
+  <dd class="path">{{ entry().task.branch }}</dd>
+  <dt><app-icon name="treeView" [size]="14" />{{ 'Worktree' | t }}</dt>
+  <dd class="path">{{ entry().task.worktreePath }}</dd>
+  <dt><app-icon name="agent" [size]="14" />{{ 'Agent' | t }}</dt>
+  <dd>{{ agent() }}</dd>
+  @if (pullRequest(); as pullRequest) {
+    <dt><app-icon name="pullRequest" [size]="14" />{{ 'Pull request' | t }}</dt>
+    <dd>
+      <button type="button" class="link" (click)="openPullRequest(pullRequest.url)">
+        #{{ pullRequest.number }}
+      </button>
+      <span [style.color]="pullRequest.look.color">{{ pullRequest.look.label | t }}</span>
+    </dd>
+  }
+</dl>
+<div class="actions">
+  @if (entry().task.worktreePath) {
+    <button
+      type="button"
+      class="button"
+      [class.primary]="toReview()"
+      (click)="menus.review(entry())"
+    >
+      <app-icon name="diff" [size]="14" />{{ 'Review the changes' | t }}
+    </button>
+  }
+  <button type="button" class="button" [class.primary]="!toReview()" (click)="open()">
+    <app-icon name="terminal" [size]="14" />{{ 'Open the task' | t }}
+  </button>
+</div>
+@if (nextStages().length > 0) {
+  <section>
+    <h4>{{ 'Move to' | t }}</h4>
+    @for (next of nextStages(); track next.stage.id) {
+      <button type="button" class="button" (click)="store.moveTask(entry(), next.stage.id)">
+        <app-icon name="next" [size]="14" />{{ next.stage.name }}
+        @if (next.condition) {
+          <span class="condition">{{ next.condition }}</span>
+        }
+      </button>
+    }
+  </section>
+}
+@if (otherWorkflows().length > 0) {
+  <section>
+    <h4>{{ 'Move to the workflow' | t }}</h4>
+    @for (other of otherWorkflows(); track other.workflow.id) {
+      <button type="button" class="button" (click)="store.changeWorkflow(entry(), other.workflow)">
+        <app-icon [name]="other.icon" [size]="14" />{{ other.workflow.name }}
+      </button>
+    }
+  </section>
+}

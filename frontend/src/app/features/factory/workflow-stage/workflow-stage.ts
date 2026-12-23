@@ -1,0 +1,80 @@
+import { Component, computed, inject, input, output } from '@angular/core';
+import { Owner, type Stage } from '@backend/features/workflows';
+import { ProjectsStore } from '@core/workspace/projects-store';
+import { I18nStore } from '@shared/i18n/i18n-store';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
+import { Icon } from '@shared/icon/icon';
+import type { FactoryTask } from '../factory-task';
+import type { Point } from '../graph-geometry';
+import { stageIcon } from '../stage-icon';
+import { TaskMark } from '../task-mark/task-mark';
+
+/** How far an arrow key moves a stage, in pixels. */
+const KEYBOARD_STEP = 20;
+const ARROW_STEPS: Record<string, Point> = {
+  ArrowLeft: { x: -KEYBOARD_STEP, y: 0 },
+  ArrowRight: { x: KEYBOARD_STEP, y: 0 },
+  ArrowUp: { x: 0, y: -KEYBOARD_STEP },
+  ArrowDown: { x: 0, y: KEYBOARD_STEP },
+};
+
+/** A stage on the graph with a mark for each of its tasks. */
+@Component({
+  selector: 'app-workflow-stage',
+  imports: [TranslatePipe, Icon, TaskMark],
+  templateUrl: './workflow-stage.html',
+  styleUrl: './workflow-stage.css',
+  host: {
+    '[class.selected]': 'selected()',
+    '[class.human]': 'stage().owner === human && !stage().final',
+    '[class.final]': 'stage().final',
+    '(pointerdown)': 'onStage($event) && grabbed.emit($event)',
+    '(click)': 'onStage($event) && chosen.emit()',
+  },
+})
+export class WorkflowStage {
+  private readonly projects = inject(ProjectsStore);
+  private readonly i18n = inject(I18nStore);
+
+  readonly stage = input.required<Stage>();
+  readonly tasks = input.required<FactoryTask[]>();
+  readonly selected = input(false);
+  readonly selectedTaskId = input('');
+  readonly chosen = output();
+  readonly taskChosen = output<FactoryTask>();
+  readonly grabbed = output<PointerEvent>();
+  readonly taskGrabbed = output<{ event: PointerEvent; entry: FactoryTask }>();
+  /** A right click on a task. */
+  readonly taskMenuWanted = output<{ event: MouseEvent; entry: FactoryTask }>();
+  /** A press on one of the handles the links are pulled from. */
+  readonly linkGrabbed = output<PointerEvent>();
+  readonly nudged = output<Point>();
+  protected readonly sides = ['top', 'right', 'bottom', 'left'];
+
+  protected readonly human = Owner.OwnerHuman;
+  protected readonly icon = computed(() => stageIcon(this.stage().icon));
+  protected readonly ownerLabel = computed(() => {
+    if (this.stage().final) {
+      return 'End';
+    }
+    return this.stage().owner === Owner.OwnerHuman ? 'You' : 'Agent';
+  });
+
+  /** Whether an event is for the stage, anywhere on it, and not for one of its tasks or handles. */
+  protected onStage(event: Event): boolean {
+    return !(event.target as Element).closest('.task, .handle');
+  }
+
+  protected describe(entry: FactoryTask): string {
+    const project = this.projects.find(entry.task.projectId)?.name ?? '';
+    return [entry.task.title, project, this.i18n.t(entry.look.label)].filter(Boolean).join(' · ');
+  }
+
+  protected nudge(event: KeyboardEvent): void {
+    const step = ARROW_STEPS[event.key];
+    if (step) {
+      event.preventDefault();
+      this.nudged.emit(step);
+    }
+  }
+}

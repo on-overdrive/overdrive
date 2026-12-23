@@ -1,0 +1,73 @@
+<header>
+  <h2>{{ 'Factory' | t }}</h2>
+  @if (store.loaded() && !choosing()) {
+    <app-workflow-tabs />
+    <span class="spacer"></span>
+    <app-new-task-button (projectWanted)="projectWanted.emit($event)" />
+    @if (store.waiting().length; as count) {
+      <button type="button" class="waiting" (click)="store.showNextWaiting()">
+        <app-icon name="bell" [size]="14" />{{ 'Waiting for you: {count}' | t: { count } }}
+      </button>
+    }
+    <button
+      type="button"
+      class="button"
+      [class.primary]="store.editing()"
+      (click)="store.editing.set(!store.editing())"
+    >
+      <app-icon [name]="store.editing() ? 'check' : 'edit'" [size]="14" />{{
+        (store.editing() ? 'Finish editing' : 'Edit the workflow') | t
+      }}
+    </button>
+    <app-select-menu
+      [label]="'Project' | t"
+      [options]="projectChoices()"
+      [(value)]="store.projectFilter"
+    />
+  } @else {
+    <span class="spacer"></span>
+  }
+  <app-icon-button icon="close" label="Close the factory" (pressed)="panels.closeFactory()" />
+</header>
+@if (!store.loaded()) {
+  <app-loading-indicator />
+} @else if (choosing()) {
+  <app-workflow-chooser />
+} @else {
+  <div class="body" [style.--side-width.px]="side.width()">
+    <div class="board">
+      <app-workflow-graph />
+      <ng-content select="[factoryComposer]" />
+    </div>
+    <div class="side">
+      <app-resize-handle
+        [label]="'Resize the side panel' | t"
+        (moved)="side.resize($event)"
+        (reset)="side.reset()"
+      />
+      <aside>
+        @if (store.selected(); as entry) {
+          <app-task-questions [entry]="entry" [requestTemplate]="requestTemplate()" />
+          <app-task-details [entry]="entry">
+            <ng-content select="[factoryTaskContext]" />
+          </app-task-details>
+        } @else if (store.editing() && store.stage()) {
+          <!-- Made again for each stage, so that no field keeps what another one had. -->
+          @for (stage of [store.stage()!]; track stage.id) {
+            <app-stage-editor [stage]="stage" />
+          }
+        } @else if (store.tasks().length === 0) {
+          <app-empty-state
+            icon="factory"
+            title="No task yet"
+            description="Create one: it shows in the graph, and you can write to its agent below"
+          >
+            <app-new-task-button (projectWanted)="projectWanted.emit($event)" />
+          </app-empty-state>
+        } @else {
+          <app-stage-tasks />
+        }
+      </aside>
+    </div>
+  </div>
+}

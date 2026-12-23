@@ -1,0 +1,332 @@
+import { computed, inject, Injectable, signal } from '@angular/core';
+import { TaskKind, type WorkflowTaskMovedEvent } from '@backend/domain';
+import {
+  Owner,
+  Service as WorkflowsService,
+  type Placement,
+  type Stage,
+  type Workflow,
+} from '@backend/features/workflows';
+import { ReviewsStore } from '@core/integrations/reviews-store';
+import { ToastStore } from '@core/notifications/toast-store';
+import { inDesktopHost } from '@core/runtime/desktop-host';
+import { onRuntimeEvent } from '@core/runtime/runtime-events';
+import { BotsStore } from '@core/workspace/bots-store';
+import { ProjectsStore } from '@core/workspace/projects-store';
+import { TasksStore } from '@core/workspace/tasks-store';
+import { I18nStore } from '@shared/i18n/i18n-store';
+import { entryStage, factoryTask, type FactoryTask } from './factory-task';
+import type { Point } from './graph-geometry';
+import { InstructionsStore } from './instructions-store';
+import { QuestionsStore } from './questions-store';
+import { withStage } from './workflow-edits';
+import { workflowFrom, type WorkflowTemplate } from './workflow-templates';
+
+const WORKFLOW_STORAGE_KEY = 'overdrive.factory-workflow';
+
+/** Every project, in the project filter. */
+export const ALL_PROJECTS = '';
+
+/** The workflows of the factory, the tasks in their stages, and what is on screen. */
+@Injectable({ providedIn: 'root' })
+export class FactoryStore {
+  private readonly tasksStore = inject(TasksStore);
+  private readonly projects = inject(ProjectsStore);
+  private readonly bots = inject(BotsStore);
+  private readonly reviews = inject(ReviewsStore);
+  private readonly toasts = inject(ToastStore);
+  private readonly i18n = inject(I18nStore);
+  private readonly instructions = inject(InstructionsStore);
+  private readonly questions = inject(QuestionsStore);
+
+  readonly loaded = signal(false);
+  readonly workflows = signal<Workflow[]>([]);
+  /** The last save, for the next one to wait: they reach the backend in order. */
+  private saving: Promise<unknown> = Promise.resolve();
+  private readonly placements = signal<Placement[]>([]);
+  /** Whether the templates show, to add a workflow to those that exist. */
+  readonly choosing = signal(false);
+  /** Whether the workflow on screen is being edited. */
+  readonly editing = signal(false);
+  readonly projectFilter = signal(ALL_PROJECTS);
+
+  private readonly chosenWorkflowId = signal(readChosenWorkflow());
+  readonly workflow = computed<Workflow | undefined>(
+    () =>
+      this.workflows().find((workflow) => workflow.id === this.chosenWorkflowId()) ??
+      this.workflows()[0],
+  );
+  private readonly chosenStageId = signal('');
+  readonly stage = computed<Stage | undefined>(() => {
+    const workflow = this.workflow();
+    return (
+      workflow?.stages?.find((stage) => stage.id === this.chosenStageId()) ??
+      (workflow && entryStage(workflow))
+    );
+  });
+  private readonly chosenTaskId = signal('');
+  readonly selected = computed(() =>
+    this.inWorkflow().find((entry) => entry.task.id === this.chosenTaskId()),
+  );
+
+  /** The worktrees of the projects of the sidebar, but those of the bots. */
+  private readonly entries = computed<FactoryTask[]>(() => {
+    const visible = new Set(this.projects.visible().map((project) => project.id));
+    const placements = new Map(this.placements().map((place) => [place.taskId, place]));
+    return this.tasksStore
+      .tasks()
+      .filter(
+        (task) =>
+          task.kind === TaskKind.TaskKindWorktree &&
+          visible.has(task.projectId) &&
+          !this.bots.botOfTask(task.id),
+      )
+      .map((task) =>
+        factoryTask(
+          task,
+          this.workflows(),
+          placements.get(task.id),
+          this.reviews.reviewOf(task.id)?.pullRequest?.state,
+          this.questions.askingTaskIds().has(task.id),
+        ),
+      )
+      .filter((entry) => entry !== undefined);
+  });
+  /** Every task of the factory, in the same order whatever changes in them. */
+  readonly everyTaskId = computed(() =>
+    this.entries()
+      .map((entry) => entry.task.id)
+      .sort(),
+  );
+  /** Where a task is, whatever the project shown. */
+  entryOf(taskId: string): FactoryTask | undefined {
+    return this.entries().find((entry) => entry.task.id === taskId);
+  }
+
+  /** The tasks of every workflow, for the chosen project. */
+  readonly tasks = computed(() => {
+    const projectId = this.projectFilter();
+    return this.entries().filter(
+      (entry) => projectId === ALL_PROJECTS || entry.task.projectId === projectId,
+    );
+  });
+  /** The tasks of the workflow on screen. */
+  readonly inWorkflow = computed(() =>
+    this.tasks().filter((entry) => entry.workflowId === this.workflow()?.id),
+  );
+  /** The tasks waiting for the user, in every workflow. */
+  readonly waiting = computed(() => this.tasks().filter((entry) => entry.needsUser));
+
+  constructor() {
+    void this.refresh();
+    // The agents move their tasks, and the pull requests too.
+    onRuntimeEvent<WorkflowTaskMovedEvent>('workflows:task-moved', (event) => this.follow(event));
+  }
+
+  private follow(event: WorkflowTaskMovedEvent): void {
+    void this.refresh();
+    if (event.problem) {
+      const title = this.tasksStore.tasks().find((task) => task.id === event.taskId)?.title ?? '';
+      this.toasts.show(
+        this.i18n.t('{task} is now in {stage}, but its agent was not told: {problem}', {
+          task: title,
+          stage: event.stage,
+          problem: event.problem,
+        }),
+        'warning',
+      );
+    }
+  }
+
+  async refresh(): Promise<void> {
+    if (!inDesktopHost()) {
+      this.loaded.set(true);
+      return;
+    }
+    try {
+      const [workflows, placements] = await Promise.all([
+        WorkflowsService.List(),
+        WorkflowsService.Placements(),
+      ]);
+      this.workflows.set(workflows ?? []);
+      this.placements.set(placements ?? []);
+      this.loaded.set(true);
+    } catch (error) {
+      this.toasts.showFailure(error);
+    }
+  }
+
+  showWorkflow(workflowId: string): void {
+    this.chosenWorkflowId.set(workflowId);
+    this.chosenStageId.set('');
+    this.chosenTaskId.set('');
+    storeChosenWorkflow(workflowId);
+  }
+
+  showStage(stageId: string): void {
+    this.chosenStageId.set(stageId);
+    this.chosenTaskId.set('');
+  }
+
+  showTask(entry: FactoryTask): void {
+    if (entry.workflowId !== this.workflow()?.id) {
+      this.showWorkflow(entry.workflowId);
+    }
+    this.chosenStageId.set(entry.stage.id);
+    this.chosenTaskId.set(entry.task.id);
+  }
+
+  /** Shows the next task waiting for the user, around the list. */
+  showNextWaiting(): void {
+    const waiting = this.waiting();
+    const position = waiting.findIndex((entry) => entry.task.id === this.chosenTaskId());
+    const next = waiting[(position + 1) % waiting.length];
+    if (next) {
+      this.showTask(next);
+    }
+  }
+
+  async create(template: WorkflowTemplate): Promise<void> {
+    try {
+      const workflow = await WorkflowsService.Save(
+        workflowFrom(template, (text) => this.i18n.t(text)),
+      );
+      this.workflows.update((workflows) => [...workflows, workflow]);
+      this.choosing.set(false);
+      this.showWorkflow(workflow.id);
+      this.editing.set(template.custom ?? false);
+    } catch (error) {
+      this.toasts.showFailure(error);
+    }
+  }
+
+  /** Changes the workflow on screen, and saves it. */
+  async edit(change: (workflow: Workflow) => Workflow): Promise<void> {
+    const workflow = this.workflow();
+    if (workflow) {
+      await this.save(change(workflow));
+    }
+  }
+
+  /** Adds a stage after the chosen one, and chooses it. */
+  addStage(): Promise<void> {
+    const added = { id: crypto.randomUUID(), name: this.i18n.t('New stage') };
+    const after = this.stage();
+    const saved = this.edit((workflow) => withStage(workflow, added, after));
+    this.showStage(added.id);
+    return saved;
+  }
+
+  rename(workflow: Workflow, name: string): Promise<void> {
+    return this.save({ ...workflow, name });
+  }
+
+  async moveStage(workflow: Workflow, stageId: string, position: Point): Promise<void> {
+    await this.save({
+      ...workflow,
+      stages: (workflow.stages ?? []).map((stage) =>
+        stage.id === stageId ? { ...stage, ...position } : stage,
+      ),
+    });
+  }
+
+  async remove(workflowId: string): Promise<void> {
+    try {
+      await WorkflowsService.Delete(workflowId);
+      this.workflows.update((workflows) =>
+        workflows.filter((workflow) => workflow.id !== workflowId),
+      );
+      this.placements.update((placements) =>
+        placements.filter((placement) => placement.workflowId !== workflowId),
+      );
+    } catch (error) {
+      this.toasts.showFailure(error);
+    }
+  }
+
+  /** Puts a task in a stage, whose owner takes it, and offers to tell its agent. */
+  async moveTask(entry: FactoryTask, stageId: string): Promise<void> {
+    const workflow = this.workflows().find((candidate) => candidate.id === entry.workflowId);
+    const stage = workflow?.stages?.find((candidate) => candidate.id === stageId);
+    if ((await this.place(entry, entry.workflowId, stageId, Owner.$zero)) && stage) {
+      await this.instructions.offer(entry.task, stage);
+    }
+  }
+
+  /** Puts a task in another workflow, where its pull request leads. */
+  async changeWorkflow(entry: FactoryTask, workflow: Workflow): Promise<void> {
+    const state = this.reviews.reviewOf(entry.task.id)?.pullRequest?.state;
+    const stage = entryStage(workflow, state);
+    if (stage && (await this.place(entry, workflow.id, stage.id, Owner.$zero))) {
+      await this.instructions.offer(entry.task, stage);
+    }
+  }
+
+  /** Puts a task in a stage its agent learns of another way: nothing is offered to it. */
+  async putIn(entry: FactoryTask, workflowId: string, stageId: string): Promise<void> {
+    await this.place(entry, workflowId, stageId, Owner.$zero);
+  }
+
+  async assign(entry: FactoryTask, owner: Owner): Promise<void> {
+    await this.place(entry, entry.workflowId, entry.stage.id, owner);
+  }
+
+  /** Reports whether the place is saved. */
+  private async place(
+    entry: FactoryTask,
+    workflowId: string,
+    stageId: string,
+    owner: Owner,
+  ): Promise<boolean> {
+    const placement: Placement = { taskId: entry.task.id, workflowId, stageId, owner };
+    const previous = this.placements();
+    this.placements.set([
+      ...previous.filter((candidate) => candidate.taskId !== placement.taskId),
+      placement,
+    ]);
+    if (workflowId !== this.workflow()?.id) {
+      this.showWorkflow(workflowId);
+    }
+    this.chosenStageId.set(stageId);
+    this.chosenTaskId.set(entry.task.id);
+    try {
+      await WorkflowsService.Place(placement);
+      return true;
+    } catch (error) {
+      this.toasts.showFailure(error);
+      await this.refresh();
+      return false;
+    }
+  }
+
+  /** Shows the change at once, and what is saved again when saving fails. */
+  private async save(workflow: Workflow): Promise<void> {
+    this.workflows.update((workflows) =>
+      workflows.map((existing) => (existing.id === workflow.id ? workflow : existing)),
+    );
+    const saved = this.saving.then(() => WorkflowsService.Save(workflow));
+    this.saving = saved.catch(() => undefined);
+    try {
+      await saved;
+    } catch (error) {
+      this.toasts.showFailure(error);
+      await this.refresh();
+    }
+  }
+}
+
+function readChosenWorkflow(): string {
+  try {
+    return localStorage.getItem(WORKFLOW_STORAGE_KEY) ?? '';
+  } catch {
+    return '';
+  }
+}
+
+function storeChosenWorkflow(workflowId: string): void {
+  try {
+    localStorage.setItem(WORKFLOW_STORAGE_KEY, workflowId);
+  } catch {
+    // The choice applies to this session only.
+  }
+}

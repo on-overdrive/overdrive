@@ -1,0 +1,24 @@
+<span class="field-label">{{ 'Next stages' | t }}</span>
+@for (choice of choices(); track choice.stage.id) {
+  <label>
+    <input
+      #box
+      type="checkbox"
+      [checked]="!!choice.link"
+      (change)="toggle(choice.stage.id, box.checked)"
+    />
+    {{ choice.stage.name }}
+  </label>
+  @if (choice.link; as link) {
+    <input
+      #condition
+      class="text-input"
+      [value]="link.condition"
+      [placeholder]="'Condition, if any' | t"
+      [attr.aria-label]="'Condition, if any' | t"
+      (change)="setCondition(choice.stage.id, condition.value)"
+    />
+  }
+} @empty {
+  <span class="field-hint">{{ 'Add another stage to link this one to it' | t }}</span>
+}

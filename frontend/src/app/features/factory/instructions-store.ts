@@ -1,0 +1,80 @@
+import { inject, Injectable, signal } from '@angular/core';
+import type { Task } from '@backend/domain';
+import { Owner, Service as WorkflowsService, type Stage } from '@backend/features/workflows';
+import { ConfirmationStore } from '@core/dialogs/confirmation-store';
+import { ToastStore } from '@core/notifications/toast-store';
+import { ResumeGuard } from '@core/workspace/resume-guard';
+import { I18nStore } from '@shared/i18n/i18n-store';
+
+/** Gives the messages of the user, and the instructions of the stages, to the agents. */
+@Injectable({ providedIn: 'root' })
+export class InstructionsStore {
+  private readonly confirmations = inject(ConfirmationStore);
+  private readonly resumeGuard = inject(ResumeGuard);
+  private readonly toasts = inject(ToastStore);
+  private readonly i18n = inject(I18nStore);
+
+  readonly sending = signal(false);
+
+  /** Sends a message to the agents of tasks. Returns the tasks that did not get it. */
+  async send(tasks: readonly Task[], message: string): Promise<Task[]> {
+    this.sending.set(true);
+    const missed: Task[] = [];
+    for (const task of tasks) {
+      try {
+        if (!(await this.tell(task.id, message))) {
+          missed.push(task);
+        }
+      } catch (error) {
+        missed.push(task);
+        this.toasts.showFailure(error);
+      }
+    }
+    this.sending.set(false);
+    const told = tasks.filter((task) => !missed.includes(task));
+    if (told.length > 0) {
+      const names = told.map((task) => task.title).join(', ');
+      this.toasts.show(this.i18n.t('Sent to {names}', { names }), 'success');
+    }
+    return missed;
+  }
+
+  /** Offers to send its instruction to the agent of a task the user moved to a stage. */
+  async offer(task: Task, stage: Stage): Promise<void> {
+    const instruction = stage.instruction.trim();
+    if (!instruction || stage.final || stage.owner !== Owner.OwnerAgent) {
+      return;
+    }
+    const confirmed = await this.confirmations.ask({
+      title: this.i18n.t('Send the instruction of the stage {stage}?', { stage: stage.name }),
+      message: this.i18n.t('The agent of {task} gets: “{instruction}”', {
+        task: task.title,
+        instruction,
+      }),
+      confirmLabel: 'Send',
+      tone: 'primary',
+    });
+    if (confirmed) {
+      await this.send([task], instruction);
+    }
+  }
+
+  /** Reports false when the user would rather not resume the agent. */
+  private async tell(taskId: string, message: string): Promise<boolean> {
+    let startFresh = false;
+    if (!(await WorkflowsService.AgentRuns(taskId))) {
+      const decision = await this.resumeGuard.decide({
+        taskId,
+        terminalId: '',
+        providerIdentifier: '',
+        sessionId: '',
+      });
+      if (decision === 'cancel') {
+        return false;
+      }
+      startFresh = decision === 'startFresh';
+    }
+    await WorkflowsService.Instruct({ taskId, message, startFresh });
+    return true;
+  }
+}

@@ -1,0 +1,39 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+hr {
+  width: 100%;
+  margin: 0;
+  border: none;
+  border-top: 1px solid var(--color-border);
+}
+app-segmented-control,
+.danger {
+  align-self: flex-start;
+}
+.icons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.icons button {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: none;
+  cursor: pointer;
+}
+.icons button:hover {
+  background: var(--color-hover);
+}
+.icons button[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  background: var(--color-active);
+  color: var(--color-text-strong);
+}

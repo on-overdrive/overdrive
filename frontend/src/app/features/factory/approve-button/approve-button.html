@@ -1,0 +1,12 @@
+@if (stages().length > 0) {
+  <button
+    type="button"
+    class="button"
+    [class.primary]="!commented()"
+    [disabled]="commented()"
+    [title]="hint()"
+    (click)="approve($event)"
+  >
+    <app-icon name="check" [size]="14" />{{ 'Approve' | t }}
+  </button>
+}

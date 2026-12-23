@@ -1,0 +1,3 @@
+<button type="button" class="button primary" (click)="press($event)">
+  <app-icon name="plus" [size]="14" />{{ (withoutProject() ? 'Add a project' : 'New task') | t }}
+</button>

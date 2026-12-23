@@ -1,0 +1,14 @@
+<app-icon-button
+  icon="minus"
+  label="Zoom out"
+  [disabled]="scale() <= minimum"
+  (pressed)="scaled.emit(scale() / step)"
+/>
+<span>{{ percentage() }}</span>
+<app-icon-button
+  icon="plus"
+  label="Zoom in"
+  [disabled]="scale() >= maximum"
+  (pressed)="scaled.emit(scale() * step)"
+/>
+<app-icon-button icon="locate" label="Recenter" (pressed)="recentered.emit()" />

@@ -1,0 +1,27 @@
+@for (tab of tabs(); track tab.workflow.id) {
+  @if (renamed() === tab.workflow.id) {
+    <input
+      class="tab"
+      autofocus
+      [attr.aria-label]="'Name of the workflow' | t"
+      [value]="tab.workflow.name"
+      (keydown.enter)="$any($event.target).blur()"
+      (keydown.escape)="$event.stopPropagation(); renamed.set('')"
+      (blur)="rename(tab.workflow, $any($event.target).value)"
+    />
+  } @else {
+    <button
+      type="button"
+      class="tab"
+      [attr.aria-pressed]="tab.workflow.id === store.workflow()?.id"
+      (click)="store.showWorkflow(tab.workflow.id)"
+      (dblclick)="renamed.set(tab.workflow.id)"
+      (contextmenu)="openMenu($event, tab.workflow)"
+    >
+      <app-icon [name]="tab.icon" [size]="14" />
+      <span class="name">{{ tab.workflow.name }}</span>
+      <span class="count">{{ tab.count }}</span>
+    </button>
+  }
+}
+<app-icon-button icon="plus" label="New workflow" (pressed)="store.choosing.set(true)" />

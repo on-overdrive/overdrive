@@ -1,0 +1,59 @@
+<label class="field">
+  <span class="field-label">{{ 'Name of the workflow' | t }}</span>
+  <input
+    #workflowName
+    class="text-input"
+    [value]="store.workflow()?.name ?? ''"
+    (change)="renameWorkflow(workflowName)"
+  />
+</label>
+<hr />
+<label class="field">
+  <span class="field-label">{{ 'Name of the stage' | t }}</span>
+  <input #stageName class="text-input" [value]="stage().name" (change)="renameStage(stageName)" />
+</label>
+<div class="field">
+  <span class="field-label">{{ 'Who works there' | t }}</span>
+  <app-segmented-control [options]="roles" [value]="role()" (valueChange)="changeRole($event)" />
+</div>
+@if (role() === 'agent') {
+  <label class="field">
+    <span class="field-label">{{ 'Instruction for the agent' | t }}</span>
+    <textarea
+      #instruction
+      class="text-area"
+      rows="4"
+      [value]="stage().instruction"
+      (change)="change({ instruction: instruction.value.trim() })"
+    ></textarea>
+    <span class="field-hint">{{ 'Offered when you move a task to this stage' | t }}</span>
+  </label>
+}
+<div class="field">
+  <span class="field-label">{{ 'Tasks arrive' | t }}</span>
+  <app-select-menu
+    [label]="'Tasks arrive' | t"
+    [options]="entries()"
+    [value]="stage().entry"
+    (valueChange)="change({ entry: $event })"
+  />
+</div>
+<div class="field">
+  <span class="field-label">{{ 'Icon' | t }}</span>
+  <div class="icons">
+    @for (icon of icons; track icon) {
+      <button
+        type="button"
+        [attr.aria-label]="icon"
+        [attr.aria-pressed]="stage().icon === icon"
+        (click)="change({ icon })"
+      >
+        <app-icon [name]="icon" [size]="16" />
+      </button>
+    }
+  </div>
+</div>
+<app-stage-links [stage]="stage()" />
+<button type="button" class="button ghost danger" [disabled]="alone()" (click)="remove()">
+  <app-icon name="trash" [size]="14" />{{ 'Delete the stage' | t }}
+</button>

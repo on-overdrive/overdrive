@@ -1,0 +1,69 @@
+<div class="canvas">
+  <svg aria-hidden="true">
+    <path [attr.d]="drawing().path" />
+    @if (pulled(); as pulled) {
+      <path class="pulled" [attr.d]="pulled.path" />
+    }
+    @for (curve of drawing().curves; track curve.link.fromStageId + ' ' + curve.link.toStageId) {
+      <path
+        class="link"
+        [attr.d]="curve.path"
+        (pointerdown)="$event.stopPropagation()"
+        (click)="openLinkMenu($event, curve.link)"
+        (contextmenu)="openLinkMenu($event, curve.link)"
+      />
+    }
+  </svg>
+  @for (label of drawing().labels; track $index) {
+    <span
+      class="condition"
+      [attr.data-side]="label.side"
+      [style.left.px]="label.x"
+      [style.top.px]="label.y"
+      >{{ label.text }}</span
+    >
+  }
+  @for (entry of stages(); track entry.stage.id) {
+    <app-workflow-stage
+      [class.moving]="movedStage()?.id === entry.stage.id"
+      [class.target]="targetId() === entry.stage.id"
+      [class.linkable]="store.editing() && !dragging()"
+      [style.left.px]="entry.box.x"
+      [style.top.px]="entry.box.y"
+      [style.width.px]="stageWidth"
+      [style.height.px]="entry.box.height"
+      [stage]="entry.stage"
+      [tasks]="entry.tasks"
+      [selected]="store.stage()?.id === entry.stage.id"
+      [selectedTaskId]="store.selected()?.task?.id ?? ''"
+      (grabbed)="grab($event, { stage: entry.stage })"
+      (linkGrabbed)="grab($event, { linkedFrom: entry.stage })"
+      (taskGrabbed)="grab($event.event, { entry: $event.entry })"
+      (chosen)="chooseStage(entry.stage)"
+      (taskChosen)="chooseTask($event)"
+      (contextmenu)="openMenu($event, { stage: entry.stage })"
+      (taskMenuWanted)="openMenu($event.event, { entry: $event.entry })"
+      (nudged)="nudge(entry.stage, $event)"
+    />
+  }
+  @if (carried(); as carried) {
+    <app-task-mark
+      class="carried"
+      [style.left.px]="carried.position.x"
+      [style.top.px]="carried.position.y"
+      [icon]="carried.entry.look.icon"
+      [color]="carried.entry.look.color"
+      [owner]="carried.entry.owner"
+    />
+  }
+</div>
+@if (store.editing()) {
+  <button type="button" class="button add" (click)="addStage()">
+    <app-icon name="plus" [size]="14" />{{ 'Add a stage' | t }}
+  </button>
+}
+<app-graph-controls
+  [scale]="view.viewport().scale"
+  (scaled)="view.scaleTo($event)"
+  (recentered)="view.recenter()"
+/>

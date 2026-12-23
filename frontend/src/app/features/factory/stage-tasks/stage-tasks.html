@@ -1,0 +1,17 @@
+<h3>{{ store.stage()?.name }}</h3>
+@for (entry of tasks(); track entry.task.id) {
+  <button
+    type="button"
+    (click)="store.showTask(entry)"
+    (contextmenu)="contextMenu.openAt($event, menus.forTask(entry))"
+  >
+    <app-task-mark [icon]="entry.look.icon" [color]="entry.look.color" [owner]="entry.owner" />
+    <span class="words">
+      <span class="title">{{ entry.task.title }}</span>
+      <span class="project">{{ projects.find(entry.task.projectId)?.name }}</span>
+    </span>
+    <span class="status" [style.color]="entry.look.color">{{ entry.look.label | t }}</span>
+  </button>
+} @empty {
+  <app-empty-state title="No task in this stage" description="Drag one here from another stage" />
+}

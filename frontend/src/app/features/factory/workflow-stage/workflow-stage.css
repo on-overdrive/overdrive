@@ -1,0 +1,141 @@
+/* The width and the height come from graph-geometry.ts, which draws the links. */
+:host {
+  --stage-color: var(--color-status-running);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 9px 12px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 8px;
+  background: var(--color-surface-raised);
+  /* The graph tells the cursor while something is dragged. */
+  cursor: var(--drag-cursor, pointer);
+}
+:host(.human) {
+  --stage-color: var(--color-status-waiting);
+  border-style: dashed;
+}
+:host(.final) {
+  --stage-color: var(--color-status-completed);
+}
+:host(.selected) {
+  border-color: var(--color-info);
+}
+.header {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  height: 38px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  text-align: start;
+  cursor: inherit;
+}
+.icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--stage-color) 14%, transparent);
+  color: var(--stage-color);
+}
+:host(.human) .icon {
+  border-radius: 50%;
+}
+.words {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.name {
+  overflow: hidden;
+  color: var(--color-text-strong);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.owner {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+.tasks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tasks:has(.empty) {
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+}
+.empty {
+  color: var(--color-text-subtle);
+  font-size: var(--text-sm);
+}
+.task {
+  display: grid;
+  padding: 0;
+  border: none;
+  border-radius: 5px;
+  background: none;
+  cursor: inherit;
+}
+.task.human {
+  border-radius: 50%;
+}
+.task.selected {
+  box-shadow:
+    0 0 0 2px var(--color-surface-raised),
+    0 0 0 4px var(--color-text-strong);
+}
+/* The dot is smaller than what the pointer can take. */
+.handle {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  background: none;
+  opacity: 0;
+  cursor: var(--drag-cursor, crosshair);
+  transform: translate(-50%, -50%);
+  transition: opacity 120ms ease;
+}
+.handle::before {
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--color-surface-raised);
+  border-radius: 50%;
+  background: var(--color-info);
+  content: '';
+}
+.handle:hover::before {
+  width: 14px;
+  height: 14px;
+}
+:host(:hover) .handle,
+:host(.linkable) .handle {
+  opacity: 1;
+}
+.handle[data-side='top'] {
+  top: 0;
+  left: 50%;
+}
+.handle[data-side='right'] {
+  top: 50%;
+  left: 100%;
+}
+.handle[data-side='bottom'] {
+  top: 100%;
+  left: 50%;
+}
+.handle[data-side='left'] {
+  top: 50%;
+  left: 0;
+}

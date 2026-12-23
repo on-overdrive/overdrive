@@ -1,0 +1,12 @@
+:host {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 5px;
+  color: var(--color-background);
+}
+:host(.human) {
+  border-radius: 50%;
+}

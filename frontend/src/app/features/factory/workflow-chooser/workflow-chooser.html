@@ -1,0 +1,33 @@
+<div class="content">
+  <h3>{{ (first() ? 'Choose a workflow to start from' : 'New workflow') | t }}</h3>
+  <p>
+    {{
+      (first()
+        ? 'Your tasks go in its stages, from their pull request. You can move everything afterwards.'
+        : 'It starts empty: move tasks of another workflow to it.'
+      ) | t
+    }}
+  </p>
+  <div class="templates">
+    @for (template of templates; track template.name) {
+      <button type="button" class="template" [disabled]="creating()" (click)="choose(template)">
+        <span class="name"><app-icon [name]="template.icon" />{{ template.name | t }}</span>
+        <span class="description">{{ template.description | t }}</span>
+        @for (stage of template.stages; track stage.identifier) {
+          <span class="stage">
+            <app-task-mark [icon]="stage.icon" [color]="color(stage)" [owner]="stage.owner" />
+            <span class="stage-name">{{ stage.name | t }}</span>
+            @if (!stage.final) {
+              <span class="owner">{{ (stage.owner === human ? 'You' : 'Agent') | t }}</span>
+            }
+          </span>
+        }
+      </button>
+    }
+  </div>
+  @if (!first()) {
+    <button type="button" class="button" (click)="store.choosing.set(false)">
+      {{ 'Cancel' | t }}
+    </button>
+  }
+</div>

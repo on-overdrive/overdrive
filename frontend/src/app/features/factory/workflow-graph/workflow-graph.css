@@ -1,0 +1,103 @@
+/* The places of the stages count from the left, in every language. */
+:host {
+  position: relative;
+  display: block;
+  min-width: 0;
+  overflow: clip;
+  background-color: var(--color-background);
+  background-image: radial-gradient(var(--color-border) 1px, transparent 1px);
+  background-position: var(--graph-x) var(--graph-y);
+  background-size: calc(20px * var(--graph-scale)) calc(20px * var(--graph-scale));
+  cursor: grab;
+  direction: ltr;
+  touch-action: none;
+  user-select: none;
+}
+:host(.dragging) {
+  --drag-cursor: grabbing;
+  cursor: grabbing;
+}
+.add {
+  position: absolute;
+  top: var(--space-5);
+  left: var(--space-5);
+}
+app-graph-controls {
+  position: absolute;
+  top: var(--space-5);
+  right: var(--space-5);
+}
+.canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: translate(var(--graph-x), var(--graph-y)) scale(var(--graph-scale));
+  transform-origin: 0 0;
+}
+svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  fill: none;
+  stroke: var(--color-border-strong);
+  stroke-width: 1.5;
+  pointer-events: none;
+}
+.pulled {
+  stroke: var(--color-info);
+  stroke-dasharray: 5 4;
+}
+/* Wider than the line it covers, to be easy to point at. */
+.link {
+  stroke: transparent;
+  stroke-width: 14;
+  cursor: pointer;
+  pointer-events: stroke;
+}
+.link:hover {
+  stroke: color-mix(in srgb, var(--color-info) 30%, transparent);
+}
+:host(.dragging) .link {
+  pointer-events: none;
+}
+.condition {
+  position: absolute;
+  padding: 0 var(--space-1);
+  background: var(--color-background);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.condition[data-side='before'] {
+  transform: translate(calc(-100% - 8px), -50%);
+}
+.condition[data-side='after'] {
+  transform: translate(8px, -50%);
+}
+.condition[data-side='above'] {
+  transform: translate(-50%, calc(-100% - 5px));
+}
+.condition[data-side='below'] {
+  transform: translate(-50%, 5px);
+}
+app-workflow-stage {
+  position: absolute;
+}
+app-workflow-stage.moving {
+  z-index: 1;
+}
+app-workflow-stage.target {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.carried {
+  position: absolute;
+  z-index: 1;
+  opacity: 0.85;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
