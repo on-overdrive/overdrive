@@ -71,6 +71,7 @@ import { FileTreeStore } from './file-tree-store';
       min-height: 0;
     }
     .filter {
+      width: auto;
       flex: none;
       margin: var(--space-3);
     }
