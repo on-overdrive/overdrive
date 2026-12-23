@@ -76,6 +76,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A folder added as a project before it became a git repository, by git init
+  or a clone, loses its "no git" badge and gets worktrees.
+- A command the agent started, then moved to the background when a message
+  arrived, no longer shows in the chat as a "!" command of yours that runs: it
+  joins the other commands the agent runs in the background.
 - The description and comments of an issue show their headings, lists, tables,
   code and links, rather than the markup of Jira. The agent of the task reads
   them in Markdown too.
