@@ -110,6 +110,15 @@ type ContextRendering struct {
 	SSHConnections []string
 	// RunsApplication tells the agent to run the project through Overdrive.
 	RunsApplication bool
+	// Workflow tells the stage of the task in the workflow of the user; nil
+	// says nothing.
+	Workflow *domain.WorkflowStanding
+}
+
+// WorkflowStandings tells where the tasks are in the workflows of the user.
+type WorkflowStandings interface {
+	// Standing returns nil without a workflow.
+	Standing(taskID string) (*domain.WorkflowStanding, error)
 }
 
 // OverdriveTool is an MCP tool of Overdrive the user can turn off.

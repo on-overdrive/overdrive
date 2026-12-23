@@ -3,6 +3,7 @@ package tasks
 import (
 	"context"
 	"errors"
+	"log/slog"
 	"maps"
 	"os"
 	"path/filepath"
@@ -417,6 +418,7 @@ func (orchestrator *Orchestrator) writeContext(task domain.Task, project domain.
 		SSHConnections: orchestrator.sshConnectionNames(),
 		// A folder outside git, such as the home of a bot, holds no application.
 		RunsApplication: task.Branch != "",
+		Workflow:        orchestrator.workflowStanding(task),
 	})
 }
 
@@ -598,6 +600,19 @@ func withEnvironment(base map[string]string, added map[string]string) map[string
 	maps.Copy(merged, base)
 	maps.Copy(merged, added)
 	return merged
+}
+
+// workflowStanding tells the stage of a task with its own worktree. An agent
+// starts without it rather than not at all.
+func (orchestrator *Orchestrator) workflowStanding(task domain.Task) *domain.WorkflowStanding {
+	if orchestrator.dependencies.Workflows == nil || task.IsMain() {
+		return nil
+	}
+	standing, err := orchestrator.dependencies.Workflows.Standing(task.ID)
+	if err != nil {
+		slog.Warn("reading the stage of a task", "task", task.ID, "error", err)
+	}
+	return standing
 }
 
 func (orchestrator *Orchestrator) sshConnectionNames() []string {

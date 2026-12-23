@@ -36,6 +36,9 @@ type Dependencies struct {
 	// SSHConnections names the SSH connections in the context of the agents;
 	// nil names none.
 	SSHConnections SSHConnectionNames
+	// Workflows tells the stage of a task in the context of its agent; nil
+	// tells nothing.
+	Workflows WorkflowStandings
 	// OverdriveTools lists the MCP tools of Overdrive; nil lists none.
 	OverdriveTools OverdriveTools
 	// Conversations reads the cost of resuming a conversation, for the token
