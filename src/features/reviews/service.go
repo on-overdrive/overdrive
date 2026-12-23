@@ -40,7 +40,8 @@ type Service struct {
 	// may be named.
 	environment func(name string) string
 	// merges notes the pull requests the tasks merged; nil notes none.
-	merges MergeRecorder
+	merges       MergeRecorder
+	pullRequests PullRequestObserver
 }
 
 // NewService returns the reviews service.
@@ -334,7 +335,26 @@ func (service *Service) Review(request ReviewRequest) (Review, error) {
 			slog.Error("recording a merged pull request", "error", err)
 		}
 	}
+	// A reading that failed tells nothing of the pull request.
+	if request.TaskID != "" && service.pullRequests != nil && review.Repository.Provider != "" && len(review.Problems) == 0 {
+		state := ""
+		if review.PullRequest != nil {
+			state = review.PullRequest.State
+		}
+		service.pullRequests.ObservePullRequest(request.TaskID, state)
+	}
 	return review, nil
+}
+
+// PullRequestObserver learns the state of the pull request of a task each time
+// it is read; it is empty without one.
+type PullRequestObserver interface {
+	ObservePullRequest(taskID string, state string)
+}
+
+// UsePullRequestObserver tells the observer of the pull requests read.
+func UsePullRequestObserver(service *Service, observer PullRequestObserver) {
+	service.pullRequests = observer
 }
 
 // MergeRecorder notes the pull request a task merged, each time it is read.
