@@ -55,6 +55,7 @@ declare module "@wailsio/runtime" {
             "usage:alert": domain$0.UsageAlertEvent;
             "usage:budget-reached": domain$0.BudgetReachedEvent;
             "usage:changed": domain$0.AgentUsage;
+            "workflows:task-moved": domain$0.WorkflowTaskMovedEvent;
             "worktree:creation-progress": domain$0.WorktreeCreationProgressEvent;
         }
     }

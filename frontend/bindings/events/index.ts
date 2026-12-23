@@ -224,6 +224,11 @@ export const UsageBudgetReached = "usage:budget-reached";
 export const UsageChanged = "usage:changed";
 
 /**
+ * Name of the custom event "workflows:task-moved".
+ */
+export const WorkflowsTaskMoved = "workflows:task-moved";
+
+/**
  * Name of the custom event "worktree:creation-progress".
  */
 export const WorktreeCreationProgress = "worktree:creation-progress";

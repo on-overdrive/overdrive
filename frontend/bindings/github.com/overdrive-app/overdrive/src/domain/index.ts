@@ -78,6 +78,7 @@ export type {
     UsageAlertEvent,
     UsageConsumer,
     UsageWindow,
+    WorkflowTaskMovedEvent,
     WorktreeConfiguration,
     WorktreeCreationProgressEvent
 } from "./models.js";

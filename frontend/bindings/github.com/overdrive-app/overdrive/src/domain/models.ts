@@ -1034,6 +1034,21 @@ export interface UsageWindow {
 }
 
 /**
+ * WorkflowTaskMovedEvent tells that a task went to another stage without the
+ * user putting it there.
+ */
+export interface WorkflowTaskMovedEvent {
+    "taskId": string;
+    "stage": string;
+
+    /**
+     * Problem tells why its agent did not get the instruction of the stage;
+     * empty when it did, or when there is none.
+     */
+    "problem": string;
+}
+
+/**
  * WorktreeConfiguration controls how worktrees of a project are prepared.
  */
 export interface WorktreeConfiguration {
