@@ -79,3 +79,45 @@ func TestOnlyAMessageThatMayAskForChangesTellsTheWayBack(t *testing.T) {
 		}
 	}
 }
+
+// Asking for changes sent the task to the pull request, which follows the
+// review and has a link back to it.
+func TestChangesNeverGoToAStageThatFollows(t *testing.T) {
+	stage := func(id string, owner Owner) Stage { return Stage{ID: id, Name: id, Owner: owner, Entry: EntryManual} }
+	workflow := Workflow{
+		Stages: []Stage{
+			stage("build", OwnerAgent), stage("discuss", OwnerHuman), stage("check", OwnerAgent),
+			stage("review", OwnerHuman), stage("publish", OwnerAgent), stage("run", OwnerAgent),
+		},
+		Links: []Link{
+			{FromStageID: "build", ToStageID: "discuss"}, {FromStageID: "discuss", ToStageID: "build"},
+			{FromStageID: "build", ToStageID: "check"}, {FromStageID: "check", ToStageID: "build"},
+			{FromStageID: "check", ToStageID: "review"},
+			{FromStageID: "review", ToStageID: "publish"}, {FromStageID: "publish", ToStageID: "review"},
+			{FromStageID: "review", ToStageID: "run"},
+		},
+	}
+	review, _ := workflow.stage("review")
+	back, found := workflow.returnFrom(review)
+	if !found || back.stage.ID != "build" || back.next.ID != "check" {
+		t.Fatalf("back = %+v, %v, want build then check", back, found)
+	}
+}
+
+func TestChangesToAPlanGoBackToItWhenNewTasksEnterLater(t *testing.T) {
+	workflow := Workflow{
+		Stages: []Stage{
+			{ID: "plan", Owner: OwnerAgent, Entry: EntryManual},
+			{ID: "approval", Owner: OwnerHuman, Entry: EntryManual},
+			{ID: "build", Owner: OwnerAgent, Entry: EntryCreated},
+		},
+		Links: []Link{
+			{FromStageID: "plan", ToStageID: "approval"},
+			{FromStageID: "approval", ToStageID: "build"},
+			{FromStageID: "approval", ToStageID: "plan"},
+		},
+	}
+	if back, found := workflow.returnFrom(workflow.Stages[1]); !found || back.stage.ID != "plan" {
+		t.Fatalf("back = %+v, %v, want the plan", back, found)
+	}
+}
