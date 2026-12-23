@@ -5,6 +5,7 @@ import { ToastStore } from '@core/notifications/toast-store';
 import { matchesShortcut } from '@core/shortcuts/shortcut-format';
 import { AgentsStore } from '@core/workspace/agents-store';
 import { ContextProfilesStore } from '@core/workspace/context-profiles-store';
+import { PanelsStore } from '@core/workspace/panels-store';
 import { ProjectsStore } from '@core/workspace/projects-store';
 import { SelectionStore } from '@core/workspace/selection-store';
 import { TasksStore } from '@core/workspace/tasks-store';
@@ -47,6 +48,7 @@ export class NewTaskDialog {
   private readonly tasks = inject(TasksStore);
   private readonly toasts = inject(ToastStore);
   private readonly agents = inject(AgentsStore);
+  private readonly panels = inject(PanelsStore);
   private readonly profiles = inject(ContextProfilesStore);
   private readonly projects = inject(ProjectsStore);
   private readonly trackers = inject(IssueTrackersStore);
@@ -150,7 +152,7 @@ export class NewTaskDialog {
         }),
         pinnedFiles: [],
         withoutAgent: false,
-        prompt: '',
+        prompt: this.firstInstruction(),
       });
       this.agents.rememberDefault(this.providerIdentifier());
       if (branch.branchName) {
@@ -162,6 +164,17 @@ export class NewTaskDialog {
     } finally {
       this.submitting.set(false);
     }
+  }
+
+  /**
+   * From the factory, the agent starts at once on what the user wrote, as its
+   * terminal is not on screen; elsewhere it waits for them there.
+   */
+  private firstInstruction(): string {
+    const agent = this.agents
+      .usable()
+      .find((provider) => provider.identifier === this.providerIdentifier());
+    return this.panels.factoryOpen() && agent?.supportsPrompt ? this.taskTitle() : '';
   }
 
   /** Asks before starting on an issue that someone else is assigned to. */

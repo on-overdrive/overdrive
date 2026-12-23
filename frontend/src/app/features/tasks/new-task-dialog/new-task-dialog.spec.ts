@@ -5,6 +5,7 @@ import { ConfirmationStore } from '@core/dialogs/confirmation-store';
 import { IssueTrackersStore, type TrackerIssue } from '@core/integrations/issue-trackers-store';
 import { AgentsStore } from '@core/workspace/agents-store';
 import { ContextProfilesStore } from '@core/workspace/context-profiles-store';
+import { PanelsStore } from '@core/workspace/panels-store';
 import { ProjectsStore } from '@core/workspace/projects-store';
 import { SelectionStore } from '@core/workspace/selection-store';
 import { TasksStore } from '@core/workspace/tasks-store';
@@ -37,7 +38,7 @@ describe('NewTaskDialog', () => {
             defaultProvider: () => 'claude-code',
             displayName: () => 'Claude Code',
             providers: signal([]),
-            usable: signal([]),
+            usable: signal([{ identifier: 'claude-code', supportsPrompt: true }]),
             rememberDefault: () => undefined,
           },
         },
@@ -109,6 +110,17 @@ describe('NewTaskDialog', () => {
     await createFrom(issue);
     expect(question()).toBeUndefined();
     expect(create).toHaveBeenCalledOnce();
+  });
+
+  it('has the agent start on what the user wrote when created from the factory', async () => {
+    await createFrom({ assignee: '', assignedToMe: false });
+    expect(create).toHaveBeenLastCalledWith(expect.objectContaining({ prompt: '' }));
+    TestBed.inject(SelectionStore).openNewTask('web');
+    TestBed.inject(PanelsStore).toggleFactory();
+    await createFrom({ assignee: '', assignedToMe: false });
+    expect(create).toHaveBeenLastCalledWith(
+      expect.objectContaining({ prompt: expect.stringContaining('WEB-44') }),
+    );
   });
 
   it('creates the task on a new branch named after it, from the base branch', async () => {
