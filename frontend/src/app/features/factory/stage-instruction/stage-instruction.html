@@ -1,0 +1,46 @@
+<label class="field-label" for="stage-instruction">{{ 'Instruction for the agent' | t }}</label>
+<div class="writing">
+  <textarea
+    #field
+    id="stage-instruction"
+    class="text-area"
+    rows="4"
+    aria-autocomplete="list"
+    aria-controls="stage-suggestions"
+    [attr.aria-expanded]="suggestions().length > 0"
+    [attr.aria-activedescendant]="
+      suggestions().length > 0 ? 'stage-suggestion-' + highlighted() : null
+    "
+    [value]="stage().instruction"
+    (input)="follow()"
+    (click)="follow()"
+    (keydown)="press($event)"
+    (blur)="save()"
+  ></textarea>
+  @if (suggestions().length > 0) {
+    <ul id="stage-suggestions" role="listbox" [attr.aria-label]="'Stages' | t">
+      @for (suggestion of suggestions(); track suggestion.id; let position = $index) {
+        <li
+          role="option"
+          [id]="'stage-suggestion-' + position"
+          [attr.aria-selected]="position === highlighted()"
+          (pointerenter)="highlighted.set(position)"
+          (mousedown)="$event.preventDefault(); mention(suggestion)"
+        >
+          <app-icon [name]="iconOf(suggestion.icon)" [size]="14" />{{ suggestion.name }}
+        </li>
+      }
+    </ul>
+  }
+</div>
+<span class="field-hint">{{
+  'Given to the agent when a task arrives. Type @ to mention another stage' | t
+}}</span>
+@for (missing of unlinked(); track missing.id) {
+  <p class="unlinked">
+    {{
+      'No link leads to {stage}: the agent cannot send a task there' | t: { stage: missing.name }
+    }}
+    <button type="button" class="link" (click)="link(missing)">{{ 'Add the link' | t }}</button>
+  </p>
+}

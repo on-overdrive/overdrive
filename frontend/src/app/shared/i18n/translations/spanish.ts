@@ -2188,7 +2188,6 @@ export const SPANISH: Record<string, string> = {
   'To {names}': 'Para {names}',
   'Choose a task or mention one with @': 'Elige una tarea o menciona una con @',
   'Instruction for the agent': 'Instrucción para el agente',
-  'Offered when you move a task to this stage': 'Se propone cuando mueves una tarea a esta etapa',
   'No task yet': 'Todavía no hay tareas',
   'Create one: it shows in the graph, and you can write to its agent below':
     'Crea una: aparece en el grafo y puedes escribir a su agente abajo',
@@ -2223,4 +2222,17 @@ export const SPANISH: Record<string, string> = {
   'Add a condition': 'Añadir una condición',
   'When to follow this link?': '¿Cuándo seguir este enlace?',
   Condition: 'Condición',
+  Advanced: 'Avanzado',
+  'The agent of the task': 'El agente de la tarea',
+  'Default mode': 'Modo predeterminado',
+  'Choose an agent to set its model, effort and mode':
+    'Elija un agente para ajustar su modelo, esfuerzo y modo',
+  'It takes over when a task arrives. What you leave by default is as the task started':
+    'Toma el relevo cuando llega una tarea. Lo que deje por defecto queda como al empezar la tarea',
+  'Given to the agent when a task arrives. Type @ to mention another stage':
+    'Se da al agente cuando llega una tarea. Escriba @ para mencionar otra etapa',
+  'No link leads to {stage}: the agent cannot send a task there':
+    'Ningún enlace lleva a {stage}: el agente no puede enviar tareas allí',
+  'Add the link': 'Añadir el enlace',
+  Stages: 'Etapas',
 };

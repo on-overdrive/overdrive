@@ -2110,7 +2110,6 @@ export const CHINESE: Record<string, string> = {
   'To {names}': '发送给 {names}',
   'Choose a task or mention one with @': '选择一个任务，或用 @ 提及',
   'Instruction for the agent': '给智能体的指令',
-  'Offered when you move a task to this stage': '当你将任务移到此阶段时会询问是否发送',
   'No task yet': '还没有任务',
   'Create one: it shows in the graph, and you can write to its agent below':
     '创建一个：它会显示在图中，你可以在下方给它的智能体写消息',
@@ -2145,4 +2144,16 @@ export const CHINESE: Record<string, string> = {
   'Add a condition': '添加条件',
   'When to follow this link?': '何时沿此连接前进？',
   Condition: '条件',
+  Advanced: '高级',
+  'The agent of the task': '任务的代理',
+  'Default mode': '默认模式',
+  'Choose an agent to set its model, effort and mode': '选择一个代理以设置其模型、努力程度和模式',
+  'It takes over when a task arrives. What you leave by default is as the task started':
+    '任务到达时由它接手。保留默认的设置与任务开始时相同',
+  'Given to the agent when a task arrives. Type @ to mention another stage':
+    '任务到达时交给代理。输入 @ 可提及其他阶段',
+  'No link leads to {stage}: the agent cannot send a task there':
+    '没有连接通向 {stage}：代理无法将任务发送到那里',
+  'Add the link': '添加连接',
+  Stages: '阶段',
 };

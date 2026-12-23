@@ -23,7 +23,10 @@ describe('NewTaskButton', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: ProjectsStore, useValue: { visible } },
-        { provide: FactoryStore, useValue: { projectFilter, workflow: signal(undefined) } },
+        {
+          provide: FactoryStore,
+          useValue: { projectFilter, workflow: signal(undefined), workflows: signal([]) },
+        },
         { provide: SelectionStore, useValue: { openNewTask } },
         { provide: ContextMenuStore, useValue: { openBelow } },
       ],
@@ -49,7 +52,10 @@ describe('NewTaskButton', () => {
     visible.set([project('one'), project('two')]);
     projectFilter.set('two');
     press();
-    expect(openNewTask.mock.calls).toEqual([['one'], ['two']]);
+    expect(openNewTask.mock.calls).toEqual([
+      ['one', undefined],
+      ['two', undefined],
+    ]);
   });
 
   it('lets the user choose among several projects', () => {
@@ -57,6 +63,6 @@ describe('NewTaskButton', () => {
     press();
     const [, items] = openBelow.mock.calls[0];
     items[1].run();
-    expect(openNewTask).toHaveBeenCalledWith('two');
+    expect(openNewTask).toHaveBeenCalledWith('two', undefined);
   });
 });

@@ -6,6 +6,8 @@ import { Icon, type IconName } from '@shared/icon/icon';
 import { SegmentedControl, type SegmentOption } from '@shared/segmented-control/segmented-control';
 import { SelectMenu, type SelectMenuOption } from '@shared/select-menu/select-menu';
 import { FactoryStore } from '../factory-store';
+import { StageAgent } from '../stage-agent/stage-agent';
+import { StageInstruction } from '../stage-instruction/stage-instruction';
 import { StageLinks } from '../stage-links/stage-links';
 import { withoutStage, withStageChanges, type StageChanges } from '../workflow-edits';
 
@@ -47,7 +49,15 @@ const STAGE_ICONS: IconName[] = [
 /** Changes the workflow on screen and its chosen stage; each change is saved at once. */
 @Component({
   selector: 'app-stage-editor',
-  imports: [TranslatePipe, Icon, SegmentedControl, SelectMenu, StageLinks],
+  imports: [
+    TranslatePipe,
+    Icon,
+    SegmentedControl,
+    SelectMenu,
+    StageAgent,
+    StageInstruction,
+    StageLinks,
+  ],
   templateUrl: './stage-editor.html',
   styleUrl: './stage-editor.css',
 })

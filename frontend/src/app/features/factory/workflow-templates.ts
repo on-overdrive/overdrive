@@ -1,4 +1,10 @@
-import { Entry, Owner, type Stage, type Workflow } from '@backend/features/workflows';
+import {
+  Entry,
+  Owner,
+  type AgentChoice,
+  type Stage,
+  type Workflow,
+} from '@backend/features/workflows';
 import type { IconName } from '@shared/icon/icon';
 
 /** Space from one column or row of a template to the next, in pixels. */
@@ -201,6 +207,14 @@ export const WORKFLOW_TEMPLATES: readonly WorkflowTemplate[] = [
   },
 ];
 
+/** For a stage without an agent of its own. */
+export const AGENT_OF_THE_TASK: AgentChoice = {
+  providerIdentifier: '',
+  model: '',
+  effort: '',
+  mode: '',
+};
+
 /** The workflow a template makes, named in the language of the interface. */
 export function workflowFrom(
   template: WorkflowTemplate,
@@ -219,6 +233,7 @@ export function workflowFrom(
         entry,
         final: final ?? false,
         instruction: instruction ? translate(instruction) : '',
+        agent: AGENT_OF_THE_TASK,
         x: FIRST_COLUMN_X + column * COLUMN_STEP,
         y: FIRST_ROW_Y + row * ROW_STEP,
       }),

@@ -142,7 +142,7 @@ describe('WorkflowGraph', () => {
     expect(labels('.header')).toContain('Edit the stage');
     expect(labels('.canvas')).toContain('Show the whole graph');
     menuOf('.header')[0].run!();
-    expect(openNewTask).toHaveBeenCalledWith('web');
+    expect(openNewTask).toHaveBeenCalledWith('web', undefined);
   });
 
   it('moves a stage where it is dropped, without choosing it', () => {

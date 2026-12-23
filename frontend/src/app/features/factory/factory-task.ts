@@ -2,6 +2,7 @@ import { TaskStatus, type Task } from '@backend/domain';
 import {
   Entry,
   Owner,
+  type AgentChoice,
   type Placement,
   type Stage,
   type Workflow,
@@ -72,6 +73,12 @@ const RESTING: ReadonlySet<TaskStatus> = new Set([
   TaskStatus.TaskStatusIdle,
   TaskStatus.TaskStatusCompleted,
 ]);
+
+/** The agent a stage chose; undefined for a stage of the user, the end, or the agent of the task. */
+export function stageAgent(stage: Stage | undefined): AgentChoice | undefined {
+  const own = stage?.owner === Owner.OwnerAgent && !stage.final ? stage.agent : undefined;
+  return own?.providerIdentifier ? own : undefined;
+}
 
 /** The stage that takes a task the user did not place, from its pull request. */
 export function entryStage(workflow: Workflow, pullRequestState = ''): Stage | undefined {

@@ -1,10 +1,16 @@
 import { inject, Injectable, signal } from '@angular/core';
 import type { Task } from '@backend/domain';
-import { Owner, Service as WorkflowsService, type Stage } from '@backend/features/workflows';
+import {
+  Owner,
+  Service as WorkflowsService,
+  type Stage,
+  type Workflow,
+} from '@backend/features/workflows';
 import { ConfirmationStore } from '@core/dialogs/confirmation-store';
 import { ToastStore } from '@core/notifications/toast-store';
 import { ResumeGuard } from '@core/workspace/resume-guard';
 import { I18nStore } from '@shared/i18n/i18n-store';
+import { withStageNames } from './stage-mentions';
 
 /** Gives the messages of the user, and the instructions of the stages, to the agents. */
 @Injectable({ providedIn: 'root' })
@@ -39,9 +45,9 @@ export class InstructionsStore {
     return missed;
   }
 
-  /** Offers to send its instruction to the agent of a task the user moved to a stage. */
-  async offer(task: Task, stage: Stage): Promise<void> {
-    const instruction = stage.instruction.trim();
+  /** Offers to send its instruction to the agent of a task the user moved to a stage of a workflow. */
+  async offer(task: Task, stage: Stage, workflow: Workflow): Promise<void> {
+    const instruction = withStageNames(stage.instruction.trim(), workflow.stages ?? []);
     if (!instruction || stage.final || stage.owner !== Owner.OwnerAgent) {
       return;
     }
@@ -74,7 +80,7 @@ export class InstructionsStore {
       }
       startFresh = decision === 'startFresh';
     }
-    await WorkflowsService.Instruct({ taskId, message, startFresh });
+    await WorkflowsService.Instruct({ taskId, message, startFresh, stageId: '' });
     return true;
   }
 }

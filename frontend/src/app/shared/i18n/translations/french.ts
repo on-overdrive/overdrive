@@ -2318,8 +2318,6 @@ export const FRENCH: Record<string, string> = {
   'To {names}': 'À {names}',
   'Choose a task or mention one with @': 'Choisissez une tâche ou mentionnez-en une avec @',
   'Instruction for the agent': "Instruction pour l'agent",
-  'Offered when you move a task to this stage':
-    'Proposée quand vous déplacez une tâche vers cette étape',
   'No task yet': 'Aucune tâche pour l’instant',
   'Create one: it shows in the graph, and you can write to its agent below':
     'Créez-en une : elle apparaît dans le graphe, et vous pouvez écrire à son agent en dessous',
@@ -2354,4 +2352,17 @@ export const FRENCH: Record<string, string> = {
   'Add a condition': 'Ajouter une condition',
   'When to follow this link?': 'Quand suivre ce lien ?',
   Condition: 'Condition',
+  Advanced: 'Avancé',
+  'The agent of the task': 'L’agent de la tâche',
+  'Default mode': 'Mode par défaut',
+  'Choose an agent to set its model, effort and mode':
+    'Choisissez un agent pour régler son modèle, son effort et son mode',
+  'It takes over when a task arrives. What you leave by default is as the task started':
+    'Il prend le relais quand une tâche arrive. Ce que vous laissez par défaut reste comme au départ de la tâche',
+  'Given to the agent when a task arrives. Type @ to mention another stage':
+    'Donnée à l’agent quand une tâche arrive. Tapez @ pour mentionner une autre étape',
+  'No link leads to {stage}: the agent cannot send a task there':
+    'Aucun lien ne mène à {stage} : l’agent ne peut pas y envoyer de tâche',
+  'Add the link': 'Ajouter le lien',
+  Stages: 'Étapes',
 };

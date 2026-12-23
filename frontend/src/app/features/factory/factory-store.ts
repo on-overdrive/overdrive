@@ -248,8 +248,8 @@ export class FactoryStore {
   async moveTask(entry: FactoryTask, stageId: string): Promise<void> {
     const workflow = this.workflows().find((candidate) => candidate.id === entry.workflowId);
     const stage = workflow?.stages?.find((candidate) => candidate.id === stageId);
-    if ((await this.place(entry, entry.workflowId, stageId, Owner.$zero)) && stage) {
-      await this.instructions.offer(entry.task, stage);
+    if ((await this.place(entry, entry.workflowId, stageId, Owner.$zero)) && workflow && stage) {
+      await this.instructions.offer(entry.task, stage, workflow);
     }
   }
 
@@ -258,7 +258,7 @@ export class FactoryStore {
     const state = this.reviews.reviewOf(entry.task.id)?.pullRequest?.state;
     const stage = entryStage(workflow, state);
     if (stage && (await this.place(entry, workflow.id, stage.id, Owner.$zero))) {
-      await this.instructions.offer(entry.task, stage);
+      await this.instructions.offer(entry.task, stage, workflow);
     }
   }
 

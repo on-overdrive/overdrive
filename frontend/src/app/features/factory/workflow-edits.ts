@@ -1,10 +1,11 @@
 import { Entry, Owner, type Link, type Stage, type Workflow } from '@backend/features/workflows';
 import { STAGE_WIDTH, type Point } from './graph-geometry';
-import { COLUMN_STEP, ROW_STEP } from './workflow-templates';
+import { withRenamedMentions } from './stage-mentions';
+import { AGENT_OF_THE_TASK, COLUMN_STEP, ROW_STEP } from './workflow-templates';
 
 /** What the user can change of a stage. */
 export type StageChanges = Partial<
-  Pick<Stage, 'name' | 'icon' | 'owner' | 'entry' | 'final' | 'instruction'>
+  Pick<Stage, 'name' | 'icon' | 'owner' | 'entry' | 'final' | 'instruction' | 'agent'>
 >;
 
 /** Adds a stage under another one, which leads to it unless the work ends there. */
@@ -20,6 +21,7 @@ export function withStage(
     entry: Entry.EntryManual,
     final: false,
     instruction: '',
+    agent: AGENT_OF_THE_TASK,
     ...freePlace(workflow.stages ?? [], after),
   };
   const links = workflow.links ?? [];
@@ -40,9 +42,10 @@ export function withStageChanges(
   changes: StageChanges,
 ): Workflow {
   const taken = changes.entry === Entry.EntryManual ? undefined : changes.entry;
+  const mentioning = changes.name ? withRenamedMentions(workflow, stageId, changes.name) : workflow;
   return {
     ...workflow,
-    stages: (workflow.stages ?? []).map((stage) => {
+    stages: (mentioning.stages ?? []).map((stage) => {
       if (stage.id === stageId) {
         return { ...stage, ...changes };
       }

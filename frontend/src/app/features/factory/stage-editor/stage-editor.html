@@ -17,17 +17,8 @@
   <app-segmented-control [options]="roles" [value]="role()" (valueChange)="changeRole($event)" />
 </div>
 @if (role() === 'agent') {
-  <label class="field">
-    <span class="field-label">{{ 'Instruction for the agent' | t }}</span>
-    <textarea
-      #instruction
-      class="text-area"
-      rows="4"
-      [value]="stage().instruction"
-      (change)="change({ instruction: instruction.value.trim() })"
-    ></textarea>
-    <span class="field-hint">{{ 'Offered when you move a task to this stage' | t }}</span>
-  </label>
+  <app-stage-instruction [stage]="stage()" (changed)="change({ instruction: $event })" />
+  <app-stage-agent [stage]="stage()" (changed)="change({ agent: $event })" />
 }
 <div class="field">
   <span class="field-label">{{ 'Tasks arrive' | t }}</span>

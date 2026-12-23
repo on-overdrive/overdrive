@@ -115,6 +115,7 @@ describe('FactoryStore', () => {
     expect(offer).toHaveBeenCalledWith(
       expect.objectContaining({ id: 'opened' }),
       store.workflow()!.stages![0],
+      store.workflow(),
     );
   });
 

@@ -2148,7 +2148,6 @@ export const ARABIC: Record<string, string> = {
   'To {names}': 'إلى {names}',
   'Choose a task or mention one with @': 'اختر مهمة أو اذكر واحدة باستخدام @',
   'Instruction for the agent': 'تعليمات للوكيل',
-  'Offered when you move a task to this stage': 'تُقترح عند نقل مهمة إلى هذه المرحلة',
   'No task yet': 'لا توجد مهام بعد',
   'Create one: it shows in the graph, and you can write to its agent below':
     'أنشئ واحدة: ستظهر في المخطط ويمكنك الكتابة إلى وكيلها في الأسفل',
@@ -2183,4 +2182,16 @@ export const ARABIC: Record<string, string> = {
   'Add a condition': 'إضافة شرط',
   'When to follow this link?': 'متى يُتبع هذا الرابط؟',
   Condition: 'الشرط',
+  Advanced: 'متقدم',
+  'The agent of the task': 'وكيل المهمة',
+  'Default mode': 'الوضع الافتراضي',
+  'Choose an agent to set its model, effort and mode': 'اختر وكيلًا لضبط نموذجه وجهده ووضعه',
+  'It takes over when a task arrives. What you leave by default is as the task started':
+    'يتولى العمل عند وصول مهمة. ما تتركه افتراضيًا يبقى كما بدأت المهمة',
+  'Given to the agent when a task arrives. Type @ to mention another stage':
+    'تُعطى للوكيل عند وصول مهمة. اكتب @ للإشارة إلى مرحلة أخرى',
+  'No link leads to {stage}: the agent cannot send a task there':
+    'لا يوجد رابط يؤدي إلى {stage}: لا يمكن للوكيل إرسال مهمة إليها',
+  'Add the link': 'إضافة الرابط',
+  Stages: 'المراحل',
 };

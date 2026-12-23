@@ -1,9 +1,11 @@
 import { Component, computed, inject, input, output } from '@angular/core';
 import { Owner, type Stage } from '@backend/features/workflows';
+import { AgentsStore } from '@core/workspace/agents-store';
 import { ProjectsStore } from '@core/workspace/projects-store';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { Icon } from '@shared/icon/icon';
+import { friendlyModelName } from '@shared/model-names';
 import type { FactoryTask } from '../factory-task';
 import type { Point } from '../graph-geometry';
 import { stageIcon } from '../stage-icon';
@@ -34,6 +36,7 @@ const ARROW_STEPS: Record<string, Point> = {
 })
 export class WorkflowStage {
   private readonly projects = inject(ProjectsStore);
+  private readonly agents = inject(AgentsStore);
   private readonly i18n = inject(I18nStore);
 
   readonly stage = input.required<Stage>();
@@ -54,10 +57,15 @@ export class WorkflowStage {
   protected readonly human = Owner.OwnerHuman;
   protected readonly icon = computed(() => stageIcon(this.stage().icon));
   protected readonly ownerLabel = computed(() => {
-    if (this.stage().final) {
-      return 'End';
+    const { final, owner, agent } = this.stage();
+    if (final || owner === Owner.OwnerHuman) {
+      return this.i18n.t(final ? 'End' : 'You');
     }
-    return this.stage().owner === Owner.OwnerHuman ? 'You' : 'Agent';
+    if (!agent.providerIdentifier) {
+      return this.i18n.t('Agent');
+    }
+    const name = this.agents.displayName(agent.providerIdentifier);
+    return [name, agent.model && friendlyModelName(agent.model)].filter(Boolean).join(' · ');
   });
 
   /** Whether an event is for the stage, anywhere on it, and not for one of its tasks or handles. */

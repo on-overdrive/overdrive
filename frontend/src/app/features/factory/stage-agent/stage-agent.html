@@ -1,0 +1,62 @@
+<button type="button" class="toggle" [attr.aria-expanded]="open()" (click)="open.set(!open())">
+  <app-icon [name]="open() ? 'chevronDown' : 'chevronRight'" [size]="12" />{{ 'Advanced' | t }}
+</button>
+@if (open()) {
+  <div class="field">
+    <span class="field-label">{{ 'Agent' | t }}</span>
+    <app-select-menu
+      [label]="'Agent' | t"
+      [options]="providers()"
+      [value]="choice().providerIdentifier"
+      (valueChange)="changeProvider($event)"
+    />
+    <span class="field-hint">{{
+      choice().providerIdentifier
+        ? ('It takes over when a task arrives. What you leave by default is as the task started'
+          | t)
+        : ('Choose an agent to set its model, effort and mode' | t)
+    }}</span>
+  </div>
+  @if (catalog(); as catalog) {
+    @if (catalog.modelFlag) {
+      <div class="field">
+        <span class="field-label">{{ 'Model' | t }}</span>
+        <app-combobox
+          label="Model"
+          placeholder="Default model"
+          [monospace]="true"
+          [options]="models()"
+          [value]="choice().model"
+          (valueChange)="change({ model: $event.trim() })"
+        />
+      </div>
+    }
+    @if (efforts().length > 1) {
+      <div class="field">
+        <span class="field-label">{{ 'Effort' | t }}</span>
+        <app-select-menu
+          [label]="'Effort' | t"
+          [options]="efforts()"
+          [value]="choice().effort"
+          (valueChange)="change({ effort: $event })"
+        />
+      </div>
+    }
+    @if (modes().length > 1) {
+      <div class="field">
+        <span class="field-label">{{ 'Mode' | t }}</span>
+        <app-select-menu
+          [label]="'Mode' | t"
+          [options]="modes()"
+          [value]="choice().mode"
+          (valueChange)="change({ mode: $event })"
+        />
+        @if (mode(); as mode) {
+          <span class="field-hint" [class.dangerous]="mode.dangerous">{{
+            mode.description | t
+          }}</span>
+        }
+      </div>
+    }
+  }
+}
