@@ -4,6 +4,26 @@ import "testing"
 
 type toldAgents struct {
 	told []Instruction
+	// switched are the agents that took over, each with an instruction told.
+	switched []AgentChoice
+	busy     bool
+	paused   error
+}
+
+func (agents *toldAgents) Choice(string) (AgentChoice, error) {
+	if len(agents.switched) > 0 {
+		return agents.switched[len(agents.switched)-1], nil
+	}
+	return AgentChoice{ProviderIdentifier: "claude-code", Model: "sonnet"}, nil
+}
+
+func (agents *toldAgents) Busy(string) bool { return agents.busy }
+
+func (agents *toldAgents) MayWorkAlone(string) error { return agents.paused }
+
+func (agents *toldAgents) Switch(instruction Instruction, choice AgentChoice) error {
+	agents.switched = append(agents.switched, choice)
+	return agents.Tell(instruction)
 }
 
 func (agents *toldAgents) Runs(string) (bool, error) { return len(agents.told) > 0, nil }

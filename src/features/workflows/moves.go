@@ -30,10 +30,18 @@ func Finish(service *Service, taskID string, finished string, next string) (doma
 	if err != nil {
 		return domain.WorkflowStanding{}, err
 	}
-	service.announce(moved, "")
 	standing := moved.standing()
-	standing.Advice = adviceIn(moved)
-	return standing, nil
+	changes, err := service.changesAgent(moved)
+	if err != nil {
+		slog.Warn("finding the agent of a stage", "task", taskID, "error", err)
+	}
+	if !changes {
+		service.announce(moved, "")
+		standing.Advice = adviceIn(moved)
+		return standing, nil
+	}
+	service.passOn(moved, moved.arrivalMessage())
+	return leavingWork(standing), nil
 }
 
 // Move puts a task in a stage by name, and gives the instruction of the stage
@@ -62,6 +70,11 @@ func Move(service *Service, taskID string, stageName string, byAgent bool) (doma
 	standing := moved.standing()
 	if byAgent && takenBack {
 		// What to do is what the user just asked, not the instruction of the stage.
+		if changes, err := service.changesAgent(moved); err == nil && changes {
+			service.passOn(moved, "The user asked for changes to this task in their last message to the previous agent: "+
+				"make them, then finish the stage “"+moved.stage.Name+"” with “"+back.next.Name+"” as the next stage.")
+			return leavingWork(standing), nil
+		}
 		service.announce(moved, "")
 		standing.Advice = "Make the changes the user asked for, then finish this stage with “" + back.next.Name + "” as the next stage."
 		return standing, nil
@@ -114,17 +127,40 @@ func (service *Service) moveTo(current place, target Stage) (place, error) {
 // instructArrival gives its instruction to the agent of a task that arrived
 // in a stage, and returns why it could not.
 func (service *Service) instructArrival(arrived place) string {
+	if strings.TrimSpace(arrived.stage.Instruction) == "" || arrived.stage.Final || arrived.forUser() {
+		service.announce(arrived, "")
+		return ""
+	}
+	return service.passOn(arrived, arrived.arrivalMessage())
+}
+
+// passOn gives a message nobody sends by hand to the agent of the stage a
+// task arrived in, and returns why it could not.
+func (service *Service) passOn(arrived place, message string) string {
 	problem := ""
-	instruction := strings.TrimSpace(arrived.stage.Instruction)
-	if instruction != "" && !arrived.stage.Final && !arrived.forUser() {
-		message := "The task is now in the stage “" + arrived.stage.Name + "” of its workflow. " + instruction
-		if err := service.agents.TellAutomatically(Instruction{TaskID: arrived.taskID, Message: message}); err != nil {
-			slog.Warn("giving the instruction of a stage", "task", arrived.taskID, "error", err)
-			problem = err.Error()
-		}
+	if err := service.deliver(arrived, Instruction{TaskID: arrived.taskID, Message: message}, true); err != nil {
+		slog.Warn("giving the instruction of a stage", "task", arrived.taskID, "error", err)
+		problem = err.Error()
 	}
 	service.announce(arrived, problem)
 	return problem
+}
+
+func (arrived place) arrivalMessage() string {
+	instruction := strings.TrimSpace(arrived.stage.Instruction)
+	if instruction == "" {
+		instruction = "Go on with the work of this stage, then finish it."
+	}
+	return "The task is now in the stage “" + arrived.stage.Name + "” of its workflow. " + arrived.workflow.withStageNames(instruction)
+}
+
+// leavingWork tells an agent that another one, or itself set up another way,
+// does the work of the stage the task arrived in.
+func leavingWork(standing domain.WorkflowStanding) domain.WorkflowStanding {
+	standing.Stage.Instruction = ""
+	standing.Advice = "Do not start the work of this stage: its own agent takes over as soon as your turn ends. " +
+		"End your turn now, with a short summary of what you did and what it should know."
+	return standing
 }
 
 func (service *Service) announce(arrived place, problem string) {

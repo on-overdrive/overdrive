@@ -1,9 +1,6 @@
 package workflows
 
-import (
-	"log/slog"
-	"strings"
-)
+import "strings"
 
 // Characters that start a command for the agent itself, which takes nothing more.
 const commandPrefixes = "/!"
@@ -63,24 +60,20 @@ func (workflow Workflow) links(fromID string, toID string) bool {
 
 // withWayBack adds to a message of the user, for a task the agent handed
 // over, how to take it back: only the agent can tell a change from a question.
-func (service *Service) withWayBack(instruction Instruction) string {
-	if strings.ContainsRune(commandPrefixes, rune(instruction.Message[0])) {
-		return instruction.Message
-	}
-	current, found, err := locate(service.repository, instruction.TaskID)
-	if err != nil {
-		slog.Warn("finding the stage of a task", "task", instruction.TaskID, "error", err)
-	}
-	if err != nil || !found {
-		return instruction.Message
-	}
+func (current place) withWayBack(message string) string {
 	back, found := current.changesFrom()
 	if !found {
-		return instruction.Message
+		return message
 	}
-	return instruction.Message + "\n\nThe task is in the stage “" + current.stage.Name + "” of its workflow. " +
+	return message + "\n\nThe task is in the stage “" + current.stage.Name + "” of its workflow. " +
 		"If this message asks for changes, first take the task back to “" + back.stage.Name + "” with the `stage_move` tool " +
 		"(or run `\"$OVERDRIVE_CLI\" stage move --to \"" + back.stage.Name + "\"`), make them, " +
 		"then finish that stage with `stage_finish`, with “" + back.next.Name + "” as the next stage. " +
 		"If it asks for no change, leave the task where it is."
+}
+
+// isCommand reports whether a message is a command of the agent itself, such
+// as /model, which takes nothing more.
+func isCommand(message string) bool {
+	return strings.ContainsRune(commandPrefixes, rune(message[0]))
 }

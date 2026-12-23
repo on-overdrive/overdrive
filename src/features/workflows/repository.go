@@ -151,6 +151,37 @@ func (repository *Repository) savePullRequestState(taskID string, state string) 
 	return nil
 }
 
+// agent returns how the agent of a task runs, and whether a stage changed it.
+func (repository *Repository) agent(taskID string) (taskAgent, bool, error) {
+	var own, current string
+	err := repository.database.QueryRow(`SELECT own, current FROM workflow_agents WHERE task_id = ?`, taskID).Scan(&own, &current)
+	if errors.Is(err, sql.ErrNoRows) {
+		return taskAgent{}, false, nil
+	}
+	if err != nil {
+		return taskAgent{}, false, fmt.Errorf("reading the agent of the task: %w", err)
+	}
+	var agent taskAgent
+	if err := errors.Join(json.Unmarshal([]byte(own), &agent.own), json.Unmarshal([]byte(current), &agent.current)); err != nil {
+		return taskAgent{}, false, fmt.Errorf("reading the agent of the task: %w", err)
+	}
+	return agent, true, nil
+}
+
+func (repository *Repository) saveAgent(taskID string, agent taskAgent) error {
+	own, ownErr := json.Marshal(agent.own)
+	current, currentErr := json.Marshal(agent.current)
+	if err := errors.Join(ownErr, currentErr); err != nil {
+		return fmt.Errorf("writing the agent of the task: %w", err)
+	}
+	_, err := repository.database.Exec(`INSERT INTO workflow_agents (task_id, own, current) VALUES (?, ?, ?)
+		ON CONFLICT (task_id) DO UPDATE SET own = excluded.own, current = excluded.current`, taskID, string(own), string(current))
+	if err != nil {
+		return fmt.Errorf("saving the agent of the task: %w", err)
+	}
+	return nil
+}
+
 type row interface {
 	Scan(destinations ...any) error
 }

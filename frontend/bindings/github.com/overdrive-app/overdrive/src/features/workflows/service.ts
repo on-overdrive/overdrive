@@ -31,7 +31,8 @@ export function Delete(id: string): $CancellablePromise<void> {
 }
 
 /**
- * Instruct sends a message of the user to the agent of a task.
+ * Instruct sends a message of the user to the agent of a task: the one of
+ * its stage, when it has its own.
  */
 export function Instruct(instruction: $models.Instruction): $CancellablePromise<void> {
     return $Call.ByID(2974848392, instruction);
@@ -63,4 +64,12 @@ export function Placements(): $CancellablePromise<$models.Placement[] | null> {
  */
 export function Save(workflow: $models.Workflow): $CancellablePromise<$models.Workflow> {
     return $Call.ByID(309247119, workflow);
+}
+
+/**
+ * StartedAs records that a new task started with the agent of its stage: the
+ * other stages do not keep the model and the mode chosen for this one.
+ */
+export function StartedAs(taskID: string, choice: $models.AgentChoice): $CancellablePromise<void> {
+    return $Call.ByID(2666920919, taskID, choice);
 }

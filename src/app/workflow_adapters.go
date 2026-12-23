@@ -51,7 +51,43 @@ func (adapter workflowAgents) Tell(instruction workflows.Instruction) error {
 // TellAutomatically holds the message back while the work gate is shut, and
 // never starts an agent the user stopped again.
 func (adapter workflowAgents) TellAutomatically(instruction workflows.Instruction) error {
-	agent, found, err := adapter.agents.agentOf(teams.Recipient{TaskID: instruction.TaskID})
+	if err := adapter.MayWorkAlone(instruction.TaskID); err != nil {
+		return err
+	}
+	return adapter.Tell(instruction)
+}
+
+// Choice is how the last session of the agent was started; the settings give
+// what it leaves empty.
+func (adapter workflowAgents) Choice(taskID string) (workflows.AgentChoice, error) {
+	task, err := adapter.agents.tasks.Find(taskID)
+	if err != nil {
+		return workflows.AgentChoice{}, err
+	}
+	session, found, err := conversationSessions{repository: adapter.agents.agents.sessions}.LatestSession(taskID, domain.AgentTerminalID(taskID))
+	if err != nil || !found {
+		return workflows.AgentChoice{ProviderIdentifier: task.ProviderIdentifier}, err
+	}
+	choice := workflows.AgentChoice{
+		ProviderIdentifier: session.ProviderIdentifier, Model: session.Choice.Model, Effort: session.Choice.Effort,
+	}
+	if session.ModeChosen {
+		choice.Mode = session.Mode
+	}
+	return choice, nil
+}
+
+func (adapter workflowAgents) Busy(taskID string) bool {
+	switch adapter.agents.agents.tasks.AgentStatuses(taskID)[domain.AgentTerminalID(taskID)] {
+	case domain.TaskStatusRunning, domain.TaskStatusWaitingForInput:
+		return true
+	default:
+		return false
+	}
+}
+
+func (adapter workflowAgents) MayWorkAlone(taskID string) error {
+	agent, found, err := adapter.agents.agentOf(teams.Recipient{TaskID: taskID})
 	if err != nil {
 		return err
 	}
@@ -61,7 +97,18 @@ func (adapter workflowAgents) TellAutomatically(instruction workflows.Instructio
 	if !found || !agent.Running {
 		return failures.New(failures.KindConflict, "the agent does not run: write to it to start it again")
 	}
-	return adapter.Tell(instruction)
+	return nil
+}
+
+func (adapter workflowAgents) Switch(instruction workflows.Instruction, choice workflows.AgentChoice) error {
+	return tasks.SwitchAgent(adapter.tasks, tasks.AgentStartRequest{
+		TaskID:             instruction.TaskID,
+		ProviderIdentifier: choice.ProviderIdentifier,
+		Prompt:             instruction.Message,
+		StartFresh:         instruction.StartFresh,
+		Choice:             domain.ModelChoice{Model: choice.Model, Effort: choice.Effort},
+		Mode:               choice.Mode,
+	})
 }
 
 // workflowStandings tells the agents the stage of their task.

@@ -433,6 +433,12 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		agents: teamAgents{tasks: taskRepository, agents: taskAgentsOf(featureServices), gate: workGate},
 		tasks:  featureServices.Tasks,
 	}, bus)
+	bus.Subscribe(domain.EventAgentStatusChanged, func(event eventbus.Event) {
+		if change, ok := event.Payload.(domain.AgentStatusChangedEvent); ok {
+			// Restarting an agent takes time, and reports statuses itself.
+			go workflows.ObserveAgentStatus(featureServices.Workflows, change)
+		}
+	})
 	reviews.UsePullRequestObserver(featureServices.Reviews, workflowPullRequests{service: featureServices.Workflows})
 	featureServices.Activity = activity.NewService(
 		activity.NewRepository(connection),

@@ -17,11 +17,14 @@ type Service struct {
 	now        func() time.Time
 	// moving orders the moves, each of which reads where the task is first.
 	moving sync.Mutex
+	// waiting holds the instructions given once the agent of the task changes.
+	waitingMutex sync.Mutex
+	waiting      map[string]handOver
 }
 
 // NewService returns the workflows service.
 func NewService(repository *Repository, agents Agents, publisher eventbus.Publisher) *Service {
-	return &Service{repository: repository, agents: agents, publisher: publisher, now: time.Now}
+	return &Service{repository: repository, agents: agents, publisher: publisher, now: time.Now, waiting: map[string]handOver{}}
 }
 
 // List returns every workflow, oldest first.

@@ -12,6 +12,7 @@ export {
 } from "./models.js";
 
 export type {
+    AgentChoice,
     Instruction,
     Link,
     Placement,

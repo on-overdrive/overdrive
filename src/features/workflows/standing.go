@@ -119,13 +119,13 @@ func (current place) standing() domain.WorkflowStanding {
 	standing := domain.WorkflowStanding{
 		TaskID:   current.taskID,
 		Workflow: current.workflow.Name,
-		Stage:    described(current.stage, ""),
+		Stage:    current.workflow.described(current.stage, ""),
 		Next:     []domain.WorkflowStage{},
 		Stages:   []string{},
 	}
 	standing.Stage.ForUser = current.forUser()
 	for _, next := range current.next() {
-		standing.Next = append(standing.Next, described(next.stage, next.condition))
+		standing.Next = append(standing.Next, current.workflow.described(next.stage, next.condition))
 	}
 	for _, stage := range current.workflow.Stages {
 		standing.Stages = append(standing.Stages, stage.Name)
@@ -137,12 +137,12 @@ func (current place) forUser() bool {
 	return current.owner == OwnerHuman && !current.stage.Final
 }
 
-func described(stage Stage, condition string) domain.WorkflowStage {
+func (workflow Workflow) described(stage Stage, condition string) domain.WorkflowStage {
 	return domain.WorkflowStage{
 		Name:        stage.Name,
 		ForUser:     stage.Owner == OwnerHuman && !stage.Final,
 		Final:       stage.Final,
-		Instruction: strings.TrimSpace(stage.Instruction),
+		Instruction: workflow.withStageNames(strings.TrimSpace(stage.Instruction)),
 		Condition:   condition,
 	}
 }

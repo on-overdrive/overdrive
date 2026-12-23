@@ -44,9 +44,12 @@ type Stage struct {
 	// Final marks the stage where the work is over.
 	Final bool `json:"final"`
 	// Instruction is what an agent is told when a task arrives.
+	// Mentions of other stages, such as “@Review”, are written with their name.
 	Instruction string `json:"instruction"`
-	X           int    `json:"x"`
-	Y           int    `json:"y"`
+	// Agent is who works there, for a stage of the agents.
+	Agent AgentChoice `json:"agent"`
+	X     int         `json:"x"`
+	Y     int         `json:"y"`
 }
 
 // Link goes from a stage to one that may follow it.
