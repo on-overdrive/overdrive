@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, viewChild } from '@angular/core';
+import { Component, computed, effect, inject, input, viewChild } from '@angular/core';
 import { ChangeTreePreference } from '@shared/diff/change-tree-preference';
 import { Icon } from '@shared/icon/icon';
 import { PanelsStore } from '@core/workspace/panels-store';
@@ -10,7 +10,7 @@ import { IconButton } from '@shared/icon-button/icon-button';
 import { ResizeHandle } from '@shared/resize-handle/resize-handle';
 import { SegmentedControl, type SegmentOption } from '@shared/segmented-control/segmented-control';
 import { matchesShortcut } from '@core/shortcuts/shortcut-format';
-import { ReviewCommentsStore } from './review-comments-store';
+import { ReviewCommentsStore, type ChangeRequest } from './review-comments-store';
 import { ReviewFileEditor } from './review-file-editor/review-file-editor';
 import { ReviewFileList } from './review-file-list/review-file-list';
 import { ReviewFilesStore, type DiffStyle, type ReviewLayout } from './review-files-store';
@@ -88,12 +88,16 @@ export class CodeReview {
       !this.comments.sending(),
   );
 
+  /** What asking for changes does to the task, for one that goes through stages. */
+  readonly changeRequest = input<ChangeRequest>();
+
   constructor() {
+    effect(() => this.comments.changeRequest.set(this.changeRequest()));
     // The review is of one project: going to another one leaves it.
     const projectId = this.task()?.projectId;
     effect(() => {
       if (this.task()?.projectId !== projectId) {
-        this.panels.closeReview();
+        this.panels.leaveReview();
       }
     });
   }

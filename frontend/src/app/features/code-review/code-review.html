@@ -41,6 +41,7 @@
     <app-icon name="push" [size]="14" />
     {{ 'Send the review ({count})' | t: { count: comments.comments().length } }}
   </button>
+  <ng-content select="[review-action]" />
   <app-icon-button icon="refresh" label="Refresh" (pressed)="changes.refresh()" />
   <app-icon-button icon="close" label="Close the review" (pressed)="panels.closeReview()" />
 </header>

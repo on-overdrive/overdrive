@@ -1,5 +1,4 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { Service as ConversationsService } from '@backend/features/conversations';
 import { Service as ReviewsService, type SonarIssues } from '@backend/features/reviews';
 import { ReviewsStore } from '@core/integrations/reviews-store';
 import { ToastStore } from '@core/notifications/toast-store';
@@ -82,11 +81,10 @@ export class SonarIssuesStore {
     }
     this.sending.set(true);
     try {
-      await ConversationsService.Send(
-        task.id,
-        terminalId,
-        composeSonarMessage(issues, this.issues()?.url ?? ''),
-      );
+      const message = composeSonarMessage(issues, this.issues()?.url ?? '');
+      if (!(await this.comments.deliver(task.id, terminalId, message))) {
+        return;
+      }
       this.panels.closeReview();
       this.layouts.reveal(task.id, terminalId);
       this.toasts.show('Sonar issues sent to the agent', 'success');
