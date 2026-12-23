@@ -190,6 +190,13 @@ export class WorkspaceCommands {
         run: () => this.panels.toggleBoard(),
       },
       {
+        identifier: 'factory.open',
+        title: 'Show the factory',
+        group: 'General',
+        icon: 'factory',
+        run: () => this.panels.toggleFactory(),
+      },
+      {
         identifier: 'pullRequests.refresh',
         title: 'Read the pull requests again',
         group: 'General',

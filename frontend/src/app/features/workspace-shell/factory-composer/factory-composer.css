@@ -1,0 +1,18 @@
+/* Over the graph, which still takes the pointer around the card. */
+:host {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  filter: drop-shadow(0 4px 16px rgb(0 0 0 / 0.25));
+  pointer-events: none;
+}
+.recipients {
+  min-width: 0;
+  max-width: 260px;
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

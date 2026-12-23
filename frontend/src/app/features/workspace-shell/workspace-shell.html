@@ -1,5 +1,5 @@
 <app-title-bar class="title-bar" />
-<div class="sidebar">
+<div class="sidebar" [hidden]="panels.factoryOpen()">
   @if (panels.sidebarCompact()) {
     <app-compact-sidebar />
   } @else {

@@ -2,6 +2,18 @@
   @for (source of [page]; track source.key + source.url) {
     <app-plugin-frame class="plugin-page" [source]="source" />
   }
+} @else if (panels.factoryOpen()) {
+  @defer (on immediate) {
+    <app-factory (projectWanted)="addProject($event)">
+      <ng-template let-request let-answer="answer" let-release="release">
+        <app-chat-request [request]="request" (answered)="answer($event)" (released)="release()" />
+      </ng-template>
+      <app-factory-composer factoryComposer />
+      <app-factory-task-context factoryTaskContext />
+    </app-factory>
+  } @placeholder {
+    <app-loading-indicator />
+  }
 } @else if (panels.boardOpen() && pullRequests.available()) {
   <app-pull-request-board />
 } @else if (bots.enabled() && selection.botIdForEditing() !== undefined) {
@@ -19,7 +31,16 @@
     <app-loading-indicator />
   }
 } @else if (panels.reviewOpen() && tasks.selectedTask()?.worktreePath) {
-  <app-code-review />
+  <app-code-review [changeRequest]="changeRequest()">
+    <ng-container review-action>
+      @defer (on immediate) {
+        <app-approve-button
+          [taskId]="tasks.selectedTask()?.id ?? ''"
+          [commented]="reviewComments.comments().length > 0"
+        />
+      }
+    </ng-container>
+  </app-code-review>
 } @else if (tasks.selectedTask(); as task) {
   <!-- One view per task: its terminals belong to it alone. -->
   @for (taskId of [task.id]; track taskId) {

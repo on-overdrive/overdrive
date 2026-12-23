@@ -36,6 +36,12 @@
       }
     </span>
   }
+  <app-icon-button
+    icon="factory"
+    label="Factory"
+    [active]="panels.factoryOpen()"
+    (pressed)="panels.toggleFactory()"
+  />
   <!-- The side panel shows the changes of a task: none without one, nor with a bot. -->
   @if (sidePanel.available()) {
     <app-icon-button

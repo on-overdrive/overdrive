@@ -1,0 +1,25 @@
+<app-chat-composer
+  draftKey="factory"
+  placeholder="Write to an agent: @ mentions one or several"
+  [taskId]="task()?.id ?? ''"
+  [terminalId]="terminalId()"
+  [provider]="task()?.providerIdentifier ?? ''"
+  [agentName]="agentName()"
+  [worktreePath]="task()?.worktreePath ?? ''"
+  [mentions]="suggested"
+  [running]="running()"
+  [working]="working()"
+  [held]="held()"
+  (sent)="send($event)"
+  (stopped)="stop()"
+  (terminalNeeded)="openTask()"
+>
+  <ng-container ngProjectAs="[chatComposerTool]">
+    <span class="recipients" [title]="names()">{{
+      names() ? ('To {names}' | t: { names: names() }) : ('Choose a task or mention one with @' | t)
+    }}</span>
+    @if (task(); as task) {
+      <app-context-usage [taskId]="task.id" [paneId]="terminalId()" />
+    }
+  </ng-container>
+</app-chat-composer>

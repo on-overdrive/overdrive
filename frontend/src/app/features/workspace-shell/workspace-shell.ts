@@ -158,6 +158,9 @@ export class WorkspaceShell {
   }
 
   protected sidebarWidth(): number {
+    if (this.panels.factoryOpen()) {
+      return 0;
+    }
     return this.panels.sidebarCompact() ? COMPACT_SIDEBAR_WIDTH : this.panels.sidebarWidth();
   }
 }
