@@ -111,6 +111,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- An update downloads over a slow connection too: it was given up after thirty
+  seconds, and now only once nothing arrives for that long.
 - The number on the icon in the Dock leaves once you looked at the agent that
   asks, rather than only once you answered it. It comes back when it asks again.
 - A code review can be sent to the agent of a task that was not opened since

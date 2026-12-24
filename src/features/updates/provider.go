@@ -37,16 +37,7 @@ func NewGitHubProvider(
 		Repository:    repository,
 		AssetMatcher:  matchReleaseAsset,
 		ChecksumAsset: checksumAssetName,
-		HTTPClient: &http.Client{
-			Timeout: providerTimeout,
-			Transport: releaseChoiceTransport{
-				base:          http.DefaultTransport,
-				minimumAge:    minimumAge,
-				channel:       channel,
-				chosenVersion: chosenVersion,
-				now:           time.Now,
-			},
-		},
+		HTTPClient:    newProviderClient(minimumAge, channel, chosenVersion),
 	})
 	if err != nil {
 		return nil, err
@@ -59,6 +50,21 @@ func NewGitHubProvider(
 	}, nil
 }
 
+// newProviderClient returns the client that reads the releases and downloads
+// them. It has no timeout of its own, which would cut a slow download short:
+// the callers bound the whole operation.
+func newProviderClient(minimumAge func() time.Duration, channel func() Channel, chosenVersion func() string) *http.Client {
+	return &http.Client{
+		Transport: releaseChoiceTransport{
+			base:          stallTransport{base: http.DefaultTransport, delay: providerTimeout},
+			minimumAge:    minimumAge,
+			channel:       channel,
+			chosenVersion: chosenVersion,
+			now:           time.Now,
+		},
+	}
+}
+
 // checksumAssetName is the asset of every release listing the SHA-256 of
 // the others, as the release workflow writes it.
 const checksumAssetName = "SHA256SUMS"
@@ -66,7 +72,8 @@ const checksumAssetName = "SHA256SUMS"
 // checksumAlgorithm is the digest the checksum asset lists.
 const checksumAlgorithm = "sha256"
 
-// providerTimeout bounds each request of the provider, as its own client does.
+// providerTimeout bounds the reading of the list of versions, and how long
+// GitHub may send nothing during a download.
 const providerTimeout = 30 * time.Second
 
 // GitHubProvider adapts the Wails GitHub provider to this project.
