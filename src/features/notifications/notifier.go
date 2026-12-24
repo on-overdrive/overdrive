@@ -37,6 +37,9 @@ type Notifier struct {
 	silent func(taskID string) bool
 	// badgeStale asks for the badge to be counted again.
 	badgeStale chan struct{}
+	// seenQuestions holds the tasks whose questions the user looked at: they
+	// leave the badge, until an agent of the task asks again.
+	seenQuestions map[string]bool
 	// shown follows the notifications the system shows.
 	shown shownNotifications
 }
@@ -52,7 +55,7 @@ func (notifier *Notifier) SetSilence(silent func(taskID string) bool) {
 // NewNotifier returns a notifier; Start connects it to the system. A nil
 // history keeps no history.
 func NewNotifier(settings SettingsStore, publisher eventbus.Publisher, history HistoryStore) *Notifier {
-	return &Notifier{settings: settings, publisher: publisher, history: history, badgeStale: make(chan struct{}, 1)}
+	return &Notifier{settings: settings, publisher: publisher, history: history, badgeStale: make(chan struct{}, 1), seenQuestions: map[string]bool{}}
 }
 
 // Start initialises the native notifications. It is started by hand rather
@@ -183,8 +186,12 @@ func (notifier *Notifier) SetAttention(viewedTaskID string, windowFocused bool) 
 	cameToFront := windowFocused && !notifier.windowFocused
 	notifier.viewedTaskID = viewedTaskID
 	notifier.windowFocused = windowFocused
+	if windowFocused && viewedTaskID != "" {
+		notifier.seenQuestions[viewedTaskID] = true
+	}
 	native := notifier.native
 	notifier.mutex.Unlock()
+	notifier.refreshBadge()
 	if native != nil && cameToFront {
 		notifier.shown.removeAll(native)
 	} else if native != nil && windowFocused && viewedTaskID != "" {

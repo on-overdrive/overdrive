@@ -90,3 +90,30 @@ func TestTheBadgeCountsTheAgentsThatAsk(t *testing.T) {
 	}
 	badge.expect(t, 0)
 }
+
+func TestLookingAtAQuestionTakesItOffTheBadge(t *testing.T) {
+	bus := eventbus.New()
+	notifier := NewNotifier(memorySettings{}, bus, nil)
+	service := NewService(notifier, nil)
+	agents := &waitingAgents{waiting: map[string]int{"first": 1, "second": 1}}
+	badge := &recordingBadge{attempts: make(chan int)}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	go WatchBadge(ctx, notifier, bus, agents, badge)
+	badge.expect(t, 2)
+	asks := func(taskID string) {
+		bus.Publish(domain.EventAgentStatusChanged, domain.AgentStatusChangedEvent{TaskID: taskID, Status: domain.TaskStatusWaitingForInput})
+	}
+
+	// On screen behind another application, the question is not seen yet.
+	service.SetAttention("first", false)
+	service.SetAttention("first", true)
+	badge.expect(t, 1)
+
+	// Asked on screen, it is seen at once; elsewhere, it counts again.
+	asks("first")
+	service.SetAttention("second", true)
+	badge.expect(t, 0)
+	asks("first")
+	badge.expect(t, 1)
+}

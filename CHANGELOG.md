@@ -111,6 +111,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The number on the icon in the Dock leaves once you looked at the agent that
+  asks, rather than only once you answered it. It comes back when it asks again.
 - A code review can be sent to the agent of a task that was not opened since
   Overdrive started, and starts the agent again when it stopped.
 - Overdrive sees again that Claude Code asks whether to trust a repository, now
