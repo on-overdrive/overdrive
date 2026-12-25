@@ -1,6 +1,5 @@
 /** Texts of the interface in Spanish, keyed by their English text. */
 export const SPANISH: Record<string, string> = {
-  ', can resume': ', se puede reanudar',
   ', then reload.': ' y recarga.',
   '1 commit': '1 commit',
   '1 hour': '1 hora',
@@ -164,7 +163,6 @@ export const SPANISH: Record<string, string> = {
   'Custom agents': 'Agentes personalizados',
   'Customize the icon': 'Personalizar el icono',
   'Customize the icon…': 'Personalizar el icono…',
-  'Cut short when Overdrive quit': 'Interrumpida al cerrar Overdrive',
   Dark: 'Oscuro',
   Date: 'Fecha',
   Default: 'Predeterminado',
@@ -210,7 +208,6 @@ export const SPANISH: Record<string, string> = {
   Email: 'Correo',
   'Empty for a Jira Server token': 'Vacío para un token de Jira Server',
   'Enable {name}': 'Activar {name}',
-  Ended: 'Terminada',
   'Enough until the reset: about {percentage}% by then':
     'Suficiente hasta el reinicio: alrededor del {percentage} % para entonces',
   'Enter the {field} first': 'Introduce primero el campo {field}',
@@ -519,7 +516,6 @@ export const SPANISH: Record<string, string> = {
   'Startup and background work': 'Arranque y trabajo en segundo plano',
   Stop: 'Detener',
   'Stop the agent': 'Detener el agente',
-  Stopped: 'Detenida',
   'Switch light, dark or system appearance': 'Cambiar entre apariencia clara, oscura o del sistema',
   'Switch branch': 'Cambiar de rama',
   'Switched to {name}': 'Cambiado a {name}',
@@ -2237,4 +2233,5 @@ export const SPANISH: Record<string, string> = {
   Stages: 'Etapas',
   'Shows the tasks of every project in the stages of a workflow. Agents move their tasks on by themselves, and start on the instruction of each stage':
     'Muestra las tareas de todos los proyectos en las etapas de un flujo de trabajo. Los agentes hacen avanzar sus tareas por sí mismos y empiezan por la instrucción de cada etapa',
+  'Conversation of {date}': 'Conversación del {date}',
 };

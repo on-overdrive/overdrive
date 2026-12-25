@@ -1,6 +1,5 @@
 /** Texts of the interface in Arabic, keyed by their English text. */
 export const ARABIC: Record<string, string> = {
-  ', can resume': '، يمكن الاستئناف',
   ', then reload.': '، ثم أعد التحميل.',
   '1 commit': 'إيداع واحد',
   '1 hour': 'ساعة واحدة',
@@ -159,7 +158,6 @@ export const ARABIC: Record<string, string> = {
   'Custom agents': 'الوكلاء المخصصون',
   'Customize the icon': 'تخصيص الأيقونة',
   'Customize the icon…': 'تخصيص الأيقونة…',
-  'Cut short when Overdrive quit': 'انقطعت عند إغلاق Overdrive',
   Dark: 'داكن',
   Date: 'التاريخ',
   Default: 'افتراضي',
@@ -203,7 +201,6 @@ export const ARABIC: Record<string, string> = {
   Email: 'البريد الإلكتروني',
   'Empty for a Jira Server token': 'اتركه فارغًا لرمز Jira Server',
   'Enable {name}': 'تفعيل {name}',
-  Ended: 'انتهت',
   'Enough until the reset: about {percentage}% by then':
     'يكفي حتى إعادة الضبط: نحو {percentage}% بحلول ذلك الوقت',
   'Enter the {field} first': 'أدخل {field} أولًا',
@@ -506,7 +503,6 @@ export const ARABIC: Record<string, string> = {
   'Startup and background work': 'بدء التشغيل والعمل في الخلفية',
   Stop: 'إيقاف',
   'Stop the agent': 'إيقاف الوكيل',
-  Stopped: 'متوقفة',
   'Switch light, dark or system appearance': 'التبديل بين المظهر الفاتح أو الداكن أو مظهر النظام',
   'Switch branch': 'تبديل الفرع',
   'Switched to {name}': 'تم التبديل إلى {name}',
@@ -2196,4 +2192,5 @@ export const ARABIC: Record<string, string> = {
   Stages: 'المراحل',
   'Shows the tasks of every project in the stages of a workflow. Agents move their tasks on by themselves, and start on the instruction of each stage':
     'يعرض مهام كل المشاريع ضمن مراحل سير عمل. يدفع الوكلاء مهامهم إلى الأمام بأنفسهم ويبدؤون بتعليمات كل مرحلة',
+  'Conversation of {date}': 'محادثة {date}',
 };

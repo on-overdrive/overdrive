@@ -14,8 +14,21 @@ import { Call as $Call, CancellablePromise as $CancellablePromise } from "@wails
 // @ts-ignore: Unused imports
 import * as domain$0 from "../../domain/models.js";
 
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
+import * as $models from "./models.js";
+
 /**
- * List returns the sessions of a task, newest first.
+ * Conversations returns the conversations of a task, those going on first,
+ * then the latest used. A session in which nothing was said has nothing to
+ * resume: it only shows while its agent runs.
+ */
+export function Conversations(taskID: string): $CancellablePromise<$models.Conversation[] | null> {
+    return $Call.ByID(1321685439, taskID);
+}
+
+/**
+ * List returns every run of the agents of a task, newest first.
  */
 export function List(taskID: string): $CancellablePromise<domain$0.AgentSession[] | null> {
     return $Call.ByID(3540060177, taskID);
