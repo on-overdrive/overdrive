@@ -96,6 +96,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - An SSH connection can use a key with a passphrase, typed each time it is used
   or saved, in the Keychain on macOS and in a file only you can read elsewhere.
   Saving it is dangerous, as the settings warn. Agents never receive it.
+- Bots can be a cat, an egg or a bunny: three soft shapes, two kinds of plain
+  eyes and three colors join the choices of their face. The bots already made
+  keep theirs.
 
 ### Changed
 

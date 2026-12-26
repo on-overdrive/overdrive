@@ -1,8 +1,17 @@
 import { Component, computed, input } from '@angular/core';
-import type { BotEyes as EyesPart } from '../bot-avatar-parts';
-import { eyesOf, frameRadiusOf, lidOf, type BotEye, type BotExpression } from '../bot-expression';
+import { arePlain, type BotEyes as EyesPart } from '../bot-avatar-parts';
+import {
+  eyesOf,
+  frameRadiusOf,
+  lidOf,
+  plainEyeOf,
+  type BotEye,
+  type BotExpression,
+} from '../bot-expression';
 
 const PUPIL_COLOR = '#2b2d42';
+/** Darker than the pupils, as nothing white sets plain eyes off the body. */
+const PLAIN_COLOR = '#14151c';
 const VISOR_COLOR = '#22263a';
 /** The pupil next to the eye, and the shine next to the pupil. */
 const PUPIL_SHARE = 0.56;
@@ -40,7 +49,23 @@ export class BotEyes {
 
   protected readonly pupilColor = PUPIL_COLOR;
   protected readonly visorColor = VISOR_COLOR;
-  protected readonly eyes = computed(() => eyesOf(this.part(), this.magnified()));
+  protected readonly plain = computed(() => arePlain(this.part()));
+  /** Closed and crossed eyes are wider than plain ones, and need the room too. */
+  private readonly spread = computed(
+    () => this.framed() || this.magnified() || this.look() !== 'open',
+  );
+  protected readonly eyes = computed(() => eyesOf(this.part(), this.magnified(), this.spread()));
+  protected readonly plainColor = computed(() =>
+    this.ink() === PUPIL_COLOR ? PLAIN_COLOR : this.ink(),
+  );
+  protected readonly plainEyes = computed(() => {
+    const { left, right } = this.expression();
+    return this.eyes().map((eye, index) =>
+      index === 0
+        ? plainEyeOf(eye, left, left.slant, this.spread())
+        : plainEyeOf(eye, right, -right.slant, this.spread()),
+    );
+  });
   /** Lids are a fold of the body, a little darker; those of a visor hide its lights. */
   protected readonly lidColor = computed(() =>
     this.part() === 'visor' ? VISOR_COLOR : `color-mix(in srgb, ${this.color()} 88%, #111418)`,

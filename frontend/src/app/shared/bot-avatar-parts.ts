@@ -1,8 +1,27 @@
 import type { Avatar } from '@backend/features/bots';
 
 /** The parts a bot's face is made of, each with its choices. */
-export const BOT_SHAPES = ['round', 'square', 'drop', 'hexagon', 'capsule'] as const;
-export const BOT_EYES = ['dots', 'ovals', 'visor', 'cyclops', 'sleepy', 'uneven'] as const;
+export const BOT_SHAPES = [
+  'round',
+  'square',
+  'drop',
+  'hexagon',
+  'capsule',
+  'cat',
+  'egg',
+  'bunny',
+] as const;
+export type BotShape = (typeof BOT_SHAPES)[number];
+export const BOT_EYES = [
+  'dots',
+  'ovals',
+  'visor',
+  'cyclops',
+  'sleepy',
+  'uneven',
+  'bars',
+  'specks',
+] as const;
 export type BotEyes = (typeof BOT_EYES)[number];
 export const BOT_MOUTHS = ['smile', 'flat', 'open', 'grin', 'fang', 'none'] as const;
 export const BOT_ACCESSORIES = [
@@ -37,7 +56,45 @@ export const BOT_COLORS = [
   '#c9a7f5',
   '#f9a8d4',
   '#cbd5e1',
+  '#6f7077',
+  '#e8b04f',
+  '#e65fae',
 ] as const;
+
+/**
+ * How many choices a name draws from. Later ones are left to the user and the
+ * dice: drawing from them would change the face of the bots already made.
+ */
+const GENERATED_SHAPES = 5;
+const GENERATED_EYES = 6;
+const GENERATED_COLORS = 10;
+
+const CREATURES: readonly string[] = ['cat', 'egg', 'bunny'];
+const PLAIN_EYES: readonly string[] = ['bars', 'specks'];
+
+/** Whether a shape is a soft, matte creature, without the feet and shine of the jellies. */
+export function isCreature(shape: string): boolean {
+  return CREATURES.includes(shape);
+}
+
+/** Whether eyes are mere marks, without white, lids, brows or cheeks. */
+export function arePlain(eyes: string): boolean {
+  return PLAIN_EYES.includes(eyes);
+}
+
+/** How much lower than on a round body a shape has its face and what its head wears. */
+export function placementOf(shape: string): { face: number; head: number } {
+  switch (shape) {
+    case 'cat':
+      return { face: -7, head: -5 };
+    case 'egg':
+      return { face: 0, head: -4 };
+    case 'bunny':
+      return { face: 5, head: 8 };
+    default:
+      return { face: 0, head: 0 };
+  }
+}
 
 /** How a bot moves while it works, the first being how it did before the choice. */
 export const BOT_MOTIONS = [
@@ -110,13 +167,13 @@ function pick<T>(choices: readonly T[], hash: number, salt: number): T {
 export function generatedFace(name: string): BotFace {
   const hash = hashOf(name.trim().toLowerCase() || 'bot');
   return {
-    shape: pick(BOT_SHAPES, hash, 1),
-    eyes: pick(BOT_EYES, hash, 2),
+    shape: pick(BOT_SHAPES.slice(0, GENERATED_SHAPES), hash, 1),
+    eyes: pick(BOT_EYES.slice(0, GENERATED_EYES), hash, 2),
     mouth: pick(BOT_MOUTHS, hash, 3),
     accessory: pick(BOT_ACCESSORIES, hash, 4),
     eyewear: 'none',
     held: 'none',
-    color: pick(BOT_COLORS, hash, 5),
+    color: pick(BOT_COLORS.slice(0, GENERATED_COLORS), hash, 5),
     motion: MOTION_VALUES[0],
     temperament: pick(TEMPERAMENT_VALUES, hash, 6),
   };
@@ -152,7 +209,7 @@ export function faceOf(avatar: Partial<Avatar> | undefined, name: string): BotFa
     fallback: T,
   ) => (choices.includes(value as T) ? (value as T) : fallback);
   return {
-    shape: known(avatar?.shape, BOT_SHAPES, generated.shape as (typeof BOT_SHAPES)[number]),
+    shape: known(avatar?.shape, BOT_SHAPES, generated.shape as BotShape),
     eyes: glassesAsEyes ? 'dots' : known(avatar?.eyes, BOT_EYES, generated.eyes),
     mouth: known(avatar?.mouth, BOT_MOUTHS, generated.mouth as (typeof BOT_MOUTHS)[number]),
     accessory: known(
@@ -181,4 +238,4 @@ export function inkFor(color: string): string {
 
 const DARK_INK = '#2b2d42';
 /** Perceived luminance above which a body takes dark eyes. */
-const LIGHT_BODY_LUMINANCE = 0.45;
+const LIGHT_BODY_LUMINANCE = 0.4;

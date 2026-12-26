@@ -1,4 +1,4 @@
-import type { BotEyes, BotMood, BotTemperament } from './bot-avatar-parts';
+import { arePlain, type BotEyes, type BotMood, type BotTemperament } from './bot-avatar-parts';
 
 /** An eye of a bot, as an ellipse of its face. */
 export interface BotEye {
@@ -13,7 +13,7 @@ export interface BotEye {
  * A positive slant lowers the side of the nose, as in anger, and a negative
  * one raises it, as in worry.
  */
-interface EyeExpression {
+export interface EyeExpression {
   /** Where the upper lid stops; undefined leaves the eye wide open. */
   upperLid?: number;
   /** Where the lower lid stops, raised by a smile. */
@@ -143,6 +143,8 @@ const EYES: Record<BotEyes, readonly BotEye[]> = {
   visor: pair(3.8, 4.8),
   cyclops: [{ x: 32, y: 34, radiusX: 10.5, radiusY: 10.5 }],
   sleepy: pair(7, 7),
+  bars: pair(2.1, 6),
+  specks: pair(1.7, 1.7),
   uneven: [
     { x: 22, y: 34, radiusX: 8.5, radiusY: 8.5 },
     { x: 42, y: 36, radiusX: 5.5, radiusY: 5.5 },
@@ -159,14 +161,70 @@ function pair(radiusX: number, radiusY: number): BotEye[] {
 /** How much larger an eye looks behind a magnifying glass. */
 const MAGNIFICATION = 1.35;
 
-/** The eyes of a face, the last one larger when it looks through a magnifying glass. */
-export function eyesOf(eyes: BotEyes, magnified = false): readonly BotEye[] {
-  const all = EYES[eyes];
+/** How far plain eyes stand from the middle of the face when nothing frames them. */
+const PLAIN_EYE_DISTANCE = 6;
+const FACE_MIDDLE = 32;
+
+/**
+ * The eyes of a face, the last one larger when it looks through a magnifying
+ * glass. Plain eyes are close together, and move apart to leave room for what
+ * is `spread` over them.
+ */
+export function eyesOf(eyes: BotEyes, magnified = false, spread = magnified): readonly BotEye[] {
+  const all =
+    arePlain(eyes) && !spread
+      ? EYES[eyes].map((eye) => ({
+          ...eye,
+          x: FACE_MIDDLE + Math.sign(eye.x - FACE_MIDDLE) * PLAIN_EYE_DISTANCE,
+        }))
+      : EYES[eyes];
   return all.map((eye, index) =>
     magnified && index === all.length - 1
       ? { ...eye, radiusX: eye.radiusX * MAGNIFICATION, radiusY: eye.radiusY * MAGNIFICATION }
       : eye,
   );
+}
+
+/** A plain eye, as a rounded bar leaning around its middle. */
+export interface PlainEye {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  lean: number;
+}
+
+/** How far plain eyes move with the gaze, as they have no pupil; less in a frame. */
+const PLAIN_GAZE = 1.5;
+const FRAMED_PLAIN_GAZE = 0.5;
+/** How much of the size of a pupil a plain eye takes. */
+const PLAIN_PUPIL_SHARE = 0.5;
+/** How much of a lid shortens a plain eye. */
+const PLAIN_LID_SHARE = 0.4;
+/** How far a plain eye leans with the slant, in degrees. */
+const PLAIN_LEAN = 30;
+
+/** A plain eye in an expression: its lids shorten it, its slant leans it. */
+export function plainEyeOf(
+  eye: BotEye,
+  state: EyeExpression,
+  slant: number,
+  framed: boolean,
+): PlainEye {
+  const size = 1 + (state.pupil - 1) * PLAIN_PUPIL_SHARE;
+  const gaze = framed ? FRAMED_PLAIN_GAZE : PLAIN_GAZE;
+  const top = -1 + Math.max((state.upperLid ?? -1) + 1, 0) * PLAIN_LID_SHARE;
+  const bottom = 1 - Math.max(1 - (state.lowerLid ?? 1), 0) * PLAIN_LID_SHARE;
+  const width = eye.radiusX * 2 * size;
+  // Never shorter than wide: a speck stays round.
+  const height = Math.max(eye.radiusY * (bottom - top) * size, width);
+  return {
+    x: rounded(eye.x + state.gazeX * gaze - width / 2),
+    y: rounded(eye.y + state.gazeY * gaze - height / 2),
+    width: rounded(width),
+    height: rounded(height),
+    lean: rounded(-slant * PLAIN_LEAN),
+  };
 }
 
 /** The space between an eye and the frame around it, and the smallest frame. */

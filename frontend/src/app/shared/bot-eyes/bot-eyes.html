@@ -6,6 +6,20 @@
   @for (eye of eyes(); track $index) {
     <svg:path [attr.d]="crossed(eye)" fill="none" [attr.stroke]="ink()" class="line" />
   }
+} @else if (plain()) {
+  @for (eye of plainEyes(); track $index) {
+    <svg:rect
+      [attr.x]="eye.x"
+      [attr.y]="eye.y"
+      [attr.width]="eye.width"
+      [attr.height]="eye.height"
+      [attr.rx]="eye.width / 2"
+      [attr.fill]="plainColor()"
+      [attr.transform]="
+        'rotate(' + eye.lean + ' ' + (eye.x + eye.width / 2) + ' ' + (eye.y + eye.height / 2) + ')'
+      "
+    />
+  }
 } @else {
   @if (part() === 'visor') {
     <svg:rect x="12" y="27" width="40" height="16" rx="8" [attr.fill]="visorColor" />
