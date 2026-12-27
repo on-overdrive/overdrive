@@ -373,7 +373,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		Agents:         agentsService,
 		ClaudeAccounts: claudeAccounts,
 		Tasks:          taskService,
-		Sessions:       sessions.NewService(sessionRepository),
+		Sessions:       sessions.NewService(sessionRepository, sessionTranscripts{registry: agentRegistry, summaries: &conversations.Summaries{}}),
 		Bots:           botService,
 		MCPServers:     mcpLibrary,
 		Dictation:      dictation.NewService(paths.DictationModelsDirectory(), bus),

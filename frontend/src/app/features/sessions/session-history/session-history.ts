@@ -1,6 +1,6 @@
 import { Component, effect, inject, signal } from '@angular/core';
-import type { AgentSession, AgentSessionChangedEvent } from '@backend/domain';
-import { Service as SessionsService } from '@backend/features/sessions';
+import type { AgentSessionChangedEvent } from '@backend/domain';
+import { Service as SessionsService, type Conversation } from '@backend/features/sessions';
 import { inDesktopHost } from '@core/runtime/desktop-host';
 import { onRuntimeEvent } from '@core/runtime/runtime-events';
 import { SelectionStore } from '@core/workspace/selection-store';
@@ -9,7 +9,7 @@ import { EmptyState } from '@shared/empty-state/empty-state';
 import { SessionActions } from '../session-actions';
 import { SessionHistoryItem } from '../session-history-item/session-history-item';
 
-/** The runs of the agents of the task on screen, newest first, with their actions. */
+/** The conversations of the task on screen, the latest used first, with their actions. */
 @Component({
   selector: 'app-session-history',
   imports: [SessionHistoryItem, EmptyState],
@@ -24,7 +24,7 @@ import { SessionHistoryItem } from '../session-history-item/session-history-item
 })
 export class SessionHistory {
   private readonly tasks = inject(TasksStore);
-  protected readonly sessions = signal<AgentSession[]>([]);
+  protected readonly conversations = signal<Conversation[]>([]);
   protected readonly actions = inject(SessionActions);
   protected readonly selection = inject(SelectionStore);
 
@@ -39,7 +39,11 @@ export class SessionHistory {
 
   private async load(taskId: string | undefined): Promise<void> {
     if (taskId && inDesktopHost()) {
-      this.sessions.set((await SessionsService.List(taskId)) ?? []);
+      const conversations = (await SessionsService.Conversations(taskId)) ?? [];
+      // The user may have moved on to another task meanwhile.
+      if (taskId === this.tasks.selectedTask()?.id) {
+        this.conversations.set(conversations);
+      }
     }
   }
 }

@@ -1,11 +1,11 @@
-@for (session of sessions(); track session.id) {
+@for (conversation of conversations(); track conversation.session.id) {
   <app-session-history-item
-    [session]="session"
-    [canShow]="actions.canShow(session)"
-    (shown)="actions.show(session)"
-    (stopped)="actions.stop(session)"
-    (resumed)="actions.resume(session)"
-    (transferred)="selection.sessionForTransfer.set(session)"
+    [conversation]="conversation"
+    [canShow]="actions.canShow(conversation.session)"
+    (shown)="actions.show(conversation.session)"
+    (stopped)="actions.stop(conversation.session)"
+    (resumed)="actions.resume(conversation.session)"
+    (transferred)="selection.sessionForTransfer.set(conversation.session)"
   />
 } @empty {
   <app-empty-state icon="history" title="No session yet" />

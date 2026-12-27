@@ -1,6 +1,5 @@
 /** Texts of the interface in Simplified Chinese, keyed by their English text. */
 export const CHINESE: Record<string, string> = {
-  ', can resume': '，可恢复',
   ', then reload.': '，然后重新加载。',
   '1 commit': '1 个提交',
   '1 hour': '1 小时',
@@ -157,7 +156,6 @@ export const CHINESE: Record<string, string> = {
   'Custom agents': '自定义智能体',
   'Customize the icon': '自定义图标',
   'Customize the icon…': '自定义图标…',
-  'Cut short when Overdrive quit': 'Overdrive 退出时被中断',
   Dark: '深色',
   Date: '日期',
   Default: '默认',
@@ -201,7 +199,6 @@ export const CHINESE: Record<string, string> = {
   Email: '邮箱',
   'Empty for a Jira Server token': '使用 Jira Server 令牌时留空',
   'Enable {name}': '启用 {name}',
-  Ended: '已结束',
   'Enough until the reset: about {percentage}% by then': '足够用到重置：届时约为 {percentage}%',
   'Enter the {field} first': '请先填写{field}',
   'Self-managed site': '自托管站点',
@@ -503,7 +500,6 @@ export const CHINESE: Record<string, string> = {
   'Startup and background work': '启动与后台工作',
   Stop: '停止',
   'Stop the agent': '停止智能体',
-  Stopped: '已停止',
   'Switch light, dark or system appearance': '切换浅色、深色或跟随系统外观',
   'Switch branch': '切换分支',
   'Switched to {name}': '已切换到 {name}',
@@ -2158,4 +2154,5 @@ export const CHINESE: Record<string, string> = {
   Stages: '阶段',
   'Shows the tasks of every project in the stages of a workflow. Agents move their tasks on by themselves, and start on the instruction of each stage':
     '在工作流的各个阶段中显示所有项目的任务。代理会自行推进任务，并从每个阶段的指令开始',
+  'Conversation of {date}': '{date} 的对话',
 };

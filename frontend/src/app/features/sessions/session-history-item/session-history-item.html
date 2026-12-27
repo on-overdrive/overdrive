@@ -1,12 +1,15 @@
 <app-agent-icon class="agent" [provider]="session().providerIdentifier" [size]="16" />
 <div class="text">
-  <div class="when">
-    <span>{{ startedAt() }}</span>
-    @if (duration()) {
-      <span class="duration">{{ duration() }}</span>
+  <span class="title" [title]="title()">{{ title() }}</span>
+  @if (lastPrompt()) {
+    <span class="prompt" [title]="lastPrompt()">{{ lastPrompt() }}</span>
+  }
+  <span class="status">
+    @if (outcomeLabel()) {
+      <span class="outcome" [attr.data-outcome]="outcome()">{{ outcomeLabel() }}</span>
     }
-  </div>
-  <span class="outcome" [attr.data-outcome]="outcome()">{{ outcomeLabel() }}</span>
+    <span [title]="lastActivityDate()">{{ lastActivity() }}</span>
+  </span>
 </div>
 <div class="actions">
   @if (canShow()) {

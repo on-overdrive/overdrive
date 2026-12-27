@@ -15,17 +15,24 @@
   gap: var(--space-1);
   min-width: 0;
 }
-.when {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
+.title,
+.prompt {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.title {
   color: var(--color-text-strong);
   font-size: var(--text-sm);
 }
-.duration {
-  color: var(--color-text-subtle);
+.prompt {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
 }
-.outcome {
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
   color: var(--color-text-subtle);
   font-size: var(--text-xs);
 }

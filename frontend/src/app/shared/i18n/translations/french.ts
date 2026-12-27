@@ -1,6 +1,5 @@
 /** Texts of the interface in French, keyed by their English text. */
 export const FRENCH: Record<string, string> = {
-  ', can resume': ', reprise possible',
   ', then reload.': ', puis rechargez.',
   '1 commit': '1 commit',
   '1 hour': '1 heure',
@@ -163,7 +162,6 @@ export const FRENCH: Record<string, string> = {
   'Custom agents': 'Agents personnalisés',
   'Customize the icon': 'Personnaliser l’icône',
   'Customize the icon…': 'Personnaliser l’icône…',
-  'Cut short when Overdrive quit': 'Interrompue à la fermeture d’Overdrive',
   Dark: 'Sombre',
   Date: 'Date',
   Default: 'Par défaut',
@@ -209,7 +207,6 @@ export const FRENCH: Record<string, string> = {
   Email: 'E-mail',
   'Empty for a Jira Server token': 'Vide pour un jeton Jira Server',
   'Enable {name}': 'Activer {name}',
-  Ended: 'Terminée',
   'Enough until the reset: about {percentage}% by then':
     'Suffisant jusqu’à la réinitialisation : environ {percentage} % d’ici là',
   'Enter the {field} first': 'Saisissez d’abord le champ {field}',
@@ -521,7 +518,6 @@ export const FRENCH: Record<string, string> = {
   'Startup and background work': 'Démarrage et tâches de fond',
   Stop: 'Arrêter',
   'Stop the agent': 'Arrêter l’agent',
-  Stopped: 'Arrêtée',
   'Switch light, dark or system appearance': 'Basculer entre apparence claire, sombre ou système',
   'Switch branch': 'Changer de branche',
   'Switched to {name}': 'Basculé sur {name}',
@@ -2367,4 +2363,5 @@ export const FRENCH: Record<string, string> = {
   Stages: 'Étapes',
   'Shows the tasks of every project in the stages of a workflow. Agents move their tasks on by themselves, and start on the instruction of each stage':
     'Montre les tâches de tous les projets dans les étapes d’un workflow. Les agents font avancer leurs tâches eux-mêmes, et commencent par l’instruction de chaque étape',
+  'Conversation of {date}': 'Conversation du {date}',
 };

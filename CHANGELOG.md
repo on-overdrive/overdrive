@@ -111,6 +111,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The Sessions tab lists the conversations of a workspace, each once, with its
+  title, your last message and when it was last used. It listed every start of
+  an agent, by date alone, even those in which nothing was said.
 - An update downloads over a slow connection too: it was given up after thirty
   seconds, and now only once nothing arrives for that long.
 - The number on the icon in the Dock leaves once you looked at the agent that
