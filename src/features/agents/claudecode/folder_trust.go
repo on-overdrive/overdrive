@@ -26,8 +26,20 @@ func globalConfigurationFile() string {
 // there without asking first. It is meant for the folders Overdrive makes
 // itself, such as the homes of the bots, whose question no chat can answer.
 // The rest of the file is kept as it is.
-func TrustFolder(folder string) error {
-	path := globalConfigurationFile()
+//
+// Every account of Claude Code keeps its own list: accountDirectories are the
+// configuration folders of the accounts besides the one Claude Code uses on
+// its own, and a failure with one does not keep the others from the folder.
+func TrustFolder(folder string, accountDirectories ...string) error {
+	result := trustFolderIn(globalConfigurationFile(), folder)
+	for _, directory := range accountDirectories {
+		result = errors.Join(result, trustFolderIn(filepath.Join(directory, globalConfigurationName), folder))
+	}
+	return result
+}
+
+// trustFolderIn records the trust in one configuration file.
+func trustFolderIn(path string, folder string) error {
 	content, err := os.ReadFile(path)
 	if err != nil && !errors.Is(err, os.ErrNotExist) {
 		return fmt.Errorf("reading the configuration of Claude Code: %w", err)

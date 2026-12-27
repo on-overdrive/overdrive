@@ -65,3 +65,17 @@ func TestTrustFolderCreatesTheConfiguration(t *testing.T) {
 		t.Fatalf("content = %s, %v", content, err)
 	}
 }
+
+func TestTrustFolderReachesEveryAccount(t *testing.T) {
+	home, missing, work := t.TempDir(), filepath.Join(t.TempDir(), "missing"), t.TempDir()
+	t.Setenv("CLAUDE_CONFIG_DIR", home)
+	if err := TrustFolder("/bots/atlas", missing, work); err == nil {
+		t.Fatal("the account whose folder is missing went unnoticed")
+	}
+	for _, directory := range []string{home, work} {
+		content, err := os.ReadFile(filepath.Join(directory, ".claude.json"))
+		if err != nil || !strings.Contains(string(content), `"/bots/atlas"`) {
+			t.Fatalf("%s: content = %s, %v", directory, content, err)
+		}
+	}
+}

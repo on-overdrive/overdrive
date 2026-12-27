@@ -1163,6 +1163,7 @@ export const ARABIC: Record<string, string> = {
   'Message the agent': 'راسل الوكيل',
   Send: 'إرسال',
   'Start the agent to write to it': 'شغّل الوكيل لتكتب إليه',
+  'Older messages are not shown': 'لا تُعرض الرسائل الأقدم',
   'Older messages are in the terminal': 'الرسائل الأقدم في الطرفية',
   'Write to the agent below to start': 'اكتب إلى الوكيل أدناه للبدء',
   'Reading the conversation…': 'جارٍ قراءة المحادثة…',

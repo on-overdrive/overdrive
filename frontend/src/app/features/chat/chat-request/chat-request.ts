@@ -43,6 +43,8 @@ const PLAN_CHOICES = [
 })
 export class ChatRequest {
   readonly request = input.required<AgentRequest>();
+  /** Whether the agent can ask in its terminal instead. */
+  readonly hasTerminal = input(true);
   readonly answered = output<Answer>();
   readonly released = output();
 

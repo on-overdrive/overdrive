@@ -1189,6 +1189,7 @@ export const SPANISH: Record<string, string> = {
   'Message the agent': 'Escribe al agente',
   Send: 'Enviar',
   'Start the agent to write to it': 'Inicia el agente para escribirle',
+  'Older messages are not shown': 'Los mensajes anteriores no se muestran',
   'Older messages are in the terminal': 'Los mensajes anteriores están en el terminal',
   'Write to the agent below to start': 'Escribe al agente abajo para empezar',
   'Reading the conversation…': 'Leyendo la conversación…',

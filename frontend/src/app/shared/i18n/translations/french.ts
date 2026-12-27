@@ -1270,6 +1270,7 @@ export const FRENCH: Record<string, string> = {
   'Message the agent': 'Écrire à l’agent',
   Send: 'Envoyer',
   'Start the agent to write to it': 'Démarrez l’agent pour lui écrire',
+  'Older messages are not shown': 'Les messages plus anciens ne sont pas affichés',
   'Older messages are in the terminal': 'Les messages plus anciens sont dans le terminal',
   'Write to the agent below to start': 'Écrivez à l’agent ci-dessous pour commencer',
   'Reading the conversation…': 'Lecture de la conversation…',

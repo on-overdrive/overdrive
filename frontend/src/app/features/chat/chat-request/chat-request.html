@@ -47,9 +47,11 @@
         </fieldset>
       }
       <div class="actions">
-        <button type="button" class="link" (click)="released.emit()">
-          {{ 'Answer in the terminal' | t }}
-        </button>
+        @if (hasTerminal()) {
+          <button type="button" class="link" (click)="released.emit()">
+            {{ 'Answer in the terminal' | t }}
+          </button>
+        }
         <button
           type="button"
           class="button small primary"
@@ -89,9 +91,11 @@
         ></textarea>
       </fieldset>
       <div class="actions">
-        <button type="button" class="link" (click)="released.emit()">
-          {{ 'Answer in the terminal' | t }}
-        </button>
+        @if (hasTerminal()) {
+          <button type="button" class="link" (click)="released.emit()">
+            {{ 'Answer in the terminal' | t }}
+          </button>
+        }
         <button
           type="button"
           class="button small"
@@ -116,9 +120,11 @@
         }
       }
       <div class="actions">
-        <button type="button" class="link" (click)="released.emit()">
-          {{ 'Answer in the terminal' | t }}
-        </button>
+        @if (hasTerminal()) {
+          <button type="button" class="link" (click)="released.emit()">
+            {{ 'Answer in the terminal' | t }}
+          </button>
+        }
         <button
           type="button"
           class="button small"

@@ -1,4 +1,4 @@
-import { Component, input, output } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 import type {
   Answer,
   Request as AgentRequest,
@@ -19,7 +19,9 @@ export interface AnsweredRequest {
 /**
  * What the chat waits on the user for, above the message field: a picker of
  * /resume or /rewind, a menu of the agent's terminal, its questions and
- * permission requests, or a question only its terminal shows.
+ * permission requests, whether it trusts its folder, or a question only its
+ * terminal shows. An agent without a terminal on screen, such as a bot, is
+ * answered here or interrupted.
  */
 @Component({
   selector: 'app-chat-awaited-answer',
@@ -31,6 +33,10 @@ export class ChatAwaitedAnswer {
   readonly picker = input<Picker>();
   readonly terminalMenu = input<TerminalMenu>();
   readonly requests = input<readonly AgentRequest[]>([]);
+  /** Whether the user can open the terminal of the agent. */
+  readonly hasTerminal = input(true);
+  /** The agent asks whether to trust its folder. */
+  readonly asksForTrust = input(false);
   /** The agent waits on something only its terminal shows. */
   readonly waitingInTerminal = input(false);
   readonly pickerClosed = output();
@@ -39,4 +45,19 @@ export class ChatAwaitedAnswer {
   readonly released = output<AgentRequest>();
   /** Asks to show the terminal, where the agent waits for an answer. */
   readonly terminalRequested = output();
+  /** The user trusts the folder of the agent. */
+  readonly trusted = output();
+  /** Gives up the question of an agent whose terminal cannot be opened. */
+  readonly interrupted = output();
+
+  protected readonly question = computed(() =>
+    this.hasTerminal()
+      ? 'The agent is asking you something in its terminal'
+      : 'The agent is asking you something',
+  );
+
+  /** Leaves the question to the terminal, or gives it up without one. */
+  protected leave(): void {
+    (this.hasTerminal() ? this.terminalRequested : this.interrupted).emit();
+  }
 }

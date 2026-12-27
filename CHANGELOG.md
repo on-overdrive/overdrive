@@ -194,6 +194,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the file.
 - The search in the files of a workspace tells when git cannot list them,
   instead of finding nothing.
+- A bot that runs with another Claude account than the home one starts without
+  asking whether to trust its folder. The chat of a bot no longer offers to
+  answer in a terminal, which bots do not have.
+- The question whether to trust a folder is answered from the chat.
 
 ### Security
 

@@ -101,6 +101,8 @@ export class ChatView {
   });
   /** The name the agent goes by in the chat, such as the name of a bot. */
   readonly speakerName = input('');
+  /** Whether the page around can show the terminal of the agent. */
+  readonly hasTerminal = input(true);
   /** Asks to show the terminal, where the agent waits for an answer. */
   readonly terminalRequested = output();
   /** Tells that this agent's transcript cannot be read as a chat. */
@@ -371,6 +373,16 @@ export class ChatView {
     this.transcript.terminalMenu.set(null);
     try {
       await ConversationsService.AnswerTerminalMenu(this.taskId(), this.terminalId(), option);
+    } catch (error) {
+      this.toasts.showFailure(error);
+    }
+  }
+
+  /** Answers that the user trusts the folder of the agent, which then starts. */
+  protected async trustFolder(): Promise<void> {
+    this.transcript.asksForTrust.set(false);
+    try {
+      await ConversationsService.TrustFolder(this.taskId(), this.terminalId());
     } catch (error) {
       this.toasts.showFailure(error);
     }

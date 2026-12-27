@@ -3,7 +3,11 @@
 }
 <div class="messages" #list (scroll)="trackScroll()">
   @if (truncated()) {
-    <p class="note">{{ 'Older messages are in the terminal' | t }}</p>
+    <p class="note">
+      {{
+        (hasTerminal() ? 'Older messages are in the terminal' : 'Older messages are not shown') | t
+      }}
+    </p>
   }
   @for (message of shownMessages(); track message.id + $index) {
     <app-chat-message
@@ -40,6 +44,10 @@
   [terminalMenu]="terminalMenuShown()"
   [requests]="requests.list()"
   [waitingInTerminal]="waitingInTerminal()"
+  [asksForTrust]="running() && transcript.asksForTrust()"
+  [hasTerminal]="hasTerminal()"
+  (trusted)="trustFolder()"
+  (interrupted)="interrupt()"
   (pickerClosed)="pickers.close()"
   (terminalMenuAnswered)="answerTerminalMenu($event)"
   (answered)="answer($event.request, $event.answer)"

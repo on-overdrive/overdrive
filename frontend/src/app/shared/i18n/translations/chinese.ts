@@ -1142,6 +1142,7 @@ export const CHINESE: Record<string, string> = {
   'Message the agent': '给智能体发消息',
   Send: '发送',
   'Start the agent to write to it': '启动智能体后即可发消息',
+  'Older messages are not shown': '不显示更早的消息',
   'Older messages are in the terminal': '更早的消息在终端中',
   'Write to the agent below to start': '在下方给智能体写消息以开始',
   'Reading the conversation…': '正在读取对话…',

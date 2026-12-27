@@ -321,7 +321,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		botProjects{projects: projectService},
 		botWorkspaces{orchestrator: orchestrator, repository: taskRepository, terminals: terminalManager},
 		sessionRepository,
-		botFolderTrust{},
+		botFolderTrust{accountDirectories: claudeAccounts.Directories},
 		botScheduleDeleter,
 		settingsRepository,
 		botFirstPrompts{launcher: agentLauncher{registry: agentRegistry}},
