@@ -32,7 +32,11 @@ export class BotEyewear {
     this.eyes() === 'visor' ? FRAME_COLOR_ON_VISOR : FRAME_COLOR,
   );
   protected readonly lenses = computed(() =>
-    eyesOf(this.eyes()).map((eye) => ({ x: eye.x, y: eye.y, radius: frameRadiusOf(eye) })),
+    eyesOf(this.eyes(), false, true).map((eye) => ({
+      x: eye.x,
+      y: eye.y,
+      radius: frameRadiusOf(eye),
+    })),
   );
   /** The lenses in sight: one under a magnifying glass would cross its rim. */
   protected readonly worn = computed(() =>

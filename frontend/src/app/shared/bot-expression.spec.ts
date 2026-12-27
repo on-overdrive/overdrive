@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BOT_TEMPERAMENTS } from './bot-avatar-parts';
-import { expressionOf, lidOf } from './bot-expression';
+import { expressionOf, eyesOf, frameRadiusOf, lidOf, plainEyeOf } from './bot-expression';
 
 describe('expressionOf', () => {
   it('gives every temperament a face of its own', () => {
@@ -14,6 +14,27 @@ describe('expressionOf', () => {
     expect([waiting.left.gazeX, waiting.left.gazeY]).toEqual([0, 0]);
     expect(waiting.left.upperLid).toBeLessThan(idle.left.upperLid!);
     expect(waiting.left.slant).toBe(idle.left.slant);
+  });
+});
+
+describe('plain eyes', () => {
+  it('move apart for glasses, whose lenses do not cross', () => {
+    const [left, right] = eyesOf('bars', false, true);
+    expect(right.x - left.x).toBeGreaterThan(frameRadiusOf(left) + frameRadiusOf(right));
+    const [closeLeft, closeRight] = eyesOf('bars');
+    expect(closeRight.x - closeLeft.x).toBeLessThan(right.x - left.x);
+  });
+
+  it('show every temperament', () => {
+    const drawn = BOT_TEMPERAMENTS.map(({ value }) => {
+      const { left, right } = expressionOf(value, 'idle');
+      const eyes = eyesOf('bars');
+      return JSON.stringify([
+        plainEyeOf(eyes[0], left, left.slant, false),
+        plainEyeOf(eyes[1], right, -right.slant, false),
+      ]);
+    });
+    expect(new Set(drawn).size).toBe(BOT_TEMPERAMENTS.length);
   });
 });
 

@@ -1,7 +1,15 @@
 import { Component, computed, input } from '@angular/core';
 import type { Avatar } from '@backend/features/bots';
-import { faceOf, inkFor, type BotMood } from '../bot-avatar-parts';
+import {
+  arePlain,
+  faceOf,
+  inkFor,
+  isCreature,
+  placementOf,
+  type BotMood,
+} from '../bot-avatar-parts';
 import { expressionOf } from '../bot-expression';
+import { BotBody } from '../bot-body/bot-body';
 import { BotEyes } from '../bot-eyes/bot-eyes';
 import { BotEyewear } from '../bot-eyewear/bot-eyewear';
 import { BotHat } from '../bot-hat/bot-hat';
@@ -10,36 +18,6 @@ import { BotMouth } from '../bot-mouth/bot-mouth';
 import { BotWorkProp } from '../bot-work-prop/bot-work-prop';
 
 let gradientCount = 0;
-
-/** A hexagon with rounded corners, in the same space as the other shapes. */
-const HEXAGON_PATH = roundedPolygon(
-  [
-    [32, 14],
-    [53, 26],
-    [53, 50],
-    [32, 62],
-    [11, 50],
-    [11, 26],
-  ],
-  5,
-);
-
-function roundedPolygon(points: number[][], radius: number): string {
-  const along = ([fromX, fromY]: number[], [toX, toY]: number[]): string => {
-    const length = Math.hypot(toX - fromX, toY - fromY);
-    const share = radius / length;
-    return `${(fromX + (toX - fromX) * share).toFixed(2)} ${(fromY + (toY - fromY) * share).toFixed(2)}`;
-  };
-  return (
-    points
-      .map((point, position) => {
-        const before = points[(position + points.length - 1) % points.length];
-        const after = points[(position + 1) % points.length];
-        return `${position === 0 ? 'M' : 'L'}${along(point, before)} Q${point[0]} ${point[1]} ${along(point, after)}`;
-      })
-      .join(' ') + ' Z'
-  );
-}
 
 /** How long a blink cycle lasts, in seconds, to space the blinks of bots apart. */
 const BLINK_CYCLE = 5.5;
@@ -52,7 +30,7 @@ const BLINK_CYCLE = 5.5;
  */
 @Component({
   selector: 'app-bot-avatar',
-  imports: [BotEyes, BotEyewear, BotHat, BotHeld, BotMouth, BotWorkProp],
+  imports: [BotBody, BotEyes, BotEyewear, BotHat, BotHeld, BotMouth, BotWorkProp],
   host: {
     role: 'img',
     '[attr.aria-label]': 'name()',
@@ -64,7 +42,6 @@ const BLINK_CYCLE = 5.5;
 })
 export class BotAvatar {
   protected readonly gradientId = `bot-body-${gradientCount++}`;
-  protected readonly hexagonPath = HEXAGON_PATH;
 
   readonly avatar = input<Partial<Avatar> | undefined>(undefined);
   /** The name of the bot: it fills the parts not chosen, and labels the face. */
@@ -73,6 +50,14 @@ export class BotAvatar {
   readonly size = input(32);
 
   protected readonly face = computed(() => faceOf(this.avatar(), this.name()));
+  protected readonly creature = computed(() => isCreature(this.face().shape));
+  private readonly placement = computed(() => placementOf(this.face().shape));
+  protected readonly facePlace = computed(() => `translate(0 ${this.placement().face})`);
+  protected readonly headPlace = computed(() => `translate(0 ${this.placement().head})`);
+  /** Plain eyes leave the face bare, and so does a failure. */
+  protected readonly blush = computed(() =>
+    this.mood() === 'error' || arePlain(this.face().eyes) ? 0 : this.expression().blush,
+  );
   /** The mood, with the motion chosen for work or the temperament, whose gesture a hover plays. */
   protected readonly motionClass = computed(() =>
     this.mood() === 'working'
@@ -82,9 +67,17 @@ export class BotAvatar {
   /** The color of the eyes and the mouth, readable on the body. */
   protected readonly ink = computed(() => inkFor(this.face().color));
   /** The light of the jelly, near the highlight. */
-  protected readonly tint = computed(() => `color-mix(in srgb, ${this.face().color} 50%, #ffffff)`);
+  protected readonly tint = computed(
+    () => `color-mix(in srgb, ${this.face().color} ${this.creature() ? 86 : 50}%, #ffffff)`,
+  );
   /** The deep side of the jelly, tinted with violet so that shades stay colorful. */
-  protected readonly deep = computed(() => `color-mix(in srgb, ${this.face().color} 74%, #3b2b78)`);
+  protected readonly deep = computed(
+    () => `color-mix(in srgb, ${this.face().color} ${this.creature() ? 90 : 74}%, #3b2b78)`,
+  );
+  /** The light edge of an egg. */
+  protected readonly light = computed(
+    () => `color-mix(in srgb, ${this.face().color} 55%, #ffffff)`,
+  );
   /** The darker rim around the body. */
   protected readonly rim = computed(() => `color-mix(in srgb, ${this.face().color} 62%, #2a1f5c)`);
   /** A soft light on top, shade below, laid over the accessories. */
