@@ -109,6 +109,11 @@ export const ProjectRunChanged = "project-run:changed";
 export const ProjectAdded = "project:added";
 
 /**
+ * Name of the custom event "project:changed".
+ */
+export const ProjectChanged = "project:changed";
+
+/**
  * Name of the custom event "project:removing".
  */
 export const ProjectRemoving = "project:removing";

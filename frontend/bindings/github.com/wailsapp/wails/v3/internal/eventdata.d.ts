@@ -32,6 +32,7 @@ declare module "@wailsio/runtime" {
             "project-run:addresses": domain$0.ProjectRunAddressesEvent;
             "project-run:changed": domain$0.ProjectRunChangedEvent;
             "project:added": domain$0.ProjectEvent;
+            "project:changed": domain$0.ProjectEvent;
             "project:removing": domain$0.ProjectEvent;
             "pullrequests:board-read": domain$0.PullRequestBoardReadEvent;
             "pullrequests:changed": domain$0.PullRequestChangedEvent;

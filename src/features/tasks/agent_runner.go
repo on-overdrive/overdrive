@@ -515,6 +515,11 @@ func (orchestrator *Orchestrator) ObserveExit(terminalID string, taskID string, 
 	delete(orchestrator.lastOutput, terminalID)
 	orchestrator.outputMutex.Unlock()
 	if !domain.IsAgentTerminal(taskID, terminalID) {
+		// The watch of the shells no longer sees one that closed: the agent
+		// typed in it ends here, or its last status would stay.
+		if orchestrator.IsDetectedAgent(terminalID) {
+			orchestrator.SetDetectedAgent(taskID, terminalID, "")
+		}
 		return
 	}
 	orchestrator.mutex.Lock()

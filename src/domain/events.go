@@ -23,6 +23,7 @@ const (
 	EventNotificationSound         = "notification:sound"
 	EventUsageChanged              = "usage:changed"
 	EventProjectAdded              = "project:added"
+	EventProjectChanged            = "project:changed"
 	EventProjectRemoving           = "project:removing"
 	EventPluginsChanged            = "plugins:changed"
 	EventPluginPermissionRequested = "plugins:permission-requested"

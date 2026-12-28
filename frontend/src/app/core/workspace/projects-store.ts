@@ -20,6 +20,8 @@ export class ProjectsStore {
     void this.refresh();
     // Projects are also added from the command line.
     onRuntimeEvent<ProjectEvent>('project:added', () => void this.refresh());
+    // A plain folder became a git repository: listing the projects records it.
+    onRuntimeEvent<ProjectEvent>('project:changed', () => void this.refresh());
   }
 
   async refresh(): Promise<void> {

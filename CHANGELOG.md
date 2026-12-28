@@ -198,6 +198,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   asking whether to trust its folder. The chat of a bot no longer offers to
   answer in a terminal, which bots do not have.
 - The question whether to trust a folder is answered from the chat.
+- A workspace no longer shows an agent at work once the shell it was typed in
+  closed.
+- A folder added as a project loses its "no git" badge as soon as it becomes a
+  git repository, rather than the next time the projects are read.
 
 ### Security
 

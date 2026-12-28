@@ -720,6 +720,21 @@ func TestAnAgentTypedInAShellCountsUntilItEnds(t *testing.T) {
 	}
 }
 
+func TestAnAgentTypedInAShellEndsWithIt(t *testing.T) {
+	environment := newTestEnvironment(t, domain.ProjectConfiguration{})
+	task := readyTask(t, environment)
+	environment.orchestrator.SetDetectedAgent(task.ID, "shell", "claude-code")
+	environment.orchestrator.SetAgentStatus(task.ID, "shell", domain.TaskStatusRunning)
+
+	environment.orchestrator.ObserveExit("shell", task.ID, 0)
+	if _, known := environment.orchestrator.AgentStatuses(task.ID)["shell"]; known || environment.orchestrator.IsDetectedAgent("shell") {
+		t.Fatal("the agent outlives its shell")
+	}
+	if saved, _ := environment.repository.Find(task.ID); saved.Status == domain.TaskStatusRunning {
+		t.Fatal("the task is still said to work")
+	}
+}
+
 func TestStoppedAndCutShortSessionsEndWithoutFailing(t *testing.T) {
 	environment := newTestEnvironment(t, domain.ProjectConfiguration{})
 	task, _ := environment.orchestrator.Create(CreateRequest{ProjectID: "project", Title: "Stop me", ProviderIdentifier: "claude-code"})
@@ -799,6 +814,26 @@ func TestWorkspacesFollowTheBranchTheirFolderChecksOut(t *testing.T) {
 	main, _ = environment.repository.Find(main.ID)
 	if main.Branch != "feat/plugins" || main.Title != "feat/plugins" {
 		t.Fatalf("main workspace after a switch = %+v", main)
+	}
+}
+
+func TestAFolderThatBecomesARepositoryIsAnnounced(t *testing.T) {
+	environment := newTestEnvironment(t, domain.ProjectConfiguration{})
+	project, _ := environment.orchestrator.dependencies.Projects.Find("project")
+	project.GitRepository, project.BaseBranch = false, ""
+	environment.orchestrator.dependencies.Projects = fakeProjects{project: project}
+	if err := environment.orchestrator.EnsureMainWorkspace("project"); err != nil {
+		t.Fatal(err)
+	}
+	environment.orchestrator.RefreshBranches()
+	if environment.publisher.has(domain.EventProjectChanged) {
+		t.Fatal("a plain folder was announced as changed")
+	}
+
+	environment.branches.set(project.Path, "main")
+	environment.orchestrator.RefreshBranches()
+	if !environment.publisher.has(domain.EventProjectChanged) {
+		t.Fatal("the new repository was not announced")
 	}
 }
 
