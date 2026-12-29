@@ -3,10 +3,16 @@ package workflows
 import (
 	"context"
 	"log/slog"
+	"maps"
 	"slices"
+	"time"
 
 	"github.com/overdrive-app/overdrive/src/domain"
 )
+
+// closingLimit is how long the application waits, when it closes, for the
+// checks it stops: a process that does not die must not keep it open.
+const closingLimit = 2 * time.Second
 
 // Checks runs the checks of a project on the worktree of a task.
 type Checks interface {
@@ -42,15 +48,34 @@ func UseChecks(service *Service, checks Checks) error {
 	return service.repository.interruptChecks()
 }
 
-// StopChecks stops the checks that run when the application closes. Their
+// StopChecks stops the checks that run when the application closes, and waits
+// a moment for their end, so that none goes on in a worktree without it. Their
 // history tells so at the next start.
 func StopChecks(service *Service) {
 	service.moving.Lock()
-	defer service.moving.Unlock()
 	for taskID, running := range service.checking {
 		delete(service.checking, taskID)
 		running.cancel()
 	}
+	// Those cancelled just before may still be stopping too.
+	lastRuns := maps.Clone(service.lastRuns)
+	service.moving.Unlock()
+	if !haveEnded(lastRuns, closingLimit) {
+		slog.Warn("closing while checks still stop", "limit", closingLimit)
+	}
+}
+
+// haveEnded waits for runs, and reports whether they all ended within a limit.
+func haveEnded(runs map[string]chan struct{}, limit time.Duration) bool {
+	expired := time.After(limit)
+	for _, ended := range runs {
+		select {
+		case <-ended:
+		case <-expired:
+			return false
+		}
+	}
+	return true
 }
 
 // Checking returns the tasks whose checks run.
@@ -209,15 +234,24 @@ func (service *Service) endChecks(taskID string, recorded int64, outcome CheckOu
 	}
 	delete(service.checking, taskID)
 	service.announceChecks(taskID, false)
-	if outcome.Passed && !outcome.Changed {
-		running.step.checks = CheckPassed
-		if _, err := service.arrive(current, running.target, running.step); err != nil {
-			slog.Error("moving a task whose checks passed", "task", taskID, "error", err)
-			service.announce(current, err.Error())
-		}
+	if !outcome.Passed || outcome.Changed {
+		service.returnChecks(current, running.step, outcome)
 		return
 	}
-	service.returnChecks(current, running.step, outcome)
+	running.step.checks = CheckPassed
+	// The user may have changed the workflow while the checks ran.
+	target, exists := current.workflow.stage(running.target.ID)
+	if !exists {
+		running.step.by = MoverChecks
+		service.stay(current, running.step, "The checks of the project passed, but the stage “"+running.target.Name+
+			"” is no longer in the workflow, so the task stays in the stage “"+current.stage.Name+"”. "+
+			"Finish this stage again, with one of the stages that follow it now.")
+		return
+	}
+	if _, err := service.arrive(current, target, running.step); err != nil {
+		slog.Error("moving a task whose checks passed", "task", taskID, "error", err)
+		service.announce(current, err.Error())
+	}
 }
 
 // returnChecks gives what failed to the agent of the stage, which the task
@@ -232,9 +266,15 @@ func (service *Service) returnChecks(current place, failed step, outcome CheckOu
 			"Finish the stage “" + current.stage.Name + "” again once nothing changes any more. " +
 			"When the checks write files themselves, have git ignore them, or commit what they generate."
 	}
-	stayed, err := service.moveTo(current, current.stage, failed)
+	service.stay(current, failed, message)
+}
+
+// stay keeps a task in its stage once its checks ended, and tells its agent
+// why.
+func (service *Service) stay(current place, added step, message string) {
+	stayed, err := service.moveTo(current, current.stage, added)
 	if err != nil {
-		slog.Error("recording failed checks", "task", current.taskID, "error", err)
+		slog.Error("recording what the checks gave", "task", current.taskID, "error", err)
 		return
 	}
 	if stayed.forUser() {

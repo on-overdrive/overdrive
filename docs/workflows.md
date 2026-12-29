@@ -118,7 +118,8 @@ turn them on; the templates come with them.
   it succeeds, else the agent gets the end of the output and the task stays.
   Checks stop after 15 minutes. When the files change while they run, their
   result does not count: have git ignore what they write. Without a command,
-  tasks move on and their history says *Not checked*.
+  tasks move on and their history says *Not checked*. When you delete the next
+  stage while they run, the task stays and its agent chooses another one.
 
   A stage that returns work, such as a review that finds failing tests, has to
   let it go without the checks: mark the stage it returns to with *Sends the

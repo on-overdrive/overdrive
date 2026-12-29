@@ -185,6 +185,92 @@ func TestChecksInterruptedByTheEndOfTheApplicationSaySo(t *testing.T) {
 	}
 }
 
+func TestClosingTheApplicationWaitsForTheChecksToStop(t *testing.T) {
+	service, _, _ := guarded(t)
+	checks := &slowChecks{}
+	must(t, UseChecks(service, checks))
+	for name, stopFirst := range map[string]func(){
+		"running":           func() {},
+		"already cancelled": func() { service.CancelChecks("task") },
+	} {
+		runs := checks.runs.Load()
+		finish(t, service, "Build", "Check")
+		checks.waitForRuns(t, runs+1)
+		stopFirst()
+		StopChecks(service)
+		if checks.running.Load() != 0 {
+			t.Fatalf("%s: the checks outlive the application", name)
+		}
+	}
+}
+
+func TestChecksThatDoNotStopDoNotKeepTheApplicationOpen(t *testing.T) {
+	ended := make(chan struct{})
+	runs := map[string]chan struct{}{"task": ended}
+	if haveEnded(runs, time.Millisecond) {
+		t.Fatal("checks that still run count as ended")
+	}
+	close(ended)
+	if !haveEnded(runs, 5*time.Second) {
+		t.Fatal("checks that ended count as running")
+	}
+}
+
+func TestATaskArrivesInTheStageAsItIsOnceItsChecksPass(t *testing.T) {
+	service, agents, checks := guarded(t)
+	finish(t, service, "Build", "Check")
+	changed(t, service, func(stages map[string]*Stage) {
+		stages["check"].Name, stages["check"].Instruction = "Verify", "Run the new tests."
+	})
+	give(t, service, checks, CheckOutcome{Passed: true})
+	if stageOf(t, service) != "Verify" || len(agents.told) != 1 || !strings.Contains(agents.told[0].Message, "Run the new tests.") {
+		t.Fatalf("stage %q, told %+v", stageOf(t, service), agents.told)
+	}
+	if lines := linesOf(t, service); lines[len(lines)-1] != "Build>Verify agent passed" {
+		t.Fatalf("history = %q", lines)
+	}
+}
+
+func TestATaskGoesToTheUserWhoTookTheNextStageDuringTheChecks(t *testing.T) {
+	service, agents, checks := guarded(t)
+	finish(t, service, "Build", "Check")
+	changed(t, service, func(stages map[string]*Stage) { stages["check"].Owner = OwnerHuman })
+	give(t, service, checks, CheckOutcome{Passed: true})
+	if standing, _ := Standing(service, "task"); standing.Stage.Name != "Check" || !standing.Stage.ForUser || len(agents.told) != 0 {
+		t.Fatalf("standing = %+v, told %+v", standing, agents.told)
+	}
+}
+
+func TestATaskStaysWhenItsNextStageIsDeletedDuringTheChecks(t *testing.T) {
+	service, agents, checks := guarded(t)
+	finish(t, service, "Build", "Check")
+	workflows, _ := service.List()
+	workflow := workflows[0]
+	workflow.Stages = slices.DeleteFunc(workflow.Stages, func(stage Stage) bool { return stage.ID == "check" })
+	workflow.Links = slices.DeleteFunc(workflow.Links, func(link Link) bool {
+		return link.FromStageID == "check" || link.ToStageID == "check"
+	})
+	_, err := service.Save(workflow)
+	must(t, err)
+	give(t, service, checks, CheckOutcome{Passed: true})
+	placements, err := service.Placements()
+	must(t, err)
+	if len(placements) != 1 || placements[0].StageID != "build" {
+		t.Fatalf("placements = %+v, want the task in a stage that exists", placements)
+	}
+	if len(agents.told) != 1 || !strings.Contains(agents.told[0].Message, "“Check” is no longer in the workflow") {
+		t.Fatalf("told %+v", agents.told)
+	}
+	if lines := linesOf(t, service); lines[len(lines)-1] != "Build>Build checks passed" {
+		t.Fatalf("history = %q", lines)
+	}
+	finish(t, service, "Build", "Review")
+	give(t, service, checks, CheckOutcome{Passed: true})
+	if stageOf(t, service) != "Review" {
+		t.Fatal("the task could not go on to another stage")
+	}
+}
+
 func TestOnlyALinkMarkedAsAReturnNeedsNoChecks(t *testing.T) {
 	stages := []Stage{
 		{ID: "build", Owner: OwnerAgent, Entry: EntryCreated}, {ID: "review", Owner: OwnerAgent, Checks: true},
@@ -347,23 +433,24 @@ func (checks *slowChecks) Run(ctx context.Context, _ string) (CheckOutcome, erro
 	return CheckOutcome{}, ctx.Err()
 }
 
+func (checks *slowChecks) waitForRuns(t *testing.T, runs int32) {
+	t.Helper()
+	for deadline := time.Now().Add(5 * time.Second); checks.runs.Load() < runs; time.Sleep(time.Millisecond) {
+		if time.Now().After(deadline) {
+			t.Fatalf("%d runs, want %d", checks.runs.Load(), runs)
+		}
+	}
+}
+
 func TestTheChecksOfATaskNeverOverlap(t *testing.T) {
 	service, _, _ := guarded(t)
 	checks := &slowChecks{}
 	must(t, UseChecks(service, checks))
-	started := func(runs int32) {
-		t.Helper()
-		for deadline := time.Now().Add(5 * time.Second); checks.runs.Load() < runs; time.Sleep(time.Millisecond) {
-			if time.Now().After(deadline) {
-				t.Fatalf("%d runs, want %d", checks.runs.Load(), runs)
-			}
-		}
-	}
 	finish(t, service, "Build", "Check")
-	started(1)
+	checks.waitForRuns(t, 1)
 	service.CancelChecks("task")
 	finish(t, service, "Build", "Check")
-	started(2)
+	checks.waitForRuns(t, 2)
 	// Cancelled first, they are waited for all the same.
 	service.CancelChecks("task")
 	StopChecksOf(service, "task")()
@@ -371,12 +458,12 @@ func TestTheChecksOfATaskNeverOverlap(t *testing.T) {
 		t.Fatalf("%d run, %d overlapped, checking %q", checks.running.Load(), checks.overlaps.Load(), service.Checking())
 	}
 	finish(t, service, "Build", "Check")
-	started(3)
+	checks.waitForRuns(t, 3)
 	resume := StopChecksOf(service, "task")
 	if len(service.Checking()) != 0 {
 		t.Fatal("the checks still run")
 	}
 	resume()
-	started(4)
+	checks.waitForRuns(t, 4)
 	StopChecksOf(service, "task")
 }
