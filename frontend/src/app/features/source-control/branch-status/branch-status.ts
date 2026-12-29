@@ -1,14 +1,10 @@
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
-import {
-  Service as SourceControlService,
-  type Branch,
-  type Status,
-} from '@backend/features/sourcecontrol';
-import { ContextMenuStore, type MenuItem } from '@core/dialogs/context-menu-store';
-import { ToastStore } from '@core/notifications/toast-store';
+import { Service as SourceControlService, type Status } from '@backend/features/sourcecontrol';
 import { inDesktopHost } from '@core/runtime/desktop-host';
+import { BranchMenu } from '@core/workspace/branch-menu';
 import { FetchStore } from '@core/workspace/fetch-store';
 import { WorktreeChangesStore } from '@core/workspace/worktree-changes-store';
+import { BranchButton } from '@shared/branch-button/branch-button';
 import { Icon } from '@shared/icon/icon';
 import { IconButton } from '@shared/icon-button/icon-button';
 import { SourceControlActions } from '../source-control-actions';
@@ -18,7 +14,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
 /** The branch, switched from its menu, its upstream, and the fetch, pull and push buttons. */
 @Component({
   selector: 'app-branch-status',
-  imports: [Icon, IconButton, TranslatePipe],
+  imports: [BranchButton, Icon, IconButton, TranslatePipe],
   templateUrl: './branch-status.html',
   styleUrl: './branch-status.css',
 })
@@ -27,8 +23,7 @@ export class BranchStatus {
   private readonly actions = inject(SourceControlActions);
   private readonly changes = inject(WorktreeChangesStore);
   private readonly i18n = inject(I18nStore);
-  private readonly contextMenu = inject(ContextMenuStore);
-  private readonly toasts = inject(ToastStore);
+  private readonly branchMenu = inject(BranchMenu);
   protected readonly fetches = inject(FetchStore);
   protected readonly status = signal<Status>({
     branch: '',
@@ -120,29 +115,14 @@ export class BranchStatus {
   }
 
   /** Lists the local branches, then the remote ones, under the branch name. */
-  protected async chooseBranch(event: MouseEvent): Promise<void> {
-    event.stopPropagation();
-    const button = event.currentTarget as HTMLElement;
-    const worktreePath = this.worktreePath();
-    let branches: Branch[];
-    try {
-      branches = (await SourceControlService.Branches(worktreePath)) ?? [];
-    } catch (error) {
-      this.toasts.showFailure(error);
-      return;
-    }
-    const item = (branch: Branch): MenuItem => ({
+  protected chooseBranch(button: HTMLElement): Promise<void> {
+    return this.branchMenu.open(button, this.worktreePath(), (branch) => ({
       label: branch.name,
       icon: branch.current ? 'check' : 'branch',
       hint: branch.checkedOutElsewhere ? this.i18n.t('in another worktree') : branch.remote,
       disabled: branch.current || branch.checkedOutElsewhere,
       run: () => void this.during(() => this.actions.switchBranch(branch.name)),
-    });
-    const local = branches.filter((branch) => !branch.remote).map(item);
-    const remote = branches.filter((branch) => branch.remote).map(item);
-    this.contextMenu.openUnder(button, remote.length > 0 ? [...local, {}, ...remote] : local, {
-      searchPlaceholder: 'Search a branch',
-    });
+    }));
   }
 
   private async during(operation: () => Promise<unknown>): Promise<void> {
