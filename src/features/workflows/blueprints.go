@@ -28,6 +28,7 @@ type blueprint struct {
 	Icon   string  `json:"icon"`
 	Stages []Stage `json:"stages"`
 	Links  []Link  `json:"links"`
+	Input  *Input  `json:"input,omitempty"`
 }
 
 // encodeBlueprint writes a workflow for people to read and compare too.
@@ -37,7 +38,7 @@ func encodeBlueprint(workflow Workflow) ([]byte, error) {
 	encoder.SetEscapeHTML(false)
 	encoder.SetIndent("", "  ")
 	err := encoder.Encode(blueprint{
-		Format: blueprintFormat, Name: workflow.Name, Icon: workflow.Icon, Stages: workflow.Stages, Links: workflow.Links,
+		Format: blueprintFormat, Name: workflow.Name, Icon: workflow.Icon, Stages: workflow.Stages, Links: workflow.Links, Input: workflow.Input,
 	})
 	if err != nil {
 		return nil, fmt.Errorf("writing the blueprint: %w", err)
@@ -65,7 +66,7 @@ func decodeBlueprint(content []byte) (Workflow, error) {
 	if read.Format > blueprintFormat {
 		return Workflow{}, invalid("this workflow comes from a newer version of Overdrive: update to import it")
 	}
-	workflow := Workflow{Name: strings.TrimSpace(read.Name), Icon: read.Icon, Stages: read.Stages, Links: read.Links}
+	workflow := Workflow{Name: strings.TrimSpace(read.Name), Icon: read.Icon, Stages: read.Stages, Links: read.Links, Input: read.Input}
 	if workflow.Links == nil {
 		workflow.Links = []Link{}
 	}

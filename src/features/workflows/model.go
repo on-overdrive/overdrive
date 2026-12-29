@@ -62,11 +62,13 @@ type Link struct {
 
 // Workflow is a graph of stages.
 type Workflow struct {
-	ID        string    `json:"id"`
-	Name      string    `json:"name"`
-	Icon      string    `json:"icon"`
-	Stages    []Stage   `json:"stages"`
-	Links     []Link    `json:"links"`
+	ID     string  `json:"id"`
+	Name   string  `json:"name"`
+	Icon   string  `json:"icon"`
+	Stages []Stage `json:"stages"`
+	Links  []Link  `json:"links"`
+	// Input is nil until the user changes it: the tasks are then made by hand.
+	Input     *Input    `json:"input,omitempty"`
 	CreatedAt time.Time `json:"createdAt"`
 }
 
@@ -85,6 +87,9 @@ func (workflow Workflow) validate() error {
 	}
 	if len(workflow.Stages) == 0 {
 		return invalid("a workflow needs at least one stage")
+	}
+	if workflow.Input != nil && !workflow.Input.Source.valid() {
+		return invalid("unknown source of the tasks")
 	}
 	seen := map[string]bool{}
 	for _, stage := range workflow.Stages {

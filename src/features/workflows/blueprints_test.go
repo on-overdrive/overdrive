@@ -23,6 +23,7 @@ func TestAnExportedWorkflowReadsBackWithoutItsIdentifier(t *testing.T) {
 	workflow.Links[0].Condition = "tests > 0 & green"
 	workflow.Stages[0].Instruction = "Send it to @Review"
 	workflow.Stages[0].Agent = AgentChoice{ProviderIdentifier: "claude-code", Model: "opus", Effort: "high", Mode: "plan"}
+	workflow.Input = &Input{Source: InputLinear, X: 30, Y: -140}
 	saved, err := service.Save(workflow)
 	if err != nil {
 		t.Fatal(err)
@@ -40,7 +41,7 @@ func TestAnExportedWorkflowReadsBackWithoutItsIdentifier(t *testing.T) {
 		t.Fatal(err)
 	}
 	if read.ID != "" || read.Name != "Simple" || read.Icon != "bug" ||
-		!reflect.DeepEqual(read.Stages, saved.Stages) || !reflect.DeepEqual(read.Links, saved.Links) {
+		!reflect.DeepEqual(read.Stages, saved.Stages) || !reflect.DeepEqual(read.Links, saved.Links) || !reflect.DeepEqual(read.Input, workflow.Input) {
 		t.Fatalf("read = %+v, want %+v", read, saved)
 	}
 }

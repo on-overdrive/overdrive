@@ -62,6 +62,42 @@ export enum Entry {
 };
 
 /**
+ * Input is the block of the graph the tasks of a workflow come from.
+ */
+export interface Input {
+    "source": InputSource;
+    "x": number;
+    "y": number;
+}
+
+/**
+ * InputSource tells what the tasks of a workflow are made from.
+ */
+export enum InputSource {
+    /**
+     * The Go zero value for the underlying type of the enum.
+     */
+    $zero = "",
+
+    /**
+     * Input sources.
+     *
+     * InputManual is what the user writes.
+     */
+    InputManual = "manual",
+
+    /**
+     * InputJira is an issue of Jira.
+     */
+    InputJira = "jira",
+
+    /**
+     * InputLinear is an issue of Linear.
+     */
+    InputLinear = "linear",
+};
+
+/**
  * Instruction is a message of the user for the agent of a task.
  */
 export interface Instruction {
@@ -164,5 +200,10 @@ export interface Workflow {
     "icon": string;
     "stages": Stage[] | null;
     "links": Link[] | null;
+
+    /**
+     * Input is nil until the user changes it: the tasks are then made by hand.
+     */
+    "input"?: Input | null;
     "createdAt": string;
 }

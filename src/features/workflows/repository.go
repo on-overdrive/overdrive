@@ -10,7 +10,7 @@ import (
 	"github.com/overdrive-app/overdrive/src/shared/failures"
 )
 
-const workflowColumns = `id, name, icon, stages, links, created_at`
+const workflowColumns = `id, name, icon, stages, links, input, created_at`
 
 // Repository stores the workflows and the place of the tasks in them.
 type Repository struct {
@@ -63,11 +63,15 @@ func (repository *Repository) Save(workflow Workflow) error {
 	if err != nil {
 		return fmt.Errorf("writing the links: %w", err)
 	}
+	input, err := encodeInput(workflow.Input)
+	if err != nil {
+		return err
+	}
 	_, err = repository.database.Exec(`INSERT INTO workflows (`+workflowColumns+`)
-		VALUES (?, ?, ?, ?, ?, ?)
+		VALUES (?, ?, ?, ?, ?, ?, ?)
 		ON CONFLICT (id) DO UPDATE SET name = excluded.name, icon = excluded.icon,
-			stages = excluded.stages, links = excluded.links`,
-		workflow.ID, workflow.Name, workflow.Icon, string(stages), string(links), database.FormatTime(workflow.CreatedAt))
+			stages = excluded.stages, links = excluded.links, input = excluded.input`,
+		workflow.ID, workflow.Name, workflow.Icon, string(stages), string(links), input, database.FormatTime(workflow.CreatedAt))
 	if err != nil {
 		return fmt.Errorf("saving the workflow: %w", err)
 	}
@@ -188,8 +192,8 @@ type row interface {
 
 func scan(source row) (Workflow, error) {
 	var workflow Workflow
-	var stages, links, createdAt string
-	if err := source.Scan(&workflow.ID, &workflow.Name, &workflow.Icon, &stages, &links, &createdAt); err != nil {
+	var stages, links, input, createdAt string
+	if err := source.Scan(&workflow.ID, &workflow.Name, &workflow.Icon, &stages, &links, &input, &createdAt); err != nil {
 		return Workflow{}, err
 	}
 	if err := json.Unmarshal([]byte(stages), &workflow.Stages); err != nil {
@@ -197,6 +201,10 @@ func scan(source row) (Workflow, error) {
 	}
 	if err := json.Unmarshal([]byte(links), &workflow.Links); err != nil {
 		return Workflow{}, fmt.Errorf("reading the links: %w", err)
+	}
+	var err error
+	if workflow.Input, err = decodeInput(input); err != nil {
+		return Workflow{}, err
 	}
 	workflow.CreatedAt = database.ParseTime(createdAt)
 	return workflow, nil

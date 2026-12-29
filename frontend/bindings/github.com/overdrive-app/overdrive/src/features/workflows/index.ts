@@ -10,12 +10,14 @@ export {
 
 export {
     Entry,
+    InputSource,
     Owner
 } from "./models.js";
 
 export type {
     AgentChoice,
     BlueprintRepository,
+    Input,
     Instruction,
     Link,
     Placement,

@@ -1,7 +1,7 @@
 # Sharing the workflows of the factory
 
 A workflow, with its stages, the instructions and agents of these stages and
-the links between them, can leave the computer it was made on.
+the links between them and where its tasks come from, can leave the computer it was made on.
 
 ## As a file
 
@@ -50,10 +50,12 @@ the settings of their stages, which open once the workflow is added.
       "y": 40
     }
   ],
-  "links": []
+  "links": [],
+  "input": { "source": "manual", "x": 30, "y": -140 }
 }
 ```
 
 `overdriveWorkflow` is the version of the format. `owner` is `agent` or
 `human`, and `entry` is `manual`, `created`, `pullRequestOpened` or
-`pullRequestMerged`.
+`pullRequestMerged`. `input`, which may be left out, tells where the tasks come
+from: `manual`, `jira` or `linear`, the last two with the connection of each user.
