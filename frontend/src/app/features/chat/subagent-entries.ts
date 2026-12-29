@@ -1,6 +1,6 @@
 import type { Message, SubagentRun, ToolCall } from '@backend/features/conversations';
 import { friendlyModelName } from '@shared/model-names';
-import { EFFORT_LABELS } from './effort-labels';
+import { EFFORT_LABELS } from '@shared/effort-labels';
 
 /** A subagent the agent started, with the call that started it. */
 export interface SubagentEntry {

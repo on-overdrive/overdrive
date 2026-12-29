@@ -7,7 +7,7 @@ import { AgentIcon } from '@shared/agent-icon/agent-icon';
 import { Icon } from '@shared/icon/icon';
 import { friendlyModelName } from '@shared/model-names';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
-import { EFFORT_LABELS } from '../effort-labels';
+import { EFFORT_LABELS } from '@shared/effort-labels';
 
 /** The agent whose model the chat switches, by typing its /model command. */
 const SWITCHABLE_PROVIDER = 'claude-code';
