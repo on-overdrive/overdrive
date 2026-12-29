@@ -2318,7 +2318,13 @@ export const FRENCH: Record<string, string> = {
   'When the pull request is merged': 'À la fusion de la pull request',
   Icon: 'Icône',
   'Next stages': 'Étapes suivantes',
-  'Condition, if any': 'Condition éventuelle',
+  'Go there when': 'Y aller quand',
+  'e.g. the tests pass': 'ex. : les tests passent',
+  'e.g. changes are needed': 'ex. : il faut des corrections',
+  'In your own words, or empty: the agent reads them to choose the next stage':
+    'Avec vos mots, ou vide : l’agent les lit pour choisir l’étape suivante',
+  'In your own words, or empty. Approving a task takes it to a stage without a condition first':
+    'Avec vos mots, ou vide. Approuver une tâche l’envoie d’abord vers une étape sans condition',
   'Add another stage to link this one to it': 'Ajoutez une autre étape pour y relier celle-ci',
   'Delete the stage': "Supprimer l'étape",
   'Do what was asked, or the changes the review asks for. Run the tests, then push and open the pull request if there is none.':
@@ -2371,7 +2377,6 @@ export const FRENCH: Record<string, string> = {
   'Change the condition': 'Modifier la condition',
   'Add a condition': 'Ajouter une condition',
   'When to follow this link?': 'Quand suivre ce lien ?',
-  Condition: 'Condition',
   'As the task': 'Comme la tâche',
   'The agent of the task': 'L’agent de la tâche',
   'Default mode': 'Mode par défaut',

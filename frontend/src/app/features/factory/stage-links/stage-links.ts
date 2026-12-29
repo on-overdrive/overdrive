@@ -1,5 +1,5 @@
 import { Component, computed, inject, input } from '@angular/core';
-import type { Stage } from '@backend/features/workflows';
+import { Owner, type Stage } from '@backend/features/workflows';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { Icon } from '@shared/icon/icon';
 import { FactoryStore } from '../factory-store';
@@ -30,6 +30,20 @@ export class StageLinks {
         ),
       }));
   });
+
+  /** With a single stage to go to, there is nothing to choose: a condition changes nothing. */
+  protected readonly several = computed(
+    () => this.choices().filter((choice) => choice.link).length > 1,
+  );
+  private readonly forUser = computed(() => this.stage().owner === Owner.OwnerHuman);
+  protected readonly example = computed(() =>
+    this.forUser() ? 'e.g. changes are needed' : 'e.g. the tests pass',
+  );
+  protected readonly hint = computed(() =>
+    this.forUser()
+      ? 'In your own words, or empty. Approving a task takes it to a stage without a condition first'
+      : 'In your own words, or empty: the agent reads them to choose the next stage',
+  );
 
   protected toggle(toStageId: string, linked: boolean): void {
     const link = { fromStageId: this.stage().id, toStageId, condition: '' };

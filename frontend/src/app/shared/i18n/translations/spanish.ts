@@ -2188,7 +2188,13 @@ export const SPANISH: Record<string, string> = {
   'When the pull request is merged': 'Al fusionarse el pull request',
   Icon: 'Icono',
   'Next stages': 'Etapas siguientes',
-  'Condition, if any': 'Condición, si la hay',
+  'Go there when': 'Ir cuando',
+  'e.g. the tests pass': 'p. ej.: las pruebas pasan',
+  'e.g. changes are needed': 'p. ej.: hacen falta cambios',
+  'In your own words, or empty: the agent reads them to choose the next stage':
+    'Con sus palabras, o vacío: el agente las lee para elegir la etapa siguiente',
+  'In your own words, or empty. Approving a task takes it to a stage without a condition first':
+    'Con sus palabras, o vacío. Aprobar una tarea la lleva primero a una etapa sin condición',
   'Add another stage to link this one to it': 'Añade otra etapa para enlazar esta con ella',
   'Delete the stage': 'Eliminar la etapa',
   'Do what was asked, or the changes the review asks for. Run the tests, then push and open the pull request if there is none.':
@@ -2241,7 +2247,6 @@ export const SPANISH: Record<string, string> = {
   'Change the condition': 'Cambiar la condición',
   'Add a condition': 'Añadir una condición',
   'When to follow this link?': '¿Cuándo seguir este enlace?',
-  Condition: 'Condición',
   'As the task': 'Como la tarea',
   'The agent of the task': 'El agente de la tarea',
   'Default mode': 'Modo predeterminado',

@@ -13,7 +13,13 @@ label app-icon {
   color: var(--color-text-muted);
 }
 /* The condition belongs to the stage over it. */
-.text-input {
-  width: auto;
+.condition {
   margin-inline-start: var(--space-7);
+}
+.condition .field-label {
+  flex: none;
+}
+.condition .text-input {
+  flex: 1;
+  min-width: 0;
 }

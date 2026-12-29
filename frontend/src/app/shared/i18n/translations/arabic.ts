@@ -2150,7 +2150,13 @@ export const ARABIC: Record<string, string> = {
   'When the pull request is merged': 'عند دمج طلب السحب',
   Icon: 'الأيقونة',
   'Next stages': 'المراحل التالية',
-  'Condition, if any': 'الشرط إن وجد',
+  'Go there when': 'الانتقال عندما',
+  'e.g. the tests pass': 'مثال: تنجح الاختبارات',
+  'e.g. changes are needed': 'مثال: يلزم إجراء تعديلات',
+  'In your own words, or empty: the agent reads them to choose the next stage':
+    'بكلماتك أو اتركه فارغًا: يقرأها الوكيل لاختيار المرحلة التالية',
+  'In your own words, or empty. Approving a task takes it to a stage without a condition first':
+    'بكلماتك أو اتركه فارغًا. الموافقة على مهمة تنقلها أولًا إلى مرحلة بلا شرط',
   'Add another stage to link this one to it': 'أضف مرحلة أخرى لربط هذه بها',
   'Delete the stage': 'حذف المرحلة',
   'Do what was asked, or the changes the review asks for. Run the tests, then push and open the pull request if there is none.':
@@ -2202,7 +2208,6 @@ export const ARABIC: Record<string, string> = {
   'Change the condition': 'تغيير الشرط',
   'Add a condition': 'إضافة شرط',
   'When to follow this link?': 'متى يُتبع هذا الرابط؟',
-  Condition: 'الشرط',
   'As the task': 'كما في المهمة',
   'The agent of the task': 'وكيل المهمة',
   'Default mode': 'الوضع الافتراضي',

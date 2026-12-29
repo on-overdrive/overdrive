@@ -70,6 +70,15 @@ describe('StageEditor', () => {
     expect(targets()).toEqual(['done', 'build']);
   });
 
+  it('asks when to go to each stage only when there are several', () => {
+    const fields = () => host.querySelectorAll<HTMLInputElement>('.condition input');
+    expect([...fields()].map((field) => field.value)).toEqual(['changes', '']);
+    expect(host.textContent).toContain('Approving a task');
+    host.querySelector<HTMLInputElement>('input[type="checkbox"]')!.click();
+    fixture.detectChanges();
+    expect(fields()).toHaveLength(0);
+  });
+
   it('saves the changes one after the other, the last one last', async () => {
     rename('First');
     rename('Second');

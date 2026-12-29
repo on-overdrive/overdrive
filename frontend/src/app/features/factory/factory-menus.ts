@@ -6,6 +6,7 @@ import { ReviewsStore } from '@core/integrations/reviews-store';
 import { openExternalUrl } from '@core/runtime/external-link';
 import { PanelsStore } from '@core/workspace/panels-store';
 import { SelectionStore } from '@core/workspace/selection-store';
+import { I18nStore } from '@shared/i18n/i18n-store';
 import { FactoryStore } from './factory-store';
 import type { FactoryTask } from './factory-task';
 import { NewTasks } from './new-tasks';
@@ -21,6 +22,7 @@ export class FactoryMenus {
   private readonly prompts = inject(PromptStore);
   private readonly reviews = inject(ReviewsStore);
   private readonly selection = inject(SelectionStore);
+  private readonly i18n = inject(I18nStore);
 
   forTask(entry: FactoryTask): MenuItem[] {
     const { task } = entry;
@@ -153,7 +155,8 @@ export class FactoryMenus {
   private async askCondition(link: Link): Promise<void> {
     const condition = await this.prompts.ask({
       title: 'When to follow this link?',
-      label: 'Condition',
+      label: 'Go there when',
+      placeholder: this.i18n.t('e.g. the tests pass'),
       initialValue: link.condition,
       confirmLabel: 'Save',
     });

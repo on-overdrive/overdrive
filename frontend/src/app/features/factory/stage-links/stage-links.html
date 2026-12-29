@@ -10,16 +10,21 @@
     <app-icon [name]="iconOf(choice.stage.icon)" [size]="14" />
     {{ choice.stage.name }}
   </label>
-  @if (choice.link; as link) {
-    <input
-      #condition
-      class="text-input"
-      [value]="link.condition"
-      [placeholder]="'Condition, if any' | t"
-      [attr.aria-label]="'Condition, if any' | t"
-      (change)="setCondition(choice.stage.id, condition.value)"
-    />
+  @if (choice.link && (several() || choice.link.condition)) {
+    <label class="condition">
+      <span class="field-label">{{ 'Go there when' | t }}</span>
+      <input
+        #condition
+        class="text-input"
+        [value]="choice.link.condition"
+        [placeholder]="example() | t"
+        (change)="setCondition(choice.stage.id, condition.value)"
+      />
+    </label>
   }
 } @empty {
   <span class="field-hint">{{ 'Add another stage to link this one to it' | t }}</span>
+}
+@if (several()) {
+  <span class="field-hint">{{ hint() | t }}</span>
 }

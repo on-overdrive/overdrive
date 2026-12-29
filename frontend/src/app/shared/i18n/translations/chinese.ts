@@ -2111,7 +2111,13 @@ export const CHINESE: Record<string, string> = {
   'When the pull request is merged': 'pull request 合并时',
   Icon: '图标',
   'Next stages': '后续阶段',
-  'Condition, if any': '条件（可选）',
+  'Go there when': '前往条件',
+  'e.g. the tests pass': '例如：测试通过',
+  'e.g. changes are needed': '例如：需要修改',
+  'In your own words, or empty: the agent reads them to choose the next stage':
+    '用您自己的话填写，也可留空：智能体据此选择下一阶段',
+  'In your own words, or empty. Approving a task takes it to a stage without a condition first':
+    '用您自己的话填写，也可留空。批准任务时优先进入没有条件的阶段',
   'Add another stage to link this one to it': '添加另一个阶段以便连接',
   'Delete the stage': '删除阶段',
   'Do what was asked, or the changes the review asks for. Run the tests, then push and open the pull request if there is none.':
@@ -2163,7 +2169,6 @@ export const CHINESE: Record<string, string> = {
   'Change the condition': '修改条件',
   'Add a condition': '添加条件',
   'When to follow this link?': '何时沿此连接前进？',
-  Condition: '条件',
   'As the task': '与任务相同',
   'The agent of the task': '任务的代理',
   'Default mode': '默认模式',
