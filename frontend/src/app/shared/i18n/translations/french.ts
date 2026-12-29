@@ -2236,6 +2236,18 @@ export const FRENCH: Record<string, string> = {
   'Waiting for you: {count}': 'Vous attendent : {count}',
   'Choose a workflow to start from': 'Choisissez un workflow de départ',
   'New workflow': 'Nouveau workflow',
+  Favorites: 'Favoris',
+  Recent: 'Récents',
+  Templates: 'Modèles',
+  'In the factory': 'Dans la factory',
+  'Changed {when}': 'Modifié {when}',
+  'Add to the favorites': 'Ajouter aux favoris',
+  'Remove from the favorites': 'Retirer des favoris',
+  'This cannot be undone.': 'C’est irréversible.',
+  'Close the workflow': 'Fermer le workflow',
+  'Close the workflow {name}?': 'Fermer le workflow {name} ?',
+  'Its tasks, their worktrees and their agents stay, in the first workflow left. If you changed it or made it a favorite, open it again from “New workflow”.':
+    'Ses tâches, leurs worktrees et leurs agents restent, dans le premier workflow restant. Si vous l’avez modifié ou mis en favori, rouvrez-le depuis « Nouveau workflow ».',
   Input: 'Entrée',
   Manual: 'Manuelle',
   'Change where the tasks come from. Drag the block, or use the arrow keys, to move it':
@@ -2295,8 +2307,6 @@ export const FRENCH: Record<string, string> = {
   'Move to': 'Envoyer vers',
   'Move to the workflow': 'Passer dans le workflow',
   'Delete the workflow {name}?': 'Supprimer le workflow {name} ?',
-  'Its tasks, their worktrees and their agents stay. They go back to the first workflow left.':
-    'Ses tâches, leurs worktrees et leurs agents restent. Elles reviennent dans le premier workflow restant.',
   'Zoom in': 'Zoom avant',
   'Zoom out': 'Zoom arrière',
   Recenter: 'Recentrer',

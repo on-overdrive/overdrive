@@ -39,6 +39,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The graph of a workflow starts with an input block: tasks written by hand, or
   made from the issues of Jira or Linear when they are connected. It opens the
   new task on the issues of that tracker, to pick one.
+- Find your workflows again in the New workflow screen: your favorites, and those
+  you changed lately. Closing a workflow keeps it there, to open it again as you
+  left it. Mark one as a favorite with its star, or from the menu of its tab.
 - Share the workflows of the factory. Right click the tab of one to export it to a
   file, which a colleague imports from the New workflow screen.
   Connect a git repository there to find the workflows of your team beside the

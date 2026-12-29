@@ -6,12 +6,13 @@ import { BlueprintLibrary } from '../blueprint-library/blueprint-library';
 import { BlueprintsStore } from '../blueprints-store';
 import { FactoryStore } from '../factory-store';
 import { WorkflowCard } from '../workflow-card/workflow-card';
+import { WorkflowHistory } from '../workflow-history/workflow-history';
 import { workflowFrom, WORKFLOW_TEMPLATES, type WorkflowTemplate } from '../workflow-templates';
 
 /** The workflows to start from, for the first one or another. */
 @Component({
   selector: 'app-workflow-chooser',
-  imports: [TranslatePipe, BlueprintLibrary, WorkflowCard],
+  imports: [TranslatePipe, BlueprintLibrary, WorkflowCard, WorkflowHistory],
   templateUrl: './workflow-chooser.html',
   styleUrl: './workflow-chooser.css',
 })

@@ -10,6 +10,7 @@ import { Icon } from '@shared/icon/icon';
 import { BlueprintsStore } from '../blueprints-store';
 import { FactoryStore } from '../factory-store';
 import { stageIcon } from '../stage-icon';
+import { WorkflowHistoryStore } from '../workflow-history-store';
 
 /** The workflows, to switch between them; a double click renames one, a right click offers more. */
 @Component({
@@ -24,6 +25,7 @@ export class WorkflowTabs {
   private readonly confirmations = inject(ConfirmationStore);
   private readonly i18n = inject(I18nStore);
   private readonly blueprints = inject(BlueprintsStore);
+  private readonly history = inject(WorkflowHistoryStore);
 
   /** The workflow whose name is being written in its tab. */
   protected readonly renamed = signal('');
@@ -35,6 +37,11 @@ export class WorkflowTabs {
     })),
   );
 
+  constructor() {
+    // The menu tells which ones are favorites.
+    void this.history.load();
+  }
+
   protected openMenu(event: MouseEvent, workflow: Workflow): void {
     const items: MenuItem[] = [
       { label: 'Rename', icon: 'edit', run: () => this.renamed.set(workflow.id) },
@@ -43,7 +50,15 @@ export class WorkflowTabs {
         icon: 'share',
         run: () => void this.blueprints.exportWorkflow(workflow),
       },
-      { label: 'Delete', icon: 'trash', tone: 'danger', run: () => void this.remove(workflow) },
+      {
+        label: this.history.isFavorite(workflow.id)
+          ? 'Remove from the favorites'
+          : 'Add to the favorites',
+        icon: 'star',
+        run: () => void this.history.toggleFavorite(workflow.id),
+      },
+      {},
+      { label: 'Close the workflow', icon: 'close', run: () => void this.close(workflow) },
     ];
     this.contextMenu.openAt(event, items);
   }
@@ -60,16 +75,16 @@ export class WorkflowTabs {
     }
   }
 
-  private async remove(workflow: Workflow): Promise<void> {
+  private async close(workflow: Workflow): Promise<void> {
     const confirmed = await this.confirmations.ask({
-      title: this.i18n.t('Delete the workflow {name}?', { name: workflow.name }),
+      title: this.i18n.t('Close the workflow {name}?', { name: workflow.name }),
       message:
-        'Its tasks, their worktrees and their agents stay. They go back to the first workflow left.',
-      confirmLabel: 'Delete',
-      tone: 'danger',
+        'Its tasks, their worktrees and their agents stay, in the first workflow left. If you changed it or made it a favorite, open it again from “New workflow”.',
+      confirmLabel: 'Close the workflow',
+      tone: 'primary',
     });
     if (confirmed) {
-      await this.store.remove(workflow.id);
+      await this.store.close(workflow.id);
     }
   }
 }

@@ -282,9 +282,22 @@ export class FactoryStore {
     });
   }
 
-  async remove(workflowId: string): Promise<void> {
+  /** Puts a closed workflow back, after the others, and shows it. */
+  async reopen(workflowId: string): Promise<void> {
     try {
-      await WorkflowsService.Delete(workflowId);
+      const workflow = await WorkflowsService.Reopen(workflowId);
+      this.workflows.update((workflows) => [...workflows, workflow]);
+      this.showWorkflow(workflow.id);
+    } catch (error) {
+      this.toasts.showFailure(error);
+    }
+  }
+
+  /** Takes a workflow out of the factory, once its last changes are saved. */
+  async close(workflowId: string): Promise<void> {
+    try {
+      await this.whenSaved();
+      await WorkflowsService.Close(workflowId);
       this.workflows.update((workflows) =>
         workflows.filter((workflow) => workflow.id !== workflowId),
       );

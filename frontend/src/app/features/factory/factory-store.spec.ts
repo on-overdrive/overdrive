@@ -151,10 +151,20 @@ describe('FactoryStore', () => {
     expect(seen).toEqual(['opened', 'asking', 'opened']);
   });
 
-  it('gives the tasks of a deleted workflow back to the first one left', async () => {
+  it('gives the tasks of a closed workflow back to the first one left', async () => {
     await store.changeWorkflow(entry('new'), store.workflows()[1]);
-    await store.remove('bugs');
+    await store.close('bugs');
     expect(places()).toEqual({ new: 'build', opened: 'review', asking: 'build' });
+  });
+
+  it('puts a closed workflow back after the others, and shows it', async () => {
+    const [, bugs] = store.workflows();
+    await store.close('bugs');
+    store.choosing.set(true);
+    backend.mockReturnValue(bugs);
+    await store.reopen('bugs');
+    expect(store.workflows().map(({ id }) => id)).toEqual(['simple', 'bugs']);
+    expect([store.workflow()?.id, store.choosing()]).toEqual(['bugs', false]);
   });
 
   it('opens a custom workflow for editing, and adds stages after the chosen one', async () => {

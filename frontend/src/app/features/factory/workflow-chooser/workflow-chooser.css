@@ -15,8 +15,15 @@
   max-width: 960px;
 }
 h3,
+h4,
 p {
   margin: 0;
+}
+h4 {
+  margin-top: var(--space-6);
+  color: var(--color-text-strong);
+  font-size: var(--text-md);
+  font-weight: 600;
 }
 h3 {
   color: var(--color-text-strong);
@@ -31,5 +38,5 @@ p {
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: var(--space-6);
   width: 100%;
-  margin: var(--space-6) 0;
+  margin-bottom: var(--space-6);
 }

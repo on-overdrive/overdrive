@@ -2028,6 +2028,18 @@ export const CHINESE: Record<string, string> = {
   'Waiting for you: {count}': '等待你处理：{count}',
   'Choose a workflow to start from': '选择一个起始工作流',
   'New workflow': '新建工作流',
+  Favorites: '收藏',
+  Recent: '最近',
+  Templates: '模板',
+  'In the factory': '在工厂中',
+  'Changed {when}': '修改于 {when}',
+  'Add to the favorites': '添加到收藏',
+  'Remove from the favorites': '从收藏中移除',
+  'This cannot be undone.': '此操作无法撤销。',
+  'Close the workflow': '关闭工作流',
+  'Close the workflow {name}?': '关闭工作流 {name}？',
+  'Its tasks, their worktrees and their agents stay, in the first workflow left. If you changed it or made it a favorite, open it again from “New workflow”.':
+    '其任务、工作树和智能体会保留在剩下的第一个工作流中。如果您修改过或收藏了它，可从“新建工作流”再次打开。',
   Input: '输入',
   Manual: '手动',
   'Change where the tasks come from. Drag the block, or use the arrow keys, to move it':
@@ -2088,8 +2100,6 @@ export const CHINESE: Record<string, string> = {
   'Move to': '移到',
   'Move to the workflow': '移到工作流',
   'Delete the workflow {name}?': '删除工作流 {name}？',
-  'Its tasks, their worktrees and their agents stay. They go back to the first workflow left.':
-    '其任务、工作树和智能体都会保留，并回到剩余的第一个工作流。',
   'Zoom in': '放大',
   'Zoom out': '缩小',
   Recenter: '重新居中',

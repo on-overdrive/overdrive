@@ -23,6 +23,7 @@ button:disabled {
   gap: var(--space-4);
   align-items: center;
   margin-bottom: var(--space-2);
+  padding-inline-end: var(--card-actions-width, 0);
   color: var(--color-text-strong);
   font-size: var(--text-lg);
   font-weight: 600;

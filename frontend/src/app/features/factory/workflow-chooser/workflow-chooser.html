@@ -8,6 +8,8 @@
       ) | t
     }}
   </p>
+  <app-workflow-history />
+  <h4>{{ 'Templates' | t }}</h4>
   <div class="templates">
     @for (start of starts(); track start.template.name) {
       <app-workflow-card

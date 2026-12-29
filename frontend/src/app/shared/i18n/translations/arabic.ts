@@ -2066,6 +2066,18 @@ export const ARABIC: Record<string, string> = {
   'Waiting for you: {count}': 'بانتظارك: {count}',
   'Choose a workflow to start from': 'اختر سير عمل للبدء',
   'New workflow': 'سير عمل جديد',
+  Favorites: 'المفضلة',
+  Recent: 'الأخيرة',
+  Templates: 'القوالب',
+  'In the factory': 'في المصنع',
+  'Changed {when}': 'عُدّل {when}',
+  'Add to the favorites': 'إضافة إلى المفضلة',
+  'Remove from the favorites': 'إزالة من المفضلة',
+  'This cannot be undone.': 'لا يمكن التراجع عن هذا.',
+  'Close the workflow': 'إغلاق سير العمل',
+  'Close the workflow {name}?': 'إغلاق سير العمل {name}؟',
+  'Its tasks, their worktrees and their agents stay, in the first workflow left. If you changed it or made it a favorite, open it again from “New workflow”.':
+    'تبقى مهامه وأشجار عملها ووكلاؤها في أول سير عمل متبقٍ. إذا عدّلته أو أضفته إلى المفضلة، فافتحه مجددًا من «سير عمل جديد».',
   Input: 'الإدخال',
   Manual: 'يدوي',
   'Change where the tasks come from. Drag the block, or use the arrow keys, to move it':
@@ -2127,8 +2139,6 @@ export const ARABIC: Record<string, string> = {
   'Move to': 'نقل إلى',
   'Move to the workflow': 'نقل إلى سير العمل',
   'Delete the workflow {name}?': 'حذف سير العمل {name}؟',
-  'Its tasks, their worktrees and their agents stay. They go back to the first workflow left.':
-    'تبقى مهامه وأشجار عملها ووكلاؤها. تعود إلى أول سير عمل متبقٍّ.',
   'Zoom in': 'تكبير',
   'Zoom out': 'تصغير',
   Recenter: 'إعادة التوسيط',

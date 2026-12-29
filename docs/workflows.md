@@ -58,3 +58,10 @@ the settings of their stages, which open once the workflow is added.
 `human`, and `entry` is `manual`, `created`, `pullRequestOpened` or
 `pullRequestMerged`. `input`, which may be left out, tells where the tasks come
 from: `manual`, `jira` or `linear`, the last two with the connection of each user.
+
+## Finding a workflow again
+
+The *New workflow* screen shows your favorites, then the workflows you changed
+lately. Closing a workflow, from the menu of its tab, takes it out of the
+factory but keeps it there, to open it again as you left it. One you neither
+changed nor marked as a favorite is forgotten: start again from its template.

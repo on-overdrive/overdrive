@@ -2103,6 +2103,18 @@ export const SPANISH: Record<string, string> = {
   'Waiting for you: {count}': 'Te esperan: {count}',
   'Choose a workflow to start from': 'Elige un flujo de trabajo para empezar',
   'New workflow': 'Nuevo flujo de trabajo',
+  Favorites: 'Favoritos',
+  Recent: 'Recientes',
+  Templates: 'Plantillas',
+  'In the factory': 'En la fábrica',
+  'Changed {when}': 'Modificado {when}',
+  'Add to the favorites': 'Añadir a favoritos',
+  'Remove from the favorites': 'Quitar de favoritos',
+  'This cannot be undone.': 'Esta acción no se puede deshacer.',
+  'Close the workflow': 'Cerrar el flujo de trabajo',
+  'Close the workflow {name}?': '¿Cerrar el flujo de trabajo {name}?',
+  'Its tasks, their worktrees and their agents stay, in the first workflow left. If you changed it or made it a favorite, open it again from “New workflow”.':
+    'Sus tareas, sus worktrees y sus agentes se conservan, en el primer flujo de trabajo restante. Si lo modificó o lo marcó como favorito, ábralo de nuevo desde «Nuevo flujo de trabajo».',
   Input: 'Entrada',
   Manual: 'Manual',
   'Change where the tasks come from. Drag the block, or use the arrow keys, to move it':
@@ -2165,8 +2177,6 @@ export const SPANISH: Record<string, string> = {
   'Move to': 'Mover a',
   'Move to the workflow': 'Mover al flujo de trabajo',
   'Delete the workflow {name}?': '¿Eliminar el flujo de trabajo {name}?',
-  'Its tasks, their worktrees and their agents stay. They go back to the first workflow left.':
-    'Sus tareas, sus worktrees y sus agentes se conservan. Vuelven al primer flujo de trabajo que quede.',
   'Zoom in': 'Acercar',
   'Zoom out': 'Alejar',
   Recenter: 'Volver a centrar',
