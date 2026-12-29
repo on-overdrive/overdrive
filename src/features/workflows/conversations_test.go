@@ -157,3 +157,33 @@ func TestAReportHeldBackComesWithTheNextMessage(t *testing.T) {
 		t.Fatalf("told = %+v", agents.told)
 	}
 }
+
+func TestOnlyTheConversationsAgentsWorkedInAreSharedOrApart(t *testing.T) {
+	workflow := Workflow{Stages: []Stage{
+		{ID: "build", Owner: OwnerAgent}, {ID: "review", Owner: OwnerAgent, FreshSession: true},
+		{ID: "approval", Owner: OwnerHuman}, {ID: "done", Owner: OwnerAgent, Final: true},
+	}}
+	session := func(id string) Session { return Session{ID: id, ProviderIdentifier: "claude-code"} }
+	build, _ := workflow.stage("build")
+	for name, testCase := range map[string]struct {
+		history []TaskMove
+		latest  string
+	}{
+		"back from the final stage": {[]TaskMove{
+			{FromStageID: "build", ToStageID: "review", session: session("built")},
+			{FromStageID: "review", ToStageID: "approval", session: session("reviewed")},
+			{FromStageID: "approval", ToStageID: "done", session: session("reviewed")},
+			{FromStageID: "done", ToStageID: "build", session: session("reviewed")},
+		}, "reviewed"},
+		"after a review whose checks failed": {[]TaskMove{
+			{FromStageID: "build", ToStageID: "review", session: session("built")},
+			{FromStageID: "review", ToStageID: "review", Checks: CheckFailed, session: session("abandoned")},
+			{FromStageID: "review", ToStageID: "build", session: session("reviewed")},
+		}, "reviewed"},
+	} {
+		wanted := place{workflow: workflow, stage: build, owner: OwnerAgent}.conversationAt(testCase.history, session(testCase.latest), "claude-code")
+		if wanted.sessionID != "built" {
+			t.Errorf("%s: wanted = %+v, want the conversation of the build", name, wanted)
+		}
+	}
+}

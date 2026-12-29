@@ -358,14 +358,16 @@ func (orchestrator *Orchestrator) Delete(request DeleteRequest) error {
 	// Stopped first: on Windows a shell working in the worktree keeps its
 	// folder from being removed.
 	orchestrator.dependencies.Terminals.CloseTask(task.ID)
+	resumeChecks := func() {}
 	if orchestrator.dependencies.Checks != nil {
-		orchestrator.dependencies.Checks.Stop(task.ID)
+		resumeChecks = orchestrator.dependencies.Checks.Stop(task.ID)
 	}
 	// A worktree another task uses stays: only this task goes.
 	if task.WorktreePath != "" && !orchestrator.sharesWorktree(task) {
 		removal := orchestrator.removalOf(task, project)
 		removal.DeleteBranch, removal.Force = request.DeleteBranch, request.Force
 		if err := orchestrator.dependencies.Worktrees.Remove(context.Background(), removal); err != nil {
+			resumeChecks()
 			return err
 		}
 	}

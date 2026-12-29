@@ -29,12 +29,13 @@ func (fake fakeProjects) LoadConfiguration(string) (domain.ProjectConfiguration,
 }
 
 type fakeWorktrees struct {
-	directory string
-	excluded  []string
-	created   []WorktreeSpecification
-	removed   []WorktreeRemoval
-	missing   bool
-	restored  []WorktreeRestoration
+	removalFailure error
+	directory      string
+	excluded       []string
+	created        []WorktreeSpecification
+	removed        []WorktreeRemoval
+	missing        bool
+	restored       []WorktreeRestoration
 	// checkedOut maps branches to the worktree holding them.
 	checkedOut map[string]string
 	// failure fails the creation of worktrees when set.
@@ -50,7 +51,7 @@ func (fake *fakeWorktrees) Create(_ context.Context, specification WorktreeSpeci
 }
 func (fake *fakeWorktrees) Remove(_ context.Context, removal WorktreeRemoval) error {
 	fake.removed = append(fake.removed, removal)
-	return nil
+	return fake.removalFailure
 }
 func (fake *fakeWorktrees) RemovalRisks(_ context.Context, _ WorktreeRemoval) RemovalRisks {
 	return RemovalRisks{FirstUncommittedFiles: []string{}}

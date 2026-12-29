@@ -49,7 +49,8 @@ func (current place) conversationAt(history []TaskMove, latest Session, provider
 	}
 	for index := len(history) - 1; index >= 0; index-- {
 		session := history[index].session
-		if session.ID != "" && !apart[session.ID] && session.ProviderIdentifier == providerIdentifier {
+		alone, seen := apart[session.ID]
+		if seen && !alone && session.ProviderIdentifier == providerIdentifier {
 			return conversation{sessionID: session.ID}
 		}
 	}
@@ -65,13 +66,14 @@ func lastArrival(history []TaskMove) (TaskMove, bool) {
 	return TaskMove{}, false
 }
 
-// conversationsApart holds those only stages that start their own worked in. A
-// stage of the user works in none, whichever it leaves with.
+// conversationsApart holds the conversations agents worked in, and whether
+// only stages that start their own did. No agent works in a stage of the user
+// or in a final one, whichever conversation the task leaves it with.
 func (workflow Workflow) conversationsApart(history []TaskMove) map[string]bool {
 	apart := map[string]bool{}
 	for _, move := range history {
 		stage, found := workflow.stage(move.FromStageID)
-		if move.session.ID == "" || !move.arrives() || !found || stage.Owner == OwnerHuman {
+		if move.session.ID == "" || !move.arrives() || !found || stage.Final || stage.Owner == OwnerHuman {
 			continue
 		}
 		alone, seen := apart[move.session.ID]

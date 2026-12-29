@@ -4,6 +4,7 @@ import (
 	"context"
 	"slices"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 )
@@ -188,17 +189,18 @@ func TestAStageThatFixesAReviewIsChecked(t *testing.T) {
 	workflow := Workflow{
 		Stages: []Stage{
 			{ID: "plan", Owner: OwnerAgent, Entry: EntryCreated}, {ID: "build", Owner: OwnerAgent, Checks: true},
-			{ID: "review", Owner: OwnerAgent}, {ID: "fix", Owner: OwnerAgent, Checks: true}, {ID: "done", Final: true},
+			{ID: "review", Owner: OwnerAgent, Checks: true}, {ID: "fix", Owner: OwnerAgent, Checks: true}, {ID: "done", Final: true}, {ID: "abandoned", Final: true},
 		},
 		Links: []Link{
 			{FromStageID: "plan", ToStageID: "build"}, {FromStageID: "build", ToStageID: "plan"}, {FromStageID: "build", ToStageID: "review"},
 			{FromStageID: "review", ToStageID: "fix"}, {FromStageID: "fix", ToStageID: "review"}, {FromStageID: "review", ToStageID: "done"},
+			{FromStageID: "review", ToStageID: "build"}, {FromStageID: "build", ToStageID: "abandoned"},
 		},
 	}
 	for _, testCase := range []struct {
 		from, to string
 		want     bool
-	}{{"build", "review", true}, {"build", "plan", false}, {"fix", "review", true}} {
+	}{{"build", "review", true}, {"build", "plan", false}, {"fix", "review", true}, {"review", "build", false}, {"review", "done", true}, {"fix", "plan", false}} {
 		from, _ := workflow.stage(testCase.from)
 		to, _ := workflow.stage(testCase.to)
 		if got := (place{workflow: workflow, stage: from}).mustCheck(to); got != testCase.want {
@@ -252,4 +254,108 @@ func TestStoppingTheChecksOfATaskWaitsForTheirEnd(t *testing.T) {
 	default:
 		t.Fatal("the checks still run")
 	}
+}
+
+func TestAnOpeningThatWaitedDoesNotBringATaskBack(t *testing.T) {
+	service, agents, checks := guarded(t)
+	changed(t, service, func(stages map[string]*Stage) { stages["review"].Entry = EntryPullRequestOpened })
+	must(t, ObservePullRequest(service, "task", ""))
+	agents.busy = true
+	must(t, ObservePullRequest(service, "task", "open"))
+	_, err := Finish(service, "task", "Build", "Check", "Added a cart")
+	must(t, err)
+	give(t, service, checks, CheckOutcome{Passed: true})
+	agents.busy = false
+	must(t, ObservePullRequest(service, "task", "open"))
+	if stage := stageOf(t, service); stage != "Check" {
+		t.Fatalf("stage %q, want where the agent sent the task", stage)
+	}
+}
+
+func TestAStoppedTaskStaysStoppedWhenItsChecksFail(t *testing.T) {
+	service, _, checks := guarded(t)
+	changed(t, service, func(stages map[string]*Stage) { stages["build"].MaximumRounds = 1 })
+	must(t, ObservePullRequest(service, "task", ""))
+	for round := 0; round < 2; round++ {
+		if standing, _ := Standing(service, "task"); standing.Stage.ForUser {
+			break
+		}
+		finish(t, service, "Build", "Check")
+		give(t, service, checks, CheckOutcome{Output: "broken"})
+	}
+	isStopped := func() bool {
+		current, _, err := service.locate("task")
+		must(t, err)
+		return current.stopped
+	}
+	if !isStopped() {
+		t.Fatal("the task was not stopped")
+	}
+	must(t, ObservePullRequest(service, "task", "open"))
+	give(t, service, checks, CheckOutcome{Output: "broken"})
+	if !isStopped() {
+		t.Fatal("the task is no longer stopped")
+	}
+}
+
+func TestFailedChecksLeaveTheOwnerToTheStage(t *testing.T) {
+	service, _, checks := guarded(t)
+	finish(t, service, "Build", "Check")
+	give(t, service, checks, CheckOutcome{Output: "broken"})
+	changed(t, service, func(stages map[string]*Stage) { stages["build"].Owner = OwnerHuman })
+	if standing, _ := Standing(service, "task"); !standing.Stage.ForUser {
+		t.Fatalf("standing = %+v, want the owner of the stage", standing)
+	}
+}
+
+// slowChecks take a moment to stop, and tell when two of them run at once.
+type slowChecks struct {
+	running, overlaps, runs atomic.Int32
+}
+
+func (checks *slowChecks) Configured(string) (bool, error) { return true, nil }
+
+func (checks *slowChecks) Run(ctx context.Context, _ string) (CheckOutcome, error) {
+	checks.runs.Add(1)
+	if checks.running.Add(1) > 1 {
+		checks.overlaps.Add(1)
+	}
+	<-ctx.Done()
+	time.Sleep(50 * time.Millisecond)
+	checks.running.Add(-1)
+	return CheckOutcome{}, ctx.Err()
+}
+
+func TestTheChecksOfATaskNeverOverlap(t *testing.T) {
+	service, _, _ := guarded(t)
+	checks := &slowChecks{}
+	must(t, UseChecks(service, checks))
+	started := func(runs int32) {
+		t.Helper()
+		for deadline := time.Now().Add(5 * time.Second); checks.runs.Load() < runs; time.Sleep(time.Millisecond) {
+			if time.Now().After(deadline) {
+				t.Fatalf("%d runs, want %d", checks.runs.Load(), runs)
+			}
+		}
+	}
+	finish(t, service, "Build", "Check")
+	started(1)
+	service.CancelChecks("task")
+	finish(t, service, "Build", "Check")
+	started(2)
+	// Cancelled first, they are waited for all the same.
+	service.CancelChecks("task")
+	StopChecksOf(service, "task")()
+	if checks.running.Load() != 0 || checks.overlaps.Load() != 0 || len(service.Checking()) != 0 {
+		t.Fatalf("%d run, %d overlapped, checking %q", checks.running.Load(), checks.overlaps.Load(), service.Checking())
+	}
+	finish(t, service, "Build", "Check")
+	started(3)
+	resume := StopChecksOf(service, "task")
+	if len(service.Checking()) != 0 {
+		t.Fatal("the checks still run")
+	}
+	resume()
+	started(4)
+	StopChecksOf(service, "task")
 }

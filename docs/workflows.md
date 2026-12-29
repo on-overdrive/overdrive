@@ -116,8 +116,8 @@ turn them on; the templates come with them.
   versions do not know `&&`. Only you can change it, not the agents. When the agent finishes
   the stage, Overdrive runs the command in the worktree: the task moves on once
   it succeeds, else the agent gets the end of the output and the task stays. A
-  task sent back to an earlier stage is not checked, and neither is one you move
-  yourself. Checks stop after 15 minutes. When the files change while they run,
+  task sent back to an earlier stage is not checked, unless its stage leads
+  nowhere else, and neither is one you move yourself. Checks stop after 15 minutes. When the files change while they run,
   their result does not count: have git ignore what they write. Without a
   command, tasks move on and their history says *Not checked*.
 - **Start with a new conversation** gives the stage an agent that has not seen

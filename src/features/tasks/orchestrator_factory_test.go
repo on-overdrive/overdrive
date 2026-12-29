@@ -59,9 +59,12 @@ func TestATaskTheFactoryRefusesIsNotCreated(t *testing.T) {
 	}
 }
 
-type recordingChecks struct{ stopped []string }
+type recordingChecks struct{ stopped, resumed []string }
 
-func (checks *recordingChecks) Stop(taskID string) { checks.stopped = append(checks.stopped, taskID) }
+func (checks *recordingChecks) Stop(taskID string) func() {
+	checks.stopped = append(checks.stopped, taskID)
+	return func() { checks.resumed = append(checks.resumed, taskID) }
+}
 
 func TestDeletingATaskStopsItsChecks(t *testing.T) {
 	environment := newTestEnvironment(t, domain.ProjectConfiguration{})
@@ -72,10 +75,15 @@ func TestDeletingATaskStopsItsChecks(t *testing.T) {
 		t.Fatal(err)
 	}
 	waitFor(t, func() bool { return environment.terminals.IsRunning(domain.AgentTerminalID(task.ID)) })
+	environment.worktrees.removalFailure = errors.New("uncommitted files")
+	if err := environment.orchestrator.Delete(DeleteRequest{TaskID: task.ID}); err == nil || len(checks.resumed) != 1 {
+		t.Fatalf("error = %v, resumed = %q, want the checks of a task that stays to go on", err, checks.resumed)
+	}
+	environment.worktrees.removalFailure = nil
 	if err := environment.orchestrator.Delete(DeleteRequest{TaskID: task.ID}); err != nil {
 		t.Fatal(err)
 	}
-	if len(checks.stopped) != 1 || checks.stopped[0] != task.ID {
-		t.Fatalf("stopped = %q", checks.stopped)
+	if len(checks.stopped) != 2 || checks.stopped[1] != task.ID || len(checks.resumed) != 1 {
+		t.Fatalf("stopped = %q, resumed = %q", checks.stopped, checks.resumed)
 	}
 }

@@ -188,8 +188,8 @@ type worktreeChecks struct {
 	service *workflows.Service
 }
 
-func (adapter worktreeChecks) Stop(taskID string) {
-	workflows.StopChecksOf(adapter.service, taskID)
+func (adapter worktreeChecks) Stop(taskID string) (resume func()) {
+	return workflows.StopChecksOf(adapter.service, taskID)
 }
 
 // commandLineStages lets the agents move the tasks through their workflow.

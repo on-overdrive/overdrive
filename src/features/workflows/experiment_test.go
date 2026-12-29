@@ -52,3 +52,15 @@ func TestNothingMovesATaskWhileTheFactoryIsOff(t *testing.T) {
 		t.Errorf("the task lost its stage: %v", err)
 	}
 }
+
+func TestAPullRequestOpenedWhileTheFactoryIsOffMovesNothingLater(t *testing.T) {
+	service, _ := returned(t)
+	must(t, ObservePullRequest(service, "task", ""))
+	must(t, service.SetEnabled(false))
+	must(t, ObservePullRequest(service, "task", "merged"))
+	must(t, service.SetEnabled(true))
+	must(t, ObservePullRequest(service, "task", "merged"))
+	if stage := stageOf(t, service); stage != "Build" {
+		t.Fatalf("stage %q, want the task left alone", stage)
+	}
+}

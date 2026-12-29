@@ -129,8 +129,9 @@ type Factory interface {
 
 // WorktreeChecks runs the checks of the projects in the worktrees.
 type WorktreeChecks interface {
-	// Stop ends those of a task, and returns once nothing of them runs.
-	Stop(taskID string)
+	// Stop ends those of a task, and returns once nothing of them runs. The
+	// result starts them again, for a task that stays after all.
+	Stop(taskID string) (resume func())
 }
 
 // OverdriveTool is an MCP tool of Overdrive the user can turn off.

@@ -30,8 +30,6 @@ type runningChecks struct {
 	target  Stage
 	step    step
 	cancel  context.CancelFunc
-	// ended is closed once nothing of them runs any more.
-	ended chan struct{}
 }
 
 // UseChecks sets what runs the checks of the stages, once at start. Those that
@@ -73,14 +71,36 @@ func (service *Service) CancelChecks(taskID string) {
 }
 
 // StopChecksOf stops the checks of a task and waits for their end, before its
-// worktree is removed.
-func StopChecksOf(service *Service, taskID string) {
+// worktree is removed. It returns what starts them again when the task stays
+// after all.
+func StopChecksOf(service *Service, taskID string) (resume func()) {
 	service.moving.Lock()
 	running, found := service.checking[taskID]
+	lastRun, runs := service.lastRuns[taskID]
 	service.dropChecks(taskID)
 	service.moving.Unlock()
-	if found {
-		<-running.ended
+	if runs {
+		<-lastRun
+	}
+	return func() {
+		if found {
+			service.resumeChecks(running)
+		}
+	}
+}
+
+// resumeChecks runs again checks that were stopped, when their task has not
+// moved since.
+func (service *Service) resumeChecks(stopped runningChecks) {
+	service.moving.Lock()
+	defer service.moving.Unlock()
+	taskID := stopped.started.taskID
+	current, found, err := service.locate(taskID)
+	if err == nil && found && current.isAt(stopped.started) {
+		_, err = service.startChecks(current, stopped.target, &stopped.step)
+	}
+	if err != nil {
+		slog.Error("starting the checks of a task again", "task", taskID, "error", err)
 	}
 }
 
@@ -104,19 +124,22 @@ func (current place) mustCheck(target Stage) bool {
 	return current.stage.Checks && current.stage.Owner == OwnerAgent && !current.workflow.returnsTo(current.stage, target)
 }
 
-// returnsTo reports whether a stage sends the work back to another one: it was
-// there before, and has to come through this stage again before it ends. A
-// stage that fixes what a review found goes forward to that review.
+// returnsTo reports whether a stage sends the work back to an earlier one. A
+// stage that only leads to earlier ones, such as one that fixes what a review
+// found, goes forward to them.
 func (workflow Workflow) returnsTo(from Stage, target Stage) bool {
-	if !workflow.before(from)[target.ID] {
+	earlier := workflow.before(from)
+	if target.Final || !earlier[target.ID] {
 		return false
 	}
-	for reached := range workflow.reached(target.ID, from.ID) {
-		if stage, _ := workflow.stage(reached); stage.Final || len(workflow.after(reached)) == 0 {
-			return false
+	linked := false
+	for _, next := range workflow.after(from.ID) {
+		if next.Final || !earlier[next.ID] {
+			return true
 		}
+		linked = linked || next.ID == target.ID
 	}
-	return true
+	return !linked
 }
 
 // startChecks runs the checks a move needs, and reports whether it did. The
@@ -142,25 +165,41 @@ func (service *Service) startChecks(current place, target Stage, added *step) (b
 	added.recorded, err = recordMove(service.repository.database, current.taskID, TaskMove{
 		WorkflowID: current.workflow.ID, FromStageID: current.stage.ID, FromStage: current.stage.Name,
 		ToStageID: current.stage.ID, ToStage: current.stage.Name, MovedAt: service.now(), MovedBy: MoverChecks,
-		Report: added.report, Checks: CheckRunning, session: added.session,
+		Report: added.report, Checks: CheckRunning, Stopped: current.stopped, session: added.session,
 	})
 	if err != nil {
 		return false, err
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	ended := make(chan struct{})
-	service.checking[current.taskID] = runningChecks{started: current, target: target, step: *added, cancel: cancel, ended: ended}
+	service.checking[current.taskID] = runningChecks{started: current, target: target, step: *added, cancel: cancel}
+	previous, runs := service.lastRuns[current.taskID]
+	service.lastRuns[current.taskID] = ended
 	service.announceChecks(current.taskID, true)
 	go func() {
 		defer cancel()
+		if runs {
+			// Two runs in one worktree would disturb each other.
+			<-previous
+		}
 		outcome, err := service.checks.Run(ctx, current.taskID)
 		close(ended)
+		service.forgetRun(current.taskID, ended)
 		if err != nil {
 			outcome = CheckOutcome{Output: "The checks could not run: " + err.Error()}
 		}
 		service.endChecks(current.taskID, added.recorded, outcome)
 	}()
 	return true, nil
+}
+
+// forgetRun drops a run that ended, unless another one followed it.
+func (service *Service) forgetRun(taskID string, ended chan struct{}) {
+	service.moving.Lock()
+	defer service.moving.Unlock()
+	if service.lastRuns[taskID] == ended {
+		delete(service.lastRuns, taskID)
+	}
 }
 
 // endChecks moves a task on once its checks pass, or tells its agent what

@@ -159,6 +159,12 @@ func ObservePullRequest(service *Service, taskID string, state string) error {
 	if err := service.repository.savePullRequestState(taskID, state); err != nil {
 		return err
 	}
+	openedIn, waited := service.openings[taskID]
+	delete(service.openings, taskID)
+	if waited && state == pullRequestOpen && openedIn != current.stage.ID {
+		// The task moved on by itself since: the opening has nothing to add.
+		return nil
+	}
 	if !seen || !found || current.stage.Final {
 		return nil
 	}
@@ -213,12 +219,22 @@ func (service *Service) passOn(arrived place, wanted conversation, message strin
 // once its closed workflow opens again, or once the agent at work in a stage
 // with checks ends its turn, unless it finishes the stage itself.
 func (service *Service) movesLater(current place, found bool, taskID string, state string) (bool, error) {
+	if !service.Enabled() {
+		return false, nil
+	}
 	if !found {
 		_, placed, err := service.repository.placementOf(taskID)
 		return placed, err
 	}
+	if openedIn, waits := service.openings[taskID]; state != pullRequestOpen || (waits && openedIn != current.stage.ID) {
+		return false, nil
+	}
 	target, moves := current.workflow.pullRequestStage(state)
-	return state == pullRequestOpen && moves && service.checks != nil && current.mustCheck(target) && service.agents.Busy(taskID), nil
+	if !moves || target.ID == current.stage.ID || service.checks == nil || !current.mustCheck(target) || !service.agents.Busy(taskID) {
+		return false, nil
+	}
+	service.openings[taskID] = current.stage.ID
+	return true, nil
 }
 
 func (arrived place) arrivalMessage() string {
