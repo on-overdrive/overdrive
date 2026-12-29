@@ -17,6 +17,19 @@ export interface AgentChoice {
 }
 
 /**
+ * BlueprintRepository is a git repository whose workflows a team shares.
+ */
+export interface BlueprintRepository {
+    "url": string;
+    "workflows": Workflow[] | null;
+
+    /**
+     * Problems tells which files could not be read, and why.
+     */
+    "problems": string[] | null;
+}
+
+/**
  * Entry tells what brings a task the user did not place to a stage.
  */
 export enum Entry {

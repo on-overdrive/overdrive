@@ -85,6 +85,12 @@ func (paths Paths) BotsDirectory() string {
 	return filepath.Join(paths.Root, "bots")
 }
 
+// BlueprintsDirectory holds the copies of the git repositories that share
+// workflows.
+func (paths Paths) BlueprintsDirectory() string {
+	return filepath.Join(paths.Root, "blueprints")
+}
+
 // ProfilesDirectory holds context profiles, one Markdown file per profile.
 func (paths Paths) ProfilesDirectory() string {
 	return filepath.Join(paths.Root, "profiles")

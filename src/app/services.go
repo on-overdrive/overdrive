@@ -134,6 +134,7 @@ type services struct {
 	Updates        *updates.Service
 	Schedules      *schedules.Service
 	Workflows      *workflows.Service
+	Blueprints     *workflows.BlueprintService
 	Babysitter     *babysitter.Service
 	Automerge      *automerge.Service
 	Assistant      *assistant.Service
@@ -433,6 +434,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		agents: teamAgents{tasks: taskRepository, agents: taskAgentsOf(featureServices), gate: workGate},
 		tasks:  featureServices.Tasks,
 	}, settingsRepository, bus)
+	featureServices.Blueprints = workflows.NewBlueprintService(workflowRepository, settingsRepository, paths.BlueprintsDirectory())
 	bus.Subscribe(domain.EventAgentStatusChanged, func(event eventbus.Event) {
 		if change, ok := event.Payload.(domain.AgentStatusChangedEvent); ok {
 			// Restarting an agent takes time, and reports statuses itself.
