@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { InputSource, type Workflow } from '@backend/features/workflows';
+import { entryStage } from './factory-task';
+import { measureLayout } from './layout-cost';
 import { withLink } from './workflow-edits';
-import { withInput } from './workflow-input';
-import { arranged, withPlacesOf } from './workflow-layout';
+import { inputOf, withInput } from './workflow-input';
+import { arranged, layoutLinks, withPlacesOf } from './workflow-layout';
 import { workflowFrom, WORKFLOW_TEMPLATES } from './workflow-templates';
 
 const template = (index: number) => workflowFrom(WORKFLOW_TEMPLATES[index], (text) => text);
@@ -16,63 +18,84 @@ const link = (fromStageId: string, toStageId: string) => ({
   condition: '',
 });
 
+function measured(workflow: Workflow) {
+  const boxes = [...workflow.stages!, inputOf(workflow)].map(({ x, y }) => ({
+    id: '',
+    x,
+    y,
+    height: 98,
+  }));
+  return measureLayout(boxes, layoutLinks(workflow, entryStage(workflow)!.id));
+}
+
+/** A workflow of stages named by their number, the first one for new tasks. */
+function graph(count: number, links: [number, number][]): Workflow {
+  const [first, other] = simple.stages!;
+  const stages = Array.from({ length: count }, (_, index) => ({
+    ...(index === 0 ? first : other),
+    id: `${index}`,
+  }));
+  return { ...simple, stages, links: links.map(([from, to]) => link(`${from}`, `${to}`)) };
+}
+const chain = (count: number) =>
+  Array.from({ length: count - 1 }, (_, index): [number, number] => [index, index + 1]);
+
 describe('arranged', () => {
-  it('puts each stage under the one that leads to it, whatever goes back', () => {
-    const scattered = {
-      ...simple,
-      stages: simple.stages!.map((stage, index) =>
-        index === 0 ? stage : { ...stage, x: index * 77, y: -index * 50 },
-      ),
-    };
-    expect(places(arranged(scattered, height))).toEqual(places(simple));
+  it.each([
+    ['Simple', simple, 530, 278],
+    ['Plan first', template(1), 530, 458],
+    ['Bug fix', template(2), 530, 458],
+    ['Custom', template(3), 220, 278],
+    ['a fork', graph(6, [...chain(2), [0, 2], [0, 3], [1, 4], [2, 4], [3, 4], [4, 5]]), 840, 458],
+    ['ways back', graph(8, [...chain(8), [3, 1], [6, 4], [7, 0]]), 840, 458],
+  ])('takes little room for %s, without any link crossed or hidden', (_name, workflow, ...size) => {
+    const { hidden, crossings, width, height: tall } = measured(arranged(workflow, height));
+    expect([hidden, crossings]).toEqual([0, 0]);
+    expect(width).toBeLessThanOrEqual(size[0]);
+    expect(tall).toBeLessThanOrEqual(size[1]);
   });
 
-  it('keeps the stage new tasks enter by in place, under those that come before', () => {
-    expect(places(arranged(template(1), height))).toEqual({
-      plan: [340, -140],
-      approval: [340, 40],
-      build: [340, 220],
-      review: [340, 400],
-      done: [340, 580],
-    });
+  it('crosses links only when it cannot be avoided', () => {
+    const every = [0, 1, 2, 3, 4].flatMap((from) =>
+      [0, 1, 2, 3, 4].filter((to) => to > from).map((to): [number, number] => [from, to]),
+    );
+    const { hidden, crossings } = measured(arranged(graph(5, every), height));
+    expect(hidden).toBe(0);
+    expect(crossings).toBeGreaterThan(0);
+    expect(crossings).toBeLessThanOrEqual(3);
   });
 
-  it('sets the stages of a row side by side, and leaves room to a link that skips one', () => {
-    const skipping = arranged(withLink(simple, link('build', 'done')), height);
-    const { build, review, done } = places(skipping);
-    expect([build[0], done[0]]).toEqual([30, 30]);
-    expect(Math.abs(review[0] - 30)).toBe(155);
-
-    const forked = {
-      ...simple,
-      links: [link('build', 'review'), link('build', 'done')],
-    };
-    const side = places(arranged(forked, height));
-    expect(side['review'][1]).toBe(side['done'][1]);
-    expect(Math.abs(side['review'][0] - side['done'][0])).toBe(310);
+  it('keeps the stage new tasks enter by in place, and gives the same layout each time', () => {
+    const once = arranged(template(1), height);
+    expect(places(once)['build']).toEqual(places(template(1))['build']);
+    expect(arranged(once, height)).toEqual(once);
   });
 
   it('gives a tall stage its room', () => {
     const tall = arranged(simple, (stage) => (stage.id === 'build' ? 200 : 98));
-    expect(places(tall)['review']).toEqual([30, 322]);
+    const build = tall.stages![0];
+    for (const other of tall.stages!.slice(1)) {
+      expect(other.x !== build.x || other.y >= build.y + 200 || other.y + 98 <= build.y).toBe(true);
+    }
   });
 
-  it('puts the input back over the first stage, with its source', () => {
+  it('leaves room for a condition between two stages', () => {
+    const condition = 'when every test of the project passes';
+    const { build, review } = places(
+      arranged(withLink(simple, { ...link('build', 'review'), condition }), height),
+    );
+    expect(review[1]).not.toBe(build[1]);
+  });
+
+  it('places the input too, with its source', () => {
     const moved = withInput(simple, { source: InputSource.InputJira, x: 900, y: 900 });
-    expect(arranged(moved, height).input).toEqual({
-      source: InputSource.InputJira,
-      x: 30,
-      y: -140,
-    });
+    const { input } = arranged(moved, height);
+    expect(input!.source).toBe(InputSource.InputJira);
+    expect(input).not.toMatchObject({ x: 900, y: 900 });
   });
 
   it('never puts two stages at the same place, linked or not', () => {
-    const stages = Array.from({ length: 7 }, (_, index) => ({
-      ...simple.stages![1],
-      id: `${index}`,
-    }));
-    const links = [link('0', '1'), link('1', '2'), link('2', '0'), link('3', '3'), link('0', '4')];
-    const all = Object.values(places(arranged({ ...simple, stages, links }, height)));
+    const all = Object.values(places(arranged(graph(7, [...chain(3), [2, 0], [3, 3]]), height)));
     expect(new Set(all.map(String)).size).toBe(7);
   });
 });

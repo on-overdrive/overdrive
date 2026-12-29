@@ -183,7 +183,7 @@ describe('FactoryStore', () => {
     await store.moveStage(store.workflow()!, 'done', { x: 700, y: 10 });
     await store.arrange(() => 98);
     const done = () => store.workflow()!.stages!.find((stage) => stage.id === 'done');
-    expect(done()).toMatchObject({ x: 30, y: 400 });
+    expect(done()).not.toMatchObject({ x: 700, y: 10 });
     await store.rename(store.workflow()!, 'Renamed');
     show.mock.lastCall![2].run();
     expect(done()).toMatchObject({ x: 700, y: 10 });

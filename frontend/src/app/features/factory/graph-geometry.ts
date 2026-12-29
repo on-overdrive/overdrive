@@ -97,12 +97,8 @@ export function drawLinks(links: readonly Link[], boxes: readonly StageBox[]): L
     const paired = links.some(
       (other) => other.fromStageId === link.toStageId && other.toStageId === link.fromStageId,
     );
-    const offset = paired ? (fromIndex < toIndex ? -PAIR_OFFSET : PAIR_OFFSET) : 0;
-    const vertical = isVertical(from, to);
-    const forward = vertical ? to.y > from.y : to.x > from.x;
-    const start = anchor(from, vertical, forward, offset);
-    const end = anchor(to, vertical, !forward, offset);
-    const middle = { x: (start.x + end.x) / 2, y: (start.y + end.y) / 2 };
+    const offset = paired ? pairOffset(fromIndex, toIndex) : 0;
+    const { start, end, middle, vertical, forward } = linkRoute(from, to, offset);
     const line = curve(start, end, middle, vertical);
     curves.push({ link, path: line, middle });
     paths.push(line + arrow(end, vertical, forward));
@@ -115,6 +111,47 @@ export function drawLinks(links: readonly Link[], boxes: readonly StageBox[]): L
     }
   }
   return { path: paths.join(''), curves, labels };
+}
+
+/** Where a link leaves a stage and reaches another, and the way it takes. */
+export interface LinkRoute {
+  start: Point;
+  end: Point;
+  middle: Point;
+  vertical: boolean;
+  /** Whether it goes down or to the right. */
+  forward: boolean;
+}
+
+/** How far from the middle of their sides a link of two stages joined both ways goes. */
+export function pairOffset(fromIndex: number, toIndex: number): number {
+  return fromIndex < toIndex ? -PAIR_OFFSET : PAIR_OFFSET;
+}
+
+export function linkRoute(from: StageBox, to: StageBox, offset: number): LinkRoute {
+  const vertical = isVertical(from, to);
+  const forward = vertical ? to.y > from.y : to.x > from.x;
+  const start = anchor(from, vertical, forward, offset);
+  const end = anchor(to, vertical, !forward, offset);
+  const middle = { x: (start.x + end.x) / 2, y: (start.y + end.y) / 2 };
+  return { start, end, middle, vertical, forward };
+}
+
+/** Points along the curve of a link, from its start to its end, at the given parts of it. */
+export function pointsAlong(route: LinkRoute, parts: readonly number[]): Point[] {
+  const { start, end, middle, vertical } = route;
+  return parts.map((after) => {
+    const before = 1 - after;
+    // The ends of the curve hold it on one axis, and its middle on the other.
+    const near = before * before * (before + 3 * after);
+    const eased = near * (vertical ? start.x : start.y) + (1 - near) * (vertical ? end.x : end.y);
+    const held = 3 * before * after;
+    const steady =
+      before ** 3 * (vertical ? start.y : start.x) +
+      held * (vertical ? middle.y : middle.x) +
+      after ** 3 * (vertical ? end.y : end.x);
+    return vertical ? { x: eased, y: steady } : { x: steady, y: eased };
+  });
 }
 
 /** Whether a link between two stages goes from one over the other, rather than from side to side. */
