@@ -30,6 +30,8 @@ type runningChecks struct {
 	target  Stage
 	step    step
 	cancel  context.CancelFunc
+	// ended is closed once nothing of them runs any more.
+	ended chan struct{}
 }
 
 // UseChecks sets what runs the checks of the stages, once at start. Those that
@@ -70,6 +72,18 @@ func (service *Service) CancelChecks(taskID string) {
 	service.dropChecks(taskID)
 }
 
+// StopChecksOf stops the checks of a task and waits for their end, before its
+// worktree is removed.
+func StopChecksOf(service *Service, taskID string) {
+	service.moving.Lock()
+	running, found := service.checking[taskID]
+	service.dropChecks(taskID)
+	service.moving.Unlock()
+	if found {
+		<-running.ended
+	}
+}
+
 // dropChecks forgets the checks of a task that moves or that nobody waits for.
 func (service *Service) dropChecks(taskID string) {
 	running, found := service.checking[taskID]
@@ -87,7 +101,22 @@ func (service *Service) dropChecks(taskID string) {
 // mustCheck reports whether a task cannot leave its stage for another before
 // checks pass: only on its way forward, since a return needs none.
 func (current place) mustCheck(target Stage) bool {
-	return current.stage.Checks && current.stage.Owner == OwnerAgent && !current.workflow.before(current.stage)[target.ID]
+	return current.stage.Checks && current.stage.Owner == OwnerAgent && !current.workflow.returnsTo(current.stage, target)
+}
+
+// returnsTo reports whether a stage sends the work back to another one: it was
+// there before, and has to come through this stage again before it ends. A
+// stage that fixes what a review found goes forward to that review.
+func (workflow Workflow) returnsTo(from Stage, target Stage) bool {
+	if !workflow.before(from)[target.ID] {
+		return false
+	}
+	for reached := range workflow.reached(target.ID, from.ID) {
+		if stage, _ := workflow.stage(reached); stage.Final || len(workflow.after(reached)) == 0 {
+			return false
+		}
+	}
+	return true
 }
 
 // startChecks runs the checks a move needs, and reports whether it did. The
@@ -96,7 +125,10 @@ func (service *Service) startChecks(current place, target Stage, added *step) (b
 	if service.checks == nil || !current.mustCheck(target) {
 		return false, nil
 	}
-	if _, running := service.checking[current.taskID]; running {
+	if running, found := service.checking[current.taskID]; found && running.step.by == MoverPullRequest && added.by == MoverAgent {
+		// The pull request opened before the agent was done: it has the last word.
+		service.dropChecks(current.taskID)
+	} else if found {
 		return false, conflict("the checks of the project already run: end your turn, you will be told what they give")
 	}
 	configured, err := service.checks.Configured(current.taskID)
@@ -116,11 +148,13 @@ func (service *Service) startChecks(current place, target Stage, added *step) (b
 		return false, err
 	}
 	ctx, cancel := context.WithCancel(context.Background())
-	service.checking[current.taskID] = runningChecks{started: current, target: target, step: *added, cancel: cancel}
+	ended := make(chan struct{})
+	service.checking[current.taskID] = runningChecks{started: current, target: target, step: *added, cancel: cancel, ended: ended}
 	service.announceChecks(current.taskID, true)
 	go func() {
 		defer cancel()
 		outcome, err := service.checks.Run(ctx, current.taskID)
+		close(ended)
 		if err != nil {
 			outcome = CheckOutcome{Output: "The checks could not run: " + err.Error()}
 		}

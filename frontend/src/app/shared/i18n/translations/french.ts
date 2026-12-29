@@ -2246,8 +2246,8 @@ export const FRENCH: Record<string, string> = {
   'This cannot be undone.': 'C’est irréversible.',
   'Close the workflow': 'Fermer le workflow',
   'Close the workflow {name}?': 'Fermer le workflow {name} ?',
-  'Its tasks, their worktrees and their agents stay, in the first workflow left. If you changed it or made it a favorite, open it again from “New workflow”.':
-    'Ses tâches, leurs worktrees et leurs agents restent, dans le premier workflow restant. Si vous l’avez modifié ou mis en favori, rouvrez-le depuis « Nouveau workflow ».',
+  'Its tasks leave the factory with it, but keep their worktrees and their agents. Open it again from “New workflow” to find them there.':
+    'Ses tâches quittent la factory avec lui, mais gardent leurs worktrees et leurs agents. Rouvrez-le depuis « Nouveau workflow » pour les y retrouver.',
   Input: 'Entrée',
   Manual: 'Manuelle',
   'Change where the tasks come from. Drag the block, or use the arrow keys, to move it':

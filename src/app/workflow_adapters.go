@@ -183,6 +183,15 @@ func (adapter workflowChecks) Run(ctx context.Context, taskID string) (workflows
 	return workflows.CheckOutcome(outcome), err
 }
 
+// worktreeChecks stops the checks of the tasks being deleted.
+type worktreeChecks struct {
+	service *workflows.Service
+}
+
+func (adapter worktreeChecks) Stop(taskID string) {
+	workflows.StopChecksOf(adapter.service, taskID)
+}
+
 // commandLineStages lets the agents move the tasks through their workflow.
 type commandLineStages struct {
 	service *workflows.Service

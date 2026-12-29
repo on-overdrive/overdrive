@@ -58,3 +58,24 @@ func TestATaskTheFactoryRefusesIsNotCreated(t *testing.T) {
 		t.Fatalf("error = %v, tasks = %+v", err, tasks)
 	}
 }
+
+type recordingChecks struct{ stopped []string }
+
+func (checks *recordingChecks) Stop(taskID string) { checks.stopped = append(checks.stopped, taskID) }
+
+func TestDeletingATaskStopsItsChecks(t *testing.T) {
+	environment := newTestEnvironment(t, domain.ProjectConfiguration{})
+	checks := &recordingChecks{}
+	environment.orchestrator.dependencies.Checks = checks
+	task, err := environment.orchestrator.Create(CreateRequest{ProjectID: "project", Title: "Built", ProviderIdentifier: "claude-code"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	waitFor(t, func() bool { return environment.terminals.IsRunning(domain.AgentTerminalID(task.ID)) })
+	if err := environment.orchestrator.Delete(DeleteRequest{TaskID: task.ID}); err != nil {
+		t.Fatal(err)
+	}
+	if len(checks.stopped) != 1 || checks.stopped[0] != task.ID {
+		t.Fatalf("stopped = %q", checks.stopped)
+	}
+}

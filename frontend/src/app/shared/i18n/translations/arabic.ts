@@ -2076,8 +2076,8 @@ export const ARABIC: Record<string, string> = {
   'This cannot be undone.': 'لا يمكن التراجع عن هذا.',
   'Close the workflow': 'إغلاق سير العمل',
   'Close the workflow {name}?': 'إغلاق سير العمل {name}؟',
-  'Its tasks, their worktrees and their agents stay, in the first workflow left. If you changed it or made it a favorite, open it again from “New workflow”.':
-    'تبقى مهامه وأشجار عملها ووكلاؤها في أول سير عمل متبقٍ. إذا عدّلته أو أضفته إلى المفضلة، فافتحه مجددًا من «سير عمل جديد».',
+  'Its tasks leave the factory with it, but keep their worktrees and their agents. Open it again from “New workflow” to find them there.':
+    'تغادر مهامه المصنع معه، لكنها تحتفظ بأشجار عملها ووكلائها. افتحه مجددًا من «سير عمل جديد» لتجدها فيه.',
   Input: 'الإدخال',
   Manual: 'يدوي',
   'Change where the tasks come from. Drag the block, or use the arrow keys, to move it':

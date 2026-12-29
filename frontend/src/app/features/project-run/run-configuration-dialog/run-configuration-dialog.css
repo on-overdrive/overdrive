@@ -15,15 +15,7 @@
   font-size: var(--text-sm);
   cursor: pointer;
 }
-.chi.checks {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-.checks .text-input {
-  font-family: var(--font-mono);
-}
-p {
+.chip {
   display: inline-flex;
   align-items: center;
   gap: var(--space-3);

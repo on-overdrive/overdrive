@@ -65,16 +65,17 @@ func lastArrival(history []TaskMove) (TaskMove, bool) {
 	return TaskMove{}, false
 }
 
-// conversationsApart holds those of the stages that start their own: each
-// belongs to the first stage a task left with it.
+// conversationsApart holds those only stages that start their own worked in. A
+// stage of the user works in none, whichever it leaves with.
 func (workflow Workflow) conversationsApart(history []TaskMove) map[string]bool {
 	apart := map[string]bool{}
 	for _, move := range history {
-		if _, seen := apart[move.session.ID]; seen || move.session.ID == "" {
+		stage, found := workflow.stage(move.FromStageID)
+		if move.session.ID == "" || !move.arrives() || !found || stage.Owner == OwnerHuman {
 			continue
 		}
-		stage, _ := workflow.stage(move.FromStageID)
-		apart[move.session.ID] = stage.FreshSession
+		alone, seen := apart[move.session.ID]
+		apart[move.session.ID] = stage.FreshSession && (alone || !seen)
 	}
 	return apart
 }

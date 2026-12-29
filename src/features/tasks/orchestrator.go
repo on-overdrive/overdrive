@@ -42,6 +42,9 @@ type Dependencies struct {
 	Workflows WorkflowStandings
 	// Factory takes the tasks created from the factory; nil without one.
 	Factory Factory
+	// Checks stops the checks of a task before its worktree goes; nil until
+	// UseWorktreeChecks.
+	Checks WorktreeChecks
 	// OverdriveTools lists the MCP tools of Overdrive; nil lists none.
 	OverdriveTools OverdriveTools
 	// Conversations reads the cost of resuming a conversation, for the token
@@ -185,6 +188,12 @@ func (orchestrator *Orchestrator) Create(request CreateRequest) (domain.Task, er
 	}
 	go orchestrator.prepare(task, project, request, taskContext)
 	return task, nil
+}
+
+// UseWorktreeChecks sets what stops the checks of the deleted tasks. It is
+// called once at start: the checks need the tasks first.
+func UseWorktreeChecks(service *Service, checks WorktreeChecks) {
+	service.orchestrator.dependencies.Checks = checks
 }
 
 // enterFactory puts a task created from the factory in its stage, which its
@@ -349,6 +358,9 @@ func (orchestrator *Orchestrator) Delete(request DeleteRequest) error {
 	// Stopped first: on Windows a shell working in the worktree keeps its
 	// folder from being removed.
 	orchestrator.dependencies.Terminals.CloseTask(task.ID)
+	if orchestrator.dependencies.Checks != nil {
+		orchestrator.dependencies.Checks.Stop(task.ID)
+	}
 	// A worktree another task uses stays: only this task goes.
 	if task.WorktreePath != "" && !orchestrator.sharesWorktree(task) {
 		removal := orchestrator.removalOf(task, project)

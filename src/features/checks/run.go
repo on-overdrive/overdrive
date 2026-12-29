@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"runtime"
 	"time"
 
 	"github.com/overdrive-app/overdrive/src/shared/executablelookup"
@@ -20,9 +21,10 @@ const (
 	// closingDelay is how long the output may stay open once they are stopped.
 	closingDelay = 5 * time.Second
 	// The end of the output is kept, where tools tell what failed.
-	maximumOutput      = 64 * 1024
-	maximumOutputLines = 120
-	maximumLineLength  = 400
+	maximumOutput = 64 * 1024
+	// The agent and the history get less of it, once it is plain text.
+	maximumReportLines = 200
+	maximumReportSize  = 16 * 1024
 )
 
 // Request tells what to check, and where.
@@ -70,7 +72,8 @@ func Run(ctx context.Context, service *Service, request Request) (Outcome, error
 func execute(ctx context.Context, script string, directory string, limit time.Duration) (Outcome, error) {
 	ctx, cancel := context.WithTimeout(ctx, limit)
 	defer cancel()
-	command := exec.CommandContext(ctx, executablelookup.DefaultShell(), "-c", script)
+	arguments := shellCommand(script)
+	command := exec.CommandContext(ctx, arguments[0], arguments[1:]...)
 	command.Dir = directory
 	command.Env = append(os.Environ(), "PATH="+executablelookup.SearchPath())
 	command.WaitDelay = closingDelay
@@ -80,7 +83,11 @@ func execute(ctx context.Context, script string, directory string, limit time.Du
 	command.Stdout, command.Stderr = output, output
 
 	runError := command.Run()
-	outcome := Outcome{Passed: runError == nil, Output: terminaltext.LastLines(terminaltext.Plain(output.content), maximumOutputLines, maximumLineLength)}
+	if errors.Is(runError, exec.ErrWaitDelay) {
+		// The command succeeded, and left something that holds its output.
+		runError = nil
+	}
+	outcome := Outcome{Passed: runError == nil, Output: terminaltext.LastLines(terminaltext.Plain(output.content), maximumReportLines, maximumReportSize)}
 	var exit *exec.ExitError
 	switch {
 	case runError == nil:
@@ -88,10 +95,19 @@ func execute(ctx context.Context, script string, directory string, limit time.Du
 		outcome.Output += fmt.Sprintf("\nStopped after %s.", limit)
 	case ctx.Err() != nil:
 		return Outcome{}, ctx.Err()
-	case !errors.As(runError, &exit) && !errors.Is(runError, exec.ErrWaitDelay):
+	case !errors.As(runError, &exit):
 		return Outcome{}, fmt.Errorf("running the checks: %w", runError)
 	}
 	return outcome, nil
+}
+
+// shellCommand runs a script through the login shell of the user, as the run
+// command of the project, so it finds the same tools and variables.
+func shellCommand(script string) []string {
+	if runtime.GOOS == "windows" {
+		return []string{executablelookup.DefaultShell(), "-NoLogo", "-Command", script}
+	}
+	return []string{executablelookup.DefaultShell(), "-l", "-c", script}
 }
 
 // endOfOutput keeps the end of an output, up to a limit. The command writes to

@@ -2038,8 +2038,8 @@ export const CHINESE: Record<string, string> = {
   'This cannot be undone.': '此操作无法撤销。',
   'Close the workflow': '关闭工作流',
   'Close the workflow {name}?': '关闭工作流 {name}？',
-  'Its tasks, their worktrees and their agents stay, in the first workflow left. If you changed it or made it a favorite, open it again from “New workflow”.':
-    '其任务、工作树和智能体会保留在剩下的第一个工作流中。如果您修改过或收藏了它，可从“新建工作流”再次打开。',
+  'Its tasks leave the factory with it, but keep their worktrees and their agents. Open it again from “New workflow” to find them there.':
+    '其任务会随之离开工厂，但保留各自的工作树和智能体。从“新建工作流”再次打开它即可找回这些任务。',
   Input: '输入',
   Manual: '手动',
   'Change where the tasks come from. Drag the block, or use the arrow keys, to move it':

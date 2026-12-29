@@ -73,6 +73,16 @@ func (service *Service) Instruct(instruction Instruction) error {
 	if err != nil {
 		return err
 	}
+	if wanted.isOther() && !service.waitsToRestart(current) {
+		// The report was in the instruction held back.
+		history, err := service.repository.moves(current.taskID)
+		if err != nil {
+			return err
+		}
+		if arrival, found := lastArrival(history); found {
+			instruction.Message = withReport(instruction.Message, arrival.FromStage, arrival.Report)
+		}
+	}
 	return service.deliver(handOver{arrived: current, instruction: wanted.in(instruction), restarts: wanted.isOther()})
 }
 

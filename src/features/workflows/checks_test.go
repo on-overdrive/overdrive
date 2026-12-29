@@ -173,7 +173,7 @@ func TestMovingOrCancellingStopsTheChecks(t *testing.T) {
 	}
 }
 
-func TestChecksInterruptedByTheEndOfTheApplicationSayso(t *testing.T) {
+func TestChecksInterruptedByTheEndOfTheApplicationSaySo(t *testing.T) {
 	service, _, checks := guarded(t)
 	finish(t, service, "Build", "Check")
 	StopChecks(service)
@@ -181,5 +181,75 @@ func TestChecksInterruptedByTheEndOfTheApplicationSayso(t *testing.T) {
 	must(t, UseChecks(service, checks))
 	if lines := linesOf(t, service); lines[len(lines)-1] != "Build>Build checks interrupted" || stageOf(t, service) != "Build" {
 		t.Fatalf("history = %q", lines)
+	}
+}
+
+func TestAStageThatFixesAReviewIsChecked(t *testing.T) {
+	workflow := Workflow{
+		Stages: []Stage{
+			{ID: "plan", Owner: OwnerAgent, Entry: EntryCreated}, {ID: "build", Owner: OwnerAgent, Checks: true},
+			{ID: "review", Owner: OwnerAgent}, {ID: "fix", Owner: OwnerAgent, Checks: true}, {ID: "done", Final: true},
+		},
+		Links: []Link{
+			{FromStageID: "plan", ToStageID: "build"}, {FromStageID: "build", ToStageID: "plan"}, {FromStageID: "build", ToStageID: "review"},
+			{FromStageID: "review", ToStageID: "fix"}, {FromStageID: "fix", ToStageID: "review"}, {FromStageID: "review", ToStageID: "done"},
+		},
+	}
+	for _, testCase := range []struct {
+		from, to string
+		want     bool
+	}{{"build", "review", true}, {"build", "plan", false}, {"fix", "review", true}} {
+		from, _ := workflow.stage(testCase.from)
+		to, _ := workflow.stage(testCase.to)
+		if got := (place{workflow: workflow, stage: from}).mustCheck(to); got != testCase.want {
+			t.Errorf("%s to %s: mustCheck = %v", testCase.from, testCase.to, got)
+		}
+	}
+}
+
+func TestThePullRequestOfAWorkingAgentWaitsForItsReport(t *testing.T) {
+	service, agents, checks := guarded(t)
+	must(t, ObservePullRequest(service, "task", ""))
+	agents.busy = true
+	must(t, ObservePullRequest(service, "task", "open"))
+	if len(service.Checking()) != 0 {
+		t.Fatal("the checks started while the agent works")
+	}
+	// Its turn ends without finishing the stage: the next reading moves it.
+	agents.busy = false
+	must(t, ObservePullRequest(service, "task", "open"))
+	if len(service.Checking()) != 1 {
+		t.Fatal("the pull request was forgotten")
+	}
+	// The agent finishes the stage after all: its report counts.
+	_, err := Finish(service, "task", "Build", "Check", "Added a cart")
+	must(t, err)
+	give(t, service, checks, CheckOutcome{Passed: true})
+	if standing, err := Standing(service, "task"); err != nil || standing.Stage.Name != "Check" || standing.Report != "Added a cart" {
+		t.Fatalf("standing = %+v, %v", standing, err)
+	}
+}
+
+func TestFailedChecksLeaveATaskToTheUserWhoHasIt(t *testing.T) {
+	service, agents, checks := guarded(t)
+	workflows, _ := service.List()
+	must(t, service.Place(Placement{TaskID: "task", WorkflowID: workflows[0].ID, StageID: "build", Owner: OwnerHuman}))
+	must(t, ObservePullRequest(service, "task", ""))
+	must(t, ObservePullRequest(service, "task", "open"))
+	give(t, service, checks, CheckOutcome{Output: "broken"})
+	if standing, _ := Standing(service, "task"); !standing.Stage.ForUser || standing.Stage.Name != "Build" || len(agents.told) != 0 {
+		t.Fatalf("standing = %+v, told = %+v", standing, agents.told)
+	}
+}
+
+func TestStoppingTheChecksOfATaskWaitsForTheirEnd(t *testing.T) {
+	service, _, checks := guarded(t)
+	StopChecksOf(service, "task")
+	finish(t, service, "Build", "Check")
+	StopChecksOf(service, "task")
+	select {
+	case <-checks.stopped:
+	default:
+		t.Fatal("the checks still run")
 	}
 }

@@ -93,6 +93,27 @@ func TestStoppedChecksStopWhatTheyStarted(t *testing.T) {
 	}
 }
 
+func TestTheOutputTellsEveryFailure(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("the commands are those of a Unix shell")
+	}
+	script := "for number in $(seq 1 60); do echo \"test $number failed for a reason of its own\"; done; exit 1"
+	outcome, err := execute(context.Background(), script, t.TempDir(), time.Minute)
+	if err != nil || outcome.Passed || !strings.Contains(outcome.Output, "test 1 failed") || !strings.Contains(outcome.Output, "test 60 failed") {
+		t.Fatalf("outcome = %+v, %v", outcome, err)
+	}
+}
+
+func TestChecksThatLeaveAProcessBehindPass(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("the commands are those of a Unix shell")
+	}
+	outcome, err := execute(context.Background(), "sleep 7 & echo fine", t.TempDir(), time.Minute)
+	if err != nil || !outcome.Passed || !strings.Contains(outcome.Output, "fine") {
+		t.Fatalf("outcome = %+v, %v", outcome, err)
+	}
+}
+
 func TestTheEndOfALongOutputIsKept(t *testing.T) {
 	output := &endOfOutput{limit: 4}
 	for _, part := range []string{"abc", "defgh", "i"} {

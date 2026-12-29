@@ -51,7 +51,7 @@
         class="text-input"
         type="text"
         spellcheck="false"
-        placeholder="npm run lint && npm test"
+        placeholder="npm test"
         [value]="checks()"
         (input)="checks.set($any($event.target).value)"
       />
@@ -62,13 +62,18 @@
     </label>
     <ng-container dialog-footer>
       <button type="button" class="button" (click)="close()">{{ 'Cancel' | t }}</button>
-      <button type="button" class="button" [disabled]="saving()" (click)="save(task, false)">
+      <button
+        type="button"
+        class="button"
+        [disabled]="saving() || !loaded()"
+        (click)="save(task, false)"
+      >
         {{ 'Save' | t }}
       </button>
       <button
         type="button"
         class="button primary"
-        [disabled]="saving() || !command().trim()"
+        [disabled]="saving() || !loaded() || !command().trim()"
         (click)="save(task, true)"
       >
         <app-icon name="play" [size]="12" /> {{ 'Save and run' | t }}

@@ -1,6 +1,7 @@
 package workflows
 
 import (
+	"errors"
 	"strings"
 	"testing"
 )
@@ -125,6 +126,34 @@ func TestMessagesDoNotCancelAConversationThatWaits(t *testing.T) {
 	must(t, service.Instruct(Instruction{TaskID: "task", Message: "Look at the cart"}))
 	endTurn(service, agents)
 	if len(agents.told) != 1 || !agents.told[0].StartFresh || !strings.Contains(agents.told[0].Message, "Look at the cart") {
+		t.Fatalf("told = %+v", agents.told)
+	}
+}
+
+func TestAConversationTheNextStageWentOnWithIsTheOneToComeBackTo(t *testing.T) {
+	workflow := Workflow{Stages: []Stage{
+		{ID: "plan", Owner: OwnerAgent, FreshSession: true}, {ID: "build", Owner: OwnerAgent}, {ID: "review", Owner: OwnerAgent, FreshSession: true},
+	}}
+	planned, reviewed := Session{ID: "planned", ProviderIdentifier: "claude-code"}, Session{ID: "reviewed", ProviderIdentifier: "claude-code"}
+	history := []TaskMove{
+		{FromStageID: "plan", ToStageID: "build", session: planned},
+		{FromStageID: "build", ToStageID: "review", session: planned},
+		{FromStageID: "review", ToStageID: "build", session: reviewed},
+	}
+	build, _ := workflow.stage("build")
+	wanted := place{workflow: workflow, stage: build, owner: OwnerAgent}.conversationAt(history, reviewed, "claude-code")
+	if wanted.fresh || wanted.sessionID != planned.ID {
+		t.Fatalf("wanted = %+v, want the conversation the build went on with", wanted)
+	}
+}
+
+func TestAReportHeldBackComesWithTheNextMessage(t *testing.T) {
+	service, agents := reviewedApart(t)
+	agents.paused = errors.New("paused")
+	_, err := Finish(service, "task", "Build", "Check", "Changed a.go")
+	must(t, err)
+	must(t, service.Instruct(Instruction{TaskID: "task", Message: "Review it"}))
+	if len(agents.told) != 1 || !agents.told[0].StartFresh || !strings.Contains(agents.told[0].Message, "Changed a.go") {
 		t.Fatalf("told = %+v", agents.told)
 	}
 }

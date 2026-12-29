@@ -110,8 +110,14 @@ func (service *Service) moveTo(current place, target Stage, added step) (place, 
 	}
 	placement := Placement{TaskID: current.taskID, WorkflowID: current.workflow.ID, StageID: target.ID}
 	arrived := current
-	arrived.stage, arrived.owner, arrived.stopped = target, target.Owner, false
-	if target.tooManyRounds(append(history, move)) {
+	if target.ID == current.stage.ID {
+		// It stays with whoever has it.
+		placement.Owner = current.owner
+	} else {
+		arrived.stage, arrived.owner = target, target.Owner
+	}
+	arrived.stopped = false
+	if !arrived.forUser() && target.tooManyRounds(append(history, move)) {
 		move.Stopped, arrived.stopped = true, true
 		arrived.owner, placement.Owner = OwnerHuman, OwnerHuman
 	}

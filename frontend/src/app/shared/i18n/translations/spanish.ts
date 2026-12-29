@@ -2113,8 +2113,8 @@ export const SPANISH: Record<string, string> = {
   'This cannot be undone.': 'Esta acción no se puede deshacer.',
   'Close the workflow': 'Cerrar el flujo de trabajo',
   'Close the workflow {name}?': '¿Cerrar el flujo de trabajo {name}?',
-  'Its tasks, their worktrees and their agents stay, in the first workflow left. If you changed it or made it a favorite, open it again from “New workflow”.':
-    'Sus tareas, sus worktrees y sus agentes se conservan, en el primer flujo de trabajo restante. Si lo modificó o lo marcó como favorito, ábralo de nuevo desde «Nuevo flujo de trabajo».',
+  'Its tasks leave the factory with it, but keep their worktrees and their agents. Open it again from “New workflow” to find them there.':
+    'Sus tareas salen de la fábrica con él, pero conservan sus worktrees y sus agentes. Ábralo de nuevo desde «Nuevo flujo de trabajo» para encontrarlas.',
   Input: 'Entrada',
   Manual: 'Manual',
   'Change where the tasks come from. Drag the block, or use the arrow keys, to move it':

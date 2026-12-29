@@ -153,6 +153,9 @@ func ObservePullRequest(service *Service, taskID string, state string) error {
 	if err != nil {
 		return err
 	}
+	if later, err := service.movesLater(current, found, taskID, state); err != nil || (seen && later) {
+		return err
+	}
 	if err := service.repository.savePullRequestState(taskID, state); err != nil {
 		return err
 	}
@@ -204,6 +207,18 @@ func (service *Service) passOn(arrived place, wanted conversation, message strin
 	}
 	service.announce(arrived, problem)
 	return problem
+}
+
+// movesLater reports whether a pull request moves its task at a later reading:
+// once its closed workflow opens again, or once the agent at work in a stage
+// with checks ends its turn, unless it finishes the stage itself.
+func (service *Service) movesLater(current place, found bool, taskID string, state string) (bool, error) {
+	if !found {
+		_, placed, err := service.repository.placementOf(taskID)
+		return placed, err
+	}
+	target, moves := current.workflow.pullRequestStage(state)
+	return state == pullRequestOpen && moves && service.checks != nil && current.mustCheck(target) && service.agents.Busy(taskID), nil
 }
 
 func (arrived place) arrivalMessage() string {

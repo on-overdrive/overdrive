@@ -74,3 +74,17 @@ func TestTheTasksOfAClosedWorkflowComeBackWithIt(t *testing.T) {
 }
 
 func databaseOf(service *Service) *sql.DB { return service.repository.database }
+
+func TestAPullRequestMergedWhileItsWorkflowIsClosedMovesItsTaskLater(t *testing.T) {
+	service, _ := returned(t)
+	workflows, _ := service.List()
+	must(t, ObservePullRequest(service, "task", "open"))
+	must(t, service.Close(workflows[0].ID))
+	must(t, ObservePullRequest(service, "task", "merged"))
+	_, err := service.Reopen(workflows[0].ID)
+	must(t, err)
+	must(t, ObservePullRequest(service, "task", "merged"))
+	if stage := stageOf(t, service); stage != "Done" {
+		t.Fatalf("stage %q, want the merge followed", stage)
+	}
+}

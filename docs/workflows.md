@@ -112,7 +112,8 @@ turn them on; the templates come with them.
 - **The checks must pass** holds a task in its stage until the checks of its
   project pass. Their command belongs to the project, not to the workflow: set
   it under *Checks* in the run settings of the project, such as
-  `npm run lint && npm test`. Only you can change it, not the agents. When the agent finishes
+  `npm test`. It runs in your login shell, or in PowerShell on Windows, whose older
+  versions do not know `&&`. Only you can change it, not the agents. When the agent finishes
   the stage, Overdrive runs the command in the worktree: the task moves on once
   it succeeds, else the agent gets the end of the output and the task stays. A
   task sent back to an earlier stage is not checked, and neither is one you move
@@ -135,5 +136,5 @@ history: each move, who made it, the reports and what the checks gave.
 The *New workflow* screen shows your favorites, then the workflows you changed
 lately. Closing a workflow, from the menu of its tab, takes it out of the
 factory with its tasks but keeps it there, to open it again as you left it, tasks
-included. One you neither
-changed nor marked as a favorite is forgotten: start again from its template.
+included. One you neither changed nor marked as a favorite, and that has no
+task, is forgotten: start again from its template.

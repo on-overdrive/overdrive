@@ -448,6 +448,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 	if err := workflows.UseChecks(featureServices.Workflows, workflowChecks{service: featureServices.Checks, tasks: taskRepository}); err != nil {
 		slog.Error("reading the checks of the tasks", "error", err)
 	}
+	tasks.UseWorktreeChecks(featureServices.Tasks, worktreeChecks{service: featureServices.Workflows})
 	featureServices.Blueprints = workflows.NewBlueprintService(workflowRepository, settingsRepository, paths.BlueprintsDirectory())
 	featureServices.WorkflowHelp = workflows.NewAssistantService(workflowRepository, workflowAssistants{
 		assistantAgents: assistantAgents{registry: agentRegistry, options: agentsService},
