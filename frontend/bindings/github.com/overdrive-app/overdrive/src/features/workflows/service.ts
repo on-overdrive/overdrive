@@ -23,11 +23,12 @@ export function AgentRuns(taskID: string): $CancellablePromise<boolean> {
 }
 
 /**
- * Delete forgets a workflow. Its tasks stay, and follow their pull request in
- * the workflows left.
+ * Close takes a workflow out of the factory. Its tasks stay, and follow their
+ * pull request in the workflows left. One that is neither changed nor a
+ * favorite is forgotten: it is still where it came from.
  */
-export function Delete(id: string): $CancellablePromise<void> {
-    return $Call.ByID(998068413, id);
+export function Close(id: string): $CancellablePromise<void> {
+    return $Call.ByID(2041837118, id);
 }
 
 /**
@@ -35,6 +36,21 @@ export function Delete(id: string): $CancellablePromise<void> {
  */
 export function Enabled(): $CancellablePromise<boolean> {
     return $Call.ByID(715780527);
+}
+
+/**
+ * Forget deletes a closed workflow for good; an open one stays.
+ */
+export function Forget(id: string): $CancellablePromise<void> {
+    return $Call.ByID(1433061443, id);
+}
+
+/**
+ * History returns the favorites and the workflows that were changed, the last
+ * changed first.
+ */
+export function History(): $CancellablePromise<$models.KeptWorkflow[] | null> {
+    return $Call.ByID(1927459490);
 }
 
 /**
@@ -46,7 +62,7 @@ export function Instruct(instruction: $models.Instruction): $CancellablePromise<
 }
 
 /**
- * List returns every workflow, oldest first.
+ * List returns the workflows of the factory, oldest first.
  */
 export function List(): $CancellablePromise<$models.Workflow[] | null> {
     return $Call.ByID(3412126334);
@@ -67,6 +83,14 @@ export function Placements(): $CancellablePromise<$models.Placement[] | null> {
 }
 
 /**
+ * Reopen puts a closed workflow back in the factory, after the others: the
+ * first one takes the new tasks.
+ */
+export function Reopen(id: string): $CancellablePromise<$models.Workflow> {
+    return $Call.ByID(3825731859, id);
+}
+
+/**
  * Save creates the workflow, when it has no identifier, or replaces it.
  */
 export function Save(workflow: $models.Workflow): $CancellablePromise<$models.Workflow> {
@@ -79,6 +103,13 @@ export function Save(workflow: $models.Workflow): $CancellablePromise<$models.Wo
  */
 export function SetEnabled(enabled: boolean): $CancellablePromise<void> {
     return $Call.ByID(888740831, enabled);
+}
+
+/**
+ * SetFavorite marks a workflow as a favorite, or no longer.
+ */
+export function SetFavorite(id: string, favorite: boolean): $CancellablePromise<void> {
+    return $Call.ByID(3607562606, id, favorite);
 }
 
 /**

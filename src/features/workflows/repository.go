@@ -22,9 +22,9 @@ func NewRepository(connection *sql.DB) *Repository {
 	return &Repository{database: connection}
 }
 
-// List returns every workflow, oldest first.
+// List returns the workflows that are not closed, oldest first.
 func (repository *Repository) List() ([]Workflow, error) {
-	rows, err := repository.database.Query(`SELECT ` + workflowColumns + ` FROM workflows ORDER BY created_at, id`)
+	rows, err := repository.database.Query(`SELECT ` + workflowColumns + ` FROM workflows WHERE closed = 0 ORDER BY created_at, id`)
 	if err != nil {
 		return nil, fmt.Errorf("listing the workflows: %w", err)
 	}
@@ -74,15 +74,6 @@ func (repository *Repository) Save(workflow Workflow) error {
 		workflow.ID, workflow.Name, workflow.Icon, string(stages), string(links), input, database.FormatTime(workflow.CreatedAt))
 	if err != nil {
 		return fmt.Errorf("saving the workflow: %w", err)
-	}
-	return nil
-}
-
-// Delete removes a workflow and forgets the place of its tasks; a missing one
-// is not an error.
-func (repository *Repository) Delete(id string) error {
-	if _, err := repository.database.Exec(`DELETE FROM workflows WHERE id = ?`, id); err != nil {
-		return fmt.Errorf("deleting the workflow: %w", err)
 	}
 	return nil
 }
@@ -190,10 +181,12 @@ type row interface {
 	Scan(destinations ...any) error
 }
 
-func scan(source row) (Workflow, error) {
+// scan reads the columns of a workflow, then others.
+func scan(source row, others ...any) (Workflow, error) {
 	var workflow Workflow
 	var stages, links, input, createdAt string
-	if err := source.Scan(&workflow.ID, &workflow.Name, &workflow.Icon, &stages, &links, &input, &createdAt); err != nil {
+	columns := []any{&workflow.ID, &workflow.Name, &workflow.Icon, &stages, &links, &input, &createdAt}
+	if err := source.Scan(append(columns, others...)...); err != nil {
 		return Workflow{}, err
 	}
 	if err := json.Unmarshal([]byte(stages), &workflow.Stages); err != nil {

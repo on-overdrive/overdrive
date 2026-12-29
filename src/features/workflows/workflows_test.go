@@ -128,7 +128,7 @@ func TestPlacementsGoWithTheirTaskOrWorkflow(t *testing.T) {
 	if placements, _ := service.Placements(); len(placements) != 1 || placements[0].TaskID != "kept" {
 		t.Errorf("placements after the task = %+v", placements)
 	}
-	if err := service.Delete(workflow.ID); err != nil {
+	if err := service.Close(workflow.ID); err != nil {
 		t.Fatal(err)
 	}
 	if placements, _ := service.Placements(); len(placements) != 0 {

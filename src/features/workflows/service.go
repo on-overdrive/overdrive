@@ -1,6 +1,7 @@
 package workflows
 
 import (
+	"reflect"
 	"strings"
 	"sync"
 	"time"
@@ -28,7 +29,7 @@ func NewService(repository *Repository, agents Agents, settings Settings, publis
 	return &Service{repository: repository, agents: agents, settings: settings, publisher: publisher, now: time.Now, waiting: map[string]handOver{}}
 }
 
-// List returns every workflow, oldest first.
+// List returns the workflows of the factory, oldest first.
 func (service *Service) List() ([]Workflow, error) {
 	return service.repository.List()
 }
@@ -50,14 +51,14 @@ func (service *Service) Save(workflow Workflow) (Workflow, error) {
 			return Workflow{}, err
 		}
 		workflow.CreatedAt = existing.CreatedAt
+		if reflect.DeepEqual(workflow, existing) {
+			return workflow, nil
+		}
+		if err := service.repository.recordChange(workflow.ID, service.now()); err != nil {
+			return Workflow{}, err
+		}
 	}
 	return workflow, service.repository.Save(workflow)
-}
-
-// Delete forgets a workflow. Its tasks stay, and follow their pull request in
-// the workflows left.
-func (service *Service) Delete(id string) error {
-	return service.repository.Delete(id)
 }
 
 // Placements returns the place of every task the user put somewhere.
@@ -72,6 +73,11 @@ func (service *Service) Place(placement Placement) error {
 	workflow, err := service.repository.Find(placement.WorkflowID)
 	if err != nil {
 		return err
+	}
+	if closed, err := service.repository.isClosed(workflow.ID); err != nil {
+		return err
+	} else if closed {
+		return conflict("this workflow is closed: open it again first")
 	}
 	if _, found := workflow.stage(placement.StageID); !found {
 		return invalid("this stage is not in the workflow")

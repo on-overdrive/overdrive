@@ -117,6 +117,25 @@ export interface Instruction {
 }
 
 /**
+ * KeptWorkflow is a workflow the user changed or marked as a favorite, to find
+ * again even once closed.
+ */
+export interface KeptWorkflow {
+    "workflow": Workflow;
+    "favorite": boolean;
+
+    /**
+     * Open tells that it is in the factory.
+     */
+    "open": boolean;
+
+    /**
+     * UpdatedAt is zero for a favorite never changed.
+     */
+    "updatedAt": string;
+}
+
+/**
  * Link goes from a stage to one that may follow it.
  */
 export interface Link {

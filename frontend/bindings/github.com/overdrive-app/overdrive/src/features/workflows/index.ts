@@ -19,6 +19,7 @@ export type {
     BlueprintRepository,
     Input,
     Instruction,
+    KeptWorkflow,
     Link,
     Placement,
     Stage,
