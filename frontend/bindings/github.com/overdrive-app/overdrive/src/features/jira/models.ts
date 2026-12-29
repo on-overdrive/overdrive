@@ -86,6 +86,7 @@ export interface IssueSummary {
     "type": string;
     "status": string;
     "statusCategory": string;
+    "priority": string;
     "url": string;
 }
 

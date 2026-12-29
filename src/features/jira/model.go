@@ -72,5 +72,6 @@ type IssueSummary struct {
 	Type           string `json:"type"`
 	Status         string `json:"status"`
 	StatusCategory string `json:"statusCategory"`
+	Priority       string `json:"priority"`
 	URL            string `json:"url"`
 }

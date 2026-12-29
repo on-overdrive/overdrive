@@ -176,6 +176,23 @@ func TestSearchesIssuesOnCloudAndFallsBackOnServer(t *testing.T) {
 	}
 }
 
+func TestListsTheIssuesReadyToStart(t *testing.T) {
+	var searchedJQL string
+	server := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
+		searchedJQL = request.URL.Query().Get("jql")
+		_, _ = writer.Write([]byte(`{"issues":[{"key":"WEB-7","fields":{"summary":"Ready","priority":{"name":"High"},` +
+			`"status":{"name":"To Do","statusCategory":{"key":"new"}}}}]}`))
+	}))
+	t.Cleanup(server.Close)
+	results, err := newConnectedService(t, server.URL, "secret").ReadyIssues()
+	if err != nil || len(results) != 1 || results[0].Key != "WEB-7" || results[0].Priority != "High" {
+		t.Fatalf("ready issues = %+v, %v", results, err)
+	}
+	if searchedJQL != myReadyIssues {
+		t.Fatalf("searched %q", searchedJQL)
+	}
+}
+
 func TestSearchJQL(t *testing.T) {
 	cases := map[string]string{
 		"":                  myOpenIssues,
