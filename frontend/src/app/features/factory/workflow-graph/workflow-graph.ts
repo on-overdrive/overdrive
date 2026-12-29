@@ -117,19 +117,23 @@ export class WorkflowGraph {
     return input ? [...this.boxes(), inputBox(input)] : this.boxes();
   });
   /** The input leads to the stage new tasks enter by. */
-  protected readonly inputPath = computed(() => {
+  protected readonly inputDrawing = computed(() => {
     const workflow = this.store.workflow();
     const toStageId = workflow && entryStage(workflow)?.id;
-    return toStageId
-      ? drawLinks([{ fromStageId: INPUT_ID, toStageId, condition: '' }], this.everyBox()).path
-      : '';
+    const link = { fromStageId: INPUT_ID, toStageId: toStageId ?? '', condition: '' };
+    return drawLinks([link], this.everyBox());
   });
   protected readonly view = new GraphView(this.everyBox, () => this.store.workflow()?.id);
   protected readonly drawing = computed(() =>
     drawLinks(this.store.workflow()?.links ?? [], this.boxes()),
   );
-  /** The link under the pointer, which offers to add a stage on it. */
-  protected readonly hoveredLink = signal<Link | undefined>(undefined);
+  /** The links to add a stage on: those of the stages, then that of the input, which is not one. */
+  protected readonly insertions = computed(() => [
+    ...this.drawing().curves.map((curve) => ({ ...curve, inserted: curve.link })),
+    ...this.inputDrawing().curves.map((curve) => ({ ...curve, inserted: undefined })),
+  ]);
+  /** The stage that starts the link under the pointer, and the one that ends it. */
+  protected readonly hoveredLink = signal('');
   /** The link being pulled out of a stage, up to the pointer. */
   private readonly pulling = signal<{ fromId: string; position: Point } | undefined>(undefined);
   protected readonly pulled = computed(() => {
@@ -156,6 +160,10 @@ export class WorkflowGraph {
           ? this.menus.forStage(held.stage)
           : this.menus.forGraph(() => this.view.recenter()),
     );
+  }
+
+  protected keyOf(link: Link): string {
+    return `${link.fromStageId} ${link.toStageId}`;
   }
 
   /** Opens the menu of a link, to give it a condition or remove it. */

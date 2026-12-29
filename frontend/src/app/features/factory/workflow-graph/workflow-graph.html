@@ -1,32 +1,40 @@
 <div class="canvas">
   <svg aria-hidden="true">
-    <path [attr.d]="drawing().path + inputPath()" />
+    <path [attr.d]="drawing().path + inputDrawing().path" />
     @if (pulled(); as pulled) {
       <path class="pulled" [attr.d]="pulled.path" />
     }
-    @for (curve of drawing().curves; track curve.link.fromStageId + ' ' + curve.link.toStageId) {
+    @for (curve of drawing().curves; track keyOf(curve.link)) {
       <path
         class="link"
         [attr.d]="curve.path"
-        (pointerenter)="hoveredLink.set(curve.link)"
-        (pointerleave)="hoveredLink.set(undefined)"
+        (pointerenter)="hoveredLink.set(keyOf(curve.link))"
+        (pointerleave)="hoveredLink.set('')"
         (pointerdown)="$event.stopPropagation()"
         (click)="openLinkMenu($event, curve.link)"
         (contextmenu)="openLinkMenu($event, curve.link)"
       />
     }
+    @for (curve of inputDrawing().curves; track keyOf(curve.link)) {
+      <path
+        class="link input"
+        [attr.d]="curve.path"
+        (pointerenter)="hoveredLink.set(keyOf(curve.link))"
+        (pointerleave)="hoveredLink.set('')"
+      />
+    }
   </svg>
-  @for (curve of drawing().curves; track curve.link.fromStageId + ' ' + curve.link.toStageId) {
+  @for (curve of insertions(); track keyOf(curve.link)) {
     <button
       type="button"
       class="insert"
-      [class.shown]="hoveredLink() === curve.link"
+      [class.shown]="store.editing() || hoveredLink() === keyOf(curve.link)"
       [style.left.px]="curve.middle.x"
       [style.top.px]="curve.middle.y"
       [title]="'Add a stage here' | t"
       [attr.aria-label]="'Add a stage here' | t"
-      (click)="store.insertStage(curve.link)"
-      (contextmenu)="openLinkMenu($event, curve.link)"
+      (click)="store.insertStage(curve.inserted)"
+      (contextmenu)="curve.inserted && openLinkMenu($event, curve.inserted)"
     >
       <app-icon name="plus" [size]="12" />
     </button>

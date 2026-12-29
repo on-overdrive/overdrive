@@ -127,6 +127,17 @@ describe('WorkflowGraph', () => {
     link.dispatchEvent(new Event('pointerleave'));
     TestBed.tick();
     expect(shown()).toHaveLength(0);
+    host.querySelector('.link.input')!.dispatchEvent(new Event('pointerenter'));
+    TestBed.tick();
+    shown()[0].click();
+    expect(store.insertStage).toHaveBeenLastCalledWith(undefined);
+  });
+
+  it('shows every place to add a stage while the workflow is edited', () => {
+    store.editing.set(true);
+    TestBed.tick();
+    expect(host.querySelectorAll('.insert.shown')).toHaveLength(workflow.links!.length + 1);
+    store.editing.set(false);
   });
 
   it('moves the input, over the stage new tasks enter by until then', () => {

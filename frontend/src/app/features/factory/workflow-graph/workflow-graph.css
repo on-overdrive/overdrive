@@ -57,13 +57,16 @@ svg {
   cursor: pointer;
   pointer-events: stroke;
 }
+.link.input {
+  cursor: inherit;
+}
 .link:hover {
   stroke: color-mix(in srgb, var(--color-info) 30%, transparent);
 }
 :host(.dragging) :is(.link, .insert) {
   pointer-events: none;
 }
-/* In the middle of a link, shown while the pointer is on it. */
+/* In the middle of a link, shown while the pointer is on it or the workflow edited. */
 .insert {
   position: absolute;
   display: grid;

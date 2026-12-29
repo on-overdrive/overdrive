@@ -21,7 +21,7 @@ import { entryStage, factoryTask, type FactoryTask } from './factory-task';
 import type { Point } from './graph-geometry';
 import { InstructionsStore } from './instructions-store';
 import { QuestionsStore } from './questions-store';
-import { withStage, withStageOnLink } from './workflow-edits';
+import { withEntryStage, withStage, withStageOnLink } from './workflow-edits';
 import { workflowFrom, type WorkflowTemplate } from './workflow-templates';
 
 const WORKFLOW_STORAGE_KEY = 'overdrive.factory-workflow';
@@ -270,11 +270,13 @@ export class FactoryStore {
     return saved;
   }
 
-  /** Adds a stage in the middle of a link, and shows its settings. */
-  insertStage(link: Link): Promise<void> {
+  /** Adds a stage in the middle of a link, that of the input without one, and shows its settings. */
+  insertStage(link?: Link): Promise<void> {
     const added = { id: crypto.randomUUID(), name: this.i18n.t('New stage') };
     this.startEditing();
-    const saved = this.edit((workflow) => withStageOnLink(workflow, added, link));
+    const saved = this.edit((workflow) =>
+      link ? withStageOnLink(workflow, added, link) : withEntryStage(workflow, added),
+    );
     this.showStage(added.id);
     return saved;
   }

@@ -1,5 +1,7 @@
 import { Entry, Owner, type Link, type Stage, type Workflow } from '@backend/features/workflows';
-import { isVertical, STAGE_WIDTH, stageBox, type Point } from './graph-geometry';
+import { isVertical, STAGE_HEIGHT, STAGE_WIDTH, type Point } from './graph-geometry';
+import { entryStage } from './factory-task';
+import { inputOf } from './workflow-input';
 import { withRenamedMentions } from './stage-mentions';
 import { AGENT_OF_THE_TASK, COLUMN_STEP, ROW_STEP } from './workflow-templates';
 
@@ -41,15 +43,8 @@ export function withStageOnLink(
   if (!from || !to) {
     return workflow;
   }
-  const vertical = isVertical(stageBox(from, 0), stageBox(to, 0));
-  const [axis, step] = vertical ? (['y', ROW_STEP] as const) : (['x', COLUMN_STEP] as const);
-  const further = Math.max(from[axis], to[axis]);
-  const missing = Math.max(0, 2 * step - Math.abs(from[axis] - to[axis]));
-  const spaced = stages.map((stage) =>
-    stage[axis] >= further ? { ...stage, [axis]: stage[axis] + missing } : stage,
-  );
-  const middle = { x: Math.round((from.x + to.x) / 2), y: Math.round((from.y + to.y) / 2) };
-  middle[axis] += Math.round(missing / 2);
+  const { missing, axis, further, middle } = roomBetween(from, to);
+  const spaced = movedAway(stages, axis, further, missing);
   return {
     ...workflow,
     stages: [...spaced, newStage(added, firstFree(spaced, middle))],
@@ -62,6 +57,56 @@ export function withStageOnLink(
         : [existing],
     ),
   };
+}
+
+/**
+ * Adds a stage between the input and the stage new tasks enter by, in its
+ * place: they enter by the new one, which leads to it.
+ */
+export function withEntryStage(workflow: Workflow, added: { id: string; name: string }): Workflow {
+  const entry = entryStage(workflow);
+  if (!entry) {
+    return workflow;
+  }
+  const input = inputOf(workflow);
+  const { missing, axis, further, middle } = roomBetween(input, entry);
+  const spaced = movedAway(workflow.stages ?? [], axis, further, missing);
+  const stage = newStage(added, firstFree(spaced, middle));
+  const link = { fromStageId: stage.id, toStageId: entry.id, condition: '' };
+  const edited = {
+    ...workflow,
+    // An input beyond the stage moves away in its place.
+    input: input[axis] >= further ? { ...input, [axis]: input[axis] + missing } : workflow.input,
+    stages: [...spaced, stage],
+    links: [...(workflow.links ?? []), link],
+  };
+  return withStageChanges(edited, stage.id, { entry: Entry.EntryCreated });
+}
+
+/** Where a stage goes between two places, and how far to move what is beyond to fit it. */
+function roomBetween(from: Point, to: Point) {
+  const vertical = isVertical(
+    { ...from, id: '', height: STAGE_HEIGHT },
+    { ...to, id: '', height: STAGE_HEIGHT },
+  );
+  const axis = vertical ? 'y' : 'x';
+  const step = vertical ? ROW_STEP : COLUMN_STEP;
+  const missing = Math.max(0, 2 * step - Math.abs(from[axis] - to[axis]));
+  const middle = { x: Math.round((from.x + to.x) / 2), y: Math.round((from.y + to.y) / 2) };
+  middle[axis] += Math.round(missing / 2);
+  return { axis, missing, middle, further: Math.max(from[axis], to[axis]) } as const;
+}
+
+/** Moves the stages from a place on, down or to the right. */
+function movedAway(
+  stages: readonly Stage[],
+  axis: 'x' | 'y',
+  from: number,
+  distance: number,
+): Stage[] {
+  return stages.map((stage) =>
+    stage[axis] >= from ? { ...stage, [axis]: stage[axis] + distance } : stage,
+  );
 }
 
 function newStage(added: { id: string; name: string }, place: Point): Stage {

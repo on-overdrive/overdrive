@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Entry } from '@backend/features/workflows';
 import {
+  withEntryStage,
   withLink,
   withoutLink,
   withoutStage,
@@ -8,6 +9,7 @@ import {
   withStageChanges,
   withStageOnLink,
 } from './workflow-edits';
+import { inputOf, withInput } from './workflow-input';
 import { workflowFrom, WORKFLOW_TEMPLATES } from './workflow-templates';
 
 const simple = workflowFrom(WORKFLOW_TEMPLATES[0], (text) => text);
@@ -62,6 +64,29 @@ describe('the edits of a workflow', () => {
       [340, 40],
       [650, 40],
     ]);
+  });
+
+  it('adds the stage new tasks enter by, between the input and the one they did', () => {
+    const edited = withEntryStage(simple, added);
+    expect(places(edited)).toEqual({
+      new: [30, 40],
+      build: [30, 220],
+      review: [30, 400],
+      done: [30, 580],
+    });
+    expect(inputOf(edited)).toMatchObject({ x: 30, y: -140 });
+    expect(edited.links!.at(-1)).toEqual({ fromStageId: 'new', toStageId: 'build', condition: '' });
+    expect(edited.stages!.map(({ id, entry }) => [id, entry])).toEqual([
+      ['build', 'manual'],
+      ['review', 'pullRequestOpened'],
+      ['done', 'pullRequestMerged'],
+      ['new', 'created'],
+    ]);
+  });
+
+  it('moves the input away when it is under the first stage', () => {
+    const under = withInput(simple, { x: 30, y: 200 });
+    expect(inputOf(withEntryStage(under, added))).toMatchObject({ x: 30, y: 400 });
   });
 
   it('gives each way to enter to one stage', () => {
