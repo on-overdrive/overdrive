@@ -115,16 +115,6 @@ describe('WorkflowGraph', () => {
     expect(editedLinks()).toEqual(['build>review', 'review>done']);
   });
 
-  it('links a stage from its menu', () => {
-    const link = menuOf('.header').find((item) => item.label === 'Link to')!;
-    expect(link.items!.map((item) => [item.label, item.icon === 'check'])).toEqual([
-      ['Review', true],
-      ['Done', false],
-    ]);
-    link.items![1].run!();
-    expect(editedLinks()).toContain('build>done');
-  });
-
   it('moves a task from its menu', () => {
     const move = menuOf('.task').find((item) => item.label === 'Move to')!;
     expect(move.items!.map((item) => item.label)).toEqual(['Review', 'Done']);

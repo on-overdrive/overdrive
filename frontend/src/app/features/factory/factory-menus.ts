@@ -10,7 +10,7 @@ import { FactoryStore } from './factory-store';
 import type { FactoryTask } from './factory-task';
 import { NewTasks } from './new-tasks';
 import { stageIcon } from './stage-icon';
-import { withLink, withNewLink, withoutLink, withoutStage } from './workflow-edits';
+import { withLink, withoutLink, withoutStage } from './workflow-edits';
 
 /** The menus of a right click in the factory. */
 @Injectable({ providedIn: 'root' })
@@ -113,15 +113,6 @@ export class FactoryMenus {
         icon: 'edit',
         run: () => this.store.editStage(stage.id),
       },
-      {
-        label: 'Add a stage after it',
-        icon: 'plus',
-        run: () => {
-          this.store.showStage(stage.id);
-          this.addStage();
-        },
-      },
-      ...(stage.final ? [] : [this.linkItem(stage)]),
       {},
       {
         label: 'Remove the stage',
@@ -173,31 +164,6 @@ export class FactoryMenus {
 
   private setCondition(link: Link, condition: string): void {
     void this.store.edit((workflow) => withLink(workflow, { ...link, condition }));
-  }
-
-  /** Links a stage to others without the pointer; choosing a linked one again removes the link. */
-  private linkItem(stage: Stage): MenuItem {
-    const { stages, links } = this.store.workflow() ?? {};
-    const others = (stages ?? []).filter((other) => other.id !== stage.id);
-    return {
-      label: 'Link to',
-      icon: 'next',
-      disabled: others.length === 0,
-      items: others.map((other) => {
-        const ends = { fromStageId: stage.id, toStageId: other.id };
-        const linked = (links ?? []).some(
-          (link) => link.fromStageId === stage.id && link.toStageId === other.id,
-        );
-        return {
-          label: other.name,
-          icon: linked ? ('check' as const) : stageIcon(other.icon),
-          run: () =>
-            void this.store.edit((workflow) =>
-              linked ? withoutLink(workflow, ends) : withNewLink(workflow, stage.id, other.id),
-            ),
-        };
-      }),
-    };
   }
 
   forGraph(recenter: () => void): MenuItem[] {
