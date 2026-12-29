@@ -48,9 +48,11 @@ func (current place) conversationAt(history []TaskMove, latest Session, provider
 		return conversation{}
 	}
 	for index := len(history) - 1; index >= 0; index-- {
-		session := history[index].session
-		alone, seen := apart[session.ID]
-		if seen && !alone && session.ProviderIdentifier == providerIdentifier {
+		move, session := history[index], history[index].session
+		if !current.workflow.leftByWork(move) || session.ID == "" {
+			continue
+		}
+		if !apart[session.ID] && session.ProviderIdentifier == providerIdentifier {
 			return conversation{sessionID: session.ID}
 		}
 	}
@@ -66,14 +68,21 @@ func lastArrival(history []TaskMove) (TaskMove, bool) {
 	return TaskMove{}, false
 }
 
+// leftByWork reports whether a line of the history tells of a conversation the
+// work went on in: not one whose checks failed, nor one a finished task kept.
+func (workflow Workflow) leftByWork(move TaskMove) bool {
+	stage, _ := workflow.stage(move.FromStageID)
+	return move.arrives() && !stage.Final
+}
+
 // conversationsApart holds the conversations agents worked in, and whether
-// only stages that start their own did. No agent works in a stage of the user
-// or in a final one, whichever conversation the task leaves it with.
+// only stages that start their own did. No agent works in a stage of the user,
+// whichever conversation the task leaves it with.
 func (workflow Workflow) conversationsApart(history []TaskMove) map[string]bool {
 	apart := map[string]bool{}
 	for _, move := range history {
 		stage, found := workflow.stage(move.FromStageID)
-		if move.session.ID == "" || !move.arrives() || !found || stage.Final || stage.Owner == OwnerHuman {
+		if move.session.ID == "" || !workflow.leftByWork(move) || !found || stage.Owner == OwnerHuman {
 			continue
 		}
 		alone, seen := apart[move.session.ID]

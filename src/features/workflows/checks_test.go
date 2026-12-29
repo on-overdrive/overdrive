@@ -185,27 +185,46 @@ func TestChecksInterruptedByTheEndOfTheApplicationSaySo(t *testing.T) {
 	}
 }
 
-func TestAStageThatFixesAReviewIsChecked(t *testing.T) {
-	workflow := Workflow{
-		Stages: []Stage{
-			{ID: "plan", Owner: OwnerAgent, Entry: EntryCreated}, {ID: "build", Owner: OwnerAgent, Checks: true},
-			{ID: "review", Owner: OwnerAgent, Checks: true}, {ID: "fix", Owner: OwnerAgent, Checks: true}, {ID: "done", Final: true}, {ID: "abandoned", Final: true},
-		},
-		Links: []Link{
-			{FromStageID: "plan", ToStageID: "build"}, {FromStageID: "build", ToStageID: "plan"}, {FromStageID: "build", ToStageID: "review"},
-			{FromStageID: "review", ToStageID: "fix"}, {FromStageID: "fix", ToStageID: "review"}, {FromStageID: "review", ToStageID: "done"},
-			{FromStageID: "review", ToStageID: "build"}, {FromStageID: "build", ToStageID: "abandoned"},
-		},
+func TestOnlyALinkMarkedAsAReturnNeedsNoChecks(t *testing.T) {
+	stages := []Stage{
+		{ID: "build", Owner: OwnerAgent, Entry: EntryCreated}, {ID: "review", Owner: OwnerAgent, Checks: true},
+		{ID: "fix", Owner: OwnerAgent, Checks: true}, {ID: "approval", Owner: OwnerHuman, Entry: EntryPullRequestOpened}, {ID: "done", Final: true},
 	}
+	workflow := Workflow{Stages: stages, Links: []Link{
+		{FromStageID: "build", ToStageID: "review"}, {FromStageID: "review", ToStageID: "build", Returns: true},
+		{FromStageID: "review", ToStageID: "fix"}, {FromStageID: "fix", ToStageID: "review"}, {FromStageID: "fix", ToStageID: "done"},
+		{FromStageID: "review", ToStageID: "approval"},
+	}}
 	for _, testCase := range []struct {
 		from, to string
 		want     bool
-	}{{"build", "review", true}, {"build", "plan", false}, {"fix", "review", true}, {"review", "build", false}, {"review", "done", true}, {"fix", "plan", false}} {
+	}{
+		{"review", "build", false}, {"review", "fix", true}, {"fix", "review", true}, {"fix", "done", true},
+		// Without a link, as when a pull request opens.
+		{"fix", "approval", true}, {"build", "review", false},
+	} {
 		from, _ := workflow.stage(testCase.from)
 		to, _ := workflow.stage(testCase.to)
 		if got := (place{workflow: workflow, stage: from}).mustCheck(to); got != testCase.want {
 			t.Errorf("%s to %s: mustCheck = %v", testCase.from, testCase.to, got)
 		}
+	}
+}
+
+func TestAReviewWithChecksSendsBrokenWorkBack(t *testing.T) {
+	service, _, _ := guarded(t)
+	changed(t, service, func(stages map[string]*Stage) { stages["build"].Checks, stages["check"].Checks = false, true })
+	finish(t, service, "Build", "Check")
+	workflows, _ := service.List()
+	workflow := workflows[0]
+	for index, link := range workflow.Links {
+		workflow.Links[index].Returns = link.FromStageID == "check" && link.ToStageID == "build"
+	}
+	_, err := service.Save(workflow)
+	must(t, err)
+	finish(t, service, "Check", "Build")
+	if stage := stageOf(t, service); stage != "Build" || len(service.Checking()) != 0 {
+		t.Fatalf("stage %q, checking %q, want the work sent back at once", stage, service.Checking())
 	}
 }
 
@@ -266,6 +285,8 @@ func TestAnOpeningThatWaitedDoesNotBringATaskBack(t *testing.T) {
 	must(t, err)
 	give(t, service, checks, CheckOutcome{Passed: true})
 	agents.busy = false
+	// Overdrive restarts before the next reading.
+	service = NewService(service.repository, agents, service.settings, service.publisher)
 	must(t, ObservePullRequest(service, "task", "open"))
 	if stage := stageOf(t, service); stage != "Check" {
 		t.Fatalf("stage %q, want where the agent sent the task", stage)

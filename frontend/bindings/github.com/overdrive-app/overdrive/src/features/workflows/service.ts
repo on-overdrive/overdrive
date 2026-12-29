@@ -38,8 +38,8 @@ export function Checking(): $CancellablePromise<string[] | null> {
 
 /**
  * Close takes a workflow out of the factory, with its tasks, which come back
- * with it: their worktrees stay. One that is neither changed nor a
- * favorite is forgotten: it is still where it came from.
+ * with it: their worktrees stay. One without a task that is neither changed nor
+ * a favorite is forgotten: it is still where it came from.
  */
 export function Close(id: string): $CancellablePromise<void> {
     return $Call.ByID(2041837118, id);

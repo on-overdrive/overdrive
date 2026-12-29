@@ -2246,6 +2246,9 @@ export const CHINESE: Record<string, string> = {
   'Create one from the input of the graph, or add one from its menu in the sidebar':
     '从图的输入处新建一个，或在侧边栏的任务菜单中添加',
   'Before a task moves on': '任务前进之前',
+  'Sends the work back, without the checks': '退回工作，不运行检查',
+  'Mark the stages this one returns work to, such as a review that found problems: the checks would hold it here':
+    '标记此阶段会将工作退回到的阶段，例如发现问题的审查：否则检查会将任务留在此处',
   'The checks must pass': '检查必须通过',
   'A task moves on once the checks of its project pass, else its agent gets what failed. Set their command in the run settings of the project; without one, nothing is checked':
     '项目的检查通过后任务才会前进，否则其代理会收到失败内容。请在项目的运行设置中设置检查命令；没有命令则不检查',

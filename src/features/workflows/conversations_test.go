@@ -180,6 +180,14 @@ func TestOnlyTheConversationsAgentsWorkedInAreSharedOrApart(t *testing.T) {
 			{FromStageID: "review", ToStageID: "review", Checks: CheckFailed, session: session("abandoned")},
 			{FromStageID: "review", ToStageID: "build", session: session("reviewed")},
 		}, "reviewed"},
+		"built in another workflow": {[]TaskMove{
+			{FromStageID: "", ToStageID: "review", session: session("built")},
+			{FromStageID: "review", ToStageID: "build", session: session("reviewed")},
+		}, "reviewed"},
+		"built with the user": {[]TaskMove{
+			{FromStageID: "approval", ToStageID: "review", session: session("built")},
+			{FromStageID: "review", ToStageID: "build", session: session("reviewed")},
+		}, "reviewed"},
 	} {
 		wanted := place{workflow: workflow, stage: build, owner: OwnerAgent}.conversationAt(testCase.history, session(testCase.latest), "claude-code")
 		if wanted.sessionID != "built" {

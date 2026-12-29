@@ -12,8 +12,9 @@ label {
 label app-icon {
   color: var(--color-text-muted);
 }
-/* The condition belongs to the stage over it. */
-.condition {
+/* They belong to the stage over them. */
+.condition,
+.returns {
   margin-inline-start: var(--space-7);
 }
 .condition .field-label {

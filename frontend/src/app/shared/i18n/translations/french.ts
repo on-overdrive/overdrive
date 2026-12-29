@@ -2458,6 +2458,9 @@ export const FRENCH: Record<string, string> = {
   'Create one from the input of the graph, or add one from its menu in the sidebar':
     'Créez-en une depuis l’entrée du graphe, ou ajoutez-en une depuis son menu dans la barre latérale',
   'Before a task moves on': 'Avant qu’une tâche avance',
+  'Sends the work back, without the checks': 'Renvoie le travail, sans les vérifications',
+  'Mark the stages this one returns work to, such as a review that found problems: the checks would hold it here':
+    'Marquez les étapes auxquelles celle-ci renvoie le travail, comme une revue qui a trouvé des problèmes : les vérifications l’y retiendraient',
   'The checks must pass': 'Les vérifications doivent réussir',
   'A task moves on once the checks of its project pass, else its agent gets what failed. Set their command in the run settings of the project; without one, nothing is checked':
     'Une tâche avance une fois les vérifications de son projet réussies, sinon son agent reçoit ce qui a échoué. Définissez leur commande dans les réglages d’exécution du projet ; sans elle, rien n’est vérifié',

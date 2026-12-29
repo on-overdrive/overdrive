@@ -367,7 +367,10 @@ func (orchestrator *Orchestrator) Delete(request DeleteRequest) error {
 		removal := orchestrator.removalOf(task, project)
 		removal.DeleteBranch, removal.Force = request.DeleteBranch, request.Force
 		if err := orchestrator.dependencies.Worktrees.Remove(context.Background(), removal); err != nil {
-			resumeChecks()
+			// It may fail once the worktree is gone, over the branch.
+			if !orchestrator.dependencies.Worktrees.Missing(task.WorktreePath) {
+				resumeChecks()
+			}
 			return err
 		}
 	}

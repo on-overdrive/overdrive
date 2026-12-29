@@ -153,15 +153,17 @@ func ObservePullRequest(service *Service, taskID string, state string) error {
 	if err != nil {
 		return err
 	}
-	if later, err := service.movesLater(current, found, taskID, state); err != nil || (seen && later) {
+	openedIn, err := service.repository.openedIn(taskID)
+	if err != nil {
+		return err
+	}
+	if later, err := service.movesLater(current, found, taskID, state, openedIn); err != nil || (seen && later) {
 		return err
 	}
 	if err := service.repository.savePullRequestState(taskID, state); err != nil {
 		return err
 	}
-	openedIn, waited := service.openings[taskID]
-	delete(service.openings, taskID)
-	if waited && state == pullRequestOpen && openedIn != current.stage.ID {
+	if openedIn != "" && state == pullRequestOpen && openedIn != current.stage.ID {
 		// The task moved on by itself since: the opening has nothing to add.
 		return nil
 	}
@@ -218,7 +220,7 @@ func (service *Service) passOn(arrived place, wanted conversation, message strin
 // movesLater reports whether a pull request moves its task at a later reading:
 // once its closed workflow opens again, or once the agent at work in a stage
 // with checks ends its turn, unless it finishes the stage itself.
-func (service *Service) movesLater(current place, found bool, taskID string, state string) (bool, error) {
+func (service *Service) movesLater(current place, found bool, taskID string, state string, openedIn string) (bool, error) {
 	if !service.Enabled() {
 		return false, nil
 	}
@@ -226,15 +228,14 @@ func (service *Service) movesLater(current place, found bool, taskID string, sta
 		_, placed, err := service.repository.placementOf(taskID)
 		return placed, err
 	}
-	if openedIn, waits := service.openings[taskID]; state != pullRequestOpen || (waits && openedIn != current.stage.ID) {
+	if state != pullRequestOpen || (openedIn != "" && openedIn != current.stage.ID) {
 		return false, nil
 	}
 	target, moves := current.workflow.pullRequestStage(state)
 	if !moves || target.ID == current.stage.ID || service.checks == nil || !current.mustCheck(target) || !service.agents.Busy(taskID) {
 		return false, nil
 	}
-	service.openings[taskID] = current.stage.ID
-	return true, nil
+	return true, service.repository.saveOpenedIn(taskID, current.stage.ID)
 }
 
 func (arrived place) arrivalMessage() string {

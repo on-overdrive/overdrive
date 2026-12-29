@@ -29,9 +29,6 @@ type Service struct {
 	// lastRuns holds, by task, what closes once the last checks started have
 	// really ended: cancelled ones take a moment to stop.
 	lastRuns map[string]chan struct{}
-	// openings holds the stage each task was in when its pull request opened
-	// while its agent worked: the opening waits for the end of the turn.
-	openings map[string]string
 }
 
 // NewService returns the workflows service.
@@ -39,7 +36,7 @@ func NewService(repository *Repository, agents Agents, settings Settings, publis
 	return &Service{
 		repository: repository, agents: agents, settings: settings, publisher: publisher, now: time.Now,
 		waiting: map[string]handOver{}, checking: map[string]runningChecks{},
-		lastRuns: map[string]chan struct{}{}, openings: map[string]string{},
+		lastRuns: map[string]chan struct{}{},
 	}
 }
 

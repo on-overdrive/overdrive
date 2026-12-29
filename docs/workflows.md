@@ -111,15 +111,19 @@ turn them on; the templates come with them.
 
 - **The checks must pass** holds a task in its stage until the checks of its
   project pass. Their command belongs to the project, not to the workflow: set
-  it under *Checks* in the run settings of the project, such as
-  `npm test`. It runs in your login shell, or in PowerShell on Windows, whose older
-  versions do not know `&&`. Only you can change it, not the agents. When the agent finishes
+  it under *Checks* in the run settings of the project, such as `npm test`. It
+  runs in your login shell, or in PowerShell on Windows, whose older versions do
+  not know `&&`. Only you can change it, not the agents. When the agent finishes
   the stage, Overdrive runs the command in the worktree: the task moves on once
-  it succeeds, else the agent gets the end of the output and the task stays. A
-  task sent back to an earlier stage is not checked, unless its stage leads
-  nowhere else, and neither is one you move yourself. Checks stop after 15 minutes. When the files change while they run,
-  their result does not count: have git ignore what they write. Without a
-  command, tasks move on and their history says *Not checked*.
+  it succeeds, else the agent gets the end of the output and the task stays.
+  Checks stop after 15 minutes. When the files change while they run, their
+  result does not count: have git ignore what they write. Without a command,
+  tasks move on and their history says *Not checked*.
+
+  A stage that returns work, such as a review that finds failing tests, has to
+  let it go without the checks: mark the stage it returns to with *Sends the
+  work back, without the checks*, under *Next stages*. A task you move yourself
+  is not checked either.
 - **Start with a new conversation** gives the stage an agent that has not seen
   the work being done, for a review that judges it afresh. It knows the report
   of the stage before, which the agent then has to give. The stages without this

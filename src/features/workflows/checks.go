@@ -3,6 +3,7 @@ package workflows
 import (
 	"context"
 	"log/slog"
+	"slices"
 
 	"github.com/overdrive-app/overdrive/src/domain"
 )
@@ -119,27 +120,17 @@ func (service *Service) dropChecks(taskID string) {
 }
 
 // mustCheck reports whether a task cannot leave its stage for another before
-// checks pass: only on its way forward, since a return needs none.
+// checks pass: unless the user marked the link as sending the work back. The
+// links alone cannot tell a review that returns work from a fix that goes on
+// to its review.
 func (current place) mustCheck(target Stage) bool {
-	return current.stage.Checks && current.stage.Owner == OwnerAgent && !current.workflow.returnsTo(current.stage, target)
+	return current.stage.Checks && current.stage.Owner == OwnerAgent && !current.workflow.returns(current.stage, target)
 }
 
-// returnsTo reports whether a stage sends the work back to an earlier one. A
-// stage that only leads to earlier ones, such as one that fixes what a review
-// found, goes forward to them.
-func (workflow Workflow) returnsTo(from Stage, target Stage) bool {
-	earlier := workflow.before(from)
-	if target.Final || !earlier[target.ID] {
-		return false
-	}
-	linked := false
-	for _, next := range workflow.after(from.ID) {
-		if next.Final || !earlier[next.ID] {
-			return true
-		}
-		linked = linked || next.ID == target.ID
-	}
-	return !linked
+func (workflow Workflow) returns(from Stage, target Stage) bool {
+	return slices.ContainsFunc(workflow.Links, func(link Link) bool {
+		return link.Returns && link.FromStageID == from.ID && link.ToStageID == target.ID
+	})
 }
 
 // startChecks runs the checks a move needs, and reports whether it did. The

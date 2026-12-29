@@ -23,7 +23,7 @@ The workflow is JSON:
 - "maximumRounds" is how many times a task may come to the stage, or fail its checks, before the user takes over; 0 or left out for no limit.
 - "icon" is one of code, show, plan, approval, flag, stage.
 - "input" tells where the tasks come from: its "source" is manual, jira or linear.
-- "links": each goes from "fromStageId" to "toStageId", with a "condition" in a few words such as "tests fail", empty for always. When several links leave a stage, give each a condition but the usual one.`
+- "links": each goes from "fromStageId" to "toStageId", with a "condition" in a few words such as "tests fail", empty for always. When several links leave a stage, give each a condition but the usual one. A link has "returns": true when it sends the work back from a stage with "checks", as a review that found problems does: the task then goes there without the checks. Leave it out for any other link, also from a stage that fixes to the review that follows.`
 
 const improvementRules = `Rules:
 - Change only what the request needs. Keep the "id" of every stage that stays, even renamed: the tasks in it follow it.

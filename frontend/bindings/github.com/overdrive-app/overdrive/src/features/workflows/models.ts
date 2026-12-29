@@ -224,6 +224,12 @@ export interface Link {
      * Condition tells when to follow the link; empty for always.
      */
     "condition": string;
+
+    /**
+     * Returns marks a link that sends the work back: a stage whose checks must
+     * pass lets it go there without them.
+     */
+    "returns"?: boolean;
 }
 
 /**

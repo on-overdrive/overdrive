@@ -162,9 +162,27 @@ func (repository *Repository) pullRequestState(taskID string) (string, bool, err
 
 func (repository *Repository) savePullRequestState(taskID string, state string) error {
 	_, err := repository.database.Exec(`INSERT INTO workflow_pull_requests (task_id, state) VALUES (?, ?)
-		ON CONFLICT (task_id) DO UPDATE SET state = excluded.state`, taskID, state)
+		ON CONFLICT (task_id) DO UPDATE SET state = excluded.state, opened_in = ''`, taskID, state)
 	if err != nil {
 		return fmt.Errorf("saving the state of the pull request: %w", err)
+	}
+	return nil
+}
+
+// openedIn returns the stage a task was in when its pull request opened while
+// its agent worked, empty when no opening waits for the end of the turn.
+func (repository *Repository) openedIn(taskID string) (string, error) {
+	var stageID string
+	err := repository.database.QueryRow(`SELECT opened_in FROM workflow_pull_requests WHERE task_id = ?`, taskID).Scan(&stageID)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return "", fmt.Errorf("reading where the pull request opened: %w", err)
+	}
+	return stageID, nil
+}
+
+func (repository *Repository) saveOpenedIn(taskID string, stageID string) error {
+	if _, err := repository.database.Exec(`UPDATE workflow_pull_requests SET opened_in = ? WHERE task_id = ?`, stageID, taskID); err != nil {
+		return fmt.Errorf("saving where the pull request opened: %w", err)
 	}
 	return nil
 }

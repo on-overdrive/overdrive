@@ -2287,6 +2287,9 @@ export const ARABIC: Record<string, string> = {
   'Create one from the input of the graph, or add one from its menu in the sidebar':
     'أنشئ واحدة من مدخل المخطط، أو أضف واحدة من قائمتها في الشريط الجانبي',
   'Before a task moves on': 'قبل أن تتقدم المهمة',
+  'Sends the work back, without the checks': 'يعيد العمل دون الفحوصات',
+  'Mark the stages this one returns work to, such as a review that found problems: the checks would hold it here':
+    'حدّد المراحل التي تعيد هذه المرحلة العمل إليها، مثل مراجعة وجدت مشكلات: وإلا أبقته الفحوصات هنا',
   'The checks must pass': 'يجب أن تنجح الفحوصات',
   'A task moves on once the checks of its project pass, else its agent gets what failed. Set their command in the run settings of the project; without one, nothing is checked':
     'تتقدم المهمة عندما تنجح فحوصات مشروعها، وإلا يتلقى وكيلها ما فشل. اضبط أمرها في إعدادات تشغيل المشروع؛ ومن دونه لا يُفحص شيء',

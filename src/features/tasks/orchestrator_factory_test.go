@@ -79,11 +79,15 @@ func TestDeletingATaskStopsItsChecks(t *testing.T) {
 	if err := environment.orchestrator.Delete(DeleteRequest{TaskID: task.ID}); err == nil || len(checks.resumed) != 1 {
 		t.Fatalf("error = %v, resumed = %q, want the checks of a task that stays to go on", err, checks.resumed)
 	}
-	environment.worktrees.removalFailure = nil
+	environment.worktrees.missing = true
+	if err := environment.orchestrator.Delete(DeleteRequest{TaskID: task.ID}); err == nil || len(checks.resumed) != 1 {
+		t.Fatalf("error = %v, resumed = %q, want no checks without a worktree", err, checks.resumed)
+	}
+	environment.worktrees.missing, environment.worktrees.removalFailure = false, nil
 	if err := environment.orchestrator.Delete(DeleteRequest{TaskID: task.ID}); err != nil {
 		t.Fatal(err)
 	}
-	if len(checks.stopped) != 2 || checks.stopped[1] != task.ID || len(checks.resumed) != 1 {
+	if len(checks.stopped) != 3 || checks.stopped[2] != task.ID || len(checks.resumed) != 1 {
 		t.Fatalf("stopped = %q, resumed = %q", checks.stopped, checks.resumed)
 	}
 }

@@ -65,6 +65,9 @@ type Link struct {
 	ToStageID   string `json:"toStageId"`
 	// Condition tells when to follow the link; empty for always.
 	Condition string `json:"condition"`
+	// Returns marks a link that sends the work back: a stage whose checks must
+	// pass lets it go there without them.
+	Returns bool `json:"returns,omitempty"`
 }
 
 // Workflow is a graph of stages.
