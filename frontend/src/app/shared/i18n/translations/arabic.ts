@@ -2159,6 +2159,7 @@ export const ARABIC: Record<string, string> = {
     'بكلماتك أو اتركه فارغًا. الموافقة على مهمة تنقلها أولًا إلى مرحلة بلا شرط',
   'Add another stage to link this one to it': 'أضف مرحلة أخرى لربط هذه بها',
   'Delete the stage': 'حذف المرحلة',
+  'Click again to delete': 'انقر مرة أخرى للحذف',
   'Do what was asked, or the changes the review asks for. Run the tests, then push and open the pull request if there is none.':
     'نفّذ المطلوب أو التعديلات التي تطلبها المراجعة. شغّل الاختبارات ثم ادفع التغييرات وافتح طلب السحب إن لم يوجد.',
   'Write the plan of this task and stop there: change no file.':

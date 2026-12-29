@@ -2197,6 +2197,7 @@ export const SPANISH: Record<string, string> = {
     'Con sus palabras, o vacío. Aprobar una tarea la lleva primero a una etapa sin condición',
   'Add another stage to link this one to it': 'Añade otra etapa para enlazar esta con ella',
   'Delete the stage': 'Eliminar la etapa',
+  'Click again to delete': 'Haga clic otra vez para eliminar',
   'Do what was asked, or the changes the review asks for. Run the tests, then push and open the pull request if there is none.':
     'Haz lo que se pidió, o los cambios que pide la revisión. Ejecuta las pruebas, luego haz push y abre el pull request si no hay ninguno.',
   'Write the plan of this task and stop there: change no file.':

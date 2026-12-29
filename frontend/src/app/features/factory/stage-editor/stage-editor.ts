@@ -1,5 +1,6 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { Entry, Owner, type Stage } from '@backend/features/workflows';
+import { DeleteButton } from '@shared/delete-button/delete-button';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { Icon, type IconName } from '@shared/icon/icon';
@@ -51,6 +52,7 @@ const STAGE_ICONS: IconName[] = [
 @Component({
   selector: 'app-stage-editor',
   imports: [
+    DeleteButton,
     TranslatePipe,
     Icon,
     SegmentedControl,

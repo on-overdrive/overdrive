@@ -2120,6 +2120,7 @@ export const CHINESE: Record<string, string> = {
     '用您自己的话填写，也可留空。批准任务时优先进入没有条件的阶段',
   'Add another stage to link this one to it': '添加另一个阶段以便连接',
   'Delete the stage': '删除阶段',
+  'Click again to delete': '再次点击以删除',
   'Do what was asked, or the changes the review asks for. Run the tests, then push and open the pull request if there is none.':
     '完成所要求的工作，或审查提出的修改。运行测试，然后推送；如果还没有 pull request，就创建一个。',
   'Write the plan of this task and stop there: change no file.':

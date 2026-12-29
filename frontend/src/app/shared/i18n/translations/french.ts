@@ -2327,6 +2327,7 @@ export const FRENCH: Record<string, string> = {
     'Avec vos mots, ou vide. Approuver une tâche l’envoie d’abord vers une étape sans condition',
   'Add another stage to link this one to it': 'Ajoutez une autre étape pour y relier celle-ci',
   'Delete the stage': "Supprimer l'étape",
+  'Click again to delete': 'Recliquer pour supprimer',
   'Do what was asked, or the changes the review asks for. Run the tests, then push and open the pull request if there is none.':
     "Fais ce qui a été demandé, ou les corrections que demande la relecture. Lance les tests, puis pousse et ouvre la pull request s'il n'y en a pas.",
   'Write the plan of this task and stop there: change no file.':

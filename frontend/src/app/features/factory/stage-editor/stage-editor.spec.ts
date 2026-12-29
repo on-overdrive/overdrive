@@ -87,7 +87,12 @@ describe('StageEditor', () => {
   });
 
   it('deletes the stage and shows another', () => {
-    host.querySelector<HTMLElement>('.danger')!.click();
+    const press = () => host.querySelector<HTMLElement>('.danger')!.click();
+    const now = vi.spyOn(Date, 'now').mockReturnValue(1000);
+    press();
+    expect(store.stage()?.id).toBe('review');
+    now.mockReturnValue(2000);
+    press();
     expect(store.stage()?.id).toBe('build');
   });
 });

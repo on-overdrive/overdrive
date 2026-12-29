@@ -1,0 +1,30 @@
+:host {
+  display: block;
+}
+.button {
+  justify-content: center;
+  width: 100%;
+}
+svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* The lid turns around its left end. */
+.lid {
+  transform-origin: 2.5px 4px;
+  transition: transform 180ms ease-out;
+}
+.armed .lid {
+  transform: translateY(-1px) rotate(-28deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .lid {
+    transition: none;
+  }
+}

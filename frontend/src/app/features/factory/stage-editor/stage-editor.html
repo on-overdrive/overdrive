@@ -61,7 +61,5 @@
   <app-stage-links [stage]="stage()" />
 </section>
 <footer>
-  <button type="button" class="button ghost danger small" [disabled]="alone()" (click)="remove()">
-    <app-icon name="trash" [size]="14" />{{ 'Delete the stage' | t }}
-  </button>
+  <app-delete-button label="Delete the stage" [disabled]="alone()" (confirmed)="remove()" />
 </footer>

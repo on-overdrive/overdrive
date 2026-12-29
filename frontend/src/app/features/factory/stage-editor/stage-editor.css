@@ -68,8 +68,7 @@ footer {
   padding-top: var(--space-6);
   border-top: 1px solid var(--color-border);
 }
-app-segmented-control,
-footer .button {
+app-segmented-control {
   align-self: flex-start;
 }
 app-select-menu {
