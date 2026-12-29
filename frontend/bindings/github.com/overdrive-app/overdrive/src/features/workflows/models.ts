@@ -62,6 +62,41 @@ export enum Entry {
 };
 
 /**
+ * Exchange is a request of the user and what the agent answered.
+ */
+export interface Exchange {
+    "question": string;
+    "explanation": string;
+}
+
+/**
+ * Improvement is the answer of the agent.
+ */
+export interface Improvement {
+    "explanation": string;
+
+    /**
+     * Workflow is the workflow changed, not saved; nil when the agent only
+     * replied.
+     */
+    "workflow": Workflow | null;
+}
+
+/**
+ * ImprovementRequest is what the user wants of a workflow.
+ */
+export interface ImprovementRequest {
+    "workflow": Workflow;
+    "question": string;
+
+    /**
+     * Exchanges are those before, the oldest first, to follow up on.
+     */
+    "exchanges": Exchange[] | null;
+    "providerIdentifier": string;
+}
+
+/**
  * Input is the block of the graph the tasks of a workflow come from.
  */
 export interface Input {

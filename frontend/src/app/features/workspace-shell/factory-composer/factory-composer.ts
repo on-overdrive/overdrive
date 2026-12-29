@@ -10,6 +10,7 @@ import { ChatComposer } from '@features/chat/chat-composer/chat-composer';
 import type { Suggestion } from '@features/chat/chat-suggestions/chat-suggestions';
 import { FactoryStore } from '@features/factory/factory-store';
 import { InstructionsStore } from '@features/factory/instructions-store';
+import { WorkflowAssistantStore } from '@features/factory/workflow-assistant-store';
 import {
   matchingMentions,
   mentionedTasks,
@@ -18,18 +19,24 @@ import {
 } from '@features/factory/task-mentions';
 import { agentTerminalId, TerminalStatesStore } from '@features/layout/terminal-states-store';
 import { ContextUsage } from '@features/task-view/context-usage/context-usage';
+import { I18nStore } from '@shared/i18n/i18n-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
+import { FactoryAnswer } from '../factory-answer/factory-answer';
 
 const MENTION_LIMIT = 8;
+/** Writes about the workflow, even while a task is chosen. */
+const FACTORY_MENTION = 'factory';
+const FACTORY_MENTIONED = /(^|\s)@factory(?=$|[\s.,;:!?])[.,;:!?]*/giu;
 
 /**
  * The message field of the chats, over the factory: it writes to the agents
  * mentioned, or else to that of the chosen task, and has the tools of the
- * agent when there is only one.
+ * agent when there is only one. Without any, or with @factory, it asks the
+ * default agent to change the workflow on screen.
  */
 @Component({
   selector: 'app-factory-composer',
-  imports: [ChatComposer, ContextUsage, TranslatePipe],
+  imports: [ChatComposer, ContextUsage, FactoryAnswer, TranslatePipe],
   templateUrl: './factory-composer.html',
   styleUrl: './factory-composer.css',
 })
@@ -41,15 +48,28 @@ export class FactoryComposer {
   private readonly agents = inject(AgentsStore);
   private readonly selection = inject(SelectionStore);
   private readonly panels = inject(PanelsStore);
+  protected readonly assistant = inject(WorkflowAssistantStore);
+  private readonly i18n = inject(I18nStore);
   private readonly toasts = inject(ToastStore);
   private readonly composer = viewChild.required(ChatComposer);
 
   private readonly mentions = computed(() => mentionsOf(this.factory.tasks()));
+  /** A task with the same name keeps its mention. */
+  private readonly factoryMentioned = computed(
+    () =>
+      !this.mentions().has(FACTORY_MENTION) &&
+      this.composer().text().search(FACTORY_MENTIONED) >= 0,
+  );
   private readonly recipients = computed(() => {
+    if (this.factoryMentioned()) {
+      return [];
+    }
     const mentioned = mentionedTasks(this.composer().text(), this.mentions());
     const selected = this.factory.selected();
     return mentioned.length > 0 ? mentioned : selected ? [selected] : [];
   });
+  /** Whether the message is about the workflow, rather than for the agent of a task. */
+  protected readonly asksFactory = computed(() => this.recipients().length === 0);
   protected readonly names = computed(() =>
     this.recipients()
       .map((entry) => entry.task.title)
@@ -67,13 +87,19 @@ export class FactoryComposer {
   protected readonly agentName = computed(() =>
     this.agents.displayName(this.task()?.providerIdentifier ?? ''),
   );
-  protected readonly running = computed(() => this.terminals.stateOf(this.terminalId()).running);
+  protected readonly running = computed(() =>
+    this.asksFactory()
+      ? this.assistant.pending()
+      : this.terminals.stateOf(this.terminalId()).running,
+  );
   protected readonly working = computed(
     () =>
-      this.running() && this.statuses.statusOf(this.terminalId()) === TaskStatus.TaskStatusRunning,
+      this.running() &&
+      (this.asksFactory() ||
+        this.statuses.statusOf(this.terminalId()) === TaskStatus.TaskStatusRunning),
   );
-  protected readonly held = computed(
-    () => this.recipients().length === 0 || this.instructions.sending(),
+  protected readonly held = computed(() =>
+    this.asksFactory() ? this.assistant.pending() : this.instructions.sending(),
   );
 
   constructor() {
@@ -90,8 +116,9 @@ export class FactoryComposer {
   }
 
   /** The agents that match what follows an @. */
-  protected readonly suggested = (query: string): Suggestion[] =>
-    matchingMentions(this.mentions(), query, MENTION_LIMIT).map(([name, entry]) => ({
+  protected readonly suggested = (query: string): Suggestion[] => [
+    ...this.suggestedFactory(query),
+    ...matchingMentions(this.mentions(), query, MENTION_LIMIT).map(([name, entry]) => ({
       key: `task:${entry.task.id}`,
       icon: entry.look.icon,
       label: entry.task.title,
@@ -99,10 +126,45 @@ export class FactoryComposer {
       hint: entry.look.label,
       insert: `@${name}`,
       continues: false,
-    }));
+    })),
+  ];
+
+  private suggestedFactory(query: string): Suggestion[] {
+    if (this.mentions().has(FACTORY_MENTION) || !FACTORY_MENTION.startsWith(query.toLowerCase())) {
+      return [];
+    }
+    return [
+      {
+        key: FACTORY_MENTION,
+        icon: 'factory',
+        label: this.i18n.t('This workflow'),
+        detail: this.factory.workflow()?.name ?? '',
+        hint: '',
+        insert: `@${FACTORY_MENTION}`,
+        continues: false,
+      },
+    ];
+  }
+
+  /** Asks for a change of the workflow, and gives the message back when nothing came of it. */
+  private async askFactory(written: string): Promise<void> {
+    const question = withoutMentions(written, this.mentions())
+      .replace(FACTORY_MENTIONED, '$1')
+      .trim();
+    if (!question || !(await this.assistant.ask(question))) {
+      await Promise.resolve();
+      // What the user wrote meanwhile stays.
+      if (!this.composer().text().trim()) {
+        this.composer().restore(written);
+      }
+    }
+  }
 
   /** Sends a message to its agents, and gives it back for those that did not get it. */
   protected async send(written: string): Promise<void> {
+    if (this.asksFactory()) {
+      return this.askFactory(written);
+    }
     const mentions = this.mentions();
     const tasks = this.recipients().map((entry) => entry.task);
     const message = withoutMentions(written, mentions);
@@ -117,6 +179,10 @@ export class FactoryComposer {
   }
 
   protected async stop(): Promise<void> {
+    if (this.asksFactory()) {
+      this.assistant.stop();
+      return;
+    }
     try {
       await ConversationsService.Interrupt(this.taskId(), this.terminalId());
     } catch (error) {

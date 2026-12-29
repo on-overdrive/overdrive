@@ -6,6 +6,10 @@ import { ChatDraftStore } from '@features/chat/chat-draft-store';
 import { FactoryStore } from '@features/factory/factory-store';
 import type { FactoryTask } from '@features/factory/factory-task';
 import { InstructionsStore } from '@features/factory/instructions-store';
+import {
+  WorkflowAssistantStore,
+  type WorkflowAnswer,
+} from '@features/factory/workflow-assistant-store';
 import { FactoryComposer } from './factory-composer';
 
 const entry = (id: string, title: string) =>
@@ -21,6 +25,16 @@ const theme = entry('2', 'Light theme');
 describe('FactoryComposer', () => {
   const selected = signal<FactoryTask | undefined>(undefined);
   const instructions = { sending: signal(false), send: vi.fn() };
+  const workflow = signal({ id: 'simple', name: 'Simple' });
+  const assistant = {
+    pending: signal(false),
+    answer: signal<WorkflowAnswer | undefined>(undefined),
+    agentName: () => 'Claude Code',
+    ask: vi.fn(),
+    stop: vi.fn(),
+    undo: vi.fn(),
+    dismiss: vi.fn(),
+  };
   let fixture: ComponentFixture<FactoryComposer>;
   const element = () => fixture.nativeElement as HTMLElement;
   const field = () => element().querySelector('textarea')!;
@@ -31,9 +45,12 @@ describe('FactoryComposer', () => {
     Element.prototype.scrollIntoView ??= vi.fn();
     selected.set(undefined);
     instructions.send.mockReset().mockResolvedValue([]);
+    assistant.ask.mockReset().mockResolvedValue(true);
+    assistant.answer.set(undefined);
     TestBed.configureTestingModule({
       providers: [
-        { provide: FactoryStore, useValue: { tasks: signal([login, theme]), selected } },
+        { provide: FactoryStore, useValue: { tasks: signal([login, theme]), selected, workflow } },
+        { provide: WorkflowAssistantStore, useValue: assistant },
         { provide: InstructionsStore, useValue: instructions },
       ],
     });
@@ -67,7 +84,8 @@ describe('FactoryComposer', () => {
 
   it('completes a mention with the keyboard, then sends to its agent', async () => {
     await type('@');
-    expect(options()).toEqual(['Fix login', 'Light theme']);
+    expect(options()).toEqual(['This workflow', 'Fix login', 'Light theme']);
+    await press('ArrowDown');
     await press('ArrowDown');
     await press('Enter');
     expect(field().value).toBe('@light-theme ');
@@ -78,15 +96,47 @@ describe('FactoryComposer', () => {
     expect(field().value).toBe('');
   });
 
-  it('writes to the chosen task without a mention, and keeps the text without either', async () => {
-    await type('rebase it');
-    await press('Enter');
-    expect(instructions.send).not.toHaveBeenCalled();
+  it('writes to the chosen task without a mention', async () => {
     selected.set(login);
     await fixture.whenStable();
-    expect(field().value).toBe('rebase it');
+    await type('rebase it');
     await press('Enter');
     expect(instructions.send).toHaveBeenCalledExactlyOnceWith([login.task], 'rebase it');
+    expect(assistant.ask).not.toHaveBeenCalled();
+  });
+
+  it('asks to change the workflow without a task, or with its mention', async () => {
+    await type('add a stage for the tests');
+    await press('Enter');
+    expect(assistant.ask).toHaveBeenLastCalledWith('add a stage for the tests');
+    selected.set(login);
+    await type('@fac');
+    expect(options()).toEqual(['This workflow']);
+    await type('@factory: improve it');
+    await press('Enter');
+    expect(assistant.ask).toHaveBeenLastCalledWith('improve it');
+    expect(instructions.send).not.toHaveBeenCalled();
+  });
+
+  it('gives a request the agent did not answer back', async () => {
+    assistant.ask.mockResolvedValue(false);
+    await type('improve it');
+    await press('Enter');
+    await vi.waitFor(() => expect(field().value.trim()).toBe('improve it'));
+  });
+
+  it('shows what changed, with a way back only when something did', async () => {
+    const undo = () =>
+      [...element().querySelectorAll<HTMLButtonElement>('app-factory-answer .button')][0];
+    assistant.answer.set({ workflowId: 'simple', explanation: 'It looks fine.' });
+    await fixture.whenStable();
+    expect(element().querySelector('app-factory-answer')!.textContent).toContain('looks fine');
+    expect(undo()).toBeUndefined();
+    const before = {} as WorkflowAnswer['before'];
+    assistant.answer.set({ workflowId: 'simple', explanation: 'Added tests.', before });
+    await fixture.whenStable();
+    undo().click();
+    expect(assistant.undo).toHaveBeenCalledOnce();
   });
 
   it('gives the message back for the agents that did not get it', async () => {

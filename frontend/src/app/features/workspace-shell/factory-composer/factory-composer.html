@@ -1,6 +1,7 @@
+<app-factory-answer />
 <app-chat-composer
   draftKey="factory"
-  placeholder="Write to an agent: @ mentions one or several"
+  placeholder="Ask to change this workflow, or write to an agent with @"
   [taskId]="task()?.id ?? ''"
   [terminalId]="terminalId()"
   [provider]="task()?.providerIdentifier ?? ''"
@@ -16,7 +17,9 @@
 >
   <ng-container ngProjectAs="[chatComposerTool]">
     <span class="recipients" [title]="names()">{{
-      names() ? ('To {names}' | t: { names: names() }) : ('Choose a task or mention one with @' | t)
+      asksFactory()
+        ? ('{agent} changes this workflow' | t: { agent: assistant.agentName() })
+        : ('To {names}' | t: { names: names() })
     }}</span>
     @if (task(); as task) {
       <app-context-usage [taskId]="task.id" [paneId]="terminalId()" />

@@ -179,6 +179,17 @@ describe('FactoryStore', () => {
     ]);
   });
 
+  it('arranges a replaced workflow only when its graph is another', async () => {
+    const before = store.workflow()!;
+    const placed = before.stages!.map((stage) => ({ ...stage, x: stage.x + 7 }));
+    await store.replace({ ...before, name: 'Renamed', stages: placed });
+    expect(store.workflow()!.stages).toEqual(placed);
+    const added = { ...placed[0], id: 'tests', name: 'Tests', x: placed[0].x, y: placed[0].y };
+    await store.replace({ ...store.workflow()!, stages: [...placed, added] });
+    const places = store.workflow()!.stages!.map(({ x, y }) => `${x} ${y}`);
+    expect(new Set(places).size).toBe(placed.length + 1);
+  });
+
   it('arranges the stages, and puts them back without losing what changed since', async () => {
     await store.moveStage(store.workflow()!, 'done', { x: 700, y: 10 });
     await store.arrange(() => 98);

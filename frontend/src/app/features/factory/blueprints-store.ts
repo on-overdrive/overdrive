@@ -1,9 +1,7 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { Dialogs } from '@wailsio/runtime';
-import { Service as AgentsService } from '@backend/features/agents';
 import {
   BlueprintService,
-  Owner,
   type BlueprintRepository,
   type Workflow,
 } from '@backend/features/workflows';
@@ -15,6 +13,7 @@ import { readFailure } from '@core/runtime/failure';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { blueprintFileName } from './blueprint-file-name';
 import { FactoryStore } from './factory-store';
+import { unguardedStages } from './unguarded-stages';
 
 const BLUEPRINT_FILTER = { DisplayName: 'JSON', Pattern: '*.json' };
 
@@ -141,7 +140,7 @@ export class BlueprintsStore {
   async add(workflow: Workflow): Promise<void> {
     let stages: string[];
     try {
-      stages = await this.unguardedStages(workflow);
+      stages = (await unguardedStages(workflow)).map((stage) => stage.name);
     } catch (error) {
       this.toasts.showFailure(error);
       return;
@@ -160,25 +159,6 @@ export class BlueprintsStore {
     if (agreed) {
       await this.factory.add(workflow, true);
     }
-  }
-
-  /** The stages whose agent runs in a mode its catalog calls dangerous. */
-  private async unguardedStages(workflow: Workflow): Promise<string[]> {
-    const chosen = (workflow.stages ?? []).filter(
-      (stage) => stage.owner === Owner.OwnerAgent && !stage.final && stage.agent.mode,
-    );
-    if (chosen.length === 0) {
-      return [];
-    }
-    const catalogs = (await AgentsService.Catalogs()) ?? {};
-    return chosen
-      .filter(({ agent }) => {
-        const modes = catalogs[agent.providerIdentifier]?.modes ?? [];
-        const known = modes.find((mode) => mode.identifier === agent.mode);
-        // A mode unknown here may be dangerous too.
-        return !known || known.dangerous;
-      })
-      .map((stage) => stage.name);
   }
 
   private fail(url: string, message: string): void {

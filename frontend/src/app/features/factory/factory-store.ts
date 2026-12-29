@@ -18,7 +18,7 @@ import { ProjectsStore } from '@core/workspace/projects-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { entryStage, factoryTask, type FactoryTask } from './factory-task';
-import type { Point } from './graph-geometry';
+import { stageBox, type Point } from './graph-geometry';
 import { InstructionsStore } from './instructions-store';
 import { QuestionsStore } from './questions-store';
 import { withEntryStage, withStage, withStageOnLink } from './workflow-edits';
@@ -300,6 +300,26 @@ export class FactoryStore {
     await this.save(arranged(before, heightOf));
   }
 
+  /** Puts a workflow back as it was, places included. */
+  restore(workflow: Workflow): Promise<void> {
+    return this.save(workflow);
+  }
+
+  /** Replaces a workflow by a changed version, arranged again when its graph is another. */
+  async replace(changed: Workflow): Promise<void> {
+    const before = this.workflows().find((workflow) => workflow.id === changed.id);
+    if (!before) {
+      return;
+    }
+    const heightOf = (stage: Stage) => {
+      const placed = this.tasks().filter(
+        (entry) => entry.workflowId === changed.id && entry.stage.id === stage.id,
+      );
+      return stageBox(stage, placed.length).height;
+    };
+    await this.save(graphOf(before) === graphOf(changed) ? changed : arranged(changed, heightOf));
+  }
+
   rename(workflow: Workflow, name: string): Promise<void> {
     return this.save({ ...workflow, name });
   }
@@ -409,6 +429,13 @@ export class FactoryStore {
       await this.refresh();
     }
   }
+}
+
+/** The stages of a workflow and what links them, whatever they hold. */
+function graphOf(workflow: Workflow): string {
+  const stages = (workflow.stages ?? []).map((stage) => stage.id);
+  const links = (workflow.links ?? []).map((link) => `${link.fromStageId} ${link.toStageId}`);
+  return JSON.stringify([stages.sort(), links.sort()]);
 }
 
 function readChosenWorkflow(): string {

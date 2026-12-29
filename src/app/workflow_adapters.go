@@ -165,3 +165,28 @@ func withoutStages(servers func(string, []string) []agents.MCPServer, settings w
 		return servers(taskID, leftOutTools)
 	}
 }
+
+// workflowAssistants are the agents that change a workflow on request, and
+// those its stages can choose.
+type workflowAssistants struct {
+	assistantAgents
+}
+
+// Options gives the agents a stage can start with an instruction, as its
+// settings do.
+func (adapter workflowAssistants) Options() []workflows.AgentOption {
+	catalogs := adapter.options.Catalogs()
+	options := []workflows.AgentOption{}
+	for _, provider := range adapter.options.Providers() {
+		if !provider.Installed || provider.Disabled || !provider.SupportsPrompt {
+			continue
+		}
+		catalog := catalogs[provider.Identifier]
+		option := workflows.AgentOption{Identifier: provider.Identifier, Models: catalog.Models, Efforts: catalog.Efforts}
+		for _, mode := range catalog.Modes {
+			option.Modes = append(option.Modes, workflows.ModeOption{Identifier: mode.Identifier, Dangerous: mode.Dangerous})
+		}
+		options = append(options, option)
+	}
+	return options
+}

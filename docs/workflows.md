@@ -69,6 +69,15 @@ agent picks it from the issue, the README of the projects and their last tasks,
 and asks you to choose when it cannot tell. Another choice is kept for the workflow. Search to start
 any other issue. An issue already in the factory shows its task instead.
 
+## Asking for a change
+
+With no task chosen, the message field under the graph changes the workflow: ask
+for a stage, for clearer instructions, or just to improve it. Write `@factory` to
+do so while a task is chosen. The default agent, Claude Code, Codex or OpenCode,
+gets the workflow, not your code. The change applies at once and *Undo* puts the
+workflow back. A stage that would work without asking for permission needs your
+agreement first.
+
 ## Finding a workflow again
 
 The *New workflow* screen shows your favorites, then the workflows you changed
