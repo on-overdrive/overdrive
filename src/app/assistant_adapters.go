@@ -45,7 +45,8 @@ func (adapter assistantAgents) commandWith(providerIdentifier string, once agent
 	chosen := options.Work[adapter.work]
 	model := cmp.Or(strings.TrimSpace(once.Model), strings.TrimSpace(chosen.Model), strings.TrimSpace(options.Model))
 	effort := adapter.options.Catalogs()[providerIdentifier].EffortArgumentsFor(cmp.Or(once.Effort, chosen.Effort))
-	return assistant.Command{AgentName: name, Arguments: oneShot.OneShot(model, effort...).Arguments}, nil
+	answering := oneShot.OneShot(model, effort...)
+	return assistant.Command{AgentName: name, Arguments: answering.Arguments, Environment: answering.Environment}, nil
 }
 
 // assistantProjects tells the assistant where a project is.

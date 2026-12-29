@@ -2,6 +2,7 @@
 package claudecode
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"os"
@@ -71,15 +72,19 @@ func (provider *Provider) UseDefaultAccount(directory func() string) {
 // defaultAccountDirectory returns the configuration folder of the default
 // Claude account.
 func (provider *Provider) defaultAccountDirectory() string {
+	return cmp.Or(provider.addedDefaultAccount(), ConfigurationDirectory())
+}
+
+// addedDefaultAccount returns the folder of the default account when the user
+// added it, empty for the one Claude Code uses on its own.
+func (provider *Provider) addedDefaultAccount() string {
 	provider.mutex.Lock()
 	defaultAccount := provider.defaultAccount
 	provider.mutex.Unlock()
-	if defaultAccount != nil {
-		if directory := defaultAccount(); directory != "" {
-			return directory
-		}
+	if defaultAccount == nil {
+		return ""
 	}
-	return ConfigurationDirectory()
+	return defaultAccount()
 }
 
 // folders returns a folder of each Claude account, such as its "projects",

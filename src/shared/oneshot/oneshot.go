@@ -29,6 +29,9 @@ type Command struct {
 	AgentName string
 	// Arguments start with the executable.
 	Arguments []string
+	// Environment is added to that of the application, such as the folder of
+	// the account the agent runs with.
+	Environment map[string]string
 }
 
 // Run asks the agent the question from the directory and returns what it
@@ -44,6 +47,9 @@ func Run(ctx context.Context, command Command, directory string, question string
 	child := exec.CommandContext(ctx, executable, append(leading, command.Arguments[1:]...)...)
 	child.Dir = directory
 	child.Env = append(os.Environ(), "PATH="+executablelookup.SearchPath())
+	for name, value := range command.Environment {
+		child.Env = append(child.Env, name+"="+value)
+	}
 	child.Stdin = strings.NewReader(question)
 	child.WaitDelay = outputClosingDelay
 	var output, errorOutput bytes.Buffer
