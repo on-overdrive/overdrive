@@ -175,14 +175,14 @@ export class FactoryMenus {
       {
         label: editing ? 'Finish editing' : 'Edit the workflow',
         icon: editing ? 'check' : 'edit',
-        run: () => this.store.editing.set(!editing),
+        run: () => (editing ? this.store.finishEditing() : this.store.startEditing()),
       },
       { label: 'Show the whole graph', icon: 'factory', run: recenter },
     ];
   }
 
   private addStage(): void {
-    this.store.editing.set(true);
+    this.store.startEditing();
     void this.store.addStage();
   }
 

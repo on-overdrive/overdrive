@@ -2132,8 +2132,9 @@ export const CHINESE: Record<string, string> = {
   'Choose a task or mention one with @': '选择一个任务，或用 @ 提及',
   'Instruction for the agent': '给智能体的指令',
   'No task yet': '还没有任务',
-  'Create one: it shows in the graph, and you can write to its agent below':
-    '创建一个：它会显示在图中，你可以在下方给它的智能体写消息',
+  'Create one from the input of the graph, and write to its agent below':
+    '从图中的输入块创建一个，并在下方给它的智能体写消息',
+  'The changes are discarded': '更改已放弃',
   'Do you trust this project?': '你信任这个项目吗？',
   'Its files can run code without asking. The agent waits for your answer to start.':
     '其文件可以在不询问的情况下运行代码。智能体正在等待你的回答才能开始。',

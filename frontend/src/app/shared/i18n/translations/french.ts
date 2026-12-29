@@ -2340,8 +2340,9 @@ export const FRENCH: Record<string, string> = {
   'Choose a task or mention one with @': 'Choisissez une tâche ou mentionnez-en une avec @',
   'Instruction for the agent': "Instruction pour l'agent",
   'No task yet': 'Aucune tâche pour l’instant',
-  'Create one: it shows in the graph, and you can write to its agent below':
-    'Créez-en une : elle apparaît dans le graphe, et vous pouvez écrire à son agent en dessous',
+  'Create one from the input of the graph, and write to its agent below':
+    'Créez-en une depuis l’entrée du graphe, et écrivez à son agent en dessous',
+  'The changes are discarded': 'Les modifications sont annulées',
   'Do you trust this project?': 'Faites-vous confiance à ce projet ?',
   'Its files can run code without asking. The agent waits for your answer to start.':
     "Ses fichiers peuvent exécuter du code sans demander. L'agent attend votre réponse pour démarrer.",

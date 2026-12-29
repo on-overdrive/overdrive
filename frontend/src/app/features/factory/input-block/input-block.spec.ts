@@ -19,10 +19,13 @@ describe('InputBlock', () => {
   const workflow = signal(first);
   const startFrom = vi.fn();
   const chosen = vi.fn();
+  const wanted = vi.fn();
+  const projects = signal([{ id: 'web' }]);
 
   beforeEach(() => {
     vi.clearAllMocks();
     workflow.set(first);
+    projects.set([{ id: 'web' }]);
     TestBed.configureTestingModule({
       providers: [
         {
@@ -32,7 +35,7 @@ describe('InputBlock', () => {
             nameOf: (tracker: IssueTracker) => ({ jira: 'Jira', linear: 'Linear' })[tracker],
           },
         },
-        { provide: NewTasks, useValue: { startFrom, projects: signal([{ id: 'web' }]) } },
+        { provide: NewTasks, useValue: { startFrom, projects } },
         { provide: FactoryStore, useValue: { workflow, workflows: signal([first, second]) } },
       ],
     });
@@ -43,6 +46,7 @@ describe('InputBlock', () => {
     const fixture = TestBed.createComponent(InputBlock);
     fixture.componentRef.setInput('source', source);
     fixture.componentInstance.sourceChosen.subscribe(chosen);
+    fixture.componentInstance.projectWanted.subscribe(wanted);
     fixture.detectChanges();
     const host = fixture.nativeElement as HTMLElement;
     return {
@@ -74,6 +78,15 @@ describe('InputBlock', () => {
     expect(action.textContent).toContain('Pick a Jira issue');
     action.click();
     expect(startFrom).toHaveBeenLastCalledWith(expect.anything(), undefined, 'jira');
+  });
+
+  it('asks for a project first', () => {
+    projects.set([]);
+    const { action } = show(InputSource.InputJira, ['jira']);
+    expect(action.textContent).toContain('Add a project');
+    action.click();
+    expect(wanted).toHaveBeenCalledOnce();
+    expect(startFrom).not.toHaveBeenCalled();
   });
 
   it('writes the task by hand while its tracker is not connected, in its own workflow', () => {

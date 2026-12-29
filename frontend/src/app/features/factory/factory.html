@@ -5,7 +5,6 @@
   }
   @if (store.loaded() && !choosing()) {
     <span class="spacer"></span>
-    <app-new-task-button (projectWanted)="projectWanted.emit($event)" />
     @if (store.waiting().length; as count) {
       <button type="button" class="waiting" (click)="store.showNextWaiting()">
         <app-icon name="bell" [size]="14" />{{ 'Waiting for you: {count}' | t: { count } }}
@@ -18,21 +17,21 @@
         (pressed)="blueprints.exportWorkflow(workflow)"
       />
     }
+    @if (store.editing()) {
+      <button type="button" class="button" (click)="store.cancelEditing()">
+        {{ 'Cancel' | t }}
+      </button>
+    }
     <button
       type="button"
       class="button"
       [class.primary]="store.editing()"
-      (click)="store.editing.set(!store.editing())"
+      (click)="store.editing() ? store.finishEditing() : store.startEditing()"
     >
       <app-icon [name]="store.editing() ? 'check' : 'edit'" [size]="14" />{{
         (store.editing() ? 'Finish editing' : 'Edit the workflow') | t
       }}
     </button>
-    <app-select-menu
-      [label]="'Project' | t"
-      [options]="projectChoices()"
-      [(value)]="store.projectFilter"
-    />
   } @else {
     <span class="spacer"></span>
   }
@@ -45,7 +44,7 @@
 } @else {
   <div class="body" [style.--side-width.px]="side.width()">
     <div class="board">
-      <app-workflow-graph />
+      <app-workflow-graph (projectWanted)="projectWanted.emit($event)" />
       <ng-content select="[factoryComposer]" />
     </div>
     <div class="side">
@@ -69,10 +68,8 @@
           <app-empty-state
             icon="factory"
             title="No task yet"
-            description="Create one: it shows in the graph, and you can write to its agent below"
-          >
-            <app-new-task-button (projectWanted)="projectWanted.emit($event)" />
-          </app-empty-state>
+            description="Create one from the input of the graph, and write to its agent below"
+          />
         } @else {
           <app-stage-tasks />
         }

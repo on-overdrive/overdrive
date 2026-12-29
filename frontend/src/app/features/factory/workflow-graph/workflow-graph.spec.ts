@@ -41,7 +41,6 @@ describe('WorkflowGraph', () => {
     moveTask: vi.fn(),
     edit: vi.fn(),
     workflows: signal([workflow, { ...workflow, id: 'other', name: 'Other' }]),
-    projectFilter: signal(''),
     assign: vi.fn(),
   };
   const openNewTask = vi.fn();

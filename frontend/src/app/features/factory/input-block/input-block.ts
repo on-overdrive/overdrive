@@ -36,6 +36,8 @@ export class InputBlock {
   readonly grabbed = output<PointerEvent>();
   readonly sourceChosen = output<InputSource>();
   readonly nudged = output<Point>();
+  /** Asks for the ways to add a project, when there is none to work in. */
+  readonly projectWanted = output<MouseEvent>();
 
   /** The tracker chosen, connected or not: the workflow may come from someone else. */
   private readonly chosen = computed(() =>
@@ -45,7 +47,7 @@ export class InputBlock {
   private readonly tracker = computed(() =>
     this.trackers.trackers().find((tracker) => tracker === this.chosen()),
   );
-  protected readonly withoutProject = computed(() => this.newTasks.projects().length === 0);
+  private readonly withoutProject = computed(() => this.newTasks.projects().length === 0);
   protected readonly sourceLabel = computed(() => {
     const chosen = this.chosen();
     if (!chosen) {
@@ -55,6 +57,9 @@ export class InputBlock {
     return this.tracker() ? tracker : this.i18n.t('{tracker}, not connected', { tracker });
   });
   protected readonly actionLabel = computed(() => {
+    if (this.withoutProject()) {
+      return this.i18n.t('Add a project');
+    }
     const tracker = this.tracker();
     return tracker
       ? this.i18n.t('Pick a {tracker} issue', { tracker: this.trackers.nameOf(tracker) })
@@ -85,6 +90,10 @@ export class InputBlock {
   }
 
   protected createTask(event: MouseEvent): void {
+    if (this.withoutProject()) {
+      this.projectWanted.emit(event);
+      return;
+    }
     const workflow = this.store.workflow();
     // New tasks go to the first workflow by themselves, and follow their pull request there.
     const first = workflow?.id === this.store.workflows()[0]?.id;

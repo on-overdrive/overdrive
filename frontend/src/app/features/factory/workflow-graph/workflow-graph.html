@@ -56,6 +56,7 @@
       (grabbed)="grab($event, { input })"
       (sourceChosen)="changeInput({ source: $event })"
       (nudged)="nudgeInput(input, $event)"
+      (projectWanted)="projectWanted.emit($event)"
     />
   }
   @if (carried(); as carried) {

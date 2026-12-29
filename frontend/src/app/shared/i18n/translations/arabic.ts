@@ -2171,8 +2171,9 @@ export const ARABIC: Record<string, string> = {
   'Choose a task or mention one with @': 'اختر مهمة أو اذكر واحدة باستخدام @',
   'Instruction for the agent': 'تعليمات للوكيل',
   'No task yet': 'لا توجد مهام بعد',
-  'Create one: it shows in the graph, and you can write to its agent below':
-    'أنشئ واحدة: ستظهر في المخطط ويمكنك الكتابة إلى وكيلها في الأسفل',
+  'Create one from the input of the graph, and write to its agent below':
+    'أنشئ واحدة من كتلة الإدخال في المخطط، واكتب إلى وكيلها في الأسفل',
+  'The changes are discarded': 'تم تجاهل التغييرات',
   'Do you trust this project?': 'هل تثق بهذا المشروع؟',
   'Its files can run code without asking. The agent waits for your answer to start.':
     'يمكن لملفاته تشغيل شيفرة دون سؤال. ينتظر الوكيل إجابتك ليبدأ.',

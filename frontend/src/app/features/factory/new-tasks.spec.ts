@@ -11,26 +11,26 @@ import { NewTasks } from './new-tasks';
 
 describe('NewTasks', () => {
   const store = {
-    projectFilter: signal(''),
     workflow: signal({ id: 'simple' }),
     workflows: signal<Workflow[]>([]),
     putIn: vi.fn(),
     showTask: vi.fn(),
   };
   const openNewTask = vi.fn();
+  const visible = signal([{ id: 'web' }]);
   const entry = { task: { id: 'task' } } as FactoryTask;
   const review = { id: 'review' } as Stage;
   let newTasks: NewTasks;
 
   beforeEach(() => {
     vi.clearAllMocks();
-    store.projectFilter.set('');
+    visible.set([{ id: 'web' }, { id: 'api' }]);
     store.workflows.set([]);
     TestBed.configureTestingModule({
       providers: [
         { provide: FactoryStore, useValue: store },
         { provide: SelectionStore, useValue: { openNewTask } },
-        { provide: ProjectsStore, useValue: { visible: signal([{ id: 'web' }, { id: 'api' }]) } },
+        { provide: ProjectsStore, useValue: { visible } },
       ],
     });
     newTasks = TestBed.inject(NewTasks);
@@ -69,7 +69,7 @@ describe('NewTasks', () => {
     expect(openNewTask).not.toHaveBeenCalled();
     TestBed.inject(ContextMenuStore).menu()!.items[1].run!();
     expect(openNewTask).toHaveBeenLastCalledWith('api', undefined, 'linear');
-    store.projectFilter.set('web');
+    visible.set([{ id: 'web' }]);
     newTasks.startFrom(event as unknown as MouseEvent);
     expect(openNewTask).toHaveBeenLastCalledWith('web', undefined, undefined);
   });
@@ -79,11 +79,5 @@ describe('NewTasks', () => {
     newTasks.forget();
     newTasks.created(entry);
     expect(store.putIn).not.toHaveBeenCalled();
-  });
-
-  it('offers the project of the filter only', () => {
-    expect(newTasks.projects()).toHaveLength(2);
-    store.projectFilter.set('api');
-    expect(newTasks.projects()).toEqual([{ id: 'api' }]);
   });
 });

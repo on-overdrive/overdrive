@@ -25,9 +25,6 @@ import { workflowFrom, type WorkflowTemplate } from './workflow-templates';
 
 const WORKFLOW_STORAGE_KEY = 'overdrive.factory-workflow';
 
-/** Every project, in the project filter. */
-export const ALL_PROJECTS = '';
-
 /** The workflows of the factory, the tasks in their stages, and what is on screen. */
 @Injectable({ providedIn: 'root' })
 export class FactoryStore {
@@ -48,9 +45,13 @@ export class FactoryStore {
   private readonly placements = signal<Placement[]>([]);
   /** Whether the templates show, to add a workflow to those that exist. */
   readonly choosing = signal(false);
+  /** The workflow being edited as it was before, to come back to it. */
+  private readonly original = signal<Workflow | undefined>(undefined);
   /** Whether the workflow on screen is being edited. */
-  readonly editing = signal(false);
-  readonly projectFilter = signal(ALL_PROJECTS);
+  readonly editing = computed(() => {
+    const original = this.original();
+    return original !== undefined && original.id === this.workflow()?.id;
+  });
 
   private readonly chosenWorkflowId = signal(readChosenWorkflow());
   readonly workflow = computed<Workflow | undefined>(
@@ -72,10 +73,11 @@ export class FactoryStore {
   );
 
   /**
-   * The worktrees of the projects of the sidebar, but those of the bots. None
-   * while the factory is off: a review then goes through no stage.
+   * The tasks of every workflow: the worktrees of the projects of the sidebar,
+   * but those of the bots. None while the factory is off: a review then goes
+   * through no stage.
    */
-  private readonly entries = computed<FactoryTask[]>(() => {
+  readonly tasks = computed<FactoryTask[]>(() => {
     if (!this.panels.factoryEnabled()) {
       return [];
     }
@@ -102,22 +104,15 @@ export class FactoryStore {
   });
   /** Every task of the factory, in the same order whatever changes in them. */
   readonly everyTaskId = computed(() =>
-    this.entries()
+    this.tasks()
       .map((entry) => entry.task.id)
       .sort(),
   );
-  /** Where a task is, whatever the project shown. */
+  /** Where a task is. */
   entryOf(taskId: string): FactoryTask | undefined {
-    return this.entries().find((entry) => entry.task.id === taskId);
+    return this.tasks().find((entry) => entry.task.id === taskId);
   }
 
-  /** The tasks of every workflow, for the chosen project. */
-  readonly tasks = computed(() => {
-    const projectId = this.projectFilter();
-    return this.entries().filter(
-      (entry) => projectId === ALL_PROJECTS || entry.task.projectId === projectId,
-    );
-  });
   /** The tasks of the workflow on screen. */
   readonly inWorkflow = computed(() =>
     this.tasks().filter((entry) => entry.workflowId === this.workflow()?.id),
@@ -180,7 +175,36 @@ export class FactoryStore {
   /** Shows the settings of a stage, to change them. */
   editStage(stageId: string): void {
     this.showStage(stageId);
-    this.editing.set(true);
+    this.startEditing();
+  }
+
+  /** Edits the workflow on screen: each change is saved at once, until cancelled. */
+  startEditing(): void {
+    if (!this.editing()) {
+      this.original.set(this.workflow());
+    }
+  }
+
+  finishEditing(): void {
+    this.original.set(undefined);
+  }
+
+  /** Puts the workflow back as it was before it was edited; the changes can be had again. */
+  async cancelEditing(): Promise<void> {
+    const original = this.original();
+    const edited = this.workflow();
+    if (!this.editing() || !original || !edited) {
+      return;
+    }
+    this.finishEditing();
+    // The same workflow read again is another object.
+    if (JSON.stringify(edited) !== JSON.stringify(original)) {
+      this.toasts.show(this.i18n.t('The changes are discarded'), 'information', {
+        label: 'Undo',
+        run: () => void this.save(edited),
+      });
+      await this.save(original);
+    }
   }
 
   showTask(entry: FactoryTask): void {
@@ -214,7 +238,10 @@ export class FactoryStore {
       const workflow = await WorkflowsService.Save(added);
       this.workflows.update((workflows) => [...workflows, workflow]);
       this.showWorkflow(workflow.id);
-      this.editing.set(editing);
+      this.finishEditing();
+      if (editing) {
+        this.startEditing();
+      }
     } catch (error) {
       this.toasts.showFailure(error);
     }

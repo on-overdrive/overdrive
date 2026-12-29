@@ -18,7 +18,6 @@
 <button
   type="button"
   class="button small"
-  [disabled]="withoutProject()"
   (pointerdown)="$event.stopPropagation()"
   (click)="createTask($event)"
 >

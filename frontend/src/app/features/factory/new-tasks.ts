@@ -1,4 +1,4 @@
-import { computed, inject, Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import {
   Service as WorkflowsService,
   type AgentChoice,
@@ -30,13 +30,8 @@ export class NewTasks {
   /** The agent the stage of the task chose. */
   private agent: AgentChoice | undefined;
 
-  /** The projects a task can be created in: the one of the filter, or else all of them. */
-  readonly projects = computed(() => {
-    const filter = this.store.projectFilter();
-    const visible = this.allProjects.visible();
-    const chosen = visible.filter((project) => project.id === filter);
-    return chosen.length > 0 ? chosen : visible;
-  });
+  /** The projects a task can be created in. */
+  readonly projects = this.allProjects.visible;
 
   /** Creates a task in the project, to choose under the button pressed when there are several. */
   startFrom(event: MouseEvent, stage?: Stage, tracker?: IssueTracker): void {

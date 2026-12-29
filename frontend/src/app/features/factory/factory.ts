@@ -11,19 +11,15 @@ import {
 } from '@angular/core';
 import { onRuntimeEvent } from '@core/runtime/runtime-events';
 import { PanelsStore } from '@core/workspace/panels-store';
-import { ProjectsStore } from '@core/workspace/projects-store';
 import { SelectionStore } from '@core/workspace/selection-store';
 import { EmptyState } from '@shared/empty-state/empty-state';
-import { I18nStore } from '@shared/i18n/i18n-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { IconButton } from '@shared/icon-button/icon-button';
 import { Icon } from '@shared/icon/icon';
 import { LoadingIndicator } from '@shared/loading-indicator/loading-indicator';
 import { ResizeHandle } from '@shared/resize-handle/resize-handle';
-import { SelectMenu, type SelectMenuOption } from '@shared/select-menu/select-menu';
 import { BlueprintsStore } from './blueprints-store';
-import { ALL_PROJECTS, FactoryStore } from './factory-store';
-import { NewTaskButton } from './new-task-button/new-task-button';
+import { FactoryStore } from './factory-store';
 import { NewTasks } from './new-tasks';
 import { QuestionsStore } from './questions-store';
 import { SideWidthStore } from './side-width-store';
@@ -45,13 +41,11 @@ const UNWATCH_DELAY_MILLISECONDS = 1000;
   selector: 'app-factory',
   imports: [
     EmptyState,
-    NewTaskButton,
     TranslatePipe,
     Icon,
     IconButton,
     LoadingIndicator,
     ResizeHandle,
-    SelectMenu,
     StageEditor,
     StageTasks,
     TaskDetails,
@@ -69,8 +63,6 @@ export class Factory {
   protected readonly side = inject(SideWidthStore);
   protected readonly panels = inject(PanelsStore);
   private readonly selection = inject(SelectionStore);
-  private readonly projects = inject(ProjectsStore);
-  private readonly i18n = inject(I18nStore);
 
   private readonly newTasks = inject(NewTasks);
   private readonly questions = inject(QuestionsStore);
@@ -82,10 +74,6 @@ export class Factory {
   protected readonly choosing = computed(
     () => this.store.choosing() || this.store.workflows().length === 0,
   );
-  protected readonly projectChoices = computed<SelectMenuOption<string>[]>(() => [
-    { value: ALL_PROJECTS, label: this.i18n.t('Every project') },
-    ...this.projects.visible().map((project) => ({ value: project.id, label: project.name })),
-  ]);
 
   constructor() {
     this.followQuestions();

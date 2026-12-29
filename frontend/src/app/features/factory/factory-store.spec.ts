@@ -32,12 +32,14 @@ const workflow = (index: number, id: string) => ({
 describe('FactoryStore', () => {
   const states: Record<string, string> = { opened: 'open' };
   const showFailure = vi.fn();
+  const show = vi.fn();
   const offer = vi.fn();
   let store: FactoryStore;
 
   beforeEach(() => {
     backend.mockReset().mockReturnValue(null);
     showFailure.mockReset();
+    show.mockReset();
     offer.mockReset();
     localStorage.clear();
     // Nothing is read at start: the tests set the workflows themselves.
@@ -73,7 +75,7 @@ describe('FactoryStore', () => {
           useValue: { reviewOf: (id: string) => ({ pullRequest: { state: states[id] ?? '' } }) },
         },
         { provide: InstructionsStore, useValue: { offer } },
-        { provide: ToastStore, useValue: { showFailure } },
+        { provide: ToastStore, useValue: { showFailure, show } },
       ],
     });
     TestBed.inject(PanelsStore).factoryEnabled.set(true);
@@ -99,8 +101,6 @@ describe('FactoryStore', () => {
 
   it('shows the worktrees of the projects of the sidebar, but those of bots', () => {
     expect(places()).toEqual({ new: 'build', opened: 'review', asking: 'build' });
-    store.projectFilter.set('verk');
-    expect(places()).toEqual({ asking: 'build' });
   });
 
   it('keeps a moved task in its stage, and gives it to the owner of the stage', async () => {
@@ -167,6 +167,42 @@ describe('FactoryStore', () => {
     expect(store.workflow()!.links).toEqual([
       { fromStageId: first.id, toStageId: added.id, condition: '' },
     ]);
+  });
+
+  it('puts the workflow back as it was when the edition is cancelled, and undoes it', async () => {
+    const before = store.workflow()!;
+    store.editStage('review');
+    await store.addStage();
+    await store.moveStage(store.workflow()!, 'build', { x: 500, y: 0 });
+    const edited = store.workflow();
+    await store.cancelEditing();
+    expect(store.editing()).toBe(false);
+    expect(store.workflow()).toEqual(before);
+    expect(backend).toHaveBeenLastCalledWith(before);
+    show.mock.lastCall![2].run();
+    expect(store.workflow()).toEqual(edited);
+  });
+
+  it('keeps the changes once finished, and saves nothing when nothing changed', async () => {
+    store.startEditing();
+    await store.addStage();
+    store.finishEditing();
+    await store.cancelEditing();
+    expect(store.workflow()!.stages).toHaveLength(4);
+    backend.mockClear();
+    store.startEditing();
+    store.workflows.update((workflows) => structuredClone(workflows));
+    await store.cancelEditing();
+    expect(backend).not.toHaveBeenCalled();
+    expect(show).not.toHaveBeenCalled();
+  });
+
+  it('edits one workflow at a time', () => {
+    store.startEditing();
+    store.showWorkflow('bugs');
+    expect(store.editing()).toBe(false);
+    store.showWorkflow('simple');
+    expect(store.editing()).toBe(true);
   });
 
   it('tells when a change is not saved', async () => {

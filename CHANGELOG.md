@@ -13,7 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   button, next to the pull requests, shows the tasks of every
   project in the stages of a workflow, over the whole window. Start from one of
   three workflows or from a custom one, add others beside it, and edit their
-  stages and the links between them. Tasks take their stage from their
+  stages and the links between them; Cancel puts the workflow back as it was
+  before you edited it. Tasks take their stage from their
   pull request until you drag them to another; stages are for an agent or for
   you, and each task can be given to the other. Drag the stages to arrange the
   graph, drag its background or scroll to move around it, and zoom or center it

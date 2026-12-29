@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, output, signal } from '@angular/core';
 import type { Input, Link, Stage } from '@backend/features/workflows';
 import { ContextMenuStore } from '@core/dialogs/context-menu-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
@@ -80,6 +80,8 @@ export class WorkflowGraph {
   protected readonly store = inject(FactoryStore);
   private readonly contextMenu = inject(ContextMenuStore);
   private readonly menus = inject(FactoryMenus);
+  /** Asks for the ways to add a project, which another feature knows. */
+  readonly projectWanted = output<MouseEvent>();
 
   protected readonly stageWidth = STAGE_WIDTH;
   private drag: Drag | undefined;

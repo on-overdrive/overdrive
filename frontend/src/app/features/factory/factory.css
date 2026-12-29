@@ -26,9 +26,6 @@ h2 {
 .spacer {
   flex: 1;
 }
-app-select-menu {
-  width: 160px;
-}
 .waiting {
   display: inline-flex;
   gap: var(--space-3);
