@@ -32,6 +32,7 @@ const ARROW_STEPS: Record<string, Point> = {
     '[class.final]': 'stage().final',
     '(pointerdown)': 'onStage($event) && grabbed.emit($event)',
     '(click)': 'onStage($event) && chosen.emit()',
+    '(dblclick)': 'onStage($event) && editWanted.emit()',
   },
 })
 export class WorkflowStage {
@@ -44,6 +45,8 @@ export class WorkflowStage {
   readonly selected = input(false);
   readonly selectedTaskId = input('');
   readonly chosen = output();
+  /** A double click on the stage. */
+  readonly editWanted = output();
   readonly taskChosen = output<FactoryTask>();
   readonly grabbed = output<PointerEvent>();
   readonly taskGrabbed = output<{ event: PointerEvent; entry: FactoryTask }>();

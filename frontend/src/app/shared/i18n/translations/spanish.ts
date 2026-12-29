@@ -2133,8 +2133,8 @@ export const SPANISH: Record<string, string> = {
   Idle: 'Inactivo',
   Failed: 'Fallido',
   Preparing: 'Preparando',
-  'Drag to move the stage, or use the arrow keys':
-    'Arrastra para mover la etapa, o usa las flechas',
+  'Double click to edit the stage. Drag it, or use the arrow keys, to move it':
+    'Doble clic para editar la etapa. Arrástrala, o usa las flechas, para moverla',
   'No task in this stage': 'Ninguna tarea en esta etapa',
   'Drag one here from another stage': 'Arrastra una aquí desde otra etapa',
   'Every project': 'Todos los proyectos',

@@ -2264,8 +2264,8 @@ export const FRENCH: Record<string, string> = {
   Idle: 'Inactif',
   Failed: 'Échec',
   Preparing: 'Préparation',
-  'Drag to move the stage, or use the arrow keys':
-    "Glisser pour déplacer l'étape, ou utiliser les flèches",
+  'Double click to edit the stage. Drag it, or use the arrow keys, to move it':
+    'Double-cliquer pour modifier l’étape. La glisser, ou utiliser les flèches, pour la déplacer',
   'No task in this stage': 'Aucune tâche dans cette étape',
   'Drag one here from another stage': 'Glissez-en une ici depuis une autre étape',
   'Pull request': 'Pull request',

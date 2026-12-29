@@ -40,6 +40,7 @@
       (linkGrabbed)="grab($event, { linkedFrom: entry.stage })"
       (taskGrabbed)="grab($event.event, { entry: $event.entry })"
       (chosen)="chooseStage(entry.stage)"
+      (editWanted)="store.editStage(entry.stage.id)"
       (taskChosen)="chooseTask($event)"
       (contextmenu)="openMenu($event, { stage: entry.stage })"
       (taskMenuWanted)="openMenu($event.event, { entry: $event.entry })"

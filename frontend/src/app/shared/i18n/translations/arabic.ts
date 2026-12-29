@@ -2095,7 +2095,8 @@ export const ARABIC: Record<string, string> = {
   Idle: 'خامل',
   Failed: 'فشل',
   Preparing: 'قيد التحضير',
-  'Drag to move the stage, or use the arrow keys': 'اسحب لنقل المرحلة أو استخدم مفاتيح الأسهم',
+  'Double click to edit the stage. Drag it, or use the arrow keys, to move it':
+    'انقر نقرًا مزدوجًا لتعديل المرحلة. اسحبها أو استخدم مفاتيح الأسهم لنقلها',
   'No task in this stage': 'لا توجد مهام في هذه المرحلة',
   'Drag one here from another stage': 'اسحب مهمة إلى هنا من مرحلة أخرى',
   'Every project': 'كل المشاريع',

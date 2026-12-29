@@ -176,6 +176,12 @@ export class FactoryStore {
     this.chosenTaskId.set('');
   }
 
+  /** Shows the settings of a stage, to change them. */
+  editStage(stageId: string): void {
+    this.showStage(stageId);
+    this.editing.set(true);
+  }
+
   showTask(entry: FactoryTask): void {
     if (entry.workflowId !== this.workflow()?.id) {
       this.showWorkflow(entry.workflowId);

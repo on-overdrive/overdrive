@@ -111,10 +111,7 @@ export class FactoryMenus {
       {
         label: 'Edit the stage',
         icon: 'edit',
-        run: () => {
-          this.store.showStage(stage.id);
-          this.store.editing.set(true);
-        },
+        run: () => this.store.editStage(stage.id),
       },
       {
         label: 'Add a stage after it',

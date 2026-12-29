@@ -1,7 +1,7 @@
 <button
   type="button"
   class="header"
-  [title]="'Drag to move the stage, or use the arrow keys' | t"
+  [title]="'Double click to edit the stage. Drag it, or use the arrow keys, to move it' | t"
   (keydown)="nudge($event)"
 >
   <span class="icon"><app-icon [name]="icon()" [size]="18" /></span>

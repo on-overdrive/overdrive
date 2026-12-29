@@ -2057,7 +2057,8 @@ export const CHINESE: Record<string, string> = {
   Idle: '空闲',
   Failed: '失败',
   Preparing: '准备中',
-  'Drag to move the stage, or use the arrow keys': '拖动以移动阶段，或使用方向键',
+  'Double click to edit the stage. Drag it, or use the arrow keys, to move it':
+    '双击以编辑阶段。拖动或使用方向键可移动它',
   'No task in this stage': '此阶段没有任务',
   'Drag one here from another stage': '从其他阶段拖一个过来',
   'Every project': '所有项目',

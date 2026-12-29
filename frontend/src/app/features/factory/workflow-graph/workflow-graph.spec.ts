@@ -35,6 +35,7 @@ describe('WorkflowGraph', () => {
     selected: signal(undefined),
     editing: signal(false),
     showStage: vi.fn(),
+    editStage: vi.fn(),
     showTask: vi.fn(),
     moveStage: vi.fn(),
     moveTask: vi.fn(),
@@ -198,6 +199,15 @@ describe('WorkflowGraph', () => {
     host.querySelector<HTMLElement>(`button[aria-label="${label}"]`)!.click();
     TestBed.tick();
   }
+
+  it('edits a stage on a double click, but not from one of its tasks', () => {
+    const doubleClick = (selector: string) =>
+      host.querySelector(selector)!.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+    doubleClick('.task');
+    expect(store.editStage).not.toHaveBeenCalled();
+    doubleClick('.header');
+    expect(store.editStage).toHaveBeenCalledExactlyOnceWith('build');
+  });
 
   it('moves the graph by its background, then centers it again', () => {
     host.dispatchEvent(pointer('pointerdown', 500, 300));
