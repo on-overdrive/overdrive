@@ -16,7 +16,6 @@ const ISSUE = { key: 'WEB-44', summary: 'Fix the login', brief: 'The brief' };
 describe('NewTaskDialog', () => {
   const create = vi.fn(() => Promise.resolve());
   const readIssue = vi.fn();
-  const search = vi.fn(() => Promise.resolve([ISSUE]));
   const trackers = signal<string[]>([]);
 
   beforeEach(() => {
@@ -53,7 +52,6 @@ describe('NewTaskDialog', () => {
           provide: IssueTrackersStore,
           useValue: {
             trackers,
-            search,
             connected: signal(true),
             trackerOf: () => 'jira',
             nameOf: () => 'Jira',
@@ -141,19 +139,6 @@ describe('NewTaskDialog', () => {
     expect(create).toHaveBeenLastCalledWith(
       expect.objectContaining({ providerIdentifier: 'claude-code', model: undefined }),
     );
-  });
-
-  it('shows the issues of the tracker it is opened for, and no other', async () => {
-    trackers.set(['jira', 'linear']);
-    const popovers = async () => {
-      const fixture = TestBed.createComponent(NewTaskDialog);
-      await fixture.whenStable();
-      return (fixture.nativeElement as HTMLElement).querySelectorAll('.popover').length;
-    };
-    expect(await popovers()).toBe(0);
-    TestBed.inject(SelectionStore).openNewTask('web', undefined, 'linear');
-    expect(await popovers()).toBe(1);
-    await vi.waitFor(() => expect(search).toHaveBeenCalledExactlyOnceWith('linear', ''));
   });
 
   it('creates the task on a new branch named after it, from the base branch', async () => {

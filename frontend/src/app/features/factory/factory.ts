@@ -21,6 +21,8 @@ import { ResizeHandle } from '@shared/resize-handle/resize-handle';
 import { FactoryStore } from './factory-store';
 import { NewTasks } from './new-tasks';
 import { QuestionsStore } from './questions-store';
+import { ReadyIssues } from './ready-issues/ready-issues';
+import { ReadyIssuesStore } from './ready-issues-store';
 import { SideWidthStore } from './side-width-store';
 import { StageEditor } from './stage-editor/stage-editor';
 import { StageTasks } from './stage-tasks/stage-tasks';
@@ -44,6 +46,7 @@ const UNWATCH_DELAY_MILLISECONDS = 1000;
     Icon,
     IconButton,
     LoadingIndicator,
+    ReadyIssues,
     ResizeHandle,
     StageEditor,
     StageTasks,
@@ -58,6 +61,7 @@ const UNWATCH_DELAY_MILLISECONDS = 1000;
 })
 export class Factory {
   protected readonly store = inject(FactoryStore);
+  protected readonly readyIssues = inject(ReadyIssuesStore);
   protected readonly side = inject(SideWidthStore);
   protected readonly panels = inject(PanelsStore);
   private readonly selection = inject(SelectionStore);
@@ -110,6 +114,7 @@ export class Factory {
     );
     inject(DestroyRef).onDestroy(() => {
       clearInterval(timer);
+      this.readyIssues.offered.set(false);
       stopListening();
       setTimeout(() => {
         if (!this.panels.factoryOpen()) {

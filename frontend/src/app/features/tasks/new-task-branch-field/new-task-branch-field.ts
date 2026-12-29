@@ -6,10 +6,8 @@ import { inDesktopHost } from '@core/runtime/desktop-host';
 import { Combobox, type ComboboxOption } from '@shared/combobox/combobox';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { branchNameFor } from '../branch-naming';
-import { rememberedBranchPrefix, rememberedStartPoint } from '../new-task-preferences';
-
-/** Branches a new task usually starts from, in order of preference. */
-const USUAL_START_POINTS = ['develop', 'origin/develop'];
+import { defaultStartPoint, startPointOf } from '../new-task-defaults';
+import { rememberedBranchPrefix } from '../new-task-preferences';
 
 /** The branch a new task works on, as the dialog creates it. */
 export interface BranchChoice {
@@ -47,18 +45,13 @@ export class NewTaskBranchField {
   protected readonly branchName = computed(
     () => this.editedBranchName() ?? branchNameFor(this.taskTitle(), this.branchPrefix()),
   );
-  /** The last start point of the project, else develop, else the base branch. */
-  private readonly defaultStartPoint = computed(() => {
-    const project = this.project();
-    const names = new Set(this.branches().map((branch) => branch.name));
-    const remembered = rememberedStartPoint(project.id);
-    if (remembered && (names.size === 0 || names.has(remembered))) {
-      return remembered;
-    }
-    return USUAL_START_POINTS.find((name) => names.has(name)) ?? project.baseBranch;
-  });
   protected readonly startPoint = computed(
-    () => this.chosenStartPoint() ?? this.defaultStartPoint(),
+    () =>
+      this.chosenStartPoint() ??
+      defaultStartPoint(
+        this.project(),
+        this.branches().map((branch) => branch.name),
+      ),
   );
   protected readonly startPoints = computed<ComboboxOption[]>(() =>
     this.branches().map((branch) => ({
@@ -99,11 +92,7 @@ export class NewTaskBranchField {
     }
     const startPoint = this.startPoint().trim();
     return {
-      // The base branch falls back to its remote when it has no local copy.
-      startPoint:
-        startPoint === this.project().baseBranch
-          ? { kind: 'base', value: '' }
-          : { kind: 'revision', value: startPoint },
+      startPoint: startPointOf(this.project(), startPoint),
       branchName: this.branchName().trim(),
       startedFrom: startPoint,
     };

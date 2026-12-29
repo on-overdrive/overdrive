@@ -1,5 +1,4 @@
 import { Component, computed, inject, signal, viewChild } from '@angular/core';
-import { ConfirmationStore } from '@core/dialogs/confirmation-store';
 import { IssueTrackersStore, type TrackerIssue } from '@core/integrations/issue-trackers-store';
 import { ToastStore } from '@core/notifications/toast-store';
 import { matchesShortcut } from '@core/shortcuts/shortcut-format';
@@ -11,15 +10,16 @@ import { SelectionStore } from '@core/workspace/selection-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { DialogFrame } from '@shared/dialog-frame/dialog-frame';
 import { KeyboardHint } from '@shared/keyboard-hint/keyboard-hint';
-import { IssueField, takenBy } from '../issue-field/issue-field';
+import { IssueField } from '../issue-field/issue-field';
 import { branchPrefixOf, issueReferenceOf, replaceIssueLink } from '../branch-naming';
 import { NewTaskBranchField } from '../new-task-branch-field/new-task-branch-field';
 import { NewTaskChoices } from '../new-task-choices/new-task-choices';
 import { NewTaskNotes } from '../new-task-notes/new-task-notes';
+import { IssueAssignment } from '../issue-assignment';
 import { issueDescription } from '../issue-description';
+import { offeredProfile, offeredProvider } from '../new-task-defaults';
 import { rememberNewTask } from '../new-task-preferences';
 import { Autofocus } from '@shared/autofocus';
-import { I18nStore } from '@shared/i18n/i18n-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 /**
@@ -52,13 +52,11 @@ export class NewTaskDialog {
   private readonly profiles = inject(ContextProfilesStore);
   private readonly projects = inject(ProjectsStore);
   private readonly trackers = inject(IssueTrackersStore);
-  private readonly confirmations = inject(ConfirmationStore);
-  private readonly i18n = inject(I18nStore);
+  private readonly assignment = inject(IssueAssignment);
 
   protected readonly project = computed(() =>
     this.projects.find(this.selection.projectIdForNewTask() ?? ''),
   );
-  protected readonly offeredTracker = this.selection.trackerForNewTask;
   protected readonly title = signal('');
   /** The title last taken from the tracker issue, replaced when the issue changes. */
   private offeredTitle = '';
@@ -67,15 +65,10 @@ export class NewTaskDialog {
   /** The issue read from its tracker, when one is connected. */
   protected readonly trackerIssue = signal<TrackerIssue | undefined>(undefined);
   private readonly issueField = viewChild(IssueField);
-  protected readonly providerIdentifier = signal(this.offeredProvider());
-  /** The default profile, unless it disappeared since it was chosen. */
-  protected readonly profileIdentifier = signal(
-    this.profiles
-      .profiles()
-      .some((profile) => profile.identifier === this.profiles.defaultIdentifier())
-      ? this.profiles.defaultIdentifier()
-      : '',
+  protected readonly providerIdentifier = signal(
+    offeredProvider(this.agents, this.selection.agentForNewTask()?.providerIdentifier),
   );
+  protected readonly profileIdentifier = signal(offeredProfile(this.profiles));
   protected readonly notes = signal('');
   protected readonly submitting = signal(false);
 
@@ -91,14 +84,6 @@ export class NewTaskDialog {
       !!this.branchField()?.complete() &&
       !this.submitting(),
   );
-
-  /** The agent the task is offered, such as that of its stage in the factory, when it can start. */
-  private offeredProvider(): string {
-    const offered = this.selection.agentForNewTask()?.providerIdentifier;
-    return this.agents.usable().some((provider) => provider.identifier === offered)
-      ? offered!
-      : this.agents.defaultProvider();
-  }
 
   /** An issue link pasted in the title goes to the issue field. */
   protected changeTitle(field: HTMLInputElement): void {
@@ -144,7 +129,8 @@ export class NewTaskDialog {
     const agent = offered?.providerIdentifier === this.providerIdentifier() ? offered : undefined;
     try {
       // The dialog may be closed while the tracker or the user answers.
-      if (!(await this.issueIsFree()) || this.project() !== project) {
+      const issue = await this.issueField()?.settled();
+      if (!(await this.assignment.mayStart(issue)) || this.project() !== project) {
         return;
       }
       const branch = branchField.choice();
@@ -192,20 +178,5 @@ export class NewTaskDialog {
       .usable()
       .find((provider) => provider.identifier === this.providerIdentifier());
     return this.panels.factoryOpen() && agent?.supportsPrompt ? this.taskTitle() : '';
-  }
-
-  /** Asks before starting on an issue that someone else is assigned to. */
-  private async issueIsFree(): Promise<boolean> {
-    const issue = await this.issueField()?.settled();
-    const assignee = takenBy(issue);
-    if (!issue || !assignee) {
-      return true;
-    }
-    return this.confirmations.ask({
-      title: this.i18n.t('{key} is assigned to {name}', { key: issue.key, name: assignee }),
-      message: this.i18n.t('They may be working on it already. Create the task anyway?'),
-      confirmLabel: 'Create anyway',
-      tone: 'primary',
-    });
   }
 }

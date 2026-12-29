@@ -2186,6 +2186,22 @@ export const SPANISH: Record<string, string> = {
   'New stage': 'Nueva etapa',
   'Add a stage': 'Añadir una etapa',
   'Add a stage here': 'Añadir una etapa aquí',
+  Start: 'Iniciar',
+  'No issue matches': 'Ninguna incidencia coincide',
+  'Reading your issues…': 'Leyendo sus incidencias…',
+  'Look for new issues': 'Buscar nuevas incidencias',
+  'Ready to start: {count}': 'Listas para empezar: {count}',
+  'Start from a {tracker} issue': 'Empezar desde una incidencia de {tracker}',
+  'Search every issue': 'Buscar en todas las incidencias',
+  'Choose a project': 'Elegir un proyecto',
+  'Choose the project to work in, then an issue':
+    'Elija el proyecto en el que trabajar y luego una incidencia',
+  'Assigned to you and not started yet. Click one to start it in the workflow':
+    'Asignadas a usted y sin empezar. Haga clic en una para iniciarla en el flujo',
+  'Already in the factory': 'Ya está en la fábrica',
+  'No issue assigned to you is waiting to be started':
+    'Ninguna incidencia asignada a usted está pendiente de empezar',
+  'Write a task instead': 'Escribir una tarea en su lugar',
   'Auto layout': 'Disposición automática',
   'The stages are arranged': 'Las etapas se han reorganizado',
   'Edit the workflow': 'Editar el flujo de trabajo',

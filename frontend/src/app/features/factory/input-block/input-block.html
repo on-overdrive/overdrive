@@ -8,7 +8,7 @@
   (click)="chooseSource($event)"
   (keydown)="nudge($event)"
 >
-  <span class="icon"><app-icon name="download" [size]="18" /></span>
+  <span class="icon"><app-icon name="download" [size]="20" /></span>
   <span class="words">
     <span class="name">{{ 'Input' | t }}</span>
     <span class="label">{{ sourceLabel() }}</span>
@@ -17,9 +17,9 @@
 </button>
 <button
   type="button"
-  class="button small"
+  class="button primary small"
   (pointerdown)="$event.stopPropagation()"
   (click)="createTask($event)"
 >
-  <app-icon name="plus" [size]="12" />{{ actionLabel() }}
+  <app-icon [name]="actionIcon()" [size]="12" />{{ actionLabel() }}
 </button>

@@ -2316,6 +2316,22 @@ export const FRENCH: Record<string, string> = {
   'New stage': 'Nouvelle étape',
   'Add a stage': 'Ajouter une étape',
   'Add a stage here': 'Ajouter une étape ici',
+  Start: 'Démarrer',
+  'No issue matches': 'Aucun ticket ne correspond',
+  'Reading your issues…': 'Lecture de vos tickets…',
+  'Look for new issues': 'Chercher de nouveaux tickets',
+  'Ready to start: {count}': 'Prêts à démarrer : {count}',
+  'Start from a {tracker} issue': 'Démarrer depuis un ticket {tracker}',
+  'Search every issue': 'Rechercher dans tous les tickets',
+  'Choose a project': 'Choisir un projet',
+  'Choose the project to work in, then an issue':
+    'Choisissez le projet où travailler, puis un ticket',
+  'Assigned to you and not started yet. Click one to start it in the workflow':
+    'Affectés à vous et pas encore commencés. Cliquez sur un ticket pour le démarrer dans le workflow',
+  'Already in the factory': 'Déjà dans la factory',
+  'No issue assigned to you is waiting to be started':
+    'Aucun ticket affecté à vous n’attend d’être commencé',
+  'Write a task instead': 'Écrire plutôt une tâche',
   'Auto layout': 'Disposition automatique',
   'The stages are arranged': 'Les étapes sont réorganisées',
   'Edit the workflow': 'Modifier le workflow',

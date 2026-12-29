@@ -39,8 +39,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   when a task arrives, once the previous agent ends its turn. Type @ in the
   instruction of a stage to mention another one.
 - The graph of a workflow starts with an input block: tasks written by hand, or
-  made from the issues of Jira or Linear when they are connected. It opens the
-  new task on the issues of that tracker, to pick one.
+  made from the issues of Jira or Linear when they are connected. It tells how
+  many of your issues are ready to start, and offers them, the most urgent
+  first: click one to start it in the workflow at once.
 - Find your workflows again in the New workflow screen: your favorites, and those
   you changed lately. Closing a workflow keeps it there, to open it again as you
   left it. Mark one as a favorite with its star, or from the menu of its tab.

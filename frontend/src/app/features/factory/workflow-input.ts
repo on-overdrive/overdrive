@@ -1,10 +1,22 @@
 import { InputSource, type Input, type Workflow } from '@backend/features/workflows';
+import type { IssueTracker } from '@core/integrations/issue-trackers-store';
 import { entryStage } from './factory-task';
 import { STAGE_HEIGHT, STAGE_WIDTH, type StageBox } from './graph-geometry';
 import { COLUMN_STEP, ROW_STEP } from './workflow-templates';
 
 /** Tells the input from the stages, in the drawing of the links. */
 export const INPUT_ID = 'workflow-input';
+
+/** The source of each tracker. */
+export const TRACKER_SOURCES: Record<IssueTracker, InputSource> = {
+  jira: InputSource.InputJira,
+  linear: InputSource.InputLinear,
+};
+
+/** The tracker of a source, connected or not; undefined for tasks written by hand. */
+export function trackerOfSource(source: InputSource): IssueTracker | undefined {
+  return (['jira', 'linear'] as const).find((tracker) => TRACKER_SOURCES[tracker] === source);
+}
 
 /** Where the tasks of a workflow come from: by hand, near the first stage, until the user changes it. */
 export function inputOf(workflow: Workflow): Input {

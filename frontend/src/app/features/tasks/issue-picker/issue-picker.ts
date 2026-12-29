@@ -1,5 +1,4 @@
 import {
-  afterNextRender,
   Component,
   DestroyRef,
   ElementRef,
@@ -36,8 +35,6 @@ const WINDOW_MARGIN_PIXELS = 8;
 })
 export class IssuePicker {
   readonly tracker = input.required<IssueTracker>();
-  /** Shows the issues as soon as the picker does. */
-  readonly openAtStart = input(false);
   readonly picked = output<TrackerIssueSummary>();
 
   private readonly trigger = viewChild.required<ElementRef<HTMLElement>>('trigger');
@@ -56,11 +53,6 @@ export class IssuePicker {
 
   constructor() {
     inject(DestroyRef).onDestroy(() => clearTimeout(this.searchTimer));
-    afterNextRender(() => {
-      if (this.openAtStart()) {
-        this.toggle();
-      }
-    });
   }
 
   protected toggle(): void {

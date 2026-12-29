@@ -63,3 +63,6 @@
     </div>
   </div>
 }
+@if (readyIssues.offered() && readyIssues.tracker()) {
+  <app-ready-issues />
+}

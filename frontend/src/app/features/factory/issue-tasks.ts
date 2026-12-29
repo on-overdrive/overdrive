@@ -1,0 +1,12 @@
+import { InjectionToken } from '@angular/core';
+import type { Project } from '@backend/domain';
+import type { TrackerIssueSummary } from '@core/integrations/issue-trackers-store';
+import type { NewTaskAgent } from '@core/workspace/selection-store';
+
+/** What starts a task on an issue, which another feature knows. */
+export interface IssueTasks {
+  /** Reports whether the task is created: the user may change their mind. */
+  start(project: Project, issue: TrackerIssueSummary, agent?: NewTaskAgent): Promise<boolean>;
+}
+
+export const ISSUE_TASKS = new InjectionToken<IssueTasks>('ISSUE_TASKS');

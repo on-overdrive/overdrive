@@ -10,6 +10,7 @@ import { ProjectsStore } from '@core/workspace/projects-store';
 import { SelectionStore } from '@core/workspace/selection-store';
 import { factoryTask, type FactoryTask } from '../factory-task';
 import { FactoryStore } from '../factory-store';
+import { ISSUE_TASKS } from '../issue-tasks';
 import { workflowFrom, WORKFLOW_TEMPLATES } from '../workflow-templates';
 import { WorkflowGraph } from './workflow-graph';
 
@@ -59,6 +60,7 @@ describe('WorkflowGraph', () => {
           useValue: { select: vi.fn(), selectBehind, openDeletion: vi.fn(), openNewTask },
         },
         { provide: FactoryStore, useValue: store },
+        { provide: ISSUE_TASKS, useValue: {} },
         {
           provide: ProjectsStore,
           useValue: { find: () => undefined, visible: signal([{ id: 'web', name: 'web' }]) },
@@ -170,7 +172,7 @@ describe('WorkflowGraph', () => {
     expect(labels('.header')).not.toContain('Link to');
     expect(labels('.canvas')).toContain('Show the whole graph');
     menuOf('.header')[0].run!();
-    expect(openNewTask).toHaveBeenCalledWith('web', undefined, undefined);
+    expect(openNewTask).toHaveBeenCalledWith('web', undefined);
   });
 
   it('moves a stage where it is dropped, without choosing it', () => {

@@ -59,6 +59,14 @@ the settings of their stages, which open once the workflow is added.
 `pullRequestMerged`. `input`, which may be left out, tells where the tasks come
 from: `manual`, `jira` or `linear`, the last two with the connection of each user.
 
+## Starting from your issues
+
+With Jira or Linear as its input, a workflow offers the issues assigned to you
+that nobody started: the *To Do* category of Jira, and the *unstarted* states of
+Linear, without its backlog and triage. A click creates the task in the project
+chosen, on its own branch, with the agent of the first stage. Search to start
+any other issue. An issue already in the factory shows its task instead.
+
 ## Finding a workflow again
 
 The *New workflow* screen shows your favorites, then the workflows you changed

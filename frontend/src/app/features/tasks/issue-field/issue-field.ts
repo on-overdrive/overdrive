@@ -1,7 +1,6 @@
-import { Component, effect, inject, input, model, output, signal } from '@angular/core';
+import { Component, effect, inject, model, output, signal } from '@angular/core';
 import {
   IssueTrackersStore,
-  type IssueTracker,
   type TrackerIssue,
   type TrackerIssueSummary,
 } from '@core/integrations/issue-trackers-store';
@@ -9,15 +8,11 @@ import { readFailure } from '@core/runtime/failure';
 import { Icon } from '@shared/icon/icon';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { issueKeyIn } from '../branch-naming';
+import { takenBy } from '../issue-assignment';
 import { IssuePicker } from '../issue-picker/issue-picker';
 
 /** Pause after the last key stroke before the issue is looked up in its tracker. */
 const LOOKUP_DELAY_MILLISECONDS = 400;
-
-/** Who an issue is assigned to, when it is someone else than the user. */
-export function takenBy(issue: TrackerIssue | undefined): string {
-  return issue && !issue.assignedToMe ? issue.assignee : '';
-}
 
 /**
  * The optional tracker issue of a new task: a key or a link, typed or picked
@@ -37,8 +32,6 @@ export class IssueField {
   readonly link = model('');
   /** The issue read from its tracker, once it is. */
   readonly issue = model<TrackerIssue | undefined>(undefined);
-  /** The tracker whose issues show at once, to pick one. */
-  readonly offeredTracker = input<IssueTracker>();
   /** The summary of an issue found or picked, to name the task after it. */
   readonly summaryFound = output<string>();
 

@@ -4,19 +4,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { InputSource } from '@backend/features/workflows';
 import { ContextMenuStore } from '@core/dialogs/context-menu-store';
 import { IssueTrackersStore, type IssueTracker } from '@core/integrations/issue-trackers-store';
-import { FactoryStore } from '../factory-store';
 import { NewTasks } from '../new-tasks';
-import { workflowFrom, WORKFLOW_TEMPLATES } from '../workflow-templates';
+import { ReadyIssuesStore } from '../ready-issues-store';
 import { InputBlock } from './input-block';
-
-const [first, second] = ['first', 'second'].map((id) => ({
-  ...workflowFrom(WORKFLOW_TEMPLATES[0], (text) => text),
-  id,
-}));
 
 describe('InputBlock', () => {
   const trackers = signal<IssueTracker[]>([]);
-  const workflow = signal(first);
+  const readyIssues = { waiting: signal([{ key: 'WEB-7' }]), refresh: vi.fn(), offer: vi.fn() };
+  const stage = { id: 'build' };
   const startFrom = vi.fn();
   const chosen = vi.fn();
   const wanted = vi.fn();
@@ -24,7 +19,7 @@ describe('InputBlock', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    workflow.set(first);
+    readyIssues.waiting.set([]);
     projects.set([{ id: 'web' }]);
     TestBed.configureTestingModule({
       providers: [
@@ -35,8 +30,8 @@ describe('InputBlock', () => {
             nameOf: (tracker: IssueTracker) => ({ jira: 'Jira', linear: 'Linear' })[tracker],
           },
         },
-        { provide: NewTasks, useValue: { startFrom, projects } },
-        { provide: FactoryStore, useValue: { workflow, workflows: signal([first, second]) } },
+        { provide: NewTasks, useValue: { startFrom, projects, inputStage: () => stage } },
+        { provide: ReadyIssuesStore, useValue: readyIssues },
       ],
     });
   });
@@ -72,12 +67,17 @@ describe('InputBlock', () => {
     expect(chosen).toHaveBeenCalledExactlyOnceWith(InputSource.InputJira);
   });
 
-  it('picks an issue of its tracker, for the first workflow without placing the task', () => {
+  it('offers the issues of its tracker, and tells how many are ready', () => {
     const { label, action } = show(InputSource.InputJira, ['jira']);
     expect(label).toBe('Jira');
     expect(action.textContent).toContain('Pick a Jira issue');
+    expect(readyIssues.refresh).toHaveBeenCalledOnce();
     action.click();
-    expect(startFrom).toHaveBeenLastCalledWith(expect.anything(), undefined, 'jira');
+    expect(readyIssues.offer).toHaveBeenCalledOnce();
+    expect(startFrom).not.toHaveBeenCalled();
+    readyIssues.waiting.set([{ key: 'WEB-7' }, { key: 'WEB-8' }]);
+    const ready = show(InputSource.InputJira, ['jira']).action;
+    expect(ready.textContent).toContain('Ready to start: 2');
   });
 
   it('asks for a project first', () => {
@@ -89,13 +89,11 @@ describe('InputBlock', () => {
     expect(startFrom).not.toHaveBeenCalled();
   });
 
-  it('writes the task by hand while its tracker is not connected, in its own workflow', () => {
-    workflow.set(second);
+  it('writes the task by hand while its tracker is not connected', () => {
     const { label, action } = show(InputSource.InputLinear, ['jira']);
     expect(label).toBe('Linear, not connected');
     expect(action.textContent).toContain('New task');
     action.click();
-    const entry = expect.objectContaining({ id: 'build' });
-    expect(startFrom).toHaveBeenLastCalledWith(expect.anything(), entry, undefined);
+    expect(startFrom).toHaveBeenLastCalledWith(expect.anything(), stage);
   });
 });
