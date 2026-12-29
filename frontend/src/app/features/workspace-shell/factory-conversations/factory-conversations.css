@@ -1,0 +1,31 @@
+/* Over the graph, only the message field shows, placed by itself. */
+:host {
+  display: contents;
+}
+:host(.chat) {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--color-background);
+}
+.bar {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-3) var(--space-5);
+  border-bottom: 1px solid var(--color-border);
+}
+app-chat-view {
+  flex: 1;
+  min-height: 0;
+}
+.unreadable {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-4);
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-muted);
+}

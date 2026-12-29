@@ -8,6 +8,7 @@ import { ToastStore } from '@core/notifications/toast-store';
 import { ChatDraftStore } from '@features/chat/chat-draft-store';
 import { FactoryStore } from '@features/factory/factory-store';
 import type { FactoryTask } from '@features/factory/factory-task';
+import { FactoryViewStore } from '@features/factory/factory-view-store';
 import { InstructionsStore } from '@features/factory/instructions-store';
 import {
   WorkflowAssistantStore,
@@ -29,6 +30,7 @@ describe('FactoryComposer', () => {
   const selected = signal<FactoryTask | undefined>(undefined);
   const instructions = { sending: signal(false), send: vi.fn() };
   const workflow = signal({ id: 'simple', name: 'Simple' });
+  const showTask = vi.fn();
   const assistant = {
     pending: signal(false),
     answer: signal<WorkflowAnswer | undefined>(undefined),
@@ -36,7 +38,7 @@ describe('FactoryComposer', () => {
     ask: vi.fn(),
     stop: vi.fn(),
     undo: vi.fn(),
-    dismiss: vi.fn(),
+    dismissed: signal(false),
     discard: vi.fn(),
     applyProposal: vi.fn(),
   };
@@ -46,6 +48,7 @@ describe('FactoryComposer', () => {
 
   beforeEach(async () => {
     localStorage.clear();
+    showTask.mockReset();
     vi.stubGlobal('_wails', undefined);
     // The test environment scrolls nothing.
     Element.prototype.scrollIntoView ??= vi.fn();
@@ -55,7 +58,16 @@ describe('FactoryComposer', () => {
     assistant.answer.set(undefined);
     TestBed.configureTestingModule({
       providers: [
-        { provide: FactoryStore, useValue: { tasks: signal([login, theme]), selected, workflow } },
+        {
+          provide: FactoryStore,
+          useValue: {
+            tasks: signal([login, theme]),
+            selected,
+            workflow,
+            editing: signal(false),
+            showTask,
+          },
+        },
         { provide: WorkflowAssistantStore, useValue: assistant },
         { provide: InstructionsStore, useValue: instructions },
       ],
@@ -98,7 +110,11 @@ describe('FactoryComposer', () => {
     expect(instructions.send).not.toHaveBeenCalled();
     await type('@light-theme rebase it');
     await press('Enter');
-    expect(instructions.send).toHaveBeenCalledExactlyOnceWith([theme.task], 'rebase it');
+    expect(instructions.send).toHaveBeenCalledExactlyOnceWith(
+      [theme.task],
+      'rebase it',
+      expect.anything(),
+    );
     expect(field().value).toBe('');
   });
 
@@ -107,7 +123,11 @@ describe('FactoryComposer', () => {
     await fixture.whenStable();
     await type('rebase it');
     await press('Enter');
-    expect(instructions.send).toHaveBeenCalledExactlyOnceWith([login.task], 'rebase it');
+    expect(instructions.send).toHaveBeenCalledExactlyOnceWith(
+      [login.task],
+      'rebase it',
+      expect.anything(),
+    );
     expect(assistant.ask).not.toHaveBeenCalled();
   });
 
@@ -149,6 +169,16 @@ describe('FactoryComposer', () => {
     expect(dictation.enabled()).toBe(false);
     TestBed.inject(ToastStore).toasts()[0].action!.run();
     expect(dictation.enabled()).toBe(true);
+  });
+
+  it('leads to the answer of the agent written to', async () => {
+    selected.set(login);
+    await fixture.whenStable();
+    await type('rebase it');
+    await press('Enter');
+    instructions.send.mock.lastCall![2].run();
+    expect(showTask).toHaveBeenCalledExactlyOnceWith(login);
+    expect(TestBed.inject(FactoryViewStore).agentChatShown()).toBe(true);
   });
 
   it('gives a request the agent did not answer back', async () => {
@@ -205,7 +235,11 @@ describe('FactoryComposer', () => {
     await create();
     expect(element().querySelector('app-chat-attachments img')).not.toBeNull();
     await press('Enter');
-    expect(instructions.send).toHaveBeenCalledExactlyOnceWith([login.task], 'look /images/1.png');
+    expect(instructions.send).toHaveBeenCalledExactlyOnceWith(
+      [login.task],
+      'look /images/1.png',
+      expect.anything(),
+    );
   });
 
   it('has the tools of the agent only when there is one', async () => {

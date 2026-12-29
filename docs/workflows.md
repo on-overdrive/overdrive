@@ -82,6 +82,13 @@ Under the message, choose the model and the effort of the agent for these
 requests, and the mode: *Auto* changes the workflow at once, *Plan* proposes the
 change for you to apply, discard or discuss further. The microphone dictates.
 
+## Reading the conversations
+
+*Graph* and *Chat*, at the top, switch what shows. The chat holds the
+conversation with the agent of the chosen task, and without one what was said of
+the workflow, kept on this computer. A menu goes from one to another. After a
+message sent from the graph, *See the conversation* leads to the answer.
+
 ## Finding a workflow again
 
 The *New workflow* screen shows your favorites, then the workflows you changed

@@ -1,7 +1,7 @@
 import { Component, computed, effect, inject, untracked, viewChild } from '@angular/core';
 import { TaskStatus } from '@backend/domain';
 import { Service as ConversationsService } from '@backend/features/conversations';
-import { ToastStore } from '@core/notifications/toast-store';
+import { ToastStore, type ToastAction } from '@core/notifications/toast-store';
 import { AgentStatusesStore } from '@core/workspace/agent-statuses-store';
 import { AgentsStore } from '@core/workspace/agents-store';
 import { PanelsStore } from '@core/workspace/panels-store';
@@ -9,6 +9,8 @@ import { SelectionStore } from '@core/workspace/selection-store';
 import { ChatComposer } from '@features/chat/chat-composer/chat-composer';
 import type { Suggestion } from '@features/chat/chat-suggestions/chat-suggestions';
 import { FactoryStore } from '@features/factory/factory-store';
+import type { FactoryTask } from '@features/factory/factory-task';
+import { FactoryViewStore } from '@features/factory/factory-view-store';
 import { InstructionsStore } from '@features/factory/instructions-store';
 import { WorkflowAssistantStore } from '@features/factory/workflow-assistant-store';
 import {
@@ -37,12 +39,14 @@ const FACTORY_MENTIONED = /(^|\s)@factory(?=$|[\s.,;:!?])[.,;:!?]*/giu;
  */
 @Component({
   selector: 'app-factory-composer',
+  host: { '[class.docked]': 'views.chatShown()' },
   imports: [ChatComposer, ContextUsage, FactoryAnswer, FactoryAssistantChips, TranslatePipe],
   templateUrl: './factory-composer.html',
   styleUrl: './factory-composer.css',
 })
 export class FactoryComposer {
   private readonly factory = inject(FactoryStore);
+  protected readonly views = inject(FactoryViewStore);
   private readonly instructions = inject(InstructionsStore);
   private readonly terminals = inject(TerminalStatesStore);
   private readonly statuses = inject(AgentStatusesStore);
@@ -167,16 +171,37 @@ export class FactoryComposer {
       return this.askFactory(written);
     }
     const mentions = this.mentions();
-    const tasks = this.recipients().map((entry) => entry.task);
+    const recipients = this.recipients();
+    const tasks = recipients.map((entry) => entry.task);
     const message = withoutMentions(written, mentions);
-    const missed = message ? await this.instructions.send(tasks, message) : tasks;
+    const missed = message
+      ? await this.instructions.send(tasks, message, this.toConversation(recipients))
+      : tasks;
     if (missed.length === 0) {
+      if (this.views.chatShown() && recipients.length === 1) {
+        this.factory.showTask(recipients[0]);
+      }
       return;
     }
     // The field empties itself once the message is handed over.
     await Promise.resolve();
     const names = [...mentions].filter(([, entry]) => missed.includes(entry.task));
     this.composer().restore(names.map(([name]) => `@${name} `).join('') + message);
+  }
+
+  /** Leads to the answer of the agent, when a single one was written to from the graph. */
+  private toConversation(recipients: readonly FactoryTask[]): ToastAction | undefined {
+    const [entry, second] = recipients;
+    if (second || this.views.chatShown()) {
+      return undefined;
+    }
+    return {
+      label: 'See the conversation',
+      run: () => {
+        this.factory.showTask(entry);
+        this.views.view.set('chat');
+      },
+    };
   }
 
   protected async stop(): Promise<void> {

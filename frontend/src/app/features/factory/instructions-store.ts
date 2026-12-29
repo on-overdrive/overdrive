@@ -7,7 +7,7 @@ import {
   type Workflow,
 } from '@backend/features/workflows';
 import { ConfirmationStore } from '@core/dialogs/confirmation-store';
-import { ToastStore } from '@core/notifications/toast-store';
+import { ToastStore, type ToastAction } from '@core/notifications/toast-store';
 import { ResumeGuard } from '@core/workspace/resume-guard';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { withStageNames } from './stage-mentions';
@@ -22,8 +22,11 @@ export class InstructionsStore {
 
   readonly sending = signal(false);
 
-  /** Sends a message to the agents of tasks. Returns the tasks that did not get it. */
-  async send(tasks: readonly Task[], message: string): Promise<Task[]> {
+  /**
+   * Sends a message to the agents of tasks. Returns the tasks that did not get
+   * it. The confirmation offers the action, such as to read the answer.
+   */
+  async send(tasks: readonly Task[], message: string, action?: ToastAction): Promise<Task[]> {
     this.sending.set(true);
     const missed: Task[] = [];
     for (const task of tasks) {
@@ -40,7 +43,7 @@ export class InstructionsStore {
     const told = tasks.filter((task) => !missed.includes(task));
     if (told.length > 0) {
       const names = told.map((task) => task.title).join(', ');
-      this.toasts.show(this.i18n.t('Sent to {names}', { names }), 'success');
+      this.toasts.show(this.i18n.t('Sent to {names}', { names }), 'success', action);
     }
     return missed;
   }
@@ -65,8 +68,8 @@ export class InstructionsStore {
     }
   }
 
-  /** Reports false when the user would rather not resume the agent. */
-  private async tell(taskId: string, message: string): Promise<boolean> {
+  /** Gives a message to the agent of a task, resumed if need be. Reports false when the user would rather not resume the agent. */
+  async tell(taskId: string, message: string): Promise<boolean> {
     let startFresh = false;
     if (!(await WorkflowsService.AgentRuns(taskId))) {
       const decision = await this.resumeGuard.decide({

@@ -1,5 +1,5 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { AssistantService, type Exchange, type Workflow } from '@backend/features/workflows';
+import { AssistantService, type Workflow } from '@backend/features/workflows';
 import { ConfirmationStore } from '@core/dialogs/confirmation-store';
 import { ToastStore } from '@core/notifications/toast-store';
 import { AgentsStore } from '@core/workspace/agents-store';
@@ -7,6 +7,7 @@ import { I18nStore } from '@shared/i18n/i18n-store';
 import { FactoryStore } from './factory-store';
 import { unguardedStages } from './unguarded-stages';
 import { WorkflowAssistantSettings } from './workflow-assistant-settings';
+import { WorkflowConversations } from './workflow-conversations';
 import { withInput } from './workflow-input';
 
 /** What the agent answered about a workflow. */
@@ -28,6 +29,7 @@ export class WorkflowAssistantStore {
   private readonly agents = inject(AgentsStore);
   private readonly settings = inject(WorkflowAssistantSettings);
   private readonly confirmations = inject(ConfirmationStore);
+  private readonly conversations = inject(WorkflowConversations);
   private readonly toasts = inject(ToastStore);
   private readonly i18n = inject(I18nStore);
 
@@ -39,8 +41,16 @@ export class WorkflowAssistantStore {
     const answer = this.lastAnswer();
     return answer?.workflowId === this.factory.workflow()?.id ? answer : undefined;
   });
-  /** What was asked of each workflow, for the next request to follow up on. */
-  private readonly exchanges = new Map<string, Exchange[]>();
+  /** Whether the user closed the last answer over the graph; the conversation keeps it. */
+  readonly dismissed = signal(false);
+  private readonly asked = signal({ workflowId: '', question: '' });
+  /** What the agent is working on, while the workflow it is about shows. */
+  readonly question = computed(() => {
+    const { workflowId, question } = this.asked();
+    return this.pending() && workflowId === this.factory.workflow()?.id ? question : '';
+  });
+  /** What was said of the workflow on screen. */
+  readonly conversation = computed(() => this.conversations.of(this.factory.workflow()?.id ?? ''));
   private request: ReturnType<typeof AssistantService.Improve> | undefined;
 
   /** Reports whether the agent answered: the request can be sent again otherwise. */
@@ -54,8 +64,9 @@ export class WorkflowAssistantStore {
       // The proposal is about a workflow the user changed since.
       this.discard();
     }
+    this.asked.set({ workflowId: before.id, question });
     this.pending.set(true);
-    const exchanges = this.exchanges.get(before.id) ?? [];
+    const exchanges = this.conversations.of(before.id);
     // The answer whose proposal this request follows up on.
     const shown = this.answer();
     const discussed = shown?.proposal ? shown : undefined;
@@ -63,14 +74,16 @@ export class WorkflowAssistantStore {
       // A follow-up is about what was just proposed, and with its input, even one the user never changed, for the agent to change it.
       workflow: withInput(discussed?.proposal?.changed ?? before, {}),
       question,
-      exchanges,
+      exchanges: exchanges
+        .filter(({ outcome }) => outcome !== 'dropped')
+        .map((exchange) => ({ question: exchange.question, explanation: exchange.explanation })),
       providerIdentifier: this.settings.provider(),
       model: this.settings.model(),
       effort: this.settings.effort(),
     });
     this.request = request;
     try {
-      const { explanation, workflow } = await request;
+      const { explanation: said, workflow } = await request;
       if (this.request !== request) {
         return false;
       }
@@ -78,13 +91,20 @@ export class WorkflowAssistantStore {
       if (workflow && !planned && !(await this.apply(before, workflow))) {
         return false;
       }
-      this.exchanges.set(before.id, [...exchanges, { question, explanation }]);
+      const explanation =
+        said || this.i18n.t(planned ? 'A change is ready to apply' : 'The workflow is changed');
+      const outcome = !workflow ? 'answered' : planned ? 'proposed' : 'changed';
+      this.conversations.add(before.id, { question, explanation, outcome });
+      const exchangesBefore = discussed ? discussed.exchangesBefore : exchanges.length;
+      if (outcome === 'changed') {
+        // A change made from a proposal makes it too.
+        this.conversations.settle(before.id, exchangesBefore, 'changed');
+      }
+      this.dismissed.set(false);
       this.lastAnswer.set({
         workflowId: before.id,
-        exchangesBefore: discussed ? discussed.exchangesBefore : exchanges.length,
-        explanation:
-          explanation ||
-          this.i18n.t(planned ? 'A change is ready to apply' : 'The workflow is changed'),
+        exchangesBefore,
+        explanation,
         before: workflow && !planned ? before : undefined,
         // A question about a proposal leaves it there to apply.
         proposal:
@@ -133,6 +153,7 @@ export class WorkflowAssistantStore {
     const { from, changed } = answer.proposal;
     try {
       if (await this.apply(from, changed)) {
+        this.conversations.settle(answer.workflowId, answer.exchangesBefore, 'changed');
         this.lastAnswer.set({ ...answer, before: from, proposal: undefined });
       }
     } catch (error) {
@@ -144,14 +165,18 @@ export class WorkflowAssistantStore {
   discard(): void {
     const answer = this.lastAnswer();
     if (answer) {
-      const exchanges = this.exchanges.get(answer.workflowId) ?? [];
-      this.exchanges.set(answer.workflowId, exchanges.slice(0, answer.exchangesBefore));
+      this.conversations.settle(answer.workflowId, answer.exchangesBefore, 'dropped');
     }
-    this.dismiss();
+    this.lastAnswer.set(undefined);
   }
 
-  dismiss(): void {
-    this.lastAnswer.set(undefined);
+  /** Forgets what was said of the workflow on screen. */
+  startAgain(): void {
+    const workflowId = this.factory.workflow()?.id;
+    if (workflowId && !this.pending()) {
+      this.conversations.clear(workflowId);
+      this.lastAnswer.set(undefined);
+    }
   }
 
   /** Applies a change, unless the user made another meanwhile or refuses it. */

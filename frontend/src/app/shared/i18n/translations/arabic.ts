@@ -2148,6 +2148,15 @@ export const ARABIC: Record<string, string> = {
   'New stage': 'مرحلة جديدة',
   'Add a stage': 'إضافة مرحلة',
   'Add a stage here': 'إضافة مرحلة هنا',
+  Conversation: 'المحادثة',
+  'Clear the conversation': 'مسح المحادثة',
+  'See the conversation': 'عرض المحادثة',
+  'This change was not kept': 'لم يُحتفظ بهذا التغيير',
+  'Ask the agent below to change this workflow, or what it thinks of it':
+    'اطلب من الوكيل أدناه تغيير سير العمل هذا، أو اسأله عن رأيه فيه',
+  'The conversation of this agent only shows in its terminal':
+    'محادثة هذا الوكيل تظهر في طرفيته فقط',
+  'The agent was not resumed: your message is still here': 'لم يُستأنف الوكيل: رسالتك ما زالت هنا',
   'Changes the workflow at once': 'يغيّر سير العمل فورًا',
   'Proposes the change, for you to apply': 'يقترح التغيير لتطبّقه أنت',
   'A change is ready to apply': 'هناك تغيير جاهز للتطبيق',

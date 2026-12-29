@@ -48,6 +48,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   task chosen or with @factory. The agent tells what it changed, and Undo puts the
   workflow back. Choose its model and effort there, or the Plan mode to see the
   change before it applies, and dictate with the microphone.
+- Switch the factory between Graph and Chat: the chat shows the conversation with
+  the agent of the chosen task, or what was said of the workflow without one.
 - Find your workflows again in the New workflow screen: your favorites, and those
   you changed lately. Closing a workflow keeps it there, to open it again as you
   left it. Mark one as a favorite with its star, or from the menu of its tab.

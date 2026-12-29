@@ -20,7 +20,7 @@ import { BotSettings } from '@features/bots/bot-settings/bot-settings';
 import { BotView } from '@features/bots/bot-view/bot-view';
 import { SkillsView } from '@features/mcp-servers/skills-view/skills-view';
 import { BotsStore } from '@core/workspace/bots-store';
-import { FactoryComposer } from '../factory-composer/factory-composer';
+import { FactoryConversations } from '../factory-conversations/factory-conversations';
 import { FactoryTaskContext } from '../factory-task-context/factory-task-context';
 import { EmptyState } from '@shared/empty-state/empty-state';
 import { KeyboardHint } from '@shared/keyboard-hint/keyboard-hint';
@@ -41,7 +41,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
     ChatRequest,
     CodeReview,
     Factory,
-    FactoryComposer,
+    FactoryConversations,
     FactoryTaskContext,
     BotView,
     BotSettings,

@@ -1,4 +1,6 @@
-<app-factory-answer />
+@if (!views.chatShown()) {
+  <app-factory-answer />
+}
 <app-chat-composer
   draftKey="factory"
   placeholder="Ask to change this workflow, or write to an agent with @"

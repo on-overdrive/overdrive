@@ -10,6 +10,9 @@
         <app-icon name="bell" [size]="14" />{{ 'Waiting for you: {count}' | t: { count } }}
       </button>
     }
+    @if (!store.editing()) {
+      <app-segmented-control [options]="viewOptions" [(value)]="views.view" />
+    }
     @if (store.editing()) {
       <button type="button" class="button" (click)="store.cancelEditing()">
         {{ 'Cancel' | t }}
@@ -30,7 +33,11 @@
 } @else {
   <div class="body" [style.--side-width.px]="side.width()">
     <div class="board">
-      <app-workflow-graph (projectWanted)="projectWanted.emit($event)" />
+      <!-- Hidden under the chat, it keeps where the user moved it. -->
+      <app-workflow-graph
+        [hidden]="views.chatShown()"
+        (projectWanted)="projectWanted.emit($event)"
+      />
       <ng-content select="[factoryComposer]" />
     </div>
     <div class="side">
@@ -41,7 +48,10 @@
       />
       <aside>
         @if (store.selected(); as entry) {
-          <app-task-questions [entry]="entry" [requestTemplate]="requestTemplate()" />
+          <!-- Its conversation asks them already. -->
+          @if (!views.agentChatShown()) {
+            <app-task-questions [entry]="entry" [requestTemplate]="requestTemplate()" />
+          }
           <app-task-details [entry]="entry">
             <ng-content select="[factoryTaskContext]" />
           </app-task-details>

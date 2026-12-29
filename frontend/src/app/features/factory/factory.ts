@@ -18,7 +18,9 @@ import { IconButton } from '@shared/icon-button/icon-button';
 import { Icon } from '@shared/icon/icon';
 import { LoadingIndicator } from '@shared/loading-indicator/loading-indicator';
 import { ResizeHandle } from '@shared/resize-handle/resize-handle';
+import { SegmentedControl, type SegmentOption } from '@shared/segmented-control/segmented-control';
 import { FactoryStore } from './factory-store';
+import { FactoryViewStore, type FactoryView } from './factory-view-store';
 import { NewTasks } from './new-tasks';
 import { QuestionsStore } from './questions-store';
 import { ReadyIssues } from './ready-issues/ready-issues';
@@ -48,6 +50,7 @@ const UNWATCH_DELAY_MILLISECONDS = 1000;
     LoadingIndicator,
     ReadyIssues,
     ResizeHandle,
+    SegmentedControl,
     StageEditor,
     StageTasks,
     TaskDetails,
@@ -61,6 +64,11 @@ const UNWATCH_DELAY_MILLISECONDS = 1000;
 })
 export class Factory {
   protected readonly store = inject(FactoryStore);
+  protected readonly views = inject(FactoryViewStore);
+  protected readonly viewOptions: SegmentOption<FactoryView>[] = [
+    { value: 'graph', label: 'Graph', icon: 'factory' },
+    { value: 'chat', label: 'Chat', icon: 'comment' },
+  ];
   protected readonly readyIssues = inject(ReadyIssuesStore);
   protected readonly side = inject(SideWidthStore);
   protected readonly panels = inject(PanelsStore);

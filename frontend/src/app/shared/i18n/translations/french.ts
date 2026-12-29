@@ -2316,6 +2316,16 @@ export const FRENCH: Record<string, string> = {
   'New stage': 'Nouvelle étape',
   'Add a stage': 'Ajouter une étape',
   'Add a stage here': 'Ajouter une étape ici',
+  Conversation: 'Conversation',
+  'Clear the conversation': 'Effacer la conversation',
+  'See the conversation': 'Voir la conversation',
+  'This change was not kept': 'Cette modification n’a pas été gardée',
+  'Ask the agent below to change this workflow, or what it thinks of it':
+    'Demandez ci-dessous à l’agent de modifier ce workflow, ou ce qu’il en pense',
+  'The conversation of this agent only shows in its terminal':
+    'La conversation de cet agent ne se voit que dans son terminal',
+  'The agent was not resumed: your message is still here':
+    'L’agent n’a pas repris : votre message est toujours là',
   'Changes the workflow at once': 'Modifie le workflow aussitôt',
   'Proposes the change, for you to apply': 'Propose la modification, à vous de l’appliquer',
   'A change is ready to apply': 'Une modification est prête à être appliquée',
