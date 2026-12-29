@@ -90,6 +90,13 @@ describe('FactoryStore', () => {
     Object.fromEntries(store.inWorkflow().map((entry) => [entry.task.id, entry.stage.id]));
   const entry = (id: string) => store.tasks().find((candidate) => candidate.task.id === id)!;
 
+  it('leaves the choice of a new workflow for one of the tabs', () => {
+    store.workflows.set([workflow(0, 'simple')]);
+    store.choosing.set(true);
+    store.showWorkflow('simple');
+    expect(store.choosing()).toBe(false);
+  });
+
   it('shows the worktrees of the projects of the sidebar, but those of bots', () => {
     expect(places()).toEqual({ new: 'build', opened: 'review', asking: 'build' });
     store.projectFilter.set('verk');

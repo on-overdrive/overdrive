@@ -13,7 +13,7 @@
     <button
       type="button"
       class="tab"
-      [attr.aria-pressed]="tab.workflow.id === store.workflow()?.id"
+      [attr.aria-pressed]="!store.choosing() && tab.workflow.id === store.workflow()?.id"
       (click)="store.showWorkflow(tab.workflow.id)"
       (dblclick)="renamed.set(tab.workflow.id)"
       (contextmenu)="openMenu($event, tab.workflow)"

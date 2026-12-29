@@ -1,7 +1,9 @@
 <header>
   <h2>{{ 'Factory' | t }}</h2>
-  @if (store.loaded() && !choosing()) {
+  @if (store.loaded() && store.workflows().length) {
     <app-workflow-tabs />
+  }
+  @if (store.loaded() && !choosing()) {
     <span class="spacer"></span>
     <app-new-task-button (projectWanted)="projectWanted.emit($event)" />
     @if (store.waiting().length; as count) {

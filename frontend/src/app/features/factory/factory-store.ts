@@ -165,6 +165,7 @@ export class FactoryStore {
   }
 
   showWorkflow(workflowId: string): void {
+    this.choosing.set(false);
     this.chosenWorkflowId.set(workflowId);
     this.chosenStageId.set('');
     this.chosenTaskId.set('');
@@ -212,7 +213,6 @@ export class FactoryStore {
     try {
       const workflow = await WorkflowsService.Save(added);
       this.workflows.update((workflows) => [...workflows, workflow]);
-      this.choosing.set(false);
       this.showWorkflow(workflow.id);
       this.editing.set(editing);
     } catch (error) {

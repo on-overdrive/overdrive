@@ -8,6 +8,7 @@ import { WorkflowTabs } from './workflow-tabs';
 describe('WorkflowTabs', () => {
   const workflow = { id: 'simple', name: 'Simple', icon: '' } as Workflow;
   const rename = vi.fn();
+  const choosing = signal(false);
   let fixture: ComponentFixture<WorkflowTabs>;
   const field = () => (fixture.nativeElement as HTMLElement).querySelector('input');
 
@@ -21,6 +22,7 @@ describe('WorkflowTabs', () => {
             workflows: signal([workflow]),
             workflow: signal(workflow),
             tasks: signal([]),
+            choosing,
             showWorkflow: vi.fn(),
             rename,
           },
@@ -38,6 +40,16 @@ describe('WorkflowTabs', () => {
     field()!.dispatchEvent(new KeyboardEvent('keydown', { key }));
     await fixture.whenStable();
   }
+
+  it('marks no workflow while the user chooses a new one', async () => {
+    await press('Escape');
+    const marked = () => fixture.nativeElement.querySelectorAll('.tab[aria-pressed="true"]').length;
+    expect(marked()).toBe(1);
+    choosing.set(true);
+    await fixture.whenStable();
+    expect(marked()).toBe(0);
+    choosing.set(false);
+  });
 
   it('renames a workflow in its tab after a double click', async () => {
     expect(field()!.value).toBe('Simple');
