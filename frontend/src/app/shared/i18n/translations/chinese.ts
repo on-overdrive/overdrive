@@ -2028,6 +2028,21 @@ export const CHINESE: Record<string, string> = {
   'Waiting for you: {count}': '等待你处理：{count}',
   'Choose a workflow to start from': '选择一个起始工作流',
   'New workflow': '新建工作流',
+  'Export the workflow': '导出工作流',
+  '{name} is exported': '已导出 {name}',
+  'Import a workflow': '导入工作流',
+  'Import a file': '导入文件',
+  'Shared workflows': '共享的工作流',
+  'Start from the workflow of a colleague, or from those of your team': '从同事或团队的工作流开始',
+  'Connect a git repository': '连接 git 仓库',
+  'Address of the repository': '仓库地址',
+  'Disconnect the repository': '断开仓库',
+  'No workflow yet: export one and commit its file to this repository':
+    '还没有工作流：导出一个并将其文件提交到此仓库',
+  'Add {name}?': '添加 {name}？',
+  'Its agents work without asking for permission in: {stages}. Add it only if you trust who wrote it.':
+    '其智能体在以下阶段无需请求许可即可工作：{stages}。仅在信任作者时添加。',
+  'Add the workflow': '添加工作流',
   'Your tasks go in its stages, from their pull request. You can move everything afterwards.':
     '你的任务会根据其 pull request 放入各阶段，之后都可以移动。',
   'It starts empty: move tasks of another workflow to it.':

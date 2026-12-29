@@ -17,6 +17,7 @@
       />
     }
   </div>
+  <app-blueprint-library (chosen)="import($event)" />
   @if (!first()) {
     <button type="button" class="button" (click)="store.choosing.set(false)">
       {{ 'Cancel' | t }}

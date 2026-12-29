@@ -2066,6 +2066,22 @@ export const ARABIC: Record<string, string> = {
   'Waiting for you: {count}': 'بانتظارك: {count}',
   'Choose a workflow to start from': 'اختر سير عمل للبدء',
   'New workflow': 'سير عمل جديد',
+  'Export the workflow': 'تصدير سير العمل',
+  '{name} is exported': 'تم تصدير {name}',
+  'Import a workflow': 'استيراد سير عمل',
+  'Import a file': 'استيراد ملف',
+  'Shared workflows': 'مسارات العمل المشتركة',
+  'Start from the workflow of a colleague, or from those of your team':
+    'ابدأ من سير عمل زميل أو من مسارات عمل فريقك',
+  'Connect a git repository': 'ربط مستودع git',
+  'Address of the repository': 'عنوان المستودع',
+  'Disconnect the repository': 'فصل المستودع',
+  'No workflow yet: export one and commit its file to this repository':
+    'لا يوجد سير عمل بعد: صدّر واحدًا وأودع ملفه في هذا المستودع',
+  'Add {name}?': 'إضافة {name}؟',
+  'Its agents work without asking for permission in: {stages}. Add it only if you trust who wrote it.':
+    'يعمل وكلاؤه دون طلب إذن في: {stages}. لا تضفه إلا إذا كنت تثق بمن كتبه.',
+  'Add the workflow': 'إضافة سير العمل',
   'Your tasks go in its stages, from their pull request. You can move everything afterwards.':
     'توضع مهامك في مراحله وفق طلب السحب الخاص بها. يمكنك نقل كل شيء بعد ذلك.',
   'It starts empty: move tasks of another workflow to it.':

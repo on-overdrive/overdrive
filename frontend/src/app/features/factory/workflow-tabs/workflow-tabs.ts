@@ -7,6 +7,7 @@ import { IconButton } from '@shared/icon-button/icon-button';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { Icon } from '@shared/icon/icon';
+import { BlueprintsStore } from '../blueprints-store';
 import { FactoryStore } from '../factory-store';
 import { stageIcon } from '../stage-icon';
 
@@ -22,6 +23,7 @@ export class WorkflowTabs {
   private readonly contextMenu = inject(ContextMenuStore);
   private readonly confirmations = inject(ConfirmationStore);
   private readonly i18n = inject(I18nStore);
+  private readonly blueprints = inject(BlueprintsStore);
 
   /** The workflow whose name is being written in its tab. */
   protected readonly renamed = signal('');
@@ -36,6 +38,11 @@ export class WorkflowTabs {
   protected openMenu(event: MouseEvent, workflow: Workflow): void {
     const items: MenuItem[] = [
       { label: 'Rename', icon: 'edit', run: () => this.renamed.set(workflow.id) },
+      {
+        label: 'Export the workflow',
+        icon: 'share',
+        run: () => void this.blueprints.exportWorkflow(workflow),
+      },
       { label: 'Delete', icon: 'trash', tone: 'danger', run: () => void this.remove(workflow) },
     ];
     this.contextMenu.openAt(event, items);

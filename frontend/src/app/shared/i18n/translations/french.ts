@@ -2236,6 +2236,22 @@ export const FRENCH: Record<string, string> = {
   'Waiting for you: {count}': 'Vous attendent : {count}',
   'Choose a workflow to start from': 'Choisissez un workflow de départ',
   'New workflow': 'Nouveau workflow',
+  'Export the workflow': 'Exporter le workflow',
+  '{name} is exported': '{name} est exporté',
+  'Import a workflow': 'Importer un workflow',
+  'Import a file': 'Importer un fichier',
+  'Shared workflows': 'Workflows partagés',
+  'Start from the workflow of a colleague, or from those of your team':
+    'Partez du workflow d’un collègue, ou de ceux de votre équipe',
+  'Connect a git repository': 'Connecter un dépôt git',
+  'Address of the repository': 'Adresse du dépôt',
+  'Disconnect the repository': 'Déconnecter le dépôt',
+  'No workflow yet: export one and commit its file to this repository':
+    'Aucun workflow pour l’instant : exportez-en un et commitez son fichier dans ce dépôt',
+  'Add {name}?': 'Ajouter {name} ?',
+  'Its agents work without asking for permission in: {stages}. Add it only if you trust who wrote it.':
+    'Ses agents travaillent sans demander d’autorisation dans : {stages}. Ne l’ajoutez que si vous faites confiance à son auteur.',
+  'Add the workflow': 'Ajouter le workflow',
   'Your tasks go in its stages, from their pull request. You can move everything afterwards.':
     'Vos tâches se rangent dans ses étapes, selon leur pull request. Vous pouvez ensuite tout déplacer.',
   'It starts empty: move tasks of another workflow to it.':

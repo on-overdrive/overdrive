@@ -1,6 +1,9 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import type { Workflow } from '@backend/features/workflows';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
+import { BlueprintLibrary } from '../blueprint-library/blueprint-library';
+import { BlueprintsStore } from '../blueprints-store';
 import { FactoryStore } from '../factory-store';
 import { WorkflowCard } from '../workflow-card/workflow-card';
 import { workflowFrom, WORKFLOW_TEMPLATES, type WorkflowTemplate } from '../workflow-templates';
@@ -8,12 +11,13 @@ import { workflowFrom, WORKFLOW_TEMPLATES, type WorkflowTemplate } from '../work
 /** The workflows to start from, for the first one or another. */
 @Component({
   selector: 'app-workflow-chooser',
-  imports: [TranslatePipe, WorkflowCard],
+  imports: [TranslatePipe, BlueprintLibrary, WorkflowCard],
   templateUrl: './workflow-chooser.html',
   styleUrl: './workflow-chooser.css',
 })
 export class WorkflowChooser {
   protected readonly store = inject(FactoryStore);
+  private readonly blueprints = inject(BlueprintsStore);
   private readonly i18n = inject(I18nStore);
   /** The templates, with what their cards show in the language of the user. */
   protected readonly starts = computed(() =>
@@ -31,5 +35,9 @@ export class WorkflowChooser {
     this.creating.set(true);
     await this.store.create(template);
     this.creating.set(false);
+  }
+
+  protected async import(workflow: Workflow): Promise<void> {
+    await this.blueprints.add(workflow);
   }
 }

@@ -200,18 +200,29 @@ export class FactoryStore {
     }
   }
 
-  async create(template: WorkflowTemplate): Promise<void> {
+  create(template: WorkflowTemplate): Promise<void> {
+    return this.add(
+      workflowFrom(template, (text) => this.i18n.t(text)),
+      template.custom ?? false,
+    );
+  }
+
+  /** Adds a workflow that is not saved yet and shows it, to edit at once or not. */
+  async add(added: Workflow, editing: boolean): Promise<void> {
     try {
-      const workflow = await WorkflowsService.Save(
-        workflowFrom(template, (text) => this.i18n.t(text)),
-      );
+      const workflow = await WorkflowsService.Save(added);
       this.workflows.update((workflows) => [...workflows, workflow]);
       this.choosing.set(false);
       this.showWorkflow(workflow.id);
-      this.editing.set(template.custom ?? false);
+      this.editing.set(editing);
     } catch (error) {
       this.toasts.showFailure(error);
     }
+  }
+
+  /** Resolves once the changes made so far reached the backend. */
+  async whenSaved(): Promise<void> {
+    await this.saving;
   }
 
   /** Changes the workflow on screen, and saves it. */

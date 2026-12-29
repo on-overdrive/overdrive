@@ -1,0 +1,59 @@
+# Sharing the workflows of the factory
+
+A workflow, with its stages, the instructions and agents of these stages and
+the links between them, can leave the computer it was made on.
+
+## As a file
+
+The share button of the factory, or a right click on the tab of a workflow,
+exports it to a JSON file. A colleague imports it from the *New workflow*
+screen, behind the **+** beside the tabs. The file holds no task, project or
+account.
+
+## From a git repository
+
+Commit these files to a git repository, under any name and in any folder, then
+connect the repository from the *New workflow* screen: its workflows show
+beside the templates. Its other files are ignored.
+
+- git uses your own credentials and SSH keys, so a private repository works.
+- Overdrive reads the default branch each time the screen opens, and never
+  writes to the repository: a change goes through your usual review.
+- Adding a workflow makes a copy. Later changes in the repository do not reach
+  the copies: add the workflow again to get them.
+
+## Trust
+
+The agents of a workflow follow its instructions by themselves. Add only
+workflows whose author you trust. Overdrive warns before adding one with a
+stage whose agent asks no permission; read the instructions of the others in
+the settings of their stages, which open once the workflow is added.
+
+## The format
+
+```json
+{
+  "overdriveWorkflow": 1,
+  "name": "Simple",
+  "icon": "code",
+  "stages": [
+    {
+      "id": "build",
+      "name": "Implementation",
+      "icon": "code",
+      "owner": "agent",
+      "entry": "created",
+      "final": false,
+      "instruction": "Do what was asked, then open the pull request.",
+      "agent": { "providerIdentifier": "", "model": "", "effort": "", "mode": "" },
+      "x": 30,
+      "y": 40
+    }
+  ],
+  "links": []
+}
+```
+
+`overdriveWorkflow` is the version of the format. `owner` is `agent` or
+`human`, and `entry` is `manual`, `created`, `pullRequestOpened` or
+`pullRequestMerged`.

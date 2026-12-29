@@ -21,6 +21,7 @@ import { Icon } from '@shared/icon/icon';
 import { LoadingIndicator } from '@shared/loading-indicator/loading-indicator';
 import { ResizeHandle } from '@shared/resize-handle/resize-handle';
 import { SelectMenu, type SelectMenuOption } from '@shared/select-menu/select-menu';
+import { BlueprintsStore } from './blueprints-store';
 import { ALL_PROJECTS, FactoryStore } from './factory-store';
 import { NewTaskButton } from './new-task-button/new-task-button';
 import { NewTasks } from './new-tasks';
@@ -64,6 +65,7 @@ const UNWATCH_DELAY_MILLISECONDS = 1000;
 })
 export class Factory {
   protected readonly store = inject(FactoryStore);
+  protected readonly blueprints = inject(BlueprintsStore);
   protected readonly side = inject(SideWidthStore);
   protected readonly panels = inject(PanelsStore);
   private readonly selection = inject(SelectionStore);

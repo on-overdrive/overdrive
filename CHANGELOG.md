@@ -35,6 +35,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   that works there, with its model, effort and permission mode: it takes over
   when a task arrives, once the previous agent ends its turn. Type @ in the
   instruction of a stage to mention another one.
+- Share the workflows of the factory. The share button exports the one on
+  screen to a file, which a colleague imports from the New workflow screen.
+  Connect a git repository there to find the workflows of your team beside the
+  templates, read again each time the screen opens. What you add is a copy,
+  yours to change; one whose agents ask no permission warns first.
 - In the history, an expanded commit shows its whole message, author and
   hash, without cutting them. A click on one of its files shows what the
   commit changed in it.

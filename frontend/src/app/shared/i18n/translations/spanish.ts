@@ -2103,6 +2103,22 @@ export const SPANISH: Record<string, string> = {
   'Waiting for you: {count}': 'Te esperan: {count}',
   'Choose a workflow to start from': 'Elige un flujo de trabajo para empezar',
   'New workflow': 'Nuevo flujo de trabajo',
+  'Export the workflow': 'Exportar el flujo de trabajo',
+  '{name} is exported': '{name} se ha exportado',
+  'Import a workflow': 'Importar un flujo de trabajo',
+  'Import a file': 'Importar un archivo',
+  'Shared workflows': 'Flujos de trabajo compartidos',
+  'Start from the workflow of a colleague, or from those of your team':
+    'Empiece con el flujo de trabajo de un colega o con los de su equipo',
+  'Connect a git repository': 'Conectar un repositorio git',
+  'Address of the repository': 'Dirección del repositorio',
+  'Disconnect the repository': 'Desconectar el repositorio',
+  'No workflow yet: export one and commit its file to this repository':
+    'Todavía no hay flujos de trabajo: exporte uno y confirme su archivo en este repositorio',
+  'Add {name}?': '¿Añadir {name}?',
+  'Its agents work without asking for permission in: {stages}. Add it only if you trust who wrote it.':
+    'Sus agentes trabajan sin pedir permiso en: {stages}. Añádalo solo si confía en quien lo escribió.',
+  'Add the workflow': 'Añadir el flujo de trabajo',
   'Your tasks go in its stages, from their pull request. You can move everything afterwards.':
     'Tus tareas se colocan en sus etapas según su pull request. Después puedes moverlo todo.',
   'It starts empty: move tasks of another workflow to it.':

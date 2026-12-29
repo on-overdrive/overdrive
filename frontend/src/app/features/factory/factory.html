@@ -9,6 +9,13 @@
         <app-icon name="bell" [size]="14" />{{ 'Waiting for you: {count}' | t: { count } }}
       </button>
     }
+    @if (store.workflow(); as workflow) {
+      <app-icon-button
+        icon="share"
+        label="Export the workflow"
+        (pressed)="blueprints.exportWorkflow(workflow)"
+      />
+    }
     <button
       type="button"
       class="button"
