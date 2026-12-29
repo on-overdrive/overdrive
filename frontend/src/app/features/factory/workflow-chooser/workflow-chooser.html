@@ -9,20 +9,12 @@
     }}
   </p>
   <div class="templates">
-    @for (template of templates; track template.name) {
-      <button type="button" class="template" [disabled]="creating()" (click)="choose(template)">
-        <span class="name"><app-icon [name]="template.icon" />{{ template.name | t }}</span>
-        <span class="description">{{ template.description | t }}</span>
-        @for (stage of template.stages; track stage.identifier) {
-          <span class="stage">
-            <app-task-mark [icon]="stage.icon" [color]="color(stage)" [owner]="stage.owner" />
-            <span class="stage-name">{{ stage.name | t }}</span>
-            @if (!stage.final) {
-              <span class="owner">{{ (stage.owner === human ? 'You' : 'Agent') | t }}</span>
-            }
-          </span>
-        }
-      </button>
+    @for (start of starts(); track start.template.name) {
+      <app-workflow-card
+        [workflow]="start.card"
+        [disabled]="creating()"
+        (chosen)="choose(start.template)"
+      />
     }
   </div>
   @if (!first()) {

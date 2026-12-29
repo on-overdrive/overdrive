@@ -1,22 +1,28 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { Owner } from '@backend/features/workflows';
+import { I18nStore } from '@shared/i18n/i18n-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
-import { Icon } from '@shared/icon/icon';
 import { FactoryStore } from '../factory-store';
-import { TaskMark } from '../task-mark/task-mark';
-import { WORKFLOW_TEMPLATES, type WorkflowTemplate } from '../workflow-templates';
+import { WorkflowCard } from '../workflow-card/workflow-card';
+import { workflowFrom, WORKFLOW_TEMPLATES, type WorkflowTemplate } from '../workflow-templates';
 
 /** The workflows to start from, for the first one or another. */
 @Component({
   selector: 'app-workflow-chooser',
-  imports: [TranslatePipe, Icon, TaskMark],
+  imports: [TranslatePipe, WorkflowCard],
   templateUrl: './workflow-chooser.html',
   styleUrl: './workflow-chooser.css',
 })
 export class WorkflowChooser {
   protected readonly store = inject(FactoryStore);
-  protected readonly templates = WORKFLOW_TEMPLATES;
-  protected readonly human = Owner.OwnerHuman;
+  private readonly i18n = inject(I18nStore);
+  /** The templates, with what their cards show in the language of the user. */
+  protected readonly starts = computed(() =>
+    WORKFLOW_TEMPLATES.map((template) => {
+      const { name, icon, stages } = workflowFrom(template, (text) => this.i18n.t(text));
+      const description = this.i18n.t(template.description);
+      return { template, card: { name, icon, description, stages: stages ?? [] } };
+    }),
+  );
   protected readonly first = computed(() => this.store.workflows().length === 0);
   /** Set while a workflow is made, so that two clicks do not make two. */
   protected readonly creating = signal(false);
@@ -25,14 +31,5 @@ export class WorkflowChooser {
     this.creating.set(true);
     await this.store.create(template);
     this.creating.set(false);
-  }
-
-  protected color(stage: WorkflowTemplate['stages'][number]): string {
-    if (stage.final) {
-      return 'var(--color-status-completed)';
-    }
-    return stage.owner === Owner.OwnerHuman
-      ? 'var(--color-status-waiting)'
-      : 'var(--color-status-running)';
   }
 }
