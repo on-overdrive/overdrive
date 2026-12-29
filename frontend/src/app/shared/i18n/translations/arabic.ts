@@ -2286,4 +2286,35 @@ export const ARABIC: Record<string, string> = {
   '{task} left the factory': 'غادرت {task} المصنع',
   'Create one from the input of the graph, or add one from its menu in the sidebar':
     'أنشئ واحدة من مدخل المخطط، أو أضف واحدة من قائمتها في الشريط الجانبي',
+  'Before a task moves on': 'قبل أن تتقدم المهمة',
+  'The checks must pass': 'يجب أن تنجح الفحوصات',
+  'A task moves on once the checks of its project pass, else its agent gets what failed. Set their command in the run settings of the project; without one, nothing is checked':
+    'تتقدم المهمة عندما تنجح فحوصات مشروعها، وإلا يتلقى وكيلها ما فشل. اضبط أمرها في إعدادات تشغيل المشروع؛ ومن دونه لا يُفحص شيء',
+  'Start with a new conversation': 'البدء بمحادثة جديدة',
+  'Its agent knows only the report of the stage before and what it reads: use it for a review that judges the work afresh':
+    'لا يعرف وكيلها إلا تقرير المرحلة السابقة وما يقرؤه: استخدمها لمراجعة تحكم على العمل بنظرة جديدة',
+  'Your turn after': 'دورك بعد',
+  'No limit': 'بلا حد',
+  '{count} rounds': '{count} جولات',
+  'Counts each time a task comes to this stage or fails its checks, until you move it or give it back':
+    'يُحسب كل وصول لمهمة إلى هذه المرحلة وكل فشل لفحوصاتها، إلى أن تنقلها أو تعيدها',
+  Checking: 'جارٍ الفحص',
+  '{task} came back to {stage} too often: it is your turn':
+    'عادت {task} إلى {stage} مرات كثيرة: حان دورك',
+  'It came back to this stage too often, so it is your turn: see what blocks it, then move it or give it back to its agent':
+    'عادت إلى هذه المرحلة مرات كثيرة، فحان دورك: انظر ما يعيقها ثم انقلها أو أعدها إلى وكيلها',
+  'Report of {stage}': 'تقرير {stage}',
+  Report: 'تقرير',
+  History: 'السجل',
+  'Show the whole history': 'عرض السجل كاملًا',
+  'Output of the checks': 'مخرجات الفحوصات',
+  Checks: 'الفحوصات',
+  'Checks passed': 'نجحت الفحوصات',
+  'Checks failed': 'فشلت الفحوصات',
+  'Files changed during the checks': 'تغيّرت ملفات أثناء الفحوصات',
+  'Not checked': 'لم يُفحص',
+  'Checks cancelled': 'أُلغيت الفحوصات',
+  'Checks interrupted': 'انقطعت الفحوصات',
+  'The stages of the factory that ask for checks run this command in the worktree before a task moves on. Agents cannot change it':
+    'المراحل التي تطلب فحوصات في المصنع تشغّل هذا الأمر في شجرة العمل قبل أن تتقدم المهمة. لا يمكن للوكلاء تغييره',
 };

@@ -4,6 +4,11 @@
   </button>
   <span class="status" [style.color]="entry().look.color">
     <app-icon [name]="entry().look.icon" [size]="14" />{{ entry().look.label | t }}
+    @if (entry().checking) {
+      <button type="button" class="link" (click)="store.cancelChecks(entry())">
+        {{ 'Cancel' | t }}
+      </button>
+    }
   </span>
 </div>
 <h3>{{ entry().task.title }}</h3>
@@ -66,3 +71,4 @@
     }
   </section>
 }
+<app-task-history [entry]="entry()" />

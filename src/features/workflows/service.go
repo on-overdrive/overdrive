@@ -1,6 +1,7 @@
 package workflows
 
 import (
+	"cmp"
 	"reflect"
 	"strings"
 	"sync"
@@ -102,6 +103,9 @@ func (service *Service) Place(placement Placement) error {
 		return err
 	} else if found {
 		move.FromStage = current.stage.Name
+		if current.isAt(place{workflow: workflow, stage: stage, owner: cmp.Or(placement.Owner, stage.Owner)}) {
+			return service.repository.Place(placement)
+		}
 		// Two workflows may give the same identifier to their stages.
 		if current.workflow.ID == workflow.ID {
 			move.FromStageID = current.stage.ID

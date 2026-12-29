@@ -56,6 +56,17 @@ describe('factoryTask', () => {
     expect(working).toMatchObject({ needsUser: false, look: { label: 'Working', working: true } });
   });
 
+  it('tells that the checks run once the agent rests', () => {
+    const checked = (status: TaskStatus) =>
+      factoryTask(task(status), [simple], placed({ stageId: 'build' }), '', false, true);
+    expect(checked(TaskStatus.TaskStatusCompleted)).toMatchObject({
+      checking: true,
+      needsUser: false,
+      look: { label: 'Checking' },
+    });
+    expect(checked(TaskStatus.TaskStatusRunning)?.look.label).toBe('Working');
+  });
+
   it('lets the user take a task from a stage of agents', () => {
     const placement = placed({ stageId: 'build', owner: Owner.OwnerHuman });
     expect(factoryTask(task(), [simple], placement)?.needsUser).toBe(true);

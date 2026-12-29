@@ -120,6 +120,11 @@ func savePlacement(connection executor, placement Placement) error {
 	return nil
 }
 
+// Place records where a task is, for one that did not move.
+func (repository *Repository) Place(placement Placement) error {
+	return savePlacement(repository.database, placement)
+}
+
 // removePlacement takes a task out of the factory.
 func (repository *Repository) removePlacement(taskID string) error {
 	if _, err := repository.database.Exec(`DELETE FROM workflow_placements WHERE task_id = ?`, taskID); err != nil {

@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { type Task } from '@backend/domain';
+import { Service as ChecksService } from '@backend/features/checks';
 import { Service as ProjectRunsService, type Suggestion } from '@backend/features/projectruns';
 import { ContextMenuStore } from '@core/dialogs/context-menu-store';
 import { ToastStore } from '@core/notifications/toast-store';
@@ -32,6 +33,8 @@ export class RunConfigurationDialog {
   protected readonly defaultShell = DEFAULT_SHELL;
   protected readonly task = this.runs.configuring;
   protected readonly command = signal('');
+  /** The command that tells whether the work of an agent is good. */
+  protected readonly checks = signal('');
   protected readonly interpreter = signal('');
   protected readonly suggestion = signal<Suggestion | undefined>(undefined);
   protected readonly saving = signal(false);
@@ -55,10 +58,11 @@ export class RunConfigurationDialog {
 
   private async load(task: Task): Promise<void> {
     try {
-      const configuration = await ProjectRunsService.Configuration(
-        task.projectId,
-        task.worktreePath,
-      );
+      const [configuration, checks] = await Promise.all([
+        ProjectRunsService.Configuration(task.projectId, task.worktreePath),
+        ChecksService.Command(task.projectId),
+      ]);
+      this.checks.set(checks);
       this.interpreter.set(configuration.interpreter);
       this.suggestion.set(configuration.suggestion);
       this.command.set(configuration.command || configuration.suggestion.command);
@@ -93,6 +97,7 @@ export class RunConfigurationDialog {
         interpreter: this.interpreter(),
         suggestion: { command: '', framework: '' },
       });
+      await ChecksService.Save(task.projectId, this.checks());
     } catch (error) {
       this.toasts.showFailure(error);
       this.saving.set(false);

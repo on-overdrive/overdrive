@@ -56,6 +56,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Find your workflows again in the New workflow screen: your favorites, and those
   you changed lately. Closing a workflow keeps it there, to open it again as you
   left it. Mark one as a favorite with its star, or from the menu of its tab.
+- Hold the tasks of a stage until the checks of their project pass, such as its
+  tests: set their command under Checks in the run settings of the project, which
+  no agent can change. What fails goes back to the agent.
+- Start a stage with a new conversation, for a review that does not judge its own
+  work. The agents hand a report from a stage to the next, and work sent back
+  resumes the conversation where it was done.
+- Give a task that comes back to a stage too often to you, instead of letting
+  the agents go round in circles.
+- The details of a task in the factory show its history: each move, who made it,
+  the reports of the agents and what the checks gave.
 - Share the workflows of the factory. Right click the tab of one to export it to a
   file, which a colleague imports from the New workflow screen.
   Connect a git repository there to find the workflows of your team beside the

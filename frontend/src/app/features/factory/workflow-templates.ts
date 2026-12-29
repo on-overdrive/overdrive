@@ -24,6 +24,12 @@ interface TemplateStage {
   final?: boolean;
   /** What its agent is told when a task arrives. */
   instruction?: string;
+  /** Holds its tasks until the checks of their project pass. */
+  checks?: boolean;
+  /** Starts a new conversation, to judge the work afresh. */
+  freshSession?: boolean;
+  /** How many rounds its agent gets before the user takes over. */
+  maximumRounds?: number;
   column: number;
   row: number;
 }
@@ -42,6 +48,9 @@ export interface WorkflowTemplate {
 
 const BUILD_INSTRUCTION =
   'Do what was asked, or the changes the review asks for. Run the tests, then push and open the pull request if there is none.';
+
+/** What keeps the stages that write code from going on alone with work that fails. */
+const GUARDED = { checks: true, maximumRounds: 3 } as const;
 
 const DONE = {
   identifier: 'done',
@@ -64,6 +73,7 @@ export const WORKFLOW_TEMPLATES: readonly WorkflowTemplate[] = [
         icon: 'code',
         owner: Owner.OwnerAgent,
         instruction: BUILD_INSTRUCTION,
+        ...GUARDED,
         entry: Entry.EntryCreated,
         column: 0,
         row: 0,
@@ -115,6 +125,7 @@ export const WORKFLOW_TEMPLATES: readonly WorkflowTemplate[] = [
         icon: 'code',
         owner: Owner.OwnerAgent,
         instruction: BUILD_INSTRUCTION,
+        ...GUARDED,
         // Nothing tells that a task only plans: it starts here until moved.
         entry: Entry.EntryCreated,
         column: 1,
@@ -127,6 +138,7 @@ export const WORKFLOW_TEMPLATES: readonly WorkflowTemplate[] = [
         owner: Owner.OwnerAgent,
         instruction:
           'Review the changes of this branch: look for bugs and missing tests, and report what you find without changing anything.',
+        freshSession: true,
         entry: Entry.EntryPullRequestOpened,
         column: 1,
         row: 2,
@@ -165,6 +177,7 @@ export const WORKFLOW_TEMPLATES: readonly WorkflowTemplate[] = [
         owner: Owner.OwnerAgent,
         instruction:
           'Fix the cause of the bug and run the tests, then push and open the pull request if there is none.',
+        ...GUARDED,
         entry: Entry.EntryCreated,
         column: 1,
         row: 0,
@@ -225,12 +238,10 @@ export function workflowFrom(
     name: translate(template.name),
     icon: template.icon,
     stages: template.stages.map(
-      ({ identifier, name, icon, owner, entry, final, instruction, column, row }): Stage => ({
+      ({ identifier, name, final, instruction, column, row, ...stage }): Stage => ({
+        ...stage,
         id: identifier,
         name: translate(name),
-        icon,
-        owner,
-        entry,
         final: final ?? false,
         instruction: instruction ? translate(instruction) : '',
         agent: AGENT_OF_THE_TASK,

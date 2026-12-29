@@ -2245,4 +2245,35 @@ export const CHINESE: Record<string, string> = {
   '{task} left the factory': '{task} 已离开工厂',
   'Create one from the input of the graph, or add one from its menu in the sidebar':
     '从图的输入处新建一个，或在侧边栏的任务菜单中添加',
+  'Before a task moves on': '任务前进之前',
+  'The checks must pass': '检查必须通过',
+  'A task moves on once the checks of its project pass, else its agent gets what failed. Set their command in the run settings of the project; without one, nothing is checked':
+    '项目的检查通过后任务才会前进，否则其代理会收到失败内容。请在项目的运行设置中设置检查命令；没有命令则不检查',
+  'Start with a new conversation': '以新对话开始',
+  'Its agent knows only the report of the stage before and what it reads: use it for a review that judges the work afresh':
+    '其代理只知道上一阶段的报告和自己读到的内容：适合需要重新审视工作的评审',
+  'Your turn after': '之后轮到你',
+  'No limit': '无限制',
+  '{count} rounds': '{count} 轮',
+  'Counts each time a task comes to this stage or fails its checks, until you move it or give it back':
+    '统计任务每次到达此阶段或检查失败的次数，直到你移动或交还它',
+  Checking: '检查中',
+  '{task} came back to {stage} too often: it is your turn':
+    '{task} 返回 {stage} 次数过多：轮到你了',
+  'It came back to this stage too often, so it is your turn: see what blocks it, then move it or give it back to its agent':
+    '它返回此阶段的次数过多，因此轮到你：查看阻碍原因，然后移动它或交还给其代理',
+  'Report of {stage}': '{stage} 的报告',
+  Report: '报告',
+  History: '历史',
+  'Show the whole history': '显示全部历史',
+  'Output of the checks': '检查输出',
+  Checks: '检查',
+  'Checks passed': '检查通过',
+  'Checks failed': '检查失败',
+  'Files changed during the checks': '检查期间文件有改动',
+  'Not checked': '未检查',
+  'Checks cancelled': '检查已取消',
+  'Checks interrupted': '检查已中断',
+  'The stages of the factory that ask for checks run this command in the worktree before a task moves on. Agents cannot change it':
+    '工厂中要求检查的阶段会在任务前进之前于工作树中运行此命令。代理无法更改它',
 };

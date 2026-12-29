@@ -15,11 +15,12 @@ import { FactoryStore } from '../factory-store';
 import { type FactoryTask } from '../factory-task';
 import { nextStages } from '../stage-paths';
 import { stageIcon } from '../stage-icon';
+import { TaskHistory } from '../task-history/task-history';
 
 /** A task of the factory: where it works, who it is for, and where it can go. */
 @Component({
   selector: 'app-task-details',
-  imports: [TranslatePipe, Icon, SegmentedControl],
+  imports: [TranslatePipe, Icon, SegmentedControl, TaskHistory],
   templateUrl: './task-details.html',
   styleUrl: './task-details.css',
 })

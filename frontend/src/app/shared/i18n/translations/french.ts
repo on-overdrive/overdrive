@@ -2457,4 +2457,35 @@ export const FRENCH: Record<string, string> = {
   '{task} left the factory': '{task} a quitté la factory',
   'Create one from the input of the graph, or add one from its menu in the sidebar':
     'Créez-en une depuis l’entrée du graphe, ou ajoutez-en une depuis son menu dans la barre latérale',
+  'Before a task moves on': 'Avant qu’une tâche avance',
+  'The checks must pass': 'Les vérifications doivent réussir',
+  'A task moves on once the checks of its project pass, else its agent gets what failed. Set their command in the run settings of the project; without one, nothing is checked':
+    'Une tâche avance une fois les vérifications de son projet réussies, sinon son agent reçoit ce qui a échoué. Définissez leur commande dans les réglages d’exécution du projet ; sans elle, rien n’est vérifié',
+  'Start with a new conversation': 'Commencer par une nouvelle conversation',
+  'Its agent knows only the report of the stage before and what it reads: use it for a review that judges the work afresh':
+    'Son agent ne connaît que le rapport de l’étape précédente et ce qu’il lit : utile pour une revue qui juge le travail d’un œil neuf',
+  'Your turn after': 'À vous après',
+  'No limit': 'Sans limite',
+  '{count} rounds': '{count} tours',
+  'Counts each time a task comes to this stage or fails its checks, until you move it or give it back':
+    'Compte chaque arrivée d’une tâche à cette étape et chaque échec de ses vérifications, jusqu’à ce que vous la déplaciez ou la rendiez',
+  Checking: 'Vérification',
+  '{task} came back to {stage} too often: it is your turn':
+    '{task} est revenue trop souvent à {stage} : à vous de jouer',
+  'It came back to this stage too often, so it is your turn: see what blocks it, then move it or give it back to its agent':
+    'Elle est revenue trop souvent à cette étape, c’est donc à vous : voyez ce qui la bloque, puis déplacez-la ou rendez-la à son agent',
+  'Report of {stage}': 'Rapport de {stage}',
+  Report: 'Rapport',
+  History: 'Historique',
+  'Show the whole history': 'Afficher tout l’historique',
+  'Output of the checks': 'Sortie des vérifications',
+  Checks: 'Vérifications',
+  'Checks passed': 'Vérifications réussies',
+  'Checks failed': 'Vérifications échouées',
+  'Files changed during the checks': 'Fichiers modifiés pendant les vérifications',
+  'Not checked': 'Non vérifié',
+  'Checks cancelled': 'Vérifications annulées',
+  'Checks interrupted': 'Vérifications interrompues',
+  'The stages of the factory that ask for checks run this command in the worktree before a task moves on. Agents cannot change it':
+    'Les étapes de la factory qui demandent des vérifications lancent cette commande dans le worktree avant qu’une tâche avance. Les agents ne peuvent pas la modifier',
 };

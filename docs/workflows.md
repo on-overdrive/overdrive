@@ -54,7 +54,10 @@ the settings of their stages, which open once the workflow is added.
 }
 ```
 
-`overdriveWorkflow` is the version of the format. `owner` is `agent` or
+`overdriveWorkflow` is the version of the format: 2 when a stage has a guard,
+which older versions of Overdrive refuse rather than ignore. The guards of a
+stage are `checks` and `freshSession`, `true` or left out, and `maximumRounds`, a
+number. A file never holds the command of the checks. `owner` is `agent` or
 `human`, and `entry` is `manual`, `created`, `pullRequestOpened` or
 `pullRequestMerged`. `input`, which may be left out, tells where the tasks come
 from: `manual`, `jira` or `linear`, the last two with the connection of each user.
@@ -100,6 +103,32 @@ their pull request moves nothing.
 workflow, in the stage its pull request leads to. *Remove from the factory*, in
 the menu of a task there or in the sidebar, takes it out. Neither changes its
 worktree, its branch or its conversation.
+
+## Before a task moves on
+
+A stage of an agent has three guards, in its settings. All are off until you
+turn them on; the templates come with them.
+
+- **The checks must pass** holds a task in its stage until the checks of its
+  project pass. Their command belongs to the project, not to the workflow: set
+  it under *Checks* in the run settings of the project, such as
+  `npm run lint && npm test`. Only you can change it, not the agents. When the agent finishes
+  the stage, Overdrive runs the command in the worktree: the task moves on once
+  it succeeds, else the agent gets the end of the output and the task stays. A
+  task sent back to an earlier stage is not checked, and neither is one you move
+  yourself. Checks stop after 15 minutes. When the files change while they run,
+  their result does not count: have git ignore what they write. Without a
+  command, tasks move on and their history says *Not checked*.
+- **Start with a new conversation** gives the stage an agent that has not seen
+  the work being done, for a review that judges it afresh. It knows the report
+  of the stage before, which the agent then has to give. The stages without this
+  option share one conversation: work sent back resumes where it was done.
+- **Your turn after** stops agents that go round in circles. Once a task came to
+  the stage, or failed its checks there, more times than that, it stays there and
+  waits for you. Moving it or giving it back to its agent starts the count again.
+
+The details of a task show the report of the agent when it is your turn, and its
+history: each move, who made it, the reports and what the checks gave.
 
 ## Finding a workflow again
 

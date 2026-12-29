@@ -27,6 +27,8 @@ export interface FactoryTask {
   look: TaskLook;
   /** Whether it waits for the user. */
   needsUser: boolean;
+  /** Whether the checks of its project run, to let it move on. */
+  checking: boolean;
 }
 
 const LOOKS: Record<TaskStatus, TaskLook> = {
@@ -68,6 +70,11 @@ const YOUR_TURN: TaskLook = {
   color: 'var(--color-status-waiting)',
   label: 'Your turn',
 };
+const CHECKING: TaskLook = {
+  icon: 'test',
+  color: 'var(--color-status-running)',
+  label: 'Checking',
+};
 const DONE: TaskLook = { icon: 'check', color: 'var(--color-status-completed)', label: 'Done' };
 
 /** Statuses of an agent at rest: what shows is then who the task is for. */
@@ -107,6 +114,7 @@ export function factoryTask(
   placement: Placement | undefined,
   pullRequestState = '',
   asking = false,
+  checking = false,
 ): FactoryTask | undefined {
   const workflow = workflows.find(({ id }) => id === placement?.workflowId);
   const stage =
@@ -120,6 +128,8 @@ export function factoryTask(
   let look = LOOKS[task.status] ?? LOOKS[TaskStatus.$zero];
   if (asking) {
     look = LOOKS[TaskStatus.TaskStatusWaitingForInput];
+  } else if (resting && checking) {
+    look = CHECKING;
   } else if (resting && stage.final) {
     look = DONE;
   } else if (resting && owner === Owner.OwnerHuman) {
@@ -132,5 +142,6 @@ export function factoryTask(
     owner,
     look,
     needsUser: look === YOUR_TURN || look === LOOKS[TaskStatus.TaskStatusWaitingForInput],
+    checking,
   };
 }

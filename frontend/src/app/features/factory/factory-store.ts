@@ -1,5 +1,10 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { TaskKind, type Task, type WorkflowTaskMovedEvent } from '@backend/domain';
+import {
+  TaskKind,
+  type Task,
+  type WorkflowChecksChangedEvent,
+  type WorkflowTaskMovedEvent,
+} from '@backend/domain';
 import {
   Owner,
   Service as WorkflowsService,
@@ -45,6 +50,8 @@ export class FactoryStore {
   /** The last save, for the next one to wait: they reach the backend in order. */
   private saving: Promise<unknown> = Promise.resolve();
   private readonly placements = signal<Placement[]>([]);
+  /** The tasks that wait for the checks of their project. */
+  private readonly checkingTaskIds = signal<ReadonlySet<string>>(new Set());
   /** Whether the templates show, to add a workflow to those that exist. */
   readonly choosing = signal(false);
   /** The workflow being edited as it was before, to come back to it. */
@@ -100,6 +107,7 @@ export class FactoryStore {
           placements.get(task.id),
           this.reviews.reviewOf(task.id)?.pullRequest?.state,
           this.questions.askingTaskIds().has(task.id),
+          this.checkingTaskIds().has(task.id),
         ),
       )
       .filter((entry) => entry !== undefined);
@@ -126,12 +134,39 @@ export class FactoryStore {
     void this.refresh();
     // The agents move their tasks, and the pull requests too.
     onRuntimeEvent<WorkflowTaskMovedEvent>('workflows:task-moved', (event) => this.follow(event));
+    onRuntimeEvent<WorkflowChecksChangedEvent>('workflows:checks-changed', (event) =>
+      this.followChecks(event),
+    );
+  }
+
+  private followChecks({ taskId, running }: WorkflowChecksChangedEvent): void {
+    this.checkingTaskIds.update((checking) => {
+      const others = [...checking].filter((id) => id !== taskId);
+      return new Set(running ? [...others, taskId] : others);
+    });
+  }
+
+  /** Stops the checks of a task, which stays in its stage. */
+  async cancelChecks({ task }: FactoryTask): Promise<void> {
+    try {
+      await WorkflowsService.CancelChecks(task.id);
+    } catch (error) {
+      this.toasts.showFailure(error);
+    }
   }
 
   private follow(event: WorkflowTaskMovedEvent): void {
     void this.refresh();
-    if (event.problem) {
-      const title = this.tasksStore.tasks().find((task) => task.id === event.taskId)?.title ?? '';
+    const title = this.tasksStore.tasks().find((task) => task.id === event.taskId)?.title ?? '';
+    if (event.stopped) {
+      this.toasts.show(
+        this.i18n.t('{task} came back to {stage} too often: it is your turn', {
+          task: title,
+          stage: event.stage,
+        }),
+        'warning',
+      );
+    } else if (event.problem) {
       this.toasts.show(
         this.i18n.t('{task} is now in {stage}, but its agent was not told: {problem}', {
           task: title,
@@ -149,12 +184,14 @@ export class FactoryStore {
       return;
     }
     try {
-      const [workflows, placements] = await Promise.all([
+      const [workflows, placements, checking] = await Promise.all([
         WorkflowsService.List(),
         WorkflowsService.Placements(),
+        WorkflowsService.Checking(),
       ]);
       this.workflows.set(workflows ?? []);
       this.placements.set(placements ?? []);
+      this.checkingTaskIds.set(new Set(checking ?? []));
       this.loaded.set(true);
     } catch (error) {
       this.toasts.showFailure(error);

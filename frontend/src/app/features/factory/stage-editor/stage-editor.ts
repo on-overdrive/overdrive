@@ -8,6 +8,7 @@ import { SegmentedControl, type SegmentOption } from '@shared/segmented-control/
 import { SelectMenu, type SelectMenuOption } from '@shared/select-menu/select-menu';
 import { FactoryStore } from '../factory-store';
 import { StageAgent } from '../stage-agent/stage-agent';
+import { StageGuards } from '../stage-guards/stage-guards';
 import { StageInstruction } from '../stage-instruction/stage-instruction';
 import { StageLinks } from '../stage-links/stage-links';
 import { stageIcon } from '../stage-icon';
@@ -58,6 +59,7 @@ const STAGE_ICONS: IconName[] = [
     SegmentedControl,
     SelectMenu,
     StageAgent,
+    StageGuards,
     StageInstruction,
     StageLinks,
   ],
