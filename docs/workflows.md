@@ -63,8 +63,10 @@ from: `manual`, `jira` or `linear`, the last two with the connection of each use
 
 With Jira or Linear as its input, a workflow offers the issues assigned to you
 that nobody started: the *To Do* category of Jira, and the *unstarted* states of
-Linear, without its backlog and triage. A click creates the task in the project
-chosen, on its own branch, with the agent of the first stage. Search to start
+Linear, without its backlog and triage. A click creates the task on its own
+branch, with the agent of the first stage. The project is on *Auto*: the default
+agent picks it from the issue, the README of the projects and their last tasks,
+and asks you to choose when it cannot tell. Another choice is kept for the workflow. Search to start
 any other issue. An issue already in the factory shows its task instead.
 
 ## Finding a workflow again

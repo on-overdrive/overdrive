@@ -42,6 +42,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   made from the issues of Jira or Linear when they are connected. It tells how
   many of your issues are ready to start, and offers them, the most urgent
   first: click one to start it in the workflow at once.
+- In the factory, the agent picks the project of a new task from what you write or
+  from its issue. Choose the project yourself in the same place.
 - Find your workflows again in the New workflow screen: your favorites, and those
   you changed lately. Closing a workflow keeps it there, to open it again as you
   left it. Mark one as a favorite with its star, or from the menu of its tab.

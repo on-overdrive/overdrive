@@ -42,6 +42,7 @@ import (
 	"github.com/overdrive-app/overdrive/src/features/onboarding"
 	"github.com/overdrive-app/overdrive/src/features/plugins"
 	"github.com/overdrive-app/overdrive/src/features/ports"
+	"github.com/overdrive-app/overdrive/src/features/projectchoice"
 	"github.com/overdrive-app/overdrive/src/features/projectruns"
 	"github.com/overdrive-app/overdrive/src/features/projects"
 	"github.com/overdrive-app/overdrive/src/features/reviews"
@@ -135,6 +136,7 @@ type services struct {
 	Schedules      *schedules.Service
 	Workflows      *workflows.Service
 	Blueprints     *workflows.BlueprintService
+	ProjectChoice  *projectchoice.Service
 	Babysitter     *babysitter.Service
 	Automerge      *automerge.Service
 	Assistant      *assistant.Service
@@ -411,6 +413,10 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 			assistantAgents{registry: agentRegistry, options: agentsService},
 			assistantProjects{repository: projectRepository},
 			assistantTerminals{manager: terminalManager},
+		),
+		ProjectChoice: projectchoice.NewService(
+			assistantAgents{registry: agentRegistry, options: agentsService},
+			choosableProjects{projects: projectRepository, tasks: taskRepository},
 		),
 		CodeReview: codereview.NewService(
 			assistantAgents{registry: agentRegistry, options: agentsService, work: domain.AgentWorkTriage},

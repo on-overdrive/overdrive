@@ -110,20 +110,23 @@ describe('ReadyIssues', () => {
     expect(store.offered()).toBe(false);
   });
 
-  it('waits for a project when there are several, and remembers it', async () => {
+  it('leaves the project to the agent, or to the one chosen, which it remembers', async () => {
     projects.set([
       { id: 'web', name: 'web' },
       { id: 'api', name: 'api' },
     ]);
+    startIssue.mockResolvedValue(false);
     await open();
-    expect(rows()[0].disabled).toBe(true);
+    rows()[0].click();
+    expect(startIssue).toHaveBeenLastCalledWith(undefined, expect.anything());
+    await fixture.whenStable();
     const host = fixture.nativeElement as HTMLElement;
     host.querySelector<HTMLButtonElement>('app-select-menu button')!.click();
     await fixture.whenStable();
     host.querySelectorAll<HTMLElement>('[role=option]')[2].click();
     await fixture.whenStable();
     rows()[0].click();
-    expect(startIssue).toHaveBeenCalledExactlyOnceWith(projects()[1], expect.anything());
+    expect(startIssue).toHaveBeenLastCalledWith(projects()[1], expect.anything());
     expect(localStorage.getItem('overdrive.factory-issue-project.simple')).toBe('api');
   });
 

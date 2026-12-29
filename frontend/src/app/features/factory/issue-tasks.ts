@@ -5,8 +5,12 @@ import type { NewTaskAgent } from '@core/workspace/selection-store';
 
 /** What starts a task on an issue, which another feature knows. */
 export interface IssueTasks {
-  /** Reports whether the task is created: the user may change their mind. */
-  start(project: Project, issue: TrackerIssueSummary, agent?: NewTaskAgent): Promise<boolean>;
+  /** Without a project, the agent chooses it. Reports whether the task is created: the user may change their mind. */
+  start(
+    project: Project | undefined,
+    issue: TrackerIssueSummary,
+    agent?: NewTaskAgent,
+  ): Promise<boolean>;
 }
 
 export const ISSUE_TASKS = new InjectionToken<IssueTasks>('ISSUE_TASKS');

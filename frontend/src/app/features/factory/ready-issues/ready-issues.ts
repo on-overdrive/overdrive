@@ -4,6 +4,7 @@ import {
   type TrackerIssueSummary,
 } from '@core/integrations/issue-trackers-store';
 import { readFailure } from '@core/runtime/failure';
+import { AUTOMATIC_PROJECT } from '@core/workspace/selection-store';
 import { Autofocus } from '@shared/autofocus';
 import { DialogFrame } from '@shared/dialog-frame/dialog-frame';
 import { I18nStore } from '@shared/i18n/i18n-store';
@@ -41,10 +42,9 @@ export class ReadyIssues {
     const tracker = this.ready.tracker();
     return tracker ? this.trackers.nameOf(tracker) : '';
   });
+  protected readonly automaticProject = AUTOMATIC_PROJECT;
   protected readonly projectOptions = computed(() => [
-    ...(this.projects.chosen()
-      ? []
-      : [{ value: '', label: this.i18n.t('Choose a project'), disabled: true }]),
+    { value: AUTOMATIC_PROJECT, label: this.i18n.t('Auto') },
     ...this.newTasks.projects().map((project) => ({ value: project.id, label: project.name })),
   ]);
   protected readonly query = signal('');
@@ -111,12 +111,11 @@ export class ReadyIssues {
       this.close();
       return;
     }
-    const project = this.projects.chosen();
-    if (!project || this.starting()) {
+    if (this.starting()) {
       return;
     }
     this.starting.set(issue.key);
-    const started = await this.newTasks.startIssue(project, issue);
+    const started = await this.newTasks.startIssue(this.projects.chosen(), issue);
     this.starting.set('');
     if (started) {
       this.close();
@@ -125,11 +124,11 @@ export class ReadyIssues {
 
   /** Opens the form of a new task instead, to write it or to choose its branch and agent. */
   protected writeTask(): void {
-    const project = this.projects.chosen();
-    if (project) {
-      this.close();
-      this.newTasks.start(project.id, this.newTasks.inputStage());
-    }
+    this.close();
+    this.newTasks.start(
+      this.projects.chosen()?.id ?? AUTOMATIC_PROJECT,
+      this.newTasks.inputStage(),
+    );
   }
 
   private async run(query: string): Promise<void> {

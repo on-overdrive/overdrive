@@ -2186,6 +2186,24 @@ export const SPANISH: Record<string, string> = {
   'New stage': 'Nueva etapa',
   'Add a stage': 'Añadir una etapa',
   'Add a stage here': 'Añadir una etapa aquí',
+  'Choosing the project…': 'Eligiendo el proyecto…',
+  'The agent picks the project from what you write, then the branch is named after the task':
+    'El agente elige el proyecto según lo que escriba y la rama toma el nombre de la tarea',
+  'The agent picks its project': 'El agente elige su proyecto.',
+  '{agent} chose the project {project}': '{agent} eligió el proyecto {project}',
+  'The project chosen is not there anymore': 'El proyecto elegido ya no está',
+  'Ask to change this workflow, or write to an agent with @':
+    'Pida cambiar este flujo o escriba a un agente con @',
+  '{agent} changes this workflow': '{agent} cambia este flujo',
+  '{agent} is working on the workflow…': '{agent} está trabajando en el flujo…',
+  'This workflow': 'Este flujo',
+  'The workflow is changed': 'El flujo ha cambiado',
+  'The workflow changed while the agent worked on it: ask again':
+    'El flujo cambió mientras el agente trabajaba en él: vuelva a pedirlo',
+  'Change {name}?': '¿Cambiar {name}?',
+  'Its agents would work without asking for permission in: {stages}.':
+    'Sus agentes trabajarían sin pedir permiso en: {stages}.',
+  'Change the workflow': 'Cambiar el flujo',
   Start: 'Iniciar',
   'No issue matches': 'Ninguna incidencia coincide',
   'Reading your issues…': 'Leyendo sus incidencias…',
@@ -2193,9 +2211,6 @@ export const SPANISH: Record<string, string> = {
   'Ready to start: {count}': 'Listas para empezar: {count}',
   'Start from a {tracker} issue': 'Empezar desde una incidencia de {tracker}',
   'Search every issue': 'Buscar en todas las incidencias',
-  'Choose a project': 'Elegir un proyecto',
-  'Choose the project to work in, then an issue':
-    'Elija el proyecto en el que trabajar y luego una incidencia',
   'Assigned to you and not started yet. Click one to start it in the workflow':
     'Asignadas a usted y sin empezar. Haga clic en una para iniciarla en el flujo',
   'Already in the factory': 'Ya está en la fábrica',
@@ -2240,10 +2255,7 @@ export const SPANISH: Record<string, string> = {
   'Sent to {names}': 'Enviado a {names}',
   'Send the instruction of the stage {stage}?': '¿Enviar la instrucción de la etapa {stage}?',
   'The agent of {task} gets: “{instruction}”': 'El agente de {task} recibirá: «{instruction}»',
-  'Write to an agent: @ mentions one or several':
-    'Escribe a un agente: @ para mencionar uno o varios',
   'To {names}': 'Para {names}',
-  'Choose a task or mention one with @': 'Elige una tarea o menciona una con @',
   'Instruction for the agent': 'Instrucción para el agente',
   'No task yet': 'Todavía no hay tareas',
   'Create one from the input of the graph, and write to its agent below':

@@ -5,11 +5,10 @@ import {
   type AgentChoice,
   type Stage,
 } from '@backend/features/workflows';
-import { ContextMenuStore } from '@core/dialogs/context-menu-store';
 import type { TrackerIssueSummary } from '@core/integrations/issue-trackers-store';
 import { ToastStore } from '@core/notifications/toast-store';
 import { ProjectsStore } from '@core/workspace/projects-store';
-import { SelectionStore } from '@core/workspace/selection-store';
+import { AUTOMATIC_PROJECT, SelectionStore } from '@core/workspace/selection-store';
 import { FactoryStore } from './factory-store';
 import { ISSUE_TASKS } from './issue-tasks';
 import { entryStage, stageAgent, type FactoryTask } from './factory-task';
@@ -27,7 +26,6 @@ export class NewTasks {
   private readonly selection = inject(SelectionStore);
   private readonly store = inject(FactoryStore);
   private readonly toasts = inject(ToastStore);
-  private readonly contextMenu = inject(ContextMenuStore);
   private readonly issueTasks = inject(ISSUE_TASKS);
   private destination: Destination | undefined;
   /** The agent the stage of the task chose. */
@@ -36,21 +34,10 @@ export class NewTasks {
   /** The projects a task can be created in. */
   readonly projects = this.allProjects.visible;
 
-  /** Creates a task in the project, to choose under the button pressed when there are several. */
-  startFrom(event: MouseEvent, stage?: Stage): void {
+  /** Opens the dialog of a new task, whose project the agent chooses when there are several. */
+  startAnywhere(stage?: Stage): void {
     const projects = this.projects();
-    if (projects.length === 1) {
-      this.start(projects[0].id, stage);
-      return;
-    }
-    this.contextMenu.openBelow(
-      event,
-      projects.map((project) => ({
-        label: project.name,
-        icon: 'folder',
-        run: () => this.start(project.id, stage),
-      })),
-    );
+    this.start(projects.length === 1 ? projects[0].id : AUTOMATIC_PROJECT, stage);
   }
 
   /** Opens the dialog of a new task. */
@@ -59,8 +46,11 @@ export class NewTasks {
     this.selection.openNewTask(projectId, this.agent);
   }
 
-  /** Starts a task on an issue at once; reports whether it did. */
-  async startIssue(project: Project, issue: TrackerIssueSummary): Promise<boolean> {
+  /**
+   * Starts a task on an issue at once, in the project the agent chooses without
+   * one; reports whether it did.
+   */
+  async startIssue(project: Project | undefined, issue: TrackerIssueSummary): Promise<boolean> {
     this.prepare(this.inputStage());
     let started = false;
     try {

@@ -12,7 +12,7 @@ describe('InputBlock', () => {
   const trackers = signal<IssueTracker[]>([]);
   const readyIssues = { waiting: signal([{ key: 'WEB-7' }]), refresh: vi.fn(), offer: vi.fn() };
   const stage = { id: 'build' };
-  const startFrom = vi.fn();
+  const startAnywhere = vi.fn();
   const chosen = vi.fn();
   const wanted = vi.fn();
   const projects = signal([{ id: 'web' }]);
@@ -30,7 +30,7 @@ describe('InputBlock', () => {
             nameOf: (tracker: IssueTracker) => ({ jira: 'Jira', linear: 'Linear' })[tracker],
           },
         },
-        { provide: NewTasks, useValue: { startFrom, projects, inputStage: () => stage } },
+        { provide: NewTasks, useValue: { startAnywhere, projects, inputStage: () => stage } },
         { provide: ReadyIssuesStore, useValue: readyIssues },
       ],
     });
@@ -74,7 +74,7 @@ describe('InputBlock', () => {
     expect(readyIssues.refresh).toHaveBeenCalledOnce();
     action.click();
     expect(readyIssues.offer).toHaveBeenCalledOnce();
-    expect(startFrom).not.toHaveBeenCalled();
+    expect(startAnywhere).not.toHaveBeenCalled();
     readyIssues.waiting.set([{ key: 'WEB-7' }, { key: 'WEB-8' }]);
     const ready = show(InputSource.InputJira, ['jira']).action;
     expect(ready.textContent).toContain('Ready to start: 2');
@@ -86,7 +86,7 @@ describe('InputBlock', () => {
     expect(action.textContent).toContain('Add a project');
     action.click();
     expect(wanted).toHaveBeenCalledOnce();
-    expect(startFrom).not.toHaveBeenCalled();
+    expect(startAnywhere).not.toHaveBeenCalled();
   });
 
   it('writes the task by hand while its tracker is not connected', () => {
@@ -94,6 +94,6 @@ describe('InputBlock', () => {
     expect(label).toBe('Linear, not connected');
     expect(action.textContent).toContain('New task');
     action.click();
-    expect(startFrom).toHaveBeenLastCalledWith(expect.anything(), stage);
+    expect(startAnywhere).toHaveBeenLastCalledWith(stage);
   });
 });

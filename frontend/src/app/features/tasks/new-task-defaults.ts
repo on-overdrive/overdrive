@@ -1,8 +1,10 @@
 import type { Project } from '@backend/domain';
 import type { StartPoint } from '@backend/features/tasks';
+import { Service as WorktreesService } from '@backend/features/worktrees';
 import type { AgentsStore } from '@core/workspace/agents-store';
 import type { ContextProfilesStore } from '@core/workspace/context-profiles-store';
-import { rememberedStartPoint } from './new-task-preferences';
+import { branchNameFor } from './branch-naming';
+import { rememberedBranchPrefix, rememberedStartPoint } from './new-task-preferences';
 
 /** Branches a new task usually starts from, in order of preference. */
 const USUAL_START_POINTS = ['develop', 'origin/develop'];
@@ -21,6 +23,23 @@ export function startPointOf(project: Project, name: string): StartPoint {
   return name === project.baseBranch
     ? { kind: 'base', value: '' }
     : { kind: 'revision', value: name };
+}
+
+/** The new branch of a task nobody chose the branch of. */
+export async function defaultBranch(
+  project: Project,
+  title: string,
+): Promise<{ startPoint: StartPoint; branchName: string; startedFrom: string }> {
+  const branches = (await WorktreesService.Branches(project.path)) ?? [];
+  const startedFrom = defaultStartPoint(
+    project,
+    branches.map((branch) => branch.name),
+  );
+  return {
+    startedFrom,
+    startPoint: startPointOf(project, startedFrom),
+    branchName: branchNameFor(title, rememberedBranchPrefix(project.id)),
+  };
 }
 
 /** The agent a task is offered, such as that of its stage in the factory, when it can start. */

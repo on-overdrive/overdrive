@@ -30,7 +30,8 @@ export interface BranchChoice {
   host: { class: 'field' },
 })
 export class NewTaskBranchField {
-  readonly project = input.required<Project>();
+  /** Undefined for a moment when the dialog asks for the branch before it gives the project. */
+  readonly project = input<Project>();
   /** The title of the task, which names the new branch. */
   readonly taskTitle = input('');
 
@@ -41,18 +42,17 @@ export class NewTaskBranchField {
   private readonly editedBranchName = signal<string | undefined>(undefined);
   protected readonly chosenStartPoint = signal<string | undefined>(undefined);
 
-  protected readonly branchPrefix = computed(() => rememberedBranchPrefix(this.project().id));
+  protected readonly branchPrefix = computed(() =>
+    rememberedBranchPrefix(this.project()?.id ?? ''),
+  );
   protected readonly branchName = computed(
     () => this.editedBranchName() ?? branchNameFor(this.taskTitle(), this.branchPrefix()),
   );
-  protected readonly startPoint = computed(
-    () =>
-      this.chosenStartPoint() ??
-      defaultStartPoint(
-        this.project(),
-        this.branches().map((branch) => branch.name),
-      ),
-  );
+  protected readonly startPoint = computed(() => {
+    const project = this.project();
+    const names = this.branches().map((branch) => branch.name);
+    return this.chosenStartPoint() ?? (project ? defaultStartPoint(project, names) : '');
+  });
   protected readonly startPoints = computed<ComboboxOption[]>(() =>
     this.branches().map((branch) => ({
       value: branch.name,
@@ -74,15 +74,15 @@ export class NewTaskBranchField {
 
   constructor() {
     effect(() => {
-      const path = this.project().path;
+      const path = this.project()?.path;
       if (inDesktopHost() && path) {
         void WorktreesService.Branches(path).then((branches) => this.branches.set(branches ?? []));
       }
     });
   }
 
-  /** The branch the task is created with. */
-  choice(): BranchChoice {
+  /** The branch the task is created with, in its project. */
+  choice(project: Project): BranchChoice {
     if (this.useExistingBranch()) {
       return {
         startPoint: { kind: 'existingBranch', value: this.existingBranch().trim() },
@@ -92,7 +92,7 @@ export class NewTaskBranchField {
     }
     const startPoint = this.startPoint().trim();
     return {
-      startPoint: startPointOf(this.project(), startPoint),
+      startPoint: startPointOf(project, startPoint),
       branchName: this.branchName().trim(),
       startedFrom: startPoint,
     };

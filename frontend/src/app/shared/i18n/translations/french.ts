@@ -2316,6 +2316,24 @@ export const FRENCH: Record<string, string> = {
   'New stage': 'Nouvelle étape',
   'Add a stage': 'Ajouter une étape',
   'Add a stage here': 'Ajouter une étape ici',
+  'Choosing the project…': 'Choix du projet…',
+  'The agent picks the project from what you write, then the branch is named after the task':
+    'L’agent choisit le projet d’après ce que vous écrivez, puis la branche prend le nom de la tâche',
+  'The agent picks its project': 'L’agent choisit son projet.',
+  '{agent} chose the project {project}': '{agent} a choisi le projet {project}',
+  'The project chosen is not there anymore': 'Le projet choisi n’est plus là',
+  'Ask to change this workflow, or write to an agent with @':
+    'Demandez de modifier ce workflow, ou écrivez à un agent avec @',
+  '{agent} changes this workflow': '{agent} modifie ce workflow',
+  '{agent} is working on the workflow…': '{agent} travaille sur le workflow…',
+  'This workflow': 'Ce workflow',
+  'The workflow is changed': 'Le workflow est modifié',
+  'The workflow changed while the agent worked on it: ask again':
+    'Le workflow a changé pendant que l’agent travaillait dessus : redemandez',
+  'Change {name}?': 'Modifier {name} ?',
+  'Its agents would work without asking for permission in: {stages}.':
+    'Ses agents travailleraient sans demander de permission dans : {stages}.',
+  'Change the workflow': 'Modifier le workflow',
   Start: 'Démarrer',
   'No issue matches': 'Aucun ticket ne correspond',
   'Reading your issues…': 'Lecture de vos tickets…',
@@ -2323,9 +2341,6 @@ export const FRENCH: Record<string, string> = {
   'Ready to start: {count}': 'Prêts à démarrer : {count}',
   'Start from a {tracker} issue': 'Démarrer depuis un ticket {tracker}',
   'Search every issue': 'Rechercher dans tous les tickets',
-  'Choose a project': 'Choisir un projet',
-  'Choose the project to work in, then an issue':
-    'Choisissez le projet où travailler, puis un ticket',
   'Assigned to you and not started yet. Click one to start it in the workflow':
     'Affectés à vous et pas encore commencés. Cliquez sur un ticket pour le démarrer dans le workflow',
   'Already in the factory': 'Déjà dans la factory',
@@ -2370,10 +2385,7 @@ export const FRENCH: Record<string, string> = {
   'Sent to {names}': 'Envoyé à {names}',
   'Send the instruction of the stage {stage}?': "Envoyer l'instruction de l'étape {stage} ?",
   'The agent of {task} gets: “{instruction}”': "L'agent de {task} recevra : « {instruction} »",
-  'Write to an agent: @ mentions one or several':
-    'Écrivez à un agent : @ pour en mentionner un ou plusieurs',
   'To {names}': 'À {names}',
-  'Choose a task or mention one with @': 'Choisissez une tâche ou mentionnez-en une avec @',
   'Instruction for the agent': "Instruction pour l'agent",
   'No task yet': 'Aucune tâche pour l’instant',
   'Create one from the input of the graph, and write to its agent below':

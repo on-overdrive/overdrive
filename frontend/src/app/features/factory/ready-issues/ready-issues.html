@@ -16,7 +16,7 @@
       <app-select-menu
         [label]="'Project' | t"
         [options]="projectOptions()"
-        [value]="projects.chosen()?.id ?? ''"
+        [value]="projects.chosen()?.id ?? automaticProject"
         [disabled]="!!starting()"
         (valueChange)="projects.choose($event)"
       />
@@ -28,11 +28,12 @@
       (pressed)="refresh()"
     />
   </div>
-  @if (!projects.chosen()) {
-    <p class="note warning">{{ 'Choose the project to work in, then an issue' | t }}</p>
-  } @else if (!query()) {
+  @if (!query()) {
     <p class="note">
       {{ 'Assigned to you and not started yet. Click one to start it in the workflow' | t }}
+      @if (!projects.chosen()) {
+        {{ 'The agent picks its project' | t }}
+      }
     </p>
   }
   @if (failure(); as failure) {
@@ -41,12 +42,7 @@
   <ul [attr.aria-busy]="loading()">
     @for (row of rows(); track row.issue.key) {
       <li>
-        <button
-          type="button"
-          class="issue"
-          [disabled]="!!starting() || (!row.task && !projects.chosen())"
-          (click)="choose(row.issue)"
-        >
+        <button type="button" class="issue" [disabled]="!!starting()" (click)="choose(row.issue)">
           <span class="words">
             <span class="summary">{{ row.issue.summary }}</span>
             <span class="facts">
@@ -78,12 +74,7 @@
     }
   </ul>
   <ng-container dialog-footer>
-    <button
-      type="button"
-      class="button"
-      [disabled]="!!starting() || !projects.chosen()"
-      (click)="writeTask()"
-    >
+    <button type="button" class="button" [disabled]="!!starting()" (click)="writeTask()">
       {{ 'Write a task instead' | t }}
     </button>
   </ng-container>

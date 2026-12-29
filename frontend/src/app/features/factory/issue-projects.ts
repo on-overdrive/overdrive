@@ -4,7 +4,7 @@ import { NewTasks } from './new-tasks';
 
 const PROJECT_STORAGE_KEY = 'overdrive.factory-issue-project.';
 
-/** The project the issues of each workflow are worked on in, kept on this computer. */
+/** The project the issues of each workflow go to, kept on this computer. */
 @Injectable({ providedIn: 'root' })
 export class IssueProjects {
   private readonly factory = inject(FactoryStore);
@@ -12,7 +12,7 @@ export class IssueProjects {
   /** Those chosen since the window opened, by workflow. */
   private readonly choices = signal<Record<string, string>>({});
 
-  /** The only project, else the last one chosen; undefined until the user chooses. */
+  /** The only project, else the one the user chose; undefined for the agent to choose. */
   readonly chosen = computed(() => {
     const projects = this.newTasks.projects();
     const workflowId = this.factory.workflow()?.id ?? '';

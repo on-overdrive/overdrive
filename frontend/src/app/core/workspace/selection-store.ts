@@ -7,6 +7,9 @@ export type SidebarView = 'projects' | 'branches' | 'bots';
 const VIEW_STORAGE_KEY = 'overdrive.sidebar-view';
 const LAST_BOT_STORAGE_KEY = 'overdrive.last-bot';
 
+/** In place of a project, lets an agent choose the one a new task is for. */
+export const AUTOMATIC_PROJECT = 'automatic';
+
 /** The agent offered for a new task, and how it runs; empty for the defaults. */
 export interface NewTaskAgent {
   providerIdentifier: string;
@@ -34,7 +37,7 @@ export class SelectionStore {
   readonly botIdForEditing = signal<string | undefined>(undefined);
   /** Whether the Skills & tools screen shows, in place of the bot. */
   readonly skillsOpen = signal(false);
-  /** The project a new task is created in. */
+  /** The project a new task is created in, or AUTOMATIC_PROJECT. */
   readonly projectIdForNewTask = signal<string | undefined>(undefined);
   /** The agent the new task is offered; undefined for the usual one. */
   readonly agentForNewTask = signal<NewTaskAgent | undefined>(undefined);

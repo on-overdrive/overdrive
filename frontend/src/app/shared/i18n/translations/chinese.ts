@@ -2109,6 +2109,23 @@ export const CHINESE: Record<string, string> = {
   'New stage': '新阶段',
   'Add a stage': '添加阶段',
   'Add a stage here': '在此处添加阶段',
+  'Choosing the project…': '正在选择项目…',
+  'The agent picks the project from what you write, then the branch is named after the task':
+    '智能体根据你写的内容选择项目，分支以任务命名',
+  'The agent picks its project': '智能体会选择它的项目。',
+  '{agent} chose the project {project}': '{agent} 选择了项目 {project}',
+  'The project chosen is not there anymore': '所选项目已不存在',
+  'Ask to change this workflow, or write to an agent with @': '要求更改此工作流，或用 @ 写给智能体',
+  '{agent} changes this workflow': '{agent} 更改此工作流',
+  '{agent} is working on the workflow…': '{agent} 正在处理工作流…',
+  'This workflow': '此工作流',
+  'The workflow is changed': '工作流已更改',
+  'The workflow changed while the agent worked on it: ask again':
+    '智能体处理期间工作流已更改：请重新提出',
+  'Change {name}?': '更改 {name}？',
+  'Its agents would work without asking for permission in: {stages}.':
+    '其智能体在以下阶段将无需许可即可工作：{stages}。',
+  'Change the workflow': '更改工作流',
   Start: '启动',
   'No issue matches': '没有匹配的问题',
   'Reading your issues…': '正在读取你的问题…',
@@ -2116,8 +2133,6 @@ export const CHINESE: Record<string, string> = {
   'Ready to start: {count}': '可开始：{count}',
   'Start from a {tracker} issue': '从 {tracker} 问题开始',
   'Search every issue': '搜索所有问题',
-  'Choose a project': '选择项目',
-  'Choose the project to work in, then an issue': '先选择要工作的项目，再选择问题',
   'Assigned to you and not started yet. Click one to start it in the workflow':
     '已分配给你且尚未开始。点击即可在工作流中启动',
   'Already in the factory': '已在工厂中',
@@ -2161,9 +2176,7 @@ export const CHINESE: Record<string, string> = {
   'Sent to {names}': '已发送给 {names}',
   'Send the instruction of the stage {stage}?': '发送阶段 {stage} 的指令？',
   'The agent of {task} gets: “{instruction}”': '{task} 的智能体将收到：“{instruction}”',
-  'Write to an agent: @ mentions one or several': '给智能体写消息：用 @ 提及一个或多个',
   'To {names}': '发送给 {names}',
-  'Choose a task or mention one with @': '选择一个任务，或用 @ 提及',
   'Instruction for the agent': '给智能体的指令',
   'No task yet': '还没有任务',
   'Create one from the input of the graph, and write to its agent below':

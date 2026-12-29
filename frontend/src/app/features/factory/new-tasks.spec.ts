@@ -4,9 +4,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Project } from '@backend/domain';
 import { Entry, Owner, type Stage, type Workflow } from '@backend/features/workflows';
 import type { TrackerIssueSummary } from '@core/integrations/issue-trackers-store';
-import { ContextMenuStore } from '@core/dialogs/context-menu-store';
 import { ProjectsStore } from '@core/workspace/projects-store';
-import { SelectionStore } from '@core/workspace/selection-store';
+import { AUTOMATIC_PROJECT, SelectionStore } from '@core/workspace/selection-store';
 import { FactoryStore } from './factory-store';
 import type { FactoryTask } from './factory-task';
 import { ISSUE_TASKS } from './issue-tasks';
@@ -69,14 +68,11 @@ describe('NewTasks', () => {
     fetch.mockRestore();
   });
 
-  it('creates the task in the project chosen when there are several', () => {
-    const event = { stopPropagation: vi.fn(), currentTarget: document.body };
-    newTasks.startFrom(event as unknown as MouseEvent);
-    expect(openNewTask).not.toHaveBeenCalled();
-    TestBed.inject(ContextMenuStore).menu()!.items[1].run!();
-    expect(openNewTask).toHaveBeenLastCalledWith('api', undefined);
+  it('has the agent choose the project when there are several', () => {
+    newTasks.startAnywhere();
+    expect(openNewTask).toHaveBeenLastCalledWith(AUTOMATIC_PROJECT, undefined);
     visible.set([{ id: 'web' }]);
-    newTasks.startFrom(event as unknown as MouseEvent);
+    newTasks.startAnywhere();
     expect(openNewTask).toHaveBeenLastCalledWith('web', undefined);
   });
 

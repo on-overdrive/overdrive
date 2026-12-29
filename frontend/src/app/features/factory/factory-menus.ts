@@ -189,22 +189,13 @@ export class FactoryMenus {
     void this.store.addStage();
   }
 
-  /** Creates a task, in the stage when one is given; the project is chosen when there are several. */
+  /** Creates a task, in the stage when one is given. */
   private newTaskItem(stage?: Stage): MenuItem {
-    const projects = this.newTasks.projects();
     return {
       label: stage ? 'New task here' : 'New task',
       icon: 'plus',
-      disabled: projects.length === 0,
-      ...(projects.length > 1
-        ? {
-            items: projects.map((project) => ({
-              label: project.name,
-              icon: 'folder' as const,
-              run: () => this.newTasks.start(project.id, stage),
-            })),
-          }
-        : { run: () => this.newTasks.start(projects[0].id, stage) }),
+      disabled: this.newTasks.projects().length === 0,
+      run: () => this.newTasks.startAnywhere(stage),
     };
   }
 }

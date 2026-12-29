@@ -1,6 +1,10 @@
-@if (project(); as project) {
+@if (projectId()) {
   <app-dialog-frame
-    [title]="'New task in {project}' | t: { project: project.name }"
+    [title]="
+      projectOffered()
+        ? ('New task' | t)
+        : ('New task in {project}' | t: { project: project()?.name ?? '' })
+    "
     [width]="600"
     (closed)="close()"
   >
@@ -23,7 +27,13 @@
         (summaryFound)="offerTitle($event)"
       />
 
-      <app-new-task-branch-field [project]="project" [taskTitle]="taskTitle()" />
+      @if (projectOffered()) {
+        <app-new-task-project-field [(projectId)]="projectId" />
+      }
+
+      @if (project(); as project) {
+        <app-new-task-branch-field [project]="project" [taskTitle]="taskTitle()" />
+      }
 
       <app-new-task-notes [(notes)]="notes" />
     </form>
@@ -35,7 +45,9 @@
       />
       <button type="button" class="button" (click)="close()">{{ 'Cancel' | t }}</button>
       <button type="submit" form="new-task" class="button primary" [disabled]="!canSubmit()">
-        {{ (submitting() ? 'Creating…' : 'Create task') | t }}
+        {{
+          (submitting() ? (automatic() ? 'Choosing the project…' : 'Creating…') : 'Create task') | t
+        }}
         <app-keyboard-hint shortcut="Mod+Enter" />
       </button>
     </ng-container>

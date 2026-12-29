@@ -10,6 +10,7 @@ import {
 import { AgentsStore } from '@core/workspace/agents-store';
 import { ContextProfilesStore } from '@core/workspace/context-profiles-store';
 import { TasksStore } from '@core/workspace/tasks-store';
+import { ProjectChooser } from './project-chooser';
 import { IssueTaskStarter } from './issue-task-starter';
 
 const project = { id: 'web', name: 'web', path: '/web', baseBranch: 'main' } as Project;
@@ -19,6 +20,7 @@ describe('IssueTaskStarter', () => {
   const create = vi.fn(() => Promise.resolve());
   const read = vi.fn();
   const ask = vi.fn();
+  const choose = vi.fn();
   let starter: IssueTaskStarter;
 
   beforeEach(() => {
@@ -29,6 +31,7 @@ describe('IssueTaskStarter', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: TasksStore, useValue: { create } },
+        { provide: ProjectChooser, useValue: { choose } },
         { provide: ConfirmationStore, useValue: { ask } },
         { provide: IssueTrackersStore, useValue: { issue: read } },
         {
@@ -78,6 +81,13 @@ describe('IssueTaskStarter', () => {
     expect(create).toHaveBeenLastCalledWith(
       expect.objectContaining({ providerIdentifier: 'claude-code', model: undefined }),
     );
+  });
+
+  it('has the agent choose the project from the issue when none is given', async () => {
+    choose.mockResolvedValue({ ...project, id: 'api' });
+    await starter.start(undefined, issue);
+    expect(choose).toHaveBeenCalledExactlyOnceWith('WEB-7 Fix the login\n\nThe brief');
+    expect(create).toHaveBeenCalledWith(expect.objectContaining({ projectId: 'api' }));
   });
 
   it('asks before it takes the issue of someone else', async () => {

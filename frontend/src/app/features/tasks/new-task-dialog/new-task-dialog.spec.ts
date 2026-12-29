@@ -7,8 +7,9 @@ import { AgentsStore } from '@core/workspace/agents-store';
 import { ContextProfilesStore } from '@core/workspace/context-profiles-store';
 import { PanelsStore } from '@core/workspace/panels-store';
 import { ProjectsStore } from '@core/workspace/projects-store';
-import { SelectionStore } from '@core/workspace/selection-store';
+import { AUTOMATIC_PROJECT, SelectionStore } from '@core/workspace/selection-store';
 import { TasksStore } from '@core/workspace/tasks-store';
+import { ProjectChooser } from '../project-chooser';
 import { NewTaskDialog } from './new-task-dialog';
 
 const ISSUE = { key: 'WEB-44', summary: 'Fix the login', brief: 'The brief' };
@@ -16,6 +17,7 @@ const ISSUE = { key: 'WEB-44', summary: 'Fix the login', brief: 'The brief' };
 describe('NewTaskDialog', () => {
   const create = vi.fn(() => Promise.resolve());
   const readIssue = vi.fn();
+  const choose = vi.fn();
   const trackers = signal<string[]>([]);
 
   beforeEach(() => {
@@ -26,12 +28,16 @@ describe('NewTaskDialog', () => {
     trackers.set([]);
     TestBed.configureTestingModule({
       providers: [
+        { provide: ProjectChooser, useValue: { choose } },
         { provide: TasksStore, useValue: { create } },
         {
           provide: ProjectsStore,
           useValue: {
+            visible: signal([{ id: 'web', name: 'web' }]),
             find: (id: string) =>
-              id ? { id, name: 'web', path: '/web', baseBranch: 'main' } : undefined,
+              id && id !== AUTOMATIC_PROJECT
+                ? { id, name: 'web', path: '/web', baseBranch: 'main' }
+                : undefined,
           },
         },
         {
@@ -139,6 +145,47 @@ describe('NewTaskDialog', () => {
     expect(create).toHaveBeenLastCalledWith(
       expect.objectContaining({ providerIdentifier: 'claude-code', model: undefined }),
     );
+  });
+
+  it('has the agent choose the project, and waits for it to name the branch', async () => {
+    const branches = vi
+      .spyOn(globalThis, 'fetch')
+      .mockImplementation(async () => Response.json([{ name: 'main' }]));
+    choose.mockResolvedValue({ id: 'api', name: 'api', path: '/api', baseBranch: 'main' });
+    TestBed.inject(SelectionStore).openNewTask(AUTOMATIC_PROJECT);
+    await createFrom({ assignee: '', assignedToMe: false });
+    await vi.waitFor(() => expect(create).toHaveBeenCalledOnce());
+    expect(choose).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('The brief'));
+    expect(create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        projectId: 'api',
+        startPoint: { kind: 'base', value: '' },
+        branchName: expect.stringContaining('WEB-44'),
+      }),
+    );
+    branches.mockRestore();
+  });
+
+  it('asks for the branch once the user chooses the project', async () => {
+    TestBed.inject(SelectionStore).openNewTask(AUTOMATIC_PROJECT);
+    const fixture = TestBed.createComponent(NewTaskDialog);
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+    const branchField = () => element.querySelector('app-new-task-branch-field');
+    expect(branchField()).toBeNull();
+    element.querySelector<HTMLElement>('app-new-task-project-field button')!.click();
+    await fixture.whenStable();
+    element.querySelectorAll<HTMLElement>('[role=option]')[1].click();
+    await fixture.whenStable();
+    expect(branchField()).not.toBeNull();
+  });
+
+  it('keeps what was written when the agent cannot tell the project', async () => {
+    choose.mockRejectedValue(new Error('unsure'));
+    TestBed.inject(SelectionStore).openNewTask(AUTOMATIC_PROJECT);
+    await createFrom({ assignee: '', assignedToMe: false });
+    expect(create).not.toHaveBeenCalled();
+    expect(TestBed.inject(SelectionStore).projectIdForNewTask()).toBe(AUTOMATIC_PROJECT);
   });
 
   it('creates the task on a new branch named after it, from the base branch', async () => {

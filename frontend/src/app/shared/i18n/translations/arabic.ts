@@ -2148,6 +2148,24 @@ export const ARABIC: Record<string, string> = {
   'New stage': 'مرحلة جديدة',
   'Add a stage': 'إضافة مرحلة',
   'Add a stage here': 'إضافة مرحلة هنا',
+  'Choosing the project…': 'جارٍ اختيار المشروع…',
+  'The agent picks the project from what you write, then the branch is named after the task':
+    'يختار الوكيل المشروع مما تكتبه، ثم يُسمى الفرع باسم المهمة',
+  'The agent picks its project': 'يختار الوكيل مشروعها.',
+  '{agent} chose the project {project}': 'اختار {agent} المشروع {project}',
+  'The project chosen is not there anymore': 'المشروع المختار لم يعد موجودًا',
+  'Ask to change this workflow, or write to an agent with @':
+    'اطلب تغيير سير العمل هذا، أو اكتب إلى وكيل باستخدام @',
+  '{agent} changes this workflow': '{agent} يغيّر سير العمل هذا',
+  '{agent} is working on the workflow…': 'يعمل {agent} على سير العمل…',
+  'This workflow': 'سير العمل هذا',
+  'The workflow is changed': 'تم تغيير سير العمل',
+  'The workflow changed while the agent worked on it: ask again':
+    'تغيّر سير العمل أثناء عمل الوكيل عليه: اطلب مجددًا',
+  'Change {name}?': 'تغيير {name}؟',
+  'Its agents would work without asking for permission in: {stages}.':
+    'سيعمل وكلاؤه دون طلب إذن في: {stages}.',
+  'Change the workflow': 'تغيير سير العمل',
   Start: 'بدء',
   'No issue matches': 'لا توجد تذكرة مطابقة',
   'Reading your issues…': 'جارٍ قراءة تذاكرك…',
@@ -2155,8 +2173,6 @@ export const ARABIC: Record<string, string> = {
   'Ready to start: {count}': 'جاهزة للبدء: {count}',
   'Start from a {tracker} issue': 'البدء من تذكرة {tracker}',
   'Search every issue': 'البحث في كل التذاكر',
-  'Choose a project': 'اختر مشروعًا',
-  'Choose the project to work in, then an issue': 'اختر المشروع الذي ستعمل فيه ثم تذكرة',
   'Assigned to you and not started yet. Click one to start it in the workflow':
     'مسندة إليك ولم تبدأ بعد. انقر على إحداها لبدئها في سير العمل',
   'Already in the factory': 'موجودة بالفعل في المصنع',
@@ -2200,9 +2216,7 @@ export const ARABIC: Record<string, string> = {
   'Sent to {names}': 'أُرسل إلى {names}',
   'Send the instruction of the stage {stage}?': 'إرسال تعليمات المرحلة {stage}؟',
   'The agent of {task} gets: “{instruction}”': 'سيتلقى وكيل {task}: «{instruction}»',
-  'Write to an agent: @ mentions one or several': 'اكتب إلى وكيل: استخدم @ لذكر واحد أو أكثر',
   'To {names}': 'إلى {names}',
-  'Choose a task or mention one with @': 'اختر مهمة أو اذكر واحدة باستخدام @',
   'Instruction for the agent': 'تعليمات للوكيل',
   'No task yet': 'لا توجد مهام بعد',
   'Create one from the input of the graph, and write to its agent below':

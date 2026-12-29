@@ -16,9 +16,6 @@ app-select-menu {
   color: var(--color-text-muted);
   font-size: var(--text-sm);
 }
-.note.warning {
-  color: var(--color-warning);
-}
 .note.failure {
   color: var(--color-danger);
 }

@@ -124,7 +124,7 @@ export class InputBlock {
       this.readyIssues.offer();
       return;
     }
-    this.newTasks.startFrom(event, this.newTasks.inputStage());
+    this.newTasks.startAnywhere(this.newTasks.inputStage());
   }
 
   protected nudge(event: KeyboardEvent): void {

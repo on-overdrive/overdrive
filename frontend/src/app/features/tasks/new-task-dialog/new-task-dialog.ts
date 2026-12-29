@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal, viewChild } from '@angular/core';
+import { Component, computed, inject, linkedSignal, signal, viewChild } from '@angular/core';
 import { IssueTrackersStore, type TrackerIssue } from '@core/integrations/issue-trackers-store';
 import { ToastStore } from '@core/notifications/toast-store';
 import { matchesShortcut } from '@core/shortcuts/shortcut-format';
@@ -6,7 +6,7 @@ import { AgentsStore } from '@core/workspace/agents-store';
 import { ContextProfilesStore } from '@core/workspace/context-profiles-store';
 import { PanelsStore } from '@core/workspace/panels-store';
 import { ProjectsStore } from '@core/workspace/projects-store';
-import { SelectionStore } from '@core/workspace/selection-store';
+import { AUTOMATIC_PROJECT, SelectionStore } from '@core/workspace/selection-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { DialogFrame } from '@shared/dialog-frame/dialog-frame';
 import { KeyboardHint } from '@shared/keyboard-hint/keyboard-hint';
@@ -17,7 +17,9 @@ import { NewTaskChoices } from '../new-task-choices/new-task-choices';
 import { NewTaskNotes } from '../new-task-notes/new-task-notes';
 import { IssueAssignment } from '../issue-assignment';
 import { issueDescription } from '../issue-description';
-import { offeredProfile, offeredProvider } from '../new-task-defaults';
+import { defaultBranch, offeredProfile, offeredProvider } from '../new-task-defaults';
+import { NewTaskProjectField } from '../new-task-project-field/new-task-project-field';
+import { ProjectChooser } from '../project-chooser';
 import { rememberNewTask } from '../new-task-preferences';
 import { Autofocus } from '@shared/autofocus';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
@@ -38,6 +40,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
     NewTaskBranchField,
     NewTaskChoices,
     NewTaskNotes,
+    NewTaskProjectField,
   ],
   templateUrl: './new-task-dialog.html',
   styleUrl: './new-task-dialog.css',
@@ -52,10 +55,17 @@ export class NewTaskDialog {
   private readonly profiles = inject(ContextProfilesStore);
   private readonly projects = inject(ProjectsStore);
   private readonly trackers = inject(IssueTrackersStore);
+  private readonly chooser = inject(ProjectChooser);
   private readonly assignment = inject(IssueAssignment);
 
-  protected readonly project = computed(() =>
-    this.projects.find(this.selection.projectIdForNewTask() ?? ''),
+  /** The project chosen, or AUTOMATIC_PROJECT; empty once the dialog closes. */
+  protected readonly projectId = linkedSignal(() => this.selection.projectIdForNewTask() ?? '');
+  protected readonly project = computed(() => this.projects.find(this.projectId()));
+  /** Whether the agent chooses the project. */
+  protected readonly automatic = computed(() => this.projectId() === AUTOMATIC_PROJECT);
+  /** Whether the user can change the project: opened from one, the task is for it. */
+  protected readonly projectOffered = computed(
+    () => this.selection.projectIdForNewTask() === AUTOMATIC_PROJECT,
   );
   protected readonly title = signal('');
   /** The title last taken from the tracker issue, replaced when the issue changes. */
@@ -81,7 +91,7 @@ export class NewTaskDialog {
     () =>
       this.taskTitle() !== '' &&
       this.providerIdentifier() !== '' &&
-      !!this.branchField()?.complete() &&
+      (this.automatic() || !!this.branchField()?.complete()) &&
       !this.submitting(),
   );
 
@@ -118,9 +128,8 @@ export class NewTaskDialog {
   }
 
   protected async submit(): Promise<void> {
-    const project = this.project();
-    const branchField = this.branchField();
-    if (!project || !branchField || !this.canSubmit()) {
+    const projectId = this.projectId();
+    if (!projectId || !this.canSubmit()) {
       return;
     }
     this.submitting.set(true);
@@ -130,10 +139,15 @@ export class NewTaskDialog {
     try {
       // The dialog may be closed while the tracker or the user answers.
       const issue = await this.issueField()?.settled();
-      if (!(await this.assignment.mayStart(issue)) || this.project() !== project) {
+      if (!(await this.assignment.mayStart(issue)) || this.projectId() !== projectId) {
         return;
       }
-      const branch = branchField.choice();
+      const project = this.project() ?? (await this.chooser.choose(this.work()));
+      const branch =
+        this.branchField()?.choice(project) ?? (await defaultBranch(project, this.taskTitle()));
+      if (this.projectId() !== projectId) {
+        return;
+      }
       await this.tasks.create({
         projectId: project.id,
         title: this.taskTitle(),
@@ -167,6 +181,13 @@ export class NewTaskDialog {
     } finally {
       this.submitting.set(false);
     }
+  }
+
+  /** What tells the agent which project the task is for. */
+  private work(): string {
+    return [this.taskTitle(), this.notes(), this.trackerIssue()?.brief]
+      .filter(Boolean)
+      .join('\n\n');
   }
 
   /**
