@@ -2288,6 +2288,7 @@ export const FRENCH: Record<string, string> = {
   'Name of the workflow': 'Nom du workflow',
   'Name of the stage': "Nom de l'étape",
   'Who works there': 'Qui y travaille',
+  'Path of the tasks': 'Trajet des tâches',
   'Tasks arrive': 'Les tâches arrivent',
   'Only when you move them': 'Seulement quand vous les déplacez',
   'When a task is created': "À la création d'une tâche",

@@ -2158,6 +2158,7 @@ export const SPANISH: Record<string, string> = {
   'Name of the workflow': 'Nombre del flujo de trabajo',
   'Name of the stage': 'Nombre de la etapa',
   'Who works there': 'Quién trabaja en ella',
+  'Path of the tasks': 'Recorrido de las tareas',
   'Tasks arrive': 'Las tareas llegan',
   'Only when you move them': 'Solo cuando las mueves',
   'When a task is created': 'Al crear una tarea',

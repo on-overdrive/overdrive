@@ -1,4 +1,4 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { Entry, Owner, type Stage } from '@backend/features/workflows';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
@@ -9,6 +9,7 @@ import { FactoryStore } from '../factory-store';
 import { StageAgent } from '../stage-agent/stage-agent';
 import { StageInstruction } from '../stage-instruction/stage-instruction';
 import { StageLinks } from '../stage-links/stage-links';
+import { stageIcon } from '../stage-icon';
 import { withoutStage, withStageChanges, type StageChanges } from '../workflow-edits';
 
 /** Who works in a stage, or nobody where the work ends. */
@@ -46,7 +47,7 @@ const STAGE_ICONS: IconName[] = [
   'flag',
 ];
 
-/** Changes the workflow on screen and its chosen stage; each change is saved at once. */
+/** Changes the chosen stage of the workflow on screen; each change is saved at once. */
 @Component({
   selector: 'app-stage-editor',
   imports: [
@@ -67,6 +68,8 @@ export class StageEditor {
   readonly stage = input.required<Stage>();
 
   protected readonly icons = STAGE_ICONS;
+  protected readonly iconOf = stageIcon;
+  protected readonly choosingIcon = signal(false);
   protected readonly roles: SegmentOption<StageRole>[] = [
     { value: 'agent', label: 'Agent', icon: 'agent' },
     { value: 'human', label: 'You', icon: 'user' },
@@ -88,6 +91,11 @@ export class StageEditor {
     void this.store.edit((workflow) => withStageChanges(workflow, id, changes));
   }
 
+  protected chooseIcon(icon: IconName): void {
+    this.choosingIcon.set(false);
+    this.change({ icon });
+  }
+
   protected changeRole(role: StageRole): void {
     this.change(ROLE_CHANGES[role]);
   }
@@ -98,14 +106,6 @@ export class StageEditor {
     field.value = name || this.stage().name;
     if (name) {
       this.change({ name });
-    }
-  }
-
-  protected renameWorkflow(field: HTMLInputElement): void {
-    const name = field.value.trim();
-    field.value = name || (this.store.workflow()?.name ?? '');
-    if (name) {
-      void this.store.edit((workflow) => ({ ...workflow, name }));
     }
   }
 

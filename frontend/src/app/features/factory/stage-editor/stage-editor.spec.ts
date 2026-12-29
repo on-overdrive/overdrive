@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Workflow } from '@backend/features/workflows';
 import { FactoryStore } from '../factory-store';
@@ -8,6 +8,7 @@ import { StageEditor } from './stage-editor';
 describe('StageEditor', () => {
   const saved: Workflow[] = [];
   let store: FactoryStore;
+  let fixture: ComponentFixture<StageEditor>;
   let host: HTMLElement;
 
   beforeEach(() => {
@@ -22,7 +23,7 @@ describe('StageEditor', () => {
     store = TestBed.inject(FactoryStore);
     store.workflows.set([{ ...workflowFrom(WORKFLOW_TEMPLATES[0], (text) => text), id: 'simple' }]);
     store.showStage('review');
-    const fixture = TestBed.createComponent(StageEditor);
+    fixture = TestBed.createComponent(StageEditor);
     fixture.componentRef.setInput('stage', store.stage());
     fixture.detectChanges();
     host = fixture.nativeElement as HTMLElement;
@@ -32,19 +33,28 @@ describe('StageEditor', () => {
     vi.restoreAllMocks();
   });
 
-  function type(position: number, value: string): HTMLInputElement {
-    const field = host.querySelectorAll<HTMLInputElement>('.text-input')[position];
+  function rename(value: string): HTMLInputElement {
+    const field = host.querySelector<HTMLInputElement>('.name')!;
     field.value = value;
     field.dispatchEvent(new Event('change'));
     return field;
   }
 
-  it('renames the workflow and the stage, but never to nothing', () => {
-    type(0, 'Mine');
-    type(1, 'Look');
-    expect([store.workflow()?.name, store.stage()?.name]).toEqual(['Mine', 'Look']);
-    expect(type(1, '  ').value).not.toBe('  ');
+  it('renames the stage, but never to nothing', () => {
+    rename('Look');
     expect(store.stage()?.name).toBe('Look');
+    expect(rename('  ').value).not.toBe('  ');
+    expect(store.stage()?.name).toBe('Look');
+  });
+
+  it('changes the icon, chosen from a list that then closes', () => {
+    expect(host.querySelector('.icons')).toBeNull();
+    host.querySelector<HTMLElement>('.icon')!.click();
+    fixture.detectChanges();
+    host.querySelector<HTMLElement>('.icons [aria-label="bug"]')!.click();
+    fixture.detectChanges();
+    expect(store.stage()?.icon).toBe('bug');
+    expect(host.querySelector('.icons')).toBeNull();
   });
 
   it('links the stage to another one, and unlinks it', () => {
@@ -61,8 +71,8 @@ describe('StageEditor', () => {
   });
 
   it('saves the changes one after the other, the last one last', async () => {
-    type(1, 'First');
-    type(1, 'Second');
+    rename('First');
+    rename('Second');
     await vi.waitFor(() => expect(saved).toHaveLength(2));
     expect(saved.map((workflow) => workflow.stages![1].name)).toEqual(['First', 'Second']);
   });

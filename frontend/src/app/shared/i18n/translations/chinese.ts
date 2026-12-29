@@ -2081,6 +2081,7 @@ export const CHINESE: Record<string, string> = {
   'Name of the workflow': '工作流名称',
   'Name of the stage': '阶段名称',
   'Who works there': '由谁处理',
+  'Path of the tasks': '任务的路径',
   'Tasks arrive': '任务进入时机',
   'Only when you move them': '仅在你移动时',
   'When a task is created': '创建任务时',

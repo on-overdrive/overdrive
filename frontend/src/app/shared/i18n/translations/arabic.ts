@@ -2119,6 +2119,7 @@ export const ARABIC: Record<string, string> = {
   'Name of the workflow': 'اسم سير العمل',
   'Name of the stage': 'اسم المرحلة',
   'Who works there': 'من يعمل فيها',
+  'Path of the tasks': 'مسار المهام',
   'Tasks arrive': 'تصل المهام',
   'Only when you move them': 'فقط عندما تنقلها',
   'When a task is created': 'عند إنشاء مهمة',
