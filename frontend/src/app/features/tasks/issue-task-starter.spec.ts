@@ -25,6 +25,8 @@ describe('IssueTaskStarter', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    // Other tests leave the branch they chose for the same project.
+    localStorage.clear();
     read.mockResolvedValue({ ...issue, brief: 'The brief', assignee: 'Ada', assignedToMe: true });
     const branches = [{ name: 'main' }, { name: 'develop' }];
     vi.spyOn(globalThis, 'fetch').mockImplementation(async () => Response.json(branches));
