@@ -36,6 +36,7 @@ describe('WorkflowGraph', () => {
     editing: signal(false),
     showStage: vi.fn(),
     editStage: vi.fn(),
+    insertStage: vi.fn(),
     showTask: vi.fn(),
     moveStage: vi.fn(),
     moveTask: vi.fn(),
@@ -112,6 +113,20 @@ describe('WorkflowGraph', () => {
     expect(editedLinks()).toEqual(['build>review', 'review>build', 'review>done']);
     items().find((item) => item.label === 'Remove the link')!.run!();
     expect(editedLinks()).toEqual(['build>review', 'review>done']);
+  });
+
+  it('offers to add a stage on the link under the pointer', () => {
+    const shown = () => host.querySelectorAll<HTMLElement>('.insert.shown');
+    const [link] = host.querySelectorAll('.link');
+    expect(shown()).toHaveLength(0);
+    link.dispatchEvent(new Event('pointerenter'));
+    TestBed.tick();
+    expect(shown()).toHaveLength(1);
+    shown()[0].click();
+    expect(store.insertStage).toHaveBeenCalledExactlyOnceWith(workflow.links![0]);
+    link.dispatchEvent(new Event('pointerleave'));
+    TestBed.tick();
+    expect(shown()).toHaveLength(0);
   });
 
   it('moves the input, over the stage new tasks enter by until then', () => {

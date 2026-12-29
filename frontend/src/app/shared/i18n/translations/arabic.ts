@@ -2147,6 +2147,7 @@ export const ARABIC: Record<string, string> = {
   'First stage': 'المرحلة الأولى',
   'New stage': 'مرحلة جديدة',
   'Add a stage': 'إضافة مرحلة',
+  'Add a stage here': 'إضافة مرحلة هنا',
   'Edit the workflow': 'تعديل سير العمل',
   'Finish editing': 'إنهاء التعديل',
   'Name of the workflow': 'اسم سير العمل',

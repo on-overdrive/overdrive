@@ -3,6 +3,7 @@ import { TaskKind, type WorkflowTaskMovedEvent } from '@backend/domain';
 import {
   Owner,
   Service as WorkflowsService,
+  type Link,
   type Placement,
   type Stage,
   type Workflow,
@@ -20,7 +21,7 @@ import { entryStage, factoryTask, type FactoryTask } from './factory-task';
 import type { Point } from './graph-geometry';
 import { InstructionsStore } from './instructions-store';
 import { QuestionsStore } from './questions-store';
-import { withStage } from './workflow-edits';
+import { withStage, withStageOnLink } from './workflow-edits';
 import { workflowFrom, type WorkflowTemplate } from './workflow-templates';
 
 const WORKFLOW_STORAGE_KEY = 'overdrive.factory-workflow';
@@ -265,6 +266,15 @@ export class FactoryStore {
     const added = { id: crypto.randomUUID(), name: this.i18n.t('New stage') };
     const after = this.stage();
     const saved = this.edit((workflow) => withStage(workflow, added, after));
+    this.showStage(added.id);
+    return saved;
+  }
+
+  /** Adds a stage in the middle of a link, and shows its settings. */
+  insertStage(link: Link): Promise<void> {
+    const added = { id: crypto.randomUUID(), name: this.i18n.t('New stage') };
+    this.startEditing();
+    const saved = this.edit((workflow) => withStageOnLink(workflow, added, link));
     this.showStage(added.id);
     return saved;
   }

@@ -60,8 +60,35 @@ svg {
 .link:hover {
   stroke: color-mix(in srgb, var(--color-info) 30%, transparent);
 }
-:host(.dragging) .link {
+:host(.dragging) :is(.link, .insert) {
   pointer-events: none;
+}
+/* In the middle of a link, shown while the pointer is on it. */
+.insert {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid var(--color-info);
+  border-radius: 50%;
+  background: var(--color-surface-raised);
+  color: var(--color-info);
+  opacity: 0;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  transition: opacity 120ms ease;
+}
+.insert:is(.shown, :hover, :focus-visible) {
+  opacity: 1;
+}
+.insert:hover {
+  background: var(--color-info);
+  color: var(--color-background);
+}
+:host(.dragging) .insert {
+  opacity: 0;
 }
 .condition {
   position: absolute;
@@ -73,16 +100,16 @@ svg {
   pointer-events: none;
 }
 .condition[data-side='before'] {
-  transform: translate(calc(-100% - 8px), -50%);
+  transform: translate(calc(-100% - 13px), -50%);
 }
 .condition[data-side='after'] {
-  transform: translate(8px, -50%);
+  transform: translate(13px, -50%);
 }
 .condition[data-side='above'] {
-  transform: translate(-50%, calc(-100% - 5px));
+  transform: translate(-50%, calc(-100% - 12px));
 }
 .condition[data-side='below'] {
-  transform: translate(-50%, 5px);
+  transform: translate(-50%, 12px);
 }
 app-workflow-stage,
 app-input-block {

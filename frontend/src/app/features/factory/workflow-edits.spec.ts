@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { Entry } from '@backend/features/workflows';
-import { withLink, withoutLink, withoutStage, withStage, withStageChanges } from './workflow-edits';
+import {
+  withLink,
+  withoutLink,
+  withoutStage,
+  withStage,
+  withStageChanges,
+  withStageOnLink,
+} from './workflow-edits';
 import { workflowFrom, WORKFLOW_TEMPLATES } from './workflow-templates';
 
 const simple = workflowFrom(WORKFLOW_TEMPLATES[0], (text) => text);
@@ -14,6 +21,47 @@ describe('the edits of a workflow', () => {
     const last = withStage(simple, { id: 'new', name: 'New stage' }, done);
     expect(last.stages!.at(-1)).toMatchObject({ x: done.x, y: done.y + 180 });
     expect(last.links).toEqual(simple.links);
+  });
+
+  const added = { id: 'new', name: 'New stage' };
+  const places = (workflow: typeof simple) =>
+    Object.fromEntries(workflow.stages!.map(({ id, x, y }) => [id, [x, y]]));
+
+  it('adds a stage on a link, and makes room for it', () => {
+    const linked = withLink(simple, {
+      fromStageId: 'build',
+      toStageId: 'review',
+      condition: 'ready',
+    });
+    const edited = withStageOnLink(linked, added, { fromStageId: 'build', toStageId: 'review' });
+    expect(places(edited)).toEqual({
+      build: [30, 40],
+      new: [30, 220],
+      review: [30, 400],
+      done: [30, 580],
+    });
+    expect(edited.links!.slice(0, 2)).toEqual([
+      { fromStageId: 'build', toStageId: 'new', condition: 'ready' },
+      { fromStageId: 'new', toStageId: 'review', condition: '' },
+    ]);
+    expect(edited.links).toHaveLength(4);
+  });
+
+  it('moves nothing when a link has the room, and goes beside a stage in its middle', () => {
+    const link = { fromStageId: 'build', toStageId: 'done' };
+    const edited = withStageOnLink(withLink(simple, { ...link, condition: '' }), added, link);
+    expect(places(edited)).toEqual({ ...places(simple), new: [340, 220] });
+  });
+
+  it('adds a stage on a link from side to side', () => {
+    const plan = workflowFrom(WORKFLOW_TEMPLATES[1], (text) => text);
+    const link = { fromStageId: 'plan', toStageId: 'approval' };
+    const edited = places(withStageOnLink(plan, added, link));
+    expect([edited['plan'], edited['new'], edited['approval']]).toEqual([
+      [30, 40],
+      [340, 40],
+      [650, 40],
+    ]);
   });
 
   it('gives each way to enter to one stage', () => {

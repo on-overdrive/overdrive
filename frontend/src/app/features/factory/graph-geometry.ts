@@ -44,8 +44,8 @@ export interface LinkLabel extends Point {
 export interface LinkDrawing {
   /** Every link with its arrow, as one path of an SVG. */
   path: string;
-  /** The curve of each link alone, to point at it. */
-  curves: { link: Link; path: string }[];
+  /** The curve of each link alone, to point at it, and its middle. */
+  curves: { link: Link; path: string; middle: Point }[];
   labels: LinkLabel[];
 }
 
@@ -98,13 +98,13 @@ export function drawLinks(links: readonly Link[], boxes: readonly StageBox[]): L
       (other) => other.fromStageId === link.toStageId && other.toStageId === link.fromStageId,
     );
     const offset = paired ? (fromIndex < toIndex ? -PAIR_OFFSET : PAIR_OFFSET) : 0;
-    const vertical = to.y >= from.y + from.height || to.y + to.height <= from.y;
+    const vertical = isVertical(from, to);
     const forward = vertical ? to.y > from.y : to.x > from.x;
     const start = anchor(from, vertical, forward, offset);
     const end = anchor(to, vertical, !forward, offset);
     const middle = { x: (start.x + end.x) / 2, y: (start.y + end.y) / 2 };
     const line = curve(start, end, middle, vertical);
-    curves.push({ link, path: line });
+    curves.push({ link, path: line, middle });
     paths.push(line + arrow(end, vertical, forward));
     if (link.condition) {
       labels.push({
@@ -115,6 +115,11 @@ export function drawLinks(links: readonly Link[], boxes: readonly StageBox[]): L
     }
   }
   return { path: paths.join(''), curves, labels };
+}
+
+/** Whether a link between two stages goes from one over the other, rather than from side to side. */
+export function isVertical(from: StageBox, to: StageBox): boolean {
+  return to.y >= from.y + from.height || to.y + to.height <= from.y;
 }
 
 /** Draws the link the pointer pulls out of a stage. */

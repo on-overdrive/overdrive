@@ -179,6 +179,14 @@ describe('FactoryStore', () => {
     ]);
   });
 
+  it('edits the stage added on a link', async () => {
+    await store.insertStage(store.workflow()!.links![0]);
+    expect(store.editing()).toBe(true);
+    expect(store.stage()).toEqual(store.workflow()!.stages!.at(-1));
+    await store.cancelEditing();
+    expect(store.workflow()!.stages).toHaveLength(3);
+  });
+
   it('puts the workflow back as it was when the edition is cancelled, and undoes it', async () => {
     const before = store.workflow()!;
     store.editStage('review');

@@ -1,5 +1,5 @@
 import { Entry, Owner, type Link, type Stage, type Workflow } from '@backend/features/workflows';
-import { STAGE_WIDTH, type Point } from './graph-geometry';
+import { isVertical, STAGE_WIDTH, stageBox, type Point } from './graph-geometry';
 import { withRenamedMentions } from './stage-mentions';
 import { AGENT_OF_THE_TASK, COLUMN_STEP, ROW_STEP } from './workflow-templates';
 
@@ -14,16 +14,7 @@ export function withStage(
   added: { id: string; name: string },
   after: Stage | undefined,
 ): Workflow {
-  const stage: Stage = {
-    ...added,
-    icon: 'stage',
-    owner: Owner.OwnerAgent,
-    entry: Entry.EntryManual,
-    final: false,
-    instruction: '',
-    agent: AGENT_OF_THE_TASK,
-    ...freePlace(workflow.stages ?? [], after),
-  };
+  const stage = newStage(added, freePlace(workflow.stages ?? [], after));
   const links = workflow.links ?? [];
   return {
     ...workflow,
@@ -32,6 +23,57 @@ export function withStage(
       after && !after.final
         ? [...links, { fromStageId: after.id, toStageId: stage.id, condition: '' }]
         : links,
+  };
+}
+
+/**
+ * Adds a stage in the middle of a link, which then goes through it with its
+ * condition. The stages after it move away when there is no room between them.
+ */
+export function withStageOnLink(
+  workflow: Workflow,
+  added: { id: string; name: string },
+  link: Pick<Link, 'fromStageId' | 'toStageId'>,
+): Workflow {
+  const stages = workflow.stages ?? [];
+  const from = stages.find((stage) => stage.id === link.fromStageId);
+  const to = stages.find((stage) => stage.id === link.toStageId);
+  if (!from || !to) {
+    return workflow;
+  }
+  const vertical = isVertical(stageBox(from, 0), stageBox(to, 0));
+  const [axis, step] = vertical ? (['y', ROW_STEP] as const) : (['x', COLUMN_STEP] as const);
+  const further = Math.max(from[axis], to[axis]);
+  const missing = Math.max(0, 2 * step - Math.abs(from[axis] - to[axis]));
+  const spaced = stages.map((stage) =>
+    stage[axis] >= further ? { ...stage, [axis]: stage[axis] + missing } : stage,
+  );
+  const middle = { x: Math.round((from.x + to.x) / 2), y: Math.round((from.y + to.y) / 2) };
+  middle[axis] += Math.round(missing / 2);
+  return {
+    ...workflow,
+    stages: [...spaced, newStage(added, firstFree(spaced, middle))],
+    links: (workflow.links ?? []).flatMap((existing) =>
+      joinsSame(existing, link)
+        ? [
+            { ...existing, toStageId: added.id },
+            { fromStageId: added.id, toStageId: existing.toStageId, condition: '' },
+          ]
+        : [existing],
+    ),
+  };
+}
+
+function newStage(added: { id: string; name: string }, place: Point): Stage {
+  return {
+    ...added,
+    icon: 'stage',
+    owner: Owner.OwnerAgent,
+    entry: Entry.EntryManual,
+    final: false,
+    instruction: '',
+    agent: AGENT_OF_THE_TASK,
+    ...place,
   };
 }
 
@@ -104,7 +146,12 @@ function joinsSame(
 
 /** The place under a stage, or the first free one to its right. */
 function freePlace(stages: readonly Stage[], after: Stage | undefined): Point {
-  const place = { x: after?.x ?? 0, y: (after?.y ?? 0) + ROW_STEP };
+  return firstFree(stages, { x: after?.x ?? 0, y: (after?.y ?? 0) + ROW_STEP });
+}
+
+/** A place, or the first one to its right that no stage takes. */
+function firstFree(stages: readonly Stage[], wanted: Point): Point {
+  const place = { ...wanted };
   while (
     stages.some(
       (stage) =>

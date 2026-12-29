@@ -128,6 +128,8 @@ export class WorkflowGraph {
   protected readonly drawing = computed(() =>
     drawLinks(this.store.workflow()?.links ?? [], this.boxes()),
   );
+  /** The link under the pointer, which offers to add a stage on it. */
+  protected readonly hoveredLink = signal<Link | undefined>(undefined);
   /** The link being pulled out of a stage, up to the pointer. */
   private readonly pulling = signal<{ fromId: string; position: Point } | undefined>(undefined);
   protected readonly pulled = computed(() => {

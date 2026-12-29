@@ -2185,6 +2185,7 @@ export const SPANISH: Record<string, string> = {
   'First stage': 'Primera etapa',
   'New stage': 'Nueva etapa',
   'Add a stage': 'Añadir una etapa',
+  'Add a stage here': 'Añadir una etapa aquí',
   'Edit the workflow': 'Editar el flujo de trabajo',
   'Finish editing': 'Terminar',
   'Name of the workflow': 'Nombre del flujo de trabajo',

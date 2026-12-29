@@ -2315,6 +2315,7 @@ export const FRENCH: Record<string, string> = {
   'First stage': 'Première étape',
   'New stage': 'Nouvelle étape',
   'Add a stage': 'Ajouter une étape',
+  'Add a stage here': 'Ajouter une étape ici',
   'Edit the workflow': 'Modifier le workflow',
   'Finish editing': 'Terminer',
   'Name of the workflow': 'Nom du workflow',

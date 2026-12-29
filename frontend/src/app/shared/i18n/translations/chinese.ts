@@ -2108,6 +2108,7 @@ export const CHINESE: Record<string, string> = {
   'First stage': '第一阶段',
   'New stage': '新阶段',
   'Add a stage': '添加阶段',
+  'Add a stage here': '在此处添加阶段',
   'Edit the workflow': '编辑工作流',
   'Finish editing': '完成编辑',
   'Name of the workflow': '工作流名称',

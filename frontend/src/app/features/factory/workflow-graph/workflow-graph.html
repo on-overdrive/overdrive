@@ -8,12 +8,29 @@
       <path
         class="link"
         [attr.d]="curve.path"
+        (pointerenter)="hoveredLink.set(curve.link)"
+        (pointerleave)="hoveredLink.set(undefined)"
         (pointerdown)="$event.stopPropagation()"
         (click)="openLinkMenu($event, curve.link)"
         (contextmenu)="openLinkMenu($event, curve.link)"
       />
     }
   </svg>
+  @for (curve of drawing().curves; track curve.link.fromStageId + ' ' + curve.link.toStageId) {
+    <button
+      type="button"
+      class="insert"
+      [class.shown]="hoveredLink() === curve.link"
+      [style.left.px]="curve.middle.x"
+      [style.top.px]="curve.middle.y"
+      [title]="'Add a stage here' | t"
+      [attr.aria-label]="'Add a stage here' | t"
+      (click)="store.insertStage(curve.link)"
+      (contextmenu)="openLinkMenu($event, curve.link)"
+    >
+      <app-icon name="plus" [size]="12" />
+    </button>
+  }
   @for (label of drawing().labels; track $index) {
     <span
       class="condition"
