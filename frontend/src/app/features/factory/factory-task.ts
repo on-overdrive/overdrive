@@ -14,6 +14,8 @@ export interface TaskLook {
   icon: IconName;
   color: string;
   label: string;
+  /** Whether its agent works now. */
+  working?: boolean;
 }
 
 /** A task in a stage of a workflow. */
@@ -43,6 +45,7 @@ const LOOKS: Record<TaskStatus, TaskLook> = {
     icon: 'play',
     color: 'var(--color-status-running)',
     label: 'Working',
+    working: true,
   },
   [TaskStatus.TaskStatusWaitingForInput]: {
     icon: 'question',
