@@ -80,7 +80,7 @@ func readBlueprintFile(path string) ([]byte, error) {
 	if err != nil {
 		return nil, fmt.Errorf("opening the blueprint: %w", err)
 	}
-	defer file.Close()
+	defer func() { _ = file.Close() }()
 	content, err := io.ReadAll(io.LimitReader(file, maximumBlueprintSize+1))
 	if err != nil {
 		return nil, fmt.Errorf("reading the blueprint: %w", err)
