@@ -40,6 +40,29 @@ func TestSwitchingAgentsHandsTheWorkOverAndBack(t *testing.T) {
 	if len(sessions) != 2 || environment.orchestrator.RunningSession(terminal) != sessions[0].ID {
 		t.Fatalf("sessions = %+v, want the first one resumed", sessions)
 	}
+	first := environment.orchestrator.RunningSession(terminal)
+	switchTo := func(request AgentStartRequest) AgentSpecification {
+		t.Helper()
+		request.TaskID, request.Prompt = task.ID, "Review it"
+		exitWhenClosed(environment, task.ID, terminal)
+		if err := environment.orchestrator.switchAgent(request); err != nil {
+			t.Fatal(err)
+		}
+		return agents.specifications[len(agents.specifications)-1]
+	}
+	for _, provider := range []string{"claude-code", "codex"} {
+		// A new conversation takes nothing over, not even from another agent.
+		if last := switchTo(AgentStartRequest{ProviderIdentifier: provider, StartFresh: true}); last.Prompt != "Review it" {
+			t.Fatalf("prompt = %q", last.Prompt)
+		}
+	}
+	if count := len(environment.sessions.all()); count != 4 {
+		t.Fatalf("%d sessions, want two new ones", count)
+	}
+	switchTo(AgentStartRequest{ProviderIdentifier: "claude-code", SessionID: first})
+	if running := environment.orchestrator.RunningSession(terminal); running != first {
+		t.Fatalf("session = %q, want %q again", running, first)
+	}
 	if err := environment.orchestrator.switchAgent(AgentStartRequest{TaskID: task.ID, ProviderIdentifier: "silent", Prompt: "Check it"}); err == nil || !environment.terminals.IsRunning(terminal) {
 		t.Fatal("an agent without prompt must be refused before the running one stops")
 	}

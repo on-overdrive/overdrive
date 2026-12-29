@@ -22,11 +22,17 @@ type Service struct {
 	// waiting holds the instructions given once the agent of the task changes.
 	waitingMutex sync.Mutex
 	waiting      map[string]handOver
+	// checks is nil until UseChecks; checking holds those that run, by task.
+	checks   Checks
+	checking map[string]runningChecks
 }
 
 // NewService returns the workflows service.
 func NewService(repository *Repository, agents Agents, settings Settings, publisher eventbus.Publisher) *Service {
-	return &Service{repository: repository, agents: agents, settings: settings, publisher: publisher, now: time.Now, waiting: map[string]handOver{}}
+	return &Service{
+		repository: repository, agents: agents, settings: settings, publisher: publisher, now: time.Now,
+		waiting: map[string]handOver{}, checking: map[string]runningChecks{},
+	}
 }
 
 // List returns the workflows of the factory, oldest first.
@@ -79,13 +85,28 @@ func (service *Service) Place(placement Placement) error {
 	} else if closed {
 		return conflict("this workflow is closed: open it again first")
 	}
-	if _, found := workflow.stage(placement.StageID); !found {
+	stage, found := workflow.stage(placement.StageID)
+	if !found {
 		return invalid("this stage is not in the workflow")
 	}
 	switch placement.Owner {
 	case "", OwnerAgent, OwnerHuman:
-		return service.repository.Place(placement)
 	default:
 		return invalid("a task is for an agent or for a human")
 	}
+	move := TaskMove{
+		WorkflowID: workflow.ID, ToStageID: stage.ID, ToStage: stage.Name,
+		MovedAt: service.now(), MovedBy: MoverUser, session: service.sessionOf(placement.TaskID),
+	}
+	if current, found, err := locate(service.repository, placement.TaskID); err != nil {
+		return err
+	} else if found {
+		move.FromStage = current.stage.Name
+		// Two workflows may give the same identifier to their stages.
+		if current.workflow.ID == workflow.ID {
+			move.FromStageID = current.stage.ID
+		}
+	}
+	service.dropChecks(placement.TaskID)
+	return service.repository.placeWith(placement, move)
 }

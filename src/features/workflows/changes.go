@@ -32,7 +32,8 @@ func (current place) changesFrom() (changes, bool) {
 		}
 		return changes{}, false
 	}
-	if !current.forUser() {
+	// A task that came back too often waits for the user to move it.
+	if !current.forUser() || current.stopped {
 		return changes{}, false
 	}
 	return current.workflow.returnFrom(current.stage)
@@ -167,7 +168,7 @@ func (current place) withWayBack(message string) string {
 	}
 	return message + "\n\nThe task is in the stage “" + current.stage.Name + "” of its workflow. " +
 		"If this message asks for changes, first take the task back to “" + back.stage.Name + "” with the `stage_move` tool " +
-		"(or run `\"$OVERDRIVE_CLI\" stage move --to \"" + back.stage.Name + "\"`), make them, " +
+		"(or run `\"$OVERDRIVE_CLI\" stage move --to \"" + back.stage.Name + "\"`), with what the message asks in `report`, make them, " +
 		"then finish that stage with `stage_finish`, with “" + back.next.Name + "” as the next stage. " +
 		"If it asks for no change, leave the task where it is."
 }

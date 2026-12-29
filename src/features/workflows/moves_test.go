@@ -45,34 +45,34 @@ func stageOf(t *testing.T, service *Service) string {
 
 func TestAnAgentFinishesItsStages(t *testing.T) {
 	service, agents := staged(t)
-	standing, err := Finish(service, "task", "build", "")
+	standing, err := Finish(service, "task", "build", "", "")
 	if err != nil || standing.Stage.Name != "Check" || standing.Stage.Instruction != "Run the tests." || standing.Advice == "" {
 		t.Fatalf("standing = %+v, %v", standing, err)
 	}
 	if len(agents.told) != 0 {
 		t.Fatalf("told = %+v, want the instruction in the answer only", agents.told)
 	}
-	if _, err := Finish(service, "task", "Build", ""); err == nil {
+	if _, err := Finish(service, "task", "Build", "", ""); err == nil {
 		t.Fatal("a stage already left was finished again")
 	}
-	if _, err := Finish(service, "task", "Check", ""); err == nil || !strings.Contains(err.Error(), "Review (tests pass)") {
+	if _, err := Finish(service, "task", "Check", "", ""); err == nil || !strings.Contains(err.Error(), "Review (tests pass)") {
 		t.Fatalf("error = %v, want the stages to choose from", err)
 	}
-	if _, err := Finish(service, "task", "Check", "Done"); err == nil {
+	if _, err := Finish(service, "task", "Check", "Done", ""); err == nil {
 		t.Fatal("the agent skipped the review")
 	}
-	if standing, err := Finish(service, "task", "Check", "Review"); err != nil || !standing.Stage.ForUser {
+	if standing, err := Finish(service, "task", "Check", "Review", ""); err != nil || !standing.Stage.ForUser {
 		t.Fatalf("standing = %+v, %v", standing, err)
 	}
 	for name, move := range map[string]func() error{
-		"finish": func() error { _, err := Finish(service, "task", "Review", ""); return err },
-		"move":   func() error { _, err := Move(service, "task", "Done", true); return err },
+		"finish": func() error { _, err := Finish(service, "task", "Review", "", ""); return err },
+		"move":   func() error { _, err := Move(service, "task", "Done", "", true); return err },
 	} {
 		if move() == nil {
 			t.Errorf("%s: the agent ended the stage of the user", name)
 		}
 	}
-	if _, err := Move(service, "task", "Done", false); err != nil || stageOf(t, service) != "Done" {
+	if _, err := Move(service, "task", "Done", "", false); err != nil || stageOf(t, service) != "Done" {
 		t.Fatalf("the user could not move the task: %v", err)
 	}
 }
@@ -83,14 +83,14 @@ func TestATaskGivenToTheUserStays(t *testing.T) {
 	if err := service.Place(Placement{TaskID: "task", WorkflowID: workflows[0].ID, StageID: "build", Owner: OwnerHuman}); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := Finish(service, "task", "Build", ""); err == nil {
+	if _, err := Finish(service, "task", "Build", "", ""); err == nil {
 		t.Fatal("the agent moved a task the user kept")
 	}
 }
 
 func TestMoveTellsTheAgentOfTheTask(t *testing.T) {
 	service, agents := staged(t)
-	if _, err := Move(service, "task", "Check", true); err != nil {
+	if _, err := Move(service, "task", "Check", "", true); err != nil {
 		t.Fatal(err)
 	}
 	if len(agents.told) != 1 || !strings.Contains(agents.told[0].Message, "Run the tests.") {
@@ -111,7 +111,7 @@ func TestThePullRequestMovesItsTaskOnce(t *testing.T) {
 	}
 	observe("", "Build", 0)
 	observe("open", "Check", 1)
-	if _, err := Finish(service, "task", "Check", "Build"); err != nil {
+	if _, err := Finish(service, "task", "Check", "Build", ""); err != nil {
 		t.Fatal(err)
 	}
 	observe("open", "Build", 1)

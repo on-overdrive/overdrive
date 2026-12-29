@@ -31,7 +31,7 @@ func TestNothingMovesATaskWhileTheFactoryIsOff(t *testing.T) {
 	if _, err := Standing(service, "task"); err == nil {
 		t.Error("the task has a stage")
 	}
-	if _, err := Finish(service, "task", "Check", "Build"); err == nil {
+	if _, err := Finish(service, "task", "Check", "Build", ""); err == nil {
 		t.Error("an agent finished a stage")
 	}
 	for _, state := range []string{"", "open"} {

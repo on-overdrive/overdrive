@@ -253,11 +253,11 @@ type Stages interface {
 	// Standing tells where a task is.
 	Standing(taskID string) (domain.WorkflowStanding, error)
 	// Finish ends the work of a stage; next names the one that follows, and
-	// may be empty when there is only one.
-	Finish(taskID string, finished string, next string) (domain.WorkflowStanding, error)
+	// may be empty when there is only one. The report is for who works there.
+	Finish(taskID string, finished string, next string, report string) (domain.WorkflowStanding, error)
 	// Move puts a task in a stage and tells its agent. An agent only follows
 	// the links of the workflow.
-	Move(taskID string, stage string, byAgent bool) (domain.WorkflowStanding, error)
+	Move(taskID string, stage string, report string, byAgent bool) (domain.WorkflowStanding, error)
 }
 
 // Reviews reads the pull requests on the connected forges.

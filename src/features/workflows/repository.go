@@ -107,9 +107,9 @@ func (repository *Repository) Placements() ([]Placement, error) {
 	return placements, rows.Err()
 }
 
-// Place records where a task is, in place of where it was.
-func (repository *Repository) Place(placement Placement) error {
-	_, err := repository.database.Exec(`INSERT INTO workflow_placements (task_id, workflow_id, stage_id, owner)
+// savePlacement records where a task is, in place of where it was.
+func savePlacement(connection executor, placement Placement) error {
+	_, err := connection.Exec(`INSERT INTO workflow_placements (task_id, workflow_id, stage_id, owner)
 		VALUES (?, ?, ?, ?)
 		ON CONFLICT (task_id) DO UPDATE SET workflow_id = excluded.workflow_id,
 			stage_id = excluded.stage_id, owner = excluded.owner`,

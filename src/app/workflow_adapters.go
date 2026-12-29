@@ -1,11 +1,13 @@
 package app
 
 import (
+	"context"
 	"log/slog"
 	"slices"
 
 	"github.com/overdrive-app/overdrive/src/domain"
 	"github.com/overdrive-app/overdrive/src/features/agents"
+	"github.com/overdrive-app/overdrive/src/features/checks"
 	"github.com/overdrive-app/overdrive/src/features/cli"
 	"github.com/overdrive-app/overdrive/src/features/conversations"
 	"github.com/overdrive-app/overdrive/src/features/tasks"
@@ -82,6 +84,17 @@ func (adapter workflowAgents) Choice(taskID string) (workflows.AgentChoice, erro
 	return choice, nil
 }
 
+func (adapter workflowAgents) Session(taskID string) (workflows.Session, error) {
+	session, found, err := conversationSessions{repository: adapter.agents.agents.sessions}.LatestSession(taskID, domain.AgentTerminalID(taskID))
+	if err != nil || !found {
+		return workflows.Session{}, err
+	}
+	if !session.Resumable() {
+		return workflows.Session{ID: session.ID}, nil
+	}
+	return workflows.Session{ID: session.ID, ProviderIdentifier: session.ProviderIdentifier}, nil
+}
+
 func (adapter workflowAgents) Busy(taskID string) bool {
 	switch adapter.agents.agents.tasks.AgentStatuses(taskID)[domain.AgentTerminalID(taskID)] {
 	case domain.TaskStatusRunning, domain.TaskStatusWaitingForInput:
@@ -111,6 +124,7 @@ func (adapter workflowAgents) Switch(instruction workflows.Instruction, choice w
 		ProviderIdentifier: choice.ProviderIdentifier,
 		Prompt:             instruction.Message,
 		StartFresh:         instruction.StartFresh,
+		SessionID:          instruction.SessionID,
 		Choice:             domain.ModelChoice{Model: choice.Model, Effort: choice.Effort},
 		Mode:               choice.Mode,
 	})
@@ -145,6 +159,30 @@ func (adapter workflowEntrances) Enter(taskID string, stage tasks.FactoryStage, 
 	return err
 }
 
+// workflowChecks runs the checks of the project of a task in its worktree.
+type workflowChecks struct {
+	service *checks.Service
+	tasks   *tasks.Repository
+}
+
+func (adapter workflowChecks) Configured(taskID string) (bool, error) {
+	task, err := adapter.tasks.Find(taskID)
+	if err != nil {
+		return false, err
+	}
+	command, err := adapter.service.Command(task.ProjectID)
+	return command != "", err
+}
+
+func (adapter workflowChecks) Run(ctx context.Context, taskID string) (workflows.CheckOutcome, error) {
+	task, err := adapter.tasks.Find(taskID)
+	if err != nil {
+		return workflows.CheckOutcome{}, err
+	}
+	outcome, err := checks.Run(ctx, adapter.service, checks.Request{ProjectID: task.ProjectID, Directory: task.WorktreePath})
+	return workflows.CheckOutcome(outcome), err
+}
+
 // commandLineStages lets the agents move the tasks through their workflow.
 type commandLineStages struct {
 	service *workflows.Service
@@ -154,12 +192,12 @@ func (adapter commandLineStages) Standing(taskID string) (domain.WorkflowStandin
 	return workflows.Standing(adapter.service, taskID)
 }
 
-func (adapter commandLineStages) Finish(taskID string, finished string, next string) (domain.WorkflowStanding, error) {
-	return workflows.Finish(adapter.service, taskID, finished, next)
+func (adapter commandLineStages) Finish(taskID string, finished string, next string, report string) (domain.WorkflowStanding, error) {
+	return workflows.Finish(adapter.service, taskID, finished, next, report)
 }
 
-func (adapter commandLineStages) Move(taskID string, stage string, byAgent bool) (domain.WorkflowStanding, error) {
-	return workflows.Move(adapter.service, taskID, stage, byAgent)
+func (adapter commandLineStages) Move(taskID string, stage string, report string, byAgent bool) (domain.WorkflowStanding, error) {
+	return workflows.Move(adapter.service, taskID, stage, report, byAgent)
 }
 
 // workflowPullRequests moves the tasks whose pull request opens or is merged,

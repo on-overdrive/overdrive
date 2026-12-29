@@ -49,6 +49,8 @@ type handOver struct {
 	arrived     place
 	instruction Instruction
 	automatic   bool
+	// restarts tells that the agent changes conversation, even set up the same.
+	restarts bool
 }
 
 // ObserveAgentStatus hands a task over to the agent of its stage, once the
@@ -69,12 +71,13 @@ func ObserveAgentStatus(service *Service, change domain.AgentStatusChangedEvent)
 
 // deliver gives an instruction to the agent that works where the task is,
 // which takes over from the previous one between two turns.
-func (service *Service) deliver(arrived place, instruction Instruction, automatic bool) error {
+func (service *Service) deliver(next handOver) error {
+	arrived, instruction, automatic := next.arrived, next.instruction, next.automatic
 	changes, err := service.changesAgent(arrived)
 	if err != nil {
 		return err
 	}
-	if !changes {
+	if !changes && !next.restarts && !service.waitsToRestart(arrived) {
 		// A task that came back before its agent changed keeps it.
 		service.takeWaiting(arrived.taskID)
 		if automatic {
@@ -88,7 +91,7 @@ func (service *Service) deliver(arrived place, instruction Instruction, automati
 		}
 	}
 	// Waiting first, then looking: a turn that ends meanwhile is not missed.
-	service.wait(handOver{arrived: arrived, instruction: instruction, automatic: automatic})
+	service.wait(next)
 	if service.agents.Busy(arrived.taskID) {
 		return nil
 	}
@@ -104,7 +107,7 @@ func (service *Service) isStill(arrived place) bool {
 	service.moving.Lock()
 	defer service.moving.Unlock()
 	current, err := service.located(arrived.taskID)
-	return err == nil && current.workflow.ID == arrived.workflow.ID && current.stage.ID == arrived.stage.ID && current.owner == arrived.owner
+	return err == nil && current.isAt(arrived)
 }
 
 func (service *Service) handOver(next handOver) error {
@@ -165,9 +168,21 @@ func (service *Service) wait(next handOver) {
 	taskID := next.arrived.taskID
 	if earlier, found := service.waiting[taskID]; found && earlier.arrived.stage.ID == next.arrived.stage.ID {
 		next.instruction.Message = earlier.instruction.Message + "\n\n" + next.instruction.Message
+		next.instruction.StartFresh = next.instruction.StartFresh || earlier.instruction.StartFresh
+		next.instruction.SessionID = cmp.Or(next.instruction.SessionID, earlier.instruction.SessionID)
 		next.automatic = next.automatic && earlier.automatic
+		next.restarts = next.restarts || earlier.restarts
 	}
 	service.waiting[taskID] = next
+}
+
+// waitsToRestart reports whether the agent of a stage waits to work there in
+// another conversation.
+func (service *Service) waitsToRestart(arrived place) bool {
+	service.waitingMutex.Lock()
+	defer service.waitingMutex.Unlock()
+	next, found := service.waiting[arrived.taskID]
+	return found && next.restarts && next.arrived.isAt(arrived)
 }
 
 func (service *Service) takeWaiting(taskID string) (handOver, bool) {

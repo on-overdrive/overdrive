@@ -12,7 +12,7 @@ func TestATaskMadeElsewhereIsNotInTheFactory(t *testing.T) {
 	if standing, err := StandingOf(service.repository, service.settings, "elsewhere"); err != nil || standing != nil {
 		t.Fatalf("standing = %+v, %v, want none", standing, err)
 	}
-	if _, err := Finish(service, "elsewhere", "Build", ""); err == nil || !strings.Contains(err.Error(), "not in the factory") {
+	if _, err := Finish(service, "elsewhere", "Build", "", ""); err == nil || !strings.Contains(err.Error(), "not in the factory") {
 		t.Fatalf("error = %v", err)
 	}
 	for _, state := range []string{"", "open"} {
@@ -41,7 +41,7 @@ func TestANewTaskEntersItsStageWithTheAgentOfTheStage(t *testing.T) {
 		t.Fatalf("standing = %+v, %v", standing, err)
 	}
 	// The next stage keeps neither the model nor the mode of this one.
-	_, err := Finish(service, "new", "Check", "Build")
+	_, err := Finish(service, "new", "Check", "Build", "")
 	must(t, err)
 	if want := (AgentChoice{ProviderIdentifier: "claude-code"}); len(agents.switched) != 1 || agents.switched[0] != want {
 		t.Fatalf("switched to %+v, want %+v", agents.switched, want)

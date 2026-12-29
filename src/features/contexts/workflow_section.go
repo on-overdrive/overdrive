@@ -55,8 +55,10 @@ const workflowAdvice = "Move the task on yourself: nobody else does. " +
 	"As soon as the work of a stage that is yours is done, before you end your turn, call the `stage_finish` tool of the `overdrive` MCP server " +
 	"with the name of that stage or, without the tool, run `\"$OVERDRIVE_CLI\" stage finish \"<stage>\"`. " +
 	"Name the next stage when several may follow. The answer tells the new stage and what to do there: go on with it in the same turn when it is yours. " +
+	"Give it a `report` of what you did, what you found and what is left, for whoever works in the next stage: they may not see this conversation. " +
+	"When the answer says that the checks of the project run first, end your turn without changing any file: you are told if they fail. " +
 	"Do not finish a stage while its work is incomplete, or while you need an answer of the user: ask them and end your turn. " +
-	"When the user asks for changes while the task is in a stage of theirs or at the end, take it back to your stage with `stage_move` first, " +
+	"When the user asks for changes while the task is in a stage of theirs or at the end, take it back to your stage with `stage_move` first, with what they ask in its `report`, " +
 	"make the changes, then finish that stage again. " +
 	"The task may have moved since you started: `stage_show` tells where it is. " +
 	"`stage_move` moves another task, such as one you started, and `task_list`, `task_create` and `task_send` list, create and write to tasks."

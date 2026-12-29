@@ -11,8 +11,8 @@ import (
 // Finish moves a task on once its agent ends the work of a stage, named so
 // that a task moved meanwhile does not skip one. The next stage is required
 // when several may follow. The instruction of the next stage comes back to
-// the agent, which goes on with it.
-func Finish(service *Service, taskID string, finished string, next string) (domain.WorkflowStanding, error) {
+// the agent, which goes on with it, unless checks have to pass first.
+func Finish(service *Service, taskID string, finished string, next string, report string) (domain.WorkflowStanding, error) {
 	service.moving.Lock()
 	defer service.moving.Unlock()
 	current, err := service.located(taskID)
@@ -26,28 +26,56 @@ func Finish(service *Service, taskID string, finished string, next string) (doma
 	if err != nil {
 		return domain.WorkflowStanding{}, err
 	}
-	moved, err := service.moveTo(current, target)
+	leaving, err := service.leave(current, target, report)
+	if err != nil {
+		return domain.WorkflowStanding{}, err
+	}
+	if standing, checking, err := service.checkFirst(current, &leaving); err != nil || checking {
+		return standing, err
+	}
+	moved, err := service.moveTo(current, target, leaving.step)
 	if err != nil {
 		return domain.WorkflowStanding{}, err
 	}
 	standing := moved.standing()
-	changes, err := service.changesAgent(moved)
-	if err != nil {
-		slog.Warn("finding the agent of a stage", "task", taskID, "error", err)
-	}
-	if !changes {
+	if !service.takesOver(moved, leaving.conversation) {
 		service.announce(moved, "")
 		standing.Advice = adviceIn(moved)
 		return standing, nil
 	}
-	service.passOn(moved, moved.arrivalMessage())
+	service.passOn(moved, leaving.conversation, withReport(moved.arrivalMessage(), current.stage.Name, leaving.step.report))
 	return leavingWork(standing), nil
+}
+
+// checkFirst runs the checks the departure of a task needs, and tells its
+// agent to wait for them.
+func (service *Service) checkFirst(current place, leaving *departure) (domain.WorkflowStanding, bool, error) {
+	checking, err := service.startChecks(current, leaving.target, &leaving.step)
+	if err != nil || !checking {
+		return domain.WorkflowStanding{}, false, err
+	}
+	standing := current.standing()
+	standing.Advice = checkingAdvice(leaving.target)
+	return standing, true, nil
+}
+
+// takesOver reports whether another agent works where a task arrived, or the
+// same one in another conversation.
+func (service *Service) takesOver(arrived place, wanted conversation) bool {
+	if arrived.forUser() || arrived.stage.Final {
+		return false
+	}
+	changes, err := service.changesAgent(arrived)
+	if err != nil {
+		slog.Warn("finding the agent of a stage", "task", arrived.taskID, "error", err)
+	}
+	return changes || wanted.isOther()
 }
 
 // Move puts a task in a stage by name, and gives the instruction of the stage
 // to its agent. An agent follows the links and leaves alone the stages of the
 // user, who does what they like, except to take a task back for changes.
-func Move(service *Service, taskID string, stageName string, byAgent bool) (domain.WorkflowStanding, error) {
+func Move(service *Service, taskID string, stageName string, report string, byAgent bool) (domain.WorkflowStanding, error) {
 	service.moving.Lock()
 	defer service.moving.Unlock()
 	current, err := service.located(taskID)
@@ -61,27 +89,53 @@ func Move(service *Service, taskID string, stageName string, byAgent bool) (doma
 	if target.ID == current.stage.ID {
 		return current.standing(), nil
 	}
-	back, takenBack := current.changesFrom()
-	takenBack = takenBack && back.stage.ID == target.ID
-	moved, err := service.moveTo(current, target)
+	if !byAgent {
+		added := step{by: MoverUser, report: strings.TrimSpace(report), session: service.sessionOf(taskID)}
+		return service.moveAndInstruct(current, target, added)
+	}
+	leaving, err := service.leave(current, target, report)
+	if err != nil {
+		return domain.WorkflowStanding{}, err
+	}
+	if back, found := current.changesFrom(); found && back.stage.ID == target.ID {
+		return service.takeBack(current, back, leaving)
+	}
+	if standing, checking, err := service.checkFirst(current, &leaving); err != nil || checking {
+		return standing, err
+	}
+	return service.moveAndInstruct(current, target, leaving.step)
+}
+
+func (service *Service) moveAndInstruct(current place, target Stage, added step) (domain.WorkflowStanding, error) {
+	moved, err := service.moveTo(current, target, added)
 	if err != nil {
 		return domain.WorkflowStanding{}, err
 	}
 	standing := moved.standing()
-	if byAgent && takenBack {
-		// What to do is what the user just asked, not the instruction of the stage.
-		if changes, err := service.changesAgent(moved); err == nil && changes {
-			service.passOn(moved, "The user asked for changes to this task in their last message to the previous agent: "+
-				"make them, then finish the stage “"+moved.stage.Name+"” with “"+back.next.Name+"” as the next stage.")
-			return leavingWork(standing), nil
-		}
-		service.announce(moved, "")
-		standing.Advice = "Make the changes the user asked for, then finish this stage with “" + back.next.Name + "” as the next stage."
-		return standing, nil
-	}
-	if problem := service.instructArrival(moved); problem != "" {
+	if problem := service.instructArrival(moved, current.stage.Name, added); problem != "" {
 		standing.Advice = "Its agent did not get the instruction of the stage: " + problem
 	}
+	return standing, nil
+}
+
+// takeBack returns a task to its agent for changes: what to do is what the
+// user just asked, not the instruction of the stage. The user asked for them,
+// so the rounds start again.
+func (service *Service) takeBack(current place, back changes, leaving departure) (domain.WorkflowStanding, error) {
+	leaving.step.by = MoverUser
+	moved, err := service.moveTo(current, back.stage, leaving.step)
+	if err != nil {
+		return domain.WorkflowStanding{}, err
+	}
+	standing := moved.standing()
+	if service.takesOver(moved, leaving.conversation) {
+		message := "The user asked for changes to this task in their last message to the previous agent: " +
+			"make them, then finish the stage “" + moved.stage.Name + "” with “" + back.next.Name + "” as the next stage."
+		service.passOn(moved, leaving.conversation, withReport(message, current.stage.Name, leaving.step.report))
+		return leavingWork(standing), nil
+	}
+	service.announce(moved, "")
+	standing.Advice = "Make the changes the user asked for, then finish this stage with “" + back.next.Name + "” as the next stage."
 	return standing, nil
 }
 
@@ -109,36 +163,42 @@ func ObservePullRequest(service *Service, taskID string, state string) error {
 	if !found || target.ID == current.stage.ID {
 		return nil
 	}
-	moved, err := service.moveTo(current, target)
-	if err != nil {
-		return err
+	added := step{by: MoverPullRequest, session: service.sessionOf(taskID)}
+	if _, running := service.checking[taskID]; running && state == pullRequestOpen {
+		// The agent finished its stage too: its checks move the task on.
+		return nil
 	}
-	service.instructArrival(moved)
-	return nil
-}
-
-func (service *Service) moveTo(current place, target Stage) (place, error) {
-	current.stage, current.owner = target, target.Owner
-	return current, service.repository.Place(Placement{
-		TaskID: current.taskID, WorkflowID: current.workflow.ID, StageID: target.ID,
-	})
+	// A merge is done, whatever the checks say.
+	if state == pullRequestOpen {
+		if checking, err := service.startChecks(current, target, &added); err != nil || checking {
+			return err
+		}
+	}
+	_, err = service.moveAndInstruct(current, target, added)
+	return err
 }
 
 // instructArrival gives its instruction to the agent of a task that arrived
 // in a stage, and returns why it could not.
-func (service *Service) instructArrival(arrived place) string {
-	if strings.TrimSpace(arrived.stage.Instruction) == "" || arrived.stage.Final || arrived.forUser() {
+func (service *Service) instructArrival(arrived place, fromStage string, added step) string {
+	wanted, err := service.conversationIn(arrived, nil, added.session)
+	if err != nil {
+		slog.Warn("finding the conversation of a stage", "task", arrived.taskID, "error", err)
+	}
+	silent := strings.TrimSpace(arrived.stage.Instruction) == "" && !wanted.isOther()
+	if silent || arrived.stage.Final || arrived.forUser() {
 		service.announce(arrived, "")
 		return ""
 	}
-	return service.passOn(arrived, arrived.arrivalMessage())
+	return service.passOn(arrived, wanted, withReport(arrived.arrivalMessage(), fromStage, added.report))
 }
 
 // passOn gives a message nobody sends by hand to the agent of the stage a
 // task arrived in, and returns why it could not.
-func (service *Service) passOn(arrived place, message string) string {
+func (service *Service) passOn(arrived place, wanted conversation, message string) string {
 	problem := ""
-	if err := service.deliver(arrived, Instruction{TaskID: arrived.taskID, Message: message}, true); err != nil {
+	instruction := wanted.in(Instruction{TaskID: arrived.taskID, Message: message})
+	if err := service.deliver(handOver{arrived: arrived, instruction: instruction, automatic: true, restarts: wanted.isOther()}); err != nil {
 		slog.Warn("giving the instruction of a stage", "task", arrived.taskID, "error", err)
 		problem = err.Error()
 	}
@@ -166,7 +226,7 @@ func leavingWork(standing domain.WorkflowStanding) domain.WorkflowStanding {
 func (service *Service) announce(arrived place, problem string) {
 	if service.publisher != nil {
 		service.publisher.Publish(domain.EventWorkflowTaskMoved, domain.WorkflowTaskMovedEvent{
-			TaskID: arrived.taskID, Stage: arrived.stage.Name, Problem: problem,
+			TaskID: arrived.taskID, Stage: arrived.stage.Name, Problem: problem, Stopped: arrived.stopped,
 		})
 	}
 }
@@ -222,6 +282,8 @@ func adviceIn(arrived place) string {
 	switch {
 	case arrived.stage.Final:
 		return "The work of this task is over: end your turn."
+	case arrived.stopped:
+		return "The task came to this stage too often: the user decides what comes next. End your turn with a short summary of what blocks it."
 	case arrived.forUser():
 		return "The user takes over: end your turn with a short summary of what you did."
 	case strings.TrimSpace(arrived.stage.Instruction) == "":

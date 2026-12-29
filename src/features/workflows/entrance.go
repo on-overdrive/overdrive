@@ -1,5 +1,7 @@
 package workflows
 
+import "time"
+
 // Entrance is where a task created from the factory starts.
 type Entrance struct {
 	TaskID     string
@@ -24,7 +26,9 @@ func Enter(repository *Repository, entrance Entrance) error {
 	if !found {
 		return invalid("this stage is not in the workflow")
 	}
-	if err := repository.Place(Placement{TaskID: entrance.TaskID, WorkflowID: workflow.ID, StageID: stage.ID}); err != nil {
+	placement := Placement{TaskID: entrance.TaskID, WorkflowID: workflow.ID, StageID: stage.ID}
+	move := TaskMove{WorkflowID: workflow.ID, ToStageID: stage.ID, ToStage: stage.Name, MovedAt: time.Now(), MovedBy: MoverUser}
+	if err := repository.placeWith(placement, move); err != nil {
 		return err
 	}
 	if stage.Agent.ProviderIdentifier == "" || stage.Agent.ProviderIdentifier != entrance.Agent.ProviderIdentifier {
@@ -41,5 +45,6 @@ func (service *Service) TakeOut(taskID string) error {
 	service.moving.Lock()
 	defer service.moving.Unlock()
 	service.takeWaiting(taskID)
+	service.dropChecks(taskID)
 	return service.repository.removePlacement(taskID)
 }

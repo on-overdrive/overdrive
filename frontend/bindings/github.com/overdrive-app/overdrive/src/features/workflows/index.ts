@@ -11,8 +11,10 @@ export {
 };
 
 export {
+    CheckResult,
     Entry,
     InputSource,
+    Mover,
     Owner
 } from "./models.js";
 
@@ -28,5 +30,6 @@ export type {
     Link,
     Placement,
     Stage,
+    TaskMove,
     Workflow
 } from "./models.js";

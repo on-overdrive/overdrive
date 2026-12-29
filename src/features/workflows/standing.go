@@ -21,6 +21,8 @@ type place struct {
 	stage    Stage
 	// owner is who the task is for there.
 	owner Owner
+	// stopped tells that the user has it for having come back too often.
+	stopped bool
 }
 
 // locate returns where a task is, and whether it is in the factory: a worktree
@@ -46,7 +48,17 @@ func locate(repository *Repository, taskID string) (place, bool, error) {
 	if found.owner == "" {
 		found.owner = stage.Owner
 	}
+	if stage.MaximumRounds > 0 && found.forUser() {
+		if found.stopped, err = repository.isStopped(taskID); err != nil {
+			return place{}, false, err
+		}
+	}
 	return found, true, nil
+}
+
+// isAt reports whether a task is still where it was.
+func (current place) isAt(other place) bool {
+	return current.workflow.ID == other.workflow.ID && current.stage.ID == other.stage.ID && current.owner == other.owner
 }
 
 func (workflow Workflow) stage(id string) (Stage, bool) {
@@ -162,7 +174,13 @@ func Standing(service *Service, taskID string) (domain.WorkflowStanding, error) 
 	if err != nil {
 		return domain.WorkflowStanding{}, err
 	}
-	return current.standing(), nil
+	history, err := service.repository.moves(taskID)
+	if err != nil {
+		return domain.WorkflowStanding{}, err
+	}
+	standing := current.standing()
+	standing.Report = current.lastReport(history)
+	return standing, nil
 }
 
 // locate is the function of this name, for a factory that may be off.

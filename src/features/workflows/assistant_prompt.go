@@ -18,6 +18,9 @@ The workflow is JSON:
 - "final" is true for the stage where the work is over.
 - "instruction" is what the agent of the stage is told, empty for the user. It can mention another stage with @ and its exact name. Say what to do, how to check it and where the task goes next.
 - "agent" is who works there: "providerIdentifier", "model", "effort" and "mode", all empty for the agent of the task. Use only the values listed below.
+- "checks", for a stage of an agent, is true to hold the task there until the checks of its project pass, such as its tests: use it where code is written. The user sets their command elsewhere.
+- "freshSession" is true to start a new conversation each time a task arrives, so a reviewer does not read its own work: it then gets the report of the stage before.
+- "maximumRounds" is how many times a task may come to the stage, or fail its checks, before the user takes over; 0 or left out for no limit.
 - "icon" is one of code, show, plan, approval, flag, stage.
 - "input" tells where the tasks come from: its "source" is manual, jira or linear.
 - "links": each goes from "fromStageId" to "toStageId", with a "condition" in a few words such as "tests fail", empty for always. When several links leave a stage, give each a condition but the usual one.`

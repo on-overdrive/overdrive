@@ -30,6 +30,43 @@ export interface BlueprintRepository {
 }
 
 /**
+ * CheckResult tells what the checks of the project gave for a move.
+ */
+export enum CheckResult {
+    /**
+     * The Go zero value for the underlying type of the enum.
+     */
+    $zero = "",
+
+    /**
+     * Check results; empty for a stage that asks for none.
+     */
+    CheckRunning = "running",
+    CheckPassed = "passed",
+    CheckFailed = "failed",
+
+    /**
+     * CheckChanged tells that the files changed while the checks ran.
+     */
+    CheckChanged = "changed",
+
+    /**
+     * CheckMissing tells that the project has no command to check with.
+     */
+    CheckMissing = "missing",
+
+    /**
+     * CheckCancelled tells that the user stopped the checks, or moved the task.
+     */
+    CheckCancelled = "cancelled",
+
+    /**
+     * CheckInterrupted tells that Overdrive closed while the checks ran.
+     */
+    CheckInterrupted = "interrupted",
+};
+
+/**
  * Entry tells what brings a task the user did not place to a stage.
  */
 export enum Entry {
@@ -190,6 +227,24 @@ export interface Link {
 }
 
 /**
+ * Mover tells who moved a task.
+ */
+export enum Mover {
+    /**
+     * The Go zero value for the underlying type of the enum.
+     */
+    $zero = "",
+
+    /**
+     * Movers.
+     */
+    MoverAgent = "agent",
+    MoverUser = "user",
+    MoverPullRequest = "pullRequest",
+    MoverChecks = "checks",
+};
+
+/**
  * Owner tells who does the work of a stage or of a task.
  */
 export enum Owner {
@@ -247,8 +302,55 @@ export interface Stage {
      * Agent is who works there, for a stage of the agents.
      */
     "agent": AgentChoice;
+
+    /**
+     * Checks holds a task there until the checks of its project pass.
+     */
+    "checks"?: boolean;
+
+    /**
+     * FreshSession starts a new conversation each time a task arrives.
+     */
+    "freshSession"?: boolean;
+
+    /**
+     * MaximumRounds is how many times a task may come there, or fail its checks,
+     * before it goes to the user; zero for no limit.
+     */
+    "maximumRounds"?: number;
     "x": number;
     "y": number;
+}
+
+/**
+ * TaskMove is a line of the history of a task: a move from a stage to another
+ * or, when both are the same, what happened in that stage.
+ */
+export interface TaskMove {
+    "id": number;
+    "workflowId": string;
+    "fromStageId": string;
+    "fromStage": string;
+    "toStageId": string;
+    "toStage": string;
+    "movedAt": string;
+    "movedBy": Mover;
+
+    /**
+     * Report is what the agent said of its work.
+     */
+    "report": string;
+    "checks": CheckResult;
+
+    /**
+     * Output is the end of what failing checks printed.
+     */
+    "output": string;
+
+    /**
+     * Stopped tells that the task went to the user, having come back too often.
+     */
+    "stopped": boolean;
 }
 
 /**

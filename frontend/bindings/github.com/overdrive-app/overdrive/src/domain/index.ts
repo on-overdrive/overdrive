@@ -78,6 +78,7 @@ export type {
     UsageAlertEvent,
     UsageConsumer,
     UsageWindow,
+    WorkflowChecksChangedEvent,
     WorkflowTaskMovedEvent,
     WorktreeConfiguration,
     WorktreeCreationProgressEvent

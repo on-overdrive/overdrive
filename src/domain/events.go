@@ -50,6 +50,7 @@ const (
 	EventAutomergeChanged          = "automerge:changed"
 	EventUsageAlert                = "usage:alert"
 	EventWorkflowTaskMoved         = "workflows:task-moved"
+	EventWorkflowChecksChanged     = "workflows:checks-changed"
 	EventBudgetReached             = "usage:budget-reached"
 )
 

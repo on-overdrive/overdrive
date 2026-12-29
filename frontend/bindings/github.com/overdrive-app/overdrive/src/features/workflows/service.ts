@@ -23,6 +23,20 @@ export function AgentRuns(taskID: string): $CancellablePromise<boolean> {
 }
 
 /**
+ * CancelChecks stops the checks of a task, which stays in its stage.
+ */
+export function CancelChecks(taskID: string): $CancellablePromise<void> {
+    return $Call.ByID(1672545953, taskID);
+}
+
+/**
+ * Checking returns the tasks whose checks run.
+ */
+export function Checking(): $CancellablePromise<string[] | null> {
+    return $Call.ByID(3464664094);
+}
+
+/**
  * Close takes a workflow out of the factory, with its tasks, which come back
  * with it: their worktrees stay. One that is neither changed nor a
  * favorite is forgotten: it is still where it came from.
@@ -66,6 +80,13 @@ export function Instruct(instruction: $models.Instruction): $CancellablePromise<
  */
 export function List(): $CancellablePromise<$models.Workflow[] | null> {
     return $Call.ByID(3412126334);
+}
+
+/**
+ * Moves returns the history of a task, oldest first.
+ */
+export function Moves(taskID: string): $CancellablePromise<$models.TaskMove[] | null> {
+    return $Call.ByID(628977284, taskID);
 }
 
 /**

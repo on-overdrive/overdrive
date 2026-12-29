@@ -12,8 +12,12 @@ import (
 )
 
 const (
-	// blueprintFormat is the version of the files this application writes.
+	// blueprintFormat is the version of the files older versions read too.
 	blueprintFormat = 1
+	// guardedBlueprintFormat is the one of the workflows whose stages have
+	// checks, a conversation of their own or a limit: an older version refuses
+	// it, where it would drop them silently.
+	guardedBlueprintFormat = 2
 	// maximumBlueprintSize is far above what a workflow takes.
 	maximumBlueprintSize     = 1024 * 1024
 	blueprintFilePermissions = 0o644
@@ -38,12 +42,21 @@ func encodeBlueprint(workflow Workflow) ([]byte, error) {
 	encoder.SetEscapeHTML(false)
 	encoder.SetIndent("", "  ")
 	err := encoder.Encode(blueprint{
-		Format: blueprintFormat, Name: workflow.Name, Icon: workflow.Icon, Stages: workflow.Stages, Links: workflow.Links, Input: workflow.Input,
+		Format: workflow.blueprintFormat(), Name: workflow.Name, Icon: workflow.Icon, Stages: workflow.Stages, Links: workflow.Links, Input: workflow.Input,
 	})
 	if err != nil {
 		return nil, fmt.Errorf("writing the blueprint: %w", err)
 	}
 	return content.Bytes(), nil
+}
+
+func (workflow Workflow) blueprintFormat() int {
+	for _, stage := range workflow.Stages {
+		if stage.Checks || stage.FreshSession || stage.MaximumRounds > 0 {
+			return guardedBlueprintFormat
+		}
+	}
+	return blueprintFormat
 }
 
 // isBlueprint reports whether a JSON file says it is a blueprint, valid or not.
@@ -63,7 +76,7 @@ func decodeBlueprint(content []byte) (Workflow, error) {
 	if err := json.Unmarshal(content, &read); err != nil {
 		return Workflow{}, failures.Wrap(failures.KindInvalidInput, "this workflow cannot be read: "+err.Error(), err)
 	}
-	if read.Format > blueprintFormat {
+	if read.Format > guardedBlueprintFormat {
 		return Workflow{}, invalid("this workflow comes from a newer version of Overdrive: update to import it")
 	}
 	workflow := Workflow{Name: strings.TrimSpace(read.Name), Icon: read.Icon, Stages: read.Stages, Links: read.Links, Input: read.Input}

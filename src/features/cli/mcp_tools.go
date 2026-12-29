@@ -149,10 +149,13 @@ var mcpTools = []MCPTool{
 	{
 		Name: toolStageFinish,
 		Description: "Tells that the work of the current stage of your task is done, and moves the task on. Call it before you end " +
-			"your turn, only when the work is really done. The result holds the new stage and what to do now.",
+			"your turn, only when the work is really done. The result holds the new stage and what to do now, " +
+			"or tells that checks run first.",
 		InputSchema: objectSchema(map[string]any{
 			"stage": stringProperty("Name of the stage whose work is done."),
 			"next":  stringProperty("Name of the stage that follows; needed when several may."),
+			"report": stringProperty("What you did, what you found and what is left, for the agent or the user of the next stage; " +
+				"needed when that stage starts another conversation."),
 		}, "stage"),
 	},
 	{
@@ -163,6 +166,8 @@ var mcpTools = []MCPTool{
 		InputSchema: objectSchema(map[string]any{
 			"task":  stringProperty("Identifier, start of one, or title of the task; your own when omitted."),
 			"stage": stringProperty("Name of the stage."),
+			"report": stringProperty("What the agent of that stage needs to know, such as the changes the user asked for; " +
+				"needed when it goes on in another conversation."),
 		}, "stage"),
 	},
 	{

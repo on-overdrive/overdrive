@@ -25,7 +25,7 @@ func returned(t *testing.T) (*Service, *toldAgents) {
 func TestTheAgentTakesATaskBackForChanges(t *testing.T) {
 	for _, stage := range []string{"Review", "Done"} {
 		service, agents := returned(t)
-		if _, err := Move(service, "task", stage, false); err != nil {
+		if _, err := Move(service, "task", stage, "", false); err != nil {
 			t.Fatal(err)
 		}
 		if err := service.Instruct(Instruction{TaskID: "task", Message: "Remove the file"}); err != nil {
@@ -36,14 +36,14 @@ func TestTheAgentTakesATaskBackForChanges(t *testing.T) {
 			!strings.Contains(message, "“Review” as the next stage") {
 			t.Fatalf("%s: message = %q", stage, message)
 		}
-		standing, err := Move(service, "task", "Build", true)
+		standing, err := Move(service, "task", "Build", "", true)
 		if err != nil || standing.Stage.Name != "Build" || standing.Advice == "" {
 			t.Fatalf("%s: standing = %+v, %v", stage, standing, err)
 		}
 		if len(agents.told) != 1 {
 			t.Fatalf("%s: told = %+v, want no instruction over the changes asked for", stage, agents.told)
 		}
-		if _, err := Finish(service, "task", "Build", "Review"); err != nil || stageOf(t, service) != "Review" {
+		if _, err := Finish(service, "task", "Build", "Review", ""); err != nil || stageOf(t, service) != "Review" {
 			t.Fatalf("%s: the task did not come back to the review: %v", stage, err)
 		}
 	}
@@ -51,10 +51,10 @@ func TestTheAgentTakesATaskBackForChanges(t *testing.T) {
 
 func TestTheAgentDoesNotApproveItsOwnWork(t *testing.T) {
 	service, _ := returned(t)
-	if _, err := Move(service, "task", "Review", false); err != nil {
+	if _, err := Move(service, "task", "Review", "", false); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := Move(service, "task", "Done", true); err == nil {
+	if _, err := Move(service, "task", "Done", "", true); err == nil {
 		t.Fatal("the agent ended the review")
 	}
 }
@@ -70,7 +70,7 @@ func TestOnlyAMessageThatMayAskForChangesTellsTheWayBack(t *testing.T) {
 	if message := send("Go on"); message != "Go on" {
 		t.Errorf("message = %q in the stage of the agent", message)
 	}
-	if _, err := Move(service, "task", "Review", false); err != nil {
+	if _, err := Move(service, "task", "Review", "", false); err != nil {
 		t.Fatal(err)
 	}
 	for _, command := range []string{"/model opus", "!ls"} {

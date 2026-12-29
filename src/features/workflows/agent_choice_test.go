@@ -36,7 +36,7 @@ func endTurn(service *Service, agents *toldAgents) {
 
 func finish(t *testing.T, service *Service, stage string, next string) domain.WorkflowStanding {
 	t.Helper()
-	standing, err := Finish(service, "task", stage, next)
+	standing, err := Finish(service, "task", stage, next, "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -139,7 +139,7 @@ func TestChangesGoBackToTheAgentOfTheirStage(t *testing.T) {
 		t.Fatalf("switched = %+v, want the last agent kept for the user", agents.switched)
 	}
 	agents.busy = true
-	standing, err := Move(service, "task", "Build", true)
+	standing, err := Move(service, "task", "Build", "", true)
 	if err != nil || !strings.Contains(standing.Advice, "End your turn now") {
 		t.Fatalf("standing = %+v, %v", standing, err)
 	}
