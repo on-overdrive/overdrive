@@ -18,7 +18,6 @@ import { IconButton } from '@shared/icon-button/icon-button';
 import { Icon } from '@shared/icon/icon';
 import { LoadingIndicator } from '@shared/loading-indicator/loading-indicator';
 import { ResizeHandle } from '@shared/resize-handle/resize-handle';
-import { BlueprintsStore } from './blueprints-store';
 import { FactoryStore } from './factory-store';
 import { NewTasks } from './new-tasks';
 import { QuestionsStore } from './questions-store';
@@ -59,7 +58,6 @@ const UNWATCH_DELAY_MILLISECONDS = 1000;
 })
 export class Factory {
   protected readonly store = inject(FactoryStore);
-  protected readonly blueprints = inject(BlueprintsStore);
   protected readonly side = inject(SideWidthStore);
   protected readonly panels = inject(PanelsStore);
   private readonly selection = inject(SelectionStore);

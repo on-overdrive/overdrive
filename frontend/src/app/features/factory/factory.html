@@ -10,28 +10,14 @@
         <app-icon name="bell" [size]="14" />{{ 'Waiting for you: {count}' | t: { count } }}
       </button>
     }
-    @if (store.workflow(); as workflow) {
-      <app-icon-button
-        icon="share"
-        label="Export the workflow"
-        (pressed)="blueprints.exportWorkflow(workflow)"
-      />
-    }
     @if (store.editing()) {
       <button type="button" class="button" (click)="store.cancelEditing()">
         {{ 'Cancel' | t }}
       </button>
+      <button type="button" class="button primary" (click)="store.finishEditing()">
+        <app-icon name="check" [size]="14" />{{ 'Finish editing' | t }}
+      </button>
     }
-    <button
-      type="button"
-      class="button"
-      [class.primary]="store.editing()"
-      (click)="store.editing() ? store.finishEditing() : store.startEditing()"
-    >
-      <app-icon [name]="store.editing() ? 'check' : 'edit'" [size]="14" />{{
-        (store.editing() ? 'Finish editing' : 'Edit the workflow') | t
-      }}
-    </button>
   } @else {
     <span class="spacer"></span>
   }

@@ -4,6 +4,7 @@ import { ContextMenuStore } from '@core/dialogs/context-menu-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { Icon } from '@shared/icon/icon';
 import { entryStage, type FactoryTask } from '../factory-task';
+import { BlueprintsStore } from '../blueprints-store';
 import { FactoryMenus } from '../factory-menus';
 import { FactoryStore } from '../factory-store';
 import {
@@ -80,6 +81,7 @@ export class WorkflowGraph {
   protected readonly store = inject(FactoryStore);
   private readonly contextMenu = inject(ContextMenuStore);
   private readonly menus = inject(FactoryMenus);
+  private readonly blueprints = inject(BlueprintsStore);
   /** Asks for the ways to add a project, which another feature knows. */
   readonly projectWanted = output<MouseEvent>();
 
@@ -299,6 +301,13 @@ export class WorkflowGraph {
     if (workflow) {
       this.view.hold();
       void this.store.moveStage(workflow, stage.id, movedBy(stage, step));
+    }
+  }
+
+  protected exportWorkflow(): void {
+    const workflow = this.store.workflow();
+    if (workflow) {
+      void this.blueprints.exportWorkflow(workflow);
     }
   }
 

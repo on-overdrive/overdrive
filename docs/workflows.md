@@ -5,7 +5,7 @@ the links between them and where its tasks come from, can leave the computer it 
 
 ## As a file
 
-The share button of the factory, or a right click on the tab of a workflow,
+The share button over the graph, or a right click on the tab of a workflow,
 exports it to a JSON file. A colleague imports it from the *New workflow*
 screen, behind the **+** beside the tabs. The file holds no task, project or
 account.

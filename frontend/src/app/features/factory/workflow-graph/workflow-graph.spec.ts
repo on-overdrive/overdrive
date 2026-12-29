@@ -9,6 +9,7 @@ import { PanelsStore } from '@core/workspace/panels-store';
 import { ProjectsStore } from '@core/workspace/projects-store';
 import { SelectionStore } from '@core/workspace/selection-store';
 import { factoryTask, type FactoryTask } from '../factory-task';
+import { BlueprintsStore } from '../blueprints-store';
 import { FactoryStore } from '../factory-store';
 import { workflowFrom, WORKFLOW_TEMPLATES } from '../workflow-templates';
 import { WorkflowGraph } from './workflow-graph';
@@ -45,6 +46,7 @@ describe('WorkflowGraph', () => {
   };
   const openNewTask = vi.fn();
   const selectBehind = vi.fn();
+  const exportWorkflow = vi.fn();
   let host: HTMLElement;
 
   beforeEach(() => {
@@ -57,6 +59,7 @@ describe('WorkflowGraph', () => {
           useValue: { select: vi.fn(), selectBehind, openDeletion: vi.fn(), openNewTask },
         },
         { provide: FactoryStore, useValue: store },
+        { provide: BlueprintsStore, useValue: { exportWorkflow } },
         {
           provide: ProjectsStore,
           useValue: { find: () => undefined, visible: signal([{ id: 'web', name: 'web' }]) },
@@ -199,6 +202,11 @@ describe('WorkflowGraph', () => {
     host.querySelector<HTMLElement>(`button[aria-label="${label}"]`)!.click();
     TestBed.tick();
   }
+
+  it('exports the workflow on screen', () => {
+    press('Export the workflow');
+    expect(exportWorkflow).toHaveBeenCalledExactlyOnceWith(workflow);
+  });
 
   it('edits a stage on a double click, but not from one of its tasks', () => {
     const doubleClick = (selector: string) =>

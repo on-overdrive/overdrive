@@ -39,7 +39,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The graph of a workflow starts with an input block: tasks written by hand, or
   made from the issues of Jira or Linear when they are connected. It opens the
   new task on the issues of that tracker, to pick one.
-- Share the workflows of the factory. The share button exports the one on
+- Share the workflows of the factory. The share button over the graph exports the one on
   screen to a file, which a colleague imports from the New workflow screen.
   Connect a git repository there to find the workflows of your team beside the
   templates, read again each time the screen opens. What you add is a copy,
