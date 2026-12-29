@@ -23,6 +23,8 @@ type WorkflowStanding struct {
 	Next []WorkflowStage `json:"next"`
 	// Stages names every stage of the workflow.
 	Stages []string `json:"stages"`
+	// Report is what the agent of the stage before said of its work.
+	Report string `json:"report,omitempty"`
 	// Advice tells the agent that moved the task what to do now.
 	Advice string `json:"advice,omitempty"`
 }
@@ -35,4 +37,13 @@ type WorkflowTaskMovedEvent struct {
 	// Problem tells why its agent did not get the instruction of the stage;
 	// empty when it did, or when there is none.
 	Problem string `json:"problem"`
+	// Stopped tells that the task came back too often, and went to the user.
+	Stopped bool `json:"stopped"`
+}
+
+// WorkflowChecksChangedEvent tells that the checks a task waits for started or
+// ended.
+type WorkflowChecksChangedEvent struct {
+	TaskID  string `json:"taskId"`
+	Running bool   `json:"running"`
 }

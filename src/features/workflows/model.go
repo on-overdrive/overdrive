@@ -48,8 +48,15 @@ type Stage struct {
 	Instruction string `json:"instruction"`
 	// Agent is who works there, for a stage of the agents.
 	Agent AgentChoice `json:"agent"`
-	X     int         `json:"x"`
-	Y     int         `json:"y"`
+	// Checks holds a task there until the checks of its project pass.
+	Checks bool `json:"checks,omitempty"`
+	// FreshSession starts a new conversation each time a task arrives.
+	FreshSession bool `json:"freshSession,omitempty"`
+	// MaximumRounds is how many times a task may come there, or fail its checks,
+	// before it goes to the user; zero for no limit.
+	MaximumRounds int `json:"maximumRounds,omitempty"`
+	X             int `json:"x"`
+	Y             int `json:"y"`
 }
 
 // Link goes from a stage to one that may follow it.
@@ -58,6 +65,9 @@ type Link struct {
 	ToStageID   string `json:"toStageId"`
 	// Condition tells when to follow the link; empty for always.
 	Condition string `json:"condition"`
+	// Returns marks a link that sends the work back: a stage whose checks must
+	// pass lets it go there without them.
+	Returns bool `json:"returns,omitempty"`
 }
 
 // Workflow is a graph of stages.
@@ -100,6 +110,8 @@ func (workflow Workflow) validate() error {
 			return invalid("give each stage a name")
 		case stage.Owner != OwnerAgent && stage.Owner != OwnerHuman:
 			return invalid("a stage is for an agent or for a human")
+		case stage.MaximumRounds < 0:
+			return invalid("the rounds of a stage are a number from zero")
 		case !stage.Entry.valid():
 			return invalid("unknown way to enter a stage")
 		}

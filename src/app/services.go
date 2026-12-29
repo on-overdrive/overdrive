@@ -25,6 +25,7 @@ import (
 	"github.com/overdrive-app/overdrive/src/features/automerge"
 	"github.com/overdrive-app/overdrive/src/features/babysitter"
 	"github.com/overdrive-app/overdrive/src/features/bots"
+	"github.com/overdrive-app/overdrive/src/features/checks"
 	"github.com/overdrive-app/overdrive/src/features/claudeaccounts"
 	"github.com/overdrive-app/overdrive/src/features/cli"
 	"github.com/overdrive-app/overdrive/src/features/codereview"
@@ -128,6 +129,7 @@ type services struct {
 	Linear         *linear.Service
 	Scripts        *scripts.Service
 	ProjectRuns    *projectruns.Service
+	Checks         *checks.Service
 	Reviews        *reviews.Service
 	Editors        *editors.Service
 	Files          *files.Service
@@ -249,6 +251,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		Issues:         trackerIssues{jira: jiraService, linear: linearService},
 		SSHConnections: sshConnectionNames{repository: sshRepository},
 		Workflows:      workflowStandings{repository: workflowRepository, settings: settingsRepository},
+		Factory:        workflowEntrances{repository: workflowRepository, publisher: bus},
 		OverdriveTools: overdriveTools{settings: settingsRepository},
 		Conversations: agentConversations{
 			launcher:         agentLauncher{registry: agentRegistry},
@@ -399,6 +402,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		Jira:          jiraService,
 		Linear:        linearService,
 		Scripts:       scriptService,
+		Checks:        checks.NewService(settingsRepository),
 		ProjectRuns: projectruns.NewService(
 			settingsRepository,
 			assistantProjects{repository: projectRepository},
@@ -441,6 +445,10 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		agents: teamAgents{tasks: taskRepository, agents: taskAgentsOf(featureServices), gate: workGate},
 		tasks:  featureServices.Tasks,
 	}, settingsRepository, bus)
+	if err := workflows.UseChecks(featureServices.Workflows, workflowChecks{service: featureServices.Checks, tasks: taskRepository}); err != nil {
+		slog.Error("reading the checks of the tasks", "error", err)
+	}
+	tasks.UseWorktreeChecks(featureServices.Tasks, worktreeChecks{service: featureServices.Workflows})
 	featureServices.Blueprints = workflows.NewBlueprintService(workflowRepository, settingsRepository, paths.BlueprintsDirectory())
 	featureServices.WorkflowHelp = workflows.NewAssistantService(workflowRepository, workflowAssistants{
 		assistantAgents: assistantAgents{registry: agentRegistry, options: agentsService},
@@ -592,6 +600,7 @@ func (featureServices *services) stop() {
 	// Stops the terminals not left running.
 	featureServices.terminalManager.Shutdown()
 	featureServices.sshTunnels.CloseAll()
+	workflows.StopChecks(featureServices.Workflows)
 	featureServices.webSessions.Shutdown()
 	featureServices.changeWatcher.Stop()
 	featureServices.activityDetector.Stop()

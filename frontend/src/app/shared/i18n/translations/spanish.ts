@@ -2113,8 +2113,8 @@ export const SPANISH: Record<string, string> = {
   'This cannot be undone.': 'Esta acción no se puede deshacer.',
   'Close the workflow': 'Cerrar el flujo de trabajo',
   'Close the workflow {name}?': '¿Cerrar el flujo de trabajo {name}?',
-  'Its tasks, their worktrees and their agents stay, in the first workflow left. If you changed it or made it a favorite, open it again from “New workflow”.':
-    'Sus tareas, sus worktrees y sus agentes se conservan, en el primer flujo de trabajo restante. Si lo modificó o lo marcó como favorito, ábralo de nuevo desde «Nuevo flujo de trabajo».',
+  'Its tasks leave the factory with it, but keep their worktrees and their agents. Open it again from “New workflow” to find them there. A workflow without tasks that you neither changed nor made a favorite is forgotten.':
+    'Sus tareas salen de la fábrica con él, pero conservan sus worktrees y sus agentes. Ábralo de nuevo desde «Nuevo flujo de trabajo» para encontrarlas. Un flujo de trabajo sin tareas que no modificó ni marcó como favorito se olvida.',
   Input: 'Entrada',
   Manual: 'Manual',
   'Change where the tasks come from. Drag the block, or use the arrow keys, to move it':
@@ -2321,4 +2321,44 @@ export const SPANISH: Record<string, string> = {
   'Shows the tasks of every project in the stages of a workflow. Agents move their tasks on by themselves, and start on the instruction of each stage':
     'Muestra las tareas de todos los proyectos en las etapas de un flujo de trabajo. Los agentes hacen avanzar sus tareas por sí mismos y empiezan por la instrucción de cada etapa',
   'Conversation of {date}': 'Conversación del {date}',
+  'Add to the factory': 'Añadir a la fábrica',
+  'Remove from the factory': 'Quitar de la fábrica',
+  '{task} is in the factory': '{task} está en la fábrica',
+  '{task} left the factory': '{task} ha salido de la fábrica',
+  'Create one from the input of the graph, or add one from its menu in the sidebar':
+    'Cree una desde la entrada del grafo, o añada una desde su menú en la barra lateral',
+  'Before a task moves on': 'Antes de que una tarea avance',
+  'Sends the work back, without the checks': 'Devuelve el trabajo, sin las comprobaciones',
+  'Mark the stages this one returns work to, such as a review that found problems: the checks would hold it here':
+    'Marque las etapas a las que esta devuelve el trabajo, como una revisión que encontró problemas: las comprobaciones lo retendrían aquí',
+  'The checks must pass': 'Las comprobaciones deben pasar',
+  'A task moves on once the checks of its project pass, else its agent gets what failed. Set their command in the run settings of the project; without one, nothing is checked':
+    'Una tarea avanza cuando pasan las comprobaciones de su proyecto; si no, su agente recibe lo que falló. Defina el comando en los ajustes de ejecución del proyecto; sin él, no se comprueba nada',
+  'Start with a new conversation': 'Empezar con una conversación nueva',
+  'Its agent knows only the report of the stage before and what it reads: use it for a review that judges the work afresh':
+    'Su agente solo conoce el informe de la etapa anterior y lo que lee: úselo para una revisión que juzgue el trabajo con ojos nuevos',
+  'Your turn after': 'Su turno después de',
+  'No limit': 'Sin límite',
+  '{count} rounds': '{count} rondas',
+  'Counts each time a task comes to this stage or fails its checks, until you move it or give it back':
+    'Cuenta cada vez que una tarea llega a esta etapa o falla sus comprobaciones, hasta que usted la mueva o la devuelva',
+  Checking: 'Comprobando',
+  '{task} came back to {stage} too often: it is your turn':
+    '{task} volvió demasiadas veces a {stage}: es su turno',
+  'It came back to this stage too often, so it is your turn: see what blocks it, then move it or give it back to its agent':
+    'Volvió demasiadas veces a esta etapa, así que es su turno: vea qué la bloquea y luego muévala o devuélvala a su agente',
+  'Report of {stage}': 'Informe de {stage}',
+  Report: 'Informe',
+  History: 'Historial',
+  'Show the whole history': 'Mostrar todo el historial',
+  'Output of the checks': 'Salida de las comprobaciones',
+  Checks: 'Comprobaciones',
+  'Checks passed': 'Comprobaciones superadas',
+  'Checks failed': 'Comprobaciones fallidas',
+  'Files changed during the checks': 'Archivos modificados durante las comprobaciones',
+  'Not checked': 'Sin comprobar',
+  'Checks cancelled': 'Comprobaciones canceladas',
+  'Checks interrupted': 'Comprobaciones interrumpidas',
+  'The stages of the factory that ask for checks run this command in the worktree before a task moves on. Agents cannot change it':
+    'Las etapas de la fábrica que piden comprobaciones ejecutan este comando en el worktree antes de que una tarea avance. Los agentes no pueden cambiarlo',
 };

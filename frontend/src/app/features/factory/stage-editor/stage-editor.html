@@ -46,6 +46,10 @@
   <section>
     <app-stage-instruction [stage]="stage()" (changed)="change({ instruction: $event })" />
   </section>
+  <section>
+    <h3 class="section-title">{{ 'Before a task moves on' | t }}</h3>
+    <app-stage-guards [stage]="stage()" (changed)="change($event)" />
+  </section>
 }
 <section>
   <h3 class="section-title">{{ 'Path of the tasks' | t }}</h3>

@@ -5,7 +5,12 @@
     (click)="store.showTask(entry)"
     (contextmenu)="contextMenu.openAt($event, menus.forTask(entry))"
   >
-    <app-task-mark [icon]="entry.look.icon" [color]="entry.look.color" [owner]="entry.owner" />
+    <app-task-mark
+      [icon]="entry.look.icon"
+      [color]="entry.look.color"
+      [owner]="entry.owner"
+      [working]="!!entry.look.working"
+    />
     <span class="words">
       <span class="title">{{ entry.task.title }}</span>
       <span class="project">{{ projects.find(entry.task.projectId)?.name }}</span>

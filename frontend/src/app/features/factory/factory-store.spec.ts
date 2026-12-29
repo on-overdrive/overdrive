@@ -36,7 +36,7 @@ describe('FactoryStore', () => {
   const offer = vi.fn();
   let store: FactoryStore;
 
-  beforeEach(() => {
+  beforeEach(async () => {
     backend.mockReset().mockReturnValue(null);
     showFailure.mockReset();
     show.mockReset();
@@ -54,6 +54,7 @@ describe('FactoryStore', () => {
           useValue: {
             tasks: signal([
               task('new'),
+              task('elsewhere'),
               task('opened'),
               task('asking', { projectId: 'verk', status: TaskStatus.TaskStatusWaitingForInput }),
               task('main', { kind: TaskKind.TaskKindMain }),
@@ -81,6 +82,14 @@ describe('FactoryStore', () => {
     TestBed.inject(PanelsStore).factoryEnabled.set(true);
     store = TestBed.inject(FactoryStore);
     store.workflows.set([workflow(0, 'simple'), workflow(2, 'bugs')]);
+    for (const id of ['new', 'opened', 'hidden', 'bot', 'main']) {
+      await store.addTask(task(id), store.workflows()[0]);
+    }
+    await store.addTask(task('asking', { projectId: 'verk' }), store.workflows()[0]);
+    store.showWorkflow('simple');
+    for (const mock of [backend, show, offer]) {
+      mock.mockClear();
+    }
   });
 
   afterEach(() => {
@@ -99,7 +108,7 @@ describe('FactoryStore', () => {
     expect(store.choosing()).toBe(false);
   });
 
-  it('shows the worktrees of the projects of the sidebar, but those of bots', () => {
+  it('shows the tasks put in the factory, in the projects of the sidebar', () => {
     expect(places()).toEqual({ new: 'build', opened: 'review', asking: 'build' });
   });
 
@@ -151,10 +160,28 @@ describe('FactoryStore', () => {
     expect(seen).toEqual(['opened', 'asking', 'opened']);
   });
 
-  it('gives the tasks of a closed workflow back to the first one left', async () => {
+  it('takes the tasks of a closed workflow away with it', async () => {
     await store.changeWorkflow(entry('new'), store.workflows()[1]);
     await store.close('bugs');
-    expect(places()).toEqual({ new: 'build', opened: 'review', asking: 'build' });
+    expect(entry('new')).toBeUndefined();
+    expect(places()).toEqual({ opened: 'review', asking: 'build' });
+  });
+
+  it('adds a task made elsewhere, where its pull request leads, and offers it the instruction', async () => {
+    const elsewhere = task('elsewhere', { title: 'Fix' });
+    await store.addTask(elsewhere, store.workflows()[1]);
+    expect(entry('elsewhere')).toMatchObject({ workflowId: 'bugs', stage: { id: 'fix' } });
+    expect(offer).toHaveBeenCalledWith(
+      elsewhere,
+      expect.objectContaining({ id: 'fix' }),
+      store.workflows()[1],
+    );
+  });
+
+  it('takes a task out of the factory', async () => {
+    await store.removeTask(entry('new'));
+    expect(backend).toHaveBeenLastCalledWith('new');
+    expect(showFailure).not.toHaveBeenCalled();
   });
 
   it('puts a closed workflow back after the others, and shows it', async () => {

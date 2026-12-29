@@ -15,13 +15,13 @@ func (stages recordedStages) Standing(taskID string) (domain.WorkflowStanding, e
 	return domain.WorkflowStanding{}, nil
 }
 
-func (stages recordedStages) Finish(taskID string, finished string, next string) (domain.WorkflowStanding, error) {
-	*stages.calls = append(*stages.calls, fmt.Sprintf("finish %s %s>%s", taskID, finished, next))
+func (stages recordedStages) Finish(taskID string, finished string, next string, report string) (domain.WorkflowStanding, error) {
+	*stages.calls = append(*stages.calls, fmt.Sprintf("finish %s %s>%s %s", taskID, finished, next, report))
 	return domain.WorkflowStanding{}, nil
 }
 
-func (stages recordedStages) Move(taskID string, stage string, byAgent bool) (domain.WorkflowStanding, error) {
-	*stages.calls = append(*stages.calls, fmt.Sprintf("move %s %s %v", taskID, stage, byAgent))
+func (stages recordedStages) Move(taskID string, stage string, report string, byAgent bool) (domain.WorkflowStanding, error) {
+	*stages.calls = append(*stages.calls, fmt.Sprintf("move %s %s %v %s", taskID, stage, byAgent, report))
 	return domain.WorkflowStanding{}, nil
 }
 
@@ -36,11 +36,13 @@ func TestStageCommands(t *testing.T) {
 		caller, tool, arguments, want string
 	}{
 		{"mine", "stage_show", `{}`, "show mine"},
-		{"mine", "stage_finish", `{"stage":"Build"}`, "finish mine Build>"},
-		{"mine", "stage_finish", `{"stage":"Build","next":"Review"}`, "finish mine Build>Review"},
-		{"mine", "stage_move", `{"task":"Other","stage":"Review"}`, "move other Review true"},
-		{"", "stage_move", `{"task":"Other","stage":"Review"}`, "move other Review false"},
-		{"mine", "stage_move", `{"stage":"Build"}`, "move mine Build true"},
+		{"mine", "stage_finish", `{"stage":"Build"}`, "finish mine Build> "},
+		{"mine", "stage_finish", `{"stage":"Build","next":"Review"}`, "finish mine Build>Review "},
+		{"mine", "stage_finish", `{"stage":"Build","report":"Done, see a.go"}`, "finish mine Build> Done, see a.go"},
+		{"mine", "stage_move", `{"task":"Other","stage":"Review"}`, "move other Review true "},
+		{"", "stage_move", `{"task":"Other","stage":"Review"}`, "move other Review false "},
+		{"mine", "stage_move", `{"stage":"Build"}`, "move mine Build true "},
+		{"mine", "stage_move", `{"stage":"Build","report":"Rename it"}`, "move mine Build true Rename it"},
 		{"mine", "stage_finish", `{}`, ""},
 		{"folder", "stage_finish", `{"stage":"Build"}`, ""},
 	}

@@ -1,0 +1,43 @@
+<label class="guard">
+  <span>
+    {{ 'The checks must pass' | t }}
+    <span class="field-hint">{{
+      'A task moves on once the checks of its project pass, else its agent gets what failed. Set their command in the run settings of the project; without one, nothing is checked'
+        | t
+    }}</span>
+  </span>
+  <input
+    type="checkbox"
+    class="switch checks"
+    [checked]="stage().checks"
+    (change)="changed.emit({ checks: $any($event.target).checked })"
+  />
+</label>
+<label class="guard">
+  <span>
+    {{ 'Start with a new conversation' | t }}
+    <span class="field-hint">{{
+      'Its agent knows only the report of the stage before and what it reads: use it for a review that judges the work afresh'
+        | t
+    }}</span>
+  </span>
+  <input
+    type="checkbox"
+    class="switch fresh"
+    [checked]="stage().freshSession"
+    (change)="changed.emit({ freshSession: $any($event.target).checked })"
+  />
+</label>
+<div class="limit">
+  <span class="field-label">{{ 'Your turn after' | t }}</span>
+  <app-select-menu
+    [label]="'Your turn after' | t"
+    [options]="roundOptions()"
+    [value]="rounds()"
+    (valueChange)="changed.emit({ maximumRounds: $event })"
+  />
+  <span class="field-hint">{{
+    'Counts each time a task comes to this stage or fails its checks, until you move it or give it back'
+      | t
+  }}</span>
+</div>

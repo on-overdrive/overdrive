@@ -21,7 +21,6 @@ import { ResizeHandle } from '@shared/resize-handle/resize-handle';
 import { SegmentedControl, type SegmentOption } from '@shared/segmented-control/segmented-control';
 import { FactoryStore } from './factory-store';
 import { FactoryViewStore, type FactoryView } from './factory-view-store';
-import { NewTasks } from './new-tasks';
 import { QuestionsStore } from './questions-store';
 import { ReadyIssues } from './ready-issues/ready-issues';
 import { ReadyIssuesStore } from './ready-issues-store';
@@ -74,7 +73,6 @@ export class Factory {
   protected readonly panels = inject(PanelsStore);
   private readonly selection = inject(SelectionStore);
 
-  private readonly newTasks = inject(NewTasks);
   private readonly questions = inject(QuestionsStore);
   /** What draws the request of an agent. */
   protected readonly requestTemplate = contentChild<TemplateRef<RequestContext>>(TemplateRef);
@@ -87,19 +85,14 @@ export class Factory {
 
   constructor() {
     this.followQuestions();
-    // A task created from here shows its details, ready for a message.
-    const before = this.selection.taskId();
+    // A task created from here shows its details, ready for a message, once its
+    // place is known too.
+    let shown = this.selection.taskId();
     effect(() => {
-      const taskId = this.selection.taskId();
-      const created = untracked(() => this.store.tasks()).find((entry) => entry.task.id === taskId);
-      if (created && taskId !== before) {
-        untracked(() => this.newTasks.created(created));
-      }
-    });
-    // After the effect above, which places the task the dialog created.
-    effect(() => {
-      if (!this.selection.projectIdForNewTask()) {
-        this.newTasks.forget();
+      const created = this.store.entryOf(this.selection.taskId());
+      if (created && created.task.id !== shown) {
+        shown = created.task.id;
+        untracked(() => this.store.showTask(created));
       }
     });
   }

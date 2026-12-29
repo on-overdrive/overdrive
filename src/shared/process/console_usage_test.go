@@ -16,6 +16,7 @@ var showsNoConsole = map[string]string{
 	"features/agents/claudecode/shell_commands.go": "runs pgrep, which Windows lacks",
 	"shared/executablelookup/login_shell.go":       "asks the login shell, which Windows lacks",
 	"shared/gittest/gittest.go":                    "serves the tests",
+	"shared/process/tree_windows.go":               "is in this package, and hides it",
 	"shared/terminalhost/launcher.go":              "detaches the host, without a console",
 }
 

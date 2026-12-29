@@ -1,5 +1,10 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { TaskKind, type WorkflowTaskMovedEvent } from '@backend/domain';
+import {
+  TaskKind,
+  type Task,
+  type WorkflowChecksChangedEvent,
+  type WorkflowTaskMovedEvent,
+} from '@backend/domain';
 import {
   Owner,
   Service as WorkflowsService,
@@ -45,6 +50,8 @@ export class FactoryStore {
   /** The last save, for the next one to wait: they reach the backend in order. */
   private saving: Promise<unknown> = Promise.resolve();
   private readonly placements = signal<Placement[]>([]);
+  /** The tasks that wait for the checks of their project. */
+  private readonly checkingTaskIds = signal<ReadonlySet<string>>(new Set());
   /** Whether the templates show, to add a workflow to those that exist. */
   readonly choosing = signal(false);
   /** The workflow being edited as it was before, to come back to it. */
@@ -75,8 +82,8 @@ export class FactoryStore {
   );
 
   /**
-   * The tasks of every workflow: the worktrees of the projects of the sidebar,
-   * but those of the bots. None while the factory is off: a review then goes
+   * The tasks of every workflow: those created from the factory or added to it,
+   * in the projects of the sidebar. None while the factory is off: a review then goes
    * through no stage.
    */
   readonly tasks = computed<FactoryTask[]>(() => {
@@ -100,6 +107,7 @@ export class FactoryStore {
           placements.get(task.id),
           this.reviews.reviewOf(task.id)?.pullRequest?.state,
           this.questions.askingTaskIds().has(task.id),
+          this.checkingTaskIds().has(task.id),
         ),
       )
       .filter((entry) => entry !== undefined);
@@ -126,12 +134,39 @@ export class FactoryStore {
     void this.refresh();
     // The agents move their tasks, and the pull requests too.
     onRuntimeEvent<WorkflowTaskMovedEvent>('workflows:task-moved', (event) => this.follow(event));
+    onRuntimeEvent<WorkflowChecksChangedEvent>('workflows:checks-changed', (event) =>
+      this.followChecks(event),
+    );
+  }
+
+  private followChecks({ taskId, running }: WorkflowChecksChangedEvent): void {
+    this.checkingTaskIds.update((checking) => {
+      const others = [...checking].filter((id) => id !== taskId);
+      return new Set(running ? [...others, taskId] : others);
+    });
+  }
+
+  /** Stops the checks of a task, which stays in its stage. */
+  async cancelChecks({ task }: FactoryTask): Promise<void> {
+    try {
+      await WorkflowsService.CancelChecks(task.id);
+    } catch (error) {
+      this.toasts.showFailure(error);
+    }
   }
 
   private follow(event: WorkflowTaskMovedEvent): void {
     void this.refresh();
-    if (event.problem) {
-      const title = this.tasksStore.tasks().find((task) => task.id === event.taskId)?.title ?? '';
+    const title = this.tasksStore.tasks().find((task) => task.id === event.taskId)?.title ?? '';
+    if (event.stopped) {
+      this.toasts.show(
+        this.i18n.t('{task} came back to {stage} too often: it is your turn', {
+          task: title,
+          stage: event.stage,
+        }),
+        'warning',
+      );
+    } else if (event.problem) {
       this.toasts.show(
         this.i18n.t('{task} is now in {stage}, but its agent was not told: {problem}', {
           task: title,
@@ -149,12 +184,14 @@ export class FactoryStore {
       return;
     }
     try {
-      const [workflows, placements] = await Promise.all([
+      const [workflows, placements, checking] = await Promise.all([
         WorkflowsService.List(),
         WorkflowsService.Placements(),
+        WorkflowsService.Checking(),
       ]);
       this.workflows.set(workflows ?? []);
       this.placements.set(placements ?? []);
+      this.checkingTaskIds.set(new Set(checking ?? []));
       this.loaded.set(true);
     } catch (error) {
       this.toasts.showFailure(error);
@@ -339,6 +376,8 @@ export class FactoryStore {
       const workflow = await WorkflowsService.Reopen(workflowId);
       this.workflows.update((workflows) => [...workflows, workflow]);
       this.showWorkflow(workflow.id);
+      // Its tasks come back with it.
+      await this.refresh();
     } catch (error) {
       this.toasts.showFailure(error);
     }
@@ -364,7 +403,11 @@ export class FactoryStore {
   async moveTask(entry: FactoryTask, stageId: string): Promise<void> {
     const workflow = this.workflows().find((candidate) => candidate.id === entry.workflowId);
     const stage = workflow?.stages?.find((candidate) => candidate.id === stageId);
-    if ((await this.place(entry, entry.workflowId, stageId, Owner.$zero)) && workflow && stage) {
+    if (
+      (await this.place(entry.task.id, entry.workflowId, stageId, Owner.$zero)) &&
+      workflow &&
+      stage
+    ) {
       await this.instructions.offer(entry.task, stage, workflow);
     }
   }
@@ -373,38 +416,58 @@ export class FactoryStore {
   async changeWorkflow(entry: FactoryTask, workflow: Workflow): Promise<void> {
     const state = this.reviews.reviewOf(entry.task.id)?.pullRequest?.state;
     const stage = entryStage(workflow, state);
-    if (stage && (await this.place(entry, workflow.id, stage.id, Owner.$zero))) {
+    if (stage && (await this.place(entry.task.id, workflow.id, stage.id, Owner.$zero))) {
       await this.instructions.offer(entry.task, stage, workflow);
     }
   }
 
+  /** Puts a task made elsewhere in a workflow, where its pull request leads. */
+  async addTask(task: Task, workflow: Workflow): Promise<void> {
+    const stage = entryStage(workflow, this.reviews.reviewOf(task.id)?.pullRequest?.state);
+    if (stage && (await this.place(task.id, workflow.id, stage.id, Owner.$zero))) {
+      this.toasts.show(this.i18n.t('{task} is in the factory', { task: task.title }), 'success');
+      await this.instructions.offer(task, stage, workflow);
+    }
+  }
+
+  /** Takes a task out of the factory; its worktree stays. */
+  async removeTask({ task }: FactoryTask): Promise<void> {
+    try {
+      await WorkflowsService.TakeOut(task.id);
+      this.toasts.show(this.i18n.t('{task} left the factory', { task: task.title }), 'success');
+    } catch (error) {
+      this.toasts.showFailure(error);
+    }
+    await this.refresh();
+  }
+
   /** Puts a task in a stage its agent learns of another way: nothing is offered to it. */
   async putIn(entry: FactoryTask, workflowId: string, stageId: string): Promise<void> {
-    await this.place(entry, workflowId, stageId, Owner.$zero);
+    await this.place(entry.task.id, workflowId, stageId, Owner.$zero);
   }
 
   async assign(entry: FactoryTask, owner: Owner): Promise<void> {
-    await this.place(entry, entry.workflowId, entry.stage.id, owner);
+    await this.place(entry.task.id, entry.workflowId, entry.stage.id, owner);
   }
 
   /** Reports whether the place is saved. */
   private async place(
-    entry: FactoryTask,
+    taskId: string,
     workflowId: string,
     stageId: string,
     owner: Owner,
   ): Promise<boolean> {
-    const placement: Placement = { taskId: entry.task.id, workflowId, stageId, owner };
+    const placement: Placement = { taskId, workflowId, stageId, owner };
     const previous = this.placements();
     this.placements.set([
-      ...previous.filter((candidate) => candidate.taskId !== placement.taskId),
+      ...previous.filter((candidate) => candidate.taskId !== taskId),
       placement,
     ]);
     if (workflowId !== this.workflow()?.id) {
       this.showWorkflow(workflowId);
     }
     this.chosenStageId.set(stageId);
-    this.chosenTaskId.set(entry.task.id);
+    this.chosenTaskId.set(taskId);
     try {
       await WorkflowsService.Place(placement);
       return true;

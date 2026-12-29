@@ -270,6 +270,7 @@ type toolArguments struct {
 	Failed         bool   `json:"failed"`
 	Next           any    `json:"next"`
 	Stage          string `json:"stage"`
+	Report         string `json:"report"`
 }
 
 // withOptional appends the flag and its value when the value is given.
@@ -336,9 +337,11 @@ func commandForTool(name string, raw json.RawMessage) ([]string, error) {
 		return withTask([]string{"stage", "show"}, arguments.Task), nil
 	case toolStageFinish:
 		next, _ := arguments.Next.(string)
-		return withOptional([]string{"stage", "finish", arguments.Stage}, "--next", next), nil
+		finish := withOptional([]string{"stage", "finish", arguments.Stage}, "--next", next)
+		return withOptional(finish, "--report", arguments.Report), nil
 	case toolStageMove:
-		return append(withTask([]string{"stage", "move"}, arguments.Task), "--to", arguments.Stage), nil
+		move := append(withTask([]string{"stage", "move"}, arguments.Task), "--to", arguments.Stage)
+		return withOptional(move, "--report", arguments.Report), nil
 	case "app_run":
 		return withOptional([]string{"app", "run"}, commandSeparator, arguments.Command), nil
 	case "app_logs":

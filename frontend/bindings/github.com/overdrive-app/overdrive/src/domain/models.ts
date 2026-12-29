@@ -1034,6 +1034,15 @@ export interface UsageWindow {
 }
 
 /**
+ * WorkflowChecksChangedEvent tells that the checks a task waits for started or
+ * ended.
+ */
+export interface WorkflowChecksChangedEvent {
+    "taskId": string;
+    "running": boolean;
+}
+
+/**
  * WorkflowTaskMovedEvent tells that a task went to another stage without the
  * user putting it there.
  */
@@ -1046,6 +1055,11 @@ export interface WorkflowTaskMovedEvent {
      * empty when it did, or when there is none.
      */
     "problem": string;
+
+    /**
+     * Stopped tells that the task came back too often, and went to the user.
+     */
+    "stopped": boolean;
 }
 
 /**

@@ -96,10 +96,15 @@ itself once the work of the stage is done:
 
 ```sh
 "$OVERDRIVE_CLI" stage show
-"$OVERDRIVE_CLI" stage finish "Implementation"
+"$OVERDRIVE_CLI" stage finish "Implementation" --report "Added the cart; no test covers discounts"
 "$OVERDRIVE_CLI" stage finish "Review" --next "Implementation"
 "$OVERDRIVE_CLI" stage move login --to "Review"
 ```
+
+`--report` tells whoever works in the next stage what was done, found and left.
+It is needed when that stage goes on in another conversation. When the stage
+asks for checks, `stage finish` answers at once that they run: the agent ends its
+turn, the task moves on once they pass, and the agent is told what fails.
 
 `stage finish` answers with the new stage and its instruction, which the agent
 goes on with in the same turn. An agent only follows the links of the workflow,

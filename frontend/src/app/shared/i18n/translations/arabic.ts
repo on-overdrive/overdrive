@@ -2076,8 +2076,8 @@ export const ARABIC: Record<string, string> = {
   'This cannot be undone.': 'لا يمكن التراجع عن هذا.',
   'Close the workflow': 'إغلاق سير العمل',
   'Close the workflow {name}?': 'إغلاق سير العمل {name}؟',
-  'Its tasks, their worktrees and their agents stay, in the first workflow left. If you changed it or made it a favorite, open it again from “New workflow”.':
-    'تبقى مهامه وأشجار عملها ووكلاؤها في أول سير عمل متبقٍ. إذا عدّلته أو أضفته إلى المفضلة، فافتحه مجددًا من «سير عمل جديد».',
+  'Its tasks leave the factory with it, but keep their worktrees and their agents. Open it again from “New workflow” to find them there. A workflow without tasks that you neither changed nor made a favorite is forgotten.':
+    'تغادر مهامه المصنع معه، لكنها تحتفظ بأشجار عملها ووكلائها. افتحه مجددًا من «سير عمل جديد» لتجدها فيه. أما سير العمل الذي لا مهام فيه ولم تعدّله ولم تضفه إلى المفضلة فيُنسى.',
   Input: 'الإدخال',
   Manual: 'يدوي',
   'Change where the tasks come from. Drag the block, or use the arrow keys, to move it':
@@ -2280,4 +2280,44 @@ export const ARABIC: Record<string, string> = {
   'Shows the tasks of every project in the stages of a workflow. Agents move their tasks on by themselves, and start on the instruction of each stage':
     'يعرض مهام كل المشاريع ضمن مراحل سير عمل. يدفع الوكلاء مهامهم إلى الأمام بأنفسهم ويبدؤون بتعليمات كل مرحلة',
   'Conversation of {date}': 'محادثة {date}',
+  'Add to the factory': 'إضافة إلى المصنع',
+  'Remove from the factory': 'إزالة من المصنع',
+  '{task} is in the factory': '{task} في المصنع',
+  '{task} left the factory': 'غادرت {task} المصنع',
+  'Create one from the input of the graph, or add one from its menu in the sidebar':
+    'أنشئ واحدة من مدخل المخطط، أو أضف واحدة من قائمتها في الشريط الجانبي',
+  'Before a task moves on': 'قبل أن تتقدم المهمة',
+  'Sends the work back, without the checks': 'يعيد العمل دون الفحوصات',
+  'Mark the stages this one returns work to, such as a review that found problems: the checks would hold it here':
+    'حدّد المراحل التي تعيد هذه المرحلة العمل إليها، مثل مراجعة وجدت مشكلات: وإلا أبقته الفحوصات هنا',
+  'The checks must pass': 'يجب أن تنجح الفحوصات',
+  'A task moves on once the checks of its project pass, else its agent gets what failed. Set their command in the run settings of the project; without one, nothing is checked':
+    'تتقدم المهمة عندما تنجح فحوصات مشروعها، وإلا يتلقى وكيلها ما فشل. اضبط أمرها في إعدادات تشغيل المشروع؛ ومن دونه لا يُفحص شيء',
+  'Start with a new conversation': 'البدء بمحادثة جديدة',
+  'Its agent knows only the report of the stage before and what it reads: use it for a review that judges the work afresh':
+    'لا يعرف وكيلها إلا تقرير المرحلة السابقة وما يقرؤه: استخدمها لمراجعة تحكم على العمل بنظرة جديدة',
+  'Your turn after': 'دورك بعد',
+  'No limit': 'بلا حد',
+  '{count} rounds': '{count} جولات',
+  'Counts each time a task comes to this stage or fails its checks, until you move it or give it back':
+    'يُحسب كل وصول لمهمة إلى هذه المرحلة وكل فشل لفحوصاتها، إلى أن تنقلها أو تعيدها',
+  Checking: 'جارٍ الفحص',
+  '{task} came back to {stage} too often: it is your turn':
+    'عادت {task} إلى {stage} مرات كثيرة: حان دورك',
+  'It came back to this stage too often, so it is your turn: see what blocks it, then move it or give it back to its agent':
+    'عادت إلى هذه المرحلة مرات كثيرة، فحان دورك: انظر ما يعيقها ثم انقلها أو أعدها إلى وكيلها',
+  'Report of {stage}': 'تقرير {stage}',
+  Report: 'تقرير',
+  History: 'السجل',
+  'Show the whole history': 'عرض السجل كاملًا',
+  'Output of the checks': 'مخرجات الفحوصات',
+  Checks: 'الفحوصات',
+  'Checks passed': 'نجحت الفحوصات',
+  'Checks failed': 'فشلت الفحوصات',
+  'Files changed during the checks': 'تغيّرت ملفات أثناء الفحوصات',
+  'Not checked': 'لم يُفحص',
+  'Checks cancelled': 'أُلغيت الفحوصات',
+  'Checks interrupted': 'انقطعت الفحوصات',
+  'The stages of the factory that ask for checks run this command in the worktree before a task moves on. Agents cannot change it':
+    'المراحل التي تطلب فحوصات في المصنع تشغّل هذا الأمر في شجرة العمل قبل أن تتقدم المهمة. لا يمكن للوكلاء تغييره',
 };

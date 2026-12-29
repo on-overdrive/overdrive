@@ -1,6 +1,9 @@
 package workflows
 
-import "testing"
+import (
+	"fmt"
+	"testing"
+)
 
 type toldAgents struct {
 	told []Instruction
@@ -8,6 +11,19 @@ type toldAgents struct {
 	switched []AgentChoice
 	busy     bool
 	paused   error
+	// conversations counts those started, the first one before any test.
+	conversations int
+	// session is the current one, when it is not the last started.
+	session string
+}
+
+func (agents *toldAgents) Session(string) (Session, error) {
+	choice, err := agents.Choice("")
+	id := agents.session
+	if id == "" {
+		id = fmt.Sprintf("conversation %d", agents.conversations+1)
+	}
+	return Session{ID: id, ProviderIdentifier: choice.ProviderIdentifier}, err
 }
 
 func (agents *toldAgents) Choice(string) (AgentChoice, error) {
@@ -23,6 +39,13 @@ func (agents *toldAgents) MayWorkAlone(string) error { return agents.paused }
 
 func (agents *toldAgents) Switch(instruction Instruction, choice AgentChoice) error {
 	agents.switched = append(agents.switched, choice)
+	switch {
+	case instruction.StartFresh:
+		agents.conversations++
+		agents.session = ""
+	case instruction.SessionID != "":
+		agents.session = instruction.SessionID
+	}
 	return agents.Tell(instruction)
 }
 

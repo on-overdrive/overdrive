@@ -133,3 +133,26 @@ func TestARepositoryThatCannotBeReadIsNotConnected(t *testing.T) {
 		t.Fatalf("listed = %+v, %v", listed, err)
 	}
 }
+
+func TestABlueprintWithGuardsIsRefusedByOlderVersions(t *testing.T) {
+	for name, testCase := range map[string]struct {
+		change func(*Stage)
+		format string
+	}{
+		"nothing":        {func(*Stage) {}, `"overdriveWorkflow": 1`},
+		"checks":         {func(stage *Stage) { stage.Checks = true }, `"overdriveWorkflow": 2`},
+		"a conversation": {func(stage *Stage) { stage.FreshSession = true }, `"overdriveWorkflow": 2`},
+		"a limit":        {func(stage *Stage) { stage.MaximumRounds = 3 }, `"overdriveWorkflow": 2`},
+	} {
+		workflow := sample()
+		testCase.change(&workflow.Stages[0])
+		content, err := encodeBlueprint(workflow)
+		if err != nil || !strings.Contains(string(content), testCase.format) {
+			t.Fatalf("%s: content = %s, %v", name, content, err)
+		}
+		read, err := decodeBlueprint(content)
+		if err != nil || read.Stages[0] != workflow.Stages[0] {
+			t.Fatalf("%s: read = %+v, %v", name, read, err)
+		}
+	}
+}

@@ -79,7 +79,7 @@ export class WorkflowTabs {
     const confirmed = await this.confirmations.ask({
       title: this.i18n.t('Close the workflow {name}?', { name: workflow.name }),
       message:
-        'Its tasks, their worktrees and their agents stay, in the first workflow left. If you changed it or made it a favorite, open it again from “New workflow”.',
+        'Its tasks leave the factory with it, but keep their worktrees and their agents. Open it again from “New workflow” to find them there. A workflow without tasks that you neither changed nor made a favorite is forgotten.',
       confirmLabel: 'Close the workflow',
       tone: 'primary',
     });

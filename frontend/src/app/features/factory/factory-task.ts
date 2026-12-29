@@ -14,6 +14,8 @@ export interface TaskLook {
   icon: IconName;
   color: string;
   label: string;
+  /** Whether its agent works now. */
+  working?: boolean;
 }
 
 /** A task in a stage of a workflow. */
@@ -25,6 +27,8 @@ export interface FactoryTask {
   look: TaskLook;
   /** Whether it waits for the user. */
   needsUser: boolean;
+  /** Whether the checks of its project run, to let it move on. */
+  checking: boolean;
 }
 
 const LOOKS: Record<TaskStatus, TaskLook> = {
@@ -43,6 +47,7 @@ const LOOKS: Record<TaskStatus, TaskLook> = {
     icon: 'play',
     color: 'var(--color-status-running)',
     label: 'Working',
+    working: true,
   },
   [TaskStatus.TaskStatusWaitingForInput]: {
     icon: 'question',
@@ -64,6 +69,11 @@ const YOUR_TURN: TaskLook = {
   icon: 'user',
   color: 'var(--color-status-waiting)',
   label: 'Your turn',
+};
+const CHECKING: TaskLook = {
+  icon: 'test',
+  color: 'var(--color-status-running)',
+  label: 'Checking',
 };
 const DONE: TaskLook = { icon: 'check', color: 'var(--color-status-completed)', label: 'Done' };
 
@@ -94,9 +104,9 @@ export function entryStage(workflow: Workflow, pullRequestState = ''): Stage | u
 }
 
 /**
- * Finds the stage of a task: where the user put it, else where its pull
- * request leads in the first workflow. An agent at work shows as such even
- * in a stage for the user.
+ * Finds the stage of a task of the factory; undefined for a task that is not in
+ * it, or whose workflow is closed. When its stage is gone, it is where its pull
+ * request leads. An agent at work shows as such even in a stage for the user.
  */
 export function factoryTask(
   task: Task,
@@ -104,23 +114,22 @@ export function factoryTask(
   placement: Placement | undefined,
   pullRequestState = '',
   asking = false,
+  checking = false,
 ): FactoryTask | undefined {
-  const placed = workflows.find((workflow) => workflow.id === placement?.workflowId);
-  const workflow = placed ?? workflows[0];
-  if (!workflow) {
-    return undefined;
-  }
+  const workflow = workflows.find(({ id }) => id === placement?.workflowId);
   const stage =
-    (placed && placed.stages?.find((candidate) => candidate.id === placement?.stageId)) ??
-    entryStage(workflow, pullRequestState);
-  if (!stage) {
+    workflow?.stages?.find((candidate) => candidate.id === placement?.stageId) ??
+    (workflow && entryStage(workflow, pullRequestState));
+  if (!workflow || !stage) {
     return undefined;
   }
-  const owner = (placed && placement?.owner) || stage.owner;
+  const owner = placement?.owner || stage.owner;
   const resting = RESTING.has(task.status);
   let look = LOOKS[task.status] ?? LOOKS[TaskStatus.$zero];
   if (asking) {
     look = LOOKS[TaskStatus.TaskStatusWaitingForInput];
+  } else if (resting && checking) {
+    look = CHECKING;
   } else if (resting && stage.final) {
     look = DONE;
   } else if (resting && owner === Owner.OwnerHuman) {
@@ -133,5 +142,6 @@ export function factoryTask(
     owner,
     look,
     needsUser: look === YOUR_TURN || look === LOOKS[TaskStatus.TaskStatusWaitingForInput],
+    checking,
   };
 }

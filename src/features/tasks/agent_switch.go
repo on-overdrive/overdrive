@@ -8,7 +8,8 @@ import (
 // SwitchAgent restarts the agent of a task on an instruction with the model,
 // effort and mode of the request. The same agent resumes its session; another
 // one reads what the previous one did first, and resumes its own last session
-// in the task when it has one.
+// in the task when it has one. With StartFresh, the conversation is a new one, and
+// with SessionID, that one.
 func SwitchAgent(service *Service, request AgentStartRequest) error {
 	return service.orchestrator.switchAgent(request)
 }
@@ -24,7 +25,8 @@ func (orchestrator *Orchestrator) switchAgent(request AgentStartRequest) error {
 	if err != nil && !failures.Is(err, failures.KindNotFound) {
 		return err
 	}
-	if err == nil && previous.ProviderIdentifier != request.ProviderIdentifier {
+	// A new conversation takes nothing over: its instruction says it all.
+	if err == nil && !request.StartFresh && previous.ProviderIdentifier != request.ProviderIdentifier {
 		if request, err = orchestrator.takingOver(request, previous); err != nil {
 			return err
 		}
@@ -54,7 +56,7 @@ func (orchestrator *Orchestrator) takingOver(request AgentStartRequest, previous
 		return request, err
 	}
 	for _, session := range sessions {
-		if session.ProviderIdentifier == request.ProviderIdentifier && session.TerminalID == request.TerminalID && session.Resumable() {
+		if request.SessionID == "" && session.ProviderIdentifier == request.ProviderIdentifier && session.TerminalID == request.TerminalID && session.Resumable() {
 			request.SessionID = session.ID
 			break
 		}

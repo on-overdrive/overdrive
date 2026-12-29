@@ -19,6 +19,9 @@ type Agents interface {
 	// MayWorkAlone returns why the agent cannot be given work nobody sends by
 	// hand: the user stopped it, or pauses automatic work.
 	MayWorkAlone(taskID string) error
+	// Session is the last conversation of that agent; empty without one that
+	// can be resumed.
+	Session(taskID string) (Session, error)
 	// Switch restarts the agent of a task as chosen, on an instruction.
 	Switch(instruction Instruction, choice AgentChoice) error
 }
@@ -32,6 +35,8 @@ type Instruction struct {
 	// StageID is the stage the task goes to with the message, such as that of
 	// the agent asked for changes; empty leaves the task where it is.
 	StageID string `json:"stageId"`
+	// SessionID is the conversation of the task to resume; empty for the last.
+	SessionID string `json:"-"`
 }
 
 // AgentRuns reports whether the agent of a task runs, so the interface can
@@ -63,7 +68,22 @@ func (service *Service) Instruct(instruction Instruction) error {
 		return service.agents.Tell(instruction)
 	}
 	instruction.Message = current.withWayBack(instruction.Message)
-	return service.deliver(current, instruction, false)
+	// An agent held back when the task arrived has its conversation to start.
+	wanted, err := service.conversationIn(current, nil, service.sessionOf(current.taskID))
+	if err != nil {
+		return err
+	}
+	if wanted.isOther() && !service.waitsToRestart(current) {
+		// The report was in the instruction held back.
+		history, err := service.repository.moves(current.taskID)
+		if err != nil {
+			return err
+		}
+		if arrival, found := lastArrival(history); found {
+			instruction.Message = withReport(instruction.Message, arrival.FromStage, arrival.Report)
+		}
+	}
+	return service.deliver(handOver{arrived: current, instruction: wanted.in(instruction), restarts: wanted.isOther()})
 }
 
 // sendTo gives a message to the agent of another stage, then puts the task
@@ -75,9 +95,14 @@ func (service *Service) sendTo(current place, instruction Instruction) error {
 	}
 	arrived := current
 	arrived.stage, arrived.owner = target, target.Owner
-	if err := service.deliver(arrived, instruction, false); err != nil {
+	added := step{by: MoverUser, session: service.sessionOf(current.taskID)}
+	wanted, err := service.conversationIn(arrived, &current, added.session)
+	if err != nil {
 		return err
 	}
-	_, err := service.moveTo(current, target)
+	if err := service.deliver(handOver{arrived: arrived, instruction: wanted.in(instruction), restarts: wanted.isOther()}); err != nil {
+		return err
+	}
+	_, err = service.moveTo(current, target, added)
 	return err
 }

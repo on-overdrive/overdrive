@@ -48,7 +48,7 @@ describe('ReadyIssues', () => {
         { provide: FactoryStore, useValue: { workflow, tasks, showTask } },
         {
           provide: NewTasks,
-          useValue: { projects, startIssue, start, inputStage: () => undefined },
+          useValue: { projects, startIssue, start },
         },
         {
           provide: IssueTrackersStore,

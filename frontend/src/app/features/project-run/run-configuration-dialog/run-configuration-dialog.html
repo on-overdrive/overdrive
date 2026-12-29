@@ -45,15 +45,35 @@
       [failedTerminalId]="loaded() ? runs.repairing() : ''"
       (accepted)="command.set($event)"
     />
+    <label class="checks">
+      <span class="field-label">{{ 'Checks' | t }}</span>
+      <input
+        class="text-input"
+        type="text"
+        spellcheck="false"
+        placeholder="npm test"
+        [value]="checks()"
+        (input)="checks.set($any($event.target).value)"
+      />
+      <span class="field-hint">{{
+        'The stages of the factory that ask for checks run this command in the worktree before a task moves on. Agents cannot change it'
+          | t
+      }}</span>
+    </label>
     <ng-container dialog-footer>
       <button type="button" class="button" (click)="close()">{{ 'Cancel' | t }}</button>
-      <button type="button" class="button" [disabled]="saving()" (click)="save(task, false)">
+      <button
+        type="button"
+        class="button"
+        [disabled]="saving() || !loaded()"
+        (click)="save(task, false)"
+      >
         {{ 'Save' | t }}
       </button>
       <button
         type="button"
         class="button primary"
-        [disabled]="saving() || !command().trim()"
+        [disabled]="saving() || !loaded() || !command().trim()"
         (click)="save(task, true)"
       >
         <app-icon name="play" [size]="12" /> {{ 'Save and run' | t }}

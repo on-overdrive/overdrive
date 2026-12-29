@@ -18,8 +18,19 @@
         class="text-input"
         [value]="choice.link.condition"
         [placeholder]="example() | t"
-        (change)="setCondition(choice.stage.id, condition.value)"
+        (change)="change(choice.link, { condition: condition.value.trim() })"
       />
+    </label>
+  }
+  @if (choice.link && checked()) {
+    <label class="returns">
+      <input
+        #returns
+        type="checkbox"
+        [checked]="!!choice.link.returns"
+        (change)="change(choice.link, { returns: returns.checked })"
+      />
+      {{ 'Sends the work back, without the checks' | t }}
     </label>
   }
 } @empty {
@@ -27,4 +38,10 @@
 }
 @if (several()) {
   <span class="field-hint">{{ hint() | t }}</span>
+}
+@if (checked()) {
+  <span class="field-hint">{{
+    'Mark the stages this one returns work to, such as a review that found problems: the checks would hold it here'
+      | t
+  }}</span>
 }

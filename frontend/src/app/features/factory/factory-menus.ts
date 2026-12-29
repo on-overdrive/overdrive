@@ -91,6 +91,11 @@ export class FactoryMenus {
       this.newTaskItem(),
       {},
       {
+        label: 'Remove from the factory',
+        icon: 'close',
+        run: () => void this.store.removeTask(entry),
+      },
+      {
         label: 'Delete the worktree…',
         icon: 'trash',
         tone: 'danger',

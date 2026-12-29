@@ -11,7 +11,6 @@ import { InputBlock } from './input-block';
 describe('InputBlock', () => {
   const trackers = signal<IssueTracker[]>([]);
   const readyIssues = { waiting: signal([{ key: 'WEB-7' }]), refresh: vi.fn(), offer: vi.fn() };
-  const stage = { id: 'build' };
   const startAnywhere = vi.fn();
   const chosen = vi.fn();
   const wanted = vi.fn();
@@ -30,7 +29,7 @@ describe('InputBlock', () => {
             nameOf: (tracker: IssueTracker) => ({ jira: 'Jira', linear: 'Linear' })[tracker],
           },
         },
-        { provide: NewTasks, useValue: { startAnywhere, projects, inputStage: () => stage } },
+        { provide: NewTasks, useValue: { startAnywhere, projects } },
         { provide: ReadyIssuesStore, useValue: readyIssues },
       ],
     });
@@ -94,6 +93,6 @@ describe('InputBlock', () => {
     expect(label).toBe('Linear, not connected');
     expect(action.textContent).toContain('New task');
     action.click();
-    expect(startAnywhere).toHaveBeenLastCalledWith(stage);
+    expect(startAnywhere).toHaveBeenCalledExactlyOnceWith();
   });
 });

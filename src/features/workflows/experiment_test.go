@@ -31,7 +31,7 @@ func TestNothingMovesATaskWhileTheFactoryIsOff(t *testing.T) {
 	if _, err := Standing(service, "task"); err == nil {
 		t.Error("the task has a stage")
 	}
-	if _, err := Finish(service, "task", "Check", "Build"); err == nil {
+	if _, err := Finish(service, "task", "Check", "Build", ""); err == nil {
 		t.Error("an agent finished a stage")
 	}
 	for _, state := range []string{"", "open"} {
@@ -50,5 +50,17 @@ func TestNothingMovesATaskWhileTheFactoryIsOff(t *testing.T) {
 	}
 	if err := service.SetEnabled(true); err != nil || stageOf(t, service) != "Check" {
 		t.Errorf("the task lost its stage: %v", err)
+	}
+}
+
+func TestAPullRequestOpenedWhileTheFactoryIsOffMovesNothingLater(t *testing.T) {
+	service, _ := returned(t)
+	must(t, ObservePullRequest(service, "task", ""))
+	must(t, service.SetEnabled(false))
+	must(t, ObservePullRequest(service, "task", "merged"))
+	must(t, service.SetEnabled(true))
+	must(t, ObservePullRequest(service, "task", "merged"))
+	if stage := stageOf(t, service); stage != "Build" {
+		t.Fatalf("stage %q, want the task left alone", stage)
 	}
 }

@@ -23,7 +23,12 @@
       (contextmenu)="$event.stopPropagation(); taskMenuWanted.emit({ event: $event, entry })"
       (click)="taskChosen.emit(entry)"
     >
-      <app-task-mark [icon]="entry.look.icon" [color]="entry.look.color" [owner]="entry.owner" />
+      <app-task-mark
+        [icon]="entry.look.icon"
+        [color]="entry.look.color"
+        [owner]="entry.owner"
+        [working]="!!entry.look.working"
+      />
     </button>
   } @empty {
     <span class="empty">{{ 'No task' | t }}</span>

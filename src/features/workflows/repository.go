@@ -53,6 +53,16 @@ func (repository *Repository) Find(id string) (Workflow, error) {
 	return workflow, nil
 }
 
+// findOpen returns a workflow, unless it is closed.
+func (repository *Repository) findOpen(id string) (Workflow, bool, error) {
+	workflow, err := repository.Find(id)
+	if err != nil {
+		return Workflow{}, false, err
+	}
+	closed, err := repository.isClosed(id)
+	return workflow, err == nil && !closed, err
+}
+
 // Save adds the workflow or replaces the one with its identifier.
 func (repository *Repository) Save(workflow Workflow) error {
 	stages, err := json.Marshal(workflow.Stages)
@@ -97,15 +107,28 @@ func (repository *Repository) Placements() ([]Placement, error) {
 	return placements, rows.Err()
 }
 
-// Place records where a task is, in place of where it was.
-func (repository *Repository) Place(placement Placement) error {
-	_, err := repository.database.Exec(`INSERT INTO workflow_placements (task_id, workflow_id, stage_id, owner)
+// savePlacement records where a task is, in place of where it was.
+func savePlacement(connection executor, placement Placement) error {
+	_, err := connection.Exec(`INSERT INTO workflow_placements (task_id, workflow_id, stage_id, owner)
 		VALUES (?, ?, ?, ?)
 		ON CONFLICT (task_id) DO UPDATE SET workflow_id = excluded.workflow_id,
 			stage_id = excluded.stage_id, owner = excluded.owner`,
 		placement.TaskID, placement.WorkflowID, placement.StageID, string(placement.Owner))
 	if err != nil {
 		return fmt.Errorf("placing the task: %w", err)
+	}
+	return nil
+}
+
+// Place records where a task is, for one that did not move.
+func (repository *Repository) Place(placement Placement) error {
+	return savePlacement(repository.database, placement)
+}
+
+// removePlacement takes a task out of the factory.
+func (repository *Repository) removePlacement(taskID string) error {
+	if _, err := repository.database.Exec(`DELETE FROM workflow_placements WHERE task_id = ?`, taskID); err != nil {
+		return fmt.Errorf("taking the task out of the factory: %w", err)
 	}
 	return nil
 }
@@ -139,9 +162,27 @@ func (repository *Repository) pullRequestState(taskID string) (string, bool, err
 
 func (repository *Repository) savePullRequestState(taskID string, state string) error {
 	_, err := repository.database.Exec(`INSERT INTO workflow_pull_requests (task_id, state) VALUES (?, ?)
-		ON CONFLICT (task_id) DO UPDATE SET state = excluded.state`, taskID, state)
+		ON CONFLICT (task_id) DO UPDATE SET state = excluded.state, opened_in = ''`, taskID, state)
 	if err != nil {
 		return fmt.Errorf("saving the state of the pull request: %w", err)
+	}
+	return nil
+}
+
+// openedIn returns the stage a task was in when its pull request opened while
+// its agent worked, empty when no opening waits for the end of the turn.
+func (repository *Repository) openedIn(taskID string) (string, error) {
+	var stageID string
+	err := repository.database.QueryRow(`SELECT opened_in FROM workflow_pull_requests WHERE task_id = ?`, taskID).Scan(&stageID)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return "", fmt.Errorf("reading where the pull request opened: %w", err)
+	}
+	return stageID, nil
+}
+
+func (repository *Repository) saveOpenedIn(taskID string, stageID string) error {
+	if _, err := repository.database.Exec(`UPDATE workflow_pull_requests SET opened_in = ? WHERE task_id = ?`, stageID, taskID); err != nil {
+		return fmt.Errorf("saving where the pull request opened: %w", err)
 	}
 	return nil
 }

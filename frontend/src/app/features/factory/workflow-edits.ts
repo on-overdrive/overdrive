@@ -7,7 +7,19 @@ import { AGENT_OF_THE_TASK, COLUMN_STEP, ROW_STEP } from './workflow-templates';
 
 /** What the user can change of a stage. */
 export type StageChanges = Partial<
-  Pick<Stage, 'name' | 'icon' | 'owner' | 'entry' | 'final' | 'instruction' | 'agent'>
+  Pick<
+    Stage,
+    | 'name'
+    | 'icon'
+    | 'owner'
+    | 'entry'
+    | 'final'
+    | 'instruction'
+    | 'agent'
+    | 'checks'
+    | 'freshSession'
+    | 'maximumRounds'
+  >
 >;
 
 /** Adds a stage under another one, which leads to it unless the work ends there. */

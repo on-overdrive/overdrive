@@ -14,8 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   project in the stages of a workflow, over the whole window. Start from one of
   three workflows or from a custom one, add others beside it, and edit their
   stages and the links between them; Cancel puts the workflow back as it was
-  before you edited it. Tasks take their stage from their
-  pull request until you drag them to another; stages are for an agent or for
+  before you edited it. It holds the tasks created from it, and those you add from
+  their menu in the sidebar. A task added takes its stage from its
+  pull request, until you drag it to another; stages are for an agent or for
   you, and each task can be given to the other. Drag the stages to arrange the
   graph, drag its background or scroll to move around it, and zoom or center it
   again with its buttons. Drag a dot on the
@@ -55,6 +56,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Find your workflows again in the New workflow screen: your favorites, and those
   you changed lately. Closing a workflow keeps it there, to open it again as you
   left it. Mark one as a favorite with its star, or from the menu of its tab.
+- Hold the tasks of a stage until the checks of their project pass, such as its
+  tests: set their command under Checks in the run settings of the project, which
+  no agent can change. What fails goes back to the agent. Mark the links that
+  send the work back, which need no checks.
+- Start a stage with a new conversation, for a review that does not judge its own
+  work. The agents hand a report from a stage to the next, and work sent back
+  resumes the conversation where it was done.
+- Give a task that comes back to a stage too often to you, instead of letting
+  the agents go round in circles.
+- The details of a task in the factory show its history: each move, who made it,
+  the reports of the agents and what the checks gave.
 - Share the workflows of the factory. Right click the tab of one to export it to a
   file, which a colleague imports from the New workflow screen.
   Connect a git repository there to find the workflows of your team beside the
@@ -130,6 +142,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Only the tasks created from the factory, or added to it, show there and follow
+  a workflow. Those in progress leave it with this update: choose Add to the
+  factory in their menu in the sidebar to put them back. Tasks started by an
+  agent stay out too, and closing a workflow keeps its tasks for when it opens
+  again.
+- A light runs around the mark of the tasks whose agent works, in the factory.
 - The menus of a project and of a bot conversation gather the groups and
   folders to move it to in a submenu, Move to group or Move to folder, instead
   of one entry for each.

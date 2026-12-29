@@ -121,6 +121,19 @@ type WorkflowStandings interface {
 	Standing(taskID string) (*domain.WorkflowStanding, error)
 }
 
+// Factory holds the tasks that go through the stages of a workflow.
+type Factory interface {
+	// Enter puts a new task in a stage, with how its agent starts.
+	Enter(taskID string, stage FactoryStage, agent AgentStartRequest) error
+}
+
+// WorktreeChecks runs the checks of the projects in the worktrees.
+type WorktreeChecks interface {
+	// Stop ends those of a task, and returns once nothing of them runs. The
+	// result starts them again, for a task that stays after all.
+	Stop(taskID string) (resume func())
+}
+
 // OverdriveTool is an MCP tool of Overdrive the user can turn off.
 type OverdriveTool struct {
 	Name        string `json:"name"`

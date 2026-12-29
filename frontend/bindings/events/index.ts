@@ -229,6 +229,11 @@ export const UsageBudgetReached = "usage:budget-reached";
 export const UsageChanged = "usage:changed";
 
 /**
+ * Name of the custom event "workflows:checks-changed".
+ */
+export const WorkflowsChecksChanged = "workflows:checks-changed";
+
+/**
  * Name of the custom event "workflows:task-moved".
  */
 export const WorkflowsTaskMoved = "workflows:task-moved";

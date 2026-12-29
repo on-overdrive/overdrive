@@ -168,6 +168,7 @@ export class NewTaskDialog {
         model: agent?.model,
         effort: agent?.effort,
         mode: agent?.mode,
+        factoryStage: this.selection.factoryPlaceForNewTask(),
       });
       if (!agent) {
         this.agents.rememberDefault(this.providerIdentifier());

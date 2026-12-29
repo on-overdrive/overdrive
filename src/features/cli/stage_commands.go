@@ -16,6 +16,7 @@ func (operation *commands) showStage(current *call) (any, error) {
 // finishStage moves the task of the agent running the command on.
 func (operation *commands) finishStage(current *call) (any, error) {
 	next := current.flags.String("next", "", "")
+	report := current.flags.String("report", "", "")
 	if err := current.parse(1); err != nil {
 		return nil, err
 	}
@@ -26,11 +27,12 @@ func (operation *commands) finishStage(current *call) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	return operation.ports.Stages.Finish(task.ID, current.positional(0), *next)
+	return operation.ports.Stages.Finish(task.ID, current.positional(0), *next, *report)
 }
 
 func (operation *commands) moveToStage(current *call) (any, error) {
 	stage := current.flags.String("to", "", "")
+	report := current.flags.String("report", "", "")
 	if err := current.parse(1); err != nil {
 		return nil, err
 	}
@@ -41,7 +43,7 @@ func (operation *commands) moveToStage(current *call) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	return operation.ports.Stages.Move(task.ID, *stage, current.invocation.TaskID != "")
+	return operation.ports.Stages.Move(task.ID, *stage, *report, current.invocation.TaskID != "")
 }
 
 // findStagedTask leaves out the project folders, which go through no stage.

@@ -29,8 +29,8 @@ Usage: overdrive <command> <action> [arguments]
   team wait NAME [--next] [--timeout 90s]
 
   stage show [TASK]
-  stage finish STAGE [--next STAGE]
-  stage move [TASK] --to STAGE
+  stage finish STAGE [--next STAGE] [--report TEXT]
+  stage move [TASK] --to STAGE [--report TEXT]
 
   app run [--save] [-- COMMAND]
   app logs [--lines 200]
@@ -105,7 +105,10 @@ The stage commands follow the workflow of the user, whose stages are for an
 agent or for the user. "stage show" tells the stage of a task, what to do there
 and the stages that may follow. "stage finish" tells that the work of a stage of
 the current task is done, and moves it on; --next is needed when several stages
-may follow. Its result holds the instruction of the new stage. "stage move" puts
+may follow, and --report tells whoever works there what was done, found and left:
+a stage that starts another conversation needs one. Its result holds the
+instruction of the new stage, or tells that the checks of the project run first:
+the agent then ends its turn, and is told what failed. "stage move" puts
 a task in another stage and gives the instruction to its agent. An agent follows
 the links between the stages, and does not end those of the user, but takes its
 task back from them when the user asks for changes.
