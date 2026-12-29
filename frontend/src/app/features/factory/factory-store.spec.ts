@@ -179,6 +179,17 @@ describe('FactoryStore', () => {
     ]);
   });
 
+  it('arranges the stages, and puts them back without losing what changed since', async () => {
+    await store.moveStage(store.workflow()!, 'done', { x: 700, y: 10 });
+    await store.arrange(() => 98);
+    const done = () => store.workflow()!.stages!.find((stage) => stage.id === 'done');
+    expect(done()).toMatchObject({ x: 30, y: 400 });
+    await store.rename(store.workflow()!, 'Renamed');
+    show.mock.lastCall![2].run();
+    expect(done()).toMatchObject({ x: 700, y: 10 });
+    expect(store.workflow()!.name).toBe('Renamed');
+  });
+
   it('edits the stage added on a link', async () => {
     await store.insertStage(store.workflow()!.links![0]);
     expect(store.editing()).toBe(true);

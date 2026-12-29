@@ -20,7 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   graph, drag its background or scroll to move around it, and zoom or center it
   again with its buttons. Drag a dot on the
   edge of a stage to another to link them, click a link to change it, and
-  use the + in its middle to add a stage there. Write to the agents from the box over the graph,
+  use the + in its middle to add a stage there. Auto layout arranges the stages
+  in rows by itself. Write to the agents from the box over the graph,
   the same as in the chats, mentioning one or several with @, and give a stage
   the instruction its agent is offered when you move a task there. The questions of the agents, their
   permission requests and the trust of a new project are answered there too.

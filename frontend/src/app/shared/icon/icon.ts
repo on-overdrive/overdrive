@@ -63,6 +63,7 @@ const ICON_GLYPHS = {
   listView: '\u{e2f0}', // list
   sparkle: '\u{e6a2}', // sparkle
   money: '\u{e550}', // currency-dollar
+  arrange: '\u{e67c}', // tree-structure
   star: '\u{e46a}', // star
   pin: '\u{e3e2}', // push-pin
   unpin: '\u{e3e4}', // push-pin-slash

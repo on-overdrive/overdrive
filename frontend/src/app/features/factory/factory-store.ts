@@ -22,6 +22,7 @@ import type { Point } from './graph-geometry';
 import { InstructionsStore } from './instructions-store';
 import { QuestionsStore } from './questions-store';
 import { withEntryStage, withStage, withStageOnLink } from './workflow-edits';
+import { arranged, withPlacesOf } from './workflow-layout';
 import { workflowFrom, type WorkflowTemplate } from './workflow-templates';
 
 const WORKFLOW_STORAGE_KEY = 'overdrive.factory-workflow';
@@ -279,6 +280,24 @@ export class FactoryStore {
     );
     this.showStage(added.id);
     return saved;
+  }
+
+  /** Arranges the stages of the workflow on screen by themselves; their places can be had again. */
+  async arrange(heightOf: (stage: Stage) => number): Promise<void> {
+    const before = this.workflow();
+    if (!before) {
+      return;
+    }
+    this.toasts.show(this.i18n.t('The stages are arranged'), 'information', {
+      label: 'Undo',
+      run: () => {
+        const current = this.workflows().find((workflow) => workflow.id === before.id);
+        if (current) {
+          void this.save(withPlacesOf(current, before));
+        }
+      },
+    });
+    await this.save(arranged(before, heightOf));
   }
 
   rename(workflow: Workflow, name: string): Promise<void> {

@@ -37,6 +37,7 @@ describe('WorkflowGraph', () => {
     showStage: vi.fn(),
     editStage: vi.fn(),
     insertStage: vi.fn(),
+    arrange: vi.fn(),
     showTask: vi.fn(),
     moveStage: vi.fn(),
     moveTask: vi.fn(),
@@ -244,6 +245,11 @@ describe('WorkflowGraph', () => {
     expect(store.moveStage).not.toHaveBeenCalled();
     press('Recenter');
     expect(transform()).toEqual([0, 0, 1]);
+  });
+
+  it('arranges the stages with the height each one has', () => {
+    press('Auto layout');
+    expect(store.arrange.mock.lastCall![0](workflow.stages![0])).toBe(98);
   });
 
   it('moves the graph with the wheel, and zooms around the pointer with a modifier', () => {

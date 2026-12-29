@@ -2186,6 +2186,8 @@ export const SPANISH: Record<string, string> = {
   'New stage': 'Nueva etapa',
   'Add a stage': 'Añadir una etapa',
   'Add a stage here': 'Añadir una etapa aquí',
+  'Auto layout': 'Disposición automática',
+  'The stages are arranged': 'Las etapas se han reorganizado',
   'Edit the workflow': 'Editar el flujo de trabajo',
   'Finish editing': 'Terminar',
   'Name of the workflow': 'Nombre del flujo de trabajo',

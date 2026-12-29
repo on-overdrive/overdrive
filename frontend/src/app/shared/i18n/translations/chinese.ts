@@ -2109,6 +2109,8 @@ export const CHINESE: Record<string, string> = {
   'New stage': '新阶段',
   'Add a stage': '添加阶段',
   'Add a stage here': '在此处添加阶段',
+  'Auto layout': '自动布局',
+  'The stages are arranged': '阶段已重新排列',
   'Edit the workflow': '编辑工作流',
   'Finish editing': '完成编辑',
   'Name of the workflow': '工作流名称',

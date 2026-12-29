@@ -10,6 +10,7 @@ import {
   drawLinks,
   drawPulledLink,
   movedBy,
+  STAGE_HEIGHT,
   STAGE_WIDTH,
   stageAt,
   stageBox,
@@ -296,6 +297,13 @@ export class WorkflowGraph {
     if (!this.endedDrag()) {
       this.store.showTask(entry);
     }
+  }
+
+  /** Arranges the stages, each with the room of its tasks, and shows the whole graph. */
+  protected arrange(): void {
+    const heights = new Map(this.boxes().map((box) => [box.id, box.height]));
+    void this.store.arrange((stage) => heights.get(stage.id) ?? STAGE_HEIGHT);
+    this.view.recenter();
   }
 
   /** Adds a stage and shows the whole graph, with it. */
