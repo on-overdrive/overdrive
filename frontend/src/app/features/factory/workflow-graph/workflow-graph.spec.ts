@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { TaskStatus, type Task } from '@backend/domain';
-import type { Link } from '@backend/features/workflows';
+import { InputSource, type Link } from '@backend/features/workflows';
 import { ContextMenuStore } from '@core/dialogs/context-menu-store';
 import { ReviewsStore } from '@core/integrations/reviews-store';
 import { PanelsStore } from '@core/workspace/panels-store';
@@ -115,6 +115,16 @@ describe('WorkflowGraph', () => {
     expect(editedLinks()).toEqual(['build>review', 'review>done']);
   });
 
+  it('moves the input, over the stage new tasks enter by until then', () => {
+    drag('app-input-block', [50, -100], [150, -90]);
+    expect(store.edit.mock.lastCall![0](workflow).input).toEqual({
+      source: InputSource.InputManual,
+      x: 130,
+      y: -130,
+    });
+    expect(store.moveStage).not.toHaveBeenCalled();
+  });
+
   it('moves a task from its menu', () => {
     const move = menuOf('.task').find((item) => item.label === 'Move to')!;
     expect(move.items!.map((item) => item.label)).toEqual(['Review', 'Done']);
@@ -131,9 +141,10 @@ describe('WorkflowGraph', () => {
   it('opens the menu of a stage, and of the graph around it', () => {
     const labels = (selector: string) => menuOf(selector).map((item) => item.label);
     expect(labels('.header')).toContain('Edit the stage');
+    expect(labels('.header')).not.toContain('Link to');
     expect(labels('.canvas')).toContain('Show the whole graph');
     menuOf('.header')[0].run!();
-    expect(openNewTask).toHaveBeenCalledWith('web', undefined);
+    expect(openNewTask).toHaveBeenCalledWith('web', undefined, undefined);
   });
 
   it('moves a stage where it is dropped, without choosing it', () => {

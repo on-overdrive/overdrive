@@ -1,6 +1,7 @@
-import { Component, effect, inject, model, output, signal } from '@angular/core';
+import { Component, effect, inject, input, model, output, signal } from '@angular/core';
 import {
   IssueTrackersStore,
+  type IssueTracker,
   type TrackerIssue,
   type TrackerIssueSummary,
 } from '@core/integrations/issue-trackers-store';
@@ -36,6 +37,8 @@ export class IssueField {
   readonly link = model('');
   /** The issue read from its tracker, once it is. */
   readonly issue = model<TrackerIssue | undefined>(undefined);
+  /** The tracker whose issues show at once, to pick one. */
+  readonly offeredTracker = input<IssueTracker>();
   /** The summary of an issue found or picked, to name the task after it. */
   readonly summaryFound = output<string>();
 

@@ -7,18 +7,9 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { Icon } from '@shared/icon/icon';
 import { friendlyModelName } from '@shared/model-names';
 import type { FactoryTask } from '../factory-task';
-import type { Point } from '../graph-geometry';
+import { ARROW_STEPS, type Point } from '../graph-geometry';
 import { stageIcon } from '../stage-icon';
 import { TaskMark } from '../task-mark/task-mark';
-
-/** How far an arrow key moves a stage, in pixels. */
-const KEYBOARD_STEP = 20;
-const ARROW_STEPS: Record<string, Point> = {
-  ArrowLeft: { x: -KEYBOARD_STEP, y: 0 },
-  ArrowRight: { x: KEYBOARD_STEP, y: 0 },
-  ArrowUp: { x: 0, y: -KEYBOARD_STEP },
-  ArrowDown: { x: 0, y: KEYBOARD_STEP },
-};
 
 /** A stage on the graph with a mark for each of its tasks. */
 @Component({

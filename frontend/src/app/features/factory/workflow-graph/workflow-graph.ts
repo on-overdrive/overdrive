@@ -1,9 +1,9 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import type { Link, Stage } from '@backend/features/workflows';
+import type { Input, Link, Stage } from '@backend/features/workflows';
 import { ContextMenuStore } from '@core/dialogs/context-menu-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { Icon } from '@shared/icon/icon';
-import type { FactoryTask } from '../factory-task';
+import { entryStage, type FactoryTask } from '../factory-task';
 import { FactoryMenus } from '../factory-menus';
 import { FactoryStore } from '../factory-store';
 import {
@@ -17,6 +17,8 @@ import {
 } from '../graph-geometry';
 import { GraphControls } from '../graph-controls/graph-controls';
 import { GraphView } from '../graph-view';
+import { INPUT_ID, inputBox, inputOf, withInput } from '../workflow-input';
+import { InputBlock } from '../input-block/input-block';
 import { TaskMark } from '../task-mark/task-mark';
 import { withNewLink } from '../workflow-edits';
 import { WorkflowStage } from '../workflow-stage/workflow-stage';
@@ -31,9 +33,10 @@ const MIDDLE_BUTTON = 1;
 /** A pinch on a trackpad as WebKit tells it, with the scale since its start. */
 type PinchEvent = MouseEvent & { scale: number };
 
-/** What the pointer took: a stage to place, a task to put in a stage, or a link to pull from one. */
+/** What the pointer took: a stage or the input to place, a task to put in a stage, or a link to pull from one. */
 interface Held {
   stage?: Stage;
+  input?: Input;
   entry?: FactoryTask;
   linkedFrom?: Stage;
 }
@@ -55,7 +58,7 @@ interface Drag extends Held {
  */
 @Component({
   selector: 'app-workflow-graph',
-  imports: [TranslatePipe, Icon, GraphControls, WorkflowStage, TaskMark],
+  imports: [TranslatePipe, Icon, GraphControls, InputBlock, WorkflowStage, TaskMark],
   templateUrl: './workflow-graph.html',
   styleUrl: './workflow-graph.css',
   host: {
@@ -100,7 +103,26 @@ export class WorkflowGraph {
     });
   });
   private readonly boxes = computed(() => this.stages().map((entry) => entry.box));
-  protected readonly view = new GraphView(this.boxes, () => this.store.workflow()?.id);
+  /** Where the input being dragged is, before it is saved. */
+  private readonly movedInput = signal<Point | undefined>(undefined);
+  protected readonly input = computed(() => {
+    const workflow = this.store.workflow();
+    const stages = this.stages().map((entry) => entry.stage);
+    return workflow && { ...inputOf({ ...workflow, stages }), ...this.movedInput() };
+  });
+  private readonly everyBox = computed(() => {
+    const input = this.input();
+    return input ? [...this.boxes(), inputBox(input)] : this.boxes();
+  });
+  /** The input leads to the stage new tasks enter by. */
+  protected readonly inputPath = computed(() => {
+    const workflow = this.store.workflow();
+    const toStageId = workflow && entryStage(workflow)?.id;
+    return toStageId
+      ? drawLinks([{ fromStageId: INPUT_ID, toStageId, condition: '' }], this.everyBox()).path
+      : '';
+  });
+  protected readonly view = new GraphView(this.everyBox, () => this.store.workflow()?.id);
   protected readonly drawing = computed(() =>
     drawLinks(this.store.workflow()?.links ?? [], this.boxes()),
   );
@@ -147,7 +169,9 @@ export class WorkflowGraph {
 
   /** Takes the graph by its background, or from anywhere with the middle button. */
   protected grabGraph(event: PointerEvent): void {
-    const background = !(event.target as HTMLElement).closest('button, app-workflow-stage');
+    const background = !(event.target as HTMLElement).closest(
+      'button, app-workflow-stage, app-input-block',
+    );
     if (event.button === MIDDLE_BUTTON || (event.button === 0 && background)) {
       this.hold(event, {});
     }
@@ -180,6 +204,10 @@ export class WorkflowGraph {
       const { x, y } = this.view.placeOf(event);
       const position = movedBy(drag.stage, { x: x - drag.place.x, y: y - drag.place.y });
       this.movedStage.set({ id: drag.stage.id, position });
+    } else if (drag.input) {
+      this.view.hold();
+      const { x, y } = this.view.placeOf(event);
+      this.movedInput.set(movedBy(drag.input, { x: x - drag.place.x, y: y - drag.place.y }));
     } else if (drag.entry) {
       this.carried.set({ entry: drag.entry, position: this.view.placeOf(event) });
     } else if (drag.linkedFrom) {
@@ -201,8 +229,11 @@ export class WorkflowGraph {
     const carried = this.carried();
     const pulling = this.pulling();
     const targetId = this.targetId();
+    const input = this.movedInput();
     if (workflow && moved) {
       void this.store.moveStage(workflow, moved.id, moved.position);
+    } else if (input) {
+      this.changeInput(input);
     } else if (carried && targetId && targetId !== carried.entry.stage.id) {
       void this.store.moveTask(carried.entry, targetId);
     } else if (pulling && targetId) {
@@ -214,6 +245,7 @@ export class WorkflowGraph {
   protected cancel(): void {
     this.drag = undefined;
     this.movedStage.set(undefined);
+    this.movedInput.set(undefined);
     this.carried.set(undefined);
     this.pulling.set(undefined);
     this.dragging.set(false);
@@ -266,6 +298,15 @@ export class WorkflowGraph {
       this.view.hold();
       void this.store.moveStage(workflow, stage.id, movedBy(stage, step));
     }
+  }
+
+  protected changeInput(changes: Partial<Input>): void {
+    void this.store.edit((workflow) => withInput(workflow, changes));
+  }
+
+  protected nudgeInput(input: Input, step: Point): void {
+    this.view.hold();
+    this.changeInput(movedBy(input, step));
   }
 
   private endedDrag(): boolean {

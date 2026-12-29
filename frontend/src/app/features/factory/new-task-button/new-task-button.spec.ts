@@ -53,8 +53,8 @@ describe('NewTaskButton', () => {
     projectFilter.set('two');
     press();
     expect(openNewTask.mock.calls).toEqual([
-      ['one', undefined],
-      ['two', undefined],
+      ['one', undefined, undefined],
+      ['two', undefined, undefined],
     ]);
   });
 
@@ -63,6 +63,6 @@ describe('NewTaskButton', () => {
     press();
     const [, items] = openBelow.mock.calls[0];
     items[1].run();
-    expect(openNewTask).toHaveBeenCalledWith('two', undefined);
+    expect(openNewTask).toHaveBeenCalledWith('two', undefined, undefined);
   });
 });

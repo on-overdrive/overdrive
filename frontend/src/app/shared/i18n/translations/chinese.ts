@@ -2028,6 +2028,12 @@ export const CHINESE: Record<string, string> = {
   'Waiting for you: {count}': '等待你处理：{count}',
   'Choose a workflow to start from': '选择一个起始工作流',
   'New workflow': '新建工作流',
+  Input: '输入',
+  Manual: '手动',
+  'Change where the tasks come from. Drag the block, or use the arrow keys, to move it':
+    '更改任务来源。拖动此块或使用方向键来移动它',
+  'Connect Jira or Linear…': '连接 Jira 或 Linear…',
+  '{tracker}, not connected': '{tracker}，未连接',
   'Export the workflow': '导出工作流',
   '{name} is exported': '已导出 {name}',
   'Import a workflow': '导入工作流',

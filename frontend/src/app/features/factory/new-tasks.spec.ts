@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Entry, Owner, type Stage, type Workflow } from '@backend/features/workflows';
+import { ContextMenuStore } from '@core/dialogs/context-menu-store';
 import { ProjectsStore } from '@core/workspace/projects-store';
 import { SelectionStore } from '@core/workspace/selection-store';
 import { FactoryStore } from './factory-store';
@@ -37,7 +38,7 @@ describe('NewTasks', () => {
 
   it('puts the task in the stage it was created for, once', () => {
     newTasks.start('web', review);
-    expect(openNewTask).toHaveBeenCalledWith('web', undefined);
+    expect(openNewTask).toHaveBeenCalledWith('web', undefined, undefined);
     newTasks.created(entry);
     newTasks.created(entry);
     expect(store.putIn).toHaveBeenCalledExactlyOnceWith(entry, 'simple', 'review');
@@ -53,13 +54,24 @@ describe('NewTasks', () => {
       newTasks.created({ task: { id: 'task', providerIdentifier } } as FactoryTask);
 
     newTasks.start('web');
-    expect(openNewTask).toHaveBeenCalledWith('web', agent);
+    expect(openNewTask).toHaveBeenCalledWith('web', agent, undefined);
     created('claude-code');
     expect(fetch).not.toHaveBeenCalled();
     newTasks.start('web');
     created('codex');
     expect(JSON.parse(String(fetch.mock.calls[0][1]?.body)).args.args).toEqual(['task', agent]);
     fetch.mockRestore();
+  });
+
+  it('offers the issues of a tracker, in the project chosen when there are several', () => {
+    const event = { stopPropagation: vi.fn(), currentTarget: document.body };
+    newTasks.startFrom(event as unknown as MouseEvent, undefined, 'linear');
+    expect(openNewTask).not.toHaveBeenCalled();
+    TestBed.inject(ContextMenuStore).menu()!.items[1].run!();
+    expect(openNewTask).toHaveBeenLastCalledWith('api', undefined, 'linear');
+    store.projectFilter.set('web');
+    newTasks.startFrom(event as unknown as MouseEvent);
+    expect(openNewTask).toHaveBeenLastCalledWith('web', undefined, undefined);
   });
 
   it('forgets the stage when the user gives up', () => {

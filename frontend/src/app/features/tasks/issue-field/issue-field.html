@@ -11,7 +11,11 @@
     (input)="change($any($event.target).value)"
   />
   @for (tracker of trackers.trackers(); track tracker) {
-    <app-issue-picker [tracker]="tracker" (picked)="pick($event)" />
+    <app-issue-picker
+      [tracker]="tracker"
+      [openAtStart]="tracker === offeredTracker()"
+      (picked)="pick($event)"
+    />
   }
 </div>
 @if (key()) {

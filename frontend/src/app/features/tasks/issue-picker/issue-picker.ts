@@ -1,4 +1,14 @@
-import { Component, DestroyRef, inject, input, output, signal } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  DestroyRef,
+  ElementRef,
+  inject,
+  input,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
 import {
   IssueTrackersStore,
   type IssueTracker,
@@ -26,8 +36,11 @@ const WINDOW_MARGIN_PIXELS = 8;
 })
 export class IssuePicker {
   readonly tracker = input.required<IssueTracker>();
+  /** Shows the issues as soon as the picker does. */
+  readonly openAtStart = input(false);
   readonly picked = output<TrackerIssueSummary>();
 
+  private readonly trigger = viewChild.required<ElementRef<HTMLElement>>('trigger');
   private readonly trackers = inject(IssueTrackersStore);
   protected readonly popoverWidth = POPOVER_WIDTH_PIXELS;
   protected readonly open = signal(false);
@@ -43,14 +56,19 @@ export class IssuePicker {
 
   constructor() {
     inject(DestroyRef).onDestroy(() => clearTimeout(this.searchTimer));
+    afterNextRender(() => {
+      if (this.openAtStart()) {
+        this.toggle();
+      }
+    });
   }
 
-  protected toggle(event: MouseEvent): void {
+  protected toggle(): void {
     if (this.open()) {
       this.close();
       return;
     }
-    const bounds = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    const bounds = this.trigger().nativeElement.getBoundingClientRect();
     this.position.set({
       left: Math.max(
         WINDOW_MARGIN_PIXELS,

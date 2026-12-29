@@ -2103,6 +2103,12 @@ export const SPANISH: Record<string, string> = {
   'Waiting for you: {count}': 'Te esperan: {count}',
   'Choose a workflow to start from': 'Elige un flujo de trabajo para empezar',
   'New workflow': 'Nuevo flujo de trabajo',
+  Input: 'Entrada',
+  Manual: 'Manual',
+  'Change where the tasks come from. Drag the block, or use the arrow keys, to move it':
+    'Cambiar de dónde vienen las tareas. Arrastre el bloque o use las flechas para moverlo',
+  'Connect Jira or Linear…': 'Conectar Jira o Linear…',
+  '{tracker}, not connected': '{tracker}, no conectado',
   'Export the workflow': 'Exportar el flujo de trabajo',
   '{name} is exported': '{name} se ha exportado',
   'Import a workflow': 'Importar un flujo de trabajo',

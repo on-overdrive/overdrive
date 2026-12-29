@@ -84,7 +84,8 @@ svg {
 .condition[data-side='below'] {
   transform: translate(-50%, 5px);
 }
-app-workflow-stage {
+app-workflow-stage,
+app-input-block {
   position: absolute;
 }
 app-workflow-stage.moving {

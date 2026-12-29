@@ -2236,6 +2236,12 @@ export const FRENCH: Record<string, string> = {
   'Waiting for you: {count}': 'Vous attendent : {count}',
   'Choose a workflow to start from': 'Choisissez un workflow de départ',
   'New workflow': 'Nouveau workflow',
+  Input: 'Entrée',
+  Manual: 'Manuelle',
+  'Change where the tasks come from. Drag the block, or use the arrow keys, to move it':
+    'Changer d’où viennent les tâches. Faites glisser le bloc, ou utilisez les flèches, pour le déplacer',
+  'Connect Jira or Linear…': 'Connecter Jira ou Linear…',
+  '{tracker}, not connected': '{tracker}, non connecté',
   'Export the workflow': 'Exporter le workflow',
   '{name} is exported': '{name} est exporté',
   'Import a workflow': 'Importer un workflow',

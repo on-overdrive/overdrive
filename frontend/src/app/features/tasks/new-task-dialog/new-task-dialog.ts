@@ -58,6 +58,7 @@ export class NewTaskDialog {
   protected readonly project = computed(() =>
     this.projects.find(this.selection.projectIdForNewTask() ?? ''),
   );
+  protected readonly offeredTracker = this.selection.trackerForNewTask;
   protected readonly title = signal('');
   /** The title last taken from the tracker issue, replaced when the issue changes. */
   private offeredTitle = '';

@@ -1,6 +1,6 @@
 <div class="canvas">
   <svg aria-hidden="true">
-    <path [attr.d]="drawing().path" />
+    <path [attr.d]="drawing().path + inputPath()" />
     @if (pulled(); as pulled) {
       <path class="pulled" [attr.d]="pulled.path" />
     }
@@ -45,6 +45,17 @@
       (contextmenu)="openMenu($event, { stage: entry.stage })"
       (taskMenuWanted)="openMenu($event.event, { entry: $event.entry })"
       (nudged)="nudge(entry.stage, $event)"
+    />
+  }
+  @if (input(); as input) {
+    <app-input-block
+      [style.left.px]="input.x"
+      [style.top.px]="input.y"
+      [style.width.px]="stageWidth"
+      [source]="input.source"
+      (grabbed)="grab($event, { input })"
+      (sourceChosen)="changeInput({ source: $event })"
+      (nudged)="nudgeInput(input, $event)"
     />
   }
   @if (carried(); as carried) {

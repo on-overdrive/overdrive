@@ -2066,6 +2066,12 @@ export const ARABIC: Record<string, string> = {
   'Waiting for you: {count}': 'بانتظارك: {count}',
   'Choose a workflow to start from': 'اختر سير عمل للبدء',
   'New workflow': 'سير عمل جديد',
+  Input: 'الإدخال',
+  Manual: 'يدوي',
+  'Change where the tasks come from. Drag the block, or use the arrow keys, to move it':
+    'غيّر مصدر المهام. اسحب الكتلة أو استخدم الأسهم لنقلها',
+  'Connect Jira or Linear…': 'ربط Jira أو Linear…',
+  '{tracker}, not connected': '{tracker}، غير متصل',
   'Export the workflow': 'تصدير سير العمل',
   '{name} is exported': 'تم تصدير {name}',
   'Import a workflow': 'استيراد سير عمل',

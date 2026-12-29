@@ -1,5 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 import type { AgentSession } from '@backend/domain';
+import type { IssueTracker } from '@core/integrations/issue-trackers-store';
 
 /** What the sidebar lists: the projects, the branches, or the bots. */
 export type SidebarView = 'projects' | 'branches' | 'bots';
@@ -38,6 +39,8 @@ export class SelectionStore {
   readonly projectIdForNewTask = signal<string | undefined>(undefined);
   /** The agent the new task is offered; undefined for the usual one. */
   readonly agentForNewTask = signal<NewTaskAgent | undefined>(undefined);
+  /** The tracker whose issues the new task is offered at once; undefined for none. */
+  readonly trackerForNewTask = signal<IssueTracker | undefined>(undefined);
   /** The workspace a new agent starts in. */
   readonly taskIdForNewAgent = signal<string | undefined>(undefined);
   /** The session whose work goes to another agent. */
@@ -110,7 +113,8 @@ export class SelectionStore {
     this.setSidebarView('bots');
   }
 
-  openNewTask(projectId: string, agent?: NewTaskAgent): void {
+  openNewTask(projectId: string, agent?: NewTaskAgent, tracker?: IssueTracker): void {
+    this.trackerForNewTask.set(tracker);
     this.agentForNewTask.set(agent);
     this.projectIdForNewTask.set(projectId);
   }

@@ -4,6 +4,8 @@ import {
   type AgentChoice,
   type Stage,
 } from '@backend/features/workflows';
+import { ContextMenuStore } from '@core/dialogs/context-menu-store';
+import type { IssueTracker } from '@core/integrations/issue-trackers-store';
 import { ToastStore } from '@core/notifications/toast-store';
 import { ProjectsStore } from '@core/workspace/projects-store';
 import { SelectionStore } from '@core/workspace/selection-store';
@@ -23,6 +25,7 @@ export class NewTasks {
   private readonly selection = inject(SelectionStore);
   private readonly store = inject(FactoryStore);
   private readonly toasts = inject(ToastStore);
+  private readonly contextMenu = inject(ContextMenuStore);
   private destination: Destination | undefined;
   /** The agent the stage of the task chose. */
   private agent: AgentChoice | undefined;
@@ -35,13 +38,31 @@ export class NewTasks {
     return chosen.length > 0 ? chosen : visible;
   });
 
-  start(projectId: string, stage?: Stage): void {
+  /** Creates a task in the project, to choose under the button pressed when there are several. */
+  startFrom(event: MouseEvent, stage?: Stage, tracker?: IssueTracker): void {
+    const projects = this.projects();
+    if (projects.length === 1) {
+      this.start(projects[0].id, stage, tracker);
+      return;
+    }
+    this.contextMenu.openBelow(
+      event,
+      projects.map((project) => ({
+        label: project.name,
+        icon: 'folder',
+        run: () => this.start(project.id, stage, tracker),
+      })),
+    );
+  }
+
+  /** Opens the dialog of a new task, on the issues of a tracker when one is given. */
+  start(projectId: string, stage?: Stage, tracker?: IssueTracker): void {
     const workflowId = this.store.workflow()?.id;
     this.destination = stage && workflowId ? { workflowId, stageId: stage.id } : undefined;
     // Without a stage, the task takes the one of the first workflow for new tasks.
     const first = this.store.workflows()[0];
     this.agent = stageAgent(stage ?? (first && entryStage(first)));
-    this.selection.openNewTask(projectId, this.agent);
+    this.selection.openNewTask(projectId, this.agent, tracker);
   }
 
   /** Shows a task just created, in the stage it was created for. */

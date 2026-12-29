@@ -35,6 +35,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   that works there, with its model, effort and permission mode: it takes over
   when a task arrives, once the previous agent ends its turn. Type @ in the
   instruction of a stage to mention another one.
+- The graph of a workflow starts with an input block: tasks written by hand, or
+  made from the issues of Jira or Linear when they are connected. It opens the
+  new task on the issues of that tracker, to pick one.
 - Share the workflows of the factory. The share button exports the one on
   screen to a file, which a colleague imports from the New workflow screen.
   Connect a git repository there to find the workflows of your team beside the

@@ -1,0 +1,102 @@
+import { Component, computed, inject, input, output } from '@angular/core';
+import { InputSource } from '@backend/features/workflows';
+import { ContextMenuStore, type MenuItem } from '@core/dialogs/context-menu-store';
+import { IssueTrackersStore, type IssueTracker } from '@core/integrations/issue-trackers-store';
+import { PanelsStore } from '@core/workspace/panels-store';
+import { I18nStore } from '@shared/i18n/i18n-store';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
+import { Icon } from '@shared/icon/icon';
+import { entryStage } from '../factory-task';
+import { FactoryStore } from '../factory-store';
+import { ARROW_STEPS, type Point } from '../graph-geometry';
+import { NewTasks } from '../new-tasks';
+
+const SOURCES: Record<IssueTracker, InputSource> = {
+  jira: InputSource.InputJira,
+  linear: InputSource.InputLinear,
+};
+
+/** Where the tasks of a workflow come from: written by hand, or an issue of a connected tracker. */
+@Component({
+  selector: 'app-input-block',
+  imports: [TranslatePipe, Icon],
+  templateUrl: './input-block.html',
+  styleUrl: './input-block.css',
+  host: { '(pointerdown)': 'grabbed.emit($event)' },
+})
+export class InputBlock {
+  private readonly trackers = inject(IssueTrackersStore);
+  private readonly contextMenu = inject(ContextMenuStore);
+  private readonly newTasks = inject(NewTasks);
+  private readonly store = inject(FactoryStore);
+  private readonly panels = inject(PanelsStore);
+  private readonly i18n = inject(I18nStore);
+
+  readonly source = input.required<InputSource>();
+  readonly grabbed = output<PointerEvent>();
+  readonly sourceChosen = output<InputSource>();
+  readonly nudged = output<Point>();
+
+  /** The tracker chosen, connected or not: the workflow may come from someone else. */
+  private readonly chosen = computed(() =>
+    (['jira', 'linear'] as const).find((tracker) => SOURCES[tracker] === this.source()),
+  );
+  /** The tracker to pick an issue of; without it, tasks are written by hand. */
+  private readonly tracker = computed(() =>
+    this.trackers.trackers().find((tracker) => tracker === this.chosen()),
+  );
+  protected readonly withoutProject = computed(() => this.newTasks.projects().length === 0);
+  protected readonly sourceLabel = computed(() => {
+    const chosen = this.chosen();
+    if (!chosen) {
+      return this.i18n.t('Manual');
+    }
+    const tracker = this.trackers.nameOf(chosen);
+    return this.tracker() ? tracker : this.i18n.t('{tracker}, not connected', { tracker });
+  });
+  protected readonly actionLabel = computed(() => {
+    const tracker = this.tracker();
+    return tracker
+      ? this.i18n.t('Pick a {tracker} issue', { tracker: this.trackers.nameOf(tracker) })
+      : this.i18n.t('New task');
+  });
+
+  protected chooseSource(event: MouseEvent): void {
+    const choice = (label: string, source: InputSource): MenuItem => ({
+      label,
+      icon: source === this.source() ? 'check' : undefined,
+      run: () => this.sourceChosen.emit(source),
+    });
+    const connected = this.trackers.trackers();
+    this.contextMenu.openBelow(event, [
+      choice('Manual', InputSource.InputManual),
+      ...connected.map((tracker) => choice(this.trackers.nameOf(tracker), SOURCES[tracker])),
+      ...(connected.length === 0
+        ? [
+            {},
+            {
+              label: 'Connect Jira or Linear…',
+              icon: 'settings' as const,
+              run: () => this.panels.openSettings('issues'),
+            },
+          ]
+        : []),
+    ]);
+  }
+
+  protected createTask(event: MouseEvent): void {
+    const workflow = this.store.workflow();
+    // New tasks go to the first workflow by themselves, and follow their pull request there.
+    const first = workflow?.id === this.store.workflows()[0]?.id;
+    const stage = workflow && !first ? entryStage(workflow) : undefined;
+    this.newTasks.startFrom(event, stage, this.tracker());
+  }
+
+  protected nudge(event: KeyboardEvent): void {
+    const step = ARROW_STEPS[event.key];
+    if (step) {
+      event.preventDefault();
+      this.nudged.emit(step);
+    }
+  }
+}

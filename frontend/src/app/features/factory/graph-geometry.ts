@@ -3,7 +3,7 @@ import type { Link, Stage } from '@backend/features/workflows';
 /** Width of a stage, in pixels. */
 export const STAGE_WIDTH = 220;
 /** Height of a stage with one row of tasks, in pixels. */
-const STAGE_HEIGHT = 98;
+export const STAGE_HEIGHT = 98;
 /** Tasks on a row of a stage, and the height each further row adds. */
 const TASKS_PER_ROW = 6;
 const TASK_ROW_HEIGHT = 32;
@@ -18,6 +18,16 @@ export interface Point {
   x: number;
   y: number;
 }
+
+/** How far an arrow key moves a stage, in pixels. */
+const KEYBOARD_STEP = 20;
+/** Where each arrow key moves a stage. */
+export const ARROW_STEPS: Record<string, Point> = {
+  ArrowLeft: { x: -KEYBOARD_STEP, y: 0 },
+  ArrowRight: { x: KEYBOARD_STEP, y: 0 },
+  ArrowUp: { x: 0, y: -KEYBOARD_STEP },
+  ArrowDown: { x: 0, y: KEYBOARD_STEP },
+};
 
 /** A stage as a rectangle of the graph. */
 export interface StageBox extends Point {

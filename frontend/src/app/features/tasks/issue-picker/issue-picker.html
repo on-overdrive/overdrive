@@ -1,8 +1,9 @@
 <button
+  #trigger
   type="button"
   class="button ghost small trigger"
   [attr.aria-expanded]="open()"
-  (click)="toggle($event)"
+  (click)="toggle()"
 >
   <app-icon name="search" [size]="12" />
   {{ 'Pick a {tracker} issue' | t: { tracker: trackerName() } }}
