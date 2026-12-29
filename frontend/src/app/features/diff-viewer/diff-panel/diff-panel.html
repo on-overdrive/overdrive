@@ -1,7 +1,8 @@
 <header data-tour="review">
   <div class="heading">
     <span class="title">
-      {{ 'Against' | t }} <span class="monospace">{{ baseBranch() }}</span>
+      {{ 'Against' | t }}
+      <app-comparison-base />
     </span>
     <app-diff-summary [changes]="changes.againstBase()" />
   </div>

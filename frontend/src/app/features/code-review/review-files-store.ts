@@ -204,7 +204,7 @@ export class ReviewFilesStore {
     try {
       const versions = await DiffsService.TextVersionsAgainstBase(
         task.worktreePath,
-        project.baseBranch,
+        this.changes.baseBranch(),
         change.path,
         change.previousPath,
       );

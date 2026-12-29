@@ -505,6 +505,7 @@ export const ARABIC: Record<string, string> = {
   'Stop the agent': 'إيقاف الوكيل',
   'Switch light, dark or system appearance': 'التبديل بين المظهر الفاتح أو الداكن أو مظهر النظام',
   'Switch branch': 'تبديل الفرع',
+  'Choose the branch to compare with': 'اختيار الفرع للمقارنة به',
   'Switched to {name}': 'تم التبديل إلى {name}',
   System: 'النظام',
   'Task title': 'عنوان المهمة',

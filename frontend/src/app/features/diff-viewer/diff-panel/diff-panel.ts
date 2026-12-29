@@ -1,6 +1,5 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { PanelsStore } from '@core/workspace/panels-store';
-import { ProjectsStore } from '@core/workspace/projects-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { WorktreeChangesStore } from '@core/workspace/worktree-changes-store';
 import { ChangeFolder } from '@shared/diff/change-folder/change-folder';
@@ -11,6 +10,7 @@ import type { ImageLoader } from '@shared/diff/image-preview';
 import { EmptyState } from '@shared/empty-state/empty-state';
 import { Icon } from '@shared/icon/icon';
 import { IconButton } from '@shared/icon-button/icon-button';
+import { ComparisonBase } from '../comparison-base/comparison-base';
 import { DiffSummary } from '../diff-summary/diff-summary';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
@@ -19,17 +19,25 @@ const COLLAPSE_ABOVE_FILE_COUNT = 12;
 /** Files above which a filter helps find one. */
 const FILTER_ABOVE_FILE_COUNT = 8;
 
-/** Every change of the task since it left its base branch, for review. */
+/** Every change of the task since it left a base branch, for review. */
 @Component({
   selector: 'app-diff-panel',
-  imports: [TranslatePipe, ChangeFolder, DiffFile, DiffSummary, EmptyState, Icon, IconButton],
+  imports: [
+    TranslatePipe,
+    ChangeFolder,
+    ComparisonBase,
+    DiffFile,
+    DiffSummary,
+    EmptyState,
+    Icon,
+    IconButton,
+  ],
   templateUrl: './diff-panel.html',
   styleUrl: './diff-panel.css',
 })
 export class DiffPanel {
   protected readonly changes = inject(WorktreeChangesStore);
   private readonly tasks = inject(TasksStore);
-  private readonly projects = inject(ProjectsStore);
   protected readonly panels = inject(PanelsStore);
   protected readonly filterThreshold = FILTER_ABOVE_FILE_COUNT;
   protected readonly filter = signal('');
@@ -40,13 +48,9 @@ export class DiffPanel {
   /** Changes when the user expands or collapses all, resetting each file. */
   protected readonly generation = signal(0);
 
-  protected readonly baseBranch = computed(() => {
-    const task = this.tasks.selectedTask();
-    return task ? (this.projects.find(task.projectId)?.baseBranch ?? '') : '';
-  });
   /**
-   * Whether the files open at first, chosen once per task from how many
-   * changed: a long review starts closed, and stays so as the agent adds
+   * Whether the files open at first, chosen once per task and base from
+   * how many changed: a long review starts closed, and stays so as the agent adds
    * files, rather than closing everything at once on the way.
    */
   private readonly expandedAtFirst = signal<boolean | undefined>(undefined);
@@ -69,11 +73,14 @@ export class DiffPanel {
 
   constructor() {
     let taskId: string | undefined;
+    let baseBranch: string | undefined;
     effect(() => {
       const task = this.tasks.selectedTask();
+      const base = this.changes.baseBranch();
       const count = this.changes.againstBase().length;
-      if (task?.id !== taskId) {
+      if (task?.id !== taskId || base !== baseBranch) {
         taskId = task?.id;
+        baseBranch = base;
         this.expandedAtFirst.set(undefined);
         this.expandedByUser.set(undefined);
         this.collapsedFolders.set(new Set());

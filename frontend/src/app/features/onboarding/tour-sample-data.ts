@@ -247,6 +247,8 @@ export const SAMPLE_PROVIDERS: Provider[] = [
   {
     provide: WorktreeChangesStore,
     useFactory: () => ({
+      baseBranch: signal(SAMPLE_PROJECT.baseBranch),
+      defaultBaseBranch: signal(SAMPLE_PROJECT.baseBranch),
       againstBase: signal(SAMPLE_CHANGES),
       error: signal(''),
       refresh: () => undefined,

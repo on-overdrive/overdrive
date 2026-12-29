@@ -2,7 +2,6 @@ import { Component, computed, effect, inject, input, viewChild } from '@angular/
 import { ChangeTreePreference } from '@shared/diff/change-tree-preference';
 import { Icon } from '@shared/icon/icon';
 import { PanelsStore } from '@core/workspace/panels-store';
-import { ProjectsStore } from '@core/workspace/projects-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { WorktreeChangesStore } from '@core/workspace/worktree-changes-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
@@ -74,13 +73,8 @@ export class CodeReview {
     const index = paths.indexOf(this.files.selectedPath());
     return `${index < 0 ? '–' : index + 1} / ${paths.length}`;
   });
-  private readonly projects = inject(ProjectsStore);
 
   protected readonly task = this.tasks.selectedTask;
-  protected readonly baseBranch = computed(() => {
-    const task = this.task();
-    return task ? (this.projects.find(task.projectId)?.baseBranch ?? '') : '';
-  });
   protected readonly canSend = computed(
     () =>
       this.comments.comments().length > 0 &&

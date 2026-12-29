@@ -1,7 +1,7 @@
 <header>
   <h2>{{ 'Review' | t }}</h2>
   <span class="subtitle">
-    {{ task()?.branch }} → <span class="monospace">{{ baseBranch() }}</span> ·
+    {{ task()?.branch }} → <span class="monospace">{{ changes.baseBranch() }}</span> ·
     {{ '{count} files' | t: { count: changes.againstBase().length } }}
     @if (viewed.viewedPaths().size > 0) {
       ·

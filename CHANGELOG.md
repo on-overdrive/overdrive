@@ -99,6 +99,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Bots can be a cat, an egg or a bunny: three soft shapes, two kinds of plain
   eyes and three colors join the choices of their face. The bots already made
   keep theirs.
+- Choose the branch the changes of a task are compared with, from a menu with
+  a search, under Against. It is the base branch of the project by default; each
+  task keeps its choice, which its review follows.
 
 ### Changed
 

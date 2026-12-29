@@ -502,6 +502,7 @@ export const CHINESE: Record<string, string> = {
   'Stop the agent': '停止智能体',
   'Switch light, dark or system appearance': '切换浅色、深色或跟随系统外观',
   'Switch branch': '切换分支',
+  'Choose the branch to compare with': '选择要对比的分支',
   'Switched to {name}': '已切换到 {name}',
   System: '跟随系统',
   'Task title': '任务标题',

@@ -518,6 +518,7 @@ export const SPANISH: Record<string, string> = {
   'Stop the agent': 'Detener el agente',
   'Switch light, dark or system appearance': 'Cambiar entre apariencia clara, oscura o del sistema',
   'Switch branch': 'Cambiar de rama',
+  'Choose the branch to compare with': 'Elegir la rama con la que comparar',
   'Switched to {name}': 'Cambiado a {name}',
   System: 'Sistema',
   'Task title': 'Título de la tarea',

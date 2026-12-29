@@ -21,11 +21,16 @@ header {
 }
 
 .title {
-  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
   color: var(--color-text-strong);
   font-weight: 600;
-  text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.title app-comparison-base {
+  min-width: 0;
 }
 
 .actions {

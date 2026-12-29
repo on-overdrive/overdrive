@@ -520,6 +520,7 @@ export const FRENCH: Record<string, string> = {
   'Stop the agent': 'Arrêter l’agent',
   'Switch light, dark or system appearance': 'Basculer entre apparence claire, sombre ou système',
   'Switch branch': 'Changer de branche',
+  'Choose the branch to compare with': 'Choisir la branche à laquelle comparer',
   'Switched to {name}': 'Basculé sur {name}',
   System: 'Système',
   'Task title': 'Titre de la tâche',
