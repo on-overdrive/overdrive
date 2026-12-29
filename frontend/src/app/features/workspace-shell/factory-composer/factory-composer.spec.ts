@@ -2,6 +2,9 @@ import { signal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Owner } from '@backend/features/workflows';
+import { ContextMenuStore } from '@core/dialogs/context-menu-store';
+import { DictationStore } from '@core/dictation/dictation-store';
+import { ToastStore } from '@core/notifications/toast-store';
 import { ChatDraftStore } from '@features/chat/chat-draft-store';
 import { FactoryStore } from '@features/factory/factory-store';
 import type { FactoryTask } from '@features/factory/factory-task';
@@ -34,12 +37,15 @@ describe('FactoryComposer', () => {
     stop: vi.fn(),
     undo: vi.fn(),
     dismiss: vi.fn(),
+    discard: vi.fn(),
+    applyProposal: vi.fn(),
   };
   let fixture: ComponentFixture<FactoryComposer>;
   const element = () => fixture.nativeElement as HTMLElement;
   const field = () => element().querySelector('textarea')!;
 
   beforeEach(async () => {
+    localStorage.clear();
     vi.stubGlobal('_wails', undefined);
     // The test environment scrolls nothing.
     Element.prototype.scrollIntoView ??= vi.fn();
@@ -118,6 +124,33 @@ describe('FactoryComposer', () => {
     expect(instructions.send).not.toHaveBeenCalled();
   });
 
+  it('offers the model and the mode for the workflow alone, and the microphone', async () => {
+    const chips = () => [...element().querySelectorAll<HTMLButtonElement>('.chip')];
+    expect(chips().map((chip) => chip.querySelector('span')!.textContent)).toEqual([
+      'Default model',
+      'Auto',
+    ]);
+    chips()[1].click();
+    const [, plan] = TestBed.inject(ContextMenuStore).menu()!.items;
+    plan.run!();
+    await fixture.whenStable();
+    expect(chips()[1].querySelector('span')!.textContent).toBe('Plan');
+    selected.set(login);
+    await fixture.whenStable();
+    expect(element().querySelector('app-factory-assistant-chips')).toBeNull();
+  });
+
+  it('offers to turn dictation on when it is off, without listening', async () => {
+    const dictation = TestBed.inject(DictationStore);
+    dictation.setEnabled(false);
+    await fixture.whenStable();
+    element().querySelector<HTMLButtonElement>('app-chat-dictation-button button')!.click();
+    await vi.waitFor(() => expect(TestBed.inject(ToastStore).toasts()).toHaveLength(1));
+    expect(dictation.enabled()).toBe(false);
+    TestBed.inject(ToastStore).toasts()[0].action!.run();
+    expect(dictation.enabled()).toBe(true);
+  });
+
   it('gives a request the agent did not answer back', async () => {
     assistant.ask.mockResolvedValue(false);
     await type('improve it');
@@ -128,12 +161,21 @@ describe('FactoryComposer', () => {
   it('shows what changed, with a way back only when something did', async () => {
     const undo = () =>
       [...element().querySelectorAll<HTMLButtonElement>('app-factory-answer .button')][0];
-    assistant.answer.set({ workflowId: 'simple', explanation: 'It looks fine.' });
+    assistant.answer.set({
+      workflowId: 'simple',
+      exchangesBefore: 0,
+      explanation: 'It looks fine.',
+    });
     await fixture.whenStable();
     expect(element().querySelector('app-factory-answer')!.textContent).toContain('looks fine');
     expect(undo()).toBeUndefined();
     const before = {} as WorkflowAnswer['before'];
-    assistant.answer.set({ workflowId: 'simple', explanation: 'Added tests.', before });
+    assistant.answer.set({
+      workflowId: 'simple',
+      exchangesBefore: 0,
+      explanation: 'Added tests.',
+      before,
+    });
     await fixture.whenStable();
     undo().click();
     expect(assistant.undo).toHaveBeenCalledOnce();

@@ -11,7 +11,16 @@
           {{ 'Undo' | t }}
         </button>
       }
-      <app-icon-button icon="close" label="Close" [size]="14" (pressed)="assistant.dismiss()" />
+      @if (answer.proposal) {
+        <button type="button" class="button small" (click)="assistant.discard()">
+          {{ 'Discard' | t }}
+        </button>
+        <button type="button" class="button small primary" (click)="assistant.applyProposal()">
+          {{ 'Apply the change' | t }}
+        </button>
+      } @else {
+        <app-icon-button icon="close" label="Close" [size]="14" (pressed)="assistant.dismiss()" />
+      }
     </div>
   </div>
 }

@@ -78,6 +78,10 @@ gets the workflow, not your code. The change applies at once and *Undo* puts the
 workflow back. A stage that would work without asking for permission needs your
 agreement first.
 
+Under the message, choose the model and the effort of the agent for these
+requests, and the mode: *Auto* changes the workflow at once, *Plan* proposes the
+change for you to apply, discard or discuss further. The microphone dictates.
+
 ## Finding a workflow again
 
 The *New workflow* screen shows your favorites, then the workflows you changed

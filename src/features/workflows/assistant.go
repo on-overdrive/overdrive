@@ -32,8 +32,9 @@ type ModeOption struct {
 // Assistants are the agents that can change a workflow, and those its stages
 // can choose.
 type Assistants interface {
-	// Command fails for an agent that cannot answer a single question.
-	Command(providerIdentifier string) (oneshot.Command, error)
+	// Command fails for an agent that cannot answer a single question. An
+	// empty model or effort is the one the agent is set to.
+	Command(providerIdentifier string, model string, effort string) (oneshot.Command, error)
 	Options() []AgentOption
 }
 
@@ -50,6 +51,9 @@ type ImprovementRequest struct {
 	// Exchanges are those before, the oldest first, to follow up on.
 	Exchanges          []Exchange `json:"exchanges"`
 	ProviderIdentifier string     `json:"providerIdentifier"`
+	// Model and Effort are for this request alone; empty for those of the agent.
+	Model  string `json:"model"`
+	Effort string `json:"effort"`
 }
 
 // Improvement is the answer of the agent.
@@ -78,7 +82,7 @@ func (service *AssistantService) Improve(ctx context.Context, request Improvemen
 	if strings.TrimSpace(request.Question) == "" {
 		return Improvement{}, invalid("say what to change in the workflow")
 	}
-	command, err := service.assistants.Command(request.ProviderIdentifier)
+	command, err := service.assistants.Command(request.ProviderIdentifier, request.Model, request.Effort)
 	if err != nil {
 		return Improvement{}, err
 	}

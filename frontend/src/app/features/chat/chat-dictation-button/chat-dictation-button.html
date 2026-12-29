@@ -1,4 +1,4 @@
-@if (enabled() || state() !== 'idle') {
+@if (enabled() || offered() || state() !== 'idle') {
   @if (state() === 'recording') {
     <span class="recording">
       <span class="level" [style.transform]="'scale(' + (0.6 + level() * 0.8) + ')'"></span>

@@ -2186,6 +2186,12 @@ export const SPANISH: Record<string, string> = {
   'New stage': 'Nueva etapa',
   'Add a stage': 'Añadir una etapa',
   'Add a stage here': 'Añadir una etapa aquí',
+  'Changes the workflow at once': 'Cambia el flujo al momento',
+  'Proposes the change, for you to apply': 'Propone el cambio para que usted lo aplique',
+  'A change is ready to apply': 'Hay un cambio listo para aplicar',
+  'Apply the change': 'Aplicar el cambio',
+  'Voice dictation is off.': 'El dictado por voz está desactivado.',
+  'Turn it on': 'Activarlo',
   'Choosing the project…': 'Eligiendo el proyecto…',
   'The agent picks the project from what you write, then the branch is named after the task':
     'El agente elige el proyecto según lo que escriba y la rama toma el nombre de la tarea',

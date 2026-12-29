@@ -21,6 +21,7 @@ import { agentTerminalId, TerminalStatesStore } from '@features/layout/terminal-
 import { ContextUsage } from '@features/task-view/context-usage/context-usage';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
+import { FactoryAssistantChips } from '../factory-assistant-chips/factory-assistant-chips';
 import { FactoryAnswer } from '../factory-answer/factory-answer';
 
 const MENTION_LIMIT = 8;
@@ -36,7 +37,7 @@ const FACTORY_MENTIONED = /(^|\s)@factory(?=$|[\s.,;:!?])[.,;:!?]*/giu;
  */
 @Component({
   selector: 'app-factory-composer',
-  imports: [ChatComposer, ContextUsage, FactoryAnswer, TranslatePipe],
+  imports: [ChatComposer, ContextUsage, FactoryAnswer, FactoryAssistantChips, TranslatePipe],
   templateUrl: './factory-composer.html',
   styleUrl: './factory-composer.css',
 })

@@ -12,6 +12,7 @@ import (
 	"github.com/overdrive-app/overdrive/src/features/teams"
 	"github.com/overdrive-app/overdrive/src/features/workflows"
 	"github.com/overdrive-app/overdrive/src/shared/failures"
+	"github.com/overdrive-app/overdrive/src/shared/oneshot"
 )
 
 // workflowAgents gives the messages the user writes in the factory to the
@@ -170,6 +171,11 @@ func withoutStages(servers func(string, []string) []agents.MCPServer, settings w
 // those its stages can choose.
 type workflowAssistants struct {
 	assistantAgents
+}
+
+// Command is that of an agent, with the model and the effort of the request.
+func (adapter workflowAssistants) Command(providerIdentifier string, model string, effort string) (oneshot.Command, error) {
+	return adapter.commandWith(providerIdentifier, agents.WorkOptions{Model: model, Effort: effort})
 }
 
 // Options gives the agents a stage can start with an instruction, as its

@@ -6,14 +6,19 @@ import { AgentsStore } from '@core/workspace/agents-store';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { FactoryStore } from './factory-store';
 import { unguardedStages } from './unguarded-stages';
+import { WorkflowAssistantSettings } from './workflow-assistant-settings';
 import { withInput } from './workflow-input';
 
 /** What the agent answered about a workflow. */
 export interface WorkflowAnswer {
   workflowId: string;
   explanation: string;
+  /** How many exchanges came before what this answer proposes or changed. */
+  exchangesBefore: number;
   /** The workflow before the agent changed it; undefined when it only replied. */
   before?: Workflow;
+  /** What the agent proposes, until the user applies it. */
+  proposal?: { from: Workflow; changed: Workflow };
 }
 
 /** Changes the workflow on screen as the user asks the default agent to. */
@@ -21,6 +26,7 @@ export interface WorkflowAnswer {
 export class WorkflowAssistantStore {
   private readonly factory = inject(FactoryStore);
   private readonly agents = inject(AgentsStore);
+  private readonly settings = inject(WorkflowAssistantSettings);
   private readonly confirmations = inject(ConfirmationStore);
   private readonly toasts = inject(ToastStore);
   private readonly i18n = inject(I18nStore);
@@ -43,27 +49,50 @@ export class WorkflowAssistantStore {
     if (!before || this.pending()) {
       return false;
     }
+    const proposal = this.answer()?.proposal;
+    if (proposal && !this.current(proposal.from)) {
+      // The proposal is about a workflow the user changed since.
+      this.discard();
+    }
     this.pending.set(true);
-    this.lastAnswer.set(undefined);
     const exchanges = this.exchanges.get(before.id) ?? [];
+    // The answer whose proposal this request follows up on.
+    const shown = this.answer();
+    const discussed = shown?.proposal ? shown : undefined;
     const request = AssistantService.Improve({
-      // With its input, even one the user never changed, for the agent to change it.
-      workflow: withInput(before, {}),
+      // A follow-up is about what was just proposed, and with its input, even one the user never changed, for the agent to change it.
+      workflow: withInput(discussed?.proposal?.changed ?? before, {}),
       question,
       exchanges,
-      providerIdentifier: this.agents.defaultProvider(),
+      providerIdentifier: this.settings.provider(),
+      model: this.settings.model(),
+      effort: this.settings.effort(),
     });
     this.request = request;
     try {
       const { explanation, workflow } = await request;
-      if (this.request !== request || (workflow && !(await this.apply(before, workflow)))) {
+      if (this.request !== request) {
+        return false;
+      }
+      const planned = this.settings.mode() === 'plan';
+      if (workflow && !planned && !(await this.apply(before, workflow))) {
         return false;
       }
       this.exchanges.set(before.id, [...exchanges, { question, explanation }]);
       this.lastAnswer.set({
         workflowId: before.id,
-        explanation: explanation || this.i18n.t('The workflow is changed'),
-        before: workflow ? before : undefined,
+        exchangesBefore: discussed ? discussed.exchangesBefore : exchanges.length,
+        explanation:
+          explanation ||
+          this.i18n.t(planned ? 'A change is ready to apply' : 'The workflow is changed'),
+        before: workflow && !planned ? before : undefined,
+        // A question about a proposal leaves it there to apply.
+        proposal:
+          workflow && planned
+            ? { from: before, changed: workflow }
+            : workflow
+              ? undefined
+              : discussed?.proposal,
       });
       return true;
     } catch (error) {
@@ -89,12 +118,36 @@ export class WorkflowAssistantStore {
   /** Puts the workflow back as it was before the last answer. */
   async undo(): Promise<void> {
     const before = this.lastAnswer()?.before;
-    this.dismiss();
+    this.discard();
     if (before) {
-      // The next request must not build on what is no longer there.
-      this.exchanges.set(before.id, (this.exchanges.get(before.id) ?? []).slice(0, -1));
       await this.factory.restore(before);
     }
+  }
+
+  /** Applies what the agent proposed; it stays there when it cannot. */
+  async applyProposal(): Promise<void> {
+    const answer = this.answer();
+    if (!answer?.proposal || this.pending()) {
+      return;
+    }
+    const { from, changed } = answer.proposal;
+    try {
+      if (await this.apply(from, changed)) {
+        this.lastAnswer.set({ ...answer, before: from, proposal: undefined });
+      }
+    } catch (error) {
+      this.toasts.showFailure(error);
+    }
+  }
+
+  /** Forgets the last answer, for the next request not to build on what is not there. */
+  discard(): void {
+    const answer = this.lastAnswer();
+    if (answer) {
+      const exchanges = this.exchanges.get(answer.workflowId) ?? [];
+      this.exchanges.set(answer.workflowId, exchanges.slice(0, answer.exchangesBefore));
+    }
+    this.dismiss();
   }
 
   dismiss(): void {
@@ -120,8 +173,7 @@ export class WorkflowAssistantStore {
     if (!agreed) {
       return false;
     }
-    const current = this.factory.workflows().find((workflow) => workflow.id === before.id);
-    if (JSON.stringify(current) !== JSON.stringify(before)) {
+    if (!this.current(before)) {
       this.toasts.show(
         this.i18n.t('The workflow changed while the agent worked on it: ask again'),
         'warning',
@@ -130,5 +182,11 @@ export class WorkflowAssistantStore {
     }
     await this.factory.replace(changed);
     return true;
+  }
+
+  /** Whether a workflow is still as it was. */
+  private current(before: Workflow): boolean {
+    const current = this.factory.workflows().find((workflow) => workflow.id === before.id);
+    return JSON.stringify(current) === JSON.stringify(before);
   }
 }

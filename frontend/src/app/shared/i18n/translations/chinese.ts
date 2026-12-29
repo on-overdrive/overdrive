@@ -2109,6 +2109,12 @@ export const CHINESE: Record<string, string> = {
   'New stage': '新阶段',
   'Add a stage': '添加阶段',
   'Add a stage here': '在此处添加阶段',
+  'Changes the workflow at once': '立即更改工作流',
+  'Proposes the change, for you to apply': '提出更改，由你来应用',
+  'A change is ready to apply': '有更改可供应用',
+  'Apply the change': '应用更改',
+  'Voice dictation is off.': '语音听写已关闭。',
+  'Turn it on': '开启',
   'Choosing the project…': '正在选择项目…',
   'The agent picks the project from what you write, then the branch is named after the task':
     '智能体根据你写的内容选择项目，分支以任务命名',

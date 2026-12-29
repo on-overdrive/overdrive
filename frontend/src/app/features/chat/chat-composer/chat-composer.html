@@ -71,6 +71,7 @@
     [disabled]="disabled()"
     [shellMode]="shellMode()"
     [canSend]="canSend()"
+    [dictationOffered]="dictationOffered()"
     (click)="$event.stopPropagation()"
     (mentionRequested)="mentionFiles()"
     (command)="sent.emit($event)"
@@ -78,6 +79,9 @@
     (stopped)="stopped.emit()"
     (sendRequested)="send()"
   >
+    <ng-container ngProjectAs="[chatComposerSetting]">
+      <ng-content select="[chatComposerSetting]" />
+    </ng-container>
     <ng-container ngProjectAs="[chatComposerTool]">
       <ng-content select="[chatComposerTool]" />
     </ng-container>

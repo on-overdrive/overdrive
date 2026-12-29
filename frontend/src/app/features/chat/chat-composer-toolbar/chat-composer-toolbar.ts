@@ -26,6 +26,8 @@ export class ChatComposerToolbar {
   readonly running = input(true);
   /** Whether the message will run as a shell command. */
   readonly shellMode = input(false);
+  /** Shows the microphone even when the settings turn dictation off. */
+  readonly dictationOffered = input(false);
   readonly canSend = input(false);
   readonly mentionRequested = output();
   /** A command to send the agent, such as a change of model. */

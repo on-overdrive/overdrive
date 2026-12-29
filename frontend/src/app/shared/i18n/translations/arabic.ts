@@ -2148,6 +2148,12 @@ export const ARABIC: Record<string, string> = {
   'New stage': 'مرحلة جديدة',
   'Add a stage': 'إضافة مرحلة',
   'Add a stage here': 'إضافة مرحلة هنا',
+  'Changes the workflow at once': 'يغيّر سير العمل فورًا',
+  'Proposes the change, for you to apply': 'يقترح التغيير لتطبّقه أنت',
+  'A change is ready to apply': 'هناك تغيير جاهز للتطبيق',
+  'Apply the change': 'تطبيق التغيير',
+  'Voice dictation is off.': 'الإملاء الصوتي متوقف.',
+  'Turn it on': 'تشغيله',
   'Choosing the project…': 'جارٍ اختيار المشروع…',
   'The agent picks the project from what you write, then the branch is named after the task':
     'يختار الوكيل المشروع مما تكتبه، ثم يُسمى الفرع باسم المهمة',

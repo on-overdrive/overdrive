@@ -11,10 +11,16 @@
   [running]="running()"
   [working]="working()"
   [held]="held()"
+  [dictationOffered]="true"
   (sent)="send($event)"
   (stopped)="stop()"
   (terminalNeeded)="openTask()"
 >
+  <ng-container ngProjectAs="[chatComposerSetting]">
+    @if (asksFactory()) {
+      <app-factory-assistant-chips />
+    }
+  </ng-container>
   <ng-container ngProjectAs="[chatComposerTool]">
     <span class="recipients" [title]="names()">{{
       asksFactory()

@@ -94,6 +94,12 @@ export interface ImprovementRequest {
      */
     "exchanges": Exchange[] | null;
     "providerIdentifier": string;
+
+    /**
+     * Model and Effort are for this request alone; empty for those of the agent.
+     */
+    "model": string;
+    "effort": string;
 }
 
 /**

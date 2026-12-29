@@ -6,6 +6,7 @@ import { ConfirmationStore } from '@core/dialogs/confirmation-store';
 import { ToastStore } from '@core/notifications/toast-store';
 import { AgentsStore } from '@core/workspace/agents-store';
 import { FactoryStore } from './factory-store';
+import { WorkflowAssistantSettings } from './workflow-assistant-settings';
 import { WorkflowAssistantStore } from './workflow-assistant-store';
 import { workflowFrom, WORKFLOW_TEMPLATES } from './workflow-templates';
 
@@ -23,11 +24,18 @@ describe('WorkflowAssistantStore', () => {
   const show = vi.fn();
   const showFailure = vi.fn();
   let answers: unknown[];
-  let requests: { question: string; exchanges: unknown[]; workflow: Workflow }[];
+  let requests: {
+    model: string;
+    effort: string;
+    question: string;
+    exchanges: unknown[];
+    workflow: Workflow;
+  }[];
   let store: WorkflowAssistantStore;
 
   beforeEach(() => {
     vi.clearAllMocks();
+    localStorage.clear();
     workflow.set(simple);
     answers = [];
     requests = [];
@@ -83,6 +91,56 @@ describe('WorkflowAssistantStore', () => {
     await store.ask('improve it');
     await store.ask('the review');
     expect(requests[1].exchanges).toEqual([{ question: 'improve it', explanation: 'Which one?' }]);
+  });
+
+  it('asks with the model and the effort chosen', async () => {
+    answers = [{ explanation: 'Fine.', workflow: null }];
+    const settings = TestBed.inject(WorkflowAssistantSettings);
+    settings.chooseModel('opus');
+    settings.chooseEffort('high');
+    await store.ask('is it good?');
+    expect(requests[0]).toMatchObject({ model: 'opus', effort: 'high' });
+  });
+
+  it('proposes in plan mode, follows up on the proposal, then applies it', async () => {
+    const better = { ...simple, name: 'Even better' };
+    answers = [
+      { explanation: 'Rename it.', workflow: renamed },
+      { explanation: 'Or this.', workflow: better },
+      { explanation: 'Because.', workflow: null },
+    ];
+    TestBed.inject(WorkflowAssistantSettings).chooseMode('plan');
+    await store.ask('a better name');
+    await store.ask('another');
+    await store.ask('why?');
+    expect(requests.map((request) => request.workflow.name)).toEqual([
+      simple.name,
+      'Better',
+      'Even better',
+    ]);
+    expect(replace).not.toHaveBeenCalled();
+    await store.applyProposal();
+    expect(replace).toHaveBeenCalledExactlyOnceWith(better);
+    expect(store.answer()).toMatchObject({ before: simple, proposal: undefined });
+    answers = [{ explanation: 'Fine.', workflow: null }];
+    await store.undo();
+    await store.ask('is it good?');
+    expect(requests[3].exchanges).toEqual([]);
+  });
+
+  it('forgets a proposal once discarded, or about a workflow changed since', async () => {
+    const proposed = { explanation: 'Rename it.', workflow: renamed };
+    answers = [proposed, proposed, proposed];
+    TestBed.inject(WorkflowAssistantSettings).chooseMode('plan');
+    await store.ask('a better name');
+    store.discard();
+    await store.ask('a better name');
+    workflow.set({ ...simple, icon: 'plan' });
+    await store.applyProposal();
+    expect(replace).not.toHaveBeenCalled();
+    expect(show).toHaveBeenCalledOnce();
+    await store.ask('a better name');
+    expect(requests[2]).toMatchObject({ exchanges: [], workflow: { icon: 'plan' } });
   });
 
   it('never loses what the user changed meanwhile', async () => {

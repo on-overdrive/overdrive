@@ -3,6 +3,7 @@ package workflows
 import (
 	"context"
 	"runtime"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -13,8 +14,8 @@ import (
 
 type fakeAssistants struct{ arguments []string }
 
-func (assistants fakeAssistants) Command(string) (oneshot.Command, error) {
-	return oneshot.Command{AgentName: "Fake", Arguments: assistants.arguments}, nil
+func (assistants fakeAssistants) Command(_ string, model string, effort string) (oneshot.Command, error) {
+	return oneshot.Command{AgentName: "Fake", Arguments: append(slices.Clone(assistants.arguments), model, effort)}, nil
 }
 
 func (fakeAssistants) Options() []AgentOption {
@@ -109,8 +110,8 @@ func TestImproveAsksTheAgent(t *testing.T) {
 	}
 	service, _ := newTestService(t)
 	assistant := NewAssistantService(service.repository, fakeAssistants{arguments: []string{"echo", "It looks fine."}})
-	improvement, err := assistant.Improve(context.Background(), ImprovementRequest{Workflow: improvable(), Question: "is it good?"})
-	if err != nil || improvement.Explanation != "It looks fine." || improvement.Workflow != nil {
+	improvement, err := assistant.Improve(context.Background(), ImprovementRequest{Workflow: improvable(), Question: "is it good?", Model: "opus", Effort: "high"})
+	if err != nil || improvement.Explanation != "It looks fine. opus high" || improvement.Workflow != nil {
 		t.Fatalf("improvement = %+v, %v", improvement, err)
 	}
 	if _, err := assistant.Improve(context.Background(), ImprovementRequest{Workflow: improvable()}); !failures.Is(err, failures.KindInvalidInput) {

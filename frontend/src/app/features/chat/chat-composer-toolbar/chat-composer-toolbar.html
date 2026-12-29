@@ -25,12 +25,17 @@
     [working]="working()"
   />
 }
+<ng-content select="[chatComposerSetting]" />
 @if (shellMode()) {
   <span class="shell-badge">{{ 'Shell mode' | t }}</span>
 }
 <span class="spacer"></span>
 <ng-content select="[chatComposerTool]" />
-<app-chat-dictation-button [disabled]="disabled()" (transcribed)="transcribed.emit($event)" />
+<app-chat-dictation-button
+  [disabled]="disabled()"
+  [offered]="dictationOffered()"
+  (transcribed)="transcribed.emit($event)"
+/>
 @if (working()) {
   <button
     type="button"

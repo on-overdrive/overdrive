@@ -64,6 +64,8 @@ export class ChatComposer {
   readonly running = input(true);
   /** Keeps the message in the field for now, while it can still be written. */
   readonly held = input(false);
+  /** Shows the microphone even when the settings turn dictation off. */
+  readonly dictationOffered = input(false);
   readonly placeholder = input('Message the agent, tag @files, or use /commands');
   /** Whether the agent works and can take a message before its turn ends. */
   readonly hurriable = input(false);

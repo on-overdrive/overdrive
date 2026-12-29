@@ -1,6 +1,7 @@
 package app
 
 import (
+	"cmp"
 	"encoding/base64"
 	"fmt"
 	"strings"
@@ -25,6 +26,11 @@ type assistantAgents struct {
 }
 
 func (adapter assistantAgents) Command(providerIdentifier string) (assistant.Command, error) {
+	return adapter.commandWith(providerIdentifier, agents.WorkOptions{})
+}
+
+// commandWith is the command with a model or an effort chosen for this once.
+func (adapter assistantAgents) commandWith(providerIdentifier string, once agents.WorkOptions) (assistant.Command, error) {
 	provider, err := adapter.registry.Find(providerIdentifier)
 	if err != nil {
 		return assistant.Command{}, err
@@ -37,11 +43,8 @@ func (adapter assistantAgents) Command(providerIdentifier string) (assistant.Com
 	}
 	options := adapter.options.Options()[providerIdentifier]
 	chosen := options.Work[adapter.work]
-	model := strings.TrimSpace(chosen.Model)
-	if model == "" {
-		model = strings.TrimSpace(options.Model)
-	}
-	effort := adapter.options.Catalogs()[providerIdentifier].EffortArgumentsFor(chosen.Effort)
+	model := cmp.Or(strings.TrimSpace(once.Model), strings.TrimSpace(chosen.Model), strings.TrimSpace(options.Model))
+	effort := adapter.options.Catalogs()[providerIdentifier].EffortArgumentsFor(cmp.Or(once.Effort, chosen.Effort))
 	return assistant.Command{AgentName: name, Arguments: oneShot.OneShot(model, effort...).Arguments}, nil
 }
 

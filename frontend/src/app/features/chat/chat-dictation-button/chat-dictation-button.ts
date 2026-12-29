@@ -13,8 +13,8 @@ const SECOND_MILLISECONDS = 1000;
 
 /**
  * The button that dictates a message: a first press listens, a second one
- * transcribes what was said. Shows nothing unless the settings offer
- * dictation, though one under way still ends.
+ * transcribes what was said. Shows nothing unless the settings or the place it
+ * is in offer dictation, though one under way still ends.
  */
 @Component({
   selector: 'app-chat-dictation-button',
@@ -24,6 +24,8 @@ const SECOND_MILLISECONDS = 1000;
 })
 export class ChatDictationButton {
   readonly disabled = input(false);
+  /** Shows the button even when the settings turn dictation off, to turn it on. */
+  readonly offered = input(false);
   /** What was said, to put where the cursor is. */
   readonly transcribed = output<string>();
 
@@ -105,8 +107,15 @@ export class ChatDictationButton {
     }, SECOND_MILLISECONDS);
   }
 
-  /** Whether whisper.cpp and a model are there; says what is missing otherwise. */
+  /** Whether dictation is on, with whisper.cpp and a model; says what is missing otherwise. */
   private async ready(): Promise<boolean> {
+    if (!this.store.enabled()) {
+      this.toasts.show('Voice dictation is off.', 'information', {
+        label: 'Turn it on',
+        run: () => this.store.setEnabled(true),
+      });
+      return false;
+    }
     if (this.store.ready()) {
       return true;
     }

@@ -2316,6 +2316,12 @@ export const FRENCH: Record<string, string> = {
   'New stage': 'Nouvelle étape',
   'Add a stage': 'Ajouter une étape',
   'Add a stage here': 'Ajouter une étape ici',
+  'Changes the workflow at once': 'Modifie le workflow aussitôt',
+  'Proposes the change, for you to apply': 'Propose la modification, à vous de l’appliquer',
+  'A change is ready to apply': 'Une modification est prête à être appliquée',
+  'Apply the change': 'Appliquer la modification',
+  'Voice dictation is off.': 'La dictée vocale est désactivée.',
+  'Turn it on': 'L’activer',
   'Choosing the project…': 'Choix du projet…',
   'The agent picks the project from what you write, then the branch is named after the task':
     'L’agent choisit le projet d’après ce que vous écrivez, puis la branche prend le nom de la tâche',
