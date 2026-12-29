@@ -7,6 +7,7 @@
       [checked]="!!choice.link"
       (change)="toggle(choice.stage.id, box.checked)"
     />
+    <app-icon [name]="iconOf(choice.stage.icon)" [size]="14" />
     {{ choice.stage.name }}
   </label>
   @if (choice.link; as link) {

@@ -1,13 +1,15 @@
 import { Component, computed, inject, input } from '@angular/core';
 import type { Stage } from '@backend/features/workflows';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
+import { Icon } from '@shared/icon/icon';
 import { FactoryStore } from '../factory-store';
+import { stageIcon } from '../stage-icon';
 import { withLink, withoutLink } from '../workflow-edits';
 
 /** The stages that may follow a stage, to choose with the condition of each. */
 @Component({
   selector: 'app-stage-links',
-  imports: [TranslatePipe],
+  imports: [Icon, TranslatePipe],
   templateUrl: './stage-links.html',
   styleUrl: './stage-links.css',
 })
@@ -15,6 +17,7 @@ export class StageLinks {
   private readonly store = inject(FactoryStore);
   readonly stage = input.required<Stage>();
 
+  protected readonly iconOf = stageIcon;
   protected readonly choices = computed(() => {
     const workflow = this.store.workflow();
     const from = this.stage().id;

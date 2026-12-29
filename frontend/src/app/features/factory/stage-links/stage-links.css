@@ -9,3 +9,11 @@ label {
   align-items: center;
   cursor: pointer;
 }
+label app-icon {
+  color: var(--color-text-muted);
+}
+/* The condition belongs to the stage over it. */
+.text-input {
+  width: auto;
+  margin-inline-start: var(--space-7);
+}
