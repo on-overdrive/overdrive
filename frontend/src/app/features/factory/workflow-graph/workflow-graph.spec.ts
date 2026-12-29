@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { TaskStatus, type Task } from '@backend/domain';
-import { InputSource, type Link } from '@backend/features/workflows';
+import { InputSource, Owner, type Link } from '@backend/features/workflows';
 import { ContextMenuStore } from '@core/dialogs/context-menu-store';
 import { ReviewsStore } from '@core/integrations/reviews-store';
 import { PanelsStore } from '@core/workspace/panels-store';
@@ -21,7 +21,8 @@ const task = {
   worktreePath: '/fix',
   status: TaskStatus.TaskStatusRunning,
 } as Task;
-const entry = factoryTask(task, [workflow], undefined) as FactoryTask;
+const placement = { taskId: 'task', workflowId: 'simple', stageId: 'build', owner: Owner.$zero };
+const entry = factoryTask(task, [workflow], placement) as FactoryTask;
 
 function pointer(type: string, x: number, y: number): MouseEvent {
   const event = new MouseEvent(type, { bubbles: true, clientX: x, clientY: y, button: 0 });
@@ -172,7 +173,10 @@ describe('WorkflowGraph', () => {
     expect(labels('.header')).not.toContain('Link to');
     expect(labels('.canvas')).toContain('Show the whole graph');
     menuOf('.header')[0].run!();
-    expect(openNewTask).toHaveBeenCalledWith('web', undefined);
+    expect(openNewTask).toHaveBeenCalledWith('web', undefined, {
+      workflowId: 'simple',
+      stageId: 'build',
+    });
   });
 
   it('moves a stage where it is dropped, without choosing it', () => {

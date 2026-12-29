@@ -2,6 +2,7 @@ package tasks
 
 import (
 	"context"
+	"errors"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -39,6 +40,8 @@ type Dependencies struct {
 	// Workflows tells the stage of a task in the context of its agent; nil
 	// tells nothing.
 	Workflows WorkflowStandings
+	// Factory takes the tasks created from the factory; nil without one.
+	Factory Factory
 	// OverdriveTools lists the MCP tools of Overdrive; nil lists none.
 	OverdriveTools OverdriveTools
 	// Conversations reads the cost of resuming a conversation, for the token
@@ -126,6 +129,15 @@ type CreateRequest struct {
 	LeadTaskID string `json:"leadTaskId,omitempty"`
 	// LeadTerminalID is the terminal of that agent; empty for the first one.
 	LeadTerminalID string `json:"leadTerminalId,omitempty"`
+	// FactoryStage is where the task starts in the factory; nil for a task that
+	// is not in it.
+	FactoryStage *FactoryStage `json:"factoryStage,omitempty"`
+}
+
+// FactoryStage is a stage of a workflow of the factory.
+type FactoryStage struct {
+	WorkflowID string `json:"workflowId"`
+	StageID    string `json:"stageId"`
 }
 
 // Create records the task and prepares it in the background: worktree,
@@ -160,6 +172,9 @@ func (orchestrator *Orchestrator) Create(request CreateRequest) (domain.Task, er
 	if err := orchestrator.dependencies.Repository.Save(task); err != nil {
 		return domain.Task{}, err
 	}
+	if err := orchestrator.enterFactory(task, request); err != nil {
+		return domain.Task{}, errors.Join(err, orchestrator.dependencies.Repository.Delete(task.ID))
+	}
 	orchestrator.publishTask(task)
 
 	taskContext := domain.TaskContext{
@@ -170,6 +185,19 @@ func (orchestrator *Orchestrator) Create(request CreateRequest) (domain.Task, er
 	}
 	go orchestrator.prepare(task, project, request, taskContext)
 	return task, nil
+}
+
+// enterFactory puts a task created from the factory in its stage, which its
+// agent learns when it starts.
+func (orchestrator *Orchestrator) enterFactory(task domain.Task, request CreateRequest) error {
+	if request.FactoryStage == nil || orchestrator.dependencies.Factory == nil {
+		return nil
+	}
+	return orchestrator.dependencies.Factory.Enter(task.ID, *request.FactoryStage, AgentStartRequest{
+		ProviderIdentifier: task.ProviderIdentifier,
+		Choice:             domain.ModelChoice{Model: strings.TrimSpace(request.Model), Effort: request.Effort},
+		Mode:               request.Mode,
+	})
 }
 
 func (orchestrator *Orchestrator) prepare(task domain.Task, project domain.Project, request CreateRequest, taskContext domain.TaskContext) {

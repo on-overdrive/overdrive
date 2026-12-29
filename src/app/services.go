@@ -249,6 +249,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		Issues:         trackerIssues{jira: jiraService, linear: linearService},
 		SSHConnections: sshConnectionNames{repository: sshRepository},
 		Workflows:      workflowStandings{repository: workflowRepository, settings: settingsRepository},
+		Factory:        workflowEntrances{repository: workflowRepository, publisher: bus},
 		OverdriveTools: overdriveTools{settings: settingsRepository},
 		Conversations: agentConversations{
 			launcher:         agentLauncher{registry: agentRegistry},

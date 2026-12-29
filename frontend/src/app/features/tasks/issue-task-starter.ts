@@ -7,7 +7,7 @@ import {
 } from '@core/integrations/issue-trackers-store';
 import { AgentsStore } from '@core/workspace/agents-store';
 import { ContextProfilesStore } from '@core/workspace/context-profiles-store';
-import type { NewTaskAgent } from '@core/workspace/selection-store';
+import type { FactoryPlace, NewTaskAgent } from '@core/workspace/selection-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { IssueAssignment } from './issue-assignment';
 import { issueDescription } from './issue-description';
@@ -29,6 +29,7 @@ export class IssueTaskStarter {
     chosen: Project | undefined,
     { key, summary }: TrackerIssueSummary,
     offered?: NewTaskAgent,
+    factoryStage?: FactoryPlace,
   ): Promise<boolean> {
     const issue = await this.read(key);
     if (!(await this.assignment.mayStart(issue))) {
@@ -58,6 +59,7 @@ export class IssueTaskStarter {
       model: agent?.model,
       effort: agent?.effort,
       mode: agent?.mode,
+      factoryStage,
     });
     return true;
   }

@@ -14,8 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   project in the stages of a workflow, over the whole window. Start from one of
   three workflows or from a custom one, add others beside it, and edit their
   stages and the links between them; Cancel puts the workflow back as it was
-  before you edited it. Tasks take their stage from their
-  pull request until you drag them to another; stages are for an agent or for
+  before you edited it. It holds the tasks created from it, and those you add from
+  their menu in the sidebar. A task added takes its stage from its
+  pull request, until you drag it to another; stages are for an agent or for
   you, and each task can be given to the other. Drag the stages to arrange the
   graph, drag its background or scroll to move around it, and zoom or center it
   again with its buttons. Drag a dot on the
@@ -130,6 +131,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Only the tasks created from the factory, or added to it, show there and follow
+  a workflow. Those in progress leave it with this update: choose Add to the
+  factory in their menu in the sidebar to put them back. Tasks started by an
+  agent stay out too, and closing a workflow keeps its tasks for when it opens
+  again.
+- A light runs around the mark of the tasks whose agent works, in the factory.
 - The menus of a project and of a bot conversation gather the groups and
   folders to move it to in a submenu, Move to group or Move to folder, instead
   of one entry for each.

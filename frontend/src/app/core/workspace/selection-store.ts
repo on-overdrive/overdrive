@@ -18,6 +18,12 @@ export interface NewTaskAgent {
   mode: string;
 }
 
+/** Where a new task starts in the factory. */
+export interface FactoryPlace {
+  workflowId: string;
+  stageId: string;
+}
+
 /**
  * The task on screen, or the bot in its place, and the view of the sidebar,
  * kept in step: the bots view shows the last bot, the others the last task.
@@ -41,6 +47,8 @@ export class SelectionStore {
   readonly projectIdForNewTask = signal<string | undefined>(undefined);
   /** The agent the new task is offered; undefined for the usual one. */
   readonly agentForNewTask = signal<NewTaskAgent | undefined>(undefined);
+  /** Where the new task starts in the factory; undefined for a task that is not in it. */
+  readonly factoryPlaceForNewTask = signal<FactoryPlace | undefined>(undefined);
   /** The workspace a new agent starts in. */
   readonly taskIdForNewAgent = signal<string | undefined>(undefined);
   /** The session whose work goes to another agent. */
@@ -113,8 +121,9 @@ export class SelectionStore {
     this.setSidebarView('bots');
   }
 
-  openNewTask(projectId: string, agent?: NewTaskAgent): void {
+  openNewTask(projectId: string, agent?: NewTaskAgent, factoryPlace?: FactoryPlace): void {
     this.agentForNewTask.set(agent);
+    this.factoryPlaceForNewTask.set(factoryPlace);
     this.projectIdForNewTask.set(projectId);
   }
 

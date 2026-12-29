@@ -130,6 +130,12 @@ export interface CreateRequest {
      * LeadTerminalID is the terminal of that agent; empty for the first one.
      */
     "leadTerminalId"?: string;
+
+    /**
+     * FactoryStage is where the task starts in the factory; nil for a task that
+     * is not in it.
+     */
+    "factoryStage"?: FactoryStage | null;
 }
 
 /**
@@ -139,6 +145,14 @@ export interface DeleteRequest {
     "taskId": string;
     "deleteBranch": boolean;
     "force": boolean;
+}
+
+/**
+ * FactoryStage is a stage of a workflow of the factory.
+ */
+export interface FactoryStage {
+    "workflowId": string;
+    "stageId": string;
 }
 
 /**

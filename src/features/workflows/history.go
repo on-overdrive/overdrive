@@ -29,8 +29,8 @@ func (service *Service) SetFavorite(id string, favorite bool) error {
 	return service.repository.setFavorite(id, favorite)
 }
 
-// Close takes a workflow out of the factory. Its tasks stay, and follow their
-// pull request in the workflows left. One that is neither changed nor a
+// Close takes a workflow out of the factory, with its tasks, which come back
+// with it: their worktrees stay. One that is neither changed nor a
 // favorite is forgotten: it is still where it came from.
 func (service *Service) Close(id string) error {
 	service.moving.Lock()
@@ -38,8 +38,8 @@ func (service *Service) Close(id string) error {
 	return service.repository.close(id, service.now())
 }
 
-// Reopen puts a closed workflow back in the factory, after the others: the
-// first one takes the new tasks.
+// Reopen puts a closed workflow back in the factory with its tasks, after the
+// others.
 func (service *Service) Reopen(id string) (Workflow, error) {
 	if err := service.repository.reopen(id, service.now()); err != nil {
 		return Workflow{}, err
@@ -99,7 +99,6 @@ func (repository *Repository) close(id string, at time.Time) error {
 		arguments []any
 	}{
 		{`DELETE FROM workflows WHERE id = ? AND favorite = 0 AND updated_at = ''`, []any{id}},
-		{`DELETE FROM workflow_placements WHERE workflow_id = ?`, []any{id}},
 		// A favorite never changed is dated too, to stay once no longer a favorite.
 		{`UPDATE workflows SET closed = 1, updated_at = CASE updated_at WHEN '' THEN ? ELSE updated_at END WHERE id = ?`,
 			[]any{database.FormatTime(at), id}},

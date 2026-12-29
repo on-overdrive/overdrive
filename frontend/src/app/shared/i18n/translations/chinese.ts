@@ -2239,4 +2239,10 @@ export const CHINESE: Record<string, string> = {
   'Shows the tasks of every project in the stages of a workflow. Agents move their tasks on by themselves, and start on the instruction of each stage':
     '在工作流的各个阶段中显示所有项目的任务。代理会自行推进任务，并从每个阶段的指令开始',
   'Conversation of {date}': '{date} 的对话',
+  'Add to the factory': '添加到工厂',
+  'Remove from the factory': '从工厂移除',
+  '{task} is in the factory': '{task} 已在工厂中',
+  '{task} left the factory': '{task} 已离开工厂',
+  'Create one from the input of the graph, or add one from its menu in the sidebar':
+    '从图的输入处新建一个，或在侧边栏的任务菜单中添加',
 };

@@ -161,14 +161,3 @@ func TestAMessageTakesItsTaskToAStage(t *testing.T) {
 		t.Fatalf("stage %q, switched = %+v, told = %+v", stageOf(t, service), agents.switched, agents.told)
 	}
 }
-
-func TestATaskStartedForAStageDoesNotKeepItsModel(t *testing.T) {
-	service, agents := checkedBy(t, AgentChoice{ProviderIdentifier: "claude-code", Effort: "max"})
-	if err := service.StartedAs("task", AgentChoice{ProviderIdentifier: "claude-code", Model: "sonnet", Mode: "plan"}); err != nil {
-		t.Fatal(err)
-	}
-	finish(t, service, "Build", "Check")
-	if want := (AgentChoice{ProviderIdentifier: "claude-code", Effort: "max"}); agents.switched[0] != want {
-		t.Fatalf("switched to %+v, want %+v", agents.switched[0], want)
-	}
-}

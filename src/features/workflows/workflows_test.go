@@ -128,6 +128,7 @@ func TestPlacementsGoWithTheirTaskOrWorkflow(t *testing.T) {
 	if placements, _ := service.Placements(); len(placements) != 1 || placements[0].TaskID != "kept" {
 		t.Errorf("placements after the task = %+v", placements)
 	}
+	// Closed without a change, the workflow is deleted.
 	if err := service.Close(workflow.ID); err != nil {
 		t.Fatal(err)
 	}

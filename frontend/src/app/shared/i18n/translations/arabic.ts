@@ -2280,4 +2280,10 @@ export const ARABIC: Record<string, string> = {
   'Shows the tasks of every project in the stages of a workflow. Agents move their tasks on by themselves, and start on the instruction of each stage':
     'يعرض مهام كل المشاريع ضمن مراحل سير عمل. يدفع الوكلاء مهامهم إلى الأمام بأنفسهم ويبدؤون بتعليمات كل مرحلة',
   'Conversation of {date}': 'محادثة {date}',
+  'Add to the factory': 'إضافة إلى المصنع',
+  'Remove from the factory': 'إزالة من المصنع',
+  '{task} is in the factory': '{task} في المصنع',
+  '{task} left the factory': 'غادرت {task} المصنع',
+  'Create one from the input of the graph, or add one from its menu in the sidebar':
+    'أنشئ واحدة من مدخل المخطط، أو أضف واحدة من قائمتها في الشريط الجانبي',
 };

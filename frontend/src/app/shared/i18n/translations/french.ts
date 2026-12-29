@@ -2451,4 +2451,10 @@ export const FRENCH: Record<string, string> = {
   'Shows the tasks of every project in the stages of a workflow. Agents move their tasks on by themselves, and start on the instruction of each stage':
     'Montre les tâches de tous les projets dans les étapes d’un workflow. Les agents font avancer leurs tâches eux-mêmes, et commencent par l’instruction de chaque étape',
   'Conversation of {date}': 'Conversation du {date}',
+  'Add to the factory': 'Ajouter à la factory',
+  'Remove from the factory': 'Retirer de la factory',
+  '{task} is in the factory': '{task} est dans la factory',
+  '{task} left the factory': '{task} a quitté la factory',
+  'Create one from the input of the graph, or add one from its menu in the sidebar':
+    'Créez-en une depuis l’entrée du graphe, ou ajoutez-en une depuis son menu dans la barre latérale',
 };

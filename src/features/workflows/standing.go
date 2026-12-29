@@ -13,8 +13,8 @@ const (
 	pullRequestMerged = "merged"
 )
 
-// place is where a task is: the stage it was put in, else the one its pull
-// request leads to in the first workflow.
+// place is where a task of the factory is: the stage it was put in or, once
+// that stage is gone, the one its pull request leads to.
 type place struct {
 	taskID   string
 	workflow Workflow
@@ -23,32 +23,26 @@ type place struct {
 	owner Owner
 }
 
-// locate returns where a task is, and whether there is a workflow at all.
+// locate returns where a task is, and whether it is in the factory: a worktree
+// made elsewhere is not, nor a task whose workflow is closed.
 func locate(repository *Repository, taskID string) (place, bool, error) {
-	workflows, err := repository.List()
-	if err != nil || len(workflows) == 0 {
+	placement, placed, err := repository.placementOf(taskID)
+	if err != nil || !placed {
 		return place{}, false, err
 	}
-	placement, placed, err := repository.placementOf(taskID)
-	if err != nil {
+	workflow, open, err := repository.findOpen(placement.WorkflowID)
+	if err != nil || !open {
 		return place{}, false, err
 	}
 	state, _, err := repository.pullRequestState(taskID)
 	if err != nil {
 		return place{}, false, err
 	}
-	found := place{taskID: taskID, workflow: workflows[0]}
-	for _, workflow := range workflows {
-		if placed && workflow.ID == placement.WorkflowID {
-			found.workflow = workflow
-			found.owner = placement.Owner
-		}
+	stage, exists := workflow.stage(placement.StageID)
+	if !exists {
+		stage = workflow.entryStage(state)
 	}
-	stage, exists := found.workflow.stage(placement.StageID)
-	if !placed || !exists {
-		stage = found.workflow.entryStage(state)
-	}
-	found.stage = stage
+	found := place{taskID: taskID, workflow: workflow, stage: stage, owner: placement.Owner}
 	if found.owner == "" {
 		found.owner = stage.Owner
 	}
@@ -147,8 +141,8 @@ func (workflow Workflow) described(stage Stage, condition string) domain.Workflo
 	}
 }
 
-// StandingOf tells where a task is in its workflow; nil without a workflow,
-// or while the factory is off.
+// StandingOf tells where a task is in its workflow; nil for a task that is not
+// in the factory, or while the factory is off.
 func StandingOf(repository *Repository, settings Settings, taskID string) (*domain.WorkflowStanding, error) {
 	if !IsEnabled(settings) {
 		return nil, nil
@@ -185,7 +179,7 @@ func (service *Service) located(taskID string) (place, error) {
 	}
 	current, found, err := locate(service.repository, taskID)
 	if err == nil && !found {
-		err = failures.New(failures.KindNotFound, "the user has no workflow: tasks have no stage")
+		err = failures.New(failures.KindNotFound, "this task is not in the factory: it has no stage")
 	}
 	return current, err
 }

@@ -125,10 +125,7 @@ export class ReadyIssues {
   /** Opens the form of a new task instead, to write it or to choose its branch and agent. */
   protected writeTask(): void {
     this.close();
-    this.newTasks.start(
-      this.projects.chosen()?.id ?? AUTOMATIC_PROJECT,
-      this.newTasks.inputStage(),
-    );
+    this.newTasks.start(this.projects.chosen()?.id ?? AUTOMATIC_PROJECT);
   }
 
   private async run(query: string): Promise<void> {

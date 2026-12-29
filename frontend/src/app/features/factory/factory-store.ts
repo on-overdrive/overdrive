@@ -1,5 +1,5 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { TaskKind, type WorkflowTaskMovedEvent } from '@backend/domain';
+import { TaskKind, type Task, type WorkflowTaskMovedEvent } from '@backend/domain';
 import {
   Owner,
   Service as WorkflowsService,
@@ -75,8 +75,8 @@ export class FactoryStore {
   );
 
   /**
-   * The tasks of every workflow: the worktrees of the projects of the sidebar,
-   * but those of the bots. None while the factory is off: a review then goes
+   * The tasks of every workflow: those created from the factory or added to it,
+   * in the projects of the sidebar. None while the factory is off: a review then goes
    * through no stage.
    */
   readonly tasks = computed<FactoryTask[]>(() => {
@@ -339,6 +339,8 @@ export class FactoryStore {
       const workflow = await WorkflowsService.Reopen(workflowId);
       this.workflows.update((workflows) => [...workflows, workflow]);
       this.showWorkflow(workflow.id);
+      // Its tasks come back with it.
+      await this.refresh();
     } catch (error) {
       this.toasts.showFailure(error);
     }
@@ -364,7 +366,11 @@ export class FactoryStore {
   async moveTask(entry: FactoryTask, stageId: string): Promise<void> {
     const workflow = this.workflows().find((candidate) => candidate.id === entry.workflowId);
     const stage = workflow?.stages?.find((candidate) => candidate.id === stageId);
-    if ((await this.place(entry, entry.workflowId, stageId, Owner.$zero)) && workflow && stage) {
+    if (
+      (await this.place(entry.task.id, entry.workflowId, stageId, Owner.$zero)) &&
+      workflow &&
+      stage
+    ) {
       await this.instructions.offer(entry.task, stage, workflow);
     }
   }
@@ -373,38 +379,58 @@ export class FactoryStore {
   async changeWorkflow(entry: FactoryTask, workflow: Workflow): Promise<void> {
     const state = this.reviews.reviewOf(entry.task.id)?.pullRequest?.state;
     const stage = entryStage(workflow, state);
-    if (stage && (await this.place(entry, workflow.id, stage.id, Owner.$zero))) {
+    if (stage && (await this.place(entry.task.id, workflow.id, stage.id, Owner.$zero))) {
       await this.instructions.offer(entry.task, stage, workflow);
     }
   }
 
+  /** Puts a task made elsewhere in a workflow, where its pull request leads. */
+  async addTask(task: Task, workflow: Workflow): Promise<void> {
+    const stage = entryStage(workflow, this.reviews.reviewOf(task.id)?.pullRequest?.state);
+    if (stage && (await this.place(task.id, workflow.id, stage.id, Owner.$zero))) {
+      this.toasts.show(this.i18n.t('{task} is in the factory', { task: task.title }), 'success');
+      await this.instructions.offer(task, stage, workflow);
+    }
+  }
+
+  /** Takes a task out of the factory; its worktree stays. */
+  async removeTask({ task }: FactoryTask): Promise<void> {
+    try {
+      await WorkflowsService.TakeOut(task.id);
+      this.toasts.show(this.i18n.t('{task} left the factory', { task: task.title }), 'success');
+    } catch (error) {
+      this.toasts.showFailure(error);
+    }
+    await this.refresh();
+  }
+
   /** Puts a task in a stage its agent learns of another way: nothing is offered to it. */
   async putIn(entry: FactoryTask, workflowId: string, stageId: string): Promise<void> {
-    await this.place(entry, workflowId, stageId, Owner.$zero);
+    await this.place(entry.task.id, workflowId, stageId, Owner.$zero);
   }
 
   async assign(entry: FactoryTask, owner: Owner): Promise<void> {
-    await this.place(entry, entry.workflowId, entry.stage.id, owner);
+    await this.place(entry.task.id, entry.workflowId, entry.stage.id, owner);
   }
 
   /** Reports whether the place is saved. */
   private async place(
-    entry: FactoryTask,
+    taskId: string,
     workflowId: string,
     stageId: string,
     owner: Owner,
   ): Promise<boolean> {
-    const placement: Placement = { taskId: entry.task.id, workflowId, stageId, owner };
+    const placement: Placement = { taskId, workflowId, stageId, owner };
     const previous = this.placements();
     this.placements.set([
-      ...previous.filter((candidate) => candidate.taskId !== placement.taskId),
+      ...previous.filter((candidate) => candidate.taskId !== taskId),
       placement,
     ]);
     if (workflowId !== this.workflow()?.id) {
       this.showWorkflow(workflowId);
     }
     this.chosenStageId.set(stageId);
-    this.chosenTaskId.set(entry.task.id);
+    this.chosenTaskId.set(taskId);
     try {
       await WorkflowsService.Place(placement);
       return true;

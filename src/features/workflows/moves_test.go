@@ -27,6 +27,10 @@ func staged(t *testing.T) (*Service, *toldAgents) {
 	}); err != nil {
 		t.Fatal(err)
 	}
+	workflows, _ := service.List()
+	if err := service.Place(Placement{TaskID: "task", WorkflowID: workflows[0].ID, StageID: "build"}); err != nil {
+		t.Fatal(err)
+	}
 	return service, service.agents.(*toldAgents)
 }
 
@@ -122,7 +126,7 @@ func TestAPullRequestAlreadyOpenTellsNothing(t *testing.T) {
 	if err := ObservePullRequest(service, "task", "open"); err != nil {
 		t.Fatal(err)
 	}
-	if stage := stageOf(t, service); stage != "Check" || len(agents.told) != 0 {
+	if stage := stageOf(t, service); stage != "Build" || len(agents.told) != 0 {
 		t.Fatalf("stage %q, told %+v", stage, agents.told)
 	}
 }

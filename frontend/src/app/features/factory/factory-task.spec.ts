@@ -28,8 +28,8 @@ describe('factoryTask', () => {
     { state: 'merged', stage: 'done' },
   ];
   for (const { state, stage } of cases) {
-    it(`puts a task with ${state ?? 'no'} pull request in ${stage}`, () => {
-      const entry = factoryTask(task(), [simple, bugs], undefined, state);
+    it(`puts a task whose stage is gone, with ${state ?? 'no'} pull request, in ${stage}`, () => {
+      const entry = factoryTask(task(), [simple, bugs], placed({ stageId: 'gone' }), state);
       expect(entry?.workflowId).toBe('simple');
       expect(entry?.stage.id).toBe(stage);
     });
@@ -41,13 +41,9 @@ describe('factoryTask', () => {
     expect([entry?.workflowId, entry?.stage.id]).toEqual(['bugs', 'reproduce']);
   });
 
-  it('falls back when the workflow or the stage of a task is gone', () => {
-    const lostWorkflow = placed({ workflowId: 'gone', owner: Owner.OwnerHuman });
-    const entry = factoryTask(task(), [simple], lostWorkflow);
-    expect([entry?.stage.id, entry?.owner]).toEqual(['build', Owner.OwnerAgent]);
-    const lostStage = placed({ workflowId: 'bugs', stageId: 'gone' });
-    expect(factoryTask(task(), [simple, bugs], lostStage)?.stage.id).toBe('fix');
-    expect(factoryTask(task(), [], undefined)).toBeUndefined();
+  it('leaves out a task nobody put in the factory, or whose workflow is closed', () => {
+    expect(factoryTask(task(), [simple], undefined)).toBeUndefined();
+    expect(factoryTask(task(), [simple], placed({ workflowId: 'closed' }))).toBeUndefined();
   });
 
   it('calls the user for their tasks at rest, not while an agent works', () => {
@@ -57,14 +53,14 @@ describe('factoryTask', () => {
       look: { label: 'Your turn' },
     });
     const working = factoryTask(task(TaskStatus.TaskStatusRunning), [simple], placed({}));
-    expect(working).toMatchObject({ needsUser: false, look: { label: 'Working' } });
+    expect(working).toMatchObject({ needsUser: false, look: { label: 'Working', working: true } });
   });
 
   it('lets the user take a task from a stage of agents', () => {
     const placement = placed({ stageId: 'build', owner: Owner.OwnerHuman });
     expect(factoryTask(task(), [simple], placement)?.needsUser).toBe(true);
     const question = task(TaskStatus.TaskStatusWaitingForInput);
-    expect(factoryTask(question, [simple], undefined)?.needsUser).toBe(true);
+    expect(factoryTask(question, [simple], placed({ stageId: 'build' }))?.needsUser).toBe(true);
   });
 
   it('asks nothing for the work that is done', () => {
@@ -78,7 +74,7 @@ describe('factoryTask', () => {
 
 describe('an agent that asks something', () => {
   it('needs the user, though its status tells nothing', () => {
-    const entry = factoryTask(task(), [workflow(0, 'simple')], undefined, '', true);
+    const entry = factoryTask(task(), [simple], placed({ stageId: 'build' }), '', true);
     expect([entry?.look.label, entry?.needsUser]).toEqual(['Needs you', true]);
   });
 });
@@ -92,9 +88,10 @@ describe('the templates', () => {
       for (const link of made.links ?? []) {
         expect(identifiers.has(link.fromStageId) && identifiers.has(link.toStageId)).toBe(true);
       }
+      const lost = placed({ workflowId: template.name, stageId: 'gone' });
       // A custom workflow starts with no end: the user adds it.
-      expect(factoryTask(task(), [made], undefined, 'merged')?.stage.final).toBe(!template.custom);
-      expect(factoryTask(task(), [made], undefined)?.stage.entry).toBe('created');
+      expect(factoryTask(task(), [made], lost, 'merged')?.stage.final).toBe(!template.custom);
+      expect(factoryTask(task(), [made], lost)?.stage.entry).toBe('created');
     }
   });
 });

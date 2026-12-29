@@ -53,6 +53,16 @@ func (repository *Repository) Find(id string) (Workflow, error) {
 	return workflow, nil
 }
 
+// findOpen returns a workflow, unless it is closed.
+func (repository *Repository) findOpen(id string) (Workflow, bool, error) {
+	workflow, err := repository.Find(id)
+	if err != nil {
+		return Workflow{}, false, err
+	}
+	closed, err := repository.isClosed(id)
+	return workflow, err == nil && !closed, err
+}
+
 // Save adds the workflow or replaces the one with its identifier.
 func (repository *Repository) Save(workflow Workflow) error {
 	stages, err := json.Marshal(workflow.Stages)
@@ -106,6 +116,14 @@ func (repository *Repository) Place(placement Placement) error {
 		placement.TaskID, placement.WorkflowID, placement.StageID, string(placement.Owner))
 	if err != nil {
 		return fmt.Errorf("placing the task: %w", err)
+	}
+	return nil
+}
+
+// removePlacement takes a task out of the factory.
+func (repository *Repository) removePlacement(taskID string) error {
+	if _, err := repository.database.Exec(`DELETE FROM workflow_placements WHERE task_id = ?`, taskID); err != nil {
+		return fmt.Errorf("taking the task out of the factory: %w", err)
 	}
 	return nil
 }

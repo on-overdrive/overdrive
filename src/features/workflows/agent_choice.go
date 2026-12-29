@@ -51,13 +51,6 @@ type handOver struct {
 	automatic   bool
 }
 
-// StartedAs records that a new task started with the agent of its stage: the
-// other stages do not keep the model and the mode chosen for this one.
-func (service *Service) StartedAs(taskID string, choice AgentChoice) error {
-	own := AgentChoice{ProviderIdentifier: choice.ProviderIdentifier}
-	return service.repository.saveAgent(taskID, taskAgent{own: own, current: choice})
-}
-
 // ObserveAgentStatus hands a task over to the agent of its stage, once the
 // previous one ends its turn.
 func ObserveAgentStatus(service *Service, change domain.AgentStatusChangedEvent) {

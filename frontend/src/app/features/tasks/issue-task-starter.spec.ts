@@ -75,9 +75,10 @@ describe('IssueTaskStarter', () => {
 
   it('runs the agent of the stage, as it was chosen', async () => {
     const chosen = { model: 'large', effort: 'high', mode: 'plan' };
-    await starter.start(project, issue, { providerIdentifier: 'codex', ...chosen });
+    const factoryStage = { workflowId: 'simple', stageId: 'build' };
+    await starter.start(project, issue, { providerIdentifier: 'codex', ...chosen }, factoryStage);
     expect(create).toHaveBeenLastCalledWith(
-      expect.objectContaining({ providerIdentifier: 'codex', prompt: '', ...chosen }),
+      expect.objectContaining({ providerIdentifier: 'codex', prompt: '', ...chosen, factoryStage }),
     );
     await starter.start(project, issue, { providerIdentifier: 'removed', ...chosen });
     expect(create).toHaveBeenLastCalledWith(

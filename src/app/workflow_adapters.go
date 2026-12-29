@@ -11,6 +11,7 @@ import (
 	"github.com/overdrive-app/overdrive/src/features/tasks"
 	"github.com/overdrive-app/overdrive/src/features/teams"
 	"github.com/overdrive-app/overdrive/src/features/workflows"
+	"github.com/overdrive-app/overdrive/src/shared/eventbus"
 	"github.com/overdrive-app/overdrive/src/shared/failures"
 	"github.com/overdrive-app/overdrive/src/shared/oneshot"
 )
@@ -123,6 +124,25 @@ type workflowStandings struct {
 
 func (adapter workflowStandings) Standing(taskID string) (*domain.WorkflowStanding, error) {
 	return workflows.StandingOf(adapter.repository, adapter.settings, taskID)
+}
+
+// workflowEntrances puts the tasks created from the factory in their stage.
+type workflowEntrances struct {
+	repository *workflows.Repository
+	publisher  eventbus.Publisher
+}
+
+func (adapter workflowEntrances) Enter(taskID string, stage tasks.FactoryStage, agent tasks.AgentStartRequest) error {
+	err := workflows.Enter(adapter.repository, workflows.Entrance{
+		TaskID: taskID, WorkflowID: stage.WorkflowID, StageID: stage.StageID,
+		Agent: workflows.AgentChoice{
+			ProviderIdentifier: agent.ProviderIdentifier, Model: agent.Choice.Model, Effort: agent.Choice.Effort, Mode: agent.Mode,
+		},
+	})
+	if err == nil {
+		adapter.publisher.Publish(domain.EventWorkflowTaskMoved, domain.WorkflowTaskMovedEvent{TaskID: taskID})
+	}
+	return err
 }
 
 // commandLineStages lets the agents move the tasks through their workflow.

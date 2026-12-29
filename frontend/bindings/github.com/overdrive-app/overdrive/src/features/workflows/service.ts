@@ -23,8 +23,8 @@ export function AgentRuns(taskID: string): $CancellablePromise<boolean> {
 }
 
 /**
- * Close takes a workflow out of the factory. Its tasks stay, and follow their
- * pull request in the workflows left. One that is neither changed nor a
+ * Close takes a workflow out of the factory, with its tasks, which come back
+ * with it: their worktrees stay. One that is neither changed nor a
  * favorite is forgotten: it is still where it came from.
  */
 export function Close(id: string): $CancellablePromise<void> {
@@ -83,8 +83,8 @@ export function Placements(): $CancellablePromise<$models.Placement[] | null> {
 }
 
 /**
- * Reopen puts a closed workflow back in the factory, after the others: the
- * first one takes the new tasks.
+ * Reopen puts a closed workflow back in the factory with its tasks, after the
+ * others.
  */
 export function Reopen(id: string): $CancellablePromise<$models.Workflow> {
     return $Call.ByID(3825731859, id);
@@ -113,9 +113,9 @@ export function SetFavorite(id: string, favorite: boolean): $CancellablePromise<
 }
 
 /**
- * StartedAs records that a new task started with the agent of its stage: the
- * other stages do not keep the model and the mode chosen for this one.
+ * TakeOut takes a task out of the factory: it has no stage any more, and its
+ * worktree and its agent stay as they are.
  */
-export function StartedAs(taskID: string, choice: $models.AgentChoice): $CancellablePromise<void> {
-    return $Call.ByID(2666920919, taskID, choice);
+export function TakeOut(taskID: string): $CancellablePromise<void> {
+    return $Call.ByID(1025519043, taskID);
 }

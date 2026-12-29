@@ -97,9 +97,9 @@ export function entryStage(workflow: Workflow, pullRequestState = ''): Stage | u
 }
 
 /**
- * Finds the stage of a task: where the user put it, else where its pull
- * request leads in the first workflow. An agent at work shows as such even
- * in a stage for the user.
+ * Finds the stage of a task of the factory; undefined for a task that is not in
+ * it, or whose workflow is closed. When its stage is gone, it is where its pull
+ * request leads. An agent at work shows as such even in a stage for the user.
  */
 export function factoryTask(
   task: Task,
@@ -108,18 +108,14 @@ export function factoryTask(
   pullRequestState = '',
   asking = false,
 ): FactoryTask | undefined {
-  const placed = workflows.find((workflow) => workflow.id === placement?.workflowId);
-  const workflow = placed ?? workflows[0];
-  if (!workflow) {
-    return undefined;
-  }
+  const workflow = workflows.find(({ id }) => id === placement?.workflowId);
   const stage =
-    (placed && placed.stages?.find((candidate) => candidate.id === placement?.stageId)) ??
-    entryStage(workflow, pullRequestState);
-  if (!stage) {
+    workflow?.stages?.find((candidate) => candidate.id === placement?.stageId) ??
+    (workflow && entryStage(workflow, pullRequestState));
+  if (!workflow || !stage) {
     return undefined;
   }
-  const owner = (placed && placement?.owner) || stage.owner;
+  const owner = placement?.owner || stage.owner;
   const resting = RESTING.has(task.status);
   let look = LOOKS[task.status] ?? LOOKS[TaskStatus.$zero];
   if (asking) {

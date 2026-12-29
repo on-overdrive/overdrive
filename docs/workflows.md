@@ -89,9 +89,22 @@ conversation with the agent of the chosen task, and without one what was said of
 the workflow, kept on this computer. A menu goes from one to another. After a
 message sent from the graph, *See the conversation* leads to the answer.
 
+## The tasks of the factory
+
+The factory shows the tasks created from it: from the input of the graph, from
+the menu of a stage or from an issue. Other tasks, those an agent starts with
+`task_create` included, follow no workflow: their agent is told of no stage, and
+their pull request moves nothing.
+
+*Add to the factory*, in the menu of a task in the sidebar, puts it in a
+workflow, in the stage its pull request leads to. *Remove from the factory*, in
+the menu of a task there or in the sidebar, takes it out. Neither changes its
+worktree, its branch or its conversation.
+
 ## Finding a workflow again
 
 The *New workflow* screen shows your favorites, then the workflows you changed
 lately. Closing a workflow, from the menu of its tab, takes it out of the
-factory but keeps it there, to open it again as you left it. One you neither
+factory with its tasks but keeps it there, to open it again as you left it, tasks
+included. One you neither
 changed nor marked as a favorite is forgotten: start again from its template.

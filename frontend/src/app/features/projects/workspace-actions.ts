@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { Dialogs } from '@wailsio/runtime';
 import type { Project, ProjectGroup, Task } from '@backend/domain';
+import type { Workflow } from '@backend/features/workflows';
 import type { Shell } from '@backend/features/terminals';
 import { Service as SourceControlService } from '@backend/features/sourcecontrol';
 import { ConfirmationStore } from '@core/dialogs/confirmation-store';
@@ -14,6 +15,9 @@ import { TasksStore } from '@core/workspace/tasks-store';
 import { WorktreeOrderStore } from '@core/workspace/worktree-order-store';
 import { TaskStatus } from '@backend/domain';
 import { AgentStatusesStore } from '@core/workspace/agent-statuses-store';
+import { FactoryStore } from '@features/factory/factory-store';
+import { stageIcon } from '@features/factory/stage-icon';
+import { PanelsStore } from '@core/workspace/panels-store';
 import { panesOf } from '@features/layout/layout-operations';
 import { activeTab } from '@features/layout/tab-operations';
 import { LayoutsStore } from '@features/layout/layouts-store';
@@ -58,6 +62,8 @@ export class WorkspaceActions {
   private readonly agents = inject(AgentsStore);
   private readonly agentStarter = inject(AgentStarter);
   private readonly claudeAccounts = inject(ClaudeAccountsStore);
+  private readonly factory = inject(FactoryStore);
+  private readonly panels = inject(PanelsStore);
 
   /** Opens a folder in each installed editor, or in the file manager. */
   private openInItems(folder: string): MenuItem[] {
@@ -162,6 +168,7 @@ export class WorkspaceActions {
     if (task && task.kind !== 'main') {
       items.push(
         ...this.orderItems(task),
+        ...this.factoryItems(task),
         {},
         {
           label: 'Delete the worktree…',
@@ -219,6 +226,40 @@ export class WorkspaceActions {
         disabled: !next,
         run: () => next && void this.worktreeOrder.drop(task, next, 'after'),
       },
+    ];
+  }
+
+  /** The entry that puts a worktree in the factory, or takes it out. */
+  private factoryItems(task: Task): MenuItem[] {
+    const workflows = this.factory.workflows();
+    if (!this.panels.factoryEnabled() || workflows.length === 0) {
+      return [];
+    }
+    const entry = this.factory.entryOf(task.id);
+    if (entry) {
+      return [
+        {},
+        {
+          label: 'Remove from the factory',
+          icon: 'factory',
+          run: () => void this.factory.removeTask(entry),
+        },
+      ];
+    }
+    const add = (workflow: Workflow) => () => void this.factory.addTask(task, workflow);
+    return [
+      {},
+      workflows.length === 1
+        ? { label: 'Add to the factory', icon: 'factory', run: add(workflows[0]) }
+        : {
+            label: 'Add to the factory',
+            icon: 'factory',
+            items: workflows.map((workflow) => ({
+              label: workflow.name,
+              icon: stageIcon(workflow.icon),
+              run: add(workflow),
+            })),
+          },
     ];
   }
 

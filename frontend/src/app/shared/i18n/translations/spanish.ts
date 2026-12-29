@@ -2321,4 +2321,10 @@ export const SPANISH: Record<string, string> = {
   'Shows the tasks of every project in the stages of a workflow. Agents move their tasks on by themselves, and start on the instruction of each stage':
     'Muestra las tareas de todos los proyectos en las etapas de un flujo de trabajo. Los agentes hacen avanzar sus tareas por sí mismos y empiezan por la instrucción de cada etapa',
   'Conversation of {date}': 'Conversación del {date}',
+  'Add to the factory': 'Añadir a la fábrica',
+  'Remove from the factory': 'Quitar de la fábrica',
+  '{task} is in the factory': '{task} está en la fábrica',
+  '{task} left the factory': '{task} ha salido de la fábrica',
+  'Create one from the input of the graph, or add one from its menu in the sidebar':
+    'Cree una desde la entrada del grafo, o añada una desde su menú en la barra lateral',
 };
