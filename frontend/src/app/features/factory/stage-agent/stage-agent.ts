@@ -1,20 +1,23 @@
-import { Component, computed, inject, input, linkedSignal, output, signal } from '@angular/core';
+import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { Service as AgentsService, type Catalog } from '@backend/features/agents';
 import type { AgentChoice, Stage } from '@backend/features/workflows';
 import { inDesktopHost } from '@core/runtime/desktop-host';
 import { AgentsStore } from '@core/workspace/agents-store';
 import { Combobox } from '@shared/combobox/combobox';
 import { modelOptions } from '@shared/combobox/model-options';
+import { EFFORT_LABELS } from '@shared/effort-labels';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
-import { Icon } from '@shared/icon/icon';
 import { SelectMenu, type SelectMenuOption } from '@shared/select-menu/select-menu';
 import { AGENT_OF_THE_TASK } from '../workflow-templates';
 
-/** The advanced settings of a stage: the agent that works there, its model, effort and mode. */
+/** What an agent chosen for a stage lets the user set. */
+const AGENT_SETTINGS = ['Model', 'Effort', 'Mode'];
+
+/** The agent that works in a stage, with its model, effort and mode. */
 @Component({
   selector: 'app-stage-agent',
-  imports: [TranslatePipe, Combobox, Icon, SelectMenu],
+  imports: [TranslatePipe, Combobox, SelectMenu],
   templateUrl: './stage-agent.html',
   styleUrl: './stage-agent.css',
 })
@@ -25,13 +28,12 @@ export class StageAgent {
   readonly changed = output<AgentChoice>();
 
   private readonly catalogs = signal<Record<string, Catalog | undefined>>({});
-  private readonly stageId = computed(() => this.stage().id);
+  protected readonly settings = AGENT_SETTINGS;
   protected readonly choice = computed(() => this.stage().agent);
-  /** Open for a stage with its own agent, until the user closes it. */
-  protected readonly open = linkedSignal({
-    source: this.stageId,
-    computation: () => this.stage().agent.providerIdentifier !== '',
-  });
+  /** The only choice of a setting while the stage keeps the agent of the task. */
+  protected readonly asTheTask = computed<SelectMenuOption<string>[]>(() => [
+    { value: '', label: this.i18n.t('As the task') },
+  ]);
   protected readonly catalog = computed(() => this.catalogs()[this.choice().providerIdentifier]);
   protected readonly providers = computed<SelectMenuOption<string>[]>(() => {
     const chosen = this.choice().providerIdentifier;
@@ -49,7 +51,10 @@ export class StageAgent {
   protected readonly models = computed(() => modelOptions(this.catalog()?.models));
   protected readonly efforts = computed<SelectMenuOption<string>[]>(() => [
     { value: '', label: this.i18n.t('Default effort') },
-    ...(this.catalog()?.efforts ?? []).map((value) => ({ value, label: value })),
+    ...(this.catalog()?.efforts ?? []).map((value) => ({
+      value,
+      label: this.i18n.t(EFFORT_LABELS[value] ?? value),
+    })),
   ]);
   protected readonly modes = computed<SelectMenuOption<string>[]>(() => [
     { value: '', label: this.i18n.t('Default mode') },

@@ -2350,7 +2350,7 @@ export const FRENCH: Record<string, string> = {
   'Add a condition': 'Ajouter une condition',
   'When to follow this link?': 'Quand suivre ce lien ?',
   Condition: 'Condition',
-  Advanced: 'Avancé',
+  'As the task': 'Comme la tâche',
   'The agent of the task': 'L’agent de la tâche',
   'Default mode': 'Mode par défaut',
   'Choose an agent to set its model, effort and mode':

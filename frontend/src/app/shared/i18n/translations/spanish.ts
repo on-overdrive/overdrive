@@ -2220,7 +2220,7 @@ export const SPANISH: Record<string, string> = {
   'Add a condition': 'Añadir una condición',
   'When to follow this link?': '¿Cuándo seguir este enlace?',
   Condition: 'Condición',
-  Advanced: 'Avanzado',
+  'As the task': 'Como la tarea',
   'The agent of the task': 'El agente de la tarea',
   'Default mode': 'Modo predeterminado',
   'Choose an agent to set its model, effort and mode':

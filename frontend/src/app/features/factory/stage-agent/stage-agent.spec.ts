@@ -55,12 +55,14 @@ describe('StageAgent', () => {
     };
   }
 
-  it('stays closed until asked for, then offers the agents that take an instruction', async () => {
-    const { fixture, menus } = await show(AGENT_OF_THE_TASK);
-    expect(menus()).toHaveLength(0);
-    (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.toggle')!.click();
-    fixture.detectChanges();
-    expect(menus()).toHaveLength(1);
+  it('shows what choosing an agent sets, then offers the agents that take an instruction', async () => {
+    const { menus } = await show(AGENT_OF_THE_TASK);
+    expect(menus().map((menu) => [menu.label(), menu.disabled()])).toEqual([
+      ['Agent', false],
+      ['Model', true],
+      ['Effort', true],
+      ['Mode', true],
+    ]);
     expect(
       menus()[0]
         .options()

@@ -2142,7 +2142,7 @@ export const CHINESE: Record<string, string> = {
   'Add a condition': '添加条件',
   'When to follow this link?': '何时沿此连接前进？',
   Condition: '条件',
-  Advanced: '高级',
+  'As the task': '与任务相同',
   'The agent of the task': '任务的代理',
   'Default mode': '默认模式',
   'Choose an agent to set its model, effort and mode': '选择一个代理以设置其模型、努力程度和模式',

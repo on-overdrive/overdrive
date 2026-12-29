@@ -2180,7 +2180,7 @@ export const ARABIC: Record<string, string> = {
   'Add a condition': 'إضافة شرط',
   'When to follow this link?': 'متى يُتبع هذا الرابط؟',
   Condition: 'الشرط',
-  Advanced: 'متقدم',
+  'As the task': 'كما في المهمة',
   'The agent of the task': 'وكيل المهمة',
   'Default mode': 'الوضع الافتراضي',
   'Choose an agent to set its model, effort and mode': 'اختر وكيلًا لضبط نموذجه وجهده ووضعه',
