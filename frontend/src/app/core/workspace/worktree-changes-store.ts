@@ -58,9 +58,16 @@ export class WorktreeChangesStore {
     if (!task || branch === this.baseBranch()) {
       return;
     }
-    this.comparisonBases.choose(task.id, branch === this.defaultBaseBranch() ? '' : branch);
+    const choice = branch === this.defaultBaseBranch() ? '' : branch;
+    const chosen = this.comparisonBases.choose(task.id, choice);
     this.againstBase.set([]);
     void this.refresh();
+    void chosen.then(() => {
+      // Not kept: what is compared goes back too.
+      if (this.comparisonBases.chosenFor(task.id) !== choice) {
+        void this.refresh();
+      }
+    });
   }
 
   async refresh(): Promise<void> {
@@ -71,6 +78,7 @@ export class WorktreeChangesStore {
     }
     const count = ++this.refreshCount;
     this.loading.set(true);
+    await this.comparisonBases.loaded;
     // A base branch deleted since leaves the staged and unstaged changes readable.
     const [againstBase, staged, unstaged] = await Promise.allSettled([
       DiffsService.AgainstBase(task.worktreePath, this.baseBranch()),

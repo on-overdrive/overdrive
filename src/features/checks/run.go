@@ -37,7 +37,7 @@ type Request struct {
 	// is into the branch. They are asked for only then: finding them may take
 	// a call to the forge.
 	LatestBase bool
-	Bases      func() []string
+	Bases      func() ([]string, error)
 }
 
 // Outcome is what the checks gave.
@@ -57,7 +57,7 @@ func Run(ctx context.Context, service *Service, request Request) (Outcome, error
 	outcome := Outcome{Passed: true}
 	if request.LatestBase {
 		var err error
-		if outcome.Base, err = bringBase(ctx, request.Directory, request.Bases()); err != nil {
+		if outcome.Base, err = bringBase(ctx, request.Directory, request.Bases); err != nil {
 			return Outcome{}, fmt.Errorf("bringing in the latest base: %w", err)
 		}
 		if outcome.Base.stops() {

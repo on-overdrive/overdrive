@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"fmt"
 	"log/slog"
 	"slices"
 
@@ -195,13 +196,30 @@ func (adapter workflowEntrances) Enter(taskID string, stage tasks.FactoryStage, 
 	return err
 }
 
+// checkedForge reads the pull request of a branch, for its base.
+type checkedForge interface {
+	IsConnected(worktreePath string) bool
+	Activity(worktreePath string, branch string) (reviews.Activity, error)
+}
+
+type reviewsForge struct {
+	reviews *reviews.Service
+}
+
+func (forge reviewsForge) IsConnected(worktreePath string) bool {
+	return reviews.HasForge(forge.reviews, worktreePath)
+}
+
+func (forge reviewsForge) Activity(worktreePath string, branch string) (reviews.Activity, error) {
+	return reviews.ReadActivity(forge.reviews, worktreePath, branch)
+}
+
 // workflowChecks runs the checks of the project of a task in its worktree.
 type workflowChecks struct {
-	service *checks.Service
-	tasks   *tasks.Repository
-	// projects and reviews tell the base of a task.
+	service  *checks.Service
+	tasks    *tasks.Repository
 	projects *projects.Repository
-	reviews  *reviews.Service
+	forge    checkedForge
 }
 
 func (adapter workflowChecks) Configured(taskID string) (bool, error) {
@@ -220,7 +238,7 @@ func (adapter workflowChecks) Run(ctx context.Context, taskID string, wanted wor
 	}
 	outcome, err := checks.Run(ctx, adapter.service, checks.Request{
 		ProjectID: task.ProjectID, Directory: task.WorktreePath, Command: wanted.Command,
-		LatestBase: wanted.LatestBase, Bases: func() []string { return adapter.basesOf(task) },
+		LatestBase: wanted.LatestBase, Bases: func() ([]string, error) { return adapter.basesOf(task, wanted.PullRequest) },
 	})
 	return workflows.CheckOutcome{
 		Passed: outcome.Passed, Changed: outcome.Changed, Output: outcome.Output, Base: baseStepOf(outcome.Base),
@@ -239,22 +257,28 @@ func baseStepOf(base checks.Base) *workflows.BaseStep {
 // basesOf returns what the branch of a task may be based on, the surest first:
 // where its pull request goes, the branch the user compares it with, where it
 // started and the base of its project.
-func (adapter workflowChecks) basesOf(task domain.Task) []string {
-	bases := []string{}
-	if activity, err := reviews.ReadActivity(adapter.reviews, task.WorktreePath, task.Branch); err != nil {
+func (adapter workflowChecks) basesOf(task domain.Task, hasPullRequest bool) ([]string, error) {
+	activity, err := adapter.forge.Activity(task.WorktreePath, task.Branch)
+	if pull := activity.PullRequest; pull != nil && (pull.State == reviews.PullRequestOpen || pull.State == reviews.PullRequestDraft) {
+		// Read even when something else of it was not.
+		return []string{pull.BaseBranch}, nil
+	}
+	// Without a connected forge, the pull request is not followed any more.
+	if err != nil && hasPullRequest && adapter.forge.IsConnected(task.WorktreePath) {
+		return nil, fmt.Errorf("%w: %w", checks.ErrUnknownTarget, err)
+	}
+	if err != nil {
 		slog.Info("reading the base of a pull request", "task", task.ID, "error", err)
-	} else if activity.PullRequest != nil && activity.PullRequest.State != reviews.PullRequestMerged && activity.PullRequest.State != reviews.PullRequestClosed {
-		bases = append(bases, activity.PullRequest.BaseBranch)
 	}
 	compared, err := adapter.tasks.ComparisonBases()
 	if err != nil {
-		slog.Warn("reading the branch a task compares with", "task", task.ID, "error", err)
+		return nil, err
 	}
-	bases = append(bases, compared[task.ID], task.StartPoint)
+	bases := []string{compared[task.ID], task.StartPoint}
 	if project, err := adapter.projects.Find(task.ProjectID); err == nil {
 		bases = append(bases, project.BaseBranch)
 	}
-	return bases
+	return bases, nil
 }
 
 // worktreeChecks stops the checks of the tasks being deleted.

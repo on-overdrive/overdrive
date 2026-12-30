@@ -42,6 +42,12 @@ export enum BaseResult {
      * way, kept it out.
      */
     BaseBlocked = "blocked",
+
+    /**
+     * BaseUnknown tells that the target of the pull request could not be read:
+     * another base must not come into its branch.
+     */
+    BaseUnknown = "unknown",
 };
 
 /**
@@ -51,7 +57,7 @@ export interface BaseStep {
     "result": BaseResult;
 
     /**
-     * Branch is the base, such as origin/main.
+     * Branch is the base, such as origin/main; empty when it was not looked for.
      */
     "branch": string;
 

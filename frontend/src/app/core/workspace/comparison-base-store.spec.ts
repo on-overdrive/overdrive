@@ -1,40 +1,59 @@
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ToastStore } from '@core/notifications/toast-store';
 import { ComparisonBaseStore } from './comparison-base-store';
 
 describe('ComparisonBaseStore', () => {
-  beforeEach(() => localStorage.clear());
+  /** What the backend keeps. */
+  let kept: Record<string, string>;
+  let refuses: boolean;
+  const showFailure = vi.fn();
+
+  beforeEach(() => {
+    localStorage.clear();
+    kept = { known: 'develop' };
+    refuses = false;
+    showFailure.mockReset();
+    vi.stubGlobal('chrome', { webview: { postMessage: () => undefined } });
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (_, options) => {
+      const [taskId, branch] = JSON.parse(String(options?.body)).args.args as string[];
+      if (taskId === undefined) {
+        return Response.json(kept);
+      }
+      if (refuses) {
+        return new Response('the database is busy', { status: 422 });
+      }
+      kept[taskId] = branch;
+      return Response.json(null);
+    });
+    TestBed.configureTestingModule({
+      providers: [{ provide: ToastStore, useValue: { showFailure } }],
+    });
+  });
   afterEach(() => {
     localStorage.clear();
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
 
-  it('gives the backend the choices it does not know, then each new one', async () => {
-    localStorage.setItem(
-      'overdrive.comparison-bases',
-      JSON.stringify({ known: 'develop', old: 'release' }),
-    );
-    vi.stubGlobal('chrome', { webview: { postMessage: () => undefined } });
-    const saved: unknown[][] = [];
-    vi.spyOn(globalThis, 'fetch').mockImplementation(async (_, options) => {
-      const values: unknown[] = JSON.parse(String(options?.body)).args.args;
-      if (values.length === 0) {
-        return Response.json({ known: 'develop' });
-      }
-      saved.push(values);
-      return Response.json(null);
-    });
+  it('hands the choices of the window over to the backend, once', async () => {
+    localStorage.setItem('overdrive.comparison-bases', JSON.stringify({ old: 'release' }));
     const store = TestBed.inject(ComparisonBaseStore);
-    await vi.waitFor(() => expect(saved).toEqual([['old', 'release']]));
+    await store.loaded;
+    expect(kept).toEqual({ known: 'develop', old: 'release' });
+    expect([store.chosenFor('known'), store.chosenFor('old')]).toEqual(['develop', 'release']);
+    expect(localStorage.getItem('overdrive.comparison-bases')).toBeNull();
+  });
 
-    store.choose('new', 'main');
-    store.choose('new', '');
-    await vi.waitFor(() =>
-      expect(saved.slice(1)).toEqual([
-        ['new', 'main'],
-        ['new', ''],
-      ]),
-    );
+  it('shows the branch the backend keeps, even when a change fails', async () => {
+    const store = TestBed.inject(ComparisonBaseStore);
+    await store.loaded;
+    await store.choose('known', 'main');
+    expect(kept['known']).toBe('main');
+
+    refuses = true;
+    await store.choose('known', '');
+    expect(store.chosenFor('known')).toBe('main');
+    expect(showFailure).toHaveBeenCalledOnce();
   });
 });

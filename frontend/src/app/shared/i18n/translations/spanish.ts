@@ -2383,7 +2383,10 @@ export const SPANISH: Record<string, string> = {
     'Antes de las comprobaciones, Overdrive fusiona la base en la rama, para que juzguen el trabajo tal como se fusionará. Envía esa fusión si la rama estaba enviada, nunca a la fuerza; los conflictos vuelven al agente',
   'Merged the latest {branch}': 'Último {branch} fusionado',
   'Conflicts with {branch}': 'Conflictos con {branch}',
-  'Uncommitted work kept {branch} out': 'Trabajo sin confirmar impidió incorporar {branch}',
+  'Uncommitted work kept the latest base out':
+    'Trabajo sin confirmar impidió incorporar la última base',
+  'The target of the pull request could not be read':
+    'No se pudo leer el destino de la pull request',
   'Its remote could not be reached': 'No se pudo acceder a su repositorio remoto',
   Stalled: 'Atascada',
   'Paused until usage drops': 'En pausa hasta que baje el uso',

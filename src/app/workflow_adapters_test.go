@@ -1,11 +1,18 @@
 package app
 
 import (
+	"errors"
+	"slices"
 	"strings"
 	"testing"
 
+	"github.com/overdrive-app/overdrive/src/domain"
+	"github.com/overdrive-app/overdrive/src/features/checks"
 	"github.com/overdrive-app/overdrive/src/features/cli"
+	"github.com/overdrive-app/overdrive/src/features/projects"
+	"github.com/overdrive-app/overdrive/src/features/reviews"
 	"github.com/overdrive-app/overdrive/src/features/settings"
+	"github.com/overdrive-app/overdrive/src/features/tasks"
 	"github.com/overdrive-app/overdrive/src/shared/database"
 )
 
@@ -29,5 +36,62 @@ func TestAgentsGetTheToolsOfTheStagesOnlyWithTheFactory(t *testing.T) {
 	}
 	if len(overdriveTools{settings: preferences}.List()) != len(cli.MCPTools()) {
 		t.Error("the settings do not list every tool")
+	}
+}
+
+type readForge struct {
+	connected bool
+	activity  reviews.Activity
+	err       error
+}
+
+func (forge readForge) IsConnected(string) bool { return forge.connected }
+
+func (forge readForge) Activity(string, string) (reviews.Activity, error) {
+	return forge.activity, forge.err
+}
+
+func TestTheBaseOfATaskIsWhereItsPullRequestGoes(t *testing.T) {
+	connection, err := database.OpenInMemory()
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = connection.Close() })
+	for _, statement := range []string{
+		`INSERT INTO projects (id, name, path, base_branch, created_at) VALUES ('project', 'p', '/p', 'main', '')`,
+		`INSERT INTO tasks (id, project_id, title, branch, worktree_path, start_point, provider_identifier, status, created_at, updated_at)
+			VALUES ('task', 'project', 't', 'b', '/w', 'develop', 'claude-code', 'idle', '', '')`,
+		`INSERT INTO task_comparison_bases (task_id, branch) VALUES ('task', 'release')`,
+	} {
+		if _, err := connection.Exec(statement); err != nil {
+			t.Fatal(err)
+		}
+	}
+	targeting := func(state string) reviews.Activity {
+		return reviews.Activity{PullRequest: &reviews.PullRequest{State: state, BaseBranch: "stable"}}
+	}
+	unreachable := errors.New("could not reach GitHub")
+	others := []string{"release", "develop", "main"}
+	cases := map[string]struct {
+		forge          readForge
+		hasPullRequest bool
+		want           []string
+		unknown        bool
+	}{
+		"open":                         {readForge{true, targeting("open"), nil}, true, []string{"stable"}, false},
+		"draft, the rest unread":       {readForge{true, targeting("draft"), unreachable}, true, []string{"stable"}, false},
+		"merged":                       {readForge{true, targeting("merged"), nil}, false, others, false},
+		"none":                         {readForge{connected: true}, false, others, false},
+		"open, unreachable":            {readForge{connected: true, err: unreachable}, true, nil, true},
+		"none known, unreachable":      {readForge{connected: true, err: unreachable}, false, others, false},
+		"once open, not connected now": {readForge{err: unreachable}, true, others, false},
+	}
+	for name, testCase := range cases {
+		adapter := workflowChecks{tasks: tasks.NewRepository(connection), projects: projects.NewRepository(connection), forge: testCase.forge}
+		task := domain.Task{ID: "task", ProjectID: "project", StartPoint: "develop"}
+		bases, err := adapter.basesOf(task, testCase.hasPullRequest)
+		if !slices.Equal(bases, testCase.want) || errors.Is(err, checks.ErrUnknownTarget) != testCase.unknown {
+			t.Errorf("%s: bases = %q, %v", name, bases, err)
+		}
 	}
 }

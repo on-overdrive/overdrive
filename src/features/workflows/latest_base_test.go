@@ -46,6 +46,7 @@ func TestABranchThatCannotTakeItsBaseGoesBackToTheAgent(t *testing.T) {
 	}{
 		"conflicts": {BaseStep{Result: BaseConflicts, Branch: "origin/main", Files: []string{"cart.go"}}, "- cart.go"},
 		"blocked":   {BaseStep{Result: BaseBlocked, Branch: "origin/main"}, "Commit your work"},
+		"unknown":   {BaseStep{Result: BaseUnknown}, "could not be read"},
 	}
 	for name, testCase := range cases {
 		t.Run(name, func(t *testing.T) {
@@ -95,5 +96,17 @@ func TestFailedChecksTellOfTheMergeBeforeThem(t *testing.T) {
 	give(t, service, checks, CheckOutcome{Output: "2 tests failed", Base: &BaseStep{Result: BaseMerged, Branch: "origin/main", Unpushed: true}})
 	if message := agents.told[0].Message; !strings.Contains(message, "2 tests failed") || !strings.Contains(message, "Overdrive merged the latest") {
 		t.Fatalf("message = %q", message)
+	}
+}
+
+func TestTheChecksKnowOfAnOpenPullRequest(t *testing.T) {
+	for state, want := range map[string]bool{"": false, "open": true, "draft": true, "closed": false} {
+		service, _, checks := based(t, func(*Stage) {})
+		must(t, service.repository.savePullRequestState("task", state))
+		finish(t, service, "Build", "Check")
+		give(t, service, checks, CheckOutcome{Passed: true})
+		if checks.wanted.PullRequest != want {
+			t.Fatalf("%q: wanted = %+v", state, checks.wanted)
+		}
 	}
 }

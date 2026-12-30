@@ -2513,7 +2513,10 @@ export const FRENCH: Record<string, string> = {
     'Avant les vérifications, Overdrive fusionne la base dans la branche, pour qu’elles jugent le travail tel qu’il sera fusionné. Il pousse cette fusion si la branche était poussée, jamais de force ; les conflits reviennent à l’agent',
   'Merged the latest {branch}': 'Dernier {branch} fusionné',
   'Conflicts with {branch}': 'Conflits avec {branch}',
-  'Uncommitted work kept {branch} out': 'Du travail non commité a empêché d’intégrer {branch}',
+  'Uncommitted work kept the latest base out':
+    'Du travail non commité a empêché d’intégrer la dernière base',
+  'The target of the pull request could not be read':
+    'La cible de la pull request n’a pas pu être lue',
   'Its remote could not be reached': 'Son dépôt distant est injoignable',
   Stalled: 'Bloquée',
   'Paused until usage drops': 'En pause jusqu’à la baisse de l’usage',

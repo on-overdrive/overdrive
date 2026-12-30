@@ -132,7 +132,8 @@ turn them on; the templates come with them.
   from, else that of the project. Overdrive fetches it, or uses the last copy it
   has when the remote cannot be reached, and the history says so. A merge that
   meets conflicts is undone, and the agent gets the files to resolve; it is also
-  asked to commit first when it left changes. Once the checks pass, the merge is
+  asked to commit first when it left changes. When the pull request is known to be
+  open but its target cannot be read, nothing is merged. Once the checks pass, the merge is
   pushed if the branch was wholly pushed before, and never by force. It works
   without a command for the checks too.
 - **Start with a new conversation** gives the stage an agent that has not seen
@@ -157,7 +158,8 @@ for you, when its agent:
 - waited for checks that Overdrive cut short when it closed.
 
 Its details tell why, and *Resume* gives the agent what it was not told, or
-reminds it of its stage. An agent that leads other tasks at work, or that asks
+reminds it of its stage. A message you write to the agent from the factory takes
+it along too. An agent that leads other tasks at work, or that asks
 you something, does not stall.
 
 While automatic work is held back because your usage is high, the task shows as

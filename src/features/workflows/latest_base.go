@@ -15,12 +15,15 @@ const (
 	// BaseBlocked tells that uncommitted changes, or a merge or a rebase under
 	// way, kept it out.
 	BaseBlocked BaseResult = "blocked"
+	// BaseUnknown tells that the target of the pull request could not be read:
+	// another base must not come into its branch.
+	BaseUnknown BaseResult = "unknown"
 )
 
 // BaseStep is what bringing in the latest base gave.
 type BaseStep struct {
 	Result BaseResult `json:"result"`
-	// Branch is the base, such as origin/main.
+	// Branch is the base, such as origin/main; empty when it was not looked for.
 	Branch string `json:"branch"`
 	// Stale tells that its remote could not be reached: it may be older.
 	Stale bool `json:"stale"`
@@ -32,7 +35,7 @@ type BaseStep struct {
 
 // stops reports whether the agent has something to do before the task moves.
 func (base *BaseStep) stops() bool {
-	return base != nil && (base.Result == BaseConflicts || base.Result == BaseBlocked)
+	return base != nil && (base.Result == BaseConflicts || base.Result == BaseBlocked || base.Result == BaseUnknown)
 }
 
 // withBase tells the next agent of the commit it did not make.
@@ -52,11 +55,15 @@ func withBase(message string, base *BaseStep) string {
 func (service *Service) returnBase(current place, stopped step) {
 	stopped.by, stopped.checks = MoverChecks, ""
 	base := stopped.base
-	message := "The latest “" + base.Branch + "” has to come into the branch before the task leaves the stage “" + current.stage.Name + "”. "
-	if base.Result == BaseConflicts {
+	message := "The latest base has to come into the branch before the task leaves the stage “" + current.stage.Name + "”. "
+	switch base.Result {
+	case BaseConflicts:
 		message += "Merging it met conflicts, so the merge was undone. Merge “" + base.Branch + "” yourself, resolve the conflicts, " +
 			"check the result, then finish this stage again. The files in conflict:\n\n- " + strings.Join(base.Files, "\n- ")
-	} else {
+	case BaseUnknown:
+		message += "The target of its pull request could not be read, so nothing was merged. " +
+			"Finish this stage again in a moment. If that goes on, tell the user that their forge cannot be reached, and end your turn."
+	default:
 		message += "Files are changed and not committed, or a merge or a rebase is under way. " +
 			"Commit your work, or end what is under way, then finish this stage again."
 	}

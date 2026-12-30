@@ -37,7 +37,8 @@ const CHECKS: Record<string, string> = {
 const BASES: Record<string, string> = {
   [BaseResult.BaseMerged]: 'Merged the latest {branch}',
   [BaseResult.BaseConflicts]: 'Conflicts with {branch}',
-  [BaseResult.BaseBlocked]: 'Uncommitted work kept {branch} out',
+  [BaseResult.BaseBlocked]: 'Uncommitted work kept the latest base out',
+  [BaseResult.BaseUnknown]: 'The target of the pull request could not be read',
 };
 
 /** What the agent of the stage before reported, and how the task came where it is. */

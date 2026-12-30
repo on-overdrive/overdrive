@@ -73,8 +73,14 @@ describe('TaskHistory', () => {
         base: { ...base, result: BaseResult.BaseUpToDate, stale: false },
       }),
     ];
+    moves.unshift(
+      move(0, 'build', 'build', {
+        base: { ...base, branch: '', result: BaseResult.BaseUnknown, stale: false },
+      }),
+    );
     const { host } = await show('build', Owner.OwnerAgent);
     const lines = [...host.querySelectorAll('li')].map((line) => line.textContent);
+    expect(lines[3]).toContain('The target of the pull request could not be read');
     expect(lines[0]).not.toContain('origin/main');
     expect(lines[1]).toContain('Merged the latest origin/main');
     expect(lines[1]).toContain('could not be reached');

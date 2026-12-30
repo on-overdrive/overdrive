@@ -30,6 +30,9 @@ type WantedChecks struct {
 	LatestBase bool
 	// Command runs the command of its project.
 	Command bool
+	// PullRequest tells that the branch is known to have one open, whose target
+	// is then the only base.
+	PullRequest bool
 }
 
 // CheckOutcome is what the checks gave.
@@ -195,7 +198,11 @@ func (service *Service) startChecks(current place, target Stage, added *step) (b
 		added.checks = CheckMissing
 		return false, nil
 	}
-	var err error
+	state, _, err := service.repository.pullRequestState(current.taskID)
+	if err != nil {
+		return false, err
+	}
+	wanted.PullRequest = state == pullRequestOpen || state == pullRequestDraft
 	added.recorded, err = recordMove(service.repository.database, current.taskID, TaskMove{
 		WorkflowID: current.workflow.ID, FromStageID: current.stage.ID, FromStage: current.stage.Name,
 		ToStageID: current.stage.ID, ToStage: current.stage.Name, MovedAt: service.now(), MovedBy: MoverChecks,
