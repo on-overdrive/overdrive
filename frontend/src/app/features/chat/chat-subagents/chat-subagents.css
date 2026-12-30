@@ -76,6 +76,23 @@
   flex: none;
   max-width: 40%;
 }
+.tokens {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: 2px;
+  color: var(--color-text-subtle);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+.heavy,
+.row .tokens.heavy app-icon {
+  color: var(--color-warning);
+}
+.row .tokens app-icon {
+  margin-top: 0;
+}
 .row:hover {
   background: var(--color-hover);
 }

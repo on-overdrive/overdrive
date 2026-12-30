@@ -1239,6 +1239,10 @@ export const SPANISH: Record<string, string> = {
   Result: 'Resultado',
   'Still working…': 'Todavía trabajando…',
   'Stop this subagent': 'Detener este subagente',
+  'This subagent uses a lot of tokens': 'Este subagente consume muchos tokens',
+  'A subagent uses a lot of tokens': 'Un subagente consume muchos tokens',
+  'Input {input} · Output {output} · Cache written {written} · Cache read {read}':
+    'Entrada {input} · Salida {output} · Caché escrita {written} · Caché leída {read}',
   'Stopping before its next action…': 'Se detendrá antes de su próxima acción…',
   '1 subagent running': '1 subagente en curso',
   '{count} subagents running': '{count} subagentes en curso',

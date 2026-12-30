@@ -13,6 +13,14 @@
               <span class="title">{{ entry.description }}</span>
               <span class="details">{{ detailsOf(entry) }}</span>
             </span>
+            @if (entry.tokens) {
+              <span class="tokens" [class.heavy]="entry.heavy" [title]="tokenKindsOf(entry)">
+                @if (entry.heavy) {
+                  <app-icon name="warning" [size]="13" />
+                }
+                {{ '{count} tokens' | t: { count: tokensOf(entry) } }}
+              </span>
+            }
             <app-icon
               [name]="expanded() === entry.key ? 'chevronDown' : 'chevronRight'"
               [size]="12"
@@ -70,5 +78,13 @@
   }}
   @if (runsWith(); as runsWith) {
     <span class="runs-with">{{ runsWith }}</span>
+  }
+  @if (heavy()) {
+    <app-icon
+      class="heavy"
+      name="warning"
+      [size]="14"
+      [title]="'A subagent uses a lot of tokens' | t"
+    />
   }
 </button>

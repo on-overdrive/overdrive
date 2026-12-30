@@ -39,6 +39,8 @@ type SubagentRun struct {
 	// Effort is empty until the first answer, and for the models without any.
 	Effort  string `json:"effort"`
 	Running bool   `json:"running"`
+	// Tokens are those it used so far, its cache included.
+	Tokens SubagentTokens `json:"tokens"`
 }
 
 // subagentModel is the model and the effort of the answers of a subagent.
@@ -89,6 +91,7 @@ func (service *Service) subagentRunsIn(directory string, startedAt time.Time, no
 			CallID:     description.CallID,
 			SubagentID: strings.TrimPrefix(filepath.Base(base), subagentFilePrefix),
 			Model:      description.Model,
+			Tokens:     service.subagentTokensOf(base + subagentTranscriptSuffix),
 		}
 		if answered := service.subagentModelOf(base + subagentTranscriptSuffix); answered.model != "" {
 			run.Model, run.Effort = answered.model, answered.effort

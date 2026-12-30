@@ -74,6 +74,8 @@ type Service struct {
 	skills map[string]cachedSkills
 	// subagentModels holds what each subagent runs with, by transcript.
 	subagentModels map[string]subagentModel
+	// subagentTokens is nil until UseSubagentTokens.
+	subagentTokens SubagentTokenSource
 	// shells follows the background commands of each running agent, by
 	// terminal; shellSnapshots holds those published, of the agents with any.
 	shells         map[string]*shellTracking

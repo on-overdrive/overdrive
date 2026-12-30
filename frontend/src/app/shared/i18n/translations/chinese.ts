@@ -1190,6 +1190,10 @@ export const CHINESE: Record<string, string> = {
   Result: '结果',
   'Still working…': '仍在工作…',
   'Stop this subagent': '停止此子智能体',
+  'This subagent uses a lot of tokens': '此子智能体消耗了大量令牌',
+  'A subagent uses a lot of tokens': '有子智能体消耗了大量令牌',
+  'Input {input} · Output {output} · Cache written {written} · Cache read {read}':
+    '输入 {input} · 输出 {output} · 缓存写入 {written} · 缓存读取 {read}',
   'Stopping before its next action…': '将在下一步操作前停止…',
   '1 subagent running': '1 个子智能体运行中',
   '{count} subagents running': '{count} 个子智能体运行中',

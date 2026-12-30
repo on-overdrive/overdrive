@@ -498,6 +498,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 	hookListener.SetRequestDesk(featureServices.Conversations.Requests())
 	conversations.UseRunningAgents(featureServices.Conversations, orchestrator)
 	conversations.UseRunningCommands(featureServices.Conversations, agentLauncher{registry: agentRegistry})
+	conversations.UseSubagentTokens(featureServices.Conversations, subagentTokens{counter: usage.NewTranscriptCounter()})
 	updates.OnRestart(featureServices.Updates, featureServices.restartingForUpdate.Store)
 	updates.UseSessionSurvival(featureServices.Updates, terminalManager.SurvivesRestart)
 	featureServices.WindowChrome = windowchrome.NewService(featureServices.nativeWindow)

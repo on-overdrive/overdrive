@@ -21,6 +21,7 @@ export type {
     Requests,
     Subagent,
     SubagentRun,
+    SubagentTokens,
     TerminalMenu,
     TerminalMenuOption,
     ToolCall

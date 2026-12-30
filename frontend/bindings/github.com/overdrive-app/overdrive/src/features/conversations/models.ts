@@ -274,6 +274,22 @@ export interface SubagentRun {
      */
     "effort": string;
     "running": boolean;
+
+    /**
+     * Tokens are those it used so far, its cache included.
+     */
+    "tokens": SubagentTokens;
+}
+
+/**
+ * SubagentTokens counts the tokens a subagent used, by kind.
+ */
+export interface SubagentTokens {
+    "input": number;
+    "output": number;
+    "cacheCreation": number;
+    "cacheRead": number;
+    "total": number;
 }
 
 /**

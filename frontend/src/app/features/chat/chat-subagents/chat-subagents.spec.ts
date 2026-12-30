@@ -12,6 +12,8 @@ const entry = (key: string, running: boolean): SubagentEntry => ({
   model: 'Haiku 5.5',
   effort: 'Low',
   running,
+  tokens: null,
+  heavy: false,
   subagentId: `agent-${key}`,
 });
 
@@ -34,6 +36,30 @@ describe('ChatSubagents', () => {
     const { element } = await shown([entry('one', true), entry('two', false)]);
     expect(element.querySelector('.runs-with')?.textContent).toBe('Haiku 5.5 · Low');
     expect(element.querySelector('.details')?.textContent).toBe('Explore · Haiku 5.5 · Low');
+  });
+
+  it('tells the tokens of each subagent, and warns of one at work that uses a lot', async () => {
+    const tokens = {
+      input: 0,
+      output: 200_000,
+      cacheCreation: 0,
+      cacheRead: 1_000_000,
+      total: 1_200_000,
+    };
+    const { fixture, element } = await shown([
+      { ...entry('one', true), tokens, heavy: true },
+      entry('two', false),
+    ]);
+    const shownTokens = element.querySelectorAll<HTMLElement>('.tokens');
+    expect(shownTokens.length).toBe(1);
+    expect(shownTokens[0].textContent).toContain('1.2M tokens');
+    expect(shownTokens[0].title).toContain('Cache read 1M');
+    expect(element.querySelector('.pill .heavy')).not.toBeNull();
+
+    fixture.componentRef.setInput('entries', [{ ...entry('one', false), tokens, heavy: true }]);
+    await fixture.whenStable();
+    expect(element.querySelector('.tokens.heavy')).not.toBeNull();
+    expect(element.querySelector('.pill .heavy')).toBeNull();
   });
 
   it('stops a subagent at work, and says it waits for its next action', async () => {

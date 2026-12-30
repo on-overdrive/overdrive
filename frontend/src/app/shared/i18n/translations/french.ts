@@ -1321,6 +1321,10 @@ export const FRENCH: Record<string, string> = {
   Result: 'Résultat',
   'Still working…': 'Toujours en cours…',
   'Stop this subagent': 'Arrêter ce sous-agent',
+  'This subagent uses a lot of tokens': 'Ce sous-agent consomme beaucoup de tokens',
+  'A subagent uses a lot of tokens': 'Un sous-agent consomme beaucoup de tokens',
+  'Input {input} · Output {output} · Cache written {written} · Cache read {read}':
+    'Entrée {input} · Sortie {output} · Cache écrit {written} · Cache lu {read}',
   'Stopping before its next action…': 'Arrêt avant sa prochaine action…',
   '1 subagent running': '1 sous-agent en cours',
   '{count} subagents running': '{count} sous-agents en cours',

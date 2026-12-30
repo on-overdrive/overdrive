@@ -9,6 +9,7 @@ import {
   untracked,
 } from '@angular/core';
 import { Service as NotificationsService } from '@backend/features/notifications';
+import { compactTokens } from '@core/usage/token-format';
 import { ToastStore } from '@core/notifications/toast-store';
 import { Icon } from '@shared/icon/icon';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
@@ -43,6 +44,8 @@ export class ChatSubagents {
   /** The subagents asked to stop, which do before their next action. */
   protected readonly stopping = signal<ReadonlySet<string>>(new Set());
   protected readonly running = computed(() => this.entries().filter((entry) => entry.running));
+  /** Whether one at work used a lot of tokens, told without opening the list. */
+  protected readonly heavy = computed(() => this.running().some((entry) => entry.heavy));
   /** What the only subagent at work runs with, told without opening the list. */
   protected readonly runsWith = computed(() => {
     const running = this.running();
@@ -65,6 +68,26 @@ export class ChatSubagents {
 
   protected detailsOf(entry: SubagentEntry): string {
     return this.joined(entry.type || 'Subagent', entry.model, entry.effort);
+  }
+
+  /** The tokens of a subagent, short: 1.2M. */
+  protected tokensOf(entry: SubagentEntry): string {
+    return compactTokens(this.i18n.language(), entry.tokens?.total ?? 0);
+  }
+
+  /** What the tokens of a subagent are made of. */
+  protected tokenKindsOf(entry: SubagentEntry): string {
+    const short = (tokens = 0) => compactTokens(this.i18n.language(), tokens);
+    const kinds = this.i18n.t(
+      'Input {input} · Output {output} · Cache written {written} · Cache read {read}',
+      {
+        input: short(entry.tokens?.input),
+        output: short(entry.tokens?.output),
+        written: short(entry.tokens?.cacheCreation),
+        read: short(entry.tokens?.cacheRead),
+      },
+    );
+    return entry.heavy ? `${this.i18n.t('This subagent uses a lot of tokens')}\n${kinds}` : kinds;
   }
 
   protected async stop(entry: SubagentEntry): Promise<void> {

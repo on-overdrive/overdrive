@@ -1213,6 +1213,10 @@ export const ARABIC: Record<string, string> = {
   Result: 'النتيجة',
   'Still working…': 'لا يزال يعمل…',
   'Stop this subagent': 'إيقاف هذا الوكيل الفرعي',
+  'This subagent uses a lot of tokens': 'يستهلك هذا الوكيل الفرعي الكثير من الرموز',
+  'A subagent uses a lot of tokens': 'يستهلك أحد الوكلاء الفرعيين الكثير من الرموز',
+  'Input {input} · Output {output} · Cache written {written} · Cache read {read}':
+    'الإدخال {input} · الإخراج {output} · كتابة الذاكرة المؤقتة {written} · قراءة الذاكرة المؤقتة {read}',
   'Stopping before its next action…': 'سيتوقف قبل إجرائه التالي…',
   '1 subagent running': 'وكيل فرعي واحد قيد التشغيل',
   '{count} subagents running': '{count} وكلاء فرعيين قيد التشغيل',
