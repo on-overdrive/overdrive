@@ -59,6 +59,11 @@ export const ChatFilesDropped = "chat:files-dropped";
 export const DiffChanged = "diff:changed";
 
 /**
+ * Name of the custom event "menu:command-chosen".
+ */
+export const MenuCommandChosen = "menu:command-chosen";
+
+/**
  * Name of the custom event "notification:opened".
  */
 export const NotificationOpened = "notification:opened";

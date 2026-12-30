@@ -472,6 +472,13 @@ export interface LimitShare {
 }
 
 /**
+ * MenuCommandChosenEvent tells that the user picked a command in the menu bar.
+ */
+export interface MenuCommandChosenEvent {
+    "command": string;
+}
+
+/**
  * ModelChoice is the model and the effort chosen for one agent; an empty one
  * keeps what the settings give its kind of work.
  */

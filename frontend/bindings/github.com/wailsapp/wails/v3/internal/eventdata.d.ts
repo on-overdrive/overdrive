@@ -22,6 +22,7 @@ declare module "@wailsio/runtime" {
             "build:finished": domain$0.BuildFinishedEvent;
             "chat:files-dropped": domain$0.TerminalFilesDroppedEvent;
             "diff:changed": domain$0.DiffChangedEvent;
+            "menu:command-chosen": domain$0.MenuCommandChosenEvent;
             "notification:opened": domain$0.NotificationOpenedEvent;
             "notification:sound": domain$0.NotificationSoundEvent;
             "notifications:changed": domain$0.NotificationsChangedEvent;

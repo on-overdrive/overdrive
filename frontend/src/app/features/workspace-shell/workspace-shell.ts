@@ -33,6 +33,7 @@ import { TourOffer } from '@features/onboarding/tour-offer/tour-offer';
 import { TourStore } from '@features/onboarding/tour-store';
 import type { NotificationOpenedEvent } from '@backend/domain';
 import { onRuntimeEvent } from '@core/runtime/runtime-events';
+import { ApplicationMenu } from './application-menu';
 import { ContextMenu } from './context-menu/context-menu';
 import { ShortcutPopup } from './shortcut-popup/shortcut-popup';
 import { ResizeHandle } from '@shared/resize-handle/resize-handle';
@@ -154,6 +155,8 @@ export class WorkspaceShell {
     inject(MotionStore);
     this.updates.start();
     inject(WorkspaceCommands).register();
+    // Draws the menu bar of macOS from the commands.
+    inject(ApplicationMenu);
     void this.onboarding.start();
 
     // A click on a notification goes to the agent that raised it.

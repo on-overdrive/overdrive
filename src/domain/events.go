@@ -55,7 +55,13 @@ const (
 	EventWorkflowHoldChanged       = "workflows:hold-changed"
 	EventWorkflowTestsChanged      = "workflows:tests-changed"
 	EventBudgetReached             = "usage:budget-reached"
+	EventMenuCommandChosen         = "menu:command-chosen"
 )
+
+// MenuCommandChosenEvent tells that the user picked a command in the menu bar.
+type MenuCommandChosenEvent struct {
+	Command string `json:"command"`
+}
 
 // TerminalOutputEvent carries a chunk of terminal output encoded in base64,
 // since terminal output is not always valid UTF-8. Offset is the position of

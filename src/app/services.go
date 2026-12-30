@@ -21,6 +21,7 @@ import (
 	"github.com/overdrive-app/overdrive/src/features/agents/kimi"
 	"github.com/overdrive-app/overdrive/src/features/agents/opencode"
 	"github.com/overdrive-app/overdrive/src/features/agents/pi"
+	"github.com/overdrive-app/overdrive/src/features/applicationmenu"
 	"github.com/overdrive-app/overdrive/src/features/assistant"
 	"github.com/overdrive-app/overdrive/src/features/automerge"
 	"github.com/overdrive-app/overdrive/src/features/babysitter"
@@ -111,48 +112,49 @@ type services struct {
 	Terminals *terminals.Service
 	Projects  *projects.Service
 	// ClaudeAccounts are the Claude accounts Claude Code signs in with.
-	ClaudeAccounts *claudeaccounts.Service
-	Worktrees      *worktrees.Service
-	Agents         *agents.Service
-	Tasks          *tasks.Service
-	Sessions       *sessions.Service
-	Contexts       *contexts.Service
-	Layouts        *layouts.Service
-	Notifications  *notifications.Service
-	Diffs          *diffs.Service
-	SourceControl  *sourcecontrol.Service
-	Themes         *themes.Service
-	Plugins        *plugins.Service
-	WindowChrome   *windowchrome.Service
-	Usage          *usage.Service
-	Activity       *activity.Service
-	Jira           *jira.Service
-	Conversations  *conversations.Service
-	Dictation      *dictation.Service
-	Linear         *linear.Service
-	Scripts        *scripts.Service
-	ProjectRuns    *projectruns.Service
-	Checks         *checks.Service
-	Reviews        *reviews.Service
-	Editors        *editors.Service
-	Files          *files.Service
-	Ports          *ports.Service
-	Updates        *updates.Service
-	Schedules      *schedules.Service
-	Workflows      *workflows.Service
-	Blueprints     *workflows.BlueprintService
-	WorkflowHelp   *workflows.AssistantService
-	WorkflowTests  *workflows.TestService
-	ProjectChoice  *projectchoice.Service
-	Babysitter     *babysitter.Service
-	Automerge      *automerge.Service
-	Assistant      *assistant.Service
-	CodeReview     *codereview.Service
-	SSH            *sshconnections.Service
-	SandboxExits   *sandboxexits.Service
-	StayAwake      *stayawake.Service
-	Onboarding     *onboarding.Service
-	Bots           *bots.Service
+	ClaudeAccounts  *claudeaccounts.Service
+	Worktrees       *worktrees.Service
+	Agents          *agents.Service
+	Tasks           *tasks.Service
+	Sessions        *sessions.Service
+	Contexts        *contexts.Service
+	Layouts         *layouts.Service
+	Notifications   *notifications.Service
+	Diffs           *diffs.Service
+	SourceControl   *sourcecontrol.Service
+	Themes          *themes.Service
+	Plugins         *plugins.Service
+	WindowChrome    *windowchrome.Service
+	ApplicationMenu *applicationmenu.Service
+	Usage           *usage.Service
+	Activity        *activity.Service
+	Jira            *jira.Service
+	Conversations   *conversations.Service
+	Dictation       *dictation.Service
+	Linear          *linear.Service
+	Scripts         *scripts.Service
+	ProjectRuns     *projectruns.Service
+	Checks          *checks.Service
+	Reviews         *reviews.Service
+	Editors         *editors.Service
+	Files           *files.Service
+	Ports           *ports.Service
+	Updates         *updates.Service
+	Schedules       *schedules.Service
+	Workflows       *workflows.Service
+	Blueprints      *workflows.BlueprintService
+	WorkflowHelp    *workflows.AssistantService
+	WorkflowTests   *workflows.TestService
+	ProjectChoice   *projectchoice.Service
+	Babysitter      *babysitter.Service
+	Automerge       *automerge.Service
+	Assistant       *assistant.Service
+	CodeReview      *codereview.Service
+	SSH             *sshconnections.Service
+	SandboxExits    *sandboxexits.Service
+	StayAwake       *stayawake.Service
+	Onboarding      *onboarding.Service
+	Bots            *bots.Service
 	// MCPServers is the library of MCP servers the bots get.
 	MCPServers *mcpservers.Service
 
@@ -530,6 +532,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 	updates.OnRestart(featureServices.Updates, featureServices.restartingForUpdate.Store)
 	updates.UseSessionSurvival(featureServices.Updates, terminalManager.SurvivesRestart)
 	featureServices.WindowChrome = windowchrome.NewService(featureServices.nativeWindow)
+	featureServices.ApplicationMenu = applicationmenu.NewService(&applicationmenu.SystemMenuBar{}, bus)
 	featureServices.commandServer = cli.NewServer(commandLinePorts(featureServices), paths.CommandLineConnectionFile())
 	// New usage from Claude Code may put a plan limit at risk.
 	usageService := featureServices.Usage

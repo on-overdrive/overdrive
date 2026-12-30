@@ -58,4 +58,5 @@ func init() {
 	application.RegisterEvent[domain.WorkflowHoldChangedEvent](domain.EventWorkflowHoldChanged)
 	application.RegisterEvent[domain.WorkflowTestsChangedEvent](domain.EventWorkflowTestsChanged)
 	application.RegisterEvent[domain.AutomergeChangedEvent](domain.EventAutomergeChanged)
+	application.RegisterEvent[domain.MenuCommandChosenEvent](domain.EventMenuCommandChosen)
 }

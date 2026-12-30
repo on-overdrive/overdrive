@@ -1,6 +1,7 @@
 import { effect, inject, Injectable } from '@angular/core';
 import { SplitDirection } from '@backend/domain';
 import { onMacOS } from '@core/runtime/desktop-host';
+import { openExternalUrl } from '@core/runtime/external-link';
 import { CommandRegistry } from '@core/shortcuts/command-registry';
 import { FontSizeStore } from '@core/theme/font-size-store';
 import { ThemeStore } from '@core/theme/theme-store';
@@ -22,6 +23,9 @@ import { TourStore } from '@features/onboarding/tour-store';
 import { StaleWorktreesStore } from '@features/stale-worktrees/stale-worktrees-store';
 import { StaleBranchesStore } from '@features/stale-branches/stale-branches-store';
 import { I18nStore } from '@shared/i18n/i18n-store';
+
+const WEBSITE_URL = 'https://on-overdrive.github.io/';
+const REPOSITORY_URL = 'https://github.com/on-overdrive/overdrive';
 
 /** Registers the commands of the whole window and their shortcuts. */
 @Injectable({ providedIn: 'root' })
@@ -298,6 +302,34 @@ export class WorkspaceCommands {
         icon: 'settings',
         shortcut: 'Mod+,',
         run: () => this.panels.openSettings(),
+      },
+      {
+        identifier: 'settings.shortcuts',
+        title: 'Keyboard shortcuts',
+        group: 'General',
+        icon: 'command',
+        run: () => this.panels.openSettings('keyboardShortcuts'),
+      },
+      {
+        identifier: 'help.website',
+        title: 'Overdrive website',
+        group: 'General',
+        icon: 'external',
+        run: () => void openExternalUrl(WEBSITE_URL),
+      },
+      {
+        identifier: 'help.releases',
+        title: 'Release notes',
+        group: 'General',
+        icon: 'external',
+        run: () => void openExternalUrl(`${REPOSITORY_URL}/releases`),
+      },
+      {
+        identifier: 'help.reportIssue',
+        title: 'Report an issue',
+        group: 'General',
+        icon: 'external',
+        run: () => void openExternalUrl(`${REPOSITORY_URL}/issues/new`),
       },
       {
         identifier: 'updates.check',

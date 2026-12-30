@@ -39,6 +39,7 @@ export type {
     LayoutNode,
     LayoutTab,
     LimitShare,
+    MenuCommandChosenEvent,
     ModelChoice,
     NotificationOpenedEvent,
     NotificationSoundEvent,

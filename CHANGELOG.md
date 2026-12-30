@@ -185,6 +185,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   views of the sidebar: ⌘⌥P for Projects, ⌘⌥B for Branches and ⌘⌥O for Bots. They
   work from the factory and the settings too, and can be changed in the settings.
 
+- On macOS, the menu bar holds the commands of Overdrive: new agents, terminals
+  and worktrees, projects, panels, the review and the run of a task, the panes,
+  and help. It follows your shortcuts and your language, and greys out what
+  cannot be done yet. The website, the release notes and the page to report an
+  issue are in the command palette too.
 
 ### Changed
 
