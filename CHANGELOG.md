@@ -185,6 +185,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   views of the sidebar: ⌘⌥P for Projects, ⌘⌥B for Branches and ⌘⌥O for Bots. They
   work from the factory and the settings too, and can be changed in the settings.
 
+
 ### Changed
 
 - On macOS, ⌘⌥→ and ⌘⌥← go to the next and previous pane, and ⌘⌥↓ and ⌘⌥↑ to the
@@ -223,6 +224,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- On macOS 27, the page reacts to the pointer again: buttons light up under it,
+  and the cursor changes over links, text fields and the edges of the panels.
 - Next task and Previous task follow the order of the sidebar, in Projects and in
   Branches, and leave out the tasks it hides or filters out.
 - On macOS, the shortcuts with Option work, such as ⌘⌥N for a new worktree, and the

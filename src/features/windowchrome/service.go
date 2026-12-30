@@ -48,3 +48,9 @@ func LockToolbar(window unsafe.Pointer) {
 		application.InvokeSync(func() { lockToolbar(window) })
 	}
 }
+
+// LetMouseThroughFileDrop keeps the view that receives dropped files from
+// hiding the mouse from the page. Call it once the window exists.
+func LetMouseThroughFileDrop() {
+	application.InvokeSync(letMouseThroughFileDrop)
+}

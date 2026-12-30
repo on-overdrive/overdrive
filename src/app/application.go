@@ -146,6 +146,7 @@ func Run(frontendAssets embed.FS) error {
 		// A page that loads again has not closed the chats it showed.
 		featureServices.Conversations.Requests().DetachAll()
 		windowchrome.LockToolbar(window.NativeWindow())
+		windowchrome.LetMouseThroughFileDrop()
 	})
 	showWindowWhenNotificationOpens(featureServices.bus, window)
 	forwardDroppedFiles(featureServices.bus, window)
