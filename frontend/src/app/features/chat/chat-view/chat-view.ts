@@ -370,9 +370,15 @@ export class ChatView {
 
   /** Chooses an option of the menu the agent shows in its terminal. */
   protected async answerTerminalMenu(option: number): Promise<void> {
+    const question = this.transcript.terminalMenu()?.question ?? '';
     this.transcript.terminalMenu.set(null);
     try {
-      await ConversationsService.AnswerTerminalMenu(this.taskId(), this.terminalId(), option);
+      await ConversationsService.AnswerTerminalMenu(
+        this.taskId(),
+        this.terminalId(),
+        question,
+        option,
+      );
     } catch (error) {
       this.toasts.showFailure(error);
     }

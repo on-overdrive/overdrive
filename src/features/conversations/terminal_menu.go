@@ -48,6 +48,9 @@ type TerminalMenu struct {
 	Options  []TerminalMenuOption `json:"options"`
 	// Selected is the option the arrow of the menu is on.
 	Selected int `json:"selected"`
+	// AsksPermission tells that the agent asks for a permission while its
+	// prompt stays open: every answer is an option, answered by its own keys.
+	AsksPermission bool `json:"asksPermission"`
 }
 
 // TerminalMenuOption is an answer of a terminal menu, with the hint printed
@@ -55,6 +58,8 @@ type TerminalMenu struct {
 type TerminalMenuOption struct {
 	Label  string `json:"label"`
 	Detail string `json:"detail"`
+	// keys answer the option at once, when the menu has no arrow to move.
+	keys string
 }
 
 // asksInTerminal reads the menu at the end of what the terminal of the agent
@@ -63,6 +68,9 @@ func (service *Service) asksInTerminal(terminalID string) *TerminalMenu {
 	output, _, err := service.terminals.Output(terminalID)
 	if err != nil {
 		return nil
+	}
+	if request := permissionBandOf(output); request != nil {
+		return request
 	}
 	return terminalMenuOf(shownText(output))
 }
@@ -259,17 +267,21 @@ func questionAbove(lines []string, first int) string {
 }
 
 // AnswerTerminalMenu chooses an option of the menu the agent shows in its
-// terminal: the arrows move to it, and Enter answers.
-func (service *Service) AnswerTerminalMenu(taskID string, terminalID string, option int) error {
+// terminal: the arrows move to it, and Enter answers, unless it has its own keys.
+// The question is the one the user read: another may have taken its place.
+func (service *Service) AnswerTerminalMenu(taskID string, terminalID string, question string, option int) error {
 	if !domain.IsAgentTerminal(taskID, terminalID) {
 		return failures.New(failures.KindInvalidInput, "this terminal runs no agent")
 	}
 	menu := service.asksInTerminal(terminalID)
-	if menu == nil {
+	if menu == nil || menu.Question != question {
 		return failures.New(failures.KindConflict, "the agent no longer asks in its terminal")
 	}
 	if option < 0 || option >= len(menu.Options) {
 		return failures.New(failures.KindInvalidInput, "the menu has no such option")
+	}
+	if keys := menu.Options[option].keys; keys != "" {
+		return service.terminals.Write(terminalID, keys)
 	}
 	moves := strings.Repeat(downKey, max(option-menu.Selected, 0)) + strings.Repeat(upKey, max(menu.Selected-option, 0))
 	return service.terminals.Write(terminalID, moves+enterKey)

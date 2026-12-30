@@ -1279,6 +1279,8 @@ export const SPANISH: Record<string, string> = {
   'Tell the agent what to change': 'Decirle al agente qué cambiar',
   'Keep planning': 'Seguir planificando',
   'Allow {tool}?': '¿Permitir {tool}?',
+  'Allow {host} in the sandbox?': '¿Permitir {host} en el sandbox?',
+  'Allow for this session': 'Permitir en esta sesión',
   Allow: 'Permitir',
   "Allow and don't ask again": 'Permitir y no volver a preguntar',
   'Installing whisper.cpp… This takes a minute or two.':

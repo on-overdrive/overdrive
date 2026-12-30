@@ -1253,6 +1253,8 @@ export const ARABIC: Record<string, string> = {
   'Tell the agent what to change': 'أخبر الوكيل بما يجب تغييره',
   'Keep planning': 'واصل التخطيط',
   'Allow {tool}?': 'السماح بـ {tool}؟',
+  'Allow {host} in the sandbox?': 'السماح بـ {host} في بيئة العزل؟',
+  'Allow for this session': 'السماح لهذه الجلسة',
   Allow: 'سماح',
   "Allow and don't ask again": 'السماح وعدم السؤال مجددًا',
   'Installing whisper.cpp… This takes a minute or two.':

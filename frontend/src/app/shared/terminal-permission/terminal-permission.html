@@ -1,0 +1,13 @@
+<p class="title"><app-icon name="question" [size]="14" />{{ question() }}</p>
+<div class="actions">
+  @for (answer of answers(); track $index) {
+    <button
+      type="button"
+      class="button small"
+      [class.primary]="answer.main"
+      (click)="answered.emit($index)"
+    >
+      {{ answer.label | t }}
+    </button>
+  }
+</div>

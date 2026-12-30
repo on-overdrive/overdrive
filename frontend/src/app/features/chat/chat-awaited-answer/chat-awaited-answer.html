@@ -26,14 +26,18 @@
   </div>
 } @else if (terminalMenu(); as menu) {
   <div class="requests">
-    <app-chat-picker
-      [title]="menu.question || question()"
-      emptyText=""
-      [cancelLabel]="hasTerminal() ? 'Answer in the terminal' : 'Stop the turn'"
-      [options]="menu.options ?? []"
-      (chosen)="terminalMenuAnswered.emit($event)"
-      (cancelled)="leave()"
-    />
+    @if (menu.asksPermission) {
+      <app-terminal-permission [menu]="menu" (answered)="terminalMenuAnswered.emit($event)" />
+    } @else {
+      <app-chat-picker
+        [title]="menu.question || question()"
+        emptyText=""
+        [cancelLabel]="hasTerminal() ? 'Answer in the terminal' : 'Stop the turn'"
+        [options]="menu.options ?? []"
+        (chosen)="terminalMenuAnswered.emit($event)"
+        (cancelled)="leave()"
+      />
+    }
   </div>
 } @else if (requests().length > 0) {
   <div class="requests">

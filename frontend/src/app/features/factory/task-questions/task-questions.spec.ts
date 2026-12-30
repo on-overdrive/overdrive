@@ -75,9 +75,22 @@ describe('TaskQuestions', () => {
       { label: 'Yes', detail: '' },
       { label: 'No', detail: '' },
     ];
-    const host = await show({ menu: { question: 'Go on?', options, selected: 0 } });
+    const host = await show({
+      menu: { question: 'Go on?', options, selected: 0, asksPermission: false },
+    });
     host.querySelectorAll<HTMLElement>('.option')[1].click();
-    await vi.waitFor(() => expect(calls).toEqual([['task', 'agent', 1]]));
+    await vi.waitFor(() => expect(calls).toEqual([['task', 'agent', 'Go on?', 1]]));
+  });
+
+  it('answers a permission of the terminal without sending to it', async () => {
+    const question = 'Allow api.github.com in the sandbox?';
+    const options = ['always', 'this session', 'deny'].map((label) => ({ label, detail: '' }));
+    const host = await show({ menu: { question, options, selected: 0, asksPermission: true } });
+    expect(host.textContent).not.toContain('Answer in the terminal');
+    const buttons = host.querySelectorAll<HTMLElement>('app-terminal-permission button');
+    expect(buttons).toHaveLength(3);
+    buttons[2].click();
+    await vi.waitFor(() => expect(calls).toEqual([['task', 'agent', question, 2]]));
   });
 
   it('answers a request through the template of the chat', async () => {

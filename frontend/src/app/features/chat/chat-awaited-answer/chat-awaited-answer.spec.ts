@@ -37,6 +37,18 @@ describe('ChatAwaitedAnswer', () => {
     }
   });
 
+  it('answers a permission of the terminal in the chat, even while the agent waits', async () => {
+    const menu = {
+      question: 'Allow api.github.com in the sandbox?',
+      options: ['always', 'this session', 'deny'].map((label) => ({ label, detail: '' })),
+      selected: 0,
+      asksPermission: true,
+    };
+    const { host, buttons } = await show({ terminalMenu: menu, waitingInTerminal: true });
+    expect(buttons).toHaveLength(3);
+    expect(host.textContent).not.toContain('terminal');
+  });
+
   it('trusts the folder of the agent from the chat', async () => {
     const { buttons, emitted } = await show({ asksForTrust: true, hasTerminal: false });
     expect(buttons).toHaveLength(1);

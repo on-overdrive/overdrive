@@ -291,6 +291,12 @@ export interface TerminalMenu {
      * Selected is the option the arrow of the menu is on.
      */
     "selected": number;
+
+    /**
+     * AsksPermission tells that the agent asks for a permission while its
+     * prompt stays open: every answer is an option, answered by its own keys.
+     */
+    "asksPermission": boolean;
 }
 
 /**

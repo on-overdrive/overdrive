@@ -5,6 +5,7 @@ import type { Answer, Request as AgentRequest } from '@backend/features/conversa
 import { PanelsStore } from '@core/workspace/panels-store';
 import { SelectionStore } from '@core/workspace/selection-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
+import { TerminalPermission } from '@shared/terminal-permission/terminal-permission';
 import type { FactoryTask } from '../factory-task';
 import { QuestionsStore } from '../questions-store';
 
@@ -18,7 +19,7 @@ export interface RequestContext {
 /** What the agents of a task wait on the user for, to answer without leaving the factory. */
 @Component({
   selector: 'app-task-questions',
-  imports: [NgTemplateOutlet, TranslatePipe],
+  imports: [NgTemplateOutlet, TranslatePipe, TerminalPermission],
   templateUrl: './task-questions.html',
   styleUrl: './task-questions.css',
 })

@@ -19,6 +19,8 @@
     @for (context of asked.contexts; track context.$implicit.id) {
       <ng-container [ngTemplateOutlet]="requestTemplate()" [ngTemplateOutletContext]="context" />
     }
+  } @else if (asked.menu?.asksPermission && asked.menu; as menu) {
+    <app-terminal-permission [menu]="menu" (answered)="questions.answerMenu(asked, $event)" />
   } @else if (asked.menu; as menu) {
     <div class="card">
       <p class="question">{{ menu.question || ('The agent is asking you something' | t) }}</p>

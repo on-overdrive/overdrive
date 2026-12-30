@@ -28,10 +28,11 @@ export function AnswerRequest(requestID: string, answer: $models.Answer): $Cance
 
 /**
  * AnswerTerminalMenu chooses an option of the menu the agent shows in its
- * terminal: the arrows move to it, and Enter answers.
+ * terminal: the arrows move to it, and Enter answers, unless it has its own keys.
+ * The question is the one the user read: another may have taken its place.
  */
-export function AnswerTerminalMenu(taskID: string, terminalID: string, option: number): $CancellablePromise<void> {
-    return $Call.ByID(2860890833, taskID, terminalID, option);
+export function AnswerTerminalMenu(taskID: string, terminalID: string, question: string, option: number): $CancellablePromise<void> {
+    return $Call.ByID(2860890833, taskID, terminalID, question, option);
 }
 
 /**

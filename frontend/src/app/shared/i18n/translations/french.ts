@@ -1362,6 +1362,8 @@ export const FRENCH: Record<string, string> = {
   'Tell the agent what to change': 'Dire à l’agent ce qu’il faut changer',
   'Keep planning': 'Continuer à planifier',
   'Allow {tool}?': 'Autoriser {tool} ?',
+  'Allow {host} in the sandbox?': 'Autoriser {host} dans le bac à sable ?',
+  'Allow for this session': 'Autoriser pour cette session',
   Allow: 'Autoriser',
   "Allow and don't ask again": 'Autoriser et ne plus demander',
   'Installing whisper.cpp… This takes a minute or two.':

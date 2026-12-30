@@ -6,6 +6,7 @@ import type {
 } from '@backend/features/conversations';
 import { Icon } from '@shared/icon/icon';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
+import { TerminalPermission } from '@shared/terminal-permission/terminal-permission';
 import { ChatPicker } from '../chat-picker/chat-picker';
 import type { Picker } from '../chat-pickers';
 import { ChatRequest } from '../chat-request/chat-request';
@@ -25,7 +26,7 @@ export interface AnsweredRequest {
  */
 @Component({
   selector: 'app-chat-awaited-answer',
-  imports: [Icon, TranslatePipe, ChatPicker, ChatRequest],
+  imports: [Icon, TranslatePipe, ChatPicker, ChatRequest, TerminalPermission],
   templateUrl: './chat-awaited-answer.html',
   styleUrl: './chat-awaited-answer.css',
 })

@@ -172,6 +172,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- When the sandbox of Claude Code blocks a site, the chat and the factory show the
+  question with its answers: always allow, allow for this session, or deny. They
+  sent you to the terminal, or showed nothing.
 - The Sessions tab lists the conversations of a workspace, each once, with its
   title, your last message and when it was last used. It listed every start of
   an agent, by date alone, even those in which nothing was said.

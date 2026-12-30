@@ -1230,6 +1230,8 @@ export const CHINESE: Record<string, string> = {
   'Tell the agent what to change': '告诉代理要修改什么',
   'Keep planning': '继续规划',
   'Allow {tool}?': '允许 {tool}？',
+  'Allow {host} in the sandbox?': '允许在沙盒中访问 {host}？',
+  'Allow for this session': '本次会话允许',
   Allow: '允许',
   "Allow and don't ask again": '允许且不再询问',
   'Installing whisper.cpp… This takes a minute or two.': '正在安装 whisper.cpp… 需要一两分钟。',

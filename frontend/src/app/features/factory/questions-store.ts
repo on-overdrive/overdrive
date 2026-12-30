@@ -52,8 +52,9 @@ export class QuestionsStore {
   }
 
   answerMenu(asked: AwaitedAnswer, option: number): Promise<void> {
+    const question = asked.menu?.question ?? '';
     return this.settle(asked.terminalId, () =>
-      ConversationsService.AnswerTerminalMenu(asked.taskId, asked.terminalId, option),
+      ConversationsService.AnswerTerminalMenu(asked.taskId, asked.terminalId, question, option),
     );
   }
 
