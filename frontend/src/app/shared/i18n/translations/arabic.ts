@@ -809,6 +809,12 @@ export const ARABIC: Record<string, string> = {
   'Every task of the project': 'كل مهام المشروع',
   'Ask again': 'اسأل مجددًا',
   'Agents ask before each use': 'يسأل الوكلاء قبل كل استخدام',
+  'Run this command outside the sandbox?': 'هل تريد تشغيل هذا الأمر خارج البيئة المعزولة؟',
+  'In the folder {folder}': 'في المجلد {folder}',
+  'It runs with all your rights. For the session or the project, only this exact command is allowed, but the agent can still change a script it starts.':
+    'يعمل بكل صلاحياتك. للجلسة أو للمشروع، يُسمح بهذا الأمر بعينه فقط، لكن يمكن للوكيل تعديل نص برمجي يشغّله.',
+  'Commands allowed outside the sandbox': 'الأوامر المسموح بها خارج البيئة المعزولة',
+  'Agents ask before each command': 'يسأل الوكلاء قبل كل أمر',
   'SSH access request': 'طلب وصول SSH',
   'SSH access': 'وصول SSH',
   '1 of {count}': '1 من {count}',

@@ -1,3 +1,6 @@
+@for (exit of sandboxExits(); track exit.id) {
+  <app-sandbox-exit-card [exit]="exit" (decided)="exits.decide(exit.id, $event)" />
+}
 @for (asked of asked(); track asked.terminalId) {
   @if (asked.asksForTrust) {
     <div class="card">

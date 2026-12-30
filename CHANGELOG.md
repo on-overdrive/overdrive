@@ -155,6 +155,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Choose the branch the changes of a task are compared with, from a menu with
   a search, under Against. It is the base branch of the project by default; each
   task keeps its choice, which its review follows.
+- An agent its sandbox blocks can ask you to run a command outside it: allow it
+  once, until the agent stops, or always for the project, or deny it. The
+  request shows in the chat, the factory or over the window. The settings of
+  the agent list what you allowed for good. Not on Windows yet.
 
 ### Changed
 

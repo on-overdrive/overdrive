@@ -24,6 +24,7 @@ import { AgentConfigurationFiles } from '../agent-configuration-files/agent-conf
 import { AgentSandboxOption } from '../agent-sandbox-option/agent-sandbox-option';
 import { AgentWorkOptions, type WorkChoices } from '../agent-work-options/agent-work-options';
 import { FlagInput } from '../flag-input/flag-input';
+import { SandboxGrantList } from '../sandbox-grant-list/sandbox-grant-list';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 /** Pause after the last change before the options are saved. */
@@ -40,6 +41,7 @@ const SAVE_DELAY_MILLISECONDS = 500;
     AgentWorkOptions,
     Combobox,
     FlagInput,
+    SandboxGrantList,
   ],
   templateUrl: './agent-options-card.html',
   styleUrl: './agent-options-card.css',

@@ -825,6 +825,12 @@ export const SPANISH: Record<string, string> = {
   'Every task of the project': 'Todas las tareas del proyecto',
   'Ask again': 'Volver a preguntar',
   'Agents ask before each use': 'Los agentes preguntan antes de cada uso',
+  'Run this command outside the sandbox?': '¿Ejecutar este comando fuera del sandbox?',
+  'In the folder {folder}': 'En la carpeta {folder}',
+  'It runs with all your rights. For the session or the project, only this exact command is allowed, but the agent can still change a script it starts.':
+    'Se ejecuta con todos tus permisos. Para la sesión o el proyecto, solo se permite este comando exacto, pero el agente aún puede cambiar un script que este inicie.',
+  'Commands allowed outside the sandbox': 'Comandos permitidos fuera del sandbox',
+  'Agents ask before each command': 'Los agentes preguntan antes de cada comando',
   'SSH access request': 'Solicitud de acceso SSH',
   'SSH access': 'Acceso SSH',
   '1 of {count}': '1 de {count}',

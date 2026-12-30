@@ -43,6 +43,7 @@
   [picker]="pickers.shown()"
   [terminalMenu]="terminalMenuShown()"
   [requests]="requests.list()"
+  [sandboxExits]="sandboxExits()"
   [waitingInTerminal]="waitingInTerminal()"
   [asksForTrust]="running() && transcript.asksForTrust()"
   [hasTerminal]="hasTerminal()"
@@ -52,6 +53,7 @@
   (terminalMenuAnswered)="answerTerminalMenu($event)"
   (answered)="answer($event.request, $event.answer)"
   (released)="release($event)"
+  (sandboxExitDecided)="exits.decide($event.exitId, $event.decision)"
   (terminalRequested)="terminalRequested.emit()"
 />
 <div class="dock">

@@ -40,6 +40,9 @@
       [confinesAgent]="catalog().sandboxConfinesAgent"
       (sandboxedChange)="changeSandboxed($event)"
     />
+    @if (sandboxed() && !catalog().sandboxConfinesAgent) {
+      <app-sandbox-grant-list />
+    }
   }
 
   <div class="row">

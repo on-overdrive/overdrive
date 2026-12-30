@@ -200,6 +200,27 @@ alone, unless you ask them to change it: `--save` does that.
 `overdrive ssh` lets the agent of a task use the SSH connections you saved,
 once you allow it. See [SSH connections](ssh-connections.md).
 
+## Leaving the sandbox
+
+An agent whose sandbox blocks a command can ask you to run it outside, with
+`overdrive sandbox run --reason TEXT -- COMMAND` or the `sandbox_run` tool. The
+request shows in its chat, in the factory, or over the window elsewhere, and
+Overdrive runs nothing until you answer, whatever the permission mode of the
+agent:
+
+- **Deny** tells the agent, which looks for another way.
+- **Allow once** runs the command this time.
+- **Allow for this session** also allows it until the agent stops.
+- **Always for this project** also allows it for every agent of the project,
+  until you revoke it in the settings of the agent, under Sandbox.
+
+The last two allow this exact command in this folder: `docker compose up` does
+not allow `docker compose down`. An agent can still change a script such a
+command starts, like `./deploy.sh`. The command runs with all your rights, for
+2 minutes unless the agent asks for more, up to 30. A request left without an
+answer for 10 minutes counts as denied. On Windows, where the sandbox holds the
+whole agent, agents cannot leave it yet.
+
 ## Pull requests
 
 `overdrive review board` lists your open pull requests on the connected forges,
@@ -214,7 +235,7 @@ Claude Code, Codex and OpenCode start with the `overdrive` MCP server,
 `pull_request_status`, `project_list`, `task_list`, `task_show`,
 `task_create`, `task_read`, `task_send`, `team_show`, `team_signal`,
 `team_wait`, `stage_show`, `stage_finish`, `stage_move`, `app_run`, `app_logs`,
-`app_stop`,
+`app_stop`, `sandbox_run` for agents in a sandbox,
 and the `ssh_` tools. Agents started earlier get them when they start again.
 Settings > Token savings turns each tool off, or all of them at once.
 

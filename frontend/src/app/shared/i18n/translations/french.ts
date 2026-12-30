@@ -913,6 +913,12 @@ export const FRENCH: Record<string, string> = {
   'Every task of the project': 'Toutes les tâches du projet',
   'Ask again': 'Redemander',
   'Agents ask before each use': 'Les agents demandent avant chaque utilisation',
+  'Run this command outside the sandbox?': 'Exécuter cette commande hors du bac à sable ?',
+  'In the folder {folder}': 'Dans le dossier {folder}',
+  'It runs with all your rights. For the session or the project, only this exact command is allowed, but the agent can still change a script it starts.':
+    'Elle s’exécute avec tous vos droits. Pour la session ou le projet, seule cette commande exacte est autorisée, mais l’agent peut encore modifier un script qu’elle lance.',
+  'Commands allowed outside the sandbox': 'Commandes autorisées hors du bac à sable',
+  'Agents ask before each command': 'Les agents demandent avant chaque commande',
   'SSH access request': 'Demande d’accès SSH',
   'SSH access': 'Accès SSH',
   '1 of {count}': '1 sur {count}',

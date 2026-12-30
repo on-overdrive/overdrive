@@ -4,8 +4,10 @@ import type {
   Request as AgentRequest,
   TerminalMenu,
 } from '@backend/features/conversations';
+import type { Decision, Exit } from '@backend/features/sandboxexits';
 import { Icon } from '@shared/icon/icon';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
+import { SandboxExitCard } from '@shared/sandbox-exit-card/sandbox-exit-card';
 import { TerminalPermission } from '@shared/terminal-permission/terminal-permission';
 import { ChatPicker } from '../chat-picker/chat-picker';
 import type { Picker } from '../chat-pickers';
@@ -26,7 +28,7 @@ export interface AnsweredRequest {
  */
 @Component({
   selector: 'app-chat-awaited-answer',
-  imports: [Icon, TranslatePipe, ChatPicker, ChatRequest, TerminalPermission],
+  imports: [Icon, TranslatePipe, ChatPicker, ChatRequest, SandboxExitCard, TerminalPermission],
   templateUrl: './chat-awaited-answer.html',
   styleUrl: './chat-awaited-answer.css',
 })
@@ -34,6 +36,8 @@ export class ChatAwaitedAnswer {
   readonly picker = input<Picker>();
   readonly terminalMenu = input<TerminalMenu>();
   readonly requests = input<readonly AgentRequest[]>([]);
+  /** The commands the agent asks to run outside its sandbox. */
+  readonly sandboxExits = input<readonly Exit[]>([]);
   /** Whether the user can open the terminal of the agent. */
   readonly hasTerminal = input(true);
   /** The agent asks whether to trust its folder. */
@@ -44,6 +48,7 @@ export class ChatAwaitedAnswer {
   readonly terminalMenuAnswered = output<number>();
   readonly answered = output<AnsweredRequest>();
   readonly released = output<AgentRequest>();
+  readonly sandboxExitDecided = output<{ exitId: string; decision: Decision }>();
   /** Asks to show the terminal, where the agent waits for an answer. */
   readonly terminalRequested = output();
   /** The user trusts the folder of the agent. */

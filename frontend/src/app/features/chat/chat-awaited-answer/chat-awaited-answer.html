@@ -1,3 +1,13 @@
+@if (sandboxExits().length > 0) {
+  <div class="requests">
+    @for (exit of sandboxExits(); track exit.id) {
+      <app-sandbox-exit-card
+        [exit]="exit"
+        (decided)="sandboxExitDecided.emit({ exitId: exit.id, decision: $event })"
+      />
+    }
+  </div>
+}
 @if (picker(); as shown) {
   <div class="requests">
     <app-chat-picker
@@ -50,7 +60,7 @@
       />
     }
   </div>
-} @else if (waitingInTerminal()) {
+} @else if (waitingInTerminal() && sandboxExits().length === 0) {
   <div class="waiting">
     <app-icon name="question" [size]="14" />
     <span>{{ question() | t }}</span>

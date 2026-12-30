@@ -64,4 +64,11 @@ describe('ChatAwaitedAnswer', () => {
     agent.buttons[0].click();
     expect(agent.emitted).toEqual(['terminal']);
   });
+
+  it('asks for a command outside the sandbox in the chat, not in the terminal', async () => {
+    const exit = { id: 'exit', command: 'docker ps', directory: '.', reason: '' };
+    const { host } = await show({ sandboxExits: [exit], waitingInTerminal: true });
+    expect(host.querySelector('pre')!.textContent).toBe('docker ps');
+    expect(host.textContent).not.toContain('terminal');
+  });
 });

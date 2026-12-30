@@ -797,6 +797,12 @@ export const CHINESE: Record<string, string> = {
   'Every task of the project': '项目的所有任务',
   'Ask again': '重新询问',
   'Agents ask before each use': '代理每次使用前都会询问',
+  'Run this command outside the sandbox?': '在沙箱外运行此命令？',
+  'In the folder {folder}': '在文件夹 {folder} 中',
+  'It runs with all your rights. For the session or the project, only this exact command is allowed, but the agent can still change a script it starts.':
+    '它以您的全部权限运行。对于会话或项目，仅允许这条完全相同的命令，但代理仍可修改它启动的脚本。',
+  'Commands allowed outside the sandbox': '允许在沙箱外运行的命令',
+  'Agents ask before each command': '代理每次运行命令前都会询问',
   'SSH access request': 'SSH 访问请求',
   'SSH access': 'SSH 访问',
   '1 of {count}': '第 1 个，共 {count} 个',

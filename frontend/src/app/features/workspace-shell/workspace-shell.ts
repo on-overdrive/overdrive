@@ -44,6 +44,7 @@ import { CompactSidebar } from './compact-sidebar/compact-sidebar';
 import { Sidebar } from './sidebar/sidebar';
 import { StatusBar } from './status-bar/status-bar';
 import { NotificationTarget } from './notification-target';
+import { SandboxExitPrompt } from './sandbox-exit-prompt/sandbox-exit-prompt';
 import { SSHAccessPrompt } from './ssh-access-prompt/ssh-access-prompt';
 import { PluginBackgroundFrames } from '@features/plugins/plugin-background-frames';
 import { PluginPermissionPrompt } from '@features/plugins/plugin-permission-prompt/plugin-permission-prompt';
@@ -74,6 +75,7 @@ import { MotionStore } from '@core/theme/motion-store';
     MainArea,
     SidePanel,
     StatusBar,
+    SandboxExitPrompt,
     SSHAccessPrompt,
     PluginBackgroundFrames,
     PluginPermissionPrompt,

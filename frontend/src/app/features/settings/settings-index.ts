@@ -164,6 +164,11 @@ export const SETTINGS_INDEX: Partial<Record<SettingsSection, IndexedSetting[]>> 
       hint: 'Experimental, for Claude Code only. The commands it runs can write only to the worktree, its git repository, temporary folders and package caches, and cannot read your credentials. The agent does not start if the sandbox cannot.',
       tab: 'Claude Code',
     },
+    {
+      label: 'Commands allowed outside the sandbox',
+      hint: 'Agents ask before each command',
+      tab: 'Claude Code',
+    },
     { label: 'Model', tab: 'Claude Code' },
     { label: 'More flags', tab: 'Claude Code' },
     { label: 'Custom agents', hint: 'Any other command line agent, run in a terminal' },

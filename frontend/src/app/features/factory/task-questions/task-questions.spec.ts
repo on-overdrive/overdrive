@@ -3,7 +3,9 @@ import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TaskStatus } from '@backend/domain';
 import type { AwaitedAnswer } from '@backend/features/conversations';
+import { Decision, type Exit } from '@backend/features/sandboxexits';
 import { ToastStore } from '@core/notifications/toast-store';
+import { SandboxExitsStore } from '@core/workspace/sandbox-exits-store';
 import { SelectionStore } from '@core/workspace/selection-store';
 import type { FactoryTask } from '../factory-task';
 import { QuestionsStore } from '../questions-store';
@@ -27,11 +29,14 @@ class Host {
 describe('TaskQuestions', () => {
   let awaited: Partial<AwaitedAnswer>[] = [];
   const calls: unknown[][] = [];
+  const exits = signal<Partial<Exit>[]>([]);
+  const decide = vi.fn();
   let fixture: ComponentFixture<Host>;
   let store: QuestionsStore;
 
   beforeEach(() => {
     calls.length = 0;
+    exits.set([]);
     vi.stubGlobal('_wails', {});
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (_, options) => {
       const values = JSON.parse(String(options?.body)).args.args as unknown[];
@@ -45,6 +50,7 @@ describe('TaskQuestions', () => {
       providers: [
         { provide: ToastStore, useValue: { showFailure: vi.fn() } },
         { provide: SelectionStore, useValue: { select: vi.fn() } },
+        { provide: SandboxExitsStore, useValue: { exits, showIn: vi.fn(), decide } },
       ],
     });
     store = TestBed.inject(QuestionsStore);
@@ -109,5 +115,21 @@ describe('TaskQuestions', () => {
     }));
     fixture.detectChanges();
     expect(host.querySelectorAll('.card')).toHaveLength(1);
+  });
+
+  it('asks for a command outside the sandbox here rather than in the terminal', async () => {
+    exits.set([
+      { id: 'exit', taskId: 'task', command: 'docker ps', directory: '.' },
+      { id: 'elsewhere', taskId: 'other', command: 'ls', directory: '.' },
+    ]);
+    fixture.componentInstance.entry.update((entry) => ({
+      ...entry,
+      task: { ...entry.task, status: TaskStatus.TaskStatusWaitingForInput },
+    }));
+    const host = await show();
+    expect(host.querySelectorAll('app-sandbox-exit-card')).toHaveLength(1);
+    expect(host.querySelector('.card')).toBeNull();
+    host.querySelector<HTMLElement>('app-sandbox-exit-card .primary')!.click();
+    expect(decide).toHaveBeenCalledWith('exit', Decision.DecisionOnce);
   });
 });

@@ -20,6 +20,7 @@ import {
 } from '@backend/features/conversations';
 import { ToastStore } from '@core/notifications/toast-store';
 import { onMacOS } from '@core/runtime/desktop-host';
+import { SandboxExitsStore } from '@core/workspace/sandbox-exits-store';
 import { AgentStatusesStore } from '@core/workspace/agent-statuses-store';
 import { AgentsStore } from '@core/workspace/agents-store';
 import { matchesShortcut } from '@core/shortcuts/shortcut-format';
@@ -217,6 +218,11 @@ export class ChatView {
     },
     inject(I18nStore),
   );
+  protected readonly exits = inject(SandboxExitsStore);
+  /** The commands this agent asks to run outside its sandbox. */
+  protected readonly sandboxExits = computed(() =>
+    this.exits.exits().filter((exit) => exit.terminalId === this.terminalId()),
+  );
   protected readonly truncated = this.transcript.truncated;
   protected readonly loaded = this.transcript.loaded;
   protected readonly failure = this.transcript.failure;
@@ -229,7 +235,7 @@ export class ChatView {
     expectingWork: this.expectedWork.expected,
     compacting: this.compacting,
     pickerShown: () => !!this.pickers.shown(),
-    requestCount: () => this.requests.list().length,
+    requestCount: () => this.requests.list().length + this.sandboxExits().length,
   });
   protected readonly working = this.state.working;
   protected readonly waiting = this.state.waiting;
@@ -261,6 +267,7 @@ export class ChatView {
   private following = true;
 
   constructor() {
+    this.exits.showIn(this, this.sandboxExits);
     const preferences = inject(ChatPreferenceStore);
     const commandRunner = inject(ShellCommandRunner);
     commandRunner.use((message) => void this.sending.send(message));
