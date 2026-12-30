@@ -22,6 +22,11 @@ func (checks *heldChecks) Configured(string) (bool, error) { return !checks.miss
 
 func (checks *heldChecks) Run(ctx context.Context, _ string, wanted WantedChecks) (CheckOutcome, error) {
 	checks.wanted = wanted
+	if ctx.Err() != nil {
+		// Cancelled before it started: the outcome is for the run after it.
+		close(checks.stopped)
+		return CheckOutcome{}, ctx.Err()
+	}
 	select {
 	case outcome := <-checks.outcomes:
 		return outcome, nil
