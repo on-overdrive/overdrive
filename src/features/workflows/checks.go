@@ -161,9 +161,9 @@ func (service *Service) dropChecks(taskID string) {
 }
 
 // mustCheck reports whether a task cannot leave its stage for another before
-// checks pass, or before its branch has the latest base: unless the user marked the link as sending the work back. The
-// links alone cannot tell a review that returns work from a fix that goes on
-// to its review.
+// checks pass, or before its branch has the latest base: unless the user marked
+// the link as sending the work back. The links alone cannot tell a review that
+// returns work from a fix that goes on to its review.
 func (current place) mustCheck(target Stage) bool {
 	return (current.stage.Checks || current.stage.LatestBase) && current.stage.Owner == OwnerAgent && !current.workflow.returns(current.stage, target)
 }
@@ -202,7 +202,12 @@ func (service *Service) startChecks(current place, target Stage, added *step) (b
 	if err != nil {
 		return false, err
 	}
-	wanted.PullRequest = state == pullRequestOpen || state == pullRequestDraft
+	// One that opened while the agent works is only noted so far.
+	openedIn, err := service.repository.openedIn(current.taskID)
+	if err != nil {
+		return false, err
+	}
+	wanted.PullRequest = openedIn != "" || state == pullRequestOpen || state == pullRequestDraft
 	added.recorded, err = recordMove(service.repository.database, current.taskID, TaskMove{
 		WorkflowID: current.workflow.ID, FromStageID: current.stage.ID, FromStage: current.stage.Name,
 		ToStageID: current.stage.ID, ToStage: current.stage.Name, MovedAt: service.now(), MovedBy: MoverChecks,

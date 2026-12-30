@@ -238,7 +238,7 @@ func (adapter workflowChecks) Run(ctx context.Context, taskID string, wanted wor
 	}
 	outcome, err := checks.Run(ctx, adapter.service, checks.Request{
 		ProjectID: task.ProjectID, Directory: task.WorktreePath, Command: wanted.Command,
-		LatestBase: wanted.LatestBase, Bases: func() ([]string, error) { return adapter.basesOf(task, wanted.PullRequest) },
+		LatestBase: wanted.LatestBase, Bases: func() (checks.Candidates, error) { return adapter.basesOf(task, wanted.PullRequest) },
 	})
 	return workflows.CheckOutcome{
 		Passed: outcome.Passed, Changed: outcome.Changed, Output: outcome.Output, Base: baseStepOf(outcome.Base),
@@ -257,28 +257,28 @@ func baseStepOf(base checks.Base) *workflows.BaseStep {
 // basesOf returns what the branch of a task may be based on, the surest first:
 // where its pull request goes, the branch the user compares it with, where it
 // started and the base of its project.
-func (adapter workflowChecks) basesOf(task domain.Task, hasPullRequest bool) ([]string, error) {
+func (adapter workflowChecks) basesOf(task domain.Task, hasPullRequest bool) (checks.Candidates, error) {
 	activity, err := adapter.forge.Activity(task.WorktreePath, task.Branch)
 	if pull := activity.PullRequest; pull != nil && (pull.State == reviews.PullRequestOpen || pull.State == reviews.PullRequestDraft) {
 		// Read even when something else of it was not.
-		return []string{pull.BaseBranch}, nil
+		return checks.Candidates{Branches: []string{pull.BaseBranch}, Required: true}, nil
 	}
 	// Without a connected forge, the pull request is not followed any more.
 	if err != nil && hasPullRequest && adapter.forge.IsConnected(task.WorktreePath) {
-		return nil, fmt.Errorf("%w: %w", checks.ErrUnknownTarget, err)
+		return checks.Candidates{}, fmt.Errorf("%w: %w", checks.ErrUnknownTarget, err)
 	}
 	if err != nil {
 		slog.Info("reading the base of a pull request", "task", task.ID, "error", err)
 	}
 	compared, err := adapter.tasks.ComparisonBases()
 	if err != nil {
-		return nil, err
+		return checks.Candidates{}, err
 	}
 	bases := []string{compared[task.ID], task.StartPoint}
 	if project, err := adapter.projects.Find(task.ProjectID); err == nil {
 		bases = append(bases, project.BaseBranch)
 	}
-	return bases, nil
+	return checks.Candidates{Branches: bases}, nil
 }
 
 // worktreeChecks stops the checks of the tasks being deleted.

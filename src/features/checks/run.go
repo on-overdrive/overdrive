@@ -37,7 +37,7 @@ type Request struct {
 	// is into the branch. They are asked for only then: finding them may take
 	// a call to the forge.
 	LatestBase bool
-	Bases      func() ([]string, error)
+	Bases      func() (Candidates, error)
 }
 
 // Outcome is what the checks gave.
@@ -76,6 +76,11 @@ func Run(ctx context.Context, service *Service, request Request) (Outcome, error
 	if outcome.Passed && !outcome.Changed {
 		outcome.Base.publish(ctx, request.Directory)
 	}
+	if err := ctx.Err(); err != nil {
+		// Nobody hears of it: the merge stays noted for the next run.
+		return Outcome{}, err
+	}
+	outcome.Base.forgetMerge(ctx, request.Directory)
 	return outcome, nil
 }
 

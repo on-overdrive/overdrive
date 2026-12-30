@@ -14,6 +14,10 @@ const FORMER_STORAGE_KEY = 'overdrive.comparison-bases';
 export class ComparisonBaseStore {
   private readonly toasts = inject(ToastStore);
   private readonly chosen = signal<Record<string, string>>({});
+  /** What the backend has, to come back to when it refuses a change. */
+  private kept: Record<string, string> = {};
+  /** The tasks whose branch the user chose before the choices were read. */
+  private readonly chosenEarly = new Set<string>();
   /** Settles once the choices are read, or could not be. */
   readonly loaded = this.load();
 
@@ -24,25 +28,24 @@ export class ComparisonBaseStore {
 
   /** Keeps the branch chosen for a task; empty goes back to the default. */
   async choose(taskId: string, branch: string): Promise<void> {
-    const former = this.chosenFor(taskId);
-    this.set(taskId, branch);
+    this.chosenEarly.add(taskId);
+    this.chosen.update((chosen) => withChoice(chosen, taskId, branch));
     if (!inDesktopHost()) {
       return;
     }
+    // After the former choices, which would replace this one.
+    await this.loaded;
     try {
       await TasksService.SetComparisonBase(taskId, branch);
+      this.kept = withChoice(this.kept, taskId, branch);
     } catch (error) {
       // What shows is what the factory would merge.
       if (this.chosenFor(taskId) === branch) {
-        this.set(taskId, former);
+        const kept = this.kept[taskId] ?? '';
+        this.chosen.update((chosen) => withChoice(chosen, taskId, kept));
       }
       this.toasts.showFailure(error);
     }
-  }
-
-  private set(taskId: string, branch: string): void {
-    const { [taskId]: _, ...others } = this.chosen();
-    this.chosen.set(branch ? { ...others, [taskId]: branch } : others);
   }
 
   private async load(): Promise<void> {
@@ -55,12 +58,23 @@ export class ComparisonBaseStore {
         await TasksService.SetComparisonBase(taskId, branch);
       }
       forgetFormer();
-      const known = (await TasksService.ComparisonBases()) ?? {};
-      this.chosen.update((chosen) => ({ ...(known as Record<string, string>), ...chosen }));
+      this.kept = ((await TasksService.ComparisonBases()) ?? {}) as Record<string, string>;
+      const others = Object.entries(this.kept).filter(([taskId]) => !this.chosenEarly.has(taskId));
+      this.chosen.update((chosen) => ({ ...Object.fromEntries(others), ...chosen }));
     } catch (error) {
       this.toasts.showFailure(error);
     }
   }
+}
+
+/** The choices with that of a task changed; none for an empty branch. */
+function withChoice(
+  choices: Record<string, string>,
+  taskId: string,
+  branch: string,
+): Record<string, string> {
+  const { [taskId]: _, ...others } = choices;
+  return branch ? { ...others, [taskId]: branch } : others;
 }
 
 function readFormer(): Record<string, string> {

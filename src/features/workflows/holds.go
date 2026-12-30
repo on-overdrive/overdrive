@@ -226,10 +226,28 @@ func (service *Service) keep(held hold) {
 	service.announceHold(held.taskID)
 }
 
-// release forgets why a task did not move on, now that its agent was told what
-// it had to be. An instruction that waits for the end of a turn stays.
+// release forgets why a task that leaves the factory did not move on.
 func (service *Service) release(taskID string) error {
 	return service.forget(taskID, service.repository.removeHold)
+}
+
+// releaseIn forgets why a task did not move on in a stage, now that its agent
+// was told what it had to be. An instruction that waits for the end of a turn
+// stays, and so does what is owed in the stage the task went to meanwhile.
+func (service *Service) releaseIn(told place) error {
+	return service.forget(told.taskID, func(taskID string) (bool, error) {
+		return service.repository.removeHoldIn(taskID, told.workflow.ID, told.stage.ID)
+	})
+}
+
+// holdBackThere is holdBack for a task the user may have moved meanwhile,
+// whose new stage has its own say.
+func (service *Service) holdBackThere(next handOver, problem error) {
+	service.moving.Lock()
+	defer service.moving.Unlock()
+	if current, err := service.located(next.arrived.taskID); err == nil && current.isAt(next.arrived) {
+		service.holdBack(next, problem)
+	}
 }
 
 // releaseWorking forgets why a task did not move on, now that its agent works:
@@ -436,6 +454,12 @@ func (repository *Repository) saveHold(held hold) error {
 // was one.
 func (repository *Repository) removeHold(taskID string) (bool, error) {
 	return repository.deleteHold(`task_id = ? AND reason <> ?`, taskID, string(HoldHandOver))
+}
+
+// removeHoldIn is removeHold, for a hold of this stage alone.
+func (repository *Repository) removeHoldIn(taskID string, workflowID string, stageID string) (bool, error) {
+	return repository.deleteHold(`task_id = ? AND workflow_id = ? AND stage_id = ? AND reason <> ?`,
+		taskID, workflowID, stageID, string(HoldHandOver))
 }
 
 // removeHoldOwingNothing is removeHold, unless the agent is owed something.

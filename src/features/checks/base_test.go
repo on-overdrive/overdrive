@@ -60,7 +60,7 @@ func head(t *testing.T, directory string, reference string) string {
 
 func bring(t *testing.T, directory string, candidates ...string) Base {
 	t.Helper()
-	base, err := bringBase(context.Background(), directory, func() ([]string, error) { return candidates, nil })
+	base, err := bringBase(context.Background(), directory, func() (Candidates, error) { return Candidates{Branches: candidates}, nil })
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -161,7 +161,7 @@ func TestTheChecksRunOnTheMergedWork(t *testing.T) {
 	if outcome, err := Run(context.Background(), service, request); err != nil || !outcome.Passed {
 		t.Fatalf("outcome = %+v, %v, want the branch alone to pass", outcome, err)
 	}
-	request.LatestBase, request.Bases = true, func() ([]string, error) { return []string{"main"}, nil }
+	request.LatestBase, request.Bases = true, func() (Candidates, error) { return Candidates{Branches: []string{"main"}}, nil }
 	before := head(t, repository.remote, "feature")
 	outcome, err := Run(context.Background(), service, request)
 	if err != nil || outcome.Passed || outcome.Changed || outcome.Base.Result != BaseMerged {
@@ -176,7 +176,7 @@ func TestTheBaseNeedsNoCommand(t *testing.T) {
 	t.Parallel()
 	repository := newForked(t)
 	outcome, err := Run(context.Background(), NewService(memorySettings{}), Request{
-		ProjectID: "project", Directory: repository.directory, LatestBase: true, Bases: func() ([]string, error) { return []string{"main"}, nil },
+		ProjectID: "project", Directory: repository.directory, LatestBase: true, Bases: func() (Candidates, error) { return Candidates{Branches: []string{"main"}}, nil },
 	})
 	if err != nil || !outcome.Passed || outcome.Base.Result != BaseMerged || outcome.Base.Unpushed {
 		t.Fatalf("outcome = %+v, %v", outcome, err)
@@ -294,9 +294,73 @@ func TestNothingIsMergedWithoutKnowingTheTarget(t *testing.T) {
 	before := head(t, repository.directory, "HEAD")
 	outcome, err := Run(context.Background(), NewService(memorySettings{}), Request{
 		ProjectID: "project", Directory: repository.directory, LatestBase: true,
-		Bases: func() ([]string, error) { return nil, fmt.Errorf("%w: no network", ErrUnknownTarget) },
+		Bases: func() (Candidates, error) { return Candidates{}, fmt.Errorf("%w: no network", ErrUnknownTarget) },
 	})
 	if err != nil || outcome.Passed || outcome.Base.Result != BaseUnknown || head(t, repository.directory, "HEAD") != before {
 		t.Fatalf("outcome = %+v, %v", outcome, err)
+	}
+}
+
+func TestALocalBaseMayTrackAnotherBranch(t *testing.T) {
+	t.Parallel()
+	repository := newForked(t)
+	gittest.Run(t, repository.directory, "switch", "--quiet", "-c", "integration", "origin/main")
+	commitFile(t, repository.directory, "integration.txt", "not pushed\n")
+	gittest.Run(t, repository.directory, "switch", "--quiet", "feature")
+	if base := bring(t, repository.directory, "integration", "main"); base.Branch != "integration" {
+		t.Fatalf("base = %+v, want the branch never pushed", base)
+	}
+}
+
+// brought runs the base step to its end, as a stage without checks does.
+func brought(t *testing.T, directory string) Base {
+	t.Helper()
+	outcome, err := Run(context.Background(), NewService(memorySettings{}), Request{
+		ProjectID: "project", Directory: directory, LatestBase: true,
+		Bases: func() (Candidates, error) { return Candidates{Branches: []string{"main"}}, nil },
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return outcome.Base
+}
+
+func TestAMergeIsToldOfOnce(t *testing.T) {
+	t.Parallel()
+	repository := newForked(t)
+	gittest.Run(t, repository.remote, "update-ref", "-d", "refs/heads/feature")
+	if base := brought(t, repository.directory); base.Result != BaseMerged || !base.Unpushed {
+		t.Fatalf("base = %+v", base)
+	}
+	if base := brought(t, repository.directory); base.Result != BaseUpToDate || base.Unpushed {
+		t.Fatalf("base = %+v, want nothing told again", base)
+	}
+}
+
+func TestAMergeWaitsForItsRemoteToBeToldOf(t *testing.T) {
+	t.Parallel()
+	repository := newForked(t)
+	bring(t, repository.directory, "main")
+	address := strings.TrimSpace(gittest.Run(t, repository.directory, "remote", "get-url", "origin"))
+	gittest.Run(t, repository.directory, "remote", "set-url", "origin", filepath.Join(t.TempDir(), "unreachable"))
+	if base := brought(t, repository.directory); base.Result != BaseUpToDate || base.Unpushed {
+		t.Fatalf("base = %+v, want nothing claimed of a remote that does not answer", base)
+	}
+	gittest.Run(t, repository.directory, "remote", "set-url", "origin", address)
+	if base := brought(t, repository.directory); base.Result != BaseMerged || base.Unpushed {
+		t.Fatalf("base = %+v, want the merge told of and pushed", base)
+	}
+}
+
+func TestTheTargetOfAPullRequestHasToBeFound(t *testing.T) {
+	t.Parallel()
+	repository := newForked(t)
+	for required, want := range map[bool]BaseResult{true: BaseUnknown, false: ""} {
+		base, err := bringBase(context.Background(), repository.directory, func() (Candidates, error) {
+			return Candidates{Branches: []string{"release-2"}, Required: required}, nil
+		})
+		if err != nil || base.Result != want {
+			t.Fatalf("required %v: base = %+v, %v", required, base, err)
+		}
 	}
 }

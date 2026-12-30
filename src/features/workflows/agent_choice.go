@@ -72,7 +72,7 @@ func ObserveAgentStatus(service *Service, change domain.AgentStatusChangedEvent)
 	}
 	if err := service.handOver(next); err != nil {
 		slog.Warn("handing a task over to the agent of its stage", "task", change.TaskID, "error", err)
-		service.holdBack(next, err)
+		service.holdBackThere(next, err)
 		service.announce(next.arrived, err.Error())
 	}
 }
@@ -96,7 +96,7 @@ func (service *Service) deliver(next handOver) error {
 		if err := tell(instruction); err != nil {
 			return err
 		}
-		return service.release(arrived.taskID)
+		return service.releaseIn(arrived)
 	}
 	if automatic {
 		if err := service.agents.MayWorkAlone(arrived.taskID); err != nil {
@@ -141,7 +141,7 @@ func (service *Service) handOver(next handOver) error {
 	if err := service.agents.Switch(next.instruction, wanted); err != nil {
 		return err
 	}
-	return errors.Join(service.repository.saveAgent(taskID, taskAgent{own: agent.own, current: wanted}), service.release(taskID))
+	return errors.Join(service.repository.saveAgent(taskID, taskAgent{own: agent.own, current: wanted}), service.releaseIn(next.arrived))
 }
 
 // changesAgent reports whether the stage of a task wants another agent than

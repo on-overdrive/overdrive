@@ -110,3 +110,16 @@ func TestTheChecksKnowOfAnOpenPullRequest(t *testing.T) {
 		}
 	}
 }
+
+// Its state is saved only once the agent ends its turn.
+func TestTheChecksKnowOfAPullRequestTheAgentJustOpened(t *testing.T) {
+	service, agents, checks := based(t, func(*Stage) {})
+	must(t, ObservePullRequest(service, "task", ""))
+	agents.busy = true
+	must(t, ObservePullRequest(service, "task", "open"))
+	finish(t, service, "Build", "Check")
+	give(t, service, checks, CheckOutcome{Passed: true})
+	if !checks.wanted.PullRequest {
+		t.Fatalf("wanted = %+v", checks.wanted)
+	}
+}

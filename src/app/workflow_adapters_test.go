@@ -13,7 +13,9 @@ import (
 	"github.com/overdrive-app/overdrive/src/features/reviews"
 	"github.com/overdrive-app/overdrive/src/features/settings"
 	"github.com/overdrive-app/overdrive/src/features/tasks"
+	"github.com/overdrive-app/overdrive/src/shared/applicationpaths"
 	"github.com/overdrive-app/overdrive/src/shared/database"
+	"github.com/overdrive-app/overdrive/src/shared/terminalhost"
 )
 
 func TestAgentsGetTheToolsOfTheStagesOnlyWithTheFactory(t *testing.T) {
@@ -90,8 +92,55 @@ func TestTheBaseOfATaskIsWhereItsPullRequestGoes(t *testing.T) {
 		adapter := workflowChecks{tasks: tasks.NewRepository(connection), projects: projects.NewRepository(connection), forge: testCase.forge}
 		task := domain.Task{ID: "task", ProjectID: "project", StartPoint: "develop"}
 		bases, err := adapter.basesOf(task, testCase.hasPullRequest)
-		if !slices.Equal(bases, testCase.want) || errors.Is(err, checks.ErrUnknownTarget) != testCase.unknown {
-			t.Errorf("%s: bases = %q, %v", name, bases, err)
+		if !slices.Equal(bases.Branches, testCase.want) || bases.Required != slices.Equal(testCase.want, []string{"stable"}) || errors.Is(err, checks.ErrUnknownTarget) != testCase.unknown {
+			t.Errorf("%s: bases = %+v, %v", name, bases, err)
 		}
+	}
+}
+
+func TestAnAgentRestsUnlessItWorksOrLeadsWork(t *testing.T) {
+	paths, err := applicationpaths.ResolveAt(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	featureServices, err := newServicesAt(paths, terminalhost.Local{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer featureServices.shutdown()
+	for _, statement := range []string{
+		`INSERT INTO projects (id, name, path, base_branch, created_at) VALUES ('project', 'p', '/p', 'main', '')`,
+		`INSERT INTO tasks (id, project_id, title, branch, worktree_path, start_point, provider_identifier, status, created_at, updated_at)
+			VALUES ('task', 'project', 't', 'b', '/w', '', 'claude-code', 'idle', '', '')`,
+		`INSERT INTO tasks (id, project_id, title, branch, worktree_path, start_point, provider_identifier, status, created_at, updated_at, lead_task_id)
+			VALUES ('led', 'project', 'l', 'c', '/l', '', 'claude-code', 'idle', '', '', 'task')`,
+	} {
+		if _, err := featureServices.database.Exec(statement); err != nil {
+			t.Fatal(err)
+		}
+	}
+	adapter := workflowAgents{
+		agents: teamAgents{tasks: featureServices.taskRepository, agents: taskAgentsOf(featureServices)}, tasks: featureServices.Tasks,
+	}
+	for _, step := range []struct {
+		task   string
+		status domain.TaskStatus
+		rests  bool
+	}{
+		{"task", domain.TaskStatusRunning, false},
+		{"task", domain.TaskStatusWaitingForInput, false},
+		{"task", domain.TaskStatusCompleted, true},
+		{"led", domain.TaskStatusRunning, false},
+		{"led", domain.TaskStatusCompleted, true},
+	} {
+		featureServices.orchestrator.SetAgentStatus(step.task, "", step.status)
+		rest, rests := adapter.Rest("task")
+		if rests != step.rests || rests && (rest.Runs || rest.Since.IsZero()) {
+			t.Fatalf("%s %s: rest = %+v, %v", step.task, step.status, rest, rests)
+		}
+	}
+	featureServices.orchestrator.SetStatus("task", domain.TaskStatusCreating)
+	if _, rests := adapter.Rest("task"); rests {
+		t.Fatal("a task being prepared rests")
 	}
 }

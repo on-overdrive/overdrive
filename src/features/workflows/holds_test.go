@@ -268,3 +268,37 @@ func TestAMessageOfTheUserTakesAlongWhatIsOwed(t *testing.T) {
 		}
 	}
 }
+
+// movedAgents has something happen while an agent takes over.
+type movedAgents struct {
+	*toldAgents
+	during func() error
+}
+
+func (agents movedAgents) Switch(instruction Instruction, choice AgentChoice) error {
+	if err := agents.during(); err != nil {
+		return err
+	}
+	return agents.toldAgents.Switch(instruction, choice)
+}
+
+func TestATaskMovedDuringATakeOverKeepsWhatItsNewStageOwes(t *testing.T) {
+	for name, failure := range map[string]error{"taken over": nil, "failed": errors.New("it cannot start")} {
+		service, agents := checkedBy(t, reviewer)
+		changed(t, service, func(stages map[string]*Stage) { stages["build"].Instruction = "Fix the code." })
+		agents.busy = true
+		finish(t, service, "Build", "Check")
+		service.agents = movedAgents{agents, func() error {
+			agents.paused = PausedError{Reason: "paused"}
+			_, err := Move(service, "task", "Build", "", false)
+			must(t, err)
+			return failure
+		}}
+		endTurn(service, agents)
+		held, found, err := service.repository.hold("task")
+		must(t, err)
+		if !found || held.stageID != "build" || held.owed == nil || !strings.Contains(held.owed.Message, "Fix the code.") {
+			t.Fatalf("%s: held = %+v, %v", name, held, found)
+		}
+	}
+}

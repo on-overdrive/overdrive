@@ -50,6 +50,14 @@ func withBase(message string, base *BaseStep) string {
 	return message + ", and pushed that merge."
 }
 
+// quoted is a name to add to a sentence, when it is known.
+func quoted(name string) string {
+	if name == "" {
+		return ""
+	}
+	return " “" + name + "”"
+}
+
 // returnBase gives back to its agent a task whose branch cannot take the
 // latest base.
 func (service *Service) returnBase(current place, stopped step) {
@@ -61,8 +69,8 @@ func (service *Service) returnBase(current place, stopped step) {
 		message += "Merging it met conflicts, so the merge was undone. Merge “" + base.Branch + "” yourself, resolve the conflicts, " +
 			"check the result, then finish this stage again. The files in conflict:\n\n- " + strings.Join(base.Files, "\n- ")
 	case BaseUnknown:
-		message += "The target of its pull request could not be read, so nothing was merged. " +
-			"Finish this stage again in a moment. If that goes on, tell the user that their forge cannot be reached, and end your turn."
+		message += "The target of its pull request" + quoted(base.Branch) + " could not be read, so nothing was merged. " +
+			"Finish this stage again in a moment. If that goes on, tell the user that the forge or the remote does not give it, and end your turn."
 	default:
 		message += "Files are changed and not committed, or a merge or a rebase is under way. " +
 			"Commit your work, or end what is under way, then finish this stage again."

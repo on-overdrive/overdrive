@@ -45,6 +45,15 @@ describe('ComparisonBaseStore', () => {
     expect(localStorage.getItem('overdrive.comparison-bases')).toBeNull();
   });
 
+  it('prefers what the user chooses while the former choices are read', async () => {
+    localStorage.setItem('overdrive.comparison-bases', JSON.stringify({ old: 'release' }));
+    const store = TestBed.inject(ComparisonBaseStore);
+    const changes = [store.choose('old', 'develop'), store.choose('known', '')];
+    await Promise.all([store.loaded, ...changes]);
+    expect([store.chosenFor('old'), store.chosenFor('known')]).toEqual(['develop', '']);
+    expect(kept).toEqual({ old: 'develop', known: '' });
+  });
+
   it('shows the branch the backend keeps, even when a change fails', async () => {
     const store = TestBed.inject(ComparisonBaseStore);
     await store.loaded;

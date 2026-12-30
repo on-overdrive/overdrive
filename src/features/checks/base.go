@@ -15,8 +15,8 @@ const (
 	// gitTimeLimit bounds the fetches, the merge and the push, each.
 	gitTimeLimit  = 2 * time.Minute
 	defaultRemote = "origin"
-	// lastMerge names, in a worktree alone, the last base Overdrive merged there
-	// and did not push.
+	// lastMerge names, in a worktree alone, the merge of a base Overdrive made
+	// there, until what it gave is told.
 	lastMerge = "refs/worktree/overdrive-merge"
 )
 
@@ -82,9 +82,17 @@ func (git branchGit) commit(ctx context.Context, reference string) string {
 	return hash
 }
 
+// Candidates are what a branch may be based on, the surest first.
+type Candidates struct {
+	Branches []string
+	// Required tells that the base is one of them for sure, as the target of a
+	// pull request: not finding it is a failure.
+	Required bool
+}
+
 // bringBase merges the latest state of the first base there is into the branch
 // of a worktree. It leaves the branch as it was when that meets conflicts.
-func bringBase(ctx context.Context, directory string, candidates func() ([]string, error)) (Base, error) {
+func bringBase(ctx context.Context, directory string, candidates func() (Candidates, error)) (Base, error) {
 	git := branchGit{runner: gitcommand.NewRunner(directory)}
 	// First, since a rebase leaves no branch checked out.
 	if gitcommand.OperationUnderWay(ctx, git.runner) {
@@ -96,16 +104,22 @@ func bringBase(ctx context.Context, directory string, candidates func() ([]strin
 		return Base{}, ctx.Err()
 	}
 	git.branch = branch
-	names, err := candidates()
+	found, err := candidates()
 	if errors.Is(err, ErrUnknownTarget) {
 		return Base{Result: BaseUnknown}, nil
 	}
 	if err != nil {
 		return Base{}, err
 	}
-	base, reference, err := git.findBase(ctx, names)
-	if err != nil || reference == "" {
+	base, reference, err := git.findBase(ctx, found.Branches)
+	if err != nil {
 		return base, err
+	}
+	if reference == "" {
+		if found.Required {
+			base.Result, base.Branch = BaseUnknown, strings.Join(found.Branches, ", ")
+		}
+		return base, nil
 	}
 	if _, err := git.run(ctx, "merge-base", "--is-ancestor", reference, "HEAD"); err == nil {
 		return git.withLastMerge(ctx, base), nil
@@ -118,7 +132,7 @@ func bringBase(ctx context.Context, directory string, candidates func() ([]strin
 		base.Result = BaseBlocked
 		return base, nil
 	}
-	base.pushed = git.remoteHas(ctx, "HEAD")
+	base.pushed, _ = git.remoteHas(ctx, "HEAD")
 	if err := ctx.Err(); err != nil {
 		return base, err
 	}
@@ -192,7 +206,7 @@ func (git branchGit) wasPublished(ctx context.Context, tracking string, name str
 		return true
 	}
 	upstream, err := git.run(ctx, "for-each-ref", "--format=%(upstream)", "refs/heads/"+name)
-	return err == nil && upstream != ""
+	return err == nil && upstream == "refs/remotes/"+tracking
 }
 
 // withLastMerge completes a base that is in the branch already. When Overdrive
@@ -200,20 +214,28 @@ func (git branchGit) wasPublished(ctx context.Context, tracking string, name str
 func (git branchGit) withLastMerge(ctx context.Context, base Base) Base {
 	base.Result = BaseUpToDate
 	last := git.commit(ctx, lastMerge)
-	if last == "" || last != git.commit(ctx, "HEAD") || git.remoteHas(ctx, "HEAD") {
+	if last == "" || last != git.commit(ctx, "HEAD") {
+		return base
+	}
+	if pushed, known := git.remoteHas(ctx, "HEAD"); pushed || !known {
+		// Without an answer, it is told of another time.
 		return base
 	}
 	base.Result, base.Unpushed = BaseMerged, true
 	// Only the merge is missing: the commits of the agent are its own to push.
-	base.pushed = git.remoteHas(ctx, "HEAD^1")
+	base.pushed, _ = git.remoteHas(ctx, "HEAD^1")
 	return base
 }
 
-// remoteHas reports whether the branch is at a commit on the remote.
-func (git branchGit) remoteHas(ctx context.Context, commit string) bool {
+// remoteHas reports whether the branch is at a commit on the remote, and
+// whether that is known: the remote may not answer.
+func (git branchGit) remoteHas(ctx context.Context, commit string) (has bool, known bool) {
+	if remotes, err := git.run(ctx, "remote"); err == nil && !slices.Contains(strings.Fields(remotes), defaultRemote) {
+		return false, true
+	}
 	output, err := git.run(ctx, "ls-remote", "--quiet", defaultRemote, "refs/heads/"+git.branch)
 	hash, _, _ := strings.Cut(output, "\t")
-	return err == nil && hash != "" && hash == git.commit(ctx, commit)
+	return err == nil && hash != "" && hash == git.commit(ctx, commit), err == nil
 }
 
 func (git branchGit) merge(ctx context.Context, base Base, reference string) (Base, error) {
@@ -239,6 +261,17 @@ func (git branchGit) merge(ctx context.Context, base Base, reference string) (Ba
 	}
 	base.Result = BaseConflicts
 	return base, nil
+}
+
+// forgetMerge drops the note of a merge, once what it gave is told.
+func (base Base) forgetMerge(ctx context.Context, directory string) {
+	if base.Result != BaseMerged {
+		return
+	}
+	git := branchGit{runner: gitcommand.NewRunner(directory)}
+	if _, err := git.run(ctx, "update-ref", "-d", lastMerge); err != nil {
+		slog.Warn("forgetting the merge of a base", "base", base.Branch, "error", err)
+	}
 }
 
 // publish pushes the merge of a base to a remote that had the whole branch, and
