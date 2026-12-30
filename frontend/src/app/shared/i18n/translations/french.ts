@@ -2170,7 +2170,7 @@ export const FRENCH: Record<string, string> = {
   'Environment variables': 'Variables d’environnement',
   'One NAME=value per line': 'Un NOM=valeur par ligne',
   Address: 'Adresse',
-  Headers: 'En-têtes',
+  Headers: 'Headers',
   'One Name: value per line': 'Un Nom: valeur par ligne',
   'Add the server': 'Ajouter le serveur',
   Enabled: 'Activé',
