@@ -63,7 +63,7 @@ describe('TaskHistory', () => {
   });
 
   it('tells what bringing in the base gave', async () => {
-    const base = { branch: 'origin/main', files: [], unpushed: false };
+    const base = { branch: 'origin/main', files: [], unpushed: false, unconfirmed: false };
     moves = [
       move(1, 'build', 'build', {
         base: { ...base, result: BaseResult.BaseConflicts, stale: false },

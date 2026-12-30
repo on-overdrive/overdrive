@@ -250,7 +250,7 @@ func baseStepOf(base checks.Base) *workflows.BaseStep {
 		return nil
 	}
 	return &workflows.BaseStep{
-		Result: workflows.BaseResult(base.Result), Branch: base.Branch, Stale: base.Stale, Files: base.Files, Unpushed: base.Unpushed,
+		Result: workflows.BaseResult(base.Result), Branch: base.Branch, Stale: base.Stale, Files: base.Files, Unpushed: base.Unpushed, Unconfirmed: base.Unconfirmed,
 	}
 }
 

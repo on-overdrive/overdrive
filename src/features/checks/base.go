@@ -15,9 +15,12 @@ const (
 	// gitTimeLimit bounds the fetches, the merge and the push, each.
 	gitTimeLimit  = 2 * time.Minute
 	defaultRemote = "origin"
-	// lastMerge names, in a worktree alone, the merge of a base Overdrive made
-	// there, until what it gave is told.
-	lastMerge = "refs/worktree/overdrive-merge"
+	// Two notes a worktree keeps to itself, each a commit: the last merge of a
+	// base Overdrive made there, and the last one it told of. They answer two
+	// questions, since checks that fail or stop separate them: whether a merge is
+	// still to push, and whether anybody knows of it.
+	madeMerge = "refs/worktree/overdrive-merge"
+	toldMerge = "refs/worktree/overdrive-merge-told"
 )
 
 // BaseResult tells what bringing the latest base into a branch gave.
@@ -51,9 +54,11 @@ type Base struct {
 	Files []string
 	// Unpushed tells that the branch holds a merge its remote lacks.
 	Unpushed bool
+	// Unconfirmed tells that the remote did not answer whether it has the merge.
+	Unconfirmed bool
 
-	// pushed tells that the remote had the whole branch before the merge.
-	pushed bool
+	// toPush tells that the merge of Overdrive is all the remote lacks.
+	toPush bool
 }
 
 // stops reports whether the work has to change before it can be checked.
@@ -111,7 +116,7 @@ func bringBase(ctx context.Context, directory string, candidates func() (Candida
 	if err != nil {
 		return Base{}, err
 	}
-	base, reference, err := git.findBase(ctx, found.Branches)
+	base, reference, err := git.findBase(ctx, found)
 	if err != nil {
 		return base, err
 	}
@@ -132,7 +137,7 @@ func bringBase(ctx context.Context, directory string, candidates func() (Candida
 		base.Result = BaseBlocked
 		return base, nil
 	}
-	base.pushed, _ = git.remoteHas(ctx, "HEAD")
+	base.toPush, _ = git.remoteHas(ctx, "HEAD")
 	if err := ctx.Err(); err != nil {
 		return base, err
 	}
@@ -142,14 +147,19 @@ func bringBase(ctx context.Context, directory string, candidates func() (Candida
 
 // findBase returns the first base that is a branch other than the one checked
 // out, as its remote has it now, or else as it is here.
-func (git branchGit) findBase(ctx context.Context, candidates []string) (Base, string, error) {
+func (git branchGit) findBase(ctx context.Context, candidates Candidates) (Base, string, error) {
 	listed, err := git.run(ctx, "remote")
 	if err != nil {
 		return Base{}, "", err
 	}
 	remotes := strings.Fields(listed)
-	for _, candidate := range candidates {
-		remote, name := splitBranch(candidate, remotes)
+	for _, candidate := range candidates.Branches {
+		remote, name := usualRemote(remotes), candidate
+		if !candidates.Required {
+			// The target of a pull request is the name of a branch, even when it
+			// starts as a remote is named.
+			remote, name = splitBranch(candidate, remotes)
+		}
 		if name == "" || name == git.branch || strings.HasPrefix(name, "-") {
 			continue
 		}
@@ -190,13 +200,20 @@ func splitBranch(branch string, remotes []string) (remote string, name string) {
 			return remote, name
 		}
 	}
-	if len(remotes) == 0 || slices.Contains(remotes, defaultRemote) {
-		if len(remotes) == 0 {
-			return "", branch
-		}
-		return defaultRemote, branch
+	return usualRemote(remotes), branch
+}
+
+// usualRemote is where the branches are without another word; empty without any
+// remote.
+func usualRemote(remotes []string) string {
+	switch {
+	case len(remotes) == 0:
+		return ""
+	case slices.Contains(remotes, defaultRemote):
+		return defaultRemote
+	default:
+		return remotes[0]
 	}
-	return remotes[0], branch
 }
 
 // wasPublished reports whether a branch its remote lacks was there before,
@@ -210,20 +227,23 @@ func (git branchGit) wasPublished(ctx context.Context, tracking string, name str
 }
 
 // withLastMerge completes a base that is in the branch already. When Overdrive
-// merged it for checks that did not end, nobody heard of that merge yet.
+// brought it there and the branch did not go on since, that merge may still be
+// to push, or to tell of, after checks that failed or stopped.
 func (git branchGit) withLastMerge(ctx context.Context, base Base) Base {
 	base.Result = BaseUpToDate
-	last := git.commit(ctx, lastMerge)
-	if last == "" || last != git.commit(ctx, "HEAD") {
+	merge := git.commit(ctx, "HEAD")
+	if merge == "" || merge != git.commit(ctx, madeMerge) {
 		return base
 	}
-	if pushed, known := git.remoteHas(ctx, "HEAD"); pushed || !known {
-		// Without an answer, it is told of another time.
-		return base
+	pushed, known := git.remoteHas(ctx, "HEAD")
+	base.Unpushed, base.Unconfirmed = known && !pushed, !known
+	if base.Unpushed {
+		// The commits of the agent under it are its own to push.
+		base.toPush, _ = git.remoteHas(ctx, "HEAD^1")
 	}
-	base.Result, base.Unpushed = BaseMerged, true
-	// Only the merge is missing: the commits of the agent are its own to push.
-	base.pushed, _ = git.remoteHas(ctx, "HEAD^1")
+	if merge != git.commit(ctx, toldMerge) {
+		base.Result = BaseMerged
+	}
 	return base
 }
 
@@ -244,7 +264,7 @@ func (git branchGit) merge(ctx context.Context, base Base, reference string) (Ba
 	_, err := git.run(ctx, "-c", "core.editor=true", "merge", "--ff",
 		"-m", "Merge branch '"+base.Branch+"' into "+git.branch, reference)
 	if err == nil {
-		if _, err := git.run(ctx, "update-ref", lastMerge, "HEAD"); err != nil {
+		if _, err := git.run(ctx, "update-ref", madeMerge, "HEAD"); err != nil {
 			slog.Warn("noting the merge of a base", "base", base.Branch, "error", err)
 		}
 		base.Result, base.Unpushed = BaseMerged, true
@@ -263,21 +283,21 @@ func (git branchGit) merge(ctx context.Context, base Base, reference string) (Ba
 	return base, nil
 }
 
-// forgetMerge drops the note of a merge, once what it gave is told.
-func (base Base) forgetMerge(ctx context.Context, directory string) {
+// noteTold remembers that a merge was told of, for later runs to say nothing.
+func (base Base) noteTold(ctx context.Context, directory string) {
 	if base.Result != BaseMerged {
 		return
 	}
 	git := branchGit{runner: gitcommand.NewRunner(directory)}
-	if _, err := git.run(ctx, "update-ref", "-d", lastMerge); err != nil {
-		slog.Warn("forgetting the merge of a base", "base", base.Branch, "error", err)
+	if _, err := git.run(ctx, "update-ref", toldMerge, madeMerge); err != nil {
+		slog.Warn("noting that the merge of a base was told of", "base", base.Branch, "error", err)
 	}
 }
 
-// publish pushes the merge of a base to a remote that had the whole branch, and
-// never by force.
+// publish pushes the merge of a base to a remote that has all but that merge,
+// never by force. A merge told of before is told of again, as pushed.
 func (base *Base) publish(ctx context.Context, directory string) {
-	if base.Result != BaseMerged || !base.pushed {
+	if !base.toPush {
 		return
 	}
 	git := branchGit{runner: gitcommand.NewRunner(directory)}
@@ -289,5 +309,5 @@ func (base *Base) publish(ctx context.Context, directory string) {
 		slog.Warn("pushing the merge of a base", "base", base.Branch, "error", err)
 		return
 	}
-	base.Unpushed = false
+	base.Result, base.Unpushed, base.toPush = BaseMerged, false, false
 }

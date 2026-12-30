@@ -75,6 +75,11 @@ export interface BaseStep {
      * Unpushed tells that the merge is not on the remote of the branch.
      */
     "unpushed": boolean;
+
+    /**
+     * Unconfirmed tells that the remote did not answer whether it has the merge.
+     */
+    "unconfirmed": boolean;
 }
 
 /**

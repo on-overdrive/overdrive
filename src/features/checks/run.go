@@ -77,10 +77,10 @@ func Run(ctx context.Context, service *Service, request Request) (Outcome, error
 		outcome.Base.publish(ctx, request.Directory)
 	}
 	if err := ctx.Err(); err != nil {
-		// Nobody hears of it: the merge stays noted for the next run.
+		// Nobody hears of this run: the next one tells of its merge.
 		return Outcome{}, err
 	}
-	outcome.Base.forgetMerge(ctx, request.Directory)
+	outcome.Base.noteTold(ctx, request.Directory)
 	return outcome, nil
 }
 

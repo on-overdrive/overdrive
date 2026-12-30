@@ -24,12 +24,15 @@ func lastMove(t *testing.T, service *Service) TaskMove {
 }
 
 func TestTheNextAgentHearsOfTheMergedBase(t *testing.T) {
-	for name, unpushed := range map[string]bool{"did not push that merge": true, "and pushed that merge": false} {
+	for name, step := range map[string]BaseStep{
+		"did not push that merge": {Unpushed: true}, "and pushed that merge": {}, "did not answer": {Unconfirmed: true},
+	} {
+		step.Result, step.Branch = BaseMerged, "origin/main"
 		service, agents, checks := based(t, func(*Stage) {})
 		if standing := finish(t, service, "Build", "Check"); !strings.Contains(standing.Advice, "latest base") {
 			t.Fatalf("advice = %q", standing.Advice)
 		}
-		give(t, service, checks, CheckOutcome{Passed: true, Base: &BaseStep{Result: BaseMerged, Branch: "origin/main", Unpushed: unpushed}})
+		give(t, service, checks, CheckOutcome{Passed: true, Base: &step})
 		if message := agents.told[0].Message; !strings.Contains(message, "Overdrive merged the latest “origin/main”") || !strings.Contains(message, name) {
 			t.Fatalf("message = %q", message)
 		}
@@ -121,5 +124,20 @@ func TestTheChecksKnowOfAPullRequestTheAgentJustOpened(t *testing.T) {
 	give(t, service, checks, CheckOutcome{Passed: true})
 	if !checks.wanted.PullRequest {
 		t.Fatalf("wanted = %+v", checks.wanted)
+	}
+}
+
+func TestAPullRequestClosedDuringTheTurnCountsNoMore(t *testing.T) {
+	for _, closed := range []string{"closed", ""} {
+		service, agents, checks := based(t, func(*Stage) {})
+		must(t, ObservePullRequest(service, "task", closed))
+		agents.busy = true
+		must(t, ObservePullRequest(service, "task", "open"))
+		must(t, ObservePullRequest(service, "task", closed))
+		finish(t, service, "Build", "Check")
+		give(t, service, checks, CheckOutcome{Passed: true})
+		if checks.wanted.PullRequest {
+			t.Fatalf("%q: wanted = %+v", closed, checks.wanted)
+		}
 	}
 }

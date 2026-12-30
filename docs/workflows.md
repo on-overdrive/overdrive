@@ -133,9 +133,10 @@ turn them on; the templates come with them.
   has when the remote cannot be reached, and the history says so. A merge that
   meets conflicts is undone, and the agent gets the files to resolve; it is also
   asked to commit first when it left changes. When the pull request is known to be
-  open but its target cannot be read, nothing is merged. Once the checks pass, the merge is
-  pushed if the branch was wholly pushed before, and never by force. It works
-  without a command for the checks too.
+  open but its target cannot be read, nothing is merged. Once the checks pass, the
+  merge is pushed if the branch was wholly pushed before, and never by force;
+  checks that fail first only put that off. It works without a command for the
+  checks too.
 - **Start with a new conversation** gives the stage an agent that has not seen
   the work being done, for a review that judges it afresh. It knows the report
   of the stage before, which the agent then has to give. The stages without this

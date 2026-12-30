@@ -31,6 +31,8 @@ type BaseStep struct {
 	Files []string `json:"files"`
 	// Unpushed tells that the merge is not on the remote of the branch.
 	Unpushed bool `json:"unpushed"`
+	// Unconfirmed tells that the remote did not answer whether it has the merge.
+	Unconfirmed bool `json:"unconfirmed"`
 }
 
 // stops reports whether the agent has something to do before the task moves.
@@ -44,10 +46,14 @@ func withBase(message string, base *BaseStep) string {
 		return message
 	}
 	message += "\n\nOverdrive merged the latest “" + base.Branch + "” into the branch"
-	if base.Unpushed {
+	switch {
+	case base.Unconfirmed:
+		return message + ". The remote did not answer whether it has that merge: push it when you push."
+	case base.Unpushed:
 		return message + ", and did not push that merge: push it when you push."
+	default:
+		return message + ", and pushed that merge."
 	}
-	return message + ", and pushed that merge."
 }
 
 // quoted is a name to add to a sentence, when it is known.
