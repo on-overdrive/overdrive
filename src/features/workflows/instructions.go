@@ -71,6 +71,12 @@ func (service *Service) Instruct(instruction Instruction) error {
 		return service.agents.Tell(instruction)
 	}
 	instruction.Message = current.withWayBack(instruction.Message)
+	if next, held, owed, err := service.withOwed(current, instruction); err != nil || owed {
+		if err != nil {
+			return err
+		}
+		return service.deliverOwed(next, held)
+	}
 	// An agent held back when the task arrived has its conversation to start.
 	wanted, err := service.conversationIn(current, nil, service.sessionOf(current.taskID))
 	if err != nil {

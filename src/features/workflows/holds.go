@@ -160,11 +160,31 @@ func (service *Service) Resume(taskID string) error {
 		next.instruction = wanted.in(Instruction{TaskID: taskID, Message: current.reminder(held.reason)})
 		next.restarts = wanted.isOther()
 	}
+	return service.deliverOwed(next, held)
+}
+
+// deliverOwed delivers an instruction in place of a hold, which stays when
+// that fails: trying may have taken it away.
+func (service *Service) deliverOwed(next handOver, held hold) error {
 	if err := service.deliver(next); err != nil {
-		// Trying may have taken it away.
 		return errors.Join(err, service.repository.saveHold(held))
 	}
-	return service.release(taskID)
+	return nil
+}
+
+// withOwed joins to a message of the user what the agent of the stage was not
+// told, so that writing to it makes up for that. It returns the hold too, for
+// deliverOwed.
+func (service *Service) withOwed(current place, instruction Instruction) (handOver, hold, bool, error) {
+	held, found, err := service.repository.hold(current.taskID)
+	if err != nil || !found || held.owed == nil || held.reason == HoldHandOver || !held.isIn(current) {
+		return handOver{}, hold{}, false, err
+	}
+	next := held.owed.handOver(current)
+	next.automatic = false
+	next.instruction.Message += "\n\n" + instruction.Message
+	next.instruction.StartFresh = next.instruction.StartFresh || instruction.StartFresh
+	return next, held, true, nil
 }
 
 func (owed owedInstruction) handOver(arrived place) handOver {
@@ -206,10 +226,20 @@ func (service *Service) keep(held hold) {
 	service.announceHold(held.taskID)
 }
 
-// release forgets why a task did not move on, now that it does. An instruction
-// that waits for the end of a turn stays.
+// release forgets why a task did not move on, now that its agent was told what
+// it had to be. An instruction that waits for the end of a turn stays.
 func (service *Service) release(taskID string) error {
-	released, err := service.repository.removeHold(taskID)
+	return service.forget(taskID, service.repository.removeHold)
+}
+
+// releaseWorking forgets why a task did not move on, now that its agent works:
+// not what it was not told, which its work does not make up for.
+func (service *Service) releaseWorking(taskID string) error {
+	return service.forget(taskID, service.repository.removeHoldOwingNothing)
+}
+
+func (service *Service) forget(taskID string, remove func(string) (bool, error)) error {
+	released, err := remove(taskID)
 	if released {
 		service.announceHold(taskID)
 	}
@@ -265,7 +295,7 @@ func (service *Service) watchHold(taskID string) error {
 	}
 	rest, rests := service.agents.Rest(taskID)
 	if !rests {
-		return service.release(taskID)
+		return service.releaseWorking(taskID)
 	}
 	held, isHeld, err := service.repository.hold(taskID)
 	if err != nil {
@@ -290,6 +320,18 @@ func (service *Service) watchHold(taskID string) error {
 
 // tryAgain gives an agent the instruction it is owed, when it may work alone.
 func (service *Service) tryAgain(next handOver, held hold) {
+	if held.reason == HoldHandOver {
+		// Taken first: the end of the turn may be giving it at the same time.
+		waiting, found := service.takeWaiting(held.taskID)
+		if !found {
+			return
+		}
+		waiting.automatic = true
+		if err := service.handOver(waiting); err != nil {
+			service.holdBack(waiting, err)
+		}
+		return
+	}
 	next.automatic = true
 	if err := service.agents.MayWorkAlone(held.taskID); err != nil {
 		if err.Error() != held.detail {
@@ -299,10 +341,6 @@ func (service *Service) tryAgain(next handOver, held hold) {
 	}
 	if err := service.deliver(next); err != nil {
 		service.holdBack(next, err)
-		return
-	}
-	if err := service.release(held.taskID); err != nil {
-		slog.Error("releasing a task", "task", held.taskID, "error", err)
 	}
 }
 
@@ -398,6 +436,11 @@ func (repository *Repository) saveHold(held hold) error {
 // was one.
 func (repository *Repository) removeHold(taskID string) (bool, error) {
 	return repository.deleteHold(`task_id = ? AND reason <> ?`, taskID, string(HoldHandOver))
+}
+
+// removeHoldOwingNothing is removeHold, unless the agent is owed something.
+func (repository *Repository) removeHoldOwingNothing(taskID string) (bool, error) {
+	return repository.deleteHold(`task_id = ? AND owed = ''`, taskID)
 }
 
 // removeHandOver forgets an instruction that waits for the end of a turn, and

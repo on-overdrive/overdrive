@@ -214,3 +214,57 @@ func TestChecksHoldNothingUntilTheyAreInterrupted(t *testing.T) {
 		t.Fatalf("told = %+v", agents.told)
 	}
 }
+
+// The agent that finishes a stage is still in its turn when the next one is
+// held back.
+func TestAWorkingAgentKeepsWhatTheNextOneIsOwed(t *testing.T) {
+	service, agents := checkedBy(t, reviewer)
+	agents.busy, agents.paused = true, PausedError{Reason: "paused"}
+	_, err := Finish(service, "task", "Build", "Check", "Added a cart")
+	must(t, err)
+	service.watchHolds()
+	ObserveAgentStatus(service, domain.AgentStatusChangedEvent{TaskID: "task", TerminalID: domain.AgentTerminalID("task"), Status: domain.TaskStatusRunning})
+	wantHold(t, service, HoldPaused)
+
+	endTurn(service, agents)
+	agents.paused = nil
+	service.watchHolds()
+	wantHold(t, service, "")
+	if len(agents.told) != 1 || !strings.Contains(agents.told[0].Message, "Run the tests.") || !strings.Contains(agents.told[0].Message, "Added a cart") {
+		t.Fatalf("told = %+v", agents.told)
+	}
+}
+
+func TestAHandOverTheEventMissedIsGivenOnce(t *testing.T) {
+	service, agents := checkedBy(t, reviewer)
+	agents.busy = true
+	finish(t, service, "Build", "Check")
+	service = restarted(service, agents)
+	agents.busy = false
+	service.watchHolds()
+	endTurn(service, agents)
+	service.watchHolds()
+	if len(agents.switched) != 1 || len(agents.told) != 1 || strings.Count(agents.told[0].Message, "Run the tests.") != 1 {
+		t.Fatalf("switched = %+v, told = %+v", agents.switched, agents.told)
+	}
+}
+
+func TestAMessageOfTheUserTakesAlongWhatIsOwed(t *testing.T) {
+	service, agents := checkedBy(t, reviewer)
+	agents.refused = errors.New("it cannot start")
+	_, err := Move(service, "task", "Check", "Added a cart", false)
+	must(t, err)
+	message := Instruction{TaskID: "task", Message: "Look at the prices"}
+	if err := service.Instruct(message); err == nil {
+		t.Fatal("told an agent that cannot start")
+	}
+	wantHold(t, service, HoldNotTold)
+	agents.refused = nil
+	must(t, service.Instruct(message))
+	wantHold(t, service, "")
+	for _, part := range []string{"Run the tests.", "Added a cart", "Look at the prices"} {
+		if len(agents.told) != 1 || strings.Count(agents.told[0].Message, part) != 1 {
+			t.Fatalf("told = %+v, want %q once", agents.told, part)
+		}
+	}
+}

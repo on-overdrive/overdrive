@@ -2,6 +2,7 @@ package workflows
 
 import (
 	"cmp"
+	"errors"
 	"log/slog"
 
 	"github.com/overdrive-app/overdrive/src/domain"
@@ -60,7 +61,7 @@ func ObserveAgentStatus(service *Service, change domain.AgentStatusChangedEvent)
 		return
 	}
 	if service.agents.Busy(change.TaskID) {
-		if err := service.release(change.TaskID); err != nil {
+		if err := service.releaseWorking(change.TaskID); err != nil {
 			slog.Error("releasing a task whose agent works", "task", change.TaskID, "error", err)
 		}
 		return
@@ -88,10 +89,14 @@ func (service *Service) deliver(next handOver) error {
 		// A task that came back before its agent changed keeps it.
 		service.takeWaiting(arrived.taskID)
 		service.touch(arrived.taskID)
+		tell := service.agents.Tell
 		if automatic {
-			return service.agents.TellAutomatically(instruction)
+			tell = service.agents.TellAutomatically
 		}
-		return service.agents.Tell(instruction)
+		if err := tell(instruction); err != nil {
+			return err
+		}
+		return service.release(arrived.taskID)
 	}
 	if automatic {
 		if err := service.agents.MayWorkAlone(arrived.taskID); err != nil {
@@ -136,7 +141,7 @@ func (service *Service) handOver(next handOver) error {
 	if err := service.agents.Switch(next.instruction, wanted); err != nil {
 		return err
 	}
-	return service.repository.saveAgent(taskID, taskAgent{own: agent.own, current: wanted})
+	return errors.Join(service.repository.saveAgent(taskID, taskAgent{own: agent.own, current: wanted}), service.release(taskID))
 }
 
 // changesAgent reports whether the stage of a task wants another agent than
