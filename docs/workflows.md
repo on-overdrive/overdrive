@@ -57,7 +57,7 @@ the settings of their stages, which open once the workflow is added.
 `overdriveWorkflow` is the version of the format: 2 when a stage has a guard,
 which older versions of Overdrive refuse rather than ignore. The guards of a
 stage are `checks` and `freshSession`, `true` or left out, and `maximumRounds`, a
-number. A file never holds the command of the checks. `owner` is `agent` or
+number. It is 3 when a stage has `latestBase`, `true` or left out. A file never holds the command of the checks. `owner` is `agent` or
 `human`, and `entry` is `manual`, `created`, `pullRequestOpened` or
 `pullRequestMerged`. `input`, which may be left out, tells where the tasks come
 from: `manual`, `jira` or `linear`, the last two with the connection of each user.
@@ -87,7 +87,7 @@ change for you to apply, discard or discuss further. The microphone dictates.
 
 ## Reading the conversations
 
-*Graph* and *Chat*, at the top, switch what shows. The chat holds the
+*Graph*, *Chat* and *Figures*, at the top, switch what shows. The chat holds the
 conversation with the agent of the chosen task, and without one what was said of
 the workflow, kept on this computer. A menu goes from one to another. After a
 message sent from the graph, *See the conversation* leads to the answer.
@@ -106,7 +106,7 @@ worktree, its branch or its conversation.
 
 ## Before a task moves on
 
-A stage of an agent has three guards, in its settings. All are off until you
+A stage of an agent has four guards, in its settings. All are off until you
 turn them on; the templates come with them.
 
 - **The checks must pass** holds a task in its stage until the checks of its
@@ -125,6 +125,16 @@ turn them on; the templates come with them.
   let it go without the checks: mark the stage it returns to with *Sends the
   work back, without the checks*, under *Next stages*. A task you move yourself
   is not checked either.
+- **Bring in the latest base first** merges the base of the branch into it when
+  the agent finishes the stage, before the checks: two tasks can each pass theirs
+  and still break the base together. The base is where the pull request goes, else
+  the branch chosen under *Against* in the changes, else the one the task started
+  from, else that of the project. Overdrive fetches it, or uses the last copy it
+  has when the remote cannot be reached, and the history says so. A merge that
+  meets conflicts is undone, and the agent gets the files to resolve; it is also
+  asked to commit first when it left changes. Once the checks pass, the merge is
+  pushed if the branch was wholly pushed before, and never by force. It works
+  without a command for the checks too.
 - **Start with a new conversation** gives the stage an agent that has not seen
   the work being done, for a review that judges it afresh. It knows the report
   of the stage before, which the agent then has to give. The stages without this
@@ -135,6 +145,41 @@ turn them on; the templates come with them.
 
 The details of a task show the report of the agent when it is your turn, and its
 history: each move, who made it, the reports and what the checks gave.
+
+## When a task stalls
+
+A task in a stage of an agent shows as *Stalled*, and counts among those waiting
+for you, when its agent:
+
+- stopped, or ended its turn without finishing the stage, for a minute, or 20
+  minutes while commands it started still run in the background;
+- could not get the instruction of the stage;
+- waited for checks that Overdrive cut short when it closed.
+
+Its details tell why, and *Resume* gives the agent what it was not told, or
+reminds it of its stage. An agent that leads other tasks at work, or that asks
+you something, does not stall.
+
+While automatic work is held back because your usage is high, the task shows as
+*Paused until usage drops*. It goes on by itself then, if its agent still runs:
+Overdrive never starts again an agent you stopped, or that ended with Overdrive.
+
+## The figures of a workflow
+
+*Figures*, at the top, tells how the workflow on screen did over 7 days, 30 days
+or since the start:
+
+- the tasks that reached the end, how many never came back to a stage nor failed
+  a check, and the median time they took;
+- for each stage, the tasks there now and how long the oldest has been there, how
+  long the others stayed, the rounds of a task, and how often the checks passed
+  the first time. The stage that took the most time in all is marked.
+
+The times count the waits too, such as those for you. Under five tasks, a count
+shows rather than a share. The average cost is that of Claude Code alone, at the
+API prices, for the finished tasks whose cost is known. Deleted tasks still
+count: their stages and times are kept, not their reports nor the output of their
+checks.
 
 ## Finding a workflow again
 

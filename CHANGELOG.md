@@ -67,6 +67,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the agents go round in circles.
 - The details of a task in the factory show its history: each move, who made it,
   the reports of the agents and what the checks gave.
+- The factory tells when a task stalls: its agent stopped, ended its turn
+  without finishing its stage, could not get its instruction, or had its checks
+  cut short when Overdrive closed. The task counts among those waiting for you,
+  tells why in its details, and Resume has its agent go on. One held back while
+  your usage is high goes on by itself once it drops, and an agent about to take
+  over still does after a restart.
+- Bring the latest base into the branch of a task before its checks, with an
+  option of its stage, so two tasks that each pass do not break the base
+  together. Conflicts go back to the agent.
+- Figures, beside Graph and Chat in the factory: how long the tasks stay in each
+  stage, how many are right the first time, and what a finished one costs. They
+  count the tasks deleted since.
 - Share the workflows of the factory. Right click the tab of one to export it to a
   file, which a colleague imports from the New workflow screen.
   Connect a git repository there to find the workflows of your team beside the
