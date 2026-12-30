@@ -146,6 +146,10 @@ func ObservePullRequest(service *Service, taskID string, state string) error {
 	service.moving.Lock()
 	defer service.moving.Unlock()
 	known, seen, err := service.repository.pullRequestState(taskID)
+	if err == nil && state != pullRequestOpen && state != pullRequestDraft {
+		// One that opened while the agent worked is closed since.
+		err = service.repository.saveOpenedIn(taskID, "")
+	}
 	if err != nil || (seen && (state == known || state == "")) {
 		return err
 	}

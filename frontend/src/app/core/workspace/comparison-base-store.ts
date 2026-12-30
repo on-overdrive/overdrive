@@ -20,6 +20,8 @@ export class ComparisonBaseStore {
   private readonly chosenEarly = new Set<string>();
   /** Settles once the choices are read, or could not be. */
   readonly loaded = this.load();
+  /** The last save, for the next one to wait: they reach the backend in order. */
+  private saving = this.loaded;
 
   /** The branch chosen for a task; empty for the default. */
   chosenFor(taskId: string): string {
@@ -27,14 +29,18 @@ export class ComparisonBaseStore {
   }
 
   /** Keeps the branch chosen for a task; empty goes back to the default. */
-  async choose(taskId: string, branch: string): Promise<void> {
+  choose(taskId: string, branch: string): Promise<void> {
     this.chosenEarly.add(taskId);
     this.chosen.update((chosen) => withChoice(chosen, taskId, branch));
     if (!inDesktopHost()) {
-      return;
+      return Promise.resolve();
     }
-    // After the former choices, which would replace this one.
-    await this.loaded;
+    // After the former choices too, which would replace this one.
+    this.saving = this.saving.then(() => this.save(taskId, branch));
+    return this.saving;
+  }
+
+  private async save(taskId: string, branch: string): Promise<void> {
     try {
       await TasksService.SetComparisonBase(taskId, branch);
       this.kept = withChoice(this.kept, taskId, branch);
