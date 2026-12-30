@@ -3,6 +3,7 @@ package claudecode
 import (
 	"encoding/json"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/overdrive-app/overdrive/src/features/agents"
@@ -87,5 +88,20 @@ func TestAnUnsandboxedLaunchLeavesTheSandboxOfClaudeCodeAlone(t *testing.T) {
 
 	if sandbox, found := settings["sandbox"]; found {
 		t.Fatalf("sandbox = %s, want the user's own settings to apply", sandbox)
+	}
+}
+
+func TestOnlyASandboxedAgentLearnsHowToLeaveItsSandbox(t *testing.T) {
+	for system, sandbox := range map[string]*agents.Sandbox{"linux": {}, "darwin": nil, "windows": {}} {
+		provider := New()
+		provider.system = system
+		launch, err := provider.Launch(agents.LaunchRequest{Sandbox: sandbox})
+		if err != nil {
+			t.Fatal(err)
+		}
+		told := slices.ContainsFunc(launch.Arguments, func(argument string) bool { return strings.Contains(argument, "sandbox_run") })
+		if told != (system == "linux") {
+			t.Errorf("%s: told = %v in %q", system, told, launch.Arguments)
+		}
 	}
 }

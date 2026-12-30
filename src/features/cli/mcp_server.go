@@ -351,6 +351,12 @@ func commandForTool(name string, raw json.RawMessage) ([]string, error) {
 		return []string{"app", "logs"}, nil
 	case "app_stop":
 		return []string{"app", "stop"}, nil
+	case toolSandboxRun:
+		command := append([]string{"sandbox", "run"}, reason...)
+		if arguments.TimeoutSeconds > 0 {
+			command = append(command, "--timeout", strconv.Itoa(arguments.TimeoutSeconds)+"s")
+		}
+		return append(command, commandSeparator, arguments.Command), nil
 	case "ssh_list_connections":
 		return []string{"ssh", "list"}, nil
 	case "ssh_run":

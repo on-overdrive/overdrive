@@ -228,6 +228,7 @@ type Ports struct {
 	Schedules   Schedules
 	Hooks       Hooks
 	SSH         SSHConnections
+	Sandbox     Sandbox
 	Bots        Bots
 	Application Application
 	TaskAgents  TaskAgents
@@ -330,6 +331,33 @@ type Bots interface {
 	// Tell shows the user a message from the bot of the task, sent from the
 	// conversation of the agent.
 	Tell(fromTaskID string, agentID string, message string) error
+}
+
+// SandboxExit is a command an agent asks to run outside its sandbox.
+type SandboxExit struct {
+	TaskID     string
+	TerminalID string
+	Command    string
+	// Directory is where the agent runs the command from.
+	Directory string
+	Reason    string
+	// Timeout is zero for the default one.
+	Timeout time.Duration
+}
+
+// SandboxResult is the outcome of a command run outside the sandbox.
+type SandboxResult struct {
+	Output    string `json:"output"`
+	Errors    string `json:"errors"`
+	ExitCode  int    `json:"exitCode"`
+	Truncated bool   `json:"truncated"`
+	TimedOut  bool   `json:"timedOut"`
+}
+
+// Sandbox runs, once the user allowed it, a command outside the sandbox of an
+// agent. It waits while the user decides.
+type Sandbox interface {
+	Run(ctx context.Context, exit SandboxExit) (SandboxResult, error)
 }
 
 // SSHConnection is a connection an agent can ask to use.

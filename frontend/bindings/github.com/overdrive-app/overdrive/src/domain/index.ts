@@ -60,6 +60,7 @@ export type {
     SSHAccessDecidedEvent,
     SSHAccessRequestedEvent,
     SSHTunnelsChangedEvent,
+    SandboxExitsChangedEvent,
     SchedulesChangedEvent,
     ScriptFailedEvent,
     StayAwakeChangedEvent,

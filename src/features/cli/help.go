@@ -54,6 +54,8 @@ Usage: overdrive <command> <action> [arguments]
   worktree-hook set [--project P | --global] <script | ->
   worktree-hook clear [--project P | --global]
 
+  sandbox run [--reason TEXT] [--timeout 5m] -- COMMAND
+
   ssh list
   ssh run CONNECTION [--reason TEXT] [--timeout 5m] -- COMMAND
   ssh upload CONNECTION LOCAL REMOTE [--reason TEXT]
@@ -125,6 +127,10 @@ the previous one, or opens one the first time. "bot send" opens a conversation w
 "bot tell" lets a bot show the user a message, with a notification.
 "bot react" makes a bot, by default the one running the command, work
 from the prompt when Overdrive opens or the computer wakes, in the same way.
+
+"sandbox run" runs a command outside the sandbox of the agent of a task. It asks
+the user, who may allow this exact command once, until the agent stops, or for the
+project, and waits for the answer.
 
 The ssh commands work from the agent of a task only. Each asks the user, who
 may allow the connection once, for the task or for the project; the command

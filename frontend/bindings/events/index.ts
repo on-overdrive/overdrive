@@ -134,6 +134,11 @@ export const PullrequestsChanged = "pullrequests:changed";
 export const RemoteControlChanged = "remote-control:changed";
 
 /**
+ * Name of the custom event "sandbox:exits-changed".
+ */
+export const SandboxExitsChanged = "sandbox:exits-changed";
+
+/**
  * Name of the custom event "schedules:changed".
  */
 export const SchedulesChanged = "schedules:changed";

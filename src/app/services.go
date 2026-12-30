@@ -47,6 +47,7 @@ import (
 	"github.com/overdrive-app/overdrive/src/features/projectruns"
 	"github.com/overdrive-app/overdrive/src/features/projects"
 	"github.com/overdrive-app/overdrive/src/features/reviews"
+	"github.com/overdrive-app/overdrive/src/features/sandboxexits"
 	"github.com/overdrive-app/overdrive/src/features/schedules"
 	"github.com/overdrive-app/overdrive/src/features/scripts"
 	"github.com/overdrive-app/overdrive/src/features/sessions"
@@ -102,6 +103,7 @@ type services struct {
 	changeWatcher    *diffs.ChangeWatcher
 	commandServer    *cli.Server
 	sshBroker        *sshconnections.Broker
+	sandboxBroker    *sandboxexits.Broker
 	sshTunnels       *sshconnections.Tunnels
 	teams            *teams.Coordinator
 
@@ -145,6 +147,7 @@ type services struct {
 	Assistant      *assistant.Service
 	CodeReview     *codereview.Service
 	SSH            *sshconnections.Service
+	SandboxExits   *sandboxexits.Service
 	StayAwake      *stayawake.Service
 	Onboarding     *onboarding.Service
 	Bots           *bots.Service
@@ -314,6 +317,9 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 	sshPasswords := sshconnections.NewPasswords(secretStore, hookExecutable(), filepath.Join(paths.Root, "ssh-passwords"))
 	sshGatekeeper := sshconnections.NewGatekeeper(sshRepository, bus)
 	sshTunnels := sshconnections.NewTunnels(bus)
+	sandboxGrants := sandboxexits.NewRepository(connection)
+	sandboxGatekeeper := sandboxexits.NewGatekeeper(sandboxGrants, sandboxAgents{orchestrator: orchestrator}, bus)
+	terminalManager.AddObserver(sandboxGatekeeper)
 	bus.Subscribe(domain.EventTaskRemoved, func(event eventbus.Event) {
 		if removed, ok := event.Payload.(domain.TaskRemovedEvent); ok {
 			sshTunnels.CloseTask(removed.TaskID)
@@ -372,6 +378,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		changeWatcher:    changeWatcher,
 		sshBroker:        sshconnections.NewBroker(sshRepository, sshGatekeeper, sshTunnels, sshTasks{repository: taskRepository}, sshPasswords),
 		sshTunnels:       sshTunnels,
+		sandboxBroker:    sandboxexits.NewBroker(sandboxGatekeeper, sandboxTasks{repository: taskRepository}),
 		webSessions:      webSessions,
 
 		Terminals:      terminals.NewService(terminalManager),
@@ -427,7 +434,8 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 			assistantAgents{registry: agentRegistry, options: agentsService, work: domain.AgentWorkTriage},
 			diffService,
 		),
-		Schedules: schedulesService,
+		Schedules:    schedulesService,
+		SandboxExits: sandboxexits.NewService(sandboxGatekeeper, sandboxGrants, sshProjects{repository: projectRepository}),
 		SSH: sshconnections.NewService(sshRepository, sshGatekeeper, sshTunnels,
 			sshTasks{repository: taskRepository}, sshProjects{repository: projectRepository},
 			sshTerminals{manager: terminalManager}, sshPasswords),

@@ -745,6 +745,14 @@ export enum SandboxChoice {
 };
 
 /**
+ * SandboxExitsChangedEvent tells that the agent of a task asks to run a
+ * command outside its sandbox, or no longer does.
+ */
+export interface SandboxExitsChangedEvent {
+    "taskId": string;
+}
+
+/**
  * SchedulesChangedEvent tells that a scheduled task was saved, deleted or
  * run.
  */

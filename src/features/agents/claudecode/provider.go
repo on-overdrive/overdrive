@@ -244,10 +244,20 @@ func commonArguments(request agents.LaunchRequest) []string {
 	if request.HookExecutable != "" || request.Sandbox != nil {
 		arguments = append(arguments, "--settings", launchSettings(request))
 	}
-	if instructions := agents.ReadContext(request.ContextFile); instructions != "" {
+	if instructions := instructionsOf(request); instructions != "" {
 		arguments = append(arguments, "--append-system-prompt", instructions)
 	}
 	return append(arguments, request.ExtraArguments...)
+}
+
+// instructionsOf is the context of the task, with the way out of the sandbox
+// for an agent that works in one.
+func instructionsOf(request agents.LaunchRequest) string {
+	instructions := agents.ReadContext(request.ContextFile)
+	if request.Sandbox == nil {
+		return instructions
+	}
+	return strings.TrimLeft(strings.TrimRight(instructions, "\n")+"\n\n"+sandboxInstructions, "\n")
 }
 
 // questionTools match the tools that wait for the user.

@@ -69,6 +69,7 @@ var definitions = []definition{
 	{"worktree-hook", "show", (*commands).showWorktreeHooks},
 	{"worktree-hook", "set", (*commands).setWorktreeHook},
 	{"worktree-hook", "clear", (*commands).clearWorktreeHook},
+	{"sandbox", "run", (*commands).runOutsideSandbox},
 	{"ssh", "list", (*commands).listSSHConnections},
 	{"ssh", "run", (*commands).runOverSSH},
 	{"ssh", "upload", (*commands).uploadOverSSH},

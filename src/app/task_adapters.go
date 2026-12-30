@@ -3,10 +3,13 @@ package app
 import (
 	"context"
 	"errors"
+	"runtime"
+	"slices"
 	"time"
 
 	"github.com/overdrive-app/overdrive/src/domain"
 	"github.com/overdrive-app/overdrive/src/features/agents"
+	"github.com/overdrive-app/overdrive/src/features/cli"
 	"github.com/overdrive-app/overdrive/src/features/contexts"
 	"github.com/overdrive-app/overdrive/src/features/jira"
 	"github.com/overdrive-app/overdrive/src/features/linear"
@@ -125,6 +128,11 @@ type agentLauncher struct {
 
 // launchRequest adds the options the user chose for the agent.
 func (launcher agentLauncher) launchRequest(providerIdentifier string, specification tasks.AgentSpecification) agents.LaunchRequest {
+	sandbox := launcher.options.Sandbox(providerIdentifier, specification.WorkingDirectory, specification.Sandbox)
+	// On Windows the sandbox holds the whole agent: it cannot leave it yet.
+	if sandbox == nil || runtime.GOOS == "windows" {
+		specification.LeftOutOverdriveTools = append(slices.Clone(specification.LeftOutOverdriveTools), cli.SandboxTools()...)
+	}
 	return agents.LaunchRequest{
 		TaskID:                specification.TaskID,
 		WorkingDirectory:      specification.WorkingDirectory,
@@ -136,7 +144,7 @@ func (launcher agentLauncher) launchRequest(providerIdentifier string, specifica
 		MCPServers:            launcher.mcpServersOf(specification),
 		AutoCompactPercentage: specification.AutoCompactPercentage,
 		AccountDirectory:      launcher.accountDirectoryOf(specification.Account),
-		Sandbox:               launcher.options.Sandbox(providerIdentifier, specification.WorkingDirectory, specification.Sandbox),
+		Sandbox:               sandbox,
 	}
 }
 

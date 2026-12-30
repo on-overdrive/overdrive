@@ -81,6 +81,7 @@ func Run(frontendAssets embed.FS) error {
 			application.NewService(featureServices.Assistant),
 			application.NewService(featureServices.CodeReview),
 			application.NewService(featureServices.SSH),
+			application.NewService(featureServices.SandboxExits),
 			application.NewService(featureServices.StayAwake),
 			application.NewService(featureServices.Onboarding),
 			application.NewService(featureServices.Bots),

@@ -187,6 +187,19 @@ var mcpTools = []MCPTool{
 		InputSchema: objectSchema(map[string]any{}),
 	},
 	{
+		Name: toolSandboxRun,
+		Description: "Runs a shell command outside your sandbox, from your working directory, and returns its output, " +
+			"errors and exit code. Use it when the sandbox blocks a command the work needs, such as one that writes " +
+			"outside the worktree or uses Docker. Asks the user first, unless they already allowed this exact command; " +
+			"the call waits for their answer. Ask for the smallest command that does the job, and do not ask again for " +
+			"one they denied. Output before the last 256 KiB is cut.",
+		InputSchema: objectSchema(map[string]any{
+			"command":         stringProperty("The command, run by the shell of the user."),
+			"reason":          reasonProperty,
+			"timeout_seconds": integerProperty("Time limit, 120 seconds when omitted, at most 1800."),
+		}, "command", "reason"),
+	},
+	{
 		Name:        "ssh_list_connections",
 		Description: "Lists the SSH connections the user saved in Overdrive, by name and description.",
 		InputSchema: objectSchema(map[string]any{}),

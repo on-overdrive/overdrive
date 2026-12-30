@@ -37,6 +37,7 @@ declare module "@wailsio/runtime" {
             "pullrequests:board-read": domain$0.PullRequestBoardReadEvent;
             "pullrequests:changed": domain$0.PullRequestChangedEvent;
             "remote-control:changed": domain$0.RemoteControlChangedEvent;
+            "sandbox:exits-changed": domain$0.SandboxExitsChangedEvent;
             "schedules:changed": domain$0.SchedulesChangedEvent;
             "script:failed": domain$0.ScriptFailedEvent;
             "session:changed": domain$0.AgentSessionChangedEvent;
