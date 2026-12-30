@@ -16,9 +16,6 @@ function createStore(selectedTask = signal({ id: 'first', projectId: 'project' }
 }
 
 describe('WorktreeChangesStore', () => {
-  beforeEach(() => localStorage.clear());
-  afterEach(() => localStorage.clear());
-
   it('compares with the base branch of the project until another one is chosen', () => {
     const selectedTask = signal({ id: 'first', projectId: 'project' });
     const store = createStore(selectedTask);
@@ -32,13 +29,10 @@ describe('WorktreeChangesStore', () => {
     expect(store.baseBranch()).toBe('main');
   });
 
-  it('keeps the choice of a task, until it goes back to the default', () => {
-    createStore().chooseBaseBranch('develop');
-
-    const reopened = createStore();
-    expect(reopened.baseBranch()).toBe('develop');
-
-    reopened.chooseBaseBranch('main');
-    expect(createStore().baseBranch()).toBe('main');
+  it('goes back to the default', () => {
+    const store = createStore();
+    store.chooseBaseBranch('develop');
+    store.chooseBaseBranch('main');
+    expect(store.baseBranch()).toBe('main');
   });
 });

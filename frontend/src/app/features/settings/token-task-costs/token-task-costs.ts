@@ -2,9 +2,9 @@ import { Component, computed, inject, input } from '@angular/core';
 import type { TokenHistory } from '@backend/features/usage';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
-import { dollars } from '../token-format';
+import { dollars } from '@core/usage/token-format';
 import { TokenShareList, type ShareRow } from '../token-share-list/token-share-list';
-import { mergedTotalOf, taskTotalsOf } from '../token-tasks';
+import { mergedTotalOf, taskTotalsOf } from '@core/usage/token-tasks';
 
 /** What each task used, and what a merged pull request costs on average. */
 @Component({

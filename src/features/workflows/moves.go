@@ -55,7 +55,7 @@ func (service *Service) checkFirst(current place, leaving *departure) (domain.Wo
 		return domain.WorkflowStanding{}, false, err
 	}
 	standing := current.standing()
-	standing.Advice = checkingAdvice(leaving.target)
+	standing.Advice = checkingAdvice(current.stage, leaving.target)
 	return standing, true, nil
 }
 
@@ -146,6 +146,10 @@ func ObservePullRequest(service *Service, taskID string, state string) error {
 	service.moving.Lock()
 	defer service.moving.Unlock()
 	known, seen, err := service.repository.pullRequestState(taskID)
+	if err == nil && state != pullRequestOpen && state != pullRequestDraft {
+		// One that opened while the agent worked is closed since.
+		err = service.repository.saveOpenedIn(taskID, "")
+	}
 	if err != nil || (seen && (state == known || state == "")) {
 		return err
 	}
@@ -212,6 +216,7 @@ func (service *Service) passOn(arrived place, wanted conversation, message strin
 	if err := service.deliver(handOver{arrived: arrived, instruction: instruction, automatic: true, restarts: wanted.isOther()}); err != nil {
 		slog.Warn("giving the instruction of a stage", "task", arrived.taskID, "error", err)
 		problem = err.Error()
+		service.holdBack(handOver{arrived: arrived, instruction: instruction, automatic: true, restarts: wanted.isOther()}, err)
 	}
 	service.announce(arrived, problem)
 	return problem

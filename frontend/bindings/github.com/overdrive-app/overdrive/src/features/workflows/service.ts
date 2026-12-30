@@ -53,6 +53,14 @@ export function Enabled(): $CancellablePromise<boolean> {
 }
 
 /**
+ * Figures returns the figures of a workflow over the last days; zero for since
+ * the start.
+ */
+export function Figures(workflowID: string, days: number): $CancellablePromise<$models.Figures> {
+    return $Call.ByID(911949655, workflowID, days);
+}
+
+/**
  * Forget deletes a closed workflow for good; an open one stays.
  */
 export function Forget(id: string): $CancellablePromise<void> {
@@ -65,6 +73,13 @@ export function Forget(id: string): $CancellablePromise<void> {
  */
 export function History(): $CancellablePromise<$models.KeptWorkflow[] | null> {
     return $Call.ByID(1927459490);
+}
+
+/**
+ * Holds returns the tasks that stalled in the stage they are in.
+ */
+export function Holds(): $CancellablePromise<$models.Hold[] | null> {
+    return $Call.ByID(2735896024);
 }
 
 /**
@@ -109,6 +124,15 @@ export function Placements(): $CancellablePromise<$models.Placement[] | null> {
  */
 export function Reopen(id: string): $CancellablePromise<$models.Workflow> {
     return $Call.ByID(3825731859, id);
+}
+
+/**
+ * Resume has the agent of a stalled task go on, with what it was not told or
+ * else with a reminder of its stage. The user asks for it, so an agent they
+ * stopped starts again.
+ */
+export function Resume(taskID: string): $CancellablePromise<void> {
+    return $Call.ByID(2265055821, taskID);
 }
 
 /**

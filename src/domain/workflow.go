@@ -47,3 +47,9 @@ type WorkflowChecksChangedEvent struct {
 	TaskID  string `json:"taskId"`
 	Running bool   `json:"running"`
 }
+
+// WorkflowHoldChangedEvent tells that a task stalled in its stage, or that it
+// goes on again.
+type WorkflowHoldChangedEvent struct {
+	TaskID string `json:"taskId"`
+}

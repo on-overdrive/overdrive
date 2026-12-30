@@ -11,8 +11,10 @@ export {
 };
 
 export {
+    BaseResult,
     CheckResult,
     Entry,
+    HoldReason,
     InputSource,
     Mover,
     Owner
@@ -20,8 +22,11 @@ export {
 
 export type {
     AgentChoice,
+    BaseStep,
     BlueprintRepository,
     Exchange,
+    Figures,
+    Hold,
     Improvement,
     ImprovementRequest,
     Input,
@@ -30,6 +35,7 @@ export type {
     Link,
     Placement,
     Stage,
+    StageFigures,
     TaskMove,
     Workflow
 } from "./models.js";

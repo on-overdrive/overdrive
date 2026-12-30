@@ -2488,6 +2488,48 @@ export const FRENCH: Record<string, string> = {
   'Files changed during the checks': 'Fichiers modifiés pendant les vérifications',
   'Not checked': 'Non vérifié',
   'Checks cancelled': 'Vérifications annulées',
+  Figures: 'Chiffres',
+  'Finished tasks': 'Tâches finies',
+  'Right the first time': 'Bonnes du premier coup',
+  'Median time to finish': 'Durée médiane',
+  'Average cost of a finished task': 'Coût moyen d’une tâche finie',
+  '{part} of {whole}': '{part} sur {whole}',
+  'No figures yet': 'Pas encore de chiffres',
+  'They come with the tasks that go through this workflow':
+    'Ils viennent avec les tâches qui passent par ce workflow',
+  Stage: 'Étape',
+  'Tasks now': 'Tâches en cours',
+  'Oldest there': 'La plus ancienne',
+  'Tasks that left': 'Tâches sorties',
+  'Median time': 'Durée médiane d’une étape',
+  '85% leave within': '85 % sortent en',
+  'Rounds per task': 'Passages par tâche',
+  'Checks passed first': 'Vérifications réussies du premier coup',
+  'Most of the time': 'Le plus de temps',
+  'Right the first time: never back in a stage, and no failed check. Costs are those of Claude Code alone, at the API prices.':
+    'Bonnes du premier coup : jamais revenues dans une étape, aucune vérification échouée. Les coûts sont ceux de Claude Code seul, aux prix de l’API.',
+  'Bring in the latest base first': 'Intégrer d’abord la dernière base',
+  'Before the checks, Overdrive merges the base of the branch into it, so that they judge the work as it will be merged. It pushes that merge if the branch was pushed, never by force; conflicts go back to the agent':
+    'Avant les vérifications, Overdrive fusionne la base dans la branche, pour qu’elles jugent le travail tel qu’il sera fusionné. Il pousse cette fusion si la branche était poussée, jamais de force ; les conflits reviennent à l’agent',
+  'Merged the latest {branch}': 'Dernier {branch} fusionné',
+  'Conflicts with {branch}': 'Conflits avec {branch}',
+  'Uncommitted work kept the latest base out':
+    'Du travail non commité a empêché d’intégrer la dernière base',
+  'The target of the pull request could not be read':
+    'La cible de la pull request n’a pas pu être lue',
+  'Its remote could not be reached': 'Son dépôt distant est injoignable',
+  Stalled: 'Bloquée',
+  'Paused until usage drops': 'En pause jusqu’à la baisse de l’usage',
+  'Automatic work is paused for now: the task goes on by itself once usage drops, if its agent still runs':
+    'Le travail automatique est en pause : la tâche reprend d’elle-même quand l’usage baisse, si son agent tourne encore',
+  'Its agent did not get the instruction of this stage':
+    'Son agent n’a pas reçu l’instruction de cette étape',
+  'Its agent stopped before finishing this stage':
+    'Son agent s’est arrêté avant de finir cette étape',
+  'Its agent ended its turn without finishing this stage: it may wait for your answer':
+    'Son agent a fini son tour sans finir cette étape : il attend peut-être votre réponse',
+  'Overdrive closed while the checks of the project ran':
+    'Overdrive s’est fermé pendant les vérifications du projet',
   'Checks interrupted': 'Vérifications interrompues',
   'The stages of the factory that ask for checks run this command in the worktree before a task moves on. Agents cannot change it':
     'Les étapes de la factory qui demandent des vérifications lancent cette commande dans le worktree avant qu’une tâche avance. Les agents ne peuvent pas la modifier',

@@ -36,7 +36,9 @@ export class StageLinks {
     () => this.choices().filter((choice) => choice.link).length > 1,
   );
   /** Only a stage that holds its tasks for checks has to let some go without them. */
-  protected readonly checked = computed(() => !!this.stage().checks && !this.forUser());
+  protected readonly checked = computed(
+    () => (!!this.stage().checks || !!this.stage().latestBase) && !this.forUser(),
+  );
   private readonly forUser = computed(() => this.stage().owner === Owner.OwnerHuman);
   protected readonly example = computed(() =>
     this.forUser() ? 'e.g. changes are needed' : 'e.g. the tests pass',

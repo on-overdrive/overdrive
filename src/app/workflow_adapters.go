@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"fmt"
 	"log/slog"
 	"slices"
 
@@ -10,6 +11,8 @@ import (
 	"github.com/overdrive-app/overdrive/src/features/checks"
 	"github.com/overdrive-app/overdrive/src/features/cli"
 	"github.com/overdrive-app/overdrive/src/features/conversations"
+	"github.com/overdrive-app/overdrive/src/features/projects"
+	"github.com/overdrive-app/overdrive/src/features/reviews"
 	"github.com/overdrive-app/overdrive/src/features/tasks"
 	"github.com/overdrive-app/overdrive/src/features/teams"
 	"github.com/overdrive-app/overdrive/src/features/workflows"
@@ -104,16 +107,50 @@ func (adapter workflowAgents) Busy(taskID string) bool {
 	}
 }
 
+// Rest looks at the background commands of the agent too, whose end wakes it.
+func (adapter workflowAgents) Rest(taskID string) (workflows.Rest, bool) {
+	if adapter.Busy(taskID) || adapter.leadsWork(taskID) {
+		return workflows.Rest{}, false
+	}
+	task, err := adapter.agents.tasks.Find(taskID)
+	if err != nil || task.Status == domain.TaskStatusCreating {
+		return workflows.Rest{}, false
+	}
+	runs, err := adapter.Runs(taskID)
+	if err != nil {
+		return workflows.Rest{}, false
+	}
+	terminalID := domain.AgentTerminalID(taskID)
+	rest := workflows.Rest{Runs: runs, Since: tasks.AgentStatusSince(adapter.tasks, taskID, terminalID)}
+	for _, shells := range adapter.agents.agents.conversations.BackgroundShells() {
+		rest.InBackground = rest.InBackground || runs && shells.TerminalID == terminalID && len(shells.Shells) > 0
+	}
+	return rest, true
+}
+
+// leadsWork reports whether a task waits for one its agent started, whose
+// turns Overdrive reports to it.
+func (adapter workflowAgents) leadsWork(taskID string) bool {
+	listed, err := adapter.agents.tasks.List()
+	if err != nil {
+		slog.Warn("listing the tasks led by a task", "task", taskID, "error", err)
+		return false
+	}
+	return slices.ContainsFunc(listed, func(task domain.Task) bool {
+		return task.LeadTaskID == taskID && (task.Status == domain.TaskStatusRunning || task.Status == domain.TaskStatusCreating)
+	})
+}
+
 func (adapter workflowAgents) MayWorkAlone(taskID string) error {
 	agent, found, err := adapter.agents.agentOf(teams.Recipient{TaskID: taskID})
 	if err != nil {
 		return err
 	}
-	if reason, paused := adapter.agents.gate.Paused(agent.Agent); found && paused {
-		return failures.New(failures.KindConflict, reason)
-	}
 	if !found || !agent.Running {
 		return failures.New(failures.KindConflict, "the agent does not run: write to it to start it again")
+	}
+	if reason, paused := adapter.agents.gate.Paused(agent.Agent); paused {
+		return workflows.PausedError{Reason: reason}
 	}
 	return nil
 }
@@ -159,10 +196,30 @@ func (adapter workflowEntrances) Enter(taskID string, stage tasks.FactoryStage, 
 	return err
 }
 
+// checkedForge reads the pull request of a branch, for its base.
+type checkedForge interface {
+	IsConnected(worktreePath string) bool
+	Activity(worktreePath string, branch string) (reviews.Activity, error)
+}
+
+type reviewsForge struct {
+	reviews *reviews.Service
+}
+
+func (forge reviewsForge) IsConnected(worktreePath string) bool {
+	return reviews.HasForge(forge.reviews, worktreePath)
+}
+
+func (forge reviewsForge) Activity(worktreePath string, branch string) (reviews.Activity, error) {
+	return reviews.ReadActivity(forge.reviews, worktreePath, branch)
+}
+
 // workflowChecks runs the checks of the project of a task in its worktree.
 type workflowChecks struct {
-	service *checks.Service
-	tasks   *tasks.Repository
+	service  *checks.Service
+	tasks    *tasks.Repository
+	projects *projects.Repository
+	forge    checkedForge
 }
 
 func (adapter workflowChecks) Configured(taskID string) (bool, error) {
@@ -174,13 +231,54 @@ func (adapter workflowChecks) Configured(taskID string) (bool, error) {
 	return command != "", err
 }
 
-func (adapter workflowChecks) Run(ctx context.Context, taskID string) (workflows.CheckOutcome, error) {
+func (adapter workflowChecks) Run(ctx context.Context, taskID string, wanted workflows.WantedChecks) (workflows.CheckOutcome, error) {
 	task, err := adapter.tasks.Find(taskID)
 	if err != nil {
 		return workflows.CheckOutcome{}, err
 	}
-	outcome, err := checks.Run(ctx, adapter.service, checks.Request{ProjectID: task.ProjectID, Directory: task.WorktreePath})
-	return workflows.CheckOutcome(outcome), err
+	outcome, err := checks.Run(ctx, adapter.service, checks.Request{
+		ProjectID: task.ProjectID, Directory: task.WorktreePath, Command: wanted.Command,
+		LatestBase: wanted.LatestBase, Bases: func() (checks.Candidates, error) { return adapter.basesOf(task, wanted.PullRequest) },
+	})
+	return workflows.CheckOutcome{
+		Passed: outcome.Passed, Changed: outcome.Changed, Output: outcome.Output, Base: baseStepOf(outcome.Base),
+	}, err
+}
+
+func baseStepOf(base checks.Base) *workflows.BaseStep {
+	if base.Result == "" {
+		return nil
+	}
+	return &workflows.BaseStep{
+		Result: workflows.BaseResult(base.Result), Branch: base.Branch, Stale: base.Stale, Files: base.Files, Unpushed: base.Unpushed, Unconfirmed: base.Unconfirmed,
+	}
+}
+
+// basesOf returns what the branch of a task may be based on, the surest first:
+// where its pull request goes, the branch the user compares it with, where it
+// started and the base of its project.
+func (adapter workflowChecks) basesOf(task domain.Task, hasPullRequest bool) (checks.Candidates, error) {
+	activity, err := adapter.forge.Activity(task.WorktreePath, task.Branch)
+	if pull := activity.PullRequest; pull != nil && (pull.State == reviews.PullRequestOpen || pull.State == reviews.PullRequestDraft) {
+		// Read even when something else of it was not.
+		return checks.Candidates{Branches: []string{pull.BaseBranch}, Required: true}, nil
+	}
+	// Without a connected forge, the pull request is not followed any more.
+	if err != nil && hasPullRequest && adapter.forge.IsConnected(task.WorktreePath) {
+		return checks.Candidates{}, fmt.Errorf("%w: %w", checks.ErrUnknownTarget, err)
+	}
+	if err != nil {
+		slog.Info("reading the base of a pull request", "task", task.ID, "error", err)
+	}
+	compared, err := adapter.tasks.ComparisonBases()
+	if err != nil {
+		return checks.Candidates{}, err
+	}
+	bases := []string{compared[task.ID], task.StartPoint}
+	if project, err := adapter.projects.Find(task.ProjectID); err == nil {
+		bases = append(bases, project.BaseBranch)
+	}
+	return checks.Candidates{Branches: bases}, nil
 }
 
 // worktreeChecks stops the checks of the tasks being deleted.

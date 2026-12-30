@@ -1,7 +1,7 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
-import { compactTokens, dollars } from '../token-format';
+import { compactTokens, dollars } from '@core/usage/token-format';
 
 /** One thing that used tokens: a model, a project, a conversation or a tool. */
 export interface ShareRow {

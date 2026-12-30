@@ -51,6 +51,9 @@ h2 {
   min-width: 0;
   min-height: 0;
 }
+.board.figures {
+  grid-template-rows: minmax(0, 1fr) auto;
+}
 app-workflow-graph[hidden] {
   display: none;
 }

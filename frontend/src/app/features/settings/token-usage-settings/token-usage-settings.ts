@@ -11,7 +11,7 @@ import { TokenBreakdown } from '../token-breakdown/token-breakdown';
 import { TokenCacheCard } from '../token-cache-card/token-cache-card';
 import { TokenTaskCosts } from '../token-task-costs/token-task-costs';
 import { TokenShareList, type ShareRow } from '../token-share-list/token-share-list';
-import { compactTokens, dollars } from '../token-format';
+import { compactTokens, dollars } from '@core/usage/token-format';
 import {
   TIME_RANGES,
   dateOfDay,
@@ -20,8 +20,8 @@ import {
   storedRange,
   storeRange,
   type TimeRange,
-} from '../time-range';
-import { firstDayOf, modelsOf, periodsOf, type TokenPeriod } from '../token-history';
+} from '@core/usage/time-range';
+import { firstDayOf, modelsOf, periodsOf, type TokenPeriod } from '@core/usage/token-history';
 
 /**
  * The activity of each day, then every token Claude Code used on this

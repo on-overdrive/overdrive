@@ -18,7 +18,7 @@ describe('StageGuards', () => {
   it('asks nothing of a stage that says nothing', () => {
     const host = show({});
     const boxes = [...host.querySelectorAll<HTMLInputElement>('input')];
-    expect(boxes.map((box) => box.checked)).toEqual([false, false]);
+    expect(boxes.map((box) => box.checked)).toEqual([false, false, false]);
     expect(host.textContent).toContain('No limit');
   });
 
@@ -26,6 +26,8 @@ describe('StageGuards', () => {
     const host = show({ freshSession: true });
     host.querySelector<HTMLInputElement>('.checks')!.click();
     expect(changed).toHaveBeenLastCalledWith({ checks: true });
+    host.querySelector<HTMLInputElement>('.base')!.click();
+    expect(changed).toHaveBeenLastCalledWith({ latestBase: true });
     host.querySelector<HTMLInputElement>('.fresh')!.click();
     expect(changed).toHaveBeenLastCalledWith({ freshSession: false });
   });

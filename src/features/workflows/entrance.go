@@ -46,5 +46,8 @@ func (service *Service) TakeOut(taskID string) error {
 	defer service.moving.Unlock()
 	service.takeWaiting(taskID)
 	service.dropChecks(taskID)
+	if err := service.release(taskID); err != nil {
+		return err
+	}
 	return service.repository.removePlacement(taskID)
 }

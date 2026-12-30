@@ -14,11 +14,19 @@ type heldChecks struct {
 	missing  bool
 	outcomes chan CheckOutcome
 	stopped  chan struct{}
+	// wanted is what the last run was asked for.
+	wanted WantedChecks
 }
 
 func (checks *heldChecks) Configured(string) (bool, error) { return !checks.missing, nil }
 
-func (checks *heldChecks) Run(ctx context.Context, _ string) (CheckOutcome, error) {
+func (checks *heldChecks) Run(ctx context.Context, _ string, wanted WantedChecks) (CheckOutcome, error) {
+	checks.wanted = wanted
+	if ctx.Err() != nil {
+		// Cancelled before it started: the outcome is for the run after it.
+		close(checks.stopped)
+		return CheckOutcome{}, ctx.Err()
+	}
 	select {
 	case outcome := <-checks.outcomes:
 		return outcome, nil
@@ -422,7 +430,7 @@ type slowChecks struct {
 
 func (checks *slowChecks) Configured(string) (bool, error) { return true, nil }
 
-func (checks *slowChecks) Run(ctx context.Context, _ string) (CheckOutcome, error) {
+func (checks *slowChecks) Run(ctx context.Context, _ string, _ WantedChecks) (CheckOutcome, error) {
 	checks.runs.Add(1)
 	if checks.running.Add(1) > 1 {
 		checks.overlaps.Add(1)

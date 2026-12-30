@@ -1,8 +1,10 @@
 import { TaskStatus, type Task } from '@backend/domain';
 import {
   Entry,
+  HoldReason,
   Owner,
   type AgentChoice,
+  type Hold,
   type Placement,
   type Stage,
   type Workflow,
@@ -29,6 +31,8 @@ export interface FactoryTask {
   needsUser: boolean;
   /** Whether the checks of its project run, to let it move on. */
   checking: boolean;
+  /** Why it does not move on, when its agent should have. */
+  hold?: Hold;
 }
 
 const LOOKS: Record<TaskStatus, TaskLook> = {
@@ -75,6 +79,16 @@ const CHECKING: TaskLook = {
   color: 'var(--color-status-running)',
   label: 'Checking',
 };
+const STALLED: TaskLook = {
+  icon: 'warning',
+  color: 'var(--color-status-failed)',
+  label: 'Stalled',
+};
+const PAUSED: TaskLook = {
+  icon: 'pause',
+  color: 'var(--color-status-idle)',
+  label: 'Paused until usage drops',
+};
 const DONE: TaskLook = { icon: 'check', color: 'var(--color-status-completed)', label: 'Done' };
 
 /** Statuses of an agent at rest: what shows is then who the task is for. */
@@ -115,6 +129,7 @@ export function factoryTask(
   pullRequestState = '',
   asking = false,
   checking = false,
+  hold?: Hold,
 ): FactoryTask | undefined {
   const workflow = workflows.find(({ id }) => id === placement?.workflowId);
   const stage =
@@ -125,6 +140,8 @@ export function factoryTask(
   }
   const owner = placement?.owner || stage.owner;
   const resting = RESTING.has(task.status);
+  const stopped = resting || task.status === TaskStatus.TaskStatusFailed;
+  const held = stopped && owner === Owner.OwnerAgent && !stage.final ? hold : undefined;
   let look = LOOKS[task.status] ?? LOOKS[TaskStatus.$zero];
   if (asking) {
     look = LOOKS[TaskStatus.TaskStatusWaitingForInput];
@@ -134,6 +151,8 @@ export function factoryTask(
     look = DONE;
   } else if (resting && owner === Owner.OwnerHuman) {
     look = YOUR_TURN;
+  } else if (held) {
+    look = held.reason === HoldReason.HoldPaused ? PAUSED : STALLED;
   }
   return {
     task,
@@ -141,7 +160,11 @@ export function factoryTask(
     stage,
     owner,
     look,
-    needsUser: look === YOUR_TURN || look === LOOKS[TaskStatus.TaskStatusWaitingForInput],
+    needsUser:
+      look === YOUR_TURN ||
+      look === STALLED ||
+      look === LOOKS[TaskStatus.TaskStatusWaitingForInput],
     checking,
+    hold: held,
   };
 }

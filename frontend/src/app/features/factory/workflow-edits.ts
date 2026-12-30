@@ -17,6 +17,7 @@ export type StageChanges = Partial<
     | 'instruction'
     | 'agent'
     | 'checks'
+    | 'latestBase'
     | 'freshSession'
     | 'maximumRounds'
   >

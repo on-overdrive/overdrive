@@ -3,11 +3,13 @@ import {
   TaskKind,
   type Task,
   type WorkflowChecksChangedEvent,
+  type WorkflowHoldChangedEvent,
   type WorkflowTaskMovedEvent,
 } from '@backend/domain';
 import {
   Owner,
   Service as WorkflowsService,
+  type Hold,
   type Link,
   type Placement,
   type Stage,
@@ -52,6 +54,8 @@ export class FactoryStore {
   private readonly placements = signal<Placement[]>([]);
   /** The tasks that wait for the checks of their project. */
   private readonly checkingTaskIds = signal<ReadonlySet<string>>(new Set());
+  /** The tasks whose agent should have moved them on. */
+  private readonly holds = signal<ReadonlyMap<string, Hold>>(new Map());
   /** Whether the templates show, to add a workflow to those that exist. */
   readonly choosing = signal(false);
   /** The workflow being edited as it was before, to come back to it. */
@@ -108,6 +112,7 @@ export class FactoryStore {
           this.reviews.reviewOf(task.id)?.pullRequest?.state,
           this.questions.askingTaskIds().has(task.id),
           this.checkingTaskIds().has(task.id),
+          this.holds().get(task.id),
         ),
       )
       .filter((entry) => entry !== undefined);
@@ -137,6 +142,7 @@ export class FactoryStore {
     onRuntimeEvent<WorkflowChecksChangedEvent>('workflows:checks-changed', (event) =>
       this.followChecks(event),
     );
+    onRuntimeEvent<WorkflowHoldChangedEvent>('workflows:hold-changed', () => void this.readHolds());
   }
 
   private followChecks({ taskId, running }: WorkflowChecksChangedEvent): void {
@@ -153,6 +159,28 @@ export class FactoryStore {
     } catch (error) {
       this.toasts.showFailure(error);
     }
+  }
+
+  private async readHolds(): Promise<void> {
+    try {
+      this.keepHolds(await WorkflowsService.Holds());
+    } catch (error) {
+      this.toasts.showFailure(error);
+    }
+  }
+
+  private keepHolds(holds: Hold[] | null): void {
+    this.holds.set(new Map((holds ?? []).map((hold) => [hold.taskId, hold])));
+  }
+
+  /** Has the agent of a stalled task go on. */
+  async resume({ task }: FactoryTask): Promise<void> {
+    try {
+      await WorkflowsService.Resume(task.id);
+    } catch (error) {
+      this.toasts.showFailure(error);
+    }
+    await this.readHolds();
   }
 
   private follow(event: WorkflowTaskMovedEvent): void {
@@ -184,11 +212,13 @@ export class FactoryStore {
       return;
     }
     try {
-      const [workflows, placements, checking] = await Promise.all([
+      const [workflows, placements, checking, holds] = await Promise.all([
         WorkflowsService.List(),
         WorkflowsService.Placements(),
         WorkflowsService.Checking(),
+        WorkflowsService.Holds(),
       ]);
+      this.keepHolds(holds);
       this.workflows.set(workflows ?? []);
       this.placements.set(placements ?? []);
       this.checkingTaskIds.set(new Set(checking ?? []));

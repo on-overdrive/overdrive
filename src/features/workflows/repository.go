@@ -117,6 +117,11 @@ func savePlacement(connection executor, placement Placement) error {
 	if err != nil {
 		return fmt.Errorf("placing the task: %w", err)
 	}
+	// What held it in another stage holds it no more.
+	if _, err := connection.Exec(`DELETE FROM workflow_holds WHERE task_id = ? AND (workflow_id <> ? OR stage_id <> ?)`,
+		placement.TaskID, placement.WorkflowID, placement.StageID); err != nil {
+		return fmt.Errorf("releasing the task: %w", err)
+	}
 	return nil
 }
 

@@ -39,7 +39,7 @@ const FACTORY_MENTIONED = /(^|\s)@factory(?=$|[\s.,;:!?])[.,;:!?]*/giu;
  */
 @Component({
   selector: 'app-factory-composer',
-  host: { '[class.docked]': 'views.chatShown()' },
+  host: { '[class.docked]': 'views.chatShown() || views.figuresShown()' },
   imports: [ChatComposer, ContextUsage, FactoryAnswer, FactoryAssistantChips, TranslatePipe],
   templateUrl: './factory-composer.html',
   styleUrl: './factory-composer.css',

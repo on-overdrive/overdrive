@@ -55,7 +55,7 @@ func TestRunTellsWhatTheChecksGave(t *testing.T) {
 			if err := service.Save("project", " "+testCase.command+" "); err != nil {
 				t.Fatal(err)
 			}
-			outcome, err := Run(context.Background(), service, Request{ProjectID: "project", Directory: directory})
+			outcome, err := Run(context.Background(), service, Request{ProjectID: "project", Directory: directory, Command: true})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -67,7 +67,7 @@ func TestRunTellsWhatTheChecksGave(t *testing.T) {
 }
 
 func TestRunNeedsACommand(t *testing.T) {
-	if _, err := Run(context.Background(), NewService(memorySettings{}), Request{ProjectID: "project"}); err == nil {
+	if _, err := Run(context.Background(), NewService(memorySettings{}), Request{ProjectID: "project", Command: true}); err == nil {
 		t.Fatal("ran without a command")
 	}
 }

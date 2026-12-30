@@ -17,6 +17,72 @@ export interface AgentChoice {
 }
 
 /**
+ * BaseResult tells what bringing the latest base into the branch of a task
+ * gave.
+ */
+export enum BaseResult {
+    /**
+     * The Go zero value for the underlying type of the enum.
+     */
+    $zero = "",
+
+    /**
+     * Base results.
+     */
+    BaseUpToDate = "upToDate",
+    BaseMerged = "merged",
+
+    /**
+     * BaseConflicts tells that the merge met conflicts and was undone.
+     */
+    BaseConflicts = "conflicts",
+
+    /**
+     * BaseBlocked tells that uncommitted changes, or a merge or a rebase under
+     * way, kept it out.
+     */
+    BaseBlocked = "blocked",
+
+    /**
+     * BaseUnknown tells that the target of the pull request could not be read:
+     * another base must not come into its branch.
+     */
+    BaseUnknown = "unknown",
+};
+
+/**
+ * BaseStep is what bringing in the latest base gave.
+ */
+export interface BaseStep {
+    "result": BaseResult;
+
+    /**
+     * Branch is the base, such as origin/main; empty when it was not looked for.
+     */
+    "branch": string;
+
+    /**
+     * Stale tells that its remote could not be reached: it may be older.
+     */
+    "stale": boolean;
+
+    /**
+     * Files are those in conflict.
+     */
+    "files": string[] | null;
+
+    /**
+     * Unpushed tells that the merge is not on the remote of the branch.
+     */
+    "unpushed": boolean;
+
+    /**
+     * Unconfirmed tells that the remote did not answer whether it has the merge.
+     */
+    "unconfirmed": boolean;
+}
+
+/**
  * BlueprintRepository is a git repository whose workflows a team shares.
  */
 export interface BlueprintRepository {
@@ -105,6 +171,86 @@ export interface Exchange {
     "question": string;
     "explanation": string;
 }
+
+/**
+ * Figures tells how a workflow did over a period.
+ */
+export interface Figures {
+    "stages": StageFigures[] | null;
+
+    /**
+     * FinishedTaskIDs are the tasks that reached the end and stayed there,
+     * deleted ones included.
+     */
+    "finishedTaskIds": string[] | null;
+
+    /**
+     * FirstPass counts those that never came back to a stage nor failed a check.
+     */
+    "firstPass": number;
+
+    /**
+     * MedianSeconds is how long they took, from their arrival in the workflow.
+     */
+    "medianSeconds": number;
+}
+
+/**
+ * Hold is a task that does not move on, for the interface.
+ */
+export interface Hold {
+    "taskId": string;
+    "reason": HoldReason;
+
+    /**
+     * Detail is the error that caused it, if any.
+     */
+    "detail": string;
+    "since": string;
+}
+
+/**
+ * HoldReason tells why a task in a stage of an agent does not move on.
+ */
+export enum HoldReason {
+    /**
+     * The Go zero value for the underlying type of the enum.
+     */
+    $zero = "",
+
+    /**
+     * Hold reasons.
+     *
+     * HoldHandOver waits for the previous agent to end its turn, which is no
+     * stall.
+     */
+    HoldHandOver = "handOver",
+
+    /**
+     * HoldPaused waits for automatic work to be allowed again.
+     */
+    HoldPaused = "paused",
+
+    /**
+     * HoldNotTold tells that the agent could not get its instruction.
+     */
+    HoldNotTold = "notTold",
+
+    /**
+     * HoldStopped tells that the agent does not run.
+     */
+    HoldStopped = "stopped",
+
+    /**
+     * HoldTurnEnded tells that the agent rests without having finished the stage.
+     */
+    HoldTurnEnded = "turnEnded",
+
+    /**
+     * HoldInterrupted tells that Overdrive closed while the checks ran.
+     */
+    HoldInterrupted = "interrupted",
+};
 
 /**
  * Improvement is the answer of the agent.
@@ -315,6 +461,12 @@ export interface Stage {
     "checks"?: boolean;
 
     /**
+     * LatestBase merges the latest state of the base into the branch of a task
+     * before it leaves, and before the checks.
+     */
+    "latestBase"?: boolean;
+
+    /**
      * FreshSession starts a new conversation each time a task arrives.
      */
     "freshSession"?: boolean;
@@ -326,6 +478,47 @@ export interface Stage {
     "maximumRounds"?: number;
     "x": number;
     "y": number;
+}
+
+/**
+ * StageFigures tells how the tasks went through a stage over a period.
+ */
+export interface StageFigures {
+    "stageId": string;
+    "name": string;
+
+    /**
+     * Arrived and Left count the tasks each time they came and went.
+     */
+    "arrived": number;
+    "left": number;
+
+    /**
+     * MedianSeconds, SlowSeconds and TotalSeconds tell how long those that left
+     * had stayed; one in seven stayed longer than SlowSeconds.
+     */
+    "medianSeconds": number;
+    "slowSeconds": number;
+    "totalSeconds": number;
+
+    /**
+     * Rounds is how many times, on average, a task came there or failed its
+     * checks; zero when none did.
+     */
+    "rounds": number;
+
+    /**
+     * Checked counts the tasks whose checks ran there, and PassedFirst those
+     * whose checks passed the first time.
+     */
+    "checked": number;
+    "passedFirst": number;
+
+    /**
+     * Now counts the tasks there now, since OldestSeconds for the oldest.
+     */
+    "now": number;
+    "oldestSeconds": number;
 }
 
 /**
@@ -347,6 +540,11 @@ export interface TaskMove {
      */
     "report": string;
     "checks": CheckResult;
+
+    /**
+     * Base is what bringing in the latest base gave; nil when nobody asked.
+     */
+    "base": BaseStep | null;
 
     /**
      * Output is the end of what failing checks printed.

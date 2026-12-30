@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CheckResult, Mover, Owner, type TaskMove } from '@backend/features/workflows';
+import { BaseResult, CheckResult, Mover, Owner, type TaskMove } from '@backend/features/workflows';
 import type { FactoryTask } from '../factory-task';
 import { TaskHistory } from './task-history';
 
@@ -28,6 +28,7 @@ describe('TaskHistory', () => {
     report: '',
     checks: CheckResult.$zero,
     output: '',
+    base: null,
     stopped: false,
     ...fields,
   });
@@ -59,6 +60,31 @@ describe('TaskHistory', () => {
     expect(lines[0]).toContain('Checks passed');
     expect(lines[1]).toContain('2 tests failed');
     expect(host.querySelector('.stopped')).toBeNull();
+  });
+
+  it('tells what bringing in the base gave', async () => {
+    const base = { branch: 'origin/main', files: [], unpushed: false, unconfirmed: false };
+    moves = [
+      move(1, 'build', 'build', {
+        base: { ...base, result: BaseResult.BaseConflicts, stale: false },
+      }),
+      move(2, 'build', 'check', { base: { ...base, result: BaseResult.BaseMerged, stale: true } }),
+      move(3, 'check', 'build', {
+        base: { ...base, result: BaseResult.BaseUpToDate, stale: false },
+      }),
+    ];
+    moves.unshift(
+      move(0, 'build', 'build', {
+        base: { ...base, branch: '', result: BaseResult.BaseUnknown, stale: false },
+      }),
+    );
+    const { host } = await show('build', Owner.OwnerAgent);
+    const lines = [...host.querySelectorAll('li')].map((line) => line.textContent);
+    expect(lines[3]).toContain('The target of the pull request could not be read');
+    expect(lines[0]).not.toContain('origin/main');
+    expect(lines[1]).toContain('Merged the latest origin/main');
+    expect(lines[1]).toContain('could not be reached');
+    expect(lines[2]).toContain('Conflicts with origin/main');
   });
 
   it('keeps the report in the history while an agent works', async () => {

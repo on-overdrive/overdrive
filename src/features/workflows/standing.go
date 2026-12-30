@@ -7,9 +7,10 @@ import (
 	"github.com/overdrive-app/overdrive/src/shared/failures"
 )
 
-// States of a pull request that bring a task to a stage.
+// States of a pull request: open and merged bring a task to a stage.
 const (
 	pullRequestOpen   = "open"
+	pullRequestDraft  = "draft"
 	pullRequestMerged = "merged"
 )
 

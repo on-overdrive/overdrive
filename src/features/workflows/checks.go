@@ -2,12 +2,14 @@ package workflows
 
 import (
 	"context"
+	"fmt"
 	"log/slog"
 	"maps"
 	"slices"
 	"time"
 
 	"github.com/overdrive-app/overdrive/src/domain"
+	"github.com/overdrive-app/overdrive/src/shared/database"
 )
 
 // closingLimit is how long the application waits, when it closes, for the
@@ -18,8 +20,19 @@ const closingLimit = 2 * time.Second
 type Checks interface {
 	// Configured reports whether the user gave a command to check with.
 	Configured(taskID string) (bool, error)
-	// Run runs it, until the context is cancelled.
-	Run(ctx context.Context, taskID string) (CheckOutcome, error)
+	// Run does what is wanted, until the context is cancelled.
+	Run(ctx context.Context, taskID string, wanted WantedChecks) (CheckOutcome, error)
+}
+
+// WantedChecks is what a task needs before it leaves its stage.
+type WantedChecks struct {
+	// LatestBase merges the latest base into its branch, first.
+	LatestBase bool
+	// Command runs the command of its project.
+	Command bool
+	// PullRequest tells that the branch is known to have one open, whose target
+	// is then the only base.
+	PullRequest bool
 }
 
 // CheckOutcome is what the checks gave.
@@ -29,6 +42,8 @@ type CheckOutcome struct {
 	Changed bool
 	// Output is the end of what they printed.
 	Output string
+	// Base is nil when nobody asked for it, or when there is none.
+	Base *BaseStep
 }
 
 // runningChecks are the checks a task waits for before it moves on.
@@ -36,6 +51,7 @@ type runningChecks struct {
 	started place
 	target  Stage
 	step    step
+	wanted  WantedChecks
 	cancel  context.CancelFunc
 }
 
@@ -45,7 +61,7 @@ func UseChecks(service *Service, checks Checks) error {
 	service.moving.Lock()
 	defer service.moving.Unlock()
 	service.checks = checks
-	return service.repository.interruptChecks()
+	return service.repository.interruptChecks(service.now())
 }
 
 // StopChecks stops the checks that run when the application closes, and waits
@@ -145,11 +161,11 @@ func (service *Service) dropChecks(taskID string) {
 }
 
 // mustCheck reports whether a task cannot leave its stage for another before
-// checks pass: unless the user marked the link as sending the work back. The
-// links alone cannot tell a review that returns work from a fix that goes on
-// to its review.
+// checks pass, or before its branch has the latest base: unless the user marked
+// the link as sending the work back. The links alone cannot tell a review that
+// returns work from a fix that goes on to its review.
 func (current place) mustCheck(target Stage) bool {
-	return current.stage.Checks && current.stage.Owner == OwnerAgent && !current.workflow.returns(current.stage, target)
+	return (current.stage.Checks || current.stage.LatestBase) && current.stage.Owner == OwnerAgent && !current.workflow.returns(current.stage, target)
 }
 
 func (workflow Workflow) returns(from Stage, target Stage) bool {
@@ -170,14 +186,28 @@ func (service *Service) startChecks(current place, target Stage, added *step) (b
 	} else if found {
 		return false, conflict("the checks of the project already run: end your turn, you will be told what they give")
 	}
-	configured, err := service.checks.Configured(current.taskID)
-	if err != nil {
-		return false, err
+	wanted := WantedChecks{LatestBase: current.stage.LatestBase}
+	if current.stage.Checks {
+		configured, err := service.checks.Configured(current.taskID)
+		if err != nil {
+			return false, err
+		}
+		wanted.Command = configured
 	}
-	if !configured {
+	if wanted == (WantedChecks{}) {
 		added.checks = CheckMissing
 		return false, nil
 	}
+	state, _, err := service.repository.pullRequestState(current.taskID)
+	if err != nil {
+		return false, err
+	}
+	// One that opened while the agent works is only noted so far.
+	openedIn, err := service.repository.openedIn(current.taskID)
+	if err != nil {
+		return false, err
+	}
+	wanted.PullRequest = openedIn != "" || state == pullRequestOpen || state == pullRequestDraft
 	added.recorded, err = recordMove(service.repository.database, current.taskID, TaskMove{
 		WorkflowID: current.workflow.ID, FromStageID: current.stage.ID, FromStage: current.stage.Name,
 		ToStageID: current.stage.ID, ToStage: current.stage.Name, MovedAt: service.now(), MovedBy: MoverChecks,
@@ -188,7 +218,7 @@ func (service *Service) startChecks(current place, target Stage, added *step) (b
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	ended := make(chan struct{})
-	service.checking[current.taskID] = runningChecks{started: current, target: target, step: *added, cancel: cancel}
+	service.checking[current.taskID] = runningChecks{started: current, target: target, step: *added, wanted: wanted, cancel: cancel}
 	previous, runs := service.lastRuns[current.taskID]
 	service.lastRuns[current.taskID] = ended
 	service.announceChecks(current.taskID, true)
@@ -198,7 +228,7 @@ func (service *Service) startChecks(current place, target Stage, added *step) (b
 			// Two runs in one worktree would disturb each other.
 			<-previous
 		}
-		outcome, err := service.checks.Run(ctx, current.taskID)
+		outcome, err := service.checks.Run(ctx, current.taskID, wanted)
 		close(ended)
 		service.forgetRun(current.taskID, ended)
 		if err != nil {
@@ -234,11 +264,23 @@ func (service *Service) endChecks(taskID string, recorded int64, outcome CheckOu
 	}
 	delete(service.checking, taskID)
 	service.announceChecks(taskID, false)
+	running.step.base = outcome.Base
+	if outcome.Base.stops() {
+		service.returnBase(current, running.step)
+		return
+	}
 	if !outcome.Passed || outcome.Changed {
 		service.returnChecks(current, running.step, outcome)
 		return
 	}
-	running.step.checks = CheckPassed
+	switch {
+	case running.wanted.Command:
+		running.step.checks = CheckPassed
+	case current.stage.Checks:
+		running.step.checks = CheckMissing
+	default:
+		running.step.checks = ""
+	}
 	// The user may have changed the workflow while the checks ran.
 	target, exists := current.workflow.stage(running.target.ID)
 	if !exists {
@@ -266,7 +308,7 @@ func (service *Service) returnChecks(current place, failed step, outcome CheckOu
 			"Finish the stage “" + current.stage.Name + "” again once nothing changes any more. " +
 			"When the checks write files themselves, have git ignore them, or commit what they generate."
 	}
-	service.stay(current, failed, message)
+	service.stay(current, failed, withBase(message, failed.base))
 }
 
 // stay keeps a task in its stage once its checks ended, and tells its agent
@@ -299,7 +341,7 @@ func (service *Service) arrive(current place, target Stage, added step) (string,
 	if err != nil {
 		return "", err
 	}
-	return service.passOn(arrived, wanted, withReport(arrived.arrivalMessage(), current.stage.Name, added.report)), nil
+	return service.passOn(arrived, wanted, withBase(withReport(arrived.arrivalMessage(), current.stage.Name, added.report), added.base)), nil
 }
 
 func (service *Service) announceChecks(taskID string, running bool) {
@@ -309,8 +351,12 @@ func (service *Service) announceChecks(taskID string, running bool) {
 }
 
 // checkingAdvice ends the turn of the agent: checks outlast a call of a tool.
-func checkingAdvice(target Stage) string {
-	return "The checks of the project run now. End your turn, without changing any file: the task moves on to “" + target.Name +
+func checkingAdvice(current Stage, target Stage) string {
+	running := "The checks of the project run now."
+	if current.LatestBase {
+		running = "Overdrive brings the latest base into the branch and runs the checks of the project now."
+	}
+	return running + " End your turn, without changing any file: the task moves on to “" + target.Name +
 		"” once they pass, and you are told what failed otherwise."
 }
 
@@ -319,7 +365,14 @@ func (repository *Repository) setChecks(recorded int64, result CheckResult) erro
 	return err
 }
 
-func (repository *Repository) interruptChecks() error {
-	_, err := repository.database.Exec(`UPDATE workflow_moves SET checks = ? WHERE checks = ?`, string(CheckInterrupted), string(CheckRunning))
+func (repository *Repository) interruptChecks(at time.Time) error {
+	_, err := repository.database.Exec(`INSERT OR REPLACE INTO workflow_holds (`+holdColumns+`)
+		SELECT moves.task_id, moves.workflow_id, moves.from_stage_id, ?, '', '', ? FROM workflow_moves AS moves
+		JOIN tasks ON tasks.id = moves.task_id JOIN workflows ON workflows.id = moves.workflow_id
+		WHERE moves.checks = ?`, string(HoldInterrupted), database.FormatTime(at), string(CheckRunning))
+	if err != nil {
+		return fmt.Errorf("recording the interrupted checks: %w", err)
+	}
+	_, err = repository.database.Exec(`UPDATE workflow_moves SET checks = ? WHERE checks = ?`, string(CheckInterrupted), string(CheckRunning))
 	return err
 }

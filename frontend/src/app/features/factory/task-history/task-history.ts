@@ -1,5 +1,6 @@
 import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import {
+  BaseResult,
   CheckResult,
   Mover,
   Owner,
@@ -32,6 +33,14 @@ const CHECKS: Record<string, string> = {
   [CheckResult.CheckInterrupted]: 'Checks interrupted',
 };
 
+/** What bringing in the base gave; one already up to date goes without saying. */
+const BASES: Record<string, string> = {
+  [BaseResult.BaseMerged]: 'Merged the latest {branch}',
+  [BaseResult.BaseConflicts]: 'Conflicts with {branch}',
+  [BaseResult.BaseBlocked]: 'Uncommitted work kept the latest base out',
+  [BaseResult.BaseUnknown]: 'The target of the pull request could not be read',
+};
+
 /** What the agent of the stage before reported, and how the task came where it is. */
 @Component({
   selector: 'app-task-history',
@@ -60,6 +69,9 @@ export class TaskHistory {
       moved: move.fromStage !== '' && move.fromStage !== move.toStage,
       by: MOVERS[move.movedBy] ?? '',
       checks: CHECKS[move.checks] ?? '',
+      base: BASES[move.base?.result ?? ''] ?? '',
+      branch: move.base?.branch ?? '',
+      stale: !!move.base?.stale,
       failed: move.checks === CheckResult.CheckFailed || move.checks === CheckResult.CheckChanged,
       since: timeSince(move.movedAt, this.i18n.language()),
     }));

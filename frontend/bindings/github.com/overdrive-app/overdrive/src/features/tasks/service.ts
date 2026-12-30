@@ -41,6 +41,14 @@ export function BlockingWorktree(taskID: string): $CancellablePromise<$models.Bl
 }
 
 /**
+ * ComparisonBases returns the branch each task compares its changes with, for
+ * those that do not use that of their project.
+ */
+export function ComparisonBases(): $CancellablePromise<{ [_ in string]?: string } | null> {
+    return $Call.ByID(1708794811);
+}
+
+/**
  * Create starts preparing a new task and returns it right away.
  */
 export function Create(request: $models.CreateRequest): $CancellablePromise<domain$0.Task> {
@@ -160,6 +168,14 @@ export function ResumeCost(request: $models.AgentStartRequest): $CancellableProm
  */
 export function SetAutoResume(enabled: boolean): $CancellablePromise<void> {
     return $Call.ByID(278627206, enabled);
+}
+
+/**
+ * SetComparisonBase chooses the branch a task compares its changes with; empty
+ * for that of its project.
+ */
+export function SetComparisonBase(taskID: string, branch: string): $CancellablePromise<void> {
+    return $Call.ByID(1634336018, taskID, branch);
 }
 
 /**

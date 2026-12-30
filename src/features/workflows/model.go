@@ -50,6 +50,9 @@ type Stage struct {
 	Agent AgentChoice `json:"agent"`
 	// Checks holds a task there until the checks of its project pass.
 	Checks bool `json:"checks,omitempty"`
+	// LatestBase merges the latest state of the base into the branch of a task
+	// before it leaves, and before the checks.
+	LatestBase bool `json:"latestBase,omitempty"`
 	// FreshSession starts a new conversation each time a task arrives.
 	FreshSession bool `json:"freshSession,omitempty"`
 	// MaximumRounds is how many times a task may come there, or fail its checks,

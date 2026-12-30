@@ -1043,6 +1043,14 @@ export interface WorkflowChecksChangedEvent {
 }
 
 /**
+ * WorkflowHoldChangedEvent tells that a task stalled in its stage, or that it
+ * goes on again.
+ */
+export interface WorkflowHoldChangedEvent {
+    "taskId": string;
+}
+
+/**
  * WorkflowTaskMovedEvent tells that a task went to another stage without the
  * user putting it there.
  */

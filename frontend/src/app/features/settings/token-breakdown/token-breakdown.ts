@@ -3,8 +3,8 @@ import type { TokenHistory } from '@backend/features/usage';
 import { ProjectsStore } from '@core/workspace/projects-store';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
-import { dateOfDay } from '../time-range';
-import { firstDayOf, folderName, sharesOf, toolName } from '../token-history';
+import { dateOfDay } from '@core/usage/time-range';
+import { firstDayOf, folderName, sharesOf, toolName } from '@core/usage/token-history';
 import { TokenShareList, type ShareRow } from '../token-share-list/token-share-list';
 
 /** The key the backend gives the answers to a message of the user. */

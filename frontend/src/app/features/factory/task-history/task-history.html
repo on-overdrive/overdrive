@@ -28,6 +28,12 @@
           </span>
           <span class="facts">
             {{ line.by | t }} · {{ line.since }}
+            @if (line.base) {
+              · {{ line.base | t: { branch: line.branch } }}
+            }
+            @if (line.stale) {
+              · {{ 'Its remote could not be reached' | t }}
+            }
             @if (line.checks) {
               · <span [class.failed]="line.failed">{{ line.checks | t }}</span>
             }

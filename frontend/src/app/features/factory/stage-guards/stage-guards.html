@@ -15,6 +15,21 @@
 </label>
 <label class="guard">
   <span>
+    {{ 'Bring in the latest base first' | t }}
+    <span class="field-hint">{{
+      'Before the checks, Overdrive merges the base of the branch into it, so that they judge the work as it will be merged. It pushes that merge if the branch was pushed, never by force; conflicts go back to the agent'
+        | t
+    }}</span>
+  </span>
+  <input
+    type="checkbox"
+    class="switch base"
+    [checked]="stage().latestBase"
+    (change)="changed.emit({ latestBase: $any($event.target).checked })"
+  />
+</label>
+<label class="guard">
+  <span>
     {{ 'Start with a new conversation' | t }}
     <span class="field-hint">{{
       'Its agent knows only the report of the stage before and what it reads: use it for a review that judges the work afresh'

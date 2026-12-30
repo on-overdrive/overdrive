@@ -30,6 +30,7 @@ import { StageTasks } from './stage-tasks/stage-tasks';
 import { TaskDetails } from './task-details/task-details';
 import { TaskQuestions, type RequestContext } from './task-questions/task-questions';
 import { WorkflowChooser } from './workflow-chooser/workflow-chooser';
+import { WorkflowFigures } from './workflow-figures/workflow-figures';
 import { WorkflowGraph } from './workflow-graph/workflow-graph';
 import { WorkflowTabs } from './workflow-tabs/workflow-tabs';
 
@@ -55,6 +56,7 @@ const UNWATCH_DELAY_MILLISECONDS = 1000;
     TaskDetails,
     TaskQuestions,
     WorkflowChooser,
+    WorkflowFigures,
     WorkflowGraph,
     WorkflowTabs,
   ],
@@ -67,6 +69,7 @@ export class Factory {
   protected readonly viewOptions: SegmentOption<FactoryView>[] = [
     { value: 'graph', label: 'Graph', icon: 'factory' },
     { value: 'chat', label: 'Chat', icon: 'comment' },
+    { value: 'figures', label: 'Figures', icon: 'gauge' },
   ];
   protected readonly readyIssues = inject(ReadyIssuesStore);
   protected readonly side = inject(SideWidthStore);
