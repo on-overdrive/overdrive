@@ -158,6 +158,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The chat view is no longer marked as experimental in the settings.
 - Only the tasks created from the factory, or added to it, show there and follow
   a workflow. Those in progress leave it with this update: choose Add to the
   factory in their menu in the sidebar to put them back. Tasks started by an

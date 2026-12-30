@@ -46,7 +46,7 @@
   min-height: 0;
 }
 
-/* The experimental chat covers the terminal, which keeps running and keeps
+/* The chat covers the terminal, which keeps running and keeps
    its size under it. */
 .chat {
   position: absolute;

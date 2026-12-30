@@ -56,7 +56,7 @@ const FOLLOW_MARGIN_PIXELS = 80;
 const PICKER_PROVIDER = 'claude-code';
 
 /**
- * The experimental chat of an agent: its transcript drawn as messages, and
+ * The chat of an agent: its transcript drawn as messages, and
  * a field whose messages are typed into the agent's terminal.
  */
 @Component({
