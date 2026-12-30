@@ -53,6 +53,14 @@ export function Enabled(): $CancellablePromise<boolean> {
 }
 
 /**
+ * Figures returns the figures of a workflow over the last days; zero for since
+ * the start.
+ */
+export function Figures(workflowID: string, days: number): $CancellablePromise<$models.Figures> {
+    return $Call.ByID(911949655, workflowID, days);
+}
+
+/**
  * Forget deletes a closed workflow for good; an open one stays.
  */
 export function Forget(id: string): $CancellablePromise<void> {

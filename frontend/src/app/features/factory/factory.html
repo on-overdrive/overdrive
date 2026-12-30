@@ -32,12 +32,15 @@
   <app-workflow-chooser />
 } @else {
   <div class="body" [style.--side-width.px]="side.width()">
-    <div class="board">
+    <div class="board" [class.figures]="views.figuresShown()">
       <!-- Hidden under the chat, it keeps where the user moved it. -->
       <app-workflow-graph
-        [hidden]="views.chatShown()"
+        [hidden]="views.chatShown() || views.figuresShown()"
         (projectWanted)="projectWanted.emit($event)"
       />
+      @if (views.figuresShown()) {
+        <app-workflow-figures />
+      }
       <ng-content select="[factoryComposer]" />
     </div>
     <div class="side">

@@ -162,6 +162,29 @@ export interface Exchange {
 }
 
 /**
+ * Figures tells how a workflow did over a period.
+ */
+export interface Figures {
+    "stages": StageFigures[] | null;
+
+    /**
+     * FinishedTaskIDs are the tasks that reached the end and stayed there,
+     * deleted ones included.
+     */
+    "finishedTaskIds": string[] | null;
+
+    /**
+     * FirstPass counts those that never came back to a stage nor failed a check.
+     */
+    "firstPass": number;
+
+    /**
+     * MedianSeconds is how long they took, from their arrival in the workflow.
+     */
+    "medianSeconds": number;
+}
+
+/**
  * Hold is a task that does not move on, for the interface.
  */
 export interface Hold {
@@ -444,6 +467,47 @@ export interface Stage {
     "maximumRounds"?: number;
     "x": number;
     "y": number;
+}
+
+/**
+ * StageFigures tells how the tasks went through a stage over a period.
+ */
+export interface StageFigures {
+    "stageId": string;
+    "name": string;
+
+    /**
+     * Arrived and Left count the tasks each time they came and went.
+     */
+    "arrived": number;
+    "left": number;
+
+    /**
+     * MedianSeconds, SlowSeconds and TotalSeconds tell how long those that left
+     * had stayed; one in seven stayed longer than SlowSeconds.
+     */
+    "medianSeconds": number;
+    "slowSeconds": number;
+    "totalSeconds": number;
+
+    /**
+     * Rounds is how many times, on average, a task came there or failed its
+     * checks; zero when none did.
+     */
+    "rounds": number;
+
+    /**
+     * Checked counts the tasks whose checks ran there, and PassedFirst those
+     * whose checks passed the first time.
+     */
+    "checked": number;
+    "passedFirst": number;
+
+    /**
+     * Now counts the tasks there now, since OldestSeconds for the oldest.
+     */
+    "now": number;
+    "oldestSeconds": number;
 }
 
 /**

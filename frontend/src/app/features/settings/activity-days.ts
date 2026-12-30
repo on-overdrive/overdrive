@@ -1,5 +1,5 @@
 import type { Day } from '@backend/features/activity';
-import { dayKey } from './time-range';
+import { dayKey } from '@core/usage/time-range';
 
 /** The number of weeks the grid shows, this one included: a whole year. */
 export const WEEKS_SHOWN = 53;

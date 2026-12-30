@@ -182,11 +182,12 @@ func (repository *Repository) moves(taskID string) ([]TaskMove, error) {
 	return moves, rows.Err()
 }
 
-func scanMove(source row) (TaskMove, error) {
+// scanMove reads other columns, then those of a move.
+func scanMove(source row, others ...any) (TaskMove, error) {
 	var move TaskMove
 	var movedAt, base string
-	err := source.Scan(&move.ID, &move.WorkflowID, &move.FromStageID, &move.FromStage, &move.ToStageID, &move.ToStage,
-		&movedAt, &move.MovedBy, &move.Report, &move.session.ID, &move.session.ProviderIdentifier, &move.Checks, &move.Output, &move.Stopped, &base)
+	err := source.Scan(append(others, &move.ID, &move.WorkflowID, &move.FromStageID, &move.FromStage, &move.ToStageID, &move.ToStage,
+		&movedAt, &move.MovedBy, &move.Report, &move.session.ID, &move.session.ProviderIdentifier, &move.Checks, &move.Output, &move.Stopped, &base)...)
 	move.MovedAt = database.ParseTime(movedAt)
 	if err == nil && base != "" {
 		move.Base = &BaseStep{}

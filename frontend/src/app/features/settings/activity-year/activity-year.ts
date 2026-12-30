@@ -14,8 +14,8 @@ import {
   type ActivityMeasure,
 } from '../activity-days';
 import { ActivityGrid } from '../activity-grid/activity-grid';
-import { dateOfDay, dayKey } from '../time-range';
-import { firstDayOf } from '../token-history';
+import { dateOfDay, dayKey } from '@core/usage/time-range';
+import { firstDayOf } from '@core/usage/token-history';
 
 /**
  * What the user did each day of the last year: the sessions of the agents,

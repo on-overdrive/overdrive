@@ -25,6 +25,7 @@ export type {
     BaseStep,
     BlueprintRepository,
     Exchange,
+    Figures,
     Hold,
     Improvement,
     ImprovementRequest,
@@ -34,6 +35,7 @@ export type {
     Link,
     Placement,
     Stage,
+    StageFigures,
     TaskMove,
     Workflow
 } from "./models.js";

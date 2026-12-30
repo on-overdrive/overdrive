@@ -3,8 +3,8 @@ import type { TokenHistory } from '@backend/features/usage';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { cacheEfficiencyOf } from '../token-cache';
-import { compactTokens, dollars } from '../token-format';
-import { sharesOf } from '../token-history';
+import { compactTokens, dollars } from '@core/usage/token-format';
+import { sharesOf } from '@core/usage/token-history';
 
 /** Why a conversation was sent again, by the cause the backend gives. */
 const CAUSES: Record<string, { label: string; hint: string }> = {
