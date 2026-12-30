@@ -75,13 +75,17 @@ export class BotConversationItem {
       ? 'New answer'
       : MOOD_LABELS[this.mood()];
   });
+  /** When its last message was written: its agent starts again with the application. */
   protected readonly when = computed(() => {
-    const startedAt = this.conversation().startedAt;
+    const lastActivityAt = this.conversation().lastActivityAt;
     const language = this.i18n.language();
     // Its group already says "Yesterday": the time tells more.
-    return dayLabelOf(startedAt) === 'Yesterday'
-      ? new Date(startedAt).toLocaleTimeString(language, { hour: 'numeric', minute: '2-digit' })
-      : timeSince(startedAt, language);
+    return dayLabelOf(lastActivityAt) === 'Yesterday'
+      ? new Date(lastActivityAt).toLocaleTimeString(language, {
+          hour: 'numeric',
+          minute: '2-digit',
+        })
+      : timeSince(lastActivityAt, language);
   });
 
   protected dragStarted(event: DragEvent): void {

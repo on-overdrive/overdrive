@@ -130,6 +130,11 @@ export interface Conversation {
     "title": string;
     "sessionId": string;
     "terminalId": string;
+
+    /**
+     * StartedAt is when its first message was written, else when its agent
+     * last started.
+     */
     "startedAt": string;
     "endedAt": string | null;
 

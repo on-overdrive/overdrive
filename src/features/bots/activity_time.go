@@ -44,3 +44,14 @@ func (service *Service) lastActivity(session domain.AgentSession) time.Time {
 	}
 	return session.StartedAt
 }
+
+// created is when the first message of a session was written, else when it
+// started: an agent resumed with the application starts again.
+func (service *Service) created(session domain.AgentSession) time.Time {
+	if path := service.transcriptOf(session); path != "" {
+		if at, found := service.messageTimes.firstOf(path); found {
+			return at
+		}
+	}
+	return session.StartedAt
+}

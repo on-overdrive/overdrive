@@ -1,6 +1,7 @@
 package bots
 
 import (
+	"bufio"
 	"bytes"
 	"encoding/json"
 	"io"
@@ -34,6 +35,9 @@ type transcriptLine struct {
 type messageTimes struct {
 	mutex sync.Mutex
 	known map[string]messageTime
+	// first holds when the first message of each transcript was written, which
+	// never changes.
+	first map[string]time.Time
 }
 
 type messageTime struct {
@@ -67,6 +71,55 @@ func (times *messageTimes) lastOf(path string) (time.Time, bool) {
 	return known.at, true
 }
 
+// firstOf is when the first message of a transcript was written; false when
+// it holds none.
+func (times *messageTimes) firstOf(path string) (time.Time, bool) {
+	times.mutex.Lock()
+	defer times.mutex.Unlock()
+	if at, found := times.first[path]; found {
+		return at, true
+	}
+	at := firstMessageTime(path)
+	if at.IsZero() {
+		return time.Time{}, false
+	}
+	if times.first == nil {
+		times.first = map[string]time.Time{}
+	}
+	times.first[path] = at
+	return at, true
+}
+
+// firstMessageTime reads a transcript until a dated message; it returns the
+// zero time when there is none.
+func firstMessageTime(path string) time.Time {
+	file, err := os.Open(path)
+	if err != nil {
+		return time.Time{}
+	}
+	defer func() { _ = file.Close() }()
+	reader := bufio.NewReader(io.LimitReader(file, maximumTailSize))
+	for {
+		content, err := reader.ReadBytes('\n')
+		if at, found := messageTimeOf(content); found {
+			return at
+		}
+		if err != nil {
+			return time.Time{}
+		}
+	}
+}
+
+// messageTimeOf is when the message of a line was written; false when the
+// line holds none.
+func messageTimeOf(content []byte) (time.Time, bool) {
+	var line transcriptLine
+	if json.Unmarshal(content, &line) != nil || !messageTypes[line.Type] || line.IsMeta || line.Timestamp.IsZero() {
+		return time.Time{}, false
+	}
+	return line.Timestamp, true
+}
+
 // lastMessageTime reads a transcript from its end until a dated message; it
 // returns the zero time when there is none.
 func lastMessageTime(path string, size int64) time.Time {
@@ -87,9 +140,8 @@ func lastMessageTime(path string, size int64) time.Time {
 			lines = lines[1:]
 		}
 		for position := len(lines) - 1; position >= 0; position-- {
-			var line transcriptLine
-			if json.Unmarshal(lines[position], &line) == nil && messageTypes[line.Type] && !line.IsMeta && !line.Timestamp.IsZero() {
-				return line.Timestamp
+			if at, found := messageTimeOf(lines[position]); found {
+				return at
 			}
 		}
 		if start == 0 || length >= maximumTailSize {

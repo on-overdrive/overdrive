@@ -50,6 +50,23 @@ func TestANewMessageDatesTheTranscriptAgain(t *testing.T) {
 	}
 }
 
+func TestTheFirstMessageDatesTheStartOfATranscript(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "session.jsonl")
+	times := &messageTimes{}
+	said := time.Date(2026, 12, 12, 20, 0, 0, 0, time.UTC)
+	writeDated(t, path, said, `{"type":"system","timestamp":"2026-12-12T19:00:00Z"}`)
+	if _, found := times.firstOf(path); found {
+		t.Fatal("a transcript without a message has a start")
+	}
+	writeDated(t, path, said.Add(time.Hour),
+		`{"type":"system","timestamp":"2026-12-12T19:00:00Z"}`,
+		`{"type":"user","timestamp":"2026-12-12T20:00:00Z"}`,
+		`{"type":"assistant","timestamp":"2026-12-12T21:00:00Z"}`)
+	if at, found := times.firstOf(path); !found || !at.Equal(said) {
+		t.Fatalf("first message = %s, %t, want %s", at, found, said)
+	}
+}
+
 func writeDated(t *testing.T, path string, modifiedAt time.Time, lines ...string) {
 	t.Helper()
 	if err := os.WriteFile(path, []byte(strings.Join(lines, "\n")+"\n"), 0o644); err != nil {

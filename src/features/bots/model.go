@@ -100,11 +100,13 @@ type Draft struct {
 // Conversation is a session of the agent of a bot.
 type Conversation struct {
 	// Title names the conversation, from how it started; empty until known.
-	Title      string     `json:"title"`
-	SessionID  string     `json:"sessionId"`
-	TerminalID string     `json:"terminalId"`
-	StartedAt  time.Time  `json:"startedAt"`
-	EndedAt    *time.Time `json:"endedAt"`
+	Title      string `json:"title"`
+	SessionID  string `json:"sessionId"`
+	TerminalID string `json:"terminalId"`
+	// StartedAt is when its first message was written, else when its agent
+	// last started.
+	StartedAt time.Time  `json:"startedAt"`
+	EndedAt   *time.Time `json:"endedAt"`
 	// Running tells that the agent of the conversation runs.
 	Running bool `json:"running"`
 	// LastActivityAt is when the last message of the conversation was written,

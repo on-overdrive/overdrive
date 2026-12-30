@@ -244,7 +244,7 @@ func (service *Service) Conversations(botID string) ([]Conversation, error) {
 			}
 		}
 		conversations = append(conversations, Conversation{
-			Title: title, SessionID: session.ID, TerminalID: session.TerminalID, StartedAt: session.StartedAt,
+			Title: title, SessionID: session.ID, TerminalID: session.TerminalID, StartedAt: service.created(session),
 			EndedAt: session.EndedAt, Running: session.EndedAt == nil && service.workspaces.Running(session.TerminalID),
 			LastActivityAt: service.lastActivity(session), Pinned: slices.Contains(arrangement.Pinned, session.TerminalID),
 			FolderID: arrangement.folderOf(session.TerminalID),

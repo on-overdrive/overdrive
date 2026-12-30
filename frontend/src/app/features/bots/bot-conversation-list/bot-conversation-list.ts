@@ -85,7 +85,11 @@ export class BotConversationList {
       matches: this.searching() ? this.matched() : undefined,
     }),
   );
-  protected readonly days = computed(() => conversationDays(this.arranged().others));
+  protected readonly days = computed(() =>
+    conversationDays(this.arranged().others, (conversation) =>
+      this.organizer.sort() === 'created' ? conversation.startedAt : conversation.lastActivityAt,
+    ),
+  );
   /** Headings by day only mean something when the list goes by date. */
   protected readonly showDays = computed(() => this.organizer.sort() !== 'title');
   protected readonly sortLabel = computed(() => this.i18n.t(SORT_LABELS[this.organizer.sort()]));
