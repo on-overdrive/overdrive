@@ -104,16 +104,50 @@ func (adapter workflowAgents) Busy(taskID string) bool {
 	}
 }
 
+// Rest looks at the background commands of the agent too, whose end wakes it.
+func (adapter workflowAgents) Rest(taskID string) (workflows.Rest, bool) {
+	if adapter.Busy(taskID) || adapter.leadsWork(taskID) {
+		return workflows.Rest{}, false
+	}
+	task, err := adapter.agents.tasks.Find(taskID)
+	if err != nil || task.Status == domain.TaskStatusCreating {
+		return workflows.Rest{}, false
+	}
+	runs, err := adapter.Runs(taskID)
+	if err != nil {
+		return workflows.Rest{}, false
+	}
+	terminalID := domain.AgentTerminalID(taskID)
+	rest := workflows.Rest{Runs: runs, Since: tasks.AgentStatusSince(adapter.tasks, taskID, terminalID)}
+	for _, shells := range adapter.agents.agents.conversations.BackgroundShells() {
+		rest.InBackground = rest.InBackground || runs && shells.TerminalID == terminalID && len(shells.Shells) > 0
+	}
+	return rest, true
+}
+
+// leadsWork reports whether a task waits for one its agent started, whose
+// turns Overdrive reports to it.
+func (adapter workflowAgents) leadsWork(taskID string) bool {
+	listed, err := adapter.agents.tasks.List()
+	if err != nil {
+		slog.Warn("listing the tasks led by a task", "task", taskID, "error", err)
+		return false
+	}
+	return slices.ContainsFunc(listed, func(task domain.Task) bool {
+		return task.LeadTaskID == taskID && (task.Status == domain.TaskStatusRunning || task.Status == domain.TaskStatusCreating)
+	})
+}
+
 func (adapter workflowAgents) MayWorkAlone(taskID string) error {
 	agent, found, err := adapter.agents.agentOf(teams.Recipient{TaskID: taskID})
 	if err != nil {
 		return err
 	}
-	if reason, paused := adapter.agents.gate.Paused(agent.Agent); found && paused {
-		return failures.New(failures.KindConflict, reason)
-	}
 	if !found || !agent.Running {
 		return failures.New(failures.KindConflict, "the agent does not run: write to it to start it again")
+	}
+	if reason, paused := adapter.agents.gate.Paused(agent.Agent); paused {
+		return workflows.PausedError{Reason: reason}
 	}
 	return nil
 }

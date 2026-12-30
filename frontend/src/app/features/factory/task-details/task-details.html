@@ -12,6 +12,9 @@
   </span>
 </div>
 <h3>{{ entry().task.title }}</h3>
+@if (entry().hold; as hold) {
+  <app-task-hold [hold]="hold" (resumed)="store.resume(entry())" />
+}
 <ng-content />
 <app-segmented-control [options]="owners" [value]="entry().owner" (valueChange)="assign($event)" />
 <dl>

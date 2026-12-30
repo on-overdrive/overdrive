@@ -2358,6 +2358,18 @@ export const SPANISH: Record<string, string> = {
   'Files changed during the checks': 'Archivos modificados durante las comprobaciones',
   'Not checked': 'Sin comprobar',
   'Checks cancelled': 'Comprobaciones canceladas',
+  Stalled: 'Atascada',
+  'Paused until usage drops': 'En pausa hasta que baje el uso',
+  'Automatic work is paused for now: the task goes on by itself once usage drops, if its agent still runs':
+    'El trabajo automático está en pausa: la tarea sigue sola cuando baje el uso, si su agente aún está en marcha',
+  'Its agent did not get the instruction of this stage':
+    'Su agente no recibió la instrucción de esta etapa',
+  'Its agent stopped before finishing this stage':
+    'Su agente se detuvo antes de terminar esta etapa',
+  'Its agent ended its turn without finishing this stage: it may wait for your answer':
+    'Su agente terminó su turno sin acabar esta etapa: quizá espera su respuesta',
+  'Overdrive closed while the checks of the project ran':
+    'Overdrive se cerró mientras se ejecutaban las comprobaciones del proyecto',
   'Checks interrupted': 'Comprobaciones interrumpidas',
   'The stages of the factory that ask for checks run this command in the worktree before a task moves on. Agents cannot change it':
     'Las etapas de la fábrica que piden comprobaciones ejecutan este comando en el worktree antes de que una tarea avance. Los agentes no pueden cambiarlo',

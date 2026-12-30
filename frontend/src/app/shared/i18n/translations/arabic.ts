@@ -2317,6 +2317,16 @@ export const ARABIC: Record<string, string> = {
   'Files changed during the checks': 'تغيّرت ملفات أثناء الفحوصات',
   'Not checked': 'لم يُفحص',
   'Checks cancelled': 'أُلغيت الفحوصات',
+  Stalled: 'متوقفة',
+  'Paused until usage drops': 'متوقفة مؤقتًا حتى ينخفض الاستهلاك',
+  'Automatic work is paused for now: the task goes on by itself once usage drops, if its agent still runs':
+    'العمل التلقائي متوقف مؤقتًا: تتابع المهمة وحدها عندما ينخفض الاستهلاك، إذا كان وكيلها ما زال يعمل',
+  'Its agent did not get the instruction of this stage': 'لم يتلقَّ وكيلها تعليمات هذه المرحلة',
+  'Its agent stopped before finishing this stage': 'توقف وكيلها قبل إنهاء هذه المرحلة',
+  'Its agent ended its turn without finishing this stage: it may wait for your answer':
+    'أنهى وكيلها دوره دون إنهاء هذه المرحلة: ربما ينتظر إجابتك',
+  'Overdrive closed while the checks of the project ran':
+    'أُغلق Overdrive أثناء تشغيل فحوصات المشروع',
   'Checks interrupted': 'انقطعت الفحوصات',
   'The stages of the factory that ask for checks run this command in the worktree before a task moves on. Agents cannot change it':
     'المراحل التي تطلب فحوصات في المصنع تشغّل هذا الأمر في شجرة العمل قبل أن تتقدم المهمة. لا يمكن للوكلاء تغييره',

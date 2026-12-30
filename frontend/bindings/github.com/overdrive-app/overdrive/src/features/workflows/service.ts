@@ -68,6 +68,13 @@ export function History(): $CancellablePromise<$models.KeptWorkflow[] | null> {
 }
 
 /**
+ * Holds returns the tasks that stalled in the stage they are in.
+ */
+export function Holds(): $CancellablePromise<$models.Hold[] | null> {
+    return $Call.ByID(2735896024);
+}
+
+/**
  * Instruct sends a message of the user to the agent of a task: the one of
  * its stage, when it has its own.
  */
@@ -109,6 +116,15 @@ export function Placements(): $CancellablePromise<$models.Placement[] | null> {
  */
 export function Reopen(id: string): $CancellablePromise<$models.Workflow> {
     return $Call.ByID(3825731859, id);
+}
+
+/**
+ * Resume has the agent of a stalled task go on, with what it was not told or
+ * else with a reminder of its stage. The user asks for it, so an agent they
+ * stopped starts again.
+ */
+export function Resume(taskID: string): $CancellablePromise<void> {
+    return $Call.ByID(2265055821, taskID);
 }
 
 /**

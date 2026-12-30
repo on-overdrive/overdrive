@@ -107,6 +107,63 @@ export interface Exchange {
 }
 
 /**
+ * Hold is a task that does not move on, for the interface.
+ */
+export interface Hold {
+    "taskId": string;
+    "reason": HoldReason;
+
+    /**
+     * Detail is the error that caused it, if any.
+     */
+    "detail": string;
+    "since": string;
+}
+
+/**
+ * HoldReason tells why a task in a stage of an agent does not move on.
+ */
+export enum HoldReason {
+    /**
+     * The Go zero value for the underlying type of the enum.
+     */
+    $zero = "",
+
+    /**
+     * Hold reasons.
+     *
+     * HoldHandOver waits for the previous agent to end its turn, which is no
+     * stall.
+     */
+    HoldHandOver = "handOver",
+
+    /**
+     * HoldPaused waits for automatic work to be allowed again.
+     */
+    HoldPaused = "paused",
+
+    /**
+     * HoldNotTold tells that the agent could not get its instruction.
+     */
+    HoldNotTold = "notTold",
+
+    /**
+     * HoldStopped tells that the agent does not run.
+     */
+    HoldStopped = "stopped",
+
+    /**
+     * HoldTurnEnded tells that the agent rests without having finished the stage.
+     */
+    HoldTurnEnded = "turnEnded",
+
+    /**
+     * HoldInterrupted tells that Overdrive closed while the checks ran.
+     */
+    HoldInterrupted = "interrupted",
+};
+
+/**
  * Improvement is the answer of the agent.
  */
 export interface Improvement {

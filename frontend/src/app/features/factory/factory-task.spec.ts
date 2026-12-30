@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { TaskStatus, type Task } from '@backend/domain';
-import { Owner, type Placement, type Workflow } from '@backend/features/workflows';
+import {
+  HoldReason,
+  Owner,
+  type Hold,
+  type Placement,
+  type Workflow,
+} from '@backend/features/workflows';
 import { factoryTask } from './factory-task';
 import { workflowFrom, WORKFLOW_TEMPLATES } from './workflow-templates';
 
@@ -54,6 +60,37 @@ describe('factoryTask', () => {
     });
     const working = factoryTask(task(TaskStatus.TaskStatusRunning), [simple], placed({}));
     expect(working).toMatchObject({ needsUser: false, look: { label: 'Working', working: true } });
+  });
+
+  it('calls the user for a stalled task, not for one that goes on by itself', () => {
+    const held = (reason: HoldReason, status?: TaskStatus, fields: Partial<Placement> = {}) =>
+      factoryTask(
+        task(status),
+        [simple],
+        placed({ stageId: 'build', ...fields }),
+        '',
+        false,
+        false,
+        { taskId: 'task', reason, detail: '', since: '' } satisfies Hold,
+      );
+    expect(held(HoldReason.HoldTurnEnded)).toMatchObject({
+      needsUser: true,
+      look: { label: 'Stalled' },
+      hold: { reason: HoldReason.HoldTurnEnded },
+    });
+    expect(held(HoldReason.HoldStopped, TaskStatus.TaskStatusFailed)?.look.label).toBe('Stalled');
+    expect(held(HoldReason.HoldPaused)).toMatchObject({
+      needsUser: false,
+      look: { label: 'Paused until usage drops' },
+    });
+    expect(held(HoldReason.HoldStopped, TaskStatus.TaskStatusRunning)).toMatchObject({
+      needsUser: false,
+      look: { label: 'Working' },
+      hold: undefined,
+    });
+    expect(held(HoldReason.HoldStopped, undefined, { stageId: 'review' })?.look.label).toBe(
+      'Your turn',
+    );
   });
 
   it('tells that the checks run once the agent rests', () => {

@@ -2488,6 +2488,18 @@ export const FRENCH: Record<string, string> = {
   'Files changed during the checks': 'Fichiers modifiés pendant les vérifications',
   'Not checked': 'Non vérifié',
   'Checks cancelled': 'Vérifications annulées',
+  Stalled: 'Bloquée',
+  'Paused until usage drops': 'En pause jusqu’à la baisse de l’usage',
+  'Automatic work is paused for now: the task goes on by itself once usage drops, if its agent still runs':
+    'Le travail automatique est en pause : la tâche reprend d’elle-même quand l’usage baisse, si son agent tourne encore',
+  'Its agent did not get the instruction of this stage':
+    'Son agent n’a pas reçu l’instruction de cette étape',
+  'Its agent stopped before finishing this stage':
+    'Son agent s’est arrêté avant de finir cette étape',
+  'Its agent ended its turn without finishing this stage: it may wait for your answer':
+    'Son agent a fini son tour sans finir cette étape : il attend peut-être votre réponse',
+  'Overdrive closed while the checks of the project ran':
+    'Overdrive s’est fermé pendant les vérifications du projet',
   'Checks interrupted': 'Vérifications interrompues',
   'The stages of the factory that ask for checks run this command in the worktree before a task moves on. Agents cannot change it':
     'Les étapes de la factory qui demandent des vérifications lancent cette commande dans le worktree avant qu’une tâche avance. Les agents ne peuvent pas la modifier',

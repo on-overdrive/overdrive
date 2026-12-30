@@ -51,6 +51,7 @@ const (
 	EventUsageAlert                = "usage:alert"
 	EventWorkflowTaskMoved         = "workflows:task-moved"
 	EventWorkflowChecksChanged     = "workflows:checks-changed"
+	EventWorkflowHoldChanged       = "workflows:hold-changed"
 	EventBudgetReached             = "usage:budget-reached"
 )
 

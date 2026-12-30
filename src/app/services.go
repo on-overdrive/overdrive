@@ -539,6 +539,7 @@ func (featureServices *services) start(ctx context.Context) error {
 	go schedules.Watch(ctx, featureServices.Schedules)
 	go babysitter.Run(ctx, featureServices.Babysitter)
 	go featureServices.teams.Run(ctx)
+	go workflows.WatchHolds(ctx, featureServices.Workflows)
 	go automerge.Run(ctx, featureServices.Automerge)
 	go stayawake.Watch(ctx, featureServices.StayAwake)
 	go usage.WatchTokenHistory(ctx, featureServices.usageTracker)

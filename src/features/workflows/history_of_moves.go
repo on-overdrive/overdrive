@@ -124,6 +124,7 @@ func (service *Service) moveTo(current place, target Stage, added step) (place, 
 		move.Stopped, arrived.stopped = true, true
 		arrived.owner, placement.Owner = OwnerHuman, OwnerHuman
 	}
+	service.touch(current.taskID)
 	return arrived, service.repository.placeWith(placement, move)
 }
 

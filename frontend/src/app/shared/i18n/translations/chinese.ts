@@ -2276,6 +2276,15 @@ export const CHINESE: Record<string, string> = {
   'Files changed during the checks': '检查期间文件有改动',
   'Not checked': '未检查',
   'Checks cancelled': '检查已取消',
+  Stalled: '已停滞',
+  'Paused until usage drops': '已暂停，等待用量下降',
+  'Automatic work is paused for now: the task goes on by itself once usage drops, if its agent still runs':
+    '自动工作暂时暂停：用量下降后，如果代理仍在运行，任务会自行继续',
+  'Its agent did not get the instruction of this stage': '其代理没有收到此阶段的指令',
+  'Its agent stopped before finishing this stage': '其代理在完成此阶段之前停止了',
+  'Its agent ended its turn without finishing this stage: it may wait for your answer':
+    '其代理结束了本轮但未完成此阶段：它可能在等待你的回答',
+  'Overdrive closed while the checks of the project ran': 'Overdrive 在项目检查运行期间关闭了',
   'Checks interrupted': '检查已中断',
   'The stages of the factory that ask for checks run this command in the worktree before a task moves on. Agents cannot change it':
     '工厂中要求检查的阶段会在任务前进之前于工作树中运行此命令。代理无法更改它',

@@ -2,12 +2,14 @@ package workflows
 
 import (
 	"context"
+	"fmt"
 	"log/slog"
 	"maps"
 	"slices"
 	"time"
 
 	"github.com/overdrive-app/overdrive/src/domain"
+	"github.com/overdrive-app/overdrive/src/shared/database"
 )
 
 // closingLimit is how long the application waits, when it closes, for the
@@ -45,7 +47,7 @@ func UseChecks(service *Service, checks Checks) error {
 	service.moving.Lock()
 	defer service.moving.Unlock()
 	service.checks = checks
-	return service.repository.interruptChecks()
+	return service.repository.interruptChecks(service.now())
 }
 
 // StopChecks stops the checks that run when the application closes, and waits
@@ -319,7 +321,14 @@ func (repository *Repository) setChecks(recorded int64, result CheckResult) erro
 	return err
 }
 
-func (repository *Repository) interruptChecks() error {
-	_, err := repository.database.Exec(`UPDATE workflow_moves SET checks = ? WHERE checks = ?`, string(CheckInterrupted), string(CheckRunning))
+func (repository *Repository) interruptChecks(at time.Time) error {
+	_, err := repository.database.Exec(`INSERT OR REPLACE INTO workflow_holds (`+holdColumns+`)
+		SELECT moves.task_id, moves.workflow_id, moves.from_stage_id, ?, '', '', ? FROM workflow_moves AS moves
+		JOIN tasks ON tasks.id = moves.task_id JOIN workflows ON workflows.id = moves.workflow_id
+		WHERE moves.checks = ?`, string(HoldInterrupted), database.FormatTime(at), string(CheckRunning))
+	if err != nil {
+		return fmt.Errorf("recording the interrupted checks: %w", err)
+	}
+	_, err = repository.database.Exec(`UPDATE workflow_moves SET checks = ? WHERE checks = ?`, string(CheckInterrupted), string(CheckRunning))
 	return err
 }

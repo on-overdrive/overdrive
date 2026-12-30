@@ -12,12 +12,15 @@ type Agents interface {
 	// TellAutomatically is Tell for a message nobody sends by hand, held back
 	// while the user pauses automatic work.
 	TellAutomatically(instruction Instruction) error
+	// Rest tells how that agent rests, and whether it does: not while it works,
+	// asks something, is being prepared, or leads others at work.
+	Rest(taskID string) (Rest, bool)
 	// Choice is how the first agent of a task runs.
 	Choice(taskID string) (AgentChoice, error)
 	// Busy reports whether that agent is in a turn, or asks the user something.
 	Busy(taskID string) bool
 	// MayWorkAlone returns why the agent cannot be given work nobody sends by
-	// hand: the user stopped it, or pauses automatic work.
+	// hand: the user stopped it, or pauses automatic work, a PausedError.
 	MayWorkAlone(taskID string) error
 	// Session is the last conversation of that agent; empty without one that
 	// can be resumed.

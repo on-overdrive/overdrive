@@ -56,7 +56,13 @@ type handOver struct {
 // ObserveAgentStatus hands a task over to the agent of its stage, once the
 // previous one ends its turn.
 func ObserveAgentStatus(service *Service, change domain.AgentStatusChangedEvent) {
-	if change.TerminalID != domain.AgentTerminalID(change.TaskID) || service.agents.Busy(change.TaskID) {
+	if change.TerminalID != domain.AgentTerminalID(change.TaskID) {
+		return
+	}
+	if service.agents.Busy(change.TaskID) {
+		if err := service.release(change.TaskID); err != nil {
+			slog.Error("releasing a task whose agent works", "task", change.TaskID, "error", err)
+		}
 		return
 	}
 	next, found := service.takeWaiting(change.TaskID)
@@ -65,6 +71,7 @@ func ObserveAgentStatus(service *Service, change domain.AgentStatusChangedEvent)
 	}
 	if err := service.handOver(next); err != nil {
 		slog.Warn("handing a task over to the agent of its stage", "task", change.TaskID, "error", err)
+		service.holdBack(next, err)
 		service.announce(next.arrived, err.Error())
 	}
 }
@@ -80,6 +87,7 @@ func (service *Service) deliver(next handOver) error {
 	if !changes && !next.restarts && !service.waitsToRestart(arrived) {
 		// A task that came back before its agent changed keeps it.
 		service.takeWaiting(arrived.taskID)
+		service.touch(arrived.taskID)
 		if automatic {
 			return service.agents.TellAutomatically(instruction)
 		}
@@ -91,7 +99,9 @@ func (service *Service) deliver(next handOver) error {
 		}
 	}
 	// Waiting first, then looking: a turn that ends meanwhile is not missed.
-	service.wait(next)
+	if err := service.wait(next); err != nil {
+		return err
+	}
 	if service.agents.Busy(arrived.taskID) {
 		return nil
 	}
@@ -122,6 +132,7 @@ func (service *Service) handOver(next handOver) error {
 		return err
 	}
 	wanted := next.arrived.agentOver(agent)
+	service.touch(taskID)
 	if err := service.agents.Switch(next.instruction, wanted); err != nil {
 		return err
 	}
@@ -161,19 +172,22 @@ func (service *Service) agentOf(taskID string) (taskAgent, error) {
 }
 
 // wait keeps an instruction for the end of the turn, with those already
-// waiting for the same stage.
-func (service *Service) wait(next handOver) {
+// waiting for the same stage. The database holds it, so it outlives Overdrive.
+func (service *Service) wait(next handOver) error {
 	service.waitingMutex.Lock()
 	defer service.waitingMutex.Unlock()
-	taskID := next.arrived.taskID
-	if earlier, found := service.waiting[taskID]; found && earlier.arrived.stage.ID == next.arrived.stage.ID {
+	earlier, found, err := service.waitingFor(next.arrived.taskID)
+	if err != nil {
+		return err
+	}
+	if found && earlier.arrived.stage.ID == next.arrived.stage.ID {
 		next.instruction.Message = earlier.instruction.Message + "\n\n" + next.instruction.Message
 		next.instruction.StartFresh = next.instruction.StartFresh || earlier.instruction.StartFresh
 		next.instruction.SessionID = cmp.Or(next.instruction.SessionID, earlier.instruction.SessionID)
 		next.automatic = next.automatic && earlier.automatic
 		next.restarts = next.restarts || earlier.restarts
 	}
-	service.waiting[taskID] = next
+	return service.repository.saveHold(holdOf(next, HoldHandOver, service.now()))
 }
 
 // waitsToRestart reports whether the agent of a stage waits to work there in
@@ -181,14 +195,43 @@ func (service *Service) wait(next handOver) {
 func (service *Service) waitsToRestart(arrived place) bool {
 	service.waitingMutex.Lock()
 	defer service.waitingMutex.Unlock()
-	next, found := service.waiting[arrived.taskID]
+	next, found, err := service.waitingFor(arrived.taskID)
+	if err != nil {
+		slog.Error("reading the instruction of a stage", "task", arrived.taskID, "error", err)
+	}
 	return found && next.restarts && next.arrived.isAt(arrived)
 }
 
 func (service *Service) takeWaiting(taskID string) (handOver, bool) {
 	service.waitingMutex.Lock()
 	defer service.waitingMutex.Unlock()
-	next, found := service.waiting[taskID]
-	delete(service.waiting, taskID)
+	next, found, err := service.waitingFor(taskID)
+	if err == nil {
+		var removed bool
+		removed, err = service.repository.removeHandOver(taskID)
+		found = found && removed
+	}
+	if err != nil {
+		slog.Error("taking the instruction of a stage", "task", taskID, "error", err)
+		return handOver{}, false
+	}
 	return next, found
+}
+
+// waitingFor returns the instruction that waits for the end of a turn, where
+// its stage is still in the workflow.
+func (service *Service) waitingFor(taskID string) (handOver, bool, error) {
+	held, found, err := service.repository.hold(taskID)
+	if err != nil || !found || held.reason != HoldHandOver || held.owed == nil {
+		return handOver{}, false, err
+	}
+	workflow, err := service.repository.Find(held.workflowID)
+	if err != nil {
+		return handOver{}, false, err
+	}
+	stage, exists := workflow.stage(held.stageID)
+	if !exists {
+		return handOver{}, false, nil
+	}
+	return held.owed.handOver(place{taskID: taskID, workflow: workflow, stage: stage, owner: held.owed.Owner}), true, nil
 }

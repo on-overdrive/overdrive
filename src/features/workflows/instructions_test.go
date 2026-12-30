@@ -11,6 +11,12 @@ type toldAgents struct {
 	switched []AgentChoice
 	busy     bool
 	paused   error
+	// stopped tells that the agent does not run, and refused why it cannot be
+	// told anything.
+	stopped bool
+	refused error
+	// rest is how it rests, while it is not busy.
+	rest Rest
 	// conversations counts those started, the first one before any test.
 	conversations int
 	// session is the current one, when it is not the last started.
@@ -49,14 +55,26 @@ func (agents *toldAgents) Switch(instruction Instruction, choice AgentChoice) er
 	return agents.Tell(instruction)
 }
 
-func (agents *toldAgents) Runs(string) (bool, error) { return len(agents.told) > 0, nil }
+func (agents *toldAgents) Runs(string) (bool, error) { return !agents.stopped, nil }
+
+func (agents *toldAgents) Rest(string) (Rest, bool) {
+	rest := agents.rest
+	rest.Runs = !agents.stopped
+	return rest, !agents.busy
+}
 
 func (agents *toldAgents) Tell(instruction Instruction) error {
+	if agents.refused != nil {
+		return agents.refused
+	}
 	agents.told = append(agents.told, instruction)
 	return nil
 }
 
 func (agents *toldAgents) TellAutomatically(instruction Instruction) error {
+	if agents.paused != nil {
+		return agents.paused
+	}
 	return agents.Tell(instruction)
 }
 

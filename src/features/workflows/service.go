@@ -20,9 +20,13 @@ type Service struct {
 	now        func() time.Time
 	// moving orders the moves, each of which reads where the task is first.
 	moving sync.Mutex
-	// waiting holds the instructions given once the agent of the task changes.
+	// waitingMutex orders the changes of the instructions that wait for the
+	// agent of a task to change, and guards touched.
 	waitingMutex sync.Mutex
-	waiting      map[string]handOver
+	// touched tells when each task last moved or its agent was last told
+	// something, and startedAt when the service started.
+	touched   map[string]time.Time
+	startedAt time.Time
 	// checks is nil until UseChecks; checking holds those that run, by task.
 	checks   Checks
 	checking map[string]runningChecks
@@ -35,7 +39,7 @@ type Service struct {
 func NewService(repository *Repository, agents Agents, settings Settings, publisher eventbus.Publisher) *Service {
 	return &Service{
 		repository: repository, agents: agents, settings: settings, publisher: publisher, now: time.Now,
-		waiting: map[string]handOver{}, checking: map[string]runningChecks{},
+		touched: map[string]time.Time{}, startedAt: time.Now(), checking: map[string]runningChecks{},
 		lastRuns: map[string]chan struct{}{},
 	}
 }
@@ -116,5 +120,6 @@ func (service *Service) Place(placement Placement) error {
 		}
 	}
 	service.dropChecks(placement.TaskID)
+	service.touch(placement.TaskID)
 	return service.repository.placeWith(placement, move)
 }

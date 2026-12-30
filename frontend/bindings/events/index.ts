@@ -234,6 +234,11 @@ export const UsageChanged = "usage:changed";
 export const WorkflowsChecksChanged = "workflows:checks-changed";
 
 /**
+ * Name of the custom event "workflows:hold-changed".
+ */
+export const WorkflowsHoldChanged = "workflows:hold-changed";
+
+/**
  * Name of the custom event "workflows:task-moved".
  */
 export const WorkflowsTaskMoved = "workflows:task-moved";

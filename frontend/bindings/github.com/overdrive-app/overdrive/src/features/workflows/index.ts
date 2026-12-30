@@ -13,6 +13,7 @@ export {
 export {
     CheckResult,
     Entry,
+    HoldReason,
     InputSource,
     Mover,
     Owner
@@ -22,6 +23,7 @@ export type {
     AgentChoice,
     BlueprintRepository,
     Exchange,
+    Hold,
     Improvement,
     ImprovementRequest,
     Input,
