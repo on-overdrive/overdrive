@@ -73,7 +73,11 @@
       </div>
     }
     @case ('code') {
-      <app-chat-code-block [text]="block.text" [language]="block.language" />
+      @if (block.language === diagramLanguage && !block.unfinished) {
+        <app-chat-diagram [source]="block.text" />
+      } @else {
+        <app-chat-code-block [text]="block.text" [language]="block.language" />
+      }
     }
     @case ('quote') {
       <blockquote>
