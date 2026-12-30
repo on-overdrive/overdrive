@@ -142,6 +142,7 @@ func TestABlueprintWithGuardsIsRefusedByOlderVersions(t *testing.T) {
 		"nothing":        {func(*Stage) {}, `"overdriveWorkflow": 1`},
 		"checks":         {func(stage *Stage) { stage.Checks = true }, `"overdriveWorkflow": 2`},
 		"a conversation": {func(stage *Stage) { stage.FreshSession = true }, `"overdriveWorkflow": 2`},
+		"a base":         {func(stage *Stage) { stage.LatestBase = true }, `"overdriveWorkflow": 3`},
 		"a limit":        {func(stage *Stage) { stage.MaximumRounds = 3 }, `"overdriveWorkflow": 2`},
 	} {
 		workflow := sample()

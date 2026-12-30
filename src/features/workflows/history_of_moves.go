@@ -2,6 +2,7 @@ package workflows
 
 import (
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -54,6 +55,8 @@ type TaskMove struct {
 	// Report is what the agent said of its work.
 	Report string      `json:"report"`
 	Checks CheckResult `json:"checks"`
+	// Base is what bringing in the latest base gave; nil when nobody asked.
+	Base *BaseStep `json:"base"`
 	// Output is the end of what failing checks printed.
 	Output string `json:"output"`
 	// Stopped tells that the task went to the user, having come back too often.
@@ -72,6 +75,7 @@ type step struct {
 	by      Mover
 	report  string
 	checks  CheckResult
+	base    *BaseStep
 	output  string
 	session Session
 	// recorded is the line of the checks that ran for this move; zero without.
@@ -105,7 +109,7 @@ func (service *Service) moveTo(current place, target Stage, added step) (place, 
 	move := TaskMove{
 		ID: added.recorded, WorkflowID: current.workflow.ID,
 		FromStageID: current.stage.ID, FromStage: current.stage.Name, ToStageID: target.ID, ToStage: target.Name,
-		MovedAt: service.now(), MovedBy: added.by, Report: added.report, Checks: added.checks, Output: added.output,
+		MovedAt: service.now(), MovedBy: added.by, Report: added.report, Checks: added.checks, Output: added.output, Base: added.base,
 		session: added.session,
 	}
 	placement := Placement{TaskID: current.taskID, WorkflowID: current.workflow.ID, StageID: target.ID}
@@ -150,7 +154,7 @@ func (stage Stage) rounds(history []TaskMove) int {
 			if here {
 				rounds = 1
 			}
-		case here && (move.arrives() || move.Checks == CheckFailed || move.Checks == CheckChanged):
+		case here && (move.arrives() || move.Checks == CheckFailed || move.Checks == CheckChanged || move.Base.stops()):
 			rounds++
 		}
 	}
@@ -158,7 +162,7 @@ func (stage Stage) rounds(history []TaskMove) int {
 }
 
 const moveColumns = `id, workflow_id, from_stage_id, from_stage, to_stage_id, to_stage, moved_at, moved_by, report,
-	session_id, provider_identifier, checks, output, stopped`
+	session_id, provider_identifier, checks, output, stopped, base`
 
 func (repository *Repository) moves(taskID string) ([]TaskMove, error) {
 	rows, err := repository.database.Query(`SELECT `+moveColumns+` FROM workflow_moves WHERE task_id = ? ORDER BY id`, taskID)
@@ -180,10 +184,14 @@ func (repository *Repository) moves(taskID string) ([]TaskMove, error) {
 
 func scanMove(source row) (TaskMove, error) {
 	var move TaskMove
-	var movedAt string
+	var movedAt, base string
 	err := source.Scan(&move.ID, &move.WorkflowID, &move.FromStageID, &move.FromStage, &move.ToStageID, &move.ToStage,
-		&movedAt, &move.MovedBy, &move.Report, &move.session.ID, &move.session.ProviderIdentifier, &move.Checks, &move.Output, &move.Stopped)
+		&movedAt, &move.MovedBy, &move.Report, &move.session.ID, &move.session.ProviderIdentifier, &move.Checks, &move.Output, &move.Stopped, &base)
 	move.MovedAt = database.ParseTime(movedAt)
+	if err == nil && base != "" {
+		move.Base = &BaseStep{}
+		err = json.Unmarshal([]byte(base), move.Base)
+	}
 	return move, err
 }
 
@@ -231,11 +239,19 @@ func recordMove(connection executor, taskID string, move TaskMove) (int64, error
 	if move.ID != 0 {
 		identifier = move.ID
 	}
+	base := ""
+	if move.Base != nil {
+		encoded, err := json.Marshal(move.Base)
+		if err != nil {
+			return 0, fmt.Errorf("writing the base of the move: %w", err)
+		}
+		base = string(encoded)
+	}
 	result, err := connection.Exec(`INSERT OR REPLACE INTO workflow_moves (`+moveColumns+`, task_id)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		identifier, move.WorkflowID, move.FromStageID, move.FromStage, move.ToStageID, move.ToStage,
 		database.FormatTime(move.MovedAt), string(move.MovedBy), move.Report, move.session.ID, move.session.ProviderIdentifier,
-		string(move.Checks), move.Output, move.Stopped, taskID)
+		string(move.Checks), move.Output, move.Stopped, base, taskID)
 	if err != nil {
 		return 0, fmt.Errorf("recording the move of the task: %w", err)
 	}

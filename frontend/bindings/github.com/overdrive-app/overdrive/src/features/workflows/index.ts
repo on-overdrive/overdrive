@@ -11,6 +11,7 @@ export {
 };
 
 export {
+    BaseResult,
     CheckResult,
     Entry,
     HoldReason,
@@ -21,6 +22,7 @@ export {
 
 export type {
     AgentChoice,
+    BaseStep,
     BlueprintRepository,
     Exchange,
     Hold,

@@ -18,6 +18,8 @@ const (
 	// checks, a conversation of their own or a limit: an older version refuses
 	// it, where it would drop them silently.
 	guardedBlueprintFormat = 2
+	// basedBlueprintFormat is the one of those that bring in the latest base.
+	basedBlueprintFormat = 3
 	// maximumBlueprintSize is far above what a workflow takes.
 	maximumBlueprintSize     = 1024 * 1024
 	blueprintFilePermissions = 0o644
@@ -51,12 +53,16 @@ func encodeBlueprint(workflow Workflow) ([]byte, error) {
 }
 
 func (workflow Workflow) blueprintFormat() int {
+	format := blueprintFormat
 	for _, stage := range workflow.Stages {
+		if stage.LatestBase {
+			return basedBlueprintFormat
+		}
 		if stage.Checks || stage.FreshSession || stage.MaximumRounds > 0 {
-			return guardedBlueprintFormat
+			format = guardedBlueprintFormat
 		}
 	}
-	return blueprintFormat
+	return format
 }
 
 // isBlueprint reports whether a JSON file says it is a blueprint, valid or not.
@@ -76,7 +82,7 @@ func decodeBlueprint(content []byte) (Workflow, error) {
 	if err := json.Unmarshal(content, &read); err != nil {
 		return Workflow{}, failures.Wrap(failures.KindInvalidInput, "this workflow cannot be read: "+err.Error(), err)
 	}
-	if read.Format > guardedBlueprintFormat {
+	if read.Format > basedBlueprintFormat {
 		return Workflow{}, invalid("this workflow comes from a newer version of Overdrive: update to import it")
 	}
 	workflow := Workflow{Name: strings.TrimSpace(read.Name), Icon: read.Icon, Stages: read.Stages, Links: read.Links, Input: read.Input}

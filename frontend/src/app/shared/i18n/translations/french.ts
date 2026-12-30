@@ -2488,6 +2488,13 @@ export const FRENCH: Record<string, string> = {
   'Files changed during the checks': 'Fichiers modifiés pendant les vérifications',
   'Not checked': 'Non vérifié',
   'Checks cancelled': 'Vérifications annulées',
+  'Bring in the latest base first': 'Intégrer d’abord la dernière base',
+  'Before the checks, Overdrive merges the base of the branch into it, so that they judge the work as it will be merged. It pushes that merge if the branch was pushed, never by force; conflicts go back to the agent':
+    'Avant les vérifications, Overdrive fusionne la base dans la branche, pour qu’elles jugent le travail tel qu’il sera fusionné. Il pousse cette fusion si la branche était poussée, jamais de force ; les conflits reviennent à l’agent',
+  'Merged the latest {branch}': 'Dernier {branch} fusionné',
+  'Conflicts with {branch}': 'Conflits avec {branch}',
+  'Uncommitted work kept {branch} out': 'Du travail non commité a empêché d’intégrer {branch}',
+  'Its remote could not be reached': 'Son dépôt distant est injoignable',
   Stalled: 'Bloquée',
   'Paused until usage drops': 'En pause jusqu’à la baisse de l’usage',
   'Automatic work is paused for now: the task goes on by itself once usage drops, if its agent still runs':

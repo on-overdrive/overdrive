@@ -2317,6 +2317,13 @@ export const ARABIC: Record<string, string> = {
   'Files changed during the checks': 'تغيّرت ملفات أثناء الفحوصات',
   'Not checked': 'لم يُفحص',
   'Checks cancelled': 'أُلغيت الفحوصات',
+  'Bring in the latest base first': 'أدخِل أحدث فرع أساس أولًا',
+  'Before the checks, Overdrive merges the base of the branch into it, so that they judge the work as it will be merged. It pushes that merge if the branch was pushed, never by force; conflicts go back to the agent':
+    'قبل الفحوصات، يدمج Overdrive فرع الأساس في الفرع كي تحكم على العمل كما سيُدمج. ويدفع هذا الدمج إن كان الفرع مدفوعًا، دون إجبار أبدًا؛ وتعود التعارضات إلى الوكيل',
+  'Merged the latest {branch}': 'دُمج أحدث {branch}',
+  'Conflicts with {branch}': 'تعارضات مع {branch}',
+  'Uncommitted work kept {branch} out': 'منع عمل غير مودع دمج {branch}',
+  'Its remote could not be reached': 'تعذر الوصول إلى المستودع البعيد',
   Stalled: 'متوقفة',
   'Paused until usage drops': 'متوقفة مؤقتًا حتى ينخفض الاستهلاك',
   'Automatic work is paused for now: the task goes on by itself once usage drops, if its agent still runs':

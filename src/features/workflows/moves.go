@@ -55,7 +55,7 @@ func (service *Service) checkFirst(current place, leaving *departure) (domain.Wo
 		return domain.WorkflowStanding{}, false, err
 	}
 	standing := current.standing()
-	standing.Advice = checkingAdvice(leaving.target)
+	standing.Advice = checkingAdvice(current.stage, leaving.target)
 	return standing, true, nil
 }
 

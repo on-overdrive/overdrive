@@ -10,6 +10,8 @@ import (
 	"github.com/overdrive-app/overdrive/src/features/checks"
 	"github.com/overdrive-app/overdrive/src/features/cli"
 	"github.com/overdrive-app/overdrive/src/features/conversations"
+	"github.com/overdrive-app/overdrive/src/features/projects"
+	"github.com/overdrive-app/overdrive/src/features/reviews"
 	"github.com/overdrive-app/overdrive/src/features/tasks"
 	"github.com/overdrive-app/overdrive/src/features/teams"
 	"github.com/overdrive-app/overdrive/src/features/workflows"
@@ -197,6 +199,9 @@ func (adapter workflowEntrances) Enter(taskID string, stage tasks.FactoryStage, 
 type workflowChecks struct {
 	service *checks.Service
 	tasks   *tasks.Repository
+	// projects and reviews tell the base of a task.
+	projects *projects.Repository
+	reviews  *reviews.Service
 }
 
 func (adapter workflowChecks) Configured(taskID string) (bool, error) {
@@ -208,13 +213,48 @@ func (adapter workflowChecks) Configured(taskID string) (bool, error) {
 	return command != "", err
 }
 
-func (adapter workflowChecks) Run(ctx context.Context, taskID string) (workflows.CheckOutcome, error) {
+func (adapter workflowChecks) Run(ctx context.Context, taskID string, wanted workflows.WantedChecks) (workflows.CheckOutcome, error) {
 	task, err := adapter.tasks.Find(taskID)
 	if err != nil {
 		return workflows.CheckOutcome{}, err
 	}
-	outcome, err := checks.Run(ctx, adapter.service, checks.Request{ProjectID: task.ProjectID, Directory: task.WorktreePath})
-	return workflows.CheckOutcome(outcome), err
+	outcome, err := checks.Run(ctx, adapter.service, checks.Request{
+		ProjectID: task.ProjectID, Directory: task.WorktreePath, Command: wanted.Command,
+		LatestBase: wanted.LatestBase, Bases: func() []string { return adapter.basesOf(task) },
+	})
+	return workflows.CheckOutcome{
+		Passed: outcome.Passed, Changed: outcome.Changed, Output: outcome.Output, Base: baseStepOf(outcome.Base),
+	}, err
+}
+
+func baseStepOf(base checks.Base) *workflows.BaseStep {
+	if base.Result == "" {
+		return nil
+	}
+	return &workflows.BaseStep{
+		Result: workflows.BaseResult(base.Result), Branch: base.Branch, Stale: base.Stale, Files: base.Files, Unpushed: base.Unpushed,
+	}
+}
+
+// basesOf returns what the branch of a task may be based on, the surest first:
+// where its pull request goes, the branch the user compares it with, where it
+// started and the base of its project.
+func (adapter workflowChecks) basesOf(task domain.Task) []string {
+	bases := []string{}
+	if activity, err := reviews.ReadActivity(adapter.reviews, task.WorktreePath, task.Branch); err != nil {
+		slog.Info("reading the base of a pull request", "task", task.ID, "error", err)
+	} else if activity.PullRequest != nil && activity.PullRequest.State != reviews.PullRequestMerged && activity.PullRequest.State != reviews.PullRequestClosed {
+		bases = append(bases, activity.PullRequest.BaseBranch)
+	}
+	compared, err := adapter.tasks.ComparisonBases()
+	if err != nil {
+		slog.Warn("reading the branch a task compares with", "task", task.ID, "error", err)
+	}
+	bases = append(bases, compared[task.ID], task.StartPoint)
+	if project, err := adapter.projects.Find(task.ProjectID); err == nil {
+		bases = append(bases, project.BaseBranch)
+	}
+	return bases
 }
 
 // worktreeChecks stops the checks of the tasks being deleted.

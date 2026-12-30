@@ -2,7 +2,6 @@ package babysitter
 
 import (
 	"context"
-	"os"
 	"strings"
 	"time"
 
@@ -66,7 +65,7 @@ func rebaseOntoBase(worktreePath string, branch string, base string) (rebaseResu
 	if current, _ := run("rev-parse", "--abbrev-ref", "HEAD"); current != branch {
 		return skip("the worktree is not on " + branch)
 	}
-	if operationUnderWay(run) {
+	if gitcommand.OperationUnderWay(ctx, git) {
 		return skip("a rebase, merge or cherry-pick is under way in the worktree")
 	}
 	if changes, err := run("status", "--porcelain", "--untracked-files=no"); err != nil || changes != "" {
@@ -83,9 +82,9 @@ func rebaseOntoBase(worktreePath string, branch string, base string) (rebaseResu
 	}
 
 	if _, err := run("-c", "core.editor=true", "rebase", baseSHA); err != nil {
-		conflicted, _ := run("diff", "--name-only", "--diff-filter=U")
+		conflicted := gitcommand.ConflictingFiles(ctx, git)
 		_, _ = run("rebase", "--abort")
-		return rebaseResult{outcome: rebaseConflicts, files: lines(conflicted), baseSHA: baseSHA}, nil
+		return rebaseResult{outcome: rebaseConflicts, files: conflicted, baseSHA: baseSHA}, nil
 	}
 	lease := "--force-with-lease=refs/heads/" + branch + ":" + remoteSHA
 	if _, err := run("push", "--quiet", lease, originRemote, "HEAD:refs/heads/"+branch); err != nil {
@@ -110,29 +109,4 @@ func commitTime(worktreePath string, sha string) (time.Time, error) {
 		return time.Time{}, err
 	}
 	return time.Parse(time.RFC3339, strings.TrimSpace(output))
-}
-
-// operationUnderWay tells that git stopped in the middle of a rebase, a
-// merge or a cherry-pick, which the agent may be resolving.
-func operationUnderWay(run func(arguments ...string) (string, error)) bool {
-	for _, marker := range []string{"rebase-merge", "rebase-apply", "MERGE_HEAD", "CHERRY_PICK_HEAD"} {
-		path, err := run("rev-parse", "--path-format=absolute", "--git-path", marker)
-		if err != nil {
-			continue
-		}
-		if _, err := os.Stat(path); err == nil {
-			return true
-		}
-	}
-	return false
-}
-
-func lines(output string) []string {
-	result := []string{}
-	for line := range strings.SplitSeq(output, "\n") {
-		if line = strings.TrimSpace(line); line != "" {
-			result = append(result, line)
-		}
-	}
-	return result
 }

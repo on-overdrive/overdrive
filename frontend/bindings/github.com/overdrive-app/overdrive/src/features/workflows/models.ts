@@ -17,6 +17,61 @@ export interface AgentChoice {
 }
 
 /**
+ * BaseResult tells what bringing the latest base into the branch of a task
+ * gave.
+ */
+export enum BaseResult {
+    /**
+     * The Go zero value for the underlying type of the enum.
+     */
+    $zero = "",
+
+    /**
+     * Base results.
+     */
+    BaseUpToDate = "upToDate",
+    BaseMerged = "merged",
+
+    /**
+     * BaseConflicts tells that the merge met conflicts and was undone.
+     */
+    BaseConflicts = "conflicts",
+
+    /**
+     * BaseBlocked tells that uncommitted changes, or a merge or a rebase under
+     * way, kept it out.
+     */
+    BaseBlocked = "blocked",
+};
+
+/**
+ * BaseStep is what bringing in the latest base gave.
+ */
+export interface BaseStep {
+    "result": BaseResult;
+
+    /**
+     * Branch is the base, such as origin/main.
+     */
+    "branch": string;
+
+    /**
+     * Stale tells that its remote could not be reached: it may be older.
+     */
+    "stale": boolean;
+
+    /**
+     * Files are those in conflict.
+     */
+    "files": string[] | null;
+
+    /**
+     * Unpushed tells that the merge is not on the remote of the branch.
+     */
+    "unpushed": boolean;
+}
+
+/**
  * BlueprintRepository is a git repository whose workflows a team shares.
  */
 export interface BlueprintRepository {
@@ -372,6 +427,12 @@ export interface Stage {
     "checks"?: boolean;
 
     /**
+     * LatestBase merges the latest state of the base into the branch of a task
+     * before it leaves, and before the checks.
+     */
+    "latestBase"?: boolean;
+
+    /**
      * FreshSession starts a new conversation each time a task arrives.
      */
     "freshSession"?: boolean;
@@ -404,6 +465,11 @@ export interface TaskMove {
      */
     "report": string;
     "checks": CheckResult;
+
+    /**
+     * Base is what bringing in the latest base gave; nil when nobody asked.
+     */
+    "base": BaseStep | null;
 
     /**
      * Output is the end of what failing checks printed.

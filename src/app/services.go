@@ -445,7 +445,9 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		agents: teamAgents{tasks: taskRepository, agents: taskAgentsOf(featureServices), gate: workGate},
 		tasks:  featureServices.Tasks,
 	}, settingsRepository, bus)
-	if err := workflows.UseChecks(featureServices.Workflows, workflowChecks{service: featureServices.Checks, tasks: taskRepository}); err != nil {
+	if err := workflows.UseChecks(featureServices.Workflows, workflowChecks{
+		service: featureServices.Checks, tasks: taskRepository, projects: projectRepository, reviews: featureServices.Reviews,
+	}); err != nil {
 		slog.Error("reading the checks of the tasks", "error", err)
 	}
 	tasks.UseWorktreeChecks(featureServices.Tasks, worktreeChecks{service: featureServices.Workflows})

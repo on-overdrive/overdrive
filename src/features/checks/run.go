@@ -31,6 +31,13 @@ const (
 type Request struct {
 	ProjectID string
 	Directory string
+	// Command runs the command of the project.
+	Command bool
+	// LatestBase first merges the latest state of the first of the bases there
+	// is into the branch. They are asked for only then: finding them may take
+	// a call to the forge.
+	LatestBase bool
+	Bases      func() []string
 }
 
 // Outcome is what the checks gave.
@@ -40,12 +47,39 @@ type Outcome struct {
 	Changed bool
 	// Output is the end of what they printed, as plain text.
 	Output string
+	Base   Base
 }
 
 // Run runs the checks of a project in a worktree, until they end or the
-// context is cancelled. It is a package function, so the interface cannot run
+// context is cancelled, on the branch or on its merge with its base. It is a package function, so the interface cannot run
 // a command through it.
 func Run(ctx context.Context, service *Service, request Request) (Outcome, error) {
+	outcome := Outcome{Passed: true}
+	if request.LatestBase {
+		var err error
+		if outcome.Base, err = bringBase(ctx, request.Directory, request.Bases()); err != nil {
+			return Outcome{}, fmt.Errorf("bringing in the latest base: %w", err)
+		}
+		if outcome.Base.stops() {
+			outcome.Passed = false
+			return outcome, nil
+		}
+	}
+	if request.Command {
+		base := outcome.Base
+		var err error
+		if outcome, err = check(ctx, service, request); err != nil {
+			return Outcome{}, err
+		}
+		outcome.Base = base
+	}
+	if outcome.Passed && !outcome.Changed {
+		outcome.Base.publish(ctx, request.Directory)
+	}
+	return outcome, nil
+}
+
+func check(ctx context.Context, service *Service, request Request) (Outcome, error) {
 	command, err := service.Command(request.ProjectID)
 	if err != nil {
 		return Outcome{}, err

@@ -2276,6 +2276,13 @@ export const CHINESE: Record<string, string> = {
   'Files changed during the checks': '检查期间文件有改动',
   'Not checked': '未检查',
   'Checks cancelled': '检查已取消',
+  'Bring in the latest base first': '先并入最新的基础分支',
+  'Before the checks, Overdrive merges the base of the branch into it, so that they judge the work as it will be merged. It pushes that merge if the branch was pushed, never by force; conflicts go back to the agent':
+    '在检查之前，Overdrive 会把基础分支合并到该分支，使检查针对合并后的结果。如果该分支已推送，则也推送此合并，绝不强制推送；冲突会交还给代理',
+  'Merged the latest {branch}': '已合并最新的 {branch}',
+  'Conflicts with {branch}': '与 {branch} 冲突',
+  'Uncommitted work kept {branch} out': '未提交的工作阻止了 {branch} 的合并',
+  'Its remote could not be reached': '无法连接其远程仓库',
   Stalled: '已停滞',
   'Paused until usage drops': '已暂停，等待用量下降',
   'Automatic work is paused for now: the task goes on by itself once usage drops, if its agent still runs':

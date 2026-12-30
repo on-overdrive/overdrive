@@ -26,6 +26,8 @@ interface TemplateStage {
   instruction?: string;
   /** Holds its tasks until the checks of their project pass. */
   checks?: boolean;
+  /** Merges the latest base into the branch before the checks. */
+  latestBase?: boolean;
   /** Starts a new conversation, to judge the work afresh. */
   freshSession?: boolean;
   /** How many rounds its agent gets before the user takes over. */
@@ -50,7 +52,7 @@ const BUILD_INSTRUCTION =
   'Do what was asked, or the changes the review asks for. Run the tests, then push and open the pull request if there is none.';
 
 /** What keeps the stages that write code from going on alone with work that fails. */
-const GUARDED = { checks: true, maximumRounds: 3 } as const;
+const GUARDED = { checks: true, latestBase: true, maximumRounds: 3 } as const;
 
 const DONE = {
   identifier: 'done',
