@@ -5,23 +5,14 @@ import { BranchStatus } from '../branch-status/branch-status';
 import { ChangeGroup } from '../change-group/change-group';
 import { CommitForm } from '../commit-form/commit-form';
 import { ReviewCard } from '../review-card/review-card';
+import { HiddenSubmodulesNote } from '@shared/diff/hidden-submodules-note/hidden-submodules-note';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 /** Stage, commit and push the changes of the task on screen. */
 @Component({
   selector: 'app-source-control-panel',
-  imports: [TranslatePipe, BranchStatus, CommitForm, ChangeGroup, ReviewCard],
-  template: `
-    @if (tasks.selectedTask(); as task) {
-      <app-branch-status [worktreePath]="task.worktreePath" />
-      @if (task.branch) {
-        <app-review-card [task]="task" />
-      }
-      <app-commit-form [stagedCount]="changes.staged().length" />
-      <app-change-group [title]="'Staged' | t" [changes]="changes.staged()" [staged]="true" />
-      <app-change-group [title]="'Changes' | t" [changes]="changes.unstaged()" [staged]="false" />
-    }
-  `,
+  imports: [TranslatePipe, BranchStatus, CommitForm, ChangeGroup, HiddenSubmodulesNote, ReviewCard],
+  templateUrl: './source-control-panel.html',
   styleUrl: './source-control-panel.css',
 })
 export class SourceControlPanel {

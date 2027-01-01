@@ -330,6 +330,8 @@ export const SPANISH: Record<string, string> = {
   'Nothing to push: {upstream} has every commit':
     'Nada que subir: {upstream} tiene todos los commits',
   'Nothing to stage': 'Nada que preparar',
+  'Edits inside submodules are not shown: an agent ran in a sandbox in this project, and reading them could run its code outside of it.':
+    'No se muestran los cambios dentro de los submódulos: un agente se ejecutó en un sandbox en este proyecto, y leerlos podría ejecutar su código fuera de él.',
   Notifications: 'Notificaciones',
   'On its own': 'Por separado',
   'One or two characters, emoji included': 'Uno o dos caracteres, emojis incluidos',

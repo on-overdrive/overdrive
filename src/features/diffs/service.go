@@ -2,9 +2,15 @@ package diffs
 
 import (
 	"context"
+	"os"
+	"path/filepath"
 
 	"github.com/overdrive-app/overdrive/src/domain"
+	"github.com/overdrive-app/overdrive/src/shared/gitcommand"
 )
+
+// submodulesFile lists the submodules of a worktree.
+const submodulesFile = ".gitmodules"
 
 // Service lets the frontend read the changes of a worktree and follow them.
 type Service struct {
@@ -63,4 +69,15 @@ func (service *Service) TextVersionsAgainstBase(worktreePath string, baseRevisio
 // base and in the worktree, to review them side by side.
 func (service *Service) ImageVersionsAgainstBase(worktreePath string, baseRevision string, path string, previousPath string) (ImageVersions, error) {
 	return ReadImageVersionsAgainstBase(context.Background(), worktreePath, baseRevision, path, previousPath)
+}
+
+// HidesSubmoduleEdits reports whether the changes of a worktree leave out the
+// edits inside its submodules: once an agent ran in a sandbox there, git does
+// not look into them, as it would run the programs they set up.
+func (service *Service) HidesSubmoduleEdits(worktreePath string) bool {
+	if !gitcommand.ReadsProtected(worktreePath) {
+		return false
+	}
+	_, err := os.Stat(filepath.Join(worktreePath, submodulesFile))
+	return err == nil
 }

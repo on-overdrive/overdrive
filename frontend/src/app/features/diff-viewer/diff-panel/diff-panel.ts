@@ -7,6 +7,7 @@ import { changeRows } from '@shared/diff/change-tree';
 import { ChangeTreePreference, toggledFolder } from '@shared/diff/change-tree-preference';
 import { DiffFile } from '@shared/diff/diff-file/diff-file';
 import type { ImageLoader } from '@shared/diff/image-preview';
+import { HiddenSubmodulesNote } from '@shared/diff/hidden-submodules-note/hidden-submodules-note';
 import { EmptyState } from '@shared/empty-state/empty-state';
 import { Icon } from '@shared/icon/icon';
 import { IconButton } from '@shared/icon-button/icon-button';
@@ -29,6 +30,7 @@ const FILTER_ABOVE_FILE_COUNT = 8;
     DiffFile,
     DiffSummary,
     EmptyState,
+    HiddenSubmodulesNote,
     Icon,
     IconButton,
   ],

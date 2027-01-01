@@ -316,6 +316,8 @@ export const CHINESE: Record<string, string> = {
     '自上次获取以来，{upstream} 没有可拉取的内容',
   'Nothing to push: {upstream} has every commit': '无需推送：{upstream} 已包含所有提交',
   'Nothing to stage': '没有可暂存的内容',
+  'Edits inside submodules are not shown: an agent ran in a sandbox in this project, and reading them could run its code outside of it.':
+    '未显示子模块内的修改：此项目中曾有代理在沙箱中运行，读取这些修改可能会在沙箱外执行其代码。',
   Notifications: '通知',
   'On its own': '独立运行',
   'One or two characters, emoji included': '一到两个字符，可包含表情符号',

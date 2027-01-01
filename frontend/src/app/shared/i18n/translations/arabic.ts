@@ -319,6 +319,8 @@ export const ARABIC: Record<string, string> = {
   'Nothing to pull from {upstream} since the last fetch': 'لا شيء لسحبه من {upstream} منذ آخر جلب',
   'Nothing to push: {upstream} has every commit': 'لا شيء للدفع: {upstream} يحتوي كل الإيداعات',
   'Nothing to stage': 'لا شيء لتجهيزه',
+  'Edits inside submodules are not shown: an agent ran in a sandbox in this project, and reading them could run its code outside of it.':
+    'لا تُعرض التعديلات داخل الوحدات الفرعية: عمل وكيل في بيئة معزولة في هذا المشروع، وقد تؤدي قراءتها إلى تشغيل شيفرته خارجها.',
   Notifications: 'الإشعارات',
   'On its own': 'بشكل مستقل',
   'One or two characters, emoji included': 'حرف أو حرفان، بما فيها الرموز التعبيرية',

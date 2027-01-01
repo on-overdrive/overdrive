@@ -332,6 +332,8 @@ export const FRENCH: Record<string, string> = {
   'Nothing to push: {upstream} has every commit':
     'Rien à pousser : {upstream} a déjà tous les commits',
   'Nothing to stage': 'Rien à indexer',
+  'Edits inside submodules are not shown: an agent ran in a sandbox in this project, and reading them could run its code outside of it.':
+    'Les modifications dans les sous-modules ne sont pas affichées : un agent a tourné dans un bac à sable dans ce projet, et les lire pourrait exécuter son code en dehors.',
   Notifications: 'Notifications',
   'On its own': 'Indépendant',
   'One or two characters, emoji included': 'Un ou deux caractères, emoji compris',
