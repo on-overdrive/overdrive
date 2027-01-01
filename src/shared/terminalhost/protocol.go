@@ -38,6 +38,9 @@ type message struct {
 	Arguments     []string       `json:"arguments,omitempty"`
 	ExitCode      int            `json:"exitCode,omitempty"`
 	Error         string         `json:"error,omitempty"`
+	// Confines, in the welcome, tells a host that confines processes: an
+	// older one would ignore the confinement and leave them free.
+	Confines bool `json:"confines,omitempty"`
 	// Processes, in the welcome, are those a previous application left.
 	Processes []keptProcess `json:"processes,omitempty"`
 }

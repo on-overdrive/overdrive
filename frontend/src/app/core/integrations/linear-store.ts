@@ -50,6 +50,11 @@ export class LinearStore {
     return LinearService.Issue(key);
   }
 
+  /** The issues of the user that wait to be started, the most urgent first. */
+  async ready(): Promise<IssueSummary[]> {
+    return (await LinearService.ReadyIssues()) ?? [];
+  }
+
   /** The user's open issues for an empty query, else the issues matching it. */
   async search(query: string): Promise<IssueSummary[]> {
     return (await LinearService.SearchIssues(query)) ?? [];

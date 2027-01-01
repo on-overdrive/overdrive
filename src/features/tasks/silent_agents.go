@@ -33,7 +33,8 @@ func (orchestrator *Orchestrator) WatchSilentAgents(ctx context.Context) {
 }
 
 // settleSilentAgents turns back to idle the agents with hooks said to work
-// that printed nothing since they were, for longer than the delay.
+// that printed nothing since they were, for longer than the delay, and those
+// whose terminal is gone, which nothing else would settle.
 func (orchestrator *Orchestrator) settleSilentAgents(now time.Time) {
 	type agentOfTask struct{ taskID, agentID string }
 	var silent []agentOfTask
@@ -65,7 +66,7 @@ func (orchestrator *Orchestrator) settleSilentAgents(now time.Time) {
 	orchestrator.mutex.Unlock()
 
 	for _, agent := range silent {
-		if orchestrator.dependencies.Terminals.IsRunning(agent.agentID) && orchestrator.AgentUsesHooks(agent.taskID, agent.agentID) {
+		if !orchestrator.dependencies.Terminals.IsRunning(agent.agentID) || orchestrator.AgentUsesHooks(agent.taskID, agent.agentID) {
 			orchestrator.SetAgentStatus(agent.taskID, agent.agentID, domain.TaskStatusIdle)
 		}
 	}

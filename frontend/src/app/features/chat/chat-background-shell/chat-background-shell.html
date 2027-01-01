@@ -1,0 +1,40 @@
+<div class="line">
+  <button type="button" class="row" [attr.aria-expanded]="open()" (click)="open.set(!open())">
+    <app-icon [name]="open() ? 'chevronDown' : 'chevronRight'" [size]="12" />
+    <span class="live"></span>
+    <span class="command">{{ shell().command }}</span>
+    <span class="identifier monospace">{{ shell().id }}</span>
+  </button>
+  @if (stopping()) {
+    <span class="note">{{ 'Stopping…' | t }}</span>
+  } @else {
+    <app-icon-button
+      icon="stop"
+      label="Stop this shell"
+      tone="danger"
+      [size]="13"
+      (pressed)="stop()"
+    />
+  }
+</div>
+@if (open()) {
+  <div class="body">
+    @if (failure()) {
+      <p class="note">{{ failure() }}</p>
+    } @else if (details(); as details) {
+      <p class="label">
+        {{ 'Command' | t }}
+        @if (started()) {
+          <span class="started">{{ started() }}</span>
+        }
+      </p>
+      <pre class="script">{{ details.script }}</pre>
+      <p class="label">{{ 'Output' | t }}</p>
+      @if (details.output) {
+        <pre #output class="output" (scroll)="trackScroll()">{{ details.output }}</pre>
+      } @else {
+        <p class="note">{{ 'Nothing printed yet' | t }}</p>
+      }
+    }
+  </div>
+}

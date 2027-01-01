@@ -1,0 +1,24 @@
+@if (members().length > 0) {
+  <button
+    type="button"
+    class="link lead"
+    [title]="'Tasks this agent leads' | t"
+    (click)="openMembers($event)"
+  >
+    <app-icon name="share" [size]="11" />
+    {{
+      (members().length === 1 ? 'Lead · 1 task' : 'Lead · {count} tasks')
+        | t: { count: members().length }
+    }}
+  </button>
+}
+@if (lead(); as lead) {
+  <button
+    type="button"
+    class="link"
+    [title]="'Go to the task that leads this one' | t"
+    (click)="go($event, lead)"
+  >
+    ↳ {{ 'Led by {name}' | t: { name: teams.nameOf(lead) } }}
+  </button>
+}

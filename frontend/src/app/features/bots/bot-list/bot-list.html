@@ -1,0 +1,58 @@
+<ng-template #entry let-bot>
+  <div class="entry" [appBotReorder]="bot.id">
+    <button
+      type="button"
+      class="bot"
+      [class.selected]="selection.botId() === bot.id"
+      (click)="selection.selectBot(bot.id)"
+    >
+      <app-bot-portrait [bot]="bot" [mood]="store.moodOf(bot)" [size]="30" />
+      <span class="text">
+        <span class="name">{{ bot.name }}</span>
+        <span class="details">
+          {{ moodLabel(bot) | t }} · {{ agents.displayName(bot.providerIdentifier) }}
+        </span>
+      </span>
+      <app-status-dot [status]="store.statusOf(bot)" [label]="moodLabel(bot) | t" />
+    </button>
+    <button
+      type="button"
+      class="pin"
+      [class.pinned]="order.isPinned(bot.id)"
+      [title]="(order.isPinned(bot.id) ? 'Unpin' : 'Pin to the top') | t"
+      [attr.aria-label]="(order.isPinned(bot.id) ? 'Unpin' : 'Pin to the top') | t"
+      (click)="order.togglePin(bot.id)"
+    >
+      <app-icon [name]="order.isPinned(bot.id) ? 'unpin' : 'pin'" [size]="12" />
+    </button>
+  </div>
+</ng-template>
+@if (arranged().pinned.length > 0) {
+  <h2 class="label">{{ 'Pinned' | t }}</h2>
+  @for (bot of arranged().pinned; track bot.id) {
+    <ng-container *ngTemplateOutlet="entry; context: { $implicit: bot }" />
+  }
+  <h2 class="label">{{ 'Bots' | t }}</h2>
+}
+@for (bot of arranged().others; track bot.id) {
+  <ng-container *ngTemplateOutlet="entry; context: { $implicit: bot }" />
+}
+@if (store.bots().length === 0 && store.loaded()) {
+  <app-empty-state
+    icon="bot"
+    title="No bot yet"
+    description="A bot is an agent with a personality and a memory of its own. Talk to it, let it plan tasks, reach your servers and work with other bots."
+  >
+    <button type="button" class="button primary small" (click)="selection.botIdForEditing.set('')">
+      <app-icon name="plus" [size]="12" />{{ 'New bot' | t }}
+    </button>
+  </app-empty-state>
+}
+<button
+  type="button"
+  class="skills"
+  [class.selected]="selection.skillsOpen()"
+  (click)="selection.openSkills()"
+>
+  <app-icon name="toolbox" [size]="14" />{{ 'Skills & tools' | t }}
+</button>

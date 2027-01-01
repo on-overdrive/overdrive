@@ -1,0 +1,23 @@
+<div class="content">
+  <h3>{{ (first() ? 'Choose a workflow to start from' : 'New workflow') | t }}</h3>
+  <p>
+    {{
+      (first()
+        ? 'Your tasks go in its stages, from their pull request. You can move everything afterwards.'
+        : 'It starts empty: move tasks of another workflow to it.'
+      ) | t
+    }}
+  </p>
+  <app-workflow-history />
+  <h4>{{ 'Templates' | t }}</h4>
+  <div class="templates">
+    @for (start of starts(); track start.template.name) {
+      <app-workflow-card
+        [workflow]="start.card"
+        [disabled]="creating()"
+        (chosen)="choose(start.template)"
+      />
+    }
+  </div>
+  <app-blueprint-library (chosen)="import($event)" />
+</div>

@@ -1,18 +1,24 @@
 import { inject, Injectable } from '@angular/core';
-import { Browser, Dialogs } from '@wailsio/runtime';
+import { Dialogs } from '@wailsio/runtime';
 import type { Project, ProjectGroup, Task } from '@backend/domain';
+import type { Workflow } from '@backend/features/workflows';
 import type { Shell } from '@backend/features/terminals';
 import { Service as SourceControlService } from '@backend/features/sourcecontrol';
 import { ConfirmationStore } from '@core/dialogs/confirmation-store';
 import { PromptStore } from '@core/dialogs/prompt-store';
+import { WithoutHooks } from '@core/dialogs/without-hooks';
 import { IssueTrackersStore } from '@core/integrations/issue-trackers-store';
 import type { MenuItem } from '@core/dialogs/context-menu-store';
 import { ToastStore } from '@core/notifications/toast-store';
 import { ProjectsStore } from '@core/workspace/projects-store';
 import { SelectionStore } from '@core/workspace/selection-store';
 import { TasksStore } from '@core/workspace/tasks-store';
+import { WorktreeOrderStore } from '@core/workspace/worktree-order-store';
 import { TaskStatus } from '@backend/domain';
 import { AgentStatusesStore } from '@core/workspace/agent-statuses-store';
+import { FactoryStore } from '@features/factory/factory-store';
+import { stageIcon } from '@features/factory/stage-icon';
+import { PanelsStore } from '@core/workspace/panels-store';
 import { panesOf } from '@features/layout/layout-operations';
 import { activeTab } from '@features/layout/tab-operations';
 import { LayoutsStore } from '@features/layout/layouts-store';
@@ -28,6 +34,7 @@ import { WorktreeHookSetupStore } from '@features/worktree-hook-setup/worktree-h
 import { ProjectFilterStore } from './project-filter-store';
 import { SidebarReveal } from './sidebar-reveal';
 import { siblingStop, tabStops } from './tab-cycle';
+import { openExternalUrl } from '@core/runtime/external-link';
 
 /** How much each agent status needs the user, to pick the agent to show. */
 const ATTENTION_RANK: Partial<Record<TaskStatus, number>> = {
@@ -41,6 +48,7 @@ const ATTENTION_RANK: Partial<Record<TaskStatus, number>> = {
 export class WorkspaceActions {
   private readonly projects = inject(ProjectsStore);
   private readonly tasks = inject(TasksStore);
+  private readonly worktreeOrder = inject(WorktreeOrderStore);
   private readonly selection = inject(SelectionStore);
   private readonly layouts = inject(LayoutsStore);
   private readonly confirmations = inject(ConfirmationStore);
@@ -51,12 +59,15 @@ export class WorkspaceActions {
   private readonly prompts = inject(PromptStore);
   private readonly editors = inject(EditorsStore);
   private readonly i18n = inject(I18nStore);
+  private readonly withoutHooks = inject(WithoutHooks);
   private readonly filters = inject(ProjectFilterStore);
   private readonly sidebar = inject(SidebarReveal);
   private readonly hookSetup = inject(WorktreeHookSetupStore);
   private readonly agents = inject(AgentsStore);
   private readonly agentStarter = inject(AgentStarter);
   private readonly claudeAccounts = inject(ClaudeAccountsStore);
+  private readonly factory = inject(FactoryStore);
+  private readonly panels = inject(PanelsStore);
 
   /** Opens a folder in each installed editor, or in the file manager. */
   private openInItems(folder: string): MenuItem[] {
@@ -153,18 +164,23 @@ export class WorkspaceActions {
             tracker: this.trackers.nameOf(this.trackers.trackerOf(issueKey) ?? 'jira'),
           }),
           icon: 'external',
-          run: () => void Browser.OpenURL(this.trackers.issueUrl(issueKey)),
+          run: () => void openExternalUrl(this.trackers.issueUrl(issueKey)),
         },
         {},
       );
     }
     if (task && task.kind !== 'main') {
-      items.push({
-        label: 'Delete the worktree…',
-        icon: 'trash',
-        tone: 'danger',
-        run: () => this.selection.openDeletion(task.id),
-      });
+      items.push(
+        ...this.orderItems(task),
+        ...this.factoryItems(task),
+        {},
+        {
+          label: 'Delete the worktree…',
+          icon: 'trash',
+          tone: 'danger',
+          run: () => this.selection.openDeletion(task.id),
+        },
+      );
     } else {
       items.push(
         project.pinned
@@ -197,6 +213,60 @@ export class WorkspaceActions {
     return items;
   }
 
+  /** The entries that move a worktree among those of its project, for those who do not drag. */
+  private orderItems(task: Task): MenuItem[] {
+    const previous = this.worktreeOrder.neighbor(task, -1);
+    const next = this.worktreeOrder.neighbor(task, 1);
+    return [
+      {
+        label: 'Move up',
+        icon: 'push',
+        disabled: !previous,
+        run: () => previous && void this.worktreeOrder.drop(task, previous, 'before'),
+      },
+      {
+        label: 'Move down',
+        icon: 'pull',
+        disabled: !next,
+        run: () => next && void this.worktreeOrder.drop(task, next, 'after'),
+      },
+    ];
+  }
+
+  /** The entry that puts a worktree in the factory, or takes it out. */
+  private factoryItems(task: Task): MenuItem[] {
+    const workflows = this.factory.workflows();
+    if (!this.panels.factoryEnabled() || workflows.length === 0) {
+      return [];
+    }
+    const entry = this.factory.entryOf(task.id);
+    if (entry) {
+      return [
+        {},
+        {
+          label: 'Remove from the factory',
+          icon: 'factory',
+          run: () => void this.factory.removeTask(entry),
+        },
+      ];
+    }
+    const add = (workflow: Workflow) => () => void this.factory.addTask(task, workflow);
+    return [
+      {},
+      workflows.length === 1
+        ? { label: 'Add to the factory', icon: 'factory', run: add(workflows[0]) }
+        : {
+            label: 'Add to the factory',
+            icon: 'factory',
+            items: workflows.map((workflow) => ({
+              label: workflow.name,
+              icon: stageIcon(workflow.icon),
+              run: add(workflow),
+            })),
+          },
+    ];
+  }
+
   /** The context menu of a group card. */
   groupMenuFor(group: ProjectGroup): MenuItem[] {
     return [
@@ -225,19 +295,35 @@ export class WorkspaceActions {
     ];
   }
 
-  /** The group entries of the project menu: move, create, leave. */
+  /**
+   * The group entries of the project menu: a submenu that moves it to another
+   * group or a new one, and leaving its group.
+   */
   private groupItems(project: Project): MenuItem[] {
     const others = this.projects.groups().filter((group) => group.id !== project.groupId);
-    const items: MenuItem[] = others.map((group) => ({
-      label: this.i18n.t('Move to {name}', { name: group.name }),
-      icon: 'folder' as const,
-      run: () => void this.projects.place(project.id, group.id, 'into'),
-    }));
-    items.push({
+    const newGroup: MenuItem = {
       label: 'New group…',
       icon: 'folderPlus',
       run: () => this.selection.groupDialog.set({ projectId: project.id }),
-    });
+    };
+    const items: MenuItem[] =
+      others.length === 0
+        ? [newGroup]
+        : [
+            {
+              label: 'Move to group',
+              icon: 'folder',
+              items: [
+                ...others.map((group) => ({
+                  label: group.name,
+                  icon: 'folder' as const,
+                  run: () => void this.projects.place(project.id, group.id, 'into'),
+                })),
+                {},
+                newGroup,
+              ],
+            },
+          ];
     if (project.groupId) {
       items.push({
         label: 'Remove from the group',
@@ -331,11 +417,18 @@ export class WorkspaceActions {
       return;
     }
     try {
-      const renamed = await SourceControlService.RenameBranch({
-        worktreePath: workspace.worktreePath,
-        name: answer.value,
-        renameRemote: answer.checked,
-      });
+      const rename = (withoutHooks: boolean) =>
+        SourceControlService.RenameBranch({
+          worktreePath: workspace.worktreePath,
+          name: answer.value,
+          renameRemote: answer.checked,
+          withoutHooks,
+        });
+      const renamed = await this.withoutHooks.offer(
+        'rename',
+        () => rename(false),
+        () => rename(true),
+      );
       this.toasts.show(
         renamed.renamedRemote
           ? this.i18n.t('Renamed to {name}, here and on the remote', { name: renamed.name })

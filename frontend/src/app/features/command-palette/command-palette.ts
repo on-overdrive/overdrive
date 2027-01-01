@@ -8,6 +8,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { Service as ConversationsService } from '@backend/features/conversations';
+import { UnpromptedDialogs } from '@core/dialogs/unprompted-dialogs';
 import { SSHConnectionsStore } from '@core/integrations/ssh-connections-store';
 import { ScriptsStore } from '@core/scripts/scripts-store';
 import { CommandRegistry } from '@core/shortcuts/command-registry';
@@ -20,7 +21,7 @@ import { ScriptRunner } from '@features/scripts/script-runner';
 import { SSHSessionLauncher } from '@features/scripts/ssh-session-launcher';
 import { taskStatusLabel } from '@features/tasks/task-status-label';
 import { filterEntries, neighbourTab, PALETTE_TABS, type PaletteEntry } from './palette-entries';
-import { PaletteResult } from './palette-result';
+import { PaletteResult } from './palette-result/palette-result';
 import { Autofocus } from '@shared/autofocus';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
@@ -141,6 +142,7 @@ export class CommandPalette {
   private readonly resultList = viewChild.required<ElementRef<HTMLElement>>('resultList');
 
   constructor() {
+    inject(UnpromptedDialogs).trackOpenDialog();
     void this.loadFiles();
     // WebKit leaves the old lines painted when the list shrinks, until the
     // window is redrawn: taking the list out of the layout for a moment makes

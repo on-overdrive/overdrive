@@ -1,0 +1,87 @@
+@if (!triage.triage()) {
+  <div class="intro">
+    <span class="badge" [class.busy]="triage.pending()">
+      <app-icon name="sparkle" [size]="16" />
+    </span>
+    @if (triage.pending()) {
+      <h3>{{ '{agent} reads the changes…' | t: { agent: triage.agentName() } }}</h3>
+      <p>{{ 'This takes a minute or two' | t }}</p>
+      <button type="button" class="button ghost small" (click)="triage.cancel()">
+        {{ 'Cancel' | t }}
+      </button>
+    } @else {
+      <h3>{{ 'Where to look first' | t }}</h3>
+      <p>
+        {{
+          '{agent} sorts the files, sums the changes up and flags the risky lines'
+            | t: { agent: triage.agentName() }
+        }}
+      </p>
+      <button
+        type="button"
+        class="button primary run"
+        [disabled]="changes.againstBase().length === 0"
+        (click)="triage.run()"
+      >
+        <app-icon name="sparkle" [size]="14" />
+        {{ 'Analyse the changes' | t }}
+      </button>
+      @if (changes.againstBase().length === 0) {
+        <p class="hint">{{ 'No changes to analyse yet' | t }}</p>
+      }
+    }
+  </div>
+}
+@if (triage.error()) {
+  <p class="error">{{ triage.error() }}</p>
+}
+@if (triage.triage(); as result) {
+  <div class="toolbar">
+    @if (triage.pending()) {
+      <span class="status">
+        <span class="spinner"></span>
+        {{ '{agent} reads the changes…' | t: { agent: triage.agentName() } }}
+      </span>
+      <button type="button" class="button ghost small" (click)="triage.cancel()">
+        <app-icon name="close" [size]="12" />
+        {{ 'Cancel' | t }}
+      </button>
+    } @else {
+      <span class="status">
+        <app-icon name="clock" [size]="12" />
+        {{ 'Analysed at {when}' | t: { when: analysedWhen() } }}
+      </span>
+      <button
+        type="button"
+        class="button ghost small"
+        [disabled]="changes.againstBase().length === 0"
+        (click)="triage.run()"
+      >
+        <app-icon name="refresh" [size]="12" />
+        {{ 'Analyse again' | t }}
+      </button>
+    }
+  </div>
+  @if (triage.stale() && !triage.pending()) {
+    <p class="stale">
+      <app-icon name="warning" [size]="14" />
+      <span>
+        {{
+          (triage.changedPaths().size === 1
+            ? '1 file changed since this analysis: its findings may be outdated'
+            : '{count} files changed since this analysis: their findings may be outdated'
+          ) | t: { count: triage.changedPaths().size }
+        }}
+      </span>
+    </p>
+  }
+  @if (result.summary) {
+    <p class="summary">{{ result.summary }}</p>
+  }
+  <app-finding-list
+    [findings]="result.findings ?? []"
+    [stalePaths]="triage.changedPaths()"
+    (visited)="visit($event)"
+    (adopted)="adopt($event)"
+  />
+}

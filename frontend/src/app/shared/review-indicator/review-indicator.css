@@ -1,0 +1,29 @@
+:host {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-3);
+}
+.mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+/* A build under way breathes, so it is told from a pending one. */
+.running {
+  animation: breathe 1.6s ease-in-out infinite;
+}
+@keyframes breathe {
+  50% {
+    opacity: 0.45;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .running {
+    animation: none;
+  }
+}
+.number {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}

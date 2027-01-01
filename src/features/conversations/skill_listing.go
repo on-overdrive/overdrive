@@ -46,7 +46,7 @@ func (service *Service) listedSkills(taskID string, terminalID string) ([]Comman
 	if err != nil {
 		return nil, fmt.Errorf("reading the transcript: %w", err)
 	}
-	defer file.Close()
+	defer func() { _ = file.Close() }()
 	information, err := file.Stat()
 	if err != nil {
 		return nil, fmt.Errorf("reading the transcript: %w", err)

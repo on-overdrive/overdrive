@@ -26,6 +26,15 @@ export function AgainstBase(worktreePath: string, baseRevision: string): $Cancel
 }
 
 /**
+ * HidesSubmoduleEdits reports whether the changes of a worktree leave out the
+ * edits inside its submodules: once an agent ran in a sandbox there, git does
+ * not look into them, as it would run the programs they set up.
+ */
+export function HidesSubmoduleEdits(worktreePath: string): $CancellablePromise<boolean> {
+    return $Call.ByID(747302202, worktreePath);
+}
+
+/**
  * ImageVersions returns a changed image before and after its staged or
  * unstaged change, to show them side by side.
  */
@@ -39,6 +48,14 @@ export function ImageVersions(worktreePath: string, path: string, previousPath: 
  */
 export function ImageVersionsAgainstBase(worktreePath: string, baseRevision: string, path: string, previousPath: string): $CancellablePromise<$models.ImageVersions> {
     return $Call.ByID(2698112154, worktreePath, baseRevision, path, previousPath);
+}
+
+/**
+ * OfCommit returns the changes a commit made to one file, to review it from
+ * the history.
+ */
+export function OfCommit(worktreePath: string, hash: string, path: string, previousPath: string): $CancellablePromise<domain$0.FileChange[] | null> {
+    return $Call.ByID(2268796432, worktreePath, hash, path, previousPath);
 }
 
 /**

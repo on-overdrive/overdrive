@@ -1,0 +1,98 @@
+<header>
+  <h2>{{ 'Factory' | t }}</h2>
+  @if (store.loaded() && store.workflows().length) {
+    <app-workflow-tabs />
+  }
+  @if (store.loaded() && !choosing()) {
+    <span class="spacer"></span>
+    @if (store.waiting().length; as count) {
+      <button type="button" class="waiting" (click)="store.showNextWaiting()">
+        <app-icon name="bell" [size]="14" />{{ 'Waiting for you: {count}' | t: { count } }}
+      </button>
+    }
+    @if (!store.editing()) {
+      <app-segmented-control [options]="viewOptions" [(value)]="views.view" />
+    }
+    @if (store.editing()) {
+      <button type="button" class="button" (click)="store.cancelEditing()">
+        {{ 'Cancel' | t }}
+      </button>
+      <button type="button" class="button primary" (click)="store.finishEditing()">
+        <app-icon name="check" [size]="14" />{{ 'Finish editing' | t }}
+      </button>
+    }
+  } @else {
+    <span class="spacer"></span>
+  }
+  <app-icon-button icon="close" label="Close the factory" (pressed)="panels.closeFactory()" />
+</header>
+@if (!store.loaded()) {
+  <div class="card"><app-loading-indicator /></div>
+} @else if (choosing()) {
+  <div class="card"><app-workflow-chooser /></div>
+} @else {
+  <div
+    class="body"
+    [class.side-first]="islands.sideFirst()"
+    [style.--side-width.px]="islands.sideWidth()"
+  >
+    <app-island
+      class="main"
+      label="Move the graph"
+      [first]="!islands.sideFirst()"
+      (swapped)="islands.swap()"
+    >
+      <div class="board" [class.figures]="views.figuresShown()">
+        <!-- Hidden under the chat, it keeps where the user moved it. -->
+        <app-workflow-graph
+          [hidden]="views.chatShown() || views.figuresShown()"
+          (projectWanted)="projectWanted.emit($event)"
+        />
+        @if (views.figuresShown()) {
+          <app-workflow-figures />
+        }
+        <ng-content select="[factoryComposer]" />
+      </div>
+    </app-island>
+    <app-split-handle
+      axis="horizontal"
+      [label]="'Resize the side panel' | t"
+      (moved)="islands.resize($event)"
+      (reset)="islands.reset()"
+    />
+    <app-island
+      class="side"
+      label="Move the side panel"
+      [first]="islands.sideFirst()"
+      (swapped)="islands.swap()"
+    >
+      <aside class="narrow">
+        @if (store.selected(); as entry) {
+          <!-- Its conversation asks them already. -->
+          @if (!views.agentChatShown()) {
+            <app-task-questions [entry]="entry" [requestTemplate]="requestTemplate()" />
+          }
+          <app-task-details [entry]="entry">
+            <ng-content select="[factoryTaskContext]" />
+          </app-task-details>
+        } @else if (store.editing() && store.stage()) {
+          <!-- Made again for each stage, so that no field keeps what another one had. -->
+          @for (stage of [store.stage()!]; track stage.id) {
+            <app-stage-editor [stage]="stage" />
+          }
+        } @else if (store.tasks().length === 0) {
+          <app-empty-state
+            icon="factory"
+            title="No task yet"
+            description="Create one from the input of the graph, or add one from its menu in the sidebar"
+          />
+        } @else {
+          <app-stage-tasks />
+        }
+      </aside>
+    </app-island>
+  </div>
+}
+@if (readyIssues.offered() && readyIssues.tracker()) {
+  <app-ready-issues />
+}

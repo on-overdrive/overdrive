@@ -1,0 +1,92 @@
+@if (shown()) {
+  <div class="top">
+    <h4>{{ 'Cases to test' | t }}</h4>
+    @if (cases().length > 0) {
+      <span class="count">
+        {{ 'Checked: {checked} of {total}' | t: { checked: checked(), total: cases().length } }}
+        @if (failing() > 0) {
+          · <span class="failing">{{ 'Failing: {count}' | t: { count: failing() } }}</span>
+        }
+      </span>
+      @if (writable()) {
+        <app-icon-button
+          icon="refresh"
+          label="Have an agent look for more cases"
+          [size]="13"
+          (pressed)="write()"
+        />
+      }
+    }
+  </div>
+  @switch (state()) {
+    @case (states.TestsWriting) {
+      <p class="hint" role="status">
+        {{ 'An agent that did not do the work writes the cases…' | t }}
+      </p>
+    }
+    @case (states.TestsWaiting) {
+      <p class="hint" role="status">
+        {{ 'The cases are written once the agent at work ends its turn' | t }}
+      </p>
+    }
+    @case (states.TestsFailed) {
+      <p class="hint problem">
+        {{ 'The cases could not be written: {problem}' | t: { problem: problem() } }}
+      </p>
+    }
+    @case (states.TestsInterrupted) {
+      <p class="hint problem">{{ 'Overdrive closed before the cases were written' | t }}</p>
+    }
+    @case (states.TestsWritten) {
+      <p class="hint">
+        @if (nothingToTest()) {
+          {{
+            'Nothing to test by hand, says {agent}: {reason}'
+              | t: { agent: writer(), reason: nothingToTest() }
+          }}
+        } @else {
+          {{
+            'Written by {agent}, which did not do the work: it may have missed cases'
+              | t: { agent: writer() }
+          }}
+        }
+      </p>
+    }
+  }
+  <div class="cases">
+    @for (test of cases(); track test.id) {
+      <app-test-case [taskId]="taskId()" [test]="test" [editable]="editable()" />
+    }
+  </div>
+  @if (adding()) {
+    <app-test-case-form (saved)="add($event)" (cancelled)="adding.set(false)" />
+  }
+  @if (editable()) {
+    <div class="actions">
+      @if (back(); as stage) {
+        <button type="button" class="button primary" [disabled]="sending()" (click)="sendBack()">
+          <app-icon name="agent" [size]="14" />{{
+            'Send the failing cases to {stage}' | t: { stage: stage.name }
+          }}
+        </button>
+      }
+      @if (
+        writable() &&
+        (cases().length === 0 ||
+          state() === states.TestsFailed ||
+          state() === states.TestsInterrupted)
+      ) {
+        <button type="button" class="button" (click)="write()">
+          <app-icon name="test" [size]="14" />{{
+            (state() === states.$zero ? 'Write the cases' : 'Write the cases again') | t
+          }}
+        </button>
+      }
+      @if (!adding()) {
+        <button type="button" class="button ghost" (click)="adding.set(true)">
+          <app-icon name="plus" [size]="14" />{{ 'Add a case' | t }}
+        </button>
+      }
+    </div>
+  }
+}

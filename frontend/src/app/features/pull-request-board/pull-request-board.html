@@ -68,3 +68,8 @@
     <app-review-dialog />
   }
 }
+@if (store.opening()) {
+  @defer {
+    <app-open-pull-request-dialog />
+  }
+}

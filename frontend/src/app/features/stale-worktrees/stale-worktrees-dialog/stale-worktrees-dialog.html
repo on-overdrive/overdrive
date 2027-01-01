@@ -1,0 +1,62 @@
+@if (store.stale().length > 0) {
+  <app-dialog-frame title="Stale worktrees" (closed)="store.close()">
+    <p class="hint">
+      {{ 'Their pull request was merged more than a day ago. Delete them?' | t }}
+    </p>
+    <ul>
+      @for (task of store.stale(); track task.id) {
+        @if (projects.find(task.projectId); as project) {
+          <li>
+            <label>
+              <input
+                type="checkbox"
+                [checked]="isSelected(task)"
+                [disabled]="deleting()"
+                (change)="toggle(task, $any($event.target).checked)"
+              />
+              <app-project-avatar
+                [name]="project.name"
+                [color]="project.avatarColor"
+                [letter]="project.avatarLetter"
+                [size]="22"
+              />
+              <span class="text">
+                <span class="title">{{ task.title }}</span>
+                <span class="details"
+                  >{{ project.name }} · <span class="monospace">{{ task.branch }}</span> ·
+                  {{ 'merged {when}' | t: { when: mergedSince(task) } }}</span
+                >
+                @if (risks()[task.id]; as risks) {
+                  @if (risks.uncommittedFiles > 0) {
+                    <span class="warning">{{
+                      '{count} uncommitted files would be lost'
+                        | t: { count: risks.uncommittedFiles }
+                    }}</span>
+                  }
+                  @if (risks.lostCommits > 0) {
+                    <span class="warning">{{
+                      '{count} commits would be lost' | t: { count: risks.lostCommits }
+                    }}</span>
+                  }
+                }
+              </span>
+            </label>
+          </li>
+        }
+      }
+    </ul>
+    <ng-container dialog-footer>
+      <button type="button" class="button" [disabled]="deleting()" (click)="store.close()">
+        {{ 'Keep them' | t }}
+      </button>
+      <button
+        type="button"
+        class="button danger"
+        [disabled]="selected().length === 0 || deleting()"
+        (click)="deleteSelected()"
+      >
+        {{ 'Delete selected' | t }}
+      </button>
+    </ng-container>
+  </app-dialog-frame>
+}

@@ -8,6 +8,7 @@ export {
     DiffLineKind,
     FileChangeStatus,
     LayoutNodeKind,
+    SandboxChoice,
     SplitDirection,
     TaskKind,
     TaskStatus,
@@ -59,6 +60,7 @@ export type {
     SSHAccessDecidedEvent,
     SSHAccessRequestedEvent,
     SSHTunnelsChangedEvent,
+    SandboxExitsChangedEvent,
     SchedulesChangedEvent,
     ScriptFailedEvent,
     StayAwakeChangedEvent,
@@ -77,6 +79,10 @@ export type {
     UsageAlertEvent,
     UsageConsumer,
     UsageWindow,
+    WorkflowChecksChangedEvent,
+    WorkflowHoldChangedEvent,
+    WorkflowTaskMovedEvent,
+    WorkflowTestsChangedEvent,
     WorktreeConfiguration,
     WorktreeCreationProgressEvent
 } from "./models.js";

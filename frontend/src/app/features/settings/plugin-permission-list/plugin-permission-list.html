@@ -1,0 +1,26 @@
+@for (permission of permissions(); track permission.name) {
+  @let description = describe(permission.name);
+  <div class="permission" [class.unreviewed]="!permission.reviewed">
+    <div class="text">
+      <span class="title">
+        {{ description.title | t: description.parameters }}
+        @if (permission.risk !== low) {
+          <span class="risk" [class.high]="permission.risk === high">{{
+            (permission.risk === high ? 'High risk' : 'Medium risk') | t
+          }}</span>
+        }
+        @if (!permission.reviewed) {
+          <span class="new">{{ 'New' | t }}</span>
+        }
+      </span>
+      <span class="description">{{ description.description | t: description.parameters }}</span>
+    </div>
+    <app-select-menu
+      [label]="description.title | t: description.parameters"
+      [options]="optionsFor(permission)"
+      [value]="permission.reviewed ? permission.access : unreviewed"
+      [disabled]="disabled()"
+      (valueChange)="choose(permission, $event)"
+    />
+  </div>
+}

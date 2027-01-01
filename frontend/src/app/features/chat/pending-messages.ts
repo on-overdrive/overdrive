@@ -4,6 +4,9 @@ import { extractPastedImages } from './pasted-images';
 /** The role of a message sent from the chat that the transcript does not hold yet. */
 export const ROLE_SENDING = 'sending';
 
+/** The role of a shell command of the user that still runs. */
+export const ROLE_RUNNING = 'running';
+
 /**
  * A message the chat shows as soon as it is sent, until the agent writes it
  * to its transcript, which takes from a moment to a few seconds.
@@ -82,6 +85,26 @@ export function remainingPending(
     fresh.splice(index, 1);
     return false;
   });
+}
+
+/**
+ * What follows the messages of the transcript: those sent that it does not hold
+ * yet, then the shell command that runs, which it holds only once it ends. The
+ * command shows once when it was sent from the chat.
+ */
+export function upcomingMessages(
+  pending: readonly PendingMessage[],
+  runningCommand: string,
+): Message[] {
+  if (!runningCommand) {
+    return pending.map(pendingAsMessage);
+  }
+  const text = `!${runningCommand}`;
+  const sent = pending.findIndex((entry) => normalized(entry.text) === normalized(text));
+  return [
+    ...pending.filter((_, index) => index !== sent).map(pendingAsMessage),
+    { id: 'running-command', role: ROLE_RUNNING, time: '', parts: [{ kind: 'text', text }] },
+  ];
 }
 
 /** A pending message as the chat draws it. */

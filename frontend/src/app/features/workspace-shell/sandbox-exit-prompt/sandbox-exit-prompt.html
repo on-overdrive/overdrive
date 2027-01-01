@@ -1,0 +1,14 @@
+@if (exit(); as exit) {
+  <div class="prompt" role="alertdialog" [attr.aria-label]="'Sandbox' | t">
+    <app-sandbox-exit-card [exit]="exit" (decided)="store.decide(exit.id, $event)">
+      <div class="origin">
+        <button type="button" class="task" (click)="openTask(exit.taskId)">
+          {{ exit.taskTitle }}
+        </button>
+        @if (count() > 1) {
+          <span class="count">{{ '1 of {count}' | t: { count: count() } }}</span>
+        }
+      </div>
+    </app-sandbox-exit-card>
+  </div>
+}

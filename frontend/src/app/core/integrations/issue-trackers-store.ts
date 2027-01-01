@@ -61,6 +61,11 @@ export class IssueTrackersStore {
     }
   }
 
+  /** The issues of the user that wait to be started in a tracker, the most urgent first. */
+  ready(tracker: IssueTracker): Promise<TrackerIssueSummary[]> {
+    return tracker === 'linear' ? this.linear.ready() : this.jira.ready();
+  }
+
   /** The user's open issues of a tracker for an empty query, else the matching ones. */
   search(tracker: IssueTracker, query: string): Promise<TrackerIssueSummary[]> {
     return tracker === 'linear' ? this.linear.search(query) : this.jira.search(query);

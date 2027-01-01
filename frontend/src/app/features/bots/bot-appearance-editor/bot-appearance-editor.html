@@ -1,0 +1,80 @@
+<div class="stage">
+  <figure>
+    <app-bot-avatar [avatar]="face()" [name]="name()" [size]="64" />
+    <figcaption>{{ 'Awake' | t }}</figcaption>
+  </figure>
+  <figure>
+    <app-bot-avatar [avatar]="face()" [name]="name()" mood="working" [size]="64" />
+    <figcaption>{{ 'At work' | t }}</figcaption>
+  </figure>
+  <button type="button" class="button small dice" (click)="face.set(randomFace())">
+    <app-icon name="refresh" [size]="12" />{{ 'Another face' | t }}
+  </button>
+</div>
+
+<div class="row">
+  <span class="field-label">{{ 'Temperament' | t }}</span>
+  <div class="choices" role="radiogroup" [attr.aria-label]="'Temperament' | t">
+    @for (temperament of temperaments; track temperament.value) {
+      <button
+        type="button"
+        role="radio"
+        class="choice"
+        [attr.aria-checked]="face().temperament === temperament.value"
+        [attr.aria-label]="temperament.label | t"
+        [title]="temperament.label | t"
+        (click)="choose('temperament', temperament.value)"
+      >
+        <app-bot-avatar
+          [avatar]="faceWith('temperament', temperament.value)"
+          [name]="name()"
+          [size]="28"
+        />
+      </button>
+    }
+  </div>
+</div>
+@for (part of parts; track part.key) {
+  <div class="row">
+    <span class="field-label">{{ part.label | t }}</span>
+    <div class="choices" role="radiogroup" [attr.aria-label]="part.label | t">
+      @for (choice of part.choices; track choice; let position = $index) {
+        <button
+          type="button"
+          role="radio"
+          class="choice"
+          [attr.aria-checked]="face()[part.key] === choice"
+          [attr.aria-label]="(part.label | t) + ' ' + (position + 1)"
+          (click)="choose(part.key, choice)"
+        >
+          <app-bot-avatar [avatar]="faceWith(part.key, choice)" [name]="name()" [size]="28" />
+        </button>
+      }
+    </div>
+  </div>
+}
+<div class="row">
+  <span class="field-label">{{ 'Color' | t }}</span>
+  <div class="choices" role="radiogroup" [attr.aria-label]="'Color' | t">
+    @for (color of colors; track color) {
+      <button
+        type="button"
+        role="radio"
+        class="swatch"
+        [style.background]="color"
+        [attr.aria-checked]="face().color === color"
+        [attr.aria-label]="color"
+        (click)="choose('color', color)"
+      ></button>
+    }
+  </div>
+</div>
+<div class="row">
+  <span class="field-label">{{ 'Animation at work' | t }}</span>
+  <app-select-menu
+    [label]="'Animation at work' | t"
+    [options]="motionOptions()"
+    [value]="face().motion"
+    (valueChange)="choose('motion', $event)"
+  />
+</div>

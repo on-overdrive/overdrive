@@ -77,38 +77,3 @@ func get(client *http.Client, credentials credentials, path string, query url.Va
 	}
 	return nil
 }
-
-// plainText reads a description: plain text in the REST API version 2, or a
-// document of the Atlassian format some sites send anyway.
-func plainText(raw json.RawMessage) string {
-	var text string
-	if json.Unmarshal(raw, &text) == nil {
-		return text
-	}
-	var document any
-	if json.Unmarshal(raw, &document) != nil {
-		return ""
-	}
-	var builder strings.Builder
-	collectText(document, &builder)
-	return strings.TrimSpace(builder.String())
-}
-
-// collectText appends the text nodes of a document, a line per block.
-func collectText(node any, builder *strings.Builder) {
-	object, ok := node.(map[string]any)
-	if !ok {
-		return
-	}
-	if text, ok := object["text"].(string); ok {
-		builder.WriteString(text)
-	}
-	children, _ := object["content"].([]any)
-	for _, child := range children {
-		collectText(child, builder)
-	}
-	switch object["type"] {
-	case "paragraph", "heading", "listItem", "codeBlock", "hardBreak":
-		builder.WriteString("\n")
-	}
-}

@@ -30,8 +30,11 @@ func (manager *Manager) Create(ctx context.Context, request CreateRequest) (Work
 	runner := gitcommand.NewRunner(request.RepositoryPath)
 
 	parentDirectory := worktreesDirectory(request.RepositoryPath, request.Directory)
-	if err := os.MkdirAll(parentDirectory, 0o755); err != nil {
-		return Worktree{}, fmt.Errorf("creating the worktrees directory: %w", err)
+	// Where an agent may have left links, git makes it in the sandbox.
+	if !gitcommand.Exposed(parentDirectory) {
+		if err := os.MkdirAll(parentDirectory, 0o755); err != nil {
+			return Worktree{}, fmt.Errorf("creating the worktrees directory: %w", err)
+		}
 	}
 
 	slug := Slugify(request.Title)
@@ -70,7 +73,7 @@ func (manager *Manager) addWorktree(ctx context.Context, runner *gitcommand.Runn
 		return localBranchExists(ctx, runner, candidate)
 	})
 
-	if _, err := runner.Run(ctx, "worktree", "add", "--no-track", "-b", branchName, worktreePath, revision); err != nil {
+	if err := checkOut(ctx, runner, checkout{path: worktreePath, branch: branchName, startPoint: revision}); err != nil {
 		return Worktree{}, gitFailure("could not create the worktree", err)
 	}
 	return Worktree{Path: worktreePath, Branch: branchName, StartPoint: revision}, nil
@@ -83,7 +86,7 @@ func addExistingBranch(ctx context.Context, runner *gitcommand.Runner, branch st
 	// A worktree whose folder is gone still holds its branch until pruned.
 	_, _ = runner.Run(ctx, "worktree", "prune")
 	if localBranchExists(ctx, runner, branch) {
-		if _, err := runner.Run(ctx, "worktree", "add", worktreePath, branch); err != nil {
+		if err := checkOut(ctx, runner, checkout{path: worktreePath, branch: branch}); err != nil {
 			return Worktree{}, explainCheckout(branch, err)
 		}
 		return Worktree{Path: worktreePath, Branch: branch, StartPoint: branch}, nil
@@ -93,11 +96,11 @@ func addExistingBranch(ctx context.Context, runner *gitcommand.Runner, branch st
 	}
 	// origin/feature/login becomes feature/login.
 	local := branch[strings.Index(branch, "/")+1:]
-	arguments := []string{"worktree", "add", "--track", "-b", local, worktreePath, branch}
+	wanted := checkout{path: worktreePath, branch: local, startPoint: branch, follows: true}
 	if localBranchExists(ctx, runner, local) {
-		arguments = []string{"worktree", "add", worktreePath, local}
+		wanted = checkout{path: worktreePath, branch: local}
 	}
-	if _, err := runner.Run(ctx, arguments...); err != nil {
+	if err := checkOut(ctx, runner, wanted); err != nil {
 		return Worktree{}, explainCheckout(local, err)
 	}
 	return Worktree{Path: worktreePath, Branch: local, StartPoint: branch}, nil
@@ -129,6 +132,10 @@ func gitFailure(message string, err error) error {
 }
 
 func gitFailureOfKind(kind failures.Kind, message string, err error) error {
+	var unavailable *gitcommand.SandboxError
+	if errors.As(err, &unavailable) {
+		return failures.Wrap(failures.KindSandboxUnavailable, message+": "+unavailable.Error(), err)
+	}
 	var commandError *gitcommand.CommandError
 	if errors.As(err, &commandError) {
 		if reason := commandError.Reason(); reason != "" {
@@ -176,14 +183,14 @@ func (manager *Manager) Restore(ctx context.Context, request RestoreRequest) err
 	runner := gitcommand.NewRunner(request.RepositoryPath)
 	_, _ = runner.Run(ctx, "worktree", "prune")
 
-	arguments := []string{"worktree", "add", request.WorktreePath, request.Branch}
+	wanted := checkout{path: request.WorktreePath, branch: request.Branch}
 	if !localBranchExists(ctx, runner, request.Branch) {
 		if !remoteBranchExists(ctx, runner, request.StartPoint) {
 			return failures.New(failures.KindNotFound, "branch "+request.Branch+" no longer exists")
 		}
-		arguments = []string{"worktree", "add", "--track", "-b", request.Branch, request.WorktreePath, request.StartPoint}
+		wanted = checkout{path: request.WorktreePath, branch: request.Branch, startPoint: request.StartPoint, follows: true}
 	}
-	if _, err := runner.Run(ctx, arguments...); err != nil {
+	if err := checkOut(ctx, runner, wanted); err != nil {
 		return gitFailure("could not recreate the worktree", err)
 	}
 	return copySharedFiles(request.RepositoryPath, request.WorktreePath, request.SharedFiles)
@@ -223,7 +230,7 @@ func (manager *Manager) Remove(ctx context.Context, request RemoveRequest) error
 		if request.Force || onlySharedFilesChanged(ctx, request.WorktreePath, request.SharedFiles) {
 			arguments = []string{"worktree", "remove", "--force", request.WorktreePath}
 		}
-		if _, err := runner.Run(ctx, arguments...); err != nil && !manager.Missing(request.WorktreePath) {
+		if _, err := changing(runner, request.WorktreePath).Run(ctx, arguments...); err != nil && !manager.Missing(request.WorktreePath) {
 			return gitFailureOfKind(failures.KindConflict, "could not remove the worktree", err)
 		}
 		// Git checked that nothing would be lost: what a program kept it from
@@ -252,7 +259,11 @@ func (manager *Manager) ExcludeFromGit(ctx context.Context, repositoryPath strin
 	if err != nil {
 		return fmt.Errorf("locating the git directory: %w", err)
 	}
-	excludePath := filepath.Join(strings.TrimSpace(output), "info", "exclude")
+	shared := strings.TrimSpace(output)
+	if gitcommand.Protected(repositoryPath) {
+		return excludeUnlinked(shared, pattern)
+	}
+	excludePath := filepath.Join(shared, "info", "exclude")
 
 	content, err := os.ReadFile(excludePath)
 	if err != nil && !errors.Is(err, os.ErrNotExist) {
@@ -271,14 +282,12 @@ func (manager *Manager) ExcludeFromGit(ctx context.Context, repositoryPath strin
 	if err != nil {
 		return fmt.Errorf("opening %s: %w", excludePath, err)
 	}
-	defer file.Close()
-
 	prefix := ""
 	if len(content) > 0 && !strings.HasSuffix(string(content), "\n") {
 		prefix = "\n"
 	}
 	_, err = file.WriteString(prefix + pattern + "\n")
-	return err
+	return errors.Join(err, file.Close())
 }
 
 // List returns the worktrees of a repository.

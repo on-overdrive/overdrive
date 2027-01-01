@@ -1,0 +1,19 @@
+<div class="comments">
+  @for (comment of store.comments(); track comment.identifier) {
+    <article>
+      <button type="button" class="location monospace" (click)="visit(comment)">
+        {{ comment.path }}{{ comment.start > 0 ? ':' + comment.start : '' }}
+      </button>
+      <p>{{ comment.text }}</p>
+      <app-icon-button
+        icon="trash"
+        label="Remove the comment"
+        [size]="14"
+        tone="danger"
+        (pressed)="store.remove(comment.identifier)"
+      />
+    </article>
+  } @empty {
+    <p class="note">{{ 'Click a line number in the editor to comment on it' | t }}</p>
+  }
+</div>

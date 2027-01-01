@@ -15,10 +15,11 @@ import { Call as $Call, CancellablePromise as $CancellablePromise } from "@wails
 import * as $models from "./models.js";
 
 /**
- * SaveFile writes a file of the worktree as the user edited it.
+ * SaveFile writes a file of the worktree as the user edited it, unless it
+ * no longer holds the loaded text.
  */
-export function SaveFile(worktreePath: string, path: string, content: string): $CancellablePromise<void> {
-    return $Call.ByID(2905379218, worktreePath, path, content);
+export function SaveFile(worktreePath: string, path: string, content: string, loaded: string): $CancellablePromise<void> {
+    return $Call.ByID(2905379218, worktreePath, path, content, loaded);
 }
 
 /**

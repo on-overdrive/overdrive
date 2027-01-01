@@ -63,7 +63,7 @@ func (service *Service) Activity(botID string) ([]Activity, error) {
 	if err != nil {
 		return nil, fmt.Errorf("reading the activity of the bot: %w", err)
 	}
-	defer file.Close()
+	defer func() { _ = file.Close() }()
 	activities := []Activity{}
 	scanner := bufio.NewScanner(file)
 	scanner.Buffer(make([]byte, 0, 64*1024), 1024*1024)
@@ -97,7 +97,7 @@ func Record(service *Service, botID string, activity Activity) error {
 	file, err := os.OpenFile(filepath.Join(service.store.folderOf(botID), activityFileName), os.O_APPEND|os.O_CREATE|os.O_WRONLY, fileMode)
 	if err == nil {
 		_, err = file.Write(append(line, '\n'))
-		file.Close()
+		err = errors.Join(err, file.Close())
 	}
 	service.mutex.Unlock()
 	if err != nil {

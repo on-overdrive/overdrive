@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/overdrive-app/overdrive/src/domain"
+	"github.com/overdrive-app/overdrive/src/shared/confinement"
 )
 
 // ProjectSource finds projects and their configuration.
@@ -109,6 +110,28 @@ type ContextRendering struct {
 	SSHConnections []string
 	// RunsApplication tells the agent to run the project through Overdrive.
 	RunsApplication bool
+	// Workflow tells the stage of the task in the workflow of the user; nil
+	// says nothing.
+	Workflow *domain.WorkflowStanding
+}
+
+// WorkflowStandings tells where the tasks are in the workflows of the user.
+type WorkflowStandings interface {
+	// Standing returns nil without a workflow.
+	Standing(taskID string) (*domain.WorkflowStanding, error)
+}
+
+// Factory holds the tasks that go through the stages of a workflow.
+type Factory interface {
+	// Enter puts a new task in a stage, with how its agent starts.
+	Enter(taskID string, stage FactoryStage, agent AgentStartRequest) error
+}
+
+// WorktreeChecks runs the checks of the projects in the worktrees.
+type WorktreeChecks interface {
+	// Stop ends those of a task, and returns once nothing of them runs. The
+	// result starts them again, for a task that stays after all.
+	Stop(taskID string) (resume func())
 }
 
 // OverdriveTool is an MCP tool of Overdrive the user can turn off.
@@ -190,6 +213,12 @@ type AgentSpecification struct {
 	// Account is the Claude account the agent runs with; empty for the
 	// default one. Other agents than Claude Code ignore it.
 	Account string
+	// Sandbox is whether this agent runs in a sandbox, over the options of
+	// its agent.
+	Sandbox domain.SandboxChoice
+	// Mode is the permission mode chosen for this agent, over the options of
+	// its agent; empty follows them.
+	Mode string
 }
 
 // MCPServerSpecification is an MCP server to give an agent besides that of
@@ -246,6 +275,12 @@ type AgentCommand struct {
 	Files             []GeneratedFile
 	// Environment is added to the environment of the agent.
 	Environment map[string]string
+	// Confinement limits where the process may write; nil leaves it free.
+	Confinement *confinement.Confinement
+	// Sandboxed tells that the agent runs in a sandbox.
+	Sandboxed bool
+	// Mode is the mode the agent starts in, empty for one without modes.
+	Mode string
 }
 
 // AgentLauncher builds agent commands through the provider registry.
@@ -259,6 +294,9 @@ type AgentLauncher interface {
 	SupportsPrompt(providerIdentifier string) bool
 	// Transcript is the file recording a session, empty when there is none.
 	Transcript(providerIdentifier string, sessionIdentifier string) string
+	// ReportedMode turns the mode an agent reports into the one to start it
+	// with, empty when unknown.
+	ReportedMode(providerIdentifier string, reported string) string
 }
 
 // TerminalStart describes a process to run in a terminal of the task.
@@ -270,6 +308,8 @@ type TerminalStart struct {
 	Command          []string
 	WorkingDirectory string
 	Environment      map[string]string
+	// Confinement limits where the process may write; nil leaves it free.
+	Confinement *confinement.Confinement
 }
 
 // TerminalRunner runs the agent and setup processes.
@@ -286,8 +326,10 @@ type TerminalRunner interface {
 // SessionStore records agent sessions; the sessions repository implements it.
 type SessionStore interface {
 	Start(session domain.AgentSession) error
-	// Reopen runs a resumed session again, from startedAt, in a terminal.
-	Reopen(sessionID string, terminalID string, startedAt time.Time) error
+	// Reopen runs a resumed session again, as it now starts.
+	Reopen(session domain.AgentSession) error
+	// SetMode notes the mode the agent of a session went on in.
+	SetMode(sessionID string, mode string) error
 	SetProviderSessionIdentifier(sessionID string, identifier string) error
 	End(sessionID string, endedAt time.Time, exitCode int) error
 	Interrupt(sessionID string, endedAt time.Time) error
@@ -295,6 +337,8 @@ type SessionStore interface {
 	InterruptOpen(running []string) error
 	LatestForAgent(taskID string, terminalID string) (domain.AgentSession, error)
 	Find(sessionID string) (domain.AgentSession, error)
+	// List returns the sessions of a task, newest first.
+	List(taskID string) ([]domain.AgentSession, error)
 }
 
 // BranchReader tells which branch a worktree has checked out.

@@ -42,7 +42,11 @@ func (notifier *Notifier) SetKindEnabled(kind string, enabled bool) error {
 	if enabled {
 		value = "true"
 	}
-	return notifier.settings.Set(kindSettingKeyPrefix+kind, value)
+	if err := notifier.settings.Set(kindSettingKeyPrefix+kind, value); err != nil {
+		return err
+	}
+	notifier.refreshBadge()
+	return nil
 }
 
 func (notifier *Notifier) kindEnabled(kind string) bool {

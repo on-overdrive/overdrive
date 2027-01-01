@@ -1,0 +1,17 @@
+:host {
+  display: inline-flex;
+  flex: none;
+}
+/* Marks without a brand colour follow the text, so they suit every theme. */
+svg {
+  fill: currentColor;
+}
+.claude {
+  fill: #d97757;
+}
+.kimi-dot {
+  fill: #1783ff;
+}
+.faded {
+  opacity: 0.4;
+}

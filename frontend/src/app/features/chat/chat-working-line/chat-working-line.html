@@ -1,0 +1,15 @@
+@if (compacting()) {
+  <p class="working"><span class="spinner"></span>{{ 'Compacting the conversation…' | t }}</p>
+} @else {
+  <p class="working">
+    <span class="dot"></span>
+    @if (speakerName()) {
+      {{ '{name} is working…' | t: { name: speakerName() } }}
+    } @else {
+      {{ 'The agent is working…' | t }}
+    }
+    @if (activity(); as activity) {
+      <span class="activity" [title]="activity">{{ activity }}</span>
+    }
+  </p>
+}

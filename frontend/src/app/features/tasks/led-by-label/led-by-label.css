@@ -1,0 +1,20 @@
+:host {
+  flex: 0 1 auto;
+  min-width: 3em;
+  max-width: 55%;
+  height: 16px;
+  padding: 0 5px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--color-accent) 55%, transparent);
+  border-radius: 8px;
+  color: var(--color-accent);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+:host(:hover) {
+  background: var(--color-accent-soft);
+}

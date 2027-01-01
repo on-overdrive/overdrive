@@ -1,0 +1,81 @@
+<app-dialog-frame
+  [title]="'Start from a {tracker} issue' | t: { tracker: trackerName() }"
+  [width]="640"
+  (closed)="close()"
+>
+  <div class="tools">
+    <input
+      class="text-input"
+      type="search"
+      autofocus
+      [attr.aria-label]="'Search every issue' | t"
+      [placeholder]="'Search every issue' | t"
+      (input)="search($any($event.target).value)"
+    />
+    @if (newTasks.projects().length > 1) {
+      <app-select-menu
+        [label]="'Project' | t"
+        [options]="projectOptions()"
+        [value]="projects.chosen()?.id ?? automaticProject"
+        [disabled]="!!starting()"
+        (valueChange)="projects.choose($event)"
+      />
+    }
+    <app-icon-button
+      icon="refresh"
+      label="Look for new issues"
+      [disabled]="loading()"
+      (pressed)="refresh()"
+    />
+  </div>
+  @if (!query()) {
+    <p class="note">
+      {{ 'Assigned to you and not started yet. Click one to start it in the workflow' | t }}
+      @if (!projects.chosen()) {
+        {{ 'The agent picks its project' | t }}
+      }
+    </p>
+  }
+  @if (failure(); as failure) {
+    <p class="note failure" role="alert">{{ failure }}</p>
+  }
+  <ul [attr.aria-busy]="loading()">
+    @for (row of rows(); track row.issue.key) {
+      <li>
+        <button type="button" class="issue" [disabled]="!!starting()" (click)="choose(row.issue)">
+          <span class="words">
+            <span class="summary">{{ row.issue.summary }}</span>
+            <span class="facts">
+              <span class="key">{{ row.issue.key }}</span>
+              {{ row.facts }}
+            </span>
+          </span>
+          @if (starting() === row.issue.key) {
+            <span class="state">{{ 'Starting…' | t }}</span>
+          } @else if (row.task) {
+            <span class="state">
+              <app-icon name="factory" [size]="12" />{{ 'Already in the factory' | t }}
+            </span>
+          } @else {
+            <span class="state start"><app-icon name="play" [size]="12" />{{ 'Start' | t }}</span>
+          }
+        </button>
+      </li>
+    } @empty {
+      @if (loading()) {
+        <li class="empty">{{ 'Reading your issues…' | t }}</li>
+      } @else if (!failure()) {
+        <li class="empty">
+          {{
+            (query() ? 'No issue matches' : 'No issue assigned to you is waiting to be started') | t
+          }}
+        </li>
+      }
+    }
+  </ul>
+  <ng-container dialog-footer>
+    <button type="button" class="button" [disabled]="!!starting()" (click)="writeTask()">
+      {{ 'Write a task instead' | t }}
+    </button>
+  </ng-container>
+</app-dialog-frame>

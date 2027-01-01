@@ -107,3 +107,31 @@ func TestInterruptOnlyStopsATurn(t *testing.T) {
 		t.Fatalf("error = %v, typed %q", err, terminal.writes)
 	}
 }
+
+func TestTellForUserReachesAnAgentWithoutAnInstruction(t *testing.T) {
+	terminalID := domain.AgentTerminalID("task")
+	running := GuidedAgent{TaskID: "task", TerminalID: terminalID, Running: true, ReportsRequests: true}
+	asking := running
+	asking.Asking = true
+	cases := map[string]struct {
+		printed string
+		agent   GuidedAgent
+		typed   bool
+	}{
+		"at its first prompt":  {printed: "Welcome to Claude Code\r\n❯ ", agent: running, typed: true},
+		"asks to trust":        {printed: trustQuestionOfARepository, agent: running},
+		"asks something new":   {printed: "Use this key?\r\n❯ No\r\n  Yes\r\nEnter to confirm · esc to cancel", agent: running},
+		"asks for permission":  {printed: "❯ ", agent: asking},
+		"does not run anymore": {printed: "❯ ", agent: GuidedAgent{TaskID: "task", TerminalID: terminalID}},
+	}
+	for name, testCase := range cases {
+		t.Run(name, func(t *testing.T) {
+			terminal := &rewindTerminal{printed: testCase.printed}
+			service := NewService(guidedSession{"claude-code"}, guidedTranscript{}, terminal, nil, nil)
+			err := TellForUser(service, testCase.agent, "Add a sentence")
+			if (err == nil) != testCase.typed || (len(terminal.writes) > 0) != testCase.typed {
+				t.Fatalf("error = %v, typed %q", err, terminal.writes)
+			}
+		})
+	}
+}

@@ -10,9 +10,12 @@ import (
 
 const (
 	searchResultLimit = 20
-	searchFields      = "summary,status,issuetype"
+	readyIssueLimit   = 50
+	searchFields      = "summary,status,issuetype,priority"
 	// myOpenIssues is what an empty search lists.
 	myOpenIssues = "assignee = currentUser() AND statusCategory != Done ORDER BY updated DESC"
+	// myReadyIssues are those nobody started, the most urgent first.
+	myReadyIssues = `assignee = currentUser() AND statusCategory = "To Do" ORDER BY priority DESC, updated DESC`
 )
 
 // jqlReservedCharacters break a text search; they become spaces.
@@ -24,14 +27,24 @@ var jqlReservedCharacters = strings.NewReplacer(
 // SearchIssues finds issues: the user's open issues for an empty query, an
 // issue by its key, or issues whose text matches the words.
 func (service *Service) SearchIssues(query string) ([]IssueSummary, error) {
+	return service.search(searchJQL(query), searchResultLimit)
+}
+
+// ReadyIssues lists the issues of the user that wait to be started, the most
+// urgent first.
+func (service *Service) ReadyIssues() ([]IssueSummary, error) {
+	return service.search(myReadyIssues, readyIssueLimit)
+}
+
+func (service *Service) search(jql string, limit int) ([]IssueSummary, error) {
 	credentials, err := service.credentials()
 	if err != nil {
 		return nil, err
 	}
 	parameters := url.Values{
-		"jql":        {searchJQL(query)},
+		"jql":        {jql},
 		"fields":     {searchFields},
-		"maxResults": {strconv.Itoa(searchResultLimit)},
+		"maxResults": {strconv.Itoa(limit)},
 	}
 	var response struct {
 		Issues []issueResponse `json:"issues"`
@@ -53,6 +66,7 @@ func (service *Service) SearchIssues(query string) ([]IssueSummary, error) {
 			Type:           issue.Type,
 			Status:         issue.Status,
 			StatusCategory: issue.StatusCategory,
+			Priority:       issue.Priority,
 			URL:            issue.URL,
 		})
 	}

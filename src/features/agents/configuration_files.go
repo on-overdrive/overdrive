@@ -98,8 +98,8 @@ func createConfigurationFile(file ConfigurationFile) error {
 	if err != nil {
 		return fmt.Errorf("could not create %s: %w", file.Name, err)
 	}
-	defer handle.Close()
-	if _, err := handle.WriteString(file.initialContent); err != nil {
+	_, writeErr := handle.WriteString(file.initialContent)
+	if err := errors.Join(writeErr, handle.Close()); err != nil {
 		return fmt.Errorf("could not write %s: %w", file.Name, err)
 	}
 	return nil

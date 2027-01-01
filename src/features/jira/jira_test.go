@@ -101,7 +101,7 @@ func TestReadsAnIssueWithTheSavedCredentials(t *testing.T) {
 		}
 	}
 	rich, err := service.Issue("WEB-43")
-	if err != nil || rich.Description != "First\nSecond" || rich.Parent != nil {
+	if err != nil || rich.Description != "First\n\nSecond" || rich.Parent != nil {
 		t.Fatalf("description = %q, %v", rich.Description, err)
 	}
 }
@@ -173,6 +173,23 @@ func TestSearchesIssuesOnCloudAndFallsBackOnServer(t *testing.T) {
 	}
 	if searchedJQL != myOpenIssues {
 		t.Fatalf("empty search = %q", searchedJQL)
+	}
+}
+
+func TestListsTheIssuesReadyToStart(t *testing.T) {
+	var searchedJQL string
+	server := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
+		searchedJQL = request.URL.Query().Get("jql")
+		_, _ = writer.Write([]byte(`{"issues":[{"key":"WEB-7","fields":{"summary":"Ready","priority":{"name":"High"},` +
+			`"status":{"name":"To Do","statusCategory":{"key":"new"}}}}]}`))
+	}))
+	t.Cleanup(server.Close)
+	results, err := newConnectedService(t, server.URL, "secret").ReadyIssues()
+	if err != nil || len(results) != 1 || results[0].Key != "WEB-7" || results[0].Priority != "High" {
+		t.Fatalf("ready issues = %+v, %v", results, err)
+	}
+	if searchedJQL != myReadyIssues {
+		t.Fatalf("searched %q", searchedJQL)
 	}
 }
 

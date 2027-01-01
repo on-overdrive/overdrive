@@ -345,8 +345,10 @@ func TestDeletingAConversationRemovesWhatItScheduled(t *testing.T) {
 
 func TestABotWorkingOnItsOwnStaysSilentUnlessItTellsSomething(t *testing.T) {
 	service, _, workspaces, sessions := newTestService(t)
-	bot, _ := service.Create(Draft{Name: "Atlas", ProviderIdentifier: "claude-code"})
-	bot, _ = FindByName(service, "Atlas")
+	if _, err := service.Create(Draft{Name: "Atlas", ProviderIdentifier: "claude-code"}); err != nil {
+		t.Fatal(err)
+	}
+	bot, _ := FindByName(service, "Atlas")
 	quiet, _ := StartInBackground(service, bot.ID, "cve", "Check the CVE", "")
 	told, _ := StartInBackground(service, bot.ID, "servers", "Check the servers", "")
 	if !strings.HasSuffix(workspaces.started[0].Prompt, backgroundNote) {

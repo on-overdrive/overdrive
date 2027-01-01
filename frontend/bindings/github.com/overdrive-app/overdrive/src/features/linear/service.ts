@@ -44,6 +44,14 @@ export function Issue(key: string): $CancellablePromise<$models.Issue> {
 }
 
 /**
+ * ReadyIssues lists the issues of the user that wait to be started, the most
+ * urgent first.
+ */
+export function ReadyIssues(): $CancellablePromise<$models.IssueSummary[] | null> {
+    return $Call.ByID(619667720);
+}
+
+/**
  * Save checks the key against Linear, then stores it with the workspace it
  * belongs to. An empty key keeps the saved one and reads the workspace again.
  */

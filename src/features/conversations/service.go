@@ -64,12 +64,18 @@ type Service struct {
 	publisher *eventbus.Bus
 
 	mutex sync.Mutex
-	cache map[string]cachedConversation
-	files map[string]cachedFiles
+	// agents is nil until UseRunningAgents.
+	agents RunningAgentSource
+	// runningCommands is nil until UseRunningCommands.
+	runningCommands RunningCommandSource
+	cache           map[string]cachedConversation
+	files           map[string]cachedFiles
 	// skills holds those listed in the transcripts, by path.
 	skills map[string]cachedSkills
 	// subagentModels holds what each subagent runs with, by transcript.
 	subagentModels map[string]subagentModel
+	// subagentTokens is nil until UseSubagentTokens.
+	subagentTokens SubagentTokenSource
 	// shells follows the background commands of each running agent, by
 	// terminal; shellSnapshots holds those published, of the agents with any.
 	shells         map[string]*shellTracking
@@ -128,11 +134,12 @@ func (service *Service) Conversation(taskID string, terminalID string, knownRevi
 		// The agent saves its transcript once it receives a first message.
 		revision := "empty:" + session.ID
 		return Conversation{
-			Supported:    true,
-			Revision:     revision,
-			Changed:      revision != knownRevision,
-			Messages:     []Message{},
-			AsksForTrust: service.asksForTrust(terminalID, session, path),
+			Supported:      true,
+			Revision:       revision,
+			Changed:        revision != knownRevision,
+			Messages:       []Message{},
+			AsksForTrust:   service.asksForTrust(terminalID, session, path),
+			AsksInTerminal: service.asksInTerminal(terminalID),
 		}, nil
 	}
 	information, err := os.Stat(path)
@@ -141,14 +148,15 @@ func (service *Service) Conversation(taskID string, terminalID string, knownRevi
 	}
 	revision := fmt.Sprintf("%s:%d:%d", session.ID, information.Size(), information.ModTime().UnixNano())
 	asksForTrust := service.asksForTrust(terminalID, session, path)
+	asksInTerminal := service.asksInTerminal(terminalID)
 	if revision == knownRevision {
-		return Conversation{Supported: true, Revision: revision, Changed: false, AsksForTrust: asksForTrust}, nil
+		return Conversation{Supported: true, Revision: revision, Changed: false, AsksForTrust: asksForTrust, AsksInTerminal: asksInTerminal}, nil
 	}
 	messages, err := service.messagesOf(path, revision, read)
 	if err != nil {
 		return Conversation{}, err
 	}
-	conversation := Conversation{Supported: true, Revision: revision, Changed: true, Messages: messages, AsksForTrust: asksForTrust}
+	conversation := Conversation{Supported: true, Revision: revision, Changed: true, Messages: messages, AsksForTrust: asksForTrust, AsksInTerminal: asksInTerminal}
 	if len(messages) > maximumMessages {
 		conversation.Messages = messages[len(messages)-maximumMessages:]
 		conversation.Truncated = true
@@ -167,7 +175,7 @@ func (service *Service) messagesOf(path string, revision string, read func(io.Re
 	if err != nil {
 		return nil, fmt.Errorf("reading the transcript: %w", err)
 	}
-	defer file.Close()
+	defer func() { _ = file.Close() }()
 	messages, err := read(file)
 	if err != nil {
 		return nil, fmt.Errorf("reading the transcript: %w", err)
@@ -288,7 +296,7 @@ func (service *Service) Image(taskID string, terminalID string, reference string
 	if err != nil {
 		return "", failures.Wrap(failures.KindNotFound, "could not open the conversation", err)
 	}
-	defer file.Close()
+	defer func() { _ = file.Close() }()
 	image, found, err := read(file, reference)
 	if err != nil {
 		return "", fmt.Errorf("could not read the conversation: %w", err)

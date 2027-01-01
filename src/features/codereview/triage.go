@@ -120,9 +120,9 @@ const maximumDiffLength = 150_000
 // patchHeaderLines are the lines naming the file atop the patch of a hunk.
 const patchHeaderLines = 3
 
-// writeDiff writes the changes as a unified diff within the budget, then
+// WriteDiff writes the changes as a unified diff within the budget, then
 // lists the files left out.
-func writeDiff(changes []domain.FileChange) string {
+func WriteDiff(changes []domain.FileChange) string {
 	var builder strings.Builder
 	var leftOut []string
 	for _, change := range changes {

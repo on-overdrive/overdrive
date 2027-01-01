@@ -9,6 +9,31 @@ import (
 	"github.com/overdrive-app/overdrive/src/domain"
 )
 
+func TestShellTrackingFollowsCommandsMovedToTheBackground(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "transcript.jsonl")
+	transcript := `{"type":"assistant","uuid":"a1","timestamp":"2026-12-11T10:01:00Z","message":{"role":"assistant","content":[{"type":"tool_use","id":"t1","name":"Bash","input":{"command":"go test ./..."}},{"type":"tool_use","id":"t2","name":"Bash","input":{"command":"for i in 1 2 3; do sleep 30; done"}},{"type":"tool_use","id":"t3","name":"Bash","input":{"command":"npm run dev"}}]}}
+{"type":"user","uuid":"u1","timestamp":"2026-12-11T10:01:01Z","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"t1","content":"ok"}]}}
+{"type":"user","uuid":"u2","timestamp":"2026-12-11T10:02:00Z","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"t2","content":"Command was moved to the background (ID: b2) so that a message that arrived while it was running can reach you; it was not interrupted. Output is being written to: /tmp/b2.output. You will be notified when it completes."}]}}
+{"type":"user","uuid":"u3","timestamp":"2026-12-11T10:02:00Z","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"t3","content":"Command was manually backgrounded by user with ID: b3. Output is being written to: /tmp/b3.output"}]}}
+`
+	if err := os.WriteFile(path, []byte(transcript), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	tracking := newShellTracking("task", domain.AgentSession{ID: "s1", StartedAt: time.Date(2026, 12, 11, 10, 0, 0, 0, time.UTC)}, path)
+	if err := tracking.readAdded(); err != nil {
+		t.Fatal(err)
+	}
+	if len(tracking.shells) != 2 || len(tracking.starting) != 0 {
+		t.Fatalf("shells = %+v, starting = %+v", tracking.shells, tracking.starting)
+	}
+	if shell := tracking.shells[0]; shell.ID != "b2" || shell.script != "for i in 1 2 3; do sleep 30; done" || shell.outputPath != "/tmp/b2.output" {
+		t.Fatalf("shell = %+v", shell)
+	}
+	if shell := tracking.shells[1]; shell.ID != "b3" || shell.script != "npm run dev" {
+		t.Fatalf("shell = %+v", shell)
+	}
+}
+
 func TestShellTrackingFollowsBackgroundCommands(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "transcript.jsonl")
 	write := func(content string) {

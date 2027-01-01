@@ -1,0 +1,12 @@
+@if (tasks.selectedTask(); as task) {
+  <app-branch-status [worktreePath]="task.worktreePath" />
+  @if (task.branch) {
+    <app-review-card [task]="task" />
+  }
+  <app-commit-form [stagedCount]="changes.staged().length" />
+  @if (changes.hidesSubmoduleEdits()) {
+    <app-hidden-submodules-note />
+  }
+  <app-change-group [title]="'Staged' | t" [changes]="changes.staged()" [staged]="true" />
+  <app-change-group [title]="'Changes' | t" [changes]="changes.unstaged()" [staged]="false" />
+}

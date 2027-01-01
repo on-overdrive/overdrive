@@ -35,10 +35,27 @@ export enum Channel {
 
     /**
      * ChannelDevelopment also offers the prereleases published from the
-     * develop branch, tagged such as v1.2.3-dev.
+     * develop branch, tagged such as v1.2.3-dev or v1.2.3-dev2.
      */
     ChannelDevelopment = "dev",
 };
+
+/**
+ * PublishedVersion is a release the user can choose to install.
+ */
+export interface PublishedVersion {
+    "version": string;
+
+    /**
+     * PublishedAt is an RFC 3339 date.
+     */
+    "publishedAt": string;
+
+    /**
+     * Prerelease marks a version of the development channel.
+     */
+    "prerelease": boolean;
+}
 
 /**
  * Release describes the update offered to the user.
@@ -67,6 +84,12 @@ export interface Release {
      * newest first.
      */
     "changes": ChangelogVersion[] | null;
+
+    /**
+     * Older tells that this release is older than the running version: the
+     * user chose to go back to it.
+     */
+    "older": boolean;
 }
 
 /**

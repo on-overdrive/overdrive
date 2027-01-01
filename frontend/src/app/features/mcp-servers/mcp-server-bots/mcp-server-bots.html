@@ -1,0 +1,24 @@
+<h3 class="card-title">{{ 'Bots' | t }}</h3>
+<div class="card">
+  @for (bot of bots.bots(); track bot.id) {
+    <label class="row">
+      <app-bot-portrait [bot]="bot" [size]="28" />
+      <span class="row-text">
+        <span class="row-label">{{ bot.name }}</span>
+      </span>
+      <input
+        type="checkbox"
+        class="switch"
+        [attr.aria-label]="'Give {server} to {bot}' | t: { server: server().name, bot: bot.name }"
+        [checked]="gets(bot, server().id)"
+        [disabled]="!server().enabled"
+        (change)="give(bot, $any($event.target).checked)"
+      />
+    </label>
+  } @empty {
+    <p class="empty">{{ 'No bot yet' | t }}</p>
+  }
+  @if (!server().enabled && bots.bots().length > 0) {
+    <p class="note">{{ 'Turn the server on to give it to a bot' | t }}</p>
+  }
+</div>

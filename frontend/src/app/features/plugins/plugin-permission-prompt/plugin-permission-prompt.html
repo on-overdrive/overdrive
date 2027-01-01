@@ -1,0 +1,32 @@
+@if (request(); as request) {
+  <section class="prompt" role="alertdialog" [attr.aria-label]="'Plugin permission request' | t">
+    <header>
+      <app-icon name="settings" [size]="14" />
+      <span>{{ 'Plugin permission' | t }}</span>
+      @if (count() > 1) {
+        <span class="count">{{ '1 of {count}' | t: { count: count() } }}</span>
+      }
+    </header>
+    <p class="question">
+      <strong>{{ request.pluginName }}</strong>
+      {{ 'asks for this permission:' | t }}
+      <strong class="permission">{{ permission().title | t: permission().parameters }}</strong>
+    </p>
+    <p class="description">{{ permission().description | t: permission().parameters }}</p>
+    @if (request.detail) {
+      <pre class="detail monospace">{{ request.detail }}</pre>
+    }
+    <div class="answers">
+      <button type="button" class="button small ghost" [disabled]="busy()" (click)="decide(deny)">
+        {{ 'Deny' | t }}
+      </button>
+      <span class="spacer"></span>
+      <button type="button" class="button small" [disabled]="busy()" (click)="decide(always)">
+        {{ 'Always allow' | t }}
+      </button>
+      <button type="button" class="button small primary" [disabled]="busy()" (click)="decide(once)">
+        {{ 'Allow once' | t }}
+      </button>
+    </div>
+  </section>
+}

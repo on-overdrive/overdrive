@@ -4,7 +4,8 @@ package sourcecontrol
 
 import (
 	"context"
-	"os"
+	"errors"
+	"io/fs"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -72,6 +73,9 @@ func (service *Service) DiscardFiles(worktreePath string, paths []string) error 
 	ctx := context.Background()
 	runner := gitcommand.NewRunner(worktreePath)
 	for _, path := range paths {
+		if !isFileOfWorktree(path) {
+			return failures.New(failures.KindInvalidInput, path+" is not a file of the worktree")
+		}
 		if _, err := runner.Run(ctx, "ls-files", "--error-unmatch", "--", path); err != nil {
 			if err := removeInside(worktreePath, path); err != nil {
 				return err
@@ -79,31 +83,54 @@ func (service *Service) DiscardFiles(worktreePath string, paths []string) error 
 			continue
 		}
 		if _, err := runner.Run(ctx, "checkout", "--", path); err != nil {
-			return failures.Wrap(failures.KindGitFailed, "could not discard "+path, err)
+			return gitFailure("could not discard "+path, err)
 		}
 	}
 	return nil
 }
 
-// Commit records the staged changes and returns the new commit hash.
+// Commit records the staged changes and returns the new commit hash. Where an
+// agent in a sandbox could write, the hooks run in that sandbox: one that fails
+// is a failure of its own kind, as is a sandbox that does not start.
 func (service *Service) Commit(worktreePath string, message string) (string, error) {
+	return commit(gitcommand.NewRunner(worktreePath), message)
+}
+
+// CommitWithoutHooks commits as Commit does, without any hook: only the user
+// may choose it.
+func (service *Service) CommitWithoutHooks(worktreePath string, message string) (string, error) {
+	return commit(gitcommand.NewRunner(worktreePath).WithoutHooks(), message)
+}
+
+func commit(runner *gitcommand.Runner, message string) (string, error) {
+	worktreePath := runner.WorkingDirectory()
 	if strings.TrimSpace(message) == "" {
 		return "", failures.New(failures.KindInvalidInput, "write a commit message")
 	}
 	if staged, _ := run(worktreePath, "diff", "--cached", "--name-only"); strings.TrimSpace(staged) == "" {
 		return "", failures.New(failures.KindInvalidInput, "stage changes before committing")
 	}
-	runner := gitcommand.NewRunner(worktreePath)
 	if _, err := runner.RunWithInput(context.Background(), strings.NewReader(message), "commit", "--file", "-", "--cleanup=strip"); err != nil {
-		return "", failures.Wrap(failures.KindGitFailed, "the commit failed", err)
+		return "", gitFailure("the commit failed", err)
 	}
 	hash, err := run(worktreePath, "rev-parse", "HEAD")
 	return strings.TrimSpace(hash), err
 }
 
 // Push sends the branch to its upstream, setting origin as upstream on the
-// first push. It never forces.
+// first push. It never forces. Its hook runs as those of Commit do.
 func (service *Service) Push(worktreePath string) error {
+	return service.push(gitcommand.NewRunner(worktreePath))
+}
+
+// PushWithoutHooks pushes as Push does, without any hook: only the user may
+// choose it.
+func (service *Service) PushWithoutHooks(worktreePath string) error {
+	return service.push(gitcommand.NewRunner(worktreePath).WithoutHooks())
+}
+
+func (service *Service) push(runner *gitcommand.Runner) error {
+	worktreePath := runner.WorkingDirectory()
 	status, err := service.Status(worktreePath)
 	if err != nil {
 		return err
@@ -115,10 +142,10 @@ func (service *Service) Push(worktreePath string) error {
 		return failures.New(failures.KindConflict, "the repository has no "+defaultRemote+" remote to push to")
 	}
 	if status.Upstream != "" {
-		_, err = run(worktreePath, "push")
+		_, err = runWith(runner, "push")
 		return err
 	}
-	_, err = run(worktreePath, "push", "--set-upstream", defaultRemote, status.Branch)
+	_, err = runWith(runner, "push", "--set-upstream", defaultRemote, status.Branch)
 	return err
 }
 
@@ -190,25 +217,65 @@ func apply(request HunkRequest, options ...string) error {
 	arguments = append(arguments, "-")
 	_, err := gitcommand.NewRunner(request.WorktreePath).RunWithInput(context.Background(), strings.NewReader(patch), arguments...)
 	if err != nil {
+		if failure := gitFailure("", err); saysWhy(failure) {
+			return failure
+		}
 		return failures.Wrap(failures.KindConflict, "the file changed since the diff was read; refresh and try again", err)
 	}
 	return nil
 }
 
 func run(worktreePath string, arguments ...string) (string, error) {
-	output, err := gitcommand.NewRunner(worktreePath).Run(context.Background(), arguments...)
+	return runWith(gitcommand.NewRunner(worktreePath), arguments...)
+}
+
+func runWith(runner *gitcommand.Runner, arguments ...string) (string, error) {
+	output, err := runner.Run(context.Background(), arguments...)
 	if err != nil {
-		return output, failures.Wrap(failures.KindGitFailed, "git "+arguments[0]+" failed", err)
+		return output, gitFailure("git "+arguments[0]+" failed", err)
 	}
 	return output, nil
 }
 
+// isFileOfWorktree reports whether a path names something inside the
+// worktree, not the worktree itself: discarding "." would throw away every
+// change, and deleting it the whole worktree.
+func isFileOfWorktree(path string) bool {
+	native := filepath.FromSlash(path)
+	return filepath.IsLocal(native) && filepath.Clean(native) != "."
+}
+
+// removeInside deletes a file or folder of the worktree, never the worktree
+// itself nor anything a symbolic link on the way leads to.
 func removeInside(worktreePath string, path string) error {
-	target := filepath.Join(worktreePath, filepath.Clean(path))
-	if relative, err := filepath.Rel(worktreePath, target); err != nil || strings.HasPrefix(relative, "..") {
-		return failures.New(failures.KindInvalidInput, path+" is outside the worktree")
+	outside := failures.New(failures.KindInvalidInput, path+" is not a file of the worktree")
+	if !isFileOfWorktree(path) {
+		return outside
 	}
-	if err := os.RemoveAll(target); err != nil {
+	native := filepath.FromSlash(path)
+	root, err := filepath.EvalSymlinks(worktreePath)
+	if err != nil {
+		return failures.Wrap(failures.KindNotFound, "the worktree folder does not exist", err)
+	}
+	target := filepath.Join(root, native)
+	// The file itself goes as it is, a link included; the folders leading to
+	// it must stay in the worktree.
+	parent, err := filepath.EvalSymlinks(filepath.Dir(target))
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil
+	}
+	if err != nil {
+		return failures.Wrap(failures.KindGitFailed, "could not delete "+path, err)
+	}
+	if relative, err := filepath.Rel(root, parent); err != nil || !filepath.IsLocal(relative) {
+		return outside
+	}
+	// The folder may become a link between the look above and the removal.
+	folder, err := gitcommand.OpenFolder(parent, ".", false)
+	if err == nil {
+		err = errors.Join(folder.RemoveAll(filepath.Base(target)), folder.Close())
+	}
+	if err != nil {
 		return failures.Wrap(failures.KindGitFailed, "could not delete "+path, err)
 	}
 	return nil

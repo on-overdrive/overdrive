@@ -10,7 +10,9 @@ function status(version: string | null): Status {
     currentVersion: '0.8.0',
     state: version ? 'available' : 'up-to-date',
     installBlocker: '',
-    release: version ? { version, name: '', publishedAt: '', url: '', size: 0, changes: [] } : null,
+    release: version
+      ? { version, name: '', publishedAt: '', url: '', size: 0, changes: [], older: false }
+      : null,
   };
 }
 

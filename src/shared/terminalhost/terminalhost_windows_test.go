@@ -9,6 +9,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/overdrive-app/overdrive/src/shared/confinement"
 )
 
 const hostArgument = "act-as-terminal-host"
@@ -106,4 +108,92 @@ func TestADetachedHostOutlivesTheApplicationOnWindows(t *testing.T) {
 		t.Fatalf("Write() error = %v", err)
 	}
 	readUntil(t, attached[0].Process, "got after")
+}
+
+func TestAConfinedTerminalWritesOnlyToItsFolders(t *testing.T) {
+	root := t.TempDir()
+	worktree, outside := filepath.Join(root, "worktree"), filepath.Join(root, "outside")
+	for _, folder := range []string{worktree, outside} {
+		if err := os.Mkdir(folder, 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	confined := powershell(`Set-Content inside.txt written; ` +
+		`try { Set-Content -ErrorAction Stop ..\outside\refused.txt written; 'outside open' } catch { 'outside closed' }`)
+	confined.Directory = worktree
+	confined.Confinement = &confinement.Confinement{
+		WritableFolders: []string{worktree},
+		TemporaryFolder: filepath.Join(root, "temporary"),
+	}
+
+	process, err := Local{}.Spawn(confined)
+	if err != nil {
+		t.Fatalf("Spawn() error = %v", err)
+	}
+	defer process.Close()
+	readUntil(t, process, "outside closed")
+
+	if _, err := os.Stat(filepath.Join(worktree, "inside.txt")); err != nil {
+		t.Errorf("the worktree is not writable: %v", err)
+	}
+	if _, err := os.Stat(filepath.Join(outside, "refused.txt")); err == nil {
+		t.Error("the process wrote outside its worktree")
+	}
+}
+
+func TestAHostThatCannotConfineIsReplacedAndKeepsItsProcesses(t *testing.T) {
+	executable, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	directory, err := os.MkdirTemp(filepath.Dir(executable), "host-*")
+	if err != nil {
+		t.Fatal(err)
+	}
+	first := &Launcher{executable: executable, directory: directory, arguments: []string{hostArgument}}
+	const waitForInput = `Write-Output before; $line = Read-Host; Write-Output "got $line"; Start-Sleep 5`
+	process, err := first.Spawn(powershell(waitForInput))
+	if err != nil {
+		t.Fatalf("Spawn() error = %v", err)
+	}
+	readUntil(t, process, "before")
+	earlier := first.host
+	// As a host started by a version without the sandbox.
+	earlier.confines = false
+
+	root := t.TempDir()
+	confined := powershell(waitForInput)
+	confined.Directory = root
+	confined.Confinement = &confinement.Confinement{WritableFolders: []string{root}, TemporaryFolder: filepath.Join(root, "temporary")}
+	sandboxed, err := first.Spawn(confined)
+	if err != nil {
+		t.Fatalf("Spawn() of a confined process: %v", err)
+	}
+	if first.host == earlier || !earlier.alive() {
+		t.Fatal("the confined process needs a host of its own, beside the earlier one")
+	}
+	readUntil(t, sandboxed, "before")
+
+	if kept, err := first.Detach(); err != nil || len(kept) != 2 {
+		t.Fatalf("Detach() = %d processes, %v, want 2", len(kept), err)
+	}
+	second := &Launcher{executable: executable, directory: directory, arguments: first.arguments}
+	attached, err := second.Reattach()
+	if err != nil || len(attached) != 2 {
+		t.Fatalf("Reattach() = %d processes, %v, want 2", len(attached), err)
+	}
+	t.Cleanup(func() {
+		_ = second.host.connection.Close()
+		for _, replaced := range second.earlier {
+			_ = replaced.host.connection.Close()
+		}
+		time.Sleep(time.Second)
+		_ = os.RemoveAll(directory)
+	})
+	for _, found := range attached {
+		if err := found.Process.Write([]byte("after\r")); err != nil {
+			t.Fatalf("Write() error = %v", err)
+		}
+		readUntil(t, found.Process, "got after")
+	}
 }

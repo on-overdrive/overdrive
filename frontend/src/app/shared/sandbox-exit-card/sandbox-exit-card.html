@@ -1,0 +1,32 @@
+<p class="title">
+  <app-icon name="question" [size]="14" />{{ 'Run this command outside the sandbox?' | t }}
+</p>
+<ng-content />
+<pre class="command monospace">{{ exit().command }}</pre>
+@if (exit().directory !== '.') {
+  <p class="directory">{{ 'In the folder {folder}' | t: { folder: exit().directory } }}</p>
+}
+@if (exit().reason) {
+  <p class="reason">“{{ exit().reason }}”</p>
+}
+<p class="note">
+  {{
+    'It runs with all your rights. For the session or the project, only this exact command is allowed, but the agent can still change a script it starts.'
+      | t
+  }}
+</p>
+<div class="actions">
+  <button type="button" class="button small ghost" (click)="decided.emit(decision.DecisionDeny)">
+    {{ 'Deny' | t }}
+  </button>
+  <span class="spacer"></span>
+  <button type="button" class="button small" (click)="decided.emit(decision.DecisionProject)">
+    {{ 'Always for this project' | t }}
+  </button>
+  <button type="button" class="button small" (click)="decided.emit(decision.DecisionSession)">
+    {{ 'Allow for this session' | t }}
+  </button>
+  <button type="button" class="button small primary" (click)="decided.emit(decision.DecisionOnce)">
+    {{ 'Allow once' | t }}
+  </button>
+</div>

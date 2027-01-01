@@ -1,0 +1,22 @@
+@for (trigger of triggers(); track trigger.key) {
+  <div class="trigger" [class.paused]="trigger.paused">
+    <app-icon [name]="trigger.icon" [size]="14" />
+    <div class="text">
+      <span class="label"
+        >{{ trigger.label | t: trigger.values }}
+        @if (trigger.paused) {
+          <span class="badge">{{ 'Paused' | t }}</span>
+        }
+      </span>
+      <span class="prompt">{{ trigger.prompt }}</span>
+    </div>
+  </div>
+} @empty {
+  <p class="hint">{{ 'Nothing wakes the bot on its own yet' | t }}</p>
+}
+<p class="hint">
+  {{
+    'Ask the bot in a conversation to plan a task or to react when Overdrive opens or the computer wakes'
+      | t
+  }}
+</p>

@@ -1,0 +1,42 @@
+:host {
+  display: block;
+  --switch-width: 30px;
+}
+.group-title {
+  margin: 0;
+  padding: var(--space-5) var(--space-6) 0;
+  color: var(--color-text-subtle);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+.row + .group-title,
+.outcome + .row {
+  border-top: 1px solid var(--color-border);
+}
+/* The text wraps in a narrow window, so the controls stay in line. */
+.row {
+  flex-wrap: nowrap;
+}
+.control {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+/* The sounds of a kind's outcomes line up with those of the other kinds. */
+.outcome {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  padding: 0 calc(var(--space-6) * 2 + var(--switch-width)) var(--space-4) calc(var(--space-6) * 2);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+}
+.outcome > .row-text {
+  flex-basis: 0;
+}
+.outcome:has(+ .row) {
+  padding-bottom: var(--space-5);
+}
+.off > .row-text {
+  opacity: 0.6;
+}

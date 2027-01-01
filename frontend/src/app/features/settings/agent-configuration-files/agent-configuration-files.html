@@ -1,0 +1,15 @@
+<span class="field-label">{{ 'Configuration of the user' | t }}</span>
+<ul>
+  @for (file of files(); track file.path) {
+    <li>
+      <span class="text">
+        <span class="name">{{ file.name }}</span>
+        <span class="description">{{ file.description | t }}</span>
+        <span class="path" [title]="file.path">{{ file.path }}</span>
+      </span>
+      <button type="button" class="button small" (click)="chooseEditor($event, file)">
+        {{ (file.exists ? 'Open in…' : 'Create in…') | t }}
+      </button>
+    </li>
+  }
+</ul>

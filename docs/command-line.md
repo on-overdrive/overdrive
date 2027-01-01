@@ -85,6 +85,35 @@ tasks started from one workspace: give those of each change their own names.
 Bots lead no team, and neither does a task created with `--no-agent` join one.
 Deleting the lead leaves its members as tasks of their own.
 
+## Stages
+
+The stages are those of the factory, an experiment to turn on in the settings,
+under General. While it is off, agents hear nothing of them.
+
+Each agent is told the stage of its task in the workflow of the factory, the
+instruction of that stage and the stages that may follow. It moves the task on
+itself once the work of the stage is done:
+
+```sh
+"$OVERDRIVE_CLI" stage show
+"$OVERDRIVE_CLI" stage finish "Implementation" --report "Added the cart; no test covers discounts"
+"$OVERDRIVE_CLI" stage finish "Review" --next "Implementation"
+"$OVERDRIVE_CLI" stage move login --to "Review"
+```
+
+`--report` tells whoever works in the next stage what was done, found and left.
+It is needed when that stage goes on in another conversation. When the stage
+asks for checks, `stage finish` answers at once that they run: the agent ends its
+turn, the task moves on once they pass, and the agent is told what fails.
+
+`stage finish` answers with the new stage and its instruction, which the agent
+goes on with in the same turn. An agent only follows the links of the workflow,
+and does not end a stage that is for you. When you ask for changes, in the
+factory or in its chat, it takes the task back to its stage with
+`stage move --to "Implementation"`, then finishes that stage again. A task also
+moves when its pull request opens or is merged, to the stage that takes those;
+its agent then gets the instruction of that stage, unless it is stopped.
+
 ## Agents that share a folder
 
 Two agents can work in the same workspace, each in its tab: they share its
@@ -171,6 +200,119 @@ alone, unless you ask them to change it: `--save` does that.
 `overdrive ssh` lets the agent of a task use the SSH connections you saved,
 once you allow it. See [SSH connections](ssh-connections.md).
 
+## Leaving the sandbox
+
+An agent whose sandbox blocks a command can ask you to run it outside, with
+`overdrive sandbox run --reason TEXT -- COMMAND` or the `sandbox_run` tool. The
+request shows in its chat, in the factory, or over the window elsewhere, and
+Overdrive runs nothing until you answer, whatever the permission mode of the
+agent:
+
+- **Deny** tells the agent, which looks for another way.
+- **Allow once** runs the command this time.
+- **Allow for this session** also allows it until the agent stops.
+- **Always for this project** also allows it for every agent of the project,
+  until you revoke it in the settings of the agent, under Sandbox. Given for the
+  command of the [checks](workflows.md#before-a-task-moves-on) at the root of the
+  worktree, it lets the checks run outside the sandbox too.
+
+The last two allow this exact command in this folder: `docker compose up` does
+not allow `docker compose down`. An agent can still change a script such a
+command starts, like `./deploy.sh`. The command runs with all your rights, for
+2 minutes unless the agent asks for more, up to 30. A request left without an
+answer for 10 minutes counts as denied. On Windows, where the sandbox holds the
+whole agent, agents cannot leave it yet.
+
+## Reading a repository an agent in the sandbox could write
+
+Git runs programs a repository sets up, such as hooks, filters, diff and merge
+drivers and file monitors. An agent in the sandbox can write such a program, or
+add a nested repository that names one, and Overdrive runs git outside the
+sandbox. So once an agent ran in the sandbox in a project, and from then on,
+Overdrive reads its worktrees and its main checkout without running any program:
+
+- The reads use a configuration of their own, with only the settings that name
+  no program, such as the ignored files or the line endings.
+- The edits inside submodules are not shown, only that a submodule is at another
+  commit. The changes say so.
+- Files that go through a filter, such as those of Git LFS or git-crypt, are
+  compared as they are on the disk, so they may show as modified.
+- An object missing from a partial clone is not fetched.
+
+This covers the changes, the history, the branches, the search and what deleting
+a worktree would lose.
+
+## Changing a repository an agent in the sandbox could write
+
+In the same projects, what Overdrive changes runs in the sandbox of the agents,
+with the hooks, the filters and the merge drivers of the repository: staging,
+discarding, commits, merges, rebases, reverts and changes of branch. There, a
+hook writes only to the worktree, its git repository, the package caches and a
+temporary folder. It reads no credentials and reaches local ports only; on
+Windows, neither what it reads nor the network is limited. When the sandbox
+cannot start, nothing runs and Overdrive says why.
+
+- When a hook stops a commit, a push, a merge, a rebase or a pull, or the change
+  of a branch on its remote, Overdrive shows what it said and offers to go on
+  without the hooks. It never skips them by itself. Giving up leaves the branch
+  as it was, but what a pull fetched stays. Without the hooks, git still runs in
+  the sandbox.
+- Git follows the links it finds in a git folder, and an agent can leave some
+  there. So everything that writes to the repository does it in the sandbox,
+  branches and tags included, where a link leads nowhere else. Nothing runs when
+  the worktree or the git folder has itself become a link, and the message names
+  it. A project you moved yourself, leaving a link in its place, still works as
+  long as no agent in the sandbox can write where that link is.
+- What Overdrive writes itself for an agent, such as the context of its task or a
+  plugin, goes through no link either. When `.overdrive` or `.opencode` is one in
+  the worktree, the agent does not start and the message names it.
+- The temporary folder of these commands is one of Overdrive, where no agent in
+  the sandbox writes, the same as for the checks. A package cache that is a link,
+  such as an `~/.npm` moved to another disk, stays read only for the hooks.
+- Your commits are signed once the sandbox ended, with the program of your own
+  configuration of git. A commit that cannot be signed is undone. Only the
+  commits you asked for are signed: when a hook or an agent added others, none
+  is, all stay and Overdrive says so. A hook still can change the files of a
+  commit before you sign it, as hooks that format code do.
+- Fetches, pushes and signatures need your credentials or your keys, so they run
+  outside the sandbox, without any hook and with your own configuration, in a
+  copy of what names the commits. What they bring then enters the repository from
+  inside the sandbox. The `pre-push` hook runs in the sandbox before. A pull is a
+  fetch, then a merge or a rebase.
+- A setting of the repository that tells how to reach a remote is refused when it
+  could run a program or send a password elsewhere, such as `http.proxy` or a
+  `core.sshCommand` that does more than choose a key. Set it in your own
+  configuration, with `git config --global`. A remote in a folder the agents may
+  write is refused too.
+- The babysitter skips the hooks. So do the worktrees of the tasks when they are
+  added or removed: a `post-checkout` hook does not run there. Use the scripts of
+  the project to prepare a new worktree.
+- A merge, a rebase, a pull, a cherry-pick, a revert or a change of branch that
+  would change what the sandbox protects, such as `.claude/settings.json` or
+  `.mcp.json`, is refused before it starts: do it in a terminal. On Windows the
+  sandbox does not protect these files, and nothing is refused.
+- Git LFS downloads nothing in the sandbox: a file it lacks stays a pointer until
+  you run `git lfs pull`. Pushing without the hooks does not send its files.
+
+Some ways are not closed:
+
+- On Windows, the programs a read could run are turned off by name rather than
+  left out, so one an agent adds at that very moment could still run. Creating,
+  renaming and deleting a branch also happen outside the sandbox there, and
+  follow a folder an agent linked elsewhere.
+- On Linux and Windows, a program that puts a link in place of a folder at the
+  very moment the sandbox opens it can still open another one, as for
+  [the checks of a stage](workflows.md#before-a-task-moves-on). It needs a folder
+  where an agent in the sandbox writes: a worktree kept beside the repository is
+  in none.
+- A worktree kept inside a folder an agent in the sandbox works in, such as the
+  main checkout, is reached through folders that agent can replace by links. One
+  that leads to another repository with a folder of the same name opens it.
+- Saving a file from the editor or the review, and a download over SSH, look for
+  links that leave the worktree, then write: one put in between is followed.
+- Cloning a project into a folder where an agent in the sandbox works writes
+  there outside the sandbox.
+
 ## Pull requests
 
 `overdrive review board` lists your open pull requests on the connected forges,
@@ -184,7 +326,8 @@ Claude Code, Codex and OpenCode start with the `overdrive` MCP server,
 `overdrive mcp`, which serves these commands as tools: `pull_requests_list`,
 `pull_request_status`, `project_list`, `task_list`, `task_show`,
 `task_create`, `task_read`, `task_send`, `team_show`, `team_signal`,
-`team_wait`, `app_run`, `app_logs`, `app_stop`,
+`team_wait`, `stage_show`, `stage_finish`, `stage_move`, `app_run`, `app_logs`,
+`app_stop`, `sandbox_run` for agents in a sandbox,
 and the `ssh_` tools. Agents started earlier get them when they start again.
 Settings > Token savings turns each tool off, or all of them at once.
 

@@ -1,0 +1,62 @@
+<header>
+  <app-icon-button icon="chevronLeft" label="Back" (pressed)="close()" />
+  @if (draft.bot(); as bot) {
+    <app-bot-portrait [bot]="bot" [size]="28" />
+  } @else {
+    <app-bot-avatar [avatar]="draft.face()" [name]="draft.name() || 'Bot'" [size]="28" />
+  }
+  <h1>{{ (draft.bot() ? 'Bot settings' : 'New bot') | t }}</h1>
+  @if (draft.bot(); as bot) {
+    <span class="name">{{ bot.name }}</span>
+  }
+</header>
+<div class="body">
+  <app-bot-settings-navigation
+    [entries]="entries()"
+    [current]="section()"
+    (picked)="section.set($event)"
+  />
+  <main>
+    <div class="column">
+      <h2>{{ title() | t }}</h2>
+      @switch (section()) {
+        @case ('agent') {
+          <app-bot-agent-section />
+        }
+        @case ('tools') {
+          <app-bot-tools-section />
+        }
+        @case ('triggers') {
+          @if (draft.bot(); as bot) {
+            <app-bot-triggers [bot]="bot" />
+          }
+        }
+        @case ('activity') {
+          @if (draft.bot(); as bot) {
+            <app-bot-activity [botId]="bot.id" />
+          }
+        }
+        @default {
+          <app-bot-identity-section />
+        }
+      }
+    </div>
+  </main>
+</div>
+<footer>
+  @if (draft.bot()) {
+    <button type="button" class="button remove" (click)="remove()">
+      {{ 'Delete' | t }}
+    </button>
+  }
+  <span class="spacer"></span>
+  <button type="button" class="button" (click)="close()">{{ 'Cancel' | t }}</button>
+  <button
+    type="button"
+    class="button primary"
+    [disabled]="draft.saving() || !draft.valid() || !draft.dirty()"
+    (click)="save()"
+  >
+    {{ (draft.bot() ? 'Save' : 'Create the bot') | t }}
+  </button>
+</footer>

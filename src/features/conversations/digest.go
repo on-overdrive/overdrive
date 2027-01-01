@@ -28,7 +28,7 @@ func Digest(providerIdentifier string, transcriptPath string) (string, bool) {
 	if err != nil {
 		return "", false
 	}
-	defer file.Close()
+	defer func() { _ = file.Close() }()
 	messages, err := read(file)
 	if err != nil {
 		return "", false
@@ -87,7 +87,7 @@ func FirstPrompt(providerIdentifier string, transcriptPath string) (string, bool
 	if err != nil {
 		return "", false
 	}
-	defer file.Close()
+	defer func() { _ = file.Close() }()
 	messages, err := read(file)
 	if err != nil {
 		return "", false

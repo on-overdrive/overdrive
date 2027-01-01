@@ -1,0 +1,36 @@
+@if (refusal(); as message) {
+  <app-empty-state icon="file" title="This file cannot be opened" [description]="message" />
+} @else {
+  @if (banner(); as kind) {
+    <div class="banner" role="alert">
+      @if (kind === 'changed') {
+        <span>{{ 'The file changed on disk' | t }}</span>
+        <button type="button" (click)="reload()">{{ 'Reload' | t }}</button>
+        <button type="button" (click)="keepMine()">{{ 'Keep mine' | t }}</button>
+      } @else {
+        <span>{{ 'The file was deleted' | t }}</span>
+      }
+    </div>
+  }
+  @if (markdown()) {
+    <div class="modes">
+      <app-segmented-control
+        [options]="modes"
+        [value]="previewing() ? 'preview' : 'edit'"
+        (valueChange)="showPreview($event === 'preview')"
+      />
+    </div>
+  }
+  <!-- Hidden rather than removed: the editor keeps its history and its place. -->
+  <div #editorHost class="editor" [hidden]="previewing()"></div>
+  @if (previewing()) {
+    @defer (on immediate) {
+      <app-markdown-preview
+        class="preview"
+        [text]="text()"
+        [filePath]="filePath()"
+        (fileRequested)="openLinked($event)"
+      />
+    }
+  }
+}

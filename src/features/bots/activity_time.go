@@ -1,7 +1,6 @@
 package bots
 
 import (
-	"os"
 	"time"
 
 	"github.com/overdrive-app/overdrive/src/domain"
@@ -32,16 +31,27 @@ func (service *Service) transcriptOf(session domain.AgentSession) string {
 	return transcripts.Transcript(session.ProviderIdentifier, session.ProviderSessionIdentifier)
 }
 
-// lastActivity is when the transcript of a session was last written, else
-// when it ended, else when it started.
+// lastActivity is when the last message of a session was written, else when it
+// ended, else when it started.
 func (service *Service) lastActivity(session domain.AgentSession) time.Time {
 	if path := service.transcriptOf(session); path != "" {
-		if information, err := os.Stat(path); err == nil {
-			return information.ModTime()
+		if at, found := service.messageTimes.lastOf(path); found {
+			return at
 		}
 	}
 	if session.EndedAt != nil {
 		return *session.EndedAt
+	}
+	return session.StartedAt
+}
+
+// created is when the first message of a session was written, else when it
+// started: an agent resumed with the application starts again.
+func (service *Service) created(session domain.AgentSession) time.Time {
+	if path := service.transcriptOf(session); path != "" {
+		if at, found := service.messageTimes.firstOf(path); found {
+			return at
+		}
 	}
 	return session.StartedAt
 }

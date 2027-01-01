@@ -1,0 +1,71 @@
+@if (sandboxExits().length > 0) {
+  <div class="requests">
+    @for (exit of sandboxExits(); track exit.id) {
+      <app-sandbox-exit-card
+        [exit]="exit"
+        (decided)="sandboxExitDecided.emit({ exitId: exit.id, decision: $event })"
+      />
+    }
+  </div>
+}
+@if (picker(); as shown) {
+  <div class="requests">
+    <app-chat-picker
+      [title]="shown.title"
+      [emptyText]="shown.emptyText"
+      [options]="shown.options"
+      (chosen)="shown.choose($event)"
+      (cancelled)="pickerClosed.emit()"
+    />
+  </div>
+} @else if (asksForTrust()) {
+  <div class="waiting">
+    <app-icon name="question" [size]="14" />
+    <span>
+      {{ 'Do you trust this project?' | t }}
+      {{ 'Its files can run code without asking. The agent waits for your answer to start.' | t }}
+    </span>
+    @if (hasTerminal()) {
+      <button type="button" class="button small" (click)="terminalRequested.emit()">
+        {{ 'Answer in the terminal' | t }}
+      </button>
+    }
+    <button type="button" class="button small primary" (click)="trusted.emit()">
+      {{ 'Yes, I trust it' | t }}
+    </button>
+  </div>
+} @else if (terminalMenu(); as menu) {
+  <div class="requests">
+    @if (menu.asksPermission) {
+      <app-terminal-permission [menu]="menu" (answered)="terminalMenuAnswered.emit($event)" />
+    } @else {
+      <app-chat-picker
+        [title]="menu.question || question()"
+        emptyText=""
+        [cancelLabel]="hasTerminal() ? 'Answer in the terminal' : 'Stop the turn'"
+        [options]="menu.options ?? []"
+        (chosen)="terminalMenuAnswered.emit($event)"
+        (cancelled)="leave()"
+      />
+    }
+  </div>
+} @else if (requests().length > 0) {
+  <div class="requests">
+    @for (request of requests(); track request.id) {
+      <app-chat-request
+        [request]="request"
+        [hasTerminal]="hasTerminal()"
+        (answered)="answered.emit({ request, answer: $event })"
+        (released)="released.emit(request)"
+      />
+    }
+  </div>
+} @else if (waitingInTerminal() && sandboxExits().length === 0) {
+  <div class="waiting">
+    <app-icon name="question" [size]="14" />
+    <span>{{ question() | t }}</span>
+    <button type="button" class="button small primary" (click)="leave()">
+      {{ (hasTerminal() ? 'Answer in the terminal' : 'Stop the turn') | t }}
+    </button>
+  </div>
+}

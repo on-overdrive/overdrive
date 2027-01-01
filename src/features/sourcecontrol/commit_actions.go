@@ -14,6 +14,9 @@ type CommitActionRequest struct {
 	WorktreePath string `json:"worktreePath"`
 	Hash         string `json:"hash"`
 	Name         string `json:"name"`
+	// WithoutHooks skips the hooks of a merge or a rebase: only the user may
+	// choose it.
+	WithoutHooks bool `json:"withoutHooks"`
 }
 
 // CheckoutCommit detaches the worktree at the commit.
@@ -137,8 +140,8 @@ func checkReferenceName(worktreePath string, prefix string, name string) error {
 
 // explain turns a git failure into a message that says what git said.
 func explain(_ string, err error) error {
-	if err == nil {
-		return nil
+	if err == nil || saysWhy(err) {
+		return err
 	}
 	var commandError *gitcommand.CommandError
 	if errors.As(err, &commandError) {
@@ -160,6 +163,8 @@ type RenameBranchRequest struct {
 	// RenameRemote publishes the new name and deletes the old one from the
 	// remote the branch follows.
 	RenameRemote bool `json:"renameRemote"`
+	// WithoutHooks pushes without the hook: only the user may choose it.
+	WithoutHooks bool `json:"withoutHooks"`
 }
 
 // RenamedBranch tells what a rename did.
@@ -199,6 +204,9 @@ func (service *Service) RenameBranch(request RenameBranchRequest) (RenamedBranch
 	if !followsOldName {
 		return renamed, nil
 	}
+	if request.RenameRemote && gitcommand.Protected(worktreePath) {
+		return renameOnRemote(request, renamed, remote)
+	}
 	if request.RenameRemote {
 		if err := explain(run(worktreePath, "push", "--set-upstream", remote, name)); err != nil {
 			return renamed, failures.Wrap(failures.KindGitFailed, "renamed here, but could not publish "+name+": "+readableMessage(err), err)
@@ -214,6 +222,28 @@ func (service *Service) RenameBranch(request RenameBranchRequest) (RenamedBranch
 		return renamed, err
 	}
 	renamed.DroppedUpstream = true
+	return renamed, nil
+}
+
+// renameOnRemote publishes the new name and deletes the old one in one push, so
+// that a hook stops both or none: the branch then has its old name again.
+func renameOnRemote(request RenameBranchRequest, renamed RenamedBranch, remote string) (RenamedBranch, error) {
+	worktreePath := request.WorktreePath
+	_, err := runWith(runnerOf(worktreePath, request.WithoutHooks), "push", "--set-upstream", remote, renamed.Name, ":refs/heads/"+renamed.PreviousName)
+	if failures.Is(err, failures.KindHookFailed) {
+		if _, undoError := run(worktreePath, "branch", "--move", renamed.Name, renamed.PreviousName); undoError != nil {
+			return renamed, failures.Wrap(failures.KindGitFailed, readableMessage(err)+", and the branch here kept its new name", errors.Join(err, undoError))
+		}
+		return RenamedBranch{}, err
+	}
+	if err = explain("", err); err != nil {
+		message := "renamed here, but could not publish " + renamed.Name
+		if _, missing := run(worktreePath, "show-ref", "--verify", "--quiet", "refs/remotes/"+remote+"/"+renamed.Name); missing == nil {
+			message = "published " + renamed.Name + ", but could not delete " + renamed.PreviousName + " from " + remote
+		}
+		return renamed, failures.Wrap(failures.KindGitFailed, message+": "+readableMessage(err), err)
+	}
+	renamed.RenamedRemote = true
 	return renamed, nil
 }
 

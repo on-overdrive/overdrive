@@ -23,6 +23,7 @@ const (
 	EventNotificationSound         = "notification:sound"
 	EventUsageChanged              = "usage:changed"
 	EventProjectAdded              = "project:added"
+	EventProjectChanged            = "project:changed"
 	EventProjectRemoving           = "project:removing"
 	EventPluginsChanged            = "plugins:changed"
 	EventPluginPermissionRequested = "plugins:permission-requested"
@@ -36,6 +37,7 @@ const (
 	EventSSHAccessRequested        = "ssh:access-requested"
 	EventSSHAccessDecided          = "ssh:access-decided"
 	EventSSHTunnelsChanged         = "ssh:tunnels-changed"
+	EventSandboxExitsChanged       = "sandbox:exits-changed"
 	EventStayAwakeChanged          = "stayawake:changed"
 	EventBuildFinished             = "build:finished"
 	EventSubagentsChanged          = "subagents:changed"
@@ -48,6 +50,10 @@ const (
 	EventNotificationsChanged      = "notifications:changed"
 	EventAutomergeChanged          = "automerge:changed"
 	EventUsageAlert                = "usage:alert"
+	EventWorkflowTaskMoved         = "workflows:task-moved"
+	EventWorkflowChecksChanged     = "workflows:checks-changed"
+	EventWorkflowHoldChanged       = "workflows:hold-changed"
+	EventWorkflowTestsChanged      = "workflows:tests-changed"
 	EventBudgetReached             = "usage:budget-reached"
 )
 
@@ -245,6 +251,12 @@ type SSHAccessDecidedEvent struct {
 // SSHTunnelsChangedEvent tells that a port forwarded through SSH opened or
 // closed.
 type SSHTunnelsChangedEvent struct{}
+
+// SandboxExitsChangedEvent tells that the agent of a task asks to run a
+// command outside its sandbox, or no longer does.
+type SandboxExitsChangedEvent struct {
+	TaskID string `json:"taskId"`
+}
 
 // StayAwakeChangedEvent tells that the computer started or stopped staying
 // awake, or that its options or countdown to sleep changed.

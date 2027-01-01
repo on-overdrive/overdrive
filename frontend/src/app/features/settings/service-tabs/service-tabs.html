@@ -1,0 +1,19 @@
+@for (service of services(); track service.identifier) {
+  <button
+    type="button"
+    role="tab"
+    [attr.aria-selected]="service.identifier === chosen()"
+    (click)="chosen.set(service.identifier)"
+  >
+    <app-icon [name]="service.icon" [size]="16" />
+    <span class="name">{{ service.title }}</span>
+    @if (connections.connected().has(service.identifier)) {
+      <span
+        class="dot"
+        role="img"
+        [title]="'Connected' | t"
+        [attr.aria-label]="'Connected' | t"
+      ></span>
+    }
+  </button>
+}

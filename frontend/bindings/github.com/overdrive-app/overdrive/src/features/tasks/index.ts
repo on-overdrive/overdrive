@@ -15,6 +15,7 @@ export type {
     BlockingWorktree,
     CreateRequest,
     DeleteRequest,
+    FactoryStage,
     OverdriveTool,
     RemovalRisks,
     ResumeCost,

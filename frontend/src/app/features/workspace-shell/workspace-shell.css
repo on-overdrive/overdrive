@@ -40,8 +40,9 @@
   flex: 1;
 }
 
+/* In the middle of the gap above the panel. */
 .scripts-handle {
-  top: -5px;
+  top: calc(var(--space-3) / -2);
 }
 
 .title-bar {
@@ -60,6 +61,11 @@
   grid-area: sidebar;
 }
 
+/* Kept while the factory takes the whole width, with its filter and its scroll. */
+.sidebar[hidden] {
+  display: none;
+}
+
 .sidebar > app-sidebar,
 .sidebar > app-compact-sidebar,
 .side > app-side-panel {
@@ -67,12 +73,14 @@
   min-width: 0;
 }
 
+/* Between the cards of the sidebar and the workspace, each as far from this edge. */
 .sidebar-handle {
-  right: -5px;
+  inset-inline-end: 0;
 }
 
+/* In the middle of the gap before the panel. */
 .side-handle {
-  left: -5px;
+  inset-inline-start: calc(var(--space-3) / -2);
 }
 
 .main {
@@ -81,7 +89,8 @@
 
 .side {
   grid-area: side;
-  padding: 0 var(--space-3) var(--space-3) 0;
+  padding-bottom: var(--space-3);
+  padding-inline-end: var(--space-3);
 }
 
 .status {

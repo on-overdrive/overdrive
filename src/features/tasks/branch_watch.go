@@ -59,7 +59,12 @@ func (orchestrator *Orchestrator) updateBranch(taskID string, branch string) {
 		task.Title = branch
 	}
 	task.UpdatedAt = time.Now()
-	if orchestrator.dependencies.Repository.Save(task) == nil {
-		orchestrator.publishTask(task)
+	if orchestrator.dependencies.Repository.Save(task) != nil {
+		return
+	}
+	orchestrator.publishTask(task)
+	// A plain folder with a branch became a git repository.
+	if project, err := orchestrator.dependencies.Projects.Find(task.ProjectID); err == nil && !project.GitRepository {
+		orchestrator.dependencies.Publisher.Publish(domain.EventProjectChanged, domain.ProjectEvent{ProjectID: project.ID})
 	}
 }

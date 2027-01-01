@@ -17,6 +17,7 @@ import (
 // line command that this application reads.
 type statusLinePayload struct {
 	Model struct {
+		ID          string `json:"id"`
 		DisplayName string `json:"display_name"`
 	} `json:"model"`
 	Effort struct {
@@ -50,6 +51,7 @@ func ParseStatusLine(taskID string, payload []byte, now time.Time) (domain.Agent
 	usage := domain.AgentUsage{
 		TaskID:                taskID,
 		Model:                 parsed.Model.DisplayName,
+		ModelID:               parsed.Model.ID,
 		Effort:                parsed.Effort.Level,
 		ContextUsedPercentage: parsed.ContextWindow.UsedPercentage,
 		ContextTokens:         parsed.ContextWindow.TotalInputTokens,

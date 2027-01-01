@@ -1,0 +1,59 @@
+:host {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 5px;
+  color: var(--color-background);
+}
+:host(.human) {
+  border-radius: 13px;
+}
+/* As wide as two marks and the space between them, as graph-geometry.ts counts. */
+:host(.wide) {
+  grid-auto-flow: column;
+  gap: 2px;
+  justify-content: center;
+  width: 58px;
+}
+.tests {
+  font-size: 10px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+/* Shows only its edge: the mask cuts the inside out. */
+.orbit {
+  --light: color-mix(in srgb, var(--color-status-running) 25%, white);
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  padding: 2px;
+  border-radius: inherit;
+  mask:
+    linear-gradient(black, black) content-box exclude,
+    linear-gradient(black, black);
+  pointer-events: none;
+}
+/* Larger than the mark, to cover its corners as it turns. Only its transform
+   changes, so nothing is painted again at each frame. */
+.light {
+  position: absolute;
+  inset: -25%;
+  background: conic-gradient(transparent 55%, var(--light) 97%, transparent);
+}
+:host-context([data-motion='full']) .light {
+  animation: orbit 2.5s linear infinite;
+}
+/* Without motion, the whole edge is lit. */
+:host-context([data-motion='reduced']) .light {
+  background: var(--light);
+  opacity: 0.6;
+}
+@keyframes orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}

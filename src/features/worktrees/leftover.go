@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/overdrive-app/overdrive/src/shared/failures"
+	"github.com/overdrive-app/overdrive/src/shared/gitcommand"
 )
 
 const (
@@ -25,10 +26,23 @@ const (
 // stopped to let it go. Empty folders a program still holds are no reason to
 // keep a task: they go once the program lets go of them.
 func removeLeftover(worktreePath string, force bool) error {
+	remove := os.RemoveAll
+	if gitcommand.Exposed(filepath.Dir(worktreePath)) {
+		// Its parent could be a link by now, to a folder that is not ours.
+		parent, err := gitcommand.OpenFolder(filepath.Dir(worktreePath), ".", false)
+		if errors.Is(err, fs.ErrNotExist) {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+		defer func() { _ = parent.Close() }()
+		remove = func(path string) error { return parent.RemoveAll(filepath.Base(path)) }
+	}
 	var err error
 	for attempt := 0; attempt < leftoverAttempts; attempt++ {
 		if force {
-			err = os.RemoveAll(worktreePath)
+			err = remove(worktreePath)
 		} else {
 			err = removeEmptyFolders(worktreePath)
 		}

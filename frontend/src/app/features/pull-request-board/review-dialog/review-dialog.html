@@ -1,0 +1,60 @@
+@if (!panels.settingsOpen() && pullRequest(); as pullRequest) {
+  <app-dialog-frame
+    [title]="'Review #{number}' | t: { number: pullRequest.number }"
+    [width]="620"
+    (closed)="close()"
+  >
+    <p class="subject">{{ pullRequest.title }}</p>
+    <app-agent-picker [providers]="providers()" [(value)]="providerIdentifier" />
+    <app-model-choice-picker
+      [providerIdentifier]="providerIdentifier()"
+      [work]="work"
+      [(choice)]="choice"
+    />
+    <div class="brief">
+      <div class="brief-title">
+        <label class="field-label" for="review-context">{{ 'Review context' | t }}</label>
+        <button type="button" class="link" (click)="editDefaultPrompt()">
+          {{ 'Edit the default prompt' | t }}
+        </button>
+      </div>
+      <textarea
+        id="review-context"
+        class="input"
+        rows="12"
+        [value]="instructions()"
+        (input)="instructions.set($any($event.target).value)"
+      ></textarea>
+    </div>
+    @if (openElsewhere()) {
+      <p class="field-hint">
+        {{
+          'The branch is open in another workspace: the review starts from its pushed state, on a branch of its own'
+            | t
+        }}
+      </p>
+    }
+    <label class="start">
+      <input
+        type="checkbox"
+        [checked]="startNow()"
+        (change)="startNow.set($any($event.target).checked)"
+      />
+      <span>{{ 'Start the review right away' | t }}</span>
+    </label>
+    <ng-container dialog-footer>
+      <button type="button" class="button" (click)="close()">{{ 'Cancel' | t }}</button>
+      <button
+        type="button"
+        class="button primary"
+        [disabled]="!providerIdentifier() || !instructions().trim() || starting()"
+        (click)="start(pullRequest)"
+      >
+        <app-icon name="sparkle" [size]="12" />
+        {{
+          (starting() ? 'Starting…' : startNow() ? 'Start the review' : 'Open the workspace') | t
+        }}
+      </button>
+    </ng-container>
+  </app-dialog-frame>
+}

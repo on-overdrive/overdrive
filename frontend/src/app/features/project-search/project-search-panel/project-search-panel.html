@@ -1,0 +1,122 @@
+@if (tasks.selectedTask(); as task) {
+  <div class="query">
+    <input
+      #field
+      class="text-input"
+      type="search"
+      [placeholder]="'Search' | t"
+      [attr.aria-label]="'Search' | t"
+      [value]="text()"
+      (input)="text.set($any($event.target).value)"
+    />
+    <button
+      type="button"
+      class="toggle"
+      [class.active]="caseSensitive()"
+      [attr.aria-pressed]="caseSensitive()"
+      [title]="'Match case' | t"
+      [attr.aria-label]="'Match case' | t"
+      (click)="caseSensitive.set(!caseSensitive())"
+    >
+      Aa
+    </button>
+    <button
+      type="button"
+      class="toggle"
+      [class.active]="regularExpression()"
+      [attr.aria-pressed]="regularExpression()"
+      [title]="'Use a regular expression' | t"
+      [attr.aria-label]="'Use a regular expression' | t"
+      (click)="regularExpression.set(!regularExpression())"
+    >
+      .*
+    </button>
+    <app-icon-button
+      [icon]="tree() ? 'listView' : 'treeView'"
+      [label]="tree() ? 'Show as a list' : 'Show as a tree'"
+      [active]="tree()"
+      [size]="14"
+      (pressed)="treePreference.toggle()"
+    />
+  </div>
+  <div class="results">
+    @if (invalidExpression()) {
+      <p class="note">{{ 'Invalid expression' | t }}</p>
+    } @else if (failure()) {
+      <p class="note">{{ failure() }}</p>
+    }
+    @if (tree()) {
+      @for (row of rows(); track row.kind === 'folder' ? 'folder:' + row.path : row.item.path) {
+        @if (row.kind === 'folder') {
+          <button
+            type="button"
+            class="folder"
+            [style.margin-left.px]="row.depth * 14"
+            [attr.aria-expanded]="!collapsedFolders().has(row.path)"
+            [title]="row.path"
+            (click)="toggleFolder(row.path)"
+          >
+            <app-icon
+              [name]="collapsedFolders().has(row.path) ? 'chevronRight' : 'chevronDown'"
+              [size]="12"
+            />
+            <app-icon
+              [name]="collapsedFolders().has(row.path) ? 'folder' : 'folderOpen'"
+              [size]="14"
+            />
+            <span class="path monospace">{{ row.name }}</span>
+            <span class="count">{{ matchCount(row.items) }}</span>
+          </button>
+        } @else {
+          <ng-container
+            *ngTemplateOutlet="fileTemplate; context: { $implicit: row.item, depth: row.depth }"
+          />
+        }
+      }
+    } @else {
+      @for (file of result().files; track file.path) {
+        <ng-container *ngTemplateOutlet="fileTemplate; context: { $implicit: file, depth: 0 }" />
+      }
+    }
+    @if (result().truncated) {
+      <p class="note">{{ 'Results truncated' | t }}</p>
+    }
+    @switch (state()) {
+      @case ('idle') {
+        <app-empty-state
+          icon="search"
+          title="Search the workspace"
+          description="Type text to find it in the files of this workspace. Ctrl+Shift+F opens this tab."
+        />
+      }
+      @case ('noMatch') {
+        <app-empty-state
+          icon="search"
+          title="No match"
+          description="Nothing in the workspace contains this text. Check the case and regular expression options."
+        />
+      }
+    }
+  </div>
+  <ng-template #fileTemplate let-file let-depth="depth">
+    <div [style.margin-left.px]="depth * 14">
+      <button type="button" class="file" (click)="toggleFile(file.path)">
+        <span class="path monospace">{{ tree() ? baseName(file.path) : file.path }}</span>
+        <span class="count">{{ file.lines?.length ?? 0 }}</span>
+      </button>
+      @if (!collapsedFiles().has(file.path)) {
+        @for (line of file.lines ?? []; track line.number) {
+          <button type="button" class="line" (click)="open(task.id, file, line.number)">
+            <span class="number">{{ line.number }}</span>
+            <span class="text monospace">
+              {{ split(line).before }}<mark>{{ split(line).match }}</mark
+              >{{ split(line).after }}
+            </span>
+          </button>
+        }
+      }
+    </div>
+  </ng-template>
+} @else {
+  <app-empty-state icon="search" title="Select a workspace to search it" />
+}

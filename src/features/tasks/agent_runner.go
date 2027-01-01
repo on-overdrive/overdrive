@@ -3,14 +3,17 @@ package tasks
 import (
 	"context"
 	"errors"
+	"fmt"
+	"log/slog"
 	"maps"
-	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/overdrive-app/overdrive/src/domain"
 	"github.com/overdrive-app/overdrive/src/shared/failures"
+	"github.com/overdrive-app/overdrive/src/shared/gitcommand"
 )
 
 // Session discovery polls the agent's own records until the session it
@@ -24,6 +27,9 @@ const (
 	// before the process is reported started.
 	discoveryClockMargin = 5 * time.Second
 )
+
+// generatedFileMode is that of the files a provider needs.
+const generatedFileMode = 0o644
 
 // AgentStartRequest names the agent to run: its task, its terminal (and
 // pane), and its provider, empty for the agent of the task.
@@ -52,6 +58,19 @@ type AgentStartRequest struct {
 	// one; nil keeps the one of the project, empty runs the default one. A
 	// resumed session keeps its own.
 	Account *string `json:"account,omitempty"`
+	// Sandbox runs the agent in a sandbox or out of it; the default keeps a
+	// resumed session as it ran, and a new one as the options of its agent say.
+	Sandbox domain.SandboxChoice `json:"sandbox"`
+	// Mode is the permission mode chosen for the agent; empty keeps the one
+	// chosen for a resumed session, or else the one of the options.
+	Mode string `json:"mode,omitempty"`
+	// Model and Effort are those the agent runs with now, which a restart
+	// keeps; empty keeps those the resumed session started with.
+	Model  string `json:"model,omitempty"`
+	Effort string `json:"effort,omitempty"`
+	// Configured takes Choice and Mode as they are, even empty, in place of
+	// those of the resumed session. Only the backend sets it.
+	Configured bool `json:"-"`
 }
 
 // stoppedExitCode is the exit code of a process the user or the application
@@ -143,6 +162,10 @@ func (orchestrator *Orchestrator) StartAgent(request AgentStartRequest) error {
 		return err
 	}
 	work, choice := orchestrator.workOf(request, terminalID, providerIdentifier)
+	if model := strings.TrimSpace(request.Model); model != "" {
+		// The user may have switched the model since the session started.
+		choice = domain.ModelChoice{Model: model, Effort: request.Effort}
+	}
 	if request.Work == domain.AgentWorkUser && extras.found && request.Choice == (domain.ModelChoice{}) {
 		// An agent of a bot, resumed with the application or from its folder,
 		// runs as the bot is set up now.
@@ -151,6 +174,7 @@ func (orchestrator *Orchestrator) StartAgent(request AgentStartRequest) error {
 	if request.Work == domain.AgentWorkBot && request.Choice == (domain.ModelChoice{}) {
 		choice = extras.Choice
 	}
+	sandbox := orchestrator.sandboxOf(request, terminalID, providerIdentifier)
 	hookEnvironment := orchestrator.dependencies.Hooks.Environment(task.ID, terminalID)
 	savings := orchestrator.TokenSavings()
 	specification := AgentSpecification{
@@ -167,6 +191,8 @@ func (orchestrator *Orchestrator) StartAgent(request AgentStartRequest) error {
 		Work:                   work,
 		Choice:                 choice,
 		Account:                project.ClaudeAccount,
+		Sandbox:                sandbox,
+		Mode:                   orchestrator.modeOf(request, terminalID, providerIdentifier),
 	}
 	if request.Account != nil {
 		specification.Account = *request.Account
@@ -185,6 +211,9 @@ func (orchestrator *Orchestrator) StartAgent(request AgentStartRequest) error {
 		return err
 	}
 
+	if resumed != nil && request.Configured {
+		resumed.Choice = choice
+	}
 	session, err := orchestrator.recordSession(task.ID, terminalID, providerIdentifier, specification, command, resumed)
 	if err != nil {
 		return err
@@ -198,10 +227,11 @@ func (orchestrator *Orchestrator) StartAgent(request AgentStartRequest) error {
 		Command:          command.Arguments,
 		WorkingDirectory: task.WorktreePath,
 		Environment:      withEnvironment(hookEnvironment, command.Environment),
+		Confinement:      command.Confinement,
 	})
 	if err != nil {
 		_ = orchestrator.dependencies.Sessions.End(session.ID, time.Now(), -1)
-		return failures.Wrap(failures.KindExecutableMissing, "could not start the agent", err)
+		return failures.Wrap(failures.KindExecutableMissing, "could not start the agent: "+readableError(err), err)
 	}
 
 	orchestrator.mutex.Lock()
@@ -228,9 +258,25 @@ func (orchestrator *Orchestrator) workOf(request AgentStartRequest, terminalID s
 	}
 	session, err := orchestrator.sessionToResume(request.TaskID, terminalID, request.SessionID)
 	if err != nil || session.ProviderIdentifier != providerIdentifier {
-		return domain.AgentWorkUser, domain.ModelChoice{}
+		return domain.AgentWorkUser, request.Choice
+	}
+	if request.Configured {
+		return session.Work, request.Choice
 	}
 	return session.Work, session.Choice
+}
+
+// sandboxOf is whether the agent runs in a sandbox: as asked, or else as the
+// session it resumes ran.
+func (orchestrator *Orchestrator) sandboxOf(request AgentStartRequest, terminalID string, providerIdentifier string) domain.SandboxChoice {
+	if request.Sandbox != domain.SandboxChoiceDefault || !request.Resume {
+		return request.Sandbox
+	}
+	session, err := orchestrator.sessionToResume(request.TaskID, terminalID, request.SessionID)
+	if err != nil || session.ProviderIdentifier != providerIdentifier {
+		return domain.SandboxChoiceDefault
+	}
+	return session.Sandbox
 }
 
 // RunningConversation is an agent whose process runs, and the conversation it
@@ -306,7 +352,9 @@ func (orchestrator *Orchestrator) recordSession(taskID string, terminalID string
 	if resumed != nil && resumed.ProviderSessionIdentifier == command.SessionIdentifier {
 		session := *resumed
 		session.TerminalID, session.StartedAt, session.EndedAt, session.ExitCode = terminalID, now, nil, nil
-		return session, orchestrator.dependencies.Sessions.Reopen(session.ID, terminalID, now)
+		session.Sandbox = domain.SandboxChoiceOf(command.Sandboxed)
+		session.Mode, session.ModeChosen = command.Mode, specification.Mode != ""
+		return session, orchestrator.dependencies.Sessions.Reopen(session)
 	}
 	session := domain.AgentSession{
 		ID:                        domain.NewIdentifier(),
@@ -318,6 +366,9 @@ func (orchestrator *Orchestrator) recordSession(taskID string, terminalID string
 		Work:                      specification.Work,
 		Choice:                    specification.Choice,
 		Account:                   specification.Account,
+		Sandbox:                   domain.SandboxChoiceOf(command.Sandboxed),
+		Mode:                      command.Mode,
+		ModeChosen:                specification.Mode != "",
 	}
 	return session, orchestrator.dependencies.Sessions.Start(session)
 }
@@ -380,6 +431,7 @@ func (orchestrator *Orchestrator) writeContext(task domain.Task, project domain.
 		SSHConnections: orchestrator.sshConnectionNames(),
 		// A folder outside git, such as the home of a bot, holds no application.
 		RunsApplication: task.Branch != "",
+		Workflow:        orchestrator.workflowStanding(task),
 	})
 }
 
@@ -390,13 +442,14 @@ func (orchestrator *Orchestrator) writeGeneratedFiles(task domain.Task, project 
 		_ = orchestrator.dependencies.Worktrees.ExcludeFromGit(context.Background(), project.Path, orchestrator.dependencies.Contexts.ContextDirectory()+"/")
 	}
 	for _, file := range files {
-		if err := os.MkdirAll(filepath.Dir(file.Path), 0o755); err != nil {
+		relative, err := filepath.Rel(task.WorktreePath, file.Path)
+		if err != nil {
 			return err
 		}
-		if err := os.WriteFile(file.Path, []byte(file.Content), 0o644); err != nil {
-			return err
+		if err := gitcommand.WriteInside(task.WorktreePath, relative, file.Content, generatedFileMode); err != nil {
+			return fmt.Errorf("writing a file for the agent: %w", err)
 		}
-		if relative, err := filepath.Rel(task.WorktreePath, file.Path); err == nil && project.GitRepository {
+		if project.GitRepository {
 			_ = orchestrator.dependencies.Worktrees.ExcludeFromGit(context.Background(), project.Path, filepath.ToSlash(relative))
 		}
 	}
@@ -467,6 +520,11 @@ func (orchestrator *Orchestrator) ObserveExit(terminalID string, taskID string, 
 	delete(orchestrator.lastOutput, terminalID)
 	orchestrator.outputMutex.Unlock()
 	if !domain.IsAgentTerminal(taskID, terminalID) {
+		// The watch of the shells no longer sees one that closed: the agent
+		// typed in it ends here, or its last status would stay.
+		if orchestrator.IsDetectedAgent(terminalID) {
+			orchestrator.SetDetectedAgent(taskID, terminalID, "")
+		}
 		return
 	}
 	orchestrator.mutex.Lock()
@@ -561,6 +619,19 @@ func withEnvironment(base map[string]string, added map[string]string) map[string
 	maps.Copy(merged, base)
 	maps.Copy(merged, added)
 	return merged
+}
+
+// workflowStanding tells the stage of a task with its own worktree. An agent
+// starts without it rather than not at all.
+func (orchestrator *Orchestrator) workflowStanding(task domain.Task) *domain.WorkflowStanding {
+	if orchestrator.dependencies.Workflows == nil || task.IsMain() {
+		return nil
+	}
+	standing, err := orchestrator.dependencies.Workflows.Standing(task.ID)
+	if err != nil {
+		slog.Warn("reading the stage of a task", "task", task.ID, "error", err)
+	}
+	return standing
 }
 
 func (orchestrator *Orchestrator) sshConnectionNames() []string {

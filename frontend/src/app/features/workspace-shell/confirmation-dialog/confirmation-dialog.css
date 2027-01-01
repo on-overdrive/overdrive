@@ -1,0 +1,14 @@
+p {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+pre {
+  margin: var(--space-4) 0 0;
+  max-height: 240px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: var(--font-mono);
+  user-select: text;
+}

@@ -1,5 +1,5 @@
 import type { Hunk } from '@backend/domain';
-import type { IconName } from '@shared/icon';
+import type { IconName } from '@shared/icon/icon';
 
 /** What can be done with one hunk of a diff. */
 export type HunkActionKind = 'stage' | 'unstage' | 'discard';

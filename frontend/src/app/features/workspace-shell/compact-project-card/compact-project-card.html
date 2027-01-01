@@ -1,0 +1,39 @@
+<header>
+  <app-project-avatar
+    [name]="entry().project.name"
+    [color]="entry().project.avatarColor"
+    [letter]="entry().project.avatarLetter"
+    [size]="18"
+  />
+  <span class="name">{{ entry().project.name }}</span>
+  <app-icon-button
+    icon="plus"
+    label="New task"
+    [size]="14"
+    (pressed)="newTask.emit(entry().project)"
+  />
+</header>
+<ul>
+  @if (entry().main; as main) {
+    <li>
+      <app-main-workspace-item
+        [task]="main"
+        [project]="entry().project"
+        [selected]="main.id === selection.taskId()"
+        (chosen)="mainChosen.emit(main)"
+        (contextmenu)="menuRequested.emit({ event: $event, project: entry().project, task: main })"
+      />
+    </li>
+  }
+  @for (task of entry().worktrees; track task.id) {
+    <li class="worktree" [appWorktreeReorder]="task">
+      <app-task-list-item
+        [task]="task"
+        [selected]="task.id === selection.taskId()"
+        (chosen)="chosen.emit(task.id)"
+        (renamed)="rename(task.id, $event)"
+        (contextmenu)="menuRequested.emit({ event: $event, project: entry().project, task })"
+      />
+    </li>
+  }
+</ul>

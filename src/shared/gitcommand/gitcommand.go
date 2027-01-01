@@ -6,10 +6,12 @@ package gitcommand
 import (
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"os"
 	"os/exec"
+	"slices"
 	"strings"
 
 	"github.com/overdrive-app/overdrive/src/shared/process"
@@ -18,6 +20,12 @@ import (
 // Runner runs git commands inside a single working directory.
 type Runner struct {
 	workingDirectory string
+	// options go before the arguments of every command.
+	options []string
+	// hookless tells that the options turn the hooks off.
+	hookless bool
+	// target is the worktree the commands write, when it is another one.
+	target string
 }
 
 // NewRunner returns a runner for the given working directory.
@@ -38,31 +46,62 @@ func (runner *Runner) Run(ctx context.Context, arguments ...string) (string, err
 // RunWithInput executes git with the arguments, feeding input to its standard
 // input, and returns its standard output.
 func (runner *Runner) RunWithInput(ctx context.Context, input io.Reader, arguments ...string) (string, error) {
+	output, err := runner.run(ctx, input, slices.Concat(runner.options, arguments))
+	var commandError *CommandError
+	if errors.As(err, &commandError) {
+		// What the caller asked for, without what was added to it.
+		commandError.Arguments = arguments
+	}
+	return output, err
+}
+
+func (runner *Runner) run(ctx context.Context, input io.Reader, arguments []string) (string, error) {
+	if protection := currentProtection.Load(); protection.covers(runner.workingDirectory) {
+		return protection.run(ctx, runner, input, arguments)
+	}
+	return execute(ctx, runner.workingDirectory, input, invocation{arguments: arguments})
+}
+
+func execute(ctx context.Context, directory string, input io.Reader, invocation invocation) (string, error) {
+	return finish(prepare(ctx, directory, input, invocation), invocation.arguments, invocation.restore)
+}
+
+func prepare(ctx context.Context, directory string, input io.Reader, invocation invocation) *exec.Cmd {
 	// Deep Java and node trees exceed the 260 characters Windows allows by
 	// default once nested in a worktree directory; elsewhere git ignores it.
-	command := exec.CommandContext(ctx, "git", append([]string{"-c", "core.longpaths=true"}, arguments...)...)
-	command.Dir = runner.workingDirectory
+	command := exec.CommandContext(ctx, "git", append([]string{"-c", "core.longpaths=true"}, invocation.arguments...)...)
+	command.Dir = directory
 	command.Env = append(os.Environ(),
 		"LC_ALL=C",
 		"GIT_TERMINAL_PROMPT=0",
 	)
+	command.Env = append(command.Env, invocation.environment...)
 	command.Stdin = input
 	process.HideConsoleWindow(command)
+	return command
+}
 
+// finish runs a command and returns its output, once restore gave it the paths
+// it would have without protection; nil leaves it as it is.
+func finish(command *exec.Cmd, arguments []string, restore func(output string) string) (string, error) {
+	if restore == nil {
+		restore = func(output string) string { return output }
+	}
 	var standardOutput bytes.Buffer
 	var standardError bytes.Buffer
 	command.Stdout = &standardOutput
 	command.Stderr = &standardError
 
-	if err := command.Run(); err != nil {
-		return standardOutput.String(), &CommandError{
+	err := command.Run()
+	output := restore(standardOutput.String())
+	if err != nil {
+		return output, &CommandError{
 			Arguments: arguments,
-			Output:    strings.TrimSpace(standardError.String() + "\n" + standardOutput.String()),
+			Output:    strings.TrimSpace(restore(standardError.String()) + "\n" + output),
 			Err:       err,
 		}
 	}
-
-	return standardOutput.String(), nil
+	return output, nil
 }
 
 // CommandError describes a failed git invocation.
