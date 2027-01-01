@@ -12,9 +12,8 @@
   flex-direction: column;
   min-height: 0;
   overflow: auto;
-  border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  background: var(--color-surface);
+  background: var(--color-background);
 }
 header {
   display: flex;
@@ -49,19 +48,18 @@ h2 {
   display: grid;
   flex: 1;
   grid-template-rows: minmax(0, 1fr);
-  grid-template-columns: minmax(0, 1fr) var(--space-3) min(var(--side-width), 60%);
+  grid-template-columns: minmax(0, 1fr) auto min(var(--side-width), 60%);
   min-height: 0;
 }
 .body.side-first {
-  grid-template-columns: min(var(--side-width), 60%) var(--space-3) minmax(0, 1fr);
+  grid-template-columns: min(var(--side-width), 60%) auto minmax(0, 1fr);
 }
 /* The islands trade places without being made again: the graph keeps its view. */
 .main,
 .side-first .side {
   order: 1;
 }
-.between {
-  position: relative;
+app-split-handle {
   order: 2;
 }
 .side,

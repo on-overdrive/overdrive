@@ -1,13 +1,14 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { LayoutNodeKind, SplitDirection, type LayoutNode, type Task } from '@backend/domain';
+import { TranslatePipe } from '@shared/i18n/translate-pipe';
+import { SplitHandle } from '@shared/split-handle/split-handle';
 import { LayoutPane } from '../layout-pane/layout-pane';
 import { LayoutsStore } from '../layouts-store';
-import { SplitHandle } from '../split-handle/split-handle';
 
 /** Draws a layout node: a pane, or a split of nested nodes. */
 @Component({
   selector: 'app-layout-tree',
-  imports: [LayoutPane, SplitHandle, LayoutTree],
+  imports: [LayoutPane, SplitHandle, LayoutTree, TranslatePipe],
   templateUrl: './layout-tree.html',
   styleUrl: './layout-tree.css',
 })
@@ -20,11 +21,8 @@ export class LayoutTree {
   protected readonly isPane = computed(
     () => this.node().kind === LayoutNodeKind.LayoutNodeKindPane,
   );
-  protected readonly direction = computed(
-    () => this.node().direction ?? SplitDirection.SplitDirectionHorizontal,
-  );
   protected readonly horizontal = computed(
-    () => this.direction() === SplitDirection.SplitDirectionHorizontal,
+    () => this.node().direction !== SplitDirection.SplitDirectionVertical,
   );
 
   protected ratioOf(index: number): number {
@@ -35,7 +33,11 @@ export class LayoutTree {
     return [...this.path(), index];
   }
 
-  protected resize(boundaryIndex: number, delta: number): void {
-    this.layouts.resize(this.task().id, this.path(), boundaryIndex, delta);
+  /** Follows a handle that moved by some pixels: the layout keeps shares of the split. */
+  protected resize(boundaryIndex: number, pixels: number, split: HTMLElement): void {
+    const size = this.horizontal() ? split.clientWidth : split.clientHeight;
+    if (size) {
+      this.layouts.resize(this.task().id, this.path(), boundaryIndex, pixels / size);
+    }
   }
 }

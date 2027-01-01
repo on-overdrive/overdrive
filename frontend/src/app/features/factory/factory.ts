@@ -17,8 +17,8 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { IconButton } from '@shared/icon-button/icon-button';
 import { Icon } from '@shared/icon/icon';
 import { LoadingIndicator } from '@shared/loading-indicator/loading-indicator';
-import { ResizeHandle } from '@shared/resize-handle/resize-handle';
 import { SegmentedControl, type SegmentOption } from '@shared/segmented-control/segmented-control';
+import { SplitHandle } from '@shared/split-handle/split-handle';
 import { FactoryStore } from './factory-store';
 import { FactoryViewStore, type FactoryView } from './factory-view-store';
 import { Island } from './island/island';
@@ -51,8 +51,8 @@ const UNWATCH_DELAY_MILLISECONDS = 1000;
     Island,
     LoadingIndicator,
     ReadyIssues,
-    ResizeHandle,
     SegmentedControl,
+    SplitHandle,
     StageEditor,
     StageTasks,
     TaskDetails,

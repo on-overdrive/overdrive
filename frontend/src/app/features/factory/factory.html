@@ -54,13 +54,12 @@
         <ng-content select="[factoryComposer]" />
       </div>
     </app-island>
-    <div class="between">
-      <app-resize-handle
-        [label]="'Resize the side panel' | t"
-        (moved)="islands.resize($event)"
-        (reset)="islands.reset()"
-      />
-    </div>
+    <app-split-handle
+      axis="horizontal"
+      [label]="'Resize the side panel' | t"
+      (moved)="islands.resize($event)"
+      (reset)="islands.reset()"
+    />
     <app-island
       class="side"
       label="Move the side panel"
