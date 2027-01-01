@@ -13,15 +13,16 @@ import { SegmentedControl, type SegmentOption } from '@shared/segmented-control/
 import { FactoryMenus } from '../factory-menus';
 import { FactoryStore } from '../factory-store';
 import { type FactoryTask } from '../factory-task';
-import { nextStages } from '../stage-paths';
+import { approvedStages, nextStages } from '../stage-paths';
 import { stageIcon } from '../stage-icon';
 import { TaskHold } from '../task-hold/task-hold';
 import { TaskHistory } from '../task-history/task-history';
+import { TestList } from '../test-list/test-list';
 
 /** A task of the factory: where it works, who it is for, and where it can go. */
 @Component({
   selector: 'app-task-details',
-  imports: [TranslatePipe, Icon, SegmentedControl, TaskHistory, TaskHold],
+  imports: [TranslatePipe, Icon, SegmentedControl, TaskHistory, TaskHold, TestList],
   templateUrl: './task-details.html',
   styleUrl: './task-details.css',
 })
@@ -55,9 +56,16 @@ export class TaskDetails {
     return pullRequest ? { ...pullRequest, look: pullRequestLook(pullRequest) } : undefined;
   });
   /** The stages that may follow, with the condition to go there. */
-  protected readonly nextStages = computed(() =>
-    nextStages(this.store.workflow(), this.entry().stage.id),
-  );
+  protected readonly nextStages = computed(() => {
+    const { stage, tests } = this.entry();
+    const onward = approvedStages(this.store.workflow(), stage.id).map((next) => next.stage.id);
+    return nextStages(this.store.workflow(), stage.id).map((next) => ({
+      ...next,
+      // Moving on without them stays possible, but is seen.
+      unchecked: onward.includes(next.stage.id) && tests ? tests.total - tests.checked : 0,
+      failing: onward.includes(next.stage.id) ? (tests?.failed ?? 0) : 0,
+    }));
+  });
   protected readonly otherWorkflows = computed(() =>
     this.store
       .workflows()

@@ -20,7 +20,12 @@ describe('ApproveButton', () => {
   let entry: FactoryTask;
   let panels: PanelsStore;
 
-  beforeEach(() => moveTask.mockReset());
+  let tests: FactoryTask['tests'];
+
+  beforeEach(() => {
+    moveTask.mockReset();
+    tests = undefined;
+  });
 
   function show(template: number, stageId: string, commented = false, link?: Link) {
     const workflow = workflowOf(template);
@@ -30,7 +35,7 @@ describe('ApproveButton', () => {
       workflow.links = [...workflow.links!, link];
     }
     const placement = { taskId: 'task', workflowId: 'workflow', stageId, owner: '' as never };
-    entry = factoryTask({ id: 'task' } as Task, [workflow], placement)!;
+    entry = { ...factoryTask({ id: 'task' } as Task, [workflow], placement)!, tests };
     TestBed.configureTestingModule({
       providers: [
         {
@@ -54,6 +59,14 @@ describe('ApproveButton', () => {
     show(0, 'review')!.click();
     expect(moveTask).toHaveBeenCalledExactlyOnceWith(entry, 'done');
     expect([panels.reviewOpen(), panels.factoryOpen()]).toEqual([false, true]);
+  });
+
+  it('tells what was not checked, and goes on all the same', () => {
+    tests = { text: '', checked: 3, total: 5, failed: 1 };
+    const button = show(0, 'review')!;
+    expect(button.textContent).toContain('Not checked: 2 · Failing: 1');
+    button.click();
+    expect(moveTask).toHaveBeenCalledExactlyOnceWith(entry, 'done');
   });
 
   it('goes on rather than back when both have a condition', () => {

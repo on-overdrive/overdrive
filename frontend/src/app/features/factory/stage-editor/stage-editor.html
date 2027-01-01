@@ -51,6 +51,27 @@
     <app-stage-guards [stage]="stage()" (changed)="change($event)" />
   </section>
 }
+@if (role() === 'human') {
+  <section>
+    <h3 class="section-title">{{ 'What you test there' | t }}</h3>
+    <label class="tests">
+      <span>
+        {{ 'List the cases to test' | t }}
+        <span class="field-hint">{{
+          'When a task arrives, an agent that did not do the work reads the changes and lists what to try by hand. You tick each case, and send back those that fail'
+            | t
+        }}</span>
+      </span>
+      <input
+        #tests
+        type="checkbox"
+        class="switch"
+        [checked]="stage().testCases"
+        (change)="change({ testCases: tests.checked })"
+      />
+    </label>
+  </section>
+}
 <section>
   <h3 class="section-title">{{ 'Path of the tasks' | t }}</h3>
   <div class="field">

@@ -75,3 +75,6 @@ h4 {
   font-size: var(--text-sm);
   font-weight: 500;
 }
+.failing {
+  color: var(--color-danger);
+}

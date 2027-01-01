@@ -2519,6 +2519,48 @@ export const FRENCH: Record<string, string> = {
   'Its agent is done: merge its pull request to end the task, or ask for changes':
     'Son agent a terminé : fusionnez sa pull request pour finir la tâche, ou demandez des changements',
   'Report of {stage}': 'Rapport de {stage}',
+  'Move the graph': 'Déplacer le graphe',
+  'Move the side panel': 'Déplacer le panneau latéral',
+  'Drag it onto the other panel, or use the arrow keys, to swap them':
+    'Faites-le glisser sur l’autre panneau, ou utilisez les flèches, pour les échanger',
+  'Cases to test': 'Cas à tester',
+  'Checked: {checked} of {total}': 'Vérifiés : {checked} sur {total}',
+  'Cases checked: {checked} of {total}': 'Cas vérifiés : {checked} sur {total}',
+  'Not checked: {count}': 'Non vérifiés : {count}',
+  'Failing: {count}': 'En échec : {count}',
+  'The cases to test are on their way': 'Les cas à tester arrivent',
+  'Have an agent look for more cases': 'Demander à un agent de chercher d’autres cas',
+  'An agent that did not do the work writes the cases…':
+    'Un agent qui n’a pas fait le travail écrit les cas…',
+  'The cases are written once the agent at work ends its turn':
+    'Les cas seront écrits quand l’agent au travail aura fini son tour',
+  'The cases could not be written: {problem}': 'Les cas n’ont pas pu être écrits : {problem}',
+  'Overdrive closed before the cases were written':
+    'Overdrive s’est fermé avant que les cas soient écrits',
+  'Nothing to test by hand, says {agent}: {reason}':
+    'Rien à tester à la main, selon {agent} : {reason}',
+  'Written by {agent}, which did not do the work: it may have missed cases':
+    'Écrits par {agent}, qui n’a pas fait le travail : des cas peuvent manquer',
+  'Send the failing cases to {stage}': 'Renvoyer les cas en échec vers {stage}',
+  'Write the cases': 'Écrire les cas',
+  'Write the cases again': 'Réécrire les cas',
+  'Add a case': 'Ajouter un cas',
+  'Edit the case': 'Modifier le cas',
+  'Remove the case': 'Retirer le cas',
+  Fails: 'Échoue',
+  'What to do': 'Ce qu’il faut faire',
+  'What should happen': 'Ce qui doit se passer',
+  'What happens instead': 'Ce qui se passe à la place',
+  'What happens instead? You can paste a screenshot here':
+    'Que se passe-t-il à la place ? Vous pouvez coller une capture d’écran ici',
+  'Add a screenshot': 'Ajouter une capture d’écran',
+  'It passed before: check again': 'Il passait avant : à revérifier',
+  'It failed before: check again': 'Il échouait avant : à revérifier',
+  'Checked before the last changes': 'Vérifié avant les derniers changements',
+  'What you test there': 'Ce que vous y testez',
+  'List the cases to test': 'Lister les cas à tester',
+  'When a task arrives, an agent that did not do the work reads the changes and lists what to try by hand. You tick each case, and send back those that fail':
+    'Quand une tâche arrive, un agent qui n’a pas fait le travail lit les changements et liste ce qu’il faut essayer à la main. Vous cochez chaque cas, et renvoyez ceux qui échouent',
   Report: 'Rapport',
   History: 'Historique',
   'Show the whole history': 'Afficher tout l’historique',

@@ -9,7 +9,20 @@
   color: var(--color-background);
 }
 :host(.human) {
-  border-radius: 50%;
+  border-radius: 13px;
+}
+/* As wide as two marks and the space between them, as graph-geometry.ts counts. */
+:host(.wide) {
+  grid-auto-flow: column;
+  gap: 2px;
+  justify-content: center;
+  width: 58px;
+}
+.tests {
+  font-size: 10px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
 }
 /* Shows only its edge: the mask cuts the inside out. */
 .orbit {

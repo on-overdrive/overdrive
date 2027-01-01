@@ -16,6 +16,7 @@
   <app-task-hold [hold]="hold" (resumed)="store.resume(entry())" />
 }
 <ng-content />
+<app-test-list [entry]="entry()" />
 <app-segmented-control [options]="owners" [value]="entry().owner" (valueChange)="assign($event)" />
 <dl>
   <dt><app-icon name="folder" [size]="14" />{{ 'Project' | t }}</dt>
@@ -59,6 +60,12 @@
         <app-icon name="next" [size]="14" />{{ next.stage.name }}
         @if (next.condition) {
           <span class="condition">{{ next.condition }}</span>
+        }
+        @if (next.unchecked > 0) {
+          <span class="condition">{{ 'Not checked: {count}' | t: { count: next.unchecked } }}</span>
+        }
+        @if (next.failing > 0) {
+          <span class="failing">{{ 'Failing: {count}' | t: { count: next.failing } }}</span>
         }
       </button>
     }

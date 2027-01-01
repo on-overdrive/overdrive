@@ -42,9 +42,23 @@ export class ApproveButton {
       return this.i18n.t('Send or remove your comments first');
     }
     const [next, other] = this.stages();
-    return next && !other
-      ? this.i18n.t('Moves the task to {stage}', { stage: next.stage.name })
-      : '';
+    return [
+      next && !other ? this.i18n.t('Moves the task to {stage}', { stage: next.stage.name }) : '',
+      this.unfinished(),
+    ]
+      .filter(Boolean)
+      .join(' · ');
+  });
+
+  /** The cases the user did not check, and those that fail; empty when all pass. */
+  protected readonly unfinished = computed(() => {
+    const { total = 0, checked = 0, failed = 0 } = this.entry()?.tests ?? {};
+    return [
+      total > checked ? this.i18n.t('Not checked: {count}', { count: total - checked }) : '',
+      failed > 0 ? this.i18n.t('Failing: {count}', { count: failed }) : '',
+    ]
+      .filter(Boolean)
+      .join(' · ');
   });
 
   protected approve(event: MouseEvent): void {

@@ -7,7 +7,7 @@ import {
   type Placement,
   type Workflow,
 } from '@backend/features/workflows';
-import { factoryTask } from './factory-task';
+import { factoryTask, withTests } from './factory-task';
 import { workflowFrom, WORKFLOW_TEMPLATES } from './workflow-templates';
 
 const workflow = (index: number, id: string): Workflow => ({
@@ -141,5 +141,20 @@ describe('the templates', () => {
       expect(factoryTask(task(), [made], lost, 'merged')?.stage.final).toBe(!template.custom);
       expect(factoryTask(task(), [made], lost)?.stage.entry).toBe('created');
     }
+  });
+});
+
+describe('withTests', () => {
+  const tests = (checked: number, failed = 0) => ({ text: '', checked, total: 3, failed });
+  const shown = (stageId: string, badge?: ReturnType<typeof tests>) =>
+    withTests(factoryTask(task(), [simple], placed({ stageId }))!, badge).tests;
+
+  it('shows the tests of a task of the user, and at the end those not passed', () => {
+    expect(shown('review', tests(3))).toBeDefined();
+    expect(shown('build', tests(1))).toBeUndefined();
+    expect(shown('done', tests(3))).toBeUndefined();
+    expect(shown('done', tests(2))).toBeDefined();
+    expect(shown('done', tests(3, 1))).toBeDefined();
+    expect(shown('review')).toBeUndefined();
   });
 });

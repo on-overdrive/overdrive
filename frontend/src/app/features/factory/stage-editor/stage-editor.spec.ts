@@ -63,7 +63,7 @@ describe('StageEditor', () => {
         .workflow()!
         .links!.filter((link) => link.fromStageId === 'review')
         .map((link) => link.toStageId);
-    const box = host.querySelector<HTMLInputElement>('input[type="checkbox"]')!;
+    const box = host.querySelector<HTMLInputElement>('app-stage-links input[type="checkbox"]')!;
     box.click();
     expect(targets()).toEqual(['done']);
     box.click();
@@ -74,7 +74,7 @@ describe('StageEditor', () => {
     const fields = () => host.querySelectorAll<HTMLInputElement>('.condition input');
     expect([...fields()].map((field) => field.value)).toEqual(['changes', '']);
     expect(host.textContent).toContain('Approving a task');
-    host.querySelector<HTMLInputElement>('input[type="checkbox"]')!.click();
+    host.querySelector<HTMLInputElement>('app-stage-links input[type="checkbox"]')!.click();
     fixture.detectChanges();
     expect(fields()).toHaveLength(0);
   });
@@ -94,5 +94,15 @@ describe('StageEditor', () => {
     now.mockReturnValue(2000);
     press();
     expect(store.stage()?.id).toBe('build');
+  });
+
+  it('has the cases to test listed in a stage of the user alone', () => {
+    const box = () => host.querySelector<HTMLInputElement>('.tests input');
+    expect(box()!.checked).toBe(true);
+    box()!.click();
+    expect(store.stage()?.testCases).toBe(false);
+    fixture.componentRef.setInput('stage', store.workflow()!.stages![0]);
+    fixture.detectChanges();
+    expect(box()).toBeNull();
   });
 });

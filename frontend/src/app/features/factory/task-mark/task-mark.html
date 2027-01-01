@@ -1,4 +1,7 @@
 <app-icon [name]="icon()" [size]="iconSize" />
+@if (tests(); as tests) {
+  <span class="tests">{{ tests.text }}</span>
+}
 @if (working()) {
   <span class="orbit"><span class="light" [style.animation-delay]="start"></span></span>
 }

@@ -24,10 +24,12 @@ import { PanelsStore } from '@core/workspace/panels-store';
 import { ProjectsStore } from '@core/workspace/projects-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { I18nStore } from '@shared/i18n/i18n-store';
-import { entryStage, factoryTask, type FactoryTask } from './factory-task';
-import { stageBox, type Point } from './graph-geometry';
+import { entryStage, factoryTask, withTests, type FactoryTask } from './factory-task';
+import { placesOf, stageBox, type Point } from './graph-geometry';
 import { InstructionsStore } from './instructions-store';
 import { QuestionsStore } from './questions-store';
+import { testBadge } from './test-badge';
+import { TestListsStore } from './test-lists-store';
 import { withEntryStage, withStage, withStageOnLink } from './workflow-edits';
 import { arranged, withPlacesOf } from './workflow-layout';
 import { workflowFrom, type WorkflowTemplate } from './workflow-templates';
@@ -46,6 +48,7 @@ export class FactoryStore {
   private readonly i18n = inject(I18nStore);
   private readonly instructions = inject(InstructionsStore);
   private readonly questions = inject(QuestionsStore);
+  private readonly testLists = inject(TestListsStore);
 
   readonly loaded = signal(false);
   readonly workflows = signal<Workflow[]>([]);
@@ -115,7 +118,8 @@ export class FactoryStore {
           this.holds().get(task.id),
         ),
       )
-      .filter((entry) => entry !== undefined);
+      .filter((entry) => entry !== undefined)
+      .map((entry) => withTests(entry, testBadge(this.testLists.progress().get(entry.task.id))));
   });
   /** Every task of the factory, in the same order whatever changes in them. */
   readonly everyTaskId = computed(() =>
@@ -382,7 +386,7 @@ export class FactoryStore {
       const placed = this.tasks().filter(
         (entry) => entry.workflowId === changed.id && entry.stage.id === stage.id,
       );
-      return stageBox(stage, placed.length).height;
+      return stageBox(stage, placesOf(placed)).height;
     };
     await this.save(graphOf(before) === graphOf(changed) ? changed : arranged(changed, heightOf));
   }

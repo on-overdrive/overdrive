@@ -98,3 +98,13 @@ app-select-menu {
   background: var(--color-active);
   color: var(--color-text-strong);
 }
+.tests {
+  display: flex;
+  gap: var(--space-5);
+  align-items: flex-start;
+  justify-content: space-between;
+  color: var(--color-text-strong);
+}
+.tests .field-hint {
+  display: block;
+}

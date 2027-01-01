@@ -4,8 +4,10 @@ import type { Link, Stage } from '@backend/features/workflows';
 export const STAGE_WIDTH = 220;
 /** Height of a stage with one row of tasks, in pixels. */
 export const STAGE_HEIGHT = 98;
-/** Tasks on a row of a stage, and the height each further row adds. */
-const TASKS_PER_ROW = 6;
+/** Places for tasks on a row of a stage, and the height each further row adds. */
+const PLACES_PER_ROW = 6;
+/** Places of a task that shows how far its tests are; three of them fill a row. */
+const PLACES_WITH_TESTS = 2;
 const TASK_ROW_HEIGHT = 32;
 /** How far under the top of a stage the links reach its sides. */
 const SIDE_ANCHOR = 49;
@@ -49,8 +51,13 @@ export interface LinkDrawing {
   labels: LinkLabel[];
 }
 
-export function stageBox(stage: Stage, taskCount: number): StageBox {
-  const rows = Math.max(1, Math.ceil(taskCount / TASKS_PER_ROW));
+/** The places tasks take in their stage, those with tests first: each row is then full. */
+export function placesOf(tasks: readonly { tests?: unknown }[]): number {
+  return tasks.reduce((places, { tests }) => places + (tests ? PLACES_WITH_TESTS : 1), 0);
+}
+
+export function stageBox(stage: Stage, places: number): StageBox {
+  const rows = Math.max(1, Math.ceil(places / PLACES_PER_ROW));
   return {
     id: stage.id,
     x: stage.x,

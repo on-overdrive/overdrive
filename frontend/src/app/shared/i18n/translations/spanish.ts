@@ -2389,6 +2389,48 @@ export const SPANISH: Record<string, string> = {
   'Its agent is done: merge its pull request to end the task, or ask for changes':
     'Su agente ha terminado: fusione su pull request para acabar la tarea, o pida cambios',
   'Report of {stage}': 'Informe de {stage}',
+  'Move the graph': 'Mover el grafo',
+  'Move the side panel': 'Mover el panel lateral',
+  'Drag it onto the other panel, or use the arrow keys, to swap them':
+    'Arrástralo sobre el otro panel, o usa las flechas, para intercambiarlos',
+  'Cases to test': 'Casos por probar',
+  'Checked: {checked} of {total}': 'Comprobados: {checked} de {total}',
+  'Cases checked: {checked} of {total}': 'Casos comprobados: {checked} de {total}',
+  'Not checked: {count}': 'Sin comprobar: {count}',
+  'Failing: {count}': 'Fallan: {count}',
+  'The cases to test are on their way': 'Los casos por probar están en camino',
+  'Have an agent look for more cases': 'Pedir a un agente que busque más casos',
+  'An agent that did not do the work writes the cases…':
+    'Un agente que no hizo el trabajo escribe los casos…',
+  'The cases are written once the agent at work ends its turn':
+    'Los casos se escribirán cuando el agente que trabaja termine su turno',
+  'The cases could not be written: {problem}': 'No se pudieron escribir los casos: {problem}',
+  'Overdrive closed before the cases were written':
+    'Overdrive se cerró antes de que se escribieran los casos',
+  'Nothing to test by hand, says {agent}: {reason}':
+    'Nada que probar a mano, según {agent}: {reason}',
+  'Written by {agent}, which did not do the work: it may have missed cases':
+    'Escritos por {agent}, que no hizo el trabajo: pueden faltar casos',
+  'Send the failing cases to {stage}': 'Enviar los casos que fallan a {stage}',
+  'Write the cases': 'Escribir los casos',
+  'Write the cases again': 'Volver a escribir los casos',
+  'Add a case': 'Añadir un caso',
+  'Edit the case': 'Editar el caso',
+  'Remove the case': 'Quitar el caso',
+  Fails: 'Falla',
+  'What to do': 'Qué hacer',
+  'What should happen': 'Qué debe ocurrir',
+  'What happens instead': 'Qué ocurre en su lugar',
+  'What happens instead? You can paste a screenshot here':
+    '¿Qué ocurre en su lugar? Puedes pegar aquí una captura de pantalla',
+  'Add a screenshot': 'Añadir una captura de pantalla',
+  'It passed before: check again': 'Antes pasaba: compruébalo de nuevo',
+  'It failed before: check again': 'Antes fallaba: compruébalo de nuevo',
+  'Checked before the last changes': 'Comprobado antes de los últimos cambios',
+  'What you test there': 'Qué pruebas en ella',
+  'List the cases to test': 'Listar los casos por probar',
+  'When a task arrives, an agent that did not do the work reads the changes and lists what to try by hand. You tick each case, and send back those that fail':
+    'Cuando llega una tarea, un agente que no hizo el trabajo lee los cambios y lista lo que hay que probar a mano. Marcas cada caso y devuelves los que fallan',
   Report: 'Informe',
   History: 'Historial',
   'Show the whole history': 'Mostrar todo el historial',

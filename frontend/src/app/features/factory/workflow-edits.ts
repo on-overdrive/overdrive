@@ -20,6 +20,7 @@ export type StageChanges = Partial<
     | 'latestBase'
     | 'freshSession'
     | 'maximumRounds'
+    | 'testCases'
   >
 >;
 

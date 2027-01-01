@@ -10,6 +10,7 @@ import {
   drawLinks,
   drawPulledLink,
   movedBy,
+  placesOf,
   STAGE_HEIGHT,
   STAGE_WIDTH,
   stageAt,
@@ -100,9 +101,13 @@ export class WorkflowGraph {
   protected readonly stages = computed(() => {
     const moved = this.movedStage();
     return (this.store.workflow()?.stages ?? []).map((stage) => {
-      const tasks = this.store.inWorkflow().filter((entry) => entry.stage.id === stage.id);
+      const tasks = this.store
+        .inWorkflow()
+        .filter((entry) => entry.stage.id === stage.id)
+        // The wider marks first, for the rows to be full.
+        .sort((one, other) => Number(!!other.tests) - Number(!!one.tests));
       const placed = moved?.id === stage.id ? { ...stage, ...moved.position } : stage;
-      return { stage: placed, tasks, box: stageBox(placed, tasks.length) };
+      return { stage: placed, tasks, box: stageBox(placed, placesOf(tasks)) };
     });
   });
   private readonly boxes = computed(() => this.stages().map((entry) => entry.box));
