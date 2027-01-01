@@ -20,9 +20,13 @@ describe('WithoutHooks', () => {
     expect(withoutHooks).not.toHaveBeenCalled();
   });
 
-  it.each(['hookFailed', 'sandboxUnavailable'])('offers the way out of %s', async (kind) => {
+  it('offers the way out of a hook that failed', async () => {
     const { offers, confirmations, withoutHooks } = setup();
-    const result = offers.offer('commit', () => Promise.reject(failure(kind)), withoutHooks);
+    const result = offers.offer(
+      'commit',
+      () => Promise.reject(failure('hookFailed')),
+      withoutHooks,
+    );
     await vi.waitFor(() => expect(confirmations.pending()).toBeDefined());
     expect(confirmations.pending()).toMatchObject({
       details: 'the pre-commit hook failed\n\nline 3',
@@ -46,9 +50,10 @@ describe('WithoutHooks', () => {
     expect(withoutHooks).not.toHaveBeenCalled();
   });
 
-  it('offers nothing for another failure', async () => {
+  // Without the hooks, git would need that sandbox all the same.
+  it.each(['gitFailed', 'sandboxUnavailable'])('offers nothing for %s', async (kind) => {
     const { offers, confirmations, withoutHooks } = setup();
-    const error = failure('gitFailed');
+    const error = failure(kind);
     await expect(offers.offer('push', () => Promise.reject(error), withoutHooks)).rejects.toBe(
       error,
     );

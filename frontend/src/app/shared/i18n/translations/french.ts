@@ -140,17 +140,12 @@ export const FRENCH: Record<string, string> = {
   'Commit the staged changes': 'Commiter les changements indexés',
   'Commit {count} files': 'Commiter {count} fichiers',
   'A git hook of the project failed': 'Un hook git du projet a échoué',
-  'The git hooks of the project could not run': 'Les hooks git du projet n’ont pas pu s’exécuter',
   'Commit without hooks': 'Commiter sans les hooks',
   'Push without hooks': 'Pousser sans les hooks',
   'It ran in a sandbox, without network, since an agent in one could have changed it. Without the hooks, nothing checks the commit.':
     'Il s’est exécuté dans un bac à sable, sans réseau, car un agent qui travaille dans un bac à sable a pu le modifier. Sans les hooks, rien ne vérifie le commit.',
-  'The hooks of this project only run in a sandbox, since an agent in one could have changed them. Without the hooks, nothing checks the commit.':
-    'Les hooks de ce projet ne s’exécutent que dans un bac à sable, car un agent qui travaille dans un bac à sable a pu les modifier. Sans les hooks, rien ne vérifie le commit.',
   'It ran in a sandbox, without network, since an agent in one could have changed it. Without the hooks, nothing checks the push, and the files of Git LFS are not sent.':
     'Il s’est exécuté dans un bac à sable, sans réseau, car un agent qui travaille dans un bac à sable a pu le modifier. Sans les hooks, rien ne vérifie l’envoi, et les fichiers de Git LFS ne sont pas envoyés.',
-  'The hooks of this project only run in a sandbox, since an agent in one could have changed them. Without the hooks, nothing checks the push, and the files of Git LFS are not sent.':
-    'Les hooks de ce projet ne s’exécutent que dans un bac à sable, car un agent qui travaille dans un bac à sable a pu les modifier. Sans les hooks, rien ne vérifie l’envoi, et les fichiers de Git LFS ne sont pas envoyés.',
   'Committed {hash}': '{hash} commité',
   'Connected as {account}': 'Connecté en tant que {account}',
   'Connection failed': 'Échec de la connexion',

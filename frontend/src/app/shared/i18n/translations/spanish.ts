@@ -140,18 +140,12 @@ export const SPANISH: Record<string, string> = {
   'Commit the staged changes': 'Hacer commit de los cambios preparados',
   'Commit {count} files': 'Hacer commit de {count} archivos',
   'A git hook of the project failed': 'Un hook de git del proyecto ha fallado',
-  'The git hooks of the project could not run':
-    'Los hooks de git del proyecto no se han podido ejecutar',
   'Commit without hooks': 'Hacer commit sin hooks',
   'Push without hooks': 'Subir sin hooks',
   'It ran in a sandbox, without network, since an agent in one could have changed it. Without the hooks, nothing checks the commit.':
     'Se ejecutó en un sandbox, sin red, porque un agente que trabaja en uno pudo modificarlo. Sin los hooks, nada comprueba el commit.',
-  'The hooks of this project only run in a sandbox, since an agent in one could have changed them. Without the hooks, nothing checks the commit.':
-    'Los hooks de este proyecto solo se ejecutan en un sandbox, porque un agente que trabaja en uno pudo modificarlos. Sin los hooks, nada comprueba el commit.',
   'It ran in a sandbox, without network, since an agent in one could have changed it. Without the hooks, nothing checks the push, and the files of Git LFS are not sent.':
     'Se ejecutó en un sandbox, sin red, porque un agente que trabaja en uno pudo modificarlo. Sin los hooks, nada comprueba la subida y los archivos de Git LFS no se suben.',
-  'The hooks of this project only run in a sandbox, since an agent in one could have changed them. Without the hooks, nothing checks the push, and the files of Git LFS are not sent.':
-    'Los hooks de este proyecto solo se ejecutan en un sandbox, porque un agente que trabaja en uno pudo modificarlos. Sin los hooks, nada comprueba la subida y los archivos de Git LFS no se suben.',
   'Committed {hash}': 'Commit {hash} hecho',
   'Connected as {account}': 'Conectado como {account}',
   'Connection failed': 'Error de conexión',
