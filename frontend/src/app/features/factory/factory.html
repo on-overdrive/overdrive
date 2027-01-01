@@ -67,7 +67,7 @@
       [first]="islands.sideFirst()"
       (swapped)="islands.swap()"
     >
-      <aside>
+      <aside class="narrow">
         @if (store.selected(); as entry) {
           <!-- Its conversation asks them already. -->
           @if (!views.agentChatShown()) {

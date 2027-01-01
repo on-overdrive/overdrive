@@ -19,6 +19,7 @@ summary {
 h4 {
   margin-bottom: var(--space-3);
   font-weight: 500;
+  overflow-wrap: anywhere;
 }
 .report p,
 details p,
@@ -51,6 +52,7 @@ li {
 }
 .where {
   color: var(--color-text-strong);
+  overflow-wrap: anywhere;
 }
 .failed {
   color: var(--color-status-failed);

@@ -6,6 +6,7 @@
 }
 .top {
   display: flex;
+  gap: var(--space-4);
   justify-content: space-between;
   width: 100%;
 }
@@ -24,7 +25,10 @@ dt {
   cursor: pointer;
 }
 .back {
+  min-width: 0;
   color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+  text-align: start;
 }
 .back:hover,
 .link {
@@ -57,6 +61,9 @@ dt,
 h4,
 .condition {
   color: var(--color-text-muted);
+}
+.words > span {
+  margin-inline-start: var(--space-2);
 }
 .path {
   font-family: var(--font-mono);
