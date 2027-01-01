@@ -2,7 +2,7 @@
   type="button"
   class="header"
   [attr.aria-expanded]="expanded()"
-  (click)="expanded.set(!expanded())"
+  (click)="folds.toggle(foldKey())"
 >
   <app-icon [name]="expanded() ? 'chevronDown' : 'chevronRight'" [size]="12" />
   <span class="swatch"></span>

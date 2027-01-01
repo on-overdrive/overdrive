@@ -8,9 +8,11 @@
   <app-icon [name]="collapsed() ? 'chevronRight' : 'chevronDown'" [size]="12" />
   <app-icon [name]="collapsed() ? 'folder' : 'folderOpen'" [size]="14" />
   <span class="folder-name">{{ folder().name }}</span>
-  <span class="folder-counts">
-    <span class="additions">+{{ folder().additions }}</span>
-    <span class="deletions">−{{ folder().deletions }}</span>
-  </span>
+  @if (folder().additions !== undefined) {
+    <span class="folder-counts">
+      <span class="additions">+{{ folder().additions }}</span>
+      <span class="deletions">−{{ folder().deletions }}</span>
+    </span>
+  }
 </button>
 <ng-content />
