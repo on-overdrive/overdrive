@@ -111,3 +111,37 @@ func WriteFile(folder *os.Root, name string, content io.Reader, mode fs.FileMode
 	}
 	return folder.Rename(temporary, name)
 }
+
+// WriteInside writes a file Overdrive makes in a worktree, such as the context
+// of an agent, with the folders that hold it. Where an agent in a sandbox could
+// have left links, or committed some, it follows none.
+func WriteInside(worktree string, name string, content string, mode fs.FileMode) (err error) {
+	if !mayHoldLinks(worktree) {
+		path := filepath.Join(worktree, name)
+		if err := os.MkdirAll(filepath.Dir(path), unlinkedDirectoryMode); err != nil {
+			return err
+		}
+		return os.WriteFile(path, []byte(content), mode)
+	}
+	folder, err := OpenFolder(worktree, filepath.Dir(name), true)
+	if err != nil {
+		return err
+	}
+	defer func() { err = errors.Join(err, folder.Close()) }()
+	return WriteFile(folder, filepath.Base(name), strings.NewReader(content), mode)
+}
+
+// RemoveInside removes a file WriteInside wrote, as careful of links.
+func RemoveInside(worktree string, name string) (err error) {
+	if !mayHoldLinks(worktree) {
+		return os.Remove(filepath.Join(worktree, name))
+	}
+	folder, err := OpenFolder(worktree, filepath.Dir(name), false)
+	if err != nil {
+		return err
+	}
+	defer func() { err = errors.Join(err, folder.Close()) }()
+	return folder.Remove(filepath.Base(name))
+}
+
+func mayHoldLinks(worktree string) bool { return Protected(worktree) || Exposed(worktree) }

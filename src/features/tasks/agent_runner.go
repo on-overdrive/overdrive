@@ -3,9 +3,9 @@ package tasks
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"maps"
-	"os"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -13,6 +13,7 @@ import (
 
 	"github.com/overdrive-app/overdrive/src/domain"
 	"github.com/overdrive-app/overdrive/src/shared/failures"
+	"github.com/overdrive-app/overdrive/src/shared/gitcommand"
 )
 
 // Session discovery polls the agent's own records until the session it
@@ -26,6 +27,9 @@ const (
 	// before the process is reported started.
 	discoveryClockMargin = 5 * time.Second
 )
+
+// generatedFileMode is that of the files a provider needs.
+const generatedFileMode = 0o644
 
 // AgentStartRequest names the agent to run: its task, its terminal (and
 // pane), and its provider, empty for the agent of the task.
@@ -438,13 +442,14 @@ func (orchestrator *Orchestrator) writeGeneratedFiles(task domain.Task, project 
 		_ = orchestrator.dependencies.Worktrees.ExcludeFromGit(context.Background(), project.Path, orchestrator.dependencies.Contexts.ContextDirectory()+"/")
 	}
 	for _, file := range files {
-		if err := os.MkdirAll(filepath.Dir(file.Path), 0o755); err != nil {
+		relative, err := filepath.Rel(task.WorktreePath, file.Path)
+		if err != nil {
 			return err
 		}
-		if err := os.WriteFile(file.Path, []byte(file.Content), 0o644); err != nil {
-			return err
+		if err := gitcommand.WriteInside(task.WorktreePath, relative, file.Content, generatedFileMode); err != nil {
+			return fmt.Errorf("writing a file for the agent: %w", err)
 		}
-		if relative, err := filepath.Rel(task.WorktreePath, file.Path); err == nil && project.GitRepository {
+		if project.GitRepository {
 			_ = orchestrator.dependencies.Worktrees.ExcludeFromGit(context.Background(), project.Path, filepath.ToSlash(relative))
 		}
 	}

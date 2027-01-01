@@ -323,8 +323,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   only the commits you asked for. What would change `.claude/settings.json`,
   `.mcp.json` and the like is refused before it starts. The babysitter skips the
   hooks there, and so do new worktrees.
-- Removing a task, copying its shared files and hiding the files of Overdrive
-  from git no longer follow a link an agent in the sandbox left on the way.
+- Starting an agent, removing a task, copying its shared files and hiding the
+  files of Overdrive from git no longer follow a link an agent in the sandbox
+  left on the way. The context of a task, a handoff and the plugins of OpenCode,
+  Pi and Kimi Code are written in the worktree or not at all.
 
 ## [0.29.0] - 2026-12-19
 

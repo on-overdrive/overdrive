@@ -263,9 +263,12 @@ cannot start, nothing runs and Overdrive says why.
   the worktree or the git folder has itself become a link, and the message names
   it. A project you moved yourself, leaving a link in its place, still works as
   long as no agent in the sandbox can write where that link is.
-- Their temporary folder is one of Overdrive, where no agent in the sandbox
-  writes, the same as for the checks. A package cache that is a link, such as an
-  `~/.npm` moved to another disk, stays read only for the hooks.
+- What Overdrive writes itself for an agent, such as the context of its task or a
+  plugin, goes through no link either. When `.overdrive` or `.opencode` is one in
+  the worktree, the agent does not start and the message names it.
+- The temporary folder of these commands is one of Overdrive, where no agent in
+  the sandbox writes, the same as for the checks. A package cache that is a link,
+  such as an `~/.npm` moved to another disk, stays read only for the hooks.
 - Your commits are signed once the sandbox ended, with the program of your own
   configuration of git. A commit that cannot be signed is undone. Only the
   commits you asked for are signed: when a hook or an agent added others, none
@@ -299,11 +302,14 @@ Some ways are not closed:
   follow a folder an agent linked elsewhere.
 - On Linux and Windows, a program that puts a link in place of a folder at the
   very moment the sandbox opens it can still open another one, as for
-  [the checks of a stage](workflows.md#before-a-task-moves-on). It needs a folder where an agent
-  in the sandbox writes: a worktree kept beside the repository is in none.
+  [the checks of a stage](workflows.md#before-a-task-moves-on). It needs a folder
+  where an agent in the sandbox writes: a worktree kept beside the repository is
+  in none.
 - A worktree kept inside a folder an agent in the sandbox works in, such as the
   main checkout, is reached through folders that agent can replace by links. One
   that leads to another repository with a folder of the same name opens it.
+- Saving a file from the editor or the review, and a download over SSH, look for
+  links that leave the worktree, then write: one put in between is followed.
 - Cloning a project into a folder where an agent in the sandbox works writes
   there outside the sandbox.
 

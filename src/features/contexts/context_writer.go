@@ -2,18 +2,21 @@ package contexts
 
 import (
 	"fmt"
-	"os"
 	"path/filepath"
 	"strings"
 
 	"github.com/overdrive-app/overdrive/src/domain"
+	"github.com/overdrive-app/overdrive/src/shared/gitcommand"
 )
 
 // ContextDirectory is the directory of the worktree holding the files
 // overdrive writes for the agent. It is excluded from git.
 const ContextDirectory = ".overdrive"
 
-const contextFileName = "context.md"
+const (
+	contextFileName = "context.md"
+	contextFileMode = 0o644
+)
 
 // RenderRequest holds what the context of a task is made of.
 type RenderRequest struct {
@@ -95,18 +98,15 @@ func Render(request RenderRequest) string {
 // file, or an empty path when the task has no context.
 func Write(worktreePath string, request RenderRequest) (string, error) {
 	content := Render(request)
-	path := filepath.Join(worktreePath, ContextDirectory, contextFileName)
+	name := filepath.Join(ContextDirectory, contextFileName)
 	if content == "" {
-		_ = os.Remove(path)
+		_ = gitcommand.RemoveInside(worktreePath, name)
 		return "", nil
 	}
-	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
-		return "", fmt.Errorf("creating the context directory: %w", err)
-	}
-	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+	if err := gitcommand.WriteInside(worktreePath, name, content, contextFileMode); err != nil {
 		return "", fmt.Errorf("writing the task context: %w", err)
 	}
-	return path, nil
+	return filepath.Join(worktreePath, name), nil
 }
 
 // runApplicationSection has the agent run the project where the user sees it
