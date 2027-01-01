@@ -11,9 +11,10 @@ var hooksOff = []string{"-c", "core.hooksPath=/dev/null", "-c", "core.fsmonitor=
 // them among its files, as husky does, where an agent in a sandbox writes them.
 //
 // It does not cover the programs the configuration of git names, such as a
-// filter, a merge driver or what signs the commits: the sandbox keeps the
-// agent from changing that configuration, not a script of the worktree it
-// would name.
+// filter, a merge driver or what signs the commits. An agent in a sandbox may
+// have named them: the sandbox keeps its commands from changing that
+// configuration, but not its editing tools, nor the configuration of a nested
+// repository whose git folder has another name.
 func (runner *Runner) WithoutHooks() *Runner {
 	without := *runner
 	without.options = slices.Concat(runner.options, hooksOff)
