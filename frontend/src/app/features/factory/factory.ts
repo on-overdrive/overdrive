@@ -71,7 +71,7 @@ export class Factory {
   protected readonly viewOptions: SegmentOption<FactoryView>[] = [
     { value: 'graph', label: 'Graph', icon: 'factory' },
     { value: 'chat', label: 'Chat', icon: 'comment' },
-    { value: 'figures', label: 'Figures', icon: 'gauge' },
+    { value: 'figures', label: 'Stats', icon: 'gauge' },
   ];
   protected readonly readyIssues = inject(ReadyIssuesStore);
   protected readonly islands = inject(IslandsStore);

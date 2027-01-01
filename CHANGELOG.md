@@ -85,7 +85,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Bring the latest base into the branch of a task before its checks, with an
   option of its stage, so two tasks that each pass do not break the base
   together. Conflicts go back to the agent.
-- Figures, beside Graph and Chat in the factory: how long the tasks stay in each
+- Stats, beside Graph and Chat in the factory: how long the tasks stay in each
   stage, how many are right the first time, and what a finished one costs. They
   count the tasks deleted since.
 - Share the workflows of the factory. Right click the tab of one to export it to a

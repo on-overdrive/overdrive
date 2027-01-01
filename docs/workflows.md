@@ -87,7 +87,7 @@ change for you to apply, discard or discuss further. The microphone dictates.
 
 ## Reading the conversations
 
-*Graph*, *Chat* and *Figures*, at the top, switch what shows. The chat holds the
+*Graph*, *Chat* and *Stats*, at the top, switch what shows. The chat holds the
 conversation with the agent of the chosen task, and without one what was said of
 the workflow, kept on this computer. A menu goes from one to another. After a
 message sent from the graph, *See the conversation* leads to the answer.
@@ -246,9 +246,9 @@ While automatic work is held back because your usage is high, the task shows as
 *Paused until usage drops*. It goes on by itself then, if its agent still runs:
 Overdrive never starts again an agent you stopped, or that ended with Overdrive.
 
-## The figures of a workflow
+## The stats of a workflow
 
-*Figures*, at the top, tells how the workflow on screen did over 7 days, 30 days
+*Stats*, at the top, tells how the workflow on screen did over 7 days, 30 days
 or since the start:
 
 - the tasks that reached the end, how many never came back to a stage nor failed
