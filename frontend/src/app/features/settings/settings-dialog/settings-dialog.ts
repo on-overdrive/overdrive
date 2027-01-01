@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { ConfirmationStore } from '@core/dialogs/confirmation-store';
 import { PromptStore } from '@core/dialogs/prompt-store';
+import { UnpromptedDialogs } from '@core/dialogs/unprompted-dialogs';
 import { PanelsStore } from '@core/workspace/panels-store';
 import { IconButton } from '@shared/icon-button/icon-button';
 import { AppearanceSettings } from '../appearance-settings/appearance-settings';
@@ -83,6 +84,7 @@ export class SettingsDialog {
   private stopRevealing = (): void => undefined;
 
   constructor() {
+    inject(UnpromptedDialogs).trackOpenDialog();
     inject(DestroyRef).onDestroy(() => this.stopRevealing());
     afterNextRender(() => {
       const label = this.panels.settingsLabel();
