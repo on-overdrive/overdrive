@@ -87,6 +87,16 @@ describe('TestCase', () => {
     expect(labels).toEqual(['Report a failure', 'Edit the case', 'Remove the case']);
   });
 
+  it('tells of an older result under the buttons, which stay when it goes', () => {
+    show({ before: TestResult.TestPassed });
+    const mark = host.querySelector('.buttons + .mark')!;
+    expect(mark.textContent).toContain('It passed before: check again');
+    expect(box().getAttribute('aria-describedby')).toBe(mark.id);
+    show({});
+    expect(host.querySelector('.mark')).toBeNull();
+    expect(box().hasAttribute('aria-describedby')).toBe(false);
+  });
+
   it('does not stay ticked when that could not be saved', async () => {
     show({});
     store.check.mockResolvedValueOnce(false);

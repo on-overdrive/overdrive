@@ -60,6 +60,10 @@ input {
   flex-wrap: wrap;
   gap: var(--space-3);
   align-items: center;
+}
+/* In line with the words, after the box. */
+.buttons,
+.mark {
   margin-inline-start: calc(16px + var(--space-3));
 }
 /* Out of sight until the pointer or the keyboard is on the case. Their place

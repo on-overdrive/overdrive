@@ -42,6 +42,7 @@ export class TestCase {
     }
     return kept ? this.i18n.t('Checked before the last changes') : '';
   });
+  protected readonly markId = computed(() => `test-case-mark-${this.test().id}`);
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.saveNote());

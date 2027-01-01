@@ -8,16 +8,12 @@
         type="checkbox"
         [checked]="passed()"
         [disabled]="!editable()"
+        [attr.aria-describedby]="mark() ? markId() : null"
         (change)="tick(field)"
       />
       <span class="words">
         <span class="action">{{ test().action }}</span>
         <span class="expected">{{ test().expected }}</span>
-        @if (mark(); as mark) {
-          <span class="mark" [class.again]="!!test().before">
-            <app-icon [name]="test().before ? 'refresh' : 'check'" [size]="12" />{{ mark }}
-          </span>
-        }
       </span>
     </label>
     @if (editable()) {
@@ -40,6 +36,12 @@
           <app-icon-button icon="trash" label="Remove the case" [size]="13" (pressed)="remove()" />
         </div>
       </div>
+    }
+    <!-- Under the buttons: it goes with the next result, and would move them. -->
+    @if (mark(); as mark) {
+      <span class="mark" [id]="markId()" [class.again]="!!test().before">
+        <app-icon [name]="test().before ? 'refresh' : 'check'" [size]="12" />{{ mark }}
+      </span>
     }
   </div>
   @if (failed() && editable()) {
