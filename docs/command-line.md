@@ -252,28 +252,53 @@ temporary folder. It reads no credentials and reaches local ports only; on
 Windows, neither what it reads nor the network is limited. When the sandbox
 cannot start, nothing runs and Overdrive says why.
 
-- When a hook stops a commit or a push, or its sandbox cannot start, Overdrive
-  shows why and offers to go on without the hooks. It never skips them by itself.
+- When a hook stops a commit, a push, a merge, a rebase or a pull, or the change
+  of a branch on its remote, Overdrive shows what it said and offers to go on
+  without the hooks. It never skips them by itself. Giving up leaves the branch
+  as it was, but what a pull fetched stays. Without the hooks, git still runs in
+  the sandbox.
+- Git follows the links it finds in a git folder, and an agent can leave some
+  there. So everything that writes to the repository does it in the sandbox,
+  branches and tags included, where a link leads nowhere else.
 - Your commits are signed once the sandbox ended, with the program of your own
-  configuration of git. A commit that cannot be signed is undone.
-- Fetches and pushes need your credentials, so they run outside the sandbox,
-  without any hook and with your own configuration. The `pre-push` hook runs in
-  the sandbox before. A pull is a fetch, then a merge or a rebase.
+  configuration of git. A commit that cannot be signed is undone. Only the
+  commits you asked for are signed: when a hook or an agent added others, none
+  is, all stay and Overdrive says so. A hook still can change the files of a
+  commit before you sign it, as hooks that format code do.
+- Fetches, pushes and signatures need your credentials or your keys, so they run
+  outside the sandbox, without any hook and with your own configuration, in a
+  copy of what names the commits. What they bring then enters the repository from
+  inside the sandbox. The `pre-push` hook runs in the sandbox before. A pull is a
+  fetch, then a merge or a rebase.
 - A setting of the repository that tells how to reach a remote is refused when it
   could run a program or send a password elsewhere, such as `http.proxy` or a
   `core.sshCommand` that does more than choose a key. Set it in your own
   configuration, with `git config --global`. A remote in a folder the agents may
   write is refused too.
-- The babysitter skips the hooks, and so do the worktrees of the tasks when they
-  are added or removed: a `post-checkout` hook does not run there.
-- A merge, a rebase or a discard that changes what the sandbox protects, such as
-  `.claude/settings.json` or `.mcp.json`, fails: do it from a terminal.
+- The babysitter skips the hooks. So do the worktrees of the tasks when they are
+  added or removed: a `post-checkout` hook does not run there. Use the scripts of
+  the project to prepare a new worktree.
+- A merge, a rebase, a pull, a cherry-pick, a revert or a change of branch that
+  would change what the sandbox protects, such as `.claude/settings.json` or
+  `.mcp.json`, is refused before it starts: do it in a terminal. On Windows the
+  sandbox does not protect these files, and nothing is refused.
 - Git LFS downloads nothing in the sandbox: a file it lacks stays a pointer until
   you run `git lfs pull`. Pushing without the hooks does not send its files.
 
-On Windows, the programs a read, a fetch or a push could run are turned off by
-name rather than left out, so one an agent adds at that very moment could still
-run.
+Some ways are not closed:
+
+- On Windows, the programs a read could run are turned off by name rather than
+  left out, so one an agent adds at that very moment could still run. Creating,
+  renaming and deleting a branch also happen outside the sandbox there, and
+  follow a folder an agent linked elsewhere.
+- The temporary folder of the sandbox is in that of the system, where agents
+  write. One that replaces it by a link at the very moment the sandbox starts
+  could open another folder to what runs there.
+- Worktrees kept inside a folder an agent in the sandbox works in, such as the
+  main checkout, can be replaced by links in the same way. Those Overdrive makes
+  beside the repository cannot.
+- Cloning a project into a folder where an agent in the sandbox works writes
+  there outside the sandbox.
 
 ## Pull requests
 
