@@ -1,6 +1,7 @@
 package confinement
 
 import (
+	"io/fs"
 	"os"
 	"path/filepath"
 	"slices"
@@ -87,6 +88,44 @@ func TestAFolderBehindALinkIsOpenWhereItIs(t *testing.T) {
 	for _, name := range []string{"work", "temporary"} {
 		if !slices.Contains(rules, rule{filepath.Join(root, "real", name), writable}) {
 			t.Errorf("%s is closed: %+v", name, rules)
+		}
+	}
+}
+
+func TestOnlyAFolderThatIsALinkItselfIsLinked(t *testing.T) {
+	root := resolvedFolder(t)
+	makeFolders(t, filepath.Join(root, "real", "cache"))
+	link := filepath.Join(root, "link")
+	replaceByLink(t, link, filepath.Join(root, "real"))
+	for path, want := range map[string]bool{
+		link:                         true,
+		filepath.Join(link, "cache"): false,
+		filepath.Join(root, "real"):  false,
+		filepath.Join(root, "gone"):  false,
+	} {
+		if got := Linked(path); got != want {
+			t.Errorf("Linked(%s) = %t, want %t", path, got, want)
+		}
+	}
+}
+
+// irregular is what the system tells of a file or a folder.
+type irregular struct {
+	fs.FileInfo
+	mode fs.FileMode
+}
+
+func (information irregular) Mode() fs.FileMode { return information.mode }
+func (information irregular) IsDir() bool       { return information.mode.IsDir() }
+
+// Go tells a junction from the folders of OneDrive, irregular too, by leaving
+// out that it is a folder.
+func TestAJunctionIsALinkAndAFolderOfOneDriveIsNot(t *testing.T) {
+	for mode, want := range map[fs.FileMode]bool{
+		fs.ModeIrregular: true, fs.ModeSymlink: true, fs.ModeDir | fs.ModeIrregular: false, fs.ModeDir: false, 0: false,
+	} {
+		if got := isLink(irregular{mode: mode}); got != want {
+			t.Errorf("isLink(%s) = %t, want %t", mode, got, want)
 		}
 	}
 }

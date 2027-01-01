@@ -33,8 +33,8 @@ func (confinement Confinement) Open() error {
 	return nil
 }
 
-// openCaches opens the caches that exist. One that cannot be stays read only:
-// the sandbox only allows less.
+// openCaches opens the caches that exist. One that cannot be, or that is a
+// link, stays read only: the sandbox only allows less.
 func (confinement Confinement) openCaches() {
 	openingCaches.Lock()
 	defer openingCaches.Unlock()
@@ -44,12 +44,12 @@ func (confinement Confinement) openCaches() {
 		return
 	}
 	for _, cache := range confinement.CacheFolders {
-		resolved, err := filepath.EvalSymlinks(cache)
+		_, err := folderItself(cache)
 		if errors.Is(err, os.ErrNotExist) {
 			continue
 		}
 		if err == nil {
-			err = openFolder(resolved, protected)
+			err = openItself(cache, protected)
 		}
 		if err != nil {
 			slog.Warn("opening a cache to the sandbox", "folder", cache, "error", err)
@@ -84,6 +84,9 @@ func (confinement Confinement) open() (bool, error) {
 			return false, fmt.Errorf("creating a folder of the sandbox: %w", err)
 		}
 	}
+	if err := confinement.refuseLinks(folders); err != nil {
+		return false, err
+	}
 	if err := confinement.prepareGitCopy(); err != nil {
 		return false, err
 	}
@@ -97,15 +100,8 @@ func (confinement Confinement) open() (bool, error) {
 			return false, fmt.Errorf("protecting %s from the sandbox: %w", path, err)
 		}
 	}
-	if _, err := folderItself(confinement.TemporaryFolder); err != nil {
-		return false, fmt.Errorf("finding the temporary folder of the sandbox: %w", err)
-	}
 	for _, folder := range folders {
-		resolved, err := filepath.EvalSymlinks(folder)
-		if err != nil {
-			return false, fmt.Errorf("finding a folder of the sandbox: %w", err)
-		}
-		if err := openFolder(resolved, protected); err != nil {
+		if err := openItself(folder, protected); err != nil {
 			return false, fmt.Errorf("letting the sandbox write to %s: %w", folder, err)
 		}
 	}
@@ -119,6 +115,32 @@ func (confinement Confinement) open() (bool, error) {
 		}
 	}
 	return len(protected) > 0, nil
+}
+
+// refuseLinks fails when a path to open is a link: a program of the low level
+// may turn an empty folder it writes to into a junction, and what that leads to
+// would open.
+func (confinement Confinement) refuseLinks(folders []string) error {
+	for _, folder := range folders {
+		if _, err := folderItself(folder); err != nil {
+			return fmt.Errorf("finding a folder of the sandbox: %w", err)
+		}
+	}
+	for _, file := range confinement.WritableFiles {
+		if Linked(file) {
+			return fmt.Errorf("finding a file of the sandbox: %w", linkError(file))
+		}
+	}
+	return nil
+}
+
+// openItself opens a folder that is no link, by the name Windows gives it.
+func openItself(folder string, protected []string) error {
+	resolved, err := filepath.EvalSymlinks(folder)
+	if err != nil {
+		return err
+	}
+	return openFolder(resolved, protected)
 }
 
 // resolvedPaths follows the links of the paths that exist.

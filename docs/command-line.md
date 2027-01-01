@@ -223,6 +223,50 @@ command starts, like `./deploy.sh`. The command runs with all your rights, for
 answer for 10 minutes counts as denied. On Windows, where the sandbox holds the
 whole agent, agents cannot leave it yet.
 
+## Links and the sandbox of an agent
+
+An agent in the sandbox may write to the package caches, such as `~/.npm` or
+`~/go/pkg/mod`. On macOS it can put a link in place of most of them, which would
+open what the link leads to, such as your home folder, to the next agent. Nobody
+can tell such a link from one you made, so a link opens nothing:
+
+- A cache that is a link stays read only, also when you moved it to another disk
+  on purpose. The agent is told which ones, and what you can do. To open it on
+  macOS and Linux, name the folder the link leads to in your own settings of
+  Claude Code, `~/.claude/settings.json`, which an agent in the sandbox cannot
+  change, then restart the agent:
+
+  ```json
+  { "sandbox": { "filesystem": { "allowWrite": ["/Volumes/Disk/npm"] } } }
+  ```
+
+  A cache reached through a link, such as `~/go/pkg/mod` when `~/go` is one,
+  needs the same: Claude Code leaves it read only too. On Windows, put the folder
+  back in place of the link, or run the agent without its sandbox.
+- No agent starts in a worktree that has become a link, or is reached through one,
+  where an agent in the sandbox could have put it. The message names it. A project
+  you moved yourself, leaving a link in its place, still works on macOS and Linux.
+- On Windows, an agent in the sandbox does not start either when its worktree, the
+  git folder of its repository, the folder of Claude Code or its `.claude.json` is
+  a link, whoever made it. Open the project where it really is. For the folder of
+  Claude Code, set `CLAUDE_CONFIG_DIR` to the real one, with `.claude.json` in it.
+
+Some ways are not closed:
+
+- A link an agent left in place of a cache stays there, and what you run outside
+  the sandbox, such as `npm`, follows it. Remove one you did not make.
+- On Windows, a program that puts a link in place of a folder at the very moment
+  the sandbox opens it can still open another one. What an earlier version of
+  Overdrive opened through a link stays open to the agents. An agent without a
+  sandbox of Overdrive, such as Codex, starts where a worktree that became a link
+  leads.
+- On macOS and Linux, an agent in the sandbox can still replace a worktree kept
+  inside the folder it works in, such as the main checkout, in the instant between
+  the moment Overdrive looks at it and the one an agent starts there.
+- Overdrive hands the folders to Claude Code, whose sandbox decides what to open
+  on macOS and Linux. Keeping an agent from replacing its own worktree, or the git
+  folder, is up to it.
+
 ## Reading a repository an agent in the sandbox could write
 
 Git runs programs a repository sets up, such as hooks, filters, diff and merge

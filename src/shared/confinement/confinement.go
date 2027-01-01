@@ -18,12 +18,15 @@ import (
 )
 
 // Confinement is what a confined process may write to. Every path is absolute.
+// A folder or a file to write to that is a link keeps the process from starting:
+// an agent may have put it there, to open what it leads to.
 type Confinement struct {
 	// WritableFolders are writable with all they hold; those that are missing
 	// are created.
 	WritableFolders []string `json:"writableFolders"`
 	// CacheFolders are writable too, but may hold so many files that Open does
 	// not wait for them: until it went through one, the process only reads it.
+	// One that is a link stays read only.
 	CacheFolders []string `json:"cacheFolders,omitempty"`
 	// WritableFiles are files writable in place, outside the folders. Those
 	// that do not exist are left out.
@@ -32,7 +35,7 @@ type Confinement struct {
 	// Those that do not exist are left out.
 	ProtectedPaths []string `json:"protectedPaths,omitempty"`
 	// TemporaryFolder replaces the temporary folder of the user; it is created
-	// when missing, and must not be a link.
+	// when missing.
 	TemporaryFolder string `json:"temporaryFolder"`
 	// GitCopiesFolder keeps the copy of Git for Windows the sandboxes use, out
 	// of their reach; empty leaves them the installed one.
