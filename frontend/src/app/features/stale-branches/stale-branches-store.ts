@@ -1,5 +1,6 @@
 import { computed, DestroyRef, effect, inject, Injectable, signal, untracked } from '@angular/core';
 import { Service as SourceControlService, type StaleBranch } from '@backend/features/sourcecontrol';
+import { UnpromptedDialogs } from '@core/dialogs/unprompted-dialogs';
 import { ToastStore } from '@core/notifications/toast-store';
 import { inDesktopHost } from '@core/runtime/desktop-host';
 import { ProjectsStore } from '@core/workspace/projects-store';
@@ -35,6 +36,7 @@ export class StaleBranchesStore {
   private readonly projects = inject(ProjectsStore);
   private readonly toasts = inject(ToastStore);
   private readonly i18n = inject(I18nStore);
+  private readonly unpromptedDialogs = inject(UnpromptedDialogs);
 
   readonly enabled = signal(readStored(ENABLED_STORAGE_KEY) === 'true');
   /** Days without a commit before a branch counts as stale. */
@@ -69,6 +71,12 @@ export class StaleBranchesStore {
       this.kept();
       this.repositories();
       untracked(() => (enabled ? void this.scan() : this.stale.set([])));
+    });
+    effect(() => {
+      const isNew = hasNewStaleBranch(this.stale(), this.dismissed());
+      if (isNew && this.unpromptedDialogs.allowed()) {
+        untracked(() => this.open.set(true));
+      }
     });
     const timer = setInterval(() => {
       if (this.enabled() && !document.hidden) {
@@ -226,7 +234,7 @@ export class StaleBranchesStore {
     );
   }
 
-  /** Reads the stale branches of every git project; opens the dialog for new ones. */
+  /** Reads the stale branches of every git project. */
   async scan(): Promise<void> {
     if (!inDesktopHost()) {
       return;
@@ -251,11 +259,7 @@ export class StaleBranchesStore {
     if (!this.enabled() || days !== this.days()) {
       return;
     }
-    const stale = found.filter((project) => project.branches.length > 0);
-    this.stale.set(stale);
-    if (hasNewStaleBranch(stale, this.dismissed())) {
-      this.open.set(true);
-    }
+    this.stale.set(found.filter((project) => project.branches.length > 0));
   }
 }
 

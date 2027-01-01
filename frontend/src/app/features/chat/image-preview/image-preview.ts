@@ -1,4 +1,13 @@
-import { afterNextRender, Component, ElementRef, input, output, viewChild } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  ElementRef,
+  inject,
+  input,
+  output,
+  viewChild,
+} from '@angular/core';
+import { UnpromptedDialogs } from '@core/dialogs/unprompted-dialogs';
 import { Icon } from '@shared/icon/icon';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
@@ -20,6 +29,7 @@ export class ImagePreview {
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
 
   constructor() {
+    inject(UnpromptedDialogs).trackOpenDialog();
     afterNextRender(() => {
       const dialog = this.dialog().nativeElement;
       // Test environments without the dialog element show it in place.

@@ -7,6 +7,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { UnpromptedDialogs } from '@core/dialogs/unprompted-dialogs';
 import { CommandRegistry } from '@core/shortcuts/command-registry';
 import { ProjectsStore } from '@core/workspace/projects-store';
 import { Autofocus } from '@shared/autofocus';
@@ -55,6 +56,7 @@ export class Tour {
   protected readonly position = signal({ top: 0, left: 0 }, { equal: sameValues });
 
   constructor() {
+    inject(UnpromptedDialogs).trackOpenDialog();
     // The buttons come and go as the projects and the terminals load.
     afterEveryRender({ read: () => this.measure() });
   }
