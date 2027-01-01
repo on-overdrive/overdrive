@@ -3,7 +3,7 @@ import { setTransport } from '@wailsio/runtime';
 import type { Project } from '@backend/domain';
 import { ConfirmationStore } from '@core/dialogs/confirmation-store';
 import { ProjectsStore } from '@core/workspace/projects-store';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ProjectBranch } from './stale-branches';
 import { StaleBranchesStore } from './stale-branches-store';
 
@@ -22,8 +22,12 @@ interface BranchRequest {
 }
 
 describe('StaleBranchesStore', () => {
+  // Outside the desktop window, so the store does not look for branches by itself.
+  beforeEach(() => void vi.stubGlobal('_wails', undefined));
+
   afterEach(() => {
     setTransport(null);
+    vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
 

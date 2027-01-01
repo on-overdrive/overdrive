@@ -199,6 +199,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The handles that resize the panes, the panels and the lists show in the middle
   of their gap, no longer against one side. In Arabic, they are on the edge they
   resize and follow the pointer.
+- The cleanups of old branches and of stale worktrees no longer open on their own
+  over the setup of the first launch, nor until the next launch after it. At any
+  other time they wait until no other dialog is open.
 - The conversations of a bot show when their last message was written, and sort by
   the day they really began. Each start of the application dated them all anew.
 - When the sandbox of Claude Code blocks a site, the chat and the factory show the
