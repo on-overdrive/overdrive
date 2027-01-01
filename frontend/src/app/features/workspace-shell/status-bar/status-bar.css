@@ -35,6 +35,15 @@
 .update {
   padding: 0 var(--space-4);
 }
+.task {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-text-strong);
+  font-weight: 600;
+  line-height: var(--status-item-height);
+  text-overflow: ellipsis;
+}
 .branch,
 .ports {
   gap: var(--space-2);

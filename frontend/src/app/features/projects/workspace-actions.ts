@@ -32,6 +32,7 @@ import { onMacOS } from '@core/runtime/desktop-host';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { WorktreeHookSetupStore } from '@features/worktree-hook-setup/worktree-hook-setup-store';
 import { ProjectFilterStore } from './project-filter-store';
+import { SidebarReveal } from './sidebar-reveal';
 import { siblingStop, tabStops } from './tab-cycle';
 import { openExternalUrl } from '@core/runtime/external-link';
 
@@ -60,6 +61,7 @@ export class WorkspaceActions {
   private readonly i18n = inject(I18nStore);
   private readonly withoutHooks = inject(WithoutHooks);
   private readonly filters = inject(ProjectFilterStore);
+  private readonly sidebar = inject(SidebarReveal);
   private readonly hookSetup = inject(WorktreeHookSetupStore);
   private readonly agents = inject(AgentsStore);
   private readonly agentStarter = inject(AgentStarter);
@@ -366,11 +368,12 @@ export class WorkspaceActions {
   }
 
   /**
-   * Shows a task and, inside it, the tab of the agent that needs the user
+   * Shows a task, in the sidebar too, and, inside it, the tab of the agent that needs the user
    * most: one waiting for an answer, then a failed one, then a finished turn.
    */
   async jumpTo(task: Task): Promise<void> {
     this.selection.select(task.id);
+    this.sidebar.reveal(task);
     await this.layouts.load(task.id);
     await this.agentStatuses.load(task.id);
     const layout = this.layouts.layouts()[task.id];

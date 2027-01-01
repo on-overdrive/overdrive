@@ -1,4 +1,7 @@
-@if (branchTask(); as task) {
+@if (items.isShown('task') && taskName(); as name) {
+  <span class="item task" [title]="name">{{ name }}</span>
+}
+@if (items.isShown('branch') && task(); as task) {
   <span class="item branch monospace"
     ><app-icon name="branch" [size]="13" />{{ task.branch || ('preparing…' | t) }}</span
   >
