@@ -8,6 +8,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { Service as ConversationsService } from '@backend/features/conversations';
+import { UnpromptedDialogs } from '@core/dialogs/unprompted-dialogs';
 import { SSHConnectionsStore } from '@core/integrations/ssh-connections-store';
 import { ScriptsStore } from '@core/scripts/scripts-store';
 import { CommandRegistry } from '@core/shortcuts/command-registry';
@@ -141,6 +142,7 @@ export class CommandPalette {
   private readonly resultList = viewChild.required<ElementRef<HTMLElement>>('resultList');
 
   constructor() {
+    inject(UnpromptedDialogs).trackOpenDialog();
     void this.loadFiles();
     // WebKit leaves the old lines painted when the list shrinks, until the
     // window is redrawn: taking the list out of the layout for a moment makes

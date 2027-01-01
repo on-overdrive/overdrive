@@ -1,4 +1,5 @@
 import { Component, ElementRef, inject, input, output } from '@angular/core';
+import { UnpromptedDialogs } from '@core/dialogs/unprompted-dialogs';
 import { IconButton } from '../icon-button/icon-button';
 import { isSaveShortcut } from '../save-shortcut';
 import { TranslatePipe } from '../i18n/translate-pipe';
@@ -25,6 +26,10 @@ export class DialogFrame {
   readonly closed = output<void>();
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  constructor() {
+    inject(UnpromptedDialogs).trackOpenDialog();
+  }
 
   protected save(event: KeyboardEvent): void {
     if (isSaveShortcut(event)) {
