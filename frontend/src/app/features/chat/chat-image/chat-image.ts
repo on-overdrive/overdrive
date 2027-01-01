@@ -3,7 +3,7 @@ import { Service as ConversationsService } from '@backend/features/conversations
 import { Service as TerminalsService } from '@backend/features/terminals';
 import { inDesktopHost } from '@core/runtime/desktop-host';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
-import { ImagePreview } from '../image-preview/image-preview';
+import { ImagePreview } from '@shared/image-preview/image-preview';
 
 /** The images read lately, by reference, so the chat reads each one once. */
 const loadedImages = new Map<string, Promise<string>>();

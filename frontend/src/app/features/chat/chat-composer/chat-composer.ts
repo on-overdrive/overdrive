@@ -21,7 +21,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { attachedPath } from '../attached-path';
 import { ChatAttachments } from '../chat-attachments/chat-attachments';
 import { ChatComposerToolbar } from '../chat-composer-toolbar/chat-composer-toolbar';
-import { ImagePreview } from '../image-preview/image-preview';
+import { ImagePreview } from '@shared/image-preview/image-preview';
 import { ChatSuggestions, type Suggestion } from '../chat-suggestions/chat-suggestions';
 import { findTrigger, opensInTerminal } from '../completion';
 import { ComposerCompletion } from '../composer-completion';
