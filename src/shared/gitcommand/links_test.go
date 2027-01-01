@@ -177,7 +177,7 @@ func TestSigningFollowsNoLink(t *testing.T) {
 func TestAFolderIsOpenedWithoutFollowingLinks(t *testing.T) {
 	exposed, outside := t.TempDir(), outsideFolder(t)
 	gitcommand.Protect(&gitcommand.Protection{
-		Folder: t.TempDir(), Applies: func(string) bool { return true },
+		Folder: t.TempDir(), TemporaryFolders: t.TempDir(), Applies: func(string) bool { return true },
 		Exposed: func(path string) bool {
 			return path == exposed || strings.HasPrefix(path, exposed+string(filepath.Separator))
 		},

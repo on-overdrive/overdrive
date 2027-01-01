@@ -12,7 +12,7 @@ import (
 func guardFiles(t *testing.T) {
 	t.Helper()
 	gitcommand.Protect(&gitcommand.Protection{
-		Folder: t.TempDir(), Applies: func(string) bool { return true },
+		Folder: t.TempDir(), TemporaryFolders: t.TempDir(), Applies: func(string) bool { return true },
 		Confine: func(gitcommand.Workplace) (gitcommand.Sandbox, error) { return gittest.Sandbox{}, nil },
 		Guarded: []string{".claude/settings.json", ".claude/hooks", ".mcp.json"},
 	})

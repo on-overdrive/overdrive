@@ -18,7 +18,7 @@ func confine(t *testing.T, sandbox gittest.Sandbox) *[]gitcommand.Workplace {
 	t.Helper()
 	workplaces := &[]gitcommand.Workplace{}
 	gitcommand.Protect(&gitcommand.Protection{
-		Folder: t.TempDir(), Applies: func(string) bool { return true },
+		Folder: t.TempDir(), TemporaryFolders: t.TempDir(), Applies: func(string) bool { return true },
 		Confine: func(workplace gitcommand.Workplace) (gitcommand.Sandbox, error) {
 			*workplaces = append(*workplaces, workplace)
 			return sandbox, nil
@@ -102,7 +102,9 @@ func TestNothingRunsWhenTheSandboxCannotStart(t *testing.T) {
 	for name, prepare := range map[string]func(){
 		"it does not start": func() { confine(t, gittest.Sandbox{Unavailable: reason}) },
 		"there is none": func() {
-			gitcommand.Protect(&gitcommand.Protection{Folder: t.TempDir(), Applies: func(string) bool { return true }})
+			gitcommand.Protect(&gitcommand.Protection{
+				Folder: t.TempDir(), TemporaryFolders: t.TempDir(), Applies: func(string) bool { return true },
+			})
 		},
 	} {
 		prepare()

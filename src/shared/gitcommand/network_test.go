@@ -104,7 +104,7 @@ func TestARemoteAnAgentMayWriteIsRefused(t *testing.T) {
 	planted := gittest.PlantPrograms(t)
 	remote := plantRemote(t, planted)
 	gitcommand.Protect(&gitcommand.Protection{
-		Folder: t.TempDir(), Applies: func(string) bool { return true },
+		Folder: t.TempDir(), TemporaryFolders: t.TempDir(), Applies: func(string) bool { return true },
 		Exposed: func(path string) bool { return path == remote },
 	})
 	t.Cleanup(func() { gitcommand.Protect(nil) })

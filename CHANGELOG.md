@@ -314,14 +314,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - In the same projects, what changes the repository runs in the sandbox of the
   agents, with its hooks and filters, or does not run when the sandbox cannot
   start. A link an agent leaves in the git folder no longer leads git to your
-  other files. When a hook stops a commit, a push, a merge, a rebase, a pull or
-  the change of a branch on its remote, read what it said and choose to go on
-  without the hooks; giving up leaves the branch as it was. Fetches, pushes and
-  signatures run outside, in a copy, with your own configuration of git: they
-  refuse a setting of the repository that could run a program on the way to its
-  remote, and sign only the commits you asked for. What would change
-  `.claude/settings.json`, `.mcp.json` and the like is refused before it starts.
-  The babysitter skips the hooks there, and so do new worktrees.
+  other files, and the temporary folder of git there is out of its reach. When a
+  hook stops a commit, a push, a merge, a rebase, a pull or the change of a
+  branch on its remote, read what it said and choose to go on without the hooks;
+  giving up leaves the branch as it was. Fetches, pushes and signatures run
+  outside, in a copy, with your own configuration of git: they refuse a setting
+  of the repository that could run a program on the way to its remote, and sign
+  only the commits you asked for. What would change `.claude/settings.json`,
+  `.mcp.json` and the like is refused before it starts. The babysitter skips the
+  hooks there, and so do new worktrees.
 - Removing a task, copying its shared files and hiding the files of Overdrive
   from git no longer follow a link an agent in the sandbox left on the way.
 

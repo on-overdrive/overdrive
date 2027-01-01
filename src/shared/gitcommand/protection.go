@@ -28,6 +28,9 @@ type Protection struct {
 	// Folder holds the configurations and the repositories the protected commands
 	// use instead of those an agent may write. Agents must not write there.
 	Folder string
+	// TemporaryFolders is where each confined command gets a temporary folder of
+	// its own. Agents must not write there; nothing is confined without it.
+	TemporaryFolders string
 }
 
 // Workplace is where a command that writes files works.

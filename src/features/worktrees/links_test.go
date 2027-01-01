@@ -23,7 +23,7 @@ func exposedRepository(t *testing.T) (repository string, outside string) {
 	gittest.WriteFile(t, outside, "profile", "# the profile of the user\n")
 	gittest.WriteFile(t, outside, "folder/kept", "kept\n")
 	gitcommand.Protect(&gitcommand.Protection{
-		Folder: t.TempDir(), Applies: func(string) bool { return true },
+		Folder: t.TempDir(), TemporaryFolders: t.TempDir(), Applies: func(string) bool { return true },
 		Exposed: func(path string) bool { return path == repository || strings.HasPrefix(path, repository+"/") },
 		Confine: func(gitcommand.Workplace) (gitcommand.Sandbox, error) { return gittest.Sandbox{Closed: outside}, nil },
 	})

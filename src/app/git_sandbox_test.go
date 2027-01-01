@@ -30,7 +30,7 @@ func confineGit(t *testing.T, planted *gittest.Planted) {
 		t.Skip("no sandbox can start here, as in another one:", err)
 	}
 	gitcommand.Protect(&gitcommand.Protection{
-		Folder: t.TempDir(), Applies: func(string) bool { return true }, Confine: source.confine, Guarded: protectedWorktreePaths,
+		Folder: t.TempDir(), TemporaryFolders: t.TempDir(), Applies: func(string) bool { return true }, Confine: source.confine, Guarded: protectedWorktreePaths,
 	})
 	t.Cleanup(func() { gitcommand.Protect(nil) })
 }

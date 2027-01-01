@@ -62,7 +62,7 @@ func TestAFetchLeavesTheRepositoryWhole(t *testing.T) {
 	}
 	folder := t.TempDir()
 	gitcommand.Protect(&gitcommand.Protection{
-		Folder: folder, Applies: func(string) bool { return true },
+		Folder: folder, TemporaryFolders: t.TempDir(), Applies: func(string) bool { return true },
 		Confine: func(gitcommand.Workplace) (gitcommand.Sandbox, error) { return gittest.Sandbox{}, nil },
 	})
 	t.Cleanup(func() { gitcommand.Protect(nil) })

@@ -5,10 +5,10 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"os"
 	"path/filepath"
 	"slices"
 
+	"github.com/overdrive-app/overdrive/src/shared/confinement"
 	"github.com/overdrive-app/overdrive/src/shared/process"
 )
 
@@ -71,17 +71,11 @@ func (protection *protection) confined(ctx context.Context, runner *Runner, inpu
 	if err != nil {
 		return "", err
 	}
-	// An agent may write to the folder of the temporary ones, and replace this
-	// one by a link: it is made last, and looked at again before the start.
-	temporary, err := os.MkdirTemp("", "git-")
+	temporary, remove, err := confinement.MakeTemporaryFolder(protection.TemporaryFolders)
 	if err != nil {
-		return "", fmt.Errorf("making the temporary folder of the sandbox: %w", err)
+		return "", &SandboxError{Err: err}
 	}
-	defer func() { _ = os.RemoveAll(temporary) }()
-	made, err := os.Lstat(temporary)
-	if err != nil {
-		return "", err
-	}
+	defer remove()
 	sandbox, err := protection.sandbox(runner, temporary, administers(given))
 	if err != nil {
 		return "", &SandboxError{Err: err}
@@ -95,9 +89,6 @@ func (protection *protection) confined(ctx context.Context, runner *Runner, inpu
 	release, err := sandbox.Apply(command)
 	if err != nil {
 		return "", &SandboxError{Err: err}
-	}
-	if found, err := os.Lstat(temporary); err != nil || !os.SameFile(made, found) {
-		return "", errors.Join(&SandboxError{Err: errors.New("its temporary folder was replaced")}, release())
 	}
 	output, err := finish(command, arguments, nil)
 	releaseError := release()
@@ -117,11 +108,11 @@ func (protection *protection) confined(ctx context.Context, runner *Runner, inpu
 
 // trySandbox tells whether the commands of a runner could be confined.
 func (protection *protection) trySandbox(ctx context.Context, runner *Runner) error {
-	temporary, err := os.MkdirTemp("", "git-")
+	temporary, remove, err := confinement.MakeTemporaryFolder(protection.TemporaryFolders)
 	if err != nil {
-		return fmt.Errorf("making the temporary folder of the sandbox: %w", err)
+		return &SandboxError{Err: err}
 	}
-	defer func() { _ = os.RemoveAll(temporary) }()
+	defer remove()
 	sandbox, err := protection.sandbox(runner, temporary, false)
 	if err == nil {
 		err = sandbox.Try(ctx)

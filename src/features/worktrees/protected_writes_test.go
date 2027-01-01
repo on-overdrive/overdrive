@@ -16,7 +16,7 @@ import (
 func protectWrites(t *testing.T, sandbox gittest.Sandbox) {
 	t.Helper()
 	gitcommand.Protect(&gitcommand.Protection{
-		Folder: t.TempDir(), Applies: func(string) bool { return true },
+		Folder: t.TempDir(), TemporaryFolders: t.TempDir(), Applies: func(string) bool { return true },
 		Confine: func(gitcommand.Workplace) (gitcommand.Sandbox, error) { return sandbox, nil },
 	})
 	t.Cleanup(func() { gitcommand.Protect(nil) })

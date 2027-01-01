@@ -99,6 +99,18 @@ func isInsideAny(path string, folders []string) bool {
 	}
 }
 
+// gitProtection is how git runs where an agent in a sandbox could write.
+func gitProtection(paths applicationpaths.Paths, sandboxed sandboxedRepositories) *gitcommand.Protection {
+	return &gitcommand.Protection{
+		Applies:          sandboxed.holds,
+		Exposed:          sandboxed.exposes,
+		Confine:          gitSandbox{paths: paths, exposes: sandboxed.exposes}.confine,
+		Guarded:          protectedWorktreePaths,
+		Folder:           paths.GitReadsDirectory(),
+		TemporaryFolders: paths.SandboxTemporaryDirectory(),
+	}
+}
+
 // gitSandbox confines what git runs of a repository as the agents that could
 // write it.
 type gitSandbox struct {
@@ -111,6 +123,7 @@ func (source gitSandbox) confine(workplace gitcommand.Workplace) (gitcommand.San
 	if err != nil {
 		return nil, fmt.Errorf("finding the credentials to hide from git: %w", err)
 	}
+	workplace.Directory = source.behindLinks(workplace.Directory)
 	confined := checksSandbox{paths: source.paths}.confinementOf(runtime.GOOS, workplace.Directory, homeDirectory)
 	if workplace.Administers {
 		return source.administering(confined, workplace), nil
@@ -158,7 +171,26 @@ func (source gitSandbox) placeOf(worktree string) string {
 	for parent := filepath.Dir(place); parent != place && source.exposes(parent); parent = filepath.Dir(place) {
 		place = parent
 	}
-	return place
+	return source.behindLinks(place)
+}
+
+// behindLinks is where a folder is when the user made it a link, such as one
+// left where a project was. A link an agent could have put there stays, and the
+// sandbox refuses it.
+func (source gitSandbox) behindLinks(folder string) string {
+	if _, err := os.Stat(folder); err != nil {
+		return folder
+	}
+	for {
+		target, err := os.Readlink(folder)
+		if err != nil || source.exposes(filepath.Dir(folder)) {
+			return folder
+		}
+		if !filepath.IsAbs(target) {
+			target = filepath.Join(followLinks(filepath.Dir(folder)), target)
+		}
+		folder = filepath.Clean(target)
+	}
 }
 
 // followLinks leaves a path that leads nowhere as it is.

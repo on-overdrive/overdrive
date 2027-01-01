@@ -259,7 +259,13 @@ cannot start, nothing runs and Overdrive says why.
   the sandbox.
 - Git follows the links it finds in a git folder, and an agent can leave some
   there. So everything that writes to the repository does it in the sandbox,
-  branches and tags included, where a link leads nowhere else.
+  branches and tags included, where a link leads nowhere else. Nothing runs when
+  the worktree or the git folder has itself become a link, and the message names
+  it. A project you moved yourself, leaving a link in its place, still works as
+  long as no agent in the sandbox can write where that link is.
+- Their temporary folder is one of Overdrive, where no agent in the sandbox
+  writes, the same as for the checks. A package cache that is a link, such as an
+  `~/.npm` moved to another disk, stays read only for the hooks.
 - Your commits are signed once the sandbox ended, with the program of your own
   configuration of git. A commit that cannot be signed is undone. Only the
   commits you asked for are signed: when a hook or an agent added others, none
@@ -291,12 +297,13 @@ Some ways are not closed:
   left out, so one an agent adds at that very moment could still run. Creating,
   renaming and deleting a branch also happen outside the sandbox there, and
   follow a folder an agent linked elsewhere.
-- The temporary folder of the sandbox is in that of the system, where agents
-  write. One that replaces it by a link at the very moment the sandbox starts
-  could open another folder to what runs there.
-- Worktrees kept inside a folder an agent in the sandbox works in, such as the
-  main checkout, can be replaced by links in the same way. Those Overdrive makes
-  beside the repository cannot.
+- On Linux and Windows, a program that puts a link in place of a folder at the
+  very moment the sandbox opens it can still open another one, as for
+  [the checks of a stage](workflows.md#before-a-task-moves-on). It needs a folder where an agent
+  in the sandbox writes: a worktree kept beside the repository is in none.
+- A worktree kept inside a folder an agent in the sandbox works in, such as the
+  main checkout, is reached through folders that agent can replace by links. One
+  that leads to another repository with a folder of the same name opens it.
 - Cloning a project into a folder where an agent in the sandbox works writes
   there outside the sandbox.
 

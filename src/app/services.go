@@ -187,13 +187,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 	gitWorktrees := worktrees.NewManager()
 	sessionRepository := sessions.NewRepository(connection)
 	sandboxed := sandboxedRepositories{folders: sessionRepository}
-	gitcommand.Protect(&gitcommand.Protection{
-		Applies: sandboxed.holds,
-		Exposed: sandboxed.exposes,
-		Confine: gitSandbox{paths: paths, exposes: sandboxed.exposes}.confine,
-		Guarded: protectedWorktreePaths,
-		Folder:  paths.GitReadsDirectory(),
-	})
+	gitcommand.Protect(gitProtection(paths, sandboxed))
 	layoutRepository := layouts.NewRepository(connection)
 	profileRepository := contexts.NewProfileRepository(paths.ProfilesDirectory())
 	taskContextRepository := contexts.NewTaskContextRepository(connection)
