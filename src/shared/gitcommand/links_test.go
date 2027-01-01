@@ -205,3 +205,35 @@ func TestAFolderIsOpenedWithoutFollowingLinks(t *testing.T) {
 		t.Error("something was written outside")
 	}
 }
+
+func TestAFolderAnAgentMadeALinkIsRefused(t *testing.T) {
+	root := t.TempDir()
+	exposed, real := filepath.Join(root, "exposed"), filepath.Join(root, "real")
+	for _, folder := range []string{filepath.Join(exposed, "worktree"), filepath.Join(real, "worktree")} {
+		if err := os.MkdirAll(folder, 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	link(t, filepath.Join(exposed, "linked"), filepath.Join(real, "worktree"))
+	link(t, filepath.Join(exposed, "way"), real)
+	link(t, filepath.Join(root, "moved"), real)
+	gitcommand.Protect(&gitcommand.Protection{
+		Folder: t.TempDir(), TemporaryFolders: t.TempDir(), Applies: func(string) bool { return false },
+		Exposed: func(path string) bool {
+			return path == exposed || strings.HasPrefix(path, exposed+string(filepath.Separator))
+		},
+	})
+	t.Cleanup(func() { gitcommand.Protect(nil) })
+	for path, allowed := range map[string]bool{
+		filepath.Join(exposed, "worktree"):        true,
+		filepath.Join(exposed, "gone"):            true,
+		filepath.Join(exposed, "linked"):          false,
+		filepath.Join(exposed, "way", "worktree"): false,
+		filepath.Join(root, "moved"):              true,
+		filepath.Join(root, "moved", "worktree"):  true,
+	} {
+		if err := gitcommand.RequireUnlinked(path); (err == nil) != allowed {
+			t.Errorf("RequireUnlinked(%s) = %v", path, err)
+		}
+	}
+}

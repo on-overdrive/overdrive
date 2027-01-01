@@ -567,6 +567,72 @@ func integrityLevelOf(t *testing.T, whoami string) string {
 	return ""
 }
 
+// As TestAJunctionInPlaceOfAFolderOpensNothing, for an agent: Overdrive starts
+// it from the confinement alone.
+func TestAnAgentDoesNotStartWithAJunctionInPlaceOfAFolder(t *testing.T) {
+	for _, replaced := range []string{"temporary", "worktree", "configuration"} {
+		t.Run(replaced, func(t *testing.T) {
+			folders := newSandboxFolders(t)
+			root := filepath.Dir(folders.worktree)
+			folders.confinement.WritableFolders = append(folders.confinement.WritableFolders, filepath.Join(root, "configuration"))
+			junction := filepath.Join(root, replaced)
+			if err := os.RemoveAll(junction); err != nil {
+				t.Fatal(err)
+			}
+			link(t, junction, folders.others)
+
+			if _, release, err := folders.confinement.Prepare(); err == nil {
+				release()
+				t.Error("the agent would start")
+			} else if !strings.Contains(err.Error(), junction) {
+				t.Errorf("error = %v, want %s named", err, junction)
+			}
+			if labelled, err := hasLabel(folders.others, openFolderLabel); err != nil || labelled {
+				t.Errorf("what the junction leads to is open: %t, %v", labelled, err)
+			}
+		})
+	}
+}
+
+// A cache may be missing, so the agent starts without one that is a junction.
+func TestACacheReplacedByAJunctionStaysClosed(t *testing.T) {
+	folders := newSandboxFolders(t)
+	root := filepath.Dir(folders.worktree)
+	junction, cache := filepath.Join(root, "junction"), filepath.Join(root, "cache")
+	link(t, junction, folders.others)
+	makeFolder(t, cache)
+	folders.confinement.CacheFolders = []string{junction, cache}
+
+	folders.confinement.openCaches()
+
+	if labelled, err := hasLabel(folders.others, openFolderLabel); err != nil || labelled {
+		t.Errorf("what the junction leads to is open: %t, %v", labelled, err)
+	}
+	if labelled, err := hasLabel(cache, openFolderLabel); err != nil || !labelled {
+		t.Errorf("the other cache is open: %t, %v", labelled, err)
+	}
+	folders.mustFail(t, "cmd", "/c", "echo written> ..\\others\\new.txt")
+}
+
+// Without the right to make symbolic links, a file cannot become one.
+func TestAWritableFileThatIsALinkKeepsTheAgentFromStarting(t *testing.T) {
+	folders := newSandboxFolders(t)
+	outside, state := filepath.Join(folders.others, "outside.txt"), filepath.Join(folders.others, "state.json")
+	writeText(t, outside, "untouched")
+	if err := os.Symlink(outside, state); err != nil {
+		t.Skip("no links here:", err)
+	}
+	folders.confinement.WritableFiles = []string{state}
+
+	if _, release, err := folders.confinement.Prepare(); err == nil {
+		release()
+		t.Error("the agent would start")
+	}
+	if labelled, err := hasLabel(outside, openFileLabel); err != nil || labelled {
+		t.Errorf("what the link leads to is open: %t, %v", labelled, err)
+	}
+}
+
 // A program of the low level may turn an empty folder it writes to into a
 // junction.
 func TestAJunctionInPlaceOfAFolderOpensNothing(t *testing.T) {

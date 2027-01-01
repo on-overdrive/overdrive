@@ -156,6 +156,9 @@ func (orchestrator *Orchestrator) StartAgent(request AgentStartRequest) error {
 		return err
 	}
 
+	if err := gitcommand.RequireUnlinked(task.WorktreePath); err != nil {
+		return failures.Wrap(failures.KindConflict, "the agent cannot start in its worktree: "+readableError(err), err)
+	}
 	extras := orchestrator.extrasOf(project.ID)
 	contextFile, err := orchestrator.writeContext(task, project, extras.ContextProfile)
 	if err != nil {

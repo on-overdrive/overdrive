@@ -37,7 +37,7 @@ func folderItself(path string) (string, error) {
 		return "", err
 	}
 	if isLink(information) {
-		return "", fmt.Errorf("%s is a link, which could open any folder to the sandbox", path)
+		return "", linkError(path)
 	}
 	if !information.IsDir() {
 		return "", fmt.Errorf("%s is not a folder", path)
@@ -45,7 +45,19 @@ func folderItself(path string) (string, error) {
 	return place, nil
 }
 
-// isLink tells whether a path is a link, or a junction of Windows.
+// Linked tells whether a path is itself a link, or a junction of Windows: an
+// agent may have put it there, to open what it leads to.
+func Linked(path string) bool {
+	information, err := os.Lstat(path)
+	return err == nil && isLink(information)
+}
+
+// isLink tells whether a path is a link, or a junction of Windows. A folder
+// that is irregular leads nowhere else, such as one OneDrive keeps.
 func isLink(information fs.FileInfo) bool {
-	return information.Mode()&(fs.ModeSymlink|fs.ModeIrregular) != 0
+	return information.Mode()&fs.ModeSymlink != 0 || information.Mode()&fs.ModeIrregular != 0 && !information.IsDir()
+}
+
+func linkError(path string) error {
+	return fmt.Errorf("%s is a link, which could open any folder to the sandbox: use what it leads to, or put that in its place", path)
 }

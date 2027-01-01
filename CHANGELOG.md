@@ -345,6 +345,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   files of Overdrive from git no longer follow a link an agent in the sandbox
   left on the way. The context of a task, a handoff and the plugins of OpenCode,
   Pi and Kimi Code are written in the worktree or not at all.
+- A link opens nothing to an agent in the sandbox. An agent could put one in place
+  of a package cache, such as `~/.npm`, to open another folder to the next start:
+  a cache that is a link now stays read only, which the agent is told. If you moved
+  a cache to another disk yourself, the
+  [documentation](docs/command-line.md#links-and-the-sandbox-of-an-agent) tells how
+  to open it. No agent starts in a worktree that an agent in the sandbox could have
+  made a link. On Windows, an agent in the sandbox does not start either when its
+  worktree, the git folder or the folder of Claude Code is a link.
 
 ## [0.29.0] - 2026-12-19
 
