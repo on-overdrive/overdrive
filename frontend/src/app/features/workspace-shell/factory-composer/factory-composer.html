@@ -1,0 +1,36 @@
+@if (!views.chatShown()) {
+  <app-factory-answer />
+}
+<app-chat-composer
+  draftKey="factory"
+  placeholder="Ask to change this workflow, or write to an agent with @"
+  [taskId]="task()?.id ?? ''"
+  [terminalId]="terminalId()"
+  [provider]="task()?.providerIdentifier ?? ''"
+  [agentName]="agentName()"
+  [worktreePath]="task()?.worktreePath ?? ''"
+  [mentions]="suggested"
+  [running]="running()"
+  [working]="working()"
+  [held]="held()"
+  [dictationOffered]="true"
+  (sent)="send($event)"
+  (stopped)="stop()"
+  (terminalNeeded)="openTask()"
+>
+  <ng-container ngProjectAs="[chatComposerSetting]">
+    @if (asksFactory()) {
+      <app-factory-assistant-chips />
+    }
+  </ng-container>
+  <ng-container ngProjectAs="[chatComposerTool]">
+    <span class="recipients" [title]="names()">{{
+      asksFactory()
+        ? ('{agent} changes this workflow' | t: { agent: assistant.agentName() })
+        : ('To {names}' | t: { names: names() })
+    }}</span>
+    @if (task(); as task) {
+      <app-context-usage [taskId]="task.id" [paneId]="terminalId()" />
+    }
+  </ng-container>
+</app-chat-composer>

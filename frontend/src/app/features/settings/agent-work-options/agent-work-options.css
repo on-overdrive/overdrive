@@ -1,0 +1,28 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.title {
+  color: var(--color-text-strong);
+  font-weight: 500;
+}
+.hint {
+  color: var(--color-text-subtle);
+  font-size: var(--text-sm);
+}
+.kind {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-5);
+}
+/* The menu has a width of its own, wider than its column. */
+.kind app-select-menu {
+  width: 100%;
+}
+@media (max-width: 640px) {
+  .kind {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

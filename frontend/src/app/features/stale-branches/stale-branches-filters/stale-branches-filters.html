@@ -1,0 +1,51 @@
+<div class="row">
+  <label class="search">
+    <app-icon name="search" [size]="14" />
+    <input
+      type="search"
+      autocomplete="off"
+      spellcheck="false"
+      [attr.aria-label]="'Filter by name, message or author' | t"
+      [placeholder]="'Filter by name, message or author' | t"
+      [value]="selection.filter().query"
+      (input)="selection.setFilter({ query: $any($event.target).value })"
+    />
+  </label>
+  @if (projectOptions().length > 2) {
+    <app-select-menu
+      class="projects"
+      [options]="projectOptions()"
+      [value]="selection.filter().projectId"
+      (valueChange)="selection.setFilter({ projectId: $event })"
+    />
+  }
+</div>
+<div class="row">
+  <app-segmented-control
+    [options]="statusOptions()"
+    [value]="selection.filter().status"
+    (valueChange)="selection.setFilter({ status: $event })"
+  />
+  <app-segmented-control
+    [options]="locationOptions()"
+    [value]="selection.filter().location"
+    (valueChange)="selection.setFilter({ location: $event })"
+  />
+  <span class="spacer"></span>
+  <button
+    type="button"
+    class="link"
+    [disabled]="store.deleting()"
+    (click)="selection.selectOnly(isMerged)"
+  >
+    {{ 'Tick merged' | t }}
+  </button>
+  <button
+    type="button"
+    class="link"
+    [disabled]="store.deleting()"
+    (click)="selection.selectOnly(none)"
+  >
+    {{ 'Untick all' | t }}
+  </button>
+</div>

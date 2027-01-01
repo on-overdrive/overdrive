@@ -49,7 +49,7 @@ describe('parseMarkdownBlocks', () => {
 
   it('keeps an unclosed code fence to the end', () => {
     expect(parseMarkdownBlocks('```\nstill writing')).toEqual([
-      { kind: 'code', language: '', text: 'still writing' },
+      { kind: 'code', language: '', text: 'still writing', unfinished: true },
     ]);
   });
 

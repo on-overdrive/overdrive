@@ -2,6 +2,7 @@ package diffs
 
 import (
 	"context"
+	"strings"
 	"testing"
 
 	"github.com/overdrive-app/overdrive/src/domain"
@@ -107,5 +108,34 @@ func TestAgainstBaseIncludesCommitsChangesAndUntrackedFiles(t *testing.T) {
 		if paths[path] != status {
 			t.Fatalf("changes = %v, want %s as %s", paths, path, status)
 		}
+	}
+}
+
+func TestOfCommitReadsOneFileOfACommit(t *testing.T) {
+	repository := gittest.NewRepository(t)
+	gittest.WriteFile(t, repository, "README.md", "# changed\n")
+	gittest.WriteFile(t, repository, "other.txt", "other\n")
+	gittest.Run(t, repository, "add", ".")
+	gittest.Run(t, repository, "commit", "--message", "second")
+	gittest.Run(t, repository, "mv", "other.txt", "renamed.txt")
+	gittest.Run(t, repository, "commit", "--message", "rename")
+	hash := func(revision string) string {
+		return strings.TrimSpace(gittest.Run(t, repository, "rev-parse", revision))
+	}
+
+	changes, err := OfCommit(context.Background(), repository, hash("HEAD~1"), "README.md", "")
+	if err != nil || len(changes) != 1 || changes[0].Additions != 1 || changes[0].Deletions != 1 {
+		t.Fatalf("OfCommit() = %+v, %v", changes, err)
+	}
+	first, err := OfCommit(context.Background(), repository, hash("HEAD~2"), "README.md", "")
+	if err != nil || len(first) != 1 || first[0].Status != domain.FileChangeStatusAdded {
+		t.Fatalf("OfCommit() of the first commit = %+v, %v", first, err)
+	}
+	renamed, err := OfCommit(context.Background(), repository, hash("HEAD"), "renamed.txt", "other.txt")
+	if err != nil || len(renamed) != 1 || renamed[0].Status != domain.FileChangeStatusRenamed || renamed[0].PreviousPath != "other.txt" {
+		t.Fatalf("OfCommit() of a rename = %+v, %v", renamed, err)
+	}
+	if _, err := OfCommit(context.Background(), repository, "--output=x", "README.md", ""); err == nil {
+		t.Fatal("OfCommit() accepted an option as a hash")
 	}
 }

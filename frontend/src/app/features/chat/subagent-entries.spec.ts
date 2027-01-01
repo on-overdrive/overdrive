@@ -21,12 +21,21 @@ const started = (id: string, done: boolean): Message =>
     ],
   }) as unknown as Message;
 
-const run = (callId: string, running: boolean): SubagentRun => ({
+const tokensOf = (total: number) => ({
+  input: 0,
+  output: total,
+  cacheCreation: 0,
+  cacheRead: 0,
+  total,
+});
+
+const run = (callId: string, running: boolean, tokens = 0): SubagentRun => ({
   callId,
   subagentId: `agent-${callId}`,
   model: 'claude-haiku-5-5',
   effort: 'low',
   running,
+  tokens: tokensOf(tokens),
 });
 
 describe('subagentEntries', () => {
@@ -46,6 +55,14 @@ describe('subagentEntries', () => {
     expect(running([run('one', true)])).toBe(true);
     expect(running([run('one', false)])).toBe(false);
     expect(running([])).toBe(false);
+  });
+
+  it('tells the tokens of a subagent, and flags one that used a lot', () => {
+    const entryOf = (tokens: number) =>
+      subagentEntries([started('one', true)], [run('one', false, tokens)], false)[0];
+    expect(entryOf(0)).toMatchObject({ tokens: null, heavy: false });
+    expect(entryOf(999_999)).toMatchObject({ tokens: { total: 999_999 }, heavy: false });
+    expect(entryOf(1_000_000)).toMatchObject({ tokens: { total: 1_000_000 }, heavy: true });
   });
 
   it('takes a call cut short by a stopped agent as ended', () => {

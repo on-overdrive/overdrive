@@ -1,7 +1,6 @@
 package usage
 
 import (
-	"bufio"
 	"encoding/json"
 	"os"
 	"path/filepath"
@@ -123,21 +122,21 @@ func newTranscriptReading(since time.Time) *transcriptReading {
 // readAnswers reads the transcripts changed since a moment and returns the
 // answers given since then, oldest first, those of the subagents included. An
 // answer written on several lines counts once.
-func readAnswers(projectsDirectory string, since time.Time) []answer {
-	return readTranscripts(projectsDirectory, since).answers
+func (logs *transcriptLogs) readAnswers(projectsDirectory string, since time.Time) []answer {
+	return logs.readTranscripts(projectsDirectory, since).answers
 }
 
-func readTranscripts(projectsDirectory string, since time.Time) *transcriptReading {
+func (logs *transcriptLogs) readTranscripts(projectsDirectory string, since time.Time) *transcriptReading {
 	reading := newTranscriptReading(since)
 	files, _ := filepath.Glob(filepath.Join(projectsDirectory, "*", "*.jsonl"))
 	subagentFiles, _ := filepath.Glob(filepath.Join(projectsDirectory, "*", "*", "subagents", "*.jsonl"))
-	files = append(files, subagentFiles...)
-	for _, file := range files {
-		if info, err := os.Stat(file); err != nil || info.ModTime().Before(since) {
-			continue
+	changed := []string{}
+	for _, file := range append(files, subagentFiles...) {
+		if information, err := os.Stat(file); err == nil && !information.ModTime().Before(since) {
+			changed = append(changed, file)
 		}
-		reading.read(file)
 	}
+	logs.addTo(reading, changed)
 	sortAnswers(reading.answers)
 	return reading
 }
@@ -147,79 +146,33 @@ func sortAnswers(answers []answer) {
 	sort.SliceStable(answers, func(left, right int) bool { return answers[left].at.Before(answers[right].at) })
 }
 
-// mentionsTools tells, cheaply, whether a line may call a tool, carry a
-// message of the user or name the conversation: the other lines without
-// usage are skipped.
-func mentionsTools(line string) bool {
-	return strings.Contains(line, `"tool_use"`) || strings.Contains(line, `"type":"user"`) || strings.Contains(line, `Title"`)
-}
-
-func (reading *transcriptReading) read(file string) {
-	handle, err := os.Open(file)
-	if err != nil {
-		return
-	}
-	defer handle.Close()
-	scanner := bufio.NewScanner(handle)
-	scanner.Buffer(make([]byte, 0, 64*1024), maximumTranscriptLine)
-	// toolNames names each call of a tool; pending are the tools whose
-	// results the next answer reads.
-	toolNames := map[string]string{}
+// add takes the answers and titles of a transcript, leaving out the answers
+// given before the reading starts or already taken from another transcript.
+func (reading *transcriptReading) add(log *transcriptLog) {
+	// pending are the tools whose results the next answer reads.
 	var pending []string
-	follower := cacheFollower{}
-	latestKey := ""
-	for scanner.Scan() {
-		line := scanner.Bytes()
-		text := string(line)
-		hasUsage := strings.Contains(text, `"usage"`)
-		if !hasUsage && !mentionsTools(text) {
-			continue
-		}
-		var entry transcriptEntry
-		if json.Unmarshal(line, &entry) != nil {
-			continue
-		}
-		switch entry.Type {
-		case "ai-title", "custom-title":
-			reading.recordTitle(entry)
-			continue
-		case "user":
-			pending = pendingAfter(pending, entry, toolNames)
-			continue
-		case "assistant":
+	for _, event := range log.events {
+		switch {
+		case event.title != nil:
+			reading.recordTitle(*event.title)
+		case event.startsOver:
+			// The next answer answers the message the user wrote.
+			pending = nil
+		case event.answer == nil:
+			pending = append(pending, event.results...)
 		default:
-			continue
-		}
-		for _, block := range blocksOf(entry.Message.Content) {
-			if block.Type == "tool_use" && block.ID != "" {
-				toolNames[block.ID] = block.Name
+			each := *event.answer
+			if each.at.Before(reading.since) || each.key != "" && reading.seen[each.key] {
+				continue
 			}
+			reading.seen[each.key] = true
+			if event.rebuild != nil {
+				reading.rebuilds = append(reading.rebuilds, *event.rebuild)
+			}
+			each.tools = pending
+			reading.answers = append(reading.answers, each)
+			pending = nil
 		}
-		if !hasUsage {
-			continue
-		}
-		each := answerOf(entry, file)
-		key := entry.Message.ID + ":" + entry.RequestID
-		// The cache is followed from the start of the transcript: the answer
-		// before a rebuild is often of an earlier day.
-		rebuild, rebuilt := cacheRebuild{}, false
-		if entry.Message.ID == "" || key != latestKey {
-			rebuild, rebuilt = follower.follow(each)
-		}
-		latestKey = key
-		if entry.Message.ID != "" {
-			each.key = key
-		}
-		if entry.Timestamp.Before(reading.since) || entry.Message.ID != "" && reading.seen[key] {
-			continue
-		}
-		reading.seen[key] = true
-		if rebuilt {
-			reading.rebuilds = append(reading.rebuilds, rebuild)
-		}
-		each.tools = pending
-		reading.answers = append(reading.answers, each)
-		pending = nil
 	}
 }
 
@@ -249,35 +202,11 @@ func answerOf(entry transcriptEntry, file string) answer {
 	}
 }
 
-func (reading *transcriptReading) recordTitle(entry transcriptEntry) {
-	if entry.SessionID == "" {
+func (reading *transcriptReading) recordTitle(named namedConversation) {
+	if reading.titles[named.conversation].custom && !named.title.custom {
 		return
 	}
-	title := conversationTitle{text: strings.TrimSpace(entry.AITitle)}
-	if custom := strings.TrimSpace(entry.CustomTitle); custom != "" {
-		title = conversationTitle{text: custom, custom: true}
-	}
-	if title.text == "" || reading.titles[entry.SessionID].custom && !title.custom {
-		return
-	}
-	reading.titles[entry.SessionID] = title
-}
-
-// pendingAfter adds the tools whose results a message of the user carries;
-// a message the user wrote starts over, the next answer answering it.
-func pendingAfter(pending []string, entry transcriptEntry, toolNames map[string]string) []string {
-	blocks := blocksOf(entry.Message.Content)
-	results := 0
-	for _, block := range blocks {
-		if block.Type == "tool_result" {
-			results++
-			pending = append(pending, toolNames[block.ToolUseID])
-		}
-	}
-	if results == 0 && !entry.IsMeta && len(entry.Message.Content) > 0 {
-		return nil
-	}
-	return pending
+	reading.titles[named.conversation] = named.title
 }
 
 // blocksOf reads the blocks of a message; a message of text alone has none.
@@ -349,8 +278,6 @@ func FolderTokens(projectsDirectory string, folder string, since time.Time) (Tok
 	}, folder)
 	files, _ := filepath.Glob(filepath.Join(projectsDirectory, name, "*.jsonl"))
 	reading := newTranscriptReading(time.Time{})
-	for _, file := range files {
-		reading.read(file)
-	}
+	(&transcriptLogs{}).addTo(reading, files)
 	return tokensSince(reading.answers, time.Time{}), tokensSince(reading.answers, since)
 }

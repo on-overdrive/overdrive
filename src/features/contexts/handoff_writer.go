@@ -2,9 +2,10 @@ package contexts
 
 import (
 	"fmt"
-	"os"
 	"path/filepath"
 	"strings"
+
+	"github.com/overdrive-app/overdrive/src/shared/gitcommand"
 )
 
 const handoffFileName = "handoff.md"
@@ -78,12 +79,9 @@ func previousWorktreeIntroduction(request HandoffRequest) string {
 
 // WriteHandoff renders the handoff into the worktree and returns its path.
 func WriteHandoff(worktreePath string, request HandoffRequest) (string, error) {
-	path := filepath.Join(worktreePath, ContextDirectory, handoffFileName)
-	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
-		return "", fmt.Errorf("creating the context directory: %w", err)
-	}
-	if err := os.WriteFile(path, []byte(RenderHandoff(request)), 0o644); err != nil {
+	name := filepath.Join(ContextDirectory, handoffFileName)
+	if err := gitcommand.WriteInside(worktreePath, name, RenderHandoff(request), contextFileMode); err != nil {
 		return "", fmt.Errorf("writing the handoff: %w", err)
 	}
-	return path, nil
+	return filepath.Join(worktreePath, name), nil
 }

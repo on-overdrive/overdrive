@@ -1,0 +1,13 @@
+.row-hint.available {
+  color: var(--color-accent);
+}
+
+.version-choice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.version-choice app-select-menu {
+  min-width: 12rem;
+}

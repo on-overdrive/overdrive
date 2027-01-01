@@ -12,6 +12,10 @@ import (
 const (
 	applicationDirectoryName = "overdrive"
 	privateDirectoryMode     = 0o700
+	temporaryDirectoryName   = "temporary"
+	// macApplicationsDirectory holds the data of the applications of macOS, in
+	// the library of the user.
+	macApplicationsDirectory = "Application Support"
 )
 
 // Paths holds the absolute locations of the application files.
@@ -85,6 +89,18 @@ func (paths Paths) BotsDirectory() string {
 	return filepath.Join(paths.Root, "bots")
 }
 
+// BlueprintsDirectory holds the copies of the git repositories that share
+// workflows.
+func (paths Paths) BlueprintsDirectory() string {
+	return filepath.Join(paths.Root, "blueprints")
+}
+
+// TestScreenshotsDirectory holds the images the user adds to the cases they
+// test, in a folder for each task.
+func (paths Paths) TestScreenshotsDirectory() string {
+	return filepath.Join(paths.Root, "test-screenshots")
+}
+
 // ProfilesDirectory holds context profiles, one Markdown file per profile.
 func (paths Paths) ProfilesDirectory() string {
 	return filepath.Join(paths.Root, "profiles")
@@ -127,4 +143,28 @@ func (paths Paths) ScriptsFile() string {
 // KeybindingsFile holds the user's keyboard shortcut overrides.
 func (paths Paths) KeybindingsFile() string {
 	return filepath.Join(paths.Root, "keybindings.json")
+}
+
+// SandboxProgramsDirectory holds the programs copied for the sandboxes of
+// Windows, such as Git.
+func (paths Paths) SandboxProgramsDirectory() string {
+	return filepath.Join(paths.Root, "sandbox-programs")
+}
+
+// SandboxTemporaryDirectory holds the temporary folders of the commands
+// Overdrive runs in a sandbox, where no agent in one may write. On macOS, the
+// usual folder of the data has a space in its path, which many scripts do not
+// expect in that of a temporary folder: they are beside it.
+func (paths Paths) SandboxTemporaryDirectory() string {
+	folder, name := filepath.Split(paths.Root)
+	if folder = filepath.Clean(folder); filepath.Base(folder) == macApplicationsDirectory {
+		return filepath.Join(filepath.Dir(folder), name, temporaryDirectoryName)
+	}
+	return filepath.Join(paths.Root, temporaryDirectoryName)
+}
+
+// GitReadsDirectory holds the configurations git reads with, in place of those
+// a sandboxed agent could write.
+func (paths Paths) GitReadsDirectory() string {
+	return filepath.Join(paths.Root, "git-reads")
 }

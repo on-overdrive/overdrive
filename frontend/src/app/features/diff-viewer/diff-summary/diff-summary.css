@@ -1,0 +1,12 @@
+:host {
+  display: inline-flex;
+  gap: var(--space-4);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+.additions {
+  color: var(--color-diff-addition-strong);
+}
+.deletions {
+  color: var(--color-diff-deletion-strong);
+}

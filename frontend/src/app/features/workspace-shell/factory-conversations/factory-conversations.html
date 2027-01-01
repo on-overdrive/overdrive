@@ -1,0 +1,48 @@
+@if (views.chatShown()) {
+  <div class="bar">
+    <app-select-menu
+      [label]="'Conversation' | t"
+      [options]="conversations()"
+      [value]="task()?.id ?? ''"
+      (valueChange)="choose($event)"
+    />
+    @if (!task() && assistant.conversation().length > 0) {
+      <app-icon-button
+        icon="trash"
+        label="Clear the conversation"
+        [disabled]="assistant.pending()"
+        (pressed)="assistant.startAgain()"
+      />
+    }
+  </div>
+  @if (views.agentChatShown()) {
+    <!-- One chat per task: nothing of another one stays. -->
+    @for (chosen of [task()!]; track chosen.id) {
+      <app-chat-view
+        [taskId]="chosen.id"
+        [terminalId]="terminalId()"
+        [running]="running()"
+        [resume]="resume"
+        [provider]="chosen.providerIdentifier"
+        [worktreePath]="chosen.worktreePath"
+        [alone]="true"
+        (terminalRequested)="openTerminal()"
+        (unsupported)="views.unreadableTaskId.set(chosen.id)"
+      >
+        <app-context-usage chatComposerTool [taskId]="chosen.id" [paneId]="terminalId()" />
+      </app-chat-view>
+    }
+  } @else if (task()) {
+    <div class="unreadable">
+      <p>{{ 'The conversation of this agent only shows in its terminal' | t }}</p>
+      <button type="button" class="button" (click)="openTerminal()">
+        {{ 'Open the task' | t }}
+      </button>
+    </div>
+  } @else {
+    <app-workflow-conversation />
+  }
+}
+@if (!views.agentChatShown()) {
+  <app-factory-composer />
+}

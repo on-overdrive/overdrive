@@ -37,6 +37,25 @@ export interface AgentStartRequest {
      * resumed session keeps its own.
      */
     "account"?: string | null;
+
+    /**
+     * Sandbox runs the agent in a sandbox or out of it; the default keeps a
+     * resumed session as it ran, and a new one as the options of its agent say.
+     */
+    "sandbox": domain$0.SandboxChoice;
+
+    /**
+     * Mode is the permission mode chosen for the agent; empty keeps the one
+     * chosen for a resumed session, or else the one of the options.
+     */
+    "mode"?: string;
+
+    /**
+     * Model and Effort are those the agent runs with now, which a restart
+     * keeps; empty keeps those the resumed session started with.
+     */
+    "model"?: string;
+    "effort"?: string;
 }
 
 /**
@@ -97,6 +116,12 @@ export interface CreateRequest {
     "effort"?: string;
 
     /**
+     * Mode is the permission mode chosen for this task; empty for that of the
+     * settings.
+     */
+    "mode"?: string;
+
+    /**
      * LeadTaskID is the task whose agent leads the new one; empty for none.
      */
     "leadTaskId"?: string;
@@ -105,6 +130,12 @@ export interface CreateRequest {
      * LeadTerminalID is the terminal of that agent; empty for the first one.
      */
     "leadTerminalId"?: string;
+
+    /**
+     * FactoryStage is where the task starts in the factory; nil for a task that
+     * is not in it.
+     */
+    "factoryStage"?: FactoryStage | null;
 }
 
 /**
@@ -114,6 +145,14 @@ export interface DeleteRequest {
     "taskId": string;
     "deleteBranch": boolean;
     "force": boolean;
+}
+
+/**
+ * FactoryStage is a stage of a workflow of the factory.
+ */
+export interface FactoryStage {
+    "workflowId": string;
+    "stageId": string;
 }
 
 /**

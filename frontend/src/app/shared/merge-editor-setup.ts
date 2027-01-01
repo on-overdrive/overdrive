@@ -42,7 +42,12 @@ import {
   type DecorationSet,
 } from '@codemirror/view';
 import { HIGHLIGHT_STYLE, REVIEW_HIGHLIGHT_STYLE } from './code-editor-setup';
-import type { LineAnnotation, ChosenLines, InlineSlot, ReviewSide } from './merge-editor';
+import type {
+  LineAnnotation,
+  ChosenLines,
+  InlineSlot,
+  ReviewSide,
+} from './merge-editor/merge-editor';
 
 /** Lines kept around a change when the unchanged ones fold away. */
 const UNCHANGED_MARGIN = 4;

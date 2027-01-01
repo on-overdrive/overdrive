@@ -1,0 +1,37 @@
+<app-project-header
+  [project]="project()"
+  [expanded]="expanded()"
+  [shells]="expanded() ? [] : shells()"
+  (toggled)="toggleExpanded()"
+  (unpinned)="projects.setPinned(project().id, false)"
+  (avatarRequested)="selection.projectIdForAvatar.set(project().id)"
+  (newTaskRequested)="actions.newTask(project())"
+  (dragStarted)="startDrag($event)"
+  (dragEnded)="projects.dragging.set(undefined)"
+/>
+@if (expanded()) {
+  <ul>
+    @if (main(); as main) {
+      <li>
+        <app-main-workspace-item
+          [task]="main"
+          [project]="project()"
+          [selected]="main.id === selection.taskId()"
+          (chosen)="branches.open(main)"
+          (contextmenu)="openMenu($event, main)"
+        />
+      </li>
+    }
+    @for (task of worktrees(); track task.id) {
+      <li class="worktree" [appWorktreeReorder]="task">
+        <app-task-list-item
+          [task]="task"
+          [selected]="task.id === selection.taskId()"
+          (chosen)="selection.select(task.id)"
+          (renamed)="rename(task.id, $event)"
+          (contextmenu)="openMenu($event, task)"
+        />
+      </li>
+    }
+  </ul>
+}

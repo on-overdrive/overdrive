@@ -1,0 +1,42 @@
+@if (issueKey(); as key) {
+  <button
+    type="button"
+    class="button small"
+    [title]="'Preview {key}' | t: { key }"
+    (click)="previewedIssue.set(key)"
+  >
+    <app-icon name="show" [size]="14" />{{ key }}
+  </button>
+}
+@if (previewedIssue(); as key) {
+  <app-issue-dialog [key]="key" (closed)="previewedIssue.set('')" />
+}
+@if (editing()) {
+  <textarea
+    #field
+    class="text-area"
+    autofocus
+    [attr.aria-label]="'Description' | t"
+    [placeholder]="'Constraints, hints, files to look at' | t"
+    [value]="context()?.notes ?? ''"
+    (keydown.escape)="$event.stopPropagation(); editing.set(false)"
+  ></textarea>
+  <p class="hint">{{ 'The agent reads it the next time it starts' | t }}</p>
+  <div class="actions">
+    <button type="button" class="button small" (click)="editing.set(false)">
+      {{ 'Cancel' | t }}
+    </button>
+    <button type="button" class="button small primary" (click)="save(field.value)">
+      {{ 'Save' | t }}
+    </button>
+  </div>
+} @else if (context()) {
+  @if (description(); as description) {
+    <app-markdown-text class="description" [text]="description" />
+  }
+  <button type="button" class="button ghost small" (click)="editing.set(true)">
+    <app-icon [name]="context()?.notes ? 'edit' : 'plus'" [size]="12" />{{
+      (context()?.notes ? 'Edit the description' : 'Add a description') | t
+    }}
+  </button>
+}

@@ -15,7 +15,8 @@ export type MarkdownBlock =
   | { kind: 'heading'; text: string; level: number }
   | { kind: 'list'; ordered: boolean; items: ListItem[] }
   | { kind: 'table'; header: string[]; alignments: ColumnAlignment[]; rows: string[][] }
-  | { kind: 'code'; language: string; text: string }
+  /** Unfinished until its fence closes, as at the end of an answer being written. */
+  | { kind: 'code'; language: string; text: string; unfinished?: true }
   | { kind: 'quote'; text: string };
 
 const FENCE = /^\s*(```|~~~)\s*([\w+#.-]*)\s*$/;
@@ -69,7 +70,8 @@ export function parseMarkdownBlocks(source: string): MarkdownBlock[] {
         code.push(lines[index]);
         index++;
       }
-      blocks.push({ kind: 'code', language: fence[2], text: code.join('\n') });
+      const block = { kind: 'code', language: fence[2], text: code.join('\n') } as const;
+      blocks.push(index < lines.length ? block : { ...block, unfinished: true });
       continue;
     }
     const heading = HEADING.exec(line);

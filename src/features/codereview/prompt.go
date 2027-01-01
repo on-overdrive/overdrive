@@ -29,6 +29,6 @@ func buildTriagePrompt(changes []domain.FileChange, language string) string {
 	if language = strings.TrimSpace(language); language != "" {
 		parts = append(parts, "Write the summary, the reasons, the titles and the details in the language whose ISO 639-1 code is "+language+".")
 	}
-	parts = append(parts, "Diff:\n"+writeDiff(changes))
+	parts = append(parts, "Diff:\n"+WriteDiff(changes))
 	return strings.Join(parts, "\n\n")
 }

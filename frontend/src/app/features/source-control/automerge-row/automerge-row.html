@@ -1,0 +1,27 @@
+<div class="row">
+  <app-icon name="merged" [size]="16" [class.on]="status()" />
+  <label class="text" [for]="switchId()" [title]="status()?.problem ?? ''">
+    <span class="name">{{ 'Merge automatically' | t }}</span>
+    <span class="summary" [class.problem]="status()?.state === 'failed'">{{ summary() }}</span>
+  </label>
+  @if (status(); as status) {
+    @if (status.state !== 'merged' && status.state !== 'closed') {
+      <app-icon-button
+        icon="refresh"
+        label="Check now"
+        [size]="14"
+        [class.spinning]="status.checking"
+        [disabled]="status.checking"
+        (pressed)="checkNow()"
+      />
+    }
+  }
+  <input
+    type="checkbox"
+    class="switch"
+    [id]="switchId()"
+    [checked]="status() !== undefined"
+    [disabled]="saving()"
+    (change)="toggle($any($event.target).checked)"
+  />
+</div>

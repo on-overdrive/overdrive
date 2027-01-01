@@ -1,0 +1,31 @@
+@if (hidden().length > 0) {
+  <button type="button" class="toggle" [attr.aria-expanded]="open()" (click)="open.set(!open())">
+    <app-icon [name]="open() ? 'chevronDown' : 'chevronRight'" [size]="12" />
+    <app-icon name="hide" [size]="14" />
+    {{ 'Hidden projects' | t }}
+    <span class="count">{{ hidden().length }}</span>
+  </button>
+  @if (open()) {
+    <ul>
+      @for (project of hidden(); track project.id) {
+        <li>
+          <span class="name">
+            <app-project-avatar
+              [name]="project.name"
+              [color]="project.avatarColor"
+              [letter]="project.avatarLetter"
+              [size]="16"
+            />
+            {{ project.name }}
+          </span>
+          <app-icon-button
+            icon="show"
+            label="Show the project"
+            [size]="14"
+            (pressed)="projects.setHidden(project.id, false)"
+          />
+        </li>
+      }
+    </ul>
+  }
+}

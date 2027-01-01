@@ -1,0 +1,17 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+form {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-4);
+}
+.address {
+  flex: 1;
+  min-width: 0;
+}
+.reference {
+  width: 140px;
+}

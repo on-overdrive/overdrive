@@ -4,17 +4,22 @@ import {
   ReferenceKind,
   Service as SourceControlService,
   type Commit,
+  type CommitActionRequest,
 } from '@backend/features/sourcecontrol';
 import { ConfirmationStore } from '@core/dialogs/confirmation-store';
 import { ContextMenuStore, type MenuItem } from '@core/dialogs/context-menu-store';
 import { PromptStore } from '@core/dialogs/prompt-store';
+import { WithoutHooks } from '@core/dialogs/without-hooks';
 import { ToastStore } from '@core/notifications/toast-store';
 import { WorktreeChangesStore } from '@core/workspace/worktree-changes-store';
 import { I18nStore } from '@shared/i18n/i18n-store';
 
 const SHORT_HASH_LENGTH = 7;
 
-/** The right click menu of a commit of the graph: copy, check out, branch, tag, pick, revert. */
+/**
+ * The right click menu of a commit of the graph: copy, check out, branch, tag,
+ * merge, rebase, pick, revert.
+ */
 @Injectable({ providedIn: 'root' })
 export class CommitMenu {
   private readonly contextMenu = inject(ContextMenuStore);
@@ -23,6 +28,7 @@ export class CommitMenu {
   private readonly toasts = inject(ToastStore);
   private readonly changes = inject(WorktreeChangesStore);
   private readonly i18n = inject(I18nStore);
+  private readonly withoutHooks = inject(WithoutHooks);
 
   /** Opens the menu; changed runs after an action that moved the history. */
   open(event: MouseEvent, commit: Commit, worktreePath: string, changed: () => void): void {
@@ -31,7 +37,7 @@ export class CommitMenu {
     const isHead = references.some(
       (reference) => reference.kind === ReferenceKind.ReferenceKindHead,
     );
-    const request = { worktreePath, hash: commit.hash, name: '' };
+    const request = { worktreePath, hash: commit.hash, name: '', withoutHooks: false };
     const act = (action: () => Promise<unknown>, success: string) => () =>
       void this.run(action, success, changed);
 
@@ -54,6 +60,13 @@ export class CommitMenu {
         run: () => void this.deleteTag(worktreePath, reference.name, changed),
       }));
 
+    // Merging or rebasing on a branch names it, in the merge commit too.
+    const branch =
+      references.find((reference) => reference.kind === ReferenceKind.ReferenceKindBranch) ??
+      references.find((reference) => reference.kind === ReferenceKind.ReferenceKindRemote);
+    const target = { ...request, name: branch?.name ?? '' };
+    const targetLabel = branch?.name ?? short;
+
     this.contextMenu.openAt(event, [
       { label: 'Copy hash', hint: short, run: () => void this.copy(commit.hash) },
       { label: 'Copy subject', run: () => void this.copy(commit.subject) },
@@ -74,6 +87,18 @@ export class CommitMenu {
       ...tags,
       {},
       {
+        label: this.i18n.t('Merge {target} into this branch…', { target: targetLabel }),
+        icon: 'merged',
+        disabled: isHead,
+        run: () => void this.integrate('merge', target, targetLabel, changed),
+      },
+      {
+        label: this.i18n.t('Rebase this branch onto {target}…', { target: targetLabel }),
+        icon: 'branch',
+        disabled: isHead,
+        run: () => void this.integrate('rebase', target, targetLabel, changed),
+      },
+      {
         label: 'Cherry-pick onto this branch',
         icon: 'check',
         disabled: isHead,
@@ -91,7 +116,7 @@ export class CommitMenu {
   }
 
   private async checkoutDetached(
-    request: { worktreePath: string; hash: string; name: string },
+    request: CommitActionRequest,
     short: string,
     changed: () => void,
   ): Promise<void> {
@@ -113,7 +138,7 @@ export class CommitMenu {
 
   private async create(
     kind: 'branch' | 'tag',
-    request: { worktreePath: string; hash: string; name: string },
+    request: CommitActionRequest,
     changed: () => void,
   ): Promise<void> {
     const name = await this.prompts.ask({
@@ -136,6 +161,37 @@ export class CommitMenu {
     );
   }
 
+  private async integrate(
+    kind: 'merge' | 'rebase',
+    request: CommitActionRequest,
+    target: string,
+    changed: () => void,
+  ): Promise<void> {
+    const merge = kind === 'merge';
+    const confirmed = await this.confirmations.ask({
+      title: this.i18n.t(merge ? 'Merge {target}?' : 'Rebase onto {target}?', { target }),
+      message: merge
+        ? 'Its commits join the branch of the worktree, with a merge commit unless the branch can simply move forward. On a conflict, the merge is undone.'
+        : 'The commits of the branch of the worktree are replayed on top of it, which rewrites them: a pushed branch then needs a force push. On a conflict, the rebase is undone.',
+      confirmLabel: merge ? 'Merge' : 'Rebase',
+      tone: 'primary',
+    });
+    const integrate = (chosen: CommitActionRequest) =>
+      merge ? SourceControlService.Merge(chosen) : SourceControlService.Rebase(chosen);
+    if (confirmed) {
+      await this.run(
+        () =>
+          this.withoutHooks.offer(
+            kind,
+            () => integrate(request),
+            () => integrate({ ...request, withoutHooks: true }),
+          ),
+        this.i18n.t(merge ? 'Merged {target}' : 'Rebased onto {target}', { target }),
+        changed,
+      );
+    }
+  }
+
   private async deleteTag(worktreePath: string, name: string, changed: () => void): Promise<void> {
     const confirmed = await this.confirmations.ask({
       title: this.i18n.t('Delete tag {name}?', { name }),
@@ -153,7 +209,7 @@ export class CommitMenu {
   }
 
   private async revert(
-    request: { worktreePath: string; hash: string; name: string },
+    request: CommitActionRequest,
     short: string,
     changed: () => void,
   ): Promise<void> {

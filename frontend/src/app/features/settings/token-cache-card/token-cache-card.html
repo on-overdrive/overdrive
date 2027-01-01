@@ -1,0 +1,36 @@
+<h3 class="card-title">{{ 'Prompt cache' | t }}</h3>
+<div class="card">
+  <div class="row">
+    <span class="row-text">
+      <span class="row-label">{{ 'Read from the cache' | t }}</span>
+      <span class="row-hint">{{
+        'The share of the tokens sent to Claude that its cache already held, at a fraction of the price.'
+          | t
+      }}</span>
+    </span>
+    <span class="value">{{ share() }}</span>
+  </div>
+  @for (rebuild of rebuilds(); track rebuild.key) {
+    <div class="row">
+      <span class="row-text">
+        <span class="row-label">{{ rebuild.label | t }}</span>
+        <span class="row-hint">{{ rebuild.hint | t }}</span>
+      </span>
+      <span class="numbers">
+        <span class="value">{{ rebuild.cost }}</span>
+        <span class="row-hint">{{
+          '{tokens} tokens sent again, {count} times'
+            | t: { tokens: rebuild.tokens, count: rebuild.count }
+        }}</span>
+      </span>
+    </div>
+  }
+</div>
+@if (rebuilds().length > 0) {
+  <p class="note">
+    {{
+      'The amounts are what sending the conversations again cost more than reading them from the cache, at the API prices. Settings > Token savings can warn before resuming one.'
+        | t
+    }}
+  </p>
+}

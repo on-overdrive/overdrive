@@ -1,0 +1,17 @@
+<h3 class="card-title">{{ 'Fonts' | t }}</h3>
+<div class="card">
+  @for (row of rows; track row.role) {
+    <div class="row">
+      <span class="row-text">
+        <span class="row-label">{{ row.label | t }}</span>
+        <span class="row-hint">{{ row.hint | t }}</span>
+      </span>
+      <app-select-menu
+        [label]="row.label | t"
+        [options]="options()[row.role]"
+        [value]="fontStore.fonts()[row.role]"
+        (valueChange)="fontStore.choose(row.role, $event)"
+      />
+    </div>
+  }
+</div>

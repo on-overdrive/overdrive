@@ -8,7 +8,15 @@ import (
 	"time"
 )
 
-func TestSubagentRunsTellTheModelTheEffortAndWhoStillWorks(t *testing.T) {
+// transcriptSizes counts a token for each byte of a transcript.
+type transcriptSizes struct{}
+
+func (transcriptSizes) TranscriptTokens(transcript string) SubagentTokens {
+	content, _ := os.ReadFile(transcript)
+	return SubagentTokens{Total: int64(len(content))}
+}
+
+func TestSubagentRunsTellTheModelTheEffortTheTokensAndWhoStillWorks(t *testing.T) {
 	directory := t.TempDir()
 	now := time.Now()
 	write := func(name string, content string, at time.Time) {
@@ -37,11 +45,13 @@ func TestSubagentRunsTellTheModelTheEffortAndWhoStillWorks(t *testing.T) {
 	subagent("e", `{"toolUseId":"half wri`, "", recently)
 
 	service := NewService(nil, nil, nil, nil, nil)
+	UseSubagentTokens(service, transcriptSizes{})
+	used := SubagentTokens{Total: int64(len(answer))}
 	want := []SubagentRun{
-		{CallID: "done", SubagentID: "a", Model: "claude-haiku-5-5", Effort: "low"},
-		{CallID: "working", SubagentID: "b", Model: "claude-haiku-5-5", Effort: "low", Running: true},
+		{CallID: "done", SubagentID: "a", Model: "claude-haiku-5-5", Effort: "low", Tokens: used},
+		{CallID: "working", SubagentID: "b", Model: "claude-haiku-5-5", Effort: "low", Running: true, Tokens: used},
 		{CallID: "starting", SubagentID: "c", Model: "claude-opus-5-5", Running: true},
-		{CallID: "earlier run", SubagentID: "d", Model: "claude-haiku-5-5", Effort: "low"},
+		{CallID: "earlier run", SubagentID: "d", Model: "claude-haiku-5-5", Effort: "low", Tokens: used},
 	}
 	if runs := service.subagentRunsIn(directory, now.Add(-10*time.Minute), now); !reflect.DeepEqual(runs, want) {
 		t.Fatalf("runs = %+v, want %+v", runs, want)

@@ -1,0 +1,21 @@
+@for (attachment of attachments(); track attachment.preview) {
+  <div class="attachment" [class.saving]="!attachment.path">
+    <button
+      type="button"
+      class="thumbnail"
+      [attr.aria-label]="'Show the image' | t"
+      (click)="previewed.emit(attachment.preview)"
+    >
+      <img [src]="attachment.preview" alt="" />
+    </button>
+    <button
+      type="button"
+      class="remove"
+      [attr.title]="'Remove the image' | t"
+      [attr.aria-label]="'Remove the image' | t"
+      (click)="removed.emit(attachment)"
+    >
+      <app-icon name="close" [size]="10" />
+    </button>
+  </div>
+}

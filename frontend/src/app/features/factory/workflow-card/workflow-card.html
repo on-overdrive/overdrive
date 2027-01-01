@@ -1,0 +1,15 @@
+<button type="button" [disabled]="disabled()" (click)="chosen.emit()">
+  <span class="name"><app-icon [name]="iconOf(workflow().icon)" />{{ workflow().name }}</span>
+  @if (workflow().description; as description) {
+    <span class="description">{{ description }}</span>
+  }
+  @for (stage of workflow().stages; track $index) {
+    <span class="stage">
+      <app-task-mark [icon]="iconOf(stage.icon)" [color]="color(stage)" [owner]="stage.owner" />
+      <span class="stage-name">{{ stage.name }}</span>
+      @if (!stage.final) {
+        <span class="owner">{{ (stage.owner === human ? 'You' : 'Agent') | t }}</span>
+      }
+    </span>
+  }
+</button>

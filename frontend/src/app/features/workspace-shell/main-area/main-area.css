@@ -1,0 +1,25 @@
+:host {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  background: var(--color-window);
+}
+:host > * {
+  flex: 1;
+  min-width: 0;
+}
+.plugin-page {
+  margin: 0 var(--space-3) var(--space-3);
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-background);
+}
+/* Without a task, the message sits on a surface like the terminals. */
+.panel {
+  display: flex;
+  margin: 0 var(--space-3) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}

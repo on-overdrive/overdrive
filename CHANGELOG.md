@@ -9,9 +9,351 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- The factory, an experiment to turn on in the settings, under General: its
+  button, next to the pull requests, shows the tasks of every
+  project in the stages of a workflow, over the whole window. Start from one of
+  three workflows or from a custom one, add others beside it, and edit their
+  stages and the links between them; Cancel puts the workflow back as it was
+  before you edited it. It holds the tasks created from it, and those you add from
+  their menu in the sidebar. A task added takes its stage from its
+  pull request, until you drag it to another; stages are for an agent or for
+  you, and each task can be given to the other. Drag the stages to arrange the
+  graph, drag its background or scroll to move around it, and zoom or center it
+  again with its buttons. Drag a dot on the
+  edge of a stage to another to link them, click a link to change it, and
+  use the + in its middle to add a stage there. Auto layout arranges the stages
+  in the least room, with as few links crossed as possible. Write to the agents from the box over the graph,
+  the same as in the chats, mentioning one or several with @, and give a stage
+  the instruction its agent is offered when you move a task there. The questions of the agents, their
+  permission requests and the trust of a new project are answered there too.
+  Tasks move on by themselves: agents know the stage of their task and finish it
+  with a tool, `stage_finish`, and a pull request that opens or is merged moves
+  its task. Right click a task, a stage or the graph for what can be done there.
+  Read the Jira or Linear issue of a task from its details, and give it a
+  description, which its agent reads when it starts.
+  Review the changes of a task from there too: closing the review, or sending
+  it to the agent, leads back to the factory. Approve them there to move the
+  task to the next stage; sending comments moves it back to its agent, and a
+  message that asks for changes has the agent take it back. Double click a
+  workflow to rename it, or a stage to edit it. In the settings of a stage, choose the agent
+  that works there, with its model, effort and permission mode: it takes over
+  when a task arrives, once the previous agent ends its turn. Type @ in the
+  instruction of a stage to mention another one.
+- The graph of a workflow starts with an input block: tasks written by hand, or
+  made from the issues of Jira or Linear when they are connected. It tells how
+  many of your issues are ready to start, and offers them, the most urgent
+  first: click one to start it in the workflow at once.
+- In the factory, the agent picks the project of a new task from what you write or
+  from its issue. Choose the project yourself in the same place.
+- Ask to change or improve a workflow in the message field of the factory, with no
+  task chosen or with @factory. The agent tells what it changed, and Undo puts the
+  workflow back. Choose its model and effort there, or the Plan mode to see the
+  change before it applies, and dictate with the microphone.
+- Questions asked to Claude Code outside a task, such as a change of workflow, the
+  choice of a project or the triage of a review, use the default Claude account.
+- Switch the factory between Graph and Chat: the chat shows the conversation with
+  the agent of the chosen task, or what was said of the workflow without one.
+- Find your workflows again in the New workflow screen: your favorites, and those
+  you changed lately. Closing a workflow keeps it there, to open it again as you
+  left it. Mark one as a favorite with its star, or from the menu of its tab.
+- Hold the tasks of a stage until the checks of their project pass, such as its
+  tests. Set their command in the stage, for each project, or under Checks in the
+  run settings of the project: it is the same one, and no agent can change it.
+  What fails goes back to the agent. Mark the links that send the work back,
+  which need no checks.
+- Start a stage with a new conversation, for a review that does not judge its own
+  work. The agents hand a report from a stage to the next, and work sent back
+  resumes the conversation where it was done.
+- Give a task that comes back to a stage too often to you, instead of letting
+  the agents go round in circles.
+- Test a task from a list of cases, when a stage of yours asks for it: an agent
+  that did not do the work writes what to try by hand. Tick each case, or tell
+  what happens instead with screenshots, and send the failing ones back to the
+  agent. Work that comes back keeps the ticks its changes leave alone, and the
+  graph shows how far you are.
+- The graph of the factory and the panel beside it are two islands: drag one by
+  the six dots at its top onto the other to swap them, and resize them from the
+  space between.
+  They look like the split panes of a terminal.
+- The details of a task in the factory show its history: each move, who made it,
+  the reports of the agents and what the checks gave.
+- The factory tells when a task stalls: its agent stopped, ended its turn
+  without finishing its stage, could not get its instruction, or had its checks
+  cut short when Overdrive closed. The task counts among those waiting for you,
+  tells why in its details, and Resume has its agent go on. One held back while
+  your usage is high goes on by itself once it drops, and an agent about to take
+  over still does after a restart.
+- Bring the latest base into the branch of a task before its checks, with an
+  option of its stage, so two tasks that each pass do not break the base
+  together. Conflicts go back to the agent.
+- Stats, beside Graph and Chat in the factory: how long the tasks stay in each
+  stage, how many are right the first time, and what a finished one costs. They
+  count the tasks deleted since.
+- Close a workflow of the factory with the cross of its tab or the middle click,
+  as the tabs of the terminals, once confirmed.
+- Share the workflows of the factory. Right click the tab of one to export it to a
+  file, which a colleague imports from the New workflow screen.
+  Connect a git repository there to find the workflows of your team beside the
+  templates, read again each time the screen opens. What you add is a copy,
+  yours to change; one whose agents ask no permission warns first.
+- In the history, an expanded commit shows its whole message, author and
+  hash, without cutting them. A click on one of its files shows what the
+  commit changed in it.
+- The right click menu of a commit merges it, or its branch, into the branch
+  of the worktree, or rebases the branch onto it. Uncommitted changes are set
+  aside meanwhile, and a merge or rebase that meets conflicts is undone.
+- The cards of the sidebar show what each workspace weighs on disk, in MB or
+  GB, dependencies included. Hide it in the settings, under Task cards.
+- Opus 5.6 and Sonnet 5.6 are in the models to choose from, along with earlier
+  ones still served, such as Opus 4.8, and their tokens are priced. The list
+  goes by family, then from the newest generation to the oldest.
+- Type to filter the models in the chat, and find one by its name, such as
+  "opus 5.6", wherever a model is chosen.
+- A click on a card of the pull request board opens its branch in Overdrive.
+  When no worktree has it, a dialog offers to create one; when no project has
+  the repository, it offers to clone it into a folder you choose, or to add a
+  clone you already have, then takes you there. The button that opens the
+  forge stays.
+- The chat answers the plan of Claude Code as the terminal does: approve it
+  and go on in auto mode, accepting edits, or approving them by hand, or tell
+  the agent what to change.
+- Experimental: Claude Code can run in its sandbox, on macOS and Linux. A
+  Sandbox switch in its settings, off by default, keeps the commands it runs
+  from writing outside the worktree, its git repository, temporary folders and
+  package caches, and from reading your credentials. The agent does not start if
+  the sandbox cannot; on Linux it needs `bubblewrap` and `socat`. Commands may
+  listen on local ports, for development servers and tests. Its Read, Edit and
+  Write tools are not confined.
+- Experimental: the same switch works on Windows, where Claude Code has no
+  sandbox: Overdrive confines the agent itself. Its tools and its commands write
+  only to the worktree, its git repository, the configuration of Claude Code, a
+  temporary folder and package caches. It limits neither what they read, your
+  credentials included, nor the network, and every sandboxed agent may write to
+  the folders of the others. The first start copies Git for Windows and can take
+  a minute.
+- A lock in the header of a Claude Code pane tells whether its agent runs in
+  the sandbox. A click restarts that agent in or out of it, resuming its
+  conversation; a resumed conversation keeps its choice. The lock shows once the
+  Sandbox switch is on.
+- The lock of the sandbox, in the header of a pane, is green when closed and red
+  when open.
+- The chat of an agent with permission modes, Claude Code or Codex, shows the
+  one it runs in beside its model, and switches it: Auto, Plan, YOLO and so on.
+  The agent restarts and resumes its conversation, which keeps the mode.
+- On macOS, the icon in the Dock shows how many agents wait for your answer. It
+  follows the Questions switch of the notification settings.
+- A command starting with `!` that Claude Code proposes in the chat has a button
+  that runs it, once the agent rests.
+- Reorder the worktrees of a project: drag one in the sidebar, or use Move up
+  and Move down in its menu. New worktrees come first.
+- The blocks of code in the chat are coloured in their language. One that names
+  none but starts with `!` or `$` is coloured as a shell command.
+- A new SSH connection can be filled from the hosts of your shell history, read
+  only when you ask.
+- An SSH connection can sign in with a password, typed each time it is used or
+  saved, in the Keychain on macOS and in a file only you can read elsewhere.
+  Saving it is dangerous, as the settings warn: programs running under your
+  account could read it. Agents never receive the password.
+- An SSH connection can use a key with a passphrase, typed each time it is used
+  or saved, in the Keychain on macOS and in a file only you can read elsewhere.
+  Saving it is dangerous, as the settings warn. Agents never receive it.
+- Bots can be a cat, an egg or a bunny: three soft shapes, two kinds of plain
+  eyes and three colors join the choices of their face. The bots already made
+  keep theirs.
+- The Mermaid diagrams agents write are drawn in the chat, in the colours of the
+  theme. Click one to enlarge it, or show its code with its button.
+- The list of subagents in the chat tells the tokens each one used so far, and
+  warns of those past a million. Point at the count for its detail.
+- Choose the branch the changes of a task are compared with, from a menu with
+  a search, under Against. It is the base branch of the project by default; each
+  task keeps its choice, which its review follows.
+- An agent its sandbox blocks can ask you to run a command outside it: allow it
+  once, until the agent stops, or always for the project, or deny it. The
+  request shows in the chat, the factory or over the window. The settings of
+  the agent list what you allowed for good. Not on Windows yet.
+- The status bar names the project and the task on screen, before its branch.
+  Right-click the bar to hide it.
 - A Files tab in the side panel shows the files of the worktree as a tree, with
   the letter of those changed and a filter. A click opens a file in a tab of
   the workspace, as the search does.
+
+### Changed
+
+- The chat view is no longer marked as experimental in the settings.
+- Only the tasks created from the factory, or added to it, show there and follow
+  a workflow. Those in progress leave it with this update: choose Add to the
+  factory in their menu in the sidebar to put them back. Tasks started by an
+  agent stay out too, and closing a workflow keeps its tasks for when it opens
+  again.
+- A light runs around the mark of the tasks whose agent works, in the factory.
+- The menus of a project and of a bot conversation gather the groups and
+  folders to move it to in a submenu, Move to group or Move to folder, instead
+  of one entry for each.
+- The dialog that cleans up old branches is easier to use. A branch shows once,
+  whatever its copies: its box ticks them all, and the chip of each copy, local
+  or on a remote, ticks that copy alone. Each project folds, and its header
+  stays in view and counts the ticked branches. The filters tell how many
+  branches they hold, and two links tick the merged branches or untick them
+  all.
+- The workflow Plan first has a stage for you, Your review, between the review of
+  the agent and the end. Workflows made from it before do not change: add the
+  stage there, or make the workflow again.
+
+### Fixed
+
+- The handles that resize the panes, the panels and the lists show in the middle
+  of their gap, no longer against one side. In Arabic, they are on the edge they
+  resize and follow the pointer.
+- The cleanups of old branches and of stale worktrees no longer open on their own
+  over the setup of the first launch, nor until the next launch after it. At any
+  other time they wait until no other dialog is open.
+- The conversations of a bot show when their last message was written, and sort by
+  the day they really began. Each start of the application dated them all anew.
+- When the sandbox of Claude Code blocks a site, the chat and the factory show the
+  question with its answers: always allow, allow for this session, or deny. They
+  sent you to the terminal, or showed nothing.
+- The Sessions tab lists the conversations of a workspace, each once, with its
+  title, your last message and when it was last used. It listed every start of
+  an agent, by date alone, even those in which nothing was said.
+- An update downloads over a slow connection too: it was given up after thirty
+  seconds, and now only once nothing arrives for that long.
+- The number on the icon in the Dock leaves once you looked at the agent that
+  asks, rather than only once you answered it. It comes back when it asks again.
+- A code review can be sent to the agent of a task that was not opened since
+  Overdrive started, and starts the agent again when it stopped.
+- Overdrive sees again that Claude Code asks whether to trust a repository, now
+  that it words the question differently: a message sent then no longer stops
+  the agent.
+- A folder added as a project before it became a git repository, by git init
+  or a clone, loses its "no git" badge and gets worktrees.
+- A command the agent started, then moved to the background when a message
+  arrived, no longer shows in the chat as a "!" command of yours that runs: it
+  joins the other commands the agent runs in the background.
+- The description and comments of an issue show their headings, lists, tables,
+  code and links, rather than the markup of Jira. The agent of the task reads
+  them in Markdown too.
+- A menu opened from a button low in the window, such as the model of the
+  chat, stays against it while you filter its items.
+- Deleting an old remote branch the remote already deleted, as GitHub does
+  once a pull request is merged, no longer fails with "remote ref does not
+  exist": the copy left by the last fetch goes instead.
+- On Windows, no terminal window opens any more while Overdrive looks for the
+  updates of the agents, as it does after its own update, or reads the sign-in
+  of a Claude account.
+- On Windows, an agent starts in the sandbox even when terminals left running by
+  an update still belong to a version of Overdrive without it.
+- On Windows, the first agent in the sandbox no longer stays on Starting for
+  minutes: the package caches open while it runs, and may refuse downloads until
+  then. The pane tells that the sandbox is being prepared.
+- On Windows, opening a folder to the sandbox no longer lowers the programs it
+  holds, such as the Go toolchain of the module cache, which then could not write
+  outside the sandbox even when you ran them yourself. Programs lowered by
+  0.34.0-dev stay so: `icacls <program> /setintegritylevel medium` restores one.
+- On Windows, two Overdrive applications, such as an installed one and one in
+  development, can prepare the sandbox at the same time.
+- When an agent cannot start, the message tells why.
+- Approving a plan from the chat goes on with it: the terminal no longer keeps
+  asking.
+- The chat shows the model a `/model` command switched to at once, not at the
+  next turn.
+- When the agent waits on a menu in its terminal, such as a plan to approve
+  after a visit to the terminal or the switch of the model of a cached
+  conversation, the chat shows its choices and answers in its place.
+- Switching the mode of an agent, or its sandbox, keeps the model and effort
+  it runs with, even right after a `/model` switch.
+- An image opened from the chat shows whole, no longer cut by the pane around
+  it.
+- Deleting a branch together with its copy on a remote is reviewed as losing
+  its commits, no longer as keeping them on another branch.
+- What a bot may use without asking shows its name in the settings of an SSH
+  connection, rather than an identifier.
+- The Delete button of an SSH connection shows in the light theme.
+- The conversations of a bot show when their last message was written; resuming
+  them, as when Overdrive opens, no longer dates them all from that moment.
+- Overdrive uses less of the processor: the usage alerts read only what was
+  added to the transcripts of Claude Code, rather than all of them every few
+  minutes, and the badge of an agent that waits for you no longer pulses.
+- Notifications that arrive within the same moment keep their order in the
+  history.
+- On macOS and Linux, the notifications of the system leave once they are of no
+  more use: when Overdrive comes to the front, when the agent has its answer,
+  or after five seconds while Overdrive is in front.
+- The chat of Claude Code shows a command run with `!` as soon as it starts,
+  typed in the chat or in the terminal, rather than once it ends. Not on
+  Windows.
+- The meters of the limits keep the colour of their pace: it no longer falls
+  back to that of the share used until the option is switched off and on.
+- The changes of an update leave out those the development version you run
+  already listed.
+- Discarding the changes of a file can no longer discard every change of the
+  worktree, delete the worktree, or delete what a symbolic link leads to.
+- Saving a file from the review no longer writes through a symbolic link that
+  leaves the worktree, nor over a change an agent made since the review loaded
+  the file.
+- The search in the files of a workspace tells when git cannot list them,
+  instead of finding nothing.
+- A bot that runs with another Claude account than the home one starts without
+  asking whether to trust its folder. The chat of a bot no longer offers to
+  answer in a terminal, which bots do not have.
+- The question whether to trust a folder is answered from the chat.
+- A workspace no longer shows an agent at work once the shell it was typed in
+  closed.
+- A folder added as a project loses its "no git" badge as soon as it becomes a
+  git repository, rather than the next time the projects are read.
+- In the factory, an agent no longer ends a task in a stage such as Done before
+  its pull request is merged. Once the agent is done the task is yours, and the
+  merge moves it to the end. You can still move it there yourself.
+- A pull request merged while Jenkins or Sonar cannot be read moves its task in
+  the factory, and so does one first read once merged when its task waits for it.
+- Going to a task that waits for you, from the status bar or a notification,
+  shows it in the sidebar: its project, group or branch unfolds, a filter that
+  hides it is lifted, and the list scrolls to it. The branches you fold in the
+  sidebar now stay folded between sessions.
+
+### Security
+
+- When the agent of a task runs in a sandbox, the checks of its stage in the
+  factory run in one too: they write only where the agent may, read no credentials
+  and reach local ports only, and the git steps around them run no hook. They do
+  not run when that sandbox cannot start. A command you always allow outside the
+  sandbox for the project also runs there as its checks, and the history of the
+  task says so. Their temporary folder is out of the reach of agents, and a link
+  does not open what it leads to: a package cache that is a link stays read only.
+  The checks of Codex agents are not confined yet.
+- An update installs only once its archive matches the checksum the release
+  publishes; a release without one is not offered.
+- Links in a terminal, the chat, a Markdown file or a plugin open only when
+  they lead to a web page or an email: other schemes, which the system hands
+  to whatever application claims them, are ignored.
+- On Windows, dictation installs a pinned build of whisper.cpp, checked
+  against its SHA-256, instead of the newest pre-release of the project.
+- An agent in the sandbox can no longer open another folder to its next start
+  by rewriting the git files of its worktree: the git folder it may write is
+  the one git laid out for the worktree, which names it back.
+- Reading a repository no longer runs the code an agent in the sandbox left in
+  it. Git runs the hooks, filters, diff and merge drivers and file monitors a
+  repository sets up, and Overdrive runs git outside the sandbox: having the
+  changes of a task on screen was enough. Once an agent ran in the sandbox in a
+  project, Overdrive reads its changes, history and files without running any of
+  them. The edits inside submodules no longer show there, which the changes tell,
+  and files that go through a filter, such as those of Git LFS, may show as
+  modified. Nothing changes in the other projects.
+- In the same projects, what changes the repository runs in the sandbox of the
+  agents, with its hooks and filters, or does not run when the sandbox cannot
+  start. A link an agent leaves in the git folder no longer leads git to your
+  other files, and the temporary folder of git there is out of its reach. When a
+  hook stops a commit, a push, a merge, a rebase, a pull or the change of a
+  branch on its remote, read what it said and choose to go on without the hooks;
+  giving up leaves the branch as it was. Fetches, pushes and signatures run
+  outside, in a copy, with your own configuration of git: they refuse a setting
+  of the repository that could run a program on the way to its remote, and sign
+  only the commits you asked for. What would change `.claude/settings.json`,
+  `.mcp.json` and the like is refused before it starts. The babysitter skips the
+  hooks there, and so do new worktrees.
+- Starting an agent, removing a task, copying its shared files and hiding the
+  files of Overdrive from git no longer follow a link an agent in the sandbox
+  left on the way. The context of a task, a handoff and the plugins of OpenCode,
+  Pi and Kimi Code are written in the worktree or not at all.
 
 ## [0.29.0] - 2026-12-19
 

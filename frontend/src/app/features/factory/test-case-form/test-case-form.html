@@ -1,0 +1,16 @@
+<form (submit)="save($event, action.value, expected.value)" (keydown.escape)="cancelled.emit()">
+  <label class="field">
+    <span class="field-label">{{ 'What to do' | t }}</span>
+    <textarea #action class="text-area" rows="2" required [value]="words().action"></textarea>
+  </label>
+  <label class="field">
+    <span class="field-label">{{ 'What should happen' | t }}</span>
+    <textarea #expected class="text-area" rows="2" required [value]="words().expected"></textarea>
+  </label>
+  <div class="actions">
+    <button type="button" class="button small ghost" (click)="cancelled.emit()">
+      {{ 'Cancel' | t }}
+    </button>
+    <button type="submit" class="button small primary">{{ 'Save' | t }}</button>
+  </div>
+</form>

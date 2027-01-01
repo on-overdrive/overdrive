@@ -1,4 +1,4 @@
-import { effect, inject, Injectable, signal, untracked } from '@angular/core';
+import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
 import { Service as NotificationsService } from '@backend/features/notifications';
 import { inDesktopHost } from '@core/runtime/desktop-host';
 import { BotsStore } from './bots-store';
@@ -15,13 +15,18 @@ export class AttentionReporter {
   private readonly tasks = inject(TasksStore);
   private readonly bots = inject(BotsStore);
   private readonly windowFocused = signal(document.hasFocus());
+  /** The selected task, or that of the bot shown in its place. */
+  private readonly taskOnScreen = computed(() => {
+    const bot = this.bots.enabled() ? this.bots.find(this.selection.botId()) : undefined;
+    return bot?.taskId ?? this.selection.taskId();
+  });
 
   constructor() {
     window.addEventListener('focus', () => this.windowFocused.set(true));
     window.addEventListener('blur', () => this.windowFocused.set(false));
 
     effect(() => {
-      const taskId = this.selection.taskId();
+      const taskId = this.taskOnScreen();
       const focused = this.windowFocused();
       if (inDesktopHost()) {
         void NotificationsService.SetAttention(taskId, focused);

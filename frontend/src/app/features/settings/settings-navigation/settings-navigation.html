@@ -1,0 +1,78 @@
+<h1>{{ 'Settings' | t }}</h1>
+<div class="search">
+  <app-icon name="search" [size]="14" />
+  <input
+    #search
+    type="text"
+    role="combobox"
+    spellcheck="false"
+    autocomplete="off"
+    aria-controls="settings-results"
+    [attr.aria-expanded]="searching()"
+    [attr.aria-activedescendant]="matches().length ? 'settings-result-' + active() : null"
+    [attr.aria-label]="'Search the settings' | t"
+    [placeholder]="'Search the settings' | t"
+    [value]="query()"
+    (input)="query.set(search.value)"
+    (keydown)="navigate($event)"
+  />
+  @if (query()) {
+    <app-icon-button
+      class="clear"
+      icon="close"
+      label="Clear the search"
+      [size]="12"
+      (pressed)="query.set(''); search.focus()"
+    />
+  }
+</div>
+@if (searching()) {
+  <div
+    class="results"
+    id="settings-results"
+    role="listbox"
+    [attr.aria-label]="'Search the settings' | t"
+  >
+    @for (match of matches(); track $index) {
+      <div
+        class="result"
+        role="option"
+        [id]="'settings-result-' + $index"
+        [class.active]="$index === active()"
+        [attr.aria-selected]="$index === active()"
+        (mouseenter)="active.set($index)"
+        (click)="active.set($index); picked.emit(match)"
+      >
+        <app-icon [name]="match.section.icon" [size]="16" />
+        <span>
+          <span class="result-label">{{ match.label ?? match.section.label | t }}</span>
+          @if (match.label) {
+            <span class="result-section">{{ match.section.label | t }}</span>
+          }
+        </span>
+      </div>
+    }
+  </div>
+  @if (!matches().length) {
+    <p class="empty" role="status">{{ 'Nothing matches' | t }}</p>
+  }
+} @else {
+  @for (group of groups; track group.label) {
+    <div class="group">
+      <span class="group-label">{{ group.label | t }}</span>
+      @for (section of group.sections; track section.identifier) {
+        <button
+          type="button"
+          [attr.aria-current]="section.identifier === current() ? 'page' : null"
+          (click)="picked.emit({ section })"
+        >
+          <app-icon [name]="section.icon" [size]="16" />
+          <span class="name">{{ section.label | t }}</span>
+          @if (configured()[section.identifier]; as count) {
+            <span class="count" [title]="'{count} configured' | t: { count }">{{ count }}</span>
+          }
+        </button>
+      }
+    </div>
+  }
+}

@@ -1,0 +1,40 @@
+<nav class="column" [attr.aria-label]="'Branches' | t">
+  @for (group of groups.groups(); track group.branch) {
+    <div class="entry">
+      <div
+        class="group-divider"
+        role="separator"
+        [title]="group.branch"
+        [attr.aria-label]="group.branch"
+      >
+        <span class="mark" [style.background]="groups.colorOf(group.branch)"></span>
+      </div>
+      @for (member of group.members; track member.task.id) {
+        <button
+          type="button"
+          class="tile"
+          [class.selected]="member.task.id === selection.taskId()"
+          [title]="group.branch + ' · ' + member.project.name"
+          [attr.aria-label]="group.branch + ' · ' + member.project.name"
+          (click)="selection.select(member.task.id)"
+          (contextmenu)="openMenu($event, member)"
+        >
+          <app-project-avatar
+            [name]="member.project.name"
+            [color]="member.project.avatarColor"
+            [letter]="member.project.avatarLetter"
+            [size]="24"
+          />
+          @if (member.task.status !== idle) {
+            <span class="badge">
+              <app-status-dot
+                [status]="member.task.status"
+                [label]="statusLabel(member.task) | t"
+              />
+            </span>
+          }
+        </button>
+      }
+    </div>
+  }
+</nav>

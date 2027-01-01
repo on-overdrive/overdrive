@@ -1,6 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { Service as OnboardingService, type Candidate } from '@backend/features/onboarding';
 import { Service as ProjectsService } from '@backend/features/projects';
+import { UnpromptedDialogs } from '@core/dialogs/unprompted-dialogs';
 import { inDesktopHost } from '@core/runtime/desktop-host';
 import { ProjectsStore } from '@core/workspace/projects-store';
 import { TasksStore } from '@core/workspace/tasks-store';
@@ -23,6 +24,7 @@ export class OnboardingStore {
   private readonly projects = inject(ProjectsStore);
   private readonly tasks = inject(TasksStore);
   private readonly tour = inject(TourStore);
+  private readonly unpromptedDialogs = inject(UnpromptedDialogs);
   /** Whether the welcome is the one of a first launch, which the tour follows. */
   private firstLaunch = false;
 
@@ -47,6 +49,7 @@ export class OnboardingStore {
   }
 
   show(): void {
+    this.unpromptedDialogs.silenceForSession();
     this.open.set(true);
     void this.discover();
   }

@@ -1,0 +1,11 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+app-select-menu {
+  width: 100%;
+}
+p {
+  margin: 0;
+}

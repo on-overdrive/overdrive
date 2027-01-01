@@ -1,0 +1,12 @@
+@if (agent()) {
+  <button
+    type="button"
+    [class.active]="page()"
+    [disabled]="starting()"
+    [attr.aria-label]="label() | t"
+    [title]="label() | t"
+    (click)="press()"
+  >
+    <app-icon name="remoteControl" [size]="14" />
+  </button>
+}

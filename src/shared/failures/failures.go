@@ -26,12 +26,23 @@ const (
 	KindNeedsAdministrator Kind = "needsAdministrator"
 	// KindDenied is an action the user refused.
 	KindDenied Kind = "denied"
+	// KindPassphraseNeeded is a key that stays locked until the user types its
+	// passphrase, or types the right one.
+	KindPassphraseNeeded Kind = "passphraseNeeded"
+	// KindHookFailed is a git hook of the project that stopped the action: the
+	// user may do it again without the hooks.
+	KindHookFailed Kind = "hookFailed"
+	// KindSandboxUnavailable is a sandbox that does not start, so that nothing
+	// of what an agent wrote ran.
+	KindSandboxUnavailable Kind = "sandboxUnavailable"
 )
 
 // Failure is an error with a kind and a message meant for the user.
 type Failure struct {
 	Kind    Kind   `json:"kind"`
 	Message string `json:"message"`
+	// Details are what a program printed, for the user to read; empty for none.
+	Details string `json:"details,omitempty"`
 	cause   error
 }
 

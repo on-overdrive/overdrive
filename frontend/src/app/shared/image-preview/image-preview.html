@@ -1,0 +1,11 @@
+<dialog
+  #dialog
+  [attr.aria-label]="'Image' | t"
+  (click)="closed.emit()"
+  (cancel)="$event.preventDefault(); closed.emit()"
+>
+  <img [src]="source()" [alt]="'Image' | t" />
+  <button type="button" class="close" [attr.aria-label]="'Close' | t">
+    <app-icon name="close" [size]="16" />
+  </button>
+</dialog>

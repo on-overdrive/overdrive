@@ -85,6 +85,19 @@ export interface Catalog {
      */
     "answersQuestions": boolean;
     "flags": Flag[] | null;
+
+    /**
+     * Sandboxable tells an agent that Overdrive can confine to its worktree
+     * on this system.
+     */
+    "sandboxable": boolean;
+
+    /**
+     * SandboxConfinesAgent tells that the sandbox holds the whole agent, not
+     * only its commands, but limits only where it writes: neither what it
+     * reads nor the network.
+     */
+    "sandboxConfinesAgent": boolean;
 }
 
 /**
@@ -151,6 +164,12 @@ export interface Options {
     "extraArguments": string;
 
     /**
+     * Sandboxed confines what the agent runs to its worktree, whatever the
+     * mode, when the agent can be.
+     */
+    "sandboxed": boolean;
+
+    /**
      * Work holds the model and effort of each kind of work the agent does
      * apart from that of the user, such as a schedule.
      */
@@ -158,9 +177,21 @@ export interface Options {
 }
 
 /**
- * UpdateTerminals starts the terminal an update runs in, outside any task.
+ * Sandbox confines an agent: what it runs may write only to its working
+ * directory, the temporary folders and the folders listed here.
  */
-export type UpdateTerminals = any;
+export interface Sandbox {
+    /**
+     * WritableFolders are the absolute folders the agent may write to besides
+     * its working directory.
+     */
+    "WritableFolders": string[] | null;
+
+    /**
+     * CacheFolders are the caches of package managers, writable too.
+     */
+    "CacheFolders": string[] | null;
+}
 
 /**
  * WorkOptions are the model and the effort of a kind of work; an empty one

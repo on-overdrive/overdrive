@@ -1,0 +1,21 @@
+form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+.option input {
+  margin-top: 1px;
+}
+.option > span {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.option-label {
+  color: var(--color-text-strong);
+}

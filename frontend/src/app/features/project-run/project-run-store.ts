@@ -34,6 +34,8 @@ export class ProjectRunStore {
   private readonly interrupted = signal<ReadonlySet<string>>(new Set());
   /** The workspace whose run command the user is setting. */
   readonly configuring = signal<Task | undefined>(undefined);
+  /** Whether the user came for the checks rather than for the run command. */
+  readonly checksWanted = signal(false);
   /** The terminal of the failed run the agent is asked to fix, empty for none. */
   readonly repairing = signal('');
 
@@ -146,7 +148,14 @@ export class ProjectRunStore {
 
   configure(task: Task): void {
     this.repairing.set('');
+    this.checksWanted.set(false);
     this.configuring.set(task);
+  }
+
+  /** Opens the same settings at the command that checks the work of the agents. */
+  configureChecks(task: Task): void {
+    this.configure(task);
+    this.checksWanted.set(true);
   }
 
   /** Asks the default agent to fix the run command from the output of the failed run. */

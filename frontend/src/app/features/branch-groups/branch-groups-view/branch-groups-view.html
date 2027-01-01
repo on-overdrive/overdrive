@@ -1,0 +1,19 @@
+@if (acrossProjects().length > 0) {
+  <span class="section">{{ 'Across projects' | t }}</span>
+  @for (group of acrossProjects(); track group.branch) {
+    <app-branch-group-card [group]="group" />
+  }
+}
+@if (singleProject().length > 0) {
+  <span class="section">{{ 'One project' | t }}</span>
+  @for (group of singleProject(); track group.branch) {
+    <app-branch-group-card [group]="group" />
+  }
+}
+@if (groups.groups().length === 0) {
+  <app-empty-state
+    icon="branch"
+    title="No feature branch yet"
+    description="Branches show here with their workspace in each project. Give the same branch name to a change spanning several projects to see it as one."
+  />
+}

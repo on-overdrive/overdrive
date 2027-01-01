@@ -75,6 +75,19 @@ func (orchestrator *Orchestrator) AgentStatuses(taskID string) map[string]domain
 	return statuses
 }
 
+// AgentStatusSince tells when an agent took its status, zero when it has none.
+func (orchestrator *Orchestrator) AgentStatusSince(taskID string, agentID string) time.Time {
+	orchestrator.mutex.Lock()
+	defer orchestrator.mutex.Unlock()
+	return orchestrator.agentStatusSince[taskID][agentID]
+}
+
+// AgentStatusSince is the one of the orchestrator, as a package function so it
+// does not cross the Wails bridge.
+func AgentStatusSince(service *Service, taskID string, agentID string) time.Time {
+	return service.orchestrator.AgentStatusSince(taskID, agentID)
+}
+
 func valuesOf(statuses map[string]domain.TaskStatus) []domain.TaskStatus {
 	values := make([]domain.TaskStatus, 0, len(statuses))
 	for _, status := range statuses {
@@ -112,6 +125,30 @@ func (orchestrator *Orchestrator) IsDetectedAgent(terminalID string) bool {
 	defer orchestrator.mutex.Unlock()
 	_, detected := orchestrator.detectedAgents[terminalID]
 	return detected
+}
+
+// WaitingAgents counts the agents that wait for the user, in each task that
+// has some.
+func (orchestrator *Orchestrator) WaitingAgents() map[string]int {
+	orchestrator.mutex.Lock()
+	defer orchestrator.mutex.Unlock()
+	waiting := map[string]int{}
+	for taskID, statuses := range orchestrator.agentStatuses {
+		for _, status := range statuses {
+			if status == domain.TaskStatusWaitingForInput {
+				waiting[taskID]++
+			}
+		}
+	}
+	return waiting
+}
+
+// forgetStatuses drops the statuses of the agents of a deleted task.
+func (orchestrator *Orchestrator) forgetStatuses(taskID string) {
+	orchestrator.mutex.Lock()
+	defer orchestrator.mutex.Unlock()
+	delete(orchestrator.agentStatuses, taskID)
+	delete(orchestrator.agentStatusSince, taskID)
 }
 
 // WorkingAgents counts the agents of every task that are being prepared or

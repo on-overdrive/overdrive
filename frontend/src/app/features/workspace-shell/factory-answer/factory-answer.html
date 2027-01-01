@@ -1,0 +1,22 @@
+@if (assistant.pending()) {
+  <div class="card" role="status">
+    {{ '{agent} is working on the workflow…' | t: { agent: assistant.agentName() } }}
+  </div>
+} @else if (assistant.answer(); as answer) {
+  @if (!assistant.dismissed()) {
+    <div class="card" role="status">
+      <app-markdown-text class="text" [text]="answer.explanation" />
+      <div class="actions">
+        <app-factory-answer-actions />
+        @if (!answer.proposal) {
+          <app-icon-button
+            icon="close"
+            label="Close"
+            [size]="14"
+            (pressed)="assistant.dismissed.set(true)"
+          />
+        }
+      </div>
+    </div>
+  }
+}

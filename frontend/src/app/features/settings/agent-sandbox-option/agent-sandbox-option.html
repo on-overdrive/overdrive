@@ -1,0 +1,14 @@
+<label>
+  <input
+    type="checkbox"
+    class="switch"
+    [checked]="sandboxed()"
+    (change)="sandboxedChange.emit($any($event.target).checked)"
+  />
+  <span class="text">
+    <span class="label"
+      >{{ 'Sandbox' | t }} <span class="experimental">{{ 'Experimental' | t }}</span></span
+    >
+    <span class="hint">{{ hint() | t }}</span>
+  </span>
+</label>

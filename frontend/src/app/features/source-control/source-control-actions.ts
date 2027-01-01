@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { Service as SourceControlService } from '@backend/features/sourcecontrol';
 import { ConfirmationStore } from '@core/dialogs/confirmation-store';
+import { WithoutHooks } from '@core/dialogs/without-hooks';
 import { ReviewsStore } from '@core/integrations/reviews-store';
 import { readFailure } from '@core/runtime/failure';
 import { FetchStore } from '@core/workspace/fetch-store';
@@ -20,6 +21,7 @@ export class SourceControlActions {
   private readonly reviews = inject(ReviewsStore);
   private readonly fetches = inject(FetchStore);
   private readonly i18n = inject(I18nStore);
+  private readonly withoutHooks = inject(WithoutHooks);
 
   async stageFiles(paths: string[]): Promise<void> {
     await this.run((worktree) => SourceControlService.StageFiles(worktree, paths));
@@ -73,7 +75,11 @@ export class SourceControlActions {
 
   async commit(message: string): Promise<boolean> {
     return this.run(async (worktree) => {
-      const hash = await SourceControlService.Commit(worktree, message);
+      const hash = await this.withoutHooks.offer(
+        'commit',
+        () => SourceControlService.Commit(worktree, message),
+        () => SourceControlService.CommitWithoutHooks(worktree, message),
+      );
       this.toasts.show(this.i18n.t('Committed {hash}', { hash: hash.slice(0, 7) }), 'success');
     });
   }
@@ -82,7 +88,11 @@ export class SourceControlActions {
   async push(): Promise<boolean> {
     const task = this.tasks.selectedTask();
     const pushed = await this.run(async (worktree) => {
-      await SourceControlService.Push(worktree);
+      await this.withoutHooks.offer(
+        'push',
+        () => SourceControlService.Push(worktree),
+        () => SourceControlService.PushWithoutHooks(worktree),
+      );
       this.toasts.show('Pushed', 'success');
     });
     if (pushed && task) {
@@ -98,7 +108,11 @@ export class SourceControlActions {
   async pull(): Promise<boolean> {
     const pulled = await this.run(async (worktree) => {
       try {
-        await SourceControlService.Pull(worktree);
+        await this.withoutHooks.offer(
+          'pull',
+          () => SourceControlService.Pull(worktree),
+          () => SourceControlService.PullWithoutHooks(worktree),
+        );
         this.toasts.show('Pulled', 'success');
       } catch (error) {
         const failure = readFailure(error);
@@ -118,7 +132,11 @@ export class SourceControlActions {
   /** Replays the commits of the branch on top of its upstream. */
   async pullRebase(): Promise<void> {
     await this.run(async (worktree) => {
-      await SourceControlService.PullRebase(worktree);
+      await this.withoutHooks.offer(
+        'rebase',
+        () => SourceControlService.PullRebase(worktree),
+        () => SourceControlService.PullRebaseWithoutHooks(worktree),
+      );
       this.toasts.show('Rebased on the upstream', 'success');
     });
     this.afterSynchronization();

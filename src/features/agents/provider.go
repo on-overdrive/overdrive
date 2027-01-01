@@ -7,6 +7,8 @@ import (
 	"context"
 	"errors"
 	"time"
+
+	"github.com/overdrive-app/overdrive/src/shared/confinement"
 )
 
 // ErrSessionUnknown is returned while the session of an agent cannot be
@@ -94,6 +96,8 @@ type LaunchRequest struct {
 	// AccountDirectory is the configuration folder of the Claude account
 	// Claude Code runs with; empty for its default one. Other agents ignore it.
 	AccountDirectory string
+	// Sandbox confines the agent; nil leaves it free.
+	Sandbox *Sandbox
 }
 
 // MCPServer is an MCP server the agent talks to: a command it starts and
@@ -135,6 +139,8 @@ type Launch struct {
 	Files             []GeneratedFile
 	// Environment is added to the environment of the agent.
 	Environment map[string]string
+	// Confinement limits where the process may write; nil leaves it free.
+	Confinement *confinement.Confinement
 }
 
 // TranscriptProvider is a provider keeping each conversation in a file.
@@ -143,12 +149,25 @@ type TranscriptProvider interface {
 	Transcript(sessionIdentifier string) string
 }
 
+// ModeReportingProvider is a provider whose hooks tell the mode it runs in.
+type ModeReportingProvider interface {
+	// ReportedMode returns the mode of the catalog a hook tells, empty when
+	// the catalog does not offer it.
+	ReportedMode(reported string) string
+}
+
 // RemoteControlProvider is a provider whose sessions can be followed and
 // driven from another device.
 type RemoteControlProvider interface {
 	// RemoteSessionURL returns the page of a running session on the web,
 	// empty while its remote control is off.
 	RemoteSessionURL(sessionIdentifier string) string
+}
+
+// ShellCommandProvider is a provider that tells the commands its sessions run.
+type ShellCommandProvider interface {
+	// RunningShellCommands returns the commands a session runs in a shell now.
+	RunningShellCommands(sessionIdentifier string) []string
 }
 
 // RequestReportingProvider is a provider whose hooks tell when the agent asks

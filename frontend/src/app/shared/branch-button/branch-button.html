@@ -1,0 +1,11 @@
+<button
+  type="button"
+  aria-haspopup="menu"
+  [title]="hint()"
+  [disabled]="disabled()"
+  (click)="press($event)"
+>
+  <app-icon name="branch" [size]="14" />
+  <span class="monospace">{{ branch() }}</span>
+  <app-icon name="chevronDown" [size]="12" />
+</button>

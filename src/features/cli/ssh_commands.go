@@ -44,13 +44,19 @@ func (operation *commands) runOverSSH(current *call) (any, error) {
 // takeCommand removes what follows the separator from the arguments and
 // returns it, empty without a separator.
 func (current *call) takeCommand() string {
+	return strings.Join(current.takeCommandWords(), " ")
+}
+
+// takeCommandWords removes what follows the separator from the arguments and
+// returns each word of it.
+func (current *call) takeCommandWords() []string {
 	separator := slices.Index(current.remaining, commandSeparator)
 	if separator < 0 {
-		return ""
+		return nil
 	}
-	command := strings.Join(current.remaining[separator+1:], " ")
+	words := current.remaining[separator+1:]
 	current.remaining = current.remaining[:separator]
-	return command
+	return words
 }
 
 func (operation *commands) uploadOverSSH(current *call) (any, error) {

@@ -1,0 +1,120 @@
+@if (store.menu(); as menu) {
+  <div
+    class="backdrop"
+    (click)="store.close()"
+    (contextmenu)="$event.preventDefault(); store.close()"
+  ></div>
+  <div
+    class="menu"
+    role="menu"
+    [class.fixed]="menu.searchPlaceholder"
+    [class.above]="placement()?.bottom !== undefined"
+    [style.left.px]="menu.x"
+    [style.--menu-x]="menu.x + 'px'"
+    [style.top.px]="placement()?.top"
+    [style.bottom.px]="placement()?.bottom"
+    [style.max-height.px]="placement()?.maxHeight"
+  >
+    @if (menu.searchPlaceholder) {
+      <div class="search">
+        <app-icon name="search" [size]="14" />
+        <input
+          #search
+          type="text"
+          spellcheck="false"
+          autocomplete="off"
+          [attr.aria-label]="menu.searchPlaceholder | t"
+          [placeholder]="menu.searchPlaceholder | t"
+          [value]="query()"
+          (input)="query.set($any($event.target).value)"
+          (keydown)="navigate($event)"
+        />
+      </div>
+    }
+    @if (menu.filters?.length) {
+      <div class="filters" role="radiogroup" [attr.aria-label]="'Filter' | t">
+        <button
+          type="button"
+          role="radio"
+          class="filter"
+          [attr.aria-checked]="group() === undefined"
+          (click)="group.set(undefined)"
+        >
+          {{ 'All' | t }}
+        </button>
+        @for (filter of menu.filters; track filter.group) {
+          <button
+            type="button"
+            role="radio"
+            class="filter"
+            [attr.aria-checked]="group() === filter.group"
+            (click)="group.set(filter.group)"
+          >
+            {{ filter.label | t }}
+          </button>
+        }
+      </div>
+    }
+    <div class="items">
+      @for (item of visibleItems(); track $index) {
+        <ng-container
+          [ngTemplateOutlet]="entry"
+          [ngTemplateOutletContext]="{ $implicit: item, nested: false }"
+        />
+      } @empty {
+        <p class="empty">{{ 'Nothing matches' | t }}</p>
+      }
+    </div>
+  </div>
+  @if (submenu(); as submenu) {
+    <div
+      class="menu submenu"
+      role="menu"
+      [attr.aria-label]="submenu.item.label ?? '' | t"
+      [style.left.px]="submenu.placement.left"
+      [style.right.px]="submenu.placement.right"
+      [style.top.px]="submenu.placement.top"
+      [style.max-height.px]="submenu.placement.maxHeight"
+    >
+      <div class="items">
+        @for (item of submenu.item.items; track $index) {
+          <ng-container
+            [ngTemplateOutlet]="entry"
+            [ngTemplateOutletContext]="{ $implicit: item, nested: true }"
+          />
+        }
+      </div>
+    </div>
+  }
+}
+
+<ng-template #entry let-item let-nested="nested">
+  @if (item.label) {
+    <button
+      type="button"
+      role="menuitem"
+      [disabled]="item.disabled"
+      [class.danger]="item.tone === 'danger'"
+      [class.active]="item === activeItem() || item === submenu()?.item"
+      [attr.aria-haspopup]="item.items?.length ? 'menu' : null"
+      [attr.aria-expanded]="item.items?.length ? item === submenu()?.item : null"
+      (mouseenter)="hover(item, $event, nested)"
+      (click)="choose(item, $event)"
+    >
+      <span class="icon">
+        @if (item.icon) {
+          <app-icon [name]="item.icon" [size]="15" />
+        }
+      </span>
+      <span class="label" [title]="item.label | t">{{ item.label | t }}</span>
+      @if (item.hint) {
+        <span class="hint" [title]="item.hint | t">{{ item.hint | t }}</span>
+      }
+      @if (item.items?.length) {
+        <app-icon class="opens" name="chevronRight" [size]="12" />
+      }
+    </button>
+  } @else {
+    <hr />
+  }
+</ng-template>

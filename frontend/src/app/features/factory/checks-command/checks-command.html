@@ -1,0 +1,26 @@
+<div class="project">
+  <app-project-avatar
+    [name]="project().name"
+    [color]="project().avatarColor"
+    [letter]="project().avatarLetter"
+    [size]="16"
+  />
+  <label [for]="fieldId()">
+    {{ project().name }}<span class="visually-hidden"> {{ 'Checks' | t }}</span>
+  </label>
+  <button type="button" class="link" (click)="openSettings()">{{ 'Run settings' | t }}</button>
+</div>
+<!-- The empty field says so itself: nothing moves once it has a command. -->
+<input
+  #field
+  class="text-input"
+  type="text"
+  spellcheck="false"
+  autocapitalize="off"
+  [id]="fieldId()"
+  [class.none]="none()"
+  [placeholder]="none() ? ('None: nothing is checked' | t) : ''"
+  [value]="command() ?? ''"
+  [disabled]="command() === undefined"
+  (change)="save(field)"
+/>

@@ -1,0 +1,30 @@
+@if (counts().length > 1) {
+  <div class="filters" role="radiogroup" [attr.aria-label]="'Filter the findings' | t">
+    <button type="button" role="radio" [attr.aria-checked]="shown() === ''" (click)="shown.set('')">
+      {{ 'All' | t }} <span class="count">{{ findings().length }}</span>
+    </button>
+    @for (entry of counts(); track entry.severity) {
+      <button
+        type="button"
+        role="radio"
+        [attr.data-severity]="entry.severity"
+        [attr.aria-checked]="shown() === entry.severity"
+        (click)="shown.set(entry.severity)"
+      >
+        <app-icon [name]="icons[entry.severity] ?? 'question'" [size]="12" />
+        {{ labels[entry.severity] ?? 'Question' | t }}
+        <span class="count">{{ entry.count }}</span>
+      </button>
+    }
+  </div>
+}
+@for (finding of visible(); track $index) {
+  <app-finding-card
+    [finding]="finding"
+    [stale]="stalePaths().has(finding.path)"
+    (visited)="visited.emit(finding)"
+    (adopted)="adopted.emit(finding)"
+  />
+} @empty {
+  <p class="hint">{{ 'Nothing stood out' | t }}</p>
+}

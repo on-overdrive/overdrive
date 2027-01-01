@@ -3,7 +3,12 @@ import { Injectable, effect, signal } from '@angular/core';
 /** Where the projects folded in the sidebar are kept between sessions. */
 const COLLAPSED_STORAGE_KEY = 'overdrive.sidebar.collapsed-projects';
 
-/** The projects folded in the sidebar, kept between sessions. */
+/** The key of a branch card among the folds, apart from the ids of projects and groups. */
+export function branchFoldKey(branch: string): string {
+  return `branch:${branch}`;
+}
+
+/** The projects, groups and branches folded in the sidebar, kept between sessions. */
 @Injectable({ providedIn: 'root' })
 export class CollapsedProjectsStore {
   private readonly collapsed = signal<ReadonlySet<string>>(readCollapsed());
@@ -20,6 +25,10 @@ export class CollapsedProjectsStore {
 
   isExpanded(projectId: string): boolean {
     return !this.collapsed().has(projectId);
+  }
+
+  expand(...ids: string[]): void {
+    this.collapsed.update((current) => new Set([...current].filter((id) => !ids.includes(id))));
   }
 
   toggle(projectId: string): void {

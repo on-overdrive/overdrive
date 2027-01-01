@@ -1,0 +1,61 @@
+@if (sonar.issues(); as issues) {
+  @if (issues.projectKey === '') {
+    <p class="hint">
+      {{ 'No Sonar project found for this project: set its key in the settings' | t }}
+    </p>
+  } @else {
+    <div class="heading">
+      <span class="count">
+        {{
+          (sonar.count() === 1 ? '1 open issue' : '{count} open issues')
+            | t: { count: sonar.count() }
+        }}
+      </span>
+      <app-icon-button
+        icon="refresh"
+        label="Read the issues again"
+        [size]="14"
+        [disabled]="sonar.loading()"
+        (pressed)="sonar.load()"
+      />
+      @if (issues.url) {
+        <app-icon-button
+          icon="external"
+          label="Open in Sonar"
+          [size]="14"
+          (pressed)="open(issues.url)"
+        />
+      }
+    </div>
+    @if (sonar.count() > sonar.listed()) {
+      <p class="hint">
+        {{ 'Only the first {count} are listed' | t: { count: sonar.listed() } }}
+      </p>
+    }
+    @if (sonar.listed() > 0) {
+      <button
+        type="button"
+        class="button small"
+        [disabled]="!canSend() || sonar.sending()"
+        [title]="canSend() ? '' : ('Start an agent in this task first' | t)"
+        (click)="sonar.send()"
+      >
+        <app-icon name="agent" [size]="13" />
+        {{ 'Send them to the agent' | t }}
+      </button>
+    }
+    <app-finding-list
+      [findings]="sonar.findings()"
+      (visited)="visit($event)"
+      (adopted)="adopt($event)"
+    />
+  }
+} @else if (sonar.loading()) {
+  <p class="hint">{{ 'Reading the issues…' | t }}</p>
+}
+@if (sonar.failure(); as failure) {
+  <p class="failure">
+    <app-icon name="warning" [size]="13" />
+    {{ failure }}
+  </p>
+}

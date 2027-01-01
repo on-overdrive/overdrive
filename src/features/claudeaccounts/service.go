@@ -21,6 +21,7 @@ import (
 	"github.com/overdrive-app/overdrive/src/domain"
 	"github.com/overdrive-app/overdrive/src/shared/executablelookup"
 	"github.com/overdrive-app/overdrive/src/shared/failures"
+	"github.com/overdrive-app/overdrive/src/shared/process"
 )
 
 // HomeAccount is the account of the folder Claude Code uses on its own,
@@ -109,6 +110,8 @@ func NewService(settings SettingsStore, homeDirectory string) *Service {
 }
 
 // UseLoginTerminals gives the service the terminals sign-ins run in.
+//
+//wails:ignore
 func (service *Service) UseLoginTerminals(terminals LoginTerminals) {
 	service.mutex.Lock()
 	defer service.mutex.Unlock()
@@ -287,6 +290,7 @@ func (service *Service) Status(identifier string) (Status, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), statusTimeout)
 	defer cancel()
 	command := exec.CommandContext(ctx, executable, "auth", "status", "--json")
+	process.HideConsoleWindow(command)
 	command.Env = os.Environ()
 	if directory := service.Directory(identifier); directory != "" {
 		command.Env = append(command.Env, configurationVariable+"="+directory)

@@ -10,7 +10,11 @@ func (provider *Provider) Catalog() agents.Catalog {
 			{Identifier: "plan", Label: "Plan", Description: "Analyses and plans without changing anything", Arguments: []string{"--agent", "plan"}},
 		},
 		ModelFlag: "--model",
-		Models:    []string{"anthropic/claude-sonnet-5-5", "anthropic/claude-opus-5-5", "openai/gpt-5"},
+		Models: []string{
+			"anthropic/claude-opus-5-6", "anthropic/claude-opus-5-5", "anthropic/claude-opus-4-8",
+			"anthropic/claude-sonnet-5-6", "anthropic/claude-sonnet-5-5",
+			"openai/gpt-5",
+		},
 		Flags: []agents.Flag{
 			{Name: "--agent", Value: "name", Description: "Starts with another agent"},
 			{Name: "--log-level", Value: "debug | info | warn | error", Description: "How much OpenCode logs"},

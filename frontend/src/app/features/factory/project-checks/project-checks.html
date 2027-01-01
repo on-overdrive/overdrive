@@ -1,0 +1,12 @@
+@for (project of shown(); track project.id) {
+  <app-checks-command [project]="project" />
+}
+@if (others().length > 0) {
+  <button type="button" class="button small others" (click)="chooseAnother($event)">
+    {{ 'Another project…' | t }}
+  </button>
+}
+<span class="field-hint">{{
+  'Each command belongs to its project, in every workflow. It is saved at once, and canceling the editing does not undo it'
+    | t
+}}</span>

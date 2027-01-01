@@ -135,14 +135,19 @@ func (adapter *botSchedules) Delete(scheduleID string) error {
 }
 
 // botFolderTrust tells Claude Code that the user trusts the folders of the
-// bots; the other agents do not ask.
-type botFolderTrust struct{}
+// bots, whichever account they run with; the other agents do not ask.
+type botFolderTrust struct {
+	// accountDirectories returns the configuration folders of the accounts,
+	// the home one first.
+	accountDirectories func() []string
+}
 
-func (botFolderTrust) Trust(providerIdentifier string, folder string) error {
+func (adapter botFolderTrust) Trust(providerIdentifier string, folder string) error {
 	if providerIdentifier != "claude-code" {
 		return nil
 	}
-	return claudecode.TrustFolder(folder)
+	// The home account keeps its list out of its folder: TrustFolder knows where.
+	return claudecode.TrustFolder(folder, adapter.accountDirectories()[1:]...)
 }
 
 // commandLineBots lets the agents list the bots and write to them.

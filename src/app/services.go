@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"log/slog"
 	"os"
+	"path/filepath"
+	"runtime"
 	"sync"
 	"sync/atomic"
 	"unsafe"
@@ -23,6 +25,7 @@ import (
 	"github.com/overdrive-app/overdrive/src/features/automerge"
 	"github.com/overdrive-app/overdrive/src/features/babysitter"
 	"github.com/overdrive-app/overdrive/src/features/bots"
+	"github.com/overdrive-app/overdrive/src/features/checks"
 	"github.com/overdrive-app/overdrive/src/features/claudeaccounts"
 	"github.com/overdrive-app/overdrive/src/features/cli"
 	"github.com/overdrive-app/overdrive/src/features/codereview"
@@ -40,9 +43,11 @@ import (
 	"github.com/overdrive-app/overdrive/src/features/onboarding"
 	"github.com/overdrive-app/overdrive/src/features/plugins"
 	"github.com/overdrive-app/overdrive/src/features/ports"
+	"github.com/overdrive-app/overdrive/src/features/projectchoice"
 	"github.com/overdrive-app/overdrive/src/features/projectruns"
 	"github.com/overdrive-app/overdrive/src/features/projects"
 	"github.com/overdrive-app/overdrive/src/features/reviews"
+	"github.com/overdrive-app/overdrive/src/features/sandboxexits"
 	"github.com/overdrive-app/overdrive/src/features/schedules"
 	"github.com/overdrive-app/overdrive/src/features/scripts"
 	"github.com/overdrive-app/overdrive/src/features/sessions"
@@ -58,14 +63,17 @@ import (
 	"github.com/overdrive-app/overdrive/src/features/usage"
 	"github.com/overdrive-app/overdrive/src/features/websessions"
 	"github.com/overdrive-app/overdrive/src/features/windowchrome"
+	"github.com/overdrive-app/overdrive/src/features/workflows"
 	"github.com/overdrive-app/overdrive/src/features/worktrees"
 	"github.com/overdrive-app/overdrive/src/shared/applicationpaths"
 	"github.com/overdrive-app/overdrive/src/shared/database"
 	"github.com/overdrive-app/overdrive/src/shared/eventbus"
 	"github.com/overdrive-app/overdrive/src/shared/executablelookup"
+	"github.com/overdrive-app/overdrive/src/shared/gitcommand"
 	"github.com/overdrive-app/overdrive/src/shared/secrets"
 	"github.com/overdrive-app/overdrive/src/shared/terminalhost"
 	"github.com/wailsapp/wails/v3/pkg/application"
+	"github.com/wailsapp/wails/v3/pkg/services/dock"
 )
 
 // services holds the feature services exposed to the frontend and the
@@ -96,6 +104,7 @@ type services struct {
 	changeWatcher    *diffs.ChangeWatcher
 	commandServer    *cli.Server
 	sshBroker        *sshconnections.Broker
+	sandboxBroker    *sandboxexits.Broker
 	sshTunnels       *sshconnections.Tunnels
 	teams            *teams.Coordinator
 
@@ -123,17 +132,24 @@ type services struct {
 	Linear         *linear.Service
 	Scripts        *scripts.Service
 	ProjectRuns    *projectruns.Service
+	Checks         *checks.Service
 	Reviews        *reviews.Service
 	Editors        *editors.Service
 	Files          *files.Service
 	Ports          *ports.Service
 	Updates        *updates.Service
 	Schedules      *schedules.Service
+	Workflows      *workflows.Service
+	Blueprints     *workflows.BlueprintService
+	WorkflowHelp   *workflows.AssistantService
+	WorkflowTests  *workflows.TestService
+	ProjectChoice  *projectchoice.Service
 	Babysitter     *babysitter.Service
 	Automerge      *automerge.Service
 	Assistant      *assistant.Service
 	CodeReview     *codereview.Service
 	SSH            *sshconnections.Service
+	SandboxExits   *sandboxexits.Service
 	StayAwake      *stayawake.Service
 	Onboarding     *onboarding.Service
 	Bots           *bots.Service
@@ -171,6 +187,8 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 	projectRepository := projects.NewRepository(connection)
 	gitWorktrees := worktrees.NewManager()
 	sessionRepository := sessions.NewRepository(connection)
+	sandboxed := sandboxedRepositories{folders: sessionRepository}
+	gitcommand.Protect(gitProtection(paths, sandboxed))
 	layoutRepository := layouts.NewRepository(connection)
 	profileRepository := contexts.NewProfileRepository(paths.ProfilesDirectory())
 	taskContextRepository := contexts.NewTaskContextRepository(connection)
@@ -179,9 +197,13 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 	claudeAccounts.UseLoginTerminals(updateTerminals{manager: terminalManager})
 	claudeProvider := claudecode.New()
 	claudeProvider.UseAccounts(claudeAccounts.Directories)
+	defaultClaudeDirectory := func() string { return claudeAccounts.Directory(claudeAccounts.Default()) }
+	claudeProvider.UseDefaultAccount(defaultClaudeDirectory)
+	claudeProvider.UseGitCopiesFolder(paths.SandboxProgramsDirectory())
 	agentRegistry := agents.NewRegistry(claudeProvider, codex.New(), opencode.New(), pi.New(), kimi.New())
 	agentsService := agents.NewService(agentRegistry, settingsRepository, newCustomProvider)
 	agentsService.UseUpdateTerminals(updateTerminals{manager: terminalManager})
+	agentsService.UseClaudeAccount(defaultClaudeDirectory)
 
 	usageTracker := usage.NewTracker(bus, settingsRepository, claudecode.ProjectsDirectory())
 	// The meters show the plan limits of the default Claude account.
@@ -208,6 +230,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 	linearService := linear.NewService(settingsRepository, secretStore, linear.DefaultEndpoint)
 	sshRepository := sshconnections.NewRepository(connection)
 	taskRepository := tasks.NewRepository(connection)
+	workflowRepository := workflows.NewRepository(connection)
 	// The agents of a bot start as its settings say: the extras join the bots
 	// and the library once both exist.
 	mcpLibrary := mcpservers.NewService(settingsRepository, claudeCodeFiles{accounts: claudeAccounts})
@@ -221,7 +244,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		Agents: agentLauncher{
 			registry:         agentRegistry,
 			options:          agentsService,
-			mcpServers:       overdriveMCPServers(hookExecutable()),
+			mcpServers:       withoutStages(overdriveMCPServers(hookExecutable()), settingsRepository),
 			accountDirectory: claudeAccounts.Directory,
 		},
 		Accounts:       claudeAccounts,
@@ -234,7 +257,9 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		Branches:       branchReader{},
 		Issues:         trackerIssues{jira: jiraService, linear: linearService},
 		SSHConnections: sshConnectionNames{repository: sshRepository},
-		OverdriveTools: overdriveTools{},
+		Workflows:      workflowStandings{repository: workflowRepository, settings: settingsRepository},
+		Factory:        workflowEntrances{repository: workflowRepository, publisher: bus},
+		OverdriveTools: overdriveTools{settings: settingsRepository},
 		Conversations: agentConversations{
 			launcher:         agentLauncher{registry: agentRegistry},
 			claudeProjects:   claudecode.ProjectsDirectory(),
@@ -293,8 +318,12 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		Issues:   pluginIssues{jira: jiraService},
 	})
 
+	sshPasswords := sshconnections.NewPasswords(secretStore, hookExecutable(), filepath.Join(paths.Root, "ssh-passwords"))
 	sshGatekeeper := sshconnections.NewGatekeeper(sshRepository, bus)
 	sshTunnels := sshconnections.NewTunnels(bus)
+	sandboxGrants := sandboxexits.NewRepository(connection)
+	sandboxGatekeeper := sandboxexits.NewGatekeeper(sandboxGrants, sandboxAgents{orchestrator: orchestrator}, bus)
+	terminalManager.AddObserver(sandboxGatekeeper)
 	bus.Subscribe(domain.EventTaskRemoved, func(event eventbus.Event) {
 		if removed, ok := event.Payload.(domain.TaskRemovedEvent); ok {
 			sshTunnels.CloseTask(removed.TaskID)
@@ -309,7 +338,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		botProjects{projects: projectService},
 		botWorkspaces{orchestrator: orchestrator, repository: taskRepository, terminals: terminalManager},
 		sessionRepository,
-		botFolderTrust{},
+		botFolderTrust{accountDirectories: claudeAccounts.Directories},
 		botScheduleDeleter,
 		settingsRepository,
 		botFirstPrompts{launcher: agentLauncher{registry: agentRegistry}},
@@ -351,8 +380,9 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		agentRegistry:    agentRegistry,
 		profiles:         profileRepository,
 		changeWatcher:    changeWatcher,
-		sshBroker:        sshconnections.NewBroker(sshRepository, sshGatekeeper, sshTunnels, sshTasks{repository: taskRepository}),
+		sshBroker:        sshconnections.NewBroker(sshRepository, sshGatekeeper, sshTunnels, sshTasks{repository: taskRepository}, sshPasswords),
 		sshTunnels:       sshTunnels,
+		sandboxBroker:    sandboxexits.NewBroker(sandboxGatekeeper, sandboxTasks{repository: taskRepository}),
 		webSessions:      webSessions,
 
 		Terminals:      terminals.NewService(terminalManager),
@@ -361,7 +391,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		Agents:         agentsService,
 		ClaudeAccounts: claudeAccounts,
 		Tasks:          taskService,
-		Sessions:       sessions.NewService(sessionRepository),
+		Sessions:       sessions.NewService(sessionRepository, sessionTranscripts{registry: agentRegistry, summaries: &conversations.Summaries{}}),
 		Bots:           botService,
 		MCPServers:     mcpLibrary,
 		Dictation:      dictation.NewService(paths.DictationModelsDirectory(), bus),
@@ -383,6 +413,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		Jira:          jiraService,
 		Linear:        linearService,
 		Scripts:       scriptService,
+		Checks:        checks.NewService(settingsRepository),
 		ProjectRuns: projectruns.NewService(
 			settingsRepository,
 			assistantProjects{repository: projectRepository},
@@ -399,14 +430,19 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 			assistantProjects{repository: projectRepository},
 			assistantTerminals{manager: terminalManager},
 		),
+		ProjectChoice: projectchoice.NewService(
+			assistantAgents{registry: agentRegistry, options: agentsService},
+			choosableProjects{projects: projectRepository, tasks: taskRepository},
+		),
 		CodeReview: codereview.NewService(
 			assistantAgents{registry: agentRegistry, options: agentsService, work: domain.AgentWorkTriage},
 			diffService,
 		),
-		Schedules: schedulesService,
+		Schedules:    schedulesService,
+		SandboxExits: sandboxexits.NewService(sandboxGatekeeper, sandboxGrants, sshProjects{repository: projectRepository}),
 		SSH: sshconnections.NewService(sshRepository, sshGatekeeper, sshTunnels,
 			sshTasks{repository: taskRepository}, sshProjects{repository: projectRepository},
-			sshTerminals{manager: terminalManager}),
+			sshTerminals{manager: terminalManager}, sshPasswords),
 		Reviews:   reviews.NewService(settingsRepository, secrets.NewStore(paths.Root), projectIdentifiers{repository: projectRepository}, bus),
 		StayAwake: stayawake.NewService(systemPower{}, workingAgents{orchestrator: orchestrator}, settingsRepository, bus),
 	}
@@ -417,6 +453,44 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 		onboardingPlaces(),
 		sessionSources()...,
 	)
+	featureServices.Workflows = workflows.NewService(workflowRepository, workflowAgents{
+		agents: teamAgents{tasks: taskRepository, agents: taskAgentsOf(featureServices), gate: workGate},
+		tasks:  featureServices.Tasks,
+	}, settingsRepository, bus)
+	if err := workflows.UseChecks(featureServices.Workflows, workflowChecks{
+		service: featureServices.Checks, tasks: taskRepository, projects: projectRepository,
+		forge: reviewsForge{reviews: featureServices.Reviews},
+		sandbox: checksSandbox{
+			sessions: conversationSessions{repository: sessionRepository, running: orchestrator}, grants: sandboxGrants, paths: paths,
+		},
+	}); err != nil {
+		slog.Error("reading the checks of the tasks", "error", err)
+	}
+	featureServices.WorkflowTests = workflows.NewTestService(workflowRepository, workflowTesters{
+		agents: assistantAgents{registry: agentRegistry, options: agentsService}, tasks: taskRepository, sessions: sessionRepository,
+		prompts: botFirstPrompts{launcher: agentLauncher{registry: agentRegistry}}, gate: workGate,
+		bases: workflowChecks{tasks: taskRepository, projects: projectRepository, forge: reviewsForge{reviews: featureServices.Reviews}},
+	}, bus, paths.TestScreenshotsDirectory())
+	if err := workflows.UseTests(featureServices.Workflows, featureServices.WorkflowTests); err != nil {
+		slog.Error("reading the cases to test of the tasks", "error", err)
+	}
+	bus.Subscribe(domain.EventTaskRemoved, func(event eventbus.Event) {
+		if removed, ok := event.Payload.(domain.TaskRemovedEvent); ok {
+			workflows.ForgetTests(featureServices.WorkflowTests, removed.TaskID)
+		}
+	})
+	tasks.UseWorktreeChecks(featureServices.Tasks, worktreeChecks{service: featureServices.Workflows})
+	featureServices.Blueprints = workflows.NewBlueprintService(workflowRepository, settingsRepository, paths.BlueprintsDirectory())
+	featureServices.WorkflowHelp = workflows.NewAssistantService(workflowRepository, workflowAssistants{
+		assistantAgents: assistantAgents{registry: agentRegistry, options: agentsService},
+	})
+	bus.Subscribe(domain.EventAgentStatusChanged, func(event eventbus.Event) {
+		if change, ok := event.Payload.(domain.AgentStatusChangedEvent); ok {
+			// Restarting an agent takes time, and reports statuses itself.
+			go workflows.ObserveAgentStatus(featureServices.Workflows, change)
+		}
+	})
+	reviews.UsePullRequestObserver(featureServices.Reviews, workflowPullRequests{service: featureServices.Workflows})
 	featureServices.Activity = activity.NewService(
 		activity.NewRepository(connection),
 		projectIdentifiers{repository: projectRepository},
@@ -450,6 +524,9 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 	terminalManager.AddObserver(featureServices.ProjectRuns)
 	// Questions and permission requests wait for an answer in the chat.
 	hookListener.SetRequestDesk(featureServices.Conversations.Requests())
+	conversations.UseRunningAgents(featureServices.Conversations, orchestrator)
+	conversations.UseRunningCommands(featureServices.Conversations, agentLauncher{registry: agentRegistry})
+	conversations.UseSubagentTokens(featureServices.Conversations, subagentTokens{counter: usage.NewTranscriptCounter()})
 	updates.OnRestart(featureServices.Updates, featureServices.restartingForUpdate.Store)
 	updates.UseSessionSurvival(featureServices.Updates, terminalManager.SurvivesRestart)
 	featureServices.WindowChrome = windowchrome.NewService(featureServices.nativeWindow)
@@ -474,6 +551,9 @@ func (featureServices *services) start(ctx context.Context) error {
 	featureServices.terminalManager.StartProgramWatch(featureServices.agentRegistry)
 	// Notifications are optional: a failure leaves the rest working.
 	_ = featureServices.notifier.Start(ctx)
+	if runtime.GOOS == badgeSystem {
+		go notifications.WatchBadge(ctx, featureServices.notifier, featureServices.bus, featureServices.orchestrator, dockBadge{dock: dock.New()})
+	}
 	// The command line is optional: a failure leaves the rest working.
 	if err := featureServices.commandServer.Start(); err != nil {
 		slog.Error("starting the command line server", "error", err)
@@ -491,6 +571,7 @@ func (featureServices *services) start(ctx context.Context) error {
 	go schedules.Watch(ctx, featureServices.Schedules)
 	go babysitter.Run(ctx, featureServices.Babysitter)
 	go featureServices.teams.Run(ctx)
+	go workflows.WatchHolds(ctx, featureServices.Workflows)
 	go automerge.Run(ctx, featureServices.Automerge)
 	go stayawake.Watch(ctx, featureServices.StayAwake)
 	go usage.WatchTokenHistory(ctx, featureServices.usageTracker)
@@ -552,6 +633,8 @@ func (featureServices *services) stop() {
 	// Stops the terminals not left running.
 	featureServices.terminalManager.Shutdown()
 	featureServices.sshTunnels.CloseAll()
+	workflows.StopChecks(featureServices.Workflows)
+	workflows.StopTests(featureServices.Workflows)
 	featureServices.webSessions.Shutdown()
 	featureServices.changeWatcher.Stop()
 	featureServices.activityDetector.Stop()

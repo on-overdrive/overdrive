@@ -1,0 +1,45 @@
+@if (edited(); as schedule) {
+  <div class="card editor">
+    <app-schedule-form [schedule]="schedule" (saved)="save($event)" />
+    <div class="actions">
+      <button type="button" class="button" (click)="edited.set(undefined)">
+        {{ 'Cancel' | t }}
+      </button>
+      <button
+        type="submit"
+        form="schedule"
+        class="button primary"
+        data-save
+        [disabled]="!form()?.canSubmit()"
+      >
+        {{ 'Save' | t }}
+      </button>
+    </div>
+  </div>
+} @else {
+  <div class="actions">
+    <button type="button" class="button primary" (click)="add()">
+      {{ 'New scheduled task' | t }}
+    </button>
+  </div>
+  @if (store.schedules().length > 0) {
+    <div class="card list">
+      @for (schedule of store.schedules(); track schedule.id) {
+        <app-schedule-list-item
+          [schedule]="schedule"
+          (ran)="attempt(store.runNow(schedule.id))"
+          (toggled)="attempt(store.setEnabled(schedule.id, !schedule.enabled))"
+          (edited)="edited.set(schedule)"
+          (removed)="remove(schedule)"
+          (opened)="open(schedule.lastTaskId)"
+        />
+      }
+    </div>
+  } @else {
+    <app-empty-state
+      icon="clock"
+      title="No scheduled task"
+      description="Have an agent start on its own, once or on a regular basis"
+    />
+  }
+}

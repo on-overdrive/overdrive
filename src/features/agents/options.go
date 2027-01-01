@@ -47,6 +47,13 @@ type Catalog struct {
 	// terminal, as the triage of changes asks; the service fills it.
 	AnswersQuestions bool   `json:"answersQuestions"`
 	Flags            []Flag `json:"flags"`
+	// Sandboxable tells an agent that Overdrive can confine to its worktree
+	// on this system.
+	Sandboxable bool `json:"sandboxable"`
+	// SandboxConfinesAgent tells that the sandbox holds the whole agent, not
+	// only its commands, but limits only where it writes: neither what it
+	// reads nor the network.
+	SandboxConfinesAgent bool `json:"sandboxConfinesAgent"`
 }
 
 // CatalogProvider is a provider with options the user can choose.
@@ -60,6 +67,9 @@ type Options struct {
 	Model string `json:"model"`
 	// ExtraArguments are more flags, written as on a command line.
 	ExtraArguments string `json:"extraArguments"`
+	// Sandboxed confines what the agent runs to its worktree, whatever the
+	// mode, when the agent can be.
+	Sandboxed bool `json:"sandboxed"`
 	// Work holds the model and effort of each kind of work the agent does
 	// apart from that of the user, such as a schedule.
 	Work map[domain.AgentWork]WorkOptions `json:"work,omitempty"`
@@ -86,6 +96,20 @@ func (options Options) choosing(work domain.AgentWork, chosen WorkOptions) Optio
 		Effort: cmp.Or(chosen.Effort, options.Work[work].Effort),
 	}
 	return options
+}
+
+// modeOf is the mode an agent starts in: the one chosen for it, else the one
+// of its options, else the default one; empty for an agent without modes.
+func (catalog Catalog) modeOf(options Options, chosen string) string {
+	for _, identifier := range []string{chosen, options.Mode} {
+		if slices.ContainsFunc(catalog.Modes, func(mode Mode) bool { return mode.Identifier == identifier }) {
+			return identifier
+		}
+	}
+	if len(catalog.Modes) == 0 {
+		return ""
+	}
+	return catalog.Modes[0].Identifier
 }
 
 // EffortArgumentsFor are the arguments that set an effort; none for an effort

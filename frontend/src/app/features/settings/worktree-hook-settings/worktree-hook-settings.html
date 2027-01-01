@@ -1,0 +1,41 @@
+<p class="muted">
+  {{
+    'They run in a Setup tab of the new worktree, before the agent starts, and stop at the first error'
+      | t
+  }}
+  <span class="monospace">$OVERDRIVE_REPOSITORY_PATH</span>,
+  <span class="monospace">$OVERDRIVE_WORKTREE_PATH</span> {{ 'and' | t }}
+  <span class="monospace">$OVERDRIVE_BRANCH</span> {{ 'tell them where they run.' | t }}
+</p>
+<app-worktree-hook-offer-card />
+@if (hooks(); as hooks) {
+  <app-worktree-hook-assistant [hooks]="hooks" [failed]="failed()" (accepted)="apply($event)" />
+  <app-worktree-hook-card
+    [title]="'All projects' | t"
+    [script]="hooks.global"
+    [interpreter]="hooks.globalInterpreter"
+    (edited)="record('', $event)"
+    (interpreterChanged)="recordInterpreter('', $event)"
+  >
+    <app-icon hook-icon name="sparkle" [size]="18" />
+  </app-worktree-hook-card>
+  @for (project of projects.visible(); track project.id) {
+    <app-worktree-hook-card
+      [projectId]="project.id"
+      [title]="project.name"
+      [script]="hooks.projects?.[project.id] ?? ''"
+      [repositoryScript]="hooks.repositoryScripts?.[project.id] ?? ''"
+      [interpreter]="hooks.projectInterpreters?.[project.id] ?? ''"
+      (edited)="record(project.id, $event)"
+      (interpreterChanged)="recordInterpreter(project.id, $event)"
+    >
+      <app-project-avatar
+        hook-icon
+        [name]="project.name"
+        [color]="project.avatarColor"
+        [letter]="project.avatarLetter"
+        [size]="20"
+      />
+    </app-worktree-hook-card>
+  }
+}

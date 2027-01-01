@@ -1,0 +1,27 @@
+@if (diagram(); as diagram) {
+  @if (showsCode()) {
+    <app-chat-code-block [text]="source()" [language]="language" />
+  } @else {
+    <button
+      type="button"
+      class="drawing"
+      [title]="'Enlarge the diagram' | t"
+      (click)="enlarged.set(true)"
+    >
+      <img [src]="diagram.image" [alt]="'Diagram' | t" />
+    </button>
+  }
+  <app-icon-button
+    class="switch"
+    [class.beside-copy]="showsCode()"
+    [icon]="showsCode() ? 'show' : 'code'"
+    [label]="showsCode() ? 'Show the diagram' : 'Show the code'"
+    [size]="14"
+    (pressed)="showsCode.set(!showsCode())"
+  />
+  @if (enlarged()) {
+    <app-image-preview [source]="diagram.enlarged" (closed)="enlarged.set(false)" />
+  }
+} @else {
+  <app-chat-code-block [text]="source()" [language]="language" />
+}

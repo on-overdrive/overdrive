@@ -1,0 +1,24 @@
+<h4 class="card-title">{{ 'Commands allowed outside the sandbox' | t }}</h4>
+<div class="card">
+  @for (grant of store.grants(); track grant.id) {
+    <div class="row">
+      <span class="row-text">
+        <span class="row-label monospace command">{{ grant.command }}</span>
+        <span class="row-hint">
+          {{ grant.projectName }}
+          @if (grant.directory !== '.') {
+            · {{ grant.directory }}
+          }
+        </span>
+      </span>
+      <app-icon-button
+        icon="close"
+        label="Ask again"
+        [size]="14"
+        (pressed)="store.revoke(grant.id)"
+      />
+    </div>
+  } @empty {
+    <p class="row row-hint">{{ 'Agents ask before each command' | t }}</p>
+  }
+</div>

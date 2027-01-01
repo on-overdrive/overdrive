@@ -12,7 +12,7 @@ const (
 	// ChannelStable offers the releases published from the main branch.
 	ChannelStable Channel = "stable"
 	// ChannelDevelopment also offers the prereleases published from the
-	// develop branch, tagged such as v1.2.3-dev.
+	// develop branch, tagged such as v1.2.3-dev or v1.2.3-dev2.
 	ChannelDevelopment Channel = "dev"
 )
 

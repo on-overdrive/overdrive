@@ -18,9 +18,9 @@ func ConfigurationDirectory() string {
 }
 
 // ConfigurationFiles returns the instructions and the settings of the user,
-// which apply to every project.
+// which apply to every project that runs with the default Claude account.
 func (provider *Provider) ConfigurationFiles() []agents.ConfigurationFile {
-	directory := ConfigurationDirectory()
+	directory := provider.defaultAccountDirectory()
 	return []agents.ConfigurationFile{
 		agents.NewConfigurationFile("CLAUDE.md", "Instructions for every project", filepath.Join(directory, "CLAUDE.md"), ""),
 		agents.NewConfigurationFile("settings.json", "Permissions, hooks and environment", filepath.Join(directory, "settings.json"), "{}\n"),

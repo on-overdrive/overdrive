@@ -1,0 +1,96 @@
+:host {
+  display: block;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+p,
+ul,
+blockquote {
+  margin: 0 0 var(--space-4);
+  white-space: pre-wrap;
+}
+:host > :last-child {
+  margin-bottom: 0;
+}
+.list {
+  padding: 0;
+  list-style: none;
+  white-space: normal;
+}
+.list li {
+  display: flex;
+  gap: var(--space-3);
+  margin-bottom: var(--space-1);
+}
+.marker {
+  flex: none;
+  min-width: 1em;
+  color: var(--color-text-subtle);
+  text-align: center;
+}
+.marker.number {
+  min-width: 1.4em;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.table {
+  margin: 0 0 var(--space-4);
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95em;
+}
+th,
+td {
+  /* Long words widen their column rather than squeeze the others to a
+     letter wide; the table scrolls when it overflows. */
+  overflow-wrap: break-word;
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  vertical-align: top;
+}
+th {
+  background: var(--color-hover);
+  color: var(--color-text-strong);
+  font-weight: 600;
+}
+td + td,
+th + th {
+  border-left: 1px solid var(--color-border);
+}
+td a {
+  overflow-wrap: anywhere;
+}
+tbody tr:last-child td {
+  border-bottom: none;
+}
+.heading {
+  color: var(--color-text-strong);
+  font-weight: 600;
+}
+code {
+  padding: 0 4px;
+  border-radius: var(--radius-sm);
+  background: var(--color-hover);
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+}
+blockquote {
+  padding-left: var(--space-4);
+  border-left: 3px solid var(--color-border-strong);
+  color: var(--color-text-muted);
+}
+a {
+  color: var(--color-accent);
+}
+.strong {
+  font-weight: 600;
+}
+.emphasis {
+  font-style: italic;
+}

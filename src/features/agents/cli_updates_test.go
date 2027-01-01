@@ -85,19 +85,15 @@ func TestClaudeCodeRemoteLatestFollowsTheChannelOfTheUser(t *testing.T) {
 	previous := registryAddress
 	registryAddress = server.URL
 	defer func() { registryAddress = previous }()
-	t.Setenv("CLAUDE_CONFIG_DIR", "")
 
-	home := t.TempDir()
-	if latest := claudeCodeRemoteLatest(home); latest != "2.1.353" {
+	directory := t.TempDir()
+	if latest := claudeCodeRemoteLatest(directory); latest != "2.1.353" {
 		t.Fatalf("latest = %q", latest)
 	}
-	if err := os.MkdirAll(filepath.Join(home, ".claude"), 0o755); err != nil {
+	if err := os.WriteFile(filepath.Join(directory, "settings.json"), []byte(`{"autoUpdatesChannel":"stable"}`), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(home, ".claude", "settings.json"), []byte(`{"autoUpdatesChannel":"stable"}`), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	if latest := claudeCodeRemoteLatest(home); latest != "2.1.352" {
+	if latest := claudeCodeRemoteLatest(directory); latest != "2.1.352" {
 		t.Fatalf("stable = %q", latest)
 	}
 }
@@ -131,5 +127,24 @@ func TestOpenCodeLatestIsItsLatestGitHubRelease(t *testing.T) {
 
 	if latest := cliUpdateSources["opencode"].remoteLatest(""); latest != "2.6.4" {
 		t.Fatalf("latest = %q", latest)
+	}
+}
+
+func TestClaudeCodeUpdatesWithTheDefaultAccount(t *testing.T) {
+	service := &Service{}
+	if environment := service.updateEnvironment(claudeCodeIdentifier); environment != nil {
+		t.Fatalf("environment = %v", environment)
+	}
+	account := ""
+	service.UseClaudeAccount(func() string { return account })
+	if environment := service.updateEnvironment(claudeCodeIdentifier); environment != nil {
+		t.Fatalf("environment of the home account = %v", environment)
+	}
+	account = "/Users/me/.claude-work"
+	if environment := service.updateEnvironment(claudeCodeIdentifier); environment[claudeDirectoryVariable] != account {
+		t.Fatalf("environment = %v", environment)
+	}
+	if environment := service.updateEnvironment("codex"); environment != nil {
+		t.Fatalf("environment of Codex = %v", environment)
 	}
 }

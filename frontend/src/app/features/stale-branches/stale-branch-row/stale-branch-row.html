@@ -1,0 +1,70 @@
+<label class="main">
+  <input
+    type="checkbox"
+    [checked]="allSelected()"
+    [indeterminate]="someSelected()"
+    [disabled]="store.deleting()"
+    (change)="selectAll($any($event.target).checked)"
+  />
+  <span class="text">
+    <span class="line">
+      <span class="name monospace" [title]="group().name">{{ group().name }}</span>
+      @switch (risk()) {
+        @case ('merged') {
+          <span class="badge merged">
+            <app-icon name="merged" [size]="11" /> {{ 'Merged' | t }}
+          </span>
+        }
+        @case ('keptElsewhere') {
+          <span class="badge" [title]="'Not merged, but its commits are on another branch' | t">
+            {{ 'Copy elsewhere' | t }}
+          </span>
+        }
+        @case ('onlyCopy') {
+          <span class="badge risky" [title]="onlyCopyHint() | t">
+            <app-icon name="warning" [size]="11" /> {{ 'Only copy' | t }}
+          </span>
+        }
+      }
+    </span>
+    <span class="details">
+      @if (latest().subject) {
+        <span class="subject">{{ latest().subject }}</span>
+        <span aria-hidden="true">·</span>
+      }
+      <span>{{ latest().author }}</span>
+      <span aria-hidden="true">·</span>
+      <span class="date">{{ since() }}</span>
+    </span>
+  </span>
+</label>
+<span class="copies">
+  @for (copy of group().copies; track copy.remote) {
+    @if (group().copies.length > 1) {
+      <button
+        type="button"
+        class="copy"
+        [attr.aria-pressed]="selection.isSelected(projectId(), copy)"
+        [title]="
+          (selection.isSelected(projectId(), copy) ? 'Do not delete {branch}' : 'Delete {branch}')
+            | t: { branch: label(copy) }
+        "
+        [disabled]="store.deleting()"
+        (click)="toggle(copy)"
+      >
+        {{ copy.remote || ('local' | t) }}
+      </button>
+    } @else {
+      <span class="copy">{{ copy.remote || ('local' | t) }}</span>
+    }
+  }
+</span>
+<button
+  type="button"
+  class="keep"
+  [title]="'Always keep {branch}' | t: { branch: group().name }"
+  [disabled]="store.deleting()"
+  (click)="keep()"
+>
+  <app-icon name="pin" [size]="12" /> {{ 'Keep' | t }}
+</button>

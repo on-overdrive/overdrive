@@ -1,0 +1,15 @@
+@for (reviewer of reviewers(); track reviewer.login) {
+  @let look = REVIEWER_LOOKS[reviewer.state] ?? REVIEWER_LOOKS['none'];
+  <span
+    class="chip"
+    [class.outdated]="reviewer.outdated"
+    [style.--chip-color]="look.color"
+    [title]="
+      (reviewer.outdated ? '{login}: {state}, before the latest commits' : '{login}: {state}')
+        | t: { login: reviewer.login, state: (look.label | t) }
+    "
+  >
+    <app-icon [name]="look.icon" [size]="11" />
+    {{ reviewer.login }}
+  </span>
+}

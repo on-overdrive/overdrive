@@ -90,7 +90,7 @@ export class ReviewTriageStore {
     this.set(taskId, { ...(this.states()[taskId] ?? IDLE), pending: true, error: '' });
     const request = CodeReviewService.Triage({
       worktreePath: task.worktreePath,
-      baseRevision: project.baseBranch,
+      baseRevision: this.changes.baseBranch(),
       providerIdentifier: this.agents.defaultProvider(),
       language: this.i18n.language(),
     });

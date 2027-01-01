@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"compress/gzip"
 	"context"
+	"crypto/sha256"
 	"errors"
 	"io"
 	"net/http"
@@ -193,5 +194,69 @@ func TestGitHubChangelogReportsMissingFiles(t *testing.T) {
 	source := GitHubChangelog{Repository: "owner/name", BaseURL: server.URL}
 	if _, err := source.Changelog(context.Background(), "v1.2.3"); err == nil {
 		t.Error("expected an error for a missing changelog")
+	}
+}
+
+func digestOf(content []byte) []byte {
+	sum := sha256.Sum256(content)
+	return sum[:]
+}
+
+func releaseWithDigest(digest []byte) *updater.Release {
+	return &updater.Release{Version: "1.0.0", Verification: &updater.Verification{DigestAlgo: checksumAlgorithm, Digest: digest}}
+}
+
+func TestRepackVerifiedKeepsTheBinaryOfAMatchingArchive(t *testing.T) {
+	source := gzippedTarball(t, map[string]string{"overdrive": "binary", "overdrive.png": "icon"})
+	release := releaseWithDigest(digestOf(source))
+
+	var repacked bytes.Buffer
+	if err := repackVerified(release, digestOf(source), bytes.NewReader(source), &repacked); err != nil {
+		t.Fatalf("repack: %v", err)
+	}
+	if !bytes.Equal(release.Verification.Digest, digestOf(repacked.Bytes())) {
+		t.Error("the release should carry the digest of the repacked archive the updater hashes")
+	}
+}
+
+func TestRepackVerifiedRefusesATamperedArchive(t *testing.T) {
+	source := gzippedTarball(t, map[string]string{"overdrive": "binary"})
+	release := releaseWithDigest(digestOf([]byte("the published archive")))
+
+	var repacked bytes.Buffer
+	if err := repackVerified(release, digestOf(source), bytes.NewReader(source), &repacked); err == nil {
+		t.Fatal("expected an error for an archive that does not match its checksum")
+	}
+	if repacked.Len() != 0 {
+		t.Error("nothing should reach the updater from a tampered archive")
+	}
+}
+
+func TestRepackVerifiedRefusesAReleaseWithoutChecksum(t *testing.T) {
+	source := gzippedTarball(t, map[string]string{"overdrive": "binary"})
+
+	err := repackVerified(&updater.Release{Version: "1.0.0"}, digestOf(source), bytes.NewReader(source), io.Discard)
+	if err == nil {
+		t.Error("expected an error for a release without checksum")
+	}
+}
+
+func TestCarriesDigest(t *testing.T) {
+	cases := []struct {
+		name    string
+		release *updater.Release
+		want    bool
+	}{
+		{"sha256 digest", releaseWithDigest(digestOf([]byte("archive"))), true},
+		{"no verification", &updater.Release{}, false},
+		{"empty digest", releaseWithDigest(nil), false},
+		{"other algorithm", &updater.Release{Verification: &updater.Verification{DigestAlgo: "sha512", Digest: digestOf([]byte("archive"))}}, false},
+	}
+	for _, testCase := range cases {
+		t.Run(testCase.name, func(t *testing.T) {
+			if got := carriesDigest(testCase.release); got != testCase.want {
+				t.Errorf("carriesDigest = %v, want %v", got, testCase.want)
+			}
+		})
 	}
 }

@@ -1,0 +1,36 @@
+/* The new branch and its start point read as one sentence. */
+.branch-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.branch-name {
+  flex: 3;
+  min-width: 0;
+}
+
+.from {
+  color: var(--color-text-subtle);
+  font-size: var(--text-sm);
+}
+
+.start-point {
+  flex: 2;
+  min-width: 0;
+}
+
+.link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-text-muted);
+  font-size: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.link:hover {
+  color: var(--color-text-strong);
+}

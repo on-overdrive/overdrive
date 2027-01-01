@@ -1,0 +1,51 @@
+@let pull = pullRequest();
+<span class="badge" [style.--badge-color]="decision().color">
+  <app-icon [name]="decision().icon" [size]="12" />
+  {{ decision().label | t }}
+  @if (pull.approvals > 1) {
+    <span class="count">×{{ pull.approvals }}</span>
+  }
+</span>
+@if (checks(); as checks) {
+  <button
+    type="button"
+    class="mark checks"
+    [style.color]="checks.color"
+    [title]="checksTitle()"
+    (click)="checksPressed.emit()"
+  >
+    <app-icon [name]="checks.icon" [size]="12" />
+    @if (pull.failingChecks?.length) {
+      <span class="failing">{{ pull.failingChecks?.[0] }}</span>
+      @if ((pull.failingChecks?.length ?? 0) > 1) {
+        <span class="count">+{{ (pull.failingChecks?.length ?? 0) - 1 }}</span>
+      }
+    }
+  </button>
+}
+@if (pull.hasConflicts) {
+  <span class="badge" style="--badge-color: var(--color-warning)">
+    <app-icon name="warning" [size]="12" /> {{ 'Conflicts' | t }}
+  </span>
+}
+@if (pull.reviewedByClaude) {
+  <span
+    class="badge"
+    style="--badge-color: var(--color-accent)"
+    [title]="'A review or a comment comes from Claude' | t"
+  >
+    <app-icon name="sparkle" [size]="12" /> {{ 'Claude' | t }}
+  </span>
+}
+<span class="spacer"></span>
+@if (pull.comments > 0) {
+  <span class="mark" [title]="'{count} comments' | t: { count: pull.comments }">
+    <app-icon name="comment" [size]="12" /> {{ pull.comments }}
+  </span>
+}
+@if (pull.additions + pull.deletions > 0) {
+  <span class="size">
+    <span class="addition">+{{ pull.additions }}</span>
+    <span class="deletion">−{{ pull.deletions }}</span>
+  </span>
+}

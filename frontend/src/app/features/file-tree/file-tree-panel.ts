@@ -2,9 +2,9 @@ import { Component, effect, inject, untracked } from '@angular/core';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { WorktreeChangesStore } from '@core/workspace/worktree-changes-store';
 import { LayoutsStore } from '@features/layout/layouts-store';
-import { ChangeFolder } from '@shared/diff/change-folder';
-import { STATUS_LETTERS } from '@shared/diff/diff-file';
-import { Icon } from '@shared/icon';
+import { ChangeFolder } from '@shared/diff/change-folder/change-folder';
+import { STATUS_LETTERS } from '@shared/diff/diff-file/diff-file';
+import { Icon } from '@shared/icon/icon';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { FileTreeStore } from './file-tree-store';
 

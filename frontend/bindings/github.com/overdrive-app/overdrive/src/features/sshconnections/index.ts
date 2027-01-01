@@ -8,6 +8,7 @@ export {
 
 export {
     Action,
+    Authentication,
     Decision
 } from "./models.js";
 

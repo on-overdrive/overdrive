@@ -1,0 +1,22 @@
+@if (isPane()) {
+  <app-layout-pane [task]="task()" [node]="node()" />
+} @else {
+  <div #split class="split" [class.horizontal]="horizontal()">
+    @for (
+      child of node().children;
+      track child.paneId ?? $index;
+      let index = $index, last = $last
+    ) {
+      <div class="cell" [style.flex-grow]="ratioOf(index)">
+        <app-layout-tree [task]="task()" [node]="child" [path]="childPath(index)" />
+      </div>
+      @if (!last) {
+        <app-split-handle
+          [axis]="horizontal() ? 'horizontal' : 'vertical'"
+          [label]="'Resize the panes' | t"
+          (moved)="resize(index, $event, split)"
+        />
+      }
+    }
+  </div>
+}

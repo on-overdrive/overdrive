@@ -1,0 +1,38 @@
+@if (!takesServers()) {
+  <p class="limit" role="note">
+    <app-icon name="warning" [size]="14" />
+    {{ '{agent} takes no MCP server of the library.' | t: { agent: agentName() } }}
+  </p>
+} @else if (!canLeaveOut()) {
+  <p class="limit" role="note">
+    <app-icon name="warning" [size]="14" />
+    {{
+      '{agent} cannot leave a tool out: a bot on it gets all the tools of a server it is given.'
+        | t: { agent: agentName() }
+    }}
+  </p>
+}
+<h3 class="card-title">{{ 'MCP servers' | t }}</h3>
+<div class="card">
+  @for (server of servers.servers(); track server.id) {
+    <app-bot-server-row
+      [server]="server"
+      [given]="given(server.id)"
+      [leftOut]="leftOut(server.id)"
+      [canLeaveOut]="canLeaveOut()"
+      [available]="takesServers()"
+      (givenChange)="give(server.id, $event)"
+      (toolChange)="switchTool(server.id, $event)"
+    />
+  } @empty {
+    <p class="empty">{{ 'No MCP server in the library yet' | t }}</p>
+  }
+  <button type="button" class="manage" (click)="manage()">
+    <app-icon name="toolbox" [size]="14" />{{ 'Manage the servers in Skills & tools' | t }}
+  </button>
+</div>
+<app-bot-overdrive-tools
+  [leftOut]="draft.capabilities().leftOutOverdriveTools"
+  [canLeaveOut]="canLeaveOut()"
+  (toolChange)="switchOverdriveTool($event)"
+/>

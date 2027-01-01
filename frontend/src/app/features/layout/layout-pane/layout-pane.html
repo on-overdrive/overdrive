@@ -1,0 +1,85 @@
+@if (focused()) {
+  <span class="focus-mark"></span>
+}
+<app-pane-header
+  draggable="true"
+  [title]="'Drag to move the pane' | t"
+  (dragstart)="drag.start($event)"
+  (dragend)="drag.drags.end()"
+  [role]="headerRole()"
+  [detail]="isAgent() ? task().title : detectedAgent()"
+  [provider]="provider()"
+  [task]="task()"
+  [terminalId]="paneId()"
+  [closable]="!isAgent()"
+  [transferable]="isAgent() && !preparing()"
+  (transferred)="transfer()"
+  [runnable]="!!task().worktreePath && !preparing()"
+  [projectRunning]="run.projectRuns.running(task().id)"
+  (ran)="run.projectRuns.run(task())"
+  (runStopped)="run.projectRuns.stop(task().id)"
+  (runMenu)="run.openMenu($event)"
+  [promptCache]="promptCaches.ofTerminal(paneId())"
+  [now]="promptCaches.now()"
+  (splitRight)="split('right')"
+  (splitDown)="split('down')"
+  [split]="inSplit()"
+  [fullScreen]="fullScreen()"
+  (fullScreenToggled)="layouts.toggleFullScreen(task().id, paneId())"
+  (closed)="close()"
+  [view]="chatAvailable() && state().running ? (chatShown() ? 'chat' : 'terminal') : ''"
+  (viewToggled)="chat.setShowsTerminal(paneId(), chatShown())"
+/>
+@if (run.addresses().length > 0) {
+  <app-run-address-card [addresses]="run.addresses()" />
+}
+<div class="body">
+  @if (drag.target(); as target) {
+    <app-pane-drop-zone [centerAllowed]="target === 'pane'" (dropped)="drag.drop($event)" />
+  }
+  @if (state().exists || shellToStart()) {
+    <!-- A new terminal, or a new process in it, gets a new view. -->
+    @for (viewKey of [paneId() + '#' + state().generation]; track viewKey) {
+      <app-terminal-view
+        [terminalId]="paneId()"
+        [focused]="focused() && !chatShown()"
+        [focusRequest]="revealCount()"
+        [shell]="shellToStart()"
+      />
+    }
+  }
+  @if (chatShown()) {
+    <app-chat-view
+      class="chat"
+      [taskId]="task().id"
+      [terminalId]="paneId()"
+      [running]="state().running"
+      [focused]="focused()"
+      [focusRequest]="revealCount()"
+      [provider]="provider()"
+      [worktreePath]="task().worktreePath"
+      (terminalRequested)="chat.setShowsTerminal(paneId(), true)"
+      (unsupported)="chat.setSupported(paneId(), false)"
+    >
+      <app-context-usage chatComposerTool [taskId]="task().id" [paneId]="paneId()" />
+    </app-chat-view>
+  }
+  @if (isAgent() && !state().running && task().worktreePath && !preparing()) {
+    <app-agent-launcher-overlay
+      [starting]="starting()"
+      [sandboxed]="sandboxes.isEnabled(provider())"
+      [exited]="state().exists"
+      [exitCode]="state().exitCode"
+      (started)="runAgent(false)"
+      (resumed)="runAgent(true)"
+    />
+  } @else if (!isAgent() && state().exists && !state().running) {
+    <app-pane-exit-bar
+      [exitCode]="state().exitCode"
+      [repairAgent]="run.repairAgent()"
+      [restartable]="isShell()"
+      (repaired)="run.repair()"
+      (restarted)="restartShell()"
+    />
+  }
+</div>

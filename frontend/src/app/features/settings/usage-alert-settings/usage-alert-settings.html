@@ -1,0 +1,40 @@
+<h3 class="card-title">{{ 'Heavy token usage' | t }}</h3>
+<div class="card">
+  <label class="row">
+    <span class="row-text">
+      <span class="row-label">{{ '5-hour limit' | t }}</span>
+      <span class="row-hint">{{ 'Warns when the pace would reach it before the reset.' | t }}</span>
+    </span>
+    <input
+      type="checkbox"
+      class="switch"
+      [checked]="settings().fiveHour"
+      (change)="save({ fiveHour: $any($event.target).checked })"
+    />
+  </label>
+  <label class="row">
+    <span class="row-text">
+      <span class="row-label">{{ 'Weekly limit' | t }}</span>
+      <span class="row-hint">{{ 'Warns when the pace would reach it before the reset.' | t }}</span>
+    </span>
+    <input
+      type="checkbox"
+      class="switch"
+      [checked]="settings().sevenDay"
+      (change)="save({ sevenDay: $any($event.target).checked })"
+    />
+  </label>
+  <div class="row">
+    <span class="row-text">
+      <span class="row-label">{{ 'Warn from' | t }}</span>
+      <span class="row-hint">{{
+        'The share of the limit expected at the reset, at the current pace.' | t
+      }}</span>
+    </span>
+    <app-segmented-control
+      [options]="thresholds"
+      [value]="'' + settings().threshold"
+      (valueChange)="save({ threshold: +$event })"
+    />
+  </div>
+</div>

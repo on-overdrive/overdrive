@@ -4,7 +4,8 @@ import (
 	"archive/zip"
 	"bytes"
 	"context"
-	"encoding/json"
+	"crypto/sha256"
+	"encoding/hex"
 	"fmt"
 	"io"
 	"net/http"
@@ -35,19 +36,36 @@ const InstallProgressEvent = "dictation:install-progress"
 // a few dependencies.
 const installTimeout = 15 * time.Minute
 
-// releasesAddress lists the releases of whisper.cpp, newest first. The
-// tagged versions carry no files: the Windows builds hang on the pre-releases
-// the project's continuous integration publishes, so "latest" answers 404.
-const releasesAddress = "https://api.github.com/repos/ggml-org/whisper.cpp/releases?per_page=30"
+// whisperRelease is the release of whisper.cpp the Windows builds come from.
+// Its tagged versions carry no build for ARM processors, so this is one of
+// the pre-releases its continuous integration publishes. Each build is pinned
+// with its SHA-256: a build replaced or tampered with is never run.
+const whisperRelease = "b5907"
 
-// Names of the official Windows builds, by processor.
-const (
-	windowsBuildX64   = "whisper-bin-x64.zip"
-	windowsBuildARM64 = "whisper-bin-win-cpu-arm64.zip"
+// whisperDownloads is where the files of the pinned release download from.
+const whisperDownloads = "https://github.com/ggml-org/whisper.cpp/releases/download/" + whisperRelease + "/"
+
+// pinnedBuild is a build of whisper.cpp and the SHA-256 of its archive.
+type pinnedBuild struct {
+	Address string
+	Digest  string
+}
+
+// The official Windows builds, by processor.
+var (
+	windowsBuildX64 = pinnedBuild{
+		Address: whisperDownloads + "whisper-bin-x64.zip",
+		Digest:  "ecca07b277d943e9b9f4712856a144b857271a6b333104e511e1988e80db582b",
+	}
+	windowsBuildARM64 = pinnedBuild{
+		Address: whisperDownloads + "whisper-bin-win-cpu-arm64.zip",
+		Digest:  "4e522946827dcbc517d3cd7ee8d6cfe760e8143076924ac8513622694aa3ccfd",
+	}
 )
 
-// maximumReleasesSize bounds the list of releases.
-const maximumReleasesSize = 16 * 1024 * 1024
+// programPermissions lets everyone run the downloaded programs and read
+// their folder, as an installer would.
+const programPermissions = 0o755
 
 // maximumBuildSize bounds the downloaded build.
 const maximumBuildSize = 200 * 1024 * 1024
@@ -117,14 +135,11 @@ func (service *Service) installWithHomebrew(ctx context.Context) error {
 	return nil
 }
 
-// downloadBuild fetches the official Windows build and keeps its programs
-// and libraries, flattened, in the application's folder.
+// downloadBuild fetches the pinned Windows build, checks it, and keeps its
+// programs and libraries, flattened, in the application's folder.
 func (service *Service) downloadBuild(ctx context.Context) error {
-	address, err := service.findBuildAddress(ctx, windowsBuildName(runtime.GOARCH))
-	if err != nil {
-		return err
-	}
-	request, err := http.NewRequestWithContext(ctx, http.MethodGet, address, nil)
+	build := service.windowsBuild
+	request, err := http.NewRequestWithContext(ctx, http.MethodGet, build.Address, nil)
 	if err != nil {
 		return err
 	}
@@ -143,57 +158,19 @@ func (service *Service) downloadBuild(ctx context.Context) error {
 	if len(archive) > maximumBuildSize {
 		return fmt.Errorf("could not download whisper.cpp: the archive is too large")
 	}
+	digest := sha256.Sum256(archive)
+	if hex.EncodeToString(digest[:]) != build.Digest {
+		return fmt.Errorf("the downloaded whisper.cpp does not match the build this version of overdrive expects")
+	}
 	return extractBuild(archive, service.programDirectory())
 }
 
-// release is the part of a GitHub release the installer reads.
-type release struct {
-	Draft  bool `json:"draft"`
-	Assets []struct {
-		Name    string `json:"name"`
-		Address string `json:"browser_download_url"`
-	} `json:"assets"`
-}
-
-// windowsBuildName names the build that runs on the given processor.
-func windowsBuildName(architecture string) string {
+// windowsBuildFor returns the build that runs on the given processor.
+func windowsBuildFor(architecture string) pinnedBuild {
 	if architecture == "arm64" {
 		return windowsBuildARM64
 	}
 	return windowsBuildX64
-}
-
-// findBuildAddress returns where the newest release that carries the named
-// build downloads it from.
-func (service *Service) findBuildAddress(ctx context.Context, name string) (string, error) {
-	request, err := http.NewRequestWithContext(ctx, http.MethodGet, service.releasesAddress, nil)
-	if err != nil {
-		return "", err
-	}
-	request.Header.Set("Accept", "application/vnd.github+json")
-	response, err := service.client.Do(request)
-	if err != nil {
-		return "", fmt.Errorf("could not list the releases of whisper.cpp: %w", err)
-	}
-	defer response.Body.Close()
-	if response.StatusCode != http.StatusOK {
-		return "", fmt.Errorf("could not list the releases of whisper.cpp: the server answered %s", response.Status)
-	}
-	var releases []release
-	if err := json.NewDecoder(io.LimitReader(response.Body, maximumReleasesSize)).Decode(&releases); err != nil {
-		return "", fmt.Errorf("could not read the releases of whisper.cpp: %w", err)
-	}
-	for _, candidate := range releases {
-		if candidate.Draft {
-			continue
-		}
-		for _, asset := range candidate.Assets {
-			if asset.Name == name && asset.Address != "" {
-				return asset.Address, nil
-			}
-		}
-	}
-	return "", fmt.Errorf("no recent release of whisper.cpp carries %s", name)
 }
 
 func extractBuild(archive []byte, directory string) error {
@@ -201,7 +178,7 @@ func extractBuild(archive []byte, directory string) error {
 	if err != nil {
 		return fmt.Errorf("could not read the whisper.cpp archive: %w", err)
 	}
-	if err := os.MkdirAll(directory, 0o755); err != nil {
+	if err := os.MkdirAll(directory, programPermissions); err != nil {
 		return err
 	}
 	found := false
@@ -230,7 +207,7 @@ func extractFile(entry *zip.File, path string) error {
 		return err
 	}
 	defer source.Close()
-	target, err := os.OpenFile(path, os.O_CREATE|os.O_TRUNC|os.O_WRONLY, 0o755)
+	target, err := os.OpenFile(path, os.O_CREATE|os.O_TRUNC|os.O_WRONLY, programPermissions)
 	if err != nil {
 		return err
 	}

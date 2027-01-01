@@ -2,7 +2,6 @@ package babysitter
 
 import (
 	"context"
-	"os"
 	"strings"
 	"time"
 
@@ -34,6 +33,16 @@ type rebaseResult struct {
 	baseSHA string
 }
 
+// runnerOf skips the hooks where an agent in a sandbox could write them: they
+// would stop work nobody watches.
+func runnerOf(worktreePath string) *gitcommand.Runner {
+	runner := gitcommand.NewRunner(worktreePath)
+	if gitcommand.Protected(worktreePath) {
+		return runner.WithoutHooks()
+	}
+	return runner
+}
+
 // rebaseOntoBase fetches the branch and its base, and rebases the branch onto
 // the base when it fell behind, then pushes it with a lease on the commit
 // fetched. It stops short, leaving everything as it was, when the worktree
@@ -42,7 +51,7 @@ type rebaseResult struct {
 func rebaseOntoBase(worktreePath string, branch string, base string) (rebaseResult, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), gitTimeout)
 	defer cancel()
-	git := gitcommand.NewRunner(worktreePath)
+	git := runnerOf(worktreePath)
 	run := func(arguments ...string) (string, error) {
 		output, err := git.Run(ctx, arguments...)
 		return strings.TrimSpace(output), err
@@ -66,7 +75,7 @@ func rebaseOntoBase(worktreePath string, branch string, base string) (rebaseResu
 	if current, _ := run("rev-parse", "--abbrev-ref", "HEAD"); current != branch {
 		return skip("the worktree is not on " + branch)
 	}
-	if operationUnderWay(run) {
+	if gitcommand.OperationUnderWay(ctx, git) {
 		return skip("a rebase, merge or cherry-pick is under way in the worktree")
 	}
 	if changes, err := run("status", "--porcelain", "--untracked-files=no"); err != nil || changes != "" {
@@ -83,9 +92,13 @@ func rebaseOntoBase(worktreePath string, branch string, base string) (rebaseResu
 	}
 
 	if _, err := run("-c", "core.editor=true", "rebase", baseSHA); err != nil {
-		conflicted, _ := run("diff", "--name-only", "--diff-filter=U")
+		conflicted := gitcommand.ConflictingFiles(ctx, git)
 		_, _ = run("rebase", "--abort")
-		return rebaseResult{outcome: rebaseConflicts, files: lines(conflicted), baseSHA: baseSHA}, nil
+		if len(conflicted) == 0 && gitcommand.Protected(worktreePath) {
+			// Its sandbox stopped it, or did not start: nothing to resolve.
+			return rebaseResult{}, err
+		}
+		return rebaseResult{outcome: rebaseConflicts, files: conflicted, baseSHA: baseSHA}, nil
 	}
 	lease := "--force-with-lease=refs/heads/" + branch + ":" + remoteSHA
 	if _, err := run("push", "--quiet", lease, originRemote, "HEAD:refs/heads/"+branch); err != nil {
@@ -99,7 +112,7 @@ func rebaseOntoBase(worktreePath string, branch string, base string) (rebaseResu
 func commitTime(worktreePath string, sha string) (time.Time, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), gitTimeout)
 	defer cancel()
-	git := gitcommand.NewRunner(worktreePath)
+	git := runnerOf(worktreePath)
 	if _, err := git.Run(ctx, "cat-file", "-e", sha+"^{commit}"); err != nil {
 		if _, err := git.Run(ctx, "fetch", "--quiet", originRemote); err != nil {
 			return time.Time{}, err
@@ -110,29 +123,4 @@ func commitTime(worktreePath string, sha string) (time.Time, error) {
 		return time.Time{}, err
 	}
 	return time.Parse(time.RFC3339, strings.TrimSpace(output))
-}
-
-// operationUnderWay tells that git stopped in the middle of a rebase, a
-// merge or a cherry-pick, which the agent may be resolving.
-func operationUnderWay(run func(arguments ...string) (string, error)) bool {
-	for _, marker := range []string{"rebase-merge", "rebase-apply", "MERGE_HEAD", "CHERRY_PICK_HEAD"} {
-		path, err := run("rev-parse", "--path-format=absolute", "--git-path", marker)
-		if err != nil {
-			continue
-		}
-		if _, err := os.Stat(path); err == nil {
-			return true
-		}
-	}
-	return false
-}
-
-func lines(output string) []string {
-	result := []string{}
-	for line := range strings.SplitSeq(output, "\n") {
-		if line = strings.TrimSpace(line); line != "" {
-			result = append(result, line)
-		}
-	}
-	return result
 }

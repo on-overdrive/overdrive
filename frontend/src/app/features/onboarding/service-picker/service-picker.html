@@ -1,0 +1,18 @@
+@for (service of services(); track service.identifier) {
+  <button
+    type="button"
+    [attr.aria-pressed]="service.identifier === chosen()"
+    (click)="chosen.set(service.identifier)"
+  >
+    <span class="heading">
+      <app-icon [name]="service.icon" [size]="20" />
+      <span class="title">{{ service.title }}</span>
+      @if (service.connected) {
+        <span class="connected">
+          <app-icon name="passed" [size]="14" /> {{ 'Connected' | t }}
+        </span>
+      }
+    </span>
+    <span class="summary">{{ service.summary | t }}</span>
+  </button>
+}
