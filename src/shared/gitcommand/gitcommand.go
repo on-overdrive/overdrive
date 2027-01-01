@@ -6,6 +6,7 @@ package gitcommand
 import (
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -41,14 +42,32 @@ func (runner *Runner) Run(ctx context.Context, arguments ...string) (string, err
 // RunWithInput executes git with the arguments, feeding input to its standard
 // input, and returns its standard output.
 func (runner *Runner) RunWithInput(ctx context.Context, input io.Reader, arguments ...string) (string, error) {
+	invocation, err := invocationOf(ctx, runner.workingDirectory, slices.Concat(runner.options, arguments))
+	if err != nil {
+		return "", err
+	}
+	output, err := execute(ctx, runner.workingDirectory, input, invocation)
+	if invocation.restore != nil {
+		output = invocation.restore(output)
+	}
+	var commandError *CommandError
+	if errors.As(err, &commandError) {
+		// What the caller asked for, without what was added to it.
+		commandError.Arguments = arguments
+	}
+	return output, err
+}
+
+func execute(ctx context.Context, directory string, input io.Reader, invocation invocation) (string, error) {
 	// Deep Java and node trees exceed the 260 characters Windows allows by
 	// default once nested in a worktree directory; elsewhere git ignores it.
-	command := exec.CommandContext(ctx, "git", slices.Concat([]string{"-c", "core.longpaths=true"}, runner.options, arguments)...)
-	command.Dir = runner.workingDirectory
+	command := exec.CommandContext(ctx, "git", append([]string{"-c", "core.longpaths=true"}, invocation.arguments...)...)
+	command.Dir = directory
 	command.Env = append(os.Environ(),
 		"LC_ALL=C",
 		"GIT_TERMINAL_PROMPT=0",
 	)
+	command.Env = append(command.Env, invocation.environment...)
 	command.Stdin = input
 	process.HideConsoleWindow(command)
 
@@ -59,7 +78,7 @@ func (runner *Runner) RunWithInput(ctx context.Context, input io.Reader, argumen
 
 	if err := command.Run(); err != nil {
 		return standardOutput.String(), &CommandError{
-			Arguments: arguments,
+			Arguments: invocation.arguments,
 			Output:    strings.TrimSpace(standardError.String() + "\n" + standardOutput.String()),
 			Err:       err,
 		}
