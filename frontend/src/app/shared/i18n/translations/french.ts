@@ -2500,8 +2500,14 @@ export const FRENCH: Record<string, string> = {
   'Mark the stages this one returns work to, such as a review that found problems: the checks would hold it here':
     'Marquez les étapes auxquelles celle-ci renvoie le travail, comme une revue qui a trouvé des problèmes : les vérifications l’y retiendraient',
   'The checks must pass': 'Les vérifications doivent réussir',
-  'A task moves on once the checks of its project pass, else its agent gets what failed. Set their command in the run settings of the project; without one, nothing is checked':
-    'Une tâche avance une fois les vérifications de son projet réussies, sinon son agent reçoit ce qui a échoué. Définissez leur commande dans les réglages d’exécution du projet ; sans elle, rien n’est vérifié',
+  'A task moves on once the checks of its project pass, else its agent gets what failed. Without a command, nothing is checked':
+    'Une tâche avance une fois les vérifications de son projet réussies, sinon son agent reçoit ce qui a échoué. Sans commande, rien n’est vérifié',
+  'Each command belongs to its project, in every workflow. It is saved at once, and canceling the editing does not undo it':
+    'Chaque commande appartient à son projet, dans tous les workflows. Elle est enregistrée aussitôt, et annuler l’édition ne la rétablit pas',
+  'Run settings': 'Réglages d’exécution',
+  'None: nothing is checked': 'Aucune : rien n’est vérifié',
+  'Another project…': 'Un autre projet…',
+  'Search a project': 'Rechercher un projet',
   'Start with a new conversation': 'Commencer par une nouvelle conversation',
   'Its agent knows only the report of the stage before and what it reads: use it for a review that judges the work afresh':
     'Son agent ne connaît que le rapport de l’étape précédente et ce qu’il lit : utile pour une revue qui juge le travail d’un œil neuf',

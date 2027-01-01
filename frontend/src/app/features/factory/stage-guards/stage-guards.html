@@ -2,7 +2,7 @@
   <span>
     {{ 'The checks must pass' | t }}
     <span class="field-hint">{{
-      'A task moves on once the checks of its project pass, else its agent gets what failed. Set their command in the run settings of the project; without one, nothing is checked'
+      'A task moves on once the checks of its project pass, else its agent gets what failed. Without a command, nothing is checked'
         | t
     }}</span>
   </span>
@@ -13,6 +13,9 @@
     (change)="changed.emit({ checks: $any($event.target).checked })"
   />
 </label>
+@if (stage().checks) {
+  <app-project-checks />
+}
 <label class="guard">
   <span>
     {{ 'Bring in the latest base first' | t }}

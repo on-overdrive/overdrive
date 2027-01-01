@@ -211,3 +211,29 @@ func TestTheChecksOfASandboxedAgentRunNoHook(t *testing.T) {
 		})
 	}
 }
+
+func TestChangingTheCommandEndsWhatTheUserAllowedForThePreviousOne(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("the commands are those of a Unix shell")
+	}
+	directory := committedRepository(t)
+	sandbox := sandboxOf(t, filepath.Join(t.TempDir(), "missing"), func(command string) (bool, error) { return command == "echo allowed", nil })
+	service := NewService(memorySettings{})
+	run := func(command string) (Outcome, error) {
+		if err := service.Save("project", command); err != nil {
+			t.Fatal(err)
+		}
+		return Run(context.Background(), service, Request{ProjectID: "project", Directory: directory, Command: true, Sandbox: sandbox})
+	}
+	// The spaces a field may leave around it make no other command.
+	if outcome, err := run(" echo allowed "); err != nil || !outcome.Unconfined {
+		t.Errorf("allowed: %+v, %v", outcome, err)
+	}
+	// Its sandbox cannot start here: it would run only if it were still allowed.
+	if outcome, err := run("echo allowed && echo more"); err == nil || outcome.Unconfined {
+		t.Errorf("changed: %+v, %v", outcome, err)
+	}
+	if outcome, err := run("echo allowed"); err != nil || !outcome.Unconfined {
+		t.Errorf("as before: %+v, %v", outcome, err)
+	}
+}

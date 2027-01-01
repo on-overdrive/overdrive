@@ -2370,8 +2370,14 @@ export const SPANISH: Record<string, string> = {
   'Mark the stages this one returns work to, such as a review that found problems: the checks would hold it here':
     'Marque las etapas a las que esta devuelve el trabajo, como una revisión que encontró problemas: las comprobaciones lo retendrían aquí',
   'The checks must pass': 'Las comprobaciones deben pasar',
-  'A task moves on once the checks of its project pass, else its agent gets what failed. Set their command in the run settings of the project; without one, nothing is checked':
-    'Una tarea avanza cuando pasan las comprobaciones de su proyecto; si no, su agente recibe lo que falló. Defina el comando en los ajustes de ejecución del proyecto; sin él, no se comprueba nada',
+  'A task moves on once the checks of its project pass, else its agent gets what failed. Without a command, nothing is checked':
+    'Una tarea avanza cuando pasan las comprobaciones de su proyecto; si no, su agente recibe lo que falló. Sin un comando, no se comprueba nada',
+  'Each command belongs to its project, in every workflow. It is saved at once, and canceling the editing does not undo it':
+    'Cada comando pertenece a su proyecto, en todos los flujos de trabajo. Se guarda al instante, y cancelar la edición no lo deshace',
+  'Run settings': 'Ajustes de ejecución',
+  'None: nothing is checked': 'Ninguno: no se comprueba nada',
+  'Another project…': 'Otro proyecto…',
+  'Search a project': 'Buscar un proyecto',
   'Start with a new conversation': 'Empezar con una conversación nueva',
   'Its agent knows only the report of the stage before and what it reads: use it for a review that judges the work afresh':
     'Su agente solo conoce el informe de la etapa anterior y lo que lee: úselo para una revisión que juzgue el trabajo con ojos nuevos',

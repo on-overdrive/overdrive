@@ -2329,8 +2329,14 @@ export const ARABIC: Record<string, string> = {
   'Mark the stages this one returns work to, such as a review that found problems: the checks would hold it here':
     'حدّد المراحل التي تعيد هذه المرحلة العمل إليها، مثل مراجعة وجدت مشكلات: وإلا أبقته الفحوصات هنا',
   'The checks must pass': 'يجب أن تنجح الفحوصات',
-  'A task moves on once the checks of its project pass, else its agent gets what failed. Set their command in the run settings of the project; without one, nothing is checked':
-    'تتقدم المهمة عندما تنجح فحوصات مشروعها، وإلا يتلقى وكيلها ما فشل. اضبط أمرها في إعدادات تشغيل المشروع؛ ومن دونه لا يُفحص شيء',
+  'A task moves on once the checks of its project pass, else its agent gets what failed. Without a command, nothing is checked':
+    'تتقدم المهمة عندما تنجح فحوصات مشروعها، وإلا يتلقى وكيلها ما فشل. ومن دون أمر لا يُفحص شيء',
+  'Each command belongs to its project, in every workflow. It is saved at once, and canceling the editing does not undo it':
+    'كل أمر يخص مشروعه، في كل سير عمل. يُحفظ فورًا، وإلغاء التحرير لا يتراجع عنه',
+  'Run settings': 'إعدادات التشغيل',
+  'None: nothing is checked': 'لا يوجد: لا يُفحص شيء',
+  'Another project…': 'مشروع آخر…',
+  'Search a project': 'البحث عن مشروع',
   'Start with a new conversation': 'البدء بمحادثة جديدة',
   'Its agent knows only the report of the stage before and what it reads: use it for a review that judges the work afresh':
     'لا يعرف وكيلها إلا تقرير المرحلة السابقة وما يقرؤه: استخدمها لمراجعة تحكم على العمل بنظرة جديدة',

@@ -111,9 +111,13 @@ turn them on; the templates come with them.
 
 - **The checks must pass** holds a task in its stage until the checks of its
   project pass. Their command belongs to the project, not to the workflow: set
-  it under *Checks* in the run settings of the project, such as `npm test`. It
-  runs in your login shell, or in PowerShell on Windows, whose older versions do
-  not know `&&`. Only you can change it, not the agents. When the agent finishes
+  it under the switch, such as `npm test`, for each project with tasks in the
+  workflow. *Another project…* adds one whose tasks are still to come, and a
+  project without a command says *None: nothing is checked*. It is the command
+  under *Checks* in the run settings of the project, which *Run settings* opens:
+  every workflow uses it, it is saved at once, and *Cancel* in the editing of the
+  workflow does not undo it. It runs in your login shell, or in PowerShell on
+  Windows, whose older versions do not know `&&`. Only you can change it, not the agents. When the agent finishes
   the stage, Overdrive runs the command in the worktree: the task moves on once
   it succeeds, else the agent gets the end of the output and the task stays.
   Checks stop after 15 minutes. When the files change while they run, their

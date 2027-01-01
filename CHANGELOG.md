@@ -57,9 +57,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   you changed lately. Closing a workflow keeps it there, to open it again as you
   left it. Mark one as a favorite with its star, or from the menu of its tab.
 - Hold the tasks of a stage until the checks of their project pass, such as its
-  tests: set their command under Checks in the run settings of the project, which
-  no agent can change. What fails goes back to the agent. Mark the links that
-  send the work back, which need no checks.
+  tests. Set their command in the stage, for each project, or under Checks in the
+  run settings of the project: it is the same one, and no agent can change it.
+  What fails goes back to the agent. Mark the links that send the work back,
+  which need no checks.
 - Start a stage with a new conversation, for a review that does not judge its own
   work. The agents hand a report from a stage to the next, and work sent back
   resumes the conversation where it was done.

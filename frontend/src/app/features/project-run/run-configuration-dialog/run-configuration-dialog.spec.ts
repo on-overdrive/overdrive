@@ -12,9 +12,11 @@ describe('RunConfigurationDialog', () => {
   const task = { id: 'task', projectId: 'web', worktreePath: '/web' } as Task;
   /** Answers a call of the backend from its arguments. */
   const backend = vi.fn<(...values: unknown[]) => unknown>();
+  const checksWanted = signal(false);
 
   beforeEach(() => {
     backend.mockReset();
+    checksWanted.set(false);
     vi.stubGlobal('_wails', undefined);
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (_, options) =>
       Response.json(backend(...JSON.parse(String(options?.body)).args.args) ?? null),
@@ -26,7 +28,12 @@ describe('RunConfigurationDialog', () => {
       providers: [
         {
           provide: ProjectRunStore,
-          useValue: { configuring: signal(task), repairing: signal(''), start: vi.fn() },
+          useValue: {
+            configuring: signal(task),
+            repairing: signal(''),
+            checksWanted,
+            start: vi.fn(),
+          },
         },
         { provide: ProjectsStore, useValue: { find: () => ({ name: 'web' }) } },
         {
@@ -62,6 +69,26 @@ describe('RunConfigurationDialog', () => {
     expect(dialog.checks()).toBe('npm test');
     await dialog.save(task, false);
     expect(backend).toHaveBeenLastCalledWith('web', 'npm test');
+  });
+
+  it.each([true, false])('goes to the checks when the user came for them: %s', async (wanted) => {
+    TestBed.overrideComponent(RunConfigurationDialog, {
+      set: { template: '@if (task()) {<input #checksField />}' },
+    });
+    checksWanted.set(wanted);
+    backend.mockImplementation((...values) =>
+      values.length === 2 ? { command: '', interpreter: '', suggestion: { command: '' } } : '',
+    );
+    const fixture = TestBed.createComponent(RunConfigurationDialog);
+    const host = fixture.nativeElement as HTMLElement;
+    document.body.append(host);
+    const dialog = fixture.componentInstance as unknown as Shown;
+    // The settings may be read before the dialog first shows.
+    await vi.waitFor(() => expect(dialog.loaded()).toBe(true));
+    fixture.detectChanges();
+    expect(document.activeElement === host.querySelector('input')).toBe(wanted);
+    await dialog.save(task, false);
+    expect(checksWanted()).toBe(false);
   });
 
   it('is not ready to save when the settings could not be read', async () => {

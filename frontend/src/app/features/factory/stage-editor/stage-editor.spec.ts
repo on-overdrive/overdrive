@@ -2,6 +2,7 @@ import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Workflow } from '@backend/features/workflows';
 import { FactoryStore } from '../factory-store';
+import { ISSUE_TASKS } from '../issue-tasks';
 import { workflowFrom, WORKFLOW_TEMPLATES } from '../workflow-templates';
 import { StageEditor } from './stage-editor';
 
@@ -20,6 +21,7 @@ describe('StageEditor', () => {
       saved.push(workflow);
       return Response.json(workflow);
     });
+    TestBed.configureTestingModule({ providers: [{ provide: ISSUE_TASKS, useValue: {} }] });
     store = TestBed.inject(FactoryStore);
     store.workflows.set([{ ...workflowFrom(WORKFLOW_TEMPLATES[0], (text) => text), id: 'simple' }]);
     store.showStage('review');

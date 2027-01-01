@@ -2288,8 +2288,14 @@ export const CHINESE: Record<string, string> = {
   'Mark the stages this one returns work to, such as a review that found problems: the checks would hold it here':
     '标记此阶段会将工作退回到的阶段，例如发现问题的审查：否则检查会将任务留在此处',
   'The checks must pass': '检查必须通过',
-  'A task moves on once the checks of its project pass, else its agent gets what failed. Set their command in the run settings of the project; without one, nothing is checked':
-    '项目的检查通过后任务才会前进，否则其代理会收到失败内容。请在项目的运行设置中设置检查命令；没有命令则不检查',
+  'A task moves on once the checks of its project pass, else its agent gets what failed. Without a command, nothing is checked':
+    '项目的检查通过后任务才会前进，否则其代理会收到失败内容。没有命令则不检查',
+  'Each command belongs to its project, in every workflow. It is saved at once, and canceling the editing does not undo it':
+    '每条命令属于其项目，在所有工作流中通用。更改会立即保存，取消编辑不会撤销它',
+  'Run settings': '运行设置',
+  'None: nothing is checked': '无：不进行任何检查',
+  'Another project…': '其他项目…',
+  'Search a project': '搜索项目',
   'Start with a new conversation': '以新对话开始',
   'Its agent knows only the report of the stage before and what it reads: use it for a review that judges the work afresh':
     '其代理只知道上一阶段的报告和自己读到的内容：适合需要重新审视工作的评审',
