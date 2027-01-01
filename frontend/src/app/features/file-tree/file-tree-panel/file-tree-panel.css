@@ -24,13 +24,14 @@
   gap: var(--space-3);
   min-width: 0;
   /* Past the chevron of the folders, so the icons line up. */
-  padding: var(--space-2) var(--space-3) var(--space-2) calc(12px + 2 * var(--space-3));
+  padding: var(--space-2) var(--space-3);
+  padding-inline-start: calc(12px + 2 * var(--space-3));
   border: none;
   border-radius: var(--radius-sm);
   background: none;
   color: var(--color-text);
   font-size: var(--text-sm);
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 .file:hover {

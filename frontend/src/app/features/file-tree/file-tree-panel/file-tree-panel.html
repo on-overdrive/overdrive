@@ -13,7 +13,7 @@
   @for (row of tree.rows(); track row.kind === 'folder' ? 'folder:' + row.path : row.item.path) {
     @if (row.kind === 'folder') {
       <app-change-folder
-        [style.margin-left.px]="row.depth * 14"
+        [style.margin-inline-start.px]="row.depth * 14"
         [folder]="row"
         [collapsed]="!tree.filter().trim() && !tree.openFolders().has(row.path)"
         (toggled)="tree.toggleFolder(row.path)"
@@ -22,7 +22,7 @@
       <button
         type="button"
         class="file"
-        [style.margin-left.px]="row.depth * 14"
+        [style.margin-inline-start.px]="row.depth * 14"
         [title]="row.item.path"
         (click)="open(row.item.path)"
       >
