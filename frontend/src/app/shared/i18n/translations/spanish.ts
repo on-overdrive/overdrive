@@ -2171,6 +2171,7 @@ export const SPANISH: Record<string, string> = {
   Check: 'Comprobar',
   Done: 'Hecho',
   changes: 'cambios',
+  'Your review': 'Tu revisión',
   'to rework': 'por rehacer',
   approved: 'aprobado',
   'not fixed': 'sin corregir',

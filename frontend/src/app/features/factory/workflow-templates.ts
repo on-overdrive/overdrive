@@ -142,10 +142,20 @@ export const WORKFLOW_TEMPLATES: readonly WorkflowTemplate[] = [
           'Review the changes of this branch: look for bugs and missing tests, and report what you find without changing anything.',
         freshSession: true,
         entry: Entry.EntryPullRequestOpened,
-        column: 1,
+        column: 2,
+        row: 1,
+      },
+      {
+        // The pull request brings tasks to the review of the agent, which comes first.
+        identifier: 'user-review',
+        name: 'Your review',
+        icon: 'approval',
+        owner: Owner.OwnerHuman,
+        entry: Entry.EntryManual,
+        column: 2,
         row: 2,
       },
-      { ...DONE, column: 2, row: 2 },
+      { ...DONE, column: 3, row: 2 },
     ],
     links: [
       ['plan', 'approval', ''],
@@ -153,7 +163,9 @@ export const WORKFLOW_TEMPLATES: readonly WorkflowTemplate[] = [
       ['approval', 'build', 'approved'],
       ['build', 'review', ''],
       ['review', 'build', 'changes'],
-      ['review', 'done', ''],
+      ['review', 'user-review', ''],
+      ['user-review', 'build', 'changes'],
+      ['user-review', 'done', ''],
     ],
   },
   {

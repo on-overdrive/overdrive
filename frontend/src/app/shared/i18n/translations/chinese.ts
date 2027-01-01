@@ -2094,6 +2094,7 @@ export const CHINESE: Record<string, string> = {
   Check: '检查',
   Done: '完成',
   changes: '需修改',
+  'Your review': '你的审查',
   'to rework': '需重做',
   approved: '已批准',
   'not fixed': '未修复',

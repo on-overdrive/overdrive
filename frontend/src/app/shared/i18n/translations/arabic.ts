@@ -2133,6 +2133,7 @@ export const ARABIC: Record<string, string> = {
   Check: 'التحقق',
   Done: 'تم',
   changes: 'تعديلات',
+  'Your review': 'مراجعتك',
   'to rework': 'تحتاج مراجعة',
   approved: 'تمت الموافقة',
   'not fixed': 'لم يُصلح',

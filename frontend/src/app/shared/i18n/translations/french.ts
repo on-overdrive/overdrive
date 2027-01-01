@@ -2303,6 +2303,7 @@ export const FRENCH: Record<string, string> = {
   Check: 'Vérifier',
   Done: 'Terminé',
   changes: 'corrections',
+  'Your review': 'Votre revue',
   'to rework': 'à revoir',
   approved: 'validé',
   'not fixed': 'pas corrigé',

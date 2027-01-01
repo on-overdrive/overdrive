@@ -178,6 +178,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   stays in view and counts the ticked branches. The filters tell how many
   branches they hold, and two links tick the merged branches or untick them
   all.
+- The workflow Plan first has a stage for you, Your review, between the review of
+  the agent and the end. Workflows made from it before do not change: add the
+  stage there, or make the workflow again.
 
 ### Fixed
 
