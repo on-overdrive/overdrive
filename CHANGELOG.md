@@ -285,6 +285,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+- When the agent of a task runs in a sandbox, the checks of its stage in the
+  factory run in one too: they write only where the agent may, read no credentials
+  and reach local ports only, and the git steps around them run no hook. They do
+  not run when that sandbox cannot start. A command you always allow outside the
+  sandbox for the project also runs there as its checks, and the history of the
+  task says so. The checks of Codex agents are not confined yet.
 - An update installs only once its archive matches the checksum the release
   publishes; a release without one is not offered.
 - Links in a terminal, the chat, a Markdown file or a plugin open only when

@@ -145,6 +145,28 @@ turn them on; the templates come with them.
   the stage, or failed its checks there, more times than that, it stays there and
   waits for you. Moving it or giving it back to its agent starts the count again.
 
+When the agent of the task runs in a sandbox set by Overdrive, the checks run in
+one too, since they run what the agent wrote:
+
+- They write only to the worktree, its git repository, the package caches and a
+  temporary folder of their own. They cannot change the hooks or the
+  configuration of git, nor the settings of agents in the worktree.
+- On macOS and Linux, they read neither your credentials nor the data of
+  Overdrive, and reach local ports only: no other network, and no Docker. Linux
+  needs `bubblewrap`, as the sandbox of Claude Code does. On Windows, as for the
+  agent, the sandbox limits neither what they read nor the network.
+- The git steps around them, which bring in the latest base and push it, run no
+  git hook.
+
+When that sandbox cannot start, the checks do not run, the task stays and its
+agent is told why. Checks that need the network or Docker fail in the sandbox,
+and their output names the way out: the agent asks to run that exact command
+outside, from the root of the worktree, and you answer *Always for this project*.
+The checks then run outside the sandbox too, and the history of the task says so,
+until you revoke it in the settings of the agent or change the command. The
+checks of an agent that runs without a sandbox run as before. So do those of a
+Codex agent for now, whose sandbox is its own: they are not confined yet.
+
 The end has a guard of its own. A final stage entered *When the pull request is
 merged*, as *Done* in the templates, takes from an agent only the tasks whose
 pull request Overdrive knows to be merged. When an agent finishes the stage

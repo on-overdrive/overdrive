@@ -42,6 +42,9 @@
             @if (line.checks) {
               · <span [class.failed]="line.failed">{{ line.checks | t }}</span>
             }
+            @if (line.move.unconfined) {
+              · {{ 'Outside the sandbox, as you allowed' | t }}
+            }
           </span>
           @if (line.move.report && line.move.id !== report()?.id) {
             <details>

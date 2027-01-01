@@ -1,0 +1,179 @@
+package checks
+
+import (
+	"context"
+	"errors"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"testing"
+
+	"github.com/overdrive-app/overdrive/src/shared/confinement"
+	"github.com/overdrive-app/overdrive/src/shared/gittest"
+)
+
+// checkInSandbox runs a command as the checks of an agent in a sandbox.
+func checkInSandbox(t *testing.T, directory string, command string, sandbox *Sandbox) (Outcome, error) {
+	t.Helper()
+	if runtime.GOOS == "windows" {
+		t.Skip("the commands are those of a Unix shell")
+	}
+	service := NewService(memorySettings{})
+	if err := service.Save("project", command); err != nil {
+		t.Fatal(err)
+	}
+	return Run(context.Background(), service, Request{ProjectID: "project", Directory: directory, Command: true, Sandbox: sandbox})
+}
+
+func sandboxOf(writable string, allowed func(string) (bool, error)) *Sandbox {
+	return &Sandbox{Confinement: confinement.Command{Confinement: confinement.Confinement{WritableFolders: []string{writable}}}, Allowed: allowed}
+}
+
+func nothingAllowed(string) (bool, error) { return false, nil }
+
+func committedRepository(t *testing.T) string {
+	t.Helper()
+	directory := gittest.NewRepository(t)
+	gittest.WriteFile(t, directory, "README.md", "read\n")
+	gittest.Run(t, directory, "add", ".")
+	gittest.Run(t, directory, "commit", "--quiet", "-m", "files")
+	return directory
+}
+
+func TestChecksWithoutTheirSandboxDoNotRun(t *testing.T) {
+	directory := committedRepository(t)
+	ran := filepath.Join(t.TempDir(), "ran")
+	missing := filepath.Join(t.TempDir(), "missing")
+
+	outcome, err := checkInSandbox(t, directory, "echo ran > '"+ran+"'", sandboxOf(missing, nothingAllowed))
+
+	if err == nil || outcome.Passed || !strings.Contains(err.Error(), "could not start") || !strings.Contains(err.Error(), "missing") {
+		t.Errorf("outcome = %+v, %v, want the reason", outcome, err)
+	}
+	if _, err := os.Stat(ran); err == nil {
+		t.Error("the checks ran without their sandbox")
+	}
+}
+
+func TestChecksDoNotRunWhenWhatIsAllowedCannotBeRead(t *testing.T) {
+	directory := committedRepository(t)
+	ran := filepath.Join(t.TempDir(), "ran")
+	failure := errors.New("no database")
+
+	_, err := checkInSandbox(t, directory, "echo ran > '"+ran+"'", sandboxOf(directory, func(string) (bool, error) { return false, failure }))
+
+	if !errors.Is(err, failure) {
+		t.Errorf("error = %v", err)
+	}
+	if _, err := os.Stat(ran); err == nil {
+		t.Error("the checks ran")
+	}
+}
+
+func TestOnlyTheAllowedCommandRunsOutsideTheSandbox(t *testing.T) {
+	directory := committedRepository(t)
+	folder := t.TempDir()
+	command := "echo ran > '" + filepath.Join(folder, "ran") + "'"
+	allowed := func(asked string) (bool, error) { return asked == command, nil }
+	// A sandbox that cannot start tells the two apart anywhere.
+	sandbox := sandboxOf(filepath.Join(folder, "missing"), allowed)
+
+	outcome, err := checkInSandbox(t, directory, command, sandbox)
+	if err != nil || !outcome.Passed || !outcome.Unconfined {
+		t.Errorf("outcome = %+v, %v, want it to run outside and say so", outcome, err)
+	}
+	if outcome, err := checkInSandbox(t, directory, command+" ", sandbox); err != nil || !outcome.Unconfined {
+		t.Errorf("outcome = %+v, %v: the spaces around a command are not kept", outcome, err)
+	}
+	if outcome, err := checkInSandbox(t, directory, command+"; true", sandbox); err == nil || outcome.Unconfined {
+		t.Errorf("outcome = %+v, %v: another command ran outside", outcome, err)
+	}
+}
+
+func TestChecksOfAFreeAgentSayNothingOfASandbox(t *testing.T) {
+	outcome, err := checkInSandbox(t, committedRepository(t), "echo broken; exit 1", nil)
+
+	if err != nil || outcome.Passed || outcome.Unconfined || strings.Contains(outcome.Output, "sandbox") {
+		t.Errorf("outcome = %+v, %v", outcome, err)
+	}
+}
+
+func TestChecksInTheSandbox(t *testing.T) {
+	directory := committedRepository(t)
+	gittest.WriteFile(t, directory, ".gitignore", "made\n")
+	gittest.Run(t, directory, "add", ".")
+	gittest.Run(t, directory, "commit", "--quiet", "-m", "ignore")
+	outside := filepath.Join(t.TempDir(), "outside")
+	sandbox := sandboxOf(directory, nothingAllowed)
+	outcome, err := checkInSandbox(t, directory, `echo made > made && echo more > "$TMPDIR/more" && cat made`, sandbox)
+	if err != nil && os.Getenv("OVERDRIVE_REQUIRE_SANDBOX") == "" {
+		t.Skip("no sandbox can start here, as in another one:", err)
+	}
+	if err != nil || !outcome.Passed || outcome.Unconfined || outcome.Changed || strings.TrimSpace(outcome.Output) != "made" {
+		t.Errorf("outcome = %+v, %v", outcome, err)
+	}
+
+	command := "echo changed > '" + outside + "'"
+	outcome, err = checkInSandbox(t, directory, command, sandbox)
+	if err != nil || outcome.Passed {
+		t.Errorf("outcome = %+v, %v", outcome, err)
+	}
+	for _, expected := range []string{"local ports only", "Docker", "sandbox_run", "Always for this project", command} {
+		if !strings.Contains(outcome.Output, expected) {
+			t.Errorf("the output lacks %q:\n%s", expected, outcome.Output)
+		}
+	}
+	if _, err := os.Stat(outside); err == nil {
+		t.Error("the checks wrote outside")
+	}
+}
+
+func TestTheAdviceNamesNoWayOutThatWindowsLacks(t *testing.T) {
+	if advice := sandboxAdvice("windows", "npm test"); strings.Contains(advice, "sandbox_run") || strings.Contains(advice, "Docker") {
+		t.Errorf("advice = %s", advice)
+	}
+}
+
+// The hooks of a worktree are written by the agent, and git runs them with the
+// rights of Overdrive.
+func TestTheChecksOfASandboxedAgentRunNoHook(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("the hooks are scripts of a Unix shell")
+	}
+	for name, sandboxed := range map[string]bool{"sandboxed": true, "free": false} {
+		t.Run(name, func(t *testing.T) {
+			repository := newForked(t)
+			started := filepath.Join(t.TempDir(), "started")
+			for _, hook := range []string{"pre-merge-commit", "commit-msg", "post-merge", "pre-push", "reference-transaction", "post-index-change"} {
+				gittest.WriteFile(t, repository.directory, "hooks/"+hook, "#!/bin/sh\necho "+hook+" >> '"+started+"'\n")
+				if err := os.Chmod(filepath.Join(repository.directory, "hooks", hook), 0o700); err != nil {
+					t.Fatal(err)
+				}
+			}
+			gittest.Run(t, repository.directory, "config", "core.hooksPath", "hooks")
+			_ = os.Remove(started)
+			request := Request{
+				ProjectID: "project", Directory: repository.directory, Command: true, LatestBase: true,
+				Bases: func() (Candidates, error) { return Candidates{Branches: []string{"main"}}, nil },
+			}
+			if sandboxed {
+				request.Sandbox = sandboxOf(repository.directory, func(string) (bool, error) { return true, nil })
+			}
+			service := NewService(memorySettings{})
+			if err := service.Save("project", ":"); err != nil {
+				t.Fatal(err)
+			}
+			outcome, err := Run(context.Background(), service, request)
+			if err != nil || told(outcome.Base) != "merged and pushed" {
+				t.Fatalf("outcome = %+v, %v", outcome, err)
+			}
+			content, _ := os.ReadFile(started)
+			if ran := string(content); sandboxed && ran != "" {
+				t.Errorf("hooks ran:\n%s", ran)
+			} else if !sandboxed && (!strings.Contains(ran, "post-merge") || !strings.Contains(ran, "pre-push")) {
+				t.Errorf("the hooks of a free agent ran: %q, want them as before", ran)
+			}
+		})
+	}
+}

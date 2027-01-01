@@ -61,6 +61,9 @@ type TaskMove struct {
 	Output string `json:"output"`
 	// Stopped tells that the task went to the user, having come back too often.
 	Stopped bool `json:"stopped"`
+	// Unconfined tells that the checks ran outside the sandbox of the agent, as
+	// the user allowed.
+	Unconfined bool `json:"unconfined"`
 	// session is the conversation of the agent when the task left the stage.
 	session Session
 }
@@ -72,12 +75,14 @@ func (move TaskMove) arrives() bool {
 
 // step is what a move adds to the history.
 type step struct {
-	by      Mover
-	report  string
-	checks  CheckResult
-	base    *BaseStep
-	output  string
-	session Session
+	by     Mover
+	report string
+	checks CheckResult
+	base   *BaseStep
+	output string
+	// unconfined tells that the checks ran outside the sandbox of the agent.
+	unconfined bool
+	session    Session
 	// recorded is the line of the checks that ran for this move; zero without.
 	recorded int64
 }
@@ -110,7 +115,7 @@ func (service *Service) moveTo(current place, target Stage, added step) (place, 
 		ID: added.recorded, WorkflowID: current.workflow.ID,
 		FromStageID: current.stage.ID, FromStage: current.stage.Name, ToStageID: target.ID, ToStage: target.Name,
 		MovedAt: service.now(), MovedBy: added.by, Report: added.report, Checks: added.checks, Output: added.output, Base: added.base,
-		session: added.session,
+		Unconfined: added.unconfined, session: added.session,
 	}
 	placement := Placement{TaskID: current.taskID, WorkflowID: current.workflow.ID, StageID: target.ID}
 	arrived := current
@@ -162,7 +167,7 @@ func (stage Stage) rounds(history []TaskMove) int {
 }
 
 const moveColumns = `id, workflow_id, from_stage_id, from_stage, to_stage_id, to_stage, moved_at, moved_by, report,
-	session_id, provider_identifier, checks, output, stopped, base`
+	session_id, provider_identifier, checks, output, stopped, base, unconfined`
 
 func (repository *Repository) moves(taskID string) ([]TaskMove, error) {
 	rows, err := repository.database.Query(`SELECT `+moveColumns+` FROM workflow_moves WHERE task_id = ? ORDER BY id`, taskID)
@@ -187,7 +192,7 @@ func scanMove(source row, others ...any) (TaskMove, error) {
 	var move TaskMove
 	var movedAt, base string
 	err := source.Scan(append(others, &move.ID, &move.WorkflowID, &move.FromStageID, &move.FromStage, &move.ToStageID, &move.ToStage,
-		&movedAt, &move.MovedBy, &move.Report, &move.session.ID, &move.session.ProviderIdentifier, &move.Checks, &move.Output, &move.Stopped, &base)...)
+		&movedAt, &move.MovedBy, &move.Report, &move.session.ID, &move.session.ProviderIdentifier, &move.Checks, &move.Output, &move.Stopped, &base, &move.Unconfined)...)
 	move.MovedAt = database.ParseTime(movedAt)
 	if err == nil && base != "" {
 		move.Base = &BaseStep{}
@@ -249,10 +254,10 @@ func recordMove(connection executor, taskID string, move TaskMove) (int64, error
 		base = string(encoded)
 	}
 	result, err := connection.Exec(`INSERT OR REPLACE INTO workflow_moves (`+moveColumns+`, task_id)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		identifier, move.WorkflowID, move.FromStageID, move.FromStage, move.ToStageID, move.ToStage,
 		database.FormatTime(move.MovedAt), string(move.MovedBy), move.Report, move.session.ID, move.session.ProviderIdentifier,
-		string(move.Checks), move.Output, move.Stopped, base, taskID)
+		string(move.Checks), move.Output, move.Stopped, base, move.Unconfined, taskID)
 	if err != nil {
 		return 0, fmt.Errorf("recording the move of the task: %w", err)
 	}

@@ -14,8 +14,7 @@ import (
 
 // fingerprint identifies the state of a worktree: its commit, what changed
 // since, and the files git does not follow yet. Ignored files do not count.
-func fingerprint(ctx context.Context, directory string) (string, error) {
-	runner := gitcommand.NewRunner(directory)
+func fingerprint(ctx context.Context, runner *gitcommand.Runner, directory string) (string, error) {
 	hash := sha256.New()
 	for _, arguments := range [][]string{
 		{"rev-parse", "HEAD"},

@@ -9,6 +9,7 @@ import (
 	"runtime"
 	"time"
 
+	"github.com/overdrive-app/overdrive/src/shared/confinement"
 	"github.com/overdrive-app/overdrive/src/shared/executablelookup"
 	"github.com/overdrive-app/overdrive/src/shared/failures"
 	"github.com/overdrive-app/overdrive/src/shared/process"
@@ -38,6 +39,8 @@ type Request struct {
 	// a call to the forge.
 	LatestBase bool
 	Bases      func() (Candidates, error)
+	// Sandbox is that of the agent whose work is checked; nil when it has none.
+	Sandbox *Sandbox
 }
 
 // Outcome is what the checks gave.
@@ -48,16 +51,19 @@ type Outcome struct {
 	// Output is the end of what they printed, as plain text.
 	Output string
 	Base   Base
+	// Unconfined tells that the command ran outside the sandbox of the agent,
+	// as the user allowed.
+	Unconfined bool
 }
 
 // Run runs the checks of a project in a worktree, until they end or the
-// context is cancelled, on the branch or on its merge with its base. It is a package function, so the interface cannot run
-// a command through it.
+// context is cancelled, on the branch or on its merge with its base. It is a
+// package function, so the interface cannot run a command through it.
 func Run(ctx context.Context, service *Service, request Request) (Outcome, error) {
 	outcome := Outcome{Passed: true}
 	if request.LatestBase {
 		var err error
-		if outcome.Base, err = bringBase(ctx, request.Directory, request.Bases); err != nil {
+		if outcome.Base, err = bringBase(ctx, request.git(), request.Bases); err != nil {
 			return Outcome{}, fmt.Errorf("bringing in the latest base: %w", err)
 		}
 		if outcome.Base.stops() {
@@ -74,13 +80,13 @@ func Run(ctx context.Context, service *Service, request Request) (Outcome, error
 		outcome.Base = base
 	}
 	if outcome.Passed && !outcome.Changed {
-		outcome.Base.publish(ctx, request.Directory)
+		outcome.Base.publish(ctx, request.git())
 	}
 	if err := ctx.Err(); err != nil {
 		// Nobody hears of this run: the next one tells of its merge.
 		return Outcome{}, err
 	}
-	outcome.Base.noteTold(ctx, request.Directory)
+	outcome.Base.noteTold(ctx, request.git())
 	return outcome, nil
 }
 
@@ -92,15 +98,15 @@ func check(ctx context.Context, service *Service, request Request) (Outcome, err
 	if command == "" {
 		return Outcome{}, failures.New(failures.KindInvalidInput, "this project has no checks")
 	}
-	before, err := fingerprint(ctx, request.Directory)
+	before, err := fingerprint(ctx, request.git(), request.Directory)
 	if err != nil {
 		return Outcome{}, err
 	}
-	outcome, err := execute(ctx, command, request.Directory, timeLimit)
+	outcome, err := request.execute(ctx, command)
 	if err != nil {
 		return Outcome{}, err
 	}
-	after, err := fingerprint(ctx, request.Directory)
+	after, err := fingerprint(ctx, request.git(), request.Directory)
 	if err != nil {
 		return Outcome{}, err
 	}
@@ -108,7 +114,8 @@ func check(ctx context.Context, service *Service, request Request) (Outcome, err
 	return outcome, nil
 }
 
-func execute(ctx context.Context, script string, directory string, limit time.Duration) (Outcome, error) {
+// execute runs a script in a directory, in a sandbox unless it is nil.
+func execute(ctx context.Context, script string, directory string, limit time.Duration, confined *confinement.Command) (Outcome, error) {
 	ctx, cancel := context.WithTimeout(ctx, limit)
 	defer cancel()
 	arguments := shellCommand(script)
@@ -120,8 +127,16 @@ func execute(ctx context.Context, script string, directory string, limit time.Du
 	process.StopWithChildren(command)
 	output := &endOfOutput{limit: maximumOutput}
 	command.Stdout, command.Stderr = output, output
+	release := func() error { return nil }
+	if confined != nil {
+		var err error
+		if release, err = confined.Apply(command); err != nil {
+			return Outcome{}, fmt.Errorf("preparing the sandbox of the checks: %w", err)
+		}
+	}
 
 	runError := command.Run()
+	releaseError := release()
 	if errors.Is(runError, exec.ErrWaitDelay) {
 		// The command succeeded, and left something that holds its output.
 		runError = nil
@@ -136,6 +151,10 @@ func execute(ctx context.Context, script string, directory string, limit time.Du
 		return Outcome{}, ctx.Err()
 	case !errors.As(runError, &exit):
 		return Outcome{}, fmt.Errorf("running the checks: %w", runError)
+	}
+	if releaseError != nil {
+		outcome.Passed = false
+		outcome.Output += "\nThe sandbox of the checks: " + releaseError.Error()
 	}
 	return outcome, nil
 }

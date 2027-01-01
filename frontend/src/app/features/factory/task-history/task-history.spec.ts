@@ -30,6 +30,7 @@ describe('TaskHistory', () => {
     output: '',
     base: null,
     stopped: false,
+    unconfined: false,
     ...fields,
   });
 
@@ -85,6 +86,17 @@ describe('TaskHistory', () => {
     expect(lines[1]).toContain('Merged the latest origin/main');
     expect(lines[1]).toContain('could not be reached');
     expect(lines[2]).toContain('Conflicts with origin/main');
+  });
+
+  it('tells which checks ran outside the sandbox', async () => {
+    moves = [
+      move(1, 'build', 'build', { checks: CheckResult.CheckFailed }),
+      move(2, 'build', 'check', { checks: CheckResult.CheckPassed, unconfined: true }),
+    ];
+    const { host } = await show('check', Owner.OwnerAgent);
+    const lines = [...host.querySelectorAll('li')].map((line) => line.textContent);
+    expect(lines[0]).toContain('Outside the sandbox, as you allowed');
+    expect(lines[1]).not.toContain('Outside the sandbox');
   });
 
   it('keeps the report in the history while an agent works', async () => {

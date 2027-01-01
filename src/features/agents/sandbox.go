@@ -84,41 +84,48 @@ func NewSandbox(workingDirectory string, homeDirectory string) *Sandbox {
 // when it names the directory back, so that an agent cannot widen the sandbox
 // of its next start to a folder it could not write.
 func CommonGitDirectory(workingDirectory string) string {
+	_, common := GitDirectories(workingDirectory)
+	return common
+}
+
+// GitDirectories returns the git folder of a directory alone and the one
+// CommonGitDirectory returns, which are the same but in a linked worktree.
+func GitDirectories(workingDirectory string) (own string, common string) {
 	gitPath := filepath.Join(workingDirectory, gitEntryName)
 	information, err := os.Stat(gitPath)
 	if err != nil {
-		return ""
+		return "", ""
 	}
 	if information.IsDir() {
-		return gitPath
+		return gitPath, gitPath
 	}
 	content, err := os.ReadFile(gitPath)
 	if err != nil {
-		return ""
+		return "", ""
 	}
 	gitDirectory, found := strings.CutPrefix(strings.TrimSpace(string(content)), gitDirectoryPrefix)
 	if !found {
-		return ""
+		return "", ""
 	}
 	gitDirectory = absoluteFrom(workingDirectory, strings.TrimSpace(gitDirectory))
 	if _, err := os.Stat(filepath.Join(gitDirectory, commonDirectory)); err != nil {
 		// A submodule's git folder belongs to it alone.
 		if !namesBack(gitDirectory, submoduleWorktree(gitDirectory), workingDirectory) {
-			return ""
+			return "", ""
 		}
-		return gitDirectory
+		return gitDirectory, gitDirectory
 	}
 	// git keeps the folder of a linked worktree in the worktrees folder of the
 	// repository's own, whatever its commondir file says.
 	worktrees := filepath.Dir(gitDirectory)
 	if filepath.Base(worktrees) != worktreesDirectory {
-		return ""
+		return "", ""
 	}
 	backlink, err := os.ReadFile(filepath.Join(gitDirectory, backlinkFile))
 	if err != nil || !namesBack(gitDirectory, strings.TrimSpace(string(backlink)), gitPath) {
-		return ""
+		return "", ""
 	}
-	return filepath.Dir(worktrees)
+	return gitDirectory, filepath.Dir(worktrees)
 }
 
 // submoduleWorktree is the work tree the configuration of a submodule's git

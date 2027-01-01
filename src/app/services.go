@@ -456,6 +456,9 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 	if err := workflows.UseChecks(featureServices.Workflows, workflowChecks{
 		service: featureServices.Checks, tasks: taskRepository, projects: projectRepository,
 		forge: reviewsForge{reviews: featureServices.Reviews},
+		sandbox: checksSandbox{
+			sessions: conversationSessions{repository: sessionRepository, running: orchestrator}, grants: sandboxGrants, paths: paths,
+		},
 	}); err != nil {
 		slog.Error("reading the checks of the tasks", "error", err)
 	}

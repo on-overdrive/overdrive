@@ -2282,6 +2282,7 @@ export const CHINESE: Record<string, string> = {
     '{task} 返回 {stage} 次数过多：轮到你了',
   'It came back to this stage too often, so it is your turn: see what blocks it, then move it or give it back to its agent':
     '它返回此阶段的次数过多，因此轮到你：查看阻碍原因，然后移动它或交还给其代理',
+  'Outside the sandbox, as you allowed': '在沙箱外运行，已获你允许',
   'Its agent is done: merge its pull request to end the task, or ask for changes':
     '其代理已完成：合并其拉取请求以结束任务，或要求修改',
   'Report of {stage}': '{stage} 的报告',

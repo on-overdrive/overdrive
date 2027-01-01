@@ -97,8 +97,8 @@ type Candidates struct {
 
 // bringBase merges the latest state of the first base there is into the branch
 // of a worktree. It leaves the branch as it was when that meets conflicts.
-func bringBase(ctx context.Context, directory string, candidates func() (Candidates, error)) (Base, error) {
-	git := branchGit{runner: gitcommand.NewRunner(directory)}
+func bringBase(ctx context.Context, runner *gitcommand.Runner, candidates func() (Candidates, error)) (Base, error) {
+	git := branchGit{runner: runner}
 	// First, since a rebase leaves no branch checked out.
 	if gitcommand.OperationUnderWay(ctx, git.runner) {
 		return Base{Result: BaseBlocked}, nil
@@ -284,11 +284,11 @@ func (git branchGit) merge(ctx context.Context, base Base, reference string) (Ba
 }
 
 // noteTold remembers that a merge was told of, for later runs to say nothing.
-func (base Base) noteTold(ctx context.Context, directory string) {
+func (base Base) noteTold(ctx context.Context, runner *gitcommand.Runner) {
 	if base.Result != BaseMerged {
 		return
 	}
-	git := branchGit{runner: gitcommand.NewRunner(directory)}
+	git := branchGit{runner: runner}
 	if _, err := git.run(ctx, "update-ref", toldMerge, madeMerge); err != nil {
 		slog.Warn("noting that the merge of a base was told of", "base", base.Branch, "error", err)
 	}
@@ -296,11 +296,11 @@ func (base Base) noteTold(ctx context.Context, directory string) {
 
 // publish pushes the merge of a base to a remote that has all but that merge,
 // never by force. A merge told of before is told of again, as pushed.
-func (base *Base) publish(ctx context.Context, directory string) {
+func (base *Base) publish(ctx context.Context, runner *gitcommand.Runner) {
 	if !base.toPush {
 		return
 	}
-	git := branchGit{runner: gitcommand.NewRunner(directory)}
+	git := branchGit{runner: runner}
 	branch, err := git.run(ctx, "symbolic-ref", "--quiet", "--short", "HEAD")
 	if err == nil {
 		_, err = git.run(ctx, "push", "--quiet", defaultRemote, "HEAD:refs/heads/"+branch)

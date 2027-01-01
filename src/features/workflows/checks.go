@@ -44,6 +44,9 @@ type CheckOutcome struct {
 	Output string
 	// Base is nil when nobody asked for it, or when there is none.
 	Base *BaseStep
+	// Unconfined tells that they ran outside the sandbox of the agent, as the
+	// user allowed.
+	Unconfined bool
 }
 
 // runningChecks are the checks a task waits for before it moves on.
@@ -264,7 +267,7 @@ func (service *Service) endChecks(taskID string, recorded int64, outcome CheckOu
 	}
 	delete(service.checking, taskID)
 	service.announceChecks(taskID, false)
-	running.step.base = outcome.Base
+	running.step.base, running.step.unconfined = outcome.Base, outcome.Unconfined
 	if outcome.Base.stops() {
 		service.returnBase(current, running.step)
 		return
