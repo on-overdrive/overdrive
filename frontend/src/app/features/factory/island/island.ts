@@ -1,4 +1,4 @@
-import { Component, ElementRef, inject, input, output, signal } from '@angular/core';
+import { Component, computed, ElementRef, inject, input, output, signal } from '@angular/core';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
 /**
@@ -25,6 +25,14 @@ export class Island {
   protected readonly offset = signal<number | undefined>(undefined);
   /** Whether the pointer is out of its place: dropped there, the islands swap. */
   protected readonly leaving = signal(false);
+  /**
+   * None at rest, rather than a move of nothing: that would place the lists
+   * opened in the island from its corner, not from that of the window.
+   */
+  protected readonly shift = computed(() => {
+    const offset = this.offset();
+    return offset === undefined ? null : `${offset}px`;
+  });
   private start = 0;
 
   protected take(event: PointerEvent): void {

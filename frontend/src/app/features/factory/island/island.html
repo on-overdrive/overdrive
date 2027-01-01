@@ -1,6 +1,7 @@
 <button
   type="button"
   class="grip"
+  [style.translate]="shift()"
   [title]="'Drag it onto the other panel, or use the arrow keys, to swap them' | t"
   [attr.aria-label]="label() | t"
   (pointerdown)="take($event)"
@@ -9,4 +10,4 @@
   (pointercancel)="putBack()"
   (keydown)="nudge($event)"
 ></button>
-<div class="content" [style.translate]="(offset() ?? 0) + 'px'"><ng-content /></div>
+<div class="content" [style.translate]="shift()"><ng-content /></div>

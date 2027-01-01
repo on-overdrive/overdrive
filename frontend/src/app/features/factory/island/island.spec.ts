@@ -40,6 +40,25 @@ describe('Island', () => {
     expect(swapped).toHaveBeenCalledOnce();
   });
 
+  it('follows the pointer with its grip, and is not moved at all otherwise', () => {
+    const fixture = TestBed.createComponent(Island);
+    fixture.componentRef.setInput('label', 'Move the graph');
+    fixture.detectChanges();
+    const island = fixture.nativeElement as HTMLElement;
+    const moved = [...island.querySelectorAll<HTMLElement>('.grip, .content')];
+    const shifts = () => moved.map((each) => each.style.translate || 'none');
+    // Even a move of nothing would place the lists opened in it from its corner.
+    expect(shifts()).toEqual(['none', 'none']);
+    moved[0].setPointerCapture = () => undefined;
+    moved[0].dispatchEvent(new MouseEvent('pointerdown', { clientX: 100, button: 0 }));
+    moved[0].dispatchEvent(new MouseEvent('pointermove', { clientX: 130 }));
+    fixture.detectChanges();
+    expect(shifts()).toEqual(['30px', '30px']);
+    moved[0].dispatchEvent(new MouseEvent('pointerup', { clientX: 130 }));
+    fixture.detectChanges();
+    expect(shifts()).toEqual(['none', 'none']);
+  });
+
   it('stays when the drag is interrupted', () => {
     show(true);
     point('pointerdown', 250);
