@@ -54,6 +54,22 @@ func overridePrograms(ctx context.Context, directory string, arguments []string,
 	return invocation{arguments: arguments, environment: append(readOnlyEnvironment(), settingsEnvironment(overrides)...)}, nil
 }
 
+// overrideHooks turns off by name what a command that reads no file may run.
+func overrideHooks(ctx context.Context, directory string, arguments []string) (invocation, error) {
+	settings, err := readSettings(ctx, directory)
+	if err != nil {
+		return invocation{}, err
+	}
+	overrides := []setting{{name: "core.hooksPath", value: "/dev/null"}, {name: "core.fsmonitor", value: "false"}}
+	for _, found := range ofRepository(settings) {
+		// Recent versions of git take hooks from the configuration too.
+		if section, middle, _ := found.nameParts(); strings.EqualFold(section, "hook") && middle != "" {
+			overrides = append(overrides, setting{name: section + "." + middle + ".enabled", value: "false"})
+		}
+	}
+	return invocation{arguments: arguments, environment: settingsEnvironment(overrides)}, nil
+}
+
 // settingsEnvironment gives settings to git by variables, after those it may
 // already get that way. Unlike on the command line, a name may hold any
 // character.

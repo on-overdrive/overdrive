@@ -42,20 +42,20 @@ func (runner *Runner) Run(ctx context.Context, arguments ...string) (string, err
 // RunWithInput executes git with the arguments, feeding input to its standard
 // input, and returns its standard output.
 func (runner *Runner) RunWithInput(ctx context.Context, input io.Reader, arguments ...string) (string, error) {
-	invocation, err := invocationOf(ctx, runner.workingDirectory, slices.Concat(runner.options, arguments))
-	if err != nil {
-		return "", err
-	}
-	output, err := execute(ctx, runner.workingDirectory, input, invocation)
-	if invocation.restore != nil {
-		output = invocation.restore(output)
-	}
+	output, err := runner.run(ctx, input, slices.Concat(runner.options, arguments))
 	var commandError *CommandError
 	if errors.As(err, &commandError) {
 		// What the caller asked for, without what was added to it.
 		commandError.Arguments = arguments
 	}
 	return output, err
+}
+
+func (runner *Runner) run(ctx context.Context, input io.Reader, arguments []string) (string, error) {
+	if protection := currentProtection.Load(); protection.covers(runner.workingDirectory) {
+		return protection.run(ctx, runner.workingDirectory, input, arguments)
+	}
+	return execute(ctx, runner.workingDirectory, input, invocation{arguments: arguments})
 }
 
 func execute(ctx context.Context, directory string, input io.Reader, invocation invocation) (string, error) {
@@ -76,15 +76,16 @@ func execute(ctx context.Context, directory string, input io.Reader, invocation 
 	command.Stdout = &standardOutput
 	command.Stderr = &standardError
 
-	if err := command.Run(); err != nil {
-		return standardOutput.String(), &CommandError{
+	err := command.Run()
+	output := invocation.told(standardOutput.String())
+	if err != nil {
+		return output, &CommandError{
 			Arguments: invocation.arguments,
-			Output:    strings.TrimSpace(standardError.String() + "\n" + standardOutput.String()),
+			Output:    strings.TrimSpace(invocation.told(standardError.String()) + "\n" + output),
 			Err:       err,
 		}
 	}
-
-	return standardOutput.String(), nil
+	return output, nil
 }
 
 // CommandError describes a failed git invocation.

@@ -202,6 +202,11 @@ func apply(request HunkRequest, options ...string) error {
 
 func run(worktreePath string, arguments ...string) (string, error) {
 	output, err := gitcommand.NewRunner(worktreePath).Run(context.Background(), arguments...)
+	var refusal *failures.Failure
+	if errors.As(err, &refusal) {
+		// It says already why git did not run.
+		return output, err
+	}
 	if err != nil {
 		return output, failures.Wrap(failures.KindGitFailed, "git "+arguments[0]+" failed", err)
 	}

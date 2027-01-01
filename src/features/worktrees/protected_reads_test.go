@@ -28,8 +28,8 @@ func TestReadsRunNoProgramOfASandboxedAgent(t *testing.T) {
 		t.Error("nothing ran without protection: the test proves nothing")
 	}
 
-	gitcommand.ProtectReads(&gitcommand.ReadProtection{Folder: t.TempDir(), Applies: func(string) bool { return true }})
-	t.Cleanup(func() { gitcommand.ProtectReads(nil) })
+	gitcommand.Protect(&gitcommand.Protection{Folder: t.TempDir(), Applies: func(string) bool { return true }})
+	t.Cleanup(func() { gitcommand.Protect(nil) })
 	readEverything()
 	if ran := planted.Ran(t); len(ran) > 0 {
 		t.Errorf("git ran %v", ran)

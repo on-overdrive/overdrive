@@ -14,11 +14,11 @@ import (
 	"github.com/overdrive-app/overdrive/src/shared/gittest"
 )
 
-// protectReads protects every folder until the end of the test.
-func protectReads(t *testing.T) {
+// protect protects every folder until the end of the test.
+func protect(t *testing.T) {
 	t.Helper()
-	gitcommand.ProtectReads(&gitcommand.ReadProtection{Folder: t.TempDir(), Applies: func(string) bool { return true }})
-	t.Cleanup(func() { gitcommand.ProtectReads(nil) })
+	gitcommand.Protect(&gitcommand.Protection{Folder: t.TempDir(), Applies: func(string) bool { return true }})
+	t.Cleanup(func() { gitcommand.Protect(nil) })
 }
 
 func read(t *testing.T, directory string, arguments ...string) string {
@@ -60,7 +60,7 @@ var plantedReads = map[string]struct {
 
 func TestProtectedReadsRunNoProgramOfTheRepository(t *testing.T) {
 	planted := gittest.PlantPrograms(t)
-	protectReads(t)
+	protect(t)
 	for name, planting := range plantedReads {
 		t.Run(name, func(t *testing.T) {
 			planted.Edit(t)
@@ -112,7 +112,7 @@ func TestProtectedReadsGiveWhatTheOthersGive(t *testing.T) {
 		for name, planting := range plantedReads {
 			want := read(t, directory, planting.arguments...)
 			t.Run(filepath.Base(directory)+" "+name, func(t *testing.T) {
-				protectReads(t)
+				protect(t)
 				if got := read(t, directory, planting.arguments...); got != want {
 					t.Errorf("git gave %q, want %q", got, want)
 				}
@@ -139,7 +139,7 @@ func TestProtectedReadsFetchNoMissingObject(t *testing.T) {
 	t.Setenv("GIT_SSH_COMMAND", "")
 	_ = os.Unsetenv("GIT_SSH_COMMAND")
 	_ = os.Unsetenv("GIT_SSH")
-	protectReads(t)
+	protect(t)
 	for _, arguments := range [][]string{
 		{"rev-parse", "--verify", "missing^{commit}"},
 		{"cat-file", "-s", "missing"},
@@ -162,7 +162,7 @@ func TestProtectedReadsIgnoreAConfigurationWrittenMeanwhile(t *testing.T) {
 		t.Skip("reads on Windows override the programs they found")
 	}
 	planted := gittest.PlantPrograms(t)
-	protectReads(t)
+	protect(t)
 	read(t, planted.Worktree, "status", "--porcelain")
 	gittest.WriteFile(t, planted.Repository, ".git/info/attributes", "* filter=late\n")
 	gittest.Run(t, planted.Repository, "config", "filter.late.clean", "echo late >> late-marker; cat")
@@ -175,7 +175,7 @@ func TestProtectedReadsIgnoreAConfigurationWrittenMeanwhile(t *testing.T) {
 
 func TestProtectedReadsFollowTheSettingsOfTheUser(t *testing.T) {
 	repository := gittest.NewRepository(t)
-	protectReads(t)
+	protect(t)
 	before := read(t, repository, "status", "--porcelain", "--untracked-files=all")
 	gittest.WriteFile(t, repository, "ignored", "ignored\n*.log\n")
 	gittest.WriteFile(t, repository, "trace.log", "trace\n")
@@ -187,7 +187,7 @@ func TestProtectedReadsFollowTheSettingsOfTheUser(t *testing.T) {
 
 func TestProtectedReadsLeaveTheIndexAlone(t *testing.T) {
 	planted := gittest.PlantPrograms(t)
-	protectReads(t)
+	protect(t)
 	index := strings.TrimSpace(gittest.Run(t, planted.Worktree, "rev-parse", "--absolute-git-dir"))
 	before, err := os.ReadFile(filepath.Join(index, "index"))
 	if err != nil {
@@ -205,7 +205,7 @@ func TestProtectedReadsLeaveTheIndexAlone(t *testing.T) {
 }
 
 func TestAProtectedFolderOutsideGitIsNoRepository(t *testing.T) {
-	protectReads(t)
+	protect(t)
 	if _, err := gitcommand.NewRunner(t.TempDir()).Run(context.Background(), "status"); err == nil {
 		t.Error("git found a repository")
 	}
@@ -213,9 +213,9 @@ func TestAProtectedFolderOutsideGitIsNoRepository(t *testing.T) {
 
 func TestOnlyTheFoldersToProtectAre(t *testing.T) {
 	protected, free := gittest.PlantPrograms(t), gittest.PlantPrograms(t)
-	gitcommand.ProtectReads(&gitcommand.ReadProtection{Folder: t.TempDir(), Applies: func(directory string) bool { return directory == protected.Worktree }})
-	t.Cleanup(func() { gitcommand.ProtectReads(nil) })
-	if !gitcommand.ReadsProtected(protected.Worktree) || gitcommand.ReadsProtected(free.Worktree) {
+	gitcommand.Protect(&gitcommand.Protection{Folder: t.TempDir(), Applies: func(directory string) bool { return directory == protected.Worktree }})
+	t.Cleanup(func() { gitcommand.Protect(nil) })
+	if !gitcommand.Protected(protected.Worktree) || gitcommand.Protected(free.Worktree) {
 		t.Error("the protection is of the wrong folder")
 	}
 	read(t, protected.Worktree, "status", "--porcelain")
@@ -232,7 +232,7 @@ func TestOnlyTheFoldersToProtectAre(t *testing.T) {
 // tells only what it asked for.
 func TestARunnerWithoutHooksReadsProtectedToo(t *testing.T) {
 	planted := gittest.PlantPrograms(t)
-	protectReads(t)
+	protect(t)
 	runner := gitcommand.NewRunner(planted.Worktree).WithoutHooks()
 	if _, err := runner.Run(context.Background(), "status", "--porcelain"); err != nil {
 		t.Fatal(err)

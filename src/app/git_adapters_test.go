@@ -52,6 +52,47 @@ func TestSandboxedRepositoriesHoldWhatTheirAgentsCouldWrite(t *testing.T) {
 	}
 }
 
+func TestWhatTheAgentsInASandboxMayWriteIsExposed(t *testing.T) {
+	// The temporary folder of the tests is writable to them.
+	outside, err := os.MkdirTemp(".", "outside-")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.RemoveAll(outside) })
+	if outside, err = filepath.Abs(outside); err != nil {
+		t.Fatal(err)
+	}
+	project, remote := filepath.Join(outside, "Project"), filepath.Join(outside, "remote.git")
+	for _, folder := range []string{project, remote} {
+		if err := os.Mkdir(folder, 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	sandboxed := sandboxedRepositories{folders: sandboxedFolders{folders: []string{project}}}
+	link := filepath.Join(t.TempDir(), "link")
+	if err := os.Symlink(remote, link); err != nil {
+		t.Skip("links need a right here:", err)
+	}
+	cases := map[string]bool{
+		remote:                                  false,
+		filepath.Join(project, "planted"):       true,
+		filepath.Join(t.TempDir(), "planted"):   true,
+		link:                                    true,
+		filepath.Join(outside, "not-there-yet"): false,
+	}
+	if other := filepath.Join(outside, "PROJECT"); isInsideAny(other, []string{project}) {
+		cases[filepath.Join(other, "planted")] = true
+	}
+	for path, want := range cases {
+		if got := sandboxed.exposes(path); got != want {
+			t.Errorf("exposes(%s) = %t, want %t", path, got, want)
+		}
+	}
+	if !(sandboxedRepositories{folders: sandboxedFolders{err: errors.New("locked")}}).exposes(remote) {
+		t.Error("a remote is not exposed although nobody can tell")
+	}
+}
+
 // The services wired together protect the reads once an agent ran in a sandbox,
 // and not before.
 func TestReadsAreProtectedOnceAnAgentRanInASandbox(t *testing.T) {
@@ -63,7 +104,7 @@ func TestReadsAreProtectedOnceAnAgentRanInASandbox(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { gitcommand.ProtectReads(nil) })
+	t.Cleanup(func() { gitcommand.Protect(nil) })
 	defer featureServices.shutdown()
 	planted := gittest.PlantPrograms(t)
 	project, err := featureServices.Projects.Add(planted.Repository)

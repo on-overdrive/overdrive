@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -22,14 +23,30 @@ const (
 	// configurationLifetime is how long a configuration serves when its file did
 	// not change: the settings of the user, or a file it includes, may have.
 	configurationLifetime = 10 * time.Second
-	// absentRepository names a folder that never exists, for a read outside any
-	// repository.
+	// absentRepository names a folder that never exists, for a command outside
+	// any repository.
 	absentRepository = "no-repository"
 )
 
 // sharedEntries are what git reads in the folder the worktrees share, besides
 // its configuration and its hooks. The objects are given by a variable.
 var sharedEntries = []string{"HEAD", "info", "logs", "packed-refs", "refs", "reftable", "shallow", "worktrees"}
+
+// selection is which settings an owned configuration keeps, and where git finds
+// the others.
+type selection struct {
+	name string
+	// keeps tells the settings to keep.
+	keeps func(setting setting) bool
+	// ofRepository leaves out the settings of the user and of the system, which
+	// git then reads where they are: no agent in a sandbox may write them.
+	ofRepository bool
+}
+
+// forReading needs nothing of the user but what changes the answers.
+var forReading = selection{name: "reading", keeps: isHarmless}
+
+func isHarmless(setting setting) bool { return harmlessSettings[setting.kind()] }
 
 // harmlessSettings are those the protected reads keep, without the middle part
 // of their name. None names a program: what is missing here is ignored, so that
@@ -52,11 +69,11 @@ var harmlessSettings = map[string]bool{
 	"status.renamelimit": true, "status.renames": true,
 }
 
-// readConfigurations keeps, for each checkout, a folder that stands for the one
+// ownedConfigurations keeps, for each checkout and selection, a folder that stands for the one
 // its worktrees share: it leads to the same references, but has a configuration
 // of its own and no hook. Overriding the programs by name instead would leave
 // out one named between the moment git lists them and the moment it reads.
-type readConfigurations struct {
+type ownedConfigurations struct {
 	folder string
 	mutex  sync.Mutex
 	known  map[string]knownConfiguration
@@ -68,22 +85,30 @@ type knownConfiguration struct {
 	madeAt time.Time
 }
 
-func newReadConfigurations(folder string) *readConfigurations {
-	return &readConfigurations{folder: folder, known: map[string]knownConfiguration{}}
+func newOwnedConfigurations(folder string) *ownedConfigurations {
+	return &ownedConfigurations{folder: folder, known: map[string]knownConfiguration{}}
 }
 
-// use makes a command read with the harmless part of the configuration.
-func (configurations *readConfigurations) use(ctx context.Context, directory string, arguments []string) (invocation, error) {
-	environment := append(readOnlyEnvironment(), "GIT_CONFIG_NOSYSTEM=1", "GIT_CONFIG_GLOBAL="+os.DevNull)
+// use makes a command run with the selected part of the configuration.
+func (configurations *ownedConfigurations) use(ctx context.Context, directory string, arguments []string, selected selection) (invocation, error) {
+	environment := []string{}
+	if !selected.ofRepository {
+		environment = append(environment, "GIT_CONFIG_NOSYSTEM=1", "GIT_CONFIG_GLOBAL="+os.DevNull)
+	}
 	layout, found := locateRepository(directory)
 	if !found {
 		absent := filepath.Join(configurations.folder, absentRepository)
 		return invocation{arguments: arguments, environment: append(environment, "GIT_DIR="+absent)}, nil
 	}
-	shared, err := configurations.prepare(ctx, directory, layout)
+	shared, err := configurations.prepare(ctx, directory, layout, selected)
 	if err != nil {
-		return invocation{}, fmt.Errorf("preparing a protected read of %s: %w", directory, err)
+		return invocation{}, fmt.Errorf("preparing the configuration git uses in %s: %w", directory, err)
 	}
+	return layout.standIn(shared, arguments, environment), nil
+}
+
+// standIn makes a command find the folder the worktrees share in another one.
+func (layout repositoryLayout) standIn(shared string, arguments []string, environment []string) invocation {
 	environment = append(environment,
 		"GIT_DIR="+layout.gitDirectory,
 		"GIT_COMMON_DIR="+shared,
@@ -95,11 +120,11 @@ func (configurations *readConfigurations) use(ctx context.Context, directory str
 	// git takes the folder of the main checkout from that of its repository.
 	checkout := strings.TrimSuffix(layout.commonDirectory, string(filepath.Separator)+gitEntryName)
 	restore := func(output string) string { return strings.ReplaceAll(output, shared, checkout) }
-	return invocation{arguments: arguments, environment: environment, restore: restore}, nil
+	return invocation{arguments: arguments, environment: environment, restore: restore}
 }
 
 // prepare returns the folder that stands for the shared one, up to date.
-func (configurations *readConfigurations) prepare(ctx context.Context, directory string, layout repositoryLayout) (string, error) {
+func (configurations *ownedConfigurations) prepare(ctx context.Context, directory string, layout repositoryLayout, selected selection) (string, error) {
 	if err := os.MkdirAll(configurations.folder, privateDirectoryMode); err != nil {
 		return "", err
 	}
@@ -108,7 +133,7 @@ func (configurations *readConfigurations) prepare(ctx context.Context, directory
 	if err != nil {
 		return "", err
 	}
-	digest := sha256.Sum256([]byte(pathidentity.Key(layout.gitDirectory) + "\x00" + pathidentity.Key(layout.commonDirectory)))
+	digest := sha256.Sum256([]byte(pathidentity.Key(layout.gitDirectory) + "\x00" + pathidentity.Key(layout.commonDirectory) + "\x00" + selected.name))
 	folder := filepath.Join(parent, hex.EncodeToString(digest[:]))
 	file := filepath.Join(folder, configurationName)
 
@@ -123,10 +148,13 @@ func (configurations *readConfigurations) prepare(ctx context.Context, directory
 	if err != nil {
 		return "", err
 	}
+	if selected.ofRepository {
+		settings = ofRepository(settings)
+	}
 	if err := linkShared(folder, layout.commonDirectory); err != nil {
 		return "", err
 	}
-	if err := replaceFile(file, harmlessConfiguration(settings, layout.worktree == "")); err != nil {
+	if err := replaceFile(file, writeConfiguration(settings, selected.keeps, layout.worktree == "")); err != nil {
 		return "", err
 	}
 	configurations.known[folder] = knownConfiguration{source: source, madeAt: time.Now()}
@@ -149,25 +177,33 @@ func stateOf(paths ...string) string {
 type setting struct {
 	name  string
 	value string
+	// scope is where it comes from, as git calls it.
+	scope string
+}
+
+// repositoryScopes are those of the files an agent in a sandbox may write.
+var repositoryScopes = []string{"local", "worktree"}
+
+func ofRepository(settings []setting) []setting {
+	return slices.DeleteFunc(slices.Clone(settings), func(each setting) bool { return !slices.Contains(repositoryScopes, each.scope) })
 }
 
 // readSettings lists the configuration that holds in a folder, that of the user
 // and the files it includes among them. git runs nothing to list it.
 func readSettings(ctx context.Context, directory string) ([]setting, error) {
-	output, err := execute(ctx, directory, nil, invocation{arguments: []string{"config", "--list", "-z"}})
+	output, err := execute(ctx, directory, nil, invocation{arguments: []string{"config", "--list", "--show-scope", "-z"}})
 	if err != nil {
 		return nil, err
 	}
-	settings := []setting{}
-	for _, entry := range strings.Split(output, "\x00") {
-		if entry == "" {
-			continue
-		}
-		name, value, given := strings.Cut(entry, "\n")
+	// The scope and the setting alternate.
+	fields := strings.Split(output, "\x00")
+	settings := make([]setting, 0, len(fields)/2)
+	for index := 0; index+1 < len(fields); index += 2 {
+		name, value, given := strings.Cut(fields[index+1], "\n")
 		if !given {
 			value = "true"
 		}
-		settings = append(settings, setting{name: name, value: value})
+		settings = append(settings, setting{name: name, value: value, scope: fields[index]})
 	}
 	return settings, nil
 }
@@ -185,13 +221,19 @@ func (setting setting) nameParts() (section string, middle string, key string) {
 	return setting.name[:first], middle, setting.name[last+1:]
 }
 
-// harmlessConfiguration writes the settings that name no program.
-func harmlessConfiguration(settings []setting, bare bool) []byte {
+// kind is the name of a setting without the part in the middle, in lower case.
+func (setting setting) kind() string {
+	section, _, key := setting.nameParts()
+	return strings.ToLower(section + "." + key)
+}
+
+// writeConfiguration writes the settings to keep.
+func writeConfiguration(settings []setting, keeps func(setting) bool, bare bool) []byte {
 	var content bytes.Buffer
 	formatVersion := 0
 	for _, setting := range settings {
 		section, middle, key := setting.nameParts()
-		if !harmlessSettings[strings.ToLower(section+"."+key)] || strings.ContainsAny(middle, "\n\x00") {
+		if !keeps(setting) || strings.ContainsAny(middle, "\n\x00") {
 			continue
 		}
 		if strings.EqualFold(section, "extensions") {

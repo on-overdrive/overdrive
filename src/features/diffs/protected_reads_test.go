@@ -13,8 +13,8 @@ import (
 
 func protectReads(t *testing.T) {
 	t.Helper()
-	gitcommand.ProtectReads(&gitcommand.ReadProtection{Folder: t.TempDir(), Applies: func(string) bool { return true }})
-	t.Cleanup(func() { gitcommand.ProtectReads(nil) })
+	gitcommand.Protect(&gitcommand.Protection{Folder: t.TempDir(), Applies: func(string) bool { return true }})
+	t.Cleanup(func() { gitcommand.Protect(nil) })
 }
 
 // The whole way out of a sandbox: an agent adds a repository whose git folder

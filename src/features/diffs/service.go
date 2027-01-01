@@ -75,7 +75,7 @@ func (service *Service) ImageVersionsAgainstBase(worktreePath string, baseRevisi
 // edits inside its submodules: once an agent ran in a sandbox there, git does
 // not look into them, as it would run the programs they set up.
 func (service *Service) HidesSubmoduleEdits(worktreePath string) bool {
-	if !gitcommand.ReadsProtected(worktreePath) {
+	if !gitcommand.Protected(worktreePath) {
 		return false
 	}
 	_, err := os.Stat(filepath.Join(worktreePath, submodulesFile))

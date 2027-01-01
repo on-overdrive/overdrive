@@ -14,8 +14,7 @@ var hooksOff = []string{"-c", "core.hooksPath=/dev/null", "-c", "core.fsmonitor=
 // filter, a merge driver or what signs the commits. An agent in a sandbox may
 // have named them: the sandbox keeps its commands from changing that
 // configuration, but not its editing tools, nor the configuration of a nested
-// repository whose git folder has another name. ProtectReads covers them, for
-// the commands that only read.
+// repository whose git folder has another name. Protect covers them.
 func (runner *Runner) WithoutHooks() *Runner {
 	without := *runner
 	without.options = slices.Concat(runner.options, hooksOff)

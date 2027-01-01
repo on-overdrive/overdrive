@@ -2,6 +2,7 @@ package sourcecontrol
 
 import (
 	"context"
+	"errors"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -121,8 +122,9 @@ func runOnNetwork(worktreePath string, message string, arguments ...string) erro
 	ctx, cancel := context.WithTimeout(context.Background(), networkTimeout)
 	defer cancel()
 	_, err := gitcommand.NewRunner(worktreePath).Run(ctx, arguments...)
-	if err == nil {
-		return nil
+	var refusal *failures.Failure
+	if err == nil || errors.As(err, &refusal) {
+		return err
 	}
 	if ctx.Err() != nil {
 		return failures.Wrap(failures.KindGitFailed, message+": the remote did not answer", err)
