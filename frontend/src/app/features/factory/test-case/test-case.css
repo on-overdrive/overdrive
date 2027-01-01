@@ -53,13 +53,21 @@ input {
 .mark.again {
   color: var(--color-warning);
 }
-/* Out of the way until the pointer or the keyboard is on the case. */
+/* Under each other, they take the width of one from the words. */
+.buttons {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+}
+/* Out of sight until the pointer or the keyboard is on the case; their place
+ * stays, so that nothing moves. */
 .tools {
   display: flex;
   opacity: 0;
 }
 .case:hover .tools,
-.tools:focus-within {
+.case:has(:focus-visible) .tools {
   opacity: 1;
 }
 .fails[aria-pressed='true'] {

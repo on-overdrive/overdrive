@@ -60,6 +60,18 @@ describe('TestCase', () => {
     expect(store.check).toHaveBeenLastCalledWith('task', 2, 'failed', '');
   });
 
+  it('keeps its buttons under each other, to leave the width to its words', () => {
+    show({});
+    const beside = [...host.querySelector('.case')!.children].slice(1);
+    expect(beside).toHaveLength(1);
+    expect(getComputedStyle(beside[0]).flexDirection).toBe('column');
+    const labels = [...beside[0].querySelectorAll('button')].map(
+      (button) => button.getAttribute('aria-label') ?? button.textContent!.trim(),
+    );
+    // In the order of the keyboard, which is the one on the screen.
+    expect(labels).toEqual(['Fails', 'Edit the case', 'Remove the case']);
+  });
+
   it('does not stay ticked when that could not be saved', async () => {
     show({});
     store.check.mockResolvedValueOnce(false);
