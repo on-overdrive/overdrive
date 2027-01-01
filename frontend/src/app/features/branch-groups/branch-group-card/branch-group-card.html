@@ -1,0 +1,73 @@
+<button
+  type="button"
+  class="header"
+  [attr.aria-expanded]="expanded()"
+  (click)="expanded.set(!expanded())"
+>
+  <app-icon [name]="expanded() ? 'chevronDown' : 'chevronRight'" [size]="12" />
+  <span class="swatch"></span>
+  @if (issueKey(); as key) {
+    <span class="issue">{{ key }}</span>
+  }
+  <span class="branch monospace" [title]="group().branch">{{ group().branch }}</span>
+  @if (!expanded() && anyRunning()) {
+    <app-icon
+      class="project-running"
+      name="play"
+      [size]="12"
+      [title]="'The project is running' | t"
+    />
+  }
+  <span class="count">
+    {{
+      (group().projectCount > 1 ? '{count} projects' : '1 project')
+        | t: { count: group().projectCount }
+    }}
+  </span>
+</button>
+@if (expanded()) {
+  <ul>
+    @for (member of group().members; track member.task.id) {
+      <li>
+        <button
+          type="button"
+          class="member"
+          [class.selected]="member.task.id === selection.taskId()"
+          (click)="selection.select(member.task.id)"
+          (contextmenu)="openMenu($event, member)"
+        >
+          <app-project-avatar
+            [name]="member.project.name"
+            [color]="member.project.avatarColor"
+            [letter]="member.project.avatarLetter"
+            [size]="18"
+          />
+          <span class="text">
+            <span class="project-line">
+              <span class="project">{{ member.project.name }}</span>
+              @if (teams.membersOf(member.task); as members) {
+                @if (members.length > 0) {
+                  <app-team-lead-badge [task]="member.task" [members]="members" />
+                }
+              }
+              @if (teams.leadOf(member.task); as lead) {
+                <app-led-by-label [lead]="lead" [task]="member.task" />
+              }
+            </span>
+            <span class="details">{{ detailOf(member.task) }}</span>
+          </span>
+          @if (projectRuns.running(member.task.id)) {
+            <app-icon
+              class="project-running"
+              name="play"
+              [size]="12"
+              [title]="'The project is running' | t"
+            />
+          }
+          <app-review-indicator [review]="reviews.reviewOf(member.task.id)" />
+          <app-status-dot [status]="member.task.status" [label]="statusOf(member.task)" />
+        </button>
+      </li>
+    }
+  </ul>
+}

@@ -7,6 +7,23 @@ export type SidebarView = 'projects' | 'branches' | 'bots';
 const VIEW_STORAGE_KEY = 'overdrive.sidebar-view';
 const LAST_BOT_STORAGE_KEY = 'overdrive.last-bot';
 
+/** In place of a project, lets an agent choose the one a new task is for. */
+export const AUTOMATIC_PROJECT = 'automatic';
+
+/** The agent offered for a new task, and how it runs; empty for the defaults. */
+export interface NewTaskAgent {
+  providerIdentifier: string;
+  model: string;
+  effort: string;
+  mode: string;
+}
+
+/** Where a new task starts in the factory. */
+export interface FactoryPlace {
+  workflowId: string;
+  stageId: string;
+}
+
 /**
  * The task on screen, or the bot in its place, and the view of the sidebar,
  * kept in step: the bots view shows the last bot, the others the last task.
@@ -14,6 +31,8 @@ const LAST_BOT_STORAGE_KEY = 'overdrive.last-bot';
 @Injectable({ providedIn: 'root' })
 export class SelectionStore {
   readonly taskId = signal('');
+  /** Bumped each time a task or a bot is chosen, even the one already on screen. */
+  readonly choices = signal(0);
   /** The bot on screen, in place of a task; empty when none is. */
   readonly botId = signal('');
   /** The view of the sidebar, kept on this computer. */
@@ -24,8 +43,12 @@ export class SelectionStore {
   readonly botIdForEditing = signal<string | undefined>(undefined);
   /** Whether the Skills & tools screen shows, in place of the bot. */
   readonly skillsOpen = signal(false);
-  /** The project a new task is created in. */
+  /** The project a new task is created in, or AUTOMATIC_PROJECT. */
   readonly projectIdForNewTask = signal<string | undefined>(undefined);
+  /** The agent the new task is offered; undefined for the usual one. */
+  readonly agentForNewTask = signal<NewTaskAgent | undefined>(undefined);
+  /** Where the new task starts in the factory; undefined for a task that is not in it. */
+  readonly factoryPlaceForNewTask = signal<FactoryPlace | undefined>(undefined);
   /** The workspace a new agent starts in. */
   readonly taskIdForNewAgent = signal<string | undefined>(undefined);
   /** The session whose work goes to another agent. */
@@ -49,6 +72,12 @@ export class SelectionStore {
 
   /** Shows a task; from the bots view, the sidebar goes back to the projects. */
   select(taskId: string): void {
+    this.choices.update((count) => count + 1);
+    this.selectBehind(taskId);
+  }
+
+  /** Selects a task without bringing it forward from behind the factory. */
+  selectBehind(taskId: string): void {
     this.botId.set('');
     this.leaveBotScreens();
     this.taskId.set(taskId);
@@ -59,6 +88,7 @@ export class SelectionStore {
 
   /** Shows a bot in place of the task, with the bots in the sidebar; empty shows none. */
   selectBot(botId: string): void {
+    this.choices.update((count) => count + 1);
     this.botId.set(botId);
     this.leaveBotScreens();
     if (botId) {
@@ -91,7 +121,9 @@ export class SelectionStore {
     this.setSidebarView('bots');
   }
 
-  openNewTask(projectId: string): void {
+  openNewTask(projectId: string, agent?: NewTaskAgent, factoryPlace?: FactoryPlace): void {
+    this.agentForNewTask.set(agent);
+    this.factoryPlaceForNewTask.set(factoryPlace);
     this.projectIdForNewTask.set(projectId);
   }
 

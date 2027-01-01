@@ -2,6 +2,7 @@ package linear
 
 import (
 	"fmt"
+	"math"
 	"sort"
 	"strconv"
 	"strings"
@@ -18,13 +19,15 @@ const commentLimit = 50
 // searchResultLimit is how many issues a search lists.
 const searchResultLimit = 20
 
-const summaryFields = `identifier title url state { name type } team { name }`
+// readyIssueLimit is how many issues ready to start are listed.
+const readyIssueLimit = 50
+
+const summaryFields = `identifier title url priority priorityLabel state { name type } team { name }`
 
 var issueQuery = `query Issue($id: String!) {
   issue(id: $id) {
     ` + summaryFields + `
     description
-    priorityLabel
     assignee { name displayName isMe }
     labels { nodes { name } }
     comments(first: ` + strconv.Itoa(commentLimit) + `) { nodes { body createdAt user { name displayName } } }
@@ -34,6 +37,16 @@ var issueQuery = `query Issue($id: String!) {
 const assignedIssuesQuery = `query AssignedIssues($first: Int!) {
   viewer {
     assignedIssues(first: $first, orderBy: updatedAt, filter: { state: { type: { nin: ["completed", "canceled"] } } }) {
+      nodes { ` + summaryFields + ` }
+    }
+  }
+}`
+
+// readyIssuesQuery leaves out the backlog and the triage: what is there is not
+// planned yet.
+const readyIssuesQuery = `query ReadyIssues($first: Int!) {
+  viewer {
+    assignedIssues(first: $first, orderBy: updatedAt, filter: { state: { type: { eq: "unstarted" } } }) {
       nodes { ` + summaryFields + ` }
     }
   }
@@ -72,10 +85,12 @@ type issueResponse struct {
 	Team *struct {
 		Name string `json:"name"`
 	} `json:"team"`
-	Description   string  `json:"description"`
-	PriorityLabel string  `json:"priorityLabel"`
-	Assignee      *person `json:"assignee"`
-	Labels        struct {
+	Description   string `json:"description"`
+	PriorityLabel string `json:"priorityLabel"`
+	// Priority goes from 1, urgent, to 4, low; 0 is none.
+	Priority float64 `json:"priority"`
+	Assignee *person `json:"assignee"`
+	Labels   struct {
 		Nodes []struct {
 			Name string `json:"name"`
 		} `json:"nodes"`
@@ -103,7 +118,11 @@ func statusCategoryOf(stateType string) string {
 }
 
 func (response issueResponse) summary() IssueSummary {
-	summary := IssueSummary{Key: response.Identifier, Summary: response.Title, URL: response.URL, StatusCategory: "new"}
+	summary := IssueSummary{Key: response.Identifier, Summary: response.Title, URL: response.URL, StatusCategory: "new", Priority: response.PriorityLabel}
+	// Linear calls the absence of a priority "No priority".
+	if strings.EqualFold(summary.Priority, "No priority") {
+		summary.Priority = ""
+	}
 	if response.State != nil {
 		summary.Status = response.State.Name
 		summary.StatusCategory = statusCategoryOf(response.State.Type)
@@ -124,15 +143,11 @@ func (response issueResponse) issue() Issue {
 		Type:           summary.Type,
 		Status:         summary.Status,
 		StatusCategory: summary.StatusCategory,
-		Priority:       response.PriorityLabel,
+		Priority:       summary.Priority,
 		Assignee:       response.Assignee.label(),
 		AssignedToMe:   response.Assignee != nil && response.Assignee.IsMe,
 		Labels:         []string{},
 		Comments:       []Comment{},
-	}
-	// Linear calls the absence of a priority "No priority".
-	if strings.EqualFold(issue.Priority, "No priority") {
-		issue.Priority = ""
 	}
 	for _, label := range response.Labels.Nodes {
 		issue.Labels = append(issue.Labels, label.Name)
@@ -191,22 +206,14 @@ func (service *Service) SearchIssues(text string) ([]IssueSummary, error) {
 		if err != nil {
 			return nil, err
 		}
-		return []IssueSummary{{Key: issue.Key, Summary: issue.Summary, Type: issue.Type, Status: issue.Status, StatusCategory: issue.StatusCategory, URL: issue.URL}}, nil
+		return []IssueSummary{{Key: issue.Key, Summary: issue.Summary, Type: issue.Type, Status: issue.Status, StatusCategory: issue.StatusCategory, Priority: issue.Priority, URL: issue.URL}}, nil
 	}
 
 	var nodes []issueResponse
 	if text == "" {
-		var response struct {
-			Viewer struct {
-				AssignedIssues struct {
-					Nodes []issueResponse `json:"nodes"`
-				} `json:"assignedIssues"`
-			} `json:"viewer"`
-		}
-		if err := query(service.client, service.endpoint, apiKey, assignedIssuesQuery, map[string]any{"first": searchResultLimit}, &response); err != nil {
+		if nodes, err = service.assignedIssues(apiKey, assignedIssuesQuery, searchResultLimit); err != nil {
 			return nil, err
 		}
-		nodes = response.Viewer.AssignedIssues.Nodes
 	} else {
 		var response struct {
 			SearchIssues struct {
@@ -218,11 +225,55 @@ func (service *Service) SearchIssues(text string) ([]IssueSummary, error) {
 		}
 		nodes = response.SearchIssues.Nodes
 	}
+	return summaries(nodes), nil
+}
+
+// ReadyIssues lists the issues of the user that wait to be started, the most
+// urgent first.
+func (service *Service) ReadyIssues() ([]IssueSummary, error) {
+	apiKey, err := service.apiKey()
+	if err != nil {
+		return nil, err
+	}
+	nodes, err := service.assignedIssues(apiKey, readyIssuesQuery, readyIssueLimit)
+	if err != nil {
+		return nil, err
+	}
+	sort.SliceStable(nodes, func(left, right int) bool {
+		return nodes[left].urgency() < nodes[right].urgency()
+	})
+	return summaries(nodes), nil
+}
+
+// urgency orders the issues by priority, those without one last.
+func (response issueResponse) urgency() float64 {
+	if response.Priority == 0 {
+		return math.Inf(1)
+	}
+	return response.Priority
+}
+
+// assignedIssues runs a query for issues assigned to the user.
+func (service *Service) assignedIssues(apiKey string, document string, limit int) ([]issueResponse, error) {
+	var response struct {
+		Viewer struct {
+			AssignedIssues struct {
+				Nodes []issueResponse `json:"nodes"`
+			} `json:"assignedIssues"`
+		} `json:"viewer"`
+	}
+	if err := query(service.client, service.endpoint, apiKey, document, map[string]any{"first": limit}, &response); err != nil {
+		return nil, err
+	}
+	return response.Viewer.AssignedIssues.Nodes, nil
+}
+
+func summaries(nodes []issueResponse) []IssueSummary {
 	results := make([]IssueSummary, 0, len(nodes))
 	for _, node := range nodes {
 		results = append(results, node.summary())
 	}
-	return results, nil
+	return results
 }
 
 // brief writes the issue as Markdown for the agent: what it is, where it

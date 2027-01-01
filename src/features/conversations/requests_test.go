@@ -209,3 +209,50 @@ func TestRequestsTheChatCannotShowAreLeftToTheTerminal(t *testing.T) {
 		}
 	}
 }
+
+func TestAnApprovedPlanGoesOnInTheChosenMode(t *testing.T) {
+	requests := NewRequests(nil)
+	requests.Attach("agent")
+	results, request := ask(t, requests, permissionEvent, `{"tool_name":"ExitPlanMode","tool_input":{"plan":"1. Do it"}}`)
+	if err := requests.Answer(request.ID, Answer{Allow: true, Mode: "plan"}); err == nil {
+		t.Fatal("a plan approved in plan mode was accepted")
+	}
+	if err := requests.Answer(request.ID, Answer{Allow: true, Mode: "auto"}); err != nil {
+		t.Fatal(err)
+	}
+	decision, _ := decode(t, receive(t, results).output)["decision"].(map[string]any)
+	updates, _ := decision["updatedPermissions"].([]any)
+	if decision["behavior"] != "allow" || len(updates) != 1 {
+		t.Fatalf("decision = %v", decision)
+	}
+	input, _ := decision["updatedInput"].(map[string]any)
+	if input["plan"] != "1. Do it" {
+		t.Fatalf("updatedInput = %v", decision["updatedInput"])
+	}
+	update, _ := updates[0].(map[string]any)
+	if update["type"] != "setMode" || update["mode"] != "auto" || update["destination"] != "session" {
+		t.Fatalf("update = %v", update)
+	}
+}
+
+func TestTheFactoryHoldsTheRequestsOfItsTasks(t *testing.T) {
+	requests := NewRequests(nil)
+	requests.Watch([]string{"task"})
+	results, _ := ask(t, requests, questionEvent, questionPayload)
+
+	// A chat shows the agent too: closing either leaves the request to the other.
+	requests.Attach("agent")
+	requests.Watch(nil)
+	if len(requests.Pending("agent")) != 1 {
+		t.Fatal("the request left the chat with the factory")
+	}
+	requests.Watch([]string{"task"})
+	requests.Detach("agent")
+	if len(requests.Pending("agent")) != 1 {
+		t.Fatal("the request left the factory with the chat")
+	}
+	requests.Watch([]string{"other"})
+	if result := receive(t, results); result.ok || len(requests.Pending("agent")) != 0 {
+		t.Fatal("the request stayed in a factory that no longer shows its task")
+	}
+}

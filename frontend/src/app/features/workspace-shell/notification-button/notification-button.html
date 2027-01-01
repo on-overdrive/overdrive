@@ -1,0 +1,17 @@
+<button
+  type="button"
+  class="bell"
+  [class.active]="open()"
+  [attr.aria-expanded]="open()"
+  [attr.aria-label]="'Notifications' | t"
+  [title]="'Notifications' | t"
+  (click)="open.set(!open())"
+>
+  <app-icon name="bell" [size]="14" />
+  @if (history.unread() > 0) {
+    <span class="badge" aria-hidden="true">{{ badge() }}</span>
+  }
+</button>
+@if (open()) {
+  <app-notification-panel (closed)="open.set(false)" />
+}

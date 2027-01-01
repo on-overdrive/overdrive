@@ -27,11 +27,27 @@ export function AnswerRequest(requestID: string, answer: $models.Answer): $Cance
 }
 
 /**
+ * AnswerTerminalMenu chooses an option of the menu the agent shows in its
+ * terminal: the arrows move to it, and Enter answers, unless it has its own keys.
+ * The question is the one the user read: another may have taken its place.
+ */
+export function AnswerTerminalMenu(taskID: string, terminalID: string, question: string, option: number): $CancellablePromise<void> {
+    return $Call.ByID(2860890833, taskID, terminalID, question, option);
+}
+
+/**
  * AttachChat tells that a chat shows the agent of a terminal: its questions
  * and permission requests wait for an answer there, until DetachChat.
  */
 export function AttachChat(taskID: string, terminalID: string): $CancellablePromise<void> {
     return $Call.ByID(741880527, taskID, terminalID);
+}
+
+/**
+ * AwaitedAnswers returns what the running agents wait on the user for.
+ */
+export function AwaitedAnswers(): $CancellablePromise<$models.AwaitedAnswer[] | null> {
+    return $Call.ByID(2221679502);
 }
 
 /**
@@ -161,6 +177,15 @@ export function Rewind(taskID: string, terminalID: string, messagesBack: number,
 }
 
 /**
+ * RunningCommand returns the command the agent of a terminal runs in the
+ * foreground, empty for none. While the agent is not at work, the user ran it
+ * in its shell mode; the transcript holds it only once it ends.
+ */
+export function RunningCommand(taskID: string, terminalID: string): $CancellablePromise<string> {
+    return $Call.ByID(2065788168, taskID, terminalID);
+}
+
+/**
  * Send types a message into the agent of a terminal and submits it. A
  * message of several lines is pasted, so its line breaks stay in it.
  */
@@ -209,4 +234,21 @@ export function Supported(providerIdentifier: string): $CancellablePromise<boole
  */
 export function TakeBackQueued(taskID: string, terminalID: string, text: string): $CancellablePromise<void> {
     return $Call.ByID(2480328441, taskID, terminalID, text);
+}
+
+/**
+ * TrustFolder answers the question of an agent about its folder: yes. It types
+ * only when the arrow is seen on one of the two answers, as Enter would stop
+ * the agent on the other one.
+ */
+export function TrustFolder(taskID: string, terminalID: string): $CancellablePromise<void> {
+    return $Call.ByID(1748587718, taskID, terminalID);
+}
+
+/**
+ * WatchTasks tells which tasks the factory shows, none once it closes: their
+ * agents wait there for the answers of the user.
+ */
+export function WatchTasks(taskIDs: string[] | null): $CancellablePromise<void> {
+    return $Call.ByID(338469391, taskIDs);
 }

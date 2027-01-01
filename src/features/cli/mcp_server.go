@@ -268,7 +268,9 @@ type toolArguments struct {
 	Lines          int    `json:"lines"`
 	Signal         string `json:"signal"`
 	Failed         bool   `json:"failed"`
-	Next           bool   `json:"next"`
+	Next           any    `json:"next"`
+	Stage          string `json:"stage"`
+	Report         string `json:"report"`
 }
 
 // withOptional appends the flag and its value when the value is given.
@@ -330,7 +332,16 @@ func commandForTool(name string, raw json.RawMessage) ([]string, error) {
 	case "team_signal":
 		return withSwitch(withOptional([]string{"team", "signal", arguments.Signal}, "--message", arguments.Message), "--failed", arguments.Failed), nil
 	case "team_wait":
-		return withSwitch([]string{"team", "wait", arguments.Signal}, "--next", arguments.Next), nil
+		return withSwitch([]string{"team", "wait", arguments.Signal}, "--next", arguments.Next == true), nil
+	case toolStageShow:
+		return withTask([]string{"stage", "show"}, arguments.Task), nil
+	case toolStageFinish:
+		next, _ := arguments.Next.(string)
+		finish := withOptional([]string{"stage", "finish", arguments.Stage}, "--next", next)
+		return withOptional(finish, "--report", arguments.Report), nil
+	case toolStageMove:
+		move := append(withTask([]string{"stage", "move"}, arguments.Task), "--to", arguments.Stage)
+		return withOptional(move, "--report", arguments.Report), nil
 	case "app_run":
 		return withOptional([]string{"app", "run"}, commandSeparator, arguments.Command), nil
 	case "app_logs":
@@ -340,6 +351,12 @@ func commandForTool(name string, raw json.RawMessage) ([]string, error) {
 		return []string{"app", "logs"}, nil
 	case "app_stop":
 		return []string{"app", "stop"}, nil
+	case toolSandboxRun:
+		command := append([]string{"sandbox", "run"}, reason...)
+		if arguments.TimeoutSeconds > 0 {
+			command = append(command, "--timeout", strconv.Itoa(arguments.TimeoutSeconds)+"s")
+		}
+		return append(command, commandSeparator, arguments.Command), nil
 	case "ssh_list_connections":
 		return []string{"ssh", "list"}, nil
 	case "ssh_run":

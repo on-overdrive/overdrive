@@ -1,0 +1,13 @@
+<app-icon-button
+  icon="play"
+  label="Play the sound"
+  [disabled]="disabled() || !player.playable(sound())"
+  (pressed)="player.play(sound())"
+/>
+<app-select-menu
+  [label]="label()"
+  [options]="options()"
+  [value]="sound()"
+  [disabled]="disabled()"
+  (valueChange)="chosen.emit($event)"
+/>

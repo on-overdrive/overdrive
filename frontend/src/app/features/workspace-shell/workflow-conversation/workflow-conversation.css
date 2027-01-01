@@ -1,0 +1,24 @@
+/* Laid out as the chat of an agent. */
+:host {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-height: 0;
+  padding: var(--space-7) max(var(--space-6), calc((100% - 760px) / 2));
+  overflow-y: auto;
+}
+.outcome,
+.empty {
+  margin: 0;
+  color: var(--color-text-subtle);
+  font-size: var(--text-sm);
+}
+.empty {
+  margin: auto 0;
+  text-align: center;
+}
+.actions {
+  display: flex;
+  gap: var(--space-3);
+}

@@ -1,0 +1,20 @@
+<span class="logo"><app-icon [name]="fields().icon" [size]="18" /></span>
+<span class="heading">
+  <span class="title">{{ fields().title }}</span>
+  <span class="summary">{{ fields().summary | t }}</span>
+</span>
+<span class="status" [attr.data-kind]="status()" [title]="statusDetail()">
+  <span class="dot"></span>{{ statusText() }}
+  @if (statusDetail()) {
+    <app-icon name="terminal" [size]="12" />
+  }
+</span>
+@if (testable()) {
+  <app-icon-button
+    icon="refresh"
+    label="Test the connection"
+    [size]="14"
+    [disabled]="busy() || status() === 'checking'"
+    (pressed)="tested.emit()"
+  />
+}

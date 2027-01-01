@@ -1,4 +1,4 @@
-import type { ReviewSide } from '@shared/merge-editor';
+import type { ReviewSide } from '@shared/merge-editor/merge-editor';
 
 /** A comment of the user on lines of a changed file, waiting to be sent. */
 export interface ReviewComment {

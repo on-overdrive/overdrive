@@ -1,0 +1,12 @@
+@if (source(); as source) {
+  <button type="button" class="thumbnail" (click)="open.set(true)">
+    <img [src]="source" [alt]="'Image' | t" />
+  </button>
+  @if (open()) {
+    <app-image-preview [source]="source" (closed)="open.set(false)" />
+  }
+} @else {
+  <span class="thumbnail placeholder" [class.missing]="missing()">
+    {{ (missing() ? 'Image unavailable' : '') | t }}
+  </span>
+}

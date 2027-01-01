@@ -2,9 +2,9 @@ name: release
 
 on:
   push:
-    # x.y.z-dev tags, with or without the "v", publish a development version
-    # from the develop branch, as a prerelease.
-    tags: ['v*', '[0-9]+.[0-9]+.[0-9]+-dev']
+    # x.y.z-dev tags, and x.y.z-dev2 and so on, with or without the "v",
+    # publish a development version from the develop branch, as a prerelease.
+    tags: ['v*', '[0-9]+.[0-9]+.[0-9]+-dev*']
   # A manual run builds every artifact without publishing anything, to try
   # the pipeline before tagging.
   workflow_dispatch:
@@ -29,7 +29,7 @@ jobs:
           fetch-depth: 0
 
       - name: Check that a development version comes from develop
-        if: github.ref_type == 'tag' && endsWith(github.ref_name, '-dev')
+        if: github.ref_type == 'tag' && contains(github.ref_name, '-dev')
         run: |
           if ! git merge-base --is-ancestor HEAD origin/develop; then
             echo "::error::$GITHUB_REF_NAME is not on the develop branch"
@@ -315,6 +315,8 @@ jobs:
       - name: Read the release notes from the changelog
         shell: bash
         env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
           TAG: ${{ github.ref_name }}
         run: |
           set -euo pipefail
@@ -322,19 +324,38 @@ jobs:
           # A development version has no section of its own: its changes wait
           # under Unreleased for the stable version.
           case "$version" in
-            *-dev) section="Unreleased" ;;
+            *-dev | *-dev[0-9]*) section="Unreleased" ;;
             *) section="$version" ;;
           esac
           # The section, without its heading, up to the next one.
-          awk -v section="$section" '
-            index($0, "## [" section "]") == 1 { inside = 1; next }
-            /^## \[/ && inside { exit }
-            /^\[[^]]+\]: / { next }
-            inside { print }
-          ' CHANGELOG.md | sed -e '/./,$!d' > "$RUNNER_TEMP/notes.md"
+          read_section() {
+            awk -v section="$section" '
+              index($0, "## [" section "]") == 1 { inside = 1; next }
+              /^## \[/ && inside { exit }
+              /^\[[^]]+\]: / { next }
+              inside { print }
+            ' "$1" | sed -e '/./,$!d'
+          }
+          read_section CHANGELOG.md > "$RUNNER_TEMP/notes.md"
           if [ ! -s "$RUNNER_TEMP/notes.md" ]; then
             echo "::error::CHANGELOG.md has no changes under $section: prepare releases with 'wails3 task release VERSION=$version'"
             exit 1
+          fi
+          # The changes under Unreleased add up from one development version to
+          # the next: the notes leave out those the release before already told.
+          if [ "$section" = "Unreleased" ]; then
+            previous=$({ gh release list --limit 100 --json tagName --jq '.[].tagName'; echo "$TAG"; } |
+              sort -Vu | awk -v tag="$TAG" '$0 == tag { exit } { previous = $0 } END { print previous }')
+            if [ -n "$previous" ]; then
+              gh api -H "Accept: application/vnd.github.raw" \
+                "repos/$GH_REPO/contents/CHANGELOG.md?ref=$previous" > "$RUNNER_TEMP/previous.md"
+              read_section "$RUNNER_TEMP/previous.md" > "$RUNNER_TEMP/told.md"
+              awk -f build/new_changes.awk "$RUNNER_TEMP/told.md" "$RUNNER_TEMP/notes.md" > "$RUNNER_TEMP/new.md"
+              if [ ! -s "$RUNNER_TEMP/new.md" ]; then
+                echo "No listed change since ${previous#v}." > "$RUNNER_TEMP/new.md"
+              fi
+              mv "$RUNNER_TEMP/new.md" "$RUNNER_TEMP/notes.md"
+            fi
           fi
 
       - uses: actions/download-artifact@v8
@@ -362,7 +383,7 @@ jobs:
           # A prerelease is never the latest release, which the stable channel
           # and the install scripts read.
           case "$version" in
-            *-dev) prerelease=true ;;
+            *-dev | *-dev[0-9]*) prerelease=true ;;
             *) prerelease=false ;;
           esac
           if gh release view "$TAG" >/dev/null 2>&1; then

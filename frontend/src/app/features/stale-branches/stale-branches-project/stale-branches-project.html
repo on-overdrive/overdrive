@@ -1,0 +1,41 @@
+<header>
+  <button
+    type="button"
+    class="fold"
+    [attr.aria-expanded]="!folded()"
+    [attr.aria-label]="
+      (folded() ? 'Expand {project}' : 'Collapse {project}') | t: { project: name() }
+    "
+    (click)="selection.toggleFolded(projectId())"
+  >
+    <app-icon [name]="folded() ? 'chevronRight' : 'chevronDown'" [size]="12" />
+  </button>
+  <label>
+    <input
+      type="checkbox"
+      [checked]="selectedCount() === branches().length"
+      [indeterminate]="selectedCount() > 0 && selectedCount() < branches().length"
+      [disabled]="store.deleting()"
+      (change)="selection.select(projectId(), branches(), $any($event.target).checked)"
+    />
+    @if (project(); as project) {
+      <app-project-avatar
+        [name]="project.name"
+        [color]="project.avatarColor"
+        [letter]="project.avatarLetter"
+        [size]="18"
+      />
+    }
+    <span class="name">{{ name() }}</span>
+  </label>
+  <span class="count" [class.some]="selectedCount() > 0">
+    {{
+      '{selected} of {count} ticked' | t: { selected: selectedCount(), count: branches().length }
+    }}
+  </span>
+</header>
+@if (!folded()) {
+  @for (group of groups(); track group.name) {
+    <app-stale-branch-row [projectId]="projectId()" [group]="group" />
+  }
+}

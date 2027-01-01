@@ -30,7 +30,7 @@ func Open(path string) (*sql.DB, error) {
 	connection.SetMaxOpenConns(1)
 
 	if err := migrate(connection); err != nil {
-		connection.Close()
+		_ = connection.Close()
 		return nil, err
 	}
 	return connection, nil

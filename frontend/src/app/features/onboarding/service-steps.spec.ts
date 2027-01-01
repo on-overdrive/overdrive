@@ -6,8 +6,8 @@ import { JiraStore } from '@core/integrations/jira-store';
 import { LinearStore } from '@core/integrations/linear-store';
 import { ReviewsStore } from '@core/integrations/reviews-store';
 import { PullRequestBoardStore } from '@features/pull-request-board/pull-request-board-store';
-import { OnboardingIssueTracker } from './onboarding-issue-tracker';
-import { OnboardingSourceControl } from './onboarding-source-control';
+import { OnboardingIssueTracker } from './onboarding-issue-tracker/onboarding-issue-tracker';
+import { OnboardingSourceControl } from './onboarding-source-control/onboarding-source-control';
 
 const NO_SERVERS = {
   github: { enterpriseUrl: '', hasToken: false, cliInstalled: false },

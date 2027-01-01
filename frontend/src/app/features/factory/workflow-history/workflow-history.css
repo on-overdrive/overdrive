@@ -1,0 +1,42 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  align-items: flex-start;
+  width: 100%;
+}
+:host:has(section) {
+  margin-top: var(--space-6);
+}
+section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 100%;
+}
+h4 {
+  margin: 0;
+  color: var(--color-text-strong);
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+.workflows {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--space-6);
+}
+/* The name of the card leaves the room of the two buttons over it. */
+.entry {
+  --card-actions-width: 56px;
+  position: relative;
+  display: grid;
+}
+.actions {
+  position: absolute;
+  top: var(--space-4);
+  inset-inline-end: var(--space-4);
+  display: flex;
+}
+.favorite {
+  --icon-button-color: var(--color-warning);
+}

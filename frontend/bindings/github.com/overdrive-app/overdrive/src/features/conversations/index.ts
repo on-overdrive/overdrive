@@ -8,6 +8,7 @@ export {
 
 export type {
     Answer,
+    AwaitedAnswer,
     BackgroundShellDetails,
     Command,
     Conversation,
@@ -20,5 +21,8 @@ export type {
     Requests,
     Subagent,
     SubagentRun,
+    SubagentTokens,
+    TerminalMenu,
+    TerminalMenuOption,
     ToolCall
 } from "./models.js";

@@ -109,6 +109,11 @@ export const ProjectRunChanged = "project-run:changed";
 export const ProjectAdded = "project:added";
 
 /**
+ * Name of the custom event "project:changed".
+ */
+export const ProjectChanged = "project:changed";
+
+/**
  * Name of the custom event "project:removing".
  */
 export const ProjectRemoving = "project:removing";
@@ -127,6 +132,11 @@ export const PullrequestsChanged = "pullrequests:changed";
  * Name of the custom event "remote-control:changed".
  */
 export const RemoteControlChanged = "remote-control:changed";
+
+/**
+ * Name of the custom event "sandbox:exits-changed".
+ */
+export const SandboxExitsChanged = "sandbox:exits-changed";
 
 /**
  * Name of the custom event "schedules:changed".
@@ -222,6 +232,21 @@ export const UsageBudgetReached = "usage:budget-reached";
  * Name of the custom event "usage:changed".
  */
 export const UsageChanged = "usage:changed";
+
+/**
+ * Name of the custom event "workflows:checks-changed".
+ */
+export const WorkflowsChecksChanged = "workflows:checks-changed";
+
+/**
+ * Name of the custom event "workflows:hold-changed".
+ */
+export const WorkflowsHoldChanged = "workflows:hold-changed";
+
+/**
+ * Name of the custom event "workflows:task-moved".
+ */
+export const WorkflowsTaskMoved = "workflows:task-moved";
 
 /**
  * Name of the custom event "worktree:creation-progress".

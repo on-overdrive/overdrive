@@ -1,0 +1,79 @@
+:host {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  height: var(--status-bar-height);
+  /* The panes and the sidebar keep a space-3 free below them: the bar
+     centres its items between them and the bottom of the window, away
+     from its sides. */
+  padding: 0 var(--space-6) var(--space-3);
+  background: var(--color-window);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  --status-item-height: 22px;
+}
+.spacer {
+  flex: 1;
+}
+/* Every item is a box of the same height, its text centred in it, so
+   labels, buttons and meters line up whatever their font. */
+.item,
+.attention,
+.ports,
+.scripts,
+.update {
+  display: inline-flex;
+  align-items: center;
+  height: var(--status-item-height);
+  line-height: 1;
+  white-space: nowrap;
+}
+.branch,
+.attention,
+.ports,
+.scripts,
+.update {
+  padding: 0 var(--space-4);
+}
+.branch,
+.ports {
+  gap: var(--space-2);
+}
+.attention {
+  border: none;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-status-waiting) 14%, transparent);
+  color: var(--color-status-waiting);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+.ports,
+.scripts {
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.ports:hover,
+.scripts:hover {
+  background: var(--color-hover);
+  color: var(--color-text-strong);
+}
+.update {
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-strong);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+.update:hover {
+  background: color-mix(in srgb, var(--color-accent) 22%, transparent);
+}
+.attention:hover {
+  background: color-mix(in srgb, var(--color-status-waiting) 24%, transparent);
+}

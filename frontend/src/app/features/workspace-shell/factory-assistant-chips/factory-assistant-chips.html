@@ -1,0 +1,27 @@
+<button
+  type="button"
+  class="chip"
+  [attr.title]="'Switch the model' | t"
+  (click)="openModels($event)"
+>
+  <app-agent-icon [provider]="settings.provider()" [size]="14" />
+  <span>{{ modelName() | t }}</span>
+  <app-icon name="chevronDown" [size]="11" />
+</button>
+@if (settings.efforts().length > 0) {
+  <button
+    type="button"
+    class="chip"
+    [attr.title]="'Reasoning effort' | t"
+    (click)="openEfforts($event)"
+  >
+    <app-icon name="gauge" [size]="14" />
+    <span>{{ effortName() | t }}</span>
+    <app-icon name="chevronDown" [size]="11" />
+  </button>
+}
+<button type="button" class="chip" [attr.title]="'Mode' | t" (click)="openModes($event)">
+  <app-icon name="shield" [size]="14" />
+  <span>{{ modeName() | t }}</span>
+  <app-icon name="chevronDown" [size]="11" />
+</button>

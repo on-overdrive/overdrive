@@ -18,6 +18,8 @@ type Tracker struct {
 	settings  SettingsStore
 	// projectsDirectory holds the Claude Code transcripts, read to count tokens.
 	projectsDirectory string
+	// transcripts keeps what was read of them.
+	transcripts transcriptLogs
 
 	// dailyMutex lets one reading of the token history run at a time.
 	dailyMutex sync.Mutex

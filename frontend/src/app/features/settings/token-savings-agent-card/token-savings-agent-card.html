@@ -1,0 +1,46 @@
+<h3 class="card-title">{{ 'Running agents' | t }}</h3>
+<div class="card">
+  <div class="row">
+    <span class="row-text">
+      <span class="row-label">{{ 'Compact automatically at' | t }}</span>
+      <span class="row-hint">{{
+        'The agent sums the conversation up once its context fills this much. Earlier keeps each message cheaper but forgets details sooner. Claude Code is told at launch; Overdrive asks Codex at the end of a turn. OpenCode and Pi keep their own setting.'
+          | t
+      }}</span>
+    </span>
+    <app-segmented-control
+      [options]="percentages"
+      [value]="'' + savings().autoCompactPercentage"
+      (valueChange)="store.change({ autoCompactPercentage: +$event })"
+    />
+  </div>
+  <label class="row">
+    <span class="row-text">
+      <span class="row-label">{{ 'Leave out the Overdrive tools' | t }}</span>
+      <span class="row-hint">{{
+        'Every message carries the definitions of the MCP tools of an agent. Without them, agents still reach the SSH connections through the Overdrive command line.'
+          | t
+      }}</span>
+    </span>
+    <input
+      type="checkbox"
+      class="switch"
+      [checked]="savings().leaveOutOverdriveTools"
+      (change)="store.change({ leaveOutOverdriveTools: $any($event.target).checked })"
+    />
+  </label>
+  <div class="row">
+    <span class="row-text">
+      <span class="row-label">{{ 'Pause automatic work at' | t }}</span>
+      <span class="row-hint">{{
+        'Scheduled tasks and the babysitter wait while the 5-hour or 7-day usage of Claude is this high, then go on. Only the limits of Claude are known.'
+          | t
+      }}</span>
+    </span>
+    <app-segmented-control
+      [options]="pausePercentages"
+      [value]="'' + savings().pauseAutomaticWorkAtPercentage"
+      (valueChange)="store.change({ pauseAutomaticWorkAtPercentage: +$event })"
+    />
+  </div>
+</div>

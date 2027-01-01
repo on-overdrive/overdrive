@@ -1,0 +1,16 @@
+:host {
+  display: block;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--color-field);
+}
+:host ::ng-deep .cm-mergeView {
+  height: 100%;
+}
+:host(.fit) {
+  overflow: visible;
+}
+:host(.fit) ::ng-deep .cm-mergeView {
+  height: auto;
+  overflow: visible;
+}

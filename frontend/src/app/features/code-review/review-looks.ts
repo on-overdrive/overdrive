@@ -1,5 +1,5 @@
 import { Importance, Severity, type Finding } from '@backend/features/codereview';
-import type { IconName } from '@shared/icon';
+import type { IconName } from '@shared/icon/icon';
 
 /** How an importance of the triage shows on a file. */
 export const IMPORTANCE_LOOKS: Record<string, { label: string; tone: string }> = {

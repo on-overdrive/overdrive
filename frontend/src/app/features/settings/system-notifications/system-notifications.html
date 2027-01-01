@@ -1,0 +1,29 @@
+@if (state(); as state) {
+  <div class="card">
+    <div class="row">
+      <span class="row-text">
+        <span class="row-label">{{ 'System permission' | t }}</span>
+        @if (state.allowed) {
+          <span class="row-hint">{{ 'The system lets notifications through' | t }}</span>
+        } @else {
+          <span class="row-hint blocked" role="alert">
+            {{
+              'The system blocks notifications. Allow overdrive in its notification settings.' | t
+            }}
+          </span>
+        }
+      </span>
+      <span class="actions">
+        @if (state.allowed) {
+          <button type="button" class="button" (click)="test()">
+            {{ 'Send a test' | t }}
+          </button>
+        } @else if (state.hasSettings) {
+          <button type="button" class="button" (click)="openSettings()">
+            {{ 'Open system settings' | t }}
+          </button>
+        }
+      </span>
+    </div>
+  </div>
+}

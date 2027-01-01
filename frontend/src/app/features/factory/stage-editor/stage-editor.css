@@ -1,0 +1,100 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+header {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+}
+.icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: none;
+  color: var(--color-text-strong);
+  cursor: pointer;
+}
+.icon:hover,
+.icon[aria-expanded='true'] {
+  border-color: var(--color-border-strong);
+  background: var(--color-hover);
+}
+.names {
+  flex: 1;
+  min-width: 0;
+}
+.workflow {
+  display: block;
+  padding: 0 var(--space-2);
+  overflow: hidden;
+  color: var(--color-text-subtle);
+  font-size: var(--text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* The name reads as the title of the panel, and shows its field once pointed at. */
+.name {
+  width: 100%;
+  padding: 1px var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-text-strong);
+  font: inherit;
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+.name:hover {
+  border-color: var(--color-border-strong);
+}
+.name:focus {
+  outline: none;
+  border-color: var(--color-accent);
+  background: var(--color-field);
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
+}
+section,
+footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--color-border);
+}
+app-segmented-control {
+  align-self: flex-start;
+}
+app-select-menu {
+  width: 100%;
+}
+.icons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.icons button {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: none;
+  cursor: pointer;
+}
+.icons button:hover {
+  background: var(--color-hover);
+}
+.icons button[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  background: var(--color-active);
+  color: var(--color-text-strong);
+}

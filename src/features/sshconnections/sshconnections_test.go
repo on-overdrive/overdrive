@@ -24,13 +24,13 @@ func TestArgumentsCarryTheSettingsOfTheConnection(t *testing.T) {
 		{
 			"run with every setting",
 			runArguments(full, "uptime"),
-			[]string{"ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "-o", "User=ops", "-o", "Port=2222",
+			[]string{"ssh", "-o", "BatchMode=no", "-o", "PasswordAuthentication=no", "-o", "KbdInteractiveAuthentication=no", "-o", "NumberOfPasswordPrompts=3", "-o", "ConnectTimeout=10", "-o", "User=ops", "-o", "Port=2222",
 				"-i", "~/.ssh/deploy", "-o", "IdentitiesOnly=yes", "-T", "--", "deploy.example.com", "uptime"},
 		},
 		{
 			"run on an alias of the ssh configuration",
 			runArguments(alias, "ls -la"),
-			[]string{"ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "-T", "--", "prod", "ls -la"},
+			[]string{"ssh", "-o", "BatchMode=no", "-o", "PasswordAuthentication=no", "-o", "KbdInteractiveAuthentication=no", "-o", "NumberOfPasswordPrompts=3", "-o", "ConnectTimeout=10", "-T", "--", "prod", "ls -la"},
 		},
 		{
 			"interactive session, without batch mode",
@@ -41,17 +41,17 @@ func TestArgumentsCarryTheSettingsOfTheConnection(t *testing.T) {
 		{
 			"upload",
 			uploadArguments(alias, "/work/build", "/srv/app"),
-			[]string{"scp", "-B", "-r", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "--", "/work/build", "prod:/srv/app"},
+			[]string{"scp", "-r", "-o", "BatchMode=no", "-o", "PasswordAuthentication=no", "-o", "KbdInteractiveAuthentication=no", "-o", "NumberOfPasswordPrompts=3", "-o", "ConnectTimeout=10", "--", "/work/build", "prod:/srv/app"},
 		},
 		{
 			"download from an IPv6 address",
 			downloadArguments(ipv6, "/var/log/app.log", "/work/app.log"),
-			[]string{"scp", "-B", "-r", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "--", "[fe80::1]:/var/log/app.log", "/work/app.log"},
+			[]string{"scp", "-r", "-o", "BatchMode=no", "-o", "PasswordAuthentication=no", "-o", "KbdInteractiveAuthentication=no", "-o", "NumberOfPasswordPrompts=3", "-o", "ConnectTimeout=10", "--", "[fe80::1]:/var/log/app.log", "/work/app.log"},
 		},
 		{
 			"forward",
 			forwardArguments(alias, 50123, "db.internal", 5432),
-			[]string{"ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "-N", "-o", "ExitOnForwardFailure=yes",
+			[]string{"ssh", "-o", "BatchMode=no", "-o", "PasswordAuthentication=no", "-o", "KbdInteractiveAuthentication=no", "-o", "NumberOfPasswordPrompts=3", "-o", "ConnectTimeout=10", "-N", "-o", "ExitOnForwardFailure=yes",
 				"-L", "127.0.0.1:50123:db.internal:5432", "--", "prod"},
 		},
 	}
@@ -71,7 +71,7 @@ func TestLocalPathsStayInsideTheWorktree(t *testing.T) {
 		t.Fatal(err)
 	}
 	if err := os.Symlink(outside, filepath.Join(worktree, "escape")); err != nil {
-		t.Fatal(err)
+		t.Skip("symbolic links unavailable")
 	}
 	cases := []struct {
 		path    string
@@ -116,7 +116,7 @@ func TestValidationRefusesNamesAndHostsSSHWouldMisread(t *testing.T) {
 		{Connection{Name: "prod", Host: "host", Port: 70000}, false},
 	}
 	for _, current := range cases {
-		if err := validate(current.connection); (err == nil) != current.valid {
+		if err := validate(normalized(current.connection)); (err == nil) != current.valid {
 			t.Errorf("%+v: valid = %v, error = %v", current.connection, current.valid, err)
 		}
 	}
@@ -161,7 +161,10 @@ func request(taskID string) AccessRequest {
 func answer(t *testing.T, gatekeeper *Gatekeeper, events recordedEvents, taskID string, decision Decision) error {
 	t.Helper()
 	result := make(chan error, 1)
-	go func() { result <- gatekeeper.Authorize(context.Background(), request(taskID)) }()
+	go func() {
+		_, err := gatekeeper.Authorize(context.Background(), request(taskID))
+		result <- err
+	}()
 	if name := <-events.names; name != "ssh:access-requested" {
 		t.Fatalf("published %s", name)
 	}
@@ -169,7 +172,7 @@ func answer(t *testing.T, gatekeeper *Gatekeeper, events recordedEvents, taskID 
 	if len(pending) != 1 {
 		t.Fatalf("pending = %+v", pending)
 	}
-	if err := gatekeeper.Decide(pending[0].ID, decision); err != nil {
+	if err := gatekeeper.Decide(pending[0].ID, decision, ""); err != nil {
 		t.Fatal(err)
 	}
 	err := <-result
@@ -194,14 +197,14 @@ func TestGatekeeperAsksUntilTheUserGrantsAScope(t *testing.T) {
 	if err := answer(t, gatekeeper, events, "task", DecisionTask); err != nil {
 		t.Fatal(err)
 	}
-	if err := gatekeeper.Authorize(context.Background(), request("task")); err != nil {
+	if _, err := gatekeeper.Authorize(context.Background(), request("task")); err != nil {
 		t.Fatalf("task grant not applied: %v", err)
 	}
 	// Another task of the project still asks, until the whole project is allowed.
 	if err := answer(t, gatekeeper, events, "other", DecisionProject); err != nil {
 		t.Fatal(err)
 	}
-	if err := gatekeeper.Authorize(context.Background(), request("other")); err != nil {
+	if _, err := gatekeeper.Authorize(context.Background(), request("other")); err != nil {
 		t.Fatalf("project grant not applied: %v", err)
 	}
 	grants, err := repository.Grants()
@@ -217,11 +220,11 @@ func TestGatekeeperGivesUpWhenTheAgentLeavesOrNobodyAnswers(t *testing.T) {
 
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
-	if err := gatekeeper.Authorize(ctx, request("task")); !failures.Is(err, failures.KindDenied) {
+	if _, err := gatekeeper.Authorize(ctx, request("task")); !failures.Is(err, failures.KindDenied) {
 		t.Fatalf("withdrawn request returned %v", err)
 	}
 	gatekeeper.waitLimit = time.Millisecond
-	if err := gatekeeper.Authorize(context.Background(), request("task")); !failures.Is(err, failures.KindDenied) {
+	if _, err := gatekeeper.Authorize(context.Background(), request("task")); !failures.Is(err, failures.KindDenied) {
 		t.Fatalf("unanswered request returned %v", err)
 	}
 	if pending := gatekeeper.Pending(); len(pending) != 0 {
@@ -255,15 +258,15 @@ func TestConnectionNamesAreUniqueIgnoringCase(t *testing.T) {
 }
 
 func TestExecuteReportsTheExitCodeAndTheTimeout(t *testing.T) {
-	result, err := execute(context.Background(), []string{"sh", "-c", "echo out; echo err >&2; exit 3"}, time.Minute)
+	result, err := execute(context.Background(), []string{"sh", "-c", "echo out; echo err >&2; exit 3"}, nil, time.Minute)
 	if err != nil || result.Output != "out\n" || result.Errors != "err\n" || result.ExitCode != 3 {
 		t.Fatalf("result = %+v, %v", result, err)
 	}
-	result, err = execute(context.Background(), []string{"sleep", "5"}, 10*time.Millisecond)
+	result, err = execute(context.Background(), []string{"sleep", "5"}, nil, 10*time.Millisecond)
 	if err != nil || !result.TimedOut {
 		t.Fatalf("result = %+v, %v", result, err)
 	}
-	if _, err := execute(context.Background(), []string{"overdrive-missing-executable"}, time.Minute); !failures.Is(err, failures.KindExecutableMissing) {
+	if _, err := execute(context.Background(), []string{"overdrive-missing-executable"}, nil, time.Minute); !failures.Is(err, failures.KindExecutableMissing) {
 		t.Fatalf("missing executable returned %v", err)
 	}
 }
@@ -287,7 +290,7 @@ func TestExplainSSHFailure(t *testing.T) {
 
 func TestTestSettingsRefusesAHostThatIsAnOption(t *testing.T) {
 	service := &Service{}
-	if _, err := service.TestSettings(Connection{Host: "-oProxyCommand=evil"}); !failures.Is(err, failures.KindInvalidInput) {
+	if _, err := service.TestSettings(Connection{Host: "-oProxyCommand=evil"}, ""); !failures.Is(err, failures.KindInvalidInput) {
 		t.Fatalf("tested an option as a host: %v", err)
 	}
 }

@@ -1,0 +1,53 @@
+<header>
+  <div class="words">
+    <h4>{{ 'Shared workflows' | t }}</h4>
+    <p>{{ 'Start from the workflow of a colleague, or from those of your team' | t }}</p>
+  </div>
+  <button type="button" class="button" (click)="blueprints.importFile()">
+    <app-icon name="download" [size]="14" />{{ 'Import a file' | t }}
+  </button>
+  <button
+    type="button"
+    class="button"
+    [disabled]="blueprints.connecting()"
+    (click)="blueprints.connect()"
+  >
+    <app-icon name="branch" [size]="14" />{{
+      (blueprints.connecting() ? 'Connecting…' : 'Connect a git repository') | t
+    }}
+  </button>
+</header>
+@for (repository of blueprints.repositories(); track repository.url) {
+  <section>
+    <div class="repository">
+      <app-icon name="branch" [size]="14" />
+      <span class="url monospace" [title]="repository.url">{{ repository.url }}</span>
+      <app-icon-button
+        icon="refresh"
+        label="Refresh"
+        [size]="14"
+        [disabled]="blueprints.refreshing().has(repository.url)"
+        (pressed)="blueprints.refresh(repository.url)"
+      />
+      <app-icon-button
+        icon="close"
+        label="Disconnect the repository"
+        [size]="14"
+        (pressed)="blueprints.disconnect(repository.url)"
+      />
+    </div>
+    @if (blueprints.failures()[repository.url]; as failure) {
+      <p class="problem">{{ failure }}</p>
+    }
+    @for (problem of repository.problems; track problem) {
+      <p class="problem">{{ problem }}</p>
+    }
+    <div class="workflows">
+      @for (workflow of repository.workflows; track $index) {
+        <app-workflow-card [workflow]="cardOf(workflow)" (chosen)="chosen.emit(workflow)" />
+      } @empty {
+        <p>{{ 'No workflow yet: export one and commit its file to this repository' | t }}</p>
+      }
+    </div>
+  </section>
+}

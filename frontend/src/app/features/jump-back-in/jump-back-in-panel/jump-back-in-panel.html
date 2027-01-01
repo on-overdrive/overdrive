@@ -1,0 +1,47 @@
+@if (recent().length > 0) {
+  <app-dialog-frame title="Jump back in" (closed)="store.close()">
+    <p class="hint">{{ 'Pick up where you left off' | t }}</p>
+    <ul>
+      @for (task of recent(); track task.id) {
+        @if (projects.find(task.projectId); as project) {
+          <li>
+            <label>
+              <input
+                type="checkbox"
+                [checked]="isSelected(task)"
+                (change)="toggle(task, $any($event.target).checked)"
+              />
+              <app-project-avatar
+                [name]="project.name"
+                [color]="project.avatarColor"
+                [letter]="project.avatarLetter"
+                [size]="22"
+              />
+              <span class="text">
+                <span class="title">{{ task.title }}</span>
+                <span class="details"
+                  >{{ project.name }} · {{ agents.displayName(task.providerIdentifier) }} ·
+                  {{ since(task) }}</span
+                >
+              </span>
+            </label>
+          </li>
+        }
+      }
+    </ul>
+    <ng-container dialog-footer>
+      <button type="button" class="button" (click)="store.close()">
+        {{ 'Not now' | t }}
+      </button>
+      <button
+        type="button"
+        class="button primary"
+        data-save
+        [disabled]="selected().length === 0"
+        (click)="resumeSelected()"
+      >
+        {{ 'Resume selected' | t }}
+      </button>
+    </ng-container>
+  </app-dialog-frame>
+}

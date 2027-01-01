@@ -1,0 +1,17 @@
+<button
+  type="button"
+  class="line"
+  [title]="'A message sent to the agent by another agent or by Overdrive, not by you' | t"
+  [attr.aria-expanded]="open()"
+  (click)="open.set(!open())"
+>
+  <app-icon [name]="icon()" [size]="12" />
+  <span class="sender">{{ sender() }}</span>
+  @if (!open()) {
+    <span class="summary">{{ summary() }}</span>
+  }
+  <app-icon class="chevron" [name]="open() ? 'chevronDown' : 'chevronRight'" [size]="10" />
+</button>
+@if (open()) {
+  <app-markdown-text class="body" [text]="message().body" />
+}

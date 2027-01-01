@@ -107,7 +107,7 @@ func (tracker *Tracker) Report(window string) (WindowReport, error) {
 		if len(readings) > 0 && readings[0].at.Before(since) {
 			since = readings[0].at
 		}
-		reading := readTranscripts(tracker.projectsDirectory, since)
+		reading := tracker.transcripts.readTranscripts(tracker.projectsDirectory, since)
 		answers := reading.answers
 		activity = &localActivity{answers: answers, dollarsPerPercent: dollarsPerPercent(samples, answers, window, since)}
 		report.Tokens = tokensSince(answers, startsAt)

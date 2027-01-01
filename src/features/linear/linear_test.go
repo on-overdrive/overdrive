@@ -63,6 +63,11 @@ func newLinearServer(t *testing.T) *httptest.Server {
 		case strings.HasPrefix(body.Query, "query AssignedIssues"):
 			_, _ = writer.Write([]byte(`{"data":{"viewer":{"assignedIssues":{"nodes":[{"identifier":"ENG-7","title":"Mine",` +
 				`"url":"https://linear.app/acme/issue/ENG-7","state":{"name":"Todo","type":"unstarted"},"team":{"name":"Engineering"}}]}}}}`))
+		case strings.HasPrefix(body.Query, "query ReadyIssues"):
+			_, _ = writer.Write([]byte(`{"data":{"viewer":{"assignedIssues":{"nodes":[` +
+				`{"identifier":"ENG-1","title":"Someday","priority":0,"priorityLabel":"No priority"},` +
+				`{"identifier":"ENG-2","title":"Low","priority":4,"priorityLabel":"Low"},` +
+				`{"identifier":"ENG-3","title":"Now","priority":1,"priorityLabel":"Urgent"}]}}}}`))
 		case strings.HasPrefix(body.Query, "query SearchIssues") && body.Variables["term"] == "login redirect":
 			_, _ = writer.Write([]byte(`{"data":{"searchIssues":{"nodes":[{"identifier":"ENG-42","title":"Fix the login redirect",` +
 				`"url":"https://linear.app/acme/issue/ENG-42","state":{"name":"Done","type":"completed"},"team":{"name":"Engineering"}}]}}}`))
@@ -172,6 +177,20 @@ func TestSearchIssues(t *testing.T) {
 				t.Fatalf("found %v, want %q", keys, testCase.want)
 			}
 		})
+	}
+}
+
+func TestReadyIssuesPutTheMostUrgentFirst(t *testing.T) {
+	results, err := connectedService(t).ReadyIssues()
+	if err != nil {
+		t.Fatal(err)
+	}
+	found := []string{}
+	for _, result := range results {
+		found = append(found, result.Key+" "+result.Priority)
+	}
+	if strings.Join(found, ",") != "ENG-3 Urgent,ENG-2 Low,ENG-1 " {
+		t.Fatalf("ready issues = %q", found)
 	}
 }
 

@@ -228,11 +228,13 @@ type Ports struct {
 	Schedules   Schedules
 	Hooks       Hooks
 	SSH         SSHConnections
+	Sandbox     Sandbox
 	Bots        Bots
 	Application Application
 	TaskAgents  TaskAgents
 	Reviews     Reviews
 	Teams       Teams
+	Stages      Stages
 	// Activity, optional, learns of the commands run.
 	Activity ActivityObserver
 }
@@ -245,6 +247,18 @@ type Teams interface {
 	// Wait returns a signal already raised or, without one, has the agent of
 	// the task told later. With next, only a signal raised from now on counts.
 	Wait(taskID string, agentID string, name string, next bool) (domain.TeamSignalWait, error)
+}
+
+// Stages moves the tasks through the workflow of the user.
+type Stages interface {
+	// Standing tells where a task is.
+	Standing(taskID string) (domain.WorkflowStanding, error)
+	// Finish ends the work of a stage; next names the one that follows, and
+	// may be empty when there is only one. The report is for who works there.
+	Finish(taskID string, finished string, next string, report string) (domain.WorkflowStanding, error)
+	// Move puts a task in a stage and tells its agent. An agent only follows
+	// the links of the workflow.
+	Move(taskID string, stage string, report string, byAgent bool) (domain.WorkflowStanding, error)
 }
 
 // Reviews reads the pull requests on the connected forges.
@@ -317,6 +331,33 @@ type Bots interface {
 	// Tell shows the user a message from the bot of the task, sent from the
 	// conversation of the agent.
 	Tell(fromTaskID string, agentID string, message string) error
+}
+
+// SandboxExit is a command an agent asks to run outside its sandbox.
+type SandboxExit struct {
+	TaskID     string
+	TerminalID string
+	Command    string
+	// Directory is where the agent runs the command from.
+	Directory string
+	Reason    string
+	// Timeout is zero for the default one.
+	Timeout time.Duration
+}
+
+// SandboxResult is the outcome of a command run outside the sandbox.
+type SandboxResult struct {
+	Output    string `json:"output"`
+	Errors    string `json:"errors"`
+	ExitCode  int    `json:"exitCode"`
+	Truncated bool   `json:"truncated"`
+	TimedOut  bool   `json:"timedOut"`
+}
+
+// Sandbox runs, once the user allowed it, a command outside the sandbox of an
+// agent. It waits while the user decides.
+type Sandbox interface {
+	Run(ctx context.Context, exit SandboxExit) (SandboxResult, error)
 }
 
 // SSHConnection is a connection an agent can ask to use.

@@ -72,6 +72,19 @@ func TestSearchIncludesUntrackedFiles(t *testing.T) {
 	}
 }
 
+// Regression: a failure listing the files of the repository was dropped, and
+// the search answered that nothing matched.
+func TestSearchReportsAGitFailure(t *testing.T) {
+	folder := repositoryWithSources(t)
+	if err := os.WriteFile(filepath.Join(folder, ".git", "index"), []byte("not an index"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	if _, err := serviceOver(folder).Search(context.Background(), "task", Query{Text: "hello"}); err == nil {
+		t.Fatal("a repository git cannot read gave no error")
+	}
+}
+
 func TestSearchRespectsCaseSensitivity(t *testing.T) {
 	service := serviceOver(repositoryWithSources(t))
 

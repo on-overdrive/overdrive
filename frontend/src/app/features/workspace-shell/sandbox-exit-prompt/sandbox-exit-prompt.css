@@ -1,0 +1,33 @@
+.prompt {
+  position: fixed;
+  right: var(--space-6);
+  bottom: calc(var(--status-bar-height) + var(--space-3));
+  z-index: 112;
+  width: 500px;
+  max-width: calc(100vw - 2 * var(--space-6));
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-overlay);
+}
+.origin {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.task {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-text-strong);
+  font: inherit;
+  font-weight: 600;
+  text-align: start;
+  cursor: pointer;
+}
+.task:hover {
+  text-decoration: underline;
+}
+.count {
+  margin-inline-start: auto;
+  color: var(--color-text-subtle);
+  font-size: var(--text-sm);
+}

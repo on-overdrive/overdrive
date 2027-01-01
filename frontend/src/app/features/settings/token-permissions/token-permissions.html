@@ -1,0 +1,11 @@
+<span>{{ 'Permissions the token needs:' | t }}</span>
+<ul>
+  @for (permission of permissions(); track permission.name) {
+    <li>
+      <span class="monospace">{{ permission.name }}</span> {{ permission.access | t }}
+    </li>
+  }
+</ul>
+@if (advice(); as advice) {
+  <span>{{ advice | t }}</span>
+}

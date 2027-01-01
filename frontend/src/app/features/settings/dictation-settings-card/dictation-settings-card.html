@@ -1,0 +1,122 @@
+<section>
+  <h3 class="card-title">{{ 'Voice dictation' | t }}</h3>
+  <div class="card">
+    <label class="row">
+      <span class="row-text">
+        <span class="row-label">{{ 'Dictate messages in the chat' | t }}</span>
+        <span class="row-hint">{{
+          'Shows the microphone of the chat. Off, Overdrive neither records nor transcribes.' | t
+        }}</span>
+      </span>
+      <input
+        type="checkbox"
+        class="switch"
+        [checked]="store.enabled()"
+        (change)="store.setEnabled($any($event.target).checked)"
+      />
+    </label>
+    @if (store.enabled()) {
+      <div class="row">
+        <span class="row-text">
+          <span class="row-label">whisper.cpp</span>
+          @if (store.status()?.executable; as executable) {
+            <span class="row-hint">{{ executable }}</span>
+          } @else if (installing()) {
+            <span class="row-hint">{{
+              'Installing whisper.cpp… This takes a minute or two.' | t
+            }}</span>
+          } @else if (store.status()?.installer) {
+            <span class="row-hint">{{
+              'Dictation runs whisper.cpp on this computer. It is not installed yet.' | t
+            }}</span>
+          } @else {
+            <span class="row-hint">
+              {{ 'Dictation runs whisper.cpp on this computer. Install it, then check again:' | t }}
+              <code>{{ installHint() }}</code>
+            </span>
+          }
+          @if (store.status()?.install?.failure; as failure) {
+            <span class="row-hint failure-text">{{ failure }}</span>
+          }
+        </span>
+        @if (!store.status()?.executable && store.status()?.installer) {
+          <button
+            type="button"
+            class="button small primary"
+            [disabled]="installing()"
+            (click)="install()"
+          >
+            {{ (installing() ? 'Installing…' : 'Install whisper.cpp') | t }}
+          </button>
+        } @else {
+          <button type="button" class="button small" (click)="refresh()">
+            {{ 'Check again' | t }}
+          </button>
+        }
+      </div>
+      @for (model of store.status()?.models ?? []; track model.identifier) {
+        <div class="row">
+          <label class="row-text model">
+            <input
+              type="radio"
+              name="dictation-model"
+              [checked]="store.activeModel() === model.identifier"
+              [disabled]="!model.installed"
+              (change)="store.setModel(model.identifier)"
+            />
+            <span class="row-text">
+              <span class="row-label">
+                {{ model.label | t }} <span class="size">{{ megabytes(model.size) }} MB</span>
+              </span>
+              <span class="row-hint">
+                @if (downloading(model)) {
+                  {{ 'Downloading… {percent}%' | t: { percent: percent() } }}
+                } @else {
+                  {{ model.description | t }}
+                }
+              </span>
+            </span>
+          </label>
+          @if (downloading(model)) {
+            <progress max="100" [value]="percent()"></progress>
+            <button type="button" class="button small" (click)="store.cancelDownload()">
+              {{ 'Cancel' | t }}
+            </button>
+          } @else if (model.installed) {
+            <button type="button" class="button small" (click)="remove(model)">
+              {{ 'Delete' | t }}
+            </button>
+          } @else {
+            <button
+              type="button"
+              class="button small"
+              [disabled]="busy()"
+              (click)="download(model)"
+            >
+              {{ 'Download' | t }}
+            </button>
+          }
+        </div>
+      }
+      @if (store.download()?.failure; as failure) {
+        @if (failure !== 'canceled') {
+          <p class="failure">{{ failure }}</p>
+        }
+      }
+      <div class="row">
+        <span class="row-text">
+          <span class="row-label">{{ 'Language' | t }}</span>
+          <span class="row-hint">{{
+            'Naming the language you speak makes short messages more accurate' | t
+          }}</span>
+        </span>
+        <app-select-menu
+          [label]="'Language' | t"
+          [options]="languages()"
+          [value]="store.language()"
+          (valueChange)="store.setLanguage($event)"
+        />
+      </div>
+    }
+  </div>
+</section>

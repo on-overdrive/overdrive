@@ -1,0 +1,24 @@
+@if (catalog()?.modelFlag) {
+  <div class="field">
+    <span class="field-label">{{ 'Model' | t }}</span>
+    <app-combobox
+      label="Model"
+      [placeholder]="defaults().model || 'Default model'"
+      [monospace]="true"
+      [options]="models()"
+      [value]="choice().model"
+      (valueChange)="change({ model: $event })"
+    />
+  </div>
+}
+@if (efforts().length > 1) {
+  <div class="field">
+    <span class="field-label">{{ 'Effort' | t }}</span>
+    <app-select-menu
+      [label]="'Effort' | t"
+      [options]="efforts()"
+      [value]="choice().effort"
+      (valueChange)="change({ effort: $event })"
+    />
+  </div>
+}

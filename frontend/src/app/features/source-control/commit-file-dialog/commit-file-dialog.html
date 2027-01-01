@@ -1,0 +1,19 @@
+<app-dialog-frame
+  [title]="
+    '{file} in {commit}' | t: { file: file().path, commit: hash().slice(0, shortHashLength) }
+  "
+  [width]="900"
+  (closed)="closed.emit()"
+>
+  @if (changes(); as changes) {
+    @for (change of changes; track change.path) {
+      <app-diff-file [change]="change" />
+    } @empty {
+      <p class="muted">{{ 'No content change' | t }}</p>
+    }
+  } @else if (failure()) {
+    <p class="failure">{{ failure() }}</p>
+  } @else {
+    <p class="muted">{{ 'Loading…' | t }}</p>
+  }
+</app-dialog-frame>

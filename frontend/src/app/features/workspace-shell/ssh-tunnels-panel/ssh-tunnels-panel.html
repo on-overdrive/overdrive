@@ -1,0 +1,24 @@
+<div class="backdrop" (click)="closed.emit()"></div>
+<section class="panel" role="dialog" [attr.aria-label]="'SSH tunnels' | t">
+  <header>{{ 'SSH tunnels' | t }}</header>
+  <ul>
+    @for (tunnel of store.tunnels(); track tunnel.id) {
+      <li>
+        <span class="text">
+          <span class="title monospace"
+            >127.0.0.1:{{ tunnel.localPort }} → {{ tunnel.remoteHost }}:{{
+              tunnel.remotePort
+            }}</span
+          >
+          <span class="details">{{ tunnel.connectionName }} · {{ taskTitle(tunnel.taskId) }}</span>
+        </span>
+        <app-icon-button
+          icon="close"
+          label="Close the tunnel"
+          [size]="14"
+          (pressed)="close(tunnel.id)"
+        />
+      </li>
+    }
+  </ul>
+</section>

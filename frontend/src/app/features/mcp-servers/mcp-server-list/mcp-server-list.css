@@ -1,0 +1,86 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: 0;
+  padding: var(--space-5);
+  overflow-y: auto;
+}
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: var(--space-4);
+}
+h2 {
+  margin: 0;
+  color: var(--color-text-subtle);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+li button,
+.import {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  width: 100%;
+  min-height: 32px;
+  padding: 0 var(--space-4);
+  border: none;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+}
+li button:hover,
+.import:hover {
+  background: var(--color-hover);
+}
+li button[aria-current='true'] {
+  background: var(--color-selection);
+  color: var(--color-text-strong);
+  font-weight: 500;
+}
+li button.off .name {
+  color: var(--color-text-subtle);
+}
+.name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+li app-icon {
+  color: var(--color-text-subtle);
+}
+.state {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-border-strong);
+}
+.state[data-state='ready'] {
+  background: var(--color-success);
+}
+.state[data-state='failed'] {
+  background: var(--color-danger);
+}
+.empty {
+  margin: 0;
+  padding: 0 var(--space-4);
+  color: var(--color-text-subtle);
+}
+.import {
+  margin-top: var(--space-3);
+  color: var(--color-text-muted);
+}

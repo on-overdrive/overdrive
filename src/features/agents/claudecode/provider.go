@@ -2,10 +2,12 @@
 package claudecode
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"sync"
@@ -38,10 +40,17 @@ type Provider struct {
 	projectsDirectory string
 	// sessionsDirectory holds one file per running Claude Code process.
 	sessionsDirectory string
-	mutex             sync.Mutex
+	// system is the one Claude Code runs on, as Go names it.
+	system string
+	// gitCopiesFolder keeps the copies of Git the sandboxes use.
+	gitCopiesFolder string
+	mutex           sync.Mutex
 	// accounts returns the configuration folders of the Claude accounts,
 	// whose transcripts and processes are looked for too; nil for none.
 	accounts func() []string
+	// defaultAccount returns the configuration folder of the default Claude
+	// account, empty for the one Claude Code uses on its own; nil for none.
+	defaultAccount func() string
 }
 
 // UseAccounts makes the provider look for transcripts and processes in the
@@ -50,6 +59,32 @@ func (provider *Provider) UseAccounts(directories func() []string) {
 	provider.mutex.Lock()
 	defer provider.mutex.Unlock()
 	provider.accounts = directories
+}
+
+// UseDefaultAccount makes the provider open the configuration files of the
+// default Claude account, whose folder is asked for each time.
+func (provider *Provider) UseDefaultAccount(directory func() string) {
+	provider.mutex.Lock()
+	defer provider.mutex.Unlock()
+	provider.defaultAccount = directory
+}
+
+// defaultAccountDirectory returns the configuration folder of the default
+// Claude account.
+func (provider *Provider) defaultAccountDirectory() string {
+	return cmp.Or(provider.addedDefaultAccount(), ConfigurationDirectory())
+}
+
+// addedDefaultAccount returns the folder of the default account when the user
+// added it, empty for the one Claude Code uses on its own.
+func (provider *Provider) addedDefaultAccount() string {
+	provider.mutex.Lock()
+	defaultAccount := provider.defaultAccount
+	provider.mutex.Unlock()
+	if defaultAccount == nil {
+		return ""
+	}
+	return defaultAccount()
 }
 
 // folders returns a folder of each Claude account, such as its "projects",
@@ -76,6 +111,7 @@ func New() *Provider {
 	return &Provider{
 		projectsDirectory: ProjectsDirectory(),
 		sessionsDirectory: filepath.Join(ConfigurationDirectory(), "sessions"),
+		system:            runtime.GOOS,
 	}
 }
 
@@ -142,9 +178,10 @@ func (provider *Provider) ReportsRequests() bool {
 
 // Launch starts a new Claude Code session with a known identifier.
 func (provider *Provider) Launch(request agents.LaunchRequest) (agents.Launch, error) {
+	request, confined := provider.confine(request)
 	sessionIdentifier := domain.NewIdentifier()
 	arguments := append([]string{executable, "--session-id", sessionIdentifier}, commonArguments(request)...)
-	return agents.Launch{Arguments: withPrompt(arguments, request.Prompt), SessionIdentifier: sessionIdentifier, Environment: environment(request)}, nil
+	return agents.Launch{Arguments: withPrompt(arguments, request.Prompt), SessionIdentifier: sessionIdentifier, Environment: confinedEnvironment(environment(request), confined), Confinement: confined}, nil
 }
 
 // withPrompt ends the arguments with the prompt, if any: after "--", so a
@@ -164,12 +201,13 @@ func (provider *Provider) Resume(request agents.LaunchRequest, sessionIdentifier
 	if sessionIdentifier != "" && !provider.hasTranscript(sessionIdentifier) {
 		return provider.Launch(request)
 	}
+	request, confined := provider.confine(request)
 	if sessionIdentifier == "" {
 		arguments := append([]string{executable, "--continue"}, commonArguments(request)...)
-		return agents.Launch{Arguments: withPrompt(arguments, request.Prompt), Environment: environment(request)}, nil
+		return agents.Launch{Arguments: withPrompt(arguments, request.Prompt), Environment: confinedEnvironment(environment(request), confined), Confinement: confined}, nil
 	}
 	arguments := append([]string{executable, "--resume", sessionIdentifier}, commonArguments(request)...)
-	return agents.Launch{Arguments: withPrompt(arguments, request.Prompt), SessionIdentifier: sessionIdentifier, Environment: environment(request)}, nil
+	return agents.Launch{Arguments: withPrompt(arguments, request.Prompt), SessionIdentifier: sessionIdentifier, Environment: confinedEnvironment(environment(request), confined), Confinement: confined}, nil
 }
 
 // environment tells Claude Code when to compact, when the user chose it, and
@@ -203,13 +241,23 @@ func commonArguments(request agents.LaunchRequest) []string {
 		// the arguments after it.
 		arguments = append(arguments, "--disallowedTools", tools)
 	}
-	if request.HookExecutable != "" {
-		arguments = append(arguments, "--settings", hookSettings(request.HookExecutable, request.MCPServers))
+	if request.HookExecutable != "" || request.Sandbox != nil {
+		arguments = append(arguments, "--settings", launchSettings(request))
 	}
-	if instructions := agents.ReadContext(request.ContextFile); instructions != "" {
+	if instructions := instructionsOf(request); instructions != "" {
 		arguments = append(arguments, "--append-system-prompt", instructions)
 	}
 	return append(arguments, request.ExtraArguments...)
+}
+
+// instructionsOf is the context of the task, with the way out of the sandbox
+// for an agent that works in one.
+func instructionsOf(request agents.LaunchRequest) string {
+	instructions := agents.ReadContext(request.ContextFile)
+	if request.Sandbox == nil {
+		return instructions
+	}
+	return strings.TrimLeft(strings.TrimRight(instructions, "\n")+"\n\n"+sandboxInstructions, "\n")
 }
 
 // questionTools match the tools that wait for the user.
@@ -243,9 +291,24 @@ type permissionsSetting struct {
 }
 
 type settingsDocument struct {
-	Hooks       map[string][]hookMatcher `json:"hooks"`
-	StatusLine  statusLineSetting        `json:"statusLine"`
+	Hooks       map[string][]hookMatcher `json:"hooks,omitempty"`
+	StatusLine  *statusLineSetting       `json:"statusLine,omitempty"`
 	Permissions *permissionsSetting      `json:"permissions,omitempty"`
+	Sandbox     *sandboxSetting          `json:"sandbox,omitempty"`
+}
+
+// launchSettings are the settings Overdrive gives Claude Code at launch: its
+// hooks, and its sandbox when the user asked for one.
+func launchSettings(request agents.LaunchRequest) string {
+	settings := settingsDocument{}
+	if request.HookExecutable != "" {
+		settings = hookSettings(request.HookExecutable, request.MCPServers)
+	}
+	if request.Sandbox != nil {
+		settings.Sandbox = sandboxSettings(*request.Sandbox)
+	}
+	encoded, _ := json.Marshal(settings)
+	return string(encoded)
 }
 
 // hookSettings declares the Claude Code hooks that report the state of the
@@ -254,7 +317,7 @@ type settingsDocument struct {
 // line command still shows the user's own status line. The tools of the MCP
 // servers of Overdrive need no permission from Claude Code: Overdrive asks
 // the user itself before they act.
-func hookSettings(hookExecutable string, mcpServers []agents.MCPServer) string {
+func hookSettings(hookExecutable string, mcpServers []agents.MCPServer) settingsDocument {
 	matcherFor := func(event string) []hookMatcher {
 		return []hookMatcher{{Hooks: []hookCommand{{Type: "command", Command: agents.HookShellCommand(hookExecutable, event)}}}}
 	}
@@ -279,7 +342,7 @@ func hookSettings(hookExecutable string, mcpServers []agents.MCPServer) string {
 			// the agent; otherwise these hooks decide nothing and the terminal asks.
 			"PermissionRequest": {{Hooks: []hookCommand{answerHook(hookExecutable, agents.HookEventPermission)}}},
 		},
-		StatusLine: statusLineSetting{Type: "command", Command: agents.HookShellCommand(hookExecutable, agents.HookEventStatusLine)},
+		StatusLine: &statusLineSetting{Type: "command", Command: agents.HookShellCommand(hookExecutable, agents.HookEventStatusLine)},
 	}
 	if len(mcpServers) > 0 {
 		settings.Permissions = &permissionsSetting{}
@@ -287,8 +350,7 @@ func hookSettings(hookExecutable string, mcpServers []agents.MCPServer) string {
 			settings.Permissions.Allow = append(settings.Permissions.Allow, "mcp__"+server.Name)
 		}
 	}
-	encoded, _ := json.Marshal(settings)
-	return string(encoded)
+	return settings
 }
 
 type mcpServerSetting struct {

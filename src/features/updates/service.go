@@ -8,6 +8,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strings"
 	"sync"
 	"time"
 
@@ -64,6 +65,9 @@ type Release struct {
 	// Changes lists every version between the running one and this release,
 	// newest first.
 	Changes []ChangelogVersion `json:"changes"`
+	// Older tells that this release is older than the running version: the
+	// user chose to go back to it.
+	Older bool `json:"older"`
 }
 
 // Status is the update state the frontend renders.
@@ -80,8 +84,15 @@ type Status struct {
 
 // Service exposes update checks to the application layer.
 type Service struct {
-	mutex             sync.RWMutex
-	controller        Controller
+	mutex      sync.RWMutex
+	controller Controller
+	// checking lets one check run at a time, so that a periodic check never
+	// looks for the version another one chose.
+	checking sync.Mutex
+	versions VersionSource
+	// chosenVersion is the version the check under way looks for, empty
+	// when it looks for the newest one.
+	chosenVersion     string
 	changelog         ChangelogSource
 	checkInstallation func() error
 	release           *Release
@@ -179,11 +190,26 @@ func (service *Service) Status() Status {
 // installs nothing: Install does, once the user has confirmed. While an update
 // is being installed, it reports that update instead of checking again.
 func (service *Service) Check() (Status, error) {
-	service.mutex.RLock()
+	return service.check("")
+}
+
+// check looks for the chosen version, or for the newest one when chosen is
+// empty.
+func (service *Service) check(chosen string) (Status, error) {
+	service.checking.Lock()
+	defer service.checking.Unlock()
+
+	service.mutex.Lock()
 	controller := service.controller
 	changelog := service.changelog
 	release := service.release
-	service.mutex.RUnlock()
+	service.chosenVersion = chosen
+	service.mutex.Unlock()
+	defer func() {
+		service.mutex.Lock()
+		service.chosenVersion = ""
+		service.mutex.Unlock()
+	}()
 
 	if controller == nil {
 		return Status{}, ErrNotConfigured
@@ -292,7 +318,8 @@ func isInstalling(state updater.State) bool {
 // describeRelease turns the release found by the updater into the one shown
 // to the user. The changes come from the changelog of the release tag, which
 // covers every version skipped since the running one; the release notes are
-// the fallback when it cannot be read.
+// the fallback when it cannot be read. What the running version already
+// listed is left out.
 func describeRelease(
 	operationContext context.Context,
 	found *updater.Release,
@@ -308,6 +335,12 @@ func describeRelease(
 	if !found.PublishedAt.IsZero() {
 		release.PublishedAt = found.PublishedAt.Format(time.RFC3339)
 	}
+	if isReleaseVersion(currentVersion) && compareVersions(found.Version, currentVersion) < 0 {
+		// Going back: the notes of that version are all there is to show.
+		release.Older = true
+		release.Changes = parseReleaseNotes(found.Version, found.Notes)
+		return release
+	}
 
 	if changelog != nil {
 		tag := metadataString(found.Metadata, releaseTagKey)
@@ -316,12 +349,32 @@ func describeRelease(
 		}
 		if content, err := changelog.Changelog(operationContext, tag); err == nil {
 			release.Changes = changesBetween(parseChangelog(content), currentVersion, found.Version)
+			if len(release.Changes) > 0 && isPrerelease(currentVersion) {
+				release.Changes = withoutKnownChanges(operationContext, release.Changes, currentVersion, changelog)
+				return release
+			}
 		}
 	}
 	if len(release.Changes) == 0 {
 		release.Changes = parseReleaseNotes(found.Version, found.Notes)
 	}
 	return release
+}
+
+// withoutKnownChanges leaves out the changes the running development version
+// already listed: such versions keep theirs under Unreleased until the stable
+// one. Every change is kept when its changelog cannot be read.
+func withoutKnownChanges(
+	operationContext context.Context,
+	changes []ChangelogVersion,
+	currentVersion string,
+	changelog ChangelogSource,
+) []ChangelogVersion {
+	content, err := changelog.Changelog(operationContext, releaseTagStart+strings.TrimPrefix(currentVersion, releaseTagStart))
+	if err != nil {
+		return changes
+	}
+	return changesMissingFrom(changes, parseChangelog(content))
 }
 
 func metadataString(metadata map[string]any, key string) string {

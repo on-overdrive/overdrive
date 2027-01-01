@@ -1,5 +1,5 @@
 import { TaskKind, TaskStatus, type Task } from '@backend/domain';
-import type { SelectMenuOption } from '@shared/select-menu';
+import type { SelectMenuOption } from '@shared/select-menu/select-menu';
 
 /** The names of the two worktrees that go by no title, already translated. */
 export interface DestinationNames {

@@ -1,0 +1,36 @@
+<input
+  #field
+  class="text-input monospace"
+  spellcheck="false"
+  autocomplete="off"
+  role="combobox"
+  aria-autocomplete="list"
+  [attr.aria-expanded]="suggestions().length > 0"
+  [attr.aria-label]="label()"
+  [placeholder]="placeholder()"
+  [value]="value()"
+  (input)="edit($any($event.target))"
+  (click)="follow($any($event.target))"
+  (keyup.arrowleft)="follow($any($event.target))"
+  (keyup.arrowright)="follow($any($event.target))"
+  (keydown)="navigate($event)"
+  (blur)="token.set(undefined)"
+/>
+@if (suggestions().length > 0) {
+  <ul role="listbox">
+    @for (flag of suggestions(); track flag.name; let index = $index) {
+      <li
+        role="option"
+        [attr.aria-selected]="index === highlighted()"
+        (mousedown)="$event.preventDefault(); complete(flag)"
+        (mouseenter)="highlighted.set(index)"
+      >
+        <span class="name monospace">{{ flag.name }}</span>
+        @if (flag.value) {
+          <span class="value monospace">{{ flag.value }}</span>
+        }
+        <span class="description">{{ flag.description | t }}</span>
+      </li>
+    }
+  </ul>
+}

@@ -1,0 +1,87 @@
+<button type="button" class="new" [disabled]="starting()" (click)="started.emit()">
+  <span class="plus"><app-icon name="plus" [size]="12" /></span>
+  {{ 'New conversation' | t }}
+</button>
+<div class="tools">
+  <label class="search">
+    <app-icon name="search" [size]="12" />
+    <input
+      type="search"
+      spellcheck="false"
+      [attr.aria-label]="'Search the conversations' | t"
+      [placeholder]="'Search the conversations' | t"
+      [value]="query()"
+      (input)="query.set($any($event.target).value)"
+    />
+  </label>
+  <app-icon-button
+    icon="filter"
+    [label]="'Sort: {sort}' | t: { sort: sortLabel() }"
+    [size]="14"
+    (pressed)="openSortMenu($event)"
+  />
+</div>
+<div class="days">
+  @if (arranged().pinned.length > 0) {
+    <section>
+      <h2>{{ 'Pinned' | t }}</h2>
+      @for (conversation of arranged().pinned; track conversation.terminalId) {
+        <ng-container *ngTemplateOutlet="row; context: { $implicit: conversation }" />
+      }
+    </section>
+  }
+  @for (entry of arranged().folders; track entry.folder.id) {
+    <app-conversation-folder
+      [folder]="entry.folder"
+      [collapsed]="organizer.isCollapsed(entry.folder.id)"
+      [count]="entry.conversations.length"
+      (toggled)="organizer.toggleCollapsed(entry.folder.id)"
+      (renamed)="organizer.renameFolder(bot().id, entry.folder.id, $event)"
+      (deleted)="deleteFolder(entry.folder.id)"
+      (received)="move($event, entry.folder.id)"
+      (folderDropped)="
+        organizer.reorderFolder(bot().id, $event.folderId, entry.folder.id, $event.place)
+      "
+    >
+      @for (conversation of entry.conversations; track conversation.terminalId) {
+        <ng-container *ngTemplateOutlet="row; context: { $implicit: conversation }" />
+      }
+    </app-conversation-folder>
+  }
+  @for (day of days(); track day.label) {
+    <section (dragover)="allowDropOut($event)" (drop)="dropOut($event)">
+      @if (showDays()) {
+        <h2>{{ day.label | t }}</h2>
+      }
+      @for (conversation of day.conversations; track conversation.terminalId) {
+        <ng-container *ngTemplateOutlet="row; context: { $implicit: conversation }" />
+      }
+    </section>
+  }
+  @if (searching() && matched().size === 0 && !searchPending()) {
+    <p class="empty">{{ 'No conversation matches' | t }}</p>
+  }
+</div>
+<ng-template #row let-conversation>
+  <app-bot-conversation-item
+    [bot]="bot()"
+    [conversation]="conversation"
+    [status]="statuses.statusOf(conversation.terminalId)"
+    [selected]="selectedTerminalId() === conversation.terminalId"
+    [pinned]="conversation.pinned"
+    [excerpt]="excerpts()[conversation.terminalId] ?? ''"
+    [folders]="folders()"
+    [folderId]="conversation.folderId"
+    (picked)="picked.emit(conversation)"
+    (renamed)="renamed.emit({ conversation, title: $event })"
+    (removed)="removed.emit(conversation)"
+    (pinToggled)="pin(conversation)"
+    (movedTo)="move(conversation.terminalId, $event)"
+    (newFolderAsked)="newFolder(conversation.terminalId)"
+  />
+</ng-template>
+<app-resize-handle
+  [label]="'Resize the list of conversations' | t"
+  (moved)="resize($event)"
+  (reset)="panels.resetBotConversations()"
+/>

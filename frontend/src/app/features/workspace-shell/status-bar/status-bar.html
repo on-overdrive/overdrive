@@ -1,0 +1,65 @@
+@if (branchTask(); as task) {
+  <span class="item branch monospace"
+    ><app-icon name="branch" [size]="13" />{{ task.branch || ('preparing…' | t) }}</span
+  >
+}
+<span class="spacer"></span>
+@if (items.isShown('scripts') && globalRuns.visibleRuns().length > 0 && !globalRuns.open()) {
+  <button type="button" class="scripts" (click)="globalRuns.open.set(true)">
+    {{
+      (globalRuns.runningCount() === 0
+        ? 'Scripts'
+        : globalRuns.runningCount() === 1
+          ? '1 script running'
+          : '{count} scripts running'
+      ) | t: { count: globalRuns.runningCount() }
+    }}
+  </button>
+}
+@if (items.isShown('tunnels') && ssh.tunnels().length > 0) {
+  <button type="button" class="ports" (click)="tunnelsOpen.set(true)">
+    {{
+      (ssh.tunnels().length === 1 ? '1 SSH tunnel' : '{count} SSH tunnels')
+        | t: { count: ssh.tunnels().length }
+    }}
+  </button>
+}
+@if (items.isShown('plugins')) {
+  <app-plugin-status-items />
+}
+@if (items.isShown('ports')) {
+  <button type="button" class="ports" (click)="panels.portsOpen.set(true)">
+    <app-icon name="ports" [size]="13" />{{ 'Ports' | t }}
+  </button>
+}
+@if (updates.hint(); as hint) {
+  <button type="button" class="update" (click)="updates.openDialog()">
+    {{ hint | t }}
+  </button>
+}
+@if (items.isShown('usage')) {
+  <app-plan-usage />
+}
+@if (items.isShown('attention') && attentionCount() > 0) {
+  <button type="button" class="attention" (click)="openAttention()">
+    {{
+      (attentionCount() > 1 ? '{count} tasks need you' : '1 task needs you')
+        | t: { count: attentionCount() }
+    }}
+  </button>
+}
+@if (items.isShown('remoteControl')) {
+  <app-remote-control-button />
+}
+@if (items.isShown('notifications')) {
+  <app-notification-button />
+}
+@if (items.isShown('stayAwake')) {
+  <app-stay-awake-button />
+}
+@if (attentionOpen()) {
+  <app-attention-panel (closed)="attentionOpen.set(false)" />
+}
+@if (tunnelsOpen() && ssh.tunnels().length > 0) {
+  <app-ssh-tunnels-panel (closed)="tunnelsOpen.set(false)" />
+}

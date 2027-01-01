@@ -1,0 +1,16 @@
+<button
+  type="button"
+  role="option"
+  [attr.aria-selected]="active()"
+  (click)="chosen.emit()"
+  (mousemove)="hovered.emit()"
+>
+  @if (entry().icon; as icon) {
+    <app-icon [name]="icon" [size]="14" />
+  }
+  <span class="title">{{ entry().title | t }}</span>
+  <span class="detail">{{ entry().detail | t }}</span>
+  @if (entry().shortcut; as shortcut) {
+    <app-keyboard-hint [shortcut]="shortcut" />
+  }
+</button>

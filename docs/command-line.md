@@ -85,6 +85,35 @@ tasks started from one workspace: give those of each change their own names.
 Bots lead no team, and neither does a task created with `--no-agent` join one.
 Deleting the lead leaves its members as tasks of their own.
 
+## Stages
+
+The stages are those of the factory, an experiment to turn on in the settings,
+under General. While it is off, agents hear nothing of them.
+
+Each agent is told the stage of its task in the workflow of the factory, the
+instruction of that stage and the stages that may follow. It moves the task on
+itself once the work of the stage is done:
+
+```sh
+"$OVERDRIVE_CLI" stage show
+"$OVERDRIVE_CLI" stage finish "Implementation" --report "Added the cart; no test covers discounts"
+"$OVERDRIVE_CLI" stage finish "Review" --next "Implementation"
+"$OVERDRIVE_CLI" stage move login --to "Review"
+```
+
+`--report` tells whoever works in the next stage what was done, found and left.
+It is needed when that stage goes on in another conversation. When the stage
+asks for checks, `stage finish` answers at once that they run: the agent ends its
+turn, the task moves on once they pass, and the agent is told what fails.
+
+`stage finish` answers with the new stage and its instruction, which the agent
+goes on with in the same turn. An agent only follows the links of the workflow,
+and does not end a stage that is for you. When you ask for changes, in the
+factory or in its chat, it takes the task back to its stage with
+`stage move --to "Implementation"`, then finishes that stage again. A task also
+moves when its pull request opens or is merged, to the stage that takes those;
+its agent then gets the instruction of that stage, unless it is stopped.
+
 ## Agents that share a folder
 
 Two agents can work in the same workspace, each in its tab: they share its
@@ -171,6 +200,29 @@ alone, unless you ask them to change it: `--save` does that.
 `overdrive ssh` lets the agent of a task use the SSH connections you saved,
 once you allow it. See [SSH connections](ssh-connections.md).
 
+## Leaving the sandbox
+
+An agent whose sandbox blocks a command can ask you to run it outside, with
+`overdrive sandbox run --reason TEXT -- COMMAND` or the `sandbox_run` tool. The
+request shows in its chat, in the factory, or over the window elsewhere, and
+Overdrive runs nothing until you answer, whatever the permission mode of the
+agent:
+
+- **Deny** tells the agent, which looks for another way.
+- **Allow once** runs the command this time.
+- **Allow for this session** also allows it until the agent stops.
+- **Always for this project** also allows it for every agent of the project,
+  until you revoke it in the settings of the agent, under Sandbox. Given for the
+  command of the [checks](workflows.md#before-a-task-moves-on) at the root of the
+  worktree, it lets the checks run outside the sandbox too.
+
+The last two allow this exact command in this folder: `docker compose up` does
+not allow `docker compose down`. An agent can still change a script such a
+command starts, like `./deploy.sh`. The command runs with all your rights, for
+2 minutes unless the agent asks for more, up to 30. A request left without an
+answer for 10 minutes counts as denied. On Windows, where the sandbox holds the
+whole agent, agents cannot leave it yet.
+
 ## Pull requests
 
 `overdrive review board` lists your open pull requests on the connected forges,
@@ -184,7 +236,8 @@ Claude Code, Codex and OpenCode start with the `overdrive` MCP server,
 `overdrive mcp`, which serves these commands as tools: `pull_requests_list`,
 `pull_request_status`, `project_list`, `task_list`, `task_show`,
 `task_create`, `task_read`, `task_send`, `team_show`, `team_signal`,
-`team_wait`, `app_run`, `app_logs`, `app_stop`,
+`team_wait`, `stage_show`, `stage_finish`, `stage_move`, `app_run`, `app_logs`,
+`app_stop`, `sandbox_run` for agents in a sandbox,
 and the `ssh_` tools. Agents started earlier get them when they start again.
 Settings > Token savings turns each tool off, or all of them at once.
 

@@ -1,0 +1,31 @@
+<header>
+  <app-segmented-control [options]="scopeOptions" [(value)]="scope" />
+  <app-icon-button icon="refresh" label="Refresh" (pressed)="reload()" />
+</header>
+@if (failure()) {
+  <p class="error">{{ failure() }}</p>
+}
+<div class="commits">
+  @for (commit of commits(); track commit.hash; let index = $index) {
+    <app-commit-row
+      [commit]="commit"
+      [row]="rows()[index]"
+      [lanes]="lanes()"
+      [expanded]="commit.hash === expandedHash()"
+      (toggled)="toggle(commit.hash)"
+      (menuRequested)="openMenu($event, commit)"
+    />
+    @if (commit.hash === expandedHash()) {
+      <app-commit-details
+        [worktreePath]="worktreePath()"
+        [hash]="commit.hash"
+        [lanes]="lanes()"
+        [continuingLanes]="continuingLanes(rows()[index])"
+      />
+    }
+  } @empty {
+    @if (!failure()) {
+      <app-empty-state icon="branch" title="No commit yet" />
+    }
+  }
+</div>

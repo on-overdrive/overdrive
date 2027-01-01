@@ -61,10 +61,18 @@ export function DefaultAgent(): $CancellablePromise<string> {
 /**
  * LaunchArguments returns the arguments the options of an agent add to its
  * command, for a kind of work; none for an agent without options. What is
- * chosen for this start wins over the options of the work.
+ * chosen for this start wins over the options of the work, as does a mode.
  */
-export function LaunchArguments(identifier: string, work: domain$0.AgentWork, chosen: $models.WorkOptions): $CancellablePromise<string[] | null> {
-    return $Call.ByID(1671846917, identifier, work, chosen);
+export function LaunchArguments(identifier: string, work: domain$0.AgentWork, chosen: $models.WorkOptions, mode: string): $CancellablePromise<string[] | null> {
+    return $Call.ByID(1671846917, identifier, work, chosen, mode);
+}
+
+/**
+ * Mode is the mode an agent starts in when one is chosen for it, or none;
+ * empty for an agent without modes.
+ */
+export function Mode(identifier: string, chosen: string): $CancellablePromise<string> {
+    return $Call.ByID(3520809087, identifier, chosen);
 }
 
 /**
@@ -89,6 +97,15 @@ export function PrepareConfigurationFile(identifier: string, path: string): $Can
  */
 export function Providers(): $CancellablePromise<$models.Available[] | null> {
     return $Call.ByID(3571309646);
+}
+
+/**
+ * Sandbox returns the sandbox of an agent working in a directory, nil when it
+ * runs free. Nothing is confined unless the options of the agent ask for it;
+ * the choice for one agent may only leave it out.
+ */
+export function Sandbox(identifier: string, workingDirectory: string, choice: domain$0.SandboxChoice): $CancellablePromise<$models.Sandbox | null> {
+    return $Call.ByID(4190243387, identifier, workingDirectory, choice);
 }
 
 /**
@@ -145,11 +162,4 @@ export function StartAgentOnBranch(): $CancellablePromise<boolean> {
  */
 export function UpdateCLI(identifier: string, terminalID: string): $CancellablePromise<void> {
     return $Call.ByID(360303569, identifier, terminalID);
-}
-
-/**
- * UseUpdateTerminals gives the service the terminals updates run in.
- */
-export function UseUpdateTerminals(terminals: $models.UpdateTerminals): $CancellablePromise<void> {
-    return $Call.ByID(778454127, terminals);
 }

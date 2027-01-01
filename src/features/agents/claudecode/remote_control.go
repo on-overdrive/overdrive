@@ -14,6 +14,7 @@ const remoteSessionPage = "https://claude.ai/code/"
 // of the sessions folder.
 type runningSession struct {
 	SessionID string `json:"sessionId"`
+	ProcessID int    `json:"pid"`
 	// BridgeSessionID names the session on the web while remote control is on.
 	BridgeSessionID string `json:"bridgeSessionId"`
 	UpdatedAt       int64  `json:"updatedAt"`
@@ -22,8 +23,17 @@ type runningSession struct {
 // RemoteSessionURL returns the page of a running session on claude.ai, empty
 // while its remote control is off.
 func (provider *Provider) RemoteSessionURL(sessionIdentifier string) string {
-	if sessionIdentifier == "" {
+	session, found := provider.findRunningSession(sessionIdentifier)
+	if !found || session.BridgeSessionID == "" {
 		return ""
+	}
+	return remoteSessionPage + url.PathEscape(session.BridgeSessionID)
+}
+
+// findRunningSession returns what the process of a session tells about itself.
+func (provider *Provider) findRunningSession(sessionIdentifier string) (runningSession, bool) {
+	if sessionIdentifier == "" {
+		return runningSession{}, false
 	}
 	paths := []string{}
 	for _, folder := range provider.folders(provider.sessionsDirectory, "sessions") {
@@ -48,8 +58,5 @@ func (provider *Provider) RemoteSessionURL(sessionIdentifier string) string {
 			latest = session
 		}
 	}
-	if latest.BridgeSessionID == "" {
-		return ""
-	}
-	return remoteSessionPage + url.PathEscape(latest.BridgeSessionID)
+	return latest, latest.SessionID != ""
 }

@@ -130,6 +130,11 @@ export interface Conversation {
     "title": string;
     "sessionId": string;
     "terminalId": string;
+
+    /**
+     * StartedAt is when its first message was written, else when its agent
+     * last started.
+     */
     "startedAt": string;
     "endedAt": string | null;
 
@@ -139,8 +144,8 @@ export interface Conversation {
     "running": boolean;
 
     /**
-     * LastActivityAt is when the conversation last changed: its transcript
-     * was last written, else it ended, else it started.
+     * LastActivityAt is when the last message of the conversation was written,
+     * else when it ended, else when it started.
      */
     "lastActivityAt": string;
 

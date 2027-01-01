@@ -6,6 +6,8 @@ type OneShot struct {
 	// Arguments start with the executable; the question is given on its
 	// standard input.
 	Arguments []string
+	// Environment is added to that of the application; nil for nothing.
+	Environment map[string]string
 }
 
 // OneShotProvider is a provider able to answer a question without a

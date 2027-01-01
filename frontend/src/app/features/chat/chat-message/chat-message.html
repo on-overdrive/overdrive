@@ -1,0 +1,101 @@
+@switch (message().role) {
+  @case ('user') {
+    @if (relayed(); as relayed) {
+      <app-chat-relayed-message [message]="relayed" />
+    } @else {
+      @if (images().length > 0 || pasted().names.length > 0) {
+        <div class="images">
+          @for (reference of images(); track reference) {
+            <app-chat-image
+              [taskId]="taskId()"
+              [terminalId]="terminalId()"
+              [reference]="reference"
+            />
+          }
+          @for (name of pasted().names; track name) {
+            <app-chat-image [reference]="name" [pasted]="true" />
+          }
+        </div>
+      }
+      @if (pasted().text) {
+        <div class="bubble" [class.shell]="shell()">{{ pasted().text }}</div>
+      }
+    }
+  }
+  @case ('queued') {
+    @if (pasted().names.length > 0) {
+      <div class="images">
+        @for (name of pasted().names; track name) {
+          <app-chat-image [reference]="name" [pasted]="true" />
+        }
+      </div>
+    }
+    <div class="bubble queued" [class.shell]="shell()">{{ pasted().text }}</div>
+    <span class="queued-label">
+      {{ 'Queued: the agent reads it when it can' | t }}
+      @if (hurriable()) {
+        <button type="button" class="send-now" (click)="hurried.emit()">
+          {{ 'Send now' | t }}<kbd>{{ sendNowKeys }}</kbd>
+        </button>
+      }
+      @if (editable()) {
+        <button type="button" class="send-now" (click)="edited.emit()">
+          {{ 'Edit' | t }}<kbd>↑</kbd>
+        </button>
+      }
+    </span>
+  }
+  @case ('sending') {
+    @if (text().startsWith('/')) {
+      <div class="notice sending"><span class="spinner"></span>{{ text() }}</div>
+    } @else {
+      @if (pasted().names.length > 0) {
+        <div class="images">
+          @for (name of pasted().names; track name) {
+            <app-chat-image [reference]="name" [pasted]="true" />
+          }
+        </div>
+      }
+      @if (pasted().text) {
+        <div class="bubble sending" [class.shell]="shell()">{{ pasted().text }}</div>
+      }
+      <span class="sending-label"><span class="spinner"></span>{{ 'Sending…' | t }}</span>
+    }
+  }
+  @case ('running') {
+    <div class="bubble shell">{{ text() }}</div>
+    <span class="sending-label"><span class="spinner"></span>{{ 'Running…' | t }}</span>
+  }
+  @case ('notice') {
+    <div class="notice">{{ text() | t }}</div>
+  }
+  @default {
+    <div class="answer">
+      @for (part of message().parts ?? []; track $index) {
+        @switch (part.kind) {
+          @case ('tool') {
+            @if (part.tool && !simple() && !toolsHidden()) {
+              <app-chat-tool-call [tool]="part.tool" />
+            }
+          }
+          @case ('thinking') {
+            @if (!simple()) {
+              <button type="button" class="thinking" (click)="toggleThinking($index)">
+                {{ (thinkingOpen().has($index) ? 'Hide the reasoning' : 'Reasoning') | t }}
+              </button>
+              @if (thinkingOpen().has($index)) {
+                <app-markdown-text class="thought" [text]="part.text" />
+              }
+            }
+          }
+          @default {
+            <app-markdown-text [text]="part.text" />
+          }
+        }
+      }
+    </div>
+  }
+}
+@if (sentAt(); as sentAt) {
+  <time class="sent-at" [attr.datetime]="message().time">{{ sentAt }}</time>
+}

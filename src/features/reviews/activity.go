@@ -47,6 +47,13 @@ type FeedbackEntry struct {
 	CreatedAt time.Time `json:"createdAt"`
 }
 
+// HasForge reports whether the repository of a worktree is on a connected
+// forge, so that failing to read it is a failure rather than nothing to read.
+func HasForge(service *Service, worktreePath string) bool {
+	repository, err := remoteRepository(context.Background(), worktreePath)
+	return err == nil && service.providerOf(repository.Host) != ""
+}
+
 // ReadActivity reads what the pull request of the branch of a worktree asks
 // for, on GitHub, GitLab or Gitea. It is a function rather than a method so that the
 // frontend cannot call it.

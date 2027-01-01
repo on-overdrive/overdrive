@@ -21,6 +21,23 @@ describe('PanelsStore review', () => {
     expect(panels.sidebarCompact()).toBe(true);
   });
 
+  it('goes back to the factory it was opened from, unless the user went elsewhere', () => {
+    const panels = new PanelsStore();
+    panels.factoryEnabled.set(true);
+    panels.toggleFactory();
+    panels.openReview();
+    expect([panels.factoryOpen(), panels.reviewOpen()]).toEqual([false, true]);
+    panels.closeReview();
+    expect([panels.factoryOpen(), panels.reviewOpen()]).toEqual([true, false]);
+
+    panels.openReview();
+    panels.leaveReview();
+    expect(panels.factoryOpen()).toBe(false);
+    panels.openReview();
+    panels.closeReview();
+    expect(panels.factoryOpen()).toBe(false);
+  });
+
   it('keeps the sidebar the user chose during the review', () => {
     const panels = new PanelsStore();
     panels.openReview();
@@ -49,6 +66,33 @@ describe('PanelsStore conversations of a bot', () => {
     const panels = new PanelsStore();
     expect(panels.sidebarWidth()).toBe(300);
     expect(panels.botConversationsWidth()).toBe(BOT_CONVERSATIONS_WIDTH.default);
+  });
+});
+
+describe('PanelsStore factory', () => {
+  it('shows nothing of the factory while its experiment is off', () => {
+    const panels = new PanelsStore();
+    panels.toggleFactory();
+    expect(panels.factoryOpen()).toBe(false);
+    panels.closeFactory();
+    panels.factoryEnabled.set(true);
+    panels.toggleFactory();
+    expect(panels.factoryOpen()).toBe(true);
+    panels.factoryEnabled.set(false);
+    expect(panels.factoryOpen()).toBe(false);
+  });
+
+  it('shows the factory, the board or a page, one at a time', () => {
+    const panels = new PanelsStore();
+    panels.factoryEnabled.set(true);
+    panels.openBoard();
+    panels.toggleFactory();
+    expect([panels.factoryOpen(), panels.boardOpen()]).toEqual([true, false]);
+    panels.toggleBoard();
+    expect([panels.factoryOpen(), panels.boardOpen()]).toEqual([false, true]);
+    panels.toggleFactory();
+    panels.openPluginPage('plugin-page:timesheets:week');
+    expect(panels.factoryOpen()).toBe(false);
   });
 });
 
