@@ -290,7 +290,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and reach local ports only, and the git steps around them run no hook. They do
   not run when that sandbox cannot start. A command you always allow outside the
   sandbox for the project also runs there as its checks, and the history of the
-  task says so. The checks of Codex agents are not confined yet.
+  task says so. Their temporary folder is out of the reach of agents, and a link
+  does not open what it leads to: a package cache that is a link stays read only.
+  The checks of Codex agents are not confined yet.
 - An update installs only once its archive matches the checksum the release
   publishes; a release without one is not offered.
 - Links in a terminal, the chat, a Markdown file or a plugin open only when

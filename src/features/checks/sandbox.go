@@ -3,7 +3,6 @@ package checks
 import (
 	"context"
 	"fmt"
-	"os"
 	"runtime"
 
 	"github.com/overdrive-app/overdrive/src/shared/confinement"
@@ -16,6 +15,9 @@ type Sandbox struct {
 	// Confinement is what they may do. Each run has a temporary folder of its
 	// own.
 	Confinement confinement.Command
+	// TemporaryFolders is where these folders are made: no agent in a sandbox
+	// may write there.
+	TemporaryFolders string
 	// Allowed reports whether the user lets the agents of the project run a
 	// command outside their sandbox, at the root of the worktree, without
 	// asking again.
@@ -47,11 +49,11 @@ func (request Request) execute(ctx context.Context, command string) (Outcome, er
 		outcome.Unconfined = true
 		return outcome, err
 	}
-	temporary, err := os.MkdirTemp("", "checks-")
+	temporary, remove, err := confinement.MakeTemporaryFolder(request.Sandbox.TemporaryFolders)
 	if err != nil {
-		return Outcome{}, fmt.Errorf("making the temporary folder of the sandbox: %w", err)
+		return Outcome{}, err
 	}
-	defer func() { _ = os.RemoveAll(temporary) }()
+	defer remove()
 	confined := request.Sandbox.Confinement
 	confined.TemporaryFolder = temporary
 	if err := confined.Try(ctx); err != nil {

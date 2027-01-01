@@ -32,7 +32,7 @@ type Confinement struct {
 	// Those that do not exist are left out.
 	ProtectedPaths []string `json:"protectedPaths,omitempty"`
 	// TemporaryFolder replaces the temporary folder of the user; it is created
-	// when missing.
+	// when missing, and must not be a link.
 	TemporaryFolder string `json:"temporaryFolder"`
 	// GitCopiesFolder keeps the copy of Git for Windows the sandboxes use, out
 	// of their reach; empty leaves them the installed one.

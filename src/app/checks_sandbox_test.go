@@ -72,6 +72,9 @@ func TestTheChecksHaveTheSandboxOfTheirAgent(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	if sandbox.TemporaryFolders != source.paths.SandboxTemporaryDirectory() {
+		t.Errorf("the temporary folders are in %q", sandbox.TemporaryFolders)
+	}
 	for _, grant := range []sandboxexits.Grant{
 		{ID: "1", ProjectID: "project", Command: "npm test", Directory: "."},
 		{ID: "2", ProjectID: "project", Command: "make", Directory: "frontend"},
@@ -166,9 +169,11 @@ func TestTheChecksWorkInTheSandboxOfAWorktree(t *testing.T) {
 	}
 	t.Cleanup(func() { _ = connection.Close() })
 	service := checks.NewService(settings.NewRepository(connection))
+	paths := applicationpaths.Paths{Root: t.TempDir()}
 	sandbox := &checks.Sandbox{
-		Confinement: checksSandbox{paths: applicationpaths.Paths{Root: t.TempDir()}}.confinementOf(runtime.GOOS, worktree, home),
-		Allowed:     func(string) (bool, error) { return false, nil },
+		Confinement:      checksSandbox{paths: paths}.confinementOf(runtime.GOOS, worktree, home),
+		TemporaryFolders: paths.SandboxTemporaryDirectory(),
+		Allowed:          func(string) (bool, error) { return false, nil },
 	}
 	run := func(command string) (checks.Outcome, error) {
 		t.Helper()

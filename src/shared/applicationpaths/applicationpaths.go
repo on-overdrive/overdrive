@@ -12,6 +12,10 @@ import (
 const (
 	applicationDirectoryName = "overdrive"
 	privateDirectoryMode     = 0o700
+	temporaryDirectoryName   = "temporary"
+	// macApplicationsDirectory holds the data of the applications of macOS, in
+	// the library of the user.
+	macApplicationsDirectory = "Application Support"
 )
 
 // Paths holds the absolute locations of the application files.
@@ -139,4 +143,16 @@ func (paths Paths) KeybindingsFile() string {
 // Windows, such as Git.
 func (paths Paths) SandboxProgramsDirectory() string {
 	return filepath.Join(paths.Root, "sandbox-programs")
+}
+
+// SandboxTemporaryDirectory holds the temporary folders of the commands
+// Overdrive runs in a sandbox, where no agent in one may write. On macOS, the
+// usual folder of the data has a space in its path, which many scripts do not
+// expect in that of a temporary folder: they are beside it.
+func (paths Paths) SandboxTemporaryDirectory() string {
+	folder, name := filepath.Split(paths.Root)
+	if folder = filepath.Clean(folder); filepath.Base(folder) == macApplicationsDirectory {
+		return filepath.Join(filepath.Dir(folder), name, temporaryDirectoryName)
+	}
+	return filepath.Join(paths.Root, temporaryDirectoryName)
 }

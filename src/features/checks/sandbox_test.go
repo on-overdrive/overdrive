@@ -26,8 +26,12 @@ func checkInSandbox(t *testing.T, directory string, command string, sandbox *San
 	return Run(context.Background(), service, Request{ProjectID: "project", Directory: directory, Command: true, Sandbox: sandbox})
 }
 
-func sandboxOf(writable string, allowed func(string) (bool, error)) *Sandbox {
-	return &Sandbox{Confinement: confinement.Command{Confinement: confinement.Confinement{WritableFolders: []string{writable}}}, Allowed: allowed}
+func sandboxOf(t *testing.T, writable string, allowed func(string) (bool, error)) *Sandbox {
+	t.Helper()
+	return &Sandbox{
+		Confinement:      confinement.Command{Confinement: confinement.Confinement{WritableFolders: []string{writable}}},
+		TemporaryFolders: filepath.Join(t.TempDir(), "temporary"), Allowed: allowed,
+	}
 }
 
 func nothingAllowed(string) (bool, error) { return false, nil }
@@ -46,7 +50,7 @@ func TestChecksWithoutTheirSandboxDoNotRun(t *testing.T) {
 	ran := filepath.Join(t.TempDir(), "ran")
 	missing := filepath.Join(t.TempDir(), "missing")
 
-	outcome, err := checkInSandbox(t, directory, "echo ran > '"+ran+"'", sandboxOf(missing, nothingAllowed))
+	outcome, err := checkInSandbox(t, directory, "echo ran > '"+ran+"'", sandboxOf(t, missing, nothingAllowed))
 
 	if err == nil || outcome.Passed || !strings.Contains(err.Error(), "could not start") || !strings.Contains(err.Error(), "missing") {
 		t.Errorf("outcome = %+v, %v, want the reason", outcome, err)
@@ -56,12 +60,38 @@ func TestChecksWithoutTheirSandboxDoNotRun(t *testing.T) {
 	}
 }
 
+// An agent may write to the shared temporary folder, and replace what is made
+// there.
+func TestTheTemporaryFolderOfTheChecksIsNotAmongThoseOfAgents(t *testing.T) {
+	directory := committedRepository(t)
+	shared := t.TempDir()
+	t.Setenv("TMPDIR", shared)
+	sandbox := sandboxOf(t, directory, nothingAllowed)
+	// Fails where no sandbox can start, once the folder is made.
+	_, _ = checkInSandbox(t, directory, "true", sandbox)
+	if left, err := os.ReadDir(shared); err != nil || len(left) > 0 {
+		t.Errorf("the shared temporary folder holds %v, %v", left, err)
+	}
+	if left, err := os.ReadDir(sandbox.TemporaryFolders); err != nil || len(left) > 0 {
+		t.Errorf("the folder of Overdrive holds %v, %v, want it made and empty again", left, err)
+	}
+
+	sandbox.TemporaryFolders = ""
+	ran := filepath.Join(directory, "ran")
+	if outcome, err := checkInSandbox(t, directory, "echo ran > '"+ran+"'", sandbox); err == nil {
+		t.Errorf("outcome = %+v without a place for the temporary folder", outcome)
+	}
+	if _, err := os.Stat(ran); err == nil {
+		t.Error("the checks ran")
+	}
+}
+
 func TestChecksDoNotRunWhenWhatIsAllowedCannotBeRead(t *testing.T) {
 	directory := committedRepository(t)
 	ran := filepath.Join(t.TempDir(), "ran")
 	failure := errors.New("no database")
 
-	_, err := checkInSandbox(t, directory, "echo ran > '"+ran+"'", sandboxOf(directory, func(string) (bool, error) { return false, failure }))
+	_, err := checkInSandbox(t, directory, "echo ran > '"+ran+"'", sandboxOf(t, directory, func(string) (bool, error) { return false, failure }))
 
 	if !errors.Is(err, failure) {
 		t.Errorf("error = %v", err)
@@ -77,7 +107,7 @@ func TestOnlyTheAllowedCommandRunsOutsideTheSandbox(t *testing.T) {
 	command := "echo ran > '" + filepath.Join(folder, "ran") + "'"
 	allowed := func(asked string) (bool, error) { return asked == command, nil }
 	// A sandbox that cannot start tells the two apart anywhere.
-	sandbox := sandboxOf(filepath.Join(folder, "missing"), allowed)
+	sandbox := sandboxOf(t, filepath.Join(folder, "missing"), allowed)
 
 	outcome, err := checkInSandbox(t, directory, command, sandbox)
 	if err != nil || !outcome.Passed || !outcome.Unconfined {
@@ -105,13 +135,17 @@ func TestChecksInTheSandbox(t *testing.T) {
 	gittest.Run(t, directory, "add", ".")
 	gittest.Run(t, directory, "commit", "--quiet", "-m", "ignore")
 	outside := filepath.Join(t.TempDir(), "outside")
-	sandbox := sandboxOf(directory, nothingAllowed)
+	sandbox := sandboxOf(t, directory, nothingAllowed)
 	outcome, err := checkInSandbox(t, directory, `echo made > made && echo more > "$TMPDIR/more" && cat made`, sandbox)
 	if err != nil && os.Getenv("OVERDRIVE_REQUIRE_SANDBOX") == "" {
 		t.Skip("no sandbox can start here, as in another one:", err)
 	}
 	if err != nil || !outcome.Passed || outcome.Unconfined || outcome.Changed || strings.TrimSpace(outcome.Output) != "made" {
 		t.Errorf("outcome = %+v, %v", outcome, err)
+	}
+
+	if outcome, err = checkInSandbox(t, directory, `echo "$TMPDIR"`, sandbox); err != nil || !strings.Contains(outcome.Output, filepath.Base(filepath.Dir(sandbox.TemporaryFolders))) {
+		t.Errorf("outcome = %+v, %v, want a folder in %s", outcome, err, sandbox.TemporaryFolders)
 	}
 
 	command := "echo changed > '" + outside + "'"
@@ -158,7 +192,7 @@ func TestTheChecksOfASandboxedAgentRunNoHook(t *testing.T) {
 				Bases: func() (Candidates, error) { return Candidates{Branches: []string{"main"}}, nil },
 			}
 			if sandboxed {
-				request.Sandbox = sandboxOf(repository.directory, func(string) (bool, error) { return true, nil })
+				request.Sandbox = sandboxOf(t, repository.directory, func(string) (bool, error) { return true, nil })
 			}
 			service := NewService(memorySettings{})
 			if err := service.Save("project", ":"); err != nil {

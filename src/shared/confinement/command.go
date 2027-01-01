@@ -31,6 +31,10 @@ const (
 // sandbox, such as Docker. When two paths hold a file, the closest one decides
 // what may be done with it. On Windows it is confined as an agent is there,
 // which limits neither what it reads nor the network.
+//
+// A folder to write to that is a link keeps the command from starting: an agent
+// may have put it there, to open what it leads to. So does TemporaryFolder, to
+// make with MakeTemporaryFolder. A cache that is a link stays read only.
 type Command struct {
 	Confinement
 	// HiddenPaths cannot be read, such as the credentials of the user. Those
@@ -88,22 +92,17 @@ func (confined Command) rules() ([]rule, error) {
 	}
 	rules := []rule{}
 	for _, folder := range slices.Concat(confined.WritableFolders, []string{confined.TemporaryFolder}) {
-		resolved, err := filepath.EvalSymlinks(folder)
+		place, err := folderItself(folder)
 		if err != nil {
 			return nil, fmt.Errorf("finding a folder of the sandbox: %w", err)
 		}
-		rules = append(rules, rule{resolved, writable})
+		rules = append(rules, rule{place, writable})
 	}
-	for path, allowed := range confined.optional() {
-		resolved, err := filepath.EvalSymlinks(path)
-		if errors.Is(err, os.ErrNotExist) {
-			continue
-		}
-		if err != nil {
-			return nil, fmt.Errorf("finding a path of the sandbox: %w", err)
-		}
-		rules = append(rules, rule{resolved, allowed})
+	optional, err := confined.optional()
+	if err != nil {
+		return nil, fmt.Errorf("finding a path of the sandbox: %w", err)
 	}
+	rules = append(rules, optional...)
 	roots := slices.Clone(rules)
 	for _, path := range confined.ProtectedPaths {
 		place, err := placeOf(path)
@@ -132,16 +131,33 @@ func (confined Command) rules() ([]rule, error) {
 	return slices.Compact(rules), nil
 }
 
-// optional are the paths left out when they do not exist.
-func (confined Command) optional() map[string]access {
-	paths := map[string]access{}
+// optional are the rules of the paths left out when they do not exist. Those to
+// write to are left out too when they are links: an agent may have put them.
+func (confined Command) optional() ([]rule, error) {
+	rules := []rule{}
 	for _, path := range slices.Concat(confined.CacheFolders, confined.WritableFiles) {
-		paths[path] = writable
+		place, information, err := itself(path)
+		if errors.Is(err, os.ErrNotExist) {
+			continue
+		}
+		if err != nil {
+			return nil, err
+		}
+		if !isLink(information) {
+			rules = append(rules, rule{place, writable})
+		}
 	}
 	for _, path := range confined.HiddenPaths {
-		paths[path] = hidden
+		resolved, err := filepath.EvalSymlinks(path)
+		if errors.Is(err, os.ErrNotExist) {
+			continue
+		}
+		if err != nil {
+			return nil, err
+		}
+		rules = append(rules, rule{resolved, hidden})
 	}
-	return paths
+	return rules, nil
 }
 
 func (confined Command) validateFolders() error {
@@ -156,16 +172,4 @@ func holds(rules []rule, allowed access, path string) bool {
 	return slices.ContainsFunc(rules, func(each rule) bool {
 		return each.access == allowed && (path == each.path || strings.HasPrefix(path, each.path+string(filepath.Separator)))
 	})
-}
-
-// placeOf is where a path is or would be, once the links that lead to it are
-// followed: not its own, which the sandbox protects as it is.
-func placeOf(path string) (string, error) {
-	folder, name := filepath.Split(filepath.Clean(path))
-	folder = filepath.Clean(folder)
-	resolved, err := filepath.EvalSymlinks(folder)
-	if errors.Is(err, os.ErrNotExist) && folder != path {
-		resolved, err = placeOf(folder)
-	}
-	return filepath.Join(resolved, name), err
 }

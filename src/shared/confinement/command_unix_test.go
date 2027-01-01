@@ -80,6 +80,40 @@ func TestAConfinedCommandWorksInItsFolders(t *testing.T) {
 	}
 }
 
+// The data of Overdrive is hidden, and may hold the temporary folders.
+func TestATemporaryFolderWorksInAHiddenOne(t *testing.T) {
+	place := newSandboxed(t)
+	temporary, remove, err := MakeTemporaryFolder(filepath.Join(place.secrets, "temporary"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer remove()
+	place.command.TemporaryFolder = temporary
+	script := `echo made > "$TMPDIR/made" && cat "$TMPDIR/made" && test -d "$TMPDIR/.." && test -d "$TMPDIR/../.." && cd "$TMPDIR" && pwd -P`
+	if output, err := place.run(t, script); err != nil || output != "made\n"+temporary+"\n" {
+		t.Errorf("%q, %v", output, err)
+	}
+	if output, err := place.run(t, `cat ../secrets/key`); err == nil || strings.Contains(output, "secret\n") || output == "secret" {
+		t.Errorf("it read what is beside: %q, %v", output, err)
+	}
+}
+
+// As TestACacheReplacedByALinkDoesNotOpenWhatItLeadsTo, where the system
+// decides.
+func TestAConfinedCommandDoesNotWriteThroughALinkedCache(t *testing.T) {
+	place := newSandboxed(t)
+	outside, cache := filepath.Join(place.root, "elsewhere"), filepath.Join(place.root, "cache")
+	makeFolders(t, outside)
+	replaceByLink(t, cache, outside)
+	place.command.CacheFolders = []string{cache}
+	if output, err := place.run(t, `echo made > ../cache/made`); err == nil {
+		t.Errorf("it wrote through the link: %s", output)
+	}
+	if _, err := os.Stat(filepath.Join(outside, "made")); err == nil {
+		t.Error("it made a file where the link leads")
+	}
+}
+
 func TestAConfinedCommandCannot(t *testing.T) {
 	place := newSandboxed(t)
 	for name, script := range map[string]string{

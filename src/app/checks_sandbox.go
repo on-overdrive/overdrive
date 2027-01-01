@@ -67,7 +67,8 @@ func (source checksSandbox) of(task domain.Task) (*checks.Sandbox, error) {
 		return nil, fmt.Errorf("finding the credentials to hide from the checks: %w", err)
 	}
 	return &checks.Sandbox{
-		Confinement: source.confinementOf(runtime.GOOS, task.WorktreePath, homeDirectory),
+		Confinement:      source.confinementOf(runtime.GOOS, task.WorktreePath, homeDirectory),
+		TemporaryFolders: source.paths.SandboxTemporaryDirectory(),
 		Allowed: func(command string) (bool, error) {
 			return source.grants.HasGrant(task.ProjectID, command, worktreeRoot)
 		},

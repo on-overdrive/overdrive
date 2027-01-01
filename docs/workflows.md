@@ -157,6 +157,20 @@ one too, since they run what the agent wrote:
   agent, the sandbox limits neither what they read nor the network.
 - The git steps around them, which bring in the latest base and push it, run no
   git hook.
+- Links do not widen the sandbox: the checks do not run when the worktree itself
+  has become one. On macOS and Linux, a package cache that is a link, such as an
+  `~/.npm` moved to another disk, stays read only for them.
+- Their temporary folder is in one of Overdrive, where agents in a sandbox cannot
+  write: `~/Library/overdrive/temporary` on macOS, and `temporary` in the folder
+  of its data on the other systems or when `OVERDRIVE_DATA_DIRECTORY` names
+  another one. Do not put that one where your agents may write.
+
+Two things are left open. On Linux, the sandbox follows a link put in the instant
+between the moment Overdrive looks at a folder and the one the sandbox opens it,
+by a program that may replace that folder. On Windows, the same holds, every
+sandboxed agent may write to the temporary folder of the checks once it is open,
+and the sandbox of an agent opens what a cache that is a link leads to: there, it
+guards against mistakes, not against a hostile program.
 
 When that sandbox cannot start, the checks do not run, the task stays and its
 agent is told why. Checks that need the network or Docker fail in the sandbox,

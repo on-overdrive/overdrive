@@ -566,3 +566,27 @@ func integrityLevelOf(t *testing.T, whoami string) string {
 	t.Fatalf("%s tells no level:\n%s", whoami, output)
 	return ""
 }
+
+// A program of the low level may turn an empty folder it writes to into a
+// junction.
+func TestAJunctionInPlaceOfAFolderOpensNothing(t *testing.T) {
+	for _, replaced := range []string{"temporary", "worktree"} {
+		t.Run(replaced, func(t *testing.T) {
+			folders := newSandboxFolders(t)
+			junction := filepath.Join(filepath.Dir(folders.worktree), replaced)
+			if err := os.RemoveAll(junction); err != nil {
+				t.Fatal(err)
+			}
+			if output, err := exec.Command("cmd", "/c", "mklink", "/J", junction, folders.others).CombinedOutput(); err != nil {
+				t.Fatalf("%s, %v", output, err)
+			}
+			if release, err := (Command{Confinement: folders.confinement}).Apply(exec.Command("cmd", "/c", "exit 0")); err == nil {
+				_ = release()
+				t.Error("the command would start")
+			}
+			if labelled, err := hasLabel(folders.others, openFolderLabel); err != nil || labelled {
+				t.Errorf("what the junction leads to is open: %t, %v", labelled, err)
+			}
+		})
+	}
+}

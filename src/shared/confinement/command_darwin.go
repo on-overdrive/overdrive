@@ -3,6 +3,7 @@ package confinement
 import (
 	"os"
 	"os/exec"
+	"path/filepath"
 	"regexp"
 	"strings"
 	"unicode"
@@ -71,6 +72,11 @@ func (confined Command) profile() (string, error) {
 		path := quoted(each.path)
 		switch each.access {
 		case writable:
+			// Programs that look for the real path of a folder ask for that of
+			// each one that holds it.
+			for folder := filepath.Dir(each.path); holds(rules, hidden, folder); folder = filepath.Dir(folder) {
+				profile.WriteString("(allow file-read-metadata (literal " + quoted(folder) + "))\n")
+			}
 			profile.WriteString("(allow file-read* file-write* (subpath " + path + "))\n")
 			profile.WriteString("(allow network-bind (local unix-socket (subpath " + path + ")))\n")
 			profile.WriteString("(allow network-outbound (remote unix-socket (subpath " + path + ")))\n")
