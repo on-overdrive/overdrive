@@ -65,6 +65,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   resumes the conversation where it was done.
 - Give a task that comes back to a stage too often to you, instead of letting
   the agents go round in circles.
+- Test a task from a list of cases, when a stage of yours asks for it: an agent
+  that did not do the work writes what to try by hand. Tick each case, or tell
+  what happens instead with screenshots, and send the failing ones back to the
+  agent. Work that comes back keeps the ticks its changes leave alone, and the
+  graph shows how far you are.
+- The graph of the factory and the panel beside it are two islands: drag one by
+  its grip onto the other to swap them, and resize them from the space between.
 - The details of a task in the factory show its history: each move, who made it,
   the reports of the agents and what the checks gave.
 - The factory tells when a task stalls: its agent stopped, ended its turn

@@ -193,6 +193,35 @@ Overdrive reads the pull requests every two minutes while its window shows.
 The details of a task show the report of the agent when it is your turn, and its
 history: each move, who made it, the reports and what the checks gave.
 
+## The cases you test
+
+**List the cases to test**, in the settings of a stage of yours, has an agent
+write what to try by hand when a task arrives there. It is off in the workflows
+you had; the templates come with it where you look at the work before the end.
+
+- The writer is the default agent, or that of the task when the default one
+  cannot answer alone. It did not do the work: it runs apart, in the worktree, and
+  changes nothing. It gets what you first asked, the report of the agent, as a
+  claim, and the changes of the branch. It waits for the agent at work to end its
+  turn. A change with nothing to try by hand gets no case, and it says why.
+- Tick a case that passes. For one that fails, tell what happens instead and
+  paste or add screenshots, up to 10 MB each. Add, change and remove cases:
+  yours are never changed by an agent, and one you remove does not come back. No
+  agent can tick a case.
+- *Send the failing cases* gives the task back to the stage of its agent, with
+  those cases, your notes and the files of the screenshots, which it can open. A
+  message that sends the work back from elsewhere takes them along too.
+- When the work comes back changed, every case is to check again, but those that
+  passed and that the writer says the changes leave alone: they stay ticked,
+  marked *Checked before the last changes*. Without its answer, all are to check
+  again.
+- The graph shows how many cases you checked on the mark of the task, in red when
+  one fails. Moving on with cases left stays possible: the buttons tell how many.
+
+The list stays when the view or Overdrive closes, and goes with the task, as do
+its screenshots. They are kept in the data folder of Overdrive, not in the
+worktree.
+
 ## When a task stalls
 
 A task in a stage of an agent shows as *Stalled*, and counts among those waiting
