@@ -137,6 +137,18 @@ export const ARABIC: Record<string, string> = {
   'A git hook of the project failed': 'فشل خطاف git في المشروع',
   'Commit without hooks': 'إنشاء الإيداع دون خطافات',
   'Push without hooks': 'الدفع دون خطافات',
+  'Merge without hooks': 'الدمج دون خطافات',
+  'Rebase without hooks': 'إعادة التأسيس دون خطافات',
+  'Pull without hooks': 'السحب دون خطافات',
+  'Rename without hooks': 'إعادة التسمية دون خطافات',
+  'Delete without hooks': 'الحذف دون خطافات',
+  'Restore without hooks': 'الاستعادة دون خطافات',
+  'It ran in a sandbox, without network, since an agent in one could have changed it. The branch is as it was. Without the hooks, nothing checks the commits that come in.':
+    'عمل في بيئة معزولة دون شبكة، لأن وكيلًا في بيئة معزولة ربما عدّله. بقي الفرع كما كان. دون الخطافات، لا شيء يتحقق من الإيداعات الواردة.',
+  'It ran in a sandbox, without network, since an agent in one could have changed it. The branch has its old name, here and on the remote. Without the hooks, nothing checks the push.':
+    'عمل في بيئة معزولة دون شبكة، لأن وكيلًا في بيئة معزولة ربما عدّله. احتفظ الفرع باسمه القديم هنا وعلى المستودع البعيد. دون الخطافات، لا شيء يتحقق من الدفع.',
+  'It ran in a sandbox, without network, since an agent in one could have changed it. The branch is as it was, here and on the remote. Without the hooks, nothing checks this change, nor those of the other branches chosen with this one.':
+    'عمل في بيئة معزولة دون شبكة، لأن وكيلًا في بيئة معزولة ربما عدّله. بقي الفرع كما كان هنا وعلى المستودع البعيد. دون الخطافات، لا شيء يتحقق من هذا التغيير ولا من تغييرات الفروع الأخرى المختارة معه.',
   'It ran in a sandbox, without network, since an agent in one could have changed it. Without the hooks, nothing checks the commit.':
     'عمل داخل بيئة معزولة دون شبكة، لأن وكيلًا في بيئة معزولة ربما عدّله. دون الخطافات، لا شيء يتحقق من الإيداع.',
   'It ran in a sandbox, without network, since an agent in one could have changed it. Without the hooks, nothing checks the push, and the files of Git LFS are not sent.':

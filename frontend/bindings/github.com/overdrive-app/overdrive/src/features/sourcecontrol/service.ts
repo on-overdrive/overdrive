@@ -141,7 +141,8 @@ export function History(request: $models.HistoryRequest): $CancellablePromise<$m
  * Merge merges a commit into the branch of the worktree. Name, when given,
  * names the branch to merge, so the merge commit tells it; otherwise the
  * commit is merged by its hash. Uncommitted changes are set aside meanwhile.
- * A merge stopped by conflicts is undone, leaving the branch as it was.
+ * A merge stopped by conflicts, or by a hook, is undone, leaving the branch as
+ * it was.
  */
 export function Merge(request: $models.CommitActionRequest): $CancellablePromise<void> {
     return $Call.ByID(3070386126, request);
@@ -158,11 +159,27 @@ export function Pull(worktreePath: string): $CancellablePromise<void> {
 
 /**
  * PullRebase replays the commits of the branch on top of its upstream,
- * setting uncommitted changes aside meanwhile. A rebase stopped by conflicts
- * is undone, leaving the branch as it was.
+ * setting uncommitted changes aside meanwhile. A rebase stopped by conflicts,
+ * or by a hook, is undone, leaving the branch as it was.
  */
 export function PullRebase(worktreePath: string): $CancellablePromise<void> {
     return $Call.ByID(2238911613, worktreePath);
+}
+
+/**
+ * PullRebaseWithoutHooks rebases as PullRebase does, without any hook: only the
+ * user may choose it.
+ */
+export function PullRebaseWithoutHooks(worktreePath: string): $CancellablePromise<void> {
+    return $Call.ByID(3491501141, worktreePath);
+}
+
+/**
+ * PullWithoutHooks pulls as Pull does, without any hook: only the user may
+ * choose it.
+ */
+export function PullWithoutHooks(worktreePath: string): $CancellablePromise<void> {
+    return $Call.ByID(1799194853, worktreePath);
 }
 
 /**
@@ -184,8 +201,8 @@ export function PushWithoutHooks(worktreePath: string): $CancellablePromise<void
 /**
  * Rebase replays the commits of the branch of the worktree on top of a
  * commit, or of the branch Name names. Uncommitted changes are set aside
- * meanwhile. A rebase stopped by conflicts is undone, leaving the branch as
- * it was.
+ * meanwhile. A rebase stopped by conflicts, or by a hook, is undone, leaving
+ * the branch as it was.
  */
 export function Rebase(request: $models.CommitActionRequest): $CancellablePromise<void> {
     return $Call.ByID(1413809886, request);

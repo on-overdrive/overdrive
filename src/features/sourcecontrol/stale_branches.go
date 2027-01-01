@@ -212,6 +212,8 @@ type DeleteBranchRequest struct {
 	// BaseBranch and Kept protect branches as they do when listing.
 	BaseBranch string   `json:"baseBranch"`
 	Kept       []string `json:"kept"`
+	// WithoutHooks pushes without the hook: only the user may choose it.
+	WithoutHooks bool `json:"withoutHooks"`
 }
 
 // DeleteBranch deletes a local branch, its commits merged or not, or a
@@ -245,7 +247,7 @@ func (service *Service) DeleteBranch(request DeleteBranchRequest) error {
 		arguments = append(arguments, "--force-with-lease=refs/heads/"+request.Name+":"+request.Commit)
 	}
 	arguments = append(arguments, request.Remote, "--delete", request.Name)
-	err := runOnNetwork(request.RepositoryPath, "could not delete "+request.Name+" from "+request.Remote, arguments...)
+	err := runOnNetworkWith(runnerOf(request.RepositoryPath, request.WithoutHooks), "could not delete "+request.Name+" from "+request.Remote, arguments...)
 	if err != nil && remoteBranchMissing(err) {
 		// Gone from the remote already, as when it deletes merged branches:
 		// only the copy of the last fetch was left.
@@ -272,6 +274,8 @@ type RestoreBranchRequest struct {
 	Name           string `json:"name"`
 	Remote         string `json:"remote"`
 	Commit         string `json:"commit"`
+	// WithoutHooks pushes without the hook: only the user may choose it.
+	WithoutHooks bool `json:"withoutHooks"`
 }
 
 // RestoreBranch creates again a branch deleted a moment ago, locally or on
@@ -293,7 +297,7 @@ func (service *Service) RestoreBranch(request RestoreBranchRequest) error {
 		return err
 	}
 	// The empty lease refuses the push when the branch exists again there.
-	return runOnNetwork(request.RepositoryPath, "could not restore "+request.Name+" on "+request.Remote,
+	return runOnNetworkWith(runnerOf(request.RepositoryPath, request.WithoutHooks), "could not restore "+request.Name+" on "+request.Remote,
 		"push", "--force-with-lease=refs/heads/"+request.Name+":", request.Remote, request.Commit+":refs/heads/"+request.Name)
 }
 

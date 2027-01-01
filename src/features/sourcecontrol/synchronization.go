@@ -40,6 +40,16 @@ func (service *Service) Fetch(worktreePath string) error {
 // a branch that diverged from its upstream is refused, to be rebased with
 // PullRebase.
 func (service *Service) Pull(worktreePath string) error {
+	return service.pull(worktreePath, false)
+}
+
+// PullWithoutHooks pulls as Pull does, without any hook: only the user may
+// choose it.
+func (service *Service) PullWithoutHooks(worktreePath string) error {
+	return service.pull(worktreePath, true)
+}
+
+func (service *Service) pull(worktreePath string, withoutHooks bool) error {
 	status, err := service.pullableStatus(worktreePath)
 	if err != nil {
 		return err
@@ -51,37 +61,40 @@ func (service *Service) Pull(worktreePath string) error {
 		if err := runOnNetwork(worktreePath, "the pull failed", "fetch", "--quiet"); err != nil {
 			return err
 		}
-		return explain(run(worktreePath, "merge", "--ff-only", upstreamRevision))
+		return newIntegration(worktreePath, withoutHooks).run("", "merge", "--ff-only", upstreamRevision)
 	}
-	return runOnNetwork(worktreePath, "the pull failed", "pull", "--ff-only", "--no-rebase")
+	return runOnNetworkWith(runnerOf(worktreePath, withoutHooks), "the pull failed", "pull", "--ff-only", "--no-rebase")
 }
 
 // PullRebase replays the commits of the branch on top of its upstream,
-// setting uncommitted changes aside meanwhile. A rebase stopped by conflicts
-// is undone, leaving the branch as it was.
+// setting uncommitted changes aside meanwhile. A rebase stopped by conflicts,
+// or by a hook, is undone, leaving the branch as it was.
 func (service *Service) PullRebase(worktreePath string) error {
+	return service.pullRebase(worktreePath, false)
+}
+
+// PullRebaseWithoutHooks rebases as PullRebase does, without any hook: only the
+// user may choose it.
+func (service *Service) PullRebaseWithoutHooks(worktreePath string) error {
+	return service.pullRebase(worktreePath, true)
+}
+
+func (service *Service) pullRebase(worktreePath string, withoutHooks bool) error {
 	if _, err := service.pullableStatus(worktreePath); err != nil {
 		return err
 	}
-	err := pullRebase(worktreePath)
-	if err != nil && rebaseInProgress(worktreePath) {
-		_, _ = run(worktreePath, "rebase", "--abort")
-		if saysWhy(err) {
+	if gitcommand.Protected(worktreePath) {
+		if err := runOnNetwork(worktreePath, "the rebase failed", "fetch", "--quiet"); err != nil {
 			return err
 		}
-		return failures.New(failures.KindConflict, "the rebase met conflicts and was undone; rebase in a terminal to resolve them")
+		return newIntegration(worktreePath, withoutHooks).run(rebaseConflicts, "rebase", "--autostash", "--fork-point", upstreamRevision)
+	}
+	err := runOnNetworkWith(runnerOf(worktreePath, withoutHooks), "the rebase failed", "pull", "--rebase", "--autostash")
+	if err != nil && rebaseInProgress(worktreePath) {
+		_, _ = run(worktreePath, "rebase", "--abort")
+		return failures.New(failures.KindConflict, rebaseConflicts)
 	}
 	return err
-}
-
-func pullRebase(worktreePath string) error {
-	if !gitcommand.Protected(worktreePath) {
-		return runOnNetwork(worktreePath, "the rebase failed", "pull", "--rebase", "--autostash")
-	}
-	if err := runOnNetwork(worktreePath, "the rebase failed", "fetch", "--quiet"); err != nil {
-		return err
-	}
-	return explain(run(worktreePath, "rebase", "--autostash", "--fork-point", upstreamRevision))
 }
 
 // FetchInterval returns how many minutes pass between two fetches of the
@@ -141,9 +154,13 @@ func rebaseInProgress(worktreePath string) bool {
 // runOnNetwork runs a git command that reaches a remote, within a timeout,
 // and reports what git said when it fails.
 func runOnNetwork(worktreePath string, message string, arguments ...string) error {
+	return runOnNetworkWith(gitcommand.NewRunner(worktreePath), message, arguments...)
+}
+
+func runOnNetworkWith(runner *gitcommand.Runner, message string, arguments ...string) error {
 	ctx, cancel := context.WithTimeout(context.Background(), networkTimeout)
 	defer cancel()
-	_, err := gitcommand.NewRunner(worktreePath).Run(ctx, arguments...)
+	_, err := runner.Run(ctx, arguments...)
 	if err == nil {
 		return nil
 	}

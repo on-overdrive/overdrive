@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { ConfirmationStore } from '@core/dialogs/confirmation-store';
+import { ConfirmationStore } from './confirmation-store';
 import { describe, expect, it, vi } from 'vitest';
 import { WithoutHooks } from './without-hooks';
 
@@ -48,6 +48,21 @@ describe('WithoutHooks', () => {
     confirmations.answer(false);
     await outcome;
     expect(withoutHooks).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['merge', 'Merge without hooks'],
+    ['rebase', 'Rebase without hooks'],
+    ['pull', 'Pull without hooks'],
+    ['rename', 'Rename without hooks'],
+    ['delete', 'Delete without hooks'],
+    ['restore', 'Restore without hooks'],
+  ] as const)('names the %s it goes on with', async (action, label) => {
+    const { offers, confirmations, withoutHooks } = setup();
+    const result = offers.offer(action, () => Promise.reject(failure('hookFailed')), withoutHooks);
+    await vi.waitFor(() => expect(confirmations.pending()?.confirmLabel).toBe(label));
+    confirmations.answer(true);
+    await expect(result).resolves.toBe('without');
   });
 
   // Without the hooks, git would need that sandbox all the same.

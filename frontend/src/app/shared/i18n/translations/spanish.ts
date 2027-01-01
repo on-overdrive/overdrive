@@ -142,6 +142,18 @@ export const SPANISH: Record<string, string> = {
   'A git hook of the project failed': 'Un hook de git del proyecto ha fallado',
   'Commit without hooks': 'Hacer commit sin hooks',
   'Push without hooks': 'Subir sin hooks',
+  'Merge without hooks': 'Fusionar sin hooks',
+  'Rebase without hooks': 'Hacer rebase sin hooks',
+  'Pull without hooks': 'Hacer pull sin hooks',
+  'Rename without hooks': 'Renombrar sin hooks',
+  'Delete without hooks': 'Eliminar sin hooks',
+  'Restore without hooks': 'Restaurar sin hooks',
+  'It ran in a sandbox, without network, since an agent in one could have changed it. The branch is as it was. Without the hooks, nothing checks the commits that come in.':
+    'Se ejecutó en un sandbox, sin red, porque un agente que trabaja en uno pudo modificarlo. La rama está como antes. Sin los hooks, nada comprueba los commits que llegan.',
+  'It ran in a sandbox, without network, since an agent in one could have changed it. The branch has its old name, here and on the remote. Without the hooks, nothing checks the push.':
+    'Se ejecutó en un sandbox, sin red, porque un agente que trabaja en uno pudo modificarlo. La rama conserva su nombre anterior, aquí y en el remoto. Sin los hooks, nada comprueba el push.',
+  'It ran in a sandbox, without network, since an agent in one could have changed it. The branch is as it was, here and on the remote. Without the hooks, nothing checks this change, nor those of the other branches chosen with this one.':
+    'Se ejecutó en un sandbox, sin red, porque un agente que trabaja en uno pudo modificarlo. La rama está como antes, aquí y en el remoto. Sin los hooks, nada comprueba este cambio ni los de las demás ramas elegidas con esta.',
   'It ran in a sandbox, without network, since an agent in one could have changed it. Without the hooks, nothing checks the commit.':
     'Se ejecutó en un sandbox, sin red, porque un agente que trabaja en uno pudo modificarlo. Sin los hooks, nada comprueba el commit.',
   'It ran in a sandbox, without network, since an agent in one could have changed it. Without the hooks, nothing checks the push, and the files of Git LFS are not sent.':

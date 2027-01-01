@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { Service as SourceControlService } from '@backend/features/sourcecontrol';
 import { ConfirmationStore } from '@core/dialogs/confirmation-store';
+import { WithoutHooks } from '@core/dialogs/without-hooks';
 import { ReviewsStore } from '@core/integrations/reviews-store';
 import { readFailure } from '@core/runtime/failure';
 import { FetchStore } from '@core/workspace/fetch-store';
@@ -9,7 +10,6 @@ import { TasksStore } from '@core/workspace/tasks-store';
 import { WorktreeChangesStore } from '@core/workspace/worktree-changes-store';
 import type { HunkAction } from '@shared/diff/hunk-action';
 import { I18nStore } from '@shared/i18n/i18n-store';
-import { WithoutHooks } from './without-hooks';
 
 /** Stages, discards, commits, pushes and pulls the changes of the task on screen. */
 @Injectable({ providedIn: 'root' })
@@ -108,7 +108,11 @@ export class SourceControlActions {
   async pull(): Promise<boolean> {
     const pulled = await this.run(async (worktree) => {
       try {
-        await SourceControlService.Pull(worktree);
+        await this.withoutHooks.offer(
+          'pull',
+          () => SourceControlService.Pull(worktree),
+          () => SourceControlService.PullWithoutHooks(worktree),
+        );
         this.toasts.show('Pulled', 'success');
       } catch (error) {
         const failure = readFailure(error);
@@ -128,7 +132,11 @@ export class SourceControlActions {
   /** Replays the commits of the branch on top of its upstream. */
   async pullRebase(): Promise<void> {
     await this.run(async (worktree) => {
-      await SourceControlService.PullRebase(worktree);
+      await this.withoutHooks.offer(
+        'rebase',
+        () => SourceControlService.PullRebase(worktree),
+        () => SourceControlService.PullRebaseWithoutHooks(worktree),
+      );
       this.toasts.show('Rebased on the upstream', 'success');
     });
     this.afterSynchronization();
