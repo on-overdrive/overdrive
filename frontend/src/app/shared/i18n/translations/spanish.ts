@@ -2149,6 +2149,7 @@ export const SPANISH: Record<string, string> = {
   'Remove from the favorites': 'Quitar de favoritos',
   'This cannot be undone.': 'Esta acción no se puede deshacer.',
   'Close the workflow': 'Cerrar el flujo de trabajo',
+  'Close the workflow {name}': 'Cerrar el flujo de trabajo {name}',
   'Close the workflow {name}?': '¿Cerrar el flujo de trabajo {name}?',
   'Its tasks leave the factory with it, but keep their worktrees and their agents. Open it again from “New workflow” to find them there. A workflow without tasks that you neither changed nor made a favorite is forgotten.':
     'Sus tareas salen de la fábrica con él, pero conservan sus worktrees y sus agentes. Ábralo de nuevo desde «Nuevo flujo de trabajo» para encontrarlas. Un flujo de trabajo sin tareas que no modificó ni marcó como favorito se olvida.',

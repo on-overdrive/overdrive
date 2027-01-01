@@ -266,7 +266,8 @@ checks.
 ## Finding a workflow again
 
 The *New workflow* screen shows your favorites, then the workflows you changed
-lately. Closing a workflow, from the menu of its tab, takes it out of the
-factory with its tasks but keeps it there, to open it again as you left it, tasks
-included. One you neither changed nor marked as a favorite, and that has no
-task, is forgotten: start again from its template.
+lately. Closing a workflow, with the cross of its tab, the middle click or its
+right click menu, takes it out of the factory with its tasks but keeps it there,
+to open it again as you left it, tasks included. One you neither changed nor
+marked as a favorite, and that has no task, is forgotten: start again from its
+template.

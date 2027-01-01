@@ -2112,6 +2112,7 @@ export const ARABIC: Record<string, string> = {
   'Remove from the favorites': 'إزالة من المفضلة',
   'This cannot be undone.': 'لا يمكن التراجع عن هذا.',
   'Close the workflow': 'إغلاق سير العمل',
+  'Close the workflow {name}': 'إغلاق سير العمل {name}',
   'Close the workflow {name}?': 'إغلاق سير العمل {name}؟',
   'Its tasks leave the factory with it, but keep their worktrees and their agents. Open it again from “New workflow” to find them there. A workflow without tasks that you neither changed nor made a favorite is forgotten.':
     'تغادر مهامه المصنع معه، لكنها تحتفظ بأشجار عملها ووكلائها. افتحه مجددًا من «سير عمل جديد» لتجدها فيه. أما سير العمل الذي لا مهام فيه ولم تعدّله ولم تضفه إلى المفضلة فيُنسى.',

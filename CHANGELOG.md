@@ -88,6 +88,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Stats, beside Graph and Chat in the factory: how long the tasks stay in each
   stage, how many are right the first time, and what a finished one costs. They
   count the tasks deleted since.
+- Close a workflow of the factory with the cross of its tab or the middle click,
+  as the tabs of the terminals, once confirmed.
 - Share the workflows of the factory. Right click the tab of one to export it to a
   file, which a colleague imports from the New workflow screen.
   Connect a git repository there to find the workflows of your team beside the

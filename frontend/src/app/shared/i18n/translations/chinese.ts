@@ -2074,6 +2074,7 @@ export const CHINESE: Record<string, string> = {
   'Remove from the favorites': '从收藏中移除',
   'This cannot be undone.': '此操作无法撤销。',
   'Close the workflow': '关闭工作流',
+  'Close the workflow {name}': '关闭工作流 {name}',
   'Close the workflow {name}?': '关闭工作流 {name}？',
   'Its tasks leave the factory with it, but keep their worktrees and their agents. Open it again from “New workflow” to find them there. A workflow without tasks that you neither changed nor made a favorite is forgotten.':
     '其任务会随之离开工厂，但保留各自的工作树和智能体。从“新建工作流”再次打开它即可找回这些任务。没有任务、且您既未修改也未收藏的工作流会被遗忘。',

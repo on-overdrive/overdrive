@@ -2282,6 +2282,7 @@ export const FRENCH: Record<string, string> = {
   'Remove from the favorites': 'Retirer des favoris',
   'This cannot be undone.': 'C’est irréversible.',
   'Close the workflow': 'Fermer le workflow',
+  'Close the workflow {name}': 'Fermer le workflow {name}',
   'Close the workflow {name}?': 'Fermer le workflow {name} ?',
   'Its tasks leave the factory with it, but keep their worktrees and their agents. Open it again from “New workflow” to find them there. A workflow without tasks that you neither changed nor made a favorite is forgotten.':
     'Ses tâches quittent la factory avec lui, mais gardent leurs worktrees et leurs agents. Rouvrez-le depuis « Nouveau workflow » pour les y retrouver. Un workflow sans tâche que vous n’avez ni modifié ni mis en favori est oublié.',
