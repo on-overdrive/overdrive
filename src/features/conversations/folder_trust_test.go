@@ -3,6 +3,7 @@ package conversations
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -24,6 +25,12 @@ const trustQuestionOnMacOS = "\x1b[2G\x1b[1mAccessing\x1b[12Gworkspace:\x1b[22m\
 	"\x1b[2Genter\x1b[8Gto\x1b[11Gconfirm\x1b[19G·\x1b[21Gesc\x1b[25Gto\x1b[28Gcancel\x1b[39m\r\r\n" +
 	"\x1b[1C\x1b[4A\x1b[>0q\x1b[?u\x1b]7501;?\x07\x1b[c"
 
+// trustQuestionOfARepository is how newer versions of Claude Code ask it.
+const trustQuestionOfARepository = "\x1b[1mTrust\x1b[1Cthis\x1b[1Crepository?\x1b[22m\r\r\n\r\r\n" +
+	"\x1b[2G❯\x1b[4GNo,\x1b[8Gexit\r\r\n" +
+	"\x1b[4GYes,\x1b[9GI\x1b[11Gtrust\x1b[17Gthis\x1b[22Grepository\r\r\n\r\r\n" +
+	"\x1b[2Genter\x1b[8Gto\x1b[11Gconfirm\x1b[19G·\x1b[21Gesc\x1b[25Gto\x1b[28Gcancel\r\r\n"
+
 func TestSendLeavesTheTrustQuestionToTheUser(t *testing.T) {
 	terminalID := domain.AgentTerminalID("task")
 	sessions := fakeSessions{terminalID: {ID: "1", ProviderIdentifier: "claude-code", ProviderSessionIdentifier: "s1"}}
@@ -31,10 +38,11 @@ func TestSendLeavesTheTrustQuestionToTheUser(t *testing.T) {
 		printed string
 		asks    bool
 	}{
-		"asked":             {printed: trustQuestion, asks: true},
-		"asked on macOS":    {printed: trustQuestionOnMacOS, asks: true},
-		"answered":          {printed: trustQuestion + strings.Repeat("Welcome to Claude Code ", 10), asks: false},
-		"no question asked": {printed: "Welcome to Claude Code", asks: false},
+		"asked":                  {printed: trustQuestion, asks: true},
+		"asked on macOS":         {printed: trustQuestionOnMacOS, asks: true},
+		"asked for a repository": {printed: trustQuestionOfARepository, asks: true},
+		"answered":               {printed: trustQuestion + strings.Repeat("Welcome to Claude Code ", 10), asks: false},
+		"no question asked":      {printed: "Welcome to Claude Code", asks: false},
 	}
 	for name, testCase := range cases {
 		t.Run(name, func(t *testing.T) {
@@ -97,5 +105,54 @@ func TestSendLeavesTheTrustQuestionOfAResumedConversation(t *testing.T) {
 				t.Fatalf("Send() error = %v", err)
 			}
 		})
+	}
+}
+
+func TestTrustFolderAnswersYesWhereverTheArrowIs(t *testing.T) {
+	terminalID := domain.AgentTerminalID("task")
+	arrowOnYes := "Trust this repository?\r\n  No, exit\r\n❯ Yes, I trust this repository\r\nenter to confirm · esc to cancel"
+	cases := map[string]struct {
+		printed string
+		typed   []string
+	}{
+		"on no":             {printed: trustQuestionOfARepository, typed: []string{downKey, enterKey}},
+		"on no, on Windows": {printed: trustQuestion, typed: []string{downKey, enterKey}},
+		"on yes":            {printed: arrowOnYes, typed: []string{enterKey}},
+		"not seen":          {printed: "Yes, I trust this folder"},
+		"redrawn alone":     {printed: trustQuestionOfARepository + "❯"},
+		"no question":       {printed: "❯ No, exit"},
+	}
+	for name, testCase := range cases {
+		t.Run(name, func(t *testing.T) {
+			terminal := &rewindTerminal{printed: testCase.printed}
+			sessions := fakeSessions{terminalID: {ID: "1", ProviderIdentifier: "claude-code", ProviderSessionIdentifier: "s1"}}
+			err := NewService(sessions, fakeTranscripts{}, terminal, fakeWorktrees{}, nil).TrustFolder("task", terminalID)
+			if (err == nil) != (len(testCase.typed) > 0) || !slices.Equal(terminal.writes, testCase.typed) {
+				t.Fatalf("typed %q, %v, want %q", terminal.writes, err, testCase.typed)
+			}
+		})
+	}
+}
+
+func TestAwaitedAnswersGathersEveryWayToAsk(t *testing.T) {
+	terminalID := domain.AgentTerminalID("task")
+	sessions := fakeSessions{terminalID: {ID: "1", ProviderIdentifier: "claude-code", ProviderSessionIdentifier: "s1"}}
+	awaited := func(printed string) []AwaitedAnswer {
+		service := NewService(sessions, fakeTranscripts{}, &rewindTerminal{printed: printed}, fakeWorktrees{}, nil)
+		UseRunningAgents(service, fakeRunningAgents{terminalID: "task"})
+		answers, err := service.AwaitedAnswers()
+		if err != nil {
+			t.Fatal(err)
+		}
+		return answers
+	}
+	if answers := awaited("Welcome"); len(answers) != 0 {
+		t.Fatalf("answers = %+v, want none", answers)
+	}
+	if answers := awaited(trustQuestionOfARepository); len(answers) != 1 || !answers[0].AsksForTrust || answers[0].TaskID != "task" {
+		t.Fatalf("answers = %+v, want the question about the folder", answers)
+	}
+	if answers := awaited(modelSwitchMenu); len(answers) != 1 || answers[0].Menu == nil {
+		t.Fatalf("answers = %+v, want the menu", answers)
 	}
 }

@@ -1,0 +1,52 @@
+<div class="card">
+  <div class="row stacked">
+    <span class="row-text">
+      <span class="row-label">{{ 'Review prompt' | t }}</span>
+      <span class="row-hint">{{
+        'The context of the task of an agent reviewing a pull request from the board. The placeholders take the values of the pull request:'
+          | t
+      }}</span>
+      <span class="placeholders">
+        @for (placeholder of placeholders; track placeholder) {
+          <code>{{ '{' + placeholder + '}' }}</code>
+        }
+      </span>
+    </span>
+    <textarea
+      class="input"
+      rows="14"
+      spellcheck="false"
+      [attr.aria-label]="'Review prompt' | t"
+      [value]="brief()"
+      (input)="brief.set($any($event.target).value)"
+    ></textarea>
+  </div>
+  <div class="row stacked">
+    <span class="row-text">
+      <span class="row-label">{{ 'First instruction' | t }}</span>
+      <span class="row-hint">{{
+        'What the agent is told when the review starts right away' | t
+      }}</span>
+    </span>
+    <textarea
+      class="input"
+      rows="3"
+      [attr.aria-label]="'First instruction' | t"
+      [value]="firstInstruction()"
+      (input)="firstInstruction.set($any($event.target).value)"
+    ></textarea>
+  </div>
+  <div class="row actions">
+    <button type="button" class="button" [disabled]="isDefault()" (click)="restore()">
+      {{ 'Restore the default' | t }}
+    </button>
+    <button
+      type="button"
+      class="button primary"
+      [disabled]="!changed() || saving()"
+      (click)="save()"
+    >
+      {{ 'Save' | t }}
+    </button>
+  </div>
+</div>

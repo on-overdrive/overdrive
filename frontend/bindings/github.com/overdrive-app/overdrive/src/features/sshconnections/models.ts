@@ -14,6 +14,34 @@ export interface AccessRequest {
     "action": Action;
     "detail": string;
     "reason": string;
+
+    /**
+     * NeedsPassword asks the user for the password too, for this use alone.
+     */
+    "needsPassword": boolean;
+
+    /**
+     * NeedsPassphrase asks for the passphrase of the key, for this use alone.
+     */
+    "needsPassphrase": boolean;
+
+    /**
+     * LockedKey is the file of that key; empty when only the ssh configuration
+     * of the user tells it.
+     */
+    "lockedKey": string;
+
+    /**
+     * PassphraseRefused tells that the passphrase typed before does not open
+     * the key.
+     */
+    "passphraseRefused": boolean;
+
+    /**
+     * Granted tells that the action is allowed already: only the password or
+     * the passphrase is missing.
+     */
+    "granted": boolean;
     "requestedAt": string;
 }
 
@@ -33,6 +61,45 @@ export enum Action {
     ActionUpload = "upload",
     ActionDownload = "download",
     ActionForward = "forward",
+};
+
+/**
+ * Authentication is how a connection signs in.
+ */
+export enum Authentication {
+    /**
+     * The Go zero value for the underlying type of the enum.
+     */
+    $zero = "",
+
+    /**
+     * Ways to sign in.
+     *
+     * AuthenticationKey uses the keys and the ssh agent of the user. The key has
+     * no passphrase, or the agent holds it.
+     */
+    AuthenticationKey = "key",
+
+    /**
+     * AuthenticationKeyAsk asks the user for the passphrase of the key at each
+     * use.
+     */
+    AuthenticationKeyAsk = "key-ask",
+
+    /**
+     * AuthenticationKeySaved uses a passphrase kept in the secret store.
+     */
+    AuthenticationKeySaved = "key-saved",
+
+    /**
+     * AuthenticationAsk asks the user for the password at each use.
+     */
+    AuthenticationAsk = "ask",
+
+    /**
+     * AuthenticationSaved uses a password kept in the secret store.
+     */
+    AuthenticationSaved = "saved",
 };
 
 /**
@@ -65,6 +132,7 @@ export interface Connection {
      */
     "port": number;
     "identityFile": string;
+    "authentication": Authentication;
     "description": string;
     "createdAt": string;
 }

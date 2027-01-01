@@ -1,0 +1,13 @@
+@let column = this.column();
+<header [style.--column-color]="column.color" [title]="column.hint | t">
+  <app-icon [name]="column.icon" [size]="14" />
+  <h3>{{ column.title | t }}</h3>
+  <span class="count">{{ column.pullRequests.length }}</span>
+</header>
+<div class="cards">
+  @for (pullRequest of column.pullRequests; track pullRequest.url) {
+    <app-pull-request-card [pullRequest]="pullRequest" [showAuthor]="showAuthor()" />
+  } @empty {
+    <p class="empty">{{ 'Nothing here' | t }}</p>
+  }
+</div>

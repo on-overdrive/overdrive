@@ -1,4 +1,5 @@
 import { computed, DestroyRef, effect, inject, Injectable, signal, untracked } from '@angular/core';
+import { UnpromptedDialogs } from '@core/dialogs/unprompted-dialogs';
 import { ReviewsStore } from '@core/integrations/reviews-store';
 import { ProjectsStore } from '@core/workspace/projects-store';
 import { TasksStore } from '@core/workspace/tasks-store';
@@ -11,14 +12,15 @@ const CLOCK_INTERVAL_MILLISECONDS = 10 * 60 * 1000;
 
 /**
  * The worktrees merged more than a day ago, and the dialog offering to delete
- * them. It opens when a worktree becomes stale; one the user chose to keep is
- * not offered again on its own.
+ * them. It opens when a worktree becomes stale, once no other dialog is open;
+ * one the user chose to keep is not offered again on its own.
  */
 @Injectable({ providedIn: 'root' })
 export class StaleWorktreesStore {
   private readonly tasks = inject(TasksStore);
   private readonly reviews = inject(ReviewsStore);
   private readonly projects = inject(ProjectsStore);
+  private readonly unpromptedDialogs = inject(UnpromptedDialogs);
 
   private readonly now = signal(Date.now());
   /** Tasks the user chose to keep, kept on this computer. */
@@ -41,7 +43,8 @@ export class StaleWorktreesStore {
     inject(DestroyRef).onDestroy(() => clearInterval(clock));
     effect(() => {
       const dismissed = this.dismissed();
-      if (this.stale().some((task) => !dismissed.has(task.id))) {
+      const isNew = this.stale().some((task) => !dismissed.has(task.id));
+      if (isNew && this.unpromptedDialogs.allowed()) {
         untracked(() => this.open.set(true));
       }
     });

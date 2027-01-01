@@ -1,0 +1,11 @@
+@if (usage(); as usage) {
+  @if (usage.contextUsedPercentage !== null && usage.contextUsedPercentage !== undefined) {
+    <button type="button" [title]="detail()" (click)="compact()">
+      <app-usage-meter
+        [label]="'Context' | t"
+        [percentage]="usage.contextUsedPercentage"
+        [detail]="detail()"
+      />
+    </button>
+  }
+}

@@ -1,0 +1,69 @@
+.intro {
+  color: var(--color-text-muted);
+}
+.layout {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: var(--space-5);
+}
+nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+nav button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  overflow: hidden;
+  padding: var(--space-3) var(--space-4);
+  border: none;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-text-muted);
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+nav button:hover {
+  background: var(--color-hover);
+}
+nav button[aria-current='true'] {
+  background: var(--color-selection);
+  color: var(--color-text-strong);
+}
+.label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-text-muted);
+}
+.dot[data-state='passed'] {
+  background: var(--color-success);
+}
+.dot[data-state='failed'] {
+  background: var(--color-danger);
+}
+.dot[data-state='checking'] {
+  animation: pulse 1s ease-in-out infinite;
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+.new {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.detail {
+  min-width: 0;
+}

@@ -1,0 +1,34 @@
+@for (toast of toasts.toasts(); track toast.identifier) {
+  <div
+    class="toast"
+    [class.detailed]="toast.details"
+    [attr.data-tone]="toast.tone"
+    role="status"
+    (click)="toasts.dismiss(toast.identifier)"
+  >
+    <app-icon class="tone" [name]="toneIcons[toast.tone]" [size]="14" />
+    <div class="message">
+      <span class="headline">{{ toast.message | t }}</span>
+      @if (toast.details; as details) {
+        @if (details.summary) {
+          <p class="summary">{{ details.summary }}</p>
+        }
+        @for (row of details.rows; track $index) {
+          <div class="row">
+            <span class="label">{{ row.label }}</span>
+            <span class="value">{{ row.value }}</span>
+          </div>
+        }
+      }
+    </div>
+    @if (toast.action; as action) {
+      <button
+        type="button"
+        class="action"
+        (click)="$event.stopPropagation(); action.run(); toasts.dismiss(toast.identifier)"
+      >
+        {{ action.label | t }}
+      </button>
+    }
+  </div>
+}

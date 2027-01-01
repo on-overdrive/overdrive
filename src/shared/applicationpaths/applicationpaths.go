@@ -85,6 +85,12 @@ func (paths Paths) BotsDirectory() string {
 	return filepath.Join(paths.Root, "bots")
 }
 
+// BlueprintsDirectory holds the copies of the git repositories that share
+// workflows.
+func (paths Paths) BlueprintsDirectory() string {
+	return filepath.Join(paths.Root, "blueprints")
+}
+
 // ProfilesDirectory holds context profiles, one Markdown file per profile.
 func (paths Paths) ProfilesDirectory() string {
 	return filepath.Join(paths.Root, "profiles")
@@ -127,4 +133,10 @@ func (paths Paths) ScriptsFile() string {
 // KeybindingsFile holds the user's keyboard shortcut overrides.
 func (paths Paths) KeybindingsFile() string {
 	return filepath.Join(paths.Root, "keybindings.json")
+}
+
+// SandboxProgramsDirectory holds the programs copied for the sandboxes of
+// Windows, such as Git.
+func (paths Paths) SandboxProgramsDirectory() string {
+	return filepath.Join(paths.Root, "sandbox-programs")
 }

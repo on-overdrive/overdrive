@@ -2,7 +2,10 @@
 // output to the frontend, where xterm.js draws them.
 package terminals
 
-import "github.com/overdrive-app/overdrive/src/domain"
+import (
+	"github.com/overdrive-app/overdrive/src/domain"
+	"github.com/overdrive-app/overdrive/src/shared/confinement"
+)
 
 // StartOptions describes a process to start in a new terminal.
 type StartOptions struct {
@@ -16,6 +19,8 @@ type StartOptions struct {
 	WorkingDirectory string
 	// Environment holds variables added to the inherited environment.
 	Environment map[string]string
+	// Confinement limits where the process may write; nil leaves it free.
+	Confinement *confinement.Confinement
 	Columns     int
 	Rows        int
 }

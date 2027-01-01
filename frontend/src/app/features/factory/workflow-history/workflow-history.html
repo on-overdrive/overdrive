@@ -1,0 +1,35 @@
+@for (section of sections(); track section.title) {
+  <section>
+    <h4>{{ section.title | t }}</h4>
+    <div class="workflows">
+      @for (entry of section.entries; track entry.kept.workflow.id) {
+        <div class="entry">
+          <app-workflow-card [workflow]="entry.card" (chosen)="history.open(entry.kept)" />
+          <div class="actions">
+            @if (!entry.kept.open) {
+              <app-icon-button
+                icon="trash"
+                label="Delete"
+                tone="danger"
+                [size]="14"
+                (pressed)="history.forget(entry.kept.workflow)"
+              />
+            }
+            <app-icon-button
+              icon="star"
+              [class.favorite]="entry.kept.favorite"
+              [label]="entry.kept.favorite ? 'Remove from the favorites' : 'Add to the favorites'"
+              [size]="14"
+              (pressed)="history.toggleFavorite(entry.kept.workflow.id)"
+            />
+          </div>
+        </div>
+      }
+    </div>
+  </section>
+}
+@if (hiddenCount(); as count) {
+  <button type="button" class="button ghost small" (click)="showAll()">
+    {{ 'Show {count} more' | t: { count } }}
+  </button>
+}

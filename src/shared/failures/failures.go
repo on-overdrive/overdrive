@@ -26,6 +26,9 @@ const (
 	KindNeedsAdministrator Kind = "needsAdministrator"
 	// KindDenied is an action the user refused.
 	KindDenied Kind = "denied"
+	// KindPassphraseNeeded is a key that stays locked until the user types its
+	// passphrase, or types the right one.
+	KindPassphraseNeeded Kind = "passphraseNeeded"
 )
 
 // Failure is an error with a kind and a message meant for the user.

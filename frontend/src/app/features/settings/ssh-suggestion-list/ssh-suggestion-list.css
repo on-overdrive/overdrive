@@ -1,0 +1,19 @@
+:host {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+/* The hosts found take a line of their own, under the hint. */
+:host(.listed) {
+  flex-basis: 100%;
+}
+.button {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+p {
+  margin: 0;
+  color: var(--color-text-subtle);
+  font-size: var(--text-sm);
+}

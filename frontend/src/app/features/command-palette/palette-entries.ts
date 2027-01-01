@@ -1,4 +1,4 @@
-import type { IconName } from '@shared/icon';
+import type { IconName } from '@shared/icon/icon';
 import type { PaletteTab } from '@core/workspace/panels-store';
 
 /** A line of the palette: a task to jump to or a command to run. */

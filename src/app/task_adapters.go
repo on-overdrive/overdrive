@@ -3,10 +3,13 @@ package app
 import (
 	"context"
 	"errors"
+	"runtime"
+	"slices"
 	"time"
 
 	"github.com/overdrive-app/overdrive/src/domain"
 	"github.com/overdrive-app/overdrive/src/features/agents"
+	"github.com/overdrive-app/overdrive/src/features/cli"
 	"github.com/overdrive-app/overdrive/src/features/contexts"
 	"github.com/overdrive-app/overdrive/src/features/jira"
 	"github.com/overdrive-app/overdrive/src/features/linear"
@@ -125,6 +128,11 @@ type agentLauncher struct {
 
 // launchRequest adds the options the user chose for the agent.
 func (launcher agentLauncher) launchRequest(providerIdentifier string, specification tasks.AgentSpecification) agents.LaunchRequest {
+	sandbox := launcher.options.Sandbox(providerIdentifier, specification.WorkingDirectory, specification.Sandbox)
+	// On Windows the sandbox holds the whole agent: it cannot leave it yet.
+	if sandbox == nil || runtime.GOOS == "windows" {
+		specification.LeftOutOverdriveTools = append(slices.Clone(specification.LeftOutOverdriveTools), cli.SandboxTools()...)
+	}
 	return agents.LaunchRequest{
 		TaskID:                specification.TaskID,
 		WorkingDirectory:      specification.WorkingDirectory,
@@ -132,10 +140,11 @@ func (launcher agentLauncher) launchRequest(providerIdentifier string, specifica
 		HookExecutable:        specification.HookExecutable,
 		HookEnvironment:       specification.HookEnvironment,
 		Prompt:                specification.Prompt,
-		ExtraArguments:        launcher.options.LaunchArguments(providerIdentifier, specification.Work, agents.WorkOptions(specification.Choice)),
+		ExtraArguments:        launcher.options.LaunchArguments(providerIdentifier, specification.Work, agents.WorkOptions(specification.Choice), specification.Mode),
 		MCPServers:            launcher.mcpServersOf(specification),
 		AutoCompactPercentage: specification.AutoCompactPercentage,
 		AccountDirectory:      launcher.accountDirectoryOf(specification.Account),
+		Sandbox:               sandbox,
 	}
 }
 
@@ -167,8 +176,9 @@ func (launcher agentLauncher) Launch(providerIdentifier string, specification ta
 	if err != nil {
 		return tasks.AgentCommand{}, err
 	}
-	launch, err := provider.Launch(launcher.launchRequest(providerIdentifier, specification))
-	return agentCommandOf(launch), err
+	request := launcher.launchRequest(providerIdentifier, specification)
+	launch, err := provider.Launch(request)
+	return agentCommandOf(launch, request.Sandbox != nil, launcher.options.Mode(providerIdentifier, specification.Mode)), err
 }
 
 func (launcher agentLauncher) Resume(providerIdentifier string, specification tasks.AgentSpecification, sessionIdentifier string) (tasks.AgentCommand, error) {
@@ -176,8 +186,9 @@ func (launcher agentLauncher) Resume(providerIdentifier string, specification ta
 	if err != nil {
 		return tasks.AgentCommand{}, err
 	}
-	launch, err := provider.Resume(launcher.launchRequest(providerIdentifier, specification), sessionIdentifier)
-	return agentCommandOf(launch), err
+	request := launcher.launchRequest(providerIdentifier, specification)
+	launch, err := provider.Resume(request, sessionIdentifier)
+	return agentCommandOf(launch, request.Sandbox != nil, launcher.options.Mode(providerIdentifier, specification.Mode)), err
 }
 
 func (launcher agentLauncher) DiscoverSession(ctx context.Context, providerIdentifier string, workingDirectory string, startedAfter time.Time) (string, error) {
@@ -234,7 +245,31 @@ func (launcher agentLauncher) RemoteSessionURL(providerIdentifier string, sessio
 	return ""
 }
 
-func agentCommandOf(launch agents.Launch) tasks.AgentCommand {
+func (launcher agentLauncher) RunningShellCommands(providerIdentifier string, sessionIdentifier string) []string {
+	provider, err := launcher.registry.Find(providerIdentifier)
+	if err != nil {
+		return nil
+	}
+	if withShellCommands, ok := provider.(agents.ShellCommandProvider); ok {
+		return withShellCommands.RunningShellCommands(sessionIdentifier)
+	}
+	return nil
+}
+
+func (launcher agentLauncher) ReportedMode(providerIdentifier string, reported string) string {
+	provider, err := launcher.registry.Find(providerIdentifier)
+	if err != nil {
+		return ""
+	}
+	if withModes, ok := provider.(agents.ModeReportingProvider); ok {
+		return withModes.ReportedMode(reported)
+	}
+	return ""
+}
+
+// agentCommandOf turns a launch into a task command, telling whether it runs
+// in a sandbox, and in which mode.
+func agentCommandOf(launch agents.Launch, sandboxed bool, mode string) tasks.AgentCommand {
 	files := make([]tasks.GeneratedFile, len(launch.Files))
 	for index, file := range launch.Files {
 		files[index] = tasks.GeneratedFile(file)
@@ -244,6 +279,9 @@ func agentCommandOf(launch agents.Launch) tasks.AgentCommand {
 		SessionIdentifier: launch.SessionIdentifier,
 		Files:             files,
 		Environment:       launch.Environment,
+		Confinement:       launch.Confinement,
+		Sandboxed:         sandboxed,
+		Mode:              mode,
 	}
 }
 
@@ -260,6 +298,7 @@ func (runner terminalRunner) Start(start tasks.TerminalStart) error {
 		Command:          start.Command,
 		WorkingDirectory: start.WorkingDirectory,
 		Environment:      start.Environment,
+		Confinement:      start.Confinement,
 	})
 	return err
 }

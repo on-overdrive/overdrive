@@ -1,0 +1,69 @@
+<header>
+  <button
+    type="button"
+    class="icon"
+    [title]="'Icon' | t"
+    [attr.aria-label]="'Icon' | t"
+    [attr.aria-expanded]="choosingIcon()"
+    (click)="choosingIcon.set(!choosingIcon())"
+  >
+    <app-icon [name]="iconOf(stage().icon)" [size]="18" />
+  </button>
+  <div class="names">
+    <span class="workflow">{{ store.workflow()?.name }}</span>
+    <input
+      #stageName
+      class="name"
+      [attr.aria-label]="'Name of the stage' | t"
+      [title]="'Name of the stage' | t"
+      [value]="stage().name"
+      (change)="renameStage(stageName)"
+    />
+  </div>
+</header>
+@if (choosingIcon()) {
+  <div class="icons">
+    @for (icon of icons; track icon) {
+      <button
+        type="button"
+        [attr.aria-label]="icon"
+        [attr.aria-pressed]="stage().icon === icon"
+        (click)="chooseIcon(icon)"
+      >
+        <app-icon [name]="icon" [size]="16" />
+      </button>
+    }
+  </div>
+}
+<section>
+  <h3 class="section-title">{{ 'Who works there' | t }}</h3>
+  <app-segmented-control [options]="roles" [value]="role()" (valueChange)="changeRole($event)" />
+  @if (role() === 'agent') {
+    <app-stage-agent [stage]="stage()" (changed)="change({ agent: $event })" />
+  }
+</section>
+@if (role() === 'agent') {
+  <section>
+    <app-stage-instruction [stage]="stage()" (changed)="change({ instruction: $event })" />
+  </section>
+  <section>
+    <h3 class="section-title">{{ 'Before a task moves on' | t }}</h3>
+    <app-stage-guards [stage]="stage()" (changed)="change($event)" />
+  </section>
+}
+<section>
+  <h3 class="section-title">{{ 'Path of the tasks' | t }}</h3>
+  <div class="field">
+    <span class="field-label">{{ 'Tasks arrive' | t }}</span>
+    <app-select-menu
+      [label]="'Tasks arrive' | t"
+      [options]="entries()"
+      [value]="stage().entry"
+      (valueChange)="change({ entry: $event })"
+    />
+  </div>
+  <app-stage-links [stage]="stage()" />
+</section>
+<footer>
+  <app-delete-button label="Delete the stage" [disabled]="alone()" (confirmed)="remove()" />
+</footer>

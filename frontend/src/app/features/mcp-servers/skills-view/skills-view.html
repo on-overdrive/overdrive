@@ -1,0 +1,41 @@
+<header>
+  <app-icon-button icon="chevronLeft" label="Back" (pressed)="close()" />
+  <h1>{{ 'Skills & tools' | t }}</h1>
+</header>
+<div class="body">
+  <app-mcp-server-list
+    [servers]="store.servers()"
+    [selectedId]="creating() ? '' : (selected()?.id ?? '')"
+    (picked)="pick($event)"
+    (adding)="creating.set($event)"
+    (imported)="importFromClaudeCode()"
+  />
+  <main>
+    <div class="column">
+      @if (creating(); as kind) {
+        <h2>{{ 'New MCP server' | t }}</h2>
+        <div class="card">
+          <app-mcp-server-form
+            [startTransport]="kind"
+            (saved)="added($event.id)"
+            (cancelled)="creating.set(undefined)"
+          />
+        </div>
+      } @else if (selected(); as server) {
+        @for (id of [server.id]; track id) {
+          <app-mcp-server-detail [server]="server" (removed)="selectedId.set('')" />
+        }
+      } @else {
+        <app-empty-state
+          icon="toolbox"
+          title="No MCP server yet"
+          description="An MCP server gives the bots more tools, such as your issue tracker or a database. Add a local command or an HTTP address, or import the servers of Claude Code."
+        >
+          <button type="button" class="button primary small" (click)="creating.set('stdio')">
+            {{ 'Add a server' | t }}
+          </button>
+        </app-empty-state>
+      }
+    </div>
+  </main>
+</div>

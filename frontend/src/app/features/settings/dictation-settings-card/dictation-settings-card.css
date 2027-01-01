@@ -1,0 +1,33 @@
+.model {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-4);
+  cursor: pointer;
+}
+.size {
+  margin-left: var(--space-2);
+  color: var(--color-text-subtle);
+  font-size: var(--text-xs);
+  font-weight: 400;
+}
+progress {
+  width: 120px;
+  accent-color: var(--color-accent);
+}
+code {
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-hover);
+  font-family: var(--font-mono);
+  user-select: text;
+}
+.failure-text {
+  color: var(--color-danger);
+  white-space: pre-wrap;
+}
+.failure {
+  margin: 0;
+  padding: var(--space-3) var(--space-6);
+  color: var(--color-danger);
+  font-size: var(--text-sm);
+}

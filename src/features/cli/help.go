@@ -28,6 +28,10 @@ Usage: overdrive <command> <action> [arguments]
   team signal NAME [--message TEXT] [--failed]
   team wait NAME [--next] [--timeout 90s]
 
+  stage show [TASK]
+  stage finish STAGE [--next STAGE] [--report TEXT]
+  stage move [TASK] --to STAGE [--report TEXT]
+
   app run [--save] [-- COMMAND]
   app logs [--lines 200]
   app stop
@@ -49,6 +53,8 @@ Usage: overdrive <command> <action> [arguments]
   worktree-hook show
   worktree-hook set [--project P | --global] <script | ->
   worktree-hook clear [--project P | --global]
+
+  sandbox run [--reason TEXT] [--timeout 5m] -- COMMAND
 
   ssh list
   ssh run CONNECTION [--reason TEXT] [--timeout 5m] -- COMMAND
@@ -97,6 +103,18 @@ raised; else Overdrive writes to the agent once it is, so it can end its turn.
 --next ignores a signal raised before. --timeout blocks instead, for an agent
 Overdrive does not write to, which willBeTold tells.
 
+The stage commands follow the workflow of the user, whose stages are for an
+agent or for the user. "stage show" tells the stage of a task, what to do there
+and the stages that may follow. "stage finish" tells that the work of a stage of
+the current task is done, and moves it on; --next is needed when several stages
+may follow, and --report tells whoever works there what was done, found and left:
+a stage that starts another conversation needs one. Its result holds the
+instruction of the new stage, or tells that the checks of the project run first:
+the agent then ends its turn, and is told what failed. "stage move" puts
+a task in another stage and gives the instruction to its agent. An agent follows
+the links between the stages, and does not end those of the user, but takes its
+task back from them when the user asks for changes.
+
 The app commands run the project of the current task in the Run tab of its
 workspace, where the user sees it too. "app run" returns at once and replaces
 the previous run; without COMMAND it runs the one the user set for the project,
@@ -109,6 +127,10 @@ the previous one, or opens one the first time. "bot send" opens a conversation w
 "bot tell" lets a bot show the user a message, with a notification.
 "bot react" makes a bot, by default the one running the command, work
 from the prompt when Overdrive opens or the computer wakes, in the same way.
+
+"sandbox run" runs a command outside the sandbox of the agent of a task. It asks
+the user, who may allow this exact command once, until the agent stops, or for the
+project, and waits for the answer.
 
 The ssh commands work from the agent of a task only. Each asks the user, who
 may allow the connection once, for the task or for the project; the command

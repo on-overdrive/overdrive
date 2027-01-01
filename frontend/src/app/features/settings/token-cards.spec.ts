@@ -3,9 +3,9 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { AgentWork } from '@backend/domain';
 import type { Catalog } from '@backend/features/agents';
 import type { TokenHistory } from '@backend/features/usage';
-import { AgentWorkOptions } from './agent-work-options';
-import { TokenCacheCard } from './token-cache-card';
-import { TokenTaskCosts } from './token-task-costs';
+import { AgentWorkOptions } from './agent-work-options/agent-work-options';
+import { TokenCacheCard } from './token-cache-card/token-cache-card';
+import { TokenTaskCosts } from './token-task-costs/token-task-costs';
 
 const history: TokenHistory = {
   days: [

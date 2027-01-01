@@ -318,6 +318,15 @@ textarea {
   background: transparent;
 }
 
+/* Without a fill, the red goes to the text. */
+.button.ghost.danger {
+  color: var(--color-danger);
+}
+
+.button.ghost.danger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--color-danger) 12%, transparent);
+}
+
 .button.small {
   height: 24px;
   padding: 0 var(--space-4);
@@ -334,6 +343,13 @@ textarea {
   color: var(--color-text-muted);
   font-size: var(--text-sm);
   font-weight: 500;
+}
+
+.section-title {
+  margin: 0;
+  color: var(--color-text-strong);
+  font-size: var(--text-base);
+  font-weight: 600;
 }
 
 .field-hint {

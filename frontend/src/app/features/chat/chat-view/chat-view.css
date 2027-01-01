@@ -1,0 +1,36 @@
+:host {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-background);
+}
+.messages {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-height: 0;
+  padding: var(--space-7) max(var(--space-6), calc((100% - 760px) / 2));
+  overflow-y: auto;
+}
+.note {
+  margin: 0;
+  color: var(--color-text-subtle);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+.empty {
+  margin: auto 0;
+}
+.failure {
+  color: var(--color-danger);
+}
+.dock {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding: var(--space-3) max(var(--space-6), calc((100% - 760px) / 2));
+}
+.dock:empty {
+  padding-bottom: 0;
+}

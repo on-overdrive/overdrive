@@ -1,0 +1,27 @@
+:host {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+/* Without a limit to show, the meter takes no place, nor a gap of the bar. */
+:host:empty {
+  display: none;
+}
+/* A box of the height of the other items of the status bar, the meter
+   centred in it rather than set on a line of text. */
+.meter {
+  display: inline-flex;
+  align-items: center;
+  height: var(--status-item-height, 22px);
+  padding: 0 var(--space-3);
+  line-height: 1;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  cursor: pointer;
+}
+.meter:hover,
+.meter[aria-expanded='true'] {
+  background: var(--color-hover);
+}

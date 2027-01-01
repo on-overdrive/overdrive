@@ -2,6 +2,7 @@ package tasks
 
 import (
 	"context"
+	"errors"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -36,6 +37,14 @@ type Dependencies struct {
 	// SSHConnections names the SSH connections in the context of the agents;
 	// nil names none.
 	SSHConnections SSHConnectionNames
+	// Workflows tells the stage of a task in the context of its agent; nil
+	// tells nothing.
+	Workflows WorkflowStandings
+	// Factory takes the tasks created from the factory; nil without one.
+	Factory Factory
+	// Checks stops the checks of a task before its worktree goes; nil until
+	// UseWorktreeChecks.
+	Checks WorktreeChecks
 	// OverdriveTools lists the MCP tools of Overdrive; nil lists none.
 	OverdriveTools OverdriveTools
 	// Conversations reads the cost of resuming a conversation, for the token
@@ -116,10 +125,22 @@ type CreateRequest struct {
 	// those of the settings.
 	Model  string `json:"model,omitempty"`
 	Effort string `json:"effort,omitempty"`
+	// Mode is the permission mode chosen for this task; empty for that of the
+	// settings.
+	Mode string `json:"mode,omitempty"`
 	// LeadTaskID is the task whose agent leads the new one; empty for none.
 	LeadTaskID string `json:"leadTaskId,omitempty"`
 	// LeadTerminalID is the terminal of that agent; empty for the first one.
 	LeadTerminalID string `json:"leadTerminalId,omitempty"`
+	// FactoryStage is where the task starts in the factory; nil for a task that
+	// is not in it.
+	FactoryStage *FactoryStage `json:"factoryStage,omitempty"`
+}
+
+// FactoryStage is a stage of a workflow of the factory.
+type FactoryStage struct {
+	WorkflowID string `json:"workflowId"`
+	StageID    string `json:"stageId"`
 }
 
 // Create records the task and prepares it in the background: worktree,
@@ -154,6 +175,9 @@ func (orchestrator *Orchestrator) Create(request CreateRequest) (domain.Task, er
 	if err := orchestrator.dependencies.Repository.Save(task); err != nil {
 		return domain.Task{}, err
 	}
+	if err := orchestrator.enterFactory(task, request); err != nil {
+		return domain.Task{}, errors.Join(err, orchestrator.dependencies.Repository.Delete(task.ID))
+	}
 	orchestrator.publishTask(task)
 
 	taskContext := domain.TaskContext{
@@ -164,6 +188,25 @@ func (orchestrator *Orchestrator) Create(request CreateRequest) (domain.Task, er
 	}
 	go orchestrator.prepare(task, project, request, taskContext)
 	return task, nil
+}
+
+// UseWorktreeChecks sets what stops the checks of the deleted tasks. It is
+// called once at start: the checks need the tasks first.
+func UseWorktreeChecks(service *Service, checks WorktreeChecks) {
+	service.orchestrator.dependencies.Checks = checks
+}
+
+// enterFactory puts a task created from the factory in its stage, which its
+// agent learns when it starts.
+func (orchestrator *Orchestrator) enterFactory(task domain.Task, request CreateRequest) error {
+	if request.FactoryStage == nil || orchestrator.dependencies.Factory == nil {
+		return nil
+	}
+	return orchestrator.dependencies.Factory.Enter(task.ID, *request.FactoryStage, AgentStartRequest{
+		ProviderIdentifier: task.ProviderIdentifier,
+		Choice:             domain.ModelChoice{Model: strings.TrimSpace(request.Model), Effort: request.Effort},
+		Mode:               request.Mode,
+	})
 }
 
 func (orchestrator *Orchestrator) prepare(task domain.Task, project domain.Project, request CreateRequest, taskContext domain.TaskContext) {
@@ -236,6 +279,7 @@ func (orchestrator *Orchestrator) prepare(task domain.Task, project domain.Proje
 	start := AgentStartRequest{
 		TaskID: task.ID, TerminalID: domain.AgentTerminalID(task.ID), Prompt: request.Prompt, Work: request.Work,
 		Choice: domain.ModelChoice{Model: strings.TrimSpace(request.Model), Effort: request.Effort},
+		Mode:   request.Mode,
 	}
 	if err := orchestrator.StartAgent(start); err != nil {
 		fail("Could not start the agent", err)
@@ -314,11 +358,19 @@ func (orchestrator *Orchestrator) Delete(request DeleteRequest) error {
 	// Stopped first: on Windows a shell working in the worktree keeps its
 	// folder from being removed.
 	orchestrator.dependencies.Terminals.CloseTask(task.ID)
+	resumeChecks := func() {}
+	if orchestrator.dependencies.Checks != nil {
+		resumeChecks = orchestrator.dependencies.Checks.Stop(task.ID)
+	}
 	// A worktree another task uses stays: only this task goes.
 	if task.WorktreePath != "" && !orchestrator.sharesWorktree(task) {
 		removal := orchestrator.removalOf(task, project)
 		removal.DeleteBranch, removal.Force = request.DeleteBranch, request.Force
 		if err := orchestrator.dependencies.Worktrees.Remove(context.Background(), removal); err != nil {
+			// It may fail once the worktree is gone, over the branch.
+			if !orchestrator.dependencies.Worktrees.Missing(task.WorktreePath) {
+				resumeChecks()
+			}
 			return err
 		}
 	}
@@ -326,6 +378,7 @@ func (orchestrator *Orchestrator) Delete(request DeleteRequest) error {
 	if err := orchestrator.dependencies.Repository.Delete(task.ID); err != nil {
 		return err
 	}
+	orchestrator.forgetStatuses(task.ID)
 	orchestrator.dependencies.Publisher.Publish(domain.EventTaskRemoved, domain.TaskRemovedEvent{TaskID: task.ID})
 	return nil
 }

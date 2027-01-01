@@ -1,0 +1,36 @@
+<app-tab-strip
+  [tabs]="tabs()"
+  [selected]="panels.sidePanelTab()"
+  [reorderable]="true"
+  (selectedChange)="select($event)"
+  (reordered)="arrangement.reorder($event, allTabs())"
+  (menuRequested)="openMenu($event.event, $event.identifier, false)"
+>
+  <app-icon-button icon="more" label="Arrange the tabs" (pressed)="openMenu($event, '', true)" />
+</app-tab-strip>
+<div class="content">
+  @switch (panels.sidePanelTab()) {
+    @case ('changes') {
+      <app-diff-panel />
+    }
+    @case ('commit') {
+      <app-source-control-panel />
+    }
+    @case ('graph') {
+      <app-history-panel />
+    }
+    @case ('sessions') {
+      <app-session-history />
+    }
+    @case ('search') {
+      <app-project-search-panel />
+    }
+    @default {
+      @if (pluginPanel(); as panel) {
+        @for (source of [panel]; track source.key + source.url) {
+          <app-plugin-frame class="plugin-panel" [source]="source" />
+        }
+      }
+    }
+  }
+</div>

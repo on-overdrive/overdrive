@@ -1,0 +1,7 @@
+<span class="field-label">{{ 'Project' | t }}</span>
+<app-select-menu [label]="'Project' | t" [options]="options()" [(value)]="projectId" />
+@if (automatic()) {
+  <span class="field-hint">{{
+    'The agent picks the project from what you write, then the branch is named after the task' | t
+  }}</span>
+}

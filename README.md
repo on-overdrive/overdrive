@@ -140,7 +140,8 @@ run `wails3 task release VERSION=x.y.z`: the tag builds the installers and the
 archives and publishes the release, with that section as its notes.
 
 Development versions come from the `develop` branch: run
-`wails3 task release VERSION=x.y.z-dev` there. The tag publishes a prerelease,
+`wails3 task release VERSION=x.y.z-dev` there, then `x.y.z-dev2` and so on for
+the next ones of the same version. The tag publishes a prerelease,
 offered only to those who chose the Dev channel in the settings, and the changes
 stay under `Unreleased` for the stable version.
 

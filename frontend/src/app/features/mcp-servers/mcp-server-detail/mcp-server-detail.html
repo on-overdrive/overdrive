@@ -1,0 +1,53 @@
+<header>
+  <app-icon [name]="server().transport === 'http' ? 'globe' : 'terminal'" [size]="18" />
+  <h2>{{ server().name }}</h2>
+</header>
+
+<div class="card">
+  <label class="row">
+    <span class="row-text">
+      <span class="row-label">{{ 'Enabled' | t }}</span>
+      <span class="row-hint">{{ 'When off, no bot gets this server' | t }}</span>
+    </span>
+    <input
+      type="checkbox"
+      class="switch"
+      [attr.aria-label]="'Enabled' | t"
+      [checked]="server().enabled"
+      (change)="enable($any($event.target).checked)"
+    />
+  </label>
+</div>
+
+<section>
+  <h3 class="card-title">{{ 'Connection' | t }}</h3>
+  <div class="card">
+    @if (editing()) {
+      <app-mcp-server-form
+        [server]="server()"
+        (saved)="editing.set(false)"
+        (cancelled)="editing.set(false)"
+      />
+    } @else {
+      <div class="row">
+        <span class="row-text">
+          <span class="row-label">{{
+            (server().transport === 'http' ? 'HTTP address' : 'Local command') | t
+          }}</span>
+          <code class="row-hint">{{ connection() }}</code>
+        </span>
+        <span class="buttons">
+          <button type="button" class="button small" (click)="editing.set(true)">
+            <app-icon name="edit" [size]="12" />{{ 'Edit' | t }}
+          </button>
+          <button type="button" class="button small remove" (click)="remove()">
+            {{ 'Remove' | t }}
+          </button>
+        </span>
+      </div>
+    }
+  </div>
+</section>
+
+<app-mcp-server-tools [server]="server()" />
+<app-mcp-server-bots [server]="server()" />

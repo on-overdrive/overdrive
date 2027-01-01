@@ -1,0 +1,78 @@
+@if (preference.tree()) {
+  @for (row of rows(); track row.kind === 'folder' ? 'folder:' + row.path : row.change.path) {
+    @if (row.kind === 'folder') {
+      <button
+        type="button"
+        class="folder"
+        [style.padding-inline-start.px]="8 + row.depth * 12"
+        [attr.aria-expanded]="!collapsedFolders().has(row.path)"
+        [title]="row.path"
+        (click)="toggleFolder(row.path)"
+      >
+        <app-icon
+          [name]="collapsedFolders().has(row.path) ? 'chevronRight' : 'chevronDown'"
+          [size]="11"
+        />
+        <app-icon [name]="collapsedFolders().has(row.path) ? 'folder' : 'folderOpen'" [size]="13" />
+        <span class="folder-name">{{ row.name }}</span>
+      </button>
+    } @else {
+      <ng-container
+        *ngTemplateOutlet="
+          fileRow;
+          context: { $implicit: row.change, depth: row.depth, tree: true }
+        "
+      />
+    }
+  } @empty {
+    <p class="note">{{ 'No change yet' | t }}</p>
+  }
+} @else {
+  @for (file of files(); track file.change.path) {
+    <ng-container
+      *ngTemplateOutlet="fileRow; context: { $implicit: file.change, depth: 0, tree: false }"
+    />
+  } @empty {
+    <p class="note">{{ 'No change yet' | t }}</p>
+  }
+}
+
+<ng-template #fileRow let-change let-depth="depth" let-tree="tree">
+  @let assessment = assessments().get(change.path);
+  <button
+    type="button"
+    class="file"
+    [class.in-tree]="tree"
+    [style.padding-inline-start.px]="tree ? 8 + depth * 12 + 17 : null"
+    [class.selected]="change.path === store.selectedPath()"
+    [class.skimmable]="assessment?.importance === trivial"
+    [class.viewed]="viewed.viewedPaths().has(change.path)"
+    [title]="assessment?.reason || change.path"
+    (click)="store.select(change.path)"
+  >
+    <span class="name">
+      @if (viewed.viewedPaths().has(change.path)) {
+        <app-icon class="viewed-mark" name="check" [size]="11" [attr.aria-label]="'Viewed' | t" />
+      }
+      {{ nameOf(change.path) }}
+      @if (store.isDirty(change.path)) {
+        <span class="unsaved" [attr.aria-label]="'Unsaved' | t">●</span>
+      }
+    </span>
+    @if (!tree) {
+      <span class="directory">{{ directoryOf(change.path) }}</span>
+    }
+    <span class="details">
+      @if (assessment) {
+        <span class="importance" [attr.data-tone]="looks[assessment.importance].tone">
+          {{ looks[assessment.importance].label | t }}
+        </span>
+      }
+      @if (commentCounts().get(change.path); as count) {
+        <span class="comments"><app-icon name="comment" [size]="11" /> {{ count }}</span>
+      }
+      <span class="additions">+{{ change.additions }}</span>
+      <span class="deletions">−{{ change.deletions }}</span>
+    </span>
+  </button>
+</ng-template>

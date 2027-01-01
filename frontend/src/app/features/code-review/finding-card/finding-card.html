@@ -1,0 +1,26 @@
+<div class="heading">
+  <span class="severity" [attr.data-severity]="finding().severity">
+    <app-icon [name]="icon()" [size]="12" />
+    {{ severityLabel() | t }}
+  </span>
+  @if (stale()) {
+    <span class="stale-badge" [title]="'The file changed since this analysis' | t">
+      {{ 'Stale' | t }}
+    </span>
+  }
+</div>
+<p class="title">{{ finding().title }}</p>
+<span class="location monospace" [title]="location()">{{ location() }}</span>
+@if (finding().detail) {
+  <p class="detail">{{ finding().detail }}</p>
+}
+<div class="actions">
+  <button type="button" class="action" (click)="visited.emit()">
+    <app-icon name="locate" [size]="13" />
+    {{ 'Show the line' | t }}
+  </button>
+  <button type="button" class="action" (click)="adopted.emit()">
+    <app-icon name="comment" [size]="13" />
+    {{ 'Comment on it' | t }}
+  </button>
+</div>

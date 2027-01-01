@@ -1,0 +1,43 @@
+<h3 class="card-title">{{ 'Overdrive tools' | t }}</h3>
+<div class="card">
+  <button
+    type="button"
+    class="row unfold"
+    [attr.aria-expanded]="expanded()"
+    (click)="expanded.set(!expanded())"
+  >
+    <span class="row-text">
+      <span class="row-label">{{
+        '{offered} of {total} tools on'
+          | t: { offered: tools().length - leftOut().length, total: tools().length }
+      }}</span>
+      <span class="row-hint">{{
+        'What the bot can do in Overdrive, on top of the tools turned off for every agent in Token savings'
+          | t
+      }}</span>
+    </span>
+    <app-icon [name]="expanded() ? 'chevronDown' : 'chevronRight'" [size]="12" />
+  </button>
+  @if (expanded()) {
+    @if (!canLeaveOut()) {
+      <p class="note">
+        {{ 'This agent cannot leave a tool out: it gets all the tools of Overdrive.' | t }}
+      </p>
+    }
+    @for (tool of tools(); track tool.name) {
+      <label class="row">
+        <span class="row-text">
+          <span class="row-label tool-name">{{ tool.name }}</span>
+          <span class="row-hint">{{ tool.description }}</span>
+        </span>
+        <input
+          type="checkbox"
+          class="switch"
+          [checked]="!leftOut().includes(tool.name) || !canLeaveOut()"
+          [disabled]="!canLeaveOut()"
+          (change)="toolChange.emit({ name: tool.name, offered: $any($event.target).checked })"
+        />
+      </label>
+    }
+  }
+</div>

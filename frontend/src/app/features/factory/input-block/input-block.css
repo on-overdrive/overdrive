@@ -1,0 +1,59 @@
+/* The width and the height come from graph-geometry.ts, which draws the links. */
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 98px;
+  padding: 8px 11px;
+  border: 2px solid var(--color-info);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--color-info) 12%, var(--color-surface-raised));
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-info) 14%, transparent);
+  cursor: var(--drag-cursor, pointer);
+}
+/* Issues wait to be started. */
+:host(.ready) {
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--color-info) 28%, transparent);
+}
+.source {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  height: 38px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text-muted);
+  text-align: start;
+  cursor: inherit;
+}
+.icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--color-info);
+  color: var(--color-background);
+}
+.words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.name {
+  color: var(--color-text-strong);
+  font-weight: 600;
+}
+.label {
+  overflow: hidden;
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.button {
+  justify-content: center;
+}

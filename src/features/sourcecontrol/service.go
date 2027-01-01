@@ -4,6 +4,8 @@ package sourcecontrol
 
 import (
 	"context"
+	"errors"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -72,6 +74,9 @@ func (service *Service) DiscardFiles(worktreePath string, paths []string) error 
 	ctx := context.Background()
 	runner := gitcommand.NewRunner(worktreePath)
 	for _, path := range paths {
+		if !isFileOfWorktree(path) {
+			return failures.New(failures.KindInvalidInput, path+" is not a file of the worktree")
+		}
 		if _, err := runner.Run(ctx, "ls-files", "--error-unmatch", "--", path); err != nil {
 			if err := removeInside(worktreePath, path); err != nil {
 				return err
@@ -203,12 +208,40 @@ func run(worktreePath string, arguments ...string) (string, error) {
 	return output, nil
 }
 
+// isFileOfWorktree reports whether a path names something inside the
+// worktree, not the worktree itself: discarding "." would throw away every
+// change, and deleting it the whole worktree.
+func isFileOfWorktree(path string) bool {
+	native := filepath.FromSlash(path)
+	return filepath.IsLocal(native) && filepath.Clean(native) != "."
+}
+
+// removeInside deletes a file or folder of the worktree, never the worktree
+// itself nor anything a symbolic link on the way leads to.
 func removeInside(worktreePath string, path string) error {
-	target := filepath.Join(worktreePath, filepath.Clean(path))
-	if relative, err := filepath.Rel(worktreePath, target); err != nil || strings.HasPrefix(relative, "..") {
-		return failures.New(failures.KindInvalidInput, path+" is outside the worktree")
+	outside := failures.New(failures.KindInvalidInput, path+" is not a file of the worktree")
+	if !isFileOfWorktree(path) {
+		return outside
 	}
-	if err := os.RemoveAll(target); err != nil {
+	native := filepath.FromSlash(path)
+	root, err := filepath.EvalSymlinks(worktreePath)
+	if err != nil {
+		return failures.Wrap(failures.KindNotFound, "the worktree folder does not exist", err)
+	}
+	target := filepath.Join(root, native)
+	// The file itself goes as it is, a link included; the folders leading to
+	// it must stay in the worktree.
+	parent, err := filepath.EvalSymlinks(filepath.Dir(target))
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil
+	}
+	if err != nil {
+		return failures.Wrap(failures.KindGitFailed, "could not delete "+path, err)
+	}
+	if relative, err := filepath.Rel(root, parent); err != nil || !filepath.IsLocal(relative) {
+		return outside
+	}
+	if err := os.RemoveAll(filepath.Join(parent, filepath.Base(target))); err != nil {
 		return failures.Wrap(failures.KindGitFailed, "could not delete "+path, err)
 	}
 	return nil

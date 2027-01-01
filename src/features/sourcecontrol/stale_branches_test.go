@@ -146,6 +146,25 @@ func TestDeletesAndRestoresARemoteBranch(t *testing.T) {
 	}
 }
 
+// A remote that deleted a branch itself, as GitHub does once it is merged,
+// leaves only the copy of the last fetch: deleting the branch removes it.
+func TestDeletesARemoteBranchTheRemoteDeletedAlready(t *testing.T) {
+	mine, theirs := twoClones(t)
+	gittest.Run(t, theirs, "switch", "--quiet", "--create", "feature")
+	gittest.Run(t, theirs, "push", "--quiet", "origin", "feature")
+	gittest.Run(t, mine, "fetch", "--quiet")
+	commit := strings.TrimSpace(gittest.Run(t, mine, "rev-parse", "origin/feature"))
+	gittest.Run(t, theirs, "push", "--quiet", "origin", "--delete", "feature")
+
+	service := NewService(nil)
+	if err := service.DeleteBranch(DeleteBranchRequest{RepositoryPath: mine, Name: "feature", Remote: "origin", Commit: commit}); err != nil {
+		t.Fatal(err)
+	}
+	if output := gittest.Run(t, mine, "branch", "--remotes", "--list", "origin/feature"); strings.TrimSpace(output) != "" {
+		t.Fatalf("the copy of origin/feature is still there: %q", output)
+	}
+}
+
 func TestRefusesToDeleteAProtectedOrKeptBranchOrAnUnknownRemote(t *testing.T) {
 	repository := gittest.NewRepository(t)
 	gittest.Run(t, repository, "branch", "release/1.0")

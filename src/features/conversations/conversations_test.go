@@ -346,3 +346,29 @@ func TestTakeBackQueuedMovesTheQueueToThePromptAndErasesIt(t *testing.T) {
 		t.Fatal("another agent gave back its queue")
 	}
 }
+
+func TestReadClaudeCodeTellsTheModelACommandSwitchedTo(t *testing.T) {
+	transcript := `{"type":"user","uuid":"u1","timestamp":"2026-12-20T13:38:22Z","message":{"role":"user","content":"<command-name>/model</command-name>\n<command-message>model</command-message>\n<command-args>haiku</command-args>"}}
+{"type":"user","uuid":"u2","timestamp":"2026-12-20T13:38:22Z","message":{"role":"user","content":"<local-command-stdout>Set model to ` + "`Haiku 5.5`" + ` and saved as your default for new sessions</local-command-stdout>"}}
+`
+	messages, err := readClaudeCode(strings.NewReader(transcript))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(messages) != 2 || messages[1].Role != RoleNotice || messages[1].Parts[0].Model != "Haiku 5.5" || messages[1].Parts[0].ModelID != "haiku" {
+		t.Fatalf("messages = %+v", messages)
+	}
+}
+
+func TestReadClaudeCodeNamesAModelChosenInTheMenuOfModel(t *testing.T) {
+	transcript := `{"type":"user","uuid":"u1","timestamp":"2026-12-20T13:38:22Z","message":{"role":"user","content":"<command-name>/model</command-name>\n<command-message>model</command-message>\n<command-args></command-args>"}}
+{"type":"user","uuid":"u2","timestamp":"2026-12-20T13:38:22Z","message":{"role":"user","content":"<local-command-stdout>Set model to ` + "`Sonnet 5.5`" + `</local-command-stdout>"}}
+`
+	messages, err := readClaudeCode(strings.NewReader(transcript))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := messages[len(messages)-1].Parts[0].ModelID; got != "claude-sonnet-5-5" {
+		t.Fatalf("model = %q", got)
+	}
+}

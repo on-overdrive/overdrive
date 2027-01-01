@@ -1,0 +1,13 @@
+@if (blocking(); as blocking) {
+  <span class="message">
+    {{ '{branch} is checked out in {path}' | t: { branch: task().branch, path: blocking.path } }}
+  </span>
+  <button type="button" class="button primary" [disabled]="busy()" (click)="reopen()">
+    {{ (blocking.taskId ? 'Open the task working there' : 'Reopen the worktree') | t }}
+  </button>
+  @if (!blocking.taskId) {
+    <button type="button" class="button" [disabled]="busy()" (click)="remove(blocking)">
+      {{ 'Remove the worktree' | t }}
+    </button>
+  }
+}

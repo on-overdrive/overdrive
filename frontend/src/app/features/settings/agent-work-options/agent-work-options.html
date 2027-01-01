@@ -1,0 +1,26 @@
+<span class="title">{{ 'Models of automatic work' | t }}</span>
+<span class="hint">{{
+  'A cheaper model or a lower effort saves tokens where you do not wait for the answer. A conversation keeps its choice when it resumes; the babysitter goes on with the model of the conversation.'
+    | t
+}}</span>
+@for (kind of kinds(); track kind.work) {
+  <div class="kind">
+    <span class="name">{{ kind.label | t }}</span>
+    <app-combobox
+      label="Model"
+      placeholder="Same as yours"
+      [monospace]="true"
+      [options]="models()"
+      [value]="choices()[kind.work]?.model ?? ''"
+      (valueChange)="change(kind.work, { model: $event })"
+    />
+    @if (efforts().length > 1) {
+      <app-select-menu
+        [label]="'Effort' | t"
+        [options]="efforts()"
+        [value]="choices()[kind.work]?.effort ?? ''"
+        (valueChange)="change(kind.work, { effort: $event })"
+      />
+    }
+  </div>
+}

@@ -40,6 +40,19 @@ var (
 // by commas, the tools the user turned off.
 const LeftOutToolsVariable = "OVERDRIVE_MCP_LEFT_OUT_TOOLS"
 
+// Tools of the workflow of the user.
+const (
+	toolStageShow   = "stage_show"
+	toolStageFinish = "stage_finish"
+	toolStageMove   = "stage_move"
+)
+
+// StageTools names the tools that follow the workflow of the user, to leave
+// out while the factory is off.
+func StageTools() []string {
+	return []string{toolStageShow, toolStageFinish, toolStageMove}
+}
+
 // MCPTools returns the tools the MCP server of Overdrive offers.
 func MCPTools() []MCPTool {
 	return slices.Clone(mcpTools)
@@ -128,6 +141,36 @@ var mcpTools = []MCPTool{
 		}, "signal"),
 	},
 	{
+		Name: toolStageShow,
+		Description: "Tells the stage of a task in the workflow of the user, what its agent has to do there, and the stages " +
+			"that may follow with their conditions.",
+		InputSchema: objectSchema(map[string]any{"task": taskProperty}),
+	},
+	{
+		Name: toolStageFinish,
+		Description: "Tells that the work of the current stage of your task is done, and moves the task on. Call it before you end " +
+			"your turn, only when the work is really done. The result holds the new stage and what to do now, " +
+			"or tells that checks run first.",
+		InputSchema: objectSchema(map[string]any{
+			"stage": stringProperty("Name of the stage whose work is done."),
+			"next":  stringProperty("Name of the stage that follows; needed when several may."),
+			"report": stringProperty("What you did, what you found and what is left, for the agent or the user of the next stage; " +
+				"needed when that stage starts another conversation."),
+		}, "stage"),
+	},
+	{
+		Name: toolStageMove,
+		Description: "Moves another task to a stage that follows its own, such as one you lead, and gives its agent the " +
+			"instruction of that stage. Without a task, takes yours back from a stage of the user to one of yours, when they " +
+			"ask for changes. To move your own task on, use stage_finish.",
+		InputSchema: objectSchema(map[string]any{
+			"task":  stringProperty("Identifier, start of one, or title of the task; your own when omitted."),
+			"stage": stringProperty("Name of the stage."),
+			"report": stringProperty("What the agent of that stage needs to know, such as the changes the user asked for; " +
+				"needed when it goes on in another conversation."),
+		}, "stage"),
+	},
+	{
 		Name: "app_run",
 		Description: "Runs the project of your task in its Run tab, where the user sees it, in place of its previous " +
 			"run, and returns at once.",
@@ -142,6 +185,19 @@ var mcpTools = []MCPTool{
 		Name:        "app_stop",
 		Description: "Stops the run of your project.",
 		InputSchema: objectSchema(map[string]any{}),
+	},
+	{
+		Name: toolSandboxRun,
+		Description: "Runs a shell command outside your sandbox, from your working directory, and returns its output, " +
+			"errors and exit code. Use it when the sandbox blocks a command the work needs, such as one that writes " +
+			"outside the worktree or uses Docker. Asks the user first, unless they already allowed this exact command; " +
+			"the call waits for their answer. Ask for the smallest command that does the job, and do not ask again for " +
+			"one they denied. Output before the last 256 KiB is cut.",
+		InputSchema: objectSchema(map[string]any{
+			"command":         stringProperty("The command, run by the shell of the user."),
+			"reason":          reasonProperty,
+			"timeout_seconds": integerProperty("Time limit, 120 seconds when omitted, at most 1800."),
+		}, "command", "reason"),
 	},
 	{
 		Name:        "ssh_list_connections",

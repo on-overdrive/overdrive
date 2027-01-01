@@ -1,0 +1,46 @@
+<h3 class="card-title">{{ 'Notify me of' | t }}</h3>
+<div class="card">
+  @for (group of groups; track group.title) {
+    <p class="group-title">{{ group.title | t }}</p>
+    @for (kind of group.kinds; track kind.key) {
+      <div class="row" [class.off]="!isOn(kind.key)">
+        <label class="row-text" [attr.for]="'notification-kind-' + kind.key">
+          <span class="row-label">{{ kind.label | t }}</span>
+          <span class="row-hint">{{ kind.hint | t }}</span>
+        </label>
+        <span class="control">
+          @if (kind.sound; as moment) {
+            <app-notification-sound-picker
+              [label]="kind.label | t"
+              [sound]="sounds()[moment]"
+              [options]="options()"
+              [disabled]="!isOn(kind.key)"
+              (chosen)="choose(moment, $event)"
+            />
+          }
+          <input
+            type="checkbox"
+            class="switch"
+            [id]="'notification-kind-' + kind.key"
+            [checked]="enabled()[kind.key] ?? true"
+            [disabled]="!active()"
+            (change)="change(kind.key, $any($event.target).checked)"
+          />
+        </span>
+      </div>
+      @for (outcome of kind.outcomes; track outcome.sound) {
+        <div class="outcome" [class.off]="!isOn(kind.key)">
+          <span class="row-text">{{ outcome.label | t }}</span>
+          <app-notification-sound-picker
+            [label]="outcome.label | t"
+            [sound]="sounds()[outcome.sound]"
+            [options]="options()"
+            [disabled]="!isOn(kind.key)"
+            (chosen)="choose(outcome.sound, $event)"
+          />
+        </div>
+      }
+    }
+  }
+  <app-custom-sound-list (removed)="reload()" />
+</div>

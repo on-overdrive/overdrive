@@ -193,7 +193,7 @@ func tailLines(path string) [][]byte {
 	if err != nil {
 		return nil
 	}
-	defer handle.Close()
+	defer func() { _ = handle.Close() }()
 	information, err := handle.Stat()
 	if err != nil {
 		return nil

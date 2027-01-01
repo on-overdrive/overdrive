@@ -32,10 +32,12 @@ declare module "@wailsio/runtime" {
             "project-run:addresses": domain$0.ProjectRunAddressesEvent;
             "project-run:changed": domain$0.ProjectRunChangedEvent;
             "project:added": domain$0.ProjectEvent;
+            "project:changed": domain$0.ProjectEvent;
             "project:removing": domain$0.ProjectEvent;
             "pullrequests:board-read": domain$0.PullRequestBoardReadEvent;
             "pullrequests:changed": domain$0.PullRequestChangedEvent;
             "remote-control:changed": domain$0.RemoteControlChangedEvent;
+            "sandbox:exits-changed": domain$0.SandboxExitsChangedEvent;
             "schedules:changed": domain$0.SchedulesChangedEvent;
             "script:failed": domain$0.ScriptFailedEvent;
             "session:changed": domain$0.AgentSessionChangedEvent;
@@ -55,6 +57,9 @@ declare module "@wailsio/runtime" {
             "usage:alert": domain$0.UsageAlertEvent;
             "usage:budget-reached": domain$0.BudgetReachedEvent;
             "usage:changed": domain$0.AgentUsage;
+            "workflows:checks-changed": domain$0.WorkflowChecksChangedEvent;
+            "workflows:hold-changed": domain$0.WorkflowHoldChangedEvent;
+            "workflows:task-moved": domain$0.WorkflowTaskMovedEvent;
             "worktree:creation-progress": domain$0.WorktreeCreationProgressEvent;
         }
     }

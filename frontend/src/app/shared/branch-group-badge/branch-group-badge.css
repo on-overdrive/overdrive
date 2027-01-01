@@ -1,0 +1,14 @@
+:host {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--group-color) 20%, transparent);
+  color: var(--group-color);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: 1;
+}

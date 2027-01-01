@@ -4,9 +4,11 @@ import (
 	"encoding/base64"
 
 	"github.com/overdrive-app/overdrive/src/domain"
+	"github.com/overdrive-app/overdrive/src/features/conversations"
 	"github.com/overdrive-app/overdrive/src/features/sessions"
 	"github.com/overdrive-app/overdrive/src/features/tasks"
 	"github.com/overdrive-app/overdrive/src/features/terminals"
+	"github.com/overdrive-app/overdrive/src/features/usage"
 	"github.com/overdrive-app/overdrive/src/shared/failures"
 )
 
@@ -68,4 +70,17 @@ func (adapter conversationTerminals) Output(terminalID string) ([]byte, int64, e
 	}
 	data, err := base64.StdEncoding.DecodeString(snapshot.Data)
 	return data, snapshot.EndOffset, err
+}
+
+// subagentTokens counts the tokens of the subagents, from their transcripts.
+type subagentTokens struct {
+	counter *usage.TranscriptCounter
+}
+
+func (adapter subagentTokens) TranscriptTokens(transcript string) conversations.SubagentTokens {
+	tokens := adapter.counter.TokensOf(transcript)
+	return conversations.SubagentTokens{
+		Input: tokens.Input, Output: tokens.Output, CacheCreation: tokens.CacheCreation,
+		CacheRead: tokens.CacheRead, Total: tokens.Total,
+	}
 }

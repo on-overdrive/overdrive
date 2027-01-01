@@ -70,6 +70,25 @@ var (
 // when a background task ends.
 var claudeTaskSummary = regexp.MustCompile(`(?s)<summary>(.*?)</summary>`)
 
+// claudeModelSwitch reads what Claude Code prints once /model switched the
+// model, such as "Set model to `Haiku 5.5`".
+var claudeModelSwitch = regexp.MustCompile("^<local-command-stdout>Set model to `([^`]+)`")
+
+// claudeModelCommand is the notice of a /model command given a model.
+const claudeModelCommand = "/model "
+
+// claudeModelID is the model a /model command switched to, as Claude Code
+// takes it on its command line: the model the command named, or else the
+// identifier of the name it shows, "Haiku 5.5" being claude-haiku-5-5.
+func claudeModelID(builder *builder, model string) string {
+	if last := len(builder.messages) - 1; last >= 0 && builder.messages[last].Role == RoleNotice {
+		if named, found := strings.CutPrefix(builder.messages[last].Parts[0].Text, claudeModelCommand); found && strings.TrimSpace(named) != "" {
+			return strings.TrimSpace(named)
+		}
+	}
+	return "claude-" + strings.NewReplacer(" ", "-", ".", "-").Replace(strings.ToLower(model))
+}
+
 // claudeHiddenPrefixes start the user texts Claude Code writes for itself.
 var claudeHiddenPrefixes = []string{"<local-command-", "<system-reminder>", "<command-message>", "Caveat:"}
 
@@ -205,6 +224,10 @@ func readClaudeUser(builder *builder, line claudeLine) {
 				}
 			case isAgentMessage(text):
 				readAgentMessage(builder, line, text)
+			case claudeModelSwitch.MatchString(text):
+				model := claudeModelSwitch.FindStringSubmatch(text)[1]
+				part := Part{Kind: PartText, Text: "Model set to " + model, Model: model, ModelID: claudeModelID(builder, model)}
+				builder.add(RoleNotice, line.UUID, line.Timestamp, part)
 			case hasAnyPrefix(text, claudeHiddenPrefixes):
 			default:
 				builder.add(RoleUser, line.UUID, line.Timestamp, Part{Kind: PartText, Text: withoutPasteMarks(text)})

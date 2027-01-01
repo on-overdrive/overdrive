@@ -1,5 +1,8 @@
 import { Injectable, signal } from '@angular/core';
-import type { IconName } from '@shared/icon';
+import type { IconName } from '@shared/icon/icon';
+
+/** Space between a menu and the element it opened from. */
+export const MENU_GAP_PIXELS = 4;
 
 /** An entry of a context menu; a separator has no label. */
 export interface MenuItem {
@@ -11,6 +14,8 @@ export interface MenuItem {
   /** The filter the item belongs to; an item without one shows under every filter. */
   group?: string;
   run?: () => void;
+  /** A submenu, shown beside the item on hover or click, instead of running it. */
+  items?: MenuItem[];
 }
 
 /** A filter of a menu, keeping the items of one group. */
@@ -32,6 +37,8 @@ export interface OpenMenu extends MenuOptions {
   items: MenuItem[];
   x: number;
   y: number;
+  /** The top of the element it opened from, when there is one: the menu opens over it for lack of room under. */
+  anchorTop?: number;
 }
 
 /** Shows one menu at a time, at the pointer or under a button. */
@@ -58,7 +65,13 @@ export class ContextMenuStore {
    */
   openUnder(element: HTMLElement, items: MenuItem[], options: MenuOptions = {}): void {
     const bounds = element.getBoundingClientRect();
-    this.menu.set({ ...options, items, x: bounds.left, y: bounds.bottom + 4 });
+    this.menu.set({
+      ...options,
+      items,
+      x: bounds.left,
+      y: bounds.bottom + MENU_GAP_PIXELS,
+      anchorTop: bounds.top,
+    });
   }
 
   close(): void {

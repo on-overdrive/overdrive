@@ -1,5 +1,4 @@
 import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
-import { Browser } from '@wailsio/runtime';
 import { AgentWork, type PullRequestBoardReadEvent } from '@backend/domain';
 import {
   Service as ReviewsService,
@@ -20,8 +19,10 @@ import { ProjectsStore } from '@core/workspace/projects-store';
 import { SelectionStore } from '@core/workspace/selection-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { WorkspaceActions } from '@features/projects/workspace-actions';
+import { storeCloneFolder } from '@core/workspace/clone-folder';
 import { attentionCount } from './board-columns';
 import { DEFAULT_REVIEW_BRIEF, REVIEW_PROMPT } from './review-instructions';
+import { openExternalUrl } from '@core/runtime/external-link';
 
 /** The agent a review starts with when it is installed. */
 const PREFERRED_REVIEW_AGENT = 'claude';
@@ -54,6 +55,8 @@ export class PullRequestBoardStore {
   private readonly agents = inject(AgentsStore);
   private readonly actions = inject(WorkspaceActions);
 
+  /** The pull request whose project or worktree the user is asked to make before opening it. */
+  readonly opening = signal<BoardPullRequest | undefined>(undefined);
   /** The pull request the user is about to review with an agent. */
   readonly reviewing = signal<BoardPullRequest | undefined>(undefined);
 
@@ -163,12 +166,32 @@ export class PullRequestBoardStore {
   }
 
   openInBrowser(pullRequest: BoardPullRequest): void {
-    void Browser.OpenURL(pullRequest.url);
+    void openExternalUrl(pullRequest.url);
   }
 
   /** Opens the page of the checks, on the failing one when there is one. */
   openChecks(pullRequest: BoardPullRequest): void {
-    void Browser.OpenURL(pullRequest.checksUrl || pullRequest.url);
+    void openExternalUrl(pullRequest.checksUrl || pullRequest.url);
+  }
+
+  /**
+   * Opens the pull request in Overdrive: the workspace of its branch when one
+   * has it, else a dialog that offers to make the worktree, or to clone the
+   * repository first when no project has it. Without a branch, the forge
+   * shows it.
+   */
+  async open(pullRequest: BoardPullRequest): Promise<void> {
+    if (!pullRequest.branch) {
+      this.openInBrowser(pullRequest);
+      return;
+    }
+    const existing = this.workspaceOf(pullRequest);
+    if (existing) {
+      this.panels.closeBoard();
+      await this.actions.jumpTo(existing);
+      return;
+    }
+    this.opening.set(pullRequest);
   }
 
   /** Shows the workspace of the branch, opening it in a new worktree when none has it. */
@@ -179,9 +202,8 @@ export class PullRequestBoardStore {
       await this.actions.jumpTo(existing);
       return;
     }
-    const projectId = pullRequest.projectId;
     await this.tasks.create({
-      projectId,
+      projectId: pullRequest.projectId,
       title: pullRequest.branch,
       providerIdentifier: this.agents.defaultProvider(),
       contextProfileIdentifier: '',
@@ -193,7 +215,51 @@ export class PullRequestBoardStore {
       withoutAgent: true,
       prompt: '',
     });
+    this.opening.set(undefined);
     this.panels.closeBoard();
+  }
+
+  /** Clones the repository of the pull request, then opens its branch in a worktree. */
+  async cloneAndOpen(
+    pullRequest: BoardPullRequest,
+    url: string,
+    parentFolder: string,
+  ): Promise<void> {
+    const project = await this.projects.clone(url, parentFolder);
+    storeCloneFolder(parentFolder);
+    await this.openBranch(this.assignProject(pullRequest, project.id));
+  }
+
+  /** Adds a clone the user already has as a project, then opens the branch in a worktree. */
+  async addAndOpen(pullRequest: BoardPullRequest, folder: string): Promise<void> {
+    const project = await this.projects.add(folder);
+    await this.openBranch(this.assignProject(pullRequest, project.id));
+  }
+
+  /** The address to clone the repository of a pull request from. */
+  cloneAddressOf(pullRequest: BoardPullRequest): string {
+    const { url, host, owner, name } = pullRequest.repository;
+    if (url) {
+      return url;
+    }
+    return host ? `https://${host}/${owner}/${name}` : '';
+  }
+
+  /**
+   * Ties the pull requests of the repository to the project, as the next
+   * reading would, and returns the pull request tied to it.
+   */
+  private assignProject(pullRequest: BoardPullRequest, projectId: string): BoardPullRequest {
+    const sameRepository = (pull: BoardPullRequest) =>
+      pull.repository.host === pullRequest.repository.host &&
+      pull.repository.owner === pullRequest.repository.owner &&
+      pull.repository.name === pullRequest.repository.name;
+    const tie = (pulls: BoardPullRequest[] | null | undefined) =>
+      (pulls ?? []).map((pull) => (sameRepository(pull) ? { ...pull, projectId } : pull));
+    this.board.update((board) =>
+      board ? { ...board, authored: tie(board.authored), toReview: tie(board.toReview) } : board,
+    );
+    return { ...pullRequest, projectId };
   }
 
   /**

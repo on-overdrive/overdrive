@@ -21,6 +21,35 @@ export interface Answer {
      * Message tells the agent why a request was declined.
      */
     "message": string;
+
+    /**
+     * Mode is the permission mode an approved plan goes on in, such as auto
+     * or default; empty keeps the mode the agent was in before planning.
+     */
+    "mode": string;
+}
+
+/**
+ * AwaitedAnswer is what an agent waits on the user for, whichever way it asks.
+ */
+export interface AwaitedAnswer {
+    "taskId": string;
+    "terminalId": string;
+
+    /**
+     * Requests are its questions and permission requests held for an answer.
+     */
+    "requests": Request[] | null;
+
+    /**
+     * Menu is the menu it shows in its terminal, if any.
+     */
+    "menu": TerminalMenu | null;
+
+    /**
+     * AsksForTrust tells that it asks whether to trust its folder.
+     */
+    "asksForTrust": boolean;
 }
 
 /**
@@ -96,6 +125,12 @@ export interface Conversation {
      * its folder, before anything else.
      */
     "asksForTrust": boolean;
+
+    /**
+     * AsksInTerminal is the menu the agent waits on in its terminal, such as
+     * a plan to approve or a model switch, when the chat can answer it.
+     */
+    "asksInTerminal": TerminalMenu | null;
 }
 
 /**
@@ -121,6 +156,17 @@ export interface Part {
      * the conversation does not carry the image itself.
      */
     "image"?: string;
+
+    /**
+     * Model is the model a /model command switched the agent to, on the
+     * notice that tells it, by the name the agent shows.
+     */
+    "model"?: string;
+
+    /**
+     * ModelID is that model as the agent takes it on its command line.
+     */
+    "modelId"?: string;
 }
 
 /**
@@ -228,6 +274,54 @@ export interface SubagentRun {
      */
     "effort": string;
     "running": boolean;
+
+    /**
+     * Tokens are those it used so far, its cache included.
+     */
+    "tokens": SubagentTokens;
+}
+
+/**
+ * SubagentTokens counts the tokens a subagent used, by kind.
+ */
+export interface SubagentTokens {
+    "input": number;
+    "output": number;
+    "cacheCreation": number;
+    "cacheRead": number;
+    "total": number;
+}
+
+/**
+ * TerminalMenu is a menu an agent shows in its terminal and waits on, such as
+ * the approval of a plan or a model switch, that the chat answers in its place.
+ */
+export interface TerminalMenu {
+    /**
+     * Question is what the agent asks, as written above the options.
+     */
+    "question": string;
+    "options": TerminalMenuOption[] | null;
+
+    /**
+     * Selected is the option the arrow of the menu is on.
+     */
+    "selected": number;
+
+    /**
+     * AsksPermission tells that the agent asks for a permission while its
+     * prompt stays open: every answer is an option, answered by its own keys.
+     */
+    "asksPermission": boolean;
+}
+
+/**
+ * TerminalMenuOption is an answer of a terminal menu, with the hint printed
+ * below it.
+ */
+export interface TerminalMenuOption {
+    "label": string;
+    "detail": string;
 }
 
 /**

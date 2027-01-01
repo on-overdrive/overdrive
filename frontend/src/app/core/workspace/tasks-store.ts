@@ -1,5 +1,6 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import {
+  SandboxChoice,
   TaskKind,
   type TaskStatus,
   type Task,
@@ -17,8 +18,10 @@ import {
 import { inDesktopHost } from '@core/runtime/desktop-host';
 import { onRuntimeEvent } from '@core/runtime/runtime-events';
 import { forgetChanged, tasksNeedingAttention, type SeenStatuses } from './attention';
+import { PanelsStore } from './panels-store';
 import { ResumeGuard, type ResumeDecision } from './resume-guard';
 import { SelectionStore } from './selection-store';
+import { arrangeTasks } from './task-order';
 
 /**
  * Every task, kept in sync with the backend events, and the actions on them.
@@ -26,6 +29,7 @@ import { SelectionStore } from './selection-store';
 @Injectable({ providedIn: 'root' })
 export class TasksStore {
   private readonly selection = inject(SelectionStore);
+  private readonly panels = inject(PanelsStore);
   private readonly resumeGuard = inject(ResumeGuard);
 
   readonly tasks = signal<Task[]>([]);
@@ -66,7 +70,11 @@ export class TasksStore {
   async create(request: CreateRequest): Promise<Task> {
     const task = await TasksService.Create(request);
     this.upsert(task);
-    this.selection.select(task.id);
+    if (this.panels.factoryOpen()) {
+      this.selection.selectBehind(task.id);
+    } else {
+      this.selection.select(task.id);
+    }
     return task;
   }
 
@@ -107,6 +115,7 @@ export class TasksStore {
       sessionId,
       startFresh: decision === 'startFresh',
       account,
+      sandbox: SandboxChoice.SandboxChoiceDefault,
     });
   }
 
@@ -134,6 +143,7 @@ export class TasksStore {
         resume: true,
         sessionId: '',
         startFresh: true,
+        sandbox: SandboxChoice.SandboxChoiceDefault,
       });
     }
     if (decision === 'resume') {
@@ -147,6 +157,12 @@ export class TasksStore {
 
   async rename(taskId: string, title: string): Promise<void> {
     this.upsert(await TasksService.Rename(taskId, title));
+  }
+
+  /** Places the worktrees of a project in the given order. */
+  async reorder(taskIds: string[]): Promise<void> {
+    this.tasks.update((tasks) => arrangeTasks(tasks, taskIds));
+    await TasksService.Reorder(taskIds);
   }
 
   async remove(request: DeleteRequest): Promise<void> {

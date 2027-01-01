@@ -37,6 +37,14 @@ export function Issue(key: string): $CancellablePromise<$models.Issue> {
 }
 
 /**
+ * ReadyIssues lists the issues of the user that wait to be started, the most
+ * urgent first.
+ */
+export function ReadyIssues(): $CancellablePromise<$models.IssueSummary[] | null> {
+    return $Call.ByID(2119208133);
+}
+
+/**
  * Save stores the connection. The token goes to the secret store.
  */
 export function Save(request: $models.SaveRequest): $CancellablePromise<void> {

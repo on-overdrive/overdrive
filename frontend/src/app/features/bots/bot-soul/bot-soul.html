@@ -1,0 +1,58 @@
+<div class="header">
+  <span class="section-title">{{ 'Personality' | t }}</span>
+  @if (botId()) {
+    <span class="actions">
+      @if (!editing()) {
+        <button type="button" class="button small" (click)="edit()">{{ 'Edit' | t }}</button>
+      }
+      <button type="button" class="button small" (click)="chooseEditor($event)">
+        {{ 'Open in…' | t }}
+      </button>
+    </span>
+  }
+</div>
+@if (botId()) {
+  <p class="field-hint">
+    {{
+      'Its soul.md, which it improves from what you tell it. Its temperament writes a part of it; change the rest in your editor.'
+        | t
+    }}
+  </p>
+  @if (editing()) {
+    <textarea
+      class="text-area source"
+      spellcheck="false"
+      [attr.aria-label]="'soul.md' | t"
+      [value]="draft()"
+      (input)="draft.set($any($event.target).value)"
+    ></textarea>
+    <p class="field-hint">
+      {{
+        'Its temperament still rewrites the part between its marks, as long as the marks stay in the file. Remove them to write all of it yourself.'
+          | t
+      }}
+    </p>
+    <div class="footer">
+      <button type="button" class="button" [disabled]="saving()" (click)="editing.set(false)">
+        {{ 'Cancel' | t }}
+      </button>
+      <button
+        type="button"
+        class="button primary"
+        [disabled]="saving() || draft() === source()"
+        (click)="save()"
+      >
+        {{ 'Save' | t }}
+      </button>
+    </div>
+  } @else {
+    <pre class="soul" tabindex="0">{{ soul() }}</pre>
+  }
+} @else {
+  <p class="field-hint">
+    {{
+      'The temperament you choose for its face also gives it a voice. Then tell it how you want it to be: it keeps that in its soul.md, which you can open in your editor too.'
+        | t
+    }}
+  </p>
+}

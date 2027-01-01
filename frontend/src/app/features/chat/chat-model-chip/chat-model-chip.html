@@ -1,0 +1,28 @@
+<button
+  type="button"
+  class="chip"
+  [disabled]="!switchable()"
+  [attr.title]="(switchable() ? 'Switch the model' : 'The model of the agent') | t"
+  (click)="openMenu($event)"
+>
+  <app-agent-icon [provider]="provider()" [size]="14" />
+  <span [attr.title]="model()">{{ modelName() || agentName() }}</span>
+  @if (switchable()) {
+    <app-icon name="chevronDown" [size]="11" />
+  }
+</button>
+@if (effort(); as effort) {
+  <button
+    type="button"
+    class="chip"
+    [disabled]="!effortSwitchable()"
+    [attr.title]="'Reasoning effort' | t"
+    (click)="openEffortMenu($event)"
+  >
+    <app-icon name="gauge" [size]="14" />
+    <span>{{ effortLabel(effort) | t }}</span>
+    @if (effortSwitchable()) {
+      <app-icon name="chevronDown" [size]="11" />
+    }
+  </button>
+}

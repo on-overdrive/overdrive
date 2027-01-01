@@ -22,6 +22,14 @@ describe('parseSSHCommand', () => {
       'ssh ssh://ada@[fe80::1]:2022',
       { host: 'fe80::1', user: 'ada', port: 2022, identityFile: '' },
     ],
+    [
+      'ssh pi@10.0.0.4 -p 2222 -i ~/.ssh/pi',
+      { host: '10.0.0.4', user: 'pi', port: 2222, identityFile: '~/.ssh/pi' },
+    ],
+    [
+      'ssh pi@10.0.0.4 -v mkdir -p 2222',
+      { host: '10.0.0.4', user: 'pi', port: 0, identityFile: '' },
+    ],
     ['/usr/bin/ssh -J bastion -- web-1', { host: 'web-1', user: '', port: 0, identityFile: '' }],
   ])('reads %s', (command, expected) => {
     expect(parseSSHCommand(command)).toEqual(expected);

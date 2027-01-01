@@ -13,7 +13,7 @@ func NewService(orchestrator *Orchestrator, repository *Repository) *Service {
 	return &Service{orchestrator: orchestrator, repository: repository}
 }
 
-// List returns every task, newest first.
+// List returns every task, in the order of the user, new ones first.
 func (service *Service) List() ([]domain.Task, error) {
 	return service.repository.List()
 }
@@ -34,6 +34,12 @@ func (service *Service) StartAgent(request AgentStartRequest) error {
 	return service.orchestrator.StartAgent(request)
 }
 
+// RestartAgent stops the agent of a terminal and resumes its session, such
+// as in or out of a sandbox.
+func (service *Service) RestartAgent(request AgentStartRequest) error {
+	return service.orchestrator.RestartAgent(request)
+}
+
 // Transfer hands the work of a session over to another agent.
 func (service *Service) Transfer(request TransferRequest) error {
 	return service.orchestrator.Transfer(request)
@@ -52,6 +58,11 @@ func (service *Service) Stop(taskID string) error {
 // Rename changes the title of a task.
 func (service *Service) Rename(taskID string, title string) (domain.Task, error) {
 	return service.orchestrator.Rename(taskID, title)
+}
+
+// Reorder places the worktrees of a project in the given order.
+func (service *Service) Reorder(taskIDs []string) error {
+	return service.repository.Reorder(taskIDs)
 }
 
 // AgentStatuses returns the status of each agent of a task, by terminal.

@@ -1,0 +1,62 @@
+@if (stopped()) {
+  <p class="stopped">
+    {{
+      'It came back to this stage too often, so it is your turn: see what blocks it, then move it or give it back to its agent'
+        | t
+    }}
+  </p>
+}
+@if (report(); as arrival) {
+  @if (arrival.report) {
+    <section class="report">
+      <h4>{{ 'Report of {stage}' | t: { stage: arrival.fromStage } }}</h4>
+      <p>{{ arrival.report }}</p>
+    </section>
+  }
+}
+@if (lines().length > 0) {
+  <section>
+    <h4>{{ 'History' | t }}</h4>
+    <ol>
+      @for (line of lines(); track line.move.id) {
+        <li>
+          <span class="where">
+            @if (line.moved) {
+              {{ line.move.fromStage }} →
+            }
+            {{ line.move.toStage }}
+          </span>
+          <span class="facts">
+            {{ line.by | t }} · {{ line.since }}
+            @if (line.base) {
+              · {{ line.base | t: { branch: line.branch } }}
+            }
+            @if (line.stale) {
+              · {{ 'Its remote could not be reached' | t }}
+            }
+            @if (line.checks) {
+              · <span [class.failed]="line.failed">{{ line.checks | t }}</span>
+            }
+          </span>
+          @if (line.move.report && line.move.id !== report()?.id) {
+            <details>
+              <summary>{{ 'Report' | t }}</summary>
+              <p>{{ line.move.report }}</p>
+            </details>
+          }
+          @if (line.move.output) {
+            <details>
+              <summary>{{ 'Output of the checks' | t }}</summary>
+              <pre>{{ line.move.output }}</pre>
+            </details>
+          }
+        </li>
+      }
+    </ol>
+    @if (more()) {
+      <button type="button" class="button" (click)="showEveryMove()">
+        {{ 'Show the whole history' | t }}
+      </button>
+    }
+  </section>
+}

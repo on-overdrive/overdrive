@@ -4,7 +4,7 @@ const ENABLED_STORAGE_KEY = 'overdrive.experimental.chatView';
 const TOOLS_HIDDEN_STORAGE_KEY = 'overdrive.chat.toolsHidden';
 
 /**
- * The experimental chat view: whether agents show as a chat rather than a
+ * The chat view: whether agents show as a chat rather than a
  * terminal, kept on this computer, and the panes the user switched back to
  * their terminal for a moment.
  */

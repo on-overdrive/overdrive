@@ -57,3 +57,16 @@ func TestAWorkingStatusCarriedOverARestartIsSettledWhenSilent(t *testing.T) {
 		t.Fatalf("a silent agent carried over a restart is still said to work: %s", status)
 	}
 }
+
+func TestAWorkingStatusWithoutATerminalIsSettled(t *testing.T) {
+	environment := newTestEnvironment(t, domain.ProjectConfiguration{})
+	task := readyTask(t, environment)
+	orchestrator := environment.orchestrator
+	orchestrator.SetDetectedAgent(task.ID, "closed-shell", "claude-code")
+	orchestrator.SetAgentStatus(task.ID, "closed-shell", domain.TaskStatusRunning)
+
+	orchestrator.settleSilentAgents(time.Now().Add(2 * silentAgentDelay))
+	if status := orchestrator.AgentStatuses(task.ID)["closed-shell"]; status != domain.TaskStatusIdle {
+		t.Fatalf("an agent without a terminal is still said to work: %s", status)
+	}
+}

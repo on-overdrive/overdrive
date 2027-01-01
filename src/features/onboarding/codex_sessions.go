@@ -43,7 +43,7 @@ func readRollout(path string) (FoundSession, bool) {
 	if err != nil {
 		return FoundSession{}, false
 	}
-	defer file.Close()
+	defer func() { _ = file.Close() }()
 	information, err := file.Stat()
 	if err != nil {
 		return FoundSession{}, false

@@ -76,7 +76,7 @@ func (service *Service) Ask(ctx context.Context, request Request) (Answer, error
 		return Answer{}, err
 	}
 	if request.ProjectID == "" {
-		defer os.RemoveAll(directory)
+		defer func() { _ = os.RemoveAll(directory) }()
 	}
 	prompt := buildPrompt(request, runtime.GOOS, request.ProjectID != "", failure)
 	reply, err := oneshot.Run(ctx, command, directory, prompt, answerTimeout)

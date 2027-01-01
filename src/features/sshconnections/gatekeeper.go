@@ -33,8 +33,15 @@ type Gatekeeper struct {
 }
 
 type pendingRequest struct {
-	request  AccessRequest
-	decision chan Decision
+	request AccessRequest
+	answer  chan accessAnswer
+}
+
+// accessAnswer is the decision of the user, with the password or the
+// passphrase when the request needs one.
+type accessAnswer struct {
+	decision Decision
+	password string
 }
 
 // NewGatekeeper returns a gatekeeper with no request pending.
@@ -43,15 +50,32 @@ func NewGatekeeper(grants GrantStore, publisher eventbus.Publisher) *Gatekeeper 
 }
 
 // Authorize returns once the action is allowed, and fails when the user
-// denies it, does not answer in time, or the agent stops waiting.
-func (gatekeeper *Gatekeeper) Authorize(ctx context.Context, request AccessRequest) error {
+// denies it, does not answer in time, or the agent stops waiting. It returns
+// the password the user typed when the request needs one, which is asked for
+// even when a grant allows the action.
+func (gatekeeper *Gatekeeper) Authorize(ctx context.Context, request AccessRequest) (string, error) {
 	granted, err := gatekeeper.grants.HasGrant(request.ConnectionID, request.TaskID, request.ProjectID)
-	if err != nil || granted {
-		return err
+	if err != nil || (granted && !request.needsSecret()) {
+		return "", err
 	}
+	request.Granted = granted
+	return gatekeeper.ask(ctx, request)
+}
+
+// AskPassphrase returns the passphrase the user types for the locked key of an
+// action they allowed, and fails as Authorize does.
+func (gatekeeper *Gatekeeper) AskPassphrase(ctx context.Context, request AccessRequest, locked lockedKey) (string, error) {
+	request.Granted = true
+	request.NeedsPassword, request.NeedsPassphrase = false, true
+	request.LockedKey, request.PassphraseRefused = locked.path, locked.refused
+	return gatekeeper.ask(ctx, request)
+}
+
+// ask waits for the answer of the user to a request.
+func (gatekeeper *Gatekeeper) ask(ctx context.Context, request AccessRequest) (string, error) {
 	request.ID = domain.NewIdentifier()
 	request.RequestedAt = time.Now()
-	waiting := pendingRequest{request: request, decision: make(chan Decision, 1)}
+	waiting := pendingRequest{request: request, answer: make(chan accessAnswer, 1)}
 
 	gatekeeper.mutex.Lock()
 	gatekeeper.pending[request.ID] = waiting
@@ -69,17 +93,23 @@ func (gatekeeper *Gatekeeper) Authorize(ctx context.Context, request AccessReque
 	timer := time.NewTimer(gatekeeper.waitLimit)
 	defer timer.Stop()
 	select {
-	case decision := <-waiting.decision:
-		return gatekeeper.apply(request, decision)
+	case answer := <-waiting.answer:
+		return answer.password, gatekeeper.apply(request, answer.decision)
 	case <-ctx.Done():
-		return failures.New(failures.KindDenied, "the request to use "+request.ConnectionName+" was withdrawn")
+		return "", failures.New(failures.KindDenied, "the request to use "+request.ConnectionName+" was withdrawn")
 	case <-timer.C:
-		return failures.New(failures.KindDenied, "the user did not answer the request to use "+request.ConnectionName)
+		return "", failures.New(failures.KindDenied, "the user did not answer the request to use "+request.ConnectionName)
 	}
 }
 
-// Decide answers a pending request.
-func (gatekeeper *Gatekeeper) Decide(requestID string, decision Decision) error {
+// needsSecret reports whether the user must type something to allow it.
+func (request AccessRequest) needsSecret() bool {
+	return request.NeedsPassword || request.NeedsPassphrase
+}
+
+// Decide answers a pending request, with the password or the passphrase when
+// it needs one.
+func (gatekeeper *Gatekeeper) Decide(requestID string, decision Decision, password string) error {
 	if !slices.Contains([]Decision{DecisionDeny, DecisionOnce, DecisionTask, DecisionProject}, decision) {
 		return failures.New(failures.KindInvalidInput, "unknown decision "+string(decision))
 	}
@@ -89,8 +119,19 @@ func (gatekeeper *Gatekeeper) Decide(requestID string, decision Decision) error 
 	if !found {
 		return failures.New(failures.KindNotFound, "the request is no longer waiting")
 	}
+	if waiting.request.needsSecret() && decision != DecisionDeny {
+		if password == "" && waiting.request.NeedsPassword {
+			return failures.New(failures.KindInvalidInput, "type the password")
+		}
+		if password == "" {
+			return failures.New(failures.KindInvalidInput, "type the passphrase")
+		}
+		if err := validatePassword(password); err != nil {
+			return err
+		}
+	}
 	select {
-	case waiting.decision <- decision:
+	case waiting.answer <- accessAnswer{decision: decision, password: password}:
 	default:
 	}
 	return nil

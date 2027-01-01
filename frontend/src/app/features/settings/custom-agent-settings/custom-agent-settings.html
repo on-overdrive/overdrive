@@ -1,0 +1,56 @@
+<section>
+  <h3 class="card-title">{{ 'Custom agents' | t }}</h3>
+  <div class="card">
+    @for (definition of definitions(); track definition.identifier; let index = $index) {
+      @if (editingIndex() === index) {
+        <div class="editor">
+          <app-custom-agent-editor
+            [definition]="definition"
+            (saved)="save($event, index)"
+            (cancelled)="editingIndex.set(-1)"
+          />
+        </div>
+      } @else {
+        <div class="row">
+          <span class="tile" aria-hidden="true"><app-icon name="terminal" [size]="16" /></span>
+          <span class="row-text">
+            <span class="row-label">{{ definition.displayName }}</span>
+            <span class="row-hint monospace command">{{ definition.command?.join(' ') }}</span>
+          </span>
+          <span class="tools">
+            <app-icon-button icon="edit" label="Edit" (pressed)="editingIndex.set(index)" />
+            <app-icon-button icon="trash" label="Remove" tone="danger" (pressed)="remove(index)" />
+          </span>
+        </div>
+      }
+    }
+    @if (adding()) {
+      <div class="editor">
+        <app-custom-agent-editor (saved)="save($event, -1)" (cancelled)="adding.set(false)" />
+      </div>
+    } @else if (definitions().length === 0) {
+      <!-- Without any, the card tells what they are for. -->
+      <div class="row empty">
+        <span class="tile" aria-hidden="true"><app-icon name="terminal" [size]="18" /></span>
+        <span class="row-text">
+          <span class="empty-title">{{
+            'Any other command line agent, run in a terminal' | t
+          }}</span>
+          <span class="row-hint">{{
+            'Give its command: each task runs it in its worktree, like the built-in agents.' | t
+          }}</span>
+        </span>
+        <button type="button" class="button small primary" (click)="adding.set(true)">
+          <app-icon name="plus" [size]="12" /> {{ 'Add a custom agent' | t }}
+        </button>
+      </div>
+    } @else {
+      <div class="row add">
+        <span class="row-hint">{{ 'Any other command line agent, run in a terminal' | t }}</span>
+        <button type="button" class="button small" (click)="adding.set(true)">
+          <app-icon name="plus" [size]="12" /> {{ 'Add a custom agent' | t }}
+        </button>
+      </div>
+    }
+  </div>
+</section>

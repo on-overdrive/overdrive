@@ -18,6 +18,11 @@ func (service *Service) List(repositoryPath string) ([]ListedWorktree, error) {
 	return service.manager.List(context.Background(), repositoryPath)
 }
 
+// Size returns how many bytes the files of a worktree or project folder hold.
+func (service *Service) Size(ctx context.Context, path string) (int64, error) {
+	return folderSize(ctx, path)
+}
+
 // Branches returns the branches a new task can start from.
 func (service *Service) Branches(repositoryPath string) ([]Branch, error) {
 	return service.manager.Branches(context.Background(), repositoryPath)

@@ -25,6 +25,17 @@ export interface AgentSession {
      * resumes; empty for the default one.
      */
     "account"?: string;
+
+    /**
+     * Sandbox tells whether the agent ran in a sandbox, kept when it resumes.
+     */
+    "sandbox": SandboxChoice;
+
+    /**
+     * Mode is the permission mode the agent runs in, such as plan; empty for
+     * an agent without modes.
+     */
+    "mode": string;
 }
 
 /**
@@ -53,6 +64,12 @@ export interface AgentUsage {
     "taskId": string;
     "agentId": string;
     "model": string;
+
+    /**
+     * ModelID is the identifier of the model, as the agent takes it on its
+     * command line.
+     */
+    "modelId": string;
 
     /**
      * Effort is the reasoning effort level; empty when the model has none.
@@ -701,6 +718,41 @@ export interface SSHTunnelsChangedEvent {
 }
 
 /**
+ * SandboxChoice tells whether one agent runs in a sandbox: as the options of
+ * its agent say, or on or off for it alone.
+ */
+export enum SandboxChoice {
+    /**
+     * The Go zero value for the underlying type of the enum.
+     */
+    $zero = "",
+
+    /**
+     * SandboxChoiceDefault follows the options of the agent.
+     */
+    SandboxChoiceDefault = "",
+
+    /**
+     * SandboxChoiceOn confines the agent, when it can be and the options of
+     * its agent allow it.
+     */
+    SandboxChoiceOn = "on",
+
+    /**
+     * SandboxChoiceOff leaves the agent free.
+     */
+    SandboxChoiceOff = "off",
+};
+
+/**
+ * SandboxExitsChangedEvent tells that the agent of a task asks to run a
+ * command outside its sandbox, or no longer does.
+ */
+export interface SandboxExitsChangedEvent {
+    "taskId": string;
+}
+
+/**
  * SchedulesChangedEvent tells that a scheduled task was saved, deleted or
  * run.
  */
@@ -987,6 +1039,43 @@ export interface UsageConsumer {
 export interface UsageWindow {
     "usedPercentage": number;
     "resetsAt": string;
+}
+
+/**
+ * WorkflowChecksChangedEvent tells that the checks a task waits for started or
+ * ended.
+ */
+export interface WorkflowChecksChangedEvent {
+    "taskId": string;
+    "running": boolean;
+}
+
+/**
+ * WorkflowHoldChangedEvent tells that a task stalled in its stage, or that it
+ * goes on again.
+ */
+export interface WorkflowHoldChangedEvent {
+    "taskId": string;
+}
+
+/**
+ * WorkflowTaskMovedEvent tells that a task went to another stage without the
+ * user putting it there.
+ */
+export interface WorkflowTaskMovedEvent {
+    "taskId": string;
+    "stage": string;
+
+    /**
+     * Problem tells why its agent did not get the instruction of the stage;
+     * empty when it did, or when there is none.
+     */
+    "problem": string;
+
+    /**
+     * Stopped tells that the task came back too often, and went to the user.
+     */
+    "stopped": boolean;
 }
 
 /**

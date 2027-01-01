@@ -1,0 +1,15 @@
+@if (assistant.answer(); as answer) {
+  @if (answer.before) {
+    <button type="button" class="button small" (click)="assistant.undo()">
+      {{ 'Undo' | t }}
+    </button>
+  }
+  @if (answer.proposal) {
+    <button type="button" class="button small" (click)="assistant.discard()">
+      {{ 'Discard' | t }}
+    </button>
+    <button type="button" class="button small primary" (click)="assistant.applyProposal()">
+      {{ 'Apply the change' | t }}
+    </button>
+  }
+}

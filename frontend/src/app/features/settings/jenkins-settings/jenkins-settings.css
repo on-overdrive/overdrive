@@ -1,0 +1,47 @@
+.detected-server {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text-strong);
+  font-size: var(--text-sm);
+}
+.detected-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.project {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.row-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.controls {
+  display: flex;
+  flex: 0 1 320px;
+  align-items: center;
+  gap: var(--space-5);
+  min-width: 0;
+}
+.controls .text-input {
+  flex: 1;
+  min-width: 0;
+}
+.row.off .project {
+  opacity: 0.55;
+}
+.hint {
+  margin: var(--space-3) 0 0 var(--space-2);
+  color: var(--color-text-subtle);
+  font-size: var(--text-xs);
+}

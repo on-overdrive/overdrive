@@ -35,6 +35,9 @@ type RenderRequest struct {
 	SSHConnections []string
 	// RunsApplication tells the agent to run the project through Overdrive.
 	RunsApplication bool
+	// Workflow tells the stage of the task in the workflow of the user; nil
+	// says nothing.
+	Workflow *domain.WorkflowStanding
 }
 
 // Render returns the Markdown context given to the agent, or an empty string
@@ -57,6 +60,9 @@ func Render(request RenderRequest) string {
 			lines[index] = "- `" + file + "`"
 		}
 		sections = append(sections, "## Files to read first\n\n"+strings.Join(lines, "\n"))
+	}
+	if request.Workflow != nil {
+		sections = append(sections, workflowSection(*request.Workflow))
 	}
 	if request.RunsApplication {
 		sections = append(sections, runApplicationSection)

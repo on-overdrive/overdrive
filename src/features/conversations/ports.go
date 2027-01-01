@@ -19,6 +19,16 @@ type RemoteSessionLocator interface {
 	RemoteSessionURL(providerIdentifier string, sessionIdentifier string) string
 }
 
+// RunningCommandSource tells the commands a running session runs in a shell.
+type RunningCommandSource interface {
+	RunningShellCommands(providerIdentifier string, sessionIdentifier string) []string
+}
+
+// SubagentTokenSource counts the tokens used in the transcript of a subagent.
+type SubagentTokenSource interface {
+	TranscriptTokens(transcript string) SubagentTokens
+}
+
 // TerminalWriter types into the terminal of an agent and reads what it
 // printed: the recent output, with its escape sequences, and the offset of
 // its end in all the terminal ever printed.

@@ -22,12 +22,13 @@ export class SidePanelVisibility {
     () => this.tasks.selectedTask() !== undefined && !this.botOnScreen(),
   );
 
-  /** The choice to open it is kept while a bot, the board or the review covers the task. */
+  /** The choice to open it is kept while a bot, the board, the factory or the review covers the task. */
   readonly shown = computed(
     () =>
       this.available() &&
       this.panels.sidePanelOpen() &&
       !this.panels.boardOpen() &&
+      !this.panels.factoryOpen() &&
       !this.panels.pluginPage() &&
       !this.panels.reviewOpen(),
   );

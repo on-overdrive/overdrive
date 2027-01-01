@@ -1,0 +1,57 @@
+<div class="period">
+  <app-segmented-control [options]="periods" [(value)]="store.period" />
+</div>
+@if (!store.figures()) {
+  <app-loading-indicator />
+} @else if (empty()) {
+  <app-empty-state
+    title="No figures yet"
+    description="They come with the tasks that go through this workflow"
+  />
+} @else {
+  <dl>
+    @for (total of totals(); track total.label) {
+      <div class="total">
+        <dt>{{ total.label | t }}</dt>
+        <dd>{{ total.value }}</dd>
+      </div>
+    }
+  </dl>
+  <div class="scroll">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">{{ 'Stage' | t }}</th>
+          <th scope="col">{{ 'Tasks now' | t }}</th>
+          <th scope="col">{{ 'Oldest there' | t }}</th>
+          <th scope="col">{{ 'Tasks that left' | t }}</th>
+          <th scope="col">{{ 'Median time' | t }}</th>
+          <th scope="col">{{ '85% leave within' | t }}</th>
+          <th scope="col">{{ 'Rounds per task' | t }}</th>
+          <th scope="col">{{ 'Checks passed first' | t }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (stage of stages(); track stage.id) {
+          <tr [class.longest]="stage.longest">
+            <th scope="row">
+              {{ stage.name }}
+              @if (stage.longest) {
+                <span class="mark">{{ 'Most of the time' | t }}</span>
+              }
+            </th>
+            @for (cell of stage.cells; track $index) {
+              <td>{{ cell }}</td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <p>
+    {{
+      'Right the first time: never back in a stage, and no failed check. Costs are those of Claude Code alone, at the API prices.'
+        | t
+    }}
+  </p>
+}

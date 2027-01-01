@@ -1,0 +1,16 @@
+@if (shown()) {
+  <label class="field">
+    <span class="field-label">{{ 'Notes for the agent' | t }}</span>
+    <textarea
+      class="text-area"
+      [placeholder]="'Constraints, hints, files to look at' | t"
+      [value]="notes()"
+      (input)="notes.set($any($event.target).value)"
+    ></textarea>
+  </label>
+} @else {
+  <button type="button" class="button ghost small add-notes" (click)="shown.set(true)">
+    <app-icon name="plus" [size]="12" />
+    {{ 'Notes for the agent' | t }}
+  </button>
+}

@@ -1,0 +1,26 @@
+<h3 class="card-title">{{ 'Tools' | t }}</h3>
+<div class="card">
+  <div class="row">
+    <span class="row-text">
+      <span class="row-label">{{ summary() }}</span>
+      @if (server().check?.error; as error) {
+        <span class="row-hint failed">{{ error }}</span>
+      }
+    </span>
+    <button type="button" class="button small" [disabled]="testing()" (click)="test()">
+      <app-icon name="refresh" [size]="12" />{{
+        (testing() ? 'Testing…' : server().check ? 'Test again' : 'Test') | t
+      }}
+    </button>
+  </div>
+  @for (tool of server().check?.tools ?? []; track tool.name) {
+    <div class="row tool">
+      <span class="row-text">
+        <span class="row-label name">{{ tool.name }}</span>
+        @if (tool.description) {
+          <span class="row-hint">{{ tool.description }}</span>
+        }
+      </span>
+    </div>
+  }
+</div>

@@ -22,9 +22,10 @@ func NewRepository(connection *sql.DB) *Repository {
 
 const taskColumns = `id, project_id, kind, title, branch, worktree_path, start_point, provider_identifier, context_profile_identifier, status, created_at, updated_at, lead_task_id, lead_terminal_id`
 
-// List returns every task, newest first.
+// List returns every task: the worktrees in the order the user gave them,
+// after the newer ones, newest first.
 func (repository *Repository) List() ([]domain.Task, error) {
-	rows, err := repository.database.Query(`SELECT ` + taskColumns + ` FROM tasks ORDER BY created_at DESC`)
+	rows, err := repository.database.Query(`SELECT ` + taskColumns + ` FROM tasks ORDER BY position, created_at DESC`)
 	if err != nil {
 		return nil, fmt.Errorf("listing tasks: %w", err)
 	}
@@ -75,6 +76,22 @@ func (repository *Repository) MainOf(projectID string) (domain.Task, bool, error
 		return domain.Task{}, false, nil
 	}
 	return task, err == nil, err
+}
+
+// Reorder places the worktrees of a project in the order of the list. Their
+// positions start at 1, so a worktree created later comes before them.
+func (repository *Repository) Reorder(taskIDs []string) error {
+	transaction, err := repository.database.Begin()
+	if err != nil {
+		return fmt.Errorf("reordering the worktrees: %w", err)
+	}
+	defer transaction.Rollback()
+	for index, taskID := range taskIDs {
+		if _, err := transaction.Exec(`UPDATE tasks SET position = ? WHERE id = ?`, index+1, taskID); err != nil {
+			return fmt.Errorf("reordering the worktrees: %w", err)
+		}
+	}
+	return transaction.Commit()
 }
 
 // Delete removes a task and its context, sessions and layout.

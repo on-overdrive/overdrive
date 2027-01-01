@@ -1,6 +1,7 @@
 package tasks
 
 import (
+	"cmp"
 	"context"
 	"path/filepath"
 	"slices"
@@ -28,12 +29,13 @@ func (fake fakeProjects) LoadConfiguration(string) (domain.ProjectConfiguration,
 }
 
 type fakeWorktrees struct {
-	directory string
-	excluded  []string
-	created   []WorktreeSpecification
-	removed   []WorktreeRemoval
-	missing   bool
-	restored  []WorktreeRestoration
+	removalFailure error
+	directory      string
+	excluded       []string
+	created        []WorktreeSpecification
+	removed        []WorktreeRemoval
+	missing        bool
+	restored       []WorktreeRestoration
 	// checkedOut maps branches to the worktree holding them.
 	checkedOut map[string]string
 	// failure fails the creation of worktrees when set.
@@ -49,7 +51,7 @@ func (fake *fakeWorktrees) Create(_ context.Context, specification WorktreeSpeci
 }
 func (fake *fakeWorktrees) Remove(_ context.Context, removal WorktreeRemoval) error {
 	fake.removed = append(fake.removed, removal)
-	return nil
+	return fake.removalFailure
 }
 func (fake *fakeWorktrees) RemovalRisks(_ context.Context, _ WorktreeRemoval) RemovalRisks {
 	return RemovalRisks{FirstUncommittedFiles: []string{}}
@@ -97,11 +99,12 @@ func (fake *fakeContexts) ContextDirectory() string { return ".overdrive" }
 
 type fakeAgents struct{}
 
+// The options of the fake agents leave the sandbox off, in the default mode.
 func (fakeAgents) Launch(_ string, specification AgentSpecification) (AgentCommand, error) {
-	return AgentCommand{Arguments: []string{"agent"}, SessionIdentifier: "session-1", Environment: accountEnvironment(specification)}, nil
+	return AgentCommand{Arguments: []string{"agent"}, SessionIdentifier: "session-1", Environment: accountEnvironment(specification), Sandboxed: specification.Sandbox == domain.SandboxChoiceOn, Mode: cmp.Or(specification.Mode, "default")}, nil
 }
 func (fakeAgents) Resume(_ string, specification AgentSpecification, identifier string) (AgentCommand, error) {
-	return AgentCommand{Arguments: []string{"agent", "--resume", identifier}, SessionIdentifier: identifier, Environment: accountEnvironment(specification)}, nil
+	return AgentCommand{Arguments: []string{"agent", "--resume", identifier}, SessionIdentifier: identifier, Environment: accountEnvironment(specification), Sandboxed: specification.Sandbox == domain.SandboxChoiceOn, Mode: cmp.Or(specification.Mode, "default")}, nil
 }
 
 // accountEnvironment shows the Claude account an agent runs with.
@@ -120,6 +123,12 @@ func (fakeAgents) SupportsPrompt(identifier string) bool {
 	return identifier != "silent"
 }
 func (fakeAgents) Transcript(string, string) string { return "" }
+func (fakeAgents) ReportedMode(_ string, reported string) string {
+	if reported == "unknown" {
+		return ""
+	}
+	return reported
+}
 
 type fakeTerminals struct {
 	mutex   sync.Mutex
@@ -184,10 +193,11 @@ func (fake *fakeSessions) End(sessionID string, endedAt time.Time, exitCode int)
 		session.EndedAt, session.ExitCode = &endedAt, &exitCode
 	})
 }
-func (fake *fakeSessions) Reopen(sessionID string, terminalID string, startedAt time.Time) error {
-	return fake.update(sessionID, func(session *domain.AgentSession) {
-		session.TerminalID, session.StartedAt, session.EndedAt, session.ExitCode = terminalID, startedAt, nil, nil
-	})
+func (fake *fakeSessions) Reopen(reopened domain.AgentSession) error {
+	return fake.update(reopened.ID, func(session *domain.AgentSession) { *session = reopened })
+}
+func (fake *fakeSessions) SetMode(sessionID string, mode string) error {
+	return fake.update(sessionID, func(session *domain.AgentSession) { session.Mode = mode })
 }
 func (fake *fakeSessions) Interrupt(sessionID string, endedAt time.Time) error {
 	return fake.update(sessionID, func(session *domain.AgentSession) {
@@ -226,6 +236,11 @@ func (fake *fakeSessions) LatestForAgent(string, string) (domain.AgentSession, e
 	return fake.sessions[len(fake.sessions)-1], nil
 }
 
+func (fake *fakeSessions) List(string) ([]domain.AgentSession, error) {
+	listed := fake.all()
+	slices.Reverse(listed)
+	return listed, nil
+}
 func (fake *fakeSessions) Find(sessionID string) (domain.AgentSession, error) {
 	fake.mutex.Lock()
 	defer fake.mutex.Unlock()
@@ -430,7 +445,7 @@ func TestWorktreeHooksRunGlobalThenProjectThenRepositoryScript(t *testing.T) {
 	setup := environment.terminals.startedTerminals()[0]
 	script := setup.Command[len(setup.Command)-1]
 	global, project, repository := strings.Index(script, "cp ../.env"), strings.Index(script, "npm install"), strings.Index(script, "make setup")
-	if global < 0 || !(global < project && project < repository) {
+	if global < 0 || global >= project || project >= repository {
 		t.Fatalf("setup script = %q, want the global hook, the project hook, then overdrive.yaml", script)
 	}
 	if setup.Environment["OVERDRIVE_BRANCH"] != "task-branch" || setup.Environment["OVERDRIVE_WORKTREE_PATH"] == "" {
@@ -706,6 +721,21 @@ func TestAnAgentTypedInAShellCountsUntilItEnds(t *testing.T) {
 	}
 }
 
+func TestAnAgentTypedInAShellEndsWithIt(t *testing.T) {
+	environment := newTestEnvironment(t, domain.ProjectConfiguration{})
+	task := readyTask(t, environment)
+	environment.orchestrator.SetDetectedAgent(task.ID, "shell", "claude-code")
+	environment.orchestrator.SetAgentStatus(task.ID, "shell", domain.TaskStatusRunning)
+
+	environment.orchestrator.ObserveExit("shell", task.ID, 0)
+	if _, known := environment.orchestrator.AgentStatuses(task.ID)["shell"]; known || environment.orchestrator.IsDetectedAgent("shell") {
+		t.Fatal("the agent outlives its shell")
+	}
+	if saved, _ := environment.repository.Find(task.ID); saved.Status == domain.TaskStatusRunning {
+		t.Fatal("the task is still said to work")
+	}
+}
+
 func TestStoppedAndCutShortSessionsEndWithoutFailing(t *testing.T) {
 	environment := newTestEnvironment(t, domain.ProjectConfiguration{})
 	task, _ := environment.orchestrator.Create(CreateRequest{ProjectID: "project", Title: "Stop me", ProviderIdentifier: "claude-code"})
@@ -785,6 +815,26 @@ func TestWorkspacesFollowTheBranchTheirFolderChecksOut(t *testing.T) {
 	main, _ = environment.repository.Find(main.ID)
 	if main.Branch != "feat/plugins" || main.Title != "feat/plugins" {
 		t.Fatalf("main workspace after a switch = %+v", main)
+	}
+}
+
+func TestAFolderThatBecomesARepositoryIsAnnounced(t *testing.T) {
+	environment := newTestEnvironment(t, domain.ProjectConfiguration{})
+	project, _ := environment.orchestrator.dependencies.Projects.Find("project")
+	project.GitRepository, project.BaseBranch = false, ""
+	environment.orchestrator.dependencies.Projects = fakeProjects{project: project}
+	if err := environment.orchestrator.EnsureMainWorkspace("project"); err != nil {
+		t.Fatal(err)
+	}
+	environment.orchestrator.RefreshBranches()
+	if environment.publisher.has(domain.EventProjectChanged) {
+		t.Fatal("a plain folder was announced as changed")
+	}
+
+	environment.branches.set(project.Path, "main")
+	environment.orchestrator.RefreshBranches()
+	if !environment.publisher.has(domain.EventProjectChanged) {
+		t.Fatal("the new repository was not announced")
 	}
 }
 
@@ -994,4 +1044,47 @@ func TestAProjectWithoutAnAccountRunsWithTheDefaultOneAndKeepsIt(t *testing.T) {
 	if session.Account != "work" {
 		t.Fatalf("session account = %q, want the default one", session.Account)
 	}
+}
+
+func TestWorktreesKeepTheOrderOfTheUserAfterTheNewOnes(t *testing.T) {
+	environment := newTestEnvironment(t, domain.ProjectConfiguration{})
+	created := time.Now()
+	save := func(taskID string, age time.Duration) {
+		t.Helper()
+		task := domain.Task{
+			ID: taskID, ProjectID: "project", Kind: domain.TaskKindWorktree, Title: taskID,
+			ProviderIdentifier: "claude", Status: domain.TaskStatusIdle, CreatedAt: created.Add(-age), UpdatedAt: created,
+		}
+		if err := environment.repository.Save(task); err != nil {
+			t.Fatal(err)
+		}
+	}
+	expectOrder := func(expected ...string) {
+		t.Helper()
+		listed, err := environment.repository.List()
+		if err != nil {
+			t.Fatal(err)
+		}
+		taskIDs := []string{}
+		for _, task := range listed {
+			taskIDs = append(taskIDs, task.ID)
+		}
+		if !slices.Equal(taskIDs, expected) {
+			t.Fatalf("order = %v, want %v", taskIDs, expected)
+		}
+	}
+	save("first", 3*time.Hour)
+	save("second", 2*time.Hour)
+	save("third", time.Hour)
+	expectOrder("third", "second", "first")
+
+	if err := environment.repository.Reorder([]string{"first", "third", "second"}); err != nil {
+		t.Fatal(err)
+	}
+	expectOrder("first", "third", "second")
+
+	// Saving a task again, as when its status changes, keeps its place.
+	save("second", 2*time.Hour)
+	save("new", 0)
+	expectOrder("new", "first", "third", "second")
 }

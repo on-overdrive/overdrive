@@ -42,8 +42,8 @@ func NewTunnels(publisher eventbus.Publisher) *Tunnels {
 }
 
 // Open forwards the remote port to a free port of the loopback interface and
-// returns once ssh listens on it.
-func (tunnels *Tunnels) Open(connection Connection, taskID string, remoteHost string, remotePort int) (Tunnel, error) {
+// returns once ssh listens on it. The variables are added to those of ssh.
+func (tunnels *Tunnels) Open(connection Connection, environment map[string]string, taskID string, remoteHost string, remotePort int) (Tunnel, error) {
 	localPort, err := freeLocalPort()
 	if err != nil {
 		return Tunnel{}, err
@@ -51,6 +51,7 @@ func (tunnels *Tunnels) Open(connection Connection, taskID string, remoteHost st
 	operationContext, cancel := context.WithCancel(context.Background())
 	arguments := forwardArguments(connection, localPort, remoteHost, remotePort)
 	command := exec.CommandContext(operationContext, arguments[0], arguments[1:]...)
+	command.Env = extendedEnvironment(environment)
 	process.HideConsoleWindow(command)
 	errorOutput := &boundedBuffer{limit: maximumStreamSize}
 	command.Stderr = errorOutput
@@ -171,7 +172,7 @@ func freeLocalPort() (int, error) {
 	if err != nil {
 		return 0, failures.Wrap(failures.KindConflict, "no local port is free", err)
 	}
-	defer listener.Close()
+	defer func() { _ = listener.Close() }()
 	return listener.Addr().(*net.TCPAddr).Port, nil
 }
 

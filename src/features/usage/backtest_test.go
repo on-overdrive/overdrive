@@ -202,7 +202,7 @@ func TestBacktest(t *testing.T) {
 	sort.Slice(samples, func(left, right int) bool { return samples[left].At.Before(samples[right].At) })
 	var activity *localActivity
 	if directory := os.Getenv(backtestTranscriptVariable); directory != "" && len(samples) > 0 {
-		activity = &localActivity{answers: readAnswers(directory, samples[0].At)}
+		activity = &localActivity{answers: (&transcriptLogs{}).readAnswers(directory, samples[0].At)}
 	}
 	readings := make([]reading, len(samples))
 	for position, sample := range samples {
@@ -284,7 +284,7 @@ func TestBacktestNextPercent(t *testing.T) {
 	if len(samples) == 0 {
 		t.Skip("the history is empty")
 	}
-	activity := &localActivity{answers: readAnswers(directory, samples[0].At)}
+	activity := &localActivity{answers: (&transcriptLogs{}).readAnswers(directory, samples[0].At)}
 	for window, duration := range windowDurations {
 		shareOf := func(sample Sample) (float64, time.Time) {
 			if window == WindowSevenDay {
