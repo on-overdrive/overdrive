@@ -1,0 +1,67 @@
+/* The place stays while its content follows the pointer: it tells where that
+ * comes back to. */
+:host {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  border-radius: var(--radius-lg);
+}
+:host(.carried) {
+  z-index: 4;
+  background: var(--color-hover);
+}
+.content {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: inherit;
+  background: var(--color-surface);
+}
+:host(.carried) .content {
+  opacity: 0.85;
+  box-shadow: var(--shadow-raised);
+  pointer-events: none;
+}
+:host(.leaving) .content {
+  border-color: var(--color-accent);
+}
+/* On the edge, over what the island shows: only the pill is drawn. */
+.grip {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 12px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: grab;
+  touch-action: none;
+  transform: translateX(-50%);
+}
+.grip::before {
+  width: 32px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--color-text-subtle);
+  opacity: 0.35;
+  transition: opacity var(--duration-fast);
+  content: '';
+}
+.grip:hover::before,
+.grip:focus-visible::before {
+  opacity: 0.8;
+}
+:host(.carried) .grip {
+  cursor: grabbing;
+}
+:host(.carried) .grip::before {
+  background: var(--color-accent);
+  opacity: 1;
+}

@@ -1,0 +1,62 @@
+import { TestBed } from '@angular/core/testing';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { Island } from './island';
+
+describe('Island', () => {
+  const swapped = vi.fn();
+  let host: HTMLElement;
+  let grip: HTMLElement;
+
+  beforeEach(() => swapped.mockReset());
+  afterEach(() => document.documentElement.removeAttribute('dir'));
+
+  function show(first: boolean): void {
+    const fixture = TestBed.createComponent(Island);
+    fixture.componentRef.setInput('label', 'Move the graph');
+    fixture.componentRef.setInput('first', first);
+    fixture.componentInstance.swapped.subscribe(swapped);
+    fixture.detectChanges();
+    host = fixture.nativeElement as HTMLElement;
+    grip = host.querySelector<HTMLElement>('.grip')!;
+    // No pointer is really down.
+    grip.setPointerCapture = () => undefined;
+    vi.spyOn(host, 'getBoundingClientRect').mockReturnValue({ left: 0, right: 500 } as DOMRect);
+  }
+  const point = (type: string, clientX: number) =>
+    grip.dispatchEvent(new MouseEvent(type, { clientX, button: 0 }));
+  const press = (key: string) => grip.dispatchEvent(new KeyboardEvent('keydown', { key }));
+
+  it('swaps once dropped onto the other, and not in its own place', () => {
+    show(true);
+    point('pointermove', 900);
+    point('pointerup', 900);
+    point('pointerdown', 250);
+    point('pointermove', 400);
+    point('pointerup', 400);
+    expect(swapped).not.toHaveBeenCalled();
+    point('pointerdown', 250);
+    point('pointermove', 600);
+    point('pointerup', 600);
+    expect(swapped).toHaveBeenCalledOnce();
+  });
+
+  it('stays when the drag is interrupted', () => {
+    show(true);
+    point('pointerdown', 250);
+    point('pointermove', 600);
+    point('pointercancel', 600);
+    point('pointerup', 600);
+    expect(swapped).not.toHaveBeenCalled();
+  });
+
+  it('swaps with the arrow key that leads to the other', () => {
+    show(true);
+    press('ArrowLeft');
+    expect(swapped).not.toHaveBeenCalled();
+    press('ArrowRight');
+    expect(swapped).toHaveBeenCalledOnce();
+    document.documentElement.dir = 'rtl';
+    press('ArrowLeft');
+    expect(swapped).toHaveBeenCalledTimes(2);
+  });
+});
