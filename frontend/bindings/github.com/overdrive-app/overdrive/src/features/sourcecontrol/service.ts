@@ -45,7 +45,9 @@ export function CherryPick(request: $models.CommitActionRequest): $CancellablePr
 }
 
 /**
- * Commit records the staged changes and returns the new commit hash.
+ * Commit records the staged changes and returns the new commit hash. Where an
+ * agent in a sandbox could write, the hooks run in that sandbox: one that fails
+ * is a failure of its own kind, as is a sandbox that does not start.
  */
 export function Commit(worktreePath: string, message: string): $CancellablePromise<string> {
     return $Call.ByID(3171395531, worktreePath, message);
@@ -57,6 +59,14 @@ export function Commit(worktreePath: string, message: string): $CancellablePromi
  */
 export function CommitDetails(worktreePath: string, hash: string): $CancellablePromise<$models.CommitDetails> {
     return $Call.ByID(2634276395, worktreePath, hash);
+}
+
+/**
+ * CommitWithoutHooks commits as Commit does, without any hook: only the user
+ * may choose it.
+ */
+export function CommitWithoutHooks(worktreePath: string, message: string): $CancellablePromise<string> {
+    return $Call.ByID(829115515, worktreePath, message);
 }
 
 /**
@@ -157,10 +167,18 @@ export function PullRebase(worktreePath: string): $CancellablePromise<void> {
 
 /**
  * Push sends the branch to its upstream, setting origin as upstream on the
- * first push. It never forces.
+ * first push. It never forces. Its hook runs as those of Commit do.
  */
 export function Push(worktreePath: string): $CancellablePromise<void> {
     return $Call.ByID(1746320214, worktreePath);
+}
+
+/**
+ * PushWithoutHooks pushes as Push does, without any hook: only the user may
+ * choose it.
+ */
+export function PushWithoutHooks(worktreePath: string): $CancellablePromise<void> {
+    return $Call.ByID(2475288086, worktreePath);
 }
 
 /**

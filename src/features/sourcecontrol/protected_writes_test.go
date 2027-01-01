@@ -1,6 +1,9 @@
 package sourcecontrol
 
 import (
+	"errors"
+	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
@@ -112,5 +115,73 @@ func TestTheButtonsRunNothingOutsideTheSandbox(t *testing.T) {
 		if ran := planted.Ran(t); slices.ContainsFunc(ran, func(name string) bool { return !strings.HasSuffix(name, gittest.Confined("")) }) {
 			t.Errorf("%s ran %v", step.name, ran)
 		}
+	}
+}
+
+// A hook that fails is told with what it said, and the user may go on without.
+func TestTheUserMayCommitWithoutTheHookThatFailed(t *testing.T) {
+	planted := gittest.PlantPrograms(t)
+	protectWrites(t, gittest.Sandbox{})
+	planted.PlantHook(t, "pre-commit", "echo 'line 3: missing semicolon'; exit 1")
+	service := NewService(nil)
+	if err := service.StageFiles(planted.Worktree, []string{gittest.EditedFile}); err != nil {
+		t.Fatal(err)
+	}
+	head := gittest.Run(t, planted.Worktree, "rev-parse", "HEAD")
+	_, err := service.Commit(planted.Worktree, "more")
+	var failure *failures.Failure
+	if !errors.As(err, &failure) || failure.Kind != failures.KindHookFailed || !strings.Contains(failure.Message, "pre-commit") || !strings.Contains(failure.Details, "missing semicolon") {
+		t.Fatalf("error = %#v", err)
+	}
+	protectWrites(t, gittest.Sandbox{Unavailable: errors.New("no sandbox here")})
+	_, err = service.Commit(planted.Worktree, "more")
+	if !errors.As(err, &failure) || failure.Kind != failures.KindSandboxUnavailable || !strings.Contains(failure.Details, "no sandbox here") {
+		t.Errorf("error = %#v", err)
+	}
+	if gittest.Run(t, planted.Worktree, "rev-parse", "HEAD") != head {
+		t.Error("a commit was made")
+	}
+	hash, err := service.CommitWithoutHooks(planted.Worktree, "more")
+	if err != nil || hash != strings.TrimSpace(gittest.Run(t, planted.Worktree, "rev-parse", "HEAD")) || hash == strings.TrimSpace(head) {
+		t.Errorf("hash = %q, %v", hash, err)
+	}
+}
+
+func TestTheUserMayPushWithoutTheHookThatFailed(t *testing.T) {
+	mine, _ := twoClones(t)
+	commitFile(t, mine, "mine.txt", "mine\n")
+	gittest.WriteFile(t, mine, ".git/hooks/pre-push", "#!/bin/sh\necho 'the tests failed'\nexit 1\n")
+	if err := os.Chmod(filepath.Join(mine, ".git", "hooks", "pre-push"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	protectWrites(t, gittest.Sandbox{})
+	service := NewService(nil)
+	var failure *failures.Failure
+	if err := service.Push(mine); !errors.As(err, &failure) || failure.Kind != failures.KindHookFailed || !strings.Contains(failure.Details, "the tests failed") {
+		t.Fatalf("error = %#v", err)
+	}
+	if err := service.PushWithoutHooks(mine); err != nil {
+		t.Fatal(err)
+	}
+	if status, err := service.Status(mine); err != nil || status.Ahead != 0 {
+		t.Errorf("status = %+v, %v", status, err)
+	}
+}
+
+// A merge a hook refused is undone, and blames no conflict.
+func TestAMergeAHookRefusedIsNoConflict(t *testing.T) {
+	repository := gittest.NewRepository(t)
+	gittest.Run(t, repository, "branch", "work")
+	commitFile(t, repository, "main.txt", "main\n")
+	gittest.Run(t, repository, "switch", "--quiet", "work")
+	commitFile(t, repository, "work.txt", "work\n")
+	gittest.WriteFile(t, repository, ".git/hooks/commit-msg", "#!/bin/sh\nexit 1\n")
+	if err := os.Chmod(filepath.Join(repository, ".git", "hooks", "commit-msg"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	protectWrites(t, gittest.Sandbox{})
+	err := NewService(nil).Merge(CommitActionRequest{WorktreePath: repository, Hash: strings.TrimSpace(gittest.Run(t, repository, "rev-parse", "main")), Name: "main"})
+	if !failures.Is(err, failures.KindHookFailed) || mergeInProgress(repository) {
+		t.Errorf("error = %v", err)
 	}
 }

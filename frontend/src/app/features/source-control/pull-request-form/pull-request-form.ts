@@ -20,6 +20,7 @@ import { ProjectsStore } from '@core/workspace/projects-store';
 import { Autofocus } from '@shared/autofocus';
 import { Combobox, type ComboboxOption } from '@shared/combobox/combobox';
 import { baseBranchOf } from '../base-branch';
+import { WithoutHooks } from '../without-hooks';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { openExternalUrl } from '@core/runtime/external-link';
@@ -41,6 +42,7 @@ export class PullRequestForm {
   private readonly projects = inject(ProjectsStore);
   private readonly toasts = inject(ToastStore);
   private readonly i18n = inject(I18nStore);
+  private readonly withoutHooks = inject(WithoutHooks);
   protected readonly title = signal('');
   protected readonly body = signal('');
   protected readonly baseBranch = signal('');
@@ -100,7 +102,11 @@ export class PullRequestForm {
       // The forge only knows pushed commits.
       const status = await SourceControlService.Status(task.worktreePath);
       if (!status.upstream || status.ahead > 0) {
-        await SourceControlService.Push(task.worktreePath);
+        await this.withoutHooks.offer(
+          'push',
+          () => SourceControlService.Push(task.worktreePath),
+          () => SourceControlService.PushWithoutHooks(task.worktreePath),
+        );
       }
       const pullRequest = await this.reviews.openPullRequest(task, {
         worktreePath: task.worktreePath,

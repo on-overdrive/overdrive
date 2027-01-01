@@ -9,6 +9,7 @@ import { TasksStore } from '@core/workspace/tasks-store';
 import { WorktreeChangesStore } from '@core/workspace/worktree-changes-store';
 import type { HunkAction } from '@shared/diff/hunk-action';
 import { I18nStore } from '@shared/i18n/i18n-store';
+import { WithoutHooks } from './without-hooks';
 
 /** Stages, discards, commits, pushes and pulls the changes of the task on screen. */
 @Injectable({ providedIn: 'root' })
@@ -20,6 +21,7 @@ export class SourceControlActions {
   private readonly reviews = inject(ReviewsStore);
   private readonly fetches = inject(FetchStore);
   private readonly i18n = inject(I18nStore);
+  private readonly withoutHooks = inject(WithoutHooks);
 
   async stageFiles(paths: string[]): Promise<void> {
     await this.run((worktree) => SourceControlService.StageFiles(worktree, paths));
@@ -73,7 +75,11 @@ export class SourceControlActions {
 
   async commit(message: string): Promise<boolean> {
     return this.run(async (worktree) => {
-      const hash = await SourceControlService.Commit(worktree, message);
+      const hash = await this.withoutHooks.offer(
+        'commit',
+        () => SourceControlService.Commit(worktree, message),
+        () => SourceControlService.CommitWithoutHooks(worktree, message),
+      );
       this.toasts.show(this.i18n.t('Committed {hash}', { hash: hash.slice(0, 7) }), 'success');
     });
   }
@@ -82,7 +88,11 @@ export class SourceControlActions {
   async push(): Promise<boolean> {
     const task = this.tasks.selectedTask();
     const pushed = await this.run(async (worktree) => {
-      await SourceControlService.Push(worktree);
+      await this.withoutHooks.offer(
+        'push',
+        () => SourceControlService.Push(worktree),
+        () => SourceControlService.PushWithoutHooks(worktree),
+      );
       this.toasts.show('Pushed', 'success');
     });
     if (pushed && task) {

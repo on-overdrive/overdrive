@@ -10,12 +10,16 @@ export type FailureKind =
   | 'needsAdministrator'
   | 'denied'
   | 'passphraseNeeded'
+  | 'hookFailed'
+  | 'sandboxUnavailable'
   | 'unknown';
 
 /** A failure readable by the interface. */
 export interface Failure {
   kind: FailureKind;
   message: string;
+  /** What a program printed, when the user should read it. */
+  details?: string;
 }
 
 /**
@@ -27,7 +31,8 @@ export function readFailure(error: unknown): Failure {
   try {
     const parsed = JSON.parse(message) as Partial<Failure>;
     if (typeof parsed.message === 'string' && typeof parsed.kind === 'string') {
-      return { kind: parsed.kind as FailureKind, message: parsed.message };
+      const failure: Failure = { kind: parsed.kind as FailureKind, message: parsed.message };
+      return parsed.details ? { ...failure, details: parsed.details } : failure;
     }
   } catch {
     // Not a typed failure.

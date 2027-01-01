@@ -132,6 +132,18 @@ export const CHINESE: Record<string, string> = {
   'Commit message': '提交信息',
   'Commit the staged changes': '提交已暂存的更改',
   'Commit {count} files': '提交 {count} 个文件',
+  'A git hook of the project failed': '项目的 git 钩子失败',
+  'The git hooks of the project could not run': '无法运行项目的 git 钩子',
+  'Commit without hooks': '不运行钩子直接提交',
+  'Push without hooks': '不运行钩子直接推送',
+  'It ran in a sandbox, without network, since an agent in one could have changed it. Without the hooks, nothing checks the commit.':
+    '它在沙盒中运行，没有网络，因为沙盒中的代理可能修改过它。不运行钩子时，提交不会经过任何检查。',
+  'The hooks of this project only run in a sandbox, since an agent in one could have changed them. Without the hooks, nothing checks the commit.':
+    '此项目的钩子只在沙盒中运行，因为沙盒中的代理可能修改过它们。不运行钩子时，提交不会经过任何检查。',
+  'It ran in a sandbox, without network, since an agent in one could have changed it. Without the hooks, nothing checks the push, and the files of Git LFS are not sent.':
+    '它在沙盒中运行，没有网络，因为沙盒中的代理可能修改过它。不运行钩子时，推送不会经过任何检查，Git LFS 的文件也不会发送。',
+  'The hooks of this project only run in a sandbox, since an agent in one could have changed them. Without the hooks, nothing checks the push, and the files of Git LFS are not sent.':
+    '此项目的钩子只在沙盒中运行，因为沙盒中的代理可能修改过它们。不运行钩子时，推送不会经过任何检查，Git LFS 的文件也不会发送。',
   'Committed {hash}': '已提交 {hash}',
   'Connected as {account}': '已以 {account} 身份连接',
   'Connection failed': '连接失败',

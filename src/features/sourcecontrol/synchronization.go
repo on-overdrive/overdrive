@@ -2,7 +2,6 @@ package sourcecontrol
 
 import (
 	"context"
-	"errors"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -67,6 +66,9 @@ func (service *Service) PullRebase(worktreePath string) error {
 	err := pullRebase(worktreePath)
 	if err != nil && rebaseInProgress(worktreePath) {
 		_, _ = run(worktreePath, "rebase", "--abort")
+		if saysWhy(err) {
+			return err
+		}
 		return failures.New(failures.KindConflict, "the rebase met conflicts and was undone; rebase in a terminal to resolve them")
 	}
 	return err
@@ -142,9 +144,11 @@ func runOnNetwork(worktreePath string, message string, arguments ...string) erro
 	ctx, cancel := context.WithTimeout(context.Background(), networkTimeout)
 	defer cancel()
 	_, err := gitcommand.NewRunner(worktreePath).Run(ctx, arguments...)
-	var refusal *failures.Failure
-	if err == nil || errors.As(err, &refusal) {
-		return err
+	if err == nil {
+		return nil
+	}
+	if failure := gitFailure(message, err); saysWhy(failure) {
+		return failure
 	}
 	if ctx.Err() != nil {
 		return failures.Wrap(failures.KindGitFailed, message+": the remote did not answer", err)

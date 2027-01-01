@@ -137,8 +137,8 @@ func checkReferenceName(worktreePath string, prefix string, name string) error {
 
 // explain turns a git failure into a message that says what git said.
 func explain(_ string, err error) error {
-	if err == nil {
-		return nil
+	if err == nil || saysWhy(err) {
+		return err
 	}
 	var commandError *gitcommand.CommandError
 	if errors.As(err, &commandError) {

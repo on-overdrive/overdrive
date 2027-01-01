@@ -41,6 +41,8 @@ const (
 type Failure struct {
 	Kind    Kind   `json:"kind"`
 	Message string `json:"message"`
+	// Details are what a program printed, for the user to read; empty for none.
+	Details string `json:"details,omitempty"`
 	cause   error
 }
 

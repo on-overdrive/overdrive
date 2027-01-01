@@ -7,6 +7,8 @@ export type ConfirmationChoice = 'confirmed' | 'alternative' | 'cancelled';
 export interface Confirmation {
   title: string;
   message: string;
+  /** What a program printed, shown as it is. */
+  details?: string;
   confirmLabel: string;
   tone: 'primary' | 'danger';
   /** Only an acknowledgement button, for a warning. */

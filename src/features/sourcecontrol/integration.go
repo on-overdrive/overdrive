@@ -18,6 +18,9 @@ func (service *Service) Merge(request CommitActionRequest) error {
 	output, err := run(request.WorktreePath, "merge", "--no-edit", "--autostash", target)
 	if err != nil && mergeInProgress(request.WorktreePath) {
 		_, _ = run(request.WorktreePath, "merge", "--abort")
+		if saysWhy(err) {
+			return err
+		}
 		return failures.New(failures.KindConflict, "the merge met conflicts and was undone; merge in a terminal to resolve them")
 	}
 	return explain(output, err)
@@ -35,6 +38,9 @@ func (service *Service) Rebase(request CommitActionRequest) error {
 	output, err := run(request.WorktreePath, "rebase", "--autostash", target)
 	if err != nil && rebaseInProgress(request.WorktreePath) {
 		_, _ = run(request.WorktreePath, "rebase", "--abort")
+		if saysWhy(err) {
+			return err
+		}
 		return failures.New(failures.KindConflict, "the rebase met conflicts and was undone; rebase in a terminal to resolve them")
 	}
 	return explain(output, err)

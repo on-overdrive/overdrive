@@ -134,6 +134,18 @@ export const ARABIC: Record<string, string> = {
   'Commit message': 'رسالة الإيداع',
   'Commit the staged changes': 'إيداع التغييرات المجهّزة',
   'Commit {count} files': 'إيداع {count} ملفات',
+  'A git hook of the project failed': 'فشل خطاف git في المشروع',
+  'The git hooks of the project could not run': 'تعذر تشغيل خطافات git في المشروع',
+  'Commit without hooks': 'إنشاء الإيداع دون خطافات',
+  'Push without hooks': 'الدفع دون خطافات',
+  'It ran in a sandbox, without network, since an agent in one could have changed it. Without the hooks, nothing checks the commit.':
+    'عمل داخل بيئة معزولة دون شبكة، لأن وكيلًا في بيئة معزولة ربما عدّله. دون الخطافات، لا شيء يتحقق من الإيداع.',
+  'The hooks of this project only run in a sandbox, since an agent in one could have changed them. Without the hooks, nothing checks the commit.':
+    'لا تعمل خطافات هذا المشروع إلا في بيئة معزولة، لأن وكيلًا في بيئة معزولة ربما عدّلها. دون الخطافات، لا شيء يتحقق من الإيداع.',
+  'It ran in a sandbox, without network, since an agent in one could have changed it. Without the hooks, nothing checks the push, and the files of Git LFS are not sent.':
+    'عمل داخل بيئة معزولة دون شبكة، لأن وكيلًا في بيئة معزولة ربما عدّله. دون الخطافات، لا شيء يتحقق من الدفع، ولا تُرسل ملفات Git LFS.',
+  'The hooks of this project only run in a sandbox, since an agent in one could have changed them. Without the hooks, nothing checks the push, and the files of Git LFS are not sent.':
+    'لا تعمل خطافات هذا المشروع إلا في بيئة معزولة، لأن وكيلًا في بيئة معزولة ربما عدّلها. دون الخطافات، لا شيء يتحقق من الدفع، ولا تُرسل ملفات Git LFS.',
   'Committed {hash}': 'تم إيداع {hash}',
   'Connected as {account}': 'متصل باسم {account}',
   'Connection failed': 'فشل الاتصال',
