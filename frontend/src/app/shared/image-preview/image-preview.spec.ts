@@ -1,5 +1,6 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { UnpromptedDialogs } from '@core/dialogs/unprompted-dialogs';
 import { ImagePreview } from './image-preview';
 
 describe('ImagePreview', () => {
@@ -29,6 +30,13 @@ describe('ImagePreview', () => {
     expect(showModal).toHaveBeenCalledOnce();
     expect(dialog().open).toBe(true);
     expect(dialog().querySelector('img')?.getAttribute('src')).toBe('data:image/png;base64,AAAA');
+  });
+
+  it('keeps the dialogs nobody asked for closed while it shows', () => {
+    const unprompted = TestBed.inject(UnpromptedDialogs);
+    expect(unprompted.allowed()).toBe(false);
+    fixture.destroy();
+    expect(unprompted.allowed()).toBe(true);
   });
 
   it('closes on Escape and on a click', () => {
