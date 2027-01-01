@@ -259,10 +259,11 @@ func recordMove(connection executor, taskID string, move TaskMove) (int64, error
 	return result.LastInsertId()
 }
 
-// lastReport is what the agent that brought the task to its stage said.
+// lastReport is what the agent that brought the task to its stage said, or the
+// one that was done there and left the merge to the user.
 func (current place) lastReport(history []TaskMove) string {
 	for index := len(history) - 1; index >= 0; index-- {
-		if move := history[index]; move.arrives() && move.ToStageID == current.stage.ID {
+		if move := history[index]; (move.arrives() || move.waitsForMerge()) && move.ToStageID == current.stage.ID {
 			return move.Report
 		}
 	}

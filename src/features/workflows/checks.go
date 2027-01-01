@@ -290,10 +290,25 @@ func (service *Service) endChecks(taskID string, recorded int64, outcome CheckOu
 			"Finish this stage again, with one of the stages that follow it now.")
 		return
 	}
-	if _, err := service.arrive(current, target, running.step); err != nil {
+	if err := service.passed(current, target, running.step); err != nil {
 		slog.Error("moving a task whose checks passed", "task", taskID, "error", err)
 		service.announce(current, err.Error())
 	}
+}
+
+// passed moves on a task whose checks passed, unless its agent is done and its
+// pull request has to be merged first.
+func (service *Service) passed(current place, target Stage, added step) error {
+	waits, err := service.mustMerge(current.taskID, target)
+	if err != nil {
+		return err
+	}
+	if waits {
+		_, err = service.waitForMerge(current, target, added)
+		return err
+	}
+	_, err = service.arrive(current, target, added)
+	return err
 }
 
 // returnChecks gives what failed to the agent of the stage, which the task
@@ -356,8 +371,12 @@ func checkingAdvice(current Stage, target Stage) string {
 	if current.LatestBase {
 		running = "Overdrive brings the latest base into the branch and runs the checks of the project now."
 	}
+	once := "once they pass"
+	if target.endsOnMerge() {
+		once += " and its pull request is merged"
+	}
 	return running + " End your turn, without changing any file: the task moves on to “" + target.Name +
-		"” once they pass, and you are told what failed otherwise."
+		"” " + once + ", and you are told what failed otherwise."
 }
 
 func (repository *Repository) setChecks(recorded int64, result CheckResult) error {

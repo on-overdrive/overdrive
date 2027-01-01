@@ -6,6 +6,11 @@
     }}
   </p>
 }
+@if (toMerge()) {
+  <p class="waits">
+    {{ 'Its agent is done: merge its pull request to end the task, or ask for changes' | t }}
+  </p>
+}
 @if (report(); as arrival) {
   @if (arrival.report) {
     <section class="report">

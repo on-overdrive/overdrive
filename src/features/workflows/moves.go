@@ -11,7 +11,8 @@ import (
 // Finish moves a task on once its agent ends the work of a stage, named so
 // that a task moved meanwhile does not skip one. The next stage is required
 // when several may follow. The instruction of the next stage comes back to
-// the agent, which goes on with it, unless checks have to pass first.
+// the agent, which goes on with it, unless checks have to pass first or the
+// pull request has to be merged.
 func Finish(service *Service, taskID string, finished string, next string, report string) (domain.WorkflowStanding, error) {
 	service.moving.Lock()
 	defer service.moving.Unlock()
@@ -32,6 +33,11 @@ func Finish(service *Service, taskID string, finished string, next string, repor
 	}
 	if standing, checking, err := service.checkFirst(current, &leaving); err != nil || checking {
 		return standing, err
+	}
+	if waits, err := service.mustMerge(taskID, target); err != nil {
+		return domain.WorkflowStanding{}, err
+	} else if waits {
+		return service.waitForMerge(current, target, leaving.step)
 	}
 	moved, err := service.moveTo(current, target, leaving.step)
 	if err != nil {
@@ -103,6 +109,11 @@ func Move(service *Service, taskID string, stageName string, report string, byAg
 	if standing, checking, err := service.checkFirst(current, &leaving); err != nil || checking {
 		return standing, err
 	}
+	if waits, err := service.mustMerge(taskID, target); err != nil {
+		return domain.WorkflowStanding{}, err
+	} else if waits {
+		return service.waitForMerge(current, target, leaving.step)
+	}
 	return service.moveAndInstruct(current, target, leaving.step)
 }
 
@@ -141,7 +152,8 @@ func (service *Service) takeBack(current place, back changes, leaving departure)
 
 // ObservePullRequest moves a task when its pull request opens or is merged.
 // The first state read only tells where things stand: a workflow added over
-// open pull requests moves nothing.
+// open pull requests moves nothing. Only a task that waits for its merge ends
+// on a first state that tells of it.
 func ObservePullRequest(service *Service, taskID string, state string) error {
 	service.moving.Lock()
 	defer service.moving.Unlock()
@@ -164,6 +176,12 @@ func ObservePullRequest(service *Service, taskID string, state string) error {
 	if later, err := service.movesLater(current, found, taskID, state, openedIn); err != nil || (seen && later) {
 		return err
 	}
+	waits := false
+	if !seen && found && state == pullRequestMerged {
+		if waits, err = service.waitsForMerge(current); err != nil {
+			return err
+		}
+	}
 	if err := service.repository.savePullRequestState(taskID, state); err != nil {
 		return err
 	}
@@ -171,7 +189,7 @@ func ObservePullRequest(service *Service, taskID string, state string) error {
 		// The task moved on by itself since: the opening has nothing to add.
 		return nil
 	}
-	if !seen || !found || current.stage.Final {
+	if (!seen && !waits) || !found || current.stage.Final {
 		return nil
 	}
 	target, found := current.workflow.pullRequestStage(state)

@@ -2322,6 +2322,8 @@ export const ARABIC: Record<string, string> = {
     'عادت {task} إلى {stage} مرات كثيرة: حان دورك',
   'It came back to this stage too often, so it is your turn: see what blocks it, then move it or give it back to its agent':
     'عادت إلى هذه المرحلة مرات كثيرة، فحان دورك: انظر ما يعيقها ثم انقلها أو أعدها إلى وكيلها',
+  'Its agent is done: merge its pull request to end the task, or ask for changes':
+    'أنهى وكيلها عمله: ادمج طلب السحب الخاص بها لإنهاء المهمة، أو اطلب تغييرات',
   'Report of {stage}': 'تقرير {stage}',
   Report: 'تقرير',
   History: 'السجل',

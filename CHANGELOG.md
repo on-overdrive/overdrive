@@ -274,6 +274,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   closed.
 - A folder added as a project loses its "no git" badge as soon as it becomes a
   git repository, rather than the next time the projects are read.
+- In the factory, an agent no longer ends a task in a stage such as Done before
+  its pull request is merged. Once the agent is done the task is yours, and the
+  merge moves it to the end. You can still move it there yourself.
+- A pull request merged while Jenkins or Sonar cannot be read moves its task in
+  the factory, and so does one first read once merged when its task waits for it.
 
 ### Security
 

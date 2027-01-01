@@ -145,6 +145,15 @@ turn them on; the templates come with them.
   the stage, or failed its checks there, more times than that, it stays there and
   waits for you. Moving it or giving it back to its agent starts the count again.
 
+The end has a guard of its own. A final stage entered *When the pull request is
+merged*, as *Done* in the templates, takes from an agent only the tasks whose
+pull request Overdrive knows to be merged. When an agent finishes the stage
+before it sooner, the task stays there and becomes yours: merge the pull request,
+and the task moves to the end by itself, or ask for changes, which takes it back
+to its agent. You can still move it to the end yourself, as you need to when its
+project has no pull requests. Final stages entered another way ask for no merge.
+Overdrive reads the pull requests every two minutes while its window shows.
+
 The details of a task show the report of the agent when it is your turn, and its
 history: each move, who made it, the reports and what the checks gave.
 

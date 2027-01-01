@@ -41,6 +41,11 @@ const BASES: Record<string, string> = {
   [BaseResult.BaseUnknown]: 'The target of the pull request could not be read',
 };
 
+/** Whether an agent was done in its stage, and left the user its pull request to merge. */
+function waitsForMerge(move: TaskMove | undefined): boolean {
+  return move?.movedBy === Mover.MoverAgent && move.fromStageId === move.toStageId;
+}
+
 /** What the agent of the stage before reported, and how the task came where it is. */
 @Component({
   selector: 'app-task-history',
@@ -79,13 +84,17 @@ export class TaskHistory {
   /** What the agent told of its work, for a user who takes over. */
   protected readonly report = computed(() => {
     const arrival = this.moves()
-      .filter((move) => move.fromStageId !== move.toStageId)
+      .filter((move) => move.fromStageId !== move.toStageId || waitsForMerge(move))
       .at(-1);
     const forUser = this.entry().owner === Owner.OwnerHuman || this.entry().stage.final;
     return forUser && arrival?.toStageId === this.entry().stage.id ? arrival : undefined;
   });
   protected readonly stopped = computed(
     () => this.entry().owner === Owner.OwnerHuman && this.moves().at(-1)?.stopped === true,
+  );
+
+  protected readonly toMerge = computed(
+    () => this.entry().owner === Owner.OwnerHuman && waitsForMerge(this.moves().at(-1)),
   );
 
   constructor() {

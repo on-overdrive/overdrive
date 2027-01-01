@@ -2363,6 +2363,8 @@ export const SPANISH: Record<string, string> = {
     '{task} volvió demasiadas veces a {stage}: es su turno',
   'It came back to this stage too often, so it is your turn: see what blocks it, then move it or give it back to its agent':
     'Volvió demasiadas veces a esta etapa, así que es su turno: vea qué la bloquea y luego muévala o devuélvala a su agente',
+  'Its agent is done: merge its pull request to end the task, or ask for changes':
+    'Su agente ha terminado: fusione su pull request para acabar la tarea, o pida cambios',
   'Report of {stage}': 'Informe de {stage}',
   Report: 'Informe',
   History: 'Historial',

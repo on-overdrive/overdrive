@@ -100,6 +100,25 @@ describe('TaskHistory', () => {
     expect((await show('build', Owner.OwnerAgent)).host.querySelector('.stopped')).toBeNull();
   });
 
+  it('tells the user to merge the work an agent is done with, and shows its report', async () => {
+    moves = [
+      move(1, 'build', 'check', { report: 'Added a cart' }),
+      move(2, 'check', 'check', { report: 'No bug found' }),
+    ];
+    const { host } = await show('check', Owner.OwnerHuman);
+    expect(host.querySelector('.waits')!.textContent).toContain('merge its pull request');
+    expect(host.querySelector('.report')!.textContent).toContain('No bug found');
+    expect(host.querySelector('.report')!.textContent).toContain('check');
+    expect((await show('check', Owner.OwnerAgent)).host.querySelector('.waits')).toBeNull();
+  });
+
+  it('does not ask for a merge when the user took the task, or the checks kept it', async () => {
+    moves = [move(1, 'build', 'build', { movedBy: Mover.MoverUser })];
+    expect((await show('build', Owner.OwnerHuman)).host.querySelector('.waits')).toBeNull();
+    moves = [move(1, 'build', 'build', { movedBy: Mover.MoverChecks, stopped: true })];
+    expect((await show('build', Owner.OwnerHuman)).host.querySelector('.waits')).toBeNull();
+  });
+
   it('shows the last moves first, and the others on demand', async () => {
     moves = Array.from({ length: 7 }, (_, index) => move(index + 1, 'build', `stage ${index}`));
     const { fixture, host } = await show('build', Owner.OwnerAgent);
