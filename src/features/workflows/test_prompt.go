@@ -50,7 +50,8 @@ type writtenList struct {
 	Cases   []writtenCase `json:"cases"`
 }
 
-func testPrompt(change TestedChange, report string, list TestList) string {
+// testPrompt asks for the cases. pathOf tells where a screenshot is.
+func testPrompt(change TestedChange, report string, list TestList, pathOf func(string) string) string {
 	parts := []string{
 		testContext,
 		"Title of the task: " + change.Title,
@@ -60,7 +61,7 @@ func testPrompt(change TestedChange, report string, list TestList) string {
 	}
 	rules := []string{testRules}
 	if len(list.Cases) > 0 {
-		parts = append(parts, tagged("cases", describeCases(list.Cases)))
+		parts = append(parts, tagged("cases", describeCases(list.Cases, pathOf)))
 		since := change.Since
 		if since == "" {
 			since = "Unknown: take every case as affected unless you are sure of the contrary."
@@ -87,12 +88,15 @@ func cut(text string, length int) string {
 	return text
 }
 
-func describeCases(cases []TestCase) string {
+func describeCases(cases []TestCase, pathOf func(string) string) string {
 	lines := []string{}
 	for _, each := range cases {
 		lines = append(lines, fmt.Sprintf("%d. (%s, %s) %s → %s", each.ID, each.Author, each.standing(), each.Action, each.Expected))
 		if each.Note != "" {
 			lines = append(lines, "   What the user saw: "+each.Note)
+		}
+		for _, name := range each.Screenshots {
+			lines = append(lines, "   Screenshot, an image you can open: "+pathOf(name))
 		}
 	}
 	return strings.Join(lines, "\n")

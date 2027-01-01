@@ -8,10 +8,12 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"os"
 	"strings"
 	"time"
 
 	"github.com/overdrive-app/overdrive/src/domain"
+	"github.com/overdrive-app/overdrive/src/features/agents/claudecode"
 	"github.com/overdrive-app/overdrive/src/features/codereview"
 	"github.com/overdrive-app/overdrive/src/features/diffs"
 	"github.com/overdrive-app/overdrive/src/features/sessions"
@@ -119,8 +121,8 @@ func (adapter workflowTesters) requestOf(taskID string) string {
 	return ""
 }
 
-func (adapter workflowTesters) Write(ctx context.Context, taskID string, question string, asked bool) (workflows.WrittenTests, error) {
-	task, err := adapter.tasks.Find(taskID)
+func (adapter workflowTesters) Write(ctx context.Context, question workflows.TestQuestion) (workflows.WrittenTests, error) {
+	task, err := adapter.tasks.Find(question.TaskID)
 	if err != nil {
 		return workflows.WrittenTests{}, err
 	}
@@ -134,9 +136,22 @@ func (adapter workflowTesters) Write(ctx context.Context, taskID string, questio
 	if err != nil {
 		return workflows.WrittenTests{}, err
 	}
-	if reason, paused := adapter.gate.Paused(writer); paused && !asked {
+	if reason, paused := adapter.gate.Paused(writer); paused && !question.Asked {
 		return workflows.WrittenTests{}, workflows.PausedError{Reason: "automatic work is paused: " + reason}
 	}
-	reply, err := oneshot.Run(ctx, command, task.WorktreePath, question, testWritingTimeout)
+	command.Arguments = append(command.Arguments, readingArguments(writer, question.Screenshots)...)
+	reply, err := oneshot.Run(ctx, command, task.WorktreePath, question.Text, testWritingTimeout)
 	return workflows.WrittenTests{Writer: writer, Reply: reply}, err
+}
+
+// readingArguments lets an agent open the files of a folder out of the
+// worktree. Claude Code alone asks for it, and nobody answers it here.
+func readingArguments(writer string, directory string) []string {
+	if writer != claudecode.Identifier {
+		return nil
+	}
+	if _, err := os.Stat(directory); err != nil {
+		return nil
+	}
+	return []string{"--add-dir", directory}
 }

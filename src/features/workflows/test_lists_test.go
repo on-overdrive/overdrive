@@ -27,9 +27,9 @@ func (tester *scriptedTester) Change(_ context.Context, _ string, since string) 
 	return change, tester.problem
 }
 
-func (tester *scriptedTester) Write(ctx context.Context, _ string, question string, _ bool) (WrittenTests, error) {
+func (tester *scriptedTester) Write(ctx context.Context, question TestQuestion) (WrittenTests, error) {
 	select {
-	case tester.asked <- question:
+	case tester.asked <- question.Text:
 	case <-ctx.Done():
 		return WrittenTests{}, ctx.Err()
 	}
@@ -166,6 +166,8 @@ func TestWorkThatComesBackHasItsAffectedCasesCheckedAgain(t *testing.T) {
 	must(t, tests.Check("task", 1, TestPassed, ""))
 	must(t, tests.Check("task", 2, TestFailed, "It stays"))
 	must(t, tests.Check("task", 3, TestPassed, ""))
+	must(t, tests.AddScreenshot("task", 2, TestScreenshot{Data: "aGk=", MediaType: "image/png"}))
+	shown, _ := tests.Read("task")
 
 	handOverTo(t, service, "Build")
 	change(tester, "two")
@@ -177,7 +179,7 @@ func TestWorkThatComesBackHasItsAffectedCasesCheckedAgain(t *testing.T) {
 	if list.Cases[1].Note != "It stays" || list.Cases[2].Author != AuthorUser {
 		t.Errorf("cases = %+v", list.Cases)
 	}
-	for _, expected := range []string{"+since", "It stays", "Pay by card"} {
+	for _, expected := range []string{"+since", "It stays", "Pay by card", tests.pathOf("task", shown.Cases[1].Screenshots[0])} {
 		if !strings.Contains(question, expected) {
 			t.Errorf("the question lacks %q", expected)
 		}

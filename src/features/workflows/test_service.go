@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"log/slog"
+	"path/filepath"
 	"strings"
 	"sync"
 	"time"
@@ -32,14 +33,24 @@ type WrittenTests struct {
 	Reply  string
 }
 
+// TestQuestion asks an agent for the cases to test of a task.
+type TestQuestion struct {
+	TaskID string
+	Text   string
+	// Screenshots is the folder of those of the task, which may not exist.
+	Screenshots string
+	// Asked tells that the user wants it now: else it is refused while automatic
+	// work is held back.
+	Asked bool
+}
+
 // Testers write the cases to test, apart from the agent that did the work.
 type Testers interface {
 	// Change reads the work of a task, and what changed in it since a commit
 	// when there is one.
 	Change(ctx context.Context, taskID string, since string) (TestedChange, error)
 	// Write asks an agent that changes nothing, in a conversation of its own.
-	// One nobody asked for is refused while automatic work is held back.
-	Write(ctx context.Context, taskID string, question string, asked bool) (WrittenTests, error)
+	Write(ctx context.Context, question TestQuestion) (WrittenTests, error)
 }
 
 // testRun is a list being written.
@@ -357,7 +368,10 @@ func (tests *TestService) write(current place, visit int, wanted bool, asked boo
 	if err != nil {
 		return tests.end(taskID, run, change, WrittenTests{}, err)
 	}
-	written, err := tests.testers.Write(ctx, taskID, testPrompt(change, report, list), asked)
+	pathOf := func(name string) string { return tests.pathOf(taskID, name) }
+	written, err := tests.testers.Write(ctx, TestQuestion{
+		TaskID: taskID, Text: testPrompt(change, report, list, pathOf), Screenshots: filepath.Dir(pathOf("any")), Asked: asked,
+	})
 	return tests.end(taskID, run, change, written, err)
 }
 

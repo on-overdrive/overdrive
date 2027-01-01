@@ -70,3 +70,15 @@ func TestTheWorkToTestIsWhatTheBranchChanged(t *testing.T) {
 		t.Fatalf("third = %+v, %v", third, err)
 	}
 }
+
+func TestTheWriterOpensTheScreenshotsThereAre(t *testing.T) {
+	directory := t.TempDir()
+	if arguments := readingArguments("claude-code", directory); len(arguments) != 2 || arguments[1] != directory {
+		t.Errorf("arguments = %v", arguments)
+	}
+	for writer, folder := range map[string]string{"codex": directory, "claude-code": filepath.Join(directory, "none")} {
+		if arguments := readingArguments(writer, folder); arguments != nil {
+			t.Errorf("%s: arguments = %v", writer, arguments)
+		}
+	}
+}
