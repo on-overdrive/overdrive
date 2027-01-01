@@ -255,6 +255,15 @@ func (service *Service) Review(request ReviewRequest) (Review, error) {
 		}
 	}
 
+	// A reading that failed tells nothing of the pull request. That of the builds
+	// does not count: the pull request may be merged all the same.
+	pullRequestRead := false
+	readPullRequest := func(pull *PullRequest, err error) {
+		problem(err)
+		review.PullRequest = pull
+		pullRequestRead = err == nil || err == errNotFoundResponse
+	}
+
 	switch review.Repository.Provider {
 	case ProviderGitHub:
 		hub, err := service.gitHub(repository.Host)
@@ -263,9 +272,7 @@ func (service *Service) Review(request ReviewRequest) (Review, error) {
 			break
 		}
 		review.CanOpenPullRequest = true
-		pull, err := hub.pullRequest(repository, request.Branch)
-		problem(err)
-		review.PullRequest = pull
+		readPullRequest(hub.pullRequest(repository, request.Branch))
 		build, err := hub.build(repository, request.Branch)
 		problem(err)
 		if build != nil {
@@ -279,8 +286,7 @@ func (service *Service) Review(request ReviewRequest) (Review, error) {
 		}
 		review.CanOpenPullRequest = true
 		pull, pipeline, err := lab.branch(repository, request.Branch)
-		problem(err)
-		review.PullRequest = pull
+		readPullRequest(pull, err)
 		if err != nil {
 			break
 		}
@@ -296,9 +302,7 @@ func (service *Service) Review(request ReviewRequest) (Review, error) {
 			break
 		}
 		review.CanOpenPullRequest = true
-		pull, err := forge.pullRequest(repository, request.Branch)
-		problem(err)
-		review.PullRequest = pull
+		readPullRequest(forge.pullRequest(repository, request.Branch))
 	}
 
 	if job := service.jenkinsJobOf(request.ProjectID, repository); job != "" {
@@ -335,8 +339,7 @@ func (service *Service) Review(request ReviewRequest) (Review, error) {
 			slog.Error("recording a merged pull request", "error", err)
 		}
 	}
-	// A reading that failed tells nothing of the pull request.
-	if request.TaskID != "" && service.pullRequests != nil && review.Repository.Provider != "" && len(review.Problems) == 0 {
+	if request.TaskID != "" && service.pullRequests != nil && pullRequestRead {
 		state := ""
 		if review.PullRequest != nil {
 			state = review.PullRequest.State

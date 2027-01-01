@@ -150,7 +150,7 @@ var mcpTools = []MCPTool{
 		Name: toolStageFinish,
 		Description: "Tells that the work of the current stage of your task is done, and moves the task on. Call it before you end " +
 			"your turn, only when the work is really done. The result holds the new stage and what to do now, " +
-			"or tells that checks run first.",
+			"or tells that checks run first, or that the user has the pull request to merge.",
 		InputSchema: objectSchema(map[string]any{
 			"stage": stringProperty("Name of the stage whose work is done."),
 			"next":  stringProperty("Name of the stage that follows; needed when several may."),

@@ -220,6 +220,7 @@ type workflowChecks struct {
 	tasks    *tasks.Repository
 	projects *projects.Repository
 	forge    checkedForge
+	sandbox  checksSandbox
 }
 
 func (adapter workflowChecks) Configured(taskID string) (bool, error) {
@@ -236,12 +237,18 @@ func (adapter workflowChecks) Run(ctx context.Context, taskID string, wanted wor
 	if err != nil {
 		return workflows.CheckOutcome{}, err
 	}
+	sandbox, err := adapter.sandbox.of(task)
+	if err != nil {
+		return workflows.CheckOutcome{}, err
+	}
 	outcome, err := checks.Run(ctx, adapter.service, checks.Request{
 		ProjectID: task.ProjectID, Directory: task.WorktreePath, Command: wanted.Command,
 		LatestBase: wanted.LatestBase, Bases: func() (checks.Candidates, error) { return adapter.basesOf(task, wanted.PullRequest) },
+		Sandbox: sandbox,
 	})
 	return workflows.CheckOutcome{
 		Passed: outcome.Passed, Changed: outcome.Changed, Output: outcome.Output, Base: baseStepOf(outcome.Base),
+		Unconfined: outcome.Unconfined,
 	}, err
 }
 

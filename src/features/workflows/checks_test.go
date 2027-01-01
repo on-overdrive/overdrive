@@ -475,3 +475,19 @@ func TestTheChecksOfATaskNeverOverlap(t *testing.T) {
 	checks.waitForRuns(t, 4)
 	StopChecksOf(service, "task")
 }
+
+func TestTheHistoryTellsWhichChecksRanOutsideTheSandbox(t *testing.T) {
+	service, _, checks := guarded(t)
+	for _, outcome := range []CheckOutcome{{Output: "broken"}, {Output: "broken", Unconfined: true}, {Passed: true, Unconfined: true}} {
+		finish(t, service, "Build", "Check")
+		give(t, service, checks, outcome)
+		moves, err := service.Moves("task")
+		must(t, err)
+		if last := moves[len(moves)-1]; last.Unconfined != outcome.Unconfined {
+			t.Errorf("%+v is recorded as %+v", outcome, last)
+		}
+	}
+	if stageOf(t, service) != "Check" {
+		t.Errorf("stage %q", stageOf(t, service))
+	}
+}

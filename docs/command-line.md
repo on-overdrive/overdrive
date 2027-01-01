@@ -212,7 +212,9 @@ agent:
 - **Allow once** runs the command this time.
 - **Allow for this session** also allows it until the agent stops.
 - **Always for this project** also allows it for every agent of the project,
-  until you revoke it in the settings of the agent, under Sandbox.
+  until you revoke it in the settings of the agent, under Sandbox. Given for the
+  command of the [checks](workflows.md#before-a-task-moves-on) at the root of the
+  worktree, it lets the checks run outside the sandbox too.
 
 The last two allow this exact command in this folder: `docker compose up` does
 not allow `docker compose down`. An agent can still change a script such a

@@ -43,7 +43,7 @@ const chain = (count: number) =>
 describe('arranged', () => {
   it.each([
     ['Simple', simple, 530, 278],
-    ['Plan first', template(1), 530, 458],
+    ['Plan first', template(1), 840, 458],
     ['Bug fix', template(2), 530, 458],
     ['Custom', template(3), 220, 278],
     ['a fork', graph(6, [...chain(2), [0, 2], [0, 3], [1, 4], [2, 4], [3, 4], [4, 5]]), 840, 458],
@@ -53,6 +53,13 @@ describe('arranged', () => {
     expect([hidden, crossings]).toEqual([0, 0]);
     expect(width).toBeLessThanOrEqual(size[0]);
     expect(tall).toBeLessThanOrEqual(size[1]);
+  });
+
+  it('needs no help for the templates', () => {
+    for (const index of [0, 1, 2, 3]) {
+      const { hidden, crossings } = measured(template(index));
+      expect([hidden, crossings], template(index).name).toEqual([0, 0]);
+    }
   });
 
   it('crosses links only when it cannot be avoided', () => {

@@ -555,6 +555,12 @@ export interface TaskMove {
      * Stopped tells that the task went to the user, having come back too often.
      */
     "stopped": boolean;
+
+    /**
+     * Unconfined tells that the checks ran outside the sandbox of the agent, as
+     * the user allowed.
+     */
+    "unconfined": boolean;
 }
 
 /**

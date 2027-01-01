@@ -2303,6 +2303,7 @@ export const FRENCH: Record<string, string> = {
   Check: 'Vérifier',
   Done: 'Terminé',
   changes: 'corrections',
+  'Your review': 'Votre revue',
   'to rework': 'à revoir',
   approved: 'validé',
   'not fixed': 'pas corrigé',
@@ -2493,6 +2494,9 @@ export const FRENCH: Record<string, string> = {
     '{task} est revenue trop souvent à {stage} : à vous de jouer',
   'It came back to this stage too often, so it is your turn: see what blocks it, then move it or give it back to its agent':
     'Elle est revenue trop souvent à cette étape, c’est donc à vous : voyez ce qui la bloque, puis déplacez-la ou rendez-la à son agent',
+  'Outside the sandbox, as you allowed': 'Hors du bac à sable, comme vous l’avez permis',
+  'Its agent is done: merge its pull request to end the task, or ask for changes':
+    'Son agent a terminé : fusionnez sa pull request pour finir la tâche, ou demandez des changements',
   'Report of {stage}': 'Rapport de {stage}',
   Report: 'Rapport',
   History: 'Historique',

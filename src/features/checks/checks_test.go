@@ -78,13 +78,13 @@ func TestStoppedChecksStopWhatTheyStarted(t *testing.T) {
 	}
 	directory := t.TempDir()
 	script := "(sleep 1; echo late > late.txt) & wait"
-	outcome, err := execute(context.Background(), script, directory, 100*time.Millisecond)
+	outcome, err := execute(context.Background(), script, directory, 100*time.Millisecond, nil)
 	if err != nil || outcome.Passed || !strings.Contains(outcome.Output, "Stopped after") {
 		t.Fatalf("outcome = %+v, %v", outcome, err)
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
-	if _, err := execute(ctx, script, directory, time.Minute); !errors.Is(err, context.Canceled) {
+	if _, err := execute(ctx, script, directory, time.Minute, nil); !errors.Is(err, context.Canceled) {
 		t.Fatalf("error = %v, want it cancelled", err)
 	}
 	time.Sleep(1500 * time.Millisecond)
@@ -98,7 +98,7 @@ func TestTheOutputTellsEveryFailure(t *testing.T) {
 		t.Skip("the commands are those of a Unix shell")
 	}
 	script := "for number in $(seq 1 60); do echo \"test $number failed for a reason of its own\"; done; exit 1"
-	outcome, err := execute(context.Background(), script, t.TempDir(), time.Minute)
+	outcome, err := execute(context.Background(), script, t.TempDir(), time.Minute, nil)
 	if err != nil || outcome.Passed || !strings.Contains(outcome.Output, "test 1 failed") || !strings.Contains(outcome.Output, "test 60 failed") {
 		t.Fatalf("outcome = %+v, %v", outcome, err)
 	}
@@ -108,7 +108,7 @@ func TestChecksThatLeaveAProcessBehindPass(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("the commands are those of a Unix shell")
 	}
-	outcome, err := execute(context.Background(), "sleep 7 & echo fine", t.TempDir(), time.Minute)
+	outcome, err := execute(context.Background(), "sleep 7 & echo fine", t.TempDir(), time.Minute, nil)
 	if err != nil || !outcome.Passed || !strings.Contains(outcome.Output, "fine") {
 		t.Fatalf("outcome = %+v, %v", outcome, err)
 	}

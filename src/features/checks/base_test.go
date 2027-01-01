@@ -63,7 +63,7 @@ func head(t *testing.T, directory string, reference string) string {
 
 func bring(t *testing.T, directory string, candidates ...string) Base {
 	t.Helper()
-	base, err := bringBase(context.Background(), directory, func() (Candidates, error) { return Candidates{Branches: candidates}, nil })
+	base, err := bringBase(context.Background(), gitcommand.NewRunner(directory), func() (Candidates, error) { return Candidates{Branches: candidates}, nil })
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -79,11 +79,11 @@ func TestTheLatestBaseComesIntoTheBranch(t *testing.T) {
 	}
 	gittest.Run(t, repository.directory, "cat-file", "-e", "HEAD:base.txt")
 
-	base.publish(context.Background(), repository.directory)
+	base.publish(context.Background(), gitcommand.NewRunner(repository.directory))
 	if base.Unpushed || head(t, repository.remote, "feature") != head(t, repository.directory, "HEAD") {
 		t.Fatalf("base = %+v, want the merge pushed", base)
 	}
-	base.noteTold(context.Background(), repository.directory)
+	base.noteTold(context.Background(), gitcommand.NewRunner(repository.directory))
 	if again := bring(t, repository.directory, "origin/main"); again.Result != BaseUpToDate {
 		t.Fatalf("base = %+v, want it up to date", again)
 	}
@@ -95,7 +95,7 @@ func TestAMergeIsPushedOnlyOverAPushedBranch(t *testing.T) {
 	commitFile(t, repository.directory, "private.txt", "not pushed\n")
 	before := head(t, repository.remote, "feature")
 	base := bring(t, repository.directory, "main")
-	base.publish(context.Background(), repository.directory)
+	base.publish(context.Background(), gitcommand.NewRunner(repository.directory))
 	if !base.Unpushed || head(t, repository.remote, "feature") != before {
 		t.Fatalf("base = %+v, want nothing pushed", base)
 	}
@@ -292,7 +292,7 @@ func TestTheTargetOfAPullRequestHasToBeFound(t *testing.T) {
 	t.Parallel()
 	repository := newForked(t)
 	for required, want := range map[bool]BaseResult{true: BaseUnknown, false: ""} {
-		base, err := bringBase(context.Background(), repository.directory, func() (Candidates, error) {
+		base, err := bringBase(context.Background(), gitcommand.NewRunner(repository.directory), func() (Candidates, error) {
 			return Candidates{Branches: []string{"release-2"}, Required: required}, nil
 		})
 		if err != nil || base.Result != want {
@@ -307,7 +307,7 @@ func TestTheTargetOfAPullRequestIsNoRemote(t *testing.T) {
 	directory := repository.directory
 	gittest.Run(t, directory, "remote", "add", "alice", repository.remote)
 	gittest.Run(t, directory, "push", "--quiet", "origin", "feature:refs/heads/work", "origin/feature:refs/heads/alice/work")
-	base, err := bringBase(context.Background(), directory, func() (Candidates, error) {
+	base, err := bringBase(context.Background(), gitcommand.NewRunner(directory), func() (Candidates, error) {
 		return Candidates{Branches: []string{"alice/work"}, Required: true}, nil
 	})
 	if err != nil || base.Branch != "origin/alice/work" {

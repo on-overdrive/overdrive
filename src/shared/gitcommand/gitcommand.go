@@ -10,6 +10,7 @@ import (
 	"io"
 	"os"
 	"os/exec"
+	"slices"
 	"strings"
 
 	"github.com/overdrive-app/overdrive/src/shared/process"
@@ -18,6 +19,8 @@ import (
 // Runner runs git commands inside a single working directory.
 type Runner struct {
 	workingDirectory string
+	// options go before the arguments of every command.
+	options []string
 }
 
 // NewRunner returns a runner for the given working directory.
@@ -40,7 +43,7 @@ func (runner *Runner) Run(ctx context.Context, arguments ...string) (string, err
 func (runner *Runner) RunWithInput(ctx context.Context, input io.Reader, arguments ...string) (string, error) {
 	// Deep Java and node trees exceed the 260 characters Windows allows by
 	// default once nested in a worktree directory; elsewhere git ignores it.
-	command := exec.CommandContext(ctx, "git", append([]string{"-c", "core.longpaths=true"}, arguments...)...)
+	command := exec.CommandContext(ctx, "git", slices.Concat([]string{"-c", "core.longpaths=true"}, runner.options, arguments)...)
 	command.Dir = runner.workingDirectory
 	command.Env = append(os.Environ(),
 		"LC_ALL=C",

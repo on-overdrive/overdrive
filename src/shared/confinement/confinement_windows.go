@@ -97,6 +97,9 @@ func (confinement Confinement) open() (bool, error) {
 			return false, fmt.Errorf("protecting %s from the sandbox: %w", path, err)
 		}
 	}
+	if _, err := folderItself(confinement.TemporaryFolder); err != nil {
+		return false, fmt.Errorf("finding the temporary folder of the sandbox: %w", err)
+	}
 	for _, folder := range folders {
 		resolved, err := filepath.EvalSymlinks(folder)
 		if err != nil {

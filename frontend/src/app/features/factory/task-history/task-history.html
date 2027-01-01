@@ -6,6 +6,11 @@
     }}
   </p>
 }
+@if (toMerge()) {
+  <p class="waits">
+    {{ 'Its agent is done: merge its pull request to end the task, or ask for changes' | t }}
+  </p>
+}
 @if (report(); as arrival) {
   @if (arrival.report) {
     <section class="report">
@@ -36,6 +41,9 @@
             }
             @if (line.checks) {
               · <span [class.failed]="line.failed">{{ line.checks | t }}</span>
+            }
+            @if (line.move.unconfined) {
+              · {{ 'Outside the sandbox, as you allowed' | t }}
             }
           </span>
           @if (line.move.report && line.move.id !== report()?.id) {

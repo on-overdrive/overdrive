@@ -1,8 +1,9 @@
 // Package confinement starts a process that may write only to the folders it
-// is given, with everything it starts. Only Windows needs it: elsewhere the
-// agents bring their own sandbox.
+// is given, with everything it starts. For an agent, only Windows needs it:
+// elsewhere the agents bring their own sandbox. Command confines what Overdrive
+// runs itself, on every system.
 //
-// The process runs at the low integrity level of Windows, which may not
+// On Windows, the process runs at the low integrity level of Windows, which may not
 // write to anything of a higher one, as all the files of the user are; the
 // folders it is given get the low level. They keep it, and every process of
 // that level may write there, those of the other sandboxes included.
@@ -31,7 +32,7 @@ type Confinement struct {
 	// Those that do not exist are left out.
 	ProtectedPaths []string `json:"protectedPaths,omitempty"`
 	// TemporaryFolder replaces the temporary folder of the user; it is created
-	// when missing.
+	// when missing, and must not be a link.
 	TemporaryFolder string `json:"temporaryFolder"`
 	// GitCopiesFolder keeps the copy of Git for Windows the sandboxes use, out
 	// of their reach; empty leaves them the installed one.

@@ -178,6 +178,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   stays in view and counts the ticked branches. The filters tell how many
   branches they hold, and two links tick the merged branches or untick them
   all.
+- The workflow Plan first has a stage for you, Your review, between the review of
+  the agent and the end. Workflows made from it before do not change: add the
+  stage there, or make the workflow again.
 
 ### Fixed
 
@@ -277,9 +280,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   closed.
 - A folder added as a project loses its "no git" badge as soon as it becomes a
   git repository, rather than the next time the projects are read.
+- In the factory, an agent no longer ends a task in a stage such as Done before
+  its pull request is merged. Once the agent is done the task is yours, and the
+  merge moves it to the end. You can still move it there yourself.
+- A pull request merged while Jenkins or Sonar cannot be read moves its task in
+  the factory, and so does one first read once merged when its task waits for it.
 
 ### Security
 
+- When the agent of a task runs in a sandbox, the checks of its stage in the
+  factory run in one too: they write only where the agent may, read no credentials
+  and reach local ports only, and the git steps around them run no hook. They do
+  not run when that sandbox cannot start. A command you always allow outside the
+  sandbox for the project also runs there as its checks, and the history of the
+  task says so. Their temporary folder is out of the reach of agents, and a link
+  does not open what it leads to: a package cache that is a link stays read only.
+  The checks of Codex agents are not confined yet.
 - An update installs only once its archive matches the checksum the release
   publishes; a release without one is not offered.
 - Links in a terminal, the chat, a Markdown file or a plugin open only when
