@@ -25,10 +25,10 @@
         <button
           type="button"
           class="button small fails"
-          [attr.aria-pressed]="failed()"
+          [title]="failed() ? ('Click again to take the failure back' | t) : ''"
           (click)="toggleFailed()"
         >
-          {{ 'Fails' | t }}
+          {{ (failed() ? 'Failing' : 'Report a failure') | t }}
         </button>
         <div class="tools">
           <app-icon-button

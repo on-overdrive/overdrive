@@ -9,11 +9,12 @@
 label {
   display: flex;
   gap: var(--space-3);
-  align-items: flex-start;
+}
+.case {
+  flex-direction: column;
 }
 label {
-  flex: 1;
-  min-width: 0;
+  align-items: flex-start;
   cursor: pointer;
 }
 input {
@@ -53,24 +54,26 @@ input {
 .mark.again {
   color: var(--color-warning);
 }
-/* Under each other, they take the width of one from the words. */
+/* Under the words, which keep the whole width. */
 .buttons {
   display: flex;
-  flex: none;
-  flex-direction: column;
-  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+  margin-inline-start: calc(16px + var(--space-3));
 }
-/* Out of sight until the pointer or the keyboard is on the case; their place
- * stays, so that nothing moves. */
+/* Out of sight until the pointer or the keyboard is on the case. Their place
+ * stays, at the end of the line: neither that nor the label beside moves them. */
 .tools {
   display: flex;
+  margin-inline-start: auto;
   opacity: 0;
 }
 .case:hover .tools,
 .case:has(:focus-visible) .tools {
   opacity: 1;
 }
-.fails[aria-pressed='true'] {
+:host(.failed) .fails {
   border-color: var(--color-danger);
   color: var(--color-danger);
 }

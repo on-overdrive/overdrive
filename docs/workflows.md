@@ -204,10 +204,11 @@ you had; the templates come with it where you look at the work before the end.
   changes nothing. It gets what you first asked, the report of the agent, as a
   claim, and the changes of the branch. It waits for the agent at work to end its
   turn. A change with nothing to try by hand gets no case, and it says why.
-- Tick a case that passes. For one that fails, tell what happens instead and
-  paste or add screenshots, up to 10 MB each. Add, change and remove cases:
-  yours are never changed by an agent, and one you remove does not come back. No
-  agent can tick a case.
+- Tick a case that passes. For one that fails, press *Report a failure*, tell what
+  happens instead and paste or add screenshots, up to 10 MB each. The button then
+  reads *Failing*, in red: click it again to take the failure back. Add, change
+  and remove cases: yours are never changed by an agent, and one you remove does
+  not come back. No agent can tick a case.
 - *Send the failing cases* gives the task back to the stage of its agent, with
   those cases, your notes and the files of the screenshots, which it can open. A
   message that sends the work back from elsewhere takes them along too.

@@ -15,6 +15,7 @@ describe('TestCase', () => {
   };
   let fixture: ComponentFixture<TestCase>;
   let host: HTMLElement;
+  let given: Case;
 
   beforeEach(() => {
     Object.values(store).forEach((mock) => mock.mockClear());
@@ -22,7 +23,7 @@ describe('TestCase', () => {
   });
 
   function show(fields: Partial<Case>, editable = true): void {
-    const test: Case = {
+    given = {
       id: 2,
       action: 'Remove the last item',
       expected: 'The discount goes away',
@@ -36,7 +37,7 @@ describe('TestCase', () => {
     };
     fixture = TestBed.createComponent(TestCase);
     fixture.componentRef.setInput('taskId', 'task');
-    fixture.componentRef.setInput('test', test);
+    fixture.componentRef.setInput('test', given);
     fixture.componentRef.setInput('editable', editable);
     fixture.detectChanges();
     host = fixture.nativeElement as HTMLElement;
@@ -60,16 +61,30 @@ describe('TestCase', () => {
     expect(store.check).toHaveBeenLastCalledWith('task', 2, 'failed', '');
   });
 
-  it('keeps its buttons under each other, to leave the width to its words', () => {
+  it('reports a failure, then tells it fails and how to take that back', () => {
     show({});
-    const beside = [...host.querySelector('.case')!.children].slice(1);
-    expect(beside).toHaveLength(1);
-    expect(getComputedStyle(beside[0]).flexDirection).toBe('column');
-    const labels = [...beside[0].querySelectorAll('button')].map(
+    const button = fails();
+    expect(button.textContent!.trim()).toBe('Report a failure');
+    expect(button.title).toBe('');
+    fixture.componentRef.setInput('test', { ...given, result: TestResult.TestFailed });
+    fixture.detectChanges();
+    // The same button, which keeps the focus.
+    expect(fails()).toBe(button);
+    expect(button.textContent!.trim()).toBe('Failing');
+    expect(button.title).toBe('Click again to take the failure back');
+    // Its label tells its state: pressed besides would say it twice.
+    expect(button.hasAttribute('aria-pressed')).toBe(false);
+    button.click();
+    expect(store.check).toHaveBeenLastCalledWith('task', 2, '', '');
+  });
+
+  it('puts its buttons under its words, in the order of the keyboard', () => {
+    show({});
+    expect(getComputedStyle(host.querySelector('.case')!).flexDirection).toBe('column');
+    const labels = [...host.querySelectorAll('.case > .buttons button')].map(
       (button) => button.getAttribute('aria-label') ?? button.textContent!.trim(),
     );
-    // In the order of the keyboard, which is the one on the screen.
-    expect(labels).toEqual(['Fails', 'Edit the case', 'Remove the case']);
+    expect(labels).toEqual(['Report a failure', 'Edit the case', 'Remove the case']);
   });
 
   it('does not stay ticked when that could not be saved', async () => {
