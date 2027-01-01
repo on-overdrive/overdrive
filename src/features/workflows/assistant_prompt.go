@@ -21,6 +21,7 @@ The workflow is JSON:
 - "checks", for a stage of an agent, is true to hold the task there until the checks of its project pass, such as its tests: use it where code is written. The user sets their command elsewhere.
 - "latestBase", for a stage of an agent, is true to merge the latest base branch into the branch of the task before it leaves the stage, and before the checks, so they judge the work as it will be merged: use it with "checks".
 - "freshSession" is true to start a new conversation each time a task arrives, so a reviewer does not read its own work: it then gets the report of the stage before.
+- "testCases", for a stage of the user, is true to have a separate agent write the list of cases the user tries there by hand: use it where the user tests the work, not where they approve a plan.
 - "maximumRounds" is how many times a task may come to the stage, or fail its checks, before the user takes over; 0 or left out for no limit.
 - "icon" is one of code, show, plan, approval, flag, stage.
 - "input" tells where the tasks come from: its "source" is manual, jira or linear.

@@ -134,7 +134,11 @@ func (service *Service) moveTo(current place, target Stage, added step) (place, 
 		arrived.owner, placement.Owner = OwnerHuman, OwnerHuman
 	}
 	service.touch(current.taskID)
-	return arrived, service.repository.placeWith(placement, move)
+	if err := service.repository.placeWith(placement, move); err != nil {
+		return arrived, err
+	}
+	service.followTests(arrived)
+	return arrived, nil
 }
 
 // tooManyRounds reports whether the agents go round a stage more than it

@@ -5,7 +5,8 @@ export type ResizeAxis = 'horizontal' | 'vertical';
 
 /**
  * An invisible strip along a panel edge that shows a grip on hover and
- * reports drags in pixels. Double click asks to restore the default size.
+ * reports drags in pixels, positive towards the end of a line or the bottom.
+ * Double click asks to restore the default size.
  */
 @Component({
   selector: 'app-resize-handle',
@@ -34,12 +35,13 @@ export class ResizeHandle {
     handle.setPointerCapture(event.pointerId);
     this.dragging.set(true);
     const horizontal = this.axis() === 'horizontal';
+    const rightToLeft = horizontal && document.documentElement.dir === 'rtl';
     let previous = horizontal ? event.clientX : event.clientY;
 
     const move = (moveEvent: PointerEvent) => {
       const current = horizontal ? moveEvent.clientX : moveEvent.clientY;
       if (current !== previous) {
-        this.moved.emit(current - previous);
+        this.moved.emit(rightToLeft ? previous - current : current - previous);
         previous = current;
       }
     };

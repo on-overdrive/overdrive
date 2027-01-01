@@ -8,5 +8,8 @@
     (click)="approve($event)"
   >
     <app-icon name="check" [size]="14" />{{ 'Approve' | t }}
+    @if (unfinished(); as unfinished) {
+      <small>{{ unfinished }}</small>
+    }
   </button>
 }

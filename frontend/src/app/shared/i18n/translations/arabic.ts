@@ -2112,6 +2112,7 @@ export const ARABIC: Record<string, string> = {
   'Remove from the favorites': 'إزالة من المفضلة',
   'This cannot be undone.': 'لا يمكن التراجع عن هذا.',
   'Close the workflow': 'إغلاق سير العمل',
+  'Close the workflow {name}': 'إغلاق سير العمل {name}',
   'Close the workflow {name}?': 'إغلاق سير العمل {name}؟',
   'Its tasks leave the factory with it, but keep their worktrees and their agents. Open it again from “New workflow” to find them there. A workflow without tasks that you neither changed nor made a favorite is forgotten.':
     'تغادر مهامه المصنع معه، لكنها تحتفظ بأشجار عملها ووكلائها. افتحه مجددًا من «سير عمل جديد» لتجدها فيه. أما سير العمل الذي لا مهام فيه ولم تعدّله ولم تضفه إلى المفضلة فيُنسى.',
@@ -2329,8 +2330,14 @@ export const ARABIC: Record<string, string> = {
   'Mark the stages this one returns work to, such as a review that found problems: the checks would hold it here':
     'حدّد المراحل التي تعيد هذه المرحلة العمل إليها، مثل مراجعة وجدت مشكلات: وإلا أبقته الفحوصات هنا',
   'The checks must pass': 'يجب أن تنجح الفحوصات',
-  'A task moves on once the checks of its project pass, else its agent gets what failed. Set their command in the run settings of the project; without one, nothing is checked':
-    'تتقدم المهمة عندما تنجح فحوصات مشروعها، وإلا يتلقى وكيلها ما فشل. اضبط أمرها في إعدادات تشغيل المشروع؛ ومن دونه لا يُفحص شيء',
+  'A task moves on once the checks of its project pass, else its agent gets what failed. Without a command, nothing is checked':
+    'تتقدم المهمة عندما تنجح فحوصات مشروعها، وإلا يتلقى وكيلها ما فشل. ومن دون أمر لا يُفحص شيء',
+  'Each command belongs to its project, in every workflow. It is saved at once, and canceling the editing does not undo it':
+    'كل أمر يخص مشروعه، في كل سير عمل. يُحفظ فورًا، وإلغاء التحرير لا يتراجع عنه',
+  'Run settings': 'إعدادات التشغيل',
+  'None: nothing is checked': 'لا يوجد: لا يُفحص شيء',
+  'Another project…': 'مشروع آخر…',
+  'Search a project': 'البحث عن مشروع',
   'Start with a new conversation': 'البدء بمحادثة جديدة',
   'Its agent knows only the report of the stage before and what it reads: use it for a review that judges the work afresh':
     'لا يعرف وكيلها إلا تقرير المرحلة السابقة وما يقرؤه: استخدمها لمراجعة تحكم على العمل بنظرة جديدة',
@@ -2348,6 +2355,46 @@ export const ARABIC: Record<string, string> = {
   'Its agent is done: merge its pull request to end the task, or ask for changes':
     'أنهى وكيلها عمله: ادمج طلب السحب الخاص بها لإنهاء المهمة، أو اطلب تغييرات',
   'Report of {stage}': 'تقرير {stage}',
+  'Move the graph': 'نقل المخطط',
+  'Move the side panel': 'نقل اللوحة الجانبية',
+  'Drag it onto the other panel, or use the arrow keys, to swap them':
+    'اسحبه فوق اللوحة الأخرى، أو استخدم مفاتيح الأسهم، للتبديل بينهما',
+  'Cases to test': 'الحالات المطلوب اختبارها',
+  'Checked: {checked} of {total}': 'تم التحقق: {checked} من {total}',
+  'Cases checked: {checked} of {total}': 'الحالات المتحقق منها: {checked} من {total}',
+  'Not checked: {count}': 'لم يتم التحقق: {count}',
+  'Failing: {count}': 'فاشلة: {count}',
+  'The cases to test are on their way': 'الحالات المطلوب اختبارها قيد الإعداد',
+  'Have an agent look for more cases': 'اطلب من وكيل البحث عن حالات أخرى',
+  'An agent that did not do the work writes the cases…': 'يكتب الحالاتِ وكيلٌ لم ينجز العمل…',
+  'The cases are written once the agent at work ends its turn':
+    'تُكتب الحالات بعد أن ينهي الوكيل العامل دوره',
+  'The cases could not be written: {problem}': 'تعذرت كتابة الحالات: {problem}',
+  'Overdrive closed before the cases were written': 'أُغلق Overdrive قبل كتابة الحالات',
+  'Nothing to test by hand, says {agent}: {reason}': 'لا شيء يُختبر يدويًا حسب {agent}: {reason}',
+  'Written by {agent}, which did not do the work: it may have missed cases':
+    'كتبها {agent} الذي لم ينجز العمل: قد تكون هناك حالات ناقصة',
+  'Send the failing cases to {stage}': 'إرسال الحالات الفاشلة إلى {stage}',
+  'Write the cases': 'كتابة الحالات',
+  'Write the cases again': 'إعادة كتابة الحالات',
+  'Add a case': 'إضافة حالة',
+  'Edit the case': 'تعديل الحالة',
+  'Remove the case': 'إزالة الحالة',
+  'Report a failure': 'الإبلاغ عن فشل',
+  'Click again to take the failure back': 'انقر مرة أخرى للتراجع عن الفشل',
+  'What to do': 'ما يجب فعله',
+  'What should happen': 'ما يجب أن يحدث',
+  'What happens instead': 'ما يحدث بدلًا من ذلك',
+  'What happens instead? You can paste a screenshot here':
+    'ماذا يحدث بدلًا من ذلك؟ يمكنك لصق لقطة شاشة هنا',
+  'Add a screenshot': 'إضافة لقطة شاشة',
+  'It passed before: check again': 'كانت ناجحة من قبل: تحقق مجددًا',
+  'It failed before: check again': 'كانت فاشلة من قبل: تحقق مجددًا',
+  'Checked before the last changes': 'تم التحقق قبل التغييرات الأخيرة',
+  'What you test there': 'ما تختبره فيها',
+  'List the cases to test': 'سرد الحالات المطلوب اختبارها',
+  'When a task arrives, an agent that did not do the work reads the changes and lists what to try by hand. You tick each case, and send back those that fail':
+    'عند وصول مهمة، يقرأ وكيلٌ لم ينجز العمل التغييراتِ ويسرد ما يجب تجربته يدويًا. تؤشر على كل حالة، وتعيد الحالات الفاشلة',
   Report: 'تقرير',
   History: 'السجل',
   'Show the whole history': 'عرض السجل كاملًا',
@@ -2358,13 +2405,13 @@ export const ARABIC: Record<string, string> = {
   'Files changed during the checks': 'تغيّرت ملفات أثناء الفحوصات',
   'Not checked': 'لم يُفحص',
   'Checks cancelled': 'أُلغيت الفحوصات',
-  Figures: 'الأرقام',
+  Stats: 'الأرقام',
   'Finished tasks': 'المهام المنتهية',
   'Right the first time': 'صحيحة من المرة الأولى',
   'Median time to finish': 'الوقت الوسيط للإنهاء',
   'Average cost of a finished task': 'متوسط تكلفة المهمة المنتهية',
   '{part} of {whole}': '{part} من {whole}',
-  'No figures yet': 'لا أرقام بعد',
+  'No stats yet': 'لا أرقام بعد',
   'They come with the tasks that go through this workflow':
     'تظهر مع المهام التي تمر عبر سير العمل هذا',
   Stage: 'المرحلة',

@@ -195,10 +195,4 @@ export class BotConversationList {
       void this.move(terminalId, undefined);
     }
   }
-
-  /** The edge is on the left when the language reads from right to left. */
-  protected resize(delta: number): void {
-    const rightToLeft = document.documentElement.dir === 'rtl';
-    this.panels.resizeBotConversations(rightToLeft ? -delta : delta);
-  }
 }

@@ -2282,6 +2282,7 @@ export const FRENCH: Record<string, string> = {
   'Remove from the favorites': 'Retirer des favoris',
   'This cannot be undone.': 'C’est irréversible.',
   'Close the workflow': 'Fermer le workflow',
+  'Close the workflow {name}': 'Fermer le workflow {name}',
   'Close the workflow {name}?': 'Fermer le workflow {name} ?',
   'Its tasks leave the factory with it, but keep their worktrees and their agents. Open it again from “New workflow” to find them there. A workflow without tasks that you neither changed nor made a favorite is forgotten.':
     'Ses tâches quittent la factory avec lui, mais gardent leurs worktrees et leurs agents. Rouvrez-le depuis « Nouveau workflow » pour les y retrouver. Un workflow sans tâche que vous n’avez ni modifié ni mis en favori est oublié.',
@@ -2500,8 +2501,14 @@ export const FRENCH: Record<string, string> = {
   'Mark the stages this one returns work to, such as a review that found problems: the checks would hold it here':
     'Marquez les étapes auxquelles celle-ci renvoie le travail, comme une revue qui a trouvé des problèmes : les vérifications l’y retiendraient',
   'The checks must pass': 'Les vérifications doivent réussir',
-  'A task moves on once the checks of its project pass, else its agent gets what failed. Set their command in the run settings of the project; without one, nothing is checked':
-    'Une tâche avance une fois les vérifications de son projet réussies, sinon son agent reçoit ce qui a échoué. Définissez leur commande dans les réglages d’exécution du projet ; sans elle, rien n’est vérifié',
+  'A task moves on once the checks of its project pass, else its agent gets what failed. Without a command, nothing is checked':
+    'Une tâche avance une fois les vérifications de son projet réussies, sinon son agent reçoit ce qui a échoué. Sans commande, rien n’est vérifié',
+  'Each command belongs to its project, in every workflow. It is saved at once, and canceling the editing does not undo it':
+    'Chaque commande appartient à son projet, dans tous les workflows. Elle est enregistrée aussitôt, et annuler l’édition ne la rétablit pas',
+  'Run settings': 'Réglages d’exécution',
+  'None: nothing is checked': 'Aucune : rien n’est vérifié',
+  'Another project…': 'Un autre projet…',
+  'Search a project': 'Rechercher un projet',
   'Start with a new conversation': 'Commencer par une nouvelle conversation',
   'Its agent knows only the report of the stage before and what it reads: use it for a review that judges the work afresh':
     'Son agent ne connaît que le rapport de l’étape précédente et ce qu’il lit : utile pour une revue qui juge le travail d’un œil neuf',
@@ -2519,6 +2526,49 @@ export const FRENCH: Record<string, string> = {
   'Its agent is done: merge its pull request to end the task, or ask for changes':
     'Son agent a terminé : fusionnez sa pull request pour finir la tâche, ou demandez des changements',
   'Report of {stage}': 'Rapport de {stage}',
+  'Move the graph': 'Déplacer le graphe',
+  'Move the side panel': 'Déplacer le panneau latéral',
+  'Drag it onto the other panel, or use the arrow keys, to swap them':
+    'Faites-le glisser sur l’autre panneau, ou utilisez les flèches, pour les échanger',
+  'Cases to test': 'Cas à tester',
+  'Checked: {checked} of {total}': 'Vérifiés : {checked} sur {total}',
+  'Cases checked: {checked} of {total}': 'Cas vérifiés : {checked} sur {total}',
+  'Not checked: {count}': 'Non vérifiés : {count}',
+  'Failing: {count}': 'En échec : {count}',
+  'The cases to test are on their way': 'Les cas à tester arrivent',
+  'Have an agent look for more cases': 'Demander à un agent de chercher d’autres cas',
+  'An agent that did not do the work writes the cases…':
+    'Un agent qui n’a pas fait le travail écrit les cas…',
+  'The cases are written once the agent at work ends its turn':
+    'Les cas seront écrits quand l’agent au travail aura fini son tour',
+  'The cases could not be written: {problem}': 'Les cas n’ont pas pu être écrits : {problem}',
+  'Overdrive closed before the cases were written':
+    'Overdrive s’est fermé avant que les cas soient écrits',
+  'Nothing to test by hand, says {agent}: {reason}':
+    'Rien à tester à la main, selon {agent} : {reason}',
+  'Written by {agent}, which did not do the work: it may have missed cases':
+    'Écrits par {agent}, qui n’a pas fait le travail : des cas peuvent manquer',
+  'Send the failing cases to {stage}': 'Renvoyer les cas en échec vers {stage}',
+  'Write the cases': 'Écrire les cas',
+  'Write the cases again': 'Réécrire les cas',
+  'Add a case': 'Ajouter un cas',
+  'Edit the case': 'Modifier le cas',
+  'Remove the case': 'Retirer le cas',
+  'Report a failure': 'Signaler un échec',
+  'Click again to take the failure back': 'Recliquer pour annuler l’échec',
+  'What to do': 'Ce qu’il faut faire',
+  'What should happen': 'Ce qui doit se passer',
+  'What happens instead': 'Ce qui se passe à la place',
+  'What happens instead? You can paste a screenshot here':
+    'Que se passe-t-il à la place ? Vous pouvez coller une capture d’écran ici',
+  'Add a screenshot': 'Ajouter une capture d’écran',
+  'It passed before: check again': 'Il passait avant : à revérifier',
+  'It failed before: check again': 'Il échouait avant : à revérifier',
+  'Checked before the last changes': 'Vérifié avant les derniers changements',
+  'What you test there': 'Ce que vous y testez',
+  'List the cases to test': 'Lister les cas à tester',
+  'When a task arrives, an agent that did not do the work reads the changes and lists what to try by hand. You tick each case, and send back those that fail':
+    'Quand une tâche arrive, un agent qui n’a pas fait le travail lit les changements et liste ce qu’il faut essayer à la main. Vous cochez chaque cas, et renvoyez ceux qui échouent',
   Report: 'Rapport',
   History: 'Historique',
   'Show the whole history': 'Afficher tout l’historique',
@@ -2529,15 +2579,15 @@ export const FRENCH: Record<string, string> = {
   'Files changed during the checks': 'Fichiers modifiés pendant les vérifications',
   'Not checked': 'Non vérifié',
   'Checks cancelled': 'Vérifications annulées',
-  Figures: 'Chiffres',
+  Stats: 'Stats',
   'Finished tasks': 'Tâches finies',
   'Right the first time': 'Bonnes du premier coup',
   'Median time to finish': 'Durée médiane',
   'Average cost of a finished task': 'Coût moyen d’une tâche finie',
   '{part} of {whole}': '{part} sur {whole}',
-  'No figures yet': 'Pas encore de chiffres',
+  'No stats yet': 'Pas encore de stats',
   'They come with the tasks that go through this workflow':
-    'Ils viennent avec les tâches qui passent par ce workflow',
+    'Elles viennent avec les tâches qui passent par ce workflow',
   Stage: 'Étape',
   'Tasks now': 'Tâches en cours',
   'Oldest there': 'La plus ancienne',

@@ -4,7 +4,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { IconButton } from '@shared/icon-button/icon-button';
 import { ChatCodeBlock } from '../chat-code-block/chat-code-block';
 import { DIAGRAM_LANGUAGE, drawDiagram, type Diagram } from '../diagram-drawing';
-import { ImagePreview } from '../image-preview/image-preview';
+import { ImagePreview } from '@shared/image-preview/image-preview';
 
 /**
  * A Mermaid diagram of a message, drawn in place of its code, which a button

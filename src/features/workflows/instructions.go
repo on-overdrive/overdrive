@@ -64,13 +64,22 @@ func (service *Service) Instruct(instruction Instruction) error {
 	if !found {
 		return service.agents.Tell(instruction)
 	}
+	if instruction.StageID == "" && isCommand(instruction.Message) {
+		return service.agents.Tell(instruction)
+	}
+	instruction.Message = service.withFailures(current, instruction)
+	if err := service.instructIn(current, instruction); err != nil {
+		return err
+	}
+	return service.toldFailures(current.taskID)
+}
+
+// instructIn gives a message to the agent of the stage a task is in, or of the
+// one it goes to with the message.
+func (service *Service) instructIn(current place, instruction Instruction) error {
 	if instruction.StageID != "" {
 		return service.sendTo(current, instruction)
 	}
-	if isCommand(instruction.Message) {
-		return service.agents.Tell(instruction)
-	}
-	instruction.Message = current.withWayBack(instruction.Message)
 	if next, held, owed, err := service.withOwed(current, instruction); err != nil || owed {
 		if err != nil {
 			return err

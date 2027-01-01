@@ -1,6 +1,14 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  inject,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
 import { type Task } from '@backend/domain';
-import { Service as ChecksService } from '@backend/features/checks';
 import { Service as ProjectRunsService, type Suggestion } from '@backend/features/projectruns';
 import { ContextMenuStore } from '@core/dialogs/context-menu-store';
 import { ToastStore } from '@core/notifications/toast-store';
@@ -12,6 +20,7 @@ import { CodeEditor } from '@shared/code-editor/code-editor';
 import { DialogFrame } from '@shared/dialog-frame/dialog-frame';
 import { Icon } from '@shared/icon/icon';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
+import { ProjectChecksStore } from '../project-checks-store';
 import { ProjectRunStore } from '../project-run-store';
 
 /** The interpreter of a command without one: PowerShell on Windows, the login shell elsewhere. */
@@ -27,6 +36,7 @@ const DEFAULT_SHELL = 'Default shell';
 export class RunConfigurationDialog {
   protected readonly runs = inject(ProjectRunStore);
   private readonly projects = inject(ProjectsStore);
+  private readonly projectChecks = inject(ProjectChecksStore);
   private readonly scripts = inject(ScriptsStore);
   private readonly contextMenu = inject(ContextMenuStore);
   private readonly toasts = inject(ToastStore);
@@ -35,6 +45,7 @@ export class RunConfigurationDialog {
   protected readonly command = signal('');
   /** The command that tells whether the work of an agent is good. */
   protected readonly checks = signal('');
+  private readonly checksField = viewChild<ElementRef<HTMLInputElement>>('checksField');
   protected readonly interpreter = signal('');
   protected readonly suggestion = signal<Suggestion | undefined>(undefined);
   protected readonly saving = signal(false);
@@ -54,13 +65,19 @@ export class RunConfigurationDialog {
     if (task) {
       void this.load(task);
     }
+    effect(() => {
+      // Once read and on screen; the focus brings the field in view too.
+      if (this.loaded() && untracked(this.runs.checksWanted)) {
+        this.checksField()?.nativeElement.focus();
+      }
+    });
   }
 
   private async load(task: Task): Promise<void> {
     try {
       const [configuration, checks] = await Promise.all([
         ProjectRunsService.Configuration(task.projectId, task.worktreePath),
-        ChecksService.Command(task.projectId),
+        this.projectChecks.load(task.projectId),
       ]);
       this.checks.set(checks);
       this.interpreter.set(configuration.interpreter);
@@ -97,7 +114,7 @@ export class RunConfigurationDialog {
         interpreter: this.interpreter(),
         suggestion: { command: '', framework: '' },
       });
-      await ChecksService.Save(task.projectId, this.checks());
+      await this.projectChecks.save(task.projectId, this.checks());
     } catch (error) {
       this.toasts.showFailure(error);
       this.saving.set(false);
@@ -112,5 +129,6 @@ export class RunConfigurationDialog {
   protected close(): void {
     this.runs.configuring.set(undefined);
     this.runs.repairing.set('');
+    this.runs.checksWanted.set(false);
   }
 }

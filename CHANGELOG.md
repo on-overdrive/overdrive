@@ -57,14 +57,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   you changed lately. Closing a workflow keeps it there, to open it again as you
   left it. Mark one as a favorite with its star, or from the menu of its tab.
 - Hold the tasks of a stage until the checks of their project pass, such as its
-  tests: set their command under Checks in the run settings of the project, which
-  no agent can change. What fails goes back to the agent. Mark the links that
-  send the work back, which need no checks.
+  tests. Set their command in the stage, for each project, or under Checks in the
+  run settings of the project: it is the same one, and no agent can change it.
+  What fails goes back to the agent. Mark the links that send the work back,
+  which need no checks.
 - Start a stage with a new conversation, for a review that does not judge its own
   work. The agents hand a report from a stage to the next, and work sent back
   resumes the conversation where it was done.
 - Give a task that comes back to a stage too often to you, instead of letting
   the agents go round in circles.
+- Test a task from a list of cases, when a stage of yours asks for it: an agent
+  that did not do the work writes what to try by hand. Tick each case, or tell
+  what happens instead with screenshots, and send the failing ones back to the
+  agent. Work that comes back keeps the ticks its changes leave alone, and the
+  graph shows how far you are.
+- The graph of the factory and the panel beside it are two islands: drag one by
+  the six dots at its top onto the other to swap them, and resize them from the
+  space between.
+  They look like the split panes of a terminal.
 - The details of a task in the factory show its history: each move, who made it,
   the reports of the agents and what the checks gave.
 - The factory tells when a task stalls: its agent stopped, ended its turn
@@ -76,9 +86,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Bring the latest base into the branch of a task before its checks, with an
   option of its stage, so two tasks that each pass do not break the base
   together. Conflicts go back to the agent.
-- Figures, beside Graph and Chat in the factory: how long the tasks stay in each
+- Stats, beside Graph and Chat in the factory: how long the tasks stay in each
   stage, how many are right the first time, and what a finished one costs. They
   count the tasks deleted since.
+- Close a workflow of the factory with the cross of its tab or the middle click,
+  as the tabs of the terminals, once confirmed.
 - Share the workflows of the factory. Right click the tab of one to export it to a
   file, which a colleague imports from the New workflow screen.
   Connect a git repository there to find the workflows of your team beside the
@@ -184,6 +196,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The handles that resize the panes, the panels and the lists show in the middle
+  of their gap, no longer against one side. In Arabic, they are on the edge they
+  resize and follow the pointer.
 - The cleanups of old branches and of stale worktrees no longer open on their own
   over the setup of the first launch, nor until the next launch after it. At any
   other time they wait until no other dialog is open.

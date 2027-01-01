@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Entry } from '@backend/features/workflows';
+import { Entry, Owner } from '@backend/features/workflows';
 import {
   withEntryStage,
   withLink,
@@ -113,5 +113,23 @@ describe('the edits of a workflow', () => {
       'review',
       'review',
     ]);
+  });
+});
+
+describe('the templates', () => {
+  it('list the cases to test where the user looks at the work before the end', () => {
+    for (const template of WORKFLOW_TEMPLATES) {
+      const { stages, links, name } = workflowFrom(template, (text) => text);
+      const end = stages!.find(({ final }) => final)?.id;
+      const before = stages!.filter(({ id, owner }) => {
+        const leads = links!.some((link) => link.fromStageId === id && link.toStageId === end);
+        return leads && owner === Owner.OwnerHuman;
+      });
+      const listing = stages!.filter(({ testCases }) => testCases);
+      expect(
+        listing.map(({ id }) => id),
+        name,
+      ).toEqual(before.map(({ id }) => id));
+    }
   });
 });

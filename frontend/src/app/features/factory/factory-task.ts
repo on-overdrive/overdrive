@@ -10,6 +10,7 @@ import {
   type Workflow,
 } from '@backend/features/workflows';
 import type { IconName } from '@shared/icon/icon';
+import type { TestBadge } from './test-badge';
 
 /** How a task shows: an icon, a colour of the theme and words. */
 export interface TaskLook {
@@ -33,6 +34,8 @@ export interface FactoryTask {
   checking: boolean;
   /** Why it does not move on, when its agent should have. */
   hold?: Hold;
+  /** How far the user is with its cases, while that is theirs to look at. */
+  tests?: TestBadge;
 }
 
 const LOOKS: Record<TaskStatus, TaskLook> = {
@@ -167,4 +170,15 @@ export function factoryTask(
     checking,
     hold: held,
   };
+}
+
+/**
+ * Adds how far the tests are to a task of the user, or to one that ended
+ * without all its cases passing.
+ */
+export function withTests(entry: FactoryTask, tests: TestBadge | undefined): FactoryTask {
+  const { owner, stage } = entry;
+  const unfinished = tests !== undefined && tests.checked - tests.failed < tests.total;
+  const shown = stage.final ? unfinished : owner === Owner.OwnerHuman;
+  return shown && tests ? { ...entry, tests } : entry;
 }

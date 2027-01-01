@@ -476,6 +476,12 @@ export interface Stage {
      * before it goes to the user; zero for no limit.
      */
     "maximumRounds"?: number;
+
+    /**
+     * TestCases has an agent write what the user tests there, for a stage of
+     * the user.
+     */
+    "testCases"?: boolean;
     "x": number;
     "y": number;
 }
@@ -561,6 +567,157 @@ export interface TaskMove {
      * the user allowed.
      */
     "unconfined": boolean;
+}
+
+/**
+ * TestAuthor tells whose words a case is in.
+ */
+export enum TestAuthor {
+    /**
+     * The Go zero value for the underlying type of the enum.
+     */
+    $zero = "",
+
+    /**
+     * Test authors.
+     */
+    AuthorAgent = "agent",
+    AuthorUser = "user",
+};
+
+/**
+ * TestCase is something for the user to try, and what they saw.
+ */
+export interface TestCase {
+    /**
+     * ID is its number in the list, never given again.
+     */
+    "id": number;
+    "action": string;
+    "expected": string;
+    "author": TestAuthor;
+    "result": TestResult;
+
+    /**
+     * Before is the result it had before the work changed: it is to check again.
+     */
+    "before": TestResult;
+
+    /**
+     * Kept tells that it was checked before the last changes, which leave it
+     * alone according to the writer.
+     */
+    "kept": boolean;
+
+    /**
+     * Note is what happens instead, for a case that fails or did.
+     */
+    "note": string;
+
+    /**
+     * Screenshots are names for TestService.Screenshot.
+     */
+    "screenshots": string[] | null;
+
+    /**
+     * Undecided waits for the writer to tell whether the changes affect it.
+     */
+    "undecided"?: boolean;
+
+    /**
+     * Removed keeps the writer from giving it again.
+     */
+    "removed"?: boolean;
+
+    /**
+     * Told tells that the agent knows that it fails.
+     */
+    "told"?: boolean;
+}
+
+/**
+ * TestList is what the user tests of a task.
+ */
+export interface TestList {
+    "taskId": string;
+    "state": TestListState;
+
+    /**
+     * Writer is the agent that wrote it; empty before.
+     */
+    "writer": string;
+    "writtenAt": string;
+
+    /**
+     * NothingToTest is why the writer gave no case.
+     */
+    "nothingToTest": string;
+
+    /**
+     * Problem is why the list could not be written.
+     */
+    "problem": string;
+    "cases": TestCase[] | null;
+}
+
+/**
+ * TestListState tells where the writing of a list is.
+ */
+export enum TestListState {
+    /**
+     * The Go zero value for the underlying type of the enum.
+     */
+    $zero = "",
+
+    /**
+     * States of a list; empty when nobody asked for one, or the task left first.
+     *
+     * TestsWaiting waits for the agent at work to end its turn.
+     */
+    TestsWaiting = "waiting",
+    TestsWriting = "writing",
+    TestsWritten = "written",
+    TestsFailed = "failed",
+
+    /**
+     * TestsInterrupted tells that Overdrive closed before the list was written.
+     */
+    TestsInterrupted = "interrupted",
+};
+
+/**
+ * TestProgress is how far the user is, for the graph.
+ */
+export interface TestProgress {
+    "taskId": string;
+    "state": TestListState;
+    "total": number;
+    "passed": number;
+    "failed": number;
+}
+
+/**
+ * TestResult is what the user saw of a case.
+ */
+export enum TestResult {
+    /**
+     * The Go zero value for the underlying type of the enum.
+     */
+    $zero = "",
+
+    /**
+     * Test results; empty for a case to check.
+     */
+    TestPassed = "passed",
+    TestFailed = "failed",
+};
+
+/**
+ * TestScreenshot is an image the user adds to a case, in base64.
+ */
+export interface TestScreenshot {
+    "data": string;
+    "mediaType": string;
 }
 
 /**

@@ -7,15 +7,19 @@ import { IconButton } from '@shared/icon-button/icon-button';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { Icon } from '@shared/icon/icon';
+import { MiddleClick } from '@shared/middle-click';
 import { BlueprintsStore } from '../blueprints-store';
 import { FactoryStore } from '../factory-store';
 import { stageIcon } from '../stage-icon';
 import { WorkflowHistoryStore } from '../workflow-history-store';
 
-/** The workflows, to switch between them; a double click renames one, a right click offers more. */
+/**
+ * The workflows, to switch between them; a double click renames one, its cross
+ * or the middle click closes it, a right click offers more.
+ */
 @Component({
   selector: 'app-workflow-tabs',
-  imports: [Autofocus, Icon, IconButton, TranslatePipe],
+  imports: [Autofocus, Icon, IconButton, MiddleClick, TranslatePipe],
   templateUrl: './workflow-tabs.html',
   styleUrl: './workflow-tabs.css',
 })
@@ -33,6 +37,7 @@ export class WorkflowTabs {
     this.store.workflows().map((workflow) => ({
       workflow,
       icon: stageIcon(workflow.icon),
+      current: !this.store.choosing() && workflow.id === this.store.workflow()?.id,
       count: this.store.tasks().filter((entry) => entry.workflowId === workflow.id).length,
     })),
   );
@@ -75,7 +80,7 @@ export class WorkflowTabs {
     }
   }
 
-  private async close(workflow: Workflow): Promise<void> {
+  protected async close(workflow: Workflow): Promise<void> {
     const confirmed = await this.confirmations.ask({
       title: this.i18n.t('Close the workflow {name}?', { name: workflow.name }),
       message:

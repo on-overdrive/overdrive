@@ -4,6 +4,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { TokenHistory } from '@backend/features/usage';
 import type { Figures, StageFigures } from '@backend/features/workflows';
 import { FactoryStore } from '../factory-store';
+import { ARABIC } from '../../../shared/i18n/translations/arabic';
+import { CHINESE } from '../../../shared/i18n/translations/chinese';
+import { FRENCH } from '../../../shared/i18n/translations/french';
+import { SPANISH } from '../../../shared/i18n/translations/spanish';
 import { WorkflowFigures } from './workflow-figures';
 
 const stage = (name: string, fields: Partial<StageFigures> = {}): StageFigures => ({
@@ -108,7 +112,20 @@ describe('WorkflowFigures', () => {
 
   it('says so when no task went through', async () => {
     figures = { finishedTaskIds: [], firstPass: 0, medianSeconds: 0, stages: [stage('Build')] };
-    const { host } = await show('No figures yet');
+    const { host } = await show('No stats yet');
     expect(host.querySelector('table')).toBeNull();
+  });
+
+  it('is called Stats in English and in French, and as before elsewhere', () => {
+    expect([FRENCH, SPANISH, CHINESE, ARABIC].map((words) => words['Stats'])).toEqual([
+      'Stats',
+      'Cifras',
+      '数据',
+      'الأرقام',
+    ]);
+    expect(FRENCH['No stats yet']).toBe('Pas encore de stats');
+    for (const words of [FRENCH, SPANISH, CHINESE, ARABIC]) {
+      expect(words['Figures'] ?? words['No figures yet']).toBeUndefined();
+    }
   });
 });

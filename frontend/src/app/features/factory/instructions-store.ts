@@ -68,8 +68,12 @@ export class InstructionsStore {
     }
   }
 
-  /** Gives a message to the agent of a task, resumed if need be. Reports false when the user would rather not resume the agent. */
-  async tell(taskId: string, message: string): Promise<boolean> {
+  /**
+   * Gives a message to the agent of a task, resumed if need be, and puts the
+   * task in a stage with it when there is one. Reports false when the user
+   * would rather not resume the agent.
+   */
+  async tell(taskId: string, message: string, stageId = ''): Promise<boolean> {
     let startFresh = false;
     if (!(await WorkflowsService.AgentRuns(taskId))) {
       const decision = await this.resumeGuard.decide({
@@ -83,7 +87,7 @@ export class InstructionsStore {
       }
       startFresh = decision === 'startFresh';
     }
-    await WorkflowsService.Instruct({ taskId, message, startFresh, stageId: '' });
+    await WorkflowsService.Instruct({ taskId, message, startFresh, stageId });
     return true;
   }
 }

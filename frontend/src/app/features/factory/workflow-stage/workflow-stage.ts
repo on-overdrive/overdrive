@@ -69,7 +69,23 @@ export class WorkflowStage {
 
   protected describe(entry: FactoryTask): string {
     const project = this.projects.find(entry.task.projectId)?.name ?? '';
-    return [entry.task.title, project, this.i18n.t(entry.look.label)].filter(Boolean).join(' · ');
+    return [entry.task.title, project, this.i18n.t(entry.look.label), ...this.testsOf(entry)]
+      .filter(Boolean)
+      .join(' · ');
+  }
+
+  private testsOf({ tests }: FactoryTask): string[] {
+    if (!tests) {
+      return [];
+    }
+    const { checked, total, failed } = tests;
+    if (total === 0) {
+      return [this.i18n.t('The cases to test are on their way')];
+    }
+    return [
+      this.i18n.t('Cases checked: {checked} of {total}', { checked, total }),
+      failed > 0 ? this.i18n.t('Failing: {count}', { count: failed }) : '',
+    ];
   }
 
   protected nudge(event: KeyboardEvent): void {

@@ -4,10 +4,12 @@
 import * as AssistantService from "./assistantservice.js";
 import * as BlueprintService from "./blueprintservice.js";
 import * as Service from "./service.js";
+import * as TestService from "./testservice.js";
 export {
     AssistantService,
     BlueprintService,
-    Service
+    Service,
+    TestService
 };
 
 export {
@@ -17,7 +19,10 @@ export {
     HoldReason,
     InputSource,
     Mover,
-    Owner
+    Owner,
+    TestAuthor,
+    TestListState,
+    TestResult
 } from "./models.js";
 
 export type {
@@ -37,5 +42,9 @@ export type {
     Stage,
     StageFigures,
     TaskMove,
+    TestCase,
+    TestList,
+    TestProgress,
+    TestScreenshot,
     Workflow
 } from "./models.js";

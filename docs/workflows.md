@@ -87,7 +87,7 @@ change for you to apply, discard or discuss further. The microphone dictates.
 
 ## Reading the conversations
 
-*Graph*, *Chat* and *Figures*, at the top, switch what shows. The chat holds the
+*Graph*, *Chat* and *Stats*, at the top, switch what shows. The chat holds the
 conversation with the agent of the chosen task, and without one what was said of
 the workflow, kept on this computer. A menu goes from one to another. After a
 message sent from the graph, *See the conversation* leads to the answer.
@@ -111,9 +111,13 @@ turn them on; the templates come with them.
 
 - **The checks must pass** holds a task in its stage until the checks of its
   project pass. Their command belongs to the project, not to the workflow: set
-  it under *Checks* in the run settings of the project, such as `npm test`. It
-  runs in your login shell, or in PowerShell on Windows, whose older versions do
-  not know `&&`. Only you can change it, not the agents. When the agent finishes
+  it under the switch, such as `npm test`, for each project with tasks in the
+  workflow. *Another project…* adds one whose tasks are still to come, and a
+  project without a command says *None: nothing is checked*. It is the command
+  under *Checks* in the run settings of the project, which *Run settings* opens:
+  every workflow uses it, it is saved at once, and *Cancel* in the editing of the
+  workflow does not undo it. It runs in your login shell, or in PowerShell on
+  Windows, whose older versions do not know `&&`. Only you can change it, not the agents. When the agent finishes
   the stage, Overdrive runs the command in the worktree: the task moves on once
   it succeeds, else the agent gets the end of the output and the task stays.
   Checks stop after 15 minutes. When the files change while they run, their
@@ -193,6 +197,36 @@ Overdrive reads the pull requests every two minutes while its window shows.
 The details of a task show the report of the agent when it is your turn, and its
 history: each move, who made it, the reports and what the checks gave.
 
+## The cases you test
+
+**List the cases to test**, in the settings of a stage of yours, has an agent
+write what to try by hand when a task arrives there. It is off in the workflows
+you had; the templates come with it where you look at the work before the end.
+
+- The writer is the default agent, or that of the task when the default one
+  cannot answer alone. It did not do the work: it runs apart, in the worktree, and
+  changes nothing. It gets what you first asked, the report of the agent, as a
+  claim, and the changes of the branch. It waits for the agent at work to end its
+  turn. A change with nothing to try by hand gets no case, and it says why.
+- Tick a case that passes. For one that fails, press *Report a failure*, tell what
+  happens instead and paste or add screenshots, up to 10 MB each. The button then
+  reads *Failing*, in red: click it again to take the failure back. Add, change
+  and remove cases: yours are never changed by an agent, and one you remove does
+  not come back. No agent can tick a case.
+- *Send the failing cases* gives the task back to the stage of its agent, with
+  those cases, your notes and the files of the screenshots, which it can open. A
+  message that sends the work back from elsewhere takes them along too.
+- When the work comes back changed, every case is to check again, but those that
+  passed and that the writer says the changes leave alone: they stay ticked,
+  marked *Checked before the last changes*. Without its answer, all are to check
+  again.
+- The graph shows how many cases you checked on the mark of the task, in red when
+  one fails. Moving on with cases left stays possible: the buttons tell how many.
+
+The list stays when the view or Overdrive closes, and goes with the task, as do
+its screenshots. They are kept in the data folder of Overdrive, not in the
+worktree.
+
 ## When a task stalls
 
 A task in a stage of an agent shows as *Stalled*, and counts among those waiting
@@ -212,9 +246,9 @@ While automatic work is held back because your usage is high, the task shows as
 *Paused until usage drops*. It goes on by itself then, if its agent still runs:
 Overdrive never starts again an agent you stopped, or that ended with Overdrive.
 
-## The figures of a workflow
+## The stats of a workflow
 
-*Figures*, at the top, tells how the workflow on screen did over 7 days, 30 days
+*Stats*, at the top, tells how the workflow on screen did over 7 days, 30 days
 or since the start:
 
 - the tasks that reached the end, how many never came back to a stage nor failed
@@ -232,7 +266,8 @@ checks.
 ## Finding a workflow again
 
 The *New workflow* screen shows your favorites, then the workflows you changed
-lately. Closing a workflow, from the menu of its tab, takes it out of the
-factory with its tasks but keeps it there, to open it again as you left it, tasks
-included. One you neither changed nor marked as a favorite, and that has no
-task, is forgotten: start again from its template.
+lately. Closing a workflow, with the cross of its tab, the middle click or its
+right click menu, takes it out of the factory with its tasks but keeps it there,
+to open it again as you left it, tasks included. One you neither changed nor
+marked as a favorite, and that has no task, is forgotten: start again from its
+template.

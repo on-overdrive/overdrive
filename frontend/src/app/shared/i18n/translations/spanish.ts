@@ -2149,6 +2149,7 @@ export const SPANISH: Record<string, string> = {
   'Remove from the favorites': 'Quitar de favoritos',
   'This cannot be undone.': 'Esta acción no se puede deshacer.',
   'Close the workflow': 'Cerrar el flujo de trabajo',
+  'Close the workflow {name}': 'Cerrar el flujo de trabajo {name}',
   'Close the workflow {name}?': '¿Cerrar el flujo de trabajo {name}?',
   'Its tasks leave the factory with it, but keep their worktrees and their agents. Open it again from “New workflow” to find them there. A workflow without tasks that you neither changed nor made a favorite is forgotten.':
     'Sus tareas salen de la fábrica con él, pero conservan sus worktrees y sus agentes. Ábralo de nuevo desde «Nuevo flujo de trabajo» para encontrarlas. Un flujo de trabajo sin tareas que no modificó ni marcó como favorito se olvida.',
@@ -2370,8 +2371,14 @@ export const SPANISH: Record<string, string> = {
   'Mark the stages this one returns work to, such as a review that found problems: the checks would hold it here':
     'Marque las etapas a las que esta devuelve el trabajo, como una revisión que encontró problemas: las comprobaciones lo retendrían aquí',
   'The checks must pass': 'Las comprobaciones deben pasar',
-  'A task moves on once the checks of its project pass, else its agent gets what failed. Set their command in the run settings of the project; without one, nothing is checked':
-    'Una tarea avanza cuando pasan las comprobaciones de su proyecto; si no, su agente recibe lo que falló. Defina el comando en los ajustes de ejecución del proyecto; sin él, no se comprueba nada',
+  'A task moves on once the checks of its project pass, else its agent gets what failed. Without a command, nothing is checked':
+    'Una tarea avanza cuando pasan las comprobaciones de su proyecto; si no, su agente recibe lo que falló. Sin un comando, no se comprueba nada',
+  'Each command belongs to its project, in every workflow. It is saved at once, and canceling the editing does not undo it':
+    'Cada comando pertenece a su proyecto, en todos los flujos de trabajo. Se guarda al instante, y cancelar la edición no lo deshace',
+  'Run settings': 'Ajustes de ejecución',
+  'None: nothing is checked': 'Ninguno: no se comprueba nada',
+  'Another project…': 'Otro proyecto…',
+  'Search a project': 'Buscar un proyecto',
   'Start with a new conversation': 'Empezar con una conversación nueva',
   'Its agent knows only the report of the stage before and what it reads: use it for a review that judges the work afresh':
     'Su agente solo conoce el informe de la etapa anterior y lo que lee: úselo para una revisión que juzgue el trabajo con ojos nuevos',
@@ -2389,6 +2396,49 @@ export const SPANISH: Record<string, string> = {
   'Its agent is done: merge its pull request to end the task, or ask for changes':
     'Su agente ha terminado: fusione su pull request para acabar la tarea, o pida cambios',
   'Report of {stage}': 'Informe de {stage}',
+  'Move the graph': 'Mover el grafo',
+  'Move the side panel': 'Mover el panel lateral',
+  'Drag it onto the other panel, or use the arrow keys, to swap them':
+    'Arrástralo sobre el otro panel, o usa las flechas, para intercambiarlos',
+  'Cases to test': 'Casos por probar',
+  'Checked: {checked} of {total}': 'Comprobados: {checked} de {total}',
+  'Cases checked: {checked} of {total}': 'Casos comprobados: {checked} de {total}',
+  'Not checked: {count}': 'Sin comprobar: {count}',
+  'Failing: {count}': 'Fallan: {count}',
+  'The cases to test are on their way': 'Los casos por probar están en camino',
+  'Have an agent look for more cases': 'Pedir a un agente que busque más casos',
+  'An agent that did not do the work writes the cases…':
+    'Un agente que no hizo el trabajo escribe los casos…',
+  'The cases are written once the agent at work ends its turn':
+    'Los casos se escribirán cuando el agente que trabaja termine su turno',
+  'The cases could not be written: {problem}': 'No se pudieron escribir los casos: {problem}',
+  'Overdrive closed before the cases were written':
+    'Overdrive se cerró antes de que se escribieran los casos',
+  'Nothing to test by hand, says {agent}: {reason}':
+    'Nada que probar a mano, según {agent}: {reason}',
+  'Written by {agent}, which did not do the work: it may have missed cases':
+    'Escritos por {agent}, que no hizo el trabajo: pueden faltar casos',
+  'Send the failing cases to {stage}': 'Enviar los casos que fallan a {stage}',
+  'Write the cases': 'Escribir los casos',
+  'Write the cases again': 'Volver a escribir los casos',
+  'Add a case': 'Añadir un caso',
+  'Edit the case': 'Editar el caso',
+  'Remove the case': 'Quitar el caso',
+  'Report a failure': 'Señalar un fallo',
+  'Click again to take the failure back': 'Haga clic otra vez para retirar el fallo',
+  'What to do': 'Qué hacer',
+  'What should happen': 'Qué debe ocurrir',
+  'What happens instead': 'Qué ocurre en su lugar',
+  'What happens instead? You can paste a screenshot here':
+    '¿Qué ocurre en su lugar? Puedes pegar aquí una captura de pantalla',
+  'Add a screenshot': 'Añadir una captura de pantalla',
+  'It passed before: check again': 'Antes pasaba: compruébalo de nuevo',
+  'It failed before: check again': 'Antes fallaba: compruébalo de nuevo',
+  'Checked before the last changes': 'Comprobado antes de los últimos cambios',
+  'What you test there': 'Qué pruebas en ella',
+  'List the cases to test': 'Listar los casos por probar',
+  'When a task arrives, an agent that did not do the work reads the changes and lists what to try by hand. You tick each case, and send back those that fail':
+    'Cuando llega una tarea, un agente que no hizo el trabajo lee los cambios y lista lo que hay que probar a mano. Marcas cada caso y devuelves los que fallan',
   Report: 'Informe',
   History: 'Historial',
   'Show the whole history': 'Mostrar todo el historial',
@@ -2399,13 +2449,13 @@ export const SPANISH: Record<string, string> = {
   'Files changed during the checks': 'Archivos modificados durante las comprobaciones',
   'Not checked': 'Sin comprobar',
   'Checks cancelled': 'Comprobaciones canceladas',
-  Figures: 'Cifras',
+  Stats: 'Cifras',
   'Finished tasks': 'Tareas terminadas',
   'Right the first time': 'Bien a la primera',
   'Median time to finish': 'Tiempo mediano hasta terminar',
   'Average cost of a finished task': 'Coste medio de una tarea terminada',
   '{part} of {whole}': '{part} de {whole}',
-  'No figures yet': 'Aún no hay cifras',
+  'No stats yet': 'Aún no hay cifras',
   'They come with the tasks that go through this workflow':
     'Llegan con las tareas que pasan por este flujo de trabajo',
   Stage: 'Etapa',

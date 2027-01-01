@@ -33,6 +33,8 @@ type Service struct {
 	// lastRuns holds, by task, what closes once the last checks started have
 	// really ended: cancelled ones take a moment to stop.
 	lastRuns map[string]chan struct{}
+	// tests is nil until UseTests.
+	tests *TestService
 }
 
 // NewService returns the workflows service.
@@ -121,5 +123,9 @@ func (service *Service) Place(placement Placement) error {
 	}
 	service.dropChecks(placement.TaskID)
 	service.touch(placement.TaskID)
-	return service.repository.placeWith(placement, move)
+	if err := service.repository.placeWith(placement, move); err != nil {
+		return err
+	}
+	service.followTests(place{taskID: placement.TaskID, workflow: workflow, stage: stage, owner: cmp.Or(placement.Owner, stage.Owner)})
+	return nil
 }

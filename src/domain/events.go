@@ -53,6 +53,7 @@ const (
 	EventWorkflowTaskMoved         = "workflows:task-moved"
 	EventWorkflowChecksChanged     = "workflows:checks-changed"
 	EventWorkflowHoldChanged       = "workflows:hold-changed"
+	EventWorkflowTestsChanged      = "workflows:tests-changed"
 	EventBudgetReached             = "usage:budget-reached"
 )
 

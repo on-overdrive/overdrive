@@ -56,5 +56,6 @@ func init() {
 	application.RegisterEvent[domain.WorkflowTaskMovedEvent](domain.EventWorkflowTaskMoved)
 	application.RegisterEvent[domain.WorkflowChecksChangedEvent](domain.EventWorkflowChecksChanged)
 	application.RegisterEvent[domain.WorkflowHoldChangedEvent](domain.EventWorkflowHoldChanged)
+	application.RegisterEvent[domain.WorkflowTestsChangedEvent](domain.EventWorkflowTestsChanged)
 	application.RegisterEvent[domain.AutomergeChangedEvent](domain.EventAutomergeChanged)
 }

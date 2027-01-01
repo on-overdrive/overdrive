@@ -85,7 +85,7 @@
   cursor: inherit;
 }
 .task.human {
-  border-radius: 50%;
+  border-radius: 13px;
 }
 .task.selected {
   box-shadow:

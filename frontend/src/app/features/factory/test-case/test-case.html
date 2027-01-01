@@ -1,0 +1,70 @@
+@if (editing()) {
+  <app-test-case-form [words]="test()" (saved)="edit($event)" (cancelled)="editing.set(false)" />
+} @else {
+  <div class="case">
+    <label>
+      <input
+        #field
+        type="checkbox"
+        [checked]="passed()"
+        [disabled]="!editable()"
+        [attr.aria-describedby]="mark() ? markId() : null"
+        (change)="tick(field)"
+      />
+      <span class="words">
+        <span class="action">{{ test().action }}</span>
+        <span class="expected">{{ test().expected }}</span>
+      </span>
+    </label>
+    @if (editable()) {
+      <div class="buttons">
+        <button
+          type="button"
+          class="button small fails"
+          [title]="failed() ? ('Click again to take the failure back' | t) : ''"
+          (click)="toggleFailed()"
+        >
+          {{ (failed() ? 'Failing' : 'Report a failure') | t }}
+        </button>
+        <div class="tools">
+          <app-icon-button
+            icon="edit"
+            label="Edit the case"
+            [size]="13"
+            (pressed)="editing.set(true)"
+          />
+          <app-icon-button icon="trash" label="Remove the case" [size]="13" (pressed)="remove()" />
+        </div>
+      </div>
+    }
+    <!-- Under the buttons: it goes with the next result, and would move them. -->
+    @if (mark(); as mark) {
+      <span class="mark" [id]="markId()" [class.again]="!!test().before">
+        <app-icon [name]="test().before ? 'refresh' : 'check'" [size]="12" />{{ mark }}
+      </span>
+    }
+  </div>
+  @if (failed() && editable()) {
+    <textarea
+      #note
+      class="text-area"
+      rows="2"
+      [attr.aria-label]="'What happens instead' | t"
+      [placeholder]="'What happens instead? You can paste a screenshot here' | t"
+      [value]="test().note"
+      (input)="type(note.value)"
+      (change)="saveNote()"
+      (paste)="paste($event)"
+    ></textarea>
+  } @else if (test().note) {
+    <p class="note">{{ test().note }}</p>
+  }
+  @if (failed() || test().screenshots?.length) {
+    <app-test-screenshots
+      [taskId]="taskId()"
+      [caseId]="test().id"
+      [names]="test().screenshots ?? []"
+      [editable]="editable() && failed()"
+    />
+  }
+}

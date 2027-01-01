@@ -1,11 +1,22 @@
+import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Stage } from '@backend/features/workflows';
+import { ProjectChecks } from '../project-checks/project-checks';
 import { StageGuards } from './stage-guards';
+
+@Component({ selector: 'app-project-checks', template: 'the commands' })
+class Commands {}
 
 describe('StageGuards', () => {
   const changed = vi.fn();
-  beforeEach(() => changed.mockReset());
+  beforeEach(() => {
+    changed.mockReset();
+    TestBed.overrideComponent(StageGuards, {
+      remove: { imports: [ProjectChecks] },
+      add: { imports: [Commands] },
+    });
+  });
 
   function show(stage: Partial<Stage>): HTMLElement {
     const fixture = TestBed.createComponent(StageGuards);
@@ -30,6 +41,11 @@ describe('StageGuards', () => {
     expect(changed).toHaveBeenLastCalledWith({ latestBase: true });
     host.querySelector<HTMLInputElement>('.fresh')!.click();
     expect(changed).toHaveBeenLastCalledWith({ freshSession: false });
+  });
+
+  it('shows the commands it checks with, once it checks', () => {
+    expect(show({}).textContent).not.toContain('the commands');
+    expect(show({ checks: true }).textContent).toContain('the commands');
   });
 
   it('shows a limit that is not among those offered', () => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Link, Stage } from '@backend/features/workflows';
-import { drawLinks, drawPulledLink, movedBy, stageAt, stageBox } from './graph-geometry';
+import { drawLinks, drawPulledLink, movedBy, placesOf, stageAt, stageBox } from './graph-geometry';
 
 const box = (id: string, x: number, y: number, taskCount = 0) =>
   stageBox({ id, x, y } as Stage, taskCount);
@@ -13,6 +13,11 @@ const link = (fromStageId: string, toStageId: string, condition = ''): Link => (
 describe('the geometry of the graph', () => {
   it('makes a stage taller for each row of tasks', () => {
     expect([0, 6, 7, 13].map((count) => box('a', 0, 0, count).height)).toEqual([98, 98, 130, 162]);
+  });
+
+  it('gives two places to a task that shows its tests', () => {
+    expect(placesOf([{ tests: {} }, {}, {}])).toBe(4);
+    expect(placesOf([])).toBe(0);
   });
 
   it('joins stages one above the other by their bottom and top', () => {

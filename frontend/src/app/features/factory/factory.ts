@@ -17,14 +17,15 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { IconButton } from '@shared/icon-button/icon-button';
 import { Icon } from '@shared/icon/icon';
 import { LoadingIndicator } from '@shared/loading-indicator/loading-indicator';
-import { ResizeHandle } from '@shared/resize-handle/resize-handle';
 import { SegmentedControl, type SegmentOption } from '@shared/segmented-control/segmented-control';
+import { SplitHandle } from '@shared/split-handle/split-handle';
 import { FactoryStore } from './factory-store';
 import { FactoryViewStore, type FactoryView } from './factory-view-store';
+import { Island } from './island/island';
+import { IslandsStore } from './islands-store';
 import { QuestionsStore } from './questions-store';
 import { ReadyIssues } from './ready-issues/ready-issues';
 import { ReadyIssuesStore } from './ready-issues-store';
-import { SideWidthStore } from './side-width-store';
 import { StageEditor } from './stage-editor/stage-editor';
 import { StageTasks } from './stage-tasks/stage-tasks';
 import { TaskDetails } from './task-details/task-details';
@@ -47,10 +48,11 @@ const UNWATCH_DELAY_MILLISECONDS = 1000;
     TranslatePipe,
     Icon,
     IconButton,
+    Island,
     LoadingIndicator,
     ReadyIssues,
-    ResizeHandle,
     SegmentedControl,
+    SplitHandle,
     StageEditor,
     StageTasks,
     TaskDetails,
@@ -69,10 +71,10 @@ export class Factory {
   protected readonly viewOptions: SegmentOption<FactoryView>[] = [
     { value: 'graph', label: 'Graph', icon: 'factory' },
     { value: 'chat', label: 'Chat', icon: 'comment' },
-    { value: 'figures', label: 'Figures', icon: 'gauge' },
+    { value: 'figures', label: 'Stats', icon: 'gauge' },
   ];
   protected readonly readyIssues = inject(ReadyIssuesStore);
-  protected readonly side = inject(SideWidthStore);
+  protected readonly islands = inject(IslandsStore);
   protected readonly panels = inject(PanelsStore);
   private readonly selection = inject(SelectionStore);
 

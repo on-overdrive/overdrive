@@ -32,6 +32,8 @@ interface TemplateStage {
   freshSession?: boolean;
   /** How many rounds its agent gets before the user takes over. */
   maximumRounds?: number;
+  /** Has an agent write the cases the user tests there. */
+  testCases?: boolean;
   column: number;
   row: number;
 }
@@ -85,6 +87,7 @@ export const WORKFLOW_TEMPLATES: readonly WorkflowTemplate[] = [
         name: 'Review',
         icon: 'show',
         owner: Owner.OwnerHuman,
+        testCases: true,
         entry: Entry.EntryPullRequestOpened,
         column: 0,
         row: 1,
@@ -151,6 +154,7 @@ export const WORKFLOW_TEMPLATES: readonly WorkflowTemplate[] = [
         name: 'Your review',
         icon: 'approval',
         owner: Owner.OwnerHuman,
+        testCases: true,
         entry: Entry.EntryManual,
         column: 2,
         row: 2,
@@ -201,6 +205,7 @@ export const WORKFLOW_TEMPLATES: readonly WorkflowTemplate[] = [
         name: 'Check',
         icon: 'test',
         owner: Owner.OwnerHuman,
+        testCases: true,
         entry: Entry.EntryPullRequestOpened,
         column: 1,
         row: 1,

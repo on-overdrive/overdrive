@@ -39,12 +39,12 @@ export class ReviewWidthsStore {
     });
   }
 
-  /** The handle sits right of the list: dragging right widens it. */
+  /** The handle sits at the end of the list: dragging it further widens it. */
   resizeFileList(delta: number): void {
     this.fileList.update((width) => clamp(width + delta, FILE_LIST_WIDTH));
   }
 
-  /** The handle sits left of the side panel: dragging left widens it. */
+  /** The handle sits at the start of the side panel: dragging it back widens it. */
   resizeSidePanel(delta: number): void {
     this.sidePanel.update((width) => clamp(width - delta, REVIEW_SIDE_WIDTH));
   }

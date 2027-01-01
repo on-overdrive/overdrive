@@ -17,6 +17,7 @@ const ICON_GLYPHS = {
   chevronDown: '\u{e136}', // caret-down
   chevronLeft: '\u{e138}', // caret-left
   more: '\u{e1fe}', // dots-three
+  handle: '\u{e794}', // dots-six
   bug: '\u{e5f4}', // bug
   idea: '\u{e2dc}', // lightbulb
   locate: '\u{e1d6}', // crosshair

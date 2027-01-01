@@ -66,6 +66,7 @@ func ObserveAgentStatus(service *Service, change domain.AgentStatusChangedEvent)
 		}
 		return
 	}
+	service.followTestsAfterTurn(change.TaskID)
 	next, found := service.takeWaiting(change.TaskID)
 	if !found || !service.isStill(next.arrived) {
 		return

@@ -85,7 +85,7 @@ func TestWriteDiffListsTheFilesBeyondTheBudget(t *testing.T) {
 	}}}
 	image := domain.FileChange{Path: "logo.png", Status: domain.FileChangeStatusAdded, Binary: true}
 
-	diff := writeDiff([]domain.FileChange{small, huge, image})
+	diff := WriteDiff([]domain.FileChange{small, huge, image})
 
 	expected := "diff --git a/small.go b/small.go (modified)\n@@ -1,1 +1,1 @@\n-old\n+new\n" +
 		"\nFiles whose diff is left out, read them if they matter:\n- huge.json (added, +1 -0)\n- logo.png (added, +0 -0)\n"

@@ -236,6 +236,12 @@ textarea {
   outline-offset: 1px;
 }
 
+/* While the pointer carries something, whatever it passes over. */
+:root.moving,
+:root.moving * {
+  cursor: move !important;
+}
+
 ::selection {
   background: var(--color-selection);
 }
@@ -331,6 +337,22 @@ textarea {
   height: 24px;
   padding: 0 var(--space-4);
   font-size: var(--text-sm);
+}
+
+/* In a panel the user can make narrow, a long label takes more lines rather
+ * than leave the panel: names and translations have any length. */
+.narrow .button {
+  max-width: 100%;
+  height: auto;
+  min-height: 28px;
+  padding-block: var(--space-1);
+  overflow-wrap: anywhere;
+  text-align: start;
+  white-space: normal;
+}
+
+.narrow .button.small {
+  min-height: 24px;
 }
 
 .field {

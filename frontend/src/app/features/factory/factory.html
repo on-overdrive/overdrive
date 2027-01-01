@@ -27,29 +27,46 @@
   <app-icon-button icon="close" label="Close the factory" (pressed)="panels.closeFactory()" />
 </header>
 @if (!store.loaded()) {
-  <app-loading-indicator />
+  <div class="card"><app-loading-indicator /></div>
 } @else if (choosing()) {
-  <app-workflow-chooser />
+  <div class="card"><app-workflow-chooser /></div>
 } @else {
-  <div class="body" [style.--side-width.px]="side.width()">
-    <div class="board" [class.figures]="views.figuresShown()">
-      <!-- Hidden under the chat, it keeps where the user moved it. -->
-      <app-workflow-graph
-        [hidden]="views.chatShown() || views.figuresShown()"
-        (projectWanted)="projectWanted.emit($event)"
-      />
-      @if (views.figuresShown()) {
-        <app-workflow-figures />
-      }
-      <ng-content select="[factoryComposer]" />
-    </div>
-    <div class="side">
-      <app-resize-handle
-        [label]="'Resize the side panel' | t"
-        (moved)="side.resize($event)"
-        (reset)="side.reset()"
-      />
-      <aside>
+  <div
+    class="body"
+    [class.side-first]="islands.sideFirst()"
+    [style.--side-width.px]="islands.sideWidth()"
+  >
+    <app-island
+      class="main"
+      label="Move the graph"
+      [first]="!islands.sideFirst()"
+      (swapped)="islands.swap()"
+    >
+      <div class="board" [class.figures]="views.figuresShown()">
+        <!-- Hidden under the chat, it keeps where the user moved it. -->
+        <app-workflow-graph
+          [hidden]="views.chatShown() || views.figuresShown()"
+          (projectWanted)="projectWanted.emit($event)"
+        />
+        @if (views.figuresShown()) {
+          <app-workflow-figures />
+        }
+        <ng-content select="[factoryComposer]" />
+      </div>
+    </app-island>
+    <app-split-handle
+      axis="horizontal"
+      [label]="'Resize the side panel' | t"
+      (moved)="islands.resize($event)"
+      (reset)="islands.reset()"
+    />
+    <app-island
+      class="side"
+      label="Move the side panel"
+      [first]="islands.sideFirst()"
+      (swapped)="islands.swap()"
+    >
+      <aside class="narrow">
         @if (store.selected(); as entry) {
           <!-- Its conversation asks them already. -->
           @if (!views.agentChatShown()) {
@@ -73,7 +90,7 @@
           <app-stage-tasks />
         }
       </aside>
-    </div>
+    </app-island>
   </div>
 }
 @if (readyIssues.offered() && readyIssues.tracker()) {
