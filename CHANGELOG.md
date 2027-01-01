@@ -173,6 +173,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the agent list what you allowed for good. Not on Windows yet.
 - The status bar names the project and the task on screen, before its branch.
   Right-click the bar to hide it.
+- A Files tab in the side panel shows the files of the worktree as a tree, with
+  the letter of those changed and a filter. A click opens a file in a tab of
+  the workspace, as the search does.
 
 ### Changed
 

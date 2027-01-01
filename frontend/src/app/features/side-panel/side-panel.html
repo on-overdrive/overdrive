@@ -25,6 +25,9 @@
     @case ('search') {
       <app-project-search-panel />
     }
+    @case ('files') {
+      <app-file-tree-panel />
+    }
     @default {
       @if (pluginPanel(); as panel) {
         @for (source of [panel]; track source.key + source.url) {
