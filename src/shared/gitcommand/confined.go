@@ -64,6 +64,9 @@ func (sandboxError *SandboxError) Unwrap() error { return sandboxError.Err }
 // merge drivers of the repository, in the sandbox of its agents.
 func (protection *protection) confined(ctx context.Context, runner *Runner, input io.Reader, arguments []string, variables ...string) (string, error) {
 	given := arguments[commandPosition(arguments):]
+	if err := protection.checkGuarded(ctx, runner, given); err != nil {
+		return "", err
+	}
 	signer, err := protection.signer(ctx, runner, given)
 	if err != nil {
 		return "", err
