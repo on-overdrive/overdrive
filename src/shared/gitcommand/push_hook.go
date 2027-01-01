@@ -29,8 +29,9 @@ type pushedReference struct {
 
 // checkPush runs the pre-push hook of the repository in the sandbox, before a
 // push that runs none: the push itself needs the credentials a sandbox hides.
-func (protection *protection) checkPush(ctx context.Context, runner *Runner, arguments []string, position int) error {
-	configured, err := protection.hookCommands(ctx, runner.workingDirectory)
+func (own *ownRepository) checkPush(ctx context.Context, arguments []string, position int) error {
+	runner := own.runner
+	configured, err := hookCommands(ctx, runner.workingDirectory)
 	if err != nil {
 		return err
 	}
@@ -40,7 +41,7 @@ func (protection *protection) checkPush(ctx context.Context, runner *Runner, arg
 	}
 	// It tells what the push would do, and where.
 	trial := slices.Insert(slices.Clone(arguments), position+1, "--dry-run", "--porcelain")
-	output, err := protection.reach(ctx, runner.workingDirectory, trial, position)
+	output, err := own.git(ctx, nil, nil, trial...)
 	if err != nil {
 		return err
 	}
@@ -48,7 +49,7 @@ func (protection *protection) checkPush(ctx context.Context, runner *Runner, arg
 	if len(references) == 0 {
 		return nil
 	}
-	remote, input, err := protection.describePush(ctx, runner.workingDirectory, arguments[position+1:], address, references)
+	remote, input, err := own.describePush(ctx, arguments[position+1:], address, references)
 	if err != nil {
 		return err
 	}
@@ -58,7 +59,7 @@ func (protection *protection) checkPush(ctx context.Context, runner *Runner, arg
 		// The versions that take hooks from the configuration do have it.
 		command, variables = []string{"hook", "run", "--ignore-missing", "--to-stdin=/dev/stdin", prePushHook, "--"}, nil
 	}
-	_, err = protection.confined(ctx, runner, strings.NewReader(input), append(command, remote, address), variables...)
+	_, err = own.protection.confined(ctx, runner, strings.NewReader(input), append(command, remote, address), variables...)
 	var unavailable *SandboxError
 	if err != nil && !errors.As(err, &unavailable) && ctx.Err() == nil {
 		return &HookError{Hook: prePushHook, Err: err}
@@ -67,7 +68,7 @@ func (protection *protection) checkPush(ctx context.Context, runner *Runner, arg
 }
 
 // hookCommands reports whether the configuration names commands for the hook.
-func (protection *protection) hookCommands(ctx context.Context, directory string) (bool, error) {
+func hookCommands(ctx context.Context, directory string) (bool, error) {
 	settings, err := readSettings(ctx, directory)
 	return slices.ContainsFunc(settings, func(each setting) bool {
 		return each.kind() == "hook.event" && strings.EqualFold(each.value, prePushHook)
@@ -111,9 +112,9 @@ func readTrial(output string) (address string, references []pushedReference) {
 
 // describePush gives the name of the remote, and what git tells the hook: each
 // reference with its commit here, then there.
-func (protection *protection) describePush(ctx context.Context, directory string, options []string, address string, references []pushedReference) (remote string, input string, err error) {
+func (own *ownRepository) describePush(ctx context.Context, options []string, address string, references []pushedReference) (remote string, input string, err error) {
 	remote = address
-	if remotes, err := execute(ctx, directory, nil, invocation{arguments: []string{"remote"}}); err == nil {
+	if remotes, err := own.git(ctx, nil, nil, "remote"); err == nil {
 		names := strings.Fields(remotes)
 		for _, option := range options {
 			if slices.Contains(names, option) {
@@ -121,7 +122,7 @@ func (protection *protection) describePush(ctx context.Context, directory string
 			}
 		}
 		if remote == address {
-			remote = protection.remoteAt(ctx, directory, names, address)
+			remote = own.remoteAt(ctx, names, address)
 		}
 	}
 	// By its name, since git leaves the password out of the address it tells.
@@ -129,7 +130,7 @@ func (protection *protection) describePush(ctx context.Context, directory string
 	for _, reference := range references {
 		arguments = append(arguments, reference.remote)
 	}
-	listed, err := protection.reach(ctx, directory, arguments, 0)
+	listed, err := own.git(ctx, nil, nil, arguments...)
 	if err != nil {
 		return "", "", err
 	}
@@ -143,7 +144,7 @@ func (protection *protection) describePush(ctx context.Context, directory string
 		local, commit := reference.local, noCommit
 		if local == "" {
 			local = "(delete)"
-		} else if commit, err = NewRunner(directory).Run(ctx, "rev-parse", "--verify", local); err != nil {
+		} else if commit, err = own.git(ctx, nil, nil, "rev-parse", "--verify", local); err != nil {
 			return "", "", err
 		}
 		old := there[reference.remote]
@@ -156,9 +157,9 @@ func (protection *protection) describePush(ctx context.Context, directory string
 }
 
 // remoteAt is the remote whose pushes go to an address, or that address.
-func (protection *protection) remoteAt(ctx context.Context, directory string, names []string, address string) string {
+func (own *ownRepository) remoteAt(ctx context.Context, names []string, address string) string {
 	for _, name := range names {
-		output, err := execute(ctx, directory, nil, invocation{arguments: []string{"remote", "get-url", "--push", "--all", name}})
+		output, err := own.git(ctx, nil, nil, "remote", "get-url", "--push", "--all", name)
 		if err == nil && slices.Contains(strings.Fields(output), address) {
 			return name
 		}

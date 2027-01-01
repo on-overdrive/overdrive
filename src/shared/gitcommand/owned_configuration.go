@@ -29,22 +29,8 @@ const (
 )
 
 // sharedEntries are what git reads in the folder the worktrees share, besides
-// its configuration and its hooks. The objects are given by a variable.
+// its configuration, its hooks and its objects.
 var sharedEntries = []string{"HEAD", "info", "logs", "packed-refs", "refs", "reftable", "shallow", "worktrees"}
-
-// selection is which settings an owned configuration keeps, and where git finds
-// the others.
-type selection struct {
-	name string
-	// keeps tells the settings to keep.
-	keeps func(setting setting) bool
-	// ofRepository leaves out the settings of the user and of the system, which
-	// git then reads where they are: no agent in a sandbox may write them.
-	ofRepository bool
-}
-
-// forReading needs nothing of the user but what changes the answers.
-var forReading = selection{name: "reading", keeps: isHarmless}
 
 func isHarmless(setting setting) bool { return harmlessSettings[setting.kind()] }
 
@@ -69,7 +55,7 @@ var harmlessSettings = map[string]bool{
 	"status.renamelimit": true, "status.renames": true,
 }
 
-// ownedConfigurations keeps, for each checkout and selection, a folder that stands for the one
+// ownedConfigurations keeps, for each checkout, a folder that stands for the one
 // its worktrees share: it leads to the same references, but has a configuration
 // of its own and no hook. Overriding the programs by name instead would leave
 // out one named between the moment git lists them and the moment it reads.
@@ -89,18 +75,15 @@ func newOwnedConfigurations(folder string) *ownedConfigurations {
 	return &ownedConfigurations{folder: folder, known: map[string]knownConfiguration{}}
 }
 
-// use makes a command run with the selected part of the configuration.
-func (configurations *ownedConfigurations) use(ctx context.Context, directory string, arguments []string, selected selection) (invocation, error) {
-	environment := []string{}
-	if !selected.ofRepository {
-		environment = append(environment, "GIT_CONFIG_NOSYSTEM=1", "GIT_CONFIG_GLOBAL="+os.DevNull)
-	}
+// use makes a read run with the harmless part of the configuration.
+func (configurations *ownedConfigurations) use(ctx context.Context, directory string, arguments []string) (invocation, error) {
+	environment := []string{"GIT_CONFIG_NOSYSTEM=1", "GIT_CONFIG_GLOBAL=" + os.DevNull}
 	layout, found := locateRepository(directory)
 	if !found {
 		absent := filepath.Join(configurations.folder, absentRepository)
 		return invocation{arguments: arguments, environment: append(environment, "GIT_DIR="+absent)}, nil
 	}
-	shared, err := configurations.prepare(ctx, directory, layout, selected)
+	shared, err := configurations.prepare(ctx, directory, layout)
 	if err != nil {
 		return invocation{}, fmt.Errorf("preparing the configuration git uses in %s: %w", directory, err)
 	}
@@ -112,7 +95,7 @@ func (layout repositoryLayout) standIn(shared string, arguments []string, enviro
 	environment = append(environment,
 		"GIT_DIR="+layout.gitDirectory,
 		"GIT_COMMON_DIR="+shared,
-		"GIT_OBJECT_DIRECTORY="+filepath.Join(layout.commonDirectory, "objects"),
+		objectsVariable+filepath.Join(shared, objectsFolder),
 	)
 	if layout.worktree != "" {
 		environment = append(environment, "GIT_WORK_TREE="+layout.worktree)
@@ -124,7 +107,7 @@ func (layout repositoryLayout) standIn(shared string, arguments []string, enviro
 }
 
 // prepare returns the folder that stands for the shared one, up to date.
-func (configurations *ownedConfigurations) prepare(ctx context.Context, directory string, layout repositoryLayout, selected selection) (string, error) {
+func (configurations *ownedConfigurations) prepare(ctx context.Context, directory string, layout repositoryLayout) (string, error) {
 	if err := os.MkdirAll(configurations.folder, privateDirectoryMode); err != nil {
 		return "", err
 	}
@@ -133,7 +116,7 @@ func (configurations *ownedConfigurations) prepare(ctx context.Context, director
 	if err != nil {
 		return "", err
 	}
-	digest := sha256.Sum256([]byte(pathidentity.Key(layout.gitDirectory) + "\x00" + pathidentity.Key(layout.commonDirectory) + "\x00" + selected.name))
+	digest := sha256.Sum256([]byte(pathidentity.Key(layout.gitDirectory) + "\x00" + pathidentity.Key(layout.commonDirectory)))
 	folder := filepath.Join(parent, hex.EncodeToString(digest[:]))
 	file := filepath.Join(folder, configurationName)
 
@@ -148,13 +131,13 @@ func (configurations *ownedConfigurations) prepare(ctx context.Context, director
 	if err != nil {
 		return "", err
 	}
-	if selected.ofRepository {
-		settings = ofRepository(settings)
+	if err := prepareObjects(folder, layout.commonDirectory); err != nil {
+		return "", err
 	}
 	if err := linkShared(folder, layout.commonDirectory); err != nil {
 		return "", err
 	}
-	if err := replaceFile(file, writeConfiguration(settings, selected.keeps, layout.worktree == "")); err != nil {
+	if err := replaceFile(file, writeConfiguration(settings, isHarmless, layout.worktree == "")); err != nil {
 		return "", err
 	}
 	configurations.known[folder] = knownConfiguration{source: source, madeAt: time.Now()}
@@ -254,10 +237,6 @@ func writeConfiguration(settings []setting, keeps func(setting) bool, bare bool)
 // linkShared makes a folder lead to what git reads in the shared one. Entries
 // that do not exist are linked too: git may create them later.
 func linkShared(folder string, commonDirectory string) error {
-	// git wants a folder of objects there, although it does not read it.
-	if err := os.MkdirAll(filepath.Join(folder, "objects"), privateDirectoryMode); err != nil {
-		return err
-	}
 	for _, name := range sharedEntries {
 		link, target := filepath.Join(folder, name), filepath.Join(commonDirectory, name)
 		if current, err := os.Readlink(link); err == nil && current == target {

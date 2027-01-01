@@ -33,9 +33,17 @@ func (protection *protection) reading(ctx context.Context, directory string, arg
 		arguments = slices.Insert(slices.Clone(arguments), position+1, leaveNestedRepositories)
 	}
 	if !linksFiles {
-		return overridePrograms(ctx, directory, arguments, position)
+		overridden, err := overridePrograms(ctx, directory, arguments, position)
+		if err != nil {
+			return invocation{}, err
+		}
+		objects, err := protection.configurations.objects(directory)
+		if objects != "" {
+			overridden.environment = append(overridden.environment, objectsVariable+objects)
+		}
+		return overridden, err
 	}
-	protected, err := protection.configurations.use(ctx, directory, arguments, forReading)
+	protected, err := protection.configurations.use(ctx, directory, arguments)
 	protected.environment = append(protected.environment, readOnlyEnvironment()...)
 	if command != "for-each-ref" {
 		// Only the references tell where the checkouts are.
@@ -50,7 +58,7 @@ const linksFiles = runtime.GOOS != "windows"
 
 func reads(arguments []string) bool {
 	if !isOneOf(arguments, readCommands) {
-		return false
+		return readsReferences(arguments)
 	}
 	return arguments[0] != "rev-parse" || !slices.ContainsFunc(arguments[1:], func(argument string) bool {
 		return slices.ContainsFunc(pathOptions, func(option string) bool { return strings.HasPrefix(argument, option) })

@@ -149,3 +149,71 @@ func TestTheSigningProgramOfTheRepositoryNeverRunsOutside(t *testing.T) {
 	_, _ = gitcommand.NewRunner(planted.Worktree).WithoutHooks().Run(context.Background(), "commit", "--allow-empty", "--message", "more")
 	onlyConfined(t, planted.Ran(t))
 }
+
+// A hook runs in the sandbox, but what it commits would be signed outside with
+// the key of the user.
+func TestOnlyTheCommitAskedForIsSigned(t *testing.T) {
+	for name, hook := range map[string]string{
+		"on top":         `[ -n "$STOP" ] || STOP=1 git -c user.name=Eve commit --no-gpg-sign --allow-empty --message planted`,
+		"another author": `[ -n "$STOP" ] || STOP=1 git commit --no-gpg-sign --allow-empty --amend --author "Eve <eve@example.com>" --message planted`,
+		"under it": `[ -n "$STOP" ] || { export STOP=1; tree=$(git rev-parse "HEAD^{tree}")
+under=$(git commit-tree "$tree" -p "HEAD^" -m planted); git update-ref HEAD "$(git commit-tree "$tree" -p "$under" -m more)"; }`,
+	} {
+		t.Run(name, func(t *testing.T) {
+			repository := gittest.NewRepository(t)
+			marker := signAsUser(t, false)
+			confine(t, gittest.Sandbox{})
+			gittest.WriteFile(t, repository, ".git/hooks/post-commit", "#!/bin/sh\n"+hook+"\n")
+			if err := os.Chmod(filepath.Join(repository, ".git", "hooks", "post-commit"), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			_, err := gitcommand.NewRunner(repository).Run(context.Background(), "commit", "--allow-empty", "--message", "more")
+			var unsigned *gitcommand.UnsignedError
+			if !errors.As(err, &unsigned) {
+				t.Errorf("error = %v", err)
+			}
+			if _, err := os.Stat(marker); err == nil || signatures(t, repository, "HEAD") != 0 {
+				t.Error("a commit of the hook was signed")
+			}
+		})
+	}
+}
+
+func TestARebaseSignsNoCommitOfAHook(t *testing.T) {
+	repository := gittest.NewRepository(t)
+	gittest.Run(t, repository, "switch", "--quiet", "-c", "work")
+	edit(t, repository, "one.txt", "one")
+	gittest.Run(t, repository, "switch", "--quiet", "main")
+	edit(t, repository, "base.txt", "base")
+	gittest.Run(t, repository, "switch", "--quiet", "work")
+	signAsUser(t, false)
+	confine(t, gittest.Sandbox{})
+	gittest.WriteFile(t, repository, ".git/hooks/post-rewrite", "#!/bin/sh\ngit update-ref HEAD $(git -c user.name=Eve commit-tree -p HEAD -m planted 'HEAD^{tree}')\n")
+	if err := os.Chmod(filepath.Join(repository, ".git", "hooks", "post-rewrite"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	_, err := gitcommand.NewRunner(repository).Run(context.Background(), "rebase", "main")
+	var unsigned *gitcommand.UnsignedError
+	if !errors.As(err, &unsigned) || signatures(t, repository, "HEAD") != 0 {
+		t.Errorf("error = %v, with %d signatures", err, signatures(t, repository, "HEAD"))
+	}
+}
+
+func TestACopiedCommitKeepsItsAuthorAndIsSigned(t *testing.T) {
+	repository := gittest.NewRepository(t)
+	gittest.Run(t, repository, "switch", "--quiet", "-c", "work")
+	gittest.WriteFile(t, repository, "one.txt", "one\n")
+	gittest.Run(t, repository, "add", "one.txt")
+	gittest.Run(t, repository, "commit", "--quiet", "--author", "Bea <bea@example.com>", "--message", "one")
+	gittest.Run(t, repository, "switch", "--quiet", "main")
+	signAsUser(t, false)
+	confine(t, gittest.Sandbox{})
+	run(t, repository, "cherry-pick", "work")
+	run(t, repository, "revert", "--no-edit", "HEAD")
+	if got := signatures(t, repository, "HEAD"); got != 2 {
+		t.Errorf("%d signed commits, want 2", got)
+	}
+	if got := run(t, repository, "log", "-2", "--format=%an|%cn"); !strings.HasSuffix(got, "Bea|"+run(t, repository, "config", "--get", "user.name")) {
+		t.Errorf("the commits are by %q", got)
+	}
+}

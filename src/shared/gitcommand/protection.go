@@ -25,8 +25,8 @@ type Protection struct {
 	// Guarded are the files and folders of a worktree its sandbox keeps from
 	// changing, since they name programs to run.
 	Guarded []string
-	// Folder holds the configurations the protected commands use instead of those
-	// of the repositories. Agents must not write there.
+	// Folder holds the configurations and the repositories the protected commands
+	// use instead of those an agent may write. Agents must not write there.
 	Folder string
 }
 
@@ -36,6 +36,9 @@ type Workplace struct {
 	Directory string
 	// Target is the worktree it writes instead of that one; empty for none.
 	Target string
+	// Administers tells that the command changes the configuration of the
+	// repository or its list of worktrees, and no file of a checkout.
+	Administers bool
 	// TemporaryFolder is for the command alone.
 	TemporaryFolder string
 }
@@ -64,6 +67,7 @@ func Protect(wanted *Protection) {
 		currentProtection.Store(nil)
 		return
 	}
+	removeForgotten(wanted.Folder)
 	currentProtection.Store(&protection{Protection: *wanted, configurations: newOwnedConfigurations(wanted.Folder)})
 }
 
@@ -102,25 +106,13 @@ func (protection *protection) run(ctx context.Context, runner *Runner, input io.
 		}
 		return execute(ctx, directory, input, invocation)
 	case isOneOf(command, networkCommands):
-		if command[0] == "push" && !runner.hookless {
-			if err := protection.checkPush(ctx, runner, arguments, position); err != nil {
-				return "", err
-			}
-		}
-		return protection.reach(ctx, directory, arguments, position)
-	case isOneOf(command, []string{"branch"}):
-		return protection.change(ctx, directory, arguments, nil)
+		return protection.reach(ctx, runner, arguments, position)
 	case isPlain(command):
 		return execute(ctx, directory, input, invocation{arguments: arguments})
 	case isOneOf(command, []string{"pull"}):
 		return "", errors.New("a pull both reaches a remote and writes files: a protected one has to be a fetch, then a merge or a rebase")
-	case isOneOf(command, ownedCommands), runner.hookless && isOneOf(command, []string{"commit"}):
-		// Without its hooks, a commit runs nothing of the repository.
-		invocation, err := protection.owned(ctx, directory, arguments)
-		if err != nil {
-			return "", err
-		}
-		return execute(ctx, directory, input, invocation)
+	case changesReferences(command):
+		return protection.changeReferences(ctx, runner, input, arguments, position)
 	default:
 		return protection.confined(ctx, runner, input, arguments)
 	}

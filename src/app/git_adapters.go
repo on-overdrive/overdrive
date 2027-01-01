@@ -10,6 +10,7 @@ import (
 
 	"github.com/overdrive-app/overdrive/src/features/agents"
 	"github.com/overdrive-app/overdrive/src/shared/applicationpaths"
+	"github.com/overdrive-app/overdrive/src/shared/confinement"
 	"github.com/overdrive-app/overdrive/src/shared/gitcommand"
 	"github.com/overdrive-app/overdrive/src/shared/pathidentity"
 )
@@ -101,7 +102,8 @@ func isInsideAny(path string, folders []string) bool {
 // gitSandbox confines what git runs of a repository as the agents that could
 // write it.
 type gitSandbox struct {
-	paths applicationpaths.Paths
+	paths   applicationpaths.Paths
+	exposes func(path string) bool
 }
 
 func (source gitSandbox) confine(workplace gitcommand.Workplace) (gitcommand.Sandbox, error) {
@@ -110,11 +112,14 @@ func (source gitSandbox) confine(workplace gitcommand.Workplace) (gitcommand.San
 		return nil, fmt.Errorf("finding the credentials to hide from git: %w", err)
 	}
 	confined := checksSandbox{paths: source.paths}.confinementOf(runtime.GOOS, workplace.Directory, homeDirectory)
+	if workplace.Administers {
+		return source.administering(confined, workplace), nil
+	}
 	if workplace.Target != "" {
 		// The checkout the command starts from is not its to write, but the git
 		// folder they share is.
 		confined.WritableFolders = slices.DeleteFunc(confined.WritableFolders, func(folder string) bool { return folder == workplace.Directory })
-		confined.WritableFolders = append(confined.WritableFolders, workplace.Target)
+		confined.WritableFolders = append(confined.WritableFolders, source.placeOf(workplace.Target))
 		if _, common := agents.GitDirectories(workplace.Directory); common != "" {
 			if !slices.Contains(confined.WritableFolders, common) {
 				confined.WritableFolders = append(confined.WritableFolders, common)
@@ -125,6 +130,35 @@ func (source gitSandbox) confine(workplace gitcommand.Workplace) (gitcommand.San
 	}
 	confined.TemporaryFolder = workplace.TemporaryFolder
 	return confined, nil
+}
+
+// administering opens the git folder alone, with the configuration and the list
+// of worktrees. On Windows a protection is that of the file itself, for the
+// agents that run too: the configuration keeps its own there.
+func (source gitSandbox) administering(confined confinement.Command, workplace gitcommand.Workplace) confinement.Command {
+	confined.TemporaryFolder = workplace.TemporaryFolder
+	own, common := agents.GitDirectories(workplace.Directory)
+	if common == "" {
+		return confined
+	}
+	confined.WritableFolders = slices.Compact([]string{common, own})
+	opened := []string{filepath.Join(common, otherWorktrees)}
+	if runtime.GOOS != "windows" {
+		opened = append(opened, filepath.Join(common, "config"), filepath.Join(own, "config.worktree"))
+	}
+	confined.ProtectedPaths = slices.DeleteFunc(confined.ProtectedPaths, func(path string) bool { return slices.Contains(opened, path) })
+	return confined
+}
+
+// placeOf is the folder to open for a worktree: its own, unless an agent may
+// have left a link on the way. It is then the outermost one the agents write,
+// which they cannot replace, and git makes the worktree in the sandbox.
+func (source gitSandbox) placeOf(worktree string) string {
+	place := worktree
+	for parent := filepath.Dir(place); parent != place && source.exposes(parent); parent = filepath.Dir(place) {
+		place = parent
+	}
+	return place
 }
 
 // followLinks leaves a path that leads nowhere as it is.

@@ -2,6 +2,8 @@ package gitcommand
 
 import (
 	"context"
+	"errors"
+	"fmt"
 	"net/url"
 	"path/filepath"
 	"regexp"
@@ -51,34 +53,45 @@ func isTrustedWay(setting setting) bool {
 
 func isUntrustedWay(setting setting) bool {
 	section, _, _ := setting.nameParts()
-	return (wayToRemote[setting.kind()] || strings.EqualFold(section, "http")) && !forWriting.keeps(setting)
+	return (wayToRemote[setting.kind()] || strings.EqualFold(section, "http")) && !forWriting(setting)
 }
 
-// reach runs a command that reaches a remote.
-func (protection *protection) reach(ctx context.Context, directory string, arguments []string, position int) (string, error) {
-	if slices.Contains(recursingCommands, arguments[position]) {
+// reach runs a command that reaches a remote, in a repository of Overdrive.
+func (protection *protection) reach(ctx context.Context, runner *Runner, arguments []string, position int) (string, error) {
+	command := arguments[position]
+	if slices.Contains(recursingCommands, command) {
 		arguments = slices.Insert(slices.Clone(arguments), position+1, leaveSubmodules)
 	}
-	if !linksFiles {
-		settings, err := readSettings(ctx, directory)
-		if err == nil {
-			err = checkWay(ofRepository(settings))
-		}
-		if err == nil {
-			err = protection.checkRemotes(directory, func(arguments ...string) (string, error) {
-				return execute(ctx, directory, nil, invocation{arguments: arguments})
-			})
-		}
-		if err != nil {
+	own, err := protection.openOwn(ctx, runner)
+	if err != nil {
+		return "", err
+	}
+	defer own.discard()
+	if err := checkWay(own.settings); err != nil {
+		return "", err
+	}
+	if err := own.checkRemotes(ctx); err != nil {
+		return "", err
+	}
+	if command == "push" {
+		// Told afterwards, a sandbox that does not start would leave the remote
+		// changed.
+		if err := protection.trySandbox(ctx, runner); err != nil {
 			return "", err
 		}
-	}
-	return protection.change(ctx, directory, arguments, func(frozen *frozenConfiguration) error {
-		if err := checkWay(frozen.settings); err != nil {
-			return err
+		if !runner.hookless {
+			if err := own.checkPush(ctx, arguments, position); err != nil {
+				return "", err
+			}
 		}
-		return protection.checkRemotes(directory, func(arguments ...string) (string, error) { return frozen.execute(ctx, arguments...) })
-	})
+	}
+	output, err := own.git(ctx, nil, nil, arguments...)
+	// What one reference refuses, the others may have done.
+	carried := own.carry(ctx, command)
+	if carried != nil && err == nil {
+		carried = fmt.Errorf("the %s was done, but the repository could not note it: %w", command, carried)
+	}
+	return output, errors.Join(err, carried)
 }
 
 // checkWay refuses what an agent may have set up on the way to a remote.
@@ -94,8 +107,8 @@ func checkWay(settings []setting) error {
 
 // checkRemotes refuses a remote an agent may write to. The addresses are those
 // git reaches, once the settings that replace some are applied.
-func (protection *protection) checkRemotes(directory string, git func(arguments ...string) (string, error)) error {
-	output, err := git("remote", "--verbose")
+func (own *ownRepository) checkRemotes(ctx context.Context) error {
+	output, err := own.git(ctx, nil, nil, "remote", "--verbose")
 	if err != nil {
 		return err
 	}
@@ -105,7 +118,7 @@ func (protection *protection) checkRemotes(directory string, git func(arguments 
 		if end := strings.LastIndex(address, " ("); end >= 0 {
 			address = address[:end]
 		}
-		if path := localPath(directory, address); path != "" && protection.exposes(path) {
+		if path := localPath(own.directory, address); path != "" && own.protection.exposes(path) {
 			return failures.New(failures.KindDenied, "the remote "+name+" is in "+path+", where an agent in a sandbox could have left hooks")
 		}
 	}

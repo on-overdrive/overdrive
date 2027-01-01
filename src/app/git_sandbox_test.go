@@ -18,7 +18,7 @@ import (
 // skips the test where none can start, as inside another one.
 func confineGit(t *testing.T, planted *gittest.Planted) {
 	t.Helper()
-	source := gitSandbox{paths: applicationpaths.Paths{Root: t.TempDir()}}
+	source := gitSandbox{paths: applicationpaths.Paths{Root: t.TempDir()}, exposes: func(string) bool { return false }}
 	sandbox, err := source.confine(gitcommand.Workplace{Directory: planted.Worktree, TemporaryFolder: t.TempDir()})
 	if err != nil {
 		t.Fatal(err)
@@ -159,5 +159,58 @@ func TestThePrePushHookIsHeldByTheSandbox(t *testing.T) {
 	}
 	if _, err := os.Stat(outside); err == nil {
 		t.Error("the hook wrote outside")
+	}
+}
+
+// An agent may replace what git writes by links. Nothing must go through them.
+func TestTheRealSandboxFollowsNoLinkOutside(t *testing.T) {
+	planted := gittest.PlantPrograms(t)
+	remote, outside := filepath.Join(t.TempDir(), "remote.git"), filepath.Join(t.TempDir(), "profile")
+	gittest.Run(t, t.TempDir(), "clone", "--quiet", "--bare", planted.Repository, remote)
+	gittest.Run(t, planted.Repository, "remote", "add", "origin", remote)
+	gittest.Run(t, planted.Repository, "fetch", "--quiet", "origin")
+	commit := strings.TrimSpace(gittest.Run(t, remote, "commit-tree", "-p", "main", "-m", "far", "main^{tree}"))
+	gittest.Run(t, remote, "update-ref", "refs/heads/main", commit)
+	if err := os.WriteFile(outside, []byte("mine\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	shared := filepath.Join(planted.Repository, ".git")
+	for _, name := range []string{"logs/refs/remotes/origin/main", "logs/refs/heads/linked", "HEAD.new"} {
+		path := filepath.Join(shared, filepath.FromSlash(name))
+		if err := errors.Join(os.RemoveAll(path), os.MkdirAll(filepath.Dir(path), 0o755), os.Symlink(outside, path)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	confineGit(t, planted)
+	for _, arguments := range [][]string{{"fetch", "--quiet", "origin"}, {"branch", "linked", "main"}, {"update-ref", "refs/heads/linked", "HEAD"}} {
+		_, _ = gitcommand.NewRunner(planted.Worktree).Run(context.Background(), arguments...)
+		if content, err := os.ReadFile(outside); err != nil || string(content) != "mine\n" {
+			t.Fatalf("git %v left %q, %v", arguments, content, err)
+		}
+	}
+}
+
+func TestBranchesAreKeptInTheRealSandbox(t *testing.T) {
+	planted := gittest.PlantPrograms(t)
+	remote := filepath.Join(t.TempDir(), "remote.git")
+	gittest.Run(t, t.TempDir(), "clone", "--quiet", "--bare", planted.Repository, remote)
+	gittest.Run(t, planted.Repository, "remote", "add", "origin", remote)
+	commit := strings.TrimSpace(gittest.Run(t, remote, "commit-tree", "-p", "main", "-m", "far", "main^{tree}"))
+	gittest.Run(t, remote, "update-ref", "refs/heads/main", commit)
+	confineGit(t, planted)
+	runner := gitcommand.NewRunner(planted.Worktree)
+	for _, arguments := range [][]string{
+		{"fetch", "--prune", "--quiet"}, {"push", "--set-upstream", "origin", gittest.PlantedBranch},
+		{"branch", "--move", gittest.PlantedBranch, "renamed"}, {"tag", "mark"}, {"branch", "other"}, {"branch", "-D", "other"}, {"worktree", "prune"},
+	} {
+		if _, err := runner.Run(context.Background(), arguments...); err != nil {
+			t.Errorf("git %v: %v", arguments, err)
+		}
+	}
+	if got := strings.TrimSpace(gittest.Run(t, planted.Repository, "rev-parse", "refs/remotes/origin/main")); got != commit {
+		t.Errorf("the fetch brought %q, want %q", got, commit)
+	}
+	if got := strings.TrimSpace(gittest.Run(t, planted.Worktree, "rev-parse", "--abbrev-ref", "renamed@{upstream}")); got != "origin/"+gittest.PlantedBranch {
+		t.Errorf("the branch follows %q", got)
 	}
 }

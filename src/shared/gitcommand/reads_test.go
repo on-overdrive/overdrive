@@ -17,8 +17,7 @@ import (
 // protect protects every folder until the end of the test.
 func protect(t *testing.T) {
 	t.Helper()
-	gitcommand.Protect(&gitcommand.Protection{Folder: t.TempDir(), Applies: func(string) bool { return true }})
-	t.Cleanup(func() { gitcommand.Protect(nil) })
+	confine(t, gittest.Sandbox{})
 }
 
 func read(t *testing.T, directory string, arguments ...string) string {

@@ -101,7 +101,9 @@ func TestNothingRunsWhenTheSandboxCannotStart(t *testing.T) {
 	reason := errors.New("no sandbox here")
 	for name, prepare := range map[string]func(){
 		"it does not start": func() { confine(t, gittest.Sandbox{Unavailable: reason}) },
-		"there is none":     func() { protect(t) },
+		"there is none": func() {
+			gitcommand.Protect(&gitcommand.Protection{Folder: t.TempDir(), Applies: func(string) bool { return true }})
+		},
 	} {
 		prepare()
 		planted.Edit(t)
@@ -143,24 +145,70 @@ func TestAHookThatFailsIsNamed(t *testing.T) {
 	}
 }
 
-// Without the hooks a commit runs nothing of the repository, so that it needs
-// no sandbox: it is the way out when none starts.
-func TestACommitWithoutHooksNeedsNoSandbox(t *testing.T) {
+// Skipping the hooks and running free are not the same: an agent may have left
+// links where the commit is written.
+func TestACommitWithoutHooksIsConfinedToo(t *testing.T) {
 	planted := gittest.PlantPrograms(t)
-	confine(t, gittest.Sandbox{})
+	workplaces := confine(t, gittest.Sandbox{})
 	planted.PlantHook(t, "pre-commit", "exit 1")
 	run(t, planted.Worktree, "add", gittest.EditedFile)
-	confine(t, gittest.Sandbox{Unavailable: errors.New("no sandbox here")})
 	planted.Ran(t)
-	runner := gitcommand.NewRunner(planted.Worktree).WithoutHooks()
-	if _, err := runner.RunWithInput(context.Background(), strings.NewReader("more\n"), "commit", "--file", "-", "--cleanup=strip"); err != nil {
+	*workplaces = nil
+	commit := func() error {
+		_, err := gitcommand.NewRunner(planted.Worktree).WithoutHooks().RunWithInput(
+			context.Background(), strings.NewReader("more\n"), "commit", "--allow-empty", "--file", "-", "--cleanup=strip")
+		return err
+	}
+	if err := commit(); err != nil {
 		t.Fatal(err)
 	}
 	if got := strings.TrimSpace(gittest.Run(t, planted.Worktree, "log", "-1", "--format=%s", "--no-show-signature")); got != "more" {
 		t.Errorf("the last commit is %q", got)
 	}
-	if ran := planted.Ran(t); slices.Contains(ran, "pre-commit") || slices.Contains(ran, "nested-filter") || slices.Contains(ran, "filter") {
-		t.Errorf("git ran %v", ran)
+	if len(*workplaces) == 0 {
+		t.Error("the commit ran outside the sandbox")
+	}
+	planted.Ran(t)
+	before := run(t, planted.Worktree, "rev-parse", "HEAD")
+	confine(t, gittest.Sandbox{Unavailable: errors.New("no sandbox here")})
+	var unavailable *gitcommand.SandboxError
+	if err := commit(); !errors.As(err, &unavailable) {
+		t.Errorf("without a sandbox, the commit gave %v", err)
+	}
+	if got := run(t, planted.Worktree, "rev-parse", "HEAD"); got != before {
+		t.Error("the commit was made without a sandbox")
+	}
+}
+
+// Only what changes the configuration or the list of worktrees may write them.
+func TestOnlyAdministrationOpensTheConfiguration(t *testing.T) {
+	repository := gittest.NewRepository(t)
+	workplaces := confine(t, gittest.Sandbox{})
+	for _, step := range []struct {
+		administers bool
+		arguments   []string
+	}{
+		{true, []string{"branch", "new", "HEAD"}},
+		{true, []string{"worktree", "prune"}},
+		{true, []string{"config", "user.name", "Ada"}},
+		{false, []string{"tag", "mark", "HEAD"}},
+		{false, []string{"update-ref", "refs/heads/other", "HEAD"}},
+		{false, []string{"symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main"}},
+		{false, []string{"switch", "--quiet", "new"}},
+		{false, []string{"commit", "--allow-empty", "--message", "more"}},
+	} {
+		*workplaces = nil
+		run(t, repository, step.arguments...)
+		if len(*workplaces) != 1 || (*workplaces)[0].Administers != step.administers {
+			t.Errorf("git %v worked with %+v", step.arguments, *workplaces)
+		}
+	}
+	*workplaces = nil
+	for _, arguments := range [][]string{{"branch", "--show-current"}, {"symbolic-ref", "--short", "HEAD"}, {"config", "--get", "user.name"}, {"worktree", "list"}, {"remote"}} {
+		run(t, repository, arguments...)
+	}
+	if len(*workplaces) != 0 {
+		t.Errorf("looking started %d sandboxes", len(*workplaces))
 	}
 }
 

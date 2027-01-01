@@ -83,6 +83,7 @@ func TestAPrePushHookThatFailsStopsThePush(t *testing.T) {
 	if got := strings.TrimSpace(gittest.Run(t, remote, "rev-parse", gittest.PlantedBranch)); got != before {
 		t.Error("the branch was pushed")
 	}
+	confine(t, gittest.Sandbox{})
 	planted.Ran(t)
 
 	if _, err := runner.WithoutHooks().Run(context.Background(), "push"); err != nil {
@@ -96,11 +97,20 @@ func TestAPrePushHookThatFailsStopsThePush(t *testing.T) {
 	}
 }
 
-// A push without that hook needs no sandbox.
-func TestAPushWithoutPrePushHookStartsNoSandbox(t *testing.T) {
+// The repository could not note such a push: it stops before the remote changes.
+func TestNoPushWithoutSandbox(t *testing.T) {
 	planted := gittest.PlantPrograms(t)
-	plantRemote(t, planted)
-	advance(t, planted)
+	remote := plantRemote(t, planted)
+	commit := advance(t, planted)
 	confine(t, gittest.Sandbox{Unavailable: errors.New("no sandbox here")})
-	run(t, planted.Worktree, "push")
+	for _, runner := range []*gitcommand.Runner{gitcommand.NewRunner(planted.Worktree), gitcommand.NewRunner(planted.Worktree).WithoutHooks()} {
+		_, err := runner.Run(context.Background(), "push")
+		var unavailable *gitcommand.SandboxError
+		if !errors.As(err, &unavailable) {
+			t.Errorf("the push gave %v", err)
+		}
+	}
+	if got := strings.TrimSpace(gittest.Run(t, remote, "rev-parse", gittest.PlantedBranch)); got == commit {
+		t.Error("the branch was pushed")
+	}
 }

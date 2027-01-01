@@ -190,7 +190,7 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 	gitcommand.Protect(&gitcommand.Protection{
 		Applies: sandboxed.holds,
 		Exposed: sandboxed.exposes,
-		Confine: gitSandbox{paths: paths}.confine,
+		Confine: gitSandbox{paths: paths, exposes: sandboxed.exposes}.confine,
 		Guarded: protectedWorktreePaths,
 		Folder:  paths.GitReadsDirectory(),
 	})

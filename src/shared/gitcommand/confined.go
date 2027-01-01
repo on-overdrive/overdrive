@@ -8,23 +8,32 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
-	"strings"
 
 	"github.com/overdrive-app/overdrive/src/shared/process"
 )
 
-// plainCommands run nothing a repository sets up. git config and the worktree
-// commands below have to work on the repository as it is.
-var plainCommands = []string{"check-ref-format", "clone", "config", "remote", "rev-parse"}
+// plainCommands run nothing a repository sets up, and change nothing in it.
+var plainCommands = []string{"check-ref-format", "clone", "rev-parse"}
 
-// plainWorktreeCommands only look at the list of worktrees.
-var plainWorktreeCommands = []string{"list", "prune"}
+// plainForms are those of other commands that only look at the repository as it
+// is.
+var plainForms = map[string][]string{
+	"config":   {"--get", "--get-all", "--get-regexp", "--list"},
+	"remote":   {"--verbose", "get-url"},
+	"worktree": {"list"},
+}
 
 func isPlain(command []string) bool {
-	if len(command) == 0 || isOneOf(command, plainCommands) {
+	if len(command) == 0 || isOneOf(command, plainCommands) || len(command) == 1 && command[0] == "remote" {
 		return true
 	}
-	return command[0] == "worktree" && len(command) > 1 && slices.Contains(plainWorktreeCommands, command[1])
+	return slices.ContainsFunc(plainForms[command[0]], func(form string) bool { return slices.Contains(command[1:], form) })
+}
+
+// confinedWithoutHooks runs a command that writes to the git folder in the
+// sandbox, for what it finds there rather than for what it runs.
+func (protection *protection) confinedWithoutHooks(ctx context.Context, runner *Runner, input io.Reader, arguments ...string) (string, error) {
+	return protection.confined(ctx, runner, input, slices.Concat(hooksOff, arguments))
 }
 
 // confinedOptions leave out what would fail in a sandbox, or go on after it.
@@ -54,18 +63,25 @@ func (sandboxError *SandboxError) Unwrap() error { return sandboxError.Err }
 // confined runs a command that writes files with the hooks, the filters and the
 // merge drivers of the repository, in the sandbox of its agents.
 func (protection *protection) confined(ctx context.Context, runner *Runner, input io.Reader, arguments []string, variables ...string) (string, error) {
+	given := arguments[commandPosition(arguments):]
+	signer, err := protection.signer(ctx, runner, given)
+	if err != nil {
+		return "", err
+	}
+	// An agent may write to the folder of the temporary ones, and replace this
+	// one by a link: it is made last, and looked at again before the start.
 	temporary, err := os.MkdirTemp("", "git-")
 	if err != nil {
 		return "", fmt.Errorf("making the temporary folder of the sandbox: %w", err)
 	}
 	defer func() { _ = os.RemoveAll(temporary) }()
-	sandbox, err := protection.sandbox(runner, temporary)
-	if err != nil {
-		return "", &SandboxError{Err: err}
-	}
-	signer, err := protection.signer(ctx, runner.workingDirectory, arguments[commandPosition(arguments):])
+	made, err := os.Lstat(temporary)
 	if err != nil {
 		return "", err
+	}
+	sandbox, err := protection.sandbox(runner, temporary, administers(given))
+	if err != nil {
+		return "", &SandboxError{Err: err}
 	}
 	events := filepath.Join(temporary, "events")
 	command := prepare(ctx, runner.workingDirectory, input, invocation{
@@ -76,6 +92,9 @@ func (protection *protection) confined(ctx context.Context, runner *Runner, inpu
 	release, err := sandbox.Apply(command)
 	if err != nil {
 		return "", &SandboxError{Err: err}
+	}
+	if found, err := os.Lstat(temporary); err != nil || !os.SameFile(made, found) {
+		return "", errors.Join(&SandboxError{Err: errors.New("its temporary folder was replaced")}, release())
 	}
 	output, err := finish(command, arguments, nil)
 	releaseError := release()
@@ -93,11 +112,28 @@ func (protection *protection) confined(ctx context.Context, runner *Runner, inpu
 	return output, errors.Join(err, releaseError)
 }
 
-func (protection *protection) sandbox(runner *Runner, temporary string) (Sandbox, error) {
+// trySandbox tells whether the commands of a runner could be confined.
+func (protection *protection) trySandbox(ctx context.Context, runner *Runner) error {
+	temporary, err := os.MkdirTemp("", "git-")
+	if err != nil {
+		return fmt.Errorf("making the temporary folder of the sandbox: %w", err)
+	}
+	defer func() { _ = os.RemoveAll(temporary) }()
+	sandbox, err := protection.sandbox(runner, temporary, false)
+	if err == nil {
+		err = sandbox.Try(ctx)
+	}
+	if err != nil {
+		return &SandboxError{Err: err}
+	}
+	return nil
+}
+
+func (protection *protection) sandbox(runner *Runner, temporary string, administers bool) (Sandbox, error) {
 	if protection.Confine == nil {
 		return nil, errNoSandbox
 	}
-	workplace := Workplace{Directory: runner.workingDirectory, Target: runner.target, TemporaryFolder: temporary}
+	workplace := Workplace{Directory: runner.workingDirectory, Target: runner.target, Administers: administers, TemporaryFolder: temporary}
 	if layout, found := locateRepository(runner.workingDirectory); found && layout.worktree != "" {
 		workplace.Directory = layout.worktree
 	}
@@ -111,29 +147,4 @@ func (runner *Runner) Writing(worktree string) *Runner {
 	writing := *runner
 	writing.target = worktree
 	return &writing
-}
-
-// CheckOut writes the files of a worktree added without any, in a protected
-// folder. Its sandbox would refuse those that name programs to run, and a
-// filter must not write them either: they come first, without any program.
-func (runner *Runner) CheckOut(ctx context.Context) error {
-	if _, err := runner.Run(ctx, "read-tree", "HEAD"); err != nil {
-		return err
-	}
-	if protection := currentProtection.Load(); protection.covers(runner.workingDirectory) && len(protection.Guarded) > 0 {
-		arguments := []string{"ls-files", "-z", "--"}
-		for _, path := range protection.Guarded {
-			// Some disks take a name in any case.
-			arguments = append(arguments, ":(top,icase)"+path)
-		}
-		guarded, err := runner.Run(ctx, arguments...)
-		if err != nil {
-			return err
-		}
-		if _, err := runner.RunWithInput(ctx, strings.NewReader(guarded), "checkout-index", "--index", "--force", "-z", "--stdin"); err != nil {
-			return err
-		}
-	}
-	_, err := runner.WithoutHooks().Run(ctx, "reset", "--hard", "--quiet")
-	return err
 }
