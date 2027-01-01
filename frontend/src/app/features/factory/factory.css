@@ -82,7 +82,8 @@ app-workflow-graph[hidden] {
 }
 aside {
   box-sizing: border-box;
-  height: 100%;
-  padding: var(--space-6);
+  height: calc(100% - var(--grip-height));
+  margin-top: var(--grip-height);
+  padding: calc(var(--space-6) - var(--grip-height)) var(--space-6) var(--space-6);
   overflow-y: auto;
 }

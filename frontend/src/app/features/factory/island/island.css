@@ -1,6 +1,8 @@
 /* The place stays while its content follows the pointer: it tells where that
  * comes back to. */
 :host {
+  /* What scrolls in an island starts under its grip. */
+  --grip-height: 12px;
   position: relative;
   display: grid;
   min-width: 0;
@@ -37,7 +39,7 @@
   display: grid;
   place-items: center;
   width: 48px;
-  height: 12px;
+  height: var(--grip-height);
   padding: 0;
   border: none;
   background: none;
