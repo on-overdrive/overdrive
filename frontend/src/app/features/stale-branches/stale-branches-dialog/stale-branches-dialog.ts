@@ -1,4 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
+import { ConfirmationStore } from '@core/dialogs/confirmation-store';
 import { DialogFrame } from '@shared/dialog-frame/dialog-frame';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { Icon } from '@shared/icon/icon';
@@ -31,6 +32,7 @@ import { StaleBranchesProject } from '../stale-branches-project/stale-branches-p
 export class StaleBranchesDialog {
   protected readonly store = inject(StaleBranchesStore);
   protected readonly selection = inject(StaleBranchesSelection);
+  private readonly confirmations = inject(ConfirmationStore);
 
   protected readonly noFilter = NO_FILTER;
   protected readonly step = signal<'choose' | 'review'>('choose');
@@ -55,7 +57,11 @@ export class StaleBranchesDialog {
     }
   }
 
+  /** Does nothing under the question of a failed hook: Escape, which reaches both, answers it alone. */
   protected close(): void {
+    if (this.confirmations.pending()) {
+      return;
+    }
     this.step.set('choose');
     this.selection.reset();
     this.store.close();
