@@ -239,11 +239,41 @@ Overdrive reads its worktrees and its main checkout without running any program:
   compared as they are on the disk, so they may show as modified.
 - An object missing from a partial clone is not fetched.
 
-This covers what Overdrive only reads: the changes, the history, the branches,
-the search and what deleting a worktree would lose. Commits, merges, rebases,
-fetches and pushes, those of the babysitter included, still run the hooks and
-filters of the repository. On Windows, the programs are turned off by name
-rather than left out, so one an agent adds at that very moment could still run.
+This covers the changes, the history, the branches, the search and what deleting
+a worktree would lose.
+
+## Changing a repository an agent in the sandbox could write
+
+In the same projects, what Overdrive changes runs in the sandbox of the agents,
+with the hooks, the filters and the merge drivers of the repository: staging,
+discarding, commits, merges, rebases, reverts and changes of branch. There, a
+hook writes only to the worktree, its git repository, the package caches and a
+temporary folder. It reads no credentials and reaches local ports only; on
+Windows, neither what it reads nor the network is limited. When the sandbox
+cannot start, nothing runs and Overdrive says why.
+
+- When a hook stops a commit or a push, or its sandbox cannot start, Overdrive
+  shows why and offers to go on without the hooks. It never skips them by itself.
+- Your commits are signed once the sandbox ended, with the program of your own
+  configuration of git. A commit that cannot be signed is undone.
+- Fetches and pushes need your credentials, so they run outside the sandbox,
+  without any hook and with your own configuration. The `pre-push` hook runs in
+  the sandbox before. A pull is a fetch, then a merge or a rebase.
+- A setting of the repository that tells how to reach a remote is refused when it
+  could run a program or send a password elsewhere, such as `http.proxy` or a
+  `core.sshCommand` that does more than choose a key. Set it in your own
+  configuration, with `git config --global`. A remote in a folder the agents may
+  write is refused too.
+- The babysitter skips the hooks, and so do the worktrees of the tasks when they
+  are added or removed: a `post-checkout` hook does not run there.
+- A merge, a rebase or a discard that changes what the sandbox protects, such as
+  `.claude/settings.json` or `.mcp.json`, fails: do it from a terminal.
+- Git LFS downloads nothing in the sandbox: a file it lacks stays a pointer until
+  you run `git lfs pull`. Pushing without the hooks does not send its files.
+
+On Windows, the programs a read, a fetch or a push could run are turned off by
+name rather than left out, so one an agent adds at that very moment could still
+run.
 
 ## Pull requests
 

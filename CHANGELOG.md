@@ -310,8 +310,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   project, Overdrive reads its changes, history and files without running any of
   them. The edits inside submodules no longer show there, which the changes tell,
   and files that go through a filter, such as those of Git LFS, may show as
-  modified. Commits, pushes and the other actions that change the repository still
-  run its hooks. Nothing changes in the other projects.
+  modified. Nothing changes in the other projects.
+- In the same projects, commits, merges, rebases and the worktrees of the tasks
+  run the hooks and filters of the repository in the sandbox of the agents, or do
+  not run when it cannot start. When a hook stops a commit or a push, read what it
+  said and choose to go on without the hooks. Fetches and pushes run outside, with
+  your own configuration of git and no hook but `pre-push`, in the sandbox before:
+  they refuse a setting of the repository that could run a program on the way to
+  its remote. The babysitter skips the hooks there, and so do new worktrees.
 
 ## [0.29.0] - 2026-12-19
 
