@@ -156,3 +156,9 @@ func (paths Paths) SandboxTemporaryDirectory() string {
 	}
 	return filepath.Join(paths.Root, temporaryDirectoryName)
 }
+
+// GitReadsDirectory holds the configurations git reads with, in place of those
+// a sandboxed agent could write.
+func (paths Paths) GitReadsDirectory() string {
+	return filepath.Join(paths.Root, "git-reads")
+}

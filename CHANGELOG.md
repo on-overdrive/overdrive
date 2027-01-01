@@ -303,6 +303,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - An agent in the sandbox can no longer open another folder to its next start
   by rewriting the git files of its worktree: the git folder it may write is
   the one git laid out for the worktree, which names it back.
+- Reading a repository no longer runs the code an agent in the sandbox left in
+  it. Git runs the hooks, filters, diff and merge drivers and file monitors a
+  repository sets up, and Overdrive runs git outside the sandbox: having the
+  changes of a task on screen was enough. Once an agent ran in the sandbox in a
+  project, Overdrive reads its changes, history and files without running any of
+  them. The edits inside submodules no longer show there, which the changes tell,
+  and files that go through a filter, such as those of Git LFS, may show as
+  modified. Commits, pushes and the other actions that change the repository still
+  run its hooks. Nothing changes in the other projects.
 
 ## [0.29.0] - 2026-12-19
 

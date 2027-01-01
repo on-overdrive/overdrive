@@ -223,6 +223,28 @@ command starts, like `./deploy.sh`. The command runs with all your rights, for
 answer for 10 minutes counts as denied. On Windows, where the sandbox holds the
 whole agent, agents cannot leave it yet.
 
+## Reading a repository an agent in the sandbox could write
+
+Git runs programs a repository sets up, such as hooks, filters, diff and merge
+drivers and file monitors. An agent in the sandbox can write such a program, or
+add a nested repository that names one, and Overdrive runs git outside the
+sandbox. So once an agent ran in the sandbox in a project, and from then on,
+Overdrive reads its worktrees and its main checkout without running any program:
+
+- The reads use a configuration of their own, with only the settings that name
+  no program, such as the ignored files or the line endings.
+- The edits inside submodules are not shown, only that a submodule is at another
+  commit. The changes say so.
+- Files that go through a filter, such as those of Git LFS or git-crypt, are
+  compared as they are on the disk, so they may show as modified.
+- An object missing from a partial clone is not fetched.
+
+This covers what Overdrive only reads: the changes, the history, the branches,
+the search and what deleting a worktree would lose. Commits, merges, rebases,
+fetches and pushes, those of the babysitter included, still run the hooks and
+filters of the repository. On Windows, the programs are turned off by name
+rather than left out, so one an agent adds at that very moment could still run.
+
 ## Pull requests
 
 `overdrive review board` lists your open pull requests on the connected forges,
