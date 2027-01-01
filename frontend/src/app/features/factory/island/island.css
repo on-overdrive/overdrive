@@ -19,7 +19,10 @@
   display: grid;
   min-width: 0;
   min-height: 0;
+  /* Only the panel in it scrolls. What is merely hidden can still be scrolled, by
+   * a search or a focus; older versions of Safari know nothing else. */
   overflow: hidden;
+  overflow: clip;
   border-radius: inherit;
   /* The surface of the side panel beside the panes of a workspace. */
   background: var(--color-background);

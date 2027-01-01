@@ -79,6 +79,9 @@ app-workflow-graph[hidden] {
   display: none;
 }
 aside {
+  /* Holds what is hidden from view in it, such as the labels read aloud: they
+   * scroll with it, and do not stick out of the island. */
+  position: relative;
   box-sizing: border-box;
   height: calc(100% - var(--grip-height));
   margin-top: var(--grip-height);

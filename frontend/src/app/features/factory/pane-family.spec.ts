@@ -49,6 +49,23 @@ describe('the islands of the factory', () => {
     root.removeProperty('--color-border');
   });
 
+  it('scroll nothing but their panel, whatever it holds', async () => {
+    const fixture = TestBed.createComponent(Board);
+    const host = fixture.nativeElement as HTMLElement;
+    const { readFileSync } = await import('node:fs' as string);
+    const styles = document.createElement('style');
+    styles.textContent = readFileSync('src/app/features/factory/factory.css', 'utf8') as string;
+    const panel = document.createElement('aside');
+    host.append(styles, panel);
+    document.body.append(host);
+    fixture.detectChanges();
+    // A focus or a search scrolls what hides its overflow, but not what clips it.
+    expect(getComputedStyle(host.querySelector('.content')!).overflow).toBe('clip');
+    // What is hidden from view in the panel, such as a label, scrolls with it.
+    expect(getComputedStyle(panel).position).toBe('relative');
+    host.remove();
+  });
+
   it('stand out from the window in every theme', async () => {
     const { readdirSync, readFileSync } = await import('node:fs' as string);
     const styles = readFileSync('src/styles.css', 'utf8') as string;
