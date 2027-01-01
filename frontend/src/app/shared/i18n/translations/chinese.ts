@@ -132,6 +132,25 @@ export const CHINESE: Record<string, string> = {
   'Commit message': '提交信息',
   'Commit the staged changes': '提交已暂存的更改',
   'Commit {count} files': '提交 {count} 个文件',
+  'A git hook of the project failed': '项目的 git 钩子失败',
+  'Commit without hooks': '不运行钩子直接提交',
+  'Push without hooks': '不运行钩子直接推送',
+  'Merge without hooks': '不运行钩子直接合并',
+  'Rebase without hooks': '不运行钩子直接变基',
+  'Pull without hooks': '不运行钩子直接拉取',
+  'Rename without hooks': '不运行钩子直接重命名',
+  'Delete without hooks': '不运行钩子直接删除',
+  'Restore without hooks': '不运行钩子直接恢复',
+  'It ran in a sandbox, without network, since an agent in one could have changed it. The branch is as it was. Without the hooks, nothing checks the commits that come in.':
+    '它在没有网络的沙盒中运行，因为沙盒中的代理可能修改过它。分支保持原样。不运行钩子时，合入的提交不会经过任何检查。',
+  'It ran in a sandbox, without network, since an agent in one could have changed it. The branch has its old name, here and on the remote. Without the hooks, nothing checks the push.':
+    '它在没有网络的沙盒中运行，因为沙盒中的代理可能修改过它。分支在本地和远程都保留原来的名称。不运行钩子时，推送不会经过任何检查。',
+  'It ran in a sandbox, without network, since an agent in one could have changed it. The branch is as it was, here and on the remote. Without the hooks, nothing checks this change, nor those of the other branches chosen with this one.':
+    '它在没有网络的沙盒中运行，因为沙盒中的代理可能修改过它。分支在本地和远程都保持原样。不运行钩子时，此更改以及一同选择的其他分支的更改都不会经过任何检查。',
+  'It ran in a sandbox, without network, since an agent in one could have changed it. Without the hooks, nothing checks the commit.':
+    '它在沙盒中运行，没有网络，因为沙盒中的代理可能修改过它。不运行钩子时，提交不会经过任何检查。',
+  'It ran in a sandbox, without network, since an agent in one could have changed it. Without the hooks, nothing checks the push, and the files of Git LFS are not sent.':
+    '它在沙盒中运行，没有网络，因为沙盒中的代理可能修改过它。不运行钩子时，推送不会经过任何检查，Git LFS 的文件也不会发送。',
   'Committed {hash}': '已提交 {hash}',
   'Connected as {account}': '已以 {account} 身份连接',
   'Connection failed': '连接失败',
@@ -316,6 +335,8 @@ export const CHINESE: Record<string, string> = {
     '自上次获取以来，{upstream} 没有可拉取的内容',
   'Nothing to push: {upstream} has every commit': '无需推送：{upstream} 已包含所有提交',
   'Nothing to stage': '没有可暂存的内容',
+  'Edits inside submodules are not shown: an agent ran in a sandbox in this project, and reading them could run its code outside of it.':
+    '未显示子模块内的修改：此项目中曾有代理在沙箱中运行，读取这些修改可能会在沙箱外执行其代码。',
   Notifications: '通知',
   'On its own': '独立运行',
   'One or two characters, emoji included': '一到两个字符，可包含表情符号',

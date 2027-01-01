@@ -48,6 +48,12 @@ export interface CommitActionRequest {
     "worktreePath": string;
     "hash": string;
     "name": string;
+
+    /**
+     * WithoutHooks skips the hooks of a merge or a rebase: only the user may
+     * choose it.
+     */
+    "withoutHooks": boolean;
 }
 
 /**
@@ -101,6 +107,11 @@ export interface DeleteBranchRequest {
      */
     "baseBranch": string;
     "kept": string[] | null;
+
+    /**
+     * WithoutHooks pushes without the hook: only the user may choose it.
+     */
+    "withoutHooks": boolean;
 }
 
 /**
@@ -163,6 +174,11 @@ export interface RenameBranchRequest {
      * remote the branch follows.
      */
     "renameRemote": boolean;
+
+    /**
+     * WithoutHooks pushes without the hook: only the user may choose it.
+     */
+    "withoutHooks": boolean;
 }
 
 /**
@@ -194,6 +210,11 @@ export interface RestoreBranchRequest {
     "name": string;
     "remote": string;
     "commit": string;
+
+    /**
+     * WithoutHooks pushes without the hook: only the user may choose it.
+     */
+    "withoutHooks": boolean;
 }
 
 /**

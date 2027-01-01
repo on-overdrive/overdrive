@@ -134,6 +134,25 @@ export const ARABIC: Record<string, string> = {
   'Commit message': 'رسالة الإيداع',
   'Commit the staged changes': 'إيداع التغييرات المجهّزة',
   'Commit {count} files': 'إيداع {count} ملفات',
+  'A git hook of the project failed': 'فشل خطاف git في المشروع',
+  'Commit without hooks': 'إنشاء الإيداع دون خطافات',
+  'Push without hooks': 'الدفع دون خطافات',
+  'Merge without hooks': 'الدمج دون خطافات',
+  'Rebase without hooks': 'إعادة التأسيس دون خطافات',
+  'Pull without hooks': 'السحب دون خطافات',
+  'Rename without hooks': 'إعادة التسمية دون خطافات',
+  'Delete without hooks': 'الحذف دون خطافات',
+  'Restore without hooks': 'الاستعادة دون خطافات',
+  'It ran in a sandbox, without network, since an agent in one could have changed it. The branch is as it was. Without the hooks, nothing checks the commits that come in.':
+    'عمل في بيئة معزولة دون شبكة، لأن وكيلًا في بيئة معزولة ربما عدّله. بقي الفرع كما كان. دون الخطافات، لا شيء يتحقق من الإيداعات الواردة.',
+  'It ran in a sandbox, without network, since an agent in one could have changed it. The branch has its old name, here and on the remote. Without the hooks, nothing checks the push.':
+    'عمل في بيئة معزولة دون شبكة، لأن وكيلًا في بيئة معزولة ربما عدّله. احتفظ الفرع باسمه القديم هنا وعلى المستودع البعيد. دون الخطافات، لا شيء يتحقق من الدفع.',
+  'It ran in a sandbox, without network, since an agent in one could have changed it. The branch is as it was, here and on the remote. Without the hooks, nothing checks this change, nor those of the other branches chosen with this one.':
+    'عمل في بيئة معزولة دون شبكة، لأن وكيلًا في بيئة معزولة ربما عدّله. بقي الفرع كما كان هنا وعلى المستودع البعيد. دون الخطافات، لا شيء يتحقق من هذا التغيير ولا من تغييرات الفروع الأخرى المختارة معه.',
+  'It ran in a sandbox, without network, since an agent in one could have changed it. Without the hooks, nothing checks the commit.':
+    'عمل داخل بيئة معزولة دون شبكة، لأن وكيلًا في بيئة معزولة ربما عدّله. دون الخطافات، لا شيء يتحقق من الإيداع.',
+  'It ran in a sandbox, without network, since an agent in one could have changed it. Without the hooks, nothing checks the push, and the files of Git LFS are not sent.':
+    'عمل داخل بيئة معزولة دون شبكة، لأن وكيلًا في بيئة معزولة ربما عدّله. دون الخطافات، لا شيء يتحقق من الدفع، ولا تُرسل ملفات Git LFS.',
   'Committed {hash}': 'تم إيداع {hash}',
   'Connected as {account}': 'متصل باسم {account}',
   'Connection failed': 'فشل الاتصال',
@@ -319,6 +338,8 @@ export const ARABIC: Record<string, string> = {
   'Nothing to pull from {upstream} since the last fetch': 'لا شيء لسحبه من {upstream} منذ آخر جلب',
   'Nothing to push: {upstream} has every commit': 'لا شيء للدفع: {upstream} يحتوي كل الإيداعات',
   'Nothing to stage': 'لا شيء لتجهيزه',
+  'Edits inside submodules are not shown: an agent ran in a sandbox in this project, and reading them could run its code outside of it.':
+    'لا تُعرض التعديلات داخل الوحدات الفرعية: عمل وكيل في بيئة معزولة في هذا المشروع، وقد تؤدي قراءتها إلى تشغيل شيفرته خارجها.',
   Notifications: 'الإشعارات',
   'On its own': 'بشكل مستقل',
   'One or two characters, emoji included': 'حرف أو حرفان، بما فيها الرموز التعبيرية',

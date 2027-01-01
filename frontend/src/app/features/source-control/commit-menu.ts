@@ -4,10 +4,12 @@ import {
   ReferenceKind,
   Service as SourceControlService,
   type Commit,
+  type CommitActionRequest,
 } from '@backend/features/sourcecontrol';
 import { ConfirmationStore } from '@core/dialogs/confirmation-store';
 import { ContextMenuStore, type MenuItem } from '@core/dialogs/context-menu-store';
 import { PromptStore } from '@core/dialogs/prompt-store';
+import { WithoutHooks } from '@core/dialogs/without-hooks';
 import { ToastStore } from '@core/notifications/toast-store';
 import { WorktreeChangesStore } from '@core/workspace/worktree-changes-store';
 import { I18nStore } from '@shared/i18n/i18n-store';
@@ -26,6 +28,7 @@ export class CommitMenu {
   private readonly toasts = inject(ToastStore);
   private readonly changes = inject(WorktreeChangesStore);
   private readonly i18n = inject(I18nStore);
+  private readonly withoutHooks = inject(WithoutHooks);
 
   /** Opens the menu; changed runs after an action that moved the history. */
   open(event: MouseEvent, commit: Commit, worktreePath: string, changed: () => void): void {
@@ -34,7 +37,7 @@ export class CommitMenu {
     const isHead = references.some(
       (reference) => reference.kind === ReferenceKind.ReferenceKindHead,
     );
-    const request = { worktreePath, hash: commit.hash, name: '' };
+    const request = { worktreePath, hash: commit.hash, name: '', withoutHooks: false };
     const act = (action: () => Promise<unknown>, success: string) => () =>
       void this.run(action, success, changed);
 
@@ -113,7 +116,7 @@ export class CommitMenu {
   }
 
   private async checkoutDetached(
-    request: { worktreePath: string; hash: string; name: string },
+    request: CommitActionRequest,
     short: string,
     changed: () => void,
   ): Promise<void> {
@@ -135,7 +138,7 @@ export class CommitMenu {
 
   private async create(
     kind: 'branch' | 'tag',
-    request: { worktreePath: string; hash: string; name: string },
+    request: CommitActionRequest,
     changed: () => void,
   ): Promise<void> {
     const name = await this.prompts.ask({
@@ -160,7 +163,7 @@ export class CommitMenu {
 
   private async integrate(
     kind: 'merge' | 'rebase',
-    request: { worktreePath: string; hash: string; name: string },
+    request: CommitActionRequest,
     target: string,
     changed: () => void,
   ): Promise<void> {
@@ -173,9 +176,16 @@ export class CommitMenu {
       confirmLabel: merge ? 'Merge' : 'Rebase',
       tone: 'primary',
     });
+    const integrate = (chosen: CommitActionRequest) =>
+      merge ? SourceControlService.Merge(chosen) : SourceControlService.Rebase(chosen);
     if (confirmed) {
       await this.run(
-        () => (merge ? SourceControlService.Merge(request) : SourceControlService.Rebase(request)),
+        () =>
+          this.withoutHooks.offer(
+            kind,
+            () => integrate(request),
+            () => integrate({ ...request, withoutHooks: true }),
+          ),
         this.i18n.t(merge ? 'Merged {target}' : 'Rebased onto {target}', { target }),
         changed,
       );
@@ -199,7 +209,7 @@ export class CommitMenu {
   }
 
   private async revert(
-    request: { worktreePath: string; hash: string; name: string },
+    request: CommitActionRequest,
     short: string,
     changed: () => void,
   ): Promise<void> {

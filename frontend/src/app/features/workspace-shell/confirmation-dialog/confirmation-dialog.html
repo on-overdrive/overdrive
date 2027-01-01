@@ -1,6 +1,9 @@
 @if (confirmations.pending(); as pending) {
   <app-dialog-frame [title]="pending.title" [width]="440" (closed)="confirmations.answer(false)">
     <p>{{ pending.message | t }}</p>
+    @if (pending.details) {
+      <pre>{{ pending.details }}</pre>
+    }
     <ng-container dialog-footer>
       @if (!pending.acknowledgeOnly) {
         <button type="button" class="button" (click)="confirmations.answer(false)">

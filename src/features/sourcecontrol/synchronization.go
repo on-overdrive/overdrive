@@ -21,6 +21,10 @@ const (
 	maximumFetchIntervalMinutes = 24 * 60
 	// networkTimeout stops a fetch or a pull stuck on an unreachable remote.
 	networkTimeout = 2 * time.Minute
+	// upstreamRevision is the branch the one checked out follows. What a
+	// protected pull does takes two commands: one reaches the remote, and the
+	// other writes the files in a sandbox.
+	upstreamRevision = "@{upstream}"
 )
 
 // Fetch updates the remote branches of the repository of a worktree, and
@@ -36,6 +40,16 @@ func (service *Service) Fetch(worktreePath string) error {
 // a branch that diverged from its upstream is refused, to be rebased with
 // PullRebase.
 func (service *Service) Pull(worktreePath string) error {
+	return service.pull(worktreePath, false)
+}
+
+// PullWithoutHooks pulls as Pull does, without any hook: only the user may
+// choose it.
+func (service *Service) PullWithoutHooks(worktreePath string) error {
+	return service.pull(worktreePath, true)
+}
+
+func (service *Service) pull(worktreePath string, withoutHooks bool) error {
 	status, err := service.pullableStatus(worktreePath)
 	if err != nil {
 		return err
@@ -43,20 +57,42 @@ func (service *Service) Pull(worktreePath string) error {
 	if status.Ahead > 0 && status.Behind > 0 {
 		return failures.New(failures.KindConflict, "the branch and "+status.Upstream+" have diverged")
 	}
-	return runOnNetwork(worktreePath, "the pull failed", "pull", "--ff-only", "--no-rebase")
+	if gitcommand.Protected(worktreePath) {
+		if err := runOnNetwork(worktreePath, "the pull failed", "fetch", "--quiet"); err != nil {
+			return err
+		}
+		return newIntegration(worktreePath, withoutHooks).run("", "merge", "--ff-only", upstreamRevision)
+	}
+	return runOnNetworkWith(runnerOf(worktreePath, withoutHooks), "the pull failed", "pull", "--ff-only", "--no-rebase")
 }
 
 // PullRebase replays the commits of the branch on top of its upstream,
-// setting uncommitted changes aside meanwhile. A rebase stopped by conflicts
-// is undone, leaving the branch as it was.
+// setting uncommitted changes aside meanwhile. A rebase stopped by conflicts,
+// or by a hook, is undone, leaving the branch as it was.
 func (service *Service) PullRebase(worktreePath string) error {
+	return service.pullRebase(worktreePath, false)
+}
+
+// PullRebaseWithoutHooks rebases as PullRebase does, without any hook: only the
+// user may choose it.
+func (service *Service) PullRebaseWithoutHooks(worktreePath string) error {
+	return service.pullRebase(worktreePath, true)
+}
+
+func (service *Service) pullRebase(worktreePath string, withoutHooks bool) error {
 	if _, err := service.pullableStatus(worktreePath); err != nil {
 		return err
 	}
-	err := runOnNetwork(worktreePath, "the rebase failed", "pull", "--rebase", "--autostash")
+	if gitcommand.Protected(worktreePath) {
+		if err := runOnNetwork(worktreePath, "the rebase failed", "fetch", "--quiet"); err != nil {
+			return err
+		}
+		return newIntegration(worktreePath, withoutHooks).run(rebaseConflicts, "rebase", "--autostash", "--fork-point", upstreamRevision)
+	}
+	err := runOnNetworkWith(runnerOf(worktreePath, withoutHooks), "the rebase failed", "pull", "--rebase", "--autostash")
 	if err != nil && rebaseInProgress(worktreePath) {
 		_, _ = run(worktreePath, "rebase", "--abort")
-		return failures.New(failures.KindConflict, "the rebase met conflicts and was undone; rebase in a terminal to resolve them")
+		return failures.New(failures.KindConflict, rebaseConflicts)
 	}
 	return err
 }
@@ -118,11 +154,18 @@ func rebaseInProgress(worktreePath string) bool {
 // runOnNetwork runs a git command that reaches a remote, within a timeout,
 // and reports what git said when it fails.
 func runOnNetwork(worktreePath string, message string, arguments ...string) error {
+	return runOnNetworkWith(gitcommand.NewRunner(worktreePath), message, arguments...)
+}
+
+func runOnNetworkWith(runner *gitcommand.Runner, message string, arguments ...string) error {
 	ctx, cancel := context.WithTimeout(context.Background(), networkTimeout)
 	defer cancel()
-	_, err := gitcommand.NewRunner(worktreePath).Run(ctx, arguments...)
+	_, err := runner.Run(ctx, arguments...)
 	if err == nil {
 		return nil
+	}
+	if failure := gitFailure(message, err); saysWhy(failure) {
+		return failure
 	}
 	if ctx.Err() != nil {
 		return failures.Wrap(failures.KindGitFailed, message+": the remote did not answer", err)

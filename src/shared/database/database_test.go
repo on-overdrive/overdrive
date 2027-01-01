@@ -76,3 +76,53 @@ func TestTheMovesSurviveTheirNewTable(t *testing.T) {
 		t.Fatalf("kept %d moves, %v", kept, err)
 	}
 }
+
+// Agents ran in the sandbox before their projects were remembered.
+func TestTheProjectsOfFormerSandboxesAreRemembered(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "test.db")
+	connection, err := sql.Open("sqlite", path+connectionOptions)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer connection.Close()
+	connection.SetMaxOpenConns(1)
+	run := func(statement string) {
+		t.Helper()
+		if _, err := connection.Exec(statement); err != nil {
+			t.Fatal(err)
+		}
+	}
+	names, err := fs.Glob(migrationFiles, "migrations/*.sql")
+	if err != nil {
+		t.Fatal(err)
+	}
+	const added = "migrations/0030_sandboxed_projects.sql"
+	run(`CREATE TABLE schema_migrations (name TEXT PRIMARY KEY)`)
+	for _, name := range names {
+		if name < added {
+			if err := applyMigration(connection, name); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	for project, sandbox := range map[string]string{"confined": "on", "free": "off", "older": ""} {
+		run(`INSERT INTO projects (id, name, path, base_branch, created_at) VALUES ('` + project + `', 'p', '/` + project + `', 'main', '')`)
+		for _, number := range []string{"1", "2"} {
+			identifier := project + number
+			run(`INSERT INTO tasks (id, project_id, title, branch, worktree_path, start_point, provider_identifier, status, created_at, updated_at)
+				VALUES ('` + identifier + `', '` + project + `', 't', 'b', '/w', 'main', 'claude-code', 'idle', '', '')`)
+			run(`INSERT INTO agent_sessions (id, task_id, provider_identifier, started_at, sandbox) VALUES ('` + identifier + `', '` + identifier + `', 'claude-code', '', '` + sandbox + `')`)
+		}
+	}
+	if err := applyMigration(connection, added); err != nil {
+		t.Fatal(err)
+	}
+	var count int
+	var project string
+	if err := connection.QueryRow(`SELECT COUNT(*), MAX(project_id) FROM sandboxed_projects`).Scan(&count, &project); err != nil {
+		t.Fatal(err)
+	}
+	if count != 1 || project != "confined" {
+		t.Errorf("%d projects remembered, the last one %q; want only the confined one", count, project)
+	}
+}

@@ -139,6 +139,25 @@ export const SPANISH: Record<string, string> = {
   'Commit message': 'Mensaje del commit',
   'Commit the staged changes': 'Hacer commit de los cambios preparados',
   'Commit {count} files': 'Hacer commit de {count} archivos',
+  'A git hook of the project failed': 'Un hook de git del proyecto ha fallado',
+  'Commit without hooks': 'Hacer commit sin hooks',
+  'Push without hooks': 'Subir sin hooks',
+  'Merge without hooks': 'Fusionar sin hooks',
+  'Rebase without hooks': 'Hacer rebase sin hooks',
+  'Pull without hooks': 'Hacer pull sin hooks',
+  'Rename without hooks': 'Renombrar sin hooks',
+  'Delete without hooks': 'Eliminar sin hooks',
+  'Restore without hooks': 'Restaurar sin hooks',
+  'It ran in a sandbox, without network, since an agent in one could have changed it. The branch is as it was. Without the hooks, nothing checks the commits that come in.':
+    'Se ejecutó en un sandbox, sin red, porque un agente que trabaja en uno pudo modificarlo. La rama está como antes. Sin los hooks, nada comprueba los commits que llegan.',
+  'It ran in a sandbox, without network, since an agent in one could have changed it. The branch has its old name, here and on the remote. Without the hooks, nothing checks the push.':
+    'Se ejecutó en un sandbox, sin red, porque un agente que trabaja en uno pudo modificarlo. La rama conserva su nombre anterior, aquí y en el remoto. Sin los hooks, nada comprueba el push.',
+  'It ran in a sandbox, without network, since an agent in one could have changed it. The branch is as it was, here and on the remote. Without the hooks, nothing checks this change, nor those of the other branches chosen with this one.':
+    'Se ejecutó en un sandbox, sin red, porque un agente que trabaja en uno pudo modificarlo. La rama está como antes, aquí y en el remoto. Sin los hooks, nada comprueba este cambio ni los de las demás ramas elegidas con esta.',
+  'It ran in a sandbox, without network, since an agent in one could have changed it. Without the hooks, nothing checks the commit.':
+    'Se ejecutó en un sandbox, sin red, porque un agente que trabaja en uno pudo modificarlo. Sin los hooks, nada comprueba el commit.',
+  'It ran in a sandbox, without network, since an agent in one could have changed it. Without the hooks, nothing checks the push, and the files of Git LFS are not sent.':
+    'Se ejecutó en un sandbox, sin red, porque un agente que trabaja en uno pudo modificarlo. Sin los hooks, nada comprueba la subida y los archivos de Git LFS no se suben.',
   'Committed {hash}': 'Commit {hash} hecho',
   'Connected as {account}': 'Conectado como {account}',
   'Connection failed': 'Error de conexión',
@@ -330,6 +349,8 @@ export const SPANISH: Record<string, string> = {
   'Nothing to push: {upstream} has every commit':
     'Nada que subir: {upstream} tiene todos los commits',
   'Nothing to stage': 'Nada que preparar',
+  'Edits inside submodules are not shown: an agent ran in a sandbox in this project, and reading them could run its code outside of it.':
+    'No se muestran los cambios dentro de los submódulos: un agente se ejecutó en un sandbox en este proyecto, y leerlos podría ejecutar su código fuera de él.',
   Notifications: 'Notificaciones',
   'On its own': 'Por separado',
   'One or two characters, emoji included': 'Uno o dos caracteres, emojis incluidos',

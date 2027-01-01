@@ -27,6 +27,9 @@ const sessionColumns = `id, task_id, terminal_id, provider_identifier, provider_
 
 // Start records a new session.
 func (repository *Repository) Start(session domain.AgentSession) error {
+	if err := repository.noteSandbox(session); err != nil {
+		return err
+	}
 	_, err := repository.database.Exec(`INSERT INTO agent_sessions (id, task_id, terminal_id, provider_identifier, provider_session_identifier, started_at, work, model, effort, account, sandbox, mode, mode_chosen) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		session.ID, session.TaskID, session.TerminalID, session.ProviderIdentifier, session.ProviderSessionIdentifier, database.FormatTime(session.StartedAt), string(session.Work), session.Choice.Model, session.Choice.Effort, session.Account, string(session.Sandbox), session.Mode, session.ModeChosen)
 	if err != nil {
@@ -38,6 +41,9 @@ func (repository *Repository) Start(session domain.AgentSession) error {
 // Reopen records that a resumed session runs again, and has not ended: when
 // its latest run started, in which terminal, sandbox and mode, with which model.
 func (repository *Repository) Reopen(session domain.AgentSession) error {
+	if err := repository.noteSandbox(session); err != nil {
+		return err
+	}
 	_, err := repository.database.Exec(`UPDATE agent_sessions SET terminal_id = ?, started_at = ?, ended_at = '', exit_code = NULL, sandbox = ?, mode = ?, mode_chosen = ?, model = ?, effort = ? WHERE id = ?`,
 		session.TerminalID, database.FormatTime(session.StartedAt), string(session.Sandbox), session.Mode, session.ModeChosen, session.Choice.Model, session.Choice.Effort, session.ID)
 	if err != nil {

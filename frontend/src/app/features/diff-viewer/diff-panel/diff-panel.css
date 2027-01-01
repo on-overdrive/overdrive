@@ -13,6 +13,10 @@ header {
   padding: var(--space-6) var(--space-5) var(--space-5);
 }
 
+app-hidden-submodules-note {
+  padding: 0 var(--space-5) var(--space-5);
+}
+
 .heading {
   display: flex;
   flex-direction: column;

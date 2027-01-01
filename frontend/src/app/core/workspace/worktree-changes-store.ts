@@ -33,6 +33,8 @@ export class WorktreeChangesStore {
   readonly againstBase = signal<FileChange[]>([]);
   readonly staged = signal<FileChange[]>([]);
   readonly unstaged = signal<FileChange[]>([]);
+  /** The edits inside the submodules are left out of these changes. */
+  readonly hidesSubmoduleEdits = signal(false);
   readonly loading = signal(false);
   readonly error = signal('');
   private watchedTaskId = '';
@@ -80,10 +82,11 @@ export class WorktreeChangesStore {
     this.loading.set(true);
     await this.comparisonBases.loaded;
     // A base branch deleted since leaves the staged and unstaged changes readable.
-    const [againstBase, staged, unstaged] = await Promise.allSettled([
+    const [againstBase, staged, unstaged, hidesSubmoduleEdits] = await Promise.allSettled([
       DiffsService.AgainstBase(task.worktreePath, this.baseBranch()),
       DiffsService.Staged(task.worktreePath),
       DiffsService.Unstaged(task.worktreePath),
+      DiffsService.HidesSubmoduleEdits(task.worktreePath),
     ]);
     if (count !== this.refreshCount) {
       return;
@@ -96,6 +99,9 @@ export class WorktreeChangesStore {
     }
     if (unstaged.status === 'fulfilled') {
       this.unstaged.set(unstaged.value ?? []);
+    }
+    if (hidesSubmoduleEdits.status === 'fulfilled') {
+      this.hidesSubmoduleEdits.set(hidesSubmoduleEdits.value);
     }
     const failed = [againstBase, staged, unstaged].find((result) => result.status === 'rejected');
     this.error.set(failed ? readFailure(failed.reason).message : '');
@@ -140,6 +146,7 @@ export class WorktreeChangesStore {
     this.againstBase.set([]);
     this.staged.set([]);
     this.unstaged.set([]);
+    this.hidesSubmoduleEdits.set(false);
     if (task && inDesktopHost()) {
       void DiffsService.Watch(task.id, task.worktreePath);
       void this.refresh();

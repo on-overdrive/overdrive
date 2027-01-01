@@ -306,6 +306,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - An agent in the sandbox can no longer open another folder to its next start
   by rewriting the git files of its worktree: the git folder it may write is
   the one git laid out for the worktree, which names it back.
+- Reading a repository no longer runs the code an agent in the sandbox left in
+  it. Git runs the hooks, filters, diff and merge drivers and file monitors a
+  repository sets up, and Overdrive runs git outside the sandbox: having the
+  changes of a task on screen was enough. Once an agent ran in the sandbox in a
+  project, Overdrive reads its changes, history and files without running any of
+  them. The edits inside submodules no longer show there, which the changes tell,
+  and files that go through a filter, such as those of Git LFS, may show as
+  modified. Nothing changes in the other projects.
+- In the same projects, what changes the repository runs in the sandbox of the
+  agents, with its hooks and filters, or does not run when the sandbox cannot
+  start. A link an agent leaves in the git folder no longer leads git to your
+  other files, and the temporary folder of git there is out of its reach. When a
+  hook stops a commit, a push, a merge, a rebase, a pull or the change of a
+  branch on its remote, read what it said and choose to go on without the hooks;
+  giving up leaves the branch as it was. Fetches, pushes and signatures run
+  outside, in a copy, with your own configuration of git: they refuse a setting
+  of the repository that could run a program on the way to its remote, and sign
+  only the commits you asked for. What would change `.claude/settings.json`,
+  `.mcp.json` and the like is refused before it starts. The babysitter skips the
+  hooks there, and so do new worktrees.
+- Starting an agent, removing a task, copying its shared files and hiding the
+  files of Overdrive from git no longer follow a link an agent in the sandbox
+  left on the way. The context of a task, a handoff and the plugins of OpenCode,
+  Pi and Kimi Code are written in the worktree or not at all.
 
 ## [0.29.0] - 2026-12-19
 

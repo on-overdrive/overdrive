@@ -223,6 +223,96 @@ command starts, like `./deploy.sh`. The command runs with all your rights, for
 answer for 10 minutes counts as denied. On Windows, where the sandbox holds the
 whole agent, agents cannot leave it yet.
 
+## Reading a repository an agent in the sandbox could write
+
+Git runs programs a repository sets up, such as hooks, filters, diff and merge
+drivers and file monitors. An agent in the sandbox can write such a program, or
+add a nested repository that names one, and Overdrive runs git outside the
+sandbox. So once an agent ran in the sandbox in a project, and from then on,
+Overdrive reads its worktrees and its main checkout without running any program:
+
+- The reads use a configuration of their own, with only the settings that name
+  no program, such as the ignored files or the line endings.
+- The edits inside submodules are not shown, only that a submodule is at another
+  commit. The changes say so.
+- Files that go through a filter, such as those of Git LFS or git-crypt, are
+  compared as they are on the disk, so they may show as modified.
+- An object missing from a partial clone is not fetched.
+
+This covers the changes, the history, the branches, the search and what deleting
+a worktree would lose.
+
+## Changing a repository an agent in the sandbox could write
+
+In the same projects, what Overdrive changes runs in the sandbox of the agents,
+with the hooks, the filters and the merge drivers of the repository: staging,
+discarding, commits, merges, rebases, reverts and changes of branch. There, a
+hook writes only to the worktree, its git repository, the package caches and a
+temporary folder. It reads no credentials and reaches local ports only; on
+Windows, neither what it reads nor the network is limited. When the sandbox
+cannot start, nothing runs and Overdrive says why.
+
+- When a hook stops a commit, a push, a merge, a rebase or a pull, or the change
+  of a branch on its remote, Overdrive shows what it said and offers to go on
+  without the hooks. It never skips them by itself. Giving up leaves the branch
+  as it was, but what a pull fetched stays. Without the hooks, git still runs in
+  the sandbox.
+- Git follows the links it finds in a git folder, and an agent can leave some
+  there. So everything that writes to the repository does it in the sandbox,
+  branches and tags included, where a link leads nowhere else. Nothing runs when
+  the worktree or the git folder has itself become a link, and the message names
+  it. A project you moved yourself, leaving a link in its place, still works as
+  long as no agent in the sandbox can write where that link is.
+- What Overdrive writes itself for an agent, such as the context of its task or a
+  plugin, goes through no link either. When `.overdrive` or `.opencode` is one in
+  the worktree, the agent does not start and the message names it.
+- The temporary folder of these commands is one of Overdrive, where no agent in
+  the sandbox writes, the same as for the checks. A package cache that is a link,
+  such as an `~/.npm` moved to another disk, stays read only for the hooks.
+- Your commits are signed once the sandbox ended, with the program of your own
+  configuration of git. A commit that cannot be signed is undone. Only the
+  commits you asked for are signed: when a hook or an agent added others, none
+  is, all stay and Overdrive says so. A hook still can change the files of a
+  commit before you sign it, as hooks that format code do.
+- Fetches, pushes and signatures need your credentials or your keys, so they run
+  outside the sandbox, without any hook and with your own configuration, in a
+  copy of what names the commits. What they bring then enters the repository from
+  inside the sandbox. The `pre-push` hook runs in the sandbox before. A pull is a
+  fetch, then a merge or a rebase.
+- A setting of the repository that tells how to reach a remote is refused when it
+  could run a program or send a password elsewhere, such as `http.proxy` or a
+  `core.sshCommand` that does more than choose a key. Set it in your own
+  configuration, with `git config --global`. A remote in a folder the agents may
+  write is refused too.
+- The babysitter skips the hooks. So do the worktrees of the tasks when they are
+  added or removed: a `post-checkout` hook does not run there. Use the scripts of
+  the project to prepare a new worktree.
+- A merge, a rebase, a pull, a cherry-pick, a revert or a change of branch that
+  would change what the sandbox protects, such as `.claude/settings.json` or
+  `.mcp.json`, is refused before it starts: do it in a terminal. On Windows the
+  sandbox does not protect these files, and nothing is refused.
+- Git LFS downloads nothing in the sandbox: a file it lacks stays a pointer until
+  you run `git lfs pull`. Pushing without the hooks does not send its files.
+
+Some ways are not closed:
+
+- On Windows, the programs a read could run are turned off by name rather than
+  left out, so one an agent adds at that very moment could still run. Creating,
+  renaming and deleting a branch also happen outside the sandbox there, and
+  follow a folder an agent linked elsewhere.
+- On Linux and Windows, a program that puts a link in place of a folder at the
+  very moment the sandbox opens it can still open another one, as for
+  [the checks of a stage](workflows.md#before-a-task-moves-on). It needs a folder
+  where an agent in the sandbox writes: a worktree kept beside the repository is
+  in none.
+- A worktree kept inside a folder an agent in the sandbox works in, such as the
+  main checkout, is reached through folders that agent can replace by links. One
+  that leads to another repository with a folder of the same name opens it.
+- Saving a file from the editor or the review, and a download over SSH, look for
+  links that leave the worktree, then write: one put in between is followed.
+- Cloning a project into a folder where an agent in the sandbox works writes
+  there outside the sandbox.
+
 ## Pull requests
 
 `overdrive review board` lists your open pull requests on the connected forges,

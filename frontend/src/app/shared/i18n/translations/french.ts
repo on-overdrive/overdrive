@@ -139,6 +139,25 @@ export const FRENCH: Record<string, string> = {
   'Commit message': 'Message de commit',
   'Commit the staged changes': 'Commiter les changements indexés',
   'Commit {count} files': 'Commiter {count} fichiers',
+  'A git hook of the project failed': 'Un hook git du projet a échoué',
+  'Commit without hooks': 'Commiter sans les hooks',
+  'Push without hooks': 'Pousser sans les hooks',
+  'Merge without hooks': 'Fusionner sans les hooks',
+  'Rebase without hooks': 'Rebaser sans les hooks',
+  'Pull without hooks': 'Récupérer sans les hooks',
+  'Rename without hooks': 'Renommer sans les hooks',
+  'Delete without hooks': 'Supprimer sans les hooks',
+  'Restore without hooks': 'Restaurer sans les hooks',
+  'It ran in a sandbox, without network, since an agent in one could have changed it. The branch is as it was. Without the hooks, nothing checks the commits that come in.':
+    'Il s’est exécuté dans un bac à sable, sans réseau, car un agent qui travaille dans un bac à sable a pu le modifier. La branche est comme avant. Sans les hooks, rien ne vérifie les commits qui arrivent.',
+  'It ran in a sandbox, without network, since an agent in one could have changed it. The branch has its old name, here and on the remote. Without the hooks, nothing checks the push.':
+    'Il s’est exécuté dans un bac à sable, sans réseau, car un agent qui travaille dans un bac à sable a pu le modifier. La branche garde son ancien nom, ici et sur le dépôt distant. Sans les hooks, rien ne vérifie l’envoi.',
+  'It ran in a sandbox, without network, since an agent in one could have changed it. The branch is as it was, here and on the remote. Without the hooks, nothing checks this change, nor those of the other branches chosen with this one.':
+    'Il s’est exécuté dans un bac à sable, sans réseau, car un agent qui travaille dans un bac à sable a pu le modifier. La branche est comme avant, ici et sur le dépôt distant. Sans les hooks, rien ne vérifie ce changement, ni ceux des autres branches choisies avec celle-ci.',
+  'It ran in a sandbox, without network, since an agent in one could have changed it. Without the hooks, nothing checks the commit.':
+    'Il s’est exécuté dans un bac à sable, sans réseau, car un agent qui travaille dans un bac à sable a pu le modifier. Sans les hooks, rien ne vérifie le commit.',
+  'It ran in a sandbox, without network, since an agent in one could have changed it. Without the hooks, nothing checks the push, and the files of Git LFS are not sent.':
+    'Il s’est exécuté dans un bac à sable, sans réseau, car un agent qui travaille dans un bac à sable a pu le modifier. Sans les hooks, rien ne vérifie l’envoi, et les fichiers de Git LFS ne sont pas envoyés.',
   'Committed {hash}': '{hash} commité',
   'Connected as {account}': 'Connecté en tant que {account}',
   'Connection failed': 'Échec de la connexion',
@@ -332,6 +351,8 @@ export const FRENCH: Record<string, string> = {
   'Nothing to push: {upstream} has every commit':
     'Rien à pousser : {upstream} a déjà tous les commits',
   'Nothing to stage': 'Rien à indexer',
+  'Edits inside submodules are not shown: an agent ran in a sandbox in this project, and reading them could run its code outside of it.':
+    'Les modifications dans les sous-modules ne sont pas affichées : un agent a tourné dans un bac à sable dans ce projet, et les lire pourrait exécuter son code en dehors.',
   Notifications: 'Notifications',
   'On its own': 'Indépendant',
   'One or two characters, emoji included': 'Un ou deux caractères, emoji compris',

@@ -9,12 +9,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
   selector: 'app-confirmation-dialog',
   imports: [TranslatePipe, DialogFrame, Autofocus],
   templateUrl: './confirmation-dialog.html',
-  styles: `
-    p {
-      margin: 0;
-      color: var(--color-text-muted);
-    }
-  `,
+  styleUrl: './confirmation-dialog.css',
 })
 export class ConfirmationDialog {
   protected readonly confirmations = inject(ConfirmationStore);

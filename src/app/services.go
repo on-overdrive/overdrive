@@ -69,6 +69,7 @@ import (
 	"github.com/overdrive-app/overdrive/src/shared/database"
 	"github.com/overdrive-app/overdrive/src/shared/eventbus"
 	"github.com/overdrive-app/overdrive/src/shared/executablelookup"
+	"github.com/overdrive-app/overdrive/src/shared/gitcommand"
 	"github.com/overdrive-app/overdrive/src/shared/secrets"
 	"github.com/overdrive-app/overdrive/src/shared/terminalhost"
 	"github.com/wailsapp/wails/v3/pkg/application"
@@ -185,6 +186,8 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 	projectRepository := projects.NewRepository(connection)
 	gitWorktrees := worktrees.NewManager()
 	sessionRepository := sessions.NewRepository(connection)
+	sandboxed := sandboxedRepositories{folders: sessionRepository}
+	gitcommand.Protect(gitProtection(paths, sandboxed))
 	layoutRepository := layouts.NewRepository(connection)
 	profileRepository := contexts.NewProfileRepository(paths.ProfilesDirectory())
 	taskContextRepository := contexts.NewTaskContextRepository(connection)

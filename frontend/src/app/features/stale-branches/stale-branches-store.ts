@@ -1,8 +1,10 @@
 import { computed, DestroyRef, effect, inject, Injectable, signal, untracked } from '@angular/core';
 import { Service as SourceControlService, type StaleBranch } from '@backend/features/sourcecontrol';
 import { UnpromptedDialogs } from '@core/dialogs/unprompted-dialogs';
+import { WithoutHooks, type HookedAction } from '@core/dialogs/without-hooks';
 import { ToastStore } from '@core/notifications/toast-store';
 import { inDesktopHost } from '@core/runtime/desktop-host';
+import { readFailure } from '@core/runtime/failure';
 import { ProjectsStore } from '@core/workspace/projects-store';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import {
@@ -26,6 +28,11 @@ const UNDO_DURATION_MILLISECONDS = 30_000;
 /** How often the branches of every project are looked at again. */
 const SCAN_INTERVAL_MILLISECONDS = 60 * 60 * 1000;
 
+type BranchChange = (withoutHooks: boolean) => Promise<void>;
+
+/** Whether the user chose not to go on without the hook that failed. */
+const givenUp = (error: unknown) => readFailure(error).kind === 'hookFailed';
+
 /**
  * The local and remote branches without a commit for a while, in every
  * project, and the dialog offering to delete them. Off by default; the
@@ -36,6 +43,7 @@ export class StaleBranchesStore {
   private readonly projects = inject(ProjectsStore);
   private readonly toasts = inject(ToastStore);
   private readonly i18n = inject(I18nStore);
+  private readonly withoutHooks = inject(WithoutHooks);
   private readonly unpromptedDialogs = inject(UnpromptedDialogs);
 
   readonly enabled = signal(readStored(ENABLED_STORAGE_KEY) === 'true');
@@ -134,6 +142,7 @@ export class StaleBranchesStore {
   async delete(selected: ProjectBranch[]): Promise<number> {
     this.deleting.set(true);
     const deleted: ProjectBranch[] = [];
+    const push = this.pushes('delete');
     try {
       for (const { projectId, branch } of selected) {
         const project = this.projects.find(projectId);
@@ -141,18 +150,24 @@ export class StaleBranchesStore {
           continue;
         }
         try {
-          await SourceControlService.DeleteBranch({
-            repositoryPath: project.path,
-            name: branch.name,
-            remote: branch.remote,
-            commit: branch.commit,
-            baseBranch: project.baseBranch,
-            kept: [...this.kept()],
-          });
+          await push((withoutHooks) =>
+            SourceControlService.DeleteBranch({
+              repositoryPath: project.path,
+              name: branch.name,
+              remote: branch.remote,
+              commit: branch.commit,
+              baseBranch: project.baseBranch,
+              kept: [...this.kept()],
+              withoutHooks,
+            }),
+          );
           this.forget(projectId, branch);
           deleted.push({ projectId, branch });
         } catch (error) {
           this.toasts.showFailure(error);
+          if (givenUp(error)) {
+            break;
+          }
         }
       }
     } finally {
@@ -173,18 +188,22 @@ export class StaleBranchesStore {
   /** Creates branches deleted earlier again, on the commit they were on. */
   async restore(branches: ProjectBranch[]): Promise<void> {
     let restored = 0;
+    const push = this.pushes('restore');
     for (const { projectId, branch } of branches) {
       const project = this.projects.find(projectId);
       if (!project) {
         continue;
       }
       try {
-        await SourceControlService.RestoreBranch({
-          repositoryPath: project.path,
-          name: branch.name,
-          remote: branch.remote,
-          commit: branch.commit,
-        });
+        await push((withoutHooks) =>
+          SourceControlService.RestoreBranch({
+            repositoryPath: project.path,
+            name: branch.name,
+            remote: branch.remote,
+            commit: branch.commit,
+            withoutHooks,
+          }),
+        );
         restored++;
         const key = branchKey(projectId, branch);
         this.deleted.update((deleted) =>
@@ -192,11 +211,28 @@ export class StaleBranchesStore {
         );
       } catch (error) {
         this.toasts.showFailure(error);
+        if (givenUp(error)) {
+          break;
+        }
       }
     }
     if (restored > 0) {
       this.toasts.show(this.i18n.t('{count} branches restored', { count: restored }), 'success');
     }
+  }
+
+  /** Runs the changes of several branches; going on without hooks holds for those left. */
+  private pushes(action: HookedAction): (change: BranchChange) => Promise<void> {
+    let skipped = false;
+    return (change) =>
+      this.withoutHooks.offer(
+        action,
+        () => change(skipped),
+        () => {
+          skipped = true;
+          return change(true);
+        },
+      );
   }
 
   show(): void {

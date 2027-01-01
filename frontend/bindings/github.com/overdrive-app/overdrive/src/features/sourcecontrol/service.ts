@@ -45,7 +45,9 @@ export function CherryPick(request: $models.CommitActionRequest): $CancellablePr
 }
 
 /**
- * Commit records the staged changes and returns the new commit hash.
+ * Commit records the staged changes and returns the new commit hash. Where an
+ * agent in a sandbox could write, the hooks run in that sandbox: one that fails
+ * is a failure of its own kind, as is a sandbox that does not start.
  */
 export function Commit(worktreePath: string, message: string): $CancellablePromise<string> {
     return $Call.ByID(3171395531, worktreePath, message);
@@ -57,6 +59,14 @@ export function Commit(worktreePath: string, message: string): $CancellablePromi
  */
 export function CommitDetails(worktreePath: string, hash: string): $CancellablePromise<$models.CommitDetails> {
     return $Call.ByID(2634276395, worktreePath, hash);
+}
+
+/**
+ * CommitWithoutHooks commits as Commit does, without any hook: only the user
+ * may choose it.
+ */
+export function CommitWithoutHooks(worktreePath: string, message: string): $CancellablePromise<string> {
+    return $Call.ByID(829115515, worktreePath, message);
 }
 
 /**
@@ -131,7 +141,8 @@ export function History(request: $models.HistoryRequest): $CancellablePromise<$m
  * Merge merges a commit into the branch of the worktree. Name, when given,
  * names the branch to merge, so the merge commit tells it; otherwise the
  * commit is merged by its hash. Uncommitted changes are set aside meanwhile.
- * A merge stopped by conflicts is undone, leaving the branch as it was.
+ * A merge stopped by conflicts, or by a hook, is undone, leaving the branch as
+ * it was.
  */
 export function Merge(request: $models.CommitActionRequest): $CancellablePromise<void> {
     return $Call.ByID(3070386126, request);
@@ -148,26 +159,50 @@ export function Pull(worktreePath: string): $CancellablePromise<void> {
 
 /**
  * PullRebase replays the commits of the branch on top of its upstream,
- * setting uncommitted changes aside meanwhile. A rebase stopped by conflicts
- * is undone, leaving the branch as it was.
+ * setting uncommitted changes aside meanwhile. A rebase stopped by conflicts,
+ * or by a hook, is undone, leaving the branch as it was.
  */
 export function PullRebase(worktreePath: string): $CancellablePromise<void> {
     return $Call.ByID(2238911613, worktreePath);
 }
 
 /**
+ * PullRebaseWithoutHooks rebases as PullRebase does, without any hook: only the
+ * user may choose it.
+ */
+export function PullRebaseWithoutHooks(worktreePath: string): $CancellablePromise<void> {
+    return $Call.ByID(3491501141, worktreePath);
+}
+
+/**
+ * PullWithoutHooks pulls as Pull does, without any hook: only the user may
+ * choose it.
+ */
+export function PullWithoutHooks(worktreePath: string): $CancellablePromise<void> {
+    return $Call.ByID(1799194853, worktreePath);
+}
+
+/**
  * Push sends the branch to its upstream, setting origin as upstream on the
- * first push. It never forces.
+ * first push. It never forces. Its hook runs as those of Commit do.
  */
 export function Push(worktreePath: string): $CancellablePromise<void> {
     return $Call.ByID(1746320214, worktreePath);
 }
 
 /**
+ * PushWithoutHooks pushes as Push does, without any hook: only the user may
+ * choose it.
+ */
+export function PushWithoutHooks(worktreePath: string): $CancellablePromise<void> {
+    return $Call.ByID(2475288086, worktreePath);
+}
+
+/**
  * Rebase replays the commits of the branch of the worktree on top of a
  * commit, or of the branch Name names. Uncommitted changes are set aside
- * meanwhile. A rebase stopped by conflicts is undone, leaving the branch as
- * it was.
+ * meanwhile. A rebase stopped by conflicts, or by a hook, is undone, leaving
+ * the branch as it was.
  */
 export function Rebase(request: $models.CommitActionRequest): $CancellablePromise<void> {
     return $Call.ByID(1413809886, request);

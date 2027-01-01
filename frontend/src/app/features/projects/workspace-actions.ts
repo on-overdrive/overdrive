@@ -6,6 +6,7 @@ import type { Shell } from '@backend/features/terminals';
 import { Service as SourceControlService } from '@backend/features/sourcecontrol';
 import { ConfirmationStore } from '@core/dialogs/confirmation-store';
 import { PromptStore } from '@core/dialogs/prompt-store';
+import { WithoutHooks } from '@core/dialogs/without-hooks';
 import { IssueTrackersStore } from '@core/integrations/issue-trackers-store';
 import type { MenuItem } from '@core/dialogs/context-menu-store';
 import { ToastStore } from '@core/notifications/toast-store';
@@ -57,6 +58,7 @@ export class WorkspaceActions {
   private readonly prompts = inject(PromptStore);
   private readonly editors = inject(EditorsStore);
   private readonly i18n = inject(I18nStore);
+  private readonly withoutHooks = inject(WithoutHooks);
   private readonly filters = inject(ProjectFilterStore);
   private readonly hookSetup = inject(WorktreeHookSetupStore);
   private readonly agents = inject(AgentsStore);
@@ -412,11 +414,18 @@ export class WorkspaceActions {
       return;
     }
     try {
-      const renamed = await SourceControlService.RenameBranch({
-        worktreePath: workspace.worktreePath,
-        name: answer.value,
-        renameRemote: answer.checked,
-      });
+      const rename = (withoutHooks: boolean) =>
+        SourceControlService.RenameBranch({
+          worktreePath: workspace.worktreePath,
+          name: answer.value,
+          renameRemote: answer.checked,
+          withoutHooks,
+        });
+      const renamed = await this.withoutHooks.offer(
+        'rename',
+        () => rename(false),
+        () => rename(true),
+      );
       this.toasts.show(
         renamed.renamedRemote
           ? this.i18n.t('Renamed to {name}, here and on the remote', { name: renamed.name })
