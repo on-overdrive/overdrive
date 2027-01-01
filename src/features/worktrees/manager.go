@@ -30,8 +30,11 @@ func (manager *Manager) Create(ctx context.Context, request CreateRequest) (Work
 	runner := gitcommand.NewRunner(request.RepositoryPath)
 
 	parentDirectory := worktreesDirectory(request.RepositoryPath, request.Directory)
-	if err := os.MkdirAll(parentDirectory, 0o755); err != nil {
-		return Worktree{}, fmt.Errorf("creating the worktrees directory: %w", err)
+	// Where an agent may have left links, git makes it in the sandbox.
+	if !gitcommand.Exposed(parentDirectory) {
+		if err := os.MkdirAll(parentDirectory, 0o755); err != nil {
+			return Worktree{}, fmt.Errorf("creating the worktrees directory: %w", err)
+		}
 	}
 
 	slug := Slugify(request.Title)
@@ -256,7 +259,11 @@ func (manager *Manager) ExcludeFromGit(ctx context.Context, repositoryPath strin
 	if err != nil {
 		return fmt.Errorf("locating the git directory: %w", err)
 	}
-	excludePath := filepath.Join(strings.TrimSpace(output), "info", "exclude")
+	shared := strings.TrimSpace(output)
+	if gitcommand.Protected(repositoryPath) {
+		return excludeUnlinked(shared, pattern)
+	}
+	excludePath := filepath.Join(shared, "info", "exclude")
 
 	content, err := os.ReadFile(excludePath)
 	if err != nil && !errors.Is(err, os.ErrNotExist) {

@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"os"
+	"path/filepath"
 
 	"github.com/overdrive-app/overdrive/src/shared/gitcommand"
 )
@@ -42,11 +43,14 @@ func checkOut(ctx context.Context, runner *gitcommand.Runner, wanted checkout) e
 // checkOutProtected adds the worktree first, then its files, then its upstream:
 // each needs other rights.
 func checkOutProtected(ctx context.Context, runner *gitcommand.Runner, wanted checkout) error {
-	// A sandbox only opens a folder that exists.
 	_, err := os.Stat(wanted.path)
 	existed := err == nil
-	if err := os.MkdirAll(wanted.path, worktreeFolderMode); err != nil {
-		return err
+	// A sandbox only opens a folder that exists. Where an agent may have left
+	// links, it opens one that holds it, and git makes this one.
+	if !gitcommand.Exposed(filepath.Dir(wanted.path)) {
+		if err := os.MkdirAll(wanted.path, worktreeFolderMode); err != nil {
+			return err
+		}
 	}
 	arguments := []string{"worktree", "add", "--no-checkout"}
 	if wanted.startPoint == "" {
