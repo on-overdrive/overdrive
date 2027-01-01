@@ -6,7 +6,7 @@ import { TestCase } from './test-case';
 
 describe('TestCase', () => {
   const store = {
-    check: vi.fn(),
+    check: vi.fn(async () => true),
     edit: vi.fn(),
     remove: vi.fn(),
     addScreenshot: vi.fn(),
@@ -58,6 +58,13 @@ describe('TestCase', () => {
     expect(note()).toBeNull();
     fails().click();
     expect(store.check).toHaveBeenLastCalledWith('task', 2, 'failed', '');
+  });
+
+  it('does not stay ticked when that could not be saved', async () => {
+    show({});
+    store.check.mockResolvedValueOnce(false);
+    box().click();
+    await vi.waitFor(() => expect(box().checked).toBe(false));
   });
 
   it('saves the note once the field is left, or the view closes', () => {

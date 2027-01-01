@@ -47,18 +47,21 @@ export class TestCase {
     inject(DestroyRef).onDestroy(() => this.saveNote());
   }
 
-  protected tick(field: HTMLInputElement): void {
-    this.check(field.checked ? TestResult.TestPassed : TestResult.$zero);
+  protected async tick(field: HTMLInputElement): Promise<void> {
+    if (!(await this.check(field.checked ? TestResult.TestPassed : TestResult.$zero))) {
+      // Nothing changed for the template, which would leave the box as clicked.
+      field.checked = this.passed();
+    }
   }
 
   protected toggleFailed(): void {
-    this.check(this.failed() ? TestResult.$zero : TestResult.TestFailed);
+    void this.check(this.failed() ? TestResult.$zero : TestResult.TestFailed);
   }
 
-  private check(result: TestResult): void {
+  private check(result: TestResult): Promise<boolean> {
     const note = this.typed ?? this.test().note;
     this.typed = undefined;
-    void this.store.check(this.taskId(), this.test().id, result, note);
+    return this.store.check(this.taskId(), this.test().id, result, note);
   }
 
   protected type(note: string): void {
@@ -68,7 +71,7 @@ export class TestCase {
   /** Saves what was typed, also when the view closes before the field is left. */
   protected saveNote(): void {
     if (this.typed !== undefined && this.failed() && this.typed.trim() !== this.test().note) {
-      this.check(TestResult.TestFailed);
+      void this.check(TestResult.TestFailed);
     }
     this.typed = undefined;
   }
