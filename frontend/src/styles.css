@@ -236,6 +236,12 @@ textarea {
   outline-offset: 1px;
 }
 
+/* While the pointer carries something, whatever it passes over. */
+:root.moving,
+:root.moving * {
+  cursor: move !important;
+}
+
 ::selection {
   background: var(--color-selection);
 }

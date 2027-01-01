@@ -1,5 +1,18 @@
-import { Component, computed, ElementRef, inject, input, output, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
+import { Icon } from '@shared/icon/icon';
+
+/** Gives the whole window the cursor of a move, as the styles of the application tell. */
+const MOVING_CLASS = 'moving';
 
 /**
  * A rounded panel of the factory beside another one. Its grip, dragged onto
@@ -7,10 +20,10 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
  */
 @Component({
   selector: 'app-island',
-  imports: [TranslatePipe],
+  imports: [Icon, TranslatePipe],
   templateUrl: './island.html',
   styleUrl: './island.css',
-  host: { '[class.carried]': 'offset() !== undefined', '[class.leaving]': 'leaving()' },
+  host: { '[class.carried]': 'carried()', '[class.leaving]': 'leaving()' },
 })
 export class Island {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -23,6 +36,7 @@ export class Island {
 
   /** How far the pointer carried it, in pixels. */
   protected readonly offset = signal<number | undefined>(undefined);
+  protected readonly carried = computed(() => this.offset() !== undefined);
   /** Whether the pointer is out of its place: dropped there, the islands swap. */
   protected readonly leaving = signal(false);
   /**
@@ -34,6 +48,16 @@ export class Island {
     return offset === undefined ? null : `${offset}px`;
   });
   private start = 0;
+
+  constructor() {
+    // The pointer leaves the grip, such as above the island, while it carries it.
+    effect((onCleanup) => {
+      if (this.carried()) {
+        document.documentElement.classList.add(MOVING_CLASS);
+        onCleanup(() => document.documentElement.classList.remove(MOVING_CLASS));
+      }
+    });
+  }
 
   protected take(event: PointerEvent): void {
     if (event.button === 0) {

@@ -9,5 +9,7 @@
   (pointerup)="drop()"
   (pointercancel)="putBack()"
   (keydown)="nudge($event)"
-></button>
+>
+  <app-icon name="handle" [size]="18" />
+</button>
 <div class="content" [style.translate]="shift()"><ng-content /></div>

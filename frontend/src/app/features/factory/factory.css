@@ -74,6 +74,8 @@ app-split-handle {
 }
 .board.figures {
   grid-template-rows: minmax(0, 1fr) auto;
+  /* They scroll, so they start under the grip. */
+  padding-top: var(--grip-height);
 }
 app-workflow-graph[hidden] {
   display: none;
@@ -85,6 +87,6 @@ aside {
   box-sizing: border-box;
   height: calc(100% - var(--grip-height));
   margin-top: var(--grip-height);
-  padding: calc(var(--space-6) - var(--grip-height)) var(--space-6) var(--space-6);
+  padding: var(--space-2) var(--space-6) var(--space-6);
   overflow-y: auto;
 }

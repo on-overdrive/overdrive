@@ -59,6 +59,37 @@ describe('Island', () => {
     expect(shifts()).toEqual(['none', 'none']);
   });
 
+  it('shows the six dots of a handle', () => {
+    show(true);
+    // dots-six in the Phosphor font.
+    expect(grip.textContent!.trim()).toBe('\u{e794}');
+  });
+
+  it('shows the cursor of the panes over its grip, and over the whole window while carried', () => {
+    const fixture = TestBed.createComponent(Island);
+    fixture.componentRef.setInput('label', 'Move the graph');
+    document.body.append(fixture.nativeElement as HTMLElement);
+    fixture.detectChanges();
+    const handle = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.grip')!;
+    handle.setPointerCapture = () => undefined;
+    const everywhere = () => document.documentElement.classList.contains('moving');
+    // Not "grab": the graph under it has it already, so nothing would change.
+    expect(getComputedStyle(handle).cursor).toBe('move');
+    expect(everywhere()).toBe(false);
+    for (const end of ['pointerup', 'pointercancel']) {
+      handle.dispatchEvent(new MouseEvent('pointerdown', { clientX: 100, button: 0 }));
+      fixture.detectChanges();
+      expect(everywhere()).toBe(true);
+      handle.dispatchEvent(new MouseEvent(end));
+      fixture.detectChanges();
+      expect(everywhere()).toBe(false);
+    }
+    handle.dispatchEvent(new MouseEvent('pointerdown', { clientX: 100, button: 0 }));
+    fixture.detectChanges();
+    fixture.destroy();
+    expect(everywhere()).toBe(false);
+  });
+
   it('stays when the drag is interrupted', () => {
     show(true);
     point('pointerdown', 250);

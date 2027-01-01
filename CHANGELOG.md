@@ -72,7 +72,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   agent. Work that comes back keeps the ticks its changes leave alone, and the
   graph shows how far you are.
 - The graph of the factory and the panel beside it are two islands: drag one by
-  its grip onto the other to swap them, and resize them from the space between.
+  the six dots at its top onto the other to swap them, and resize them from the
+  space between.
   They look like the split panes of a terminal.
 - The details of a task in the factory show its history: each move, who made it,
   the reports of the agents and what the checks gave.
