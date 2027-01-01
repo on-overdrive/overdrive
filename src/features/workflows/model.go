@@ -58,8 +58,11 @@ type Stage struct {
 	// MaximumRounds is how many times a task may come there, or fail its checks,
 	// before it goes to the user; zero for no limit.
 	MaximumRounds int `json:"maximumRounds,omitempty"`
-	X             int `json:"x"`
-	Y             int `json:"y"`
+	// TestCases has an agent write what the user tests there, for a stage of
+	// the user.
+	TestCases bool `json:"testCases,omitempty"`
+	X         int  `json:"x"`
+	Y         int  `json:"y"`
 }
 
 // Link goes from a stage to one that may follow it.

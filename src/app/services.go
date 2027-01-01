@@ -142,6 +142,7 @@ type services struct {
 	Workflows      *workflows.Service
 	Blueprints     *workflows.BlueprintService
 	WorkflowHelp   *workflows.AssistantService
+	WorkflowTests  *workflows.TestService
 	ProjectChoice  *projectchoice.Service
 	Babysitter     *babysitter.Service
 	Automerge      *automerge.Service
@@ -465,6 +466,19 @@ func newServicesAt(paths applicationpaths.Paths, spawner terminalhost.Spawner) (
 	}); err != nil {
 		slog.Error("reading the checks of the tasks", "error", err)
 	}
+	featureServices.WorkflowTests = workflows.NewTestService(workflowRepository, workflowTesters{
+		agents: assistantAgents{registry: agentRegistry, options: agentsService}, tasks: taskRepository, sessions: sessionRepository,
+		prompts: botFirstPrompts{launcher: agentLauncher{registry: agentRegistry}}, gate: workGate,
+		bases: workflowChecks{tasks: taskRepository, projects: projectRepository, forge: reviewsForge{reviews: featureServices.Reviews}},
+	}, bus, paths.TestScreenshotsDirectory())
+	if err := workflows.UseTests(featureServices.Workflows, featureServices.WorkflowTests); err != nil {
+		slog.Error("reading the cases to test of the tasks", "error", err)
+	}
+	bus.Subscribe(domain.EventTaskRemoved, func(event eventbus.Event) {
+		if removed, ok := event.Payload.(domain.TaskRemovedEvent); ok {
+			workflows.ForgetTests(featureServices.WorkflowTests, removed.TaskID)
+		}
+	})
 	tasks.UseWorktreeChecks(featureServices.Tasks, worktreeChecks{service: featureServices.Workflows})
 	featureServices.Blueprints = workflows.NewBlueprintService(workflowRepository, settingsRepository, paths.BlueprintsDirectory())
 	featureServices.WorkflowHelp = workflows.NewAssistantService(workflowRepository, workflowAssistants{
@@ -620,6 +634,7 @@ func (featureServices *services) stop() {
 	featureServices.terminalManager.Shutdown()
 	featureServices.sshTunnels.CloseAll()
 	workflows.StopChecks(featureServices.Workflows)
+	workflows.StopTests(featureServices.Workflows)
 	featureServices.webSessions.Shutdown()
 	featureServices.changeWatcher.Stop()
 	featureServices.activityDetector.Stop()

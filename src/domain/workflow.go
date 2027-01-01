@@ -53,3 +53,8 @@ type WorkflowChecksChangedEvent struct {
 type WorkflowHoldChangedEvent struct {
 	TaskID string `json:"taskId"`
 }
+
+// WorkflowTestsChangedEvent tells that the cases to test of a task changed.
+type WorkflowTestsChangedEvent struct {
+	TaskID string `json:"taskId"`
+}

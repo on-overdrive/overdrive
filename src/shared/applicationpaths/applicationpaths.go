@@ -95,6 +95,12 @@ func (paths Paths) BlueprintsDirectory() string {
 	return filepath.Join(paths.Root, "blueprints")
 }
 
+// TestScreenshotsDirectory holds the images the user adds to the cases they
+// test, in a folder for each task.
+func (paths Paths) TestScreenshotsDirectory() string {
+	return filepath.Join(paths.Root, "test-screenshots")
+}
+
 // ProfilesDirectory holds context profiles, one Markdown file per profile.
 func (paths Paths) ProfilesDirectory() string {
 	return filepath.Join(paths.Root, "profiles")

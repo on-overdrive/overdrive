@@ -60,6 +60,7 @@ declare module "@wailsio/runtime" {
             "workflows:checks-changed": domain$0.WorkflowChecksChangedEvent;
             "workflows:hold-changed": domain$0.WorkflowHoldChangedEvent;
             "workflows:task-moved": domain$0.WorkflowTaskMovedEvent;
+            "workflows:tests-changed": domain$0.WorkflowTestsChangedEvent;
             "worktree:creation-progress": domain$0.WorktreeCreationProgressEvent;
         }
     }

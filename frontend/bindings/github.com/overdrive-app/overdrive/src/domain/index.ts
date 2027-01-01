@@ -82,6 +82,7 @@ export type {
     WorkflowChecksChangedEvent,
     WorkflowHoldChangedEvent,
     WorkflowTaskMovedEvent,
+    WorkflowTestsChangedEvent,
     WorktreeConfiguration,
     WorktreeCreationProgressEvent
 } from "./models.js";

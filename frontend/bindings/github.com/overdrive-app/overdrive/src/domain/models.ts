@@ -1079,6 +1079,13 @@ export interface WorkflowTaskMovedEvent {
 }
 
 /**
+ * WorkflowTestsChangedEvent tells that the cases to test of a task changed.
+ */
+export interface WorkflowTestsChangedEvent {
+    "taskId": string;
+}
+
+/**
  * WorktreeConfiguration controls how worktrees of a project are prepared.
  */
 export interface WorktreeConfiguration {

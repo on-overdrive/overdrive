@@ -249,6 +249,11 @@ export const WorkflowsHoldChanged = "workflows:hold-changed";
 export const WorkflowsTaskMoved = "workflows:task-moved";
 
 /**
+ * Name of the custom event "workflows:tests-changed".
+ */
+export const WorkflowsTestsChanged = "workflows:tests-changed";
+
+/**
  * Name of the custom event "worktree:creation-progress".
  */
 export const WorktreeCreationProgress = "worktree:creation-progress";
