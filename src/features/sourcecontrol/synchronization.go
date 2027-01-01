@@ -22,6 +22,10 @@ const (
 	maximumFetchIntervalMinutes = 24 * 60
 	// networkTimeout stops a fetch or a pull stuck on an unreachable remote.
 	networkTimeout = 2 * time.Minute
+	// upstreamRevision is the branch the one checked out follows. What a
+	// protected pull does takes two commands: one reaches the remote, and the
+	// other writes the files in a sandbox.
+	upstreamRevision = "@{upstream}"
 )
 
 // Fetch updates the remote branches of the repository of a worktree, and
@@ -44,6 +48,12 @@ func (service *Service) Pull(worktreePath string) error {
 	if status.Ahead > 0 && status.Behind > 0 {
 		return failures.New(failures.KindConflict, "the branch and "+status.Upstream+" have diverged")
 	}
+	if gitcommand.Protected(worktreePath) {
+		if err := runOnNetwork(worktreePath, "the pull failed", "fetch", "--quiet"); err != nil {
+			return err
+		}
+		return explain(run(worktreePath, "merge", "--ff-only", upstreamRevision))
+	}
 	return runOnNetwork(worktreePath, "the pull failed", "pull", "--ff-only", "--no-rebase")
 }
 
@@ -54,12 +64,22 @@ func (service *Service) PullRebase(worktreePath string) error {
 	if _, err := service.pullableStatus(worktreePath); err != nil {
 		return err
 	}
-	err := runOnNetwork(worktreePath, "the rebase failed", "pull", "--rebase", "--autostash")
+	err := pullRebase(worktreePath)
 	if err != nil && rebaseInProgress(worktreePath) {
 		_, _ = run(worktreePath, "rebase", "--abort")
 		return failures.New(failures.KindConflict, "the rebase met conflicts and was undone; rebase in a terminal to resolve them")
 	}
 	return err
+}
+
+func pullRebase(worktreePath string) error {
+	if !gitcommand.Protected(worktreePath) {
+		return runOnNetwork(worktreePath, "the rebase failed", "pull", "--rebase", "--autostash")
+	}
+	if err := runOnNetwork(worktreePath, "the rebase failed", "fetch", "--quiet"); err != nil {
+		return err
+	}
+	return explain(run(worktreePath, "rebase", "--autostash", "--fork-point", upstreamRevision))
 }
 
 // FetchInterval returns how many minutes pass between two fetches of the

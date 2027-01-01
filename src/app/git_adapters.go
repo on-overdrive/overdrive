@@ -1,12 +1,15 @@
 package app
 
 import (
+	"fmt"
 	"log/slog"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 
 	"github.com/overdrive-app/overdrive/src/features/agents"
+	"github.com/overdrive-app/overdrive/src/shared/applicationpaths"
 	"github.com/overdrive-app/overdrive/src/shared/gitcommand"
 	"github.com/overdrive-app/overdrive/src/shared/pathidentity"
 )
@@ -93,6 +96,35 @@ func isInsideAny(path string, folders []string) bool {
 			return false
 		}
 	}
+}
+
+// gitSandbox confines what git runs of a repository as the agents that could
+// write it.
+type gitSandbox struct {
+	paths applicationpaths.Paths
+}
+
+func (source gitSandbox) confine(workplace gitcommand.Workplace) (gitcommand.Sandbox, error) {
+	homeDirectory, err := os.UserHomeDir()
+	if err != nil {
+		return nil, fmt.Errorf("finding the credentials to hide from git: %w", err)
+	}
+	confined := checksSandbox{paths: source.paths}.confinementOf(runtime.GOOS, workplace.Directory, homeDirectory)
+	if workplace.Target != "" {
+		// The checkout the command starts from is not its to write, but the git
+		// folder they share is.
+		confined.WritableFolders = slices.DeleteFunc(confined.WritableFolders, func(folder string) bool { return folder == workplace.Directory })
+		confined.WritableFolders = append(confined.WritableFolders, workplace.Target)
+		if _, common := agents.GitDirectories(workplace.Directory); common != "" {
+			if !slices.Contains(confined.WritableFolders, common) {
+				confined.WritableFolders = append(confined.WritableFolders, common)
+			}
+			// The list of worktrees is what the command changes.
+			confined.ProtectedPaths = slices.DeleteFunc(confined.ProtectedPaths, func(path string) bool { return path == filepath.Join(common, otherWorktrees) })
+		}
+	}
+	confined.TemporaryFolder = workplace.TemporaryFolder
+	return confined, nil
 }
 
 // followLinks leaves a path that leads nowhere as it is.

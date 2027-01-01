@@ -2,7 +2,9 @@ package gitcommand
 
 import (
 	"context"
+	"errors"
 	"io"
+	"os/exec"
 	"slices"
 	"sync/atomic"
 )
@@ -17,9 +19,34 @@ type Protection struct {
 	// Exposed tells whether an agent in a sandbox may write to a path; nil when it
 	// may write to none.
 	Exposed func(path string) bool
+	// Confine returns the sandbox for the commands that write files, whose hooks
+	// and filters are wanted; nil when there is none.
+	Confine func(workplace Workplace) (Sandbox, error)
+	// Guarded are the files and folders of a worktree its sandbox keeps from
+	// changing, since they name programs to run.
+	Guarded []string
 	// Folder holds the configurations the protected commands use instead of those
 	// of the repositories. Agents must not write there.
 	Folder string
+}
+
+// Workplace is where a command that writes files works.
+type Workplace struct {
+	// Directory is the root of the checkout the command starts from.
+	Directory string
+	// Target is the worktree it writes instead of that one; empty for none.
+	Target string
+	// TemporaryFolder is for the command alone.
+	TemporaryFolder string
+}
+
+// Sandbox confines a command.
+type Sandbox interface {
+	// Try returns why the sandbox does not start.
+	Try(ctx context.Context) error
+	// Apply has a command that did not start yet run confined. The function it
+	// returns has to be called once the command ended.
+	Apply(command *exec.Cmd) (func() error, error)
 }
 
 // currentProtection is shared by every runner, so that no caller can forget it.
@@ -63,17 +90,9 @@ type invocation struct {
 	restore func(output string) string
 }
 
-// told is what git printed, with the paths it would have without protection.
-func (invocation invocation) told(output string) string {
-	if invocation.restore == nil {
-		return output
-	}
-	return invocation.restore(output)
-}
-
 // run executes a command in a protected folder.
-func (protection *protection) run(ctx context.Context, directory string, input io.Reader, arguments []string) (string, error) {
-	position := commandPosition(arguments)
+func (protection *protection) run(ctx context.Context, runner *Runner, input io.Reader, arguments []string) (string, error) {
+	directory, position := runner.workingDirectory, commandPosition(arguments)
 	command := arguments[position:]
 	switch {
 	case reads(command):
@@ -83,17 +102,27 @@ func (protection *protection) run(ctx context.Context, directory string, input i
 		}
 		return execute(ctx, directory, input, invocation)
 	case isOneOf(command, networkCommands):
+		if command[0] == "push" && !runner.hookless {
+			if err := protection.checkPush(ctx, runner, arguments, position); err != nil {
+				return "", err
+			}
+		}
 		return protection.reach(ctx, directory, arguments, position)
 	case isOneOf(command, []string{"branch"}):
 		return protection.change(ctx, directory, arguments, nil)
-	case isOneOf(command, referenceCommands):
+	case isPlain(command):
+		return execute(ctx, directory, input, invocation{arguments: arguments})
+	case isOneOf(command, []string{"pull"}):
+		return "", errors.New("a pull both reaches a remote and writes files: a protected one has to be a fetch, then a merge or a rebase")
+	case isOneOf(command, ownedCommands), runner.hookless && isOneOf(command, []string{"commit"}):
+		// Without its hooks, a commit runs nothing of the repository.
 		invocation, err := protection.owned(ctx, directory, arguments)
 		if err != nil {
 			return "", err
 		}
 		return execute(ctx, directory, input, invocation)
 	default:
-		return execute(ctx, directory, input, invocation{arguments: arguments})
+		return protection.confined(ctx, runner, input, arguments)
 	}
 }
 

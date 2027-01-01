@@ -18,5 +18,6 @@ var hooksOff = []string{"-c", "core.hooksPath=/dev/null", "-c", "core.fsmonitor=
 func (runner *Runner) WithoutHooks() *Runner {
 	without := *runner
 	without.options = slices.Concat(runner.options, hooksOff)
+	without.hookless = true
 	return &without
 }

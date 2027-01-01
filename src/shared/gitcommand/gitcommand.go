@@ -22,6 +22,10 @@ type Runner struct {
 	workingDirectory string
 	// options go before the arguments of every command.
 	options []string
+	// hookless tells that the options turn the hooks off.
+	hookless bool
+	// target is the worktree the commands write, when it is another one.
+	target string
 }
 
 // NewRunner returns a runner for the given working directory.
@@ -53,12 +57,16 @@ func (runner *Runner) RunWithInput(ctx context.Context, input io.Reader, argumen
 
 func (runner *Runner) run(ctx context.Context, input io.Reader, arguments []string) (string, error) {
 	if protection := currentProtection.Load(); protection.covers(runner.workingDirectory) {
-		return protection.run(ctx, runner.workingDirectory, input, arguments)
+		return protection.run(ctx, runner, input, arguments)
 	}
 	return execute(ctx, runner.workingDirectory, input, invocation{arguments: arguments})
 }
 
 func execute(ctx context.Context, directory string, input io.Reader, invocation invocation) (string, error) {
+	return finish(prepare(ctx, directory, input, invocation), invocation.arguments, invocation.restore)
+}
+
+func prepare(ctx context.Context, directory string, input io.Reader, invocation invocation) *exec.Cmd {
 	// Deep Java and node trees exceed the 260 characters Windows allows by
 	// default once nested in a worktree directory; elsewhere git ignores it.
 	command := exec.CommandContext(ctx, "git", append([]string{"-c", "core.longpaths=true"}, invocation.arguments...)...)
@@ -70,18 +78,26 @@ func execute(ctx context.Context, directory string, input io.Reader, invocation 
 	command.Env = append(command.Env, invocation.environment...)
 	command.Stdin = input
 	process.HideConsoleWindow(command)
+	return command
+}
 
+// finish runs a command and returns its output, once restore gave it the paths
+// it would have without protection; nil leaves it as it is.
+func finish(command *exec.Cmd, arguments []string, restore func(output string) string) (string, error) {
+	if restore == nil {
+		restore = func(output string) string { return output }
+	}
 	var standardOutput bytes.Buffer
 	var standardError bytes.Buffer
 	command.Stdout = &standardOutput
 	command.Stderr = &standardError
 
 	err := command.Run()
-	output := invocation.told(standardOutput.String())
+	output := restore(standardOutput.String())
 	if err != nil {
 		return output, &CommandError{
-			Arguments: invocation.arguments,
-			Output:    strings.TrimSpace(invocation.told(standardError.String()) + "\n" + output),
+			Arguments: arguments,
+			Output:    strings.TrimSpace(restore(standardError.String()) + "\n" + output),
 			Err:       err,
 		}
 	}

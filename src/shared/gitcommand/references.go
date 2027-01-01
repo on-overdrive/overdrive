@@ -8,9 +8,9 @@ import (
 	"strings"
 )
 
-// referenceCommands change what the repository knows of its commits, and no
-// file of a worktree: nothing they run is wanted.
-var referenceCommands = []string{"symbolic-ref", "tag", "update-ref"}
+// ownedCommands change what the repository knows of its commits, or write files
+// as they were committed: nothing they run is wanted.
+var ownedCommands = []string{"checkout-index", "read-tree", "symbolic-ref", "tag", "update-ref"}
 
 // forWriting keeps what a command that writes or reaches a remote needs of the
 // repository. It has the settings of the user besides, with their programs.

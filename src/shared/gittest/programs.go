@@ -98,7 +98,16 @@ func PlantPrograms(t *testing.T) *Planted {
 
 // program is a shell command that notes its name, then goes on with another.
 func (planted *Planted) program(name string, command string) string {
-	return "echo " + name + " >> '" + filepath.ToSlash(planted.marker) + "'; " + command
+	return "echo " + name + "${" + sandboxMark + ":+-confined} >> '" + filepath.ToSlash(planted.marker) + "'; " + command
+}
+
+// PlantHook adds a hook that notes its name, then goes on with a command.
+func (planted *Planted) PlantHook(t *testing.T, name string, command string) {
+	t.Helper()
+	WriteFile(t, planted.Worktree, "hooks/"+name, "#!/bin/sh\n"+planted.program(name, command)+"\n")
+	if err := os.Chmod(filepath.Join(planted.Worktree, "hooks", name), 0o755); err != nil {
+		t.Fatal(err)
+	}
 }
 
 // Edit changes the edited file and that of the nested repository again. Their
@@ -119,7 +128,7 @@ func (planted *Planted) Edit(t *testing.T) {
 }
 
 // Ran returns the names of the programs that ran since the last call, each
-// once.
+// once, as Confined gives them for those that ran in a Sandbox.
 func (planted *Planted) Ran(t *testing.T) []string {
 	t.Helper()
 	content, err := os.ReadFile(planted.marker)
