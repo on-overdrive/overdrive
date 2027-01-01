@@ -10,8 +10,8 @@
   height: var(--space-3);
 }
 :host(.horizontal) app-resize-handle {
-  left: -2px;
+  inset-inline-start: 50%;
 }
 :host(:not(.horizontal)) app-resize-handle {
-  top: -2px;
+  top: 50%;
 }

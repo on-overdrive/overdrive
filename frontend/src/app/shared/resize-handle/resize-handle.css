@@ -1,4 +1,8 @@
+/* Whoever shows one gives the line it resizes, the middle of a gap or an edge,
+ * as its inset from the start, the end or the top: the margins center it there.
+ * Its sizes are even, for the pill to fall on whole pixels. */
 :host {
+  --handle-thickness: 8px;
   position: absolute;
   z-index: 5;
   display: flex;
@@ -10,14 +14,16 @@
 :host(.horizontal) {
   top: 0;
   bottom: 0;
-  width: 9px;
+  width: var(--handle-thickness);
+  margin-inline: calc(var(--handle-thickness) / -2);
   cursor: col-resize;
 }
 
 :host(:not(.horizontal)) {
   left: 0;
   right: 0;
-  height: 9px;
+  height: var(--handle-thickness);
+  margin-block: calc(var(--handle-thickness) / -2);
   cursor: row-resize;
 }
 

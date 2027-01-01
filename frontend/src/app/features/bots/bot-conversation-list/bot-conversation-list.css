@@ -8,7 +8,7 @@
   background: color-mix(in srgb, var(--bot-color) 5%, var(--color-surface));
 }
 app-resize-handle {
-  inset-inline-end: -5px;
+  inset-inline-end: 0;
 }
 .new {
   display: flex;

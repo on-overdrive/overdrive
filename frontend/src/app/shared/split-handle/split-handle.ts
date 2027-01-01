@@ -22,7 +22,7 @@ export class SplitHandle {
   readonly axis = input.required<ResizeAxis>();
   /** What it resizes, for assistive technology. */
   readonly label = input.required<string>();
-  /** How far it went, in pixels. */
+  /** How far it went, in pixels, towards the end of a line or the bottom. */
   readonly moved = output<number>();
   readonly reset = output<void>();
 }

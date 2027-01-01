@@ -18,11 +18,9 @@ export class IslandsStore {
     keep(ORDER_STORAGE_KEY, this.sideFirst);
   }
 
-  /** Follows the handle between the islands, which went to the right by some pixels. */
+  /** Follows the handle between the islands, which went towards the end of the line. */
   resize(delta: number): void {
-    const rightToLeft = document.documentElement.dir === 'rtl';
-    const sideOnTheLeft = this.sideFirst() !== rightToLeft;
-    this.sideWidth.update((width) => clamp(sideOnTheLeft ? width + delta : width - delta));
+    this.sideWidth.update((width) => clamp(this.sideFirst() ? width + delta : width - delta));
   }
 
   reset(): void {

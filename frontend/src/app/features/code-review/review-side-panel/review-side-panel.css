@@ -9,7 +9,7 @@
   width: var(--review-side-width, 280px);
 }
 .handle {
-  left: -5px;
+  inset-inline-start: 0;
 }
 header {
   display: flex;

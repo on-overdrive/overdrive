@@ -76,7 +76,7 @@ export class PanelsStore {
     this.storeWidths();
   }
 
-  /** The side panel grows when its left edge moves left. */
+  /** The side panel grows when its first edge moves back. */
   resizeSidePanel(delta: number): void {
     this.sidePanelWidth.set(clamp(this.sidePanelWidth() - delta, SIDE_PANEL_WIDTH));
     this.storeWidths();
