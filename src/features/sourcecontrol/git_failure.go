@@ -31,9 +31,8 @@ func gitFailure(message string, err error) error {
 		failure.Details = endOf(terminaltext.Plain([]byte(hook.Output())))
 		return failure
 	case errors.As(err, &sandbox):
-		failure := failures.Wrap(failures.KindSandboxUnavailable, "the sandbox of git could not start, so nothing ran", err)
-		failure.Details = sandbox.Err.Error()
-		return failure
+		return failures.Wrap(failures.KindSandboxUnavailable,
+			"the sandbox of git could not start, so nothing ran: "+sandbox.Err.Error()+". A terminal still can do it, outside the sandbox.", err)
 	case errors.As(err, &refusal):
 		return err
 	default:

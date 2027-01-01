@@ -6,7 +6,6 @@ import (
 	"context"
 	"errors"
 	"io/fs"
-	"os"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -271,7 +270,12 @@ func removeInside(worktreePath string, path string) error {
 	if relative, err := filepath.Rel(root, parent); err != nil || !filepath.IsLocal(relative) {
 		return outside
 	}
-	if err := os.RemoveAll(filepath.Join(parent, filepath.Base(target))); err != nil {
+	// The folder may become a link between the look above and the removal.
+	folder, err := gitcommand.OpenFolder(parent, ".", false)
+	if err == nil {
+		err = errors.Join(folder.RemoveAll(filepath.Base(target)), folder.Close())
+	}
+	if err != nil {
 		return failures.Wrap(failures.KindGitFailed, "could not delete "+path, err)
 	}
 	return nil

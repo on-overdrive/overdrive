@@ -134,13 +134,17 @@ func TestTheUserMayCommitWithoutTheHookThatFailed(t *testing.T) {
 		t.Fatalf("error = %#v", err)
 	}
 	protectWrites(t, gittest.Sandbox{Unavailable: errors.New("no sandbox here")})
-	_, err = service.Commit(planted.Worktree, "more")
-	if !errors.As(err, &failure) || failure.Kind != failures.KindSandboxUnavailable || !strings.Contains(failure.Details, "no sandbox here") {
-		t.Errorf("error = %#v", err)
+	// Without the hooks, the commit still is where an agent may have left links.
+	for _, commit := range []func(string, string) (string, error){service.Commit, service.CommitWithoutHooks} {
+		_, err = commit(planted.Worktree, "more")
+		if !errors.As(err, &failure) || failure.Kind != failures.KindSandboxUnavailable || !strings.Contains(failure.Message, "no sandbox here") {
+			t.Errorf("error = %#v", err)
+		}
 	}
 	if gittest.Run(t, planted.Worktree, "rev-parse", "HEAD") != head {
 		t.Error("a commit was made")
 	}
+	protectWrites(t, gittest.Sandbox{})
 	hash, err := service.CommitWithoutHooks(planted.Worktree, "more")
 	if err != nil || hash != strings.TrimSpace(gittest.Run(t, planted.Worktree, "rev-parse", "HEAD")) || hash == strings.TrimSpace(head) {
 		t.Errorf("hash = %q, %v", hash, err)
