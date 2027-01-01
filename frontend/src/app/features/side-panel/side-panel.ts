@@ -4,7 +4,7 @@ import { ProjectsStore } from '@core/workspace/projects-store';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { WorktreeChangesStore } from '@core/workspace/worktree-changes-store';
 import { DiffPanel } from '@features/diff-viewer/diff-panel/diff-panel';
-import { FileTreePanel } from '@features/file-tree/file-tree-panel';
+import { FileTreePanel } from '@features/file-tree/file-tree-panel/file-tree-panel';
 import { ProjectSearchPanel } from '@features/project-search/project-search-panel/project-search-panel';
 import { SessionHistory } from '@features/sessions/session-history/session-history';
 import { HistoryPanel } from '@features/source-control/history-panel/history-panel';

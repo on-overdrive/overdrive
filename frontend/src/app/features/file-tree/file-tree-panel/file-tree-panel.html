@@ -1,0 +1,46 @@
+<input
+  class="text-input filter"
+  type="search"
+  [placeholder]="'Filter files' | t"
+  [attr.aria-label]="'Filter files' | t"
+  [value]="tree.filter()"
+  (input)="tree.filter.set($any($event.target).value)"
+/>
+@if (tree.error()) {
+  <p class="note">{{ tree.error() }}</p>
+}
+<div class="files">
+  @for (row of tree.rows(); track row.kind === 'folder' ? 'folder:' + row.path : row.item.path) {
+    @if (row.kind === 'folder') {
+      <app-change-folder
+        [style.margin-left.px]="row.depth * 14"
+        [folder]="row"
+        [collapsed]="!tree.filter().trim() && !tree.openFolders().has(row.path)"
+        (toggled)="tree.toggleFolder(row.path)"
+      />
+    } @else {
+      <button
+        type="button"
+        class="file"
+        [style.margin-left.px]="row.depth * 14"
+        [title]="row.item.path"
+        (click)="open(row.item.path)"
+      >
+        <app-icon name="file" [size]="14" />
+        <span class="name">{{ row.item.path.slice(row.item.path.lastIndexOf('/') + 1) }}</span>
+        @if (row.item.change; as change) {
+          <span class="status" [attr.data-status]="change.status">{{
+            letters[change.status]
+          }}</span>
+        }
+      </button>
+    }
+  } @empty {
+    @if (tree.filter().trim()) {
+      <p class="note">{{ 'No match' | t }}</p>
+    }
+  }
+  @if (tree.truncated()) {
+    <p class="note">{{ 'Results truncated' | t }}</p>
+  }
+</div>
