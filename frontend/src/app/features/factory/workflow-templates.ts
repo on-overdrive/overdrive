@@ -154,6 +154,7 @@ export const WORKFLOW_TEMPLATES: readonly WorkflowTemplate[] = [
         name: 'Your review',
         icon: 'approval',
         owner: Owner.OwnerHuman,
+        testCases: true,
         entry: Entry.EntryManual,
         column: 2,
         row: 2,
