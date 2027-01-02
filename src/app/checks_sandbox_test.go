@@ -150,6 +150,13 @@ func TestTheSandboxOfTheChecksProtectsWhatRunsOutsideIt(t *testing.T) {
 	if confined := source.confinementOf("darwin", repository, home); ends(confined.ProtectedPaths, "/.git") || !ends(confined.ProtectedPaths, "/.git/hooks") {
 		t.Errorf("protected = %q", confined.ProtectedPaths)
 	}
+	confined = source.confinementOf("linux", worktree, home)
+	if !ends(confined.HiddenPaths, "/.docker/desktop") {
+		t.Errorf("hidden on Linux = %q", confined.HiddenPaths)
+	}
+	if executable, err := os.Executable(); err != nil || !slices.Equal(confined.Starter, []string{executable, confinedProgramCommand}) {
+		t.Errorf("the starter on Linux is %q, %v", confined.Starter, err)
+	}
 	// What is protected on Windows is so for the other agents too.
 	if confined := source.confinementOf("windows", worktree, home); len(confined.ProtectedPaths) != 2 {
 		t.Errorf("protected on Windows = %q", confined.ProtectedPaths)

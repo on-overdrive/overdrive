@@ -26,6 +26,11 @@ var hiddenCredentials = []string{
 	".claude*/.credentials.json*", ".claude*/.device-keys.json",
 }
 
+// hiddenLinuxPaths hold, under the home folder, the socket of Docker Desktop,
+// which starts programs with the rights of the user. On macOS no socket outside
+// the sandbox is in reach.
+var hiddenLinuxPaths = []string{".docker/desktop"}
+
 // protectedWorktreePaths are, in a worktree, those that tell an agent what to
 // run, or git where its folder is: changed from the sandbox, they would act in
 // what runs without one.
@@ -120,6 +125,10 @@ func (source checksSandbox) confinementOf(system string, worktree string, homeDi
 		// Only a pattern that is wrong fails.
 		found, _ := filepath.Glob(pattern)
 		confined.HiddenPaths = append(confined.HiddenPaths, found...)
+	}
+	if system == "linux" {
+		confined.HiddenPaths = append(confined.HiddenPaths, pathsIn(homeDirectory, hiddenLinuxPaths)...)
+		confined.Starter = []string{hookExecutable(), confinedProgramCommand}
 	}
 	return confined
 }

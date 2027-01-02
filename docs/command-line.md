@@ -210,6 +210,22 @@ and a temporary folder, and reads no credentials. What that breaks:
 - On Linux it reaches the network: cut from it, your browser could not open the
   application either. On Windows neither the network nor what it reads is limited.
 - Docker is out of reach on macOS and Linux.
+- On macOS and Linux it opens no window on your desktop.
+
+On Linux, sharing your network leaves this open:
+
+- It reaches what listens on your computer, such as a database on a local port,
+  or Docker if you set it to listen on one.
+- Some programs, such as the X server that shows your windows, also listen on a
+  socket without a file (an “abstract” one), which only Linux 6.12 or later, with
+  Landlock on, lets Overdrive close. Before it, an application started by an agent
+  can reach your X server and, where the server lets in every program of yours, as
+  many do, type in your other windows and so leave the sandbox. Overdrive hides
+  the key of the X server, `~/.Xauthority` or the file `XAUTHORITY` names, which
+  is enough only where the server asks for it. With an older system, prefer a
+  Wayland session, where mostly the applications that still use X11 are exposed.
+- The sandbox hides the sockets in `/run` and `/tmp` and that of Docker Desktop,
+  not one a program keeps elsewhere, such as in your home folder.
 
 The agent is told so, and can ask you to let the application run outside with
 `app run --outside-sandbox --reason TEXT`. You answer as for

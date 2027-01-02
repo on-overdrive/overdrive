@@ -164,9 +164,9 @@ func runSandboxAdvice(system string) string {
 		return "The application runs in a sandbox, as you do: it writes only to the worktree, its git repository, the package " +
 			"caches and a temporary folder. If that stops it, run it again with --outside-sandbox and a --reason: the user decides."
 	}
-	network := "It reaches local ports only: no other network, and no Docker."
+	network := "It reaches local ports only: no other network, no Docker, and no window on the desktop."
 	if system == "linux" {
-		network = "It reaches the network, but not Docker."
+		network = "It reaches the network, but neither Docker nor the desktop, where it opens no window."
 	}
 	return "The application runs in a sandbox, as your commands do. " + network + " It writes only to the worktree, its git repository, " +
 		"the package caches and a temporary folder, and reads no credentials. If that stops it, run it again with --outside-sandbox " +

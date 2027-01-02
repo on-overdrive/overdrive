@@ -364,8 +364,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   worktree, the git folder or the folder of Claude Code is a link.
 - An agent in the sandbox no longer leaves it by asking Overdrive to run something
   in its place. The application it starts with `app run` runs in a sandbox too: on
-  macOS it reaches local ports only, and it never reaches Docker. The agent can ask
-  you to let it run outside. The Run button shows you a command such an agent wrote
+  macOS it reaches local ports only, and it reaches neither Docker nor your desktop.
+  On Linux it keeps the network, and before Linux 6.12
+  [your X server may stay in its reach](docs/command-line.md#running-the-application).
+  The agent can ask you to let it run outside. The Run button shows you a command such an agent wrote
   before running it. Setting a worktree hook or a schedule, adding a project,
   creating a worktree with a setup script and starting an agent without a sandbox
   ask you first, with exactly what would run. Once an agent ran in a sandbox on

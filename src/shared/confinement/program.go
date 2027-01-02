@@ -31,7 +31,11 @@ type Program struct {
 // Serving confines a command the user watches in a terminal and may open in a
 // browser, such as a development server: it may ask its terminal for input and,
 // on Linux, where a sandbox without the network has no port the user can reach,
-// its network is not limited.
+// its network is not limited. Starter is then to be set.
+//
+// Typing into that terminal, which TIOCSTI lets a program do, gives it nothing:
+// the terminal is opened for this program alone, no shell reads it next, another
+// run opens its own, and on Linux whatever is left of the program ends with it.
 func (confined Command) Serving() Command {
 	confined.serving = true
 	return confined
