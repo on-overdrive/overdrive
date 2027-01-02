@@ -33,7 +33,8 @@
   scroll-padding-top: var(--header-height);
 }
 /* Widths that no content changes: what shows keeps its place under any filter.
- * The task has the rest, or the event without one. */
+ * Each is what its longest usual text needs in any language. The task has the
+ * rest, or the event without one. */
 table {
   flex: none;
   width: 100%;
@@ -56,14 +57,16 @@ th {
   text-align: start;
 }
 .time {
-  width: 108px;
+  width: 96px;
 }
 .event {
-  width: 38%;
+  width: 34%;
 }
-.by,
+.by {
+  width: 124px;
+}
 .agent {
-  width: 128px;
+  width: 116px;
 }
 .older {
   align-self: center;
