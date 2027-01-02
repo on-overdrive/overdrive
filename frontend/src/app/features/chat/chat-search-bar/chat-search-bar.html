@@ -20,6 +20,7 @@
 <app-icon-button
   icon="push"
   label="Previous match"
+  shortcut="Shift+Enter"
   [size]="14"
   [disabled]="matches().length === 0"
   (pressed)="step(-1)"
@@ -27,8 +28,15 @@
 <app-icon-button
   icon="pull"
   label="Next match"
+  shortcut="Enter"
   [size]="14"
   [disabled]="matches().length === 0"
   (pressed)="step(1)"
 />
-<app-icon-button icon="close" label="Close" [size]="14" (pressed)="closed.emit()" />
+<app-icon-button
+  icon="close"
+  label="Close"
+  shortcut="Escape"
+  [size]="14"
+  (pressed)="closed.emit()"
+/>

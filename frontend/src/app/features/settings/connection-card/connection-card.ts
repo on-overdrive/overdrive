@@ -9,11 +9,12 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { isSaveShortcut } from '@shared/save-shortcut';
 import { openExternalUrl } from '@core/runtime/external-link';
+import { ShortcutPopupTrigger } from '@shared/shortcut-popup-trigger';
 
 /** A service in the settings: its connection state, and the form to change it. */
 @Component({
   selector: 'app-connection-card',
-  imports: [TranslatePipe, Icon, ConnectionCardHeader, TokenPermissions],
+  imports: [TranslatePipe, Icon, ConnectionCardHeader, TokenPermissions, ShortcutPopupTrigger],
   templateUrl: './connection-card.html',
   styleUrl: '../connection-card.css',
 })

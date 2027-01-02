@@ -2081,6 +2081,7 @@ export const CHINESE: Record<string, string> = {
   'New folder…': '新建文件夹…',
   Factory: '工厂',
   'Show the factory': '显示工厂',
+  'Leave the factory': '离开工厂',
   'Waiting for you: {count}': '等待你处理：{count}',
   'Choose a workflow to start from': '选择一个起始工作流',
   'New workflow': '新建工作流',

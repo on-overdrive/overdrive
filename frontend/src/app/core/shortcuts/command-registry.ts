@@ -55,10 +55,13 @@ export class CommandRegistry {
     return this.commands().filter((command) => command.available?.() ?? true);
   }
 
+  /** A command that is available now, and whose shortcut works then. */
+  findAvailable(identifier: string): Command | undefined {
+    return this.available().find((command) => command.identifier === identifier);
+  }
+
   run(identifier: string): void {
-    this.available()
-      .find((command) => command.identifier === identifier)
-      ?.run();
+    this.findAvailable(identifier)?.run();
   }
 
   /** The shortcut a command comes with, before any change on this computer. */

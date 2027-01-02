@@ -3,7 +3,10 @@
   [class.active]="active()"
   [class.danger]="tone() === 'danger'"
   [disabled]="disabled()"
-  [attr.title]="label() | t"
+  [appShortcutPopup]="command()"
+  [shortcut]="shortcut()"
+  [action]="action() | t"
+  [title]="label() | t"
   [attr.aria-label]="label() | t"
   (click)="pressed.emit($event)"
 >

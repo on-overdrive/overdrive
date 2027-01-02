@@ -27,10 +27,16 @@
   <app-icon-button
     icon="refresh"
     label="Read the pull requests again"
+    command="pullRequests.refresh"
     [disabled]="store.loading() || !store.connected()"
     (pressed)="store.load()"
   />
-  <app-icon-button icon="close" label="Close the board" (pressed)="panels.closeBoard()" />
+  <app-icon-button
+    icon="close"
+    label="Close the board"
+    command="pullRequests.board"
+    (pressed)="panels.closeBoard()"
+  />
 </header>
 
 @if (!store.connected()) {

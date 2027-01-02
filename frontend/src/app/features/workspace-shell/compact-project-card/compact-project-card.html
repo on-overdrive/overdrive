@@ -9,6 +9,7 @@
   <app-icon-button
     icon="plus"
     label="New task"
+    [command]="actions.projectForNewTask()?.id === entry().project.id ? 'task.new' : ''"
     [size]="14"
     (pressed)="newTask.emit(entry().project)"
   />

@@ -43,7 +43,12 @@
   </button>
   <ng-content select="[review-action]" />
   <app-icon-button icon="refresh" label="Refresh" (pressed)="changes.refresh()" />
-  <app-icon-button icon="close" label="Close the review" (pressed)="panels.closeReview()" />
+  <app-icon-button
+    icon="close"
+    label="Close the review"
+    command="review.open"
+    (pressed)="panels.closeReview()"
+  />
 </header>
 @if (changes.error()) {
   <p class="error">{{ changes.error() }}</p>

@@ -8,7 +8,12 @@
 }
 <span class="spacer"></span>
 @if (items.isShown('scripts') && globalRuns.visibleRuns().length > 0 && !globalRuns.open()) {
-  <button type="button" class="scripts" (click)="globalRuns.open.set(true)">
+  <button
+    type="button"
+    class="scripts"
+    appShortcutPopup="scripts.panel"
+    (click)="globalRuns.open.set(true)"
+  >
     {{
       (globalRuns.runningCount() === 0
         ? 'Scripts'

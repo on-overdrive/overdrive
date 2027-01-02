@@ -1,5 +1,6 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { Window } from '@wailsio/runtime';
+import { FactoryStore } from '@features/factory/factory-store';
 import { PullRequestBoardStore } from '@features/pull-request-board/pull-request-board-store';
 import { FactoryExperiment } from '@core/workspace/factory-experiment';
 import { PanelsStore } from '@core/workspace/panels-store';
@@ -36,6 +37,11 @@ export class TitleBar {
   protected readonly withWindowControls = inDesktopHost() && onWindows();
   protected readonly panels = inject(PanelsStore);
   protected readonly factory = inject(FactoryExperiment);
+  private readonly factoryStore = inject(FactoryStore);
+  /** Escape leaves the factory, as its button, unless it closes something in it first. */
+  protected readonly factoryShortcut = computed(() =>
+    this.panels.factoryOpen() && !this.factoryStore.covered() ? 'Escape' : '',
+  );
   protected readonly sidePanel = inject(SidePanelVisibility);
   protected readonly pullRequests = inject(PullRequestBoardStore);
   protected readonly plugins = inject(PluginInterfaceStore);

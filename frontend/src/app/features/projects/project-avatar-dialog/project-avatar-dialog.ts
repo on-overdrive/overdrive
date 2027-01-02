@@ -7,13 +7,14 @@ import { ColorSwatches } from '@shared/color-swatches/color-swatches';
 import { DialogFrame } from '@shared/dialog-frame/dialog-frame';
 import { ProjectAvatar } from '@shared/project-avatar/project-avatar';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
+import { ShortcutPopupTrigger } from '@shared/shortcut-popup-trigger';
 
 const MAXIMUM_LETTERS = 2;
 
 /** Chooses the color and the letters of a project avatar. */
 @Component({
   selector: 'app-project-avatar-dialog',
-  imports: [TranslatePipe, ColorSwatches, DialogFrame, ProjectAvatar],
+  imports: [TranslatePipe, ColorSwatches, DialogFrame, ProjectAvatar, ShortcutPopupTrigger],
   templateUrl: './project-avatar-dialog.html',
   styleUrl: './project-avatar-dialog.css',
 })

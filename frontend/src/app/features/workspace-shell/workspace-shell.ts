@@ -34,6 +34,7 @@ import { TourStore } from '@features/onboarding/tour-store';
 import type { NotificationOpenedEvent } from '@backend/domain';
 import { onRuntimeEvent } from '@core/runtime/runtime-events';
 import { ContextMenu } from './context-menu/context-menu';
+import { ShortcutPopup } from './shortcut-popup/shortcut-popup';
 import { ResizeHandle } from '@shared/resize-handle/resize-handle';
 import { GlobalRunsPanel } from '@features/scripts/global-runs-panel/global-runs-panel';
 import { GlobalRunsStore } from '@features/scripts/global-runs-store';
@@ -94,6 +95,7 @@ import { MotionStore } from '@core/theme/motion-store';
     TransferDialog,
     CloneRepositoryDialog,
     ContextMenu,
+    ShortcutPopup,
     DeleteTaskDialog,
     ProjectAvatarDialog,
     ProjectGroupDialog,

@@ -46,6 +46,8 @@ export class PaneHeader {
   readonly closable = input(true);
   /** Whether the tab shows several panes, so one can cover the others. */
   readonly split = input(false);
+  /** Whether the shortcuts of the panes act on this one. */
+  readonly focused = input(false);
   readonly fullScreen = input(false);
   /** Whether the work of this pane's agent can go to another one. */
   readonly transferable = input(false);

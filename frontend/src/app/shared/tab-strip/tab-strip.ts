@@ -11,6 +11,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { Icon, type IconName } from '../icon/icon';
+import { ShortcutPopupTrigger } from '../shortcut-popup-trigger';
 
 /** A tab of a tab strip. */
 export interface TabDefinition {
@@ -18,6 +19,8 @@ export interface TabDefinition {
   label: string;
   icon?: IconName;
   count?: number;
+  /** The command that shows the tab, whose shortcut shows on hover. */
+  command?: string;
 }
 
 /**
@@ -28,7 +31,7 @@ export interface TabDefinition {
  */
 @Component({
   selector: 'app-tab-strip',
-  imports: [Icon],
+  imports: [Icon, ShortcutPopupTrigger],
   host: { '[class.compact]': 'compact()' },
   templateUrl: './tab-strip.html',
   styleUrl: './tab-strip.css',

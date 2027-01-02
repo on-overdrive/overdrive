@@ -2291,6 +2291,7 @@ export const FRENCH: Record<string, string> = {
   'New folder…': 'Nouveau dossier…',
   Factory: 'Factory',
   'Show the factory': 'Afficher la factory',
+  'Leave the factory': 'Quitter la factory',
   'Waiting for you: {count}': 'Vous attendent : {count}',
   'Choose a workflow to start from': 'Choisissez un workflow de départ',
   'New workflow': 'Nouveau workflow',

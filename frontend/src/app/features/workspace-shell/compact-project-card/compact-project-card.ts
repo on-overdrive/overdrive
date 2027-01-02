@@ -3,6 +3,7 @@ import type { Project, Task } from '@backend/domain';
 import { ToastStore } from '@core/notifications/toast-store';
 import { SelectionStore } from '@core/workspace/selection-store';
 import { TasksStore } from '@core/workspace/tasks-store';
+import { WorkspaceActions } from '@features/projects/workspace-actions';
 import { WorktreeReorder } from '@features/projects/worktree-reorder';
 import { MainWorkspaceItem } from '@features/tasks/main-workspace-item/main-workspace-item';
 import { TaskListItem } from '@features/tasks/task-list-item/task-list-item';
@@ -32,6 +33,7 @@ export class CompactProjectCard {
   readonly mainChosen = output<Task>();
   readonly newTask = output<Project>();
   readonly menuRequested = output<WorkspaceMenuRequest>();
+  protected readonly actions = inject(WorkspaceActions);
   protected readonly selection = inject(SelectionStore);
   private readonly tasks = inject(TasksStore);
   private readonly toasts = inject(ToastStore);

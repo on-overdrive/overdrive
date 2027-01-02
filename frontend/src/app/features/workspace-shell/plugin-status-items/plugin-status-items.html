@@ -3,7 +3,8 @@
     type="button"
     class="item"
     [attr.data-plugin-item]="item.key"
-    [attr.title]="item.tooltip"
+    [appShortcutPopup]="item.command"
+    [title]="item.tooltip"
     (click)="item.run()"
   >
     @if (item.icon) {

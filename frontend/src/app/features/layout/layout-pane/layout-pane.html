@@ -24,6 +24,7 @@
   (splitRight)="split('right')"
   (splitDown)="split('down')"
   [split]="inSplit()"
+  [focused]="focused()"
   [fullScreen]="fullScreen()"
   (fullScreenToggled)="layouts.toggleFullScreen(task().id, paneId())"
   (closed)="close()"

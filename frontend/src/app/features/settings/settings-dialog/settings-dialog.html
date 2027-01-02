@@ -8,7 +8,12 @@
           <h2>{{ section().label | t }}</h2>
           <p>{{ section().description | t }}</p>
         </div>
-        <app-icon-button icon="close" label="Close the settings" (pressed)="close()" />
+        <app-icon-button
+          icon="close"
+          label="Close the settings"
+          shortcut="Escape"
+          (pressed)="close()"
+        />
       </header>
       <div class="body" #body>
         @switch (current()) {

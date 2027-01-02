@@ -7,11 +7,12 @@ import { ColorSwatches } from '@shared/color-swatches/color-swatches';
 import { Autofocus } from '@shared/autofocus';
 import { DialogFrame } from '@shared/dialog-frame/dialog-frame';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
+import { ShortcutPopupTrigger } from '@shared/shortcut-popup-trigger';
 
 /** Creates a project group, or changes the name and the color of one. */
 @Component({
   selector: 'app-project-group-dialog',
-  imports: [TranslatePipe, ColorSwatches, DialogFrame, Autofocus],
+  imports: [TranslatePipe, ColorSwatches, DialogFrame, Autofocus, ShortcutPopupTrigger],
   templateUrl: './project-group-dialog.html',
   styleUrl: './project-group-dialog.css',
 })

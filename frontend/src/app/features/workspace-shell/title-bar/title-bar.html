@@ -12,7 +12,7 @@
 </span>
 <button type="button" class="palette-entry" (click)="panels.openPalette()">
   <span>{{ 'Search tasks and commands' | t }}</span>
-  <app-keyboard-hint shortcut="Mod+K" />
+  <app-keyboard-hint command="palette.open" />
 </button>
 <div class="actions">
   @for (page of plugins.pages(); track page.key) {
@@ -28,6 +28,7 @@
       <app-icon-button
         icon="pullRequest"
         label="Pull requests"
+        command="pullRequests.board"
         [active]="panels.boardOpen()"
         (pressed)="panels.toggleBoard()"
       />
@@ -40,6 +41,8 @@
     <app-icon-button
       icon="factory"
       label="Factory"
+      action="Leave the factory"
+      [shortcut]="factoryShortcut()"
       [active]="panels.factoryOpen()"
       (pressed)="panels.toggleFactory()"
     />
@@ -50,11 +53,17 @@
       class="side-panel-toggle"
       icon="sidebar"
       label="Toggle the side panel"
+      command="panel.toggle"
       [active]="panels.sidePanelOpen()"
       (pressed)="panels.toggleSidePanel()"
     />
   }
-  <app-icon-button icon="settings" label="Settings" (pressed)="panels.openSettings()" />
+  <app-icon-button
+    icon="settings"
+    label="Settings"
+    command="settings.open"
+    (pressed)="panels.openSettings()"
+  />
 </div>
 @if (withWindowControls) {
   <app-window-controls />

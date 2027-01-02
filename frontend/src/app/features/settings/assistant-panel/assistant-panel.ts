@@ -18,6 +18,7 @@ import { AgentIcon } from '@shared/agent-icon/agent-icon';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { Icon } from '@shared/icon/icon';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
+import { ShortcutPopupTrigger } from '@shared/shortcut-popup-trigger';
 
 /** The kind of help the backend gives for each use of the panel. */
 const ASSISTANT_KINDS = {
@@ -51,7 +52,7 @@ const FIX_PREPROMPT = 'The script failed when I ran it: find why from its output
  */
 @Component({
   selector: 'app-assistant-panel',
-  imports: [NgTemplateOutlet, TranslatePipe, AgentIcon, Icon],
+  imports: [NgTemplateOutlet, TranslatePipe, AgentIcon, Icon, ShortcutPopupTrigger],
   templateUrl: './assistant-panel.html',
   styleUrl: './assistant-panel.css',
 })

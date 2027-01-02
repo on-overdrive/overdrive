@@ -75,8 +75,20 @@
     [provider]="provider()"
   />
 }
-<app-icon-button icon="splitRight" label="Split right" [size]="14" (pressed)="splitRight.emit()" />
-<app-icon-button icon="splitDown" label="Split down" [size]="14" (pressed)="splitDown.emit()" />
+<app-icon-button
+  icon="splitRight"
+  label="Split right"
+  [command]="focused() ? 'pane.splitRight' : ''"
+  [size]="14"
+  (pressed)="splitRight.emit()"
+/>
+<app-icon-button
+  icon="splitDown"
+  label="Split down"
+  [command]="focused() ? 'pane.splitDown' : ''"
+  [size]="14"
+  (pressed)="splitDown.emit()"
+/>
 @if (split()) {
   <app-icon-button
     [icon]="fullScreen() ? 'leaveFullScreen' : 'fullScreen'"

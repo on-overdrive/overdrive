@@ -65,6 +65,7 @@
           <app-icon-button
             icon="push"
             label="Send"
+            shortcut="Enter"
             [disabled]="starting() || !draft().trim()"
             (pressed)="start(bot, draft())"
           />

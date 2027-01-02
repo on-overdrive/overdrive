@@ -1,11 +1,12 @@
 import { Component, inject, input, signal } from '@angular/core';
 import { SourceControlActions } from '../source-control-actions';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
+import { ShortcutPopupTrigger } from '@shared/shortcut-popup-trigger';
 
 /** The commit message and the commit button; Mod+Enter commits. */
 @Component({
   selector: 'app-commit-form',
-  imports: [TranslatePipe],
+  imports: [TranslatePipe, ShortcutPopupTrigger],
   templateUrl: './commit-form.html',
   styles: `
     :host {

@@ -35,7 +35,15 @@
     <button type="button" class="button small ghost" (click)="cancelled.emit()">
       {{ 'Cancel' | t }}
     </button>
-    <button type="button" class="button small primary" [disabled]="!canSubmit()" (click)="submit()">
+    <button
+      type="button"
+      class="button small primary"
+      appShortcutPopup
+      shortcut="Mod+Enter"
+      [action]="'Open pull request' | t"
+      [disabled]="!canSubmit()"
+      (click)="submit()"
+    >
       {{ (submitting() ? 'Opening…' : 'Open pull request') | t }}
     </button>
   </span>

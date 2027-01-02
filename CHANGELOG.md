@@ -179,6 +179,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A Files tab in the side panel shows the files of the worktree as a tree, with
   the letter of those changed and a filter. A click opens a file in a tab of
   the workspace, as the search does.
+- Rest the pointer on a button to see its keyboard shortcut, as you set it in the
+  settings, in a small popup beside the button.
 
 ### Changed
 
@@ -213,6 +215,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The shortcuts written on the search of the title bar and on the buttons New task,
+  New terminal and New agent are those you set in the settings. New task showed
+  the one of a new agent.
 - In the factory, a task without a change on its branch says that there is
   nothing to test yet, instead of an error, and its cases are written once there
   is one. Nothing asks to review or to merge it meanwhile. Errors of the factory read as sentences, those kept before too, and

@@ -63,7 +63,14 @@
         {{ 'Disconnect' | t }}
       </button>
     }
-    <button type="submit" class="button small primary" [disabled]="!canSave()">
+    <button
+      type="submit"
+      class="button small primary"
+      appShortcutPopup
+      shortcut="Mod+S"
+      [action]="'Save' | t"
+      [disabled]="!canSave()"
+    >
       {{ (busy() ? 'Saving…' : 'Save') | t }}
     </button>
   </div>

@@ -35,6 +35,8 @@ export interface PluginStatusBarItem {
   title: string;
   tooltip: string;
   icon?: IconName;
+  /** The command of the application it runs; empty for none. */
+  command: string;
   run: () => void;
 }
 
@@ -119,6 +121,7 @@ export class PluginInterfaceStore {
         title: action.title,
         tooltip: action.tooltip || action.title,
         icon: iconOf(action.icon),
+        command: applicationCommandOf(action),
         run: () => this.run(plugin.pluginIdentifier, action),
       })),
     ),
@@ -127,6 +130,7 @@ export class PluginInterfaceStore {
       title: item.title,
       tooltip: item.tooltip || item.title,
       icon: iconOf(item.icon),
+      command: '',
       run: () =>
         this.sendEvent(item.pluginIdentifier, 'statusBar.clicked', {
           identifier: item.identifier,
@@ -264,9 +268,7 @@ export class PluginInterfaceStore {
     if (action.url) {
       void openExternalUrl(action.url);
     } else if (action.command) {
-      if (!action.command.startsWith(PLUGIN_COMMAND_PREFIX)) {
-        this.commands.run(action.command);
-      }
+      this.commands.run(applicationCommandOf(action));
     } else {
       this.sendEvent(pluginIdentifier, 'command', { identifier: action.identifier });
     }
@@ -275,6 +277,12 @@ export class PluginInterfaceStore {
 
 function commandIdentifier(pluginIdentifier: string, identifier: string): string {
   return `${PLUGIN_COMMAND_PREFIX}${pluginIdentifier}.${identifier}`;
+}
+
+/** The application command an action runs: never the one of a plugin; empty for none. */
+function applicationCommandOf(action: Action): string {
+  const command = action.url ? '' : (action.command ?? '');
+  return command.startsWith(PLUGIN_COMMAND_PREFIX) ? '' : command;
 }
 
 function iconOf(icon: string | undefined): IconName | undefined {

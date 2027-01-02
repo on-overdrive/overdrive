@@ -1,0 +1,13 @@
+@if (popups.shown(); as shown) {
+  <!-- Hidden from assistive technology: the button has its name and its shortcut. -->
+  <div
+    #popup
+    class="popup"
+    aria-hidden="true"
+    [style.left.px]="placement().left"
+    [style.top.px]="placement().top"
+  >
+    <span>{{ shown.action }}</span>
+    <app-keyboard-hint [shortcut]="shown.shortcut" />
+  </div>
+}

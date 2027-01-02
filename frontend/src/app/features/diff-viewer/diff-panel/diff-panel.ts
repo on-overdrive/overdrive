@@ -14,6 +14,7 @@ import { IconButton } from '@shared/icon-button/icon-button';
 import { ComparisonBase } from '../comparison-base/comparison-base';
 import { DiffSummary } from '../diff-summary/diff-summary';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
+import { ShortcutPopupTrigger } from '@shared/shortcut-popup-trigger';
 
 /** Files this collapses by default, to keep long reviews readable. */
 const COLLAPSE_ABOVE_FILE_COUNT = 12;
@@ -33,6 +34,7 @@ const FILTER_ABOVE_FILE_COUNT = 8;
     HiddenSubmodulesNote,
     Icon,
     IconButton,
+    ShortcutPopupTrigger,
   ],
   templateUrl: './diff-panel.html',
   styleUrl: './diff-panel.css',

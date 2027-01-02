@@ -20,6 +20,7 @@ import { SSHTunnelsPanel } from '../ssh-tunnels-panel/ssh-tunnels-panel';
 import { STATUS_BAR_ITEMS, StatusBarItemsStore } from '../status-bar-items-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { Icon } from '@shared/icon/icon';
+import { ShortcutPopupTrigger } from '@shared/shortcut-popup-trigger';
 
 /**
  * The bottom line: the task on screen, how many tasks wait for the user and,
@@ -38,6 +39,7 @@ import { Icon } from '@shared/icon/icon';
     RemoteControlButton,
     StayAwakeButton,
     NotificationButton,
+    ShortcutPopupTrigger,
   ],
   host: { '(contextmenu)': 'openMenu($event)' },
   templateUrl: './status-bar.html',

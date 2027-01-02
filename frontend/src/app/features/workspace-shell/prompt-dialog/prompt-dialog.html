@@ -34,7 +34,15 @@
       <button type="button" class="button" (click)="prompts.answer(undefined)">
         {{ 'Cancel' | t }}
       </button>
-      <button type="submit" form="prompt" class="button primary" data-save>
+      <button
+        type="submit"
+        form="prompt"
+        class="button primary"
+        data-save
+        appShortcutPopup
+        shortcut="Mod+S"
+        [action]="pending.confirmLabel | t"
+      >
         {{ pending.confirmLabel | t }}
       </button>
     </ng-container>

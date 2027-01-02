@@ -1,5 +1,5 @@
 <header>
-  <app-icon-button icon="chevronLeft" label="Back" (pressed)="close()" />
+  <app-icon-button icon="chevronLeft" label="Back" shortcut="Escape" (pressed)="close()" />
   @if (draft.bot(); as bot) {
     <app-bot-portrait [bot]="bot" [size]="28" />
   } @else {

@@ -12,11 +12,12 @@ import type { Task } from '@backend/domain';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { Icon } from '@shared/icon/icon';
 import { TaskMessages } from '../task-messages';
+import { ShortcutPopupTrigger } from '@shared/shortcut-popup-trigger';
 
 /** Where the user answers the agent of a task: Enter sends, Shift+Enter breaks the line. */
 @Component({
   selector: 'app-task-message',
-  imports: [Icon, TranslatePipe],
+  imports: [Icon, TranslatePipe, ShortcutPopupTrigger],
   templateUrl: './task-message.html',
   styleUrl: './task-message.css',
 })

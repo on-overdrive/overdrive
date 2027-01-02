@@ -51,7 +51,15 @@
     @if (pending()) {
       <ng-container [ngTemplateOutlet]="working" />
     } @else {
-      <button type="button" class="button" [disabled]="!question().trim()" (click)="ask()">
+      <button
+        type="button"
+        class="button"
+        appShortcutPopup
+        shortcut="Mod+Enter"
+        [action]="'Ask' | t"
+        [disabled]="!question().trim()"
+        (click)="ask()"
+      >
         <app-icon name="sparkle" [size]="12" /> {{ 'Ask' | t }}
       </button>
     }

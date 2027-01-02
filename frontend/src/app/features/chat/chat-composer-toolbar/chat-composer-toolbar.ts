@@ -4,6 +4,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { ChatDictationButton } from '../chat-dictation-button/chat-dictation-button';
 import { ChatModeChip } from '../chat-mode-chip/chat-mode-chip';
 import { ChatModelChip } from '../chat-model-chip/chat-model-chip';
+import { ShortcutPopupTrigger } from '@shared/shortcut-popup-trigger';
 
 /**
  * The tools under the message field: mention files, see or switch the model
@@ -11,7 +12,14 @@ import { ChatModelChip } from '../chat-model-chip/chat-model-chip';
  */
 @Component({
   selector: 'app-chat-composer-toolbar',
-  imports: [Icon, TranslatePipe, ChatDictationButton, ChatModeChip, ChatModelChip],
+  imports: [
+    Icon,
+    TranslatePipe,
+    ChatDictationButton,
+    ChatModeChip,
+    ChatModelChip,
+    ShortcutPopupTrigger,
+  ],
   templateUrl: './chat-composer-toolbar.html',
   styleUrl: './chat-composer-toolbar.css',
 })

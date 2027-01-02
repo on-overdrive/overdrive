@@ -2,6 +2,7 @@ import { Component, input, output, signal } from '@angular/core';
 import type { CustomAgentDefinition } from '@backend/domain';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { isSaveShortcut } from '@shared/save-shortcut';
+import { ShortcutPopupTrigger } from '@shared/shortcut-popup-trigger';
 
 /** Splits a command line on spaces, keeping quoted parts together. */
 export function splitCommandLine(commandLine: string): string[] {
@@ -12,7 +13,7 @@ export function splitCommandLine(commandLine: string): string[] {
 /** Edits one custom agent: name and launch and resume commands. */
 @Component({
   selector: 'app-custom-agent-editor',
-  imports: [TranslatePipe],
+  imports: [TranslatePipe, ShortcutPopupTrigger],
   templateUrl: './custom-agent-editor.html',
   styleUrl: './custom-agent-editor.css',
 })

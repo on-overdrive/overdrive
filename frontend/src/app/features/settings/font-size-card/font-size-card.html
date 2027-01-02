@@ -13,6 +13,7 @@
       <app-icon-button
         icon="minus"
         label="Decrease the font size"
+        command="appearance.decreaseFontSize"
         [disabled]="fontSize.smallest()"
         (pressed)="fontSize.decrease()"
       />
@@ -20,6 +21,7 @@
       <app-icon-button
         icon="plus"
         label="Increase the font size"
+        command="appearance.increaseFontSize"
         [disabled]="fontSize.largest()"
         (pressed)="fontSize.increase()"
       />

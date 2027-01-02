@@ -51,7 +51,9 @@
   type="button"
   class="send"
   [disabled]="!canSend()"
-  [attr.title]="'Send' | t"
+  appShortcutPopup
+  shortcut="Enter"
+  [title]="'Send' | t"
   [attr.aria-label]="'Send' | t"
   (click)="sendRequested.emit()"
 >

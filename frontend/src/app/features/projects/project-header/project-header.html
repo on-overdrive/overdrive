@@ -31,6 +31,7 @@
   [attr.data-tour]="project().gitRepository ? 'new-worktree' : null"
   icon="plus"
   label="New task"
+  [command]="newTaskCommand()"
   [size]="14"
   (pressed)="newTaskRequested.emit()"
 />

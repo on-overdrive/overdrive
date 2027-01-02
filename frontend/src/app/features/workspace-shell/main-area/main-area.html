@@ -60,7 +60,7 @@
           class="button primary"
           (click)="actions.newTask(projects.projects()[0])"
         >
-          {{ 'New task' | t }} <app-keyboard-hint shortcut="Mod+N" />
+          {{ 'New task' | t }} <app-keyboard-hint command="task.new" />
         </button>
       </app-empty-state>
     } @else {

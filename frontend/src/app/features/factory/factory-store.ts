@@ -88,6 +88,11 @@ export class FactoryStore {
     this.inWorkflow().find((entry) => entry.task.id === this.chosenTaskId()),
   );
 
+  /** Whether the choice of another workflow or a task is open, which Escape closes first. */
+  readonly covered = computed(
+    () => (this.choosing() && this.workflows().length > 0) || this.selected() !== undefined,
+  );
+
   /**
    * The tasks of every workflow: those created from the factory or added to it,
    * in the projects of the sidebar. None while the factory is off: a review then goes

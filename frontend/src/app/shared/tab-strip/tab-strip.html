@@ -30,6 +30,7 @@
       (dragend)="endDrag()"
       (contextmenu)="requestMenu($event, tab.identifier)"
       [attr.aria-label]="tab.label"
+      [appShortcutPopup]="tab.command ?? ''"
       [title]="tab.label"
       (click)="selected.set(tab.identifier)"
     >

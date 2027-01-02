@@ -13,6 +13,8 @@
     type="button"
     class="send"
     [disabled]="!ready()"
+    appShortcutPopup
+    shortcut="Enter"
     [title]="'Send' | t"
     [attr.aria-label]="'Send' | t"
     (click)="$event.stopPropagation(); send()"

@@ -10,6 +10,7 @@ const MAC_SYMBOLS: Record<string, string> = {
   Alt: '⌥',
   Control: '⌃',
   Enter: '↵',
+  Escape: 'Esc',
 };
 const OTHER_SYMBOLS: Record<string, string> = {
   Mod: 'Ctrl',
@@ -17,12 +18,22 @@ const OTHER_SYMBOLS: Record<string, string> = {
   Alt: 'Alt',
   Control: 'Ctrl',
   Enter: 'Enter',
+  Escape: 'Esc',
 };
 
 /** Splits a shortcut into the labels of its keys. */
 export function formatShortcut(shortcut: string): string[] {
   const symbols = onMacOS() ? MAC_SYMBOLS : OTHER_SYMBOLS;
   return shortcut.split('+').map((key) => symbols[key] ?? key.toUpperCase());
+}
+
+/** Writes a shortcut as the `aria-keyshortcuts` attribute expects it. */
+export function ariaShortcut(shortcut: string): string {
+  const modifier = onMacOS() ? 'Meta' : 'Control';
+  return shortcut
+    .split('+')
+    .map((key) => (key === 'Mod' ? modifier : key))
+    .join('+');
 }
 
 /** Reports whether a keyboard event matches a shortcut. */

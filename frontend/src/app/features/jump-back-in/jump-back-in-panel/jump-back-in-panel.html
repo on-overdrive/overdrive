@@ -37,6 +37,9 @@
         type="button"
         class="button primary"
         data-save
+        appShortcutPopup
+        shortcut="Mod+S"
+        [action]="'Resume selected' | t"
         [disabled]="selected().length === 0"
         (click)="resumeSelected()"
       >

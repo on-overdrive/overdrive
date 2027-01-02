@@ -10,6 +10,9 @@
 <button
   type="button"
   class="button primary"
+  appShortcutPopup
+  shortcut="Mod+Enter"
+  [action]="'Commit' | t"
   [disabled]="!canCommit() || committing()"
   (click)="commit()"
 >

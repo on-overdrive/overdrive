@@ -9,7 +9,12 @@
   <div class="actions">
     <app-icon-button icon="refresh" label="Refresh" (pressed)="changes.refresh()" />
     @if (changes.againstBase().length > 0) {
-      <button type="button" class="button" (click)="panels.openReview()">
+      <button
+        type="button"
+        class="button"
+        appShortcutPopup="review.open"
+        (click)="panels.openReview()"
+      >
         <app-icon name="review" [size]="14" />{{ 'Review' | t }}
       </button>
     }

@@ -9,7 +9,7 @@
 >
   <header>
     <h2>{{ title() | t }}</h2>
-    <app-icon-button icon="close" label="Close" (pressed)="closed.emit()" />
+    <app-icon-button icon="close" label="Close" shortcut="Escape" (pressed)="closed.emit()" />
   </header>
   <div class="content"><ng-content /></div>
   <footer><ng-content select="[dialog-footer]" /></footer>

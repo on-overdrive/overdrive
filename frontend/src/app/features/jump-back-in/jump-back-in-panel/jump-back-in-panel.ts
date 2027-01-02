@@ -13,11 +13,12 @@ import { ProjectAvatar } from '@shared/project-avatar/project-avatar';
 import { timeSince } from '@shared/time-since';
 import { recentTasks } from '../jump-back-in';
 import { JumpBackInStore } from '../jump-back-in-store';
+import { ShortcutPopupTrigger } from '@shared/shortcut-popup-trigger';
 
 /** The latest tasks, offered to resume after a long time away. */
 @Component({
   selector: 'app-jump-back-in-panel',
-  imports: [TranslatePipe, DialogFrame, ProjectAvatar],
+  imports: [TranslatePipe, DialogFrame, ProjectAvatar, ShortcutPopupTrigger],
   templateUrl: './jump-back-in-panel.html',
   styleUrl: './jump-back-in-panel.css',
 })

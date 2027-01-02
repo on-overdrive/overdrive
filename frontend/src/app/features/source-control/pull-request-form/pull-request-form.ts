@@ -24,11 +24,12 @@ import { baseBranchOf } from '../base-branch';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { openExternalUrl } from '@core/runtime/external-link';
+import { ShortcutPopupTrigger } from '@shared/shortcut-popup-trigger';
 
 /** Opens a pull request for the branch of a task, pushing it first if needed. */
 @Component({
   selector: 'app-pull-request-form',
-  imports: [TranslatePipe, Autofocus, Combobox],
+  imports: [TranslatePipe, Autofocus, Combobox, ShortcutPopupTrigger],
   host: { '(keydown)': 'submitOnShortcut($event)' },
   templateUrl: './pull-request-form.html',
   styleUrl: './pull-request-form.css',

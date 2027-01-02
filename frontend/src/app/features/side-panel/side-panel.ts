@@ -76,6 +76,7 @@ export class SidePanel {
             label: 'Changes',
             icon: 'diff' as const,
             count: this.changes.againstBase().length,
+            command: 'panel.changes',
           },
           {
             identifier: 'commit',
@@ -87,7 +88,7 @@ export class SidePanel {
         ]
       : []),
     { identifier: 'sessions', label: 'Sessions', icon: 'history' },
-    { identifier: 'search', label: 'Search', icon: 'search' },
+    { identifier: 'search', label: 'Search', icon: 'search', command: 'search.open' },
     ...(this.gitRepository()
       ? [{ identifier: 'files', label: 'Files', icon: 'folder' as const }]
       : []),
