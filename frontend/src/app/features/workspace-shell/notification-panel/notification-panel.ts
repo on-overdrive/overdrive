@@ -34,7 +34,7 @@ const AGENT_MESSAGES: Record<string, string> = {
 @Component({
   selector: 'app-notification-panel',
   imports: [TranslatePipe, Icon, IconButton],
-  host: { '(document:keydown.escape)': 'closed.emit()' },
+  host: { '(document:keydown.escape)': '$event.preventDefault(); closed.emit()' },
   templateUrl: './notification-panel.html',
   styleUrl: './notification-panel.css',
 })

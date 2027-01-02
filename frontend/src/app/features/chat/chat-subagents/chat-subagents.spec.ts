@@ -32,6 +32,23 @@ describe('ChatSubagents', () => {
     return { fixture, element };
   }
 
+  it('closes with Escape wherever the focus is, and takes the key only while open', async () => {
+    const { fixture, element } = await shown([entry('one', true)]);
+    const escape = async () => {
+      const event = new KeyboardEvent('keydown', {
+        key: 'Escape',
+        bubbles: true,
+        cancelable: true,
+      });
+      document.body.dispatchEvent(event);
+      await fixture.whenStable();
+      return event.defaultPrevented;
+    };
+    expect(await escape()).toBe(true);
+    expect(element.querySelector('.panel')).toBeNull();
+    expect(await escape()).toBe(false);
+  });
+
   it('tells what the only subagent at work runs with', async () => {
     const { element } = await shown([entry('one', true), entry('two', false)]);
     expect(element.querySelector('.runs-with')?.textContent).toBe('Haiku 5.5 · Low');

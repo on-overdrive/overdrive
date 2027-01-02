@@ -20,9 +20,8 @@ header {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-4);
-  /* What comes first is in line with the islands. */
+  /* What comes first and last is in line with the islands. */
   padding-block-end: var(--space-4);
-  padding-inline-end: var(--space-3);
 }
 .spacer {
   flex: 1;

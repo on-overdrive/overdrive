@@ -52,7 +52,7 @@ const MINIMUM_CENTS_AMOUNT = 100;
     role: 'dialog',
     'aria-label': 'Claude plan usage',
     '(document:pointerdown)': 'closeOutside($event)',
-    '(document:keydown.escape)': 'closed.emit()',
+    '(document:keydown.escape)': '$event.preventDefault(); closed.emit()',
   },
 })
 export class UsagePopover {

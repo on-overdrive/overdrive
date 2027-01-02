@@ -16,7 +16,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
 @Component({
   selector: 'app-attention-panel',
   imports: [TranslatePipe, ProjectAvatar, StatusDot, BotPortrait],
-  host: { '(document:keydown.escape)': 'closed.emit()' },
+  host: { '(document:keydown.escape)': '$event.preventDefault(); closed.emit()' },
   templateUrl: './attention-panel.html',
   styleUrl: '../attention-panel.css',
 })

@@ -25,6 +25,22 @@ describe('ChatBackgroundShells', () => {
     setTransport(null);
   });
 
+  it('closes with Escape wherever the focus is, and takes the key only while open', async () => {
+    const escape = async () => {
+      const event = new KeyboardEvent('keydown', {
+        key: 'Escape',
+        bubbles: true,
+        cancelable: true,
+      });
+      document.body.dispatchEvent(event);
+      await fixture.whenStable();
+      return event.defaultPrevented;
+    };
+    expect(await escape()).toBe(true);
+    expect(page().querySelector('.panel')).toBeNull();
+    expect(await escape()).toBe(false);
+  });
+
   it('shows the command and the output of a shell', async () => {
     const call = vi.fn().mockResolvedValue({
       script: 'npm run dev',

@@ -26,7 +26,10 @@ import type { SubagentEntry } from '../subagent-entries';
 @Component({
   selector: 'app-chat-subagents',
   imports: [Icon, IconButton, TranslatePipe, MarkdownText],
-  host: { '(document:pointerdown)': 'closeOutside($event)', '(keydown.escape)': 'open.set(false)' },
+  host: {
+    '(document:pointerdown)': 'closeOutside($event)',
+    '(document:keydown.escape)': 'closeOnEscape($event)',
+  },
   templateUrl: './chat-subagents.html',
   styleUrl: './chat-subagents.css',
 })
@@ -105,6 +108,14 @@ export class ChatSubagents {
 
   protected toggle(key: string): void {
     this.expanded.set(this.expanded() === key ? '' : key);
+  }
+
+  /** Escape closes the list alone, wherever the focus is: a click may not give it to the pill. */
+  protected closeOnEscape(event: Event): void {
+    if (this.open() && !event.defaultPrevented) {
+      event.preventDefault();
+      this.open.set(false);
+    }
   }
 
   protected closeOutside(event: PointerEvent): void {

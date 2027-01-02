@@ -2159,7 +2159,6 @@ export const SPANISH: Record<string, string> = {
   'New folder…': 'Nueva carpeta…',
   Factory: 'Fábrica',
   'Show the factory': 'Mostrar la fábrica',
-  'Close the factory': 'Cerrar la fábrica',
   'Waiting for you: {count}': 'Te esperan: {count}',
   'Choose a workflow to start from': 'Elige un flujo de trabajo para empezar',
   'New workflow': 'Nuevo flujo de trabajo',

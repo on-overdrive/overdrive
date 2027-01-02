@@ -2121,7 +2121,6 @@ export const ARABIC: Record<string, string> = {
   'New folder…': 'مجلد جديد…',
   Factory: 'المصنع',
   'Show the factory': 'عرض المصنع',
-  'Close the factory': 'إغلاق المصنع',
   'Waiting for you: {count}': 'بانتظارك: {count}',
   'Choose a workflow to start from': 'اختر سير عمل للبدء',
   'New workflow': 'سير عمل جديد',

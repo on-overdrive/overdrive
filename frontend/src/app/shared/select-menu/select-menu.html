@@ -1,11 +1,12 @@
 <button
+  #trigger
   type="button"
   class="trigger"
   aria-haspopup="listbox"
   [attr.aria-expanded]="open()"
   [attr.aria-label]="label()"
   [disabled]="disabled()"
-  (click)="toggle()"
+  (click)="trigger.focus({ preventScroll: true }); toggle()"
 >
   <span class="current">{{ selected()?.label ?? '' }}</span>
   <app-icon name="chevronDown" [size]="12" />

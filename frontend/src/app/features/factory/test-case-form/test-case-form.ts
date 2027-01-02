@@ -1,11 +1,12 @@
 import { Component, input, output } from '@angular/core';
+import { Autofocus } from '@shared/autofocus';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import type { TestWords } from '../test-lists-store';
 
 /** The words of a case the user adds or changes. */
 @Component({
   selector: 'app-test-case-form',
-  imports: [TranslatePipe],
+  imports: [Autofocus, TranslatePipe],
   templateUrl: './test-case-form.html',
   styleUrl: './test-case-form.css',
 })

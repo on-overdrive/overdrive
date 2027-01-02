@@ -12,7 +12,10 @@ import { ChatBackgroundShell } from '../chat-background-shell/chat-background-sh
 @Component({
   selector: 'app-chat-background-shells',
   imports: [ChatBackgroundShell, Icon, TranslatePipe],
-  host: { '(document:pointerdown)': 'closeOutside($event)', '(keydown.escape)': 'open.set(false)' },
+  host: {
+    '(document:pointerdown)': 'closeOutside($event)',
+    '(document:keydown.escape)': 'closeOnEscape($event)',
+  },
   templateUrl: './chat-background-shells.html',
   styleUrl: './chat-background-shells.css',
 })
@@ -21,6 +24,14 @@ export class ChatBackgroundShells {
   readonly shells = input.required<BackgroundShell[]>();
   protected readonly open = signal(false);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  /** Escape closes the list alone, wherever the focus is: a click may not give it to the pill. */
+  protected closeOnEscape(event: Event): void {
+    if (this.open() && !event.defaultPrevented) {
+      event.preventDefault();
+      this.open.set(false);
+    }
+  }
 
   protected closeOutside(event: PointerEvent): void {
     if (!this.host.nativeElement.contains(event.target as Node)) {

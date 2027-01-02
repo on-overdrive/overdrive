@@ -11,7 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The factory, an experiment to turn on in the settings, under General: its
   button, next to the pull requests, shows the tasks of every
-  project in the stages of a workflow, over the whole window. Start from one of
+  project in the stages of a workflow, over the whole window; the button again, or
+  Escape, goes back to your worktrees. Start from one of
   three workflows or from a custom one, add others beside it, and edit their
   stages and the links between them; Cancel puts the workflow back as it was
   before you edited it. It holds the tasks created from it, and those you add from

@@ -10,7 +10,9 @@ export class UnpromptedDialogs {
   private readonly openDialogs = signal(0);
   private readonly silenced = signal(false);
 
-  readonly allowed = computed(() => !this.silenced() && this.openDialogs() === 0);
+  /** Whether a dialog is open; one being closed still is, until it leaves the page. */
+  readonly someOpen = computed(() => this.openDialogs() > 0);
+  readonly allowed = computed(() => !this.silenced() && !this.someOpen());
 
   /** Keeps them closed until the next launch. */
   silenceForSession(): void {

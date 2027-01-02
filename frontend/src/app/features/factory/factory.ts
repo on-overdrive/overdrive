@@ -14,11 +14,11 @@ import { PanelsStore } from '@core/workspace/panels-store';
 import { SelectionStore } from '@core/workspace/selection-store';
 import { EmptyState } from '@shared/empty-state/empty-state';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
-import { IconButton } from '@shared/icon-button/icon-button';
 import { Icon } from '@shared/icon/icon';
 import { LoadingIndicator } from '@shared/loading-indicator/loading-indicator';
 import { SegmentedControl, type SegmentOption } from '@shared/segmented-control/segmented-control';
 import { SplitHandle } from '@shared/split-handle/split-handle';
+import { FactoryEscape } from './factory-escape';
 import { FactoryHistory } from './factory-history/factory-history';
 import { FactoryStore } from './factory-store';
 import { FactoryViewStore, type FactoryView } from './factory-view-store';
@@ -49,7 +49,6 @@ const UNWATCH_DELAY_MILLISECONDS = 1000;
     FactoryHistory,
     TranslatePipe,
     Icon,
-    IconButton,
     Island,
     LoadingIndicator,
     ReadyIssues,
@@ -65,6 +64,7 @@ const UNWATCH_DELAY_MILLISECONDS = 1000;
   ],
   templateUrl: './factory.html',
   styleUrl: './factory.css',
+  hostDirectives: [FactoryEscape],
 })
 export class Factory {
   protected readonly store = inject(FactoryStore);
@@ -77,7 +77,7 @@ export class Factory {
   ];
   protected readonly readyIssues = inject(ReadyIssuesStore);
   protected readonly islands = inject(IslandsStore);
-  protected readonly panels = inject(PanelsStore);
+  private readonly panels = inject(PanelsStore);
   private readonly selection = inject(SelectionStore);
 
   private readonly questions = inject(QuestionsStore);

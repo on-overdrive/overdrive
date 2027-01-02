@@ -9,7 +9,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
 @Component({
   selector: 'app-ssh-tunnels-panel',
   imports: [TranslatePipe, IconButton],
-  host: { '(document:keydown.escape)': 'closed.emit()' },
+  host: { '(document:keydown.escape)': '$event.preventDefault(); closed.emit()' },
   templateUrl: './ssh-tunnels-panel.html',
   styleUrl: '../attention-panel.css',
   styles: `

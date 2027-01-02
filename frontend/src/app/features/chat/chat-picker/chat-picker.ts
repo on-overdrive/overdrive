@@ -14,7 +14,7 @@ export interface PickerOption {
 @Component({
   selector: 'app-chat-picker',
   imports: [TranslatePipe],
-  host: { '(keydown.escape)': 'cancelled.emit()' },
+  host: { '(keydown.escape)': '$event.preventDefault(); cancelled.emit()' },
   templateUrl: './chat-picker.html',
   styleUrl: './chat-picker.css',
 })

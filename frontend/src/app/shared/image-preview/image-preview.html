@@ -2,6 +2,7 @@
   #dialog
   [attr.aria-label]="'Image' | t"
   (click)="closed.emit()"
+  (keydown.escape)="$event.stopPropagation()"
   (cancel)="$event.preventDefault(); closed.emit()"
 >
   <img [src]="source()" [alt]="'Image' | t" />

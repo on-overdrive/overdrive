@@ -1,7 +1,18 @@
-<form (submit)="save($event, action.value, expected.value)" (keydown.escape)="cancelled.emit()">
+<form
+  data-unsaved
+  (submit)="save($event, action.value, expected.value)"
+  (keydown.escape)="$event.stopPropagation(); cancelled.emit()"
+>
   <label class="field">
     <span class="field-label">{{ 'What to do' | t }}</span>
-    <textarea #action class="text-area" rows="2" required [value]="words().action"></textarea>
+    <textarea
+      #action
+      class="text-area"
+      rows="2"
+      required
+      autofocus
+      [value]="words().action"
+    ></textarea>
   </label>
   <label class="field">
     <span class="field-label">{{ 'What should happen' | t }}</span>

@@ -21,10 +21,7 @@
         <app-icon name="check" [size]="14" />{{ 'Finish editing' | t }}
       </button>
     }
-  } @else {
-    <span class="spacer"></span>
   }
-  <app-icon-button icon="close" label="Close the factory" (pressed)="panels.closeFactory()" />
 </header>
 @if (!store.loaded()) {
   <div class="card"><app-loading-indicator /></div>

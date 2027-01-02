@@ -9,7 +9,7 @@ import { StayAwakeStore } from '../stay-awake-store';
 @Component({
   selector: 'app-stay-awake-panel',
   imports: [Icon, TranslatePipe],
-  host: { '(document:keydown.escape)': 'closed.emit()' },
+  host: { '(document:keydown.escape)': '$event.preventDefault(); closed.emit()' },
   templateUrl: './stay-awake-panel.html',
   styleUrls: ['../../workspace-shell/attention-panel.css', './stay-awake-panel.css'],
 })
