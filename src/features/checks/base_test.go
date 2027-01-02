@@ -54,8 +54,6 @@ func commitFile(t *testing.T, directory string, name string, content string) {
 	gittest.Run(t, directory, "commit", "--quiet", "-m", "change "+name)
 }
 
-func runnerOf(directory string) *gitcommand.Runner { return gitcommand.NewRunner(directory) }
-
 func head(t *testing.T, directory string, reference string) string {
 	t.Helper()
 	return strings.TrimSpace(gittest.Run(t, directory, "rev-parse", reference))
