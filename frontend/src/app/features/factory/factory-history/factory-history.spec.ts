@@ -151,7 +151,6 @@ describe('FactoryHistory', () => {
   });
   afterEach(() => {
     fixture?.destroy();
-    vi.useRealTimers();
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });

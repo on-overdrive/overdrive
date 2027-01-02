@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { LayoutNodeKind, TaskStatus, TerminalRole } from '@backend/domain';
 import { ToastStore } from '@core/notifications/toast-store';
 import { AgentStatusesStore } from '@core/workspace/agent-statuses-store';
@@ -43,8 +43,6 @@ describe('RemoteControlButton', () => {
     });
     TestBed.inject(ChatPreferenceStore).setShowsChat('terminal', true);
   });
-  afterEach(() => vi.useRealTimers());
-
   async function press(): Promise<void> {
     const fixture = TestBed.createComponent(RemoteControlButton);
     fixture.detectChanges();

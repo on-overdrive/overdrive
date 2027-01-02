@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { SplitDirection, TerminalRole } from '@backend/domain';
 import { paneNode } from './layout-operations';
 import { LayoutsStore } from './layouts-store';
@@ -17,8 +17,6 @@ describe('LayoutsStore, with a pane in full screen', () => {
     shell = store.split('task', 'agent', SplitDirection.SplitDirectionHorizontal);
     store.toggleFullScreen('task', 'agent');
   });
-
-  afterEach(() => vi.useRealTimers());
 
   it('covers the others until toggled again, and takes the focus', () => {
     expect(store.fullScreenPane('task')).toBe('agent');

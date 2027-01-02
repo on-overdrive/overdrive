@@ -77,7 +77,6 @@ describe('the popup of a shortcut', () => {
 
   afterEach(() => {
     fixture.destroy();
-    vi.useRealTimers();
     localStorage.clear();
   });
 

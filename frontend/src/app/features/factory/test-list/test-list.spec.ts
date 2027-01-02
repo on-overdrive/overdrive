@@ -131,7 +131,6 @@ describe('TestList', () => {
     expect(time()!.textContent).toMatch(/:00:06/);
     expect(store.write).toHaveBeenCalledOnce();
     expect(before).toContain('git is not there');
-    vi.useRealTimers();
   });
 
   it('shows nothing where nobody tests, and only what was tested to an agent', () => {

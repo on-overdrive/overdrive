@@ -1,5 +1,5 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DeleteButton } from './delete-button';
 
 describe('DeleteButton', () => {
@@ -16,8 +16,6 @@ describe('DeleteButton', () => {
     fixture.detectChanges();
     button = fixture.nativeElement.querySelector('button');
   });
-  afterEach(() => vi.useRealTimers());
-
   function pressAfter(milliseconds: number): void {
     vi.advanceTimersByTime(milliseconds);
     button.click();
