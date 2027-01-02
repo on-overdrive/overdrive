@@ -1,5 +1,11 @@
 import { onMacOS } from '@core/runtime/desktop-host';
 
+const ARROW_SYMBOLS: Record<string, string> = {
+  ArrowLeft: '←',
+  ArrowRight: '→',
+  ArrowUp: '↑',
+  ArrowDown: '↓',
+};
 /**
  * Shortcuts are written like "Mod+Shift+K": Mod is Command on macOS and
  * Control elsewhere.
@@ -11,6 +17,7 @@ const MAC_SYMBOLS: Record<string, string> = {
   Control: '⌃',
   Enter: '↵',
   Escape: 'Esc',
+  ...ARROW_SYMBOLS,
 };
 const OTHER_SYMBOLS: Record<string, string> = {
   Mod: 'Ctrl',
@@ -19,6 +26,7 @@ const OTHER_SYMBOLS: Record<string, string> = {
   Control: 'Ctrl',
   Enter: 'Enter',
   Escape: 'Esc',
+  ...ARROW_SYMBOLS,
 };
 
 /** Splits a shortcut into the labels of its keys. */

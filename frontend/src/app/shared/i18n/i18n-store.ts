@@ -27,6 +27,7 @@ export class I18nStore {
     const choice = this.choice();
     return choice === 'system' ? systemLanguage() : choice;
   });
+  readonly rightToLeft = computed(() => RIGHT_TO_LEFT.has(this.language()));
 
   private readonly dictionary = signal<{ language: Language; texts: Dictionary }>({
     language: 'en',
@@ -43,9 +44,8 @@ export class I18nStore {
       });
     });
     effect(() => {
-      const language = this.language();
-      document.documentElement.lang = language;
-      document.documentElement.dir = RIGHT_TO_LEFT.has(language) ? 'rtl' : 'ltr';
+      document.documentElement.lang = this.language();
+      document.documentElement.dir = this.rightToLeft() ? 'rtl' : 'ltr';
     });
   }
 

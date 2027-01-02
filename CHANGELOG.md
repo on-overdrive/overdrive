@@ -187,6 +187,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- On macOS, ⌘⌥→ and ⌘⌥← go to the next and previous pane, and ⌘⌥↓ and ⌘⌥↑ to the
+  next and previous task. They replace ⌘] and ⌘[, and ⌘⇧] and ⌘⇧[, which French
+  keyboards among others cannot type. In Arabic, ⌘⌥← goes to the next pane, on the
+  left. Windows and Linux keep the brackets, with Ctrl, as Linux desktops take
+  Ctrl+Alt+arrows. A shortcut you changed in the settings stays.
 - The chat view is no longer marked as experimental in the settings.
 - Only the tasks created from the factory, or added to it, show there and follow
   a workflow. Those in progress leave it with this update: choose Add to the

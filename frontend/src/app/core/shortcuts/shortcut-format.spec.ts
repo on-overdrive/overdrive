@@ -36,6 +36,12 @@ describe('the texts of a shortcut', () => {
   it('shortens Escape as keyboards do', () => {
     expect(formatShortcut('Escape')).toEqual(['Esc']);
   });
+
+  it('draws the arrows, which keep their name for the accessibility', () => {
+    const arrows = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'];
+    expect(arrows.flatMap(formatShortcut)).toEqual(['←', '→', '↑', '↓']);
+    expect(ariaShortcut('Mod+Alt+ArrowLeft')).toBe('Control+Alt+ArrowLeft');
+  });
 });
 
 /** What WebKit gives on macOS, read from a web view for the US and French layouts. */
@@ -83,6 +89,25 @@ describe('the shortcuts of macOS', () => {
         .join('+');
       expect(shortcutOf(event)).toBe(shortcut);
       expect(matchesShortcut(event, shortcut)).toBe(true);
+    });
+  }
+
+  // From the sources of WebKit: Option leaves the arrows their name.
+  const arrows = [
+    { key: 'ArrowLeft', keyCode: 37, symbol: '←' },
+    { key: 'ArrowUp', keyCode: 38, symbol: '↑' },
+    { key: 'ArrowRight', keyCode: 39, symbol: '→' },
+    { key: 'ArrowDown', keyCode: 40, symbol: '↓' },
+  ];
+  for (const { key, keyCode, symbol } of arrows) {
+    it(`read ${key} with Option, and show it as ${symbol}`, () => {
+      const event = press(key, { code: key, keyCode, ...option });
+      const shortcut = `Mod+Alt+${key}`;
+      expect(shortcutOf(event)).toBe(shortcut);
+      expect(matchesShortcut(event, shortcut)).toBe(true);
+      expect(matchesShortcut(press(key, { code: key, keyCode, ...command }), shortcut)).toBe(false);
+      expect(formatShortcut(shortcut)).toEqual(['⌘', '⌥', symbol]);
+      expect(ariaShortcut(shortcut)).toBe(`Meta+Alt+${key}`);
     });
   }
 

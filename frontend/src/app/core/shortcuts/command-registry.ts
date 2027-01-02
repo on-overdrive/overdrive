@@ -80,10 +80,20 @@ export class CommandRegistry {
       this.overrides[identifier] = shortcut;
     }
     localStorage.setItem(OVERRIDES_STORAGE_KEY, JSON.stringify(this.overrides));
-    const effectiveShortcut = shortcut ?? this.defaults.get(identifier);
+    this.applyShortcut(identifier);
+  }
+
+  /** Changes the shortcut a command comes with; one the user set stays. */
+  changeDefaultShortcut(identifier: string, shortcut: string): void {
+    this.defaults.set(identifier, shortcut);
+    this.applyShortcut(identifier);
+  }
+
+  private applyShortcut(identifier: string): void {
+    const shortcut = this.overrides[identifier] ?? this.defaults.get(identifier);
     this.commands.update((current) =>
       current.map((command) =>
-        command.identifier === identifier ? { ...command, shortcut: effectiveShortcut } : command,
+        command.identifier === identifier ? { ...command, shortcut } : command,
       ),
     );
   }

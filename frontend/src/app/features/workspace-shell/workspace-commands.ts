@@ -1,5 +1,6 @@
-import { inject, Injectable } from '@angular/core';
+import { effect, inject, Injectable } from '@angular/core';
 import { SplitDirection } from '@backend/domain';
+import { onMacOS } from '@core/runtime/desktop-host';
 import { CommandRegistry } from '@core/shortcuts/command-registry';
 import { FontSizeStore } from '@core/theme/font-size-store';
 import { ThemeStore } from '@core/theme/theme-store';
@@ -20,6 +21,7 @@ import { OnboardingStore } from '@features/onboarding/onboarding-store';
 import { TourStore } from '@features/onboarding/tour-store';
 import { StaleWorktreesStore } from '@features/stale-worktrees/stale-worktrees-store';
 import { StaleBranchesStore } from '@features/stale-branches/stale-branches-store';
+import { I18nStore } from '@shared/i18n/i18n-store';
 
 /** Registers the commands of the whole window and their shortcuts. */
 @Injectable({ providedIn: 'root' })
@@ -44,6 +46,32 @@ export class WorkspaceCommands {
   private readonly globalRuns = inject(GlobalRunsStore);
   private readonly staleWorktrees = inject(StaleWorktreesStore);
   private readonly staleBranches = inject(StaleBranchesStore);
+  private readonly i18n = inject(I18nStore);
+
+  constructor() {
+    // The language may change while the window is open.
+    effect(() => {
+      const { next, previous } = this.paneShortcuts();
+      this.registry.changeDefaultShortcut('pane.next', next);
+      this.registry.changeDefaultShortcut('pane.previous', previous);
+    });
+  }
+
+  /**
+   * Many keyboards of macOS, such as the French one, need Option to type the
+   * brackets, which cannot be a shortcut there. Elsewhere, desktops such as
+   * GNOME take Ctrl+Alt+arrows. The arrows point to the pane they go to, also
+   * from right to left.
+   */
+  private paneShortcuts(): { next: string; previous: string } {
+    if (!onMacOS()) {
+      return { next: 'Mod+]', previous: 'Mod+[' };
+    }
+    const [left, right] = ['Mod+Alt+ArrowLeft', 'Mod+Alt+ArrowRight'];
+    return this.i18n.rightToLeft()
+      ? { next: left, previous: right }
+      : { next: right, previous: left };
+  }
 
   /** The workspace on screen, or the main workspace of the first project. */
   private targetWorkspace() {
@@ -74,6 +102,7 @@ export class WorkspaceCommands {
     const hasTask = () => this.tasks.selectedTask() !== undefined;
     const hasSidePanel = () => this.sidePanel.available();
     const taskId = () => this.selection.taskId();
+    const paneShortcuts = this.paneShortcuts();
     const focusedPane = () => this.layouts.focusedPane()[taskId()] ?? '';
 
     this.registry.register(
@@ -350,14 +379,14 @@ export class WorkspaceCommands {
         identifier: 'task.next',
         title: 'Next task',
         group: 'Tasks',
-        shortcut: 'Mod+Shift+]',
+        shortcut: onMacOS() ? 'Mod+Alt+ArrowDown' : 'Mod+Shift+]',
         run: () => this.actions.selectSiblingTask(1),
       },
       {
         identifier: 'task.previous',
         title: 'Previous task',
         group: 'Tasks',
-        shortcut: 'Mod+Shift+[',
+        shortcut: onMacOS() ? 'Mod+Alt+ArrowUp' : 'Mod+Shift+[',
         run: () => this.actions.selectSiblingTask(-1),
       },
       {
@@ -414,7 +443,7 @@ export class WorkspaceCommands {
         identifier: 'pane.next',
         title: 'Focus the next terminal',
         group: 'Terminals',
-        shortcut: 'Mod+]',
+        shortcut: paneShortcuts.next,
         available: hasTask,
         run: () => this.layouts.focusSibling(taskId(), 1),
       },
@@ -422,7 +451,7 @@ export class WorkspaceCommands {
         identifier: 'pane.previous',
         title: 'Focus the previous terminal',
         group: 'Terminals',
-        shortcut: 'Mod+[',
+        shortcut: paneShortcuts.previous,
         available: hasTask,
         run: () => this.layouts.focusSibling(taskId(), -1),
       },
