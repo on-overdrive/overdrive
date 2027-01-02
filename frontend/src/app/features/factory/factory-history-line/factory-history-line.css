@@ -170,6 +170,12 @@ app-icon.open,
     order: 0;
     flex: 1;
   }
+  /* It has its line with the time alone: who did it goes under them. */
+  .alone::after {
+    order: 2;
+    flex: 0 0 100%;
+    content: '';
+  }
   td[data-label] {
     order: 3;
     max-width: 100%;
