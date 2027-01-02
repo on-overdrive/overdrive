@@ -11,7 +11,7 @@
 @if (previewedIssue(); as key) {
   <app-issue-dialog [key]="key" (closed)="previewedIssue.set('')" />
 }
-@if (editing()) {
+@if (editing() && context()) {
   <textarea
     #field
     class="text-area"
@@ -30,13 +30,10 @@
       {{ 'Save' | t }}
     </button>
   </div>
-} @else if (context()) {
+} @else {
   @if (description(); as description) {
-    <app-markdown-text class="description" [text]="description" />
+    <app-excerpt [lines]="3" [of]="description">
+      <app-markdown-text [text]="description" />
+    </app-excerpt>
   }
-  <button type="button" class="button ghost small" (click)="editing.set(true)">
-    <app-icon [name]="context()?.notes ? 'edit' : 'plus'" [size]="12" />{{
-      (context()?.notes ? 'Edit the description' : 'Add a description') | t
-    }}
-  </button>
 }

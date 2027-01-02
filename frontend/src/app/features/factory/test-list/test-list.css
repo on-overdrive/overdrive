@@ -30,6 +30,26 @@ h4 {
 .problem {
   color: var(--color-danger);
 }
+/* A heading that unfolds the cases. */
+.fold {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  padding: 0;
+  border: none;
+  background: none;
+  font-weight: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+:host-context([dir='rtl']) .fold:not([aria-expanded='true']) app-icon {
+  transform: scaleX(-1);
+}
+.cases {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
 .hint {
   font-size: var(--text-sm);
   overflow-wrap: anywhere;

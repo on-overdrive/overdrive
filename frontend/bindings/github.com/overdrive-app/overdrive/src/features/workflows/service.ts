@@ -164,3 +164,11 @@ export function SetFavorite(id: string, favorite: boolean): $CancellablePromise<
 export function TakeOut(taskID: string): $CancellablePromise<void> {
     return $Call.ByID(1025519043, taskID);
 }
+
+/**
+ * TakesMessages reports whether the agent of a task can be written to from the
+ * factory, so that the interface offers no field that always fails.
+ */
+export function TakesMessages(taskID: string): $CancellablePromise<boolean> {
+    return $Call.ByID(3634376250, taskID);
+}

@@ -29,7 +29,7 @@ import { ReadyIssuesStore } from './ready-issues-store';
 import { StageEditor } from './stage-editor/stage-editor';
 import { StageTasks } from './stage-tasks/stage-tasks';
 import { TaskDetails } from './task-details/task-details';
-import { TaskQuestions, type RequestContext } from './task-questions/task-questions';
+import type { RequestContext } from './task-questions/task-questions';
 import { WorkflowChooser } from './workflow-chooser/workflow-chooser';
 import { WorkflowFigures } from './workflow-figures/workflow-figures';
 import { WorkflowGraph } from './workflow-graph/workflow-graph';
@@ -56,7 +56,6 @@ const UNWATCH_DELAY_MILLISECONDS = 1000;
     StageEditor,
     StageTasks,
     TaskDetails,
-    TaskQuestions,
     WorkflowChooser,
     WorkflowFigures,
     WorkflowGraph,
@@ -80,7 +79,9 @@ export class Factory {
 
   private readonly questions = inject(QuestionsStore);
   /** What draws the request of an agent. */
-  protected readonly requestTemplate = contentChild<TemplateRef<RequestContext>>(TemplateRef);
+  protected readonly requestTemplate = contentChild<TemplateRef<RequestContext>>('agentRequest');
+  /** What draws the text of an agent. */
+  protected readonly textTemplate = contentChild<TemplateRef<{ $implicit: string }>>('agentText');
   /** Asks for the ways to add a project. */
   readonly projectWanted = output<MouseEvent>();
 

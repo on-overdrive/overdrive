@@ -45,8 +45,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   first: click one to start it in the workflow at once.
 - In the factory, the agent picks the project of a new task from what you write or
   from its issue. Choose the project yourself in the same place.
-- Ask to change or improve a workflow in the message field of the factory, with no
-  task chosen or with @factory. The agent tells what it changed, and Undo puts the
+- Ask to change or improve a workflow in the message field of the factory. The agent tells what it changed, and Undo puts the
   workflow back. Choose its model and effort there, or the Plan mode to see the
   change before it applies, and dictate with the microphone.
 - Questions asked to Claude Code outside a task, such as a change of workflow, the
@@ -75,12 +74,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the six dots at its top onto the other to swap them, and resize them from the
   space between.
   They look like the split panes of a terminal.
-- The details of a task in the factory show its history: each move, who made it,
-  the reports of the agents and what the checks gave.
 - The factory tells when a task stalls: its agent stopped, ended its turn
   without finishing its stage, could not get its instruction, or had its checks
   cut short when Overdrive closed. The task counts among those waiting for you,
-  tells why in its details, and Resume has its agent go on. One held back while
+  tells why in its details, and Continue has its agent go on. One held back while
   your usage is high goes on by itself once it drops, and an agent about to take
   over still does after a restart.
 - Bring the latest base into the branch of a task before its checks, with an
@@ -186,13 +183,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   agent stay out too, and closing a workflow keeps its tasks for when it opens
   again.
 - A light runs around the mark of the tasks whose agent works, in the factory.
-- The details of a task in the factory tell at a glance what state it is in and
-  what to do next. Why it waits is in one card, with the button that makes it go
-  on, and the actions stay at the foot of the panel, the main one in colour. Click
-  the title to rename the task. The switch between Agent and You is gone: take a
-  task or give it to its agent from the `…` button. Copy the path of its worktree
-  or open its folder from there, and unfold its history, which tells what happened
-  rather than the stage alone, and groups what repeats.
+- The details of a task in the factory tell where it is, show what its agent last
+  said, and have a field to answer it: a stopped agent starts again with your
+  message. One button at most tells what comes next, such as Continue, Open the
+  pull request or Send the failing cases. Click the title to rename the task,
+  or the name of its folder to open it. The rest is behind the `…` button, and
+  the switch between Agent and You is gone. The message field under the graph is
+  for the workflow, and for the tasks mentioned with @, no more for the chosen one.
 - The menus of a project and of a bot conversation gather the groups and
   folders to move it to in a submenu, Move to group or Move to folder, instead
   of one entry for each.

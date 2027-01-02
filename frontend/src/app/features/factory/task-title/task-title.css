@@ -33,6 +33,10 @@ app-icon {
   display: inline-block;
   margin-inline-start: var(--space-3);
   color: var(--color-text-muted);
+  opacity: 0;
+}
+button:is(:hover, :focus-visible) app-icon {
+  opacity: 1;
 }
 /* As tall as the line it replaces, so that nothing under it moves. */
 .text-input {

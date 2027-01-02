@@ -2568,8 +2568,6 @@ export const FRENCH: Record<string, string> = {
     'Overdrive s’est fermé avant que les cas soient écrits',
   'Nothing to test by hand, says {agent}: {reason}':
     'Rien à tester à la main, selon {agent} : {reason}',
-  'Written by {agent}, which did not do the work: it may have missed cases':
-    'Écrits par {agent}, qui n’a pas fait le travail : des cas peuvent manquer',
   'Send the failing cases to {stage}': 'Renvoyer les cas en échec vers {stage}',
   'Write the cases': 'Écrire les cas',
   'Write the cases again': 'Réécrire les cas',
@@ -2596,11 +2594,26 @@ export const FRENCH: Record<string, string> = {
   'More actions': 'Plus d’actions',
   'Click to rename': 'Cliquez pour renommer',
   'Give the task a title': 'Donnez un titre à la tâche',
-  'In charge': 'En charge',
+  'Show more': 'Afficher plus',
+  'Show less': 'Afficher moins',
+  'Cancel the checks': 'Annuler les vérifications',
+  Opened: 'Ouverte',
+  'Answer the agent…': 'Répondre à l’agent…',
+  'Write to the agent…': 'Écrire à l’agent…',
+  'Open the conversation': 'Ouvrir la conversation',
+  'Last message of {agent}': 'Dernier message de {agent}',
+  'Its agent is at work': 'Son agent travaille',
+  'Its agent stopped on an error': 'Son agent s’est arrêté sur une erreur',
+  'Its agent ended its turn without finishing this stage':
+    'Son agent a fini son tour sans terminer cette étape',
+  'This agent only takes messages in its terminal':
+    'Cet agent ne reçoit de messages que dans son terminal',
+  'Open the folder {folder}': 'Ouvrir le dossier {folder}',
+  'Copy the name of the branch': 'Copier le nom de la branche',
+  'Written by {agent}: it may have missed cases':
+    'Écrits par {agent} : des cas ont pu lui échapper',
   'Copy the path': 'Copier le chemin',
-  'Open the folder': 'Ouvrir le dossier',
   'Move to {stage}': 'Envoyer vers {stage}',
-  'You took this task over from its agent': 'Vous avez pris cette tâche à son agent',
   'The checks of its project run: the task moves on once they pass':
     'Les vérifications de son projet tournent : la tâche avance dès qu’elles réussissent',
   'Started in {stage}': 'Commencée à l’étape {stage}',
@@ -2658,8 +2671,6 @@ export const FRENCH: Record<string, string> = {
     'Son agent n’a pas reçu l’instruction de cette étape',
   'Its agent stopped before finishing this stage':
     'Son agent s’est arrêté avant de finir cette étape',
-  'Its agent ended its turn without finishing this stage: it may wait for your answer':
-    'Son agent a fini son tour sans finir cette étape : il attend peut-être votre réponse',
   'Overdrive closed while the checks of the project ran':
     'Overdrive s’est fermé pendant les vérifications du projet',
   'Checks interrupted': 'Vérifications interrompues',

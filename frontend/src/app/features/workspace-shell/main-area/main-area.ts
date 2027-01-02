@@ -9,6 +9,7 @@ import { WorkspaceActions } from '@features/projects/workspace-actions';
 import { PanelsStore } from '@core/workspace/panels-store';
 import { Factory } from '@features/factory/factory';
 import { ChatRequest } from '@features/chat/chat-request/chat-request';
+import { MarkdownText } from '@features/chat/markdown-text/markdown-text';
 import { CodeReview } from '@features/code-review/code-review';
 import { ReviewCommentsStore } from '@features/code-review/review-comments-store';
 import { ChangeRequests } from '@features/factory/change-requests';
@@ -37,6 +38,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
     EmptyState,
     KeyboardHint,
     LoadingIndicator,
+    MarkdownText,
     PullRequestBoard,
     ChatRequest,
     CodeReview,

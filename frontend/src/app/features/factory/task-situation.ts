@@ -1,22 +1,35 @@
-import { Entry, HoldReason, Owner, type Stage, type TaskMove } from '@backend/features/workflows';
+import {
+  CheckResult,
+  Entry,
+  HoldReason,
+  Owner,
+  type Stage,
+  type TaskMove,
+  type TestList,
+} from '@backend/features/workflows';
 import { waitsForAnswer, type FactoryTask } from './factory-task';
 import { waitsForMerge } from './history-lines';
 import type { NextStage } from './stage-paths';
 
 /** Why a task is where it is, when its status does not say enough. */
-export type Situation = 'checking' | 'paused' | 'stalled' | 'stopped' | 'toMerge' | 'taken';
+export type Situation = 'checking' | 'paused' | 'stalled' | 'stopped' | 'toMerge';
 
-/** What the user does next, of all they can do: the one button that stands out. */
-export type MainAction = 'resume' | 'merge' | 'sendBack' | 'move' | 'review' | 'open';
+/** What makes a task go on, beside writing to its agent. */
+export type NextAction = 'cancel' | 'continue' | 'merge' | 'sendBack' | 'move' | 'review';
 
-function isForUser({ owner, stage }: FactoryTask): boolean {
+/** The one button of a task; a quiet one is there to use, but is not what to do now. */
+export interface NextStep {
+  action: NextAction;
+  quiet?: boolean;
+}
+
+export function isForUser({ owner, stage }: FactoryTask): boolean {
   return owner === Owner.OwnerHuman && !stage.final;
 }
 
 /** Returns nothing when there is nothing to add to the status. */
 export function situationOf(entry: FactoryTask, moves: readonly TaskMove[]): Situation | undefined {
-  if (waitsForAnswer(entry)) {
-    // Its question says it all.
+  if (waitsForAnswer(entry) || entry.look.working) {
     return undefined;
   }
   if (entry.checking) {
@@ -25,22 +38,40 @@ export function situationOf(entry: FactoryTask, moves: readonly TaskMove[]): Sit
   if (entry.hold) {
     return entry.hold.reason === HoldReason.HoldPaused ? 'paused' : 'stalled';
   }
-  if (!isForUser(entry)) {
+  const last = moves.at(-1);
+  if (!isForUser(entry) || !last) {
     return undefined;
   }
-  const last = moves.at(-1);
-  if (last?.stopped) {
-    return 'stopped';
-  }
-  if (waitsForMerge(last)) {
-    return 'toMerge';
-  }
-  return entry.stage.owner === Owner.OwnerAgent ? 'taken' : undefined;
+  return last.stopped ? 'stopped' : waitsForMerge(last) ? 'toMerge' : undefined;
 }
 
-/** What the main action depends on, beside the task. */
+/** Whether the user tests the task now: its cases are then the thing to look at. */
+export function isTested(entry: FactoryTask, list: TestList | undefined): boolean {
+  const asked = entry.stage.owner === Owner.OwnerHuman && !!entry.stage.testCases;
+  return (
+    isForUser(entry) &&
+    !entry.look.working &&
+    !!list &&
+    !list.nothingToTest &&
+    (asked || (list.cases ?? []).length > 0)
+  );
+}
+
+/** Whether a message asks something: its last paragraph has a question, in any of our languages. */
+export function asksSomething(message: string): boolean {
+  const last =
+    message
+      .trim()
+      .split(/\n\s*\n/)
+      .at(-1) ?? '';
+  return /[?？؟]/.test(last);
+}
+
+/** What the next step depends on, beside the task. */
 export interface Surroundings {
   situation: Situation | undefined;
+  /** What its agent last said. */
+  words: string;
   /** Whether the task has a pull request that can be merged. */
   mergeable: boolean;
   /** The stage whose agent fixes the cases that fail. */
@@ -49,42 +80,74 @@ export interface Surroundings {
   onward: readonly NextStage[];
 }
 
-/** Returns nothing when the user has nothing to do, or a question to answer first. */
-export function mainActionOf(entry: FactoryTask, around: Surroundings): MainAction | undefined {
-  const { situation, mergeable, returnsTo, onward } = around;
-  const { tests, task } = entry;
+/** Returns nothing when there is only the agent to answer, or nothing to do. */
+export function nextStepOf(entry: FactoryTask, around: Surroundings): NextStep | undefined {
+  const { situation, words, mergeable, returnsTo } = around;
   if (waitsForAnswer(entry)) {
     return undefined;
   }
-  if (tests && tests.failed > 0 && returnsTo) {
-    return 'sendBack';
+  if (entry.tests && entry.tests.failed > 0 && returnsTo) {
+    return { action: 'sendBack' };
   }
-  if (entry.look.working) {
-    return undefined;
+  switch (situation) {
+    case 'checking':
+      return { action: 'cancel', quiet: true };
+    case 'paused':
+      return { action: 'continue', quiet: true };
+    case 'stalled': {
+      const asks = entry.hold?.reason === HoldReason.HoldTurnEnded && asksSomething(words);
+      return asks ? undefined : { action: 'continue' };
+    }
+    case 'stopped':
+      return undefined;
+    case 'toMerge':
+      return { action: mergeable ? 'merge' : 'review' };
   }
-  if (situation === 'stalled') {
-    return 'resume';
-  }
-  if (!isForUser(entry)) {
-    return entry.look.failed ? 'open' : undefined;
-  }
-  if (situation === 'toMerge' && mergeable) {
-    return 'merge';
-  }
-  const next = onward.length === 1 ? onward[0].stage : undefined;
-  if (next && tests && tests.total > 0 && tests.checked === tests.total && tests.failed === 0) {
-    // The merge moves the task there by itself.
-    const endsOnMerge = next.final && next.entry === Entry.EntryPullRequestMerged;
-    return endsOnMerge && mergeable ? 'merge' : 'move';
-  }
-  return task.worktreePath ? 'review' : 'open';
+  // A stage of an agent that the user took is theirs to work in.
+  const reviews = isForUser(entry) && entry.stage.owner === Owner.OwnerHuman;
+  return reviews && !entry.look.working ? approvalOf(entry, around) : undefined;
 }
 
-/** What the agent told of its work, for a user who takes over. */
+/** What approves the work of a stage of the user: quiet while some cases are not checked. */
+function approvalOf(entry: FactoryTask, { mergeable, onward }: Surroundings): NextStep | undefined {
+  const next = onward.length === 1 ? onward[0].stage : undefined;
+  const { total = 0, checked = 0 } = entry.tests ?? {};
+  if (next && (total > 0 || !entry.task.worktreePath)) {
+    // The merge moves the task there by itself.
+    const endsOnMerge = next.final && next.entry === Entry.EntryPullRequestMerged;
+    return {
+      action: endsOnMerge && mergeable ? 'merge' : 'move',
+      ...(checked < total && { quiet: true }),
+    };
+  }
+  return entry.task.worktreePath ? { action: 'review' } : undefined;
+}
+
+/** What the agent told of its work, for a user who takes over or looks back at what was done. */
 export function reportFor(entry: FactoryTask, moves: readonly TaskMove[]): TaskMove | undefined {
+  if (entry.stage.final) {
+    return moves.filter((move) => move.report).at(-1);
+  }
   const arrival = moves
     .filter((move) => move.fromStageId !== move.toStageId || waitsForMerge(move))
     .at(-1);
-  const forUser = entry.owner === Owner.OwnerHuman || entry.stage.final;
+  const forUser = entry.owner === Owner.OwnerHuman;
   return forUser && arrival?.report && arrival.toStageId === entry.stage.id ? arrival : undefined;
+}
+
+/** What the last checks of a task printed when they failed, for a user who has to decide. */
+export function failedChecksOf(
+  situation: Situation | undefined,
+  moves: readonly TaskMove[],
+): string {
+  const last = moves.filter((move) => move.checks).at(-1);
+  const failed = last?.checks === CheckResult.CheckFailed;
+  return failed && (situation === 'stopped' || situation === 'stalled') ? last.output : '';
+}
+
+/** When a task came to the state it is in. */
+export function sinceWhen(entry: FactoryTask, moves: readonly TaskMove[]): string {
+  const rests = !entry.look.working && !waitsForAnswer(entry);
+  const waits = rests && (isForUser(entry) || entry.stage.final);
+  return entry.hold?.since || (waits && moves.at(-1)?.movedAt) || entry.task.updatedAt;
 }

@@ -6,9 +6,11 @@ import { ToastStore } from '@core/notifications/toast-store';
 import { inDesktopHost } from '@core/runtime/desktop-host';
 import { MarkdownText } from '@features/chat/markdown-text/markdown-text';
 import { FactoryStore } from '@features/factory/factory-store';
+import { TaskDescriptions } from '@features/factory/task-descriptions';
 import { IssueDialog } from '@features/task-view/issue-dialog/issue-dialog';
 import { issueKeyOf } from '@features/tasks/branch-naming';
 import { Autofocus } from '@shared/autofocus';
+import { Excerpt } from '@shared/excerpt/excerpt';
 import { Icon } from '@shared/icon/icon';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
@@ -18,7 +20,7 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
  */
 @Component({
   selector: 'app-factory-task-context',
-  imports: [Autofocus, Icon, IssueDialog, MarkdownText, TranslatePipe],
+  imports: [Autofocus, Excerpt, Icon, IssueDialog, MarkdownText, TranslatePipe],
   templateUrl: './factory-task-context.html',
   styleUrl: './factory-task-context.css',
 })
@@ -26,6 +28,7 @@ export class FactoryTaskContext {
   private readonly factory = inject(FactoryStore);
   private readonly trackers = inject(IssueTrackersStore);
   private readonly toasts = inject(ToastStore);
+  private readonly descriptions = inject(TaskDescriptions);
 
   private readonly task = computed(() => this.factory.selected()?.task);
   private readonly taskId = computed(() => this.task()?.id ?? '');
@@ -40,10 +43,11 @@ export class FactoryTaskContext {
     const context = this.context();
     return context?.notes.trim() || (this.issueKey() ? '' : (context?.issueDescription ?? ''));
   });
-  protected readonly editing = signal(false);
+  protected readonly editing = this.descriptions.editing;
   protected readonly previewedIssue = signal('');
 
   constructor() {
+    effect(() => this.descriptions.written.set(!!this.context()?.notes));
     effect(() => {
       const taskId = this.taskId();
       untracked(() => void this.read(taskId));

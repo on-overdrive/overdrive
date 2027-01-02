@@ -5,14 +5,12 @@
   align-items: flex-start;
   width: 100%;
 }
-.description {
-  width: 100%;
-  max-height: 240px;
-  overflow-y: auto;
-  color: var(--color-text);
+:host(:empty) {
+  display: none;
+}
+app-excerpt {
+  color: var(--color-text-muted);
   font-size: var(--text-sm);
-  line-height: 1.5;
-  overflow-wrap: anywhere;
 }
 .text-area {
   box-sizing: border-box;
@@ -27,8 +25,4 @@
 .actions {
   display: flex;
   gap: var(--space-3);
-}
-/* Without a border, its icon is in line with the text above. */
-.ghost {
-  margin-inline-start: calc(-1 * var(--space-4));
 }

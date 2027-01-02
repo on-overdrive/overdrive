@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   Component,
   computed,
@@ -5,100 +6,101 @@ import {
   ElementRef,
   inject,
   input,
+  type TemplateRef,
   untracked,
   viewChild,
 } from '@angular/core';
 import { ContextMenuStore } from '@core/dialogs/context-menu-store';
-import { ReviewsStore } from '@core/integrations/reviews-store';
+import { Excerpt } from '@shared/excerpt/excerpt';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { IconButton } from '@shared/icon-button/icon-button';
 import { Icon } from '@shared/icon/icon';
+import { AgentWords } from '../agent-words';
 import { FactoryMenus } from '../factory-menus';
 import { FactoryStore } from '../factory-store';
-import { type FactoryTask } from '../factory-task';
-import { approvedStages } from '../stage-paths';
-import { TaskActions } from '../task-actions/task-actions';
-import { TaskFacts } from '../task-facts/task-facts';
-import { TaskHistory } from '../task-history/task-history';
+import type { FactoryTask } from '../factory-task';
+import { FactoryViewStore } from '../factory-view-store';
+import { TaskMessage } from '../task-message/task-message';
 import { TaskMoves } from '../task-moves';
-import { mainActionOf, reportFor, situationOf } from '../task-situation';
-import { TaskState } from '../task-state/task-state';
+import { TaskNext } from '../task-next/task-next';
+import { TaskPlace } from '../task-place/task-place';
+import { TaskQuestions, type RequestContext } from '../task-questions/task-questions';
+import { TaskSummary } from '../task-summary';
 import { TaskTitle } from '../task-title/task-title';
 import { TestList } from '../test-list/test-list';
-import { TestReturns } from '../test-returns';
 
-/** A task of the factory: its state at the top, what to do at the foot, the rest between. */
+/** A task of the factory: where it is, what its agent said, and what to do or answer. */
 @Component({
   selector: 'app-task-details',
   imports: [
+    Excerpt,
     Icon,
     IconButton,
-    TaskActions,
-    TaskFacts,
-    TaskHistory,
-    TaskState,
+    NgTemplateOutlet,
+    TaskMessage,
+    TaskNext,
+    TaskPlace,
+    TaskQuestions,
     TaskTitle,
     TestList,
     TranslatePipe,
   ],
-  providers: [TaskMoves],
+  providers: [AgentWords, TaskMoves, TaskSummary],
   templateUrl: './task-details.html',
   styleUrl: './task-details.css',
 })
 export class TaskDetails {
   protected readonly store = inject(FactoryStore);
-  protected readonly history = inject(TaskMoves);
+  protected readonly summary = inject(TaskSummary);
+  private readonly words = inject(AgentWords);
   private readonly contextMenu = inject(ContextMenuStore);
+  private readonly history = inject(TaskMoves);
   private readonly menus = inject(FactoryMenus);
-  private readonly returns = inject(TestReturns);
-  private readonly reviews = inject(ReviewsStore);
+  private readonly views = inject(FactoryViewStore);
 
   readonly entry = input.required<FactoryTask>();
+  readonly requestTemplate = input<TemplateRef<RequestContext>>();
+  /** What draws the text of an agent, which the chat knows. */
+  readonly textTemplate = input<TemplateRef<{ $implicit: string }>>();
 
-  private readonly content = viewChild.required<ElementRef<HTMLElement>>('content');
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly title = viewChild.required(TaskTitle);
-  private readonly taskId = computed(() => this.entry().task.id);
-
-  protected readonly pullRequest = computed(
-    () => this.reviews.reviewOf(this.taskId())?.pullRequest ?? undefined,
-  );
-  /** The pull request, while it is still to merge. */
-  protected readonly mergeable = computed(() => {
-    const pullRequest = this.pullRequest();
-    return ['open', 'draft'].includes(pullRequest?.state ?? '') ? pullRequest : undefined;
-  });
-  protected readonly situation = computed(() => situationOf(this.entry(), this.history.moves()));
-  protected readonly report = computed(() => reportFor(this.entry(), this.history.moves()));
-  protected readonly returnsTo = computed(() => this.returns.stageOf(this.taskId()));
-  protected readonly onward = computed(() =>
-    approvedStages(this.store.workflow(), this.entry().stage.id),
-  );
-  protected readonly main = computed(() =>
-    mainActionOf(this.entry(), {
-      situation: this.situation(),
-      mergeable: !!this.mergeable(),
-      returnsTo: this.returnsTo(),
-      onward: this.onward(),
-    }),
-  );
+  protected readonly taskId = computed(() => this.entry().task.id);
 
   constructor() {
+    this.summary.entry = this.entry;
     // The entry is another object each time something happens to the task.
     effect(() => {
       const { id } = this.entry().task;
-      untracked(() => void this.history.read(id));
+      untracked(() => {
+        void this.history.read(id);
+        void this.words.follow(id);
+      });
     });
     // Another task shows from its start.
     effect(() => {
       this.taskId();
-      this.content().nativeElement.scrollTop = 0;
+      this.host.nativeElement.parentElement?.scrollTo?.({ top: 0 });
     });
   }
 
   protected openMenu(event: MouseEvent): void {
-    this.contextMenu.openBelow(event, [
-      { label: 'Rename', icon: 'edit', run: () => this.title().edit() },
-      ...this.menus.rareFor(this.entry()),
-    ]);
+    const action = this.summary.next()?.action;
+    const items = this.menus.forDetails(this.entry(), {
+      action,
+      stageId: action === 'move' ? this.summary.nextStage()?.id : undefined,
+      opensTask: this.words.readable() === false,
+      rename: () => this.title().edit(),
+    });
+    this.contextMenu.openBelow(event, items);
+  }
+
+  /** Shows the conversation in place of the graph, or where its agent keeps it. */
+  protected openConversation(): void {
+    if (this.words.readable() === false) {
+      this.menus.open(this.entry());
+    } else {
+      this.views.view.set('chat');
+    }
   }
 }

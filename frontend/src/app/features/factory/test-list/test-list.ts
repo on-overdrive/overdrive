@@ -1,4 +1,13 @@
-import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  linkedSignal,
+  signal,
+  untracked,
+} from '@angular/core';
 import { Owner, TestListState, TestResult } from '@backend/features/workflows';
 import { AgentsStore } from '@core/workspace/agents-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
@@ -22,6 +31,9 @@ export class TestList {
 
   readonly entry = input.required<FactoryTask>();
 
+  /** Once the task is done, what passed is only to look back at. */
+  protected readonly foldable = computed(() => this.entry().stage.final && !this.entry().tests);
+  protected readonly open = linkedSignal(() => !this.foldable());
   protected readonly adding = signal(false);
   protected readonly taskId = computed(() => this.entry().task.id);
   private readonly list = computed(() => this.store.listOf(this.taskId()));

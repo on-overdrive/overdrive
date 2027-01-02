@@ -1,26 +1,18 @@
-/* Only what is in the middle scrolls: the state stays at the top, and what to do
- * at the foot. The panel scrolls too once it is too low for that. */
 :host {
-  --gutter: var(--space-6);
-  display: grid;
-  grid-template-rows: auto minmax(120px, 1fr) auto;
-  grid-template-columns: minmax(0, 1fr);
-  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
 }
 .top {
   display: flex;
   gap: var(--space-4);
   align-items: center;
-  padding-bottom: var(--space-4);
-}
-.back,
-.status {
-  display: inline-flex;
-  gap: var(--space-2);
-  align-items: center;
 }
 .back {
+  display: inline-flex;
   flex: 1;
+  gap: var(--space-2);
+  align-items: center;
   min-width: 0;
   padding: 0;
   border: none;
@@ -30,40 +22,70 @@
   text-align: start;
   cursor: pointer;
 }
-.back:hover {
+.back:hover,
+.conversation:hover {
   color: var(--color-text-strong);
+}
+/* It points to where the language starts. */
+:host-context([dir='rtl']) .back app-icon {
+  transform: scaleX(-1);
 }
 .status {
   font-weight: 600;
 }
-/* Goes to the edges of the panel, for the focus rings not to be cut. */
-.content {
-  position: relative;
+.where {
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
-  margin-inline: calc(-1 * var(--gutter));
-  padding: var(--space-2) var(--gutter) var(--space-6);
-  overflow-y: auto;
+  gap: var(--space-3);
 }
-.content > * {
-  flex: none;
+h4,
+p {
+  margin: 0;
 }
-.report > summary {
+h4,
+summary {
+  margin-bottom: var(--space-2);
   color: var(--color-text-muted);
   font-size: var(--text-sm);
   font-weight: 500;
   overflow-wrap: anywhere;
-  cursor: pointer;
 }
-.report > p {
-  margin: var(--space-3) 0 0;
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
+section {
+  color: var(--color-text-strong);
   user-select: text;
 }
-app-task-actions {
-  margin-inline: calc(-1 * var(--gutter));
-  padding: var(--space-5) var(--gutter) 0;
-  border-top: 1px solid var(--color-border);
+.sentence {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  overflow-wrap: anywhere;
+}
+.sentence p + p,
+.quiet {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+summary {
+  color: var(--color-danger);
+  cursor: pointer;
+}
+pre {
+  max-height: 200px;
+  margin: 0;
+  overflow: auto;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.conversation {
+  align-self: flex-start;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  text-align: start;
+  cursor: pointer;
 }

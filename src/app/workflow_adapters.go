@@ -33,6 +33,20 @@ func (adapter workflowAgents) Runs(taskID string) (bool, error) {
 	return found && agent.Running, err
 }
 
+// TakesMessages follows Tell: an agent that runs must tell when it asks for a
+// permission, and one that does not must start with a message.
+func (adapter workflowAgents) TakesMessages(taskID string) (bool, error) {
+	recipient := teams.Recipient{TaskID: taskID}
+	agent, found, err := adapter.agents.agentOf(recipient)
+	if err != nil || !found {
+		return false, err
+	}
+	if agent.Running {
+		return adapter.agents.CanBeTold(recipient), nil
+	}
+	return adapter.agents.agents.launcher.SupportsPrompt(agent.Agent), nil
+}
+
 // Tell follows the rule of conversations.TellForUser: from the factory, the user
 // does not see a permission the message could grant.
 func (adapter workflowAgents) Tell(instruction workflows.Instruction) error {

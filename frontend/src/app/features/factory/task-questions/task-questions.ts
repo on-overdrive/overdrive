@@ -32,6 +32,9 @@ export class TaskQuestions {
   readonly entry = input.required<FactoryTask>();
   readonly requestTemplate = input<TemplateRef<RequestContext>>();
 
+  /** Whether the agent asks with a message, which the details of the task answer. */
+  readonly answeredHere = input(false);
+
   protected readonly exits = inject(SandboxExitsStore);
   /** The commands the agents of the task ask to run outside their sandbox. */
   protected readonly sandboxExits = computed(() =>
@@ -53,6 +56,7 @@ export class TaskQuestions {
   /** The agent waits on something only its terminal shows. */
   protected readonly inTerminal = computed(
     () =>
+      !this.answeredHere() &&
       this.asked().length === 0 &&
       this.sandboxExits().length === 0 &&
       this.entry().task.status === TaskStatus.TaskStatusWaitingForInput,

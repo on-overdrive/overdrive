@@ -2439,8 +2439,6 @@ export const SPANISH: Record<string, string> = {
     'Overdrive se cerró antes de que se escribieran los casos',
   'Nothing to test by hand, says {agent}: {reason}':
     'Nada que probar a mano, según {agent}: {reason}',
-  'Written by {agent}, which did not do the work: it may have missed cases':
-    'Escritos por {agent}, que no hizo el trabajo: pueden faltar casos',
   'Send the failing cases to {stage}': 'Enviar los casos que fallan a {stage}',
   'Write the cases': 'Escribir los casos',
   'Write the cases again': 'Volver a escribir los casos',
@@ -2467,11 +2465,25 @@ export const SPANISH: Record<string, string> = {
   'More actions': 'Más acciones',
   'Click to rename': 'Haz clic para renombrar',
   'Give the task a title': 'Ponle un título a la tarea',
-  'In charge': 'A cargo',
+  'Show more': 'Mostrar más',
+  'Show less': 'Mostrar menos',
+  'Cancel the checks': 'Cancelar las comprobaciones',
+  Opened: 'Abierta',
+  'Answer the agent…': 'Responder al agente…',
+  'Write to the agent…': 'Escribir al agente…',
+  'Open the conversation': 'Abrir la conversación',
+  'Last message of {agent}': 'Último mensaje de {agent}',
+  'Its agent is at work': 'Su agente está trabajando',
+  'Its agent stopped on an error': 'Su agente se detuvo por un error',
+  'Its agent ended its turn without finishing this stage':
+    'Su agente terminó su turno sin acabar esta etapa',
+  'This agent only takes messages in its terminal':
+    'Este agente solo recibe mensajes en su terminal',
+  'Open the folder {folder}': 'Abrir la carpeta {folder}',
+  'Copy the name of the branch': 'Copiar el nombre de la rama',
+  'Written by {agent}: it may have missed cases': 'Escritos por {agent}: puede que falten casos',
   'Copy the path': 'Copiar la ruta',
-  'Open the folder': 'Abrir la carpeta',
   'Move to {stage}': 'Mover a {stage}',
-  'You took this task over from its agent': 'Le has quitado esta tarea a su agente',
   'The checks of its project run: the task moves on once they pass':
     'Se ejecutan las comprobaciones de su proyecto: la tarea avanza cuando pasen',
   'Started in {stage}': 'Empezada en {stage}',
@@ -2484,7 +2496,6 @@ export const SPANISH: Record<string, string> = {
   'Came back too often': 'Ha vuelto demasiadas veces',
   '{count} times': '{count} veces',
   Resumed: 'Reanudada',
-  Workflow: 'Flujo de trabajo',
   'Output of the checks': 'Salida de las comprobaciones',
   Checks: 'Comprobaciones',
   'Checks passed': 'Comprobaciones superadas',
@@ -2530,8 +2541,6 @@ export const SPANISH: Record<string, string> = {
     'Su agente no recibió la instrucción de esta etapa',
   'Its agent stopped before finishing this stage':
     'Su agente se detuvo antes de terminar esta etapa',
-  'Its agent ended its turn without finishing this stage: it may wait for your answer':
-    'Su agente terminó su turno sin acabar esta etapa: quizá espera su respuesta',
   'Overdrive closed while the checks of the project ran':
     'Overdrive se cerró mientras se ejecutaban las comprobaciones del proyecto',
   'Checks interrupted': 'Comprobaciones interrumpidas',

@@ -144,3 +144,30 @@ func TestAnAgentRestsUnlessItWorksOrLeadsWork(t *testing.T) {
 		t.Fatal("a task being prepared rests")
 	}
 }
+
+func TestAStoppedAgentTakesMessagesWhenItStartsWithOne(t *testing.T) {
+	paths, err := applicationpaths.ResolveAt(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	featureServices, err := newServicesAt(paths, terminalhost.Local{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer featureServices.shutdown()
+	if _, err := featureServices.database.Exec(`INSERT INTO projects (id, name, path, base_branch, created_at) VALUES ('project', 'p', '/p', 'main', '')`); err != nil {
+		t.Fatal(err)
+	}
+	adapter := workflowAgents{
+		agents: teamAgents{tasks: featureServices.taskRepository, agents: taskAgentsOf(featureServices)}, tasks: featureServices.Tasks,
+	}
+	for provider, takes := range map[string]bool{"claude-code": true, "codex": true, "opencode": true, "pi": true, "kimi": false} {
+		if _, err := featureServices.database.Exec(`INSERT INTO tasks (id, project_id, title, branch, worktree_path, start_point, provider_identifier, status, created_at, updated_at)
+			VALUES (?, 'project', 't', ?, ?, '', ?, 'idle', '', '')`, provider, provider, "/"+provider, provider); err != nil {
+			t.Fatal(err)
+		}
+		if got, err := adapter.TakesMessages(provider); err != nil || got != takes {
+			t.Errorf("TakesMessages(%s) = %v, %v, want %v", provider, got, err, takes)
+		}
+	}
+}

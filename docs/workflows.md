@@ -74,9 +74,9 @@ any other issue. An issue already in the factory shows its task instead.
 
 ## Asking for a change
 
-With no task chosen, the message field under the graph changes the workflow: ask
-for a stage, for clearer instructions, or just to improve it. Write `@factory` to
-do so while a task is chosen. The default agent, Claude Code, Codex or OpenCode,
+The message field under the graph changes the workflow: ask for a stage, for
+clearer instructions, or just to improve it. Mention tasks with `@` to write to
+their agents instead; the details of a task have a field for its own. The default agent, Claude Code, Codex or OpenCode,
 gets the workflow, not your code. The change applies at once and *Undo* puts the
 workflow back. A stage that would work without asking for permission needs your
 agreement first.
@@ -194,14 +194,21 @@ to its agent. You can still move it to the end yourself, as you need to when its
 project has no pull requests. Final stages entered another way ask for no merge.
 Overdrive reads the pull requests every two minutes while its window shows.
 
-The details of a task tell its state at the top, and what you can do with it at
-the foot, with the next thing to do in colour. Click its title to rename it. The
-`…` button gives the task to its agent or takes it back, and takes it out of the
-factory. In the middle are its description, the cases to test, the report of the
-agent when it is your turn, where its work is, and its history, folded: each
-move, who made it, when you took the task, gave it back or resumed its agent, the
-reports and what the checks gave. What repeats is one line, and taking a task
-then giving it back at once leaves none.
+The details of a task tell where it is, then what its agent last said, with a
+field to answer it. An agent that stopped gets the message when it starts again.
+What you write stays with its task until the agent has it. Enter sends, and
+Shift and Enter start a new line. An agent that stopped without asking anything
+has *Continue* instead. When a stage waits for you, the cases to test, the pull
+request to merge or the report of the agent show there, with one button for what
+comes next. A permission and a question with choices have their own buttons.
+
+Overdrive reads the messages of Claude Code and Codex. For the others, the
+details tell the state of the task, and *Open the conversation* leads to their
+terminal. Kimi Code only takes messages there, as do custom commands while they run.
+
+Click the title to rename the task, and the name of its folder to open it. The
+rest is behind the `…` button: the description, the review, the other stages and
+workflows, giving the task to its agent or taking it, and removing it.
 
 ## The cases you test
 
@@ -214,9 +221,9 @@ you had; the templates come with it where you look at the work before the end.
   changes nothing. It gets what you first asked, the report of the agent, as a
   claim, and the changes of the branch. It waits for the agent at work to end its
   turn. A change with nothing to try by hand gets no case, and it says why.
-- Tick a case that passes. For one that fails, press *Report a failure*, tell what
-  happens instead and paste or add screenshots, up to 10 MB each. The button then
-  reads *Failing*, in red: click it again to take the failure back. Add, change
+- Tick a case that passes. For one that fails, press the flag at the end of its
+  line, tell what happens instead and paste or add screenshots, up to 10 MB each.
+  The flag turns red: click it again to take the failure back. Add, change
   and remove cases: yours are never changed by an agent, and one you remove does
   not come back. No agent can tick a case.
 - *Send the failing cases* gives the task back to the stage of its agent, with
@@ -227,7 +234,7 @@ you had; the templates come with it where you look at the work before the end.
   marked *Checked before the last changes*. Without its answer, all are to check
   again.
 - The graph shows how many cases you checked on the mark of the task, in red when
-  one fails. Moving on with cases left stays possible: the buttons tell how many.
+  one fails. Moving on with cases left stays possible: the menu tells how many.
 
 The list stays when the view or Overdrive closes, and goes with the task, as do
 its screenshots. They are kept in the data folder of Overdrive, not in the
@@ -243,7 +250,7 @@ for you, when its agent:
 - could not get the instruction of the stage;
 - waited for checks that Overdrive cut short when it closed.
 
-Its details tell why, and *Resume* gives the agent what it was not told, or
+Its details tell why, and *Continue* gives the agent what it was not told, or
 reminds it of its stage. A message you write to the agent from the factory takes
 it along too. An agent that leads other tasks at work, or that asks
 you something, does not stall.

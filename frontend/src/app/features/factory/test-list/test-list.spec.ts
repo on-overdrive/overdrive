@@ -74,7 +74,7 @@ describe('TestList', () => {
     expect(store.read).toHaveBeenCalledExactlyOnceWith('task');
     expect(text).toContain('Checked: 2 of 3');
     expect(text).toContain('Failing: 1');
-    expect(text).toContain('Written by Codex, which did not do the work: it may have missed cases');
+    expect(text).toContain('Written by Codex: it may have missed cases');
   });
 
   it('tells why there is nothing to test, or no list, and can try again', () => {
@@ -99,6 +99,16 @@ describe('TestList', () => {
     expect((fixture.nativeElement as HTMLElement).querySelector('button')).toBeNull();
     // Waiting for a merge, the task is with the user in the stage of the agent.
     expect(show(entryIn('build', Owner.OwnerHuman), { cases })).toContain('Add a case');
+  });
+
+  it('folds the cases of a finished task, unless some are left', () => {
+    const cases = [test(1, TestResult.TestPassed)];
+    const done = entryIn('done');
+    expect(show(done, { cases })).not.toContain('Do 1');
+    press('Cases to test');
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Do 1');
+    const tests = { text: '0/1', total: 1, checked: 1, failed: 1 };
+    expect(show({ ...done, tests }, { cases })).toContain('Do 1');
   });
 
   it('adds a case of the user', async () => {
