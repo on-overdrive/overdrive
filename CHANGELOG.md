@@ -215,6 +215,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- On macOS, the shortcuts with Option work, such as ⌘⌥N for a new worktree, and the
+  settings record the letter you press with Option, on AZERTY keyboards too.
 - The shortcuts written on the search of the title bar and on the buttons New task,
   New terminal and New agent are those you set in the settings. New task showed
   the one of a new agent.

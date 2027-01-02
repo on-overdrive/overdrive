@@ -36,10 +36,41 @@ export function ariaShortcut(shortcut: string): string {
     .join('+');
 }
 
+const LETTER_OR_DIGIT = /^[a-z0-9]$/i;
+const PLAIN_CHARACTER = /^[!-~]$/;
+
+/**
+ * The key an event presses. On macOS, Option changes the character: N gives
+ * "~", and F gives "ƒ". The former `keyCode` still has the letter of the
+ * user's layout, AZERTY too, which `code` has not. It has it no more when
+ * Option gives a plain character such as "~": `code` then tells the letter.
+ */
+function keyOf(event: KeyboardEvent): string {
+  if (!onMacOS() || !event.altKey || LETTER_OR_DIGIT.test(event.key)) {
+    return event.key;
+  }
+  // The codes of the other keys give no capital letter and no digit.
+  const typed = String.fromCharCode(event.keyCode);
+  if (/^[A-Z0-9]$/.test(typed)) {
+    return typed;
+  }
+  const place = /^Key([A-Z])$/.exec(event.code)?.[1];
+  return place && PLAIN_CHARACTER.test(event.key) ? place : event.key;
+}
+
+function writtenKey(key: string): string {
+  return key.length === 1 ? key.toUpperCase() : key;
+}
+
+/** Whether a shortcut was recorded with the character Option gave, as it once was. */
+function isFormerKey(event: KeyboardEvent, key: string): boolean {
+  return !LETTER_OR_DIGIT.test(key) && writtenKey(event.key) === key;
+}
+
 /** Reports whether a keyboard event matches a shortcut. */
 export function matchesShortcut(event: KeyboardEvent, shortcut: string): boolean {
   const parts = shortcut.split('+');
-  const key = parts[parts.length - 1].toLowerCase();
+  const key = parts[parts.length - 1];
   const wantsMod = parts.includes('Mod');
   const wantsControl = parts.includes('Control');
   // Control is its own key on macOS only; elsewhere it is the Mod key.
@@ -47,7 +78,7 @@ export function matchesShortcut(event: KeyboardEvent, shortcut: string): boolean
     ? event.metaKey === wantsMod && event.ctrlKey === wantsControl
     : event.ctrlKey === (wantsMod || wantsControl);
   return (
-    event.key.toLowerCase() === key &&
+    (keyOf(event).toLowerCase() === key.toLowerCase() || isFormerKey(event, key)) &&
     modifiersMatch &&
     event.shiftKey === parts.includes('Shift') &&
     event.altKey === parts.includes('Alt')
@@ -61,7 +92,8 @@ const MODIFIER_KEYS = new Set(['Control', 'Shift', 'Alt', 'Meta']);
  * modifiers are down. A plus cannot be told from the separator: it is refused.
  */
 export function shortcutOf(event: KeyboardEvent): string | undefined {
-  if (MODIFIER_KEYS.has(event.key) || event.key === '+') {
+  const key = keyOf(event);
+  if (MODIFIER_KEYS.has(key) || key === '+') {
     return undefined;
   }
   const macOS = onMacOS();
@@ -71,6 +103,5 @@ export function shortcutOf(event: KeyboardEvent): string | undefined {
     event.altKey && 'Alt',
     event.shiftKey && 'Shift',
   ].filter((modifier): modifier is string => modifier !== false);
-  const key = event.key.length === 1 ? event.key.toUpperCase() : event.key;
-  return [...modifiers, key].join('+');
+  return [...modifiers, writtenKey(key)].join('+');
 }
