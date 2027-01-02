@@ -63,7 +63,15 @@ func TestTeamAcrossProjects(t *testing.T) {
 	if member.LeadTaskID != lead.ID || member.Branch != "ticket" {
 		t.Fatalf("member = %+v", member)
 	}
-	context, _ := os.ReadFile(filepath.Join(member.WorktreePath, ".overdrive", "context.md"))
+	// --wait returns once the worktree is ready. The context is written after
+	// that, before the agent starts.
+	waitUntil(t, "the agent of the member", func() bool {
+		return featureServices.Terminals.Describe(domain.AgentTerminalID(member.ID)).Running
+	})
+	context, err := os.ReadFile(filepath.Join(member.WorktreePath, ".overdrive", "context.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
 	if !strings.Contains(string(context), "`Ticket (project "+api.Name+")`") {
 		t.Fatalf("the member does not know its lead:\n%s", context)
 	}

@@ -91,11 +91,11 @@ func TestTaskLifecycle(t *testing.T) {
 	if created.Branch != "integration-check" || created.Status != domain.TaskStatusIdle {
 		t.Fatalf("task = %+v", created)
 	}
-	if content, _ := os.ReadFile(filepath.Join(created.WorktreePath, ".env")); string(content) != "TOKEN=1\n" {
-		t.Fatalf("the shared .env was not copied: %q", content)
+	if content, err := os.ReadFile(filepath.Join(created.WorktreePath, ".env")); err != nil || string(content) != "TOKEN=1\n" {
+		t.Fatalf("the shared .env was not copied: %q, %v", content, err)
 	}
-	if context, _ := os.ReadFile(filepath.Join(created.WorktreePath, ".overdrive", "context.md")); !strings.Contains(string(context), "Keep it short.") {
-		t.Fatalf("context file = %q", context)
+	if context, err := os.ReadFile(filepath.Join(created.WorktreePath, ".overdrive", "context.md")); err != nil || !strings.Contains(string(context), "Keep it short.") {
+		t.Fatalf("context file = %q, %v", context, err)
 	}
 
 	for name, value := range featureServices.hookListener.Environment(task.ID, domain.AgentTerminalID(task.ID)) {
