@@ -121,7 +121,7 @@ func (orchestrator *Orchestrator) RemoveBlockingWorktree(taskID string, force bo
 	}
 	orchestrator.SetStatus(task.ID, domain.TaskStatusCreating)
 	request := CreateRequest{StartPoint: StartPoint{Kind: "existingBranch", Value: task.Branch}, WithoutAgent: true}
-	go orchestrator.prepare(task, project, request, domain.TaskContext{TaskID: task.ID})
+	orchestrator.prepareInBackground(task, project, request, domain.TaskContext{TaskID: task.ID})
 	return nil
 }
 

@@ -622,6 +622,8 @@ func (featureServices *services) shutdown() {
 func (featureServices *services) stop() {
 	stayawake.Shutdown(featureServices.StayAwake)
 	featureServices.commandServer.Stop()
+	// Before the agents are noted and the terminals stopped: it may start some.
+	featureServices.orchestrator.StopPreparing()
 	_ = featureServices.orchestrator.RememberRunningAgents()
 	if featureServices.restartingForUpdate.Load() {
 		featureServices.leaveRunning()
