@@ -205,6 +205,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Closing Overdrive while it creates a worktree no longer loses it. It waits for
+  git to finish, up to 10 seconds, and its task keeps the worktree, where you can
+  start the agent once Overdrive is open again.
 - The handles that resize the panes, the panels and the lists show in the middle
   of their gap, no longer against one side. In Arabic, they are on the edge they
   resize and follow the pointer.

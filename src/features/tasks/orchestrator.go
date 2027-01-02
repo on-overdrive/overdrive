@@ -85,6 +85,11 @@ type Orchestrator struct {
 	rememberMutex sync.Mutex
 	// quitting freezes that list while the application stops.
 	quitting bool
+
+	// preparing counts the tasks being prepared. closing ends their preparation
+	// once closed, under mutex.
+	preparing sync.WaitGroup
+	closing   chan struct{}
 }
 
 // NewOrchestrator returns an orchestrator using the dependencies.
@@ -98,6 +103,7 @@ func NewOrchestrator(dependencies Dependencies) *Orchestrator {
 		detectedAgents:   map[string]string{},
 		lastCompaction:   map[string]time.Time{},
 		taskLocks:        map[string]*sync.Mutex{},
+		closing:          make(chan struct{}),
 	}
 }
 
@@ -190,7 +196,7 @@ func (orchestrator *Orchestrator) Create(request CreateRequest) (domain.Task, er
 		IssueDescription: request.IssueDescription,
 		PinnedFiles:      request.PinnedFiles,
 	}
-	go orchestrator.prepare(task, project, request, taskContext)
+	orchestrator.prepareInBackground(task, project, request, taskContext)
 	return task, nil
 }
 
@@ -250,12 +256,18 @@ func (orchestrator *Orchestrator) prepare(task domain.Task, project domain.Proje
 		fail("Could not save the task", err)
 		return
 	}
+	if orchestrator.isClosing() {
+		return
+	}
 	orchestrator.publishTask(task)
 
 	orchestrator.reportProgress(task.ID, domain.WorktreeCreationStepWritingContext, "Writing the task context")
 	_ = orchestrator.dependencies.Worktrees.ExcludeFromGit(ctx, project.Path, orchestrator.dependencies.Contexts.ContextDirectory()+"/")
 	if taskContext.IssueDescription == "" {
 		taskContext.IssueDescription = orchestrator.issueBrief(task)
+	}
+	if orchestrator.isClosing() {
+		return
 	}
 	if err := orchestrator.dependencies.Contexts.SaveTaskContext(taskContext); err != nil {
 		fail("Could not save the task context", err)
@@ -276,6 +288,9 @@ func (orchestrator *Orchestrator) prepare(task domain.Task, project domain.Proje
 	}
 	if setupScript != "" {
 		orchestrator.runSetupScript(task, project, setupScript)
+	}
+	if orchestrator.isClosing() {
+		return
 	}
 	if request.WithoutAgent {
 		orchestrator.SetStatus(task.ID, domain.TaskStatusIdle)
@@ -316,7 +331,7 @@ func (orchestrator *Orchestrator) issueBrief(task domain.Task) string {
 }
 
 // runSetupScript runs the setup script in a terminal shown under the agent,
-// and waits for it to end.
+// and waits for it to end, or for the application to close.
 func (orchestrator *Orchestrator) runSetupScript(task domain.Task, project domain.Project, script string) {
 	setupTerminalID := domain.SetupTerminalID(task.ID)
 	_ = orchestrator.dependencies.Layouts.Save(setupLayout(task.ID))
@@ -337,7 +352,10 @@ func (orchestrator *Orchestrator) runSetupScript(task domain.Task, project domai
 	// Announced once the terminal exists, so the interface finds it.
 	orchestrator.reportProgress(task.ID, domain.WorktreeCreationStepRunningSetup, "Running the setup script")
 	if exited, err := orchestrator.dependencies.Terminals.Exited(setupTerminalID); err == nil {
-		<-exited
+		select {
+		case <-exited:
+		case <-orchestrator.closing:
+		}
 	}
 }
 
