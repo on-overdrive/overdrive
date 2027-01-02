@@ -36,7 +36,7 @@ func (fake *recordedBots) Tell(fromTaskID string, agentID string, message string
 
 func TestBotTellComesFromTheConversation(t *testing.T) {
 	fake := &recordedBots{}
-	operation := newCommands(Ports{Bots: fake})
+	operation := newCommands(Ports{Callers: trustingCallers{}, Bots: fake})
 	if _, err := operation.run(context.Background(), Invocation{Arguments: []string{"bot", "tell", "--message", "Two critical CVE"}, TaskID: "task", AgentID: "task:agent"}); err != nil {
 		t.Fatal(err)
 	}
@@ -47,7 +47,7 @@ func TestBotTellComesFromTheConversation(t *testing.T) {
 
 func TestBotReactNeedsAPromptOrOff(t *testing.T) {
 	fake := &recordedBots{}
-	operation := newCommands(Ports{Bots: fake})
+	operation := newCommands(Ports{Callers: trustingCallers{}, Bots: fake})
 	if _, err := operation.run(context.Background(), Invocation{Arguments: []string{"bot", "react", "--on", "computer-woke", "--prompt", "Check the servers"}, TaskID: "task"}); err != nil {
 		t.Fatal(err)
 	}
@@ -61,7 +61,7 @@ func TestBotReactNeedsAPromptOrOff(t *testing.T) {
 
 func TestBotSendOpensAConversationFromTheTask(t *testing.T) {
 	fake := &recordedBots{}
-	operation := newCommands(Ports{Bots: fake})
+	operation := newCommands(Ports{Callers: trustingCallers{}, Bots: fake})
 	result, err := operation.run(context.Background(), Invocation{
 		Arguments: []string{"bot", "send", "--bot", "Atlas", "--message", "-"},
 		TaskID:    "task", StandardInput: "Review my PR\n",
@@ -81,7 +81,7 @@ func TestBotSendOpensAConversationFromTheTask(t *testing.T) {
 }
 
 func TestScheduleProjectOfABot(t *testing.T) {
-	operation := newCommands(Ports{Bots: &recordedBots{}})
+	operation := newCommands(Ports{Callers: trustingCallers{}, Bots: &recordedBots{}})
 	current := &call{}
 	bot, project := "Atlas", ""
 	projectID, err := operation.scheduledProject(current, scheduleFlags{bot: &bot, project: &project})
@@ -106,7 +106,7 @@ func (fake *recordedActivity) Observe(invocation Invocation, _ any, failure erro
 
 func TestEveryCommandRunIsObserved(t *testing.T) {
 	activity := &recordedActivity{}
-	operation := newCommands(Ports{Bots: &recordedBots{}, Activity: activity})
+	operation := newCommands(Ports{Callers: trustingCallers{}, Bots: &recordedBots{}, Activity: activity})
 	_, _ = operation.run(context.Background(), Invocation{Arguments: []string{"bot", "send", "--bot", "Atlas", "--message", "hi"}, TaskID: "task"})
 	_, _ = operation.run(context.Background(), Invocation{Arguments: []string{"bot", "send"}, TaskID: "task"})
 	if len(activity.invocations) != 2 || activity.failures[0] != nil || activity.failures[1] == nil {

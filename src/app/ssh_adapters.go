@@ -130,6 +130,8 @@ func overdriveMCPServers(executable string) func(taskID string, leftOutTools []s
 			Command:     executable,
 			Arguments:   []string{cli.MCPCommand},
 			Environment: environment,
+
+			ForwardedVariables: []string{domain.AgentProofVariable},
 		}}
 	}
 }

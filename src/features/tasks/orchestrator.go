@@ -135,6 +135,10 @@ type CreateRequest struct {
 	// FactoryStage is where the task starts in the factory; nil for a task that
 	// is not in it.
 	FactoryStage *FactoryStage `json:"factoryStage,omitempty"`
+	// AllowedSetup is the only setup script that may run, as SetupScript gives
+	// it, for a task an agent in a sandbox creates: it may change the one of the
+	// repository once the user read it. Nil lets any run.
+	AllowedSetup *string `json:"-"`
 }
 
 // FactoryStage is a stage of a workflow of the factory.
@@ -258,7 +262,12 @@ func (orchestrator *Orchestrator) prepare(task domain.Task, project domain.Proje
 		return
 	}
 
-	setupScript := orchestrator.worktreeScript(task.ID, project, configuration.Worktree.SetupScript)
+	hooks := orchestrator.setupHooks(project.ID, configuration.Worktree.SetupScript)
+	if request.AllowedSetup != nil && setupText(hooks) != *request.AllowedSetup {
+		fail("The setup script did not run", failures.New(failures.KindConflict, "it changed since you read it"))
+		return
+	}
+	setupScript := orchestrator.worktreeScript(task.ID, hooks)
 	if request.WithoutAgent && setupScript == "" {
 		if err := orchestrator.dependencies.Layouts.Save(shellLayout(task.ID)); err != nil {
 			fail("Could not save the layout", err)

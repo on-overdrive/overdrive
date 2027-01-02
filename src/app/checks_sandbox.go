@@ -26,6 +26,11 @@ var hiddenCredentials = []string{
 	".claude*/.credentials.json*", ".claude*/.device-keys.json",
 }
 
+// hiddenLinuxPaths hold, under the home folder, the socket of Docker Desktop,
+// which starts programs with the rights of the user. On macOS no socket outside
+// the sandbox is in reach.
+var hiddenLinuxPaths = []string{".docker/desktop"}
+
 // protectedWorktreePaths are, in a worktree, those that tell an agent what to
 // run, or git where its folder is: changed from the sandbox, they would act in
 // what runs without one.
@@ -44,8 +49,8 @@ const otherWorktrees = "worktrees"
 // protectedOwnGitPaths are those of the git folder of one worktree.
 var protectedOwnGitPaths = []string{"config.worktree", "commondir", "gitdir"}
 
-// checksSandbox confines the checks of the tasks whose agent runs in a sandbox
-// of Overdrive.
+// checksSandbox confines what Overdrive runs for an agent in one of its
+// sandboxes: the checks of its task, and the project it starts.
 type checksSandbox struct {
 	sessions conversationSessions
 	grants   *sandboxexits.Repository
@@ -62,17 +67,27 @@ func (source checksSandbox) of(task domain.Task) (*checks.Sandbox, error) {
 	if !found || session.Sandbox != domain.SandboxChoiceOn {
 		return nil, nil
 	}
-	homeDirectory, err := os.UserHomeDir()
+	confined, err := source.confinement(task.WorktreePath)
 	if err != nil {
-		return nil, fmt.Errorf("finding the credentials to hide from the checks: %w", err)
+		return nil, err
 	}
 	return &checks.Sandbox{
-		Confinement:      source.confinementOf(runtime.GOOS, task.WorktreePath, homeDirectory),
+		Confinement:      confined,
 		TemporaryFolders: source.paths.SandboxTemporaryDirectory(),
 		Allowed: func(command string) (bool, error) {
 			return source.grants.HasGrant(task.ProjectID, command, worktreeRoot)
 		},
 	}, nil
+}
+
+// confinement is what the commands of an agent in a worktree may do on this
+// computer.
+func (source checksSandbox) confinement(worktree string) (confinement.Command, error) {
+	homeDirectory, err := os.UserHomeDir()
+	if err != nil {
+		return confinement.Command{}, fmt.Errorf("finding the credentials to hide from the sandbox: %w", err)
+	}
+	return source.confinementOf(runtime.GOOS, worktree, homeDirectory), nil
 }
 
 // confinementOf is what the commands of an agent in a worktree may do.
@@ -110,6 +125,10 @@ func (source checksSandbox) confinementOf(system string, worktree string, homeDi
 		// Only a pattern that is wrong fails.
 		found, _ := filepath.Glob(pattern)
 		confined.HiddenPaths = append(confined.HiddenPaths, found...)
+	}
+	if system == "linux" {
+		confined.HiddenPaths = append(confined.HiddenPaths, pathsIn(homeDirectory, hiddenLinuxPaths)...)
+		confined.Starter = []string{hookExecutable(), confinedProgramCommand}
 	}
 	return confined
 }

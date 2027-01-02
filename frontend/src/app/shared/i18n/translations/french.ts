@@ -935,6 +935,28 @@ export const FRENCH: Record<string, string> = {
   'Ask again': 'Redemander',
   'Agents ask before each use': 'Les agents demandent avant chaque utilisation',
   'Run this command outside the sandbox?': 'Exécuter cette commande hors du bac à sable ?',
+  'Run this setup script in a new worktree of {subject}?':
+    'Exécuter ce script de préparation dans un nouveau worktree de {subject} ?',
+  'Run this after each new worktree of {subject}?':
+    'Exécuter ceci après chaque nouveau worktree de {subject} ?',
+  'Run this after each new worktree of every project?':
+    'Exécuter ceci après chaque nouveau worktree de tous les projets ?',
+  'Keep the schedule {subject}?': 'Conserver la planification {subject} ?',
+  'Run the schedule {subject} now?': 'Lancer la planification {subject} maintenant ?',
+  'Add this folder as a project?': 'Ajouter ce dossier comme projet ?',
+  'Start {subject} without a sandbox on this prompt?':
+    'Démarrer {subject} sans bac à sable avec ce prompt ?',
+  'Let {subject} act by itself on this prompt?': 'Laisser {subject} agir seul avec ce prompt ?',
+  'Agents can then be started in this folder.':
+    'Des agents pourront ensuite être démarrés dans ce dossier.',
+  'What it starts runs with all your rights.': 'Ce qu’il lance s’exécute avec tous vos droits.',
+  'Asked by a command that names no agent: yours, or one that hides':
+    'Demandé par une commande qui ne nomme aucun agent : la vôtre, ou celle d’un agent qui se cache',
+  'An agent in a sandbox wrote this command. Read it before you save it: it runs with all your rights':
+    'Un agent dans un bac à sable a écrit cette commande. Lisez-la avant de l’enregistrer : elle s’exécute avec tous vos droits',
+  'Move the task {subject} to another stage?': 'Déplacer la tâche {subject} vers une autre étape ?',
+  'It moves as if you did it yourself, and its agent may start on that stage.':
+    'Elle est déplacée comme si vous le faisiez vous-même, et son agent peut commencer cette étape.',
   'In the folder {folder}': 'Dans le dossier {folder}',
   'It runs with all your rights. For the session or the project, only this exact command is allowed, but the agent can still change a script it starts.':
     'Elle s’exécute avec tous vos droits. Pour la session ou le projet, seule cette commande exacte est autorisée, mais l’agent peut encore modifier un script qu’elle lance.',

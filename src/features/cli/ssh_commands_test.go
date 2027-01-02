@@ -35,7 +35,7 @@ func (fake *recordedSSH) Forward(_ context.Context, request SSHRequest, remoteHo
 func runSSH(t *testing.T, taskID string, arguments ...string) (*recordedSSH, error) {
 	t.Helper()
 	fake := &recordedSSH{}
-	operation := newCommands(Ports{SSH: fake})
+	operation := newCommands(Ports{Callers: trustingCallers{}, SSH: fake})
 	_, err := operation.run(context.Background(), Invocation{
 		Arguments:        append([]string{"ssh"}, arguments...),
 		WorkingDirectory: "/work/api",

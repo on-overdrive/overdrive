@@ -17,11 +17,14 @@ import (
 	"github.com/overdrive-app/overdrive/src/shared/terminalhost"
 )
 
-// TestMain lets the test binary act as the terminal host, as the application
-// does.
+// TestMain lets the test binary act as the terminal host and start confined
+// programs, as the application does.
 func TestMain(main *testing.M) {
 	if len(os.Args) > 1 && IsTerminalHost(os.Args[1]) {
 		os.Exit(RunTerminalHost(os.Args[2:]))
+	}
+	if len(os.Args) > 1 && IsConfinedProgram(os.Args[1]) {
+		os.Exit(RunConfinedProgram(os.Args[2:]))
 	}
 	os.Exit(main.Run())
 }

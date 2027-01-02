@@ -1,8 +1,10 @@
 package cli
 
 const (
-	commandPath        = "/cli"
-	tokenHeader        = "X-Overdrive-Token"
+	commandPath = "/cli"
+	tokenHeader = "X-Overdrive-Token"
+	// proofHeader carries the token of the agent that runs the command.
+	proofHeader        = "X-Overdrive-Agent-Proof"
 	maximumRequestSize = 1024 * 1024
 	connectionFileMode = 0o600
 	// standardInputMarker is the argument value read from the standard input.
@@ -32,6 +34,8 @@ type Invocation struct {
 	// AgentID is the terminal of that agent, empty outside one.
 	AgentID       string `json:"agentId"`
 	StandardInput string `json:"standardInput"`
+	// Proof is the token of that agent; it travels apart from the rest.
+	Proof string `json:"-"`
 }
 
 // reply is the outcome of an invocation.

@@ -11,12 +11,16 @@ type Settings interface {
 // Projects tells where the repository of a project is.
 type Projects interface {
 	Directory(projectID string) (string, error)
+	// Sandboxed tells whether an agent ever ran in a sandbox in the project.
+	Sandboxed(projectID string) (bool, error)
 }
 
 // Interpreters gives the command running a script with an interpreter of
 // the scripts feature.
 type Interpreters interface {
-	Command(interpreter string, name string, content string) ([]string, error)
+	// Command writes the script to a file of the directory, or of Overdrive when
+	// it is empty.
+	Command(directory string, interpreter string, name string, content string) ([]string, error)
 }
 
 // Terminals starts the terminal of a run; the terminals feature implements

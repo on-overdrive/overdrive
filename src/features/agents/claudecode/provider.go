@@ -15,6 +15,7 @@ import (
 
 	"github.com/overdrive-app/overdrive/src/domain"
 	"github.com/overdrive-app/overdrive/src/features/agents"
+	"github.com/overdrive-app/overdrive/src/shared/confinement"
 )
 
 // Identifier names Claude Code among the agents.
@@ -180,7 +181,7 @@ func (provider *Provider) ReportsRequests() bool {
 func (provider *Provider) Launch(request agents.LaunchRequest) (agents.Launch, error) {
 	request, confined := provider.confine(request)
 	sessionIdentifier := domain.NewIdentifier()
-	arguments := append([]string{executable, "--session-id", sessionIdentifier}, commonArguments(request)...)
+	arguments := append([]string{executable, "--session-id", sessionIdentifier}, commonArguments(request, confined)...)
 	return agents.Launch{Arguments: withPrompt(arguments, request.Prompt), SessionIdentifier: sessionIdentifier, Environment: confinedEnvironment(environment(request), confined), Confinement: confined}, nil
 }
 
@@ -203,10 +204,10 @@ func (provider *Provider) Resume(request agents.LaunchRequest, sessionIdentifier
 	}
 	request, confined := provider.confine(request)
 	if sessionIdentifier == "" {
-		arguments := append([]string{executable, "--continue"}, commonArguments(request)...)
+		arguments := append([]string{executable, "--continue"}, commonArguments(request, confined)...)
 		return agents.Launch{Arguments: withPrompt(arguments, request.Prompt), Environment: confinedEnvironment(environment(request), confined), Confinement: confined}, nil
 	}
-	arguments := append([]string{executable, "--resume", sessionIdentifier}, commonArguments(request)...)
+	arguments := append([]string{executable, "--resume", sessionIdentifier}, commonArguments(request, confined)...)
 	return agents.Launch{Arguments: withPrompt(arguments, request.Prompt), SessionIdentifier: sessionIdentifier, Environment: confinedEnvironment(environment(request), confined), Confinement: confined}, nil
 }
 
@@ -231,7 +232,7 @@ func (provider *Provider) DiscoverSession(context.Context, string, time.Time) (s
 	return "", agents.ErrSessionUnknown
 }
 
-func commonArguments(request agents.LaunchRequest) []string {
+func commonArguments(request agents.LaunchRequest, confined *confinement.Confinement) []string {
 	arguments := []string{}
 	if len(request.MCPServers) > 0 {
 		arguments = append(arguments, "--mcp-config", mcpConfiguration(request.MCPServers))
@@ -244,20 +245,29 @@ func commonArguments(request agents.LaunchRequest) []string {
 	if request.HookExecutable != "" || request.Sandbox != nil {
 		arguments = append(arguments, "--settings", launchSettings(request))
 	}
-	if instructions := instructionsOf(request); instructions != "" {
+	if instructions := instructionsOf(request, confined); instructions != "" {
 		arguments = append(arguments, "--append-system-prompt", instructions)
 	}
 	return append(arguments, request.ExtraArguments...)
 }
 
 // instructionsOf is the context of the task, with the way out of the sandbox
-// for an agent that works in one.
-func instructionsOf(request agents.LaunchRequest) string {
+// for an agent that works in one, and the folders it cannot write for being
+// links.
+func instructionsOf(request agents.LaunchRequest, confined *confinement.Confinement) string {
+	added := ""
+	if request.Sandbox != nil {
+		_, linked := withoutLinks(writableFolders(*request.Sandbox))
+		added = sandboxInstructions + linkInstructions(linked, allowingLinkedFolder)
+	} else if confined != nil {
+		_, linked := withoutLinks(confined.CacheFolders)
+		added = linkInstructions(linked, replacingLinkedFolder)
+	}
 	instructions := agents.ReadContext(request.ContextFile)
-	if request.Sandbox == nil {
+	if added == "" {
 		return instructions
 	}
-	return strings.TrimLeft(strings.TrimRight(instructions, "\n")+"\n\n"+sandboxInstructions, "\n")
+	return strings.TrimLeft(strings.TrimRight(instructions, "\n")+"\n\n"+strings.TrimLeft(added, "\n"), "\n")
 }
 
 // questionTools match the tools that wait for the user.

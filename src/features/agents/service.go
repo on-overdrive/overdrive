@@ -129,15 +129,18 @@ func (service *Service) Mode(identifier string, chosen string) string {
 	return service.Catalogs()[identifier].modeOf(loadOptions(service.settings, identifier), chosen)
 }
 
+// Sandboxed reports whether an agent started with a choice runs in a sandbox.
+// It is a package function, so that it does not cross the Wails bridge.
+func Sandboxed(service *Service, identifier string, choice domain.SandboxChoice) bool {
+	catalog, found := service.Catalogs()[identifier]
+	return found && catalog.Sandboxable && choice != domain.SandboxChoiceOff && loadOptions(service.settings, identifier).Sandboxed
+}
+
 // Sandbox returns the sandbox of an agent working in a directory, nil when it
 // runs free. Nothing is confined unless the options of the agent ask for it;
 // the choice for one agent may only leave it out.
 func (service *Service) Sandbox(identifier string, workingDirectory string, choice domain.SandboxChoice) *Sandbox {
-	catalog, found := service.Catalogs()[identifier]
-	if !found || !catalog.Sandboxable {
-		return nil
-	}
-	if choice == domain.SandboxChoiceOff || !loadOptions(service.settings, identifier).Sandboxed {
+	if !Sandboxed(service, identifier, choice) {
 		return nil
 	}
 	// Without a home folder, the sandbox only leaves out the package caches.

@@ -43,6 +43,10 @@ const profileStart = `(version 1)
 (allow file-write* (literal "/dev/null") (literal "/dev/zero") (literal "/dev/dtracehelper") (regex #"^/dev/fd/"))
 `
 
+// terminalAccess lets a program open its own terminal, and no other one.
+const terminalAccess = `(allow file-write* (literal "/dev/tty"))
+`
+
 // Apply has a command that did not start yet run confined. The function it
 // returns has to be called once the command ended.
 func (confined Command) Apply(command *exec.Cmd) (func() error, error) {
@@ -68,6 +72,9 @@ func (confined Command) profile() (string, error) {
 	}
 	profile, pins := strings.Builder{}, strings.Builder{}
 	profile.WriteString(profileStart)
+	if confined.serving {
+		profile.WriteString(terminalAccess)
+	}
 	for _, each := range rules {
 		path := quoted(each.path)
 		switch each.access {

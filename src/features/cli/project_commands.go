@@ -21,6 +21,10 @@ func (operation *commands) addProject(current *call) (any, error) {
 	if !filepath.IsAbs(path) {
 		path = filepath.Join(current.invocation.WorkingDirectory, path)
 	}
+	// Overdrive runs git there, with what the repository sets up.
+	if err := operation.askWhenConfined(current, Question{Action: actionProject, Detail: path}); err != nil {
+		return nil, err
+	}
 	return operation.ports.Projects.Add(path)
 }
 

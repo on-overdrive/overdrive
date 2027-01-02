@@ -154,6 +154,7 @@ func (server *Server) handle(response http.ResponseWriter, request *http.Request
 		http.Error(response, "invalid command", http.StatusBadRequest)
 		return
 	}
+	invocation.Proof = request.Header.Get(proofHeader)
 	response.Header().Set("Content-Type", "application/json")
 	_ = json.NewEncoder(response).Encode(server.run(request.Context(), invocation))
 }

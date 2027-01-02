@@ -62,7 +62,7 @@ export class PaneRun {
             {
               label: 'Run again',
               icon: 'refresh' as const,
-              run: () => void this.projectRuns.start(task),
+              run: () => void this.projectRuns.run(task),
             },
           ]
         : []),

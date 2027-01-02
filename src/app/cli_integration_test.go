@@ -23,7 +23,7 @@ func TestCommandLine(t *testing.T) {
 		t.Skip("the agent is a Unix shell command")
 	}
 	// The tests may run inside an Overdrive task.
-	t.Setenv("OVERDRIVE_TASK_ID", "")
+	actAsNobody(t)
 	paths, err := applicationpaths.ResolveAt(t.TempDir())
 	if err != nil {
 		t.Fatal(err)
@@ -91,7 +91,7 @@ func TestCommandLine(t *testing.T) {
 	}
 
 	// Inside a task, the task and its project need no name.
-	t.Setenv("OVERDRIVE_TASK_ID", worktree.ID)
+	actAs(t, featureServices, worktree.ID, domain.SandboxChoiceOff)
 	var shown domain.Task
 	succeed(&shown, "", "task", "show")
 	if shown.ID != worktree.ID {

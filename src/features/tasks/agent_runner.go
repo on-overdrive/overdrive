@@ -156,6 +156,9 @@ func (orchestrator *Orchestrator) StartAgent(request AgentStartRequest) error {
 		return err
 	}
 
+	if err := gitcommand.RequireUnlinked(task.WorktreePath); err != nil {
+		return failures.Wrap(failures.KindConflict, "the agent cannot start in its worktree: "+readableError(err), err)
+	}
 	extras := orchestrator.extrasOf(project.ID)
 	contextFile, err := orchestrator.writeContext(task, project, extras.ContextProfile)
 	if err != nil {
@@ -183,6 +186,7 @@ func (orchestrator *Orchestrator) StartAgent(request AgentStartRequest) error {
 		ContextFile:            contextFile,
 		HookExecutable:         orchestrator.dependencies.HookExecutable,
 		HookEnvironment:        hookEnvironment,
+		Proof:                  domain.NewAgentProof(),
 		Prompt:                 request.Prompt,
 		AutoCompactPercentage:  savings.AutoCompactPercentage,
 		LeaveOutOverdriveTools: savings.LeaveOutOverdriveTools,
@@ -219,6 +223,12 @@ func (orchestrator *Orchestrator) StartAgent(request AgentStartRequest) error {
 		return err
 	}
 
+	// Its first command may come at once.
+	if err := orchestrator.dependencies.Sessions.SetProof(session.ID, specification.Proof); err != nil {
+		_ = orchestrator.dependencies.Sessions.End(session.ID, time.Now(), stoppedExitCode)
+		return err
+	}
+	environment := withEnvironment(hookEnvironment, command.Environment)
 	err = orchestrator.dependencies.Terminals.Start(TerminalStart{
 		TerminalID:       terminalID,
 		TaskID:           task.ID,
@@ -226,7 +236,7 @@ func (orchestrator *Orchestrator) StartAgent(request AgentStartRequest) error {
 		Title:            task.Title,
 		Command:          command.Arguments,
 		WorkingDirectory: task.WorktreePath,
-		Environment:      withEnvironment(hookEnvironment, command.Environment),
+		Environment:      withEnvironment(environment, map[string]string{domain.AgentProofVariable: specification.Proof}),
 		Confinement:      command.Confinement,
 	})
 	if err != nil {
@@ -277,6 +287,21 @@ func (orchestrator *Orchestrator) sandboxOf(request AgentStartRequest, terminalI
 		return domain.SandboxChoiceDefault
 	}
 	return session.Sandbox
+}
+
+// SandboxOf returns the provider an agent would start with, and whether in a
+// sandbox, as the request and the session it resumes say. It is a package
+// function, so that it does not cross the Wails bridge.
+func SandboxOf(service *Service, request AgentStartRequest) (string, domain.SandboxChoice, error) {
+	task, err := service.orchestrator.dependencies.Repository.Find(request.TaskID)
+	if err != nil {
+		return "", domain.SandboxChoiceDefault, err
+	}
+	provider := request.ProviderIdentifier
+	if provider == "" {
+		provider = task.ProviderIdentifier
+	}
+	return provider, service.orchestrator.sandboxOf(request, request.TerminalID, provider), nil
 }
 
 // RunningConversation is an agent whose process runs, and the conversation it

@@ -4,6 +4,7 @@ package opencode
 import (
 	"context"
 	"encoding/json"
+	"maps"
 	"os/exec"
 	"path/filepath"
 	"regexp"
@@ -174,7 +175,7 @@ func mcpEnvironment(request agents.LaunchRequest) map[string]string {
 			servers[server.Name] = mcpServerSetting{
 				Type:        "local",
 				Command:     append([]string{server.Command}, server.Arguments...),
-				Environment: server.Environment,
+				Environment: withForwarded(server, request.SecretEnvironment),
 				Enabled:     true,
 			}
 		}
@@ -188,6 +189,21 @@ func mcpEnvironment(request agents.LaunchRequest) map[string]string {
 	}
 	encoded, _ := json.Marshal(configuration)
 	return map[string]string{configurationContentVariable: string(encoded)}
+}
+
+// withForwarded adds the variables of the agent a server needs to its own. The
+// whole configuration is a variable of OpenCode, so they stay out of reach.
+func withForwarded(server agents.MCPServer, secrets map[string]string) map[string]string {
+	environment := maps.Clone(server.Environment)
+	for _, name := range server.ForwardedVariables {
+		if value := secrets[name]; value != "" {
+			if environment == nil {
+				environment = map[string]string{}
+			}
+			environment[name] = value
+		}
+	}
+	return environment
 }
 
 func pluginFiles(request agents.LaunchRequest) []agents.GeneratedFile {

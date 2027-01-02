@@ -24,6 +24,9 @@ func (operation *commands) runOutsideSandbox(current *call) (any, error) {
 	if strings.TrimSpace(command) == "" {
 		return nil, usage("sandbox run: give the command after --")
 	}
+	if err := requireProof(current); err != nil {
+		return nil, err
+	}
 	return operation.ports.Sandbox.Run(current.operationContext, SandboxExit{
 		TaskID: current.invocation.TaskID, TerminalID: current.invocation.AgentID,
 		Command: command, Directory: current.invocation.WorkingDirectory, Reason: *reason, Timeout: *timeout,

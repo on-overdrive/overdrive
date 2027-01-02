@@ -3,8 +3,10 @@ package sandboxexits
 import (
 	"context"
 	"slices"
+	"strings"
 	"sync"
 	"time"
+	"unicode"
 
 	"github.com/overdrive-app/overdrive/src/domain"
 	"github.com/overdrive-app/overdrive/src/shared/eventbus"
@@ -47,13 +49,14 @@ func NewGatekeeper(grants GrantStore, agents Agents, publisher eventbus.Publishe
 // Authorize returns once the command is allowed, and fails when the user
 // denies it, does not answer in time, or the agent stops waiting.
 func (gatekeeper *Gatekeeper) Authorize(ctx context.Context, exit Exit) error {
-	if gatekeeper.allowedForSession(exit) {
-		return nil
-	}
-	granted, err := gatekeeper.grants.HasGrant(exit.ProjectID, exit.Command, exit.Directory)
-	if err != nil || granted {
+	if err := refuseHiddenText(exit); err != nil {
 		return err
 	}
+	allowed, err := gatekeeper.allowed(exit)
+	if err != nil || allowed {
+		return err
+	}
+	exit.Grantable = true
 	decision, err := gatekeeper.ask(ctx, exit)
 	if err != nil {
 		return err
@@ -77,6 +80,42 @@ func (gatekeeper *Gatekeeper) Authorize(ctx context.Context, exit Exit) error {
 	}
 }
 
+// Confirm returns once the user agrees to an action, which they are asked each
+// time.
+func (gatekeeper *Gatekeeper) Confirm(ctx context.Context, exit Exit) error {
+	if err := refuseHiddenText(exit); err != nil {
+		return err
+	}
+	exit.Grantable = false
+	decision, err := gatekeeper.ask(ctx, exit)
+	if err != nil {
+		return err
+	}
+	if decision != DecisionOnce {
+		return failures.New(failures.KindDenied, "the user denied it")
+	}
+	return nil
+}
+
+// refuseHiddenText refuses control or formatting characters, such as those that
+// reverse the text, which would show the user something else than what runs.
+func refuseHiddenText(exit Exit) error {
+	hidden := func(character rune) bool {
+		return character != '\n' && character != '\t' && unicode.In(character, unicode.Cc, unicode.Cf)
+	}
+	if strings.ContainsFunc(exit.Command, hidden) || strings.ContainsFunc(exit.Subject, hidden) {
+		return failures.New(failures.KindInvalidInput, "this holds characters the user would not see: write it without them")
+	}
+	return nil
+}
+
+func (gatekeeper *Gatekeeper) allowed(exit Exit) (bool, error) {
+	if gatekeeper.allowedForSession(exit) {
+		return true, nil
+	}
+	return gatekeeper.grants.HasGrant(exit.ProjectID, exit.Command, exit.Directory)
+}
+
 func (gatekeeper *Gatekeeper) ask(ctx context.Context, exit Exit) (Decision, error) {
 	exit.ID = domain.NewIdentifier()
 	exit.RequestedAt = time.Now()
@@ -85,7 +124,9 @@ func (gatekeeper *Gatekeeper) ask(ctx context.Context, exit Exit) (Decision, err
 	gatekeeper.pending[exit.ID] = waiting
 	gatekeeper.mutex.Unlock()
 	gatekeeper.changed(exit)
-	gatekeeper.agents.SetWaiting(exit.TaskID, exit.TerminalID, true)
+	if exit.TerminalID != "" {
+		gatekeeper.agents.SetWaiting(exit.TaskID, exit.TerminalID, true)
+	}
 	defer gatekeeper.forget(exit)
 
 	timer := time.NewTimer(gatekeeper.waitLimit)
@@ -94,9 +135,9 @@ func (gatekeeper *Gatekeeper) ask(ctx context.Context, exit Exit) (Decision, err
 	case decision := <-waiting.decision:
 		return decision, nil
 	case <-ctx.Done():
-		return DecisionDeny, failures.New(failures.KindDenied, "the request to leave the sandbox was withdrawn")
+		return DecisionDeny, failures.New(failures.KindDenied, "the request was withdrawn before the user answered")
 	case <-timer.C:
-		return DecisionDeny, failures.New(failures.KindDenied, "the user did not answer the request to leave the sandbox")
+		return DecisionDeny, failures.New(failures.KindDenied, "the user did not answer, which counts as no")
 	}
 }
 
@@ -166,7 +207,7 @@ func (gatekeeper *Gatekeeper) forget(exit Exit) {
 	}
 	gatekeeper.mutex.Unlock()
 	gatekeeper.changed(exit)
-	if !stillWaiting {
+	if exit.TerminalID != "" && !stillWaiting {
 		gatekeeper.agents.SetWaiting(exit.TaskID, exit.TerminalID, false)
 	}
 }

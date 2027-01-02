@@ -56,13 +56,17 @@ func (settings memorySettings) Set(key string, value string) error {
 	return nil
 }
 
-type fixedProjects struct{ directory string }
+type fixedProjects struct {
+	directory string
+	sandboxed bool
+}
 
 func (projects fixedProjects) Directory(string) (string, error) { return projects.directory, nil }
+func (projects fixedProjects) Sandboxed(string) (bool, error)   { return projects.sandboxed, nil }
 
 type fakeInterpreters struct{}
 
-func (fakeInterpreters) Command(interpreter string, name string, content string) ([]string, error) {
+func (fakeInterpreters) Command(_ string, interpreter string, name string, content string) ([]string, error) {
 	return []string{interpreter, name}, nil
 }
 
@@ -129,7 +133,7 @@ func TestConfigurationSuggestsFromTheRepository(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(repository, "go.mod"), []byte("module example"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	service := NewService(memorySettings{}, fixedProjects{repository}, fakeInterpreters{}, &recordingTerminals{}, &recordingFailures{})
+	service := NewService(memorySettings{}, fixedProjects{directory: repository}, fakeInterpreters{}, &recordingTerminals{}, &recordingFailures{})
 	configuration, err := service.Configuration("project", "")
 	if err != nil {
 		t.Fatal(err)

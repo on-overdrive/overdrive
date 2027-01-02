@@ -2,9 +2,13 @@
   <div class="prompt" role="alertdialog" [attr.aria-label]="'Sandbox' | t">
     <app-sandbox-exit-card [exit]="exit" (decided)="store.decide(exit.id, $event)">
       <div class="origin">
-        <button type="button" class="task" (click)="openTask(exit.taskId)">
-          {{ exit.taskTitle }}
-        </button>
+        @if (exit.taskId) {
+          <button type="button" class="task" (click)="openTask(exit.taskId)">
+            {{ exit.taskTitle }}
+          </button>
+        } @else {
+          <span>{{ 'Asked by a command that names no agent: yours, or one that hides' | t }}</span>
+        }
         @if (count() > 1) {
           <span class="count">{{ '1 of {count}' | t: { count: count() } }}</span>
         }

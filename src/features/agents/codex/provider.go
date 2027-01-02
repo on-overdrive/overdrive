@@ -110,26 +110,32 @@ func mcpArguments(request agents.LaunchRequest) []string {
 				arguments = append(arguments, "-c", prefix+"http_headers="+tomlTable(server.Headers))
 			}
 		} else {
-			quotedArguments := make([]string, len(server.Arguments))
-			for index, argument := range server.Arguments {
-				quotedArguments[index] = `"` + escapeTomlString(argument) + `"`
-			}
 			arguments = append(arguments,
 				"-c", prefix+`command="`+escapeTomlString(server.Command)+`"`,
-				"-c", prefix+"args=["+strings.Join(quotedArguments, ",")+"]",
+				"-c", prefix+"args="+tomlArray(server.Arguments),
 				"-c", prefix+"env="+tomlTable(server.Environment),
 			)
+			if len(server.ForwardedVariables) > 0 {
+				// Codex gives a server few of its own variables unless they are named,
+				// and a value written here would show to other programs.
+				arguments = append(arguments, "-c", prefix+"env_vars="+tomlArray(server.ForwardedVariables))
+			}
 		}
 		if len(server.LeftOutTools) > 0 {
-			quotedTools := make([]string, len(server.LeftOutTools))
-			for index, tool := range server.LeftOutTools {
-				quotedTools[index] = `"` + escapeTomlString(tool) + `"`
-			}
-			arguments = append(arguments, "-c", prefix+"disabled_tools=["+strings.Join(quotedTools, ",")+"]")
+			arguments = append(arguments, "-c", prefix+"disabled_tools="+tomlArray(server.LeftOutTools))
 		}
 		arguments = append(arguments, "-c", prefix+"tool_timeout_sec="+mcpToolTimeoutSeconds)
 	}
 	return arguments
+}
+
+// tomlArray writes an array of strings.
+func tomlArray(values []string) string {
+	quoted := make([]string, len(values))
+	for index, value := range values {
+		quoted[index] = `"` + escapeTomlString(value) + `"`
+	}
+	return "[" + strings.Join(quoted, ",") + "]"
 }
 
 // tomlTable writes an inline table of strings, its names in order.

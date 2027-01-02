@@ -24,6 +24,29 @@ jobs:
           version: v2.16.0
       - run: go test -race ./src/...
 
+  linux-sandbox:
+    name: Linux sandbox
+    runs-on: ubuntu-latest
+    env:
+      # A sandbox that cannot start fails its test rather than skipping it.
+      OVERDRIVE_REQUIRE_SANDBOX: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Install bubblewrap
+        run: sudo apt-get update && sudo apt-get install --yes bubblewrap
+      - name: Let bubblewrap make its sandbox, which Ubuntu restricts
+        run: sudo sysctl --write kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Show the kernel and its security modules
+        run: uname --kernel-release && cat /sys/kernel/security/lsm
+      - run: go vet ./src/shared/confinement ./src/features/projectruns
+      - run: go test -v ./src/shared/confinement
+      - if: ${{ !cancelled() }}
+        run: go test ./src/features/projectruns
+
   windows-sandbox:
     name: Windows sandbox
     runs-on: windows-latest

@@ -34,6 +34,12 @@ func main() {
 		os.Exit(app.RunTerminalHost(os.Args[2:]))
 	}
 
+	// The sandbox of a program starts `overdrive confined-program <command>` on
+	// Linux, which becomes that command.
+	if len(os.Args) > 1 && app.IsConfinedProgram(os.Args[1]) {
+		os.Exit(app.RunConfinedProgram(os.Args[2:]))
+	}
+
 	// `overdrive <command> <action>` drives the running application.
 	if len(os.Args) > 1 && app.IsCommandLine(os.Args[1]) {
 		os.Exit(app.RunCommandLine(os.Args[1:]))
