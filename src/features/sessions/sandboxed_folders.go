@@ -41,3 +41,14 @@ func (repository *Repository) SandboxedFolders() ([]string, error) {
 	}
 	return folders, rows.Err()
 }
+
+// Sandboxed tells whether an agent ever ran in a sandbox in a project, or in
+// any when it is not named.
+func (repository *Repository) Sandboxed(projectID string) (bool, error) {
+	var count int
+	err := repository.database.QueryRow(`SELECT COUNT(*) FROM sandboxed_projects WHERE project_id = ? OR ? = ''`, projectID, projectID).Scan(&count)
+	if err != nil {
+		return false, fmt.Errorf("reading which projects had sandboxed agents: %w", err)
+	}
+	return count > 0, nil
+}

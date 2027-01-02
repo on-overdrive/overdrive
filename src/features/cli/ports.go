@@ -33,6 +33,9 @@ type Agents interface {
 	// Default is the agent new tasks start with, empty when the user chose
 	// none.
 	Default() string
+	// Sandboxed reports whether a new session of the agent runs in a sandbox of
+	// Overdrive.
+	Sandboxed(identifier string) bool
 }
 
 // NewTask describes a task to create. StartPointKind is "base", "revision"
@@ -56,6 +59,9 @@ type NewTask struct {
 	LeadTaskID string
 	// LeadTerminalID is the terminal of that agent.
 	LeadTerminalID string
+	// AllowedSetup is the only setup script that may run in the worktree, which
+	// the user read; nil lets any run.
+	AllowedSetup *string
 }
 
 // AgentStart describes the agent to run in an existing task.
@@ -75,6 +81,12 @@ type Tasks interface {
 	List() ([]domain.Task, error)
 	Create(request NewTask) (domain.Task, error)
 	StartAgent(request AgentStart) error
+	// StartsSandboxed reports whether that agent would run in a sandbox of
+	// Overdrive.
+	StartsSandboxed(request AgentStart) bool
+	// SetupScript is what runs in each new worktree of a project: the hooks and
+	// the script of its overdrive.yaml; empty for nothing.
+	SetupScript(projectID string) (string, error)
 	// AgentRunning reports whether the first agent of the task runs.
 	AgentRunning(taskID string) bool
 	Stop(taskID string) error
@@ -221,6 +233,8 @@ type Hooks interface {
 
 // Ports are the parts of the application the commands drive.
 type Ports struct {
+	Callers     Callers
+	Questions   Questions
 	Projects    Projects
 	Agents      Agents
 	Tasks       Tasks
@@ -281,15 +295,34 @@ type ApplicationRun struct {
 	// Lines are the latest lines it printed. One by one, they stay readable
 	// in the JSON and through tools such as grep.
 	Lines []string `json:"lines,omitempty"`
+	// Sandboxed tells that it runs in the sandbox of its agent, and Advice what
+	// that changes.
+	Sandboxed bool   `json:"sandboxed,omitempty"`
+	Advice    string `json:"advice,omitempty"`
+}
+
+// ApplicationStart is how an agent runs the project of its task.
+type ApplicationStart struct {
+	Task   domain.Task
+	Caller Caller
+	// Command is empty for the one of the project; another runs in the
+	// directory, and becomes the run command of the project when the user set
+	// none, or with Replace.
+	Command   string
+	Directory string
+	Replace   bool
+	// Outside asks the user to let it run outside the sandbox of the agent, with
+	// the reason.
+	Outside bool
+	Reason  string
 }
 
 // Application runs the project of a task where the user sees it. Nothing
 // here waits for the project to end.
 type Application interface {
-	// Run starts the project in place of its previous run. An empty command
-	// runs the one of the project; another runs in the directory, and becomes
-	// the run command of the project when the user set none, or with replace.
-	Run(task domain.Task, command string, directory string, replace bool) (ApplicationRun, error)
+	// Run starts the project in place of its previous run, in the sandbox of the
+	// agent when it has one.
+	Run(ctx context.Context, start ApplicationStart) (ApplicationRun, error)
 	// Logs returns the state of the last run with its latest lines.
 	Logs(taskID string, lineCount int) (ApplicationRun, error)
 	Stop(taskID string) error

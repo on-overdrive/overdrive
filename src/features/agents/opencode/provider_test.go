@@ -55,12 +55,15 @@ func TestNewestSessionFiltersByDirectoryAndTime(t *testing.T) {
 }
 
 func TestLaunchDeclaresTheMCPServersInlineConfiguration(t *testing.T) {
-	launch, _ := New().Launch(agents.LaunchRequest{MCPServers: []agents.MCPServer{{
-		Name: "overdrive", Command: "/opt/overdrive", Arguments: []string{"mcp"},
-		Environment: map[string]string{"OVERDRIVE_TASK_ID": "task"},
-	}}})
+	launch, _ := New().Launch(agents.LaunchRequest{
+		SecretEnvironment: map[string]string{"PROOF": "secret", "OTHER": "unasked"},
+		MCPServers: []agents.MCPServer{{
+			Name: "overdrive", Command: "/opt/overdrive", Arguments: []string{"mcp"},
+			Environment: map[string]string{"OVERDRIVE_TASK_ID": "task"}, ForwardedVariables: []string{"PROOF"},
+		}},
+	})
 
-	expected := `{"mcp":{"overdrive":{"type":"local","command":["/opt/overdrive","mcp"],"environment":{"OVERDRIVE_TASK_ID":"task"},"enabled":true}}}`
+	expected := `{"mcp":{"overdrive":{"type":"local","command":["/opt/overdrive","mcp"],"environment":{"OVERDRIVE_TASK_ID":"task","PROOF":"secret"},"enabled":true}}}`
 	if launch.Environment["OPENCODE_CONFIG_CONTENT"] != expected {
 		t.Fatalf("environment = %v", launch.Environment)
 	}

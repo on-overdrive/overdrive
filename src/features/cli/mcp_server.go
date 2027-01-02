@@ -271,6 +271,7 @@ type toolArguments struct {
 	Next           any    `json:"next"`
 	Stage          string `json:"stage"`
 	Report         string `json:"report"`
+	OutsideSandbox bool   `json:"outside_sandbox"`
 }
 
 // withOptional appends the flag and its value when the value is given.
@@ -343,7 +344,9 @@ func commandForTool(name string, raw json.RawMessage) ([]string, error) {
 		move := append(withTask([]string{"stage", "move"}, arguments.Task), "--to", arguments.Stage)
 		return withOptional(move, "--report", arguments.Report), nil
 	case "app_run":
-		return withOptional([]string{"app", "run"}, commandSeparator, arguments.Command), nil
+		command := withSwitch([]string{"app", "run"}, "--outside-sandbox", arguments.OutsideSandbox)
+		command = withOptional(command, "--reason", arguments.Reason)
+		return withOptional(command, commandSeparator, arguments.Command), nil
 	case "app_logs":
 		if arguments.Lines > 0 {
 			return []string{"app", "logs", "--lines", strconv.Itoa(arguments.Lines)}, nil

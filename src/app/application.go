@@ -29,6 +29,7 @@ const (
 // Run creates the Wails application and blocks until the last window is
 // closed.
 func Run(frontendAssets embed.FS) error {
+	forgetCallingAgent()
 	featureServices, err := newServices()
 	if err != nil {
 		return err

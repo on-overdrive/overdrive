@@ -7,6 +7,7 @@ export {
 };
 
 export {
+    Action,
     Decision
 } from "./models.js";
 

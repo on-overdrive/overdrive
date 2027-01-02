@@ -32,7 +32,7 @@ Usage: overdrive <command> <action> [arguments]
   stage finish STAGE [--next STAGE] [--report TEXT]
   stage move [TASK] --to STAGE [--report TEXT]
 
-  app run [--save] [-- COMMAND]
+  app run [--save] [--outside-sandbox [--reason TEXT]] [-- COMMAND]
   app logs [--lines 200]
   app stop
 
@@ -115,14 +115,17 @@ tasks once their pull request is merged takes no other from an agent: the task
 stays, for the user to merge. "stage move" puts
 a task in another stage and gives the instruction to its agent. An agent follows
 the links between the stages, and does not end those of the user, but takes its
-task back from them when the user asks for changes.
+task back from them when the user asks for changes. Run by no agent, "stage
+move" waits for the user to agree in the window of Overdrive.
 
 The app commands run the project of the current task in the Run tab of its
 workspace, where the user sees it too. "app run" returns at once and replaces
 the previous run; without COMMAND it runs the one the user set for the project,
 or else one guessed from its files. COMMAND runs in the current folder.
 What runs becomes the run command of the project, unless the user set one;
---save replaces that one too. "app logs" prints the latest lines and whether it still runs, without waiting.
+--save replaces that one too. Started by an agent in a sandbox, it runs in one
+too: on macOS it reaches local ports only, and never Docker. --outside-sandbox
+asks the user to let it run outside, as "sandbox run" does. "app logs" prints the latest lines and whether it still runs, without waiting.
 
 A schedule with --bot wakes that bot: each run continues the conversation of
 the previous one, or opens one the first time. "bot send" opens a conversation with a bot, starting from the message.
@@ -133,6 +136,11 @@ from the prompt when Overdrive opens or the computer wakes, in the same way.
 "sandbox run" runs a command outside the sandbox of the agent of a task. It asks
 the user, who may allow this exact command once, until the agent stops, or for the
 project, and waits for the answer.
+
+Overdrive runs outside any sandbox. So when an agent in one, or a command that
+names no agent, asks it to run or keep something freer, such as a worktree hook,
+a schedule, a new project or an agent without a sandbox, the command waits for
+the user to answer in the window. No answer within 10 minutes counts as no.
 
 The ssh commands work from the agent of a task only. Each asks the user, who
 may allow the connection once, for the task or for the project; the command

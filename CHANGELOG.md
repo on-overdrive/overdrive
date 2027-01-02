@@ -354,6 +354,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   files of Overdrive from git no longer follow a link an agent in the sandbox
   left on the way. The context of a task, a handoff and the plugins of OpenCode,
   Pi and Kimi Code are written in the worktree or not at all.
+- A link opens nothing to an agent in the sandbox. An agent could put one in place
+  of a package cache, such as `~/.npm`, to open another folder to the next start:
+  a cache that is a link now stays read only, which the agent is told. If you moved
+  a cache to another disk yourself, the
+  [documentation](docs/command-line.md#links-and-the-sandbox-of-an-agent) tells how
+  to open it. No agent starts in a worktree that an agent in the sandbox could have
+  made a link. On Windows, an agent in the sandbox does not start either when its
+  worktree, the git folder or the folder of Claude Code is a link.
+- An agent in the sandbox no longer leaves it by asking Overdrive to run something
+  in its place. The application it starts with `app run` runs in a sandbox too: on
+  macOS it reaches local ports only, and it reaches neither Docker nor your desktop.
+  On Linux it keeps the network, and before Linux 6.12
+  [your X server may stay in its reach](docs/command-line.md#running-the-application).
+  The agent can ask you to let it run outside. The Run button shows you a command such an agent wrote
+  before running it. Setting a worktree hook or a schedule, adding a project,
+  creating a worktree with a setup script and starting an agent without a sandbox
+  ask you first, with exactly what would run. Once an agent ran in a sandbox on
+  this computer, these commands also ask when you type them yourself: see the
+  [documentation](docs/command-line.md#what-overdrive-runs-for-an-agent-in-the-sandbox).
+- An agent can no longer pass for another one by naming its task, and so use the
+  commands and SSH connections you allowed to it. Overdrive knows each agent by a
+  secret token it gets when it starts. Once an agent ran in a sandbox on this
+  computer, the agents that were running during this update have to be started again
+  before they can use what you allowed them. The
+  [documentation](docs/command-line.md#access) tells where this is a real barrier.
+- An agent no longer moves its task to any stage of the factory, such as past the
+  merge of its pull request, by hiding who it is. `overdrive stage move` run by no
+  known agent, so also when you type it in a terminal, asks you in the window of
+  Overdrive, each time, with the task and the stage.
 
 ## [0.29.0] - 2026-12-19
 

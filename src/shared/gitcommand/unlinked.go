@@ -144,4 +144,21 @@ func RemoveInside(worktree string, name string) (err error) {
 	return folder.Remove(filepath.Base(name))
 }
 
+// RequireUnlinked fails when an agent in a sandbox could have left the link a
+// folder is, or one on the way to it: what starts there would work where the
+// link leads, and its sandbox open that.
+func RequireUnlinked(folder string) error {
+	if !mayHoldLinks(folder) {
+		return nil
+	}
+	opened, err := OpenFolder(folder, ".", false)
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	return opened.Close()
+}
+
 func mayHoldLinks(worktree string) bool { return Protected(worktree) || Exposed(worktree) }

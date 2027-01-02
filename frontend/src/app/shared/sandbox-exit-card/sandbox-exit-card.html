@@ -1,5 +1,5 @@
 <p class="title">
-  <app-icon name="question" [size]="14" />{{ 'Run this command outside the sandbox?' | t }}
+  <app-icon name="question" [size]="14" />{{ title() | t: { subject: exit().subject } }}
 </p>
 <ng-content />
 <pre class="command monospace">{{ exit().command }}</pre>
@@ -10,22 +10,21 @@
   <p class="reason">“{{ exit().reason }}”</p>
 }
 <p class="note">
-  {{
-    'It runs with all your rights. For the session or the project, only this exact command is allowed, but the agent can still change a script it starts.'
-      | t
-  }}
+  {{ note() | t }}
 </p>
 <div class="actions">
   <button type="button" class="button small ghost" (click)="decided.emit(decision.DecisionDeny)">
     {{ 'Deny' | t }}
   </button>
   <span class="spacer"></span>
-  <button type="button" class="button small" (click)="decided.emit(decision.DecisionProject)">
-    {{ 'Always for this project' | t }}
-  </button>
-  <button type="button" class="button small" (click)="decided.emit(decision.DecisionSession)">
-    {{ 'Allow for this session' | t }}
-  </button>
+  @if (exit().grantable) {
+    <button type="button" class="button small" (click)="decided.emit(decision.DecisionProject)">
+      {{ 'Always for this project' | t }}
+    </button>
+    <button type="button" class="button small" (click)="decided.emit(decision.DecisionSession)">
+      {{ 'Allow for this session' | t }}
+    </button>
+  }
   <button type="button" class="button small primary" (click)="decided.emit(decision.DecisionOnce)">
     {{ 'Allow once' | t }}
   </button>

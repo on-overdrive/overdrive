@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"slices"
 	"strings"
 
@@ -19,7 +20,18 @@ const (
 	servicesFolder  = "/run"
 	temporaryFolder = "/tmp"
 	emptyFile       = "/dev/null"
+	// starterPlace is where the sandbox shows the executable of Starter, which
+	// may be in a folder it hides.
+	starterPlace = servicesFolder + "/overdrive-starter"
+	// displayKeyVariable names the file that opens the X server of the user.
+	displayKeyVariable = "XAUTHORITY"
 )
+
+// sessionVariables lead to the windows and the session of the user. A program
+// can guess them: leaving them out only spares it failures that say little.
+var sessionVariables = []string{
+	"DISPLAY", "WAYLAND_DISPLAY", "WAYLAND_SOCKET", displayKeyVariable, "DBUS_SESSION_BUS_ADDRESS", "SESSION_MANAGER",
+}
 
 // keptServices are the parts of servicesFolder that hold programs.
 var keptServices = []string{"/run/current-system", "/run/wrappers"}
@@ -33,6 +45,7 @@ func (confined Command) Apply(command *exec.Cmd) (func() error, error) {
 	if err != nil {
 		return nil, fmt.Errorf("the sandbox of Linux needs bubblewrap, to install: %w", err)
 	}
+	confined.HiddenPaths = slices.Concat(confined.HiddenPaths, displayKeys())
 	rules, err := confined.rules()
 	if err != nil {
 		return nil, err
@@ -44,7 +57,7 @@ func (confined Command) Apply(command *exec.Cmd) (func() error, error) {
 	if command.Dir != "" {
 		arguments = append(arguments, "--chdir", command.Dir)
 	}
-	command.Args = slices.Concat([]string{program}, arguments, []string{"--", command.Path}, command.Args[1:])
+	command.Args = slices.Concat([]string{program}, arguments, []string{"--"}, confined.starter(), []string{command.Path}, command.Args[1:])
 	command.Path = program
 	if command.Env == nil {
 		command.Env = os.Environ()
@@ -66,15 +79,50 @@ func (confined Command) Apply(command *exec.Cmd) (func() error, error) {
 	}, nil
 }
 
+// displayKeys are the files that open the X server of the user. Those in the
+// folders the sandbox has of its own are out of its sight already.
+func displayKeys() []string {
+	keys := []string{}
+	if home, err := os.UserHomeDir(); err == nil {
+		keys = append(keys, filepath.Join(home, ".Xauthority"))
+	}
+	if named := os.Getenv(displayKeyVariable); filepath.IsAbs(named) {
+		keys = append(keys, named)
+	}
+	return slices.DeleteFunc(keys, func(key string) bool {
+		place, err := filepath.EvalSymlinks(key)
+		return err != nil || strings.HasPrefix(place, servicesFolder+"/") || strings.HasPrefix(place, temporaryFolder+"/")
+	})
+}
+
+// starter is what starts the command in the sandbox; empty when the sandbox
+// closes everything itself.
+func (confined Command) starter() []string {
+	if !confined.serving || len(confined.Starter) == 0 {
+		return nil
+	}
+	return slices.Concat([]string{starterPlace}, confined.Starter[1:])
+}
+
 // mounts are the files as the command sees them: a later mount covers what an
 // earlier one shows.
 func (confined Command) mounts(rules []rule) ([]string, error) {
-	mounts := []string{
-		"--die-with-parent", "--new-session", "--unshare-pid", "--unshare-ipc", "--unshare-net",
-		"--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc", "--tmpfs", servicesFolder,
+	mounts := []string{"--die-with-parent", "--unshare-pid", "--unshare-ipc"}
+	if !confined.serving {
+		// Without them, the command keeps its terminal, where Ctrl+C stops it, and
+		// the ports it opens are those of the computer. So are the abstract
+		// sockets, which the starter closes.
+		mounts = append(mounts, "--new-session", "--unshare-net")
 	}
+	mounts = append(mounts, "--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc", "--tmpfs", servicesFolder)
 	for _, kept := range keptServices {
 		mounts = append(mounts, "--ro-bind-try", kept, kept)
+	}
+	if len(confined.starter()) > 0 {
+		mounts = append(mounts, "--ro-bind", confined.Starter[0], starterPlace)
+	}
+	for _, variable := range sessionVariables {
+		mounts = append(mounts, "--unsetenv", variable)
 	}
 	mounts = append(mounts, "--bind", confined.TemporaryFolder, temporaryFolder)
 	for _, each := range rules {

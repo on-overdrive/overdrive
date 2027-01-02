@@ -2,8 +2,10 @@ package claudecode
 
 import (
 	"slices"
+	"strings"
 
 	"github.com/overdrive-app/overdrive/src/features/agents"
+	"github.com/overdrive-app/overdrive/src/shared/confinement"
 )
 
 // credentialsPreset hides the usual credential folders, such as ~/.ssh and
@@ -55,16 +57,55 @@ type sandboxSetting struct {
 	Credentials              sandboxCredentialsSetting `json:"credentials"`
 }
 
+const (
+	// allowingLinkedFolder and replacingLinkedFolder are what the user can do
+	// about a folder that is a link, where Claude Code has a sandbox of its own
+	// and where Overdrive confines it.
+	allowingLinkedFolder = "who can add the folder the link leads to under `sandbox.filesystem.allowWrite` " +
+		"in their own settings of Claude Code, then restart you"
+	replacingLinkedFolder = "who can put the folder back in place of the link, or run you without the sandbox"
+)
+
+func writableFolders(sandbox agents.Sandbox) []string {
+	return slices.Concat(sandbox.WritableFolders, sandbox.CacheFolders)
+}
+
+// withoutLinks sets apart the folders that are links: an agent that may write
+// to a folder may replace it by a link, and what it leads to would be open to
+// its next start. Claude Code leaves the links out too, which an earlier
+// version did not.
+func withoutLinks(folders []string) (open []string, linked []string) {
+	for _, folder := range folders {
+		if confinement.Linked(folder) {
+			linked = append(linked, folder)
+		} else {
+			open = append(open, folder)
+		}
+	}
+	return open, linked
+}
+
+// linkInstructions tell the agent which folders stay read only for being
+// links, and what the user can do about it; empty without any.
+func linkInstructions(linked []string, wayOut string) string {
+	if len(linked) == 0 {
+		return ""
+	}
+	return "\nThese folders are links, which could open any other one to your sandbox, so they stay read only: `" +
+		strings.Join(linked, "`, `") + "`. When your work needs to write there, tell the user, " + wayOut + ".\n"
+}
+
 // sandboxSettings confine the commands Claude Code runs to the working
 // directory, the temporary folders and the writable folders of the sandbox.
 // They may listen on local ports, to run and test what the agent works on.
 // The Overdrive command line stays usable.
 func sandboxSettings(sandbox agents.Sandbox) *sandboxSetting {
+	open, _ := withoutLinks(writableFolders(sandbox))
 	return &sandboxSetting{
 		Enabled:                  true,
 		FailIfUnavailable:        true,
 		AllowUnsandboxedCommands: false,
-		Filesystem:               sandboxFilesystemSetting{AllowWrite: slices.Concat(sandbox.WritableFolders, sandbox.CacheFolders)},
+		Filesystem:               sandboxFilesystemSetting{AllowWrite: open},
 		Network:                  sandboxNetworkSetting{AllowLocalBinding: true},
 		ExcludedCommands:         []string{commandLineCommand},
 		Credentials:              sandboxCredentialsSetting{Preset: credentialsPreset},

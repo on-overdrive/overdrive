@@ -186,11 +186,65 @@ func (operation *commands) createWorktree(current *call) (any, error) {
 }
 
 func (operation *commands) create(current *call, request NewTask, wait bool) (any, error) {
+	if err := operation.askBeforeCreation(current, &request); err != nil {
+		return nil, err
+	}
 	task, err := operation.ports.Tasks.Create(request)
 	if err != nil || !wait {
 		return task, err
 	}
 	return operation.waitForPreparation(current, task.ID)
+}
+
+// askBeforeCreation asks the user before a task runs something freer than the
+// agent that creates it: the setup script of its worktree, which may run what
+// that agent wrote, or an agent without a sandbox.
+func (operation *commands) askBeforeCreation(current *call, request *NewTask) error {
+	if !current.caller.Confined {
+		return nil
+	}
+	setup, err := operation.ports.Tasks.SetupScript(request.ProjectID)
+	if err != nil {
+		return err
+	}
+	request.AllowedSetup = &setup
+	if setup != "" {
+		project, err := operation.findProject(current, request.ProjectID)
+		if err != nil {
+			return err
+		}
+		question := Question{Action: actionSetup, Subject: project.Name, ProjectID: project.ID, Detail: setup}
+		if err := operation.askWhenConfined(current, question); err != nil {
+			return err
+		}
+	}
+	if request.WithoutAgent || operation.ports.Agents.Sandboxed(request.ProviderIdentifier) {
+		return nil
+	}
+	return operation.askBeforeAgent(current, request.ProviderIdentifier, request.ProjectID, request.Prompt)
+}
+
+func (operation *commands) askBeforeAgent(current *call, identifier string, projectID string, prompt string) error {
+	name := identifier
+	if agent, found := operation.findAgent(identifier); found {
+		name = agent.DisplayName
+	}
+	return operation.askWhenConfined(current, Question{Action: actionAgent, Subject: name, ProjectID: projectID, Detail: prompt})
+}
+
+// startAgent starts the agent of a task, once the user agrees when it would run
+// freer than the agent that asks.
+func (operation *commands) startAgent(current *call, task domain.Task, request AgentStart) (any, error) {
+	if current.caller.Confined && !operation.ports.Tasks.AgentRunning(task.ID) && !operation.ports.Tasks.StartsSandboxed(request) {
+		identifier := firstNonEmpty(request.ProviderIdentifier, task.ProviderIdentifier)
+		if err := operation.askBeforeAgent(current, identifier, task.ProjectID, request.Prompt); err != nil {
+			return nil, err
+		}
+	}
+	if err := operation.ports.Tasks.StartAgent(request); err != nil {
+		return nil, err
+	}
+	return done{OK: true}, nil
 }
 
 // waitForPreparation returns the task once it is no longer being created.
@@ -288,7 +342,7 @@ func (operation *commands) startTask(current *call) (any, error) {
 			return nil, err
 		}
 	}
-	return done{OK: true}, operation.ports.Tasks.StartAgent(request)
+	return operation.startAgent(current, task, request)
 }
 
 func (operation *commands) resumeTask(current *call) (any, error) {
@@ -309,7 +363,7 @@ func (operation *commands) resumeTask(current *call) (any, error) {
 			return nil, err
 		}
 	}
-	return done{OK: true}, operation.ports.Tasks.StartAgent(request)
+	return operation.startAgent(current, task, request)
 }
 
 func (operation *commands) stopTask(current *call) (any, error) {

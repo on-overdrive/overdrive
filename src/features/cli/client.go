@@ -11,12 +11,19 @@ import (
 	"os"
 	"slices"
 	"strings"
+	"time"
+
+	"github.com/overdrive-app/overdrive/src/domain"
 )
 
 const taskIDVariable = "OVERDRIVE_TASK_ID"
 
 // agentIDVariable names the terminal of the agent running the command.
 const agentIDVariable = "OVERDRIVE_AGENT_ID"
+
+// questionHintDelay is how long a command runs before it tells that the window
+// may be asking something.
+const questionHintDelay = 3 * time.Second
 
 // Streams are the standard streams of the command line.
 type Streams struct {
@@ -43,7 +50,7 @@ func Run(arguments []string, connectionFile string, streams Streams) int {
 		fmt.Fprint(streams.Output, usageText)
 		return exitSuccess
 	}
-	answer, err := send(context.Background(), arguments, connectionFile, streams.Input)
+	answer, err := sendFromTerminal(arguments, connectionFile, streams)
 	if err != nil {
 		fmt.Fprintln(streams.Errors, "overdrive: "+err.Error())
 		return exitFailure
@@ -63,6 +70,31 @@ func Run(arguments []string, connectionFile string, streams Streams) int {
 		return exitFailure
 	}
 	return exitSuccess
+}
+
+// sendFromTerminal sends a command. When no agent sends it and it takes long, it
+// tells where the user may have to answer: nothing else shows in their terminal.
+func sendFromTerminal(arguments []string, connectionFile string, streams Streams) (reply, error) {
+	if os.Getenv(domain.AgentProofVariable) != "" {
+		return send(context.Background(), arguments, connectionFile, streams.Input)
+	}
+	type outcome struct {
+		answer reply
+		err    error
+	}
+	ended := make(chan outcome, 1)
+	go func() {
+		answer, err := send(context.Background(), arguments, connectionFile, streams.Input)
+		ended <- outcome{answer, err}
+	}()
+	select {
+	case result := <-ended:
+		return result.answer, result.err
+	case <-time.After(questionHintDelay):
+		fmt.Fprintln(streams.Errors, "overdrive: still waiting; Overdrive may be asking you something in its window")
+	}
+	result := <-ended
+	return result.answer, result.err
 }
 
 func send(ctx context.Context, arguments []string, connectionFile string, standardInput io.Reader) (reply, error) {
@@ -92,6 +124,9 @@ func send(ctx context.Context, arguments []string, connectionFile string, standa
 	}
 	request.Header.Set("Content-Type", "application/json")
 	request.Header.Set(tokenHeader, target.Token)
+	if proof := os.Getenv(domain.AgentProofVariable); proof != "" {
+		request.Header.Set(proofHeader, proof)
+	}
 
 	// No timeout: creating a worktree waits for its setup script.
 	response, err := http.DefaultClient.Do(request)

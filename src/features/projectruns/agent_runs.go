@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/overdrive-app/overdrive/src/domain"
+	"github.com/overdrive-app/overdrive/src/shared/confinement"
 	"github.com/overdrive-app/overdrive/src/shared/failures"
 	"github.com/overdrive-app/overdrive/src/shared/terminaltext"
 )
@@ -37,6 +38,9 @@ type AgentRunRequest struct {
 	// Replace makes Command the run command of the project even when the user
 	// set another.
 	Replace bool
+	// Sandbox is that of the agent, which holds the run too; nil when the agent
+	// runs free.
+	Sandbox *Sandbox
 }
 
 // RunState is a run as an agent sees it.
@@ -45,6 +49,8 @@ type RunState struct {
 	Running bool
 	// Configured tells that the run command of the project is now this one.
 	Configured bool
+	// Sandboxed tells that it runs in the sandbox of its agent.
+	Sandboxed bool
 	// ExitCode is meaningful once the run ended.
 	ExitCode int
 	// Lines are the latest lines it printed, as plain text.
@@ -66,6 +72,14 @@ func RunForAgent(service *Service, request AgentRunRequest) (RunState, error) {
 		interpreter = service.setting(commandKey(request.ProjectID) + interpreterSuffix)
 		alreadySaved = script != ""
 	}
+	if alreadySaved && request.Sandbox == nil {
+		if unchecked, err := service.unchecked(request.ProjectID); err != nil {
+			return RunState{}, err
+		} else if unchecked {
+			return RunState{}, failures.New(failures.KindConflict,
+				"an agent in a sandbox wrote the run command of the project, and the user did not check it yet: give a command after --")
+		}
+	}
 	if script == "" {
 		script = Detect(request.WorkspaceDirectory).Command
 		interpreter = ""
@@ -76,6 +90,10 @@ func RunForAgent(service *Service, request AgentRunRequest) (RunState, error) {
 	if directory == "" {
 		directory = request.WorkspaceDirectory
 	}
+	sandbox, directory, err := request.Sandbox.holding(interpreter, script, directory)
+	if err != nil {
+		return RunState{}, err
+	}
 
 	service.mutex.Lock()
 	terminalID := service.latest[request.TaskID].terminalID
@@ -83,7 +101,7 @@ func RunForAgent(service *Service, request AgentRunRequest) (RunState, error) {
 	if terminalID == "" {
 		terminalID = domain.NewIdentifier()
 	}
-	err := service.start(startRequest{
+	err = service.start(startRequest{
 		RunRequest: RunRequest{
 			ProjectID:          request.ProjectID,
 			TaskID:             request.TaskID,
@@ -93,12 +111,13 @@ func RunForAgent(service *Service, request AgentRunRequest) (RunState, error) {
 		directory:   directory,
 		script:      script,
 		interpreter: interpreter,
+		sandbox:     sandbox,
 	})
 	if err != nil {
 		return RunState{}, err
 	}
 	service.publisher.PublishRunChange(domain.ProjectRunChangedEvent{TaskID: request.TaskID, TerminalID: terminalID})
-	state := RunState{Command: script, Running: true}
+	state := RunState{Command: script, Running: true, Sandboxed: sandbox != nil}
 	if !alreadySaved {
 		if state.Configured, err = service.configureFromAgent(request, script); err != nil {
 			return state, fmt.Errorf("the application runs, but its run command could not be saved: %w", err)
@@ -128,7 +147,7 @@ func Logs(service *Service, taskID string, lineCount int) (RunState, error) {
 	if text := terminaltext.LastLines(output.Text, lineCount, maximumLogLength); text != "" {
 		lines = strings.Split(text, "\n")
 	}
-	return RunState{Command: run.command, Running: output.Running, ExitCode: output.ExitCode, Lines: lines}, nil
+	return RunState{Command: run.command, Running: output.Running, Sandboxed: run.sandboxed, ExitCode: output.ExitCode, Lines: lines}, nil
 }
 
 // StopForAgent interrupts the run of a workspace and waits for its end,
@@ -184,6 +203,10 @@ type RunningProject struct {
 	Command    string `json:"command"`
 	// Addresses are where it answers: it does not print them again.
 	Addresses []string `json:"addresses"`
+	// Sandboxed tells that it runs in a sandbox, whose temporary folder goes
+	// with it.
+	Sandboxed       bool   `json:"sandboxed,omitempty"`
+	TemporaryFolder string `json:"temporaryFolder,omitempty"`
 }
 
 // HandOver returns the runs still running, by task.
@@ -195,6 +218,7 @@ func HandOver(service *Service) map[string]RunningProject {
 		if active, found := service.active[run.terminalID]; found {
 			running[taskID] = RunningProject{
 				TerminalID: run.terminalID, Command: run.command, Addresses: slices.Clone(active.addresses.found),
+				Sandboxed: run.sandboxed, TemporaryFolder: active.temporaryFolder,
 			}
 		}
 	}
@@ -207,9 +231,14 @@ func TakeOver(service *Service, running map[string]RunningProject, terminals map
 	defer service.mutex.Unlock()
 	for taskID, run := range running {
 		if terminals[run.TerminalID] {
-			service.latest[taskID] = latestRun{terminalID: run.TerminalID, command: run.Command}
+			service.latest[taskID] = latestRun{terminalID: run.TerminalID, command: run.Command, sandboxed: run.Sandboxed}
+			release := func() {}
+			if run.TemporaryFolder != "" {
+				release = confinement.KeepTemporaryFolder(run.TemporaryFolder)
+			}
 			service.active[run.TerminalID] = activeRun{
 				taskID: taskID, ended: make(chan struct{}), addresses: &addressScanner{found: run.Addresses},
+				temporaryFolder: run.TemporaryFolder, release: release,
 			}
 		}
 	}

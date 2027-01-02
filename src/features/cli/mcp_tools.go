@@ -173,8 +173,13 @@ var mcpTools = []MCPTool{
 	{
 		Name: "app_run",
 		Description: "Runs the project of your task in its Run tab, where the user sees it, in place of its previous " +
-			"run, and returns at once.",
-		InputSchema: objectSchema(map[string]any{"command": stringProperty("Command to run; the run command of the project when omitted.")}),
+			"run, and returns at once. When you work in a sandbox, so does the run: it reaches local ports only, and no Docker.",
+		InputSchema: objectSchema(map[string]any{
+			"command": stringProperty("Command to run; the run command of the project when omitted."),
+			"outside_sandbox": booleanProperty("True to ask the user to let it run outside your sandbox, when the sandbox blocks " +
+				"what it needs. The call waits for their answer."),
+			"reason": stringProperty("With outside_sandbox, why, shown to the user who decides."),
+		}),
 	},
 	{
 		Name:        "app_logs",

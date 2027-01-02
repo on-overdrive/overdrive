@@ -40,6 +40,12 @@ type Command struct {
 	// HiddenPaths cannot be read, such as the credentials of the user. Those
 	// that do not exist are left out.
 	HiddenPaths []string
+	// Starter is the command of Overdrive that calls RunApart with the arguments
+	// after its own. Linux alone uses it, for Serving: without it, such a program
+	// reaches the abstract sockets of the computer.
+	Starter []string
+	// serving is set by Serving.
+	serving bool
 }
 
 // Try starts a program that does nothing in the sandbox, and returns why it

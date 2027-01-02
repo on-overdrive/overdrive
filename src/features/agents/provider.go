@@ -82,6 +82,10 @@ type LaunchRequest struct {
 	// HookEnvironment identifies the agent to the hook command; agents that
 	// run their hooks outside the terminal process need it spelled out.
 	HookEnvironment map[string]string
+	// SecretEnvironment holds the variables only the process of the agent gets.
+	// A provider may give them to the MCP servers that forward them, but never
+	// through an argument or a file, which other programs can read.
+	SecretEnvironment map[string]string
 	// ExtraArguments come from the options the user chose for the agent.
 	ExtraArguments []string
 	// Prompt is the first instruction of a new session, or the next message
@@ -108,6 +112,8 @@ type MCPServer struct {
 	Command     string
 	Arguments   []string
 	Environment map[string]string
+	// ForwardedVariables name the variables of the agent the command needs too.
+	ForwardedVariables []string
 	// URL is the endpoint of an HTTP server; empty for a command.
 	URL string
 	// Headers are sent to an HTTP server, such as its authorization.

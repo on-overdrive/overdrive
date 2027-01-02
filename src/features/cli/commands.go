@@ -105,6 +105,7 @@ type done struct {
 type call struct {
 	operationContext context.Context
 	invocation       Invocation
+	caller           Caller
 	name             string
 	flags            *flag.FlagSet
 	remaining        []string
@@ -122,11 +123,17 @@ func (operation *commands) run(operationContext context.Context, invocation Invo
 	if position < 0 {
 		return nil, usage("unknown command " + group + " " + action)
 	}
+	caller, err := operation.ports.Callers.Identify(Claim{Proof: invocation.Proof, TaskID: invocation.TaskID, AgentID: invocation.AgentID})
+	if err != nil {
+		return nil, err
+	}
+	invocation.Proof, invocation.TaskID, invocation.AgentID = "", caller.TaskID, caller.AgentID
 	flags := flag.NewFlagSet(group+" "+action, flag.ContinueOnError)
 	flags.SetOutput(io.Discard)
 	result, err := definitions[position].run(operation, &call{
 		operationContext: operationContext,
 		invocation:       invocation,
+		caller:           caller,
 		name:             flags.Name(),
 		flags:            flags,
 		remaining:        invocation.Arguments[2:],

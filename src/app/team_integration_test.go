@@ -23,7 +23,7 @@ func TestTeamAcrossProjects(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("the agent is a Unix shell command")
 	}
-	t.Setenv("OVERDRIVE_TASK_ID", "")
+	actAsNobody(t)
 	paths, err := applicationpaths.ResolveAt(t.TempDir())
 	if err != nil {
 		t.Fatal(err)
@@ -58,7 +58,7 @@ func TestTeamAcrossProjects(t *testing.T) {
 
 	var lead, member domain.Task
 	run(&lead, "task", "create", "--project", api.ID, "--title", "Ticket", "--branch", "ticket", "--agent", "sleeper", "--wait")
-	t.Setenv("OVERDRIVE_TASK_ID", lead.ID)
+	actAs(t, featureServices, lead.ID, domain.SandboxChoiceOff)
 	run(&member, "task", "create", "--project", web.ID, "--title", "Screens", "--wait")
 	if member.LeadTaskID != lead.ID || member.Branch != "ticket" {
 		t.Fatalf("member = %+v", member)
@@ -70,7 +70,7 @@ func TestTeamAcrossProjects(t *testing.T) {
 
 	var signal domain.TeamSignal
 	run(&signal, "team", "signal", "client-generated", "--message", "2.4.0")
-	t.Setenv("OVERDRIVE_TASK_ID", member.ID)
+	actAs(t, featureServices, member.ID, domain.SandboxChoiceOff)
 	var wait domain.TeamSignalWait
 	run(&wait, "team", "wait", "client-generated")
 	if wait.Signal == nil || wait.Signal.Message != "2.4.0" {
