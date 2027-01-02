@@ -6,9 +6,11 @@ import { PromptStore } from '@core/dialogs/prompt-store';
 import { ReviewsStore } from '@core/integrations/reviews-store';
 import { ToastStore } from '@core/notifications/toast-store';
 import { openExternalUrl } from '@core/runtime/external-link';
+import { OpenFolderMenu } from '@core/workspace/open-folder-menu';
 import { PanelsStore } from '@core/workspace/panels-store';
 import { SelectionStore } from '@core/workspace/selection-store';
 import { I18nStore } from '@shared/i18n/i18n-store';
+import { AGENT_CONVERSATIONS } from './agent-conversations';
 import { FactoryStore } from './factory-store';
 import type { FactoryTask } from './factory-task';
 import { NewTasks } from './new-tasks';
@@ -22,8 +24,6 @@ export interface ShownDetails {
   action?: NextAction;
   /** The stage their button moves the task to. */
   stageId?: string;
-  /** Whether what leads to the conversation opens the task. */
-  opensTask: boolean;
   rename: () => void;
 }
 
@@ -34,6 +34,8 @@ export class FactoryMenus {
   private readonly newTasks = inject(NewTasks);
   private readonly descriptions = inject(TaskDescriptions);
   private readonly destinations = inject(TaskDestinations);
+  private readonly folders = inject(OpenFolderMenu);
+  private readonly conversations = inject(AGENT_CONVERSATIONS);
   private readonly panels = inject(PanelsStore);
   private readonly prompts = inject(PromptStore);
   private readonly reviews = inject(ReviewsStore);
@@ -57,7 +59,7 @@ export class FactoryMenus {
 
   /** What can be done with a task beside what its details show. */
   forDetails(entry: FactoryTask, shown: ShownDetails): MenuItem[] {
-    const { branch } = entry.task;
+    const { branch, worktreePath } = entry.task;
     return [
       { label: 'Rename', icon: 'edit', run: shown.rename },
       {
@@ -66,7 +68,6 @@ export class FactoryMenus {
         run: () => this.descriptions.editing.set(true),
       },
       {},
-      ...(shown.opensTask ? [] : [this.openItem(entry)]),
       ...(shown.action === 'review' ? [] : [this.reviewItem(entry)]),
       ...(shown.action === 'merge' ? [] : this.pullRequestItems(entry)),
       {
@@ -75,11 +76,25 @@ export class FactoryMenus {
         disabled: !branch,
         run: () => void this.copy(branch),
       },
+      ...(worktreePath
+        ? [
+            {
+              label: 'Open the folder',
+              icon: 'folder' as const,
+              items: this.folders.itemsFor(worktreePath),
+            },
+            {
+              label: 'Copy the path',
+              icon: 'copy' as const,
+              run: () => void this.copy(worktreePath),
+            },
+          ]
+        : []),
       {},
       ...(entry.hold && shown.action !== 'continue'
         ? [
             {
-              label: 'Continue',
+              label: 'Have the agent go on',
               icon: 'play' as const,
               run: () => void this.store.resume(entry),
             },
@@ -93,7 +108,11 @@ export class FactoryMenus {
   }
 
   private openItem(entry: FactoryTask): MenuItem {
-    return { label: 'Open the task', icon: 'terminal', run: () => this.open(entry) };
+    return {
+      label: 'Open the task',
+      icon: 'terminal',
+      run: () => this.conversations.open(entry.task.id),
+    };
   }
 
   private reviewItem(entry: FactoryTask): MenuItem {
@@ -152,12 +171,6 @@ export class FactoryMenus {
     } catch (error) {
       this.toasts.showFailure(error);
     }
-  }
-
-  /** Leaves the factory for the terminal of a task. */
-  open({ task }: FactoryTask): void {
-    this.selection.select(task.id);
-    this.panels.closeFactory();
   }
 
   /** Opens the review of the changes of a task, which leads back to the factory. */

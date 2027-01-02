@@ -2467,23 +2467,17 @@ export const SPANISH: Record<string, string> = {
   'Give the task a title': 'Ponle un título a la tarea',
   'Show more': 'Mostrar más',
   'Show less': 'Mostrar menos',
-  'Cancel the checks': 'Cancelar las comprobaciones',
-  Opened: 'Abierta',
   'Answer the agent…': 'Responder al agente…',
   'Write to the agent…': 'Escribir al agente…',
   'Open the conversation': 'Abrir la conversación',
   'Last message of {agent}': 'Último mensaje de {agent}',
   'Its agent is at work': 'Su agente está trabajando',
   'Its agent stopped on an error': 'Su agente se detuvo por un error',
-  'Its agent ended its turn without finishing this stage':
-    'Su agente terminó su turno sin acabar esta etapa',
   'This agent only takes messages in its terminal':
     'Este agente solo recibe mensajes en su terminal',
-  'Open the folder {folder}': 'Abrir la carpeta {folder}',
   'Copy the name of the branch': 'Copiar el nombre de la rama',
   'Written by {agent}: it may have missed cases': 'Escritos por {agent}: puede que falten casos',
   'Copy the path': 'Copiar la ruta',
-  'Move to {stage}': 'Mover a {stage}',
   'The checks of its project run: the task moves on once they pass':
     'Se ejecutan las comprobaciones de su proyecto: la tarea avanza cuando pasen',
   'Started in {stage}': 'Empezada en {stage}',
@@ -2537,13 +2531,42 @@ export const SPANISH: Record<string, string> = {
   'Paused until usage drops': 'En pausa hasta que baje el uso',
   'Automatic work is paused for now: the task goes on by itself once usage drops, if its agent still runs':
     'El trabajo automático está en pausa: la tarea sigue sola cuando baje el uso, si su agente aún está en marcha',
-  'Its agent did not get the instruction of this stage':
-    'Su agente no recibió la instrucción de esta etapa',
-  'Its agent stopped before finishing this stage':
-    'Su agente se detuvo antes de terminar esta etapa',
   'Overdrive closed while the checks of the project ran':
     'Overdrive se cerró mientras se ejecutaban las comprobaciones del proyecto',
   'Checks interrupted': 'Comprobaciones interrumpidas',
   'The stages of the factory that ask for checks run this command in the worktree before a task moves on. Agents cannot change it':
     'Las etapas de la fábrica que piden comprobaciones ejecutan este comando en el worktree antes de que una tarea avance. Los agentes no pueden cambiarlo',
+  'The agent did not get its instruction for {stage}':
+    'El agente no recibió su instrucción para {stage}',
+  'The agent stopped before finishing {stage}': 'El agente se detuvo antes de terminar {stage}',
+  'The agent ended its turn without finishing {stage}':
+    'El agente terminó su turno sin acabar {stage}',
+  'Have the agent run the checks again': 'Pedir al agente que repita las comprobaciones',
+  'Give the agent its instruction': 'Dar al agente su instrucción',
+  'Have the agent go on now': 'Hacer que el agente siga ahora',
+  'Have the agent go on': 'Hacer que el agente siga',
+  'Stop the checks and keep the task here': 'Detener las comprobaciones y dejar la tarea aquí',
+  'Open pull request #{number} on {forge}': 'Abrir la pull request #{number} en {forge}',
+  'Move the task to {stage}': 'Mover la tarea a {stage}',
+  'The agent gets what you noted on each failing case, with its screenshots':
+    'El agente recibe lo que anotó en cada caso fallido, con sus capturas',
+  'The agent asks something that only its terminal shows':
+    'El agente pregunta algo que solo muestra su terminal',
+  'This stage is yours: see what changed before the task moves on':
+    'Esta etapa es suya: vea qué cambió antes de que la tarea avance',
+  'The agent is done: see what it changed, then merge it':
+    'El agente ha terminado: vea qué cambió y luego fusiónelo',
+  'Some cases do not pass yet: merging pull request #{number} ends the task all the same':
+    'Algunos casos aún no pasan: fusionar la pull request #{number} termina la tarea igualmente',
+  'Pull request #{number} is a draft: merge it once it is ready, to end the task':
+    'La pull request #{number} es un borrador: fusiónela cuando esté lista, para terminar la tarea',
+  'Pull request #{number} is open: merge it to end the task':
+    'La pull request #{number} está abierta: fusiónela para terminar la tarea',
+  'Some cases do not pass yet: the task can move on all the same':
+    'Algunos casos aún no pasan: la tarea puede avanzar igualmente',
+  'Every case passes: the task can move on': 'Todos los casos pasan: la tarea puede avanzar',
+  'This stage is yours: move the task on once you are done':
+    'Esta etapa es suya: haga avanzar la tarea cuando termine',
+  'or respond in the conversation': 'o responder en la conversación',
+  'Open the folder': 'Abrir la carpeta',
 };

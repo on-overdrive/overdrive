@@ -1,16 +1,1 @@
-<p>{{ line() }}</p>
-@if (folder(); as folder) {
-  <div class="worktree">
-    <button
-      type="button"
-      class="folder"
-      aria-haspopup="menu"
-      [title]="path()"
-      [attr.aria-label]="'Open the folder {folder}' | t: { folder }"
-      (click)="openFolder($event)"
-    >
-      <app-icon name="folder" [size]="13" /><span dir="ltr">{{ folder }}</span>
-    </button>
-    <app-icon-button icon="copy" label="Copy the path" [size]="13" (pressed)="copy()" />
-  </div>
-}
+{{ line() }}

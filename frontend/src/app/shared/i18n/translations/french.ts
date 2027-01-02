@@ -2596,24 +2596,18 @@ export const FRENCH: Record<string, string> = {
   'Give the task a title': 'Donnez un titre à la tâche',
   'Show more': 'Afficher plus',
   'Show less': 'Afficher moins',
-  'Cancel the checks': 'Annuler les vérifications',
-  Opened: 'Ouverte',
   'Answer the agent…': 'Répondre à l’agent…',
   'Write to the agent…': 'Écrire à l’agent…',
   'Open the conversation': 'Ouvrir la conversation',
   'Last message of {agent}': 'Dernier message de {agent}',
   'Its agent is at work': 'Son agent travaille',
   'Its agent stopped on an error': 'Son agent s’est arrêté sur une erreur',
-  'Its agent ended its turn without finishing this stage':
-    'Son agent a fini son tour sans terminer cette étape',
   'This agent only takes messages in its terminal':
     'Cet agent ne reçoit de messages que dans son terminal',
-  'Open the folder {folder}': 'Ouvrir le dossier {folder}',
   'Copy the name of the branch': 'Copier le nom de la branche',
   'Written by {agent}: it may have missed cases':
     'Écrits par {agent} : des cas ont pu lui échapper',
   'Copy the path': 'Copier le chemin',
-  'Move to {stage}': 'Envoyer vers {stage}',
   'The checks of its project run: the task moves on once they pass':
     'Les vérifications de son projet tournent : la tâche avance dès qu’elles réussissent',
   'Started in {stage}': 'Commencée à l’étape {stage}',
@@ -2667,13 +2661,42 @@ export const FRENCH: Record<string, string> = {
   'Paused until usage drops': 'En pause jusqu’à la baisse de l’usage',
   'Automatic work is paused for now: the task goes on by itself once usage drops, if its agent still runs':
     'Le travail automatique est en pause : la tâche reprend d’elle-même quand l’usage baisse, si son agent tourne encore',
-  'Its agent did not get the instruction of this stage':
-    'Son agent n’a pas reçu l’instruction de cette étape',
-  'Its agent stopped before finishing this stage':
-    'Son agent s’est arrêté avant de finir cette étape',
   'Overdrive closed while the checks of the project ran':
     'Overdrive s’est fermé pendant les vérifications du projet',
   'Checks interrupted': 'Vérifications interrompues',
   'The stages of the factory that ask for checks run this command in the worktree before a task moves on. Agents cannot change it':
     'Les étapes de la factory qui demandent des vérifications lancent cette commande dans le worktree avant qu’une tâche avance. Les agents ne peuvent pas la modifier',
+  'The agent did not get its instruction for {stage}':
+    'L’agent n’a pas reçu son instruction pour {stage}',
+  'The agent stopped before finishing {stage}': 'L’agent s’est arrêté avant de finir {stage}',
+  'The agent ended its turn without finishing {stage}':
+    'L’agent a fini son tour sans terminer {stage}',
+  'Have the agent run the checks again': 'Faire relancer les vérifications par l’agent',
+  'Give the agent its instruction': 'Donner son instruction à l’agent',
+  'Have the agent go on now': 'Faire reprendre l’agent maintenant',
+  'Have the agent go on': 'Faire reprendre l’agent',
+  'Stop the checks and keep the task here': 'Arrêter les vérifications et garder la tâche ici',
+  'Open pull request #{number} on {forge}': 'Ouvrir la pull request #{number} sur {forge}',
+  'Move the task to {stage}': 'Déplacer la tâche vers {stage}',
+  'The agent gets what you noted on each failing case, with its screenshots':
+    'L’agent reçoit ce que vous avez noté sur chaque cas en échec, avec ses captures',
+  'The agent asks something that only its terminal shows':
+    'L’agent demande quelque chose que seul son terminal montre',
+  'This stage is yours: see what changed before the task moves on':
+    'Cette étape est à vous : voyez ce qui a changé avant que la tâche n’avance',
+  'The agent is done: see what it changed, then merge it':
+    'L’agent a terminé : voyez ce qu’il a changé, puis fusionnez-le',
+  'Some cases do not pass yet: merging pull request #{number} ends the task all the same':
+    'Des cas ne passent pas encore : fusionner la pull request #{number} finit quand même la tâche',
+  'Pull request #{number} is a draft: merge it once it is ready, to end the task':
+    'La pull request #{number} est un brouillon : fusionnez-la quand elle est prête, pour finir la tâche',
+  'Pull request #{number} is open: merge it to end the task':
+    'La pull request #{number} est ouverte : fusionnez-la pour finir la tâche',
+  'Some cases do not pass yet: the task can move on all the same':
+    'Des cas ne passent pas encore : la tâche peut quand même avancer',
+  'Every case passes: the task can move on': 'Tous les cas passent : la tâche peut avancer',
+  'This stage is yours: move the task on once you are done':
+    'Cette étape est à vous : faites avancer la tâche quand vous avez fini',
+  'or respond in the conversation': 'ou répondre dans la conversation',
+  'Open the folder': 'Ouvrir le dossier',
 };

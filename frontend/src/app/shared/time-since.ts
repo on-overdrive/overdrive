@@ -7,7 +7,9 @@ const WEEK = 7 * DAY;
 export function timeSince(past: string | Date | number, locale = 'en', now = Date.now()): string {
   const time = new Date(past).getTime();
   const elapsed = Math.max(0, now - time);
-  const relative = new Intl.RelativeTimeFormat(locale, { style: 'narrow', numeric: 'auto' });
+  // The narrow style is compact in English, but reads “-12 min” in French.
+  const style = locale.startsWith('en') ? 'narrow' : 'short';
+  const relative = new Intl.RelativeTimeFormat(locale, { style, numeric: 'auto' });
   if (elapsed < MINUTE) {
     return relative.format(0, 'second');
   }

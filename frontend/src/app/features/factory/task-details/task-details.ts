@@ -15,14 +15,14 @@ import { Excerpt } from '@shared/excerpt/excerpt';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { IconButton } from '@shared/icon-button/icon-button';
 import { Icon } from '@shared/icon/icon';
+import { AGENT_CONVERSATIONS } from '../agent-conversations';
 import { AgentWords } from '../agent-words';
 import { FactoryMenus } from '../factory-menus';
 import { FactoryStore } from '../factory-store';
 import type { FactoryTask } from '../factory-task';
-import { FactoryViewStore } from '../factory-view-store';
+import { TaskFoot } from '../task-foot/task-foot';
 import { TaskMessage } from '../task-message/task-message';
 import { TaskMoves } from '../task-moves';
-import { TaskNext } from '../task-next/task-next';
 import { TaskPlace } from '../task-place/task-place';
 import { TaskQuestions, type RequestContext } from '../task-questions/task-questions';
 import { TaskSummary } from '../task-summary';
@@ -37,8 +37,8 @@ import { TestList } from '../test-list/test-list';
     Icon,
     IconButton,
     NgTemplateOutlet,
+    TaskFoot,
     TaskMessage,
-    TaskNext,
     TaskPlace,
     TaskQuestions,
     TaskTitle,
@@ -56,14 +56,14 @@ export class TaskDetails {
   private readonly contextMenu = inject(ContextMenuStore);
   private readonly history = inject(TaskMoves);
   private readonly menus = inject(FactoryMenus);
-  private readonly views = inject(FactoryViewStore);
+  protected readonly conversations = inject(AGENT_CONVERSATIONS);
 
   readonly entry = input.required<FactoryTask>();
   readonly requestTemplate = input<TemplateRef<RequestContext>>();
   /** What draws the text of an agent, which the chat knows. */
   readonly textTemplate = input<TemplateRef<{ $implicit: string }>>();
 
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly content = viewChild.required<ElementRef<HTMLElement>>('content');
   private readonly title = viewChild.required(TaskTitle);
   protected readonly taskId = computed(() => this.entry().task.id);
 
@@ -80,7 +80,7 @@ export class TaskDetails {
     // Another task shows from its start.
     effect(() => {
       this.taskId();
-      this.host.nativeElement.parentElement?.scrollTo?.({ top: 0 });
+      this.content().nativeElement.scrollTo?.({ top: 0 });
     });
   }
 
@@ -88,19 +88,9 @@ export class TaskDetails {
     const action = this.summary.next()?.action;
     const items = this.menus.forDetails(this.entry(), {
       action,
-      stageId: action === 'move' ? this.summary.nextStage()?.id : undefined,
-      opensTask: this.words.readable() === false,
+      stageId: action === 'move' ? this.summary.stepContext().stage?.id : undefined,
       rename: () => this.title().edit(),
     });
     this.contextMenu.openBelow(event, items);
-  }
-
-  /** Shows the conversation in place of the graph, or where its agent keeps it. */
-  protected openConversation(): void {
-    if (this.words.readable() === false) {
-      this.menus.open(this.entry());
-    } else {
-      this.views.view.set('chat');
-    }
   }
 }

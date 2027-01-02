@@ -8,6 +8,7 @@ import { ReviewsStore } from '@core/integrations/reviews-store';
 import { PanelsStore } from '@core/workspace/panels-store';
 import { ProjectsStore } from '@core/workspace/projects-store';
 import { SelectionStore } from '@core/workspace/selection-store';
+import { AGENT_CONVERSATIONS } from '../agent-conversations';
 import { factoryTask, type FactoryTask } from '../factory-task';
 import { FactoryStore } from '../factory-store';
 import { ISSUE_TASKS } from '../issue-tasks';
@@ -55,6 +56,7 @@ describe('WorkflowGraph', () => {
     vi.clearAllMocks();
     TestBed.configureTestingModule({
       providers: [
+        { provide: AGENT_CONVERSATIONS, useValue: {} },
         { provide: ReviewsStore, useValue: { reviewOf: () => undefined } },
         {
           provide: SelectionStore,

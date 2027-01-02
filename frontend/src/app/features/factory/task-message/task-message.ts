@@ -5,6 +5,7 @@ import {
   ElementRef,
   inject,
   input,
+  output,
   viewChild,
 } from '@angular/core';
 import type { Task } from '@backend/domain';
@@ -24,6 +25,8 @@ export class TaskMessage {
 
   readonly task = input.required<Task>();
   readonly placeholder = input.required<string>();
+  /** Asks for the whole conversation, to respond there. */
+  readonly conversationWanted = output<void>();
 
   private readonly field = viewChild.required<ElementRef<HTMLTextAreaElement>>('field');
   protected readonly draft = computed(() => this.messages.draftOf(this.task().id));

@@ -15,7 +15,8 @@ import type { NextStage } from './stage-paths';
 export type Situation = 'checking' | 'paused' | 'stalled' | 'stopped' | 'toMerge';
 
 /** What makes a task go on, beside writing to its agent. */
-export type NextAction = 'cancel' | 'continue' | 'merge' | 'sendBack' | 'move' | 'review';
+export type NextAction =
+  'cancel' | 'continue' | 'merge' | 'sendBack' | 'move' | 'review' | 'terminal';
 
 /** The one button of a task; a quiet one is there to use, but is not what to do now. */
 export interface NextStep {
@@ -70,6 +71,8 @@ export function asksSomething(message: string): boolean {
 /** What the next step depends on, beside the task. */
 export interface Surroundings {
   situation: Situation | undefined;
+  /** Whether its agent asks something only its terminal shows. */
+  inTerminal: boolean;
   /** What its agent last said. */
   words: string;
   /** Whether the task has a pull request that can be merged. */
@@ -84,7 +87,7 @@ export interface Surroundings {
 export function nextStepOf(entry: FactoryTask, around: Surroundings): NextStep | undefined {
   const { situation, words, mergeable, returnsTo } = around;
   if (waitsForAnswer(entry)) {
-    return undefined;
+    return around.inTerminal ? { action: 'terminal' } : undefined;
   }
   if (entry.tests && entry.tests.failed > 0 && returnsTo) {
     return { action: 'sendBack' };

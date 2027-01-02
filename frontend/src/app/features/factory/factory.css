@@ -90,3 +90,7 @@ aside {
   padding: var(--space-2) var(--space-6) var(--space-6);
   overflow-y: auto;
 }
+/* The details of a task scroll above their foot, from edge to edge. */
+aside:has(app-task-details) {
+  padding: 0;
+}

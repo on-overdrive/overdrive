@@ -20,3 +20,6 @@
     <app-icon name="push" [size]="14" />
   </button>
 </div>
+<button type="button" class="respond" (click)="conversationWanted.emit()">
+  {{ 'or respond in the conversation' | t }}
+</button>

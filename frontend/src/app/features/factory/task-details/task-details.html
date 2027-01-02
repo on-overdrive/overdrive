@@ -1,71 +1,64 @@
-<div class="top">
-  <button type="button" class="back" (click)="store.showStage(entry().stage.id)">
-    <app-icon name="chevronLeft" [size]="12" />{{ entry().stage.name }}
-  </button>
-  <span class="status" [style.color]="entry().look.color" [title]="summary.reason() | t">{{
-    entry().look.label | t
-  }}</span>
-  <app-icon-button icon="more" label="More actions" (pressed)="openMenu($event)" />
-</div>
-<div class="where">
-  <app-task-title [task]="entry().task" />
-  <app-task-place [entry]="entry()" [since]="summary.since()" />
-</div>
-<ng-content />
-@if (!summary.inChat()) {
-  <app-task-questions
-    [entry]="entry()"
-    [requestTemplate]="requestTemplate()"
-    [answeredHere]="summary.asksInWords()"
-  />
-}
-@if (summary.sentence() || entry().hold?.detail) {
-  <div class="sentence" role="status">
-    @if (summary.sentence()) {
-      <p>{{ summary.sentence() | t }}</p>
-    }
-    @if (entry().hold?.detail; as detail) {
-      <p>{{ detail }}</p>
-    }
+<div #content class="content">
+  <div class="top">
+    <button type="button" class="back" (click)="store.showStage(entry().stage.id)">
+      <app-icon name="chevronLeft" [size]="12" />{{ entry().stage.name }}
+    </button>
+    <span
+      class="status"
+      [style.color]="entry().look.color"
+      [title]="summary.reason()?.text | t: summary.reason()?.values"
+      >{{ entry().look.label | t }}</span
+    >
+    <app-icon-button icon="more" label="More actions" (pressed)="openMenu($event)" />
   </div>
-}
-@if (summary.failedChecks(); as output) {
-  <details>
-    <summary>{{ 'Checks failed' | t }}</summary>
-    <pre tabindex="0" dir="ltr">{{ output }}</pre>
-  </details>
-}
-@if (summary.casesShown()) {
-  <app-test-list [entry]="entry()" />
-}
-@if (summary.said(); as said) {
-  <section [attr.aria-label]="said.heading.text | t: said.heading.values">
-    @if (said.reported) {
-      <h4>{{ said.heading.text | t: said.heading.values }}</h4>
-    }
-    <app-excerpt [lines]="said.lines" [of]="taskId()">
-      <ng-container
-        [ngTemplateOutlet]="textTemplate() ?? null"
-        [ngTemplateOutletContext]="{ $implicit: said.text }"
-      />
-    </app-excerpt>
-  </section>
-}
-@if (summary.next(); as step) {
-  <app-task-next
-    [entry]="entry()"
-    [step]="step"
-    [stage]="summary.nextStage()"
-    [pullRequest]="summary.pullRequest()"
-  />
-}
-@if (summary.fieldShown()) {
-  <app-task-message [task]="entry().task" [placeholder]="summary.placeholder()" />
-} @else if (summary.unanswerable()) {
-  <p class="quiet">{{ 'This agent only takes messages in its terminal' | t }}</p>
-}
-@if (!summary.inChat()) {
-  <button type="button" class="conversation" (click)="openConversation()">
-    {{ 'Open the conversation' | t }}
-  </button>
-}
+  <div class="where">
+    <app-task-title [task]="entry().task" />
+    <app-task-place [entry]="entry()" [since]="summary.since()" />
+  </div>
+  <ng-content />
+  @if (!summary.inChat()) {
+    <app-task-questions [entry]="entry()" [requestTemplate]="requestTemplate()" />
+  }
+  @if (summary.sentence() || entry().hold?.detail) {
+    <div class="sentence" role="status">
+      @if (summary.sentence(); as sentence) {
+        <p>{{ sentence.text | t: sentence.values }}</p>
+      }
+      @if (entry().hold?.detail; as detail) {
+        <p>{{ detail }}</p>
+      }
+    </div>
+  }
+  @if (summary.failedChecks(); as output) {
+    <details>
+      <summary>{{ 'Checks failed' | t }}</summary>
+      <pre tabindex="0" dir="ltr">{{ output }}</pre>
+    </details>
+  }
+  @if (summary.casesShown()) {
+    <app-test-list [entry]="entry()" />
+  }
+  @if (summary.said(); as said) {
+    <section [attr.aria-label]="said.heading.text | t: said.heading.values">
+      @if (said.reported) {
+        <h4>{{ said.heading.text | t: said.heading.values }}</h4>
+      }
+      <app-excerpt [lines]="said.lines" [of]="taskId()">
+        <ng-container
+          [ngTemplateOutlet]="textTemplate() ?? null"
+          [ngTemplateOutletContext]="{ $implicit: said.text }"
+        />
+      </app-excerpt>
+    </section>
+  }
+  @if (summary.fieldShown()) {
+    <app-task-message
+      [task]="entry().task"
+      [placeholder]="summary.placeholder()"
+      (conversationWanted)="conversations.open(taskId())"
+    />
+  } @else if (summary.unanswerable()) {
+    <p class="quiet">{{ 'This agent only takes messages in its terminal' | t }}</p>
+  }
+</div>
+<app-task-foot [entry]="entry()" [step]="summary.next()" [context]="summary.stepContext()" />

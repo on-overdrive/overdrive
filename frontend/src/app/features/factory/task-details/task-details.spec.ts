@@ -3,7 +3,7 @@ import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TaskStatus, type Task } from '@backend/domain';
 import type { LastWords } from '@backend/features/conversations';
-import type { PullRequest } from '@backend/features/reviews';
+import type { PullRequest, Repository } from '@backend/features/reviews';
 import {
   CheckResult,
   HoldReason,
@@ -17,6 +17,7 @@ import {
 import { ContextMenuStore } from '@core/dialogs/context-menu-store';
 import { ReviewsStore } from '@core/integrations/reviews-store';
 import { SandboxExitsStore } from '@core/workspace/sandbox-exits-store';
+import { AGENT_CONVERSATIONS } from '../agent-conversations';
 import { FactoryStore } from '../factory-store';
 import { factoryTask, withTests, type FactoryTask } from '../factory-task';
 import { FactoryViewStore } from '../factory-view-store';
@@ -64,7 +65,9 @@ describe('TaskDetails', () => {
     cancelChecks: vi.fn(),
   };
   const returns = { stageOf: () => simple.stages![0], send: vi.fn(), sending: signal(false) };
+  const conversations = { open: vi.fn(), openTerminal: vi.fn() };
   const pullRequest = signal<Partial<PullRequest> | undefined>(undefined);
+  const repository = signal<Partial<Repository>>({});
   const list = signal<Partial<TestList> | undefined>(undefined);
   const asked = signal<object[]>([]);
   let moves: Partial<TaskMove>[];
@@ -84,12 +87,16 @@ describe('TaskDetails', () => {
   const mains = () => [...host().querySelectorAll('.primary')].map(label);
   const field = () => host().querySelector<HTMLTextAreaElement>('app-task-message textarea');
   const message = () => host().querySelector('app-excerpt');
+  /** What the foot says over its buttons. */
+  const why = () => label(host().querySelector('app-task-foot p') ?? document.createElement('p'));
+  const foot = () => [...host().querySelectorAll('app-task-foot button')].map(label);
 
   beforeEach(() => {
     moves = [];
     words = { supported: true, text: '' };
     takesMessages = true;
     pullRequest.set(undefined);
+    repository.set({ provider: 'github', host: 'github.com' });
     list.set(undefined);
     asked.set([]);
     store.workflows.set([simple]);
@@ -118,6 +125,7 @@ describe('TaskDetails', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: FactoryStore, useValue: store },
+        { provide: AGENT_CONVERSATIONS, useValue: conversations },
         { provide: NewTasks, useValue: { projects: () => [] } },
         { provide: TestReturns, useValue: returns },
         { provide: TestListsStore, useValue: { listOf: () => list(), read: vi.fn() } },
@@ -125,7 +133,9 @@ describe('TaskDetails', () => {
         { provide: SandboxExitsStore, useValue: { exits: signal([]), showIn: vi.fn() } },
         {
           provide: ReviewsStore,
-          useValue: { reviewOf: () => ({ pullRequest: pullRequest() }) },
+          useValue: {
+            reviewOf: () => ({ pullRequest: pullRequest(), repository: repository() }),
+          },
         },
       ],
     });
@@ -177,26 +187,28 @@ describe('TaskDetails', () => {
     expect(field()!.placeholder).toBe('Answer the agent…');
     expect(mains()).toEqual([]);
     expect(host().textContent).not.toContain('ended its turn');
-    expect(menu().map((item) => item.label)).toContain('Continue');
+    expect(foot()).toEqual(['Open the conversation']);
+    expect(menu().map((item) => item.label)).toContain('Have the agent go on');
   });
 
-  it('has an agent that asked nothing continue', async () => {
+  it('has an agent that asked nothing go on, and tells why once', async () => {
     words.text = 'I stop here.';
     await show(entry('build', Owner.$zero, HoldReason.HoldStopped));
-    expect(mains()).toEqual(['Continue']);
-    button('Continue')!.click();
+    expect(mains()).toEqual(['Have the agent go on']);
+    expect(foot()).toEqual(['Have the agent go on', 'Open the conversation']);
+    expect(why()).toBe('The agent stopped before finishing Implementation');
+    expect(host().querySelector('.sentence')).toBeNull();
+    button('Have the agent go on')!.click();
     expect(store.resume).toHaveBeenCalledOnce();
-    expect(menu().map((item) => item.label)).not.toContain('Continue');
+    expect(menu().map((item) => item.label)).not.toContain('Have the agent go on');
   });
 
   it('tells the state of a task whose agent cannot be read', async () => {
     words = { supported: false };
     await show(entry('build', Owner.$zero, HoldReason.HoldTurnEnded));
     expect(message()).toBeNull();
-    expect(label(host().querySelector('.sentence')!)).toBe(
-      'Its agent ended its turn without finishing this stage',
-    );
-    expect(mains()).toEqual(['Continue']);
+    expect(why()).toBe('The agent ended its turn without finishing Implementation');
+    expect(mains()).toEqual(['Have the agent go on']);
   });
 
   it('offers no field to an agent that only takes messages in its terminal', async () => {
@@ -208,16 +220,30 @@ describe('TaskDetails', () => {
   });
 
   it.each([
-    ['paused work', HoldReason.HoldPaused, false, 'paused for now', 'Continue'],
-    ['interrupted checks', HoldReason.HoldInterrupted, false, 'Overdrive closed', 'Continue'],
-    ['running checks', undefined, true, 'The checks of its project run', 'Cancel the checks'],
+    ['paused work', HoldReason.HoldPaused, false, 'paused for now', 'Have the agent go on now'],
+    [
+      'an instruction not told',
+      HoldReason.HoldNotTold,
+      false,
+      'did not get its instruction for Implementation',
+      'Give the agent its instruction',
+    ],
+    [
+      'interrupted checks',
+      HoldReason.HoldInterrupted,
+      false,
+      'Overdrive closed',
+      'Have the agent run the checks again',
+    ],
+    ['running checks', undefined, true, 'The checks of its project run', 'Stop the checks'],
   ])('keeps the sentence and the action of %s', async (_, hold, checking, sentence, action) => {
     words.text = 'Should I go on?';
     await show(entry('build', Owner.$zero, hold, TaskStatus.TaskStatusIdle, checking));
-    expect(label(host().querySelector('.sentence')!)).toContain(sentence);
+    expect(why()).toContain(sentence);
+    expect(host().querySelector('.sentence')).toBeNull();
     expect(button(action)).toBeDefined();
     expect(message()).toBeNull();
-    expect(field()).toBeNull();
+    expect(field() === null).toBe(hold !== HoldReason.HoldNotTold);
   });
 
   it('shows what an agent at work says, and no button', async () => {
@@ -225,7 +251,8 @@ describe('TaskDetails', () => {
     await show(entry('build', Owner.$zero, undefined, TaskStatus.TaskStatusRunning));
     expect(label(message()!)).toBe('I look at the cart.');
     expect(field()).not.toBeNull();
-    expect(host().querySelector('app-task-next')).toBeNull();
+    expect(foot()).toEqual(['Open the conversation']);
+    expect(why()).toBe('');
   });
 
   it('answers a question in words', async () => {
@@ -239,7 +266,10 @@ describe('TaskDetails', () => {
     words = { supported: true, text: 'I clean the folder.', toolUnderWay: true };
     await show(entry('build', Owner.$zero, undefined, TaskStatus.TaskStatusWaitingForInput));
     expect(field()).toBeNull();
-    expect(button('Answer in the terminal')).toBeDefined();
+    expect(why()).toBe('The agent asks something that only its terminal shows');
+    expect(mains()).toEqual(['Answer in the terminal']);
+    button('Answer in the terminal')!.click();
+    expect(conversations.openTerminal).toHaveBeenCalledExactlyOnceWith('task');
   });
 
   it('has no field beside a question that has its own answers', async () => {
@@ -253,12 +283,41 @@ describe('TaskDetails', () => {
   it('leaves the conversation to the chat when it shows', async () => {
     words.text = 'Should I round down?';
     await show(entry('build', Owner.$zero, HoldReason.HoldTurnEnded));
-    button('Open the conversation')!.click();
+    TestBed.inject(FactoryViewStore).view.set('chat');
     fixture.detectChanges();
-    expect(TestBed.inject(FactoryViewStore).agentChatShown()).toBe(true);
     expect(message()).toBeNull();
     expect(field()).toBeNull();
+    expect(foot()).toEqual(['Open the conversation']);
   });
+
+  it.each(['Open the conversation', 'or respond in the conversation'])(
+    'leads to the task on screen with “%s”, and keeps what was written',
+    async (name) => {
+      words.text = 'Should I round down?';
+      const first = entry('build', Owner.$zero, HoldReason.HoldTurnEnded);
+      const second = { ...first, task: { ...first.task, id: 'second', title: 'Fix logout' } };
+      await show(first);
+      button(name)!.click();
+      expect(conversations.open).toHaveBeenLastCalledWith('task');
+      const written = field()!;
+      written.value = 'To the nearest cent.';
+      written.dispatchEvent(new Event('input'));
+      await fixture.whenStable();
+      store.selected.set(second);
+      fixture.componentInstance.entry.set(second);
+      await vi.waitFor(async () => {
+        await fixture.whenStable();
+        expect(field()?.value).toBe('');
+      });
+      button(name)!.click();
+      expect(conversations.open).toHaveBeenLastCalledWith('second');
+      expect(conversations.open).toHaveBeenCalledTimes(2);
+      // Gone to the conversation and back, the details are made again.
+      fixture.destroy();
+      await show(first);
+      expect(field()!.value).toBe('To the nearest cent.');
+    },
+  );
 
   it('shows the pull request to merge, with the report of the agent', async () => {
     const report = 'Added a cart';
@@ -266,11 +325,16 @@ describe('TaskDetails', () => {
     moves = [{ id: 1, ...where, movedBy: Mover.MoverAgent, checks: CheckResult.$zero, report }];
     pullRequest.set({ number: 7, state: 'open', url: 'https://forge/7' });
     await show(entry('build', Owner.OwnerHuman));
-    expect(mains()).toEqual(['Open the pull request']);
-    expect(label(host().querySelector('app-task-next p')!)).toBe('#7 Opened');
+    expect(mains()).toEqual(['Open pull request #7 on GitHub']);
+    expect(why()).toBe('Pull request #7 is open: merge it to end the task');
     expect(label(message()!)).toBe(report);
     expect(field()).toBeNull();
     expect(menu().map((item) => item.label)).not.toContain('Open the pull request');
+    pullRequest.update((found) => ({ ...found, state: 'draft' }));
+    repository.set({ provider: '', host: 'forge.example' });
+    fixture.detectChanges();
+    expect(mains()).toEqual(['Open pull request #7 on forge.example']);
+    expect(why()).toContain('#7 is a draft');
   });
 
   it('puts the cases in the place of the message, with one button', async () => {
@@ -288,8 +352,9 @@ describe('TaskDetails', () => {
 
   it('moves a task whose cases pass, and keeps the way back in its menu', async () => {
     await show(withTests(entry('review'), { text: '3/3', total: 3, checked: 3, failed: 0 }));
-    expect(mains()).toEqual(['Move to Done']);
-    button('Move to Done')!.click();
+    expect(mains()).toEqual(['Move the task to Done']);
+    expect(why()).toBe('Every case passes: the task can move on');
+    button('Move the task to Done')!.click();
     expect(store.moveTask).toHaveBeenCalledExactlyOnceWith(expect.anything(), 'done');
     const stages = menu().find((item) => item.label === 'Move to')!.items!;
     expect(stages.map(({ label: name, hint }) => [name, hint])).toEqual([
@@ -301,7 +366,7 @@ describe('TaskDetails', () => {
     words.text = 'Merged and cleaned up.';
     await show(entry('done'));
     expect(label(message()!)).toBe('Merged and cleaned up.');
-    expect(host().querySelector('app-task-next')).toBeNull();
+    expect(foot()).toEqual(['Open the conversation']);
     expect(field()).toBeNull();
   });
 
@@ -312,8 +377,9 @@ describe('TaskDetails', () => {
     expect(items.map((item) => item.label).filter(Boolean)).toEqual([
       'Rename',
       'Add a description',
-      'Open the task',
       'Copy the name of the branch',
+      'Open the folder',
+      'Copy the path',
       'Move to',
       'Move to the workflow',
       'Give it to the agent',
@@ -338,14 +404,16 @@ describe('TaskDetails', () => {
     ]);
   });
 
-  it('names the folder of the worktree, its path at hand, and nothing without one', async () => {
+  it('opens the folder of the worktree from its menu, and nothing without one', async () => {
     const shown = entry('build');
     await show(shown);
-    const folder = host().querySelector('.folder')!;
-    expect(label(folder)).toBe('login');
-    expect(folder.getAttribute('title')).toBe(PATH);
+    const folder = menu().find((item) => item.label === 'Open the folder')!;
+    expect(folder.items!.length).toBeGreaterThan(0);
+    expect(host().textContent).not.toContain('shop.worktrees');
     fixture.componentInstance.entry.set({ ...shown, task: { ...shown.task, worktreePath: '' } });
     fixture.detectChanges();
-    expect(host().querySelector('.folder, [aria-label="Copy the path"]')).toBeNull();
+    const labels = menu().map((item) => item.label);
+    expect(labels).not.toContain('Open the folder');
+    expect(labels).not.toContain('Copy the path');
   });
 });

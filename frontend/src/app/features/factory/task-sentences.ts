@@ -1,14 +1,15 @@
 import { TaskStatus } from '@backend/domain';
 import { HoldReason } from '@backend/features/workflows';
 import { waitsForAnswer, type FactoryTask } from './factory-task';
+import type { Phrase } from './phrase';
 import type { Situation } from './task-situation';
 
 const HOLDS: Record<string, string> = {
   [HoldReason.HoldPaused]:
     'Automatic work is paused for now: the task goes on by itself once usage drops, if its agent still runs',
-  [HoldReason.HoldNotTold]: 'Its agent did not get the instruction of this stage',
-  [HoldReason.HoldStopped]: 'Its agent stopped before finishing this stage',
-  [HoldReason.HoldTurnEnded]: 'Its agent ended its turn without finishing this stage',
+  [HoldReason.HoldNotTold]: 'The agent did not get its instruction for {stage}',
+  [HoldReason.HoldStopped]: 'The agent stopped before finishing {stage}',
+  [HoldReason.HoldTurnEnded]: 'The agent ended its turn without finishing {stage}',
   [HoldReason.HoldInterrupted]: 'Overdrive closed while the checks of the project ran',
 };
 
@@ -19,8 +20,16 @@ const SITUATIONS: Partial<Record<Situation, string>> = {
   toMerge: 'Its agent is done: merge its pull request to end the task, or ask for changes',
 };
 
-/** Why a task is where it is, in words; empty when its status says it all. */
-export function sentenceOf(entry: FactoryTask, situation: Situation | undefined): string {
+/** Why a task is where it is, in words; nothing when its status says it all. */
+export function sentenceOf(
+  entry: FactoryTask,
+  situation: Situation | undefined,
+): Phrase | undefined {
+  const text = textOf(entry, situation);
+  return text ? { text, values: { stage: entry.stage.name } } : undefined;
+}
+
+function textOf(entry: FactoryTask, situation: Situation | undefined): string {
   if (situation) {
     return SITUATIONS[situation] ?? HOLDS[entry.hold?.reason ?? ''] ?? '';
   }

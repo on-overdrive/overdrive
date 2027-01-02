@@ -2422,21 +2422,16 @@ export const ARABIC: Record<string, string> = {
   'Give the task a title': 'أعطِ المهمة عنوانًا',
   'Show more': 'عرض المزيد',
   'Show less': 'عرض أقل',
-  'Cancel the checks': 'إلغاء الفحوصات',
-  Opened: 'مفتوح',
   'Answer the agent…': 'أجب الوكيل…',
   'Write to the agent…': 'اكتب إلى الوكيل…',
   'Open the conversation': 'فتح المحادثة',
   'Last message of {agent}': 'آخر رسالة من {agent}',
   'Its agent is at work': 'وكيلها يعمل',
   'Its agent stopped on an error': 'توقف وكيلها بسبب خطأ',
-  'Its agent ended its turn without finishing this stage': 'أنهى وكيلها دوره دون إكمال هذه المرحلة',
   'This agent only takes messages in its terminal': 'لا يتلقى هذا الوكيل الرسائل إلا في طرفيته',
-  'Open the folder {folder}': 'فتح المجلد {folder}',
   'Copy the name of the branch': 'نسخ اسم الفرع',
   'Written by {agent}: it may have missed cases': 'كتبها {agent}: قد تكون فاتته حالات',
   'Copy the path': 'نسخ المسار',
-  'Move to {stage}': 'النقل إلى {stage}',
   'The checks of its project run: the task moves on once they pass':
     'تعمل فحوصات مشروعها: تنتقل المهمة بمجرد نجاحها',
   'Started in {stage}': 'بدأت في {stage}',
@@ -2488,11 +2483,40 @@ export const ARABIC: Record<string, string> = {
   'Paused until usage drops': 'متوقفة مؤقتًا حتى ينخفض الاستهلاك',
   'Automatic work is paused for now: the task goes on by itself once usage drops, if its agent still runs':
     'العمل التلقائي متوقف مؤقتًا: تتابع المهمة وحدها عندما ينخفض الاستهلاك، إذا كان وكيلها ما زال يعمل',
-  'Its agent did not get the instruction of this stage': 'لم يتلقَّ وكيلها تعليمات هذه المرحلة',
-  'Its agent stopped before finishing this stage': 'توقف وكيلها قبل إنهاء هذه المرحلة',
   'Overdrive closed while the checks of the project ran':
     'أُغلق Overdrive أثناء تشغيل فحوصات المشروع',
   'Checks interrupted': 'انقطعت الفحوصات',
   'The stages of the factory that ask for checks run this command in the worktree before a task moves on. Agents cannot change it':
     'المراحل التي تطلب فحوصات في المصنع تشغّل هذا الأمر في شجرة العمل قبل أن تتقدم المهمة. لا يمكن للوكلاء تغييره',
+  'The agent did not get its instruction for {stage}': 'لم يتلقَّ الوكيل تعليماته لمرحلة {stage}',
+  'The agent stopped before finishing {stage}': 'توقف الوكيل قبل إنهاء {stage}',
+  'The agent ended its turn without finishing {stage}': 'أنهى الوكيل دوره دون إكمال {stage}',
+  'Have the agent run the checks again': 'اجعل الوكيل يعيد تشغيل الفحوصات',
+  'Give the agent its instruction': 'أعطِ الوكيل تعليماته',
+  'Have the agent go on now': 'اجعل الوكيل يتابع الآن',
+  'Have the agent go on': 'اجعل الوكيل يتابع',
+  'Stop the checks and keep the task here': 'أوقف الفحوصات وأبقِ المهمة هنا',
+  'Open pull request #{number} on {forge}': 'افتح طلب السحب رقم {number} على {forge}',
+  'Move the task to {stage}': 'انقل المهمة إلى {stage}',
+  'The agent gets what you noted on each failing case, with its screenshots':
+    'يتلقى الوكيل ما دوّنته عن كل حالة فاشلة مع لقطات الشاشة الخاصة بها',
+  'The agent asks something that only its terminal shows':
+    'يسأل الوكيل عن شيء لا يظهر إلا في طرفيته',
+  'This stage is yours: see what changed before the task moves on':
+    'هذه المرحلة لك: انظر ما تغيّر قبل أن تتقدم المهمة',
+  'The agent is done: see what it changed, then merge it':
+    'أنهى الوكيل عمله: انظر ما غيّره ثم ادمجه',
+  'Some cases do not pass yet: merging pull request #{number} ends the task all the same':
+    'بعض الحالات لا تنجح بعد: دمج طلب السحب رقم {number} ينهي المهمة رغم ذلك',
+  'Pull request #{number} is a draft: merge it once it is ready, to end the task':
+    'طلب السحب رقم {number} مسودة: ادمجه عندما يصبح جاهزًا لإنهاء المهمة',
+  'Pull request #{number} is open: merge it to end the task':
+    'طلب السحب رقم {number} مفتوح: ادمجه لإنهاء المهمة',
+  'Some cases do not pass yet: the task can move on all the same':
+    'بعض الحالات لا تنجح بعد: يمكن للمهمة أن تتقدم رغم ذلك',
+  'Every case passes: the task can move on': 'كل الحالات ناجحة: يمكن للمهمة أن تتقدم',
+  'This stage is yours: move the task on once you are done':
+    'هذه المرحلة لك: انقل المهمة عندما تنتهي',
+  'or respond in the conversation': 'أو أجب في المحادثة',
+  'Open the folder': 'افتح المجلد',
 };

@@ -77,9 +77,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The factory tells when a task stalls: its agent stopped, ended its turn
   without finishing its stage, could not get its instruction, or had its checks
   cut short when Overdrive closed. The task counts among those waiting for you,
-  tells why in its details, and Continue has its agent go on. One held back while
-  your usage is high goes on by itself once it drops, and an agent about to take
-  over still does after a restart.
+  tells why in its details, and a button there has its agent go on. One held
+  back while your usage is high goes on by itself once it drops, and an agent
+  about to take over still does after a restart.
 - Bring the latest base into the branch of a task before its checks, with an
   option of its stage, so two tasks that each pass do not break the base
   together. Conflicts go back to the agent.
@@ -185,11 +185,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A light runs around the mark of the tasks whose agent works, in the factory.
 - The details of a task in the factory tell where it is, show what its agent last
   said, and have a field to answer it: a stopped agent starts again with your
-  message. One button at most tells what comes next, such as Continue, Open the
-  pull request or Send the failing cases. Click the title to rename the task,
-  or the name of its folder to open it. The rest is behind the `…` button, and
-  the switch between Agent and You is gone. The message field under the graph is
-  for the workflow, and for the tasks mentioned with @, no more for the chosen one.
+  message. At the bottom, always in view, one button at most does what comes
+  next, such as having the agent go on or opening the pull request, with a
+  sentence that tells why, over Open the conversation. Click the title to rename
+  the task. The rest, such as the folder of its worktree, is behind the `…`
+  button, and the switch between Agent and You is gone. The message field under
+  the graph is for the workflow, and for the tasks mentioned with @, no more for
+  the chosen one.
 - The menus of a project and of a bot conversation gather the groups and
   folders to move it to in a submenu, Move to group or Move to folder, instead
   of one entry for each.
@@ -205,6 +207,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- In French, a time past reads “il y a 4 min”, no more “-4 min”.
 - Closing Overdrive while it creates a worktree no longer loses it. It waits for
   git to finish, up to 10 seconds, and its task keeps the worktree, where you can
   start the agent once Overdrive is open again.

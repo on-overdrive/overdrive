@@ -2,6 +2,7 @@ import { computed, inject, Injectable, type Signal } from '@angular/core';
 import { ReviewsStore } from '@core/integrations/reviews-store';
 import { AgentsStore } from '@core/workspace/agents-store';
 import { SandboxExitsStore } from '@core/workspace/sandbox-exits-store';
+import { forgeLook } from '@shared/review-states';
 import { AgentWords } from './agent-words';
 import { FactoryStore } from './factory-store';
 import { waitsForAnswer, type FactoryTask } from './factory-task';
@@ -20,6 +21,7 @@ import {
   sinceWhen,
   situationOf,
 } from './task-situation';
+import type { StepContext } from './task-step-words';
 import { TestListsStore } from './test-lists-store';
 import { TestReturns } from './test-returns';
 
@@ -63,7 +65,7 @@ export class TaskSummary {
   /** The conversation beside the details says it all, and has a field of its own. */
   readonly inChat = this.views.agentChatShown;
   /** Whether the agent asks with a message: no permission, which a message cannot answer. */
-  readonly asksInWords = computed(
+  private readonly asksInWords = computed(
     () =>
       this.words.readable() === undefined ||
       (this.words.readable() === true && !this.words.toolUnderWay() && this.words.text() !== ''),
@@ -71,8 +73,11 @@ export class TaskSummary {
   private readonly asksInCard = computed(
     () =>
       this.questions.of(this.entry().task.id).length > 0 ||
-      this.exits.exits().some(({ taskId }) => taskId === this.entry().task.id) ||
-      (waitsForAnswer(this.entry()) && !this.asksInWords()),
+      this.exits.exits().some(({ taskId }) => taskId === this.entry().task.id),
+  );
+  /** Whether the agent waits on something only its terminal shows. */
+  private readonly asksInTerminal = computed(
+    () => waitsForAnswer(this.entry()) && !this.asksInCard() && !this.asksInWords(),
   );
   /** What the agent told of its work, or else the last thing it said. */
   readonly said = computed(() => {
@@ -83,7 +88,7 @@ export class TaskSummary {
       const heading = { text: 'Report of {stage}', values: { stage: report.fromStage } };
       return { text: report.report, lines, heading, reported: true };
     }
-    const silent = this.inChat() || this.tested() || this.asksInCard();
+    const silent = this.inChat() || this.tested() || this.asksInCard() || this.asksInTerminal();
     const text = silent || speaksForItself(entry, this.situation()) ? '' : this.words.text();
     const agent = this.agents.displayName(entry.task.providerIdentifier);
     const heading = { text: 'Last message of {agent}', values: { agent } };
@@ -94,15 +99,17 @@ export class TaskSummary {
     () => this.words.readable() === undefined && !speaksForItself(this.entry(), this.situation()),
   );
   readonly reason = computed(() => sentenceOf(this.entry(), this.situation()));
+  /** Why the task is where it is, unless what its agent said or the next step tells it. */
   readonly sentence = computed(() => {
-    const told = this.said() || this.pending();
-    return told && this.situation() !== 'stopped' ? '' : this.reason();
+    const told = this.next() || this.said() || this.pending();
+    return told && this.situation() !== 'stopped' ? undefined : this.reason();
   });
 
   private readonly answers = computed(
     () =>
       !this.inChat() &&
       !this.asksInCard() &&
+      !this.asksInTerminal() &&
       takesAnswer(this.entry(), this.situation(), this.tested()),
   );
   readonly fieldShown = computed(() => this.answers() && this.words.answerable());
@@ -123,19 +130,30 @@ export class TaskSummary {
     }
     return nextStepOf(this.entry(), {
       situation,
+      // The chat has its own way there.
+      inTerminal: this.asksInTerminal() && !this.inChat(),
       words: this.words.text(),
       mergeable: !!this.pullRequest(),
       returnsTo: this.returns.stageOf(this.entry().task.id),
       onward: this.onward(),
     });
   });
-  /** The stage the button leads to. */
-  readonly nextStage = computed(() => {
+  /** The stage the next step leads to. */
+  private readonly nextStage = computed(() => {
     const action = this.next()?.action;
     return action === 'sendBack'
       ? this.returns.stageOf(this.entry().task.id)
       : action === 'move'
         ? this.onward()[0]?.stage
         : undefined;
+  });
+  readonly stepContext = computed((): StepContext => {
+    const repository = this.reviews.reviewOf(this.entry().task.id)?.repository;
+    return {
+      reason: this.reason(),
+      stage: this.nextStage(),
+      pullRequest: this.pullRequest(),
+      forge: forgeLook(repository?.provider ?? '')?.name ?? repository?.host ?? '',
+    };
   });
 }

@@ -6,21 +6,20 @@ import {
   type TaskMove,
   type Workflow,
 } from '@backend/features/workflows';
+import type { Phrase } from './phrase';
 import { goesBack } from './stage-paths';
 
-/** A text of the interface and what fills its placeholders. */
-export interface Phrase {
-  text: string;
-  values: Record<string, string>;
+/** What is told of an event, which may be a failure. */
+export interface HistoryPhrase extends Phrase {
   failed?: boolean;
 }
 
 /** What happened to a task, once or several times in a row. */
 export interface HistoryLine {
-  what: Phrase;
+  what: HistoryPhrase;
   /** Who did it, for the interface to translate. */
   by: string;
-  facts: Phrase[];
+  facts: HistoryPhrase[];
   /** The moves it tells, the last one first. */
   moves: TaskMove[];
 }
@@ -77,20 +76,20 @@ function changesHands(move: TaskMove): boolean {
   return stays(move) && move.movedBy === Mover.MoverUser && move.act !== Act.ActResumed;
 }
 
-function phrase(text: string, values: Record<string, string> = {}, failed = false): Phrase {
+function phrase(text: string, values: Record<string, string> = {}, failed = false): HistoryPhrase {
   return { text, values, failed };
 }
 
-function checksOf(move: TaskMove): Phrase {
+function checksOf(move: TaskMove): HistoryPhrase {
   return phrase(CHECKS[move.checks] ?? '', {}, FAILURES.includes(move.checks));
 }
 
-function baseOf(move: TaskMove): Phrase {
+function baseOf(move: TaskMove): HistoryPhrase {
   return phrase(BASES[move.base?.result ?? ''] ?? '', { branch: move.base?.branch ?? '' });
 }
 
 /** What happened in a move. */
-function whatHappened(move: TaskMove, workflow: Workflow | undefined): Phrase {
+function whatHappened(move: TaskMove, workflow: Workflow | undefined): HistoryPhrase {
   const stage = { stage: move.toStage };
   if (move.fromStage === '') {
     return phrase('Started in {stage}', stage);
@@ -111,7 +110,7 @@ function whatHappened(move: TaskMove, workflow: Workflow | undefined): Phrase {
   return waitsForMerge(move) ? phrase('Left for you to merge') : baseOf(move);
 }
 
-function factsOf(move: TaskMove, what: Phrase): Phrase[] {
+function factsOf(move: TaskMove, what: HistoryPhrase): HistoryPhrase[] {
   return [
     baseOf(move),
     phrase(move.base?.stale ? 'Its remote could not be reached' : ''),

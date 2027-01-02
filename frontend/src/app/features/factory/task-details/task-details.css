@@ -1,7 +1,23 @@
+/* Only what is over the foot scrolls: the foot never covers its end, nor the
+ * field that has the focus. */
 :host {
+  display: grid;
+  grid-template-rows: minmax(120px, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  height: 100%;
+}
+.content {
+  /* What is hidden from view in it, such as the labels read aloud, scrolls with it. */
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
+  padding: var(--space-2) var(--space-6) var(--space-6);
+  overflow-y: auto;
+}
+app-task-foot {
+  padding: var(--space-5) var(--space-6) var(--space-6);
+  border-top: 1px solid var(--color-border);
 }
 .top {
   display: flex;
@@ -22,8 +38,7 @@
   text-align: start;
   cursor: pointer;
 }
-.back:hover,
-.conversation:hover {
+.back:hover {
   color: var(--color-text-strong);
 }
 /* It points to where the language starts. */
@@ -78,14 +93,4 @@ pre {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   user-select: text;
-}
-.conversation {
-  align-self: flex-start;
-  padding: 0;
-  border: none;
-  background: none;
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-  text-align: start;
-  cursor: pointer;
 }

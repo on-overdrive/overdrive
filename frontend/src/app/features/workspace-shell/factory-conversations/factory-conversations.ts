@@ -1,8 +1,5 @@
 import { Component, computed, effect, inject, untracked } from '@angular/core';
 import { ToastStore } from '@core/notifications/toast-store';
-import { PanelsStore } from '@core/workspace/panels-store';
-import { SelectionStore } from '@core/workspace/selection-store';
-import { ChatPreferenceStore } from '@features/chat/chat-preference-store';
 import { ChatView } from '@features/chat/chat-view/chat-view';
 import { FactoryStore } from '@features/factory/factory-store';
 import { FactoryViewStore } from '@features/factory/factory-view-store';
@@ -14,6 +11,7 @@ import { I18nStore } from '@shared/i18n/i18n-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { IconButton } from '@shared/icon-button/icon-button';
 import { SelectMenu } from '@shared/select-menu/select-menu';
+import { AgentConversationOpener } from '../agent-conversation-opener';
 import { FactoryComposer } from '../factory-composer/factory-composer';
 import { WorkflowConversation } from '../workflow-conversation/workflow-conversation';
 
@@ -43,9 +41,7 @@ export class FactoryConversations {
   private readonly factory = inject(FactoryStore);
   private readonly instructions = inject(InstructionsStore);
   private readonly terminals = inject(TerminalStatesStore);
-  private readonly chatPreferences = inject(ChatPreferenceStore);
-  private readonly selection = inject(SelectionStore);
-  private readonly panels = inject(PanelsStore);
+  private readonly opener = inject(AgentConversationOpener);
   private readonly toasts = inject(ToastStore);
   private readonly i18n = inject(I18nStore);
 
@@ -91,8 +87,6 @@ export class FactoryConversations {
 
   /** Shows the task, where the agent asks something only its terminal shows. */
   protected openTerminal(): void {
-    this.chatPreferences.setShowsTerminal(this.terminalId(), true);
-    this.selection.select(this.taskId());
-    this.panels.closeFactory();
+    this.opener.openTerminal(this.taskId());
   }
 }

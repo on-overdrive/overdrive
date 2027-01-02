@@ -35,7 +35,7 @@ const read = (...moves: TaskMove[]) =>
     .reverse()
     .map(({ what, by, facts, moves: told }) =>
       [
-        what.text.replace(/\{(\w+)\}/g, (_, name: string) => what.values[name]),
+        what.text.replace(/\{(\w+)\}/g, (_, name: string) => String(what.values[name])),
         by,
         ...(told.length > 1 ? [told.length] : []),
         ...facts.map(({ text }) => text),

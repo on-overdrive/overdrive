@@ -1,0 +1,17 @@
+@if (words(); as words) {
+  <p role="status">{{ words.why.text | t: words.why.values }}</p>
+  <button
+    type="button"
+    class="button"
+    [class.primary]="!step()?.quiet"
+    [disabled]="busy()"
+    (click)="run()"
+  >
+    <app-icon [class.onward]="step()?.action === 'move'" [name]="words.icon" [size]="14" />{{
+      words.label.text | t: words.label.values
+    }}
+  </button>
+}
+<button type="button" class="button" (click)="conversations.open(entry().task.id)">
+  <app-icon name="comment" [size]="14" />{{ 'Open the conversation' | t }}
+</button>

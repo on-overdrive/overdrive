@@ -33,6 +33,7 @@ interface Case {
   last?: Partial<TaskMove>;
   mergeable?: boolean;
   words?: string;
+  inTerminal?: boolean;
 }
 
 function judge(given: Case) {
@@ -56,6 +57,7 @@ function judge(given: Case) {
   const situation = situationOf(entry, last ? [last as TaskMove] : []);
   const step = nextStepOf(entry, {
     situation,
+    inTerminal: !!given.inTerminal,
     words: given.words ?? '',
     mergeable,
     returnsTo: simple.stages![0],
@@ -72,6 +74,11 @@ describe('the state of a task and its next step', () => {
   it.each<[string, Case, ReturnType<typeof judge>]>([
     ['an agent at work', { status: TaskStatus.TaskStatusRunning }, [undefined, undefined]],
     ['a question', { status: TaskStatus.TaskStatusWaitingForInput }, [undefined, undefined]],
+    [
+      'a question only the terminal shows',
+      { status: TaskStatus.TaskStatusWaitingForInput, inTerminal: true },
+      [undefined, 'terminal'],
+    ],
     ['checks that run', { checking: true }, ['checking', 'quiet cancel']],
     ['a stall', { hold: HoldReason.HoldTurnEnded, words: 'Done.' }, ['stalled', 'continue']],
     [

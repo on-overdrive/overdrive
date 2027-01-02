@@ -197,18 +197,21 @@ Overdrive reads the pull requests every two minutes while its window shows.
 The details of a task tell where it is, then what its agent last said, with a
 field to answer it. An agent that stopped gets the message when it starts again.
 What you write stays with its task until the agent has it. Enter sends, and
-Shift and Enter start a new line. An agent that stopped without asking anything
-has *Continue* instead. When a stage waits for you, the cases to test, the pull
-request to merge or the report of the agent show there, with one button for what
-comes next. A permission and a question with choices have their own buttons.
+Shift and Enter start a new line. When a stage waits for you, the cases to test or the report of the agent show
+there. A permission and a question with choices have their own buttons.
+
+What to do next stays at the bottom while the rest scrolls: a sentence tells why,
+over a button such as *Have the agent go on*, *Open pull request #12 on GitHub*
+or *Send the failing cases to Implementation*. Under it, *Open the conversation*
+leaves the factory for the agent of the task, in its worktree.
 
 Overdrive reads the messages of Claude Code and Codex. For the others, the
 details tell the state of the task, and *Open the conversation* leads to their
 terminal. Kimi Code only takes messages there, as do custom commands while they run.
 
-Click the title to rename the task, and the name of its folder to open it. The
-rest is behind the `…` button: the description, the review, the other stages and
-workflows, giving the task to its agent or taking it, and removing it.
+Click the title to rename the task. The rest is behind the `…` button: the
+description, the review, the branch and the folder of the worktree, the other
+stages and workflows, giving the task to its agent or taking it, and removing it.
 
 ## The cases you test
 
@@ -250,7 +253,7 @@ for you, when its agent:
 - could not get the instruction of the stage;
 - waited for checks that Overdrive cut short when it closed.
 
-Its details tell why, and *Continue* gives the agent what it was not told, or
+Its details tell why, over a button that gives the agent what it was not told, or
 reminds it of its stage. A message you write to the agent from the factory takes
 it along too. An agent that leads other tasks at work, or that asks
 you something, does not stall.
