@@ -54,8 +54,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the agent of the chosen task, or what was said of the workflow without one.
 - History, beside Graph, Chat and Stats, tells what happened to the tasks of every
   workflow, the last things first: moves, checks, who did it and with which agent.
-  Filter it by task, agent or result, and unfold a line for its report and the
-  output of its checks. History, in the menu of a task, opens it on that task.
+  Filter it by task, agent or result, search it, the reports too, and turn its
+  pages. Unfold a line for its report and the output of its checks. History, in
+  the menu of a task, opens it on that task.
 - Find your workflows again in the New workflow screen: your favorites, and those
   you changed lately. Closing a workflow keeps it there, to open it again as you
   left it. Mark one as a favorite with its star, or from the menu of its tab.
@@ -211,11 +212,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- In French, a time past reads “il y a 4 min”, no more “-4 min”.
 - In the factory, a task without a change on its branch says that there is
   nothing to test yet, instead of an error, and its cases are written once there
   is one. Errors of the factory read as sentences, those kept before too, and
   Write the cases again shows that it tries, then when it failed.
+- In French, a time past reads “il y a 4 min”, no more “-4 min”.
 - Closing Overdrive while it creates a worktree no longer loses it. It waits for
   git to finish, up to 10 seconds, and its task keeps the worktree, where you can
   start the agent once Overdrive is open again.

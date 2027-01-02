@@ -2579,13 +2579,18 @@ export const SPANISH: Record<string, string> = {
   'Checks cut short': 'Comprobaciones cortadas antes del final',
   By: 'Por',
   'Clear the filters': 'Quitar los filtros',
-  'Show older events': 'Mostrar eventos más antiguos',
-  'Nothing matches these filters': 'Nada coincide con estos filtros',
-  'Change one of them, or clear them all': 'Cambie uno, o quítelos todos',
   'No history yet': 'Aún no hay historial',
-  'This branch has no change to test yet': 'Esta rama aún no tiene cambios que probar',
-  'Writing the cases…': 'Escribiendo los casos…',
   'What happens to the tasks of every workflow shows here':
     'Lo que ocurre con las tareas de todos los flujos aparece aquí',
   'Files in conflict': 'Archivos en conflicto',
+  'Search the history': 'Buscar en el historial',
+  'Pages of the history': 'Páginas del historial',
+  'Previous page': 'Página anterior',
+  'Next page': 'Página siguiente',
+  'Page {page} of {pages}': 'Página {page} de {pages}',
+  'Change the search or a filter, or clear them all':
+    'Cambie la búsqueda o un filtro, o quítelos todos',
+  'Found in the report': 'Encontrado en el informe',
+  'This branch has no change to test yet': 'Esta rama aún no tiene cambios que probar',
+  'Writing the cases…': 'Escribiendo los casos…',
 };

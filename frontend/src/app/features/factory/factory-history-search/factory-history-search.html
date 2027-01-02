@@ -1,0 +1,20 @@
+<app-icon name="search" [size]="12" />
+<input
+  #field
+  type="search"
+  spellcheck="false"
+  autocomplete="off"
+  [attr.aria-label]="'Search the history' | t"
+  [placeholder]="'Search the history' | t"
+  [value]="store.typed()"
+  (input)="store.typed.set(field.value)"
+  (keydown.escape)="leave($event)"
+/>
+@if (store.typed()) {
+  <app-icon-button
+    icon="close"
+    label="Clear the search"
+    [size]="12"
+    (pressed)="clear(); field.focus()"
+  />
+}

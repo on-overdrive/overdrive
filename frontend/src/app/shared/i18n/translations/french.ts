@@ -2709,13 +2709,18 @@ export const FRENCH: Record<string, string> = {
   'Checks cut short': 'Vérifications interrompues avant la fin',
   By: 'Par',
   'Clear the filters': 'Effacer les filtres',
-  'Show older events': 'Afficher des évènements plus anciens',
-  'Nothing matches these filters': 'Rien ne correspond à ces filtres',
-  'Change one of them, or clear them all': 'Changez-en un, ou effacez-les tous',
   'No history yet': 'Pas encore d’historique',
-  'This branch has no change to test yet': 'Cette branche n’a pas encore de changement à tester',
-  'Writing the cases…': 'Écriture des cas…',
   'What happens to the tasks of every workflow shows here':
     'Ce qui arrive aux tâches de tous les workflows s’affiche ici',
   'Files in conflict': 'Fichiers en conflit',
+  'Search the history': 'Rechercher dans l’historique',
+  'Pages of the history': 'Pages de l’historique',
+  'Previous page': 'Page précédente',
+  'Next page': 'Page suivante',
+  'Page {page} of {pages}': 'Page {page} sur {pages}',
+  'Change the search or a filter, or clear them all':
+    'Changez la recherche ou un filtre, ou effacez-les tous',
+  'Found in the report': 'Trouvé dans le rapport',
+  'This branch has no change to test yet': 'Cette branche n’a pas encore de changement à tester',
+  'Writing the cases…': 'Écriture des cas…',
 };

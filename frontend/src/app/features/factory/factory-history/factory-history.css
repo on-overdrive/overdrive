@@ -1,11 +1,11 @@
-/* The filters stay over the lines, which scroll alone. */
+/* The filters and the pages stay around the lines, which scroll alone. */
 :host {
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
   min-width: 0;
   min-height: 0;
-  padding: var(--space-6) var(--space-6) 0;
+  padding: var(--space-6);
   container-type: inline-size;
 }
 .filters {
@@ -19,15 +19,17 @@
   flex: 0 1 180px;
   min-width: 120px;
 }
+.filters app-factory-history-search {
+  flex: 1 1 200px;
+  max-width: 320px;
+}
 .lines {
   --header-height: 32px;
   position: relative;
-  display: flex;
   flex: 1;
-  flex-direction: column;
-  gap: var(--space-5);
   min-height: 0;
-  padding-bottom: var(--space-6);
+  /* The rows have room around their text, which stays in line with the filters. */
+  margin-inline: calc(-1 * var(--space-4));
   overflow-y: auto;
   /* What takes the focus is not left under the header. */
   scroll-padding-top: var(--header-height);
@@ -36,7 +38,6 @@
  * Each is what its longest usual text needs in any language. The task has the
  * rest, or the event without one. */
 table {
-  flex: none;
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
@@ -67,10 +68,6 @@ th {
 }
 .agent {
   width: 116px;
-}
-.older {
-  align-self: center;
-  flex: none;
 }
 /* Too narrow for columns: each line tells its cells one under the other. */
 @container (max-width: 800px) {

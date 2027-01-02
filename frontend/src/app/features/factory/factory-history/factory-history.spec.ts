@@ -7,8 +7,11 @@ import {
   CheckResult,
   MoveResult,
   Mover,
+  type HistoryChoices,
   type HistoryFilter,
-  type PastMoves,
+  type HistoryPage,
+  type MoveKind,
+  type PastLine,
   type TaskMove,
 } from '@backend/features/workflows';
 import { AgentsStore } from '@core/workspace/agents-store';
@@ -28,24 +31,31 @@ const tasks = [
 ] as Task[];
 const entry = { task: tasks[0], workflowId: 'simple', stage: simple.stages![0] } as FactoryTask;
 
-const move = (id: number, fields: Partial<TaskMove> = {}) =>
+const kind = (fields: Partial<MoveKind> = {}) =>
   ({
-    id,
     workflowId: 'simple',
     fromStageId: 'build',
     fromStage: 'Build',
     toStageId: 'build',
     toStage: 'Build',
-    movedAt: new Date(Date.UTC(2026, 11, 1, 9, id)).toISOString(),
     movedBy: Mover.MoverChecks,
     checks: CheckResult.CheckFailed,
-    base: null,
     act: Act.$zero,
     agent: '',
-    report: '',
-    output: '',
     ...fields,
-  }) as TaskMove;
+  }) as MoveKind;
+const event = (id: number) => ({
+  id,
+  movedAt: new Date(Date.UTC(2026, 11, 1, 9, id)).toISOString(),
+  files: [],
+});
+const line = (taskId: string, ids: number[], of: MoveKind, detailed = false): PastLine => ({
+  taskId,
+  kind: of,
+  events: ids.map(event),
+  detailed,
+  reported: false,
+});
 
 @Component({
   imports: [FactoryHistory],
@@ -59,7 +69,8 @@ const move = (id: number, fields: Partial<TaskMove> = {}) =>
 class Host {}
 
 describe('FactoryHistory', () => {
-  let past: PastMoves;
+  let past: HistoryPage;
+  let choices: HistoryChoices;
   let details: TaskMove[];
   let fixture: ComponentFixture<Host>;
   let store: FactoryHistoryStore;
@@ -89,34 +100,42 @@ describe('FactoryHistory', () => {
     asked.length = 0;
     vi.clearAllMocks();
     past = {
-      moves: [
-        { taskId: 'login', move: move(4, { agent: 'codex' }), detailed: true },
-        { taskId: 'login', move: move(3, { agent: 'codex' }), detailed: true },
-        {
-          taskId: 'apart',
-          move: move(2, { toStageId: 'review', toStage: 'Review', checks: CheckResult.$zero }),
-          detailed: false,
-        },
-        {
-          taskId: 'gone',
-          move: move(1, { movedBy: Mover.MoverUser, act: Act.ActTaken }),
-          detailed: false,
-        },
+      lines: [
+        line('login', [4, 3], kind({ agent: 'codex' }), true),
+        line(
+          'apart',
+          [2],
+          kind({ toStageId: 'review', toStage: 'Review', checks: CheckResult.$zero }),
+        ),
+        line(
+          'gone',
+          [1],
+          kind({ movedBy: Mover.MoverUser, act: Act.ActTaken, checks: CheckResult.$zero }),
+        ),
       ],
-      more: true,
+      page: 1,
+      pages: 1,
+      reading: 7,
+    };
+    choices = {
       taskIds: ['apart', 'gone', 'login'],
+      workflowIds: ['simple'],
       agents: ['', 'codex'],
+      kinds: past.lines!.map((each) => each.kind),
     };
     details = [
-      move(3, { report: 'It is <b onclick="alert(1)">done</b>', output: 'first red' }),
-      move(4, { output: 'second red' }),
-    ];
+      { id: 3, report: 'It is <b onclick="alert(1)">done</b>', output: 'first red' },
+      { id: 4, report: '', output: 'second red' },
+    ] as TaskMove[];
     vi.stubGlobal('_wails', {});
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (_, options) => {
       const [value] = JSON.parse(String(options?.body)).args.args;
       if (typeof value === 'object') {
         asked.push(value);
-        return Response.json(past);
+        return Response.json({ ...past, page: value.page });
+      }
+      if (value === undefined) {
+        return Response.json(choices);
       }
       return Response.json(value === 'login' ? details : []);
     });
@@ -132,6 +151,7 @@ describe('FactoryHistory', () => {
   });
   afterEach(() => {
     fixture?.destroy();
+    vi.useRealTimers();
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
@@ -172,8 +192,9 @@ describe('FactoryHistory', () => {
     factory.workflows.set([simple, other]);
     await show();
     expect(host().querySelector('.place')!.textContent).toBe('shop');
-    const moved = { ...past.moves![2].move, workflowId: 'other' };
-    past = { ...past, moves: [past.moves![0], { ...past.moves![2], move: moved }] };
+    const [first, apart] = past.lines!;
+    past = { ...past, lines: [first, { ...apart, kind: { ...apart.kind, workflowId: 'other' } }] };
+    choices.workflowIds = ['simple', 'other'];
     await store.read();
     await settled();
     const places = [...host().querySelectorAll('.place')].map((each) => each.textContent);
@@ -184,9 +205,9 @@ describe('FactoryHistory', () => {
   it('marks the lines of the task beside, and names none once filtered on one', async () => {
     factory.selected.set(entry);
     await show();
-    expect(host().querySelectorAll('.shown')).toHaveLength(1);
+    expect(host().querySelectorAll('tbody.shown')).toHaveLength(1);
     expect(host().querySelector('.link')!.getAttribute('title')).toBe('Fix login');
-    past = { ...past, moves: past.moves!.slice(0, 2) };
+    past = { ...past, lines: past.lines!.slice(0, 1) };
     store.taskId.set('login');
     await settled();
     expect(host().querySelector('.shown, .task')).toBeNull();
@@ -218,11 +239,19 @@ describe('FactoryHistory', () => {
     expect(host().querySelector('.details')).toBeNull();
   });
 
-  it('reads again with each filter, and from the start', async () => {
+  const nextPage = () => host().querySelector<HTMLButtonElement>('nav button:last-child')!;
+
+  it('turns the pages of one reading, and goes back to the first with each filter', async () => {
+    past.pages = 3;
     await show();
-    button('Show older events').click();
+    expect(host().querySelector('nav')!.textContent).toContain('Page 1 of 3');
+    nextPage().click();
     await settled();
-    expect(asked.map(({ limit }) => limit)).toEqual([100, 200]);
+    expect(host().querySelector('nav')!.textContent).toContain('Page 2 of 3');
+    expect(asked.map(({ page, reading }) => [page, reading])).toEqual([
+      [1, 0],
+      [2, 7],
+    ]);
     store.agent.set(UNKNOWN_AGENT);
     store.result.set(MoveResult.MoveFailed);
     await settled();
@@ -231,11 +260,105 @@ describe('FactoryHistory', () => {
       agent: '',
       agentUnknown: true,
       result: 'failed',
-      limit: 100,
+      search: { text: '', taskIds: [], kinds: [] },
+      page: 1,
+      reading: 0,
     });
     store.agent.set('codex');
     await settled();
     expect(asked.at(-1)).toMatchObject({ agent: 'codex', agentUnknown: false });
+  });
+
+  it('keeps the page where the user reads it when something happens', async () => {
+    past.pages = 3;
+    await show();
+    await store.readAgain();
+    expect(asked.at(-1)).toMatchObject({ page: 1, reading: 0 });
+    await store.turnTo(3);
+    await store.readAgain();
+    expect(asked.at(-1)).toMatchObject({ page: 3, reading: 7 });
+    await settled();
+    // At the end, the button keeps the focus and does nothing.
+    expect(nextPage().getAttribute('aria-disabled')).toBe('true');
+    const count = asked.length;
+    nextPage().click();
+    await settled();
+    expect(asked).toHaveLength(count);
+  });
+
+  it('has no pages to turn when one is enough', async () => {
+    await show();
+    expect(host().querySelector('nav')).toBeNull();
+  });
+
+  const field = () => host().querySelector<HTMLInputElement>('input[type=search]')!;
+  function type(text: string): void {
+    field().value = text;
+    field().dispatchEvent(new Event('input'));
+    TestBed.tick();
+  }
+
+  it('searches once the user stops typing, by what shows, and from the first page', async () => {
+    past.pages = 3;
+    await show();
+    await store.turnTo(2);
+    vi.useFakeTimers();
+    const count = asked.length;
+    for (const text of ['Fix', 'Fix lo', 'fix login ']) {
+      type(text);
+      await vi.advanceTimersByTimeAsync(200);
+    }
+    expect(asked).toHaveLength(count);
+    await vi.advanceTimersByTimeAsync(60);
+    expect(asked).toHaveLength(count + 1);
+    expect(asked.at(-1)).toMatchObject({
+      search: { text: 'fix login', taskIds: ['login'], kinds: [] },
+      page: 1,
+      reading: 0,
+    });
+  });
+
+  it('never shows the answer of an older search', async () => {
+    await show();
+    let finish = (_: Response): void => undefined;
+    store.typed.set('old');
+    vi.mocked(fetch)
+      .mockResolvedValueOnce(Response.json(choices))
+      .mockReturnValueOnce(new Promise((resolve) => (finish = resolve)));
+    const slow = store.read();
+    await new Promise((resolve) => setTimeout(resolve));
+    // The next search is typed, and not asked yet.
+    store.typed.set('older');
+    finish(Response.json({ ...past, lines: [] }));
+    await slow;
+    expect(store.page()!.lines).toHaveLength(3);
+  });
+
+  it('clears the search with Escape or its button, and leaves an empty field alone', async () => {
+    await show();
+    type('login');
+    await settled();
+    const escape = () => new KeyboardEvent('keydown', { key: 'Escape', cancelable: true });
+    const first = escape();
+    field().dispatchEvent(first);
+    await settled();
+    expect([field().value, store.typed(), first.defaultPrevented]).toEqual(['', '', true]);
+    const second = escape();
+    field().dispatchEvent(second);
+    expect(second.defaultPrevented).toBe(false);
+    type('login');
+    await settled();
+    host().querySelector<HTMLButtonElement>('[aria-label="Clear the search"]')!.click();
+    await settled();
+    expect(field().value).toBe('');
+    expect(document.activeElement === field() || !field().isConnected).toBe(true);
+    expect(host().querySelector('[aria-label="Clear the search"]')).toBeNull();
+  });
+
+  it('tells a line that was found by its report', async () => {
+    past.lines![1].reported = true;
+    await show();
+    expect(rows().map((row) => row.includes('Found in the report'))).toEqual([false, true, false]);
   });
 
   it('opens on one task, and clears its filters', async () => {
@@ -243,9 +366,8 @@ describe('FactoryHistory', () => {
     store.showTask('login');
     expect(TestBed.inject(FactoryViewStore).historyShown()).toBe(true);
     await show();
-    expect(asked).toEqual([
-      { taskId: 'login', agent: '', agentUnknown: false, result: '', limit: 100 },
-    ]);
+    expect(asked).toHaveLength(1);
+    expect(asked[0]).toMatchObject({ taskId: 'login', agent: '', result: '', page: 1 });
     expect(host().querySelector('.filters .current')!.textContent).toBe('Fix login');
     button('Clear the filters').click();
     await settled();
@@ -253,12 +375,12 @@ describe('FactoryHistory', () => {
   });
 
   it('tells an empty history from filters that keep nothing', async () => {
-    past = { ...past, moves: [], more: false };
+    past = { ...past, lines: [] };
     await show();
     expect(host().textContent).toContain('No history yet');
     store.result.set(MoveResult.MoveCut);
     await settled();
-    expect(host().textContent).toContain('Nothing matches these filters');
+    expect(host().textContent).toContain('Nothing matches');
     expect(host().querySelector('table')).toBeNull();
   });
 
@@ -268,8 +390,8 @@ describe('FactoryHistory', () => {
     vi.mocked(fetch).mockReturnValueOnce(new Promise((resolve) => (finish = resolve)));
     const slow = store.read();
     await store.read();
-    finish(Response.json({ ...past, moves: [] }));
+    finish(Response.json({ ...choices, taskIds: [] }));
     await slow;
-    expect(store.past()!.moves).toHaveLength(4);
+    expect(store.choices()!.taskIds).toHaveLength(3);
   });
 });

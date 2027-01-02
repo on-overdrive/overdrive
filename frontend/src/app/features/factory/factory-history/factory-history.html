@@ -1,4 +1,5 @@
 <div class="filters">
+  <app-factory-history-search />
   <app-select-menu [label]="'Task' | t" [options]="taskOptions()" [(value)]="store.taskId" />
   <app-select-menu [label]="'Agent' | t" [options]="agentOptions()" [(value)]="store.agent" />
   <app-select-menu [label]="'Result' | t" [options]="resultOptions()" [(value)]="store.result" />
@@ -8,10 +9,10 @@
     </button>
   }
 </div>
-@if (!store.past()) {
+@if (!store.page()) {
   <app-loading-indicator />
 } @else if (store.lines().length > 0) {
-  <div class="lines">
+  <div #scroller class="lines">
     <!-- The roles stay when a narrow panel lays the cells out one under the other. -->
     <table role="table" [attr.aria-label]="'History' | t">
       <thead role="rowgroup">
@@ -38,17 +39,21 @@
         ></tbody>
       }
     </table>
-    @if (store.past()?.more) {
-      <button type="button" class="button older" (click)="store.readOlder()">
-        {{ 'Show older events' | t }}
-      </button>
-    }
   </div>
+  @if (store.page()!.pages > 1) {
+    <nav
+      app-factory-history-pager
+      [attr.aria-label]="'Pages of the history' | t"
+      [page]="store.page()!.page"
+      [pages]="store.page()!.pages"
+      (turned)="store.turnTo($event)"
+    ></nav>
+  }
 } @else if (store.filtered()) {
   <app-empty-state
     icon="history"
-    title="Nothing matches these filters"
-    description="Change one of them, or clear them all"
+    title="Nothing matches"
+    description="Change the search or a filter, or clear them all"
   />
 } @else {
   <app-empty-state

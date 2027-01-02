@@ -3,7 +3,7 @@ import {
   BaseResult,
   CheckResult,
   Mover,
-  type TaskMove,
+  type MoveKind,
   type Workflow,
 } from '@backend/features/workflows';
 import type { Phrase } from './phrase';
@@ -14,17 +14,15 @@ export interface HistoryPhrase extends Phrase {
   failed?: boolean;
 }
 
-/** What happened to a task, once or several times in a row. */
-export interface HistoryLine {
+/** What is told of a kind of event. */
+export interface EventWords {
   what: HistoryPhrase;
   /** Who did it, for the interface to translate. */
   by: string;
   facts: HistoryPhrase[];
-  /** The provider of the agent the task had then; empty when unknown. */
-  agent: string;
-  /** The moves it tells, the last one first. */
-  moves: TaskMove[];
 }
+
+type Step = Pick<MoveKind, 'fromStageId' | 'toStageId' | 'movedBy'>;
 
 const MOVERS: Record<string, string> = {
   [Mover.MoverAgent]: 'Agent',
@@ -67,12 +65,12 @@ const ACTS: Record<string, string> = {
 };
 
 /** Whether the task stayed in its stage. */
-function stays(move: TaskMove): boolean {
+function stays(move: Step): boolean {
   return move.fromStageId !== '' && move.fromStageId === move.toStageId;
 }
 
 /** Whether an agent was done in its stage, and left the user its pull request to merge. */
-export function waitsForMerge(move: TaskMove | undefined): boolean {
+export function waitsForMerge(move: Step | undefined): boolean {
   return !!move && stays(move) && move.movedBy === Mover.MoverAgent;
 }
 
@@ -80,7 +78,7 @@ export function waitsForMerge(move: TaskMove | undefined): boolean {
  * Whether the task went from the agent to the user or the other way, where it
  * was. Lines written before acts were kept do not tell which.
  */
-function changesHands(move: TaskMove): boolean {
+function changesHands(move: MoveKind): boolean {
   return stays(move) && move.movedBy === Mover.MoverUser && move.act !== Act.ActResumed;
 }
 
@@ -88,18 +86,17 @@ function phrase(text: string, values: Record<string, string> = {}, failed = fals
   return { text, values, failed };
 }
 
-function checksOf(move: TaskMove): HistoryPhrase {
+function checksOf(move: MoveKind): HistoryPhrase {
   return phrase(CHECKS[move.checks] ?? '', {}, FAILURES.includes(move.checks));
 }
 
-function baseOf(move: TaskMove): HistoryPhrase {
-  const result = move.base?.result ?? '';
-  const branch = move.base?.branch ?? '';
-  return phrase(BASES[result] ?? '', { branch }, STOPPING_BASES.includes(result));
+function baseOf({ baseResult, baseBranch }: MoveKind): HistoryPhrase {
+  const failed = STOPPING_BASES.includes(baseResult);
+  return phrase(BASES[baseResult] ?? '', { branch: baseBranch }, failed);
 }
 
 /** What happened in a move. */
-function whatHappened(move: TaskMove, workflows: readonly Workflow[]): HistoryPhrase {
+function whatHappened(move: MoveKind, workflows: readonly Workflow[]): HistoryPhrase {
   const stage = { stage: move.toStage };
   if (move.fromStage === '') {
     return phrase('Started in {stage}', stage);
@@ -121,59 +118,18 @@ function whatHappened(move: TaskMove, workflows: readonly Workflow[]): HistoryPh
   return waitsForMerge(move) ? phrase('Left for you to merge') : baseOf(move);
 }
 
-function factsOf(move: TaskMove, what: HistoryPhrase): HistoryPhrase[] {
+function factsOf(move: MoveKind, what: HistoryPhrase): HistoryPhrase[] {
   return [
     baseOf(move),
-    phrase(move.base?.stale ? 'Its remote could not be reached' : ''),
+    phrase(move.baseStale ? 'Its remote could not be reached' : ''),
     checksOf(move),
     phrase(move.unconfined ? 'Outside the sandbox, as you allowed' : ''),
     phrase(move.stopped ? 'Came back too often' : '', {}, true),
   ].filter(({ text }) => text && text !== what.text);
 }
 
-/** Whether a change of hands undoes another one; old lines do not tell which way they went. */
-function undoes(move: TaskMove, last: TaskMove | undefined): boolean {
-  const hands = !!last && changesHands(last) && changesHands(move);
-  return hands && (!last.act || !move.act || last.act !== move.act);
-}
-
-/**
- * Leaves out the changes of hands that undo each other: two in a row leave the
- * task with whoever had it.
- */
-function withoutDetours(moves: readonly TaskMove[]): TaskMove[] {
-  const kept: TaskMove[] = [];
-  for (const move of moves) {
-    if (undoes(move, kept.at(-1))) {
-      kept.pop();
-    } else {
-      kept.push(move);
-    }
-  }
-  return kept;
-}
-
-/** Tells the history of a task, the last things first; what repeats is one line. */
-export function historyLines(
-  moves: readonly TaskMove[],
-  workflows: readonly Workflow[],
-): HistoryLine[] {
-  const lines: HistoryLine[] = [];
-  for (const move of withoutDetours(moves)) {
-    const what = whatHappened(move, workflows);
-    const by = MOVERS[move.movedBy] ?? '';
-    const line = { what, by, facts: factsOf(move, what), agent: move.agent };
-    const last = lines[0];
-    if (last && isSame(last, line)) {
-      last.moves.unshift(move);
-    } else {
-      lines.unshift({ ...line, moves: [move] });
-    }
-  }
-  return lines;
-}
-
-function isSame(line: HistoryLine, other: Omit<HistoryLine, 'moves'>): boolean {
-  const { what, by, facts, agent } = line;
-  return JSON.stringify({ what, by, facts, agent }) === JSON.stringify(other);
+/** Tells what a kind of event is, by the workflows as they are now. */
+export function wordsOf(kind: MoveKind, workflows: readonly Workflow[]): EventWords {
+  const what = whatHappened(kind, workflows);
+  return { what, by: MOVERS[kind.movedBy] ?? '', facts: factsOf(kind, what) };
 }

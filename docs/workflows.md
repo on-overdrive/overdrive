@@ -296,6 +296,15 @@ each other do not show.
   base branch that cannot be merged in, or a task that came back too often.
 - Unfold a line for the exact time of each event, the report of the agent, the
   files in conflict and the output of the checks.
+- Search for a task, a project, an event, a stage, an agent or a text of the
+  reports. What shows is found as it shows, in your language, without regard to
+  case and accents; `%`, `_` and quotes are plain characters. The times, the
+  output of the checks and the files in conflict are not searched. A line found by
+  what its agent said is marked *Found in the report*. Escape clears the search.
+- The filters and the search go together, and apply to the whole history. Past 50
+  lines, it comes in pages. What repeats counts once, on a page that holds it
+  whole. What happens while you read shows on the first page; the others stay as
+  they were when you opened it.
 - Click a task to show it beside. *History*, in its menu, keeps only its events.
 
 The message field waits under the other pages, with what you wrote in it.

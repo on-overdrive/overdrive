@@ -3,10 +3,12 @@ import {
   computed,
   DestroyRef,
   effect,
+  ElementRef,
   inject,
   input,
   type TemplateRef,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { MoveResult } from '@backend/features/workflows';
 import { onRuntimeEvent } from '@core/runtime/runtime-events';
@@ -18,6 +20,8 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { LoadingIndicator } from '@shared/loading-indicator/loading-indicator';
 import { SelectMenu, type SelectMenuOption } from '@shared/select-menu/select-menu';
 import { FactoryHistoryLineRow } from '../factory-history-line/factory-history-line';
+import { FactoryHistoryPager } from '../factory-history-pager/factory-history-pager';
+import { FactoryHistorySearch } from '../factory-history-search/factory-history-search';
 import { FactoryHistoryStore, UNKNOWN_AGENT } from '../factory-history-store';
 import { FactoryStore } from '../factory-store';
 
@@ -38,7 +42,15 @@ const RESULTS: [MoveResult, string][] = [
 /** What happened to the tasks of every workflow, the last things first. */
 @Component({
   selector: 'app-factory-history',
-  imports: [EmptyState, FactoryHistoryLineRow, LoadingIndicator, SelectMenu, TranslatePipe],
+  imports: [
+    EmptyState,
+    FactoryHistoryLineRow,
+    FactoryHistoryPager,
+    FactoryHistorySearch,
+    LoadingIndicator,
+    SelectMenu,
+    TranslatePipe,
+  ],
   templateUrl: './factory-history.html',
   styleUrl: './factory-history.css',
 })
@@ -52,8 +64,10 @@ export class FactoryHistory {
   /** What draws the text of an agent. */
   readonly textTemplate = input<TemplateRef<{ $implicit: string }>>();
 
+  private readonly scroller = viewChild<ElementRef<HTMLElement>>('scroller');
+
   protected readonly taskOptions = computed(() => {
-    const known = new Set([...(this.store.past()?.taskIds ?? []), this.store.taskId()]);
+    const known = new Set([...(this.store.choices()?.taskIds ?? []), this.store.taskId()]);
     const tasks = this.tasks.tasks().filter(({ id }) => known.has(id));
     const options = tasks.map(({ id, title }) => ({ value: id, label: title }));
     const chosen = this.store.taskId();
@@ -63,7 +77,7 @@ export class FactoryHistory {
     return this.withAll('All tasks', options);
   });
   protected readonly agentOptions = computed(() => {
-    const agents = this.store.past()?.agents ?? [];
+    const agents = this.store.choices()?.agents ?? [];
     const options = agents
       .filter(Boolean)
       .map((agent) => ({ value: agent, label: this.agents.displayName(agent) }));
@@ -88,13 +102,26 @@ export class FactoryHistory {
         .join(),
     );
     effect(() => {
-      places();
       this.store.taskId();
       this.store.agent();
       this.store.result();
+      // A search is for what shows, which another language changes.
+      this.i18n.t('Not known');
       untracked(() => void this.store.read());
     });
-    const stops = EVENTS.map((event) => onRuntimeEvent(event, () => void this.store.read()));
+    let known = places();
+    effect(() => {
+      if (places() !== known) {
+        known = places();
+        untracked(() => void this.store.readAgain());
+      }
+    });
+    // Another page starts at its top.
+    effect(() => {
+      this.store.place();
+      this.scroller()?.nativeElement.scrollTo?.({ top: 0 });
+    });
+    const stops = EVENTS.map((event) => onRuntimeEvent(event, () => void this.store.readAgain()));
     inject(DestroyRef).onDestroy(() => stops.forEach((stop) => stop()));
   }
 

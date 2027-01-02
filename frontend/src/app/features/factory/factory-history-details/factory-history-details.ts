@@ -37,23 +37,22 @@ export class FactoryHistoryDetails {
 
   protected readonly events = computed(() => {
     const whole = new Map(this.history.moves().map((move) => [move.id, move]));
-    return this.line().moves.map((move) => ({
-      id: move.id,
-      when: exactTime(move.movedAt, this.i18n.language()),
-      at: move.movedAt,
-      report: whole.get(move.id)?.report ?? '',
-      output: whole.get(move.id)?.output ?? '',
-      files: move.base?.files ?? [],
+    return this.line().events.map(({ id, movedAt, files }) => ({
+      id,
+      when: exactTime(movedAt, this.i18n.language()),
+      at: movedAt,
+      report: whole.get(id)?.report ?? '',
+      output: whole.get(id)?.output ?? '',
+      files: files ?? [],
     }));
   });
 
   constructor() {
     /** Changes when the line tells something new. */
-    const told = computed(() =>
-      this.line()
-        .moves.map(({ id, movedAt, checks }) => `${id} ${movedAt} ${checks}`)
-        .join(),
-    );
+    const told = computed(() => {
+      const { events, what } = this.line();
+      return [what.text, ...events.map(({ id, movedAt }) => `${id} ${movedAt}`)].join();
+    });
     effect(() => {
       told();
       untracked(() => void this.history.read(this.line().taskId));

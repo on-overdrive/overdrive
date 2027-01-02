@@ -34,7 +34,8 @@ type Service struct {
 	// really ended: cancelled ones take a moment to stop.
 	lastRuns map[string]chan struct{}
 	// tests is nil until UseTests.
-	tests *TestService
+	tests   *TestService
+	history keptHistory
 }
 
 // NewService returns the workflows service.

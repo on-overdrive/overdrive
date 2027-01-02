@@ -1,0 +1,19 @@
+<button
+  type="button"
+  [attr.aria-label]="'Previous page' | t"
+  [title]="'Previous page' | t"
+  [attr.aria-disabled]="page() <= 1"
+  (click)="turn(-1)"
+>
+  <app-icon name="chevronLeft" [size]="14" />
+</button>
+<span role="status">{{ 'Page {page} of {pages}' | t: { page: page(), pages: pages() } }}</span>
+<button
+  type="button"
+  [attr.aria-label]="'Next page' | t"
+  [title]="'Next page' | t"
+  [attr.aria-disabled]="page() >= pages()"
+  (click)="turn(1)"
+>
+  <app-icon name="chevronRight" [size]="14" />
+</button>

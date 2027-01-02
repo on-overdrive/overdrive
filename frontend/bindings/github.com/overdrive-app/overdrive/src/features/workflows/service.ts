@@ -76,6 +76,13 @@ export function History(): $CancellablePromise<$models.KeptWorkflow[] | null> {
 }
 
 /**
+ * HistoryChoices returns what the history can be filtered by.
+ */
+export function HistoryChoices(): $CancellablePromise<$models.HistoryChoices> {
+    return $Call.ByID(3716138054);
+}
+
+/**
  * Holds returns the tasks that stalled in the stage they are in.
  */
 export function Holds(): $CancellablePromise<$models.Hold[] | null> {
@@ -114,10 +121,11 @@ export function Moves(taskID: string): $CancellablePromise<$models.TaskMove[] | 
 }
 
 /**
- * PastMoves returns what happened to the tasks of every workflow, the newest
- * first. The lines of a deleted task are among them, without what was said.
+ * PastMoves returns a page of what happened to the tasks of every workflow, the
+ * newest first. The lines of a deleted task are among them, without what was
+ * said. What repeats is one line, whatever is filtered: a page never cuts it.
  */
-export function PastMoves(filter: $models.HistoryFilter): $CancellablePromise<$models.PastMoves> {
+export function PastMoves(filter: $models.HistoryFilter): $CancellablePromise<$models.HistoryPage> {
     return $Call.ByID(4273276340, filter);
 }
 

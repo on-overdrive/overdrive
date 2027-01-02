@@ -224,11 +224,25 @@ export interface Figures {
 }
 
 /**
- * HistoryFilter tells which lines of the history of the factory to read.
+ * HistoryChoices is what the whole history holds, each once.
+ */
+export interface HistoryChoices {
+    "taskIds": string[] | null;
+    "workflowIds": string[] | null;
+
+    /**
+     * Agents have an empty one when some lines do not tell theirs.
+     */
+    "agents": string[] | null;
+    "kinds": MoveKind[] | null;
+}
+
+/**
+ * HistoryFilter tells which page of the history of the factory to read.
  */
 export interface HistoryFilter {
     /**
-     * TaskID keeps those of a task; empty for all.
+     * TaskID keeps the lines of a task; empty for all.
      */
     "taskId": string;
 
@@ -242,11 +256,49 @@ export interface HistoryFilter {
      */
     "agentUnknown": boolean;
     "result": MoveResult;
+    "search": HistorySearch;
 
     /**
-     * Limit is how many lines to read, from the newest.
+     * Page counts from 1.
      */
-    "limit": number;
+    "page": number;
+
+    /**
+     * Reading is that of the page shown before, to turn the pages of the same
+     * history whatever happened since; 0 for the history as it is now.
+     */
+    "reading": number;
+}
+
+/**
+ * HistoryPage is a page of the history of the factory.
+ */
+export interface HistoryPage {
+    /**
+     * Lines are the newest first.
+     */
+    "lines": PastLine[] | null;
+
+    /**
+     * Page is the one asked for, or the last one when there are fewer.
+     */
+    "page": number;
+    "pages": number;
+    "reading": number;
+}
+
+/**
+ * HistorySearch is what the user looks for in the history. They look for what
+ * they see, in their language, which only the interface knows: it tells which
+ * tasks and kinds of lines show the text, and the reports are read here.
+ */
+export interface HistorySearch {
+    /**
+     * Text is taken as it is, but for its case and accents; empty for no search.
+     */
+    "text": string;
+    "taskIds": string[] | null;
+    "kinds": MoveKind[] | null;
 }
 
 /**
@@ -433,6 +485,35 @@ export interface Link {
 }
 
 /**
+ * MoveKind is all that tells a line of the history from another, but its task
+ * and its time: lines in a row of the same kind are one.
+ */
+export interface MoveKind {
+    "workflowId": string;
+    "fromStageId": string;
+    "fromStage": string;
+    "toStageId": string;
+    "toStage": string;
+    "movedBy": Mover;
+    "checks": CheckResult;
+
+    /**
+     * BaseResult is empty when the base was not looked for.
+     */
+    "baseResult": BaseResult;
+    "baseBranch": string;
+    "baseStale": boolean;
+    "stopped": boolean;
+    "unconfined": boolean;
+    "act": Act;
+
+    /**
+     * Agent is the provider of the agent the task had then; empty when unknown.
+     */
+    "agent": string;
+}
+
+/**
  * MoveResult keeps, in the history, the lines that ended a given way.
  */
 export enum MoveResult {
@@ -495,39 +576,40 @@ export enum Owner {
 };
 
 /**
- * PastMove is a line of the history of the factory. Its move comes without its
- * report and its output, which Moves gives: they may be long.
+ * PastEvent is one of the events a line of the history tells.
  */
-export interface PastMove {
-    "taskId": string;
-    "move": TaskMove;
+export interface PastEvent {
+    "id": number;
+    "movedAt": string;
 
     /**
-     * Detailed tells that the move has a report or an output.
+     * Files are those in conflict with the base.
      */
-    "detailed": boolean;
+    "files": string[] | null;
 }
 
 /**
- * PastMoves is the newest part of the history of the factory.
+ * PastLine tells what happened to a task, once or several times in a row. What
+ * was said and printed is left to Moves: it may be long.
  */
-export interface PastMoves {
-    /**
-     * Moves are the newest first.
-     */
-    "moves": PastMove[] | null;
+export interface PastLine {
+    "taskId": string;
+    "kind": MoveKind;
 
     /**
-     * More tells that older ones follow.
+     * Events are the newest first.
      */
-    "more": boolean;
+    "events": PastEvent[] | null;
 
     /**
-     * TaskIDs and Agents are those of the whole history, whatever the filter,
-     * with an empty agent when some lines do not tell theirs.
+     * Detailed tells that one of them has a report or an output.
      */
-    "taskIds": string[] | null;
-    "agents": string[] | null;
+    "detailed": boolean;
+
+    /**
+     * Reported tells that the search found one of their reports.
+     */
+    "reported": boolean;
 }
 
 /**

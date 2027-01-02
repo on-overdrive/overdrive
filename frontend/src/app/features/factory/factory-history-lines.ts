@@ -1,45 +1,38 @@
-import type { PastMove, TaskMove, Workflow } from '@backend/features/workflows';
-import { historyLines, type HistoryLine } from './history-lines';
+import type { PastEvent, PastLine, Workflow } from '@backend/features/workflows';
+import { wordsOf, type EventWords } from './history-lines';
 
 /** A line of the history of the factory: what happened to one of its tasks. */
-export interface FactoryHistoryLine extends HistoryLine {
+export interface FactoryHistoryLine extends EventWords {
   /** The same while what the line tells goes on repeating. */
   id: string;
   taskId: string;
   workflowId: string;
+  /** The provider of the agent the task had then; empty when unknown. */
+  agent: string;
   /** When it happened last. */
   at: string;
+  /** What it tells, the last thing first. */
+  events: PastEvent[];
   /** Whether it unfolds: it has more to tell. */
   detailed: boolean;
+  /** Whether the search found one of its reports. */
+  reported: boolean;
 }
 
-/**
- * Tells the history of several tasks, the last things first. What repeats in a
- * task is one line, even when other tasks moved meanwhile.
- */
-export function factoryHistoryLines(
-  past: readonly PastMove[],
+export function factoryHistoryLine(
+  { taskId, kind, events, detailed, reported }: PastLine,
   workflows: readonly Workflow[],
-): FactoryHistoryLine[] {
-  const byTask = new Map<string, TaskMove[]>();
-  for (const { taskId, move } of past) {
-    byTask.set(taskId, [move, ...(byTask.get(taskId) ?? [])]);
-  }
-  const detailed = new Set(past.filter((each) => each.detailed).map(({ move }) => move.id));
-  return [...byTask]
-    .flatMap(([taskId, moves]) =>
-      historyLines(moves, workflows).map((line) => ({
-        ...line,
-        id: `${taskId} ${line.moves.at(-1)!.id}`,
-        taskId,
-        workflowId: line.moves[0].workflowId,
-        at: line.moves[0].movedAt,
-        detailed: line.moves.length > 1 || hasDetails(line.moves, detailed),
-      })),
-    )
-    .sort((one, other) => Date.parse(other.at) - Date.parse(one.at));
-}
-
-function hasDetails(moves: readonly TaskMove[], detailed: ReadonlySet<number>): boolean {
-  return moves.some((move) => detailed.has(move.id) || (move.base?.files ?? []).length > 0);
+): FactoryHistoryLine {
+  const told = events ?? [];
+  return {
+    ...wordsOf(kind, workflows),
+    id: `${taskId} ${told.at(-1)?.id}`,
+    taskId,
+    workflowId: kind.workflowId,
+    agent: kind.agent,
+    at: told[0]?.movedAt ?? '',
+    events: told,
+    detailed: detailed || told.length > 1 || told.some(({ files }) => !!files?.length),
+    reported,
+  };
 }

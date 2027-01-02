@@ -2529,13 +2529,18 @@ export const ARABIC: Record<string, string> = {
   'Checks cut short': 'فحوصات توقفت قبل نهايتها',
   By: 'بواسطة',
   'Clear the filters': 'مسح عوامل التصفية',
-  'Show older events': 'عرض أحداث أقدم',
-  'Nothing matches these filters': 'لا شيء يطابق عوامل التصفية هذه',
-  'Change one of them, or clear them all': 'غيّر أحدها أو امسحها كلها',
   'No history yet': 'لا يوجد سجل بعد',
-  'This branch has no change to test yet': 'لا يوجد في هذا الفرع أي تغيير لاختباره بعد',
-  'Writing the cases…': 'جارٍ كتابة الحالات…',
   'What happens to the tasks of every workflow shows here':
     'يظهر هنا ما يحدث لمهام كل مسارات العمل',
   'Files in conflict': 'الملفات المتعارضة',
+  'Search the history': 'البحث في السجل',
+  'Pages of the history': 'صفحات السجل',
+  'Previous page': 'الصفحة السابقة',
+  'Next page': 'الصفحة التالية',
+  'Page {page} of {pages}': 'الصفحة {page} من {pages}',
+  'Change the search or a filter, or clear them all':
+    'غيّر البحث أو أحد عوامل التصفية، أو امسحها كلها',
+  'Found in the report': 'وُجد في التقرير',
+  'This branch has no change to test yet': 'لا يوجد في هذا الفرع أي تغيير لاختباره بعد',
+  'Writing the cases…': 'جارٍ كتابة الحالات…',
 };
