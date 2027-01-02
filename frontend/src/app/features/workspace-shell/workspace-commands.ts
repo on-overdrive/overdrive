@@ -351,14 +351,14 @@ export class WorkspaceCommands {
         title: 'Next task',
         group: 'Tasks',
         shortcut: 'Mod+Shift+]',
-        run: () => this.tasks.selectSibling(1),
+        run: () => this.actions.selectSiblingTask(1),
       },
       {
         identifier: 'task.previous',
         title: 'Previous task',
         group: 'Tasks',
         shortcut: 'Mod+Shift+[',
-        run: () => this.tasks.selectSibling(-1),
+        run: () => this.actions.selectSiblingTask(-1),
       },
       {
         identifier: 'tab.next',

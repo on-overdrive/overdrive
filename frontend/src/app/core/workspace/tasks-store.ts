@@ -207,17 +207,6 @@ export class TasksStore {
     void TasksService.MarkSeen(taskId);
   }
 
-  /** Selects the next or previous task of the list, for keyboard navigation. */
-  selectSibling(offset: number): void {
-    const tasks = this.tasks();
-    if (tasks.length === 0) {
-      return;
-    }
-    const index = tasks.findIndex((task) => task.id === this.selection.taskId());
-    const next = tasks[(index + offset + tasks.length) % tasks.length];
-    this.selection.select(next.id);
-  }
-
   private upsert(task: Task): void {
     this.tasks.update((tasks) =>
       tasks.some((existing) => existing.id === task.id)

@@ -32,7 +32,7 @@ import { I18nStore } from '@shared/i18n/i18n-store';
 import { WorktreeHookSetupStore } from '@features/worktree-hook-setup/worktree-hook-setup-store';
 import { ProjectFilterStore } from './project-filter-store';
 import { SidebarReveal } from './sidebar-reveal';
-import { siblingStop, tabStops } from './tab-cycle';
+import { siblingStop, sidebarTasks, tabStops } from './tab-cycle';
 import { openExternalUrl } from '@core/runtime/external-link';
 
 /** How much each agent status needs the user, to pick the agent to show. */
@@ -322,6 +322,22 @@ export class WorkspaceActions {
       this.newWorktree(project);
     } else if (main) {
       this.newAgent(main);
+    }
+  }
+
+  /**
+   * Shows the next or previous task, going round, in the order of the view of
+   * the sidebar. Folded ones are included; hidden and filtered out ones are not.
+   */
+  selectSiblingTask(offset: number): void {
+    const tasks =
+      this.selection.sidebarView() === 'branches'
+        ? this.branchGroups.groups().flatMap((group) => group.members.map(({ task }) => task))
+        : sidebarTasks(this.filters.listed(), this.tasks.tasks());
+    const stops = tasks.map((task) => ({ taskId: task.id, tabId: '' }));
+    const next = siblingStop(stops, { taskId: this.selection.taskId(), tabId: '' }, offset);
+    if (next) {
+      this.selection.select(next.taskId);
     }
   }
 

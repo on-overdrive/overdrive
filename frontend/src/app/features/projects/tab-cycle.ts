@@ -7,24 +7,28 @@ export interface TabStop {
 }
 
 /**
- * Every open tab in the order of the sidebar: project after project, the
- * main workspace before the worktrees, the tabs of each in their order.
+ * The tasks of the projects in the order of the sidebar: project after
+ * project, the main workspace before the worktrees.
  */
+export function sidebarTasks(projects: Project[], tasks: Task[]): Task[] {
+  return projects.flatMap((project) => {
+    const ofProject = tasks.filter((task) => task.projectId === project.id);
+    return [
+      ...ofProject.filter((task) => task.kind === TaskKind.TaskKindMain),
+      ...ofProject.filter((task) => task.kind !== TaskKind.TaskKindMain),
+    ];
+  });
+}
+
+/** Every open tab in the order of the sidebar, the tabs of each task in their order. */
 export function tabStops(
   projects: Project[],
   tasks: Task[],
   layouts: Record<string, TerminalLayout>,
 ): TabStop[] {
-  return projects.flatMap((project) => {
-    const ofProject = tasks.filter((task) => task.projectId === project.id);
-    const ordered = [
-      ...ofProject.filter((task) => task.kind === TaskKind.TaskKindMain),
-      ...ofProject.filter((task) => task.kind !== TaskKind.TaskKindMain),
-    ];
-    return ordered.flatMap((task) =>
-      (layouts[task.id]?.tabs ?? []).map((tab) => ({ taskId: task.id, tabId: tab.id })),
-    );
-  });
+  return sidebarTasks(projects, tasks).flatMap((task) =>
+    (layouts[task.id]?.tabs ?? []).map((tab) => ({ taskId: task.id, tabId: tab.id })),
+  );
 }
 
 /**
