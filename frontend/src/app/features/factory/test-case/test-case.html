@@ -17,27 +17,26 @@
       </span>
     </label>
     @if (editable()) {
-      <div class="buttons">
-        <button
-          type="button"
-          class="button small fails"
-          [title]="failed() ? ('Click again to take the failure back' | t) : ''"
-          (click)="toggleFailed()"
-        >
-          {{ (failed() ? 'Failing' : 'Report a failure') | t }}
-        </button>
-        <div class="tools">
-          <app-icon-button
-            icon="edit"
-            label="Edit the case"
-            [size]="13"
-            (pressed)="editing.set(true)"
-          />
-          <app-icon-button icon="trash" label="Remove the case" [size]="13" (pressed)="remove()" />
-        </div>
+      <div class="tools">
+        <app-icon-button
+          icon="edit"
+          label="Edit the case"
+          [size]="13"
+          (pressed)="editing.set(true)"
+        />
+        <app-icon-button icon="trash" label="Remove the case" [size]="13" (pressed)="remove()" />
       </div>
+      <button
+        type="button"
+        class="fails"
+        [title]="(failed() ? 'Click again to take the failure back' : 'Report a failure') | t"
+        (click)="toggleFailed()"
+      >
+        <app-icon name="flag" [size]="13" /><span class="visually-hidden">{{
+          (failed() ? 'Failing' : 'Report a failure') | t
+        }}</span>
+      </button>
     }
-    <!-- Under the buttons: it goes with the next result, and would move them. -->
     @if (mark(); as mark) {
       <span class="mark" [id]="markId()" [class.again]="!!test().before">
         <app-icon [name]="test().before ? 'refresh' : 'check'" [size]="12" />{{ mark }}

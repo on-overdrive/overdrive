@@ -1,0 +1,32 @@
+@if (history.pending()) {
+  <app-loading-indicator />
+} @else {
+  @for (event of events(); track event.id) {
+    <section>
+      <time [attr.datetime]="event.at">{{ event.when }}</time>
+      @if (event.files.length > 0) {
+        <h4>{{ 'Files in conflict' | t }}</h4>
+        <ul dir="ltr">
+          @for (file of event.files; track file) {
+            <li>{{ file }}</li>
+          }
+        </ul>
+      }
+      @if (event.report) {
+        <h4>{{ 'Report' | t }}</h4>
+        <app-excerpt [lines]="reportLines" [of]="event.id">
+          <ng-container
+            [ngTemplateOutlet]="textTemplate() ?? null"
+            [ngTemplateOutletContext]="{ $implicit: event.report }"
+          />
+        </app-excerpt>
+      }
+      @if (event.output) {
+        <h4>{{ 'Output of the checks' | t }}</h4>
+        <pre tabindex="0" dir="ltr" [attr.aria-label]="'Output of the checks' | t">{{
+          event.output
+        }}</pre>
+      }
+    </section>
+  }
+}

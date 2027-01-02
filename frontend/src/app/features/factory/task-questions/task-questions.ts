@@ -1,13 +1,11 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, input, type TemplateRef } from '@angular/core';
-import { TaskStatus } from '@backend/domain';
 import type { Answer, Request as AgentRequest } from '@backend/features/conversations';
-import { PanelsStore } from '@core/workspace/panels-store';
 import { SandboxExitsStore } from '@core/workspace/sandbox-exits-store';
-import { SelectionStore } from '@core/workspace/selection-store';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { SandboxExitCard } from '@shared/sandbox-exit-card/sandbox-exit-card';
 import { TerminalPermission } from '@shared/terminal-permission/terminal-permission';
+import { AGENT_CONVERSATIONS } from '../agent-conversations';
 import type { FactoryTask } from '../factory-task';
 import { QuestionsStore } from '../questions-store';
 
@@ -27,8 +25,7 @@ export interface RequestContext {
 })
 export class TaskQuestions {
   protected readonly questions = inject(QuestionsStore);
-  private readonly panels = inject(PanelsStore);
-  private readonly selection = inject(SelectionStore);
+  private readonly conversations = inject(AGENT_CONVERSATIONS);
   readonly entry = input.required<FactoryTask>();
   readonly requestTemplate = input<TemplateRef<RequestContext>>();
 
@@ -45,25 +42,12 @@ export class TaskQuestions {
         answer: (answer) => void this.questions.answerRequest(request, answer),
         release: () => {
           void this.questions.releaseRequest(request);
-          this.open();
+          this.conversations.openTerminal(this.entry().task.id);
         },
       })),
     })),
   );
-  /** The agent waits on something only its terminal shows. */
-  protected readonly inTerminal = computed(
-    () =>
-      this.asked().length === 0 &&
-      this.sandboxExits().length === 0 &&
-      this.entry().task.status === TaskStatus.TaskStatusWaitingForInput,
-  );
-
   constructor() {
     this.exits.showIn(this, this.sandboxExits);
-  }
-
-  protected open(): void {
-    this.selection.select(this.entry().task.id);
-    this.panels.closeFactory();
   }
 }

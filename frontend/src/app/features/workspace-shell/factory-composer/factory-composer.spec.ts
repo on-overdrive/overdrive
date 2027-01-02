@@ -102,8 +102,7 @@ describe('FactoryComposer', () => {
 
   it('completes a mention with the keyboard, then sends to its agent', async () => {
     await type('@');
-    expect(options()).toEqual(['This workflow', 'Fix login', 'Light theme']);
-    await press('ArrowDown');
+    expect(options()).toEqual(['Fix login', 'Light theme']);
     await press('ArrowDown');
     await press('Enter');
     expect(field().value).toBe('@light-theme ');
@@ -118,29 +117,12 @@ describe('FactoryComposer', () => {
     expect(field().value).toBe('');
   });
 
-  it('writes to the chosen task without a mention', async () => {
+  it('is for the workflow, never for the chosen task, which has its own field', async () => {
     selected.set(login);
     await fixture.whenStable();
-    await type('rebase it');
-    await press('Enter');
-    expect(instructions.send).toHaveBeenCalledExactlyOnceWith(
-      [login.task],
-      'rebase it',
-      expect.anything(),
-    );
-    expect(assistant.ask).not.toHaveBeenCalled();
-  });
-
-  it('asks to change the workflow without a task, or with its mention', async () => {
     await type('add a stage for the tests');
     await press('Enter');
-    expect(assistant.ask).toHaveBeenLastCalledWith('add a stage for the tests');
-    selected.set(login);
-    await type('@fac');
-    expect(options()).toEqual(['This workflow']);
-    await type('@factory: improve it');
-    await press('Enter');
-    expect(assistant.ask).toHaveBeenLastCalledWith('improve it');
+    expect(assistant.ask).toHaveBeenCalledExactlyOnceWith('add a stage for the tests');
     expect(instructions.send).not.toHaveBeenCalled();
   });
 
@@ -155,8 +137,7 @@ describe('FactoryComposer', () => {
     plan.run!();
     await fixture.whenStable();
     expect(chips()[1].querySelector('span')!.textContent).toBe('Plan');
-    selected.set(login);
-    await fixture.whenStable();
+    await type('@fix-login hello');
     expect(element().querySelector('app-factory-assistant-chips')).toBeNull();
   });
 
@@ -172,9 +153,8 @@ describe('FactoryComposer', () => {
   });
 
   it('leads to the answer of the agent written to', async () => {
-    selected.set(login);
-    await fixture.whenStable();
-    await type('rebase it');
+    showTask.mockImplementation((entry) => selected.set(entry));
+    await type('@fix-login rebase it');
     await press('Enter');
     instructions.send.mock.lastCall![2].run();
     expect(showTask).toHaveBeenCalledExactlyOnceWith(login);
@@ -228,10 +208,9 @@ describe('FactoryComposer', () => {
   it('sends the images pasted for the message', async () => {
     fixture.destroy();
     TestBed.inject(ChatDraftStore).keep('factory', {
-      text: 'look',
+      text: '@fix-login look',
       attachments: [{ preview: 'blob:1', path: '/images/1.png' }],
     });
-    selected.set(login);
     await create();
     expect(element().querySelector('app-chat-attachments img')).not.toBeNull();
     await press('Enter');

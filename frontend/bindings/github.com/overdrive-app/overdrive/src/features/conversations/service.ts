@@ -128,6 +128,14 @@ export function Interrupt(taskID: string, terminalID: string): $CancellablePromi
 }
 
 /**
+ * LastWords returns the last thing the first agent of a task said. When the
+ * transcript is at knownRevision, it says so without the text.
+ */
+export function LastWords(taskID: string, knownRevision: string): $CancellablePromise<$models.LastWords> {
+    return $Call.ByID(2533414485, taskID, knownRevision);
+}
+
+/**
  * PastConversations returns the other conversations Claude Code kept for the
  * folder of the agent of a terminal, the latest first, as its /resume lists them.
  */

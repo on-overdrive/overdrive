@@ -1,0 +1,25 @@
+<div class="box" (click)="field.focus()">
+  <textarea
+    #field
+    rows="1"
+    [attr.aria-label]="placeholder() | t"
+    [placeholder]="placeholder() | t"
+    [readOnly]="sending()"
+    [attr.aria-busy]="sending()"
+    (input)="messages.write(task().id, field.value)"
+    (keydown)="press($event)"
+  ></textarea>
+  <button
+    type="button"
+    class="send"
+    [disabled]="!ready()"
+    [title]="'Send' | t"
+    [attr.aria-label]="'Send' | t"
+    (click)="$event.stopPropagation(); send()"
+  >
+    <app-icon name="push" [size]="14" />
+  </button>
+</div>
+<button type="button" class="respond" (click)="conversationWanted.emit()">
+  {{ 'or respond in the conversation' | t }}
+</button>

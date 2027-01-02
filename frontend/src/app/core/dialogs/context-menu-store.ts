@@ -39,6 +39,8 @@ export interface OpenMenu extends MenuOptions {
   y: number;
   /** The top of the element it opened from, when there is one: the menu opens over it for lack of room under. */
   anchorTop?: number;
+  /** The button the keyboard opened it from: the focus goes to the menu, then back there. */
+  opener?: HTMLElement;
 }
 
 /** Shows one menu at a time, at the pointer or under a button. */
@@ -56,7 +58,12 @@ export class ContextMenuStore {
   /** Opens the menu under the element that was clicked. */
   openBelow(event: MouseEvent, items: MenuItem[], options: MenuOptions = {}): void {
     event.stopPropagation();
-    this.openUnder(event.currentTarget as HTMLElement, items, options);
+    const element = event.currentTarget as HTMLElement;
+    this.openUnder(element, items, options);
+    // A click without a pointer comes from Enter or the space bar.
+    if (event.detail === 0) {
+      this.menu.update((menu) => menu && { ...menu, opener: element });
+    }
   }
 
   /**

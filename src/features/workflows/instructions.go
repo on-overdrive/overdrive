@@ -6,6 +6,9 @@ import "strings"
 type Agents interface {
 	// Runs reports whether the first agent of a task runs.
 	Runs(taskID string) (bool, error)
+	// TakesMessages reports whether that agent can be given one: some only take
+	// them in their terminal.
+	TakesMessages(taskID string) (bool, error)
 	// Tell gives a message of the user to the first agent of a task, which
 	// starts again with it when it does not run.
 	Tell(instruction Instruction) error
@@ -46,6 +49,12 @@ type Instruction struct {
 // ask before it resumes a costly conversation.
 func (service *Service) AgentRuns(taskID string) (bool, error) {
 	return service.agents.Runs(taskID)
+}
+
+// TakesMessages reports whether the agent of a task can be written to from the
+// factory, so that the interface offers no field that always fails.
+func (service *Service) TakesMessages(taskID string) (bool, error) {
+	return service.agents.TakesMessages(taskID)
 }
 
 // Instruct sends a message of the user to the agent of a task: the one of
@@ -113,7 +122,7 @@ func (service *Service) sendTo(current place, instruction Instruction) error {
 	}
 	arrived := current
 	arrived.stage, arrived.owner = target, target.Owner
-	added := step{by: MoverUser, session: service.sessionOf(current.taskID)}
+	added := service.stepBy(MoverUser, current.taskID, "")
 	wanted, err := service.conversationIn(arrived, &current, added.session)
 	if err != nil {
 		return err

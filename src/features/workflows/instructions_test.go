@@ -57,6 +57,8 @@ func (agents *toldAgents) Switch(instruction Instruction, choice AgentChoice) er
 
 func (agents *toldAgents) Runs(string) (bool, error) { return !agents.stopped, nil }
 
+func (agents *toldAgents) TakesMessages(string) (bool, error) { return true, nil }
+
 func (agents *toldAgents) Rest(string) (Rest, bool) {
 	rest := agents.rest
 	rest.Runs = !agents.stopped

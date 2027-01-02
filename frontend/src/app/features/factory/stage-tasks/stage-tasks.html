@@ -13,8 +13,10 @@
       [tests]="entry.tests"
     />
     <span class="words">
-      <span class="title">{{ entry.task.title }}</span>
-      <span class="project">{{ projects.find(entry.task.projectId)?.name }}</span>
+      <span class="title" [title]="entry.task.title">{{ entry.task.title }}</span>
+      @if (projects.find(entry.task.projectId); as project) {
+        <span class="project" [title]="project.name">{{ project.name }}</span>
+      }
     </span>
     <span class="status" [style.color]="entry.look.color">{{ entry.look.label | t }}</span>
   </button>

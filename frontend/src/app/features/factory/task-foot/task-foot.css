@@ -1,0 +1,23 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+/* Over the whole width, where the buttons of a narrow panel start their text
+ * at its edge. */
+:host .button {
+  width: 100%;
+  min-height: 32px;
+  text-align: center;
+}
+app-icon {
+  flex: none;
+}
+/* It points to where the language ends. */
+:host-context([dir='rtl']) .onward {
+  transform: scaleX(-1);
+}

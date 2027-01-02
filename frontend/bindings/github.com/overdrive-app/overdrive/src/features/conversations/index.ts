@@ -12,6 +12,7 @@ export type {
     BackgroundShellDetails,
     Command,
     Conversation,
+    LastWords,
     Message,
     Part,
     PastConversation,

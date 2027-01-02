@@ -6,7 +6,7 @@ import type { AwaitedAnswer } from '@backend/features/conversations';
 import { Decision, type Exit } from '@backend/features/sandboxexits';
 import { ToastStore } from '@core/notifications/toast-store';
 import { SandboxExitsStore } from '@core/workspace/sandbox-exits-store';
-import { SelectionStore } from '@core/workspace/selection-store';
+import { AGENT_CONVERSATIONS } from '../agent-conversations';
 import type { FactoryTask } from '../factory-task';
 import { QuestionsStore } from '../questions-store';
 import { TaskQuestions } from './task-questions';
@@ -15,8 +15,9 @@ import { TaskQuestions } from './task-questions';
   imports: [TaskQuestions],
   template: `
     <app-task-questions [entry]="entry()" [requestTemplate]="request" />
-    <ng-template #request let-request let-answer="answer">
+    <ng-template #request let-request let-answer="answer" let-release="release">
       <button class="allow" (click)="answer({ allow: true })">{{ request.tool.name }}</button>
+      <button class="release" (click)="release()">Release</button>
     </ng-template>
   `,
 })
@@ -31,6 +32,7 @@ describe('TaskQuestions', () => {
   const calls: unknown[][] = [];
   const exits = signal<Partial<Exit>[]>([]);
   const decide = vi.fn();
+  const openTerminal = vi.fn();
   let fixture: ComponentFixture<Host>;
   let store: QuestionsStore;
 
@@ -49,7 +51,7 @@ describe('TaskQuestions', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: ToastStore, useValue: { showFailure: vi.fn() } },
-        { provide: SelectionStore, useValue: { select: vi.fn() } },
+        { provide: AGENT_CONVERSATIONS, useValue: { open: vi.fn(), openTerminal } },
         { provide: SandboxExitsStore, useValue: { exits, showIn: vi.fn(), decide } },
       ],
     });
@@ -106,15 +108,16 @@ describe('TaskQuestions', () => {
     await vi.waitFor(() => expect(calls).toEqual([['request', { allow: true }]]));
   });
 
-  it('shows nothing of another task, and sends to the terminal for the rest', async () => {
+  it('shows the terminal of the task for a request the user answers there', async () => {
+    const request = { id: 'request', terminalId: 'agent', tool: { name: 'Bash' } };
+    const host = await show({ requests: [request] as AwaitedAnswer['requests'] });
+    host.querySelector<HTMLElement>('.release')!.click();
+    expect(openTerminal).toHaveBeenCalledExactlyOnceWith('task');
+  });
+
+  it('shows nothing of another task', async () => {
     const host = await show({ taskId: 'other', asksForTrust: true });
     expect(host.querySelector('.card')).toBeNull();
-    fixture.componentInstance.entry.update((entry) => ({
-      ...entry,
-      task: { ...entry.task, status: TaskStatus.TaskStatusWaitingForInput },
-    }));
-    fixture.detectChanges();
-    expect(host.querySelectorAll('.card')).toHaveLength(1);
   });
 
   it('asks for a command outside the sandbox here rather than in the terminal', async () => {

@@ -11,6 +11,7 @@ import (
 
 	"github.com/overdrive-app/overdrive/src/domain"
 	"github.com/overdrive-app/overdrive/src/shared/eventbus"
+	"github.com/overdrive-app/overdrive/src/shared/failures"
 )
 
 // TestedChange is the work a list of cases is written for.
@@ -25,6 +26,9 @@ type TestedChange struct {
 	// Fingerprint differs as soon as the change does.
 	Fingerprint string
 }
+
+// ErrNothingChanged tells that a task has no work to test yet.
+var ErrNothingChanged = errors.New("the branch of this task has no change to test yet")
 
 // WrittenTests is what the writer answered.
 type WrittenTests struct {
@@ -47,7 +51,7 @@ type TestQuestion struct {
 // Testers write the cases to test, apart from the agent that did the work.
 type Testers interface {
 	// Change reads the work of a task, and what changed in it since a commit
-	// when there is one.
+	// when there is one. It gives ErrNothingChanged for a task without work.
 	Change(ctx context.Context, taskID string, since string) (TestedChange, error)
 	// Write asks an agent that changes nothing, in a conversation of its own.
 	Write(ctx context.Context, question TestQuestion) (WrittenTests, error)
@@ -234,7 +238,26 @@ func (tests *TestService) Write(taskID string) error {
 	if !found || !current.forUser() {
 		return conflict("an agent works on this task: its cases are written when it comes back to you")
 	}
+	// Trying again shows at once, even when it fails at once too.
+	if err := tests.change(taskID, func(list *TestList) error {
+		list.State, list.Problem = TestsWriting, ""
+		return nil
+	}); err != nil {
+		return err
+	}
 	tests.start(current, true, true)
+	return nil
+}
+
+// LookForChanges has the cases of a task written once its branch has changes,
+// for one that had none: the user may have made them, which no turn of an agent
+// tells.
+func (service *Service) LookForChanges(taskID string) error {
+	list, err := service.repository.testList(taskID)
+	if err != nil || list.State != TestsUnchanged {
+		return err
+	}
+	service.followTestsAfterTurn(taskID)
 	return nil
 }
 
@@ -387,6 +410,10 @@ func (tests *TestService) begin(taskID string, visit int, run *testRun, problem 
 	if err != nil {
 		return TestList{}, false, err
 	}
+	unchanged := errors.Is(problem, ErrNothingChanged)
+	if !asked && unchanged && list.State == TestsUnchanged {
+		return TestList{}, false, nil
+	}
 	if problem != nil {
 		// Nothing tells whether the results still hold.
 		run.fingerprint = unknownFingerprint
@@ -399,8 +426,10 @@ func (tests *TestService) begin(taskID string, visit int, run *testRun, problem 
 	err = tests.edit(taskID, func(edited *TestList) error {
 		edited.outdate(run.fingerprint)
 		switch {
+		case unchanged && wanted:
+			edited.State, edited.Problem = TestsUnchanged, ""
 		case problem != nil && wanted:
-			edited.State, edited.Problem = TestsFailed, problem.Error()
+			edited.fail(problem, tests.now())
 		case wanted:
 			edited.State, edited.Problem = TestsWriting, ""
 		}
@@ -436,13 +465,17 @@ func (tests *TestService) end(taskID string, run *testRun, change TestedChange, 
 			err = list.take(reply)
 		}
 		if err != nil {
-			list.State, list.Problem = TestsFailed, err.Error()
+			list.fail(err, tests.now())
 			return nil
 		}
 		list.State, list.Problem, list.Writer, list.WrittenAt = TestsWritten, "", written.Writer, tests.now()
 		list.writtenFor = change.Commit
 		return nil
 	})
+}
+
+func (list *TestList) fail(problem error, at time.Time) {
+	list.State, list.Problem, list.FailedAt = TestsFailed, failures.Text(problem), at
 }
 
 // withFailures adds to a message of the user the cases that fail, for an agent

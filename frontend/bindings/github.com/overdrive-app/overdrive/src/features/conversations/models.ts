@@ -134,6 +134,35 @@ export interface Conversation {
 }
 
 /**
+ * LastWords is the last thing an agent said in its conversation.
+ */
+export interface LastWords {
+    /**
+     * Supported is false for agents whose transcript cannot be read.
+     */
+    "supported": boolean;
+
+    /**
+     * Revision changes whenever the transcript does; passed back, it saves
+     * sending what did not change.
+     */
+    "revision": string;
+    "changed": boolean;
+
+    /**
+     * Text is empty while the agent said nothing.
+     */
+    "text": string;
+
+    /**
+     * ToolUnderWay tells that a tool the agent called has not returned: an
+     * agent that waits for the user then may ask for a permission, which no
+     * message can answer.
+     */
+    "toolUnderWay": boolean;
+}
+
+/**
  * Message is a turn of the user or of the agent.
  */
 export interface Message {

@@ -1,6 +1,7 @@
 package workflows
 
 import (
+	"errors"
 	"fmt"
 	"slices"
 	"testing"
@@ -64,5 +65,56 @@ func TestATaskThatComesBackTooOftenGoesToTheUser(t *testing.T) {
 	round()
 	if standing, _ := Standing(service, "task"); standing.Stage.ForUser {
 		t.Fatal("the rounds did not start again")
+	}
+}
+
+func actsOf(t *testing.T, service *Service) []Act {
+	t.Helper()
+	moves, err := service.Moves("task")
+	must(t, err)
+	acts := []Act{}
+	for _, move := range moves {
+		acts = append(acts, move.Act)
+	}
+	return acts
+}
+
+func TestTheHistoryTellsWhatTheUserDidInAStage(t *testing.T) {
+	service, agents := returned(t)
+	workflows, _ := service.List()
+	build := Placement{TaskID: "task", WorkflowID: workflows[0].ID, StageID: "build"}
+	taken := build
+	taken.Owner = OwnerHuman
+	// The second time changes nothing, and adds nothing.
+	for _, placement := range []Placement{taken, taken, build} {
+		must(t, service.Place(placement))
+	}
+	agents.refused = errors.New("it asks for a permission")
+	_, err := Move(service, "task", "Check", "", false)
+	must(t, err)
+	if err := service.Resume("task"); err == nil {
+		t.Fatal("resumed an agent that cannot be told")
+	}
+	agents.refused = nil
+	must(t, service.Resume("task"))
+	want := []Act{"", ActTaken, ActGivenBack, "", ActResumed}
+	if acts := actsOf(t, service); !slices.Equal(acts, want) {
+		t.Fatalf("acts = %q, want %q", acts, want)
+	}
+}
+
+func TestResumingAnAgentLeavesItsRoundsCounted(t *testing.T) {
+	stage := Stage{ID: "build", Owner: OwnerAgent, MaximumRounds: 2}
+	history := []TaskMove{
+		{FromStageID: "check", ToStageID: "build", MovedBy: MoverAgent},
+		{FromStageID: "check", ToStageID: "build", MovedBy: MoverAgent},
+		{FromStageID: "build", ToStageID: "build", MovedBy: MoverUser, Act: ActResumed},
+	}
+	if rounds := stage.rounds(history); rounds != 2 {
+		t.Fatalf("rounds = %d, want 2", rounds)
+	}
+	history[2].Act = ActGivenBack
+	if rounds := stage.rounds(history); rounds != 1 {
+		t.Fatalf("rounds = %d once the task was given back, want 1", rounds)
 	}
 }

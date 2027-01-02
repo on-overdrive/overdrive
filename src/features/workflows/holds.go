@@ -11,6 +11,7 @@ import (
 
 	"github.com/overdrive-app/overdrive/src/domain"
 	"github.com/overdrive-app/overdrive/src/shared/database"
+	"github.com/overdrive-app/overdrive/src/shared/failures"
 )
 
 const (
@@ -160,7 +161,23 @@ func (service *Service) Resume(taskID string) error {
 		next.instruction = wanted.in(Instruction{TaskID: taskID, Message: current.reminder(held.reason)})
 		next.restarts = wanted.isOther()
 	}
-	return service.deliverOwed(next, held)
+	if err := service.deliverOwed(next, held); err != nil {
+		return err
+	}
+	service.noteResumed(current)
+	return nil
+}
+
+// noteResumed adds to the history that the user had an agent go on. The agent
+// has its message by then, so a line that cannot be written undoes nothing.
+func (service *Service) noteResumed(current place) {
+	if _, err := recordMove(service.repository.database, current.taskID, TaskMove{
+		WorkflowID: current.workflow.ID, FromStageID: current.stage.ID, FromStage: current.stage.Name,
+		ToStageID: current.stage.ID, ToStage: current.stage.Name, MovedAt: service.now(), MovedBy: MoverUser, Act: ActResumed,
+		Agent: service.providerOf(current.taskID),
+	}); err != nil {
+		slog.Error("recording that a task goes on", "task", current.taskID, "error", err)
+	}
 }
 
 // deliverOwed delivers an instruction in place of a hold, which stays when
@@ -214,7 +231,7 @@ func (service *Service) holdBack(next handOver, problem error) {
 		reason = HoldStopped
 	}
 	held := holdOf(next, reason, service.now())
-	held.detail = problem.Error()
+	held.detail = failures.Text(problem)
 	service.keep(held)
 }
 
@@ -352,7 +369,7 @@ func (service *Service) tryAgain(next handOver, held hold) {
 	}
 	next.automatic = true
 	if err := service.agents.MayWorkAlone(held.taskID); err != nil {
-		if err.Error() != held.detail {
+		if failures.Text(err) != held.detail {
 			service.holdBack(next, err)
 		}
 		return

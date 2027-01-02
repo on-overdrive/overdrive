@@ -1,0 +1,67 @@
+<tr role="row" class="line" [class.alone]="!taskShown()">
+  <td role="cell" class="time">
+    <time [attr.datetime]="line().at" [title]="when()">{{ since() }}</time>
+  </td>
+  @if (taskShown()) {
+    <td role="cell" class="task">
+      <div class="names">
+        @if (entry()) {
+          <button type="button" class="link title" [title]="title()" (click)="showTask()">
+            {{ title() }}
+          </button>
+        } @else {
+          <span class="title" [class.quiet]="deleted()" [title]="title()">{{ title() }}</span>
+        }
+        @if (place(); as place) {
+          <span class="place quiet" [title]="place">{{ place }}</span>
+        }
+      </div>
+    </td>
+  }
+  <td role="cell" class="event">
+    <div class="told">
+      @if (line().detailed) {
+        <button
+          type="button"
+          class="what"
+          [class.failed]="line().what.failed"
+          [title]="what()"
+          [attr.aria-expanded]="open()"
+          (click)="open.set(!open())"
+        >
+          <app-icon [class.open]="open()" name="chevronRight" [size]="12" />
+          <span>{{ what() }}</span>
+        </button>
+      } @else {
+        <span class="what" [class.failed]="line().what.failed" [title]="what()">{{ what() }}</span>
+      }
+      @if (line().events.length > 1) {
+        <span class="quiet">{{ '{count} times' | t: { count: line().events.length } }}</span>
+      }
+      @for (fact of line().facts; track fact.text) {
+        <!-- A branch has a name of any length; the other facts are short sentences. -->
+        <span
+          class="fact"
+          [class.failed]="fact.failed"
+          [class.named]="fact.values['branch']"
+          [title]="fact.values['branch'] ? (fact.text | t: fact.values) : ''"
+          >{{ fact.text | t: fact.values }}</span
+        >
+      }
+      @if (line().reported) {
+        <span class="fact">{{ 'Found in the report' | t }}</span>
+      }
+    </div>
+  </td>
+  <td role="cell" class="short" [attr.data-label]="'By' | t">{{ line().by | t }}</td>
+  <td role="cell" class="short" [title]="agent()" [attr.data-label]="'Agent' | t">
+    <span [class.quiet]="!line().agent">{{ agent() }}</span>
+  </td>
+</tr>
+@if (open() && line().detailed) {
+  <tr role="row" class="details">
+    <td role="cell" [attr.colspan]="taskShown() ? 5 : 4">
+      <app-factory-history-details [line]="line()" [textTemplate]="textTemplate()" />
+    </td>
+  </tr>
+}

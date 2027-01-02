@@ -1,7 +1,9 @@
 package app
 
 import (
+	"bytes"
 	"errors"
+	"log/slog"
 	"slices"
 	"strings"
 	"testing"
@@ -88,12 +90,21 @@ func TestTheBaseOfATaskIsWhereItsPullRequestGoes(t *testing.T) {
 		"none known, unreachable":      {readForge{connected: true, err: unreachable}, false, others, false},
 		"once open, not connected now": {readForge{err: unreachable}, true, others, false},
 	}
+	var logged bytes.Buffer
+	before := slog.Default()
+	slog.SetDefault(slog.New(slog.NewTextHandler(&logged, nil)))
+	t.Cleanup(func() { slog.SetDefault(before) })
 	for name, testCase := range cases {
+		logged.Reset()
 		adapter := workflowChecks{tasks: tasks.NewRepository(connection), projects: projects.NewRepository(connection), forge: testCase.forge}
 		task := domain.Task{ID: "task", ProjectID: "project", StartPoint: "develop"}
 		bases, err := adapter.basesOf(task, testCase.hasPullRequest)
 		if !slices.Equal(bases.Branches, testCase.want) || bases.Required != slices.Equal(testCase.want, []string{"stable"}) || errors.Is(err, checks.ErrUnknownTarget) != testCase.unknown {
 			t.Errorf("%s: bases = %+v, %v", name, bases, err)
+		}
+		// Without a forge, as for a project without a remote, there is nothing to tell.
+		if told := logged.Len() > 0; told != (name == "none known, unreachable") {
+			t.Errorf("%s: logged %q", name, logged.String())
 		}
 	}
 }
@@ -142,5 +153,32 @@ func TestAnAgentRestsUnlessItWorksOrLeadsWork(t *testing.T) {
 	featureServices.orchestrator.SetStatus("task", domain.TaskStatusCreating)
 	if _, rests := adapter.Rest("task"); rests {
 		t.Fatal("a task being prepared rests")
+	}
+}
+
+func TestAStoppedAgentTakesMessagesWhenItStartsWithOne(t *testing.T) {
+	paths, err := applicationpaths.ResolveAt(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	featureServices, err := newServicesAt(paths, terminalhost.Local{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer featureServices.shutdown()
+	if _, err := featureServices.database.Exec(`INSERT INTO projects (id, name, path, base_branch, created_at) VALUES ('project', 'p', '/p', 'main', '')`); err != nil {
+		t.Fatal(err)
+	}
+	adapter := workflowAgents{
+		agents: teamAgents{tasks: featureServices.taskRepository, agents: taskAgentsOf(featureServices)}, tasks: featureServices.Tasks,
+	}
+	for provider, takes := range map[string]bool{"claude-code": true, "codex": true, "opencode": true, "pi": true, "kimi": false} {
+		if _, err := featureServices.database.Exec(`INSERT INTO tasks (id, project_id, title, branch, worktree_path, start_point, provider_identifier, status, created_at, updated_at)
+			VALUES (?, 'project', 't', ?, ?, '', ?, 'idle', '', '')`, provider, provider, "/"+provider, provider); err != nil {
+			t.Fatal(err)
+		}
+		if got, err := adapter.TakesMessages(provider); err != nil || got != takes {
+			t.Errorf("TakesMessages(%s) = %v, %v, want %v", provider, got, err, takes)
+		}
 	}
 }

@@ -5,8 +5,10 @@
     (contextmenu)="$event.preventDefault(); store.close()"
   ></div>
   <div
+    #panel
     class="menu"
     role="menu"
+    (keydown)="moveFocus($event)"
     [class.fixed]="menu.searchPlaceholder"
     [class.above]="placement()?.bottom !== undefined"
     [style.left.px]="menu.x"

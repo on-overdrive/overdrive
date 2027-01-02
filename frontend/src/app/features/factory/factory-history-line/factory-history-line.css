@@ -1,0 +1,195 @@
+td {
+  padding: var(--space-3) var(--space-4);
+  vertical-align: baseline;
+  overflow-wrap: anywhere;
+}
+/* Each row is a rounded block, apart from the next one by what shows between
+ * them: two rows of the task beside stay two. */
+.line td,
+.details td {
+  border-block: 1px solid transparent;
+  background-clip: padding-box;
+}
+.line td:first-child {
+  border-start-start-radius: var(--radius-md);
+  border-end-start-radius: var(--radius-md);
+}
+.line td:last-child {
+  border-start-end-radius: var(--radius-md);
+  border-end-end-radius: var(--radius-md);
+}
+.line:hover td,
+:host(.unfolded) td {
+  background-color: var(--color-hover);
+}
+:host(.shown) td {
+  background-color: var(--color-active);
+}
+/* A row and its details are one block. */
+:host(.unfolded) .line td {
+  border-block-end: none;
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
+.details td {
+  padding: 0 var(--space-4) var(--space-4);
+  border-block-start: none;
+  border-end-start-radius: var(--radius-md);
+  border-end-end-radius: var(--radius-md);
+}
+.time {
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+/* On one line, whole or cut. */
+.short,
+.title,
+.place,
+.what,
+.what span,
+.fact.named {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.names {
+  display: flex;
+  gap: var(--space-3);
+  align-items: baseline;
+}
+.title {
+  min-width: 0;
+}
+.place {
+  flex: none;
+  max-width: 50%;
+}
+/* The result comes beside the event, or under it when there is no room. */
+.told {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  align-items: baseline;
+}
+.told > * {
+  max-width: 100%;
+}
+.task,
+.event {
+  color: var(--color-text-strong);
+}
+.quiet,
+.fact {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+.link,
+button.what {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.link:hover,
+button.what:hover span {
+  text-decoration: underline;
+}
+button.what {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: baseline;
+}
+.what.failed,
+.fact.failed {
+  color: var(--color-danger);
+}
+app-icon {
+  flex: none;
+  transition: transform var(--duration-fast);
+}
+/* It points to where the language ends, then down. */
+:host-context([dir='rtl']) app-icon {
+  transform: scaleX(-1);
+}
+app-icon.open,
+:host-context([dir='rtl']) app-icon.open {
+  transform: rotate(90deg);
+}
+@container (max-width: 800px) {
+  :host {
+    display: block;
+    margin-block-end: var(--space-1);
+    padding: var(--space-4);
+    border-radius: var(--radius-md);
+  }
+  :host(:hover),
+  :host(.unfolded) {
+    background-color: var(--color-hover);
+  }
+  :host(.shown) {
+    background-color: var(--color-active);
+  }
+  .line {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+  }
+  /* The whole block has the background. */
+  :host .line td,
+  :host .details td {
+    padding: 0;
+    border: none;
+    background: none;
+  }
+  /* The task and the time on a line, what happened under them. */
+  .task {
+    flex: 1;
+    min-width: 0;
+  }
+  .names {
+    display: block;
+  }
+  .title,
+  .place {
+    display: block;
+    max-width: 100%;
+  }
+  .time {
+    order: 1;
+  }
+  .event {
+    order: 2;
+    flex: 1 0 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+  /* Without the task, the event comes first. */
+  .alone .event {
+    order: 0;
+    flex: 1;
+  }
+  /* It has its line with the time alone: who did it goes under them. */
+  .alone::after {
+    order: 2;
+    flex: 0 0 100%;
+    content: '';
+  }
+  td[data-label] {
+    order: 3;
+    max-width: 100%;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+  td[data-label]::before {
+    content: attr(data-label) ': ';
+  }
+  .details,
+  .details td {
+    display: block;
+  }
+  .details {
+    margin-block-start: var(--space-4);
+  }
+}

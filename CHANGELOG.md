@@ -45,14 +45,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   first: click one to start it in the workflow at once.
 - In the factory, the agent picks the project of a new task from what you write or
   from its issue. Choose the project yourself in the same place.
-- Ask to change or improve a workflow in the message field of the factory, with no
-  task chosen or with @factory. The agent tells what it changed, and Undo puts the
+- Ask to change or improve a workflow in the message field of the factory. The agent tells what it changed, and Undo puts the
   workflow back. Choose its model and effort there, or the Plan mode to see the
   change before it applies, and dictate with the microphone.
 - Questions asked to Claude Code outside a task, such as a change of workflow, the
   choice of a project or the triage of a review, use the default Claude account.
 - Switch the factory between Graph and Chat: the chat shows the conversation with
   the agent of the chosen task, or what was said of the workflow without one.
+- History, beside Graph, Chat and Stats, tells what happened to the tasks of every
+  workflow, the last things first: moves, checks, who did it and with which agent.
+  Filter it by task, agent or result, search it, the reports too, and turn its
+  pages. Unfold a line for its report and the output of its checks. History, in
+  the menu of a task, opens it on that task.
 - Find your workflows again in the New workflow screen: your favorites, and those
   you changed lately. Closing a workflow keeps it there, to open it again as you
   left it. Mark one as a favorite with its star, or from the menu of its tab.
@@ -75,14 +79,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the six dots at its top onto the other to swap them, and resize them from the
   space between.
   They look like the split panes of a terminal.
-- The details of a task in the factory show its history: each move, who made it,
-  the reports of the agents and what the checks gave.
 - The factory tells when a task stalls: its agent stopped, ended its turn
   without finishing its stage, could not get its instruction, or had its checks
   cut short when Overdrive closed. The task counts among those waiting for you,
-  tells why in its details, and Resume has its agent go on. One held back while
-  your usage is high goes on by itself once it drops, and an agent about to take
-  over still does after a restart.
+  tells why in its details, and a button there has its agent go on. One held
+  back while your usage is high goes on by itself once it drops, and an agent
+  about to take over still does after a restart.
 - Bring the latest base into the branch of a task before its checks, with an
   option of its stage, so two tasks that each pass do not break the base
   together. Conflicts go back to the agent.
@@ -186,6 +188,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   agent stay out too, and closing a workflow keeps its tasks for when it opens
   again.
 - A light runs around the mark of the tasks whose agent works, in the factory.
+- The details of a task in the factory tell where it is, show what its agent last
+  said, and have a field to answer it: a stopped agent starts again with your
+  message. At the bottom, always in view, one button at most does what comes
+  next, such as having the agent go on or opening the pull request, with a
+  sentence that tells why, over Open the conversation. Click the title to rename
+  the task. The rest, such as the folder of its worktree, is behind the `…`
+  button, and the switch between Agent and You is gone. The message field under
+  the graph is for the workflow, and for the tasks mentioned with @, no more for
+  the chosen one.
 - The menus of a project and of a bot conversation gather the groups and
   folders to move it to in a submenu, Move to group or Move to folder, instead
   of one entry for each.
@@ -201,6 +212,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- In the factory, a task without a change on its branch says that there is
+  nothing to test yet, instead of an error, and its cases are written once there
+  is one. Nothing asks to review or to merge it meanwhile. Errors of the factory read as sentences, those kept before too, and
+  Write the cases again shows that it tries, then when it failed.
+- In French, a time past reads “il y a 4 min”, no more “-4 min”.
 - Closing Overdrive while it creates a worktree no longer loses it. It waits for
   git to finish, up to 10 seconds, and its task keeps the worktree, where you can
   start the agent once Overdrive is open again.

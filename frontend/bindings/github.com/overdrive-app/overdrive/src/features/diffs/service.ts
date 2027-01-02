@@ -26,6 +26,13 @@ export function AgainstBase(worktreePath: string, baseRevision: string): $Cancel
 }
 
 /**
+ * DiffersFromBase reports whether the worktree changed since it left the base.
+ */
+export function DiffersFromBase(worktreePath: string, baseRevision: string): $CancellablePromise<boolean> {
+    return $Call.ByID(1837598808, worktreePath, baseRevision);
+}
+
+/**
  * HidesSubmoduleEdits reports whether the changes of a worktree leave out the
  * edits inside its submodules: once an agent ran in a sandbox there, git does
  * not look into them, as it would run the programs they set up.

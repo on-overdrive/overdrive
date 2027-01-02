@@ -1,87 +1,106 @@
+/* Only what is over the foot scrolls: the foot never covers its end, nor the
+ * field that has the focus. */
 :host {
+  display: grid;
+  grid-template-rows: minmax(120px, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  height: 100%;
+}
+.content {
+  /* What is hidden from view in it, such as the labels read aloud, scrolls with it. */
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
-  align-items: flex-start;
+  padding: var(--space-2) var(--space-6) var(--space-6);
+  overflow-y: auto;
+}
+app-task-foot {
+  padding: var(--space-5) var(--space-6) var(--space-6);
+  border-top: 1px solid var(--color-border);
 }
 .top {
   display: flex;
   gap: var(--space-4);
-  justify-content: space-between;
-  width: 100%;
-}
-.back,
-.status,
-dt {
-  display: inline-flex;
-  gap: var(--space-2);
   align-items: center;
 }
-.back,
-.link {
+.back {
+  display: inline-flex;
+  flex: 1;
+  gap: var(--space-2);
+  align-items: center;
+  min-width: 0;
   padding: 0;
   border: none;
   background: none;
+  color: var(--color-text-muted);
+  text-align: start;
   cursor: pointer;
 }
-.back {
-  min-width: 0;
-  color: var(--color-text-muted);
-  overflow-wrap: anywhere;
-  text-align: start;
+/* A name is cut at the end rather than broken inside a word. */
+.back span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.back:hover,
-.link {
+.back app-icon,
+.status,
+.top app-icon-button {
+  flex: none;
+}
+.back:hover {
   color: var(--color-text-strong);
 }
-.link {
-  text-decoration: underline;
+/* It points to where the language starts. */
+:host-context([dir='rtl']) .back app-icon {
+  transform: scaleX(-1);
 }
 .status {
   font-weight: 600;
 }
-h3,
-h4,
-dl,
-dd {
-  margin: 0;
-}
-h3 {
-  color: var(--color-text-strong);
-  font-size: var(--text-lg);
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-dl {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: var(--space-4) var(--space-6);
-}
-dt,
-h4,
-.condition {
-  color: var(--color-text-muted);
-}
-.words > span {
-  margin-inline-start: var(--space-2);
-}
-.path {
-  font-family: var(--font-mono);
-  font-size: var(--text-sm);
-  overflow-wrap: anywhere;
-  user-select: text;
-}
-section,
-.actions {
+.where {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: var(--space-3);
 }
-h4 {
-  width: 100%;
+h4,
+p {
+  margin: 0;
+}
+h4,
+summary {
+  margin-bottom: var(--space-2);
+  color: var(--color-text-muted);
   font-size: var(--text-sm);
   font-weight: 500;
+  overflow-wrap: anywhere;
 }
-.failing {
+section {
+  color: var(--color-text-strong);
+  user-select: text;
+}
+.sentence {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  overflow-wrap: anywhere;
+}
+.sentence p + p,
+.quiet {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+summary {
   color: var(--color-danger);
+  cursor: pointer;
+}
+pre {
+  max-height: 200px;
+  margin: 0;
+  overflow: auto;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
 }

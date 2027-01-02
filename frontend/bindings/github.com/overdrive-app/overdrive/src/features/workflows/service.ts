@@ -76,6 +76,13 @@ export function History(): $CancellablePromise<$models.KeptWorkflow[] | null> {
 }
 
 /**
+ * HistoryChoices returns what the history can be filtered by.
+ */
+export function HistoryChoices(): $CancellablePromise<$models.HistoryChoices> {
+    return $Call.ByID(3716138054);
+}
+
+/**
  * Holds returns the tasks that stalled in the stage they are in.
  */
 export function Holds(): $CancellablePromise<$models.Hold[] | null> {
@@ -98,10 +105,28 @@ export function List(): $CancellablePromise<$models.Workflow[] | null> {
 }
 
 /**
+ * LookForChanges has the cases of a task written once its branch has changes,
+ * for one that had none: the user may have made them, which no turn of an agent
+ * tells.
+ */
+export function LookForChanges(taskID: string): $CancellablePromise<void> {
+    return $Call.ByID(1054066533, taskID);
+}
+
+/**
  * Moves returns the history of a task, oldest first.
  */
 export function Moves(taskID: string): $CancellablePromise<$models.TaskMove[] | null> {
     return $Call.ByID(628977284, taskID);
+}
+
+/**
+ * PastMoves returns a page of what happened to the tasks of every workflow, the
+ * newest first. The lines of a deleted task are among them, without what was
+ * said. What repeats is one line, whatever is filtered: a page never cuts it.
+ */
+export function PastMoves(filter: $models.HistoryFilter): $CancellablePromise<$models.HistoryPage> {
+    return $Call.ByID(4273276340, filter);
 }
 
 /**
@@ -163,4 +188,12 @@ export function SetFavorite(id: string, favorite: boolean): $CancellablePromise<
  */
 export function TakeOut(taskID: string): $CancellablePromise<void> {
     return $Call.ByID(1025519043, taskID);
+}
+
+/**
+ * TakesMessages reports whether the agent of a task can be written to from the
+ * factory, so that the interface offers no field that always fails.
+ */
+export function TakesMessages(taskID: string): $CancellablePromise<boolean> {
+    return $Call.ByID(3634376250, taskID);
 }

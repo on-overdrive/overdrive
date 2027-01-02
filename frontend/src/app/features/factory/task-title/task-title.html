@@ -1,0 +1,23 @@
+@if (editing()) {
+  <input
+    #field
+    class="text-input"
+    autofocus
+    [attr.aria-label]="'Task title' | t"
+    [attr.aria-invalid]="refused()"
+    [attr.aria-describedby]="refused() ? 'task-title-problem' : null"
+    [value]="task().title"
+    (input)="refused.set(false)"
+    (keydown)="press($event, field.value)"
+    (blur)="leave(field.value)"
+  />
+  @if (refused()) {
+    <p id="task-title-problem" role="alert">{{ 'Give the task a title' | t }}</p>
+  }
+} @else {
+  <h3>
+    <button #shown type="button" [title]="'Click to rename' | t" (click)="edit()">
+      {{ task().title }}<app-icon name="edit" [size]="13" />
+    </button>
+  </h3>
+}

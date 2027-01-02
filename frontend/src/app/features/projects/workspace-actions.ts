@@ -27,8 +27,7 @@ import { issueKeyOf } from '@features/tasks/branch-naming';
 import { AgentsStore } from '@core/workspace/agents-store';
 import { ACCOUNT_PROVIDER, ClaudeAccountsStore } from '@core/workspace/claude-accounts-store';
 import { BranchGroupsStore } from '@core/workspace/branch-groups-store';
-import { EditorsStore } from '@core/workspace/editors-store';
-import { onMacOS } from '@core/runtime/desktop-host';
+import { OpenFolderMenu } from '@core/workspace/open-folder-menu';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { WorktreeHookSetupStore } from '@features/worktree-hook-setup/worktree-hook-setup-store';
 import { ProjectFilterStore } from './project-filter-store';
@@ -57,7 +56,7 @@ export class WorkspaceActions {
   private readonly trackers = inject(IssueTrackersStore);
   private readonly branchGroups = inject(BranchGroupsStore);
   private readonly prompts = inject(PromptStore);
-  private readonly editors = inject(EditorsStore);
+  private readonly openFolderMenu = inject(OpenFolderMenu);
   private readonly i18n = inject(I18nStore);
   private readonly withoutHooks = inject(WithoutHooks);
   private readonly filters = inject(ProjectFilterStore);
@@ -68,24 +67,6 @@ export class WorkspaceActions {
   private readonly claudeAccounts = inject(ClaudeAccountsStore);
   private readonly factory = inject(FactoryStore);
   private readonly panels = inject(PanelsStore);
-
-  /** Opens a folder in each installed editor, or in the file manager. */
-  private openInItems(folder: string): MenuItem[] {
-    const run = (operation: () => Promise<void>) => () =>
-      void operation().catch((error) => this.toasts.showFailure(error));
-    return [
-      ...this.editors.editors().map((editor) => ({
-        label: this.i18n.t('Open in {name}', { name: editor.name }),
-        icon: 'external' as const,
-        run: run(() => this.editors.open(editor.identifier, folder)),
-      })),
-      {
-        label: onMacOS() ? 'Reveal in Finder' : 'Show in the file manager',
-        icon: 'folder' as const,
-        run: run(() => this.editors.reveal(folder)),
-      },
-    ];
-  }
 
   /** The entries of the "+" button of the project list. */
   addProjectItems(): MenuItem[] {
@@ -130,7 +111,7 @@ export class WorkspaceActions {
         run: () => workspace && this.newAgent(workspace),
       },
       {},
-      ...this.openInItems(workspace?.worktreePath || project.path),
+      ...this.openFolderMenu.itemsFor(workspace?.worktreePath || project.path),
       {},
       {
         label: 'Rename the branch…',

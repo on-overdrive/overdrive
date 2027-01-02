@@ -41,6 +41,20 @@ const (
 	CheckInterrupted CheckResult = "interrupted"
 )
 
+// Act tells what the user did with a task that stayed in its stage.
+type Act string
+
+// Acts; empty for a move, for what agents and checks do, and for the lines
+// written before acts were kept.
+const (
+	// ActTaken tells that the user took the task from its agent.
+	ActTaken Act = "taken"
+	// ActGivenBack tells that the user gave the task to the agent.
+	ActGivenBack Act = "givenBack"
+	// ActResumed tells that the user had the agent of a stalled task go on.
+	ActResumed Act = "resumed"
+)
+
 // TaskMove is a line of the history of a task: a move from a stage to another
 // or, when both are the same, what happened in that stage.
 type TaskMove struct {
@@ -64,6 +78,9 @@ type TaskMove struct {
 	// Unconfined tells that the checks ran outside the sandbox of the agent, as
 	// the user allowed.
 	Unconfined bool `json:"unconfined"`
+	Act        Act  `json:"act"`
+	// Agent is the provider of the agent the task had then; empty when unknown.
+	Agent string `json:"agent"`
 	// session is the conversation of the agent when the task left the stage.
 	session Session
 }
@@ -83,6 +100,8 @@ type step struct {
 	// unconfined tells that the checks ran outside the sandbox of the agent.
 	unconfined bool
 	session    Session
+	// agent is the provider of the agent of the task.
+	agent string
 	// recorded is the line of the checks that ran for this move; zero without.
 	recorded int64
 }
@@ -90,6 +109,26 @@ type step struct {
 // Moves returns the history of a task, oldest first.
 func (service *Service) Moves(taskID string) ([]TaskMove, error) {
 	return service.repository.moves(taskID)
+}
+
+// stepBy is what someone does with a task, with the agent and the conversation
+// it has before it moves.
+func (service *Service) stepBy(mover Mover, taskID string, report string) step {
+	return step{
+		by: mover, report: strings.TrimSpace(report),
+		session: service.sessionOf(taskID), agent: service.providerOf(taskID),
+	}
+}
+
+// providerOf is the provider of the agent of a task; empty when unknown, since
+// a task moves without one too.
+func (service *Service) providerOf(taskID string) string {
+	agent, err := service.agents.Choice(taskID)
+	if err != nil {
+		slog.Warn("reading the agent of a task", "task", taskID, "error", err)
+		return ""
+	}
+	return agent.ProviderIdentifier
 }
 
 // sessionOf is the conversation of the agent of a task; empty when unknown,
@@ -115,7 +154,7 @@ func (service *Service) moveTo(current place, target Stage, added step) (place, 
 		ID: added.recorded, WorkflowID: current.workflow.ID,
 		FromStageID: current.stage.ID, FromStage: current.stage.Name, ToStageID: target.ID, ToStage: target.Name,
 		MovedAt: service.now(), MovedBy: added.by, Report: added.report, Checks: added.checks, Output: added.output, Base: added.base,
-		Unconfined: added.unconfined, session: added.session,
+		Unconfined: added.unconfined, Agent: added.agent, session: added.session,
 	}
 	placement := Placement{TaskID: current.taskID, WorkflowID: current.workflow.ID, StageID: target.ID}
 	arrived := current
@@ -158,6 +197,8 @@ func (stage Stage) rounds(history []TaskMove) int {
 	for _, move := range history {
 		here := move.ToStageID == stage.ID
 		switch {
+		case move.Act == ActResumed:
+			// It changes nothing to who has the task, nor to where it is.
 		case move.MovedBy == MoverUser:
 			rounds = 0
 			if here {
@@ -171,7 +212,7 @@ func (stage Stage) rounds(history []TaskMove) int {
 }
 
 const moveColumns = `id, workflow_id, from_stage_id, from_stage, to_stage_id, to_stage, moved_at, moved_by, report,
-	session_id, provider_identifier, checks, output, stopped, base, unconfined`
+	session_id, provider_identifier, checks, output, stopped, base, unconfined, act, agent`
 
 func (repository *Repository) moves(taskID string) ([]TaskMove, error) {
 	rows, err := repository.database.Query(`SELECT `+moveColumns+` FROM workflow_moves WHERE task_id = ? ORDER BY id`, taskID)
@@ -196,7 +237,7 @@ func scanMove(source row, others ...any) (TaskMove, error) {
 	var move TaskMove
 	var movedAt, base string
 	err := source.Scan(append(others, &move.ID, &move.WorkflowID, &move.FromStageID, &move.FromStage, &move.ToStageID, &move.ToStage,
-		&movedAt, &move.MovedBy, &move.Report, &move.session.ID, &move.session.ProviderIdentifier, &move.Checks, &move.Output, &move.Stopped, &base, &move.Unconfined)...)
+		&movedAt, &move.MovedBy, &move.Report, &move.session.ID, &move.session.ProviderIdentifier, &move.Checks, &move.Output, &move.Stopped, &base, &move.Unconfined, &move.Act, &move.Agent)...)
 	move.MovedAt = database.ParseTime(movedAt)
 	if err == nil && base != "" {
 		move.Base = &BaseStep{}
@@ -258,10 +299,10 @@ func recordMove(connection executor, taskID string, move TaskMove) (int64, error
 		base = string(encoded)
 	}
 	result, err := connection.Exec(`INSERT OR REPLACE INTO workflow_moves (`+moveColumns+`, task_id)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		identifier, move.WorkflowID, move.FromStageID, move.FromStage, move.ToStageID, move.ToStage,
 		database.FormatTime(move.MovedAt), string(move.MovedBy), move.Report, move.session.ID, move.session.ProviderIdentifier,
-		string(move.Checks), move.Output, move.Stopped, base, move.Unconfined, taskID)
+		string(move.Checks), move.Output, move.Stopped, base, move.Unconfined, string(move.Act), move.Agent, taskID)
 	if err != nil {
 		return 0, fmt.Errorf("recording the move of the task: %w", err)
 	}

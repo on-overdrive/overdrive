@@ -27,15 +27,42 @@ var diffArguments = []string{"-c", "core.quotePath=false", "diff", "--no-color",
 // commits, staged and unstaged changes, and untracked files.
 func AgainstBase(ctx context.Context, worktreePath string, baseRevision string) ([]domain.FileChange, error) {
 	runner := gitcommand.NewRunner(worktreePath)
-	mergeBase, err := runner.Run(ctx, "merge-base", baseRevision, "HEAD")
+	mergeBase, err := mergeBaseWith(ctx, runner, baseRevision)
 	if err != nil {
-		return nil, failures.Wrap(failures.KindGitFailed, "could not find where the branch left "+baseRevision, err)
+		return nil, err
 	}
-	output, err := runner.Run(ctx, append(diffArguments, strings.TrimSpace(mergeBase))...)
+	output, err := runner.Run(ctx, append(diffArguments, mergeBase)...)
 	if err != nil {
 		return nil, failures.Wrap(failures.KindGitFailed, "could not read the diff", err)
 	}
 	return withUntracked(ctx, runner, ParseUnifiedDiff(output))
+}
+
+// DiffersFromBase reports whether AgainstBase has something to show, without
+// reading the changes.
+func DiffersFromBase(ctx context.Context, worktreePath string, baseRevision string) (bool, error) {
+	runner := gitcommand.NewRunner(worktreePath)
+	mergeBase, err := mergeBaseWith(ctx, runner, baseRevision)
+	if err != nil {
+		return false, err
+	}
+	output, err := runner.Run(ctx, "diff", "--no-ext-diff", "--name-only", mergeBase)
+	if err != nil {
+		return false, failures.Wrap(failures.KindGitFailed, "could not read the diff", err)
+	}
+	if output != "" {
+		return true, nil
+	}
+	untracked, err := runner.Run(ctx, "ls-files", "--others", "--exclude-standard")
+	return untracked != "", err
+}
+
+func mergeBaseWith(ctx context.Context, runner *gitcommand.Runner, baseRevision string) (string, error) {
+	mergeBase, err := runner.Run(ctx, "merge-base", baseRevision, "HEAD")
+	if err != nil {
+		return "", failures.Wrap(failures.KindGitFailed, "could not find where the branch left "+baseRevision, err)
+	}
+	return strings.TrimSpace(mergeBase), nil
 }
 
 // Unstaged returns the changes of the worktree not yet in the index,

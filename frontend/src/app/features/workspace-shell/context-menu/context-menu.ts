@@ -2,6 +2,8 @@ import { NgTemplateOutlet } from '@angular/common';
 import {
   Component,
   type ElementRef,
+  Injector,
+  afterNextRender,
   computed,
   effect,
   inject,
@@ -11,6 +13,7 @@ import {
 import { ContextMenuStore, type MenuItem, type OpenMenu } from '@core/dialogs/context-menu-store';
 import { Icon } from '@shared/icon/icon';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
+import { focusFirstItem, moveFocus } from './menu-focus';
 import { placeMenu, placeSubmenu, type SubmenuPlacement } from './menu-placement';
 
 const ITEM_HEIGHT_PIXELS = 30;
@@ -42,6 +45,9 @@ interface OpenSubmenu {
 })
 export class ContextMenu {
   protected readonly store = inject(ContextMenuStore);
+  protected readonly moveFocus = moveFocus;
+  private readonly injector = inject(Injector);
+  private readonly menuElement = viewChild<ElementRef<HTMLElement>>('panel');
   private readonly searchField = viewChild<ElementRef<HTMLInputElement>>('search');
 
   /** What the user typed in the search field; empty for each new menu. */
@@ -112,6 +118,15 @@ export class ContextMenu {
   constructor() {
     // The search field takes the keyboard as soon as the menu opens.
     effect(() => this.searchField()?.nativeElement.focus());
+    effect((onCleanup) => {
+      const menu = this.store.menu();
+      if (menu?.opener && !menu.searchPlaceholder) {
+        afterNextRender(() => focusFirstItem(this.menuElement()?.nativeElement), {
+          injector: this.injector,
+        });
+        onCleanup(() => menu.opener?.focus());
+      }
+    });
   }
 
   /** Escape closes the menu alone, not the dialog it opened from. */

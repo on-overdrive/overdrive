@@ -1,90 +1,118 @@
-import { Component, computed, inject, input } from '@angular/core';
-import { Owner } from '@backend/features/workflows';
-import { ReviewsStore } from '@core/integrations/reviews-store';
-import { openExternalUrl } from '@core/runtime/external-link';
-import { AgentsStore } from '@core/workspace/agents-store';
-import { PanelsStore } from '@core/workspace/panels-store';
-import { ProjectsStore } from '@core/workspace/projects-store';
-import { SelectionStore } from '@core/workspace/selection-store';
+import { NgTemplateOutlet } from '@angular/common';
+import {
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  ElementRef,
+  inject,
+  input,
+  type TemplateRef,
+  untracked,
+  viewChild,
+} from '@angular/core';
+import type { DiffChangedEvent } from '@backend/domain';
+import { ContextMenuStore } from '@core/dialogs/context-menu-store';
+import { onRuntimeEvent } from '@core/runtime/runtime-events';
+import { Excerpt } from '@shared/excerpt/excerpt';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
+import { IconButton } from '@shared/icon-button/icon-button';
 import { Icon } from '@shared/icon/icon';
-import { pullRequestLook } from '@shared/review-states';
-import { SegmentedControl, type SegmentOption } from '@shared/segmented-control/segmented-control';
+import { AGENT_CONVERSATIONS } from '../agent-conversations';
+import { AgentWords } from '../agent-words';
 import { FactoryMenus } from '../factory-menus';
 import { FactoryStore } from '../factory-store';
-import { type FactoryTask } from '../factory-task';
-import { approvedStages, nextStages } from '../stage-paths';
-import { stageIcon } from '../stage-icon';
-import { TaskHold } from '../task-hold/task-hold';
-import { TaskHistory } from '../task-history/task-history';
+import type { FactoryTask } from '../factory-task';
+import { TaskChanges } from '../task-changes';
+import { TaskFoot } from '../task-foot/task-foot';
+import { TaskMessage } from '../task-message/task-message';
+import { TaskMoves } from '../task-moves';
+import { TaskPlace } from '../task-place/task-place';
+import { TaskQuestions, type RequestContext } from '../task-questions/task-questions';
+import { TaskSummary } from '../task-summary';
+import { TaskTitle } from '../task-title/task-title';
 import { TestList } from '../test-list/test-list';
 
-/** A task of the factory: where it works, who it is for, and where it can go. */
+/** A task of the factory: where it is, what its agent said, and what to do or answer. */
 @Component({
   selector: 'app-task-details',
-  imports: [TranslatePipe, Icon, SegmentedControl, TaskHistory, TaskHold, TestList],
+  imports: [
+    Excerpt,
+    Icon,
+    IconButton,
+    NgTemplateOutlet,
+    TaskFoot,
+    TaskMessage,
+    TaskPlace,
+    TaskQuestions,
+    TaskTitle,
+    TestList,
+    TranslatePipe,
+  ],
+  providers: [AgentWords, TaskMoves, TaskSummary],
   templateUrl: './task-details.html',
   styleUrl: './task-details.css',
 })
 export class TaskDetails {
   protected readonly store = inject(FactoryStore);
-  protected readonly menus = inject(FactoryMenus);
-  private readonly agents = inject(AgentsStore);
-  private readonly panels = inject(PanelsStore);
-  private readonly projects = inject(ProjectsStore);
-  private readonly reviews = inject(ReviewsStore);
-  private readonly selection = inject(SelectionStore);
+  protected readonly summary = inject(TaskSummary);
+  private readonly words = inject(AgentWords);
+  private readonly changes = inject(TaskChanges);
+  private readonly contextMenu = inject(ContextMenuStore);
+  private readonly history = inject(TaskMoves);
+  private readonly menus = inject(FactoryMenus);
+  protected readonly conversations = inject(AGENT_CONVERSATIONS);
 
   readonly entry = input.required<FactoryTask>();
+  readonly requestTemplate = input<TemplateRef<RequestContext>>();
+  /** What draws the text of an agent, which the chat knows. */
+  readonly textTemplate = input<TemplateRef<{ $implicit: string }>>();
 
-  protected readonly owners: SegmentOption<Owner>[] = [
-    { value: Owner.OwnerAgent, label: 'Agent', icon: 'agent' },
-    { value: Owner.OwnerHuman, label: 'You', icon: 'user' },
-  ];
-  /** Whether the user has the work of the agent to look at. */
-  protected readonly toReview = computed(
-    () => this.entry().owner === Owner.OwnerHuman && this.entry().task.worktreePath !== '',
-  );
-  protected readonly project = computed(
-    () => this.projects.find(this.entry().task.projectId)?.name ?? '',
-  );
-  protected readonly agent = computed(() =>
-    this.agents.displayName(this.entry().task.providerIdentifier),
-  );
-  protected readonly pullRequest = computed(() => {
-    const pullRequest = this.reviews.reviewOf(this.entry().task.id)?.pullRequest;
-    return pullRequest ? { ...pullRequest, look: pullRequestLook(pullRequest) } : undefined;
-  });
-  /** The stages that may follow, with the condition to go there. */
-  protected readonly nextStages = computed(() => {
-    const { stage, tests } = this.entry();
-    const onward = approvedStages(this.store.workflow(), stage.id).map((next) => next.stage.id);
-    return nextStages(this.store.workflow(), stage.id).map((next) => ({
-      ...next,
-      // Moving on without them stays possible, but is seen.
-      unchecked: onward.includes(next.stage.id) && tests ? tests.total - tests.checked : 0,
-      failing: onward.includes(next.stage.id) ? (tests?.failed ?? 0) : 0,
-    }));
-  });
-  protected readonly otherWorkflows = computed(() =>
-    this.store
-      .workflows()
-      .filter((workflow) => workflow.id !== this.entry().workflowId)
-      .map((workflow) => ({ workflow, icon: stageIcon(workflow.icon) })),
-  );
+  private readonly content = viewChild.required<ElementRef<HTMLElement>>('content');
+  private readonly title = viewChild.required(TaskTitle);
+  protected readonly taskId = computed(() => this.entry().task.id);
 
-  protected assign(owner: Owner): void {
-    if (owner !== this.entry().owner) {
-      void this.store.assign(this.entry(), owner);
-    }
+  constructor() {
+    this.summary.entry = this.entry;
+    // The entry is another object each time something happens to the task.
+    effect(() => {
+      const { id } = this.entry().task;
+      untracked(() => {
+        this.readChanges();
+        void this.history.read(id);
+        void this.words.follow(id);
+      });
+    });
+    // The user changes the worktree too, here or in another application.
+    const readChanges = () => this.readChanges();
+    window.addEventListener('focus', readChanges);
+    const stop = onRuntimeEvent<DiffChangedEvent>('diff:changed', ({ taskId }) => {
+      if (taskId === this.taskId()) {
+        this.readChanges();
+      }
+    });
+    inject(DestroyRef).onDestroy(() => {
+      window.removeEventListener('focus', readChanges);
+      stop();
+    });
+    // Another task shows from its start.
+    effect(() => {
+      this.taskId();
+      this.content().nativeElement.scrollTo?.({ top: 0 });
+    });
   }
 
-  protected open(): void {
-    this.selection.select(this.entry().task.id);
-    this.panels.closeFactory();
+  private readChanges(): void {
+    void this.changes.read(this.entry().task);
   }
 
-  protected openPullRequest(url: string): void {
-    void openExternalUrl(url);
+  protected openMenu(event: MouseEvent): void {
+    const action = this.summary.next()?.action;
+    const items = this.menus.forDetails(this.entry(), {
+      action,
+      stageId: action === 'move' ? this.summary.stepContext().stage?.id : undefined,
+      rename: () => this.title().edit(),
+    });
+    this.contextMenu.openBelow(event, items);
   }
 }

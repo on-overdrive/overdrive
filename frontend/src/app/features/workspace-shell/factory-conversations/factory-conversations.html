@@ -44,5 +44,6 @@
   }
 }
 @if (!views.agentChatShown()) {
-  <app-factory-composer />
+  <!-- Hidden beside the history, it keeps what was written and waits for its answer. -->
+  <app-factory-composer [hidden]="views.historyShown()" />
 }

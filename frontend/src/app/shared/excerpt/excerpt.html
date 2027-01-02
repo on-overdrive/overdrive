@@ -1,0 +1,16 @@
+<!-- The keyboard may reach what is cut, such as a link: it then shows. -->
+<div
+  #window
+  class="window"
+  [class.cut]="!open()"
+  [class.long]="long() && !open()"
+  [style.--lines]="lines()"
+  (focusin)="open.set(true)"
+>
+  <div #whole><ng-content /></div>
+</div>
+@if (long()) {
+  <button type="button" [attr.aria-expanded]="open()" (click)="open.set(!open())">
+    {{ (open() ? 'Show less' : 'Show more') | t }}
+  </button>
+}

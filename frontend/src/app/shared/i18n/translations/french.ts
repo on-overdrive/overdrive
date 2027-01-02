@@ -2568,8 +2568,6 @@ export const FRENCH: Record<string, string> = {
     'Overdrive s’est fermé avant que les cas soient écrits',
   'Nothing to test by hand, says {agent}: {reason}':
     'Rien à tester à la main, selon {agent} : {reason}',
-  'Written by {agent}, which did not do the work: it may have missed cases':
-    'Écrits par {agent}, qui n’a pas fait le travail : des cas peuvent manquer',
   'Send the failing cases to {stage}': 'Renvoyer les cas en échec vers {stage}',
   'Write the cases': 'Écrire les cas',
   'Write the cases again': 'Réécrire les cas',
@@ -2593,7 +2591,35 @@ export const FRENCH: Record<string, string> = {
     'Quand une tâche arrive, un agent qui n’a pas fait le travail lit les changements et liste ce qu’il faut essayer à la main. Vous cochez chaque cas, et renvoyez ceux qui échouent',
   Report: 'Rapport',
   History: 'Historique',
-  'Show the whole history': 'Afficher tout l’historique',
+  'More actions': 'Plus d’actions',
+  'Click to rename': 'Cliquez pour renommer',
+  'Give the task a title': 'Donnez un titre à la tâche',
+  'Show more': 'Afficher plus',
+  'Show less': 'Afficher moins',
+  'Answer the agent…': 'Répondre à l’agent…',
+  'Write to the agent…': 'Écrire à l’agent…',
+  'Open the conversation': 'Ouvrir la conversation',
+  'Last message of {agent}': 'Dernier message de {agent}',
+  'Its agent is at work': 'Son agent travaille',
+  'Its agent stopped on an error': 'Son agent s’est arrêté sur une erreur',
+  'This agent only takes messages in its terminal':
+    'Cet agent ne reçoit de messages que dans son terminal',
+  'Copy the name of the branch': 'Copier le nom de la branche',
+  'Written by {agent}: it may have missed cases':
+    'Écrits par {agent} : des cas ont pu lui échapper',
+  'Copy the path': 'Copier le chemin',
+  'The checks of its project run: the task moves on once they pass':
+    'Les vérifications de son projet tournent : la tâche avance dès qu’elles réussissent',
+  'Started in {stage}': 'Commencée à l’étape {stage}',
+  'Moved to {stage}': 'Passée à l’étape {stage}',
+  'Sent back to {stage}': 'Renvoyée à l’étape {stage}',
+  'Taken over': 'Prise en main',
+  'Given back to the agent': 'Rendue à l’agent',
+  'Changed hands': 'A changé de mains',
+  'Left for you to merge': 'À fusionner par vous',
+  'Came back too often': 'Revenue trop souvent',
+  '{count} times': '{count} fois',
+  Resumed: 'Agent relancé',
   'Output of the checks': 'Sortie des vérifications',
   Checks: 'Vérifications',
   'Checks passed': 'Vérifications réussies',
@@ -2635,15 +2661,69 @@ export const FRENCH: Record<string, string> = {
   'Paused until usage drops': 'En pause jusqu’à la baisse de l’usage',
   'Automatic work is paused for now: the task goes on by itself once usage drops, if its agent still runs':
     'Le travail automatique est en pause : la tâche reprend d’elle-même quand l’usage baisse, si son agent tourne encore',
-  'Its agent did not get the instruction of this stage':
-    'Son agent n’a pas reçu l’instruction de cette étape',
-  'Its agent stopped before finishing this stage':
-    'Son agent s’est arrêté avant de finir cette étape',
-  'Its agent ended its turn without finishing this stage: it may wait for your answer':
-    'Son agent a fini son tour sans finir cette étape : il attend peut-être votre réponse',
   'Overdrive closed while the checks of the project ran':
     'Overdrive s’est fermé pendant les vérifications du projet',
   'Checks interrupted': 'Vérifications interrompues',
   'The stages of the factory that ask for checks run this command in the worktree before a task moves on. Agents cannot change it':
     'Les étapes de la factory qui demandent des vérifications lancent cette commande dans le worktree avant qu’une tâche avance. Les agents ne peuvent pas la modifier',
+  'The agent did not get its instruction for {stage}':
+    'L’agent n’a pas reçu son instruction pour {stage}',
+  'The agent stopped before finishing {stage}': 'L’agent s’est arrêté avant de finir {stage}',
+  'The agent ended its turn without finishing {stage}':
+    'L’agent a fini son tour sans terminer {stage}',
+  'Have the agent run the checks again': 'Faire relancer les vérifications par l’agent',
+  'Give the agent its instruction': 'Donner son instruction à l’agent',
+  'Have the agent go on now': 'Faire reprendre l’agent maintenant',
+  'Have the agent go on': 'Faire reprendre l’agent',
+  'Stop the checks and keep the task here': 'Arrêter les vérifications et garder la tâche ici',
+  'Open pull request #{number} on {forge}': 'Ouvrir la pull request #{number} sur {forge}',
+  'Move the task to {stage}': 'Déplacer la tâche vers {stage}',
+  'The agent gets what you noted on each failing case, with its screenshots':
+    'L’agent reçoit ce que vous avez noté sur chaque cas en échec, avec ses captures',
+  'The agent asks something that only its terminal shows':
+    'L’agent demande quelque chose que seul son terminal montre',
+  'This stage is yours: see what changed before the task moves on':
+    'Cette étape est à vous : voyez ce qui a changé avant que la tâche n’avance',
+  'The agent is done: see what it changed, then merge it':
+    'L’agent a terminé : voyez ce qu’il a changé, puis fusionnez-le',
+  'Some cases do not pass yet: merging pull request #{number} ends the task all the same':
+    'Des cas ne passent pas encore : fusionner la pull request #{number} finit quand même la tâche',
+  'Pull request #{number} is a draft: merge it once it is ready, to end the task':
+    'La pull request #{number} est un brouillon : fusionnez-la quand elle est prête, pour finir la tâche',
+  'Pull request #{number} is open: merge it to end the task':
+    'La pull request #{number} est ouverte : fusionnez-la pour finir la tâche',
+  'Some cases do not pass yet: the task can move on all the same':
+    'Des cas ne passent pas encore : la tâche peut quand même avancer',
+  'Every case passes: the task can move on': 'Tous les cas passent : la tâche peut avancer',
+  'This stage is yours: move the task on once you are done':
+    'Cette étape est à vous : faites avancer la tâche quand vous avez fini',
+  'or respond in the conversation': 'ou répondre dans la conversation',
+  'Open the folder': 'Ouvrir le dossier',
+  'Deleted task': 'Tâche supprimée',
+  'Not known': 'Inconnu',
+  'Not in the factory': 'Hors de la factory',
+  'All tasks': 'Toutes les tâches',
+  'All agents': 'Tous les agents',
+  'All results': 'Tous les résultats',
+  Failures: 'Échecs',
+  'Checks cut short': 'Vérifications interrompues avant la fin',
+  By: 'Par',
+  'Clear the filters': 'Effacer les filtres',
+  'No history yet': 'Pas encore d’historique',
+  'What happens to the tasks of every workflow shows here':
+    'Ce qui arrive aux tâches de tous les workflows s’affiche ici',
+  'Files in conflict': 'Fichiers en conflit',
+  'Search the history': 'Rechercher dans l’historique',
+  'Pages of the history': 'Pages de l’historique',
+  'Previous page': 'Page précédente',
+  'Next page': 'Page suivante',
+  'Page {page} of {pages}': 'Page {page} sur {pages}',
+  'Change the search or a filter, or clear them all':
+    'Changez la recherche ou un filtre, ou effacez-les tous',
+  'Found in the report': 'Trouvé dans le rapport',
+  'This branch has no change to test yet': 'Cette branche n’a pas encore de changement à tester',
+  'Writing the cases…': 'Écriture des cas…',
+  'This branch has no change: write to its agent, or move the task on all the same':
+    'Cette branche n’a aucun changement : écrivez à son agent, ou faites avancer la tâche quand même',
+  'This branch has no change to review yet': 'Cette branche n’a pas encore de changement à relire',
 };

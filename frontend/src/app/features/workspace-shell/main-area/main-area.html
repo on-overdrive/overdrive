@@ -5,9 +5,10 @@
 } @else if (panels.factoryOpen()) {
   @defer (on immediate) {
     <app-factory (projectWanted)="addProject($event)">
-      <ng-template let-request let-answer="answer" let-release="release">
+      <ng-template #agentRequest let-request let-answer="answer" let-release="release">
         <app-chat-request [request]="request" (answered)="answer($event)" (released)="release()" />
       </ng-template>
+      <ng-template #agentText let-text><app-markdown-text [text]="text" /></ng-template>
       <app-factory-conversations factoryComposer />
       <app-factory-task-context factoryTaskContext />
     </app-factory>

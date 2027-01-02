@@ -1,0 +1,87 @@
+/* The filters and the pages stay around the lines, which scroll alone. */
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+  min-height: 0;
+  padding: var(--space-6);
+  container-type: inline-size;
+}
+.filters {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+}
+.filters app-select-menu {
+  flex: 0 1 180px;
+  min-width: 120px;
+}
+.filters app-factory-history-search {
+  flex: 1 1 200px;
+  max-width: 320px;
+}
+.lines {
+  --header-height: 32px;
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  /* The rows have room around their text, which stays in line with the filters. */
+  margin-inline: calc(-1 * var(--space-4));
+  overflow-y: auto;
+  /* What takes the focus is not left under the header. */
+  scroll-padding-top: var(--header-height);
+}
+/* Widths that no content changes: what shows keeps its place under any filter.
+ * Each is what its longest usual text needs in any language. The task has the
+ * rest, or the event without one. */
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+}
+th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  box-sizing: border-box;
+  height: var(--header-height);
+  padding: 0 var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-background);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  text-align: start;
+}
+.time {
+  width: 96px;
+}
+.event {
+  width: 34%;
+}
+.by {
+  width: 124px;
+}
+.agent {
+  width: 116px;
+}
+/* Too narrow for columns: each line tells its cells one under the other. */
+@container (max-width: 800px) {
+  .lines {
+    --header-height: 0px;
+  }
+  table {
+    display: block;
+  }
+  thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+}

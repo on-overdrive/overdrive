@@ -111,6 +111,48 @@ func TestAgainstBaseIncludesCommitsChangesAndUntrackedFiles(t *testing.T) {
 	}
 }
 
+func TestABranchDiffersFromItsBaseOnceSomethingChanged(t *testing.T) {
+	for name, change := range map[string]func(repository string){
+		"nothing": func(string) {},
+		// The base moved on, not the branch.
+		"only the base": func(repository string) {
+			gittest.Run(t, repository, "checkout", "main")
+			gittest.Run(t, repository, "commit", "--allow-empty", "--message", "elsewhere")
+			gittest.Run(t, repository, "checkout", "feature")
+		},
+		"a commit": func(repository string) {
+			gittest.WriteFile(t, repository, "README.md", "# committed\n")
+			gittest.Run(t, repository, "commit", "--all", "--message", "change")
+		},
+		"a staged file": func(repository string) {
+			gittest.WriteFile(t, repository, "staged.txt", "new\n")
+			gittest.Run(t, repository, "add", "staged.txt")
+		},
+		"an edited file":    func(repository string) { gittest.WriteFile(t, repository, "README.md", "# edited\n") },
+		"an untracked file": func(repository string) { gittest.WriteFile(t, repository, "untracked.txt", "new\n") },
+	} {
+		t.Run(name, func(t *testing.T) {
+			repository := gittest.NewRepository(t)
+			gittest.Run(t, repository, "checkout", "-b", "feature")
+			change(repository)
+			differs, err := DiffersFromBase(context.Background(), repository, "main")
+			if err != nil {
+				t.Fatal(err)
+			}
+			changes, err := AgainstBase(context.Background(), repository, "main")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if want := name != "nothing" && name != "only the base"; differs != want || want != (len(changes) > 0) {
+				t.Fatalf("differs = %v, the review shows %d changes", differs, len(changes))
+			}
+		})
+	}
+	if _, err := DiffersFromBase(context.Background(), gittest.NewRepository(t), "gone"); err == nil {
+		t.Fatal("compared with a base that is gone")
+	}
+}
+
 func TestOfCommitReadsOneFileOfACommit(t *testing.T) {
 	repository := gittest.NewRepository(t)
 	gittest.WriteFile(t, repository, "README.md", "# changed\n")

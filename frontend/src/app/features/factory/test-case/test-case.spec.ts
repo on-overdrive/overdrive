@@ -42,6 +42,8 @@ describe('TestCase', () => {
     fixture.detectChanges();
     host = fixture.nativeElement as HTMLElement;
   }
+  /** The words of an element, without the glyphs of its icons. */
+  const label = (element: Element) => element.textContent!.replace(/\p{Co}/gu, '').trim();
   const box = () => host.querySelector<HTMLInputElement>('input[type="checkbox"]')!;
   const fails = () => host.querySelector<HTMLButtonElement>('.fails')!;
   const note = () => host.querySelector<HTMLTextAreaElement>('textarea');
@@ -64,13 +66,13 @@ describe('TestCase', () => {
   it('reports a failure, then tells it fails and how to take that back', () => {
     show({});
     const button = fails();
-    expect(button.textContent!.trim()).toBe('Report a failure');
-    expect(button.title).toBe('');
+    expect(label(button)).toBe('Report a failure');
+    expect(button.title).toBe('Report a failure');
     fixture.componentRef.setInput('test', { ...given, result: TestResult.TestFailed });
     fixture.detectChanges();
     // The same button, which keeps the focus.
     expect(fails()).toBe(button);
-    expect(button.textContent!.trim()).toBe('Failing');
+    expect(label(button)).toBe('Failing');
     expect(button.title).toBe('Click again to take the failure back');
     // Its label tells its state: pressed besides would say it twice.
     expect(button.hasAttribute('aria-pressed')).toBe(false);
@@ -78,18 +80,17 @@ describe('TestCase', () => {
     expect(store.check).toHaveBeenLastCalledWith('task', 2, '', '');
   });
 
-  it('puts its buttons under its words, in the order of the keyboard', () => {
+  it('has its buttons after its words, which the keyboard reaches', () => {
     show({});
-    expect(getComputedStyle(host.querySelector('.case')!).flexDirection).toBe('column');
-    const labels = [...host.querySelectorAll('.case > .buttons button')].map(
-      (button) => button.getAttribute('aria-label') ?? button.textContent!.trim(),
+    const labels = [...host.querySelectorAll('.case button')].map(
+      (button) => button.getAttribute('aria-label') ?? label(button),
     );
-    expect(labels).toEqual(['Report a failure', 'Edit the case', 'Remove the case']);
+    expect(labels).toEqual(['Edit the case', 'Remove the case', 'Report a failure']);
   });
 
-  it('tells of an older result under the buttons, which stay when it goes', () => {
+  it('tells of an older result under the words', () => {
     show({ before: TestResult.TestPassed });
-    const mark = host.querySelector('.buttons + .mark')!;
+    const mark = host.querySelector('.case > .mark')!;
     expect(mark.textContent).toContain('It passed before: check again');
     expect(box().getAttribute('aria-describedby')).toBe(mark.id);
     show({});

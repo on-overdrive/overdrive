@@ -74,9 +74,9 @@ any other issue. An issue already in the factory shows its task instead.
 
 ## Asking for a change
 
-With no task chosen, the message field under the graph changes the workflow: ask
-for a stage, for clearer instructions, or just to improve it. Write `@factory` to
-do so while a task is chosen. The default agent, Claude Code, Codex or OpenCode,
+The message field under the graph changes the workflow: ask for a stage, for
+clearer instructions, or just to improve it. Mention tasks with `@` to write to
+their agents instead; the details of a task have a field for its own. The default agent, Claude Code, Codex or OpenCode,
 gets the workflow, not your code. The change applies at once and *Undo* puts the
 workflow back. A stage that would work without asking for permission needs your
 agreement first.
@@ -87,7 +87,7 @@ change for you to apply, discard or discuss further. The microphone dictates.
 
 ## Reading the conversations
 
-*Graph*, *Chat* and *Stats*, at the top, switch what shows. The chat holds the
+*Graph*, *Chat*, *Stats* and *History*, at the top, switch what shows. The chat holds the
 conversation with the agent of the chosen task, and without one what was said of
 the workflow, kept on this computer. A menu goes from one to another. After a
 message sent from the graph, *See the conversation* leads to the answer.
@@ -194,8 +194,28 @@ to its agent. You can still move it to the end yourself, as you need to when its
 project has no pull requests. Final stages entered another way ask for no merge.
 Overdrive reads the pull requests every two minutes while its window shows.
 
-The details of a task show the report of the agent when it is your turn, and its
-history: each move, who made it, the reports and what the checks gave.
+The details of a task tell where it is, then what its agent last said, with a
+field to answer it. An agent that stopped gets the message when it starts again.
+What you write stays with its task until the agent has it. Enter sends, and
+Shift and Enter start a new line. When a stage waits for you, the cases to test or the report of the agent show
+there. A permission and a question with choices have their own buttons.
+
+What to do next stays at the bottom while the rest scrolls: a sentence tells why,
+over a button such as *Have the agent go on*, *Open pull request #12 on GitHub*
+or *Send the failing cases to Implementation*. Under it, *Open the conversation*
+leaves the factory for the agent of the task, in its worktree.
+
+A branch without a change has nothing to review nor to merge: the sentence says
+so, and the button, no longer the main one, moves the task on all the same. *Review
+the changes* is greyed in the menu until there is something to see.
+
+Overdrive reads the messages of Claude Code and Codex. For the others, the
+details tell the state of the task, and *Open the conversation* leads to their
+terminal. Kimi Code only takes messages there, as do custom commands while they run.
+
+Click the title to rename the task. The rest is behind the `…` button: the
+description, the review, the branch and the folder of the worktree, the other
+stages and workflows, giving the task to its agent or taking it, and removing it.
 
 ## The cases you test
 
@@ -208,9 +228,14 @@ you had; the templates come with it where you look at the work before the end.
   changes nothing. It gets what you first asked, the report of the agent, as a
   claim, and the changes of the branch. It waits for the agent at work to end its
   turn. A change with nothing to try by hand gets no case, and it says why.
-- Tick a case that passes. For one that fails, press *Report a failure*, tell what
-  happens instead and paste or add screenshots, up to 10 MB each. The button then
-  reads *Failing*, in red: click it again to take the failure back. Add, change
+- A branch without a change has nothing to test yet, and the list says so. The
+  cases are written once it has one: at the end of a turn of its agent, or when
+  you come back to the task or to Overdrive after changing it yourself.
+- When the cases cannot be written, the list tells why and when. *Write the cases
+  again* tries again.
+- Tick a case that passes. For one that fails, press the flag at the end of its
+  line, tell what happens instead and paste or add screenshots, up to 10 MB each.
+  The flag turns red: click it again to take the failure back. Add, change
   and remove cases: yours are never changed by an agent, and one you remove does
   not come back. No agent can tick a case.
 - *Send the failing cases* gives the task back to the stage of its agent, with
@@ -221,7 +246,7 @@ you had; the templates come with it where you look at the work before the end.
   marked *Checked before the last changes*. Without its answer, all are to check
   again.
 - The graph shows how many cases you checked on the mark of the task, in red when
-  one fails. Moving on with cases left stays possible: the buttons tell how many.
+  one fails. Moving on with cases left stays possible: the menu tells how many.
 
 The list stays when the view or Overdrive closes, and goes with the task, as do
 its screenshots. They are kept in the data folder of Overdrive, not in the
@@ -237,7 +262,7 @@ for you, when its agent:
 - could not get the instruction of the stage;
 - waited for checks that Overdrive cut short when it closed.
 
-Its details tell why, and *Resume* gives the agent what it was not told, or
+Its details tell why, over a button that gives the agent what it was not told, or
 reminds it of its stage. A message you write to the agent from the factory takes
 it along too. An agent that leads other tasks at work, or that asks
 you something, does not stall.
@@ -262,6 +287,36 @@ shows rather than a share. The average cost is that of Claude Code alone, at the
 API prices, for the finished tasks whose cost is known. Deleted tasks still
 count: their stages and times are kept, not their reports nor the output of their
 checks.
+
+## The history of the tasks
+
+*History*, at the top, tells what happened to the tasks of every workflow, the
+last things first: when, to which task, what, by whom, and the agent the task had.
+What repeats in a row is one line, with a count. Two changes of hands that undo
+each other do not show.
+
+- Filter it by task, by agent or by result: checks that passed, failures, and
+  checks cut short. A failure is a check that fails or changes files, a
+  base branch that cannot be merged in, or a task that came back too often.
+- Unfold a line for the exact time of each event, the report of the agent, the
+  files in conflict and the output of the checks.
+- Search for a task, a project, an event, a stage, an agent or a text of the
+  reports. What shows is found as it shows, in your language, without regard to
+  case and accents; `%`, `_` and quotes are plain characters. The times, the
+  output of the checks and the files in conflict are not searched. A line found by
+  what its agent said is marked *Found in the report*. Escape clears the search.
+- The filters and the search go together, and apply to the whole history. Past 50
+  lines, it comes in pages. What repeats counts once, on a page that holds it
+  whole. What happens while you read shows on the first page; the others stay as
+  they were when you opened it.
+- Click a task to show it beside. *History*, in its menu, keeps only its events.
+
+The message field waits under the other pages, with what you wrote in it.
+
+Each event records its agent since this page exists. An older one tells it only
+when it kept the conversation of that agent, and says *Not known* otherwise. The
+events of a deleted task stay, without its title, its reports nor the output of its
+checks, and go when its workflow is deleted too.
 
 ## Finding a workflow again
 

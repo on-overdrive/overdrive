@@ -6,6 +6,7 @@ import (
 	"log/slog"
 
 	"github.com/overdrive-app/overdrive/src/domain"
+	"github.com/overdrive-app/overdrive/src/shared/failures"
 )
 
 // AgentChoice is the agent that works in a stage, and how it runs; empty for
@@ -74,7 +75,7 @@ func ObserveAgentStatus(service *Service, change domain.AgentStatusChangedEvent)
 	if err := service.handOver(next); err != nil {
 		slog.Warn("handing a task over to the agent of its stage", "task", change.TaskID, "error", err)
 		service.holdBackThere(next, err)
-		service.announce(next.arrived, err.Error())
+		service.announce(next.arrived, failures.Text(err))
 	}
 }
 

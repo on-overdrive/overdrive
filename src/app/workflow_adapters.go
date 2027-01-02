@@ -33,6 +33,20 @@ func (adapter workflowAgents) Runs(taskID string) (bool, error) {
 	return found && agent.Running, err
 }
 
+// TakesMessages follows Tell: an agent that runs must tell when it asks for a
+// permission, and one that does not must start with a message.
+func (adapter workflowAgents) TakesMessages(taskID string) (bool, error) {
+	recipient := teams.Recipient{TaskID: taskID}
+	agent, found, err := adapter.agents.agentOf(recipient)
+	if err != nil || !found {
+		return false, err
+	}
+	if agent.Running {
+		return adapter.agents.CanBeTold(recipient), nil
+	}
+	return adapter.agents.agents.launcher.SupportsPrompt(agent.Agent), nil
+}
+
 // Tell follows the rule of conversations.TellForUser: from the factory, the user
 // does not see a permission the message could grant.
 func (adapter workflowAgents) Tell(instruction workflows.Instruction) error {
@@ -270,11 +284,13 @@ func (adapter workflowChecks) basesOf(task domain.Task, hasPullRequest bool) (ch
 		// Read even when something else of it was not.
 		return checks.Candidates{Branches: []string{pull.BaseBranch}, Required: true}, nil
 	}
-	// Without a connected forge, the pull request is not followed any more.
-	if err != nil && hasPullRequest && adapter.forge.IsConnected(task.WorktreePath) {
+	// Without a connected forge, the pull request is not followed any more, and
+	// that it cannot be read says nothing.
+	unread := err != nil && adapter.forge.IsConnected(task.WorktreePath)
+	if unread && hasPullRequest {
 		return checks.Candidates{}, fmt.Errorf("%w: %w", checks.ErrUnknownTarget, err)
 	}
-	if err != nil {
+	if unread {
 		slog.Info("reading the base of a pull request", "task", task.ID, "error", err)
 	}
 	compared, err := adapter.tasks.ComparisonBases()

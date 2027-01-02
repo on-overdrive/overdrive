@@ -6,6 +6,7 @@ import { IssueTrackersStore } from '@core/integrations/issue-trackers-store';
 import { ToastStore } from '@core/notifications/toast-store';
 import { FactoryStore } from '@features/factory/factory-store';
 import type { FactoryTask } from '@features/factory/factory-task';
+import { TaskDescriptions } from '@features/factory/task-descriptions';
 import { FactoryTaskContext } from './factory-task-context';
 
 const entry = (id: string, title: string) =>
@@ -54,7 +55,7 @@ describe('FactoryTaskContext', () => {
     await fixture.whenStable();
     await vi.waitFor(() => {
       fixture.detectChanges();
-      expect(button('description')).toBeDefined();
+      expect(element().textContent).toMatch(/Keep the cookie|The issue/);
     });
   }
 
@@ -75,7 +76,9 @@ describe('FactoryTaskContext', () => {
 
   it('saves the description, and nothing else of the context', async () => {
     await show(entry('1', 'Fix login'));
-    button('Edit the description')!.click();
+    const descriptions = TestBed.inject(TaskDescriptions);
+    expect(descriptions.written()).toBe(true);
+    descriptions.editing.set(true);
     await fixture.whenStable();
     element().querySelector('textarea')!.value = ' Drop the cookie ';
     button('Save')!.click();

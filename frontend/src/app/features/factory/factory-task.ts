@@ -17,8 +17,12 @@ export interface TaskLook {
   icon: IconName;
   color: string;
   label: string;
+  /** A shorter label, where the rest is told beside it. */
+  short?: string;
   /** Whether its agent works now. */
   working?: boolean;
+  /** Whether its agent failed. */
+  failed?: boolean;
 }
 
 /** A task in a stage of a workflow. */
@@ -70,6 +74,7 @@ const LOOKS: Record<TaskStatus, TaskLook> = {
     icon: 'close',
     color: 'var(--color-status-failed)',
     label: 'Failed',
+    failed: true,
   },
 };
 const YOUR_TURN: TaskLook = {
@@ -91,6 +96,7 @@ const PAUSED: TaskLook = {
   icon: 'pause',
   color: 'var(--color-status-idle)',
   label: 'Paused until usage drops',
+  short: 'Paused',
 };
 const DONE: TaskLook = { icon: 'check', color: 'var(--color-status-completed)', label: 'Done' };
 
@@ -100,6 +106,11 @@ const RESTING: ReadonlySet<TaskStatus> = new Set([
   TaskStatus.TaskStatusIdle,
   TaskStatus.TaskStatusCompleted,
 ]);
+
+/** Whether an agent asks the user something. */
+export function waitsForAnswer({ look }: FactoryTask): boolean {
+  return look === LOOKS[TaskStatus.TaskStatusWaitingForInput];
+}
 
 /** The agent a stage chose; undefined for a stage of the user, the end, or the agent of the task. */
 export function stageAgent(stage: Stage | undefined): AgentChoice | undefined {
