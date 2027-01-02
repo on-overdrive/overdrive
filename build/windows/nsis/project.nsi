@@ -38,7 +38,7 @@ Unicode true
     !define WAILS_INSTALL_SCOPE "user"
 !endif
 !ifndef INFO_COPYRIGHT
-    !define INFO_COPYRIGHT "(c) 2026, Clement Herve"
+    !define INFO_COPYRIGHT "(c) 2027, Clement Herve"
 !endif
 ####
 ## Include the wails tools
