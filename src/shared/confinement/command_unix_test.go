@@ -27,7 +27,7 @@ type sandboxed struct {
 
 func newSandboxed(t *testing.T) sandboxed {
 	t.Helper()
-	root := resolvedFolder(t)
+	root := folderInSight(t)
 	place := sandboxed{root: root, work: filepath.Join(root, "work"), secrets: filepath.Join(root, "secrets")}
 	temporary := filepath.Join(root, "temporary")
 	makeFolders(t, filepath.Join(place.work, "settings"), place.secrets, temporary)

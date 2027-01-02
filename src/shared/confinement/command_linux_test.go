@@ -1,6 +1,7 @@
 package confinement
 
 import (
+	"errors"
 	"fmt"
 	"net"
 	"os"
@@ -58,6 +59,55 @@ func dialOwn(address string) error {
 	}
 	defer listener.Close()
 	return dial("unix", address)
+}
+
+// folderInSight is a folder the sandbox shows as it is. That of the tests is in
+// the temporary folder, which the sandbox replaces by its own: there, a command
+// that writes outside its folders succeeds, on a file that is not the real one.
+func folderInSight(t *testing.T) string {
+	t.Helper()
+	folder, err := os.MkdirTemp("/var/tmp", "overdrive-test")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.RemoveAll(folder) })
+	place, err := filepath.EvalSymlinks(folder)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.HasPrefix(place, temporaryFolder+"/") || strings.HasPrefix(place, servicesFolder+"/") {
+		t.Fatalf("the sandbox does not show %s as it is", place)
+	}
+	return place
+}
+
+// The temporary folder of the computer is not that of the sandbox: what a
+// command writes there, by the same name, leaves the real file as it was.
+func TestAConfinedCommandHasATemporaryFolderOfItsOwn(t *testing.T) {
+	place := newSandboxed(t)
+	outside, err := os.CreateTemp(temporaryFolder, "overdrive-test")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.Remove(outside.Name()) })
+	_, err = outside.WriteString("outside")
+	if err = errors.Join(err, outside.Close()); err != nil {
+		t.Fatal(err)
+	}
+	if output, err := place.run(t, "cat "+outside.Name()); err == nil {
+		t.Errorf("it read the real file: %q", output)
+	}
+	if output, err := place.run(t, "echo changed > "+outside.Name()); err != nil {
+		t.Errorf("it cannot write in its temporary folder: %q, %v", output, err)
+	}
+	for path, want := range map[string]string{
+		outside.Name(): "outside",
+		filepath.Join(place.command.TemporaryFolder, filepath.Base(outside.Name())): "changed\n",
+	} {
+		if got, err := os.ReadFile(path); err != nil || string(got) != want {
+			t.Errorf("%s holds %q, %v", path, got, err)
+		}
+	}
 }
 
 // serve confines a program as one the user watches, started by this binary.

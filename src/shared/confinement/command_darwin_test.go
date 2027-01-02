@@ -47,3 +47,9 @@ func TestOnlyTheWayToAFolderInAHiddenOneShows(t *testing.T) {
 		}
 	}
 }
+
+// folderInSight is a folder the sandbox shows as it is.
+func folderInSight(t *testing.T) string {
+	t.Helper()
+	return resolvedFolder(t)
+}
