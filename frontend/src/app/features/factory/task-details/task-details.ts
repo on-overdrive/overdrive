@@ -2,6 +2,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import {
   Component,
   computed,
+  DestroyRef,
   effect,
   ElementRef,
   inject,
@@ -10,7 +11,9 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import type { DiffChangedEvent } from '@backend/domain';
 import { ContextMenuStore } from '@core/dialogs/context-menu-store';
+import { onRuntimeEvent } from '@core/runtime/runtime-events';
 import { Excerpt } from '@shared/excerpt/excerpt';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { IconButton } from '@shared/icon-button/icon-button';
@@ -20,6 +23,7 @@ import { AgentWords } from '../agent-words';
 import { FactoryMenus } from '../factory-menus';
 import { FactoryStore } from '../factory-store';
 import type { FactoryTask } from '../factory-task';
+import { TaskChanges } from '../task-changes';
 import { TaskFoot } from '../task-foot/task-foot';
 import { TaskMessage } from '../task-message/task-message';
 import { TaskMoves } from '../task-moves';
@@ -53,6 +57,7 @@ export class TaskDetails {
   protected readonly store = inject(FactoryStore);
   protected readonly summary = inject(TaskSummary);
   private readonly words = inject(AgentWords);
+  private readonly changes = inject(TaskChanges);
   private readonly contextMenu = inject(ContextMenuStore);
   private readonly history = inject(TaskMoves);
   private readonly menus = inject(FactoryMenus);
@@ -73,15 +78,32 @@ export class TaskDetails {
     effect(() => {
       const { id } = this.entry().task;
       untracked(() => {
+        this.readChanges();
         void this.history.read(id);
         void this.words.follow(id);
       });
+    });
+    // The user changes the worktree too, here or in another application.
+    const readChanges = () => this.readChanges();
+    window.addEventListener('focus', readChanges);
+    const stop = onRuntimeEvent<DiffChangedEvent>('diff:changed', ({ taskId }) => {
+      if (taskId === this.taskId()) {
+        this.readChanges();
+      }
+    });
+    inject(DestroyRef).onDestroy(() => {
+      window.removeEventListener('focus', readChanges);
+      stop();
     });
     // Another task shows from its start.
     effect(() => {
       this.taskId();
       this.content().nativeElement.scrollTo?.({ top: 0 });
     });
+  }
+
+  private readChanges(): void {
+    void this.changes.read(this.entry().task);
   }
 
   protected openMenu(event: MouseEvent): void {

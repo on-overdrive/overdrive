@@ -17,6 +17,7 @@ const SITUATIONS: Partial<Record<Situation, string>> = {
   checking: 'The checks of its project run: the task moves on once they pass',
   stopped:
     'It came back to this stage too often, so it is your turn: see what blocks it, then move it or give it back to its agent',
+  empty: 'This branch has no change: write to its agent, or move the task on all the same',
   toMerge: 'Its agent is done: merge its pull request to end the task, or ask for changes',
 };
 

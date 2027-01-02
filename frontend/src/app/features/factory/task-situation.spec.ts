@@ -37,6 +37,8 @@ interface Case {
   mergeable?: boolean;
   words?: string;
   inTerminal?: boolean;
+  /** Whether the branch has changes: it has, unless told; null while it is not known. */
+  changed?: boolean | null;
 }
 
 function judge(given: Case) {
@@ -57,12 +59,14 @@ function judge(given: Case) {
     const [total, checked, failed] = tests;
     entry = withTests(entry, { text: '', total, checked, failed });
   }
-  const situation = situationOf(entry, last ? [last as TaskMove] : []);
+  const changed = given.changed === null ? undefined : (given.changed ?? true);
+  const branch = { changed, mergeable };
+  const situation = situationOf(entry, last ? [last as TaskMove] : [], branch);
   const step = nextStepOf(entry, {
     situation,
     inTerminal: !!given.inTerminal,
     words: given.words ?? '',
-    mergeable,
+    ...branch,
     returnsTo: simple.stages![0],
     onward: approvedStages(simple, stage),
   });
@@ -104,6 +108,39 @@ describe('the state of a task and its next step', () => {
     ['too many rounds', { owner: human, last: { stopped: true } }, ['stopped', undefined]],
     ['a task to merge', { owner: human, last: merges, mergeable: true }, ['toMerge', 'merge']],
     ['a merge without pull request', { owner: human, last: merges }, ['toMerge', 'review']],
+    [
+      'a review not known to have a change',
+      { stage: 'review', changed: null },
+      [undefined, undefined],
+    ],
+    ['a review of no change', { stage: 'review', changed: false }, ['empty', 'quiet move']],
+    [
+      'a merge of no change',
+      { owner: human, last: merges, changed: false },
+      ['empty', 'quiet move'],
+    ],
+    [
+      'a pull request that merges into another branch',
+      { owner: human, last: merges, mergeable: true, changed: false },
+      ['toMerge', 'merge'],
+    ],
+    [
+      'cases of the user without a change',
+      { stage: 'review', tests: [1, 1, 0], changed: false },
+      [undefined, 'move'],
+    ],
+    [
+      'a stall without a change',
+      { hold: HoldReason.HoldTurnEnded, changed: false },
+      ['stalled', 'continue'],
+    ],
+    ['a task the user took, unchanged', { owner: human, changed: false }, [undefined, undefined]],
+    [
+      'too many rounds without a change',
+      { owner: human, last: { stopped: true }, changed: false },
+      ['stopped', undefined],
+    ],
+    ['the end without a change', { stage: 'done', changed: false }, [undefined, undefined]],
     ['a task the user took', { owner: human }, [undefined, undefined]],
     ['a review', { stage: 'review' }, [undefined, 'review']],
     ['cases to check', { stage: 'review', tests: [3, 1, 0] }, [undefined, 'quiet move']],

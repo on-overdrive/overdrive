@@ -55,7 +55,7 @@ export function stepWords(step: NextStep, entry: FactoryTask, context: StepConte
       };
     case 'move':
       return {
-        why: phrase(moveReason(step, entry)),
+        why: reason ?? phrase(moveReason(step, entry)),
         label: phrase('Move the task to {stage}', { stage: stage?.name ?? '' }),
         icon: 'next',
       };

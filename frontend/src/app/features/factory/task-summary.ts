@@ -1,4 +1,5 @@
 import { computed, inject, Injectable, type Signal } from '@angular/core';
+import { TestListState } from '@backend/features/workflows';
 import { ReviewsStore } from '@core/integrations/reviews-store';
 import { AgentsStore } from '@core/workspace/agents-store';
 import { SandboxExitsStore } from '@core/workspace/sandbox-exits-store';
@@ -9,6 +10,7 @@ import { waitsForAnswer, type FactoryTask } from './factory-task';
 import { FactoryViewStore } from './factory-view-store';
 import { QuestionsStore } from './questions-store';
 import { approvedStages } from './stage-paths';
+import { TaskChanges } from './task-changes';
 import { TaskMoves } from './task-moves';
 import { sentenceOf, speaksForItself, takesAnswer } from './task-sentences';
 import {
@@ -20,6 +22,7 @@ import {
   reportFor,
   sinceWhen,
   situationOf,
+  type BranchState,
 } from './task-situation';
 import type { StepContext } from './task-step-words';
 import { TestListsStore } from './test-lists-store';
@@ -33,6 +36,7 @@ const SUMMARY_LINES = 3;
 @Injectable()
 export class TaskSummary {
   private readonly agents = inject(AgentsStore);
+  private readonly changes = inject(TaskChanges);
   private readonly exits = inject(SandboxExitsStore);
   private readonly history = inject(TaskMoves);
   private readonly questions = inject(QuestionsStore);
@@ -51,12 +55,19 @@ export class TaskSummary {
     const pullRequest = this.reviews.reviewOf(this.entry().task.id)?.pullRequest;
     return ['open', 'draft'].includes(pullRequest?.state ?? '') ? pullRequest! : undefined;
   });
-  private readonly situation = computed(() => situationOf(this.entry(), this.history.moves()));
+  private readonly cases = computed(() => this.tests.listOf(this.entry().task.id));
+  /** What is on the branch. The cases are written for the surest base, and may know better. */
+  private readonly branch = computed((): BranchState => {
+    const empty = this.cases()?.state === TestListState.TestsUnchanged;
+    const changed = empty ? false : this.changes.of(this.entry().task.id);
+    return { changed, mergeable: !!this.pullRequest() };
+  });
+  private readonly situation = computed(() =>
+    situationOf(this.entry(), this.history.moves(), this.branch()),
+  );
   readonly since = computed(() => sinceWhen(this.entry(), this.history.moves()));
   readonly failedChecks = computed(() => failedChecksOf(this.situation(), this.history.moves()));
-  private readonly tested = computed(() =>
-    isTested(this.entry(), this.tests.listOf(this.entry().task.id)),
-  );
+  private readonly tested = computed(() => isTested(this.entry(), this.cases()));
   /** The cases are for a user who tests, or to look back at once the task is done. */
   readonly casesShown = computed(
     () => this.entry().stage.final || (isForUser(this.entry()) && !this.entry().look.working),
@@ -101,6 +112,9 @@ export class TaskSummary {
   readonly reason = computed(() => sentenceOf(this.entry(), this.situation()));
   /** Why the task is where it is, unless what its agent said or the next step tells it. */
   readonly sentence = computed(() => {
+    if (this.situation() === 'empty') {
+      return this.next() ? undefined : this.reason();
+    }
     const told = this.next() || this.said() || this.pending();
     return told && this.situation() !== 'stopped' ? undefined : this.reason();
   });
@@ -129,11 +143,11 @@ export class TaskSummary {
       return undefined;
     }
     return nextStepOf(this.entry(), {
+      ...this.branch(),
       situation,
       // The chat has its own way there.
       inTerminal: this.asksInTerminal() && !this.inChat(),
       words: this.words.text(),
-      mergeable: !!this.pullRequest(),
       returnsTo: this.returns.stageOf(this.entry().task.id),
       onward: this.onward(),
     });

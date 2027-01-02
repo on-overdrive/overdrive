@@ -49,7 +49,7 @@ export class TaskFoot {
       case 'move':
         return void this.store.moveTask(entry, this.context().stage?.id ?? '');
       case 'review':
-        return this.menus.review(entry);
+        return void this.menus.review(entry);
       case 'sendBack':
         return void this.returns.send(entry);
       case 'terminal':

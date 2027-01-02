@@ -2723,4 +2723,7 @@ export const FRENCH: Record<string, string> = {
   'Found in the report': 'Trouvé dans le rapport',
   'This branch has no change to test yet': 'Cette branche n’a pas encore de changement à tester',
   'Writing the cases…': 'Écriture des cas…',
+  'This branch has no change: write to its agent, or move the task on all the same':
+    'Cette branche n’a aucun changement : écrivez à son agent, ou faites avancer la tâche quand même',
+  'This branch has no change to review yet': 'Cette branche n’a pas encore de changement à relire',
 };

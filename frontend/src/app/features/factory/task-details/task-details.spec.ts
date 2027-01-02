@@ -16,13 +16,17 @@ import {
 } from '@backend/features/workflows';
 import { ContextMenuStore } from '@core/dialogs/context-menu-store';
 import { ReviewsStore } from '@core/integrations/reviews-store';
+import { ToastStore } from '@core/notifications/toast-store';
+import { PanelsStore } from '@core/workspace/panels-store';
 import { SandboxExitsStore } from '@core/workspace/sandbox-exits-store';
+import { SelectionStore } from '@core/workspace/selection-store';
 import { AGENT_CONVERSATIONS } from '../agent-conversations';
 import { FactoryStore } from '../factory-store';
 import { factoryTask, withTests, type FactoryTask } from '../factory-task';
 import { FactoryViewStore } from '../factory-view-store';
 import { NewTasks } from '../new-tasks';
 import { QuestionsStore } from '../questions-store';
+import { TaskChanges } from '../task-changes';
 import { TaskDescriptions } from '../task-descriptions';
 import { TestListsStore } from '../test-lists-store';
 import { TestReturns } from '../test-returns';
@@ -70,6 +74,8 @@ describe('TaskDetails', () => {
   const repository = signal<Partial<Repository>>({});
   const list = signal<Partial<TestList> | undefined>(undefined);
   const asked = signal<object[]>([]);
+  const changed = signal<boolean | undefined>(true);
+  const read = vi.fn(async () => true);
   let moves: Partial<TaskMove>[];
   let words: Partial<LastWords>;
   let takesMessages: boolean;
@@ -99,7 +105,9 @@ describe('TaskDetails', () => {
     repository.set({ provider: 'github', host: 'github.com' });
     list.set(undefined);
     asked.set([]);
+    changed.set(true);
     store.workflows.set([simple]);
+    store.workflow.set(simple);
     store.selected.set(undefined);
     vi.clearAllMocks();
     vi.stubGlobal('_wails', {});
@@ -128,6 +136,7 @@ describe('TaskDetails', () => {
         { provide: AGENT_CONVERSATIONS, useValue: conversations },
         { provide: NewTasks, useValue: { projects: () => [] } },
         { provide: TestReturns, useValue: returns },
+        { provide: TaskChanges, useValue: { of: () => changed(), read } },
         { provide: TestListsStore, useValue: { listOf: () => list(), read: vi.fn() } },
         { provide: QuestionsStore, useValue: { of: () => asked() } },
         { provide: SandboxExitsStore, useValue: { exits: signal([]), showIn: vi.fn() } },
@@ -360,6 +369,56 @@ describe('TaskDetails', () => {
     expect(stages.map(({ label: name, hint }) => [name, hint])).toEqual([
       ['Implementation', 'changes'],
     ]);
+  });
+
+  it('never asks to review a branch without a change', async () => {
+    const shown = entry('review');
+    words.text = 'There was nothing to fix.';
+    changed.set(false);
+    await show(shown);
+    expect(mains()).toEqual([]);
+    expect(foot()).toEqual(['Move the task to Done', 'Open the conversation']);
+    expect(why()).toContain('This branch has no change: write to its agent');
+    expect(field()).not.toBeNull();
+    expect(host().querySelector('.sentence')).toBeNull();
+    const review = menu().find((item) => item.label === 'Review the changes')!;
+    expect([review.disabled, review.hint]).toEqual([true, 'No change yet']);
+    // The user changes something elsewhere, and comes back.
+    read.mockClear();
+    changed.set(true);
+    window.dispatchEvent(new Event('focus'));
+    fixture.detectChanges();
+    expect(read).toHaveBeenCalledExactlyOnceWith(shown.task);
+    expect(mains()).toEqual(['Review the changes']);
+  });
+
+  it('says so in its sentence when several stages may follow', async () => {
+    const [build] = simple.stages!;
+    const other = { ...build, id: 'other', name: 'Other' };
+    const links = [...simple.links!, { fromStageId: 'review', toStageId: 'other', condition: '' }];
+    store.workflow.set({ ...simple, stages: [...simple.stages!, other], links });
+    changed.set(false);
+    words.text = 'There was nothing to fix.';
+    await show(entry('review'));
+    expect(foot()).toEqual(['Open the conversation']);
+    expect(label(host().querySelector('.sentence')!)).toContain('This branch has no change');
+  });
+
+  it('opens the review only when it has something to show', async () => {
+    changed.set(true);
+    await show(entry('review'));
+    const openReview = vi.spyOn(TestBed.inject(PanelsStore), 'openReview').mockReturnValue();
+    vi.spyOn(TestBed.inject(SelectionStore), 'selectBehind').mockReturnValue();
+    read.mockResolvedValueOnce(false);
+    button('Review the changes')!.click();
+    await vi.waitFor(() =>
+      expect(TestBed.inject(ToastStore).toasts()[0]?.message).toBe(
+        'This branch has no change to review yet',
+      ),
+    );
+    expect(openReview).not.toHaveBeenCalled();
+    button('Review the changes')!.click();
+    await vi.waitFor(() => expect(openReview).toHaveBeenCalledOnce());
   });
 
   it('asks nothing of a task that is done', async () => {

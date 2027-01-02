@@ -13,7 +13,7 @@ import { waitsForMerge } from './history-lines';
 import type { NextStage } from './stage-paths';
 
 /** Why a task is where it is, when its status does not say enough. */
-export type Situation = 'checking' | 'paused' | 'stalled' | 'stopped' | 'toMerge';
+export type Situation = 'checking' | 'paused' | 'stalled' | 'stopped' | 'toMerge' | 'empty';
 
 /** What makes a task go on, beside writing to its agent. */
 export type NextAction =
@@ -29,8 +29,25 @@ export function isForUser({ owner, stage }: FactoryTask): boolean {
   return owner === Owner.OwnerHuman && !stage.final;
 }
 
+/** What the branch of a task holds. */
+export interface BranchState {
+  /** Whether there is something to review; undefined until it is known. */
+  changed: boolean | undefined;
+  /** Whether it has a pull request that can be merged. */
+  mergeable: boolean;
+}
+
+/** Whether the work of the stage is that of the user. */
+function isReviewed(entry: FactoryTask): boolean {
+  return isForUser(entry) && entry.stage.owner === Owner.OwnerHuman;
+}
+
 /** Returns nothing when there is nothing to add to the status. */
-export function situationOf(entry: FactoryTask, moves: readonly TaskMove[]): Situation | undefined {
+export function situationOf(
+  entry: FactoryTask,
+  moves: readonly TaskMove[],
+  { changed, mergeable }: BranchState,
+): Situation | undefined {
   if (waitsForAnswer(entry) || entry.look.working) {
     return undefined;
   }
@@ -41,10 +58,17 @@ export function situationOf(entry: FactoryTask, moves: readonly TaskMove[]): Sit
     return entry.hold.reason === HoldReason.HoldPaused ? 'paused' : 'stalled';
   }
   const last = moves.at(-1);
-  if (!isForUser(entry) || !last) {
+  if (!isForUser(entry)) {
     return undefined;
   }
-  return last.stopped ? 'stopped' : waitsForMerge(last) ? 'toMerge' : undefined;
+  if (last?.stopped) {
+    return 'stopped';
+  }
+  if (waitsForMerge(last)) {
+    return changed === false && !mergeable ? 'empty' : 'toMerge';
+  }
+  // The cases of the user tell what is left to do, whatever changed.
+  return changed === false && isReviewed(entry) && !entry.tests?.total ? 'empty' : undefined;
 }
 
 /** Whether the user tests the task now: its cases are then the thing to look at. */
@@ -73,14 +97,12 @@ export function asksSomething(message: string): boolean {
 }
 
 /** What the next step depends on, beside the task. */
-export interface Surroundings {
+export interface Surroundings extends BranchState {
   situation: Situation | undefined;
   /** Whether its agent asks something only its terminal shows. */
   inTerminal: boolean;
   /** What its agent last said. */
   words: string;
-  /** Whether the task has a pull request that can be merged. */
-  mergeable: boolean;
   /** The stage whose agent fixes the cases that fail. */
   returnsTo: Stage | undefined;
   /** The stages an approval leads to. */
@@ -89,7 +111,7 @@ export interface Surroundings {
 
 /** Returns nothing when there is only the agent to answer, or nothing to do. */
 export function nextStepOf(entry: FactoryTask, around: Surroundings): NextStep | undefined {
-  const { situation, words, mergeable, returnsTo } = around;
+  const { situation, words, mergeable, returnsTo, onward } = around;
   if (waitsForAnswer(entry)) {
     return around.inTerminal ? { action: 'terminal' } : undefined;
   }
@@ -108,15 +130,23 @@ export function nextStepOf(entry: FactoryTask, around: Surroundings): NextStep |
     case 'stopped':
       return undefined;
     case 'toMerge':
-      return { action: mergeable ? 'merge' : 'review' };
+      return mergeable ? { action: 'merge' } : reviewOf(around);
+    case 'empty':
+      // Nothing was done: moving on is possible, but is not what to do now.
+      return onward.length === 1 ? { action: 'move', quiet: true } : undefined;
   }
   // A stage of an agent that the user took is theirs to work in.
-  const reviews = isForUser(entry) && entry.stage.owner === Owner.OwnerHuman;
-  return reviews && !entry.look.working ? approvalOf(entry, around) : undefined;
+  return isReviewed(entry) && !entry.look.working ? approvalOf(entry, around) : undefined;
+}
+
+/** A review waits until it is known that there is something to see. */
+function reviewOf({ changed }: Surroundings): NextStep | undefined {
+  return changed ? { action: 'review' } : undefined;
 }
 
 /** What approves the work of a stage of the user: quiet while some cases are not checked. */
-function approvalOf(entry: FactoryTask, { mergeable, onward }: Surroundings): NextStep | undefined {
+function approvalOf(entry: FactoryTask, around: Surroundings): NextStep | undefined {
+  const { mergeable, onward } = around;
   const next = onward.length === 1 ? onward[0].stage : undefined;
   const { total = 0, checked = 0 } = entry.tests ?? {};
   if (next && (total > 0 || !entry.task.worktreePath)) {
@@ -127,7 +157,7 @@ function approvalOf(entry: FactoryTask, { mergeable, onward }: Surroundings): Ne
       ...(checked < total && { quiet: true }),
     };
   }
-  return entry.task.worktreePath ? { action: 'review' } : undefined;
+  return entry.task.worktreePath ? reviewOf(around) : undefined;
 }
 
 /** What the agent told of its work, for a user who takes over or looks back at what was done. */

@@ -163,9 +163,9 @@ describe('WorkflowGraph', () => {
     expect(store.moveTask).toHaveBeenCalledWith(entry, 'review');
   });
 
-  it('reviews the changes of a task from its menu', () => {
+  it('reviews the changes of a task from its menu', async () => {
     menuOf('.task').find((item) => item.label === 'Review the changes')!.run!();
-    expect(selectBehind).toHaveBeenCalledWith('task');
+    await vi.waitFor(() => expect(selectBehind).toHaveBeenCalledWith('task'));
     expect(TestBed.inject(PanelsStore).reviewOpen()).toBe(true);
   });
 

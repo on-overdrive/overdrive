@@ -2543,4 +2543,7 @@ export const ARABIC: Record<string, string> = {
   'Found in the report': 'وُجد في التقرير',
   'This branch has no change to test yet': 'لا يوجد في هذا الفرع أي تغيير لاختباره بعد',
   'Writing the cases…': 'جارٍ كتابة الحالات…',
+  'This branch has no change: write to its agent, or move the task on all the same':
+    'لا يوجد أي تغيير في هذا الفرع: اكتب إلى وكيله، أو انقل المهمة إلى الأمام رغم ذلك',
+  'This branch has no change to review yet': 'لا يوجد في هذا الفرع أي تغيير لمراجعته بعد',
 };

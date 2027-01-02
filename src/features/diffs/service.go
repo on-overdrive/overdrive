@@ -27,6 +27,11 @@ func (service *Service) AgainstBase(worktreePath string, baseRevision string) ([
 	return AgainstBase(context.Background(), worktreePath, baseRevision)
 }
 
+// DiffersFromBase reports whether the worktree changed since it left the base.
+func (service *Service) DiffersFromBase(worktreePath string, baseRevision string) (bool, error) {
+	return DiffersFromBase(context.Background(), worktreePath, baseRevision)
+}
+
 // OfCommit returns the changes a commit made to one file, to review it from
 // the history.
 func (service *Service) OfCommit(worktreePath string, hash string, path string, previousPath string) ([]domain.FileChange, error) {

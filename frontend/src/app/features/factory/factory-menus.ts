@@ -15,6 +15,7 @@ import { FactoryHistoryStore } from './factory-history-store';
 import { FactoryStore } from './factory-store';
 import type { FactoryTask } from './factory-task';
 import { NewTasks } from './new-tasks';
+import { TaskChanges } from './task-changes';
 import { TaskDescriptions } from './task-descriptions';
 import { TaskDestinations } from './task-destinations';
 import type { NextAction } from './task-situation';
@@ -33,6 +34,7 @@ export interface ShownDetails {
 export class FactoryMenus {
   private readonly store = inject(FactoryStore);
   private readonly history = inject(FactoryHistoryStore);
+  private readonly changes = inject(TaskChanges);
   private readonly newTasks = inject(NewTasks);
   private readonly descriptions = inject(TaskDescriptions);
   private readonly destinations = inject(TaskDestinations);
@@ -71,7 +73,7 @@ export class FactoryMenus {
         run: () => this.descriptions.editing.set(true),
       },
       {},
-      ...(shown.action === 'review' ? [] : [this.reviewItem(entry)]),
+      ...(shown.action === 'review' ? [] : [this.reviewShownItem(entry)]),
       ...(shown.action === 'merge' ? [] : this.pullRequestItems(entry)),
       this.historyItem(entry),
       {
@@ -124,8 +126,16 @@ export class FactoryMenus {
       label: 'Review the changes',
       icon: 'diff',
       disabled: !entry.task.worktreePath,
-      run: () => this.review(entry),
+      run: () => void this.review(entry),
     };
+  }
+
+  /** The details follow the changes of their task, so the menu can tell that there is none. */
+  private reviewShownItem(entry: FactoryTask): MenuItem {
+    const item = this.reviewItem(entry);
+    return this.changes.of(entry.task.id) === false
+      ? { ...item, disabled: true, hint: this.i18n.t('No change yet') }
+      : item;
   }
 
   private historyItem({ task }: FactoryTask): MenuItem {
@@ -182,7 +192,11 @@ export class FactoryMenus {
   }
 
   /** Opens the review of the changes of a task, which leads back to the factory. */
-  review({ task }: FactoryTask): void {
+  async review({ task }: FactoryTask): Promise<void> {
+    if (!(await this.changes.read(task))) {
+      this.toasts.show('This branch has no change to review yet');
+      return;
+    }
     this.selection.selectBehind(task.id);
     this.panels.openReview();
   }

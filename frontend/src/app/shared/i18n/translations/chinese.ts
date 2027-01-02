@@ -2491,4 +2491,7 @@ export const CHINESE: Record<string, string> = {
   'Found in the report': '在报告中找到',
   'This branch has no change to test yet': '此分支还没有可测试的更改',
   'Writing the cases…': '正在编写用例…',
+  'This branch has no change: write to its agent, or move the task on all the same':
+    '此分支没有任何更改：给它的智能体写消息，或仍然推进任务',
+  'This branch has no change to review yet': '此分支还没有可审查的更改',
 };

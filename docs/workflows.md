@@ -205,6 +205,10 @@ over a button such as *Have the agent go on*, *Open pull request #12 on GitHub*
 or *Send the failing cases to Implementation*. Under it, *Open the conversation*
 leaves the factory for the agent of the task, in its worktree.
 
+A branch without a change has nothing to review nor to merge: the sentence says
+so, and the button, no longer the main one, moves the task on all the same. *Review
+the changes* is greyed in the menu until there is something to see.
+
 Overdrive reads the messages of Claude Code and Codex. For the others, the
 details tell the state of the task, and *Open the conversation* leads to their
 terminal. Kimi Code only takes messages there, as do custom commands while they run.

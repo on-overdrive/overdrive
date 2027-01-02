@@ -2589,8 +2589,11 @@ export const SPANISH: Record<string, string> = {
   'Next page': 'Página siguiente',
   'Page {page} of {pages}': 'Página {page} de {pages}',
   'Change the search or a filter, or clear them all':
-    'Cambie la búsqueda o un filtro, o quítelos todos',
+    'Cambia la búsqueda o un filtro, o quítalos todos',
   'Found in the report': 'Encontrado en el informe',
   'This branch has no change to test yet': 'Esta rama aún no tiene cambios que probar',
   'Writing the cases…': 'Escribiendo los casos…',
+  'This branch has no change: write to its agent, or move the task on all the same':
+    'Esta rama no tiene cambios: escribe a su agente, o haz avanzar la tarea de todos modos',
+  'This branch has no change to review yet': 'Esta rama aún no tiene cambios que revisar',
 };
