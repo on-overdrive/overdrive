@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0] - 2027-01-02
+
 ### Added
 
 - Experimental: the factory, to turn on in the settings, under General. It shows
@@ -1611,7 +1613,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Installers for macOS, Linux and Windows, and updates from within the
   application that never interrupt a running session.
 
-[Unreleased]: https://github.com/on-overdrive/overdrive/compare/v0.29.0...HEAD
+[Unreleased]: https://github.com/on-overdrive/overdrive/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/on-overdrive/overdrive/compare/v0.29.0...v1.0.0
 [0.29.0]: https://github.com/on-overdrive/overdrive/compare/v0.28.0...v0.29.0
 [0.28.0]: https://github.com/on-overdrive/overdrive/compare/v0.27.0...v0.28.0
 [0.27.0]: https://github.com/on-overdrive/overdrive/compare/v0.26.0...v0.27.0
