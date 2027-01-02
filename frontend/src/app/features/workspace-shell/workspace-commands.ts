@@ -4,9 +4,10 @@ import { CommandRegistry } from '@core/shortcuts/command-registry';
 import { FontSizeStore } from '@core/theme/font-size-store';
 import { ThemeStore } from '@core/theme/theme-store';
 import { UpdateStore } from '@core/updates/update-store';
+import { BotsStore } from '@core/workspace/bots-store';
 import { PanelsStore } from '@core/workspace/panels-store';
 import { ProjectsStore } from '@core/workspace/projects-store';
-import { SelectionStore } from '@core/workspace/selection-store';
+import { SelectionStore, type SidebarView } from '@core/workspace/selection-store';
 import { SidePanelVisibility } from '@core/workspace/side-panel-visibility';
 import { TasksStore } from '@core/workspace/tasks-store';
 import { LayoutsStore } from '@features/layout/layouts-store';
@@ -26,6 +27,7 @@ export class WorkspaceCommands {
   private readonly registry = inject(CommandRegistry);
   private readonly panels = inject(PanelsStore);
   private readonly tasks = inject(TasksStore);
+  private readonly bots = inject(BotsStore);
   private readonly projects = inject(ProjectsStore);
   private readonly selection = inject(SelectionStore);
   private readonly sidePanel = inject(SidePanelVisibility);
@@ -60,6 +62,12 @@ export class WorkspaceCommands {
     } else {
       this.panels.openPalette('scripts');
     }
+  }
+
+  /** Shows a view of the sidebar, compact or not, in place of what covers it. */
+  private showSidebarView(view: SidebarView): void {
+    this.panels.uncoverSidebar();
+    this.selection.changeSidebarView(view);
   }
 
   register(): void {
@@ -194,6 +202,7 @@ export class WorkspaceCommands {
         title: 'Show the factory',
         group: 'General',
         icon: 'factory',
+        shortcut: 'Mod+Alt+F',
         available: () => this.panels.factoryEnabled(),
         run: () => this.panels.toggleFactory(),
       },
@@ -424,6 +433,31 @@ export class WorkspaceCommands {
         icon: 'sidebar',
         shortcut: 'Mod+Shift+B',
         run: () => this.panels.toggleCompactSidebar(),
+      },
+      {
+        identifier: 'sidebar.projects',
+        title: 'Show the projects',
+        group: 'Panels',
+        icon: 'folder',
+        shortcut: 'Mod+Alt+P',
+        run: () => this.showSidebarView('projects'),
+      },
+      {
+        identifier: 'sidebar.branches',
+        title: 'Show the branches',
+        group: 'Panels',
+        icon: 'branch',
+        shortcut: 'Mod+Alt+B',
+        run: () => this.showSidebarView('branches'),
+      },
+      {
+        identifier: 'sidebar.bots',
+        title: 'Show the bots',
+        group: 'Panels',
+        icon: 'bot',
+        shortcut: 'Mod+Alt+O',
+        available: () => this.bots.enabled(),
+        run: () => this.showSidebarView('bots'),
       },
       {
         identifier: 'panel.toggle',

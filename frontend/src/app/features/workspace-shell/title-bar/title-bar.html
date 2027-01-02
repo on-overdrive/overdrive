@@ -41,8 +41,7 @@
     <app-icon-button
       icon="factory"
       label="Factory"
-      action="Leave the factory"
-      [shortcut]="factoryShortcut()"
+      command="factory.open"
       [active]="panels.factoryOpen()"
       (pressed)="panels.toggleFactory()"
     />

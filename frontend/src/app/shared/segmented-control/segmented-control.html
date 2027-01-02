@@ -14,6 +14,8 @@
       role="radio"
       [attr.aria-checked]="option.value === value()"
       [attr.aria-label]="name(option)"
+      [appShortcutPopup]="option.command ?? ''"
+      [action]="name(option)"
       [title]="compact() && option.value !== value() ? name(option) : ''"
       (click)="value.set(option.value)"
     >

@@ -252,6 +252,12 @@ export class PanelsStore {
     }
   }
 
+  /** Leaves the pages that cover the sidebar, for what it is asked to show. */
+  uncoverSidebar(): void {
+    this.closeFactory();
+    this.settingsOpen.set(false);
+  }
+
   openSettings(section = 'general', label = ''): void {
     this.settingsSection.set(section);
     this.settingsLabel.set(label);

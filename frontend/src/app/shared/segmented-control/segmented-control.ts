@@ -13,12 +13,15 @@ import type { TaskStatus } from '@backend/domain';
 import { Icon, type IconName } from '../icon/icon';
 import { I18nStore } from '../i18n/i18n-store';
 import { TranslatePipe } from '../i18n/translate-pipe';
+import { ShortcutPopupTrigger } from '../shortcut-popup-trigger';
 
 /** An option of a segmented control. */
 export interface SegmentOption<Value extends string> {
   value: Value;
   label: string;
   icon?: IconName;
+  /** The command that chooses it, whose shortcut shows on hover. */
+  command?: string;
   /** A dot on the icon, for what calls the user there, told by its label. */
   dot?: { status: TaskStatus; label: string };
 }
@@ -35,7 +38,7 @@ interface ThumbPosition {
  */
 @Component({
   selector: 'app-segmented-control',
-  imports: [TranslatePipe, Icon],
+  imports: [TranslatePipe, Icon, ShortcutPopupTrigger],
   templateUrl: './segmented-control.html',
   styleUrl: './segmented-control.css',
 })

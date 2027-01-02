@@ -21,7 +21,5 @@ export class IconButton {
   readonly command = input('');
   /** The key that does the same outside the commands, such as Escape. */
   readonly shortcut = input('');
-  /** What the shortcut does, when the label does not say it. */
-  readonly action = input('');
   readonly pressed = output<MouseEvent>();
 }

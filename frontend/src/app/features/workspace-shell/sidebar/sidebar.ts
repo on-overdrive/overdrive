@@ -21,9 +21,9 @@ import { TranslatePipe } from '@shared/i18n/translate-pipe';
 import { injectSidebarView } from '../sidebar-view';
 
 const VIEW_OPTIONS: SegmentOption<SidebarView>[] = [
-  { value: 'projects', label: 'Projects', icon: 'folder' },
-  { value: 'branches', label: 'Branches', icon: 'branch' },
-  { value: 'bots', label: 'Bots', icon: 'bot' },
+  { value: 'projects', label: 'Projects', icon: 'folder', command: 'sidebar.projects' },
+  { value: 'branches', label: 'Branches', icon: 'branch', command: 'sidebar.branches' },
+  { value: 'bots', label: 'Bots', icon: 'bot', command: 'sidebar.bots' },
 ];
 
 /** What a bot calls the user for, in words. */

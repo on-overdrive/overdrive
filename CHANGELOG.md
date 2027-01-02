@@ -181,6 +181,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the workspace, as the search does.
 - Rest the pointer on a button to see its keyboard shortcut, as you set it in the
   settings, in a small popup beside the button.
+- Shortcuts for the factory, ⌘⌥F (Ctrl+Alt+F on Windows and Linux), and for the
+  views of the sidebar: ⌘⌥P for Projects, ⌘⌥B for Branches and ⌘⌥O for Bots. They
+  work from the factory and the settings too, and can be changed in the settings.
 
 ### Changed
 
