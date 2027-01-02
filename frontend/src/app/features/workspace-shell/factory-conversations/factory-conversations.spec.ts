@@ -107,6 +107,18 @@ describe('FactoryConversations', () => {
     await expect(chat().resume()!('go on')).rejects.toThrow('still here');
   });
 
+  it('hides the field beside the history, without losing it', async () => {
+    const field = find('app-factory-composer') as HTMLElement;
+    expect(field.hidden).toBe(false);
+    views.view.set('history');
+    await fixture.whenStable();
+    expect(field.hidden).toBe(true);
+    views.view.set('graph');
+    await fixture.whenStable();
+    expect(find('app-factory-composer')).toBe(field);
+    expect(field.hidden).toBe(false);
+  });
+
   it('keeps the field when the chat cannot read the agent', async () => {
     views.view.set('chat');
     selected.set(login);

@@ -167,6 +167,41 @@ describe('FactoryHistory', () => {
     expect(host().querySelectorAll('.link')).toHaveLength(1);
   });
 
+  it('names the workflow only when the lines come from several', async () => {
+    const other = { ...simple, id: 'other', name: 'Plan first' };
+    factory.workflows.set([simple, other]);
+    await show();
+    expect(host().querySelector('.place')!.textContent).toBe('shop');
+    const moved = { ...past.moves![2].move, workflowId: 'other' };
+    past = { ...past, moves: [past.moves![0], { ...past.moves![2], move: moved }] };
+    await store.read();
+    await settled();
+    const places = [...host().querySelectorAll('.place')].map((each) => each.textContent);
+    expect(places).toEqual([`shop · ${simple.name}`, 'shop · Plan first · Not in the factory']);
+    factory.workflows.set([simple]);
+  });
+
+  it('marks the lines of the task beside, and names none once filtered on one', async () => {
+    factory.selected.set(entry);
+    await show();
+    expect(host().querySelectorAll('.shown')).toHaveLength(1);
+    expect(host().querySelector('.link')!.getAttribute('title')).toBe('Fix login');
+    past = { ...past, moves: past.moves!.slice(0, 2) };
+    store.taskId.set('login');
+    await settled();
+    expect(host().querySelector('.shown, .task')).toBeNull();
+    expect([...host().querySelectorAll('th')].map((each) => each.textContent.trim())).toEqual([
+      'Time',
+      'Event',
+      'By',
+      'Agent',
+    ]);
+    host().querySelector<HTMLButtonElement>('button.what')!.click();
+    await settled();
+    expect(host().querySelector('.details td')!.getAttribute('colspan')).toBe('4');
+    factory.selected.set(undefined);
+  });
+
   it('unfolds a line on its reports and outputs, without running them', async () => {
     await show();
     const unfold = host().querySelector<HTMLButtonElement>('button.what')!;

@@ -26,6 +26,10 @@ export class FactoryHistoryLineRow {
   private readonly i18n = inject(I18nStore);
 
   readonly line = input.required<FactoryHistoryLine>();
+  /** Whether the line names its task, unless they are all of the same one. */
+  readonly taskShown = input(true);
+  /** Whether it names its workflow too. */
+  readonly workflowShown = input(false);
   readonly textTemplate = input<TemplateRef<{ $implicit: string }>>();
 
   protected readonly open = signal(false);
@@ -36,16 +40,16 @@ export class FactoryHistoryLineRow {
   );
   /** The task in the factory, where its details are. */
   protected readonly entry = computed(() => this.factory.entryOf(this.line().taskId));
-  /** Whether the details of the task show beside the history. */
+  /** Whether the details of the task show beside, among other tasks. */
   protected readonly chosen = computed(
-    () => this.factory.selected()?.task.id === this.line().taskId,
+    () => this.taskShown() && this.factory.selected()?.task.id === this.line().taskId,
   );
-  /** Its project, its workflow when there are several, and whether the factory has it. */
+  /** Its project, its workflow when several show, and whether the factory has it. */
   protected readonly place = computed(() => {
-    const workflows = this.factory.workflows();
     return [
       this.projects.find(this.task()?.projectId ?? '')?.name,
-      workflows.length > 1 && workflows.find(({ id }) => id === this.line().workflowId)?.name,
+      this.workflowShown() &&
+        this.factory.workflows().find(({ id }) => id === this.line().workflowId)?.name,
       this.task() && !this.entry() && this.i18n.t('Not in the factory'),
     ]
       .filter(Boolean)

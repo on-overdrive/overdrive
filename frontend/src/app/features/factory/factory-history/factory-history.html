@@ -11,26 +11,39 @@
 @if (!store.past()) {
   <app-loading-indicator />
 } @else if (store.lines().length > 0) {
-  <!-- The roles stay when a narrow panel lays the cells out one under the other. -->
-  <table role="table" [attr.aria-label]="'History' | t">
-    <thead role="rowgroup">
-      <tr role="row">
-        <th role="columnheader" scope="col">{{ 'Time' | t }}</th>
-        <th role="columnheader" scope="col">{{ 'Task' | t }}</th>
-        <th role="columnheader" scope="col">{{ 'Event' | t }}</th>
-        <th role="columnheader" scope="col">{{ 'By' | t }}</th>
-        <th role="columnheader" scope="col">{{ 'Agent' | t }}</th>
-      </tr>
-    </thead>
-    @for (line of store.lines(); track line.id) {
-      <tbody
-        app-factory-history-line
-        role="rowgroup"
-        [line]="line"
-        [textTemplate]="textTemplate()"
-      ></tbody>
+  <div class="lines">
+    <!-- The roles stay when a narrow panel lays the cells out one under the other. -->
+    <table role="table" [attr.aria-label]="'History' | t">
+      <thead role="rowgroup">
+        <tr role="row">
+          <th role="columnheader" scope="col" class="time">{{ 'Time' | t }}</th>
+          @if (!store.shownTaskId()) {
+            <th role="columnheader" scope="col">{{ 'Task' | t }}</th>
+          }
+          <th role="columnheader" scope="col" [class.event]="!store.shownTaskId()">
+            {{ 'Event' | t }}
+          </th>
+          <th role="columnheader" scope="col" class="by">{{ 'By' | t }}</th>
+          <th role="columnheader" scope="col" class="agent">{{ 'Agent' | t }}</th>
+        </tr>
+      </thead>
+      @for (line of store.lines(); track line.id) {
+        <tbody
+          app-factory-history-line
+          role="rowgroup"
+          [line]="line"
+          [taskShown]="!store.shownTaskId()"
+          [workflowShown]="store.severalWorkflows()"
+          [textTemplate]="textTemplate()"
+        ></tbody>
+      }
+    </table>
+    @if (store.past()?.more) {
+      <button type="button" class="button older" (click)="store.readOlder()">
+        {{ 'Show older events' | t }}
+      </button>
     }
-  </table>
+  </div>
 } @else if (store.filtered()) {
   <app-empty-state
     icon="history"
@@ -43,9 +56,4 @@
     title="No history yet"
     description="What happens to the tasks of every workflow shows here"
   />
-}
-@if (store.past()?.more) {
-  <button type="button" class="button older" (click)="store.readOlder()">
-    {{ 'Show older events' | t }}
-  </button>
 }

@@ -67,6 +67,7 @@ li[aria-selected='true'] {
   font-weight: 600;
 }
 .check {
+  flex: none;
   display: inline-flex;
   width: 12px;
   color: var(--color-accent);

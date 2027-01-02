@@ -32,6 +32,12 @@ export class FactoryHistoryStore {
   readonly lines = computed(() =>
     factoryHistoryLines(this.past()?.moves ?? [], this.factory.workflows()),
   );
+  /** The task whose events show alone; empty while those of several may. */
+  readonly shownTaskId = signal('');
+  /** Whether the events shown come from several workflows, to tell which. */
+  readonly severalWorkflows = computed(
+    () => new Set(this.lines().map(({ workflowId }) => workflowId)).size > 1,
+  );
   private limit = PAGE;
   /** The filters of the last reading. */
   private filters = '';
@@ -57,6 +63,7 @@ export class FactoryHistoryStore {
       const past = await WorkflowsService.PastMoves({ ...filter, limit: this.limit });
       if (reading === this.readings) {
         this.past.set(past);
+        this.shownTaskId.set(filter.taskId);
       }
     } catch (error) {
       this.toasts.showFailure(error);

@@ -1,6 +1,6 @@
 td {
   padding: var(--space-3) var(--space-4);
-  vertical-align: top;
+  vertical-align: baseline;
   overflow-wrap: anywhere;
 }
 .line td {
@@ -16,16 +16,36 @@ td {
   color: var(--color-text-muted);
   white-space: nowrap;
 }
-.task {
-  min-width: 140px;
+/* On one line, whole or cut. */
+.short,
+.title,
+.place {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.named {
+  display: flex;
+  gap: var(--space-3);
+  align-items: baseline;
+}
+.title {
+  min-width: 0;
+}
+.place {
+  flex: none;
+  max-width: 50%;
+}
+/* The result comes beside the event, or under it when there is no room. */
+.told {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  align-items: baseline;
 }
 .task,
 .event {
   color: var(--color-text-strong);
-}
-.task > .quiet,
-.fact {
-  display: block;
 }
 .quiet,
 .fact {
@@ -51,9 +71,6 @@ button.what {
   gap: var(--space-2);
   align-items: baseline;
 }
-.what + .quiet {
-  margin-inline-start: var(--space-3);
-}
 .what.failed,
 .fact.failed {
   color: var(--color-danger);
@@ -70,7 +87,7 @@ app-icon.open,
 :host-context([dir='rtl']) app-icon.open {
   transform: rotate(90deg);
 }
-@container (max-width: 620px) {
+@container (max-width: 800px) {
   :host {
     display: block;
     padding-block: var(--space-4);
@@ -90,12 +107,31 @@ app-icon.open,
     flex: 1;
     min-width: 0;
   }
+  .named {
+    display: block;
+  }
+  .title,
+  .place {
+    display: block;
+    max-width: none;
+    white-space: normal;
+  }
   .time {
     order: 1;
   }
   .event {
     order: 2;
     flex: 1 0 100%;
+  }
+  /* Without the task, the event comes first. */
+  .alone .event {
+    order: 0;
+    flex: 1;
+    min-width: 0;
+  }
+  .short {
+    overflow: visible;
+    white-space: normal;
   }
   td[data-label] {
     order: 3;

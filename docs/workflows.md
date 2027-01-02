@@ -293,6 +293,8 @@ each other do not show.
   files in conflict and the output of the checks.
 - Click a task to show it beside. *History*, in its menu, keeps only its events.
 
+The message field waits under the other pages, with what you wrote in it.
+
 Each event records its agent since this page exists. An older one tells it only
 when it kept the conversation of that agent, and says *Not known* otherwise. The
 events of a deleted task stay, without its title, its reports nor the output of its

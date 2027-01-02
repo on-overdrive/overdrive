@@ -1,45 +1,53 @@
-<tr role="row" class="line" [class.shown]="chosen()">
+<tr role="row" class="line" [class.shown]="chosen()" [class.alone]="!taskShown()">
   <td role="cell" class="time">
     <time [attr.datetime]="line().at" [title]="when()">{{ since() }}</time>
   </td>
-  <td role="cell" class="task">
-    @if (entry()) {
-      <button type="button" class="link" (click)="showTask()">{{ task()?.title }}</button>
-    } @else if (task(); as task) {
-      <span>{{ task.title }}</span>
-    } @else {
-      <span class="quiet">{{ 'Deleted task' | t }}</span>
-    }
-    @if (place(); as place) {
-      <span class="quiet">{{ place }}</span>
-    }
-  </td>
+  @if (taskShown()) {
+    <td role="cell" class="task">
+      <div class="named">
+        @if (entry()) {
+          <button type="button" class="link title" [title]="task()?.title" (click)="showTask()">
+            {{ task()?.title }}
+          </button>
+        } @else if (task(); as task) {
+          <span class="title" [title]="task.title">{{ task.title }}</span>
+        } @else {
+          <span class="title quiet">{{ 'Deleted task' | t }}</span>
+        }
+        @if (place(); as place) {
+          <span class="place quiet" [title]="place">{{ place }}</span>
+        }
+      </div>
+    </td>
+  }
   <td role="cell" class="event">
-    @if (line().detailed) {
-      <button
-        type="button"
-        class="what"
-        [class.failed]="line().what.failed"
-        [attr.aria-expanded]="open()"
-        (click)="open.set(!open())"
-      >
-        <app-icon [class.open]="open()" name="chevronRight" [size]="12" />
-        <span>{{ line().what.text | t: line().what.values }}</span>
-      </button>
-    } @else {
-      <span class="what" [class.failed]="line().what.failed">{{
-        line().what.text | t: line().what.values
-      }}</span>
-    }
-    @if (line().moves.length > 1) {
-      <span class="quiet">{{ '{count} times' | t: { count: line().moves.length } }}</span>
-    }
-    @for (fact of line().facts; track fact.text) {
-      <span class="fact" [class.failed]="fact.failed">{{ fact.text | t: fact.values }}</span>
-    }
+    <div class="told">
+      @if (line().detailed) {
+        <button
+          type="button"
+          class="what"
+          [class.failed]="line().what.failed"
+          [attr.aria-expanded]="open()"
+          (click)="open.set(!open())"
+        >
+          <app-icon [class.open]="open()" name="chevronRight" [size]="12" />
+          <span>{{ line().what.text | t: line().what.values }}</span>
+        </button>
+      } @else {
+        <span class="what" [class.failed]="line().what.failed">{{
+          line().what.text | t: line().what.values
+        }}</span>
+      }
+      @if (line().moves.length > 1) {
+        <span class="quiet">{{ '{count} times' | t: { count: line().moves.length } }}</span>
+      }
+      @for (fact of line().facts; track fact.text) {
+        <span class="fact" [class.failed]="fact.failed">{{ fact.text | t: fact.values }}</span>
+      }
+    </div>
   </td>
-  <td role="cell" [attr.data-label]="'By' | t">{{ line().by | t }}</td>
-  <td role="cell" [attr.data-label]="'Agent' | t">
+  <td role="cell" class="short" [attr.data-label]="'By' | t">{{ line().by | t }}</td>
+  <td role="cell" class="short" [title]="agent()" [attr.data-label]="'Agent' | t">
     @if (agent(); as agent) {
       {{ agent }}
     } @else {
@@ -49,7 +57,7 @@
 </tr>
 @if (open() && line().detailed) {
   <tr role="row" class="details">
-    <td role="cell" colspan="5">
+    <td role="cell" [attr.colspan]="taskShown() ? 5 : 4">
       <app-factory-history-details [line]="line()" [textTemplate]="textTemplate()" />
     </td>
   </tr>
