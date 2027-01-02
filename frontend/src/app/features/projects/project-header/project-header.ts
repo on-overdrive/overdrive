@@ -27,8 +27,6 @@ export class ProjectHeader {
   readonly expanded = input.required<boolean>();
   /** The background commands of the tasks, shown while they are folded away. */
   readonly shells = input<BackgroundShell[]>([]);
-  /** The command that starts a task in this project, if any. */
-  readonly newTaskCommand = input('');
   readonly toggled = output<void>();
   readonly unpinned = output<void>();
   readonly avatarRequested = output<void>();

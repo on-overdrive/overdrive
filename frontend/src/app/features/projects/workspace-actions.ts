@@ -1,4 +1,4 @@
-import { computed, inject, Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { Dialogs } from '@wailsio/runtime';
 import type { Project, ProjectGroup, Task } from '@backend/domain';
 import type { Workflow } from '@backend/features/workflows';
@@ -67,13 +67,6 @@ export class WorkspaceActions {
   private readonly claudeAccounts = inject(ClaudeAccountsStore);
   private readonly factory = inject(FactoryStore);
   private readonly panels = inject(PanelsStore);
-
-  /** The project the shortcut of a new task is for: the one on screen, or the first. */
-  readonly projectForNewTask = computed<Project | undefined>(() => {
-    const projects = this.projects.projects();
-    const projectId = this.tasks.selectedTask()?.projectId;
-    return projects.find((project) => project.id === projectId) ?? projects[0];
-  });
 
   /** The entries of the "+" button of the project list. */
   addProjectItems(): MenuItem[] {

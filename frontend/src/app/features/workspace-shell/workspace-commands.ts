@@ -299,10 +299,10 @@ export class WorkspaceCommands {
         shortcut: 'Mod+Alt+N',
         available: () => this.projects.projects().length > 0,
         run: () => {
-          const project = this.actions.projectForNewTask();
-          if (project) {
-            this.actions.newTask(project);
-          }
+          const project =
+            this.projects.find(this.tasks.selectedTask()?.projectId ?? '') ??
+            this.projects.projects()[0];
+          this.actions.newTask(project);
         },
       },
       {

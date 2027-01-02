@@ -5,7 +5,6 @@
   (toggled)="toggleExpanded()"
   (unpinned)="projects.setPinned(project().id, false)"
   (avatarRequested)="selection.projectIdForAvatar.set(project().id)"
-  [newTaskCommand]="actions.projectForNewTask()?.id === project().id ? 'task.new' : ''"
   (newTaskRequested)="actions.newTask(project())"
   (dragStarted)="startDrag($event)"
   (dragEnded)="projects.dragging.set(undefined)"
