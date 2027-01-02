@@ -5,10 +5,13 @@ import (
 	"database/sql"
 	"encoding/base64"
 	"errors"
+	"fmt"
 	"os"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/overdrive-app/overdrive/src/shared/failures"
 )
 
 // scriptedTester writes what the test says, and keeps what it was asked.
@@ -430,4 +433,86 @@ func TestOnlyAStageOfTheUserWithTheSwitchNeedsTheNewestFormat(t *testing.T) {
 	if err != nil || !read.Stages[1].TestCases || !strings.Contains(string(content), `"overdriveWorkflow": 4`) {
 		t.Fatalf("read = %+v, %v", read, err)
 	}
+}
+
+func TestABranchWithoutAChangeIsNoFailure(t *testing.T) {
+	service, tests, tester, _ := tested(t)
+	tester.problem = fmt.Errorf("reading the work: %w", ErrNothingChanged)
+	handOverTo(t, service, "Review")
+	if list := settled(t, tests); list.State != TestsUnchanged || list.Problem != "" {
+		t.Fatalf("list = %+v", list)
+	}
+	// Still none: nothing is asked, and the list stays as it is.
+	must(t, service.LookForChanges("task"))
+	if list := settled(t, tests); list.State != TestsUnchanged {
+		t.Fatalf("list = %+v", list)
+	}
+	// Once there is one, whoever made it, the cases are written as on arrival.
+	tester.problem = nil
+	must(t, service.LookForChanges("task"))
+	if list, _ := answered(t, tests, tester, twoCases); list.State != TestsWritten || len(list.Cases) != 2 {
+		t.Fatalf("list = %+v", list)
+	}
+	// A list that is written is left alone.
+	change(tester, "two")
+	must(t, service.LookForChanges("task"))
+	if list := settled(t, tests); list.State != TestsWritten {
+		t.Fatalf("list = %+v", list)
+	}
+}
+
+func TestTheChangesOfAnAgentAreNoticedAtTheEndOfItsTurn(t *testing.T) {
+	service, tests, tester, _ := tested(t)
+	tester.problem = ErrNothingChanged
+	handOverTo(t, service, "Review")
+	settled(t, tests)
+	tester.problem = nil
+	service.followTestsAfterTurn("task")
+	if list, _ := answered(t, tests, tester, twoCases); len(list.Cases) != 2 {
+		t.Fatalf("list = %+v", list)
+	}
+}
+
+func TestAFailureReadsWellAndTellsWhenItHappenedAgain(t *testing.T) {
+	service, tests, tester, _ := tested(t)
+	tester.problem = fmt.Errorf("reading the work: %w", failures.New(failures.KindGitFailed, "git is not there"))
+	at := time.Date(2026, 12, 1, 9, 0, 0, 0, time.UTC)
+	tests.now = func() time.Time { return at }
+	handOverTo(t, service, "Review")
+	if list := settled(t, tests); list.State != TestsFailed || list.Problem != "reading the work: git is not there" || !list.FailedAt.Equal(at) {
+		t.Fatalf("list = %+v", list)
+	}
+	at = at.Add(time.Minute)
+	must(t, tests.Write("task"))
+	if list := settled(t, tests); list.State != TestsFailed || !list.FailedAt.Equal(at) {
+		t.Fatalf("list = %+v, want it to fail again at %v", list, at)
+	}
+}
+
+// Trying again shows at once, whatever it takes to fail.
+func TestTryingAgainShowsAtOnce(t *testing.T) {
+	service, tests, tester, _ := tested(t)
+	tester.problem = errors.New("not there")
+	handOverTo(t, service, "Review")
+	settled(t, tests)
+	tests.testers = slowTester{tester, make(chan struct{})}
+	must(t, tests.Write("task"))
+	if list, err := tests.Read("task"); err != nil || list.State != TestsWriting || list.Problem != "" {
+		t.Fatalf("list = %+v, %v", list, err)
+	}
+	close(tests.testers.(slowTester).held)
+	if list := settled(t, tests); list.State != TestsFailed {
+		t.Fatalf("list = %+v", list)
+	}
+}
+
+// slowTester reads the work once it is let to.
+type slowTester struct {
+	*scriptedTester
+	held chan struct{}
+}
+
+func (tester slowTester) Change(ctx context.Context, taskID string, since string) (TestedChange, error) {
+	<-tester.held
+	return tester.scriptedTester.Change(ctx, taskID, since)
 }

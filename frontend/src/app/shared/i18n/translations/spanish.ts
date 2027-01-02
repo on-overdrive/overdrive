@@ -2583,6 +2583,8 @@ export const SPANISH: Record<string, string> = {
   'Nothing matches these filters': 'Nada coincide con estos filtros',
   'Change one of them, or clear them all': 'Cambie uno, o quítelos todos',
   'No history yet': 'Aún no hay historial',
+  'This branch has no change to test yet': 'Esta rama aún no tiene cambios que probar',
+  'Writing the cases…': 'Escribiendo los casos…',
   'What happens to the tasks of every workflow shows here':
     'Lo que ocurre con las tareas de todos los flujos aparece aquí',
   'Files in conflict': 'Archivos en conflicto',

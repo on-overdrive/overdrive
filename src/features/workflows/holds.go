@@ -11,6 +11,7 @@ import (
 
 	"github.com/overdrive-app/overdrive/src/domain"
 	"github.com/overdrive-app/overdrive/src/shared/database"
+	"github.com/overdrive-app/overdrive/src/shared/failures"
 )
 
 const (
@@ -230,7 +231,7 @@ func (service *Service) holdBack(next handOver, problem error) {
 		reason = HoldStopped
 	}
 	held := holdOf(next, reason, service.now())
-	held.detail = problem.Error()
+	held.detail = failures.Text(problem)
 	service.keep(held)
 }
 
@@ -368,7 +369,7 @@ func (service *Service) tryAgain(next handOver, held hold) {
 	}
 	next.automatic = true
 	if err := service.agents.MayWorkAlone(held.taskID); err != nil {
-		if err.Error() != held.detail {
+		if failures.Text(err) != held.detail {
 			service.holdBack(next, err)
 		}
 		return

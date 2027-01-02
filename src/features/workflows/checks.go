@@ -10,6 +10,7 @@ import (
 
 	"github.com/overdrive-app/overdrive/src/domain"
 	"github.com/overdrive-app/overdrive/src/shared/database"
+	"github.com/overdrive-app/overdrive/src/shared/failures"
 )
 
 // closingLimit is how long the application waits, when it closes, for the
@@ -235,7 +236,7 @@ func (service *Service) startChecks(current place, target Stage, added *step) (b
 		close(ended)
 		service.forgetRun(current.taskID, ended)
 		if err != nil {
-			outcome = CheckOutcome{Output: "The checks could not run: " + err.Error()}
+			outcome = CheckOutcome{Output: "The checks could not run: " + failures.Text(err)}
 		}
 		service.endChecks(current.taskID, added.recorded, outcome)
 	}()
@@ -295,7 +296,7 @@ func (service *Service) endChecks(taskID string, recorded int64, outcome CheckOu
 	}
 	if err := service.passed(current, target, running.step); err != nil {
 		slog.Error("moving a task whose checks passed", "task", taskID, "error", err)
-		service.announce(current, err.Error())
+		service.announce(current, failures.Text(err))
 	}
 }
 

@@ -34,7 +34,7 @@
     }
   </div>
   @if (open()) {
-    @switch (state()) {
+    @switch (trying() ? states.TestsWriting : state()) {
       @case (states.TestsWriting) {
         <p class="hint" role="status">
           {{ 'An agent that did not do the work writes the cases…' | t }}
@@ -46,9 +46,15 @@
         </p>
       }
       @case (states.TestsFailed) {
-        <p class="hint problem">
+        <p class="hint problem" role="status">
           {{ 'The cases could not be written: {problem}' | t: { problem: problem() } }}
+          @if (failedAt()) {
+            <time [attr.datetime]="list()?.failedAt">{{ failedAt() }}</time>
+          }
         </p>
+      }
+      @case (states.TestsUnchanged) {
+        <p class="hint">{{ 'This branch has no change to test yet' | t }}</p>
       }
       @case (states.TestsInterrupted) {
         <p class="hint problem">{{ 'Overdrive closed before the cases were written' | t }}</p>
@@ -77,15 +83,20 @@
     @if (editable()) {
       <div class="actions">
         @if (
-          writable() &&
-          (cases().length === 0 ||
-            state() === states.TestsFailed ||
-            state() === states.TestsInterrupted)
+          trying() ||
+          (writable() &&
+            (cases().length === 0 ||
+              state() === states.TestsFailed ||
+              state() === states.TestsInterrupted))
         ) {
-          <button type="button" class="button" (click)="write()">
-            <app-icon name="test" [size]="14" />{{
-              (state() === states.$zero ? 'Write the cases' : 'Write the cases again') | t
-            }}
+          <!-- It works without losing the focus. -->
+          <button
+            type="button"
+            class="button"
+            [attr.aria-disabled]="trying() || null"
+            (click)="write()"
+          >
+            <app-icon name="test" [size]="14" />{{ writeLabel() | t }}
           </button>
         }
         @if (!adding()) {

@@ -2533,6 +2533,8 @@ export const ARABIC: Record<string, string> = {
   'Nothing matches these filters': 'لا شيء يطابق عوامل التصفية هذه',
   'Change one of them, or clear them all': 'غيّر أحدها أو امسحها كلها',
   'No history yet': 'لا يوجد سجل بعد',
+  'This branch has no change to test yet': 'لا يوجد في هذا الفرع أي تغيير لاختباره بعد',
+  'Writing the cases…': 'جارٍ كتابة الحالات…',
   'What happens to the tasks of every workflow shows here':
     'يظهر هنا ما يحدث لمهام كل مسارات العمل',
   'Files in conflict': 'الملفات المتعارضة',

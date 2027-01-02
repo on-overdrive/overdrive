@@ -133,7 +133,7 @@ func readImprovement(reply string, before Workflow, options []AgentOption) (Impr
 	}
 	changed, err := decodeBlueprint([]byte(content))
 	if err != nil {
-		return Improvement{}, failures.Wrap(failures.KindInvalidInput, "the agent wrote a workflow that does not work: "+err.Error()+". Ask again", err)
+		return Improvement{}, failures.Wrap(failures.KindInvalidInput, "the agent wrote a workflow that does not work: "+failures.Text(err)+". Ask again", err)
 	}
 	changed.ID, changed.CreatedAt = before.ID, before.CreatedAt
 	changed.Input = improvedInput(changed.Input, before.Input)

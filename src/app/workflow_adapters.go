@@ -284,11 +284,13 @@ func (adapter workflowChecks) basesOf(task domain.Task, hasPullRequest bool) (ch
 		// Read even when something else of it was not.
 		return checks.Candidates{Branches: []string{pull.BaseBranch}, Required: true}, nil
 	}
-	// Without a connected forge, the pull request is not followed any more.
-	if err != nil && hasPullRequest && adapter.forge.IsConnected(task.WorktreePath) {
+	// Without a connected forge, the pull request is not followed any more, and
+	// that it cannot be read says nothing.
+	unread := err != nil && adapter.forge.IsConnected(task.WorktreePath)
+	if unread && hasPullRequest {
 		return checks.Candidates{}, fmt.Errorf("%w: %w", checks.ErrUnknownTarget, err)
 	}
-	if err != nil {
+	if unread {
 		slog.Info("reading the base of a pull request", "task", task.ID, "error", err)
 	}
 	compared, err := adapter.tasks.ComparisonBases()

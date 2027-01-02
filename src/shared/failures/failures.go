@@ -6,6 +6,8 @@ package failures
 import (
 	"encoding/json"
 	"errors"
+	"log/slog"
+	"strings"
 )
 
 // Kind identifies the cause of a failure.
@@ -63,6 +65,38 @@ func (failure *Failure) Error() string {
 		return failure.Message
 	}
 	return string(encoded)
+}
+
+// LogValue has the log tell what happened rather than the JSON of the frontend.
+func (failure *Failure) LogValue() slog.Value {
+	if failure.Details != "" {
+		return slog.StringValue(failure.Message + ": " + failure.Details)
+	}
+	return slog.StringValue(failure.Message)
+}
+
+// Text returns what an error says, for the user to read: the message of a
+// failure takes the place of its JSON, also within the errors that wrap it.
+// Text that is kept or shown comes from here rather than from Error.
+func Text(err error) string {
+	return withMessages(err.Error(), err)
+}
+
+func withMessages(text string, err error) string {
+	if failure, found := err.(*Failure); found { //nolint:errorlint // Each error of the chain has its turn.
+		text = strings.ReplaceAll(text, failure.Error(), failure.Message)
+	}
+	switch wrapper := err.(type) { //nolint:errorlint // The chain is walked here.
+	case interface{ Unwrap() error }:
+		if cause := wrapper.Unwrap(); cause != nil {
+			return withMessages(text, cause)
+		}
+	case interface{ Unwrap() []error }:
+		for _, cause := range wrapper.Unwrap() {
+			text = withMessages(text, cause)
+		}
+	}
+	return text
 }
 
 // Unwrap returns the underlying cause.

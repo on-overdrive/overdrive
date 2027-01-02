@@ -2482,6 +2482,8 @@ export const CHINESE: Record<string, string> = {
   'Show older events': '显示更早的事件',
   'Nothing matches these filters': '没有符合这些筛选的内容',
   'Change one of them, or clear them all': '更改其中一个，或全部清除',
+  'This branch has no change to test yet': '此分支还没有可测试的更改',
+  'Writing the cases…': '正在编写用例…',
   'No history yet': '暂无历史记录',
   'What happens to the tasks of every workflow shows here': '所有工作流中任务的动态会显示在这里',
   'Files in conflict': '冲突的文件',

@@ -102,14 +102,14 @@ func (service *BlueprintService) read(url string) BlueprintRepository {
 		workflow, err := decodeBlueprint(content)
 		if err != nil {
 			name, _ := filepath.Rel(folder, path)
-			repository.Problems = append(repository.Problems, filepath.ToSlash(name)+": "+err.Error())
+			repository.Problems = append(repository.Problems, filepath.ToSlash(name)+": "+failures.Text(err))
 			return nil
 		}
 		repository.Workflows = append(repository.Workflows, workflow)
 		return nil
 	})
 	if err != nil && !errors.Is(err, fs.ErrNotExist) {
-		repository.Problems = append(repository.Problems, err.Error())
+		repository.Problems = append(repository.Problems, failures.Text(err))
 	}
 	return repository
 }

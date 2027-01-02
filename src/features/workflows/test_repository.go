@@ -9,16 +9,16 @@ import (
 	"github.com/overdrive-app/overdrive/src/shared/database"
 )
 
-const testColumns = `task_id, state, writer, written_at, nothing_to_test, problem, cases, written_for, fingerprint`
+const testColumns = `task_id, state, writer, written_at, nothing_to_test, problem, cases, written_for, fingerprint, failed_at`
 
 func scanTestList(source row) (TestList, error) {
 	var list TestList
-	var writtenAt, cases string
+	var writtenAt, failedAt, cases string
 	if err := source.Scan(&list.TaskID, &list.State, &list.Writer, &writtenAt, &list.NothingToTest, &list.Problem, &cases,
-		&list.writtenFor, &list.fingerprint); err != nil {
+		&list.writtenFor, &list.fingerprint, &failedAt); err != nil {
 		return TestList{}, err
 	}
-	list.WrittenAt = database.ParseTime(writtenAt)
+	list.WrittenAt, list.FailedAt = database.ParseTime(writtenAt), database.ParseTime(failedAt)
 	if err := json.Unmarshal([]byte(cases), &list.Cases); err != nil {
 		return TestList{}, fmt.Errorf("reading the cases to test: %w", err)
 	}
@@ -59,9 +59,9 @@ func (repository *Repository) saveTestList(list TestList) error {
 	if err != nil {
 		return fmt.Errorf("writing the cases to test: %w", err)
 	}
-	_, err = repository.database.Exec(`INSERT OR REPLACE INTO workflow_tests (`+testColumns+`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+	_, err = repository.database.Exec(`INSERT OR REPLACE INTO workflow_tests (`+testColumns+`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		list.TaskID, string(list.State), list.Writer, database.FormatTime(list.WrittenAt), list.NothingToTest, list.Problem, string(cases),
-		list.writtenFor, list.fingerprint)
+		list.writtenFor, list.fingerprint, database.FormatTime(list.FailedAt))
 	if err != nil {
 		return fmt.Errorf("saving the cases to test: %w", err)
 	}

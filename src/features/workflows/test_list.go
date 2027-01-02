@@ -37,6 +37,8 @@ const (
 	TestsFailed  TestListState = "failed"
 	// TestsInterrupted tells that Overdrive closed before the list was written.
 	TestsInterrupted TestListState = "interrupted"
+	// TestsUnchanged tells that the branch has no change to test yet.
+	TestsUnchanged TestListState = "unchanged"
 )
 
 // TestCase is something for the user to try, and what they saw.
@@ -74,8 +76,10 @@ type TestList struct {
 	// NothingToTest is why the writer gave no case.
 	NothingToTest string `json:"nothingToTest"`
 	// Problem is why the list could not be written.
-	Problem string     `json:"problem"`
-	Cases   []TestCase `json:"cases"`
+	Problem string `json:"problem"`
+	// FailedAt is when it could not.
+	FailedAt time.Time  `json:"failedAt"`
+	Cases    []TestCase `json:"cases"`
 	// writtenFor is the commit the last list was written for.
 	writtenFor string
 	// fingerprint is that of the work the results are about.

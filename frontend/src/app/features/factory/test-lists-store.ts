@@ -1,6 +1,7 @@
 import { inject, Injectable, signal } from '@angular/core';
 import type { WorkflowTestsChangedEvent } from '@backend/domain';
 import {
+  Service as WorkflowsService,
   TestService,
   type TestList,
   type TestProgress,
@@ -61,6 +62,11 @@ export class TestListsStore {
   /** Has an agent write the cases now. */
   write(taskId: string): Promise<boolean> {
     return this.change(taskId, () => TestService.Write(taskId));
+  }
+
+  /** Has the cases written once a branch without changes got some. */
+  async lookForChanges(taskId: string): Promise<void> {
+    await this.attempt(() => WorkflowsService.LookForChanges(taskId));
   }
 
   check(taskId: string, caseId: number, result: TestResult, note = ''): Promise<boolean> {

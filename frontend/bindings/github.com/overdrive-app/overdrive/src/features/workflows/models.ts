@@ -781,6 +781,11 @@ export interface TestList {
      * Problem is why the list could not be written.
      */
     "problem": string;
+
+    /**
+     * FailedAt is when it could not.
+     */
+    "failedAt": string;
     "cases": TestCase[] | null;
 }
 
@@ -807,6 +812,11 @@ export enum TestListState {
      * TestsInterrupted tells that Overdrive closed before the list was written.
      */
     TestsInterrupted = "interrupted",
+
+    /**
+     * TestsUnchanged tells that the branch has no change to test yet.
+     */
+    TestsUnchanged = "unchanged",
 };
 
 /**

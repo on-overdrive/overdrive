@@ -2713,6 +2713,8 @@ export const FRENCH: Record<string, string> = {
   'Nothing matches these filters': 'Rien ne correspond à ces filtres',
   'Change one of them, or clear them all': 'Changez-en un, ou effacez-les tous',
   'No history yet': 'Pas encore d’historique',
+  'This branch has no change to test yet': 'Cette branche n’a pas encore de changement à tester',
+  'Writing the cases…': 'Écriture des cas…',
   'What happens to the tasks of every workflow shows here':
     'Ce qui arrive aux tâches de tous les workflows s’affiche ici',
   'Files in conflict': 'Fichiers en conflit',

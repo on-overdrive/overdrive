@@ -1,7 +1,9 @@
 package app
 
 import (
+	"bytes"
 	"errors"
+	"log/slog"
 	"slices"
 	"strings"
 	"testing"
@@ -88,12 +90,21 @@ func TestTheBaseOfATaskIsWhereItsPullRequestGoes(t *testing.T) {
 		"none known, unreachable":      {readForge{connected: true, err: unreachable}, false, others, false},
 		"once open, not connected now": {readForge{err: unreachable}, true, others, false},
 	}
+	var logged bytes.Buffer
+	before := slog.Default()
+	slog.SetDefault(slog.New(slog.NewTextHandler(&logged, nil)))
+	t.Cleanup(func() { slog.SetDefault(before) })
 	for name, testCase := range cases {
+		logged.Reset()
 		adapter := workflowChecks{tasks: tasks.NewRepository(connection), projects: projects.NewRepository(connection), forge: testCase.forge}
 		task := domain.Task{ID: "task", ProjectID: "project", StartPoint: "develop"}
 		bases, err := adapter.basesOf(task, testCase.hasPullRequest)
 		if !slices.Equal(bases.Branches, testCase.want) || bases.Required != slices.Equal(testCase.want, []string{"stable"}) || errors.Is(err, checks.ErrUnknownTarget) != testCase.unknown {
 			t.Errorf("%s: bases = %+v, %v", name, bases, err)
+		}
+		// Without a forge, as for a project without a remote, there is nothing to tell.
+		if told := logged.Len() > 0; told != (name == "none known, unreachable") {
+			t.Errorf("%s: logged %q", name, logged.String())
 		}
 	}
 }

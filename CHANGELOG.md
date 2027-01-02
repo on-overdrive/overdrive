@@ -212,6 +212,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - In French, a time past reads “il y a 4 min”, no more “-4 min”.
+- In the factory, a task without a change on its branch says that there is
+  nothing to test yet, instead of an error, and its cases are written once there
+  is one. Errors of the factory read as sentences, those kept before too, and
+  Write the cases again shows that it tries, then when it failed.
 - Closing Overdrive while it creates a worktree no longer loses it. It waits for
   git to finish, up to 10 seconds, and its task keeps the worktree, where you can
   start the agent once Overdrive is open again.

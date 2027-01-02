@@ -19,7 +19,6 @@ import (
 	"github.com/overdrive-app/overdrive/src/features/sessions"
 	"github.com/overdrive-app/overdrive/src/features/tasks"
 	"github.com/overdrive-app/overdrive/src/features/workflows"
-	"github.com/overdrive-app/overdrive/src/shared/failures"
 	"github.com/overdrive-app/overdrive/src/shared/gitcommand"
 	"github.com/overdrive-app/overdrive/src/shared/oneshot"
 )
@@ -55,7 +54,7 @@ func (adapter workflowTesters) Change(ctx context.Context, taskID string, since 
 		return workflows.TestedChange{}, err
 	}
 	if len(changes) == 0 {
-		return workflows.TestedChange{}, failures.New(failures.KindInvalidInput, "the branch of this task has no change to test yet")
+		return workflows.TestedChange{}, workflows.ErrNothingChanged
 	}
 	encoded, err := json.Marshal(changes)
 	if err != nil {

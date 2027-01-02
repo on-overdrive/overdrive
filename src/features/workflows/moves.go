@@ -232,7 +232,7 @@ func (service *Service) passOn(arrived place, wanted conversation, message strin
 	instruction := wanted.in(Instruction{TaskID: arrived.taskID, Message: message})
 	if err := service.deliver(handOver{arrived: arrived, instruction: instruction, automatic: true, restarts: wanted.isOther()}); err != nil {
 		slog.Warn("giving the instruction of a stage", "task", arrived.taskID, "error", err)
-		problem = err.Error()
+		problem = failures.Text(err)
 		service.holdBack(handOver{arrived: arrived, instruction: instruction, automatic: true, restarts: wanted.isOther()}, err)
 	}
 	service.announce(arrived, problem)

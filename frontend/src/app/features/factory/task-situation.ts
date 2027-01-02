@@ -3,6 +3,7 @@ import {
   Entry,
   HoldReason,
   Owner,
+  TestListState,
   type Stage,
   type TaskMove,
   type TestList,
@@ -48,7 +49,10 @@ export function situationOf(entry: FactoryTask, moves: readonly TaskMove[]): Sit
 
 /** Whether the user tests the task now: its cases are then the thing to look at. */
 export function isTested(entry: FactoryTask, list: TestList | undefined): boolean {
-  const asked = entry.stage.owner === Owner.OwnerHuman && !!entry.stage.testCases;
+  const asked =
+    entry.stage.owner === Owner.OwnerHuman &&
+    !!entry.stage.testCases &&
+    list?.state !== TestListState.TestsUnchanged;
   return (
     isForUser(entry) &&
     !entry.look.working &&

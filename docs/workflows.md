@@ -224,6 +224,11 @@ you had; the templates come with it where you look at the work before the end.
   changes nothing. It gets what you first asked, the report of the agent, as a
   claim, and the changes of the branch. It waits for the agent at work to end its
   turn. A change with nothing to try by hand gets no case, and it says why.
+- A branch without a change has nothing to test yet, and the list says so. The
+  cases are written once it has one: at the end of a turn of its agent, or when
+  you come back to the task or to Overdrive after changing it yourself.
+- When the cases cannot be written, the list tells why and when. *Write the cases
+  again* tries again.
 - Tick a case that passes. For one that fails, press the flag at the end of its
   line, tell what happens instead and paste or add screenshots, up to 10 MB each.
   The flag turns red: click it again to take the failure back. Add, change

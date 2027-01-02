@@ -31,13 +31,14 @@ describe('TestList', () => {
   const store = {
     listOf: () => list(),
     read: vi.fn(),
-    write: vi.fn(),
+    write: vi.fn(async () => true),
+    lookForChanges: vi.fn(),
     add: vi.fn(async () => true),
   };
   let fixture: ComponentFixture<TestList>;
 
   beforeEach(() => {
-    [store.read, store.write, store.add].forEach((mock) => mock.mockClear());
+    [store.read, store.write, store.add, store.lookForChanges].forEach((mock) => mock.mockClear());
     TestBed.configureTestingModule({
       providers: [
         { provide: TestListsStore, useValue: store },
@@ -54,6 +55,7 @@ describe('TestList', () => {
       writtenAt: '',
       nothingToTest: '',
       problem: '',
+      failedAt: '0001-01-01T00:00:00Z',
       cases: [],
       ...fields,
     });
@@ -89,6 +91,47 @@ describe('TestList', () => {
     expect(show(entryIn('review'), { state: TestListState.TestsWriting })).not.toContain(
       'Write the cases',
     );
+  });
+
+  it('tells calmly that there is nothing to test yet, and looks again on the way back', () => {
+    const text = show(entryIn('review'), { state: TestListState.TestsUnchanged });
+    expect(text).toContain('This branch has no change to test yet');
+    expect(text).not.toContain('Write the cases');
+    expect(text).toContain('Add a case');
+    expect((fixture.nativeElement as HTMLElement).querySelector('.problem')).toBeNull();
+    expect(store.lookForChanges).toHaveBeenCalledExactlyOnceWith('task');
+    window.dispatchEvent(new Event('focus'));
+    expect(store.lookForChanges).toHaveBeenCalledTimes(2);
+    list.update((shown) => ({ ...shown!, state: TestListState.TestsWritten }));
+    fixture.detectChanges();
+    window.dispatchEvent(new Event('focus'));
+    expect(store.lookForChanges).toHaveBeenCalledTimes(2);
+  });
+
+  it('shows that it tries again, then when it failed', async () => {
+    vi.useFakeTimers();
+    const failed = { state: TestListState.TestsFailed, problem: 'git is not there' };
+    const before = show(entryIn('review'), { ...failed, failedAt: '2026-12-01T09:00:05Z' });
+    const time = () => (fixture.nativeElement as HTMLElement).querySelector('.problem time');
+    expect(time()!.textContent).toMatch(/:00:05/);
+    press('Write the cases again');
+    const button = [...(fixture.nativeElement as HTMLElement).querySelectorAll('button')].find(
+      (each) => each.textContent!.includes('Writing the cases…'),
+    )!;
+    expect(button.getAttribute('aria-disabled')).toBe('true');
+    expect(time()).toBeNull();
+    button.click();
+    // It failed at once, which shows a moment later.
+    list.update((shown) => ({ ...shown!, failedAt: '2026-12-01T09:00:06Z' }));
+    await vi.advanceTimersByTimeAsync(600);
+    fixture.detectChanges();
+    expect(time()).toBeNull();
+    await vi.advanceTimersByTimeAsync(200);
+    fixture.detectChanges();
+    expect(time()!.textContent).toMatch(/:00:06/);
+    expect(store.write).toHaveBeenCalledOnce();
+    expect(before).toContain('git is not there');
+    vi.useRealTimers();
   });
 
   it('shows nothing where nobody tests, and only what was tested to an agent', () => {

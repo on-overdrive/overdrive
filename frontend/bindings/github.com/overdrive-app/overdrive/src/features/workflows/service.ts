@@ -98,6 +98,15 @@ export function List(): $CancellablePromise<$models.Workflow[] | null> {
 }
 
 /**
+ * LookForChanges has the cases of a task written once its branch has changes,
+ * for one that had none: the user may have made them, which no turn of an agent
+ * tells.
+ */
+export function LookForChanges(taskID: string): $CancellablePromise<void> {
+    return $Call.ByID(1054066533, taskID);
+}
+
+/**
  * Moves returns the history of a task, oldest first.
  */
 export function Moves(taskID: string): $CancellablePromise<$models.TaskMove[] | null> {

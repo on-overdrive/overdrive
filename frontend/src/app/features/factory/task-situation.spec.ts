@@ -5,14 +5,17 @@ import {
   HoldReason,
   Mover,
   Owner,
+  TestListState,
   type Hold,
   type TaskMove,
+  type TestList,
 } from '@backend/features/workflows';
 import { factoryTask, withTests } from './factory-task';
 import { approvedStages } from './stage-paths';
 import {
   asksSomething,
   failedChecksOf,
+  isTested,
   nextStepOf,
   reportFor,
   sinceWhen,
@@ -172,5 +175,19 @@ describe('the state of a task and its next step', () => {
     expect(sinceWhen(at('build', hold), moves)).toBe('stall');
     expect(sinceWhen(at('review'), moves)).toBe('arrival');
     expect(sinceWhen(at('build'), moves)).toBe('status');
+  });
+
+  it('leaves the place to the report while a branch has nothing to test', () => {
+    const entry = factoryTask({ id: 'task' } as Task, [simple], {
+      taskId: 'task',
+      workflowId: 'simple',
+      stageId: 'review',
+      owner: Owner.$zero,
+    })!;
+    const list = (state: TestListState, count = 0) =>
+      ({ state, nothingToTest: '', cases: Array(count).fill({}) }) as unknown as TestList;
+    expect(isTested(entry, list(TestListState.TestsWriting))).toBe(true);
+    expect(isTested(entry, list(TestListState.TestsUnchanged))).toBe(false);
+    expect(isTested(entry, list(TestListState.TestsUnchanged, 1))).toBe(true);
   });
 });
