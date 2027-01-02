@@ -42,3 +42,7 @@ h4 {
   flex-wrap: wrap;
   gap: var(--space-3);
 }
+/* Without a border, its icon is in line with the text above. */
+.actions > .ghost:first-child {
+  margin-inline-start: calc(-1 * var(--space-5));
+}
