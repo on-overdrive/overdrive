@@ -83,6 +83,14 @@ func (service *Service) Placements() ([]Placement, error) {
 	return service.repository.Placements()
 }
 
+// handing is what the user does by giving a task to another owner where it is.
+func handing(to Owner) Act {
+	if to == OwnerHuman {
+		return ActTaken
+	}
+	return ActGivenBack
+}
+
 // Place puts a task in a stage. It tells its agent nothing.
 func (service *Service) Place(placement Placement) error {
 	service.moving.Lock()
@@ -119,6 +127,9 @@ func (service *Service) Place(placement Placement) error {
 		// Two workflows may give the same identifier to their stages.
 		if current.workflow.ID == workflow.ID {
 			move.FromStageID = current.stage.ID
+			if current.stage.ID == stage.ID {
+				move.Act = handing(cmp.Or(placement.Owner, stage.Owner))
+			}
 		}
 	}
 	service.dropChecks(placement.TaskID)

@@ -63,13 +63,6 @@
   }
   @if (editable()) {
     <div class="actions">
-      @if (back(); as stage) {
-        <button type="button" class="button primary" [disabled]="sending()" (click)="sendBack()">
-          <app-icon name="agent" [size]="14" />{{
-            'Send the failing cases to {stage}' | t: { stage: stage.name }
-          }}
-        </button>
-      }
       @if (
         writable() &&
         (cases().length === 0 ||

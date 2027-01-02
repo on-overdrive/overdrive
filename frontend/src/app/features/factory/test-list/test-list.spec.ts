@@ -12,7 +12,6 @@ import {
 import { AgentsStore } from '@core/workspace/agents-store';
 import { factoryTask, type FactoryTask } from '../factory-task';
 import { TestListsStore } from '../test-lists-store';
-import { TestReturns } from '../test-returns';
 import { workflowFrom, WORKFLOW_TEMPLATES } from '../workflow-templates';
 import { TestList } from './test-list';
 
@@ -35,19 +34,13 @@ describe('TestList', () => {
     write: vi.fn(),
     add: vi.fn(async () => true),
   };
-  const returns = {
-    stageOf: () => simple.stages![0],
-    send: vi.fn(),
-    sending: signal(false),
-  };
   let fixture: ComponentFixture<TestList>;
 
   beforeEach(() => {
-    [store.read, store.write, store.add, returns.send].forEach((mock) => mock.mockClear());
+    [store.read, store.write, store.add].forEach((mock) => mock.mockClear());
     TestBed.configureTestingModule({
       providers: [
         { provide: TestListsStore, useValue: store },
-        { provide: TestReturns, useValue: returns },
         { provide: AgentsStore, useValue: { displayName: () => 'Codex' } },
       ],
     });
@@ -82,15 +75,6 @@ describe('TestList', () => {
     expect(text).toContain('Checked: 2 of 3');
     expect(text).toContain('Failing: 1');
     expect(text).toContain('Written by Codex, which did not do the work: it may have missed cases');
-    press('Send the failing cases to Implementation');
-    expect(returns.send).toHaveBeenCalledOnce();
-  });
-
-  it('sends nothing back without a failing case', () => {
-    const cases = [test(1, TestResult.TestPassed)];
-    expect(show(entryIn('review'), { state: TestListState.TestsWritten, cases })).not.toContain(
-      'Send the failing cases',
-    );
   });
 
   it('tells why there is nothing to test, or no list, and can try again', () => {

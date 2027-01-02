@@ -8,7 +8,6 @@ import type { FactoryTask } from '../factory-task';
 import { TestCaseForm } from '../test-case-form/test-case-form';
 import { TestCase } from '../test-case/test-case';
 import { TestListsStore, type TestWords } from '../test-lists-store';
-import { TestReturns } from '../test-returns';
 
 /** What the user tests of a task by hand, written by an agent that did not do the work. */
 @Component({
@@ -20,7 +19,6 @@ import { TestReturns } from '../test-returns';
 export class TestList {
   private readonly store = inject(TestListsStore);
   private readonly agents = inject(AgentsStore);
-  private readonly returns = inject(TestReturns);
 
   readonly entry = input.required<FactoryTask>();
 
@@ -59,11 +57,6 @@ export class TestList {
     () => this.cases().filter(({ result }) => result === TestResult.TestFailed).length,
   );
   protected readonly checked = computed(() => this.cases().filter(({ result }) => result).length);
-  /** The stage the failing cases go back to. */
-  protected readonly back = computed(() =>
-    this.failing() > 0 ? this.returns.stageOf(this.taskId()) : undefined,
-  );
-  protected readonly sending = this.returns.sending;
 
   constructor() {
     effect(() => {
@@ -83,9 +76,5 @@ export class TestList {
     if (await this.store.add(this.taskId(), words)) {
       this.adding.set(false);
     }
-  }
-
-  protected sendBack(): void {
-    void this.returns.send(this.entry());
   }
 }

@@ -1,7 +1,0 @@
-<p>{{ reason() | t }}</p>
-@if (hold().detail) {
-  <p class="detail">{{ hold().detail }}</p>
-}
-<button type="button" class="button primary" (click)="resumed.emit()">
-  <app-icon name="play" [size]="14" />{{ 'Resume' | t }}
-</button>

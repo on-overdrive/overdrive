@@ -1,0 +1,37 @@
+<dl>
+  @if (!entry().stage.final) {
+    <dt><app-icon [name]="forUser() ? 'user' : 'agent'" [size]="13" />{{ 'In charge' | t }}</dt>
+    <dd>{{ (forUser() ? 'You' : 'Agent') | t }}</dd>
+  }
+  <dt><app-icon name="folder" [size]="13" />{{ 'Project' | t }}</dt>
+  <dd>{{ project() }}</dd>
+  <dt><app-icon name="branch" [size]="13" />{{ 'Branch' | t }}</dt>
+  <dd class="monospace">{{ entry().task.branch }}</dd>
+  @if (path(); as path) {
+    <dt><app-icon name="treeView" [size]="13" />{{ 'Worktree' | t }}</dt>
+    <dd class="worktree">
+      <!-- A path reads from left to right in every language. -->
+      <span class="path monospace" dir="ltr" [title]="path.whole">
+        <span class="parents">{{ path.parents }}</span><span class="folder">{{ path.folder }}</span>
+      </span>
+      <app-icon-button icon="copy" label="Copy the path" [size]="13" (pressed)="copy(path.whole)" />
+      <app-icon-button
+        icon="folderOpen"
+        label="Open the folder"
+        [size]="13"
+        (pressed)="openFolder($event, path.whole)"
+      />
+    </dd>
+  }
+  <dt><app-icon name="agent" [size]="13" />{{ 'Agent' | t }}</dt>
+  <dd>{{ agent() }}</dd>
+  @if (pullRequest(); as pullRequest) {
+    <dt><app-icon name="pullRequest" [size]="13" />{{ 'Pull request' | t }}</dt>
+    <dd>
+      <button type="button" class="link" (click)="openPullRequest(pullRequest.url)">
+        #{{ pullRequest.number }}
+      </button>
+      <span [style.color]="look()?.color">{{ look()?.label ?? '' | t }}</span>
+    </dd>
+  }
+</dl>

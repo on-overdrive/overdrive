@@ -160,7 +160,22 @@ func (service *Service) Resume(taskID string) error {
 		next.instruction = wanted.in(Instruction{TaskID: taskID, Message: current.reminder(held.reason)})
 		next.restarts = wanted.isOther()
 	}
-	return service.deliverOwed(next, held)
+	if err := service.deliverOwed(next, held); err != nil {
+		return err
+	}
+	service.noteResumed(current)
+	return nil
+}
+
+// noteResumed adds to the history that the user had an agent go on. The agent
+// has its message by then, so a line that cannot be written undoes nothing.
+func (service *Service) noteResumed(current place) {
+	if _, err := recordMove(service.repository.database, current.taskID, TaskMove{
+		WorkflowID: current.workflow.ID, FromStageID: current.stage.ID, FromStage: current.stage.Name,
+		ToStageID: current.stage.ID, ToStage: current.stage.Name, MovedAt: service.now(), MovedBy: MoverUser, Act: ActResumed,
+	}); err != nil {
+		slog.Error("recording that a task goes on", "task", current.taskID, "error", err)
+	}
 }
 
 // deliverOwed delivers an instruction in place of a hold, which stays when

@@ -1,0 +1,63 @@
+@switch (main()) {
+  @case ('sendBack') {
+    <button
+      type="button"
+      class="button primary"
+      [disabled]="returns.sending()"
+      (click)="returns.send(entry())"
+    >
+      <app-icon name="agent" [size]="14" />{{
+        'Send the failing cases to {stage}' | t: { stage: returnsTo()?.name ?? '' }
+      }}
+    </button>
+  }
+  @case ('merge') {
+    @if (!mergedAbove()) {
+      <button type="button" class="button primary" (click)="openPullRequest()">
+        <app-icon name="pullRequest" [size]="14" />{{ 'Open the pull request' | t }}
+      </button>
+    }
+  }
+  @case ('move') {
+    @if (onward()[0]; as next) {
+      <button type="button" class="button primary" (click)="moveTo(next.stage)">
+        <app-icon name="next" [size]="14" />{{ 'Move to {stage}' | t: { stage: next.stage.name } }}
+      </button>
+    }
+  }
+}
+@if (entry().task.worktreePath) {
+  <button
+    type="button"
+    class="button"
+    [class.primary]="main() === 'review'"
+    (click)="menus.review(entry())"
+  >
+    <app-icon name="diff" [size]="14" />{{ 'Review the changes' | t }}
+  </button>
+}
+<button
+  type="button"
+  class="button"
+  [class.primary]="main() === 'open'"
+  (click)="menus.open(entry())"
+>
+  <app-icon name="terminal" [size]="14" />{{ 'Open the task' | t }}
+</button>
+@if (onlyStage(); as next) {
+  <button type="button" class="button" (click)="moveTo(next.stage)">
+    <app-icon name="next" [size]="14" />
+    <!-- One text, which goes to the next line as a whole. -->
+    <span>
+      {{ 'Move to {stage}' | t: { stage: next.stage.name } }}
+      @for (remark of next.remarks; track remark.text) {
+        <span class="remark" [class.failing]="remark.failing">{{ remark.text }}</span>
+      }
+    </span>
+  </button>
+} @else if (destinations().length > 0) {
+  <button type="button" class="button" aria-haspopup="menu" (click)="chooseDestination($event)">
+    <app-icon name="next" [size]="14" />{{ 'Move to' | t
+    }}<app-icon name="chevronDown" [size]="12" />
+  </button>
+}

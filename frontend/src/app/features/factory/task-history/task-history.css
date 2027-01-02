@@ -1,71 +1,64 @@
 :host {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-6);
+  display: block;
   width: 100%;
 }
-h4,
 p,
 ol,
 pre {
   margin: 0;
 }
-h4,
-.facts,
 summary {
   color: var(--color-text-muted);
   font-size: var(--text-sm);
+  cursor: pointer;
 }
-h4 {
-  margin-bottom: var(--space-3);
-  font-weight: 500;
-  overflow-wrap: anywhere;
-}
-.report p,
-details p,
-pre {
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
-  user-select: text;
-}
-.stopped,
-.waits {
-  padding: var(--space-4);
-  border: 1px solid var(--color-status-waiting);
-  border-radius: var(--radius-md);
+.title {
   color: var(--color-text-strong);
+  font-weight: 600;
+}
+.last {
+  margin-inline-start: var(--space-3);
+  overflow-wrap: anywhere;
+}
+/* Its first line says it again. */
+details[open] > summary > .last {
+  display: none;
 }
 ol {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
+  margin-top: var(--space-4);
   padding: 0;
   list-style: none;
 }
 li {
-  padding-left: var(--space-4);
-  border-left: 2px solid var(--color-border);
+  padding-inline-start: var(--space-4);
+  border-inline-start: 2px solid var(--color-border);
 }
-.where,
+.what,
 .facts {
   display: block;
-}
-.where {
-  color: var(--color-text-strong);
   overflow-wrap: anywhere;
+}
+.what {
+  color: var(--color-text-strong);
+}
+.facts {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
 }
 .failed {
   color: var(--color-status-failed);
 }
-summary {
-  cursor: pointer;
+.text :is(p, pre) {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  user-select: text;
 }
 pre {
   max-height: 240px;
   overflow: auto;
   font-family: var(--font-mono);
   font-size: var(--text-xs);
-}
-.button {
-  margin-top: var(--space-4);
 }

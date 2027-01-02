@@ -13,6 +13,7 @@ export {
 };
 
 export {
+    Act,
     BaseResult,
     CheckResult,
     Entry,

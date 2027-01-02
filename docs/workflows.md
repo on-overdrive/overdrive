@@ -194,8 +194,14 @@ to its agent. You can still move it to the end yourself, as you need to when its
 project has no pull requests. Final stages entered another way ask for no merge.
 Overdrive reads the pull requests every two minutes while its window shows.
 
-The details of a task show the report of the agent when it is your turn, and its
-history: each move, who made it, the reports and what the checks gave.
+The details of a task tell its state at the top, and what you can do with it at
+the foot, with the next thing to do in colour. Click its title to rename it. The
+`…` button gives the task to its agent or takes it back, and takes it out of the
+factory. In the middle are its description, the cases to test, the report of the
+agent when it is your turn, where its work is, and its history, folded: each
+move, who made it, when you took the task, gave it back or resumed its agent, the
+reports and what the checks gave. What repeats is one line, and taking a task
+then giving it back at once leaves none.
 
 ## The cases you test
 

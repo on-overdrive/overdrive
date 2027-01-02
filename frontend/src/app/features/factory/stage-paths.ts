@@ -164,3 +164,12 @@ function leadingTo(workflow: Workflow, stageId: string): Stage[] {
 function worksThere(stage: Stage): boolean {
   return stage.owner === Owner.OwnerAgent && !stage.final;
 }
+
+/** Whether a task that goes from a stage to another returns to an earlier one. */
+export function goesBack(
+  workflow: Workflow | undefined,
+  fromStageId: string,
+  toStageId: string,
+): boolean {
+  return !!workflow && stagesBefore(workflow, fromStageId).has(toStageId);
+}

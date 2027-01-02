@@ -72,7 +72,7 @@ func TestTheMovesSurviveTheirNewTable(t *testing.T) {
 	defer migrated.Close()
 	var kept int
 	if err := migrated.QueryRow(`SELECT COUNT(*) FROM workflow_moves WHERE id = 7 AND task_id = 'task' AND to_stage = 'Build'
-		AND report = 'said' AND session_id = 'session' AND checks = 'passed' AND output = 'out' AND stopped = 1 AND base = ''`).Scan(&kept); err != nil || kept != 1 {
+		AND report = 'said' AND session_id = 'session' AND checks = 'passed' AND output = 'out' AND stopped = 1 AND base = '' AND act = ''`).Scan(&kept); err != nil || kept != 1 {
 		t.Fatalf("kept %d moves, %v", kept, err)
 	}
 }

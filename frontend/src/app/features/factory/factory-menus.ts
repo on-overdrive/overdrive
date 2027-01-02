@@ -30,16 +30,9 @@ export class FactoryMenus {
     const stages = workflows.find((workflow) => workflow.id === entry.workflowId)?.stages ?? [];
     const others = workflows.filter((workflow) => workflow.id !== entry.workflowId);
     const pullRequest = this.reviews.reviewOf(task.id)?.pullRequest;
-    const forUser = entry.owner === Owner.OwnerHuman;
+    const [handOver, ...removals] = this.rareFor(entry);
     return [
-      {
-        label: 'Open the task',
-        icon: 'terminal',
-        run: () => {
-          this.selection.select(task.id);
-          this.panels.closeFactory();
-        },
-      },
+      { label: 'Open the task', icon: 'terminal', run: () => this.open(entry) },
       {
         label: 'Review the changes',
         icon: 'diff',
@@ -82,13 +75,23 @@ export class FactoryMenus {
             },
           ]
         : []),
+      handOver,
+      {},
+      this.newTaskItem(),
+      ...removals,
+    ];
+  }
+
+  /** What is rarely done with a task, first of all giving it to its agent or taking it. */
+  rareFor(entry: FactoryTask): MenuItem[] {
+    const { task } = entry;
+    const forUser = entry.owner === Owner.OwnerHuman;
+    return [
       {
         label: forUser ? 'Give it to the agent' : 'Take it yourself',
         icon: forUser ? 'agent' : 'user',
         run: () => void this.store.assign(entry, forUser ? Owner.OwnerAgent : Owner.OwnerHuman),
       },
-      {},
-      this.newTaskItem(),
       {},
       {
         label: 'Remove from the factory',
@@ -102,6 +105,12 @@ export class FactoryMenus {
         run: () => this.selection.openDeletion(task.id),
       },
     ];
+  }
+
+  /** Leaves the factory for the terminal of a task. */
+  open({ task }: FactoryTask): void {
+    this.selection.select(task.id);
+    this.panels.closeFactory();
   }
 
   /** Opens the review of the changes of a task, which leads back to the factory. */

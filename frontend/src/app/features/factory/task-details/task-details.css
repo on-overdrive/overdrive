@@ -1,87 +1,69 @@
+/* Only what is in the middle scrolls: the state stays at the top, and what to do
+ * at the foot. The panel scrolls too once it is too low for that. */
 :host {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-6);
-  align-items: flex-start;
+  --gutter: var(--space-6);
+  display: grid;
+  grid-template-rows: auto minmax(120px, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  height: 100%;
 }
 .top {
   display: flex;
   gap: var(--space-4);
-  justify-content: space-between;
-  width: 100%;
+  align-items: center;
+  padding-bottom: var(--space-4);
 }
 .back,
-.status,
-dt {
+.status {
   display: inline-flex;
   gap: var(--space-2);
   align-items: center;
 }
-.back,
-.link {
+.back {
+  flex: 1;
+  min-width: 0;
   padding: 0;
   border: none;
   background: none;
-  cursor: pointer;
-}
-.back {
-  min-width: 0;
   color: var(--color-text-muted);
   overflow-wrap: anywhere;
   text-align: start;
+  cursor: pointer;
 }
-.back:hover,
-.link {
+.back:hover {
   color: var(--color-text-strong);
-}
-.link {
-  text-decoration: underline;
 }
 .status {
   font-weight: 600;
 }
-h3,
-h4,
-dl,
-dd {
-  margin: 0;
-}
-h3 {
-  color: var(--color-text-strong);
-  font-size: var(--text-lg);
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-dl {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: var(--space-4) var(--space-6);
-}
-dt,
-h4,
-.condition {
-  color: var(--color-text-muted);
-}
-.words > span {
-  margin-inline-start: var(--space-2);
-}
-.path {
-  font-family: var(--font-mono);
-  font-size: var(--text-sm);
-  overflow-wrap: anywhere;
-  user-select: text;
-}
-section,
-.actions {
+/* Goes to the edges of the panel, for the focus rings not to be cut. */
+.content {
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
+  flex-direction: column;
+  gap: var(--space-6);
+  margin-inline: calc(-1 * var(--gutter));
+  padding: var(--space-2) var(--gutter) var(--space-6);
+  overflow-y: auto;
 }
-h4 {
-  width: 100%;
+.content > * {
+  flex: none;
+}
+.report > summary {
+  color: var(--color-text-muted);
   font-size: var(--text-sm);
   font-weight: 500;
+  overflow-wrap: anywhere;
+  cursor: pointer;
 }
-.failing {
-  color: var(--color-danger);
+.report > p {
+  margin: var(--space-3) 0 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  user-select: text;
+}
+app-task-actions {
+  margin-inline: calc(-1 * var(--gutter));
+  padding: var(--space-5) var(--gutter) 0;
+  border-top: 1px solid var(--color-border);
 }

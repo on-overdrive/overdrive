@@ -1,0 +1,59 @@
+:host {
+  display: block;
+  width: 100%;
+}
+dl {
+  display: grid;
+  grid-template-columns: fit-content(45%) minmax(0, 1fr);
+  gap: var(--space-2) var(--space-5);
+  align-items: center;
+  margin: 0;
+  font-size: var(--text-sm);
+}
+dt {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  color: var(--color-text-muted);
+}
+dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.worktree {
+  display: flex;
+  align-items: center;
+}
+/* The folders above give way first: the last one tells the worktrees apart. */
+.path {
+  display: flex;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.parents,
+.folder {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.parents {
+  flex: 0 1000 auto;
+  min-width: 3ch;
+}
+.folder {
+  flex: 0 1 auto;
+}
+/* They add nothing to the height of the line. */
+app-icon-button {
+  flex: none;
+  margin-block: -4px;
+}
+.link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-text-strong);
+  text-decoration: underline;
+  cursor: pointer;
+}

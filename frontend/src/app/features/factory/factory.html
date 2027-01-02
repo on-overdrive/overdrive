@@ -68,11 +68,11 @@
     >
       <aside class="narrow">
         @if (store.selected(); as entry) {
-          <!-- Its conversation asks them already. -->
-          @if (!views.agentChatShown()) {
-            <app-task-questions [entry]="entry" [requestTemplate]="requestTemplate()" />
-          }
           <app-task-details [entry]="entry">
+            <!-- Its conversation asks them already. -->
+            @if (!views.agentChatShown()) {
+              <app-task-questions [entry]="entry" [requestTemplate]="requestTemplate()" />
+            }
             <ng-content select="[factoryTaskContext]" />
           </app-task-details>
         } @else if (store.editing() && store.stage()) {

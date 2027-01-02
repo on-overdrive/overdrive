@@ -186,6 +186,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   agent stay out too, and closing a workflow keeps its tasks for when it opens
   again.
 - A light runs around the mark of the tasks whose agent works, in the factory.
+- The details of a task in the factory tell at a glance what state it is in and
+  what to do next. Why it waits is in one card, with the button that makes it go
+  on, and the actions stay at the foot of the panel, the main one in colour. Click
+  the title to rename the task. The switch between Agent and You is gone: take a
+  task or give it to its agent from the `…` button. Copy the path of its worktree
+  or open its folder from there, and unfold its history, which tells what happened
+  rather than the stage alone, and groups what repeats.
 - The menus of a project and of a bot conversation gather the groups and
   folders to move it to in a submenu, Move to group or Move to folder, instead
   of one entry for each.
