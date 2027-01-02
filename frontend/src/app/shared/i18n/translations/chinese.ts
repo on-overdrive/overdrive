@@ -836,6 +836,9 @@ export const CHINESE: Record<string, string> = {
     '由未指明代理的命令请求：可能是您的命令，也可能是隐藏身份的代理',
   'An agent in a sandbox wrote this command. Read it before you save it: it runs with all your rights':
     '此命令由沙箱中的代理编写。保存前请先阅读：它以您的全部权限运行',
+  'Move the task {subject} to another stage?': '将任务 {subject} 移到另一个阶段？',
+  'It moves as if you did it yourself, and its agent may start on that stage.':
+    '如同您亲自移动一样，其代理可能会开始该阶段的工作。',
   'In the folder {folder}': '在文件夹 {folder} 中',
   'It runs with all your rights. For the session or the project, only this exact command is allowed, but the agent can still change a script it starts.':
     '它以您的全部权限运行。对于会话或项目，仅允许这条完全相同的命令，但代理仍可修改它启动的脚本。',

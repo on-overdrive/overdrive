@@ -13,6 +13,14 @@ const TITLES: Record<Action, string> = {
   [Action.ActionProject]: 'Add this folder as a project?',
   [Action.ActionAgent]: 'Start {subject} without a sandbox on this prompt?',
   [Action.ActionBotReaction]: 'Let {subject} act by itself on this prompt?',
+  [Action.ActionStageMove]: 'Move the task {subject} to another stage?',
+};
+
+/** What follows from the actions that run nothing by themselves. */
+const NOTES: Partial<Record<Action, string>> = {
+  [Action.ActionProject]: 'Agents can then be started in this folder.',
+  [Action.ActionStageMove]:
+    'It moves as if you did it yourself, and its agent may start on that stage.',
 };
 
 /**
@@ -32,13 +40,11 @@ export class SandboxExitCard {
   readonly decided = output<Decision>();
   protected readonly decision = Decision;
   protected readonly title = computed(() => TITLES[this.exit().action ?? Action.ActionRun]);
-  /** What the user risks; adding a folder runs nothing yet. */
+  /** What the user risks. */
   protected readonly note = computed(() => {
     if (this.exit().grantable) {
       return 'It runs with all your rights. For the session or the project, only this exact command is allowed, but the agent can still change a script it starts.';
     }
-    return this.exit().action === Action.ActionProject
-      ? 'Agents can then be started in this folder.'
-      : 'What it starts runs with all your rights.';
+    return NOTES[this.exit().action] ?? 'What it starts runs with all your rights.';
   });
 }

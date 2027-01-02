@@ -954,6 +954,9 @@ export const FRENCH: Record<string, string> = {
     'Demandé par une commande qui ne nomme aucun agent : la vôtre, ou celle d’un agent qui se cache',
   'An agent in a sandbox wrote this command. Read it before you save it: it runs with all your rights':
     'Un agent dans un bac à sable a écrit cette commande. Lisez-la avant de l’enregistrer : elle s’exécute avec tous vos droits',
+  'Move the task {subject} to another stage?': 'Déplacer la tâche {subject} vers une autre étape ?',
+  'It moves as if you did it yourself, and its agent may start on that stage.':
+    'Elle est déplacée comme si vous le faisiez vous-même, et son agent peut commencer cette étape.',
   'In the folder {folder}': 'Dans le dossier {folder}',
   'It runs with all your rights. For the session or the project, only this exact command is allowed, but the agent can still change a script it starts.':
     'Elle s’exécute avec tous vos droits. Pour la session ou le projet, seule cette commande exacte est autorisée, mais l’agent peut encore modifier un script qu’elle lance.',

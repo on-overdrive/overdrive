@@ -850,6 +850,9 @@ export const ARABIC: Record<string, string> = {
     'طلبه أمر لا يذكر أي وكيل: أمرك، أو أمر وكيل يتخفّى',
   'An agent in a sandbox wrote this command. Read it before you save it: it runs with all your rights':
     'كتب هذا الأمر وكيل في بيئة معزولة. اقرأه قبل حفظه: فهو يعمل بكل صلاحياتك',
+  'Move the task {subject} to another stage?': 'هل تريد نقل المهمة {subject} إلى مرحلة أخرى؟',
+  'It moves as if you did it yourself, and its agent may start on that stage.':
+    'تُنقل كما لو نقلتها بنفسك، وقد يبدأ وكيلها العمل على تلك المرحلة.',
   'In the folder {folder}': 'في المجلد {folder}',
   'It runs with all your rights. For the session or the project, only this exact command is allowed, but the agent can still change a script it starts.':
     'يعمل بكل صلاحياتك. للجلسة أو للمشروع، يُسمح بهذا الأمر بعينه فقط، لكن يمكن للوكيل تعديل نص برمجي يشغّله.',

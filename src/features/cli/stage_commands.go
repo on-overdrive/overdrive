@@ -1,6 +1,11 @@
 package cli
 
-import "github.com/overdrive-app/overdrive/src/domain"
+import (
+	"slices"
+	"strings"
+
+	"github.com/overdrive-app/overdrive/src/domain"
+)
 
 func (operation *commands) showStage(current *call) (any, error) {
 	if err := current.parse(1); err != nil {
@@ -43,7 +48,37 @@ func (operation *commands) moveToStage(current *call) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	return operation.ports.Stages.Move(task.ID, *stage, *report, current.invocation.TaskID != "")
+	byAgent := current.caller.TaskID != ""
+	if !byAgent {
+		if err := operation.askBeforeMove(current, task, *stage, *report); err != nil {
+			return nil, err
+		}
+	}
+	return operation.ports.Stages.Move(task.ID, *stage, *report, byAgent)
+}
+
+// askBeforeMove asks the user before a command that names no agent moves a task
+// as they do, past the links and the merge an agent waits for. An agent hides who
+// it is whether it works in a sandbox or not, so it asks always.
+func (operation *commands) askBeforeMove(current *call, task domain.Task, stage string, report string) error {
+	standing, err := operation.ports.Stages.Standing(task.ID)
+	if err != nil {
+		return err
+	}
+	position := slices.IndexFunc(standing.Stages, func(name string) bool {
+		return strings.EqualFold(strings.TrimSpace(name), strings.TrimSpace(stage))
+	})
+	if position < 0 {
+		return usage(current.name + ": the stages of this workflow are: " + strings.Join(standing.Stages, ", "))
+	}
+	if standing.Stages[position] == standing.Stage.Name {
+		// It is there already.
+		return nil
+	}
+	return operation.ask(current, Question{
+		Action: actionStageMove, Subject: task.Title, ProjectID: task.ProjectID,
+		Detail: standing.Stage.Name + " → " + standing.Stages[position] + "\n\n" + report,
+	})
 }
 
 // findStagedTask leaves out the project folders, which go through no stage.

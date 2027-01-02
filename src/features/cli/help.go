@@ -115,7 +115,8 @@ tasks once their pull request is merged takes no other from an agent: the task
 stays, for the user to merge. "stage move" puts
 a task in another stage and gives the instruction to its agent. An agent follows
 the links between the stages, and does not end those of the user, but takes its
-task back from them when the user asks for changes.
+task back from them when the user asks for changes. Run by no agent, "stage
+move" waits for the user to agree in the window of Overdrive.
 
 The app commands run the project of the current task in the Run tab of its
 workspace, where the user sees it too. "app run" returns at once and replaces

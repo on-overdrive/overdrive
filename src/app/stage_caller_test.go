@@ -9,6 +9,7 @@ import (
 
 	"github.com/overdrive-app/overdrive/src/domain"
 	"github.com/overdrive-app/overdrive/src/features/cli"
+	"github.com/overdrive-app/overdrive/src/features/sandboxexits"
 	"github.com/overdrive-app/overdrive/src/features/workflows"
 	"github.com/overdrive-app/overdrive/src/shared/applicationpaths"
 	"github.com/overdrive-app/overdrive/src/shared/terminalhost"
@@ -48,9 +49,6 @@ func TestAnAgentDoesNotPassForTheUser(t *testing.T) {
 		"tool, task unset":         {"", tool},
 	} {
 		t.Run(name, func(t *testing.T) {
-			if testCase.taskID == "" {
-				t.Skip("known to fail: a command without a task is taken for the user")
-			}
 			paths, err := applicationpaths.ResolveAt(t.TempDir())
 			if err != nil {
 				t.Fatal(err)
@@ -65,8 +63,17 @@ func TestAnAgentDoesNotPassForTheUser(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			actAs(t, featureServices, testCase.taskID, domain.SandboxChoiceOff)
-			answer := testCase.move(paths.CommandLineConnectionFile())
+			if testCase.taskID == "" {
+				actAsNobody(t)
+			} else {
+				actAs(t, featureServices, testCase.taskID, domain.SandboxChoiceOff)
+			}
+			agent := sandboxedAgent{services: featureServices, paths: paths}
+			var answer string
+			move := func(decision sandboxexits.Decision) []sandboxexits.Exit {
+				return agent.answered(t, decision, func() { answer = testCase.move(paths.CommandLineConnectionFile()) })
+			}
+			questions := move(sandboxexits.DecisionDeny)
 			standing, err := workflows.Standing(featureServices.Workflows, "task")
 			if err != nil {
 				t.Fatal(err)
@@ -74,8 +81,19 @@ func TestAnAgentDoesNotPassForTheUser(t *testing.T) {
 			if standing.Stage.Name != "Review" {
 				t.Errorf("the task is in %s before its merge; the command answered %s", standing.Stage.Name, answer)
 			}
-			if testCase.taskID != "" && !strings.Contains(answer, "not known to be merged") {
-				t.Errorf("the command answered %s, want why the task stays", answer)
+			if testCase.taskID != "" {
+				if len(questions) != 0 || !strings.Contains(answer, "not known to be merged") {
+					t.Errorf("asked %+v, answered %s, want why the task stays", questions, answer)
+				}
+				return
+			}
+			if len(questions) != 1 || questions[0].Action != sandboxexits.ActionStageMove || questions[0].Subject != "t" || questions[0].Command != "Review → Done" {
+				t.Errorf("asked %+v", questions)
+			}
+			// The user still moves it, once they say so in the window.
+			move(sandboxexits.DecisionOnce)
+			if standing, err := workflows.Standing(featureServices.Workflows, "task"); err != nil || standing.Stage.Name != "Done" {
+				t.Errorf("allowed, the task is in %s, %v; the command answered %s", standing.Stage.Name, err, answer)
 			}
 		})
 	}

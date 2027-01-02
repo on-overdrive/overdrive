@@ -75,5 +75,14 @@ describe('SandboxExitPrompt', () => {
     expect(host.querySelector('.origin')!.textContent).toContain('names no agent');
     const answers = [...host.querySelectorAll('.actions button')];
     expect(answers.map((answer) => answer.textContent!.trim())).toEqual(['Deny', 'Allow once']);
+
+    store.exits.update(([hook]) => [
+      { ...hook, action: Action.ActionStageMove, subject: 'Basket', command: 'Review → Done' },
+    ]);
+    await fixture.whenStable();
+    expect(host.querySelector('.title')!.textContent).toContain(
+      'Move the task Basket to another stage?',
+    );
+    expect(host.querySelector('pre')!.textContent).toBe('Review → Done');
   });
 });

@@ -56,6 +56,11 @@ export enum Action {
      * ActionBotReaction keeps a prompt that wakes a bot.
      */
     ActionBotReaction = "botReaction",
+
+    /**
+     * ActionStageMove puts a task in another stage of its workflow.
+     */
+    ActionStageMove = "stageMove",
 };
 
 /**

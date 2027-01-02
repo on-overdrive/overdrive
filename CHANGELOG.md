@@ -377,6 +377,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   computer, the agents that were running during this update have to be started again
   before they can use what you allowed them. The
   [documentation](docs/command-line.md#access) tells where this is a real barrier.
+- An agent no longer moves its task to any stage of the factory, such as past the
+  merge of its pull request, by hiding who it is. `overdrive stage move` run by no
+  known agent, so also when you type it in a terminal, asks you in the window of
+  Overdrive, each time, with the task and the stage.
 
 ## [0.29.0] - 2026-12-19
 

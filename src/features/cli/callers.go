@@ -48,6 +48,7 @@ const (
 	actionProject     Action = "project"
 	actionAgent       Action = "agent"
 	actionBotReaction Action = "botReaction"
+	actionStageMove   Action = "stageMove"
 )
 
 // Question is an action only the user decides.
@@ -83,6 +84,11 @@ func (operation *commands) askWhenConfined(current *call, question Question) err
 	if !current.caller.Confined {
 		return nil
 	}
+	return operation.ask(current, question)
+}
+
+// ask returns once the user agrees.
+func (operation *commands) ask(current *call, question Question) error {
 	question.Caller = current.caller
 	// Scripts of Windows end their lines with a character nobody sees.
 	question.Detail = strings.TrimSpace(strings.ReplaceAll(question.Detail, "\r\n", "\n"))

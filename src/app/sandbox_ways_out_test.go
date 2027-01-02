@@ -176,16 +176,23 @@ func writeScript(t *testing.T, path string, content string) {
 // and returns the questions.
 func (agent sandboxedAgent) asked(t *testing.T, decision sandboxexits.Decision, arguments ...string) (questions []sandboxexits.Exit, output string, succeeded bool) {
 	t.Helper()
+	questions = agent.answered(t, decision, func() { output, succeeded = agent.runs(arguments...) })
+	return questions, output, succeeded
+}
+
+// answered gives the same answer to each question until the work ends.
+func (agent sandboxedAgent) answered(t *testing.T, decision sandboxexits.Decision, work func()) (questions []sandboxexits.Exit) {
+	t.Helper()
 	ended := make(chan struct{})
 	go func() {
 		defer close(ended)
-		output, succeeded = agent.runs(arguments...)
+		work()
 	}()
 	deadline := time.After(endLimit)
 	for {
 		select {
 		case <-ended:
-			return questions, output, succeeded
+			return questions
 		case <-deadline:
 			t.Fatal("the command does not end")
 		case <-time.After(time.Millisecond):

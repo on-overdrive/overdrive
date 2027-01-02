@@ -114,6 +114,12 @@ factory or in its chat, it takes the task back to its stage with
 moves when its pull request opens or is merged, to the stage that takes those;
 its agent then gets the instruction of that stage, unless it is stopped.
 
+A `stage move` that no known agent runs, such as one you type in your terminal,
+may put a task in any stage, as you do in the factory. So Overdrive asks you first
+in its window, each time, with the task and the stage. No answer within 10 minutes
+counts as no. An agent that hides who it is gets the same question; one that does
+not follows the rules above, and so do the bots.
+
 ## Agents that share a folder
 
 Two agents can work in the same workspace, each in its tab: they share its

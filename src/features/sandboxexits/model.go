@@ -30,6 +30,8 @@ const (
 	ActionAgent Action = "agent"
 	// ActionBotReaction keeps a prompt that wakes a bot.
 	ActionBotReaction Action = "botReaction"
+	// ActionStageMove puts a task in another stage of its workflow.
+	ActionStageMove Action = "stageMove"
 )
 
 // Exit is a command an agent asks to run outside its sandbox, or another action
