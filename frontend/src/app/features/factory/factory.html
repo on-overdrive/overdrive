@@ -1,5 +1,5 @@
 <header>
-  <h2>{{ 'Factory' | t }}</h2>
+  <h2 class="visually-hidden">{{ 'Factory' | t }}</h2>
   @if (store.loaded() && store.workflows().length) {
     <app-workflow-tabs />
   }
