@@ -2606,10 +2606,10 @@ export const FRENCH: Record<string, string> = {
     'Cet agent ne reçoit de messages que dans son terminal',
   'Copy the name of the branch': 'Copier le nom de la branche',
   'Written by {agent}: it may have missed cases':
-    'Écrits par {agent} : des cas ont pu lui échapper',
+    'Écrits par {agent} : des cas ont pu lui échapper',
   'Copy the path': 'Copier le chemin',
   'The checks of its project run: the task moves on once they pass':
-    'Les vérifications de son projet tournent : la tâche avance dès qu’elles réussissent',
+    'Les vérifications de son projet tournent : la tâche avance dès qu’elles réussissent',
   'Started in {stage}': 'Commencée à l’étape {stage}',
   'Moved to {stage}': 'Passée à l’étape {stage}',
   'Sent back to {stage}': 'Renvoyée à l’étape {stage}',
@@ -2683,20 +2683,20 @@ export const FRENCH: Record<string, string> = {
   'The agent asks something that only its terminal shows':
     'L’agent demande quelque chose que seul son terminal montre',
   'This stage is yours: see what changed before the task moves on':
-    'Cette étape est à vous : voyez ce qui a changé avant que la tâche n’avance',
+    'Cette étape est à vous : voyez ce qui a changé avant que la tâche n’avance',
   'The agent is done: see what it changed, then merge it':
-    'L’agent a terminé : voyez ce qu’il a changé, puis fusionnez-le',
+    'L’agent a terminé : voyez ce qu’il a changé, puis fusionnez-le',
   'Some cases do not pass yet: merging pull request #{number} ends the task all the same':
-    'Des cas ne passent pas encore : fusionner la pull request #{number} finit quand même la tâche',
+    'Des cas ne passent pas encore : fusionner la pull request #{number} finit quand même la tâche',
   'Pull request #{number} is a draft: merge it once it is ready, to end the task':
-    'La pull request #{number} est un brouillon : fusionnez-la quand elle est prête, pour finir la tâche',
+    'La pull request #{number} est un brouillon : fusionnez-la quand elle est prête, pour finir la tâche',
   'Pull request #{number} is open: merge it to end the task':
-    'La pull request #{number} est ouverte : fusionnez-la pour finir la tâche',
+    'La pull request #{number} est ouverte : fusionnez-la pour finir la tâche',
   'Some cases do not pass yet: the task can move on all the same':
-    'Des cas ne passent pas encore : la tâche peut quand même avancer',
-  'Every case passes: the task can move on': 'Tous les cas passent : la tâche peut avancer',
+    'Des cas ne passent pas encore : la tâche peut quand même avancer',
+  'Every case passes: the task can move on': 'Tous les cas passent : la tâche peut avancer',
   'This stage is yours: move the task on once you are done':
-    'Cette étape est à vous : faites avancer la tâche quand vous avez fini',
+    'Cette étape est à vous : faites avancer la tâche quand vous avez fini',
   'or respond in the conversation': 'ou répondre dans la conversation',
   'Open the folder': 'Ouvrir le dossier',
   'Deleted task': 'Tâche supprimée',
@@ -2724,6 +2724,6 @@ export const FRENCH: Record<string, string> = {
   'This branch has no change to test yet': 'Cette branche n’a pas encore de changement à tester',
   'Writing the cases…': 'Écriture des cas…',
   'This branch has no change: write to its agent, or move the task on all the same':
-    'Cette branche n’a aucun changement : écrivez à son agent, ou faites avancer la tâche quand même',
+    'Cette branche n’a aucun changement : écrivez à son agent, ou faites avancer la tâche quand même',
   'This branch has no change to review yet': 'Cette branche n’a pas encore de changement à relire',
 };
