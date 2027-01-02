@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { I18nStore } from './i18n-store';
 import { ARABIC } from './translations/arabic';
 import { CHINESE } from './translations/chinese';
@@ -21,6 +21,13 @@ describe('I18nStore', () => {
   beforeEach(() => {
     localStorage.clear();
     TestBed.resetTestingModule();
+  });
+  // The specs share one page: the next ones would read from right to left.
+  afterEach(() => {
+    TestBed.resetTestingModule();
+    localStorage.clear();
+    document.documentElement.removeAttribute('dir');
+    document.documentElement.removeAttribute('lang');
   });
 
   it('translates and fills the placeholders', async () => {
