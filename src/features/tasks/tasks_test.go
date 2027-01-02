@@ -40,10 +40,17 @@ type fakeWorktrees struct {
 	checkedOut map[string]string
 	// failure fails the creation of worktrees when set.
 	failure error
+	// creating, when set, tells that a creation began, which ends once it is
+	// received from again.
+	creating chan struct{}
 }
 
 func (fake *fakeWorktrees) Create(_ context.Context, specification WorktreeSpecification) (PreparedWorktree, error) {
 	fake.created = append(fake.created, specification)
+	if fake.creating != nil {
+		fake.creating <- struct{}{}
+		fake.creating <- struct{}{}
+	}
 	if fake.failure != nil {
 		return PreparedWorktree{}, fake.failure
 	}
@@ -135,6 +142,8 @@ type fakeTerminals struct {
 	started []TerminalStart
 	running map[string]bool
 	written map[string]string
+	// endless keeps the terminals from ending.
+	endless bool
 }
 
 func (fake *fakeTerminals) Start(start TerminalStart) error {
@@ -167,7 +176,9 @@ func (fake *fakeTerminals) IsRunning(terminalID string) bool {
 }
 func (fake *fakeTerminals) Exited(string) (<-chan struct{}, error) {
 	exited := make(chan struct{})
-	close(exited)
+	if !fake.endless {
+		close(exited)
+	}
 	return exited, nil
 }
 func (fake *fakeTerminals) startedTerminals() []TerminalStart {
