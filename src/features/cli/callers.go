@@ -3,11 +3,15 @@ package cli
 import (
 	"context"
 	"strings"
+
+	"github.com/overdrive-app/overdrive/src/shared/failures"
 )
 
 // Claim is what a command tells of the agent that runs it. Any program of the
 // user may write it: only Callers decides what it is worth.
 type Claim struct {
+	// Proof is the token Overdrive gave the agent when it started it.
+	Proof   string
 	TaskID  string
 	AgentID string
 }
@@ -18,6 +22,9 @@ type Caller struct {
 	// a terminal of the user, or by a program that hides where it comes from.
 	TaskID  string
 	AgentID string
+	// Proven tells that the agent showed its token. Without it, TaskID is only
+	// what an agent started by an earlier version of Overdrive says.
+	Proven bool
 	// Confined tells that the command may come from an agent in a sandbox, so
 	// Overdrive runs nothing freer for it without asking the user.
 	Confined bool
@@ -58,6 +65,16 @@ type Question struct {
 // Questions asks the user in the window of Overdrive. No answer counts as no.
 type Questions interface {
 	Ask(ctx context.Context, question Question) error
+}
+
+// requireProof keeps an agent in a sandbox from using what the user allowed to
+// another one, by naming it.
+func requireProof(current *call) error {
+	if current.caller.Proven || !current.caller.Confined {
+		return nil
+	}
+	return failures.New(failures.KindDenied, current.name+": Overdrive does not know which agent asks. Only an agent it started "+
+		"can: if this one runs since before an update of Overdrive, the user has to start it again, which keeps its conversation")
 }
 
 // askWhenConfined asks the user before something runs freer than the caller,

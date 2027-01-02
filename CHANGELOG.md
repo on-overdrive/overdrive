@@ -371,6 +371,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   ask you first, with exactly what would run. Once an agent ran in a sandbox on
   this computer, these commands also ask when you type them yourself: see the
   [documentation](docs/command-line.md#what-overdrive-runs-for-an-agent-in-the-sandbox).
+- An agent can no longer pass for another one by naming its task, and so use the
+  commands and SSH connections you allowed to it. Overdrive knows each agent by a
+  secret token it gets when it starts. Once an agent ran in a sandbox on this
+  computer, the agents that were running during this update have to be started again
+  before they can use what you allowed them. The
+  [documentation](docs/command-line.md#access) tells where this is a real barrier.
 
 ## [0.29.0] - 2026-12-19
 

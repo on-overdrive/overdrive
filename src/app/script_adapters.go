@@ -142,6 +142,10 @@ func (adapter commandLineApplication) sandboxOf(ctx context.Context, start cli.A
 	sandbox := &projectruns.Sandbox{
 		Confinement: confined, TemporaryFolders: adapter.sandbox.paths.SandboxTemporaryDirectory(),
 		Allowed: func(command string, directory string) (bool, error) {
+			// What the user allowed to an agent is not for one that only names it.
+			if !start.Caller.Proven {
+				return false, nil
+			}
 			return adapter.broker.Allowed(request(command, directory))
 		},
 	}

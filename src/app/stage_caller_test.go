@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/overdrive-app/overdrive/src/domain"
 	"github.com/overdrive-app/overdrive/src/features/cli"
 	"github.com/overdrive-app/overdrive/src/features/workflows"
 	"github.com/overdrive-app/overdrive/src/shared/applicationpaths"
@@ -64,7 +65,7 @@ func TestAnAgentDoesNotPassForTheUser(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			t.Setenv("OVERDRIVE_TASK_ID", testCase.taskID)
+			actAs(t, featureServices, testCase.taskID, domain.SandboxChoiceOff)
 			answer := testCase.move(paths.CommandLineConnectionFile())
 			standing, err := workflows.Standing(featureServices.Workflows, "task")
 			if err != nil {

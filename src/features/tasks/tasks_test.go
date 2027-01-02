@@ -179,6 +179,7 @@ func (fake *fakeTerminals) startedTerminals() []TerminalStart {
 type fakeSessions struct {
 	mutex    sync.Mutex
 	sessions []domain.AgentSession
+	proofs   map[string]string
 }
 
 func (fake *fakeSessions) Start(session domain.AgentSession) error {
@@ -195,6 +196,15 @@ func (fake *fakeSessions) End(sessionID string, endedAt time.Time, exitCode int)
 }
 func (fake *fakeSessions) Reopen(reopened domain.AgentSession) error {
 	return fake.update(reopened.ID, func(session *domain.AgentSession) { *session = reopened })
+}
+func (fake *fakeSessions) SetProof(sessionID string, proof string) error {
+	fake.mutex.Lock()
+	defer fake.mutex.Unlock()
+	if fake.proofs == nil {
+		fake.proofs = map[string]string{}
+	}
+	fake.proofs[sessionID] = proof
+	return nil
 }
 func (fake *fakeSessions) SetMode(sessionID string, mode string) error {
 	return fake.update(sessionID, func(session *domain.AgentSession) { session.Mode = mode })
@@ -490,6 +500,32 @@ func TestAWorktreeHookRunsWithItsInterpreter(t *testing.T) {
 	hooks, _ := environment.orchestrator.WorktreeHooks()
 	if hooks.GlobalInterpreter != "bash" || hooks.ProjectInterpreters["project"] != "fish" {
 		t.Fatalf("hooks = %+v", hooks)
+	}
+}
+
+// Each start gives the agent a token of its own, known before its first command.
+func TestEachStartGivesTheAgentItsOwnProof(t *testing.T) {
+	environment := newTestEnvironment(t, domain.ProjectConfiguration{})
+	task, err := environment.orchestrator.Create(CreateRequest{ProjectID: "project", Title: "Proof", ProviderIdentifier: "claude-code"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	terminalID := domain.AgentTerminalID(task.ID)
+	waitFor(t, func() bool { return environment.terminals.IsRunning(terminalID) })
+	if err := environment.orchestrator.Stop(task.ID); err != nil {
+		t.Fatal(err)
+	}
+	if err := environment.orchestrator.Resume(task.ID); err != nil {
+		t.Fatal(err)
+	}
+	started := environment.terminals.startedTerminals()
+	first, second := started[0].Environment[domain.AgentProofVariable], started[len(started)-1].Environment[domain.AgentProofVariable]
+	if len(started) != 2 || first == "" || second == "" || first == second {
+		t.Fatalf("%d starts; the tokens are missing or the same", len(started))
+	}
+	sessions := environment.sessions.all()
+	if environment.sessions.proofs[sessions[len(sessions)-1].ID] != second {
+		t.Error("the session does not know the token of its agent")
 	}
 }
 

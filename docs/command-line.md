@@ -428,8 +428,39 @@ Settings > Token savings turns each tool off, or all of them at once.
 
 The application listens on the loopback interface only and writes the address
 and a random token to `runtime/cli.json` in its configuration folder, readable
-by you alone. Any process running as you can use it, agents included: they can
-read the conversations of your agents, write to them, delete tasks, and set
-scripts that run when a worktree is created. Deleting a task still refuses to
-lose work without `--force`. An agent whose sandbox blocks the network cannot
+by you alone. An agent can read that file, so it only tells that a program of
+yours calls, not that you do. An agent whose sandbox blocks the network cannot
 reach the application.
+
+Each agent also gets a secret token when it starts, in its environment, as
+`OVERDRIVE_AGENT_PROOF`. Overdrive tells from it which agent calls, its task and
+whether it works in a sandbox, whatever the command says. It is another one at
+each start, works until the agent stops, and goes on working when Overdrive
+restarts or updates. Overdrive keeps only a digest of it, and puts it on no
+command line and in no file.
+
+A command without a token of a running agent belongs to no task, and uses nothing
+you allowed to an agent: neither a command outside the sandbox nor an SSH
+connection. It is you in a terminal, or an agent that hides; Overdrive cannot
+tell, so it [asks in its window](#what-overdrive-runs-for-an-agent-in-the-sandbox).
+After a few seconds the command reminds you to look there.
+
+An agent still running since before the update that brought these tokens keeps its
+task, but what it says is not proven: until you start it again, it is asked like
+an agent in a sandbox and cannot use what you allowed. This matters only if an
+agent ever ran in a sandbox on this computer.
+
+What this protects, and what it does not:
+
+- On macOS and Linux, a command in the sandbox of an agent cannot read the
+  environment of the other agents. Their tokens are out of its reach.
+- An agent without a sandbox runs as you: it can read them, like anything of
+  yours. On Windows, the sandbox may not hide the other programs either. There the
+  tokens avoid mistakes; they do not stop an agent that means to cheat.
+- An agent that prints its whole environment writes its token in its conversation,
+  which the other agents can read. It works until that agent stops.
+- Any program of yours, and so any agent, can still read the conversations of your
+  agents, write to them, stop them and delete tasks, without a question. Deleting a
+  task refuses to lose work without `--force`, which an agent can give.
+- The hooks by which agents report their status use a token they all share: an
+  agent can report a false status for another.

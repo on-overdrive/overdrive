@@ -139,6 +139,7 @@ func (launcher agentLauncher) launchRequest(providerIdentifier string, specifica
 		ContextFile:           specification.ContextFile,
 		HookExecutable:        specification.HookExecutable,
 		HookEnvironment:       specification.HookEnvironment,
+		SecretEnvironment:     map[string]string{domain.AgentProofVariable: specification.Proof},
 		Prompt:                specification.Prompt,
 		ExtraArguments:        launcher.options.LaunchArguments(providerIdentifier, specification.Work, agents.WorkOptions(specification.Choice), specification.Mode),
 		MCPServers:            launcher.mcpServersOf(specification),
@@ -163,7 +164,10 @@ func (launcher agentLauncher) mcpServersOf(specification tasks.AgentSpecificatio
 		servers = launcher.mcpServers(specification.TaskID, specification.LeftOutOverdriveTools)
 	}
 	for _, server := range specification.MCPServers {
-		servers = append(servers, agents.MCPServer(server))
+		servers = append(servers, agents.MCPServer{
+			Name: server.Name, Command: server.Command, Arguments: server.Arguments, Environment: server.Environment,
+			URL: server.URL, Headers: server.Headers, LeftOutTools: server.LeftOutTools,
+		})
 	}
 	if len(servers) == 0 {
 		return nil

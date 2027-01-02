@@ -186,6 +186,7 @@ func (orchestrator *Orchestrator) StartAgent(request AgentStartRequest) error {
 		ContextFile:            contextFile,
 		HookExecutable:         orchestrator.dependencies.HookExecutable,
 		HookEnvironment:        hookEnvironment,
+		Proof:                  domain.NewAgentProof(),
 		Prompt:                 request.Prompt,
 		AutoCompactPercentage:  savings.AutoCompactPercentage,
 		LeaveOutOverdriveTools: savings.LeaveOutOverdriveTools,
@@ -222,6 +223,12 @@ func (orchestrator *Orchestrator) StartAgent(request AgentStartRequest) error {
 		return err
 	}
 
+	// Its first command may come at once.
+	if err := orchestrator.dependencies.Sessions.SetProof(session.ID, specification.Proof); err != nil {
+		_ = orchestrator.dependencies.Sessions.End(session.ID, time.Now(), stoppedExitCode)
+		return err
+	}
+	environment := withEnvironment(hookEnvironment, command.Environment)
 	err = orchestrator.dependencies.Terminals.Start(TerminalStart{
 		TerminalID:       terminalID,
 		TaskID:           task.ID,
@@ -229,7 +236,7 @@ func (orchestrator *Orchestrator) StartAgent(request AgentStartRequest) error {
 		Title:            task.Title,
 		Command:          command.Arguments,
 		WorkingDirectory: task.WorktreePath,
-		Environment:      withEnvironment(hookEnvironment, command.Environment),
+		Environment:      withEnvironment(environment, map[string]string{domain.AgentProofVariable: specification.Proof}),
 		Confinement:      command.Confinement,
 	})
 	if err != nil {

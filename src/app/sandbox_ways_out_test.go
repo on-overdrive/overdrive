@@ -107,6 +107,7 @@ func newSandboxedAgent(t *testing.T) sandboxedAgent {
 	t.Chdir(worktree)
 	t.Setenv("OVERDRIVE_TASK_ID", "task")
 	t.Setenv("OVERDRIVE_AGENT_ID", domain.AgentTerminalID("task"))
+	prove(t, featureServices, "session")
 	return sandboxedAgent{services: featureServices, paths: paths, outside: t.TempDir(), worktree: worktree}
 }
 
@@ -265,8 +266,7 @@ func TestWhatOverdriveRunsForAnAgentInASandboxIsAskedFirst(t *testing.T) {
 					}
 				}
 				if hidden {
-					t.Setenv("OVERDRIVE_TASK_ID", "")
-					t.Setenv("OVERDRIVE_AGENT_ID", "")
+					actAsNobody(t)
 				}
 				questions, output, succeeded := agent.asked(t, sandboxexits.DecisionDeny, testCase.arguments...)
 				if len(questions) != 1 || questions[0].Action != testCase.action || questions[0].Command != testCase.shown {
@@ -294,10 +294,10 @@ func TestNothingIsAskedWithoutASandbox(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	for _, taskID := range []string{"task", ""} {
-		t.Setenv("OVERDRIVE_TASK_ID", taskID)
+	for _, hide := range []func(*testing.T){func(*testing.T) {}, actAsNobody} {
+		hide(t)
 		if questions, output, succeeded := agent.asked(t, sandboxexits.DecisionDeny, "worktree-hook", "set", "--global", "true"); len(questions) != 0 || !succeeded {
-			t.Errorf("as %q: asked %+v, answered %s", taskID, questions, output)
+			t.Errorf("asked %+v, answered %s", questions, output)
 		}
 	}
 }

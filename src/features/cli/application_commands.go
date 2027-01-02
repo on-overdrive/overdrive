@@ -20,6 +20,11 @@ func (operation *commands) runApplication(current *call) (any, error) {
 	if err != nil {
 		return nil, err
 	}
+	if *outside {
+		if err := requireProof(current); err != nil {
+			return nil, err
+		}
+	}
 	return operation.ports.Application.Run(current.operationContext, ApplicationStart{
 		Task: task, Caller: current.caller, Command: command, Directory: current.invocation.WorkingDirectory,
 		Replace: *replace, Outside: *outside, Reason: *reason,

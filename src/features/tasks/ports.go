@@ -194,6 +194,9 @@ type AgentSpecification struct {
 	// HookEnvironment identifies the agent to the hook command; agents that
 	// run their hooks outside the terminal process need it spelled out.
 	HookEnvironment map[string]string
+	// Proof is the token that tells Overdrive which agent runs a command. It
+	// must stay out of the arguments and of the files.
+	Proof string
 	// Prompt is the first instruction of a new session, empty to let the
 	// agent wait for the user.
 	Prompt string
@@ -328,6 +331,8 @@ type SessionStore interface {
 	Start(session domain.AgentSession) error
 	// Reopen runs a resumed session again, as it now starts.
 	Reopen(session domain.AgentSession) error
+	// SetProof keeps what recognises the token of the agent, before it starts.
+	SetProof(sessionID string, proof string) error
 	// SetMode notes the mode the agent of a session went on in.
 	SetMode(sessionID string, mode string) error
 	SetProviderSessionIdentifier(sessionID string, identifier string) error

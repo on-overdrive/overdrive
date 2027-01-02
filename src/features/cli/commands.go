@@ -123,11 +123,11 @@ func (operation *commands) run(operationContext context.Context, invocation Invo
 	if position < 0 {
 		return nil, usage("unknown command " + group + " " + action)
 	}
-	caller, err := operation.ports.Callers.Identify(Claim{TaskID: invocation.TaskID, AgentID: invocation.AgentID})
+	caller, err := operation.ports.Callers.Identify(Claim{Proof: invocation.Proof, TaskID: invocation.TaskID, AgentID: invocation.AgentID})
 	if err != nil {
 		return nil, err
 	}
-	invocation.TaskID, invocation.AgentID = caller.TaskID, caller.AgentID
+	invocation.Proof, invocation.TaskID, invocation.AgentID = "", caller.TaskID, caller.AgentID
 	flags := flag.NewFlagSet(group+" "+action, flag.ContinueOnError)
 	flags.SetOutput(io.Discard)
 	result, err := definitions[position].run(operation, &call{

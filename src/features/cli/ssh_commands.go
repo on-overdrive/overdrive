@@ -137,6 +137,9 @@ func sshRequest(current *call, reason string, form string) (SSHRequest, error) {
 	if current.positional(0) == "" {
 		return SSHRequest{}, usage(form)
 	}
+	if err := requireProof(current); err != nil {
+		return SSHRequest{}, err
+	}
 	if current.invocation.TaskID == "" {
 		return SSHRequest{}, usage(current.name + ": run it from the agent of a task")
 	}

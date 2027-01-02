@@ -9,10 +9,10 @@ import (
 )
 
 // trustingCallers takes what a command tells of its agent for true.
-type trustingCallers struct{ confined bool }
+type trustingCallers struct{ confined, unproven bool }
 
 func (callers trustingCallers) Identify(claim Claim) (Caller, error) {
-	return Caller{TaskID: claim.TaskID, AgentID: claim.AgentID, Confined: callers.confined}, nil
+	return Caller{TaskID: claim.TaskID, AgentID: claim.AgentID, Proven: !callers.unproven, Confined: callers.confined}, nil
 }
 
 type recordedQuestions struct {
