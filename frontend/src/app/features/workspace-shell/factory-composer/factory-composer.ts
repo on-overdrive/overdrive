@@ -34,7 +34,7 @@ const MENTION_LIMIT = 8;
  */
 @Component({
   selector: 'app-factory-composer',
-  host: { '[class.docked]': 'views.chatShown() || views.figuresShown()' },
+  host: { '[class.docked]': 'views.chatShown() || views.pageShown()' },
   imports: [ChatComposer, ContextUsage, FactoryAnswer, FactoryAssistantChips, TranslatePipe],
   templateUrl: './factory-composer.html',
   styleUrl: './factory-composer.css',

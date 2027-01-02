@@ -122,7 +122,7 @@ func (service *Service) sendTo(current place, instruction Instruction) error {
 	}
 	arrived := current
 	arrived.stage, arrived.owner = target, target.Owner
-	added := step{by: MoverUser, session: service.sessionOf(current.taskID)}
+	added := service.stepBy(MoverUser, current.taskID, "")
 	wanted, err := service.conversationIn(arrived, &current, added.session)
 	if err != nil {
 		return err

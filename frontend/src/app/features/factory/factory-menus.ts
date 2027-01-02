@@ -11,6 +11,7 @@ import { PanelsStore } from '@core/workspace/panels-store';
 import { SelectionStore } from '@core/workspace/selection-store';
 import { I18nStore } from '@shared/i18n/i18n-store';
 import { AGENT_CONVERSATIONS } from './agent-conversations';
+import { FactoryHistoryStore } from './factory-history-store';
 import { FactoryStore } from './factory-store';
 import type { FactoryTask } from './factory-task';
 import { NewTasks } from './new-tasks';
@@ -31,6 +32,7 @@ export interface ShownDetails {
 @Injectable({ providedIn: 'root' })
 export class FactoryMenus {
   private readonly store = inject(FactoryStore);
+  private readonly history = inject(FactoryHistoryStore);
   private readonly newTasks = inject(NewTasks);
   private readonly descriptions = inject(TaskDescriptions);
   private readonly destinations = inject(TaskDestinations);
@@ -48,6 +50,7 @@ export class FactoryMenus {
       this.openItem(entry),
       this.reviewItem(entry),
       ...this.pullRequestItems(entry),
+      this.historyItem(entry),
       {},
       ...this.destinations.itemsFor(entry),
       this.handOverItem(entry),
@@ -70,6 +73,7 @@ export class FactoryMenus {
       {},
       ...(shown.action === 'review' ? [] : [this.reviewItem(entry)]),
       ...(shown.action === 'merge' ? [] : this.pullRequestItems(entry)),
+      this.historyItem(entry),
       {
         label: 'Copy the name of the branch',
         icon: 'branch',
@@ -122,6 +126,10 @@ export class FactoryMenus {
       disabled: !entry.task.worktreePath,
       run: () => this.review(entry),
     };
+  }
+
+  private historyItem({ task }: FactoryTask): MenuItem {
+    return { label: 'History', icon: 'history', run: () => this.history.showTask(task.id) };
   }
 
   private pullRequestItems({ task }: FactoryTask): MenuItem[] {

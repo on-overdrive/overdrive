@@ -31,9 +31,10 @@ func TestOpenAppliesMigrationsOnce(t *testing.T) {
 	}
 }
 
-// A database of a version before holds moves, which the new table keeps.
-func TestTheMovesSurviveTheirNewTable(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "test.db")
+// openBefore makes a database as it was before a migration, and returns how to
+// change it.
+func openBefore(t *testing.T, path string, migration string) (*sql.DB, func(statement string)) {
+	t.Helper()
 	connection, err := sql.Open("sqlite", path+connectionOptions)
 	if err != nil {
 		t.Fatal(err)
@@ -51,12 +52,46 @@ func TestTheMovesSurviveTheirNewTable(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, name := range names {
-		if name < "migrations/0024" {
+		if name < "migrations/"+migration {
 			if err := applyMigration(connection, name); err != nil {
 				t.Fatal(err)
 			}
 		}
 	}
+	return connection, run
+}
+
+// Earlier lines tell the agent of the conversation they kept, and no other.
+func TestTheFormerMovesTellOnlyTheAgentTheyKept(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "test.db")
+	connection, run := openBefore(t, path, "0034")
+	for id, provider := range map[string]string{"1": "codex", "2": ""} {
+		run(`INSERT INTO workflow_moves (id, task_id, workflow_id, from_stage_id, from_stage, to_stage_id, to_stage, moved_at, moved_by,
+				report, session_id, provider_identifier, checks, output, stopped, act)
+			VALUES (` + id + `, 'gone', 'full', '', '', 'build', 'Build', '2026-12-01', 'agent', 'said', 'session', '` + provider + `', '', 'out', 0, 'taken')`)
+	}
+	connection.Close()
+
+	migrated, err := Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer migrated.Close()
+	for id, want := range map[int]string{1: "codex", 2: ""} {
+		var agent, report, act string
+		if err := migrated.QueryRow(`SELECT agent, report, act FROM workflow_moves WHERE id = ?`, id).Scan(&agent, &report, &act); err != nil {
+			t.Fatal(err)
+		}
+		if agent != want || report != "said" || act != "taken" {
+			t.Errorf("line %d = %q, %q, %q, want the agent %q", id, agent, report, act, want)
+		}
+	}
+}
+
+// A database of a version before holds moves, which the new table keeps.
+func TestTheMovesSurviveTheirNewTable(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "test.db")
+	connection, run := openBefore(t, path, "0024")
 	run(`INSERT INTO projects (id, name, path, base_branch, created_at) VALUES ('project', 'p', '/p', 'main', '')`)
 	run(`INSERT INTO tasks (id, project_id, title, branch, worktree_path, start_point, provider_identifier, status, created_at, updated_at)
 		VALUES ('task', 'project', 't', 'b', '/w', '', 'claude-code', 'idle', '', '')`)

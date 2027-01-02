@@ -173,6 +173,7 @@ func (service *Service) noteResumed(current place) {
 	if _, err := recordMove(service.repository.database, current.taskID, TaskMove{
 		WorkflowID: current.workflow.ID, FromStageID: current.stage.ID, FromStage: current.stage.Name,
 		ToStageID: current.stage.ID, ToStage: current.stage.Name, MovedAt: service.now(), MovedBy: MoverUser, Act: ActResumed,
+		Agent: service.providerOf(current.taskID),
 	}); err != nil {
 		slog.Error("recording that a task goes on", "task", current.taskID, "error", err)
 	}

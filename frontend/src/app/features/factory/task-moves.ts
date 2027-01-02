@@ -8,6 +8,8 @@ export class TaskMoves {
   private readonly toasts = inject(ToastStore);
 
   readonly moves = signal<TaskMove[]>([]);
+  /** Whether those of this task were never read yet. */
+  readonly pending = signal(true);
   private taskId = '';
   /** Counts the readings, so a slow one never replaces a newer one. */
   private readings = 0;
@@ -18,6 +20,7 @@ export class TaskMoves {
       // Those of the task before tell nothing of this one.
       this.taskId = taskId;
       this.moves.set([]);
+      this.pending.set(true);
     }
     try {
       const moves = await WorkflowsService.Moves(taskId);
@@ -26,6 +29,10 @@ export class TaskMoves {
       }
     } catch (error) {
       this.toasts.showFailure(error);
+    } finally {
+      if (reading === this.readings) {
+        this.pending.set(false);
+      }
     }
   }
 }

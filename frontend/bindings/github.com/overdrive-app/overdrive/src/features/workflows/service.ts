@@ -105,6 +105,14 @@ export function Moves(taskID: string): $CancellablePromise<$models.TaskMove[] | 
 }
 
 /**
+ * PastMoves returns what happened to the tasks of every workflow, the newest
+ * first. The lines of a deleted task are among them, without what was said.
+ */
+export function PastMoves(filter: $models.HistoryFilter): $CancellablePromise<$models.PastMoves> {
+    return $Call.ByID(4273276340, filter);
+}
+
+/**
  * Place puts a task in a stage. It tells its agent nothing.
  */
 export function Place(placement: $models.Placement): $CancellablePromise<void> {

@@ -20,6 +20,8 @@ export interface HistoryLine {
   /** Who did it, for the interface to translate. */
   by: string;
   facts: HistoryPhrase[];
+  /** The provider of the agent the task had then; empty when unknown. */
+  agent: string;
   /** The moves it tells, the last one first. */
   moves: TaskMove[];
 }
@@ -41,6 +43,12 @@ const CHECKS: Record<string, string> = {
   [CheckResult.CheckInterrupted]: 'Checks interrupted',
 };
 const FAILURES: readonly CheckResult[] = [CheckResult.CheckFailed, CheckResult.CheckChanged];
+/** What kept the base out, so that the agent has something to do. */
+const STOPPING_BASES: readonly string[] = [
+  BaseResult.BaseConflicts,
+  BaseResult.BaseBlocked,
+  BaseResult.BaseUnknown,
+];
 /** The results that let a task move on. */
 const CLEARED: readonly CheckResult[] = [CheckResult.CheckPassed, CheckResult.CheckMissing];
 
@@ -85,16 +93,19 @@ function checksOf(move: TaskMove): HistoryPhrase {
 }
 
 function baseOf(move: TaskMove): HistoryPhrase {
-  return phrase(BASES[move.base?.result ?? ''] ?? '', { branch: move.base?.branch ?? '' });
+  const result = move.base?.result ?? '';
+  const branch = move.base?.branch ?? '';
+  return phrase(BASES[result] ?? '', { branch }, STOPPING_BASES.includes(result));
 }
 
 /** What happened in a move. */
-function whatHappened(move: TaskMove, workflow: Workflow | undefined): HistoryPhrase {
+function whatHappened(move: TaskMove, workflows: readonly Workflow[]): HistoryPhrase {
   const stage = { stage: move.toStage };
   if (move.fromStage === '') {
     return phrase('Started in {stage}', stage);
   }
   if (!stays(move)) {
+    const workflow = workflows.find(({ id }) => id === move.workflowId);
     const back = goesBack(workflow, move.fromStageId, move.toStageId);
     return phrase(back ? 'Sent back to {stage}' : 'Moved to {stage}', stage);
   }
@@ -116,8 +127,14 @@ function factsOf(move: TaskMove, what: HistoryPhrase): HistoryPhrase[] {
     phrase(move.base?.stale ? 'Its remote could not be reached' : ''),
     checksOf(move),
     phrase(move.unconfined ? 'Outside the sandbox, as you allowed' : ''),
-    phrase(move.stopped ? 'Came back too often' : ''),
+    phrase(move.stopped ? 'Came back too often' : '', {}, true),
   ].filter(({ text }) => text && text !== what.text);
+}
+
+/** Whether a change of hands undoes another one; old lines do not tell which way they went. */
+function undoes(move: TaskMove, last: TaskMove | undefined): boolean {
+  const hands = !!last && changesHands(last) && changesHands(move);
+  return hands && (!last.act || !move.act || last.act !== move.act);
 }
 
 /**
@@ -127,8 +144,7 @@ function factsOf(move: TaskMove, what: HistoryPhrase): HistoryPhrase[] {
 function withoutDetours(moves: readonly TaskMove[]): TaskMove[] {
   const kept: TaskMove[] = [];
   for (const move of moves) {
-    const last = kept.at(-1);
-    if (last && changesHands(last) && changesHands(move)) {
+    if (undoes(move, kept.at(-1))) {
       kept.pop();
     } else {
       kept.push(move);
@@ -140,12 +156,13 @@ function withoutDetours(moves: readonly TaskMove[]): TaskMove[] {
 /** Tells the history of a task, the last things first; what repeats is one line. */
 export function historyLines(
   moves: readonly TaskMove[],
-  workflow: Workflow | undefined,
+  workflows: readonly Workflow[],
 ): HistoryLine[] {
   const lines: HistoryLine[] = [];
   for (const move of withoutDetours(moves)) {
-    const what = whatHappened(move, workflow);
-    const line = { what, by: MOVERS[move.movedBy] ?? '', facts: factsOf(move, what) };
+    const what = whatHappened(move, workflows);
+    const by = MOVERS[move.movedBy] ?? '';
+    const line = { what, by, facts: factsOf(move, what), agent: move.agent };
     const last = lines[0];
     if (last && isSame(last, line)) {
       last.moves.unshift(move);
@@ -157,6 +174,6 @@ export function historyLines(
 }
 
 function isSame(line: HistoryLine, other: Omit<HistoryLine, 'moves'>): boolean {
-  const { what, by, facts } = line;
-  return JSON.stringify({ what, by, facts }) === JSON.stringify(other);
+  const { what, by, facts, agent } = line;
+  return JSON.stringify({ what, by, facts, agent }) === JSON.stringify(other);
 }

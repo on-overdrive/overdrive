@@ -214,7 +214,7 @@ func (service *Service) startChecks(current place, target Stage, added *step) (b
 	added.recorded, err = recordMove(service.repository.database, current.taskID, TaskMove{
 		WorkflowID: current.workflow.ID, FromStageID: current.stage.ID, FromStage: current.stage.Name,
 		ToStageID: current.stage.ID, ToStage: current.stage.Name, MovedAt: service.now(), MovedBy: MoverChecks,
-		Report: added.report, Checks: CheckRunning, Stopped: current.stopped, session: added.session,
+		Report: added.report, Checks: CheckRunning, Stopped: current.stopped, session: added.session, Agent: added.agent,
 	})
 	if err != nil {
 		return false, err

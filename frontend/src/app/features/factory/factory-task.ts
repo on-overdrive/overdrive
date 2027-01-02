@@ -17,6 +17,8 @@ export interface TaskLook {
   icon: IconName;
   color: string;
   label: string;
+  /** A shorter label, where the rest is told beside it. */
+  short?: string;
   /** Whether its agent works now. */
   working?: boolean;
   /** Whether its agent failed. */
@@ -94,6 +96,7 @@ const PAUSED: TaskLook = {
   icon: 'pause',
   color: 'var(--color-status-idle)',
   label: 'Paused until usage drops',
+  short: 'Paused',
 };
 const DONE: TaskLook = { icon: 'check', color: 'var(--color-status-completed)', label: 'Done' };
 

@@ -1,13 +1,18 @@
 <div #content class="content">
   <div class="top">
-    <button type="button" class="back" (click)="store.showStage(entry().stage.id)">
-      <app-icon name="chevronLeft" [size]="12" />{{ entry().stage.name }}
+    <button
+      type="button"
+      class="back"
+      [title]="entry().stage.name"
+      (click)="store.showStage(entry().stage.id)"
+    >
+      <app-icon name="chevronLeft" [size]="12" /><span>{{ entry().stage.name }}</span>
     </button>
     <span
       class="status"
       [style.color]="entry().look.color"
       [title]="summary.reason()?.text | t: summary.reason()?.values"
-      >{{ entry().look.label | t }}</span
+      >{{ entry().look.short ?? entry().look.label | t }}</span
     >
     <app-icon-button icon="more" label="More actions" (pressed)="openMenu($event)" />
   </div>

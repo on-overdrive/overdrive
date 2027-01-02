@@ -1,0 +1,113 @@
+td {
+  padding: var(--space-3) var(--space-4);
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.line td {
+  border-top: 1px solid var(--color-border);
+}
+:host(:first-of-type) .line td {
+  border-top: none;
+}
+.shown {
+  background: var(--color-surface-raised);
+}
+.time {
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+.task {
+  min-width: 140px;
+}
+.task,
+.event {
+  color: var(--color-text-strong);
+}
+.task > .quiet,
+.fact {
+  display: block;
+}
+.quiet,
+.fact {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+.link,
+button.what {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.link:hover,
+button.what:hover span {
+  text-decoration: underline;
+}
+button.what {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: baseline;
+}
+.what + .quiet {
+  margin-inline-start: var(--space-3);
+}
+.what.failed,
+.fact.failed {
+  color: var(--color-danger);
+}
+app-icon {
+  flex: none;
+  transition: transform var(--duration-fast);
+}
+/* It points to where the language ends, then down. */
+:host-context([dir='rtl']) app-icon {
+  transform: scaleX(-1);
+}
+app-icon.open,
+:host-context([dir='rtl']) app-icon.open {
+  transform: rotate(90deg);
+}
+@container (max-width: 620px) {
+  :host {
+    display: block;
+    padding-block: var(--space-4);
+    border-bottom: 1px solid var(--color-border);
+  }
+  .line {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+  }
+  .line td {
+    padding: 0;
+    border: none;
+  }
+  /* The task and the time on a line, what happened under them. */
+  .task {
+    flex: 1;
+    min-width: 0;
+  }
+  .time {
+    order: 1;
+  }
+  .event {
+    order: 2;
+    flex: 1 0 100%;
+  }
+  td[data-label] {
+    order: 3;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+  td[data-label]::before {
+    content: attr(data-label) ': ';
+  }
+  .details,
+  .details td {
+    display: block;
+    padding: var(--space-3) 0 0;
+  }
+}

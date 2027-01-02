@@ -87,7 +87,7 @@ change for you to apply, discard or discuss further. The microphone dictates.
 
 ## Reading the conversations
 
-*Graph*, *Chat* and *Stats*, at the top, switch what shows. The chat holds the
+*Graph*, *Chat*, *Stats* and *History*, at the top, switch what shows. The chat holds the
 conversation with the agent of the chosen task, and without one what was said of
 the workflow, kept on this computer. A menu goes from one to another. After a
 message sent from the graph, *See the conversation* leads to the answer.
@@ -278,6 +278,25 @@ shows rather than a share. The average cost is that of Claude Code alone, at the
 API prices, for the finished tasks whose cost is known. Deleted tasks still
 count: their stages and times are kept, not their reports nor the output of their
 checks.
+
+## The history of the tasks
+
+*History*, at the top, tells what happened to the tasks of every workflow, the
+last things first: when, to which task, what, by whom, and the agent the task had.
+What repeats in a row is one line, with a count. Two changes of hands that undo
+each other do not show.
+
+- Filter it by task, by agent or by result: checks that passed, failures, and
+  checks cut short. A failure is a check that fails or changes files, a
+  base branch that cannot be merged in, or a task that came back too often.
+- Unfold a line for the exact time of each event, the report of the agent, the
+  files in conflict and the output of the checks.
+- Click a task to show it beside. *History*, in its menu, keeps only its events.
+
+Each event records its agent since this page exists. An older one tells it only
+when it kept the conversation of that agent, and says *Not known* otherwise. The
+events of a deleted task stay, without its title, its reports nor the output of its
+checks, and go when its workflow is deleted too.
 
 ## Finding a workflow again
 

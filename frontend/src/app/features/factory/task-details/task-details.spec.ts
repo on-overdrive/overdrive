@@ -370,6 +370,13 @@ describe('TaskDetails', () => {
     expect(field()).toBeNull();
   });
 
+  it('cuts a long stage name with its tooltip, beside a short status', async () => {
+    await show(entry('build', Owner.$zero, HoldReason.HoldPaused));
+    expect(label(host().querySelector('.status')!)).toBe('Paused');
+    expect(host().querySelector('.back')!.getAttribute('title')).toBe('Implementation');
+    expect(why()).toContain('once usage drops');
+  });
+
   it('keeps the rest in its menu', async () => {
     store.workflows.set([simple, workflow(2, 'bugs')]);
     await show(entry('review'));
@@ -377,6 +384,7 @@ describe('TaskDetails', () => {
     expect(items.map((item) => item.label).filter(Boolean)).toEqual([
       'Rename',
       'Add a description',
+      'History',
       'Copy the name of the branch',
       'Open the folder',
       'Copy the path',

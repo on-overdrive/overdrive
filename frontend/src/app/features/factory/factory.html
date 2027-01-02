@@ -42,14 +42,17 @@
       [first]="!islands.sideFirst()"
       (swapped)="islands.swap()"
     >
-      <div class="board" [class.figures]="views.figuresShown()">
+      <div class="board" [class.page]="views.pageShown()">
         <!-- Hidden under the chat, it keeps where the user moved it. -->
         <app-workflow-graph
-          [hidden]="views.chatShown() || views.figuresShown()"
+          [hidden]="views.chatShown() || views.pageShown()"
           (projectWanted)="projectWanted.emit($event)"
         />
         @if (views.figuresShown()) {
           <app-workflow-figures />
+        }
+        @if (views.historyShown()) {
+          <app-factory-history [textTemplate]="textTemplate()" />
         }
         <ng-content select="[factoryComposer]" />
       </div>

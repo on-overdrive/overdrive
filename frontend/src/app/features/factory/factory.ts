@@ -19,6 +19,7 @@ import { Icon } from '@shared/icon/icon';
 import { LoadingIndicator } from '@shared/loading-indicator/loading-indicator';
 import { SegmentedControl, type SegmentOption } from '@shared/segmented-control/segmented-control';
 import { SplitHandle } from '@shared/split-handle/split-handle';
+import { FactoryHistory } from './factory-history/factory-history';
 import { FactoryStore } from './factory-store';
 import { FactoryViewStore, type FactoryView } from './factory-view-store';
 import { Island } from './island/island';
@@ -45,6 +46,7 @@ const UNWATCH_DELAY_MILLISECONDS = 1000;
   selector: 'app-factory',
   imports: [
     EmptyState,
+    FactoryHistory,
     TranslatePipe,
     Icon,
     IconButton,
@@ -71,6 +73,7 @@ export class Factory {
     { value: 'graph', label: 'Graph', icon: 'factory' },
     { value: 'chat', label: 'Chat', icon: 'comment' },
     { value: 'figures', label: 'Stats', icon: 'gauge' },
+    { value: 'history', label: 'History', icon: 'history' },
   ];
   protected readonly readyIssues = inject(ReadyIssuesStore);
   protected readonly islands = inject(IslandsStore);

@@ -1,7 +1,5 @@
 package workflows
 
-import "strings"
-
 // Session is a conversation of the agent of a task.
 type Session struct {
 	ID string
@@ -118,7 +116,7 @@ type departure struct {
 // leave prepares the departure of a task: an agent that goes on in another
 // conversation knows nothing but what the previous one reports.
 func (service *Service) leave(current place, target Stage, report string) (departure, error) {
-	leaving := step{by: MoverAgent, report: strings.TrimSpace(report), session: service.sessionOf(current.taskID)}
+	leaving := service.stepBy(MoverAgent, current.taskID, report)
 	arrived := current
 	arrived.stage, arrived.owner = target, target.Owner
 	wanted, err := service.conversationIn(arrived, &current, leaving.session)

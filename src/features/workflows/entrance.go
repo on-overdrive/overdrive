@@ -27,7 +27,10 @@ func Enter(repository *Repository, entrance Entrance) error {
 		return invalid("this stage is not in the workflow")
 	}
 	placement := Placement{TaskID: entrance.TaskID, WorkflowID: workflow.ID, StageID: stage.ID}
-	move := TaskMove{WorkflowID: workflow.ID, ToStageID: stage.ID, ToStage: stage.Name, MovedAt: time.Now(), MovedBy: MoverUser}
+	move := TaskMove{
+		WorkflowID: workflow.ID, ToStageID: stage.ID, ToStage: stage.Name,
+		MovedAt: time.Now(), MovedBy: MoverUser, Agent: entrance.Agent.ProviderIdentifier,
+	}
 	if err := repository.placeWith(placement, move); err != nil {
 		return err
 	}

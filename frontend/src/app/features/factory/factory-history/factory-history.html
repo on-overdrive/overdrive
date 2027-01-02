@@ -1,0 +1,51 @@
+<div class="filters">
+  <app-select-menu [label]="'Task' | t" [options]="taskOptions()" [(value)]="store.taskId" />
+  <app-select-menu [label]="'Agent' | t" [options]="agentOptions()" [(value)]="store.agent" />
+  <app-select-menu [label]="'Result' | t" [options]="resultOptions()" [(value)]="store.result" />
+  @if (store.filtered()) {
+    <button type="button" class="button ghost small" (click)="store.clearFilters()">
+      {{ 'Clear the filters' | t }}
+    </button>
+  }
+</div>
+@if (!store.past()) {
+  <app-loading-indicator />
+} @else if (store.lines().length > 0) {
+  <!-- The roles stay when a narrow panel lays the cells out one under the other. -->
+  <table role="table" [attr.aria-label]="'History' | t">
+    <thead role="rowgroup">
+      <tr role="row">
+        <th role="columnheader" scope="col">{{ 'Time' | t }}</th>
+        <th role="columnheader" scope="col">{{ 'Task' | t }}</th>
+        <th role="columnheader" scope="col">{{ 'Event' | t }}</th>
+        <th role="columnheader" scope="col">{{ 'By' | t }}</th>
+        <th role="columnheader" scope="col">{{ 'Agent' | t }}</th>
+      </tr>
+    </thead>
+    @for (line of store.lines(); track line.id) {
+      <tbody
+        app-factory-history-line
+        role="rowgroup"
+        [line]="line"
+        [textTemplate]="textTemplate()"
+      ></tbody>
+    }
+  </table>
+} @else if (store.filtered()) {
+  <app-empty-state
+    icon="history"
+    title="Nothing matches these filters"
+    description="Change one of them, or clear them all"
+  />
+} @else {
+  <app-empty-state
+    icon="history"
+    title="No history yet"
+    description="What happens to the tasks of every workflow shows here"
+  />
+}
+@if (store.past()?.more) {
+  <button type="button" class="button older" (click)="store.readOlder()">
+    {{ 'Show older events' | t }}
+  </button>
+}

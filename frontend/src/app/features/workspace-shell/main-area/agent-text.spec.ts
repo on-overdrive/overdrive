@@ -32,7 +32,9 @@ describe('the text of an agent in the factory', () => {
     expect(shell).toContain(
       '<ng-template #agentText let-text><app-markdown-text [text]="text" /></ng-template>',
     );
-    const details = readFileSync(`${folder}factory/task-details/task-details.html`, 'utf8');
-    expect(details).not.toContain('innerHTML');
+    for (const name of ['task-details', 'factory-history-details', 'factory-history-line']) {
+      const template = readFileSync(`${folder}factory/${name}/${name}.html`, 'utf8');
+      expect(template).not.toContain('innerHTML');
+    }
   });
 });

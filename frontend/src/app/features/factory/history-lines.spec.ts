@@ -22,6 +22,7 @@ const move = (from: string, to: string, fields: Partial<TaskMove> = {}): TaskMov
   stopped: false,
   unconfined: false,
   act: Act.$zero,
+  agent: '',
   ...fields,
 });
 const byUser = (act = Act.$zero) => move('build', 'build', { movedBy: Mover.MoverUser, act });
@@ -31,7 +32,7 @@ const started = () => move('', 'build', { movedBy: Mover.MoverUser });
 
 /** The lines as read, the first thing that happened first. */
 const read = (...moves: TaskMove[]) =>
-  historyLines(moves, simple)
+  historyLines(moves, [simple])
     .reverse()
     .map(({ what, by, facts, moves: told }) =>
       [
@@ -86,7 +87,7 @@ describe('the history of a task', () => {
       'Resumed · You · 3',
       'Checks failed · Checks',
     ]);
-    const [, , checks] = historyLines(moves, simple);
+    const [, , checks] = historyLines(moves, [simple]);
     expect(checks.moves).toEqual([moves[2], moves[1]]);
     expect(checks.what.failed).toBe(true);
   });

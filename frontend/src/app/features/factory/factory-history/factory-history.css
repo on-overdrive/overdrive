@@ -1,0 +1,50 @@
+:host {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+  min-height: 0;
+  padding: var(--space-6);
+  overflow-y: auto;
+  container-type: inline-size;
+}
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+}
+.filters app-select-menu {
+  flex: 0 1 180px;
+  min-width: 120px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+th {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  text-align: start;
+}
+.older {
+  align-self: center;
+  flex: none;
+}
+/* Too narrow for columns: each line tells its cells one under the other. */
+@container (max-width: 620px) {
+  table {
+    display: block;
+  }
+  thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+}

@@ -96,8 +96,7 @@ func Move(service *Service, taskID string, stageName string, report string, byAg
 		return current.standing(), nil
 	}
 	if !byAgent {
-		added := step{by: MoverUser, report: strings.TrimSpace(report), session: service.sessionOf(taskID)}
-		return service.moveAndInstruct(current, target, added)
+		return service.moveAndInstruct(current, target, service.stepBy(MoverUser, taskID, report))
 	}
 	leaving, err := service.leave(current, target, report)
 	if err != nil {
@@ -196,7 +195,7 @@ func ObservePullRequest(service *Service, taskID string, state string) error {
 	if !found || target.ID == current.stage.ID {
 		return nil
 	}
-	added := step{by: MoverPullRequest, session: service.sessionOf(taskID)}
+	added := service.stepBy(MoverPullRequest, taskID, "")
 	if _, running := service.checking[taskID]; running && state == pullRequestOpen {
 		// The agent finished its stage too: its checks move the task on.
 		return nil

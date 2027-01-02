@@ -224,6 +224,32 @@ export interface Figures {
 }
 
 /**
+ * HistoryFilter tells which lines of the history of the factory to read.
+ */
+export interface HistoryFilter {
+    /**
+     * TaskID keeps those of a task; empty for all.
+     */
+    "taskId": string;
+
+    /**
+     * Agent keeps those of a provider; empty for all.
+     */
+    "agent": string;
+
+    /**
+     * AgentUnknown keeps those that do not tell their agent.
+     */
+    "agentUnknown": boolean;
+    "result": MoveResult;
+
+    /**
+     * Limit is how many lines to read, from the newest.
+     */
+    "limit": number;
+}
+
+/**
  * Hold is a task that does not move on, for the interface.
  */
 export interface Hold {
@@ -407,6 +433,34 @@ export interface Link {
 }
 
 /**
+ * MoveResult keeps, in the history, the lines that ended a given way.
+ */
+export enum MoveResult {
+    /**
+     * The Go zero value for the underlying type of the enum.
+     */
+    $zero = "",
+
+    /**
+     * Move results; empty for every line.
+     *
+     * MovePassed keeps the lines whose checks passed.
+     */
+    MovePassed = "passed",
+
+    /**
+     * MoveFailed keeps those whose checks failed, whose base did not come in,
+     * or whose task came back too often.
+     */
+    MoveFailed = "failed",
+
+    /**
+     * MoveCut keeps those whose checks were stopped before their end.
+     */
+    MoveCut = "cut",
+};
+
+/**
  * Mover tells who moved a task.
  */
 export enum Mover {
@@ -439,6 +493,42 @@ export enum Owner {
     OwnerAgent = "agent",
     OwnerHuman = "human",
 };
+
+/**
+ * PastMove is a line of the history of the factory. Its move comes without its
+ * report and its output, which Moves gives: they may be long.
+ */
+export interface PastMove {
+    "taskId": string;
+    "move": TaskMove;
+
+    /**
+     * Detailed tells that the move has a report or an output.
+     */
+    "detailed": boolean;
+}
+
+/**
+ * PastMoves is the newest part of the history of the factory.
+ */
+export interface PastMoves {
+    /**
+     * Moves are the newest first.
+     */
+    "moves": PastMove[] | null;
+
+    /**
+     * More tells that older ones follow.
+     */
+    "more": boolean;
+
+    /**
+     * TaskIDs and Agents are those of the whole history, whatever the filter,
+     * with an empty agent when some lines do not tell theirs.
+     */
+    "taskIds": string[] | null;
+    "agents": string[] | null;
+}
 
 /**
  * Placement is the stage the user put a task in.
@@ -596,6 +686,11 @@ export interface TaskMove {
      */
     "unconfined": boolean;
     "act": Act;
+
+    /**
+     * Agent is the provider of the agent the task had then; empty when unknown.
+     */
+    "agent": string;
 }
 
 /**

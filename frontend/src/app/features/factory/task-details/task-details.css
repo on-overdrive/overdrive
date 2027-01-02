@@ -34,9 +34,19 @@ app-task-foot {
   border: none;
   background: none;
   color: var(--color-text-muted);
-  overflow-wrap: anywhere;
   text-align: start;
   cursor: pointer;
+}
+/* A name is cut at the end rather than broken inside a word. */
+.back span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.back app-icon,
+.status,
+.top app-icon-button {
+  flex: none;
 }
 .back:hover {
   color: var(--color-text-strong);

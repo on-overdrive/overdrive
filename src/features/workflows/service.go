@@ -116,6 +116,7 @@ func (service *Service) Place(placement Placement) error {
 	move := TaskMove{
 		WorkflowID: workflow.ID, ToStageID: stage.ID, ToStage: stage.Name,
 		MovedAt: service.now(), MovedBy: MoverUser, session: service.sessionOf(placement.TaskID),
+		Agent: service.providerOf(placement.TaskID),
 	}
 	if current, found, err := locate(service.repository, placement.TaskID); err != nil {
 		return err
