@@ -13,6 +13,7 @@ import (
 	"os/exec"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/overdrive-app/overdrive/src/shared/process"
 )
@@ -62,6 +63,21 @@ func (runner *Runner) run(ctx context.Context, input io.Reader, arguments []stri
 	return execute(ctx, runner.workingDirectory, input, invocation{arguments: arguments})
 }
 
+type stoppingChildren struct{}
+
+// closingDelay is how long what a command started may hold its output, once the
+// command ended or was stopped: a process may leave its group, or start just as
+// the others are stopped.
+const closingDelay = 5 * time.Second
+
+// StoppingChildren returns a context whose end also stops what the commands
+// started, such as a hook or ssh. They hold its output, so a command stopped
+// alone is waited for as long as they last. It keeps them from asking anything
+// in the terminal Overdrive was started from, so it is for work nobody attends.
+func StoppingChildren(ctx context.Context) context.Context {
+	return context.WithValue(ctx, stoppingChildren{}, true)
+}
+
 func execute(ctx context.Context, directory string, input io.Reader, invocation invocation) (string, error) {
 	return finish(prepare(ctx, directory, input, invocation), invocation.arguments, invocation.restore)
 }
@@ -78,6 +94,10 @@ func prepare(ctx context.Context, directory string, input io.Reader, invocation 
 	command.Env = append(command.Env, invocation.environment...)
 	command.Stdin = input
 	process.HideConsoleWindow(command)
+	if ctx.Value(stoppingChildren{}) != nil {
+		process.StopWithChildren(command)
+		command.WaitDelay = closingDelay
+	}
 	return command
 }
 
@@ -93,6 +113,10 @@ func finish(command *exec.Cmd, arguments []string, restore func(output string) s
 	command.Stderr = &standardError
 
 	err := command.Run()
+	if errors.Is(err, exec.ErrWaitDelay) {
+		// The command succeeded, and left something that holds its output.
+		err = nil
+	}
 	output := restore(standardOutput.String())
 	if err != nil {
 		return output, &CommandError{

@@ -12,6 +12,7 @@ import (
 	"github.com/overdrive-app/overdrive/src/shared/confinement"
 	"github.com/overdrive-app/overdrive/src/shared/executablelookup"
 	"github.com/overdrive-app/overdrive/src/shared/failures"
+	"github.com/overdrive-app/overdrive/src/shared/gitcommand"
 	"github.com/overdrive-app/overdrive/src/shared/process"
 	"github.com/overdrive-app/overdrive/src/shared/terminaltext"
 )
@@ -60,6 +61,7 @@ type Outcome struct {
 // context is cancelled, on the branch or on its merge with its base. It is a
 // package function, so the interface cannot run a command through it.
 func Run(ctx context.Context, service *Service, request Request) (Outcome, error) {
+	ctx = gitcommand.StoppingChildren(ctx)
 	outcome := Outcome{Passed: true}
 	if request.LatestBase {
 		var err error

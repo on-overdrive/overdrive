@@ -6,7 +6,6 @@ import (
 	"path/filepath"
 	"runtime"
 	"testing"
-	"time"
 
 	"github.com/overdrive-app/overdrive/src/shared/gittest"
 )
@@ -89,23 +88,15 @@ func TestAMergeIsPushedAndToldOf(t *testing.T) {
 					}
 				}
 
-				ctx, cancel := context.WithCancel(context.Background())
-				defer cancel()
-				if testCase.first == wait {
-					unmerged := head(t, directory, "HEAD")
-					go func() {
-						for deadline := time.Now().Add(20 * time.Second); time.Now().Before(deadline); time.Sleep(20 * time.Millisecond) {
-							if commit := (branchGit{runner: runnerOf(directory)}).commit(context.Background(), "HEAD"); commit != unmerged {
-								break
-							}
-						}
-						time.Sleep(100 * time.Millisecond)
-						cancel()
-					}()
+				ctx, first := context.Background(), testCase.first
+				if first == wait {
+					var started string
+					ctx, started = cancelledOnceStarted(t)
+					first = started + "; " + wait
 				}
-				first, err := run(ctx, testCase.first)
-				if (err != nil) != (testCase.wantFirst == "") || err == nil && first != testCase.wantFirst {
-					t.Fatalf("first run: told %q, %v, want %q", first, err, testCase.wantFirst)
+				got, err := run(ctx, first)
+				if (err != nil) != (testCase.wantFirst == "") || err == nil && got != testCase.wantFirst {
+					t.Fatalf("first run: told %q, %v, want %q", got, err, testCase.wantFirst)
 				}
 
 				if offline {
