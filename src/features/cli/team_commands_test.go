@@ -34,6 +34,7 @@ func (fakeBots) IsBot(taskID string) bool { return taskID == "bot-task" }
 func TestATaskAnAgentCreatesJoinsItsTeam(t *testing.T) {
 	created := NewTask{}
 	operation := newCommands(Ports{
+		Callers:  trustingCallers{},
 		Agents:   fakeAgentList{},
 		Bots:     fakeBots{},
 		Projects: fakeProjects{projects: []domain.Project{{ID: "api-id", Name: "api"}, {ID: "web-id", Name: "web"}, {ID: "docs-id", Name: "docs"}}},
@@ -99,8 +100,9 @@ func TestTeamWaitBlocksWithATimeout(t *testing.T) {
 	for _, testCase := range cases {
 		t.Run(testCase.name, func(t *testing.T) {
 			operation := newCommands(Ports{
-				Tasks: fakeTasks{tasks: []domain.Task{{ID: "member-task", Title: "Member"}}},
-				Teams: &raisingTeams{looks: 3},
+				Callers: trustingCallers{},
+				Tasks:   fakeTasks{tasks: []domain.Task{{ID: "member-task", Title: "Member"}}},
+				Teams:   &raisingTeams{looks: 3},
 			})
 			operation.waiting.pollInterval = time.Millisecond
 			result, err := operation.run(context.Background(), Invocation{Arguments: append([]string{"team", "wait"}, testCase.arguments...), TaskID: "member-task"})

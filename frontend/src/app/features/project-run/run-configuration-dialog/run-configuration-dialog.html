@@ -7,6 +7,14 @@
     <p class="field-hint">
       {{ 'The command runs in a Run tab of the workspace, in its folder, until you stop it' | t }}
     </p>
+    @if (unchecked()) {
+      <p class="unchecked" role="note">
+        {{
+          'An agent in a sandbox wrote this command. Read it before you save it: it runs with all your rights'
+            | t
+        }}
+      </p>
+    }
     <div class="toolbar">
       <span class="field-label">{{ 'Run command' | t }}</span>
       @if (suggestion(); as suggestion) {

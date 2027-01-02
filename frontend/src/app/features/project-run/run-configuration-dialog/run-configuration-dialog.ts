@@ -48,6 +48,8 @@ export class RunConfigurationDialog {
   private readonly checksField = viewChild<ElementRef<HTMLInputElement>>('checksField');
   protected readonly interpreter = signal('');
   protected readonly suggestion = signal<Suggestion | undefined>(undefined);
+  /** An agent in a sandbox wrote the command, and the user has not saved it. */
+  protected readonly unchecked = signal(false);
   protected readonly saving = signal(false);
   /** Whether the saved command is on screen, the script a fix starts from. */
   protected readonly loaded = signal(false);
@@ -82,6 +84,7 @@ export class RunConfigurationDialog {
       this.checks.set(checks);
       this.interpreter.set(configuration.interpreter);
       this.suggestion.set(configuration.suggestion);
+      this.unchecked.set(configuration.unchecked);
       this.command.set(configuration.command || configuration.suggestion.command);
       this.loaded.set(true);
     } catch (error) {
@@ -113,6 +116,7 @@ export class RunConfigurationDialog {
         command: this.command(),
         interpreter: this.interpreter(),
         suggestion: { command: '', framework: '' },
+        unchecked: false,
       });
       await this.projectChecks.save(task.projectId, this.checks());
     } catch (error) {

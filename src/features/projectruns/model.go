@@ -3,6 +3,8 @@
 // terminal of the workspace on screen.
 package projectruns
 
+import "github.com/overdrive-app/overdrive/src/shared/confinement"
+
 // Configuration is how a project runs.
 type Configuration struct {
 	ProjectID string `json:"projectId"`
@@ -14,6 +16,9 @@ type Configuration struct {
 	Interpreter string `json:"interpreter"`
 	// Suggestion is a command guessed from the files of the project.
 	Suggestion Suggestion `json:"suggestion"`
+	// Unchecked tells that an agent in a sandbox wrote the command: the user
+	// reads it and saves it before it runs without one.
+	Unchecked bool `json:"unchecked"`
 }
 
 // Suggestion is a command guessed from the files of a project; empty when
@@ -41,6 +46,9 @@ type Terminal struct {
 	Command          []string
 	WorkingDirectory string
 	Environment      map[string]string
+	// Confinement is for the terminal to apply; nil when the command starts its
+	// own sandbox, or has none.
+	Confinement *confinement.Confinement
 }
 
 // Output is what a terminal printed, as plain text, and whether it still

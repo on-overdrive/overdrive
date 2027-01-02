@@ -847,6 +847,26 @@ export const SPANISH: Record<string, string> = {
   'Ask again': 'Volver a preguntar',
   'Agents ask before each use': 'Los agentes preguntan antes de cada uso',
   'Run this command outside the sandbox?': '¿Ejecutar este comando fuera del sandbox?',
+  'Run this setup script in a new worktree of {subject}?':
+    '¿Ejecutar este script de preparación en un nuevo worktree de {subject}?',
+  'Run this after each new worktree of {subject}?':
+    '¿Ejecutar esto después de cada nuevo worktree de {subject}?',
+  'Run this after each new worktree of every project?':
+    '¿Ejecutar esto después de cada nuevo worktree de todos los proyectos?',
+  'Keep the schedule {subject}?': '¿Conservar la programación {subject}?',
+  'Run the schedule {subject} now?': '¿Ejecutar ahora la programación {subject}?',
+  'Add this folder as a project?': '¿Añadir esta carpeta como proyecto?',
+  'Start {subject} without a sandbox on this prompt?':
+    '¿Iniciar {subject} sin sandbox con este prompt?',
+  'Let {subject} act by itself on this prompt?':
+    '¿Dejar que {subject} actúe por sí solo con este prompt?',
+  'Agents can then be started in this folder.':
+    'Después se podrán iniciar agentes en esta carpeta.',
+  'What it starts runs with all your rights.': 'Lo que inicia se ejecuta con todos tus permisos.',
+  'Asked by a command that names no agent: yours, or one that hides':
+    'Lo pide un comando que no nombra ningún agente: tuyo, o de uno que se oculta',
+  'An agent in a sandbox wrote this command. Read it before you save it: it runs with all your rights':
+    'Un agente en un sandbox escribió este comando. Léelo antes de guardarlo: se ejecuta con todos tus permisos',
   'In the folder {folder}': 'En la carpeta {folder}',
   'It runs with all your rights. For the session or the project, only this exact command is allowed, but the agent can still change a script it starts.':
     'Se ejecuta con todos tus permisos. Para la sesión o el proyecto, solo se permite este comando exacto, pero el agente aún puede cambiar un script que este inicie.',

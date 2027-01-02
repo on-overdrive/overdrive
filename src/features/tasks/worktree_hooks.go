@@ -80,32 +80,69 @@ func worktreeHookKey(projectID string) string {
 	return projectWorktreeHookKeyPrefix + projectID
 }
 
+// setupHook is a script run after the worktree of a project is created.
+type setupHook struct{ name, interpreter, script string }
+
+// setupHooks are those of a project, in the order they run.
+func (orchestrator *Orchestrator) setupHooks(projectID string, repositoryScript string) []setupHook {
+	hooks := []setupHook{}
+	for _, hook := range []setupHook{
+		orchestrator.savedHook("global", globalWorktreeHookKey),
+		orchestrator.savedHook("project", worktreeHookKey(projectID)),
+		{name: "repository", script: strings.TrimSpace(repositoryScript)},
+	} {
+		if hook.script != "" {
+			hooks = append(hooks, hook)
+		}
+	}
+	return hooks
+}
+
+func (orchestrator *Orchestrator) savedHook(name string, key string) setupHook {
+	return setupHook{name: name, interpreter: orchestrator.setting(key + worktreeHookInterpreterSuffix), script: orchestrator.setting(key)}
+}
+
+// setupText is what the user reads before these hooks run.
+func setupText(hooks []setupHook) string {
+	parts := make([]string, len(hooks))
+	for index, hook := range hooks {
+		parts[index] = hook.script
+		if hook.interpreter != "" {
+			parts[index] = "# " + hook.interpreter + "\n" + hook.script
+		}
+	}
+	return strings.Join(parts, "\n")
+}
+
+// SetupScript returns what runs in each new worktree of a project, as the user
+// reads it; empty for nothing. It is a package function, so that it does not
+// cross the Wails bridge.
+func SetupScript(service *Service, projectID string) (string, error) {
+	project, err := service.orchestrator.dependencies.Projects.Find(projectID)
+	if err != nil {
+		return "", err
+	}
+	configuration, err := service.orchestrator.dependencies.Projects.LoadConfiguration(project.Path)
+	if err != nil {
+		return "", err
+	}
+	return setupText(service.orchestrator.setupHooks(project.ID, configuration.Worktree.SetupScript)), nil
+}
+
 // worktreeScript is what runs after the worktree of a project is created:
 // the global hook, the project hook and the overdrive.yaml setup script, in
 // that order, stopping at the first failure. Empty when there is none. It
 // runs in the default shell, which starts the hook that has an interpreter
 // of its own from a file.
-func (orchestrator *Orchestrator) worktreeScript(taskID string, project domain.Project, repositoryScript string) string {
-	hooks := []struct{ name, key, script string }{
-		{"global", globalWorktreeHookKey, orchestrator.setting(globalWorktreeHookKey)},
-		{"project", worktreeHookKey(project.ID), orchestrator.setting(worktreeHookKey(project.ID))},
-		{"repository", "", strings.TrimSpace(repositoryScript)},
-	}
+func (orchestrator *Orchestrator) worktreeScript(taskID string, hooks []setupHook) string {
 	windows := runtime.GOOS == "windows"
 	var parts []string
 	for _, hook := range hooks {
-		if hook.script == "" {
-			continue
-		}
-		interpreter := ""
-		if hook.key != "" {
-			interpreter = orchestrator.setting(hook.key + worktreeHookInterpreterSuffix)
-		}
-		if interpreter == "" {
+		if hook.interpreter == "" {
 			parts = append(parts, hook.script)
 			continue
 		}
-		parts = append(parts, orchestrator.interpretedHook(interpreter, "worktree-hook-"+hook.name+"-"+taskID, hook.script, windows))
+		parts = append(parts, orchestrator.interpretedHook(hook.interpreter, "worktree-hook-"+hook.name+"-"+taskID, hook.script, windows))
 	}
 	if len(parts) == 0 {
 		return ""

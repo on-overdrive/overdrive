@@ -27,7 +27,7 @@ func (stages recordedStages) Move(taskID string, stage string, report string, by
 
 func TestStageCommands(t *testing.T) {
 	calls := []string{}
-	operation := newCommands(Ports{Stages: recordedStages{&calls}, Tasks: fakeTasks{tasks: []domain.Task{
+	operation := newCommands(Ports{Callers: trustingCallers{}, Stages: recordedStages{&calls}, Tasks: fakeTasks{tasks: []domain.Task{
 		{ID: "mine", Kind: domain.TaskKindWorktree, Title: "Mine"},
 		{ID: "other", Kind: domain.TaskKindWorktree, Title: "Other"},
 		{ID: "folder", Kind: domain.TaskKindMain, Title: "main"},

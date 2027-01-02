@@ -1,18 +1,53 @@
 // Package sandboxexits lets the agents that work in a sandbox run a command
 // outside it, once the user allows that command. The application runs it, not
-// the agent: nothing runs without an answer, whatever the permission mode.
+// the agent: nothing runs without an answer, whatever the permission mode. It
+// also asks the user before Overdrive does, for an agent or for a command that
+// names none, what only they decide.
 package sandboxexits
 
 import "time"
 
-// Exit is a command an agent asks to run outside its sandbox.
+// Action is what Overdrive does once the user agrees.
+type Action string
+
+// What the user is asked. The command line names them too.
+const (
+	// ActionRun runs a command outside the sandbox.
+	ActionRun Action = ""
+	// ActionSetup runs the setup script of a new worktree of the project.
+	ActionSetup Action = "setup"
+	// ActionHook keeps a script to run after each new worktree of a project.
+	ActionHook Action = "hook"
+	// ActionGlobalHook keeps one for every project.
+	ActionGlobalHook Action = "globalHook"
+	// ActionSchedule keeps a prompt that starts an agent later.
+	ActionSchedule Action = "schedule"
+	// ActionScheduleRun starts that agent now.
+	ActionScheduleRun Action = "scheduleRun"
+	// ActionProject adds a folder as a project.
+	ActionProject Action = "project"
+	// ActionAgent starts an agent without a sandbox.
+	ActionAgent Action = "agent"
+	// ActionBotReaction keeps a prompt that wakes a bot.
+	ActionBotReaction Action = "botReaction"
+)
+
+// Exit is a command an agent asks to run outside its sandbox, or another action
+// the user decides.
 type Exit struct {
-	ID         string `json:"id"`
+	ID     string `json:"id"`
+	Action Action `json:"action"`
+	// Subject names what the action is about, such as a project.
+	Subject string `json:"subject"`
+	// Grantable tells that the user may also allow it from now on.
+	Grantable  bool   `json:"grantable"`
 	TaskID     string `json:"taskId"`
 	TaskTitle  string `json:"taskTitle"`
 	ProjectID  string `json:"projectId"`
 	TerminalID string `json:"terminalId"`
-	Command    string `json:"command"`
+	// Command is exactly what would run or be kept: a command, a script, a
+	// prompt or a folder.
+	Command string `json:"command"`
 	// Directory is where the command runs: relative to the worktree of the
 	// task, "." for the worktree itself, or absolute outside it.
 	Directory   string    `json:"directory"`

@@ -282,6 +282,21 @@ func (orchestrator *Orchestrator) sandboxOf(request AgentStartRequest, terminalI
 	return session.Sandbox
 }
 
+// SandboxOf returns the provider an agent would start with, and whether in a
+// sandbox, as the request and the session it resumes say. It is a package
+// function, so that it does not cross the Wails bridge.
+func SandboxOf(service *Service, request AgentStartRequest) (string, domain.SandboxChoice, error) {
+	task, err := service.orchestrator.dependencies.Repository.Find(request.TaskID)
+	if err != nil {
+		return "", domain.SandboxChoiceDefault, err
+	}
+	provider := request.ProviderIdentifier
+	if provider == "" {
+		provider = task.ProviderIdentifier
+	}
+	return provider, service.orchestrator.sandboxOf(request, request.TerminalID, provider), nil
+}
+
 // RunningConversation is an agent whose process runs, and the conversation it
 // holds.
 type RunningConversation struct {

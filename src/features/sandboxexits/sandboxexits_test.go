@@ -215,3 +215,37 @@ func TestTheEndOfALongOutputIsKept(t *testing.T) {
 		t.Fatalf("kept %q", stream.content)
 	}
 }
+
+// What is asked without an agent shows no agent waiting, and is never allowed
+// for later.
+func TestAnActionIsConfirmedEachTime(t *testing.T) {
+	fixture := newFixture(t)
+	for _, testCase := range []struct {
+		decision Decision
+		agrees   bool
+	}{{DecisionOnce, true}, {DecisionDeny, false}, {DecisionProject, false}, {DecisionSession, false}, {DecisionOnce, true}} {
+		ended := make(chan error, 1)
+		go func() {
+			ended <- fixture.broker.Confirm(context.Background(), Exit{Action: ActionHook, Subject: "shop", Command: "make", Grantable: true})
+		}()
+		for len(fixture.gatekeeper.Pending()) == 0 {
+			time.Sleep(time.Millisecond)
+		}
+		pending := fixture.gatekeeper.Pending()[0]
+		if pending.Grantable {
+			t.Error("it can be allowed for later")
+		}
+		if err := fixture.gatekeeper.Decide(pending.ID, testCase.decision); err != nil {
+			t.Fatal(err)
+		}
+		if err := <-ended; (err == nil) != testCase.agrees {
+			t.Errorf("%s: %v", testCase.decision, err)
+		}
+	}
+	if len(fixture.agents.waiting) != 0 {
+		t.Errorf("an agent waits: %v", fixture.agents.waiting)
+	}
+	if err := fixture.broker.Confirm(context.Background(), Exit{Action: ActionHook, Command: "a\u202eb"}); !failures.Is(err, failures.KindInvalidInput) {
+		t.Errorf("hidden text: %v", err)
+	}
+}

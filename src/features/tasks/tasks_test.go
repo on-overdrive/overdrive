@@ -477,7 +477,7 @@ func TestAWorktreeHookRunsWithItsInterpreter(t *testing.T) {
 	_ = environment.orchestrator.SetWorktreeHook("project", "npm install")
 	_ = environment.orchestrator.SetWorktreeHookInterpreter("project", "fish")
 
-	script := environment.orchestrator.worktreeScript("task", domain.Project{ID: "project"}, "make setup")
+	script := environment.orchestrator.worktreeScript("task", environment.orchestrator.setupHooks("project", "make setup"))
 	if strings.Contains(script, "cp ../.env") || !strings.Contains(script, "/runtime/worktree-hook-global-task.sh") {
 		t.Fatalf("setup script = %q, want the global hook run by its interpreter", script)
 	}
@@ -490,6 +490,46 @@ func TestAWorktreeHookRunsWithItsInterpreter(t *testing.T) {
 	hooks, _ := environment.orchestrator.WorktreeHooks()
 	if hooks.GlobalInterpreter != "bash" || hooks.ProjectInterpreters["project"] != "fish" {
 		t.Fatalf("hooks = %+v", hooks)
+	}
+}
+
+// The agent that creates a task may write the overdrive.yaml its setup comes
+// from, after the user read it.
+func TestOnlyTheSetupScriptTheUserReadRuns(t *testing.T) {
+	for name, testCase := range map[string]struct {
+		allowed string
+		runs    bool
+	}{
+		"as read": {"# bash\ncp ../.env .env\nmake setup", true},
+		"changed": {"make build", false},
+		"none":    {"", false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			environment := newTestEnvironment(t, domain.ProjectConfiguration{
+				Worktree: domain.WorktreeConfiguration{SetupScript: "make setup"},
+			})
+			environment.orchestrator.dependencies.Interpreters = fakeInterpreters{}
+			_ = environment.orchestrator.SetWorktreeHook("", "cp ../.env .env")
+			_ = environment.orchestrator.SetWorktreeHookInterpreter("", "bash")
+			if script, err := SetupScript(&Service{orchestrator: environment.orchestrator}, "project"); err != nil || script != "# bash\ncp ../.env .env\nmake setup" {
+				t.Fatalf("the user reads %q, %v", script, err)
+			}
+			if _, err := environment.orchestrator.Create(CreateRequest{
+				ProjectID: "project", Title: "Setup", ProviderIdentifier: "claude-code", AllowedSetup: &testCase.allowed,
+			}); err != nil {
+				t.Fatal(err)
+			}
+			step := domain.WorktreeCreationStepFailed
+			if testCase.runs {
+				step = domain.WorktreeCreationStepReady
+			}
+			waitFor(t, func() bool {
+				return environment.publisher.has(domain.EventWorktreeCreationProgress + ":" + string(step))
+			})
+			if started := len(environment.terminals.startedTerminals()); (started > 0) != testCase.runs {
+				t.Errorf("%d terminals started", started)
+			}
+		})
 	}
 }
 

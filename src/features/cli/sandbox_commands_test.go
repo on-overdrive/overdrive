@@ -22,7 +22,7 @@ func TestSandboxRunKeepsTheQuotesOfTheCommand(t *testing.T) {
 	}
 	for expected, words := range cases {
 		fake := &recordedSandbox{}
-		_, err := newCommands(Ports{Sandbox: fake}).run(context.Background(), Invocation{
+		_, err := newCommands(Ports{Callers: trustingCallers{}, Sandbox: fake}).run(context.Background(), Invocation{
 			Arguments:        append([]string{"sandbox", "run", "--reason", "tests", "--timeout", "5m", "--"}, words...),
 			WorkingDirectory: "/work/api", TaskID: "task", AgentID: "agent",
 		})
@@ -33,7 +33,7 @@ func TestSandboxRunKeepsTheQuotesOfTheCommand(t *testing.T) {
 			t.Errorf("recorded %+v", fake.exit)
 		}
 	}
-	if _, err := newCommands(Ports{Sandbox: &recordedSandbox{}}).run(context.Background(), Invocation{Arguments: []string{"sandbox", "run"}}); err == nil {
+	if _, err := newCommands(Ports{Callers: trustingCallers{}, Sandbox: &recordedSandbox{}}).run(context.Background(), Invocation{Arguments: []string{"sandbox", "run"}}); err == nil {
 		t.Error("ran without a command")
 	}
 }

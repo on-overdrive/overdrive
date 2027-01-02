@@ -18,7 +18,7 @@ const (
 	commandKeyPrefix = "projects.run.command."
 	// The interpreter is kept under the key of the command with this suffix.
 	interpreterSuffix = ".interpreter"
-	// Who chose the command, agentChoice or empty for the user.
+	// Who chose the command, one of the choices below or empty for the user.
 	choiceSuffix = ".chosenBy"
 )
 
@@ -45,12 +45,18 @@ type activeRun struct {
 	ended chan struct{}
 	// addresses finds where it answers in its output.
 	addresses *addressScanner
+	// temporaryFolder is that of its sandbox; empty without one.
+	temporaryFolder string
+	// release gives back what its sandbox took.
+	release func()
 }
 
 // latestRun is the last run of a workspace, which may have ended.
 type latestRun struct {
 	terminalID string
 	command    string
+	// sandboxed tells that it runs in the sandbox of its agent.
+	sandboxed bool
 }
 
 // Service lets the frontend set the run command of a project and run it.
@@ -95,11 +101,16 @@ func (service *Service) Configuration(projectID string, workspaceDirectory strin
 		}
 		directory = repository
 	}
+	unchecked, err := service.unchecked(projectID)
+	if err != nil {
+		return Configuration{}, err
+	}
 	return Configuration{
 		ProjectID:   projectID,
 		Command:     service.setting(commandKey(projectID)),
 		Interpreter: service.setting(commandKey(projectID) + interpreterSuffix),
 		Suggestion:  Detect(directory),
+		Unchecked:   unchecked,
 	}, nil
 }
 
@@ -127,6 +138,11 @@ func (service *Service) Run(request RunRequest) error {
 	if script == "" {
 		return failures.New(failures.KindInvalidInput, "set how the project runs first")
 	}
+	if unchecked, err := service.unchecked(request.ProjectID); err != nil {
+		return err
+	} else if unchecked {
+		return failures.New(failures.KindConflict, "an agent in a sandbox wrote how the project runs: read the command and save it first")
+	}
 	if information, err := os.Stat(request.WorkspaceDirectory); err != nil || !information.IsDir() {
 		return failures.New(failures.KindNotFound, "the folder "+request.WorkspaceDirectory+" does not exist")
 	}
@@ -145,37 +161,45 @@ type startRequest struct {
 	directory   string
 	script      string
 	interpreter string
+	// sandbox holds the run; nil leaves it free.
+	sandbox *Sandbox
 }
 
 // start runs the script in the terminal of the request, in place of the run
 // it may hold.
 func (service *Service) start(request startRequest) error {
-	command, err := service.command(request.ProjectID, request.interpreter, request.script)
+	launch, err := service.launch(request)
 	if err != nil {
 		return err
 	}
 	if err := service.end(request.TerminalID); err != nil {
+		launch.release()
 		return err
 	}
 	service.mutex.Lock()
-	service.active[request.TerminalID] = activeRun{taskID: request.TaskID, ended: make(chan struct{}), addresses: &addressScanner{}}
+	service.active[request.TerminalID] = activeRun{
+		taskID: request.TaskID, ended: make(chan struct{}), addresses: &addressScanner{},
+		temporaryFolder: launch.temporaryFolder, release: launch.release,
+	}
 	service.mutex.Unlock()
 	service.publisher.PublishRunAddresses(domain.ProjectRunAddressesEvent{TerminalID: request.TerminalID, Addresses: []string{}})
 	err = service.terminals.StartRun(Terminal{
 		TerminalID:       request.TerminalID,
 		TaskID:           request.TaskID,
 		Title:            runTerminalTitle,
-		Command:          command,
+		Command:          launch.command,
 		WorkingDirectory: request.directory,
-		Environment:      map[string]string{"OVERDRIVE_WORKSPACE_PATH": request.WorkspaceDirectory},
+		Environment:      launch.environment,
+		Confinement:      launch.confinement,
 	})
 	service.mutex.Lock()
 	defer service.mutex.Unlock()
 	if err != nil {
 		delete(service.active, request.TerminalID)
+		launch.release()
 		return err
 	}
-	service.latest[request.TaskID] = latestRun{terminalID: request.TerminalID, command: request.script}
+	service.latest[request.TaskID] = latestRun{terminalID: request.TerminalID, command: request.script, sandboxed: request.sandbox != nil}
 	return nil
 }
 
@@ -237,6 +261,7 @@ func (service *Service) ObserveExit(terminalID string, _ string, exitCode int) {
 	delete(service.active, terminalID)
 	service.mutex.Unlock()
 	if isRun {
+		run.release()
 		close(run.ended)
 	}
 	if !isRun || run.stopped || exitCode == 0 || exitCode == killedExitCode || exitCode == interruptedExitCode {
@@ -250,11 +275,12 @@ func (service *Service) ObserveExit(terminalID string, _ string, exitCode int) {
 	})
 }
 
-// command runs the script with its interpreter, else in the default shell,
-// a login shell so the tools the user installed are found.
-func (service *Service) command(projectID string, interpreter string, script string) ([]string, error) {
+// command runs the script with its interpreter, from a file of the directory,
+// else in the default shell, a login shell so the tools the user installed are
+// found.
+func (service *Service) command(projectID string, directory string, interpreter string, script string) ([]string, error) {
 	if interpreter != "" {
-		return service.interpreters.Command(interpreter, "run-"+projectID, script)
+		return service.interpreters.Command(directory, interpreter, "run-"+projectID, script)
 	}
 	if runtime.GOOS == "windows" {
 		return []string{executablelookup.DefaultShell(), "-NoLogo", "-Command", script}, nil

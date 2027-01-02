@@ -27,6 +27,9 @@ func (operation *commands) sendToBot(current *call) (any, error) {
 	case operation.ports.Bots == nil:
 		return nil, usage("bot send: bots are not available")
 	}
+	if err := operation.askBeforeBot(current, actionAgent, *bot, text); err != nil {
+		return nil, err
+	}
 	return operation.ports.Bots.Send(current.invocation.TaskID, *bot, text)
 }
 
@@ -49,7 +52,30 @@ func (operation *commands) reactAsBot(current *call) (any, error) {
 	case *bot == "" && current.invocation.TaskID == "":
 		return nil, usage("bot react: choose the bot with --bot")
 	}
+	if text != "" && *bot != "" {
+		if err := operation.askBeforeBot(current, actionBotReaction, *bot, text); err != nil {
+			return nil, err
+		}
+	}
 	return operation.ports.Bots.React(current.invocation.TaskID, *bot, *event, text)
+}
+
+// askBeforeBot asks the user before a prompt reaches a bot that works without a
+// sandbox. A bot whose name is not exactly one of them counts as such.
+func (operation *commands) askBeforeBot(current *call, action Action, name string, prompt string) error {
+	if !current.caller.Confined {
+		return nil
+	}
+	bots, err := operation.ports.Bots.List()
+	if err != nil {
+		return err
+	}
+	for _, bot := range bots {
+		if bot.Name == name && operation.ports.Agents.Sandboxed(bot.Agent) {
+			return nil
+		}
+	}
+	return operation.askWhenConfined(current, Question{Action: action, Subject: name, Detail: prompt})
 }
 
 func (operation *commands) tellAsBot(current *call) (any, error) {

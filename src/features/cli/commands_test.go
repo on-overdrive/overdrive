@@ -75,6 +75,7 @@ func (fake fakeTasks) List() ([]domain.Task, error) { return fake.tasks, nil }
 
 func TestNewTaskInAnotherProjectFollowsTheBranchOfTheAgentTask(t *testing.T) {
 	operation := newCommands(Ports{
+		Callers:  trustingCallers{},
 		Projects: fakeProjects{projects: []domain.Project{{ID: "api-id", Name: "api"}, {ID: "library-id", Name: "library"}}},
 		Tasks: fakeTasks{tasks: []domain.Task{
 			{ID: "api-task", ProjectID: "api-id", Kind: domain.TaskKindWorktree, Title: "Rate limit", Branch: "feature/rate-limit"},

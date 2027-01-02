@@ -106,7 +106,54 @@ func (operation *commands) createSchedule(current *call) (any, error) {
 	if schedule.ProviderIdentifier, err = operation.chooseAgent(current, *flags.agent); err != nil {
 		return nil, err
 	}
+	if err := operation.askBeforeSchedule(current, actionSchedule, schedule); err != nil {
+		return nil, err
+	}
 	return operation.ports.Schedules.Save(schedule)
+}
+
+// askBeforeSchedule asks the user before an agent starts later, or now, from a
+// schedule: nobody is in front of it then, and the sandbox it gets is the one of
+// that day.
+func (operation *commands) askBeforeSchedule(current *call, action Action, schedule Schedule) error {
+	if !current.caller.Confined {
+		return nil
+	}
+	projects, err := operation.ports.Projects.List()
+	if err != nil {
+		return err
+	}
+	project := schedule.ProjectID
+	for _, candidate := range projects {
+		if candidate.ID == schedule.ProjectID {
+			project = candidate.Name
+		}
+	}
+	return operation.askWhenConfined(current, Question{
+		Action: action, Subject: schedule.Title, ProjectID: schedule.ProjectID,
+		Detail: strings.Join([]string{project, schedule.ProviderIdentifier, schedule.moments()}, " · ") + "\n\n" + schedule.Prompt,
+	})
+}
+
+// moments tells when a schedule runs, as its flags do.
+func (schedule Schedule) moments() string {
+	switch schedule.Recurrence {
+	case recurrenceOnce:
+		if schedule.At == nil {
+			return recurrenceOnce
+		}
+		return schedule.At.Local().Format(localMomentLayout)
+	case recurrenceWeekly:
+		days := make([]string, 0, len(schedule.Weekdays))
+		for _, day := range schedule.Weekdays {
+			if day >= 0 && day < len(weekdayNames) {
+				days = append(days, weekdayNames[day])
+			}
+		}
+		return recurrenceWeekly + " " + strings.Join(days, ",") + " " + schedule.TimeOfDay
+	default:
+		return schedule.Recurrence + " " + schedule.TimeOfDay
+	}
 }
 
 // scheduledProject is the project a new schedule works in: the folder of
@@ -150,15 +197,25 @@ func (operation *commands) updateSchedule(current *call) (any, error) {
 			return nil, err
 		}
 	}
+	if err := operation.askBeforeSchedule(current, actionSchedule, schedule); err != nil {
+		return nil, err
+	}
 	return operation.ports.Schedules.Save(schedule)
 }
 
 func (operation *commands) enableSchedule(current *call) (any, error) {
-	return operation.onSchedule(current, func(id string) error { return operation.ports.Schedules.SetEnabled(id, true) })
+	return operation.onSchedule(current, func(schedule Schedule) error {
+		if err := operation.askBeforeSchedule(current, actionSchedule, schedule); err != nil {
+			return err
+		}
+		return operation.ports.Schedules.SetEnabled(schedule.ID, true)
+	})
 }
 
 func (operation *commands) disableSchedule(current *call) (any, error) {
-	return operation.onSchedule(current, func(id string) error { return operation.ports.Schedules.SetEnabled(id, false) })
+	return operation.onSchedule(current, func(schedule Schedule) error {
+		return operation.ports.Schedules.SetEnabled(schedule.ID, false)
+	})
 }
 
 func (operation *commands) runSchedule(current *call) (any, error) {
@@ -167,6 +224,9 @@ func (operation *commands) runSchedule(current *call) (any, error) {
 	}
 	schedule, err := operation.findSchedule(current)
 	if err != nil {
+		return nil, err
+	}
+	if err := operation.askBeforeSchedule(current, actionScheduleRun, schedule); err != nil {
 		return nil, err
 	}
 	if err := operation.ports.Schedules.RunNow(schedule.ID); err != nil {
@@ -178,10 +238,10 @@ func (operation *commands) runSchedule(current *call) (any, error) {
 }
 
 func (operation *commands) deleteSchedule(current *call) (any, error) {
-	return operation.onSchedule(current, operation.ports.Schedules.Delete)
+	return operation.onSchedule(current, func(schedule Schedule) error { return operation.ports.Schedules.Delete(schedule.ID) })
 }
 
-func (operation *commands) onSchedule(current *call, change func(id string) error) (any, error) {
+func (operation *commands) onSchedule(current *call, change func(schedule Schedule) error) (any, error) {
 	if err := current.parse(1); err != nil {
 		return nil, err
 	}
@@ -189,7 +249,10 @@ func (operation *commands) onSchedule(current *call, change func(id string) erro
 	if err != nil {
 		return nil, err
 	}
-	return done{OK: true}, change(schedule.ID)
+	if err := change(schedule); err != nil {
+		return nil, err
+	}
+	return done{OK: true}, nil
 }
 
 func (operation *commands) findSchedule(current *call) (Schedule, error) {

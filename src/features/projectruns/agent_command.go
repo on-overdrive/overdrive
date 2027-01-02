@@ -6,9 +6,32 @@ import (
 	"strings"
 )
 
-// agentChoice marks a run command an agent configured. The agents may change
-// it as they learn how the project runs, unlike one the user set.
-const agentChoice = "agent"
+// Who chose the run command, besides the user. The agents may change the one of
+// an agent as they learn how the project runs, unlike one the user set.
+const (
+	// agentChoice was noted before Overdrive told the agents in a sandbox from
+	// the others.
+	agentChoice          = "agent"
+	freeAgentChoice      = "freeAgent"
+	sandboxedAgentChoice = "sandboxedAgent"
+)
+
+// unchecked tells whether an agent in a sandbox may have written the run
+// command, which the user did not save since.
+func (service *Service) unchecked(projectID string) (bool, error) {
+	key := commandKey(projectID)
+	if service.setting(key) == "" {
+		return false, nil
+	}
+	switch service.setting(key + choiceSuffix) {
+	case sandboxedAgentChoice:
+		return true, nil
+	case agentChoice:
+		return service.projects.Sandboxed(projectID)
+	default:
+		return false, nil
+	}
+}
 
 // configureFromAgent makes the command an agent just ran the run command of
 // the project, and reports whether it is now. It leaves alone the one the
@@ -16,16 +39,20 @@ const agentChoice = "agent"
 func (service *Service) configureFromAgent(request AgentRunRequest, script string) (bool, error) {
 	key := commandKey(request.ProjectID)
 	saved := service.setting(key)
-	if saved != "" && service.setting(key+choiceSuffix) != agentChoice && !request.Replace {
+	if saved != "" && service.setting(key+choiceSuffix) == "" && !request.Replace {
 		return false, nil
 	}
 	command, portable := commandFromWorkspace(script, request.WorkspaceDirectory, request.CommandDirectory)
 	if !portable {
 		return false, nil
 	}
+	choice := freeAgentChoice
+	if request.Sandbox != nil {
+		choice = sandboxedAgentChoice
+	}
 	for _, setting := range []struct{ key, value string }{
 		{key + interpreterSuffix, ""},
-		{key + choiceSuffix, agentChoice},
+		{key + choiceSuffix, choice},
 		{key, command},
 	} {
 		if err := service.settings.Set(setting.key, setting.value); err != nil {

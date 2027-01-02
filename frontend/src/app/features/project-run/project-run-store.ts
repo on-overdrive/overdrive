@@ -83,14 +83,17 @@ export class ProjectRunStore {
     );
   }
 
-  /** Runs the project, or asks how it runs when the user has not said yet. */
+  /**
+   * Runs the project, or asks how it runs when the user has not said yet, or
+   * has not read the command an agent in a sandbox wrote.
+   */
   async run(task: Task): Promise<void> {
     try {
       const configuration = await ProjectRunsService.Configuration(
         task.projectId,
         task.worktreePath,
       );
-      if (!configuration.command) {
+      if (!configuration.command || configuration.unchecked) {
         this.configuring.set(task);
         return;
       }

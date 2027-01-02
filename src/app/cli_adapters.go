@@ -16,21 +16,25 @@ import (
 
 func commandLinePorts(featureServices *services) cli.Ports {
 	return cli.Ports{
-		Projects:    featureServices.Projects,
-		Agents:      commandLineAgents{service: featureServices.Agents},
-		Tasks:       commandLineTasks{service: featureServices.Tasks, terminals: featureServices.terminalManager},
-		Worktrees:   commandLineWorktrees{service: featureServices.Worktrees},
-		Schedules:   commandLineSchedules{service: featureServices.Schedules},
-		Hooks:       commandLineHooks{service: featureServices.Tasks},
-		SSH:         commandLineSSH{broker: featureServices.sshBroker},
-		Sandbox:     commandLineSandbox{broker: featureServices.sandboxBroker},
-		Bots:        commandLineBots{service: featureServices.Bots},
-		Activity:    botActivity{service: featureServices.Bots},
-		Application: commandLineApplication{service: featureServices.ProjectRuns},
-		Reviews:     commandLineReviews{service: featureServices.Reviews},
-		TaskAgents:  taskAgentsOf(featureServices),
-		Teams:       featureServices.teams,
-		Stages:      commandLineStages{service: featureServices.Workflows},
+		Callers:   commandLineCallers{sessions: featureServices.sessions},
+		Questions: commandLineQuestions{broker: featureServices.sandboxBroker},
+		Projects:  featureServices.Projects,
+		Agents:    commandLineAgents{service: featureServices.Agents},
+		Tasks:     commandLineTasks{service: featureServices.Tasks, terminals: featureServices.terminalManager, agents: featureServices.Agents},
+		Worktrees: commandLineWorktrees{service: featureServices.Worktrees},
+		Schedules: commandLineSchedules{service: featureServices.Schedules},
+		Hooks:     commandLineHooks{service: featureServices.Tasks},
+		SSH:       commandLineSSH{broker: featureServices.sshBroker},
+		Sandbox:   commandLineSandbox{broker: featureServices.sandboxBroker},
+		Bots:      commandLineBots{service: featureServices.Bots},
+		Activity:  botActivity{service: featureServices.Bots},
+		Application: commandLineApplication{
+			service: featureServices.ProjectRuns, broker: featureServices.sandboxBroker, sandbox: checksSandbox{paths: featureServices.paths},
+		},
+		Reviews:    commandLineReviews{service: featureServices.Reviews},
+		TaskAgents: taskAgentsOf(featureServices),
+		Teams:      featureServices.teams,
+		Stages:     commandLineStages{service: featureServices.Workflows},
 	}
 }
 
@@ -66,6 +70,10 @@ func (adapter commandLineAgents) List() []cli.Agent {
 	return listed
 }
 
+func (adapter commandLineAgents) Sandboxed(identifier string) bool {
+	return agents.Sandboxed(adapter.service, identifier, domain.SandboxChoiceDefault)
+}
+
 func (adapter commandLineAgents) Default() string {
 	return adapter.service.DefaultAgent()
 }
@@ -73,6 +81,7 @@ func (adapter commandLineAgents) Default() string {
 type commandLineTasks struct {
 	service   *tasks.Service
 	terminals *terminals.Manager
+	agents    *agents.Service
 }
 
 func (adapter commandLineTasks) List() ([]domain.Task, error) {
@@ -94,12 +103,27 @@ func (adapter commandLineTasks) Create(request cli.NewTask) (domain.Task, error)
 		Effort:                   request.Effort,
 		LeadTaskID:               request.LeadTaskID,
 		LeadTerminalID:           request.LeadTerminalID,
+		AllowedSetup:             request.AllowedSetup,
 	})
 }
 
 // StartAgent starts the first agent of a task. A resumed conversation goes
 // on with its own model.
 func (adapter commandLineTasks) StartAgent(request cli.AgentStart) error {
+	return adapter.service.StartAgent(agentStartOf(request))
+}
+
+// StartsSandboxed tells no when it does not know, for the user to be asked.
+func (adapter commandLineTasks) StartsSandboxed(request cli.AgentStart) bool {
+	provider, choice, err := tasks.SandboxOf(adapter.service, agentStartOf(request))
+	return err == nil && agents.Sandboxed(adapter.agents, provider, choice)
+}
+
+func (adapter commandLineTasks) SetupScript(projectID string) (string, error) {
+	return tasks.SetupScript(adapter.service, projectID)
+}
+
+func agentStartOf(request cli.AgentStart) tasks.AgentStartRequest {
 	start := tasks.AgentStartRequest{
 		TaskID:             request.TaskID,
 		TerminalID:         domain.AgentTerminalID(request.TaskID),
@@ -110,7 +134,7 @@ func (adapter commandLineTasks) StartAgent(request cli.AgentStart) error {
 	if !request.Resume {
 		start.Choice = domain.ModelChoice{Model: request.Model, Effort: request.Effort}
 	}
-	return adapter.service.StartAgent(start)
+	return start
 }
 
 func (adapter commandLineTasks) AgentRunning(taskID string) bool {

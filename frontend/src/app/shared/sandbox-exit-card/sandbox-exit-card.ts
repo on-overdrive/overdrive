@@ -1,11 +1,24 @@
-import { Component, input, output } from '@angular/core';
-import { Decision, type Exit } from '@backend/features/sandboxexits';
+import { Component, computed, input, output } from '@angular/core';
+import { Action, Decision, type Exit } from '@backend/features/sandboxexits';
 import { Icon } from '@shared/icon/icon';
 import { TranslatePipe } from '@shared/i18n/translate-pipe';
 
+const TITLES: Record<Action, string> = {
+  [Action.ActionRun]: 'Run this command outside the sandbox?',
+  [Action.ActionSetup]: 'Run this setup script in a new worktree of {subject}?',
+  [Action.ActionHook]: 'Run this after each new worktree of {subject}?',
+  [Action.ActionGlobalHook]: 'Run this after each new worktree of every project?',
+  [Action.ActionSchedule]: 'Keep the schedule {subject}?',
+  [Action.ActionScheduleRun]: 'Run the schedule {subject} now?',
+  [Action.ActionProject]: 'Add this folder as a project?',
+  [Action.ActionAgent]: 'Start {subject} without a sandbox on this prompt?',
+  [Action.ActionBotReaction]: 'Let {subject} act by itself on this prompt?',
+};
+
 /**
- * A command an agent asks to run outside its sandbox, with why, and the
- * answers: deny, once, until the agent stops, for the project.
+ * What an agent asks the user for, such as a command to run outside its
+ * sandbox, with why, and the answers: deny, once, and when it can be allowed
+ * from now on, until the agent stops or for the project.
  */
 @Component({
   selector: 'app-sandbox-exit-card',
@@ -18,4 +31,14 @@ export class SandboxExitCard {
   readonly exit = input.required<Exit>();
   readonly decided = output<Decision>();
   protected readonly decision = Decision;
+  protected readonly title = computed(() => TITLES[this.exit().action ?? Action.ActionRun]);
+  /** What the user risks; adding a folder runs nothing yet. */
+  protected readonly note = computed(() => {
+    if (this.exit().grantable) {
+      return 'It runs with all your rights. For the session or the project, only this exact command is allowed, but the agent can still change a script it starts.';
+    }
+    return this.exit().action === Action.ActionProject
+      ? 'Agents can then be started in this folder.'
+      : 'What it starts runs with all your rights.';
+  });
 }

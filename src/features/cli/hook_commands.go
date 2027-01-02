@@ -35,13 +35,19 @@ func (operation *commands) saveWorktreeHook(current *call, project string, globa
 	if global && project != "" {
 		return nil, usage(current.name + ": choose --global or --project")
 	}
-	projectID := ""
+	question := Question{Action: actionGlobalHook, Detail: script}
 	if !global {
 		found, err := operation.findProject(current, project)
 		if err != nil {
 			return nil, err
 		}
-		projectID = found.ID
+		question = Question{Action: actionHook, Subject: found.Name, ProjectID: found.ID, Detail: script}
 	}
-	return done{OK: true}, operation.ports.Hooks.SetWorktreeHook(projectID, script)
+	// Removing a hook runs nothing.
+	if script != "" {
+		if err := operation.askWhenConfined(current, question); err != nil {
+			return nil, err
+		}
+	}
+	return done{OK: true}, operation.ports.Hooks.SetWorktreeHook(question.ProjectID, script)
 }

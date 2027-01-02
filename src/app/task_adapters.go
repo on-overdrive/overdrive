@@ -333,6 +333,18 @@ func (interpreters hookInterpreters) Command(interpreter string, name string, co
 	return scripts.FileCommand(interpreters.runtimeDirectory, interpreter, name, content)
 }
 
+// runInterpreters write the script of a run where its sandbox may read it.
+type runInterpreters struct {
+	runtimeDirectory string
+}
+
+func (interpreters runInterpreters) Command(directory string, interpreter string, name string, content string) ([]string, error) {
+	if directory == "" {
+		directory = interpreters.runtimeDirectory
+	}
+	return scripts.FileCommand(directory, interpreter, name, content)
+}
+
 type branchReader struct{}
 
 func (branchReader) CurrentBranch(worktreePath string) (string, error) {

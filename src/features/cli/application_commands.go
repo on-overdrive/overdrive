@@ -8,6 +8,8 @@ const defaultLogLines = 200
 func (operation *commands) runApplication(current *call) (any, error) {
 	command := current.takeCommand()
 	replace := current.flags.Bool("save", false, "")
+	outside := current.flags.Bool("outside-sandbox", false, "")
+	reason := current.flags.String("reason", "", "")
 	if err := current.parse(0); err != nil {
 		return nil, err
 	}
@@ -18,7 +20,10 @@ func (operation *commands) runApplication(current *call) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	return operation.ports.Application.Run(task, command, current.invocation.WorkingDirectory, *replace)
+	return operation.ports.Application.Run(current.operationContext, ApplicationStart{
+		Task: task, Caller: current.caller, Command: command, Directory: current.invocation.WorkingDirectory,
+		Replace: *replace, Outside: *outside, Reason: *reason,
+	})
 }
 
 func (operation *commands) showApplicationLogs(current *call) (any, error) {

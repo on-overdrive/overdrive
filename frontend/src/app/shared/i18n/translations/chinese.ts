@@ -819,6 +819,23 @@ export const CHINESE: Record<string, string> = {
   'Ask again': '重新询问',
   'Agents ask before each use': '代理每次使用前都会询问',
   'Run this command outside the sandbox?': '在沙箱外运行此命令？',
+  'Run this setup script in a new worktree of {subject}?':
+    '在 {subject} 的新 worktree 中运行此设置脚本？',
+  'Run this after each new worktree of {subject}?':
+    '在 {subject} 的每个新 worktree 之后运行此内容？',
+  'Run this after each new worktree of every project?':
+    '在所有项目的每个新 worktree 之后运行此内容？',
+  'Keep the schedule {subject}?': '保留计划 {subject}？',
+  'Run the schedule {subject} now?': '立即运行计划 {subject}？',
+  'Add this folder as a project?': '将此文件夹添加为项目？',
+  'Start {subject} without a sandbox on this prompt?': '使用此提示在无沙箱的情况下启动 {subject}？',
+  'Let {subject} act by itself on this prompt?': '让 {subject} 根据此提示自行行动？',
+  'Agents can then be started in this folder.': '之后可以在此文件夹中启动代理。',
+  'What it starts runs with all your rights.': '它启动的内容以您的全部权限运行。',
+  'Asked by a command that names no agent: yours, or one that hides':
+    '由未指明代理的命令请求：可能是您的命令，也可能是隐藏身份的代理',
+  'An agent in a sandbox wrote this command. Read it before you save it: it runs with all your rights':
+    '此命令由沙箱中的代理编写。保存前请先阅读：它以您的全部权限运行',
   'In the folder {folder}': '在文件夹 {folder} 中',
   'It runs with all your rights. For the session or the project, only this exact command is allowed, but the agent can still change a script it starts.':
     '它以您的全部权限运行。对于会话或项目，仅允许这条完全相同的命令，但代理仍可修改它启动的脚本。',

@@ -23,6 +23,12 @@ export interface Configuration {
      * Suggestion is a command guessed from the files of the project.
      */
     "suggestion": Suggestion;
+
+    /**
+     * Unchecked tells that an agent in a sandbox wrote the command: the user
+     * reads it and saves it before it runs without one.
+     */
+    "unchecked": boolean;
 }
 
 /**

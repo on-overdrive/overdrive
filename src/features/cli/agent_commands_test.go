@@ -38,6 +38,7 @@ func (fake *fakeTaskAgents) Send(from Sender, agent TaskAgent, message string, _
 
 func agentCommands(fake *fakeTaskAgents) *commands {
 	operation := newCommands(Ports{
+		Callers:    trustingCallers{},
 		Tasks:      fakeTasks{tasks: []domain.Task{{ID: "login-task", Title: "login"}}},
 		TaskAgents: fake,
 	})

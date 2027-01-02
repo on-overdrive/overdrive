@@ -69,10 +69,13 @@ func (confined Command) Apply(command *exec.Cmd) (func() error, error) {
 // mounts are the files as the command sees them: a later mount covers what an
 // earlier one shows.
 func (confined Command) mounts(rules []rule) ([]string, error) {
-	mounts := []string{
-		"--die-with-parent", "--new-session", "--unshare-pid", "--unshare-ipc", "--unshare-net",
-		"--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc", "--tmpfs", servicesFolder,
+	mounts := []string{"--die-with-parent", "--unshare-pid", "--unshare-ipc"}
+	if !confined.serving {
+		// Without them, the command keeps its terminal, where Ctrl+C stops it, and
+		// the ports it opens are those of the computer.
+		mounts = append(mounts, "--new-session", "--unshare-net")
 	}
+	mounts = append(mounts, "--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc", "--tmpfs", servicesFolder)
 	for _, kept := range keptServices {
 		mounts = append(mounts, "--ro-bind-try", kept, kept)
 	}

@@ -195,6 +195,25 @@ it needs; one that names the folder of its worktree is not saved. Agents can
 change a run command they configured, but leave the one you saved yourself
 alone, unless you ask them to change it: `--save` does that.
 
+Started by an agent in a sandbox, the application runs in one too, without a
+question: it writes only to the worktree, its git repository, the package caches
+and a temporary folder, and reads no credentials. What that breaks:
+
+- On macOS it reaches local ports only. What needs the network, such as a remote
+  database or `npm install`, fails.
+- On Linux it reaches the network: cut from it, your browser could not open the
+  application either. On Windows neither the network nor what it reads is limited.
+- Docker is out of reach on macOS and Linux.
+
+The agent is told so, and can ask you to let the application run outside with
+`app run --outside-sandbox --reason TEXT`. You answer as for
+[any other command](#leaving-the-sandbox). One you always allow for the project
+then runs outside without the option.
+
+The Run button still runs outside a sandbox, with all your rights. So it first
+shows you a run command that an agent in a sandbox wrote, and runs it once you
+saved it.
+
 ## SSH connections
 
 `overdrive ssh` lets the agent of a task use the SSH connections you saved,
@@ -222,6 +241,36 @@ command starts, like `./deploy.sh`. The command runs with all your rights, for
 2 minutes unless the agent asks for more, up to 30. A request left without an
 answer for 10 minutes counts as denied. On Windows, where the sandbox holds the
 whole agent, agents cannot leave it yet.
+
+## What Overdrive runs for an agent in the sandbox
+
+Overdrive itself runs outside any sandbox. An agent in one could have it run
+something in its place, so these commands show you exactly what would run or be
+kept, and wait for your answer in the window:
+
+- `worktree-hook set`, for a project or for all of them;
+- `schedule create`, `update`, `enable` and `run`;
+- `project add`;
+- `task create` and `worktree create` when the project has a setup script, which
+  may start a file the agent wrote. Nothing else runs if the script changes after
+  you read it. You can allow it from now on;
+- `task create`, `task start` and `task resume` when the agent would run without a
+  sandbox, and `bot send` and `bot react` for a bot that has none.
+
+Nobody can tell a command you type in your own terminal from one of an agent that
+hides who it is. So, from the day an agent ran in a sandbox on this computer, the
+same commands ask you too when you type them yourself. An agent without a sandbox
+is asked nothing: it can already run anything as you.
+
+Some ways are not closed:
+
+- An agent can still change a file that a command you allowed or saved starts,
+  such as `./start.sh` or a script of `package.json`. Use what an agent wrote with
+  the same care as its code.
+- `task send` and `bot tell` may write to a running agent that has no sandbox. The
+  message says it does not come from you, but that agent decides what to do of it.
+- Overdrive knows its own sandbox only, not the one of Codex: such an agent counts
+  as one without a sandbox.
 
 ## Links and the sandbox of an agent
 

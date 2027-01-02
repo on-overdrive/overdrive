@@ -40,6 +40,8 @@ type Command struct {
 	// HiddenPaths cannot be read, such as the credentials of the user. Those
 	// that do not exist are left out.
 	HiddenPaths []string
+	// serving is set by Serving.
+	serving bool
 }
 
 // Try starts a program that does nothing in the sandbox, and returns why it
