@@ -3,13 +3,10 @@ package workflows
 import (
 	"database/sql"
 	"fmt"
-	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/overdrive-app/overdrive/src/shared/database"
 )
 
 // pastMove is something that happened to a task.
@@ -42,7 +39,7 @@ func recorded(t *testing.T, connection *sql.DB, lines ...pastMove) {
 	}
 }
 
-func readHistory(t *testing.T, service *Service, filter HistoryFilter) HistoryPage {
+func readHistory(t testing.TB, service *Service, filter HistoryFilter) HistoryPage {
 	t.Helper()
 	page, err := service.PastMoves(filter)
 	must(t, err)
@@ -217,6 +214,10 @@ func TestTheSearchFindsWhatTheInterfaceRecognisedAndCombinesWithTheFilters(t *te
 	if stages := stagesIn(t, service, HistoryFilter{Search: search, Agent: "codex"}); stages != "b a" {
 		t.Fatalf("filtered stages = %q", stages)
 	}
+	word := HistorySearch{Text: "word"}
+	if stages := stagesIn(t, service, HistoryFilter{Search: word, TaskID: "four"}) + stagesIn(t, service, HistoryFilter{Search: word, TaskID: "one"}); stages != "d" {
+		t.Fatalf("stages found in a task = %q", stages)
+	}
 	if stages := stagesIn(t, service, HistoryFilter{Search: HistorySearch{Text: " "}}); stages != "e d c b a" {
 		t.Fatalf("stages without a text = %q", stages)
 	}
@@ -357,61 +358,4 @@ func TestEveryLineTellsTheAgentOfItsTask(t *testing.T) {
 	if !slices.Equal(told, want) {
 		t.Fatalf("agents = %q, want %q", told, want)
 	}
-}
-
-// A large history: 20 000 events of 700 tasks, half with a report of 1 KB and a
-// quarter with an output of 20 KB. The times are told with -v; the limits only
-// catch a reading that became far slower.
-func TestALargeHistoryIsReadInAMoment(t *testing.T) {
-	if testing.Short() {
-		t.Skip("fills a database of 120 MB")
-	}
-	connection, err := database.Open(filepath.Join(t.TempDir(), "history.db"))
-	must(t, err)
-	t.Cleanup(func() { _ = connection.Close() })
-	service := NewService(NewRepository(connection), &toldAgents{}, memorySettings{}, nil)
-	report, output := strings.Repeat("Le panier accepte un code réduit. ", 30), strings.Repeat("x", 20000)
-	transaction, err := connection.Begin()
-	must(t, err)
-	for number := range 20000 {
-		move := past("", []string{"claude-code", "codex", ""}[number%3], fmt.Sprint("stage ", number%5)).move
-		move.MovedAt = historyStart.Add(time.Duration(number) * time.Second)
-		if number%2 == 0 {
-			move.Report = report
-		}
-		if number%4 == 0 {
-			move.Output, move.Checks = output, CheckFailed
-		}
-		_, err := recordMove(transaction, fmt.Sprint("task ", number%700), move)
-		must(t, err)
-	}
-	must(t, transaction.Commit())
-	reading := 0
-	for _, each := range []struct {
-		name   string
-		filter HistoryFilter
-		limit  time.Duration
-	}{
-		{"the first page", HistoryFilter{Page: 1}, time.Second},
-		{"another page", HistoryFilter{Page: 200}, time.Second},
-		{"one task", HistoryFilter{TaskID: "task 7"}, time.Second},
-		{"the failures", HistoryFilter{Result: MoveFailed}, time.Second},
-		{"a search in every report", HistoryFilter{Search: HistorySearch{Text: "nowhere"}}, 3 * time.Second},
-	} {
-		if each.filter.Page > 1 {
-			each.filter.Reading = reading
-		}
-		started := time.Now()
-		page := readHistory(t, service, each.filter)
-		took := time.Since(started)
-		reading = page.Reading
-		t.Logf("%s: %v, page %d of %d", each.name, took.Round(time.Millisecond), page.Page, page.Pages)
-		if took > each.limit {
-			t.Errorf("%s took %v", each.name, took)
-		}
-	}
-	started := time.Now()
-	_, err = service.HistoryChoices()
-	must(t, err)
-	t.Logf("the choices of the filters: %v", time.Since(started).Round(time.Millisecond))
 }

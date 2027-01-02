@@ -60,14 +60,21 @@ func (repository *Repository) events(query string, arguments ...any) ([]PastLine
 	return events, rows.Err()
 }
 
+func pastEventsQuery(taskID string) (string, []any) {
+	if taskID == "" {
+		return selectEvents + `ORDER BY id`, nil
+	}
+	return selectEvents + `WHERE task_id = ? ORDER BY id`, []any{taskID}
+}
+
 // pastEvents returns what happened to a task, or to all without one, from the
 // oldest.
 func (repository *Repository) pastEvents(taskID string) ([]PastLine, error) {
-	if taskID != "" {
-		return repository.events(selectEvents+`WHERE task_id = ? ORDER BY id`, taskID)
-	}
-	return repository.events(selectEvents + `ORDER BY id`)
+	query, arguments := pastEventsQuery(taskID)
+	return repository.events(query, arguments...)
 }
+
+const selectEventsAgain = selectEvents + `WHERE id IN (SELECT value FROM json_each(?))`
 
 // refresh has lines read before tell what their events are now, without those
 // that are gone.
@@ -82,7 +89,7 @@ func (repository *Repository) refresh(lines []PastLine) error {
 	if err != nil {
 		return fmt.Errorf("writing the lines of the history to read: %w", err)
 	}
-	found, err := repository.events(selectEvents+`WHERE id IN (SELECT value FROM json_each(?))`, string(encoded))
+	found, err := repository.events(selectEventsAgain, string(encoded))
 	if err != nil {
 		return err
 	}
@@ -109,9 +116,18 @@ func (repository *Repository) refresh(lines []PastLine) error {
 	return nil
 }
 
+func reportsQuery(taskID string) (string, []any) {
+	const everyReport = `SELECT id, report FROM workflow_moves WHERE octet_length(report) > 0`
+	if taskID == "" {
+		return everyReport, nil
+	}
+	return everyReport + ` AND task_id = ?`, []any{taskID}
+}
+
 // reportsWith returns the events whose report holds a folded text.
 func (repository *Repository) reportsWith(text string, taskID string) (map[int64]bool, error) {
-	rows, err := repository.database.Query(`SELECT id, report FROM workflow_moves WHERE octet_length(report) > 0 AND (? = '' OR task_id = ?)`, taskID, taskID)
+	query, arguments := reportsQuery(taskID)
+	rows, err := repository.database.Query(query, arguments...)
 	if err != nil {
 		return nil, fmt.Errorf("searching the reports: %w", err)
 	}
@@ -165,9 +181,13 @@ func (repository *Repository) historyChoices() (HistoryChoices, error) {
 	return choices, rows.Err()
 }
 
+func valuesQuery(column string) string {
+	return `SELECT DISTINCT ` + column + ` FROM workflow_moves ORDER BY ` + column
+}
+
 // valuesInMoves returns the values a column of the history has, each once.
 func (repository *Repository) valuesInMoves(column string) ([]string, error) {
-	rows, err := repository.database.Query(`SELECT DISTINCT ` + column + ` FROM workflow_moves ORDER BY ` + column)
+	rows, err := repository.database.Query(valuesQuery(column))
 	if err != nil {
 		return nil, fmt.Errorf("listing what the history holds: %w", err)
 	}
